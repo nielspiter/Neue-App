@@ -271,10 +271,17 @@ final class PulsbuchTests: XCTestCase {
         XCTAssertEqual(AppRecipe.reminders(for: nil), .off)
     }
 
-    func testTargetFromAnswer() {
-        XCTAssertEqual(AppRecipe.target(for: "135_85"), TargetRange(systolicBelow: 135, diastolicBelow: 85))
-        XCTAssertNil(AppRecipe.target(for: "unknown"))
-        XCTAssertNil(AppRecipe.target(for: nil))
+    /// Frage nach dem Ziel: drei übliche Paare, ein eigenes oder keines.
+    @MainActor
+    func testGoalChoice() {
+        XCTAssertEqual(GoalQuestionView.presets.map(\.systolicBelow), [130, 135, 140])
+        XCTAssertEqual(GoalQuestionView.presets.map(\.diastolicBelow), [80, 85, 90])
+        let own = TargetRange(systolicBelow: 125, diastolicBelow: 75)
+        XCTAssertEqual(GoalQuestionView.Choice.other(own).target, own)
+        XCTAssertNil(GoalQuestionView.Choice.later.target)
+        // Der Kern fragt nur noch Begrüßung und Zeiten; die dritte Seite ist die eigene.
+        XCTAssertEqual(AppRecipe.questions.map(\.id), ["welcome", "times"])
+        XCTAssertEqual(AppRecipe.theme.onboardingExtraSteps, 1)
     }
 
     // MARK: Heute
@@ -284,10 +291,23 @@ final class PulsbuchTests: XCTestCase {
         let morning = TodayView.status(.morning, today: [r(14, 7, 130, 80)], plan: .off)
         XCTAssertTrue(morning.contains(date(14, 7).shown(date: .omitted, time: .shortened)))
         XCTAssertEqual(TodayView.status(.evening, today: [r(14, 7, 130, 80)], plan: .off), T("today.open"))
-        // Eine alte Messung nennt den Tag, eine von heute nur die Uhrzeit.
+        // Heute heißt „Heute“, eine alte Messung nennt den Tag.
         let time = date(13, 7).shown(date: .omitted, time: .shortened)
-        XCTAssertEqual(TodayView.when(date(13, 7), now: date(13, 9), calendar: calendar), time)
-        XCTAssertNotEqual(TodayView.when(date(13, 7), now: date(14, 9), calendar: calendar), time)
+        XCTAssertEqual(TodayView.when(date(13, 7), now: date(13, 9), calendar: calendar), "\(T("tab.today"))\u{00A0}\(time)")
+        XCTAssertFalse(TodayView.when(date(13, 7), now: date(14, 9), calendar: calendar).contains(T("tab.today")))
+        XCTAssertFalse(TodayView.caption(r(14, 7, 130, 80, 0), now: date(14, 9)).contains(T("today.pulse", 0)))
+        XCTAssertTrue(TodayView.caption(r(14, 7, 130, 80, 68), now: date(14, 9)).contains(T("today.pulse", 68)))
+    }
+
+    /// Der Zähler läuft ab der ersten Messung und endet bei 0:00.
+    @MainActor
+    func testSecondReadingClock() {
+        let due = date(14, 7, 1)
+        XCTAssertEqual(SecondReadingBlock.remaining(until: due, now: date(14, 7)), 60)
+        XCTAssertEqual(SecondReadingBlock.remaining(until: due, now: due.addingTimeInterval(-47.4)), 48)
+        XCTAssertEqual(SecondReadingBlock.remaining(until: due, now: due.addingTimeInterval(5)), 0)
+        XCTAssertEqual(SecondReadingBlock.clock(48), "0:48")
+        XCTAssertEqual(SecondReadingBlock.clock(60), "1:00")
     }
 
     @MainActor
@@ -318,15 +338,107 @@ final class PulsbuchTests: XCTestCase {
         XCTAssertEqual(columns.first?.readings.count, 0)
     }
 
-    /// Der Ausschnitt zeigt Werte und Ziel immer ganz.
-    func testFocusHoldsReadingAndTarget() {
-        let target = TargetRange(systolicBelow: 135, diastolicBelow: 85)
-        for reading in [(systolic: 132, diastolic: 84), (systolic: 290, diastolic: 40), (systolic: 100, diastolic: 96)] {
-            let range = Insights.focus(reading, target: target)
-            for value in [reading.systolic, reading.diastolic, 135, 85] { XCTAssertTrue(range.contains(Double(value))) }
-            XCTAssertGreaterThanOrEqual(range.upperBound - range.lowerBound, 64)
+    /// Der große Strich bleibt im Feld, seine Länge ist der echte Abstand, und die Ziel-Linie liegt maßstäblich dazu.
+    func testColumnLayout() throws {
+        for reading in [(132, 84), (139, 87), (290, 40), (100, 96), (105, 65)] {
+            let layout = ColumnLayout(systolic: reading.0, diastolic: reading.1, goal: 135, height: 278, digit: 79)
+            XCTAssertEqual(layout.bottom - layout.top, CGFloat(reading.0 - reading.1) * layout.unit, accuracy: 0.01)
+            XCTAssertGreaterThanOrEqual(layout.top, -0.01)
+            XCTAssertLessThanOrEqual(layout.bottom, 278.01)
+            let goal = try XCTUnwrap(layout.goalY)
+            XCTAssertEqual(goal, layout.top + CGFloat(reading.0 - 135) * layout.unit, accuracy: 0.01)
+            XCTAssertGreaterThanOrEqual(goal, -ColumnLayout.headroom - 0.01)
         }
-        XCTAssertFalse(Insights.focus((systolic: 100, diastolic: 60), target: nil).contains(135))
+        XCTAssertNil(ColumnLayout(systolic: 132, diastolic: 84, goal: nil, height: 278, digit: 79).goal)
+        // Weit über dem Ziel liegt die Linie dort, wo der Satz steht: nur ein kurzer Strich.
+        guard case .tick? = ColumnLayout(systolic: 200, diastolic: 90, goal: 135, height: 278, digit: 79).goal else {
+            return XCTFail("Linie läuft durch den Satz")
+        }
+    }
+
+    /// Nur was nicht unter dem Ziel liegt, ragt über die Linie, dann aber sichtbar.
+    func testBarSpan() {
+        let under = BarSpan(top: 20, bottom: 100, width: 6, goal: 10, isOver: false)
+        XCTAssertEqual(under, BarSpan(top: 20, bottom: 100, width: 6, goal: nil, isOver: false))
+        XCTAssertEqual(under.over, 0)
+        let exact = BarSpan(top: 20, bottom: 100, width: 6, goal: 20, isOver: true)
+        XCTAssertEqual(exact.over, 4)
+        XCTAssertEqual(exact.top, 16)
+        XCTAssertEqual(exact.height, 84)
+        XCTAssertEqual(BarSpan(top: 5, bottom: 100, width: 6, goal: 20, isOver: true).over, 15)
+    }
+
+    /// Mehr als zwei Messungen je Tageszeit füllen keine Lücke an einem anderen Tag.
+    func testWeekCount() {
+        let columns = Insights.weekColumns([r(14, 7, 130, 80), r(14, 8, 130, 80), r(14, 9, 130, 80), r(13, 19, 128, 79), r(13, 13, 128, 79)],
+                                           now: date(14, 22), calendar: calendar)
+        XCTAssertEqual(Insights.weekCount(columns), 3)
+        XCTAssertEqual(Insights.weekGoal, 28)
+        XCTAssertEqual(Insights.firstWeek(now: date(14, 9), calendar: calendar).first?.day, date(14, 0))
+    }
+
+    func testFullWeekEnd() throws {
+        let full = (8...14).flatMap { [r($0, 7, 130, 80), r($0, 19, 128, 79)] }
+        let end = try XCTUnwrap(Insights.fullWeekEnd(full, now: date(15, 6), calendar: calendar))
+        XCTAssertTrue(calendar.isDate(end, inSameDayAs: date(14, 12)))
+        XCTAssertNil(Insights.fullWeekEnd(full, now: date(16, 6), calendar: calendar))
+    }
+
+    /// Je Person einmal, frühestens nach sieben Tagen wieder.
+    func testWeekMilestone() throws {
+        let defaults = try freshDefaults()
+        XCTAssertTrue(WeekMilestone.isDue(person: "", now: date(14, 20), defaults: defaults))
+        WeekMilestone.mark(person: "", now: date(14, 20), defaults: defaults)
+        XCTAssertFalse(WeekMilestone.isDue(person: "", now: date(15, 20), defaults: defaults))
+        XCTAssertTrue(WeekMilestone.isDue(person: "helga", now: date(15, 20), defaults: defaults))
+        XCTAssertTrue(WeekMilestone.isDue(person: "", now: date(21, 20), defaults: defaults))
+        WeekMilestone.reset(defaults)
+        XCTAssertTrue(WeekMilestone.isDue(person: "", now: date(15, 20), defaults: defaults))
+    }
+
+    @MainActor
+    func testWeekGrowsDayByDay() {
+        XCTAssertEqual(WeekStrokes.growth(0, day: 0, of: 7), 0)
+        XCTAssertEqual(WeekStrokes.growth(1, day: 6, of: 7), 1, accuracy: 0.001)
+        XCTAssertGreaterThan(WeekStrokes.growth(0.3, day: 0, of: 7), WeekStrokes.growth(0.3, day: 3, of: 7))
+    }
+
+    // MARK: Verlauf
+
+    @MainActor
+    func testFilterTitle() {
+        XCTAssertEqual(HistoryView.filterTitle(daypart: nil, tag: nil), T("history.filter.none"))
+        XCTAssertEqual(HistoryView.filterTitle(daypart: .morning, tag: nil), Daypart.morning.title)
+        XCTAssertEqual(HistoryView.filterTitle(daypart: nil, tag: .stressed), ReadingTag.stressed.title)
+        XCTAssertEqual(HistoryView.filterTitle(daypart: .morning, tag: .stressed), T("history.filter.two"))
+    }
+
+    /// Alle Zeilen auf einer Skala: gleicher Wert, gleiche Höhe; auch weit gestreute Werte bleiben im Feld.
+    func testHistoryScale() {
+        let days = HistoryDay.days([r(14, 7, 200, 120), r(13, 7, 100, 60)], calendar: calendar)
+        XCTAssertEqual(days.map(\.day), [date(14, 0), date(13, 0)])
+        let scale = HistoryScale(days, target: nil, isLarge: false)
+        XCTAssertEqual(scale.top, 200)
+        XCTAssertLessThanOrEqual(scale.y(60), scale.height)
+        XCTAssertLessThan(scale.y(200), scale.y(100))
+    }
+
+    // MARK: Beispielwerte für Bildschirmfotos
+
+    @MainActor
+    func testDemoWeek() throws {
+        let now = try XCTUnwrap(AppClock.parse("2026-12-10T09:41:00"))
+        let target = TargetRange(systolicBelow: 135, diastolicBelow: 85)
+        let week = Insights.within(DemoData.samples(now: now, isFixed: true, calendar: calendar).map(\.value), days: 7, now: now, calendar: calendar)
+        XCTAssertEqual(week.count, 23)
+        XCTAssertEqual(Insights.countInTarget(week, target: target), 17)
+        XCTAssertEqual(Insights.average(week)?.text, "133/83")
+        XCTAssertEqual(Insights.average(week, .morning)?.text, "134/84")
+        XCTAssertEqual(Insights.average(week, .evening)?.text, "130/82")
+        let sunday = try XCTUnwrap(AppClock.parse("2026-12-13T19:36:30"))
+        let columns = Insights.weekColumns(DemoData.samples(now: sunday, isFixed: true, calendar: calendar).map(\.value), now: sunday, calendar: calendar)
+        XCTAssertEqual(Insights.weekCount(columns), 27)
+        XCTAssertNil(AppClock.parse("morgen"))
     }
 
     func testDailyAverages() {
@@ -375,7 +487,7 @@ final class PulsbuchTests: XCTestCase {
         let plain = OfferView.Offer(id: "m", isYearly: false, price: "6,99 €", perMonth: nil, trialDays: 0)
         let text = OfferView.terms(trial, promise: .none, today: date(14, 9))
         XCTAssertTrue(text.contains("39,99 €"))
-        XCTAssertTrue(text.contains(date(21, 9).shown(date: .long, time: .omitted)))
+        XCTAssertTrue(text.contains(date(21, 9).dayMonthLong))
         XCTAssertGreaterThan(OfferView.terms(trial, promise: .sure, today: date(14, 9)).count, text.count)
         XCTAssertEqual(OfferView.terms(plain, promise: .sure, today: date(14, 9)), OfferView.terms(plain, promise: .none))
     }
@@ -405,6 +517,20 @@ final class PulsbuchTests: XCTestCase {
         let text = try XCTUnwrap(PDFDocument(data: data)?.string)
         XCTAssertTrue(text.contains("130/80"))
         XCTAssertTrue(text.contains("Helga"))
+    }
+
+    /// In der Woche hat jeder Tag zwei Plätze morgens und zwei abends, fehlende bleiben leer; keine Messung fällt weg.
+    func testReportChartSlots() {
+        let readings = [r(14, 19, 126, 78), r(14, 7, 130, 80), r(14, 13, 128, 79)]
+        XCTAssertEqual(ReportChart.slots(readings, fillsGaps: true).map { $0?.systolic }, [130, nil, 128, 126, nil])
+        XCTAssertEqual(ReportChart.slots(readings, fillsGaps: false).count, 3)
+        XCTAssertEqual(ReportChart.slots([], fillsGaps: true).count, 4)
+    }
+
+    func testReportRange() {
+        let text = DoctorReport.range(from: date(4, 0), to: date(10, 9))
+        for part in ["4", "10", "2026"] { XCTAssertTrue(text.contains(part), text) }
+        XCTAssertFalse(DoctorReport.range(from: date(10, 9), to: date(10, 9)).isEmpty)
     }
 
     func testShareFilesAreCleared() throws {

@@ -2,153 +2,217 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Startseite „Heute“: die neueste Messung groß mit dem eigenen Ziel, darunter die letzten sieben Tage und was heute noch ansteht
-/// (Messwoche: je 2 Werte morgens und abends). Keine Deutung: nur Vergleich mit dem selbst eingetragenen Ziel.
+/// Startseite „Heute“: Der Strich der neuesten Messung trägt die Seite, zwischen den Zahlen steht der eine Satz zum eigenen Ziel.
+/// Darunter die letzten sieben Tage und was heute noch ansteht (Messwoche: je 2 Werte morgens und abends).
+/// Keine Deutung: nur Vergleich mit dem selbst eingetragenen Ziel.
 struct TodayView: View {
     let readings: [Reading]
     let onAdd: () -> Void
     let onGuide: () -> Void
-    let onReport: () -> Void
+    let onSettings: () -> Void
     @Environment(People.self) private var people
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private var target: TargetRange? { people.active.target }
+    private var isLarge: Bool { dynamicTypeSize.isAccessibilitySize }
 
     var body: some View {
         // Einmal je Minute neu: Tageswechsel und „zweite Messung“ stimmen auch, wenn die App offen liegen bleibt.
         TimelineView(.everyMinute) { timeline in
-            content(now: timeline.date)
+            content(now: AppClock.at(timeline.date))
         }
         .background(Praxis.paper)
     }
 
     private func content(now: Date) -> some View {
-        let values = readings.map(\.value)
-        let due = Insights.secondReadingDue(dates: readings.map(\.date), now: now)
+        let isUrgent = self.isUrgent(now: now)
+        // Nach einem sehr hohen Wert gilt der Hinweis (Ruhe, nach 30 Minuten noch einmal), nicht die Pause von einer Minute.
+        let due = isUrgent ? nil : Insights.secondReadingDue(dates: readings.map(\.date), now: now)
         return VStack(spacing: 0) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    latest(now: now)
-                    if let due { secondReading(due, now: now) }
-                    if readings.isEmpty { emptyState } else { week(values, now: now) }
-                    VStack(alignment: .leading, spacing: 4) {
-                        Button(T("guide.open"), action: onGuide).buttonStyle(QuietButtonStyle())
-                        NotADoctorLine()
-                    }
-                }
-                .padding(.horizontal, Praxis.gutter)
-                .padding(.top, 6)
-                .padding(.bottom, 32)
+            PageHead(title: T("tab.today")) {
+                Button(action: onSettings) { PillLabel(text: T("settings.open")) }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("settings.open")
             }
-            .softEdges()
-            Button(action: onAdd) { Text(due == nil ? T("entry.add") : T("entry.add.second")) }
+            GeometryReader { geo in
+                ScrollView {
+                    page(now: now, due: due, isUrgent: isUrgent, field: Self.field(geo.size.height, isLarge: isLarge))
+                        .frame(minHeight: geo.size.height, alignment: .top)
+                }
+                .scrollBounceBehavior(.basedOnSize)
+                .softEdges()
+            }
+            addButton(due)
+                .padding(.horizontal, Praxis.gutter)
+                .padding(.top, 10)
+                .padding(.bottom, 12)
+        }
+    }
+
+    /// Höhe des großen Strichs: So viel, dass die Seite ohne Rollen passt, auf kleinen iPhones mindestens 230.
+    static func field(_ available: CGFloat, isLarge: Bool) -> CGFloat {
+        isLarge ? 314 : min(max(available - 308, 230), 278)
+    }
+
+    private func isUrgent(now: Date) -> Bool {
+        guard let last = readings.first, now.timeIntervalSince(last.date) < 24 * 3600 else { return false }
+        return Insights.isVeryHigh(systolic: last.systolic, diastolic: last.diastolic)
+    }
+
+    private func page(now: Date, due: Date?, isUrgent: Bool, field: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Group {
+                if let last = readings.first?.value { latest(last, now: now, field: field) } else { empty(field) }
+            }
+            .padding(.top, 40)
+            Spacer(minLength: 22)
+            if isUrgent {
+                VeryHighNotice()
+            } else if let due {
+                SecondReadingBlock(due: due)
+            } else {
+                week(now: now)
+            }
+            Spacer(minLength: 14)
+            NotADoctorLine()
+        }
+        .padding(.horizontal, Praxis.gutter)
+        .padding(.bottom, 10)
+    }
+
+    /// Solange die Pause läuft, ist der Knopf weiß: tippbar, falls schon gemessen wurde. Danach ist er der Hauptknopf.
+    @ViewBuilder
+    private func addButton(_ due: Date?) -> some View {
+        if let due {
+            TimelineView(.periodic(from: due.addingTimeInterval(-Insights.secondReadingPause), by: 1)) { timeline in
+                Button(action: onAdd) { Text(T("entry.add.second")) }
+                    .buttonStyle(ActionButtonStyle(isPrimary: AppClock.at(timeline.date) >= due))
+                    .accessibilityIdentifier("today.add")
+            }
+        } else {
+            Button(action: onAdd) { Text(T("entry.add")) }
                 .buttonStyle(ActionButtonStyle())
                 .accessibilityIdentifier("today.add")
-                .padding(.horizontal, Praxis.gutter)
-                .padding(.bottom, 10)
         }
     }
 
     // MARK: Neueste Messung
 
-    private func latest(now: Date) -> some View {
-        let last = readings.first
-        return VStack(alignment: .leading, spacing: 14) {
-            if let last {
-                Text(Self.caption(last.value, now: now))
-                    .font(Praxis.text(17)).foregroundStyle(Praxis.mute)
+    private func latest(_ last: ReadingValue, now: Date, field: CGFloat) -> some View {
+        let meta = Self.caption(last, now: now)
+        return VStack(alignment: .leading, spacing: 18) {
+            MeasureColumn(value: .init(systolic: last.systolic, diastolic: last.diastolic), daypart: last.daypart, target: target,
+                          meta: meta, trigger: readings.first?.date, height: field, isLarge: isLarge)
+            if isLarge {
+                Text(meta).font(Praxis.text(17, max: 32)).foregroundStyle(Praxis.mute)
                     .fixedSize(horizontal: false, vertical: true)
-                if Insights.isVeryHigh(systolic: last.systolic, diastolic: last.diastolic),
-                   now.timeIntervalSince(last.date) < 24 * 3600 { VeryHighNotice() }
-            }
-            // Dieselbe Ansicht mit und ohne Messung: So wächst auch der allererste Strich.
-            MeasureColumn(value: last.map { MeasureColumn.Stroke(systolic: $0.systolic, diastolic: $0.diastolic) },
-                          target: target, trigger: last?.date)
-            if last != nil {
-                Text(target.map { T("today.goal", $0.text) } ?? T("today.goal.none"))
-                    .font(Praxis.text(16, relativeTo: .subheadline)).foregroundStyle(Praxis.mute)
-                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityHidden(true)
             }
         }
     }
 
-    /// „Zuletzt 7:42 · Puls 68“
+    /// „Heute 7:40 · Puls 68“
     static func caption(_ reading: ReadingValue, now: Date) -> String {
-        let time = T("today.latest", when(reading.date, now: now))
+        let time = when(reading.date, now: now)
         return reading.hasPulse ? time + " · " + T("today.pulse", reading.pulse) : time
     }
 
-    /// Heute nur die Uhrzeit, sonst mit Tag. Sonst sähe eine alte Messung wie eine von heute aus.
+    /// Heute „Heute 7:40“, sonst mit Datum. Sonst sähe eine alte Messung wie eine von heute aus.
     static func when(_ date: Date, now: Date, calendar: Calendar = .current) -> String {
         let time = date.shown(date: .omitted, time: .shortened)
-        return calendar.isDate(date, inSameDayAs: now) ? time : "\(date.weekdayDay), \(time)"
+        return calendar.isDate(date, inSameDayAs: now) ? "\(T("tab.today"))\u{00A0}\(time)" : "\(date.weekdayDay), \(time)"
     }
 
-    private var emptyState: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(T("today.empty.title")).font(Praxis.text(24, .semibold, relativeTo: .title2)).foregroundStyle(Praxis.ink)
-            Text(T("today.empty.message")).font(Praxis.text(17)).foregroundStyle(Praxis.mute)
+    private func empty(_ field: CGFloat) -> some View {
+        EmptyColumn(height: field) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(T("today.empty.title")).font(Praxis.text(26, .semibold, relativeTo: .title2, max: 38)).foregroundStyle(Praxis.ink)
+                Text(T("today.empty.message")).font(Praxis.text(17)).foregroundStyle(Praxis.mute)
+                Button(action: onGuide) {
+                    HStack(spacing: 6) {
+                        Text(T("guide.open")).multilineTextAlignment(.leading)
+                        Chevron()
+                    }
+                }
+                .buttonStyle(QuietButtonStyle())
+            }
+            .fixedSize(horizontal: false, vertical: true)
         }
-        .fixedSize(horizontal: false, vertical: true)
-    }
-
-    // MARK: Was heute noch ansteht
-
-    private func secondReading(_ due: Date, now: Date) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(now < due ? T("second.wait", due.shown(date: .omitted, time: .shortened)) : T("second.now"))
-                .font(Praxis.text(20, .semibold, relativeTo: .title3)).foregroundStyle(Praxis.ink)
-            Text(T("second.why")).font(Praxis.text(16, relativeTo: .subheadline)).foregroundStyle(Praxis.mute)
-        }
-        .fixedSize(horizontal: false, vertical: true)
     }
 
     // MARK: Die Woche
 
-    private func week(_ values: [ReadingValue], now: Date) -> some View {
+    private func week(now: Date) -> some View {
+        let values = readings.map(\.value)
         let days = Insights.week(values, now: now)
-        let isFull = Insights.hasFullWeek(values, now: now)
-        return VStack(alignment: .leading, spacing: 14) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(isFull ? T("week.done") : T("week.title"))
-                    .font(Praxis.text(20, .semibold, relativeTo: .title3)).foregroundStyle(Praxis.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
-                if isFull { Button(T("week.report"), action: onReport).buttonStyle(QuietButtonStyle()) }
-            }
-            WeekStrokes(days: Insights.weekColumns(values, now: now))
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(T("week.spoken", days.filter { $0.morning > 0 }.count, days.filter { $0.evening > 0 }.count))
-            dayRows(values, now: now)
-        }
-        .padding(.top, 8)
-    }
-
-    /// Morgens und abends heute: „Eingetragen 7:12“, „Erinnerung 20:00“ oder „noch offen“. Zugleich die Legende der Striche.
-    private func dayRows(_ values: [ReadingValue], now: Date) -> some View {
+        let isEmpty = values.isEmpty
+        let columns = isEmpty ? Insights.firstWeek(now: now) : Insights.weekColumns(values, now: now)
         let today = values.filter { Calendar.current.isDate($0.date, inSameDayAs: now) }
         let plan = ReminderPlan.load()
-        return VStack(alignment: .leading, spacing: 12) {
-            ForEach([Daypart.morning, Daypart.evening], id: \.self) { part in
-                let label = HStack(spacing: 10) {
-                    Capsule().fill(part == .morning ? Praxis.data : Praxis.dusk).frame(width: 7, height: 18)
-                    Text(part.title).font(Praxis.text(17)).foregroundStyle(Praxis.ink)
-                }
-                let state = Text(Self.status(part, today: today, plan: plan)).font(Praxis.text(17)).foregroundStyle(Praxis.mute)
-                ViewThatFits(in: .horizontal) {
-                    HStack(alignment: .firstTextBaseline) { label; Spacer(minLength: 12); state }
-                    VStack(alignment: .leading, spacing: 2) { label; state }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                .accessibilityElement(children: .combine)
-            }
+        return VStack(alignment: .leading, spacing: 0) {
+            Text(isEmpty ? T("week.first") : T("week.title")).font(Praxis.text(17, .semibold, max: 32)).foregroundStyle(Praxis.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            WeekStrokes(days: columns, height: isEmpty ? 8 : (isLarge ? 120 : 78), target: isEmpty ? nil : target, today: now)
+                .padding(.top, 16)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(T("week.spoken", days.filter { $0.morning > 0 }.count, days.filter { $0.evening > 0 }.count))
+            WeekLegend(morning: Self.status(.morning, today: today, plan: plan), evening: Self.status(.evening, today: today, plan: plan))
+                .padding(.top, 12)
         }
     }
 
+    /// „7:38 und 7:40“, „Erinnerung 19:30“ oder „noch offen“.
     static func status(_ part: Daypart, today: [ReadingValue], plan: ReminderPlan) -> String {
-        if let done = today.filter({ $0.daypart == part }).max(by: { $0.date < $1.date }) {
-            return T("today.done", done.date.shown(date: .omitted, time: .shortened))
-        }
+        let times = today.filter { $0.daypart == part }.map(\.date).sorted().map { $0.shown(date: .omitted, time: .shortened) }
+        if !times.isEmpty { return joined(times) }
         if let time = plan.timeText(part) { return T("today.reminderAt", time) }
         return T("today.open")
+    }
+}
+
+/// Pause vor der zweiten Messung: Der Zähler läuft ab der ersten, danach steht da, dass es jetzt geht.
+struct SecondReadingBlock: View {
+    let due: Date
+
+    var body: some View {
+        TimelineView(.periodic(from: due.addingTimeInterval(-Insights.secondReadingPause), by: 1)) { timeline in
+            block(Self.remaining(until: due, now: AppClock.at(timeline.date)))
+        }
+    }
+
+    static func remaining(until due: Date, now: Date) -> Int { max(Int(due.timeIntervalSince(now).rounded(.up)), 0) }
+    static func clock(_ seconds: Int) -> String { String(format: "%d:%02d", seconds / 60, seconds % 60) }
+
+    private func block(_ remaining: Int) -> some View {
+        VStack(alignment: .leading, spacing: 13) {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                Text(remaining > 0 ? T("second.wait") : T("second.now"))
+                    .font(Praxis.text(22, .semibold, relativeTo: .title2, max: 34)).foregroundStyle(Praxis.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                if remaining > 0 {
+                    Text(verbatim: Self.clock(remaining))
+                        .font(.system(size: Praxis.size(34, relativeTo: .title, max: 48))).monospacedDigit()
+                        .foregroundStyle(Praxis.ink)
+                        .fixedSize()
+                }
+            }
+            .accessibilityElement(children: .combine)
+            GeometryReader { geo in
+                let share = 1 - min(CGFloat(remaining) / CGFloat(Insights.secondReadingPause), 1)
+                Capsule().fill(Praxis.line)
+                    .overlay(alignment: .leading) { Capsule().fill(Praxis.dusk).frame(width: max(geo.size.width * share, 8)) }
+            }
+            .frame(height: 8)
+            .accessibilityHidden(true)
+            Text(T("second.why")).font(Praxis.text(17)).foregroundStyle(Praxis.mute)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .onChange(of: remaining == 0) { _, isDone in
+            guard isDone else { return }
+            Haptics.tick()
+            AccessibilityNotification.Announcement(T("second.now")).post()
+        }
     }
 }

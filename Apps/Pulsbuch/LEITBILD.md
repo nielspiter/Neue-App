@@ -99,6 +99,10 @@ Funktionen und Menüführung wie SmartBP in den Kernfunktionen, eigenes Aussehen
 - Bezahlseite ehrlich: Eintragen, Verlauf, einfacher Bericht gratis; Abo (Jahr, Monat; kein Wochenabo) für Diagramm-
   Vergleiche, mehrere Personen, weitere Werte (Blutzucker, Gewicht-Verlauf), Foto-Ablesen. Preise nach Handbuch Teil E.
 
+**Stand der Gestaltung 25.12.2026 („Der Strich trägt die Seite“, ersetzt oben Menü und Startseite):** Menü Heute · Verlauf · Bericht,
+Eintragen als ein Knopf auf Heute, Einstellungen oben rechts. Verglichen wird nur mit dem eigenen Ziel („Unter Ihrem Ziel“ /
+„Nicht unter Ihrem Ziel“), ohne Stufen, Ampel, Lob oder Tadel. Puls ist freiwillig. Leitlinien-Farben und Foto-Ablesen sind nicht gebaut.
+
 ## 4. Nie ähnlich (Apple 4.1)
 Name, Symbol, Farben (Leitbild: Blau/Rot), Texte, Bildschirmfotos und Tarifnamen des Leitbilds werden nicht verwendet.
 Eigene Farbwelt und eigene Bezeichnungen (siehe Entwurfsseite).

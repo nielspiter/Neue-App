@@ -3,22 +3,17 @@ import PhotoCore
 
 /// Bericht für den Arzt (PDF) und Tabelle (CSV). Entsteht auf dem iPhone; verlässt es nur, wenn der Nutzer teilt.
 enum DoctorReport {
-    static func pdf(readings: [ReadingValue], period: Period, target: TargetRange?, name: String, now: Date = .now) -> Data {
+    static func pdf(readings: [ReadingValue], period: Period, target: TargetRange?, name: String, now: Date = AppClock.now) -> Data {
         let selected = Insights.within(readings, days: period.days, now: now).sorted { $0.date < $1.date }
         let first = period.days.map { Insights.start(days: $0, now: now) } ?? selected.first?.date ?? now
-        let range = "\(first.shown(date: .numeric, time: .omitted)) – \(now.shown(date: .numeric, time: .omitted))"
+        let range = Self.range(from: first, to: now)
         var blocks: [ReportBlock] = []
-        var head: [(String, String)] = []
         let clean = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !clean.isEmpty { head.append((T("report.name"), clean)) }
-        head.append((T("report.range"), range))
-        head.append((T("report.target"), target.map { "\($0.text) mmHg" } ?? T("report.target.none")))
-        blocks.append(.keyValues(head))
         blocks.append(.heading(T("report.summary")))
         blocks.append(.keyValues(summary(selected, target: target)))
         if !selected.isEmpty {
             blocks.append(.heading(T("report.chart.title")))
-            blocks.append(.drawing(height: 190, draw: { rect in
+            blocks.append(.drawing(height: 170, draw: { rect in
                 ReportChart(readings: selected, first: first, last: now, target: target).draw(in: rect)
             }))
             blocks.append(.note(target.map { T("report.chart.goal", $0.text) } ?? T("report.chart.span")))
@@ -35,7 +30,13 @@ enum DoctorReport {
                          blocks: blocks, footerNote: T("report.footer")).data()
     }
 
-    /// Mittel gesamt und je Tageszeit, Pulsdruck, Anteil im Zielbereich.
+    /// „4. bis 10. Dezember 2026“ in der gewählten Sprache.
+    static func range(from first: Date, to last: Date) -> String {
+        let style = Date.IntervalFormatStyle(date: .long, time: .omitted, locale: LanguageChoice.locale)
+        return (min(first, last)..<max(first, last)).formatted(style)
+    }
+
+    /// Mittel gesamt und je Tageszeit, Pulsdruck, Zielbereich und Anteil darin.
     static func summary(_ readings: [ReadingValue], target: TargetRange?) -> [(String, String)] {
         guard let all = Insights.average(readings) else { return [(T("report.avg.all"), T("report.empty"))] }
         var rows = [(T("report.avg.all"), line(all))]
@@ -43,6 +44,7 @@ enum DoctorReport {
             if let average = Insights.average(readings, part) { rows.append((part.title, line(average))) }
         }
         rows.append((T("report.pp"), "\(all.systolic - all.diastolic) mmHg"))
+        rows.append((T("report.target"), target.map { "\($0.text) mmHg" } ?? T("report.target.none")))
         if let share = Insights.shareInTarget(readings, target: target) {
             rows.append((T("report.inTarget"), "\(Int((share * 100).rounded())) %"))
         }
@@ -84,7 +86,7 @@ enum DoctorReport {
     }
 }
 
-/// Das Bild im PDF: jede Messung ein Strich vom unteren bis zum oberen Wert, morgens dunkel, sonst grau, das Ziel gestrichelt.
+/// Das Bild im PDF: jede Messung ein Strich vom unteren bis zum oberen Wert, morgens dunkel, sonst grau, fehlende als Ring, das Ziel gepunktet.
 /// Nur Grautöne, damit es auch ausgedruckt oder gefaxt lesbar bleibt.
 struct ReportChart {
     let readings: [ReadingValue]
@@ -101,19 +103,22 @@ struct ReportChart {
         func y(_ value: Int) -> CGFloat { plot.maxY - plot.height * CGFloat(value - low) / CGFloat(max(high - low, 1)) }
 
         legend(at: CGPoint(x: plot.minX, y: rect.minY))
-        let step = 20
-        for value in stride(from: (low + step - 1) / step * step, through: high, by: step) {
-            line(from: CGPoint(x: plot.minX, y: y(value)), to: CGPoint(x: plot.maxX, y: y(value)), gray: 0.88, width: 0.5, dash: [])
-            text("\(value)", in: CGRect(x: rect.minX, y: y(value) - 6, width: 22, height: 12), size: 8, alignment: .right)
+        if goals.isEmpty {
+            let step = 20
+            for value in stride(from: (low + step - 1) / step * step, through: high, by: step) {
+                line(from: CGPoint(x: plot.minX, y: y(value)), to: CGPoint(x: plot.maxX, y: y(value)), gray: 0.88, width: 0.5, dash: [])
+                text("\(value)", in: CGRect(x: rect.minX, y: y(value) - 6, width: 22, height: 12), size: 9, alignment: .right)
+            }
         }
-        strokes(in: plot, y: y)
+        let ringY = target.map { y($0.diastolicBelow) - 5 } ?? plot.maxY - 8
+        strokes(in: plot, ringY: ringY, y: y)
         for goal in goals {
-            line(from: CGPoint(x: plot.minX, y: y(goal)), to: CGPoint(x: plot.maxX, y: y(goal)), gray: 0, width: 0.8, dash: [3, 3])
+            line(from: CGPoint(x: plot.minX, y: y(goal)), to: CGPoint(x: plot.maxX, y: y(goal)), gray: 0, width: 1, dash: [0.1, 3])
             text("\(goal)", in: CGRect(x: plot.maxX + 5, y: y(goal) - 7, width: 26, height: 14), size: 10, alignment: .left, bold: true)
         }
     }
 
-    private func strokes(in plot: CGRect, y: (Int) -> CGFloat) {
+    private func strokes(in plot: CGRect, ringY: CGFloat, y: (Int) -> CGFloat) {
         let calendar = Calendar.current
         let start = calendar.startOfDay(for: first)
         let newest = readings.map(\.date).max() ?? last
@@ -121,25 +126,50 @@ struct ReportChart {
         let days = max((calendar.dateComponents([.day], from: start, to: end).day ?? 0) + 1, 1)
         let width = plot.width / CGFloat(days)
         let grouped = Dictionary(grouping: readings) { calendar.startOfDay(for: $0.date) }
-        // Höchstens sieben Beschriftungen, sonst laufen sie ineinander.
+        // Eine Woche mit Wochentagen, sonst höchstens sieben Daten, damit nichts ineinanderläuft.
+        let isWeek = days <= 7
         let labelEvery = max((days + 6) / 7, 1)
         for index in 0..<days {
             guard let day = calendar.date(byAdding: .day, value: index, to: start) else { continue }
             let left = plot.minX + CGFloat(index) * width
-            if index % labelEvery == 0, left + 40 <= plot.maxX + 30 {
+            let slots = Self.slots(grouped[calendar.startOfDay(for: day)] ?? [], fillsGaps: isWeek)
+            let pitch = min(11, width * 0.9 / CGFloat(max(slots.count, 4)))
+            let bar = max(pitch * 0.5, 0.4)
+            if isWeek {
+                text(day.weekdayShort, in: CGRect(x: left - 10, y: plot.maxY + 5, width: 4 * pitch + 14, height: 13), size: 9, alignment: .center)
+            } else if index % labelEvery == 0, left + 40 <= plot.maxX + 30 {
                 let label = day.formatted(.dateTime.day().month(.abbreviated).locale(LanguageChoice.locale))
-                text(label, in: CGRect(x: left, y: plot.maxY + 5, width: 60, height: 12), size: 8, alignment: .left)
+                text(label, in: CGRect(x: left, y: plot.maxY + 5, width: 60, height: 13), size: 9, alignment: .left)
             }
-            let items = (grouped[calendar.startOfDay(for: day)] ?? []).sorted { $0.date < $1.date }
-            let pitch = min(11, width * 0.9 / CGFloat(max(items.count, 4)))
-            for (position, item) in items.enumerated() {
+            for (position, slot) in slots.enumerated() {
+                let x = left + CGFloat(position) * pitch
+                guard let item = slot else {
+                    ring(CGRect(x: x + 0.5, y: ringY - bar / 2, width: bar - 1, height: bar - 1))
+                    continue
+                }
                 let top = y(item.systolic)
-                let bar = CGRect(x: left + CGFloat(position) * pitch, y: top,
-                                 width: max(pitch * 0.6, 0.4), height: max(y(item.diastolic) - top, 1))
                 UIColor(white: item.daypart == .morning ? 0.15 : 0.6, alpha: 1).setFill()
-                UIBezierPath(roundedRect: bar, cornerRadius: bar.width / 2).fill()
+                UIBezierPath(roundedRect: CGRect(x: x, y: top, width: bar, height: max(y(item.diastolic) - top, 1)), cornerRadius: bar / 2).fill()
             }
         }
+    }
+
+    /// Messungen eines Tages in ihrer Reihenfolge. In der Woche hat jeder Tag zwei Plätze morgens und zwei abends; `nil` = fehlt.
+    static func slots(_ readings: [ReadingValue], fillsGaps: Bool) -> [ReadingValue?] {
+        let sorted = readings.sorted { $0.date < $1.date }
+        guard fillsGaps else { return sorted }
+        func part(_ part: Daypart, wanted: Int) -> [ReadingValue?] {
+            let found: [ReadingValue?] = sorted.filter { $0.daypart == part }
+            return found + [ReadingValue?](repeating: nil, count: max(wanted - found.count, 0))
+        }
+        return part(.night, wanted: 0) + part(.morning, wanted: 2) + part(.daytime, wanted: 0) + part(.evening, wanted: 2)
+    }
+
+    private func ring(_ rect: CGRect) {
+        let path = UIBezierPath(ovalIn: rect)
+        path.lineWidth = 0.8
+        UIColor(white: 0.6, alpha: 1).setStroke()
+        path.stroke()
     }
 
     private func legend(at point: CGPoint) {
@@ -160,6 +190,7 @@ struct ReportChart {
         path.move(to: from)
         path.addLine(to: to)
         path.lineWidth = width
+        path.lineCapStyle = dash.isEmpty ? .butt : .round
         if !dash.isEmpty { path.setLineDash(dash, count: dash.count, phase: 0) }
         UIColor(white: gray, alpha: 1).setStroke()
         path.stroke()

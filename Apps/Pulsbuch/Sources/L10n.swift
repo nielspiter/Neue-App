@@ -81,6 +81,13 @@ func TN(_ key: String, _ n: Int) -> String {
     T("\(key).\(Plural(n).rawValue)", n)
 }
 
+/// „7:38 und 7:40“ in der gewählten Sprache.
+func joined(_ items: [String]) -> String {
+    let formatter = ListFormatter()
+    formatter.locale = LanguageChoice.locale
+    return formatter.string(from: items) ?? items.joined(separator: ", ")
+}
+
 extension Double {
     /// Eine Nachkommastelle, z. B. "72,5".
     var oneDecimal: String { formatted(.number.precision(.fractionLength(1)).locale(LanguageChoice.locale)) }
@@ -99,20 +106,28 @@ extension Date {
             .replacingOccurrences(of: " ", with: "\u{00A0}")
     }
 
-    /// Ein Buchstabe für den Wochentag.
-    var weekdayLetter: String {
-        formatted(.dateTime.weekday(.narrow).locale(LanguageChoice.locale))
+    /// Kurzer Wochentag ohne Punkt: „Mo“, „lun“.
+    var weekdayShort: String {
+        formatted(.dateTime.weekday(.short).locale(LanguageChoice.locale)).replacingOccurrences(of: ".", with: "")
     }
-}
 
-/// Zeile „Sprache“ im Profil.
-struct LanguagePicker: View {
-    @AppStorage(LanguageChoice.storageKey) private var code = ""
+    /// „Mi.“
+    var weekday: String { formatted(.dateTime.weekday(.abbreviated).locale(LanguageChoice.locale)) }
 
-    var body: some View {
-        Picker(T("me.language"), selection: $code) {
-            Text(T("me.language.system")).tag("")
-            ForEach(LanguageChoice.codes, id: \.self) { Text(LanguageChoice.ownName($0)).tag($0) }
-        }
+    /// „9.12.“, bei einem anderen Jahr mit Jahreszahl.
+    func dayMonth(now: Date = AppClock.now, calendar: Calendar = .current) -> String {
+        let isThisYear = calendar.component(.year, from: self) == calendar.component(.year, from: now)
+        let style = Date.FormatStyle.dateTime.day().month(.defaultDigits).locale(LanguageChoice.locale)
+        return isThisYear ? formatted(style) : formatted(style.year(.twoDigits))
+    }
+
+    /// „Mittwoch, 9. Dezember“
+    var longDay: String {
+        formatted(.dateTime.weekday(.wide).day().month(.wide).locale(LanguageChoice.locale))
+    }
+
+    /// „17. Dezember“, zusammengehalten.
+    var dayMonthLong: String {
+        formatted(.dateTime.day().month(.wide).locale(LanguageChoice.locale)).replacingOccurrences(of: " ", with: "\u{00A0}")
     }
 }

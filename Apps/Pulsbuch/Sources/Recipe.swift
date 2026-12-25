@@ -13,7 +13,7 @@ enum AppRecipe {
         var theme = Theme(
             accent: Praxis.accent,
             accentSecondary: Praxis.accent,
-            onAccent: Praxis.onAction,
+            onAccent: Praxis.onAccent,
             fontDesign: .default,
             cornerRadius: 20,
             scanSymbol: "plus",
@@ -36,6 +36,9 @@ enum AppRecipe {
         )
         theme.system = .premium
         theme.page = Praxis.paper
+        // Nach den zwei Fragen des Kerns kommt die eigene Frage nach dem Ziel (`GoalQuestionView`).
+        theme.onboardingExtraSteps = 1
+        theme.onboardingStepColor = Praxis.ink
         return theme
     }()
 
@@ -97,11 +100,10 @@ enum AppRecipe {
 
     static var badges: [Badge] { [
         Badge(id: "first", title: T("badge.first"), detail: T("badge.first.d"), systemImage: "heart.fill"),
-        Badge(id: "week", title: T("badge.week"), detail: T("badge.week.d"), systemImage: "calendar"),
         Badge(id: "report", title: T("badge.report"), detail: T("badge.report.d"), systemImage: "doc.text.fill")
     ] }
 
-    /// Fragebogen kurz: Begrüßung mit Hinweis, wann gemessen wird (Erinnerungen), Zielbereich vom Arzt.
+    /// Fragebogen kurz: Begrüßung mit Hinweis, wann gemessen wird (Erinnerungen). Den Zielbereich fragt `GoalQuestionView`.
     static var questions: [OnboardingQuestion] {
         [
             OnboardingQuestion(
@@ -116,33 +118,13 @@ enum AppRecipe {
                     OnboardingOption("evening", title: T("q.times.evening")),
                     OnboardingOption("none", title: T("q.times.none"))
                 ])
-            ),
-            OnboardingQuestion(
-                id: "target", title: T("q.target.title"), subtitle: T("q.target.sub"),
-                kind: .choice([
-                    OnboardingOption("130_80", title: T("target.below", "130/80")),
-                    OnboardingOption("135_85", title: T("target.below", "135/85")),
-                    OnboardingOption("140_90", title: T("target.below", "140/90")),
-                    OnboardingOption("unknown", title: T("q.target.unknown"), subtitle: T("q.target.unknown.sub"))
-                ])
             )
         ]
     }
 
-    /// Antworten des Fragebogens übernehmen: Zielbereich der Hauptperson und Erinnerungszeiten.
-    @MainActor
-    static func apply(_ answers: OnboardingAnswers, people: People) {
-        people.setTarget(target(for: answers["target"]), for: Person.mainID)
+    /// Antworten des Fragebogens übernehmen: Erinnerungszeiten.
+    static func apply(_ answers: OnboardingAnswers) {
         reminders(for: answers["times"]).save()
-    }
-
-    static func target(for answer: String?) -> TargetRange? {
-        switch answer {
-        case "135_85": return TargetRange(systolicBelow: 135, diastolicBelow: 85)
-        case "130_80": return TargetRange(systolicBelow: 130, diastolicBelow: 80)
-        case "140_90": return TargetRange(systolicBelow: 140, diastolicBelow: 90)
-        default: return nil
-        }
     }
 
     static func reminders(for answer: String?) -> ReminderPlan {

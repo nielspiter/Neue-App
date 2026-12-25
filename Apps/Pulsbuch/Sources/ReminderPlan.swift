@@ -36,7 +36,7 @@ struct ReminderPlan: Codable, Equatable {
     }
 
     private static func text(_ hour: Int, _ minute: Int) -> String {
-        let date = Calendar.current.date(bySettingHour: hour, minute: minute, second: 0, of: .now) ?? .now
+        let date = Calendar.current.date(bySettingHour: hour, minute: minute, second: 0, of: AppClock.now) ?? AppClock.now
         return date.shown(date: .omitted, time: .shortened)
     }
 }

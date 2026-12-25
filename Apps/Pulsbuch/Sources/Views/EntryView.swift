@@ -2,13 +2,14 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Kernablauf „Wert eintragen“ auf einer ruhigen Seite: große Ziffern, der Strich füllt sich mit, große Tasten. Nach jeder Zahl geht
+/// Kernablauf „Wert eintragen“ auf einer ruhigen Seite: derselbe Strich wie auf Heute, er wächst mit den Zahlen. Nach jeder Zahl geht
 /// es von selbst weiter. Zeit, Arm und Haltung stehen als eine Zeile da; alles Weitere hinter „Ändern“.
 /// Ziel: 3 Zahlen + 1 Tipp bis gespeichert.
 struct EntryView: View {
     let existing: Reading?
     var onSaved: () -> Void = {}
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
@@ -26,7 +27,7 @@ struct EntryView: View {
     @State private var weight = ""
     @State private var note = ""
     @State private var tags: Set<ReadingTag> = []
-    @State private var date = Date()
+    @State private var date = AppClock.now
     /// Hat der Nutzer die Zeit selbst gestellt? Sonst zählt der Augenblick des Speicherns.
     @State private var dateChosen = false
     @State private var showDetails = false
@@ -54,72 +55,94 @@ struct EntryView: View {
         return ![systolic, diastolic, pulse, weight, note].allSatisfy(\.isEmpty)
     }
 
+    /// Maße der Seite: Auf kleinen iPhones etwas flacher, damit alles ohne Rollen passt.
+    private struct Sizes {
+        let field: CGFloat
+        let digits: CGFloat
+        let pulse: CGFloat
+        let key: CGFloat
+        let keyText: CGFloat
+
+        init(height: CGFloat, isLarge: Bool) {
+            let isRoomy = height > 700
+            field = isLarge ? (isRoomy ? 206 : 176) : (isRoomy ? 250 : 196)
+            digits = isLarge ? (isRoomy ? 100 : 84) : (isRoomy ? 112 : 92)
+            pulse = isLarge ? 60 : 56
+            key = isLarge ? (isRoomy ? 59 : 46) : (isRoomy ? 58 : 48)
+            keyText = isLarge ? 38 : 29
+        }
+    }
+
+    private var isLarge: Bool { dynamicTypeSize.isAccessibilitySize }
+
     var body: some View {
-        NavigationStack {
-            GeometryReader { geo in
-                // Auf kleinen iPhones etwas flachere Tasten, damit alles ohne Rollen auf die Seite passt.
-                let key: CGFloat = geo.size.height > 660 ? 64 : 50
-                VStack(spacing: 0) {
-                    ScrollViewReader { proxy in
-                        ScrollView {
-                            VStack(alignment: .leading, spacing: 14) {
-                                numbers
-                                message
-                                if isVeryHigh { VeryHighNotice().id("veryhigh") }
-                            }
-                            .padding(.horizontal, Praxis.gutter)
-                            .padding(.top, 12)
-                            .padding(.bottom, 24)
-                        }
-                        .scrollBounceBehavior(.basedOnSize)
-                        .softEdges()
-                        .onChange(of: isVeryHigh) { _, high in
-                            guard high else { return }
-                            withAnimation { proxy.scrollTo("veryhigh", anchor: .bottom) }
-                        }
-                    }
-                    VStack(spacing: 10) {
-                        detailsRow
-                        Keypad(height: key, onDigit: enter, onDelete: deleteDigit)
-                        Button { save() } label: { Text(T("entry.save")) }
-                            .buttonStyle(ActionButtonStyle())
-                            .disabled(!canSave)
-                            .accessibilityIdentifier("entry.save")
-                    }
-                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                    .padding(.horizontal, Praxis.gutter)
-                    .padding(.bottom, 10)
-                }
-            }
-            .background(Praxis.paper)
-            .navigationTitle(title)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(T("common.cancel")) { if hasInput { confirmDiscard = true } else { dismiss() } }
-                }
+        VStack(spacing: 0) {
+            SheetHead(title: title) {
+                CloseButton { if hasInput { confirmDiscard = true } else { dismiss() } }
+                    .accessibilityLabel(T("common.cancel"))
+                    .accessibilityIdentifier("entry.close")
+            } trailing: {
                 if existing != nil {
-                    ToolbarItem(placement: .destructiveAction) {
-                        Button(T("entry.delete.short"), role: .destructive) { confirmDelete = true }.tint(.red)
-                    }
+                    Button { confirmDelete = true } label: { PillLabel(text: T("entry.delete.short"), color: Praxis.delete) }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("entry.delete")
                 }
             }
-            .interactiveDismissDisabled(hasInput)
-            .confirmationDialog(T("entry.discard.title"), isPresented: $confirmDiscard, titleVisibility: .visible) {
-                Button(T("entry.discard"), role: .destructive) { dismiss() }
-                Button(T("entry.discard.keep"), role: .cancel) {}
+            GeometryReader { geo in
+                page(Sizes(height: geo.size.height + 56, isLarge: isLarge))
             }
-            .confirmationDialog(deleteQuestion, isPresented: $confirmDelete, titleVisibility: .visible) {
-                Button(T("entry.delete"), role: .destructive) { remove() }
-                Button(T("common.cancel"), role: .cancel) {}
+        }
+        .readableWidth()
+        .background(Praxis.paper.ignoresSafeArea())
+        .tint(Praxis.ink)
+        .confirmationDialog(T("entry.discard.title"), isPresented: $confirmDiscard, titleVisibility: .visible) {
+            Button(T("entry.discard"), role: .destructive) { dismiss() }
+            Button(T("entry.discard.keep"), role: .cancel) {}
+        }
+        .confirmationDialog(deleteQuestion, isPresented: $confirmDelete, titleVisibility: .visible) {
+            Button(T("entry.delete"), role: .destructive) { remove() }
+            Button(T("common.cancel"), role: .cancel) {}
+        }
+        .alert(T("entry.failed"), isPresented: $saveFailed) {
+            Button(T("common.ok"), role: .cancel) {}
+        } message: { Text(T("entry.failed.message")) }
+        .sheet(isPresented: $showDetails) {
+            EntryDetails(date: chosenDate, tags: $tags, weight: $weight, note: $note)
+        }
+        .onAppear(perform: load)
+    }
+
+    private func page(_ sizes: Sizes) -> some View {
+        VStack(spacing: 0) {
+            ScrollViewReader { proxy in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 16) {
+                        numbers(sizes)
+                        message
+                        if isVeryHigh { VeryHighNotice().id("veryhigh") }
+                    }
+                    .padding(.horizontal, Praxis.gutter)
+                    .padding(.top, isLarge ? 12 : 20)
+                    .padding(.bottom, 16)
+                }
+                .scrollBounceBehavior(.basedOnSize)
+                .softEdges()
+                .onChange(of: isVeryHigh) { _, high in
+                    guard high else { return }
+                    withAnimation { proxy.scrollTo("veryhigh", anchor: .bottom) }
+                }
             }
-            .alert(T("entry.failed"), isPresented: $saveFailed) {
-                Button(T("common.ok"), role: .cancel) {}
-            } message: { Text(T("entry.failed.message")) }
-            .sheet(isPresented: $showDetails) {
-                EntryDetails(date: chosenDate, tags: $tags, weight: $weight, note: $note)
+            VStack(spacing: 0) {
+                detailsRow
+                Keypad(height: sizes.key, textSize: sizes.keyText, onDigit: enter, onDelete: deleteDigit)
+                    .padding(.top, 4)
+                Button { save() } label: { Text(T("entry.save")) }
+                    .buttonStyle(ActionButtonStyle())
+                    .disabled(!canSave)
+                    .accessibilityIdentifier("entry.save")
+                    .padding(.vertical, 12)
             }
-            .onAppear(perform: load)
+            .padding(.horizontal, Praxis.gutter)
         }
     }
 
@@ -152,68 +175,104 @@ struct EntryView: View {
         }
     }
 
-    private var numbers: some View {
-        HStack(alignment: .bottom, spacing: 18) {
-            gauge
-            VStack(alignment: .leading, spacing: 4) {
-                numberField(T("value.top"), "mmHg", systolic, .systolic, size: 78)
-                numberField(T("value.bottom"), "mmHg", diastolic, .diastolic, size: 78)
+    /// Zahlen an denselben Plätzen wie auf Heute, rechts unten der freiwillige Puls.
+    private func numbers(_ sizes: Sizes) -> some View {
+        GeometryReader { geo in
+            let x: CGFloat = 46
+            let label = Praxis.size(17, max: 26)
+            let digits = InkMetrics("0", size: sizes.digits).height
+            let pulseSize = pulse.count > 2 ? sizes.pulse * 0.78 : sizes.pulse
+            let pulseWidth = max(sizes.pulse * 1.2, InkMetrics(pulse, size: pulseSize).width) + 8
+            let pulseX = geo.size.width - pulseWidth
+            ZStack(alignment: .topLeading) {
+                gauge(height: sizes.field)
+                numberField(.systolic, size: sizes.digits, label: label, width: geo.size.width - x)
+                    .offset(x: x)
+                numberField(.diastolic, size: sizes.digits, label: label, width: max(pulseX - x - 10, 0))
+                    .offset(x: x, y: sizes.field - digits)
+                pulseField(size: pulseSize, label: label, width: pulseWidth)
+                    .offset(x: pulseX, y: sizes.field - Self.pulseHeight(pulseSize, label: label))
             }
-            Spacer(minLength: 0)
-            numberField(T("value.pulse"), T("entry.optional"), pulse, .pulse, size: 46)
         }
-        // Der Strich nimmt so die Höhe der beiden Zahlen an.
-        .fixedSize(horizontal: false, vertical: true)
+        .frame(height: sizes.field)
     }
 
-    /// Der Strich füllt sich, während die Zahlen entstehen: erst oben, dann ganz.
-    private var gauge: some View {
+    /// Der Strich wächst mit: ein Punkt am oberen Ende, sobald der obere Wert steht, nach dem unteren ganz. Farbe nach Tageszeit.
+    private func gauge(height: CGFloat) -> some View {
         let top = Self.isComplete(systolic, field: .systolic)
         let bottom = Self.isComplete(diastolic, field: .diastolic)
-        let share: CGFloat = top && bottom ? 1 : (top || bottom ? 0.5 : 0)
-        return Capsule().fill(Praxis.soft)
+        let filled: CGFloat = top && bottom ? height : (top || bottom ? 22 : 0)
+        return Capsule().fill(Praxis.track)
             .overlay(alignment: bottom && !top ? .bottom : .top) {
-                GeometryReader { geo in
-                    Rectangle().fill(Praxis.accent)
-                        .frame(height: geo.size.height * share)
-                        .frame(maxHeight: .infinity, alignment: bottom && !top ? .bottom : .top)
-                }
+                Capsule().fill(Daypart(date: date).color).frame(height: filled)
             }
-            .clipShape(Capsule())
-            .frame(width: 26)
-            .padding(.vertical, 6)
-            .animation(.easeOut(duration: 0.3), value: share)
+            .frame(width: 22, height: height)
+            .animation(.easeOut(duration: 0.3), value: filled)
             .accessibilityHidden(true)
     }
 
-    private func numberField(_ title: String, _ unit: String, _ value: String, _ field: Field, size: CGFloat) -> some View {
+    private func name(_ field: Field) -> String {
+        switch field {
+        case .systolic: return T("value.top")
+        case .diastolic: return T("value.bottom")
+        default: return T("value.pulse")
+        }
+    }
+
+    private func color(_ field: Field) -> Color { active == field && replaces ? Praxis.mute : Praxis.ink }
+
+    private func numberField(_ field: Field, size: CGFloat, label: CGFloat, width: CGFloat) -> some View {
+        let value = text(of: field)
         let isActive = active == field
+        let ink = InkMetrics(value, size: size)
+        let caret: CGFloat = value.isEmpty ? 0 : ink.width + 6
+        let labelX = value.isEmpty ? 16 : ink.width + (isActive ? 18 : 12)
         return Button { select(field) } label: {
-            VStack(alignment: .leading, spacing: 0) {
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(title).font(Praxis.text(17, isActive ? .semibold : .regular, max: 26))
-                        .foregroundStyle(isActive ? Praxis.accent : Praxis.ink)
-                    if field != .pulse { Text(unit).font(Praxis.text(15, relativeTo: .footnote, max: 20)).foregroundStyle(Praxis.mute) }
+            ZStack(alignment: .topLeading) {
+                InkNumber(value, size: size, color: color(field))
+                if isActive { Caret(height: ink.height).offset(x: caret) }
+                if labelX + Praxis.width(name(field), label) <= width {
+                    BaseText(text: name(field), size: label, weight: isActive ? .semibold : .regular,
+                             color: isActive ? Praxis.accent : Praxis.mute, x: labelX, baseline: ink.height)
                 }
-                HStack(spacing: 3) {
-                    Text(value.isEmpty ? "–" : value)
-                        .font(.system(size: size, weight: .medium, design: .rounded)).monospacedDigit()
-                        .foregroundStyle(value.isEmpty ? Praxis.faint : (isActive && replaces ? Praxis.mute : Praxis.ink))
-                    if isActive { Capsule().fill(Praxis.accent).frame(width: 3, height: size * 0.72) }
+                if field == .systolic, !isLarge {
+                    BaseText(text: "mmHg", size: 15, x: labelX, baseline: ink.height - label * 1.3)
                 }
-                if field == .pulse { Text(unit).font(Praxis.text(15, relativeTo: .footnote, max: 20)).foregroundStyle(Praxis.mute) }
             }
-            .lineLimit(1)
-            .fixedSize()
+            .frame(width: width, height: ink.height, alignment: .topLeading)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(title), \(unit)")
-        .accessibilityValue(value)
-        .accessibilityAddTraits(isActive ? [.isButton, .isSelected] : .isButton)
-        .accessibilityAction { select(field) }
-        .accessibilityIdentifier("entry.\(field)")
+        .modifier(FieldButton(name: "\(name(field)), mmHg", value: value, isActive: isActive, id: "entry.\(field)") { select(field) })
+    }
+
+    private static func pulseHeight(_ size: CGFloat, label: CGFloat) -> CGFloat { InkMetrics("0", size: size).height + 14 + label }
+
+    private func pulseField(size: CGFloat, label: CGFloat, width: CGFloat) -> some View {
+        let isActive = active == .pulse
+        let ink = InkMetrics(pulse, size: size)
+        let height = Self.pulseHeight(size, label: label)
+        let small = Praxis.size(15, max: 18)
+        return Button { select(.pulse) } label: {
+            ZStack(alignment: .topLeading) {
+                BaseText(text: name(.pulse), size: label, weight: isActive ? .semibold : .regular,
+                         color: isActive ? Praxis.accent : Praxis.mute, x: 0, baseline: label)
+                if pulse.isEmpty {
+                    Text(T("entry.optional")).font(.system(size: small)).foregroundStyle(Praxis.mute)
+                        .lineLimit(1).minimumScaleFactor(0.7)
+                        .frame(width: width, height: 24, alignment: .leading)
+                        .offset(x: isActive ? 8 : 0, y: height - 30)
+                    Capsule().fill(isActive ? Praxis.accent : Praxis.dusk).frame(width: width, height: 2).offset(y: height - 2)
+                }
+                InkNumber(pulse, size: size, color: color(.pulse)).offset(y: height - ink.height)
+                if isActive {
+                    let caret = pulse.isEmpty ? 26 : ink.height
+                    Caret(height: caret).offset(x: pulse.isEmpty ? 0 : ink.width + 5, y: height - caret - (pulse.isEmpty ? 6 : 0))
+                }
+            }
+            .frame(width: width, height: height, alignment: .topLeading)
+            .contentShape(Rectangle())
+        }
+        .modifier(FieldButton(name: "\(name(.pulse)), \(T("entry.optional"))", value: pulse, isActive: isActive, id: "entry.pulse") { select(.pulse) })
     }
 
     @ViewBuilder
@@ -315,16 +374,15 @@ struct EntryView: View {
     private var detailsRow: some View {
         Button { showDetails = true } label: {
             HStack(spacing: 12) {
-                Text(summary).font(Praxis.text(17)).foregroundStyle(Praxis.ink)
-                    .lineLimit(2).multilineTextAlignment(.leading)
+                Text(summary).font(Praxis.text(17, max: 24)).foregroundStyle(Praxis.ink)
+                    .lineLimit(2).minimumScaleFactor(0.8).multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                Text(T("entry.change")).font(Praxis.text(17, .semibold)).foregroundStyle(Praxis.accent)
+                Text(T("entry.change")).font(Praxis.text(17, .semibold, max: 24)).foregroundStyle(Praxis.ink)
                     .lineLimit(1).fixedSize()
             }
-            .padding(.vertical, 8)
-            .frame(minHeight: 52)
+            .padding(.vertical, 6)
+            .frame(minHeight: 48)
             .contentShape(Rectangle())
-            .overlay(alignment: .top) { Rectangle().fill(Praxis.line).frame(height: 1) }
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
@@ -335,7 +393,7 @@ struct EntryView: View {
         var parts = [T("entry.now")]
         if existing != nil || dateChosen {
             let time = date.shown(date: .omitted, time: .shortened)
-            parts = [Calendar.current.isDateInToday(date) ? time : "\(date.weekdayDay), \(time)"]
+            parts = [Calendar.current.isDate(date, inSameDayAs: AppClock.now) ? time : "\(date.weekdayDay), \(time)"]
         }
         parts += ReadingTag.allCases.filter(tags.contains).map(\.title)
         if case .success(let kilograms?) = Insights.weight(weight) { parts.append("\(kilograms.oneDecimal)\u{00A0}kg") }
@@ -372,12 +430,11 @@ struct EntryView: View {
             tags = (last?.tags ?? [.sitting]).filter { $0.group != nil }
             isFirstEver = last == nil
             #if DEBUG
-            // Nur für automatische Bildschirmfotos: `-shotEntry 132/84` zeigt die Seite mit beiden Zahlen.
+            // Nur für automatische Bildschirmfotos: `-shotEntry 129/82/67` zeigt die Seite mit diesen Zahlen, das letzte Feld ist aktiv.
             let shot = (UserDefaults.standard.string(forKey: "shotEntry") ?? "").split(separator: "/").map(String.init)
-            if shot.count == 2 {
-                systolic = shot[0]
-                diastolic = shot[1]
-                active = .pulse
+            for (field, text) in zip([Field.systolic, .diastolic, .pulse], shot) {
+                put(text, for: field)
+                active = field == .systolic ? .diastolic : .pulse
             }
             #endif
         }
@@ -396,12 +453,12 @@ struct EntryView: View {
             existing.note = text
             existing.tags = tags
             if dateChosen {
-                existing.date = min(date, .now)
+                existing.date = min(date, AppClock.now)
                 existing.utcOffset = TimeZone.current.secondsFromGMT(for: existing.date)
             }
             saved = existing
         } else {
-            saved = Reading(date: dateChosen ? min(date, .now) : .now, systolic: s, diastolic: d, pulse: p, weightKg: kilograms,
+            saved = Reading(date: dateChosen ? min(date, AppClock.now) : AppClock.now, systolic: s, diastolic: d, pulse: p, weightKg: kilograms,
                             tags: tags, note: text, person: people.activeID)
             context.insert(saved)
         }
@@ -447,9 +504,36 @@ struct EntryView: View {
     }
 }
 
+/// Eingabemarke am aktiven Feld.
+private struct Caret: View {
+    let height: CGFloat
+    var body: some View { Capsule().fill(Praxis.accent).frame(width: 2.5, height: height) }
+}
+
+/// Eine Zahl als Knopf: VoiceOver liest Namen und Wert, gewählt ist das Feld, das die Tasten füllen.
+private struct FieldButton: ViewModifier {
+    let name: String
+    let value: String
+    let isActive: Bool
+    let id: String
+    let action: () -> Void
+
+    func body(content: Content) -> some View {
+        content
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(name)
+            .accessibilityValue(value)
+            .accessibilityAddTraits(isActive ? [.isButton, .isSelected] : .isButton)
+            .accessibilityAction { action() }
+            .accessibilityIdentifier(id)
+    }
+}
+
 /// Zehn große Tasten. Ruhiger als die iPhone-Tastatur und immer an derselben Stelle.
 private struct Keypad: View {
     let height: CGFloat
+    let textSize: CGFloat
     let onDigit: (Int) -> Void
     let onDelete: () -> Void
 
@@ -462,7 +546,7 @@ private struct Keypad: View {
                 Color.clear.frame(maxWidth: .infinity, maxHeight: height)
                 digit(0)
                 Button(action: onDelete) {
-                    Image(systemName: "delete.left").font(.system(size: 26)).foregroundStyle(Praxis.ink)
+                    Image(systemName: "delete.left").font(.system(size: textSize * 0.86)).foregroundStyle(Praxis.ink)
                         .frame(maxWidth: .infinity).frame(height: height)
                         .contentShape(Rectangle())
                 }
@@ -476,7 +560,7 @@ private struct Keypad: View {
     private func digit(_ value: Int) -> some View {
         Button { onDigit(value) } label: {
             Text(verbatim: "\(value)")
-                .font(.system(size: 34, weight: .regular, design: .rounded))
+                .font(.system(size: textSize))
                 .foregroundStyle(Praxis.ink)
                 .frame(maxWidth: .infinity).frame(height: height)
                 .contentShape(Rectangle())
@@ -491,8 +575,7 @@ private struct KeyStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .background(configuration.isPressed ? Praxis.soft : (filled ? Praxis.card : Color.clear), in: RoundedRectangle(cornerRadius: 18))
-            .overlay { if filled { RoundedRectangle(cornerRadius: 18).strokeBorder(Praxis.line, lineWidth: 1) } }
+            .background(configuration.isPressed ? Praxis.soft : (filled ? Praxis.card : Color.clear), in: RoundedRectangle(cornerRadius: 16))
     }
 }
 
@@ -513,7 +596,7 @@ struct EntryDetails: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
-                    DatePicker(T("entry.time"), selection: $date, in: ...Date.now)
+                    DatePicker(T("entry.time"), selection: $date, in: ...AppClock.now)
                         .font(Praxis.text(17)).foregroundStyle(Praxis.ink)
                     ChoiceRow(label: T("entry.arm"), options: ReadingTag.arms, tags: $tags)
                     ChoiceRow(label: T("entry.posture"), options: ReadingTag.postures, tags: $tags)
@@ -531,7 +614,7 @@ struct EntryDetails: View {
                         }
                         .frame(minHeight: 44)
                         if !weightIsFine {
-                            Text(T("entry.weight.check")).font(Praxis.text(16, .semibold)).foregroundStyle(Praxis.ink)
+                            Text(T("entry.weight.check")).font(Praxis.text(17, .semibold)).foregroundStyle(Praxis.ink)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                         Rectangle().fill(Praxis.line).frame(height: 1)
@@ -550,13 +633,14 @@ struct EntryDetails: View {
                 ToolbarItem(placement: .confirmationAction) { Button(T("common.done")) { dismiss() } }
             }
         }
-        .tint(Praxis.accent)
+        .tint(Praxis.ink)
     }
 
     private func circumstance(_ tag: ReadingTag) -> some View {
         Toggle(isOn: Binding(get: { tags.contains(tag) }, set: { _ in tags = ReadingTag.toggle(tag, in: tags) })) {
             Text(tag.title).font(Praxis.text(17)).foregroundStyle(Praxis.ink)
         }
+        .tint(Praxis.dusk)
         .frame(minHeight: 50)
         .overlay(alignment: .bottom) { Rectangle().fill(Praxis.line).frame(height: 1) }
     }

@@ -102,9 +102,9 @@ public struct OnboardingFlow: View {
             .frame(height: 8)
         case .segments:
             HStack(spacing: 5) {
-                ForEach(0..<max(visible.count, 1), id: \.self) { step in
+                ForEach(0..<max(visible.count + theme.onboardingExtraSteps, 1), id: \.self) { step in
                     Capsule()
-                        .fill(step <= index ? AnyShapeStyle(theme.accent) : AnyShapeStyle(Color.secondary.opacity(0.18)))
+                        .fill(step <= index ? AnyShapeStyle(theme.onboardingStepColor ?? theme.accent) : AnyShapeStyle(Color.secondary.opacity(0.18)))
                         .frame(height: 5)
                 }
             }
@@ -118,9 +118,12 @@ public struct OnboardingFlow: View {
         }
     }
 
-    private var progress: Double {
-        guard !visible.isEmpty else { return 0 }
-        return Double(index + 1) / Double(visible.count)
+    private var progress: Double { Self.progress(index: index, questions: visible.count, extra: theme.onboardingExtraSteps) }
+
+    /// Anteil der schon erreichten Seiten. `extra` = Seiten der App nach dem Fragebogen, sonst 0.
+    static func progress(index: Int, questions: Int, extra: Int) -> Double {
+        guard questions > 0 else { return 0 }
+        return Double(index + 1) / Double(questions + max(extra, 0))
     }
 
     @ViewBuilder

@@ -1,30 +1,32 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). Höchstens 26.
-1-begruessung -shotStage 0
-1b-fragebogen-zielbereich -shotStage 0 -shotQuestion 2
-2-plan -shotStage 1 -seedDemo YES
-3-heute -shotStage 2 -seedDemo YES
-3b-heute-leer -shotStage 2
-3c-heute-personen -shotStage 2 -seedDemo YES -shotPeople YES
-4-eintragen -shotStage 2 -seedDemo YES -shotOpen entry
-4b-eintragen-ausgefuellt -shotStage 2 -seedDemo YES -shotOpen entry -shotEntry 132/84
-4c-richtig-messen -shotStage 2 -seedDemo YES -shotOpen guide
-5-verlauf -shotStage 2 -seedDemo YES -startTab history
-5b-verlauf-leer -shotStage 2 -startTab history
-6-bericht -shotStage 2 -seedDemo YES -startTab report
-7-einstellungen -shotStage 2 -seedDemo YES -startTab me
-7b-personen -shotStage 2 -seedDemo YES -shotPeople YES -startTab me -shotPage people
-8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
-# Fremdsprachen
-fr-3-heute -shotStage 2 -seedDemo YES -pb.language fr -AppleLanguages (fr) -AppleLocale fr_FR
-fr-8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -pb.language fr -AppleLanguages (fr) -AppleLocale fr_FR
-pl-6-bericht -shotStage 2 -seedDemo YES -startTab report -pb.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+# -shotNow hält die Zeit der App fest (nur Testbau), -seedDemo und -shotEmpty ersetzen vorhandene Werte.
+light
+14-frage-zielbereich -shotStage 1
+11-heute-leer -shotStage 2 -shotEmpty YES -shotNow 2026-12-10T09:41:00
+21-begruessung -shotStage 0
+01-heute -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00
+02-heute-nicht-unter-ziel -shotStage 2 -seedDemo YES -shotNow 2026-12-09T07:45:00
+03-eintragen -shotStage 2 -seedDemo YES -shotNow 2026-12-10T19:30:30 -shotOpen entry -shotEntry 129
+04-eintragen-fertig -shotStage 2 -seedDemo YES -shotNow 2026-12-10T19:30:30 -shotOpen entry -shotEntry 129/82/67
+05-zweite-messung -shotStage 2 -seedDemo YES -shotNow 2026-12-10T19:31:12
+06-verlauf -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -startTab history
+07-verlauf-tag -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -startTab history -shotOpen day
+08-bericht -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -startTab report
+09-pdf-fuer-die-praxis -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -startTab report -shotOpen pdf
+10-woche-geschafft -shotStage 2 -seedDemo YES -shotNow 2026-12-13T19:36:30 -shotOpen week
+12-einstellungen -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -startTab me
+13-personen -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -startTab me -shotPage people
+15-bezahlseite -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -shotLong YES -showPaywall YES
 # Größte Schrift
-gross-3-heute -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-gross-4-eintragen -shotStage 2 -seedDemo YES -shotOpen entry -shotEntry 132/84 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-gross-5-verlauf -shotStage 2 -seedDemo YES -startTab history -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-gross-8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+17-heute-groesste-schrift -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+18-eintragen-groesste-schrift -shotStage 2 -seedDemo YES -shotNow 2026-12-10T19:30:30 -shotOpen entry -shotEntry 129/82/67 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+19-bezahlseite-groesste-schrift -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -shotLong YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+20-bezahlseite-groesste-schrift-unten -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -shotLong YES -showPaywall YES -shotScroll end -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+06g-verlauf-groesste-schrift -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -startTab history -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+14g-frage-groesste-schrift -shotStage 1 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+# Fremdsprachen
+15fr-bezahlseite -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -showPaywall YES -pb.language fr -AppleLanguages (fr) -AppleLocale fr_FR
+08pl-bericht -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -startTab report -pb.language pl -AppleLanguages (pl) -AppleLocale pl_PL
 dark
-9-heute-dunkel -shotStage 2 -seedDemo YES
-9-eintragen-dunkel -shotStage 2 -seedDemo YES -shotOpen entry -shotEntry 132/84
-9-bericht-dunkel -shotStage 2 -seedDemo YES -startTab report
-9-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
+16-heute-dunkel -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00
+15d-bezahlseite-dunkel -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -shotLong YES -showPaywall YES

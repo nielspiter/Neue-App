@@ -15,7 +15,7 @@ extension View {
     }
 }
 
-/// Premium: das Bild ist das Angebot. Neunzig Tage als Striche, die letzten dreißig dunkel (gratis), die davor farbig (Premium),
+/// Premium: das Bild ist das Angebot. Neunzig Tage als Striche, die letzten dreißig hell (gratis), die davor dunkel (neu mit Premium),
 /// mit eigenen Werten, sobald sie so weit zurückreichen. Darunter zwei Preise und ein Knopf. Preise kommen immer von Apple.
 struct OfferView: View {
     @Environment(CoreServices.self) private var core
@@ -83,36 +83,42 @@ struct OfferView: View {
     }
 
     private var selected: Offer? { offers.first { $0.id == selectedID } ?? offers.first }
-    private var isLarge: Bool { dynamicTypeSize >= .xxLarge }
+    private var isLarge: Bool { dynamicTypeSize >= .xxxLarge }
 
     var body: some View {
         VStack(spacing: 0) {
             HStack {
                 Spacer(minLength: 0)
-                Button(action: onClose) {
-                    Text(T("common.close")).font(Praxis.text(17, max: 28)).foregroundStyle(Praxis.accent)
-                        .frame(minHeight: 44).contentShape(Rectangle())
-                }
-                .accessibilityIdentifier("offer.close")
+                CloseButton(action: onClose).accessibilityIdentifier("offer.close")
             }
+            .frame(minHeight: 56)
             .padding(.horizontal, Praxis.gutter)
-            ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    Text(T("paywall.headline")).font(Praxis.title(34)).foregroundStyle(Praxis.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityAddTraits(.isHeader)
-                    picture
-                    benefits
-                    plans
-                    // Bei großer Schrift bleibt unten nur der Knopf fest.
-                    if isLarge { terms; links }
+            ScrollViewReader { proxy in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: isLarge ? 28 : 18) {
+                        if isLarge {
+                            // Größte Schrift: erst Preis und Bedingungen, dann Bild und Umfang. Unten bleibt nur der Knopf fest.
+                            title; plans; terms; picture; benefits
+                            linkRows.id("end")
+                        } else {
+                            title; picture; benefits; plans; terms
+                        }
+                    }
+                    .padding(.horizontal, Praxis.gutter)
+                    .padding(.top, 4)
+                    .padding(.bottom, isLarge ? 24 : 12)
                 }
-                .padding(.horizontal, Praxis.gutter)
-                .padding(.top, 4)
-                .padding(.bottom, 32)
+                .scrollBounceBehavior(.basedOnSize)
+                .softEdges()
+                .onAppear {
+                    #if DEBUG
+                    // Nur für automatische Bildschirmfotos: gleich ganz unten.
+                    if UserDefaults.standard.string(forKey: "shotScroll") == "end" {
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { proxy.scrollTo("end", anchor: .bottom) }
+                    }
+                    #endif
+                }
             }
-            .scrollBounceBehavior(.basedOnSize)
-            .softEdges()
             footer
         }
         .readableWidth()
@@ -125,48 +131,47 @@ struct OfferView: View {
         } message: { Text(notice?.message ?? "") }
     }
 
+    private var title: some View {
+        Text(T("paywall.headline")).font(Praxis.title()).kerning(-0.5).foregroundStyle(Praxis.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityAddTraits(.isHeader)
+    }
+
     // MARK: Das Bild
 
     private var picture: some View {
         let own = LongView.own(everyone.filter { $0.person == people.activeID }.map(\.value))
-        return VStack(alignment: .leading, spacing: 8) {
+        let share = CGFloat(LongView.total - LongView.free) / CGFloat(LongView.total)
+        return VStack(alignment: .leading, spacing: 12) {
             Text(own == nil ? T("paywall.example") : T("paywall.own"))
-                .font(Praxis.text(15, relativeTo: .footnote, max: 26)).foregroundStyle(Praxis.mute)
+                .font(Praxis.text(17, max: 28)).foregroundStyle(Praxis.mute)
             LongView(days: own ?? LongView.example)
-                .frame(height: isLarge ? 110 : 160)
-            if isLarge {
-                VStack(alignment: .leading, spacing: 4) {
-                    span(T("paywall.span.premium"), Praxis.accent)
-                    span(T("paywall.span.free"), Praxis.data)
-                }
-            } else {
+                .frame(height: isLarge ? 86 : 148)
+            VStack(alignment: .leading, spacing: 6) {
                 GeometryReader { geo in
-                    let share = CGFloat(LongView.total - LongView.free) / CGFloat(LongView.total)
-                    HStack(alignment: .top, spacing: 4) {
-                        span(T("paywall.span.premium"), Praxis.accent).frame(width: geo.size.width * share - 4)
-                        span(T("paywall.span.free"), Praxis.data)
+                    HStack(spacing: 2) {
+                        Rectangle().fill(Praxis.data).frame(width: max(geo.size.width * share - 2, 0))
+                        Rectangle().fill(Praxis.rest)
                     }
                 }
-                .frame(height: 30)
+                .frame(height: 2)
+                HStack(spacing: 12) {
+                    Text(isLarge ? T("premium.name") : T("paywall.span.premium"))
+                        .font(Praxis.text(15, .semibold, relativeTo: .footnote, max: 27)).foregroundStyle(Praxis.ink)
+                    Spacer(minLength: 0)
+                    Text(T("paywall.span.free")).font(Praxis.text(15, relativeTo: .footnote, max: 27)).foregroundStyle(Praxis.mute)
+                }
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
             }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(T("paywall.b.long"))
     }
 
-    private func span(_ title: String, _ color: Color) -> some View {
-        VStack(alignment: .leading, spacing: 5) {
-            Rectangle().fill(color).frame(height: 2)
-            Text(title).font(Praxis.text(15, .semibold, relativeTo: .footnote, max: 30)).foregroundStyle(color)
-                .lineLimit(1).minimumScaleFactor(0.7)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
     private var benefits: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(T("paywall.b.compare")).font(Praxis.text(17)).foregroundStyle(Praxis.ink)
-            Text(T("paywall.b.people")).font(Praxis.text(17)).foregroundStyle(Praxis.ink)
+        VStack(alignment: .leading, spacing: isLarge ? 16 : 6) {
+            Text(T("paywall.also")).font(Praxis.text(17)).foregroundStyle(Praxis.ink)
             Text(T("paywall.free")).font(Praxis.text(15, relativeTo: .subheadline)).foregroundStyle(Praxis.mute)
         }
         .fixedSize(horizontal: false, vertical: true)
@@ -187,38 +192,42 @@ struct OfferView: View {
                 ProgressView().frame(maxWidth: .infinity, minHeight: 120)
             }
         } else {
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: 10) {
                 ForEach(offers) { plan($0) }
                 if isSample {
-                    Text(coreText("paywall.fine.sample")).font(Praxis.text(12, relativeTo: .caption, max: 18)).foregroundStyle(Praxis.mute)
+                    Text(coreText("paywall.fine.sample")).font(Praxis.text(15, relativeTo: .footnote, max: 24)).foregroundStyle(Praxis.mute)
                 }
             }
         }
     }
 
-    /// Eine Preiszeile. Die gewählte trägt den Strich der App, einen Haken und eine weiße Fläche.
+    /// Eine Preiskarte. Die gewählte ist weiß mit dunklem Rand, ihr Strich ist dunkel.
     private func plan(_ offer: Offer) -> some View {
         let isOn = offer.id == selected?.id
         return Button {
             Haptics.tick()
             selectedID = offer.id
         } label: {
-            HStack(spacing: 14) {
-                Capsule().fill(isOn ? Praxis.accent : Praxis.faint).frame(width: 7).padding(.vertical, 2)
+            HStack(spacing: 15) {
+                Capsule().fill(isOn ? Praxis.data : Praxis.faint).frame(width: 7).padding(.vertical, 2)
                 ViewThatFits(in: .horizontal) {
-                    HStack(alignment: .firstTextBaseline) { planName(offer, isOn); Spacer(minLength: 12); planPrice(offer) }
-                    VStack(alignment: .leading, spacing: 4) { planName(offer, isOn); planPrice(offer) }
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                    HStack(alignment: .center, spacing: 0) { planName(offer, isOn, showsMonth: true); Spacer(minLength: 12); planPrice(offer) }
+                    VStack(alignment: .leading, spacing: 4) {
+                        planName(offer, isOn, showsMonth: false)
+                        planPrice(offer)
+                        planMonth(offer)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                Image(systemName: "checkmark").font(Praxis.text(17, .semibold, max: 28)).foregroundStyle(Praxis.accent)
-                    .opacity(isOn ? 1 : 0)
             }
             .fixedSize(horizontal: false, vertical: true)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 10)
-            .frame(minHeight: 56)
-            .background(isOn ? Praxis.card : Color.clear, in: RoundedRectangle(cornerRadius: 16))
-            .overlay { if isOn { RoundedRectangle(cornerRadius: 16).strokeBorder(Praxis.line, lineWidth: 1) } }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+            .frame(minHeight: 64)
+            .background(isOn ? Praxis.card : Color.clear, in: RoundedRectangle(cornerRadius: Praxis.radius))
+            .overlay {
+                RoundedRectangle(cornerRadius: Praxis.radius).strokeBorder(isOn ? Praxis.ink : Praxis.line, lineWidth: isOn ? 2 : 1)
+            }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -226,19 +235,30 @@ struct OfferView: View {
         .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
     }
 
-    private func planName(_ offer: Offer, _ isOn: Bool) -> some View {
+    private func planName(_ offer: Offer, _ isOn: Bool, showsMonth: Bool) -> some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text(offer.title).font(Praxis.text(18, isOn ? .semibold : .regular, max: 34)).foregroundStyle(Praxis.ink)
-            if let perMonth = offer.perMonth {
-                Text(T("paywall.permonth", perMonth)).font(Praxis.text(15, relativeTo: .subheadline, max: 26)).foregroundStyle(Praxis.mute)
-            }
+            Text(offer.title).font(Praxis.text(17, isOn ? .semibold : .regular, max: 32)).foregroundStyle(Praxis.ink)
+            if showsMonth { planMonth(offer) }
         }
         .lineLimit(1)
     }
 
+    @ViewBuilder
+    private func planMonth(_ offer: Offer) -> some View {
+        if let perMonth = offer.perMonth {
+            Text(T("paywall.permonth", perMonth)).font(Praxis.text(15, relativeTo: .subheadline, max: 26)).foregroundStyle(Praxis.mute)
+                .lineLimit(1).minimumScaleFactor(0.8)
+        }
+    }
+
+    /// „39,99 € pro Jahr“: der Betrag, den Apple abbucht, immer am größten.
     private func planPrice(_ offer: Offer) -> some View {
-        Text(offer.price).font(Praxis.number(27, .regular, relativeTo: .title2, max: 44)).foregroundStyle(Praxis.ink)
-            .lineLimit(1)
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Text(offer.price).font(Praxis.text(27, relativeTo: .title2, max: 38)).kerning(-0.5).foregroundStyle(Praxis.ink)
+            Text(T("paywall.per", offer.period)).font(Praxis.text(15, relativeTo: .subheadline, max: 26)).foregroundStyle(Praxis.mute)
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
     }
 
     // MARK: Kaufen
@@ -257,26 +277,27 @@ struct OfferView: View {
                 .disabled(isBuying)
                 .accessibilityIdentifier("offer.buy")
             }
-            if !isLarge { terms; links }
+            if !isLarge { links }
         }
         .padding(.horizontal, Praxis.gutter)
-        .padding(.bottom, 6)
+        .padding(.top, 4)
+        .padding(.bottom, isLarge ? 12 : 4)
     }
 
     @ViewBuilder
     private var terms: some View {
         if let selected {
-            Text(Self.terms(selected, promise: promise)).font(Praxis.text(13, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
-                .multilineTextAlignment(isLarge ? .leading : .center)
+            Text(Self.terms(selected, promise: promise)).font(isLarge ? Praxis.text(17) : Praxis.text(15, relativeTo: .footnote))
+                .foregroundStyle(isLarge ? Praxis.ink : Praxis.mute)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
 
     /// Probezeit, erster Abbuchungstag, Preis und Kündigung in einem Absatz. Die Erinnerung steht nur da, wenn sie kommen kann.
-    static func terms(_ offer: Offer, promise: Reminders.Promise, today: Date = CoreClock.now) -> String {
+    static func terms(_ offer: Offer, promise: Reminders.Promise, today: Date = AppClock.now) -> String {
         guard offer.trialDays > 0 else { return coreText("paywall.fine.plain", offer.price, offer.period) }
         let charge = Calendar.current.date(byAdding: .day, value: offer.trialDays, to: today) ?? today
-        let text = coreText("paywall.fine.trialDate", offer.trialDays, charge.shown(date: .long, time: .omitted), offer.price, offer.period)
+        let text = coreText("paywall.fine.trialDate", offer.trialDays, charge.dayMonthLong, offer.price, offer.period)
         guard offer.trialDays > 1 else { return text }
         let day = Reminders.trialReminderDay(trialDays: offer.trialDays)
         switch promise {
@@ -286,27 +307,54 @@ struct OfferView: View {
         }
     }
 
+    private struct LinkItem: Identifiable {
+        let id: String
+        let title: String
+        let action: () -> Void
+    }
+
+    private var linkItems: [LinkItem] {
+        [LinkItem(id: "restore", title: T("paywall.restore"), action: restore),
+         LinkItem(id: "terms", title: T("paywall.terms")) { openURL(core.config.legal.terms) },
+         LinkItem(id: "privacy", title: T("paywall.privacy")) { openURL(core.config.legal.privacy) }]
+    }
+
     private var links: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 22) { linkButtons }
-            VStack(alignment: .leading, spacing: 0) { linkButtons }
+        HStack(spacing: 0) {
+            ForEach(linkItems) { item in
+                if item.id != "restore" { Spacer(minLength: 8) }
+                Button(action: item.action) {
+                    Text(item.title).font(Praxis.text(15, relativeTo: .footnote, max: 20)).foregroundStyle(Praxis.ink)
+                        .lineLimit(1).minimumScaleFactor(0.8)
+                        .frame(minHeight: 44).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .disabled(item.id == "restore" && isRestoring)
+                .accessibilityIdentifier("offer.\(item.id)")
+            }
         }
     }
 
-    @ViewBuilder
-    private var linkButtons: some View {
-        link(T("paywall.restore"), action: restore).disabled(isRestoring)
-        link(T("paywall.terms")) { openURL(core.config.legal.terms) }
-        link(T("paywall.privacy")) { openURL(core.config.legal.privacy) }
-    }
-
-    private func link(_ title: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(title).font(Praxis.text(14, relativeTo: .footnote)).foregroundStyle(Praxis.ink)
-                .lineLimit(1).fixedSize()
-                .frame(minHeight: 44).contentShape(Rectangle())
+    /// Größte Schrift: jeder Verweis eine eigene Zeile.
+    private var linkRows: some View {
+        VStack(spacing: 0) {
+            ForEach(linkItems) { item in
+                Button(action: item.action) {
+                    HStack(spacing: 12) {
+                        Text(item.title).font(Praxis.text(17, max: 34)).foregroundStyle(Praxis.ink)
+                            .lineLimit(1).minimumScaleFactor(0.7)
+                        Spacer(minLength: 0)
+                        Chevron()
+                    }
+                    .frame(minHeight: 56)
+                    .overlay(alignment: .top) { Rectangle().fill(Praxis.line).frame(height: 1) }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .disabled(item.id == "restore" && isRestoring)
+                .accessibilityIdentifier("offer.\(item.id)")
+            }
         }
-        .buttonStyle(.plain)
     }
 
     private func buy(_ offer: Offer) {

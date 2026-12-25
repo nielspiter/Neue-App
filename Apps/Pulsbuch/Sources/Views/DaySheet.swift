@@ -1,0 +1,220 @@
+import SwiftUI
+import SwiftData
+import PhotoCore
+
+/// Ein Tag mit jeder einzelnen Messung nebeneinander auf einer Skala. Antippen öffnet sie zum Ändern.
+struct DaySheet: View {
+    let day: Date
+    @Environment(People.self) private var people
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Query(sort: \Reading.date) private var everyone: [Reading]
+    @State private var editing: Reading?
+
+    init(day: Date) { self.day = day }
+
+    private var isLarge: Bool { dynamicTypeSize.isAccessibilitySize }
+    private var target: TargetRange? { people.active.target }
+
+    private var readings: [Reading] {
+        everyone.filter { $0.person == people.activeID && Calendar.current.isDate($0.wallDate, inSameDayAs: day) }
+            .sorted { $0.wallDate < $1.wallDate }
+    }
+
+    var body: some View {
+        let shown = readings
+        VStack(spacing: 0) {
+            head
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    if isLarge { stacked(shown) } else { chart(shown) }
+                    remarks(shown)
+                    Text(target.map { T("day.hint.goal", $0.systolicBelow) } ?? T("day.hint"))
+                        .font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 12)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, Praxis.gutter)
+                .padding(.top, 14)
+                .padding(.bottom, 24)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+        }
+        .background(Praxis.paper.ignoresSafeArea())
+        .tint(Praxis.ink)
+        .presentationDetents(isLarge ? [.large] : [.fraction(0.62), .large])
+        .presentationDragIndicator(.visible)
+        .presentationCornerRadius(32)
+        .fullScreenCover(item: $editing) { EntryView(existing: $0) }
+        // Letzte Messung des Tages gelöscht oder auf einen anderen Tag gelegt: nichts mehr zu zeigen.
+        .onChange(of: shown.isEmpty) { _, isEmpty in if isEmpty { dismiss() } }
+    }
+
+    private var head: some View {
+        HStack(spacing: 12) {
+            Text(day.longDay).font(Praxis.text(22, .semibold, relativeTo: .title2, max: 34)).foregroundStyle(Praxis.ink)
+                .lineLimit(2).minimumScaleFactor(0.7)
+                .accessibilityAddTraits(.isHeader)
+            Spacer(minLength: 0)
+            Button { dismiss() } label: { PillLabel(text: T("common.done")) }.buttonStyle(.plain)
+        }
+        .frame(minHeight: 52)
+        .padding(.horizontal, Praxis.gutter)
+        .padding(.top, 20)
+    }
+
+    // MARK: Zeichnung
+
+    private struct Column: Identifiable {
+        let id: Int
+        let reading: Reading
+        let value: ReadingValue
+    }
+
+    /// Alle Messungen des Tages auf einer Skala, das obere Ziel gehört dazu.
+    private struct Scale {
+        let top: Int
+        let unit: CGFloat
+        let goal: Int?
+        let height: CGFloat
+
+        init(_ values: [ReadingValue], goal: Int?, height: CGFloat) {
+            let highest = max(values.map(\.systolic).max() ?? 140, goal ?? 0)
+            let lowest = values.map(\.diastolic).min() ?? 80
+            top = highest
+            unit = height / CGFloat(max(highest - lowest, 1))
+            self.goal = goal
+            self.height = height
+        }
+
+        func y(_ value: Int) -> CGFloat { CGFloat(top - value) * unit }
+    }
+
+    private struct PartColumns: Identifiable {
+        let part: Daypart
+        let columns: [Column]
+        var id: Daypart { part }
+    }
+
+    private func groups(_ shown: [Reading]) -> [PartColumns] {
+        let columns = shown.enumerated().map { Column(id: $0.offset, reading: $0.element, value: $0.element.value) }
+        return [Daypart.night, .morning, .daytime, .evening].compactMap { part in
+            let found = columns.filter { $0.value.daypart == part }
+            guard !found.isEmpty else { return nil }
+            return PartColumns(part: part, columns: found)
+        }
+    }
+
+    /// Nebeneinander, bei mehr als vier Messungen waagerecht rollbar.
+    @ViewBuilder
+    private func chart(_ shown: [Reading]) -> some View {
+        let width: CGFloat = 88
+        let drawing = VStack(alignment: .leading, spacing: 22) {
+            HStack(spacing: 0) {
+                ForEach(groups(shown)) { group in
+                    Text(group.part.title).font(Praxis.text(17, .semibold)).foregroundStyle(Praxis.ink)
+                        .lineLimit(1).minimumScaleFactor(0.6)
+                        .padding(.trailing, 6)
+                        .frame(width: width * CGFloat(group.columns.count), alignment: .leading)
+                }
+            }
+            figures(groups(shown).flatMap(\.columns), scale: Scale(shown.map(\.value), goal: target?.systolicBelow, height: 156), width: width)
+        }
+        if shown.count > 4 {
+            ScrollView(.horizontal) { drawing.padding(.bottom, 8) }
+        } else {
+            drawing
+        }
+    }
+
+    /// Größte Schrift: die Tageszeiten untereinander.
+    private func stacked(_ shown: [Reading]) -> some View {
+        let scale = Scale(shown.map(\.value), goal: target?.systolicBelow, height: 200)
+        return VStack(alignment: .leading, spacing: 30) {
+            ForEach(groups(shown)) { group in
+                VStack(alignment: .leading, spacing: 16) {
+                    Text(group.part.title).font(Praxis.text(17, .semibold)).foregroundStyle(Praxis.ink)
+                    ScrollView(.horizontal) { figures(group.columns, scale: scale, width: 164) }
+                        .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
+                }
+            }
+        }
+    }
+
+    private func figures(_ columns: [Column], scale: Scale, width: CGFloat) -> some View {
+        HStack(alignment: .top, spacing: 0) {
+            ForEach(columns) { column in
+                Button { editing = column.reading } label: { figure(column.value, scale: scale) }
+                    .buttonStyle(.plain)
+                    .frame(width: width, alignment: .leading)
+                    .accessibilityHint(T("history.edit"))
+            }
+        }
+        .background(alignment: .top) {
+            if let goal = scale.goal { GoalLine().offset(y: scale.y(goal) - 1) }
+        }
+    }
+
+    private func figure(_ item: ReadingValue, scale: Scale) -> some View {
+        let isOver = target.map { item.systolic >= $0.systolicBelow } ?? false
+        let isLowerOver = target.map { item.diastolic >= $0.diastolicBelow } ?? false
+        let span = BarSpan(top: scale.y(item.systolic), bottom: scale.y(item.diastolic), width: 12,
+                           goal: scale.goal.map(scale.y), isOver: isOver)
+        let time = item.date.shown(date: .omitted, time: .shortened)
+        let pulse = item.hasPulse ? T("today.pulse", item.pulse) : ""
+        return VStack(alignment: .leading, spacing: 2) {
+            ZStack(alignment: .topLeading) {
+                StrokeBar(width: 12, height: span.height, color: item.daypart.color, over: span.over).offset(y: span.top)
+                VStack(alignment: .leading, spacing: isLarge ? 30 : 20) {
+                    number(item.systolic, isOver: isOver)
+                    number(item.diastolic, isOver: isLowerOver)
+                }
+                .padding(.vertical, 4)
+                .background(Praxis.paper)
+                .offset(x: 21, y: isLarge ? 44 : 38)
+            }
+            .frame(height: scale.height, alignment: .topLeading)
+            .padding(.bottom, 10)
+            Text(time).font(Praxis.text(17)).foregroundStyle(Praxis.ink)
+            Text(pulse).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(MeasureColumn.spoken(.init(systolic: item.systolic, diastolic: item.diastolic), target: target,
+                                                 meta: pulse.isEmpty ? time : "\(time), \(pulse)"))
+        .accessibilityAddTraits(.isButton)
+    }
+
+    private func number(_ value: Int, isOver: Bool) -> some View {
+        HStack(alignment: .top, spacing: 5) {
+            InkNumber(value, size: isLarge ? 40 : 28)
+            if isOver { OverArrow(size: isLarge ? 16 : 10) }
+        }
+    }
+
+    // MARK: Notizen
+
+    @ViewBuilder
+    private func remarks(_ shown: [Reading]) -> some View {
+        let items = shown.map(\.value).filter { !Insights.remarks($0).isEmpty }
+        if !items.isEmpty {
+            VStack(alignment: .leading, spacing: 8) {
+                Rectangle().fill(Praxis.line).frame(height: 1).padding(.bottom, 6)
+                ForEach(Array(items.enumerated()), id: \.offset) { _, item in
+                    HStack(alignment: .firstTextBaseline, spacing: 10) {
+                        Text(item.date.shown(date: .omitted, time: .shortened)).foregroundStyle(Praxis.mute)
+                        Text(Insights.remarks(item)).foregroundStyle(Praxis.ink)
+                    }
+                    .font(Praxis.text(17))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityElement(children: .combine)
+                }
+            }
+            .padding(.top, 18)
+        }
+    }
+}

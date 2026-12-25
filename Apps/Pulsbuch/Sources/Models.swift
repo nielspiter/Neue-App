@@ -22,7 +22,7 @@ final class Reading {
     /// Eigene Kennung, unter der TensiNote die Messung in Apple Health ablegt (leer = nie abgelegt).
     var exportID: String = ""
 
-    init(date: Date = .now, systolic: Int, diastolic: Int, pulse: Int, weightKg: Double? = nil,
+    init(date: Date = AppClock.now, systolic: Int, diastolic: Int, pulse: Int, weightKg: Double? = nil,
          tags: Set<ReadingTag> = [], note: String = "", person: String = "",
          utcOffset: Int? = nil, healthID: String = "") {
         self.date = date

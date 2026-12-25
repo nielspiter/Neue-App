@@ -8,8 +8,8 @@ struct VeryHighNotice: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(T("veryhigh.title")).font(Praxis.text(17, .semibold))
-            Text(T("veryhigh.text")).font(Praxis.text(16))
-            Text(T("veryhigh.emergency")).font(Praxis.text(16, .semibold))
+            Text(T("veryhigh.text")).font(Praxis.text(17))
+            Text(T("veryhigh.emergency")).font(Praxis.text(17, .semibold))
         }
         .foregroundStyle(Praxis.ink)
         .fixedSize(horizontal: false, vertical: true)
@@ -25,7 +25,7 @@ struct VeryHighNotice: View {
 struct NotADoctorLine: View {
     var body: some View {
         Text(T("disclaimer.short"))
-            .font(Praxis.text(14, relativeTo: .footnote))
+            .font(Praxis.text(15, relativeTo: .footnote))
             .foregroundStyle(Praxis.mute)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -55,7 +55,7 @@ struct ChoiceRow: View {
         let on = tags.contains(tag)
         return Button { tags = ReadingTag.toggle(tag, in: tags) } label: {
             Text(tag.title)
-                .font(Praxis.text(16, on ? .semibold : .regular))
+                .font(Praxis.text(17, on ? .semibold : .regular))
                 .foregroundStyle(on ? Praxis.ink : Praxis.mute)
                 // In der Reihe darf kein Wort umbrechen, sonst zählt sie als „passt nicht“.
                 .lineLimit(fills ? 1 : nil)
@@ -97,14 +97,22 @@ struct MeasuringGuideView: View {
     @Environment(\.openURL) private var openURL
 
     var body: some View {
-        NavigationStack {
+        VStack(spacing: 0) {
+            HStack {
+                Spacer(minLength: 0)
+                Button { dismiss() } label: { PillLabel(text: T("common.done")) }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("guide.close")
+            }
+            .padding(.horizontal, Praxis.gutter)
+            .padding(.vertical, 12)
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     PraxisTitle(text: T("guide.title"))
                     VStack(alignment: .leading, spacing: 0) {
                         ForEach(1...6, id: \.self) { number in
                             HStack(alignment: .firstTextBaseline, spacing: 14) {
-                                Text(verbatim: "\(number)").font(Praxis.number(20, max: 34)).foregroundStyle(Praxis.accent)
+                                Text(verbatim: "\(number)").font(Praxis.text(20, .semibold, max: 34)).foregroundStyle(Praxis.ink)
                                     .accessibilityHidden(true)
                                 Text(T("guide.\(number)")).font(Praxis.text(17)).foregroundStyle(Praxis.ink)
                                     .fixedSize(horizontal: false, vertical: true)
@@ -114,7 +122,7 @@ struct MeasuringGuideView: View {
                             .overlay(alignment: .bottom) { Rectangle().fill(Praxis.line).frame(height: 1) }
                         }
                     }
-                    Text(T("guide.threshold")).font(Praxis.text(16)).foregroundStyle(Praxis.ink)
+                    Text(T("guide.threshold")).font(Praxis.text(17)).foregroundStyle(Praxis.ink)
                         .fixedSize(horizontal: false, vertical: true)
                     VStack(alignment: .leading, spacing: 0) {
                         Text(T("guide.sources")).font(Praxis.text(15, .semibold)).foregroundStyle(Praxis.mute)
@@ -129,12 +137,8 @@ struct MeasuringGuideView: View {
                 .padding(.bottom, 24)
             }
             .softEdges()
-            .background(Praxis.paper)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button(T("common.done")) { dismiss() } }
-            }
         }
+        .background(Praxis.paper.ignoresSafeArea())
     }
 
     private func source(_ title: String, _ address: String) -> some View {

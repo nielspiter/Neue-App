@@ -13,9 +13,9 @@ Bericht (PDF/CSV) mitgeben. Nur Tagebuch: misst nicht, deutet nicht, ersetzt kei
 | Abos | `pulsbuch.premium.yearly` 39,99 € (7 Tage gratis), `pulsbuch.premium.monthly` 6,99 €; **kein Wochenabo** |
 | Gratis | eintragen ohne Grenze, Verlauf, Filter, Diagramm 30 Tage, Arzt-Bericht PDF/CSV, Erinnerungen, Apple Health |
 | Abo | mehrere Personen, Vergleich mit dem Zeitraum davor (morgens/abends), 90 Tage/alles im Diagramm |
-| Aufbau | Wort-Leiste Heute · Verlauf · Bericht, Einstellungen oben rechts; Eintragen als ein Knopf unten; Fragen → Plan → App; eigene Bezahlseite (`OfferView`) |
-| Eigenes Bild | „Der Strich“ vom oberen zum unteren Wert, mit beiden Zahlen: Heute, Eintragen, Verlauf, Bericht, PDF, Bezahlseite, Leiste (`Sources/Views/Pressure.swift`) |
-| Farben | kühl-heller Grund, Akzent Himbeere, Messwerte neutral (`Sources/Views/Style.swift`) |
+| Aufbau | Wort-Leiste Heute · Verlauf · Bericht, Einstellungen oben rechts; Eintragen als ein Knopf unten; Begrüßung → Zeiten → Zielfrage ohne Vorauswahl (`GoalQuestionView`) → Plan → App; Tagesblatt, Messwoche-Abschluss (`WeekDoneView`), PDF-Vorschau mit Name, CSV und Teilen; eigene Bezahlseite (`OfferView`) |
+| Eigenes Bild | „Der Strich“ vom oberen zum unteren Wert in echter Länge: Heute, Eintragen, Verlauf, Tag, Bericht, PDF, Ziel, Personen, Bezahlseite, Leiste (`Sources/Views/Pressure.swift`) |
+| Farben | kühl-heller Grund; morgens dunkelgrau, abends blaugrau, gepunktet = eigenes Ziel; Himbeere nur für Hauptknopf, Eingabemarke und „nicht unter dem Ziel“ (`Sources/Views/Style.swift`) |
 
 ## Eigener Nutzen (Apple 4.3)
 Schnellster Eintrage-Ablauf (3 Zahlen + 1 Tipp), Arzt-Bericht gratis, eigener Zielbereich statt fremder Ampel, keine Werbung,

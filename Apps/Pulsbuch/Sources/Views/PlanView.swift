@@ -19,10 +19,10 @@ struct PlanView: View {
                         row(StrokeGlyph(kind: .pair, color: Praxis.data), plan.timeText(.morning) ?? Daypart.morning.title, T("plan.morning"))
                         row(StrokeGlyph(kind: .pair, color: Praxis.dusk), plan.timeText(.evening) ?? Daypart.evening.title, T("plan.evening"))
                         row(StrokeGlyph(kind: .week, color: Praxis.data), T("plan.week.when"), T("plan.week"))
-                        row(StrokeGlyph(kind: .report, color: Praxis.accent), T("plan.visit.when"), T("plan.visit"))
+                        row(StrokeGlyph(kind: .report, color: Praxis.data), T("plan.visit.when"), T("plan.visit"))
                     }
                     if let target = people.active.target {
-                        Text(T("today.goal", target.text)).font(Praxis.text(16)).foregroundStyle(Praxis.ink)
+                        Text(T("today.goal", target.text)).font(Praxis.text(17)).foregroundStyle(Praxis.ink)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     NotADoctorLine()
@@ -52,7 +52,7 @@ struct PlanView: View {
         HStack(alignment: .top, spacing: 16) {
             glyph.frame(width: 42, alignment: .leading)
             VStack(alignment: .leading, spacing: 2) {
-                Text(when).font(Praxis.number(22, relativeTo: .title3, max: 40)).foregroundStyle(Praxis.ink)
+                Text(when).font(Praxis.text(22, relativeTo: .title3, max: 40)).foregroundStyle(Praxis.ink)
                 Text(text).font(Praxis.text(17)).foregroundStyle(Praxis.mute)
             }
             .fixedSize(horizontal: false, vertical: true)

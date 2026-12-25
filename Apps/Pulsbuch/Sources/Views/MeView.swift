@@ -4,8 +4,8 @@ import StoreKit
 import UIKit
 import PhotoCore
 
-/// Einstellungen auf einer Seite: links das Thema, rechts der Stand, dahinter je eine kurze Seite. Eigene Ansicht statt
-/// `CoreSettingsView`, weil dort von Fotos und KI die Rede ist; TensiNote überträgt nichts.
+/// Einstellungen: oben das eigene Ziel als Strich zwischen zwei Linien, darunter Karten mit Thema und Stand, dahinter je eine kurze
+/// Seite. Eigene Ansicht statt `CoreSettingsView`, weil dort von Fotos und KI die Rede ist; TensiNote überträgt nichts.
 struct MeView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(CoreServices.self) private var core
@@ -29,13 +29,15 @@ struct MeView: View {
     @State private var newName = ""
     @State private var askName = false
     @State private var removing: Person?
+    @State private var editsPeople = false
     @AppStorage(HealthSync.readKey) private var healthRead = false
     @AppStorage(HealthSync.writeKey) private var healthWrite = false
     @State private var healthNote: String?
     @State private var path: [Page] = []
     @State private var showsOffer = false
+    @AppStorage(LanguageChoice.storageKey) private var language = ""
 
-    enum Page: String, Hashable { case reminders, people, health, premium, privacy }
+    enum Page: String, Hashable { case reminders, people, health, language, premium, privacy }
 
     var body: some View {
         dialogs
@@ -54,26 +56,9 @@ struct MeView: View {
 
     private var pages: some View {
         NavigationStack(path: $path) {
-            Form {
-                measureLinks
-                Section {
-                    link(.people, T("people.title"), people.hasSeveral ? "\(people.list.count)" : people.active.title)
-                    if HealthSync.isAvailable { link(.health, "Apple Health", healthRead || healthWrite ? T("me.on") : T("me.off")) }
-                    LanguagePicker()
-                }
-                Section {
-                    link(.premium, "Premium", core.purchases.hasAccess ? T("me.on") : "")
-                    link(.privacy, T("me.privacy"), "")
-                }
-                dataSection
-            }
-            .page(T("settings.open"))
-            .navigationDestination(for: Page.self) { destination($0) }
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button(T("common.done")) { dismiss() } }
-            }
+            home.navigationDestination(for: Page.self) { destination($0) }
         }
-        .tint(Praxis.accent)
+        .tint(Praxis.ink)
         .onAppear {
             // Nur für automatische Bildschirmfotos: gleich eine Unterseite zeigen.
             if let page = UserDefaults.standard.string(forKey: "shotPage").flatMap(Page.init(rawValue:)) { path = [page] }
@@ -82,26 +67,180 @@ struct MeView: View {
         .offerCover($showsOffer)
     }
 
-    private var measureLinks: some View {
-        Section {
-            link(.reminders, T("me.reminders"), remindersValue)
-            Button { editTarget = true } label: {
-                SettingRow(title: T("me.target"), value: people.active.target?.text ?? T("me.target.none"), opens: true)
+    private var home: some View {
+        VStack(spacing: 0) {
+            SheetHead(title: T("settings.open")) { EmptyView() } trailing: {
+                Button { dismiss() } label: { PillLabel(text: T("common.done")) }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("settings.close")
             }
-            Button { showGuide = true } label: { SettingRow(title: T("guide.open"), value: "", opens: true) }
-        } footer: {
-            if people.hasSeveral { Text(T("me.target.person", people.active.title)) }
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    goal.padding(.bottom, 8)
+                    SettingCard {
+                        link(.reminders, T("me.reminders")) { remindersValue }
+                        SettingLine()
+                        Button { showGuide = true } label: { SettingRow(title: T("guide.open")) { EmptyView() } }
+                            .accessibilityIdentifier("settings.guide")
+                    }
+                    SettingCard {
+                        link(.people, T("people.title")) { state(people.hasSeveral ? "\(people.list.count)" : people.active.title) }
+                        if HealthSync.isAvailable {
+                            SettingLine()
+                            link(.health, "Apple Health") { state(healthRead || healthWrite ? T("me.on") : T("me.off")) }
+                        }
+                        SettingLine()
+                        link(.language, T("me.language")) { state(LanguageChoice.ownName(LanguageChoice.effective)) }
+                    }
+                    SettingCard {
+                        link(.premium, T("premium.name")) {
+                            state(core.purchases.hasAccess ? T("me.premium.on") : T("me.premium.off"))
+                        }
+                        SettingLine()
+                        link(.privacy, T("me.data")) { EmptyView() }
+                    }
+                }
+                .buttonStyle(.plain)
+                .padding(.horizontal, Praxis.gutter)
+                .padding(.top, 8)
+                .padding(.bottom, 32)
+            }
+            .softEdges()
+        }
+        .readableWidth()
+        .background(Praxis.paper.ignoresSafeArea())
+        .toolbar(.hidden, for: .navigationBar)
+    }
+
+    private func link<Value: View>(_ page: Page, _ title: String, @ViewBuilder value: () -> Value) -> some View {
+        let shown = value()
+        return Button { path.append(page) } label: { SettingRow(title: title) { shown } }
+            .accessibilityIdentifier("settings.\(page.rawValue)")
+    }
+
+    private func state(_ text: String) -> some View { Text(text).font(Praxis.text(17)).foregroundStyle(Praxis.mute) }
+
+    /// Kleine Striche mit Uhrzeit, morgens dunkel, abends blaugrau, oder „aus“.
+    @ViewBuilder
+    private var remindersValue: some View {
+        if plan.isOn {
+            HStack(spacing: 14) {
+                ForEach([Daypart.morning, .evening], id: \.self) { part in
+                    if let time = plan.timeText(part) {
+                        HStack(spacing: 7) {
+                            StrokeGlyph(kind: .single, color: part.color)
+                            state(time)
+                        }
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel("\(part.title) \(time)")
+                    }
+                }
+            }
+        } else {
+            state(T("me.off"))
         }
     }
+
+    // MARK: Mein Ziel
+
+    private var goal: some View {
+        let target = people.active.target
+        return VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 12) {
+                Text(T("me.goal")).font(Praxis.text(22, .semibold, relativeTo: .title2, max: 36)).foregroundStyle(Praxis.ink)
+                    .lineLimit(1).minimumScaleFactor(0.7)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 0)
+                Button { editTarget = true } label: { PillLabel(text: target == nil ? T("me.goal.add") : T("entry.change")) }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("settings.goal")
+            }
+            if let target {
+                GoalFigure(target: target)
+            } else {
+                HStack(spacing: 24) {
+                    GhostBar(width: 22, height: 132)
+                    Text(T("me.goal.none")).font(Praxis.text(17)).foregroundStyle(Praxis.mute)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            if target != nil || people.hasSeveral {
+                Text([people.hasSeveral ? T("me.target.person", people.active.title) : "", target == nil ? "" : T("me.goal.note")]
+                    .filter { !$0.isEmpty }.joined(separator: "\n"))
+                    .font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    // MARK: Unterseiten
 
     @ViewBuilder
     private func destination(_ page: Page) -> some View {
         switch page {
-        case .reminders: Form { reminderSection }.page(T("me.reminders"))
-        case .people: Form { peopleSection }.page(T("people.title"))
-        case .health: Form { healthSection }.page("Apple Health")
-        case .premium: Form { premiumSection }.page("Premium")
-        case .privacy: Form { privacySection }.page(T("me.privacy"))
+        case .reminders: subpage(T("me.reminders")) { form { reminderSection } }
+        case .people:
+            subpage(T("people.title"), content: { peoplePage }, action: {
+                if people.hasSeveral {
+                    Button { editsPeople.toggle() } label: { PillLabel(text: editsPeople ? T("common.done") : T("people.edit")) }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("people.edit")
+                }
+            })
+        case .health: subpage("Apple Health") { form { healthSection } }
+        case .language: subpage(T("me.language")) { form { languageSection } }
+        case .premium: subpage(T("premium.name")) { form { premiumSection } }
+        case .privacy: subpage(T("me.data")) { form { privacySection; dataSection } }
+        }
+    }
+
+    private func subpage<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
+        subpage(title, content: content, action: { EmptyView() })
+    }
+
+    private func subpage<Content: View, Action: View>(_ title: String, @ViewBuilder content: () -> Content,
+                                                      @ViewBuilder action: () -> Action) -> some View {
+        let page = content()
+        let extra = action()
+        return VStack(spacing: 0) {
+            SheetHead(title: title) {
+                Button { if !path.isEmpty { path.removeLast() } } label: { PillLabel(text: T("common.back"), symbol: "chevron.left") }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("settings.back")
+            } trailing: { extra }
+            page
+        }
+        .readableWidth()
+        .background(Praxis.paper.ignoresSafeArea())
+        .toolbar(.hidden, for: .navigationBar)
+    }
+
+    private func form<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        let sections = content()
+        return Form { Group { sections }.listRowBackground(Praxis.card) }
+            .font(Praxis.text(17))
+            .scrollContentBackground(.hidden)
+            .background(Praxis.paper)
+    }
+
+    private var languageSection: some View {
+        Section {
+            ForEach([""] + LanguageChoice.codes, id: \.self) { code in
+                Button { language = code } label: {
+                    HStack(spacing: 12) {
+                        Text(code.isEmpty ? T("me.language.system") : LanguageChoice.ownName(code)).foregroundStyle(Praxis.ink)
+                        Spacer(minLength: 0)
+                        if code == language {
+                            Image(systemName: "checkmark").font(Praxis.text(17, .semibold, max: 28)).foregroundStyle(Praxis.ink)
+                                .accessibilityHidden(true)
+                        }
+                    }
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(code == language ? .isSelected : [])
+            }
         }
     }
 
@@ -127,17 +266,6 @@ struct MeView: View {
             }
     }
 
-    private func link(_ page: Page, _ title: String, _ value: String) -> some View {
-        NavigationLink(value: page) { SettingRow(title: title, value: value) }
-            .accessibilityIdentifier("settings.\(page.rawValue)")
-    }
-
-    /// „7:30 · 19:30“ oder „aus“.
-    private var remindersValue: String {
-        let times = [plan.timeText(.morning), plan.timeText(.evening)].compactMap { $0 }
-        return times.isEmpty ? T("me.off") : times.joined(separator: " · ")
-    }
-
     private var isRemoving: Binding<Bool> { Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }) }
     private var hasFailure: Binding<Bool> { Binding(get: { failure != nil }, set: { if !$0 { failure = nil } }) }
 
@@ -145,9 +273,9 @@ struct MeView: View {
 
     private var reminderSection: some View {
         Section {
-            Toggle(T("me.morning"), isOn: $plan.morningOn)
+            Toggle(T("me.morning"), isOn: $plan.morningOn).tint(Praxis.dusk)
             if plan.morningOn { timePicker(T("me.morning.time"), hour: $plan.morningHour, minute: $plan.morningMinute) }
-            Toggle(T("me.evening"), isOn: $plan.eveningOn)
+            Toggle(T("me.evening"), isOn: $plan.eveningOn).tint(Praxis.dusk)
             if plan.eveningOn { timePicker(T("me.evening.time"), hour: $plan.eveningHour, minute: $plan.eveningMinute) }
             if remindersDenied, plan.isOn {
                 VStack(alignment: .leading, spacing: 0) {
@@ -155,6 +283,7 @@ struct MeView: View {
                     Button(T("me.reminders.open")) {
                         if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
                     }
+                    .font(Praxis.text(17, .semibold))
                     .frame(minHeight: 44)
                 }
             }
@@ -163,7 +292,7 @@ struct MeView: View {
 
     private func timePicker(_ title: String, hour: Binding<Int>, minute: Binding<Int>) -> some View {
         DatePicker(title, selection: Binding(
-            get: { Calendar.current.date(bySettingHour: hour.wrappedValue, minute: minute.wrappedValue, second: 0, of: .now) ?? .now },
+            get: { Calendar.current.date(bySettingHour: hour.wrappedValue, minute: minute.wrappedValue, second: 0, of: AppClock.now) ?? AppClock.now },
             set: { date in
                 let parts = Calendar.current.dateComponents([.hour, .minute], from: date)
                 hour.wrappedValue = parts.hour ?? 7
@@ -178,39 +307,68 @@ struct MeView: View {
 
     // MARK: Personen
 
-    private var peopleSection: some View {
-        Section {
-            ForEach(people.list) { person in
-                HStack(spacing: 12) {
-                    Button { people.select(person.id) } label: {
-                        HStack(spacing: 12) {
-                            Image(systemName: "checkmark").font(Praxis.text(17, .semibold, max: 28)).foregroundStyle(Praxis.accent)
-                                .opacity(person.id == people.activeID ? 1 : 0)
-                            Text(person.title).foregroundStyle(Praxis.ink)
-                            Spacer(minLength: 0)
-                        }
-                        .frame(minHeight: 44)
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(person.id == people.activeID ? .isSelected : [])
-                    if !person.isMain {
-                        Button(T("people.remove")) { removing = person }
-                            .buttonStyle(.plain)
-                            .foregroundStyle(.red)
-                            .frame(minHeight: 44)
+    /// Je Person eine Karte mit ihrer letzten Messung, alle Striche auf einer Skala.
+    private var peoplePage: some View {
+        let latest = Dictionary(grouping: readings, by: \.person).compactMapValues { all in
+            all.max { first, second in first.date < second.date }?.value
+        }
+        let span = latest.values.map(\.pulsePressure).max() ?? 48
+        return ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                ForEach(people.list) { person in
+                    PersonCard(person: person, last: latest[person.id], unit: PersonCard.height / CGFloat(max(span, 48)),
+                               isShown: person.id == people.activeID,
+                               onSelect: { people.select(person.id) },
+                               onRemove: editsPeople && !person.isMain ? { removing = person } : nil)
+                }
+                addPerson
+                Text(T("people.footer")).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 8)
+            }
+            .padding(.horizontal, Praxis.gutter)
+            .padding(.top, 10)
+            .padding(.bottom, 32)
+        }
+        .softEdges()
+        .onChange(of: people.hasSeveral) { _, several in if !several { editsPeople = false } }
+    }
+
+    private var addPerson: some View {
+        Button {
+            if core.purchases.hasAccess {
+                newName = ""
+                askName = true
+            } else {
+                showsOffer = true
+            }
+        } label: {
+            VStack(alignment: .leading, spacing: 20) {
+                Text(T("people.add")).font(Praxis.text(22, .semibold, relativeTo: .title2, max: 34)).foregroundStyle(Praxis.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: 18) {
+                    GhostBar(width: 16)
+                    Text(T("people.add.text")).font(Praxis.text(17)).foregroundStyle(Praxis.mute)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, minHeight: 100, alignment: .leading)
+                }
+                if !core.purchases.hasAccess {
+                    HStack(spacing: 12) {
+                        Text(T("people.premium")).font(Praxis.text(17, .semibold)).foregroundStyle(Praxis.ink)
+                            .multilineTextAlignment(.leading)
+                        Spacer(minLength: 0)
+                        Chevron()
                     }
                 }
             }
-            Button(T("people.add")) {
-                if core.purchases.hasAccess {
-                    newName = ""
-                    askName = true
-                } else {
-                    showsOffer = true
-                }
-            }
-        } footer: { Text(T("people.footer")) }
+            .padding(20)
+            .background(Praxis.card, in: RoundedRectangle(cornerRadius: Praxis.radius))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("people.add")
     }
 
     private func remove(_ person: Person) {
@@ -236,6 +394,7 @@ struct MeView: View {
                     healthNote = count > 0 ? T("health.imported", TN("count.readings", count)) : T("health.nothing")
                 }
             }))
+            .tint(Praxis.dusk)
             Toggle(T("health.write"), isOn: Binding(get: { healthWrite }, set: { on in
                 healthWrite = on
                 healthNote = nil
@@ -248,8 +407,9 @@ struct MeView: View {
                     }
                 }
             }))
+            .tint(Praxis.dusk)
             if let healthNote { Text(healthNote).foregroundStyle(Praxis.mute) }
-        } footer: { Text(T("health.footer")) }
+        } footer: { Text(T("health.footer")).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute) }
     }
 
     // MARK: Daten
@@ -259,10 +419,10 @@ struct MeView: View {
         Section {
             Button { export() } label: { Text(T("me.export")).foregroundStyle(readings.isEmpty ? Praxis.mute : Praxis.ink) }
                 .disabled(readings.isEmpty)
-        } footer: { Text(T("me.backup")) }
+        } footer: { Text(T("me.backup")).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute) }
         Section {
             Button(T("me.delete"), role: .destructive) { confirmDelete = true }
-                .foregroundStyle(.red)
+                .foregroundStyle(Praxis.delete)
                 .confirmationDialog(T("me.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
                     Button(T("me.delete"), role: .destructive) { deleteEverything() }
                     Button(T("common.cancel"), role: .cancel) {}
@@ -304,6 +464,8 @@ struct MeView: View {
         ShareFiles.clear()
         people.reset()
         badges.reset()
+        WeekMilestone.reset()
+        UserDefaults.standard.removeObject(forKey: GoalQuestionView.askedKey)
         dismiss()
         // Erst das Blatt schließen, dann zurück zur Begrüßung.
         Task { @MainActor in
@@ -324,7 +486,7 @@ struct MeView: View {
             Button(T("me.manage")) { showManage = true }
             Button(T("me.restore"), action: restore).disabled(isRestoring)
             if let restoreNote { Text(restoreNote).foregroundStyle(Praxis.mute) }
-        } footer: { Text(T("paywall.free")) }
+        } footer: { Text(T("paywall.free")).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute) }
     }
 
     private func restore() {
@@ -349,63 +511,179 @@ struct MeView: View {
             Button(T("me.privacy.link")) { openURL(core.config.legal.privacy) }
             Button(T("me.terms")) { openURL(core.config.legal.terms) }
             if let support = core.config.legal.support { Button(T("me.support")) { openURL(support) } }
-        } footer: { Text(T("disclaimer.long")) }
+        } footer: { Text(T("disclaimer.long")).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute) }
     }
 }
 
-private extension View {
-    /// Gemeinsamer Rahmen der Einstellungsseiten.
-    func page(_ title: String) -> some View {
-        scrollContentBackground(.hidden)
-            .background(Praxis.paper)
-            .navigationTitle(title)
-            .navigationBarTitleDisplayMode(.inline)
+/// Weiße Karte mit Zeilen.
+private struct SettingCard<Content: View>: View {
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        VStack(spacing: 0) { content }
+            .padding(.horizontal, 16)
+            .background(Praxis.card, in: RoundedRectangle(cornerRadius: Praxis.radius))
     }
+}
+
+private struct SettingLine: View {
+    var body: some View { Rectangle().fill(Praxis.line).frame(height: 1) }
 }
 
 /// Zeile: links das Thema, rechts der Stand in Grau. Passt beides nicht nebeneinander, steht der Stand darunter.
-private struct SettingRow: View {
+private struct SettingRow<Value: View>: View {
     let title: String
-    let value: String
-    /// Öffnet ein Blatt statt einer Unterseite: Pfeil selbst zeichnen, damit alle Zeilen gleich aussehen.
-    var opens = false
+    @ViewBuilder var value: Value
 
     var body: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: 14) {
             ViewThatFits(in: .horizontal) {
-                HStack { name; Spacer(minLength: 12); state }
-                VStack(alignment: .leading, spacing: 4) { name; state }
+                HStack(spacing: 0) { name; Spacer(minLength: 12); value }.lineLimit(1)
+                VStack(alignment: .leading, spacing: 4) { name; value }
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
-            if opens {
-                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Color(uiColor: .tertiaryLabel))
-                    .accessibilityHidden(true)
-            }
+            Chevron()
         }
+        .padding(.vertical, 8)
+        .frame(minHeight: 54)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
 
-    private var name: some View { Text(title).foregroundStyle(Praxis.ink) }
+    private var name: some View {
+        Text(title).font(Praxis.text(17)).foregroundStyle(Praxis.ink).multilineTextAlignment(.leading)
+    }
+}
+
+/// Das eigene Ziel: ein heller Strich, der genau von der oberen bis zur unteren Ziel-Linie reicht.
+private struct GoalFigure: View {
+    let target: TargetRange
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            row(target.systolicBelow, T("value.top"))
+            Spacer(minLength: 0)
+            row(target.diastolicBelow, T("value.bottom"))
+        }
+        .padding(.vertical, 14)
+        .padding(.leading, 46)
+        .frame(height: 132)
+        .background(alignment: .leading) { Capsule().fill(Praxis.faint).frame(width: 22) }
+        .overlay(alignment: .top) { GoalLine() }
+        .overlay(alignment: .bottom) { GoalLine() }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(target.text)
+    }
+
+    private func row(_ value: Int, _ name: String) -> some View {
+        HStack(alignment: .bottom, spacing: 12) {
+            InkNumber(value, size: 50)
+            Spacer(minLength: 0)
+            if !dynamicTypeSize.isAccessibilitySize {
+                Text(name).font(Praxis.text(17, max: 26)).foregroundStyle(Praxis.mute)
+                    .alignmentGuide(.bottom) { $0[.lastTextBaseline] }
+            }
+        }
+    }
+}
+
+/// Eine Person mit ihrer letzten Messung. Gewählt ist, wessen Werte die App zeigt.
+private struct PersonCard: View {
+    static let height: CGFloat = 122
+    let person: Person
+    let last: ReadingValue?
+    let unit: CGFloat
+    let isShown: Bool
+    let onSelect: () -> Void
+    let onRemove: (() -> Void)?
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Button(action: onSelect) { card }
+                .buttonStyle(.plain)
+                .accessibilityElement(children: .combine)
+                .accessibilityAddTraits(isShown ? [.isButton, .isSelected] : .isButton)
+            if let onRemove {
+                Button(T("people.remove"), action: onRemove)
+                    .font(Praxis.text(17, .semibold))
+                    .foregroundStyle(Praxis.delete)
+                    .buttonStyle(.plain)
+                    .frame(minHeight: 44)
+                    .accessibilityLabel("\(T("people.remove")), \(person.title)")
+            }
+        }
+        .padding(20)
+        .background(Praxis.card, in: RoundedRectangle(cornerRadius: Praxis.radius))
+        .overlay { if isShown { RoundedRectangle(cornerRadius: Praxis.radius).strokeBorder(Praxis.ink, lineWidth: 2) } }
+    }
+
+    private var card: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: 12) { name.lineLimit(1); Spacer(minLength: 0); shown.lineLimit(1) }
+                VStack(alignment: .leading, spacing: 2) { name; shown }
+            }
+            if dynamicTypeSize.isAccessibilitySize {
+                figure
+                caption
+            } else {
+                HStack(alignment: .bottom, spacing: 12) {
+                    figure
+                    Spacer(minLength: 0)
+                    caption.multilineTextAlignment(.leading)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
+    }
+
+    private var name: some View {
+        Text(person.title).font(Praxis.text(22, .semibold, relativeTo: .title2, max: 34)).foregroundStyle(Praxis.ink)
+    }
 
     @ViewBuilder
-    private var state: some View {
-        if !value.isEmpty { Text(value).foregroundStyle(Praxis.mute) }
+    private var shown: some View {
+        if isShown { Text(T("people.active")).font(Praxis.text(17, max: 28)).foregroundStyle(Praxis.mute) }
+    }
+
+    @ViewBuilder
+    private var figure: some View {
+        if let last {
+            SpanNumbers(systolic: last.systolic, diastolic: last.diastolic, size: 60, height: Self.height, width: 16, gap: 18,
+                        unit: unit, color: last.daypart.color)
+        } else {
+            GhostBar(width: 16, height: Self.height)
+        }
+    }
+
+    private var caption: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(last.map { TodayView.when($0.date, now: AppClock.now) } ?? T("today.empty.title"))
+            if let target = person.target { Text(T("people.goal", "\(target.systolicBelow)/\(target.diastolicBelow)")) }
+        }
+        .font(Praxis.text(17)).foregroundStyle(Praxis.mute)
+        .fixedSize(horizontal: false, vertical: true)
     }
 }
 
 /// Eigenen Zielbereich eintragen (vom Arzt genannt). Ab Werk leer; keine Vorgabe der App.
 struct TargetEditor: View {
     let person: Person
+    /// Eigener Umgang mit dem Ergebnis (Frage am Anfang); sonst wird das Ziel der Person gesetzt.
+    var onDone: ((TargetRange) -> Void)?
     @Environment(\.dismiss) private var dismiss
     @Environment(People.self) private var people
     @State private var on: Bool
     @State private var upper: Int
     @State private var lower: Int
 
-    init(person: Person) {
+    init(person: Person, onDone: ((TargetRange) -> Void)? = nil) {
         self.person = person
-        _on = State(initialValue: person.target != nil)
+        self.onDone = onDone
+        _on = State(initialValue: person.target != nil || onDone != nil)
         _upper = State(initialValue: person.target?.systolicBelow ?? 130)
         _lower = State(initialValue: person.target?.diastolicBelow ?? 80)
     }
@@ -414,24 +692,26 @@ struct TargetEditor: View {
         NavigationStack {
             Form {
                 Section {
-                    Toggle(T("target.use"), isOn: $on)
+                    if onDone == nil { Toggle(T("target.use"), isOn: $on).tint(Praxis.dusk) }
                     if on {
                         Stepper(value: $upper, in: 100...180, step: 5) { Text(T("target.sys", upper)) }
                         Stepper(value: $lower, in: 60...min(110, upper - 10), step: 5) { Text(T("target.dia", lower)) }
                     }
-                } footer: { Text(T("target.footer")) }
+                } footer: { Text(T("target.footer")).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute) }
             }
+            .font(Praxis.text(17))
             .scrollContentBackground(.hidden)
             .background(Praxis.paper)
-            .tint(Praxis.accent)
+            .tint(Praxis.ink)
             .onChange(of: upper) { _, value in lower = min(lower, value - 10) }
-            .navigationTitle(T("me.target"))
+            .navigationTitle(T("me.goal"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(T("common.done")) {
-                        people.setTarget(on ? TargetRange(systolicBelow: upper, diastolicBelow: lower) : nil, for: person.id)
+                        let target = TargetRange(systolicBelow: upper, diastolicBelow: lower)
+                        if let onDone { onDone(target) } else { people.setTarget(on ? target : nil, for: person.id) }
                         dismiss()
                     }
                 }

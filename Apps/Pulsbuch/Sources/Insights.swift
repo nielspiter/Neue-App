@@ -128,13 +128,13 @@ enum Insights {
     }
 
     /// Erster Tag eines Zeitraums von `days` Tagen, heute eingeschlossen.
-    static func start(days: Int, now: Date = .now, calendar: Calendar = .current) -> Date {
+    static func start(days: Int, now: Date = AppClock.now, calendar: Calendar = .current) -> Date {
         calendar.date(byAdding: .day, value: -(days - 1), to: calendar.startOfDay(for: now)) ?? now
     }
 
     /// Messungen der letzten `days` Tage (heute eingeschlossen). `nil` = alle.
     /// Keine Obergrenze: Nach einem Flug nach Westen liegt die Uhrzeit einer frischen Messung scheinbar in der Zukunft.
-    static func within(_ readings: [ReadingValue], days: Int?, now: Date = .now, calendar: Calendar = .current) -> [ReadingValue] {
+    static func within(_ readings: [ReadingValue], days: Int?, now: Date = AppClock.now, calendar: Calendar = .current) -> [ReadingValue] {
         guard let days else { return readings }
         let first = start(days: days, now: now, calendar: calendar)
         return readings.filter { $0.date >= first }
@@ -147,7 +147,7 @@ enum Insights {
 
     /// Dieselbe Zahl von Tagen direkt vor dem Zeitraum (für den Vergleich). `nil` = „Alles“ hat kein Davor.
     static func comparison(_ readings: [ReadingValue], days: Int?, daypart: Daypart? = nil,
-                           now: Date = .now, calendar: Calendar = .current) -> PeriodComparison? {
+                           now: Date = AppClock.now, calendar: Calendar = .current) -> PeriodComparison? {
         guard let days else { return nil }
         let end = start(days: days, now: now, calendar: calendar)
         guard let begin = calendar.date(byAdding: .day, value: -days, to: end) else { return nil }
@@ -164,7 +164,7 @@ enum Insights {
     }
 
     /// Die letzten sieben Tage, ältester zuerst.
-    static func week(_ readings: [ReadingValue], now: Date = .now, calendar: Calendar = .current) -> [WeekDay] {
+    static func week(_ readings: [ReadingValue], now: Date = AppClock.now, calendar: Calendar = .current) -> [WeekDay] {
         let first = start(days: 7, now: now, calendar: calendar)
         return (0..<7).compactMap { offset in
             guard let day = calendar.date(byAdding: .day, value: offset, to: first) else { return nil }
@@ -175,31 +175,60 @@ enum Insights {
     }
 
     /// Die letzten sieben Tage mit allen Messungen, ältester Tag zuerst.
-    static func weekColumns(_ readings: [ReadingValue], now: Date = .now, calendar: Calendar = .current) -> [WeekColumn] {
+    static func weekColumns(_ readings: [ReadingValue], now: Date = AppClock.now, calendar: Calendar = .current) -> [WeekColumn] {
         week(readings, now: now, calendar: calendar).map { item in
             let that = readings.filter { calendar.isDate($0.date, inSameDayAs: item.day) }
             return WeekColumn(day: item.day, readings: that.sorted { $0.date < $1.date })
         }
     }
 
-    /// Sieben Tage am Stück morgens und abends gemessen, der letzte davon heute oder gestern. Dann ist der Bericht bereit.
-    static func hasFullWeek(_ readings: [ReadingValue], now: Date = .now, calendar: Calendar = .current) -> Bool {
-        [0, 1].contains { back in
-            guard let end = calendar.date(byAdding: .day, value: -back, to: now) else { return false }
-            return week(readings, now: end, calendar: calendar).allSatisfy { $0.morning > 0 && $0.evening > 0 }
+    /// Die ersten sieben Tage, bevor es eine Messung gibt: heute und die sechs danach.
+    static func firstWeek(now: Date = AppClock.now, calendar: Calendar = .current) -> [WeekColumn] {
+        let first = calendar.startOfDay(for: now)
+        return (0..<7).compactMap { offset in
+            calendar.date(byAdding: .day, value: offset, to: first).map { WeekColumn(day: $0, readings: []) }
         }
     }
 
-    /// Ausschnitt der Skala um ein Wertepaar und das eigene Ziel, mit etwas Luft und nie enger als 64 mmHg.
-    static func focus(_ reading: (systolic: Int, diastolic: Int), target: TargetRange?) -> ClosedRange<Double> {
-        let top = Double(max(reading.systolic, target?.systolicBelow ?? 0)) + 6
-        let bottom = Double(min(reading.diastolic, target?.diastolicBelow ?? 999)) - 6
-        let missing = max(64 - (top - bottom), 0) / 2
-        return (bottom - missing)...(top + missing)
+    /// Letzter Tag einer vollen Messwoche (sieben Tage am Stück morgens und abends gemessen): heute, sonst gestern. `nil` = nicht voll.
+    static func fullWeekEnd(_ readings: [ReadingValue], now: Date = AppClock.now, calendar: Calendar = .current) -> Date? {
+        [0, 1].compactMap { calendar.date(byAdding: .day, value: -$0, to: now) }.first { end in
+            week(readings, now: end, calendar: calendar).allSatisfy { $0.morning > 0 && $0.evening > 0 }
+        }
+    }
+
+    static func hasFullWeek(_ readings: [ReadingValue], now: Date = AppClock.now, calendar: Calendar = .current) -> Bool {
+        fullWeekEnd(readings, now: now, calendar: calendar) != nil
+    }
+
+    /// Zwei Messungen morgens und zwei abends an sieben Tagen.
+    static let weekGoal = 7 * 2 * readingsPerSitting
+
+    /// Wie viele dieser 28 Messungen da sind. Mehr als zwei je Tageszeit zählen nicht doppelt.
+    static func weekCount(_ columns: [WeekColumn]) -> Int {
+        var count = 0
+        for day in columns {
+            for part in [Daypart.morning, .evening] {
+                count += min(day.readings.filter { $0.daypart == part }.count, readingsPerSitting)
+            }
+        }
+        return count
+    }
+
+    /// Messungen unter dem eigenen Ziel, als Anzahl.
+    static func countInTarget(_ readings: [ReadingValue], target: TargetRange) -> Int { readings.filter(target.contains).count }
+
+    /// Alle Messungen eines Tages, früheste zuerst, nach Tageszeit zusammengefasst.
+    static func dayparts(_ readings: [ReadingValue]) -> [(part: Daypart, readings: [ReadingValue])] {
+        [Daypart.night, .morning, .daytime, .evening].compactMap { part in
+            let found = readings.filter { $0.daypart == part }.sorted { $0.date < $1.date }
+            guard !found.isEmpty else { return nil }
+            return (part: part, readings: found)
+        }
     }
 
     /// Mittel je Tag für die letzten `days` Tage, ältester zuerst; `nil` = an dem Tag nicht gemessen.
-    static func dailyAverages(_ readings: [ReadingValue], days: Int, now: Date = .now, calendar: Calendar = .current) -> [Average?] {
+    static func dailyAverages(_ readings: [ReadingValue], days: Int, now: Date = AppClock.now, calendar: Calendar = .current) -> [Average?] {
         let first = start(days: days, now: now, calendar: calendar)
         let grouped = Dictionary(grouping: readings) { calendar.startOfDay(for: $0.date) }
         return (0..<days).map { offset in
@@ -209,7 +238,7 @@ enum Insights {
     }
 
     /// Ab wann die zweite Messung derselben Sitzung möglich ist. `nil`, wenn keine offen ist. Echte Zeitpunkte, keine Ortszeit.
-    static func secondReadingDue(dates: [Date], now: Date = .now) -> Date? {
+    static func secondReadingDue(dates: [Date], now: Date = AppClock.now) -> Date? {
         guard let last = dates.max(), now >= last.addingTimeInterval(-60), now < last.addingTimeInterval(sittingLength) else { return nil }
         let sitting = dates.filter { last.timeIntervalSince($0) < sittingLength }
         guard sitting.count < readingsPerSitting else { return nil }
@@ -219,7 +248,7 @@ enum Insights {
     /// Anteil der Messungen im eigenen Zielbereich (0…1), `nil` ohne Zielbereich oder ohne Messungen.
     static func shareInTarget(_ readings: [ReadingValue], target: TargetRange?) -> Double? {
         guard let target, !readings.isEmpty else { return nil }
-        return Double(readings.filter(target.contains).count) / Double(readings.count)
+        return Double(countInTarget(readings, target: target)) / Double(readings.count)
     }
 
     /// Stichworte, Gewicht und Notiz in einer Zeile.
