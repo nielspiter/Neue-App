@@ -21,8 +21,8 @@ struct LoadPlate: Equatable {
 enum LoadBarMath {
     /// Übliche Scheiben. 25er fehlen bewusst: In den meisten Studios ist 20 die größte, und das Bild muss zum Regal passen.
     static let sizes: [Double] = [20, 15, 10, 5, 2.5, 1.25]
-    /// Mehr Scheiben je Seite passen auf keine Hülse.
-    static let mostPlates = 8
+    /// Mehr Scheiben je Seite passen auf keine Hülse. Neun braucht schon 277,5 kg: 6 × 20, 5, 2,5 und 1,25.
+    static let mostPlates = 9
 
     /// Gewicht einer Seite in Scheiben, schwerste zuerst.
     static func split(_ perSide: Double, sizes: [Double] = LoadBarMath.sizes) -> [Double] {
