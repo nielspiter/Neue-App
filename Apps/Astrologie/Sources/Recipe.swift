@@ -33,7 +33,7 @@ enum AppRecipe {
             onboardingOptions: .rows,
             onboardingCentered: false,
             entry: .planThenMain,
-            paywall: .comparison,   // nur Rückfall: Die App zeigt ihre eigene Seite (`AspektaPaywall`)
+            paywall: .comparison,   // Tabelle Gratis/Plus (s5-v3), wie vor dem 25.12.2026
             discovery: .rings,
             captureFrame: .none,
             roadmap: .timeline,
@@ -75,6 +75,7 @@ enum AppRecipe {
             "onboarding.price": T("core.onboarding.price"),
             "onboarding.price.trial": T("core.onboarding.price.trial"),
             "onboarding.price.free": T("core.onboarding.price.free"),
+            "paywall.col.premium": "Plus",
             "paywall.pending.message": T("core.paywall.pending.message"),
             "settings.premiumActive": T("core.settings.premiumActive"),
             "settings.getPremium": T("core.settings.getPremium"),
@@ -94,14 +95,16 @@ enum AppRecipe {
         ]
     }
 
-    /// Inhalt für den Kern. Gezeigt wird die eigene Seite (`AspektaPaywall`); gratis bleiben Horoskop, Tagessatz, Himmel und Tagebuch.
+    /// Bezahlseite des Kerns: voller Name, eine kurze Frage, Preise, dann die Tabelle Gratis/Plus. Was gratis bleibt, steht ehrlich dabei.
     static var paywall: PaywallContent { PaywallContent(
-        headline: T("paywall.headline"),
-        subheadline: T("paywall.sub"),
+        headline: T("paywall.name"),
+        subheadline: T("paywall.headline"),
         benefits: [
             PaywallBenefit(systemImage: "circle.dotted", text: T("paywall.b.patterns"), freeValue: "–", premiumValue: "✓"),
             PaywallBenefit(systemImage: "camera", text: T("paywall.b.diary"), freeValue: "3×", premiumValue: "∞"),
-            PaywallBenefit(systemImage: "person.2", text: T("paywall.b.compare"), freeValue: "2", premiumValue: "∞")
+            PaywallBenefit(systemImage: "person.2", text: T("paywall.b.compare"), freeValue: "2", premiumValue: "∞"),
+            PaywallBenefit(systemImage: TabSymbol.chart, text: T("paywall.b.chart"), freeValue: "✓", premiumValue: "✓"),
+            PaywallBenefit(systemImage: TabSymbol.sky, text: T("paywall.b.sky"), freeValue: "✓", premiumValue: "✓")
         ],
         symbol: "circle.dotted"
     ) }

@@ -10,7 +10,7 @@ Heute · Horoskop · Tagebuch · Himmel · Profil (normale Leiste ohne Mittelkno
 ## Aufbau-Variante (docs/VARIANTEN.md, Welle 3)
 | Menü | Fortschritt | Antworten | Titel | Einstieg | Bezahlseite | Analyse | Rahmen | Fahrplan | Karten | Knöpfe | Hintergrund | Schrift |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| classic (ohne Kamera-Knopf) | keiner (eine Frage) | rows | links | eigene Begrüßung `WelcomeView`, dann planThenMain (Plan-Seite = Geburtsdaten) | eigene Seite `AspektaPaywall` | rings | none | timeline | outlined | capsule, solid | weiß | Systemschrift, semibold |
+| classic (ohne Kamera-Knopf) | keiner (eine Frage) | rows | links | eigene Begrüßung `WelcomeView`, dann planThenMain (Plan-Seite = Geburtsdaten) | comparison (Tabelle Gratis/Plus) | rings | none | timeline | outlined | capsule, solid | weiß | Systemschrift, semibold |
 Abstand (gezählt 15.12.2026): Briefklar 7, Mitklage 8, Bibel 7, Grünteller ≥ 8 Punkte.
 
 ## Gestaltung: „Der Winkel“ (25.12.2026)
@@ -18,8 +18,9 @@ Leitidee: Zwischen dem Himmel von heute und der eigenen Geburt liegt ein Winkel,
 Hälfte liegt darunter, Orange gehört allein der Geburt (`Style.swift`). Fünf Zeichnungen, alle aus der eigenen Rechnung:
 - `AngleDome`: Kuppel auf „Heute“ und in „So gerechnet“, gestellt wie am Himmel des Orts; steht etwas unter dem Horizont, wird sie zur ganzen Scheibe.
 - `MonthDisc`: ein Mondumlauf. Jeder Tag steht dort, wo der Mond stand, außen helle, innen schwere Tage. Im Muster ist jeder gezählte Tag einzeln zu sehen.
-- `SkyPanorama`: der Himmel über dem Horizont in Grad; gefüllt heißt mit bloßem Auge zu sehen (`Sight`, vorsichtig nach Höhe, Tageslicht, Helligkeit).
-- `BirthWheel`: der Himmel im Augenblick der Geburt. Zuerst nur Sonne und Mond, mit Worten; alle Zeichen erst mit „Alle zehn Planeten“.
+- `SkyPanorama`: der Himmel über dem Horizont in Grad, Farben nach dem echten Sonnenstand (`SkyTone`), helle Sterne an ihrer Stelle (`BrightStars`). Planeten mit
+  Lichthof sind mit bloßem Auge zu sehen (`Sight`, vorsichtig nach Höhe, Tageslicht, Helligkeit), im Ring nicht.
+- `BirthWheel`: der Himmel im Augenblick der Geburt. Alle Planeten beim Namen, enge Gruppen aufgefächert (`WheelNames`, Winkel bleiben echt); Zeichen erst mit „Alle zehn Planeten“.
 - `LinkDisc`: im Vergleich die drei engsten Verbindungen, nummeriert wie die Sätze darunter; ganzer Kreis und Rest einen Tipp tiefer.
 Fachwörter stehen nie allein: zuerst das Alltagswort („steht günstig zu“, „im rechten Winkel“), danach leise der Begriff („Trigon, 120°“). Antippen nennt Zeichen beim Namen.
 Höhen, Winkel und Abstände prüft `Tests/ZeichnungsTests.swift` gegen die Zahlen. Die Mondscheibe ist selbst gezeichnet (`tools/mondzeichnung.py`).
@@ -32,7 +33,7 @@ Regen am Fenster, Kaffee am Morgen, Abendessen zu zweit. Vorher wird kein Store-
 | Daten | Verlässt das iPhone? | Wann, an wen | Zweck |
 |---|---|---|---|
 | Geburtsdatum, -zeit, -ort, Name | nein | – | Berechnung auf dem Gerät (Sources/Astro) |
-| Ortssuche (nur der Ort: Suchwort; gewählter Ort nur, wenn Apple keine Zeitzone mitliefert) | ja | bei der Eingabe, an Apple (MKLocalSearch, CLGeocoder) | Koordinaten + Zeitzone |
+| Ortssuche (Suchwort; gewählter Ort nur, wenn Apple keine Zeitzone mitliefert) | ja | bei der Eingabe, an Apple (MKLocalSearch, CLGeocoder) | Koordinaten + Zeitzone |
 | Tagebuch-Foto (verkleinert) | ja, mit Zustimmung (3 gratis, danach Plus) | beim Tagebuch-Foto, Proxy → KI, nichts gespeichert | Stichworte/Stimmung |
 | Tagebuch-Satz, Stimmung, Transite | nein | – | Muster-Bericht auf dem Gerät |
 | Kamera-Bild Himmel, Lage-Sensoren | nein | – | Himmel-Ansicht (nicht gespeichert) |
@@ -80,5 +81,6 @@ Auf der Tagebuch-Seite zeigt die Scheibe die letzten 27 Tage (ein Mondumlauf), i
 
 ## Bezahlseite
 Das Abo heißt überall „Aspekta Plus“; die Kern-Texte mit „Premium“ ersetzt `AppRecipe.coreTexts`.
-`Views/AspektaPaywall.swift` ersetzt überall die Kern-Seite (Kern-Haken `paywallPage`). Das Beispiel ist beschriftet und erfunden, Preise kommen nur von Apple.
-Gratis bleiben 3 Foto-Auswertungen und 2 Vergleiche; die Zahlen im Text kommen aus `freeScans` und `freeCompanions`.
+Wieder die Kern-Seite mit Tabelle Gratis/Plus (`AppRecipe.paywall`), wie vor der Umgestaltung: Name „Aspekta Plus“, eine kurze Frage, Preise von Apple.
+`Views/AspektaPaywall.swift` ist seitdem nicht angeschlossen (Haken `paywallPage` in `AspektaApp.swift` entfernt).
+Gratis bleiben 3 Foto-Auswertungen und 2 Vergleiche; die Zahlen in der Tabelle (`AppRecipe.paywall`) müssen zu `freeScans` und `freeCompanions` passen.

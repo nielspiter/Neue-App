@@ -69,7 +69,7 @@ struct SkyScreen: View {
                     .defaultScrollAnchor(ShotArgs.anchor)
                     .clearsTabBar()
                     // Beim Scrollen läuft nichts unter der Uhr durch.
-                    (isDark ? Ink.sky : Ink.sheet).frame(height: status).allowsHitTesting(false)
+                    (place.map { SkyTone(at: SkyClock.now, place: $0).top } ?? Ink.sheet).frame(height: status).allowsHitTesting(false)
                 }
                 .ignoresSafeArea(edges: .top)
             }
@@ -93,9 +93,15 @@ struct SkyScreen: View {
         let look = MoonLook(at: now, place: place)
         let sights = SkyRow.sights(rows, moonLit: look.illuminated)
         let below = rows.filter { !$0.isUp }
+        let tone = SkyTone(at: now, place: place)
+        let sun = rows.first { $0.body == .sun }?.pos.altitude ?? -90
+        let stars = BrightStars.visible(at: now, latitude: place.latitude, longitude: place.longitude, sunAltitude: sun)
         return VStack(alignment: .leading, spacing: 0) {
-            head(place, now: now, look: look).padding(.top, max(0, status - 2)).background(Ink.sky)
-            SkyPanorama(rows: rows, sights: sights, look: look, isSouthern: place.latitude < 0)
+            VStack(alignment: .leading, spacing: 0) {
+                head(place, now: now, look: look).padding(.top, max(0, status - 2))
+                SkyPanorama(rows: rows, sights: sights, look: look, isSouthern: place.latitude < 0, tone: tone, stars: stars)
+            }
+            .background(tone.gradient)
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(rows.filter(\.isUp)) { row($0, sight: sights[$0.body]) }
                 if !below.isEmpty {
@@ -103,7 +109,7 @@ struct SkyScreen: View {
                     if showsBelow { ForEach(below) { row($0, sight: nil) } }
                 }
                 InkButton(title: T("sky.start"), systemImage: "camera") { Task { await start() } }.padding(.top, 12)
-                facts(place, now: now).padding(.top, 28)
+                facts(place, now: now, showsStars: !stars.isEmpty).padding(.top, 28)
             }
             .padding(.horizontal, Ink.gutter)
             .padding(.bottom, 24)
@@ -140,12 +146,13 @@ struct SkyScreen: View {
     }
 
     /// Mondphase, Auf- und Untergang, und für welchen Ort das alles gilt.
-    private func facts(_ place: SkyPlace, now: Date) -> some View {
+    private func facts(_ place: SkyPlace, now: Date, showsStars: Bool) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(T(MoonPhase(at: now).name.key)).font(InkFont.text(17, weight: .semibold)).foregroundStyle(Ink.ink)
             ForEach([Planet.sun, Planet.moon], id: \.self) { body in
                 Text(SkyText.pass(body, at: now, place: place)).font(InkFont.text(15)).foregroundStyle(Ink.ink)
             }
+            if showsStars { Text(T("sky.stars")).font(InkFont.small()).foregroundStyle(Ink.mute) }
             // Der Standort steht bei dem Ort, für den der Himmel gerade gilt, nicht eng über der Menüleiste.
             if let note = place.note { Text(note).font(InkFont.small()).foregroundStyle(Ink.mute) }
             InkLink(title: T(place.isHere ? "sky.updatelocation" : "sky.uselocation"), systemImage: "location") { sensors.locate() }

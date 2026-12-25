@@ -96,7 +96,7 @@ struct PanoramaLayout {
     /// Höhenlinien mit Zahl am rechten Rand.
     var altitudes: [Double] { [15, 30, 45, 60, 75].filter { y($0) > 14 } }
 
-    static func radius(_ body: Planet) -> CGFloat { body == .moon ? 28 : (body == .sun ? 14 : 7) }
+    static func radius(_ body: Planet) -> CGFloat { body == .moon ? 28 : (body == .sun ? 14 : 9) }
 
     /// Namen neben die Körper, ohne Überdeckung. Was mit bloßem Auge zu sehen ist, kommt zuerst dran; findet ein Name keinen Platz, steht
     /// er nur in der Liste darunter.
@@ -130,24 +130,33 @@ struct PanoramaLayout {
     }
 }
 
-/// Der Himmel über dem Ort: Horizont unten, Höhe in Grad nach oben, Himmelsrichtungen darunter. Gefüllt ist, was mit bloßem Auge zu
-/// sehen ist; ein leerer Kreis braucht Fernglas, Fernrohr oder mehr Dunkelheit.
+/// Der Himmel über dem Ort: Horizont unten, Höhe in Grad nach oben, Himmelsrichtungen auf dem Boden darunter. Planeten sind Kugeln in
+/// ihrer Farbe: Mit Lichthof sind sie mit bloßem Auge zu sehen, im Ring brauchen sie Fernglas, Fernrohr oder mehr Dunkelheit. Kleine
+/// Punkte sind helle Sterne an ihrer Stelle, größer gezeichnet, je heller sie sind. Den Himmel dahinter malt `SkyTone`.
 struct SkyPanorama: View {
     let rows: [SkyRow]
     let sights: [Planet: Sight]
     let look: MoonLook
     let isSouthern: Bool
+    let tone: SkyTone
+    var stars: [(pos: Horizontal, magnitude: Double)] = []
     var height: CGFloat = 279
+    private static let air: CGFloat = 60
 
     private func isNaked(_ body: Planet) -> Bool { sights[body]?.isNaked == true }
 
     var body: some View {
         VStack(spacing: 0) {
-            Canvas { context, size in draw(context, size) }
-                .frame(height: height)
-                .background(Ink.sky)
+            // Die Zeichenfläche reicht nach oben unter den Titel, sonst wäre der Lichthof des Monds gerade abgeschnitten.
+            Canvas { context, size in
+                var sky = context
+                sky.translateBy(x: 0, y: Self.air)
+                draw(sky, CGSize(width: size.width, height: height))
+            }
+            .frame(height: height + Self.air)
+            .padding(.top, -Self.air)
             Canvas { context, size in directions(context, size) }
-                .frame(height: 32)
+                .frame(height: 38)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(spoken)
@@ -169,7 +178,7 @@ struct SkyPanorama: View {
         for altitude in layout.altitudes {
             let y = layout.y(altitude)
             context.stroke(Path { $0.move(to: CGPoint(x: 0, y: y)); $0.addLine(to: CGPoint(x: size.width - 56, y: y)) },
-                           with: .color(Ink.skyMute.opacity(0.45)), lineWidth: 1)
+                           with: .color(Ink.skyMute.opacity(0.22)), lineWidth: 1)
             context.draw(FitText.line("\(Int(altitude))°", in: context, size: 13, weight: .regular, width: 34, color: Ink.skyMute),
                          at: CGPoint(x: size.width - Ink.gutter, y: y), anchor: .trailing)
         }
@@ -183,38 +192,66 @@ struct SkyPanorama: View {
             names[row.body] = name
             boxes[row.body] = name.measure(in: CGSize(width: 400, height: 100))
         }
+        let labels = layout.labels(boxes, isNaked: isNaked)
+        drawStars(context, layout, avoiding: Array(labels.values))
         for row in layout.rows.reversed() {
             let p = layout.point(row.pos), r = PanoramaLayout.radius(row.body)
             let circle = Path(ellipseIn: CGRect(x: p.x - r, y: p.y - r, width: 2 * r, height: 2 * r))
             switch row.body {
-            case .moon: MoonDisc.draw(in: context, center: p, radius: r, look: look)
+            case .moon:
+                PlanetBall.glow(context, at: p, radius: r * 2.8, color: Color(hex: 0xDDE5FF), strength: 0.45 * look.illuminated)
+                MoonDisc.draw(in: context, center: p, radius: r, look: look)
             // Blasses Gelb: Orange gehört der Geburt.
-            case .sun: context.fill(circle, with: .color(Color(hex: 0xFFE7A0)))
-            default:
-                if isNaked(row.body) {
-                    context.fill(circle, with: .color(Ink.onSky))
-                } else {
-                    context.fill(circle, with: .color(Ink.sky))
-                    context.stroke(circle, with: .color(Ink.skyMute), lineWidth: 2)
-                }
+            case .sun:
+                PlanetBall.glow(context, at: p, radius: r * 4.2, color: Color(hex: 0xFFF3C8), strength: 0.7)
+                context.fill(circle, with: .color(Color(hex: 0xFFE7A0)))
+            default: PlanetBall.draw(row.body, in: context, at: p, isNaked: isNaked(row.body))
             }
         }
-        for (body, rect) in layout.labels(boxes, isNaked: isNaked) {
+        for (body, rect) in labels {
             if let name = names[body] { context.draw(name, at: CGPoint(x: rect.midX, y: rect.midY)) }
         }
     }
 
-    /// Himmelsrichtungen unter der Horizontlinie.
+    /// Sterne: Größe nach Helligkeit, zum Horizont hin blasser. Unter Schrift und Gradzahlen bleibt der Himmel leer.
+    private func drawStars(_ context: GraphicsContext, _ layout: PanoramaLayout, avoiding labels: [CGRect]) {
+        let taken = labels + layout.altitudes.map { CGRect(x: layout.size.width - 58, y: layout.y($0) - 10, width: 58, height: 20) }
+        for star in stars {
+            let p = layout.point(star.pos)
+            guard p.x > 0, p.x < layout.size.width, p.y > 0, !taken.contains(where: { $0.contains(p) }) else { continue }
+            let r = CGFloat(max(0.55, 2.3 - 0.42 * (star.magnitude + 1)))
+            let haze: Double = min(1, 0.35 + star.pos.altitude / 25), shine: Double = min(1, 1.05 - 0.12 * star.magnitude)
+            let light = haze * shine
+            if star.magnitude < 0.6 { PlanetBall.glow(context, at: p, radius: r * 3.4, color: Color(hex: 0xCDD8FF), strength: 0.4 * light) }
+            context.fill(Path(ellipseIn: CGRect(x: p.x - r, y: p.y - r, width: 2 * r, height: 2 * r)), with: .color(Color.white.opacity(light)))
+        }
+    }
+
+    /// Der Boden: flache Hügel, die nie über die Horizontlinie ragen, sonst verdeckten sie, was tief steht.
+    private func groundPath(_ size: CGSize) -> Path {
+        var path = Path()
+        path.move(to: CGPoint(x: 0, y: size.height))
+        for x in stride(from: CGFloat(0), through: size.width + 6, by: 6) {
+            let wide = 1.6 * (1 + sin(Double(x) / 47 + 0.6)), small = 1.1 * (1 + sin(Double(x) / 19 + 2))
+            path.addLine(to: CGPoint(x: x, y: CGFloat(1 + wide + small)))
+        }
+        path.addLine(to: CGPoint(x: size.width + 6, y: size.height))
+        path.closeSubpath()
+        return path
+    }
+
+    /// Himmelsrichtungen auf dem Boden unter der Horizontlinie.
     private func directions(_ context: GraphicsContext, _ size: CGSize) {
         let layout = makeLayout(size.width)
+        context.fill(groundPath(size), with: .color(tone.ground))
         for step in 0..<8 {
             let azimuth = Double(step) * 45
             guard abs(PanoramaLayout.turn(azimuth, from: layout.middle)) < PanoramaLayout.window / 2 else { continue }
-            let word = FitText.line(SkyText.direction(azimuth), in: context, size: 13, weight: .medium, width: 60, color: Ink.mute)
+            let word = FitText.line(SkyText.direction(azimuth), in: context, size: 13, weight: .medium, width: 60, color: Ink.skyMute)
             let half = word.measure(in: CGSize(width: 100, height: 60)).width / 2
             // Am Rand rückt das Kürzel ganz ins Bild.
             let x = min(max(layout.x(azimuth), half + 8), size.width - half - 8)
-            context.draw(word, at: CGPoint(x: x, y: 17))
+            context.draw(word, at: CGPoint(x: x, y: 23))
         }
     }
 }

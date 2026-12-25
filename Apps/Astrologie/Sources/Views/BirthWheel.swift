@@ -41,11 +41,11 @@ enum WheelLayout {
 struct BirthWheel: View {
     let chart: NatalChart
     var other: NatalChart?
-    /// Alle Zeichen von Planeten und Tierkreis. Sonst sind nur Sonne und Mond beschriftet, mit Worten statt Zeichen.
+    /// Alle Zeichen von Planeten und Tierkreis. Sonst steht jeder Planet mit seinem Namen da (`WheelNames`).
     var showsAll = true
     @Binding var selected: Planet?
     @State private var pickedSign: Sign?
-    @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var memo = WheelNamesMemo()
 
     /// Alle Maße gelten für 393 pt Breite und wachsen mit ihr.
     static let radius: CGFloat = 164
@@ -105,9 +105,18 @@ struct BirthWheel: View {
     private func pick(_ location: CGPoint, _ rings: Rings) {
         func distance(_ p: CGPoint) -> CGFloat { hypot(p.x - location.x, p.y - location.y) }
         let glyphs = spots(chart, radius: rings.glyphs, rings)
-        // Ohne Zeichen tippt man auf die Punkte selbst.
-        let dots = chart.reliable.filter { glyphs[$0.key] != nil }.mapValues { point($0.longitude, rings.dots, rings) }
-        let planet = (showsAll ? glyphs : dots).map { (body: $0.key, distance: distance($0.value)) }.min { $0.distance < $1.distance }
+        // Ohne Zeichen tippt man auf Namen oder Punkt.
+        var drawn: [(body: Planet, distance: CGFloat)] = []
+        if showsAll {
+            for (body, spot) in glyphs { drawn.append((body: body, distance: distance(spot))) }
+        } else {
+            let p = CGPoint(x: location.x - rings.center.x, y: location.y - rings.center.y)
+            for place in memo.names(chart, scale: rings.scale).places {
+                let dx = max(place.rect.minX - p.x, 0, p.x - place.rect.maxX), dy = max(place.rect.minY - p.y, 0, p.y - place.rect.maxY)
+                drawn.append((body: place.body, distance: min(hypot(dx, dy), hypot(place.dot.x - p.x, place.dot.y - p.y))))
+            }
+        }
+        let planet = drawn.min { $0.distance < $1.distance }
         let signs = (showsAll ? Sign.allCases : []).map { (sign: $0, distance: distance(point(Double($0.rawValue) * 30 + 15, rings.signs, rings))) }
         let sign = signs.min { $0.distance < $1.distance }
         let toPlanet = planet?.distance ?? .infinity, toSign = sign?.distance ?? .infinity
@@ -140,9 +149,12 @@ struct BirthWheel: View {
         }
         drawZodiac(context, rings)
         drawLinks(context, rings)
-        if !showsAll { drawNames(context, rings) }
-        if let other { drawPlanets(other, isMine: false, context, rings) }
-        drawPlanets(chart, isMine: true, context, rings)
+        if showsAll {
+            if let other { drawPlanets(other, isMine: false, context, rings) }
+            drawPlanets(chart, isMine: true, context, rings)
+        } else {
+            drawNames(context, rings)
+        }
         if hasHorizon { drawArrow(context, rings) }
         CenterMark.draw(context, at: rings.center, radius: 5.5 * rings.scale)
         drawTag(context, rings, width: size.width)
@@ -159,6 +171,12 @@ struct BirthWheel: View {
         }
     }
 
+    /// Mit Namen können enge Punkte nach innen gerückt sein; die Linie endet dann dort.
+    private func place(_ body: Planet, _ spot: CGPoint, _ rings: Rings) -> CGPoint {
+        guard !showsAll, let dot = memo.names(chart, scale: rings.scale).places.first(where: { $0.body == body })?.dot else { return spot }
+        return CGPoint(x: dot.x + rings.center.x, y: dot.y + rings.center.y)
+    }
+
     /// Winkel des gewählten Planeten zu den anderen (im Vergleich: zu denen der zweiten Person).
     private func drawLinks(_ context: GraphicsContext, _ rings: Rings) {
         guard let selected else { return }
@@ -166,8 +184,8 @@ struct BirthWheel: View {
         for link in links where link.a != .node && link.b != .node && link.kind != .conjunction {
             guard selected == link.a || (!isCompare && selected == link.b) else { continue }
             guard let a = chart.reliable[link.a], let b = (other ?? chart).reliable[link.b] else { continue }
-            let from = point(a.longitude, rings.dots, rings)
-            let to = point(b.longitude, isCompare ? rings.otherDots : rings.dots, rings)
+            let from = place(link.a, point(a.longitude, rings.dots, rings), rings)
+            let to = place(link.b, point(b.longitude, isCompare ? rings.otherDots : rings.dots, rings), rings)
             let style = StrokeStyle(lineWidth: 1.4, lineCap: .round, dash: link.kind.isTense ? [5, 4] : [])
             context.stroke(line(from, to), with: .color(Ink.birth.opacity(0.75)), style: style)
         }
@@ -183,12 +201,11 @@ struct BirthWheel: View {
             let big: Bool = isMine && (body == .sun || body == .moon)
             let dx = spot.x - dot.x, dy = spot.y - dot.y, length = max(1, hypot(dx, dy))
             let gap = 13 * s
-            if showsAll, length > gap {
+            if length > gap {
                 let end = CGPoint(x: spot.x - dx / length * gap, y: spot.y - dy / length * gap)
                 context.stroke(line(dot, end), with: .color(mark), lineWidth: 1.2)
             }
             context.fill(circle(dot, (big ? 6 : 4) * s), with: .color(mark))
-            guard showsAll else { continue }
             let dark = isDark(spot, rings)
             if isMine, selected == body {
                 context.fill(circle(spot, 14 * s), with: .color(dark ? Ink.onSky.opacity(0.2) : Ink.horizon))
@@ -198,33 +215,23 @@ struct BirthWheel: View {
         }
     }
 
-    /// Sonne und Mond beim Namen, dazu, was die beiden Hälften bedeuten.
+    /// Alle Planeten beim Namen, mit Linie zum Punkt.
     private func drawNames(_ context: GraphicsContext, _ rings: Rings) {
-        let c = rings.center, s = rings.scale
-        func ink(_ p: CGPoint) -> Color { isDark(p, rings) ? Ink.onSky : Ink.ink }
-        if hasHorizon, !typeSize.isAccessibilitySize {
-            let above = CGPoint(x: c.x, y: c.y - 24 * s), below = CGPoint(x: c.x, y: c.y + 24 * s)
-            context.draw(FitText.line(T("chart.above"), in: context, size: 13, weight: .regular, width: 112 * s, color: Ink.skyMute), at: above)
-            context.draw(FitText.line(T("sky.below"), in: context, size: 13, weight: .regular, width: 112 * s, color: Ink.ink), at: below)
-        }
-        var taken: CGRect?
-        for body in [Planet.sun, Planet.moon] {
-            guard let longitude = chart.reliable[body]?.longitude else { continue }
-            let dot = point(longitude, rings.dots, rings)
-            var at = point(longitude, rings.glyphs - 12 * s, rings)
-            let isUp = isDark(at, rings)
-            let word = FitText.line(TransitText.body(body), in: context, size: 15, width: 76 * s, color: ink(at))
-            let box = word.measure(in: CGSize(width: 200, height: 60))
-            let half = box.height / 2 + 4
-            // Ganz über oder ganz unter dem Horizont, und nie auf dem anderen Namen.
-            if hasHorizon, abs(at.y - c.y) < half { at.y = c.y + (isUp ? -half : half) }
-            func rect() -> CGRect { CGRect(x: at.x - box.width / 2 - 3, y: at.y - box.height / 2, width: box.width + 6, height: box.height) }
-            if let taken, taken.intersects(rect()) { at.y = isUp ? taken.minY - half : taken.maxY + half }
-            context.stroke(line(dot, at), with: .color(Ink.birth), lineWidth: 1.2)
-            let ground: Color = isUp ? Ink.sky : Ink.below
-            context.fill(Path(rect()), with: .color(ground))
-            context.draw(word, at: at)
-            taken = rect()
+        let s = rings.scale, names = memo.names(chart, scale: s)
+        func onScreen(_ p: CGPoint) -> CGPoint { CGPoint(x: p.x + rings.center.x, y: p.y + rings.center.y) }
+        for place in names.places { context.stroke(line(onScreen(place.dot), onScreen(place.end)), with: .color(Ink.birth), lineWidth: 1.2) }
+        for place in names.places {
+            let dot = onScreen(place.dot), rect = place.rect.offsetBy(dx: rings.center.x, dy: rings.center.y)
+            let isUp = isDark(dot, rings), isSelected = selected == place.body
+            let big: Bool = place.body == .sun || place.body == .moon
+            // Schmaler Rand in der Farbe des Grunds: Enge Punkte bleiben einzeln zu sehen.
+            context.fill(circle(dot, (big ? 7.5 : 5.5) * s), with: .color(isUp ? Ink.sky : Ink.below))
+            context.fill(circle(dot, (big ? 6 : 4) * s), with: .color(Ink.birth))
+            if isSelected {
+                context.fill(Path(roundedRect: rect.insetBy(dx: -4, dy: -1), cornerRadius: 6), with: .color(isUp ? Ink.onSky.opacity(0.22) : Ink.horizon.opacity(0.7)))
+            }
+            let word = Text(TransitText.body(place.body)).font(Font(WheelNames.font(names.fontSize, place.body) as CTFont)).foregroundColor(isUp ? Ink.onSky : Ink.ink)
+            context.draw(word, at: CGPoint(x: rect.midX, y: rect.midY))
         }
     }
 
@@ -241,15 +248,10 @@ struct BirthWheel: View {
         context.stroke(arrow, with: .color(Ink.midnight), style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
     }
 
-    private func tagSpot(_ body: Planet, _ rings: Rings) -> CGPoint? {
-        if showsAll { return spots(chart, radius: rings.glyphs, rings)[body] }
-        return chart.reliable[body].map { point($0.longitude, rings.dots, rings) }
-    }
-
     private func drawTag(_ context: GraphicsContext, _ rings: Rings, width: CGFloat) {
         if let pickedSign {
             NameTag.draw(TransitText.sign(pickedSign), in: context, near: point(Double(pickedSign.rawValue) * 30 + 15, rings.signs, rings), towards: rings.center, width: width)
-        } else if let selected, let spot = tagSpot(selected, rings) {
+        } else if showsAll, let selected, let spot = spots(chart, radius: rings.glyphs, rings)[selected] {
             NameTag.draw(TransitText.body(selected), in: context, near: spot, towards: rings.center, width: width)
         }
     }

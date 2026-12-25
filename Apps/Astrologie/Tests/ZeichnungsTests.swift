@@ -84,6 +84,40 @@ final class ZeichnungsTests: XCTestCase {
         XCTAssertEqual(Sight(.sun, altitude: 40, sunAltitude: 40, moonLit: 0.5), .sun)
     }
 
+    /// Sterne stehen an ihrer echten Stelle (Vergleichswerte: PyEphem, Wien, 22.12.2026, 19:14) und nur bei dunklem Himmel.
+    func testStarsStandWhereTheyShould() throws {
+        let jd = Ephemeris.julianDay(evening)
+        for (ra, altitude, azimuth) in [(88.79, 20.1, 101.8), (79.17, 51.1, 70.6), (68.98, 39.7, 111.9), (344.41, 5.7, 211.3)] {
+            let star = try XCTUnwrap(BrightStars.all.first { abs($0.ra - ra) < 0.02 })
+            let pos = BrightStars.horizontal(star, jdUT: jd, latitude: vienna.latitude, longitude: vienna.longitude)
+            XCTAssertEqual(pos.altitude, altitude, accuracy: 0.6)
+            XCTAssertEqual(pos.azimuth, azimuth, accuracy: 0.8)
+        }
+        XCTAssertTrue(BrightStars.visible(at: evening, latitude: vienna.latitude, longitude: vienna.longitude, sunAltitude: 5).isEmpty)
+        XCTAssertGreaterThan(BrightStars.visible(at: evening, latitude: vienna.latitude, longitude: vienna.longitude, sunAltitude: -30).count, 20)
+    }
+
+    // MARK: Geburtsrad
+
+    /// Im Rad steht jeder Planet mit Namen: Punkt im echten Winkel, kein Name auf einem anderen, jeder auf der Seite seines Punkts.
+    func testEveryPlanetHasItsNameInTheWheel() {
+        inEveryLanguage { language in
+            for step in 0..<12 {
+                var birth = BirthData.demo
+                birth.instant = birth.instant.addingTimeInterval(Double(step) * 86_400 * 911.3)
+                let chart = NatalChart(birth: birth), names = WheelNames(chart: chart, scale: 1).places
+                XCTAssertEqual(Set(names.map(\.body)), Set(DailyReading.bodies.filter { chart.reliable[$0] != nil }), "\(language) \(step)")
+                for (i, name) in names.enumerated() {
+                    let angle = WheelLayout.angle(chart.reliable[name.body]!.longitude, ascendant: chart.ascendant ?? 0)
+                    XCTAssertEqual(cos(angle - atan2(Double(-name.dot.y), Double(name.dot.x))), 1, accuracy: 0.0001)
+                    XCTAssertEqual(name.dot.y < 0, name.rect.midY < 0, "\(language) \(step)")
+                    XCTAssertLessThan(hypot(name.rect.midX, name.rect.midY), BirthWheel.radius)
+                    for other in names[(i + 1)...] { XCTAssertFalse(name.rect.intersects(other.rect), "\(language) \(step)") }
+                }
+            }
+        }
+    }
+
     // MARK: Mond
 
     /// Bei Halbmond liegt die Lichtkante längs der Mondachse: Die helle Seite steht rund 90° zum Nordpol.
@@ -192,6 +226,7 @@ final class ZeichnungsTests: XCTestCase {
         inEveryLanguage { language in
             for (key, text) in AppRecipe.coreTexts { XCTAssertFalse(text.contains("Premium"), "\(language) \(key)") }
             XCTAssertTrue(T("paywall.sub").contains("Aspekta Plus"), language)
+            XCTAssertEqual(AppRecipe.paywall.headline, "Aspekta Plus", language)
             XCTAssertTrue(T("core.onboarding.price.trial").contains("Aspekta Plus"), language)
         }
     }

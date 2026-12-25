@@ -76,7 +76,7 @@ struct ChartScreen: View {
                 Text(T("meaning.\(selected.rawValue)", TransitText.signs(chart.signs(of: selected))))
                     .font(InkFont.text(15)).foregroundStyle(Ink.ink)
             } else {
-                Text(T("chart.wheel.hint"))
+                Text(T(chart.ascendant == nil ? "chart.wheel.hint" : "chart.wheel.hint.time"))
                     .font(InkFont.small()).foregroundStyle(Ink.mute)
             }
         }
