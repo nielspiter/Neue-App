@@ -45,7 +45,7 @@
 "food.millet.d" = "ca. 3 mg Eisen je 50 g trocken";
 "food.lentils_iron" = "Rote oder braune Linsen";
 "food.lentils_iron.d" = "ca. 3 mg Eisen je 100 g gekocht, mit Paprika oder Zitrone";
-"food.calciumdrink" = "Pflanzendrink mit Calcium";
+"food.calciumdrink" = "Pflanzen­drink mit Calcium";
 "food.calciumdrink.d" = "ca. 120 mg Calcium je 100 ml (Etikett prüfen)";
 "food.calciumtofu" = "Tofu mit Calciumsulfat";
 "food.calciumtofu.d" = "bis 350 mg Calcium je 100 g (Etikett prüfen)";
@@ -63,7 +63,7 @@
 "food.iodtablet.d" = "nur nach Rücksprache mit Arztpraxis oder Apotheke";
 "food.b12tablet" = "B12-Präparat";
 "food.b12tablet.d" = "für Veganer empfohlen, Dosis mit der Apotheke klären";
-"food.b12drink" = "Pflanzendrink mit B12";
+"food.b12drink" = "Pflanzen­drink mit B12";
 "food.b12drink.d" = "ca. 0,4 µg B12 je 100 ml (Etikett prüfen)";
 "food.yeastflakes" = "Hefeflocken mit B12";
 "food.yeastflakes.d" = "nur angereicherte Sorten enthalten B12";
@@ -105,7 +105,7 @@
 "amount.below1" = "unter 1 %@";
 "amount.approx" = "ca. %d %@";
 "q.habits.title" = "Was nutzt du in der Küche?";
-"q.habits.sub" = "Ein Foto sieht kein Jodsalz und keinen angereicherten Drink. Mehrere Antworten möglich.";
+"q.habits.sub" = "Ein Foto sieht kein Jodsalz und keinen angereicherten Drink.";
 "q.habits.iodsalt" = "Jodsalz";
 "q.habits.iodsalt.sub" = "wird bei jedem Teller vorausgewählt, abwählbar";
 "q.habits.drink" = "Pflanzendrink mit Calcium oder B12";
@@ -216,7 +216,7 @@
 "q.pregnant.yes" = "Ja";
 "q.pregnant.skip" = "Keine Angabe";
 "q.supp.title" = "Was nimmst du schon ein?";
-"q.supp.sub" = "Mehrere Antworten möglich. Du kannst sie später täglich abhaken.";
+"q.supp.sub" = "Du kannst es später täglich abhaken.";
 "q.supp.b12.sub" = "Tablette, Tropfen oder Zahnpasta mit B12";
 "q.supp.iodine.sub" = "verordnet oder nach Rücksprache";
 "q.supp.algae.sub" = "DHA und EPA aus Algen";

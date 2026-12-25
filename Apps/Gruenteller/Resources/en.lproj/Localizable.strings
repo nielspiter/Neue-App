@@ -105,7 +105,7 @@
 "amount.below1" = "below 1 %@";
 "amount.approx" = "about %d %@";
 "q.habits.title" = "What do you use in your kitchen?";
-"q.habits.sub" = "A photo can’t see iodised salt or a fortified drink. Choose all that apply.";
+"q.habits.sub" = "A photo can’t see iodised salt or a fortified drink.";
 "q.habits.iodsalt" = "Iodised salt";
 "q.habits.iodsalt.sub" = "pre-selected for every plate, can be turned off";
 "q.habits.drink" = "Plant drink with calcium or B12";
@@ -216,7 +216,7 @@
 "q.pregnant.yes" = "Yes";
 "q.pregnant.skip" = "Prefer not to say";
 "q.supp.title" = "What do you already take?";
-"q.supp.sub" = "Choose all that apply. You can tick them off daily later.";
+"q.supp.sub" = "You can tick them off daily later.";
 "q.supp.b12.sub" = "tablet, drops or toothpaste with B12";
 "q.supp.iodine.sub" = "prescribed or after advice";
 "q.supp.algae.sub" = "DHA and EPA from algae";

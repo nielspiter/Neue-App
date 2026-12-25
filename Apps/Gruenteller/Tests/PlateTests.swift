@@ -1,5 +1,6 @@
 import XCTest
 import SwiftUI
+import PhotoCore
 @testable import Gruenteller
 
 /// Der Teller: welche Felder voll sind, woher ihr Bild kommt und was die Überschriften sagen.
