@@ -143,3 +143,52 @@ F1 bis F10 sind behoben, der Kernweg ist auch ohne Foto-Erkennung durchgängig. 
 - **Inhaber:** nach G1 bis G3 ein echtes Inserat je genutzter Börse, Kleinanzeigen zuerst, einmal mit Cent-Preis; Guthaben für die Erkennung; „Verantwortlich“ und das Fenster in der öffentlichen Datenschutzseite vor der Freigabe.
 
 Design blind benotet: 9/8/9/8/8. Einzelheiten zum Aussehen stehen absichtlich nicht hier (öffentliches Repo).
+
+
+# Wiederwert (Etikami): Funktionsprüfung Runde 5
+25.12.2026 · Stand 09e54109b (Vergleich c744348c8, Kern 1b6e10e5b) · Pfade ab `Apps/Wiederwert/Sources/`
+
+## Urteil: NICHT BESTANDEN
+G2 bis G8 sind behoben, G1 auf dem Hauptweg auch. Offen sind drei mittlere Punkte: ein Nebenweg führt weiter ohne Warnung zum zweiten Inserat (H1), nach dem ersten „online“ kommt keine weitere Börse mehr dazu (H2), und ein falsches „online“ lässt sich nicht zurücknehmen (H3). Alle drei gab es schon vorher, sie sind bisher nicht aufgefallen. Kein schwerer Punkt.
+
+## 1 Punkte der letzten Runde
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| G1 zweites Inserat ohne Warnung | im Veröffentlichen behoben, Nebenweg offen (H1) | `Video12.swift:346-372`, `Views/Video12OfferViews.swift:684-741`. Altes ohne Wegangabe und App beendet nach dem Ausfüllen: Warnung kommt |
+| G2 „Ist online“ je Börse | behoben | `Views/StackView.swift:1409-1423, 1459`; bei mehreren wartenden nur in der Zeile der Börse |
+| G3 Alle Daten löschen | behoben | `DataReset.swift:30-47`, `Views/OtherViews.swift:513`; Test liest alle Schlüssel aus dem Quelltext. Zähler bleibt, die Rückfrage nennt ihn |
+| G4 Preis mit Cent | behoben | `MarketWindow.swift:228-260`; 5 neue qa-Fälle gut, eigene Eingabe bleibt |
+| G5 Fotos doppelt | behoben | `MarketWindow.swift:347`; 2 neue qa-Fälle gut |
+| G6 unlesbarer Preis je Börse | behoben | `MissingFlow.swift:183-196`, `Views/PreviewFlowViews.swift:274, 321` |
+| G7 Frage nach dem Neuladen | behoben | `MarketWindow.swift:679-683`; Test nur am Quelltext |
+| G8 Texte | behoben | Satz zu den Testtagen nur noch beim Abo mit Test; Zustimmung nennt die Gerätekennung; `STORE.md` angepasst |
+
+## 2 Offene Punkte
+**H1 MITTEL, Rest von G1: „Bei mehreren Börsen einstellen“ öffnet ein zweites leeres Formular ohne Warnung.** Start, „…“ (ab 2 Teilen und 2 Börsen, `Views/StackView.swift:410-416, 566`). Ablauf: Teil an die Vinted-App übergeben, dort abgeschickt, in Etikami noch nicht bestätigt. In der Tafel ist Vinted für dieses Teil vorausgewählt, ohne Hinweis auf die Übergabe, denn `isAlreadyOn` kennt nur „online“ und „verkauft“ (`BoerseBoard.swift:44-52, 95-100`). Danach öffnet `copyAndOpen` die Börse direkt, ohne `mayBeOnline` und ohne `BoerseSafety` (`Views/BoerseAssistantView.swift:396-420`). Der Satz in `Video12.swift:344` („öffnet kein Weg ein Formular ohne Warnung“) stimmt also nicht. Dazu kopiert dieser Weg die allgemeinen Angaben: Ein eigener Preis oder Titel je Börse fehlt ohne Hinweis (`:212-225`, `legacySteps` ohne Entwurf). · **Lösung:** Nach der Tafel fehlende Inserate anlegen und dieselbe Reihe öffnen wie „Veröffentlichen“ (`OfferPublishSheet`); vielleicht schon vorhandene Inserate nicht vorwählen und mit „übergeben, schon online?“ kennzeichnen. Test: übergebenes Teil ist nicht in `preselected`.
+
+**H2 MITTEL: Ist ein Teil bei einer Börse online, lässt sich auf der Teil-Seite keine weitere hinzufügen.** Ablauf: nur Vinted angehakt, veröffentlicht, online; eine Woche später Kleinanzeigen antippen. Der Haken erscheint, aber es gibt keinen Knopf dazu: Ab „online“ steht unten nur „Verkauf eintragen“ (`Views/StackView.swift:1388`), „Angebot erstellen“ (`:1383-1387, 1397`) kommt nur, wenn noch ein anderes Inserat offen ist. Die Börsen werden aber bis zum Verkauf zum Antippen angeboten (`:1324-1327`). Umwege: die Tafel aus H1 (erst ab 2 Teilen, ohne Fenster) oder „Einen Schritt zurück“ im Fahrplan (nimmt „online“ zurück). · **Lösung:** Im Zweig „online“ bei angehakten neuen Börsen zusätzlich „Angebot erstellen“ zeigen. Test für die Knöpfe je Stand.
+
+**H3 MITTEL: Ein falsches „online“ ist endgültig.** Ablauf: „Ist bei Vinted online“ oder „Ja, abgeschickt“ getippt, die Börse hat die Anzeige aber abgelehnt, sie ist abgelaufen, oder es war ein Fehltipp. Danach heißt es immer „online“, und die Seite bietet nur „Weiter“ oder „Fertig“ (`Video12.swift:331`); die Zeile hat keine Aktion (`Showcase/ShowcaseOffers.swift`, letzter Zweig von `row`). „Einen Schritt zurück“ ändert nur das Teil, nicht das Inserat (`Views/SellPlanView.swift:998-1012`). Zurücknehmen kann nur die alte Einstell-Hilfe (`Views/BoerseAssistantView.swift:457-468`), und die Tafel lässt „schon eingestellt“ nicht mehr hinein (`Views/BoerseBoardSheet.swift:83-85`). Es bleibt nur: Teil löschen und neu anlegen. Gerade beim wichtigsten Schritt, dem echten Online-Stehen, reißt der Weg so ab. · **Lösung:** „Doch nicht online“ an der Zeile und im „…“ der Veröffentlichen-Seite, über das vorhandene `recordListed(listed: false)`; ist keine Börse mehr online, das Teil eine Stufe zurück. Danach mit Warnung neu einstellen. Test hin und zurück.
+
+**H4 KLEIN: Preisfeld bei „Angebot prüfen“ schwer zu treffen.** Das Feld ist nur so breit wie die Ziffern, leer also eine einzelne „0“; ein Tipp daneben tut nichts (`Views/BargainView.swift`, `showcasePrice`: `contentShape` ohne `onTapGesture`; das Preisfeld in „Fehlendes ergänzen“ hat ihn). · **Lösung:** ganze Spalte setzt den Cursor, je Feld ein eigener Fokus-Wert.
+**H5 KLEIN, schon länger: Cent werden an manchen Stellen gerundet.** Der Augenblick des Verkaufs zeigt 40,50 €, die Summe über der Liste gerundet auf ganze Euro (`Showcase/ShowcaseStart.swift:438`), ebenso Zeilen (`StackRowContent.swift:49`), Fahrplan und Monate; „2,50 € über dem Vergleichspreis“ steht als ganzer Betrag da (`Selling.swift:894`). Gespeichert und gerechnet wird genau. · **Lösung:** überall `cents: value != value.rounded()`, wie auf der Teil-Seite.
+**H6 KLEIN, Kern: Bezahlseite auf dem kleinen iPhone (w12m).** Der feste Bereich verdeckt das Monatsabo ganz. Nicht irreführend: Preis des vorgewählten Jahresabos steht an der Karte und am Kaufknopf, Abbuchungstag, Verlängerung und Kündigung direkt darunter. Man muss für die zweite Wahl scrollen, und nichts zeigt das an. · **Lösung:** im Kern die drei Verweise bei wenig Höhe in eine Zeile oder in den scrollenden Teil.
+
+## 3 Geprüft und in Ordnung
+- **Hauptweg:** Foto, ohne Netz oder von Hand → Fehlendes → Preis → Veröffentlichen → „online“ → Verkauf → Einnahmen, am Quelltext. „Kein Gratis-Teil verbraucht“ stimmt: Der Kern zählt nur nach brauchbarem Ergebnis (`ScanFlow.swift:739-741`). Ohne Foto-Prüfung geht es mit denselben Fotos von Hand weiter.
+- **Fehlendes ergänzen:** jede Angabe einmal für alle Börsen, Überspringen und Schließen jederzeit, Antwort sofort gespeichert. Ein Vorschlag ist als solcher benannt und gilt erst nach „Weiter“; ohne Schätzung bleibt das Feld leer. „Trotzdem veröffentlichen“ sagt den fehlenden Preis vor dem Öffnen und im Fenster.
+- **Wo der Weg sonst abreißen kann und was die App sagt:** Anmeldung nötig, Google sperrt, kein Netz, Absturz der Seite, Feld nicht erkannt, Börsen-App fehlt: jeweils eigene Meldung mit Weg weiter. Ob die Anzeige wirklich steht, behauptet die App nie selbst, sie fragt.
+- **Rechnungen:** Monatssumme beim Verkauf vorher und nachher, rückdatiert, verschenkt, erster Verkauf: gleiche Regel wie die Einnahmen. Monate erst ab 5 Verkäufen in 2 Monaten, mit Lücken. Gegenangebot etwa 15 % darunter, nie über dem Vergleichs- oder dem verlangten Preis; ohne Vergleichspreis kein Urteil. Bei gemischten Währungen warnt die Einnahmen-Seite, der kurze Verkaufs-Augenblick nicht.
+- **VoiceOver (Quelltext):** Zeilen nennen auch, was fehlt; Auslassen einer Börse als Aktion; kurze Aufschriften werden ganz vorgelesen; Säulen mit Monat und Betrag; Fehlerseite sagt sich einmal an.
+- **Kern-Änderung:** ein freiwilliger letzter Wert mit Vorgabe leer. Alle 30 Aufrufe in den Apps nutzen benannte Werte, keiner ändert sein Verhalten. Andere Apps wurden in diesem Lauf nicht gebaut; das kommt beim Zusammenführen.
+- **Datenschutz:** nichts Neues verlässt das Handy außer der eBay-Suche nach Verkauftem (Marke, Art, Größe), jetzt im Browser der App. Angaben im Fenster gehen nur an die Seite der Börse, nach Zustimmung je Börse. Passwortseiten bleiben unberührt. `released = false` unverändert.
+- **qa selbst ausgeführt (Chromium):** `boersen-formulare.js` 9/9, `schwere-formulare.js` 45/45. `check_strings.py`: OK, 8 Sprachen.
+- **Tests:** 1303 → 1327 Namen (App und Kern), keiner verschwunden, 24 neu. `WWRound4` prüft die Zeichen je Stand jetzt strenger; `DataSheetTests` erlaubt eine Stelle mehr (eBay-Suche), begründet.
+- **CI 51645193277:** selbst gelesen: grün, macos-26. App 1203 Tests, 0 Fehler, 1 übersprungen; Kern 113 Tests, 0 Fehler. App-Ordner (e8a9d8aab) und Kern (34d4f25b5) sind gleich 09e54109b; der Prüf-Commit ändert nur Ablauf, Foto-Skript, Schlüssel und App-Liste.
+
+## 4 Nur am Gerät · braucht den Inhaber
+- **Gerät:** Anmeldung, Ausfüllen und Foto-Annahme auf jeder echten Börse (die Formulare sind Nachbauten), Google-Anmeldung, Rückkehr aus der Börsen-App, App beenden mitten im Fenster, echter Netzausfall, VoiceOver, Mitteilungen. Oberflächen-Tests liefen nicht.
+- **Inhaber:** nach H1 bis H3 ein echtes Inserat je genutzter Börse, Kleinanzeigen zuerst, einmal mit Cent-Preis; vor der Freigabe des Fensters der Satz in der öffentlichen Datenschutzseite.
+
+## Design Runde 5
+Noten 9/8/9/8/8. Einzelheiten der neuen Oberfläche bleiben vertraulich.
