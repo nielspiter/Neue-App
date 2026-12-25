@@ -1,0 +1,106 @@
+{
+  "is_clothing": true,
+  "items": [
+    {
+      "name": "White Oxford shirt",
+      "category": "top",
+      "color_name": "White",
+      "color_hex": "#F4F1EA",
+      "pattern": "plain",
+      "material": "Cotton",
+      "formality": 3,
+      "warmth": "light",
+      "occasions": [
+        "work",
+        "casual",
+        "date"
+      ],
+      "confidence": "sure",
+      "owned_match": "White Oxford shirt"
+    },
+    {
+      "name": "Light skinny jeans",
+      "category": "bottom",
+      "color_name": "Light blue",
+      "color_hex": "#8EAACB",
+      "pattern": "plain",
+      "material": "Denim",
+      "formality": 2,
+      "warmth": "medium",
+      "occasions": [
+        "casual",
+        "outdoor"
+      ],
+      "confidence": "sure",
+      "owned_match": "Light skinny jeans"
+    },
+    {
+      "name": "Fine bracelet",
+      "category": "accessory",
+      "color_name": "Silver",
+      "color_hex": "#C9CCD1",
+      "pattern": "plain",
+      "material": "",
+      "formality": 3,
+      "warmth": "light",
+      "occasions": [
+        "casual",
+        "date"
+      ],
+      "confidence": "unsure",
+      "owned_match": ""
+    }
+  ],
+  "detected_occasion": "casual",
+  "rating": {
+    "verdict": "White shirt with light jeans",
+    "colors": "strong",
+    "coherence": "good",
+    "occasion_match": "good",
+    "colors_why": "White and light blue make a calm, summery pair.",
+    "coherence_why": "The rolled sleeves suit the casual jeans, while the shirt keeps things tidy.",
+    "occasion_why": "Ideal for every day and weekends; darker trousers would be calmer for the office.",
+    "confidence": "high",
+    "summary": "White shirt and light jeans look fresh and clear. Darker shoes or smart trousers quickly turn this into an office look."
+  },
+  "strengths": [
+    "White and light blue go with almost everything.",
+    "The rolled sleeves look relaxed but not careless.",
+    "Few, plain items that are easy to recombine."
+  ],
+  "improvements": [
+    {
+      "tip": "For the office, swap the jeans for smart trousers.",
+      "swap_from": "Light skinny jeans",
+      "swap_to": "Grey houndstooth trousers"
+    },
+    {
+      "tip": "A warm accent at the neck adds colour to the light outfit.",
+      "swap_from": "",
+      "swap_to": "Mustard scarf"
+    }
+  ],
+  "pairings": [
+    {
+      "owned_piece": "Grey houndstooth trousers",
+      "idea": "With the shirt and brown loafers: smart for the office."
+    },
+    {
+      "owned_piece": "Cream chunky jumper",
+      "idea": "Pulled over the shirt with the collar out: warm on cool days."
+    },
+    {
+      "owned_piece": "White trainers",
+      "idea": "With the light jeans for the weekend."
+    }
+  ],
+  "care_tip": "Wash light jeans inside out and cold so the colour lasts longer.",
+  "note": "",
+  "buy_check": {
+    "verdict": "not_asked",
+    "combines_with": [],
+    "similar_owned": [],
+    "why": ""
+  },
+  "answer": ""
+}

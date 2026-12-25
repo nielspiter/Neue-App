@@ -87,6 +87,6 @@ export const oneOf = (...values: string[]) => ({ type: "string", enum: values })
 
 export function languageName(code: string): string {
   const base = code.toLowerCase().slice(0, 2);
-  const names: Record<string, string> = { de: "German", en: "English", fr: "French", es: "Spanish", it: "Italian", pt: "Portuguese", tr: "Turkish", ja: "Japanese" };
+  const names: Record<string, string> = { de: "German", en: "English", fr: "French", es: "Spanish", it: "Italian", pt: "Portuguese", nl: "Dutch", pl: "Polish", tr: "Turkish", ja: "Japanese" };
   return names[base] ?? "English";
 }

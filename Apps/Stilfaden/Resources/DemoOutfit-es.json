@@ -1,0 +1,106 @@
+{
+  "is_clothing": true,
+  "items": [
+    {
+      "name": "Camisa Oxford blanca",
+      "category": "top",
+      "color_name": "Blanco",
+      "color_hex": "#F4F1EA",
+      "pattern": "plain",
+      "material": "Algodón",
+      "formality": 3,
+      "warmth": "light",
+      "occasions": [
+        "work",
+        "casual",
+        "date"
+      ],
+      "confidence": "sure",
+      "owned_match": "Camisa Oxford blanca"
+    },
+    {
+      "name": "Vaqueros claros ajustados",
+      "category": "bottom",
+      "color_name": "Azul claro",
+      "color_hex": "#8EAACB",
+      "pattern": "plain",
+      "material": "Denim",
+      "formality": 2,
+      "warmth": "medium",
+      "occasions": [
+        "casual",
+        "outdoor"
+      ],
+      "confidence": "sure",
+      "owned_match": "Vaqueros claros ajustados"
+    },
+    {
+      "name": "Pulsera fina",
+      "category": "accessory",
+      "color_name": "Plata",
+      "color_hex": "#C9CCD1",
+      "pattern": "plain",
+      "material": "",
+      "formality": 3,
+      "warmth": "light",
+      "occasions": [
+        "casual",
+        "date"
+      ],
+      "confidence": "unsure",
+      "owned_match": ""
+    }
+  ],
+  "detected_occasion": "casual",
+  "rating": {
+    "verdict": "Camisa blanca con vaqueros claros",
+    "colors": "strong",
+    "coherence": "good",
+    "occasion_match": "good",
+    "colors_why": "El blanco y el azul claro forman una pareja tranquila y veraniega.",
+    "coherence_why": "Las mangas remangadas van bien con los vaqueros y la camisa mantiene el conjunto arreglado.",
+    "occasion_why": "Ideal para el día a día y el fin de semana; para la oficina, mejor un pantalón más oscuro.",
+    "confidence": "high",
+    "summary": "La camisa blanca y los vaqueros claros se ven frescos y limpios. Con zapatos más oscuros o un pantalón de vestir sirve para la oficina."
+  },
+  "strengths": [
+    "El blanco y el azul claro van con casi todo.",
+    "Las mangas remangadas dan un aire relajado sin descuido.",
+    "Pocas prendas lisas, fáciles de combinar de nuevo."
+  ],
+  "improvements": [
+    {
+      "tip": "Para la oficina, cambia los vaqueros por un pantalón de vestir.",
+      "swap_from": "Vaqueros claros ajustados",
+      "swap_to": "Pantalón gris de pata de gallo"
+    },
+    {
+      "tip": "Un toque cálido en el cuello da color a este look claro.",
+      "swap_from": "",
+      "swap_to": "Bufanda mostaza"
+    }
+  ],
+  "pairings": [
+    {
+      "owned_piece": "Pantalón gris de pata de gallo",
+      "idea": "Con la camisa y mocasines marrones: arreglado para la oficina."
+    },
+    {
+      "owned_piece": "Jersey grueso crema",
+      "idea": "Encima de la camisa con el cuello fuera: abriga en días frescos."
+    },
+    {
+      "owned_piece": "Zapatillas blancas",
+      "idea": "Con los vaqueros claros para el fin de semana."
+    }
+  ],
+  "care_tip": "Lava los vaqueros claros del revés y en frío para que el color dure más.",
+  "note": "",
+  "buy_check": {
+    "verdict": "not_asked",
+    "combines_with": [],
+    "similar_owned": [],
+    "why": ""
+  },
+  "answer": ""
+}

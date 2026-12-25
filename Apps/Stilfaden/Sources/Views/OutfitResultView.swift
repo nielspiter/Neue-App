@@ -2,9 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Ergebnis nach dem Foto: Stil-Note, drei Fäden (Farben, Stimmigkeit, Anlass), Teile für den Schrank, Kombis.
+/// Ergebnis nach dem Foto: das Bild groß, darunter zuerst der eine Rat, dann warum, dann die Teile für den Schrank.
 struct OutfitResultView: View {
-    @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
     @Environment(CoreServices.self) private var core
     @Environment(BadgeStore.self) private var badges
@@ -17,194 +16,228 @@ struct OutfitResultView: View {
     /// Angaben der ursprünglichen Auswertung (Anlass, Wetter, Schrank), für „neu auswerten“.
     let requestContext: [String: String]
     let isDemo: Bool
-    let isPiece: Bool
+    let mode: AppRecipe.Mode
     let occasion: Occasion
     let onRetake: () -> Void
-    /// Kauf-Check: Teil im Laden fotografiert, Abgleich mit dem eigenen Schrank.
-    var isBuy = false
     /// Schließen; optional mit Bereich, der danach offen sein soll.
     let onDone: (String?) -> Void
 
+    private enum Leave { case close, retake }
+
     @State private var selected: Set<Int> = []
     @State private var saved = false
+    @State private var saving = false
     @State private var prepared = false
     @State private var current: OutfitAnalysis?
     @State private var reruns = 0
     @State private var questions = 0
     @State private var showCorrect = false
+    @State private var leaving: Leave?
 
     /// Ergebnis nach Korrekturen, sonst das ursprüngliche.
     private var shown: OutfitAnalysis { current ?? analysis }
+    private var isPiece: Bool { mode != .outfit }
 
     var body: some View {
-        NavigationStack {
-            Group {
-                if shown.isUsable { content } else { notRecognised }
+        Group {
+            if shown.isUsable { content } else { notRecognised }
+        }
+        .page()
+        .onAppear(perform: prepare)
+        .sheet(isPresented: $showCorrect) {
+            CorrectPiecesView(
+                items: shown.items, rerunsLeft: Corrections.maxReruns - reruns, canRerun: !isDemo,
+                onRerun: rerun, onApply: { edits in adopt(Corrections.apply(edits, to: shown)) }
+            )
+        }
+        .confirmationDialog(T("result.leave.title"), isPresented: Binding { leaving != nil } set: { if !$0 { leaving = nil } },
+                            titleVisibility: .visible) {
+            Button(T("result.leave.yes"), role: .destructive) {
+                let way = leaving
+                leaving = nil
+                if way == .retake { onRetake() } else { onDone(nil) }
             }
-            .screenBackground()
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(T("common.close")) { onDone(saved ? (isPiece ? "closet" : nil) : nil) }
-                }
-                if shown.isUsable {
-                    ToolbarItem(placement: .primaryAction) {
-                        ShareLink(item: Image(uiImage: image), message: Text(shareText),
-                                  preview: SharePreview(shown.rating.verdict, image: Image(uiImage: image))) {
-                            Image(systemName: "square.and.arrow.up")
-                        }
-                        .accessibilityLabel(T("result.share"))
-                    }
-                }
-            }
-            .onAppear(perform: prepare)
-            .sheet(isPresented: $showCorrect) {
-                CorrectPiecesView(
-                    items: shown.items, rerunsLeft: Corrections.maxReruns - reruns, canRerun: !isDemo,
-                    onRerun: rerun, onApply: { edits in adopt(Corrections.apply(edits, to: shown)) }
-                )
-            }
+            Button(T("common.cancel"), role: .cancel) { leaving = nil }
+        } message: { Text(T("result.leave.body")) }
+    }
+
+    /// Ein ausgewertetes Foto hat einen Check gekostet: nicht mit einem Tipp verlieren.
+    private func leave(_ way: Leave) {
+        if saved || !shown.isUsable {
+            if way == .retake { onRetake() } else { onDone(saved && isPiece ? "closet" : nil) }
+        } else {
+            leaving = way
         }
     }
 
+    // MARK: Nichts erkannt
+
     private var notRecognised: some View {
-        VStack(spacing: 16) {
-            Spacer()
-            Image(uiImage: image).resizable().scaledToFill()
-                .frame(width: 150, height: 200)
-                .clipShape(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
-            Text(T("result.none.title")).font(theme.heading(.title2)).multilineTextAlignment(.center)
-            Text(shown.note.isEmpty ? T("result.none.body") : shown.note)
-                .font(theme.font(.body)).foregroundStyle(.secondary).multilineTextAlignment(.center)
-            Text(T("result.none.free")).font(theme.font(.footnote)).foregroundStyle(.secondary)
-            Spacer()
-            Button(T("result.none.retake"), action: onRetake).buttonStyle(.primary)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                HStack { Spacer(); closeButton }
+                Image(uiImage: image).resizable().scaledToFill()
+                    .frame(height: 300).frame(maxWidth: .infinity)
+                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                Text(T("result.none.title")).font(Face.title).foregroundStyle(Tone.ink).padding(.top, 10)
+                Text(shown.note.isEmpty ? T("result.none.body") : shown.note).font(Face.body).foregroundStyle(Tone.muted)
+                Text(T("result.none.free")).font(Face.small).foregroundStyle(Tone.muted)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(24)
         }
-        .padding(28)
+        .safeAreaInset(edge: .bottom) {
+            Button(T("result.retake"), action: onRetake).buttonStyle(.ink)
+                .padding(.horizontal, 24).padding(.vertical, 10).background(Tone.page)
+        }
     }
+
+    // MARK: Ergebnis
 
     private var content: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                hero
-                if isDemo { DemoPill() }
-                if isBuy, let check = shown.buyCheck, check.isAsked {
-                    BuyCheckCard(check: check.onlyOwned(Set(garments.map { $0.name.lowercased() })), closetCount: garments.count)
+            VStack(alignment: .leading, spacing: 0) {
+                photo
+                VStack(alignment: .leading, spacing: 0) {
+                    if isDemo { Text(T("result.demo")).font(Face.smallStrong).foregroundStyle(Tone.warn).padding(.bottom, 10) }
+                    if mode == .buy, let item = shown.items.first {
+                        BuyReport(item: item, match: ClosetMatch.check(item.piece, closet: garments.map(\.piece)), garments: garments)
+                    } else {
+                        LookReport(analysis: shown, isPiece: isPiece, garments: garments)
+                    }
+                    pieces.padding(.top, 32)
+                    if !isDemo {
+                        FollowUpSection(isPiece: isPiece, questionsLeft: Corrections.maxQuestions - questions, ask: askFollowUp)
+                            .padding(.top, 32)
+                    }
+                    Text(T("result.only.clothes")).font(Face.small).foregroundStyle(Tone.muted)
+                        .fixedSize(horizontal: false, vertical: true).padding(.top, 28)
                 }
-                LookReport(analysis: shown, isPiece: isPiece, ownedNames: Set(garments.map { $0.name.lowercased() }))
-                piecesCard
-                if !isDemo {
-                    FollowUpSection(isPiece: isPiece, questionsLeft: Corrections.maxQuestions - questions, ask: askFollowUp)
-                }
-                Text(T("result.only.clothes")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                .padding(.horizontal, 24).padding(.top, 24).padding(.bottom, 24)
             }
-            .padding(.horizontal, 20)
-            .padding(.bottom, 24)
         }
+        .ignoresSafeArea(edges: .top)
+        .overlay(alignment: .top) { topBar }
         .safeAreaInset(edge: .bottom) { actions }
     }
 
-    private var hero: some View {
-        ZStack(alignment: .bottomTrailing) {
-            Color.clear.overlay { Image(uiImage: image).resizable().scaledToFill() }.clipped()
-                .frame(maxWidth: .infinity)
-                .frame(height: 320)
-                .clipShape(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
-                .stitched(.white, inset: 8)
-            Label(isPiece ? T("result.badge.piece") : T("result.badge"), systemImage: "hanger")
-                .font(theme.font(.footnote, weight: .semibold))
-                .padding(.horizontal, 12).padding(.vertical, 8)
-                .background(.regularMaterial, in: Capsule())
-                .padding(16)
-        }
-        .padding(.top, 4)
+    private var photo: some View {
+        Color.clear.frame(height: 430)
+            .overlay { Image(uiImage: image).resizable().scaledToFill() }
+            .clipped()
+            .accessibilityLabel(isPiece ? T("result.photo.piece") : T("result.photo"))
     }
 
-    private var piecesCard: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .firstTextBaseline) {
-                SectionHeader(isPiece ? T("result.pieces.piece") : T("result.pieces"))
-                Spacer()
-                if !saved {
-                    Button { showCorrect = true } label: {
-                        Label(T("correct.open"), systemImage: "pencil")
-                            .font(theme.font(.footnote, weight: .semibold))
-                    }
-                    .foregroundStyle(theme.accent)
-                }
+    private var topBar: some View {
+        HStack(spacing: 10) {
+            closeButton
+            Spacer(minLength: 0)
+            Button(T("result.retake")) { leave(.retake) }
+                .buttonStyle(PillButtonStyle())
+            ShareLink(item: Image(uiImage: image), message: Text(ShareSummary.text(shown)),
+                      preview: SharePreview(shown.rating.verdict, image: Image(uiImage: image))) {
+                Image(systemName: "square.and.arrow.up").font(.system(size: 16, weight: .medium)).foregroundStyle(Tone.ink)
+                    .frame(width: 44, height: 44).background(Tone.page, in: Circle())
             }
-            Card(padding: 14) {
-                VStack(spacing: 12) {
-                    ForEach(Array(shown.items.enumerated()), id: \.offset) { index, item in
-                        let match = Wardrobe.match(item, in: garments)
-                        let owned = match != nil
-                        Button {
-                            guard !saved else { return }
-                            Haptics.tick()
-                            if selected.contains(index) { selected.remove(index) } else { selected.insert(index) }
-                        } label: {
-                            HStack(spacing: 12) {
-                                Swatch(hex: item.colorHex, category: item.garmentCategory, size: 40)
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(item.name).font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(.primary)
-                                    Text(match.map { T("result.piece.owned", $0.name) } ?? "\(item.garmentCategory.title) · \(item.colorName)")
-                                        .font(theme.font(.caption)).foregroundStyle(.secondary)
-                                    Label(confidenceText(item.confidence), systemImage: item.confidence == "unsure" ? "questionmark.circle" : "scope")
-                                        .font(.caption2.weight(.semibold))
-                                        .foregroundStyle(item.confidence == "unsure" ? Color.orange : theme.accent.opacity(0.8))
-                                }
-                                Spacer()
-                                Image(systemName: selected.contains(index) ? "checkmark.circle.fill" : "circle")
-                                    .font(.title3)
-                                    .foregroundStyle(selected.contains(index) ? theme.accent : Color.secondary)
-                            }
-                        }
-                        .buttonStyle(.plain)
-                        .disabled(owned && !isPiece && saved)
-                        .accessibilityAddTraits(selected.contains(index) ? .isSelected : [])
-                        if index < shown.items.count - 1 { SeamDivider() }
-                    }
-                }
-            }
-            Text(isPiece ? T("result.pieces.hint.piece") : T("result.pieces.hint"))
-                .font(theme.font(.caption)).foregroundStyle(.secondary)
-            if !saved && shown.items.contains(where: Unconfirmed.needsCheck) {
-                Label(T("result.unsure.hint"), systemImage: "questionmark.circle.fill")
-                    .font(theme.font(.caption, weight: .semibold)).foregroundStyle(.orange)
+            .accessibilityLabel(T("result.share"))
+        }
+        .padding(.horizontal, 16).padding(.top, 6)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+    }
+
+    private var closeButton: some View {
+        Button { leave(.close) } label: {
+            Image(systemName: "xmark").font(.system(size: 16, weight: .medium)).foregroundStyle(Tone.ink)
+                .frame(width: 44, height: 44).background(Tone.page, in: Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(T("common.close"))
+    }
+
+    // MARK: Teile
+
+    private var pieces: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            SectionTitle(isPiece ? T("result.pieces.piece") : T("result.pieces"))
+            Text(piecesHint).font(Face.small).foregroundStyle(Tone.muted).fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 4).padding(.bottom, 8)
+            ForEach(Array(shown.items.enumerated()), id: \.offset) { index, item in pieceRow(index, item) }
+            if !saved {
+                Button { showCorrect = true } label: { TapRow(title: T("correct.open"), detail: T("correct.open.sub")) }.buttonStyle(.plain)
             }
         }
+    }
+
+    private var piecesHint: String {
+        if mode == .buy { return T("result.pieces.hint.buy") }
+        return isPiece ? T("result.pieces.hint.piece") : T("result.pieces.hint")
+    }
+
+    private func pieceRow(_ index: Int, _ item: DetectedItem) -> some View {
+        let match = Wardrobe.match(item, in: garments)
+        let on = selected.contains(index)
+        return Button {
+            guard !saved, !saving else { return }
+            Haptics.tick()
+            if on { selected.remove(index) } else { selected.insert(index) }
+        } label: {
+            HStack(spacing: 14) {
+                Group {
+                    if let match { GarmentPiece(garment: match) } else { GarmentFigure(cut: item.cut, hex: item.colorHex) }
+                }
+                .padding(6).frame(width: 56, height: 64)
+                .background(Tone.soft, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(match?.name ?? item.name).font(Face.body).foregroundStyle(Tone.ink)
+                    Text(pieceNote(item, match: match, on: on)).font(Face.small)
+                        .foregroundStyle(Unconfirmed.needsCheck(item) ? Tone.warn : Tone.muted)
+                }
+                .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                Image(systemName: on ? "checkmark.circle.fill" : "circle").font(.title2).foregroundStyle(on ? Tone.ink : Tone.muted)
+            }
+            .padding(.vertical, 10).contentShape(Rectangle())
+            .overlay(alignment: .bottom) { Hairline() }
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(on ? .isSelected : [])
+    }
+
+    private func pieceNote(_ item: DetectedItem, match: Garment?, on: Bool) -> String {
+        if match != nil {
+            if isPiece { return on ? T("result.piece.second") : T("result.piece.have") }
+            return T("result.piece.owned")
+        }
+        if Unconfirmed.needsCheck(item) { return T("item.conf.unsure") }
+        return item.garmentCategory.title + ", " + item.colorName
     }
 
     private var actions: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: 0) {
             if saved {
-                Button { onDone(isPiece ? "closet" : nil) } label: {
-                    Label(isPiece ? T("result.saved.piece") : T("result.saved"), systemImage: "checkmark")
-                }
-                .buttonStyle(.primary)
+                Button(isPiece ? T("result.saved.piece") : T("result.saved")) { onDone(isPiece ? "closet" : "today") }.buttonStyle(.ink)
             } else {
-                Button(action: save) {
-                    Label(isBuy ? T("result.save.bought") : isPiece ? T("result.save.piece") : T("result.save"), systemImage: isPiece ? "plus" : "hanger")
+                Button { Task { await save() } } label: {
+                    if saving { ProgressView().tint(Tone.ink) } else { Text(saveTitle) }
                 }
-                .buttonStyle(.primary)
-                .disabled(isPiece && selected.isEmpty)
+                .buttonStyle(.ink)
+                .disabled(saving || (isPiece && selected.isEmpty))
             }
-            Button(T("result.retake"), action: onRetake).buttonStyle(.secondary)
         }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 10)
-        .background(.bar)
+        .padding(.horizontal, 24).padding(.vertical, 10)
+        .background(Tone.page)
     }
 
-    /// Kurzfassung zum Teilen (z. B. an Freunde vor dem Abend): Urteil, drei Fäden, ein Tipp.
-    private var shareText: String { ShareSummary.text(shown) }
-
-    private func confidenceText(_ value: String) -> String {
-        switch value {
-        case "sure": return T("item.conf.sure")
-        case "unsure": return T("item.conf.unsure")
-        default: return T("item.conf.medium")
+    private var saveTitle: String {
+        switch mode {
+        case .buy: return T("result.save.bought")
+        case .piece: return T("result.save.piece")
+        case .outfit: return T("result.save")
         }
     }
+
+    // MARK: Neu auswerten und nachfragen
 
     /// Mit den Korrekturen noch einmal auswerten (gleiches Foto, zählt nicht als neue Auswertung).
     private func rerun(_ edits: [PieceEdit], _ note: String) async -> String? {
@@ -243,258 +276,273 @@ struct OutfitResultView: View {
 
     private func adopt(_ fresh: OutfitAnalysis) {
         Haptics.success()
-        withAnimation(.spring) { current = fresh }
+        withAnimation(.snappy) { current = fresh }
         prepared = false
         prepare()
     }
 
-    /// Neue Teile sind vorausgewählt, vorhandene nicht.
     private func prepare() {
         guard !prepared else { return }
         prepared = true
-        // Unsicher Erkanntes ist nicht vorausgewählt: erst bestätigen oder korrigieren (Messlatte Nr. 37).
-        selected = Set(shown.items.indices.filter {
-            Wardrobe.match(shown.items[$0], in: garments) == nil && !Unconfirmed.needsCheck(shown.items[$0])
-        })
+        selected = SavePlan.preselected(shown.items, known: shown.items.map { Wardrobe.match($0, in: garments) != nil }, isPiece: isPiece)
     }
 
-    private func save() {
-        let photo = image.jpegData(compressionQuality: 0.7)
-        let thumb = image.preparingThumbnail(of: CGSize(width: 480, height: 640))?.jpegData(compressionQuality: 0.75)
-        // Einzelteil im Schrank freigestellt auf ruhigem Grund (auf dem Gerät); klappt das nicht, bleibt das Foto.
-        let pieceSource = isPiece && shown.items.count == 1 ? (Cutout.make(from: image) ?? image) : image
-        let pieceThumb = pieceSource.preparingThumbnail(of: CGSize(width: 480, height: 640))?.jpegData(compressionQuality: 0.8) ?? thumb
+    // MARK: Speichern
+
+    private func save() async {
+        guard !saving, !saved else { return }
+        saving = true
+        // Ein einzelnes Teil kommt freigestellt in den Schrank; ein Foto mit mehreren Teilen taugt nicht als Bild eines Teils.
+        let single = isPiece && shown.items.count == 1
+        let pieceImage = single ? await Cutout.prepare(image).photo : nil
         var worn: [Garment] = []
-        for (index, item) in shown.items.enumerated() {
-            if let existing = Wardrobe.match(item, in: garments) {
-                if !isPiece { worn.append(existing) }
+        var names = garments.map(\.name)
+        for (index, item) in shown.items.enumerated() where selected.contains(index) {
+            if !isPiece, let existing = Wardrobe.match(item, in: garments) {
+                if !worn.contains(where: { $0.uid == existing.uid }) { worn.append(existing) }
                 continue
             }
-            guard selected.contains(index) else { continue }
-            // Einzelteil-Fotos zeigen nur dieses Teil und taugen als Bild im Schrank.
-            let garment = Garment(item: item, photo: isPiece && shown.items.count == 1 ? pieceThumb : nil)
+            let garment = Garment(item: item, photo: pieceImage)
+            garment.name = Wardrobe.freeName(item.name, taken: names)
+            names.append(garment.name)
             context.insert(garment)
             if !isPiece { worn.append(garment) }
         }
         if !isPiece {
-            context.insert(Look(analysis: shown, occasion: occasion, isPiece: false, photo: thumb ?? photo))
+            let small = Cutout.shrink(image, to: 900).jpegData(compressionQuality: 0.75)
+            context.insert(Look(analysis: shown, occasion: occasion, isPiece: false, photo: small))
         }
         try? context.save()
-        if !worn.isEmpty {
-            Wardrobe.wear(worn, occasion: occasion, context: context, badges: badges)
-        } else {
+        if worn.isEmpty {
             Wardrobe.evaluate(context: context, badges: badges)
             Haptics.success()
+        } else {
+            Wardrobe.wear(worn, occasion: occasion, context: context, badges: badges)
         }
         core.notePositiveMoment()
-        withAnimation(.spring) { saved = true }
+        saving = false
+        withAnimation(.snappy) { saved = true }
     }
 }
 
-/// Ergebnis des Kauf-Checks: Entscheidung bleibt beim Nutzer, die App zeigt nur den Abgleich mit dem Schrank.
-struct BuyCheckCard: View {
-    @Environment(\.theme) private var theme
-    let check: BuyCheck
-    let closetCount: Int
-
-    var body: some View {
-        Card(padding: 16) {
-            VStack(alignment: .leading, spacing: 12) {
-                Label(title, systemImage: symbol)
-                    .font(theme.heading(.title3))
-                    .foregroundStyle(check.verdict == .worthIt ? theme.accent : theme.accentSecondary)
-                if !check.why.isEmpty {
-                    Text(check.why).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                }
-                if !check.combinesWith.isEmpty {
-                    Text(T("buy.combines", check.combinesWith.count)).font(theme.font(.footnote, weight: .semibold))
-                    FlowLayout(spacing: 6) {
-                        ForEach(check.combinesWith, id: \.self) { InfoPill($0, systemImage: "link", tint: theme.accent) }
-                    }
-                }
-                if !check.similarOwned.isEmpty {
-                    Text(T("buy.similar")).font(theme.font(.footnote, weight: .semibold))
-                    FlowLayout(spacing: 6) {
-                        ForEach(check.similarOwned, id: \.self) { InfoPill($0, systemImage: "square.on.square", tint: theme.accentSecondary) }
-                    }
-                }
-                if closetCount < 10 {
-                    Text(T("buy.small.closet")).font(theme.font(.caption)).foregroundStyle(.secondary)
-                }
-                Text(T("buy.footer")).font(theme.font(.caption)).foregroundStyle(.secondary)
-            }
-        }
-        .stitched()
-    }
-
-    private var title: String {
-        switch check.verdict {
-        case .worthIt: return T("buy.worth")
-        case .similarOwned: return T("buy.similar.title")
-        case .fewMatches: return T("buy.few")
-        default: return T("buy.unsure")
-        }
-    }
-
-    private var symbol: String {
-        switch check.verdict {
-        case .worthIt: return "checkmark.seal.fill"
-        case .similarOwned: return "square.on.square"
-        case .fewMatches: return "puzzlepiece"
-        default: return "questionmark.circle"
-        }
+/// Was beim Speichern vorausgewählt ist.
+enum SavePlan {
+    /// Outfit: alles sicher Erkannte (Bekanntes zählt dann als heute getragen). Einzelteil: nur was noch nicht im
+    /// Schrank ist. Unsicheres nie: erst ansehen oder korrigieren (Messlatte Nr. 37).
+    static func preselected(_ items: [DetectedItem], known: [Bool], isPiece: Bool) -> Set<Int> {
+        Set(items.indices.filter { index in
+            let isKnown = known.indices.contains(index) && known[index]
+            if isPiece && isKnown { return false }
+            return isKnown || !Unconfirmed.needsCheck(items[index])
+        })
     }
 }
+
+// MARK: - Auswertung
 
 /// Die eigentliche Auswertung; auch im Verlauf wiederverwendet.
 struct LookReport: View {
-    @Environment(\.theme) private var theme
     let analysis: OutfitAnalysis
     let isPiece: Bool
-    let ownedNames: Set<String>
+    let garments: [Garment]
+
+    /// Der eine Rat, der oben steht: eine Änderung, sonst das Urteil.
+    private var lead: Improvement? { isPiece ? nil : analysis.improvements.first }
+    private var further: [Improvement] { lead == nil ? analysis.improvements : Array(analysis.improvements.dropFirst()) }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            VStack(alignment: .leading, spacing: 6) {
-                Text(analysis.rating.verdict).font(theme.heading(.title))
-                Text(analysis.rating.summary).font(theme.font(.body)).foregroundStyle(.secondary)
-                FlowLayout(spacing: 6) {
-                    if let occ = Occasion(rawValue: analysis.detectedOccasion) {
-                        InfoPill(T("result.detected", occ.title), systemImage: occ.symbol, tint: theme.accent)
-                    }
-                    InfoPill(confidenceText, systemImage: "scope", tint: analysis.rating.confidence == "low" ? .orange : theme.accentSecondary)
-                }
+        VStack(alignment: .leading, spacing: 0) {
+            Text(lead?.tip ?? analysis.rating.verdict).font(Face.title).tracking(-0.4).foregroundStyle(Tone.ink)
+                .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
+            Text(analysis.rating.summary).font(Face.body).foregroundStyle(Tone.muted)
+                .fixedSize(horizontal: false, vertical: true).padding(.top, 10)
+            if let lead { swap(lead) }
+            SectionTitle(T("result.why")).padding(.top, 32).padding(.bottom, 4)
+            aspect(T("result.colors"), analysis.rating.colors, analysis.rating.colorsWhy)
+            aspect(T("result.coherence"), analysis.rating.coherence, analysis.rating.coherenceWhy)
+            aspect(T("result.occasion"), analysis.rating.occasionMatch, analysis.rating.occasionWhy)
+            if analysis.rating.confidence == "low" {
+                Text(T("result.conf.low")).font(Face.small).foregroundStyle(Tone.warn)
+                    .fixedSize(horizontal: false, vertical: true).padding(.top, 12)
             }
-            Card {
-                VStack(spacing: 16) {
-                    ThreadMeter(title: T("result.colors"), value: analysis.rating.colors, systemImage: "paintpalette.fill", why: analysis.rating.colorsWhy)
-                    ThreadMeter(title: T("result.coherence"), value: analysis.rating.coherence, systemImage: "link", why: analysis.rating.coherenceWhy)
-                    ThreadMeter(title: T("result.occasion"), value: analysis.rating.occasionMatch, systemImage: "calendar", why: analysis.rating.occasionWhy)
-                }
+            if !further.isEmpty {
+                SectionTitle(T("result.improve")).padding(.top, 32).padding(.bottom, 4)
+                ForEach(further, id: \.self) { item in line(item.tip, item.swapTo) }
             }
-            .stitched()
-
-            if !analysis.strengths.isEmpty {
-                SectionHeader(T("result.strengths"))
-                Card {
-                    VStack(alignment: .leading, spacing: 10) {
-                        ForEach(analysis.strengths, id: \.self) { text in
-                            Label { Text(text) } icon: { Image(systemName: "checkmark").foregroundStyle(theme.accent) }
-                                .font(theme.font(.subheadline))
-                        }
-                    }
-                }
-            }
-
-            if !analysis.improvements.isEmpty {
-                SectionHeader(T("result.improve"))
-                VStack(spacing: 10) {
-                    ForEach(analysis.improvements, id: \.self) { item in
-                        Card(padding: 14) {
-                            VStack(alignment: .leading, spacing: 8) {
-                                Text(item.tip).font(theme.font(.subheadline, weight: .semibold))
-                                if !item.swapTo.isEmpty {
-                                    HStack(spacing: 8) {
-                                        Text(item.swapFrom.isEmpty ? T("result.add") : item.swapFrom)
-                                            .strikethrough(!item.swapFrom.isEmpty)
-                                            .foregroundStyle(.secondary)
-                                        Image(systemName: "arrow.right").foregroundStyle(theme.accentSecondary)
-                                        Text(item.swapTo).fontWeight(.semibold)
-                                        if ownedNames.contains(item.swapTo.lowercased()) {
-                                            Image(systemName: "hanger").foregroundStyle(theme.accent)
-                                                .accessibilityLabel(T("result.inCloset"))
-                                        }
-                                    }
-                                    .font(theme.font(.footnote))
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
             if !analysis.pairings.isEmpty {
-                SectionHeader(T("result.pairings"))
-                Card {
-                    VStack(alignment: .leading, spacing: 12) {
-                        ForEach(Array(analysis.pairings.enumerated()), id: \.offset) { index, pairing in
-                            VStack(alignment: .leading, spacing: 3) {
-                                HStack(spacing: 6) {
-                                    Text(pairing.ownedPiece).font(theme.font(.subheadline, weight: .semibold))
-                                    if ownedNames.contains(pairing.ownedPiece.lowercased()) {
-                                        Text(T("result.inCloset"))
-                                            .font(.caption2.weight(.bold))
-                                            .padding(.horizontal, 6).padding(.vertical, 2)
-                                            .background(theme.accent.opacity(0.12), in: Capsule())
-                                            .foregroundStyle(theme.accent)
-                                    }
-                                }
-                                Text(pairing.idea).font(theme.font(.footnote)).foregroundStyle(.secondary)
-                            }
-                            if index < analysis.pairings.count - 1 { SeamDivider() }
-                        }
-                    }
-                }
+                SectionTitle(T("result.pairings")).padding(.top, 32).padding(.bottom, 4)
+                ForEach(analysis.pairings, id: \.self) { item in line(item.idea, item.ownedPiece) }
             }
-
             if !analysis.careTip.isEmpty {
-                KeyValueRow(T("result.care"), value: analysis.careTip, systemImage: "drop.fill")
+                SectionTitle(T("result.care")).padding(.top, 32).padding(.bottom, 6)
+                Text(analysis.careTip).font(Face.body).foregroundStyle(Tone.ink).fixedSize(horizontal: false, vertical: true)
             }
             if !analysis.note.isEmpty {
-                Label(analysis.note, systemImage: "info.circle").font(theme.font(.footnote)).foregroundStyle(.secondary)
+                Text(analysis.note).font(Face.small).foregroundStyle(Tone.muted).fixedSize(horizontal: false, vertical: true).padding(.top, 16)
             }
         }
     }
-}
 
-extension LookReport {
-    var confidenceText: String {
-        switch analysis.rating.confidence {
-        case "high": return T("result.conf.high")
-        case "low": return T("result.conf.low")
-        default: return T("result.conf.medium")
+    /// Der Tausch als Bild: altes und neues Teil auf dem Faden, nur wenn das neue wirklich im Schrank liegt.
+    @ViewBuilder
+    private func swap(_ item: Improvement) -> some View {
+        if let new = Wardrobe.owned(item.swapTo, in: garments) {
+            let old = Wardrobe.owned(item.swapFrom, in: garments)
+            let detected = analysis.items.first { $0.name.lowercased() == item.swapFrom.lowercased() }
+            HStack(alignment: .bottom, spacing: 0) {
+                if let old {
+                    swapPiece(GarmentPiece(garment: old), name: old.name, tilt: -4)
+                } else if let detected {
+                    swapPiece(GarmentFigure(cut: detected.cut, hex: detected.colorHex), name: detected.name, tilt: -4)
+                }
+                swapPiece(GarmentPiece(garment: new), name: new.name, tilt: 3)
+            }
+            .background {
+                ThreadLine(points: old == nil && detected == nil
+                    ? [CGPoint(x: -0.1, y: 0.5), CGPoint(x: 0.5, y: 0.4), CGPoint(x: 1.1, y: 0.5)]
+                    : [CGPoint(x: -0.1, y: 0.55), CGPoint(x: 0.25, y: 0.35), CGPoint(x: 0.5, y: 0.6), CGPoint(x: 0.75, y: 0.35), CGPoint(x: 1.1, y: 0.4)],
+                           endsUpright: false)
+            }
+            .padding(.top, 24)
         }
+    }
+
+    private func swapPiece<Picture: View>(_ picture: Picture, name: String, tilt: Double) -> some View {
+        VStack(spacing: 8) {
+            picture.frame(height: 128).rotationEffect(.degrees(tilt))
+            Text(name).font(Face.small).foregroundStyle(Tone.muted).multilineTextAlignment(.center).lineLimit(3)
+                .padding(.horizontal, 6).background(Tone.page)
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private func aspect(_ title: String, _ level: Level, _ why: String) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title + ": " + level.title).font(Face.strong).foregroundStyle(Tone.ink)
+            if !why.isEmpty { Text(why).font(Face.body).foregroundStyle(Tone.muted) }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.vertical, 12)
+        .overlay(alignment: .bottom) { Hairline() }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func line(_ text: String, _ pieceName: String) -> some View {
+        let owned = Wardrobe.owned(pieceName, in: garments)
+        return HStack(spacing: 14) {
+            if let owned {
+                GarmentPiece(garment: owned).padding(6).frame(width: 56, height: 64)
+                    .background(Tone.soft, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            }
+            VStack(alignment: .leading, spacing: 3) {
+                Text(text).font(Face.body).foregroundStyle(Tone.ink)
+                if !pieceName.isEmpty {
+                    Text(owned == nil ? pieceName : T("result.inCloset", pieceName)).font(Face.small).foregroundStyle(Tone.muted)
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+        }
+        .padding(.vertical, 10)
+        .overlay(alignment: .bottom) { Hairline() }
+        .accessibilityElement(children: .combine)
     }
 }
 
-/// Gespeicherter Look aus dem Verlauf.
+/// Kauf-Check: Was bringt das Teil dem eigenen Schrank? Gerechnet auf dem iPhone mit allen eigenen Teilen.
+struct BuyReport: View {
+    let item: DetectedItem
+    let match: ClosetMatch
+    let garments: [Garment]
+
+    private func owned(_ ids: [UUID]) -> [Garment] { ids.compactMap { id in garments.first { $0.uid == id } } }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(headline).font(Face.title).tracking(-0.4).foregroundStyle(Tone.ink)
+                .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
+            Text(detail).font(Face.body).foregroundStyle(Tone.muted).fixedSize(horizontal: false, vertical: true).padding(.top, 10)
+            let similar = owned(match.similar)
+            if !similar.isEmpty {
+                SectionTitle(T("buy.similar")).padding(.top, 32).padding(.bottom, 12)
+                row(similar)
+            }
+            let partners = owned(match.combines)
+            if !partners.isEmpty {
+                SectionTitle(T("buy.combines")).padding(.top, 32).padding(.bottom, 12)
+                row(partners)
+            }
+            Text(T("buy.footer", garments.count)).font(Face.small).foregroundStyle(Tone.muted)
+                .fixedSize(horizontal: false, vertical: true).padding(.top, 16)
+        }
+    }
+
+    private var headline: String {
+        switch match.verdict {
+        case .worthIt: return match.newOutfits > 0 ? T("buy.worth", match.newOutfits) : T("buy.worth.plain")
+        case .similarOwned: return T("buy.similar.title")
+        case .fewMatches: return match.newOutfits > 0 ? T("buy.few", match.newOutfits) : T("buy.none")
+        case .tooFewPieces: return T("buy.unsure")
+        }
+    }
+
+    private var detail: String {
+        switch match.verdict {
+        case .worthIt: return T("buy.worth.sub")
+        case .similarOwned: return match.newOutfits > 0 ? T("buy.similar.sub", match.newOutfits) : T("buy.similar.sub.none")
+        case .fewMatches: return T("buy.few.sub")
+        case .tooFewPieces: return T("buy.unsure.sub")
+        }
+    }
+
+    private func row(_ list: [Garment]) -> some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(alignment: .top, spacing: 10) {
+                ForEach(list.prefix(20), id: \.uid) { garment in ClosetCell(garment: garment).frame(width: 104) }
+            }
+        }
+        .scrollClipDisabled()
+    }
+}
+
+/// Geprüftes Outfit aus dem Verlauf.
 struct LookDetailView: View {
-    @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @Query private var garments: [Garment]
     let look: Look
+    @State private var confirmDelete = false
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
+            VStack(alignment: .leading, spacing: 0) {
                 if let data = look.photo, let image = UIImage(data: data) {
-                    Color.clear.overlay { Image(uiImage: image).resizable().scaledToFill() }.clipped()
-                        .frame(maxWidth: .infinity).frame(height: 300)
-                        .clipShape(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
-                        .stitched(.white, inset: 8)
+                    Color.clear.frame(height: 400).overlay { Image(uiImage: image).resizable().scaledToFill() }.clipped()
                 }
-                HStack {
-                    InfoPill(look.occasion.title, systemImage: look.occasion.symbol, tint: theme.accentSecondary)
+                VStack(alignment: .leading, spacing: 0) {
+                    if let analysis = look.analysis {
+                        LookReport(analysis: analysis, isPiece: look.isPiece, garments: garments)
+                    }
+                    Button { confirmDelete = true } label: { TapRow(title: T("look.delete"), symbol: "") }
+                        .buttonStyle(.plain).padding(.top, 28)
                 }
-                if let analysis = look.analysis {
-                    LookReport(analysis: analysis, isPiece: look.isPiece, ownedNames: Set(garments.map { $0.name.lowercased() }))
-                }
-                Button(role: .destructive) {
+                .padding(.horizontal, 24).padding(.vertical, 24)
+            }
+        }
+        .page()
+        .navigationTitle(look.date.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).locale(AppLang.locale)))
+        .navigationBarTitleDisplayMode(.inline)
+        .confirmationDialog(T("look.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
+            Button(T("look.delete"), role: .destructive) {
+                dismiss()
+                Task { @MainActor in
+                    try? await Task.sleep(nanoseconds: 450_000_000)
                     context.delete(look)
                     try? context.save()
-                    dismiss()
-                } label: {
-                    Label(T("look.delete"), systemImage: "trash")
                 }
-                .buttonStyle(.secondary)
             }
-            .padding(.horizontal, 20)
-            .padding(.bottom, 24)
         }
-        .screenBackground()
-        .navigationTitle(look.date.formatted(date: .abbreviated, time: .omitted))
-        .navigationBarTitleDisplayMode(.inline)
     }
 }
 
@@ -502,7 +550,9 @@ struct LookDetailView: View {
 enum ShareSummary {
     static func text(_ analysis: OutfitAnalysis) -> String {
         var lines = [analysis.rating.verdict, analysis.rating.summary]
-        lines.append("\(T("result.colors")): \(analysis.rating.colors.title) · \(T("result.coherence")): \(analysis.rating.coherence.title) · \(T("result.occasion")): \(analysis.rating.occasionMatch.title)")
+        let aspects = [(T("result.colors"), analysis.rating.colors), (T("result.coherence"), analysis.rating.coherence),
+                       (T("result.occasion"), analysis.rating.occasionMatch)]
+        lines.append(aspects.map { $0.0 + ": " + $0.1.title }.joined(separator: " · "))
         if let tip = analysis.improvements.first?.tip { lines.append(T("result.share.tip", tip)) }
         if let note = Unconfirmed.shareNote(analysis) { lines.append(note) }
         lines.append(T("result.share.footer"))

@@ -1,14 +1,14 @@
 import SwiftUI
 import SwiftData
 import PhotosUI
+import AVFoundation
 import UIKit
 import PhotoCore
 
-/// Schrank schnell füllen (Vorbild: schnelles Erfassen bei Alta und Indyx, aber ohne Postfach und ohne Server):
-/// Die Kamera bleibt offen, ein Teil nach dem anderen. Freistellen und Farbe laufen im Hintergrund auf dem iPhone,
-/// es wird nichts übertragen und keine Auswertung verbraucht. Jedes Teil landet mit „Prüfen“ im Schrank (Nr. 37).
+/// Viele Teile hintereinander: Die Kamera bleibt offen, ein Teil nach dem anderen. Freistellen und Farbe laufen im
+/// Hintergrund auf dem iPhone, es wird nichts übertragen und kein Check verbraucht. Jedes Teil landet mit
+/// „bitte ansehen“ im Schrank (Messlatte Nr. 37).
 struct SeriesCaptureView: View {
-    @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
@@ -18,7 +18,9 @@ struct SeriesCaptureView: View {
     @State private var picks: [PhotosPickerItem] = []
     @State private var shutter = 0
     /// Die letzten Aufnahmen als kleine Vorschau (freigestellt, sobald fertig).
-    @State private var recent: [UIImage] = []
+    @State private var recent: [Shot] = []
+
+    private struct Shot: Identifiable { let id = UUID(); let image: UIImage }
 
     private var hasCamera: Bool { UIImagePickerController.isSourceTypeAvailable(.camera) }
 
@@ -26,96 +28,77 @@ struct SeriesCaptureView: View {
         ZStack {
             Color.black.ignoresSafeArea()
             if hasCamera {
-                LiveCamera(shutter: shutter) { image in handle(image) }
-                    .ignoresSafeArea()
-            } else {
-                VStack(spacing: 12) {
-                    Image(systemName: "camera.fill").font(.system(size: 40)).foregroundStyle(.white.opacity(0.7))
-                    Text(T("series.nocamera")).font(theme.font(.subheadline)).foregroundStyle(.white.opacity(0.8))
-                        .multilineTextAlignment(.center).padding(.horizontal, 30)
+                CameraGate(closes: false) {
+                    LiveCamera(shutter: shutter) { image in handle(image) }.ignoresSafeArea()
                 }
+            } else {
+                Text(T("series.nocamera")).font(Face.body).foregroundStyle(.white)
+                    .multilineTextAlignment(.center).padding(.horizontal, 40)
             }
-            VStack {
+            VStack(spacing: 0) {
                 topBar
-                Spacer()
+                Spacer(minLength: 0)
                 controls
             }
         }
+        .environment(\.colorScheme, .dark)
         .onChange(of: picks) { _, items in
             guard !items.isEmpty else { return }
-            Task {
+            Task { @MainActor in
                 for item in items {
                     if let data = try? await item.loadTransferable(type: Data.self), let image = UIImage(data: data) { handle(image) }
                 }
                 picks = []
             }
         }
-        .onAppear {
-            // Nur für automatische Bildschirmfotos (`-shotSeries YES`): zwei freie Beispielfotos wie aufgenommen.
-            guard UserDefaults.standard.bool(forKey: "shotSeries"), added == 0, working == 0 else { return }
-            for name in ["demo-shirt-streifen", "demo-sneaker-weiss"] {
-                if let url = Bundle.main.url(forResource: name, withExtension: "jpg"),
-                   let data = try? Data(contentsOf: url), let image = UIImage(data: data) { handle(image) }
-            }
-        }
+        .onAppear(perform: fillForShot)
         .onDisappear {
             if added > 0 { Wardrobe.evaluate(context: context, badges: badges) }
         }
     }
 
     private var topBar: some View {
-        HStack {
-            Button(T("series.done")) { dismiss() }
-                .font(theme.font(.body, weight: .semibold))
-                .foregroundStyle(.white)
-                .padding(.horizontal, 14).padding(.vertical, 8)
-                .background(.ultraThinMaterial, in: Capsule())
-            Spacer()
-            VStack(alignment: .trailing, spacing: 2) {
-                Text(T("series.count", added)).font(theme.font(.headline, weight: .semibold))
-                if working > 0 { Text(T("series.working", working)).font(theme.font(.caption)) }
-            }
-            .foregroundStyle(.white)
-            .padding(.horizontal, 14).padding(.vertical, 8)
-            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        HStack(spacing: 12) {
+            Text(working > 0 ? T("series.working", working) : T("series.count", added)).font(Face.strong).foregroundStyle(.white)
+                .padding(.horizontal, 14).frame(minHeight: 44).background(.black.opacity(0.55), in: Capsule())
+                .accessibilityAddTraits(.updatesFrequently)
+            Spacer(minLength: 0)
+            Button(T("common.done")) { dismiss() }
+                .buttonStyle(PillButtonStyle(fill: .white, ink: .black))
         }
-        .padding(.horizontal, 16)
-        .padding(.top, 8)
+        .padding(.horizontal, 16).padding(.top, 8)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
     private var controls: some View {
-        VStack(spacing: 14) {
+        VStack(spacing: 16) {
             if !recent.isEmpty {
                 HStack(spacing: 8) {
-                    ForEach(Array(recent.enumerated()), id: \.offset) { _, image in
-                        Image(uiImage: image).resizable().scaledToFill()
-                            .frame(width: 58, height: 72)
-                            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                            .overlay(alignment: .bottomTrailing) {
-                                Image(systemName: "checkmark.circle.fill").font(.caption).foregroundStyle(theme.accent)
-                                    .background(Circle().fill(.white)).padding(3)
-                            }
+                    ForEach(recent) { shot in
+                        Image(uiImage: shot.image).resizable().scaledToFit().padding(5)
+                            .frame(width: 60, height: 74)
+                            .background(.white, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                     }
                 }
                 .transition(.opacity)
+                .accessibilityHidden(true)
             }
-            Text(T("series.hint")).font(theme.font(.footnote)).foregroundStyle(.white.opacity(0.85))
+            Text(T("series.hint")).font(Face.small).foregroundStyle(.white)
                 .multilineTextAlignment(.center).padding(.horizontal, 24)
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
                     ForEach(GarmentCategory.allCases) { item in
+                        let on = item == category
                         Button {
                             Haptics.tick()
                             category = item
                         } label: {
-                            Label(item.title, systemImage: item.symbol)
-                                .font(theme.font(.footnote, weight: .semibold))
-                                .padding(.horizontal, 12).padding(.vertical, 8)
-                                .foregroundStyle(item == category ? theme.onAccent : .white)
-                                .background(item == category ? AnyShapeStyle(theme.accent) : AnyShapeStyle(.ultraThinMaterial), in: Capsule())
+                            Text(item.title).font(Face.strong).foregroundStyle(on ? Color.black : Color.white)
+                                .padding(.horizontal, 16).frame(minHeight: 44)
+                                .background(on ? Color.white : Color.white.opacity(0.18), in: Capsule())
                         }
                         .buttonStyle(.plain)
-                        .accessibilityAddTraits(item == category ? .isSelected : [])
+                        .accessibilityAddTraits(on ? .isSelected : [])
                     }
                 }
                 .padding(.horizontal, 16)
@@ -123,16 +106,15 @@ struct SeriesCaptureView: View {
             HStack {
                 PhotosPicker(selection: $picks, maxSelectionCount: 20, matching: .images) {
                     Image(systemName: "photo.on.rectangle").font(.title2).foregroundStyle(.white)
-                        .frame(width: 56, height: 56).background(.ultraThinMaterial, in: Circle())
+                        .frame(width: 56, height: 56).background(.white.opacity(0.18), in: Circle())
                 }
                 .accessibilityLabel(T("series.library"))
                 Spacer()
-                Button {
-                    shutter += 1
-                } label: {
-                    Circle().fill(.white).frame(width: 74, height: 74)
-                        .overlay(Circle().strokeBorder(.white.opacity(0.5), lineWidth: 4).padding(-7))
+                Button { shutter += 1 } label: {
+                    Circle().fill(.white).frame(width: 72, height: 72)
+                        .overlay { Circle().stroke(.white.opacity(0.5), lineWidth: 4).padding(-7) }
                 }
+                .buttonStyle(.plain)
                 .disabled(!hasCamera)
                 .opacity(hasCamera ? 1 : 0.35)
                 .accessibilityLabel(T("series.shutter", category.title))
@@ -141,38 +123,85 @@ struct SeriesCaptureView: View {
             }
             .padding(.horizontal, 30)
         }
-        .padding(.bottom, 24)
-        .background(LinearGradient(colors: [.clear, .black.opacity(0.55)], startPoint: .top, endPoint: .bottom).ignoresSafeArea())
+        .padding(.top, 20).padding(.bottom, 24)
+        .background(Color.black.opacity(0.55).ignoresSafeArea())
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 
-    /// Foto übernehmen: im Hintergrund freistellen und Farbe schätzen, dann als „Prüfen“-Teil in den Schrank.
+    /// Foto übernehmen: im Hintergrund freistellen und Farbe schätzen, dann als offenes Teil in den Schrank.
     private func handle(_ image: UIImage) {
         let chosen = category
         Haptics.success()
         working += 1
-        Task {
-            let result = await Task.detached(priority: .userInitiated) { () -> (Data?, String) in
-                let small = image.preparingThumbnail(of: CGSize(width: 1200, height: 1600)) ?? image
-                let cut = Cutout.make(from: small)
-                let photo = (cut ?? small).preparingThumbnail(of: CGSize(width: 480, height: 640))?.jpegData(compressionQuality: 0.8)
-                let hex = SeriesColor.averageHex(of: cut ?? small) ?? "#8E8E93"
-                return (photo, hex)
-            }.value
-            let shade = SeriesColor.nearest(hex: result.1, in: ManualGarmentView.palette.map(\.hex))
-            let colorKey = shade.map { ManualGarmentView.palette[$0].key } ?? "shade.grey"
-            let hex = shade.map { ManualGarmentView.palette[$0].hex } ?? "#8E8E93"
-            let garment = Garment(name: SeriesColor.name(category: chosen.title, color: T(colorKey)), category: chosen,
-                                  colorName: T(colorKey), colorHex: hex, formality: 3, warmth: .medium, occasions: [],
-                                  photo: result.0)
+        Task { @MainActor in
+            let ready = await Cutout.prepare(image)
+            let place = SeriesColor.nearest(hex: ready.hex ?? "#8E8E93", in: ManualGarmentView.palette.map(\.hex))
+            let shade = ManualGarmentView.palette[place ?? 2]
+            let taken = ((try? context.fetch(FetchDescriptor<Garment>())) ?? []).map(\.name)
+            let name = Wardrobe.freeName(SeriesColor.name(category: chosen.title, color: T(shade.key)), taken: taken)
+            let garment = Garment(name: name, category: chosen, colorName: T(shade.key), colorHex: shade.hex, photo: ready.photo)
             garment.needsCheck = true
             context.insert(garment)
             try? context.save()
-            if let data = result.0, let thumb = UIImage(data: data) {
-                withAnimation(.snappy) { recent = Array(([thumb] + recent).prefix(4)) }
+            if let data = ready.photo, let thumb = UIImage(data: data) {
+                withAnimation(.snappy) { recent = Array(([Shot(image: thumb)] + recent).prefix(4)) }
             }
             working -= 1
             added += 1
         }
+    }
+
+    /// Nur für automatische Bildschirmfotos (`-shotOpen series`): zwei Beispielfotos wie aufgenommen.
+    private func fillForShot() {
+        guard UserDefaults.standard.string(forKey: "shotOpen") == "series", added == 0, working == 0 else { return }
+        for name in ["demo-shirt-streifen", "demo-sneaker-weiss"] {
+            if let url = Bundle.main.url(forResource: name, withExtension: "png"),
+               let data = try? Data(contentsOf: url), let image = UIImage(data: data) { handle(image) }
+        }
+    }
+}
+
+/// Zeigt die Kamera erst, wenn sie erlaubt ist. Sonst eine klare Erklärung statt eines schwarzen Bilds.
+struct CameraGate<Content: View>: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
+    @Environment(\.scenePhase) private var phase
+    /// Eigene Schließen-Taste; aus, wenn die Seite schon eine hat.
+    var closes = true
+    @ViewBuilder var content: () -> Content
+    @State private var status = AVCaptureDevice.authorizationStatus(for: .video)
+
+    var body: some View {
+        ZStack {
+            Color.black.ignoresSafeArea()
+            switch status {
+            case .authorized: content()
+            case .notDetermined: ProgressView().tint(.white)
+            default: denied
+            }
+        }
+        .task(id: phase) {
+            status = AVCaptureDevice.authorizationStatus(for: .video)
+            guard status == .notDetermined else { return }
+            _ = await AVCaptureDevice.requestAccess(for: .video)
+            status = AVCaptureDevice.authorizationStatus(for: .video)
+        }
+    }
+
+    private var denied: some View {
+        VStack(spacing: 14) {
+            Text(T("camera.denied.title")).font(Face.section)
+            Text(T("camera.denied.body")).font(Face.body)
+            Button(T("me.openSettings")) {
+                if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+            }
+            .buttonStyle(PillButtonStyle(fill: .white, ink: .black))
+            if closes { Button(T("common.close")) { dismiss() }.buttonStyle(TextButtonStyle(ink: .white)) }
+        }
+        .foregroundStyle(.white)
+        .multilineTextAlignment(.center)
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.horizontal, 32)
     }
 }
 
@@ -203,7 +232,7 @@ enum SeriesColor {
         String(format: "#%02X%02X%02X", Int((r * 255).rounded()), Int((g * 255).rounded()), Int((b * 255).rounded()))
     }
 
-    /// Durchschnittsfarbe der mittleren Bildfläche, ohne fast weiße Grund-Pixel.
+    /// Durchschnittsfarbe des Teils: ohne durchsichtigen Grund (freigestellt) und ohne fast weiße Punkte.
     static func averageHex(of image: UIImage) -> String? {
         guard let cg = image.cgImage else { return nil }
         let size = 24
@@ -211,11 +240,17 @@ enum SeriesColor {
         guard let ctx = CGContext(data: &pixels, width: size, height: size, bitsPerComponent: 8, bytesPerRow: size * 4,
                                   space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
         ctx.draw(cg, in: CGRect(x: 0, y: 0, width: size, height: size))
-        var sum = (0.0, 0.0, 0.0), count = 0.0
+        var sum = (0.0, 0.0, 0.0)
+        var count = 0.0
         for y in 4..<(size - 4) {
             for x in 4..<(size - 4) {
                 let i = (y * size + x) * 4
-                let r = Double(pixels[i]) / 255, g = Double(pixels[i + 1]) / 255, b = Double(pixels[i + 2]) / 255
+                let alpha = Double(pixels[i + 3]) / 255
+                if alpha < 0.5 { continue }
+                // Die Werte sind mit der Deckkraft malgenommen: zurückrechnen, sonst wird der Rand zu dunkel.
+                let r = min(Double(pixels[i]) / 255 / alpha, 1)
+                let g = min(Double(pixels[i + 1]) / 255 / alpha, 1)
+                let b = min(Double(pixels[i + 2]) / 255 / alpha, 1)
                 if r > 0.92 && g > 0.92 && b > 0.92 { continue }
                 sum.0 += r; sum.1 += g; sum.2 += b; count += 1
             }

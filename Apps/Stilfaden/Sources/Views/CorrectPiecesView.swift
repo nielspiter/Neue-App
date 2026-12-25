@@ -3,7 +3,6 @@ import PhotoCore
 
 /// Erkannte Teile korrigieren (Name, Art, Farbe, Material, „nicht im Bild“) und danach neu auswerten oder nur übernehmen.
 struct CorrectPiecesView: View {
-    @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
 
     let items: [DetectedItem]
@@ -18,40 +17,32 @@ struct CorrectPiecesView: View {
     @State private var busy = false
     @State private var problem: String?
 
-    private var changed: Bool {
-        zip(edits, items).contains { $0.differs(from: $1) } || !note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-    }
+    private var piecesChanged: Bool { zip(edits, items).contains { $0.differs(from: $1) } }
+    private var changed: Bool { piecesChanged || !note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+    /// Alles weggenommen: Dann bliebe kein Teil übrig, das man speichern könnte.
+    private var nothingLeft: Bool { !edits.isEmpty && edits.allSatisfy(\.removed) }
 
     var body: some View {
         NavigationStack {
-            Form {
-                Section {
-                    Text(T("correct.intro")).font(theme.font(.footnote)).foregroundStyle(.secondary)
-                }
-                ForEach($edits) { $edit in
-                    Section(T("correct.piece", edit.id + 1)) {
-                        Toggle(isOn: $edit.removed) { Label(T("correct.removed"), systemImage: "eye.slash") }
-                        if !edit.removed {
-                            TextField(T("manual.name.placeholder"), text: $edit.name)
-                            Picker(T("detail.category"), selection: $edit.category) {
-                                ForEach(GarmentCategory.allCases) { Text($0.title).tag($0) }
-                            }
-                            shades(for: $edit)
-                            TextField(T("correct.material"), text: $edit.material)
-                        }
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(canRerun ? T("correct.intro") : T("correct.intro.apply")).font(Face.body).foregroundStyle(Tone.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                    ForEach($edits) { $edit in piece($edit).padding(.top, 28) }
+                    if canRerun {
+                        TextField(T("correct.note"), text: $note, axis: .vertical).lineLimit(1...4).font(Face.body)
+                            .padding(16).background(Tone.soft, in: RoundedRectangle(cornerRadius: 14, style: .continuous)).padding(.top, 28)
+                        Text(T("correct.footer", rerunsLeft)).font(Face.small).foregroundStyle(Tone.muted)
+                            .fixedSize(horizontal: false, vertical: true).padding(.top, 10)
+                    }
+                    if let problem {
+                        Text(problem).font(Face.body).foregroundStyle(Tone.warn).fixedSize(horizontal: false, vertical: true).padding(.top, 12)
                     }
                 }
-                Section {
-                    TextField(T("correct.note"), text: $note, axis: .vertical).lineLimit(2...4)
-                } footer: {
-                    Text(T("correct.footer", rerunsLeft))
-                }
-                if let problem {
-                    Section { Label(problem, systemImage: "exclamationmark.triangle").foregroundStyle(.orange) }
-                }
+                .padding(.horizontal, 24).padding(.vertical, 12)
             }
-            .scrollContentBackground(.hidden)
-            .screenBackground()
+            .scrollDismissesKeyboard(.interactively)
+            .page()
             .navigationTitle(T("correct.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -63,26 +54,39 @@ struct CorrectPiecesView: View {
                 if edits.isEmpty { edits = items.enumerated().map { PieceEdit(index: $0.offset, item: $0.element) } }
             }
         }
+        .presentationBackground(Tone.page)
     }
 
-    private func shades(for edit: Binding<PieceEdit>) -> some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 10) {
-                ForEach(ManualGarmentView.palette, id: \.self) { shade in
-                    let chosen = edit.wrappedValue.colorHex.lowercased() == shade.hex.lowercased()
-                    Button {
-                        edit.wrappedValue.colorHex = shade.hex
-                        edit.wrappedValue.colorName = T(shade.key)
-                    } label: {
-                        Swatch(hex: shade.hex, category: edit.wrappedValue.category, size: 34)
-                            .overlay(Circle().strokeBorder(theme.accent, lineWidth: chosen ? 3 : 0).padding(-3))
-                            .padding(4)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(T(shade.key))
-                    .accessibilityAddTraits(chosen ? .isSelected : [])
-                }
+    private func piece(_ edit: Binding<PieceEdit>) -> some View {
+        let value = edit.wrappedValue
+        let item = items.indices.contains(value.id) ? items[value.id] : nil
+        let cut = GarmentCut.best(category: value.category, name: value.name, warmth: Warmth(rawValue: item?.warmth ?? "") ?? .medium,
+                                  formality: item?.formality ?? 3)
+        return VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 14) {
+                GarmentFigure(cut: cut, hex: value.colorHex).padding(6).frame(width: 64, height: 74)
+                    .background(Tone.soft, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .opacity(value.removed ? 0.35 : 1)
+                TextField(T("manual.name.placeholder"), text: edit.name, axis: .vertical).font(Face.strong).foregroundStyle(Tone.ink)
+                    .disabled(value.removed)
             }
+            .padding(.bottom, 6)
+            if !value.removed {
+                Menu {
+                    Picker(T("detail.category"), selection: edit.category) {
+                        ForEach(GarmentCategory.allCases) { Text($0.title).tag($0) }
+                    }
+                } label: { TapRow(title: value.category.title, symbol: "chevron.up.chevron.down") }
+                ShadeLine(hex: value.colorHex) { shade in
+                    edit.wrappedValue.colorHex = shade.hex
+                    edit.wrappedValue.colorName = T(shade.key)
+                }
+                .padding(.vertical, 12).overlay(alignment: .bottom) { Hairline() }
+                TextField(T("correct.material"), text: edit.material).font(Face.body).frame(minHeight: 56)
+                    .overlay(alignment: .bottom) { Hairline() }
+            }
+            Toggle(T("correct.removed"), isOn: edit.removed).font(Face.body).tint(Tone.ink).frame(minHeight: 56)
+                .overlay(alignment: .bottom) { Hairline() }
         }
     }
 
@@ -92,30 +96,29 @@ struct CorrectPiecesView: View {
                 Button {
                     busy = true
                     problem = nil
-                    Task {
+                    Task { @MainActor in
                         let message = await onRerun(edits, note)
                         busy = false
                         if let message { problem = message } else { dismiss() }
                     }
                 } label: {
                     if busy {
-                        HStack(spacing: 8) { ProgressView(); Text(T("correct.busy")) }
+                        HStack(spacing: 10) { ProgressView().tint(Tone.ink); Text(T("correct.busy")) }
                     } else {
-                        Label(T("correct.rerun"), systemImage: "arrow.triangle.2.circlepath")
+                        Text(T("correct.rerun"))
                     }
                 }
-                .buttonStyle(.primary)
-                .disabled(!changed || busy || rerunsLeft <= 0)
+                .buttonStyle(.ink)
+                .disabled(!changed || busy || rerunsLeft <= 0 || nothingLeft)
             }
             Button(T("correct.apply")) {
                 onApply(edits)
                 dismiss()
             }
-            .buttonStyle(.secondary)
-            .disabled(busy || !zip(edits, items).contains { $0.differs(from: $1) })
+            .buttonStyle(.quietInk)
+            .disabled(busy || !piecesChanged || nothingLeft)
         }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 10)
-        .background(.bar)
+        .padding(.horizontal, 24).padding(.vertical, 10)
+        .background(Tone.page)
     }
 }

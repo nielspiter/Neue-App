@@ -1,0 +1,106 @@
+{
+  "is_clothing": true,
+  "items": [
+    {
+      "name": "Chemise Oxford blanche",
+      "category": "top",
+      "color_name": "Blanc",
+      "color_hex": "#F4F1EA",
+      "pattern": "plain",
+      "material": "Coton",
+      "formality": 3,
+      "warmth": "light",
+      "occasions": [
+        "work",
+        "casual",
+        "date"
+      ],
+      "confidence": "sure",
+      "owned_match": "Chemise Oxford blanche"
+    },
+    {
+      "name": "Jean skinny clair",
+      "category": "bottom",
+      "color_name": "Bleu clair",
+      "color_hex": "#8EAACB",
+      "pattern": "plain",
+      "material": "Denim",
+      "formality": 2,
+      "warmth": "medium",
+      "occasions": [
+        "casual",
+        "outdoor"
+      ],
+      "confidence": "sure",
+      "owned_match": "Jean skinny clair"
+    },
+    {
+      "name": "Bracelet fin",
+      "category": "accessory",
+      "color_name": "Argent",
+      "color_hex": "#C9CCD1",
+      "pattern": "plain",
+      "material": "",
+      "formality": 3,
+      "warmth": "light",
+      "occasions": [
+        "casual",
+        "date"
+      ],
+      "confidence": "unsure",
+      "owned_match": ""
+    }
+  ],
+  "detected_occasion": "casual",
+  "rating": {
+    "verdict": "Chemise blanche et jean clair",
+    "colors": "strong",
+    "coherence": "good",
+    "occasion_match": "good",
+    "colors_why": "Le blanc et le bleu clair forment un duo calme et estival.",
+    "coherence_why": "Les manches retroussées vont bien avec le jean, et la chemise garde l’ensemble soigné.",
+    "occasion_why": "Idéal au quotidien et le week-end ; au bureau, un pantalon plus foncé serait plus sobre.",
+    "confidence": "high",
+    "summary": "Chemise blanche et jean clair donnent un air frais et net. Avec des chaussures plus foncées ou un pantalon habillé, la tenue passe au bureau."
+  },
+  "strengths": [
+    "Le blanc et le bleu clair vont avec presque tout.",
+    "Les manches retroussées font détendu sans être négligé.",
+    "Peu de pièces, unies, faciles à recombiner."
+  ],
+  "improvements": [
+    {
+      "tip": "Pour le bureau, remplacez le jean par un pantalon habillé.",
+      "swap_from": "Jean skinny clair",
+      "swap_to": "Pantalon pied-de-poule gris"
+    },
+    {
+      "tip": "Une touche chaude au cou réveille cette tenue claire.",
+      "swap_from": "",
+      "swap_to": "Écharpe moutarde"
+    }
+  ],
+  "pairings": [
+    {
+      "owned_piece": "Pantalon pied-de-poule gris",
+      "idea": "Avec la chemise et des mocassins marron : soigné pour le bureau."
+    },
+    {
+      "owned_piece": "Gros pull crème",
+      "idea": "Par-dessus la chemise, col sorti : bien chaud les jours frais."
+    },
+    {
+      "owned_piece": "Baskets blanches",
+      "idea": "Avec le jean clair pour le week-end."
+    }
+  ],
+  "care_tip": "Lavez le jean clair à l’envers et à froid pour préserver la couleur.",
+  "note": "",
+  "buy_check": {
+    "verdict": "not_asked",
+    "combines_with": [],
+    "similar_owned": [],
+    "why": ""
+  },
+  "answer": ""
+}

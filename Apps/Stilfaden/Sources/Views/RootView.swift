@@ -2,66 +2,71 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
+/// Was der Nutzer von überall starten kann (Plus oben rechts, Zeilen auf „Heute“).
+enum StartAction: String, Identifiable {
+    case checkOutfit, addPiece, buyCheck, series, manual, build
+    var id: String { rawValue }
+}
+
+/// Vier Bereiche in der normalen iPhone-Leiste. Alles Neue beginnt am Plus oben rechts.
 struct RootView: View {
     @Environment(CoreServices.self) private var core
     @Environment(BadgeStore.self) private var badges
     @Environment(\.modelContext) private var context
     @Query private var garments: [Garment]
+    @AppStorage(DayChoice.occasionKey) private var occasionRaw = ""
+    @AppStorage(DayChoice.weatherKey) private var weatherRaw = Weather.mild.rawValue
     @State private var tab = "today"
     @State private var showScan = false
+    @State private var showSeries = false
+    @State private var sheet: StartAction?
     @State private var scanMode: AppRecipe.Mode = .outfit
-    @AppStorage("stilfaden.occasion") private var occasionRaw = ""
-    @AppStorage("stilfaden.weather") private var weatherRaw = Weather.mild.rawValue
 
-    private var occasion: Occasion { Occasion(rawValue: occasionRaw) ?? AppRecipe.defaultOccasion(OnboardingStore.load()) }
+    private var occasion: Occasion { DayChoice.occasion(occasionRaw) }
     private var weather: Weather { Weather(rawValue: weatherRaw) ?? .mild }
 
     var body: some View {
-        TabShell(
-            tabs: [
-                ShellTab(id: "today", title: T("tab.today"), systemImage: "sun.horizon") {
-                    TodayView(onCheckOutfit: { open(.outfit) }, onAddPiece: { open(.piece) }, onOpenCloset: { tab = "closet" },
-                              onBuyCheck: { open(.buy) })
-                },
-                ShellTab(id: "closet", title: T("tab.closet"), systemImage: "square.grid.2x2") {
-                    ClosetView(onAddPiece: { open(.piece) })
-                },
-                ShellTab(id: "balance", title: T("tab.balance"), systemImage: "chart.bar.xaxis") {
-                    BalanceView(onCheckOutfit: { open(.outfit) }, onAddPiece: { open(.piece) }, onGo: { tab = $0 })
-                },
-                ShellTab(id: "profile", title: T("tab.profile"), systemImage: "person.crop.circle") {
-                    ProfileScreen()
-                }
-            ],
-            selection: $tab,
-            scanLabel: T("scan.title"),
-            onScan: { open(.outfit) }
-        )
-        .badgeCelebration(store: badges)
-        .onAppear { seedForScreenshots() }
-        .fullScreenCover(isPresented: $showScan) {
-            ScanFlowView<OutfitAnalysis, OutfitResultView>(
-                config: scanConfig,
-                countsAsScan: { $0.isUsable },
-                onClose: { showScan = false }
-            ) { scan in
-                OutfitResultView(
-                    image: scan.image, images: scan.images, analysis: scan.output, requestContext: scanConfig.context(), isDemo: scan.isDemo,
-                    isPiece: scanMode != .outfit, occasion: occasion,
-                    onRetake: scan.retake,
-                    isBuy: scanMode == .buy,
-                    onDone: { tabAfter in
-                        if let tabAfter { tab = tabAfter }
-                        scan.close()
-                    }
-                )
-            }
+        TabView(selection: $tab) {
+            TodayView(start: start, openCloset: { tab = "closet" })
+                .tabItem { Label(T("tab.today"), systemImage: "sun.horizon") }.tag("today")
+            ClosetView(start: start)
+                .tabItem { Label(T("tab.closet"), systemImage: "hanger") }.tag("closet")
+            BalanceView(start: start, openToday: { tab = "today" })
+                .tabItem { Label(T("tab.balance"), systemImage: "calendar") }.tag("balance")
+            ProfileView(onDeleted: { tab = "today" })
+                .tabItem { Label(T("tab.profile"), systemImage: "person") }.tag("profile")
         }
+        .tint(Tone.ink)
+        .badgeCelebration(store: badges)
+        .onAppear(perform: prepareShots)
+        .sheet(item: $sheet) { action in
+            if action == .build { BuildOutfitView() } else { ManualGarmentView() }
+        }
+        .fullScreenCover(isPresented: $showSeries) { SeriesCaptureView() }
+        .fullScreenCover(isPresented: $showScan) { scanFlow }
         .reviewPrompt(core: core, isBusy: showScan)
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
             guard wants else { return }
             core.wantsImmediateScan = false
-            open(.outfit)
+            start(UserDefaults.standard.string(forKey: "shotMode") == "buy" ? .buyCheck : .checkOutfit)
+        }
+    }
+
+    private var scanFlow: some View {
+        ScanFlowView<OutfitAnalysis, OutfitResultView>(
+            config: scanConfig,
+            countsAsScan: { $0.isUsable },
+            onClose: { showScan = false }
+        ) { scan in
+            OutfitResultView(
+                image: scan.image, images: scan.images, analysis: scan.output, requestContext: scanConfig.context(),
+                isDemo: scan.isDemo, mode: scanMode, occasion: occasion,
+                onRetake: scan.retake,
+                onDone: { next in
+                    if let next { tab = next }
+                    scan.close()
+                }
+            )
         }
     }
 
@@ -72,16 +77,57 @@ struct RootView: View {
         )
     }
 
-    private func open(_ mode: AppRecipe.Mode) {
-        scanMode = mode
-        showScan = true
+    private func start(_ action: StartAction) {
+        switch action {
+        case .checkOutfit: scanMode = .outfit; showScan = true
+        case .addPiece: scanMode = .piece; showScan = true
+        case .buyCheck: scanMode = .buy; showScan = true
+        case .series: showSeries = true
+        case .manual, .build: sheet = action
+        }
     }
 
-    /// Nur für automatische Bildschirmfotos in der CI (`-seedDemo YES -startTab closet`).
-    private func seedForScreenshots() {
+    /// Nur für automatische Bildschirmfotos in der CI (`-seedDemo YES -startTab closet -shotOpen build`).
+    private func prepareShots() {
         let defaults = UserDefaults.standard
-        if let start = defaults.string(forKey: "startTab") { tab = start }
-        guard defaults.bool(forKey: "seedDemo") else { return }
-        Wardrobe.seedDemo(context: context, badges: badges)
+        if let first = defaults.string(forKey: "startTab") { tab = first }
+        if defaults.bool(forKey: "seedDemo") { Wardrobe.seedDemo(context: context, badges: badges) }
+        switch defaults.string(forKey: "shotOpen") {
+        case "build": sheet = .build
+        case "manual": sheet = .manual
+        case "series": showSeries = true
+        default: break
+        }
+    }
+}
+
+/// Anlass und Wetter, die „Heute“ benutzt.
+enum DayChoice {
+    static let occasionKey = "stilfaden.occasion"
+    static let weatherKey = "stilfaden.weather"
+
+    static func occasion(_ raw: String) -> Occasion { Occasion(rawValue: raw) ?? AppRecipe.defaultOccasion(OnboardingStore.load()) }
+}
+
+/// Das Plus oben rechts: alles, was neu dazukommt.
+struct PlusMenu: View {
+    let start: (StartAction) -> Void
+
+    var body: some View {
+        Menu {
+            Section {
+                Button { start(.checkOutfit) } label: { Label(T("add.check"), systemImage: "camera") }
+                Button { start(.buyCheck) } label: { Label(T("add.buy"), systemImage: "bag") }
+            }
+            Section(T("add.pieces")) {
+                Button { start(.addPiece) } label: { Label(T("add.photo"), systemImage: "camera.viewfinder") }
+                Button { start(.series) } label: { Label(T("add.series"), systemImage: "square.stack") }
+                Button { start(.manual) } label: { Label(T("add.manual"), systemImage: "square.and.pencil") }
+            }
+        } label: {
+            Image(systemName: "plus").font(.system(size: 22, weight: .medium)).foregroundStyle(Tone.ink)
+                .frame(width: 44, height: 44, alignment: .trailing).contentShape(Rectangle())
+        }
+        .accessibilityLabel(T("add.title"))
     }
 }

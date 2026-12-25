@@ -1,0 +1,106 @@
+{
+  "is_clothing": true,
+  "items": [
+    {
+      "name": "Biała koszula Oxford",
+      "category": "top",
+      "color_name": "Biały",
+      "color_hex": "#F4F1EA",
+      "pattern": "plain",
+      "material": "Bawełna",
+      "formality": 3,
+      "warmth": "light",
+      "occasions": [
+        "work",
+        "casual",
+        "date"
+      ],
+      "confidence": "sure",
+      "owned_match": "Biała koszula Oxford"
+    },
+    {
+      "name": "Jasne wąskie dżinsy",
+      "category": "bottom",
+      "color_name": "Jasnoniebieski",
+      "color_hex": "#8EAACB",
+      "pattern": "plain",
+      "material": "Dżins",
+      "formality": 2,
+      "warmth": "medium",
+      "occasions": [
+        "casual",
+        "outdoor"
+      ],
+      "confidence": "sure",
+      "owned_match": "Jasne wąskie dżinsy"
+    },
+    {
+      "name": "Cienka bransoletka",
+      "category": "accessory",
+      "color_name": "Srebrny",
+      "color_hex": "#C9CCD1",
+      "pattern": "plain",
+      "material": "",
+      "formality": 3,
+      "warmth": "light",
+      "occasions": [
+        "casual",
+        "date"
+      ],
+      "confidence": "unsure",
+      "owned_match": ""
+    }
+  ],
+  "detected_occasion": "casual",
+  "rating": {
+    "verdict": "Biała koszula i jasne dżinsy",
+    "colors": "strong",
+    "coherence": "good",
+    "occasion_match": "good",
+    "colors_why": "Biel i jasny błękit tworzą spokojne, letnie połączenie.",
+    "coherence_why": "Podwinięte rękawy pasują do dżinsów, a koszula utrzymuje schludny wygląd.",
+    "occasion_why": "Idealne na co dzień i weekend; do biura lepsze byłyby ciemniejsze spodnie.",
+    "confidence": "high",
+    "summary": "Biała koszula i jasne dżinsy wyglądają świeżo i czysto. Z ciemniejszymi butami lub spodniami w kant sprawdzą się w biurze."
+  },
+  "strengths": [
+    "Biel i jasny błękit pasują prawie do wszystkiego.",
+    "Podwinięte rękawy wyglądają swobodnie, ale nie niedbale.",
+    "Niewiele gładkich rzeczy, które łatwo zestawić na nowo."
+  ],
+  "improvements": [
+    {
+      "tip": "Do biura zamień dżinsy na eleganckie spodnie.",
+      "swap_from": "Jasne wąskie dżinsy",
+      "swap_to": "Szare spodnie w pepitkę"
+    },
+    {
+      "tip": "Ciepły akcent przy szyi doda koloru jasnemu strojowi.",
+      "swap_from": "",
+      "swap_to": "Musztardowy szalik"
+    }
+  ],
+  "pairings": [
+    {
+      "owned_piece": "Szare spodnie w pepitkę",
+      "idea": "Z koszulą i brązowymi loafersami: schludnie do biura."
+    },
+    {
+      "owned_piece": "Kremowy gruby sweter",
+      "idea": "Na koszulę, z kołnierzykiem na wierzchu: ciepło w chłodne dni."
+    },
+    {
+      "owned_piece": "Białe sneakersy",
+      "idea": "Do jasnych dżinsów na weekend."
+    }
+  ],
+  "care_tip": "Jasne dżinsy pierz na lewej stronie w zimnej wodzie, a kolor dłużej się utrzyma.",
+  "note": "",
+  "buy_check": {
+    "verdict": "not_asked",
+    "combines_with": [],
+    "similar_owned": [],
+    "why": ""
+  },
+  "answer": ""
+}

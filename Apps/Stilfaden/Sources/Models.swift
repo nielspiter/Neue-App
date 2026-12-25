@@ -62,6 +62,13 @@ struct DetectedItem: Codable, Equatable, Hashable {
     }
 
     var garmentCategory: GarmentCategory { GarmentCategory(rawValue: category) ?? .accessory }
+
+    /// Für den Abgleich mit dem Schrank.
+    var piece: PlannerPiece {
+        PlannerPiece(id: UUID(), category: garmentCategory, hex: colorHex, formality: min(max(formality, 1), 5),
+                     warmth: Warmth(rawValue: warmth) ?? .medium, occasions: Set(occasions.compactMap(Occasion.init(rawValue:))),
+                     wearCount: 0, lastWorn: nil, addedAt: .now)
+    }
 }
 
 /// Ein offener Zustand bleibt überall offen (Messlatte Nr. 37): Schrank, Kombis, Bilanz, Export, Sicherung und Teilen
@@ -90,15 +97,6 @@ enum Level: String, Codable {
         case .strong: return T("level.strong")
         case .good: return T("level.good")
         case .improve: return T("level.improve")
-        }
-    }
-
-    /// Position des Knotens auf dem Faden.
-    var position: Double {
-        switch self {
-        case .strong: return 1
-        case .good: return 0.66
-        case .improve: return 0.33
         }
     }
 }
@@ -195,18 +193,6 @@ enum GarmentCategory: String, Codable, CaseIterable, Identifiable {
         case .accessory: return T("cat.accessory")
         }
     }
-
-    var symbol: String {
-        switch self {
-        case .top: return "tshirt.fill"
-        case .bottom: return "square.bottomhalf.filled"
-        case .dress: return "sparkles"
-        case .outerwear: return "cloud.snow.fill"
-        case .shoes: return "shoe.fill"
-        case .bag: return "handbag.fill"
-        case .accessory: return "eyeglasses"
-        }
-    }
 }
 
 enum Occasion: String, Codable, CaseIterable, Identifiable {
@@ -221,17 +207,6 @@ enum Occasion: String, Codable, CaseIterable, Identifiable {
         case .sport: return T("occ.sport")
         case .festive: return T("occ.festive")
         case .outdoor: return T("occ.outdoor")
-        }
-    }
-
-    var symbol: String {
-        switch self {
-        case .casual: return "cup.and.saucer.fill"
-        case .work: return "briefcase.fill"
-        case .date: return "heart.fill"
-        case .sport: return "figure.run"
-        case .festive: return "party.popper.fill"
-        case .outdoor: return "mountain.2.fill"
         }
     }
 
@@ -277,14 +252,6 @@ enum Weather: String, CaseIterable, Identifiable {
         case .cold: return T("weather.cold")
         case .mild: return T("weather.mild")
         case .warm: return T("weather.warm")
-        }
-    }
-
-    var symbol: String {
-        switch self {
-        case .cold: return "snowflake"
-        case .mild: return "cloud.sun.fill"
-        case .warm: return "sun.max.fill"
         }
     }
 }
@@ -388,6 +355,9 @@ final class WearEvent {
     var date: Date = Date()
     var occasionRaw: String = "casual"
     var garmentIDsRaw: String = ""
+    /// Wann die mitgezählten Teile davor zuletzt getragen wurden („Kennung:Sekunden“), damit sich der Eintrag genau
+    /// zurücknehmen lässt. Leer bei alten Einträgen.
+    var previousRaw: String = ""
 
     init(date: Date = .now, occasion: Occasion, garmentIDs: [UUID]) {
         self.date = date
@@ -396,4 +366,22 @@ final class WearEvent {
     }
 
     var garmentIDs: [UUID] { garmentIDsRaw.split(separator: ",").compactMap { UUID(uuidString: String($0)) } }
+
+    /// Vorheriger Tragetag je Teil; `Date?` ist leer, wenn das Teil vorher nie getragen war.
+    var previous: [UUID: Date?] {
+        get {
+            var out: [UUID: Date?] = [:]
+            for entry in previousRaw.split(separator: ",") {
+                let parts = entry.split(separator: ":", omittingEmptySubsequences: false)
+                guard parts.count == 2, let id = UUID(uuidString: String(parts[0])) else { continue }
+                out.updateValue(Double(String(parts[1])).map { Date(timeIntervalSince1970: $0) }, forKey: id)
+            }
+            return out
+        }
+        set {
+            previousRaw = newValue
+                .map { id, date in "\(id.uuidString):" + (date.map { String($0.timeIntervalSince1970) } ?? "") }
+                .sorted().joined(separator: ",")
+        }
+    }
 }

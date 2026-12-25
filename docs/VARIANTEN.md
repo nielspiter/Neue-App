@@ -58,7 +58,7 @@ andere App hat, und trägt die Änderung hier ein.
 | Grünteller (Vegan-Coach) | dock | segments | rows | mittig | planThenMain | comparison | checklist | corners | cards | elevated | rounded, gradient | plain | rounded, bold |
 | Menüwahl (Speisekarten-Coach) | classic | counter | tiles | links | straightToScan | timeline | beam | rounded | cards | filled | capsule, solid | plain | rounded, semibold |
 | Wandklar (Schimmel & Bauschaden) | dock | bar | rows | links | straightToScan | comparison | beam | none | timeline | elevated | block, solid | plain | serif, heavy |
-| Stilfaden (Outfit & Kleiderschrank) | dock | segments | rows | mittig | planThenMain | spotlight | rings | none | cards | elevated | capsule, solid | tinted | serif, semibold |
+| Stilfaden (Outfit & Kleiderschrank) | eigene iPhone-Leiste (4 Bereiche, Plus oben) | bar | rows | links | planThenMain | calm (eigenes Bild „Faden“) | eigene Seiten | portrait | eigene Seiten | outlined | dunkel gefüllt, 16 rund | weiß | Systemschrift, semibold |
 | Fundwert (Antiquitäten & Kunst) | classic | bar | tiles | links | straightToScan | spotlight | beam | corners | stepper | filled | rounded, solid | tinted | serif, heavy |
 | Haarbild (Haaranalyse) | floating | bar | rows | mittig | planThenMain | timeline | rings | portrait | cards | elevated | rounded, gradient | grouped | serif, semibold |
 | Bauchgefühl (Schwangerschaft & Essen) | dock | bar | tiles | mittig | straightToScan | timeline | checklist | rounded | timeline | outlined | rounded, gradient | tinted | rounded, semibold |

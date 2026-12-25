@@ -402,3 +402,11 @@ Dazu: Messlatte Nr. 38 (Teilen-Text ohne geschätzte Zahlen, Test), A17 Abfang-T
 - „Deine Kombi“ zeigt die eigenen Fotos; Belege für Kombi bauen (3b), Tauschen (3c) und Serienaufnahme (5b) als Bildschirmfotos.
 - Tauschen öffnet ein eigenes Blatt, nichts liegt mehr unter dem mittleren Knopf.
 - Beleg Mittelknopf: Bildschirmfoto 5c-schrank-ende zeigt das Ende der Schrankliste, das letzte Teil liegt frei über der Leiste.
+
+## Stand 25.12.2026: Neubau der Oberfläche, Prüfung aller Funktionen
+Ältere Beschreibungen oben (Mittelknopf, Pflaume, Nähte, Serifen) gelten nicht mehr; gültig ist `APP.md`.
+- Heute, Schrank, Bilanz, Profil neu: weiß, eigene Kleidung im Mittelpunkt, roter Faden wächst mit jedem Tragen.
+- Behoben: doppelt gezähltes Tragen, fehlendes Zurücknehmen, Tageswechsel, „Alles löschen“, langsame Planung bei
+  großem Schrank, Reise nicht gespeichert, Sicherung ohne eigene Looks, Preis-Eingabe, Erinnerungszeit.
+- Kauf-Check vergleicht auf dem iPhone mit allen Teilen. Acht Sprachen mit Umschalter.
+- Neue Punktzahl erst nach Bau und Fotos.

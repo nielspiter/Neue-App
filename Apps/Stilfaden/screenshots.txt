@@ -1,20 +1,47 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
-1-fragebogen -shotStage 0
-1-fragebogen-stil -shotStage 0 -shotQuestion 1
-2-stilfaden -shotStage 1 -seedDemo YES
-3-heute -shotStage 2 -seedDemo YES
-3-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
-4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
-3b-kombi-bauen -shotStage 2 -seedDemo YES -shotBuild YES
-3c-tauschen -shotStage 2 -seedDemo YES -shotSwap YES
-5-schrank -shotStage 2 -seedDemo YES -startTab closet
-5c-schrank-ende -shotStage 2 -seedDemo YES -startTab closet -shotScrollEnd YES
-6-bilanz -shotStage 2 -seedDemo YES -startTab balance
-7-profil -shotStage 2 -seedDemo YES -startTab profile
-8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+01-fragebogen -shotStage 0
+02-fragebogen-stil -shotStage 0 -shotQuestion 1
+03-dein-faden -shotStage 1 -seedDemo YES
+# Vor dem Beispiel-Schrank, sonst wäre er nicht mehr leer.
+04-heute-leer -shotStage 2
+05-schrank-leer -shotStage 2 -startTab closet
+06-heute -shotStage 2 -seedDemo YES
+07-heute-wetter -shotStage 2 -seedDemo YES -shotOpen day
+08-heute-tauschen -shotStage 2 -seedDemo YES -shotOpen swap
+09-schrank -shotStage 2 -seedDemo YES -startTab closet
+10-schrank-ende -shotStage 2 -seedDemo YES -startTab closet -shotScroll bottom
+11-teil -shotStage 2 -seedDemo YES -startTab closet -shotOpen piece
+12-ohne-foto -shotStage 2 -seedDemo YES -startTab closet -shotOpen manual
+13-woche -shotStage 2 -seedDemo YES -shotOpen week
+14-reise -shotStage 2 -seedDemo YES -shotOpen trip
+15-kombi-bauen -shotStage 2 -seedDemo YES -shotOpen build
+16-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
+17-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
+18-vor-dem-kauf -shotStage 2 -seedDemo YES -shotScan YES -shotMode buy
+19-bilanz -shotStage 2 -seedDemo YES -startTab balance
+20-bilanz-ende -shotStage 2 -seedDemo YES -startTab balance -shotScroll bottom
+21-ich -shotStage 2 -seedDemo YES -startTab profile
+22-ich-ende -shotStage 2 -seedDemo YES -startTab profile -shotScroll bottom
+23-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 dark
-9-heute-dunkel -shotStage 2 -seedDemo YES -startTab today
-9-schrank-dunkel -shotStage 2 -seedDemo YES -startTab closet
+30-dunkel-heute -shotStage 2 -seedDemo YES
+31-dunkel-schrank -shotStage 2 -seedDemo YES -startTab closet
+32-dunkel-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
+33-dunkel-bilanz -shotStage 2 -seedDemo YES -startTab balance
+34-dunkel-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 light
+# Größte Schrift
+40-gross-heute -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+41-gross-schrank -shotStage 2 -seedDemo YES -startTab closet -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+42-gross-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+43-gross-bilanz -shotStage 2 -seedDemo YES -startTab balance -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+44-gross-ich -shotStage 2 -seedDemo YES -startTab profile -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+45-gross-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+# Fremde Sprachen
+50-pl-heute -shotStage 2 -seedDemo YES -app.language pl
+51-pl-bilanz -shotStage 2 -seedDemo YES -startTab balance -app.language pl
+52-fr-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -app.language fr
+53-fr-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -app.language fr
+54-pt-ich -shotStage 2 -seedDemo YES -startTab profile -app.language pt
 # Zuletzt: legt zwei Teile an und würde sonst die anderen Fotos verändern.
-5b-serie -shotStage 2 -seedDemo YES -startTab closet -shotSeries YES
+60-serie -shotStage 2 -seedDemo YES -startTab closet -shotOpen series

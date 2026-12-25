@@ -1,0 +1,106 @@
+{
+  "is_clothing": true,
+  "items": [
+    {
+      "name": "Camicia Oxford bianca",
+      "category": "top",
+      "color_name": "Bianco",
+      "color_hex": "#F4F1EA",
+      "pattern": "plain",
+      "material": "Cotone",
+      "formality": 3,
+      "warmth": "light",
+      "occasions": [
+        "work",
+        "casual",
+        "date"
+      ],
+      "confidence": "sure",
+      "owned_match": "Camicia Oxford bianca"
+    },
+    {
+      "name": "Jeans chiari aderenti",
+      "category": "bottom",
+      "color_name": "Azzurro",
+      "color_hex": "#8EAACB",
+      "pattern": "plain",
+      "material": "Denim",
+      "formality": 2,
+      "warmth": "medium",
+      "occasions": [
+        "casual",
+        "outdoor"
+      ],
+      "confidence": "sure",
+      "owned_match": "Jeans chiari aderenti"
+    },
+    {
+      "name": "Bracciale sottile",
+      "category": "accessory",
+      "color_name": "Argento",
+      "color_hex": "#C9CCD1",
+      "pattern": "plain",
+      "material": "",
+      "formality": 3,
+      "warmth": "light",
+      "occasions": [
+        "casual",
+        "date"
+      ],
+      "confidence": "unsure",
+      "owned_match": ""
+    }
+  ],
+  "detected_occasion": "casual",
+  "rating": {
+    "verdict": "Camicia bianca con jeans chiari",
+    "colors": "strong",
+    "coherence": "good",
+    "occasion_match": "good",
+    "colors_why": "Bianco e azzurro formano una coppia calma ed estiva.",
+    "coherence_why": "Le maniche arrotolate stanno bene con i jeans e la camicia mantiene l’insieme curato.",
+    "occasion_why": "Ideale per tutti i giorni e il weekend; in ufficio pantaloni più scuri sarebbero più sobri.",
+    "confidence": "high",
+    "summary": "Camicia bianca e jeans chiari danno un’aria fresca e pulita. Con scarpe più scure o pantaloni eleganti va bene anche in ufficio."
+  },
+  "strengths": [
+    "Bianco e azzurro stanno bene con quasi tutto.",
+    "Le maniche arrotolate sono rilassate ma non trascurate.",
+    "Pochi capi in tinta unita, facili da riabbinare."
+  ],
+  "improvements": [
+    {
+      "tip": "Per l’ufficio cambia i jeans con pantaloni eleganti.",
+      "swap_from": "Jeans chiari aderenti",
+      "swap_to": "Pantaloni pied-de-poule grigi"
+    },
+    {
+      "tip": "Un tocco caldo al collo dà colore a questo outfit chiaro.",
+      "swap_from": "",
+      "swap_to": "Sciarpa senape"
+    }
+  ],
+  "pairings": [
+    {
+      "owned_piece": "Pantaloni pied-de-poule grigi",
+      "idea": "Con la camicia e i mocassini marroni: curato per l’ufficio."
+    },
+    {
+      "owned_piece": "Maglione grosso color crema",
+      "idea": "Sopra la camicia con il colletto fuori: caldo nei giorni freschi."
+    },
+    {
+      "owned_piece": "Sneaker bianche",
+      "idea": "Con i jeans chiari per il weekend."
+    }
+  ],
+  "care_tip": "Lava i jeans chiari al rovescio e a freddo, così il colore dura di più.",
+  "note": "",
+  "buy_check": {
+    "verdict": "not_asked",
+    "combines_with": [],
+    "similar_owned": [],
+    "why": ""
+  },
+  "answer": ""
+}

@@ -45,10 +45,24 @@ enum WearMath {
         return max(needed - wears, 0)
     }
 
-    /// Preis aus einer Eingabe wie "49,90" oder "120 €".
+    /// Preis aus einer Eingabe wie "49,90", "120 €", "1.299" oder "1.299,00".
+    /// Stehen Punkt und Komma darin, trennt das hintere die Cent. Steht nur eines darin und folgen genau drei Ziffern,
+    /// ist es ein Tausenderzeichen.
     static func parsePrice(_ text: String) -> Double? {
-        let cleaned = text.replacingOccurrences(of: ",", with: ".").filter { $0.isNumber || $0 == "." }
-        guard let value = Double(cleaned), value > 0 else { return nil }
+        let digits = text.compactMap { character -> Character? in
+            if character == "." || character == "," { return character }
+            return character.wholeNumberValue.flatMap { (0...9).contains($0) ? Character(String($0)) : nil }
+        }
+        var clean = String(digits).trimmingCharacters(in: CharacterSet(charactersIn: ".,"))
+        let marks = clean.filter { $0 == "." || $0 == "," }
+        if let last = clean.lastIndex(where: { $0 == "." || $0 == "," }) {
+            let tail = String(clean[clean.index(after: last)...])
+            let head = clean[..<last].filter { $0 != "." && $0 != "," }
+            let mixed = Set(marks).count == 2
+            let isThousands = !mixed && (marks.count > 1 || (tail.count == 3 && head != "0"))
+            clean = isThousands ? head + tail : head + "." + tail
+        }
+        guard let value = Double(clean), value > 0 else { return nil }
         return value
     }
 
@@ -78,6 +92,15 @@ enum ColorHarmony {
         }
         if hue < 0 { hue += 360 }
         return HSB(hue: hue, saturation: maxV == 0 ? 0 : delta / maxV, brightness: maxV)
+    }
+
+    /// Wie hell eine Farbe wirkt (0 schwarz bis 1 weiß).
+    static func luminance(hex: String) -> Double {
+        var text = hex.trimmingCharacters(in: .whitespaces)
+        if text.hasPrefix("#") { text.removeFirst() }
+        guard text.count == 6, let value = UInt32(text, radix: 16) else { return 0.5 }
+        let r = Double((value >> 16) & 0xFF) / 255, g = Double((value >> 8) & 0xFF) / 255, b = Double(value & 0xFF) / 255
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b
     }
 
     /// Schwarz, Weiß, Grau, Marine, Beige, Camel: passen zu fast allem.
@@ -116,11 +139,15 @@ enum OutfitPlanner {
     static func suggest(from all: [PlannerPiece], occasion: Occasion, weather: Weather,
                         now: Date = .now, limit: Int = 3) -> [OutfitSuggestion] {
         let pieces = all.filter { allowed($0, weather: weather) }
-        let tops = pieces.filter { $0.category == .top }
-        let bottoms = pieces.filter { $0.category == .bottom }
-        let dresses = pieces.filter { $0.category == .dress }
-        let shoes = pieces.filter { $0.category == .shoes }
-        let outers = weather == .cold ? pieces.filter { $0.category == .outerwear } : []
+        // Bei vollem Schrank zählt je Art nur die beste Auswahl, sonst entstünden Zehntausende Kombis.
+        func best(_ category: GarmentCategory, _ count: Int) -> [PlannerPiece] {
+            shortlist(pieces.filter { $0.category == category }, count: count, occasion: occasion, weather: weather, now: now)
+        }
+        let tops = best(.top, 12)
+        let bottoms = best(.bottom, 10)
+        let dresses = best(.dress, 6)
+        let shoes = best(.shoes, 6)
+        let outers = weather == .cold ? best(.outerwear, 4) : []
 
         var bases: [[PlannerPiece]] = dresses.map { [$0] }
         for top in tops { for bottom in bottoms { bases.append([top, bottom]) } }
@@ -153,6 +180,13 @@ enum OutfitPlanner {
             chosen.append(candidate)
         }
         return chosen
+    }
+
+    /// Die `count` Teile, die einzeln am besten zu Anlass, Wetter und Abwechslung passen.
+    static func shortlist(_ pieces: [PlannerPiece], count: Int, occasion: Occasion, weather: Weather, now: Date) -> [PlannerPiece] {
+        guard pieces.count > count else { return pieces }
+        let rated = pieces.map { ($0, rate([$0], occasion: occasion, weather: weather, now: now).score) }
+        return rated.sorted { $0.1 == $1.1 ? $0.0.id.uuidString < $1.0.id.uuidString : $0.1 > $1.1 }.prefix(count).map(\.0)
     }
 
     static func allowed(_ piece: PlannerPiece, weather: Weather) -> Bool {
@@ -196,7 +230,7 @@ enum OutfitPlanner {
         if colors >= 0.85 { reasons.append(.colors) }
         if occasionFit >= 0.75 && formality >= 0.75 { reasons.append(.occasion) }
         if sleepers > 0 { reasons.append(.sleeper) } else if rested > 0 { reasons.append(.rested) }
-        if weather == .cold && combo.contains(where: { $0.category == .outerwear }) { reasons.append(.weather) }
+        if weather == .cold && combo.contains(where: { $0.category == .outerwear && $0.warmth == .warm }) { reasons.append(.weather) }
         // Jeder Vorschlag nennt mindestens einen ehrlichen Grund.
         if reasons.isEmpty {
             if formality >= 0.75 { reasons.append(.formality) }
@@ -226,7 +260,8 @@ enum OutfitPlanner {
                             weather: Weather, now: Date = .now, limit: Int = 4) -> [OutfitSuggestion] {
         guard let old = suggestion.pieces.first(where: { $0.id == id }) else { return [] }
         let inCombo = Set(suggestion.pieces.map(\.id))
-        let options = all.filter { $0.category == old.category && !inCombo.contains($0.id) && allowed($0, weather: weather) }
+        let fitting = all.filter { $0.category == old.category && !inCombo.contains($0.id) && allowed($0, weather: weather) }
+        let options = shortlist(fitting, count: 40, occasion: occasion, weather: weather, now: now)
         let rated = options.map { piece -> OutfitSuggestion in
             let combo = suggestion.pieces.map { $0.id == id ? piece : $0 }
             var next = rate(combo, occasion: occasion, weather: weather, now: now)
@@ -275,17 +310,22 @@ enum ClosetExport {
         var needsCheck = false
     }
 
-    static func csv(_ rows: [Row]) -> String {
+    /// `decimal`: Kommazeichen des Geräts, damit Excel und Numbers die Beträge als Zahl lesen.
+    static func csv(_ rows: [Row], decimal: String = ".") -> String {
+        func amount(_ value: Double) -> String {
+            String(format: "%.2f", value).replacingOccurrences(of: ".", with: decimal)
+        }
         func cell(_ text: String) -> String {
-            let clean = text.replacingOccurrences(of: "\"", with: "\"\"")
+            let line = text.components(separatedBy: .newlines).joined(separator: " ")
+            let clean = line.replacingOccurrences(of: "\"", with: "\"\"")
             return clean.contains(";") || clean.contains("\"") ? "\"\(clean)\"" : clean
         }
         let formatter = ISO8601DateFormatter()
         formatter.formatOptions = [.withFullDate]
         var lines = [T("export.header")]
         for row in rows {
-            let price = row.price.map { String(format: "%.2f", $0) } ?? ""
-            let cpw = WearMath.costPerWear(price: row.price, wears: row.wears).map { String(format: "%.2f", $0) } ?? ""
+            let price = row.price.map(amount) ?? ""
+            let cpw = WearMath.costPerWear(price: row.price, wears: row.wears).map(amount) ?? ""
             let last = row.lastWorn.map { formatter.string(from: $0) } ?? ""
             lines.append([cell(row.name), cell(row.category), cell(row.color), price, "\(row.wears)", cpw, last,
                           row.needsCheck ? T("export.check.open") : T("export.check.ok")].joined(separator: ";"))
@@ -355,9 +395,11 @@ enum TripPlanner {
         }
         var packed: [PlannerPiece] = []
         var chosen: [OutfitSuggestion] = []
+        var ready: [Occasion: [OutfitSuggestion]] = [:]
         for day in 0..<max(days, 0) {
             let occasion = wanted[day % wanted.count]
-            let options = OutfitPlanner.suggest(from: fresh, occasion: occasion, weather: weather, limit: 8)
+            let options = ready[occasion] ?? OutfitPlanner.suggest(from: fresh, occasion: occasion, weather: weather, limit: 12)
+            ready[occasion] = options
             guard !options.isEmpty else { break }
             let previousMains = Set((chosen.last?.pieces ?? []).filter { [.top, .dress].contains($0.category) }.map(\.id))
             let packedIDs = Set(packed.map(\.id))
@@ -372,5 +414,145 @@ enum TripPlanner {
         let reuse = Double(s.pieces.filter { packed.contains($0.id) }.count) / Double(max(s.pieces.count, 1))
         let repeatsTop = s.pieces.contains { previousMains.contains($0.id) }
         return s.score + 0.2 * reuse - (repeatsTop ? 0.35 : 0)
+    }
+}
+
+/// Woche füllen: nur offene Tage bekommen eine Kombi, Geplantes bleibt. Dasselbe Hauptteil steht nie an zwei Tagen
+/// hintereinander, solange der Schrank etwas anderes hergibt.
+enum WeekPlanner {
+    /// `taken`: schon geplante Teile je Tag (0 = heute). Ergebnis: neue Kombis für die offenen Tage.
+    static func fill(from all: [PlannerPiece], occasions: [Occasion], taken: [Int: [UUID]], weather: Weather,
+                     now: Date = .now) -> [Int: [UUID]] {
+        var plan = taken.filter { !$0.value.isEmpty }
+        var result: [Int: [UUID]] = [:]
+        let mains = Set(all.filter { OutfitPlanner.isMain($0) }.map(\.id))
+        for (day, occasion) in occasions.enumerated() where plan[day] == nil {
+            let options = OutfitPlanner.suggest(from: all, occasion: occasion, weather: weather, now: now, limit: 12)
+            let neighbours = Set((plan[day - 1] ?? []) + (plan[day + 1] ?? [])).intersection(mains)
+            var uses: [UUID: Int] = [:]
+            for id in plan.values.joined() where mains.contains(id) { uses[id, default: 0] += 1 }
+            func value(_ option: OutfitSuggestion) -> Double {
+                let ids = option.pieces.map(\.id)
+                let next = Double(ids.filter(neighbours.contains).count)
+                let again = Double(ids.reduce(0) { $0 + (uses[$1] ?? 0) })
+                return option.score - 0.4 * next - 0.12 * again
+            }
+            guard let best = options.max(by: { value($0) < value($1) }) else { continue }
+            let ids = best.pieces.map(\.id)
+            plan[day] = ids
+            result[day] = ids
+        }
+        return result
+    }
+}
+
+/// Liste auf „Heute“: zuerst was heute schon eingetragen ist, dann das Geplante, dann eigene Kombis und Vorschläge.
+enum TodayList {
+    static func make(from all: [PlannerPiece], worn: [UUID], planned: [UUID], own: [[UUID]], occasion: Occasion,
+                     weather: Weather, now: Date = .now) -> [OutfitSuggestion] {
+        var list: [OutfitSuggestion] = []
+        func append(_ item: OutfitSuggestion?) {
+            guard let item else { return }
+            let ids = Set(item.pieces.map(\.id))
+            guard !list.contains(where: { Set($0.pieces.map(\.id)) == ids }) else { return }
+            list.append(item)
+        }
+        if worn.count >= 2 { append(plain(worn, from: all, occasion: occasion, weather: weather, now: now)) }
+        if !planned.isEmpty { append(plain(planned, from: all, occasion: occasion, weather: weather, now: now)) }
+        var ownCount = 0
+        for ids in own where ownCount < 2 {
+            guard let item = OutfitPlanner.own(ids, from: all, occasion: occasion, weather: weather, now: now),
+                  fits(item, occasion: occasion, weather: weather, now: now) else { continue }
+            append(item)
+            ownCount += 1
+        }
+        for item in OutfitPlanner.suggest(from: all, occasion: occasion, weather: weather, now: now) { append(item) }
+        return list
+    }
+
+    private static func plain(_ ids: [UUID], from all: [PlannerPiece], occasion: Occasion, weather: Weather, now: Date) -> OutfitSuggestion? {
+        let pieces = ids.compactMap { id in all.first { $0.id == id } }
+        guard !pieces.isEmpty, pieces.count == ids.count else { return nil }
+        return OutfitPlanner.rate(pieces, occasion: occasion, weather: weather, now: now)
+    }
+
+    /// Eine eigene Kombi erscheint nur, wenn sie zum Wetter und zum Anlass passt und nicht gerade erst getragen wurde.
+    static func fits(_ item: OutfitSuggestion, occasion: Occasion, weather: Weather, now: Date) -> Bool {
+        guard item.pieces.allSatisfy({ OutfitPlanner.allowed($0, weather: weather) }) else { return false }
+        guard !item.pieces.contains(where: { OutfitPlanner.isMain($0) && OutfitPlanner.recentlyWorn($0, now: now) }) else { return false }
+        let tagged = item.pieces.filter { !$0.occasions.isEmpty }
+        return tagged.isEmpty || tagged.contains { $0.occasions.contains(occasion) }
+    }
+}
+
+/// Kauf-Check auf dem iPhone: vergleicht das fotografierte Teil mit jedem Teil im Schrank und zählt die Kombis, die
+/// damit neu möglich werden. Das macht keine andere App der Familie: Farbsaison berät zur Farbe, Haarbild zum Haar.
+struct ClosetMatch: Equatable {
+    enum Verdict: Equatable { case worthIt, similarOwned, fewMatches, tooFewPieces }
+
+    let verdict: Verdict
+    /// Sehr ähnliche eigene Teile, das ähnlichste zuerst.
+    let similar: [UUID]
+    /// Eigene Teile, die dazu passen, das beste zuerst.
+    let combines: [UUID]
+    /// Neue Kombis aus Oberteil und Unterteil (oder Kleid), bei denen Farben und Schick-Stufe stimmen.
+    let newOutfits: Int
+
+    static func check(_ item: PlannerPiece, closet: [PlannerPiece]) -> ClosetMatch {
+        let others = closet.filter { $0.id != item.id }
+        let similar = others
+            .filter { $0.category == item.category }
+            .compactMap { piece -> (UUID, Double)? in
+                guard let distance = colorDistance(piece.hex, item.hex), distance < 0.2,
+                      abs(piece.formality - item.formality) <= 1, piece.warmth == item.warmth else { return nil }
+                return (piece.id, distance)
+            }
+            .sorted { $0.1 < $1.1 }
+            .map(\.0)
+        let fitting = others.filter { partner($0.category, of: item.category) && goes([item, $0]) }
+        let outfits = countOutfits(with: item, from: fitting)
+        let verdict: Verdict
+        if others.count < 5 { verdict = .tooFewPieces }
+        else if !similar.isEmpty { verdict = .similarOwned }
+        else if outfits >= 3 || (outfits == 0 && fitting.count >= 5) { verdict = .worthIt }
+        else { verdict = .fewMatches }
+        return ClosetMatch(verdict: verdict, similar: similar, combines: fitting.map(\.id), newOutfits: outfits)
+    }
+
+    private static func partner(_ other: GarmentCategory, of category: GarmentCategory) -> Bool {
+        if other == category { return false }
+        if category == .dress { return other != .top && other != .bottom }
+        if category == .top || category == .bottom { return other != .dress }
+        return true
+    }
+
+    /// Farben passen, die Schick-Stufen liegen höchstens zwei auseinander, und nichts ist zugleich leicht und warm.
+    static func goes(_ pieces: [PlannerPiece]) -> Bool {
+        let formality = pieces.map(\.formality)
+        guard (formality.max() ?? 3) - (formality.min() ?? 3) <= 2 else { return false }
+        let mains = pieces.filter { OutfitPlanner.isMain($0) }.map(\.warmth.value)
+        if let high = mains.max(), let low = mains.min(), high - low > 0.5 { return false }
+        return ColorHarmony.score(pieces.map(\.hex)) >= 0.8
+    }
+
+    private static func countOutfits(with item: PlannerPiece, from fitting: [PlannerPiece]) -> Int {
+        let tops = fitting.filter { $0.category == .top }, bottoms = fitting.filter { $0.category == .bottom }
+        let dresses = fitting.filter { $0.category == .dress }
+        switch item.category {
+        case .top: return bottoms.count
+        case .bottom: return tops.count
+        case .dress: return max(fitting.filter { $0.category == .shoes }.count, 1)
+        default:
+            var count = dresses.count
+            for top in tops { for bottom in bottoms where goes([item, top, bottom]) { count += 1 } }
+            return count
+        }
+    }
+
+    /// Abstand zweier Farben (0 gleich, etwa 1,7 schwarz zu weiß).
+    static func colorDistance(_ a: String, _ b: String) -> Double? {
+        guard let x = SeriesColor.rgb(a), let y = SeriesColor.rgb(b) else { return nil }
+        let red = x.0 - y.0, green = x.1 - y.1, blue = x.2 - y.2
+        return (red * red + green * green + blue * blue).squareRoot()
     }
 }

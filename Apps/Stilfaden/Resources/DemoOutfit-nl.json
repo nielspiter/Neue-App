@@ -1,0 +1,106 @@
+{
+  "is_clothing": true,
+  "items": [
+    {
+      "name": "Witte oxfordblouse",
+      "category": "top",
+      "color_name": "Wit",
+      "color_hex": "#F4F1EA",
+      "pattern": "plain",
+      "material": "Katoen",
+      "formality": 3,
+      "warmth": "light",
+      "occasions": [
+        "work",
+        "casual",
+        "date"
+      ],
+      "confidence": "sure",
+      "owned_match": "Witte oxfordblouse"
+    },
+    {
+      "name": "Lichte skinny jeans",
+      "category": "bottom",
+      "color_name": "Lichtblauw",
+      "color_hex": "#8EAACB",
+      "pattern": "plain",
+      "material": "Denim",
+      "formality": 2,
+      "warmth": "medium",
+      "occasions": [
+        "casual",
+        "outdoor"
+      ],
+      "confidence": "sure",
+      "owned_match": "Lichte skinny jeans"
+    },
+    {
+      "name": "Fijne armband",
+      "category": "accessory",
+      "color_name": "Zilver",
+      "color_hex": "#C9CCD1",
+      "pattern": "plain",
+      "material": "",
+      "formality": 3,
+      "warmth": "light",
+      "occasions": [
+        "casual",
+        "date"
+      ],
+      "confidence": "unsure",
+      "owned_match": ""
+    }
+  ],
+  "detected_occasion": "casual",
+  "rating": {
+    "verdict": "Witte blouse met lichte jeans",
+    "colors": "strong",
+    "coherence": "good",
+    "occasion_match": "good",
+    "colors_why": "Wit en lichtblauw vormen een rustig, zomers paar.",
+    "coherence_why": "De opgerolde mouwen passen bij de jeans, terwijl de blouse het geheel verzorgd houdt.",
+    "occasion_why": "Ideaal voor alledag en het weekend; op kantoor is een donkerdere broek rustiger.",
+    "confidence": "high",
+    "summary": "Witte blouse en lichte jeans ogen fris en helder. Met donkerdere schoenen of een nette broek kan het zo naar kantoor."
+  },
+  "strengths": [
+    "Wit en lichtblauw passen bij bijna alles.",
+    "De opgerolde mouwen ogen ontspannen maar niet slordig.",
+    "Weinig, effen stukken die makkelijk te combineren zijn."
+  ],
+  "improvements": [
+    {
+      "tip": "Wissel de jeans voor kantoor in voor een nette broek.",
+      "swap_from": "Lichte skinny jeans",
+      "swap_to": "Grijze pied-de-poulebroek"
+    },
+    {
+      "tip": "Een warm accent bij de hals geeft kleur aan de lichte outfit.",
+      "swap_from": "",
+      "swap_to": "Mosterdgele sjaal"
+    }
+  ],
+  "pairings": [
+    {
+      "owned_piece": "Grijze pied-de-poulebroek",
+      "idea": "Met de blouse en bruine loafers: netjes voor kantoor."
+    },
+    {
+      "owned_piece": "Crèmekleurige grove trui",
+      "idea": "Over de blouse met de kraag eruit: warm op koele dagen."
+    },
+    {
+      "owned_piece": "Witte sneakers",
+      "idea": "Bij de lichte jeans voor het weekend."
+    }
+  ],
+  "care_tip": "Was lichte jeans binnenstebuiten en koud, dan blijft de kleur langer mooi.",
+  "note": "",
+  "buy_check": {
+    "verdict": "not_asked",
+    "combines_with": [],
+    "similar_owned": [],
+    "why": ""
+  },
+  "answer": ""
+}

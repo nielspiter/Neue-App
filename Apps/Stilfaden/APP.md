@@ -12,51 +12,56 @@ Fehlkäufe machen wollen.
 | Proxy-ID | `outfit` (`proxy/src/recipes/outfit.ts`) |
 | Abos | `stilfaden.premium.yearly` (Vorschlag 29,99 €, 7 Tage gratis), `stilfaden.premium.monthly` (5,99 €); kein Wochenabo |
 | Gratis | 3 Checks (Outfit oder Einzelteil) |
-| Aufbau | Leiste mit großem Mittelknopf, Fragebogen mit Abschnitten und mittig, Zeilen-Antworten, Fragen → Plan → App (Bezahlseite erst nach den Gratis-Checks, Messlatte A1), Bezahlseite „Spotlight“, Analyse mit Ringen, Kamera ohne Rahmen, Fahrplan als Karten, Karten mit Schatten, Knöpfe als Kapsel einfarbig, getönter Hintergrund, Serifenschrift halbfett |
-| Farben | Pflaume `#712D61`, Safran `#D99A2B` |
-| Bildsprache | Nähte (gestrichelte Linien), Stoff-Farbtupfer, Bewertung als Faden mit Knoten |
+| Aufbau | iPhone-Leiste mit vier Seiten (Heute, Schrank, Bilanz, Profil), Aufnahme über das Plus oben, Fragebogen mit Balken und Zeilen-Antworten, ruhige Bezahlseite erst nach den Gratis-Checks |
+| Farben | Weiß, Tinte `#1A1A1A` für Knöpfe und Text; Rot `#D92B2B` nur für den Faden |
+| Schrift | Systemschrift, keine Serifen |
+| Bildsprache | Die eigenen Kleidungsstücke, freigestellt auf Weiß; ohne Foto ein gezeichneter Schnitt in der Farbe des Teils. Der rote Faden wird mit jedem Tragen länger |
+| Sprachen | DE, EN, FR, ES, IT, PT, NL, PL; umschaltbar unter Profil |
+
+Werkzeuge: `tools/texte.txt` (alle Texte) und `tools/beispiel.json` (Beispiel-Ergebnis) von Hand ändern, dann
+`python3 tools/texte.py`. App-Symbol: `python3 tools/icon.py`.
 
 ## Eigener Nutzen
-- **Outfit-Rückmeldung (ohne Note):** drei „Fäden“ Farben, Stimmigkeit, Anlass mit je einer Stufe (sehr stimmig /
-  passt / ausbaufähig) und einem „weil …“. Was schon passt, kleine
-  Tausch-Vorschläge („statt Sneaker → Braune Loafer“), Pflege-Tipp. Zusatzfoto für die Schuhe.
-- **Kleiderschrank aus Fotos:** erkannte Teile (Kategorie, Farbe, Material, wie schick, wie warm, Anlässe) wandern mit
-  einem Tipp in den Schrank. Einzelteile lassen sich auch allein fotografieren (Zusatzfoto: Etikett).
-- **Kombis aus vorhandenen Teilen:** Die KI bekommt die Liste der eigenen Teile und kombiniert nur damit.
-  Zusätzlich rechnet die App selbst (ohne Internet) jeden Morgen drei Vorschläge aus.
-- **„Heute anziehen“ nach Anlass:** Anlass (Alltag, Arbeit, Verabredung, Sport, Feier, Draußen) und Wetter (kalt,
-  mild, warm) wählen. Der Planer achtet auf Farb-Harmonie, wie schick, Wärme, nicht zweimal hintereinander dasselbe,
-  und weckt bevorzugt „Schläfer“ (90 Tage nicht getragen). Fehlt etwas, steht es als Lücke da, nie als Kauftipp. „Trage ich heute“ zählt die Teile mit.
-- **Kosten pro Tragen:** Kaufpreis eintragen, die App rechnet Kosten pro Tragen, das 30-mal-Ziel und „noch N-mal
-  tragen bis höchstens 2 € pro Tragen“. Bilanz mit Schrankwert, Anteil genutzter Teile, Schläfern und Lieblingen.
-- Jedes erkannte Teil mit Sicherheitsstufe; schon bekannte Teile erkennt die KI wieder und zählt sie nur als getragen.
-- Erkannte Teile im Ergebnis korrigieren (Name, Art, Farbe, Material, „nicht im Bild“) und dasselbe Foto neu auswerten lassen; zählt nicht als neuer Check (höchstens 2-mal je Foto).
-- Teile ohne Foto eintragen (kostet keinen Check), Doppelte zusammenlegen.
-- Sicherung als Datei und Einlesen auf einem neuen iPhone (frei).
-- Schrank jederzeit als Tabelle teilen (frei, auch ohne Abo).
-- Fahrplan (erster Look, Schrank füllen, erste Kombi, Preise, Schläfer wecken, 7 Tage Serie), acht Abzeichen,
-  Morgen-Erinnerung um 7:15.
+- **Jeden Morgen drei Kombis aus dem eigenen Schrank**, auf dem iPhone berechnet, nach Anlass, Wetter, Farbe, Wärme und
+  dem, was lange hängt. Einzelne Teile tauschen, eigene Kombis bauen, für morgen vormerken.
+- **Tragen zählt:** „Trage ich heute“ zählt je Teil höchstens einmal am Tag und lässt sich zurücknehmen. Daraus
+  entstehen Kosten pro Tragen, Lieblinge, lange nicht Getragenes, Monatskalender und der Faden.
+- **Woche und Reise planen** nur mit vorhandenen Teilen; die Packliste bleibt gespeichert.
+- **Schrank füllen:** Outfit-Foto (Teile werden erkannt), Serie fotografieren (nur auf dem iPhone), Fotos wählen,
+  übliche Teile antippen oder ohne Foto eintragen. Doppelte zusammenlegen.
+- **Outfit-Rückmeldung ohne Note** zu Farben, Zusammenspiel und Anlass, mit Begründung; Teile korrigieren, nachfragen.
+- **Vor dem Kauf:** Das Foto im Laden wird mit dem ganzen Schrank verglichen (Ähnliches, passende Teile, neue Kombis).
+  Den Vergleich rechnet das iPhone (`ClosetMatch`), die KI erkennt nur das Teil.
+- Sicherung als Datei und Tabelle sind frei.
+
+## Abstand zu den Nachbar-Apps
+| App | Frage | Gegenstand | Wie oft |
+|---|---|---|---|
+| Farbsaison | Welche Farben stehen mir? | Selfie, Farbtyp | selten |
+| Haarbild | Wie verändert sich mein Haar? | Kopfhaut, Dichte | alle paar Wochen |
+| **Stilfaden** | Was ziehe ich heute aus meinem Schrank an? | eigene Kleidung | täglich |
+
+Stilfaden bestimmt keinen Farbtyp, wertet kein Selfie aus und sagt nichts über Haut oder Haar. Zu Wiederwert: Stilfaden hilft beim
+Behalten und Tragen, nicht beim Verkaufen.
 
 ## Besonderheiten
 - **Nur Kleidung, nie der Körper:** Die KI-Anleitung verbietet jede Aussage über Körper, Gewicht, Figur, Gesicht oder
   Aussehen. Hinweis darauf im Plan und unter jedem Ergebnis. Daher kein Mindestalter nötig.
-- Abgrenzung zu Wiederwert: Stilfaden hilft beim **Behalten und Tragen**, nicht beim Verkaufen. Keine Preise,
-  keine Marktplätze, keine Inseratstexte.
 - Keine Kaufempfehlungen für Marken oder Läden.
-- Alles bleibt auf dem iPhone (Schrank, Looks, Fotos, Preise).
+- Gespeichert wird nur auf dem iPhone. Was zur Auswertung gesendet wird, steht im Datenblatt.
 
 ## Offene Punkte
 - Name „Stilfaden“ auf Marken und App-Store-Verfügbarkeit prüfen (Niels).
 - Name und Anschrift in `docs/stilfaden/privacy.html` und Support-Adresse in `support.html` eintragen (Niels).
-- Das Beispiel-Ergebnis (Demo-Modus) ist auf Deutsch.
-- Beispiel-Schrank für Bildschirmfotos: vier Teile mit freien Fotos (CC0, ohne Gesicht und Marke) in `Resources/Demo/`, zugeschnitten; Herkunft in `qa/beispielfotos/Stilfaden/LIZENZEN.md`.
-- Später möglich: Wetter automatisch über WeatherKit, Teile aus einem Outfit-Foto einzeln ausschneiden.
+- Vermittler neu veröffentlichen, sonst antwortet die KI auf Niederländisch und Polnisch womöglich in einer anderen Sprache.
+- Stand 25.12.2026 noch nie übersetzt: Bau, Tests und Fotos in der CI stehen aus.
+- Beispiel-Schrank für Bildschirmfotos: Teile mit freien, freigestellten Fotos in `Resources/Demo/`, der Rest als gezeichneter Schnitt; Herkunft in `qa/beispielfotos/Stilfaden/LIZENZEN.md`.
+- Später möglich: Wetter automatisch über WeatherKit.
 
 ## Wünsche an den Kern
 - Soll-Konzept und Punktzahl: `SOLL.md`.
 - `ScanFlowView`: Ergebnis-Ansicht erfährt nicht, mit welchem Modus der Ablauf gestartet wurde; die App merkt sich den
   Modus selbst (`scanMode` in `RootView`).
-- `Chip`/`InfoPill` als auswählbare Variante (gewählt/nicht gewählt) für Filter; die App nutzt eigene `TagLabel`.
 
 ## Datenblatt (Messlatte 3.0, Stand 2026-11-28, Code-Stand nach A11)
 Gespeichert wird nur auf dem iPhone (Schrank, Looks, Fotos, Preise, Trage-Tage). Zur Auswertung verlässt nur das hier
@@ -68,29 +73,16 @@ Empfänger: Vermittler (Cloudflare Worker, speichert nichts) und von dort der KI
 | images | 1 bis 2 Fotos, verkleinert als JPEG neu erzeugt (keine Orts- und Kameradaten) | jede Auswertung | Kleidung erkennen |
 | app, locale, region | „outfit“, Sprache, Ländercode | jede Auswertung | Rezept und Sprache |
 | X-Device-Id | zufällige Kennung dieser Installation | jede Auswertung | Missbrauchsschutz im Vermittler |
+| services | KI-Dienst, dem zugestimmt wurde | sobald eine Zustimmung gespeichert ist | nur dieser Dienst darf antworten |
 | mode, occasion, weather | Outfit oder Teil, gewählter Anlass, Wetter-Stufe | jede Auswertung | Rückmeldung zum Anlass |
 | style, colors, goal | Antworten aus dem Fragebogen | jede Auswertung | Tipps passend zum Stil |
 | wardrobe | Namen der eigenen Teile, höchstens 290 Zeichen, keine Preise, keine Fotos | wenn der Schrank Teile hat | Wiedererkennen und Kombis nur aus Vorhandenem |
 | description | freiwilliger eigener Satz | nur wenn eingetragen | Zusatzwissen |
 | corrections | Korrekturen an erkannten Teilen | nur bei „Neu auswerten“ | A11 |
 | question, previous | eigene Nachfrage (höchstens 280 Zeichen) und Kurzfassung des ersten Ergebnisses | nur bei „Nachfragen“ | Nachfragen zum Ergebnis |
-| mode = buy | Kauf-Check statt Outfit-Rückmeldung | nur beim Kauf-Check | Abgleich mit dem Schrank |
+| mode = buy | Kauf-Check statt Outfit-Rückmeldung | nur beim Kauf-Check | Teil erkennen; der Vergleich mit dem ganzen Schrank läuft auf dem iPhone |
 
 Nicht gesendet: Preise, Trage-Zählungen, Verlauf, Fotos aus dem Schrank, eigene Kombis, Wochenplan, Alter, Körperangaben.
 „Serie fotografieren“ sendet nichts: Freistellen und Farbe laufen auf dem iPhone. Abfang-Test: `Tests/DataSheetTests.swift`. Urteilsfärbend wäre am
 ehesten `goal` („wohler fühlen“, „schicker wirken“); es steuert nur die Tipps, das Rezept bewertet Stufen nach Kleidung,
 Anlass und Wetter. Am gebauten Stand noch zu prüfen (Test-Strang): kein Aufruf vor oder nach abgelehnter Zustimmung.
-
-## Familien-Baustein (Stilfaden ist Champion der Familie mit Farbsaison, Stand 2026-11-28)
-Was später als gemeinsamer Baustein herausgelöst werden soll (erst nach Wiederwert, Rotstift, GainPlate; Kern-Strang entscheidet):
-- **Schrank** (`Garment`, `ClosetView`, `StarterPicker`, `Backup.swift`, `ClosetExport`): Teile mit Kategorie, Farbe,
-  Preis, Trage-Zählung; Sicherung als Datei mit Fotos; Tabelle teilen. Für Farbsaison: Teile nach Farbtyp markieren.
-- **Verlauf und Kalender** (`WearEvent`, `WearCalendar`, `WearMonthCard`, `PlanStore`): getragene Tage, Monatsansicht,
-  für morgen vormerken. Reine Rechnungen ohne SwiftData, getestet.
-- **Nachfragen und Korrigieren** (`FollowUpSection`, `CorrectPiecesView`, `Corrections`): Folgefrage und neu auswerten mit
-  demselben Foto, ohne Check zu verbrauchen. Braucht im Rezept nur die Felder `question`, `previous`, `corrections`, `answer`.
-- Schnittstellen sind schon getrennt: Rechnungen in `Planner.swift`/`Corrections.swift` ohne Ansicht, Ansichten bekommen
-  Daten und Rückrufe übergeben.
-
-Offen aus der Wiederwert-Prüfung: Beispiel-Einträge mit echten, selbst erzeugten Fotos statt Farbtupfern (für die
-Bildschirmfotos). Der schwebende Kamera-Knopf doppelt den Hauptknopf nicht mehr (Karte „Outfit checken“ auf „Heute“ entfernt).

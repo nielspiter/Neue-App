@@ -1,0 +1,359 @@
+import XCTest
+import UIKit
+import SwiftData
+import PhotoCore
+@testable import Stilfaden
+
+/// Tragen, Planen, Kauf-Check, Sprachen und Bilder (Runde Dezember 2026).
+@MainActor
+final class RundeTests: XCTestCase {
+    private let day: TimeInterval = 86_400
+    private var savedLanguage: String?
+
+    override func setUp() async throws {
+        savedLanguage = UserDefaults.standard.string(forKey: AppLang.key)
+    }
+
+    override func tearDown() async throws {
+        if let savedLanguage { UserDefaults.standard.set(savedLanguage, forKey: AppLang.key) }
+        else { UserDefaults.standard.removeObject(forKey: AppLang.key) }
+    }
+
+    private func piece(_ category: GarmentCategory, _ hex: String = "#F4F2EE", formality: Int = 3, warmth: Warmth = .medium,
+                       occasions: Set<Occasion> = [], worn: Double? = 10) -> PlannerPiece {
+        PlannerPiece(id: UUID(), category: category, hex: hex, formality: formality, warmth: warmth, occasions: occasions,
+                     wearCount: 3, lastWorn: worn.map { Date().addingTimeInterval(-$0 * day) }, addedAt: Date().addingTimeInterval(-200 * day))
+    }
+
+    private func store(_ name: String) throws -> UserDefaults {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "stilfaden.tests." + name))
+        defaults.removePersistentDomain(forName: "stilfaden.tests." + name)
+        return defaults
+    }
+
+    private func container() throws -> ModelContainer {
+        try ModelContainer(for: Garment.self, Look.self, WearEvent.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+    }
+
+    private func badges() -> BadgeStore { BadgeStore(badges: [], storageKey: "stilfaden.tests.badges") }
+
+    private func garment(_ name: String, _ category: GarmentCategory = .top) -> Garment {
+        Garment(name: name, category: category, colorName: "Weiß", colorHex: "#F4F2EE")
+    }
+
+    // MARK: Tragen
+
+    func testWearCountsOncePerDayAndUndoRestores() throws {
+        let box = try container()
+        let context = box.mainContext
+        let shirt = garment("Hemd"), jeans = garment("Jeans", .bottom)
+        let before = Date().addingTimeInterval(-20 * day)
+        shirt.wearCount = 4
+        shirt.lastWorn = before
+        context.insert(shirt)
+        context.insert(jeans)
+        Wardrobe.wear([shirt, jeans], occasion: .work, context: context, badges: badges())
+        Wardrobe.wear([shirt], occasion: .casual, context: context, badges: badges())
+        XCTAssertEqual(shirt.wearCount, 5, "zweimal am selben Tag ist ein Tragetag")
+        let events = try context.fetch(FetchDescriptor<WearEvent>())
+        XCTAssertEqual(events.count, 2)
+        let first = try XCTUnwrap(events.first { $0.garmentIDs.count == 2 })
+        Wardrobe.undo(first, context: context)
+        XCTAssertEqual(shirt.wearCount, 5, "das Hemd steht heute noch in einem anderen Eintrag")
+        XCTAssertEqual(jeans.wearCount, 0)
+        XCTAssertNil(jeans.lastWorn)
+        let second = try XCTUnwrap(try context.fetch(FetchDescriptor<WearEvent>()).first)
+        Wardrobe.undo(second, context: context)
+        XCTAssertEqual(shirt.wearCount, 4)
+        XCTAssertEqual(try XCTUnwrap(shirt.lastWorn).timeIntervalSince1970, before.timeIntervalSince1970, accuracy: 0.01)
+    }
+
+    func testMergeCountsSharedDaysOnce() throws {
+        let box = try container()
+        let context = box.mainContext
+        let defaults = try store("merge")
+        let keep = garment("Jeans", .bottom), double = garment("Blaue Jeans", .bottom), shirt = garment("Hemd")
+        for item in [keep, double, shirt] { context.insert(item) }
+        keep.wearCount = 3
+        double.wearCount = 2
+        double.price = 80
+        context.insert(WearEvent(occasion: .casual, garmentIDs: [keep.uid]))
+        context.insert(WearEvent(occasion: .casual, garmentIDs: [double.uid, shirt.uid]))
+        PlanStore.set([double.uid, shirt.uid], for: .now, defaults: defaults)
+        OwnOutfits.add([double.uid, shirt.uid], defaults: defaults)
+        let old = double.uid
+        Wardrobe.merge(double, into: keep, context: context, defaults: defaults)
+        XCTAssertEqual(keep.wearCount, 4, "3 + 2, ein gemeinsamer Tag nur einmal")
+        XCTAssertEqual(keep.price, 80)
+        XCTAssertEqual(PlanStore.ids(for: .now, defaults: defaults), [keep.uid, shirt.uid])
+        XCTAssertEqual(OwnOutfits.all(defaults: defaults).first?.pieceIDs, [keep.uid, shirt.uid])
+        XCTAssertFalse(try context.fetch(FetchDescriptor<WearEvent>()).contains { $0.garmentIDs.contains(old) })
+    }
+
+    func testRemoveCleansPlansAndOutfits() throws {
+        let box = try container()
+        let context = box.mainContext
+        let defaults = try store("remove")
+        let shirt = garment("Hemd"), jeans = garment("Jeans", .bottom), shoes = garment("Schuhe", .shoes)
+        for item in [shirt, jeans, shoes] { context.insert(item) }
+        PlanStore.set([shirt.uid, jeans.uid], for: .now, defaults: defaults)
+        OwnOutfits.add([shirt.uid, jeans.uid], defaults: defaults)
+        OwnOutfits.add([shirt.uid, jeans.uid, shoes.uid], defaults: defaults)
+        Wardrobe.remove(shirt, context: context, defaults: defaults)
+        XCTAssertTrue(PlanStore.ids(for: .now, defaults: defaults).isEmpty)
+        XCTAssertEqual(OwnOutfits.all(defaults: defaults).map(\.pieceIDs), [[jeans.uid, shoes.uid]])
+    }
+
+    func testClearSettingsRemovesOnlyOwnKeys() throws {
+        let defaults = try store("clear")
+        defaults.set("x", forKey: "stilfaden.trip.packed")
+        defaults.set("fr", forKey: AppLang.key)
+        Wardrobe.clearSettings(defaults)
+        XCTAssertNil(defaults.string(forKey: "stilfaden.trip.packed"))
+        XCTAssertEqual(defaults.string(forKey: AppLang.key), "fr", "die Sprache bleibt")
+    }
+
+    func testFreeName() {
+        XCTAssertEqual(Wardrobe.freeName("Weißes T-Shirt", taken: []), "Weißes T-Shirt")
+        XCTAssertEqual(Wardrobe.freeName("Weißes T-Shirt", taken: ["weißes t-shirt", "Weißes T-Shirt 2"]), "Weißes T-Shirt 3")
+    }
+
+    // MARK: Planen
+
+    func testPricesAsPeopleTypeThem() {
+        XCTAssertEqual(WearMath.parsePrice("1.299"), 1299)
+        XCTAssertEqual(WearMath.parsePrice("1.299,50"), 1299.5)
+        XCTAssertEqual(WearMath.parsePrice("1,299.50"), 1299.5)
+        XCTAssertEqual(WearMath.parsePrice("49.9"), 49.9)
+        XCTAssertNil(WearMath.parsePrice("-"))
+    }
+
+    func testPlannerStaysFastWithAFullCloset() {
+        var pieces: [PlannerPiece] = []
+        for index in 0..<60 {
+            let shade = String(format: "#%02X6080", index * 4)
+            pieces += [piece(.top, shade), piece(.bottom, shade), piece(.shoes, shade), piece(.outerwear, shade, warmth: .warm)]
+        }
+        let start = Date()
+        XCTAssertEqual(OutfitPlanner.suggest(from: pieces, occasion: .work, weather: .cold).count, 3)
+        XCTAssertLessThan(Date().timeIntervalSince(start), 5)
+    }
+
+    func testWeekKeepsPlansAndAvoidsRepeats() {
+        let tops = [piece(.top, "#F4F2EE"), piece(.top, "#1F2A44"), piece(.top, "#8E8E93")]
+        let bottoms = [piece(.bottom, "#1B1B1D"), piece(.bottom, "#D8C3A5")]
+        let fixed = [tops[0].id, bottoms[0].id]
+        let result = WeekPlanner.fill(from: tops + bottoms, occasions: Array(repeating: .casual, count: 7), taken: [2: fixed], weather: .mild)
+        XCTAssertEqual(Set(result.keys), [0, 1, 3, 4, 5, 6], "der geplante Tag bleibt")
+        var week = result
+        week[2] = fixed
+        let topIDs = Set(tops.map(\.id))
+        for index in 0..<6 {
+            let today = Set(week[index] ?? []).intersection(topIDs), next = Set(week[index + 1] ?? []).intersection(topIDs)
+            XCTAssertTrue(today.isDisjoint(with: next), "Tag \(index) und \(index + 1) mit demselben Oberteil")
+        }
+    }
+
+    func testTodayListOrderAndOwnOutfits() {
+        let shirt = piece(.top, "#F4F2EE", occasions: [.work]), jeans = piece(.bottom, "#1F2A44"), shoes = piece(.shoes, "#5A3A25")
+        let sport = piece(.top, "#2F6FD1", formality: 1, occasions: [.sport])
+        let all = [shirt, jeans, shoes, sport]
+        let worn = [sport.id, jeans.id], planned = [shirt.id, jeans.id, shoes.id]
+        let list = TodayList.make(from: all, worn: worn, planned: planned, own: [], occasion: .work, weather: .mild)
+        XCTAssertEqual(Set(list[0].pieces.map(\.id)), Set(worn))
+        XCTAssertEqual(Set(list[1].pieces.map(\.id)), Set(planned))
+        XCTAssertEqual(Set(list.map { Set($0.pieces.map(\.id)) }).count, list.count, "nichts doppelt")
+        let coat = piece(.outerwear, "#3A3B3F", warmth: .warm)
+        let own = TodayList.make(from: all + [coat], worn: [], planned: [], own: [[shirt.id, coat.id]], occasion: .work, weather: .warm)
+        XCTAssertFalse(own.contains(where: \.isOwn), "Mantel bei Wärme: die eigene Kombi wartet")
+    }
+
+    func testPlanStorePurgeAndWeekdays() throws {
+        let defaults = try store("purge")
+        let old = Date(timeIntervalSince1970: 1_800_000_000), later = old.addingTimeInterval(3 * day)
+        PlanStore.set([UUID()], for: old, defaults: defaults)
+        PlanStore.set([UUID()], for: later, defaults: defaults)
+        PlanStore.purge(before: old.addingTimeInterval(day), defaults: defaults)
+        XCTAssertTrue(PlanStore.ids(for: old, defaults: defaults).isEmpty)
+        XCTAssertFalse(PlanStore.ids(for: later, defaults: defaults).isEmpty)
+        // Der Anlass hängt am Wochentag: eine Woche später gilt derselbe.
+        WeekOccasions.save([.casual, .work, .work, .work, .work, .date, .outdoor], defaults: defaults)
+        XCTAssertEqual(WeekOccasions.occasion(on: old, defaults: defaults), WeekOccasions.occasion(on: old.addingTimeInterval(7 * day), defaults: defaults))
+    }
+
+    // MARK: Vor dem Kauf
+
+    func testClosetMatch() {
+        let tops = [piece(.top, "#F4F2EE"), piece(.top, "#8E8E93"), piece(.top, "#1F2A44")]
+        let shoes = piece(.shoes, "#5A3A25"), bag = piece(.bag, "#1B1B1D")
+        let closet = tops + [shoes, bag]
+        let trousers = piece(.bottom, "#1B1B1D")
+        let good = ClosetMatch.check(trousers, closet: closet)
+        XCTAssertEqual(good.verdict, .worthIt)
+        XCTAssertEqual(good.newOutfits, 3)
+        XCTAssertTrue(good.similar.isEmpty)
+        let double = ClosetMatch.check(trousers, closet: closet + [piece(.bottom, "#1D1D20")])
+        XCTAssertEqual(double.verdict, .similarOwned)
+        XCTAssertEqual(double.similar.count, 1)
+        XCTAssertEqual(ClosetMatch.check(trousers, closet: tops).verdict, .tooFewPieces)
+        let gala = ClosetMatch.check(piece(.bottom, "#E02020", formality: 5), closet: [piece(.top, "#20E020", formality: 1), piece(.top, formality: 1),
+                                                                                 piece(.top, formality: 1), shoes, bag, piece(.top, formality: 2)])
+        XCTAssertEqual(gala.verdict, .fewMatches)
+        XCTAssertEqual(gala.newOutfits, 0)
+    }
+
+    // MARK: Ergebnis speichern
+
+    func testSavePlanLeavesOutUnsureAndKnown() throws {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "DemoOutfit", withExtension: "json"))
+        let items = try JSONDecoder().decode(OutfitAnalysis.self, from: Data(contentsOf: url)).items
+        XCTAssertEqual(SavePlan.preselected(items, known: [true, false, false], isPiece: false), [0, 1], "das unsichere Armband bleibt offen")
+        XCTAssertEqual(SavePlan.preselected(items, known: [true, false, false], isPiece: true), [1], "Einzelteil: Bekanntes nicht noch einmal")
+    }
+
+    func testBackupRestoresLooksAndKnowsSeconds() throws {
+        let date = Date(timeIntervalSince1970: 1_700_000_000.4)
+        XCTAssertTrue(ClosetBackup.isKnown(date, among: [Date(timeIntervalSince1970: 1_700_000_000)]))
+        XCTAssertFalse(ClosetBackup.isKnown(date, among: [Date(timeIntervalSince1970: 1_700_000_060)]))
+        let box = try container()
+        let context = box.mainContext
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "DemoOutfit", withExtension: "json"))
+        let analysis = try Data(contentsOf: url)
+        var backup = ClosetBackup(createdAt: date, pieces: [], worn: [.init(date: date, occasion: "work", garmentIDs: UUID().uuidString)])
+        backup.looks = [.init(date: date, occasion: "work", isPiece: false, analysis: analysis, photo: nil)]
+        let read = try ClosetBackup.decode(ClosetBackup.encoder().encode(backup))
+        XCTAssertEqual(ClosetBackup.restore(read, context: context), 0)
+        XCTAssertEqual(ClosetBackup.restore(read, context: context), 0)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<Look>()), 1, "zweimal eingelesen, nur einmal da")
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<WearEvent>()), 1)
+    }
+
+    func testCSVKeepsLinesTogetherAndUsesLocalDecimals() {
+        let row = ClosetExport.Row(name: "Hemd\nweiß", category: "Oberteil", color: "Weiß", price: 40, wears: 8, lastWorn: nil)
+        let lines = ClosetExport.csv([row], decimal: ",").components(separatedBy: "\n")
+        XCTAssertEqual(lines.count, 2)
+        XCTAssertTrue(lines[1].hasPrefix("Hemd weiß;Oberteil;Weiß;40,00;8;5,00;"))
+    }
+
+    // MARK: Bilanz und Uhrzeit
+
+    func testBalanceMath() throws {
+        XCTAssertEqual(BalanceMath.used([piece(.top, worn: 3), piece(.top, worn: 120), piece(.top, worn: nil)]), 1)
+        XCTAssertEqual(try XCTUnwrap(BalanceMath.averageCost([(60, 10), (40, 10), (nil, 50), (99, 0)])), 5, accuracy: 0.001)
+        XCTAssertNil(BalanceMath.averageCost([(nil, 5)]))
+        XCTAssertEqual(BalanceMath.threadLength(58, most: 58), 1)
+        XCTAssertEqual(BalanceMath.threadLength(29, most: 58), 0.5)
+        XCTAssertGreaterThan(BalanceMath.threadLength(0, most: 58), 0)
+    }
+
+    func testReminderTimeRoundTrip() {
+        XCTAssertEqual(ProfileView.minutes(ProfileView.time(7 * 60 + 15)), 435)
+        XCTAssertEqual(ProfileView.minutes(ProfileView.time(0)), 0)
+    }
+
+    // MARK: Bilder
+
+    func testEveryCutDraws() {
+        for cut in GarmentCut.allCases {
+            let pattern = cut.pattern
+            XCTAssertFalse(pattern.body.isEmpty, cut.rawValue)
+            let area = CGRect(origin: .zero, size: pattern.size).insetBy(dx: -6, dy: -6)
+            XCTAssertTrue(area.contains(pattern.body.boundingRect), "\(cut.rawValue) ragt über seine Fläche")
+        }
+        XCTAssertTrue(GarmentCut.parse("").isEmpty)
+    }
+
+    func testStageSlots() {
+        for count in 1...StagePlan.maxPieces {
+            let slots = StagePlan.slots(count)
+            XCTAssertEqual(slots.count, count)
+            XCTAssertEqual(StagePlan.thread(slots).count, count + 2)
+            for slot in slots {
+                XCTAssertTrue(CGRect(x: 0, y: 0, width: 1, height: 1).contains(slot.frame), "\(count) Teile")
+                XCTAssertLessThanOrEqual(slot.label.maxX, 1)
+            }
+        }
+    }
+
+    func testAverageColorIgnoresTransparentGround() throws {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = false
+        let image = UIGraphicsImageRenderer(size: CGSize(width: 100, height: 100), format: format).image { context in
+            UIColor(red: 1, green: 0, blue: 0, alpha: 1).setFill()
+            context.fill(CGRect(x: 40, y: 0, width: 60, height: 100))
+        }
+        let hex = try XCTUnwrap(SeriesColor.averageHex(of: image))
+        let color = try XCTUnwrap(SeriesColor.rgb(hex))
+        XCTAssertGreaterThan(color.0, 0.9)
+        XCTAssertLessThan(color.1, 0.15)
+        XCTAssertTrue(PhotoCache.isCutout(image))
+    }
+
+    // MARK: Sprachen
+
+    private func table(_ code: String) throws -> [String: String] {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "Localizable", withExtension: "strings", subdirectory: nil, localization: code), code)
+        let plist = try PropertyListSerialization.propertyList(from: Data(contentsOf: url), format: nil)
+        return try XCTUnwrap(plist as? [String: String])
+    }
+
+    func testAllLanguagesHaveAllTexts() throws {
+        let german = try table("de")
+        XCTAssertGreaterThan(german.count, 400)
+        for code in AppLang.codes {
+            let texts = try table(code)
+            XCTAssertEqual(Set(texts.keys), Set(german.keys), code)
+            for piece in StarterPiece.all {
+                XCTAssertNotNil(texts[piece.key], "\(code) \(piece.key)")
+                XCTAssertNotNil(texts[piece.colorKey], "\(code) \(piece.colorKey)")
+            }
+        }
+    }
+
+    func testLanguageChoiceAndSingular() {
+        UserDefaults.standard.set("fr", forKey: AppLang.key)
+        XCTAssertEqual(AppLang.current, "fr")
+        XCTAssertEqual(T("tab.today"), "Aujourd’hui")
+        XCTAssertEqual(T("closet.count", 1), "1 vêtement")
+        XCTAssertEqual(T("closet.count", 3), "3 vêtements")
+        UserDefaults.standard.set("pl", forKey: AppLang.key)
+        XCTAssertEqual(T("tab.today"), "Dziś")
+        XCTAssertEqual(AppLang.codes.count, 8)
+    }
+
+    /// Das Beispiel nennt in jeder Sprache genau die Namen aus dem Beispiel-Schrank, sonst stimmen die Bildschirmfotos nicht.
+    func testDemoResultMatchesClosetInEveryLanguage() throws {
+        for code in AppLang.codes {
+            UserDefaults.standard.set(code, forKey: AppLang.key)
+            let data = try XCTUnwrap(Wardrobe.demoAnalysis(), code)
+            let demo = try JSONDecoder().decode(OutfitAnalysis.self, from: data)
+            XCTAssertEqual(demo.items[0].ownedMatch, T("demo.blouse"), code)
+            XCTAssertEqual(demo.items[1].ownedMatch, T("demo.lightjeans"), code)
+            XCTAssertEqual(demo.improvements[0].swapTo, T("demo.houndstooth"), code)
+        }
+    }
+
+    func testCutsMatchNamesInEveryLanguage() throws {
+        let expected: [(String, GarmentCategory, GarmentCut)] = [
+            ("demo.blouse", .top, .shirt), ("demo.sage", .top, .knit), ("demo.sneakers", .shoes, .sneaker),
+            ("demo.loafers", .shoes, .loafer), ("demo.scarf", .accessory, .scarf), ("demo.lightjeans", .bottom, .trousers),
+            ("starter.white.tee", .top, .tee), ("starter.shirt", .top, .shirt), ("starter.knit", .top, .knit),
+            ("starter.leather.shoes", .shoes, .loafer), ("starter.sneakers", .shoes, .sneaker)
+        ]
+        for code in AppLang.codes {
+            let texts = try table(code)
+            for (key, category, cut) in expected {
+                let name = try XCTUnwrap(texts[key])
+                XCTAssertEqual(GarmentCut.best(category: category, name: name, warmth: .medium, formality: 3), cut, "\(code): \(name)")
+            }
+        }
+    }
+
+    func testStyleAnswersReadBack() {
+        let answers = OnboardingAnswers(values: ["style": "minimal", "occasions": "work,date"])
+        XCTAssertEqual(StyleAnswers.summary(answers), T("q.style.minimal"))
+        XCTAssertEqual(StyleAnswers.titles("occasions", answers), [T("occ.work"), T("occ.date")])
+        XCTAssertEqual(StyleAnswers.summary(OnboardingAnswers()), T("me.style.none"))
+    }
+}

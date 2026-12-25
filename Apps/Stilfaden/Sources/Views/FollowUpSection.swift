@@ -1,10 +1,10 @@
 import SwiftUI
 import PhotoCore
 
-/// Nachfragen zum Ergebnis mit demselben Foto, wie in einem Chat, aber mit einem Tipper und mit dem eigenen Schrank im Blick.
+/// Nachfragen zum Ergebnis mit demselben Foto: ein Tipp genügt.
 struct FollowUpSection: View {
-    @Environment(\.theme) private var theme
     struct Exchange: Identifiable { let id = UUID(); let question: String; let answer: String }
+    struct FollowUpError: Error { let message: String }
 
     let isPiece: Bool
     let questionsLeft: Int
@@ -15,69 +15,64 @@ struct FollowUpSection: View {
     @State private var busy = false
     @State private var problem: String?
 
-    struct FollowUpError: Error { let message: String }
-
     private var presets: [String] {
-        isPiece
-            ? [T("ask.piece.1"), T("ask.piece.2"), T("ask.piece.3")]
-            : [T("ask.outfit.1"), T("ask.outfit.2"), T("ask.outfit.3")]
+        isPiece ? [T("ask.piece.1"), T("ask.piece.2"), T("ask.piece.3")] : [T("ask.outfit.1"), T("ask.outfit.2"), T("ask.outfit.3")]
     }
 
+    private var clean: String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            SectionHeader(T("ask.title"))
+        VStack(alignment: .leading, spacing: 0) {
+            SectionTitle(T("ask.title")).padding(.bottom, 4)
             ForEach(exchanges) { item in
-                Card(padding: 14) {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Label(item.question, systemImage: "questionmark.bubble").font(theme.font(.subheadline, weight: .semibold))
-                        Text(item.answer).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(item.question).font(Face.strong).foregroundStyle(Tone.ink)
+                    Text(item.answer).font(Face.body).foregroundStyle(Tone.muted)
                 }
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.vertical, 12).overlay(alignment: .bottom) { Hairline() }
             }
             if questionsLeft > 0 {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 8) {
-                        ForEach(presets, id: \.self) { preset in
-                            Button { send(preset) } label: { TagLabel(text: preset, systemImage: "sparkles") }
-                                .buttonStyle(.plain)
-                                .disabled(busy)
-                        }
-                    }
+                ForEach(presets.filter { preset in !exchanges.contains { $0.question == preset } }, id: \.self) { preset in
+                    Button { send(preset) } label: { TapRow(title: preset) }.buttonStyle(.plain).disabled(busy)
                 }
-                HStack(spacing: 8) {
-                    TextField(T("ask.placeholder"), text: $text, axis: .vertical)
-                        .lineLimit(1...3)
-                        .padding(10)
-                        .background(Color.secondary.opacity(0.08), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                HStack(alignment: .bottom, spacing: 8) {
+                    TextField(T("ask.placeholder"), text: $text, axis: .vertical).lineLimit(1...4).font(Face.body)
+                        .padding(.horizontal, 16).padding(.vertical, 12).frame(minHeight: 48)
+                        .background(Tone.soft, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                     Button { send(text) } label: {
-                        if busy { ProgressView() } else { Image(systemName: "arrow.up.circle.fill").font(.title2) }
+                        Group {
+                            if busy { ProgressView().tint(Tone.ink) } else { Image(systemName: "arrow.up").font(.system(size: 17, weight: .semibold)) }
+                        }
+                        .foregroundStyle(clean.isEmpty ? Tone.muted : Tone.onInk)
+                        .frame(width: 48, height: 48)
+                        .background(clean.isEmpty || busy ? Tone.soft : Tone.ink, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                     }
-                    .foregroundStyle(theme.accent)
-                    .disabled(busy || text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    .buttonStyle(.plain)
+                    .disabled(busy || clean.isEmpty)
                     .accessibilityLabel(T("ask.send"))
                 }
-                Text(T("ask.footer", questionsLeft)).font(theme.font(.caption)).foregroundStyle(.secondary)
-            } else {
-                Text(T("ask.none.left")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                .padding(.top, 14)
             }
-            if let problem {
-                Label(problem, systemImage: "exclamationmark.triangle").font(theme.font(.footnote)).foregroundStyle(.orange)
-            }
+            Text(problem ?? (questionsLeft > 0 ? T("ask.footer", questionsLeft) : T("ask.none.left")))
+                .font(Face.small).foregroundStyle(problem == nil ? Tone.muted : Tone.warn)
+                .fixedSize(horizontal: false, vertical: true).padding(.top, 10)
         }
     }
 
     private func send(_ raw: String) {
         let question = String(raw.trimmingCharacters(in: .whitespacesAndNewlines).prefix(280))
         guard !question.isEmpty, !busy else { return }
+        Keyboard.hide()
         busy = true
         problem = nil
-        Task {
+        Task { @MainActor in
             let result = await ask(question)
             busy = false
             switch result {
             case .success(let answer):
-                withAnimation(.spring) { exchanges.append(Exchange(question: question, answer: answer)) }
+                withAnimation(.snappy) { exchanges.append(Exchange(question: question, answer: answer)) }
                 text = ""
             case .failure(let error):
                 problem = error.message

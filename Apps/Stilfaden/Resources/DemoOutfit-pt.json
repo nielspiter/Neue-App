@@ -1,0 +1,106 @@
+{
+  "is_clothing": true,
+  "items": [
+    {
+      "name": "Camisa Oxford branca",
+      "category": "top",
+      "color_name": "Branco",
+      "color_hex": "#F4F1EA",
+      "pattern": "plain",
+      "material": "Algodão",
+      "formality": 3,
+      "warmth": "light",
+      "occasions": [
+        "work",
+        "casual",
+        "date"
+      ],
+      "confidence": "sure",
+      "owned_match": "Camisa Oxford branca"
+    },
+    {
+      "name": "Calças de ganga claras justas",
+      "category": "bottom",
+      "color_name": "Azul-claro",
+      "color_hex": "#8EAACB",
+      "pattern": "plain",
+      "material": "Ganga",
+      "formality": 2,
+      "warmth": "medium",
+      "occasions": [
+        "casual",
+        "outdoor"
+      ],
+      "confidence": "sure",
+      "owned_match": "Calças de ganga claras justas"
+    },
+    {
+      "name": "Pulseira fina",
+      "category": "accessory",
+      "color_name": "Prateado",
+      "color_hex": "#C9CCD1",
+      "pattern": "plain",
+      "material": "",
+      "formality": 3,
+      "warmth": "light",
+      "occasions": [
+        "casual",
+        "date"
+      ],
+      "confidence": "unsure",
+      "owned_match": ""
+    }
+  ],
+  "detected_occasion": "casual",
+  "rating": {
+    "verdict": "Camisa branca com calças de ganga claras",
+    "colors": "strong",
+    "coherence": "good",
+    "occasion_match": "good",
+    "colors_why": "O branco e o azul-claro formam um par calmo e estival.",
+    "coherence_why": "As mangas arregaçadas combinam com as calças e a camisa mantém o conjunto cuidado.",
+    "occasion_why": "Ideal para o dia a dia e o fim de semana; no escritório, umas calças mais escuras seriam mais sóbrias.",
+    "confidence": "high",
+    "summary": "A camisa branca e as calças claras têm um ar fresco e limpo. Com sapatos mais escuros ou calças clássicas, serve para o escritório."
+  },
+  "strengths": [
+    "O branco e o azul-claro combinam com quase tudo.",
+    "As mangas arregaçadas dão um ar descontraído sem desleixo.",
+    "Poucas peças lisas, fáceis de voltar a combinar."
+  ],
+  "improvements": [
+    {
+      "tip": "Para o escritório, troque as calças de ganga por umas clássicas.",
+      "swap_from": "Calças de ganga claras justas",
+      "swap_to": "Calças cinzentas pied-de-poule"
+    },
+    {
+      "tip": "Um toque quente ao pescoço dá cor a este look claro.",
+      "swap_from": "",
+      "swap_to": "Cachecol mostarda"
+    }
+  ],
+  "pairings": [
+    {
+      "owned_piece": "Calças cinzentas pied-de-poule",
+      "idea": "Com a camisa e mocassins castanhos: cuidado para o escritório."
+    },
+    {
+      "owned_piece": "Camisola grossa creme",
+      "idea": "Por cima da camisa, com a gola de fora: quente em dias frescos."
+    },
+    {
+      "owned_piece": "Ténis brancos",
+      "idea": "Com as calças claras para o fim de semana."
+    }
+  ],
+  "care_tip": "Lave as calças claras do avesso e a frio para a cor durar mais.",
+  "note": "",
+  "buy_check": {
+    "verdict": "not_asked",
+    "combines_with": [],
+    "similar_owned": [],
+    "why": ""
+  },
+  "answer": ""
+}
