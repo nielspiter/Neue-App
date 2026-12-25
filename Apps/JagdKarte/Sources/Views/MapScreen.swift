@@ -51,9 +51,10 @@ struct MapScreen: View {
 
     @AppStorage("map.kind") private var kindRaw = MapKind.standard.rawValue
     @AppStorage("map.facilities") private var showFacilities = true
-    // Abschüsse und Sichtungen nur auf Wunsch oder beim Hineinzoomen.
+    // Abschüsse nur auf Wunsch oder beim Hineinzoomen.
     @AppStorage("map.harvests.on") private var showHarvests = false
-    @AppStorage("map.sightings.on") private var showSightings = false
+    /// Eigene Sichtungen als Trittsiegel: Sie zeigen, welches Wild wo steht und ob der Geruch dorthin zieht. Abschaltbar unter „Ebenen“.
+    @AppStorage("map.sightings.on") private var showSightings = true
     @AppStorage("map.revier") private var revierRaw = ""
 
     @State private var position: MapCameraPosition = .automatic
@@ -256,9 +257,10 @@ struct MapScreen: View {
                     }
                 }
                 if showSightings || near {
-                    ForEach(sightings) { s in
+                    ForEach(sightings.filter { near || drawn.traces[$0.id] != nil }) { s in
                         Annotation(s.species.title, coordinate: s.coord.clCoordinate) {
-                            EntryDot(color: AppRecipe.card, symbol: "eye", foreground: AppRecipe.ink, size: 20)
+                            SightingTrace(species: s.species, day: s.date)
+                                .offset(x: drawn.traces[s.id]?.x ?? 0, y: drawn.traces[s.id]?.y ?? 0)
                         }
                         .annotationTitles(.hidden)
                     }
@@ -406,24 +408,26 @@ struct MapScreen: View {
         return fit == .unknown ? lineColor : AppRecipe.flagColor(fit)
     }
 
-    /// Was die Karte für die Zeichen ausrechnet: Namen, Fahnen und kleine Verschiebungen dicht stehender Zeichen.
+    /// Was die Karte für die Zeichen ausrechnet: Namen, Fahnen, kleine Verschiebungen dicht stehender Zeichen und welche Sichtungen Platz haben.
     private struct Marks {
         var names: [UUID: NameLayout.Spot] = [:]
         var plumes: [UUID: CGVector] = [:]
         var shifts: [UUID: CGPoint] = [:]
+        var traces: [UUID: CGPoint] = [:]
     }
 
     /// Jeder Sitz trägt seine Fahne; nur der, von dem unten die Rede ist, die volle und den Ring. Neben ihm treten die übrigen zurück.
     private func pin(_ f: Facility, day: WindTimeline, chosen: UUID?, marks: Marks) -> FacilityPin {
         let plume: ScentPlumeView? = marks.plumes[f.id].map { plumeView(f, $0, isQuiet: chosen != nil && f.id != chosen) }
-        return FacilityPin(facility: f, wind: slot?.direction, outlook: day.outlook(good: f.goodWinds), isChosen: f.id == chosen, isQuiet: chosen != nil && f.id != chosen, name: marks.names[f.id],
-                           plume: plume, shift: marks.shifts[f.id] ?? .zero)
+        return FacilityPin(facility: f, wind: slot?.direction, outlook: day.outlook(good: f.goodWinds), isChosen: f.id == chosen,
+                           name: marks.names[f.id], plume: plume, shift: marks.shifts[f.id] ?? .zero)
     }
 
     private func plumeView(_ f: Facility, _ reach: CGVector, isQuiet: Bool) -> ScentPlumeView {
         let color = scentColor(f, slot?.direction), isDrawn = kind == .standard
-        // Auf dem Luftbild bleiben alle Fahnen kräftig, sonst gehen sie im Wald unter.
-        return ScentPlumeView(reach: reach, color: color, threadColor: isDrawn ? color.opacity(0.85) : .white.opacity(0.9), strength: isQuiet && isDrawn ? 0.55 : 1)
+        // Auf dem Luftbild bleiben alle Fahnen kräftig, sonst gehen sie im Wald unter; nachts treten sie darum auch weniger zurück.
+        let quiet = scheme == .dark ? 0.8 : 0.55
+        return ScentPlumeView(reach: reach, color: color, threadColor: isDrawn ? color.opacity(0.85) : .white.opacity(0.9), strength: isQuiet && isDrawn ? quiet : 1)
     }
 
     /// Wie weit und wohin die Fahne eines Sitzes auf dem Bildschirm reicht. Gemessen wird nur der Abstand zweier Punkte, ein Versatz der Karte hebt sich auf.
@@ -436,14 +440,15 @@ struct MapScreen: View {
 
     /// Fahnen und Beschriftungen dort, wo sie nichts verdecken und nicht auf der Grenze stehen. Hat ein Name keinen Platz, bleibt das Zeichen antippbar.
     private func marks(_ proxy: MapProxy, chosen: UUID?, day: WindTimeline) -> Marks {
-        guard showFacilities, !drawing, mapSize.width > 0, span < 0.2 else { return Marks() }
+        guard !drawing, mapSize.width > 0, span < 0.2 else { return Marks() }
+        guard showFacilities else { return Marks(traces: traces(proxy, around: [])) }
         var result = Marks(), items: [NameLayout.Item] = [], short: [UUID: CGSize] = [:], reaches: [UUID: CGVector] = [:]
         // Der gewählte Sitz zuerst: Sein Name bekommt den besten Platz.
         for f in facilities.filter({ $0.id == chosen }) + facilities.filter({ $0.id != chosen }) {
             guard let p = proxy.convert(f.coord.clCoordinate, to: .named(Self.space)) else { continue }
-            let isSeat = f.kind.isSeat, isChosen = f.id == chosen, isQuiet = chosen != nil && !isChosen
+            let isSeat = f.kind.isSeat, isChosen = f.id == chosen
             let outlook = day.outlook(good: f.goodWinds)
-            let lines = FacilityPin.lines(f, outlook: outlook, wind: day.now?.direction, isChosen: isChosen, isQuiet: isQuiet, large: big)
+            let lines = FacilityPin.lines(f, outlook: outlook, wind: day.now?.direction, isChosen: isChosen, large: big)
             short[f.id] = FacilityPin.shortSize(lines, large: big)
             if isSeat { reaches[f.id] = plumeReach(f, from: p, proxy) }
             items.append(NameLayout.Item(id: f.id, isSeat: isSeat, point: p,
@@ -476,7 +481,24 @@ struct MapScreen: View {
         let open = CGRect(x: 8, y: top, width: mapSize.width - 16, height: max(mapSize.height - top - mapBottom - (big ? 44 : 0), 1))
         // Bei sehr großer Schrift steht nie ein Name auf der Grenze: Erst wird er kleiner, dann entfällt er; das Zeichen bleibt antippbar.
         result.names = NameLayout.spots(items, short: short, in: open, avoiding: borders, plumes: flags, strict: big)
+        let boxes: [CGRect] = items.flatMap { item -> [CGRect] in
+            let sign = CGRect(x: item.point.x - item.radius, y: item.point.y - item.radius, width: 2 * item.radius, height: 2 * item.radius)
+            guard let spot = result.names[item.id] else { return [sign] }
+            let size = spot.isShort ? short[item.id] ?? item.size : item.size
+            return [sign, CGRect(x: item.point.x + spot.offset.x - size.width / 2, y: item.point.y + spot.offset.y - size.height / 2,
+                                 width: size.width, height: size.height)]
+        }
+        result.traces = traces(proxy, around: boxes)
         return result
+    }
+
+    /// Welche Sichtungen in der Übersicht stehen und wie weit sie ausweichen. Bei sehr großer Schrift erst nach dem Hineinzoomen: Dort zählen die Namen.
+    private func traces(_ proxy: MapProxy, around boxes: [CGRect]) -> [UUID: CGPoint] {
+        guard showSightings || near, near || !big else { return [:] }
+        let places: [(id: UUID, point: CGPoint)] = sightings.prefix(300).compactMap { s in
+            proxy.convert(s.coord.clCoordinate, to: .named(Self.space)).map { (id: s.id, point: $0) }
+        }
+        return TraceLayout.offsets(places, around: boxes, gap: near ? 0 : TraceLayout.gap)
     }
 
     // MARK: Kopf
@@ -780,7 +802,7 @@ struct MapScreen: View {
         } else {
             VStack(spacing: 14) {
                 choice(chosen)
-                lightPart(day, chosen)
+                lightPart(day)
             }
             .padding(.horizontal, 20)
             .padding(.top, 14)
@@ -824,31 +846,18 @@ struct MapScreen: View {
     }
 
     /// Büchsenlicht: mit Vorhersage das maßstäbliche Band, sonst nur die Uhrzeit.
-    @ViewBuilder private func lightPart(_ day: WindTimeline, _ chosen: WindTimeline) -> some View {
+    @ViewBuilder private func lightPart(_ day: WindTimeline) -> some View {
         if let light {
             // Nur bis wann; wie lange noch, steht auf der Sitzseite und im Reiter „Ansitz“.
             VStack(alignment: .leading, spacing: 6) {
-                if day.hasForecast, case .until(let dusk) = light {
-                    // Beschriftet das dunkle Ende des Bands: Gelb ist Büchsenlicht, nicht die Eignung. Vorgelesen wird es mit dem Band.
-                    lightText(lightEnd(dusk, chosen), .trailing).accessibilityHidden(true)
-                } else {
-                    lightText(light.line, .leading)
-                }
+                Text(light.line).jk(15).monospacedDigit().foregroundStyle(AppRecipe.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    // Mit Vorhersage liest das Band darunter denselben Satz vor.
+                    .accessibilityHidden(day.hasForecast)
                 if day.hasForecast { LightBand(timeline: day, hour: $hour) }
             }
         }
-    }
-
-    private func lightText(_ text: String, _ side: Alignment) -> some View {
-        Text(text).jk(15).monospacedDigit().foregroundStyle(AppRecipe.muted)
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: side)
-    }
-
-    /// „Ende Büchsenlicht“, mit Uhrzeit nur, wenn sie nicht schon in der grünen Zeile darüber steht.
-    private func lightEnd(_ dusk: Date, _ chosen: WindTimeline) -> String {
-        let state = best.map { SeatText.lead(revierSeats, timeline: chosen, best: $0).state } ?? ""
-        return state.contains(dusk.clock) ? T("light.end") : T("light.end") + " " + dusk.clock
     }
 
     /// Es fehlt noch etwas: ein Satz und der Knopf dazu.

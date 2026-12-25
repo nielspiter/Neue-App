@@ -4,7 +4,8 @@ import StoreKit
 import PhotoCore
 import UniformTypeIdentifiers
 
-/// Profil „Ich“: das eigene Revier als Ausschnitt; an jedem Sitz steht, bei welchem Wind es dort Erfolg gab. Darunter drei Einstellungen.
+/// Profil „Ich“: je Revier ein großer Windkranz, der zeigt, bei welchem Wind es an einem Sitz Erfolg gab; Tippen zeigt den nächsten Sitz.
+/// Darunter drei Einstellungen.
 /// Eigene Seite statt `CoreSettingsView`, damit die Reviere vorne stehen.
 struct ProfileScreen: View {
     /// Unterseiten.
@@ -114,57 +115,42 @@ struct ProfileScreen: View {
         let wins: [[WindWin]] = seats.map { Tally.wins(entries, at: $0.id) }
         return VStack(alignment: .leading, spacing: 0) {
             nameMenu(r)
-            Button { focus.logPart = .harvests; open(r, "log") } label: {
-                VStack(alignment: .leading, spacing: 0) {
-                    RevierCutout(boundary: r.boundary, seats: seats.map { SeatMark($0) }, wins: wins)
+            if seats.isEmpty {
+                Button { openLog(r) } label: {
+                    RevierCutout(boundary: r.boundary)
                         .aspectRatio(326.0 / 322.0, contentMode: .fit)
                         .frame(maxWidth: 326)
                         .frame(maxWidth: .infinity)
-                    winWords(seats, wins, withoutWind: here.filter { $0.wind == nil }.count)
+                        .contentShape(Rectangle())
                 }
-                .contentShape(Rectangle())
+                .buttonStyle(.plain)
+                .accessibilityLabel(T("tab.log") + ", " + r.name)
+                emptyWins.padding(.top, 12)
+            } else {
+                SeatWins(seats: seats.map { SeatMark($0) }, wins: wins, boundary: r.boundary) { openLog(r) }
+                if wins.allSatisfy(\.isEmpty) { emptyWins.padding(.top, 12) }
             }
-            .buttonStyle(.plain)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(spoken(seats, wins))
-            .accessibilityAddTraits(.isButton)
+            let withoutWind = here.filter { $0.wind == nil }.count
+            if withoutWind > 0 {
+                Text(T("me.wins.noWind", withoutWind)).jk(13).foregroundStyle(AppRecipe.muted).fixedSize(horizontal: false, vertical: true).padding(.top, 6)
+            }
             MapCredit().padding(.top, 8)
         }
     }
 
-    /// Unter dem Revier: was die Punkte heißen. Ohne Erfolg mit Wind steht ehrlich da, dass noch nichts zu sehen ist.
-    @ViewBuilder private func winWords(_ seats: [Facility], _ wins: [[WindWin]], withoutWind: Int) -> some View {
+    /// Ohne Erfolg mit Wind steht ehrlich da, dass noch nichts zu sehen ist.
+    private var emptyWins: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(T("me.wins.title")).jk(17, .semibold).foregroundStyle(AppRecipe.ink)
-            if wins.allSatisfy(\.isEmpty) {
-                Text(T("me.wins.empty")).jk(15).foregroundStyle(AppRecipe.caption)
-            } else {
-                let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 18))
-                layout {
-                    legend(T("me.wins.dot")) { Circle().fill(AppRecipe.ink).frame(width: 11, height: 11) }
-                    legend(T("seat.goodWind")) { Rectangle().fill(AppRecipe.flagGood).frame(width: 18, height: 5) }
-                }
-                Text(T("me.wins.days")).jk(13).foregroundStyle(AppRecipe.caption)
-                // Bei sehr großer Schrift ist der Kranz klein: Dann steht jeder Sitz auch in Worten da.
-                if big {
-                    ForEach(Array(seats.enumerated()), id: \.element.id) { item in
-                        Text(item.element.name + ": " + Self.winLine(wins[item.offset])).jk(17).foregroundStyle(AppRecipe.ink)
-                    }
-                }
-            }
-            if withoutWind > 0 { Text(T("me.wins.noWind", withoutWind)).jk(13).foregroundStyle(AppRecipe.muted) }
+            Text(T("me.wins.empty")).jk(15).foregroundStyle(AppRecipe.caption)
         }
-        .multilineTextAlignment(.leading)
         .fixedSize(horizontal: false, vertical: true)
-        .padding(.top, 12)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func legend<Mark: View>(_ text: String, @ViewBuilder mark: () -> Mark) -> some View {
-        HStack(spacing: 7) {
-            mark()
-            Text(text).jk(15).foregroundStyle(AppRecipe.caption)
-        }
+    private func openLog(_ r: Revier) {
+        focus.logPart = .harvests
+        open(r, "log")
     }
 
     private func nameMenu(_ r: Revier) -> some View {
@@ -180,19 +166,6 @@ struct ProfileScreen: View {
             .frame(minHeight: 44)
             .contentShape(Rectangle())
         }
-    }
-
-    /// „W 2, S 1“ oder „noch kein Erfolg“
-    static func winLine(_ wins: [WindWin]) -> String {
-        wins.isEmpty ? T("me.wins.none") : wins.map { "\($0.wind.title)\u{00A0}\($0.days)" }.joined(separator: ", ")
-    }
-
-    /// Vorgelesen: jeder Sitz mit seinen Winden, ausgeschrieben.
-    private func spoken(_ seats: [Facility], _ wins: [[WindWin]]) -> String {
-        let each = zip(seats, wins).map { seat, wins -> String in
-            seat.name + ": " + (wins.isEmpty ? T("me.wins.none") : wins.map { "\($0.wind.longTitle) \($0.days)" }.joined(separator: ", "))
-        }
-        return ([T("me.wins.title")] + each).joined(separator: ". ")
     }
 
     private func open(_ r: Revier, _ tab: String) {
@@ -229,6 +202,128 @@ struct ProfileScreen: View {
     @ViewBuilder private func row(_ page: Page, _ title: String) -> some View {
         NavigationLink(value: page) { JKRow(title: title) }.buttonStyle(.plain)
         if page != .help { JKLine() }
+    }
+}
+
+/// Ein Sitz in einem großen Windkranz: grüner Bogen = guter Wind, schwarze Zahl = Tage mit Erfolg bei Wind aus dieser Richtung, darunter ein Satz dazu.
+/// Tippen auf den Kranz oder die Pfeile zeigt den nächsten Sitz, Tippen auf den Satz die Strecke.
+struct SeatWins: View {
+    let seats: [SeatMark]
+    /// In der Reihenfolge von `seats`.
+    let wins: [[WindWin]]
+    let boundary: [Coord]
+    let onLog: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
+    /// `nil` = noch nicht geblättert: der Sitz mit den meisten Erfolgstagen.
+    @State private var picked: Int?
+
+    private static let ring: CGFloat = 112
+    private var big: Bool { typeSize.isAccessibilitySize }
+    private var index: Int { picked.map { min($0, seats.count - 1) } ?? Self.first(wins) }
+
+    /// Der Sitz mit den meisten Erfolgstagen, bei Gleichstand der erste.
+    static func first(_ wins: [[WindWin]]) -> Int {
+        let days = wins.map { $0.reduce(0) { $0 + $1.days } }
+        return days.firstIndex(of: days.max() ?? 0) ?? 0
+    }
+
+    /// Der Sitz `step` weiter; nach dem letzten kommt wieder der erste.
+    static func next(_ index: Int, by step: Int, of count: Int) -> Int { count > 0 ? ((index + step) % count + count) % count : 0 }
+
+    /// Das Ergebnis in einem Satz. „Am häufigsten“ nur, wenn ein Wind wirklich vorn liegt; sonst alle Winde, bei denen es Erfolg gab.
+    static func sentence(_ wins: [WindWin]) -> String {
+        guard let top = wins.first else { return SeatText.capital(T("me.wins.none")) }
+        if wins.count > 1, wins[1].days < top.days { return T("me.wins.most", top.wind.longTitle) }
+        return T("me.wins.at", andList(wins.map(\.wind.longTitle)))
+    }
+
+    var body: some View {
+        if seats.indices.contains(index), wins.count == seats.count {
+            let seat = seats[index], won = wins[index]
+            VStack(spacing: 0) {
+                ringButton(seat, won)
+                HStack(spacing: 0) {
+                    arrow("chevron.left", -1)
+                    Text(seat.name).jk(24, .semibold).foregroundStyle(AppRecipe.ink)
+                        .lineLimit(big ? 2 : 1).minimumScaleFactor(0.6).multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                    arrow("chevron.right", 1)
+                }
+                .accessibilityHidden(true)
+                if wins.contains(where: { !$0.isEmpty }) {
+                    Button(action: onLog) {
+                        Text(Self.sentence(won)).jk(17).foregroundStyle(AppRecipe.ink)
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint(T("tab.log"))
+                }
+                legend
+            }
+        }
+    }
+
+    private func ringButton(_ seat: SeatMark, _ won: [WindWin]) -> some View {
+        Button { step(1) } label: {
+            ZStack {
+                SeatLens(center: seat.coord, boundary: boundary, radius: Self.ring - 12, fit: .unknown)
+                WindRing(good: seat.goodWinds, wind: nil, radius: Self.ring, width: 12, labelSize: 15)
+                ForEach(won, id: \.wind) { win in
+                    let p = WindArt.place(CGPoint(x: 1, y: 0), from: .zero, length: Self.ring, bearing: win.wind.degrees)
+                    Text("\(win.days)").font(.system(size: win.days > 9 ? 13 : 16, weight: .bold)).monospacedDigit().foregroundStyle(AppRecipe.onInk)
+                        .frame(width: 27, height: 27)
+                        .background(AppRecipe.ink, in: Circle())
+                        .overlay(Circle().stroke(AppRecipe.page, lineWidth: 2))
+                        .offset(x: p.x, y: p.y)
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .allowsHitTesting(seats.count > 1)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("me.wins.title") + ": " + seat.name)
+        .accessibilityValue(won.isEmpty ? T("me.wins.none") : won.map { "\($0.wind.longTitle) \($0.days)" }.joined(separator: ", "))
+        .accessibilityAdjustableAction { step($0 == .increment ? 1 : -1) }
+    }
+
+    @ViewBuilder private func arrow(_ symbol: String, _ by: Int) -> some View {
+        if seats.count > 1 {
+            Button { step(by) } label: {
+                Image(systemName: symbol).font(.system(size: 18, weight: .semibold)).foregroundStyle(AppRecipe.ink)
+                    .frame(width: 48, height: 48).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    private func step(_ by: Int) {
+        Haptics.tick()
+        picked = Self.next(index, by: by, of: seats.count)
+    }
+
+    private var legend: some View {
+        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 18))
+        return layout {
+            if wins.contains(where: { !$0.isEmpty }) {
+                item(T("me.wins.days")) { Circle().fill(AppRecipe.ink).frame(width: 11, height: 11) }
+            }
+            item(T("seat.goodWind")) { Rectangle().fill(AppRecipe.flagGood).frame(width: 18, height: 5) }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.top, 2)
+        .accessibilityHidden(true)
+    }
+
+    private func item<Mark: View>(_ text: String, @ViewBuilder mark: () -> Mark) -> some View {
+        HStack(spacing: 7) {
+            mark()
+            Text(text).jk(15).foregroundStyle(AppRecipe.caption)
+        }
     }
 }
 

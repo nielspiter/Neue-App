@@ -1039,10 +1039,6 @@
   "de": "Büchsenlicht bis %@",
   "en": "Shooting light until %@"
  },
- "light.end": {
-  "de": "Ende Büchsenlicht",
-  "en": "End of shooting light"
- },
  "light.again": {
   "de": "Büchsenlicht wieder ab %@",
   "en": "Shooting light again from %@"
@@ -1615,13 +1611,17 @@
   "de": "Wind bei deinen Erfolgen",
   "en": "Wind on your successful days"
  },
- "me.wins.dot": {
-  "de": "Erfolg",
-  "en": "Success"
- },
  "me.wins.days": {
-  "de": "Ein Punkt ist ein Tag mit Erfolg.",
-  "en": "One dot is one successful day."
+  "de": "Tage mit Erfolg",
+  "en": "Successful days"
+ },
+ "me.wins.at": {
+  "de": "Bisher Erfolg bei Wind aus %@.",
+  "en": "Success so far with wind from the %@."
+ },
+ "me.wins.most": {
+  "de": "Am häufigsten Erfolg bei Wind aus %@.",
+  "en": "Most success with wind from the %@."
  },
  "me.wins.none": {
   "de": "noch kein Erfolg mit Wind",

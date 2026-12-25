@@ -259,7 +259,6 @@
 "wind.asOf.hand" = "set by hand · as of %@";
 "light.from" = "Shooting light from %@";
 "light.until" = "Shooting light until %@";
-"light.end" = "End of shooting light";
 "light.again" = "Shooting light again from %@";
 "light.over" = "No shooting light left";
 "sit.lightFrom" = "Shooting light from";
@@ -403,8 +402,9 @@
 "seat.now.bad" = "No fit now";
 "me.lookLanguage" = "Appearance and language";
 "me.wins.title" = "Wind on your successful days";
-"me.wins.dot" = "Success";
-"me.wins.days" = "One dot is one successful day.";
+"me.wins.days" = "Successful days";
+"me.wins.at" = "Success so far with wind from the %@.";
+"me.wins.most" = "Most success with wind from the %@.";
 "me.wins.none" = "no success with wind yet";
 "me.wins.empty" = "Still empty: once you log a harvest with a stand and wind, a dot appears at that stand.";
 "me.wins.noWind" = "Without wind noted: %d";

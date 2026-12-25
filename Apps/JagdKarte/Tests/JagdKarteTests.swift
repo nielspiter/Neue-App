@@ -1180,8 +1180,6 @@ final class JagdKarteTests: XCTestCase {
         XCTAssertEqual(lines(seat), ["Bachsitz", SeatText.mapLine(outlook, good: [.w], wind: .sw) ?? ""])
         XCTAssertEqual(lines(seat, chosen: true), ["Bachsitz"])
         XCTAssertEqual(lines(seat, large: true), ["Bachsitz"])
-        XCTAssertEqual(FacilityPin.lines(seat, outlook: outlook, wind: .sw, isChosen: false, isQuiet: true, large: false).map(\.text), ["Bachsitz"],
-                       "neben der Empfehlung steht der Rest auf der Sitzseite")
         XCTAssertEqual(lines(bait), ["Kirrung"])
         let bare = NameLayout.Item(id: UUID(), isSeat: false, point: CGPoint(x: 100, y: 100), radius: 6, size: FacilityPin.size([]))
         XCTAssertTrue(NameLayout.spots([bare], short: [bare.id: .zero], in: CGRect(x: 0, y: 0, width: 390, height: 800)).isEmpty)
@@ -1249,7 +1247,48 @@ final class JagdKarteTests: XCTestCase {
         XCTAssertEqual(Tally.wins(entries, at: oak), [WindWin(wind: .w, days: 2), WindWin(wind: .s, days: 1)])
         XCTAssertEqual(Tally.wins(entries, at: other), [WindWin(wind: .n, days: 1)])
         XCTAssertTrue(Tally.wins([], at: oak).isEmpty)
-        XCTAssertTrue(ProfileScreen.winLine([]).contains(T("me.wins.none")))
+    }
+
+    /// Ein Satz je Sitz: „am häufigsten“ nur, wenn ein Wind vorn liegt. Der Kranz beginnt beim erfolgreichsten Sitz und blättert im Kreis.
+    @MainActor
+    func testWinSentence() {
+        let west = WindWin(wind: .w, days: 2), south = WindWin(wind: .s, days: 1), north = WindWin(wind: .nw, days: 1)
+        XCTAssertEqual(SeatWins.sentence([west, south]), T("me.wins.most", WindDir.w.longTitle))
+        XCTAssertEqual(SeatWins.sentence([west]), T("me.wins.at", WindDir.w.longTitle))
+        XCTAssertEqual(SeatWins.sentence([south, north]), T("me.wins.at", andList([WindDir.s.longTitle, WindDir.nw.longTitle])))
+        XCTAssertEqual(SeatWins.sentence([]), SeatText.capital(T("me.wins.none")))
+        XCTAssertEqual(SeatWins.first([[south], [west, south], [north]]), 1)
+        XCTAssertEqual(SeatWins.first([[], []]), 0)
+        XCTAssertEqual(SeatWins.first([]), 0)
+        XCTAssertEqual((0..<4).map { SeatWins.next($0, by: 1, of: 4) }, [1, 2, 3, 0], "alle vier Sitze sind erreichbar")
+        XCTAssertEqual(SeatWins.next(0, by: -1, of: 4), 3)
+    }
+
+    /// Sichtungen stehen neben Namen und Zeichen, rücken höchstens ein Stück und liegen in der Übersicht nicht übereinander.
+    func testTracesStayBesideTheNames() throws {
+        let ids = (0..<4).map { _ in UUID() }, name = CGRect(x: 60, y: 92, width: 80, height: 16)
+        let places = [(id: ids[0], point: CGPoint(x: 100, y: 105)), (id: ids[1], point: CGPoint(x: 250, y: 100)),
+                      (id: ids[2], point: CGPoint(x: 255, y: 100)), (id: ids[3], point: CGPoint(x: 400, y: 400))]
+        let block = CGRect(x: 350, y: 350, width: 100, height: 100)
+        let spots = TraceLayout.offsets(places, around: [name, block])
+        let aside = try XCTUnwrap(spots[ids[0]])
+        XCTAssertEqual(aside, CGPoint(x: 0, y: TraceLayout.step))
+        XCTAssertEqual(spots[ids[1]], .zero)
+        XCTAssertNil(spots[ids[2]], "die ältere erscheint beim Hineinzoomen")
+        XCTAssertNil(spots[ids[3]], "kein Platz")
+        XCTAssertEqual(TraceLayout.offsets(places, around: [], gap: 0).count, 4)
+    }
+
+    /// Die spätere Uhrzeit steht im Umriss, wenn sie hineinpasst; sonst frei daneben, von der jetzigen Fahne weg.
+    func testLaterTimeIsClearOfTheDots() {
+        let small = CGSize(width: 50, height: 20), large = CGSize(width: 64, height: 24)
+        let inside = SeatFrame.laterLabel(length: 160, box: small, bearing: 90, away: 45)
+        XCTAssertEqual(inside.x, 105.6, accuracy: 0.01)
+        XCTAssertEqual(inside.y, 0, accuracy: 0.01)
+        let below = SeatFrame.laterLabel(length: 100, box: large, bearing: 90, away: 45)
+        XCTAssertEqual(below.x, 70, accuracy: 0.01)
+        XCTAssertGreaterThanOrEqual(below.y - large.height / 2, 100 * 0.26, "unter dem Umriss")
+        XCTAssertLessThan(SeatFrame.laterLabel(length: 100, box: large, bearing: 90, away: 135).y, 0, "zieht die Fahne unten, steht sie oben")
     }
 
     /// Die Zeile auf der Karte: beim Haken bis wann, sonst ab wann oder welcher Wind fehlt. Nie „knapp“ unter dem Haken.

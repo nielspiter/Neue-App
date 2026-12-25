@@ -268,7 +268,7 @@ struct MapCredit: View {
 }
 
 /// Zeichen einer Einrichtung auf der Karte. Jeder Sitz trägt seine Geruchsfahne in der Farbe seines Urteils und seinen Namen; der empfohlene
-/// dazu Hochsitz, Haken und schwarzen Ring. Die Zeile unter dem Namen steht nur, wenn kein Sitz empfohlen ist, sonst erst nach dem Antippen. Andere Einrichtungen (Kirrung, Suhle …) sind eine kleine helle Scheibe mit ihrem Zeichen und Namen.
+/// dazu Hochsitz, Haken und schwarzen Ring. Unter jedem anderen Sitz steht eine Zeile, warum er jetzt passt oder nicht. Andere Einrichtungen (Kirrung, Suhle …) sind eine kleine helle Scheibe mit ihrem Zeichen und Namen.
 /// Die Tippfläche ist größer als das Zeichen (Handschuhe).
 struct FacilityPin: View {
     let facility: Facility
@@ -277,8 +277,6 @@ struct FacilityPin: View {
     let outlook: SeatOutlook
     /// Der Sitz, von dem unten die Rede ist.
     var isChosen = false
-    /// Ein anderer Sitz ist empfohlen: Dieser zeigt nur Zeichen und Namen.
-    var isQuiet = false
     /// Lage der Beschriftung unter dem Zeichen, `nil` = kein Platz.
     var name: NameLayout.Spot?
     /// Geruchsfahne in Bildpunkten, `nil` = keine.
@@ -311,13 +309,13 @@ struct FacilityPin: View {
     }
 
     /// Name, darunter eine Zeile in derselben Richtung wie das Zeichen: „Passt bis 16 Uhr“, „Passt ab 16 Uhr“, „Braucht N/NO“.
-    /// Beim gewählten Sitz steht alles Weitere im Blatt, bei den übrigen neben ihm (`isQuiet`) nach dem Antippen.
-    static func lines(_ f: Facility, outlook: SeatOutlook, wind: WindDir?, isChosen: Bool, isQuiet: Bool = false, large: Bool) -> [Line] {
+    /// Beim gewählten Sitz steht alles Weitere im Blatt.
+    static func lines(_ f: Facility, outlook: SeatOutlook, wind: WindDir?, isChosen: Bool, large: Bool) -> [Line] {
         // Bei sehr großer Schrift nur die Namen: Farbe und Zeichen sagen, ob der Wind passt, der Rest steht nach dem Antippen.
         // Kirrung, Suhle und Kamera heißen immer beim Namen, etwas kleiner als die Sitze, aber ebenso dunkel.
         guard f.kind.isSeat else { return [Line(text: f.name, size: large ? 18 : 12.5)] }
         var result = [Line(text: f.name, size: large ? 22 : isChosen ? 17 : 14)]
-        if !isChosen, !isQuiet, !large, let note = SeatText.mapLine(outlook, good: f.goodWinds, wind: wind) {
+        if !isChosen, !large, let note = SeatText.mapLine(outlook, good: f.goodWinds, wind: wind) {
             result.append(Line(text: note, size: 13, isNote: true))
         }
         return result
@@ -365,7 +363,7 @@ struct FacilityPin: View {
     }
 
     private func caption(_ spot: NameLayout.Spot, _ large: Bool) -> some View {
-        let all = Self.lines(facility, outlook: outlook, wind: wind, isChosen: isChosen, isQuiet: isQuiet, large: large)
+        let all = Self.lines(facility, outlook: outlook, wind: wind, isChosen: isChosen, large: large)
         let lines = spot.isShort ? Self.shortened(all, large: large) : all
         return VStack(spacing: 0) {
             ForEach(Array(lines.enumerated()), id: \.offset) { item in
@@ -674,20 +672,54 @@ struct EdgeFade: View {
     }
 }
 
-/// Runder Punkt für Abschuss (Fadenkreuz) und Sichtung (Auge) auf der Karte.
-struct EntryDot: View {
-    let color: Color
-    let symbol: String
-    var foreground: Color = .white
-    var size: CGFloat = 22
+/// Eigene Sichtung auf der laufenden Karte: das blanke Trittsiegel aus dem Einstieg, ohne Scheibe, damit sie nie wie ein Abschuss aussieht.
+/// Arten ohne bestätigtes Siegel zeigen ein Auge.
+struct SightingTrace: View {
+    let species: Species
+    let day: Date
 
     var body: some View {
-        Image(systemName: symbol)
-            .font(.system(size: size * 0.45, weight: .bold))
-            .foregroundStyle(foreground)
-            .frame(width: size, height: size)
-            .background(color, in: Circle())
-            .overlay(Circle().stroke(AppRecipe.page, lineWidth: 2))
+        Group {
+            if species.sign != nil {
+                TrackIcon(species: species, size: 19)
+            } else {
+                Image(systemName: "eye").font(.system(size: 13, weight: .semibold)).foregroundStyle(AppRecipe.ink)
+            }
+        }
+        .frame(width: 22, height: 22)
+        .modifier(Halo())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel([T("entry.sighting"), species.title, day.longDay].joined(separator: ", "))
+    }
+}
+
+/// Wo Sichtungen in der Übersicht stehen: neben Zeichen und Namen, nie darauf, und nicht dicht an dicht. Wer keinen Platz hat, erscheint beim Hineinzoomen.
+enum TraceLayout {
+    static let half: CGFloat = 10
+    /// Weiter rückt keine zur Seite, damit sie an ihrem Ort bleibt.
+    static let step: CGFloat = 16
+    /// So weit sind zwei Sichtungen mindestens auseinander.
+    static let gap: CGFloat = 36
+
+    /// Versatz je Sichtung, die jüngste zuerst gesetzt. `gap` 0 = alle bleiben stehen, auch dicht nebeneinander.
+    static func offsets(_ places: [(id: UUID, point: CGPoint)], around boxes: [CGRect], gap: CGFloat = TraceLayout.gap) -> [UUID: CGPoint] {
+        let s = step * 0.7
+        let tries: [CGPoint] = [
+            .zero, CGPoint(x: 0, y: step), CGPoint(x: 0, y: -step), CGPoint(x: step, y: 0), CGPoint(x: -step, y: 0),
+            CGPoint(x: s, y: s), CGPoint(x: -s, y: s), CGPoint(x: s, y: -s), CGPoint(x: -s, y: -s)
+        ]
+        var result: [UUID: CGPoint] = [:], taken: [CGPoint] = []
+        for place in places {
+            let free = tries.first { offset in
+                let p = CGPoint(x: place.point.x + offset.x, y: place.point.y + offset.y)
+                let box = CGRect(x: p.x - half, y: p.y - half, width: 2 * half, height: 2 * half)
+                return !boxes.contains { $0.intersects(box) } && !taken.contains { hypot($0.x - p.x, $0.y - p.y) < gap }
+            }
+            guard let offset = free else { continue }
+            result[place.id] = offset
+            taken.append(CGPoint(x: place.point.x + offset.x, y: place.point.y + offset.y))
+        }
+        return result
     }
 }
 

@@ -188,7 +188,8 @@ struct RevierFit {
 enum MapTone {
     /// Am Tag ein heller Schleier: Wald, Feld und Wasser bleiben zu unterscheiden, Fahnen, Grenze und Zeichen stehen davor.
     static let day = Color(red: 0.97, green: 0.98, blue: 0.94).opacity(0.50)
-    static let night = Color(red: 0.10, green: 0.125, blue: 0.105).opacity(0.56)
+    /// So gewählt, dass Wald und Feld denselben Ton treffen wie `paint` auf den Kartenbildern und Bäche, Wege und Straßen heller als der Grund bleiben.
+    static let night = Color(red: 0.16, green: 0.28, blue: 0.17).opacity(0.32)
 
     /// Derselbe Ton auf einem fertigen Kartenbild. Am Tag derselbe Schleier; er nimmt auch fremde Ortsnamen zurück.
     /// Nachts wird nur der Farbton getauscht und Helles etwas gehoben, damit die Namen lesbar bleiben.
@@ -326,8 +327,6 @@ struct RevierCutout: View {
     var strength: Int?
     var spots: [SpotMark] = []
     var markRadius: CGFloat = 10
-    /// Erfolge nach Wind je Sitz, in der Reihenfolge von `seats`: Dann trägt jeder Sitz seinen Kranz und seinen Namen, ohne Fahnen. Leer = wie sonst.
-    var wins: [[WindWin]] = []
     /// Fahnen dürfen über den Rand des Bildes stehen.
     private static let over: CGFloat = 30
 
@@ -340,7 +339,7 @@ struct RevierCutout: View {
                     var c = ctx
                     c.translateBy(x: Self.over, y: Self.over)
                     c.stroke(border, with: .color(AppRecipe.ink), style: StrokeStyle(lineWidth: 2.2, lineJoin: .round))
-                    if wins.count == seats.count, !seats.isEmpty { drawWins(c, fit, g.size) } else { drawSeats(c, fit) }
+                    drawSeats(c, fit)
                     drawSpots(c, fit)
                 }
                 .padding(-Self.over)
@@ -358,56 +357,6 @@ struct RevierCutout: View {
             }
         }
         for s in seats { WindArt.seat(ctx, at: fit.point(s.coord), radius: markRadius, fit: WindFit.rate(wind: wind, good: s.goodWinds)) }
-    }
-
-    /// Kranz je Sitz: grüner Bogen = guter Wind, schwarzer Punkt = Erfolg bei Wind aus dieser Richtung, mit Zahl ab zwei Tagen. Ohne Punkt gab es noch keinen.
-    private func drawWins(_ ctx: GraphicsContext, _ fit: RevierFit, _ size: CGSize) {
-        // Bei vielen Sitzen kleiner, damit sich die Kränze nicht drängen.
-        let r: CGFloat = seats.count > 8 ? 16 : 21, outer = r + 6
-        let points = SpotLayout.spread(seats.map { fit.point($0.coord) }, radii: seats.map { _ in outer }, fixed: nil)
-        let font = UIFont.systemFont(ofSize: 13, weight: .semibold)
-        let items = zip(seats, points).map { seat, p -> NameLayout.Item in
-            let box = (seat.name as NSString).size(withAttributes: [.font: font])
-            return NameLayout.Item(id: UUID(), isSeat: true, point: p, radius: outer, size: box)
-        }
-        let border = boundary.map { fit.point($0) }
-        let names = NameLayout.place(items, in: CGRect(origin: .zero, size: size), avoiding: [border])
-        for i in seats.indices {
-            drawWreath(ctx, at: points[i], radius: r, good: seats[i].goodWinds, wins: wins[i])
-            guard let offset = names[items[i].id] else { continue }
-            let place = CGPoint(x: points[i].x + offset.x, y: points[i].y + offset.y)
-            let name = Text(seats[i].name).font(.system(size: 13, weight: .semibold))
-            // Heller Rand wie an jeder Schrift auf der Karte.
-            for step in 0..<12 {
-                let a = CGFloat(step) * .pi / 6
-                ctx.draw(name.foregroundColor(AppRecipe.page), at: CGPoint(x: place.x + 2 * cos(a), y: place.y + 2 * sin(a)))
-            }
-            ctx.draw(name.foregroundColor(AppRecipe.ink), at: place)
-        }
-    }
-
-    private func drawWreath(_ ctx: GraphicsContext, at c: CGPoint, radius r: CGFloat, good: [WindDir], wins: [WindWin]) {
-        func disc(_ p: CGPoint, _ r: CGFloat) -> Path { Path(ellipseIn: CGRect(x: p.x - r, y: p.y - r, width: 2 * r, height: 2 * r)) }
-        ctx.fill(disc(c, r + 6), with: .color(AppRecipe.page))
-        ctx.stroke(disc(c, r), with: .color(AppRecipe.ring), lineWidth: 5)
-        for d in good {
-            var arc = Path()
-            arc.addArc(center: c, radius: r, startAngle: .degrees(d.degrees - 113), endAngle: .degrees(d.degrees - 67), clockwise: false)
-            ctx.stroke(arc, with: .color(AppRecipe.flagGood), lineWidth: 5)
-        }
-        let side = r * 0.95
-        let glyph = SeatGlyph().path(in: CGRect(x: c.x - side / 2, y: c.y - side / 2, width: side, height: side))
-        ctx.stroke(glyph, with: .color(wins.isEmpty ? AppRecipe.other : AppRecipe.ink), style: StrokeStyle(lineWidth: side * 0.085, lineCap: .round, lineJoin: .round))
-        for win in wins {
-            let p = WindArt.place(CGPoint(x: 1, y: 0), from: c, length: r, bearing: win.wind.degrees)
-            let dot: CGFloat = win.days > 1 ? 8 : 5
-            ctx.fill(disc(p, dot + 1.2), with: .color(AppRecipe.page))
-            ctx.fill(disc(p, dot), with: .color(AppRecipe.ink))
-            if win.days > 1 {
-                let number = Text("\(win.days)").font(.system(size: win.days > 9 ? 9 : 11.5, weight: .bold)).monospacedDigit()
-                ctx.draw(number.foregroundColor(AppRecipe.onInk), at: p)
-            }
-        }
     }
 
     private func drawSpots(_ ctx: GraphicsContext, _ fit: RevierFit) {

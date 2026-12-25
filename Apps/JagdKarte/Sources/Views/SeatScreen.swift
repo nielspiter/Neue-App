@@ -163,23 +163,29 @@ struct SeatScreen: View {
         max(min(frame.mid.y - fade - 4, frame.size.width / 2 - 44, 168), 60)
     }
 
-    /// „jetzt“ an der Spitze der Fahne, „16 Uhr“ im Umriss der späteren. Dreht der Wind nicht, steht nichts da.
+    /// „jetzt“ an der Spitze der Fahne, „16 Uhr“ im Umriss der späteren oder, wo er dort die Punkte berührte, daneben. Dreht der Wind nicht, steht nichts da.
     @ViewBuilder private func times(_ frame: SeatFrame, _ map: RevierFit, _ room: CGFloat) -> some View {
         if let slot, let turn {
             let now = min(map.length(meters: ScentFlag.length(slot.strength)), room) + 14
-            let later = min(map.length(meters: ScentFlag.length(turn.strength)), room) * 0.66
-            time(notes[slot.direction] ?? "", at: now, slot.direction, frame)
-            time(notes[turn.direction] ?? "", at: later, turn.direction, frame)
+            let later = min(map.length(meters: ScentFlag.length(turn.strength)), room)
+            let nowText = notes[slot.direction] ?? "", laterText = notes[turn.direction] ?? ""
+            time(nowText, at: WindArt.place(CGPoint(x: 1, y: 0), from: .zero, length: now, bearing: slot.direction.scentDegrees), frame)
+            time(laterText, at: SeatFrame.laterLabel(length: later, box: box(laterText), bearing: turn.direction.scentDegrees, away: slot.direction.scentDegrees), frame)
         }
     }
 
-    private func time(_ text: String, at length: CGFloat, _ wind: WindDir, _ frame: SeatFrame) -> some View {
-        let size: CGFloat = big ? 20 : 16
-        let half = (text as NSString).size(withAttributes: [.font: UIFont.systemFont(ofSize: size, weight: .semibold)]).width / 2 + 10
-        let p = WindArt.place(CGPoint(x: 1, y: 0), from: frame.mid, length: length, bearing: wind.scentDegrees)
-        return Text(text).font(.system(size: size, weight: .semibold)).foregroundStyle(AppRecipe.ink).lineLimit(1).fixedSize()
+    private var timeSize: CGFloat { big ? 20 : 16 }
+
+    private func box(_ text: String) -> CGSize {
+        (text as NSString).size(withAttributes: [.font: UIFont.systemFont(ofSize: timeSize, weight: .semibold)])
+    }
+
+    /// `offset`: Mitte der Schrift, vom Sitz aus.
+    private func time(_ text: String, at offset: CGPoint, _ frame: SeatFrame) -> some View {
+        let half = box(text).width / 2 + 10
+        return Text(text).font(.system(size: timeSize, weight: .semibold)).foregroundStyle(AppRecipe.ink).lineLimit(1).fixedSize()
             .modifier(Halo())
-            .position(x: min(max(p.x, half), frame.size.width - half), y: p.y)
+            .position(x: min(max(frame.mid.x + offset.x, half), frame.size.width - half), y: frame.mid.y + offset.y)
     }
 
     /// Quellen von Karte und Wind auf der Karte, knapp über dem Blatt; in langen Sprachen untereinander.
@@ -559,6 +565,21 @@ struct SeatFrame: Equatable {
 
     /// Zwischen Kopf und Blatt ist weniger Platz, als die kleinste Rose braucht.
     static func isTight(screen: CGFloat, headBottom: CGFloat, sheet: CGFloat) -> Bool { screen - headBottom - sheet - 30 < 180 }
+
+    /// Wo die Uhrzeit der späteren Fahne steht, vom Sitz aus: in ihrem gepunkteten Umriss, wenn sie dort ringsum frei ist, sonst daneben auf der Seite,
+    /// die der jetzigen Fahne (`away`) abgewandt ist.
+    static func laterLabel(length: CGFloat, box: CGSize, bearing: Double, away: Double) -> CGPoint {
+        let a = bearing * .pi / 180, sine = CGFloat(abs(sin(a))), cosine = CGFloat(abs(cos(a)))
+        // Halbe Ausdehnung der Schrift längs und quer zur Fahne.
+        let along = (box.width * sine + box.height * cosine) / 2, across = (box.width * cosine + box.height * sine) / 2
+        let slope = CGFloat(tan(ScentFlag.halfAngle * .pi / 180)), middle = length * 0.66
+        if across + 5 <= (middle - along) * slope { return WindArt.place(CGPoint(x: 0.66, y: 0), from: .zero, length: length, bearing: bearing) }
+        let turn = (away - bearing + 540).truncatingRemainder(dividingBy: 360) - 180
+        // Quer positiv heißt im Uhrzeigersinn.
+        let side: CGFloat = turn > 0 ? -1 : 1
+        let beside = length * 0.26 + across + 8
+        return WindArt.place(CGPoint(x: 0.7, y: side * beside / max(length, 1)), from: .zero, length: length, bearing: bearing)
+    }
 
     /// Richtung, in der „guter Wind“ innen am grünen Bogen steht: möglichst in der Mitte des längsten zusammenhängenden Bogens, aber weder auf einem
     /// Zeiger noch auf der Fahne. `nil` bei nur einer Richtung oder wenn nichts frei ist.

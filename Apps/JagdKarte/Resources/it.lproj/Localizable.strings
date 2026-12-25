@@ -259,7 +259,6 @@
 "wind.asOf.hand" = "a mano · alle %@";
 "light.from" = "Luce di tiro dalle %@";
 "light.until" = "Luce di tiro fino alle %@";
-"light.end" = "Fine della luce di tiro";
 "light.again" = "Luce di tiro di nuovo dalle %@";
 "light.over" = "Luce di tiro finita";
 "sit.lightFrom" = "Luce di tiro dalle";
@@ -403,8 +402,9 @@
 "seat.now.bad" = "Ora non va bene";
 "me.lookLanguage" = "Aspetto e lingua";
 "me.wins.title" = "Il vento dei tuoi successi";
-"me.wins.dot" = "Successo";
-"me.wins.days" = "Un punto è un giorno di successo.";
+"me.wins.days" = "Giorni di successo";
+"me.wins.at" = "Finora successo con vento da %@.";
+"me.wins.most" = "Più successi con vento da %@.";
 "me.wins.none" = "ancora nessun successo con vento annotato";
 "me.wins.empty" = "Ancora vuoto: quando annoti un abbattimento con postazione e vento, qui compare un punto.";
 "me.wins.noWind" = "Senza vento annotato: %d";
