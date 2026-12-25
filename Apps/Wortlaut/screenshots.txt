@@ -12,7 +12,8 @@ einverstanden -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -shotConsent YES
 erstes-gespraech -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -demoCount 1
 02-gespraeche -shotStage 2 -seedDemo YES -shotDay 2026-12-17
 03-aufnahme -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -shotRecord YES
-04-abschrift -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -shotTime 222 -shotPlaying YES
+04-abschrift -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -shotTime 222
+04b-abschrift-laeuft -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -shotTime 222 -shotPlaying YES
 05-zusammenfassung -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -shotTab summary
 ordner -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -startTab folders
 09-gespraeche-gross -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
@@ -84,7 +85,7 @@ dunkel-zusammenfassung -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst
 dunkel-einstieg -shotStage 0
 dunkel-einverstanden -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -shotConsent YES
 dunkel-aufnahme -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -shotRecord YES
-dunkel-abschrift -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -shotTime 222 -shotPlaying YES
+dunkel-abschrift -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -shotTime 222
 dunkel-luecke -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -demoGap YES
 dunkel-suche -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -startTab search -shotSearch Tabletten
 dunkel-ich -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -startTab me

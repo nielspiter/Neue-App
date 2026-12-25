@@ -22,10 +22,10 @@ Ton und Text werden von der App nie übertragen.
   (er steht größer, die anderen bleiben dunkel), in der Zusammenfassung bis ins Kästchen der nächsten Aufgabe. Ohne eindeutige
   Stelle kein Ring und kein Faden. Im Profil führt er vom gewählten Balken zum Namen des Gesprächs.
 - Bezahlseite in zwei Fassungen: Kann das iPhone zusammenfassen, zeigt sie groß die erste Aufgabe einer Zusammenfassung und nennt die Voraussetzung (Apple
-  Intelligence, ab iOS 26); sonst nennt sie nur die zwei Vorteile, die dort gehen, und sagt es vor dem Kauf. Dasselbe gilt, wenn das Modell die Sprache der
+  Intelligence, ab iOS 26); sonst nennt sie nur die drei Vorteile, die dort gehen, mit Zahlen, und sagt es vor dem Kauf. Dasselbe gilt, wenn das Modell die Sprache der
   Gespräche nicht kann (`OnDeviceSummary.speaks`).
-- Der Zeitstrahl (`ChargeLine`) über den Preisen zeigt nur die Tage, der Betrag steht in der Karte und am Knopf; unter dem Kaufknopf stehen Betrag und voller Tag der ersten
-  Abbuchung mit Jahr (`PlusPlan.dueBelowLine`).
+- Der Zeitstrahl (`ChargeLine`) über den Preisen zeigt nur die Tage, der Betrag steht hervorgehoben nur in der Karte; unter dem Kaufknopf stehen klein, in voller Schriftfarbe, Betrag und
+  voller Tag der ersten Abbuchung mit Jahr (`PlusPlan.dueBelowLine`).
 - Abschrift, Markiert und Zusammenfassung haben denselben Kopf und denselben Abspieler: Titel zwischen den oberen Knöpfen, Reiter,
   Streifen. Eine Legende hat nur die Zusammenfassung, wenn sie in eine Zeile passt; in der Abschrift steht der Name an jedem Absatz. Lücken ohne Ton tragen im Streifen Grund und Uhrzeit (`CutLabels`).
 - „Markiert“ zeigt jede Stelle groß, dazu leise den Satz davor und danach (`MarkedPassage`); im Streifen bleiben nur die Stellen gefärbt.
@@ -36,8 +36,9 @@ Ton und Text werden von der App nie übertragen.
 - „Wer spricht?“: Hauptweg ist eine Textliste (Uhrzeit und Satz): antippen, unten den Namen wählen, die Liste rückt weiter. „Mehrere wählen“ setzt Haken,
   „Alle dazwischen wählen“ füllt auf, „Ab hier abwechselnd“ benennt bei zwei Personen den Rest. Nichts muss gezogen werden. „Weiß ich nicht“ lässt
   einen Absatz offen; Vergebenes ist gesichert. Bei Bedienungshilfen-Größen ein Satz nach dem anderen statt der Liste.
-- Lupe (`Band.lens`, `HeadStrip`): In der Abschrift steht unter dem kleinen ganzen Streifen die gehörte Stelle vergrößert, in jedem Stück die Zeit seines
-  Absatzes. Oben springt man weit, unten genau. Kurze Gespräche zeigen nur den ganzen Streifen.
+- Lupe (`Band.lens`, `HeadStrip`): In Ruhe hat die Abschrift nur einen Streifen. Beim Ziehen und Abspielen steht an derselben Stelle, in derselben Höhe, die
+  gehörte Stelle vergrößert mit den Zeiten der Absätze, darüber klein das ganze Gespräch. Kurze Gespräche haben keine Lupe.
+- Sprung im Text: `JumpAim` misst nach, bis der Absatz ruhig unter dem Kopf steht, auch wenn das iPhone langsam ist.
 - Technik: `AVAudioEngine` → m4a (mono, 44,1 kHz, 64 kbit/s, bleibt bei Kopfhörer-Wechsel gleich); Abschrift nur auf dem Gerät:
   ab iOS 26 `SpeechAnalyzer`, wenn das Sprachpaket geladen ist, sonst `SFSpeechRecognizer` mit
   `requiresOnDeviceRecognition = true`. Zusammenfassung über `FoundationModels` (iOS 26), Abschnitt für Abschnitt.

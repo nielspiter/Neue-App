@@ -246,6 +246,21 @@ final class BandTests: XCTestCase {
         XCTAssertNil(band(Array(spans.prefix(5)), duration: 100).lens(at: 10), "Kurze Gespräche brauchen keine Lupe")
     }
 
+    /// Beim Ziehen im ganzen Streifen bleibt die Stelle unter dem Finger, auch an den Rändern.
+    func testDraggedLensKeepsThePlaceUnderTheFinger() throws {
+        let spans = (0..<30).map { index -> (Double, Double, Band.Voice) in
+            (Double(index) * 20, Double(index + 1) * 20, index % 2 == 0 ? .first : .me)
+        }
+        let talk = band(spans, duration: 600)
+        for share in [0.0, 0.25, 0.5, 0.9, 1.0] {
+            let time = share * 600
+            let lens = try XCTUnwrap(talk.lens(at: time, under: share))
+            XCTAssertEqual((time - lens.lowerBound) / (lens.upperBound - lens.lowerBound), share, accuracy: 0.001)
+            XCTAssertTrue(lens.lowerBound >= 0 && lens.upperBound <= 600.001)
+        }
+        XCTAssertNil(band([(0, 50, .first), (50, 100, .me)], duration: 100).lens(at: 10, under: 0.1))
+    }
+
     /// Ein sehr kurzer Absatz zwischen langen: Die Lupe rückt näher, bis sein Stück den Ring fasst.
     func testLensMovesCloserForShortParagraphs() throws {
         var spans = (0..<20).map { index -> (Double, Double, Band.Voice) in (Double(index) * 100, Double(index + 1) * 100, .first) }

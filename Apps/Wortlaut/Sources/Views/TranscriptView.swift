@@ -3,8 +3,7 @@ import SwiftData
 import PhotoCore
 
 /// Abschrift: Der Titel steht zwischen den oberen Knöpfen, darunter fest Reiter und Streifen; Kopf und Abspieler sind auf allen drei
-/// Reitern dieselben. In der Abschrift steht unter dem ganzen Streifen eine Lupe: die gehörte Stelle groß, in jedem Stück die Zeit seines
-/// Absatzes. Wer welche Farbe hat, sagt der Name an jedem Absatz. Der Ring steht an der gehörten Stelle, der Faden führt zu ihrem Absatz, der größer gesetzt ist; der Rest bleibt gut lesbar.
+/// Reitern dieselben. In Ruhe ist der Streifen einer; beim Ziehen und Abspielen steht an seiner Stelle die Lupe (`HeadStrip`). Wer welche Farbe hat, sagt der Name an jedem Absatz. Der Ring steht an der gehörten Stelle, der Faden führt zu ihrem Absatz, der größer gesetzt ist; der Rest bleibt gut lesbar.
 /// Beim Abspielen rückt der nächste Absatz an seinen Platz; wer selbst blättert,
 /// wird nicht zurückgeholt. Ein Tipp in den Streifen springt an die Stelle.
 struct TranscriptView: View {
@@ -274,36 +273,41 @@ struct TranscriptView: View {
             DispatchQueue.main.async {
                 guard number == scroll.jumps, tab == .text else { return stopJump(number) }
                 // Anteil der freien Höhe; die Höhe des Absatzes ist noch geschätzt und wird danach berichtigt.
-                let guess = 40 + CGFloat(target.text.count / 27 + 1) * 32
-                let share = scroll.tabHeight / max(200, scroll.viewHeight - guess)
+                let aim = JumpAim(goal: scroll.tabHeight, view: scroll.viewHeight, guess: 40 + CGFloat(target.text.count / 27 + 1) * 32,
+                                  now: look(at: target))
                 withAnimation(motion) {
-                    if isFirst { proxy.scrollTo(Self.titleID, anchor: .top) } else { proxy.scrollTo(target.id, anchor: UnitPoint(x: 0.5, y: share)) }
+                    if isFirst { proxy.scrollTo(Self.titleID, anchor: .top) } else { proxy.scrollTo(target.id, anchor: UnitPoint(x: 0.5, y: aim.share)) }
                 }
-                if isFirst { finish(number, after: 0.5) } else { settle(target, number: number, share: share, tries: 0, proxy) }
+                if isFirst { finish(number, after: 0.5) } else { settle(target, number: number, aim: aim, after: 0.3, proxy) }
             }
         }
     }
 
     private var motion: Animation? { reduceMotion ? nil : .easeInOut(duration: 0.25) }
 
-    /// Misst nach, bis der Absatz wirklich direkt unter dem Kopf steht. Weit entfernte Absätze sind anfangs noch nicht gezeichnet
-    /// und haben keine Lage; dann wird dasselbe Ziel noch einmal angefahren.
-    /// Ist der Absatz bei großer Schrift höher als der freie Platz, zielt es stattdessen auf seine Oberkante (`isPinned`): Ein
-    /// Anteil der ganzen Höhe führte dort am Anfang des Absatzes vorbei.
-    private func settle(_ target: Segment, number: Int, share: CGFloat, tries: Int, isPinned: Bool = false, _ proxy: ScrollViewProxy) {
-        DispatchQueue.main.asyncAfter(deadline: .now() + (tries == 0 ? 0.32 : 0.14)) {
+    /// Misst nach, bis der Absatz wirklich direkt unter dem Kopf steht und dort bleibt; was zu tun ist, entscheidet `JumpAim`. Gezählt
+    /// werden Blicke statt Sekunden: Ist das iPhone beschäftigt, wartet auch das Nachmessen.
+    private func settle(_ target: Segment, number: Int, aim: JumpAim, after delay: Double = 0.1, _ proxy: ScrollViewProxy) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
             guard number == scroll.jumps, tab == .text else { return stopJump(number) }
             scroll.pausedUntil = .now.addingTimeInterval(0.5)
-            let frame = scroll.frames.first { $0.start == target.start && $0.top.isFinite }
-            let off = frame.map { scroll.tabHeight - $0.top }
-            if tries >= 7 || off.map({ abs($0) <= 1.5 }) == true { return finish(number, after: 0.05) }
-            let pins = isPinned || frame.map { scroll.viewHeight - $0.height < 200 } == true
-            let room = pins ? max(200, scroll.viewHeight - 1) : max(200, scroll.viewHeight - (frame?.height ?? 0))
-            let next = pins && !isPinned ? scroll.tabHeight / room : share + (off ?? 0) / room
-            let anchor = UnitPoint(x: 0.5, y: next)
-            if pins { proxy.scrollTo(Self.topID(target), anchor: anchor) } else { proxy.scrollTo(target.id, anchor: anchor) }
-            settle(target, number: number, share: next, tries: tries + 1, isPinned: pins, proxy)
+            var aim = aim
+            switch aim.next(look(at: target), goal: scroll.tabHeight, view: scroll.viewHeight) {
+            case .done:
+                return finish(number, after: 0.05)
+            case .wait:
+                break
+            case .scroll(let share, let toTop):
+                let anchor = UnitPoint(x: 0.5, y: share)
+                if toTop { proxy.scrollTo(Self.topID(target), anchor: anchor) } else { proxy.scrollTo(target.id, anchor: anchor) }
+            }
+            settle(target, number: number, aim: aim, proxy)
         }
+    }
+
+    /// Wo der Absatz gerade gezeichnet ist; `nil` = noch gar nicht.
+    private func look(at segment: Segment) -> JumpAim.Look? {
+        scroll.frames.first { $0.start == segment.start && $0.top.isFinite }.map { JumpAim.Look(top: $0.top, height: $0.height) }
     }
 
     private static func topID(_ segment: Segment) -> String { "top-\(segment.id)" }
@@ -384,7 +388,7 @@ struct TranscriptView: View {
                 HeadStrip(player: player, band: BandCache.band(for: conversation), focus: threaded,
                           hits: tab == .marked ? segments.filter(\.marked).map(\.start) : [], cuts: cutLabels,
                           hasThread: tab != .marked, hasLens: tab == .text) { jump(to: $0, proxy) }
-                    .padding(.top, 10)
+                    .padding(.top, 6)
                     .padding(.horizontal, AppRecipe.margin)
             }
         }
@@ -558,8 +562,8 @@ struct TranscriptView: View {
             .overlay(alignment: .top) { Color.clear.frame(height: 1).id(Self.topID(segment)).accessibilityHidden(true) }
             .id(segment.id)
             .contextMenu {
-                Button(segment.marked ? T("transcript.unmark") : T("transcript.mark"), systemImage: "flag") {
-                    toggleMark(segment)
+                Button { toggleMark(segment) } label: {
+                    Label { Text(segment.marked ? T("transcript.unmark") : T("transcript.mark")) } icon: { Image(uiImage: FlagKey.menuIcon) }
                 }
                 Button(T("transcript.speaker"), systemImage: "person.crop.circle") { speakerFor = segment }
                 Button(T("transcript.edit"), systemImage: "pencil") { editing = segment }
@@ -1519,8 +1523,9 @@ private struct FocusWatcher: View {
 
 /// Der feste Streifen über der Abschrift. Tippen oder Ziehen springt an die Stelle; vom Ring läuft der Faden bis zur Unterkante,
 /// dort übernimmt ihn die Linie des Absatzes.
-/// Mit `hasLens` steht oben das ganze Gespräch klein, darunter vergrößert, was gerade zu hören ist: groß genug zum Antippen und mit
-/// der Zeit jedes Absatzes. Oben springt man weit, unten genau.
+/// In Ruhe ist es ein einziger Streifen. Mit `hasLens` steht beim Ziehen und beim Abspielen an derselben Stelle die Lupe: was gerade
+/// zu hören ist, groß und mit der Zeit jedes Absatzes, darüber im Platz der Fähnchen klein das ganze Gespräch. Die Höhe bleibt
+/// immer gleich, der Text darunter bewegt sich nicht.
 private struct HeadStrip: View {
     let player: Player
     let band: Band
@@ -1533,43 +1538,52 @@ private struct HeadStrip: View {
     var hasThread = true
     var hasLens = false
     let onJump: (Double) -> Void
-    /// Beim Ziehen wandert der Ring mit, gesprungen wird beim Loslassen.
-    @State private var dragged: Double?
-    /// Wer in der Lupe zieht, hält sie fest.
-    @State private var held: ClosedRange<Double>?
+    /// Beim Ziehen wandert der Ring mit, gesprungen wird beim Loslassen. Bricht das System die Geste ab, ist er von selbst zurück.
+    @GestureState private var drag: Drag? = nil
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    private struct Drag: Equatable {
+        var time: Double
+        /// Wo der Finger steht, als Anteil der Breite.
+        var share: Double
+        /// Wer in der Lupe aufsetzt, hält sie fest; `nil` = im ganzen Streifen.
+        var lens: ClosedRange<Double>?
+        /// Ein bloßer Tipp zeigt keine Lupe.
+        var hasMoved: Bool
+    }
+
     /// Streifen, Bogen und ein kurzes gerades Stück.
-    private static let height: CGFloat = 86
+    private static let height: CGFloat = 78
     private static let plainHeight: CGFloat = 62
-    /// Der kleine Streifen mit seinen Fähnchen, die Lupe samt Bogen und die Höhe einer Reihe darin.
-    private static let smallHeight: CGFloat = 32
-    private static let lensHeight: CGFloat = 74
-    private static let lensLane: CGFloat = 18
+    private static let depth: CGFloat = 10
 
     var body: some View {
+        let drag = drag
         // In einer Sprechpause bleibt der Ring am Ende seines Absatzes.
-        let time = dragged ?? focus.map { min(max(player.currentTime, $0.start), max($0.start, $0.end - 0.01)) } ?? player.currentTime
-        let range = hasLens ? held ?? band.lens(at: time) : nil
+        let time = drag?.time ?? focus.map { min(max(player.currentTime, $0.start), max($0.start, $0.end - 0.01)) } ?? player.currentTime
+        let range = lensRange(at: time, drag: drag)
         return GeometryReader { geo in
-            Group {
-                if let range { magnified(time, in: range) } else { plain(time) }
+            ZStack(alignment: .top) {
+                if let range {
+                    magnified(time, in: range).transition(.opacity)
+                } else {
+                    plain(time).transition(.opacity)
+                }
             }
+            .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: range != nil)
             .contentShape(Rectangle())
             .gesture(DragGesture(minimumDistance: 0)
-                .onChanged { value in
-                    let lens = touchedLens(value, range)
-                    dragged = target(value, width: geo.size.width, in: lens)
-                    held = lens
+                .updating($drag) { value, state, _ in
+                    let lens = state == nil ? touchedLens(value, range) : state?.lens
+                    state = Drag(time: target(value, width: geo.size.width, in: lens), share: share(value, width: geo.size.width), lens: lens,
+                                 hasMoved: state?.hasMoved == true || abs(value.translation.width) > 4)
                 }
                 .onEnded { value in
-                    let time = target(value, width: geo.size.width, in: touchedLens(value, range))
-                    dragged = nil
-                    held = nil
-                    onJump(time)
+                    let lens = drag == nil ? touchedLens(value, range) : drag?.lens
+                    onJump(target(value, width: geo.size.width, in: lens))
                 })
         }
-        .frame(height: !hasThread ? Self.plainHeight : range == nil ? Self.height : Self.smallHeight + gap + Self.lensHeight)
+        .frame(height: hasThread ? Self.height : Self.plainHeight)
         .accessibilityElement()
         .accessibilityLabel(T("player.position"))
         .accessibilityValue(TimeText.clock(player.currentTime))
@@ -1578,18 +1592,24 @@ private struct HeadStrip: View {
         }
     }
 
+    /// Was die Lupe zeigt; `nil` = Ruhe, nur der ganze Streifen.
+    private func lensRange(at time: Double, drag: Drag?) -> ClosedRange<Double>? {
+        guard hasLens else { return nil }
+        if let lens = drag?.lens { return lens }
+        // Im ganzen Streifen gezogen: Der Ring bleibt unter dem Finger, die Lupe wandert mit.
+        if let drag, drag.hasMoved { return band.lens(at: time, under: drag.share) }
+        return player.isPlaying ? band.lens(at: time) : nil
+    }
+
     private func plain(_ time: Double) -> some View {
         ZStack(alignment: .top) {
             ConversationBand(band: band, ring: time, hits: hits, hidesRingAtStart: focus == nil)
             if !cuts.isEmpty { CutLabels(band: band, labels: cuts) }
-            if focus != nil, dragged == nil {
-                ThreadCanvas(band: band, ring: time, runsOut: true)
+            if focus != nil, drag == nil {
+                ThreadCanvas(band: band, ring: time, depth: Self.depth, runsOut: true)
             }
         }
     }
-
-    /// Zwischen Streifen und Lupe; mit Unterbrechungen ist dort Platz für ihre Worte. Gleich hoch, solange dieses Gespräch offen ist.
-    private var gap: CGFloat { cuts.isEmpty ? 16 : 36 }
 
     /// Jede Stimme hat oben dieselbe Farbe wie in der Lupe darunter; drei Reihen teilen sich die Höhe von zweien.
     private var overviewLane: CGFloat {
@@ -1601,86 +1621,45 @@ private struct HeadStrip: View {
     /// Oben bleibt nur voll gefärbt, was die Lupe darunter zeigt.
     private func magnified(_ time: Double, in range: ClosedRange<Double>) -> some View {
         let shown = band.spans.filter { $0.end > range.lowerBound && $0.start < range.upperBound }
-        return VStack(spacing: 0) {
-            ConversationBand(band: band, hits: shown.map { ($0.start + $0.end) / 2 }, lane: overviewLane)
-            ZStack(alignment: .bottom) {
-                LensEdges(band: band, range: range)
-                if !cuts.isEmpty { CutLabels(band: band.excerpt(range), labels: labels(in: range)) }
-            }
-            .frame(height: gap)
-            // Der nächste Absatz blendet über; liegen beide kurz aufeinander, bleibt die Höhe gleich.
+        return ZStack(alignment: .top) {
+            ConversationBand(band: band, hits: shown.map { ($0.start + $0.end) / 2 }, lane: overviewLane, showsFlags: false)
+            // Der nächste Absatz blendet über.
             ZStack(alignment: .top) { lens(time, in: range).id(shownParagraph(time)).transition(.opacity) }
-                .frame(height: Self.lensHeight, alignment: .top)
-                .animation(reduceMotion || dragged != nil ? nil : .easeInOut(duration: 0.25), value: shownParagraph(time))
+                .animation(reduceMotion || drag != nil ? nil : .easeInOut(duration: 0.25), value: shownParagraph(time))
         }
     }
 
+    /// Der Ausschnitt trägt keine Fähnchen, behält aber ihren Platz: So liegt er genau dort, wo in Ruhe der ganze Streifen liegt.
     private func lens(_ time: Double, in range: ClosedRange<Double>) -> some View {
         let part = band.excerpt(range), ring = time - range.lowerBound
         return ZStack(alignment: .top) {
-            ConversationBand(band: part, ring: ring, lane: Self.lensLane, showsFlags: false, hidesRingAtStart: focus == nil,
-                             timesFrom: range.lowerBound)
-            if focus != nil, dragged == nil {
-                ThreadCanvas(band: part, ring: ring, lane: Self.lensLane, showsFlags: false, runsOut: true)
+            ConversationBand(band: part, ring: ring, hidesRingAtStart: focus == nil, timesFrom: range.lowerBound)
+            if focus != nil, drag == nil {
+                ThreadCanvas(band: part, ring: ring, depth: Self.depth, runsOut: true)
             }
         }
-        .frame(height: Self.lensHeight, alignment: .top)
     }
 
-    /// Beim Ziehen in der Lupe steht sie still, also bleibt es auch derselbe Absatz.
+    /// Beim Ziehen gilt die Lupe durchgehend als dieselbe.
     private func shownParagraph(_ time: Double) -> Double {
-        guard held == nil else { return -1 }
+        guard drag == nil else { return -1 }
         return band.spans.last { $0.start <= time + 0.01 }?.start ?? 0
     }
 
-    private func labels(in range: ClosedRange<Double>) -> [CutLabels.Label] {
-        cuts.filter { $0.time > range.lowerBound && $0.time < range.upperBound }
-            .map { CutLabels.Label(time: $0.time - range.lowerBound, text: $0.text) }
+    /// Der gezeigte Ausschnitt, wenn der Finger in der Lupe aufsetzt; `nil` = im ganzen Streifen.
+    private func touchedLens(_ value: DragGesture.Value, _ range: ClosedRange<Double>?) -> ClosedRange<Double>? {
+        value.startLocation.y > ConversationBand.flagRoom - 4 ? range : nil
     }
 
-    /// Der festgehaltene Ausschnitt, wenn der Finger in der Lupe aufgesetzt hat; `nil` = im ganzen Streifen.
-    private func touchedLens(_ value: DragGesture.Value, _ range: ClosedRange<Double>?) -> ClosedRange<Double>? {
-        value.startLocation.y > Self.smallHeight + gap / 2 ? held ?? range : nil
+    private func share(_ value: DragGesture.Value, width: CGFloat) -> Double {
+        width > 0 ? min(1, max(0, Double(value.location.x / width))) : 0
     }
 
     /// Zieh-Ort und Zeichnung benutzen dieselbe Umrechnung, auch über einen Schnitt hinweg.
     private func target(_ value: DragGesture.Value, width: CGFloat, in lens: ClosedRange<Double>?) -> Double {
-        guard width > 0 else { return 0 }
-        let share = Double(value.location.x / width)
+        let share = share(value, width: width)
         if let lens { return lens.lowerBound + BandLayout(band.excerpt(lens)).time(at: share) }
         return BandLayout(band).time(at: share)
-    }
-}
-
-/// Zwei feine Linien vom kleinen Streifen zu den Rändern der Lupe: Dieses Stück steht darunter groß.
-private struct LensEdges: View {
-    let band: Band
-    let range: ClosedRange<Double>
-
-    var body: some View {
-        Canvas { context, size in
-            let layout = BandLayout(band)
-            let from = size.width * CGFloat(layout.position(of: range.lowerBound)), to = size.width * CGFloat(layout.position(of: range.upperBound))
-            var path = Path()
-            Self.add(from: from, to: 0.75, turn: -1, path: &path)
-            Self.add(from: to, to: size.width - 0.75, turn: 1, path: &path)
-            context.stroke(path, with: .color(AppRecipe.Palette.voice3), style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
-        }
-        .accessibilityHidden(true)
-    }
-
-    private static func add(from x: CGFloat, to edge: CGFloat, turn: CGFloat, path: inout Path) {
-        // Fast am Rand, etwa ganz am Anfang: ein gerader Strich, kein schräger Rest.
-        guard abs(edge - x) > 7 else {
-            path.move(to: CGPoint(x: edge, y: 3))
-            path.addLine(to: CGPoint(x: edge, y: 11))
-            return
-        }
-        path.move(to: CGPoint(x: x, y: 3))
-        path.addLine(to: CGPoint(x: x, y: 4))
-        path.addQuadCurve(to: CGPoint(x: x + 3 * turn, y: 7), control: CGPoint(x: x, y: 7))
-        path.addLine(to: CGPoint(x: edge - 3 * turn, y: 7))
-        path.addQuadCurve(to: CGPoint(x: edge, y: 11), control: CGPoint(x: edge, y: 7))
     }
 }
 
@@ -1812,7 +1791,7 @@ struct PlayerBand: View {
     private var markKey: some View {
         let marked = isMarked(player.currentTime)
         return Button { Haptics.tap(); onMark() } label: {
-            FlagKey(isFilled: marked).frame(width: 19, height: 24)
+            FlagKey(isFilled: marked).frame(width: 15, height: 24)
                 .frame(width: 54, height: 48, alignment: .trailing)
                 .contentShape(Rectangle())
         }

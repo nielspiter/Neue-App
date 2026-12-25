@@ -226,8 +226,15 @@ struct ConversationsView: View {
 
     private func tip(_ symbol: String, _ text: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 16) {
-            Image(systemName: symbol).font(.system(size: 19)).foregroundStyle(P.muted).frame(width: 24)
-                .accessibilityHidden(true)
+            Group {
+                if symbol == "flag" {
+                    FlagKey().frame(width: 13, height: 20).alignmentGuide(.firstTextBaseline) { $0[.bottom] - 3 }
+                } else {
+                    Image(systemName: symbol).font(.system(size: 19))
+                }
+            }
+            .foregroundStyle(P.muted).frame(width: 24)
+            .accessibilityHidden(true)
             Text(text).font(.body).foregroundStyle(P.ink)
                 .fixedSize(horizontal: false, vertical: true)
         }

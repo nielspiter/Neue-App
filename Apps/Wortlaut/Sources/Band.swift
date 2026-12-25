@@ -111,6 +111,13 @@ struct Band: Equatable {
         return from...(from + length)
     }
 
+    /// Der Ausschnitt beim Ziehen im ganzen Streifen: Er liegt so, dass die Stelle bei `share` der Breite steht, also unter dem Finger.
+    func lens(at time: Double, under share: Double) -> ClosedRange<Double>? {
+        guard let length = lensLength else { return nil }
+        let from = min(max(0, time - share * length), duration - length)
+        return from...(from + length)
+    }
+
     /// Nur dieser Ausschnitt, seine Zeiten ab null. Die Fähnchen stehen über dem ganzen Streifen.
     func excerpt(_ range: ClosedRange<Double>) -> Band {
         let from = range.lowerBound, to = range.upperBound

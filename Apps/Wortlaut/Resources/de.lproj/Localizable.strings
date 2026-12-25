@@ -353,6 +353,9 @@
 "speaker.later" = "Später weiter";
 "plus.f.talks" = "Unbegrenzt Gespräche";
 "plus.f.more" = "Mehr Ordner, PDF, Untertitel";
+"plus.f.talks.week" = "Unbegrenzt Gespräche statt %d je Woche";
+"plus.f.folders" = "Mehr als %d Ordner anlegen";
+"plus.f.files" = "Als PDF und Untertitel teilen";
 "me.bars.others" = "Andere";
 
 /* Dritte Runde (25.12.2026): Lücke mit Uhrzeit, Griffe erst nach Tipp, voller Tag am Knopf */

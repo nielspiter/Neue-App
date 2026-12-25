@@ -353,6 +353,9 @@
 "speaker.later" = "Continuar depois";
 "plus.f.talks" = "Conversas ilimitadas";
 "plus.f.more" = "Mais pastas, PDF, legendas";
+"plus.f.talks.week" = "Conversas ilimitadas, não %d por semana";
+"plus.f.folders" = "Criar mais de %d pastas";
+"plus.f.files" = "Partilhar como PDF e legendas";
 "me.bars.others" = "Os outros";
 
 /* Dritte Runde (25.12.2026): Lücke mit Uhrzeit, Griffe erst nach Tipp, voller Tag am Knopf */

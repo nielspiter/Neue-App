@@ -8,6 +8,7 @@ import PhotoCore
 /// „Weiß ich nicht“ lässt den Absatz ohne Namen und kommt am Ende noch einmal darauf zurück. Der Pfeil oben geht einen Schritt zurück.
 /// Das Kreuz schließt jederzeit; vergebene Namen sind schon gesichert, der Rest bleibt grau.
 /// Bei größter Schrift steht statt der Liste ein Satz nach dem anderen da, die Namen darunter.
+/// Die Hauptsache sind die Namen unten; alles andere ist leiser gesetzt. Die Auswahl ist grau, denn Farbe gehört den Stimmen.
 /// (Die App erkennt Stimmen nicht selbst; das sagt der Einstieg.)
 struct SpeakerPicker: View {
     let band: Band
@@ -189,7 +190,7 @@ struct SpeakerPicker: View {
             }
             .padding(.leading, Self.rowInset + ThreadPath.indent).padding(.trailing, Self.rowInset)
             .padding(.vertical, 11)
-            .background { if isOn { RoundedRectangle(cornerRadius: 16, style: .continuous).fill(P.marker) } }
+            .background { if isOn { RoundedRectangle(cornerRadius: 16, style: .continuous).fill(P.line) } }
             .overlay(alignment: .leading) {
                 Capsule().fill(ConversationBand.color(voice)).frame(width: 3).padding(.vertical, 12).padding(.leading, Self.rowInset)
             }
@@ -272,7 +273,7 @@ struct SpeakerPicker: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
             if bulk {
-                countKey(T("speaker.undo"), id: "speaker.undo", action: undo)
+                countKey(T("speaker.undo"), id: "speaker.undo", isQuiet: false, action: undo)
             } else if isMany {
                 countKey(T("common.cancel"), id: "speaker.single", action: back)
             } else if segments.count > 1 {
@@ -283,9 +284,9 @@ struct SpeakerPicker: View {
         .quietText()
     }
 
-    private func countKey(_ title: String, id: String, action: @escaping () -> Void) -> some View {
+    private func countKey(_ title: String, id: String, isQuiet: Bool = true, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(P.ink).frame(minHeight: 44).contentShape(Rectangle())
+            Text(title).font(.subheadline.weight(isQuiet ? .medium : .semibold)).foregroundStyle(isQuiet ? P.muted : P.ink).frame(minHeight: 44).contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .disabled(chosen != nil)
@@ -389,21 +390,17 @@ struct SpeakerPicker: View {
 
     private var quick: Animation? { reduceMotion ? nil : .easeOut(duration: 0.18) }
 
-    /// Ein Vorschlag für viele Absätze auf einmal; die zweite Zeile sagt, was dann passiert.
+    /// Ein Vorschlag für viele Absätze auf einmal, leiser als die Namen: nur Text, kein Feld. Die zweite Zeile sagt, was dann passiert.
     private func suggestion(_ title: String, detail: String? = nil, id: String, action: @escaping () -> Void) -> some View {
-        let shape = RoundedRectangle(cornerRadius: 18, style: .continuous)
-        return Button(action: action) {
+        Button(action: action) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).typo(17, .semibold, relativeTo: .headline).foregroundStyle(P.ink)
-                if let detail { Text(detail).font(.subheadline).foregroundStyle(P.muted) }
+                Text(title).font(.subheadline.weight(.medium)).foregroundStyle(P.ink)
+                if let detail { Text(detail).font(.footnote).foregroundStyle(P.muted) }
             }
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
-            .padding(.horizontal, 16).padding(.vertical, 10)
-            .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
-            .background(P.card, in: shape)
-            .overlay(shape.strokeBorder(P.voice3, lineWidth: 1))
-            .contentShape(shape)
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .quietText()
@@ -420,14 +417,14 @@ struct SpeakerPicker: View {
     private func quietKey(_ title: String, symbol: String? = nil, id: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 7) {
-                if let symbol { Image(systemName: symbol).font(.system(size: 14, weight: .semibold)).accessibilityHidden(true) }
+                if let symbol { Image(systemName: symbol).font(.system(size: 13, weight: .semibold)).accessibilityHidden(true) }
                 // Zwei Zeilen passen in die feste Höhe.
-                Text(title).typo(16, .medium, relativeTo: .callout)
+                Text(title).typo(15, .medium, relativeTo: .subheadline)
                     .multilineTextAlignment(.leading)
                     .lineLimit(typeSize.isAccessibilitySize ? nil : 2)
                     .minimumScaleFactor(0.85)
             }
-            .foregroundStyle(P.ink)
+            .foregroundStyle(P.muted)
             .frame(minWidth: 44, minHeight: 48)
             .frame(height: typeSize.isAccessibilitySize ? nil : 48)
             .contentShape(Rectangle())

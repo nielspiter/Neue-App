@@ -353,6 +353,9 @@
 "speaker.later" = "Finish later";
 "plus.f.talks" = "Unlimited conversations";
 "plus.f.more" = "More folders, PDF, subtitles";
+"plus.f.talks.week" = "Unlimited conversations, not %d a week";
+"plus.f.folders" = "Create more than %d folders";
+"plus.f.files" = "Share as PDF and subtitles";
 "me.bars.others" = "Others";
 
 /* Dritte Runde (25.12.2026): Lücke mit Uhrzeit, Griffe erst nach Tipp, voller Tag am Knopf */

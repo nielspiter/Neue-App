@@ -481,7 +481,7 @@ struct RoundKey: View {
                         RoundedRectangle(cornerRadius: 4, style: .continuous).fill(P.paper).frame(width: 21, height: 21)
                     } else {
                         if symbol == "flag" {
-                            FlagKey().frame(width: 19, height: 24).foregroundStyle(P.ink)
+                            FlagKey().frame(width: 15, height: 24).foregroundStyle(P.ink)
                         } else {
                             Image(systemName: symbol).font(.system(size: 23, weight: .medium)).foregroundStyle(P.ink)
                         }

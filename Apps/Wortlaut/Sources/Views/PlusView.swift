@@ -128,8 +128,8 @@ struct PlusPlan: Identifiable {
 /// Aufgabe; die Voraussetzung steht gleich darunter. Kann es das nicht, wirbt die Seite nicht damit und sagt es vor dem Kauf.
 ///
 /// Es gelten dieselben Regeln wie im Kern: Groß steht nur der Betrag, den Apple abbucht. Das Jahr ist vorausgewählt.
-/// Am Knopf stehen immer Betrag und voller Tag der ersten Abbuchung; der Zeitstrahl zeigt nur die Tage, damit derselbe Betrag nicht
-/// dreimal dasteht. Ohne Antwort von Apple gibt es keinen Preis und keinen Kauf.
+/// Der Tag steht einmal hervorgehoben im Zeitstrahl, der Betrag einmal in der Karte. Unter dem Knopf stehen beide noch einmal klein, aber
+/// in voller Schriftfarbe, mit vollem Datum, Verlängerung und Kündigung. Ohne Antwort von Apple gibt es keinen Preis und keinen Kauf.
 struct PlusView: View {
     let onClose: () -> Void
     @Environment(CoreServices.self) private var core
@@ -175,6 +175,7 @@ struct PlusView: View {
                     page(showsSample: true)
                     page(showsSample: true, isTight: true)
                     page(showsSample: true, isTight: true, isSmall: true)
+                    page(showsSample: true, isTight: true, isSmall: true, gap: 6)
                     // Auf kleinen Geräten zuerst ohne Beispiel: Was enthalten ist und was nicht, muss ohne Blättern zu sehen sein.
                     page(showsSample: false)
                     ScrollView { page(showsSample: true) }
@@ -207,11 +208,11 @@ struct PlusView: View {
     private var titleText: String { canSummarize ? T("plus.title.todo") : T("plus.title") }
 
     /// Das Beispiel ist die Hauptsache. `isTight`: Alles steht enger, damit es neben dem Zeitstrahl Platz behält; `isSmall` macht auch
-    /// seinen Satz kleiner.
-    private func page(showsSample: Bool, isTight: Bool = false, isSmall: Bool = false) -> some View {
+    /// seinen Satz kleiner. Die Häkchen (`gap`) rücken erst zuletzt zusammen.
+    private func page(showsSample: Bool, isTight: Bool = false, isSmall: Bool = false, gap: CGFloat = 11) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             if showsSample { example(size: isSmall ? 21 : canSummarize ? 26 : 24, lane: isSmall ? 14 : 18).padding(.top, isTight ? 8 : 18) }
-            benefits(spacing: isTight ? 4 : 8).padding(.top, isTight ? 12 : 20)
+            benefits(spacing: gap).padding(.top, isTight ? 14 : 20)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, AppRecipe.margin)
@@ -302,9 +303,10 @@ struct PlusView: View {
 
     // MARK: Was man bekommt
 
-    /// Was auf diesem iPhone wirklich geht, je Zeile zwei bis vier Wörter. Ohne Apple Intelligence fehlt die Zusammenfassung.
+    /// Was auf diesem iPhone wirklich geht. Ohne Apple Intelligence fehlt die Zusammenfassung; dann stehen die übrigen Vorteile mit Zahlen da.
     private var advantages: [String] {
-        (canSummarize ? [T("plus.f.ai")] : []) + [T("plus.f.talks"), T("plus.f.more")]
+        canSummarize ? [T("plus.f.ai"), T("plus.f.talks"), T("plus.f.more")]
+            : [T("plus.f.talks.week", Allowance.freePerWeek), T("plus.f.folders", FoldersView.freeFolders), T("plus.f.files")]
     }
 
     /// Warum es hier keine Zusammenfassung gibt: Dem Modell fehlt nur die Sprache, oder es gibt keines.
@@ -514,8 +516,8 @@ struct PlusView: View {
             if scrollsAll {
                 dueLine.dynamicTypeSize(...DynamicTypeSize.accessibility1).padding(.top, 10)
             } else {
-                dueLine.padding(.top, 9)
-                finePrint.padding(.top, 3)
+                dueLine.padding(.top, 10)
+                finePrint.padding(.top, 1)
                 links
             }
         }
@@ -527,13 +529,13 @@ struct PlusView: View {
         .overlay(alignment: .top) { if scrollsAll { edge } }
     }
 
-    /// Betrag und Tag, immer am Knopf und nie blass: Das Kleingedruckte darf sie nicht allein tragen.
+    /// Betrag und Tag, immer am Knopf, klein wie die Zeile darunter, aber nie blass: Das Kleingedruckte darf sie nicht allein tragen.
     @ViewBuilder
     private var dueLine: some View {
         if let selected {
             let text = scrollsAll ? PlusPlan.dueShort(isYearly: selected.isYearly, price: selected.price, trialDays: selected.trialDays)
                 : PlusPlan.dueBelowLine(isYearly: selected.isYearly, price: selected.price, trialDays: selected.trialDays)
-            Text(text).font(.subheadline.weight(.medium)).monospacedDigit().foregroundStyle(P.ink)
+            Text(text).font(scrollsAll ? .subheadline.weight(.medium) : .footnote).monospacedDigit().foregroundStyle(P.ink)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity)

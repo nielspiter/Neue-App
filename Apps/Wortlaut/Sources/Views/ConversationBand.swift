@@ -153,7 +153,9 @@ struct ConversationBand: View {
         let from = layout.time(at: piece.from)
         guard let span = band.spans.first(where: { abs($0.start - from) < 0.1 }), span.start > 0 || timesFrom == 0 else { return }
         let isPale = piece.voice == .third || piece.voice == .unknown
-        let size = min(11, rect.height - 1)
+        // In drei flachen Reihen wäre die Zeit nicht mehr zu lesen.
+        guard rect.height >= 12 else { return }
+        let size: CGFloat = 11
         let text = context.resolve(Text(TimeText.clock(timesFrom + span.start + 0.01)).font(.system(size: size, weight: .semibold)).monospacedDigit()
             .foregroundColor(isPale ? P.ink : P.paper))
         guard text.measure(in: CGSize(width: 200, height: 40)).width + 12 <= rect.width else { return }
@@ -276,13 +278,15 @@ struct CutLabels: View {
 
     let band: Band
     let labels: [Label]
+    /// Abstand zu jedem Fähnchen; drängt es sich, sagt es nur der Text darunter.
+    private static let air: CGFloat = 14
 
     var body: some View {
         Canvas { context, size in
             let layout = BandLayout(band)
             var taken = band.marks.map { mark -> ClosedRange<CGFloat> in
                 let x = ConversationBand.flagPlace(mark, in: band, layout: layout, width: size.width)
-                return (x - 5)...(x + 14)
+                return (x - Self.air)...(x + 10 + Self.air)
             }
             for label in labels {
                 guard let middle = Self.middle(of: label.time, in: layout) else { continue }
@@ -328,26 +332,50 @@ struct FlagMark: Shape {
     }
 }
 
-/// Die Taste zum Markieren trägt dasselbe Fähnchen wie der Streifen, als Umriss oder gefüllt.
+/// Das Fähnchen als Taste, Menüzeichen und Tipp: dieselbe Form wie im Streifen, als Umriss oder gefüllt.
 struct FlagKey: View {
     var isFilled = false
 
     var body: some View {
         Canvas { context, size in
-            var pole = Path()
-            pole.move(to: CGPoint(x: 1, y: 1))
-            pole.addLine(to: CGPoint(x: 1, y: size.height - 1))
-            var cloth = Path()
-            cloth.move(to: CGPoint(x: 1, y: 2))
-            cloth.addLine(to: CGPoint(x: size.width - 1, y: 8.5))
-            cloth.addLine(to: CGPoint(x: 1, y: 15))
-            let style = StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round)
-            if isFilled { context.fill(cloth, with: .foreground) }
-            context.stroke(pole, with: .foreground, style: style)
-            context.stroke(cloth, with: .foreground, style: style)
+            let shape = Self.shape(height: size.height)
+            let style = StrokeStyle(lineWidth: Self.line(size.height), lineCap: .round, lineJoin: .round)
+            if isFilled { context.fill(shape.cloth, with: .foreground) }
+            context.stroke(shape.pole, with: .foreground, style: style)
+            context.stroke(shape.cloth, with: .foreground, style: style)
         }
         .accessibilityHidden(true)
     }
+
+    nonisolated private static func line(_ height: CGFloat) -> CGFloat { height / 12 }
+
+    /// Mast und Wimpel in den Maßen von `ConversationBand.flag`: 15 hoch, der Wimpel 8 lang und 7,6 hoch.
+    nonisolated private static func shape(height: CGFloat) -> (pole: Path, cloth: Path) {
+        let scale = (height - 2) / 15
+        var pole = Path(), cloth = Path()
+        pole.move(to: CGPoint(x: 1, y: 1))
+        pole.addLine(to: CGPoint(x: 1, y: height - 1))
+        cloth.move(to: CGPoint(x: 1, y: 1))
+        cloth.addLine(to: CGPoint(x: 1 + 8 * scale, y: 1 + 3.8 * scale))
+        cloth.addLine(to: CGPoint(x: 1, y: 1 + 7.6 * scale))
+        cloth.closeSubpath()
+        return (pole, cloth)
+    }
+
+    /// Für das Menü beim langen Druck, das nur Bilder nimmt; das System färbt es.
+    static let menuIcon: UIImage = {
+        let height: CGFloat = 20
+        let image = UIGraphicsImageRenderer(size: CGSize(width: 13, height: height)).image { renderer in
+            let context = renderer.cgContext, shape = FlagKey.shape(height: height)
+            context.setLineWidth(FlagKey.line(height))
+            context.setLineCap(.round)
+            context.setLineJoin(.round)
+            context.addPath(shape.pole.cgPath)
+            context.addPath(shape.cloth.cgPath)
+            context.strokePath()
+        }
+        return image.withRenderingMode(.alwaysTemplate)
+    }()
 }
 
 /// Wer welche Farbe hat: ein Stück des Streifens und daneben der Name.
