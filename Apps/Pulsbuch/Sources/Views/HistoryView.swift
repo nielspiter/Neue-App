@@ -45,7 +45,6 @@ struct HistoryView: View {
                 .padding(.horizontal, Praxis.gutter)
                 .padding(.bottom, 32)
             }
-            .softEdges()
             if let target, !shown.isEmpty { legend(target) }
         }
         .background(Praxis.paper)
@@ -68,6 +67,7 @@ struct HistoryView: View {
         }
         .frame(minHeight: 40)
         .padding(.horizontal, Praxis.gutter)
+        .modifier(FootEdge())
         .accessibilityElement(children: .combine)
     }
 
@@ -204,7 +204,6 @@ struct HistoryScale: Equatable {
     let top: Int
     let unit: CGFloat
     let height: CGFloat
-    let goal: Int?
 
     init(_ days: [HistoryDay], target: TargetRange?, isLarge: Bool) {
         let means = days.flatMap { day in day.parts.compactMap { Insights.average($0.readings) } }
@@ -215,7 +214,6 @@ struct HistoryScale: Equatable {
         unit = min(isLarge ? 1.5 : 1.02, (isLarge ? 96 : 66) / span)
         top = highest
         height = max(span * unit + 6, isLarge ? 86 : 60)
-        goal = target?.systolicBelow
     }
 
     func y(_ value: Int) -> CGFloat { 5 + CGFloat(top - value) * unit }
@@ -319,12 +317,10 @@ private struct HistoryRow: View {
     }
 
     private func figure(_ part: Daypart, _ mean: Average, _ readings: [ReadingValue]) -> some View {
-        let isOver = scale.goal.map { mean.systolic >= $0 } ?? false
-        let span = BarSpan(top: scale.y(mean.systolic), bottom: scale.y(mean.diastolic), width: 6,
-                           goal: scale.goal.map(scale.y), isOver: isOver)
-        let isAbove = target.map { mean.systolic >= $0.systolicBelow || mean.diastolic >= $0.diastolicBelow } ?? false
+        let span = BarSpan(systolic: mean.systolic, diastolic: mean.diastolic, width: 6, target: target, y: scale.y)
+        let isAbove = target.map { !$0.check(systolic: mean.systolic, diastolic: mean.diastolic).isUnder } ?? false
         return HStack(alignment: .top, spacing: 12) {
-            StrokeBar(width: 6, height: span.height, color: part.color, over: span.over).padding(.top, span.top)
+            StrokeBar(span, width: 6, color: part.color).padding(.top, span.top)
             VStack(alignment: .leading, spacing: isLarge ? 10 : 7) {
                 HStack(alignment: .top, spacing: 6) {
                     InkNumber(mean.text, size: isLarge ? 40 : 25)

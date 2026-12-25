@@ -16,4 +16,12 @@ final class OnboardingProgressTests: XCTestCase {
         XCTAssertEqual(OnboardingFlow.progress(index: 1, questions: 2, extra: 1), 2.0 / 3, accuracy: 0.0001)
         XCTAssertEqual(OnboardingFlow.progress(index: 0, questions: 1, extra: -3), 1)
     }
+
+    /// Der Platz für den Zurück-Knopf fällt nur auf der ersten Seite weg, und nur wenn die App es einschaltet.
+    func testBackSlot() {
+        XCTAssertFalse(Theme(accent: .blue, accentSecondary: .blue).onboardingAligned)
+        XCTAssertTrue(OnboardingFlow.reservesBack(index: 0, isAligned: false))
+        XCTAssertFalse(OnboardingFlow.reservesBack(index: 0, isAligned: true))
+        XCTAssertTrue(OnboardingFlow.reservesBack(index: 1, isAligned: true))
+    }
 }

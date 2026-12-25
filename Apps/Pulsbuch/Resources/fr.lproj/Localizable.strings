@@ -31,7 +31,7 @@
 "count.readings.other" = "%d mesures";
 "csv.header" = "Date;Heure;Haut (mmHg);Bas (mmHg);Pouls (/min);Poids (kg);Mots-clés;Note";
 "day.hint" = "Touchez une mesure pour la modifier.";
-"day.hint.goal" = "En pointillé : votre objectif du haut, %d. Touchez une mesure pour la modifier.";
+"day.hint.goal" = "En pointillé : votre objectif, moins de %@. Touchez une mesure pour la modifier.";
 "daypart.daytime" = "En journée";
 "daypart.evening" = "Le soir";
 "daypart.morning" = "Le matin";
@@ -273,8 +273,10 @@
 "veryhigh.emergency" = "Appelez tout de suite le 112 en cas d’essoufflement, de forte oppression, de confusion, de paralysie ou de troubles de la vue ou de la parole.";
 "veryhigh.text" = "Restez assis au calme et mesurez de nouveau après environ 30 minutes. Si la valeur ne baisse pas, appelez votre médecin. En cas de grossesse, consultez sans attendre.";
 "veryhigh.title" = "Valeur très élevée";
+"week.done.all" = "Les %d mesures y sont toutes.";
 "week.done.mean" = "en moyenne, mmHg";
 "week.done.of" = "sur %d";
+"week.done.one" = "Il n’en manque qu’une : %1$@, %2$@.";
 "week.done.readings" = "mesures";
 "week.done.text" = "Une semaine comme celle-ci est idéale à emporter chez le médecin.";
 "week.done.title" = "Votre semaine de mesures est terminée";

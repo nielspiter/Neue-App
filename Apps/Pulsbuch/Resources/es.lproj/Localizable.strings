@@ -31,7 +31,7 @@
 "count.readings.other" = "%d mediciones";
 "csv.header" = "Fecha;Hora;Superior (mmHg);Inferior (mmHg);Pulso (/min);Peso (kg);Etiquetas;Nota";
 "day.hint" = "Toque una medición para cambiarla.";
-"day.hint.goal" = "Línea de puntos: su objetivo de la alta, %d. Toque una medición para cambiarla.";
+"day.hint.goal" = "Línea de puntos: su objetivo, por debajo de %@. Toque una medición para cambiarla.";
 "daypart.daytime" = "De día";
 "daypart.evening" = "Por la noche";
 "daypart.morning" = "Por la mañana";
@@ -273,8 +273,10 @@
 "veryhigh.emergency" = "Llame enseguida al 112 si tiene falta de aire, opresión fuerte en el pecho, confusión, parálisis o problemas para ver o hablar.";
 "veryhigh.text" = "Quédese sentado y tranquilo y vuelva a medir al cabo de unos 30 minutos. Si no mejora, llame a su médico. En el embarazo, busque ayuda médica enseguida.";
 "veryhigh.title" = "Valor muy alto";
+"week.done.all" = "Están las %d mediciones.";
 "week.done.mean" = "de media, mmHg";
 "week.done.of" = "de %d";
+"week.done.one" = "Solo falta una: %1$@, %2$@.";
 "week.done.readings" = "mediciones";
 "week.done.text" = "Una semana así es lo mejor que puede llevar a la consulta.";
 "week.done.title" = "Ha completado su semana de mediciones";

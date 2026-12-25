@@ -4,8 +4,9 @@ import StoreKit
 import UIKit
 import PhotoCore
 
-/// Einstellungen: oben das eigene Ziel als Strich zwischen zwei Linien, darunter Karten mit Thema und Stand, dahinter je eine kurze
-/// Seite. Eigene Ansicht statt `CoreSettingsView`, weil dort von Fotos und KI die Rede ist; TensiNote überträgt nichts.
+/// Einstellungen: oben das eigene Ziel als Strich zwischen zwei Linien, darunter Zeilen mit Thema und Stand (gefüllter Strich = an,
+/// gepunkteter = aus), dahinter je eine kurze Seite. Eigene Ansicht statt `CoreSettingsView`,
+/// weil dort von Fotos und KI die Rede ist; TensiNote überträgt nichts.
 struct MeView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(CoreServices.self) private var core
@@ -75,26 +76,26 @@ struct MeView: View {
                     .accessibilityIdentifier("settings.close")
             }
             ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
-                    goal.padding(.bottom, 8)
-                    SettingCard {
+                VStack(alignment: .leading, spacing: 22) {
+                    goal
+                    SettingGroup {
                         link(.reminders, T("me.reminders")) { remindersValue }
                         SettingLine()
                         Button { showGuide = true } label: { SettingRow(title: T("guide.open")) { EmptyView() } }
                             .accessibilityIdentifier("settings.guide")
                     }
-                    SettingCard {
+                    SettingGroup {
                         link(.people, T("people.title")) { state(people.hasSeveral ? "\(people.list.count)" : people.active.title) }
                         if HealthSync.isAvailable {
                             SettingLine()
-                            link(.health, "Apple Health") { state(healthRead || healthWrite ? T("me.on") : T("me.off")) }
+                            link(.health, "Apple Health") { status(healthRead || healthWrite, on: T("me.on"), off: T("me.off")) }
                         }
                         SettingLine()
                         link(.language, T("me.language")) { state(LanguageChoice.ownName(LanguageChoice.effective)) }
                     }
-                    SettingCard {
+                    SettingGroup {
                         link(.premium, T("premium.name")) {
-                            state(core.purchases.hasAccess ? T("me.premium.on") : T("me.premium.off"))
+                            status(core.purchases.hasAccess, on: T("me.premium.on"), off: T("me.premium.off"))
                         }
                         SettingLine()
                         link(.privacy, T("me.data")) { EmptyView() }
@@ -105,7 +106,6 @@ struct MeView: View {
                 .padding(.top, 8)
                 .padding(.bottom, 32)
             }
-            .softEdges()
         }
         .readableWidth()
         .background(Praxis.paper.ignoresSafeArea())
@@ -119,6 +119,14 @@ struct MeView: View {
     }
 
     private func state(_ text: String) -> some View { Text(text).font(Praxis.text(17)).foregroundStyle(Praxis.mute) }
+
+    /// Gefüllter Strich = an, gepunkteter Umriss = aus. Dasselbe Zeichen wie bei gemessen und noch leer.
+    private func status(_ isOn: Bool, on: String, off: String) -> some View {
+        HStack(spacing: 8) {
+            StrokeGlyph(kind: isOn ? .single : .empty, color: isOn ? Praxis.data : Praxis.dusk)
+            state(isOn ? on : off)
+        }
+    }
 
     /// Kleine Striche mit Uhrzeit, morgens dunkel, abends blaugrau, oder „aus“.
     @ViewBuilder
@@ -137,7 +145,7 @@ struct MeView: View {
                 }
             }
         } else {
-            state(T("me.off"))
+            status(false, on: "", off: T("me.off"))
         }
     }
 
@@ -204,8 +212,7 @@ struct MeView: View {
         let extra = action()
         return VStack(spacing: 0) {
             SheetHead(title: title) {
-                Button { if !path.isEmpty { path.removeLast() } } label: { PillLabel(text: T("common.back"), symbol: "chevron.left") }
-                    .buttonStyle(.plain)
+                BackButton { if !path.isEmpty { path.removeLast() } }
                     .accessibilityIdentifier("settings.back")
             } trailing: { extra }
             page
@@ -307,7 +314,7 @@ struct MeView: View {
 
     // MARK: Personen
 
-    /// Je Person eine Karte mit ihrer letzten Messung, alle Striche auf einer Skala.
+    /// Je Person ihre letzte Messung, alle Striche auf einer Skala.
     private var peoplePage: some View {
         let latest = Dictionary(grouping: readings, by: \.person).compactMapValues { all in
             all.max { first, second in first.date < second.date }?.value
@@ -330,7 +337,6 @@ struct MeView: View {
             .padding(.top, 10)
             .padding(.bottom, 32)
         }
-        .softEdges()
         .onChange(of: people.hasSeveral) { _, several in if !several { editsPeople = false } }
     }
 
@@ -363,7 +369,8 @@ struct MeView: View {
                 }
             }
             .padding(20)
-            .background(Praxis.card, in: RoundedRectangle(cornerRadius: Praxis.radius))
+            // Gepunkteter Umriss heißt überall: noch leer.
+            .overlay { RoundedRectangle(cornerRadius: Praxis.radius).inset(by: 1).stroke(Praxis.dusk, style: Praxis.ghost) }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -515,14 +522,14 @@ struct MeView: View {
     }
 }
 
-/// Weiße Karte mit Zeilen.
-private struct SettingCard<Content: View>: View {
+/// Zeilen eines Themas, direkt auf der Seite zwischen feinen Linien.
+private struct SettingGroup<Content: View>: View {
     @ViewBuilder var content: Content
 
     var body: some View {
         VStack(spacing: 0) { content }
-            .padding(.horizontal, 16)
-            .background(Praxis.card, in: RoundedRectangle(cornerRadius: Praxis.radius))
+            .overlay(alignment: .top) { SettingLine() }
+            .overlay(alignment: .bottom) { SettingLine() }
     }
 }
 
@@ -615,8 +622,9 @@ private struct PersonCard: View {
             }
         }
         .padding(20)
-        .background(Praxis.card, in: RoundedRectangle(cornerRadius: Praxis.radius))
-        .overlay { if isShown { RoundedRectangle(cornerRadius: Praxis.radius).strokeBorder(Praxis.ink, lineWidth: 2) } }
+        .overlay {
+            RoundedRectangle(cornerRadius: Praxis.radius).strokeBorder(isShown ? Praxis.ink : Praxis.line, lineWidth: isShown ? 2 : 1)
+        }
     }
 
     private var card: some View {
@@ -653,7 +661,7 @@ private struct PersonCard: View {
     private var figure: some View {
         if let last {
             SpanNumbers(systolic: last.systolic, diastolic: last.diastolic, size: 60, height: Self.height, width: 16, gap: 18,
-                        unit: unit, color: last.daypart.color)
+                        unit: unit, color: last.daypart.color, target: person.target)
         } else {
             GhostBar(width: 16, height: Self.height)
         }

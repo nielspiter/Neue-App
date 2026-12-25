@@ -2,18 +2,18 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// Zentrale Stil-Werte nach Projektstandard Design: kühl-heller Grund, weiße Karten, SF Pro, Pillen-Knopf, EIN Akzent „Himbeere“.
-/// Himbeere steht nur für den Hauptknopf, die Eingabemarke und „nicht unter dem Ziel“. Verweise, Auswahl und Leiste sind `ink`.
+/// Zentrale Stil-Werte nach Projektstandard Design: kühl-heller Grund, SF Pro, Pillen-Knopf, EIN Akzent „Himbeere“.
+/// Himbeere heißt nur eins: „nicht unter dem Ziel“. Hauptknopf und Eingabemarke sind Schieferblau, Verweise, Auswahl und Leiste `ink`.
 /// Alle Bildschirme holen Farben, Schriften und Linien nur von hier.
 enum Praxis {
     // MARK: Farben (hell / dunkel)
     static let ink = dyn(0x111827, 0xF3F4F6)          // Schrift, Verweise, Auswahl
     static let mute = dyn(0x5B6472, 0xA6ADB9)         // Nebenschrift
-    static let action = dyn(0xC2255C, 0xCC3D6D)       // Hauptknopf
+    static let action = dyn(0x3F5878, 0x54739B)       // Hauptknopf
     static let onAction = dyn(0xFFFFFF, 0xFFFFFF)
-    static let accent = dyn(0xC2255C, 0xEE8FAE)       // Eingabemarke, aktiver Feldname
-    static let onAccent = dyn(0xFFFFFF, 0x1A0710)     // Schrift auf `accent` (Kern-Seiten)
-    static let over = dyn(0xC2255C, 0xF0668F)         // Teil über der Ziel-Linie, Pfeil „nicht unter dem Ziel“
+    static let accent = dyn(0x3F5878, 0x9DB4D3)       // Eingabemarke, aktiver Feldname
+    static let onAccent = dyn(0xFFFFFF, 0x0B1420)     // Schrift auf `accent` (Kern-Seiten)
+    static let over = dyn(0xC2255C, 0xF0668F)         // Ende am Strich und Pfeil: „nicht unter dem Ziel“
     static let data = dyn(0x374151, 0xD5D9E0)         // morgens
     static let dusk = dyn(0x7489A8, 0x6F8098)         // abends
     static let faint = dyn(0xC3CAD5, 0x565D6B)        // andere Zeiten, nicht gewählt, Pfeile rechts
@@ -199,12 +199,15 @@ private struct HeadLayout: Layout {
 struct PillLabel: View {
     let text: String
     var symbol: String?
+    /// Zeichen hinter dem Wort, z. B. für ein Menü.
+    var trailing: String?
     var color: Color = Praxis.ink
 
     var body: some View {
         HStack(spacing: 5) {
             if let symbol { Image(systemName: symbol).font(Praxis.text(16, .semibold, max: 24)).accessibilityHidden(true) }
             Text(text).font(Praxis.text(17, .medium, max: 25)).lineLimit(1).minimumScaleFactor(0.7)
+            if let trailing { Image(systemName: trailing).font(Praxis.text(13, .semibold, max: 20)).accessibilityHidden(true) }
         }
         .foregroundStyle(color)
         .padding(.horizontal, 16)
@@ -214,24 +217,36 @@ struct PillLabel: View {
     }
 }
 
-/// Weißer Kreis: × schließt.
-struct CloseButton: View {
+/// Weißer Kreis im Kopf einer Seite: × schließt, ‹ geht zurück, Zahnrad öffnet die Einstellungen. Überall gleich groß.
+struct RoundButton: View {
+    let symbol: String
+    let label: String
     let action: () -> Void
 
     var body: some View {
         let size = Praxis.size(44, max: 52)
         Button(action: action) {
-            Image(systemName: "xmark").font(.system(size: size * 0.38, weight: .medium)).foregroundStyle(Praxis.ink)
+            Image(systemName: symbol).font(.system(size: size * 0.38, weight: .medium)).foregroundStyle(Praxis.ink)
                 .frame(width: size, height: size)
                 .background(Praxis.card, in: Circle())
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(T("common.close"))
+        .accessibilityLabel(label)
     }
 }
 
-/// Der eine Handlungsknopf je Bildschirm (Pille in Himbeere). Gesperrt: graue Fläche, das Wort bleibt gut lesbar.
+struct CloseButton: View {
+    let action: () -> Void
+    var body: some View { RoundButton(symbol: "xmark", label: T("common.close"), action: action) }
+}
+
+struct BackButton: View {
+    let action: () -> Void
+    var body: some View { RoundButton(symbol: "chevron.left", label: T("common.back"), action: action) }
+}
+
+/// Der eine Handlungsknopf je Bildschirm (Pille in Schieferblau). Gesperrt: graue Fläche, das Wort bleibt gut lesbar.
 /// `isPrimary: false`: weiße Pille, solange etwas anderes dran ist (Pause vor der zweiten Messung).
 struct ActionButtonStyle: ButtonStyle {
     var isPrimary = true
@@ -278,18 +293,40 @@ struct Chevron: View {
 }
 
 /// Auswahl als Wörter in einer Reihe, das gewählte mit Unterstrich. Passt die Reihe nicht, bricht sie um.
+/// Bei größter Schrift ist es ein Menü, damit kein Wort allein in der nächsten Zeile steht.
 struct UnderlineTabs<Item: Hashable>: View {
     let items: [Item]
     let title: (Item) -> String
     @Binding var selection: Item
+    /// Gehört zu Premium und ist noch nicht freigeschaltet: kleines Schloss hinter dem Wort.
+    var isLocked: (Item) -> Bool = { _ in false }
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
+        if dynamicTypeSize.isAccessibilitySize { menu } else { row }
+    }
+
+    private func spoken(_ item: Item) -> String { isLocked(item) ? "\(title(item)), \(T("premium.name"))" : title(item) }
+
+    private var menu: some View {
+        Menu {
+            Picker(title(selection), selection: $selection) {
+                ForEach(items, id: \.self) { Text(spoken($0)).tag($0) }
+            }
+        } label: { PillLabel(text: title(selection), trailing: "chevron.down") }
+            .accessibilityLabel(spoken(selection))
+            .padding(.vertical, 4)
+    }
+
+    private var row: some View {
         FlowLayout(spacing: 24) {
             ForEach(items, id: \.self) { item in
                 let on = item == selection
                 Button { selection = item } label: {
-                    Text(title(item))
-                        .font(Praxis.text(17, on ? .semibold : .regular, max: 30))
+                    HStack(spacing: 4) {
+                        Text(title(item)).font(Praxis.text(17, on ? .semibold : .regular, max: 30))
+                        if isLocked(item) { Image(systemName: "lock.fill").font(Praxis.text(11, max: 18)) }
+                    }
                         .foregroundStyle(on ? Praxis.ink : Praxis.mute)
                         .frame(minHeight: 42)
                         .overlay(alignment: .bottom) {
@@ -299,6 +336,7 @@ struct UnderlineTabs<Item: Hashable>: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel(spoken(item))
                 .accessibilityAddTraits(on ? .isSelected : [])
             }
         }
@@ -330,20 +368,56 @@ struct LedgerRow<Trailing: View>: View {
     }
 }
 
-extension View {
-    /// Rollender Inhalt läuft oben und unten weich aus, statt an einer Kante abgeschnitten zu werden.
-    func softEdges() -> some View {
-        overlay(alignment: .top) { SoftEdge(from: .top).frame(height: 14) }
-            .overlay(alignment: .bottom) { SoftEdge(from: .bottom).frame(height: 30) }
+/// Fester Fuß einer Seite: deckender Grund und klare Oberkante. Kein Verlauf, der Text halb verschluckt.
+struct FootEdge: ViewModifier {
+    var showsLine = true
+
+    func body(content: Content) -> some View {
+        content
+            .frame(maxWidth: .infinity)
+            .background(Praxis.paper)
+            .overlay(alignment: .top) { if showsLine { Rectangle().fill(Praxis.line).frame(height: 1) } }
     }
 }
 
-private struct SoftEdge: View {
-    let from: UnitPoint
+/// Seite mit einem Knopf am Ende. Passt alles auf den Bildschirm, steht der Knopf unten fest und nichts rollt. Passt es nicht
+/// (kleines iPhone, lange Sprache), wird erst das Bild kleiner (`sizes`, größte zuerst); danach rollt die ganze Seite samt Knopf.
+/// So steht nie eine halbe Zeile über dem Knopf. Bei größter Schrift bleibt der Knopf fest, mit klarer Oberkante.
+struct FittingPage<Content: View, Foot: View>: View {
+    var sizes: [CGFloat] = [0]
+    /// Knopf auch dann fest, wenn die Seite rollt. `nil` = nur bei größter Schrift.
+    var isPinned: Bool?
+    @ViewBuilder var content: (CGFloat) -> Content
+    @ViewBuilder var foot: Foot
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    private func size(_ index: Int) -> CGFloat { sizes.isEmpty ? 0 : sizes[min(index, sizes.count - 1)] }
 
     var body: some View {
-        LinearGradient(colors: [Praxis.paper, Praxis.paper.opacity(0)], startPoint: from, endPoint: from == .top ? .bottom : .top)
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
+        if isPinned ?? dynamicTypeSize.isAccessibilitySize {
+            ScrollView { content(size(sizes.count - 1)) }
+                .scrollBounceBehavior(.basedOnSize)
+                .safeAreaInset(edge: .bottom, spacing: 0) { foot.modifier(FootEdge()) }
+        } else {
+            ViewThatFits(in: .vertical) {
+                fixed(size(0))
+                fixed(size(1))
+                fixed(size(2))
+                ScrollView {
+                    VStack(spacing: 0) {
+                        content(size(sizes.count - 1))
+                        foot
+                    }
+                }
+            }
+        }
+    }
+
+    private func fixed(_ size: CGFloat) -> some View {
+        VStack(spacing: 0) {
+            content(size)
+            Spacer(minLength: 0)
+            foot
+        }
     }
 }

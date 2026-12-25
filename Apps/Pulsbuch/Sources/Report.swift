@@ -147,9 +147,10 @@ struct ReportChart {
                     ring(CGRect(x: x + 0.5, y: ringY - bar / 2, width: bar - 1, height: bar - 1))
                     continue
                 }
-                let top = y(item.systolic)
+                // Dieselbe Seite der Ziel-Linie wie in der App, auch wenn nur 1 mmHg dazwischenliegt.
+                let span = BarSpan(systolic: item.systolic, diastolic: item.diastolic, width: bar, target: target, y: y)
                 UIColor(white: item.daypart == .morning ? 0.15 : 0.6, alpha: 1).setFill()
-                UIBezierPath(roundedRect: CGRect(x: x, y: top, width: bar, height: max(y(item.diastolic) - top, 1)), cornerRadius: bar / 2).fill()
+                UIBezierPath(roundedRect: CGRect(x: x, y: span.top, width: bar, height: max(span.height, 1)), cornerRadius: bar / 2).fill()
             }
         }
     }

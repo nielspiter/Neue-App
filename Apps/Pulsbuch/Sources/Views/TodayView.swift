@@ -30,8 +30,7 @@ struct TodayView: View {
         let due = isUrgent ? nil : Insights.secondReadingDue(dates: readings.map(\.date), now: now)
         return VStack(spacing: 0) {
             PageHead(title: T("tab.today")) {
-                Button(action: onSettings) { PillLabel(text: T("settings.open")) }
-                    .buttonStyle(.plain)
+                RoundButton(symbol: "gearshape", label: T("settings.open"), action: onSettings)
                     .accessibilityIdentifier("settings.open")
             }
             GeometryReader { geo in
@@ -40,7 +39,10 @@ struct TodayView: View {
                         .frame(minHeight: geo.size.height, alignment: .top)
                 }
                 .scrollBounceBehavior(.basedOnSize)
-                .softEdges()
+                // Nur wo die Seite rollt, trennt eine Linie sie vom festen Knopf.
+                .overlay(alignment: .bottom) {
+                    if isLarge || geo.size.height < 538 { Rectangle().fill(Praxis.line).frame(height: 1) }
+                }
             }
             addButton(due)
                 .padding(.horizontal, Praxis.gutter)

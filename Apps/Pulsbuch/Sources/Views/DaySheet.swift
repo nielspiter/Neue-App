@@ -29,7 +29,7 @@ struct DaySheet: View {
                 VStack(alignment: .leading, spacing: 0) {
                     if isLarge { stacked(shown) } else { chart(shown) }
                     remarks(shown)
-                    Text(target.map { T("day.hint.goal", $0.systolicBelow) } ?? T("day.hint"))
+                    Text(target.map { T("day.hint.goal", "\($0.systolicBelow)/\($0.diastolicBelow)") } ?? T("day.hint"))
                         .font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, 12)
@@ -72,19 +72,19 @@ struct DaySheet: View {
         let value: ReadingValue
     }
 
-    /// Alle Messungen des Tages auf einer Skala, das obere Ziel gehört dazu.
+    /// Alle Messungen des Tages auf einer Skala, beide Ziele gehören dazu.
     private struct Scale {
         let top: Int
         let unit: CGFloat
-        let goal: Int?
+        let goals: [Int]
         let height: CGFloat
 
-        init(_ values: [ReadingValue], goal: Int?, height: CGFloat) {
-            let highest = max(values.map(\.systolic).max() ?? 140, goal ?? 0)
-            let lowest = values.map(\.diastolic).min() ?? 80
+        init(_ values: [ReadingValue], target: TargetRange?, height: CGFloat) {
+            let highest = max(values.map(\.systolic).max() ?? 140, target?.systolicBelow ?? 0)
+            let lowest = min(values.map(\.diastolic).min() ?? 80, target?.diastolicBelow ?? 999)
             top = highest
             unit = height / CGFloat(max(highest - lowest, 1))
-            self.goal = goal
+            goals = target.map { [$0.systolicBelow, $0.diastolicBelow] } ?? []
             self.height = height
         }
 
@@ -119,7 +119,7 @@ struct DaySheet: View {
                         .frame(width: width * CGFloat(group.columns.count), alignment: .leading)
                 }
             }
-            figures(groups(shown).flatMap(\.columns), scale: Scale(shown.map(\.value), goal: target?.systolicBelow, height: 156), width: width)
+            figures(groups(shown).flatMap(\.columns), scale: Scale(shown.map(\.value), target: target, height: 168), width: width)
         }
         if shown.count > 4 {
             ScrollView(.horizontal) { drawing.padding(.bottom, 8) }
@@ -130,7 +130,7 @@ struct DaySheet: View {
 
     /// Größte Schrift: die Tageszeiten untereinander.
     private func stacked(_ shown: [Reading]) -> some View {
-        let scale = Scale(shown.map(\.value), goal: target?.systolicBelow, height: 200)
+        let scale = Scale(shown.map(\.value), target: target, height: 200)
         return VStack(alignment: .leading, spacing: 30) {
             ForEach(groups(shown)) { group in
                 VStack(alignment: .leading, spacing: 16) {
@@ -152,27 +152,23 @@ struct DaySheet: View {
             }
         }
         .background(alignment: .top) {
-            if let goal = scale.goal { GoalLine().offset(y: scale.y(goal) - 1) }
+            ZStack(alignment: .top) {
+                ForEach(scale.goals, id: \.self) { goal in GoalLine().offset(y: scale.y(goal) - 1) }
+            }
         }
     }
 
     private func figure(_ item: ReadingValue, scale: Scale) -> some View {
-        let isOver = target.map { item.systolic >= $0.systolicBelow } ?? false
-        let isLowerOver = target.map { item.diastolic >= $0.diastolicBelow } ?? false
-        let span = BarSpan(top: scale.y(item.systolic), bottom: scale.y(item.diastolic), width: 12,
-                           goal: scale.goal.map(scale.y), isOver: isOver)
+        let check = target?.check(systolic: item.systolic, diastolic: item.diastolic) ?? TargetCheck()
+        let span = BarSpan(systolic: item.systolic, diastolic: item.diastolic, width: 12, target: target, y: scale.y)
+        let places = Self.places(span, digit: InkMetrics("0", size: numberSize).height, height: scale.height)
         let time = item.date.shown(date: .omitted, time: .shortened)
         let pulse = item.hasPulse ? T("today.pulse", item.pulse) : ""
         return VStack(alignment: .leading, spacing: 2) {
             ZStack(alignment: .topLeading) {
-                StrokeBar(width: 12, height: span.height, color: item.daypart.color, over: span.over).offset(y: span.top)
-                VStack(alignment: .leading, spacing: isLarge ? 30 : 20) {
-                    number(item.systolic, isOver: isOver)
-                    number(item.diastolic, isOver: isLowerOver)
-                }
-                .padding(.vertical, 4)
-                .background(Praxis.paper)
-                .offset(x: 21, y: isLarge ? 44 : 38)
+                StrokeBar(span, width: 12, color: item.daypart.color).offset(y: span.top)
+                number(item.systolic, isOver: check.isUpperOver).offset(x: 17, y: places.upper)
+                number(item.diastolic, isOver: check.isLowerOver).offset(x: 17, y: places.lower)
             }
             .frame(height: scale.height, alignment: .topLeading)
             .padding(.bottom, 10)
@@ -190,10 +186,23 @@ struct DaySheet: View {
     }
 
     private func number(_ value: Int, isOver: Bool) -> some View {
-        HStack(alignment: .top, spacing: 5) {
-            InkNumber(value, size: isLarge ? 40 : 28)
-            if isOver { OverArrow(size: isLarge ? 16 : 10) }
+        HStack(alignment: .top, spacing: 4) {
+            InkNumber(value, size: numberSize)
+            if isOver { OverArrow(size: isLarge ? 16 : 9) }
         }
+        // Die Ziel-Linie macht vor der Zahl Pause, statt sie durchzustreichen.
+        .padding(.horizontal, 3)
+        .background(Praxis.paper.padding(.vertical, -2))
+    }
+
+    private var numberSize: CGFloat { isLarge ? 40 : 25 }
+
+    /// Der obere Wert steht am oberen Ende des Strichs, der untere am unteren. Bei kurzen Strichen rücken sie auseinander.
+    static func places(_ span: BarSpan, digit: CGFloat, height: CGFloat) -> (upper: CGFloat, lower: CGFloat) {
+        let upper = span.top
+        let lower = max(span.top + span.height - digit, upper + digit + 8)
+        let excess = max(lower + digit - height, 0)
+        return (upper - excess, lower - excess)
     }
 
     // MARK: Notizen

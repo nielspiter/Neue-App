@@ -16,7 +16,7 @@ extension View {
 }
 
 /// Premium: das Bild ist das Angebot. Neunzig Tage als Striche, die letzten dreißig hell (gratis), die davor dunkel (neu mit Premium),
-/// mit eigenen Werten, sobald sie so weit zurückreichen. Darunter zwei Preise und ein Knopf. Preise kommen immer von Apple.
+/// mit eigenen Werten, sobald sie so weit zurückreichen. Darunter zwei Preise, die Bedingungen und ein Knopf. Preise kommen immer von Apple.
 struct OfferView: View {
     @Environment(CoreServices.self) private var core
     @Environment(People.self) private var people
@@ -87,29 +87,23 @@ struct OfferView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack {
-                Spacer(minLength: 0)
-                CloseButton(action: onClose).accessibilityIdentifier("offer.close")
-            }
-            .frame(minHeight: 56)
-            .padding(.horizontal, Praxis.gutter)
+            head
             ScrollViewReader { proxy in
-                ScrollView {
-                    VStack(alignment: .leading, spacing: isLarge ? 28 : 18) {
+                // Preise, Bedingungen und Knopf stehen immer ganz da: Wird es eng, wird das Bild flacher, danach rollt alles mit.
+                FittingPage(sizes: [148, 112, 80], isPinned: isLarge) { height in
+                    VStack(alignment: .leading, spacing: isLarge ? 28 : 14) {
                         if isLarge {
                             // Größte Schrift: erst Preis und Bedingungen, dann Bild und Umfang. Unten bleibt nur der Knopf fest.
-                            title; plans; terms; picture; benefits
+                            title; plans; terms; picture(86); benefits
                             linkRows.id("end")
                         } else {
-                            title; picture; benefits; plans; terms
+                            picture(height); benefits; plans; terms
                         }
                     }
                     .padding(.horizontal, Praxis.gutter)
                     .padding(.top, 4)
-                    .padding(.bottom, isLarge ? 24 : 12)
-                }
-                .scrollBounceBehavior(.basedOnSize)
-                .softEdges()
+                    .padding(.bottom, isLarge ? 24 : 10)
+                } foot: { footer }
                 .onAppear {
                     #if DEBUG
                     // Nur für automatische Bildschirmfotos: gleich ganz unten.
@@ -119,7 +113,6 @@ struct OfferView: View {
                     #endif
                 }
             }
-            footer
         }
         .readableWidth()
         .background(Praxis.paper.ignoresSafeArea())
@@ -131,6 +124,19 @@ struct OfferView: View {
         } message: { Text(notice?.message ?? "") }
     }
 
+    /// Titel neben dem Kreuz, damit darunter Platz für Preise und Bedingungen bleibt. Größte Schrift: Der Titel rollt mit.
+    private var head: some View {
+        HStack(alignment: .top, spacing: 12) {
+            if !isLarge { title.padding(.top, 4) }
+            Spacer(minLength: 0)
+            CloseButton(action: onClose).accessibilityIdentifier("offer.close")
+        }
+        .frame(minHeight: 44)
+        .padding(.top, 6)
+        .padding(.bottom, 8)
+        .padding(.horizontal, Praxis.gutter)
+    }
+
     private var title: some View {
         Text(T("paywall.headline")).font(Praxis.title()).kerning(-0.5).foregroundStyle(Praxis.ink)
             .fixedSize(horizontal: false, vertical: true)
@@ -139,14 +145,17 @@ struct OfferView: View {
 
     // MARK: Das Bild
 
-    private var picture: some View {
+    private func picture(_ height: CGFloat) -> some View {
         let own = LongView.own(everyone.filter { $0.person == people.activeID }.map(\.value))
         let share = CGFloat(LongView.total - LongView.free) / CGFloat(LongView.total)
-        return VStack(alignment: .leading, spacing: 12) {
-            Text(own == nil ? T("paywall.example") : T("paywall.own"))
-                .font(Praxis.text(17, max: 28)).foregroundStyle(Praxis.mute)
+        let name = own == nil ? T("paywall.example") : T("paywall.own")
+        return VStack(alignment: .leading, spacing: 8) {
+            // Beispielpreise (nur Bildschirmfotos) sind hier so benannt.
+            Text(isSample && !isLarge ? "\(name) · \(coreText("paywall.fine.sample"))" : name)
+                .font(Praxis.text(15, relativeTo: .footnote, max: 28)).foregroundStyle(Praxis.mute)
+                .lineLimit(1).minimumScaleFactor(0.7)
             LongView(days: own ?? LongView.example)
-                .frame(height: isLarge ? 86 : 148)
+                .frame(height: height)
             VStack(alignment: .leading, spacing: 6) {
                 GeometryReader { geo in
                     HStack(spacing: 2) {
@@ -170,8 +179,8 @@ struct OfferView: View {
     }
 
     private var benefits: some View {
-        VStack(alignment: .leading, spacing: isLarge ? 16 : 6) {
-            Text(T("paywall.also")).font(Praxis.text(17)).foregroundStyle(Praxis.ink)
+        VStack(alignment: .leading, spacing: isLarge ? 16 : 4) {
+            Text(T("paywall.also")).font(isLarge ? Praxis.text(17) : Praxis.text(15, relativeTo: .subheadline)).foregroundStyle(Praxis.ink)
             Text(T("paywall.free")).font(Praxis.text(15, relativeTo: .subheadline)).foregroundStyle(Praxis.mute)
         }
         .fixedSize(horizontal: false, vertical: true)
@@ -192,16 +201,16 @@ struct OfferView: View {
                 ProgressView().frame(maxWidth: .infinity, minHeight: 120)
             }
         } else {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 8) {
                 ForEach(offers) { plan($0) }
-                if isSample {
+                if isSample, isLarge {
                     Text(coreText("paywall.fine.sample")).font(Praxis.text(15, relativeTo: .footnote, max: 24)).foregroundStyle(Praxis.mute)
                 }
             }
         }
     }
 
-    /// Eine Preiskarte. Die gewählte ist weiß mit dunklem Rand, ihr Strich ist dunkel.
+    /// Eine Preiskarte. Die gewählte hat einen dunklen Rand und einen gefüllten Auswahlkreis, wie bei der Frage nach dem Ziel.
     private func plan(_ offer: Offer) -> some View {
         let isOn = offer.id == selected?.id
         return Button {
@@ -209,7 +218,7 @@ struct OfferView: View {
             selectedID = offer.id
         } label: {
             HStack(spacing: 15) {
-                Capsule().fill(isOn ? Praxis.data : Praxis.faint).frame(width: 7).padding(.vertical, 2)
+                RadioMark(isOn: isOn)
                 ViewThatFits(in: .horizontal) {
                     HStack(alignment: .center, spacing: 0) { planName(offer, isOn, showsMonth: true); Spacer(minLength: 12); planPrice(offer) }
                     VStack(alignment: .leading, spacing: 4) {
@@ -280,7 +289,7 @@ struct OfferView: View {
             if !isLarge { links }
         }
         .padding(.horizontal, Praxis.gutter)
-        .padding(.top, 4)
+        .padding(.top, isLarge ? 10 : 4)
         .padding(.bottom, isLarge ? 12 : 4)
     }
 

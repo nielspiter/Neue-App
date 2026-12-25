@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// Einmal, wenn sieben Tage morgens und abends gemessen sind: die ganze Woche groß. Die Striche wachsen Tag für Tag.
+/// Einmal, wenn sieben Tage morgens und abends gemessen sind: die ganze Woche groß. Die Striche wachsen einer nach dem anderen.
 struct WeekDoneView: View {
     let readings: [ReadingValue]
     /// Letzter Tag der vollen Woche.
@@ -23,25 +23,21 @@ struct WeekDoneView: View {
             }
             .frame(minHeight: 56)
             .padding(.horizontal, Praxis.gutter)
-            GeometryReader { geo in
-                ScrollView {
-                    page(columns, height: min(max(geo.size.height - 330, 170), 270))
-                        .frame(minHeight: geo.size.height, alignment: .top)
-                }
-                .scrollBounceBehavior(.basedOnSize)
-                .softEdges()
+            FittingPage(sizes: [310, 260, 200]) { height in
+                page(columns, height: height)
+            } foot: {
+                Button(T("week.report"), action: onReport)
+                    .buttonStyle(ActionButtonStyle())
+                    .accessibilityIdentifier("week.report")
+                    .padding(.horizontal, Praxis.gutter)
+                    .padding(.vertical, 12)
             }
-            Button(T("week.report"), action: onReport)
-                .buttonStyle(ActionButtonStyle())
-                .accessibilityIdentifier("week.report")
-                .padding(.horizontal, Praxis.gutter)
-                .padding(.vertical, 12)
         }
         .readableWidth()
         .background(Praxis.paper.ignoresSafeArea())
         .onAppear {
             guard !reduceMotion else { progress = 1; return }
-            withAnimation(.linear(duration: WeekStrokes.duration(days: columns.count)).delay(0.25)) { progress = 1 }
+            withAnimation(.linear(duration: WeekStrokes.duration(days: columns.count * WeekStrokes.places)).delay(0.25)) { progress = 1 }
         }
     }
 
@@ -50,7 +46,7 @@ struct WeekDoneView: View {
             Text(T("week.done.title")).font(Praxis.title(38)).kerning(-0.6).foregroundStyle(Praxis.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
-            Text(T("week.done.text")).font(Praxis.text(17)).foregroundStyle(Praxis.mute)
+            Text(Self.sentence(columns)).font(Praxis.text(17)).foregroundStyle(Praxis.mute)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 10)
             Spacer(minLength: 28)
@@ -63,6 +59,15 @@ struct WeekDoneView: View {
         .padding(.horizontal, Praxis.gutter)
         .padding(.top, 12)
         .padding(.bottom, 16)
+    }
+
+    /// Persönlich, aber nur, was stimmt: alle 28 da, oder welche eine fehlt. Fehlt mehr, bleibt es bei der Zählung unten.
+    static func sentence(_ columns: [WeekColumn]) -> String {
+        let gaps = Insights.missing(columns)
+        guard gaps.count < 2 else { return T("week.done.text") }
+        guard let gap = gaps.first else { return T("week.done.all", Insights.weekGoal) + " " + T("week.done.text") }
+        let part = gap.part.title.lowercased(with: LanguageChoice.locale)
+        return T("week.done.one", gap.day.weekdayLong, part) + " " + T("week.done.text")
     }
 
     @ViewBuilder
@@ -84,6 +89,8 @@ struct WeekDoneView: View {
                     .lineLimit(1).minimumScaleFactor(0.7)
                     .alignmentGuide(.bottom) { $0[.lastTextBaseline] }
             }
+            // Nur so hoch wie die Ziffern, sonst steht die Zeile darunter tiefer als nebenan.
+            .frame(height: InkMetrics("0", size: 46).height, alignment: .top)
             label(T("week.done.readings"))
         }
         .frame(maxWidth: .infinity, alignment: .leading)

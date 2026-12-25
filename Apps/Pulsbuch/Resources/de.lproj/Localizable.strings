@@ -31,7 +31,7 @@
 "count.readings.other" = "%d Messungen";
 "csv.header" = "Datum;Uhrzeit;Oben (mmHg);Unten (mmHg);Puls (/min);Gewicht (kg);Stichworte;Notiz";
 "day.hint" = "Messung antippen, um sie zu ändern.";
-"day.hint.goal" = "Gepunktet: Ihr oberes Ziel %d. Messung antippen, um sie zu ändern.";
+"day.hint.goal" = "Gepunktet: Ihr Ziel unter %@. Messung antippen, um sie zu ändern.";
 "daypart.daytime" = "Tagsüber";
 "daypart.evening" = "Abends";
 "daypart.morning" = "Morgens";
@@ -273,8 +273,10 @@
 "veryhigh.emergency" = "Sofort 112 bei Atemnot, starker Brustenge, Verwirrtheit, Lähmung, Seh- oder Sprechstörung.";
 "veryhigh.text" = "Bleiben Sie ruhig sitzen und messen Sie nach etwa 30 Minuten noch einmal. Ist der Wert dann nicht besser, rufen Sie Ihre Arztpraxis an. In der Schwangerschaft gleich ärztliche Hilfe holen.";
 "veryhigh.title" = "Sehr hoher Wert";
+"week.done.all" = "Alle %d Messungen sind da.";
 "week.done.mean" = "im Mittel, mmHg";
 "week.done.of" = "von %d";
+"week.done.one" = "Nur eine fehlt: %1$@, %2$@.";
 "week.done.readings" = "Messungen";
 "week.done.text" = "So eine Woche nehmen Sie am besten zum Arzttermin mit.";
 "week.done.title" = "Ihre Messwoche ist geschafft";

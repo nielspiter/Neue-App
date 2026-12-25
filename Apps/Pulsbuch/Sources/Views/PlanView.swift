@@ -11,7 +11,7 @@ struct PlanView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            ScrollView {
+            FittingPage(sizes: [72, 40, 16]) { top in
                 VStack(alignment: .leading, spacing: 24) {
                     PraxisTitle(text: T("plan.title"), sub: plan.isOn ? nil : T("plan.none"))
                     VStack(spacing: 0) {
@@ -28,20 +28,21 @@ struct PlanView: View {
                     NotADoctorLine()
                 }
                 .padding(.horizontal, 24)
-                .padding(.top, 72)
-                .padding(.bottom, 32)
+                .padding(.top, top)
+                .padding(.bottom, 20)
+                .readableWidth()
+            } foot: {
+                Button(T("plan.go")) {
+                    ReminderScheduler.apply(ask: true)
+                    onContinue()
+                }
+                .buttonStyle(ActionButtonStyle())
+                .accessibilityIdentifier("plan.go")
+                .padding(.horizontal, 24)
+                .padding(.top, 8)
+                .padding(.bottom, 16)
                 .readableWidth()
             }
-            .softEdges()
-            Button(T("plan.go")) {
-                ReminderScheduler.apply(ask: true)
-                onContinue()
-            }
-            .buttonStyle(ActionButtonStyle())
-            .accessibilityIdentifier("plan.go")
-            .padding(.horizontal, 24)
-            .padding(.bottom, 16)
-            .readableWidth()
         }
         .background(Praxis.paper)
         // Beim Rollen läuft kein Text unter die Uhr.

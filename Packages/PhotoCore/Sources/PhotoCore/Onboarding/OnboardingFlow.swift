@@ -57,20 +57,23 @@ public struct OnboardingFlow: View {
     }
 
     private var header: some View {
-        HStack(spacing: 14) {
-            Button {
-                Haptics.tap()
-                forward = false
-                if index > 0 { index -= 1 }
-            } label: {
-                Image(systemName: "chevron.left")
-                    .font(.headline)
-                    .frame(width: 40, height: 40)
-                    .background(Color.cardBackground, in: Circle())
+        let size: CGFloat = theme.onboardingAligned ? 44 : 40
+        return HStack(spacing: 14) {
+            if Self.reservesBack(index: index, isAligned: theme.onboardingAligned) {
+                Button {
+                    Haptics.tap()
+                    forward = false
+                    if index > 0 { index -= 1 }
+                } label: {
+                    Image(systemName: "chevron.left")
+                        .font(.headline)
+                        .frame(width: size, height: size)
+                        .background(Color.cardBackground, in: Circle())
+                }
+                .opacity(index > 0 && !blockedByAge ? 1 : 0)
+                .disabled(index == 0 || blockedByAge)
+                .accessibilityLabel(L("common.back"))
             }
-            .opacity(index > 0 && !blockedByAge ? 1 : 0)
-            .disabled(index == 0 || blockedByAge)
-            .accessibilityLabel(L("common.back"))
 
             progressIndicator
                 .accessibilityElement(children: .ignore)
@@ -82,11 +85,15 @@ public struct OnboardingFlow: View {
                 Color.clear.frame(width: 40, height: 40)
             }
         }
+        .frame(minHeight: size)
         .padding(.horizontal, 20)
-        .padding(.top, 12)
-        .padding(.bottom, 4)
+        .padding(.top, theme.onboardingAligned ? 6 : 12)
+        .padding(.bottom, theme.onboardingAligned ? 6 : 4)
         .tint(.primary)
     }
+
+    /// Ob im Kopf Platz für den Zurück-Knopf bleibt. Ohne `Theme.onboardingAligned` immer, wie bisher.
+    static func reservesBack(index: Int, isAligned: Bool) -> Bool { index > 0 || !isAligned }
 
     @ViewBuilder
     private var progressIndicator: some View {
@@ -165,7 +172,7 @@ public struct OnboardingFlow: View {
                     .padding(.top, hideButton ? 0 : 6)
             }
         }
-        .padding(.horizontal, 24)
+        .padding(.horizontal, theme.onboardingAligned ? 20 : 24)
         .padding(.bottom, 16)
         .frame(minHeight: hideButton ? 16 : 80)
     }
@@ -259,7 +266,7 @@ struct QuestionPage: View {
                 .padding(.top, 18)
                 content
             }
-            .padding(.horizontal, 24)
+            .padding(.horizontal, theme.onboardingAligned ? 20 : 24)
             .padding(.bottom, 24)
         }
         .scrollBounceBehavior(.basedOnSize)

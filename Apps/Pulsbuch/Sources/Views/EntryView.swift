@@ -126,7 +126,6 @@ struct EntryView: View {
                     .padding(.bottom, 16)
                 }
                 .scrollBounceBehavior(.basedOnSize)
-                .softEdges()
                 .onChange(of: isVeryHigh) { _, high in
                     guard high else { return }
                     withAnimation { proxy.scrollTo("veryhigh", anchor: .bottom) }
@@ -143,6 +142,7 @@ struct EntryView: View {
                     .padding(.vertical, 12)
             }
             .padding(.horizontal, Praxis.gutter)
+            .modifier(FootEdge(showsLine: isVeryHigh))
         }
     }
 

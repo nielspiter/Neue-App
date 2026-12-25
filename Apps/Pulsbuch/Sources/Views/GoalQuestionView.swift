@@ -64,7 +64,7 @@ struct GoalQuestionView: View {
     var body: some View {
         VStack(spacing: 0) {
             head
-            ScrollView {
+            FittingPage(sizes: [18, 6]) { top in
                 VStack(alignment: .leading, spacing: 10) {
                     Text(T("q.target.title")).font(Praxis.title()).kerning(-0.5).foregroundStyle(Praxis.ink)
                         .accessibilityAddTraits(.isHeader)
@@ -80,21 +80,20 @@ struct GoalQuestionView: View {
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, Praxis.gutter)
-                .padding(.top, 24)
-                .padding(.bottom, 32)
+                .padding(.top, top)
+                .padding(.bottom, 12)
+            } foot: {
+                Button {
+                    guard let choice else { return }
+                    people.setTarget(choice.target, for: Person.mainID)
+                    onContinue()
+                } label: { Text(T("q.finish")) }
+                    .buttonStyle(ActionButtonStyle())
+                    .disabled(choice == nil)
+                    .accessibilityIdentifier("goal.continue")
+                    .padding(.horizontal, Praxis.gutter)
+                    .padding(.vertical, 12)
             }
-            .scrollBounceBehavior(.basedOnSize)
-            .softEdges()
-            Button {
-                guard let choice else { return }
-                people.setTarget(choice.target, for: Person.mainID)
-                onContinue()
-            } label: { Text(T("q.finish")) }
-                .buttonStyle(ActionButtonStyle())
-                .disabled(choice == nil)
-                .accessibilityIdentifier("goal.continue")
-                .padding(.horizontal, Praxis.gutter)
-                .padding(.vertical, 12)
         }
         .readableWidth()
         .background(Praxis.paper.ignoresSafeArea())
@@ -105,14 +104,7 @@ struct GoalQuestionView: View {
 
     private var head: some View {
         HStack(spacing: 14) {
-            Button(action: onBack) {
-                Image(systemName: "chevron.left").font(.system(size: 18, weight: .medium)).foregroundStyle(Praxis.ink)
-                    .frame(width: 44, height: 44)
-                    .background(Praxis.card, in: Circle())
-                    .contentShape(Circle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(T("common.back"))
+            BackButton(action: onBack)
             HStack(spacing: 5) {
                 ForEach(0..<3, id: \.self) { _ in Capsule().fill(Praxis.ink).frame(height: 5) }
             }
@@ -198,7 +190,8 @@ private struct ChoiceCard: ViewModifier {
     }
 }
 
-private struct RadioMark: View {
+/// Auswahlkreis: gefüllter Ring = gewählt. Auch bei den Preisen.
+struct RadioMark: View {
     let isOn: Bool
 
     var body: some View {

@@ -31,7 +31,7 @@
 "count.readings.other" = "%d metingen";
 "csv.header" = "Datum;Tijd;Boven (mmHg);Onder (mmHg);Pols (/min);Gewicht (kg);Kenmerken;Notitie";
 "day.hint" = "Tik op een meting om die te wijzigen.";
-"day.hint.goal" = "Gestippeld: uw bovenste doel %d. Tik op een meting om die te wijzigen.";
+"day.hint.goal" = "Gestippeld: uw doel onder %@. Tik op een meting om die te wijzigen.";
 "daypart.daytime" = "Overdag";
 "daypart.evening" = "’s Avonds";
 "daypart.morning" = "’s Ochtends";
@@ -273,8 +273,10 @@
 "veryhigh.emergency" = "Bel meteen 112 bij benauwdheid, een zwaar drukkend gevoel op de borst, verwardheid, verlamming of problemen met zien of praten.";
 "veryhigh.text" = "Blijf rustig zitten en meet na ongeveer 30 minuten opnieuw. Is de waarde niet beter, bel dan uw arts. Bent u zwanger, zoek dan meteen medische hulp.";
 "veryhigh.title" = "Zeer hoge waarde";
+"week.done.all" = "Alle %d metingen zijn er.";
 "week.done.mean" = "gemiddeld, mmHg";
 "week.done.of" = "van %d";
+"week.done.one" = "Er ontbreekt er maar één: %1$@, %2$@.";
 "week.done.readings" = "metingen";
 "week.done.text" = "Zo’n week kunt u het best meenemen naar uw arts.";
 "week.done.title" = "Uw meetweek is klaar";

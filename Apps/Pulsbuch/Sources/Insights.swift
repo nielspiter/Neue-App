@@ -11,14 +11,26 @@ struct Average: Equatable, Sendable {
     var text: String { "\(systolic)/\(diastolic)" }
 }
 
+/// Ergebnis des Vergleichs mit dem eigenen Ziel, je Wert.
+struct TargetCheck: Equatable, Sendable {
+    var isUpperOver = false
+    var isLowerOver = false
+    /// Unter dem Ziel ist eine Messung nur, wenn beide Werte darunter liegen.
+    var isUnder: Bool { !isUpperOver && !isLowerOver }
+}
+
 /// Eigener Zielbereich, den der Arzt genannt hat (z. B. „unter 135/85“). Ab Werk leer. Gespeichert je Person (`People`).
 struct TargetRange: Equatable, Codable, Sendable {
     var systolicBelow: Int
     var diastolicBelow: Int
 
-    func contains(_ reading: ReadingValue) -> Bool {
-        reading.systolic < systolicBelow && reading.diastolic < diastolicBelow
+    /// Die EINE Regel der App für „unter dem Ziel“: ein Wert ist erst darunter, wenn er kleiner ist als die Zahl vom Arzt.
+    /// Strich, Pfeil, Satz, Zählung, Bericht und PDF fragen alle hier; nirgends sonst wird mit dem Ziel verglichen.
+    func check(systolic: Int, diastolic: Int) -> TargetCheck {
+        TargetCheck(isUpperOver: systolic >= systolicBelow, isLowerOver: diastolic >= diastolicBelow)
     }
+
+    func contains(_ reading: ReadingValue) -> Bool { check(systolic: reading.systolic, diastolic: reading.diastolic).isUnder }
 
     var text: String { T("target.below", "\(systolicBelow)/\(diastolicBelow)") }
 
@@ -70,6 +82,12 @@ struct WeekColumn: Equatable, Identifiable, Sendable {
     var day: Date
     var readings: [ReadingValue]
     var id: Date { day }
+}
+
+/// Eine fehlende Messung der Messwoche.
+struct WeekGap: Equatable, Sendable {
+    var day: Date
+    var part: Daypart
 }
 
 /// Mittel eines Zeitraums neben dem gleich langen Zeitraum davor.
@@ -213,6 +231,16 @@ enum Insights {
             }
         }
         return count
+    }
+
+    /// Was zu den 28 Messungen noch fehlt, in der Reihenfolge der Woche: Tag und Tageszeit, je fehlender Messung einmal.
+    static func missing(_ columns: [WeekColumn]) -> [WeekGap] {
+        columns.flatMap { day in
+            [Daypart.morning, .evening].flatMap { part -> [WeekGap] in
+                let found = day.readings.filter { $0.daypart == part }.count
+                return Array(repeating: WeekGap(day: day.day, part: part), count: max(readingsPerSitting - found, 0))
+            }
+        }
     }
 
     /// Messungen unter dem eigenen Ziel, als Anzahl.

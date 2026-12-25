@@ -136,7 +136,6 @@ struct MeasuringGuideView: View {
                 .padding(.vertical, 8)
                 .padding(.bottom, 24)
             }
-            .softEdges()
         }
         .background(Praxis.paper.ignoresSafeArea())
     }

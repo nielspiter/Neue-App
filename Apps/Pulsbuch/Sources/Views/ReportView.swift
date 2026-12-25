@@ -24,30 +24,32 @@ struct ReportView: View {
         let values = Insights.within(everything, days: period.days)
         return VStack(spacing: 0) {
             PageHead(title: T("tab.report")) { EmptyView() }
-            ScrollView {
-                VStack(alignment: .leading, spacing: 22) {
-                    UnderlineTabs(items: Period.allCases, title: \.title, selection: $period)
+            FittingPage(sizes: [116, 104, 92]) { height in
+                VStack(alignment: .leading, spacing: 16) {
+                    UnderlineTabs(items: Period.allCases, title: \.title, selection: $period,
+                                  isLocked: { $0.needsPremiumForChart && !core.purchases.hasAccess })
                     if values.isEmpty {
                         empty(isFirst: everything.isEmpty)
                     } else {
-                        averages(values)
-                        if isLocked { locked } else { chart(values) }
+                        averages(values, height: height)
+                        if isLocked { locked } else { chart(values, isTall: height > 100) }
                         if let target { count(values, target: target) }
                         if period != .all, !isLocked { comparison(everything) }
                     }
                     NotADoctorLine()
                 }
                 .padding(.horizontal, Praxis.gutter)
-                .padding(.top, 6)
-                .padding(.bottom, 32)
+                .padding(.top, 4)
+                .padding(.bottom, 14)
+            } foot: {
+                Button { showsPreview = true } label: { Text(T("report.preview")) }
+                    .buttonStyle(ActionButtonStyle())
+                    .disabled(values.isEmpty)
+                    .accessibilityIdentifier("report.preview")
+                    .padding(.horizontal, Praxis.gutter)
+                    .padding(.top, dynamicTypeSize.isAccessibilitySize ? 10 : 0)
+                    .padding(.bottom, 12)
             }
-            .softEdges()
-            Button { showsPreview = true } label: { Text(T("report.preview")) }
-                .buttonStyle(ActionButtonStyle())
-                .disabled(values.isEmpty)
-                .accessibilityIdentifier("report.preview")
-                .padding(.horizontal, Praxis.gutter)
-                .padding(.bottom, 12)
         }
         .background(Praxis.paper)
         .offerCover($showsOffer)
@@ -72,25 +74,23 @@ struct ReportView: View {
 
     // MARK: Mittel
 
-    private static let meanHeight: CGFloat = 116
-
     @ViewBuilder
-    private func averages(_ values: [ReadingValue]) -> some View {
+    private func averages(_ values: [ReadingValue], height: CGFloat) -> some View {
         let morning = Insights.average(values, .morning)
         let evening = Insights.average(values, .evening)
         // Beide Striche auf derselben Skala.
         let span = [morning, evening].compactMap { $0 }.map { $0.systolic - $0.diastolic }.max() ?? 48
-        let unit = Self.meanHeight / CGFloat(max(span, 48))
+        let unit = height / CGFloat(max(span, 48))
         VStack(alignment: .leading, spacing: 10) {
             if dynamicTypeSize.isAccessibilitySize {
                 VStack(alignment: .leading, spacing: 24) {
-                    averageColumn(.morning, morning, unit: unit)
-                    averageColumn(.evening, evening, unit: unit)
+                    averageColumn(.morning, morning, unit: unit, height: height)
+                    averageColumn(.evening, evening, unit: unit, height: height)
                 }
             } else {
                 HStack(alignment: .top, spacing: 16) {
-                    averageColumn(.morning, morning, unit: unit)
-                    averageColumn(.evening, evening, unit: unit)
+                    averageColumn(.morning, morning, unit: unit, height: height)
+                    averageColumn(.evening, evening, unit: unit, height: height)
                 }
             }
             if values.contains(where: { $0.daypart == .daytime || $0.daypart == .night }) {
@@ -104,7 +104,7 @@ struct ReportView: View {
     }
 
     /// Strich mit Zahlen, zugleich die Legende: morgens dunkel, abends blaugrau.
-    private func averageColumn(_ part: Daypart, _ average: Average?, unit: CGFloat) -> some View {
+    private func averageColumn(_ part: Daypart, _ average: Average?, unit: CGFloat, height: CGFloat) -> some View {
         let count = TN("count.readings", average?.count ?? 0)
         let pulse = average?.pulse ?? 0
         return VStack(alignment: .leading, spacing: 12) {
@@ -112,10 +112,10 @@ struct ReportView: View {
                 .font(Praxis.text(17, .semibold)).foregroundStyle(Praxis.ink)
                 .fixedSize(horizontal: false, vertical: true)
             if let average {
-                SpanNumbers(systolic: average.systolic, diastolic: average.diastolic, size: 58, height: Self.meanHeight,
-                            width: 12, gap: 16, unit: unit, color: part.color)
+                SpanNumbers(systolic: average.systolic, diastolic: average.diastolic, size: 58, height: height,
+                            width: 12, gap: 16, unit: unit, color: part.color, target: target)
             } else {
-                GhostBar(width: 12, height: Self.meanHeight)
+                GhostBar(width: 12, height: height)
             }
             Text(pulse > 0 ? count + "\n" + T("today.pulse", pulse) : count)
                 .font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
@@ -155,13 +155,13 @@ struct ReportView: View {
 
     /// Eine Woche in derselben Zeichnung wie auf „Heute“, nur größer; längere Zeiträume als Diagramm auf der Zeitachse.
     @ViewBuilder
-    private func chart(_ values: [ReadingValue]) -> some View {
+    private func chart(_ values: [ReadingValue], isTall: Bool) -> some View {
         Group {
             if period == .week {
                 WeekStrokes(days: Insights.weekColumns(values), height: 112, target: target, showsNumbers: true, today: AppClock.now)
                     .padding(.top, 8)
             } else {
-                timeline(values)
+                timeline(values, height: isTall ? 220 : 172)
             }
         }
         .accessibilityElement(children: .ignore)
@@ -169,16 +169,16 @@ struct ReportView: View {
         .accessibilityValue(spokenAverages(values))
     }
 
-    private func timeline(_ values: [ReadingValue]) -> some View {
+    private func timeline(_ values: [ReadingValue], height: CGFloat) -> some View {
         let goals = target.map { [$0.systolicBelow, $0.diastolicBelow] } ?? []
         let scale = MeasureColumn.scale(values.map { .init(systolic: $0.systolic, diastolic: $0.diastolic) })
         let axisFont = Praxis.text(15, relativeTo: .footnote, max: 19)
         return Chart {
-            ForEach(Array(values.enumerated()), id: \.offset) { _, item in
+            ForEach(ChartPiece.pieces(values, target: target)) { item in
                 BarMark(x: .value(T("report.col.date"), item.date),
-                        yStart: .value("mmHg", item.diastolic), yEnd: .value("mmHg", item.systolic),
+                        yStart: .value("mmHg", item.from), yEnd: .value("mmHg", item.to),
                         width: .fixed(barWidth))
-                    .foregroundStyle(item.daypart.color)
+                    .foregroundStyle(item.isOver ? Praxis.over : item.color)
                     .cornerRadius(barWidth / 2)
             }
             ForEach(goals, id: \.self) { goal in
@@ -207,7 +207,7 @@ struct ReportView: View {
                 AxisValueLabel().font(axisFont.weight(.medium)).foregroundStyle(Praxis.ink)
             }
         }
-        .frame(height: 220)
+        .frame(height: height)
     }
 
     private func spokenAverages(_ values: [ReadingValue]) -> String {
@@ -258,6 +258,38 @@ struct ReportView: View {
             Button(T("report.unlock")) { showsOffer = true }.buttonStyle(QuietButtonStyle())
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// Ein Stück eines Strichs im Diagramm über 30 Tage und länger: der ganze Strich und darüber die Enden, die das Ziel verfehlen.
+struct ChartPiece: Identifiable {
+    let id: Int
+    let date: Date
+    let from: Int
+    let to: Int
+    let color: Color
+    let isOver: Bool
+
+    /// Mindestlänge eines gefärbten Endes in mmHg, damit es zu sehen ist.
+    private static let tip = 3
+
+    static func pieces(_ values: [ReadingValue], target: TargetRange?) -> [ChartPiece] {
+        var result: [ChartPiece] = []
+        func add(_ item: ReadingValue, _ from: Int, _ to: Int, isOver: Bool) {
+            result.append(ChartPiece(id: result.count, date: item.date, from: from, to: to, color: item.daypart.color, isOver: isOver))
+        }
+        for item in values {
+            add(item, item.diastolic, item.systolic, isOver: false)
+            guard let target else { continue }
+            let check = target.check(systolic: item.systolic, diastolic: item.diastolic)
+            if check.isUpperOver {
+                add(item, max(min(target.systolicBelow, item.systolic - tip), item.diastolic), item.systolic, isOver: true)
+            }
+            if check.isLowerOver {
+                add(item, item.diastolic, min(item.diastolic + max(item.diastolic - target.diastolicBelow, tip), item.systolic), isOver: true)
+            }
+        }
+        return result
     }
 }
 

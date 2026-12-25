@@ -6,8 +6,8 @@ import PhotoCore
 enum AppRecipe {
     static let appID = "pulsbuch"
 
-    /// Projektstandard Design 23:25, Akzent „Himbeere“ (Abstimmung mit Astra Runde 3, `entwuerfe/abstimmung.md`): gilt für die
-    /// Kern-Bausteine (Fragebogen, Bezahlseite, Abzeichen). Die eigenen Bildschirme nutzen `Praxis` in `Views/Style.swift`.
+    /// Projektstandard Design 23:25, Knöpfe in Schieferblau; „Himbeere“ (Abstimmung mit Astra Runde 3,
+    /// `entwuerfe/abstimmung.md`) heißt nur noch „nicht unter dem Ziel“. Gilt für die Kern-Bausteine (Fragebogen, Bezahlseite, Abzeichen). Die eigenen Bildschirme nutzen `Praxis` in `Views/Style.swift`.
     /// Aufbau-Variante: SOLL.md Nr. 10. Die Bezahlseite steht auf `.calm`.
     static let theme: Theme = {
         var theme = Theme(
@@ -39,6 +39,8 @@ enum AppRecipe {
         // Nach den zwei Fragen des Kerns kommt die eigene Frage nach dem Ziel (`GoalQuestionView`).
         theme.onboardingExtraSteps = 1
         theme.onboardingStepColor = Praxis.ink
+        // Gleicher Kopf und gleicher Rand wie auf der eigenen Frage nach dem Ziel.
+        theme.onboardingAligned = true
         return theme
     }()
 

@@ -368,6 +368,91 @@ final class PulsbuchTests: XCTestCase {
         XCTAssertEqual(BarSpan(top: 5, bottom: 100, width: 6, goal: 20, isOver: true).over, 15)
     }
 
+    /// Eine Regel überall: Was nicht mitgezählt wird, hat am Strich ein gefärbtes Ende, und umgekehrt. In Woche, Tag, Bericht und PDF.
+    @MainActor
+    func testOneRuleForTarget() throws {
+        let target = TargetRange(systolicBelow: 135, diastolicBelow: 85)
+        XCTAssertEqual(target.check(systolic: 134, diastolic: 84), TargetCheck())
+        XCTAssertEqual(target.check(systolic: 135, diastolic: 84), TargetCheck(isUpperOver: true, isLowerOver: false))
+        XCTAssertEqual(target.check(systolic: 133, diastolic: 85), TargetCheck(isUpperOver: false, isLowerOver: true))
+
+        let now = try XCTUnwrap(AppClock.parse("2026-12-10T09:41:00"))
+        let all = DemoData.samples(now: now, isFixed: true, calendar: calendar).map(\.value)
+        let week = Insights.within(all, days: 7, now: now, calendar: calendar)
+        let hits = Insights.countInTarget(week, target: target)
+        for unit in [0.6, 1.2, 5.4] as [CGFloat] {
+            let marked = week.filter { item in
+                BarSpan(systolic: item.systolic, diastolic: item.diastolic, width: 4.5, target: target) { CGFloat(180 - $0) * unit }.isMarked
+            }
+            XCTAssertEqual(marked, week.filter { !target.contains($0) })
+            XCTAssertEqual(marked.count, week.count - hits)
+        }
+        let pieces = ChartPiece.pieces(week, target: target).filter(\.isOver)
+        XCTAssertEqual(Set(pieces.map(\.date)), Set(week.filter { !target.contains($0) }.map(\.date)))
+        XCTAssertTrue(pieces.allSatisfy { $0.from < $0.to })
+        XCTAssertTrue(ChartPiece.pieces(week, target: nil).allSatisfy { !$0.isOver })
+        let spoken = MeasureColumn.spoken(.init(systolic: 133, diastolic: 85), target: target, meta: "")
+        XCTAssertTrue(spoken.contains(T("spoken.under", 135)))
+        XCTAssertTrue(spoken.contains(T("spoken.notunder", 85)))
+    }
+
+    /// Unter dem Ziel reicht der Strich sichtbar über die untere Linie, sonst endet er sichtbar davor. Auch bei 1 mmHg und kleiner Skala.
+    func testLowerEndNeverSitsOnTheLine() {
+        let target = TargetRange(systolicBelow: 135, diastolicBelow: 85)
+        for unit in [0.6, 1.2, 5.4] as [CGFloat] {
+            func y(_ value: Int) -> CGFloat { CGFloat(180 - value) * unit }
+            func end(_ systolic: Int, _ diastolic: Int) -> CGFloat {
+                let span = BarSpan(systolic: systolic, diastolic: diastolic, width: 6, target: target, y: y)
+                return span.top + span.height
+            }
+            for value in [80, 82, 84] { XCTAssertGreaterThanOrEqual(end(130, value), y(85) + BarSpan.clearance - 0.01) }
+            for value in [85, 87, 95] { XCTAssertLessThanOrEqual(end(139, value), y(85) - BarSpan.clearance + 0.01) }
+            let under = BarSpan(systolic: 134, diastolic: 80, width: 6, target: target, y: y)
+            XCTAssertGreaterThanOrEqual(under.top, y(135) + BarSpan.clearance - 0.01)
+        }
+        let low = BarSpan(systolic: 133, diastolic: 85, width: 6, target: target) { CGFloat(180 - $0) }
+        XCTAssertEqual(low.over, 0)
+        XCTAssertGreaterThan(low.low, 0)
+    }
+
+    /// Beide Ziel-Linien liegen im Maßstab des großen Strichs und bleiben in Reichweite des Felds.
+    func testColumnLayoutLowerGoal() throws {
+        for reading in [(132, 84), (139, 87), (129, 82), (160, 100), (290, 40), (100, 96), (105, 65), (150, 130)] {
+            let layout = ColumnLayout(systolic: reading.0, diastolic: reading.1, goal: 135, lowerGoal: 85, height: 278, digit: 79)
+            XCTAssertGreaterThanOrEqual(layout.top, -0.01)
+            XCTAssertLessThanOrEqual(layout.bottom, 278.01)
+            let lower = try XCTUnwrap(layout.lowerGoalY)
+            XCTAssertEqual(lower, layout.bottom + CGFloat(reading.1 - 85) * layout.unit, accuracy: 0.01)
+            XCTAssertEqual(lower < layout.bottom, reading.1 < 85)
+            XCTAssertLessThanOrEqual(lower, 278 + ColumnLayout.footroom + 0.01)
+            XCTAssertGreaterThanOrEqual(try XCTUnwrap(layout.goalY), -ColumnLayout.headroom - 0.01)
+        }
+    }
+
+    /// Im Tagesblatt stehen die Zahlen an den Enden und nie übereinander.
+    @MainActor
+    func testDayNumbersKeepApart() {
+        let long = DaySheet.places(BarSpan(top: 10, bottom: 150, width: 12, goal: nil, isOver: false), digit: 18, height: 168)
+        XCTAssertEqual(long.upper, 10)
+        XCTAssertEqual(long.lower, 132)
+        let short = DaySheet.places(BarSpan(top: 150, bottom: 162, width: 12, goal: nil, isOver: false), digit: 18, height: 168)
+        XCTAssertGreaterThanOrEqual(short.lower - short.upper, 26)
+        XCTAssertLessThanOrEqual(short.lower + 18, 168)
+    }
+
+    /// Der Satz zur Messwoche nennt nur dann eine Lücke, wenn genau eine Messung fehlt.
+    @MainActor
+    func testWeekSentence() throws {
+        let sunday = try XCTUnwrap(AppClock.parse("2026-12-13T19:36:30"))
+        let values = DemoData.samples(now: sunday, isFixed: true, calendar: calendar).map(\.value)
+        let columns = Insights.weekColumns(values, now: sunday, calendar: calendar)
+        XCTAssertEqual(Insights.missing(columns), [WeekGap(day: date(8, 0), part: .evening)])
+        XCTAssertTrue(WeekDoneView.sentence(columns).contains(date(8, 0).weekdayLong))
+        let full = Insights.weekColumns(values + [r(8, 20, 128, 80)], now: sunday, calendar: calendar)
+        XCTAssertTrue(WeekDoneView.sentence(full).hasPrefix(T("week.done.all", Insights.weekGoal)))
+        XCTAssertEqual(WeekDoneView.sentence(Insights.weekColumns([], now: sunday, calendar: calendar)), T("week.done.text"))
+    }
+
     /// Mehr als zwei Messungen je Tageszeit füllen keine Lücke an einem anderen Tag.
     func testWeekCount() {
         let columns = Insights.weekColumns([r(14, 7, 130, 80), r(14, 8, 130, 80), r(14, 9, 130, 80), r(13, 19, 128, 79), r(13, 13, 128, 79)],

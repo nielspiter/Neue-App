@@ -31,7 +31,7 @@
 "count.readings.other" = "%d pomiarów";
 "csv.header" = "Data;Godzina;Górne (mmHg);Dolne (mmHg);Tętno (/min);Waga (kg);Znaczniki;Notatka";
 "day.hint" = "Dotknij pomiaru, aby go zmienić.";
-"day.hint.goal" = "Linia kropkowana: cel dla górnego, %d. Dotknij pomiaru, aby go zmienić.";
+"day.hint.goal" = "Linia kropkowana: cel poniżej %@. Dotknij pomiaru, aby go zmienić.";
 "daypart.daytime" = "W ciągu dnia";
 "daypart.evening" = "Wieczorem";
 "daypart.morning" = "Rano";
@@ -273,8 +273,10 @@
 "veryhigh.emergency" = "Od razu dzwonić pod 112 przy duszności, silnym ucisku w klatce, splątaniu, niedowładzie, zaburzeniach widzenia lub mowy.";
 "veryhigh.text" = "Proszę spokojnie posiedzieć i zmierzyć ponownie po około 30 minutach. Jeśli wynik się nie poprawi, zadzwonić do lekarza. W ciąży od razu szukać pomocy lekarskiej.";
 "veryhigh.title" = "Bardzo wysoki wynik";
+"week.done.all" = "Są wszystkie pomiary: %d.";
 "week.done.mean" = "średnio, mmHg";
 "week.done.of" = "z %d";
+"week.done.one" = "Brakuje tylko jednego: %1$@, %2$@.";
 "week.done.readings" = "pomiarów";
 "week.done.text" = "Taki tydzień najlepiej zabrać ze sobą do lekarza.";
 "week.done.title" = "Tydzień pomiarów za Tobą";

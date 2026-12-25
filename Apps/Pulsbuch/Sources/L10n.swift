@@ -121,6 +121,9 @@ extension Date {
         return isThisYear ? formatted(style) : formatted(style.year(.twoDigits))
     }
 
+    /// „Mittwoch“
+    var weekdayLong: String { formatted(.dateTime.weekday(.wide).locale(LanguageChoice.locale)) }
+
     /// „Mittwoch, 9. Dezember“
     var longDay: String {
         formatted(.dateTime.weekday(.wide).day().month(.wide).locale(LanguageChoice.locale))

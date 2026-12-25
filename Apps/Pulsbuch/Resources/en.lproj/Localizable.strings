@@ -31,7 +31,7 @@
 "count.readings.other" = "%d readings";
 "csv.header" = "Date;Time;Systolic (mmHg);Diastolic (mmHg);Pulse (/min);Weight (kg);Tags;Note";
 "day.hint" = "Tap a reading to change it.";
-"day.hint.goal" = "Dotted: your upper target %d. Tap a reading to change it.";
+"day.hint.goal" = "Dotted: your target below %@. Tap a reading to change it.";
 "daypart.daytime" = "Daytime";
 "daypart.evening" = "Evening";
 "daypart.morning" = "Morning";
@@ -273,8 +273,10 @@
 "veryhigh.emergency" = "Call 112 or your local emergency number at once for breathlessness, chest tightness, confusion, paralysis, or trouble seeing or speaking.";
 "veryhigh.text" = "Stay seated and calm, and measure again after about 30 minutes. If it is no better, call your doctor. If you are pregnant, get medical help straight away.";
 "veryhigh.title" = "Very high reading";
+"week.done.all" = "All %d readings are there.";
 "week.done.mean" = "on average, mmHg";
 "week.done.of" = "of %d";
+"week.done.one" = "Only one is missing: %1$@, %2$@.";
 "week.done.readings" = "readings";
 "week.done.text" = "A week like this is best taken along to your doctor’s appointment.";
 "week.done.title" = "Your week of readings is complete";
