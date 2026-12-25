@@ -414,7 +414,7 @@
 "hist.report.free" = "letzte 3 Zyklen gratis, alle mit Premium";
 "hist.patterns.in" = "In %1$d von %2$d Zyklen";
 "hist.patterns.of" = "%1$d von %2$d";
-"hist.patterns.caption" = "Unten der Beginn des Zyklus";
+"hist.patterns.caption" = "Je höher das Blatt, desto näher an der Periode. Unten der Beginn des Zyklus.";
 "pay.cta.trial" = "%d Tage gratis testen";
 "me.cycle" = "Zyklus im Schnitt";
 "me.values" = "Zyklus und Periode";

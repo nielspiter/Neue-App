@@ -257,7 +257,7 @@ struct EntryView: View {
     private var flowSection: some View {
         section(T("group.flow")) {
             FlowTiles(selected: draft.flow) { draft.toggle($0) }
-            noChip(.flow, title: T("entry.no.flow"))
+            Chip(title: T("entry.no.flow"), isOn: draft.declined.contains(.flow)) { draft.toggleNo(.flow) }
             if draft.flow == .spotting { NoteText(T("entry.spotting.note"), font: Typo.note) }
         }
         .accessibilityElement(children: .contain)
@@ -299,7 +299,7 @@ struct EntryView: View {
                     .minimumScaleFactor(isLarge ? 1 : 0.6)
                     .frame(maxWidth: .infinity, alignment: isLarge ? .leading : .center)
             }
-            .padding(.horizontal, isLarge ? 12 : 3)
+            .padding(.horizontal, isLarge ? 12 : 0)
             .frame(maxWidth: .infinity, minHeight: 96)
             .background {
                 let shape = RoundedRectangle(cornerRadius: Metrics.tile, style: .continuous)

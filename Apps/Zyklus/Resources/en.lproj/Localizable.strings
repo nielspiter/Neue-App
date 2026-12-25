@@ -414,7 +414,7 @@
 "hist.report.free" = "last 3 cycles free, all with Premium";
 "hist.patterns.in" = "In %1$d of %2$d cycles";
 "hist.patterns.of" = "%1$d of %2$d";
-"hist.patterns.caption" = "Start of the cycle below";
+"hist.patterns.caption" = "The higher the leaf, the closer to the period. Start of the cycle below.";
 "pay.cta.trial" = "Try %d days for free";
 "me.cycle" = "Average cycle";
 "me.values" = "Cycle and period";

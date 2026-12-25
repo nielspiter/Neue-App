@@ -371,7 +371,7 @@ struct CalendarView: View {
                               when: span.lowerBound <= today ? T("cal.upcoming.anyDay") : NoBreak.all(DayRange.text(span)),
                               date: max(span.lowerBound, today))]
         if store.showsFertile(logs), let next = CycleMath.upcomingFertile(f, today: today) {
-            items.append(Upcoming(id: "fertile", sign: .fertile, title: T("legend.fertile.short"),
+            items.append(Upcoming(id: "fertile", sign: .fertile, title: T("legend.fertile.short").sentenceStart,
                                   when: NoBreak.all(DayRange.text(next.window)), date: next.window.lowerBound))
             if settings.goal == .conceive {
                 items.append(Upcoming(id: "ovulation", sign: .ovulation, title: T("legend.ovulation.plain"),
@@ -473,8 +473,8 @@ struct DayCell: View {
     static let signs: CGFloat = 22
     static let line: CGFloat = 4
     static let lineY: CGFloat = 3.5
-    static let leafY: CGFloat = 16
-    static let strip: CGFloat = 27
+    static let leafY: CGFloat = 12.5
+    static let strip: CGFloat = 31
     static let largeGap: CGFloat = 4
     static func circle(_ isLarge: Bool) -> CGFloat { isLarge ? 48 : 34 }
     static func scale(_ isLarge: Bool) -> CGFloat { isLarge ? 1.3 : 1 }
@@ -577,7 +577,7 @@ struct LegendSheet: View {
                     row(T("plant.day.likely.title"), T("plant.estimated")) { BloomView(radius: 16 * scale, outline: true) }
                     row(T("cal.upcoming.start"), T("plant.estimated")) { BloomView(radius: 11 * scale, outline: true) }
                     if FertileWindow.enabled {
-                        row(T("legend.fertile.short"), T("me.display.note")) { FertileSign(width: 24 * scale, height: 6 * scale) }
+                        row(T("legend.fertile.short").sentenceStart, T("me.display.note")) { FertileSign(width: 24 * scale, height: 6 * scale) }
                     }
                     row(T("legend.entry"), T("cal.legend.entry")) { LeafView(length: 25 * scale) }
                 }

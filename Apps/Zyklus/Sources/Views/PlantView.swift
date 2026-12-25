@@ -488,7 +488,7 @@ struct PlantList: View {
     }
 
     private func fertile(detail: String) -> some View {
-        row(T("legend.fertile.short"), detail) {
+        row(T("legend.fertile.short").sentenceStart, detail) {
             FertileSign(width: 10, height: 44)
         }
     }

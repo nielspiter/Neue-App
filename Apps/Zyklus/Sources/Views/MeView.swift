@@ -43,7 +43,7 @@ struct MeView: View {
                     NoteText(T("me.privacy.short")).padding(.top, 6)
                     figures.padding(.top, 14)
                     ownRows
-                    moreRows.padding(.top, 14)
+                    moreRows
                 }
                 .padding(.horizontal, Metrics.gutter)
                 .padding(.top, 8)

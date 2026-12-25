@@ -414,7 +414,7 @@
 "hist.report.free" = "últimos 3 ciclos gratis, todos con Premium";
 "hist.patterns.in" = "En %1$d de %2$d ciclos";
 "hist.patterns.of" = "%1$d de %2$d";
-"hist.patterns.caption" = "Abajo el inicio del ciclo";
+"hist.patterns.caption" = "Cuanto más alta la hoja, más cerca de la regla. Abajo el inicio del ciclo.";
 "pay.cta.trial" = "Probar %d días gratis";
 "me.cycle" = "Ciclo medio";
 "me.values" = "Ciclo y regla";

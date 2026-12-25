@@ -266,6 +266,7 @@ struct CyclePaywall: View {
                     VStack(alignment: .leading, spacing: 0) {
                         Text(offer.title).font(Typo.bodyStrong).foregroundStyle(Palette.ink)
                         planPrice(offer, isOn, alignment: .leading)
+                        Text(offer.detail).font(Typo.body).foregroundStyle(Palette.mute)
                     }
                 } else {
                     ViewThatFits(in: .horizontal) {
