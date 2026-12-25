@@ -23,7 +23,7 @@ struct LawnPlanView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 TitleText(T("plan.title"))
-                Text(T("plan.sub", Int(profile.area), T("use.\(profile.use.rawValue)"), T("sun.\(profile.sun.rawValue)"), tasks.count))
+                Text(T("plan.sub", Int(profile.area), T("use.\(profile.use.rawValue)"), T("sun.\(profile.sun.rawValue)").lowercased(), tasks.count))
                     .font(.body).foregroundStyle(Rasen.mute)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 2)

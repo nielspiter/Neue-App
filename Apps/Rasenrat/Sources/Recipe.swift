@@ -144,7 +144,7 @@ enum AppRecipe {
                 ])
             ),
             OnboardingQuestion(
-                id: "worries", title: T("q.worries.title"), subtitle: T("q.worries.sub"),
+                id: "worries", title: T("q.worries.title"),
                 kind: .multiChoice([
                     OnboardingOption("moss", title: T("worry.moss"), systemImage: "aqi.medium"),
                     OnboardingOption("weeds", title: T("worry.weeds"), systemImage: "camera.macro"),

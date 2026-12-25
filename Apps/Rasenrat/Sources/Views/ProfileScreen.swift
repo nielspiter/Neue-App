@@ -30,6 +30,7 @@ struct ProfileScreen: View {
                 badgeSection
             }
             .listStyle(.plain)
+            .contentMargins(.horizontal, 4, for: .scrollContent)
             .scrollContentBackground(.hidden)
             .rasenPage()
             .toolbar(.hidden, for: .navigationBar)

@@ -79,7 +79,8 @@ struct LawnHomeView: View {
                 .onPreferenceChange(NowTopKey.self) { nowTop = $0 }
             }
         }
-        .bottomBar { scanButton }
+        // Die Bahn endet mit ihren Halmspitzen, sie soll nicht verblassen.
+        .bottomBar(fade: 12) { scanButton }
     }
 
     private func mowerStop(_ book: LawnBook) -> CGFloat? {

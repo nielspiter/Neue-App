@@ -195,8 +195,9 @@ extension View {
     /// Weißer (dunkel: fast schwarzer) Seitengrund.
     func rasenPage() -> some View { background(Rasen.bg.ignoresSafeArea()) }
 
-    /// Knopf am unteren Rand, über der Menüleiste; Inhalt läuft weich dahinter aus.
-    func bottomBar<Bar: View>(@ViewBuilder _ bar: () -> Bar) -> some View {
+    /// Knopf am unteren Rand, über der Menüleiste; Inhalt läuft weich davor aus, neben dem Knopf schaut nichts hervor.
+    /// `fade` ist die Höhe des Auslaufs über dem Knopf.
+    func bottomBar<Bar: View>(fade: CGFloat = 40, @ViewBuilder _ bar: () -> Bar) -> some View {
         let content = bar()
         return safeAreaInset(edge: .bottom, spacing: 0) {
             content
@@ -204,10 +205,13 @@ extension View {
                 .padding(.top, 12)
                 .padding(.bottom, 14)
                 .background {
-                    LinearGradient(stops: [.init(color: Rasen.bg.opacity(0), location: 0), .init(color: Rasen.bg, location: 0.18)],
-                                   startPoint: .top, endPoint: .bottom)
-                        .ignoresSafeArea(edges: .bottom)
-                        .allowsHitTesting(false)
+                    VStack(spacing: 0) {
+                        LinearGradient(colors: [Rasen.bg.opacity(0), Rasen.bg], startPoint: .top, endPoint: .bottom).frame(height: fade)
+                        Rasen.bg
+                    }
+                    .padding(.top, 12 - fade)
+                    .ignoresSafeArea(edges: .bottom)
+                    .allowsHitTesting(false)
                 }
         }
     }

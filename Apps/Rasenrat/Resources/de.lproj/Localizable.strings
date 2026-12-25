@@ -18,7 +18,6 @@
 "sun.partial" = "Halbschatten";
 "sun.shady" = "Schattig";
 "q.worries.title" = "Was stört dich am meisten?";
-"q.worries.sub" = "Mehrere Antworten möglich.";
 "worry.moss" = "Moos";
 "worry.weeds" = "Unkraut";
 "worry.bare" = "Kahle Stellen";
@@ -36,7 +35,7 @@
 "q.promise.b3" = "Mengen und Termine rechnet dein iPhone, nicht die KI";
 "q.finish" = "Meinen Rasenplan erstellen";
 "plan.title" = "Dein Rasenplan";
-"plan.sub" = "%1$d m², %2$@, %3$@. %4$d Schritte im Jahr.";
+"plan.sub" = "%1$d m², %2$@, %3$@. %4$d\U00A0Schritte im Jahr.";
 "plan.area" = "%d m²";
 "plan.next" = "Als Nächstes";
 "plan.step.photo" = "Erstes Foto vom Rasen";
@@ -48,7 +47,7 @@
 "plan.focus.patches" = "Flecken: richtig wässern und düngen";
 "plan.focus.thin" = "Dichter Rasen: düngen, vertikutieren, nachsäen";
 "plan.nochem" = "Rasenrat empfiehlt nie Unkrautvernichter.";
-"plan.cta" = "Los geht's";
+"plan.cta" = "Los geht’s";
 "scan.title.lawn" = "Rasen fotografieren";
 "scan.title.weed" = "Unkraut fotografieren";
 "scan.tip.lawn.1" = "Im Stehen schräg über den Rasen fotografieren";

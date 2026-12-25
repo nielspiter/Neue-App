@@ -18,7 +18,6 @@
 "sun.partial" = "Partial shade";
 "sun.shady" = "Shady";
 "q.worries.title" = "What bothers you most?";
-"q.worries.sub" = "You can pick several.";
 "worry.moss" = "Moss";
 "worry.weeds" = "Weeds";
 "worry.bare" = "Bare patches";
@@ -36,7 +35,7 @@
 "q.promise.b3" = "Your iPhone calculates amounts and dates, not the AI";
 "q.finish" = "Create my lawn plan";
 "plan.title" = "Your lawn plan";
-"plan.sub" = "%1$d m², %2$@, %3$@. %4$d steps a year.";
+"plan.sub" = "%1$d m², %2$@, %3$@. %4$d\U00A0steps a year.";
 "plan.area" = "%d m²";
 "plan.next" = "Up next";
 "plan.step.photo" = "First photo of your lawn";
@@ -48,7 +47,7 @@
 "plan.focus.patches" = "Patches: water and feed the right way";
 "plan.focus.thin" = "Denser lawn: feed, scarify, overseed";
 "plan.nochem" = "Rasenrat never recommends weed killers.";
-"plan.cta" = "Let's go";
+"plan.cta" = "Let’s go";
 "scan.title.lawn" = "Photograph your lawn";
 "scan.title.weed" = "Photograph the weed";
 "scan.tip.lawn.1" = "Stand and shoot across the lawn at an angle";

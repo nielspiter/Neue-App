@@ -49,7 +49,7 @@ struct WelcomeView: View {
     var body: some View {
         GeometryReader { proxy in
             if isLarge {
-                scroll(field: 150)
+                scroll(field: 150 + proxy.safeAreaInsets.top * 0.7)
             } else {
                 // Auf kleinen iPhones wird das Feld niedriger, damit der Text ohne Rollen passt.
                 scroll(field: min(max(proxy.size.height - 390, 190), 330) + proxy.safeAreaInsets.top * 0.7)
@@ -62,7 +62,7 @@ struct WelcomeView: View {
     private func scroll(field: CGFloat) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                YearField(current: Heute.month, progress: 0.62, height: field, wide: 112, deck: min(100, field * 0.4), blade: 1.25)
+                YearField(current: Heute.month, progress: 0.62, height: field, wide: 112, deck: isLarge ? 50 : min(100, field * 0.4), blade: 1.25)
                     .overlay(alignment: .top) {
                         LinearGradient(colors: [Rasen.bg.opacity(0.72), Rasen.bg.opacity(0)], startPoint: .top, endPoint: .bottom).frame(height: 70)
                     }
