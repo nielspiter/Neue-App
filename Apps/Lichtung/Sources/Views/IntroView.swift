@@ -32,12 +32,14 @@ struct IntroView: View {
 
     private var welcome: some View {
         let next = VStack(spacing: 12) {
-            Text(T("intro.yes")).lFont(.small).foregroundStyle(LStyle.mute).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+            if !large {
+                Text(T("intro.yes")).lFont(.small).foregroundStyle(LStyle.mute).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+            }
             Button { withAnimation(.easeOut(duration: 0.2)) { page = 1 } } label: { Text(T("access.continue")).frame(maxWidth: .infinity) }
                 .buttonStyle(LButtonStyle())
                 .accessibilityIdentifier("intro.next")
         }
-        return LPage(title: "", head: .bare, foot: AnyView(next)) {
+        return LPage(title: "", head: .bare, foot: AnyView(next), footRolls: false) {
             Text(T("q.welcome.title")).lFont(.welcome).foregroundStyle(LStyle.fg).fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
             Text(T("q.welcome.sub")).lFont(.body).foregroundStyle(LStyle.mute).fixedSize(horizontal: false, vertical: true)
@@ -63,6 +65,8 @@ struct IntroView: View {
                     }
                 }
             }
+            // Bei Bedienhilfen-Schrift bleibt nur der Knopf fest stehen, der Satz rollt mit.
+            if large { Hint(T("intro.yes")).padding(.top, 28) }
         }
     }
 

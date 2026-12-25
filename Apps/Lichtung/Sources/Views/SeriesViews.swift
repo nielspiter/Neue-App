@@ -20,6 +20,7 @@ struct SeriesTab: View {
 struct SeriesListView: View {
     @Environment(LibraryStore.self) private var store
     @Environment(CoreServices.self) private var core
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var busy = false
     let open: (StartRoute) -> Void
 
@@ -27,7 +28,7 @@ struct SeriesListView: View {
         let series = store.report?.series ?? []
         let proposal = store.report?.proposal(.series) ?? []
         let marked = store.trashItems()
-        LPage(title: T("series.title"), foot: series.isEmpty ? nil : AnyView(foot(series, proposal)), hasMenu: true) {
+        LPage(title: T("series.title"), foot: series.isEmpty ? nil : AnyView(foot(series, proposal)), footRolls: false, hasMenu: true) {
             if store.report == nil {
                 ScanningBlock()
             } else {
@@ -43,7 +44,10 @@ struct SeriesListView: View {
                     }
                 }
                 .padding(.top, 14)
-                if !series.isEmpty { AfterNote() }
+                if !series.isEmpty {
+                    if typeSize.isAccessibilitySize { deleteAll(proposal).padding(.top, 20) }
+                    AfterNote()
+                }
             }
         }
     }
@@ -53,6 +57,7 @@ struct SeriesListView: View {
         return series == 1 ? T("series.intro.one", photos) : T("series.intro", series, photos)
     }
 
+    /// Bei Bedienhilfen-Schrift bleibt nur „Durchsehen“ fest stehen; „Alle löschen“ folgt am Ende der Liste.
     private func foot(_ series: [PhotoSeries], _ proposal: [LibItem]) -> some View {
         VStack(spacing: 2) {
             Button { if let first = series.first { open(.series(first.id)) } } label: {
@@ -60,18 +65,22 @@ struct SeriesListView: View {
             }
             .buttonStyle(LButtonStyle())
             .accessibilityIdentifier("series.review")
-            if !proposal.isEmpty {
-                TextLink(title: proposal.count == 1 ? T("delete.n", Fmt.number(1)) : T("series.deleteAll", Fmt.number(proposal.count)), symbol: "trash", tint: LStyle.danger) {
-                    guard !busy else { return }
-                    busy = true
-                    Task {
-                        _ = await deleteItems(proposal, area: .series, store: store, core: core)
-                        busy = false
-                    }
+            if !typeSize.isAccessibilitySize { deleteAll(proposal) }
+        }
+    }
+
+    @ViewBuilder private func deleteAll(_ proposal: [LibItem]) -> some View {
+        if !proposal.isEmpty {
+            TextLink(title: proposal.count == 1 ? T("delete.n", Fmt.number(1)) : T("series.deleteAll", Fmt.number(proposal.count)), symbol: "trash", tint: LStyle.danger) {
+                guard !busy else { return }
+                busy = true
+                Task {
+                    _ = await deleteItems(proposal, area: .series, store: store, core: core)
+                    busy = false
                 }
-                .disabled(busy)
-                .accessibilityIdentifier("bar.delete")
             }
+            .disabled(busy)
+            .accessibilityIdentifier("bar.delete")
         }
     }
 }
@@ -122,10 +131,7 @@ private struct SeriesRow: View {
                     ForEach(rows[r]) { item in
                         Tile(item: item, faded: !item.isProtected)
                             .overlay {
-                                if away.count > 4, item.id == shown.last?.id {
-                                    RoundedRectangle(cornerRadius: LStyle.thumbRadius, style: .continuous).fill(Color.black.opacity(0.5))
-                                    Text("+\(away.count - 4)").font(.custom(LType.strong, fixedSize: 17)).foregroundStyle(Color.white)
-                                }
+                                if away.count > 4, item.id == shown.last?.id { MoreCount(count: away.count - 4) }
                             }
                     }
                 }
@@ -208,10 +214,13 @@ struct SeriesDetailView: View {
     private func page(_ s: PhotoSeries) -> some View {
         // Die Wahl steht im Bericht selbst: Sie gilt auch für „Alle löschen“ und bleibt gemerkt.
         let k = s.keepIndex
-        return LPage(title: T("series.ask"), head: .sub, trailing: AnyView(position(s, k)), foot: AnyView(foot(s))) {
-            Hint(T("series.hint")).padding(.top, large ? 4 : 0).padding(.bottom, large ? 8 : 0)
+        return LPage(title: T("series.ask"), head: .sub, trailing: AnyView(position(s, k)), foot: AnyView(foot(s)), footRolls: false) {
+            // Bei Bedienhilfen-Schrift zuerst das Bild; der Satz steht dann bei den anderen Bildern, die man antippt.
+            if !large { Hint(T("series.hint")) }
             keeper(s, k).padding(.top, 8)
+            if large { Hint(T("series.hint")).padding(.top, 14) }
             others(s, k).padding(.top, 14)
+            if large { keepAll(s, wide: true).padding(.top, 20) }
         }
         .id(s.id)
         .saldoDialog($showsWhy, title: T("series.why"), message: explanation(s, k))
@@ -237,31 +246,38 @@ struct SeriesDetailView: View {
 
     // MARK: Fuß
 
-    private func foot(_ s: PhotoSeries) -> some View {
+    /// Passt beides nebeneinander, steht die Haupthandlung rechts; sonst zuerst. Bei Bedienhilfen-Schrift steht nur sie fest,
+    /// „Alle behalten“ folgt unter den Bildern.
+    @ViewBuilder private func foot(_ s: PhotoSeries) -> some View {
+        if large {
+            mark(s)
+        } else {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 10) { keepAll(s, wide: false).fixedSize(horizontal: true, vertical: false); mark(s) }
+                VStack(spacing: 10) { mark(s); keepAll(s, wide: true) }
+            }
+        }
+    }
+
+    private func mark(_ s: PhotoSeries) -> some View {
         let count = s.deletable().count
-        let mark = Button { step(decided: count > 0) { store.markSeries(s) } } label: {
+        return Button { step(decided: count > 0) { store.markSeries(s) } } label: {
             HStack(spacing: 8) {
-                if count > 0 { Image(systemName: "trash").accessibilityHidden(true) }
+                if count > 0, !large { Image(systemName: "trash").accessibilityHidden(true) }
                 Text(count == 0 ? T("access.continue") : T("series.mark", count)).lineLimit(large ? nil : 1)
             }
             .frame(maxWidth: .infinity)
         }
         .buttonStyle(LButtonStyle())
         .accessibilityIdentifier("series.mark")
+    }
 
-        func keep(wide: Bool) -> some View {
-            Button { step(decided: true) { store.keepSeries(s) } } label: {
-                Text(T("series.keepAll")).lineLimit(1).frame(maxWidth: wide ? .infinity : nil)
-            }
-            .buttonStyle(LButtonStyle(kind: .soft))
-            .accessibilityIdentifier("series.keepAll")
+    private func keepAll(_ s: PhotoSeries, wide: Bool) -> some View {
+        Button { step(decided: true) { store.keepSeries(s) } } label: {
+            Text(T("series.keepAll")).lineLimit(1).frame(maxWidth: wide ? .infinity : nil)
         }
-
-        // Passt beides nebeneinander, steht die Haupthandlung rechts; sonst zuerst.
-        return ViewThatFits(in: .horizontal) {
-            HStack(spacing: 10) { keep(wide: false).fixedSize(horizontal: true, vertical: false); mark }
-            VStack(spacing: 10) { mark; keep(wide: true) }
-        }
+        .buttonStyle(LButtonStyle(kind: .soft))
+        .accessibilityIdentifier("series.keepAll")
     }
 
     private func step(decided: Bool, _ change: () -> Void) {

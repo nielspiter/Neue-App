@@ -117,7 +117,7 @@ struct SaldoPaywall: View {
 
     // MARK: Teile
 
-    /// Bilder, die weg können. Ohne Durchsicht oder ohne Fund stehen Bilder und Balken nicht da.
+    /// Bilder, die weg können. Ohne Durchsicht oder ohne Fund steht nur der Satz darunter da.
     private var proposed: Int { store.report?.proposedCount ?? 0 }
 
     /// Was ohne Abo gratis bleibt, gehört auf jede Bezahlseite.
@@ -131,8 +131,6 @@ struct SaldoPaywall: View {
                 }
                 .padding(.bottom, 6)
                 LineRow(title: T("pay.now"), value: T("pay.now.count", free, proposed), strongValue: true, minHeight: 34)
-                // Ein Kontingent, darum ein Balken und kein Strichband.
-                ShareBar(fraction: Double(free) / Double(proposed)).padding(.top, 2).padding(.bottom, 10)
             }
             Hint(T("kern.paywall.free"))
         }

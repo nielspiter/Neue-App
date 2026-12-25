@@ -110,7 +110,7 @@ struct StartView: View {
         .buttonStyle(LButtonStyle())
         .accessibilityIdentifier("start.primary")
 
-        return LPage(title: "FotoSaldo", trailing: AnyView(stamp(report)), foot: AnyView(foot), hasMenu: true) {
+        return LPage(title: "FotoSaldo", trailing: AnyView(progress), foot: AnyView(foot), footRolls: false, hasMenu: true) {
             if store.access == .limited { limitedHint }
             if primary == nil { empty(report) } else { filled(report) }
             marked(report)
@@ -119,12 +119,12 @@ struct StartView: View {
         .saldoDialog($showsInfo, title: T("start.info"), message: explanation(report))
     }
 
-    /// Der Knopf sagt, was er bringt: „Serien durchsehen 1,05 GB“, derselbe Betrag wie am Block.
+    /// Der Knopf sagt, was er bringt: „Serien durchsehen 1,05 GB“, derselbe Betrag wie am Block. Bei Bedienhilfen-Schrift ohne Betrag,
+    /// damit der feste Knopf eine Zeile bleibt; der Betrag steht in der Zeile des Bereichs.
     private func primaryLabel(_ title: String, size: String?) -> some View {
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 2)) : AnyLayout(HStackLayout(spacing: 9))
-        return layout {
+        HStack(spacing: 9) {
             Text(title)
-            if let size { Text(size).lFont(.body) }
+            if let size, !typeSize.isAccessibilitySize { Text(size).lFont(.body) }
         }
         .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
         .frame(maxWidth: .infinity)
@@ -139,12 +139,9 @@ struct StartView: View {
         if area == .series { store.tab = "series" } else { path.append(.area(area)) }
     }
 
-    @ViewBuilder private func stamp(_ report: LibraryReport) -> some View {
-        if store.isScanning {
-            ProgressView().controlSize(.small).accessibilityLabel(T("scan.running"))
-        } else if !typeSize.isAccessibilitySize {
-            Text(T("start.asOf", Fmt.stamp(report.scannedAt))).lFont(.small).foregroundStyle(LStyle.mute).lineLimit(1).fixedSize()
-        }
+    /// Neben dem Titel steht nur etwas, wenn gerade gesucht wird. Der Stand der letzten Suche steht hinter dem „i“.
+    @ViewBuilder private var progress: some View {
+        if store.isScanning { ProgressView().controlSize(.small).accessibilityLabel(T("scan.running")) }
     }
 
     /// Große Zahl = Summe der Flächen, ohne Videos. Gibt es nur große Videos, steht deren Summe da und heißt auch so.
@@ -154,8 +151,8 @@ struct StartView: View {
         BigNumber(bytes: main.bytes, isEstimate: main.isEstimate)
             .padding(.top, 6)
             .accessibilityLabel(T("start.saldo.a11y", Fmt.size(main)))
-        // Die Zahl der Bilder erklärt das Strichband darunter: je Bild ein Strich.
-        infoButton(onlyVideos ? T("start.onlyVideos") : T("start.canGo") + ", " + count(report))
+        // Die Zahl der Bilder erklärt das Strichband darunter: je Bild ein Strich. Bei Bedienhilfen-Schrift bleibt es bei einer Zeile.
+        infoButton(onlyVideos ? T("start.onlyVideos") : canGo(report))
         if onlyVideos {
             SpaceField(areas: [FieldArea(id: AreaKind.videos.rawValue, bytes: main.bytes, items: FieldArea.pictures(.videos, report))],
                        height: LStyle.fieldHeight, onTap: { _ in open(.videos) })
@@ -165,6 +162,11 @@ struct StartView: View {
         }
         ForEach(Self.rows(report).filter { report.bytes($0) == 0 }, id: \.self) { unread($0, report) }
         if report.count(.videos) > 0, !onlyVideos { videos(report) }
+    }
+
+    /// „können weg, 386 Bilder“
+    private func canGo(_ report: LibraryReport) -> String {
+        typeSize.isAccessibilitySize ? T("start.canGo") : T("start.canGo") + ", " + count(report)
     }
 
     /// „386 Bilder“; beginnt die Sprache mit dem Wort („zdjęcia: 386“), steht es mitten im Satz klein.
@@ -297,7 +299,7 @@ struct StartView: View {
     /// Alles zur großen Zahl an einer Stelle: was sie zählt, was angesehen wurde und was noch nicht.
     private func explanation(_ report: LibraryReport) -> String {
         let whole = Fmt.size(ByteSum(bytes: report.scannedBytes, isEstimate: report.scannedIsEstimate))
-        var parts = [T("start.saldo.note"), T("band.note"), T("start.footer", Fmt.number(report.scannedCount), whole)]
+        var parts = [T("start.saldo.note"), T("band.note"), T("start.footer", Fmt.number(report.scannedCount), whole) + " (" + T("start.asOf", Fmt.stamp(report.scannedAt)) + ")"]
         if report.scannedIsEstimate { parts.append(T("start.footer.estimate")) }
         if report.seriesUnchecked > 0 { parts.append(T("start.seriesUnchecked", Fmt.number(report.seriesUnchecked))) }
         if report.copiesUnchecked > 0 { parts.append(T("start.copiesUnchecked", Fmt.number(report.copiesUnchecked))) }

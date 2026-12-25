@@ -15,7 +15,7 @@ struct BalanceView: View {
     @State private var showsHelp = false
 
     var body: some View {
-        LPage(title: "", head: .bare, trailing: AnyView(share), foot: AnyView(done)) {
+        LPage(title: "", head: .bare, trailing: AnyView(share), foot: AnyView(done), footRolls: false) {
             Text(result.headline).lFont(.welcome).foregroundStyle(LStyle.fg).fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier("balance.count")
@@ -47,10 +47,17 @@ struct BalanceView: View {
 
     /// Aus jeder durchgesehenen Serie das Bild, das geblieben ist.
     private var keptPhotos: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        let shown = Array(result.kept.prefix(8)), more = result.kept.count - shown.count
+        return VStack(alignment: .leading, spacing: 10) {
             SectionHead(title: "\(result.kept.count) " + KeptText.label(result.kept.count))
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 4), spacing: 4) {
-                ForEach(result.kept.prefix(8)) { Tile(item: $0).frame(maxWidth: .infinity).frame(height: 80) }
+                ForEach(shown) { item in
+                    Tile(item: item).frame(maxWidth: .infinity).frame(height: 80)
+                        .overlay {
+                            // Die Überschrift nennt alle; was hier nicht zu sehen ist, zählt das letzte Bild.
+                            if more > 0, item.id == shown.last?.id { MoreCount(count: more) }
+                        }
+                }
             }
             .accessibilityHidden(true)
         }
@@ -72,6 +79,18 @@ struct BalanceView: View {
     private var share: some View {
         ShareLink(item: SharedResult(result: result), preview: SharePreview("FotoSaldo")) { RoundFace(symbol: "square.and.arrow.up") }
             .accessibilityLabel(T("balance.share"))
+    }
+}
+
+/// „+33“ auf dem letzten gezeigten Bild.
+struct MoreCount: View {
+    let count: Int
+
+    var body: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: LStyle.thumbRadius, style: .continuous).fill(Color.black.opacity(0.5))
+            Text("+\(count)").font(.custom(LType.strong, fixedSize: 17)).foregroundStyle(Color.white)
+        }
     }
 }
 
