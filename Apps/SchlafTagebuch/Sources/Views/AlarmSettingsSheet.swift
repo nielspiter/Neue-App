@@ -2,7 +2,7 @@ import SwiftUI
 import PhotoCore
 
 /// Weckerblatt: Uhrzeit am Rad, „Langsam lauter“ mit demselben Griff wie auf der Startseite, Weckton, Schlummern, Vibrieren.
-/// Stellt noch nichts: Darum steht hier derselbe leere Kreis „Noch nicht gestellt“.
+/// Stellt noch nichts: Darum steht hier „Noch nicht gestellt“ und die Rampe ist grau.
 struct AlarmSettingsSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(AlarmEngine.self) private var engine
@@ -22,12 +22,8 @@ struct AlarmSettingsSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     SheetHeader(title: T("settings.alarm.title")) { dismiss() }
-                    HStack(spacing: 8) {
-                        StateCircle(on: false, size: 18, ring: Palette.muted, ringWidth: 1.7)
-                        Text(T("home.unset")).font(Typo.text(16)).foregroundStyle(Palette.muted)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .accessibilityElement(children: .combine)
+                    Text(T("home.unset")).font(Typo.text(17)).foregroundStyle(Palette.muted)
+                        .fixedSize(horizontal: false, vertical: true)
                     TimeWheel(hour: $hour, minute: $minute)
                     louder.padding(.top, 20)
                     VStack(spacing: 0) {
@@ -59,7 +55,7 @@ struct AlarmSettingsSheet: View {
                 }
             }
         }
-        .presentationBackground(Palette.ground)
+        .nachtSheet()
     }
 
     private var louder: some View {
@@ -87,6 +83,7 @@ struct AlarmSettingsSheet: View {
 struct SubPage<Content: View>: View {
     let title: String
     @ViewBuilder let content: () -> Content
+    @Environment(\.pageGround) private var pageGround
 
     var body: some View {
         ScrollView {
@@ -101,7 +98,7 @@ struct SubPage<Content: View>: View {
         .nachtBackground()
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
-        .toolbarBackground(Palette.ground, for: .navigationBar)
+        .toolbarBackground(pageGround, for: .navigationBar)
     }
 }
 
@@ -211,7 +208,7 @@ struct AlarmFactsSheet: View {
             .padding(.vertical, 20)
         }
         .nachtBackground()
-        .presentationBackground(Palette.ground)
+        .nachtSheet()
         .task(id: scenePhase) { level = await SafetyLevel.current() }
     }
 

@@ -2,8 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Startseite „Nacht“: Die Weckzeit steht grau, solange sie nur geplant ist, darunter groß „Noch nicht gestellt“.
-/// Volle Farbe, Haken und gefüllte Rampe gibt es erst auf dem Nachtbildschirm. Die Regel „jeden Abend“ steht nur im Einstieg.
+/// Startseite „Nacht“: Weckzeit und Rampe stehen grau, solange sie nur geplant sind; „Noch nicht gestellt“ steht direkt am Knopf,
+/// der das ändert. Volle Farbe, Haken und gefüllte Rampe gibt es erst auf dem Nachtbildschirm. Die Regel „jeden Abend“ steht nur im Einstieg.
 struct NightHomeView: View {
     /// `true` = mit Wecker, `false` = nur diese Nacht ohne.
     let onSleep: (Bool) -> Void
@@ -40,9 +40,11 @@ struct NightHomeView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 alarmBlock
-                state.padding(.top, 10)
-                InlineAction { goodNight.padding(.top, 20) }
-                RampEditor(alarmMinutes: hour * 60 + minute, window: $window).padding(.top, 20)
+                InlineAction {
+                    state.padding(.top, 14)
+                    goodNight.padding(.top, 14)
+                }
+                RampEditor(alarmMinutes: hour * 60 + minute, window: $window).padding(.top, 28)
                 VStack(alignment: .leading, spacing: 0) {
                     SafetyLine()
                     if isBig { changeRow }
@@ -61,9 +63,10 @@ struct NightHomeView: View {
         .scrollIndicatorsFlash(onAppear: isBig)
         .scrollBounceBehavior(.basedOnSize)
         .bottomAction {
-            VStack(spacing: 6) {
+            VStack(spacing: 0) {
+                state.padding(.bottom, 10)
                 goodNight
-                withoutAlarm
+                withoutAlarm.padding(.top, 6)
             }
         }
         .nachtBackground()
@@ -120,7 +123,7 @@ struct NightHomeView: View {
 
     private var state: some View {
         // Ohne Kreis davor: Er sähe aus wie ein Kästchen zum Antippen. Den Haken gibt es erst nach „Gute Nacht“.
-        Text(T("home.unset")).font(Typo.scaled(26, weight: .semibold, limit: 36)).foregroundStyle(Palette.ink)
+        Text(T("home.unset")).font(Typo.scaled(22, weight: .semibold, limit: 36)).foregroundStyle(Palette.ink)
             .fixedSize(horizontal: false, vertical: true)
     }
 

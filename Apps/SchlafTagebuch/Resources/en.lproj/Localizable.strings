@@ -23,7 +23,7 @@
 "diary.empty.go" = "Go to Night";
 "diary.empty.title" = "Your first night starts this evening";
 "diary.foot" = "Date you got up · your own entries";
-"diary.legend" = "The higher the sun, the better the morning.";
+"diary.legend" = "The fuller the sun, the better the morning.";
 "diary.month.after" = "Next month";
 "diary.month.all" = "Whole month";
 "diary.month.before" = "Previous month";
@@ -38,7 +38,7 @@
 "facts.closed.none" = "Then nothing rings. Allow alarms or notifications in Settings.";
 "facts.closed.notification" = "Then you only get notifications with sound at wake-up time, up to 20 seconds each. Don’t close Tintono overnight.";
 "facts.closed.open" = "This still needs your permission. Without it, nothing rings if Tintono was closed.";
-"facts.closed.system" = "Then the iPhone’s system alarm rings one minute after your wake-up time, without the gentle rise.";
+"facts.closed.system" = "Then the iPhone’s own alarm rings one minute after your wake-up time, without the gentle rise.";
 "facts.closed.title" = "Tintono was closed overnight";
 "facts.off.body" = "Then no app can wake you. Keep your iPhone on the charger overnight.";
 "facts.off.title" = "The iPhone is off or out of battery";
@@ -46,7 +46,7 @@
 "facts.open.title" = "Tintono is open or the iPhone is locked";
 "facts.settings" = "Open Settings";
 "facts.silent.body" = "The sound of the open app still plays. Notifications stay silent.";
-"facts.silent.body.system" = "The sound of the open app and the system alarm still play. Notifications stay silent.";
+"facts.silent.body.system" = "The sound of the open app and the iPhone’s own alarm still play. Notifications stay silent.";
 "facts.silent.title" = "The iPhone is silent or in a Focus";
 "facts.start.body" = "Then nothing rings, not even the backup. The alarm only starts with “Good night”.";
 "facts.start.title" = "You didn’t tap “Good night”";
@@ -113,7 +113,7 @@
 "night.off" = "Turn alarm off";
 "night.rising" = "The sound gets louder until %@.";
 "night.safety.none" = "No backup: only the open app will wake you. Don’t close Tintono.";
-"night.safety.notification" = "Backup notification planned: %@";
+"night.safety.notification" = "Keep Tintono open and the iPhone charging; if the app does get closed, you only get a notification at %@.";
 "night.set" = "Alarm set";
 "night.snooze.until" = "Snooze until %@";
 "night.stop" = "Get up";
@@ -168,10 +168,10 @@
 "plus.fine.monthly" = "Renews monthly, cancel up to 24 hours before it ends.";
 "plus.fine.yearly" = "Renews yearly, cancel up to 24 hours before it ends.";
 "plus.free" = "Alarm and diary stay free.";
-"plus.includes" = "Plus all months, your evenings compared and the log for your doctor’s visit.";
+"plus.includes" = "Plus your history over 30 days and all months, and the log for your doctor’s visit.";
 "plus.permonth" = "equals %@ per month";
 "plus.price.month" = "%@ per month";
-"plus.title" = "30 nights at a glance";
+"plus.title" = "After which evenings do you wake up better?";
 "plus.trial.days" = "%d days free";
 "plus.trial.none" = "no free period";
 "preview.example" = "Example with made-up nights";
@@ -228,13 +228,13 @@
 "reminder.offer.take" = "Move it";
 "reminder.title" = "Bedtime soon";
 "safety.allowed.notification" = "Notifications allowed as backup";
-"safety.allowed.system" = "System alarm allowed as backup";
+"safety.allowed.system" = "iPhone alarm allowed as backup";
 "safety.none" = "No backup: keep Tintono open";
 "safety.open" = "Backup alarm not allowed yet";
 "safety.short.missing" = "no backup";
 "safety.short.notification" = "Notification";
-"safety.short.system" = "System alarm";
-"safety.system" = "iPhone backup alarm set: %@";
+"safety.short.system" = "with backup";
+"safety.system" = "Keep Tintono open and the iPhone charging; if the app does get closed, the iPhone’s own alarm wakes you at %@.";
 "settings.alarm.time" = "Wake-up time";
 "settings.alarm.title" = "Alarm";
 "settings.listen" = "Listen";
@@ -254,6 +254,7 @@
 "trend.30" = "30 days";
 "trend.7" = "7 days";
 "trend.all" = "All";
+"trend.average" = "%@, on average";
 "trend.bedtime" = "Bedtime";
 "trend.compare" = "Your evenings compared";
 "trend.compare.empty" = "A comparison needs at least two nights with and without a note.";

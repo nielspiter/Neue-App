@@ -3,7 +3,7 @@ import SwiftData
 import Combine
 import PhotoCore
 
-/// Verlauf: ein Satz aus den eigenen Einträgen, darunter die Nächte als stehende Linien mit der Sonne des Morgens, dann
+/// Verlauf: ein Satz aus den eigenen Einträgen, darunter die Nächte als stehende Linien unter der Reihe der Morgensonnen, dann
 /// Mittelwerte und der Vergleich der Abende.
 struct TrendView: View {
     var onNight: () -> Void = {}
@@ -116,46 +116,27 @@ struct TrendView: View {
             PageTitle(statement.text, size: 25)
             if let count = statement.compared { footnote(T("trend.say.note", count)).padding(.top, 6) }
             if let halves = TrendStatement.halves(facts) { proof(halves).padding(.top, 18) }
-            chart(facts, twoTone: statement.compared != nil).padding(.top, 18)
-            footnote(T("diary.legend")).padding(.top, 8)
-            values(facts).padding(.top, 20)
+            // Erklärt die Sonnen darüber und darunter.
+            footnote(T("diary.legend")).padding(.top, 18)
+            chart(facts).padding(.top, 10)
+            // Viel Luft: Auf dem ersten Bildschirm steht eine Aussage, die Werte beginnen erst darunter.
+            values(facts).padding(.top, 44)
             comparison.padding(.top, 34)
         }
     }
 
-    @ViewBuilder private func chart(_ facts: [NightFacts], twoTone: Bool) -> some View {
+    @ViewBuilder private func chart(_ facts: [NightFacts]) -> some View {
         switch range {
-        case .week: NightColumns(spans: BedSpan.nights(facts, short: true), twoTone: twoTone)
+        case .week: NightColumns(spans: BedSpan.nights(facts, short: true))
         case .month: MonthOfNights(facts: facts, showsFree: false, now: today, height: 190)
-        case .all: NightColumns(spans: BedSpan.months(facts), twoTone: twoTone)
+        case .all: NightColumns(spans: BedSpan.months(facts))
         }
     }
 
-    /// Der Satz darüber als Bild: die mittlere Sonne beider Gruppen. Die Punkte erklären zugleich die zwei Töne der Linien.
+    /// Der Satz darüber als Bild: die mittlere Sonne beider Gruppen. Welche Nacht wohin gehört, zeigt die Linie bei 0 Uhr.
     private func proof(_ halves: (early: Double, late: Double)) -> some View {
-        let isBig = typeSize.isAccessibilitySize
-        let layout = isBig ? AnyLayout(VStackLayout(alignment: .leading, spacing: 16)) : AnyLayout(HStackLayout(alignment: .top, spacing: 16))
-        return layout {
-            half(halves.early, T("trend.legend.early")) { Circle().fill(Palette.ink) }
-            half(halves.late, T("trend.legend.late")) { Circle().strokeBorder(Palette.horizon, lineWidth: 2.2) }
-        }
-    }
-
-    private func half<Dot: View>(_ feeling: Double, _ title: String, @ViewBuilder dot: () -> Dot) -> some View {
-        let mark = dot()
-        return VStack(alignment: .leading, spacing: 8) {
-            SunMark(average: feeling, radius: 22, width: 72)
-            HStack(alignment: .firstTextBaseline, spacing: 7) {
-                // Im 30-Tage-Bild sind alle Linien gleich, dort hätte der Punkt keine Bedeutung.
-                if range != .month { mark.frame(width: 10, height: 10) }
-                Text(title).font(Typo.text(15)).foregroundStyle(Palette.muted)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(title)
-        .accessibilityValue(Feeling.title(Int(feeling.rounded())))
+        SunPair(left: .init(title: T("trend.average", T("trend.legend.early")), average: halves.early),
+                right: .init(title: T("trend.average", T("trend.legend.late")), average: halves.late))
     }
 
     private func values(_ facts: [NightFacts]) -> some View {

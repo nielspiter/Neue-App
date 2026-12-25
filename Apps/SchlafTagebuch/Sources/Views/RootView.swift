@@ -154,14 +154,17 @@ struct NachtShell<Content: View>: View {
     @ViewBuilder let content: (String) -> Content
     @Environment(\.dynamicTypeSize) private var typeSize
 
+    private var isBig: Bool { typeSize.isAccessibilitySize }
+
     var body: some View {
         VStack(spacing: 0) {
             content(selection)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .coversStatusBar()
-            Hairline()
+            // Bei sehr großer Schrift eine Fläche statt einer Linie: Sonst stünde sie oft doppelt neben der Trennlinie einer Zeile.
+            if !isBig { Hairline() }
             Group {
-                if typeSize.isAccessibilitySize {
+                if isBig {
                     ViewThatFits(in: .horizontal) {
                         bigItems(24)
                         bigItems(22)
@@ -175,7 +178,7 @@ struct NachtShell<Content: View>: View {
             }
                 .padding(.horizontal, 12)
                 .padding(.top, 5)
-                .background(Palette.ground.ignoresSafeArea(edges: .bottom))
+                .background((isBig ? Palette.card : Palette.ground).ignoresSafeArea(edges: .bottom))
         }
         .background(Palette.ground.ignoresSafeArea())
     }

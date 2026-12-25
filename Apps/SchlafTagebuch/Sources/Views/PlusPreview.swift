@@ -36,6 +36,11 @@ struct PlusPreview {
         }
     }
 
+    /// Der Vergleich auf der Bezahlseite: Beispielnächte, gerechnet wie die eigenen im Verlauf.
+    static func paywallExample(now: Date = .now, calendar: Calendar = .current) -> SleepMath.NoteComparison? {
+        SleepMath.compare(example(days: 30, step: 1, now: now, calendar: calendar), note: .sport)
+    }
+
     /// Der deutlichste Vergleich; fehlt er in den eigenen Einträgen, `nil`.
     var comparison: SleepMath.NoteComparison? { SleepMath.comparisons(facts).first }
 }

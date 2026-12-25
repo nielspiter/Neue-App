@@ -23,7 +23,7 @@
 "diary.empty.go" = "Aller à Nuit";
 "diary.empty.title" = "Votre première nuit commence ce soir";
 "diary.foot" = "Date du lever · vos propres saisies";
-"diary.legend" = "Plus le soleil est haut, meilleur était le matin.";
+"diary.legend" = "Plus le soleil est plein, meilleur était le matin.";
 "diary.month.after" = "Mois suivant";
 "diary.month.all" = "Mois entier";
 "diary.month.before" = "Mois précédent";
@@ -38,7 +38,7 @@
 "facts.closed.none" = "Rien ne sonne alors. Autorisez les réveils ou les notifications dans Réglages.";
 "facts.closed.notification" = "Vous ne recevez alors que des notifications sonores à l’heure du réveil, 20 secondes au plus chacune. Ne fermez pas Tintono la nuit.";
 "facts.closed.open" = "Il manque encore votre autorisation. Sans elle, rien ne sonne si Tintono a été fermé.";
-"facts.closed.system" = "Le réveil système de l’iPhone sonne alors une minute après l’heure prévue, sans montée progressive.";
+"facts.closed.system" = "Le réveil de l’iPhone sonne alors une minute après l’heure prévue, sans montée progressive.";
 "facts.closed.title" = "Tintono a été fermé pendant la nuit";
 "facts.off.body" = "Aucune app ne peut alors vous réveiller. Laissez l’iPhone branché la nuit.";
 "facts.off.title" = "L’iPhone est éteint ou déchargé";
@@ -46,7 +46,7 @@
 "facts.open.title" = "Tintono est ouvert ou l’iPhone verrouillé";
 "facts.settings" = "Ouvrir Réglages";
 "facts.silent.body" = "Le son de l’app ouverte est joué quand même. Les notifications restent muettes.";
-"facts.silent.body.system" = "Le son de l’app ouverte et le réveil système sonnent quand même. Les notifications restent muettes.";
+"facts.silent.body.system" = "Le son de l’app ouverte et le réveil de l’iPhone sonnent quand même. Les notifications restent muettes.";
 "facts.silent.title" = "L’iPhone est en silencieux ou en mode Concentration";
 "facts.start.body" = "Rien ne sonne alors, pas même le réveil de secours. Le réveil ne démarre qu’avec « Bonne nuit ».";
 "facts.start.title" = "Vous n’avez pas touché « Bonne nuit »";
@@ -113,7 +113,7 @@
 "night.off" = "Éteindre le réveil";
 "night.rising" = "Le son monte jusqu’à %@.";
 "night.safety.none" = "Aucun secours : seule l’app ouverte vous réveille. Ne fermez pas Tintono.";
-"night.safety.notification" = "Notification de secours prévue : %@";
+"night.safety.notification" = "Laissez Tintono ouvert et l’iPhone branché ; si l’app est fermée malgré tout, vous ne recevez qu’une notification à %@.";
 "night.set" = "Réveil réglé";
 "night.snooze.until" = "Répéter à %@";
 "night.stop" = "Se lever";
@@ -168,10 +168,10 @@
 "plus.fine.monthly" = "Renouvellement mensuel, résiliable jusqu’à 24 heures avant la fin.";
 "plus.fine.yearly" = "Renouvellement annuel, résiliable jusqu’à 24 heures avant la fin.";
 "plus.free" = "Réveil et journal restent gratuits.";
-"plus.includes" = "Et aussi tous les mois, vos soirées comparées et le relevé pour le rendez-vous médical.";
+"plus.includes" = "Et aussi l’historique sur 30 jours et tous les mois, et le relevé pour le rendez-vous médical.";
 "plus.permonth" = "soit %@ par mois";
 "plus.price.month" = "%@ par mois";
-"plus.title" = "30 nuits en un coup d’œil";
+"plus.title" = "Après quelles soirées vous réveillez-vous mieux ?";
 "plus.trial.days" = "%d jours gratuits";
 "plus.trial.none" = "sans période gratuite";
 "preview.example" = "Exemple avec des nuits fictives";
@@ -228,13 +228,13 @@
 "reminder.offer.take" = "Déplacer";
 "reminder.title" = "Bientôt l’heure du coucher";
 "safety.allowed.notification" = "Notifications autorisées en secours";
-"safety.allowed.system" = "Réveil système autorisé en secours";
+"safety.allowed.system" = "Réveil de l’iPhone autorisé en secours";
 "safety.none" = "Aucun secours : laissez Tintono ouvert";
 "safety.open" = "Réveil de secours pas encore autorisé";
 "safety.short.missing" = "sans secours";
 "safety.short.notification" = "Notification";
-"safety.short.system" = "Réveil système";
-"safety.system" = "Réveil de secours de l’iPhone réglé : %@";
+"safety.short.system" = "avec secours";
+"safety.system" = "Laissez Tintono ouvert et l’iPhone branché ; si l’app est fermée malgré tout, le réveil de l’iPhone sonne à %@.";
 "settings.alarm.time" = "Heure de lever";
 "settings.alarm.title" = "Réveil";
 "settings.listen" = "Écouter";
@@ -254,6 +254,7 @@
 "trend.30" = "30 jours";
 "trend.7" = "7 jours";
 "trend.all" = "Tout";
+"trend.average" = "%@, en moyenne";
 "trend.bedtime" = "Coucher";
 "trend.compare" = "Vos soirées comparées";
 "trend.compare.empty" = "Pour comparer, il faut au moins deux nuits avec et deux sans une note.";

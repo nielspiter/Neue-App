@@ -4,7 +4,7 @@ import PhotoCore
 
 /// Farben nach dem Projektstandard Design (koordination/DESIGN_STANDARD.md): ein Grund auf allen Seiten, auch auf denen des
 /// Kerns (Weiß, dunkel fast Schwarz), Flächen in kühlem Hellgrau ohne Rahmen und Schatten, eine Akzentfarbe: frisches Bernstein.
-/// Bernstein nur für den Hauptknopf, die Sonnen, die Weckrampe und den Strich im Menü, nie als Schrift.
+/// Bernstein nur für den Hauptknopf, die Sonnen, die gestellte Weckrampe und den Strich im Menü, nie als Schrift.
 enum Palette {
     static func dynamic(_ light: UInt32, _ dark: UInt32) -> Color {
         Color(uiColor: UIColor { traits in
@@ -17,11 +17,13 @@ enum Palette {
     static let accent = dynamic(0xF59E1B, 0xF59E1B)
     static let onAccent = dynamic(0x191C23, 0x191C23)
     static let ground = dynamic(0xFFFFFF, 0x0B0B0F)
-    static let card = dynamic(0xF5F6F8, 0x1A1B21)
-    static let line = dynamic(0xE6E8EC, 0x2A2B31)
+    /// Blätter, die über einer Seite liegen: im Dunkeln eine Stufe heller, damit ihre Kante zu sehen ist.
+    static let sheet = dynamic(0xFFFFFF, 0x16171C)
+    static let card = dynamic(0xF5F6F8, 0x23242B)
+    static let line = dynamic(0xE6E8EC, 0x303139)
     /// Nicht gewählte Sonnen.
     static let quiet = dynamic(0xC9D1DB, 0x4A4F59)
-    /// Horizont, Pfeile, stille Punkte der Rampe, Nächte ab Mitternacht.
+    /// Horizont, Pfeile, geplante Rampe, ältere Nächte in der Vorschau.
     static let horizon = dynamic(0x8C95A3, 0x7A818E)
     static let ink = dynamic(0x191C23, 0xF3F4F6)
     static let muted = dynamic(0x5F6672, 0xA2A9B4)
@@ -86,13 +88,15 @@ enum Typo {
     }
 }
 
-/// Große Uhrzeit: dünn, gleich breite Ziffern, optisch bündig mit dem Seitenrand. Bleibt bei jeder Schriftgröße gleich groß.
+/// Große Uhrzeit: dünn, gleich breite Ziffern, optisch bündig mit dem Seitenrand. Bei sehr großer Schrift füllt sie die Zeile.
 struct BigClock: View {
     let text: String
     var size: CGFloat = 136
     var color: Color = Palette.ink
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
+        let size = typeSize.isAccessibilitySize ? self.size * 1.24 : self.size
         Text(text)
             .font(.system(size: size, weight: .light))
             .monospacedDigit()
@@ -170,9 +174,12 @@ extension View {
     }
 
     func nachtBackground() -> some View {
-        self.font(Typo.body)
-            .foregroundStyle(Palette.ink)
-            .background(Palette.ground.ignoresSafeArea())
+        modifier(PageBackground())
+    }
+
+    /// Grund eines Blatts und aller Flächen darin.
+    func nachtSheet() -> some View {
+        presentationBackground(Palette.sheet).environment(\.pageGround, Palette.sheet)
     }
 
     /// Fester Knopf unten auf deckendem Grund. Bei Bedienungshilfen-Größen rollt er stattdessen mit (`InlineAction`).
@@ -197,10 +204,33 @@ extension View {
     }
 }
 
+/// Grund der Seite, auf der etwas liegt: Seite oder Blatt.
+private struct PageGroundKey: EnvironmentKey {
+    static let defaultValue: Color = Palette.ground
+}
+
+extension EnvironmentValues {
+    var pageGround: Color {
+        get { self[PageGroundKey.self] }
+        set { self[PageGroundKey.self] = newValue }
+    }
+}
+
+struct PageBackground: ViewModifier {
+    @Environment(\.pageGround) private var pageGround
+
+    func body(content: Content) -> some View {
+        content.font(Typo.body)
+            .foregroundStyle(Palette.ink)
+            .background(pageGround.ignoresSafeArea())
+    }
+}
+
 /// Unten fester Teil von `bottomAction`.
 struct FixedAction<Content: View>: View {
     let content: Content
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.pageGround) private var pageGround
 
     var body: some View {
         if !typeSize.isAccessibilitySize {
@@ -208,7 +238,7 @@ struct FixedAction<Content: View>: View {
                 .padding(.horizontal, Metrics.side)
                 .padding(.vertical, 10)
                 .frame(maxWidth: .infinity)
-                .background(Palette.ground)
+                .background(pageGround)
                 .overlay(alignment: .top) { Hairline() }
         }
     }
@@ -243,7 +273,7 @@ struct FittedSheet<Content: View>: View {
         .scrollBounceBehavior(.basedOnSize)
         .nachtBackground()
         .presentationDetents([.height(max(180, height))])
-        .presentationBackground(Palette.ground)
+        .nachtSheet()
     }
 }
 

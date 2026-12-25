@@ -151,7 +151,7 @@ struct NoteChips: View {
     }
 }
 
-/// Nachtbildschirm, aufgebaut wie die Startseite: Weckzeit am größten, Haken „Wecker gestellt“, gefüllte Rampe. Klingelt es, steigt die Sonne mit der Lautstärke.
+/// Nachtbildschirm, aufgebaut wie die Startseite: Weckzeit am größten, gefüllte Rampe, darunter der Haken „Wecker gestellt“. Klingelt es, steigt die Sonne mit der Lautstärke.
 struct NightScreen: View {
     let snooze: Int
     /// Gerade mit „Gute Nacht“ begonnen: Die Umrisse füllen sich, dann kommt der Haken.
@@ -276,7 +276,7 @@ struct NightScreen: View {
 
     // MARK: Gestellt
 
-    /// Gleiche Plätze wie auf der Startseite: Tag, Weckzeit, Zustand, Rampe. Die jetzige Uhrzeit steht klein rechts oben.
+    /// Gleiche Plätze wie auf der Startseite: Tag, Weckzeit, Rampe; darunter Zustand und was zu tun ist. Die jetzige Uhrzeit steht klein rechts oben.
     private func setPage(alarm: Date, now: Date) -> some View {
         let day = NightHomeView.dayTitle(alarm: alarm, now: now)
         return VStack(alignment: .leading, spacing: 0) {
@@ -290,6 +290,14 @@ struct NightScreen: View {
             }
             .frame(minHeight: 44)
             BigClock(text: clock(alarm), color: clockInk).accessibilityHidden(true)
+            StepRamp(levels: StepRamp.levels(window: engine.currentWindow), filled: filled,
+                     color: Palette.nightAccent, plan: isDark ? Palette.nightDot : Palette.dayHorizon)
+                .frame(height: isBig ? 86 : 130)
+                .padding(.top, 28)
+            RampLabels(window: engine.currentWindow,
+                       start: clock(AlarmPlan.windowStart(alarm: alarm, windowMinutes: engine.currentWindow)),
+                       ink: ink, muted: muted)
+                .padding(.top, 22)
             HStack(spacing: 12) {
                 StateCircle(on: true, size: isBig ? 34 : 28, fill: Palette.nightAccent)
                 Text(T("night.set")).font(Typo.scaled(26, weight: .semibold, limit: 36)).foregroundStyle(ink)
@@ -297,43 +305,30 @@ struct NightScreen: View {
             }
             .scaleEffect(isSet ? 1 : 0.9, anchor: .leading)
             .opacity(isSet ? 1 : 0)
-            .padding(.top, 10)
+            .padding(.top, 30)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel([T("night.set"), day, clock(alarm)].joined(separator: ", "))
             .accessibilityAddTraits(.isHeader)
-            StepRamp(levels: StepRamp.levels(window: engine.currentWindow), filled: filled,
-                     color: Palette.nightAccent, dot: Palette.nightDot)
-                .frame(height: isBig ? 86 : 130)
-                .padding(.top, 20)
-            RampLabels(window: engine.currentWindow,
-                       start: clock(AlarmPlan.windowStart(alarm: alarm, windowMinutes: engine.currentWindow)),
-                       ink: ink, muted: muted)
-                .padding(.top, 22)
-            notices.padding(.top, 28)
+            notices.padding(.top, 12)
         }
     }
 
-    /// Statuszeile zur Sicherung: nur, was iOS wirklich angenommen hat, sonst nichts.
+    /// Ein Satz: was zu tun ist und wer sonst weckt. Den Ersatz nennt er nur, wenn iOS ihn wirklich angenommen hat, sonst `nil`.
     static func backup(_ safety: AlarmEngine.Safety) -> String? {
         func clock(_ date: Date) -> String { date.local(date: .omitted, time: .shortened) }
         if let system = safety.system { return T("safety.system", clock(system)) }
         return safety.notification.map { T("night.safety.notification", clock($0)) }
     }
 
-    /// Eine Handlung und der Stand der Sicherung. Warnungen, die gerade zutreffen, stehen davor.
+    /// Ein Satz mit Handlung und Sicherung. Warnungen, die gerade zutreffen, stehen davor.
     private var notices: some View {
         VStack(alignment: .leading, spacing: 12) {
             if engine.volumeTooLow, !isShot { warning(T("night.warn.volume")) }
             if engine.playsElsewhere, !isShot { warning(T("night.warn.route")) }
             if engine.safety.checked, engine.safety.isEmpty { warning(T("night.safety.none")) }
-            Text(T("evening.tip")).font(Typo.text(17)).foregroundStyle(ink)
+            Text(Self.backup(engine.safety) ?? T("evening.tip")).font(Typo.text(17)).foregroundStyle(muted)
                 .fixedSize(horizontal: false, vertical: true)
-            if let status = Self.backup(engine.safety) { detail(status) }
         }
-    }
-
-    private func detail(_ text: String) -> some View {
-        Text(text).font(Typo.text(15)).foregroundStyle(muted).fixedSize(horizontal: false, vertical: true)
     }
 
     private func warning(_ text: String) -> some View {

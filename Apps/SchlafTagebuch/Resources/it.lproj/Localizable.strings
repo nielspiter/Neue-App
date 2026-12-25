@@ -23,7 +23,7 @@
 "diary.empty.go" = "Vai a Notte";
 "diary.empty.title" = "La tua prima notte inizia stasera";
 "diary.foot" = "Data del risveglio · dati inseriti da te";
-"diary.legend" = "Più alto è il sole, migliore è stata la mattina.";
+"diary.legend" = "Più il sole è pieno, migliore è stata la mattina.";
 "diary.month.after" = "Mese successivo";
 "diary.month.all" = "Mese intero";
 "diary.month.before" = "Mese precedente";
@@ -38,7 +38,7 @@
 "facts.closed.none" = "Allora non suona nulla. Consenti le sveglie o le notifiche in Impostazioni.";
 "facts.closed.notification" = "Allora arrivano solo notifiche con suono all’ora della sveglia, al massimo 20 secondi ciascuna. Non chiudere Tintono di notte.";
 "facts.closed.open" = "Manca ancora la tua autorizzazione. Senza, non suona nulla se Tintono è stato chiuso.";
-"facts.closed.system" = "Allora un minuto dopo l’ora prevista suona la sveglia di sistema dell’iPhone, senza crescendo.";
+"facts.closed.system" = "Allora un minuto dopo l’ora prevista suona la sveglia dell’iPhone, senza crescendo.";
 "facts.closed.title" = "Tintono è stato chiuso di notte";
 "facts.off.body" = "Allora nessuna app può svegliarti. Tieni l’iPhone in carica di notte.";
 "facts.off.title" = "L’iPhone è spento o scarico";
@@ -46,7 +46,7 @@
 "facts.open.title" = "Tintono è aperto o l’iPhone è bloccato";
 "facts.settings" = "Apri Impostazioni";
 "facts.silent.body" = "Il suono dell’app aperta si sente comunque. Le notifiche restano mute.";
-"facts.silent.body.system" = "Il suono dell’app aperta e la sveglia di sistema si sentono comunque. Le notifiche restano mute.";
+"facts.silent.body.system" = "Il suono dell’app aperta e la sveglia dell’iPhone si sentono comunque. Le notifiche restano mute.";
 "facts.silent.title" = "L’iPhone è silenzioso o in una Full Immersion";
 "facts.start.body" = "Allora non suona nulla, nemmeno la sveglia di riserva. La sveglia parte solo con “Buonanotte”.";
 "facts.start.title" = "Non hai toccato “Buonanotte”";
@@ -113,7 +113,7 @@
 "night.off" = "Spegni la sveglia";
 "night.rising" = "Il suono cresce fino alle %@.";
 "night.safety.none" = "Nessuna riserva: ti sveglia solo l’app aperta. Non chiudere Tintono.";
-"night.safety.notification" = "Notifica di riserva prevista: %@";
+"night.safety.notification" = "Lascia Tintono aperto e l’iPhone in carica; se l’app viene comunque chiusa, arriva solo una notifica: %@.";
 "night.set" = "Sveglia impostata";
 "night.snooze.until" = "Posticipa alle %@";
 "night.stop" = "Alzarsi";
@@ -168,10 +168,10 @@
 "plus.fine.monthly" = "Si rinnova ogni mese, annullabile fino a 24 ore prima della scadenza.";
 "plus.fine.yearly" = "Si rinnova ogni anno, annullabile fino a 24 ore prima della scadenza.";
 "plus.free" = "Sveglia e diario restano gratis.";
-"plus.includes" = "In più tutti i mesi, le tue serate a confronto e il diario per la visita medica.";
+"plus.includes" = "In più lo storico di 30 giorni e di tutti i mesi, e il diario per la visita medica.";
 "plus.permonth" = "pari a %@ al mese";
 "plus.price.month" = "%@ al mese";
-"plus.title" = "30 notti a colpo d’occhio";
+"plus.title" = "Dopo quali serate ti svegli meglio?";
 "plus.trial.days" = "%d giorni gratis";
 "plus.trial.none" = "senza periodo gratuito";
 "preview.example" = "Esempio con notti inventate";
@@ -228,13 +228,13 @@
 "reminder.offer.take" = "Sposta";
 "reminder.title" = "Presto a letto";
 "safety.allowed.notification" = "Notifiche consentite di riserva";
-"safety.allowed.system" = "Sveglia di sistema consentita di riserva";
+"safety.allowed.system" = "Sveglia dell’iPhone consentita di riserva";
 "safety.none" = "Nessuna riserva: lascia Tintono aperto";
 "safety.open" = "Sveglia di riserva non ancora consentita";
 "safety.short.missing" = "senza riserva";
 "safety.short.notification" = "Notifica";
-"safety.short.system" = "Sveglia di sistema";
-"safety.system" = "Sveglia di riserva dell’iPhone impostata: %@";
+"safety.short.system" = "con riserva";
+"safety.system" = "Lascia Tintono aperto e l’iPhone in carica; se l’app viene comunque chiusa, suona la sveglia dell’iPhone: %@.";
 "settings.alarm.time" = "Ora della sveglia";
 "settings.alarm.title" = "Sveglia";
 "settings.listen" = "Ascolta";
@@ -254,6 +254,7 @@
 "trend.30" = "30 giorni";
 "trend.7" = "7 giorni";
 "trend.all" = "Tutto";
+"trend.average" = "%@, in media";
 "trend.bedtime" = "Ora di andare a letto";
 "trend.compare" = "Le tue serate a confronto";
 "trend.compare.empty" = "Per un confronto servono almeno due notti con e senza una nota.";

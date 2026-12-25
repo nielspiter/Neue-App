@@ -128,7 +128,7 @@ struct MorningEntryView: View {
         .shotScroll()
         .bottomAction { saveButton }
         .nachtBackground()
-        .presentationBackground(Palette.ground)
+        .nachtSheet()
         .confirmationDialog(T("morning.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(T("morning.delete"), role: .destructive) {
                 if let night = draft.night { context.delete(night) }
@@ -429,7 +429,7 @@ struct MemoSheet: View {
         .scrollDismissesKeyboard(.interactively)
         .nachtBackground()
         .presentationDetents([.medium, .large])
-        .presentationBackground(Palette.ground)
+        .nachtSheet()
         .onAppear { isFocused = true }
     }
 }

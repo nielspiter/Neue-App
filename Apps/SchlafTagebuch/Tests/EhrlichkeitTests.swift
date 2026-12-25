@@ -241,11 +241,18 @@ final class EhrlichkeitTests: XCTestCase {
         XCTAssertTrue(few.isExample, "Ohne ältere Nächte ein Beispiel, das so heißt")
         XCTAssertEqual(few.facts.count, DemoNights.month.compactMap { $0 }.count, "Tage ohne Eintrag bleiben leer")
         XCTAssertNotNil(few.comparison)
-        // Bild der Bezahlseite: ein ganzer Monat, und der Vergleich in der Vorschau zeigt wirklich einen Unterschied.
+        // Beispielmonat: 30 Tage, und der Vergleich in der Vorschau zeigt wirklich einen Unterschied.
         let example = PlusPreview.example(days: MonthOfNights.days, step: 1, now: now, calendar: calendar())
         XCTAssertGreaterThanOrEqual(example.count, 28)
         let sport = SleepMath.compare(example, note: .sport)
         XCTAssertGreaterThan(sport?.withNote ?? 0, (sport?.withoutNote ?? 5) + TrendStatement.minimumDifference)
+        // Das Ergebnis auf der Bezahlseite ist gerechnet wie im Verlauf und in zwei verschiedenen Wörtern lesbar.
+        let shown = PlusPreview.paywallExample(now: now, calendar: calendar())
+        XCTAssertEqual(shown?.withNote, sport?.withNote)
+        XCTAssertEqual(shown?.withoutNote, sport?.withoutNote)
+        let words = Feeling.contrast(shown?.withNote ?? 0, shown?.withoutNote ?? 0)
+        XCTAssertEqual(words.0, Feeling.title(4))
+        XCTAssertEqual(words.1, Feeling.title(3))
         let table = ProtocolExcerpt.table(example)
         XCTAssertEqual(table.count, 1 + ProtocolExcerpt.nights)
         XCTAssertTrue(table.allSatisfy { $0.count == ProtocolExcerpt.columns })
@@ -295,6 +302,14 @@ final class EhrlichkeitTests: XCTestCase {
         XCTAssertEqual(TrendStatement.halves(early + late, calendar: calendar())?.late, 2.5)
         XCTAssertEqual(TrendStatement.make(early, calendar: calendar()), .tooFew)
         XCTAssertEqual(TrendStatement.make([], calendar: calendar()), .tooFew)
+    }
+
+    func testTwoAveragesNeverLookTheSame() {
+        XCTAssertEqual(Feeling.contrast(4.5, 2).0, Feeling.title(5))
+        XCTAssertEqual(Feeling.contrast(4.5, 2).1, Feeling.title(2))
+        let close = Feeling.contrast(3.4, 2.8)
+        XCTAssertEqual(close.0, 3.4.oneDecimal + "/5", "Gleiches Wort: dann die Zahl")
+        XCTAssertNotEqual(close.0, close.1)
     }
 
     // MARK: Eintrag ohne Vorauswahl

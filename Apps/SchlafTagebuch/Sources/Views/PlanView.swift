@@ -9,18 +9,13 @@ struct PlanView: View {
     @AppStorage(AlarmSettings.minuteKey) private var minute = 0
     @AppStorage(SleepPlan.needKey) private var need = 450
 
-    @AppStorage(AlarmSettings.reminderKey) private var reminderOn = false
-    @AppStorage(AlarmSettings.reminderHourKey) private var reminderHour = 23
-    @AppStorage(AlarmSettings.reminderMinuteKey) private var reminderMinute = 0
-
     private var bedtime: Int { SleepPlan.bedtime(wakeMinutes: hour * 60 + minute, needMinutes: need) }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 PageTitle(T("plan.promise", SleepMath.clockLabel(minutesOfDay: hour * 60 + minute))).padding(.top, 24)
-                PlanOverview(bedtime: bedtime, wake: hour * 60 + minute,
-                             reminder: reminderOn ? reminderHour * 60 + reminderMinute : nil)
+                PlanOverview(bedtime: bedtime, wake: hour * 60 + minute)
                     .padding(.top, 28)
                 Text(T("evening.tip")).font(Typo.text(17)).foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)

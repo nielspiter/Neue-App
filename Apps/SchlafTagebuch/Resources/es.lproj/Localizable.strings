@@ -23,7 +23,7 @@
 "diary.empty.go" = "Ir a Noche";
 "diary.empty.title" = "Tu primera noche empieza hoy";
 "diary.foot" = "Fecha al levantarte · tus propios datos";
-"diary.legend" = "Cuanto más alto el sol, mejor la mañana.";
+"diary.legend" = "Cuanto más lleno el sol, mejor la mañana.";
 "diary.month.after" = "Mes siguiente";
 "diary.month.all" = "Mes completo";
 "diary.month.before" = "Mes anterior";
@@ -38,7 +38,7 @@
 "facts.closed.none" = "Entonces no suena nada. Permite las alarmas o las notificaciones en Ajustes.";
 "facts.closed.notification" = "Entonces solo llegan notificaciones con sonido a la hora de despertar, de 20 segundos como máximo. No cierres Tintono por la noche.";
 "facts.closed.open" = "Aún falta tu permiso. Sin él, no suena nada si Tintono se cerró.";
-"facts.closed.system" = "Entonces suena la alarma del sistema del iPhone un minuto después de la hora, sin subida gradual.";
+"facts.closed.system" = "Entonces suena la alarma del iPhone un minuto después de la hora, sin subida gradual.";
 "facts.closed.title" = "Tintono se cerró durante la noche";
 "facts.off.body" = "Entonces ninguna app puede despertarte. Deja el iPhone cargando por la noche.";
 "facts.off.title" = "El iPhone está apagado o sin batería";
@@ -46,7 +46,7 @@
 "facts.open.title" = "Tintono está abierto o el iPhone bloqueado";
 "facts.settings" = "Abrir Ajustes";
 "facts.silent.body" = "El sonido de la app abierta suena igualmente. Las notificaciones quedan en silencio.";
-"facts.silent.body.system" = "El sonido de la app abierta y la alarma del sistema suenan igualmente. Las notificaciones quedan en silencio.";
+"facts.silent.body.system" = "El sonido de la app abierta y la alarma del iPhone suenan igualmente. Las notificaciones quedan en silencio.";
 "facts.silent.title" = "El iPhone está en silencio o en un modo de concentración";
 "facts.start.body" = "Entonces no suena nada, tampoco la alarma de reserva. La alarma solo empieza con «Buenas noches».";
 "facts.start.title" = "No has tocado «Buenas noches»";
@@ -113,7 +113,7 @@
 "night.off" = "Apagar la alarma";
 "night.rising" = "El sonido sube hasta las %@.";
 "night.safety.none" = "Sin reserva: solo te despierta la app abierta. No cierres Tintono.";
-"night.safety.notification" = "Notificación de reserva prevista: %@";
+"night.safety.notification" = "Deja Tintono abierto y el iPhone cargando; si aun así se cierra la app, solo llega una notificación: %@.";
 "night.set" = "Alarma puesta";
 "night.snooze.until" = "Posponer hasta las %@";
 "night.stop" = "Levantarse";
@@ -168,10 +168,10 @@
 "plus.fine.monthly" = "Se renueva cada mes, cancela hasta 24 horas antes del final.";
 "plus.fine.yearly" = "Se renueva cada año, cancela hasta 24 horas antes del final.";
 "plus.free" = "La alarma y el diario siguen gratis.";
-"plus.includes" = "Además, todos los meses, tus noches comparadas y el registro para la cita médica.";
+"plus.includes" = "Además, el historial de 30 días y de todos los meses, y el registro para la cita médica.";
 "plus.permonth" = "equivale a %@ al mes";
 "plus.price.month" = "%@ al mes";
-"plus.title" = "30 noches de un vistazo";
+"plus.title" = "¿Tras qué noches te levantas mejor?";
 "plus.trial.days" = "%d días gratis";
 "plus.trial.none" = "sin periodo gratis";
 "preview.example" = "Ejemplo con noches inventadas";
@@ -228,13 +228,13 @@
 "reminder.offer.take" = "Mover";
 "reminder.title" = "Pronto, a la cama";
 "safety.allowed.notification" = "Notificaciones permitidas de reserva";
-"safety.allowed.system" = "Alarma del sistema permitida de reserva";
+"safety.allowed.system" = "Alarma del iPhone permitida de reserva";
 "safety.none" = "Sin reserva: deja Tintono abierto";
 "safety.open" = "Alarma de reserva aún sin permiso";
 "safety.short.missing" = "sin reserva";
 "safety.short.notification" = "Notificación";
-"safety.short.system" = "Alarma del sistema";
-"safety.system" = "Alarma de reserva del iPhone puesta: %@";
+"safety.short.system" = "con reserva";
+"safety.system" = "Deja Tintono abierto y el iPhone cargando; si aun así se cierra la app, suena la alarma del iPhone: %@.";
 "settings.alarm.time" = "Hora de despertar";
 "settings.alarm.title" = "Alarma";
 "settings.listen" = "Escuchar";
@@ -254,6 +254,7 @@
 "trend.30" = "30 días";
 "trend.7" = "7 días";
 "trend.all" = "Todo";
+"trend.average" = "%@, de media";
 "trend.bedtime" = "Acostarse";
 "trend.compare" = "Tus noches comparadas";
 "trend.compare.empty" = "Para comparar hacen falta al menos dos noches con nota y dos sin ella.";

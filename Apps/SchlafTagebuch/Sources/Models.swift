@@ -50,6 +50,12 @@ enum Feeling {
         default: return T("feeling.0")
         }
     }
+
+    /// Zwei Mittelwerte als Wörter; ergeben beide dasselbe Wort, als Zahl, damit der Unterschied lesbar bleibt.
+    static func contrast(_ a: Double, _ b: Double) -> (String, String) {
+        let words = (title(Int(a.rounded())), title(Int(b.rounded())))
+        return words.0 == words.1 ? (a.oneDecimal + "/5", b.oneDecimal + "/5") : words
+    }
 }
 
 /// Eine Nacht im Tagebuch. Bleibt auf dem iPhone (SwiftData, keine Übertragung).

@@ -1,8 +1,8 @@
 import SwiftUI
 import PhotoCore
 
-// Hauptzeichen ist die Sonne: Morgens steigt sie mit dem Ton, danach zeigt ihre Höhe das Gefühl. Striche = nur die Planung des
-// Wecktons, also wie er lauter wird.
+// Hauptzeichen ist die Sonne: Morgens steigt sie mit dem Ton, danach zeigt sie das Gefühl, je voller, desto besser. Striche = nur
+// der Weckton: grauer Umriss = geplant, orange gefüllt = gestellt. Voller Punkt = ins Bett, auf allen Seiten.
 
 /// Sonne über dem Horizont: ein Kreis, unten waagrecht abgeschnitten. `visible` = sichtbarer Anteil der Höhe, 0…1.
 struct SunShape: Shape {
@@ -45,7 +45,7 @@ struct SunShape: Shape {
     }
 }
 
-/// Gefühl am Morgen als Sonne: je höher, desto besser. Ohne Angabe bleibt nur der Horizont.
+/// Gefühl am Morgen als Sonne: je voller, desto besser. Ohne Angabe bleibt nur der Horizont.
 struct SunMark: View {
     let feeling: Double
     var radius: CGFloat = 11
@@ -134,19 +134,20 @@ struct NightLine: View {
     }
 }
 
-/// Nächte senkrecht nebeneinander: unten ins Bett, oben die Sonne des Morgens. Drei Hilfslinien: 0, 6 und 8 Uhr.
+/// Nächte senkrecht nebeneinander: unten ins Bett, oben aufgestanden. Die Sonnen stehen in einer festen Reihe auf einem Horizont
+/// darüber, damit ihre Lage nichts mit der Uhrzeit zu tun hat. Drei Hilfslinien: 0, 6 und 8 Uhr.
 struct NightColumns: View {
     let spans: [BedSpan]
-    /// Vor Mitternacht dunkel, danach heller mit hohlem Punkt. Sonst alle gleich.
-    var twoTone = false
     /// Ältere Nächte nur als Umriss-Grau (Vorschau von Tintono Plus).
     var paleBefore: Date?
     /// Blasses Beispiel auf leeren Seiten.
     var isExample = false
 
     static let axisWidth: CGFloat = 54
-    private let plot: CGFloat = 226
-    private let head: CGFloat = 36
+    private let plot: CGFloat = 212
+    /// Reihe der Sonnen samt Abstand zum Diagramm.
+    private let head: CGFloat = 50
+    private let sun: CGFloat = 16
     private let minStep: CGFloat = 43
 
     /// 22:10 bis 9:05, bei anderen Zeiten so weit wie nötig.
@@ -204,25 +205,18 @@ struct NightColumns: View {
     }
 
     private func column(_ span: BedSpan, axis: ClosedRange<Double>) -> some View {
-        let late = twoTone && !span.isEarly
-        let pale = late || (paleBefore.map { span.id < $0 } ?? false)
+        let pale = paleBefore.map { span.id < $0 } ?? false
         let color = isExample ? Palette.quiet : (pale ? Palette.horizon : Palette.ink)
         let top = y(span.end, axis)
         let bottom = max(top + 8, y(span.start, axis))
         return ZStack(alignment: .top) {
             Color.clear
+            // Der Horizont läuft über alle Spalten durch, wie beim Morgen-Eintrag.
+            SunMark(average: span.feeling, radius: sun, color: isExample ? Palette.quiet : Palette.accent, horizon: nil, width: sun * 2)
+            Rectangle().fill(Palette.horizon).frame(height: 1.5).offset(y: sun * 2 + 2)
             Rectangle().fill(color).frame(width: 2, height: bottom - top).offset(y: top)
-            SunMark(average: span.feeling, radius: 16, color: isExample ? Palette.quiet : Palette.accent, horizon: color, width: 36).offset(y: top - 34.7)
-            ZStack {
-                if late {
-                    Circle().fill(Palette.ground)
-                    Circle().strokeBorder(color, lineWidth: 2.2)
-                } else {
-                    Circle().fill(color)
-                }
-            }
-            .frame(width: 10, height: 10)
-            .offset(y: bottom - 5)
+            Capsule().fill(color).frame(width: 14, height: 2).offset(y: top - 1)
+            Circle().fill(color).frame(width: 10, height: 10).offset(y: bottom - 5)
             Text(span.label)
                 .font(Typo.scaled(14, weight: span.isLast ? .semibold : .regular, limit: 17))
                 .foregroundStyle(span.isLast ? Palette.ink : Palette.muted)
@@ -237,7 +231,7 @@ struct NightColumns: View {
     }
 }
 
-/// 30 Tage als kleine Nachtlinien. Die letzten sieben sind dunkel, weil sie gratis sind; mit Plus sind es alle.
+/// 30 Tage als kleine Nachtlinien, die Sonnen in einer festen Reihe darüber. Die letzten sieben sind dunkel, weil sie gratis sind; mit Plus sind es alle.
 struct MonthOfNights: View {
     let facts: [NightFacts]
     var showsFree = true
@@ -247,6 +241,8 @@ struct MonthOfNights: View {
     static let days = 30
     /// Platz links für die Uhrzeiten.
     private static let axisWidth: CGFloat = 44
+    /// Reihe der Sonnen samt Abstand zum Diagramm.
+    private static let head: CGFloat = 26
 
     private struct Slot {
         let feeling: Int
@@ -278,9 +274,12 @@ struct MonthOfNights: View {
             let lead = Self.axisWidth
             let step = (proxy.size.width - lead) / CGFloat(Self.days)
             let sun = min(10, step * 0.94)
+            let head = Self.head
+            Capsule().fill(Palette.horizon).frame(width: proxy.size.width - lead, height: 1)
+                .position(x: (lead + proxy.size.width) / 2, y: sun + 2)
             // Mitternacht und 6 Uhr, beschriftet wie in der Wochenansicht.
             ForEach([6.0, 12.0], id: \.self) { hour in
-                let level = 12 + height * CGFloat(1 - (hour - low) / (high - low))
+                let level = head + height * CGFloat(1 - (hour - low) / (high - low))
                 Rectangle().fill(Palette.line).frame(width: proxy.size.width - lead, height: 1)
                     .position(x: (lead + proxy.size.width) / 2, y: level)
                 Text(SleepMath.clockLabel(minutesOfDay: (Int(hour) + 18) * 60))
@@ -293,24 +292,24 @@ struct MonthOfNights: View {
                 if let slot = places[index] {
                     let free = !showsFree || index >= Self.days - 7
                     let color = free ? Palette.ink : Palette.horizon
-                    let top = 12 + height * CGFloat(1 - (slot.end - low) / (high - low))
-                    let bottom = 12 + height * CGFloat(1 - (slot.start - low) / (high - low))
+                    let top = head + height * CGFloat(1 - (slot.end - low) / (high - low))
+                    let bottom = head + height * CGFloat(1 - (slot.start - low) / (high - low))
                     let x = lead + step * (CGFloat(index) + 0.5)
                     Capsule().fill(color).frame(width: 2, height: max(4, bottom - top)).position(x: x, y: (top + bottom) / 2)
-                    Capsule().fill(color).frame(width: sun, height: 1.8).position(x: x, y: top)
+                    Capsule().fill(color).frame(width: 6, height: 1.8).position(x: x, y: top)
                     SunShape(visible: SunShape.visible(Double(slot.feeling))).fill(Palette.accent)
-                        .frame(width: sun, height: sun).position(x: x, y: top - 1.8 - sun / 2)
+                        .frame(width: sun, height: sun).position(x: x, y: sun / 2)
                 }
             }
             if showsFree {
                 let edge = lead + step * CGFloat(Self.days - 7)
                 Capsule().fill(Palette.horizon).frame(width: edge - 5 - lead, height: 1.5)
-                    .position(x: (lead + edge - 5) / 2, y: height + 26)
+                    .position(x: (lead + edge - 5) / 2, y: head + height + 14)
                 Capsule().fill(Palette.ink).frame(width: proxy.size.width - edge, height: 1.5)
-                    .position(x: (edge + proxy.size.width) / 2, y: height + 26)
+                    .position(x: (edge + proxy.size.width) / 2, y: head + height + 14)
             }
         }
-        .frame(height: height + (showsFree ? 28 : 14))
+        .frame(height: height + Self.head + (showsFree ? 16 : 2))
         .environment(\.layoutDirection, .leftToRight)
         .accessibilityHidden(true)
     }
@@ -354,93 +353,54 @@ struct ExampleNights: View {
     }
 }
 
-/// Der Schlafplan als Nachtlinie: hohler Punkt = Erinnerung, voller Punkt = ins Bett, am Ende die geplante Weckrampe.
+/// Der Schlafplan als Nachtlinie: Punkt = ins Bett, Linie = die Nacht, am Ende die geplante Weckrampe. Die Erinnerung steht nicht
+/// auf der Linie: 15 Minuten wären hier kaum einen Fingerbreit lang.
 struct PlanLine: View {
-    /// Abstand des Punkts „ins Bett“ vom linken Rand; der Text darunter steht mittig unter ihm.
-    static let bedX: CGFloat = 140
-    var reminder = true
+    private static let strokes = 5
+    private static let stroke: CGFloat = 4.5
+    private static let pitch: CGFloat = 8
 
     var body: some View {
         GeometryReader { proxy in
             let width = proxy.size.width
-            let base: CGFloat = 64
-            if reminder {
-                Path { path in
-                    path.move(to: CGPoint(x: 14, y: base))
-                    path.addLine(to: CGPoint(x: Self.bedX - 8, y: base))
-                }
-                .stroke(Palette.horizon, style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: [0.5, 5]))
-                Circle().strokeBorder(Palette.horizon, lineWidth: 2.2).frame(width: 12, height: 12).position(x: 6, y: base)
-            } else {
-                // Aus: Der Platz bleibt sichtbar, aber ohne Verbindung zur Nacht.
-                Circle().strokeBorder(Palette.quiet, lineWidth: 2.2).frame(width: 12, height: 12).position(x: 6, y: base)
-            }
-            Capsule().fill(Palette.ink).frame(width: max(1, width - Self.bedX), height: 2.5)
-                .position(x: (width + Self.bedX) / 2, y: base)
-            Circle().fill(Palette.ink).frame(width: 12, height: 12).position(x: Self.bedX, y: base)
-            ForEach(0..<6, id: \.self) { index in
-                let tall = 8 + CGFloat(index) * 8.4
-                Capsule().strokeBorder(Palette.accent, lineWidth: 1.6)
-                    .frame(width: 6, height: tall)
-                    .position(x: width - 3 - CGFloat(5 - index) * 11, y: base - 5 - tall / 2)
+            let base = proxy.size.height - 6
+            Capsule().fill(Palette.ink).frame(width: width, height: 2.5).position(x: width / 2, y: base)
+            Circle().fill(Palette.ink).frame(width: 12, height: 12).position(x: 6, y: base)
+            ForEach(0..<Self.strokes, id: \.self) { index in
+                let tall = 8 + CGFloat(index) * 8
+                Capsule().strokeBorder(Palette.horizon, lineWidth: 1.4)
+                    .frame(width: Self.stroke, height: tall)
+                    .position(x: width - Self.stroke / 2 - CGFloat(Self.strokes - 1 - index) * Self.pitch, y: base - 5 - tall / 2)
             }
         }
-        .frame(height: 72)
+        .frame(height: 54)
         .environment(\.layoutDirection, .leftToRight)
         .accessibilityHidden(true)
     }
 }
 
-/// Drei Beschriftungen unter der Planlinie: links bündig, die mittlere unter ihrem Punkt, rechts bündig.
-struct PlanLabels: Layout {
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let width = proposal.width ?? 353
-        let height = subviews.map { $0.sizeThatFits(column(width)).height }.max() ?? 0
-        return CGSize(width: width, height: height)
-    }
-
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        guard subviews.count == 3 else { return }
-        let offer = column(bounds.width)
-        let sizes = subviews.map { $0.sizeThatFits(offer) }
-        let lastX = bounds.width - sizes[2].width
-        let middle = min(max(PlanLine.bedX - sizes[1].width / 2, sizes[0].width + 10), lastX - 10 - sizes[1].width)
-        for (index, x) in [CGFloat(0), middle, lastX].enumerated() {
-            subviews[index].place(at: CGPoint(x: bounds.minX + x, y: bounds.minY), anchor: .topLeading,
-                                  proposal: ProposedViewSize(sizes[index]))
-        }
-    }
-
-    private func column(_ width: CGFloat) -> ProposedViewSize { ProposedViewSize(width: max(40, (width - 20) / 3), height: nil) }
-}
-
-/// Zeiten des Schlafplans, je antippbar. Bei sehr großer Schrift als Liste.
+/// Zubettgeh- und Weckzeit des Schlafplans, je antippbar. Bei sehr großer Schrift als Liste.
 struct PlanOverview: View {
     let bedtime: Int
     let wake: Int
-    /// `nil` = Erinnerung ist aus.
-    let reminder: Int?
-    var onReminder: (() -> Void)?
     var onBed: (() -> Void)?
     var onWake: (() -> Void)?
     @Environment(\.dynamicTypeSize) private var typeSize
 
     private func clock(_ minutes: Int) -> String { SleepMath.clockLabel(minutesOfDay: minutes) }
-    private var reminderText: String { reminder.map { clock($0) } ?? T("window.off.short") }
 
     var body: some View {
         if typeSize.isAccessibilitySize {
             VStack(spacing: 0) {
-                row(T("plan.short.reminder"), reminderText, onReminder)
                 row(T("plan.short.bed"), clock(bedtime), onBed)
                 row(T("settings.alarm.title"), clock(wake), onWake)
             }
         } else {
             VStack(spacing: 8) {
-                PlanLine(reminder: reminder != nil)
-                PlanLabels {
-                    entry(reminderText, T("plan.short.reminder"), .leading, onReminder)
-                    entry(clock(bedtime), T("plan.short.bed"), .center, onBed)
+                PlanLine()
+                HStack(alignment: .top, spacing: 16) {
+                    entry(clock(bedtime), T("plan.short.bed"), .leading, onBed)
+                    Spacer(minLength: 0)
                     entry(clock(wake), T("settings.alarm.title"), .trailing, onWake)
                 }
             }
@@ -471,28 +431,56 @@ struct PlanOverview: View {
     }
 }
 
-/// Vergleich einer Abend-Notiz: zwei Sonnen, mit und ohne.
-struct CompareSuns: View {
-    let item: SleepMath.NoteComparison
-    /// Vorschau ohne Zahlen (gesperrt).
+/// Zwei mittlere Sonnen nebeneinander, darunter je das Wort und wofür sie steht. Bei sehr großer Schrift untereinander.
+struct SunPair: View {
+    struct Side {
+        let title: String
+        let average: Double
+    }
+
+    let left: Side
+    let right: Side
+    var radius: CGFloat = 22
+    /// Vorschau ohne Werte (gesperrt).
     var locked = false
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        HStack(alignment: .bottom, spacing: 28) {
-            side(T("trend.compare.on"), item.withNote)
-            side(T("trend.compare.off"), item.withoutNote)
+        let words = Feeling.contrast(left.average, right.average)
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 20)) : AnyLayout(HStackLayout(alignment: .top, spacing: 16))
+        layout {
+            half(left, words.0)
+            half(right, words.1)
         }
     }
 
-    private func side(_ title: String, _ value: Double) -> some View {
-        VStack(spacing: 8) {
-            SunMark(average: value, radius: 22, color: locked ? Palette.quiet : Palette.accent, width: 80)
-            HStack(spacing: 6) {
-                Text(title).foregroundStyle(Palette.muted)
-                if !locked { Text(value.oneDecimal).fontWeight(.semibold).monospacedDigit().foregroundStyle(Palette.ink) }
+    private func half(_ side: Side, _ word: String) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            SunMark(average: side.average, radius: radius, color: locked ? Palette.quiet : Palette.accent, width: radius * 3)
+                .padding(.bottom, 8)
+            if !locked {
+                Text(word).font(Typo.text(radius > 30 ? 26 : 17, bold: true)).foregroundStyle(Palette.ink)
             }
-            .font(Typo.text(15))
+            Text(side.title).font(Typo.text(radius > 30 ? 17 : 15)).foregroundStyle(Palette.muted)
         }
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(side.title)
+        .accessibilityValue(locked ? "" : word)
+    }
+}
+
+/// Vergleich einer Abend-Notiz: zwei Sonnen, mit und ohne.
+struct CompareSuns: View {
+    let item: SleepMath.NoteComparison
+    var radius: CGFloat = 22
+    var locked = false
+
+    var body: some View {
+        SunPair(left: .init(title: T("trend.compare.on"), average: item.withNote),
+                right: .init(title: T("trend.compare.off"), average: item.withoutNote), radius: radius, locked: locked)
     }
 }
 

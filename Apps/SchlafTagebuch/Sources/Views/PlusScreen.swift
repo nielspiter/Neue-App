@@ -36,7 +36,7 @@ struct PlusOffer: Identifiable, Equatable {
     }
 }
 
-/// Bezahlseite von Tintono Plus: ein großes Bild (30 Nächte im Verlauf, als Beispiel benannt), ein Satz zum Rest, zwei Abos. Passt alles auf den Bildschirm, steht es fest; sonst rollt alles bis auf den Knopf.
+/// Bezahlseite von Tintono Plus: ein Ergebnis groß (Vergleich der Abende, als Beispiel benannt), ein Satz zum Rest, zwei Abos. Passt alles auf den Bildschirm, steht es fest; sonst rollt alles bis auf den Knopf.
 /// Preis, Laufzeit, erste Abbuchung, Kündigung, Wiederherstellen und Schließen sind immer da.
 struct PlusScreen: View {
     let onClose: () -> Void
@@ -99,10 +99,11 @@ struct PlusScreen: View {
                 scrolling
             } else {
                 ViewThatFits(in: .vertical) {
-                    still(chart: 260)
-                    still(chart: 215)
-                    still(chart: 175)
-                    still(chart: 140)
+                    still(sun: 60)
+                    still(sun: 52)
+                    still(sun: 46)
+                    still(sun: 40)
+                    still(sun: 34)
                     scrolling
                 }
             }
@@ -122,11 +123,12 @@ struct PlusScreen: View {
     // MARK: Aufbau
 
     /// Alles auf einen Blick, nichts ist angeschnitten.
-    private func still(chart: CGFloat) -> some View {
+    private func still(sun: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             offerHead
-            picture(height: chart).padding(.top, 14)
-            Spacer(minLength: 16)
+            Spacer(minLength: 18)
+            picture(radius: sun)
+            Spacer(minLength: 18)
             plans
             buyButton.padding(.top, 14)
             finePrint.padding(.top, 10)
@@ -140,7 +142,7 @@ struct PlusScreen: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 offerHead
-                picture(height: 170).padding(.top, 14)
+                picture(radius: 42).padding(.top, 24)
                 plans.padding(.top, 24)
                 InlineAction { buyButton.padding(.top, 16) }
                 finePrint.padding(.top, isBig ? 20 : 16)
@@ -155,7 +157,7 @@ struct PlusScreen: View {
 
     private var offerHead: some View {
         VStack(alignment: .leading, spacing: 6) {
-            PageTitle(T("plus.title"), size: 28)
+            PageTitle(T("plus.title"), size: 26)
             Text(T("plus.free")).font(Typo.text(17)).foregroundStyle(Palette.muted)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -166,7 +168,9 @@ struct PlusScreen: View {
 
     private var topBar: some View {
         ZStack {
-            if !isBig { Text(T("paywall.headline")).font(Typo.text(15)).foregroundStyle(Palette.muted) }
+            Text(T("paywall.headline")).font(Typo.scaled(15, weight: .regular, limit: 24)).foregroundStyle(Palette.muted)
+                .lineLimit(1).minimumScaleFactor(0.7)
+                .padding(.horizontal, 48)
             HStack {
                 Button(action: onClose) {
                     Image(systemName: "xmark").font(.system(size: 18, weight: .semibold)).foregroundStyle(Palette.ink)
@@ -184,16 +188,29 @@ struct PlusScreen: View {
         .overlay(alignment: .bottom) { if isBig { Hairline() } }
     }
 
-    /// Das eine Bild der Seite: 30 Nächte, wie sie der Verlauf mit Plus zeichnet. Immer erfunden und direkt darunter so benannt.
-    private func picture(height: CGFloat) -> some View {
+    /// Das eine Bild der Seite: ein Vergleich, wie ihn der Verlauf mit Plus aus den eigenen Einträgen rechnet und zeichnet.
+    /// Immer erfunden und direkt am Titel so benannt.
+    private func picture(radius: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            MonthOfNights(facts: PlusPreview.example(days: MonthOfNights.days, step: 1), showsFree: false, height: height)
-            Text(T("preview.example")).font(Typo.text(13)).foregroundStyle(Palette.muted)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 4)
+            if let item = PlusPreview.paywallExample() {
+                let title = Text(item.note.title).font(Typo.title(21)).foregroundStyle(Palette.ink)
+                let example = Text(T("preview.example")).font(Typo.text(13)).foregroundStyle(Palette.muted)
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: 12) {
+                        title.fixedSize()
+                        Spacer(minLength: 0)
+                        example.fixedSize()
+                    }
+                    VStack(alignment: .leading, spacing: 2) {
+                        title
+                        example.fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                CompareSuns(item: item, radius: radius).padding(.top, 14)
+            }
             Text(T("plus.includes")).font(Typo.text(17)).foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 14)
+                .padding(.top, 16)
         }
     }
 

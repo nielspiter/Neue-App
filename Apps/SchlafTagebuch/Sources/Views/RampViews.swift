@@ -23,7 +23,7 @@ enum RampGeometry {
     }
 }
 
-/// Weckrampe: 20 Striche, die zur Weckzeit hin ansteigen. Umriss = geplant, gefüllt = gestellt.
+/// Weckrampe: 20 Striche, die zur Weckzeit hin ansteigen. Grauer Umriss = geplant, gefüllt in Orange = gestellt.
 struct StepRamp: View {
     /// Höhe je Strich, 0…1 (0 = noch still, ein Punkt).
     let levels: [Double]
@@ -31,7 +31,8 @@ struct StepRamp: View {
     var filled = 0
     var hidden: Set<Int> = []
     var color: Color = Palette.accent
-    var dot: Color = Palette.horizon
+    /// Geplante Striche und stille Punkte.
+    var plan: Color = Palette.horizon
 
     /// Ohne Anlauf klingt nur der letzte Strich.
     static func levels(window: Int) -> [Double] {
@@ -48,10 +49,10 @@ struct StepRamp: View {
                 if !hidden.contains(index) {
                     let x = RampGeometry.x(CGFloat(index), width: proxy.size.width)
                     if levels[index] <= 0 {
-                        Circle().fill(dot).frame(width: 3, height: 3).position(x: x, y: proxy.size.height - 1.5)
+                        Circle().fill(plan).frame(width: 3, height: 3).position(x: x, y: proxy.size.height - 1.5)
                     } else {
                         let tall = max(RampGeometry.bar, proxy.size.height * CGFloat(Self.height(levels[index])))
-                        SoundStroke(color: color, filled: index < filled)
+                        SoundStroke(color: color, plan: plan, filled: index < filled)
                             .frame(width: RampGeometry.bar, height: tall)
                             .position(x: x, y: proxy.size.height - tall / 2)
                     }
@@ -66,12 +67,13 @@ struct StepRamp: View {
 /// Ein Strich des Wecktons.
 struct SoundStroke: View {
     let color: Color
+    let plan: Color
     let filled: Bool
 
     var body: some View {
         ZStack {
             Capsule().fill(color).opacity(filled ? 1 : 0)
-            Capsule().strokeBorder(color, lineWidth: 1.8)
+            Capsule().strokeBorder(filled ? color : plan, lineWidth: 1.8)
         }
     }
 }
@@ -157,12 +159,13 @@ struct RampLabels: View {
     }
 }
 
-/// Die bedienbare Weckrampe, umrandet, weil hier nur geplant wird. Der Griff stellt, ab wann der Ton leise beginnt (0 bis 40 Minuten).
+/// Die bedienbare Weckrampe, grau umrandet, weil hier nur geplant wird. Der Griff stellt, ab wann der Ton leise beginnt (0 bis 40 Minuten).
 struct RampEditor: View {
     let alarmMinutes: Int
     @Binding var window: Int
 
     @State private var dragStart: Int?
+    @Environment(\.pageGround) private var pageGround
     @Environment(\.dynamicTypeSize) private var typeSize
 
     private var height: CGFloat { typeSize.isAccessibilitySize ? 86 : 130 }
@@ -195,7 +198,7 @@ struct RampEditor: View {
         ZStack(alignment: .bottom) {
             Color.clear
             ZStack {
-                Circle().fill(Palette.ground)
+                Circle().fill(pageGround)
                 Circle().strokeBorder(Palette.ink, lineWidth: 1.75)
                 HStack(spacing: 4) {
                     Image(systemName: "chevron.left")

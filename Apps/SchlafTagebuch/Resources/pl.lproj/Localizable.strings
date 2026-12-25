@@ -23,7 +23,7 @@
 "diary.empty.go" = "Przejdź do Noc";
 "diary.empty.title" = "Twoja pierwsza noc zaczyna się dziś";
 "diary.foot" = "Data wstania · własne wpisy";
-"diary.legend" = "Im wyżej słońce, tym lepszy poranek.";
+"diary.legend" = "Im pełniejsze słońce, tym lepszy poranek.";
 "diary.month.after" = "Następny miesiąc";
 "diary.month.all" = "Cały miesiąc";
 "diary.month.before" = "Poprzedni miesiąc";
@@ -38,7 +38,7 @@
 "facts.closed.none" = "Wtedy nic nie zadzwoni. Zezwól na budziki lub powiadomienia w Ustawieniach.";
 "facts.closed.notification" = "Wtedy o porze pobudki przyjdą tylko powiadomienia z dźwiękiem, każde do 20 sekund. Nie zamykaj Tintono w nocy.";
 "facts.closed.open" = "Brakuje jeszcze twojej zgody. Bez niej nic nie zadzwoni, gdy Tintono zostanie zamknięte.";
-"facts.closed.system" = "Wtedy minutę po porze pobudki zadzwoni budzik systemowy iPhone’a, bez łagodnego narastania.";
+"facts.closed.system" = "Wtedy minutę po porze pobudki zadzwoni budzik iPhone’a, bez łagodnego narastania.";
 "facts.closed.title" = "Tintono zostało zamknięte w nocy";
 "facts.off.body" = "Wtedy żadna aplikacja cię nie obudzi. Zostaw iPhone’a na noc pod ładowarką.";
 "facts.off.title" = "iPhone jest wyłączony lub rozładowany";
@@ -46,7 +46,7 @@
 "facts.open.title" = "Tintono jest otwarte lub iPhone zablokowany";
 "facts.settings" = "Otwórz Ustawienia";
 "facts.silent.body" = "Dźwięk otwartej aplikacji i tak zagra. Powiadomienia pozostaną ciche.";
-"facts.silent.body.system" = "Dźwięk otwartej aplikacji i budzik systemowy i tak zagrają. Powiadomienia pozostaną ciche.";
+"facts.silent.body.system" = "Dźwięk otwartej aplikacji i budzik iPhone’a i tak zagrają. Powiadomienia pozostaną ciche.";
 "facts.silent.title" = "iPhone jest wyciszony lub w trybie skupienia";
 "facts.start.body" = "Wtedy nic nie zadzwoni, także budzik zapasowy. Budzik działa dopiero po „Dobranoc”.";
 "facts.start.title" = "Nie stuknięto „Dobranoc”";
@@ -113,7 +113,7 @@
 "night.off" = "Wyłącz budzik";
 "night.rising" = "Dźwięk narasta do %@.";
 "night.safety.none" = "Brak zabezpieczenia: obudzi cię tylko otwarta aplikacja. Nie zamykaj Tintono.";
-"night.safety.notification" = "Zapasowe powiadomienie zaplanowane: %@";
+"night.safety.notification" = "Zostaw Tintono otwarte, a iPhone’a pod ładowarką; jeśli aplikacja zostanie zamknięta, przyjdzie tylko powiadomienie: %@.";
 "night.set" = "Budzik ustawiony";
 "night.snooze.until" = "Drzemka do %@";
 "night.stop" = "Wstaję";
@@ -168,10 +168,10 @@
 "plus.fine.monthly" = "Odnawia się co miesiąc, rezygnacja do 24 godzin przed końcem.";
 "plus.fine.yearly" = "Odnawia się co rok, rezygnacja do 24 godzin przed końcem.";
 "plus.free" = "Budzik i dziennik pozostają bezpłatne.";
-"plus.includes" = "Do tego wszystkie miesiące, porównanie wieczorów i protokół na wizytę u lekarza.";
+"plus.includes" = "Do tego historia z 30 dni i wszystkich miesięcy oraz protokół na wizytę u lekarza.";
 "plus.permonth" = "to %@ miesięcznie";
 "plus.price.month" = "%@ miesięcznie";
-"plus.title" = "30 nocy na jeden rzut oka";
+"plus.title" = "Po jakich wieczorach budzisz się lepiej?";
 "plus.trial.days" = "%d dni bezpłatnie";
 "plus.trial.none" = "bez okresu próbnego";
 "preview.example" = "Przykład ze zmyślonymi nocami";
@@ -228,13 +228,13 @@
 "reminder.offer.take" = "Przenieś";
 "reminder.title" = "Niedługo pora snu";
 "safety.allowed.notification" = "Powiadomienia dozwolone w zapasie";
-"safety.allowed.system" = "Budzik systemowy dozwolony w zapasie";
+"safety.allowed.system" = "Budzik iPhone’a dozwolony w zapasie";
 "safety.none" = "Brak zabezpieczenia: nie zamykaj Tintono";
 "safety.open" = "Budzik zapasowy jeszcze bez zgody";
 "safety.short.missing" = "bez zabezpieczenia";
 "safety.short.notification" = "Powiadomienie";
-"safety.short.system" = "Budzik systemowy";
-"safety.system" = "Zapasowy budzik iPhone’a ustawiony: %@";
+"safety.short.system" = "z zabezpieczeniem";
+"safety.system" = "Zostaw Tintono otwarte, a iPhone’a pod ładowarką; jeśli aplikacja zostanie zamknięta, zadzwoni budzik iPhone’a: %@.";
 "settings.alarm.time" = "Pora pobudki";
 "settings.alarm.title" = "Budzik";
 "settings.listen" = "Posłuchaj";
@@ -254,6 +254,7 @@
 "trend.30" = "30 dni";
 "trend.7" = "7 dni";
 "trend.all" = "Wszystko";
+"trend.average" = "%@, średnio";
 "trend.bedtime" = "Pójście spać";
 "trend.compare" = "Porównanie twoich wieczorów";
 "trend.compare.empty" = "Do porównania potrzeba co najmniej dwóch nocy z notatką i dwóch bez.";

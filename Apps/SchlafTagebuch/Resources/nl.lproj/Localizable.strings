@@ -23,7 +23,7 @@
 "diary.empty.go" = "Naar Nacht";
 "diary.empty.title" = "Je eerste nacht begint vanavond";
 "diary.foot" = "Datum van opstaan · eigen invoer";
-"diary.legend" = "Hoe hoger de zon, hoe beter de ochtend.";
+"diary.legend" = "Hoe voller de zon, hoe beter de ochtend.";
 "diary.month.after" = "Volgende maand";
 "diary.month.all" = "Hele maand";
 "diary.month.before" = "Vorige maand";
@@ -38,7 +38,7 @@
 "facts.closed.none" = "Dan gaat er niets af. Sta wekkers of meldingen toe in Instellingen.";
 "facts.closed.notification" = "Dan krijg je op de wektijd alleen meldingen met geluid, van hooguit 20 seconden. Sluit Tintono ’s nachts niet af.";
 "facts.closed.open" = "Hiervoor is nog je toestemming nodig. Zonder die toestemming gaat er niets af als Tintono is afgesloten.";
-"facts.closed.system" = "Dan gaat een minuut na de wektijd de systeemwekker van de iPhone af, zonder zachte opbouw.";
+"facts.closed.system" = "Dan gaat een minuut na de wektijd de wekker van de iPhone af, zonder zachte opbouw.";
 "facts.closed.title" = "Tintono is ’s nachts afgesloten";
 "facts.off.body" = "Dan kan geen app je wekken. Leg de iPhone ’s nachts aan de lader.";
 "facts.off.title" = "De iPhone is uit of leeg";
@@ -46,7 +46,7 @@
 "facts.open.title" = "Tintono is open of de iPhone is vergrendeld";
 "facts.settings" = "Instellingen openen";
 "facts.silent.body" = "Het geluid van de geopende app klinkt toch. Meldingen blijven stil.";
-"facts.silent.body.system" = "Het geluid van de geopende app en de systeemwekker klinken toch. Meldingen blijven stil.";
+"facts.silent.body.system" = "Het geluid van de geopende app en de wekker van de iPhone klinken toch. Meldingen blijven stil.";
 "facts.silent.title" = "De iPhone staat op stil of in een focus";
 "facts.start.body" = "Dan gaat er niets af, ook de reservewekker niet. De wekker start pas met “Welterusten”.";
 "facts.start.title" = "Je hebt niet op “Welterusten” getikt";
@@ -113,7 +113,7 @@
 "night.off" = "Wekker uitzetten";
 "night.rising" = "Het geluid wordt luider tot %@.";
 "night.safety.none" = "Geen reserve: alleen de geopende app wekt je. Sluit Tintono niet af.";
-"night.safety.notification" = "Melding als reserve gepland: %@";
+"night.safety.notification" = "Laat Tintono open en de iPhone aan de lader; wordt de app toch afgesloten, dan komt er om %@ alleen een melding.";
 "night.set" = "Wekker gezet";
 "night.snooze.until" = "Sluimeren tot %@";
 "night.stop" = "Opstaan";
@@ -168,10 +168,10 @@
 "plus.fine.monthly" = "Wordt maandelijks verlengd, opzegbaar tot 24 uur voor het einde.";
 "plus.fine.yearly" = "Wordt jaarlijks verlengd, opzegbaar tot 24 uur voor het einde.";
 "plus.free" = "Wekker en dagboek blijven gratis.";
-"plus.includes" = "Ook alle maanden, je avonden vergeleken en het overzicht voor de arts.";
+"plus.includes" = "Ook je verloop over 30 dagen en alle maanden, en het overzicht voor de arts.";
 "plus.permonth" = "komt neer op %@ per maand";
 "plus.price.month" = "%@ per maand";
-"plus.title" = "30 nachten in één oogopslag";
+"plus.title" = "Na welke avonden word je beter wakker?";
 "plus.trial.days" = "%d dagen gratis";
 "plus.trial.none" = "zonder gratis periode";
 "preview.example" = "Voorbeeld met verzonnen nachten";
@@ -228,13 +228,13 @@
 "reminder.offer.take" = "Verplaatsen";
 "reminder.title" = "Bijna bedtijd";
 "safety.allowed.notification" = "Meldingen toegestaan als reserve";
-"safety.allowed.system" = "Systeemwekker toegestaan als reserve";
+"safety.allowed.system" = "Wekker van de iPhone toegestaan als reserve";
 "safety.none" = "Geen reserve: laat Tintono open";
 "safety.open" = "Reservewekker nog niet toegestaan";
 "safety.short.missing" = "geen reserve";
 "safety.short.notification" = "Melding";
-"safety.short.system" = "Systeemwekker";
-"safety.system" = "Reservewekker van de iPhone gezet: %@";
+"safety.short.system" = "met reserve";
+"safety.system" = "Laat Tintono open en de iPhone aan de lader; wordt de app toch afgesloten, dan gaat om %@ de wekker van de iPhone.";
 "settings.alarm.time" = "Wektijd";
 "settings.alarm.title" = "Wekker";
 "settings.listen" = "Beluisteren";
@@ -254,6 +254,7 @@
 "trend.30" = "30 dagen";
 "trend.7" = "7 dagen";
 "trend.all" = "Alles";
+"trend.average" = "%@, gemiddeld";
 "trend.bedtime" = "Bedtijd";
 "trend.compare" = "Je avonden vergeleken";
 "trend.compare.empty" = "Voor een vergelijking zijn minstens twee nachten met en twee zonder notitie nodig.";

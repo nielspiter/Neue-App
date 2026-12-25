@@ -81,10 +81,10 @@ struct ProfileScreen: View {
                 TabHeader(title: T("tab.me")) {}
                 PageTitle(T("plan.title"), size: 21).padding(.top, 12)
                 PlanOverview(bedtime: bedtime, wake: hour * 60 + minute,
-                             reminder: reminderOn ? reminderHour * 60 + reminderMinute : nil,
-                             onReminder: { path = [.reminder] }, onBed: { path = [.need] }, onWake: { showAlarm = true })
+                             onBed: { path = [.need] }, onWake: { showAlarm = true })
                     .padding(.top, 4)
                 VStack(spacing: 0) {
+                    link(.reminder) { ListRow(T("plan.short.reminder"), reminderText) }
                     link(.need) { ListRow(T("profile.need"), IntroView.needTitle(need)) }
                     Button { showFacts = true } label: { ListRow(T("facts.title"), safetyValue) }
                 }
@@ -218,6 +218,10 @@ struct ProfileScreen: View {
     }
 
     // MARK: Bausteine
+
+    private var reminderText: String {
+        reminderOn ? SleepMath.clockLabel(minutesOfDay: reminderHour * 60 + reminderMinute) : T("window.off.short")
+    }
 
     private var safetyValue: String {
         switch level {
