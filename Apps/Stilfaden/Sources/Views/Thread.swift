@@ -1,0 +1,388 @@
+import SwiftUI
+import PhotoCore
+
+// Der rote Faden, der Stich und die Nadel. Ein Stich ist einmal getragen; der Faden verbindet, was zusammengehört.
+
+/// Fester Weg in Punkten der umgebenden Fläche.
+struct ThreadPath: Shape {
+    let line: Path
+
+    func path(in rect: CGRect) -> Path { line }
+}
+
+/// Gezwirnter Faden: weicher Schatten, Grundstrich, darüber helle kurze Striche als Windung.
+struct Twine<Line: Shape>: View {
+    let line: Line
+    var width: CGFloat = 3
+    /// Läuft von 0 bis 1, wenn der Faden gezogen wird.
+    var drawn: CGFloat = 1
+
+    var body: some View {
+        ZStack {
+            line.trim(from: 0, to: drawn)
+                .stroke(Tone.thread, style: StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round))
+                .shadow(color: Color.black.opacity(0.2), radius: 1.4, x: width * 0.35, y: width * 0.75)
+            line.trim(from: 0, to: drawn)
+                .stroke(Tone.threadLight, style: StrokeStyle(lineWidth: width * 0.62, lineCap: .butt, lineJoin: .round,
+                                                             dash: [width * 0.75, width * 0.7]))
+                .offset(x: -width * 0.1, y: -width * 0.12)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Weiche Linie durch alle Punkte. Der letzte Punkt wird senkrecht erreicht, wenn `endsUpright` gesetzt ist.
+struct ThreadShape: Shape {
+    /// Punkte als Anteil der Fläche (0 bis 1).
+    let points: [CGPoint]
+    var endsUpright = true
+
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        let spots = points.map { CGPoint(x: rect.minX + $0.x * rect.width, y: rect.minY + $0.y * rect.height) }
+        guard spots.count > 1 else { return path }
+        path.move(to: spots[0])
+        for index in 0..<(spots.count - 1) {
+            let before = index > 0 ? spots[index - 1] : spots[0]
+            let from = spots[index], to = spots[index + 1]
+            let isLast = index == spots.count - 2
+            let after = isLast ? to : spots[index + 2]
+            let first = CGPoint(x: from.x + (to.x - before.x) / 5, y: from.y + (to.y - before.y) / 5)
+            var second = CGPoint(x: to.x - (after.x - from.x) / 5, y: to.y - (after.y - from.y) / 5)
+            if isLast && endsUpright { second = CGPoint(x: to.x, y: to.y - abs(to.y - from.y) * 0.55) }
+            path.addCurve(to: to, control1: first, control2: second)
+        }
+        return path
+    }
+}
+
+/// Faden durch Punkte, die als Anteil der Fläche angegeben sind.
+struct ThreadLine: View {
+    let points: [CGPoint]
+    var endsUpright = true
+    var width: CGFloat = 3
+
+    var body: some View { Twine(line: ThreadShape(points: points, endsUpright: endsUpright), width: width) }
+}
+
+// MARK: - Nadel
+
+/// Umriss der Nadel mit Öhr links und Spitze rechts.
+struct NeedleShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        let w = rect.height / 1.4, end = rect.maxX, mid = rect.midY
+        func at(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: rect.minX + 3 + x, y: mid + y * w) }
+        let body = end - rect.minX - 3
+        let tip = CGPoint(x: end, y: mid)
+        var path = Path()
+        path.move(to: at(-3, 0))
+        path.addCurve(to: at(7, -0.7), control1: at(-3, -0.6), control2: at(2, -0.72))
+        path.addCurve(to: tip, control1: at(18, -0.62), control2: at(body * 0.6, -0.42))
+        path.addCurve(to: at(7, 0.7), control1: at(body * 0.6, 0.42), control2: at(18, 0.62))
+        path.addCurve(to: at(-3, 0), control1: at(2, 0.72), control2: at(-3, 0.6))
+        path.closeSubpath()
+        path.move(to: at(1.5, 0))
+        path.addCurve(to: at(12, 0), control1: at(1.5, 0.28), control2: at(11, 0.28))
+        path.addCurve(to: at(1.5, 0), control1: at(11, -0.28), control2: at(1.5, -0.28))
+        path.closeSubpath()
+        return path
+    }
+}
+
+/// Die Nadel hängt mit dem Öhr am Punkt (`x`, `y`) einer Fläche, deren Nullpunkt oben links liegt.
+struct Needle: View {
+    let x: CGFloat
+    let y: CGFloat
+    /// Grad, 0 zeigt nach rechts.
+    var angle: Double = -14
+    var length: CGFloat = 90
+    var width: CGFloat = 5
+
+    private static let steel = Gradient(stops: [
+        Gradient.Stop(color: Color(hex: 0x8C929B), location: 0), Gradient.Stop(color: Color(hex: 0xF4F6F8), location: 0.32),
+        Gradient.Stop(color: Color(hex: 0xB9BEC6), location: 0.6), Gradient.Stop(color: Color(hex: 0x666C75), location: 1)
+    ])
+
+    var body: some View {
+        let height = width * 1.4
+        NeedleShape()
+            .fill(LinearGradient(gradient: Self.steel, startPoint: .top, endPoint: .bottom), style: FillStyle(eoFill: true))
+            .frame(width: length + 3, height: height)
+            .shadow(color: Color.black.opacity(0.25), radius: 1.4, x: 0, y: width * 0.6)
+            .rotationEffect(.degrees(angle), anchor: UnitPoint(x: 0, y: 0.5))
+            .offset(x: x, y: y - height / 2)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+}
+
+// MARK: - Stiche
+
+/// Rechnet, wie viele Stiche in eine Reihe passen und welche gezeigt werden.
+enum StitchMath {
+    static func perRow(width: CGFloat, pitch: CGFloat, most: Int? = nil) -> Int {
+        guard width.isFinite, pitch > 0 else { return 1 }
+        let fit = max(Int((width + pitch * 0.3) / pitch), 1)
+        return most.map { min($0, fit) } ?? fit
+    }
+
+    static func rows(_ count: Int, perRow: Int) -> Int { count <= 0 ? 0 : (count - 1) / max(perRow, 1) + 1 }
+
+    /// Mehr als `limit` Stiche: Nur die letzten werden gezeichnet, der Rest steht als Zahl davor.
+    static func split(_ count: Int, limit: Int) -> (hidden: Int, shown: Int) {
+        let shown = min(max(count, 0), max(limit, 1))
+        return (max(count, 0) - shown, shown)
+    }
+}
+
+/// Naht aus einzelnen Stichen, ein Stich je Tragetag, umbrochen nach der Breite.
+struct StitchField: View {
+    let count: Int
+    var pitch: CGFloat = 8
+    var row: CGFloat = 8
+    var width: CGFloat = 2.3
+    /// Höchstens so viele Stiche je Reihe.
+    var most: Int? = nil
+    var limit = 100
+    /// Der letzte Stich ist heute dazugekommen: Er steht kräftig, die älteren blasser.
+    var fresh = false
+
+    var body: some View {
+        let parts = StitchMath.split(count, limit: limit)
+        VStack(alignment: .leading, spacing: 4) {
+            if parts.hidden > 0 { Text(verbatim: "+ \(parts.hidden)").font(Face.small).foregroundStyle(Tone.muted) }
+            if parts.shown > 0 {
+                StitchLayout(count: parts.shown, pitch: pitch, row: row, most: most) {
+                    Canvas { context, size in draw(parts.shown, in: context, size: size) }
+                }
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(count > 0 ? T("worn.times", count) : T("detail.never"))
+    }
+
+    private func draw(_ shown: Int, in context: GraphicsContext, size: CGSize) {
+        let perRow = StitchMath.perRow(width: size.width, pitch: pitch, most: most)
+        let older = fresh ? shown - 1 : shown
+        var pale = context
+        if fresh { pale.opacity = 0.5 }
+        sew(path(0..<older, perRow: perRow), width: width, in: pale)
+        if fresh { sew(path(older..<shown, perRow: perRow), width: width + 1, in: context) }
+    }
+
+    private func path(_ range: Range<Int>, perRow: Int) -> Path {
+        var path = Path()
+        for index in range {
+            let x = CGFloat(index % perRow) * pitch + width / 2
+            let y = CGFloat(index / perRow) * row + row / 2
+            path.move(to: CGPoint(x: x, y: y + 0.55))
+            path.addLine(to: CGPoint(x: x + pitch * 0.62, y: y - 0.55))
+        }
+        return path
+    }
+
+    private func sew(_ path: Path, width: CGFloat, in context: GraphicsContext) {
+        context.stroke(path, with: .color(Tone.thread), style: StrokeStyle(lineWidth: width, lineCap: .round))
+        context.stroke(path.offsetBy(dx: 0, dy: -width * 0.18), with: .color(Tone.threadLight),
+                       style: StrokeStyle(lineWidth: width * 0.35, lineCap: .round))
+    }
+}
+
+/// Höhe der Naht aus Breite, Teilung und Zahl der Stiche.
+struct StitchLayout: Layout {
+    let count: Int
+    let pitch: CGFloat
+    let row: CGFloat
+    let most: Int?
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let asked = proposal.width ?? pitch * CGFloat(min(count, most ?? 20))
+        let width = asked.isFinite ? max(asked, 0) : pitch * CGFloat(min(count, most ?? 20))
+        // Beim Abfragen der kleinsten Breite keine endlos hohe Naht melden.
+        guard width >= pitch * 4 else { return CGSize(width: width, height: row) }
+        let perRow = StitchMath.perRow(width: width, pitch: pitch, most: most)
+        return CGSize(width: width, height: CGFloat(StitchMath.rows(count, perRow: perRow)) * row)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        for subview in subviews { subview.place(at: bounds.origin, anchor: .topLeading, proposal: ProposedViewSize(bounds.size)) }
+    }
+}
+
+// MARK: - Kombi als Figur
+
+/// Ein Teil in einer Figur: eigenes Foto, Beispielbild oder nur der Umriss.
+struct FigurePiece {
+    let category: GarmentCategory
+    let image: UIImage?
+    let cut: GarmentCut
+
+    /// Beispielbild der App (Begrüßung und Bezahlseite, dort immer mit „Beispiel“ beschriftet).
+    init(sample: String, category: GarmentCategory) {
+        self.category = category
+        image = UIImage(named: sample)
+        cut = GarmentCut.best(category: category, name: "", warmth: .medium, formality: 3)
+    }
+
+    init(_ garment: Garment, side: CGFloat? = nil) {
+        category = garment.category
+        cut = garment.cut
+        if let side {
+            image = PhotoCache.thumb(garment.photo, id: garment.uid, side: side)
+        } else {
+            image = PhotoCache.image(garment.photo, id: garment.uid)
+        }
+    }
+}
+
+struct PieceImage: View {
+    let image: UIImage?
+    let cut: GarmentCut
+
+    var body: some View {
+        if let image {
+            Image(uiImage: image).resizable().scaledToFit()
+                .clipShape(RoundedRectangle(cornerRadius: PhotoCache.isCutout(image) ? 0 : 12, style: .continuous))
+                .accessibilityHidden(true)
+        } else {
+            GarmentFigure(cut: cut)
+        }
+    }
+}
+
+/// Kleine Figur: Oberteil über der Hose, Schuhe davor. Tasche und Zubehör zeigt nur die große Ansicht.
+struct OutfitFigure: View {
+    let pieces: [FigurePiece]
+    let height: CGFloat
+    var showsShoes = true
+
+    private struct Placed: Identifiable {
+        let id: Int
+        let piece: FigurePiece
+        let frame: CGRect
+    }
+
+    /// Ohne Schuhe endet die Figur am Hosensaum.
+    private var tall: CGFloat { showsShoes ? StagePlan.size.height : 504 }
+
+    private var placed: [Placed] {
+        let scale = height / StagePlan.size.height
+        let kinds = pieces.map(\.category)
+        let main = pieces.enumerated().compactMap { index, piece -> Placed? in
+            if !showsShoes && piece.category == .shoes && pieces.count > 1 { return nil }
+            guard let frame = StagePlan.frame(piece.category, among: kinds) else { return nil }
+            return Placed(id: index, piece: piece, frame: frame.scaled(scale))
+        }
+        return main.sorted { StagePlan.depth($0.piece.category) < StagePlan.depth($1.piece.category) }
+    }
+
+    var body: some View {
+        let scale = height / StagePlan.size.height
+        let items = placed
+        Group {
+            if items.isEmpty, let single = pieces.first {
+                PieceImage(image: single.image, cut: single.cut).frame(width: StagePlan.size.width * scale, height: height * 0.5)
+            } else {
+                ZStack(alignment: .topLeading) {
+                    ForEach(items) { item in
+                        PieceImage(image: item.piece.image, cut: item.piece.cut)
+                            .frame(width: item.frame.width, height: item.frame.height)
+                            .offset(x: item.frame.minX, y: item.frame.minY)
+                    }
+                }
+                .frame(width: StagePlan.size.width * scale, height: tall * scale, alignment: .topLeading)
+            }
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+/// Wo jedes Teil an der Figur liegt. Maße einer Figur von 207 × 552; die Ansicht rechnet sie um.
+enum StagePlan {
+    static let size = CGSize(width: 207, height: 552)
+    static let maxPieces = 6
+
+    /// `nil`: Tasche und Zubehör liegen neben der Figur bei ihrem Namen.
+    static func frame(_ category: GarmentCategory, among kinds: [GarmentCategory]) -> CGRect? {
+        let hasCoat = kinds.contains(.outerwear)
+        switch category {
+        case .outerwear: return CGRect(x: -8, y: 0, width: 223, height: 262)
+        case .top: return CGRect(x: 0, y: hasCoat ? 14 : 0, width: 207, height: hasCoat ? 222 : 234)
+        case .dress: return CGRect(x: 0, y: hasCoat ? 14 : 0, width: 207, height: 440)
+        case .bottom: return CGRect(x: 20, y: 205, width: 167, height: 298)
+        case .shoes: return CGRect(x: 10, y: 436, width: 180, height: 116)
+        case .bag, .accessory: return nil
+        }
+    }
+
+    /// Hinten zuerst: Jacke, Oberteil, Hose darüber, Schuhe davor.
+    static func depth(_ category: GarmentCategory) -> Int {
+        [GarmentCategory.outerwear, .top, .dress, .bottom, .shoes, .bag, .accessory].firstIndex(of: category) ?? 9
+    }
+
+    static func isBeside(_ category: GarmentCategory) -> Bool { category == .bag || category == .accessory }
+
+    /// Höhe eines Namens samt Taste, bei Tasche und Zubehör mit Bild.
+    static func block(_ category: GarmentCategory, compact: Bool) -> CGFloat {
+        (compact ? 64 : 92) + (isBeside(category) ? (compact ? 42 : 74) : 0)
+    }
+
+    /// Bei mehr als drei Namen rücken sie zusammen.
+    static func isCompact(_ kinds: [GarmentCategory]) -> Bool { kinds.count > 3 }
+
+    /// Oberkanten der Namen: jeder auf Höhe seines Teils, keiner über einem anderen, alle in der Fläche.
+    static func labels(_ kinds: [GarmentCategory], height: CGFloat) -> [CGFloat] {
+        let scale = height / size.height, compact = isCompact(kinds)
+        let blocks = kinds.map { block($0, compact: compact) }
+        var tops: [CGFloat] = []
+        var free: CGFloat = 0
+        for (index, kind) in kinds.enumerated() {
+            let wanted: CGFloat
+            switch kind {
+            case .outerwear: wanted = 0
+            case .top: wanted = 69
+            case .dress: wanted = 110
+            case .bottom: wanted = 279
+            case .shoes: wanted = 418
+            case .bag: wanted = 300
+            case .accessory: wanted = 420
+            }
+            let top = max(wanted * scale, free)
+            tops.append(top)
+            free = top + blocks[index]
+        }
+        var limit = height
+        for index in tops.indices.reversed() {
+            tops[index] = max(min(tops[index], limit - blocks[index]), 0)
+            limit = tops[index]
+        }
+        return tops
+    }
+
+    /// Fadenbögen hinter der Figur.
+    static func arcs() -> Path {
+        var path = Path()
+        path.move(to: CGPoint(x: -52, y: 108))
+        path.addCurve(to: CGPoint(x: 32, y: 108), control1: CGPoint(x: -15, y: 89), control2: CGPoint(x: 2, y: 95))
+        path.move(to: CGPoint(x: 175, y: 115))
+        path.addCurve(to: CGPoint(x: 164, y: 227), control1: CGPoint(x: 245, y: 108), control2: CGPoint(x: 253, y: 210))
+        path.move(to: CGPoint(x: 160, y: 333))
+        path.addCurve(to: CGPoint(x: 160, y: 470), control1: CGPoint(x: 236, y: 333), control2: CGPoint(x: 247, y: 431))
+        return path
+    }
+
+    /// Letzter Bogen über den Schuhen bis zum Öhr der Nadel.
+    static func tail() -> Path {
+        var path = Path()
+        path.move(to: CGPoint(x: 141, y: 526))
+        path.addCurve(to: needle, control1: CGPoint(x: 171, y: 548), control2: CGPoint(x: 221, y: 556))
+        return path
+    }
+
+    static let needle = CGPoint(x: 261, y: 532)
+}
+
+extension CGRect {
+    func scaled(_ factor: CGFloat) -> CGRect { CGRect(x: minX * factor, y: minY * factor, width: width * factor, height: height * factor) }
+}

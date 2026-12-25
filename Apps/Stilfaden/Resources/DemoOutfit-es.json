@@ -16,7 +16,7 @@
         "date"
       ],
       "confidence": "sure",
-      "owned_match": "Camisa Oxford blanca"
+      "owned_match": ""
     },
     {
       "name": "Vaqueros claros ajustados",
@@ -32,7 +32,7 @@
         "outdoor"
       ],
       "confidence": "sure",
-      "owned_match": "Vaqueros claros ajustados"
+      "owned_match": ""
     },
     {
       "name": "Pulsera fina",
@@ -61,7 +61,7 @@
     "coherence_why": "Las mangas remangadas van bien con los vaqueros y la camisa mantiene el conjunto arreglado.",
     "occasion_why": "Ideal para el día a día y el fin de semana; para la oficina, mejor un pantalón más oscuro.",
     "confidence": "high",
-    "summary": "La camisa blanca y los vaqueros claros se ven frescos y limpios. Con zapatos más oscuros o un pantalón de vestir sirve para la oficina."
+    "summary": "La camisa blanca y los vaqueros claros se ven frescos y limpios. Con un pantalón oscuro sirve para la oficina."
   },
   "strengths": [
     "El blanco y el azul claro van con casi todo.",
@@ -70,23 +70,14 @@
   ],
   "improvements": [
     {
-      "tip": "Para la oficina, cambia los vaqueros por un pantalón de vestir.",
+      "tip": "Para la oficina, cambia los vaqueros claros por los oscuros.",
       "swap_from": "Vaqueros claros ajustados",
-      "swap_to": "Pantalón gris de pata de gallo"
-    },
-    {
-      "tip": "Un toque cálido en el cuello da color a este look claro.",
-      "swap_from": "",
-      "swap_to": "Bufanda mostaza"
+      "swap_to": "Vaqueros oscuros"
     }
   ],
   "pairings": [
     {
-      "owned_piece": "Pantalón gris de pata de gallo",
-      "idea": "Con la camisa y mocasines marrones: arreglado para la oficina."
-    },
-    {
-      "owned_piece": "Jersey grueso crema",
+      "owned_piece": "Jersey de punto",
       "idea": "Encima de la camisa con el cuello fuera: abriga en días frescos."
     },
     {

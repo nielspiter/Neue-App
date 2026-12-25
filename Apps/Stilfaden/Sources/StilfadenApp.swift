@@ -17,19 +17,20 @@ struct StilfadenApp: App {
 
     var body: some Scene {
         WindowGroup {
-            CoreRoot(
-                questions: AppRecipe.questions,
-                finishTitle: T("q.finish"),
-                onAnswers: { _ in },
-                plan: { answers, next in StyleThreadView(answers: answers, onContinue: next) },
-                main: { RootView() }
-            )
+            WelcomeGate {
+                CoreRoot(
+                    questions: AppRecipe.questions,
+                    finishTitle: T("q.finish"),
+                    onAnswers: { _ in },
+                    plan: { answers, next in StyleThreadView(answers: answers, onContinue: next) },
+                    main: { RootView() }
+                )
+            }
             .environment(core)
             .environment(badges)
             .environment(\.theme, AppRecipe.theme)
             .environment(\.locale, AppLang.locale)
-            .environment(\.onboardingHero, AnyView(ThreadBanner(height: 190)))
-            .environment(\.paywallHero, AnyView(ThreadBanner(height: 150)))
+            .environment(\.paywallPage, { onClose in AnyView(StilPaywall(onClose: onClose)) })
             .id(language)
             .onChange(of: language) { _, new in
                 // Auch Fenster von iOS (Kauf, Kamera-Frage) folgen ab dem nächsten Start der gewählten Sprache.

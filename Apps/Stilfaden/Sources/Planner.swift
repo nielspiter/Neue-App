@@ -334,17 +334,8 @@ enum ClosetExport {
     }
 }
 
-/// Monatsansicht: an welchen Tagen etwas getragen wurde.
+/// Monatsansicht: Lage der Tage.
 enum WearCalendar {
-    /// Tag des Monats → Zahl der Einträge „heute getragen“.
-    static func days(_ dates: [Date], in month: Date, calendar: Calendar = .current) -> [Int: Int] {
-        var out: [Int: Int] = [:]
-        for date in dates where calendar.isDate(date, equalTo: month, toGranularity: .month) {
-            out[calendar.component(.day, from: date), default: 0] += 1
-        }
-        return out
-    }
-
     /// Leere Felder vor dem 1. (Woche beginnt nach Ländereinstellung) und Zahl der Tage.
     static func layout(for month: Date, calendar: Calendar = .current) -> (leading: Int, count: Int) {
         guard let interval = calendar.dateInterval(of: .month, for: month),
@@ -497,6 +488,8 @@ struct ClosetMatch: Equatable {
     let combines: [UUID]
     /// Neue Kombis aus Oberteil und Unterteil (oder Kleid), bei denen Farben und Schick-Stufe stimmen.
     let newOutfits: Int
+    /// Dieselben Kombis als Teile aus dem Schrank, ohne das neue Teil. Leer, wenn das Kleid für sich allein steht.
+    var outfits: [[UUID]] = []
 
     static func check(_ item: PlannerPiece, closet: [PlannerPiece]) -> ClosetMatch {
         let others = closet.filter { $0.id != item.id }
@@ -510,13 +503,15 @@ struct ClosetMatch: Equatable {
             .sorted { $0.1 < $1.1 }
             .map(\.0)
         let fitting = others.filter { partner($0.category, of: item.category) && goes([item, $0]) }
-        let outfits = countOutfits(with: item, from: fitting)
+        let list = outfits(with: item, from: fitting)
+        // Ein Kleid ist auch ohne passende Schuhe im Schrank eine Kombi.
+        let count = item.category == .dress ? max(list.count, 1) : list.count
         let verdict: Verdict
         if others.count < 5 { verdict = .tooFewPieces }
         else if !similar.isEmpty { verdict = .similarOwned }
-        else if outfits >= 3 || (outfits == 0 && fitting.count >= 5) { verdict = .worthIt }
+        else if count >= 3 || (count == 0 && fitting.count >= 5) { verdict = .worthIt }
         else { verdict = .fewMatches }
-        return ClosetMatch(verdict: verdict, similar: similar, combines: fitting.map(\.id), newOutfits: outfits)
+        return ClosetMatch(verdict: verdict, similar: similar, combines: fitting.map(\.id), newOutfits: count, outfits: list)
     }
 
     private static func partner(_ other: GarmentCategory, of category: GarmentCategory) -> Bool {
@@ -535,17 +530,20 @@ struct ClosetMatch: Equatable {
         return ColorHarmony.score(pieces.map(\.hex)) >= 0.8
     }
 
-    private static func countOutfits(with item: PlannerPiece, from fitting: [PlannerPiece]) -> Int {
+    /// Die neuen Kombis selbst: zuerst Oberteil mit Unterteil, dann Kleider.
+    private static func outfits(with item: PlannerPiece, from fitting: [PlannerPiece]) -> [[UUID]] {
         let tops = fitting.filter { $0.category == .top }, bottoms = fitting.filter { $0.category == .bottom }
         let dresses = fitting.filter { $0.category == .dress }
         switch item.category {
-        case .top: return bottoms.count
-        case .bottom: return tops.count
-        case .dress: return max(fitting.filter { $0.category == .shoes }.count, 1)
+        case .top: return bottoms.map { [$0.id] }
+        case .bottom: return tops.map { [$0.id] }
+        case .dress: return fitting.filter { $0.category == .shoes }.map { [$0.id] }
         default:
-            var count = dresses.count
-            for top in tops { for bottom in bottoms where goes([item, top, bottom]) { count += 1 } }
-            return count
+            var list: [[UUID]] = []
+            for top in tops {
+                for bottom in bottoms where goes([item, top, bottom]) { list.append([top.id, bottom.id]) }
+            }
+            return list + dresses.map { [$0.id] }
         }
     }
 

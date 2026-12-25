@@ -56,7 +56,9 @@ enum AppRecipe {
             subscriptions: SubscriptionConfig(
                 yearlyID: "stilfaden.premium.yearly",
                 monthlyID: "stilfaden.premium.monthly",
-                trialDays: 7
+                trialDays: 7,
+                sampleYearlyPrice: 29.99,
+                sampleMonthlyPrice: 5.99
             ),
             legal: LegalLinks(
                 privacy: URL(string: "https://nielspiter.github.io/Neue-App/stilfaden/privacy.html")!,
@@ -70,15 +72,12 @@ enum AppRecipe {
         )
     }
 
+    /// Der Kern verlangt einen Inhalt; gezeigt wird die eigene Seite `StilPaywall` (Kern-Haken `paywallPage`).
     static var paywall: PaywallContent {
         PaywallContent(
             headline: T("paywall.headline"),
             subheadline: nil,
-            benefits: [
-                PaywallBenefit(systemImage: "camera", text: T("paywall.b.checks")),
-                PaywallBenefit(systemImage: "bag", text: T("paywall.b.buy")),
-                PaywallBenefit(systemImage: "hanger", text: T("paywall.b.pieces"))
-            ],
+            benefits: [PaywallBenefit(systemImage: "bag", text: T("paywall.example", 3))],
             symbol: "hanger",
             freeNote: T("paywall.free")
         )
@@ -133,10 +132,6 @@ enum AppRecipe {
 
     static var questions: [OnboardingQuestion] {
         [
-            OnboardingQuestion(
-                id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .info(systemImage: "hanger", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")])
-            ),
             OnboardingQuestion(
                 id: "style", title: T("q.style.title"), subtitle: T("q.style.sub"),
                 kind: .choice([

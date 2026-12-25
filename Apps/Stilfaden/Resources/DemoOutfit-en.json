@@ -16,7 +16,7 @@
         "date"
       ],
       "confidence": "sure",
-      "owned_match": "White Oxford shirt"
+      "owned_match": ""
     },
     {
       "name": "Light skinny jeans",
@@ -32,7 +32,7 @@
         "outdoor"
       ],
       "confidence": "sure",
-      "owned_match": "Light skinny jeans"
+      "owned_match": ""
     },
     {
       "name": "Fine bracelet",
@@ -61,7 +61,7 @@
     "coherence_why": "The rolled sleeves suit the casual jeans, while the shirt keeps things tidy.",
     "occasion_why": "Ideal for every day and weekends; darker trousers would be calmer for the office.",
     "confidence": "high",
-    "summary": "White shirt and light jeans look fresh and clear. Darker shoes or smart trousers quickly turn this into an office look."
+    "summary": "White shirt and light jeans look fresh and clear. Dark trousers quickly turn this into an office look."
   },
   "strengths": [
     "White and light blue go with almost everything.",
@@ -70,23 +70,14 @@
   ],
   "improvements": [
     {
-      "tip": "For the office, swap the jeans for smart trousers.",
+      "tip": "For the office, swap the light jeans for your dark ones.",
       "swap_from": "Light skinny jeans",
-      "swap_to": "Grey houndstooth trousers"
-    },
-    {
-      "tip": "A warm accent at the neck adds colour to the light outfit.",
-      "swap_from": "",
-      "swap_to": "Mustard scarf"
+      "swap_to": "Dark jeans"
     }
   ],
   "pairings": [
     {
-      "owned_piece": "Grey houndstooth trousers",
-      "idea": "With the shirt and brown loafers: smart for the office."
-    },
-    {
-      "owned_piece": "Cream chunky jumper",
+      "owned_piece": "Knit jumper",
       "idea": "Pulled over the shirt with the collar out: warm on cool days."
     },
     {

@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import SwiftData
 import PhotoCore
 
@@ -147,16 +148,19 @@ extension Wardrobe {
         return url.flatMap { try? Data(contentsOf: $0) }
     }
 
-    static func seedDemo(context: ModelContext, badges: BadgeStore, now: Date = .now) {
-        let mark = "stilfaden.demo.language", defaults = UserDefaults.standard
-        if ((try? context.fetchCount(FetchDescriptor<Garment>())) ?? 0) > 0 {
-            // Fotos in einer anderen Sprache: den Beispiel-Schrank mit den Namen dieser Sprache neu anlegen.
-            guard let last = defaults.string(forKey: mark), last != AppLang.current else { return }
-            deleteAll(context: context, badges: badges)
-        }
-        defaults.set(AppLang.current, forKey: mark)
-        let day: TimeInterval = 86_400
-        func ago(_ days: Double) -> Date { now.addingTimeInterval(-days * day) }
+    #if DEBUG
+    /// Legt den Beispiel-Schrank neu an und ersetzt dabei, was von einem früheren Startargument da ist.
+    static func seedDemo(context: ModelContext, badges: BadgeStore, now: Date = .now, wornToday: Bool = false,
+                         defaults: UserDefaults = .standard) {
+        // Einzeln löschen: Die Seiten sind beim Start schon aufgebaut und sollen das sofort mitbekommen.
+        for garment in (try? context.fetch(FetchDescriptor<Garment>())) ?? [] { context.delete(garment) }
+        for look in (try? context.fetch(FetchDescriptor<Look>())) ?? [] { context.delete(look) }
+        for event in (try? context.fetch(FetchDescriptor<WearEvent>())) ?? [] { context.delete(event) }
+        try? context.save()
+        badges.reset()
+        clearSettings(defaults)
+        let calendar = Calendar.current
+        func ago(_ days: Int) -> Date { calendar.date(byAdding: .day, value: -days, to: now) ?? now }
 
         struct Piece {
             let key: String
@@ -166,67 +170,53 @@ extension Wardrobe {
             let formality: Int
             let warmth: Warmth
             let occasions: [Occasion]
-            let price: Double?
+            let price: Double
             let wears: Int
-            let last: Double?
-            let added: Double
-            var photo: String?
-            var check = false
+            let last: Int
+            let added: Int
+            let photo: String
         }
-        // Freigestellte Bilder aus freien Fotos (CC0, Herkunft in qa/beispielfotos/Stilfaden/LIZENZEN.md).
+        // Herkunft der Bilder: Apps/Stilfaden/BILDNACHWEISE.md.
         let pieces: [Piece] = [
-            Piece(key: "demo.blouse", category: .top, shade: "shade.white", hex: "#F4F1EA", formality: 3, warmth: .light,
-                  occasions: [.work, .casual, .date], price: 39, wears: 24, last: 3, added: 200),
-            Piece(key: "demo.sage", category: .top, shade: "shade.green", hex: "#9CAF88", formality: 3, warmth: .medium,
-                  occasions: [.work, .casual], price: 59, wears: 9, last: 6, added: 120),
-            Piece(key: "demo.stripes", category: .top, shade: "shade.white", hex: "#F2F2EE", formality: 2, warmth: .light,
-                  occasions: [.casual, .outdoor], price: 25, wears: 31, last: 5, added: 300, photo: "demo-shirt-streifen"),
-            Piece(key: "demo.silk", category: .top, shade: "shade.red", hex: "#6E1F33", formality: 4, warmth: .light,
-                  occasions: [.date, .festive], price: 79, wears: 2, last: 120, added: 160),
-            Piece(key: "demo.darkjeans", category: .bottom, shade: "shade.navy", hex: "#1F2A44", formality: 2, warmth: .medium,
-                  occasions: [.casual, .date, .outdoor], price: 89, wears: 46, last: 1.5, added: 400),
-            Piece(key: "demo.green", category: .bottom, shade: "shade.green", hex: "#1F3A2E", formality: 4, warmth: .medium,
-                  occasions: [.work, .date, .casual], price: 69, wears: 11, last: 6, added: 150),
-            Piece(key: "demo.dress", category: .dress, shade: "shade.black", hex: "#1B1B1D", formality: 4, warmth: .light,
-                  occasions: [.festive, .date, .work], price: 95, wears: 5, last: 95, added: 220),
             Piece(key: "demo.sneakers", category: .shoes, shade: "shade.white", hex: "#F2F2F0", formality: 2, warmth: .medium,
-                  occasions: [.casual, .work, .date], price: 110, wears: 58, last: 1.5, added: 380, photo: "demo-sneaker-weiss"),
-            Piece(key: "demo.loafers", category: .shoes, shade: "shade.brown", hex: "#5A3A25", formality: 4, warmth: .medium,
-                  occasions: [.work, .date, .festive], price: 129, wears: 14, last: 6, added: 210),
-            Piece(key: "demo.coat", category: .outerwear, shade: "shade.grey", hex: "#3A3B3F", formality: 4, warmth: .warm,
-                  occasions: [.work, .date, .festive], price: 189, wears: 22, last: 6, added: 330),
-            Piece(key: "demo.cream", category: .top, shade: "shade.beige", hex: "#E6DCC8", formality: 2, warmth: .warm,
-                  occasions: [.casual, .outdoor], price: 49, wears: 12, last: 4, added: 90),
-            Piece(key: "demo.lightjeans", category: .bottom, shade: "shade.blue", hex: "#8EAACB", formality: 2, warmth: .medium,
-                  occasions: [.casual, .outdoor], price: 49, wears: 19, last: 4, added: 260, photo: "demo-jeans-hell"),
-            Piece(key: "demo.houndstooth", category: .bottom, shade: "shade.grey", hex: "#7D7A76", formality: 4, warmth: .medium,
-                  occasions: [.work, .date], price: 79, wears: 7, last: 9, added: 140, photo: "demo-stoffhose-grau"),
-            Piece(key: "demo.scarf", category: .accessory, shade: "shade.yellow", hex: "#D1A23A", formality: 2, warmth: .warm,
-                  occasions: [.casual, .outdoor], price: nil, wears: 0, last: nil, added: 60, check: true)
+                  occasions: [.casual, .date, .outdoor], price: 110, wears: 58, last: 3, added: 420, photo: "teil-sneaker"),
+            Piece(key: "demo.darkjeans", category: .bottom, shade: "shade.navy", hex: "#1F2A44", formality: 2, warmth: .medium,
+                  occasions: [.casual, .date, .outdoor], price: 89, wears: 46, last: 3, added: 400, photo: "teil-jeans"),
+            Piece(key: "demo.stripes", category: .top, shade: "shade.white", hex: "#EFEFEC", formality: 2, warmth: .light,
+                  occasions: [.casual, .outdoor], price: 60, wears: 24, last: 3, added: 300, photo: "teil-shirt"),
+            Piece(key: "demo.pullover", category: .top, shade: "shade.beige", hex: "#D8CEBE", formality: 2, warmth: .warm,
+                  occasions: [.casual, .work], price: 49, wears: 18, last: 4, added: 210, photo: "teil-pullover"),
+            Piece(key: "demo.bag", category: .bag, shade: "shade.black", hex: "#2A2A2C", formality: 3, warmth: .medium,
+                  occasions: [.casual, .work, .date], price: 95, wears: 15, last: 4, added: 260, photo: "teil-tasche"),
+            Piece(key: "demo.beanie", category: .accessory, shade: "shade.navy", hex: "#1E273F", formality: 2, warmth: .warm,
+                  occasions: [.casual, .outdoor], price: 22, wears: 11, last: 101, added: 340, photo: "teil-muetze"),
+            Piece(key: "demo.yellowdress", category: .dress, shade: "shade.yellow", hex: "#E0B24A", formality: 3, warmth: .light,
+                  occasions: [.date, .festive], price: 75, wears: 5, last: 223, added: 380, photo: "teil-kleid")
         ]
-        var ids: [String: UUID] = [:]
+        var made: [String: Garment] = [:]
         for piece in pieces {
-            let url = piece.photo.flatMap { Bundle.main.url(forResource: $0, withExtension: "png") }
+            let url = Bundle.main.url(forResource: piece.photo, withExtension: "png")
             let garment = Garment(name: T(piece.key), category: piece.category, colorName: T(piece.shade), colorHex: piece.hex,
                                   formality: piece.formality, warmth: piece.warmth, occasions: piece.occasions, price: piece.price,
                                   photo: url.flatMap { try? Data(contentsOf: $0) })
-            garment.needsCheck = piece.check
             garment.wearCount = piece.wears
-            garment.lastWorn = piece.last.map(ago)
+            garment.lastWorn = ago(piece.last)
             garment.addedAt = ago(piece.added)
             context.insert(garment)
-            ids[piece.key] = garment.uid
+            made[piece.key] = garment
         }
-        func set(_ keys: String...) -> [UUID] { keys.compactMap { ids[$0] } }
+        func ids(_ keys: [String]) -> [UUID] { keys.compactMap { made[$0]?.uid } }
 
-        // Eine selbst gebaute Kombi steht auf „Heute“ vorn.
-        OwnOutfits.add(set("demo.stripes", "demo.green", "demo.sneakers"))
-        // Getragene Tage für Kalender und Serie.
-        for offset in [1, 2, 3, 4, 6, 7, 9, 10, 11, 14, 15, 17, 18, 20] {
-            let work = offset % 2 == 0
-            let worn = work ? set("demo.blouse", "demo.houndstooth", "demo.loafers") : set("demo.stripes", "demo.darkjeans", "demo.sneakers")
-            context.insert(WearEvent(date: ago(Double(offset)), occasion: work ? .work : .casual, garmentIDs: worn))
+        // Getragene Tage: abwechselnd Ringelshirt und Pullover, dazu immer dieselbe Hose und dieselben Schuhe.
+        for day in [3, 7, 10, 14, 17, 21] {
+            context.insert(WearEvent(date: ago(day), occasion: .casual, garmentIDs: ids(["demo.stripes", "demo.darkjeans", "demo.sneakers"])))
         }
+        for day in [4, 9, 11, 16, 18, 22] {
+            let bag = [4, 11, 18].contains(day) ? ["demo.bag"] : []
+            context.insert(WearEvent(date: ago(day), occasion: .casual, garmentIDs: ids(["demo.pullover", "demo.darkjeans", "demo.sneakers"] + bag)))
+        }
+        let planned = ["demo.stripes", "demo.darkjeans", "demo.sneakers"]
+        PlanStore.set(ids(planned), for: now, defaults: defaults)
         if let data = demoAnalysis(), let demo = try? JSONDecoder().decode(OutfitAnalysis.self, from: data) {
             let url = Bundle.main.url(forResource: "demo-scan", withExtension: "jpg")
             let look = Look(analysis: demo, occasion: .casual, isPiece: false, photo: url.flatMap { try? Data(contentsOf: $0) })
@@ -234,7 +224,34 @@ extension Wardrobe {
             context.insert(look)
         }
         try? context.save()
+        if wornToday { wear(planned.compactMap { made[$0] }, occasion: .casual, context: context, badges: badges, now: now) }
         evaluate(context: context, badges: badges)
         badges.justUnlocked = nil
+        // Nur die Anzeige unter „Ich“: Es wird weder gefragt noch eine Mitteilung geplant.
+        defaults.set(7 * 60 + 30, forKey: MorningReminder.key)
+        if OnboardingStore.load().values.isEmpty {
+            OnboardingStore.save(OnboardingAnswers(values: ["style": "casual", "occasions": "casual,work", "colors": "neutral", "goal": "wear_more"]))
+        }
+    }
+    #endif
+}
+
+/// Beispiel für „Vor dem Kauf“, solange kein Dienst antwortet (nur Testfassungen): braune Lederschuhe aus dem Laden.
+/// Das Ergebnis trägt immer den Hinweis „Beispiel, keine echte Auswertung“.
+enum DemoPurchase {
+    static func shown(_ output: OutfitAnalysis) -> (image: UIImage, analysis: OutfitAnalysis)? {
+        guard let image = UIImage(named: "teil-lederschuhe"), var item = output.items.first else { return nil }
+        item.name = T("demo.leathershoes")
+        item.category = GarmentCategory.shoes.rawValue
+        item.colorName = T("shade.brown")
+        item.colorHex = "#7A5A44"
+        item.material = ""
+        item.formality = 3
+        item.warmth = Warmth.medium.rawValue
+        item.occasions = [Occasion.work.rawValue, Occasion.casual.rawValue]
+        item.ownedMatch = ""
+        var analysis = output
+        analysis.items = [item]
+        return (image, analysis)
     }
 }

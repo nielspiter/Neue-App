@@ -2,8 +2,8 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-// Aussehen von Stilfaden: weiße Seite, dunkle Schrift, eine einzige Farbe. Rot gehört nur dem Faden, der die Teile
-// einer Kombi verbindet. Keine Karten in Karten, keine Zeichen neben jeder Zeile.
+// Aussehen von Stilfaden: weiße Seite, dunkle Schrift, eine einzige Farbe. Rot gehört nur Faden und Stich
+// (siehe Thread.swift). Keine grauen Kacheln hinter Kleidung, keine Karten, keine Zeichen neben jeder Zeile.
 
 /// Farben, hell und dunkel.
 enum Tone {
@@ -11,11 +11,14 @@ enum Tone {
     static let ink = dual(0x1A1A1A, 0xF2F3F5)
     static let onInk = dual(0xFFFFFF, 0x141416)
     static let muted = dual(0x62656B, 0xA8ABB2)
-    /// Ruhige Fläche hinter einem Kleidungsteil.
+    /// Ruhige Fläche für stille Knöpfe.
     static let soft = dual(0xF2F3F5, 0x232529)
     static let line = dual(0xE4E6E9, 0x33363C)
-    /// Der rote Faden. Sonst nirgends benutzen.
-    static let thread = dual(0xD92B2B, 0xFF5A54)
+    /// Der rote Faden und seine helle Windung. Sonst nirgends benutzen.
+    static let thread = dual(0xC81F22, 0xE03A38)
+    static let threadLight = dual(0xF0504A, 0xFF7A70)
+    /// Nur für „Alles löschen“.
+    static let danger = dual(0xB3261E, 0xFF8A80)
     /// Hinweise „bitte prüfen“ und Fehler.
     static let warn = dual(0x9A5B00, 0xF0B45A)
 
@@ -57,7 +60,7 @@ extension View {
     }
 
     /// Seitenfarbe bis an alle Ränder.
-    func page() -> some View { background(Tone.page.ignoresSafeArea()) }
+    func pageGround() -> some View { background(Tone.page.ignoresSafeArea()) }
 }
 
 /// Schließt die Tastatur, auch die ohne eigene Fertig-Taste.
@@ -82,9 +85,9 @@ struct InkButtonStyle: ButtonStyle {
             .foregroundStyle(filled ? Tone.onInk : (isEnabled ? Tone.ink : Tone.muted))
             .padding(.horizontal, 16).padding(.vertical, 12)
             .frame(maxWidth: wide ? .infinity : nil, minHeight: 56)
-            .background(filled ? Tone.ink : Tone.soft, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .background(filled ? Tone.ink : Tone.soft, in: Capsule())
             .opacity(configuration.isPressed ? 0.75 : 1)
-            .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .contentShape(Capsule())
     }
 }
 
@@ -120,16 +123,17 @@ struct TextButtonStyle: ButtonStyle {
     }
 }
 
-/// Taste nur mit Zeichen, 56 × 56, gleiche Form wie die Haupttaste.
-struct SquareSymbol: View {
+/// Runder Kopfknopf, 44 × 44.
+struct RoundSymbol: View {
     let systemImage: String
 
     var body: some View {
         Image(systemName: systemImage)
-            .font(.system(size: 19, weight: .medium))
+            .font(.system(size: 18, weight: .medium))
             .foregroundStyle(Tone.ink)
-            .frame(width: 56, height: 56)
-            .background(Tone.soft, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .frame(width: 44, height: 44)
+            .background(Tone.soft, in: Circle())
+            .contentShape(Circle())
     }
 }
 
@@ -209,33 +213,38 @@ struct PageHead<Trailing: View>: View {
 
 // MARK: - Kleidungsteile
 
-/// Ein Kleidungsteil, gezeichnet in seiner echten Stofffarbe.
+/// Teil ohne Foto: nur ein feiner Umriss, nie eine bunte Zeichnung als Ersatz neben echten Fotos. Wo die Farbe
+/// gebraucht wird (Eintragen, Korrigieren), steht sie als kleiner Punkt daneben.
 struct GarmentFigure: View {
     let cut: GarmentCut
-    let hex: String
-    @Environment(\.colorScheme) private var scheme
+    var hex: String?
 
     var body: some View {
         let pattern = cut.pattern
-        let color = Color(hexString: hex)
-        let deep = ColorHarmony.luminance(hex: hex) < 0.13
-        let seam = deep ? Color.white.opacity(0.32) : Color.black.opacity(0.36)
-        let edge = deep && scheme == .dark ? Color.white.opacity(0.38) : Color.black.opacity(0.2)
+        let fine = StrokeStyle(lineWidth: 1.2, lineCap: .round, lineJoin: .round)
         ZStack {
-            if !pattern.handles.isEmpty {
-                CutShape(outline: pattern.handles, size: pattern.size).stroke(color, style: StrokeStyle(lineWidth: 4, lineCap: .round))
-            }
-            CutShape(outline: pattern.body, size: pattern.size)
-                .fill(color.shadow(.inner(color: .black.opacity(0.24), radius: 4)))
-            CutShape(outline: pattern.body, size: pattern.size)
-                .fill(LinearGradient(colors: [.white.opacity(0.08), .black.opacity(0.10)], startPoint: .top, endPoint: .bottom))
-            CutShape(outline: pattern.inside, size: pattern.size).fill(Color.black.opacity(0.28))
-            CutShape(outline: pattern.sole, size: pattern.size).fill(cut == .sneaker ? Color(hex: 0xFAFAF8) : Color(hex: 0x2A1C14))
-            CutShape(outline: pattern.seams, size: pattern.size).stroke(seam, style: StrokeStyle(lineWidth: 0.9, lineCap: .round))
-            CutShape(outline: pattern.body, size: pattern.size).stroke(edge, lineWidth: 0.8)
+            CutShape(outline: pattern.handles, size: pattern.size).stroke(Tone.muted, style: fine)
+            CutShape(outline: pattern.body, size: pattern.size).fill(Tone.page)
+            CutShape(outline: pattern.body, size: pattern.size).stroke(Tone.muted, style: fine)
+            CutShape(outline: pattern.inside, size: pattern.size).stroke(Tone.muted, style: fine)
+            CutShape(outline: pattern.sole, size: pattern.size).stroke(Tone.muted, style: fine)
+            CutShape(outline: pattern.seams, size: pattern.size).stroke(Tone.muted.opacity(0.5), style: StrokeStyle(lineWidth: 0.8, lineCap: .round))
         }
         .aspectRatio(pattern.size.width / pattern.size.height, contentMode: .fit)
+        .overlay(alignment: .bottomTrailing) { if let hex { ColorDot(hex: hex) } }
         .accessibilityHidden(true)
+    }
+}
+
+/// Farbe eines Teils als Punkt.
+struct ColorDot: View {
+    let hex: String
+
+    var body: some View {
+        Circle().fill(Color(hexString: hex))
+            .overlay { Circle().strokeBorder(Tone.muted.opacity(0.6), lineWidth: 0.8) }
+            .frame(width: 14, height: 14)
+            .accessibilityHidden(true)
     }
 }
 
@@ -265,6 +274,17 @@ enum PhotoCache {
         return image
     }
 
+    /// Kleine Fassung für Monat und Listen, einmal gerechnet.
+    static func thumb(_ data: Data?, id: UUID, side: CGFloat) -> UIImage? {
+        guard let data else { return nil }
+        let key = "\(id.uuidString)-\(data.count)-\(Int(side))" as NSString
+        if let hit = cache.object(forKey: key) { return hit }
+        guard let full = image(data, id: id) else { return nil }
+        let small = Cutout.shrink(full, to: side, opaque: !isCutout(full))
+        cache.setObject(small, forKey: key)
+        return small
+    }
+
     /// Freigestellt (mit durchsichtigem Grund) oder ein normales Foto?
     static func isCutout(_ image: UIImage) -> Bool {
         switch image.cgImage?.alphaInfo {
@@ -274,52 +294,35 @@ enum PhotoCache {
     }
 }
 
-/// Bild eines Teils ohne Kasten: freigestelltes Foto, sonst der Umriss in Stofffarbe. Ein Foto mit Hintergrund
-/// bekommt runde Ecken.
+/// Bild eines Teils ohne Kasten: freigestelltes Foto, sonst der feine Umriss. Ein Foto mit Hintergrund bekommt
+/// runde Ecken.
 struct GarmentPiece: View {
     let garment: Garment
 
-    var body: some View {
-        if let image = PhotoCache.image(garment.photo, id: garment.uid) {
-            Image(uiImage: image).resizable().scaledToFit()
-                .clipShape(RoundedRectangle(cornerRadius: PhotoCache.isCutout(image) ? 0 : 14, style: .continuous))
-                .accessibilityHidden(true)
-        } else {
-            GarmentFigure(cut: garment.cut, hex: garment.colorHex)
-        }
-    }
+    var body: some View { PieceImage(image: PhotoCache.image(garment.photo, id: garment.uid), cut: garment.cut) }
 }
 
-/// Teil auf ruhiger Fläche, für Schrank, Auswahl und Listen.
+/// Teil in einem festen Feld ohne Fläche dahinter, für Auswahl und Listen.
 struct GarmentTile: View {
     let garment: Garment
     var corner: CGFloat = 14
     var selected = false
 
     var body: some View {
-        GeometryReader { geo in
-            Group {
-                if let image = PhotoCache.image(garment.photo, id: garment.uid), !PhotoCache.isCutout(image) {
-                    Image(uiImage: image).resizable().scaledToFill()
-                        .frame(width: geo.size.width, height: geo.size.height)
-                } else {
-                    GarmentPiece(garment: garment).padding(min(geo.size.width, geo.size.height) * 0.14)
-                        .frame(width: geo.size.width, height: geo.size.height)
+        GarmentPiece(garment: garment)
+            .padding(selected ? 10 : 4)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .overlay {
+                RoundedRectangle(cornerRadius: corner, style: .continuous).strokeBorder(Tone.ink, lineWidth: selected ? 2.5 : 0)
+            }
+            .overlay(alignment: .topTrailing) {
+                if selected {
+                    Image(systemName: "checkmark.circle.fill").font(.title3)
+                        .foregroundStyle(Tone.onInk, Tone.ink).padding(7)
                 }
             }
-        }
-        .background(Tone.soft)
-        .clipShape(RoundedRectangle(cornerRadius: corner, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: corner, style: .continuous).strokeBorder(Tone.ink, lineWidth: selected ? 2.5 : 0)
-        }
-        .overlay(alignment: .topTrailing) {
-            if selected {
-                Image(systemName: "checkmark.circle.fill").font(.title3)
-                    .foregroundStyle(Tone.onInk, Tone.ink).padding(7)
-            }
-        }
-        .accessibilityHidden(true)
+            .contentShape(Rectangle())
+            .accessibilityHidden(true)
     }
 }
 
@@ -361,70 +364,5 @@ extension Garment {
 extension DetectedItem {
     var cut: GarmentCut {
         GarmentCut.best(category: garmentCategory, name: name, warmth: Warmth(rawValue: warmth) ?? .medium, formality: formality)
-    }
-}
-
-// MARK: - Der rote Faden
-
-/// Weiche Linie durch alle Punkte. Der letzte Punkt wird senkrecht erreicht, damit der Faden im Knopf verschwindet.
-struct ThreadShape: Shape {
-    /// Punkte als Anteil der Fläche (0 bis 1).
-    let points: [CGPoint]
-    var endsUpright = true
-
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        let spots = points.map { CGPoint(x: rect.minX + $0.x * rect.width, y: rect.minY + $0.y * rect.height) }
-        guard spots.count > 1 else { return path }
-        path.move(to: spots[0])
-        for index in 0..<(spots.count - 1) {
-            let before = index > 0 ? spots[index - 1] : spots[0]
-            let from = spots[index], to = spots[index + 1]
-            let isLast = index == spots.count - 2
-            let after = isLast ? to : spots[index + 2]
-            let first = CGPoint(x: from.x + (to.x - before.x) / 5, y: from.y + (to.y - before.y) / 5)
-            var second = CGPoint(x: to.x - (after.x - from.x) / 5, y: to.y - (after.y - from.y) / 5)
-            if isLast && endsUpright { second = CGPoint(x: to.x, y: to.y - abs(to.y - from.y) * 0.55) }
-            path.addCurve(to: to, control1: first, control2: second)
-        }
-        return path
-    }
-}
-
-/// Zeichnet den Faden; `drawn` läuft von 0 bis 1, wenn neu genäht wird.
-struct ThreadLine: View {
-    let points: [CGPoint]
-    var drawn: CGFloat = 1
-    var endsUpright = true
-    var width: CGFloat = 2.2
-
-    var body: some View {
-        ThreadShape(points: points, endsUpright: endsUpright)
-            .trim(from: 0, to: drawn)
-            .stroke(Tone.thread, style: StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round))
-            .accessibilityHidden(true)
-    }
-}
-
-/// Bild der App auf Begrüßung und Bezahlseite: drei gezeichnete Teile auf einem Faden, der von Rand zu Rand läuft.
-struct ThreadBanner: View {
-    var height: CGFloat = 176
-
-    var body: some View {
-        GeometryReader { geo in
-            let w = geo.size.width, h = geo.size.height
-            ZStack(alignment: .topLeading) {
-                ThreadLine(points: [CGPoint(x: -0.12, y: 0.62), CGPoint(x: 0.18, y: 0.42), CGPoint(x: 0.5, y: 0.6),
-                                    CGPoint(x: 0.82, y: 0.52), CGPoint(x: 1.12, y: 0.3)], endsUpright: false)
-                GarmentFigure(cut: .shirt, hex: "#F4F1EA").frame(width: w * 0.3, height: h * 0.86)
-                    .rotationEffect(.degrees(-5)).position(x: w * 0.18, y: h * 0.48)
-                GarmentFigure(cut: .trousers, hex: "#1F3A2E").frame(width: w * 0.24, height: h * 0.98)
-                    .rotationEffect(.degrees(3)).position(x: w * 0.5, y: h * 0.5)
-                GarmentFigure(cut: .sneaker, hex: "#8EAACB").frame(width: w * 0.32, height: h * 0.5)
-                    .rotationEffect(.degrees(-4)).position(x: w * 0.82, y: h * 0.58)
-            }
-        }
-        .frame(height: height)
-        .accessibilityHidden(true)
     }
 }

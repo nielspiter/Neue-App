@@ -16,7 +16,7 @@
         "date"
       ],
       "confidence": "sure",
-      "owned_match": "Weiße Oxford-Bluse"
+      "owned_match": ""
     },
     {
       "name": "Helle Skinny-Jeans",
@@ -32,7 +32,7 @@
         "outdoor"
       ],
       "confidence": "sure",
-      "owned_match": "Helle Skinny-Jeans"
+      "owned_match": ""
     },
     {
       "name": "Feines Armband",
@@ -61,7 +61,7 @@
     "coherence_why": "Die hochgekrempelten Ärmel passen zur lässigen Jeans; die Bluse hält den Look trotzdem ordentlich.",
     "occasion_why": "Für Alltag und Wochenende ideal; fürs Büro wäre eine dunklere Hose ruhiger.",
     "confidence": "high",
-    "summary": "Weiße Bluse und helle Jeans wirken frisch und klar. Mit dunkleren Schuhen oder einer Stoffhose wird daraus schnell ein Bürolook."
+    "summary": "Weiße Bluse und helle Jeans wirken frisch und klar. Mit einer dunklen Hose wird daraus schnell ein Bürolook."
   },
   "strengths": [
     "Weiß und Hellblau sind ein Klassiker, der zu fast allem passt.",
@@ -70,23 +70,14 @@
   ],
   "improvements": [
     {
-      "tip": "Fürs Büro die Jeans gegen eine Stoffhose tauschen.",
+      "tip": "Fürs Büro die helle Jeans gegen deine dunkle tauschen.",
       "swap_from": "Helle Skinny-Jeans",
-      "swap_to": "Graue Hahnentritt-Stoffhose"
-    },
-    {
-      "tip": "Ein warmer Akzent am Hals bringt Farbe ins helle Outfit.",
-      "swap_from": "",
-      "swap_to": "Senfgelber Schal"
+      "swap_to": "Dunkle Jeans"
     }
   ],
   "pairings": [
     {
-      "owned_piece": "Graue Hahnentritt-Stoffhose",
-      "idea": "Mit der Bluse und braunen Loafern: gepflegt fürs Büro."
-    },
-    {
-      "owned_piece": "Cremefarbener Grobstrick-Pullover",
+      "owned_piece": "Strickpullover",
       "idea": "Über die Bluse gezogen, Kragen raus: warm für kühle Tage."
     },
     {

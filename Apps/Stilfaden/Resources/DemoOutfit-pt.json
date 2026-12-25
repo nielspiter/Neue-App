@@ -16,7 +16,7 @@
         "date"
       ],
       "confidence": "sure",
-      "owned_match": "Camisa Oxford branca"
+      "owned_match": ""
     },
     {
       "name": "Calças de ganga claras justas",
@@ -32,7 +32,7 @@
         "outdoor"
       ],
       "confidence": "sure",
-      "owned_match": "Calças de ganga claras justas"
+      "owned_match": ""
     },
     {
       "name": "Pulseira fina",
@@ -61,7 +61,7 @@
     "coherence_why": "As mangas arregaçadas combinam com as calças e a camisa mantém o conjunto cuidado.",
     "occasion_why": "Ideal para o dia a dia e o fim de semana; no escritório, umas calças mais escuras seriam mais sóbrias.",
     "confidence": "high",
-    "summary": "A camisa branca e as calças claras têm um ar fresco e limpo. Com sapatos mais escuros ou calças clássicas, serve para o escritório."
+    "summary": "A camisa branca e as calças claras têm um ar fresco e limpo. Com calças escuras, serve para o escritório."
   },
   "strengths": [
     "O branco e o azul-claro combinam com quase tudo.",
@@ -70,23 +70,14 @@
   ],
   "improvements": [
     {
-      "tip": "Para o escritório, troque as calças de ganga por umas clássicas.",
+      "tip": "Para o escritório, troque as calças claras pelas escuras.",
       "swap_from": "Calças de ganga claras justas",
-      "swap_to": "Calças cinzentas pied-de-poule"
-    },
-    {
-      "tip": "Um toque quente ao pescoço dá cor a este look claro.",
-      "swap_from": "",
-      "swap_to": "Cachecol mostarda"
+      "swap_to": "Calças de ganga escuras"
     }
   ],
   "pairings": [
     {
-      "owned_piece": "Calças cinzentas pied-de-poule",
-      "idea": "Com a camisa e mocassins castanhos: cuidado para o escritório."
-    },
-    {
-      "owned_piece": "Camisola grossa creme",
+      "owned_piece": "Camisola de malha",
       "idea": "Por cima da camisa, com a gola de fora: quente em dias frescos."
     },
     {

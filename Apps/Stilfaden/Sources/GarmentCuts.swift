@@ -1,7 +1,7 @@
 import SwiftUI
 
 // Schnittmuster der gezeichneten Kleidungsteile (selbst gezeichnet, keine fremden Symbole). Jedes Teil ohne Foto
-// erscheint als dieser Umriss in seiner echten Stofffarbe. Befehle: nur M, L, C, Z mit festen Punkten.
+// erscheint als feiner Umriss ohne Füllung. Befehle: nur M, L, C, Z mit festen Punkten.
 
 /// Welcher Schnitt zu einem Teil passt.
 enum GarmentCut: String, CaseIterable, Sendable {

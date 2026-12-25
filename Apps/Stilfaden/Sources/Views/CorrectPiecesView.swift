@@ -42,7 +42,7 @@ struct CorrectPiecesView: View {
                 .padding(.horizontal, 24).padding(.vertical, 12)
             }
             .scrollDismissesKeyboard(.interactively)
-            .page()
+            .pageGround()
             .navigationTitle(T("correct.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -64,8 +64,7 @@ struct CorrectPiecesView: View {
                                   formality: item?.formality ?? 3)
         return VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 14) {
-                GarmentFigure(cut: cut, hex: value.colorHex).padding(6).frame(width: 64, height: 74)
-                    .background(Tone.soft, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                GarmentFigure(cut: cut, hex: value.colorHex).frame(width: 64, height: 74)
                     .opacity(value.removed ? 0.35 : 1)
                 TextField(T("manual.name.placeholder"), text: edit.name, axis: .vertical).font(Face.strong).foregroundStyle(Tone.ink)
                     .disabled(value.removed)

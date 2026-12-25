@@ -3,13 +3,13 @@ import SwiftData
 import PhotosUI
 import PhotoCore
 
-/// Der Schrank: drei Spalten, nur Teil und Name. Zahlen stehen erst beim Teil selbst.
+/// Der Schrank: jedes Teil ohne Kachel, darunter seine Naht. Vorn liegt, was am meisten getragen wird, und größer.
 struct ClosetView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Query(sort: \Garment.addedAt, order: .reverse) private var garments: [Garment]
-    @State private var filter: Filter = .all
-    @State private var sort: Sort = .recent
+    @State private var sort: Sort = .most
     @State private var path: [UUID] = []
+    @Binding var filter: Filter
     let start: (StartAction) -> Void
 
     enum Filter: Hashable { case all, resting, open, kind(GarmentCategory) }
@@ -70,26 +70,23 @@ struct ClosetView: View {
                 } else {
                     VStack(alignment: .leading, spacing: 0) {
                         PageHead(title: T("closet.count", garments.count)) {
-                            HStack(spacing: 4) {
+                            HStack(spacing: 8) {
                                 tools
                                 PlusMenu(start: start)
                             }
                         }
                         .padding(.horizontal, 24)
                         filterLine
-                        LazyVGrid(columns: ClosetGrid.columns(typeSize), spacing: 14) {
-                            ForEach(shown) { garment in
-                                NavigationLink(value: garment.uid) { ClosetCell(garment: garment) }.buttonStyle(.plain)
-                            }
-                        }
-                        .padding(.horizontal, 16)
+                        grid.padding(.horizontal, 24).padding(.top, 8)
+                        Text(footer).font(Face.small).foregroundStyle(Tone.muted)
+                            .fixedSize(horizontal: false, vertical: true).padding(.horizontal, 24).padding(.top, 20)
                     }
-                    .padding(.top, 6).padding(.bottom, 24)
+                    .padding(.top, 3).padding(.bottom, 24)
                 }
             }
             // Nur für automatische Bildschirmfotos (`-shotScroll bottom`): Ende der Liste zeigen.
             .defaultScrollAnchor(UserDefaults.standard.string(forKey: "shotScroll") == "bottom" ? .bottom : nil)
-            .page()
+            .pageGround()
             .underClock()
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: UUID.self) { id in
@@ -105,6 +102,36 @@ struct ClosetView: View {
         }
     }
 
+    /// Die ersten vier zu zweit, alle weiteren zu dritt; bei großer Schrift gleich breit.
+    @ViewBuilder
+    private var grid: some View {
+        let items = shown
+        if typeSize >= .xxxLarge {
+            LazyVGrid(columns: ClosetGrid.columns(typeSize), alignment: .leading, spacing: 28) {
+                ForEach(items) { cell($0, height: 150) }
+            }
+        } else {
+            VStack(spacing: 26) {
+                LazyVGrid(columns: ClosetGrid.equal(2, spacing: 17), alignment: .leading, spacing: 24) {
+                    ForEach(items.prefix(4)) { cell($0, height: 124) }
+                }
+                if items.count > 4 {
+                    LazyVGrid(columns: ClosetGrid.equal(3, spacing: 15), alignment: .leading, spacing: 24) {
+                        ForEach(items.dropFirst(4)) { cell($0, height: 92) }
+                    }
+                }
+            }
+        }
+    }
+
+    private func cell(_ garment: Garment, height: CGFloat) -> some View {
+        NavigationLink(value: garment.uid) { ClosetItem(garment: garment, height: height) }.buttonStyle(.plain)
+    }
+
+    private var footer: String {
+        sort == .most ? T("worn.sub.plain") + " " + T("closet.foot.most") : T("worn.sub.plain")
+    }
+
     private var tools: some View {
         Menu {
             Picker(T("closet.sort"), selection: $sort) { ForEach(Sort.allCases) { Text($0.title).tag($0) } }
@@ -113,8 +140,7 @@ struct ClosetView: View {
                 Label(T("closet.export"), systemImage: "tablecells")
             }
         } label: {
-            Image(systemName: "arrow.up.arrow.down").font(.system(size: 18, weight: .medium)).foregroundStyle(Tone.ink)
-                .frame(width: 44, height: 44).contentShape(Rectangle())
+            RoundSymbol(systemImage: "arrow.up.arrow.down")
         }
         .accessibilityLabel(T("closet.tools"))
     }
@@ -133,13 +159,23 @@ struct ClosetView: View {
                     .accessibilityAddTraits(item == filter ? .isSelected : [])
                 }
             }
-            .padding(.horizontal, 24)
+            .padding(.leading, 24).padding(.trailing, 44)
         }
-        .padding(.vertical, 4)
+        // Läuft rechts weich aus, damit klar ist, dass es weitergeht.
+        .mask {
+            HStack(spacing: 0) {
+                Color.black
+                LinearGradient(colors: [.black, .clear], startPoint: .leading, endPoint: .trailing).frame(width: 44)
+            }
+        }
     }
 }
 
 enum ClosetGrid {
+    static func equal(_ count: Int, spacing: CGFloat) -> [GridItem] {
+        Array(repeating: GridItem(.flexible(), spacing: spacing, alignment: .top), count: count)
+    }
+
     /// Drei Spalten, bei sehr großer Schrift eine, damit kein Name zerbricht.
     static func columns(_ size: DynamicTypeSize) -> [GridItem] {
         let count = size >= .accessibility3 ? 1 : (size >= .xxxLarge ? 2 : 3)
@@ -147,7 +183,32 @@ enum ClosetGrid {
     }
 }
 
-/// Ein Teil im Raster: Bild und Name.
+/// Ein Teil im Schrank: Bild, Name, wie oft getragen, darunter für jedes Mal ein Stich.
+struct ClosetItem: View {
+    let garment: Garment
+    let height: CGFloat
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            GarmentPiece(garment: garment).frame(maxWidth: .infinity).frame(height: height, alignment: .bottom)
+            Text(garment.name).font(.subheadline.weight(.semibold)).foregroundStyle(Tone.ink)
+                .lineLimit(2).multilineTextAlignment(.leading).padding(.top, 8)
+            if garment.needsCheck {
+                Text(T("unsure.badge")).font(Face.small).foregroundStyle(Tone.warn).fixedSize(horizontal: false, vertical: true)
+            }
+            Text(garment.wearCount == 0 ? T("detail.never") : T("closet.times", garment.wearCount))
+                .font(Face.small).foregroundStyle(Tone.muted).fixedSize(horizontal: false, vertical: true)
+            StitchField(count: garment.wearCount).padding(.top, 7)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel([garment.name, garment.needsCheck ? T("unsure.badge") : nil,
+                             garment.wearCount == 0 ? T("detail.never") : T("worn.times", garment.wearCount)].compactMap { $0 }.joined(separator: ", "))
+    }
+}
+
+/// Ein Teil in einer Auswahl: Bild und Name.
 struct ClosetCell: View {
     let garment: Garment
     var selected = false
@@ -157,7 +218,7 @@ struct ClosetCell: View {
             GarmentTile(garment: garment, selected: selected).aspectRatio(0.8, contentMode: .fit)
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 if garment.needsCheck { Image(systemName: "questionmark.circle").foregroundStyle(Tone.warn).accessibilityHidden(true) }
-                Text(garment.name).foregroundStyle(Tone.ink).lineLimit(1)
+                Text(garment.name).foregroundStyle(Tone.ink).lineLimit(2).multilineTextAlignment(.leading)
             }
             .font(Face.small).padding(.horizontal, 2)
         }
@@ -196,6 +257,9 @@ struct GarmentDetailView: View {
                 TextField(T("detail.name"), text: $garment.name, axis: .vertical)
                     .font(Face.title).foregroundStyle(Tone.ink).padding(.top, 8)
                 Text(costLine).font(Face.body).foregroundStyle(Tone.muted).fixedSize(horizontal: false, vertical: true).padding(.top, 6)
+                if garment.wearCount > 0 {
+                    StitchField(count: garment.wearCount, pitch: 11.5, row: 13, width: 3).padding(.top, 12).accessibilityHidden(true)
+                }
                 wearButton.padding(.top, 18)
                 if garment.needsCheck { check.padding(.top, 20) }
                 fields.padding(.top, 24)
@@ -204,7 +268,7 @@ struct GarmentDetailView: View {
             .padding(.horizontal, 24).padding(.bottom, 32)
         }
         .scrollDismissesKeyboard(.interactively)
-        .page()
+        .pageGround()
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -242,27 +306,40 @@ struct GarmentDetailView: View {
     // MARK: Bild
 
     private var picture: some View {
-        ZStack {
-            GarmentPiece(garment: garment).frame(maxWidth: .infinity).frame(height: 280).opacity(cutting ? 0.3 : 1)
-            if cutting { ProgressView() }
+        VStack(spacing: 14) {
+            ZStack {
+                GarmentPiece(garment: garment).frame(maxWidth: .infinity).frame(height: garment.photo == nil ? 210 : 280).opacity(cutting ? 0.3 : 1)
+                if cutting { ProgressView() }
+            }
+            .overlay(alignment: .bottomTrailing) {
+                if garment.photo != nil {
+                    photoMenu { RoundSymbol(systemImage: "camera") }.accessibilityLabel(T("detail.photo.change"))
+                }
+            }
+            if garment.photo == nil {
+                photoMenu {
+                    Text(T("detail.photo.make")).font(Face.strong).foregroundStyle(Tone.ink).multilineTextAlignment(.center)
+                        .padding(.horizontal, 24).padding(.vertical, 10).frame(minHeight: 48)
+                        .background(Tone.soft, in: Capsule()).contentShape(Capsule())
+                }
+            }
         }
         .padding(.vertical, 12)
-        .overlay(alignment: .bottomTrailing) {
-            Menu {
-                if UIImagePickerController.isSourceTypeAvailable(.camera) {
-                    Button { showCamera = true } label: { Label(T("detail.photo.camera"), systemImage: "camera") }
-                }
-                Button { showLibrary = true } label: { Label(T("detail.photo.library"), systemImage: "photo") }
-                if garment.photo != nil {
-                    Button(role: .destructive) { garment.photo = nil } label: { Label(T("detail.photo.remove"), systemImage: "trash") }
-                }
-            } label: {
-                Image(systemName: "camera").font(.system(size: 18, weight: .medium)).foregroundStyle(Tone.ink)
-                    .frame(width: 48, height: 48).background(Tone.soft, in: Circle())
+    }
+
+    private func photoMenu<Knob: View>(@ViewBuilder _ knob: () -> Knob) -> some View {
+        Menu {
+            if UIImagePickerController.isSourceTypeAvailable(.camera) {
+                Button { showCamera = true } label: { Label(T("detail.photo.camera"), systemImage: "camera") }
             }
-            .disabled(cutting)
-            .accessibilityLabel(garment.photo == nil ? T("detail.photo.add") : T("detail.photo.change"))
+            Button { showLibrary = true } label: { Label(T("detail.photo.library"), systemImage: "photo") }
+            if garment.photo != nil {
+                Button(role: .destructive) { garment.photo = nil } label: { Label(T("detail.photo.remove"), systemImage: "trash") }
+            }
+        } label: {
+            knob()
         }
+        .disabled(cutting)
     }
 
     private func setPhoto(_ image: UIImage) async {
@@ -277,7 +354,7 @@ struct GarmentDetailView: View {
     // MARK: Tragen
 
     private var costLine: String {
-        let worn = garment.wearCount == 0 ? T("detail.never") : T("detail.worn", garment.wearCount)
+        let worn = garment.wearCount == 0 ? T("detail.never") : T("worn.times", garment.wearCount)
         guard let cost = garment.costPerWear, garment.wearCount > 0 else { return worn }
         return worn + ", " + T("detail.cost", cost.money)
     }
@@ -321,7 +398,7 @@ struct GarmentDetailView: View {
             PriceRow(text: $priceText)
                 .onChange(of: priceText) { _, text in garment.price = WearMath.parsePrice(text) }
             Stepper(value: $garment.wearCount, in: 0...9999) {
-                Text(T("detail.wears", garment.wearCount)).font(Face.body).foregroundStyle(Tone.ink)
+                Text(T("worn.times", garment.wearCount)).font(Face.body).foregroundStyle(Tone.ink)
             }
             .padding(.vertical, 10).overlay(alignment: .bottom) { Hairline() }
             Text(costHint).font(Face.small).foregroundStyle(Tone.muted).fixedSize(horizontal: false, vertical: true).padding(.top, 12)
@@ -384,16 +461,29 @@ struct GarmentFields: View {
     @Binding var warmth: Warmth
     @Binding var formality: Int
     @Binding var occasions: Set<Occasion>
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @FocusState private var editsColor: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             pick(T("detail.category"), selection: $category, options: GarmentCategory.allCases) { $0.title }
             VStack(alignment: .leading, spacing: 10) {
-                HStack(alignment: .firstTextBaseline) {
+                // Punkt und Stift zeigen, dass das Wort die Farbe meint und sich ändern lässt.
+                let big = typeSize.isAccessibilitySize
+                let line = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
+                line {
                     Text(T("detail.color")).font(Face.body).foregroundStyle(Tone.ink)
-                    Spacer(minLength: 12)
-                    TextField(T("detail.color"), text: $colorName).font(Face.body).foregroundStyle(Tone.muted)
-                        .multilineTextAlignment(.trailing)
+                    if !big { Spacer(minLength: 12) }
+                    HStack(spacing: 8) {
+                        ColorDot(hex: colorHex)
+                        TextField(T("detail.color"), text: $colorName).font(Face.body).foregroundStyle(Tone.muted)
+                            .fixedSize(horizontal: !big, vertical: false).focused($editsColor)
+                        Button { editsColor = true } label: {
+                            Image(systemName: "pencil").font(.body.weight(.medium)).foregroundStyle(Tone.muted)
+                                .frame(width: 32, height: 44).contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain).accessibilityHidden(true)
+                    }
                 }
                 ShadeLine(hex: colorHex) { shade in
                     colorHex = shade.hex
@@ -497,7 +587,7 @@ struct ShadeLine: View {
     }
 }
 
-/// Teil ohne Foto eintragen: Es erscheint sofort als gezeichneter Umriss in der gewählten Farbe.
+/// Teil ohne Foto eintragen: Es erscheint sofort als feiner Umriss mit der gewählten Farbe als Punkt.
 struct ManualGarmentView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
@@ -546,7 +636,7 @@ struct ManualGarmentView: View {
                 Button(T("manual.save"), action: save).buttonStyle(.ink)
                     .padding(.horizontal, 24).padding(.vertical, 10).background(Tone.page)
             }
-            .page()
+            .pageGround()
             .navigationTitle(T("add.manual"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } } }
@@ -597,10 +687,10 @@ struct StarterPicker: View {
             if on { chosen.remove(piece) } else { chosen.insert(piece) }
         } label: {
             VStack(alignment: .leading, spacing: 6) {
-                GarmentFigure(cut: cut, hex: piece.hex).padding(16)
+                GarmentFigure(cut: cut, hex: piece.hex).padding(14)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(Tone.soft, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                    .overlay { RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Tone.ink, lineWidth: on ? 2.5 : 0) }
+                    .contentShape(Rectangle())
+                    .overlay { RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(on ? Tone.ink : Tone.line, lineWidth: on ? 2.5 : 1) }
                     .overlay(alignment: .topTrailing) {
                         if on {
                             Image(systemName: "checkmark.circle.fill").font(.title3).foregroundStyle(Tone.onInk, Tone.ink).padding(7)

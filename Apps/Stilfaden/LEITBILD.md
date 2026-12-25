@@ -1,0 +1,23 @@
+# Leitbild Stilfaden
+
+**Leitidee:** Was du trägst, wird festgenäht. Der rote Faden verbindet die Teile einer Kombi, ein roter Stich heißt: einmal getragen.
+Vor dem Tragen wartet die Nadel, danach hat jedes Teil einen Stich mehr. Das kann nur eine App, die den eigenen Schrank und jeden Tragetag kennt.
+
+## Was man sieht
+- **Heute:** eine Kombi, angeordnet wie am Körper, der Faden läuft durch alle Teile. Daneben Name und „Tauschen“.
+- **Getragen:** jedes Teil mit seiner Naht, der neue Stich steht kräftig am Ende.
+- **Vor dem Kauf:** das Teil aus dem Laden, von dem Fäden zu den Kombis mit den eigenen Sachen führen.
+- **Bilanz:** der Monat als Faden, an jedem eingetragenen Tag hängt die getragene Kombi.
+- **Ich:** alle Stiche zusammen.
+
+## Farbe
+Weiß und Tinte `#1A1A1A` tragen die App, dunkel `#0E0E10`. Rot (`#C81F22` mit Glanz `#F0504A`, dunkel `#E03A38` und `#FF7A70`) gehört nur
+Faden und Stich. Bunt sind allein die Kleidungsstücke.
+
+## Verbote
+- Kein Rot für Knöpfe, Texte oder Flächen; Löschen und Warnungen haben eigene Farbtöne.
+- Kein bunt gezeichnetes Teil neben echten Fotos. Ohne Foto steht nur ein feiner Umriss.
+- Keine grauen Kästen hinter Kleidung, keine Kartenstapel, Ringe, Balken oder Serien.
+- Keine Noten für das Outfit und kein Wort über Körper, Figur oder Gesicht.
+- Keine abgeschnittenen Namen.
+- Ein Stich ist immer ein echter Tragetag, nie Schmuck. Beispiele heißen „Beispiel“.

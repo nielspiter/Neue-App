@@ -16,7 +16,7 @@
         "date"
       ],
       "confidence": "sure",
-      "owned_match": "Camicia Oxford bianca"
+      "owned_match": ""
     },
     {
       "name": "Jeans chiari aderenti",
@@ -32,7 +32,7 @@
         "outdoor"
       ],
       "confidence": "sure",
-      "owned_match": "Jeans chiari aderenti"
+      "owned_match": ""
     },
     {
       "name": "Bracciale sottile",
@@ -61,7 +61,7 @@
     "coherence_why": "Le maniche arrotolate stanno bene con i jeans e la camicia mantiene l’insieme curato.",
     "occasion_why": "Ideale per tutti i giorni e il weekend; in ufficio pantaloni più scuri sarebbero più sobri.",
     "confidence": "high",
-    "summary": "Camicia bianca e jeans chiari danno un’aria fresca e pulita. Con scarpe più scure o pantaloni eleganti va bene anche in ufficio."
+    "summary": "Camicia bianca e jeans chiari danno un’aria fresca e pulita. Con pantaloni scuri va bene anche in ufficio."
   },
   "strengths": [
     "Bianco e azzurro stanno bene con quasi tutto.",
@@ -70,23 +70,14 @@
   ],
   "improvements": [
     {
-      "tip": "Per l’ufficio cambia i jeans con pantaloni eleganti.",
+      "tip": "Per l’ufficio cambia i jeans chiari con quelli scuri.",
       "swap_from": "Jeans chiari aderenti",
-      "swap_to": "Pantaloni pied-de-poule grigi"
-    },
-    {
-      "tip": "Un tocco caldo al collo dà colore a questo outfit chiaro.",
-      "swap_from": "",
-      "swap_to": "Sciarpa senape"
+      "swap_to": "Jeans scuri"
     }
   ],
   "pairings": [
     {
-      "owned_piece": "Pantaloni pied-de-poule grigi",
-      "idea": "Con la camicia e i mocassini marroni: curato per l’ufficio."
-    },
-    {
-      "owned_piece": "Maglione grosso color crema",
+      "owned_piece": "Maglione a maglia",
       "idea": "Sopra la camicia con il colletto fuori: caldo nei giorni freschi."
     },
     {

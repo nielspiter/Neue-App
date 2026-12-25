@@ -49,14 +49,14 @@ enum Cutout {
     }
 
     /// Verkleinert ohne Verzerren und behält durchsichtigen Grund.
-    static func shrink(_ image: UIImage, to side: CGFloat) -> UIImage {
+    static func shrink(_ image: UIImage, to side: CGFloat, opaque: Bool = false) -> UIImage {
         let longest = max(image.size.width, image.size.height)
         guard longest > 0 else { return image }
         let factor = min(side / longest, 1)
         let size = CGSize(width: max(image.size.width * factor, 1), height: max(image.size.height * factor, 1))
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
-        format.opaque = false
+        format.opaque = opaque
         return UIGraphicsImageRenderer(size: size, format: format).image { _ in image.draw(in: CGRect(origin: .zero, size: size)) }
     }
 }

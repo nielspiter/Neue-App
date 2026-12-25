@@ -12,11 +12,11 @@ Fehlkäufe machen wollen.
 | Proxy-ID | `outfit` (`proxy/src/recipes/outfit.ts`) |
 | Abos | `stilfaden.premium.yearly` (Vorschlag 29,99 €, 7 Tage gratis), `stilfaden.premium.monthly` (5,99 €); kein Wochenabo |
 | Gratis | 3 Checks (Outfit oder Einzelteil) |
-| Aufbau | iPhone-Leiste mit vier Seiten (Heute, Schrank, Bilanz, Profil), Aufnahme über das Plus oben, Fragebogen mit Balken und Zeilen-Antworten, ruhige Bezahlseite erst nach den Gratis-Checks |
-| Farben | Weiß, Tinte `#1A1A1A` für Knöpfe und Text; Rot `#D92B2B` nur für den Faden |
+| Aufbau | iPhone-Leiste mit vier Seiten (Heute, Schrank, Bilanz, Ich), Aufnahme über das Plus oben, Begrüßung mit Kombi am Faden, Fragebogen mit Balken und Zeilen-Antworten, eigene Bezahlseite erst nach den Gratis-Checks |
+| Farben | Weiß, Tinte `#1A1A1A` für Knöpfe und Text; Rot `#C81F22` nur für Faden und Stich (`LEITBILD.md`) |
 | Schrift | Systemschrift, keine Serifen |
-| Bildsprache | Die eigenen Kleidungsstücke, freigestellt auf Weiß; ohne Foto ein gezeichneter Schnitt in der Farbe des Teils. Der rote Faden wird mit jedem Tragen länger |
-| Sprachen | DE, EN, FR, ES, IT, PT, NL, PL; umschaltbar unter Profil |
+| Bildsprache | Die eigenen Kleidungsstücke, freigestellt auf Weiß und angeordnet wie am Körper; ohne Foto nur ein feiner Umriss. Jedes Tragen ist ein roter Stich |
+| Sprachen | DE, EN, FR, ES, IT, PT, NL, PL; umschaltbar unter Ich |
 
 Werkzeuge: `tools/texte.txt` (alle Texte) und `tools/beispiel.json` (Beispiel-Ergebnis) von Hand ändern, dann
 `python3 tools/texte.py`. App-Symbol: `python3 tools/icon.py`.
@@ -55,8 +55,26 @@ Behalten und Tragen, nicht beim Verkaufen.
 - Name und Anschrift in `docs/stilfaden/privacy.html` und Support-Adresse in `support.html` eintragen (Niels).
 - Vermittler neu veröffentlichen, sonst antwortet die KI auf Niederländisch und Polnisch womöglich in einer anderen Sprache.
 - Stand 25.12.2026 noch nie übersetzt: Bau, Tests und Fotos in der CI stehen aus.
-- Beispiel-Schrank für Bildschirmfotos: Teile mit freien, freigestellten Fotos in `Resources/Demo/`, der Rest als gezeichneter Schnitt; Herkunft in `qa/beispielfotos/Stilfaden/LIZENZEN.md`.
+- Beispiel-Schrank für Bildschirmfotos (nur Testfassung): sieben Teile aus `Resources/Demo/`; Herkunft in `BILDNACHWEISE.md`.
 - Später möglich: Wetter automatisch über WeatherKit.
+
+## Fotos vor dem Store
+Diese Bilder sind gerechnet und sollen echten Fotos weichen (ausgebreitet, von vorn, ganz im Bild, heller Grund, ohne Marke, ab 1.500 px, freie Lizenz):
+1. Ringelshirt (Einstieg, Heute), am wichtigsten
+2. heller Strickpullover
+3. gelbes Kleid (Bezahlseite)
+4. dunkle Mütze
+5. schwarze Tasche
+
+Besser neu fotografieren: Jeans und braune Lederschuhe, sie sind aus getragenen Fotos ergänzt. Danach nur die Dateien in `Resources/Demo` ersetzen.
+
+## Startargumente für Bildschirmfotos
+`-seedDemo YES` legt den Beispiel-Schrank neu an und ersetzt alles Vorhandene; `-seedWorn YES` trägt dazu die Kombi von heute ein.
+`-shotOpen` kennt `worn`, `swap`, `day`, `week`, `trip`, `piece`, `manual`, `build`, `series` und unter „Ich“ `reminder`, `premium`, `backup`,
+`privacy`, `help`. `-shotStage 0` zeigt die Begrüßung, mit `-shotQuestion 0` die erste Frage. `-showPaywall YES` zeigt ohne Preise von Apple Beispielpreise.
+
+## Haken im Kern
+`paywallPage` (`Theme.swift`): Eine App kann ihre eigene Bezahlseite liefern; ohne Angabe bleibt die des Kerns. Test: `PaywallPageTests`.
 
 ## Wünsche an den Kern
 - Soll-Konzept und Punktzahl: `SOLL.md`.

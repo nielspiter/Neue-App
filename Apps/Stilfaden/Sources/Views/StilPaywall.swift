@@ -1,0 +1,404 @@
+import StoreKit
+import SwiftUI
+import PhotoCore
+
+/// Ein Abo, wie es die Bezahlseite zeigt. Preise kommen immer von Apple.
+struct PlanLine: Identifiable, Equatable {
+    let id: String
+    let isYearly: Bool
+    let price: String
+    /// Preis je Monat beim Jahresabo.
+    let perMonth: String?
+    let trialDays: Int
+
+    var name: String { isYearly ? T("paywall.year") : T("paywall.month") }
+    var priceText: String { isYearly ? T("paywall.perYear", price) : T("paywall.perMonth", price) }
+
+    /// Aufschrift des Knopfs: genau das, was beim Antippen beginnt.
+    var action: String {
+        if trialDays > 0 { return T("paywall.cta.trial", trialDays) }
+        return isYearly ? T("paywall.cta.year") : T("paywall.cta.month")
+    }
+
+    /// Erster Abbuchungstag, Betrag, Verlängerung, Kündigung. Ohne Gratis-Tage gilt der Betrag ab heute.
+    func terms(now: Date) -> String {
+        guard trialDays > 0 else { return T("paywall.terms.today", priceText) + " " + T("paywall.renew") }
+        let charge = Calendar.current.date(byAdding: .day, value: trialDays, to: now) ?? now
+        let day = charge.formatted(.dateTime.day().month(.wide).year().locale(AppLang.locale))
+        return T("paywall.terms.trial", day, priceText) + " " + T("paywall.renew")
+    }
+}
+
+/// Bezahlseite der App: das Teil aus dem Laden am Faden mit einem Kleid von zu Hause, beide Abos mit vollem Preis, ein Knopf
+/// und die erste Abbuchung mit Tag und Betrag. Ohne Antwort von Apple steht kein Preis da.
+struct StilPaywall: View {
+    let onClose: () -> Void
+    @Environment(CoreServices.self) private var core
+    @Environment(\.openURL) private var openURL
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var selectedID: String?
+    @State private var isBuying = false
+    @State private var isRestoring = false
+    @State private var notice: PurchaseNotice?
+    @State private var promise: Reminders.Promise = .none
+
+    private var big: Bool { typeSize.isAccessibilitySize }
+
+    /// Nur für Bildschirmfotos (Testfassung mit `-showPaywall YES`), wenn Apple keine oder fremde Preise liefert.
+    private var isSample: Bool {
+        #if DEBUG
+        guard UserDefaults.standard.bool(forKey: "showPaywall") else { return false }
+        let products = core.purchases.products
+        return products.isEmpty || products.contains { $0.priceFormatStyle.currencyCode != "EUR" }
+        #else
+        return false
+        #endif
+    }
+
+    private static func sample(_ value: Double) -> String { value.formatted(.currency(code: "EUR").locale(AppLang.locale)) }
+
+    private var offers: [PlanLine] {
+        let purchases = core.purchases
+        if isSample {
+            let config = purchases.config
+            return [
+                PlanLine(id: config.yearlyID, isYearly: true, price: Self.sample(config.sampleYearlyPrice),
+                         perMonth: Self.sample(config.sampleYearlyPrice / 12), trialDays: config.trialDays),
+                PlanLine(id: config.monthlyID ?? "monthly", isYearly: false, price: Self.sample(config.sampleMonthlyPrice), perMonth: nil,
+                         trialDays: 0)
+            ]
+        }
+        var list: [PlanLine] = []
+        if let yearly = purchases.yearly {
+            list.append(PlanLine(id: yearly.id, isYearly: true, price: yearly.displayPrice,
+                                 perMonth: (yearly.price / 12).formatted(yearly.priceFormatStyle), trialDays: purchases.trialDays(for: yearly)))
+        }
+        if let monthly = purchases.monthly {
+            list.append(PlanLine(id: monthly.id, isYearly: false, price: monthly.displayPrice, perMonth: nil,
+                                 trialDays: purchases.trialDays(for: monthly)))
+        }
+        return list
+    }
+
+    private var selected: PlanLine? { offers.first { $0.id == selectedID } ?? offers.first }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                if big { bigPage } else { standardPage }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 24).padding(.top, 3).padding(.bottom, 8)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .pageGround()
+        .underClock()
+        .task {
+            await core.purchases.loadProducts()
+            promise = await Reminders.promise()
+        }
+        .onChange(of: core.purchases.hasAccess) { _, active in
+            if active { onClose() }
+        }
+        .purchaseNotice($notice)
+    }
+
+    // MARK: Aufbau
+
+    @ViewBuilder
+    private var standardPage: some View {
+        HStack(alignment: .top, spacing: 12) {
+            headline
+            Spacer(minLength: 0)
+            closeButton
+        }
+        ShopAndHome().padding(.top, 12)
+        example.padding(.top, 14)
+        plans.padding(.top, 14)
+        buyButton.padding(.top, 10)
+        finePrint.padding(.top, 10)
+        HStack(spacing: 8) {
+            restoreLink
+            Spacer(minLength: 0)
+            termsLink
+            Spacer(minLength: 0)
+            privacyLink
+        }
+        .padding(.top, 2)
+    }
+
+    /// Größte Schrift: Preise und Knopf zuerst, das Bild darunter.
+    @ViewBuilder
+    private var bigPage: some View {
+        HStack { Spacer(); closeButton }
+        headline
+        plans.padding(.top, 12)
+        buyButton.padding(.top, 16)
+        finePrint.padding(.top, 14)
+        ShopAndHome().padding(.top, 24)
+        example.padding(.top, 14)
+        VStack(alignment: .leading, spacing: 0) {
+            restoreLink
+            termsLink
+            privacyLink
+        }
+        .padding(.top, 12)
+    }
+
+    private var headline: some View {
+        Text(T("paywall.headline")).font(.system(big ? .title2 : .title, weight: .semibold)).tracking(-0.6).foregroundStyle(Tone.ink)
+            .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
+    }
+
+    private var closeButton: some View {
+        Button(action: onClose) { RoundSymbol(systemImage: "xmark") }
+            .buttonStyle(.plain)
+            .accessibilityLabel(T("common.close"))
+            .accessibilityIdentifier("paywall.close")
+    }
+
+    private var example: some View {
+        Text(T("paywall.example", 3)).font(big ? .body : .subheadline).foregroundStyle(Tone.ink)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    // MARK: Abos
+
+    @ViewBuilder
+    private var plans: some View {
+        if offers.isEmpty {
+            if core.purchases.isLoading {
+                ProgressView().frame(maxWidth: .infinity, minHeight: 116)
+            } else {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text(CoreText.current("paywall.unavailable")).font(Face.body).foregroundStyle(Tone.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Button { Task { await core.purchases.reloadProducts() } } label: { Text(CoreText.current("common.retry")) }
+                        .buttonStyle(.quietInk)
+                    if core.purchases.canUseDeveloperUnlock {
+                        Button { core.purchases.setDeveloperUnlock(true) } label: { Text(CoreText.current("paywall.devUnlock")) }
+                            .buttonStyle(TextButtonStyle(ink: Tone.muted))
+                    }
+                }
+            }
+        } else {
+            VStack(spacing: 0) {
+                ForEach(offers) { offer in
+                    Hairline()
+                    row(offer)
+                }
+            }
+        }
+    }
+
+    /// Ein Abo als Zeile: Ring, Name, rechts der volle Preis; bei großer Schrift alles untereinander.
+    private func row(_ offer: PlanLine) -> some View {
+        let isOn = offer.id == selected?.id
+        return Button {
+            Haptics.tick()
+            selectedID = offer.id
+        } label: {
+            HStack(alignment: .top, spacing: 14) {
+                Circle().strokeBorder(isOn ? Tone.ink : Tone.muted, lineWidth: isOn ? 7 : 1.5)
+                    .frame(width: 22, height: 22).padding(.top, big ? 10 : 0).accessibilityHidden(true)
+                if big {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(offer.name).fontWeight(.semibold)
+                        Text(offer.priceText)
+                        notes(offer)
+                    }
+                    Spacer(minLength: 0)
+                } else {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(offer.name).fontWeight(isOn ? .semibold : .regular)
+                        if offer.trialDays > 0 { note(T("paywall.trial", offer.trialDays)) }
+                    }
+                    Spacer(minLength: 0)
+                    VStack(alignment: .trailing, spacing: 2) {
+                        Text(offer.priceText).fontWeight(isOn ? .semibold : .regular)
+                        if let perMonth = offer.perMonth { note(T("paywall.perMonth", perMonth)) }
+                    }
+                    .multilineTextAlignment(.trailing)
+                }
+            }
+            .font(Face.body)
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .foregroundStyle(Tone.ink)
+            .padding(.vertical, 11)
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
+    }
+
+    private func note(_ text: String) -> some View { Text(text).font(big ? .body : .subheadline).foregroundStyle(Tone.muted) }
+
+    @ViewBuilder
+    private func notes(_ offer: PlanLine) -> some View {
+        if let perMonth = offer.perMonth { note(T("paywall.perMonth", perMonth)) }
+        if offer.trialDays > 0 { note(T("paywall.trial", offer.trialDays)) }
+    }
+
+    @ViewBuilder
+    private var buyButton: some View {
+        if let offer = selected {
+            Button { buy(offer) } label: {
+                if isBuying { ProgressView().tint(Tone.ink) } else { Text(offer.action) }
+            }
+            .buttonStyle(.ink)
+            .disabled(isBuying)
+            .accessibilityIdentifier("paywall.buy")
+        }
+    }
+
+    // MARK: Kleingedrucktes
+
+    @ViewBuilder
+    private var finePrint: some View {
+        if let offer = selected {
+            Text([offer.terms(now: CoreClock.now), reminderNote(offer), T("paywall.free")].compactMap { $0 }.joined(separator: " "))
+                .font(big ? .body : .footnote).foregroundStyle(Tone.muted)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    /// Eine Erinnerung wird nur versprochen, wenn sie sicher kommt; der Tag ist der, an dem sie geplant wird.
+    private func reminderNote(_ offer: PlanLine) -> String? {
+        guard offer.trialDays > 1, case .sure = promise else { return nil }
+        return T("paywall.reminder", Reminders.trialReminderDay(trialDays: offer.trialDays))
+    }
+
+    private var restoreLink: some View { link(T("paywall.restore")) { restore() } }
+    private var termsLink: some View { link(T("paywall.legal")) { openURL(core.config.legal.terms) } }
+    private var privacyLink: some View { link(T("me.section.privacy")) { openURL(core.config.legal.privacy) } }
+
+    private func link(_ title: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title).font(big ? .body : .footnote.weight(.semibold)).foregroundStyle(Tone.ink)
+                .lineLimit(1).minimumScaleFactor(0.7)
+                .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(isRestoring)
+    }
+
+    // MARK: Kauf
+
+    private func restore() {
+        guard !isRestoring else { return }
+        isRestoring = true
+        Task { @MainActor in
+            let outcome = await core.purchases.restorePurchases()
+            isRestoring = false
+            notice = PurchaseNotice.restored(outcome)
+        }
+    }
+
+    private func buy(_ offer: PlanLine) {
+        // Beispielpreise (nur Bildschirmfotos) lassen sich nicht kaufen.
+        guard !isSample, let product = core.purchases.products.first(where: { $0.id == offer.id }) else { return }
+        isBuying = true
+        Task { @MainActor in
+            defer { isBuying = false }
+            do {
+                switch try await core.purchases.purchase(product) {
+                case .active:
+                    Haptics.success()
+                    if offer.trialDays > 1, await Reminders.requestPermission() {
+                        await Reminders.scheduleOnce(id: "core.trial", afterDays: Reminders.trialReminderDay(trialDays: offer.trialDays), hour: 10,
+                                                     title: core.config.displayName, body: CoreText.current("trial.notification"))
+                    }
+                    onClose()
+                case .pending:
+                    notice = PurchaseNotice(title: CoreText.current("paywall.pending.title"), message: CoreText.current("paywall.pending.message"))
+                case .cancelled:
+                    break
+                }
+            } catch {
+                notice = PurchaseNotice(title: CoreText.current("paywall.error.title"), message: error.localizedDescription)
+            }
+        }
+    }
+}
+
+/// Rückmeldung zu Kauf und Wiederherstellen.
+struct PurchaseNotice: Equatable {
+    let title: String
+    let message: String
+
+    /// `nil` = nichts zu sagen: gefunden oder mit Absicht abgebrochen.
+    static func restored(_ outcome: Purchases.RestoreOutcome) -> PurchaseNotice? {
+        switch outcome {
+        case .restored, .cancelled:
+            return nil
+        case .notFound:
+            return PurchaseNotice(title: CoreText.current("paywall.restore.none.title"), message: CoreText.current("paywall.restore.none.message"))
+        case .unreachable:
+            return PurchaseNotice(title: CoreText.current("paywall.error.title"), message: CoreText.current("paywall.restore.unreachable"))
+        }
+    }
+}
+
+extension View {
+    func purchaseNotice(_ notice: Binding<PurchaseNotice?>) -> some View {
+        alert(notice.wrappedValue?.title ?? "", isPresented: Binding(get: { notice.wrappedValue != nil }, set: { if !$0 { notice.wrappedValue = nil } }),
+              presenting: notice.wrappedValue) { _ in
+            Button(T("common.close"), role: .cancel) {}
+        } message: { Text($0.message) }
+    }
+}
+
+/// Beispiel: links die Schuhe aus dem Laden, rechts das Kleid von zu Hause, dazwischen der Faden.
+private struct ShopAndHome: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            GeometryReader { geo in
+                let w = geo.size.width
+                ZStack(alignment: .topLeading) {
+                    Twine(line: ThreadPath(line: Self.thread(in: w)), width: 3.4)
+                    picture("teil-lederschuhe").frame(width: 208, height: 96).offset(x: -4, y: 80)
+                    picture("teil-kleid").frame(width: 98, height: 198).offset(x: w * 0.66, y: 0)
+                }
+            }
+            .frame(height: 214)
+            if typeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 12) { shop; home }
+            } else {
+                HStack(alignment: .top, spacing: 12) {
+                    shop.frame(maxWidth: .infinity, alignment: .leading)
+                    home.frame(width: 133, alignment: .leading)
+                }
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private var shop: some View { caption(T("paywall.shop"), T("paywall.shop.sub")) }
+    private var home: some View { caption(T("paywall.home"), T("paywall.home.sub")) }
+
+    private func caption(_ title: String, _ sub: String) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(Tone.ink)
+            Text(sub).font(.subheadline).foregroundStyle(Tone.muted)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    @ViewBuilder
+    private func picture(_ name: String) -> some View {
+        if let image = UIImage(named: name) { Image(uiImage: image).resizable().scaledToFit().accessibilityHidden(true) }
+    }
+
+    /// Vom Schuh unten herum zum Saum des Kleids.
+    private static func thread(in width: CGFloat) -> Path {
+        var path = Path()
+        path.move(to: CGPoint(x: 126, y: 164))
+        path.addCurve(to: CGPoint(x: width * 0.76, y: 142), control1: CGPoint(x: 166, y: 226), control2: CGPoint(x: width * 0.64, y: 214))
+        return path
+    }
+}

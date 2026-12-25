@@ -191,6 +191,7 @@ final class RundeTests: XCTestCase {
         let good = ClosetMatch.check(trousers, closet: closet)
         XCTAssertEqual(good.verdict, .worthIt)
         XCTAssertEqual(good.newOutfits, 3)
+        XCTAssertEqual(good.outfits, tops.map { [$0.id] }, "die Kombis selbst, nicht nur ihre Zahl")
         XCTAssertTrue(good.similar.isEmpty)
         let double = ClosetMatch.check(trousers, closet: closet + [piece(.bottom, "#1D1D20")])
         XCTAssertEqual(double.verdict, .similarOwned)
@@ -241,9 +242,94 @@ final class RundeTests: XCTestCase {
         XCTAssertEqual(BalanceMath.used([piece(.top, worn: 3), piece(.top, worn: 120), piece(.top, worn: nil)]), 1)
         XCTAssertEqual(try XCTUnwrap(BalanceMath.averageCost([(60, 10), (40, 10), (nil, 50), (99, 0)])), 5, accuracy: 0.001)
         XCTAssertNil(BalanceMath.averageCost([(nil, 5)]))
-        XCTAssertEqual(BalanceMath.threadLength(58, most: 58), 1)
-        XCTAssertEqual(BalanceMath.threadLength(29, most: 58), 0.5)
-        XCTAssertGreaterThan(BalanceMath.threadLength(0, most: 58), 0)
+    }
+
+    func testMonthShowsLastEntryOfADay() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC")!
+        func at(_ day: Int, _ hour: Int, month: Int = 4) -> Date {
+            calendar.date(from: DateComponents(year: 2027, month: month, day: day, hour: hour))!
+        }
+        let morning = UUID(), evening = UUID(), other = UUID()
+        let days = BalanceMath.lastOfDay([(at(3, 19), [evening]), (at(3, 8), [morning]), (at(9, 8), [other]), (at(1, 8, month: 5), [other])],
+                                         in: at(15, 12), calendar: calendar)
+        XCTAssertEqual(days, [3: [evening], 9: [other]])
+    }
+
+    func testMonthThread() {
+        // April 2027 beginnt an einem Donnerstag: drei leere Felder bei Wochenbeginn Montag.
+        let plan = MonthPlan(layout: (3, 30), worn: [1, 2, 4, 5, 20], today: 20)
+        XCTAssertEqual(plan.rows, 5)
+        XCTAssertEqual(plan.column(1), 3)
+        XCTAssertEqual(plan.row(5), 1)
+        XCTAssertTrue(plan.isStrong(after: 1))
+        XCTAssertFalse(plan.isStrong(after: 2), "danach ein freier Tag")
+        XCTAssertFalse(plan.isStrong(after: 4), "über das Wochenende bleibt er zart")
+        XCTAssertFalse(plan.isStrong(after: 20), "nach heute kommt nichts")
+        XCTAssertTrue(MonthPlan(layout: (0, 28), worn: [], today: 9).pale(column: 49, row: 82).isEmpty, "ohne Eintrag kein Faden")
+        XCTAssertEqual(MonthPlan(layout: (0, 31), worn: [2, 12], today: nil).end, 12, "vergangener Monat: bis zum letzten Eintrag")
+    }
+
+    func testStitchMath() {
+        XCTAssertEqual(StitchMath.perRow(width: 164, pitch: 8), 20)
+        XCTAssertEqual(StitchMath.perRow(width: 345, pitch: 11.5, most: 30), 30)
+        XCTAssertEqual(StitchMath.perRow(width: 0, pitch: 8), 1)
+        XCTAssertEqual(StitchMath.rows(20, perRow: 20), 1)
+        XCTAssertEqual(StitchMath.rows(21, perRow: 20), 2)
+        XCTAssertEqual(StitchMath.rows(0, perRow: 20), 0)
+        XCTAssertTrue(StitchMath.split(146, limit: 100) == (46, 100))
+        XCTAssertTrue(StitchMath.split(59, limit: 100) == (0, 59))
+        XCTAssertTrue(StitchMath.split(-3, limit: 100) == (0, 0))
+    }
+
+    /// Der Beispiel-Schrank ersetzt sich bei jedem Start selbst und passt zu den Zahlen der Entwürfe.
+    func testSeedReplacesItselfAndMatchesTheDesign() throws {
+        let box = try container()
+        let context = box.mainContext, defaults = try store("seed")
+        for _ in 0..<2 { Wardrobe.seedDemo(context: context, badges: badges(), defaults: defaults) }
+        let garments = try context.fetch(FetchDescriptor<Garment>())
+        XCTAssertEqual(garments.count, 7)
+        XCTAssertEqual(garments.reduce(0) { $0 + $1.wearCount }, 177)
+        XCTAssertTrue(garments.allSatisfy { $0.photo != nil }, "jedes Beispielteil hat sein Bild")
+        XCTAssertEqual(BalanceMath.used(garments.map(\.piece)), 5)
+        XCTAssertEqual(PlanStore.ids(for: .now, defaults: defaults).count, 3)
+        Wardrobe.seedDemo(context: context, badges: badges(), wornToday: true, defaults: defaults)
+        let after = try context.fetch(FetchDescriptor<Garment>())
+        XCTAssertEqual(after.reduce(0) { $0 + $1.wearCount }, 180)
+        XCTAssertEqual(try XCTUnwrap(BalanceMath.averageCost(after.map { ($0.price, $0.wearCount) })), 500.0 / 180, accuracy: 0.001)
+        // Vor dem Kauf: Die braunen Lederschuhe ergeben genau die drei gezeichneten Kombis.
+        let output = try JSONDecoder().decode(OutfitAnalysis.self, from: XCTUnwrap(Wardrobe.demoAnalysis()))
+        let shoes = try XCTUnwrap(DemoPurchase.shown(output)?.analysis.items.first)
+        let match = ClosetMatch.check(shoes.piece, closet: after.map(\.piece))
+        XCTAssertEqual(match.verdict, .worthIt)
+        XCTAssertEqual(match.newOutfits, 3)
+        XCTAssertEqual(match.outfits.map(\.count).sorted(), [1, 2, 2])
+    }
+
+    func testWornPageKnowsWhichPiecesGotAStitch() throws {
+        let box = try container()
+        let context = box.mainContext
+        let shirt = garment("Hemd"), jeans = garment("Jeans", .bottom)
+        context.insert(shirt)
+        context.insert(jeans)
+        Wardrobe.wear([shirt], occasion: .work, context: context, badges: badges())
+        Wardrobe.wear([shirt, jeans], occasion: .work, context: context, badges: badges())
+        let events = try context.fetch(FetchDescriptor<WearEvent>())
+        let both = try XCTUnwrap(events.first { $0.garmentIDs.count == 2 })
+        XCTAssertEqual(WornView.counted(both), [jeans.uid], "das Hemd war heute schon gezählt")
+    }
+
+    func testPaywallWording() {
+        UserDefaults.standard.set("de", forKey: AppLang.key)
+        let yearly = PlanLine(id: "y", isYearly: true, price: "29,99 €", perMonth: "2,50 €", trialDays: 7)
+        let monthly = PlanLine(id: "m", isYearly: false, price: "5,99 €", perMonth: nil, trialDays: 0)
+        XCTAssertEqual(yearly.action, "7 Tage gratis testen")
+        XCTAssertEqual(monthly.action, "Monatlich abonnieren")
+        let start = Calendar.current.date(from: DateComponents(year: 2027, month: 4, day: 23, hour: 12))!
+        XCTAssertTrue(yearly.terms(now: start).contains("30. April 2027"))
+        XCTAssertTrue(yearly.terms(now: start).contains("29,99 € pro Jahr"))
+        XCTAssertTrue(monthly.terms(now: start).contains("Ab heute: 5,99 € pro Monat"))
+        XCTAssertFalse(monthly.terms(now: start).contains("gratis"))
     }
 
     func testReminderTimeRoundTrip() {
@@ -263,14 +349,22 @@ final class RundeTests: XCTestCase {
         XCTAssertTrue(GarmentCut.parse("").isEmpty)
     }
 
-    func testStageSlots() {
-        for count in 1...StagePlan.maxPieces {
-            let slots = StagePlan.slots(count)
-            XCTAssertEqual(slots.count, count)
-            XCTAssertEqual(StagePlan.thread(slots).count, count + 2)
-            for slot in slots {
-                XCTAssertTrue(CGRect(x: 0, y: 0, width: 1, height: 1).contains(slot.frame), "\(count) Teile")
-                XCTAssertLessThanOrEqual(slot.label.maxX, 1)
+    func testStageKeepsPiecesAndLabelsInside() {
+        let field = CGRect(x: -10, y: 0, width: 227, height: StagePlan.size.height)
+        for category in GarmentCategory.allCases {
+            let frame = StagePlan.frame(category, among: [category, .outerwear])
+            XCTAssertEqual(frame == nil, StagePlan.isBeside(category), category.rawValue)
+            if let frame { XCTAssertTrue(field.contains(frame), category.rawValue) }
+        }
+        XCTAssertGreaterThan(StagePlan.depth(.bottom), StagePlan.depth(.top), "die Hose liegt über dem Hemd")
+        let sets: [[GarmentCategory]] = [[.top, .bottom, .shoes], [.dress, .shoes], [.outerwear, .top, .bottom, .shoes, .bag, .accessory], [.top]]
+        for kinds in sets {
+            let compact = StagePlan.isCompact(kinds), height: CGFloat = 500
+            let tops = StagePlan.labels(kinds, height: height)
+            XCTAssertEqual(tops.count, kinds.count)
+            for index in kinds.indices {
+                let end = tops[index] + StagePlan.block(kinds[index], compact: compact)
+                XCTAssertLessThanOrEqual(end, index + 1 < kinds.count ? tops[index + 1] + 0.01 : height + 0.01, "\(kinds)")
             }
         }
     }
@@ -328,16 +422,17 @@ final class RundeTests: XCTestCase {
             UserDefaults.standard.set(code, forKey: AppLang.key)
             let data = try XCTUnwrap(Wardrobe.demoAnalysis(), code)
             let demo = try JSONDecoder().decode(OutfitAnalysis.self, from: data)
-            XCTAssertEqual(demo.items[0].ownedMatch, T("demo.blouse"), code)
-            XCTAssertEqual(demo.items[1].ownedMatch, T("demo.lightjeans"), code)
-            XCTAssertEqual(demo.improvements[0].swapTo, T("demo.houndstooth"), code)
+            XCTAssertEqual(demo.items[0].name, T("demo.blouse"), code)
+            XCTAssertEqual(demo.items[1].name, T("demo.lightjeans"), code)
+            XCTAssertEqual(demo.improvements[0].swapTo, T("demo.darkjeans"), code)
+            XCTAssertEqual(demo.pairings.map(\.ownedPiece), [T("demo.pullover"), T("demo.sneakers")], code)
         }
     }
 
     func testCutsMatchNamesInEveryLanguage() throws {
         let expected: [(String, GarmentCategory, GarmentCut)] = [
-            ("demo.blouse", .top, .shirt), ("demo.sage", .top, .knit), ("demo.sneakers", .shoes, .sneaker),
-            ("demo.loafers", .shoes, .loafer), ("demo.scarf", .accessory, .scarf), ("demo.lightjeans", .bottom, .trousers),
+            ("demo.blouse", .top, .shirt), ("demo.pullover", .top, .knit), ("demo.sneakers", .shoes, .sneaker),
+            ("demo.leathershoes", .shoes, .loafer), ("demo.lightjeans", .bottom, .trousers),
             ("starter.white.tee", .top, .tee), ("starter.shirt", .top, .shirt), ("starter.knit", .top, .knit),
             ("starter.leather.shoes", .shoes, .loafer), ("starter.sneakers", .shoes, .sneaker)
         ]

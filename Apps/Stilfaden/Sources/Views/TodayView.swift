@@ -2,8 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Heute: eine Kombi aus dem eigenen Schrank, groß, durch den roten Faden verbunden. Wischen zeigt die nächste,
-/// Tippen auf ein Teil tauscht nur dieses.
+/// Heute: eine Kombi aus dem eigenen Schrank, groß wie angezogen, dahinter der rote Faden. Wischen zeigt die nächste,
+/// „Tauschen“ neben einem Teil wechselt nur dieses.
 struct TodayView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.scenePhase) private var phase
@@ -22,6 +22,8 @@ struct TodayView: View {
     @State private var tick = 0
     @State private var sheet: Panel?
     @State private var note: String?
+    /// Gerade eingetragen: die Seite „Heute getragen“ mit den neuen Stichen.
+    @State private var justWorn: WearEvent?
 
     let start: (StartAction) -> Void
     let openCloset: () -> Void
@@ -59,20 +61,30 @@ struct TodayView: View {
             GeometryReader { geo in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
-                        head.padding(.horizontal, 24)
                         if list.isEmpty {
-                            empty(height: geo.size.height).padding(.horizontal, 24)
+                            head.padding(.horizontal, 24)
+                            empty.padding(.horizontal, 24)
+                        } else if big {
+                            head.padding(.horizontal, 24)
+                            bigOutfit
                         } else {
-                            stage(height: max(geo.size.height - 232, 400))
-                            buttons.padding(.horizontal, 24)
-                            caption.padding(.horizontal, 24).padding(.top, 14)
+                            // Kopf und Figur füllen genau den Platz über den beiden Knöpfen.
+                            VStack(alignment: .leading, spacing: 0) {
+                                head.padding(.horizontal, 24)
+                                stage
+                            }
+                            .frame(height: max(geo.size.height, 500))
                         }
-                        more.padding(.horizontal, 24).padding(.top, 28)
+                        if !looks.isEmpty { recentLooks.padding(.horizontal, 24).padding(.top, 28) }
                     }
-                    .padding(.top, 6).padding(.bottom, 28)
+                    .padding(.bottom, looks.isEmpty && !big ? 0 : 28)
                 }
+                .scrollBounceBehavior(.basedOnSize)
             }
-            .page()
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if !list.isEmpty { buttons }
+            }
+            .pageGround()
             .underClock()
             .toolbar(.hidden, for: .navigationBar)
         }
@@ -90,6 +102,9 @@ struct TodayView: View {
             case .build: BuildOutfitView().onDisappear { tick += 1 }
             case .swap(let id): swapSheet(id)
             }
+        }
+        .fullScreenCover(item: $justWorn) { event in
+            WornView(event: event, garments: garments)
         }
     }
 
@@ -119,11 +134,21 @@ struct TodayView: View {
     // MARK: Kopf
 
     private var head: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            PageHead(title: today.formatted(.dateTime.weekday(.wide).locale(AppLang.locale)).capitalizedFirst) { PlusMenu(start: start) }
+        VStack(alignment: .leading, spacing: 0) {
+            if big {
+                // Bei größter Schrift stehen die Knöpfe über dem Wochentag, damit er nicht bricht.
+                HStack(spacing: 8) { Spacer(); headButtons }.padding(.bottom, 8)
+                weekday
+            } else {
+                HStack(alignment: .top, spacing: 8) {
+                    weekday
+                    Spacer(minLength: 0)
+                    headButtons
+                }
+            }
             Button { sheet = .day } label: {
                 HStack(spacing: 6) {
-                    Text(weather.title + " · " + occasion.title).font(Face.body)
+                    Text(weather.title + ", " + occasion.title).font(Face.body)
                     Image(systemName: "chevron.down").font(.caption.weight(.semibold)).accessibilityHidden(true)
                 }
                 .foregroundStyle(Tone.muted)
@@ -132,25 +157,54 @@ struct TodayView: View {
             }
             .buttonStyle(.plain)
             .accessibilityHint(T("day.title"))
+            .padding(.vertical, big ? 0 : -9)
+            if list.indices.contains(page) {
+                Text(note ?? captionText(list[page])).font(.subheadline).foregroundStyle(Tone.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .onChange(of: page) { _, _ in note = nil }
+            }
         }
+        .padding(.top, 3)
+    }
+
+    private var weekday: some View {
+        Text(today.formatted(.dateTime.weekday(.wide).locale(AppLang.locale)).capitalizedFirst)
+            .font(Face.hero).tracking(-0.7).foregroundStyle(Tone.ink)
+            .lineLimit(1).minimumScaleFactor(0.5)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    @ViewBuilder
+    private var headButtons: some View {
+        menu
+        PlusMenu(start: start)
     }
 
     // MARK: Kombi
 
+    private var stage: some View {
+        TabView(selection: $page) {
+            ForEach(Array(list.enumerated()), id: \.offset) { index, item in
+                OutfitStage(pieces: pieces(item), owned: owned, active: page == index) { sheet = .swap($0.uid) }.tag(index)
+            }
+        }
+        .tabViewStyle(.page(indexDisplayMode: .never))
+    }
+
+    /// Wie viele Teile jeder Art im Schrank sind: Ist es das einzige, gibt es nichts zu tauschen.
+    private var owned: [GarmentCategory: Int] {
+        garments.reduce(into: [:]) { counts, garment in counts[garment.category, default: 0] += 1 }
+    }
+
+    /// Größte Schrift: die Teile nebeneinander, darunter jeder Name mit „Tauschen“.
     @ViewBuilder
-    private func stage(height: CGFloat) -> some View {
-        if big {
-            if list.indices.contains(page) {
-                OutfitList(pieces: pieces(list[page])) { sheet = .swap($0.uid) }.padding(.horizontal, 24).padding(.bottom, 20)
+    private var bigOutfit: some View {
+        if list.indices.contains(page) {
+            OutfitRow(pieces: pieces(list[page]), owned: owned) { sheet = .swap($0.uid) }
+            if list.count > 1 {
+                Button(T("today.next"), action: next).buttonStyle(.quietInk).padding(.horizontal, 20).padding(.top, 12)
             }
-        } else {
-            TabView(selection: $page) {
-                ForEach(Array(list.enumerated()), id: \.offset) { index, item in
-                    OutfitStage(pieces: pieces(item), active: page == index) { sheet = .swap($0.uid) }.tag(index)
-                }
-            }
-            .tabViewStyle(.page(indexDisplayMode: .never))
-            .frame(height: height)
         }
     }
 
@@ -159,17 +213,15 @@ struct TodayView: View {
     }
 
     private var buttons: some View {
-        let layout = big ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
-        return layout {
-            if list.count > 1 {
-                Button(action: next) { SquareSymbol(systemImage: "shuffle") }
-                    .buttonStyle(.plain).accessibilityLabel(T("today.next"))
+        HStack(spacing: 8) {
+            if list.count > 1 && !big {
+                Button(action: next) { Text(T("today.next")).lineLimit(2).minimumScaleFactor(0.75) }
+                    .buttonStyle(.quietInk).frame(width: 150)
             }
-            if list.indices.contains(page) {
-                wearButton(list[page])
-                menu(list[page])
-            }
+            if list.indices.contains(page) { wearButton(list[page]) }
         }
+        .padding(.horizontal, big ? 16 : 24).padding(.top, 8).padding(.bottom, 16)
+        .background(Tone.page)
     }
 
     @ViewBuilder
@@ -187,16 +239,35 @@ struct TodayView: View {
         }
     }
 
-    private func menu(_ item: OutfitSuggestion) -> some View {
+    /// Alles zur gezeigten Kombi und die Planung.
+    private var menu: some View {
+        Menu {
+            if list.indices.contains(page) { comboActions(list[page]) }
+            if garments.count >= 3 {
+                Section {
+                    Button { sheet = .week } label: { Label(T("week.title"), systemImage: "calendar") }
+                    Button { sheet = .trip } label: { Label(T("trip.title"), systemImage: "suitcase") }
+                    Button { sheet = .build } label: { Label(T("build.title"), systemImage: "square.on.square") }
+                }
+            }
+        } label: {
+            RoundSymbol(systemImage: "ellipsis")
+        }
+        .accessibilityLabel(T("today.more"))
+        .opacity(list.isEmpty && garments.count < 3 ? 0 : 1)
+        .disabled(list.isEmpty && garments.count < 3)
+    }
+
+    @ViewBuilder
+    private func comboActions(_ item: OutfitSuggestion) -> some View {
         let parts = pieces(item)
-        let isPlanned = Set(planned) == Set(item.pieces.map(\.id))
-        return Menu {
+        Section {
             Button {
                 PlanStore.set(parts.map(\.uid), for: PlanStore.tomorrow)
                 Haptics.success()
                 note = T("today.planned.tomorrow")
             } label: { Label(T("today.plan.tomorrow"), systemImage: "calendar.badge.plus") }
-            if isPlanned {
+            if Set(planned) == Set(item.pieces.map(\.id)) {
                 Button {
                     PlanStore.set([], for: today)
                     tick += 1
@@ -212,23 +283,10 @@ struct TodayView: View {
             ShareLink(item: OutfitPicture(pieces: parts), preview: SharePreview(T("today.share.title"))) {
                 Label(T("today.share"), systemImage: "square.and.arrow.up")
             }
-        } label: {
-            SquareSymbol(systemImage: "ellipsis")
-        }
-        .accessibilityLabel(T("today.more"))
-    }
-
-    /// Ein Satz, warum diese Kombi hier steht, oder was gerade passiert ist.
-    @ViewBuilder
-    private var caption: some View {
-        if list.indices.contains(page) {
-            Text(note ?? captionText(list[page])).font(Face.small).foregroundStyle(Tone.muted)
-                .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity)
-                .onChange(of: page) { _, _ in note = nil }
         }
     }
 
+    /// Ein kurzer Satz, warum diese Kombi hier steht. Offenes geht vor.
     private func captionText(_ item: OutfitSuggestion) -> String {
         let kinds = item.pieces.map(\.category)
         if let open = pieces(item).first(where: \.needsCheck) { return T("today.check.piece", open.name) }
@@ -267,6 +325,9 @@ struct TodayView: View {
         let reason = isPlanned ? WeekOccasions.occasion(on: today) ?? occasion : occasion
         Wardrobe.wear(pieces(item), occasion: reason, context: context, badges: badges)
         core.notePositiveMoment()
+        let ids = Set(item.pieces.map(\.id))
+        let all = (try? context.fetch(FetchDescriptor<WearEvent>(sortBy: [SortDescriptor(\.date, order: .reverse)]))) ?? []
+        justWorn = all.first { Set($0.garmentIDs) == ids && Calendar.current.isDate($0.date, inSameDayAs: today) }
     }
 
     private func swapSheet(_ id: UUID) -> some View {
@@ -287,24 +348,6 @@ struct TodayView: View {
 
     // MARK: Darunter
 
-    private var more: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Button { start(.checkOutfit) } label: { TapRow(title: T("add.check"), detail: checkDetail) }
-            Button { start(.buyCheck) } label: { TapRow(title: T("add.buy"), detail: T("today.buy.sub")) }
-            if garments.count >= 3 {
-                Button { sheet = .week } label: { TapRow(title: T("week.title"), detail: T("today.week.sub")) }
-                Button { sheet = .trip } label: { TapRow(title: T("trip.title"), detail: T("today.trip.sub")) }
-                Button { sheet = .build } label: { TapRow(title: T("build.title"), detail: T("today.build.sub")) }
-            }
-            if !looks.isEmpty { recentLooks.padding(.top, 28) }
-        }
-        .buttonStyle(.plain)
-    }
-
-    private var checkDetail: String {
-        core.purchases.hasAccess ? T("today.check.sub") : T("today.check.free", core.gate.freeScansLeft)
-    }
-
     private var recentLooks: some View {
         VStack(alignment: .leading, spacing: 12) {
             SectionTitle(T("today.looks"))
@@ -319,10 +362,19 @@ struct TodayView: View {
         }
     }
 
-    private func empty(height: CGFloat) -> some View {
+    private var empty: some View {
         VStack(alignment: .leading, spacing: 12) {
-            ThreadBanner(height: min(height * 0.34, 230)).padding(.vertical, 20)
-            Text(T("today.empty.title")).font(Face.title).foregroundStyle(Tone.ink)
+            // Noch nichts da: der Faden wartet in der Nadel.
+            Color.clear.frame(height: 150)
+                .overlay {
+                    ThreadLine(points: [CGPoint(x: -0.1, y: 0.7), CGPoint(x: 0.2, y: 0.42), CGPoint(x: 0.42, y: 0.72), CGPoint(x: 0.62, y: 0.55)],
+                               endsUpright: false, width: 3.4)
+                }
+                .overlay(alignment: .topLeading) {
+                    GeometryReader { geo in Needle(x: geo.size.width * 0.62, y: geo.size.height * 0.55) }
+                }
+                .accessibilityHidden(true)
+            Text(T("today.empty.title")).font(Face.title).foregroundStyle(Tone.ink).accessibilityAddTraits(.isHeader)
             Text(garments.isEmpty ? T("today.empty.body") : T("today.empty.missing")).font(Face.body).foregroundStyle(Tone.muted)
             Button(T("today.empty.pick"), action: openCloset).buttonStyle(.ink).padding(.top, 8)
             Button(T("add.photo")) { start(.addPiece) }.buttonStyle(.quietInk)
@@ -330,16 +382,21 @@ struct TodayView: View {
         .fixedSize(horizontal: false, vertical: true)
     }
 
-    /// Nur für automatische Bildschirmfotos (`-shotOpen swap|week|trip|day`).
+    /// Nur für automatische Bildschirmfotos (`-shotOpen swap|week|trip|day|worn`).
     private func openForShot() {
         switch UserDefaults.standard.string(forKey: "shotOpen") {
         case "week": sheet = .week
         case "trip": sheet = .trip
         case "day": sheet = .day
+        case "worn":
+            Task {
+                try? await Task.sleep(nanoseconds: 1_200_000_000)
+                if list.indices.contains(page) { wear(list[page]) }
+            }
         case "swap":
             Task {
                 try? await Task.sleep(nanoseconds: 1_500_000_000)
-                if let id = list.first?.pieces.first(where: { $0.category == .bottom })?.id { sheet = .swap(id) }
+                if let id = list.first?.pieces.first(where: { $0.category == .top })?.id { sheet = .swap(id) }
             }
         default: break
         }
@@ -351,103 +408,76 @@ extension String {
     var capitalizedFirst: String { self.prefix(1).uppercased() + String(self.dropFirst()) }
 }
 
-// MARK: - Kombi auf dem Faden
+// MARK: - Kombi am Faden
 
-/// Wo jedes Teil liegt und wie der Faden läuft (Anteile der Fläche).
-enum StagePlan {
-    struct Slot: Equatable {
-        let frame: CGRect
-        let label: CGRect
-        let tilt: Double
-        var trailing = false
-    }
-
-    static let maxPieces = 6
-
-    /// Plätze von oben nach unten. `wide`: das erste Teil ist breit (Oberteil, Jacke), sonst schmal (Kleid).
-    static func slots(_ count: Int) -> [Slot] {
-        func slot(_ x: Double, _ y: Double, _ w: Double, _ h: Double, _ lx: Double, _ ly: Double, _ lw: Double,
-                  tilt: Double = 0, trailing: Bool = false) -> Slot {
-            Slot(frame: CGRect(x: x, y: y, width: w, height: h), label: CGRect(x: lx, y: ly, width: lw, height: 0.08),
-                 tilt: tilt, trailing: trailing)
+/// Name eines Teils mit „Tauschen“; beim einzigen seiner Art steht stattdessen, warum es nichts zu tauschen gibt.
+enum OnlyOne {
+    static func text(_ category: GarmentCategory) -> String {
+        switch category {
+        case .top: return T("only.top")
+        case .bottom: return T("only.bottom")
+        case .dress: return T("only.dress")
+        case .outerwear: return T("only.outerwear")
+        case .shoes: return T("only.shoes")
+        case .bag: return T("only.bag")
+        case .accessory: return T("only.accessory")
         }
-        switch count {
-        case ...1: return [slot(0.17, 0.03, 0.66, 0.76, 0.3, 0.8, 0.4)]
-        case 2: return [slot(0.06, 0.01, 0.56, 0.5, 0.66, 0.1, 0.3, tilt: -4),
-                        slot(0.5, 0.43, 0.42, 0.44, 0.1, 0.6, 0.36, tilt: 3, trailing: true)]
-        case 3: return [slot(0.07, 0.01, 0.54, 0.4, 0.65, 0.06, 0.31, tilt: -4),
-                        slot(0.54, 0.24, 0.38, 0.47, 0.17, 0.46, 0.33, tilt: 3, trailing: true),
-                        slot(0.08, 0.62, 0.4, 0.25, 0.53, 0.76, 0.43, tilt: 0)]
-        case 4: return [slot(0.05, 0, 0.42, 0.4, 0.07, 0.4, 0.38, tilt: -4),
-                        slot(0.53, 0.02, 0.41, 0.3, 0.55, 0.32, 0.4, tilt: 3),
-                        slot(0.55, 0.42, 0.34, 0.4, 0.53, 0.82, 0.4, tilt: 2),
-                        slot(0.08, 0.55, 0.38, 0.22, 0.08, 0.77, 0.38, tilt: 0)]
-        case 5: return [slot(0.05, 0, 0.4, 0.34, 0.06, 0.34, 0.38, tilt: -4),
-                        slot(0.54, 0.01, 0.4, 0.26, 0.55, 0.27, 0.4, tilt: 3),
-                        slot(0.58, 0.37, 0.32, 0.3, 0.54, 0.67, 0.4, tilt: 2),
-                        slot(0.08, 0.45, 0.36, 0.17, 0.07, 0.62, 0.38, tilt: 0),
-                        slot(0.12, 0.72, 0.26, 0.14, 0.42, 0.78, 0.36, tilt: -3)]
-        default: return [slot(0.05, 0, 0.38, 0.3, 0.06, 0.3, 0.38, tilt: -4),
-                         slot(0.55, 0.01, 0.38, 0.23, 0.55, 0.24, 0.4, tilt: 3),
-                         slot(0.58, 0.34, 0.32, 0.26, 0.54, 0.6, 0.4, tilt: 2),
-                         slot(0.08, 0.4, 0.36, 0.16, 0.07, 0.56, 0.38, tilt: 0),
-                         slot(0.12, 0.67, 0.26, 0.14, 0.07, 0.81, 0.36, tilt: -3),
-                         slot(0.6, 0.7, 0.26, 0.13, 0.54, 0.83, 0.38, tilt: 3)]
-        }
-    }
-
-    /// Der Faden kommt links ins Bild, geht durch jedes Teil und endet unten, genau über der Haupttaste.
-    static func thread(_ slots: [Slot]) -> [CGPoint] {
-        guard let first = slots.first else { return [] }
-        let middles = slots.map { CGPoint(x: $0.frame.midX, y: $0.frame.midY) }
-        return [CGPoint(x: -0.02, y: min(first.frame.midY + 0.02, 0.3))] + middles + [CGPoint(x: 0.5, y: 1)]
     }
 }
 
-/// Eine Kombi: Teile ohne Kasten, verbunden durch den Faden, der in die Taste darunter läuft.
+/// Eine Kombi wie angezogen: links die Figur aus den eigenen Fotos, dahinter der Faden, rechts die Namen.
 struct OutfitStage: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let pieces: [Garment]
+    /// Teile je Art im Schrank; `nil` = nur Namen, ohne „Tauschen“ (geteiltes Bild, Kombi bauen).
+    var owned: [GarmentCategory: Int]?
     /// Nur die sichtbare Seite näht.
     var active = true
     let onTap: (Garment) -> Void
     @State private var drawn: CGFloat = 1
 
-    private struct Placed: Identifiable {
-        let garment: Garment
-        let slot: StagePlan.Slot
-        var id: UUID { garment.uid }
-    }
+    private var shown: [Garment] { Array(BodyOrder.sorted(pieces) { $0.category }.prefix(StagePlan.maxPieces)) }
 
-    private var placed: [Placed] {
-        let shown = Array(BodyOrder.sorted(pieces) { $0.category }.prefix(StagePlan.maxPieces))
-        return zip(shown, StagePlan.slots(shown.count)).map { Placed(garment: $0, slot: $1) }
+    /// Umrechnung der Figur in die Fläche.
+    private struct Scale {
+        let factor: CGFloat
+        let x: CGFloat
+        let labelX: CGFloat
+        let labelWidth: CGFloat
+
+        init(_ size: CGSize) {
+            // Rechts bleiben mindestens 118 Punkte für die Namen.
+            factor = max(min((size.height - 10) / StagePlan.size.height, (size.width - 201) / StagePlan.size.width), 0.3)
+            x = 28
+            labelX = x + StagePlan.size.width * factor + 43
+            labelWidth = max(size.width - labelX - 12, 60)
+        }
     }
 
     var body: some View {
-        let items = placed
-        let ids = items.map(\.id)
+        let items = shown
+        let kinds = items.map(\.category)
+        let ids = items.map(\.uid)
         GeometryReader { geo in
-            let w = geo.size.width, h = geo.size.height
+            let scale = Scale(geo.size)
+            let tops = StagePlan.labels(kinds, height: StagePlan.size.height * scale.factor)
             ZStack(alignment: .topLeading) {
-                ThreadLine(points: StagePlan.thread(items.map(\.slot)), drawn: drawn)
-                ForEach(items) { item in
-                    let slot = item.slot
-                    label(item.garment, slot: slot)
-                        .frame(width: slot.label.width * w, alignment: slot.trailing ? .trailing : .leading)
-                        .offset(x: slot.label.minX * w, y: slot.label.minY * h)
-                        .accessibilityHidden(true)
-                    Button { onTap(item.garment) } label: {
-                        GarmentPiece(garment: item.garment)
-                            .rotationEffect(.degrees(slot.tilt))
-                            .frame(width: slot.frame.width * w, height: slot.frame.height * h)
-                            .contentShape(Rectangle())
+                Color.clear
+                Twine(line: ThreadPath(line: StagePlan.arcs().fitted(scale.factor, x: scale.x)), width: 3.4, drawn: drawn)
+                ForEach(items, id: \.uid) { garment in
+                    if let frame = StagePlan.frame(garment.category, among: kinds)?.scaled(scale.factor) {
+                        figure(garment, frame: frame, x: scale.x)
+                            .zIndex(Double(1 + StagePlan.depth(garment.category)))
                     }
-                    .buttonStyle(.plain)
-                    .offset(x: slot.frame.minX * w, y: slot.frame.minY * h)
-                    .transition(reduceMotion ? .opacity : .scale(scale: 0.85).combined(with: .opacity))
-                    .accessibilityLabel(item.garment.name)
-                    .accessibilityHint(T("today.swap.hint"))
+                }
+                Twine(line: ThreadPath(line: StagePlan.tail().fitted(scale.factor, x: scale.x)), width: 3.4, drawn: drawn).zIndex(20)
+                Needle(x: scale.x + StagePlan.needle.x * scale.factor, y: StagePlan.needle.y * scale.factor, length: 92 * scale.factor / 0.924)
+                    .zIndex(20)
+                ForEach(Array(items.enumerated()), id: \.element.uid) { index, garment in
+                    PieceLabel(garment: garment, owned: owned, compact: StagePlan.isCompact(kinds)) { onTap(garment) }
+                        .frame(width: scale.labelWidth, alignment: .leading)
+                        .offset(x: scale.labelX, y: tops[index])
+                        .zIndex(30)
                 }
             }
             .animation(reduceMotion ? nil : .snappy(duration: 0.35), value: ids)
@@ -456,18 +486,18 @@ struct OutfitStage: View {
         .onChange(of: active) { _, now in if now { sew() } }
     }
 
-    private func label(_ garment: Garment, slot: StagePlan.Slot) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 4) {
-            Text(garment.name).lineLimit(2).minimumScaleFactor(0.85)
-                .multilineTextAlignment(slot.trailing ? .trailing : .leading)
-            if garment.needsCheck { Image(systemName: "questionmark.circle").foregroundStyle(Tone.warn) }
+    private func figure(_ garment: Garment, frame: CGRect, x: CGFloat) -> some View {
+        Button { onTap(garment) } label: {
+            GarmentPiece(garment: garment).frame(width: frame.width, height: frame.height).contentShape(Rectangle())
         }
-        .font(Face.small).foregroundStyle(Tone.muted)
-        .padding(.horizontal, 4).padding(.vertical, 2)
-        .background(Tone.page)
+        .buttonStyle(.plain)
+        .offset(x: x + frame.minX, y: frame.minY)
+        .transition(.opacity)
+        // Der Name rechts trägt dieselbe Handlung, darum liest VoiceOver das Bild nicht noch einmal vor.
+        .accessibilityHidden(true)
     }
 
-    /// Der Faden wird neu durch die Teile gezogen.
+    /// Der Faden wird neu gezogen.
     private func sew() {
         guard !reduceMotion else { return }
         drawn = 0
@@ -475,26 +505,123 @@ struct OutfitStage: View {
     }
 }
 
-/// Dieselbe Kombi als Liste, wenn sehr große Schrift keinen Platz neben den Teilen lässt.
-struct OutfitList: View {
-    let pieces: [Garment]
-    let onTap: (Garment) -> Void
+extension Path {
+    /// Weg der Figur (207 × 552) in die Fläche gerechnet.
+    func fitted(_ factor: CGFloat, x: CGFloat) -> Path {
+        applying(CGAffineTransform(a: factor, b: 0, c: 0, d: factor, tx: x, ty: 0))
+    }
+}
+
+/// Name neben der Figur, bei Tasche und Zubehör mit dem Bild darüber.
+struct PieceLabel: View {
+    let garment: Garment
+    let owned: [GarmentCategory: Int]?
+    let compact: Bool
+    let onSwap: () -> Void
+
+    private var isOnly: Bool { (owned?[garment.category] ?? 0) <= 1 }
 
     var body: some View {
-        VStack(spacing: 14) {
-            ForEach(BodyOrder.sorted(pieces) { $0.category }, id: \.uid) { garment in
-                Button { onTap(garment) } label: {
-                    VStack(alignment: .leading, spacing: 8) {
-                        GarmentTile(garment: garment).frame(height: 190)
-                        Text(garment.name).font(Face.body).foregroundStyle(Tone.ink)
-                            .fixedSize(horizontal: false, vertical: true)
+        VStack(alignment: .leading, spacing: 0) {
+            if StagePlan.isBeside(garment.category) {
+                GarmentPiece(garment: garment).frame(maxWidth: 90, alignment: .leading).frame(height: compact ? 40 : 70).padding(.bottom, 4)
+            }
+            if compact && owned != nil && !isOnly {
+                // Eng: Name und „Tauschen“ sind eine gemeinsame Taste, so bleibt Platz für zwei Zeilen Name.
+                Button(action: onSwap) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        name
+                        Text(T("today.swap")).font(Face.small).underline().foregroundStyle(Tone.muted).lineLimit(1).minimumScaleFactor(0.8)
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .topLeading).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel(spokenName + ", " + T("today.swap"))
+            } else {
+                name
+                rest
+            }
+        }
+    }
+
+    private var spokenName: String { garment.needsCheck ? garment.name + ", " + T("unsure.badge") : garment.name }
+
+    private var name: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 4) {
+            Text(garment.name).font(compact ? Face.smallStrong : .subheadline.weight(.semibold)).foregroundStyle(Tone.ink)
+                .lineLimit(2).minimumScaleFactor(0.8).multilineTextAlignment(.leading)
+            if garment.needsCheck {
+                Image(systemName: "questionmark.circle").font(.subheadline).foregroundStyle(Tone.warn)
+                    .accessibilityLabel(T("unsure.badge"))
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var rest: some View {
+        if owned != nil {
+            if isOnly {
+                Text(OnlyOne.text(garment.category)).font(compact ? Face.small : .subheadline).foregroundStyle(Tone.muted)
+                    .lineLimit(compact ? 2 : 3).minimumScaleFactor(0.7)
+            } else {
+                Button(action: onSwap) {
+                    Text(T("today.swap")).font(.subheadline.weight(.medium)).foregroundStyle(Tone.ink)
+                        .lineLimit(1).minimumScaleFactor(0.7)
+                        .padding(.horizontal, 16).frame(minHeight: 44)
+                        .background(Tone.soft, in: Capsule()).contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .padding(.top, 4)
+                .accessibilityLabel(T("today.swap") + ", " + garment.name)
                 .accessibilityHint(T("today.swap.hint"))
             }
         }
+    }
+}
+
+/// Dieselbe Kombi, wenn sehr große Schrift neben der Figur keinen Platz lässt.
+struct OutfitRow: View {
+    let pieces: [Garment]
+    let owned: [GarmentCategory: Int]
+    let onSwap: (Garment) -> Void
+
+    private var shown: [Garment] { BodyOrder.sorted(pieces) { $0.category } }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            HStack(alignment: .center, spacing: 2) {
+                ForEach(shown.prefix(StagePlan.maxPieces), id: \.uid) { garment in
+                    GarmentPiece(garment: garment).frame(maxWidth: .infinity, maxHeight: 250)
+                }
+            }
+            .frame(height: 260)
+            .padding(.horizontal, 12)
+            .background {
+                ThreadLine(points: [CGPoint(x: -0.03, y: 0.35), CGPoint(x: 0.35, y: 0.3), CGPoint(x: 0.6, y: 0.62), CGPoint(x: 1.03, y: 0.78)],
+                           endsUpright: false, width: 3.6)
+            }
+            .accessibilityHidden(true)
+            ForEach(shown, id: \.uid) { garment in
+                VStack(alignment: .leading, spacing: 10) {
+                    Text(garment.name).font(Face.body).foregroundStyle(Tone.ink).fixedSize(horizontal: false, vertical: true)
+                    if garment.needsCheck { Text(T("unsure.badge")).font(Face.body).foregroundStyle(Tone.warn) }
+                    if (owned[garment.category] ?? 0) <= 1 {
+                        Text(OnlyOne.text(garment.category)).font(Face.body).foregroundStyle(Tone.muted)
+                            .fixedSize(horizontal: false, vertical: true)
+                    } else {
+                        Button { onSwap(garment) } label: {
+                            Text(T("today.swap")).font(Face.body).foregroundStyle(Tone.ink).lineLimit(1).minimumScaleFactor(0.6)
+                                .padding(.horizontal, 24).frame(minHeight: 56)
+                                .background(Tone.soft, in: Capsule()).contentShape(Capsule())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(T("today.swap") + ", " + garment.name)
+                    }
+                }
+                .padding(.horizontal, 20)
+            }
+        }
+        .padding(.top, 12)
     }
 }
 
@@ -528,7 +655,7 @@ struct DayChoiceSheet: View {
             .buttonStyle(.plain)
             .padding(.horizontal, 24).padding(.bottom, 24)
         }
-        .page()
+        .pageGround()
         .presentationDetents([.fraction(0.62), .large])
         .presentationBackground(Tone.page)
     }
@@ -566,7 +693,7 @@ struct SwapSheet: View {
                 }
                 .padding(.horizontal, 24).padding(.vertical, 12)
             }
-            .page()
+            .pageGround()
             .navigationTitle(garment?.name ?? "")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { dismiss() } } }
@@ -586,7 +713,7 @@ struct LookTile: View {
                 if let data = look.photo, let image = UIImage(data: data) {
                     Color.clear.overlay { Image(uiImage: image).resizable().scaledToFill() }
                 } else {
-                    Tone.soft.overlay { GarmentFigure(cut: .shirt, hex: "#C9CCD1").padding(24) }
+                    Tone.page.overlay { GarmentFigure(cut: .shirt).padding(24) }
                 }
             }
             .frame(width: 108, height: 144)

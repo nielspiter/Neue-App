@@ -4,7 +4,7 @@ import StoreKit
 import UniformTypeIdentifiers
 import PhotoCore
 
-/// Ich: Stil, Erinnerung, Sprache, Abo, Sicherung, Datenschutz. Schlichte Zeilen auf einer Seite.
+/// Ich: oben alle Stiche aus dem Schrank, darunter schlichte Zeilen zu Stil, Erinnerung, Sprache, Abo und Daten.
 struct ProfileView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.openURL) private var openURL
@@ -27,29 +27,49 @@ struct ProfileView: View {
     @State private var message: String?
     @State private var blocked = false
     @State private var taps = 0
+    @State private var path: [Panel] = []
+    @State private var shotDone = false
     let onDeleted: () -> Void
 
     private var big: Bool { typeSize.isAccessibilitySize }
 
+    /// Unterseiten: Hier stehen alle ausführlichen Texte und Knöpfe.
+    private enum Panel: String, Hashable { case reminder, premium, backup, privacy, help }
+
+    private var total: Int { garments.reduce(0) { $0 + $1.wearCount } }
+
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                PageHead(title: T("tab.profile")) { EmptyView() }.padding(.bottom, 12)
-                row(T("me.style"), StyleAnswers.summary(OnboardingStore.load())) { showStyle = true }
-                reminderBlock
-                row(T("me.language"), language.isEmpty ? T("me.language.device") : AppLang.nativeName(language)) { showLanguages = true }
-                premium
-                backupBlock
-                privacy
-                helpBlock
-                version
+        NavigationStack(path: $path) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    PageHead(title: T("tab.profile")) { EmptyView() }
+                    stitches.padding(.top, 14).padding(.bottom, 12)
+                    row(T("me.style"), StyleAnswers.summary(OnboardingStore.load())) { showStyle = true }
+                    row(T("me.reminder"), reminderValue) { path = [.reminder] }
+                    row(T("me.language"), language.isEmpty ? T("me.language.device") : AppLang.nativeName(language)) { showLanguages = true }
+                    row(T("me.premium"), core.purchases.hasAccess ? T("me.premium.active") : T("today.check.free", core.gate.freeScansLeft)) {
+                        path = [.premium]
+                    }
+                    row(T("me.section.data")) { path = [.backup] }
+                    row(T("me.section.privacy")) { path = [.privacy] }
+                    row(T("me.help")) { path = [.help] }
+                    deleteRow
+                    Text(T("me.local")).font(Face.small).foregroundStyle(Tone.muted).fixedSize(horizontal: false, vertical: true).padding(.top, 4)
+                }
+                .padding(.horizontal, 24).padding(.top, 3).padding(.bottom, 28)
             }
-            .padding(.horizontal, 24).padding(.top, 6).padding(.bottom, 28)
+            // Nur für automatische Bildschirmfotos (`-shotScroll bottom`).
+            .defaultScrollAnchor(UserDefaults.standard.string(forKey: "shotScroll") == "bottom" ? .bottom : nil)
+            .pageGround()
+            .underClock()
+            .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(for: Panel.self) { panel in detail(panel) }
+            .onAppear {
+                // Nur für automatische Bildschirmfotos (`-shotOpen privacy`).
+                if path.isEmpty, !shotDone, let panel = UserDefaults.standard.string(forKey: "shotOpen").flatMap(Panel.init(rawValue:)) { path = [panel] }
+                shotDone = true
+            }
         }
-        // Nur für automatische Bildschirmfotos (`-shotScroll bottom`).
-        .defaultScrollAnchor(UserDefaults.standard.string(forKey: "shotScroll") == "bottom" ? .bottom : nil)
-        .page()
-        .underClock()
         .sheet(isPresented: $showStyle) { StyleAnswersView() }
         .manageSubscriptionsSheet(isPresented: $showManage)
         .confirmationDialog(T("me.language"), isPresented: $showLanguages, titleVisibility: .visible) {
@@ -72,11 +92,76 @@ struct ProfileView: View {
 
     // MARK: Bausteine
 
-    private func section(_ text: String) -> some View { SectionTitle(text).padding(.top, 36).padding(.bottom, 4) }
+    private func detail(_ panel: Panel) -> some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                switch panel {
+                case .reminder: reminderBlock
+                case .premium: premium
+                case .backup: backupBlock
+                case .privacy: privacy
+                case .help: helpBlock
+                }
+            }
+            .padding(.horizontal, 24).padding(.top, 12).padding(.bottom, 28)
+        }
+        .pageGround()
+        .navigationTitle(title(panel))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.visible, for: .navigationBar)
+    }
+
+    private func title(_ panel: Panel) -> String {
+        switch panel {
+        case .reminder: return T("me.reminder")
+        case .premium: return T("me.premium")
+        case .backup: return T("me.section.data")
+        case .privacy: return T("me.section.privacy")
+        case .help: return T("me.section.help")
+        }
+    }
+
+    /// Ein Stich für jedes Mal, höchstens die letzten 180, am Ende hängt der Faden in der Nadel.
+    private var stitches: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            StitchField(count: total, pitch: 11.5, row: 13, width: 3, most: 30, limit: 180).accessibilityHidden(true)
+            GeometryReader { geo in
+                Twine(line: ThreadPath(line: Self.looseEnd(in: geo.size.width)), width: 2.6)
+                Needle(x: geo.size.width - 52, y: 12, angle: 180, length: 64, width: 4)
+            }
+            .frame(height: 24)
+            Text(total == 0 ? T("me.stitches.none") : T("me.stitches", total)).font(.subheadline).foregroundStyle(Tone.muted)
+                .fixedSize(horizontal: false, vertical: true).padding(.top, 8)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Loses Fadenende rechts unter der letzten Reihe.
+    static func looseEnd(in width: CGFloat) -> Path {
+        var path = Path()
+        path.move(to: CGPoint(x: width - 4, y: -6))
+        path.addCurve(to: CGPoint(x: width - 16, y: 12), control1: CGPoint(x: width + 8, y: -8), control2: CGPoint(x: width + 6, y: 10))
+        path.addCurve(to: CGPoint(x: width - 52, y: 12), control1: CGPoint(x: width - 30, y: 15), control2: CGPoint(x: width - 42, y: 9))
+        return path
+    }
+
+    private var deleteRow: some View {
+        Button { confirmDelete = true } label: {
+            Text(T("me.delete")).font(Face.strong).foregroundStyle(Tone.danger).multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .padding(.top, 4)
+    }
+
+    private var reminderValue: String {
+        guard reminder >= 0 else { return T("me.reminder.off") }
+        return Self.time(reminder).formatted(.dateTime.hour().minute().locale(AppLang.locale))
+    }
 
     private func row(_ title: String, _ value: String = "", symbol: String = "chevron.right", action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            if big || value.count > 18 {
+            if big || value.count > 24 {
                 TapRow(title: title, detail: value, symbol: symbol)
             } else {
                 HStack(spacing: 10) {
@@ -139,7 +224,6 @@ struct ProfileView: View {
     // MARK: Abo
 
     @ViewBuilder private var premium: some View {
-        section(T("me.section.premium"))
         if core.purchases.hasAccess {
             Text(core.purchases.developerUnlock ? T("me.test.on") : T("me.premium.on")).font(Face.body).foregroundStyle(Tone.muted)
                 .fixedSize(horizontal: false, vertical: true).padding(.vertical, 6)
@@ -166,7 +250,6 @@ struct ProfileView: View {
     // MARK: Sicherung
 
     @ViewBuilder private var backupBlock: some View {
-        section(T("me.section.data"))
         Text(T("backup.footer")).font(Face.small).foregroundStyle(Tone.muted).fixedSize(horizontal: false, vertical: true).padding(.vertical, 6)
         row(T("backup.save")) { makeBackup() }
             .fileExporter(isPresented: $showExport, document: exportDoc, contentType: .json, defaultFilename: T("backup.file")) { result in
@@ -177,9 +260,9 @@ struct ProfileView: View {
     }
 
     @ViewBuilder private var helpBlock: some View {
-        section(T("me.section.help"))
         if let help = core.config.legal.support { row(T("me.help"), symbol: "arrow.up.right") { openURL(help) } }
         row(T("me.terms"), symbol: "arrow.up.right") { openURL(core.config.legal.terms) }
+        version
     }
 
     private func makeBackup() {
@@ -205,7 +288,6 @@ struct ProfileView: View {
     // MARK: Datenschutz
 
     @ViewBuilder private var privacy: some View {
-        section(T("me.section.privacy"))
         Text(T("core.privacy.body", core.config.aiService.name)).font(Face.small).foregroundStyle(Tone.muted)
             .fixedSize(horizontal: false, vertical: true).padding(.vertical, 6)
         if core.hasAIConsent {
@@ -215,7 +297,6 @@ struct ProfileView: View {
             }
         }
         row(T("me.privacyPolicy"), symbol: "arrow.up.right") { openURL(core.config.legal.privacy) }
-        row(T("me.delete"), symbol: "") { confirmDelete = true }
     }
 
     private func deleteAll() {
@@ -267,7 +348,7 @@ struct StyleAnswersView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    ForEach(AppRecipe.questions.filter { $0.id != "welcome" }) { question in
+                    ForEach(AppRecipe.questions) { question in
                         SectionTitle(question.title).padding(.top, 28).padding(.bottom, 12)
                         FlowLayout(spacing: 8) {
                             ForEach(StyleAnswers.options(question.id)) { option in
@@ -280,7 +361,7 @@ struct StyleAnswersView: View {
                 }
                 .padding(.horizontal, 24).padding(.bottom, 28)
             }
-            .page()
+            .pageGround()
             .navigationTitle(T("me.style"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button(T("common.done")) { dismiss() } } }
@@ -343,7 +424,7 @@ struct StyleThreadView: View {
             }
             .padding(.horizontal, 24).padding(.top, 40).padding(.bottom, 20)
         }
-        .page()
+        .pageGround()
         .underClock()
         .safeAreaInset(edge: .bottom) {
             Button(T("plan.cta"), action: onContinue).buttonStyle(.ink)

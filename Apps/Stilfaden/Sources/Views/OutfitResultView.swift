@@ -33,6 +33,8 @@ struct OutfitResultView: View {
     @State private var questions = 0
     @State private var showCorrect = false
     @State private var leaving: Leave?
+    /// Teile, die dieses Ergebnis gerade in den Schrank gelegt hat.
+    @State private var added: Set<UUID> = []
 
     /// Ergebnis nach Korrekturen, sonst das ursprüngliche.
     private var shown: OutfitAnalysis { current ?? analysis }
@@ -40,9 +42,9 @@ struct OutfitResultView: View {
 
     var body: some View {
         Group {
-            if shown.isUsable { content } else { notRecognised }
+            if !shown.isUsable { notRecognised } else if mode == .buy { buyContent } else { content }
         }
-        .page()
+        .pageGround()
         .onAppear(perform: prepare)
         .sheet(isPresented: $showCorrect) {
             CorrectPiecesView(
@@ -100,18 +102,8 @@ struct OutfitResultView: View {
                 photo
                 VStack(alignment: .leading, spacing: 0) {
                     if isDemo { Text(T("result.demo")).font(Face.smallStrong).foregroundStyle(Tone.warn).padding(.bottom, 10) }
-                    if mode == .buy, let item = shown.items.first {
-                        BuyReport(item: item, match: ClosetMatch.check(item.piece, closet: garments.map(\.piece)), garments: garments)
-                    } else {
-                        LookReport(analysis: shown, isPiece: isPiece, garments: garments)
-                    }
-                    pieces.padding(.top, 32)
-                    if !isDemo {
-                        FollowUpSection(isPiece: isPiece, questionsLeft: Corrections.maxQuestions - questions, ask: askFollowUp)
-                            .padding(.top, 32)
-                    }
-                    Text(T("result.only.clothes")).font(Face.small).foregroundStyle(Tone.muted)
-                        .fixedSize(horizontal: false, vertical: true).padding(.top, 28)
+                    LookReport(analysis: shown, isPiece: isPiece, garments: garments)
+                    further
                 }
                 .padding(.horizontal, 24).padding(.top, 24).padding(.bottom, 24)
             }
@@ -119,6 +111,43 @@ struct OutfitResultView: View {
         .ignoresSafeArea(edges: .top)
         .overlay(alignment: .top) { topBar }
         .safeAreaInset(edge: .bottom) { actions }
+    }
+
+    /// Vor dem Kauf: kein randloses Foto, sondern das Teil selbst am Faden mit den Kombis von zu Hause.
+    private var buyContent: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                if let item = shown.items.first {
+                    BuyReport(item: item, photo: image, match: ClosetMatch.check(item.piece, closet: before.map(\.piece)), garments: before,
+                              isDemo: isDemo)
+                        .padding(.top, 10)
+                }
+                further
+            }
+            .padding(.horizontal, 24).padding(.bottom, 24)
+        }
+        .safeAreaInset(edge: .top, spacing: 0) { topBar.padding(.horizontal, 8).padding(.bottom, 6).background(Tone.page) }
+        .safeAreaInset(edge: .bottom) { actions }
+    }
+
+    /// Der Schrank ohne das eben gekaufte Teil, sonst hieße es nach dem Speichern „So etwas hast du schon“.
+    private var before: [Garment] { garments.filter { !added.contains($0.uid) } }
+
+    /// Unter dem eigentlichen Ergebnis: Teile speichern, korrigieren, nachfragen, Hinweis zur KI.
+    @ViewBuilder
+    private var further: some View {
+        pieces.padding(.top, 32)
+        if !isDemo {
+            FollowUpSection(isPiece: isPiece, questionsLeft: Corrections.maxQuestions - questions, ask: askFollowUp)
+                .padding(.top, 32)
+        }
+        if mode == .buy {
+            Button { leave(.retake) } label: { TapRow(title: T("result.retake"), symbol: "camera") }.buttonStyle(.plain).padding(.top, 12)
+            Text(T("buy.footer", before.count)).font(Face.small).foregroundStyle(Tone.muted)
+                .fixedSize(horizontal: false, vertical: true).padding(.top, 28)
+        }
+        Text(T("result.only.clothes")).font(Face.small).foregroundStyle(Tone.muted)
+            .fixedSize(horizontal: false, vertical: true).padding(.top, mode == .buy ? 12 : 28)
     }
 
     private var photo: some View {
@@ -132,12 +161,13 @@ struct OutfitResultView: View {
         HStack(spacing: 10) {
             closeButton
             Spacer(minLength: 0)
-            Button(T("result.retake")) { leave(.retake) }
-                .buttonStyle(PillButtonStyle())
+            if mode != .buy {
+                Button(T("result.retake")) { leave(.retake) }.buttonStyle(PillButtonStyle(fill: barFill))
+            }
             ShareLink(item: Image(uiImage: image), message: Text(ShareSummary.text(shown)),
                       preview: SharePreview(shown.rating.verdict, image: Image(uiImage: image))) {
                 Image(systemName: "square.and.arrow.up").font(.system(size: 16, weight: .medium)).foregroundStyle(Tone.ink)
-                    .frame(width: 44, height: 44).background(Tone.page, in: Circle())
+                    .frame(width: 44, height: 44).background(barFill, in: Circle())
             }
             .accessibilityLabel(T("result.share"))
         }
@@ -145,10 +175,13 @@ struct OutfitResultView: View {
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
+    /// Auf dem Foto heben sich die Knöpfe in Seitenfarbe ab, auf der Seite selbst in ruhigem Grau.
+    private var barFill: Color { mode == .buy || !shown.isUsable ? Tone.soft : Tone.page }
+
     private var closeButton: some View {
         Button { leave(.close) } label: {
             Image(systemName: "xmark").font(.system(size: 16, weight: .medium)).foregroundStyle(Tone.ink)
-                .frame(width: 44, height: 44).background(Tone.page, in: Circle())
+                .frame(width: 44, height: 44).background(barFill, in: Circle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(T("common.close"))
@@ -185,8 +218,7 @@ struct OutfitResultView: View {
                 Group {
                     if let match { GarmentPiece(garment: match) } else { GarmentFigure(cut: item.cut, hex: item.colorHex) }
                 }
-                .padding(6).frame(width: 56, height: 64)
-                .background(Tone.soft, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .frame(width: 56, height: 64)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(match?.name ?? item.name).font(Face.body).foregroundStyle(Tone.ink)
                     Text(pieceNote(item, match: match, on: on)).font(Face.small)
@@ -223,6 +255,11 @@ struct OutfitResultView: View {
                 }
                 .buttonStyle(.ink)
                 .disabled(saving || (isPiece && selected.isEmpty))
+            }
+            if mode == .buy {
+                Text(T("buy.compared", before.count)).font(Face.small).foregroundStyle(Tone.muted)
+                    .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true).padding(.top, 8)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             }
         }
         .padding(.horizontal, 24).padding(.vertical, 10)
@@ -306,6 +343,7 @@ struct OutfitResultView: View {
             garment.name = Wardrobe.freeName(item.name, taken: names)
             names.append(garment.name)
             context.insert(garment)
+            added.insert(garment.uid)
             if !isPiece { worn.append(garment) }
         }
         if !isPiece {
@@ -432,8 +470,7 @@ struct LookReport: View {
         let owned = Wardrobe.owned(pieceName, in: garments)
         return HStack(spacing: 14) {
             if let owned {
-                GarmentPiece(garment: owned).padding(6).frame(width: 56, height: 64)
-                    .background(Tone.soft, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                GarmentPiece(garment: owned).frame(width: 56, height: 64)
             }
             VStack(alignment: .leading, spacing: 3) {
                 Text(text).font(Face.body).foregroundStyle(Tone.ink)
@@ -450,21 +487,65 @@ struct LookReport: View {
     }
 }
 
-/// Kauf-Check: Was bringt das Teil dem eigenen Schrank? Gerechnet auf dem iPhone mit allen eigenen Teilen.
+/// Kauf-Check: Was bringt das Teil dem eigenen Schrank? Das neue Teil hängt am Faden, der zu den Kombis führt, die damit
+/// entstehen. Gerechnet auf dem iPhone mit allen eigenen Teilen.
 struct BuyReport: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     let item: DetectedItem
+    let photo: UIImage
     let match: ClosetMatch
     let garments: [Garment]
+    let isDemo: Bool
+    @State private var cutout: UIImage?
+
+    private struct Branch: Identifiable {
+        let id: Int
+        let pieces: [Garment]
+        var name: String { pieces.map(\.name).joined(separator: " + ") }
+    }
 
     private func owned(_ ids: [UUID]) -> [Garment] { ids.compactMap { id in garments.first { $0.uid == id } } }
 
+    /// Wohin der Faden führt: zum ähnlichsten eigenen Teil, sonst zu höchstens drei neuen Kombis.
+    private var branches: [Branch] {
+        let lists: [[UUID]]
+        if match.verdict == .similarOwned {
+            lists = match.similar.prefix(1).map { [$0] }
+        } else if match.verdict == .tooFewPieces {
+            lists = []
+        } else {
+            lists = Array(match.outfits.prefix(3))
+        }
+        return lists.enumerated().map { Branch(id: $0.offset, pieces: owned($0.element)) }.filter { !$0.pieces.isEmpty }
+    }
+
+    private var more: Int { match.verdict == .similarOwned || match.verdict == .tooFewPieces ? 0 : max(match.outfits.count - 3, 0) }
+
     var body: some View {
+        let branches = self.branches
+        let big = typeSize.isAccessibilitySize
         VStack(alignment: .leading, spacing: 0) {
-            Text(headline).font(Face.title).tracking(-0.4).foregroundStyle(Tone.ink)
+            if isDemo { Text(T("result.demo")).font(Face.smallStrong).foregroundStyle(Tone.warn).padding(.bottom, 6) }
+            Text(headline).font(big ? Face.title : Face.hero).tracking(-0.6).foregroundStyle(Tone.ink)
                 .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
-            Text(detail).font(Face.body).foregroundStyle(Tone.muted).fixedSize(horizontal: false, vertical: true).padding(.top, 10)
+            if match.verdict != .worthIt {
+                Text(detail).font(Face.body).foregroundStyle(Tone.muted).fixedSize(horizontal: false, vertical: true).padding(.top, 8)
+            }
+            newPiece.padding(.top, 18)
+            if !branches.isEmpty {
+                BuyThreads(count: big ? 1 : branches.count).frame(height: 92).padding(.top, -10).padding(.bottom, -8)
+                let layout = big ? AnyLayout(VStackLayout(spacing: 24)) : AnyLayout(HStackLayout(alignment: .top, spacing: 8))
+                layout { ForEach(branches) { branch($0) } }
+                if more > 0 {
+                    Text(T("buy.more", more)).font(.subheadline).foregroundStyle(Tone.muted)
+                        .frame(maxWidth: .infinity).padding(.top, 12)
+                }
+            }
+            if match.verdict == .worthIt {
+                Text(detail).font(Face.body).foregroundStyle(Tone.muted).fixedSize(horizontal: false, vertical: true).padding(.top, 24)
+            }
             let similar = owned(match.similar)
-            if !similar.isEmpty {
+            if similar.count > 1 {
                 SectionTitle(T("buy.similar")).padding(.top, 32).padding(.bottom, 12)
                 row(similar)
             }
@@ -473,14 +554,46 @@ struct BuyReport: View {
                 SectionTitle(T("buy.combines")).padding(.top, 32).padding(.bottom, 12)
                 row(partners)
             }
-            Text(T("buy.footer", garments.count)).font(Face.small).foregroundStyle(Tone.muted)
-                .fixedSize(horizontal: false, vertical: true).padding(.top, 16)
         }
+        .task { if cutout == nil { cutout = await Self.cut(photo) } }
+    }
+
+    /// Das fotografierte Teil, sobald es geht freigestellt.
+    private var newPiece: some View {
+        let picture = cutout ?? photo
+        return Image(uiImage: picture).resizable().scaledToFit()
+            .clipShape(RoundedRectangle(cornerRadius: PhotoCache.isCutout(picture) ? 0 : 16, style: .continuous))
+            .frame(maxWidth: .infinity).frame(height: picture.size.width > picture.size.height ? 148 : 200)
+            .accessibilityLabel(item.name)
+    }
+
+    private static func cut(_ image: UIImage) async -> UIImage? {
+        // Schon freigestellt (Beispiel): nichts zu tun.
+        if PhotoCache.isCutout(image) { return image }
+        return await Cutout.prepare(image).photo.flatMap(UIImage.init(data:))
+    }
+
+    private func branch(_ branch: Branch) -> some View {
+        let single = branch.pieces.count == 1 ? branch.pieces.first : nil
+        return VStack(spacing: 10) {
+            if let single {
+                GarmentPiece(garment: single).frame(height: 168)
+            } else {
+                OutfitFigure(pieces: branch.pieces.map { FigurePiece($0, side: 420) }, height: 184, showsShoes: false)
+            }
+            Text(branch.name).font(.subheadline).foregroundStyle(Tone.muted).multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .combine)
     }
 
     private var headline: String {
         switch match.verdict {
-        case .worthIt: return match.newOutfits > 0 ? T("buy.worth", match.newOutfits) : T("buy.worth.plain")
+        case .worthIt:
+            guard match.newOutfits > 0 else { return T("buy.worth.plain") }
+            // Nur bei Schuhen passt der Satz in jeder Sprache zur Mehrzahl.
+            return item.garmentCategory == .shoes ? T("buy.worth.shoes", match.newOutfits) : T("buy.worth", match.newOutfits)
         case .similarOwned: return T("buy.similar.title")
         case .fewMatches: return match.newOutfits > 0 ? T("buy.few", match.newOutfits) : T("buy.none")
         case .tooFewPieces: return T("buy.unsure")
@@ -503,6 +616,34 @@ struct BuyReport: View {
             }
         }
         .scrollClipDisabled()
+    }
+}
+
+/// Fäden von einem Punkt oben zu einer bis drei Spalten unten.
+struct BuyThreads: View {
+    let count: Int
+
+    var body: some View {
+        GeometryReader { geo in
+            Twine(line: ThreadPath(line: Self.path(count, in: geo.size)), width: 3.4)
+        }
+        .accessibilityHidden(true)
+    }
+
+    static func path(_ count: Int, in size: CGSize) -> Path {
+        var path = Path()
+        let start = CGPoint(x: size.width / 2, y: 0), h = size.height
+        for index in 0..<max(count, 0) {
+            let end = CGPoint(x: size.width * (CGFloat(index) + 0.5) / CGFloat(count), y: h)
+            let side = end.x - start.x
+            path.move(to: start)
+            if abs(side) < 1 {
+                path.addCurve(to: end, control1: CGPoint(x: start.x + 6, y: h * 0.38), control2: CGPoint(x: end.x, y: h * 0.6))
+            } else {
+                path.addCurve(to: end, control1: CGPoint(x: start.x - side * 0.05, y: h * 0.72), control2: CGPoint(x: end.x, y: h * 0.28))
+            }
+        }
+        return path
     }
 }
 
@@ -530,7 +671,7 @@ struct LookDetailView: View {
                 .padding(.horizontal, 24).padding(.vertical, 24)
             }
         }
-        .page()
+        .pageGround()
         .navigationTitle(look.date.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).locale(AppLang.locale)))
         .navigationBarTitleDisplayMode(.inline)
         .confirmationDialog(T("look.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {

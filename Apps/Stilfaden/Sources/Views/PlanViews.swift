@@ -44,7 +44,7 @@ struct WeekPlanView: View {
                     .buttonStyle(.ink).disabled(garments.count < 3 || plans.count >= 7)
                     .padding(.horizontal, 24).padding(.vertical, 10).background(Tone.page)
             }
-            .page()
+            .pageGround()
             .navigationTitle(T("week.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { dismiss() } } }
@@ -203,7 +203,7 @@ struct TripView: View {
                 }
                 .padding(.horizontal, 24).padding(.vertical, 12)
             }
-            .page()
+            .pageGround()
             .navigationTitle(T("trip.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -238,8 +238,7 @@ struct TripView: View {
                         if on { packed.remove(piece.id) } else { packed.insert(piece.id) }
                     } label: {
                         HStack(spacing: 14) {
-                            GarmentPiece(garment: item).padding(5).frame(width: 48, height: 54)
-                                .background(Tone.soft, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                            GarmentPiece(garment: item).frame(width: 48, height: 54)
                             Text(item.name).font(Face.body).foregroundStyle(on ? Tone.muted : Tone.ink).strikethrough(on)
                                 .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                             Spacer(minLength: 0)
@@ -322,7 +321,7 @@ struct BuildOutfitView: View {
                 Button(T("build.save"), action: save).buttonStyle(.ink).disabled(chosen.count < 2)
                     .padding(.horizontal, 24).padding(.vertical, 10).background(Tone.page)
             }
-            .page()
+            .pageGround()
             .navigationTitle(T("build.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { dismiss() } } }

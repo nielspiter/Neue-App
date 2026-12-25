@@ -46,7 +46,8 @@ for i, lang in enumerate(L):
 german = json.loads((RES / "DemoOutfit.json").read_text(encoding="utf-8"))
 words = json.loads((HERE / "beispiel.json").read_text(encoding="utf-8"))
 assert german["items"][0]["name"] == S["demo.blouse"][0] and german["items"][1]["name"] == S["demo.lightjeans"][0]
-assert german["improvements"][0]["swap_to"] == S["demo.houndstooth"][0] and german["improvements"][1]["swap_to"] == S["demo.scarf"][0]
+assert german["improvements"][0]["swap_to"] == S["demo.darkjeans"][0]
+assert [item["owned_piece"] for item in german["pairings"]] == [S["demo.pullover"][0], S["demo.sneakers"][0]]
 for i, lang in enumerate(L[1:]):
     demo = lambda key: S["demo." + key][i + 1]
     out = copy.deepcopy(german)
@@ -61,10 +62,9 @@ for i, lang in enumerate(L[1:]):
         out["rating"][field] = words[field][i]
     out["strengths"] = words["strength"][i]
     out["improvements"] = [
-        {"tip": words["tip"][i][0], "swap_from": demo("lightjeans"), "swap_to": demo("houndstooth")},
-        {"tip": words["tip"][i][1], "swap_from": "", "swap_to": demo("scarf")}]
+        {"tip": words["tip"][i], "swap_from": demo("lightjeans"), "swap_to": demo("darkjeans")}]
     out["pairings"] = [{"owned_piece": demo(key), "idea": idea}
-                       for key, idea in zip(["houndstooth", "cream", "sneakers"], words["idea"][i])]
+                       for key, idea in zip(["pullover", "sneakers"], words["idea"][i])]
     out["care_tip"] = words["care"][i]
     (RES / f"DemoOutfit-{lang}.json").write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 print(len(S), "Texte in", len(L), "Sprachen")

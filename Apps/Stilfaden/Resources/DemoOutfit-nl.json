@@ -16,7 +16,7 @@
         "date"
       ],
       "confidence": "sure",
-      "owned_match": "Witte oxfordblouse"
+      "owned_match": ""
     },
     {
       "name": "Lichte skinny jeans",
@@ -32,7 +32,7 @@
         "outdoor"
       ],
       "confidence": "sure",
-      "owned_match": "Lichte skinny jeans"
+      "owned_match": ""
     },
     {
       "name": "Fijne armband",
@@ -61,7 +61,7 @@
     "coherence_why": "De opgerolde mouwen passen bij de jeans, terwijl de blouse het geheel verzorgd houdt.",
     "occasion_why": "Ideaal voor alledag en het weekend; op kantoor is een donkerdere broek rustiger.",
     "confidence": "high",
-    "summary": "Witte blouse en lichte jeans ogen fris en helder. Met donkerdere schoenen of een nette broek kan het zo naar kantoor."
+    "summary": "Witte blouse en lichte jeans ogen fris en helder. Met een donkere broek kan het zo naar kantoor."
   },
   "strengths": [
     "Wit en lichtblauw passen bij bijna alles.",
@@ -70,23 +70,14 @@
   ],
   "improvements": [
     {
-      "tip": "Wissel de jeans voor kantoor in voor een nette broek.",
+      "tip": "Wissel de lichte jeans voor kantoor in voor je donkere.",
       "swap_from": "Lichte skinny jeans",
-      "swap_to": "Grijze pied-de-poulebroek"
-    },
-    {
-      "tip": "Een warm accent bij de hals geeft kleur aan de lichte outfit.",
-      "swap_from": "",
-      "swap_to": "Mosterdgele sjaal"
+      "swap_to": "Donkere jeans"
     }
   ],
   "pairings": [
     {
-      "owned_piece": "Grijze pied-de-poulebroek",
-      "idea": "Met de blouse en bruine loafers: netjes voor kantoor."
-    },
-    {
-      "owned_piece": "Crèmekleurige grove trui",
+      "owned_piece": "Gebreide trui",
       "idea": "Over de blouse met de kraag eruit: warm op koele dagen."
     },
     {

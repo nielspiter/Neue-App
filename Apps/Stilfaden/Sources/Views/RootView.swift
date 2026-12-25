@@ -21,6 +21,8 @@ struct RootView: View {
     @State private var showSeries = false
     @State private var sheet: StartAction?
     @State private var scanMode: AppRecipe.Mode = .outfit
+    /// Auswahl im Schrank; die Bilanz öffnet ihn mit „Lange nicht getragen“.
+    @State private var closetFilter: ClosetView.Filter = .all
 
     private var occasion: Occasion { DayChoice.occasion(occasionRaw) }
     private var weather: Weather { Weather(rawValue: weatherRaw) ?? .mild }
@@ -29,9 +31,12 @@ struct RootView: View {
         TabView(selection: $tab) {
             TodayView(start: start, openCloset: { tab = "closet" })
                 .tabItem { Label(T("tab.today"), systemImage: "sun.horizon") }.tag("today")
-            ClosetView(start: start)
+            ClosetView(filter: $closetFilter, start: start)
                 .tabItem { Label(T("tab.closet"), systemImage: "hanger") }.tag("closet")
-            BalanceView(start: start, openToday: { tab = "today" })
+            BalanceView(start: start, openToday: { tab = "today" }, openResting: {
+                closetFilter = .resting
+                tab = "closet"
+            })
                 .tabItem { Label(T("tab.balance"), systemImage: "calendar") }.tag("balance")
             ProfileView(onDeleted: { tab = "today" })
                 .tabItem { Label(T("tab.profile"), systemImage: "person") }.tag("profile")
@@ -58,8 +63,9 @@ struct RootView: View {
             countsAsScan: { $0.isUsable },
             onClose: { showScan = false }
         ) { scan in
+            let sample = scan.isDemo && scanMode == .buy ? DemoPurchase.shown(scan.output) : nil
             OutfitResultView(
-                image: scan.image, images: scan.images, analysis: scan.output, requestContext: scanConfig.context(),
+                image: sample?.image ?? scan.image, images: scan.images, analysis: sample?.analysis ?? scan.output, requestContext: scanConfig.context(),
                 isDemo: scan.isDemo, mode: scanMode, occasion: occasion,
                 onRetake: scan.retake,
                 onDone: { next in
@@ -91,7 +97,13 @@ struct RootView: View {
     private func prepareShots() {
         let defaults = UserDefaults.standard
         if let first = defaults.string(forKey: "startTab") { tab = first }
-        if defaults.bool(forKey: "seedDemo") { Wardrobe.seedDemo(context: context, badges: badges) }
+        #if DEBUG
+        if defaults.bool(forKey: "seedDemo") {
+            Wardrobe.seedDemo(context: context, badges: badges, wornToday: defaults.bool(forKey: "seedWorn"))
+            // Eines der drei Gratis-Fotos ist im Beispiel schon verbraucht.
+            if core.gate.freeScansLeft == core.config.freeScans { core.gate.recordSuccessfulScan() }
+        }
+        #endif
         switch defaults.string(forKey: "shotOpen") {
         case "build": sheet = .build
         case "manual": sheet = .manual
@@ -125,8 +137,7 @@ struct PlusMenu: View {
                 Button { start(.manual) } label: { Label(T("add.manual"), systemImage: "square.and.pencil") }
             }
         } label: {
-            Image(systemName: "plus").font(.system(size: 22, weight: .medium)).foregroundStyle(Tone.ink)
-                .frame(width: 44, height: 44, alignment: .trailing).contentShape(Rectangle())
+            RoundSymbol(systemImage: "plus")
         }
         .accessibilityLabel(T("add.title"))
     }

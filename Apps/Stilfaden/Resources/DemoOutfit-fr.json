@@ -16,7 +16,7 @@
         "date"
       ],
       "confidence": "sure",
-      "owned_match": "Chemise Oxford blanche"
+      "owned_match": ""
     },
     {
       "name": "Jean skinny clair",
@@ -32,7 +32,7 @@
         "outdoor"
       ],
       "confidence": "sure",
-      "owned_match": "Jean skinny clair"
+      "owned_match": ""
     },
     {
       "name": "Bracelet fin",
@@ -61,7 +61,7 @@
     "coherence_why": "Les manches retroussées vont bien avec le jean, et la chemise garde l’ensemble soigné.",
     "occasion_why": "Idéal au quotidien et le week-end ; au bureau, un pantalon plus foncé serait plus sobre.",
     "confidence": "high",
-    "summary": "Chemise blanche et jean clair donnent un air frais et net. Avec des chaussures plus foncées ou un pantalon habillé, la tenue passe au bureau."
+    "summary": "Chemise blanche et jean clair donnent un air frais et net. Avec un pantalon foncé, la tenue passe au bureau."
   },
   "strengths": [
     "Le blanc et le bleu clair vont avec presque tout.",
@@ -70,23 +70,14 @@
   ],
   "improvements": [
     {
-      "tip": "Pour le bureau, remplacez le jean par un pantalon habillé.",
+      "tip": "Pour le bureau, remplacez le jean clair par votre jean foncé.",
       "swap_from": "Jean skinny clair",
-      "swap_to": "Pantalon pied-de-poule gris"
-    },
-    {
-      "tip": "Une touche chaude au cou réveille cette tenue claire.",
-      "swap_from": "",
-      "swap_to": "Écharpe moutarde"
+      "swap_to": "Jean foncé"
     }
   ],
   "pairings": [
     {
-      "owned_piece": "Pantalon pied-de-poule gris",
-      "idea": "Avec la chemise et des mocassins marron : soigné pour le bureau."
-    },
-    {
-      "owned_piece": "Gros pull crème",
+      "owned_piece": "Pull en maille",
       "idea": "Par-dessus la chemise, col sorti : bien chaud les jours frais."
     },
     {

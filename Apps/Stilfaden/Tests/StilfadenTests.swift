@@ -17,7 +17,8 @@ final class StilfadenTests: XCTestCase {
         XCTAssertEqual(analysis.items[0].garmentCategory, .top)
         XCTAssertEqual(analysis.rating.colors, .strong)
         XCTAssertFalse(analysis.rating.colorsWhy.isEmpty)
-        XCTAssertEqual(analysis.items[1].ownedMatch, "Helle Skinny-Jeans")
+        XCTAssertEqual(analysis.items[1].name, "Helle Skinny-Jeans")
+        XCTAssertEqual(analysis.improvements.first?.swapTo, "Dunkle Jeans", "der Tausch nennt ein Teil aus dem Beispiel-Schrank")
         XCTAssertEqual(analysis.items[2].confidence, "unsure", "Beispiel zeigt ein unsicher erkanntes Teil (Nr. 37)")
     }
 
@@ -192,8 +193,6 @@ final class StilfadenTests: XCTestCase {
         calendar.timeZone = TimeZone(identifier: "Europe/Berlin")!
         calendar.firstWeekday = 2
         let day = { (d: Int, m: Int) in calendar.date(from: DateComponents(year: 2026, month: m, day: d, hour: 9))! }
-        let marks = WearCalendar.days([day(3, 11), day(3, 11), day(28, 11), day(1, 12)], in: day(15, 11), calendar: calendar)
-        XCTAssertEqual(marks, [3: 2, 28: 1])
         let layout = WearCalendar.layout(for: day(15, 11), calendar: calendar)
         XCTAssertEqual(layout.count, 30)
         XCTAssertEqual(layout.leading, 6) // 1. November 2026 ist ein Sonntag

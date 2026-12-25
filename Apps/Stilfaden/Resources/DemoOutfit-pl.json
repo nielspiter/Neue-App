@@ -16,7 +16,7 @@
         "date"
       ],
       "confidence": "sure",
-      "owned_match": "Biała koszula Oxford"
+      "owned_match": ""
     },
     {
       "name": "Jasne wąskie dżinsy",
@@ -32,7 +32,7 @@
         "outdoor"
       ],
       "confidence": "sure",
-      "owned_match": "Jasne wąskie dżinsy"
+      "owned_match": ""
     },
     {
       "name": "Cienka bransoletka",
@@ -61,7 +61,7 @@
     "coherence_why": "Podwinięte rękawy pasują do dżinsów, a koszula utrzymuje schludny wygląd.",
     "occasion_why": "Idealne na co dzień i weekend; do biura lepsze byłyby ciemniejsze spodnie.",
     "confidence": "high",
-    "summary": "Biała koszula i jasne dżinsy wyglądają świeżo i czysto. Z ciemniejszymi butami lub spodniami w kant sprawdzą się w biurze."
+    "summary": "Biała koszula i jasne dżinsy wyglądają świeżo i czysto. Z ciemnymi spodniami sprawdzą się w biurze."
   },
   "strengths": [
     "Biel i jasny błękit pasują prawie do wszystkiego.",
@@ -70,23 +70,14 @@
   ],
   "improvements": [
     {
-      "tip": "Do biura zamień dżinsy na eleganckie spodnie.",
+      "tip": "Do biura zamień jasne dżinsy na ciemne.",
       "swap_from": "Jasne wąskie dżinsy",
-      "swap_to": "Szare spodnie w pepitkę"
-    },
-    {
-      "tip": "Ciepły akcent przy szyi doda koloru jasnemu strojowi.",
-      "swap_from": "",
-      "swap_to": "Musztardowy szalik"
+      "swap_to": "Ciemne dżinsy"
     }
   ],
   "pairings": [
     {
-      "owned_piece": "Szare spodnie w pepitkę",
-      "idea": "Z koszulą i brązowymi loafersami: schludnie do biura."
-    },
-    {
-      "owned_piece": "Kremowy gruby sweter",
+      "owned_piece": "Sweter z dzianiny",
       "idea": "Na koszulę, z kołnierzykiem na wierzchu: ciepło w chłodne dni."
     },
     {
