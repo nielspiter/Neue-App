@@ -176,7 +176,7 @@ struct RouteDetailView: View {
                     .padding(.trailing, -11).padding(.vertical, -6)
                     .accessibilityLabel(T("route.name"))
                 }
-                Text(TodayView.facts(route, count: runs.count)).font(S.text(16)).foregroundStyle(S.sub)
+                RouteFacts(route: route, count: runs.count, best: best).font(S.text(16)).foregroundStyle(S.sub)
                 RouteRings(route: route, runs: runs, best: best).id(route.id)
                     .frame(height: 206)
                     .accessibilityElement(children: .ignore)

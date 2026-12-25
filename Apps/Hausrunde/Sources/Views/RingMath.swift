@@ -126,7 +126,7 @@ struct RingPicture: Sendable, Equatable {
         }
         guard verdicts.count == shape.count, let newest = out.rings.last, !newest.isBest else { return out }
         let own = kept.map { verdicts[$0] }
-        out.parts = out.isOpen ? pieces(along: line, verdicts: own) : parts(ring: newest.points, line: line, verdicts: own, reversed: reversed)
+        out.parts = out.isOpen ? pieces(along: line, verdicts: own) : colored(ring: newest.points, line: line, verdicts: own, reversed: reversed)
         return out
     }
 
@@ -167,7 +167,7 @@ struct RingPicture: Sendable, Equatable {
     }
 
     /// Der letzte Ring in den Farben des Laufs: Jede Stelle bekommt die Wertung des nächsten Streckenpunkts. Stücke unter 6 pt gehen im Nachbarn auf.
-    static func parts(ring: [CGPoint], line: [CGPoint], verdicts: [RouteVerdict], reversed: Bool) -> [Part] {
+    static func colored(ring: [CGPoint], line: [CGPoint], verdicts: [RouteVerdict], reversed: Bool) -> [Part] {
         guard ring.count > 2, line.count > 1, verdicts.count == line.count else { return [] }
         let dots = evenly(ring, every: 1.2)
         let around = dots.map { verdicts[nearest(to: $0, on: line, reversed: reversed)] }

@@ -76,7 +76,7 @@ struct TodayView: View {
             .padding(.top, isLow ? 6 : 14).padding(.bottom, asks && isLow ? 6 : 10)
             Text(route?.name ?? sport.title).font(S.head(28)).foregroundStyle(S.ink).hrLine(28, 34).lineLimit(3)
                 .fixedSize(horizontal: false, vertical: true)
-            if large { lastLine(route, runs: runs, best: best) } else { facts(sport, route, count: runs.count) }
+            if large { lastLine(route, runs: runs, best: best) } else { facts(sport, route, count: runs.count, best: best) }
             if !large { startButton.padding(.top, isLow && (asks || isNarrow) ? 12 : 16) }
             if !recorder.isActive {
                 HStack(spacing: 10) {
@@ -89,7 +89,7 @@ struct TodayView: View {
                 .padding(.top, large ? 18 : 10)
             }
             // Etwas Abstand: Auf dem kleinen iPhone ragten sonst nur die Spitzen der Buchstaben über den festen Knopf.
-            if large { facts(sport, route, count: runs.count).padding(.top, isLow ? 24 : 12) }
+            if large { facts(sport, route, count: runs.count, best: best).padding(.top, isLow ? 24 : 12) }
         }
     }
 
@@ -111,9 +111,9 @@ struct TodayView: View {
     }
 
     /// Eine graue Zeile: „7,4 km · 6 Läufe“. Ohne Runde steht hier, wie man eine bekommt.
-    @ViewBuilder private func facts(_ sport: Sport, _ route: HomeRoute?, count: Int) -> some View {
-        Group {
-            if let route { Text(Self.facts(route, count: count)) } else { Text(T(sport == .ride ? "today.first.ride" : "today.first.run")) }
+    @ViewBuilder private func facts(_ sport: Sport, _ route: HomeRoute?, count: Int, best: Activity?) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if let route { RouteFacts(route: route, count: count, best: best) } else { Text(T(sport == .ride ? "today.first.ride" : "today.first.run")) }
         }
         .font(S.text(16)).foregroundStyle(S.sub).fixedSize(horizontal: false, vertical: true)
     }
@@ -307,5 +307,20 @@ struct TodayView: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Library.spoken(route, in: activities))
+    }
+}
+
+/// „7,4 km · 6 Läufe“; gilt die Bestzeit nur nach eigener Angabe, steht das darunter.
+struct RouteFacts: View {
+    let route: HomeRoute
+    let count: Int
+    let best: Activity?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(TodayView.facts(route, count: count))
+            if let best, Library.isClaimed(best, on: route) { Text(T("today.rings.own")).font(S.text(14)) }
+        }
+        .fixedSize(horizontal: false, vertical: true)
     }
 }
