@@ -445,7 +445,7 @@ struct PaywallSuns: View {
                 sun(item.withoutNote, words.1)
             }
             .overlay(alignment: .bottom) { Rectangle().fill(Palette.skyline).frame(height: 2).padding(.horizontal, -Metrics.side) }
-            HStack(alignment: .top, spacing: 12) {
+            HStack(alignment: .top, spacing: 0) {
                 caption(with)
                 caption(without)
             }
@@ -467,6 +467,8 @@ struct PaywallSuns: View {
         Text(text).font(Typo.text(17)).foregroundStyle(Palette.ink)
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
+            // Abstand auf beiden Seiten gleich, damit die Worte mittig unter ihrer Sonne stehen.
+            .padding(.horizontal, 6)
             .frame(maxWidth: .infinity)
     }
 }

@@ -294,8 +294,9 @@ struct SetStatus: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 12) {
-                StateCircle(on: true, size: circle, fill: fill)
+            // Bei sehr großer Schrift bricht die Zeile um: Der Haken gehört dann zur ersten Zeile.
+            HStack(alignment: circle > 40 ? .top : .center, spacing: 12) {
+                StateCircle(on: true, size: circle, fill: fill).padding(.top, circle > 40 ? 9 : 0)
                 large(T("night.set"))
             }
             .accessibilityElement(children: .ignore)

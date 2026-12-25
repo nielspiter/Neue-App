@@ -187,13 +187,9 @@ struct SunMark: View {
         self.width = width
     }
 
-    /// Kleine Sonnen brauchen eine Lücke zum Horizont, große stehen auf ihm.
-    private var gap: CGFloat { radius >= 30 ? 0 : 1.5 }
-
     var body: some View {
         VStack(spacing: 0) {
             SunDisc(visible: SunShape.visible(feeling), radius: radius, tint: tint)
-                .padding(.bottom, gap)
             if let horizon { Capsule().fill(horizon).frame(width: width ?? radius * 2.8, height: 1.5) }
         }
         .frame(width: width ?? radius * 2.8)
