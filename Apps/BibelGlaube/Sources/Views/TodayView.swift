@@ -271,7 +271,7 @@ struct NextChapterButton: View {
 
     var body: some View {
         let next = self.next
-        let title = next.map { T("today.readPart", $0.chapter.label) } ?? T("today.choosePlan")
+        let title = next.map { T("today.readPart", $0.chapter.label.unbroken) } ?? T("today.choosePlan")
         Button {
             if let next { nav.open(next.chapter, plan: .init(planID: next.plan.id, day: next.day)) } else { nav.choosePlan() }
         } label: {

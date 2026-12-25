@@ -134,7 +134,7 @@ struct PlusPage: View {
     @ViewBuilder
     private var content: some View {
         headline.padding(.top, 3)
-        planBook.padding(.horizontal, -24)
+        planBook.padding(.horizontal, -24).padding(.top, 10)
         VStack(alignment: .leading, spacing: 1) {
             Text(T("plus.unlimited"))
             Text(T("plus.sub"))
@@ -145,7 +145,7 @@ struct PlusPage: View {
         .padding(.top, 16)
         offerRows.padding(.top, 18)
         // Beginnt ganz unter dem festen Kaufbereich: Eine halb verdeckte Zeile sähe wie ein Fehler aus.
-        facts.padding(.top, 72)
+        facts.padding(.top, 62)
     }
 
     /// Große Schrift: erst Titel und beide Preise, dann Nutzen und Bedingungen, zuletzt das Bild. Der Preis des gewählten
@@ -213,9 +213,10 @@ struct PlusPage: View {
     private var planBook: some View {
         VStack(spacing: 2) {
             BookScene(name: "buch-plus")
-            HStack(alignment: .top, spacing: 6) {
+            HStack(alignment: .top, spacing: 12) {
                 ForEach(planLines.lines, id: \.self) { line in
-                    Text(line.plan.title)
+                    // „in 7 Tagen“ bleibt zusammen, nicht „Trost in 7 / Tagen“.
+                    Text(AppRecipe.keepLastWordsTogether(line.plan.title))
                         .font(.callout.weight(.semibold))
                         .foregroundStyle(Palette.ink)
                         .multilineTextAlignment(.center)
@@ -316,20 +317,25 @@ struct PlusPage: View {
     private func offerRow(_ offer: PlusOffer) -> some View {
         let on = offer.id == selected?.id
         let stacked = typeSize.isAccessibilitySize
+        let mark: CGFloat = stacked ? 36 : 24
         let layout: AnyLayout = stacked
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 8))
         return Button {
             Haptics.tick()
             selectedID = offer.id
         } label: {
-            HStack(spacing: 14) {
+            HStack(alignment: stacked ? .top : .center, spacing: 14) {
                 Circle()
-                    .strokeBorder(on ? Palette.accent : Palette.ring, lineWidth: on ? 7 : 1.2)
-                    .frame(width: 24, height: 24)
+                    .strokeBorder(on ? Palette.accent : Palette.ring, lineWidth: on ? mark * 0.29 : 1.2)
+                    .frame(width: mark, height: mark)
+                    // Bei großer Schrift steht der Punkt auf Höhe des Abo-Namens.
+                    .padding(.top, stacked ? 6 : 0)
                     .accessibilityHidden(true)
                 layout {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(offer.title).fontWeight(.semibold).lineLimit(1).minimumScaleFactor(0.6)
+                            // Sonst wird der Name bei großer Schrift kleiner als nötig, wenn darunter noch eine Zeile steht.
+                            .fixedSize(horizontal: false, vertical: true)
                         if let perMonth = offer.perMonth {
                             Text(T("plus.perMonth", perMonth.unbroken))
                                 .font(.footnote)
