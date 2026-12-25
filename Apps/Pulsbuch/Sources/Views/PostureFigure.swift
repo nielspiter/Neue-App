@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// Die richtige Messhaltung als ruhige Zeichnung: sitzend, Rücken angelehnt, beide Füße flach, der Arm liegt auf dem Tisch, die Manschette
-/// sitzt auf Herzhöhe. Dieselben Farben und runden Striche wie überall, das Messgerät zeigt den Strich der App. In Worten steht die Haltung
-/// unter „So messen Sie richtig“, darum bleibt das Bild für VoiceOver still.
+/// Die richtige Messhaltung: eine Frau mit freundlichem Gesicht sitzt am Tisch, der Rücken ist angelehnt, beide Füße stehen flach, der Arm liegt
+/// auf dem Tisch, die Manschette sitzt am Oberarm auf Herzhöhe. Das Messgerät zeigt den Strich der App. In Worten steht die Haltung unter
+/// „So messen Sie richtig“, darum bleibt das Bild für VoiceOver still.
 struct PostureFigure: View {
     /// Maße, in denen gezeichnet ist.
     static let size = CGSize(width: 340, height: 262)
@@ -13,142 +13,108 @@ struct PostureFigure: View {
         Canvas { context, _ in
             var field = context
             field.scaleBy(x: scale, y: scale)
-            drawPerson(in: field)
-            drawArm(in: field)
+            for piece in FigurePiece.person {
+                if let style = piece.style {
+                    field.stroke(piece.path, with: .color(piece.color), style: style)
+                } else {
+                    field.fill(piece.path, with: .color(piece.color))
+                }
+            }
         }
         .frame(width: width, height: Self.size.height * scale)
         .accessibilityHidden(true)
     }
+}
 
-    private func drawPerson(in field: GraphicsContext) {
-        // Boden, Stuhl, Tisch
-        line([point(36, 252), point(312, 252)], 2, Praxis.rest, in: field)
-        line([point(82, 86), point(82, 247)], 7, Praxis.faint, in: field)
-        line([point(82, 196), point(166, 196)], 7, Praxis.faint, in: field)
-        line([point(160, 198), point(160, 247)], 7, Praxis.faint, in: field)
-        line([point(292, 148), point(292, 247)], 7, Praxis.faint, in: field)
-        // Beine, beide Füße flach auf dem Boden
-        line([point(140, 178), point(200, 178), point(208, 236)], 22, Praxis.rest, in: field)
-        field.fill(Self.backShoe, with: .color(Praxis.rest))
-        line([point(114, 177), point(192, 177), point(195, 236)], 27, Praxis.paper, in: field)
-        line([point(114, 179), point(188, 179), point(192, 234)], 25, Praxis.data, in: field)
-        field.fill(Self.frontShoe, with: .color(Praxis.data))
-        line([point(179, 233), point(205, 233)], 2.5, Praxis.paper, cap: .butt, in: field)
-        // Kopf und Rumpf, der Rücken liegt an der Lehne
-        line([point(117, 58), point(115, 88)], 17, Praxis.faint, cap: .butt, in: field)
-        field.fill(Self.face, with: .color(Praxis.faint))
-        field.fill(Self.hair, with: .color(Praxis.data))
-        field.fill(Self.shirt, with: .color(Praxis.dusk))
+/// Ein Teil der Zeichnung: gefüllte Fläche oder, mit `style`, eine Linie.
+private struct FigurePiece {
+    let path: Path
+    let color: Color
+    var style: StrokeStyle?
+
+    /// Von hinten nach vorn: Boden, Möbel, hinteres Bein, Rumpf, Kopf, Tisch, Arm mit Manschette, Messgerät.
+    static let person: [FigurePiece] = [
+        line(Praxis.Figure.floor, 2.5, "M 30 252 L 316 252"),
+        line(Praxis.Figure.woodDark, 7, "M 296 150 L 300 247"),
+        line(Praxis.Figure.woodDark, 7, "M 96 196 L 91 247"),
+        line(Praxis.Figure.woodDark, 7, "M 157 197 L 163 247"),
+        line(Praxis.Figure.wood, 8, "M 80 96 C 78 126 79 160 84 194"),
+        line(Praxis.Figure.wood, 9, "M 84 196 L 166 196"),
+        line(Praxis.Figure.trousersDark, 23, "M 136 180 L 202 180 C 213 180 218 186 219 195 L 225 232"),
+        fill(Praxis.Figure.shoeDark, "M 213 236 L 237 236 C 247 238 256 241 257 251 L 213 251 Z"),
+        fill(Praxis.Figure.hairDark, "M 101 44 C 97 60 98 72 104 79 C 111 83 121 82 126 77 L 126 44 Z"),
+        line(Praxis.Figure.trousers, 26, "M 112 178.5 L 183 178.5 C 194 178.5 199 184 200 194 L 203.5 230"),
+        fill(Praxis.Figure.sock, "M 192 229 L 215.5 229 L 215.5 240 L 192 240 Z"),
+        fill(Praxis.Figure.shoe, "M 191 236 L 217 236 C 227 238 237 241 238 251 L 191 251 Z"),
+        fill(Praxis.Figure.skinDark, "M 111 60 L 132 60 L 132 84 C 132 96 110 96 109 84 Z"),
+        fill(Praxis.Figure.shirt, "M 107 84 C 97 87 90 94 88 107 C 85 130 85 158 87 181 C 88 188 92 191.5 98 191.5 L 139 191.5 C 145 191.5 148 188 147.5 182 C 146 160 148 134 146.5 112 C 145.5 97 141 88 132 84 C 126 90 113 90 107 84 Z"),
+        fill(Praxis.Figure.skin, "M 106 44 C 106 28 115 20 128 20 C 141 20 149 30 149 44 C 149 61 141 72 129 72 C 116 72 106 61 106 44 Z"),
+        fill(Praxis.Figure.hair, "M 101 51 C 94 26 107 10 128 10 C 144 10 154 20 153 34 C 152 37 149 38 146 37 C 139 35 134 31 131 26 C 128 35 121 40 113 42 C 112 47 111.5 51 110 54 C 110 64 110 72 107 79 C 100 73 99 62 101 51 Z"),
+        fill(Praxis.Figure.skin, "M 108.5 50 C 104.5 47 101.5 50 102.5 55 C 103.5 60 107 62 110 60 Z"),
+        oval(Praxis.Figure.cheek, x: 121, y: 57, width: 8, height: 5.2),
+        oval(Praxis.Figure.cheek, x: 142.5, y: 56.5, width: 6, height: 4.8),
+        oval(Praxis.Figure.features, x: 125.8, y: 48, width: 3.4, height: 4.4),
+        oval(Praxis.Figure.features, x: 140.8, y: 48, width: 3.4, height: 4.4),
+        line(Praxis.Figure.hairDark, 1.5, "M 122.5 41.8 C 124.3 40.4 127 40.2 129 41"),
+        line(Praxis.Figure.hairDark, 1.5, "M 138.5 40.8 C 140.3 40 142.5 40.2 144 41.3"),
+        line(Praxis.Figure.skinDark, 1.5, "M 134.5 49 C 135.8 51.5 136.5 53 134.8 54"),
+        line(Praxis.Figure.features, 1.7, "M 129 60.5 C 131.5 63.3 136 63.3 138.5 60.2"),
+        line(Praxis.Figure.wood, 8, "M 160 146 L 318 146"),
+        line(Praxis.Figure.skin, 17, "M 116 105 L 158 132 L 206 134.5"),
+        fill(Praxis.Figure.skin, "M 200 126 C 210 125.3 217 127 223 130 C 230 132 236 134 236 138 C 236 141.5 231 142.5 224 142.5 L 200 143 Z"),
+        line(Praxis.Figure.skinDark, 1.3, "M 223 136.5 L 232 137.3"),
+        line(Praxis.Figure.sleeve, 27, "M 112 101 L 113.7 102.1"),
+        line(Praxis.Figure.sleeve, 27, "M 112 101 L 130.5 113", cap: .butt),
+        line(Praxis.Figure.cuff, 27, "M 130 112.7 L 149.5 125.5", cap: .butt),
+        line(Praxis.Figure.cuffEdge, 27, "M 144 121.9 L 146 123.2", cap: .butt),
+        line(Praxis.data, 2.5, "M 147 113 C 166 98 188 128 214 119 C 226 114 236 118 250 122"),
+        box(Praxis.shellEdge, CGRect(x: 248, y: 98, width: 56, height: 44), corner: 11),
+        box(Praxis.shellTop, CGRect(x: 249.5, y: 99.5, width: 53, height: 41), corner: 9.5),
+        box(Praxis.screenTop, CGRect(x: 256, y: 105.5, width: 40, height: 26), corner: 5.5),
+        box(Praxis.data, CGRect(x: 273, y: 109, width: 6, height: 19), corner: 3)
+    ]
+
+    private static func fill(_ color: Color, _ outline: String) -> FigurePiece {
+        FigurePiece(path: parse(outline), color: color)
     }
 
-    private func drawArm(in field: GraphicsContext) {
-        // Tischplatte, darauf der abgelegte Arm
-        box(CGRect(x: 152, y: 141, width: 164, height: 7), corner: 3.5, Praxis.rest, in: field)
-        line([point(116, 104), point(160, 130), point(190, 130)], 22, Praxis.paper, in: field)
-        line([point(116, 104), point(161, 130), point(190, 130)], 17, Praxis.faint, in: field)
-        field.fill(Self.hand, with: .color(Praxis.faint))
-        line([point(116, 104), point(128, 111.2)], 26, Praxis.paper, in: field)
-        line([point(116, 104), point(128, 111.2)], 21, Praxis.dusk, in: field)
-        // Manschette am Oberarm, auf Herzhöhe
-        line([point(132.3, 113.7), point(153.2, 126.3)], 30, Praxis.paper, cap: .butt, in: field)
-        line([point(134.5, 115), point(151, 125)], 25, Praxis.data, cap: .butt, in: field)
-        // Schlauch und Messgerät
-        field.stroke(Self.tube, with: .color(Praxis.data), style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
-        box(CGRect(x: 246, y: 103, width: 52, height: 38), corner: 10, Praxis.shellTop, in: field)
-        field.stroke(Path(roundedRect: CGRect(x: 246, y: 103, width: 52, height: 38), cornerRadius: 10), with: .color(Praxis.shellEdge), lineWidth: 1.5)
-        box(CGRect(x: 253, y: 109.5, width: 38, height: 25), corner: 5.5, Praxis.screenTop, in: field)
-        box(CGRect(x: 269, y: 113, width: 6, height: 18), corner: 3, Praxis.data, in: field)
+    private static func line(_ color: Color, _ width: CGFloat, _ course: String, cap: CGLineCap = .round) -> FigurePiece {
+        FigurePiece(path: parse(course), color: color, style: StrokeStyle(lineWidth: width, lineCap: cap, lineJoin: .round))
     }
 
-    private func line(_ points: [CGPoint], _ width: CGFloat, _ color: Color, cap: CGLineCap = .round, in field: GraphicsContext) {
+    private static func oval(_ color: Color, x: CGFloat, y: CGFloat, width: CGFloat, height: CGFloat) -> FigurePiece {
+        FigurePiece(path: Path(ellipseIn: CGRect(x: x - width / 2, y: y - height / 2, width: width, height: height)), color: color)
+    }
+
+    private static func box(_ color: Color, _ rect: CGRect, corner: CGFloat) -> FigurePiece {
+        FigurePiece(path: Path(roundedRect: rect, cornerRadius: corner), color: color)
+    }
+
+    /// Umriss in der Kurzschreibweise von SVG, nur mit festen Punkten: M = Anfang, L = Gerade, C = Kurve, Z = Schluss.
+    private static func parse(_ text: String) -> Path {
         var path = Path()
-        path.addLines(points)
-        field.stroke(path, with: .color(color), style: StrokeStyle(lineWidth: width, lineCap: cap, lineJoin: .round))
-    }
-
-    private func box(_ rect: CGRect, corner: CGFloat, _ color: Color, in field: GraphicsContext) {
-        field.fill(Path(roundedRect: rect, cornerRadius: corner), with: .color(color))
-    }
-
-    // MARK: Umrisse
-
-    private static var backShoe: Path {
-        var path = Path()
-        path.move(to: point(197, 251))
-        path.addLine(to: point(197, 234))
-        path.addLine(to: point(220, 234))
-        path.addCurve(to: point(242, 251), control1: point(233, 235), control2: point(241, 242))
-        path.closeSubpath()
-        return path
-    }
-
-    private static var frontShoe: Path {
-        var path = Path()
-        path.move(to: point(179.5, 251))
-        path.addLine(to: point(179.5, 233))
-        path.addLine(to: point(204.5, 233))
-        path.addCurve(to: point(227, 251), control1: point(218, 234), control2: point(226, 241))
-        path.closeSubpath()
-        return path
-    }
-
-    private static var face: Path {
-        var path = Path()
-        path.move(to: point(103, 40))
-        path.addCurve(to: point(125, 17), control1: point(103, 25), control2: point(112, 17))
-        path.addCurve(to: point(144, 37), control1: point(137, 17), control2: point(144, 25))
-        path.addCurve(to: point(147, 47), control1: point(144, 41), control2: point(147, 45))
-        path.addCurve(to: point(144, 51), control1: point(147, 49), control2: point(144, 49))
-        path.addCurve(to: point(130, 65), control1: point(144, 60), control2: point(139, 65))
-        path.addCurve(to: point(103, 40), control1: point(113, 65), control2: point(103, 56))
-        path.closeSubpath()
-        return path
-    }
-
-    private static var hair: Path {
-        var path = Path()
-        path.move(to: point(107, 60))
-        path.addCurve(to: point(98, 31), control1: point(98, 52), control2: point(95, 42))
-        path.addCurve(to: point(126, 11), control1: point(102, 17), control2: point(113, 10))
-        path.addCurve(to: point(145, 27), control1: point(137, 12), control2: point(145, 18))
-        path.addCurve(to: point(122, 34), control1: point(137, 32), control2: point(128, 30))
-        path.addCurve(to: point(117, 48), control1: point(119, 37), control2: point(121, 44))
-        path.addCurve(to: point(107, 60), control1: point(113, 52), control2: point(113, 57))
-        path.closeSubpath()
-        return path
-    }
-
-    private static var shirt: Path {
-        var path = Path()
-        path.move(to: point(88, 112))
-        path.addCurve(to: point(114, 82), control1: point(88, 92), control2: point(98, 82))
-        path.addCurve(to: point(142, 110), control1: point(131, 82), control2: point(142, 92))
-        path.addCurve(to: point(139, 177), control1: point(142, 130), control2: point(138, 150))
-        path.addCurve(to: point(126, 191.5), control1: point(139, 187), control2: point(134, 191.5))
-        path.addLine(to: point(103, 191.5))
-        path.addCurve(to: point(88.5, 177), control1: point(93, 191.5), control2: point(88.5, 186))
-        path.closeSubpath()
-        return path
-    }
-
-    private static var hand: Path {
-        var path = Path()
-        path.move(to: point(186, 121.5))
-        path.addLine(to: point(206, 121.5))
-        path.addCurve(to: point(226, 126.5), control1: point(214, 121.5), control2: point(218, 125.5))
-        path.addCurve(to: point(235, 133.5), control1: point(232, 127), control2: point(235, 130))
-        path.addCurve(to: point(227, 138.5), control1: point(235, 137), control2: point(232, 138.5))
-        path.addLine(to: point(186, 138.5))
-        path.closeSubpath()
-        return path
-    }
-
-    private static var tube: Path {
-        var path = Path()
-        path.move(to: point(152, 118))
-        path.addCurve(to: point(247, 122), control1: point(176, 104), control2: point(214, 122))
+        var command = ""
+        var numbers: [CGFloat] = []
+        func point(_ index: Int) -> CGPoint { CGPoint(x: numbers[index], y: numbers[index + 1]) }
+        for word in text.split(separator: " ") {
+            if let value = Double(word) {
+                numbers.append(CGFloat(value))
+            } else {
+                command = String(word)
+                numbers = []
+                if command == "Z" { path.closeSubpath() }
+            }
+            if command == "M", numbers.count == 2 {
+                path.move(to: point(0))
+                numbers = []
+            } else if command == "L", numbers.count == 2 {
+                path.addLine(to: point(0))
+                numbers = []
+            } else if command == "C", numbers.count == 6 {
+                path.addCurve(to: point(4), control1: point(0), control2: point(2))
+                numbers = []
+            }
+        }
         return path
     }
 }
-
-private func point(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: x, y: y) }

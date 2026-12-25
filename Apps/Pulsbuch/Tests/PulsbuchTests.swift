@@ -561,6 +561,48 @@ final class PulsbuchTests: XCTestCase {
         XCTAssertEqual(span(200, 120, nil).pieces.count, 1)
     }
 
+    /// Auf der Säule des unteren Werts: Beide Werte enden genau an ihrem Platz. Zu hoch heißt oben wie unten: Himbeere von der Linie bis zum
+    /// Wert, über der Linie. Im Ziel heißt: Strich und Säule enden unter ihrer Linie, ohne Himbeere.
+    func testBarSpanStandsOnLowerValue() {
+        let target = TargetRange(systolicBelow: 135, diastolicBelow: 85)
+        func y(_ value: Double) -> CGFloat { CGFloat(160 - value) * 2 }
+        let base = y(50)
+        for reading in [(132, 82), (152, 88), (128, 88), (145, 80), (105, 62), (134, 84)] {
+            let name = "\(reading.0)/\(reading.1)"
+            let span = BarSpan(systolic: reading.0, diastolic: reading.1, width: 24, target: target, y: y).standing(on: base)
+            let upper = y(Double(reading.0)), lower = y(Double(reading.1))
+            let isUpperOver = reading.0 >= 135, isLowerOver = reading.1 >= 85
+            var expected: [Bool] = [false]
+            if isUpperOver { expected.insert(true, at: 0) }
+            if isLowerOver { expected.append(true) }
+            expected.append(false)
+            XCTAssertEqual(span.pieces.map(\.isOver), expected, name)
+            XCTAssertEqual(span.pieces.map(\.isColumn).filter { $0 }.count, 1, name)
+            XCTAssertEqual(span.pieces.last?.isColumn, true, name)
+            XCTAssertEqual(span.top, upper, accuracy: 0.01, name)
+            XCTAssertEqual(span.top + span.length, base, accuracy: 0.01, name)
+            // Die Säule beginnt genau beim unteren Wert.
+            XCTAssertEqual(span.column(x: 0)?.boundingBoxOfPath.minY ?? 0, lower, accuracy: 0.01, name)
+            let over = span.outlines(x: 0).filter(\.isOver).map { $0.path.boundingBoxOfPath }
+            XCTAssertEqual(over.count, expected.filter { $0 }.count, name)
+            if isUpperOver, let box = over.first {
+                XCTAssertEqual(box.minY, upper, accuracy: 0.05, name)
+                XCTAssertEqual(box.maxY, y(135), accuracy: 0.05, name)
+            }
+            if isLowerOver, let box = over.last {
+                XCTAssertEqual(box.minY, lower, accuracy: 0.05, name)
+                XCTAssertEqual(box.maxY, y(85), accuracy: 0.05, name)
+            } else {
+                XCTAssertGreaterThan(lower, y(85), "\(name): die Kuppe liegt unter der Linie")
+            }
+        }
+        // Genau auf der Grenze bleibt ein schmales Stück über der Linie zu sehen.
+        let edge = BarSpan(systolic: 130, diastolic: 85, width: 24, target: target, y: y).standing(on: base)
+        let box = edge.outlines(x: 0).first(where: \.isOver)?.path.boundingBoxOfPath ?? .zero
+        XCTAssertEqual(box.maxY, y(85), accuracy: 0.05)
+        XCTAssertEqual(box.height, BarSpan.least, accuracy: 0.05)
+    }
+
     /// Eine Regel überall: Was nicht mitgezählt wird, hat ein Ende in Himbeere, und umgekehrt. In Woche, Tag, Bericht und PDF.
     @MainActor
     func testOneRuleForTarget() throws {
@@ -704,11 +746,11 @@ final class PulsbuchTests: XCTestCase {
         let target = TargetRange(systolicBelow: 135, diastolicBelow: 85)
         let now = try XCTUnwrap(AppClock.parse("2026-12-10T09:41:00"))
         let week = Insights.weekColumns(DemoData.samples(now: now, isFixed: true).map(\.value), now: now).flatMap(\.readings)
-        XCTAssertEqual(WeekSentences.text(week, .morning, target: target), T("week.missed.morning", 2, 7))
+        XCTAssertEqual(WeekSentences.text(week, .morning, target: target), T("week.days.morning", 5, 7), "Immer „im Ziel“ gezählt, nie im Wechsel")
         XCTAssertEqual(WeekSentences.text(week, .evening, target: target), T("week.days.evening", 5, 5))
-        XCTAssertEqual(WeekSentences.text([r(9, 7, 140, 80)], .morning, target: target), T("week.missed.morning.one", 1, 1))
+        XCTAssertEqual(WeekSentences.text([r(9, 7, 140, 80)], .morning, target: target), T("week.days.morning.one", 0, 1))
         XCTAssertEqual(WeekSentences.text([r(9, 7, 130, 80)], .morning, target: target), T("week.days.morning.one", 1, 1))
-        XCTAssertEqual(WeekSentences.text([r(9, 19, 130, 85)], .evening, target: target), T("week.missed.evening.one", 1, 1))
+        XCTAssertEqual(WeekSentences.text([r(9, 19, 130, 85)], .evening, target: target), T("week.days.evening.one", 0, 1))
         XCTAssertNil(WeekSentences.text([r(9, 7, 130, 80)], .evening, target: target), "Nicht gemessen: kein Satz")
         XCTAssertEqual(WeekSentences.text([r(9, 7, 130, 80)], .morning, target: nil), Daypart.morning.title)
     }

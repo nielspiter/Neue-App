@@ -173,28 +173,6 @@ struct WeekDoneView: View {
     }
 }
 
-/// Der Kreis der Messwoche mit der Zahl der Messungen in der Mitte: leer am Anfang, dann füllt er sich.
-struct WeekCountRing: View {
-    let days: [WeekColumn]
-    let target: TargetRange?
-    let now: Date
-    let side: CGFloat
-
-    var body: some View {
-        let scale = side / WeekRing.base
-        let isSmall = side < WeekRing.smallSide
-        WeekRing(days: days, target: target, now: now, side: side, marksToday: true)
-            .overlay {
-                VStack(spacing: 11 * scale) {
-                    InkNumber("\(Insights.weekCount(days))", size: 62 * scale)
-                    Text(T(isSmall ? "week.of" : "week.of.readings", Insights.weekGoal)).font(.system(size: isSmall ? 12 : 14)).foregroundStyle(Praxis.mute)
-                        .lineLimit(1).minimumScaleFactor(0.7)
-                }
-                .frame(maxWidth: 132 * scale)
-            }
-    }
-}
-
 /// Sieben Tage im Kreis, im Uhrzeigersinn, je Tag erst der Morgen, dann der Abend. Außen liegt der obere, innen der untere Wert, die zwei
 /// gepunkteten Kreise sind das Ziel. Fehlt eine Messung, hat der Kreis dort eine Lücke. Die Mitte ist das Gehäuse des Messgeräts aus der
 /// Begrüßung; darauf steht das Ergebnis.
@@ -204,8 +182,6 @@ struct WeekRing: View, Animatable {
     /// Was danach kommt, ist noch offen.
     let now: Date
     let side: CGFloat
-    /// Der Name von heute steht kräftig.
-    var marksToday = false
     /// 0 bis 1: Die Striche wachsen einer nach dem anderen von innen nach außen.
     var progress: CGFloat = 1
 
@@ -216,16 +192,15 @@ struct WeekRing: View, Animatable {
 
     /// Seitenlänge, für die alle Maße gelten.
     static let base: CGFloat = 388
-    private static let inner: CGFloat = 88
+    private static let inner: CGFloat = 98
     private static let disc: CGFloat = 76
-    /// Darunter gelten die Maße des kleinen Kreises auf „Heute“.
-    static let smallSide: CGFloat = 260
-    private var isSmall: Bool { side < Self.smallSide }
+    /// Hier stehen die Säulen der unteren Werte, knapp außerhalb der Mitte.
+    private static let foot: CGFloat = 79
     /// Wird der Kreis kleiner, bleiben die Namen der Tage lesbar; die Striche rücken dafür nach innen.
-    private var nameSize: CGFloat { (isSmall ? 13 : 15) * Self.base / max(side, 1) }
+    private var nameSize: CGFloat { 15 * Self.base / max(side, 1) }
     private var names: CGFloat { Self.base / 2 - nameSize * 0.62 }
     private var outer: CGFloat { names - nameSize * 0.62 - 9 }
-    private var bar: CGFloat { isSmall ? 22 : 21 }
+    private var bar: CGFloat { 21 }
     static let places = 14
     private static let stagger = 0.09
     private static let single = 0.5
@@ -306,8 +281,8 @@ struct WeekRing: View, Animatable {
         let circle = Path(ellipseIn: CGRect(x: -radius, y: -radius, width: 2 * radius, height: 2 * radius))
         // Abstand so, dass die Punkte im Kreis aufgehen.
         let length = 2 * CGFloat.pi * radius
-        let gap = length / max((length / (isSmall ? 10 : 6)).rounded(), 1)
-        context.stroke(circle, with: .color(Praxis.goal), style: StrokeStyle(lineWidth: isSmall ? 3.4 : 2, lineCap: .round, dash: [0.1, gap - 0.1]))
+        let gap = length / max((length / 6).rounded(), 1)
+        context.stroke(circle, with: .color(Praxis.goal), style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: [0.1, gap - 0.1]))
     }
 
     private func drawSlot(_ slot: Slot, radius: (Double) -> CGFloat, in context: GraphicsContext) {
@@ -319,8 +294,10 @@ struct WeekRing: View, Animatable {
         let grown = Self.growth(progress, place: slot.index)
         guard grown > 0 else { return }
         var span = BarSpan(mean, width: bar, target: target) { -radius($0) }
-        span.minimum = isSmall ? 11 : 6
+        span.minimum = 6
+        span = span.standing(on: -Self.foot)
         guard grown < 1 else { return turned.fillStroke(span, x: -bar / 2, part: slot.part) }
+        if let column = span.column(x: -bar / 2) { turned.fill(Path(column), with: .color(slot.part.soft)) }
         let length = max(span.height * grown, bar)
         let rect = CGRect(x: -bar / 2, y: span.top + span.height - length, width: bar, height: length)
         turned.fill(Path(roundedRect: rect, cornerRadius: bar / 2), with: .color(slot.part.color))
@@ -329,16 +306,16 @@ struct WeekRing: View, Animatable {
     private func drawGap(isOpen: Bool, in context: GraphicsContext) {
         let middle = (Self.inner + outer) / 2
         if isOpen {
-            let size = isSmall ? CGSize(width: 15, height: 40) : CGSize(width: 13, height: 32)
+            let size = CGSize(width: 13, height: 32)
             let rect = CGRect(x: -size.width / 2, y: -middle - size.height / 2, width: size.width, height: size.height)
             context.stroke(Path(roundedRect: rect, cornerRadius: size.width / 2), with: .color(Praxis.dusk),
-                           style: StrokeStyle(lineWidth: isSmall ? 3 : 1.7))
+                           style: StrokeStyle(lineWidth: 1.7))
         } else {
             let half: CGFloat = 6
             var path = Path()
             path.move(to: CGPoint(x: -half, y: -middle))
             path.addLine(to: CGPoint(x: half, y: -middle))
-            context.stroke(path, with: .color(Praxis.rest), style: StrokeStyle(lineWidth: isSmall ? 4 : 2.4, lineCap: .round))
+            context.stroke(path, with: .color(Praxis.rest), style: StrokeStyle(lineWidth: 2.4, lineCap: .round))
         }
     }
 
@@ -347,9 +324,7 @@ struct WeekRing: View, Animatable {
             let angle = (Double(index) + 0.5) * 2 * Double.pi / Double(max(days.count, 1))
             let x = CGFloat(sin(angle)) * names
             let y = -CGFloat(cos(angle)) * names
-            let isToday = marksToday && Calendar.current.isDate(day.day, inSameDayAs: now)
-            let word = context.resolve(Text(day.day.weekdayShort).font(.system(size: nameSize, weight: isToday ? .semibold : .regular))
-                .foregroundColor(isToday ? Praxis.ink : Praxis.mute))
+            let word = context.resolve(Text(day.day.weekdayShort).font(.system(size: nameSize)).foregroundColor(Praxis.mute))
             // Der Rand des Bilds ist nah: Die Namen bleiben ganz darin.
             let own = word.measure(in: CGSize(width: 200, height: 100))
             let edge = CGPoint(x: Self.base / 2 - own.width / 2, y: Self.base / 2 - own.height / 2)

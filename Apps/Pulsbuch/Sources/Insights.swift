@@ -295,7 +295,7 @@ enum Insights {
         }
     }
 
-    /// Die laufende Messwoche für den Kreis auf „Heute“, nur morgens und abends. Sie beginnt mit der ersten Messung, auch neu nach sieben
+    /// Die laufende Messwoche auf „Heute“, nur morgens und abends. Sie beginnt mit der ersten Messung, auch neu nach sieben
     /// Tagen ohne eine; was noch kommt, ist offen. `nil` = Sie ist vorbei, dann gelten die letzten sieben Tage (`weekColumns`).
     static func measuringWeek(_ readings: [ReadingValue], now: Date = AppClock.now, calendar: Calendar = .current) -> [WeekColumn]? {
         let counted = readings.filter { $0.daypart == .morning || $0.daypart == .evening }.sorted { $0.date < $1.date }

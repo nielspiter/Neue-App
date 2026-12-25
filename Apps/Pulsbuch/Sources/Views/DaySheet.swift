@@ -161,6 +161,7 @@ struct DaySheet: View {
 
     private func figure(_ item: ReadingValue, scale: Scale) -> some View {
         let span = BarSpan(systolic: item.systolic, diastolic: item.diastolic, width: 12, target: target, y: scale.y)
+            .standing(on: scale.height + 12)
         let places = Self.places(span, digit: InkMetrics("0", size: numberSize).height, height: scale.height)
         let time = item.date.shown(date: .omitted, time: .shortened)
         let pulse = item.hasPulse ? T("today.pulse", item.pulse) : ""
@@ -171,7 +172,7 @@ struct DaySheet: View {
                 number(item.diastolic, isOver: span.check.isLowerOver).offset(x: 17, y: places.lower)
             }
             .frame(height: scale.height, alignment: .topLeading)
-            .padding(.bottom, 10)
+            .padding(.bottom, 20)
             Text(time).font(Praxis.text(17)).foregroundStyle(Praxis.ink)
             Text(pulse).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
         }
@@ -204,7 +205,7 @@ struct DaySheet: View {
 
     // MARK: Mittel
 
-    /// Das Mittel je Tageszeit, so wie es im Verlauf steht, und wie viele der einzelnen Messungen das Ziel verfehlen.
+    /// Das Mittel je Tageszeit, so wie es im Verlauf steht, und wie viele der einzelnen Messungen im Ziel sind.
     private func means(_ shown: [Reading]) -> some View {
         let found = groups(shown).filter { $0.columns.count > 1 }
         return VStack(alignment: .leading, spacing: 0) {
@@ -224,7 +225,7 @@ struct DaySheet: View {
         return VStack(alignment: .trailing, spacing: 2) {
             PairText.make(mean.shown(target), check: check).font(Praxis.text(20, max: 40))
             if missed > 0 {
-                Text(T("history.single", missed, values.count)).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
+                Text(T("history.single", values.count - missed, values.count)).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
             }
         }
         .padding(.vertical, 6)

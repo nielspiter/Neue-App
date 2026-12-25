@@ -104,7 +104,7 @@
 "history.note" = "Each number is the average for that time of day.";
 "history.nothing" = "no reading";
 "history.open" = "Shows every reading of this day";
-"history.single" = "%1$d of %2$d not in target";
+"history.single" = "%1$d of %2$d in target";
 "legend.over" = "Not in target: upper from %1$d or lower from %2$d";
 "me.backup" = "When you move to a new iPhone, your readings come along with the iPhone backup. Use the export to keep a separate copy.";
 "me.data" = "Data and privacy";
@@ -308,12 +308,6 @@
 "week.days.morning" = "%1$d of %2$d mornings in target";
 "week.days.evening" = "%1$d of %2$d evenings in target";
 "week.of" = "of %d";
-"week.of.readings" = "of %d readings";
 "paywall.short" = "Premium shows both periods side by side.";
-"history.note.missed" = "Each number is the average for that time of day; red ones are not in target.";
 "week.days.morning.one" = "%1$d of %2$d morning in target";
 "week.days.evening.one" = "%1$d of %2$d evening in target";
-"week.missed.morning" = "%1$d of %2$d mornings not in target";
-"week.missed.morning.one" = "%1$d of %2$d morning not in target";
-"week.missed.evening" = "%1$d of %2$d evenings not in target";
-"week.missed.evening.one" = "%1$d of %2$d evening not in target";

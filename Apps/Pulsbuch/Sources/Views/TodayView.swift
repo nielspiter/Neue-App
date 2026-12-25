@@ -4,7 +4,7 @@ import SwiftData
 import PhotoCore
 
 /// Startseite „Heute“: zuerst, ob die neueste Tageszeit im Ziel ist, dann ihre zwei Zahlen groß neben ihrem Strich mit beiden Grenzen.
-/// Darunter die Messwoche: erst als Kreis, der sich ab dem ersten Tag füllt, danach die letzten sieben Tage von links nach rechts.
+/// Darunter die Messwoche, immer in derselben Form: sieben Tage von links nach rechts, was noch kommt, ist ein leerer Umriss.
 /// Vor der ersten Messung und in der Pause vor der zweiten steht dort die richtige Haltung (`PostureFigure`).
 /// Gezeigt wird das Mittel der Tageszeit (Messwoche: je 2 Werte morgens und abends).
 /// Keine Deutung: nur Vergleich mit dem selbst eingetragenen Ziel.
@@ -255,20 +255,17 @@ struct TodayView: View {
 
     // MARK: Die Woche
 
-    /// Genau eine Zeichnung: Läuft die Messwoche, ihr Kreis, danach die letzten sieben Tage von links nach rechts. Größte Schrift: eine Liste
-    /// mit den Werten. Wer in den letzten sieben Tagen nur tagsüber oder nachts gemessen hat, sieht diese Messungen; im Kreis hätten sie
-    /// keinen Platz.
+    /// Immer dieselbe Zeichnung: die laufende Messwoche ab ihrem ersten Tag, danach die letzten sieben Tage. Den Kreis gibt es nur zum
+    /// Abschluss (`WeekDoneView`). Größte Schrift: eine Liste mit den Werten. Wer in den letzten sieben Tagen nur tagsüber oder nachts
+    /// gemessen hat, sieht diese Messungen.
     @ViewBuilder
     private func week(now: Date, height: CGFloat) -> some View {
         let values = readings.map(\.value)
-        let running = Self.runningWeek(values, now: now)
-        let columns = running ?? Insights.weekColumns(values, now: now)
+        let columns = Self.runningWeek(values, now: now) ?? Insights.weekColumns(values, now: now)
         if isLarge {
             largeWeek(columns, now: now)
-        } else if let running {
-            measuringWeek(running, now: now, side: min(height + 84, 200))
         } else {
-            lastDays(columns, now: now, height: height)
+            sevenDays(columns, now: now, height: height)
         }
     }
 
@@ -278,13 +275,13 @@ struct TodayView: View {
         return hasOnlyOther ? nil : running
     }
 
-    /// Der letzte Tag ist heute, die Grenzen stehen an den Linien, der Wert über jedem Tag, der sie verfehlt. Darunter dasselbe in Klartext.
-    private func lastDays(_ columns: [WeekColumn], now: Date, height: CGFloat) -> some View {
+    /// Beide Ziele laufen als Linien durch. Darunter dasselbe in Klartext.
+    private func sevenDays(_ columns: [WeekColumn], now: Date, height: CGFloat) -> some View {
         let mornings = columns.filter { Insights.average($0.readings, .morning) != nil }.count
         let evenings = columns.filter { Insights.average($0.readings, .evening) != nil }.count
         return VStack(alignment: .leading, spacing: 0) {
             weekHead(columns).padding(.bottom, 4)
-            WeekStrokes(days: columns, height: height, target: target, showsValues: true, now: now)
+            WeekStrokes(days: columns, height: height, target: target, now: now)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(T("week.spoken", mornings, evenings))
             WeekSentences(days: columns, target: target).padding(.top, 8)
@@ -313,19 +310,6 @@ struct TodayView: View {
             Text(count).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
         }
         .lineLimit(1).minimumScaleFactor(0.7)
-    }
-
-    /// Derselbe Kreis wie am Ende der Messwoche, in der Mitte steht, wie viele der 28 Messungen da sind. Daneben in Klartext, wie sie waren.
-    private func measuringWeek(_ columns: [WeekColumn], now: Date, side: CGFloat) -> some View {
-        HStack(spacing: 18) {
-            WeekCountRing(days: columns, target: target, now: now, side: side)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(T("count.readings.of", Insights.weekCount(columns), Insights.weekGoal))
-            VStack(alignment: .leading, spacing: 10) {
-                weekTitle(T("week.measuring"))
-                WeekSentences(days: columns, target: target)
-            }
-        }
     }
 
     private func largeWeek(_ columns: [WeekColumn], now: Date) -> some View {

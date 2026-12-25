@@ -104,7 +104,7 @@
 "history.note" = "Chaque nombre est la moyenne de ce moment du jour.";
 "history.nothing" = "aucune mesure";
 "history.open" = "Affiche toutes les mesures de ce jour";
-"history.single" = "%1$d sur %2$d hors objectif";
+"history.single" = "%1$d sur %2$d dans l’objectif";
 "legend.over" = "Hors objectif : haut dès %1$d ou bas dès %2$d";
 "me.backup" = "Si vous changez d’iPhone, vos mesures suivent avec la sauvegarde de l’iPhone. L’export vous permet d’en garder une copie à part.";
 "me.data" = "Données et confidentialité";
@@ -308,12 +308,6 @@
 "week.days.morning" = "%1$d sur %2$d matins dans l’objectif";
 "week.days.evening" = "%1$d sur %2$d soirs dans l’objectif";
 "week.of" = "sur %d";
-"week.of.readings" = "sur %d mesures";
 "paywall.short" = "Premium montre les deux périodes côte à côte.";
-"history.note.missed" = "Chaque nombre est la moyenne de ce moment du jour ; ceux en rouge sont hors objectif.";
 "week.days.morning.one" = "%1$d sur %2$d matin dans l’objectif";
 "week.days.evening.one" = "%1$d sur %2$d soir dans l’objectif";
-"week.missed.morning" = "%1$d sur %2$d matins hors objectif";
-"week.missed.morning.one" = "%1$d sur %2$d matin hors objectif";
-"week.missed.evening" = "%1$d sur %2$d soirs hors objectif";
-"week.missed.evening.one" = "%1$d sur %2$d soir hors objectif";
