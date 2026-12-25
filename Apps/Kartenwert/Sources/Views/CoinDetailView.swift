@@ -276,9 +276,11 @@ struct CoinGradeLadder: View {
         .accessibilityLabel(T("coin.condition") + ": " + T("coin.grade.\(grade)"))
     }
 
-    /// Je schlechter die Stufe, desto flacher das Relief. Es ist immer das eigene Foto, kein Vergleichsstück.
+    /// Je schlechter die Stufe, desto flacher das Relief. Es ist immer das eigene Foto, kein Vergleichsstück; bessere Stufen
+    /// als die eigene sind deshalb nie unschärfer als sie.
     private func step(_ index: Int, of count: Int, isOn: Bool) -> some View {
-        let wear = Double(count - 1 - index) / Double(max(count - 1, 1))
+        let current = CoinCondition.grades.firstIndex(of: grade) ?? count - 1
+        let wear = Double(max(current - index, 0)) / Double(max(count - 1, 1))
         return CoinFace(image: image, size: isOn ? 50 : 42)
             .blur(radius: isOn ? 0 : wear * 1.6)
             .contrast(isOn ? 1 : 1 - wear * 0.5)

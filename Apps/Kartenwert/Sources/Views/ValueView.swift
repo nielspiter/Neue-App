@@ -10,7 +10,6 @@ struct ValueView: View {
     @Query(sort: \CollectedCoin.createdAt) private var coins: [CollectedCoin]
     let onScan: () -> Void
     /// Sichtbare Höhe über dem Verlauf am unteren Rand.
-    @State private var pageHeight: CGFloat = 0
 
     var body: some View {
         NavigationStack {
@@ -24,11 +23,6 @@ struct ValueView: View {
                 .padding(.bottom, 24)
             }
             .kwFade()
-            .background {
-                GeometryReader { proxy in
-                    Color.clear.onChange(of: proxy.size.height, initial: true) { _, new in pageHeight = max(new - 20, 0) }
-                }
-            }
             .kwScreen()
             .toolbar(.hidden, for: .navigationBar)
         }
@@ -41,7 +35,7 @@ struct ValueView: View {
         let steady = Valuation.steadyCards(cards.filter { CardDetailView.isMarket($0.priceBasis) })
         let points = Valuation.history(steady)
         if points.count >= 2 {
-            ValueHistoryChart(summary: summary, steady: steady, points: points, pageHeight: pageHeight)
+            ValueHistoryChart(summary: summary, steady: steady, points: points)
         } else {
             ValueHeadline(summary: summary)
             if cards.contains(where: { $0.liveQuote != nil }) {

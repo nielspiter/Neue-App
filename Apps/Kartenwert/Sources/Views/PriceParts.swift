@@ -30,7 +30,8 @@ struct PriceBlock: View {
             } else if let unit = basis.unit {
                 amount(unit)
                 if case .market(_, let quote) = basis {
-                    if isQuiet { quietLine(quote) } else { sourceLine(quote) }
+                    // In sehr großer Schrift eigene Blöcke: Skala, Quelle und Zustand kleben sonst aneinander.
+                    if isQuiet { quietLine(quote).padding(.top, typeSize.isAccessibilitySize ? 16 : 0) } else { sourceLine(quote) }
                 } else {
                     line(basis.stamp).padding(.top, 2)
                 }
@@ -268,6 +269,7 @@ struct ConditionRow: View {
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .padding(.top, typeSize.isAccessibilitySize ? 16 : 0)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(line + rest + ", " + Self.origin(condition))
     }
@@ -458,8 +460,6 @@ struct ValueHistoryChart: View {
     /// Karten der Linie und ihre Monatswerte (mindestens zwei).
     let steady: [CollectedCard]
     let points: [Valuation.MonthValue]
-    /// Sichtbare Höhe der Seite. In sehr großer Schrift füllen Summe und Linie sie ganz, damit die nächste Zeile nicht angeschnitten ist.
-    var pageHeight: CGFloat = 0
 
     var body: some View {
         let isLarge = typeSize.isAccessibilitySize
@@ -472,8 +472,7 @@ struct ValueHistoryChart: View {
                     .accessibilityHint(Self.names(steady))
                 restRow
             }
-            .frame(minHeight: isLarge ? pageHeight : 0, alignment: .top)
-            movers.padding(.top, 14)
+            movers.padding(.top, isLarge ? 28 : 14)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

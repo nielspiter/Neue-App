@@ -205,9 +205,11 @@ struct CollectionPile: Identifiable {
                                          photos: [coins.last?.photo]))
         }
         if free > 0 { others.append(CollectionPile(id: "free", kind: .free, title: T("scan.freeLeft", free), count: free)) }
-        let sets = Dictionary(grouping: cards) { $0.setName.trimmingCharacters(in: .whitespaces) }
-            .map { pile(title: $0.key.isEmpty ? T("binder.noSet") : $0.key, id: "set-" + $0.key, cards: $0.value) }
-            .sorted { $0.count == $1.count ? $0.title < $1.title : $0.count > $1.count }
+        let groups = Dictionary(grouping: cards) { $0.setName.trimmingCharacters(in: .whitespaces) }
+        let unsorted: [CollectionPile] = groups.map { name, members in
+            pile(title: name.isEmpty ? T("binder.noSet") : name, id: "set-" + name, cards: members)
+        }
+        let sets: [CollectionPile] = unsorted.sorted { $0.count == $1.count ? $0.title < $1.title : $0.count > $1.count }
         let room = max(most - others.count, 1)
         guard sets.count > room else { return sets + others }
         let single = Array(sets.prefix(room - 1)), rest = Array(sets.dropFirst(room - 1))
