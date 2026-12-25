@@ -334,7 +334,7 @@
 "profile.area.ask" = "How many square metres?";
 "profile.area.more" = "Larger area";
 "profile.area.less" = "Smaller area";
-"paywall.example.text" = "Probably too little light.\nRake out the moss, then sow %@ of shade grass.";
+"paywall.example.text" = "You learn what is missing and how much: here, rake out the moss, then sow %@ of shade grass.";
 "paywall.free" = "Calendar, amounts and follow-up photos stay free.";
 "paywall.year" = "Yearly";
 "paywall.month" = "Monthly";
@@ -371,10 +371,9 @@
 "care.nematodes.now" = "Apply nematodes now";
 "care.shade_cut.now" = "Let in light now";
 "demo.file" = "DemoLawnEN";
-"calendar.legend" = "Mown is done. Grey is past and not ticked off.";
+"calendar.lane" = "%1$@: %2$d of %3$d done";
+"calendar.lane.before" = "%@: before you started";
 "home.onArea" = "on %d m²";
-"paywall.example.title" = "Moss and bare soil by the fence";
-"calendar.legend.start" = "Pale stripes are the months before you started.";
 "advice.sun.if" = "Only with four or more hours of sun a day";
 "care.rake" = "Rake out the moss";
 "care.loosen" = "Loosen the compacted soil";

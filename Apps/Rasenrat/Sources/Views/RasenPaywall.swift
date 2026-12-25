@@ -155,17 +155,16 @@ struct RasenPaywall: View {
             .accessibilityIdentifier("paywall.close")
     }
 
-    /// Ein Befund, wie ihn jede Prüfung bringt; Foto und Zahlen sind als Beispiel gekennzeichnet.
+    /// Ein Satz Nutzen am Beispielfoto. Kein Vorher und Nachher, solange es keine echten Bilder derselben Stelle gibt. Foto und Zahlen sind als Beispiel gekennzeichnet.
     private var example: some View {
         let text = T("paywall.example.text", Calculator.format(.seedRepair, total: 200).replacingOccurrences(of: " ", with: "\u{00A0}"))
         return VStack(alignment: .leading, spacing: 0) {
             WidePhoto(data: DemoPhoto.data("demo-scan"), height: 128, showsExample: true).padding(.bottom, 10)
-            Text(T("paywall.example.title")).font(.body.weight(.semibold)).foregroundStyle(Rasen.ink)
-            Text(text).font(.subheadline).foregroundStyle(Rasen.mute)
+            Text(text).font(.body).foregroundStyle(Rasen.ink)
         }
         .fixedSize(horizontal: false, vertical: true)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(T("example")): \(T("paywall.example.title")). \(text)")
+        .accessibilityLabel("\(T("example")): \(text)")
     }
 
     /// Was ohne Abo gratis bleibt.

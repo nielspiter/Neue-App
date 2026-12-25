@@ -210,23 +210,23 @@ struct LawnHomeView: View {
         }
     }
 
-    // MARK: Zwei Schritte zum Abhaken: „1 Moos ausrechen“, „2 Schattenrasen nachsäen, 200 g auf 10 m²“
+    // MARK: Zwei Schritte zum Abhaken: „Moos ausrechen“, dann „Schattenrasen nachsäen, 200 g auf 10 m²“
 
     private func stepList(_ steps: [WorkStep], _ book: LawnBook) -> some View {
         let current = steps.first { !$0.isDone }?.id
-        return ForEach(Array(steps.enumerated()), id: \.element.id) { index, step in
+        return ForEach(steps) { step in
             Group {
-                if step.prep == nil { mainRow(step, index + 1, book) } else { prepRow(step, index + 1, book) }
+                if step.prep == nil { mainRow(step, book) } else { prepRow(step, book) }
             }
             .background { if step.id == current { nowMark } }
         }
     }
 
     /// Vorarbeit: Die ganze Zeile hakt ab.
-    private func prepRow(_ step: WorkStep, _ number: Int, _ book: LawnBook) -> some View {
+    private func prepRow(_ step: WorkStep, _ book: LawnBook) -> some View {
         Button { toggle(step, book) } label: {
             HStack(alignment: .top, spacing: 10) {
-                StepRing(number: number, isDone: step.isDone)
+                StepRing(isDone: step.isDone)
                 stepTitle(step)
                 Spacer(minLength: 0)
             }
@@ -241,10 +241,10 @@ struct LawnHomeView: View {
     }
 
     /// Der Kalender-Schritt: Der Ring hakt ab, Name und Menge öffnen die Anleitung.
-    private func mainRow(_ step: WorkStep, _ number: Int, _ book: LawnBook) -> some View {
+    private func mainRow(_ step: WorkStep, _ book: LawnBook) -> some View {
         HStack(alignment: .top, spacing: 10) {
             Button { toggle(step, book) } label: {
-                StepRing(number: number, isDone: step.isDone).padding(9).contentShape(Rectangle())
+                StepRing(isDone: step.isDone).padding(9).contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .padding(-9)
@@ -273,7 +273,8 @@ struct LawnHomeView: View {
 
     private func stepTitle(_ step: WorkStep) -> some View {
         // Abgehakt und bei größter Schrift der zweite Schritt eine Stufe kleiner, damit „Fotografieren“ im ersten Bild bleibt.
-        let isSmall = step.isDone || (typeSize.isAccessibilitySize && step.prep == nil)
+        let isTight = typeSize.isAccessibilitySize && step.prep == nil
+        let isSmall = step.isDone || isTight
         return Text(T(step.titleKey))
             .font(isSmall ? .body.weight(.semibold) : .title2.weight(.semibold))
             .tracking(isSmall ? 0 : -0.3)
@@ -282,6 +283,8 @@ struct LawnHomeView: View {
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
             .frame(minHeight: 26, alignment: .leading)
+            // So passt „Schattenrasen“ neben Kreis und Pfeil auch auf schmalen iPhones ungetrennt in eine Zeile.
+            .dynamicTypeSize(...(isTight ? DynamicTypeSize.accessibility3 : DynamicTypeSize.accessibility5))
     }
 
     /// Größte Schrift: Die Menge steht in einer Zeile Text statt als große Zahl.
@@ -373,9 +376,8 @@ struct LawnHomeView: View {
     }
 }
 
-/// Ring mit der Nummer des Schritts; abgehakt ein grüner Haken.
+/// Leerer Kreis zum Abhaken wie im Monat; abgehakt ein grüner Haken.
 private struct StepRing: View {
-    let number: Int
     let isDone: Bool
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -387,8 +389,7 @@ private struct StepRing: View {
             if isDone {
                 Image(systemName: "checkmark").font(.system(size: size * 0.7, weight: .semibold)).foregroundStyle(Rasen.halm)
             } else {
-                Circle().strokeBorder(Rasen.quiet, lineWidth: 1.5)
-                Text("\(number)").font(.system(size: size * 0.54, weight: .semibold)).foregroundStyle(Rasen.mute)
+                Circle().strokeBorder(Rasen.mute, lineWidth: 2)
             }
         }
         .frame(width: size, height: size)

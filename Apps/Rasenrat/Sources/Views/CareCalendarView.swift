@@ -13,6 +13,8 @@ struct CareCalendarView: View {
     let onScan: (CheckMode, String) -> Void
 
     @State private var path: [Route] = []
+    /// Angetippte Bahn; `nil` = der laufende Monat.
+    @State private var lane: Int?
     @State private var calculatorMaterial: Material?
     @State private var addingEntry = false
 
@@ -33,9 +35,10 @@ struct CareCalendarView: View {
         }
         .sheet(isPresented: $addingEntry) { DiaryEntrySheet() }
         .onAppear {
-            // Nur für Bildschirmfotos (`-shotCalc YES`, `-shotDiary YES`, `-shotMonth 4`).
+            // Nur für Bildschirmfotos (`-shotCalc YES`, `-shotDiary YES`, `-shotMonth 4`, `-shotLane 4`).
             let defaults = UserDefaults.standard
             if path.isEmpty, defaults.bool(forKey: "shotDiary") { path = [.diary] }
+            if lane == nil, (1...12).contains(defaults.integer(forKey: "shotLane")) { lane = defaults.integer(forKey: "shotLane") }
             if path.isEmpty, (1...12).contains(defaults.integer(forKey: "shotMonth")) {
                 path = [.month(defaults.integer(forKey: "shotMonth"), year: Heute.year)]
             }
@@ -50,16 +53,17 @@ struct CareCalendarView: View {
                 header(book)
                 YearField(current: book.month, progress: CGFloat(book.agenda.progress), shares: shares, first: book.firstMonth, height: isLarge ? 150 : 212,
                           wide: 72, deck: isLarge ? 48 : 58,
-                          onMonth: { path.append(.month($0, year: book.year)) },
+                          selected: lane ?? book.month,
+                          onMonth: { month in
+                              Haptics.tick()
+                              lane = month
+                          },
                           label: { laneLabel($0, book) })
-                    .padding(.top, 12)
-                if let legend = self.legend(book, shares) {
-                    Text(legend).font(.footnote).foregroundStyle(Rasen.mute)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, 2)
-                }
+                    .padding(.top, 18)
+                laneRow(book).padding(.top, 2)
+                Hairline()
                 if isLarge { addButton.padding(.top, 16) }
-                months(book).padding(.top, 8)
+                months(book)
                 links.padding(.top, 20)
                 calculator.padding(.top, 30)
                 ReminderToggle(tasks: book.tasks).padding(.top, 22)
@@ -71,12 +75,26 @@ struct CareCalendarView: View {
         }
     }
 
-    /// Erklärt nur, was im Bild auch zu sehen ist.
-    private func legend(_ book: LawnBook, _ shares: [CGFloat]) -> String? {
-        var parts: [String] = []
-        if YearShares.hasMissed(shares, before: book.month, first: book.firstMonth) { parts.append(T("calendar.legend")) }
-        if book.firstMonth > 1 { parts.append(T("calendar.legend.start")) }
-        return parts.isEmpty ? nil : parts.joined(separator: " ")
+    /// Sagt zur angetippten Bahn, was gemacht ist, und führt zum Monat.
+    private func laneRow(_ book: LawnBook) -> some View {
+        let month = lane ?? book.month
+        return NavigationLink(value: Route.month(month, year: book.year)) { LinkRow(title: laneText(month, book)) }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("calendar.lane")
+    }
+
+    /// „April: 3 von 4 gemacht“.
+    private func laneText(_ month: Int, _ book: LawnBook) -> String {
+        let name = MonthName.long(month)
+        let tasks = CareCalendar.tasks(in: month, of: book.tasks)
+        guard !tasks.isEmpty else { return "\(name): \(T("calendar.pause"))" }
+        let done = doneCount(tasks, month: month, book)
+        if done == 0, month < book.firstMonth { return T("calendar.lane.before", name) }
+        return T("calendar.lane", name, done, tasks.count)
+    }
+
+    private func doneCount(_ tasks: [CareTask], month: Int, _ book: LawnBook) -> Int {
+        tasks.filter { CareCalendar.isDone($0, marks: book.markKeys, year: book.year, month: month) }.count
     }
 
     private func header(_ book: LawnBook) -> some View {
@@ -99,7 +117,7 @@ struct CareCalendarView: View {
     private func laneLabel(_ month: Int, _ book: LawnBook) -> String {
         let tasks = CareCalendar.tasks(in: month, of: book.tasks)
         guard !tasks.isEmpty else { return "\(MonthName.long(month)): \(T("calendar.pause"))" }
-        let done = tasks.filter { CareCalendar.isDone($0, marks: book.markKeys, year: book.year, month: month) }.count
+        let done = doneCount(tasks, month: month, book)
         let titles = book.titles(tasks, month: month, year: book.year, wholeLawn: seedsWholeLawn, openOnly: false)
         return "\(MonthName.long(month)): \(titles.joined(separator: ", ")). \(T("calendar.year.d", done, tasks.count))"
     }

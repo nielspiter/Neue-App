@@ -334,7 +334,7 @@
 "profile.area.ask" = "Wie viele Quadratmeter?";
 "profile.area.more" = "Mehr Fläche";
 "profile.area.less" = "Weniger Fläche";
-"paywall.example.text" = "Wohl zu wenig Licht.\nMoos ausrechen, dann %@ Schattenrasen nachsäen.";
+"paywall.example.text" = "Du erfährst, was fehlt und wie viel: hier Moos ausrechen, dann %@ Schattenrasen nachsäen.";
 "paywall.free" = "Kalender, Mengen und Nachfotos bleiben gratis.";
 "paywall.year" = "Jährlich";
 "paywall.month" = "Monatlich";
@@ -371,10 +371,9 @@
 "care.nematodes.now" = "Jetzt Nematoden ausbringen";
 "care.shade_cut.now" = "Jetzt Licht schaffen";
 "demo.file" = "DemoLawn";
-"calendar.legend" = "Gemäht ist gemacht. Grau ist vorbei und nicht abgehakt.";
+"calendar.lane" = "%1$@: %2$d von %3$d gemacht";
+"calendar.lane.before" = "%@: vor deinem Start";
 "home.onArea" = "auf %d m²";
-"paywall.example.title" = "Moos und kahle Erde am Zaun";
-"calendar.legend.start" = "Hell sind die Monate vor deinem Start.";
 "advice.sun.if" = "Nur ab vier Sonnenstunden am Tag";
 "care.rake" = "Moos ausrechen";
 "care.loosen" = "Verdichteten Boden lockern";

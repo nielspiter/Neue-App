@@ -82,8 +82,10 @@ struct GrassSpec: Hashable {
     let height: CGFloat
     let blade: CGFloat
     let night: Bool
+    /// Rand ringsum, in den Halme hineinragen dürfen (nur Rasenjahr); in Breite und Höhe enthalten.
+    var bleed: CGFloat = 0
 
-    var key: NSString { "\(shape)|\(Int(width))|\(Int(height))|\(blade)|\(night)" as NSString }
+    var key: NSString { "\(shape)|\(Int(width))|\(Int(height))|\(blade)|\(night)|\(Int(bleed))" as NSString }
 }
 
 enum GrassPainter {
@@ -115,7 +117,9 @@ enum GrassPainter {
             piece(c, CGRect(x: inset, y: -10, width: h - 2 * inset, height: w + 24), kind, seed: kind.isLong ? 6 : 5, k: k, night: night, ears: kind == .tall ? 1300 : 0)
             c.restoreGState()
         case .year(let current, let progress, let wide, let shares, let first):
-            year(c, w, h - 8, current: current, progress: progress, wide: wide, shares: shares, first: first, k: k, night: night)
+            let bleed = spec.bleed
+            c.translateBy(x: bleed, y: bleed)
+            year(c, w - 2 * bleed, h - 8 - 2 * bleed, current: current, progress: progress, wide: wide, shares: shares, first: first, k: k, night: night)
         }
     }
 
@@ -148,6 +152,9 @@ enum GrassPainter {
         guard current <= 12 else { return }
         let lane = lanes[current - 1]
         let cut = h * min(max(progress, 0), 1)
+        // Auch hier Grund bis unter die Fuge zum nächsten Monat, sonst blitzt dort Weiß durch.
+        let ground = CGRect(x: lane.x + 1, y: y, width: lane.width + (current < 12 ? YearGeometry.gap : -2), height: h)
+        fill(c, ground, from: 6, to: h - 6, night ? 0x2F5F10 : 0x6FAE33)
         if progress < 1 {
             piece(c, CGRect(x: lane.x, y: y + cut, width: lane.width, height: h - cut), .tall, seed: 77, k: k, night: night, ears: 1400)
         }
@@ -238,10 +245,11 @@ struct GrassImage: View {
     let width: CGFloat
     let height: CGFloat
     var blade: CGFloat = 1
+    var bleed: CGFloat = 0
     @Environment(\.colorScheme) private var scheme
     @State private var drawn: UIImage?
 
-    private var spec: GrassSpec { GrassSpec(shape: shape, width: width.rounded(), height: height.rounded(), blade: blade, night: scheme == .dark) }
+    private var spec: GrassSpec { GrassSpec(shape: shape, width: width.rounded(), height: height.rounded(), blade: blade, night: scheme == .dark, bleed: bleed) }
 
     var body: some View {
         let spec = spec
@@ -331,6 +339,9 @@ struct StripView: View {
     /// Der Mäher steht nur dort, wo gerade gearbeitet wird.
     var showsMower = true
 
+    /// Breite des Übergangs von gemäht zu hoch.
+    private static let softness: CGFloat = 36
+
     var body: some View {
         GeometryReader { proxy in
             let w = proxy.size.width
@@ -341,8 +352,11 @@ struct StripView: View {
                     restImage(width: w)
                         .mask(alignment: .leading) {
                             HStack(spacing: 0) {
-                                // Klare Schnittkante wie im Rasenjahr, kein Verlauf von Grün zu Grau.
-                                Color.clear.frame(width: max(x, 0))
+                                // Weicher Übergang, die Halme greifen ineinander. Ganz am Anfang ist noch nichts gemäht.
+                                Color.clear.frame(width: max(x - Self.softness / 2, 0))
+                                if x > 0 {
+                                    LinearGradient(colors: [.clear, .black], startPoint: .leading, endPoint: .trailing).frame(width: Self.softness)
+                                }
                                 Color.black
                             }
                         }
@@ -386,10 +400,15 @@ struct YearField: View {
     var deck: CGFloat = 58
     var blade: CGFloat = 1
     var showsMonths = true
+    /// Angetippter Monat; sein Buchstabe ist hervorgehoben.
+    var selected: Int?
     /// Tipp auf eine Bahn. Ohne Aktion ist das Feld ein Bild.
     var onMonth: ((Int) -> Void)?
     /// VoiceOver-Text je Monat.
     var label: (Int) -> String = { MonthName.long($0) }
+
+    /// So weit dürfen Halme über den Rand ragen, statt gerade abgeschnitten zu sein.
+    private static let bleed: CGFloat = 16
 
     var body: some View {
         GeometryReader { proxy in
@@ -397,7 +416,9 @@ struct YearField: View {
             let lanes = YearGeometry.lanes(width: w, current: current, wide: wide)
             VStack(spacing: 4) {
                 ZStack(alignment: .topLeading) {
-                    GrassImage(shape: shape, width: w, height: height + 8, blade: blade)
+                    GrassImage(shape: shape, width: w + 2 * Self.bleed, height: height + 8 + 2 * Self.bleed, blade: blade, bleed: Self.bleed)
+                        .offset(x: -Self.bleed, y: -Self.bleed)
+                        .allowsHitTesting(false)
                     if (1...12).contains(current) {
                         MowerImage(deck: deck)
                             .position(x: lanes[current - 1].x + wide / 2, y: 4 + height * progress)
@@ -405,7 +426,7 @@ struct YearField: View {
                     }
                     if let onMonth { taps(lanes, onMonth) }
                 }
-                .frame(width: w, height: height + 8)
+                .frame(width: w, height: height + 8, alignment: .topLeading)
                 if showsMonths { months(lanes) }
             }
         }
@@ -426,6 +447,7 @@ struct YearField: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(label(month))
+                .accessibilityAddTraits(month == selected ? .isSelected : [])
             }
         }
     }
@@ -433,12 +455,14 @@ struct YearField: View {
     private func months(_ lanes: [(x: CGFloat, width: CGFloat)]) -> some View {
         HStack(spacing: YearGeometry.gap) {
             ForEach(1...12, id: \.self) { month in
+                let isStrong = month == (selected ?? current)
                 Text(month == current ? MonthName.long(month) : MonthName.letter(month))
-                    .font(.caption.weight(month == current ? .semibold : .medium))
-                    .foregroundStyle(month == current ? Rasen.ink : Rasen.mute)
+                    .font(.caption.weight(isStrong ? .semibold : .medium))
+                    .foregroundStyle(isStrong ? Rasen.ink : Rasen.mute)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
-                    .frame(width: max(lanes[month - 1].width, 0))
+                    .frame(width: max(lanes[month - 1].width, 0), height: 18)
+                    .background { if month == selected { Capsule().fill(Rasen.line) } }
             }
         }
         .frame(height: 18)

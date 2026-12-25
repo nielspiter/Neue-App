@@ -17,6 +17,7 @@ light
 04b-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES -shotDate 2027-09-11
 04c-stelle -shotStage 2 -seedDemo YES -shotSpot YES -shotDate 2027-09-11
 05-kalender -shotStage 2 -seedDemo YES -startTab calendar -shotDate 2027-09-11
+05e-kalender-april -shotStage 2 -seedDemo YES -startTab calendar -shotLane 4 -shotDate 2027-09-11
 05c-monat-vorbei -shotStage 2 -seedDemo YES -startTab calendar -shotMonth 4 -shotDate 2027-09-11
 05b-rechner -shotStage 2 -seedDemo YES -startTab calendar -shotCalc YES -shotDate 2027-09-11
 06b-bezahlseite-monatlich -shotStage 2 -seedDemo YES -showPaywall YES -shotMonthly YES -shotDate 2027-09-11
