@@ -122,7 +122,7 @@ struct TodayView: View {
                     .padding(.top, 20)
             } else {
                 PlantView(model: model, entry: entry, selected: $chosenDay, openEntry: openLast)
-                    .padding(.top, head.isLate ? 6 : 0)
+                    .padding(.top, model.stage == .waiting ? 0 : 8)
             }
             undoRow
             if let note = periodNote(f, spans) {
@@ -173,7 +173,7 @@ struct TodayView: View {
 
     @ViewBuilder private func firstDay(_ f: Forecast, _ spans: [PeriodSpan]) -> some View {
         if let head = TodayHead.make(f, today: today) {
-            self.head(head, detail: head.detail, isChosen: false, info: false)
+            self.head(head, detail: head.detail, isChosen: false, info: true)
         }
         openFlower(lastCycle: CycleMath.cycleLengths(spans).last)
         VStack(alignment: .leading, spacing: 10) {

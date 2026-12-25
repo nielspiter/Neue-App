@@ -46,6 +46,9 @@ blind geprüft**. Die Prüfung nach Abschnitt 4 des Standards ist damit **noch n
 ### A2 Logo / App-Symbol: das Zykluslineal
 ![App-Symbol](marke/calendula-icon.png)
 
+- **Geändert 25.12.:** Weiße Blüte (12 Blätter) auf Koralle, dieselbe Form wie in der App. Das vorige Symbol liegt zum
+  Zurücktauschen in `docs/altes-symbol/`. Der folgende Text beschreibt frühere Fassungen.
+
 - **Geändert 19.12. (Blindtest v10):** Das Symbol ist jetzt die Ringelblume (14 ovale Blätter in Orange um eine
   tiefbraune Mitte). Begründung unten im Abschnitt „Korrekturen nach Blindtest v10“. Der folgende Text beschreibt die
   frühere Wahl.

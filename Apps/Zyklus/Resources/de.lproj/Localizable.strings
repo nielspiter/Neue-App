@@ -361,7 +361,9 @@
 "pay.title" = "Was vor der Periode wiederkehrt";
 "pay.found" = "%1$@ in %2$d von %3$d Zyklen";
 "pay.example" = "Beispiel";
-"pay.also" = "Dazu der Bericht über alle Zyklen. Eintragen, Kalender, Vorausschau und der Bericht der letzten 3 Zyklen bleiben gratis.";
+"pay.headline" = "Erkenne, was vor deiner Periode wiederkehrt";
+"pay.report" = "Dazu der Bericht über alle Zyklen";
+"pay.free" = "Gratis bleiben: Eintragen, Kalender, Vorausschau und der Bericht der letzten 3 Zyklen.";
 "pay.perMonth" = "%@ im Monat";
 "pay.monthly" = "monatlich kündbar";
 "pay.terms.trial" = "Erste Abbuchung am %1$@: %2$@ pro %3$@. Verlängert sich automatisch, bis 24 Stunden vorher kündbar.";

@@ -361,7 +361,9 @@
 "pay.title" = "Cosa ritorna prima delle mestruazioni";
 "pay.found" = "%1$@ in %2$d cicli su %3$d";
 "pay.example" = "Esempio";
-"pay.also" = "In più il report su tutti i cicli. Registrazione, calendario, previsione e il report degli ultimi 3 cicli restano gratuiti.";
+"pay.headline" = "Scopri cosa ritorna prima delle mestruazioni";
+"pay.report" = "E il report su tutti i cicli";
+"pay.free" = "Restano gratuiti: registrazione, calendario, previsione e il report degli ultimi 3 cicli.";
 "pay.perMonth" = "%@ al mese";
 "pay.monthly" = "disdici ogni mese";
 "pay.terms.trial" = "Primo addebito il %1$@: %2$@/%3$@. Rinnovo automatico, disdici fino a 24 ore prima.";

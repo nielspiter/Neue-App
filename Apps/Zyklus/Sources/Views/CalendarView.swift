@@ -3,8 +3,8 @@ import SwiftData
 import PhotoCore
 
 /// Kalender: Monatskopf mit zwei Pfeilen und Wischen, ein Raster ohne Kästchen. Unter jeder Ziffer steht dasselbe Zeichen
-/// wie auf „Heute“: volle Blüte auf einem Band = eingetragene Periode, Umriss = möglich, blaue Linie = fruchtbar, Blatt =
-/// Eintrag.
+/// wie auf „Heute“, in zwei festen Spuren: oben volle Blüte auf einem Band = eingetragene Periode, Umriss = möglich, Blatt =
+/// Eintrag; darunter mit Abstand die blaue Linie = fruchtbar.
 /// Darunter der gewählte Tag, was als Nächstes kommt und der Knopf zum Eintragen.
 struct CalendarView: View {
     @Environment(\.modelContext) private var context
@@ -40,10 +40,10 @@ struct CalendarView: View {
                 monthHeader
                 grid(marks)
                     .simultaneousGesture(swipe)
-                    .padding(.top, 6)
+                    .padding(.top, 2)
                 legend
-                    .padding(.top, 10)
-                    .padding(.bottom, 12)
+                    .padding(.top, 8)
+                    .padding(.bottom, 10)
                 if editing {
                     NoteText(T("cal.edit.hint"), font: Typo.body)
                         .padding(.top, 12)
@@ -193,29 +193,37 @@ struct CalendarView: View {
                          isLarge: isLarge)
     }
 
-    /// Erklärt, was man im Raster nicht von selbst versteht; alle Zeichen stehen hinter dem Info-Zeichen.
+    /// Größe der Zeichen neben Schrift: Sie wachsen mit.
+    private var signScale: CGFloat { isLarge ? 1.7 : 1 }
+
+    /// Alle Zeichen des Rasters: erst was eingetragen ist, darunter was geschätzt ist.
     private var legend: some View {
-        let layout = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 12))
-        return ViewThatFits(in: .horizontal) {
-            layout { legendItems }
-            VStack(alignment: .leading, spacing: 4) { legendItems }
+        VStack(alignment: .leading, spacing: isLarge ? 10 : 4) {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 18) { loggedSigns }
+                VStack(alignment: .leading, spacing: isLarge ? 10 : 4) { loggedSigns }
+            }
+            legendItem(T("me.display.note")) {
+                BloomView(radius: 8 * signScale, outline: true)
+                if store.showsFertile(logs) { FertileSign(width: 16 * signScale, height: 4 * signScale) }
+            }
         }
         .font(isLarge ? Typo.label : Typo.note)
         .foregroundStyle(Palette.mute)
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(T("legend.entry") + ". " + T("cal.legend.note"))
+        .accessibilityLabel(T("legend.period") + ", " + T("legend.entry") + ". " + T("cal.legend.note"))
     }
 
-    @ViewBuilder private var legendItems: some View {
-        HStack(spacing: 5) {
-            LeafView(length: 17)
-            Text(T("legend.entry"))
-        }
-        HStack(spacing: 5) {
-            BloomView(radius: 8, outline: true)
-            if store.showsFertile(logs) { FertileSign(width: 16, height: 5) }
-            Text(T("me.display.note"))
+    @ViewBuilder private var loggedSigns: some View {
+        legendItem(T("legend.period")) { PeriodSign(scale: 0.75 * signScale) }
+        legendItem(T("legend.entry")) { LeafView(length: 17 * signScale) }
+    }
+
+    private func legendItem<Signs: View>(_ text: String, @ViewBuilder signs: () -> Signs) -> some View {
+        HStack(spacing: 5 * signScale) {
+            signs()
+            Text(text).fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -291,7 +299,7 @@ struct CalendarView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.vertical, 8)
-        .frame(minHeight: 48)
+        .frame(minHeight: 44)
         .ruled()
         let estimate = estimateText(d, marks)
         if !estimate.isEmpty { RuledRow(T("cal.day.estimate")) { Text(estimate) } }
@@ -386,7 +394,7 @@ struct CalendarView: View {
         }
         ForEach(items) { item in
             HStack(spacing: 12) {
-                sign(item.sign).frame(width: 28)
+                sign(item.sign).frame(width: 28 * signScale)
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 8) {
                         Text(item.title).lineLimit(1)
@@ -402,8 +410,8 @@ struct CalendarView: View {
                 .font(Typo.body)
                 .foregroundStyle(Palette.ink)
             }
-            .padding(.vertical, 6)
-            .frame(minHeight: 44)
+            .padding(.vertical, 5)
+            .frame(minHeight: 40)
             .ruled()
             .accessibilityElement(children: .combine)
         }
@@ -411,10 +419,10 @@ struct CalendarView: View {
 
     @ViewBuilder private func sign(_ sign: Sign) -> some View {
         switch sign {
-        case .possible: BloomView(radius: 12.5, outline: true)
-        case .fertile: FertileSign()
+        case .possible: BloomView(radius: 12.5 * signScale, outline: true)
+        case .fertile: FertileSign(width: 24 * signScale, height: 6 * signScale)
         // Der Eisprung liegt im fruchtbaren Fenster: derselbe Punkt mit Ring.
-        case .ovulation: DotView(radius: 4).padding(4).overlay { Circle().strokeBorder(Palette.fertile, lineWidth: 1.5) }
+        case .ovulation: DotView(radius: 4 * signScale).padding(4 * signScale).overlay { Circle().strokeBorder(Palette.fertile, lineWidth: 1.5) }
         }
     }
 
@@ -464,9 +472,12 @@ struct DayCell: View {
     let isLarge: Bool
     @ScaledMetric(relativeTo: .body) private var digits: CGFloat = 19
 
-    /// Höhe des Streifens mit den Zeichen unter der Ziffer, bei normaler Schrift.
-    static let strip: CGFloat = 24
-    static func circle(_ isLarge: Bool) -> CGFloat { isLarge ? 48 : 36 }
+    /// Zwei feste Spuren unter der Ziffer, bei normaler Schrift: oben Blüte oder Blatt, darunter mit Abstand die blaue Linie.
+    static let signs: CGFloat = 22
+    static let line: CGFloat = 4
+    static let lineY: CGFloat = 25
+    static let strip: CGFloat = 29
+    static func circle(_ isLarge: Bool) -> CGFloat { isLarge ? 48 : 34 }
     static func scale(_ isLarge: Bool) -> CGFloat { isLarge ? 1.3 : 1 }
 
     var body: some View {
@@ -489,27 +500,25 @@ struct DayCell: View {
     }
 
     private func draw(_ c: GraphicsContext, _ size: CGSize, _ z: CGFloat) {
-        let y = size.height / 2
-        // Mit Eintrag am selben Tag rücken Zeichen und Blatt auseinander.
-        var x = size.width / 2
-        let isEmpty = mark.kind == .none
-        if mark.hasEntry, !isEmpty { x -= 8 * z }
+        let y = Self.signs / 2 * z
+        // Auf der blauen Linie ist die obere Spur frei: Das Blatt steht dort allein und mittig. Neben einer Blüte rücken beide
+        // auseinander.
+        let isAlone = mark.kind == .none || mark.kind == .fertile
+        let x = size.width / 2 - (mark.hasEntry && !isAlone ? 8 * z : 0)
         switch mark.kind {
         case .period(let flow):
             // Neben dem Blatt höchstens so groß, dass beide in die Spalte passen.
             let radius = (flow?.bloomRadius ?? Flow.unknownRadius) * 0.8 * z
             c.bloom(CGPoint(x: x, y: y), mark.hasEntry ? min(radius, 9 * z) : radius,
                     color: mark.isOnBand ? Palette.action : Palette.coral, count: flow?.petals)
-        case .likely: c.bloom(CGPoint(x: x, y: y), 11.5 * z, outline: true)
+        case .likely: c.bloom(CGPoint(x: x, y: y), 11 * z, outline: true)
         case .possible: c.bloom(CGPoint(x: x, y: y), 8 * z, outline: true)
         // Die blaue Linie zeichnet `WeekBands` für die ganze Woche.
         case .fertile, .none: break
         }
         if mark.hasEntry {
-            // Allein mittig; an der blauen Linie wächst das Blatt aus ihr heraus.
-            let isAlone = isEmpty || mark.kind == .fertile
             let start = isAlone ? size.width / 2 - 8 * z : size.width / 2 + 4 * z
-            c.leaf(CGPoint(x: start, y: mark.kind == .fertile ? y - 1 * z : y + 4 * z), degrees: -28, length: (isEmpty ? 18 : 16) * z)
+            c.leaf(CGPoint(x: start, y: y + 4 * z), degrees: -28, length: (isAlone ? 18 : 16) * z)
         }
     }
 }
@@ -530,9 +539,13 @@ private struct WeekBands: View {
 
     var body: some View {
         Canvas { context, size in
-            let scale = DayCell.scale(isLarge), y = DayCell.circle(isLarge) + DayCell.strip * scale / 2
-            for run in period { bar(run, context, size.width / 7, y, height: DayCell.strip * scale, inset: 3, color: Palette.band) }
-            for run in fertile { bar(run, context, size.width / 7, y, height: 5 * scale, inset: 10, color: Palette.fertile) }
+            let scale = DayCell.scale(isLarge), top = DayCell.circle(isLarge), column = size.width / 7
+            for run in period {
+                bar(run, context, column, top + DayCell.signs / 2 * scale, height: DayCell.signs * scale, inset: 3, color: Palette.band)
+            }
+            for run in fertile {
+                bar(run, context, column, top + DayCell.lineY * scale, height: DayCell.line * scale, inset: 10, color: Palette.fertile)
+            }
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
@@ -554,36 +567,42 @@ private struct WeekBands: View {
 /// „Was die Zeichen heißen“: alle Zeichen des Kalenders in Worten.
 struct LegendSheet: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var scale: CGFloat { typeSize.isAccessibilitySize ? 1.6 : 1 }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                HStack(spacing: 8) {
-                    SectionTitle(T("cal.legend.title"))
-                    IconButton(systemImage: "xmark", label: T("core.common.close"), alignment: .trailing) { dismiss() }
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    row(T("legend.measured"), T("cal.legend.flow")) { PeriodSign(scale: scale) }
+                    row(T("plant.day.likely.title"), T("plant.estimated")) { BloomView(radius: 16 * scale, outline: true) }
+                    row(T("cal.upcoming.start"), T("plant.estimated")) { BloomView(radius: 11 * scale, outline: true) }
+                    if FertileWindow.enabled {
+                        row(T("legend.fertile.short"), T("me.display.note")) { FertileSign(width: 24 * scale, height: 6 * scale) }
+                    }
+                    row(T("legend.entry"), T("cal.legend.entry")) { LeafView(length: 25 * scale) }
                 }
-                .padding(.bottom, 8)
-                row(T("legend.measured"), T("cal.legend.flow")) { PeriodSign() }
-                row(T("plant.day.likely.title"), T("plant.estimated")) { BloomView(radius: 16, outline: true) }
-                row(T("cal.upcoming.start"), T("plant.estimated")) { BloomView(radius: 11, outline: true) }
-                if FertileWindow.enabled {
-                    row(T("legend.fertile.short"), T("me.display.note")) { FertileSign() }
-                }
-                row(T("legend.entry"), T("cal.legend.entry")) { LeafView(length: 25) }
+                .padding(.horizontal, Metrics.gutter)
+                .padding(.top, 8)
+                .padding(.bottom, Metrics.pageBottom)
             }
-            .padding(.horizontal, Metrics.gutter)
-            .padding(.top, 20)
-            .padding(.bottom, Metrics.pageBottom)
+            .scrollBounceBehavior(.basedOnSize)
+            .appBackground()
+            .navigationTitle(T("cal.legend.title"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .principal) { SheetTitle(text: T("cal.legend.title")) }
+                ToolbarItem(placement: .confirmationAction) { Button(T("common.done")) { dismiss() } }
+            }
         }
-        .scrollBounceBehavior(.basedOnSize)
-        .appBackground()
         .presentationDetents([.height(440), .large])
         .limitsLargestType()
     }
 
     private func row<Icon: View>(_ title: String, _ detail: String, @ViewBuilder icon: () -> Icon) -> some View {
         HStack(spacing: 12) {
-            icon().frame(width: 40)
+            icon().frame(width: 40 * scale)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(Typo.body).foregroundStyle(Palette.ink)
                 Text(detail).font(Typo.label).foregroundStyle(Palette.mute)

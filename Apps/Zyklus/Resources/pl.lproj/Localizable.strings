@@ -361,7 +361,9 @@
 "pay.title" = "Co wraca przed okresem";
 "pay.found" = "%1$@ w %2$d z %3$d cykli";
 "pay.example" = "Przykład";
-"pay.also" = "Do tego raport ze wszystkich cykli. Zapisywanie, kalendarz, prognoza i raport z 3 ostatnich cykli pozostają bezpłatne.";
+"pay.headline" = "Zobacz, co wraca przed okresem";
+"pay.report" = "Do tego raport ze wszystkich cykli";
+"pay.free" = "Bezpłatne pozostają: zapisywanie, kalendarz, prognoza i raport z 3 ostatnich cykli.";
 "pay.perMonth" = "%@ miesięcznie";
 "pay.monthly" = "rezygnacja co miesiąc";
 "pay.terms.trial" = "Pierwsza opłata %1$@: %2$@ / %3$@. Odnawia się automatycznie, można anulować do 24 godzin wcześniej.";

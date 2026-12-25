@@ -509,6 +509,30 @@ final class RechnenTests: XCTestCase {
         for top in layout.tops { XCTAssertEqual(layout.day(at: top.center), top.day) }
     }
 
+    /// Jeder Zyklus hat seine eigene Blüte, die immer gleich bleibt und nie größer wird als vorgesehen.
+    func testBloomsDifferButStayTheSame() {
+        XCTAssertNotEqual(BloomShape.seed(d(12, 2)), BloomShape.seed(d(12, 3)))
+        for index in 0..<12 {
+            let petal = BloomShape.petal(index, of: 12, radius: 21, outline: false, seed: 4)
+            XCTAssertEqual(petal, BloomShape.petal(index, of: 12, radius: 21, outline: false, seed: 4))
+            XCTAssertNotEqual(petal, BloomShape.petal(index, of: 12, radius: 21, outline: false, seed: 5))
+            let box = petal.boundingRect
+            XCTAssertLessThanOrEqual(max(abs(box.minX), abs(box.maxX), abs(box.minY), abs(box.maxY)), 21.5)
+        }
+        for value in (0..<50).map({ BloomShape.vary($0, 3) }) { XCTAssertTrue((0..<1).contains(value)) }
+    }
+
+    /// Kalender: Die blaue Linie liegt mit Abstand unter Blüte und Blatt und bleibt im Feld des Tages.
+    @MainActor func testFertileLineHasItsOwnTrack() {
+        XCTAssertGreaterThan(DayCell.lineY - DayCell.line / 2, DayCell.signs)
+        XCTAssertLessThan(DayCell.lineY + DayCell.line / 2, DayCell.strip)
+    }
+
+    func testSentenceStart() {
+        XCTAssertEqual("voll Energie".sentenceStart, "Voll Energie")
+        XCTAssertEqual("".sentenceStart, "")
+    }
+
     /// Auch auf dem schmalsten iPhone bleiben alle Blüten im Bild.
     func testPlantFitsTheNarrowestPhone() throws {
         let layout = PlantLayout(try model(d(12, 19)), width: 375)

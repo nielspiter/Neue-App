@@ -361,7 +361,9 @@
 "pay.title" = "Wat er terugkomt voor je menstruatie";
 "pay.found" = "%1$@ in %2$d van %3$d cycli";
 "pay.example" = "Voorbeeld";
-"pay.also" = "Plus het rapport over alle cycli. Invoeren, kalender, voorspelling en het rapport over de laatste 3 cycli blijven gratis.";
+"pay.headline" = "Zie wat er terugkomt voor je menstruatie";
+"pay.report" = "Plus het rapport over alle cycli";
+"pay.free" = "Gratis blijven: invoeren, kalender, voorspelling en het rapport over de laatste 3 cycli.";
 "pay.perMonth" = "%@ per maand";
 "pay.monthly" = "maandelijks opzegbaar";
 "pay.terms.trial" = "Eerste afschrijving op %1$@: %2$@ per %3$@. Wordt automatisch verlengd, opzegbaar tot 24 uur vooraf.";

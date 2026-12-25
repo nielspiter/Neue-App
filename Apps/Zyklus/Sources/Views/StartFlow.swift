@@ -59,12 +59,34 @@ struct StartFlow: View {
     }
 
     var body: some View {
-        Group {
-            if isTooYoung { tooYoung } else { question }
+        NavigationStack {
+            Group {
+                if isTooYoung { tooYoung } else { question }
+            }
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                if showsBar {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button { back() } label: { Image(systemName: "chevron.left") }
+                            .accessibilityLabel(T("core.common.back"))
+                    }
+                    ToolbarItem(placement: .principal) {
+                        Text(T("core.onboarding.counter", page.rawValue + 1, Page.allCases.count))
+                            .font(Typo.label)
+                            .foregroundStyle(Palette.mute)
+                    }
+                }
+            }
+            .toolbar(showsBar ? .visible : .hidden, for: .navigationBar)
+            .toolbarBackground(Palette.bg, for: .navigationBar)
         }
+        .tint(Palette.ink)
         .limitsLargestType()
         .task { await core.purchases.loadProducts() }
     }
+
+    /// Zurück-Knopf und Zähler in der Leiste des Systems, wie auf den Unterseiten der App.
+    private var showsBar: Bool { page != .welcome && !isTooYoung }
 
     private var question: some View {
         FootPage {
@@ -89,7 +111,6 @@ struct StartFlow: View {
         }
         .id(page)
         .transition(.opacity)
-        .safeAreaInset(edge: .top, spacing: 0) { if page != .welcome { topBar } }
         .coversStatusBar()
     }
 
@@ -100,18 +121,6 @@ struct StartFlow: View {
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity)
-    }
-
-    private var topBar: some View {
-        HStack {
-            IconButton(systemImage: "chevron.left", label: T("core.common.back"), alignment: .leading) { back() }
-            Spacer(minLength: 0)
-            Text(T("core.onboarding.counter", page.rawValue + 1, Page.allCases.count))
-                .font(Typo.label)
-                .foregroundStyle(Palette.mute)
-        }
-        .padding(.horizontal, Metrics.gutter)
-        .background(Palette.bg)
     }
 
     // MARK: Weiter und zurück

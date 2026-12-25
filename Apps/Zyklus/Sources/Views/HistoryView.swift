@@ -276,7 +276,8 @@ struct BedView: View {
                 c.dot(CGPoint(x: x, y: y), 9, color: Palette.ink)
             } else {
                 c.fill(BloomShape.circle(CGPoint(x: x, y: y), radius + 3), with: .color(Palette.bg))
-                c.bloom(CGPoint(x: x, y: y), radius, color: stem.isExample ? Palette.passed : Palette.coral, outline: stem.isExample)
+                c.bloom(CGPoint(x: x, y: y), radius, color: stem.isExample ? Palette.passed : Palette.coral, outline: stem.isExample,
+                        seed: stem.bar.map { BloomShape.seed($0.start) } ?? stem.id)
             }
             let isStrong = stem.isRunning || isChosen
             let number = Text(verbatim: "\(stem.days)")
@@ -298,7 +299,7 @@ struct BedView: View {
 
 // MARK: Unterseiten
 
-/// Rahmen jeder Unterseite in Verlauf und „Ich“: Zurück-Pfeil des Systems, großer Titel im Inhalt.
+/// Rahmen jeder Unterseite in Verlauf und „Ich“: Zurück-Knopf des Systems, großer Titel im Inhalt.
 struct SubPage<Content: View>: View {
     let title: String
     let content: Content
@@ -345,13 +346,13 @@ private struct PatternPage: View {
             NoteText(T("hist.tally.before", HistoryView.daysBefore)).padding(.top, 8)
             if let top = model.rows.first {
                 NoteText(count(top, model, capital: true), font: Typo.body).padding(.top, 18)
-                Text(top.symptom.standaloneTitle)
+                Text(top.symptom.standaloneTitle.sentenceStart)
                     .font(.system(size: nameSize, weight: .light))
                     .tracking(-1)
                     .foregroundStyle(Palette.ink)
                     .lineLimit(2)
                     .minimumScaleFactor(0.6)
-                PatternPicture(days: top.days, labels: model.starts.map(\.dayMonthNumbers), pitch: 27)
+                PatternPicture(days: top.days, labels: model.starts.map(\.dayMonthNumbers), seeds: model.starts.map(BloomShape.seed), pitch: 27)
                     .padding(.horizontal, -Metrics.gutter)
                     .padding(.top, 14)
                 NoteText(T("hist.patterns.caption"), font: Typo.note).padding(.vertical, 10)
@@ -375,7 +376,7 @@ private struct PatternPage: View {
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
                                                   : AnyLayout(HStackLayout(spacing: 10))
         return layout {
-            Text(row.symptom.standaloneTitle)
+            Text(row.symptom.standaloneTitle.sentenceStart)
                 .font(Typo.body)
                 .foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
@@ -402,7 +403,7 @@ private struct DuringPage: View {
         SubPage(T("hist.tally.during")) {
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(tally.items) { item in
-                    RowLabel(title: item.symptom.standaloneTitle, value: T("hist.patterns.of", item.count, tally.base), chevron: false)
+                    RowLabel(title: item.symptom.standaloneTitle.sentenceStart, value: T("hist.patterns.of", item.count, tally.base), chevron: false)
                         .accessibilityElement(children: .ignore)
                         .accessibilityLabel(item.symptom.standaloneTitle + ", " + T("hist.patterns.in", item.count, tally.base))
                 }
@@ -449,6 +450,8 @@ private struct PatternMarks: View {
 struct PatternPicture: View {
     let days: [Int?]
     var labels: [String] = []
+    /// Eigene Form jeder Blüte; ohne Angabe nach der Stelle in der Reihe.
+    var seeds: [Int] = []
     /// Punkte je Tag.
     var pitch: CGFloat = 23
     var radius: CGFloat = 24
@@ -467,7 +470,7 @@ struct PatternPicture: View {
         for (index, before) in days.enumerated() {
             let x = Metrics.gutter + column * (CGFloat(index) + 0.5) - 6
             c.stem(from: CGPoint(x: x, y: base), to: CGPoint(x: x, y: top + radius + 6))
-            c.bloom(CGPoint(x: x, y: top), radius)
+            c.bloom(CGPoint(x: x, y: top), radius, seed: index < seeds.count ? seeds[index] : index)
             if let before {
                 let y = top + radius + (CGFloat(before) - 0.2) * pitch * 0.88
                 c.leaf(CGPoint(x: x, y: min(y, base - 4)), degrees: -28, length: min(40, column - 26))

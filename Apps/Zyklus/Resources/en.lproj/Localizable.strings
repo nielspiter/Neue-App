@@ -361,7 +361,9 @@
 "pay.title" = "What returns before your period";
 "pay.found" = "%1$@ in %2$d of %3$d cycles";
 "pay.example" = "Example";
-"pay.also" = "Plus the report on all cycles. Logging, calendar, forecast and the report on the last 3 cycles stay free.";
+"pay.headline" = "See what returns before your period";
+"pay.report" = "Plus the report on all cycles";
+"pay.free" = "Always free: logging, calendar, forecast and the report on the last 3 cycles.";
 "pay.perMonth" = "%@ a month";
 "pay.monthly" = "cancel any month";
 "pay.terms.trial" = "First charge on %1$@: %2$@ per %3$@. Renews automatically, cancel up to 24 hours before.";

@@ -361,7 +361,9 @@
 "pay.title" = "Ce qui revient avant les règles";
 "pay.found" = "%1$@ dans %2$d cycles sur %3$d";
 "pay.example" = "Exemple";
-"pay.also" = "Et le rapport sur tous les cycles. La saisie, le calendrier, la prévision et le rapport des 3 derniers cycles restent gratuits.";
+"pay.headline" = "Vois ce qui revient avant tes règles";
+"pay.report" = "Et le rapport sur tous les cycles";
+"pay.free" = "Restent gratuits : la saisie, le calendrier, la prévision et le rapport des 3 derniers cycles.";
 "pay.perMonth" = "%@ par mois";
 "pay.monthly" = "résiliable chaque mois";
 "pay.terms.trial" = "Premier prélèvement le %1$@ : %2$@ par %3$@. Renouvellement automatique, résiliable jusqu’à 24 heures avant.";

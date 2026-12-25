@@ -49,8 +49,10 @@ struct PlantView: View {
     @Binding var selected: Int?
     let openEntry: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var hasGrown = false
-    @State private var isOpen = false
+    /// Startet das Wachsen. In Ruhe ist immer die fertige Pflanze gezeichnet, auch wenn die Bewegung nie läuft.
+    @State private var growth = 0
+    /// Nur beim ersten Öffnen nach dem Start der App.
+    private static var hasGrown = false
 
     var body: some View {
         GeometryReader { proxy in
@@ -73,13 +75,9 @@ struct PlantView: View {
     }
 
     private func grow() {
-        guard !hasGrown else { return }
-        if reduceMotion {
-            withAnimation(.easeInOut(duration: 0.25)) { hasGrown = true; isOpen = true }
-        } else {
-            withAnimation(.easeOut(duration: 0.6)) { hasGrown = true }
-            withAnimation(.easeOut(duration: 0.35).delay(0.55)) { isOpen = true }
-        }
+        guard !Self.hasGrown else { return }
+        Self.hasGrown = true
+        if !reduceMotion { growth += 1 }
     }
 
     private func pick(_ day: Int) {
@@ -101,18 +99,13 @@ struct PlantView: View {
     // MARK: Bild
 
     private func picture(_ layout: PlantLayout, width: CGFloat) -> some View {
-        let grown = hasGrown || reduceMotion
-        return ZStack(alignment: .topLeading) {
+        ZStack(alignment: .topLeading) {
             Canvas { context, _ in PlantDrawing(layout: layout, selected: selected).stem(context) }
-                .mask(alignment: .bottom) {
-                    Rectangle().frame(height: grown ? layout.height : 0)
-                }
-                .opacity(hasGrown ? 1 : (reduceMotion ? 0 : 1))
+                .growsUp(growth, height: layout.height)
             Canvas { context, _ in PlantDrawing(layout: layout, selected: selected).tops(context) }
-                .opacity(isOpen ? 1 : 0)
-                .scaleEffect(isOpen || reduceMotion ? 1 : 0.94, anchor: UnitPoint(x: 0.5, y: 0.5))
+                .opensLast(growth, zooms: true)
             PlantLabels(layout: layout, width: width)
-                .opacity(isOpen ? 1 : 0)
+                .opensLast(growth)
         }
         .frame(width: width, height: layout.height, alignment: .topLeading)
     }
@@ -135,15 +128,47 @@ struct PlantView: View {
         .buttonStyle(.plain)
         .accessibilityHint(T("entry.edit.hint"))
         .offset(x: Metrics.gutter, y: y - 13)
-        .opacity(isOpen ? 1 : 0)
         .overlay(alignment: .topLeading) {
             Canvas { context, _ in context.leaf(CGPoint(x: layout.x - 1, y: y + 3), degrees: 170, length: 34) }
                 .frame(width: layout.x + 4, height: layout.height)
-                .opacity(isOpen ? 1 : 0)
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
         }
+        .opensLast(growth)
     }
+}
+
+/// Das Wachsen der Pflanze. Ruhezustand und letzter Wert sind immer 1, also die fertige Zeichnung; nur dazwischen läuft es
+/// einmal von 0 an.
+private extension View {
+    /// Der Stiel von unten nach oben, in der Richtung der Zeit.
+    func growsUp(_ trigger: Int, height: CGFloat) -> some View {
+        keyframeAnimator(initialValue: Growth(), trigger: trigger) { view, growth in
+            view.mask(alignment: .bottom) { Rectangle().frame(height: height * growth.share) }
+        } keyframes: { _ in
+            KeyframeTrack(\.share) {
+                MoveKeyframe(0)
+                LinearKeyframe(1, duration: 1.1, timingCurve: .easeInOut)
+            }
+        }
+    }
+
+    /// Danach Umrisse und Worte.
+    func opensLast(_ trigger: Int, zooms: Bool = false) -> some View {
+        keyframeAnimator(initialValue: Growth(), trigger: trigger) { view, growth in
+            view.opacity(growth.share).scaleEffect(zooms ? 0.94 + 0.06 * growth.share : 1)
+        } keyframes: { _ in
+            KeyframeTrack(\.share) {
+                MoveKeyframe(0)
+                LinearKeyframe(0, duration: 0.85)
+                LinearKeyframe(1, duration: 0.4, timingCurve: .easeOut)
+            }
+        }
+    }
+}
+
+private struct Growth {
+    var share: CGFloat = 1
 }
 
 /// Alles, was gezeichnet wird, ohne Schrift.

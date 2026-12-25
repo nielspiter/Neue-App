@@ -361,7 +361,9 @@
 "pay.title" = "Lo que se repite antes de la regla";
 "pay.found" = "%1$@ en %2$d de %3$d ciclos";
 "pay.example" = "Ejemplo";
-"pay.also" = "Además, el informe de todos los ciclos. Registrar, el calendario, la previsión y el informe de los últimos 3 ciclos siguen siendo gratis.";
+"pay.headline" = "Descubre qué se repite antes de tu regla";
+"pay.report" = "Y el informe de todos los ciclos";
+"pay.free" = "Siempre gratis: registrar, el calendario, la previsión y el informe de los últimos 3 ciclos.";
 "pay.perMonth" = "%@ al mes";
 "pay.monthly" = "cancela cualquier mes";
 "pay.terms.trial" = "Primer cargo el %1$@: %2$@ al %3$@. Se renueva automáticamente; cancela hasta 24 horas antes.";

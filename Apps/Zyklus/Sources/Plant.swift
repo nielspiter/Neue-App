@@ -267,7 +267,7 @@ struct PlantLayout: Equatable, Sendable {
             let span = model.span
             tops = [Top(day: span.first, center: CGPoint(x: x - 120, y: 130), radius: 24, isLikely: false),
                     Top(day: span.expected, center: CGPoint(x: x, y: 110), radius: 38, isLikely: true),
-                    Top(day: span.last, center: CGPoint(x: x + 136, y: 70), radius: 24, isLikely: false)]
+                    Top(day: span.last, center: CGPoint(x: x + 136, y: 78), radius: 24, isLikely: false)]
             passed = []
             anchors = [Anchor(day: today, y: now)]
             if model.stage == .period {

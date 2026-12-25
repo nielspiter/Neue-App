@@ -72,6 +72,11 @@ func T(_ key: String, _ args: CVarArg...) -> String {
     String(format: T(key), locale: AppLanguageChoice.locale, arguments: args)
 }
 
+extension String {
+    /// Erster Buchstabe groß, für Wörter am Anfang einer Zeile („fringales“ → „Fringales“).
+    var sentenceStart: String { prefix(1).uppercased(with: AppLanguageChoice.locale) + dropFirst() }
+}
+
 extension Double {
     /// Eine Nachkommastelle, z. B. "28,7".
     var oneDecimal: String { formatted(.number.precision(.fractionLength(1)).locale(AppLanguageChoice.locale)) }

@@ -361,7 +361,9 @@
 "pay.title" = "O que se repete antes da menstruação";
 "pay.found" = "%1$@ em %2$d de %3$d ciclos";
 "pay.example" = "Exemplo";
-"pay.also" = "E ainda o relatório de todos os ciclos. Registar, calendário, previsão e o relatório dos últimos 3 ciclos continuam grátis.";
+"pay.headline" = "Descobre o que se repete antes da menstruação";
+"pay.report" = "E o relatório de todos os ciclos";
+"pay.free" = "Continuam grátis: registar, calendário, previsão e o relatório dos últimos 3 ciclos.";
 "pay.perMonth" = "%@ por mês";
 "pay.monthly" = "cancela em qualquer mês";
 "pay.terms.trial" = "Primeira cobrança a %1$@: %2$@ por %3$@. Renova-se automaticamente; cancela até 24 horas antes.";

@@ -25,15 +25,30 @@ enum BloomShape {
     }
 
     /// Blütenblatt Nummer `index`, oben beginnend und im Uhrzeigersinn, um den Nullpunkt.
-    static func petal(_ index: Int, of count: Int, radius: CGFloat, outline: Bool) -> Path {
+    /// `seed` gibt jeder Blüte ihre eigene, feste Form: etwas gedreht, die Blätter leicht verschieden lang.
+    static func petal(_ index: Int, of count: Int, radius: CGFloat, outline: Bool, seed: Int? = nil) -> Path {
         let share: CGFloat = radius < 15 ? 0.34 : 0.38
         let line = outline ? stroke(radius) : 0
         let room: CGFloat = 2 * CGFloat.pi * radius * 0.86 / CGFloat(count)
         let width: CGFloat = room * (outline ? 0.98 : 0.84)
-        let shape = petal(from: radius * share + line / 2, to: radius - line / 2, width: max(0.5, width - line))
-        let turn: CGFloat = CGFloat(index) / CGFloat(count) * 2 * CGFloat.pi - CGFloat.pi / 2
+        let reach: CGFloat = seed.map { 1 - 0.09 * vary($0, index) } ?? 1
+        let shape = petal(from: radius * share + line / 2, to: radius * reach - line / 2, width: max(0.5, width * reach - line))
+        var turn: CGFloat = CGFloat(index) / CGFloat(count) * 2 * CGFloat.pi - CGFloat.pi / 2
+        if let seed {
+            let step: CGFloat = 2 * CGFloat.pi / CGFloat(count)
+            turn += (vary(seed, -1) - 0.5) * step + (vary(seed, index + 100) - 0.5) * 0.045
+        }
         return shape.applying(CGAffineTransform(rotationAngle: turn))
     }
+
+    /// Fester Wert von 0 bis 1 je Blüte und Blatt; dieselben Zahlen ergeben immer denselben Wert.
+    static func vary(_ seed: Int, _ index: Int) -> CGFloat {
+        let wave = sin(Double(seed % 9973) * 12.9898 + Double(index) * 78.233) * 43758.5453
+        return CGFloat(wave - wave.rounded(.down))
+    }
+
+    /// Ein Zyklus hat überall dieselbe Blüte: Der Wert hängt nur an seinem ersten Tag.
+    static func seed(_ start: Date) -> Int { CycleMath.days(from: Date(timeIntervalSinceReferenceDate: 0), to: start) }
 
     /// Blatt mit der Spitze am Nullpunkt, `length` lang nach rechts.
     static func leaf(_ length: CGFloat) -> Path {
@@ -51,11 +66,12 @@ enum BloomShape {
 }
 
 extension GraphicsContext {
-    func bloom(_ center: CGPoint, _ radius: CGFloat, color: Color = Palette.coral, outline: Bool = false, count: Int? = nil) {
+    func bloom(_ center: CGPoint, _ radius: CGFloat, color: Color = Palette.coral, outline: Bool = false, count: Int? = nil,
+               seed: Int? = nil) {
         let count = count ?? BloomShape.count(radius)
         let move = CGAffineTransform(translationX: center.x, y: center.y)
         for index in 0..<count {
-            let petal = BloomShape.petal(index, of: count, radius: radius, outline: outline).applying(move)
+            let petal = BloomShape.petal(index, of: count, radius: radius, outline: outline, seed: seed).applying(move)
             if outline {
                 stroke(petal, with: .color(color), style: StrokeStyle(lineWidth: BloomShape.stroke(radius), lineJoin: .round))
             } else {
@@ -173,9 +189,11 @@ struct FertileSign: View {
 
 /// Eingetragene Periode als Stück des Bandes im Kalender.
 struct PeriodSign: View {
+    var scale: CGFloat = 1
+
     var body: some View {
-        BloomView(radius: 10, color: Palette.action, count: Flow.medium.petals)
-            .frame(width: 38, height: 24)
+        BloomView(radius: 10 * scale, color: Palette.action, count: Flow.medium.petals)
+            .frame(width: 38 * scale, height: 24 * scale)
             .background(Palette.band, in: Capsule())
     }
 }

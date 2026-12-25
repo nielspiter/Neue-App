@@ -83,6 +83,34 @@ struct CyclePaywall: View {
     private var isLarge: Bool { typeSize.isAccessibilitySize }
 
     var body: some View {
+        NavigationStack {
+            page
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button(action: onClose) { Image(systemName: "xmark") }
+                            .tint(Palette.ink)
+                            .accessibilityLabel(T("core.common.close"))
+                    }
+                }
+                .toolbarBackground(Palette.bg, for: .navigationBar)
+        }
+        .limitsLargestType()
+        .tint(Palette.coralText)
+        .task {
+            await core.purchases.loadProducts()
+            promise = await Reminders.promise()
+        }
+        .onChange(of: core.purchases.hasAccess) { _, active in
+            if active { onClose() }
+        }
+        .alert(notice?.title ?? "", isPresented: Binding(get: { notice != nil }, set: { if !$0 { notice = nil } }),
+               presenting: notice) { _ in
+            Button(T("core.common.ok"), role: .cancel) {}
+        } message: { Text($0.message) }
+    }
+
+    private var page: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 intro
@@ -106,64 +134,41 @@ struct CyclePaywall: View {
         .shotScroll()
         .readsHeight { pageHeight = $0 }
         .appBackground()
-        .safeAreaInset(edge: .top, spacing: 0) { closeBar }
+        // Bei sehr großer Schrift rollt Text bis an die Leiste: Die Linie hält ihn vom Schließen-Knopf fern.
+        .overlay(alignment: .top) { if isLarge { Hairline() } }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if !isLarge {
                 FootBar(isCut: contentHeight > pageHeight + 1) {
                     purchase
                     ViewThatFits(in: .horizontal) {
-                        HStack(spacing: 0) { links(Palette.ink) }
+                        // Gleiche Lücken zwischen den drei Wörtern, außen bündig mit dem Rand.
+                        HStack(spacing: 0) { links(Palette.ink, spread: true) }
                         VStack(spacing: 0) { links(Palette.ink) }
                     }
                     sampleNote
                 }
             }
         }
-        .limitsLargestType()
-        .tint(Palette.coralText)
-        .task {
-            await core.purchases.loadProducts()
-            promise = await Reminders.promise()
-        }
-        .onChange(of: core.purchases.hasAccess) { _, active in
-            if active { onClose() }
-        }
-        .alert(notice?.title ?? "", isPresented: Binding(get: { notice != nil }, set: { if !$0 { notice = nil } }),
-               presenting: notice) { _ in
-            Button(T("core.common.ok"), role: .cancel) {}
-        } message: { Text($0.message) }
     }
 
     // MARK: Kopf
 
-    private var closeBar: some View {
-        HStack {
-            IconButton(systemImage: "xmark", label: T("core.common.close"), alignment: .leading, action: onClose)
-            Spacer(minLength: 0)
-        }
-        .padding(.horizontal, Metrics.gutter)
-        // Bei sehr großer Schrift rollt Text bis hierher: Abstand und Linie halten ihn vom Kreuz fern.
-        .padding(.bottom, isLarge ? 8 : 0)
-        .background(Palette.bg.ignoresSafeArea(edges: .top))
-        .overlay(alignment: .bottom) { if isLarge { Hairline() } }
-    }
-
     private var intro: some View {
         VStack(alignment: .leading, spacing: 0) {
-            AppTitle(T("pay.title"))
+            AppTitle(T("pay.headline"))
             PatternPicture(days: Self.exampleDays, pitch: isLarge ? 13 : 14, radius: isLarge ? 22 : 24)
                 .padding(.horizontal, -Metrics.gutter)
                 .padding(.top, 14)
             found
                 .padding(.top, 8)
-            if !isLarge { scope.padding(.top, 6) }
+            if !isLarge { scope.padding(.top, 8) }
         }
         .padding(.bottom, 16)
     }
 
     /// „Heißhunger in 4 von 5 Zyklen“ mit dem Wort „Beispiel“: Die Zyklen im Bild sind erfunden.
     private var found: some View {
-        let text = Text(T("pay.found", Symptom.cravings.standaloneTitle, Self.exampleHits, Self.exampleDays.count))
+        let text = Text(T("pay.found", Symptom.cravings.standaloneTitle.sentenceStart, Self.exampleHits, Self.exampleDays.count))
             .fontWeight(.semibold).foregroundColor(Palette.ink)
         let example = Text(T("pay.example")).foregroundColor(Palette.mute)
         return ViewThatFits(in: .horizontal) {
@@ -181,8 +186,26 @@ struct CyclePaywall: View {
         .accessibilityElement(children: .combine)
     }
 
+    /// Was noch dazukommt und, durch eine Linie getrennt, was ohne Abo bleibt.
     private var scope: some View {
-        NoteText(T("pay.also"), font: isLarge ? Typo.body : Typo.label)
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 10) {
+                if !isLarge {
+                    Image(systemName: "doc.text")
+                        .font(Typo.body)
+                        .foregroundStyle(Palette.ink)
+                        .frame(width: 28)
+                        .accessibilityHidden(true)
+                }
+                Text(T("pay.report"))
+                    .font(isLarge ? Typo.body : Typo.bodyStrong)
+                    .foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            NoteText(T("pay.free"), font: isLarge ? Typo.body : Typo.label)
+                .padding(.top, 10)
+                .ruled()
+        }
     }
 
     // MARK: Preise
@@ -328,13 +351,15 @@ struct CyclePaywall: View {
         return NoBreak.numbers(text)
     }
 
-    @ViewBuilder private func links(_ color: Color) -> some View {
-        link(T("pay.link.restore"), color, .leading) { restore() }
-        link(T("pay.link.terms"), color, .center) { openURL(core.config.legal.terms) }
-        link(T("core.paywall.privacy"), color, .trailing) { openURL(core.config.legal.privacy) }
+    @ViewBuilder private func links(_ color: Color, spread: Bool = false) -> some View {
+        link(T("pay.link.restore"), color) { restore() }
+        if spread { Spacer(minLength: 12) }
+        link(T("pay.link.terms"), color) { openURL(core.config.legal.terms) }
+        if spread { Spacer(minLength: 12) }
+        link(T("core.paywall.privacy"), color) { openURL(core.config.legal.privacy) }
     }
 
-    private func link(_ title: String, _ color: Color, _ alignment: Alignment, action: @escaping () -> Void) -> some View {
+    private func link(_ title: String, _ color: Color, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title)
                 .font(isLarge ? Typo.body : Typo.label)
@@ -342,7 +367,6 @@ struct CyclePaywall: View {
                 .lineLimit(1)
                 .fixedSize()
                 .frame(minHeight: 44)
-                .frame(maxWidth: .infinity, alignment: isLarge ? .leading : alignment)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
