@@ -133,20 +133,19 @@ struct PlanResultView: View {
     private func firstTask(_ task: PlanTask) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             SectionTitle(task.title)
-            Text(TimeText.timed(task))
-                .font(.body).foregroundStyle(Style.ink)
-                .fixedSize(horizontal: false, vertical: true)
+            // Der Grund steht nur dabei, wenn er in die Zeile passt; auf „Heute“ steht er immer.
+            ViewThatFits(in: .horizontal) {
+                Text(TimeText.timed(task)).lineLimit(1)
+                Text(TimeText.range(task))
+            }
+            .font(.body).foregroundStyle(Style.ink)
         }
         .padding(.bottom, 10)
     }
 
     private func summary(_ plan: DeclutterPlan, _ tasks: [PlanTask]) -> some View {
         let total = tasks.reduce(0) { $0 + $1.minutesMax }
-        return VStack(alignment: .leading, spacing: 4) {
-            if total > 0 { Text(T("result.total", total)) }
-            if !plan.space.hiddenNote.isEmpty { Text(plan.space.hiddenNote) }
-            Text(T("result.saved"))
-        }
+        return Group { if total > 0 { Text(T("result.total", total)) } }
         .font(.subheadline)
         .foregroundStyle(Style.mute)
         .fixedSize(horizontal: false, vertical: true)
@@ -155,7 +154,14 @@ struct PlanResultView: View {
     /// Alle Zonen in ihrer Reihenfolge, je mit Aufgaben und Zeit.
     private func rest(_ plan: DeclutterPlan, _ order: [String], _ tasks: [PlanTask]) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            SectionTitle(T("result.tasks")).padding(.top, 32)
+            SectionTitle(T("result.tasks")).padding(.top, 40)
+            VStack(alignment: .leading, spacing: 4) {
+                if !plan.space.hiddenNote.isEmpty { Text(plan.space.hiddenNote) }
+                Text(T("result.saved"))
+            }
+            .font(.subheadline).foregroundStyle(Style.mute)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, 4)
             if !plan.space.summary.isEmpty {
                 Text(plan.space.summary).font(.subheadline).foregroundStyle(Style.mute)
                     .fixedSize(horizontal: false, vertical: true)
@@ -224,8 +230,12 @@ struct PlanResultView: View {
                         }
                         Text(T("after.left.note")).font(.subheadline).foregroundStyle(Style.mute)
                     }
-                    if !plan.encouragement.isEmpty { Text(plan.encouragement).font(.body).foregroundStyle(Style.mute) }
-                    if !plan.storageTip.isEmpty { Text(plan.storageTip).font(.subheadline).foregroundStyle(Style.mute) }
+                    // Ist alles geschafft, sagt es schon der Titel.
+                    if !plan.encouragement.isEmpty, !(target.isFinished && !plan.changes.isEmpty) {
+                        Text(plan.encouragement).font(.body).foregroundStyle(Style.mute)
+                    }
+                    // Der Aufbewahrungstipp steht auch auf der Seite des Raums.
+                    if !plan.storageTip.isEmpty, !target.isFinished { Text(plan.storageTip).font(.subheadline).foregroundStyle(Style.mute) }
                     if isDemo { Text(CoreText.current("demo.pill")).font(.subheadline).foregroundStyle(Style.mute) }
                 }
                 .fixedSize(horizontal: false, vertical: true)
@@ -251,6 +261,7 @@ struct PlanResultView: View {
         if let target = afterFor {
             target.afterPhoto = photo
             target.changes = current.changes
+            if !current.storageTip.isEmpty { target.storageTip = current.storageTip }
             target.tasks = Tally.merge(target.tasks, left: current.tasks)
             if current.tasks.isEmpty {
                 target.finishedAt = .now

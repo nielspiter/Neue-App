@@ -93,6 +93,12 @@ struct SpaceDetailView: View {
             .padding(.horizontal, Style.gutter)
             .padding(.vertical, 12)
             .background(Style.page)
+            .overlay(alignment: .top) {
+                LinearGradient(colors: [Style.page.opacity(0), Style.page], startPoint: .top, endPoint: .bottom)
+                    .frame(height: 24)
+                    .offset(y: -24)
+                    .allowsHitTesting(false)
+            }
     }
 
     // MARK: Aufgaben

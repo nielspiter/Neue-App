@@ -64,18 +64,23 @@ struct FocusTimerView: View {
     private var block: some View {
         VStack(alignment: .leading, spacing: 0) {
             if let image = PhotoStore.image(space.beforePhoto) {
-                FocusPhoto(image: image, box: space.zones.first { $0.name == task.zone }?.box, height: 206)
+                FocusPhoto(image: image, box: space.zones.first { $0.name == task.zone }?.box, height: typeSize.isAccessibilitySize ? 96 : 206)
             }
             VStack(alignment: .leading, spacing: 0) {
                 clock.padding(.top, 8)
-                Text(hint).font(.body).foregroundStyle(Style.mute)
-                    .fixedSize(horizontal: false, vertical: true)
-                SectionTitle(task.title).padding(.top, 20)
+                // In größter Schrift kommt zuerst die Aufgabe, der Hinweis steht darunter.
+                if !typeSize.isAccessibilitySize { hintText }
+                SectionTitle(task.title).padding(.top, typeSize.isAccessibilitySize ? 0 : 20)
                 steps.padding(.top, 4)
+                if typeSize.isAccessibilitySize { hintText.padding(.top, 20) }
             }
             .padding(.horizontal, Style.gutter)
         }
         .padding(.bottom, 28)
+    }
+
+    private var hintText: some View {
+        Text(hint).font(.body).foregroundStyle(Style.mute).fixedSize(horizontal: false, vertical: true)
     }
 
     private var hint: String {

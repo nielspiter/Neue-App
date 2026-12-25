@@ -84,6 +84,10 @@ struct ZonePhoto: View {
     /// Reihenfolge der Zonen; leer = keine Schilder.
     var numbers: [String] = []
     var labelInset: CGFloat = Style.gutter
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    /// In größter Schrift nähmen die Häkchen dem Foto und der Aufgabe den Platz; die Seite zeigt sie weiter unten.
+    private var hidesDone: Bool { typeSize.isAccessibilitySize && !zones.allSatisfy { gone.contains($0.name) } }
 
     var body: some View {
         content
@@ -124,7 +128,9 @@ struct ZonePhoto: View {
     @ViewBuilder
     private func bandView(_ image: UIImage, _ zone: String, _ top: Double, _ height: Double, _ aspect: CGFloat) -> some View {
         if gone.contains(zone) {
-            if keepsPlace {
+            if hidesDone {
+                EmptyView()
+            } else if keepsPlace {
                 Color.clear.aspectRatio(aspect, contentMode: .fit).frame(maxWidth: .infinity)
                     .overlay(alignment: .leading) { if height > 0.1 { label(zone) } }
             } else {
@@ -183,7 +189,7 @@ struct ZonePhoto: View {
             PhotoSlice(image: image).opacity(everythingGone ? 0.2 : 1)
         } else {
             VStack(alignment: .leading, spacing: 0) {
-                ForEach(done, id: \.self) { zone in label(zone).frame(minHeight: 30) }
+                if !hidesDone { ForEach(done, id: \.self) { zone in label(zone).frame(minHeight: 30) } }
                 if !everythingGone { PhotoSlice(image: image) }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -260,11 +266,16 @@ struct FocusPhoto: View {
                             .photoTone(scheme)
                         if highlights, box != nil {
                             let hole = crop.rect(of: area)
-                            Path { path in
-                                path.addRect(CGRect(origin: .zero, size: geo.size))
-                                path.addRect(hole)
-                            }
-                            .fill(Style.page.opacity(0.75), style: FillStyle(eoFill: true))
+                            // Weicher Rand: Die Lage ist geschätzt, eine harte Kante schnitte Nachbarn durch.
+                            Rectangle().fill(Style.page.opacity(0.75))
+                                .overlay(alignment: .topLeading) {
+                                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                        .frame(width: hole.width, height: hole.height)
+                                        .offset(x: hole.minX, y: hole.minY)
+                                        .blur(radius: 7)
+                                        .blendMode(.destinationOut)
+                                }
+                                .compositingGroup()
                         }
                     }
                     .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)

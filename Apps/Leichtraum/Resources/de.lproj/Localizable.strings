@@ -271,7 +271,7 @@
 "rem.daily" = "Eine kleine Aufgabe wartet. Dein Warum: %@";
 
 /* Bezahlseite */
-"paywall.headline" = "Dein ganzes Zuhause, Raum für Raum";
+"paywall.headline" = "Dein ganzes Zuhause, Raum für\U00A0Raum";
 "paywall.sub" = "Premium macht aus beliebig vielen Fotos einen Plan.";
 "paywall.free.none" = "Deine Gratis-Fotos sind verbraucht.";
 "paywall.free.one" = "Gratis hast du noch eins.";

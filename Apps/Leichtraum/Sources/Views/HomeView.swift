@@ -67,6 +67,11 @@ struct HomeView: View {
                 .padding(.horizontal, Style.gutter)
                 .padding(.top, 20)
                 if large {
+                    VStack(alignment: .leading, spacing: 10) {
+                        ForEach(space.zones.filter { space.goneZones.contains($0.name) }, id: \.name) { DoneLabel(text: $0.name) }
+                    }
+                    .padding(.horizontal, Style.gutter)
+                    .padding(.top, 20)
                     VStack(spacing: 12) {
                         limitField(task)
                         Button(action: onScan) { Label(T("home.camera.short"), systemImage: "camera") }.buttonStyle(.soft)
