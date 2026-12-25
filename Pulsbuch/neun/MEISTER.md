@@ -1,4 +1,9 @@
 # TensiNote, Entwurf „neun“, Runde 3
+## Runde 7 (dritte Runde am Gerät): gilt vor allem darunter
+Stand davor: `arbeit/runde6/`.
+1. **Unten zu hoch:** Der Strich endet gerade am gemessenen Wert; bis zur Linie ein oben offener Umriss in Himbeere, ohne Fuge. Oben bleibt gefüllt. Überall gleich.
+2. **Heute:** Der Kreis bleibt auch nach der ersten Woche (letzte sieben Tage, „24 von 28“), Titel „Ihre Messwoche“. Die flache Woche mit Grenz- und Tageszahlen entfällt, die Legende steht rechts neben dem Kreis.
+
 ## Runde 6 (Ursachen, dritte Geräteprüfung): gilt vor allem darunter
 Stand davor: `arbeit/runde5/`.
 1. **Himbeere = genau die Strecke zwischen Wert und Ziellinie**, oben und unten, maßstäblich (mindestens 3). Unten hängt das Stück am Balkenende und endet an der Linie. Außen rund, an der Fuge gerade, volle Breite; die Fuge liegt im Balken. Überall gleich, auch PDF und Kreis.
