@@ -128,7 +128,8 @@ final class EchteMediathekUITests: XCTestCase {
         app.buttons["start.area.videos"].tap()
         let play = app.buttons["video.play"].firstMatch
         XCTAssertTrue(play.waitForExistence(timeout: 10))
-        play.tap()
+        // Eine Geste überall: Antippen wählt aus, Halten öffnet groß.
+        play.press(forDuration: 1)
         XCTAssertTrue(app.staticTexts["viewer.playing"].waitForExistence(timeout: 30), "Video spielt nicht")
         photo("video-spielt")
         app.buttons["viewer.close"].tap()
@@ -148,7 +149,7 @@ final class EchteMediathekUITests: XCTestCase {
         delete.tap()
         answer(Self.refuse, in: app)
         sleep(2)
-        XCTAssertFalse(app.alerts["Nicht gelöscht"].exists, "Abbruch ist kein Fehler")
+        XCTAssertFalse(app.staticTexts["Nicht gelöscht"].exists, "Abbruch ist kein Fehler")
         XCTAssertEqual(Int(label("ui.count", app)), before)
 
         // Bestätigen: zwei Bilder weg, die Bilanz zählt genau diese
@@ -171,10 +172,10 @@ final class EchteMediathekUITests: XCTestCase {
         app.buttons["series.row"].firstMatch.tap()
         XCTAssertTrue(app.buttons["series.keeper"].waitForExistence(timeout: 10))
         app.buttons["bar.delete"].firstMatch.tap()
-        let changed = app.alerts["Nichts gelöscht"]
+        let changed = app.staticTexts["Nichts gelöscht"]
         XCTAssertTrue(changed.waitForExistence(timeout: 15), "Hinweis fehlt")
         photo("nichts-geloescht")
-        changed.buttons.firstMatch.tap()
+        app.buttons["dialog.0"].tap()
         sleep(2)
         XCTAssertEqual(Int(label("ui.count", app)), before - 3, "Die übrigen Bilder der Serie müssen noch da sein")
     }

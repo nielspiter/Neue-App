@@ -3,9 +3,9 @@ import UIKit
 import PhotoCore
 import UniformTypeIdentifiers
 
-/// Bilanz nach dem Löschen: der Auszug mit allen Posten. Sie laufen nacheinander ein, unten die doppelt unterstrichene Summe und die
-/// Abrisskante, darunter, was danach kommt. Bewusst „Gelöscht“ und nicht „Frei“: Platz wird erst frei, wenn
-/// „Zuletzt gelöscht“ geleert ist (Entscheidung 15.12.2026).
+/// Bilanz nach dem Löschen: oben groß das Ergebnis, gleich darunter in Schwarz, wann der Platz wirklich frei wird, dann die Posten. Sie
+/// laufen nacheinander ein. Bewusst „Gelöscht“ und nicht „Frei“: Platz wird erst frei, wenn „Zuletzt gelöscht“ geleert ist
+/// (Entscheidung 15.12.2026).
 struct BalanceView: View {
     @Environment(LibraryStore.self) private var store
     @Environment(\.dismiss) private var dismiss
@@ -15,47 +15,34 @@ struct BalanceView: View {
     @State private var showsHelp = false
 
     var body: some View {
-        VStack(spacing: 0) {
-            ScrollView {
-                VStack(spacing: 0) {
-                    VStack(alignment: .leading, spacing: 0) {
-                        PageTitle(title: T("balance.title"), trailing: AnyView(share), allowsBack: false)
-                        Text(T("balance.kicker", Fmt.dayTime(result.date))).textRole(.note).foregroundStyle(LStyle.mute)
-                        ReceiptBody(result: result, revealed: revealed, animated: !reduceMotion).padding(.top, 14)
-                    }
-                    .padding(.horizontal, LStyle.gutter)
-                    .padding(.top, 16)
-                    .padding(.bottom, 20)
-                    // Beim Ziehen nach unten bleibt die Fläche oben weiß.
-                    .background(LStyle.card.padding(.top, -600))
-                    TearEdge()
-                    VStack(alignment: .leading, spacing: 0) {
-                        help
-                        if result.remaining.bytes > 0 {
-                            LedgerRow(title: T("balance.remaining"), value: Fmt.size(result.remaining)).padding(.top, 4)
-                        }
-                        history.padding(.top, 14)
-                    }
-                    .padding(.horizontal, LStyle.gutter)
-                    .padding(.top, 16)
-                    .padding(.bottom, 16)
-                }
-            }
-            Button { dismiss() } label: { Text(T("balance.done")).frame(maxWidth: .infinity) }
-                .buttonStyle(LButtonStyle())
-                .accessibilityIdentifier("balance.done")
-                .padding(.horizontal, LStyle.gutter)
+        StatementPage(title: T("balance.title"), trailing: AnyView(share), allowsBack: false, foot: AnyView(done)) {
+            Text(T("balance.kicker", Fmt.dayTime(result.date))).textRole(.note).foregroundStyle(LStyle.mute)
+            Saldo(number: Fmt.bytes(result.bytes), circa: result.isEstimate)
                 .padding(.top, 12)
-                .padding(.bottom, 14)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Fmt.size(ByteSum(bytes: result.bytes, isEstimate: result.isEstimate)))
+            Text(TCount("balance.deleted", result.count)).textRole(.body).foregroundStyle(LStyle.sub).padding(.top, 8)
+                .accessibilityIdentifier("balance.count")
+            help.padding(.top, 10)
+            ReceiptLines(result: result, revealed: revealed, animated: !reduceMotion).padding(.top, 8)
+            if result.remaining.bytes > 0 {
+                LedgerRow(title: T("balance.remaining"), value: Fmt.size(result.remaining), strong: true)
+            }
+            history.padding(.top, 16)
         }
-        .background(LStyle.bg.ignoresSafeArea())
         .onAppear { revealed = true }
-        .alert(T("balance.undoTitle"), isPresented: $showsHelp) {
-            Button(T("action.ok"), role: .cancel) {}
-        } message: {
-            Text(T("balance.explain") + "\n\n" + T("balance.notMeasured") + "\n\n"
-                 + [T("balance.step1"), T("balance.step2"), T("balance.step3"), T("balance.step4")].joined(separator: " › "))
-        }
+        .saldoDialog($showsHelp, title: T("balance.undoTitle"), message: helpText)
+    }
+
+    private var done: some View {
+        Button { dismiss() } label: { Text(T("balance.done")).frame(maxWidth: .infinity) }
+            .buttonStyle(LButtonStyle())
+            .accessibilityIdentifier("balance.done")
+    }
+
+    private var helpText: String {
+        let way = [T("balance.step1"), T("balance.step2"), T("balance.step3"), T("balance.step4")].joined(separator: " › ")
+        return T("balance.explain") + "\n\n" + way + "\n\n" + T("balance.notMeasured")
     }
 
     private var share: some View {
@@ -69,11 +56,11 @@ struct BalanceView: View {
     /// Eine Zeile plus Verweis; die ganze Erklärung öffnet sich auf Tippen.
     private var help: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(T("balance.helpLine")).font(LType.font(.subheadline)).foregroundStyle(LStyle.sub)
+            Text(T("balance.helpLine")).textRole(.body).foregroundStyle(LStyle.fg)
                 .fixedSize(horizontal: false, vertical: true)
             Button { showsHelp = true } label: {
-                Text(T("balance.helpLink")).font(LType.font(.subheadline, .semibold)).foregroundStyle(LStyle.link)
-                    .frame(minHeight: 32).contentShape(Rectangle())
+                Text(T("balance.helpLink")).textRole(.bodyStrong).foregroundStyle(LStyle.link)
+                    .frame(minHeight: 36).contentShape(Rectangle())
             }
             .buttonStyle(.plain)
         }
@@ -110,8 +97,8 @@ struct BalanceView: View {
     }
 }
 
-/// Posten und Summe: laufen beim Öffnen nacheinander ein.
-struct ReceiptBody: View {
+/// Die Posten zwischen zwei gestrichelten Linien: laufen beim Öffnen nacheinander ein.
+struct ReceiptLines: View {
     let result: DeletionResult
     var revealed = true
     var animated = false
@@ -121,16 +108,12 @@ struct ReceiptBody: View {
             DashRule()
             VStack(spacing: 0) {
                 ForEach(Array(result.lines.enumerated()), id: \.offset) { i, line in
-                    LedgerRow(title: line.title, value: "−" + Fmt.size(ByteSum(bytes: line.bytes, isEstimate: line.isEstimate)), minHeight: 38)
+                    LedgerRow(title: line.title, value: "−" + Fmt.size(ByteSum(bytes: line.bytes, isEstimate: line.isEstimate)), minHeight: 40)
                         .modifier(RunIn(index: i, revealed: revealed, animated: animated))
                 }
             }
-            .padding(.vertical, 8)
+            .padding(.vertical, 6)
             DashRule()
-            TotalRow(title: T("balance.title"), value: Fmt.size(ByteSum(bytes: result.bytes, isEstimate: result.isEstimate)),
-                     note: T("balance.deleted", result.count), size: 28, countID: "balance.count")
-                .padding(.top, 14)
-                .modifier(RunIn(index: result.lines.count, revealed: revealed, animated: animated))
         }
     }
 }
@@ -142,9 +125,14 @@ struct Receipt: View {
     var body: some View {
         VStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 0) {
-                Text("FotoSaldo").lFont(.head(22)).foregroundStyle(LStyle.fg)
+                HStack(spacing: 8) {
+                    SlipMark(size: 26, filled: true)
+                    Text("FotoSaldo").lFont(.head(22)).foregroundStyle(LStyle.fg)
+                }
                 Text(T("balance.kicker", Fmt.dayTime(result.date))).textRole(.note).foregroundStyle(LStyle.mute)
-                ReceiptBody(result: result).padding(.top, 14)
+                ReceiptLines(result: result).padding(.top, 14)
+                TotalRow(title: T("balance.title"), value: Fmt.size(ByteSum(bytes: result.bytes, isEstimate: result.isEstimate)),
+                         note: TCount("balance.deleted", result.count)).padding(.top, 14)
             }
             .padding(20)
             .background(LStyle.card)

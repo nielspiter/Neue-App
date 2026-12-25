@@ -12,8 +12,17 @@ enum Fmt {
 
     /// "3.11." / "11/3"
     static func dayMonth(_ date: Date) -> String { formatter("dM").string(from: date) }
-    /// "12. Okt."
-    static func dayMonthShort(_ date: Date) -> String { formatter("dMMM").string(from: date) }
+    /// "12. Okt.", ohne Umbruch zwischen Tag und Monat
+    static func dayMonthShort(_ date: Date) -> String { glued(formatter("dMMM").string(from: date)) }
+    /// "12. Oktober"
+    static func dayMonthLong(_ date: Date) -> String { glued(formatter("dMMMM").string(from: date)) }
+    /// "Montag, 12. Okt.", in früheren Jahren mit Jahr
+    static func weekday(_ date: Date, now: Date = .now) -> String {
+        let sameYear = Calendar.current.isDate(date, equalTo: now, toGranularity: .year)
+        let text = formatter(sameYear ? "EEEEdMMM" : "EEEEdMMMy").string(from: date)
+        return text.prefix(1).uppercased() + text.dropFirst()
+    }
+    private static func glued(_ text: String) -> String { text.replacingOccurrences(of: " ", with: "\u{00A0}") }
     /// "Dezember 2026"
     static func monthYear(_ date: Date) -> String { formatter("MMMMyyyy").string(from: date) }
     /// "Dezember"
@@ -74,33 +83,73 @@ extension ExpiredShot {
     var displayTitle: String { headline.isEmpty ? kind.title : headline }
 }
 
-/// Summe der Auswahl über der Abrisskante: „5 gewählt“, Hinweis mit Erklärung, Betrag mit doppelter Linie.
-struct SelectionTotal: View {
+/// Texte mit Anzahl: Bei genau einem gilt der eigene Wortlaut „….one“ („1 Bild“ statt „1 Bilder und Videos“).
+func TCount(_ key: String, _ n: Int) -> String { String(format: T(n == 1 ? key + ".one" : key), locale: LichtLanguage.locale, arguments: [n]) }
+
+/// Fuß jeder Auswahl in einer Zeile: links der Betrag mit doppelter Linie und die Anzahl, rechts der Löschknopf.
+struct DeleteFoot: View {
     let items: [LibItem]
     var title: String? = nil
-    var note: String? = nil
-    var onInfo: (() -> Void)? = nil
-
-    var body: some View {
-        TotalRow(title: title ?? (items.isEmpty ? T("bar.none") : T("total.selected", items.count)),
-                 value: items.isEmpty ? ByteFormat.zero() : Fmt.size(items), note: note, action: onInfo)
-    }
-}
-
-/// Der eine Löschknopf unter der Abrisskante: „5 löschen …“. Die Punkte heißen: iOS fragt noch einmal.
-struct DeleteButton: View {
-    let count: Int
     let busy: Bool
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) {
-            Text(count == 0 ? T("action.delete") : T("delete.n", Fmt.number(count))).lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity)
+        SumFoot(value: items.isEmpty ? ByteFormat.zero() : Fmt.size(items),
+                title: title ?? (items.isEmpty ? T("bar.none") : T("total.selected", items.count))) {
+            DeleteButton(count: items.count, busy: busy, action: action)
         }
-        .buttonStyle(LButtonStyle())
+    }
+}
+
+/// Der eine Löschknopf: „5 löschen“.
+struct DeleteButton: View {
+    let count: Int
+    let busy: Bool
+    var kind: LButtonStyle.Kind = .filled
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Text(count == 0 ? T("action.delete") : T("delete.n", Fmt.number(count))).lineLimit(1)
+        }
+        .buttonStyle(LButtonStyle(kind: kind))
         .disabled(count == 0 || busy)
         .accessibilityIdentifier("bar.delete")
     }
+}
+
+/// Was nach dem Löschen kommt; steht am Ende jeder Liste, nicht im Weg.
+struct AfterNote: View {
+    var body: some View {
+        Text(T("expired.hint")).textRole(.note).foregroundStyle(LStyle.mute).fixedSize(horizontal: false, vertical: true).padding(.top, 16)
+    }
+}
+
+/// Eine Geste überall: Antippen wählt, Halten vergrößert.
+private struct PickGesture: ViewModifier {
+    let on: Bool
+    let tap: () -> Void
+    let hold: () -> Void
+
+    func body(content: Content) -> some View {
+        content
+            .contentShape(Rectangle())
+            .onTapGesture(perform: tap)
+            .onLongPressGesture(minimumDuration: 0.35, perform: hold)
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
+            .accessibilityAction { tap() }
+            .accessibilityAction(named: Text(T("viewer.open"))) { hold() }
+    }
+}
+
+extension View {
+    func pick(on: Bool, tap: @escaping () -> Void, hold: @escaping () -> Void) -> some View {
+        modifier(PickGesture(on: on, tap: tap, hold: hold))
+    }
+
+    /// Kann weg: blass und fast ohne Farbe, das Bleibende daneben voll.
+    func fadedAway(_ away: Bool) -> some View { saturation(away ? 0.25 : 1).opacity(away ? 0.55 : 1) }
 }
 
 /// Zeigt die Bilanz- und Limit-Blätter (je Darstellungsebene einmal, damit sie auch über dem Durchgang erscheinen).
@@ -121,25 +170,17 @@ struct LichtSheets: ViewModifier {
                     .environment(store)
                     .environment(core)
             }
-            .alert(T("delete.failed.title"), isPresented: Binding(get: { active && store.deleteFailed }, set: { store.deleteFailed = $0 })) {
-                Button(T("action.ok"), role: .cancel) {}
-            } message: {
-                Text(T("delete.failed.body"))
-            }
-            .alert(T("delete.changed.title"), isPresented: Binding(get: { active && store.libraryChanged }, set: { store.libraryChanged = $0 })) {
-                Button(T("action.ok"), role: .cancel) {}
-            } message: {
-                Text(T("delete.changed.body"))
-            }
-            .alert(T("wipe.title"), isPresented: Binding(get: { active && store.wipe != nil }, set: { if !$0 { store.wipe = nil } })) {
-                // Der Alarm leert `wipe` beim Schließen, darum hier festhalten.
-                if let warning = store.wipe {
-                    Button(T("wipe.keepOne")) { answer(warning, keepOne: true) }
-                    Button(T("wipe.all"), role: .destructive) { answer(warning, keepOne: false) }
-                    Button(T("action.cancel"), role: .cancel) {}
-                }
-            } message: {
-                Text(T("wipe.body", store.wipe?.keep.count ?? 0))
+            .saldoDialog(Binding(get: { active && store.deleteFailed }, set: { store.deleteFailed = $0 }),
+                         title: T("delete.failed.title"), message: T("delete.failed.body"))
+            .saldoDialog(Binding(get: { active && store.libraryChanged }, set: { store.libraryChanged = $0 }),
+                         title: T("delete.changed.title"), message: T("delete.changed.body"))
+            .sheet(item: Binding(get: { active ? store.wipe : nil }, set: { store.wipe = $0 })) { warning in
+                SaldoDialog(title: T("wipe.title"), message: T("wipe.body", warning.keep.count),
+                            pictures: warning.items.filter { warning.keep.contains($0.id) }, choices: [
+                                DialogChoice(title: T("wipe.keepOne"), kind: .filled) { answer(warning, keepOne: true) },
+                                DialogChoice(title: T("wipe.all"), kind: .danger) { answer(warning, keepOne: false) },
+                                DialogChoice(title: T("action.cancel"), kind: .outline) {}
+                            ])
             }
     }
 }
@@ -151,8 +192,8 @@ extension View {
 extension LichtSheets {
     private func answer(_ warning: WipeWarning, keepOne: Bool) {
         Task {
-            // Erst den Alarm schließen, dann fragt iOS nach.
-            try? await Task.sleep(nanoseconds: 400_000_000)
+            // Erst das Blatt schließen, dann fragt iOS nach.
+            try? await Task.sleep(nanoseconds: 700_000_000)
             if await store.resolveWipe(warning, keepOne: keepOne) { core.notePositiveMoment() }
         }
     }

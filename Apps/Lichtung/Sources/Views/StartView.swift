@@ -28,11 +28,11 @@ struct StartView: View {
                     StatementPage(title: "FotoSaldo") { ScanningBlock() }
                 }
             }
-            .dockPadded()
+
             .navigationDestination(for: StartRoute.self) { route in
                 switch route {
-                case .area(let area): AreaScreen(area: area).dockPadded()
-                case .series(let id): SeriesDetailView(seriesID: id).dockPadded()
+                case .area(let area): AreaScreen(area: area)
+                case .series(let id): SeriesDetailView(seriesID: id)
                 }
             }
             .onAppear {
@@ -96,7 +96,7 @@ struct StartView: View {
         let foot = Button {
             if let primary { path.append(.area(primary.area)) } else { onPass() }
         } label: {
-            Text(primary?.title ?? T("start.passRow", Fmt.month(report.passMonth))).lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity)
+            Text(primary?.title ?? T("start.passRow", Fmt.month(report.passMonth))).lineLimit(1).frame(maxWidth: .infinity)
         }
         .buttonStyle(LButtonStyle())
         .accessibilityIdentifier("start.primary")
@@ -110,12 +110,23 @@ struct StartView: View {
             .padding(.top, 10)
             if !isEmpty {
                 DashRule().padding(.vertical, 4)
-                // Zählt nicht in die große Zahl, darum unter der gestrichelten Linie und mit Plus davor.
-                if hasVideos { areaRow(.videos, report, mark: nil) }
+                // Zählt nicht in die große Zahl, darum unter der gestrichelten Linie, mit Bild und mit dem Grund.
+                if hasVideos {
+                    Button { path.append(.area(.videos)) } label: {
+                        pictured(report.videos.first) {
+                            LedgerRow(title: AreaKind.videos.title, value: Fmt.size(report.sum(.videos)), note: report.proposed.bytes > 0 ? T("videos.pick") : nil, opens: true)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint(AreaText.detail(.videos, report))
+                    .accessibilityIdentifier("start.area.videos")
+                }
                 Button(action: onPass) {
                     let marked = store.choices.trash.count
-                    LedgerRow(title: T("start.passRow", Fmt.month(report.passMonth)), value: T("start.passOpen", passCount(report)),
-                              note: marked > 0 ? T("start.marked", marked) : nil, indented: true, opens: true)
+                    pictured(nextInPass(report)) {
+                        LedgerRow(title: T("start.passRow", Fmt.month(report.passMonth)), value: T("start.passOpen", passCount(report)),
+                                  note: marked > 0 ? T("start.marked", marked) : nil, opens: true)
+                    }
                 }
                 .buttonStyle(.plain)
             }
@@ -128,11 +139,7 @@ struct StartView: View {
             .padding(.top, 12)
         }
         .refreshable { await store.scan() }
-        .alert(T("start.info"), isPresented: $showsInfo) {
-            Button(T("action.ok"), role: .cancel) {}
-        } message: {
-            Text(T("start.saldo.note"))
-        }
+        .saldoDialog($showsInfo, title: T("start.info"), message: T("start.saldo.note"))
     }
 
     @ViewBuilder private func stamp(_ report: LibraryReport) -> some View {
@@ -168,7 +175,11 @@ struct StartView: View {
         }
         .buttonStyle(.plain)
         .accessibilityHint(T("start.info"))
-        if proposed.bytes > 0 { SaldoBar(shares: Self.shares(report)).padding(.top, 4) }
+        if proposed.bytes > 0 {
+            // „Davon“: Der Balken teilt die große Zahl auf, nicht die ganze Mediathek.
+            Text(T("start.of")).textRole(.note).foregroundStyle(LStyle.mute).padding(.top, 4).accessibilityHidden(true)
+            SaldoBar(shares: Self.shares(report)).padding(.top, 6)
+        }
     }
 
     /// Nichts gefunden: Der Auszug steht auf null, und das ist ein gutes Ergebnis.
@@ -177,14 +188,47 @@ struct StartView: View {
             Saldo(number: ByteFormat.zero()).padding(.top, 14).padding(.bottom, 14)
             Text(T("start.empty.title")).textRole(.bodyStrong).foregroundStyle(LStyle.fg)
             Text(T("start.empty.body")).textRole(.body).foregroundStyle(LStyle.sub).fixedSize(horizontal: false, vertical: true)
+            past.padding(.top, 18)
         }
+    }
+
+    /// Was bisher gelöscht wurde, Monat für Monat, mit Summe. Vor dem ersten Löschen steht hier nichts.
+    @ViewBuilder private var past: some View {
+        let months = store.ledger.past(6)
+        if let first = store.ledger.firstMonth.flatMap({ Ledger.date(ofMonth: $0) }), !months.isEmpty {
+            VStack(alignment: .leading, spacing: 0) {
+                DashRule().padding(.bottom, 6)
+                ForEach(months) { month in
+                    LedgerRow(title: Fmt.month(month.date), value: Fmt.size(ByteSum(bytes: month.freed, isEstimate: month.isEstimate)), minHeight: 42)
+                }
+                DashRule().padding(.vertical, 8)
+                TotalRow(title: T("start.since", Fmt.month(first)),
+                         value: Fmt.size(ByteSum(bytes: store.ledger.totalFreed, isEstimate: store.ledger.totalIsEstimate)))
+                    .padding(.top, 4)
+            }
+        }
+    }
+
+    /// Zeile mit echtem Bild davor.
+    private func pictured<Row: View>(_ item: LibItem?, @ViewBuilder row: () -> Row) -> some View {
+        HStack(spacing: 12) {
+            if let item { AssetThumb(item: item).frame(width: 44, height: 44).lEdge(radius: 7) }
+            row()
+        }
+        .padding(.vertical, 4)
+        .contentShape(Rectangle())
+    }
+
+    private func nextInPass(_ report: LibraryReport) -> LibItem? {
+        let marked = store.choices.trashIDs, kept = store.choices.kept
+        return report.monthItems.first { !kept.contains($0.id) && !marked.contains($0.id) }
     }
 
     private func areaRow(_ area: AreaKind, _ report: LibraryReport, mark: Color?) -> some View {
         let sum = report.sum(area)
         let value: String
         if sum.bytes > 0 {
-            value = (area == .videos ? "+ " : "") + Fmt.size(sum)
+            value = Fmt.size(sum)
         } else if area == .expired {
             // Nichts davon ist eindeutig vorbei: Dann steht da, was zu tun ist, und nicht „0 MB“.
             value = T("expired.unsure", report.expired.count)
@@ -224,7 +268,7 @@ enum AreaText {
     static func detail(_ area: AreaKind, _ r: LibraryReport) -> String {
         switch area {
         case .expired: return T("detail.expired")
-        case .series: return T("detail.series", r.count(.series))
+        case .series: return TCount("detail.series", r.count(.series))
         case .duplicates: return T("detail.duplicates", r.count(.duplicates))
         case .oldScreenshots: return T("detail.old")
         case .videos: return T("detail.videos", Fmt.size(r.sum(.videos)))

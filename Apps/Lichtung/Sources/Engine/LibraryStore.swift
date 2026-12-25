@@ -118,10 +118,12 @@ final class LibraryStore {
         guard let r = base else { return }
         // Durchgang: 23 Bilder schon auf dem Weg-Stapel
         choices.trash = r.passOrder.dropFirst(60).prefix(23).map { Choices.Mark(id: $0.id) }
+        // Bildschirmfoto „Monat durch“: alles Übrige behalten
+        if shot.bool(forKey: "shotPassDone") { choices.kept = Set(r.passOrder.map(\.id)).subtracting(choices.trashIDs) }
         // Bildschirmfoto mit einem Foto statt des Screenshots zuerst
         if shot.bool(forKey: "shotPassPhoto") { choices.kept = Set(r.passOrder.prefix(2).map(\.id)) }
         rederive()
-        if shot.bool(forKey: "shotBalance") { lastDeletion = DemoLibrary.deletion(remaining: r.proposed) }
+        if shot.bool(forKey: "shotBalance") { deleteForPhoto(r) }
         if shot.bool(forKey: "shotLimit") {
             allowance.used = FreeAllowance.limit
             limitReached = true
@@ -130,6 +132,20 @@ final class LibraryStore {
             pending = PendingDeletion(items: Array(r.oldScreenshots.prefix(164)), area: .oldScreenshots)
             limitReached = true
         }
+    }
+
+    /// Nur Bildschirmfoto (`-shotBalance YES`): eine Löschung aus den Beispieldaten, durchgerechnet wie eine echte. So stimmen Größen,
+    /// Monatssumme und „Kann noch weg“ mit den anderen Seiten überein.
+    private func deleteForPhoto(_ r: LibraryReport) {
+        let gone = DemoLibrary.deleted(r)
+        let bytes = ByteSum(gone).bytes
+        var after = r
+        after.remove(Set(gone.map(\.id)))
+        install(after)
+        ledger.record(bytes: bytes, count: gone.count, area: nil, now: .now)
+        allowance.used = min(FreeAllowance.limit, allowance.used + gone.count)
+        lastDeletion = DeletionResult(bytes: bytes, count: gone.count, area: nil, date: DemoLibrary.clock(),
+                                      lines: Self.lines(for: gone, in: r), remaining: report?.proposed ?? ByteSum())
     }
 
     /// Nur Bildschirmfoto (`-shotWipe YES`): die Rückfrage „Kein Bild bliebe übrig“, sobald der Durchgang offen ist.

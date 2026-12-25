@@ -7,6 +7,7 @@ enum IntroStage {
     static let key = "core.stage"
     static let questions = 0
     static let access = 1
+    static let done = 2
 }
 
 /// Begrüßung in der Formensprache der App: Seite 1 zeigt an einem Beispiel, wie ein Auszug aussieht, Seite 2 fragt nach dem Ziel (es
@@ -37,17 +38,17 @@ struct IntroView: View {
             Text(T("intro.example")).textRole(.note).foregroundStyle(LStyle.mute).padding(.top, 28).padding(.bottom, 10)
             DashRule()
             example(DemoLook(head: "OS 211 VIE-BER"), T("demo.boarding"), T("why.boardingPass", Fmt.dayMonth(DemoLibrary.date(2026, 11, 3))), 2_100_000)
-            example(DemoLook(palette: 5), AreaKind.series.title, T("intro.series"), 21_000_000)
+            example(DemoLook(palette: 5), AreaKind.series.title, T("intro.series"), 49_000_000)
             example(DemoLook(palette: 3), AreaKind.duplicates.title, T("dups.bar"), 13_900_000)
             DashRule().padding(.top, 6)
-            TotalRow(title: T("intro.total"), value: Fmt.bytes(37_000_000), note: T("intro.confirm")).padding(.top, 14)
+            TotalRow(title: T("intro.total"), value: Fmt.bytes(65_000_000), note: T("intro.confirm")).padding(.top, 14)
         }
     }
 
     private func example(_ look: DemoLook, _ title: String, _ why: String, _ bytes: Int64) -> some View {
         HStack(spacing: 12) {
-            DemoThumb(look: look).frame(width: 40, height: 52).lEdge(radius: LStyle.thumbRadius).accessibilityHidden(true)
-            LedgerRow(title: title, value: Fmt.bytes(bytes), note: why, minHeight: 60)
+            DemoThumb(look: look).frame(width: 50, height: 64).lEdge(radius: 6).accessibilityHidden(true)
+            LedgerRow(title: title, value: Fmt.bytes(bytes), note: why, minHeight: 68)
         }
         .padding(.top, 6)
     }
@@ -59,12 +60,13 @@ struct IntroView: View {
                 ForEach(goals, id: \.self) { id in
                     DashRule()
                     Button { choose(id) } label: {
-                        HStack(spacing: 12) {
+                        HStack(spacing: 14) {
+                            GoalPicture(goal: id).frame(width: 76, height: 60).accessibilityHidden(true)
                             Text(T("q.goal.\(id)")).textRole(.body).foregroundStyle(LStyle.fg).multilineTextAlignment(.leading)
                             Spacer(minLength: 8)
                             Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(LStyle.chevron).accessibilityHidden(true)
                         }
-                        .frame(minHeight: 60)
+                        .frame(minHeight: 84)
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
@@ -93,5 +95,51 @@ struct IntroView: View {
         answers["goal"] = id
         OnboardingStore.save(answers)
         onFinish()
+    }
+}
+
+/// Zu jedem Ziel ein kleines Bild von dem, was stört.
+private struct GoalPicture: View {
+    let goal: String
+
+    var body: some View {
+        switch goal {
+        case "space":
+            // Der Balken des Starts, fast voll.
+            VStack(alignment: .leading, spacing: 7) {
+                HStack(spacing: 2) {
+                    Rectangle().fill(LStyle.step(0)).frame(width: 34)
+                    Rectangle().fill(LStyle.step(1)).frame(width: 22)
+                    Rectangle().fill(LStyle.step(2)).frame(width: 11)
+                    Rectangle().fill(LStyle.tint)
+                }
+                .frame(height: 14)
+                .clipShape(RoundedRectangle(cornerRadius: 3, style: .continuous))
+                DoubleRule()
+            }
+        case "screenshots":
+            ZStack {
+                tile(DemoLook(head: "WETTER"), 34, 52).offset(x: -21)
+                tile(DemoLook(head: "KARTE"), 34, 52).offset(x: 21)
+                tile(DemoLook(head: "OS 211 VIE-BER"), 40, 58)
+            }
+        case "series":
+            HStack(spacing: 3) {
+                tile(DemoLook(palette: 5), 36, 58)
+                VStack(spacing: 3) {
+                    tile(DemoLook(palette: 5, flaw: .blurry), 36, 27.5).fadedAway(true)
+                    tile(DemoLook(palette: 5, flaw: .tooDark), 36, 27.5).fadedAway(true)
+                }
+            }
+        default:
+            tile(DemoLook(palette: 6), 76, 57)
+                .overlay {
+                    Image(systemName: "play.fill").font(.system(size: 15)).foregroundStyle(Color.white).shadow(radius: 3)
+                }
+        }
+    }
+
+    private func tile(_ look: DemoLook, _ width: CGFloat, _ height: CGFloat) -> some View {
+        DemoThumb(look: look).frame(width: width, height: height).lEdge(radius: 5)
     }
 }

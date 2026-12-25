@@ -2,7 +2,30 @@ import Combine
 import SwiftUI
 import PhotoCore
 
-/// Menü: Lichtung · Abgelaufen · [Durchgang] · Serien · Ich.
+/// Einstieg: Begrüßung, Fotozugriff, dann die App. Die Bezahlseite ist eine eigene (`StatementPaywall`), darum nicht über `CoreRoot`.
+struct AppRoot: View {
+    @Environment(CoreServices.self) private var core
+    @AppStorage(IntroStage.key) private var stage = IntroStage.questions
+
+    var body: some View {
+        @Bindable var core = core
+        Group {
+            if stage == IntroStage.questions {
+                IntroView { withAnimation(.easeInOut) { stage = IntroStage.access } }
+            } else if stage == IntroStage.access {
+                AccessView(onContinue: { withAnimation(.easeInOut) { stage = IntroStage.done } })
+            } else {
+                RootView()
+            }
+        }
+        .tint(LStyle.ac)
+        .fullScreenCover(isPresented: $core.isPaywallPresented) {
+            StatementPaywall { core.isPaywallPresented = false }
+        }
+    }
+}
+
+/// Menü: FotoSaldo · Abgelaufen · Durchgang · Serien · Ich.
 struct RootView: View {
     @Environment(CoreServices.self) private var core
     @Environment(LibraryStore.self) private var store
@@ -10,28 +33,23 @@ struct RootView: View {
 
     var body: some View {
         @Bindable var store = store
-        TabShell(
-            tabs: [
-                ShellTab(id: "start", title: T("tab.start"), systemImage: "chart.bar") {
-                    StartView(onPass: { store.showsPass = true })
-                },
-                ShellTab(id: "expired", title: T("tab.expired"), systemImage: "doc.text") {
-                    NavigationStack {
-                        Group { if store.hasAccess { ExpiredView() } else { AccessView() } }.dockPadded()
-                    }
-                },
-                ShellTab(id: "series", title: T("tab.series"), systemImage: "square.stack") {
-                    SeriesTab()
-                },
-                ShellTab(id: "me", title: T("tab.me"), systemImage: "person.crop.circle") {
-                    MeView()
+        VStack(spacing: 0) {
+            TabView(selection: $store.tab) {
+                StartView(onPass: { store.showsPass = true })
+                    .toolbar(.hidden, for: .tabBar).tag("start")
+                NavigationStack {
+                    if store.hasAccess { ExpiredView() } else { AccessView() }
                 }
-            ],
-            selection: $store.tab,
-            scanLabel: T("tab.pass.label"),
-            scanTitle: T("tab.pass"),
-            onScan: { store.showsPass = true }
-        )
+                .toolbar(.hidden, for: .tabBar).tag("expired")
+                SeriesTab()
+                    .toolbar(.hidden, for: .tabBar).tag("series")
+                MeView()
+                    .toolbar(.hidden, for: .tabBar).tag("me")
+            }
+            MenuRow(selection: $store.tab, onPass: { store.showsPass = true })
+        }
+        .background(LStyle.bg.ignoresSafeArea())
+        .ignoresSafeArea(.keyboard, edges: .bottom)
         .tint(LStyle.ac)
         .fullScreenCover(isPresented: $store.showsPass) {
             PassView(onClose: { store.showsPass = false })

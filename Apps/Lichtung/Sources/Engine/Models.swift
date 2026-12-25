@@ -16,6 +16,8 @@ struct DemoLook: Hashable, Codable {
     var label: String = ""
     /// Farbwelt des Beispielfotos (0…6): Bilder einer Serie teilen sie, verschiedene Motive unterscheiden sich.
     var palette: Int = 0
+    /// Mangel, den die Messwerte des Beispiels nennen, damit Bild und Grund zusammenpassen.
+    var flaw: ShotReason? = nil
 }
 
 /// Ein Bild oder Video der Mediathek.
@@ -311,6 +313,11 @@ struct LibraryReport: Codable {
             let group = DuplicateGroup(items: g.items.filter { !away.contains($0.id) }.map(marked))
             return group.extras.isEmpty ? nil : group
         }
+        // Größte Serie zuerst. Bei gleicher Größe bleibt die Reihenfolge der Durchsicht.
+        let sizes = r.series.map { ByteSum($0.deletable().map(\.item)).bytes }
+        let order = r.series.indices.sorted { a, b in sizes[a] == sizes[b] ? a < b : sizes[a] > sizes[b] }
+        let found = r.series
+        r.series = order.map { found[$0] }
         return r
     }
 
@@ -386,6 +393,9 @@ struct LibraryReport: Codable {
     /// „Können weg“: Summe der gezählten Bereiche, ohne große Videos.
     var proposed: ByteSum { Self.counted.reduce(ByteSum()) { $0 + sum($1) } }
     var proposedBytes: Int64 { proposed.bytes }
+
+    /// Wie viele Bilder hinter der großen Zahl stehen, jedes einmal gezählt.
+    var proposedCount: Int { Set(Self.counted.flatMap { candidates($0).map(\.id) }).count }
 
     func bytes(_ area: AreaKind) -> Int64 { sum(area).bytes }
 
@@ -540,7 +550,8 @@ enum PassHint: Hashable {
 }
 
 /// Von manchen Motiven bliebe kein Bild übrig: Die App fragt, statt still zu löschen.
-struct WipeWarning: Equatable {
+struct WipeWarning: Equatable, Identifiable {
+    var id: String { items.map(\.id).joined(separator: "|") }
     let items: [LibItem]
     /// Je Motiv das Bild, das sich zum Behalten anbietet.
     let keep: [String]

@@ -38,7 +38,7 @@ struct AssetThumb: View {
 /// Beispielbild für den Demo-Modus: gemeinfreies Foto (Resources/DemoPhotos/LIZENZEN.md) oder gezeichneter Screenshot.
 struct DemoThumb: View {
     let look: DemoLook
-    /// Nummer des Bildes in seiner Serie: leicht anderer Ausschnitt, manche unscharf.
+    /// Nummer des Bildes in seiner Serie: leicht anderer Ausschnitt.
     var variant = 0
 
     static let photos = ["demo-pasta", "demo-kaefer", "demo-fruehstueck", "demo-hund", "demo-salat", "demo-katze", "demo-pusteblume"]
@@ -56,11 +56,10 @@ struct DemoThumb: View {
         return image
     }
 
-    /// "demo-ser-0-3" → 3, bei den übrigen Serien nur 0…2 (nie unscharf); alles andere → 0 (Kopien sind gleich, Fotos im Durchgang ganz).
+    /// "demo-ser-0-3" → 3; alles andere → 0 (Kopien sind gleich, Fotos im Durchgang ganz).
     static func variant(_ id: String) -> Int {
         guard id.hasPrefix("demo-ser-"), let last = id.split(separator: "-").last else { return 0 }
-        let n = Int(last) ?? 0
-        return id.hasPrefix("demo-ser-0-") ? n : n % 3
+        return Int(last) ?? 0
     }
 
     var body: some View {
@@ -70,9 +69,11 @@ struct DemoThumb: View {
                     Image(uiImage: photo)
                         .resizable()
                         .scaledToFill()
-                        .scaleEffect(1.06 + CGFloat(variant % 3) * 0.05)
-                        .offset(x: CGFloat(variant % 4) * geo.size.width * 0.012, y: CGFloat(variant % 3) * geo.size.height * -0.01)
-                        .blur(radius: variant == 3 || variant == 6 ? geo.size.width * 0.008 : 0)
+                        // Aus der Hand geschossen: Ausschnitt und Neigung wandern ein wenig.
+                        .scaleEffect(1 + CGFloat(variant % 4) * 0.06)
+                        .rotationEffect(.degrees(Double(variant % 4) * (variant % 2 == 0 ? 1.4 : -1.1)))
+                        .blur(radius: look.flaw == .blurry ? geo.size.width * 0.03 : 0)
+                        .brightness(look.flaw == .tooDark ? -0.42 : (look.flaw == .tooBright ? 0.36 : 0))
                         .frame(width: geo.size.width, height: geo.size.height)
                         .clipped()
                 } else {
@@ -82,7 +83,7 @@ struct DemoThumb: View {
         } else {
             GeometryReader { geo in
                 if look.head.contains(" ") {
-                    DemoScreenshot(head: look.head, width: geo.size.width, height: geo.size.height)
+                    DemoTicket(head: look.head, width: geo.size.width, height: geo.size.height)
                 } else {
                     DemoOldScreenshot(kind: look.head, width: geo.size.width, height: geo.size.height)
                 }
@@ -91,57 +92,230 @@ struct DemoThumb: View {
     }
 }
 
-/// Gezeichneter Beispiel-Screenshot: oben die Kopfzeile, groß der Inhalt, unten ein Strichcode. Maße wachsen mit der Breite.
-private struct DemoScreenshot: View {
+/// Gezeichneter Beispiel-Screenshot. Jede Art hat ihre eigene Form und Farbe, damit man sie auch als kleines Bild auseinanderhält:
+/// Bordkarte, Zug, Kino, Konzert, Code, Paket, Sendung, Tisch, Hotel, Gutschein, Packstation, Parken, Museum. Maße wachsen mit der Breite.
+private struct DemoTicket: View {
     let head: String
     let width: CGFloat
     let height: CGFloat
 
-    private var parts: [String] { head.split(separator: " ").map(String.init) }
-    /// „OS 211 VIE-BER“ → („VIE“, „BER“)
-    private var route: (String, String)? {
-        guard let last = parts.last, last.contains("-"), last.count == 7 else { return nil }
-        let r = last.split(separator: "-").map(String.init)
-        return r.count == 2 ? (r[0], r[1]) : nil
-    }
+    private var kind: String { head.split(separator: " ").first.map(String.init) ?? "" }
+    private var u: CGFloat { width / 100 }
+    private static func c(_ hex: UInt32) -> Color { DemoThumb.color(hex) }
 
     var body: some View {
-        let u = width / 100
-        VStack(alignment: .leading, spacing: 5 * u) {
-            Text(route == nil ? (parts.first ?? "") : parts.dropLast().joined(separator: " "))
-                .font(.system(size: 7 * u, weight: .semibold))
-                .foregroundStyle(Color(white: 0.35))
-                .padding(.top, 9 * u)
-            if let route {
-                HStack(spacing: 3 * u) {
-                    Text(route.0)
-                    Image(systemName: "airplane").font(.system(size: 9 * u))
-                    Text(route.1)
-                }
-                .font(.system(size: 18 * u, weight: .bold))
-                .minimumScaleFactor(0.6)
-                HStack {
-                    ForEach(["Gate C36", "14A", "06:55"], id: \.self) { Text($0); if $0 != "06:55" { Spacer(minLength: 0) } }
-                }
-                .font(.system(size: 6.5 * u, weight: .medium))
-            } else {
-                Text(parts.dropFirst().joined(separator: " ")).font(.system(size: 13 * u, weight: .bold)).lineLimit(2).minimumScaleFactor(0.5)
-            }
-            Spacer(minLength: 0)
-            HStack(spacing: 0) {
-                ForEach(0..<34, id: \.self) { i in
-                    Rectangle().fill((i * 7 + i / 3) % 5 < 2 ? Color.clear : Color(white: 0.08))
-                }
-            }
-            .frame(height: max(4, min(26 * u, height * 0.22)))
-            .padding(.bottom, 12 * u)
+        content
+            .frame(width: width, height: height)
+            .clipped()
+    }
+
+    @ViewBuilder private var content: some View {
+        switch kind {
+        case "OS": boardingPass
+        case "ÖBB": train
+        case "KINO": cinema
+        case "STADTHALLE": concert
+        case "CODE": code
+        case "PAKETSHOP": parcel
+        case "SENDUNG": tracking
+        case "TISCH": table
+        case "HOTEL": hotel
+        case "GUTSCHEIN": voucher
+        case "PACKSTATION": lockers
+        case "PARKSCHEIN": parking
+        default: museum
         }
-        .lineLimit(1)
-        .foregroundStyle(Color(white: 0.08))
+    }
+
+    private func word(_ text: String, _ size: CGFloat, _ color: Color, _ weight: Font.Weight = .bold) -> some View {
+        Text(text).font(.system(size: size * u, weight: weight)).foregroundStyle(color).lineLimit(1).minimumScaleFactor(0.5)
+    }
+
+    private func sign(_ name: String, _ size: CGFloat, _ color: Color) -> some View {
+        Image(systemName: name).font(.system(size: size * u)).foregroundStyle(color)
+    }
+
+    private func line(_ share: CGFloat, _ color: Color) -> some View {
+        RoundedRectangle(cornerRadius: 2 * u, style: .continuous).fill(color).frame(width: share * u, height: 5 * u)
+    }
+
+    private func bars(_ color: Color) -> some View {
+        HStack(spacing: 0) {
+            ForEach(0..<26, id: \.self) { i in Rectangle().fill((i * 7 + i / 3) % 5 < 2 ? Color.clear : color) }
+        }
+    }
+
+    /// „OS 211 VIE-BER“ → („VIE“, „BER“)
+    private var route: [String] {
+        (head.split(separator: " ").last ?? "").split(separator: "-").map(String.init)
+    }
+
+    private var boardingPass: some View {
+        VStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: 2 * u) {
+                word(route.first ?? "", 30, .white)
+                HStack(spacing: 6 * u) {
+                    word(route.last ?? "", 30, .white)
+                    sign("airplane", 15, Color.white.opacity(0.75))
+                }
+            }
+            .padding(10 * u)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            .background(Self.c(0x1F4E5F))
+            bars(Color(white: 0.1)).frame(height: height * 0.2).padding(10 * u).background(Color.white)
+        }
+    }
+
+    private var train: some View {
+        HStack(alignment: .center, spacing: 9 * u) {
+            VStack(spacing: 0) {
+                Circle().strokeBorder(Self.c(0x9C2F24), lineWidth: 4 * u).frame(width: 16 * u, height: 16 * u)
+                Rectangle().fill(Self.c(0x9C2F24)).frame(width: 4 * u)
+                Circle().fill(Self.c(0x9C2F24)).frame(width: 16 * u, height: 16 * u)
+            }
+            VStack(alignment: .leading, spacing: 0) {
+                word("Wien", 19, Self.c(0x3A2521))
+                line(30, Self.c(0xD5C4B4)).padding(.top, 4 * u)
+                Spacer(minLength: 0)
+                word("Graz", 19, Self.c(0x3A2521))
+                line(36, Self.c(0xD5C4B4)).padding(.top, 4 * u)
+            }
+        }
+        .padding(.vertical, 18 * u).padding(.horizontal, 9 * u)
+        .frame(width: width, height: height, alignment: .leading)
+        .background(Self.c(0xF5ECE1))
+    }
+
+    private var cinema: some View {
+        VStack(spacing: 5 * u) {
+            RoundedRectangle(cornerRadius: 2 * u).fill(Color.white).frame(width: 72 * u, height: 7 * u).padding(.bottom, 7 * u)
+            ForEach(0..<5, id: \.self) { r in
+                HStack(spacing: 5 * u) {
+                    ForEach(0..<6, id: \.self) { c in
+                        RoundedRectangle(cornerRadius: 2 * u).fill(r == 3 && (c == 2 || c == 3) ? Self.c(0xE8B04A) : Self.c(0x5E4A55))
+                            .frame(width: 9 * u, height: 9 * u)
+                    }
+                }
+            }
+        }
+        .frame(width: width, height: height)
+        .background(Self.c(0x2B2028))
+    }
+
+    private var concert: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            sign("music.mic", 34, Color.white.opacity(0.92))
+            Spacer(minLength: 0)
+            word("LIVE", 28, .white, .black)
+            word("Reihe 7", 13, Color.white.opacity(0.85), .semibold)
+        }
+        .padding(11 * u)
+        .frame(width: width, height: height, alignment: .leading)
+        .background(LinearGradient(colors: [Self.c(0xD0593B), Self.c(0x6A2A55)], startPoint: .topLeading, endPoint: .bottomTrailing))
+    }
+
+    private var code: some View {
+        VStack(alignment: .leading, spacing: 7 * u) {
+            line(40, Color(white: 0.8))
+            word("482 913", 22, Color(white: 0.1)).padding(9 * u)
+                .background(RoundedRectangle(cornerRadius: 10 * u, style: .continuous).fill(Color(white: 0.89)))
+        }
         .padding(.horizontal, 7 * u)
-        .frame(width: width, height: height, alignment: .topLeading)
-        .background(Color(red: 0.80, green: 0.89, blue: 0.99))
-        .clipped()
+        .frame(width: width, height: height, alignment: .leading)
+        .background(Color.white)
+    }
+
+    private var parcel: some View {
+        VStack(spacing: 9 * u) {
+            sign("shippingbox.fill", 42, Self.c(0x8A5A2B))
+            bars(Self.c(0x3D2A17)).frame(width: 70 * u, height: height * 0.18)
+        }
+        .frame(width: width, height: height)
+        .background(Self.c(0xF1D9A8))
+    }
+
+    private var tracking: some View {
+        HStack(alignment: .top, spacing: 8 * u) {
+            VStack(spacing: 0) {
+                ForEach(0..<4, id: \.self) { i in
+                    Circle().fill(i < 3 ? Self.c(0x3E7D5A) : Color(white: 0.82)).frame(width: 13 * u, height: 13 * u)
+                    if i < 3 { Rectangle().fill(Self.c(0x3E7D5A).opacity(0.4)).frame(width: 3 * u, height: 14 * u) }
+                }
+            }
+            VStack(alignment: .leading, spacing: 22 * u) {
+                ForEach(0..<4, id: \.self) { i in line(i % 2 == 0 ? 54 : 38, Color(white: i == 0 ? 0.35 : 0.8)) }
+            }
+            .padding(.top, 4 * u)
+        }
+        .frame(width: width, height: height)
+        .background(Color.white)
+    }
+
+    private var table: some View {
+        VStack(spacing: 8 * u) {
+            sign("fork.knife", 34, Self.c(0xF6EBDD))
+            word("19:30", 26, Self.c(0xF6EBDD))
+        }
+        .frame(width: width, height: height)
+        .background(Self.c(0x6B2F2A))
+    }
+
+    private var hotel: some View {
+        VStack(spacing: 0) {
+            sign("bed.double.fill", 38, .white).frame(width: width, height: height * 0.52).background(Self.c(0x5C7F8E))
+            VStack(alignment: .leading, spacing: 6 * u) {
+                line(64, Color(white: 0.3))
+                line(46, Color(white: 0.8))
+                line(54, Color(white: 0.8))
+            }
+            .frame(width: width, height: height * 0.48)
+            .background(Color.white)
+        }
+    }
+
+    private var voucher: some View {
+        VStack(spacing: 2 * u) {
+            word("−20", 34, Self.c(0x7A5410), .heavy)
+            word("%", 26, Self.c(0x7A5410), .heavy)
+        }
+        .frame(width: 78 * u, height: height * 0.72)
+        .overlay(RoundedRectangle(cornerRadius: 5 * u).strokeBorder(Self.c(0x7A5410), style: StrokeStyle(lineWidth: max(1, 3 * u), dash: [7 * u, 5 * u])))
+        .frame(width: width, height: height)
+        .background(Self.c(0xF6DD8E))
+    }
+
+    private var lockers: some View {
+        VStack(spacing: 4 * u) {
+            ForEach(0..<4, id: \.self) { r in
+                HStack(spacing: 4 * u) {
+                    ForEach(0..<3, id: \.self) { c in
+                        RoundedRectangle(cornerRadius: 2 * u).fill(r == 1 && c == 1 ? Self.c(0xD8402F) : Self.c(0xF3C73E))
+                    }
+                }
+            }
+        }
+        .padding(9 * u)
+        .frame(width: width, height: height)
+        .background(Self.c(0x4A4334))
+    }
+
+    private var parking: some View {
+        VStack(spacing: 8 * u) {
+            word("P", 58, .white).frame(width: 72 * u, height: 72 * u)
+                .background(RoundedRectangle(cornerRadius: 9 * u, style: .continuous).fill(Self.c(0x2F62A8)))
+            line(48, Color(white: 0.75))
+        }
+        .frame(width: width, height: height)
+        .background(Color(white: 0.96))
+    }
+
+    private var museum: some View {
+        VStack(spacing: 8 * u) {
+            sign("building.columns.fill", 46, Self.c(0x4C5B3F))
+            line(56, Self.c(0x4C5B3F).opacity(0.5))
+        }
+        .frame(width: width, height: height)
+        .background(Self.c(0xDDE3D0))
     }
 }
 

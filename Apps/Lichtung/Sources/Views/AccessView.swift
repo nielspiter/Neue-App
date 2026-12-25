@@ -13,7 +13,7 @@ struct AccessView: View {
     var onClose: (() -> Void)? = nil
 
     var body: some View {
-        StatementPage(title: T("access.title"), trailing: onClose.map { AnyView(close($0)) }, allowsBack: false, foot: AnyView(buttons)) {
+        StatementPage(title: T("access.title"), trailing: onClose.map { AnyView(CloseCross(action: $0)) }, allowsBack: false, foot: AnyView(buttons)) {
             Text(T("access.body")).textRole(.body).foregroundStyle(LStyle.sub).fixedSize(horizontal: false, vertical: true).padding(.top, 6)
             DashRule().padding(.top, 20)
             row(T("access.b1")) { DemoThumb(look: DemoLook(head: "OS 211 VIE-BER")) }
@@ -21,7 +21,7 @@ struct AccessView: View {
             row(T("access.b2")) { DemoThumb(look: DemoLook(palette: 5)) }
             DashRule()
             row(T("access.b3")) {
-                Image(systemName: "checkmark").font(.system(size: 20, weight: .semibold)).foregroundStyle(LStyle.link)
+                SlipMark(size: 30, filled: true)
                     .frame(maxWidth: .infinity, maxHeight: .infinity).background(LStyle.ac2)
             }
             DashRule()
@@ -31,14 +31,6 @@ struct AccessView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 16)
         }
-    }
-
-    private func close(_ action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: "xmark").font(.system(size: 16, weight: .semibold)).foregroundStyle(LStyle.fg)
-                .frame(width: 44, height: 44, alignment: .trailing).contentShape(Rectangle())
-        }
-        .accessibilityLabel(T("action.close"))
     }
 
     private var buttons: some View {

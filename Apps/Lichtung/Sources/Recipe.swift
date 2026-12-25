@@ -6,12 +6,12 @@ import PhotoCore
 enum AppRecipe {
     static let appID = "lichtung"
 
-    /// Kern-Gestaltung „premium“ mit Azur #1069DB als einziger Akzentfarbe (Grundstil „Saldo Karten“, DESIGN_STANDARD).
+    /// Kern-Gestaltung „premium“ mit Tinte #27406F als einziger Farbe (vorher Azur, 25.12.2026).
     static let theme: Theme = {
-        var theme = Theme.premium(accent: Color(hex: 0x1069DB), onAccent: .white, scanSymbol: "hand.draw", layout: layout)
+        var theme = Theme.premium(accent: Color(hex: 0x27406F), onAccent: .white, scanSymbol: "hand.draw", layout: layout)
         // Pillen wie in der ganzen App, auch auf den Seiten des Kerns (Fragebogen, Bezahlseite).
         theme.buttonShape = .capsule
-        // Schrift, Seitengrund und Blau für Text wie auf den eigenen Seiten.
+        // Schrift, Seitengrund und Tinte für Text wie auf den eigenen Seiten.
         theme.typeface = LType.core
         theme.page = LStyle.bg
         theme.accentInk = LStyle.link
@@ -105,36 +105,8 @@ enum AppRecipe {
         return result
     }
 
+    /// Nur für den Kern: Die Bezahlseite selbst ist `StatementPaywall`.
     static var paywall: PaywallContent {
-        PaywallContent(
-            headline: T("paywall.headline"),
-            subheadline: T("paywall.sub"),
-            benefits: [
-                PaywallBenefit(systemImage: "trash", text: T("paywall.b.delete"), freeValue: T("paywall.b.delete.free"), premiumValue: "∞"),
-                PaywallBenefit(systemImage: "text.viewfinder", text: T("paywall.b.reasons"), freeValue: "✓", premiumValue: "✓"),
-                PaywallBenefit(systemImage: "hand.draw", text: T("paywall.b.pass"), freeValue: "✓", premiumValue: "✓"),
-                PaywallBenefit(systemImage: "chart.bar", text: T("paywall.b.balance"), freeValue: "✓", premiumValue: "✓")
-            ],
-            symbol: "chart.bar.doc.horizontal",
-            freeNote: T("paywall.free")
-        )
-    }
-
-    static var questions: [OnboardingQuestion] {
-        [
-            OnboardingQuestion(
-                id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .info(systemImage: "chart.bar", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")])
-            ),
-            OnboardingQuestion(
-                id: "goal", title: T("q.goal.title"),
-                kind: .choice([
-                    OnboardingOption("space", title: T("q.goal.space"), systemImage: "externaldrive"),
-                    OnboardingOption("screenshots", title: T("q.goal.screenshots"), systemImage: "doc.text.viewfinder"),
-                    OnboardingOption("series", title: T("q.goal.series"), systemImage: "square.stack"),
-                    OnboardingOption("videos", title: T("q.goal.videos"), systemImage: "film")
-                ])
-            )
-        ]
+        PaywallContent(headline: T("paywall.headline"), subheadline: T("paywall.sub"), benefits: [], freeNote: T("kern.paywall.free"))
     }
 }

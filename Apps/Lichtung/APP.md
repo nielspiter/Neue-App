@@ -17,7 +17,7 @@ den aggressiven „Cleaner“-Apps mit Wochenabo misstrauen.
 | Gratis | Durchsicht und Megabyte-Anzeige unbegrenzt; Löschen bis 150 Bilder/Monat gratis (Annahme) |
 | Bereiche | siehe `SOLL.md` |
 
-| Aufbau | Grundstil „Saldo Karten“ (Azur #1677F2, Entwürfe Fassung 2); je Bildschirm Platz 1 laut `entwuerfe/abstimmung.md` und `BEGRUENDUNG.md`. Kern: `Theme.premium`, Leiste `.dock` mit „Durchgang“ in der Mitte, Bezahlseite `.calm`, Profil `.list` |
+| Aufbau | Grundstil „Kontoauszug“ (Tinte #27406F, IBM Plex Sans): jede Seite ist ein Auszug mit Punktlinien, doppelter Linie und Abrisskante. Eigene Menüleiste (`MenuRow`), eigene Bezahlseite (`StatementPaywall`), eigenes Zeichen (`SlipMark`, auch App-Symbol). Vom Kern: Kauf, Texte, Erinnerung |
 | Datenblatt | Nichts wird übertragen. Fotozugriff (voll oder begrenzt). Auf dem iPhone: Bilanz je Monat, Gratis-Zähler, Sprache, Erinnerung, Entscheidungen (behalten, gewählt, vorgemerkt), gelesene Screenshots (Art, Datum, erste Zeile), letzte Durchsicht mit Messwerten und Prüfsummen (Zwischenspeicher, nicht im Backup). „Groß ansehen“ lädt ein Original, das nur in iCloud liegt, auf dieses iPhone |
 
 Stand: 18.12.2026, erster echter Bau grün (34 Tests), Archiv für TestFlight gebaut; Upload wartet auf den App-Eintrag in App Store Connect. Soll-Konzept: `SOLL.md`.

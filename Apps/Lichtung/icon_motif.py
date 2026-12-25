@@ -1,47 +1,26 @@
-"""App-Symbol-Motiv FotoSaldo „Waage“ (Symbol-Runde 1, blinder Claude-Prüfer Platz 1 S2, mit seinen Verbesserungen):
-weißer Grund (make_icon mit #FFFFFF #F6F7F9), schwarzer Drehpunkt, kräftiger Azur-Balken; links ein großes Foto
-(schwer, unten), rechts drei kleine Screenshot-Kacheln in hellem Azur (leicht, oben) = Saldo aus Behalten und Weg.
-Vorläufig bis zur Astra-Abstimmung (Guthaben leer, 15.12.2026)."""
-import math
+"""App-Symbol-Motiv FotoSaldo „Auszug“ (25.12.2026, löst die Waage ab): derselbe Zettel wie in der Menüleiste und auf der
+Bezahlseite (`SlipMark`). Tintenblauer Grund (make_icon mit #314E86 #1D3158), weißer Auszug mit Abrisskante, ein Posten mit
+gepunkteter Linie, darunter die doppelt unterstrichene Summe."""
 
-AZ = (29, 124, 242, 255)
-AZ_LIGHT = (187, 215, 251, 255)
-INK = (11, 11, 15, 255)
-ANGLE = math.radians(-12)   # links tiefer (Bildschirm-Koordinaten, y nach unten)
-CX, CY = 512, 560          # Drehpunkt des Balkens
-
-
-def _rot(p):
-    x, y = p[0] - CX, p[1] - CY
-    # Drehung so, dass das linke Ende tiefer liegt (schweres Foto), rechts höher
-    c, s = math.cos(ANGLE), math.sin(ANGLE)
-    return (CX + x * c - y * s, CY + x * s + y * c)
-
-
-def _rounded(x, y, w, h, r, steps=8):
-    pts = []
-    for cx, cy, a0 in ((x + w - r, y + r, -90), (x + w - r, y + h - r, 0), (x + r, y + h - r, 90), (x + r, y + r, 180)):
-        for i in range(steps + 1):
-            a = math.radians(a0 + 90 * i / steps)
-            pts.append((cx + r * math.cos(a), cy + r * math.sin(a)))
-    return pts
-
-
-def _poly(d, pts, fill):
-    d.polygon([_rot(p) for p in pts], fill=fill)
+INK = (39, 64, 111, 255)
+POST = (163, 179, 209, 255)
 
 
 def draw(d, S, W):
-    # Drehpunkt
-    d.polygon([(512, 590), (412, 830), (612, 830)], fill=INK)
-    d.rounded_rectangle((352, 810, 672, 850), radius=20, fill=INK)
-    # Balken
-    _poly(d, _rounded(150, 524, 724, 72, 36), AZ)
-    # Foto links (schwer)
-    _poly(d, _rounded(170, 236, 300, 268, 48), AZ)
-    _poly(d, [(204, 470), (290, 370), (350, 430), (386, 394), (436, 470)], W)
-    d.ellipse([c - 26 for c in _rot((400, 300))] + [c + 26 for c in _rot((400, 300))], fill=W)
-    # drei kleine Screenshot-Kacheln rechts (leicht)
-    for i, (x, w) in enumerate(((640, 74), (726, 74), (683, 74))):
-        y = 430 if i < 2 else 338
-        _poly(d, _rounded(x, y, w, 84, 18), AZ_LIGHT)
+    left, right, top, bottom = 232, 792, 158, 872
+    # Auszug: oben gerundet, unten sechs Zähne
+    d.rounded_rectangle((left, top, right, top + 200), radius=44, fill=W)
+    step = (right - left) / 6
+    pts = [(left, top + 60), (right, top + 60), (right, bottom - 74)]
+    for i in range(6):
+        pts += [(right - (i + 0.5) * step, bottom), (right - (i + 1) * step, bottom - 74)]
+    d.polygon(pts, fill=W)
+    # Ein Posten: Name, gepunktete Linie, Betrag
+    d.rounded_rectangle((312, 284, 442, 326), radius=21, fill=POST)
+    for x in range(484, 580, 42):
+        d.ellipse((x, 296, x + 18, 314), fill=POST)
+    d.rounded_rectangle((612, 284, 712, 326), radius=21, fill=POST)
+    # Summe, doppelt unterstrichen
+    d.rounded_rectangle((312, 412, 712, 520), radius=26, fill=INK)
+    d.rectangle((312, 574, 712, 598), fill=INK)
+    d.rectangle((312, 628, 712, 652), fill=INK)

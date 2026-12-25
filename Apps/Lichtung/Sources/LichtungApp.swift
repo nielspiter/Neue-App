@@ -8,7 +8,6 @@ struct LichtungApp: App {
     @State private var store: LibraryStore
     /// Sprachauswahl im Profil: Der Wechsel zeichnet die ganze App neu, ohne Neustart.
     @AppStorage(LichtLanguage.key) private var language = ""
-    @AppStorage(IntroStage.key) private var stage = IntroStage.questions
     @State private var generation = 0
     private let notifications: NotificationOpener
 
@@ -22,21 +21,7 @@ struct LichtungApp: App {
 
     var body: some Scene {
         WindowGroup {
-            Group {
-                if stage == IntroStage.questions {
-                    IntroView { withAnimation(.easeInOut) { stage = IntroStage.access } }
-                } else {
-                    CoreRoot(
-                        questions: AppRecipe.questions,
-                        finishTitle: T("access.continue"),
-                        onAnswers: { _ in },
-                        plan: { _, next in
-                            AccessView(onContinue: next)
-                        },
-                        main: { RootView() }
-                    )
-                }
-            }
+            AppRoot()
             .environment(core)
             .environment(store)
             .environment(\.theme, AppRecipe.theme)

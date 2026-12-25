@@ -18,6 +18,23 @@ struct Ledger: Codable, Equatable {
     /// Erster Monat mit Löschung ("2026-09").
     var firstMonth: String? { months.filter { $0.value.freed > 0 }.keys.min() }
 
+    /// Ein Monat mit Löschungen, für die Liste auf dem aufgeräumten Start.
+    struct Past: Identifiable, Equatable {
+        let date: Date
+        let freed: Int64
+        let isEstimate: Bool
+        var id: Date { date }
+    }
+
+    /// Die letzten Monate mit Löschungen, ältester zuerst (höchstens `count`).
+    func past(_ count: Int) -> [Past] {
+        let keys = months.filter { $0.value.freed > 0 }.keys.sorted().suffix(count)
+        return keys.compactMap { key -> Past? in
+            guard let date = Self.date(ofMonth: key), let month = months[key] else { return nil }
+            return Past(date: date, freed: month.freed, isEstimate: month.estimated == true)
+        }
+    }
+
     func month(_ date: Date, calendar: Calendar = .current) -> Month {
         months[FreeAllowance.monthKey(date, calendar: calendar)] ?? Month()
     }

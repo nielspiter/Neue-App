@@ -59,8 +59,10 @@ struct MediaViewer: View {
     }
 
     @ViewBuilder private func demoContent(_ demo: DemoLook) -> some View {
-        if demo.head.isEmpty, let photo = DemoThumb.photo(demo.palette) {
+        if demo.head.isEmpty, demo.flaw == nil, let photo = DemoThumb.photo(demo.palette) {
             ZoomableImage(image: photo).ignoresSafeArea()
+        } else if demo.head.isEmpty {
+            DemoThumb(look: demo).aspectRatio(4 / 3, contentMode: .fit)
         } else {
             DemoThumb(look: demo).aspectRatio(1179 / 2556, contentMode: .fit).padding(.top, 64)
         }

@@ -11,14 +11,17 @@ enum DemoLibrary {
         Calendar.current.date(from: DateComponents(year: y, month: m, day: d, hour: h, minute: min, second: s)) ?? .now
     }
 
+    /// Uhrzeit der Statusleiste auf den Bildschirmfotos, damit „Stand“ und „Auszug“ dazu passen.
+    static func clock(_ day: Date = .now) -> Date { Calendar.current.date(bySettingHour: 9, minute: 41, second: 0, of: day) ?? day }
+
     private static func shot(_ id: String, _ kb: Int64, _ date: Date, head: String) -> LibItem {
         LibItem(id: id, bytes: kb * 1000, date: date, isVideo: false, duration: 0, pixelWidth: 1179, pixelHeight: 2556,
                 isScreenshot: true, demo: DemoLook(head: head, tone: 0.8))
     }
 
-    private static func photo(_ id: String, _ bytes: Int64, _ date: Date, tone: Double) -> LibItem {
+    private static func photo(_ id: String, _ bytes: Int64, _ date: Date, tone: Double, flaw: ShotReason? = nil) -> LibItem {
         LibItem(id: id, bytes: bytes, date: date, isVideo: false, duration: 0, pixelWidth: 4032, pixelHeight: 3024,
-                demo: DemoLook(head: "", tone: tone, palette: palette(for: id)))
+                demo: DemoLook(head: "", tone: tone, palette: palette(for: id), flaw: flaw))
     }
 
     /// Feste Farbwelt je Motiv (Serie, Kopien-Gruppe) bzw. je Bild im Durchgang; ohne `hashValue`, damit sie bei jedem Start gleich ist.
@@ -63,33 +66,29 @@ enum DemoLibrary {
                                dateFromText: f.dateFromText, confidence: f.confidence, headline: e.title, readDate: f.readDate)
         }
 
-        // 41 Serien, zusammen ca. 1,48 GB, die erste ist „Seeufer, 12. Okt.“ mit 7 Bildern.
+        // 41 Serien, zusammen ca. 1 GB zu löschen. Die größte (12. Okt., 7 Bilder) zeigt jeden Grund so, wie er im Bild zu sehen ist:
+        // Nichts behauptet „Augen zu“, wo offene Augen zu sehen sind.
         var series: [PhotoSeries] = []
-        let seeufer: [ShotMetrics] = [
-            ShotMetrics(sharpness: 410, faceQuality: 0.41, eyesOpen: 1, faces: 1, brightness: 0.5),
-            ShotMetrics(sharpness: 820, faceQuality: 0.48, eyesOpen: 0, faces: 1, brightness: 0.5),
-            ShotMetrics(sharpness: 1260, faceQuality: 0.71, eyesOpen: 1, faces: 1, brightness: 0.52),
-            ShotMetrics(sharpness: 300, faceQuality: 0.35, eyesOpen: 1, faces: 1, brightness: 0.47),
-            ShotMetrics(sharpness: 1180, faceQuality: 0.66, eyesOpen: 1, faces: 1, brightness: 0.5),
-            ShotMetrics(sharpness: 990, faceQuality: 0.52, eyesOpen: 0, faces: 1, brightness: 0.49),
-            ShotMetrics(sharpness: 520, faceQuality: 0.44, eyesOpen: 1, faces: 1, brightness: 0.5),
-        ]
+        func shotMetrics(_ sharpness: Double, _ brightness: Double) -> ShotMetrics {
+            ShotMetrics(sharpness: sharpness, faceQuality: nil, eyesOpen: 0, faces: 0, brightness: brightness)
+        }
+        let seeufer = [shotMetrics(410, 0.5), shotMetrics(820, 0.08), shotMetrics(1260, 0.52), shotMetrics(300, 0.47),
+                       shotMetrics(1180, 0.5), shotMetrics(990, 0.95), shotMetrics(1100, 0.5)]
         func makeSeries(_ id: String, _ start: Date, _ metrics: [ShotMetrics], _ each: Int64) -> PhotoSeries {
-            let members = metrics.enumerated().map { i, m in
-                SeriesMember(item: photo("\(id)-\(i)", each + Int64(i) * 37_000, start.addingTimeInterval(Double(i) * 1.5),
-                                         tone: 0.35 + Double(i % 3) * 0.08), metrics: m)
-            }
             let best = SeriesGrouping.best(metrics)
+            let members = metrics.enumerated().map { i, m -> SeriesMember in
+                let reason = SeriesGrouping.rejectReason(m, best: metrics[best.index])
+                let isFlawed = i != best.index && [ShotReason.blurry, .tooDark, .tooBright].contains(reason)
+                return SeriesMember(item: photo("\(id)-\(i)", each + Int64(i) * 37_000, start.addingTimeInterval(Double(i) * 1.5),
+                                                tone: 0.35 + Double(i % 3) * 0.08, flaw: isFlawed ? reason : nil), metrics: m)
+            }
             return PhotoSeries.make(id: id, members: members)
                 ?? PhotoSeries(id: id, members: members, keepIndex: best.index, keepReasons: best.reasons)
         }
-        series.append(makeSeries("demo-ser-0", date(year, 10, 12, 16, 4), seeufer, 3_400_000))
+        series.append(makeSeries("demo-ser-0", date(year, 10, 12, 16, 4), seeufer, 8_000_000))
         for k in 1..<41 {
             let count = 2 + (k % 4)
-            let metrics = (0..<count).map { i in
-                ShotMetrics(sharpness: Double(400 + ((i * 37 + k * 11) % 9) * 110), faceQuality: k % 3 == 0 ? nil : 0.5,
-                            eyesOpen: 1, faces: k % 3 == 0 ? 0 : 1, brightness: 0.5)
-            }
+            let metrics = (0..<count).map { i in shotMetrics(Double(400 + ((i * 37 + k * 11) % 9) * 110), 0.5) }
             let m = 1 + (k % 11)
             series.append(makeSeries("demo-ser-\(k)", date(year, m, 1 + (k % 27), 10 + (k % 8), k % 60), metrics, 10_000_000))
         }
@@ -144,7 +143,7 @@ enum DemoLibrary {
         r.scannedCount = 8_412
         r.scannedBytes = 38_000_000_000
         r.scannedIsEstimate = true
-        r.scannedAt = now
+        r.scannedAt = clock(now)
         return r
     }
 
@@ -156,7 +155,7 @@ enum DemoLibrary {
         r.scannedCount = 1_204
         r.scannedBytes = 3_900_000_000
         r.scannedIsEstimate = true
-        r.scannedAt = now
+        r.scannedAt = clock(now)
         return r
     }
 
@@ -169,24 +168,15 @@ enum DemoLibrary {
         var l = Ledger()
         let cal = Calendar.current
         let year = cal.component(.year, from: now)
-        l.record(bytes: 1_600_000_000, count: 210, area: .series, now: date(year, 9, 20))
-        l.record(bytes: 1_400_000_000, count: 160, area: .duplicates, now: date(year, 10, 11))
-        l.record(bytes: 1_200_000_000, count: 3, area: .videos, now: date(year, 11, 2))
-        l.record(bytes: 38_000_000, count: 12, area: .expired, now: now)
-        l.record(bytes: 980_000_000, count: 118, area: .series, now: now)
-        l.record(bytes: 890_000_000, count: 2, area: .videos, now: now)
+        l.record(bytes: 2_200_000_000, count: 148, area: .series, now: date(year, 9, 20))
+        l.record(bytes: 1_900_000_000, count: 142, area: .duplicates, now: date(year, 10, 11))
+        l.record(bytes: 1_720_000_000, count: 4, area: .videos, now: date(year, 11, 2))
+        // Laufender Monat: 38 Bilder, so viele wie auch im Gratis-Zähler stehen.
+        l.record(bytes: 24_000_000, count: 12, area: .expired, now: now)
+        l.record(bytes: 256_000_000, count: 26, area: .series, now: now)
         return l
     }
 
-    /// Beispiel-Löschung für das Bildschirmfoto der Bilanz (`-shotBalance YES`).
-    static func deletion(remaining: ByteSum) -> DeletionResult {
-        DeletionResult(bytes: 1_908_000_000, count: 132, area: nil, date: .now, lines: [
-            DeletionLine(title: T("balance.line.count", AreaKind.series.title, 118), bytes: 980_000_000),
-            DeletionLine(title: T("balance.line.count", T("balance.line.videos"), 2), bytes: 890_000_000),
-            DeletionLine(title: T("demo.concert"), bytes: 5_100_000),
-            DeletionLine(title: T("demo.boarding"), bytes: 4_200_000),
-            DeletionLine(title: T("demo.parcel"), bytes: 3_100_000),
-            DeletionLine(title: T("balance.line.count", AreaKind.expired.title, 9), bytes: 25_600_000),
-        ], remaining: remaining)
-    }
+    /// Was auf dem Bildschirmfoto der Bilanz (`-shotBalance YES`) gelöscht wurde: alles sicher Abgelaufene und die Serien-Vorschläge.
+    static func deleted(_ r: LibraryReport) -> [LibItem] { r.proposal(.expired) + r.proposal(.series) }
 }

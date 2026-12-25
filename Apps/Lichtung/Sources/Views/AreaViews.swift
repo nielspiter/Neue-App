@@ -15,21 +15,23 @@ struct VideosView: View {
 
     var body: some View {
         let videos = self.videos
-        StatementPage(title: T("videos.title"), pinned: videos.isEmpty ? nil : AnyView(SelectionTotal(items: chosen, note: T("videos.original"))),
-                      foot: videos.isEmpty ? nil : AnyView(button)) {
+        StatementPage(title: T("videos.title"), foot: videos.isEmpty ? nil : AnyView(foot)) {
             if videos.isEmpty {
                 Text(T("videos.empty")).textRole(.body).foregroundStyle(LStyle.mute).padding(.vertical, 16)
             } else {
-                Text(T("videos.count", videos.count) + " · " + Fmt.size(videos)).textRole(.note).foregroundStyle(LStyle.mute).padding(.bottom, 8)
+                Text(TCount("videos.count", videos.count) + " · " + Fmt.size(videos) + "\n" + T("gesture.hint")).textRole(.note).foregroundStyle(LStyle.mute)
+                    .fixedSize(horizontal: false, vertical: true).padding(.bottom, 8)
                 ForEach(videos) { video in row(video) }
+                Text(T("videos.original")).textRole(.note).foregroundStyle(LStyle.mute).padding(.top, 14)
                 if videos.contains(where: \.isEstimate) { Text(T("videos.icloud")).textRole(.note).foregroundStyle(LStyle.mute).padding(.top, 6) }
+                AfterNote()
             }
         }
         .mediaViewer($viewing)
     }
 
-    private var button: some View {
-        DeleteButton(count: chosen.count, busy: busy) {
+    private var foot: some View {
+        DeleteFoot(items: chosen, busy: busy) {
             busy = true
             Task {
                 let ok = await deleteItems(chosen, area: .videos, store: store, core: core)
@@ -41,37 +43,26 @@ struct VideosView: View {
 
     private func row(_ video: LibItem) -> some View {
         let on = selected.contains(video.id)
-        return HStack(spacing: 10) {
-            Button { viewing = video } label: {
-                AssetThumb(item: video)
-                    .frame(width: 72, height: 54)
-                    .clipShape(RoundedRectangle(cornerRadius: LStyle.thumbRadius, style: .continuous))
-                    .overlay {
-                        Image(systemName: "play.fill").font(.system(size: 12)).foregroundStyle(.white)
-                            .frame(width: 28, height: 28).background(Circle().fill(Color.black.opacity(0.45)))
-                    }
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(T("viewer.play"))
-            .accessibilityIdentifier("video.play")
-            Button {
-                if on { selected.remove(video.id) } else { selected.insert(video.id) }
-            } label: {
-                HStack(spacing: 10) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        LedgerRow(title: VideoText.title(video), value: Fmt.size(video), note: VideoText.detail(video), minHeight: 0)
-                        LengthBar(fraction: Double(video.bytes) / Double(maxBytes), color: on ? LStyle.ac : LStyle.mute.opacity(0.45), height: 4)
-                    }
-                    CheckBox(on: on)
+        return HStack(spacing: 12) {
+            AssetThumb(item: video)
+                .frame(width: 76, height: 57)
+                .lEdge(radius: LStyle.thumbRadius)
+                // Die Länge steht auf dem Bild, wie in der Fotos-App; ein Abspielzeichen verspräche, dass Antippen abspielt.
+                .overlay(alignment: .bottomTrailing) {
+                    Text(ByteFormat.duration(video.duration)).font(.custom(LType.strong, fixedSize: 11)).foregroundStyle(Color.white)
+                        .padding(.horizontal, 5).padding(.vertical, 2)
+                        .background(RoundedRectangle(cornerRadius: 4, style: .continuous).fill(Color.black.opacity(0.6)))
+                        .padding(4)
                 }
-                .contentShape(Rectangle())
+            VStack(alignment: .leading, spacing: 5) {
+                LedgerRow(title: VideoText.title(video), value: Fmt.size(video), note: VideoText.detail(video), minHeight: 0)
+                LengthBar(fraction: Double(video.bytes) / Double(maxBytes), color: on ? LStyle.ac : LStyle.past, height: 3)
             }
-            .buttonStyle(.plain)
-            .accessibilityElement(children: .combine)
-            .accessibilityAddTraits(on ? .isSelected : [])
+            CheckBox(on: on)
         }
-        .padding(.vertical, 5)
+        .padding(.vertical, 6)
+        .pick(on: on, tap: { if on { selected.remove(video.id) } else { selected.insert(video.id) } }, hold: { viewing = video })
+        .accessibilityIdentifier("video.play")
     }
 }
 
@@ -84,50 +75,57 @@ enum VideoText {
     }
 
     static func detail(_ video: LibItem) -> String {
-        var parts = [ByteFormat.duration(video.duration), video.qualityLabel]
+        var parts = [video.qualityLabel]
         if let d = video.date { parts.append(Fmt.dayMonth(d)) }
         return parts.joined(separator: " · ")
     }
 }
 
-/// Exakt gleiche Bilder: das älteste (oder der Favorit) bleibt, die Kopien können weg.
+/// Exakt gleiche Bilder: das älteste (oder der Favorit) bleibt, die Kopien sind vorgewählt. Antippen nimmt eine Kopie heraus.
 struct DuplicatesView: View {
     @Environment(LibraryStore.self) private var store
     @Environment(CoreServices.self) private var core
     @State private var busy = false
     @State private var viewing: LibItem?
+    /// Kopien, die doch bleiben sollen.
+    @State private var spared: Set<String> = []
 
     private var groups: [DuplicateGroup] { store.report?.duplicates ?? [] }
-    private var extras: [LibItem] { groups.flatMap(\.extras) }
 
     var body: some View {
-        let groups = self.groups, extras = self.extras
-        StatementPage(title: AreaKind.duplicates.title,
-                      pinned: groups.isEmpty ? nil : AnyView(SelectionTotal(items: extras, title: T("total.away", extras.count), note: T("dups.bar"))),
-                      foot: groups.isEmpty ? nil : AnyView(button)) {
+        let groups = self.groups
+        let away = groups.flatMap(\.extras).filter { !spared.contains($0.id) }
+        StatementPage(title: AreaKind.duplicates.title, foot: groups.isEmpty ? nil : AnyView(foot(away))) {
             if groups.isEmpty {
                 Text(T("dups.empty")).textRole(.body).foregroundStyle(LStyle.mute).padding(.vertical, 16)
             } else {
-                Text(T("viewer.hint.thumb")).textRole(.note).foregroundStyle(LStyle.mute)
-                LazyVStack(alignment: .leading, spacing: 12) {
-                    ForEach(groups) { g in
-                        VStack(alignment: .leading, spacing: 0) {
-                            LedgerRow(title: T("dups.same", g.items.count), value: Fmt.size(g.extras), minHeight: 40)
-                            PhotoStrip(items: g.items, keep: 0) { viewing = $0 }
-                        }
-                    }
+                Text(T("dups.top") + "\n" + T("gesture.hint")).textRole(.note).foregroundStyle(LStyle.mute).fixedSize(horizontal: false, vertical: true)
+                LazyVStack(alignment: .leading, spacing: 14) {
+                    ForEach(groups) { group($0) }
                 }
-                .padding(.top, 4)
+                .padding(.top, 6)
+                AfterNote()
             }
         }
         .mediaViewer($viewing)
     }
 
-    private var button: some View {
-        DeleteButton(count: extras.count, busy: busy) {
+    private func group(_ g: DuplicateGroup) -> some View {
+        let away = g.extras.filter { !spared.contains($0.id) }
+        return VStack(alignment: .leading, spacing: 0) {
+            LedgerRow(title: T("dups.same", g.items.count), value: away.isEmpty ? ByteFormat.zero() : Fmt.size(away), minHeight: 40)
+            PhotoStrip(items: g.items, keep: 0, spared: spared, onPick: { item in
+                guard g.extras.contains(where: { $0.id == item.id }) else { return }
+                if spared.contains(item.id) { spared.remove(item.id) } else { spared.insert(item.id) }
+            }, onOpen: { viewing = $0 })
+        }
+    }
+
+    private func foot(_ away: [LibItem]) -> some View {
+        DeleteFoot(items: away, title: T("total.away", away.count), busy: busy) {
             busy = true
             Task {
-                _ = await deleteItems(extras, area: .duplicates, store: store, core: core)
+                _ = await deleteItems(away, area: .duplicates, store: store, core: core)
                 busy = false
             }
         }
@@ -142,7 +140,6 @@ struct OldScreenshotsView: View {
     @State private var selected: Set<String> = []
     @State private var busy = false
     @State private var viewing: LibItem?
-    @State private var showsInfo = false
 
     private var shots: [LibItem] { store.report?.oldScreenshots ?? [] }
     private var unread: Set<String> { store.report?.unread ?? [] }
@@ -159,9 +156,8 @@ struct OldScreenshotsView: View {
         .frame(minHeight: 44)
 
         StatementPage(title: AreaKind.oldScreenshots.title,
-                      pinned: shots.isEmpty ? nil : AnyView(SelectionTotal(items: chosen, note: T("total.undo")) { showsInfo = true }),
-                      foot: shots.isEmpty ? nil : AnyView(button)) {
-            Text(T("old.detail", shots.count)).textRole(.note).foregroundStyle(LStyle.mute).fixedSize(horizontal: false, vertical: true)
+                      foot: shots.isEmpty ? nil : AnyView(foot)) {
+            Text(TCount("old.detail", shots.count)).textRole(.note).foregroundStyle(LStyle.mute).fixedSize(horizontal: false, vertical: true)
             if !unread.isEmpty { unreadNote(unread.count).padding(.top, 10) }
             // Unter dem Text statt neben dem Titel: So bleibt „Alte Screenshots“ einzeilig.
             if !read.isEmpty { toggleAll }
@@ -169,17 +165,13 @@ struct OldScreenshotsView: View {
                 ForEach(shots) { shot in cell(shot, isUnread: unread.contains(shot.id)) }
             }
             .padding(.top, read.isEmpty ? 12 : 2)
+            if !shots.isEmpty { AfterNote() }
         }
         .mediaViewer($viewing)
-        .alert(T("expired.hint.short"), isPresented: $showsInfo) {
-            Button(T("action.ok"), role: .cancel) {}
-        } message: {
-            Text(T("expired.hint"))
-        }
     }
 
-    private var button: some View {
-        DeleteButton(count: chosen.count, busy: busy) {
+    private var foot: some View {
+        DeleteFoot(items: chosen, busy: busy) {
             busy = true
             Task {
                 let ok = await deleteItems(chosen, area: .oldScreenshots, store: store, core: core)
@@ -215,7 +207,7 @@ struct OldScreenshotsView: View {
         return AssetThumb(item: shot)
             .frame(height: 120)
             .lEdge(on ? LStyle.ac : LStyle.line, radius: LStyle.thumbRadius, width: on ? 2 : 1)
-            .overlay(alignment: .topTrailing) { CheckBox(on: on).background(Circle().fill(LStyle.card.opacity(0.8))).padding(5) }
+            .overlay(alignment: .topTrailing) { CheckBox(on: on).padding(5) }
             .overlay(alignment: .bottom) {
                 if isUnread {
                     Text(T("old.badge")).lFont(.mono(11, .semibold)).lineLimit(1).minimumScaleFactor(0.6)
@@ -225,7 +217,7 @@ struct OldScreenshotsView: View {
             }
             .contentShape(Rectangle())
             .onTapGesture(perform: toggle)
-            .onLongPressGesture { viewing = shot }
+            .onLongPressGesture(minimumDuration: 0.35) { viewing = shot }
             .accessibilityElement(children: .ignore)
             .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
             .accessibilityLabel([shot.date.map(Fmt.dayMonthShort) ?? T("old.item"), isUnread ? T("old.badge") : nil].compactMap { $0 }.joined(separator: ", "))

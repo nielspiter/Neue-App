@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// Grundstil „Saldo“ (Projektstandard Design 14.12.2026 23:25): weiße Auszüge auf kühlem Hellgrau (`Statement.swift`), IBM Plex Sans, große Zahlen leicht, eine Akzentfarbe Azur.
+/// Grundstil „Saldo“ (Projektstandard Design 14.12.2026 23:25): weiße Auszüge auf kühlem Hellgrau (`Statement.swift`), IBM Plex Sans, große Zahlen leicht, eine Farbe: Tinte.
 /// Alle Werte stehen nur hier, damit sich der Stil an einer Stelle tauschen lässt.
 enum LStyle {
     // MARK: Farben (hell / dunkel)
@@ -15,53 +15,53 @@ enum LStyle {
         })
     }
 
-    /// Grund: kühles Hellgrau / Schwarz. Genau die Systemfarbe, die auch der Kern hinter Fragebogen, Bezahlseite und „Ich“ legt,
-    /// damit alle Seiten nebeneinander denselben Grund haben (Nachprüfung 22.12.2026, Gestaltung 5).
-    static let bg = Color(uiColor: .systemGroupedBackground)
+    /// Grund unter dem Auszug: kühles Hellgrau / fast Schwarz
+    static let bg = dynamic(0xEDEFF3, 0x0C0D10)
+    /// Papier des Auszugs
+    static let card = dynamic(0xFFFFFF, 0x191B21)
     /// Text
-    static let fg = dynamic(0x0B0B0F, 0xF4F5F7)
+    static let fg = dynamic(0x14171F, 0xF1F2F5)
     /// Nebentext (≥ 4,5:1 auf `bg` und `card`)
-    static let mute = dynamic(0x5F6672, 0x9CA3AF)
-    /// Akzent Azur (einzige Markenfarbe), eine Stufe dunkler als im Stilregister (#1D7CF2), damit blaue Schrift auf Weiß und weiße
-    /// Schrift auf Blau 4,5 : 1 erreichen (Nachprüfung 22.12.2026, Fehler 4.8). Überall derselbe Ton: Text, Knöpfe, Balken.
-    static let ac = dynamic(0x1069DB, 0x4C9AFF)
-    /// Fläche gefüllter Knöpfe, auch im Dunkeln kräftig genug für weiße Schrift
-    static let acFill = dynamic(0x1069DB, 0x1470E6)
-    /// Helle Tönung des Akzents (Chips, Hinweisflächen)
-    static let ac2 = dynamic(0xEAF3FE, 0x152437)
-    static let card = Color(uiColor: .secondarySystemGroupedBackground)
-    static let line = dynamic(0xECEDF0, 0x2A2C33)
+    static let mute = dynamic(0x5C6472, 0x9BA3B1)
+    /// Tinte, die einzige Markenfarbe (25.12.2026, vorher Azur: das war zu nah am Systemblau). Überall derselbe Ton: Text, Knöpfe, Balken.
+    static let ac = dynamic(0x27406F, 0xA9BEEA)
+    /// Fläche gefüllter Knöpfe und die Schrift darauf
+    static let acFill = ac
+    static let onFill = dynamic(0xFFFFFF, 0x10182B)
+    /// Helle Tönung der Tinte (Hinweisflächen)
+    static let ac2 = dynamic(0xE8ECF4, 0x232A3A)
+    static let line = dynamic(0xE3E6EC, 0x2A2C33)
     /// Neutrale Fläche für Bildplatzhalter und Balken-Grund
-    static let tint = dynamic(0xE6E8EC, 0x23252B)
+    static let tint = dynamic(0xDFE3EA, 0x2B2E37)
 
-    static let radius: CGFloat = 20
+    static let radius: CGFloat = 10
     static let smallRadius: CGFloat = 12
     /// Kleine Vorschaubilder in Zeilen
     static let thumbRadius: CGFloat = 8
     static let gutter: CGFloat = 20
 
     /// Unterzeile zur großen Zahl
-    static let sub = dynamic(0x5B6673, 0xA7B0BC)
+    static let sub = dynamic(0x56606F, 0xA9B1BF)
     /// Rand heller Knöpfe
-    static let edge = dynamic(0xD6DEE6, 0x3A3D46)
+    static let edge = dynamic(0xC9CFDA, 0x3A3E49)
 
     /// Akzent als Schrift
     static let link = ac
     /// Nur für „Alle Daten löschen“
     static let danger = dynamic(0xC62828, 0xFF6B60)
     /// Punkte der Führungslinie und Pfeile
-    static let leader = dynamic(0xBCC4CE, 0x4A4E59)
+    static let leader = dynamic(0xAEB6C4, 0x50555F)
     static let chevron = dynamic(0x9AA3AF, 0x6B7280)
     /// Kopf jeder Seite: Abstand zum sicheren Bereich
-    static let titleTop: CGFloat = 4
+    static let titleTop: CGFloat = 12
 
     /// Stufen des einen Akzents, kräftig nach hell. Der größte Posten ist der kräftigste, im Balken wie in den Zeilen.
     static func step(_ index: Int) -> Color {
         switch index {
         case 0: return ac
-        case 1: return dynamic(0x5BA3F7, 0x3A78C4)
-        case 2: return dynamic(0x9CC8FA, 0x2C5B94)
-        default: return dynamic(0xCBE1FC, 0x24446B)
+        case 1: return dynamic(0x6880AE, 0x7188B8)
+        case 2: return dynamic(0xA3B3D1, 0x4A5F8C)
+        default: return dynamic(0xD3DBEA, 0x303E5E)
         }
     }
     /// Ruhige Stufe für frühere Monate
@@ -157,7 +157,8 @@ struct LengthBar: View {
 
 /// Knopf in Pillenform: gefüllt im Akzent (Haupthandlung) oder weiß mit feinem Rand.
 struct LButtonStyle: ButtonStyle {
-    enum Kind { case filled, outline }
+    /// `danger` = heller Knopf mit roter Schrift (löscht etwas Eigenes)
+    enum Kind { case filled, outline, danger }
     var kind: Kind = .filled
 
     func makeBody(configuration: Configuration) -> some View {
@@ -172,9 +173,9 @@ private struct LButtonBody: View {
     @Environment(\.isEnabled) private var isEnabled
 
     var body: some View {
-        let fill: Color = !isEnabled && kind != .outline ? LStyle.tint
-            : kind == .filled ? LStyle.acFill : LStyle.card
-        let text: Color = !isEnabled ? LStyle.mute : kind == .outline ? LStyle.fg : Color.white
+        let isLight = kind != .filled
+        let fill: Color = isLight ? LStyle.card : (isEnabled ? LStyle.acFill : LStyle.tint)
+        let text: Color = !isEnabled ? LStyle.mute : (kind == .danger ? LStyle.danger : (isLight ? LStyle.fg : LStyle.onFill))
         configuration.label
             .textRole(.bodyStrong)
             // Bei sehr großer Schrift wird eher verkleinert als abgeschnitten.
@@ -182,10 +183,10 @@ private struct LButtonBody: View {
             .dynamicTypeSize(...DynamicTypeSize.accessibility3)
             .padding(.horizontal, 22)
             .padding(.vertical, 4)
-            .frame(minHeight: 54)
+            .frame(minHeight: 52)
             .foregroundStyle(text)
             .background(Capsule().fill(fill))
-            .overlay(Capsule().strokeBorder(kind == .outline ? LStyle.edge : Color.clear, lineWidth: 1))
+            .overlay(Capsule().strokeBorder(isLight ? LStyle.edge : Color.clear, lineWidth: 1))
             .opacity(configuration.isPressed ? 0.75 : 1)
             .contentShape(Capsule())
     }
@@ -197,10 +198,10 @@ struct CheckBox: View {
 
     var body: some View {
         ZStack {
-            Circle().fill(on ? LStyle.acFill : Color.clear)
+            Circle().fill(on ? LStyle.acFill : LStyle.card)
             Circle().strokeBorder(on ? LStyle.acFill : LStyle.mute.opacity(0.6), lineWidth: 1.5)
             if on {
-                Image(systemName: "checkmark").font(.system(size: 11, weight: .bold)).foregroundStyle(Color.white)
+                Image(systemName: "checkmark").font(.system(size: 11, weight: .bold)).foregroundStyle(LStyle.onFill)
             }
         }
         .frame(width: 22, height: 22)
