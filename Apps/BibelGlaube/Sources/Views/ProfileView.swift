@@ -340,7 +340,7 @@ private struct BookCell: View {
     }
 }
 
-/// „Markierungen und Notizen“: die Bibel mit einem Reiter an jeder markierten Stelle, Suche über alles, darunter die Verse selbst in ihrer Farbe, nach Bibelbuch geordnet (oder nach Datum,
+/// „Markierungen und Notizen“: Suche über alles, darunter die Verse selbst in ihrer Farbe, nach Bibelbuch geordnet (oder nach Datum,
 /// nach Farbe), dann die Lesezeichen.
 private struct MarksPage: View {
     @Environment(AppNav.self) private var nav
@@ -358,13 +358,6 @@ private struct MarksPage: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                if trimmedQuery.isEmpty && !typeSize.isAccessibilitySize {
-                    // Rechts angeschnitten wie auf „Ich“, etwas kleiner, damit die Verse mit im ersten Bild stehen.
-                    TabbedBook(tabs: BibleTab.make(marks))
-                        .padding(.leading, 40)
-                        .padding(.trailing, -34)
-                        .padding(.top, -6)
-                }
                 searchField.padding(.top, 8)
                 Color.clear.frame(height: 6)
                 if trimmedQuery.isEmpty {

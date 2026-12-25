@@ -419,3 +419,4 @@
 "book.3JN" = "3 Johannes";
 "book.JUD" = "Judas";
 "book.REV" = "Openbaring";
+"today.parts" = "Dag %1$d van %2$d, %3$d van %4$d hoofdstukken gelezen";

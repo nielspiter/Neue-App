@@ -155,11 +155,15 @@ struct PlusPage: View {
         headline.padding(.top, 12)
         sentence(T("plus.unlimited")).dynamicTypeSize(...DynamicTypeSize.accessibility1).padding(.top, 10)
         offerRows.dynamicTypeSize(...DynamicTypeSize.accessibility1).padding(.top, 18)
-        sentence(T("plus.sub")).padding(.top, 20)
-        finePrint.padding(.top, 20)
-        planList.padding(.top, 24)
-        facts.padding(.top, 20)
-        links
+        // Auch hier begrenzt: Sonst wären Nebensätze größer als der Titel.
+        Group {
+            sentence(T("plus.sub")).padding(.top, 20)
+            finePrint.padding(.top, 16)
+            planList.padding(.top, 24)
+            facts.padding(.top, 20)
+            links
+        }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
     private var headline: some View {
@@ -212,6 +216,11 @@ struct PlusPage: View {
     /// Abstände vor den drei Namen: So steht jeder mittig unter dem Ende seines Bändchens (71, 177 und 268 von 393 pt im Bild).
     private static let nameGaps: [CGFloat] = [27, 18, 3]
 
+    /// So groß, dass auch das längste Wort („Pocieszenie“) ungetrennt unter sein Bändchen passt.
+    private var nameSize: CGFloat {
+        planLines.lines.map { WordFit.size($0.plan.title, wanted: 16, weight: .semibold, room: 87 * UIScreen.main.bounds.width / 393) }.min() ?? 16
+    }
+
     /// Bild über die volle Breite, unter dem Auslauf jedes Bändchens der Name seines Plans.
     private var planBook: some View {
         let scale = UIScreen.main.bounds.width / 393
@@ -221,7 +230,7 @@ struct PlusPage: View {
                 ForEach(Array(planLines.lines.enumerated()), id: \.element) { index, line in
                     // „in 7 Tagen“ bleibt zusammen, nicht „Trost in 7 / Tagen“.
                     Text(AppRecipe.keepLastWordsTogether(line.plan.title))
-                        .font(.callout.weight(.semibold))
+                        .font(.system(size: nameSize, weight: .semibold))
                         .foregroundStyle(Palette.ink)
                         .multilineTextAlignment(.center)
                         .lineLimit(3)

@@ -419,3 +419,4 @@
 "book.3JN" = "3 João";
 "book.JUD" = "Judas";
 "book.REV" = "Apocalipse";
+"today.parts" = "Dia %1$d de %2$d, capítulos lidos: %3$d de %4$d";

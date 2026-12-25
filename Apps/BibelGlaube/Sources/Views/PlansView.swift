@@ -239,6 +239,7 @@ struct PlansView: View {
                 ViewThatFits(in: .horizontal) {
                     Text(text).lineLimit(1)
                     Text(text).font(.callout).tracking(-0.2).lineLimit(1)
+                    Text(text).font(.subheadline).tracking(-0.3).lineLimit(1)
                     Text(text).fixedSize(horizontal: false, vertical: true)
                 }
                     .fontWeight(row.isNext ? .semibold : .regular)
@@ -718,8 +719,10 @@ struct DayDoneView: View {
                 .frame(maxWidth: .infinity)
                 .padding(.top, 4)
         } else if chapters.count == 5, chapters.allSatisfy({ $0.book == "PSA" }) {
-            RisingScene(name: BookImage.scene("geschafft"), size: CGSize(width: 393, height: 480), width: width, room: room, lift: 25)
+            RisingScene(name: BookImage.scene("geschafft"), size: CGSize(width: 393, height: 480), width: width, room: room, lift: 14)
                 .padding(.horizontal, -24)
+                // Unten läuft das Bild weiß aus; dort ist Platz, oben fehlte sonst die Spitze des mittleren Blatts.
+                .padding(.bottom, -11)
         } else {
             BookPicture(leaves: BookLeaf.day(chapters, now: nil) { _ in true })
                 .frame(maxHeight: max(240, min(room, 380)))
@@ -863,6 +866,8 @@ struct DayDoneView: View {
             .overlay(alignment: .top) { Rectangle().fill(Palette.line).frame(height: 1) }
             // Beginnt unter dem festen Fuß, sonst stünden dort zwei Linien dicht übereinander.
             .padding(.top, 14)
+            // Ein leises Angebot, nie größer als „Tag geschafft“.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         }
     }
 }
