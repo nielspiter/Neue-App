@@ -329,14 +329,18 @@ struct PlusView: View {
     private func benefits(spacing: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: spacing) {
             if scrollsAll {
-                ForEach(advantages, id: \.self) { largeCheck($0) }
+                // „Zusammenfassung“ passt so ungeteilt in die Zeile, und alle Zeilen bleiben gleich groß.
+                ForEach(advantages, id: \.self) { largeCheck($0) }.dynamicTypeSize(...DynamicTypeSize.accessibility3)
             } else {
                 // Alle Zeilen gleich groß: Passt eine nicht, werden alle etwas kleiner.
                 ViewThatFits(in: .horizontal) {
                     checks(.body, spacing: spacing)
                     checks(.callout, spacing: spacing)
                     checks(.subheadline, spacing: spacing)
+                    checks(.footnote, spacing: spacing)
                 }
+                // Ohne feste Höhe schrumpft nur die zweizeilige erste Zeile.
+                .fixedSize(horizontal: false, vertical: true)
             }
             if !canSummarize {
                 FitText(text: noSummaryText, style: .footnote, isStyleSize: true).foregroundStyle(P.muted)
