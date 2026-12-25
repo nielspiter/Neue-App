@@ -107,6 +107,7 @@ struct WelcomeView: View {
             .padding(.bottom, 8)
             .frame(maxWidth: .infinity)
             .background(Ink.ground.ignoresSafeArea())
+            .overlay(alignment: .top) { SoftEdge() }
             .dynamicTypeSize(...DynamicTypeSize.accessibility3)
         }
     }

@@ -165,6 +165,19 @@ struct BottomBar<Content: View>: View {
             .frame(maxWidth: 560)
             .frame(maxWidth: .infinity)
             .background(Ink.ground.ignoresSafeArea())
-            .overlay(alignment: .top) { if showsLine { Rectangle().fill(Ink.line).frame(height: 0.5) } }
+            .overlay(alignment: .top) { if showsLine { Rectangle().fill(Ink.line).frame(height: 0.5) } else { SoftEdge() } }
+    }
+}
+
+/// Der Inhalt läuft über dem Knopf weich aus, statt mitten in einer Zeile zu enden.
+struct SoftEdge: View {
+    static let height: CGFloat = 18
+
+    var body: some View {
+        LinearGradient(colors: [Ink.ground.opacity(0), Ink.ground], startPoint: .top, endPoint: .bottom)
+            .frame(height: Self.height)
+            .offset(y: -Self.height)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 }

@@ -90,7 +90,7 @@ struct ColorCheckView: View {
         let verdict = ColorVerdict(color, for: type)
         return ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                stage(image, verdict: verdict, size: CGSize(width: size.width, height: min(455, max(260, size.height - 218))))
+                stage(image, verdict: verdict, size: CGSize(width: size.width, height: min(425, max(260, size.height - 293))))
                 VStack(alignment: .leading, spacing: 8) {
                     if picksWhite {
                         Text(whiteFailed ? T("check.white.failed") : T("check.white.tap")).bodyText(weight: .medium)
@@ -108,7 +108,7 @@ struct ColorCheckView: View {
             .padding(.bottom, 24)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            BottomBar(showsLine: verdict.stage != .near || typeSize > .large) {
+            BottomBar(showsLine: false) {
                 Button(saved ? T("check.saved") : T("check.save")) { save(image, color: color) }
                     .buttonStyle(InkButtonStyle())
                     .disabled(saved)
@@ -255,7 +255,8 @@ struct CheckedRow: View {
         HStack(spacing: 14) {
             ItemPhoto(item: item).frame(width: 74, height: 56)
             VStack(alignment: .leading, spacing: 2) {
-                Text(ColorMath.word(item.color)).bodyText(weight: .medium)
+                // Passt das Teil, heißt es wie der Streifen, an dem es in der Palette hängt.
+                Text(verdict.stage == .near ? verdict.nearest.name : ColorMath.word(item.color)).bodyText(weight: .medium)
                 Text(verdict.stage.title).quietText(14)
             }
             Spacer(minLength: 8)

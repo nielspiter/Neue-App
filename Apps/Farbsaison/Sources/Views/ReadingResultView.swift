@@ -45,7 +45,8 @@ struct ReadingResultView: View {
         }
         .inkGround()
         .overlay(alignment: .topTrailing) {
-            CloseButton(tint: Color(hex: 0x16161A), disc: .white) { onDone(nil) }.padding(.top, 8).padding(.trailing, 14)
+            // Beim Ergebnis führt der Knopf unten weiter; das Kreuz läge auf den Farbnamen.
+            if !result.isUsable { CloseButton(tint: Color(hex: 0x16161A), disc: .white) { onDone(nil) }.padding(.top, 8).padding(.trailing, 14) }
         }
         .onAppear(perform: save)
         .sheet(isPresented: $showCorrection) {
@@ -98,7 +99,7 @@ struct ReadingResultView: View {
         }
         .clockGuard()
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            BottomBar(showsLine: typeSize.isAccessibilitySize) { Button(T("reading.done")) { onDone(.palette) }.buttonStyle(InkButtonStyle()) }
+            BottomBar(showsLine: false) { Button(T("reading.done")) { onDone(.palette) }.buttonStyle(InkButtonStyle()) }
                 .dynamicTypeSize(...DynamicTypeSize.accessibility3)
         }
     }
@@ -109,7 +110,7 @@ struct ReadingResultView: View {
 
     private func top(size: CGSize) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            StripRail(colors: type.railOrder, height: min(270, max(150, size.height - 440)), clearsCorner: true, rolls: true).id(type).edgeToEdge()
+            StripRail(colors: type.railOrder, height: min(270, max(150, size.height - 440)), rolls: true).id(type).edgeToEdge()
             name(width: size.width - 2 * Ink.margin).padding(.top, 22)
             // Ohne eingerichtete Auswertung muss das Beispiel sofort als Beispiel erkennbar sein.
             if isDemo && !ScreenshotSupport.isShot { Text(T("reading.demo")).bodyText(weight: .medium).padding(.top, 14) }

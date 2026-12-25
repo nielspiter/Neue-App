@@ -151,7 +151,7 @@
 "diff.cooler" = "plus froide";
 "diff.one" = "La couleur est %1$@ que %2$@.";
 "diff.two" = "La couleur est %1$@ et %2$@ que %3$@.";
-"check.avoid" = "Elle est proche de %@, une couleur à éviter pour vous.";
+"check.avoid" = "Elle est proche de la couleur %@, une couleur à éviter pour vous.";
 "check.away" = "En pantalon, chaussures ou sac, cela reste possible.";
 "check.pattern" = "Plusieurs couleurs se mêlent ici. Touchez une zone unie de la photo.";
 "check.white" = "Corriger la lumière";
@@ -519,8 +519,8 @@
 "type.items" = "%d articles gardés vont avec votre palette.";
 "type.items.none" = "Vérifiez un article. S’il convient, il sera accroché ici à sa couleur.";
 "items.fit" = "convient";
-"items.near" = "proche de %@";
-"items.avoid" = "Un article est proche de %@.";
+"items.near" = "presque %@";
+"items.avoid" = "Un article est presque de la couleur %@.";
 "palette.share" = "Partager";
 "rail.a11y" = "Bandes de couleur";
 "paywall.example" = "Si un jour de plus montre votre type, la certitude est élevée. Tout le reste demeure gratuit.";

@@ -28,13 +28,17 @@ struct ProfileScreen: View {
             ScrollViewReader { proxy in
                 List {
                     headSection
-                    recordSection
-                    typeSection
-                    Section { LanguagePicker() }
-                    subscriptionSection
-                    privacySection
-                    helpSection
-                    version.id(Self.bottomID)
+                    Group {
+                        recordSection
+                        typeSection
+                        Section { LanguagePicker() }
+                        subscriptionSection
+                        privacySection
+                        helpSection
+                        version.id(Self.bottomID)
+                    }
+                    // Listen und Überschriften beginnen auf derselben Kante wie der Seitentitel.
+                    .listRowInsets(EdgeInsets(top: 10, leading: Ink.margin, bottom: 10, trailing: Ink.margin))
                 }
                 .listStyle(.plain)
                 .scrollContentBackground(.hidden)
@@ -70,7 +74,7 @@ struct ProfileScreen: View {
             Text(T("tab.profile")).heroText()
             if let type = readings.first?.type, !days.isEmpty {
                 DayStrips(days: days, height: 168).padding(.top, 20)
-                Text(T("profile.days", type.title)).bodyText().padding(.top, 14)
+                Text(T("profile.days", type.title)).bodyText().fixedSize(horizontal: false, vertical: true).padding(.top, 14)
             }
         }
         .padding(.bottom, 8)

@@ -370,6 +370,7 @@ struct DayStrips: View {
                 Text(bottom).font(Face.fixed(Face.size(15, fitting: bottom, in: width, weight: .regular)))
             }
             .lineLimit(2)
+            .minimumScaleFactor(0.7)
             .foregroundStyle(tint)
             .padding(.horizontal, 9)
             .padding(.top, 13)

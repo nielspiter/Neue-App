@@ -25,7 +25,7 @@ struct TypeView: View {
             if let reading = readings.first {
                 page(reading, size: proxy.size)
             } else {
-                ScrollView { welcome(height: min(300, max(150, proxy.size.height - 400))).padding(.bottom, Ink.gap) }
+                ScrollView { welcome(height: min(300, max(150, proxy.size.height - 440))).padding(.bottom, Ink.gap) }
                     .clockGuard()
             }
         }
@@ -63,7 +63,9 @@ struct TypeView: View {
     private func page(_ reading: TypeReading, size: CGSize) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Ink.gap) {
+                // Unter dem Satz bleibt Luft bis zum Knopf; Weiteres beginnt erst darunter.
                 header(reading, size: size)
+                    .frame(minHeight: typeSize.isAccessibilitySize ? 0 : size.height - 76, alignment: .top)
                 Text(reading.type.short).bodyText()
                 nextStep(reading.type)
                 if let analysis = ColorInsights.latestAnalysis(readings), let other = analysis.runnerUpType, other != reading.type {
@@ -77,7 +79,7 @@ struct TypeView: View {
         }
         .clockGuard()
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            BottomBar(showsLine: typeSize.isAccessibilitySize) {
+            BottomBar(showsLine: false) {
                 Button(T("check.title"), action: onCheck).buttonStyle(InkButtonStyle()).minimumScaleFactor(0.7)
             }
             .dynamicTypeSize(...DynamicTypeSize.accessibility3)
