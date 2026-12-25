@@ -69,21 +69,11 @@
 
 /* Paywall */
 "paywall.headline" = "CookTab Plus";
-"paywall.sub" = "Save as many recipes as you like – from photos and cookbooks too.";
-"paywall.b.imports" = "Import recipes";
-"paywall.b.imports.free" = "%d/week";
-"paywall.b.photo" = "Read cookbook pages and screenshots";
-"paywall.b.plan" = "Weekly plan";
-"paywall.b.list" = "Shopping list that adds up";
-"paywall.b.private" = "No account, recipes only on your iPhone";
 "paywall.free" = "Without a subscription, the weekly plan, shopping list, cook mode and recipes you write yourself stay unlimited.";
 
 /* Onboarding */
-"q.welcome.title" = "Welcome to CookTab";
-"q.welcome.sub" = "All your recipes in one place – planned and shopped in a few taps.";
-"q.welcome.b1" = "Save recipes from websites, cookbooks and posts on Instagram or TikTok";
-"q.welcome.b2" = "Plan your week";
-"q.welcome.b3" = "A shopping list that adds up the same ingredients";
+"q.welcome.title" = "Your recipes, on a shelf you can see";
+"q.welcome.sub" = "Every jar is a recipe, every layer an ingredient.";
 "q.household.title" = "How many people do you usually cook for?";
 "q.household.1" = "Just me";
 "q.household.2" = "Two of us";
@@ -114,30 +104,19 @@
 "common.delete" = "Delete";
 "common.done" = "Done";
 "common.edit" = "Edit";
-"common.minutes" = "%d min";
+"common.minutes" = "%d min";
 "common.plus" = "Plus";
 "common.save" = "Save";
-"common.servings" = "%d servings";
-"ready.kicker" = "All set";
-"ready.title" = "Your recipe book is ready";
-"ready.sub" = "Three steps – no account, everything saved on this iPhone.";
-"ready.step1.title" = "Save";
-"ready.step1.text" = "Keep recipes with the plus button: link, photo, text or by hand.";
-"ready.step2.title" = "Plan";
-"ready.step2.text" = "Put recipes on the days of your week.";
-"ready.step3.title" = "Shop";
-"ready.step3.text" = "The shopping list comes from your plan – the same ingredients are added up.";
+"common.servings" = "%d servings";
+"ready.title" = "Your shelf is ready";
+"ready.sub" = "Each recipe you plan fills a day. You don’t need an account.";
 "ready.fast.title" = "The fastest way";
 "ready.fast.text" = "In Safari tap Share → Copy. Then here tap plus → Paste link.";
 "ready.continue" = "Continue";
 "home.today.none" = "Plan today";
-"home.recent" = "Recently saved";
-"home.all" = "All";
-"home.empty.kicker" = "First step";
 "home.empty.title" = "Save your first recipe";
 "home.empty.text" = "Paste a link, paste text or write it yourself. Then plan your week and get your shopping list.";
 "home.empty.button" = "Save a recipe";
-"home.tile.shopping.empty" = "Plan recipes and the list fills itself.";
 "add.title" = "Save a recipe";
 "add.link" = "Paste link";
 "add.link.sub" = "Website. Instagram, TikTok and YouTube if the recipe is written there.";
@@ -195,7 +174,6 @@
 "share.footer" = "Shared from CookTab";
 "cook.step" = "Step %d of %d";
 "cook.noSteps" = "No steps are saved for this recipe. You can see the ingredients at the top.";
-"cook.screenOn" = "Screen stays on";
 "cook.back" = "Back";
 "cook.next" = "Next";
 "cook.done" = "Done cooking";
@@ -227,7 +205,7 @@
 "plan.add.recipes" = "Saved recipes";
 "plan.add.norecipes" = "No recipes saved yet.";
 "plan.entry.missing" = "Recipe deleted";
-"plan.entry.servings" = "%d serv.";
+"plan.entry.servings" = "%d serv.";
 "plan.entry.remove" = "Remove from plan";
 "plan.pick.day" = "Day";
 "plan.pick.meal" = "Meal";
@@ -250,17 +228,11 @@
 "shop.staples.none" = "Nothing yet. Press and hold an item to hide it.";
 "staples.placeholder" = "e.g. salt";
 "staples.footer" = "These ingredients never appear on the shopping list.";
-"profile.title" = "Profile";
-"profile.stat.recipes" = "Recipes";
-"profile.stat.books" = "Cookbooks";
-"profile.stat.weeks" = "Weeks planned";
 "profile.general" = "General";
-"profile.planShop" = "Plan & shopping";
 "profile.subscription" = "Subscription";
 "profile.subscription.footer" = "Without a subscription, plan, shopping list, cook mode and handwritten recipes stay unlimited. Cancel any time in your Apple account settings.";
 "profile.plus.price" = "%@ a year, cancel any time";
 "profile.plus.active" = "Active – thank you!";
-"profile.plus.see" = "View";
 "profile.restore" = "Restore purchases";
 "profile.manage" = "Manage subscription";
 "profile.legal" = "Legal";
@@ -303,13 +275,12 @@
 "demo.veg.title" = "Roast vegetables with feta";
 "demo.veg.ing" = "200 g feta|1 red pepper|1 courgette|2 red onions|300 g canned tomatoes|1 lemon|2 tbsp olive oil|1 tsp oregano";
 "demo.veg.steps" = "Preheat the oven to 200 °C.|Cut the vegetables roughly, put them in a dish with tomatoes, oil and oregano.|Place the feta in the middle and bake for 30 minutes.|Drizzle with lemon juice.";
-"demo.apple.title" = "Grandma’s apple cake";
+"demo.apple.title" = "Cinnamon apple cake";
 "demo.apple.ing" = "4 apples|200 g flour|150 g sugar|125 g butter|2 eggs|1 pack baking powder|1 pinch salt|1 tsp cinnamon";
 "demo.apple.steps" = "Beat butter and sugar until fluffy, stir in the eggs one at a time.|Fold in flour, baking powder and salt.|Spread the batter in a springform tin.|Peel the apples, cut into wedges, lay them on top and sprinkle with cinnamon.|Bake at 180 °C for about 45 minutes.";
 
 /* Grundstil Bonschiene (14.12.2026) */
 "tab.add" = "Recipe";
-"home.dateline" = "%1$@ · Week %2$d";
 "home.day.today" = "today";
 "home.day.free" = "free";
 "home.today.stamp" = "Today · %@";
@@ -323,11 +294,10 @@
 "detail.ingredients.for" = "Ingredients · for %d";
 "detail.steps.head" = "Method · %d steps";
 "cook.after" = "Next up";
-"plan.week.title" = "Week %d";
+"plan.week.title" = "Week %d";
 "shop.sort.a11y" = "Sort: %@";
 "add.sheet.title" = "Get a new recipe";
 "add.link.found" = "Link found";
-"add.link.clipboard" = "from the clipboard";
 
 /* Katalog-Abgleich: Einkauf ab Rezept, Link auf Start, Trotzdem prüfen, Timer, Teilen, Abhaken, Sortieren */
 "tolist.title" = "Add to shopping list";
@@ -410,16 +380,11 @@
 "cook.timer.approx" = "approximate cooking time";
 "plan.shop.view" = "View";
 "plan.meals.count" = "%d meals";
-"shop.summary" = "to buy · from %d recipes";
-"books.openAll" = "Open all %d";
 
 /* Runde 2: CookTab, Speise-Zeichnungen, Einkauf mit Verzweigung, Rückfragen mit Antwortknöpfen. */
 "home.today.latest" = "Recently saved";
-"home.shop.sub" = "combined from %d recipes";
-"detail.steps.all" = "All %d steps";
 "books.all.count" = "All recipes · %d";
 "books.count" = "%d recipes";
-"books.latest" = "Latest: %@";
 "review.ask.size.can" = "How much is in the can?";
 "review.ask.size.jar" = "How much is in the jar?";
 "review.ask.size.pack" = "How much is in the pack?";
@@ -452,7 +417,6 @@
 "cook.textAmounts.one" = "Amounts in the text are for %d serving.";
 "count.items" = "%d items";
 "count.items.one" = "%d item";
-"count.done" = "%d done";
 "plan.entry.edit" = "Edit %@";
 "profile.plus.noPrice" = "See price and term";
 "profile.restore.ok" = "CookTab Plus is active again.";
@@ -467,19 +431,15 @@
 "shop.hidden.one" = "%d done item hidden";
 "shop.hidden.show" = "Show again";
 "shop.listed.double" = "Also in this week’s plan, so it counts twice.";
-"shop.open" = "to buy";
 "shop.store.later" = "Later";
 "shop.store.later.hint" = "Moves this item to the end of the list.";
 "tolist.planned" = "This recipe is already in this week’s plan. Its ingredients are on the list and would be added again.";
 "demo.review.text" = "Tapenade\nServes 4\nIngredients\n1 jar black olives\n2 tbsp capers\n1 garlic clove\n3 tbsp olive oil\n1 lemon\nMethod\nFinely chop the olives, capers and garlic.\nStir in the olive oil and a little lemon juice.\nLeave to rest for 10 minutes.";
 "books.count.one" = "%d recipe";
-"books.openAll.one" = "Open %d recipe";
-"common.servings.one" = "%d serving";
+"common.servings.one" = "%d serving";
 "detail.ingredients.for.one" = "Ingredients · for %d";
-"detail.steps.all.one" = "%d step";
 "detail.steps.count.one" = "%d step";
 "detail.steps.head.one" = "Method · %d step";
-"home.shop.sub.one" = "from %d recipe";
 "plan.meals.count.one" = "%d meal";
 "plan.meals.recipes.one" = "from %d recipe";
 "review.more.lines.one" = "+ %d more ingredient";
@@ -487,5 +447,31 @@
 "settings.staples.value.one" = "%d ingredient";
 "share.servings.one" = "Serves %d";
 "shop.listed.skipped.one" = "%d left out";
-"shop.summary.one" = "to buy · from %d recipe";
 "tolist.add.one" = "Add %d ingredient to the list";
+
+/* Bildwelt Schichtglas: Regal, Kochansicht, Bezahlseite, Familienrezepte */
+"home.shop.nothing" = "nothing to buy";
+"plan.entry.cooked" = "Cooked";
+"cook.finished.title" = "Enjoy your meal!";
+"cook.finished.text" = "“%@” is cooked.";
+"cook.finished.note" = "Note for next time";
+"shop.progress" = "%1$d to buy, %2$d in the cart";
+"review.person" = "Whose recipe?";
+"review.person.placeholder" = "e.g. Grandma";
+"detail.from" = "from %@";
+"demo.apple.person" = "Grandma Lena";
+"demo.plan.free" = "Leftovers";
+"books.loose" = "Not in a cookbook";
+"books.none.text" = "Save a recipe and the first jar appears here.";
+"books.empty.text" = "Open a recipe and choose this cookbook under “…”.";
+"profile.kitchen" = "Kitchen";
+"profile.count.books" = "%d cookbooks";
+"profile.count.books.one" = "%d cookbook";
+"profile.count.weeks" = "%d weeks planned";
+"profile.count.weeks.one" = "%d week planned";
+"plus.headline" = "Room for all your recipes";
+"plus.b.imports" = "Bring in as many recipes from links and text as you like";
+"plus.b.photo" = "Read cookbook pages and screenshots";
+"plus.b.aisles" = "Sort shopping by the aisles of your supermarket";
+"plus.perMonth" = "%@ a month";
+"plus.example" = "Examples";

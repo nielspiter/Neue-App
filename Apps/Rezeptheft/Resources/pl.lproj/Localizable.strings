@@ -69,21 +69,11 @@
 
 /* Strona subskrypcji */
 "paywall.headline" = "CookTab Plus";
-"paywall.sub" = "Zapisuj dowolnie wiele przepisów – także ze zdjęć i książek kucharskich.";
-"paywall.b.imports" = "Import przepisów";
-"paywall.b.imports.free" = "%d/tydz.";
-"paywall.b.photo" = "Odczyt stron z książek i zrzutów ekranu";
-"paywall.b.plan" = "Plan tygodnia";
-"paywall.b.list" = "Lista zakupów, która sumuje";
-"paywall.b.private" = "Bez konta, przepisy tylko na Twoim iPhonie";
 "paywall.free" = "Bez subskrypcji plan tygodnia, lista zakupów, tryb gotowania i przepisy wpisane ręcznie pozostają bez limitu.";
 
 /* Ankieta */
-"q.welcome.title" = "Witaj w CookTab";
-"q.welcome.sub" = "Wszystkie przepisy w jednym miejscu – zaplanowane i kupione w kilku dotknięciach.";
-"q.welcome.b1" = "Zapisuj przepisy ze stron, książek kucharskich oraz postów na Instagramie i TikToku";
-"q.welcome.b2" = "Planuj tydzień";
-"q.welcome.b3" = "Lista zakupów, która sumuje te same składniki";
+"q.welcome.title" = "Twoje przepisy, na widoku na półce";
+"q.welcome.sub" = "Każdy słoik to przepis, każda warstwa to składnik.";
 "q.household.title" = "Dla ilu osób zwykle gotujesz?";
 "q.household.1" = "Dla siebie";
 "q.household.2" = "Dla dwóch osób";
@@ -114,30 +104,19 @@
 "common.delete" = "Usuń";
 "common.done" = "Gotowe";
 "common.edit" = "Edytuj";
-"common.minutes" = "%d min";
+"common.minutes" = "%d min";
 "common.plus" = "Plus";
 "common.save" = "Zapisz";
-"common.servings" = "Porcje: %d";
-"ready.kicker" = "Wszystko gotowe";
-"ready.title" = "Twój zeszyt przepisów jest gotowy";
-"ready.sub" = "Trzy kroki – bez konta, wszystko zapisane na tym iPhonie.";
-"ready.step1.title" = "Zapisuj";
-"ready.step1.text" = "Zapisuj przepisy przyciskiem plus: link, zdjęcie, tekst lub ręcznie.";
-"ready.step2.title" = "Planuj";
-"ready.step2.text" = "Przypisz przepisy do dni tygodnia.";
-"ready.step3.title" = "Kupuj";
-"ready.step3.text" = "Lista zakupów powstaje z planu – te same składniki są sumowane.";
+"common.servings" = "Porcje: %d";
+"ready.title" = "Twoja półka jest gotowa";
+"ready.sub" = "Każdy zaplanowany przepis wypełnia jeden dzień. Konto nie jest potrzebne.";
 "ready.fast.title" = "Najszybszy sposób";
 "ready.fast.text" = "W Safari stuknij Udostępnij → Kopiuj. Potem tutaj stuknij plus → Wklej link.";
 "ready.continue" = "Dalej";
 "home.today.none" = "Zaplanuj dziś";
-"home.recent" = "Ostatnio zapisane";
-"home.all" = "Wszystkie";
-"home.empty.kicker" = "Pierwszy krok";
 "home.empty.title" = "Zapisz swój pierwszy przepis";
 "home.empty.text" = "Wklej link, wklej tekst lub wpisz przepis ręcznie. Potem zaplanuj tydzień i odbierz gotową listę zakupów.";
 "home.empty.button" = "Zapisz przepis";
-"home.tile.shopping.empty" = "Zaplanuj przepisy, a lista sama się wypełni.";
 "add.title" = "Zapisz przepis";
 "add.link" = "Wklej link";
 "add.link.sub" = "Strona. Instagram, TikTok i YouTube, jeśli przepis jest tam opisany.";
@@ -195,7 +174,6 @@
 "share.footer" = "Udostępniono z CookTab";
 "cook.step" = "Krok %d z %d";
 "cook.noSteps" = "Ten przepis nie ma zapisanych kroków. Składniki znajdziesz powyżej.";
-"cook.screenOn" = "Ekran nie gaśnie";
 "cook.back" = "Wstecz";
 "cook.next" = "Dalej";
 "cook.done" = "Ugotowane";
@@ -227,7 +205,7 @@
 "plan.add.recipes" = "Zapisane przepisy";
 "plan.add.norecipes" = "Brak zapisanych przepisów.";
 "plan.entry.missing" = "Przepis usunięty";
-"plan.entry.servings" = "%d porc.";
+"plan.entry.servings" = "%d porc.";
 "plan.entry.remove" = "Usuń z planu";
 "plan.pick.day" = "Dzień";
 "plan.pick.meal" = "Posiłek";
@@ -250,17 +228,11 @@
 "shop.staples.none" = "Jeszcze nic. Przytrzymaj wiersz, aby go ukryć.";
 "staples.placeholder" = "np. sól";
 "staples.footer" = "Te składniki nigdy nie pojawiają się na liście zakupów.";
-"profile.title" = "Profil";
-"profile.stat.recipes" = "Przepisy";
-"profile.stat.books" = "Książki";
-"profile.stat.weeks" = "Zaplanowane tygodnie";
 "profile.general" = "Ogólne";
-"profile.planShop" = "Plan i zakupy";
 "profile.subscription" = "Subskrypcja";
 "profile.subscription.footer" = "Bez subskrypcji plan, lista zakupów, tryb gotowania i przepisy wpisane ręcznie pozostają bez limitu. Możesz anulować w każdej chwili w ustawieniach konta Apple.";
 "profile.plus.price" = "%@ rocznie, możesz anulować w każdej chwili";
 "profile.plus.active" = "Aktywna – dziękujemy!";
-"profile.plus.see" = "Zobacz";
 "profile.restore" = "Przywróć zakupy";
 "profile.manage" = "Zarządzaj subskrypcją";
 "profile.legal" = "Informacje prawne";
@@ -303,13 +275,12 @@
 "demo.veg.title" = "Warzywa pieczone z fetą";
 "demo.veg.ing" = "200 g sera feta|1 czerwona papryka|1 cukinia|2 czerwone cebule|300 g pomidorów z puszki|1 cytryna|2 łyżki oliwy z oliwek|1 łyżeczka oregano";
 "demo.veg.steps" = "Rozgrzej piekarnik do 200 °C.|Pokrój warzywa w duże kawałki i włóż do naczynia razem z pomidorami, oliwą i oregano.|Połóż fetę na środku i piecz przez 30 minut.|Skrop sokiem z cytryny.";
-"demo.apple.title" = "Babcina szarlotka";
+"demo.apple.title" = "Szarlotka z cynamonem";
 "demo.apple.ing" = "4 jabłka|200 g mąki|150 g cukru|125 g masła|2 jajka|1 opakowanie proszku do pieczenia|1 szczypta soli|1 łyżeczka cynamonu";
 "demo.apple.steps" = "Utrzyj masło z cukrem na puszystą masę, a potem dodawaj po jednym jajku, cały czas mieszając.|Delikatnie wmieszaj mąkę, proszek do pieczenia i sól.|Przełóż ciasto do tortownicy.|Obierz jabłka, pokrój w cząstki, ułóż na cieście i posyp cynamonem.|Piecz w 180 °C przez około 45 minut.";
 
 /* Grundstil Bonschiene (14.12.2026) */
 "tab.add" = "Przepis";
-"home.dateline" = "%1$@ · Tydzień %2$d";
 "home.day.today" = "dziś";
 "home.day.free" = "wolne";
 "home.today.stamp" = "Dziś · %@";
@@ -323,11 +294,10 @@
 "detail.ingredients.for" = "Składniki · porcje: %d";
 "detail.steps.head" = "Przygotowanie · kroki: %d";
 "cook.after" = "Potem";
-"plan.week.title" = "Tydzień %d";
+"plan.week.title" = "Tydzień %d";
 "shop.sort.a11y" = "Sortuj: %@";
 "add.sheet.title" = "Pobierz nowy przepis";
 "add.link.found" = "Znaleziono link";
-"add.link.clipboard" = "ze schowka";
 
 /* Katalog-Abgleich: Einkauf ab Rezept, Link auf Start, Trotzdem prüfen, Timer, Teilen, Abhaken, Sortieren */
 "tolist.title" = "Do listy zakupów";
@@ -410,16 +380,11 @@
 "cook.timer.approx" = "przybliżony czas gotowania";
 "plan.shop.view" = "Zobacz";
 "plan.meals.count" = "Posiłki: %d";
-"shop.summary" = "do kupienia · z przepisów: %d";
-"books.openAll" = "Otwórz wszystkie (%d)";
 
 /* Runde 2: CookTab, Speise-Zeichnungen, Einkauf mit Verzweigung, Rückfragen mit Antwortknöpfen. */
 "home.today.latest" = "Ostatnio zapisany";
-"home.shop.sub" = "zsumowane z przepisów: %d";
-"detail.steps.all" = "Wszystkie kroki: %d";
 "books.all.count" = "Wszystkie przepisy · %d";
 "books.count" = "Przepisy: %d";
-"books.latest" = "Ostatnio: %@";
 "review.ask.size.can" = "Ile zawiera puszka?";
 "review.ask.size.jar" = "Ile zawiera słoik?";
 "review.ask.size.pack" = "Ile zawiera opakowanie?";
@@ -452,7 +417,6 @@
 "cook.textAmounts.one" = "Ilości w tekście dotyczą porcji: %d.";
 "count.items" = "Pozycje: %d";
 "count.items.one" = "Pozycje: %d";
-"count.done" = "kupione: %d";
 "plan.entry.edit" = "Zmień: %@";
 "profile.plus.noPrice" = "Zobacz cenę i okres";
 "profile.restore.ok" = "CookTab Plus znów jest aktywny.";
@@ -467,19 +431,15 @@
 "shop.hidden.one" = "Ukryte kupione: %d";
 "shop.hidden.show" = "Pokaż znowu";
 "shop.listed.double" = "Jest też w planie tego tygodnia, więc liczy się podwójnie.";
-"shop.open" = "do kupienia";
 "shop.store.later" = "Później";
 "shop.store.later.hint" = "Przesuwa pozycję na koniec listy.";
 "tolist.planned" = "Ten przepis jest już w planie tego tygodnia. Jego składniki są na liście i doliczyłyby się jeszcze raz.";
 "demo.review.text" = "Tapenada\nPorcje: 4\nSkładniki\n1 słoik czarnych oliwek\n2 łyżki kaparów\n1 ząbek czosnku\n3 łyżki oliwy\n1 cytryna\nPrzygotowanie\nDrobno posiekać oliwki, kapary i czosnek.\nWymieszać z oliwą i odrobiną soku z cytryny.\nOdstawić na 10 minut.";
 "books.count.one" = "Przepisy: %d";
-"books.openAll.one" = "Otwórz przepis (%d)";
-"common.servings.one" = "Porcje: %d";
+"common.servings.one" = "Porcje: %d";
 "detail.ingredients.for.one" = "Składniki · porcje: %d";
-"detail.steps.all.one" = "Kroki: %d";
 "detail.steps.count.one" = "Kroki: %d";
 "detail.steps.head.one" = "Przygotowanie · kroki: %d";
-"home.shop.sub.one" = "z przepisów: %d";
 "plan.meals.count.one" = "Posiłki: %d";
 "plan.meals.recipes.one" = "· przepisy: %d";
 "review.more.lines.one" = "+ kolejne składniki: %d";
@@ -487,5 +447,31 @@
 "settings.staples.value.one" = "Składniki: %d";
 "share.servings.one" = "Porcje: %d";
 "shop.listed.skipped.one" = "pominięte: %d";
-"shop.summary.one" = "do kupienia · z przepisów: %d";
 "tolist.add.one" = "Dodaj składniki do listy: %d";
+
+/* Bildwelt Schichtglas: Regal, Kochansicht, Bezahlseite, Familienrezepte */
+"home.shop.nothing" = "nic do kupienia";
+"plan.entry.cooked" = "Ugotowane";
+"cook.finished.title" = "Smacznego!";
+"cook.finished.text" = "„%@”: ugotowane.";
+"cook.finished.note" = "Notatka na następny raz";
+"shop.progress" = "Do kupienia: %1$d, w koszyku: %2$d";
+"review.person" = "Od kogo?";
+"review.person.placeholder" = "np. babcia";
+"detail.from" = "Od: %@";
+"demo.apple.person" = "babcia Lena";
+"demo.plan.free" = "Resztki";
+"books.loose" = "Bez książki";
+"books.none.text" = "Zapisz przepis, a pojawi się tu pierwszy słoik.";
+"books.empty.text" = "Otwórz przepis i wybierz tę książkę w menu „…”.";
+"profile.kitchen" = "Kuchnia";
+"profile.count.books" = "Książki: %d";
+"profile.count.books.one" = "Książki: %d";
+"profile.count.weeks" = "Zaplanowane tygodnie: %d";
+"profile.count.weeks.one" = "Zaplanowane tygodnie: %d";
+"plus.headline" = "Miejsce na wszystkie przepisy";
+"plus.b.imports" = "Dowolna liczba przepisów z linków i tekstu";
+"plus.b.photo" = "Odczyt stron z książek i zrzutów ekranu";
+"plus.b.aisles" = "Zakupy w kolejności alejek Twojego sklepu";
+"plus.perMonth" = "%@ miesięcznie";
+"plus.example" = "Przykłady";

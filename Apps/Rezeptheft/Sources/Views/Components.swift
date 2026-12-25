@@ -47,17 +47,21 @@ final class AppNav {
     /// Tipp auf den Link-Karte der Startseite: Das Plus-Blatt liest beim Öffnen die Zwischenablage und holt das Rezept.
     var pasteLinkOnOpen = false
 
+    /// Bezahlseite `PlusView` offen (eigene Seite statt der des Kerns).
+    var showPlus = false
+
     /// Bezahlseite öffnen. Ein offenes Blatt wird vorher geschlossen (zwei Fenster gleichzeitig zeigt iOS nicht).
     @MainActor
     func presentPaywall(_ core: CoreServices) {
+        guard !core.purchases.hasAccess else { return }
         if showAdd {
             showAdd = false
             Task { @MainActor in
                 try? await Task.sleep(nanoseconds: 550_000_000)
-                core.isPaywallPresented = true
+                showPlus = true
             }
         } else {
-            core.isPaywallPresented = true
+            showPlus = true
         }
     }
 }
@@ -213,7 +217,7 @@ enum RecipeSort: String, CaseIterable, Identifiable {
     }
 }
 
-/// Knopf „Ordnen“ in der Navigationsleiste (weiße Kapsel mit feiner Linie): zeigt die aktuelle Ordnung, Menü zur Wahl.
+/// Knopf „Ordnen“ in der Navigationsleiste : zeigt die aktuelle Ordnung, Menü zur Wahl.
 struct RecipeSortMenu: View {
     @Binding var raw: String
     let recipes: [SavedRecipe]
@@ -232,10 +236,7 @@ struct RecipeSortMenu: View {
                 .font(Typo.note().weight(.semibold))
                 .foregroundStyle(Palette.ink)
                 .lineLimit(1)
-                .padding(.horizontal, 12)
-                .frame(minHeight: 36)
-                .background(Capsule().fill(Palette.card))
-                .overlay(Capsule().strokeBorder(Palette.line2, lineWidth: Look.line))
+                .frame(minHeight: 44)
         }
         .accessibilityLabel(T("sort.a11y", current.title))
     }
@@ -289,7 +290,7 @@ struct CookbookPicker: View {
                             if selection.contains(book.id) { selection.remove(book.id) } else { selection.insert(book.id) }
                         } label: {
                             HStack {
-                                Label(book.name, systemImage: book.symbol).foregroundStyle(Palette.ink)
+                                Text(book.name).foregroundStyle(Palette.ink)
                                 Spacer()
                                 if selection.contains(book.id) {
                                     Image(systemName: "checkmark").fontWeight(.semibold).foregroundStyle(Palette.ink)

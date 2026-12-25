@@ -69,21 +69,11 @@
 
 /* Bezahlseite */
 "paywall.headline" = "CookTab Plus";
-"paywall.sub" = "Speichern Sie so viele Rezepte, wie Sie möchten – auch aus Fotos und Kochbüchern.";
-"paywall.b.imports" = "Rezepte importieren";
-"paywall.b.imports.free" = "%d/Woche";
-"paywall.b.photo" = "Kochbuch-Seiten und Bildschirmfotos lesen";
-"paywall.b.plan" = "Wochenplan";
-"paywall.b.list" = "Einkaufsliste, die zusammenzählt";
-"paywall.b.private" = "Ohne Konto, Rezepte nur auf Ihrem iPhone";
 "paywall.free" = "Ohne Abo bleiben Wochenplan, Einkaufsliste, Kochmodus und selbst geschriebene Rezepte unbegrenzt.";
 
 /* Fragebogen */
-"q.welcome.title" = "Willkommen bei CookTab";
-"q.welcome.sub" = "Ihre Rezepte an einem Ort – geplant und eingekauft in wenigen Tipps.";
-"q.welcome.b1" = "Rezepte von Webseiten, aus Kochbüchern und aus Beiträgen in Instagram oder TikTok speichern";
-"q.welcome.b2" = "Die Woche planen";
-"q.welcome.b3" = "Einkaufsliste, die gleiche Zutaten zusammenzählt";
+"q.welcome.title" = "Ihre Rezepte, gut sichtbar im Regal";
+"q.welcome.sub" = "Jedes Glas ist ein Rezept, jede Schicht eine Zutat.";
 "q.household.title" = "Für wie viele Personen kochen Sie meistens?";
 "q.household.1" = "Für mich";
 "q.household.2" = "Zu zweit";
@@ -114,30 +104,19 @@
 "common.delete" = "Löschen";
 "common.done" = "Fertig";
 "common.edit" = "Bearbeiten";
-"common.minutes" = "%d Min";
+"common.minutes" = "%d Min";
 "common.plus" = "Plus";
 "common.save" = "Speichern";
-"common.servings" = "%d Portionen";
-"ready.kicker" = "Alles eingerichtet";
-"ready.title" = "CookTab ist bereit";
-"ready.sub" = "So geht es in drei Schritten – ohne Konto, alles auf diesem iPhone gespeichert.";
-"ready.step1.title" = "Speichern";
-"ready.step1.text" = "Rezepte mit dem Plus-Knopf sichern: Link, Foto, Text oder von Hand.";
-"ready.step2.title" = "Planen";
-"ready.step2.text" = "Rezepte auf die Tage der Woche legen.";
-"ready.step3.title" = "Einkaufen";
-"ready.step3.text" = "Die Einkaufsliste entsteht aus dem Plan – gleiche Zutaten werden zusammengezählt.";
+"common.servings" = "%d Portionen";
+"ready.title" = "Ihr Regal steht";
+"ready.sub" = "Mit jedem Rezept, das Sie einplanen, füllt sich ein Tag. Ein Konto brauchen Sie nicht.";
 "ready.fast.title" = "Der schnellste Weg";
 "ready.fast.text" = "In Safari auf Teilen → Kopieren. Dann hier auf Plus → Link einfügen.";
 "ready.continue" = "Weiter";
 "home.today.none" = "Für heute planen";
-"home.recent" = "Zuletzt gespeichert";
-"home.all" = "Alle";
-"home.empty.kicker" = "Erster Schritt";
 "home.empty.title" = "Speichern Sie Ihr erstes Rezept";
 "home.empty.text" = "Link einfügen, Text einfügen oder selbst schreiben. Danach planen Sie die Woche und bekommen die Einkaufsliste.";
 "home.empty.button" = "Rezept speichern";
-"home.tile.shopping.empty" = "Planen Sie Rezepte, dann füllt sich die Liste.";
 "add.title" = "Rezept speichern";
 "add.link" = "Link einfügen";
 "add.link.sub" = "Webseite. Instagram, TikTok und YouTube, wenn das Rezept dort als Text steht.";
@@ -195,7 +174,6 @@
 "share.footer" = "Geteilt aus CookTab";
 "cook.step" = "Schritt %d von %d";
 "cook.noSteps" = "Für dieses Rezept sind keine Schritte gespeichert. Die Zutaten sehen Sie oben.";
-"cook.screenOn" = "Bildschirm bleibt an";
 "cook.back" = "Zurück";
 "cook.next" = "Weiter";
 "cook.done" = "Fertig gekocht";
@@ -227,7 +205,7 @@
 "plan.add.recipes" = "Gespeicherte Rezepte";
 "plan.add.norecipes" = "Noch keine Rezepte gespeichert.";
 "plan.entry.missing" = "Rezept gelöscht";
-"plan.entry.servings" = "%d Port.";
+"plan.entry.servings" = "%d Port.";
 "plan.entry.remove" = "Aus dem Plan entfernen";
 "plan.pick.day" = "Tag";
 "plan.pick.meal" = "Mahlzeit";
@@ -250,17 +228,11 @@
 "shop.staples.none" = "Noch nichts. Halten Sie eine Zeile gedrückt, um sie auszublenden.";
 "staples.placeholder" = "z. B. Salz";
 "staples.footer" = "Diese Zutaten erscheinen nie auf der Einkaufsliste.";
-"profile.title" = "Profil";
-"profile.stat.recipes" = "Rezepte";
-"profile.stat.books" = "Kochbücher";
-"profile.stat.weeks" = "Wochen geplant";
 "profile.general" = "Allgemein";
-"profile.planShop" = "Plan & Einkauf";
 "profile.subscription" = "Abo";
 "profile.subscription.footer" = "Ohne Abo bleiben Plan, Einkaufsliste, Kochmodus und selbst geschriebene Rezepte unbegrenzt. Kündigen jederzeit in den Einstellungen Ihres Apple-Kontos.";
 "profile.plus.price" = "%@ im Jahr, jederzeit kündbar";
 "profile.plus.active" = "Aktiv – danke!";
-"profile.plus.see" = "Ansehen";
 "profile.restore" = "Käufe wiederherstellen";
 "profile.manage" = "Abo verwalten";
 "profile.legal" = "Rechtliches";
@@ -303,13 +275,12 @@
 "demo.veg.title" = "Ofengemüse mit Feta";
 "demo.veg.ing" = "200 g Feta|1 rote Paprika|1 Zucchini|2 rote Zwiebeln|300 g Tomaten aus der Dose|1 Zitrone|2 EL Olivenöl|1 TL Oregano";
 "demo.veg.steps" = "Ofen auf 200 °C vorheizen.|Gemüse grob schneiden, mit Tomaten, Öl und Oregano in eine Form geben.|Feta in die Mitte legen und 30 Minuten backen.|Mit Zitronensaft beträufeln.";
-"demo.apple.title" = "Omas Apfelkuchen";
+"demo.apple.title" = "Apfelkuchen mit Zimt";
 "demo.apple.ing" = "4 Äpfel|200 g Mehl|150 g Zucker|125 g Butter|2 Eier|1 Pck. Backpulver|1 Prise Salz|1 TL Zimt";
 "demo.apple.steps" = "Butter und Zucker schaumig schlagen, Eier einzeln unterrühren.|Mehl, Backpulver und Salz unterheben.|Teig in eine Springform geben.|Äpfel schälen, in Spalten schneiden, auflegen und mit Zimt bestreuen.|Bei 180 °C etwa 45 Minuten backen.";
 
 /* Grundstil Bonschiene (14.12.2026) */
 "tab.add" = "Rezept";
-"home.dateline" = "%1$@ · KW %2$d";
 "home.day.today" = "heute";
 "home.day.free" = "frei";
 "home.today.stamp" = "Heute · %@";
@@ -323,11 +294,10 @@
 "detail.ingredients.for" = "Zutaten · für %d";
 "detail.steps.head" = "Zubereitung · %d Schritte";
 "cook.after" = "Danach";
-"plan.week.title" = "KW %d";
+"plan.week.title" = "KW %d";
 "shop.sort.a11y" = "Ordnen: %@";
 "add.sheet.title" = "Neues Rezept holen";
 "add.link.found" = "Link gefunden";
-"add.link.clipboard" = "aus der Zwischenablage";
 
 /* Katalog-Abgleich: Einkauf ab Rezept, Link auf Start, Trotzdem prüfen, Timer, Teilen, Abhaken, Sortieren */
 "tolist.title" = "Zur Einkaufsliste";
@@ -410,16 +380,11 @@
 "cook.timer.approx" = "ungefähre Garzeit";
 "plan.shop.view" = "Ansehen";
 "plan.meals.count" = "%d Mahlzeiten";
-"shop.summary" = "offen · aus %d Rezepten";
-"books.openAll" = "Alle %d öffnen";
 
 /* Runde 2: CookTab, Speise-Zeichnungen, Einkauf mit Verzweigung, Rückfragen mit Antwortknöpfen. */
 "home.today.latest" = "Zuletzt gespeichert";
-"home.shop.sub" = "zusammengezählt aus %d Rezepten";
-"detail.steps.all" = "Alle %d Schritte";
 "books.all.count" = "Alle Rezepte · %d";
 "books.count" = "%d Rezepte";
-"books.latest" = "Zuletzt: %@";
 "review.ask.size.can" = "Wie viel enthält die Dose?";
 "review.ask.size.jar" = "Wie viel enthält das Glas?";
 "review.ask.size.pack" = "Wie viel enthält die Packung?";
@@ -452,7 +417,6 @@
 "cook.textAmounts.one" = "Mengen im Text gelten für %d Portion.";
 "count.items" = "%d Posten";
 "count.items.one" = "%d Posten";
-"count.done" = "%d erledigt";
 "plan.entry.edit" = "%@ ändern";
 "profile.plus.noPrice" = "Mit Preis und Laufzeit ansehen";
 "profile.restore.ok" = "CookTab Plus ist wieder aktiv.";
@@ -467,19 +431,15 @@
 "shop.hidden.one" = "%d erledigter Posten ausgeblendet";
 "shop.hidden.show" = "Wieder zeigen";
 "shop.listed.double" = "Steht auch im Plan dieser Woche und zählt deshalb zweimal.";
-"shop.open" = "offen";
 "shop.store.later" = "Später";
 "shop.store.later.hint" = "Stellt die Zutat ans Ende der Liste.";
 "tolist.planned" = "Dieses Rezept ist diese Woche schon eingeplant. Seine Zutaten stehen auf der Liste und kämen noch einmal dazu.";
 "demo.review.text" = "Tapenade\nFür 4 Portionen\nZutaten\n1 Glas schwarze Oliven\n2 EL Kapern\n1 Knoblauchzehe\n3 EL Olivenöl\n1 Zitrone\nZubereitung\nOliven, Kapern und Knoblauch fein hacken.\nMit Olivenöl und etwas Zitronensaft verrühren.\n10 Minuten ziehen lassen.";
 "books.count.one" = "%d Rezept";
-"books.openAll.one" = "%d Rezept öffnen";
-"common.servings.one" = "%d Portion";
+"common.servings.one" = "%d Portion";
 "detail.ingredients.for.one" = "Zutaten · für %d";
-"detail.steps.all.one" = "%d Schritt";
 "detail.steps.count.one" = "%d Schritt";
 "detail.steps.head.one" = "Zubereitung · %d Schritt";
-"home.shop.sub.one" = "aus %d Rezept";
 "plan.meals.count.one" = "%d Mahlzeit";
 "plan.meals.recipes.one" = "aus %d Rezept";
 "review.more.lines.one" = "+ %d weitere Zutat";
@@ -487,5 +447,31 @@
 "settings.staples.value.one" = "%d Zutat";
 "share.servings.one" = "Für %d Portion";
 "shop.listed.skipped.one" = "%d abgewählt";
-"shop.summary.one" = "offen · aus %d Rezept";
 "tolist.add.one" = "%d Zutat auf die Liste";
+
+/* Bildwelt Schichtglas: Regal, Kochansicht, Bezahlseite, Familienrezepte */
+"home.shop.nothing" = "nichts offen";
+"plan.entry.cooked" = "Gekocht";
+"cook.finished.title" = "Guten Appetit!";
+"cook.finished.text" = "„%@“ ist gekocht.";
+"cook.finished.note" = "Notiz fürs nächste Mal";
+"shop.progress" = "%1$d offen, %2$d im Wagen";
+"review.person" = "Von wem?";
+"review.person.placeholder" = "z. B. Oma";
+"detail.from" = "von %@";
+"demo.apple.person" = "Oma Lene";
+"demo.plan.free" = "Reste";
+"books.loose" = "Ohne Kochbuch";
+"books.none.text" = "Speichern Sie ein Rezept, dann steht hier das erste Glas.";
+"books.empty.text" = "Öffnen Sie ein Rezept und wählen Sie unter „…“ dieses Kochbuch.";
+"profile.kitchen" = "Küche";
+"profile.count.books" = "%d Kochbücher";
+"profile.count.books.one" = "%d Kochbuch";
+"profile.count.weeks" = "%d Wochen geplant";
+"profile.count.weeks.one" = "%d Woche geplant";
+"plus.headline" = "Platz für alle Ihre Rezepte";
+"plus.b.imports" = "Beliebig viele Rezepte aus Links und Texten holen";
+"plus.b.photo" = "Kochbuch-Seiten und Bildschirmfotos einlesen";
+"plus.b.aisles" = "Den Einkauf nach den Gängen Ihres Supermarkts ordnen";
+"plus.perMonth" = "%@ im Monat";
+"plus.example" = "Beispiele";

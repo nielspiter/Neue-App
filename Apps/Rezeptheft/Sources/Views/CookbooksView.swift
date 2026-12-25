@@ -2,9 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Kochbücher (Safranfaden, Runde 2): „Alle Rezepte · 42“ als normale Zeile, je Kochbuch ein Stapel aus den zwei zuletzt
-/// gespeicherten Gerichten des Buchs (Zeichnung oder Foto), Name, „12 Rezepte · Zuletzt: Shakshuka“, Pfeil zum Aufklappen
-/// (anlegen, umbenennen, löschen); Suche über Titel und Zutaten.
+/// Kochbücher als Regal: je Buch ein Brett, darauf seine Rezepte als Gläser (oder Fotos) zum Durchschieben.
+/// Suche über Titel und Zutaten; „…“ am Brett zum Umbenennen und Löschen.
 struct CookbooksView: View {
     @Environment(\.modelContext) private var context
     @Environment(AppNav.self) private var nav
@@ -16,8 +15,6 @@ struct CookbooksView: View {
     @State private var nameText = ""
     @State private var renaming: Cookbook?
     @State private var deleting: Cookbook?
-    /// Aufgeklappte Kochbücher.
-    @State private var expanded: Set<UUID> = []
     @AppStorage(RecipeSort.storageKey) private var sortRaw = RecipeSort.newest.rawValue
 
     private var results: [SavedRecipe] {
@@ -25,32 +22,24 @@ struct CookbooksView: View {
         return RecipeSort.resolve(sortRaw, for: recipes).apply(found)
     }
 
+    private var searching: Bool { !query.trimmingCharacters(in: .whitespaces).isEmpty }
+
     var body: some View {
         NavigationStack {
-            List {
-                if query.trimmingCharacters(in: .whitespaces).isEmpty {
-                    booksSection
-                    if !recipes.isEmpty { recentSection }
-                } else {
-                    Section {
-                        if results.isEmpty {
-                            Text(T("books.search.none"))
-                                .font(Typo.body())
-                                .foregroundStyle(Palette.sub)
-                                .flatRow()
-                        }
-                        let styles = results.dishStyles
-                        ForEach(results) { recipe in
-                            NavigationLink { RecipeDetailView(recipe: recipe) } label: {
-                                RecipeRow(recipe: recipe, style: styles[recipe.id])
-                            }
-                            .flatRow(rule: true)
-                        }
+            ScrollView {
+                if searching {
+                    found
+                } else if recipes.isEmpty && cookbooks.isEmpty {
+                    EmptyShelf(title: T("books.none"), text: T("books.none.text")) {
+                        Button(T("home.empty.button")) { nav.showAdd = true }
+                            .buttonStyle(FilledButtonStyle())
                     }
+                    .padding(.horizontal, 20)
+                    .padding(.top, 24)
+                } else {
+                    shelves
                 }
             }
-            .listStyle(.plain)
-            .scrollContentBackground(.hidden)
             .screenBg()
             .navigationTitle(T("tab.cookbooks"))
             .searchable(text: $query, prompt: T("books.search"))
@@ -60,9 +49,8 @@ struct CookbooksView: View {
                         nameText = ""
                         showNew = true
                     } label: {
-                        Label(T("books.new"), systemImage: "plus")
-                            .labelStyle(.titleAndIcon)
-                            .font(Typo.note().weight(.semibold))
+                        Text(T("books.new"))
+                            .font(Typo.bodyBold())
                             .foregroundStyle(Palette.ink)
                             .frame(minHeight: 44)
                     }
@@ -85,177 +73,174 @@ struct CookbooksView: View {
                 Button(T("books.delete.confirm"), role: .destructive) { deleteBook() }
                 Button(T("common.cancel"), role: .cancel) { deleting = nil }
             } message: {
-                Text(T("books.delete.message"))
+                Text(verbatim: (deleting.map { $0.name + "\n" } ?? "") + T("books.delete.message"))
             }
         }
     }
 
-    /// „Alle Rezepte · 42“ als normale Zeile, darunter die Kochbücher.
-    private var booksSection: some View {
-        Section {
+    /// Treffer der Suche.
+    private var found: some View {
+        LazyVStack(alignment: .leading, spacing: 0) {
+            if results.isEmpty {
+                Text(T("books.search.none"))
+                    .font(Typo.body())
+                    .foregroundStyle(Palette.sub)
+                    .padding(.vertical, 16)
+            }
+            ForEach(results) { recipe in
+                NavigationLink { RecipeDetailView(recipe: recipe) } label: {
+                    RecipeRow(recipe: recipe)
+                        .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                Hairline()
+            }
+        }
+        .padding(.horizontal, 20)
+    }
+
+    /// „Alle Rezepte · 42“, je Kochbuch ein Brett, zuletzt das Brett mit den neuesten Rezepten.
+    private var shelves: some View {
+        VStack(alignment: .leading, spacing: 30) {
             NavigationLink {
                 RecipeListView(bookID: nil, title: T("books.all"))
             } label: {
-                HStack(spacing: 12) {
+                HStack(spacing: 8) {
                     Text(T("books.all.count", recipes.count))
                         .font(Typo.rowTitle())
-                        .foregroundStyle(Palette.ink)
                     Spacer(minLength: 0)
+                    Image(systemName: "chevron.right")
+                        .font(.system(.footnote, design: .default, weight: .semibold))
+                        .foregroundStyle(Palette.sub)
                 }
-                .frame(minHeight: 52)
-                .accessibilityElement(children: .combine)
+                .foregroundStyle(Palette.ink)
+                .frame(minHeight: 48)
+                .contentShape(Rectangle())
             }
-            .flatRow()
+            .buttonStyle(.plain)
+            .padding(.horizontal, 20)
             ForEach(cookbooks) { book in
-                bookRows(book)
+                bookShelf(book)
+            }
+            let loose = recipes.filter { recipe in !cookbooks.contains { recipe.cookbookIDs.contains($0.id) } }
+            if !loose.isEmpty {
+                VStack(alignment: .leading, spacing: 14) {
+                    Text(T("books.loose"))
+                        .font(Typo.section())
+                        .foregroundStyle(Palette.ink)
+                        .accessibilityAddTraits(.isHeader)
+                        .padding(.horizontal, 20)
+                    row(Array(loose.prefix(12)))
+                }
             }
             Text(T("books.footer"))
                 .font(Typo.small())
                 .foregroundStyle(Palette.sub)
-                .listRowInsets(EdgeInsets(top: 12, leading: 20, bottom: 12, trailing: 20))
-                .listRowBackground(Color.clear)
-                .listRowSeparator(.hidden)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 20)
         }
+        .padding(.bottom, 28)
     }
 
-    /// Stapel eines Kochbuchs: die zwei zuletzt gespeicherten Gerichte (verschieden gefärbt); leer: das Zeichen des Buchs.
-    @ViewBuilder
-    private func stack(_ book: Cookbook, list: [SavedRecipe]) -> some View {
-        let newest = Array(list.sorted { $0.createdAt > $1.createdAt }.prefix(2))
-        if newest.isEmpty {
-            Image(systemName: book.symbol)
-                .font(.system(size: 20, weight: .regular))
-                .foregroundStyle(Palette.sub)
-                .frame(width: 48, height: 48)
-                .background(Circle().fill(Palette.soft))
-                .accessibilityHidden(true)
-        } else {
-            DishStack(styles: DishArt.avoidingRepeats(newest.map(\.dishStyle)))
-        }
-    }
-
-    /// Ein Kochbuch: Kopfzeile (aufklappen) und aufgeklappt bis zu drei Rezepte + „Alle öffnen“.
-    @ViewBuilder
-    private func bookRows(_ book: Cookbook) -> some View {
+    /// Ein Kochbuch: Name (öffnet das ganze Buch), „…“ und das Brett mit den neuesten Rezepten.
+    private func bookShelf(_ book: Cookbook) -> some View {
         let list = recipes.filter { $0.cookbookIDs.contains(book.id) }
-        let open = expanded.contains(book.id)
-        Button {
-            Haptics.tick()
-            withAnimation(.easeInOut(duration: 0.2)) {
-                if open { expanded.remove(book.id) } else { expanded.insert(book.id) }
-            }
-        } label: {
-            HStack(spacing: 14) {
-                if !typeSize.isAccessibilitySize {
-                    stack(book, list: list)
-                        .frame(width: 74, alignment: .leading)
-                }
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(book.name)
-                        .font(Typo.rowTitle())
-                        .foregroundStyle(Palette.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Text(bookLine(list))
-                        .font(Typo.small())
-                        .foregroundStyle(Palette.sub)
-                        .lineLimit(2)
-                        .multilineTextAlignment(.leading)
-                }
-                Spacer(minLength: 0)
-                Image(systemName: open ? "chevron.up" : "chevron.down")
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(Palette.sub)
-            }
-            .frame(minHeight: 64)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(open ? .isSelected : [])
-        .flatRow(rule: true)
-        .contextMenu {
-            Button {
-                nameText = book.name
-                renaming = book
-            } label: {
-                Label(T("books.rename"), systemImage: "pencil")
-            }
-            Button(role: .destructive) {
-                deleting = book
-            } label: {
-                Label(T("books.delete"), systemImage: "trash")
-            }
-        }
-        .swipeActions(edge: .trailing) {
-            Button(role: .destructive) {
-                deleting = book
-            } label: {
-                Label(T("books.delete"), systemImage: "trash")
-            }
-            Button {
-                nameText = book.name
-                renaming = book
-            } label: {
-                Label(T("books.rename"), systemImage: "pencil")
-            }
-            .tint(Palette.ink)
-        }
-        if open {
-            let shown = Array(list.prefix(3))
-            ForEach(Array(shown.enumerated()), id: \.element.id) { index, recipe in
+        return VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .center, spacing: 0) {
                 NavigationLink {
-                    RecipeDetailView(recipe: recipe)
+                    RecipeListView(bookID: book.id, title: book.name)
                 } label: {
-                    HStack {
-                        Text(recipe.title)
-                            .font(Typo.body())
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(book.name)
+                            .font(Typo.section())
                             .foregroundStyle(Palette.ink)
-                            .lineLimit(2)
-                        Spacer(minLength: 8)
-                        if let m = recipe.minutes {
-                            Text(T("common.minutes", m))
-                                .font(Typo.small())
-                                .foregroundStyle(Palette.sub)
-                        }
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Text(TN("books.count", list.count))
+                            .font(Typo.small())
+                            .foregroundStyle(Palette.sub)
                     }
-                    .frame(minHeight: 44)
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    .contentShape(Rectangle())
                 }
-                .softRow(top: index == 0, bottom: false)
+                .buttonStyle(.plain)
+                Menu {
+                    Button {
+                        nameText = book.name
+                        renaming = book
+                    } label: {
+                        Label(T("books.rename"), systemImage: "pencil")
+                    }
+                    Button(role: .destructive) {
+                        deleting = book
+                    } label: {
+                        Label(T("books.delete"), systemImage: "trash")
+                    }
+                } label: {
+                    RoundIcon(symbol: "ellipsis")
+                }
+                .accessibilityLabel(T("detail.menu") + ", " + book.name)
+                .padding(.trailing, -10)
             }
-            NavigationLink {
-                RecipeListView(bookID: book.id, title: book.name)
-            } label: {
-                Text(list.isEmpty ? T("books.empty") : TN("books.openAll", list.count))
-                    .font(Typo.note().weight(.semibold))
-                    .foregroundStyle(list.isEmpty ? Palette.sub : Palette.ink)
-                    .frame(minHeight: 44)
-            }
-            .softRow(top: shown.isEmpty, bottom: true)
+            .padding(.horizontal, 20)
+            row(Array(list.prefix(12)))
         }
     }
 
-    /// „12 Rezepte · Zuletzt: Shakshuka“.
-    private func bookLine(_ list: [SavedRecipe]) -> String {
-        guard let latest = list.max(by: { $0.createdAt < $1.createdAt }) else { return TN("books.count", 0) }
-        return TN("books.count", list.count) + " · " + T("books.latest", latest.title)
-    }
-
-    private var recentSection: some View {
-        let shown = Array(recipes.prefix(10))
-        let styles = shown.dishStyles
-        return Section {
-            ForEach(shown) { recipe in
-                NavigationLink { RecipeDetailView(recipe: recipe) } label: { RecipeRow(recipe: recipe, style: styles[recipe.id]) }
-                    .flatRow(rule: true)
+    /// Gläser auf dem Brett, darunter die Namen. Ein leeres Buch zeigt einen freien Platz.
+    private func row(_ list: [SavedRecipe]) -> some View {
+        let width: CGFloat = 82
+        let column: CGFloat = typeSize.isAccessibilitySize ? 190 : 104
+        return ScrollView(.horizontal, showsIndicators: false) {
+            HStack(alignment: .jarBase, spacing: 10) {
+                if list.isEmpty {
+                    VStack(alignment: .leading, spacing: 5) {
+                        JarView.empty(width: width)
+                            .alignmentGuide(.jarBase) { $0[.bottom] }
+                        Text(T("books.empty"))
+                            .font(Typo.small())
+                            .foregroundStyle(Palette.sub)
+                            .padding(.top, 8)
+                    }
+                }
+                ForEach(list) { recipe in
+                    NavigationLink {
+                        RecipeDetailView(recipe: recipe)
+                    } label: {
+                        VStack(alignment: .leading, spacing: 0) {
+                            RecipeJar(recipe: recipe, width: width)
+                                .alignmentGuide(.jarBase) { $0[.bottom] }
+                            Text(recipe.title)
+                                .font(Typo.note().weight(.medium))
+                                .foregroundStyle(Palette.ink)
+                                .lineLimit(2)
+                                .minimumScaleFactor(0.85)
+                                .multilineTextAlignment(.leading)
+                                .padding(.top, 13)
+                            if !recipe.person.isEmpty {
+                                Text(T("detail.from", recipe.person))
+                                    .font(Typo.small())
+                                    .foregroundStyle(Palette.sub)
+                                    .lineLimit(1)
+                            }
+                        }
+                        .frame(width: column, alignment: .leading)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
             }
-        } header: {
-            Text(T("home.recent"))
-                .font(Typo.rowTitle())
-                .foregroundStyle(Palette.ink)
-                .textCase(nil)
-                .padding(.top, 8)
-                .padding(.leading, 4)
+            .padding(.horizontal, 20)
+            .background(alignment: Alignment(horizontal: .leading, vertical: .jarBase)) {
+                // Das Brett reicht über den ganzen Bildschirm, auch bei wenigen Gläsern.
+                ShelfBoard(bleed: 0)
+                    .frame(width: 4000)
+                    .offset(x: -1000)
+                    .alignmentGuide(.jarBase) { $0[.top] }
+            }
         }
+        .scrollClipDisabled()
     }
 
     private func createBook() {
@@ -287,6 +272,15 @@ struct CookbooksView: View {
     }
 }
 
+private extension VerticalAlignment {
+    /// Unterkante der Gläser = Oberkante des Bretts.
+    struct JarBase: AlignmentID {
+        static func defaultValue(in context: ViewDimensions) -> CGFloat { context[.bottom] }
+    }
+
+    static let jarBase = VerticalAlignment(JarBase.self)
+}
+
 /// Rezepte eines Kochbuchs (oder alle), durchsuchbar.
 struct RecipeListView: View {
     let bookID: UUID?
@@ -308,28 +302,24 @@ struct RecipeListView: View {
     }
 
     var body: some View {
-        let styles = items.dishStyles
-        return List {
+        List {
             if items.isEmpty {
-                VStack(alignment: .leading, spacing: 10) {
-                    Text(query.isEmpty ? T("books.empty") : T("books.search.none"))
+                if query.isEmpty {
+                    EmptyShelf(title: T("books.empty"), text: T("books.empty.text")) {
+                        Button(T("home.empty.button")) { nav.showAdd = true }
+                            .buttonStyle(FilledButtonStyle())
+                    }
+                    .padding(.top, 16)
+                    .flatRow()
+                } else {
+                    Text(T("books.search.none"))
                         .font(Typo.body())
                         .foregroundStyle(Palette.sub)
-                    if query.isEmpty {
-                        Button {
-                            nav.showAdd = true
-                        } label: {
-                            Label(T("home.empty.button"), systemImage: "plus")
-                        }
-                        .font(Typo.button())
-                        .foregroundStyle(Palette.ink)
-                        .frame(minHeight: 48)
-                    }
+                        .flatRow()
                 }
-                .flatRow()
             }
             ForEach(items) { recipe in
-                NavigationLink { RecipeDetailView(recipe: recipe) } label: { RecipeRow(recipe: recipe, style: styles[recipe.id]) }
+                NavigationLink { RecipeDetailView(recipe: recipe) } label: { RecipeRow(recipe: recipe) }
                     .swipeActions(edge: .trailing) {
                         if let bookID {
                             Button {
@@ -370,21 +360,6 @@ extension View {
                     .overlay(alignment: .top) {
                         if rule { Hairline().padding(.horizontal, 20) }
                     }
-            )
-    }
-
-    /// Listenzeile auf ruhiger Aufklapp-Fläche (oben bzw. unten gerundet).
-    func softRow(top: Bool, bottom: Bool) -> some View {
-        self
-            .listRowInsets(EdgeInsets(top: 2, leading: 36, bottom: 2, trailing: 36))
-            .listRowSeparator(.hidden)
-            .listRowBackground(
-                UnevenRoundedRectangle(topLeadingRadius: top ? 14 : 0, bottomLeadingRadius: bottom ? 14 : 0,
-                                       bottomTrailingRadius: bottom ? 14 : 0, topTrailingRadius: top ? 14 : 0,
-                                       style: .continuous)
-                    .fill(Palette.soft)
-                    .padding(.horizontal, 20)
-                    .padding(.bottom, bottom ? 8 : 0)
             )
     }
 }

@@ -17,6 +17,8 @@ struct RecipeDraft: Equatable, Sendable {
     var origin: String = "manual"
     /// Beim Prüfen festgelegtes Zeichnungs-Motiv (`DishMotif.rawValue`); leer = noch nicht festgelegt.
     var dishMotif: String = ""
+    /// Von wem das Rezept ist („Oma“), frei eingetragen. Leer = nicht angegeben.
+    var person: String = ""
 
     var parsedIngredients: [IngredientLine] { ingredients.map(IngredientParser.parse) }
     var uncertainCount: Int { parsedIngredients.filter { !$0.confident }.count }

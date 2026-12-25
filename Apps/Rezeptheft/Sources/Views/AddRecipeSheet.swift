@@ -5,8 +5,7 @@ import VisionKit
 import UIKit
 import PhotoCore
 
-/// Plus-Blatt „Rezept holen“ (Safranfaden): „Aus dem Internet“ mit erkanntem Link (Einfügen und Lesen in einem Tipp)
-/// und den freien Importen, „Aus einem Bild“ (Kochbuch-Seite, Bildschirmfoto), „Mit eigenen Worten“ (Text, von Hand);
+/// Plus-Blatt „Rezept holen“: oben der Link (Einfügen und Lesen in einem Tipp), darunter die übrigen Wege als Liste;
 /// danach Prüfen und Speichern. Scheitert ein Import, führt „Trotzdem prüfen“ mit dem Gelesenen weiter.
 /// Gratis: 5 gelungene Importe pro Woche, von Hand schreiben immer. Foto und Bildschirmfoto nur mit Plus.
 struct AddRecipeSheet: View {
@@ -76,7 +75,7 @@ struct AddRecipeSheet: View {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(alignment: .center, spacing: 12) {
                     Text(T("add.sheet.title"))
-                        .titleStyle(Typo.dishTitle())
+                        .titleStyle()
                         .accessibilityAddTraits(.isHeader)
                     Spacer(minLength: 8)
                     RoundIconButton(symbol: "xmark", label: T("common.close")) { nav.showAdd = false }
@@ -86,12 +85,11 @@ struct AddRecipeSheet: View {
 
                 if let error = flow.error { errorBlock(error) }
 
-                groupTitle(T("add.group.web"))
                 linkBlock
 
                 // Foto ohne Rückfrage: zwei getrennte Zeilen, Texterkennung danach gleich.
                 groupTitle(T("add.group.image"))
-                    .padding(.top, 10)
+                    .padding(.top, 18)
                 VStack(spacing: 0) {
                     Hairline()
                     wayRow(symbol: "camera", title: T("add.photo"),
@@ -106,7 +104,7 @@ struct AddRecipeSheet: View {
                 }
 
                 groupTitle(T("add.group.words"))
-                    .padding(.top, 10)
+                    .padding(.top, 18)
                 VStack(spacing: 0) {
                     Hairline()
                     wayRow(symbol: "text.alignleft", title: T("add.text"),
@@ -119,28 +117,23 @@ struct AddRecipeSheet: View {
                     }
                 }
 
-                HStack(alignment: .top, spacing: 8) {
-                    Image(systemName: "info.circle")
-                        .font(.system(size: 14, weight: .regular))
-                    Text(T("add.fast"))
-                        .font(Typo.small())
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .foregroundStyle(Palette.sub)
-                .padding(.top, 14)
-                .accessibilityElement(children: .combine)
+                Text(T("add.fast"))
+                    .font(Typo.small())
+                    .foregroundStyle(Palette.sub)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 12)
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
         }
-        .background(Palette.card.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
     }
 
     private func groupTitle(_ text: String) -> some View {
         Text(text)
-            .font(Typo.note())
-            .foregroundStyle(Palette.sub)
+            .font(Typo.section())
+            .foregroundStyle(Palette.ink)
+            .fixedSize(horizontal: false, vertical: true)
             .accessibilityAddTraits(.isHeader)
     }
 
@@ -149,15 +142,8 @@ struct AddRecipeSheet: View {
     private var linkBlock: some View {
         VStack(alignment: .leading, spacing: 10) {
             if clipboardHasLink {
-                HStack(alignment: .center, spacing: 8) {
-                    Pill(T("add.link.found"), symbol: "link")
-                    Text(T("add.link.clipboard"))
-                        .font(Typo.small())
-                        .foregroundStyle(Palette.sub)
-                        .lineLimit(2)
-                }
                 Text(T("add.link.ready"))
-                    .font(Typo.rowTitle())
+                    .font(Typo.section())
                     .foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
                 // Einfügen und Lesen in einem Tipp (wie die Link-Karte auf Start; iOS fragt beim ersten Mal, ob eingefügt werden darf).
@@ -172,9 +158,10 @@ struct AddRecipeSheet: View {
                 .disabled(flow.busy)
                 .padding(.top, 4)
             } else {
-                Text(T("add.link"))
-                    .font(Typo.rowTitle())
+                Text(T("add.group.web"))
+                    .font(Typo.section())
                     .foregroundStyle(Palette.ink)
+                    .accessibilityAddTraits(.isHeader)
                 Text(T("add.link.sub"))
                     .font(Typo.note())
                     .foregroundStyle(Palette.sub)
@@ -198,8 +185,7 @@ struct AddRecipeSheet: View {
                     startImport(.link)
                 } label: {
                     Text(T("add.link.other"))
-                        .font(Typo.note().weight(.medium))
-                        .underline()
+                        .font(Typo.bodyBold())
                         .foregroundStyle(Palette.ink)
                         .frame(minHeight: 44)
                         .contentShape(Rectangle())
@@ -208,10 +194,7 @@ struct AddRecipeSheet: View {
                 .disabled(flow.busy)
             }
         }
-        .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: Look.radius, style: .continuous).fill(Palette.bg))
-        .overlay(RoundedRectangle(cornerRadius: Look.radius, style: .continuous).strokeBorder(Palette.line, lineWidth: Look.line))
     }
 
     /// Einfügen-Knopf von iOS: fügt den kopierten Link ein und holt das Rezept sofort.
@@ -239,9 +222,10 @@ struct AddRecipeSheet: View {
         } label: {
             HStack(spacing: typeSize.isAccessibilitySize ? 10 : 14) {
                 Image(systemName: symbol)
-                    .font(.system(size: 19, weight: .regular))
+                    .font(.system(.title3, design: .default, weight: .regular))
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                     .foregroundStyle(Palette.ink)
-                    .frame(width: 26)
+                    .frame(minWidth: 28)
                 Adaptive(spacing: 4) {
                     Text(title)
                         .font(Typo.body())
@@ -348,7 +332,8 @@ struct AddRecipeSheet: View {
         ZStack {
             Palette.bg.opacity(0.92).ignoresSafeArea()
             VStack(spacing: 14) {
-                ProgressView().controlSize(.large).tint(Palette.accent)
+                JarView(layers: [], width: 96, look: .open)
+                ProgressView().tint(Palette.ink)
                 Text(T("add.reading"))
                     .font(Typo.section())
                     .foregroundStyle(Palette.ink)
@@ -384,7 +369,7 @@ struct AddRecipeSheet: View {
                 .buttonStyle(FilledButtonStyle())
                 .disabled(flow.busy || flow.linkText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
-            .padding(16)
+            .padding(20)
         }
         .navigationTitle(T("add.link"))
         .navigationBarTitleDisplayMode(.inline)
@@ -413,7 +398,7 @@ struct AddRecipeSheet: View {
             .buttonStyle(FilledButtonStyle())
             .disabled(flow.busy || flow.pasteText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
         }
-        .padding(16)
+        .padding(20)
         .navigationTitle(T("add.text"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { backButton }
@@ -633,9 +618,10 @@ struct AddRecipeSheet: View {
         guard wasFirst, !core.purchases.hasAccess, !d.bool(forKey: key), !d.bool(forKey: "seedDemo") else { return }
         d.set(true, forKey: key)
         let core = core
+        let nav = nav
         Task { @MainActor in
             try? await Task.sleep(nanoseconds: 1_200_000_000)
-            if !core.purchases.hasAccess { core.isPaywallPresented = true }
+            nav.presentPaywall(core)
         }
     }
 }

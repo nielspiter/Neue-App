@@ -2,19 +2,18 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-// Grundstil „Safranfaden“ (Entwürfe v3, Platz 1, Projektstandard Design): Schriften, Formen und wiederkehrende Bausteine.
+// Schriften, Formen und wiederkehrende Bausteine. Überschriften, Mengen und Kochschritte in der schmalen Systemschrift:
+// So passen lange Rezeptnamen, und in der Küche ist die Schrift größer. Bildwelt „Schichtglas“: Views/JarView.swift.
 // Farben: `Palette` in Recipe.swift. Werte: entwuerfe/v3/theme-werte.md. Nur iOS-Systemschrift (SF Pro), SF Symbols.
 
 /// Schrift-Rangordnung über die Text-Stile von iOS: alles wächst mit der eingestellten Schriftgröße (Dynamic Type).
 enum Typo {
     /// Seitentitel („Diese Woche“, „Kochbücher“).
-    static func screenTitle() -> Font { .system(.largeTitle, design: .default, weight: .semibold) }
+    static func screenTitle() -> Font { .system(.largeTitle, design: .default, weight: .bold).width(.condensed) }
     /// Rezeptname groß („Zitronenrisotto“).
-    static func dishTitle() -> Font { .system(.title, design: .default, weight: .semibold) }
+    static func dishTitle() -> Font { .system(.title, design: .default, weight: .bold).width(.condensed) }
     /// Abschnitt („Zutaten“, „Montag, 14. Dezember“).
-    static func section() -> Font { .system(.title3, design: .default, weight: .semibold) }
-    /// Kochmodus: Anweisung.
-    static func stepText() -> Font { .system(.title2, design: .default, weight: .regular) }
+    static func section() -> Font { .system(.title2, design: .default, weight: .bold).width(.condensed) }
     /// Zeilentitel („Einkauf“, Rezeptname in Listen).
     static func rowTitle() -> Font { .system(.headline, design: .default, weight: .semibold) }
     /// Lesetext.
@@ -22,11 +21,9 @@ enum Typo {
     /// Lesetext hervorgehoben.
     static func bodyBold() -> Font { .system(.body, design: .default, weight: .semibold) }
     /// Mengen in Listen: gleich breite Ziffern, fett.
-    static func amount() -> Font { .system(.body, design: .default, weight: .semibold).monospacedDigit() }
+    static func amount() -> Font { .system(.title3, design: .default, weight: .semibold).width(.condensed).monospacedDigit() }
     /// Mengen groß und leicht (Einkauf, „Für diesen Schritt“).
-    static func quantity() -> Font { .system(.title2, design: .default, weight: .light).monospacedDigit() }
-    /// Mittelgroße leichte Zahl (Kochbücher, Portionen).
-    static func number() -> Font { .system(.largeTitle, design: .default, weight: .light).monospacedDigit() }
+    static func quantity() -> Font { .system(.title2, design: .default, weight: .semibold).width(.condensed).monospacedDigit() }
     /// Nebentext (Farbe `Palette.sub`).
     static func note() -> Font { .system(.subheadline, design: .default, weight: .regular) }
     /// Kleintext („Instagram · 25 Min“).
@@ -38,8 +35,8 @@ enum Typo {
     /// Beschriftung der Menüleiste (aktiver Reiter halbfett).
     static func tab(active: Bool) -> Font { .system(.caption2, design: .default, weight: active ? .semibold : .medium) }
 
-    /// Laufweite der Titel (−0,02 em).
-    static let titleTracking: CGFloat = -0.5
+    /// Laufweite der schmalen Titel.
+    static let titleTracking: CGFloat = -0.2
 }
 
 /// Formwerte: weiche Rundungen, feine Linien, Kapseln.
@@ -52,8 +49,6 @@ enum Look {
     static let line: CGFloat = 1
     /// Rand von Abhakfeldern, Zweitknöpfen, Tageringen.
     static let border: CGFloat = 1.6
-    /// Strichmuster für freie Tage.
-    static let dash: [CGFloat] = [5, 4]
     /// Runder Symbol-Knopf.
     static let icon: CGFloat = 44
     /// Abhakfeld (34 × 34, Radius 11, Rand 1,8 pt).
@@ -76,35 +71,7 @@ struct Hairline: View {
     }
 }
 
-/// Karte: weiß, Radius 20, sehr leichter Schatten (im Dunkelmodus statt Schatten eine feine Linie).
-struct PanelModifier: ViewModifier {
-    var padding: CGFloat = 16
-    var fill: Color = Palette.card
-    var radius: CGFloat = Look.radius
-    @Environment(\.colorScheme) private var scheme
-
-    func body(content: Content) -> some View {
-        content
-            .padding(padding)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(
-                RoundedRectangle(cornerRadius: radius, style: .continuous)
-                    .fill(fill)
-                    .shadow(color: scheme == .dark ? .clear : Color.black.opacity(0.05), radius: 8, x: 0, y: 4)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: radius, style: .continuous)
-                    .strokeBorder(scheme == .dark ? Palette.line : Color.clear, lineWidth: Look.line)
-            )
-    }
-}
-
 extension View {
-    /// Karte im Grundstil.
-    func panel(padding: CGFloat = 16, fill: Color = Palette.card, radius: CGFloat = Look.radius) -> some View {
-        modifier(PanelModifier(padding: padding, fill: fill, radius: radius))
-    }
-
     /// Fläche ohne Schatten (Aufklappen, Portionen-Leiste, Rückfrage).
     func softFill(_ fill: Color = Palette.soft, radius: CGFloat = Look.smallRadius) -> some View {
         background(RoundedRectangle(cornerRadius: radius, style: .continuous).fill(fill))
@@ -120,17 +87,20 @@ extension View {
                 .strokeBorder(Palette.line2, lineWidth: Look.line))
     }
 
-    /// Gestrichelter Rahmen (freie Tage, Hinweise).
-    func dashedBox(color: Color = Palette.line2, radius: CGFloat = 16) -> some View {
-        overlay(
-            RoundedRectangle(cornerRadius: radius, style: .continuous)
-                .strokeBorder(color, style: StrokeStyle(lineWidth: Look.border, dash: Look.dash))
-        )
-    }
-
     /// Bildschirmgrund (kühles Hellgrau / echtes Dunkel).
     func screenBg() -> some View {
         background(Palette.bg.ignoresSafeArea())
+    }
+
+    /// Feste Fußleiste: deckender Grund, darüber läuft die Liste weich aus.
+    func softFooter(_ color: Color = Palette.bg) -> some View {
+        background(alignment: .top) {
+            LinearGradient(colors: [color.opacity(0), color], startPoint: .top, endPoint: .bottom)
+                .frame(height: 24)
+                .offset(y: -24)
+                .allowsHitTesting(false)
+        }
+        .background(color.ignoresSafeArea(edges: .bottom))
     }
 
     /// Beim Rollen läuft nichts unter die Uhr (Seiten ohne Navigationsleiste).
@@ -156,7 +126,7 @@ extension View {
 /// Mengen-Spalte (78 pt) mit Text daneben. Bei sehr großer Schrift steht die Menge darüber, damit nichts gequetscht wird.
 struct AmountColumn<Content: View>: View {
     let amount: String
-    var font: Font = .system(.headline, design: .default, weight: .semibold).monospacedDigit()
+    var font: Font = Typo.amount()
     @ViewBuilder let content: () -> Content
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -217,40 +187,7 @@ struct Kicker: View {
     }
 }
 
-/// Pille: Kapsel in Safran-Tönung („aus 2 Rezepten“, „1 Rückfrage“, „Link erkannt“), auf Wunsch neutral.
-struct Pill: View {
-    enum Kind { case tint, soft, outline }
-
-    let text: String
-    var symbol: String?
-    var kind: Kind = .tint
-
-    init(_ text: String, symbol: String? = nil, kind: Kind = .tint) {
-        self.text = text
-        self.symbol = symbol
-        self.kind = kind
-    }
-
-    var body: some View {
-        HStack(spacing: 4) {
-            if let symbol {
-                Image(systemName: symbol)
-                    .font(.system(.caption, design: .default, weight: .semibold))
-            }
-            Text(text)
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
-        }
-        .font(Typo.label())
-        .foregroundStyle(kind == .tint ? Palette.onTint : Palette.ink)
-        .padding(.horizontal, 10)
-        .padding(.vertical, 5)
-        .background(Capsule().fill(kind == .tint ? Palette.tint : (kind == .soft ? Palette.soft : Palette.card)))
-        .overlay(Capsule().strokeBorder(kind == .outline ? Palette.line2 : Color.clear, lineWidth: Look.line))
-    }
-}
-
-/// Große leichte Zahl („35“, „14“, „42“), wächst mit der Schriftgröße (an `.largeTitle` gemessen).
+/// Große Zahl („35“, „14“, „42“), wächst mit der Schriftgröße (an `.largeTitle` gemessen).
 struct BigNumber: View {
     let text: String
     var color: Color = Palette.ink
@@ -264,7 +201,7 @@ struct BigNumber: View {
 
     var body: some View {
         Text(text)
-            .font(.system(size: size, weight: .light).monospacedDigit())
+            .font(.system(size: size, weight: .bold).width(.condensed).monospacedDigit())
             .foregroundStyle(color)
             .lineLimit(1)
             .minimumScaleFactor(0.5)
@@ -297,7 +234,7 @@ struct FittedTitle: View {
     }
 
     private func font(_ scale: CGFloat) -> Font {
-        .system(size: size * scale, weight: .semibold)
+        .system(size: size * scale, weight: .bold).width(.condensed)
     }
 
     /// Der Titel selbst; meldet als Wunschbreite 0, damit nur das längste Wort über die Stufe entscheidet.
@@ -333,20 +270,18 @@ struct FittedTitle: View {
     }
 }
 
-/// Schild „Plus“.
-struct PlusBadge: View {
-    var body: some View {
-        Pill(T("common.plus"), kind: .soft)
-    }
-}
-
-/// Wortmarke „CookTab“: Safran-Punkt (9 pt) und Name, halbfett, enge Laufweite.
+/// Wortmarke „CookTab“ mit dem kleinen Glas.
 struct Wordmark: View {
+    /// Drei Schichten wie im App-Zeichen: Tomate, Zitrone, Kräuter.
+    private static let mark: [JarLayer] = [
+        JarLayer(id: 0, name: "", tone: LayerTone(hex: 0xDB4B34, texture: .smooth), share: 0.36, firstStep: 0),
+        JarLayer(id: 1, name: "", tone: LayerTone(hex: 0xF4CB37, texture: .smooth), share: 0.34, firstStep: 0),
+        JarLayer(id: 2, name: "", tone: LayerTone(hex: 0x3F8A4A, texture: .smooth), share: 0.3, firstStep: 0)
+    ]
+
     var body: some View {
         HStack(spacing: 7) {
-            Circle()
-                .fill(Palette.accent)
-                .frame(width: 9, height: 9)
+            JarView(layers: Self.mark, width: 20)
             Text(verbatim: "CookTab")
                 .font(.system(.title3, design: .default, weight: .bold))
                 .tracking(-0.6)
@@ -355,77 +290,6 @@ struct Wordmark: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: "CookTab"))
         .accessibilityAddTraits(.isHeader)
-    }
-}
-
-/// Herkunft einer Einkaufszeile. Ein Rezept: Safran-Punkt + Name. Mehrere: Verzweigung vom Punkt zu je einem Ast
-/// „2 · Zitronenrisotto“ / „1 · Ofengemüse“ (Teilmengen je Rezept), statt gleicher Doppelpunkte.
-struct OriginBranch: View {
-    let parts: [ShoppingPart]
-    let unit: MeasureUnit?
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            if parts.count == 1 {
-                HStack(spacing: 6) {
-                    Circle().fill(Palette.accent).frame(width: 7, height: 7)
-                    Text(parts[0].recipe)
-                        .lineLimit(2)
-                }
-            } else {
-                ForEach(Array(parts.enumerated()), id: \.offset) { index, part in
-                    HStack(spacing: 6) {
-                        BranchConnector(first: index == 0, last: index == parts.count - 1)
-                            .stroke(Palette.accent, style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
-                            .frame(width: 18)
-                            .overlay(alignment: .leading) {
-                                if index == 0 {
-                                    Circle().fill(Palette.accent).frame(width: 7, height: 7)
-                                }
-                            }
-                        Text(label(part))
-                            .lineLimit(2)
-                            .padding(.vertical, 3)
-                    }
-                    .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-        }
-        .font(Typo.small())
-        .foregroundStyle(Palette.sub)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(parts.map(label).joined(separator: ", "))
-    }
-
-    private func label(_ part: ShoppingPart) -> String {
-        guard let q = part.quantity, q > 0 else { return part.recipe }
-        let amount = IngredientFormat.amount(q, unit)
-        return amount + " · " + part.recipe
-    }
-}
-
-/// Linien der Verzweigung: Stamm links, je Zeile ein Bogen zum Text.
-struct BranchConnector: Shape {
-    var first: Bool
-    var last: Bool
-
-    func path(in rect: CGRect) -> Path {
-        var p = Path()
-        let x = rect.minX + 3.5
-        let y = rect.midY
-        if first {
-            p.move(to: CGPoint(x: x, y: y))
-            p.addLine(to: CGPoint(x: rect.maxX, y: y))
-        } else {
-            p.move(to: CGPoint(x: x, y: rect.minY))
-            p.addLine(to: CGPoint(x: x, y: max(rect.minY, y - 6)))
-            p.addQuadCurve(to: CGPoint(x: rect.maxX, y: y), control: CGPoint(x: x, y: y))
-        }
-        if !last {
-            p.move(to: CGPoint(x: x, y: y))
-            p.addLine(to: CGPoint(x: x, y: rect.maxY))
-        }
-        return p
     }
 }
 
@@ -481,7 +345,7 @@ struct SoftButtonStyle: ButtonStyle {
     }
 }
 
-/// Runder Symbol-Knopf (Suche, Einstellungen, Schließen, Woche vor/zurück).
+/// Symbol-Knopf ohne eigene Fläche (Suche, Einstellungen, Schließen, Woche vor/zurück), Tippfläche 44 pt.
 struct RoundIconButton: View {
     let symbol: String
     let label: String
@@ -497,37 +361,29 @@ struct RoundIconButton: View {
     }
 }
 
-/// Inhalt eines runden Symbol-Knopfs (auch für NavigationLink und ShareLink): weißer Kreis mit leichtem Schatten.
+/// Inhalt eines Symbol-Knopfs (auch für NavigationLink und ShareLink).
 struct RoundIcon: View {
     let symbol: String
     var size: CGFloat = Look.icon
-    var fill: Color = Palette.card
-    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         Image(systemName: symbol)
-            .font(.system(size: 17, weight: .medium))
+            .font(.system(.title3, design: .default, weight: .medium))
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .foregroundStyle(Palette.ink)
-            .frame(width: size, height: size)
-            .background(
-                Circle()
-                    .fill(fill)
-                    .shadow(color: scheme == .dark || fill != Palette.card ? .clear : Color.black.opacity(0.06), radius: 6, x: 0, y: 2)
-            )
-            .overlay(Circle().strokeBorder(scheme == .dark ? Palette.line : Color.clear, lineWidth: Look.line))
-            .contentShape(Circle())
+            .frame(minWidth: size, minHeight: size)
+            .contentShape(Rectangle())
     }
 }
 
-/// Zeile einer Rezeptliste: Gericht-Kachel 44 (Foto oder Zeichnung), Titel, Herkunft, Minuten.
+/// Zeile einer Rezeptliste: Glas (oder Foto), Titel, Herkunft, Minuten.
 struct RecipeRow: View {
     let recipe: SavedRecipe
-    /// Zeichnung aus der Liste (Nachbarn verschieden); ohne Angabe die des Rezepts.
-    var style: DishStyle?
 
     var body: some View {
         HStack(spacing: 12) {
-            DishThumb(style: style ?? recipe.dishStyle, photo: recipe.imageData, size: 44, radius: 12)
+            RecipeJar(recipe: recipe, width: 40)
+                .frame(width: 44)
             VStack(alignment: .leading, spacing: 2) {
                 Text(recipe.title)
                     .font(Typo.rowTitle())
@@ -536,7 +392,7 @@ struct RecipeRow: View {
                 HStack(spacing: 4) {
                     Text(recipe.originShort)
                     if let m = recipe.minutes {
-                        Text("·")
+                        Text(verbatim: "·")
                         Text(T("common.minutes", m))
                     }
                 }
@@ -554,6 +410,7 @@ struct RecipeRow: View {
 extension SavedRecipe {
     /// Kurze Quelle („Instagram“, „Kochbuch“).
     var originShort: String {
+        if !person.isEmpty { return T("detail.from", person) }
         switch origin {
         case "social", "web":
             let raw = (sourceName ?? "").replacingOccurrences(of: "www.", with: "")

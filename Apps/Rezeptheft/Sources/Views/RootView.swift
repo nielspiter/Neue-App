@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Hauptbereich: eigene helle Menüleiste (Start · Kochbücher · Plan · Einkauf links, rechts Kapsel „+ Rezept“), Einstellungen oben rechts auf Start.
+/// Hauptbereich: eigene Menüleiste (Start · Kochbücher · Plan · Einkauf, rechts „+ Rezept“), Einstellungen oben rechts auf Start.
 /// Eigene Leiste, weil `TabShell` des Kerns einen Kamera-Knopf hat; hier öffnet „+ Rezept“ das Blatt „Rezept holen“.
 struct RootView: View {
     @Environment(CoreServices.self) private var core
@@ -56,6 +56,10 @@ struct RootView: View {
                 CookModeView(recipe: recipe, servings: target.servings)
             }
         }
+        .fullScreenCover(isPresented: $nav.showPlus) {
+            PlusView { nav.showPlus = false }
+                .environment(core)
+        }
         .fullScreenCover(item: $shot) { ShotView(screen: $0).environment(nav).environment(core) }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { nav.refreshDay() }
@@ -63,7 +67,7 @@ struct RootView: View {
         .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: DispatchQueue.main)) { _ in
             nav.refreshDay()
         }
-        .reviewPrompt(core: core, isBusy: nav.showAdd)
+        .reviewPrompt(core: core, isBusy: nav.showAdd || nav.showPlus)
         .onAppear(perform: seedForScreenshots)
     }
 
@@ -71,9 +75,8 @@ struct RootView: View {
         (try? context.fetch(FetchDescriptor<SavedRecipe>()))?.first { $0.id == id }
     }
 
-    /// Menüleiste: weiß mit feiner Linie oben, vier Reiter links (aktiver Reiter mit Kapsel in Safran-Tönung),
-    /// rechts Kapsel „+ Rezept“ mit Plus in Safran. Passt es nicht (große Schrift), teilen sich die Reiter die Breite
-    /// und der Knopf zeigt nur das Plus.
+    /// Menüleiste: vier Reiter (aktiv: dunkel und halbfett), rechts „+ Rezept“. Passt es nicht (große Schrift), teilen sich
+    /// die Reiter die Breite und der Knopf zeigt nur das Plus.
     private var bar: some View {
         VStack(spacing: 0) {
             Hairline()
@@ -104,10 +107,9 @@ struct RootView: View {
             nav.tab = item.id
         } label: {
             VStack(spacing: 3) {
-                Image(systemName: item.symbol)
-                    .font(.system(size: 19, weight: .regular))
-                    .frame(width: 52, height: 30)
-                    .background(Capsule().fill(on ? Palette.tint : Color.clear))
+                Image(systemName: on && item.id != .plan ? item.symbol + ".fill" : item.symbol)
+                    .font(.system(size: 20, weight: on ? .semibold : .regular))
+                    .frame(width: 52, height: 28)
                 Text(item.title)
                     .font(Typo.tab(active: on))
                     .lineLimit(1)
@@ -123,7 +125,7 @@ struct RootView: View {
         .accessibilityAddTraits(on ? .isSelected : [])
     }
 
-    /// Kapsel „+ Rezept“ (44 hoch, feine Linie, Plus in Safran), knapp nur mit Plus.
+    /// „+ Rezept“ (44 hoch, feine Linie), knapp nur mit Plus.
     private func plusButton(compact: Bool) -> some View {
         Button {
             Haptics.tap()
@@ -132,7 +134,7 @@ struct RootView: View {
             HStack(spacing: 6) {
                 Image(systemName: "plus")
                     .font(.system(size: 19, weight: .semibold))
-                    .foregroundStyle(Palette.accent)
+                    .foregroundStyle(Palette.ink)
                 if !compact {
                     Text(T("tab.add"))
                         .font(Typo.button())
@@ -166,13 +168,14 @@ struct RootView: View {
         }
         #if DEBUG
         if let name = defaults.string(forKey: "shotOpen") { shot = ShotScreen(rawValue: name) }
+        if defaults.bool(forKey: "showPaywall") { nav.showPlus = true }
         #endif
     }
 }
 
 /// Einzelne Seiten für automatische Bildschirmfotos (`-shotOpen recipe`), siehe `screenshots.txt`.
 enum ShotScreen: String, Identifiable {
-    case recipe, plain, cook, timer, review, link, profile, toList, planSheet, store, emptyBook, meals
+    case recipe, plain, cook, timer, review, link, profile, toList, planSheet, store, emptyBook, meals, finished
 
     var id: String { rawValue }
 }
@@ -185,7 +188,8 @@ struct ShotView: View {
     @State private var flow = AddFlow()
 
     var body: some View {
-        if let recipe = recipes.first {
+        // Überall dasselbe Beispiel: das Risotto, das heute im Plan steht.
+        if let recipe = recipes.first(where: { $0.origin == "web" }) ?? recipes.first {
             content(recipe)
         }
     }
@@ -196,6 +200,7 @@ struct ShotView: View {
         case .recipe: NavigationStack { RecipeDetailView(recipe: recipe) }
         case .plain: NavigationStack { RecipeDetailView(recipe: recipes.first { $0.origin == "text" } ?? recipe) }
         case .cook: CookModeView(recipe: recipe, servings: 4, startStep: 2)
+        case .finished: CookModeView(recipe: recipe, servings: 4, finished: true)
         case .timer:
             CookModeView(recipe: recipe, servings: 4, startStep: 2)
                 .onAppear {
@@ -219,17 +224,21 @@ struct ShotView: View {
     }
 }
 
-/// Beispieldaten für Bildschirmfotos (vier Rezepte mit echten Zutaten, Plan dieser Woche, Kochbücher, Vorrat).
+/// Beispieldaten für Bildschirmfotos (fünf Rezepte mit echten Zutaten, Plan dieser Woche, Kochbücher, Vorrat).
+/// Alles hängt am heutigen Tag: heute Risotto, gestern gekocht das Ofengemüse, morgen Shakshuka, übermorgen „Reste“.
 enum DemoData {
+    /// Platz in der Woche, `offset` Tage von heute; läuft am Rand der Woche um.
+    static func slot(today: Int, offset: Int, count: Int = 7) -> Int { ((today + offset) % count + count) % count }
+
     @MainActor
     static func seed(into context: ModelContext) {
         let existing = (try? context.fetch(FetchDescriptor<SavedRecipe>())) ?? []
         guard existing.isEmpty else { return }
 
-        let quick = Cookbook(name: T("demo.book.quick"), symbol: "flame", sortIndex: 0)
-        let baking = Cookbook(name: T("demo.book.baking"), symbol: "birthday.cake", sortIndex: 1)
-        let sunday = Cookbook(name: T("demo.book.sunday"), symbol: "sun.max", sortIndex: 2)
-        [quick, baking, sunday].forEach { context.insert($0) }
+        let sunday = Cookbook(name: T("demo.book.sunday"), symbol: "sun.max", sortIndex: 0)
+        let quick = Cookbook(name: T("demo.book.quick"), symbol: "flame", sortIndex: 1)
+        let baking = Cookbook(name: T("demo.book.baking"), symbol: "birthday.cake", sortIndex: 2)
+        [sunday, quick, baking].forEach { context.insert($0) }
 
         func lines(_ key: String) -> [String] {
             T(key).components(separatedBy: "|").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
@@ -244,28 +253,37 @@ enum DemoData {
             d.sourceName = source
             d.ingredients = lines("demo.\(key).ing")
             d.steps = lines("demo.\(key).steps")
-            let created = Calendar.current.date(byAdding: .day, value: -daysAgo, to: .now) ?? .now
+            let created = Calendar.current.date(byAdding: .day, value: -daysAgo, to: CoreClock.now) ?? CoreClock.now
             let r = SavedRecipe(draft: d, cookbookIDs: books, now: created)
             context.insert(r)
             return r
         }
 
-        let veg = recipe("veg", servings: 2, minutes: 35, origin: "manual", source: nil, books: [quick.id], daysAgo: 6)
-        let apple = recipe("apple", servings: 12, minutes: 60, origin: "photo", source: nil, books: [baking.id, sunday.id], daysAgo: 3)
-        let risotto = recipe("risotto", servings: 4, minutes: 40, origin: "web", source: "kochtagebuch.de", books: [quick.id, sunday.id], daysAgo: 1)
+        let veg = recipe("veg", servings: 2, minutes: 35, origin: "manual", source: nil, books: [quick.id, sunday.id], daysAgo: 6)
+        let apple = recipe("apple", servings: 12, minutes: 60, origin: "photo", source: nil, books: [sunday.id, baking.id], daysAgo: 3)
+        let risotto = recipe("risotto", servings: 4, minutes: 40, origin: "web", source: "kochtagebuch.de", books: [sunday.id, quick.id], daysAgo: 1)
         let shakshuka = recipe("shakshuka", servings: 2, minutes: 25, origin: "social", source: "instagram.com", books: [quick.id], daysAgo: 0)
         veg.notes = T("demo.veg.note")
-        // Eingefügter Text ohne passendes Motiv: neutraler Teller.
+        apple.person = T("demo.apple.person")
+        // Eingefügter Text ohne Foto und ohne Quelle.
         var pasted = RecipeReader.parseText(T("demo.review.text"))
         pasted.origin = "text"
-        let earlier = Calendar.current.date(byAdding: .day, value: -9, to: .now) ?? .now
+        let earlier = Calendar.current.date(byAdding: .day, value: -9, to: CoreClock.now) ?? CoreClock.now
         context.insert(SavedRecipe(draft: pasted, cookbookIDs: [quick.id], now: earlier))
 
         let days = Week.days(from: Week.start(of: CoreClock.now))
+        let today = days.firstIndex { Calendar.current.isDate($0, inSameDayAs: CoreClock.now) } ?? 0
         let household = Prefs.household
-        let plan: [(Int, Meal, SavedRecipe)] = [(0, .dinner, veg), (1, .dinner, shakshuka), (3, .dinner, risotto), (5, .lunch, apple)]
-        for (index, meal, r) in plan where index < days.count {
-            context.insert(PlanEntry(day: days[index], meal: meal, recipeID: r.id, servings: meal == .lunch ? 4 : household))
+        let plan: [(Int, Meal, SavedRecipe)] = [(-1, .dinner, veg), (0, .dinner, risotto), (1, .dinner, shakshuka), (3, .lunch, apple)]
+        for (offset, meal, r) in plan {
+            let index = slot(today: today, offset: offset)
+            guard index < days.count else { continue }
+            context.insert(PlanEntry(day: days[index], meal: meal, recipeID: r.id, servings: meal == .lunch ? 12 : max(4, household)))
+            if offset < 0, index < today { r.lastCookedAt = days[index].addingTimeInterval(19 * 3600) }
+        }
+        let free = slot(today: today, offset: 2)
+        if free < days.count {
+            context.insert(PlanEntry(day: days[free], meal: .dinner, recipeID: nil, servings: household, text: T("demo.plan.free")))
         }
 
         for name in [T("demo.staple.salt"), T("demo.staple.pepper"), T("demo.staple.oil")] {

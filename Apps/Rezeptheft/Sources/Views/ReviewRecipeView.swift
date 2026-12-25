@@ -1,9 +1,11 @@
 import SwiftUI
 import SwiftData
+import UIKit
 import PhotoCore
 
-/// Prüfen vor dem Speichern (Safranfaden, Runde 2). Nichts geht still verloren: eine unsichere Zeile klappt an Ort und Stelle als
-/// Rückfrage mit klaren Antwortknöpfen auf („Wie viel enthält die Dose?“ · 400 g · 800 g · Andere · Unbekannt).
+/// Prüfen vor dem Speichern. Das Glas füllt sich mit den gelesenen Zutaten: Wer eine Zeile ändert, sieht es sofort.
+/// Nichts geht still verloren: Eine unsichere Zeile klappt an Ort und Stelle als Rückfrage mit klaren Antwortknöpfen auf
+/// („Wie viel enthält die Dose?“ · 400 g · 800 g · Andere · Unbekannt).
 /// Wird auch zum Bearbeiten eines gespeicherten Rezepts benutzt (`isNew == false`).
 struct ReviewRecipeView: View {
     @Binding var draft: RecipeDraft
@@ -88,8 +90,9 @@ struct ReviewRecipeView: View {
             .buttonStyle(FilledButtonStyle())
             .disabled(!canSave)
             .padding(.horizontal, 20)
-            .padding(.vertical, 10)
-            .background(Palette.bg)
+            .padding(.top, 6)
+            .padding(.bottom, 10)
+            .softFooter()
         }
         .navigationTitle(isNew ? T("review.title") : T("review.edit"))
         .navigationBarTitleDisplayMode(.inline)
@@ -103,7 +106,9 @@ struct ReviewRecipeView: View {
             ToolbarItem(placement: .confirmationAction) {
                 // „1 Rückfrage“ statt eines Anteils (keine Genauigkeits-Prozentangabe). Gespeichert wird mit dem großen Knopf unten.
                 if !openUnsure.isEmpty {
-                    Pill(openUnsure.count == 1 ? T("review.ask.one") : T("review.ask.many", openUnsure.count))
+                    Text(openUnsure.count == 1 ? T("review.ask.one") : T("review.ask.many", openUnsure.count))
+                        .font(Typo.note().weight(.semibold))
+                        .foregroundStyle(Palette.ink)
                 }
             }
         }
@@ -150,30 +155,54 @@ struct ReviewRecipeView: View {
         draft.dishMotif = DishArt.style(key: dishKey, title: draft.title, ingredients: draft.ingredients).motif.rawValue
     }
 
-    private var dishStyle: DishStyle {
-        DishArt.style(key: dishKey, fixed: draft.dishMotif, title: draft.title, ingredients: draft.ingredients)
-    }
-
-    /// Kopf: Gericht (Foto oder Zeichnung, 64 pt) neben dem Rezeptnamen, Quelle; Portionen und Minuten zum Anpassen.
-    /// Bei sehr großer Schrift steht das Gericht unter dem Namen.
+    /// Kopf: Titel links, rechts das Glas (oder Foto) auf dem Brett; darunter „Von wem?“, Portionen und Minuten.
     private var head: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            if typeSize.isAccessibilitySize {
-                VStack(alignment: .leading, spacing: 10) {
-                    titleBlock
-                    DishPlate(style: dishStyle, photo: draft.imageData, size: 64)
+        VStack(alignment: .leading, spacing: 14) {
+            VStack(spacing: 0) {
+                if typeSize.isAccessibilitySize {
+                    VStack(alignment: .leading, spacing: 12) {
+                        titleBlock
+                        jar
+                    }
+                } else {
+                    HStack(alignment: .bottom, spacing: 14) {
+                        titleBlock.padding(.bottom, 14)
+                        jar
+                    }
                 }
-            } else {
-                HStack(alignment: .center, spacing: 14) {
-                    DishPlate(style: dishStyle, photo: draft.imageData, size: 64)
-                    titleBlock
-                }
+                ShelfBoard(bleed: 20)
             }
             if let duplicateTitle { notice(T("review.duplicate", duplicateTitle)) }
+            personField
             pills
-                .padding(.top, 4)
             if !draft.servingsKnown { notice(T("review.servings.unknown")) }
         }
+    }
+
+    @ViewBuilder
+    private var jar: some View {
+        if let data = draft.imageData, let image = UIImage(data: data) {
+            PhotoStand(image: image, width: 104, height: 128)
+        } else if draft.ingredients.isEmpty {
+            JarView(layers: [], width: 104, look: .open)
+        } else {
+            JarView(layers: JarCache.layers(ingredients: draft.ingredients, steps: draft.steps),
+                    seed: DishArt.stableHash(dishKey), width: 104)
+        }
+    }
+
+    /// „Von wem? Oma“: macht aus einem Rezept ein Familienrezept.
+    private var personField: some View {
+        Adaptive(spacing: 12, alignment: .firstTextBaseline) {
+            Text(T("review.person"))
+                .font(Typo.bodyBold())
+                .foregroundStyle(Palette.ink)
+            TextField(T("review.person.placeholder"), text: $draft.person)
+                .font(Typo.body())
+                .submitLabel(.done)
+                .accessibilityLabel(T("review.person"))
+        }
+        .inputField(padding: 14)
     }
 
     /// Ruhiger Hinweis in Safran-Tönung.
@@ -192,7 +221,7 @@ struct ReviewRecipeView: View {
             TextField(T("review.title.placeholder"), text: $draft.title, axis: .vertical)
                 .font(Typo.dishTitle())
                 .foregroundStyle(Palette.ink)
-                .lineLimit(1...3)
+                .lineLimit(1...4)
             if let source = draft.sourceName ?? draft.sourceURL {
                 Text(source)
                     .font(Typo.note())
@@ -204,7 +233,7 @@ struct ReviewRecipeView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// Rückfrage an Ort und Stelle (ruhige Fläche): die Zeile wie gelesen, Safran-Punkt, die Frage und klare Antwortknöpfe.
+    /// Rückfrage an Ort und Stelle (ruhige Fläche): mit Safran-Rand die Zeile wie gelesen, die Frage und klare Antwortknöpfe.
     /// Gebinde: übliche Größen (400 g · 800 g), „Andere“ (Zeile bearbeiten), „Unbekannt“ (ohne Größe übernehmen).
     /// Vage Menge: „Menge eingeben“, „Ohne Menge übernehmen“. Keine erfundenen Mengen: die Wahl trifft der Nutzer.
     private func unsureField(index: Int, line: IngredientLine, question: ReviewQuestion) -> some View {
@@ -220,11 +249,6 @@ struct ReviewRecipeView: View {
                 Text(verbatim: line.quantity == nil ? line.raw : line.name)
                     .font(Typo.body())
                     .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 4)
-                Circle()
-                    .fill(Palette.accent)
-                    .frame(width: 8, height: 8)
-                    .accessibilityHidden(true)
             }
             .foregroundStyle(Palette.ink)
             Text(questionText(question))
@@ -267,6 +291,7 @@ struct ReviewRecipeView: View {
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
         .softFill(Palette.soft, radius: 16)
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Palette.accent, lineWidth: Look.border))
         .padding(.vertical, 6)
     }
 
@@ -318,7 +343,7 @@ struct ReviewRecipeView: View {
         .buttonStyle(.plain)
     }
 
-    /// Portionen und Minuten als ruhige Kapseln mit − und +.
+    /// Portionen und Minuten mit − und +.
     private var pills: some View {
         Adaptive(spacing: 8) {
             stepper(value: TN("common.servings", draft.servings),
@@ -351,9 +376,8 @@ struct ReviewRecipeView: View {
                 .padding(.horizontal, 4)
             RoundIconButton(symbol: "plus", label: more, size: 44, action: onMore)
         }
-        .padding(3)
         .frame(maxWidth: .infinity)
-        .background(Capsule().fill(Palette.soft))
+        .overlay(RoundedRectangle(cornerRadius: Look.smallRadius, style: .continuous).strokeBorder(Palette.line2, lineWidth: Look.line))
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 
@@ -549,7 +573,7 @@ struct ReviewRecipeView: View {
         .padding(.top, -6)
     }
 
-    /// Kochbücher als Kapseln zum Antippen (gewählt = schwarz), „+“ öffnet die Auswahl.
+    /// Kochbücher als Kapseln zum Antippen (gewählt = dunkler Rand), „+“ öffnet die Auswahl.
     private var bookSection: some View {
         Adaptive(spacing: 10) {
             Text(T("review.book"))
@@ -566,11 +590,11 @@ struct ReviewRecipeView: View {
                             Text(book.name)
                                 .font(Typo.note().weight(.medium))
                                 .lineLimit(1)
-                                .foregroundStyle(on ? Palette.onPrimary : Palette.ink)
+                                .foregroundStyle(Palette.ink)
                                 .padding(.horizontal, 14)
                                 .frame(minHeight: 44)
-                                .background(Capsule().fill(on ? Palette.primary : Palette.card))
-                                .overlay(Capsule().strokeBorder(on ? Color.clear : Palette.line2, lineWidth: Look.line))
+                                .background(Capsule().fill(Palette.card))
+                                .overlay(Capsule().strokeBorder(on ? Palette.ink : Palette.line2, lineWidth: on ? 2 : Look.line))
                                 .contentShape(Capsule())
                         }
                         .buttonStyle(.plain)

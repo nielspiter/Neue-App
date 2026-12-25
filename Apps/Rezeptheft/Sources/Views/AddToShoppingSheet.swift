@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Abhakfeld im Grundstil (34 × 34, Radius 11): Rand 1,8 pt mit 3:1-Kontrast; abgehakt in Safran mit dunklem Haken.
+/// Abhakfeld im Grundstil (34 × 34, Radius 11): Rand 1,8 pt mit 3:1-Kontrast; abgehakt dunkel gefüllt.
 struct CheckBox: View {
     let checked: Bool
     var size: CGFloat = Look.check
@@ -10,12 +10,12 @@ struct CheckBox: View {
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: size * 0.32, style: .continuous)
         ZStack {
-            shape.fill(checked ? Palette.accent : Palette.card)
+            shape.fill(checked ? Palette.ink : Palette.card)
             shape.strokeBorder(checked ? Color.clear : Palette.checkLine, lineWidth: Look.checkBorder)
             if checked {
                 Image(systemName: "checkmark")
                     .font(.system(size: size * 0.42, weight: .semibold))
-                    .foregroundStyle(Palette.onAccent)
+                    .foregroundStyle(Palette.onPrimary)
             }
         }
         .frame(width: size, height: size)
@@ -87,15 +87,18 @@ struct AddToShoppingSheet: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(recipe.title)
-                            .titleStyle(Typo.section())
-                            .accessibilityAddTraits(.isHeader)
-                        Text(T("tolist.week", WeekLabel.range(weekStart)))
-                            .font(Typo.note())
-                            .foregroundStyle(Palette.sub)
-                            .fixedSize(horizontal: false, vertical: true)
+                VStack(alignment: .leading, spacing: 18) {
+                    HStack(alignment: .center, spacing: 16) {
+                        RecipeJar(recipe: recipe, width: 58)
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(recipe.title)
+                                .titleStyle(Typo.dishTitle())
+                                .accessibilityAddTraits(.isHeader)
+                            Text(T("tolist.week", WeekLabel.range(weekStart)))
+                                .font(Typo.note())
+                                .foregroundStyle(Palette.sub)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
                     }
                     if planned {
                         Text(T("tolist.planned"))
@@ -109,13 +112,16 @@ struct AddToShoppingSheet: View {
                     servingsRow
                     ingredientCard
                     if existing != nil {
-                        Button(role: .destructive) {
+                        Button {
                             remove()
                         } label: {
                             Text(T("tolist.remove"))
-                                .frame(maxWidth: .infinity)
+                                .font(Typo.bodyBold())
+                                .foregroundStyle(Palette.error)
+                                .frame(minHeight: 44)
+                                .contentShape(Rectangle())
                         }
-                        .buttonStyle(SoftButtonStyle())
+                        .buttonStyle(.plain)
                         .disabled(saved)
                     }
                 }
@@ -133,8 +139,9 @@ struct AddToShoppingSheet: View {
                 .buttonStyle(FilledButtonStyle())
                 .disabled(saved || chosenCount == 0)
                 .padding(.horizontal, 20)
-                .padding(.vertical, 10)
-                .background(Palette.bg)
+                .padding(.top, 6)
+                .padding(.bottom, 10)
+                .softFooter()
             }
             .navigationTitle(T("tolist.title"))
             .navigationBarTitleDisplayMode(.inline)
@@ -148,41 +155,40 @@ struct AddToShoppingSheet: View {
         .tint(Palette.ink)
     }
 
-    /// Portionen: ruhige Kapsel mit − Zahl +.
+    /// Portionen: − 4 +.
     private var servingsRow: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 4) {
             Text(T("detail.servings.label"))
-                .font(Typo.body().weight(.medium))
+                .font(Typo.rowTitle())
                 .foregroundStyle(Palette.ink)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
             Spacer(minLength: 6)
-            RoundIconButton(symbol: "minus", label: T("detail.servings.less"), size: 44) {
+            RoundIconButton(symbol: "minus", label: T("detail.servings.less")) {
                 if servings > 1 { servings -= 1; Haptics.tick() }
             }
             Text("\(servings)")
-                .font(.system(.title3, design: .default, weight: .medium).monospacedDigit())
-                .foregroundStyle(Palette.onAccent)
+                .font(Typo.quantity())
+                .foregroundStyle(Palette.ink)
                 .lineLimit(1)
-                .minimumScaleFactor(0.6)
-                .frame(width: 40, height: 40)
-                .background(Circle().fill(Palette.accent))
+                .frame(minWidth: 36)
                 .accessibilityLabel(TN("common.servings", servings))
-            RoundIconButton(symbol: "plus", label: T("detail.servings.more"), size: 44) {
+            RoundIconButton(symbol: "plus", label: T("detail.servings.more")) {
                 if servings < 50 { servings += 1; Haptics.tick() }
             }
         }
-        .padding(.leading, 18)
-        .padding(.trailing, 8)
-        .padding(.vertical, 8)
-        .background(RoundedRectangle(cornerRadius: 30, style: .continuous).fill(Palette.soft))
+        .padding(.trailing, -10)
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
     private var ingredientCard: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Kicker(T("tolist.choose"))
-                .padding(.bottom, 6)
+            Text(T("tolist.choose"))
+                .font(Typo.section())
+                .foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+                .padding(.bottom, 8)
             if recipe.ingredients.isEmpty {
                 Hairline()
                 Text(T("detail.ingredients.none"))
@@ -195,7 +201,6 @@ struct AddToShoppingSheet: View {
                 ingredientRow(row.id, line: row.line, staple: row.staple)
             }
         }
-        .panel(padding: 16)
     }
 
     private func ingredientRow(_ index: Int, line: IngredientLine, staple: Bool) -> some View {
@@ -206,7 +211,15 @@ struct AddToShoppingSheet: View {
             if off.contains(index) { off.remove(index) } else { off.insert(index) }
         } label: {
             HStack(alignment: .center, spacing: 12) {
+                LayerChip(line.name, faded: !on)
                 VStack(alignment: .leading, spacing: 2) {
+                    let amount = IngredientFormat.amount(line)
+                    if !amount.isEmpty {
+                        Text(amount)
+                            .font(Typo.amount())
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
+                    }
                     Text(IngredientFormat.name(line))
                         .font(Typo.body())
                         .multilineTextAlignment(.leading)
@@ -218,10 +231,6 @@ struct AddToShoppingSheet: View {
                     }
                 }
                 Spacer(minLength: 0)
-                Text(IngredientFormat.amount(line))
-                    .font(Typo.amount())
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
                 CheckBox(checked: on, size: 30)
             }
             .foregroundStyle(on ? Palette.ink : Palette.sub)

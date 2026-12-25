@@ -69,21 +69,11 @@
 
 /* Pagina abbonamento */
 "paywall.headline" = "CookTab Plus";
-"paywall.sub" = "Salva tutte le ricette che vuoi, anche da foto e ricettari.";
-"paywall.b.imports" = "Importa ricette";
-"paywall.b.imports.free" = "%d/settimana";
-"paywall.b.photo" = "Leggi pagine di ricettari e screenshot";
-"paywall.b.plan" = "Piano settimanale";
-"paywall.b.list" = "Lista della spesa che somma";
-"paywall.b.private" = "Senza account, ricette solo sul tuo iPhone";
 "paywall.free" = "Senza abbonamento, piano settimanale, lista della spesa, modalità cucina e ricette scritte da te restano illimitati.";
 
 /* Questionario */
-"q.welcome.title" = "Ti diamo il benvenuto in CookTab";
-"q.welcome.sub" = "Tutte le tue ricette in un unico posto: pianificate e comprate in pochi tocchi.";
-"q.welcome.b1" = "Salva ricette da siti web, ricettari e post di Instagram o TikTok";
-"q.welcome.b2" = "Pianifica la settimana";
-"q.welcome.b3" = "Lista della spesa che somma gli ingredienti uguali";
+"q.welcome.title" = "Le tue ricette, in vista sullo scaffale";
+"q.welcome.sub" = "Ogni vasetto è una ricetta, ogni strato un ingrediente.";
 "q.household.title" = "Per quante persone cucini di solito?";
 "q.household.1" = "Per me";
 "q.household.2" = "In due";
@@ -114,30 +104,19 @@
 "common.delete" = "Elimina";
 "common.done" = "Fine";
 "common.edit" = "Modifica";
-"common.minutes" = "%d min";
+"common.minutes" = "%d min";
 "common.plus" = "Plus";
 "common.save" = "Salva";
-"common.servings" = "%d porzioni";
-"ready.kicker" = "Tutto pronto";
-"ready.title" = "Il tuo ricettario è pronto";
-"ready.sub" = "Ecco come funziona in tre passi: senza account, tutto salvato su questo iPhone.";
-"ready.step1.title" = "Salva";
-"ready.step1.text" = "Salva le ricette con il pulsante più: link, foto, testo o a mano.";
-"ready.step2.title" = "Pianifica";
-"ready.step2.text" = "Metti le ricette sui giorni della settimana.";
-"ready.step3.title" = "Fai la spesa";
-"ready.step3.text" = "La lista della spesa nasce dal piano: gli ingredienti uguali vengono sommati.";
+"common.servings" = "%d porzioni";
+"ready.title" = "Il tuo scaffale è pronto";
+"ready.sub" = "Ogni ricetta pianificata riempie un giorno. Non serve un account.";
 "ready.fast.title" = "Il modo più veloce";
 "ready.fast.text" = "In Safari tocca Condividi → Copia. Poi qui tocca più → Incolla link.";
 "ready.continue" = "Continua";
 "home.today.none" = "Pianifica oggi";
-"home.recent" = "Salvate di recente";
-"home.all" = "Tutte";
-"home.empty.kicker" = "Primo passo";
 "home.empty.title" = "Salva la tua prima ricetta";
 "home.empty.text" = "Incolla un link, incolla un testo o scrivila tu. Poi pianifica la settimana e ottieni la lista della spesa.";
 "home.empty.button" = "Salva ricetta";
-"home.tile.shopping.empty" = "Pianifica delle ricette e la lista si riempie.";
 "add.title" = "Salva ricetta";
 "add.link" = "Incolla link";
 "add.link.sub" = "Sito web. Instagram, TikTok e YouTube se la ricetta è scritta lì.";
@@ -195,7 +174,6 @@
 "share.footer" = "Condiviso da CookTab";
 "cook.step" = "Passaggio %d di %d";
 "cook.noSteps" = "Per questa ricetta non ci sono passaggi salvati. Gli ingredienti sono in alto.";
-"cook.screenOn" = "Schermo sempre acceso";
 "cook.back" = "Indietro";
 "cook.next" = "Avanti";
 "cook.done" = "Piatto pronto";
@@ -227,7 +205,7 @@
 "plan.add.recipes" = "Ricette salvate";
 "plan.add.norecipes" = "Ancora nessuna ricetta salvata.";
 "plan.entry.missing" = "Ricetta eliminata";
-"plan.entry.servings" = "%d porz.";
+"plan.entry.servings" = "%d porz.";
 "plan.entry.remove" = "Rimuovi dal piano";
 "plan.pick.day" = "Giorno";
 "plan.pick.meal" = "Pasto";
@@ -250,17 +228,11 @@
 "shop.staples.none" = "Ancora niente. Tieni premuta una riga per nasconderla.";
 "staples.placeholder" = "ad es. sale";
 "staples.footer" = "Questi ingredienti non compaiono mai nella lista della spesa.";
-"profile.title" = "Profilo";
-"profile.stat.recipes" = "Ricette";
-"profile.stat.books" = "Ricettari";
-"profile.stat.weeks" = "Settimane pianificate";
 "profile.general" = "Generale";
-"profile.planShop" = "Piano e spesa";
 "profile.subscription" = "Abbonamento";
 "profile.subscription.footer" = "Senza abbonamento, piano, lista della spesa, modalità cucina e ricette scritte da te restano illimitati. Puoi disdire in qualsiasi momento nelle impostazioni del tuo account Apple.";
 "profile.plus.price" = "%@ all’anno, disdici quando vuoi";
 "profile.plus.active" = "Attivo – grazie!";
-"profile.plus.see" = "Vedi";
 "profile.restore" = "Ripristina acquisti";
 "profile.manage" = "Gestisci abbonamento";
 "profile.legal" = "Note legali";
@@ -303,13 +275,12 @@
 "demo.veg.title" = "Verdure al forno con feta";
 "demo.veg.ing" = "200 g di feta|1 peperone rosso|1 zucchina|2 cipolle rosse|300 g di pomodori pelati|1 limone|2 cucchiai di olio d’oliva|1 cucchiaino di origano";
 "demo.veg.steps" = "Preriscalda il forno a 200 °C.|Taglia grossolanamente le verdure e mettile in una teglia con i pomodori, l’olio e l’origano.|Metti la feta al centro e cuoci in forno per 30 minuti.|Irrora con succo di limone.";
-"demo.apple.title" = "La torta di mele della nonna";
+"demo.apple.title" = "Torta di mele alla cannella";
 "demo.apple.ing" = "4 mele|200 g di farina|150 g di zucchero|125 g di burro|2 uova|1 bustina di lievito per dolci|1 pizzico di sale|1 cucchiaino di cannella";
 "demo.apple.steps" = "Monta il burro con lo zucchero fino a ottenere un composto spumoso, poi incorpora le uova una alla volta.|Aggiungi delicatamente farina, lievito e sale.|Versa l’impasto in una tortiera a cerniera.|Sbuccia le mele, tagliale a spicchi, disponile sopra e cospargi di cannella.|Cuoci a 180 °C per circa 45 minuti.";
 
 /* Grundstil Bonschiene (14.12.2026) */
 "tab.add" = "Ricetta";
-"home.dateline" = "%1$@ · Settimana %2$d";
 "home.day.today" = "oggi";
 "home.day.free" = "libero";
 "home.today.stamp" = "Oggi · %@";
@@ -323,11 +294,10 @@
 "detail.ingredients.for" = "Ingredienti · per %d";
 "detail.steps.head" = "Preparazione · %d passaggi";
 "cook.after" = "Dopo";
-"plan.week.title" = "Settimana %d";
+"plan.week.title" = "Settimana %d";
 "shop.sort.a11y" = "Ordina: %@";
 "add.sheet.title" = "Aggiungi una ricetta";
 "add.link.found" = "Link trovato";
-"add.link.clipboard" = "dagli appunti";
 
 /* Katalog-Abgleich: Einkauf ab Rezept, Link auf Start, Trotzdem prüfen, Timer, Teilen, Abhaken, Sortieren */
 "tolist.title" = "Aggiungi alla lista della spesa";
@@ -410,16 +380,11 @@
 "cook.timer.approx" = "tempo di cottura indicativo";
 "plan.shop.view" = "Vedi";
 "plan.meals.count" = "%d pasti";
-"shop.summary" = "da comprare · da %d ricette";
-"books.openAll" = "Apri tutte le %d";
 
 /* Runde 2: CookTab, Speise-Zeichnungen, Einkauf mit Verzweigung, Rückfragen mit Antwortknöpfen. */
 "home.today.latest" = "Salvata di recente";
-"home.shop.sub" = "sommata da %d ricette";
-"detail.steps.all" = "Tutti i %d passaggi";
 "books.all.count" = "Tutte le ricette · %d";
 "books.count" = "%d ricette";
-"books.latest" = "Ultima: %@";
 "review.ask.size.can" = "Quanto contiene la scatola?";
 "review.ask.size.jar" = "Quanto contiene il barattolo?";
 "review.ask.size.pack" = "Quanto contiene la confezione?";
@@ -452,7 +417,6 @@
 "cook.textAmounts.one" = "Le quantità nel testo valgono per %d porzione.";
 "count.items" = "%d articoli";
 "count.items.one" = "%d articolo";
-"count.done" = "presi: %d";
 "plan.entry.edit" = "Modifica %@";
 "profile.plus.noPrice" = "Vedi prezzo e durata";
 "profile.restore.ok" = "CookTab Plus è di nuovo attivo.";
@@ -467,19 +431,15 @@
 "shop.hidden.one" = "%d articolo preso nascosto";
 "shop.hidden.show" = "Mostra di nuovo";
 "shop.listed.double" = "È anche nel piano di questa settimana, quindi conta due volte.";
-"shop.open" = "da comprare";
 "shop.store.later" = "Dopo";
 "shop.store.later.hint" = "Sposta l’articolo in fondo alla lista.";
 "tolist.planned" = "Questa ricetta è già nel piano di questa settimana. I suoi ingredienti sono nella lista e verrebbero aggiunti di nuovo.";
 "demo.review.text" = "Tapenade\nPer 4 persone\nIngredienti\n1 barattolo di olive nere\n2 cucchiai di capperi\n1 spicchio d’aglio\n3 cucchiai di olio d’oliva\n1 limone\nPreparazione\nTritare finemente le olive, i capperi e l’aglio.\nMescolare con l’olio d’oliva e un po’ di succo di limone.\nLasciar riposare 10 minuti.";
 "books.count.one" = "%d ricetta";
-"books.openAll.one" = "Apri %d ricetta";
-"common.servings.one" = "%d porzione";
+"common.servings.one" = "%d porzione";
 "detail.ingredients.for.one" = "Ingredienti · per %d";
-"detail.steps.all.one" = "%d passaggio";
 "detail.steps.count.one" = "%d passaggio";
 "detail.steps.head.one" = "Preparazione · %d passaggio";
-"home.shop.sub.one" = "da %d ricetta";
 "plan.meals.count.one" = "%d pasto";
 "plan.meals.recipes.one" = "da %d ricetta";
 "review.more.lines.one" = "+ %d altro ingrediente";
@@ -487,5 +447,31 @@
 "settings.staples.value.one" = "%d ingrediente";
 "share.servings.one" = "Per %d porzione";
 "shop.listed.skipped.one" = "%d escluso";
-"shop.summary.one" = "da comprare · da %d ricetta";
 "tolist.add.one" = "Aggiungi %d ingrediente alla lista";
+
+/* Bildwelt Schichtglas: Regal, Kochansicht, Bezahlseite, Familienrezepte */
+"home.shop.nothing" = "niente da comprare";
+"plan.entry.cooked" = "Cucinato";
+"cook.finished.title" = "Buon appetito!";
+"cook.finished.text" = "«%@»: è pronto in tavola.";
+"cook.finished.note" = "Nota per la prossima volta";
+"shop.progress" = "%1$d da comprare, %2$d nel carrello";
+"review.person" = "Di chi è?";
+"review.person.placeholder" = "ad es. nonna";
+"detail.from" = "di %@";
+"demo.apple.person" = "nonna Lena";
+"demo.plan.free" = "Avanzi";
+"books.loose" = "Senza ricettario";
+"books.none.text" = "Salva una ricetta e qui comparirà il primo vasetto.";
+"books.empty.text" = "Apri una ricetta e scegli questo ricettario in «…».";
+"profile.kitchen" = "Cucina";
+"profile.count.books" = "%d ricettari";
+"profile.count.books.one" = "%d ricettario";
+"profile.count.weeks" = "%d settimane pianificate";
+"profile.count.weeks.one" = "%d settimana pianificata";
+"plus.headline" = "Spazio per tutte le tue ricette";
+"plus.b.imports" = "Tutte le ricette che vuoi da link e testi";
+"plus.b.photo" = "Leggere pagine di ricettari e screenshot";
+"plus.b.aisles" = "Ordinare la spesa secondo le corsie del tuo supermercato";
+"plus.perMonth" = "%@ al mese";
+"plus.example" = "Esempi";

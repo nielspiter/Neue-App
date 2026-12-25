@@ -23,6 +23,8 @@ final class SavedRecipe {
     /// Festgelegtes Zeichnungs-Motiv (`DishMotif.rawValue`), beim Prüfen einmal gewählt; leer = aus Titel und Zutaten.
     /// Neues Feld mit Standardwert: bestehende Speicher werden ohne Zutun übernommen.
     var dishMotif: String = ""
+    /// Von wem das Rezept ist („Oma“). Neues Feld mit Standardwert.
+    var person: String = ""
 
     /// `id`: Kennung aus dem Entwurf (damit die Zeichnung beim Prüfen und nach dem Speichern dieselbe ist).
     init(draft: RecipeDraft, cookbookIDs: [UUID] = [], now: Date = .now, id: UUID? = nil) {
@@ -37,6 +39,7 @@ final class SavedRecipe {
         steps = draft.steps
         imageData = draft.imageData
         dishMotif = draft.dishMotif
+        person = draft.person.trimmingCharacters(in: .whitespacesAndNewlines)
         self.cookbookIDs = cookbookIDs
         createdAt = now
     }
@@ -46,7 +49,7 @@ final class SavedRecipe {
     var draft: RecipeDraft {
         RecipeDraft(title: title, sourceURL: sourceURL, sourceName: sourceName, servings: servings, minutes: minutes,
                     ingredients: ingredients, steps: steps, imageURL: nil, imageData: imageData, origin: origin,
-                    dishMotif: dishMotif)
+                    dishMotif: dishMotif, person: person)
     }
 
     func apply(_ d: RecipeDraft) {
@@ -57,6 +60,7 @@ final class SavedRecipe {
         steps = d.steps.filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
         if d.imageData != nil { imageData = d.imageData }
         if !d.dishMotif.isEmpty { dishMotif = d.dishMotif }
+        person = d.person.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     /// Kurzer Herkunftstext („von instagram.com“, „aus dem Kochbuch fotografiert“).

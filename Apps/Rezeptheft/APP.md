@@ -14,8 +14,8 @@ planen und daraus eine Einkaufsliste bekommen, die gleiche Zutaten zusammenzähl
 | Abos | `rezeptheft.premium.yearly` 35,99 € (7 Tage Test), `rezeptheft.premium.monthly` 5,49 € (kein Wochenabo) |
 | Gratis | 5 Importe pro Woche (nur gelungene zählen); von Hand schreiben, Kochbücher, Plan, Einkaufsliste, Kochmodus unbegrenzt |
 | Plus | unbegrenzte Importe, Foto/Kochbuch-Seite und Bildschirmfoto lesen, Widget (später), eigene Gänge-Reihenfolge |
-| Aufbau | Grundstil „Safranfaden“ (`entwuerfe/v3/`, `Sources/Views/Style.swift`): vier Reiter plus Kapsel „+ Rezept“, Listen statt Karten-Raster, Mengen-Spalte links, gezeichnete Gerichte, Herkunft als Safran-Verzweigung, schwarze Kapsel als Hauptknopf |
-| Farben | Grund `#F6F7F9`, Karten weiß, Schrift fast schwarz, Akzent Safran `#F59614` (nie als Schriftfarbe); dunkel eigene Werte |
+| Aufbau | Bildwelt „Schichtglas“ (`Sources/Logic/JarLayers.swift`, `Sources/Views/JarView.swift`): Jedes Rezept ist ein Glas, dessen Schichten seine echten Zutaten sind. Die Woche ist ein Regal mit sieben Plätzen, jedes Kochbuch ein Brett, beim Kochen füllt sich das Glas. Eigene Fotos stehen als Bild auf dem Brett. Schmale Systemschrift für Titel, Mengen und Kochschritte. |
+| Farben | Ruhiger Grund `#F6F7F9`, Schrift fast schwarz; bunt sind nur die Zutaten. Safran `#F59614` nur für heute, Timer und Rückfragen (nie als Schriftfarbe); dunkel eigene Werte |
 | Schrift | iOS-Systemschrift, Mengen mit gleich breiten Ziffern |
 | Bereiche | Start · Kochbücher · Plan · Einkauf · „+ Rezept“; Profil oben rechts |
 | Sprachen | DE, EN, FR, ES, IT, PT, NL, PL; Auswahl im Profil („Wie das iPhone“ + 8) |

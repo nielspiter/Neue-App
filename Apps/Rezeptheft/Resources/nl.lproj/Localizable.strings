@@ -69,21 +69,11 @@
 
 /* Abonnementspagina */
 "paywall.headline" = "CookTab Plus";
-"paywall.sub" = "Bewaar zoveel recepten als je wilt – ook uit foto’s en kookboeken.";
-"paywall.b.imports" = "Recepten importeren";
-"paywall.b.imports.free" = "%d/week";
-"paywall.b.photo" = "Kookboekpagina’s en screenshots lezen";
-"paywall.b.plan" = "Weekplanning";
-"paywall.b.list" = "Boodschappenlijst die optelt";
-"paywall.b.private" = "Geen account, recepten alleen op je iPhone";
 "paywall.free" = "Zonder abonnement blijven weekplanning, boodschappenlijst, kookmodus en zelf geschreven recepten onbeperkt.";
 
 /* Vragenlijst */
-"q.welcome.title" = "Welkom bij CookTab";
-"q.welcome.sub" = "Al je recepten op één plek – gepland en ingekocht in een paar tikken.";
-"q.welcome.b1" = "Bewaar recepten van websites, uit kookboeken en uit berichten op Instagram of TikTok";
-"q.welcome.b2" = "Plan je week";
-"q.welcome.b3" = "Boodschappenlijst die dezelfde ingrediënten optelt";
+"q.welcome.title" = "Je recepten, goed zichtbaar op de plank";
+"q.welcome.sub" = "Elke pot is een recept, elke laag een ingrediënt.";
 "q.household.title" = "Voor hoeveel personen kook je meestal?";
 "q.household.1" = "Voor mezelf";
 "q.household.2" = "Met z’n tweeën";
@@ -114,30 +104,19 @@
 "common.delete" = "Verwijder";
 "common.done" = "Gereed";
 "common.edit" = "Wijzig";
-"common.minutes" = "%d min";
+"common.minutes" = "%d min";
 "common.plus" = "Plus";
 "common.save" = "Bewaar";
-"common.servings" = "%d porties";
-"ready.kicker" = "Alles klaar";
-"ready.title" = "Je receptenboek is klaar";
-"ready.sub" = "Zo werkt het in drie stappen – zonder account, alles bewaard op deze iPhone.";
-"ready.step1.title" = "Bewaren";
-"ready.step1.text" = "Bewaar recepten met de plusknop: link, foto, tekst of met de hand.";
-"ready.step2.title" = "Plannen";
-"ready.step2.text" = "Zet recepten op de dagen van de week.";
-"ready.step3.title" = "Boodschappen";
-"ready.step3.text" = "De boodschappenlijst ontstaat uit je planning – dezelfde ingrediënten worden opgeteld.";
+"common.servings" = "%d porties";
+"ready.title" = "Je plank staat klaar";
+"ready.sub" = "Elk recept dat je plant, vult een dag. Je hebt geen account nodig.";
 "ready.fast.title" = "De snelste manier";
 "ready.fast.text" = "Tik in Safari op Deel → Kopieer. Tik dan hier op plus → Plak link.";
 "ready.continue" = "Ga door";
 "home.today.none" = "Vandaag plannen";
-"home.recent" = "Onlangs bewaard";
-"home.all" = "Alle";
-"home.empty.kicker" = "Eerste stap";
 "home.empty.title" = "Bewaar je eerste recept";
 "home.empty.text" = "Plak een link, plak tekst of schrijf het zelf. Plan daarna je week en krijg je boodschappenlijst.";
 "home.empty.button" = "Bewaar recept";
-"home.tile.shopping.empty" = "Plan recepten, dan vult de lijst zich vanzelf.";
 "add.title" = "Bewaar recept";
 "add.link" = "Plak link";
 "add.link.sub" = "Website. Instagram, TikTok en YouTube als het recept daar uitgeschreven staat.";
@@ -195,7 +174,6 @@
 "share.footer" = "Gedeeld vanuit CookTab";
 "cook.step" = "Stap %d van %d";
 "cook.noSteps" = "Voor dit recept zijn geen stappen bewaard. De ingrediënten zie je bovenaan.";
-"cook.screenOn" = "Scherm blijft aan";
 "cook.back" = "Terug";
 "cook.next" = "Volgende";
 "cook.done" = "Klaar met koken";
@@ -227,7 +205,7 @@
 "plan.add.recipes" = "Bewaarde recepten";
 "plan.add.norecipes" = "Nog geen recepten bewaard.";
 "plan.entry.missing" = "Recept verwijderd";
-"plan.entry.servings" = "%d p.";
+"plan.entry.servings" = "%d p.";
 "plan.entry.remove" = "Haal uit planning";
 "plan.pick.day" = "Dag";
 "plan.pick.meal" = "Maaltijd";
@@ -250,17 +228,11 @@
 "shop.staples.none" = "Nog niets. Houd een regel ingedrukt om hem te verbergen.";
 "staples.placeholder" = "bijv. zout";
 "staples.footer" = "Deze ingrediënten verschijnen nooit op de boodschappenlijst.";
-"profile.title" = "Profiel";
-"profile.stat.recipes" = "Recepten";
-"profile.stat.books" = "Kookboeken";
-"profile.stat.weeks" = "Weken gepland";
 "profile.general" = "Algemeen";
-"profile.planShop" = "Planning & boodschappen";
 "profile.subscription" = "Abonnement";
 "profile.subscription.footer" = "Zonder abonnement blijven planning, boodschappenlijst, kookmodus en zelf geschreven recepten onbeperkt. Opzeggen kan altijd in de instellingen van je Apple-account.";
 "profile.plus.price" = "%@ per jaar, altijd opzegbaar";
 "profile.plus.active" = "Actief – bedankt!";
-"profile.plus.see" = "Bekijk";
 "profile.restore" = "Herstel aankopen";
 "profile.manage" = "Beheer abonnement";
 "profile.legal" = "Juridisch";
@@ -303,13 +275,12 @@
 "demo.veg.title" = "Ovengroenten met feta";
 "demo.veg.ing" = "200 g feta|1 rode paprika|1 courgette|2 rode uien|300 g tomatenblokjes uit blik|1 citroen|2 el olijfolie|1 tl oregano";
 "demo.veg.steps" = "Verwarm de oven voor op 200 °C.|Snijd de groenten grof en doe ze met de tomaten, olie en oregano in een ovenschaal.|Leg de feta in het midden en bak 30 minuten.|Besprenkel met citroensap.";
-"demo.apple.title" = "Oma’s appeltaart";
+"demo.apple.title" = "Appeltaart met kaneel";
 "demo.apple.ing" = "4 appels|200 g bloem|150 g suiker|125 g boter|2 eieren|1 zakje bakpoeder|1 snufje zout|1 tl kaneel";
 "demo.apple.steps" = "Klop boter en suiker luchtig en roer de eieren er één voor één door.|Spatel de bloem, het bakpoeder en het zout erdoor.|Doe het beslag in een springvorm.|Schil de appels, snijd ze in partjes, leg ze erop en bestrooi met kaneel.|Bak in ongeveer 45 minuten op 180 °C.";
 
 /* Grundstil Bonschiene (14.12.2026) */
 "tab.add" = "Recept";
-"home.dateline" = "%1$@ · Week %2$d";
 "home.day.today" = "vandaag";
 "home.day.free" = "vrij";
 "home.today.stamp" = "Vandaag · %@";
@@ -323,11 +294,10 @@
 "detail.ingredients.for" = "Ingrediënten · voor %d";
 "detail.steps.head" = "Bereiding · %d stappen";
 "cook.after" = "Daarna";
-"plan.week.title" = "Week %d";
+"plan.week.title" = "Week %d";
 "shop.sort.a11y" = "Ordenen: %@";
 "add.sheet.title" = "Nieuw recept ophalen";
 "add.link.found" = "Link gevonden";
-"add.link.clipboard" = "van het klembord";
 
 /* Katalog-Abgleich: Einkauf ab Rezept, Link auf Start, Trotzdem prüfen, Timer, Teilen, Abhaken, Sortieren */
 "tolist.title" = "Op de boodschappenlijst";
@@ -410,16 +380,11 @@
 "cook.timer.approx" = "geschatte bereidingstijd";
 "plan.shop.view" = "Bekijken";
 "plan.meals.count" = "%d maaltijden";
-"shop.summary" = "open · uit %d recepten";
-"books.openAll" = "Alle %d openen";
 
 /* Runde 2: CookTab, Speise-Zeichnungen, Einkauf mit Verzweigung, Rückfragen mit Antwortknöpfen. */
 "home.today.latest" = "Laatst bewaard";
-"home.shop.sub" = "opgeteld uit %d recepten";
-"detail.steps.all" = "Alle %d stappen";
 "books.all.count" = "Alle recepten · %d";
 "books.count" = "%d recepten";
-"books.latest" = "Laatst: %@";
 "review.ask.size.can" = "Hoeveel zit er in het blik?";
 "review.ask.size.jar" = "Hoeveel zit er in de pot?";
 "review.ask.size.pack" = "Hoeveel zit er in het pak?";
@@ -452,7 +417,6 @@
 "cook.textAmounts.one" = "Hoeveelheden in de tekst gelden voor %d portie.";
 "count.items" = "%d items";
 "count.items.one" = "%d item";
-"count.done" = "%d afgevinkt";
 "plan.entry.edit" = "%@ wijzigen";
 "profile.plus.noPrice" = "Bekijk prijs en looptijd";
 "profile.restore.ok" = "CookTab Plus is weer actief.";
@@ -467,19 +431,15 @@
 "shop.hidden.one" = "%d afgevinkt item verborgen";
 "shop.hidden.show" = "Toon weer";
 "shop.listed.double" = "Staat ook in de planning van deze week en telt dus dubbel.";
-"shop.open" = "open";
 "shop.store.later" = "Later";
 "shop.store.later.hint" = "Zet dit item achteraan de lijst.";
 "tolist.planned" = "Dit recept staat deze week al in de planning. De ingrediënten staan op de lijst en komen er dan nog eens bij.";
 "demo.review.text" = "Tapenade\nVoor 4 personen\nIngrediënten\n1 pot zwarte olijven\n2 el kappertjes\n1 teentje knoflook\n3 el olijfolie\n1 citroen\nBereiding\nHak de olijven, kappertjes en knoflook fijn.\nRoer de olijfolie en wat citroensap erdoor.\nLaat 10 minuten rusten.";
 "books.count.one" = "%d recept";
-"books.openAll.one" = "%d recept openen";
-"common.servings.one" = "%d portie";
+"common.servings.one" = "%d portie";
 "detail.ingredients.for.one" = "Ingrediënten · voor %d";
-"detail.steps.all.one" = "%d stap";
 "detail.steps.count.one" = "%d stap";
 "detail.steps.head.one" = "Bereiding · %d stap";
-"home.shop.sub.one" = "uit %d recept";
 "plan.meals.count.one" = "%d maaltijd";
 "plan.meals.recipes.one" = "uit %d recept";
 "review.more.lines.one" = "+ %d ander ingrediënt";
@@ -487,5 +447,31 @@
 "settings.staples.value.one" = "%d ingrediënt";
 "share.servings.one" = "Voor %d portie";
 "shop.listed.skipped.one" = "%d weggelaten";
-"shop.summary.one" = "open · uit %d recept";
 "tolist.add.one" = "%d ingrediënt op de lijst";
+
+/* Bildwelt Schichtglas: Regal, Kochansicht, Bezahlseite, Familienrezepte */
+"home.shop.nothing" = "niets nodig";
+"plan.entry.cooked" = "Gekookt";
+"cook.finished.title" = "Eet smakelijk!";
+"cook.finished.text" = "‘%@’ is gekookt.";
+"cook.finished.note" = "Notitie voor de volgende keer";
+"shop.progress" = "%1$d te kopen, %2$d in de kar";
+"review.person" = "Van wie?";
+"review.person.placeholder" = "bijv. oma";
+"detail.from" = "van %@";
+"demo.apple.person" = "oma Leen";
+"demo.plan.free" = "Restjes";
+"books.loose" = "Zonder kookboek";
+"books.none.text" = "Bewaar een recept, dan staat hier de eerste pot.";
+"books.empty.text" = "Open een recept en kies dit kookboek onder ‘…’.";
+"profile.kitchen" = "Keuken";
+"profile.count.books" = "%d kookboeken";
+"profile.count.books.one" = "%d kookboek";
+"profile.count.weeks" = "%d weken gepland";
+"profile.count.weeks.one" = "%d week gepland";
+"plus.headline" = "Plaats voor al je recepten";
+"plus.b.imports" = "Zoveel recepten uit links en tekst als je wilt";
+"plus.b.photo" = "Kookboekpagina’s en screenshots inlezen";
+"plus.b.aisles" = "Boodschappen op volgorde van de paden in je supermarkt";
+"plus.perMonth" = "%@ per maand";
+"plus.example" = "Voorbeelden";

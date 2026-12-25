@@ -14,7 +14,10 @@ struct RezeptheftApp: App {
     init() {
         AppLanguage.syncCore()
         UNUserNotificationCenter.current().delegate = NotificationPresenter.shared
-        _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall))
+        let services = CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall)
+        // Die App zeigt ihre eigene Seite `PlusView` (RootView); auch `-showPaywall YES` landet dort.
+        services.isPaywallPresented = false
+        _core = State(initialValue: services)
     }
 
     var body: some Scene {
@@ -28,7 +31,7 @@ struct RezeptheftApp: App {
             )
             .environment(core)
             .environment(\.theme, AppRecipe.theme)
-            .environment(\.onboardingHero, AnyView(WelcomeDishes()))
+            .environment(\.onboardingHero, AnyView(WelcomeShelf()))
             .environment(\.locale, AppLanguage.locale)
             .id("\(language)-\(generation)")
             .onChange(of: language, initial: true) { _, _ in

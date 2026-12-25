@@ -4,7 +4,7 @@ import PhotoCore
 
 /// Rezept der App: Aussehen, Abos, Bezahlseite, Fragebogen.
 /// Aufbau-Variante laut `SOLL.md` §10 (dock · segments · tiles · mittig · planThenMain · calm · rings · rounded · stepper ·
-/// outlined · capsule/solid · grouped). Farben und Schriften: Grundstil „Safranfaden“ (`Palette`, `Typo`, `Look`).
+/// outlined · capsule/solid · grouped). Farben und Schriften: `Palette`, `Typo`, `Look`; Bildwelt „Schichtglas“ in Views/JarView.swift.
 enum AppRecipe {
     /// Keine KI, kein Proxy-Rezept: die Kennung dient nur dem Kern (Speicher-Schlüssel, Bezahlseite).
     static let appID = "rezeptheft"
@@ -63,16 +63,14 @@ enum AppRecipe {
         usesAI: false
     )
 
+    /// Der Kern verlangt einen Inhalt; gezeigt wird die eigene Seite `PlusView`.
     static var paywall: PaywallContent {
         PaywallContent(
-            headline: T("paywall.headline"),
-            subheadline: T("paywall.sub"),
+            headline: T("plus.headline"),
             benefits: [
-                PaywallBenefit(systemImage: "link", text: T("paywall.b.imports"), freeValue: T("paywall.b.imports.free", ImportAllowance.freePerWeek), premiumValue: "∞"),
-                PaywallBenefit(systemImage: "camera.viewfinder", text: T("paywall.b.photo"), freeValue: "–", premiumValue: "✓"),
-                PaywallBenefit(systemImage: "calendar", text: T("paywall.b.plan"), freeValue: "✓", premiumValue: "✓"),
-                PaywallBenefit(systemImage: "cart", text: T("paywall.b.list"), freeValue: "✓", premiumValue: "✓"),
-                PaywallBenefit(systemImage: "lock.shield", text: T("paywall.b.private"), freeValue: "✓", premiumValue: "✓")
+                PaywallBenefit(systemImage: "link", text: T("plus.b.imports")),
+                PaywallBenefit(systemImage: "camera", text: T("plus.b.photo")),
+                PaywallBenefit(systemImage: "cart", text: T("plus.b.aisles"))
             ],
             symbol: "book.pages",
             freeNote: T("paywall.free")
@@ -83,31 +81,31 @@ enum AppRecipe {
         [
             OnboardingQuestion(
                 id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .info(systemImage: "book.pages", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")])
+                kind: .info(systemImage: "", bullets: [])
             ),
             OnboardingQuestion(
                 id: "household", title: T("q.household.title"),
                 kind: .choice([
-                    OnboardingOption("1", title: T("q.household.1"), systemImage: "person"),
-                    OnboardingOption("2", title: T("q.household.2"), systemImage: "person.2"),
-                    OnboardingOption("4", title: T("q.household.4"), systemImage: "person.3"),
-                    OnboardingOption("6", title: T("q.household.6"), systemImage: "person.3.sequence")
+                    OnboardingOption("1", title: T("q.household.1")),
+                    OnboardingOption("2", title: T("q.household.2")),
+                    OnboardingOption("4", title: T("q.household.4")),
+                    OnboardingOption("6", title: T("q.household.6"))
                 ])
             ),
             OnboardingQuestion(
                 id: "source", title: T("q.source.title"), subtitle: T("q.source.sub"),
                 kind: .choice([
-                    OnboardingOption("social", title: T("q.source.social"), systemImage: "play.rectangle"),
-                    OnboardingOption("web", title: T("q.source.web"), systemImage: "safari"),
-                    OnboardingOption("books", title: T("q.source.books"), systemImage: "book"),
-                    OnboardingOption("head", title: T("q.source.head"), systemImage: "brain.head.profile")
+                    OnboardingOption("social", title: T("q.source.social")),
+                    OnboardingOption("web", title: T("q.source.web")),
+                    OnboardingOption("books", title: T("q.source.books")),
+                    OnboardingOption("head", title: T("q.source.head"))
                 ])
             ),
             OnboardingQuestion(
                 id: "units", title: T("q.units.title"),
                 kind: .choice([
-                    OnboardingOption("metric", title: T("q.units.metric"), systemImage: "scalemass"),
-                    OnboardingOption("us", title: T("q.units.us"), systemImage: "cup.and.saucer")
+                    OnboardingOption("metric", title: T("q.units.metric")),
+                    OnboardingOption("us", title: T("q.units.us"))
                 ])
             )
         ]
@@ -147,7 +145,7 @@ enum Prefs {
     }
 }
 
-/// Farben des Grundstils „Safranfaden“ (Entwürfe v3, Platz 1, Projektstandard Design), hell und dunkel.
+/// Farben, hell und dunkel: ruhiger Grund, damit die Schichten in den Gläsern die einzige bunte Stelle sind.
 /// Ein anderer Grundstil braucht nur neue Werte hier sowie in `Typo` und `Look` (Sources/Views/Style.swift).
 enum Palette {
     /// Bildschirmgrund: kühles Hellgrau / echtes Dunkel.
@@ -157,7 +155,7 @@ enum Palette {
     /// Text, abgehakte Felder.
     static let ink = dynamic(0x111318, 0xF2F3F5)
     /// Nebentext.
-    static let sub = dynamic(0x6B7280, 0x9CA3AF)
+    static let sub = dynamic(0x5F6672, 0x9CA3AF)
     /// Trennlinien 1 pt.
     static let line = dynamic(0xECEDF0, 0x26272E)
     /// Ränder von Abhakfeldern, Zweitknöpfen, Tageringen.
@@ -178,6 +176,10 @@ enum Palette {
     static let onPrimary = dynamic(0xFFFFFF, 0x0B0B0F)
     /// Schrift auf gesperrten Knöpfen: ruhig, aber lesbar (über 4,5:1 auf `soft`).
     static let disabledInk = dynamic(0x5B626E, 0xA6ADB8)
+    /// Regalbrett, Glasrand und Deckel (Bildwelt „Schichtglas“, Views/JarView.swift).
+    static let board = dynamic(0xC9D0D8, 0x3A3E48)
+    static let glassEdge = dynamic(0xB3BDC9, 0x5F6672)
+    static let lid = dynamic(0x2B2F38, 0xC9CED6)
     /// Selten: echte Fehler (Einlesen fehlgeschlagen).
     static let error = dynamic(0xD92D45, 0xFF6B7D)
     /// Selten: gespeichert.

@@ -3,7 +3,7 @@ import SwiftData
 import StoreKit
 import PhotoCore
 
-/// Profil (Entwurf Profil-A1), oben rechts auf Start: Zahlen, Allgemein, Plan & Einkauf, Abo, Rechtliches.
+/// Einstellungen, oben rechts auf Start: Küche, App, Abo, Rechtliches, ganz unten für sich das Löschen.
 /// Eigener Aufbau statt `CoreSettingsView`, weil dessen Datenschutz-Block von einem KI-Dienst spricht; diese App hat keinen.
 struct ProfileView: View {
     @Environment(CoreServices.self) private var core
@@ -38,12 +38,44 @@ struct ProfileView: View {
     var body: some View {
         List {
             Section {
-                stats
+                NavigationLink {
+                    MealsEditor()
+                } label: {
+                    row(T("settings.meals"), value: T("settings.meals.value", mealCount))
+                }
+                Stepper(value: $household, in: 1...12) {
+                    Text(TN("settings.household", household))
+                }
+                NavigationLink {
+                    StaplesEditor()
+                } label: {
+                    row(T("shop.staples.title"), value: TN("settings.staples.value", staples.count))
+                }
+                if core.purchases.hasAccess {
+                    NavigationLink {
+                        AisleOrderView()
+                    } label: {
+                        row(T("settings.aisles"), value: aisleValue)
+                    }
+                } else {
+                    tapRow(T("settings.aisles"), value: T("common.plus"), symbol: "chevron.right") {
+                        nav.presentPaywall(core)
+                    }
+                }
             } header: {
-                Text(T("profile.title"))
-                    .titleStyle()
-                    .textCase(nil)
-                    .padding(.bottom, 6)
+                VStack(alignment: .leading, spacing: 20) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(T("home.settings"))
+                            .titleStyle()
+                        Text(statsLine)
+                            .font(Typo.note())
+                            .foregroundStyle(Palette.sub)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Text(T("profile.kitchen"))
+                }
+                .textCase(nil)
+                .padding(.bottom, 4)
             }
             .listRowBackground(Palette.card)
 
@@ -52,64 +84,32 @@ struct ProfileView: View {
                     Text(T("settings.language.system")).tag("")
                     ForEach(AppLanguage.codes, id: \.self) { Text(AppLanguage.nativeName($0)).tag($0) }
                 } label: {
-                    Label(T("settings.language"), systemImage: "globe")
+                    Text(T("settings.language"))
                 }
                 Picker(selection: $units) {
                     Text(T("units.metric")).tag(UnitSystem.metric.rawValue)
                     Text(T("units.us")).tag(UnitSystem.us.rawValue)
                 } label: {
-                    Label(T("settings.units"), systemImage: "ruler")
-                }
-                Stepper(value: $household, in: 1...12) {
-                    Label(TN("settings.household", household), systemImage: "person.2")
+                    Text(T("settings.units"))
                 }
             } header: {
-                Text(T("profile.general"))
+                Text(T("profile.general")).textCase(nil)
             }
             .listRowBackground(Palette.card)
 
             Section {
-                NavigationLink {
-                    MealsEditor()
-                } label: {
-                    row(T("settings.meals"), symbol: "calendar", value: T("settings.meals.value", mealCount))
-                }
-                NavigationLink {
-                    StaplesEditor()
-                } label: {
-                    row(T("shop.staples.title"), symbol: "archivebox", value: TN("settings.staples.value", staples.count))
-                }
                 if core.purchases.hasAccess {
-                    NavigationLink {
-                        AisleOrderView()
-                    } label: {
-                        row(T("settings.aisles"), symbol: "list.bullet", value: aisleValue)
-                    }
+                    row(T("paywall.headline"), value: plusLine)
                 } else {
-                    Button {
-                        nav.presentPaywall(core)
-                    } label: {
-                        HStack {
-                            row(T("settings.aisles"), symbol: "list.bullet", value: nil)
-                            PlusBadge()
-                        }
-                    }
-                    .buttonStyle(.plain)
+                    tapRow(T("paywall.headline"), value: plusLine, symbol: "chevron.right") { nav.presentPaywall(core) }
                 }
-            } header: {
-                Text(T("profile.planShop"))
-            }
-            .listRowBackground(Palette.card)
-
-            Section {
-                plusCard
                 Button {
                     guard !restoring else { return }
                     restoring = true
                     Task { await restore() }
                 } label: {
                     HStack {
-                        Label(T("profile.restore"), systemImage: "arrow.clockwise")
+                        Text(T("profile.restore")).foregroundStyle(Palette.ink)
                         if restoring {
                             Spacer(minLength: 8)
                             ProgressView()
@@ -117,56 +117,34 @@ struct ProfileView: View {
                     }
                 }
                 .disabled(restoring)
-                Button {
-                    showManage = true
-                } label: {
-                    Label(T("profile.manage"), systemImage: "creditcard")
-                }
+                tapRow(T("profile.manage"), value: nil, symbol: "chevron.right") { showManage = true }
             } header: {
-                Text(T("profile.subscription"))
+                Text(T("profile.subscription")).textCase(nil)
             } footer: {
                 Text(T("profile.subscription.footer"))
             }
             .listRowBackground(Palette.card)
 
             Section {
-                Button {
-                    openURL(core.config.legal.privacy)
-                } label: {
-                    Label(T("profile.privacy"), systemImage: "hand.raised")
-                }
-                Button {
-                    openURL(core.config.legal.terms)
-                } label: {
-                    Label(T("profile.terms"), systemImage: "doc.text")
-                }
                 if let support = core.config.legal.support {
-                    Button {
-                        openURL(support)
-                    } label: {
-                        Label(T("profile.support"), systemImage: "questionmark.circle")
-                    }
+                    tapRow(T("profile.support"), value: nil, symbol: "arrow.up.right") { openURL(support) }
                 }
+                tapRow(T("profile.privacy"), value: nil, symbol: "arrow.up.right") { openURL(core.config.legal.privacy) }
+                tapRow(T("profile.terms"), value: nil, symbol: "arrow.up.right") { openURL(core.config.legal.terms) }
+            } header: {
+                Text(T("profile.legal")).textCase(nil)
+            } footer: {
+                Text(T("profile.local.strong") + " " + T("profile.local.rest") + " " + T("profile.local.detail"))
+            }
+            .listRowBackground(Palette.card)
+
+            Section {
                 Button(role: .destructive) {
                     confirmDelete = true
                 } label: {
-                    Label(T("profile.deleteAll"), systemImage: "trash")
+                    Text(T("profile.deleteAll"))
+                        .foregroundStyle(Palette.error)
                 }
-            } header: {
-                Text(T("profile.legal"))
-            } footer: {
-                VStack(alignment: .leading, spacing: 10) {
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Image(systemName: "checkmark.shield")
-                            .foregroundStyle(Palette.ok)
-                        (Text(T("profile.local.strong")).fontWeight(.semibold).foregroundColor(Palette.ok)
-                            + Text(" " + T("profile.local.rest")))
-                            .font(Typo.note())
-                    }
-                    Text(T("profile.local.detail"))
-                        .font(Typo.note())
-                }
-                .padding(.top, 8)
             }
             .listRowBackground(Palette.card)
         }
@@ -198,70 +176,40 @@ struct ProfileView: View {
         Aisle.ordered == Aisle.allCases ? T("settings.aisles.standard") : T("settings.aisles.own")
     }
 
-    private var stats: some View {
-        Adaptive(spacing: 0) {
-            stat(recipes.count, T("profile.stat.recipes"))
-            statRule
-            stat(cookbooks.count, T("profile.stat.books"))
-            statRule
-            stat(weeksPlanned, T("profile.stat.weeks"))
-        }
-        .padding(.vertical, 8)
+    /// „5 Rezepte · 3 Kochbücher · 1 Woche geplant“ als ruhige Zeile.
+    private var statsLine: String {
+        [TN("books.count", recipes.count), TN("profile.count.books", cookbooks.count), TN("profile.count.weeks", weeksPlanned)]
+            .joined(separator: " · ")
     }
 
-    @ViewBuilder
-    private var statRule: some View {
-        if !typeSize.isAccessibilitySize { Rectangle().fill(Palette.line).frame(width: 1, height: 44) }
-    }
-
-    private func stat(_ n: Int, _ label: String) -> some View {
-        VStack(spacing: 2) {
-            Text("\(n)")
-                .font(Typo.number())
-                .foregroundStyle(Palette.ink)
-            Text(label)
-                .font(Typo.note())
-                .foregroundStyle(Palette.sub)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-        }
-        .frame(maxWidth: .infinity)
-        .accessibilityElement(children: .combine)
-    }
-
-    private func row(_ title: String, symbol: String, value: String?) -> some View {
+    /// Titel links, Wert rechts; bei sehr großer Schrift untereinander.
+    private func row(_ title: String, value: String?) -> some View {
         Adaptive(spacing: 4) {
-            Label(title, systemImage: symbol)
+            Text(title)
                 .foregroundStyle(Palette.ink)
-            if !typeSize.isAccessibilitySize { Spacer(minLength: 8) }
+                .multilineTextAlignment(.leading)
+            if !typeSize.isAccessibilitySize { Spacer(minLength: 12) }
             if let value {
-                Text(value).foregroundStyle(Palette.sub)
+                Text(value)
+                    .foregroundStyle(Palette.sub)
+                    .multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .trailing)
             }
         }
     }
 
-    private var plusCard: some View {
-        Adaptive(spacing: 12) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(T("paywall.headline"))
-                    .font(Typo.section())
-                    .foregroundStyle(Palette.ink)
-                Text(plusLine)
-                    .font(Typo.note())
-                    .foregroundStyle(Palette.sub)
-                    .fixedSize(horizontal: false, vertical: true)
+    /// Zeile, die etwas öffnet: Pfeil nach rechts bleibt in der App, Pfeil nach oben führt hinaus.
+    private func tapRow(_ title: String, value: String?, symbol: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 8) {
+                row(title, value: value)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: symbol)
+                    .font(.system(.footnote, design: .default, weight: .semibold))
+                    .foregroundStyle(Palette.checkLine)
             }
-            if !typeSize.isAccessibilitySize { Spacer(minLength: 8) }
-            if core.purchases.hasAccess {
-                Image(systemName: "checkmark.seal.fill")
-                    .font(.title2)
-                    .foregroundStyle(Palette.ok)
-            } else {
-                Button(T("profile.plus.see")) { nav.presentPaywall(core) }
-                    .buttonStyle(SoftButtonStyle())
-            }
+            .contentShape(Rectangle())
         }
-        .padding(.vertical, 6)
+        .buttonStyle(.plain)
     }
 
     @MainActor
@@ -320,7 +268,7 @@ struct MealsEditor: View {
                             Prefs.setMeals(Array(selected))
                         }
                     )) {
-                        Label(meal.title, systemImage: meal.symbol)
+                        Text(meal.title)
                     }
                 }
             } footer: {
@@ -344,7 +292,7 @@ struct AisleOrderView: View {
         List {
             Section {
                 ForEach(order) { aisle in
-                    Label(aisle.title, systemImage: aisle.symbol)
+                    Text(aisle.title)
                 }
                 .onMove { from, to in
                     order.move(fromOffsets: from, toOffset: to)

@@ -740,3 +740,75 @@ final class CountTextTests: XCTestCase {
         XCTAssertEqual(IngredientFormat.amount(nil, nil, units: .metric), "")
     }
 }
+
+/// Das Schichtglas: Farben, Reihenfolge und Füllstand kommen aus den echten Zutaten.
+final class JarLayersTests: XCTestCase {
+    private func layers(_ ingredients: [String], _ steps: [String]) -> [JarLayer] {
+        JarLayers.make(ingredients: ingredients.map(IngredientParser.parse), steps: steps)
+    }
+
+    func testSameColorInEveryLanguage() {
+        let red = JarLayers.tone(for: "Tomaten")
+        for name in ["tomatoes", "tomates", "pomodori", "tomaten", "pomidory"] {
+            XCTAssertEqual(JarLayers.tone(for: name), red, name)
+        }
+    }
+
+    func testOilIsNotAnOlive() {
+        XCTAssertNotEqual(JarLayers.tone(for: "Olivenöl"), JarLayers.tone(for: "schwarze Oliven"))
+        XCTAssertNotEqual(JarLayers.tone(for: "Paprikapulver"), JarLayers.tone(for: "rote Paprika"))
+    }
+
+    /// Unten liegt, was zuerst in den Topf kommt; mit jedem Schritt steigt der Füllstand.
+    func testOrderAndLevelFollowTheSteps() {
+        let jar = layers(["320 g Reis", "1 Zwiebel", "40 g Butter"], ["Zwiebel dünsten.", "Reis zugeben.", "Butter unterrühren."])
+        XCTAssertEqual(jar.map(\.id), [1, 0, 2])
+        XCTAssertEqual((0..<3).map { JarLayers.filled(jar, through: $0) }, [1, 2, 3])
+        XCTAssertEqual(jar.reduce(0) { $0 + $1.share }, 1, accuracy: 0.0001)
+    }
+
+    func testManyIngredientsKeepTheLargest() {
+        let many = (1...14).map { "\($0 * 10) g Zutat \($0)" }
+        let jar = layers(many, [])
+        XCTAssertEqual(jar.count, JarLayers.maximum)
+        XCTAssertFalse(jar.contains { $0.id == 0 })
+        XCTAssertTrue(layers([], []).isEmpty)
+    }
+}
+
+final class RedesignTests: XCTestCase {
+    /// „Von wem?“ geht beim Speichern und Bearbeiten nicht verloren.
+    func testPersonSurvivesSavingAndEditing() {
+        var draft = RecipeDraft()
+        draft.title = "Apfelkuchen"
+        draft.person = " Oma "
+        let recipe = SavedRecipe(draft: draft)
+        XCTAssertEqual(recipe.person, "Oma")
+        XCTAssertEqual(recipe.draft.person, "Oma")
+        XCTAssertTrue(recipe.originShort.contains("Oma"))
+        draft.person = ""
+        recipe.apply(draft)
+        XCTAssertEqual(recipe.person, "")
+    }
+
+    /// Kurze Schritte groß, lange kleiner, nie unter 28 pt.
+    @MainActor
+    func testStepTextShrinksWithLength() {
+        let sizes = [20, 80, 130, 200, 600].map { CookModeView.stepSize(String(repeating: "a", count: $0)) }
+        XCTAssertEqual(sizes, sizes.sorted(by: >))
+        XCTAssertGreaterThanOrEqual(sizes.last ?? 0, 28)
+    }
+
+    func testDemoDaysStayInTheWeek() {
+        XCTAssertEqual(DemoData.slot(today: 0, offset: -1), 6)
+        XCTAssertEqual(DemoData.slot(today: 5, offset: 3), 1)
+        XCTAssertEqual(DemoData.slot(today: 3, offset: 0), 3)
+    }
+
+    @MainActor
+    func testMonthlyShareAndChargeDay() {
+        XCTAssertEqual(PlusPlan.monthlyShare(of: 36), 3)
+        let start = Date(timeIntervalSince1970: 1_700_000_000)
+        XCTAssertEqual(Calendar.current.dateComponents([.day], from: start, to: PlusPlan.chargeDay(after: 7, from: start)).day, 7)
+    }
+}
