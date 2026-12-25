@@ -18,9 +18,7 @@ struct RightsView: View {
 
     /// Eine Reise in einer Buchung ist ein Fall und zählt einmal, auch solange die Frage danach offen ist.
     static func claims(_ flights: [Flight], now: Date) -> [Claim] {
-        var seen: Set<UUID> = []
-        let days = Timeline(flights)
-        return flights.filter { $0.isRightsCase(now: now) }.map { Claim.of($0, in: days.around($0)) }.filter { seen.insert($0.last.uuid).inserted }
+        Trips(flights).claims(for: flights.filter { $0.isRightsCase(now: now) })
     }
 
     /// Zählt zur Summe: ein Betrag steht fest, ist noch nicht gefordert, und die Ankunft ist eingetragen, nicht geschätzt.
@@ -155,6 +153,7 @@ struct RightsView: View {
         if c.awaitsArrival { return c.hasLanded(now) ? "rights.addArrival" : "rights.afterLanding" }
         switch c.rights.verdict {
         case .needsBooking: return "rights.bookingAsk"
+        case .needsStay: return "rights.stayAsk"
         case .needsAirline: return "rights.airlineAsk"
         case .needsNotice: return "rights.noticeAsk"
         case .needsReroute: return "rights.rerouteAsk"
@@ -168,6 +167,7 @@ struct RightsView: View {
         return VStack(alignment: big ? .leading : .trailing, spacing: 2) {
             if let key = Self.openKey(c, now: now) {
                 Text(T(key)).schrift(.t15b).foregroundStyle(Palette.accent)
+                claimedNote(c)
             } else if r.amount > 0 {
                 Text(Double(r.amount).money()).schrift(.t17b).foregroundStyle(Palette.ink)
                 Text(c.claimedAt.map { T("rights.claimed", $0.dayMonth()) } ?? T(Self.dependsOnCause(c) ? "rights.byCause.short" : "rights.likely"))
@@ -175,10 +175,16 @@ struct RightsView: View {
             } else {
                 Text(T(Self.tagKey(r.verdict)))
                     .schrift(.t17).foregroundStyle(Palette.muted)
+                claimedNote(c)
             }
         }
         .multilineTextAlignment(big ? .leading : .trailing)
         .fixedSize(horizontal: !big, vertical: true)
+    }
+
+    /// Schon gefordert, ganz oder zum Teil: Das steht auch neben einer offenen Frage.
+    @ViewBuilder private func claimedNote(_ c: Claim) -> some View {
+        if let at = c.claimedAt { Text(T("rights.claimed", at.dayMonth())).schrift(.t13).foregroundStyle(Palette.muted) }
     }
 
     static func tagKey(_ verdict: Eu261.Verdict) -> String {
@@ -254,6 +260,16 @@ struct BookingRow: View {
     }
 }
 
+/// „Aufenthalt in Hamburg“: nur umgestiegen oder dort geblieben, weiter änderbar.
+struct StayRow: View {
+    @Bindable var flight: Flight
+
+    var body: some View {
+        MenuRow(text: T("rights.stay", flight.originAirport?.city ?? flight.origin), selection: $flight.stayed,
+                options: [.init(false, T("rights.stay.no")), .init(true, T("rights.stay.yes")), .init(nil, T("answer.open"))])
+    }
+}
+
 struct CarrierQuestion: View {
     @Bindable var flight: Flight
 
@@ -264,6 +280,8 @@ struct CarrierQuestion: View {
 
 struct CarrierRow: View {
     @Bindable var flight: Flight
+    /// Bei mehreren Strecken steht die Flugnummer dabei.
+    var isNamed = false
 
     private var options: [MenuRow<Eu261.Carrier?>.Option] {
         var all: [MenuRow<Eu261.Carrier?>.Option] = Eu261.Carrier.allCases.map {
@@ -274,7 +292,7 @@ struct CarrierRow: View {
     }
 
     var body: some View {
-        MenuRow(text: T("rights.operatedBy"), selection: Binding(get: { flight.carrier }, set: { flight.carrier = $0 }), options: options)
+        MenuRow(text: (isNamed ? flight.displayNumber.unbroken + ": " : "") + T("rights.operatedBy"), selection: Binding(get: { flight.carrier }, set: { flight.carrier = $0 }), options: options)
     }
 }
 
@@ -409,7 +427,7 @@ struct RightsDetailView: View {
         let c = RightsCase.make(claim, now: now)
         VStack(spacing: 0) {
             // Mehrere Flüge: Jeder steht unten als Zeile und öffnet dort sein „Ändern“.
-            PageBar { if claim.booking == .alone { BarButton(T("detail.edit")) { edit(flight, .top) }.accessibilityIdentifier("correctFlight") } }
+            PageBar { if claim.flights.count == 1 { BarButton(T("detail.edit")) { edit(flight, .top) }.accessibilityIdentifier("correctFlight") } }
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     head(c, claim)
@@ -444,7 +462,12 @@ struct RightsDetailView: View {
             if last { dismiss() }
         }) { e in FlightEditView(flight: e.flight, start: e.start) { gone = e.flight } }
         .sheet(isPresented: $writing) { LetterView(claim: claim, amount: c.amount) }
-        .sheet(item: $fixing) { x in ManualFlightView(draft: x.draft, step: nil, showsNumber: true) { $0.apply(to: x.flight) } }
+        .sheet(item: $fixing) { x in
+            ManualFlightView(draft: x.draft, step: nil, showsNumber: true) {
+                $0.apply(to: x.flight)
+                Plan.relink(after: x.flight, in: flights)
+            }
+        }
         #if DEBUG
         .task { await openShot() }
         #endif
@@ -478,6 +501,7 @@ struct RightsDetailView: View {
             } else if !c.note.isEmpty {
                 Text(c.note).schrift(.t15).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true).padding(.top, 12)
                 if !c.basis.isEmpty { Text(c.basis).schrift(.t15).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true).padding(.top, 4) }
+                if !c.reply.isEmpty { Text(c.reply).schrift(.t15b).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true).padding(.top, 4) }
             }
         }
     }
@@ -487,6 +511,11 @@ struct RightsDetailView: View {
     @ViewBuilder private func answers(_ q: RightsCase.Question, _ claim: Claim) -> some View {
         let subject = claim.subject
         switch q {
+        case .stay:
+            AnswerList(options: [(0, T("rights.stay.no")), (1, T("rights.stay.yes")), (-1, T("answer.open"))], chosen: unsure ? -1 : nil) { choice in
+                unsure = choice < 0
+                claim.stayAt?.stayed = choice < 0 ? nil : choice == 1
+            }
         case .booking:
             AnswerList(options: [(1, T("rights.booking.yes")), (0, T("rights.booking.no")), (-1, T("answer.open"))], chosen: unsure ? -1 : nil) { choice in
                 unsure = choice < 0
@@ -504,7 +533,9 @@ struct RightsDetailView: View {
                        chosen: subject.rerouted == true ? 1 : unsure ? -1 : nil) { choice in
                 unsure = choice < 0
                 subject.rerouted = choice < 0 ? nil : choice == 1
-                if choice == 1 { edit(claim.arriving, .arrival) }
+                // Steht der Ersatzflug schon mit seiner Ankunft da, ist nichts mehr einzutragen.
+                let known = Claim.of(flight, in: flights)
+                if choice == 1, known.input.arrivalDelayMinutes == nil { edit(known.arriving, .arrival) }
             }
         case .rerouteDeparture:
             AnswerList(options: Self.departures.map { ($0.0, T($0.1)) }) { subject.rerouteEarlierMinutes = $0 }
@@ -526,8 +557,10 @@ struct RightsDetailView: View {
         switch c.action {
         case .letter:
             main(T("rights.letter"), id: "openLetter") { writing = true }
-            Button(T("rights.markClaimed")) { claim.last.markClaimed(letterCopied: false, now: now) }
+            // Bei größter Schrift mit Abstand: Sonst klebt der Text am Hauptknopf und an der Linie darunter.
+            Button(T("rights.markClaimed")) { claim.markClaimed(letterCopied: false, now: now) }
                 .buttonStyle(BlockButtonStyle(outlined: true)).accessibilityIdentifier("markClaimed")
+                .padding(.vertical, typeSize.isAccessibilitySize ? 12 : 0)
         case .enterArrival: main(T("rights.addArrival"), id: "addArrival") { edit(claim.arriving, .arrival) }
         case .whatHappened: main(T("edit.what"), id: "whatHappened") { edit(claim.subject, .what) }
         case .chooseAirport:
@@ -539,7 +572,7 @@ struct RightsDetailView: View {
             if c.amount > 0 {
                 Button(T("rights.letterView")) { writing = true }.buttonStyle(BlockButtonStyle(outlined: true))
                     .accessibilityIdentifier("openLetter")
-                Button { claim.last.unmarkClaimed() } label: {
+                Button { claim.unmarkClaimed() } label: {
                     Text(T("rights.unmarkClaimed")).schrift(.t15).foregroundStyle(Palette.muted)
                         .frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle())
                 }
@@ -557,16 +590,22 @@ struct RightsDetailView: View {
     @ViewBuilder private func row(_ line: RightsCase.Line, _ claim: Claim) -> some View {
         let subject = claim.subject
         switch line {
-        case .carrier: CarrierRow(flight: claim.carrierLeg)
+        case .carrier: CarrierRow(flight: claim.carrierLeg, isNamed: claim.outside.count > 1)
+        case .otherCarrier(let id):
+            if let f = claim.outside.first(where: { $0.uuid == id }) {
+                CarrierRow(flight: f, isNamed: true)
+                if f.carrier == .ticket, f.airline == nil, f.airlineInEU != nil { SeatRow(flight: f) }
+            }
+        case .stay(let id): if let f = claim.stays.first(where: { $0.uuid == id }) { StayRow(flight: f) }
         case .seat: SeatRow(flight: claim.carrierLeg)
         case .booking: BookingRow(legs: claim.linked)
         case .notice: NoticeRow(flight: subject)
-        case .leg(let id): if let f = claim.shown.first(where: { $0.uuid == id }) { legRow(f) }
+        case .leg(let id): if let f = claim.flights.first(where: { $0.uuid == id }) { legRow(f) }
         case .cause:
             MenuRow(text: T("edit.cause"), selection: Binding(get: { subject.causeRaw }, set: { subject.causeRaw = $0 }),
                     options: Eu261.Cause.allCases.map { .init($0.rawValue, T($0.titleKey), short: T($0.shortKey)) })
         case .rerouted:
-            MenuRow(text: T("rights.check.rerouted"), selection: Binding<Bool?>(get: { subject.rerouted }, set: { subject.rerouted = $0 }),
+            MenuRow(text: T("rights.check.rerouted"), selection: Binding<Bool?>(get: { claim.input.rerouted }, set: { subject.rerouted = $0 }),
                     options: [.init(false, T("answer.no")), .init(true, T("answer.yes")), .init(nil, T("answer.open"))])
         case .rerouteDeparture:
             MenuRow(text: T("rights.rerouteQuestion"), selection: Binding<Int?>(get: { subject.rerouteEarlierMinutes }, set: { subject.rerouteEarlierMinutes = $0 }),

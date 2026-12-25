@@ -45,6 +45,13 @@ enum StartPage {
         .max { $0.arrival < $1.arrival }
     }
 
+    /// Gelandet, und die Zeit für den Umstieg zu `next` war zu kurz: Ob er weg ist, weiß nur der Nutzer. Bis zur geplanten Ankunft von `next` fragt
+    /// der Start danach, auch wenn `next` laut Plan schon fliegt.
+    static func perhapsMissed(_ next: Flight, in flights: [Flight], now: Date) -> Flight? {
+        guard !next.isSample, next.actualArrival == nil, now < next.arrival, let first = Plan.tooShort(next, in: flights), first.arrival <= now else { return nil }
+        return first
+    }
+
     /// Der Zubringer, der laut Plan schon am Umsteigeort steht, während `flight` noch kommt.
     static func feeder(of flight: Flight, in flights: [Flight], now: Date) -> Flight? {
         guard now < flight.departure else { return nil }

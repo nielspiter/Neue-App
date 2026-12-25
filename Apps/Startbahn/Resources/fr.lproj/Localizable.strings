@@ -453,3 +453,12 @@
 "letter.trip.delayed" = "Je suis arrivé à la destination finale avec %@ de retard.";
 "letter.trip.cancelled" = "Le vol %@ a été annulé.";
 "letter.trip.denied" = "Le vol %@ est parti sans moi contre ma volonté (refus d’embarquement).";
+"rights.stayQuestion" = "Simple correspondance à %@ ?";
+"rights.stayText" = "Si vous y êtes resté plus longtemps, un nouveau voyage a commencé ensuite, même dans la même réservation. L’aller et le retour comptent séparément.";
+"rights.stay" = "Escale à %@";
+"rights.stay.no" = "Simple correspondance";
+"rights.stay.yes" = "Resté sur place";
+"rights.stayAsk" = "Préciser l’escale";
+"rights.head.claimedPart" = "Réclamé pour %1$@ le %2$@";
+"rights.claimedPart" = "Pour tout le voyage, le montant n’est dû qu’une fois. Ce que vous avez déjà réclamé en fait partie.";
+"conn.missedAsk" = "Correspondance manquée ?";

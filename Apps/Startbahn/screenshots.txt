@@ -85,6 +85,12 @@
 81-fall-vorlauf-offen -shotStage 2 -seedDemo YES -startTab rights -shotCase OS205 -shotNotice YES
 82-richtwert-erklaert -shotStage 2 -seedDemo YES -startTab flights -shotDay 1 -shotClock 3:50 -shotGuide YES
 83-frueheren-flug-eintragen -shotStage 2 -startTab add -shotPast YES
+# Runde 11: Aufenthalt, zum Teil gefordert, vielleicht verpasst
+84-hin-und-zurueck-frage-aufenthalt -shotStage 2 -startTab rights -shotTrip daytrip -shotCase OS171
+85-zum-teil-gefordert-frage -shotStage 2 -startTab rights -shotTrip missed -shotRebooked YES -shotClaimed letter -shotClaimedFlight OS111 -shotCase OS111
+86-zum-teil-gefordert-ganze-reise -shotStage 2 -startTab rights -shotTrip missed -shotRebooked YES -shotBooked YES -shotClaimed letter -shotClaimedFlight OS111 -shotCase OS111
+87-umstieg-zu-kurz-gelandet -shotStage 2 -seedDemo YES -startTab flights -shotDelay 60 -shotDay 1 -shotClock 9:30
+88-anschluss-vielleicht-verpasst -shotStage 2 -seedDemo YES -startTab flights -shotDelay 60 -shotDay 1 -shotClock 10:30
 # Proben: lange Namen, Mitternacht, Datumsgrenze, Französisch, Polnisch
 p26-lange-namen-start -shotStage 2 -startTab flights -shotTrip long -shotDay 1 -shotClock 10:20
 p27-lange-namen-flug -shotStage 2 -startTab flights -shotTrip longcity -shotFlight EW9583 -shotDay 0 -shotClock 15:25
@@ -121,6 +127,9 @@ p56-groesste-schrift-ich -shotStage 2 -seedDemo YES -startTab me -UIPreferredCon
 p61-groesste-schrift-eine-buchung -shotStage 2 -startTab rights -shotTrip missed -shotCase OS111 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 p62-groesste-schrift-ganze-reise -shotStage 2 -startTab rights -shotTrip missed -shotRebooked YES -shotBooked YES -shotCase OS111 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 p63-groesste-schrift-im-flug -shotStage 2 -seedDemo YES -startTab flights -shotDay 1 -shotClock 7:32 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+p76-groesste-schrift-aufenthalt -shotStage 2 -startTab rights -shotTrip daytrip -shotCase OS171 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+p77-groesste-schrift-boarding -shotStage 2 -seedDemo YES -startTab flights -shotDay 1 -shotClock 6:05 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+p78-groesste-schrift-zum-teil-gefordert -shotStage 2 -startTab rights -shotTrip missed -shotRebooked YES -shotBooked YES -shotClaimed letter -shotClaimedFlight OS111 -shotCase OS111 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 p64-franzoesisch-eine-buchung -shotStage 2 -startTab rights -shotTrip missed -shotCase OS111 -app.language fr
 p65-polnisch-ganze-reise -shotStage 2 -startTab rights -shotTrip missed -shotRebooked YES -shotBooked YES -shotCase OS111 -app.language pl
 p66-franzoesisch-knapp -shotStage 2 -startTab flights -shotTrip munich -shotDay 0 -shotClock 10:55 -app.language fr
@@ -160,6 +169,7 @@ p24-klein-wer-flog -shotStage 2 -seedDemo YES -startTab rights -shotCase LH401 -
 p25-klein-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 p57-klein-schreiben -shotStage 2 -seedDemo YES -startTab rights -shotCase EW9581 -shotLetter open
 p58-klein-bezahlseite-gerollt -shotStage 2 -seedDemo YES -showPaywall YES -shotBottom YES
+p79-klein-aufenthalt -shotStage 2 -startTab rights -shotTrip daytrip -shotCase OS171
 p71-klein-im-flug -shotStage 2 -seedDemo YES -startTab flights -shotDay 1 -shotClock 7:32
 p72-klein-gelandet-anschluss-weg -shotStage 2 -seedDemo YES -startTab flights -shotDelay 240 -shotDay 1 -shotClock 12:20
 p73-klein-ganze-reise -shotStage 2 -startTab rights -shotTrip missed -shotRebooked YES -shotBooked YES -shotCase OS111

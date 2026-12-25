@@ -161,12 +161,12 @@ struct FlightRightsRow: View {
         if !coming, !f.isSample, c.awaitsArrival { return (T(c.hasLanded(now) ? "rights.addArrival" : "rights.afterLanding"), true) }
         if c.booking == .alone, f.isMissed { return (T("state.missed"), true) }
         switch r.verdict {
-        case .needsBooking:
+        case .needsBooking, .needsStay:
             let firm = c.legs.contains { $0.isCancelled || $0.isMissed || $0.disruption == .deniedBoarding }
-            if firm || !coming { return (T("rights.bookingQuestion"), true) }
+            if firm || !coming { return (T(c.stayAt == nil ? "rights.bookingQuestion" : "rights.stayAsk"), true) }
         case .needsNotice: return (T("rights.noticeQuestion"), true)
         case .unclear: return (T("rights.head.unclear"), true)
-        case .needsReroute: return (T(Eu261.asksForReroute(c.input) ? "rights.rerouteQuestion" : "rights.reroutedQuestion"), true)
+        case .needsReroute where !c.awaitsArrival: return (T(Eu261.asksForReroute(c.input) ? "rights.rerouteQuestion" : "rights.reroutedQuestion"), true)
         case .needsAirline: return (T(coming ? "rights.carrierAsk" : "rights.carrierQuestion"), true)
         case .movedForward: return (T("rights.head.early"), true)
         case .ukRules: return (T("rights.ukTag"), true)
@@ -205,6 +205,7 @@ struct FlightEditView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.jetzt) private var now
+    @Query private var flights: [Flight]
 
     private var zone: TimeZone? { flight.originAirport?.timeZone }
 
@@ -222,7 +223,13 @@ struct FlightEditView: View {
         .sheetLook()
         .sheet(item: $draft) { d in
             ManualFlightView(draft: d, step: nil, showsNumber: true) { new in
+                let had = flight.actualArrival != nil
                 new.apply(to: flight)
+                // Passte die Ankunft nicht mehr zum Plan, ist sie wieder offen und wird nicht aus dem Feld zurückgeschrieben.
+                if had, flight.actualArrival == nil {
+                    knowsArrival = false
+                    touched = false
+                }
                 base = flight.dayBase(now: .now)
                 moved()
             }
@@ -428,6 +435,7 @@ struct FlightEditView: View {
         // Schalter an, aber keine andere Zeit gewählt: Das ist kein neuer Abflug.
         if flight.estimatedDeparture == flight.scheduledDeparture { flight.setNewDeparture(nil, from: base) }
         keepArrival()
+        Plan.relink(after: flight, in: flights)
         if flight.estimatedDeparture != opened { Haptics.tap() }
     }
 

@@ -72,7 +72,7 @@ struct ConnectionStrip: View {
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("connectingFlight")
-            main.padding(.top, 16)
+            main.padding(.top, big ? 8 : 16)
             // Bei größter Schrift kommt der Knopf zuerst, damit er ohne Rollen da ist.
             if big { ask.fixedSize(horizontal: false, vertical: true).padding(.top, 40) }
         }

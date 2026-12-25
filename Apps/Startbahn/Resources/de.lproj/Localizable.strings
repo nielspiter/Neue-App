@@ -453,3 +453,12 @@
 "letter.trip.delayed" = "Am letzten Ziel kam ich %@ später an als geplant.";
 "letter.trip.cancelled" = "Der Flug %@ wurde annulliert.";
 "letter.trip.denied" = "Der Flug %@ flog ohne meine Zustimmung ohne mich ab (Nichtbeförderung).";
+"rights.stayQuestion" = "In %@ nur umgestiegen?";
+"rights.stayText" = "Wer dort länger blieb, begann danach eine neue Reise, auch in derselben Buchung. Hin- und Rückflug zählen getrennt.";
+"rights.stay" = "Halt in %@";
+"rights.stay.no" = "Nur umgestiegen";
+"rights.stay.yes" = "Dort geblieben";
+"rights.stayAsk" = "Aufenthalt angeben";
+"rights.head.claimedPart" = "Für %1$@ am %2$@ gefordert";
+"rights.claimedPart" = "Für die ganze Reise gibt es den Betrag nur einmal. Schon Gefordertes zählt mit.";
+"conn.missedAsk" = "Anschluss verpasst?";

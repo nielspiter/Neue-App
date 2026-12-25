@@ -112,7 +112,7 @@ struct FlightsView: View {
         DepartureRunway(flight: f, now: now, ends: Self.ends(f, now: now), onlyAhead: link?.buffer == .gone).padding(.top, 12)
         // Zu kurz oder weg: Was jetzt zu tun ist, steht direkt unter der Bahn, die Flugdaten danach.
         if let link, let second, link.buffer.isAlarm { strip(link, f, second).padding(.top, 24) }
-        if big, !inAir { bigFacts(f).padding(.top, link?.buffer.isAlarm == true ? 24 : 12) }
+        if big, !inAir, !f.terminal.isEmpty || Self.planned(f) != nil { bigFacts(f).padding(.top, link?.buffer.isAlarm == true ? 24 : 12) }
         flightLine(f, connected: link != nil || inAir, delay: delayTitle(f, inAir: inAir)).padding(.top, link?.buffer.isAlarm == true ? 24 : 16)
         if f.seat.isEmpty, f.leaveAt == nil, f.boardingAt == nil, !f.isSample, !inAir {
             Button(T("flights.complete")) { editing = Edit(flight: f, start: .top) }
@@ -121,7 +121,10 @@ struct FlightsView: View {
         if let link, let second, !link.buffer.isAlarm { strip(link, f, second).padding(.top, 24) }
         // Der Anschlussflug steht schon im Umstieg.
         let rest = others(after: f, without: link == nil ? nil : second)
-        list(rest, first: { if let feeder = StartPage.feeder(of: f, in: flights, now: now) { landedRow(feeder) } }, alone: f)
+        list(rest, first: {
+            if let feeder = StartPage.feeder(of: f, in: flights, now: now) { landedRow(feeder) }
+            if let feeder = StartPage.perhapsMissed(f, in: flights, now: now) { missedRow(feeder, f) }
+        }, alone: f)
             .padding(.top, link == nil || link?.buffer.isAlarm == true ? 16 : 24)
         foot
     }
@@ -185,12 +188,11 @@ struct FlightsView: View {
         }
     }
 
-    /// Sehr große Schrift: Was sonst neben der Zahl steht, als eigene Zeilen. Die Zeiten stehen schon unter der Bahn.
+    /// Sehr große Schrift: Was sonst neben der Zahl steht, als eigene Zeilen. Gate und Zeiten stehen schon unter der Bahn.
     private func bigFacts(_ f: Flight) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             if let planned = Self.planned(f) { Text(planned).schrift(.t17).foregroundStyle(Palette.muted) }
             if !f.terminal.isEmpty { Text(T("detail.terminal") + " " + f.terminal).schrift(.t17) }
-            if !f.gate.isEmpty { Text(T("detail.gate") + " " + f.gate).schrift(.t17) }
         }
         .foregroundStyle(Palette.ink)
         .fixedSize(horizontal: false, vertical: true)
@@ -342,6 +344,16 @@ struct FlightsView: View {
             .buttonStyle(.plain)
             .accessibilityIdentifier("landedArrival")
         }
+    }
+
+    /// Zu wenig Zeit am Umsteigeort: Ob der Anschluss weg ist, sagt der Nutzer; dahinter stehen die nächsten Schritte.
+    private func missedRow(_ first: Flight, _ next: Flight) -> some View {
+        Button { steps = Steps(reason: .short, first: first, next: next) } label: {
+            Row { NameText(name: T("conn.missedAsk"), parts: [next.displayNumber.unbroken, T("steps.new")]) } value: { Arrow() }
+                .accessibilityElement(children: .combine)
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("perhapsMissed")
     }
 
     // MARK: Weitere Flüge

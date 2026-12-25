@@ -272,6 +272,8 @@ struct DepartureRunway: View {
     var ends: (from: End, to: End)?
     /// Bei sehr großer Schrift nur, was noch kommt: Dann bleibt Platz für das, was jetzt zu tun ist.
     var onlyAhead = false
+    /// Bei sehr großer Schrift die erste Zeile unter der Bahn, damit es kurz vor dem Boarding ohne Rollen dasteht.
+    var gate = ""
     /// Zeilen bei sehr großer Schrift; die Begrüßung zeigt nur das Bild.
     var showsRows = true
     @State private var lift: CGFloat = 0
@@ -338,10 +340,16 @@ struct DepartureRunway: View {
         let next = day.next(now).kind
         // Im Flug nennt die Bordkarte darüber den Abflug schon.
         let all = day.stops + (ends == nil ? [] : [TravelDay.Stop(kind: .departure, at: day.departure)])
-        return all.filter { !onlyAhead || now < $0.at.addingTimeInterval(60) }.map { s in
+        let shows = ends != nil && !gate.isEmpty
+        // Mit Gate nur, was noch kommt: Dann braucht es keinen zusätzlichen Platz.
+        let times = all.filter { !(onlyAhead || shows) || now < $0.at.addingTimeInterval(60) }.map { s in
             TimeRow(word: Self.word(s.kind), time: Self.clock(s.at, day: day, now: now, in: zone), strong: s.kind == next)
         }
+        return (shows ? [TimeRow(word: T("detail.gate"), time: gate, strong: true)] : []) + times
     }
+
+    /// Wort und Wert je Zeile am Boden, für Tests.
+    var lines: [(String, String)] { rows(inAir: false).map { ($0.word, $0.time) } }
 
     private func row(_ r: TimeRow) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
@@ -434,7 +442,7 @@ extension DepartureRunway {
     /// Die Bahn eines Flugs, auf dem Start mit den Enden der Strecke.
     init(flight f: Flight, now: Date, ends: (from: End, to: End)?, onlyAhead: Bool = false) {
         self.init(day: TravelDay(f), now: now, zone: f.originAirport?.timeZone, late: f.departureDelayMinutes,
-                  planned: FlightsView.planned(f) ?? "", ends: ends, onlyAhead: onlyAhead)
+                  planned: FlightsView.planned(f) ?? "", ends: ends, onlyAhead: onlyAhead, gate: f.gate.unbroken)
     }
 }
 

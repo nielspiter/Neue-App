@@ -180,7 +180,7 @@ struct LogbookStats: Equatable {
         for f in flights.filter({ !$0.isSample }).sorted(by: { $0.scheduledDeparture < $1.scheduledDeparture }) {
             lines.append([localDay(f), f.number, f.origin, f.destination, iso.string(from: f.departure), iso.string(from: f.arrival),
                           f.distanceKm.map { String(Int($0.rounded())) } ?? "", String(f.durationMinutes), q(f.aircraft),
-                          q(f.seat), f.isCancelled ? FlightStatus.cancelled.rawValue : f.statusRaw].joined(separator: ","))
+                          q(f.seat), f.isCancelled ? FlightStatus.cancelled.rawValue : f.isMissed ? "missed" : f.statusRaw].joined(separator: ","))
         }
         return lines.joined(separator: "\n") + "\n"
     }

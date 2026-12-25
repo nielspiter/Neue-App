@@ -453,3 +453,12 @@
 "letter.trip.delayed" = "Ik kwam %@ later dan gepland aan op de eindbestemming.";
 "letter.trip.cancelled" = "Vlucht %@ is geannuleerd.";
 "letter.trip.denied" = "Vlucht %@ is tegen mijn wil zonder mij vertrokken (instappen geweigerd).";
+"rights.stayQuestion" = "Alleen overgestapt in %@?";
+"rights.stayText" = "Bleef u daar langer, dan begon daarna een nieuwe reis, ook binnen dezelfde boeking. Heen- en terugvlucht tellen apart.";
+"rights.stay" = "Stop in %@";
+"rights.stay.no" = "Alleen overgestapt";
+"rights.stay.yes" = "Daar gebleven";
+"rights.stayAsk" = "Verblijf opgeven";
+"rights.head.claimedPart" = "Voor %1$@ geclaimd op %2$@";
+"rights.claimedPart" = "Voor de hele reis geldt het bedrag maar één keer. Wat u al claimde, hoort daarbij.";
+"conn.missedAsk" = "Aansluiting gemist?";
