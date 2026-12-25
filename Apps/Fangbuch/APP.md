@@ -85,9 +85,8 @@ nicht schafft. `onDeleteAllData` sollte einen Fehler zurückgeben und den Kern d
 - Standort nur „beim Benutzen“ und nur für das Wetter zum Fang (WeatherKit, ungefährer Ort an Apple, gespeichert nur im Fang auf dem iPhone); ohne Erlaubnis Wetter von Hand. Das Gewässer wird als Name eingetragen, die Fotoauswertung bekommt keinen Standort.
 
 ## Fotos vor dem Store
-- Ganze Bachforelle auf oder neben einem Maßband (für die Fangkarten 03 und 08; das freie Foto `demo-forelle.jpg` zeigt nur Kopf und Hand).
-- Ganzer Flussbarsch neben einem Maßband, ohne Hand (Einstieg und Rekord zeigen bis dahin die Zeichnung).
-- Hecht, Zander und Karpfen je einmal ganz, am Wasser, eigene Aufnahme oder nachweislich frei (Heute, Fangbuch, Rekorde).
+- Forelle, Hecht und Barsch sind seit dem 25.12.2026 ganze Fische auf Beispielbildern (mit KI erzeugt, `Resources/DemoPhotos/LIZENZEN.md`), ohne Maßband.
+- Für die App-Prüfung fehlt ein echtes Foto von einem Fisch neben einem Maßband: Ohne Maßband nennt die Auswertung keine Länge.
 
 ## Offene Punkte
 - Regel-Tabellen am Volltext der amtlichen Seiten vergleichen (Liste oben), dann `proofs` ergänzen.

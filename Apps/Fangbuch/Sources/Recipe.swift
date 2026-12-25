@@ -93,8 +93,8 @@ enum AppRecipe {
         demo.lengthLowCm = perch ? 21 : 49
         demo.lengthHighCm = perch ? 23 : 55
         demo.features = perch ? [] : [T("demo.feature.1"), T("demo.feature.2"), T("demo.feature.3")]
-        // Auf dem Barschfoto liegt kein Maßband.
-        demo.sizeBasis = perch ? "" : T("demo.basis")
+        // Auf keinem Beispielbild liegt ein Maßband, das steht dabei.
+        demo.sizeBasis = T("demo.basis")
         demo.handling = T("demo.handling")
         demo.funFact = ""
         demo.tip = T("demo.tip")
