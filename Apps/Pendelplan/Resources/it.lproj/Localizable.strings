@@ -280,7 +280,7 @@
 "today.pack.edit" = "Modifica cose da portare";
 "today.stamp.swap" = "Scambio";
 "today.stamp.event" = "Impegno";
-"today.open.swap.other" = "%1$@ propone uno scambio: %2$@";
+"today.open.swap.other" = "%1$@ vorrebbe scambiare %2$@";
 "today.open.swap.mine" = "La tua richiesta di scambio per il %@ è in attesa";
 "pack.title" = "Cose da portare";
 "pack.item" = "Oggetto";
@@ -337,7 +337,7 @@
 "expenses.receipt.short" = "Fotografa scontrino";
 "expenses.manual" = "A mano";
 "expenses.basis" = "Secondo le tue voci, al %@. Importo non confermato da entrambi.";
-"expenses.share.other" = "quota di %@";
+"expenses.share.other" = "Parte di %@";
 "expenses.share.mine" = "La tua parte";
 "expenses.declined.reason" = "Motivo: %@";
 "expenses.status.note" = "Lo stato (saldata, rifiutata) lo imposti tu nella spesa. L’app archivia le foto degli scontrini solo su questo iPhone.";
@@ -476,8 +476,9 @@
 "plus.perYear" = "%@ all’anno";
 "plus.perMonth" = "%@ al mese";
 "plus.equals" = "%@ al mese";
-"plus.fine.trial" = "Primo addebito %1$@: %2$@. Si rinnova finché non disdici, almeno 24 ore prima nelle Impostazioni di iPhone.";
-"plus.fine" = "%@. Si rinnova finché non disdici, almeno 24 ore prima nelle Impostazioni di iPhone.";
+"plus.fine.trial" = "Primo addebito %1$@: %2$@.";
+"plus.fine" = "Addebito oggi: %@.";
+"plus.renews" = "Si rinnova finché non disdici, almeno 24 ore prima nelle Impostazioni di iPhone.";
 "plus.reminder" = "Te lo ricordiamo due giorni prima.";
 "plus.reminder.ask" = "Te lo ricordiamo due giorni prima se consenti le notifiche.";
 "plus.noprices" = "L’App Store non è raggiungibile al momento, per questo mancano i prezzi.";
@@ -544,8 +545,8 @@
 "expenses.settle.text.one" = "%@ spesa passa a «Saldate». È solo una tua annotazione, modificabile.";
 "expenses.settle.text.few" = "%@ spese passano a «Saldate». È solo una tua annotazione, modificabile per ogni spesa.";
 "expenses.settled" = "Saldate";
-"expenses.paid.me" = "Totale, pagato da te";
-"expenses.paid.other" = "Totale, pagato da %@";
+"expenses.paid.me" = "Hai pagato";
+"expenses.paid.other" = "%@ ha pagato";
 "expenses.paid.together" = "Totale";
 "expenses.paid.both" = "pagato: tu %1$@, %2$@ %3$@";
 "expenses.ratio" = "%1$@ a %2$@";
@@ -582,7 +583,7 @@
 "abo.other" = "non serve un abbonamento";
 "plus.example" = "Esempio: gita scolastica da %@, pagata da te.";
 "plus.example.give" = "%1$@ ti dà %2$@.";
-"plus.free" = "Oggi, Piano e Bambini restano gratis.";
+"plus.free" = "Oggi, Piano e Figli restano gratis.";
 "plus.inYear" = "all’anno";
 "plus.inMonth" = "al mese";
 "plus.monthly.cancel" = "disdici ogni mese";

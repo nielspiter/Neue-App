@@ -280,7 +280,7 @@
 "today.pack.edit" = "Meegeven wijzigen";
 "today.stamp.swap" = "Ruil";
 "today.stamp.event" = "Afspraak";
-"today.open.swap.other" = "%1$@ wil graag ruilen: %2$@";
+"today.open.swap.other" = "%1$@ wil graag %2$@ ruilen";
 "today.open.swap.mine" = "Je ruilverzoek voor %@ wacht nog";
 "pack.title" = "Meegeven";
 "pack.item" = "Item";
@@ -337,7 +337,7 @@
 "expenses.receipt.short" = "Bon fotograferen";
 "expenses.manual" = "Met de hand";
 "expenses.basis" = "Volgens jouw invoer, stand %@. Niet door jullie beiden bevestigd.";
-"expenses.share.other" = "deel %@";
+"expenses.share.other" = "Deel %@";
 "expenses.share.mine" = "Jouw deel";
 "expenses.declined.reason" = "Reden: %@";
 "expenses.status.note" = "De status (betaald, afgewezen) zet je zelf in de uitgave. De app bewaart bonfoto’s alleen op deze iPhone.";
@@ -476,8 +476,9 @@
 "plus.perYear" = "%@ per jaar";
 "plus.perMonth" = "%@ per maand";
 "plus.equals" = "%@ per maand";
-"plus.fine.trial" = "Eerste afschrijving op %1$@: %2$@. Wordt verlengd tot je opzegt, uiterlijk 24 uur ervoor in de iPhone-instellingen.";
-"plus.fine" = "%@. Wordt verlengd tot je opzegt, uiterlijk 24 uur ervoor in de iPhone-instellingen.";
+"plus.fine.trial" = "Eerste afschrijving op %1$@: %2$@.";
+"plus.fine" = "Afschrijving vandaag: %@.";
+"plus.renews" = "Wordt verlengd tot je opzegt, uiterlijk 24 uur ervoor in de iPhone-instellingen.";
 "plus.reminder" = "We herinneren je twee dagen van tevoren.";
 "plus.reminder.ask" = "We herinneren je twee dagen van tevoren als je meldingen toestaat.";
 "plus.noprices" = "De App Store is nu niet bereikbaar, daarom ontbreken de prijzen.";
@@ -544,8 +545,8 @@
 "expenses.settle.text.one" = "%@ uitgave gaat naar ‘Afgerond’. Dit is alleen jouw notitie; je kunt die weer wijzigen.";
 "expenses.settle.text.few" = "%@ uitgaven gaan naar ‘Afgerond’. Dit is alleen jouw notitie; per uitgave kun je die weer wijzigen.";
 "expenses.settled" = "Afgerond";
-"expenses.paid.me" = "Samen, door jou betaald";
-"expenses.paid.other" = "Samen, door %@ betaald";
+"expenses.paid.me" = "Jij hebt betaald";
+"expenses.paid.other" = "%@ heeft betaald";
 "expenses.paid.together" = "Samen";
 "expenses.paid.both" = "betaald: jij %1$@, %2$@ %3$@";
 "expenses.ratio" = "%1$@ op %2$@";

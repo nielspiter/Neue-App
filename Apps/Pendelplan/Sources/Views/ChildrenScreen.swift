@@ -54,7 +54,7 @@ struct ChildrenScreen: View {
     // MARK: Seite eines Kindes
 
     private func page(_ child: Child) -> some View {
-        FooterPage {
+        ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 picker
                 about(child)
@@ -66,17 +66,23 @@ struct ChildrenScreen: View {
                     .padding(.top, 20)
                 contacts(child)
                     .padding(.top, 10)
+                card(child)
+                    .padding(.top, 16)
                 everyday(child)
                     .padding(.top, 28)
             }
             .padding(.horizontal, Style.gutter)
-            .padding(.top, 10)
-        } footer: {
-            ButtonPair {
-                Button(T("children.card.share")) { confirmShare = child }.buttonStyle(.soft)
-            } second: {
-                Button(T("children.card.large")) { showLarge = true }.buttonStyle(.ink)
-            }
+            .padding(.top, 12)
+            .padding(.bottom, 28)
+        }
+    }
+
+    /// Der Notfall-Ausweis steht direkt unter den Angaben, die er zeigt.
+    private func card(_ child: Child) -> some View {
+        ButtonPair {
+            Button(T("children.card.share")) { confirmShare = child }.buttonStyle(.smallSoft)
+        } second: {
+            Button(T("children.card.large")) { showLarge = true }.buttonStyle(.smallInk)
         }
     }
 

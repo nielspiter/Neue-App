@@ -30,7 +30,7 @@ struct PlusPlan: Identifiable {
     /// Tag der ersten Abbuchung.
     static func chargeDay(after days: Int, from today: CivilDay) -> CivilDay { today.adding(days: max(days, 0)) }
 
-    /// Der eine Satz unter dem Knopf: wann abgebucht wird, wie viel und wie man kündigt.
+    /// Erste Zeile unter dem Knopf: wann abgebucht wird und wie viel. Erinnerung und Kündigung folgen im selben Block.
     static func finePrint(priceLine: String, trialDays: Int, today: CivilDay) -> String {
         guard trialDays > 0 else { return T("plus.fine", priceLine) }
         return T("plus.fine.trial", Fmt.day(chargeDay(after: trialDays, from: today)), priceLine)
@@ -47,8 +47,9 @@ struct PlusPlan: Identifiable {
     }
 }
 
-/// Bezahlseite von Alternio: ein festes, klar bezeichnetes Beispiel (Klassenfahrt 180 €, 60 zu 40), drei Sätze zum Nutzen, zwei
-/// Tarife, ein Knopf, ein Satz zu Abbuchung und Kündigung. Alles rollt in einem Stück, ohne festen Fuß: So verdeckt nichts
+/// Bezahlseite von Alternio: ein festes, klar bezeichnetes Beispiel (Klassenfahrt 180 €, 60 zu 40), drei Sätze zum Nutzen, was
+/// gratis bleibt, zwei Tarife, ein Knopf, ein Block zu Abbuchung, Erinnerung und Kündigung, alles an einer linken Kante.
+/// Alles rollt in einem Stück, ohne festen Fuß: So verdeckt nichts
 /// Preis oder Bedingungen, in keiner Sprache. Bei großer Schrift stehen Preise und Knopf direkt unter dem Titel.
 /// Käufe laufen über `core.purchases`; ohne Antwort von Apple gibt es keinen Preis und keinen Kauf.
 struct PlusView: View {
@@ -106,11 +107,11 @@ struct PlusView: View {
         example.padding(.top, 6)
         houses.padding(.top, 14)
         benefits(["plus.b1", "plus.b2", "plus.b3"]).padding(.top, 14)
-        offer.padding(.top, 18)
+        freeNote.padding(.top, 16)
+        offer.padding(.top, 10)
         buyButton.padding(.top, 12)
-        fine.padding(.top, 8)
-        freeNote.padding(.top, 12)
-        links
+        terms.padding(.top, 12)
+        links.padding(.top, 4)
     }
 
     /// Große Schrift: Titel, ein Nutzen, beide Preise und der Knopf auf dem ersten Bild. Titel und Tarife wachsen dafür nur
@@ -125,7 +126,7 @@ struct PlusView: View {
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         buyButton.padding(.top, 12)
         Group {
-            fine.padding(.top, 14)
+            terms.padding(.top, 14)
             benefits(["plus.b2", "plus.b3"]).padding(.top, 20)
             example.padding(.top, 24)
             houses.padding(.top, 14)
@@ -172,17 +173,13 @@ struct PlusView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// Was gratis bleibt und, wenn zugesagt werden kann, die Erinnerung vor der ersten Abbuchung.
+    /// Was gratis bleibt, vor den Preisen.
     private var freeNote: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            if let selected, let reminder = PlusPlan.reminderText(trialDays: selected.trialDays, promise: promise) { Text(reminder) }
-            Text(T("plus.free"))
-        }
-        .font(Style.text(.subheadline))
-        .foregroundStyle(Style.mute)
-        .multilineTextAlignment(large ? .leading : .center)
-        .fixedSize(horizontal: false, vertical: true)
-        .frame(maxWidth: .infinity, alignment: large ? .leading : .center)
+        Text(T("plus.free"))
+            .font(Style.text(.subheadline))
+            .foregroundStyle(Style.mute)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     // MARK: Tarife
@@ -271,18 +268,21 @@ struct PlusView: View {
         return selected.trialDays > 0 ? TN("plus.cta.trial", selected.trialDays) : T("plus.cta.price", selected.priceLine)
     }
 
+    /// Abbuchung, Erinnerung (wenn sie zugesagt werden kann) und Kündigung: ein Block, in der Reihenfolge, in der es passiert.
     @ViewBuilder
-    private var fine: some View {
+    private var terms: some View {
         if let selected {
-            VStack(alignment: large ? .leading : .center, spacing: 2) {
+            VStack(alignment: .leading, spacing: 4) {
                 Text(PlusPlan.finePrint(priceLine: selected.priceLine, trialDays: selected.trialDays, today: store.today))
+                    .foregroundStyle(Style.ink)
+                if let reminder = PlusPlan.reminderText(trialDays: selected.trialDays, promise: promise) { Text(reminder) }
+                Text(T("plus.renews"))
                 if showsSamples { Text(CoreText.current("paywall.fine.sample")) }
             }
             .font(Style.text(large ? .subheadline : .footnote))
             .foregroundStyle(Style.mute)
-            .multilineTextAlignment(large ? .leading : .center)
             .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: large ? .leading : .center)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
@@ -294,11 +294,11 @@ struct PlusView: View {
             } else {
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 14) { linkButtons(isFixed: true) }
-                    VStack(spacing: 0) { linkButtons(isFixed: false) }
+                    VStack(alignment: .leading, spacing: 0) { linkButtons(isFixed: false) }
                 }
             }
         }
-        .frame(maxWidth: .infinity, alignment: large ? .leading : .center)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     @ViewBuilder
@@ -313,7 +313,7 @@ struct PlusView: View {
             Text(CoreText.current(key))
                 .font(Style.text(.footnote))
                 .foregroundStyle(Style.ink)
-                .multilineTextAlignment(large ? .leading : .center)
+                .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: isFixed, vertical: true)
                 .frame(minHeight: Style.tap)
                 .contentShape(Rectangle())

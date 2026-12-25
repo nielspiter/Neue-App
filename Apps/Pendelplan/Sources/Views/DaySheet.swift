@@ -1,8 +1,8 @@
 import SwiftUI
 import PhotoCore
 
-/// Ein Tag aus dem Kalender: das Haus des Tages mit Übergabe, Feiertag und Ferien, zwei Knöpfe zum Eintragen, dann Termine,
-/// Absprachen und die Notiz zur Übergabe. Halbhohes Blatt; nach oben ziehen zeigt alles.
+/// Ein Tag aus dem Kalender: das Haus des Tages mit Übergabe, Feiertag und Ferien, eine offene Anfrage mit Antwort (sonst zwei
+/// Knöpfe zum Eintragen), dann Termine, Absprachen und die Notiz zur Übergabe. Das Blatt ist so hoch wie sein Inhalt.
 struct DaySheet: View {
     @Environment(CoreServices.self) private var core
     @Environment(DataStore.self) private var store
@@ -12,6 +12,10 @@ struct DaySheet: View {
     @State private var editEvent: FamilyEvent?
     @State private var editSwap: SwapRequest?
     @State private var noteFor: CivilDay?
+    /// Höhe des Inhalts; der Startwert passt für einen Tag ohne Einträge.
+    @State private var contentHeight: CGFloat = 270
+
+    private var requests: [SwapRequest] { store.pendingSwaps.filter { $0.range.contains(day) } }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -27,29 +31,46 @@ struct DaySheet: View {
                         }
                     }
                     ForEach(facts, id: \.self) { line($0) }
-                    ButtonPair {
-                        Button(T("event.new")) { editEvent = FamilyEvent(title: "", day: day) }.buttonStyle(.soft)
-                    } second: {
-                        Button(T("plan.swap.add")) { editSwap = SwapRequest.proposal(on: day, calculator: store.calculator) }
-                            .buttonStyle(.soft)
+                    if requests.isEmpty {
+                        ButtonPair {
+                            Button(T("event.new"), action: addEvent).buttonStyle(.soft)
+                        } second: {
+                            Button(T("plan.swap.add")) { editSwap = SwapRequest.proposal(on: day, calculator: store.calculator) }
+                                .buttonStyle(.soft)
+                        }
+                        .padding(.top, 18)
+                    } else {
+                        // Erst die Antwort: Sie ist hier die eine Haupthandlung.
+                        ForEach(requests) { swap in
+                            RequestCard(swap: swap) { editSwap = swap }.padding(.top, 12)
+                        }
+                        AddRow(text: T("event.new"), action: addEvent).padding(.top, 10)
                     }
-                    .padding(.top, 18)
                     events
                     swaps
                     note
                 }
                 .padding(.horizontal, Style.gutter)
                 .padding(.bottom, 28)
+                .background {
+                    GeometryReader { proxy in
+                        Color.clear.preference(key: DayContentHeight.self, value: proxy.size.height)
+                    }
+                }
             }
+            .scrollBounceBehavior(.basedOnSize)
+            .onPreferenceChange(DayContentHeight.self) { contentHeight = $0 }
         }
         .pageBackground()
-        .presentationDetents(typeSize.isAccessibilitySize ? [.large] : [.medium, .large])
+        .presentationDetents(typeSize.isAccessibilitySize ? [.large] : [.height(contentHeight.rounded(.up) + Style.tap + 8), .large])
         .sheet(item: $editEvent) { event in
             EventEditor(event: event, isNew: !store.data.events.contains { $0.id == event.id })
         }
         .sheet(item: $editSwap) { SwapSheet(swap: $0) }
         .sheet(item: $noteFor) { HandoverNoteSheet(day: $0) }
     }
+
+    private func addEvent() { editEvent = FamilyEvent(title: "", day: day) }
 
     private func line(_ text: String) -> some View {
         Text(text)
@@ -77,7 +98,8 @@ struct DaySheet: View {
 
     @ViewBuilder
     private var swaps: some View {
-        let list = store.data.swaps.filter { $0.range.contains(day) }
+        let shown = Set(requests.map(\.id))
+        let list = store.data.swaps.filter { $0.range.contains(day) && !shown.contains($0.id) }
         if !list.isEmpty {
             VStack(alignment: .leading, spacing: 0) {
                 SectionTitle(T("plan.swaps")).padding(.bottom, 4)
@@ -116,6 +138,12 @@ struct DaySheet: View {
         }
         return result
     }
+}
+
+/// Höhe des Inhalts im Tagesblatt.
+private struct DayContentHeight: PreferenceKey {
+    static var defaultValue: CGFloat = 270
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = nextValue() }
 }
 
 /// Termin eintragen, ändern oder löschen.

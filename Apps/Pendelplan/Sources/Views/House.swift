@@ -126,6 +126,8 @@ struct StreetLook {
     var nameSize: CGFloat = 18
     var showsNames = true
     var showsWindows = true
+    /// Name links statt mittig: Auf der schiebbaren Straße ragt das nächste Haus über den Rand, sein Name bleibt so ganz.
+    var leadsName = false
     /// Fensterbreite; nil = 46 % einer Nacht.
     var window: CGFloat?
     /// Mitte der Fenster als Anteil der Höhe.
@@ -134,7 +136,7 @@ struct StreetLook {
     /// „Heute“: volle Straße der Woche.
     static let week = StreetLook()
     /// „Heute“ bei größter Schrift.
-    static let large = StreetLook(height: 150, roof: 46, nameSize: 28, window: 34, windowCenter: 0.76)
+    static let large = StreetLook(height: 150, roof: 46, nameSize: 28, leadsName: true, window: 34, windowCenter: 0.76)
     /// Vorschau im Assistenten.
     static let preview = StreetLook(height: 62, roof: 21, corner: 4, nameSize: 15, showsWindows: false)
     /// Zeile einer Vorlage im Assistenten.
@@ -187,8 +189,8 @@ struct Street: View {
         return HouseBody(role: stay.role, roof: look.roof, corner: look.corner)
             .padding(.horizontal, min(look.gap / 2, width / 4))
             .frame(width: width, height: look.height)
-            .overlay(alignment: .top) {
-                if look.showsNames { name(stay.role, width: width) }
+            .overlay(alignment: look.leadsName ? .topLeading : .top) {
+                if look.showsNames { name(stay.role, width: width).padding(.leading, look.leadsName ? 16 : 0) }
             }
             .overlay(alignment: .topLeading) {
                 if look.showsWindows { windows(stay) }
@@ -366,7 +368,8 @@ struct WeekStreet: View {
                 }
             }
         }
-        .scrollIndicators(.hidden)
+        // Der Rollbalken blitzt einmal auf: Die Straße geht rechts weiter.
+        .scrollIndicatorsFlash(onAppear: true)
         .contentMargins(.horizontal, Style.gutter, for: .scrollContent)
     }
 

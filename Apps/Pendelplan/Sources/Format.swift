@@ -70,6 +70,8 @@ enum Fmt {
     }
     /// Ein Tag oder „19.–20. Dez.“
     static func days(_ range: DayRange) -> String { range.count == 1 ? day(range.start) : self.range(range) }
+    /// „Sa., 20. März“ oder „19.–21. März“: ohne Jahr, für Sätze über die nächste Zeit.
+    static func daysBrief(_ range: DayRange) -> String { range.count == 1 ? dayShort(range.start) : self.range(range) }
     /// „14. Dez.“ für einen Zeitpunkt.
     static func date(_ date: Date) -> String {
         let formatter = DateFormatter()
@@ -77,6 +79,8 @@ enum Fmt {
         formatter.setLocalizedDateFormatFromTemplate("dMMM")
         return glued(formatter.string(from: date))
     }
+    /// Ein Wert, der nie umbricht: „50 zu 50“.
+    static func unbroken(_ text: String) -> String { text.replacingOccurrences(of: " ", with: "\u{00A0}") }
     /// „48 %“ mit schmalem festem Leerzeichen.
     static func percent(_ value: Int) -> String { "\(value)\u{202F}%" }
     /// Prüfsumme kurz und lesbar: „7F3A 91C2 0D4E“.

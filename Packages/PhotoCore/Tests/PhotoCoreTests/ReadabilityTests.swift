@@ -61,6 +61,18 @@ final class ReadabilityTests: XCTestCase {
         }
     }
 
+    /// Flache und hohe Zeichen nehmen gleich viel Platz ein, sonst stehen die Beschriftungen verschieden hoch.
+    @MainActor
+    func testTabIconsShareOneHeight() {
+        let room = CGSize(width: 200, height: 200)
+        for symbol in ["house", "calendar", "banknote", "person.crop.circle"] {
+            for isSelected in [true, false] {
+                let host = UIHostingController(rootView: ShellTabIcon(systemImage: symbol, isSelected: isSelected))
+                XCTAssertEqual(host.sizeThatFits(in: room).height, ShellTabIcon.height, accuracy: 0.5, symbol)
+            }
+        }
+    }
+
     func testTabBarBackgroundKeepsReadableSecondaryReadable() {
         for style in [UIUserInterfaceStyle.light, .dark] {
             XCTAssertGreaterThanOrEqual(Theme.contrast(Color.readableSecondary, TabShell.barBackground, style: style), minimum)

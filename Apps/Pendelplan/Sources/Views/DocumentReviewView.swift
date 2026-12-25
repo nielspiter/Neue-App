@@ -132,6 +132,7 @@ struct DocumentReviewView: View {
                         .foregroundStyle(Style.mute)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, 6)
+                        .padding(.bottom, 14)
                     ForEach($drafts) { $draft in
                         DraftRow(draft: $draft) { editing = draft }
                     }
@@ -657,8 +658,21 @@ struct EventDraft: Identifiable {
         return endMinutes
     }
 
-    /// Mitgabe samt Geldbetrag laut Brief („8,00 € mitgeben“), damit er im Termin nicht verloren geht.
-    var bringWithCost: [String] { bring + (cost.map { [T("review.cost", Money2.format($0))] } ?? []) }
+    /// Mitgabe samt Geldbetrag laut Brief („8 € mitgeben“), damit er im Termin nicht verloren geht. Steht er schon in der
+    /// Mitgabe („8 € Eintritt“), kommt er nicht ein zweites Mal.
+    var bringWithCost: [String] {
+        guard let cost, !bring.contains(where: { Self.names($0, amount: cost) }) else { return bring }
+        return bring + [T("review.cost", Money2.short(cost))]
+    }
+
+    /// Nennt der Text genau diesen Geldbetrag? Nur mit Währung und ohne weitere Zahl: „8 Stifte“ ist kein Betrag.
+    static func names(_ text: String, amount cents: Int) -> Bool {
+        let lower = text.lowercased()
+        guard ["€", "eur", "chf", "£", "gbp", "$", "usd", "zł", "pln"].contains(where: { lower.contains($0) }) else { return false }
+        let numbers = text.split { !($0.isNumber || $0 == "," || $0 == ".") }
+            .map { $0.trimmingCharacters(in: .punctuationCharacters) }.filter { !$0.isEmpty }
+        return numbers.count == 1 && Money2.parse(numbers[0]) == cents
+    }
 
     /// Angaben bestätigt (geprüft oder geändert): gilt als sicher und wird angehakt.
     mutating func confirm() {

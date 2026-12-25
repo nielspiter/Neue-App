@@ -280,7 +280,7 @@
 "today.pack.edit" = "Zmień listę rzeczy";
 "today.stamp.swap" = "Zamiana";
 "today.stamp.event" = "Termin";
-"today.open.swap.other" = "%1$@ prosi o zamianę: %2$@";
+"today.open.swap.other" = "%1$@ chce zamienić: %2$@";
 "today.open.swap.mine" = "Twoja prośba o zamianę na %@ czeka";
 "pack.title" = "Rzeczy do zabrania";
 "pack.item" = "Rzecz";
@@ -337,7 +337,7 @@
 "expenses.receipt.short" = "Zrób zdjęcie paragonu";
 "expenses.manual" = "Ręcznie";
 "expenses.basis" = "Według twoich wpisów, stan na %@. Kwota niepotwierdzona przez oboje.";
-"expenses.share.other" = "udział: %@";
+"expenses.share.other" = "Część: %@";
 "expenses.share.mine" = "Twoja część";
 "expenses.declined.reason" = "Powód: %@";
 "expenses.status.note" = "Stan (opłacone, odrzucone) ustawiasz sam(a) w wydatku. Aplikacja zapisuje zdjęcia paragonów tylko na tym iPhonie.";
@@ -476,8 +476,9 @@
 "plus.perYear" = "%@ rocznie";
 "plus.perMonth" = "%@ miesięcznie";
 "plus.equals" = "%@ miesięcznie";
-"plus.fine.trial" = "Pierwsza opłata %1$@: %2$@. Odnawia się, dopóki nie zrezygnujesz, najpóźniej 24 godziny wcześniej w Ustawieniach iPhone’a.";
-"plus.fine" = "%@. Odnawia się, dopóki nie zrezygnujesz, najpóźniej 24 godziny wcześniej w Ustawieniach iPhone’a.";
+"plus.fine.trial" = "Pierwsza opłata %1$@: %2$@.";
+"plus.fine" = "Opłata dzisiaj: %@.";
+"plus.renews" = "Odnawia się, dopóki nie zrezygnujesz, najpóźniej 24 godziny wcześniej w Ustawieniach iPhone’a.";
 "plus.reminder" = "Przypomnimy ci dwa dni wcześniej.";
 "plus.reminder.ask" = "Przypomnimy ci dwa dni wcześniej, jeśli zezwolisz na powiadomienia.";
 "plus.noprices" = "App Store jest teraz niedostępny, dlatego brakuje cen.";
@@ -544,8 +545,8 @@
 "expenses.settle.text.one" = "%@ wydatek trafi do „Rozliczone”. To tylko twój wpis, możesz go zmienić.";
 "expenses.settle.text.few" = "%@ wydatki trafią do „Rozliczone”. To tylko twój wpis, możesz go zmienić przy każdym wydatku.";
 "expenses.settled" = "Rozliczone";
-"expenses.paid.me" = "Razem, zapłacone przez ciebie";
-"expenses.paid.other" = "Razem, płaci %@";
+"expenses.paid.me" = "Zapłacone przez ciebie";
+"expenses.paid.other" = "Płaci %@";
 "expenses.paid.together" = "Razem";
 "expenses.paid.both" = "zapłacone: ty %1$@, %2$@ %3$@";
 "expenses.ratio" = "%1$@ do %2$@";

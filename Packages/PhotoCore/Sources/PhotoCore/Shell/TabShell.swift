@@ -385,8 +385,7 @@ public struct TabShell: View {
                             Capsule()
                                 .fill(isSelected ? theme.accent : Color.clear)
                                 .frame(width: 26, height: 3)
-                            Image(systemName: tab.systemImage)
-                                .font(.system(size: 20, weight: isSelected ? .semibold : .regular))
+                            ShellTabIcon(systemImage: tab.systemImage, isSelected: isSelected)
                             TabTitle(tab.title)
                                 .font(.system(.caption2, design: theme.fontDesign, weight: isSelected ? .semibold : .medium))
                                 .lineLimit(2)
@@ -469,6 +468,20 @@ public extension View {
     /// (z. B. Unterseite mit eigenem Foto-Knopf). Wirkt bei `.floating` und `.classic`; ohne `TabShell` passiert nichts.
     func hidesShellScanButton(_ hidden: Bool = true) -> some View {
         modifier(HidesShellScanButton(hidden: hidden))
+    }
+}
+
+/// Zeichen eines Reiters der klassischen Leiste. Immer gleich hoch: Ein flaches Zeichen (Geldschein) hebt seine Beschriftung
+/// sonst über die der Nachbarn.
+struct ShellTabIcon: View {
+    static let height: CGFloat = 22
+    let systemImage: String
+    let isSelected: Bool
+
+    var body: some View {
+        Image(systemName: systemImage)
+            .font(.system(size: 20, weight: isSelected ? .semibold : .regular))
+            .frame(height: Self.height)
     }
 }
 

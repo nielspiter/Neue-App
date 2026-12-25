@@ -280,7 +280,7 @@
 "today.pack.edit" = "Editar o que levar";
 "today.stamp.swap" = "Troca";
 "today.stamp.event" = "Evento";
-"today.open.swap.other" = "%1$@ propõe uma troca: %2$@";
+"today.open.swap.other" = "%1$@ quer trocar %2$@";
 "today.open.swap.mine" = "O teu pedido de troca para %@ está pendente";
 "pack.title" = "Coisas para levar";
 "pack.item" = "Item";
@@ -337,7 +337,7 @@
 "expenses.receipt.short" = "Fotografar recibo";
 "expenses.manual" = "À mão";
 "expenses.basis" = "Segundo os teus registos, a %@. Valor não confirmado por ambos.";
-"expenses.share.other" = "parte de %@";
+"expenses.share.other" = "Parte de %@";
 "expenses.share.mine" = "A tua parte";
 "expenses.declined.reason" = "Motivo: %@";
 "expenses.status.note" = "O estado (pago, recusado) defines tu na despesa. A app arquiva as fotos dos recibos só neste iPhone.";
@@ -476,8 +476,9 @@
 "plus.perYear" = "%@ por ano";
 "plus.perMonth" = "%@ por mês";
 "plus.equals" = "%@ por mês";
-"plus.fine.trial" = "Primeiro débito a %1$@: %2$@. Renova até cancelares, no máximo 24 horas antes nas Definições do iPhone.";
-"plus.fine" = "%@. Renova até cancelares, no máximo 24 horas antes nas Definições do iPhone.";
+"plus.fine.trial" = "Primeiro débito a %1$@: %2$@.";
+"plus.fine" = "Débito hoje: %@.";
+"plus.renews" = "Renova até cancelares, no máximo 24 horas antes nas Definições do iPhone.";
 "plus.reminder" = "Lembramos-te dois dias antes.";
 "plus.reminder.ask" = "Lembramos-te dois dias antes se permitires as notificações.";
 "plus.noprices" = "A App Store não está acessível agora, por isso faltam os preços.";
@@ -544,8 +545,8 @@
 "expenses.settle.text.one" = "%@ despesa passa para «Liquidado». É só o teu registo e podes alterá-lo.";
 "expenses.settle.text.few" = "%@ despesas passam para «Liquidado». É só o teu registo e podes alterá-lo em cada despesa.";
 "expenses.settled" = "Liquidado";
-"expenses.paid.me" = "Total, pago por ti";
-"expenses.paid.other" = "Total, pago por %@";
+"expenses.paid.me" = "Pagaste";
+"expenses.paid.other" = "%@ pagou";
 "expenses.paid.together" = "Total";
 "expenses.paid.both" = "pago: tu %1$@, %2$@ %3$@";
 "expenses.ratio" = "%1$@ / %2$@";
@@ -582,7 +583,7 @@
 "abo.other" = "não precisa de subscrição";
 "plus.example" = "Exemplo: viagem escolar de %@, paga por ti.";
 "plus.example.give" = "%1$@ dá-te %2$@.";
-"plus.free" = "Hoje, Plano e Crianças continuam grátis.";
+"plus.free" = "Hoje, Plano e Filhos continuam grátis.";
 "plus.inYear" = "por ano";
 "plus.inMonth" = "por mês";
 "plus.monthly.cancel" = "cancelável ao mês";

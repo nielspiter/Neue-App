@@ -1,8 +1,8 @@
 import SwiftUI
 import PhotoCore
 
-/// Plan: der Monat als Titel, darunter der Kalender aus Häusern, die Nächte je Zuhause und offene Anfragen zum direkten
-/// Beantworten. Ferien, Termine, Absprachen, Jahr und Kalenderdatei sind je eine Zeile.
+/// Plan: der Monat als Titel, darunter der Kalender aus Häusern und die Nächte je Zuhause. Eine offene Anfrage ist eine Zeile;
+/// beantwortet wird sie im Tagesblatt. Ferien, Termine, Absprachen, Jahr und Kalenderdatei sind je eine Zeile.
 struct PlanScreen: View {
     @Environment(CoreServices.self) private var core
     @Environment(DataStore.self) private var store
@@ -41,20 +41,29 @@ struct PlanScreen: View {
                 header
                 summary(calculator)
                 ForEach(pending.prefix(above)) { swap in
-                    RequestCard(swap: swap) { sheet = .swap(swap) }.padding(.bottom, 10)
+                    requestRow(swap)
                 }
                 MonthGrid(month: month, calculator: calculator, store: store) { sheet = .day($0) }
                     .padding(.top, 8)
                 MonthLegend(month: month, calculator: calculator, store: store)
                     .padding(.top, 14)
                 ForEach(pending.dropFirst(above)) { swap in
-                    RequestCard(swap: swap) { sheet = .swap(swap) }
+                    requestRow(swap)
                 }
                 rows(calculator)
             }
             .padding(.horizontal, Style.gutter)
-            .padding(.top, 8)
+            // Die Pfeile sind höher als der Titel; so steht er auf derselben Höhe wie auf den anderen Seiten.
+            .padding(.top, 10)
             .padding(.bottom, 28)
+        }
+    }
+
+    /// „Jana möchte Sa., 20. März tauschen“ öffnet den Tag. Das gestrichelte Haus erklärt zugleich den gestrichelten
+    /// Rahmen im Kalender.
+    private func requestRow(_ swap: SwapRequest) -> some View {
+        ArrowRow(text: SwapText.wish(swap, other: store.name(.other)), mark: HouseMark(swap.newCaretaker, isPlanned: true)) {
+            sheet = .day(swap.range.start)
         }
     }
 
@@ -133,10 +142,11 @@ struct PlanScreen: View {
         if let url = CalendarExport.writeFile(text) { sheet = .share(SharedFile(url: url)) }
     }
 
-    /// Nur für automatische Bildschirmfotos (`-shotSheet day|year|event`).
+    /// Nur für automatische Bildschirmfotos (`-shotSheet day|request|year|event`).
     private func openForScreenshot() {
-        switch ScreenshotSupport.takeSheet(["day", "year", "event", "wizard", "holidays", "events", "swaps"]) {
+        switch ScreenshotSupport.takeSheet(["day", "request", "year", "event", "wizard", "holidays", "events", "swaps"]) {
         case "day": sheet = .day(store.today)
+        case "request": sheet = store.pendingSwaps.first.map { PlanSheet.day($0.range.start) }
         case "year": sheet = .year
         case "event": sheet = store.upcomingEvents.first.map { PlanSheet.event($0) }
         case "events": sheet = .events
@@ -157,7 +167,6 @@ struct SharedFile: Identifiable {
 /// Was sich über dem Plan öffnet.
 enum PlanSheet: Identifiable {
     case day(CivilDay)
-    case swap(SwapRequest)
     case event(FamilyEvent)
     case share(SharedFile)
     case events, swaps, holidays, year, wizard
@@ -165,7 +174,6 @@ enum PlanSheet: Identifiable {
     var id: String {
         switch self {
         case .day(let day): return "day-" + day.iso
-        case .swap(let swap): return "swap-" + swap.id.uuidString
         case .event(let event): return "event-" + event.id.uuidString
         case .share(let file): return "share-" + file.id
         case .events: return "events"
@@ -185,7 +193,6 @@ private struct PlanSheetContent: View {
     var body: some View {
         switch sheet {
         case .day(let day): DaySheet(day: day)
-        case .swap(let swap): SwapSheet(swap: swap)
         case .event(let event): EventEditor(event: event, isNew: !store.data.events.contains { $0.id == event.id })
         case .share(let file): ShareSheet(items: [file.url])
         case .events: EventListSheet()
@@ -223,7 +230,7 @@ struct SchoolBreak: Equatable {
     }
 }
 
-/// Offene Anfrage: wer was möchte, was es bedeutet, und die Antwort. Antippen des Textes öffnet sie zum Ändern.
+/// Offene Anfrage im Tagesblatt: was sie bedeutet und die Antwort. Antippen des Textes öffnet sie zum Ändern.
 struct RequestCard: View {
     @Environment(DataStore.self) private var store
     let swap: SwapRequest
@@ -233,49 +240,25 @@ struct RequestCard: View {
     private var isMine: Bool { swap.requestedBy == .me }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Button(action: onEdit) {
-                HStack(spacing: 12) {
-                    // Gestrichelt: noch nicht vereinbart, der Plan ist noch der alte.
-                    HouseMark(swap.newCaretaker, isPlanned: true)
-                    VStack(alignment: .leading, spacing: 2) {
-                        // Derselbe offene Kreis steht im Kalender am gefragten Tag und erklärt sich hier.
-                        HStack(alignment: .firstTextBaseline, spacing: 6) {
-                            MonthMark(kind: .request)
-                            Text(title).font(Style.text(.body, weight: .semibold)).foregroundStyle(Style.ink)
-                        }
-                        Text(detail).font(Style.text(.subheadline)).foregroundStyle(Style.mute)
-                    }
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    RowArrow()
-                }
-                .frame(minHeight: Style.tap)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityHint(T("common.edit"))
+        VStack(alignment: .leading, spacing: 8) {
+            // Gestrichelt: noch nicht vereinbart, der Plan ist noch der alte.
+            ArrowRow(text: SwapText.move(swap, other: store.name(.other)), detail: detail,
+                     mark: HouseMark(swap.newCaretaker, isPlanned: true), isStrong: true, action: onEdit)
+                .accessibilityHint(T("common.edit"))
             ButtonPair {
                 Button(isMine ? T("swap.other.no", store.name(.other)) : T("swap.me.no")) { answer(.declined) }
-                    .buttonStyle(.smallSoft)
+                    .buttonStyle(.soft)
             } second: {
                 Button(isMine ? T("swap.other.yes", store.name(.other)) : T("swap.me.yes")) { answer(.accepted) }
-                    .buttonStyle(.smallInk)
+                    .buttonStyle(.ink)
             }
         }
-        .padding(.top, 14)
-        .overlay(alignment: .top) { Rectangle().fill(Style.hairline).frame(height: 1) }
-        .padding(.top, 8)
     }
 
-    private var title: String {
-        isMine ? T("today.open.swap.mine", Fmt.days(swap.range)) : T("today.open.swap.other", store.name(.other), Fmt.days(swap.range))
-    }
-
-    /// „Geburtstag Oma, 1 Nacht von dir zu Jana“
+    /// „Wunsch von: Jana, Geburtstag Oma“, bei mehreren Tagen mit Zeitraum.
     private var detail: String {
-        [swap.note, SwapText.move(swap, other: store.name(.other))].filter { !$0.isEmpty }.joined(separator: ", ")
+        [T("swap.by", store.name(swap.requestedBy)), swap.range.count > 1 ? Fmt.range(swap.range) : "", swap.note]
+            .filter { !$0.isEmpty }.joined(separator: ", ")
     }
 
     private func answer(_ response: SwapResponse) {
@@ -290,6 +273,12 @@ struct RequestCard: View {
 }
 
 enum SwapText {
+    /// „Jana möchte Sa., 20. März tauschen“ bzw. „Dein Tauschwunsch für Sa., 20. März wartet“
+    static func wish(_ swap: SwapRequest, other: String) -> String {
+        let days = Fmt.daysBrief(swap.range)
+        return swap.requestedBy == .me ? T("today.open.swap.mine", days) : T("today.open.swap.other", other, days)
+    }
+
     /// „1 Nacht von dir zu Jana“
     static func move(_ swap: SwapRequest, other: String) -> String {
         TN("count.nights", swap.range.count) + " "
@@ -507,13 +496,14 @@ struct HolidaySheet: View {
 /// Zeichen eines Monats: Termin, offene Anfrage, Feiertag.
 struct MonthMarks {
     var events: Set<CivilDay> = []
-    var requests: Set<CivilDay> = []
+    /// Angefragte Tage und zu wem die Kinder dann sollen.
+    var requests: [CivilDay: ParentRole] = [:]
     var feasts: Set<CivilDay> = []
 
-    init(range: DayRange, state: GermanState?, events: [CivilDay], requests: [DayRange]) {
+    init(range: DayRange, state: GermanState?, events: [CivilDay], requests: [SwapRequest]) {
         self.events = Set(events.filter(range.contains))
         for request in requests {
-            if let part = request.intersection(range) { self.requests.formUnion(part.days) }
+            for day in request.range.intersection(range)?.days ?? [] { self.requests[day] = request.newCaretaker }
         }
         if let state {
             for year in range.start.year...range.end.year {
@@ -530,13 +520,14 @@ struct MonthMarks {
     @MainActor
     init(range: DayRange, store: DataStore, extra: [CivilDay] = []) {
         self.init(range: range, state: store.data.state, events: store.data.events.map(\.day) + extra,
-                  requests: store.pendingSwaps.map(\.range))
+                  requests: store.pendingSwaps)
     }
 }
 
-/// Monatskalender: Dächer in voller Farbe über den Nächten eines Aufenthalts, darunter die Tage zart. Am Wechseltag ragt
-/// das vorige Zuhause als schmaler Keil herein, in den linken 12 pt, damit die Zahl frei bleibt.
-/// Punkt = Termin, offener Kreis = Anfrage, Strich = Feiertag. Tage vor dem ersten Plan bleiben ohne Haus.
+/// Monatskalender: Dächer in voller Farbe über den Nächten eines Aufenthalts, darunter die Tage zart. Am Wechseltag
+/// beginnt das neue Haus nach einer schmalen Lücke; die Uhrzeit steht im Tagesblatt.
+/// Punkt = Termin, Strich = Feiertag, gestrichelter Rahmen in der Farbe des gewünschten Zuhauses = offene Anfrage.
+/// Tage vor dem ersten Plan bleiben ohne Haus.
 struct MonthGrid: View {
     let month: CivilDay
     let calculator: PlanCalculator
@@ -659,11 +650,17 @@ struct MonthGrid: View {
             .overlay(alignment: .bottom) {
                 HStack(spacing: 4) {
                     if marks.feasts.contains(day) { MonthMark(kind: .feast) }
-                    if marks.requests.contains(day) { MonthMark(kind: .request) }
                     if marks.events.contains(day) { MonthMark(kind: .event) }
                 }
                 .frame(height: 6)
                 .padding(.bottom, isCompact ? 2 : 4)
+            }
+            .overlay {
+                if let role = marks.requests[day] {
+                    RoundedRectangle(cornerRadius: 7, style: .continuous)
+                        .strokeBorder(Style.home(role), style: StrokeStyle(lineWidth: 1.8, dash: [5, 4]))
+                        .padding(2)
+                }
             }
             .padding(.top, WeekTiles.top)
             .contentShape(Rectangle())
@@ -677,22 +674,21 @@ struct MonthGrid: View {
             parts.append(T("plan.handover", Fmt.time(change.minutes)))
         }
         if marks.feasts.contains(day) { parts.append(T("plan.mark.holiday")) }
-        if marks.requests.contains(day) { parts.append(T("plan.mark.request")) }
+        if marks.requests[day] != nil { parts.append(T("plan.mark.request")) }
         if marks.events.contains(day) { parts.append(T("today.stamp.event")) }
         return parts.joined(separator: ", ")
     }
 }
 
-/// Eines der drei Zeichen im Kalender.
+/// Eines der beiden Zeichen im Kalender.
 struct MonthMark: View {
-    enum Kind { case event, request, feast }
+    enum Kind { case event, feast }
     let kind: Kind
 
     var body: some View {
         Group {
             switch kind {
             case .event: Circle().fill(Style.ink).frame(width: 5.6, height: 5.6)
-            case .request: Circle().strokeBorder(Style.ink, lineWidth: 1.7).frame(width: 7, height: 7)
             case .feast: Capsule().fill(Style.ink).frame(width: 14, height: 2.2)
             }
         }
@@ -714,8 +710,8 @@ struct WeekTiles: View {
     static let roof: CGFloat = 11
     /// Oberkante der Tage.
     static let top: CGFloat = 14
-    /// Breite des Keils am Wechseltag.
-    static let cut: CGFloat = 12
+    /// Lücke vor einem Haus, das mit einem Wechsel beginnt.
+    static let gap: CGFloat = 3
 
     let stays: [Stay]
 
@@ -758,35 +754,8 @@ struct WeekTiles: View {
                 .clipped()
             Rectangle()
                 .fill(Style.homeTint(stay.role))
-                .overlay(alignment: .leading) {
-                    if let from = stay.from { wedge(from) }
-                }
-                .clipped()
         }
-    }
-
-    private func wedge(_ from: ParentRole) -> some View {
-        ZStack {
-            CutShape(closed: true).fill(Style.homeTint(from))
-            CutShape(closed: false).stroke(Style.background, lineWidth: 2.5)
-        }
-        .frame(width: Self.cut)
-    }
-}
-
-/// Schnitt am Wechseltag: beginnt genau an der Dachkante oben links und endet unten 12 pt weiter rechts.
-private struct CutShape: Shape {
-    let closed: Bool
-
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        path.move(to: CGPoint(x: rect.minX, y: rect.minY))
-        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
-        if closed {
-            path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
-            path.closeSubpath()
-        }
-        return path
+        .padding(.leading, stay.from == nil ? 0 : Self.gap)
     }
 }
 
@@ -851,7 +820,7 @@ struct MonthLegend: View {
 
     @ViewBuilder
     private func signs(_ marks: MonthMarks, stacked: Bool) -> some View {
-        // Der offene Kreis einer Anfrage steht schon neben der Anfrage selbst.
+        // Den gestrichelten Rahmen erklärt die Zeile der Anfrage.
         if !marks.feasts.isEmpty || !marks.events.isEmpty {
             let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6)) : AnyLayout(HStackLayout(spacing: 14))
             layout {

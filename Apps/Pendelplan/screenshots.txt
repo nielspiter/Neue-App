@@ -12,6 +12,7 @@ light
 02-heute-wechseltag -shotStage 2 -seedDemo YES -core.devUnlock YES -shotDay 10 -startTab today
 03-kalender -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab plan
 03b-tag -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab plan -shotSheet day
+03c-tag-anfrage -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab plan -shotSheet request
 04-plan-assistent -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab plan -shotSheet wizard -shotWizardStep 2
 04b-plan-vorschau -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab plan -shotSheet wizard -shotWizardStep 5
 05-brief-uhrzeit -shotStage 2 -seedDemo YES -core.devUnlock YES -shotScan YES

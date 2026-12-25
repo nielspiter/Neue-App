@@ -53,7 +53,7 @@ struct TodaySentence: Equatable {
 }
 
 /// Heute: ein Satz, darunter die Straße der Woche mit dem Licht für heute Nacht. Dann, was zur nächsten Übergabe mitgeht,
-/// und „Noch offen“. Unten der Foto-Knopf.
+/// der Foto-Knopf und „Noch offen“. Kein fester Fuß: Die Seite beantwortet zuerst, wo die Kinder sind und was mitgeht.
 /// Die Verteilung der Nächte steht unter „Plan“, nicht hier (keine tägliche Gerechtigkeitsfrage).
 struct TodayView: View {
     @Environment(DataStore.self) private var store
@@ -90,34 +90,32 @@ struct TodayView: View {
 
     private func withPlan(_ calculator: PlanCalculator) -> some View {
         let large = typeSize.isAccessibilitySize
-        return VStack(spacing: 0) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    hero(calculator)
-                        .padding(.horizontal, Style.gutter)
-                        .padding(.top, 12)
-                        .padding(.bottom, large ? 20 : 28)
-                    WeekStreet(calculator: calculator, today: today, names: store.houseNames) { showDay = $0 }
-                    // Bei großer Schrift steht der Knopf direkt unter den Tagen, damit er auf dem ersten Bild zu sehen ist.
-                    if large {
-                        photoButton.padding(.horizontal, Style.gutter).padding(.top, 16)
-                    }
-                    VStack(alignment: .leading, spacing: 0) {
-                        packing(calculator)
-                        openItems
-                        events
-                    }
+        return ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                hero(calculator)
                     .padding(.horizontal, Style.gutter)
+                    .padding(.top, 12)
+                    .padding(.bottom, large ? 20 : 28)
+                WeekStreet(calculator: calculator, today: today, names: store.houseNames) { showDay = $0 }
+                VStack(alignment: .leading, spacing: 0) {
+                    // Bei großer Schrift steht der Knopf direkt unter den Tagen, damit er auf dem ersten Bild zu sehen ist.
+                    if large { photoButton.padding(.top, 16) }
+                    packing(calculator)
+                    if !large { photoButton.padding(.top, 8) }
+                    openItems
+                    events
                 }
-                .padding(.bottom, 24)
+                .padding(.horizontal, Style.gutter)
             }
-            if !large { BottomBar { photoButton } }
+            .padding(.bottom, 24)
         }
     }
 
+    /// Klein und grau, so breit wie sein Text.
     private var photoButton: some View {
         Button(action: onScan) { Label(T("today.photo"), systemImage: "camera") }
-            .buttonStyle(.ink)
+            .buttonStyle(.smallSoft)
+            .fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: true)
     }
 
     private func hero(_ calculator: PlanCalculator) -> some View {
@@ -229,12 +227,15 @@ struct TodayView: View {
             VStack(alignment: .leading, spacing: 0) {
                 SectionTitle(T("today.open.title")).padding(.bottom, 4)
                 if items.count == 1 {
-                    ArrowRow(text: first.text, detail: first.detail, mark: first.mark) { onOpenTab(first.tab) }
+                    ArrowRow(text: first.text, detail: first.detail, mark: first.mark) {
+                        // Eine Anfrage öffnet gleich ihren Tag, dort steht die Antwort.
+                        if let day = first.day { showDay = day } else { onOpenTab(first.tab) }
+                    }
                 } else {
                     ArrowRow(text: TN("today.open.count", items.count), detail: first.text) { showOpen = true }
                 }
             }
-            .padding(.top, 14)
+            .padding(.top, 28)
         }
     }
 
@@ -293,17 +294,17 @@ struct OpenItem: Identifiable {
     var mark: HouseMark?
     /// Reiter, in dem man es erledigt.
     let tab: String
+    /// Tag, in dessen Blatt man antwortet.
+    var day: CivilDay?
 
     @MainActor
     static func all(_ store: DataStore) -> [OpenItem] {
         var result: [OpenItem] = []
         for swap in store.pendingSwaps {
-            let theirs = swap.requestedBy == .other
-            result.append(OpenItem(id: swap.id.uuidString,
-                                   text: theirs ? T("today.open.swap.other", store.name(.other), Fmt.days(swap.range))
-                                       : T("today.open.swap.mine", Fmt.days(swap.range)),
+            result.append(OpenItem(id: swap.id.uuidString, text: SwapText.wish(swap, other: store.name(.other)),
                                    detail: swap.note.isEmpty ? nil : swap.note,
-                                   mark: HouseMark(swap.newCaretaker, isPlanned: true), tab: "plan"))
+                                   mark: HouseMark(swap.newCaretaker, isPlanned: true), tab: "plan",
+                                   day: swap.range.start))
         }
         if store.childNames.isEmpty {
             result.append(OpenItem(id: "names", text: T("today.children.add"), tab: "children"))

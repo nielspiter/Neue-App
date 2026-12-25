@@ -193,6 +193,41 @@ final class DesignLogicTests: XCTestCase {
         XCTAssertEqual(turn.feasts, [CivilDay(2027, 1, 1)])
     }
 
+    /// Eine offene Anfrage rahmt nur ihre Tage im gezeigten Bereich, in der Farbe des gewünschten Zuhauses.
+    func testRequestMarksItsDays() {
+        var swap = SwapRequest(day: CivilDay(2027, 3, 30), newCaretaker: .other)
+        swap.endDay = CivilDay(2027, 4, 2)
+        let marks = MonthMarks(range: .month(2027, 3), state: nil, events: [], requests: [swap])
+        XCTAssertEqual(marks.requests, [CivilDay(2027, 3, 30): .other, CivilDay(2027, 3, 31): .other])
+    }
+
+    /// „Jana möchte Sa., 20. März tauschen“: Name und Tag, ohne Jahr, in jeder Sprache.
+    func testWishNamesPersonAndDay() {
+        let before = UserDefaults.standard.string(forKey: LanguageSettings.storageKey) ?? ""
+        defer { LanguageSettings.select(before) }
+        let swap = SwapRequest(day: CivilDay(2027, 3, 20), newCaretaker: .other, requestedBy: .other)
+        for code in LanguageSettings.codes {
+            LanguageSettings.select(code)
+            let text = SwapText.wish(swap, other: "Jana")
+            XCTAssertTrue(text.contains("Jana"), text)
+            XCTAssertTrue(text.contains(Fmt.dayShort(swap.day)), text)
+            XCTAssertFalse(text.contains("2027"), text)
+        }
+    }
+
+    /// Steht der Betrag schon in der Mitgabe, kommt er nicht noch einmal.
+    func testCostIsNamedOnce() {
+        func draft(_ bring: [String]) -> EventDraft {
+            EventDraft(title: "Ausflug", day: CivilDay(2027, 3, 16), hasTime: false, minutes: 480, endMinutes: nil, bring: bring,
+                       cost: 800, quote: "", uncertainReason: nil)
+        }
+        XCTAssertEqual(draft(["8 € Eintritt", "Brotzeit"]).bringWithCost, ["8 € Eintritt", "Brotzeit"])
+        XCTAssertEqual(draft(["8,00 Euro"]).bringWithCost.count, 1)
+        XCTAssertEqual(draft(["8 Stifte"]).bringWithCost.count, 2, "keine Währung, also kein Betrag")
+        XCTAssertEqual(draft(["5 € Eintritt"]).bringWithCost.count, 2, "anderer Betrag")
+        XCTAssertEqual(draft([]).bringWithCost.count, 1)
+    }
+
     /// „bei dir“ und „zu Jana“ brechen nicht um.
     func testPlacesStayTogether() {
         let before = UserDefaults.standard.string(forKey: LanguageSettings.storageKey) ?? ""

@@ -37,7 +37,7 @@ struct MeScreen: View {
                     row(T("me.more")) { path.append(.more) }
                 }
                 .padding(.horizontal, Style.gutter)
-                .padding(.top, 14)
+                .padding(.top, 12)
                 .padding(.bottom, 26)
             }
             .pageBackground()

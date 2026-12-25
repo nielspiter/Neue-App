@@ -280,7 +280,7 @@
 "today.pack.edit" = "Modifier les affaires";
 "today.stamp.swap" = "Échange";
 "today.stamp.event" = "RDV";
-"today.open.swap.other" = "%1$@ propose un échange : %2$@";
+"today.open.swap.other" = "%1$@ voudrait échanger le %2$@";
 "today.open.swap.mine" = "Ta demande d’échange pour le %@ est en attente";
 "pack.title" = "Affaires à emporter";
 "pack.item" = "Affaire";
@@ -337,7 +337,7 @@
 "expenses.receipt.short" = "Photographier un reçu";
 "expenses.manual" = "À la main";
 "expenses.basis" = "D’après tes saisies, au %@. Montant non confirmé par vous deux.";
-"expenses.share.other" = "part de %@";
+"expenses.share.other" = "Part de %@";
 "expenses.share.mine" = "Ta part";
 "expenses.declined.reason" = "Motif : %@";
 "expenses.status.note" = "Tu fixes toi-même l’état (réglé, refusé) dans la dépense. L’app range les photos de tickets uniquement sur cet iPhone.";
@@ -476,8 +476,9 @@
 "plus.perYear" = "%@ par an";
 "plus.perMonth" = "%@ par mois";
 "plus.equals" = "%@ par mois";
-"plus.fine.trial" = "Premier débit le %1$@ : %2$@. Se renouvelle jusqu’à résiliation, au plus tard 24 heures avant dans les réglages de l’iPhone.";
-"plus.fine" = "%@. Se renouvelle jusqu’à résiliation, au plus tard 24 heures avant dans les réglages de l’iPhone.";
+"plus.fine.trial" = "Premier débit le %1$@ : %2$@.";
+"plus.fine" = "Débit aujourd’hui : %@.";
+"plus.renews" = "Se renouvelle jusqu’à résiliation, au plus tard 24 heures avant dans les réglages de l’iPhone.";
 "plus.reminder" = "Nous te le rappelons deux jours avant.";
 "plus.reminder.ask" = "Nous te le rappelons deux jours avant si tu autorises les notifications.";
 "plus.noprices" = "L’App Store est injoignable pour le moment, les prix manquent donc ici.";
@@ -544,8 +545,8 @@
 "expenses.settle.text.one" = "%@ dépense passe dans « Réglé ». C’est seulement ta note, tu peux la modifier.";
 "expenses.settle.text.few" = "%@ dépenses passent dans « Réglé ». C’est seulement ta note, modifiable pour chaque dépense.";
 "expenses.settled" = "Réglé";
-"expenses.paid.me" = "Total, payé par toi";
-"expenses.paid.other" = "Total, payé par %@";
+"expenses.paid.me" = "Tu as payé";
+"expenses.paid.other" = "%@ a payé";
 "expenses.paid.together" = "Total";
 "expenses.paid.both" = "payé : toi %1$@, %2$@ %3$@";
 "expenses.ratio" = "%1$@ / %2$@";

@@ -280,7 +280,7 @@
 "today.pack.edit" = "Edit packing list";
 "today.stamp.swap" = "Swap";
 "today.stamp.event" = "Date";
-"today.open.swap.other" = "%1$@ would like to swap: %2$@";
+"today.open.swap.other" = "%1$@ would like to swap %2$@";
 "today.open.swap.mine" = "Your swap request for %@ is waiting";
 "pack.title" = "Packing list";
 "pack.item" = "Item";
@@ -476,8 +476,9 @@
 "plus.perYear" = "%@ per year";
 "plus.perMonth" = "%@ per month";
 "plus.equals" = "%@ per month";
-"plus.fine.trial" = "First charge on %1$@: %2$@. Renews until you cancel, at least 24 hours before in iPhone Settings.";
-"plus.fine" = "%@. Renews until you cancel, at least 24 hours before in iPhone Settings.";
+"plus.fine.trial" = "First charge on %1$@: %2$@.";
+"plus.fine" = "Charged today: %@.";
+"plus.renews" = "Renews until you cancel, at least 24 hours before in iPhone Settings.";
 "plus.reminder" = "We remind you two days before.";
 "plus.reminder.ask" = "We remind you two days before if you allow notifications.";
 "plus.noprices" = "The App Store can’t be reached right now, so the prices are missing.";
@@ -544,8 +545,8 @@
 "expenses.settle.text.one" = "%@ expense moves to “Settled”. This is only your own entry; you can change it again.";
 "expenses.settle.text.few" = "%@ expenses move to “Settled”. This is only your own entry; you can change it again for each expense.";
 "expenses.settled" = "Settled";
-"expenses.paid.me" = "Total, paid by you";
-"expenses.paid.other" = "Total, paid by %@";
+"expenses.paid.me" = "You paid";
+"expenses.paid.other" = "%@ paid";
 "expenses.paid.together" = "Total";
 "expenses.paid.both" = "paid: you %1$@, %2$@ %3$@";
 "expenses.ratio" = "%1$@ to %2$@";

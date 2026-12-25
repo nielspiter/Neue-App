@@ -69,11 +69,11 @@ struct ExpensesScreen: View {
         if hasAccess {
             ButtonPair {
                 Button(action: onScan) { Label(T("expenses.receipt.short"), systemImage: "camera") }
-                    .buttonStyle(.ink)
+                    .buttonStyle(.smallInk)
             } second: {
                 // So breit wie sein Text; der Foto-Knopf bekommt den Rest. Untereinander sind beide gleich breit.
                 Button(T("expenses.manual")) { editing = newExpense() }
-                    .buttonStyle(.soft)
+                    .buttonStyle(.smallSoft)
                     .fixedSize(horizontal: typeSize < .xxxLarge, vertical: false)
             }
         } else {
@@ -135,7 +135,7 @@ struct ExpensesScreen: View {
         .padding(.top, 22)
     }
 
-    /// „Zusammen, von dir bezahlt 179,90 €“; haben beide bezahlt, steht darunter, wer wie viel.
+    /// „Du hast bezahlt 179,90 €“; haben beide bezahlt, steht darunter, wer wie viel.
     private var paidRow: some View {
         let mine = ExpenseBalance.advanced(open, by: .me)
         let theirs = ExpenseBalance.advanced(open, by: .other)
@@ -202,7 +202,7 @@ struct ExpensesScreen: View {
 
     /// „6. März, 120,00 €, 60 zu 40“
     private func detail(_ expense: Expense) -> String {
-        let ratio = T("expenses.ratio", "\(expense.myShare)", "\(100 - expense.myShare)")
+        let ratio = Fmt.unbroken(T("expenses.ratio", "\(expense.myShare)", "\(100 - expense.myShare)"))
         return [Fmt.dayMonth(expense.day), Money2.format(expense.amountCents), ratio].joined(separator: ", ")
     }
 
@@ -229,9 +229,9 @@ struct ExpensesScreen: View {
         [T("status.\(expense.status.rawValue)"), expense.statusDay.map(Fmt.dayMonth) ?? ""].filter { !$0.isEmpty }.joined(separator: " ")
     }
 
-    /// Preis und Aufteilung; bei „abgelehnt“ der Grund und, wenn keiner da ist, der Hinweis auf den Beleg.
+    /// Tag und Preis, die Aufteilung steht in der Ausgabe; bei „abgelehnt“ der Grund und, wenn keiner da ist, der Hinweis auf den Beleg.
     private func settledDetail(_ expense: Expense) -> String {
-        var lines = [detail(expense)]
+        var lines = [Fmt.dayMonth(expense.day) + ", " + Money2.format(expense.amountCents)]
         if expense.status == .declined {
             if !expense.note.isEmpty { lines.append(T("expenses.declined.reason", expense.note)) }
             if expense.receiptFile == nil { lines.append(T("expenses.resubmit")) }

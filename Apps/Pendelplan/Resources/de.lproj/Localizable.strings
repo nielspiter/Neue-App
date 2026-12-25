@@ -280,7 +280,7 @@
 "today.pack.edit" = "Mitgabe ändern";
 "today.stamp.swap" = "Tausch";
 "today.stamp.event" = "Termin";
-"today.open.swap.other" = "%1$@ möchte tauschen: %2$@";
+"today.open.swap.other" = "%1$@ möchte %2$@ tauschen";
 "today.open.swap.mine" = "Dein Tauschwunsch für %@ wartet";
 "pack.title" = "Mitgabe";
 "pack.item" = "Was mitgeht";
@@ -476,8 +476,9 @@
 "plus.perYear" = "%@ pro Jahr";
 "plus.perMonth" = "%@ pro Monat";
 "plus.equals" = "%@ pro Monat";
-"plus.fine.trial" = "Erste Abbuchung am %1$@: %2$@. Verlängert sich, bis du kündigst, spätestens 24 Stunden vorher in den iPhone-Einstellungen.";
-"plus.fine" = "%@. Verlängert sich, bis du kündigst, spätestens 24 Stunden vorher in den iPhone-Einstellungen.";
+"plus.fine.trial" = "Erste Abbuchung am %1$@: %2$@.";
+"plus.fine" = "Abbuchung heute: %@.";
+"plus.renews" = "Verlängert sich, bis du kündigst, spätestens 24 Stunden vorher in den iPhone-Einstellungen.";
 "plus.reminder" = "Zwei Tage vorher erinnern wir dich.";
 "plus.reminder.ask" = "Zwei Tage vorher erinnern wir dich, wenn du Mitteilungen erlaubst.";
 "plus.noprices" = "Der App Store ist gerade nicht erreichbar, darum fehlen hier die Preise.";
@@ -544,8 +545,8 @@
 "expenses.settle.text.one" = "%@ Ausgabe wandert zu „Erledigt“. Das ist nur dein eigener Eintrag, du kannst ihn wieder ändern.";
 "expenses.settle.text.few" = "%@ Ausgaben wandern zu „Erledigt“. Das ist nur dein eigener Eintrag, du kannst ihn bei jeder Ausgabe wieder ändern.";
 "expenses.settled" = "Erledigt";
-"expenses.paid.me" = "Zusammen, von dir bezahlt";
-"expenses.paid.other" = "Zusammen, von %@ bezahlt";
+"expenses.paid.me" = "Du hast bezahlt";
+"expenses.paid.other" = "%@ hat bezahlt";
 "expenses.paid.together" = "Zusammen";
 "expenses.paid.both" = "bezahlt: du %1$@, %2$@ %3$@";
 "expenses.ratio" = "%1$@ zu %2$@";
