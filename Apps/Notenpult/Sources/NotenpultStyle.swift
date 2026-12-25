@@ -27,10 +27,10 @@ struct NotenpultStyle {
     let hairlineWidth: CGFloat = 1
     let margin: CGFloat = 24
     /// Kleines iPhone (SE): dieselben Seiten, etwas enger.
-    @MainActor static var isSmall: Bool { max(UIScreen.main.bounds.width, UIScreen.main.bounds.height) < 700 }
-    @MainActor var buttonHeight: CGFloat { Self.isSmall ? 52 : 56 }
+    @MainActor var isSmall: Bool { max(UIScreen.main.bounds.width, UIScreen.main.bounds.height) < 700 }
+    @MainActor var buttonHeight: CGFloat { isSmall ? 52 : 56 }
     /// Zwischen Kopfzeile und Titel.
-    @MainActor var underHead: CGFloat { Self.isSmall ? 0 : 4 }
+    @MainActor var underHead: CGFloat { isSmall ? 0 : 4 }
 
     let titleWeight = Font.Weight.medium
     let titleDesign = Font.Design.default
