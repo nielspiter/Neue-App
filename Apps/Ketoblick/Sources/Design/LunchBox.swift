@@ -88,6 +88,16 @@ struct LunchBox<Caption: View, Free: View>: View {
         }
         .frame(width: size.width, height: size.height)
         .clipShape(corners(of: rect, size: size, inner: inner))
+        .mask(alignment: .topLeading) {
+            // Ein schmales Fach kann die große Eckrundung nicht selbst tragen und stünde sonst auf dem Rand.
+            if rect.maxX <= inner.width + 1 {
+                RoundedRectangle(cornerRadius: max(style.radius - style.rim - gap, 0), style: .continuous)
+                    .frame(width: max(inner.width - 2 * gap, 4), height: max(inner.height - 2 * gap, 4))
+                    .offset(x: -rect.minX, y: -rect.minY)
+            } else {
+                Rectangle()
+            }
+        }
         .shadow(color: Color(hex: 0x140814, opacity: isFlat ? 0 : 0.26), radius: 2.5, y: 2)
         .offset(x: style.rim + rect.minX + gap, y: style.rim + rect.minY + gap)
         .allowsHitTesting(false)

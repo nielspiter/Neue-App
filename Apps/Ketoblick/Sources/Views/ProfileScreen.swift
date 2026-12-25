@@ -21,6 +21,8 @@ struct ProfileScreen: View {
                 remindersSection
                 helpSection
             }
+            // Zeilen und Dose stehen auf derselben Kante; die Zeile der Dose ist breiter als sie, damit ihr Schatten Platz hat.
+            .contentMargins(.horizontal, 4, for: .scrollContent)
             .scrollContentBackground(.hidden)
             .background(Tone.ground.ignoresSafeArea())
             .navigationTitle(T("tab.profile"))
@@ -47,7 +49,7 @@ struct ProfileScreen: View {
         if let plan = planStore.plan {
             Section {
                 budgetBox(plan)
-                    .listRowInsets(EdgeInsets(top: 8, leading: 0, bottom: 20, trailing: 0))
+                    .listRowInsets(EdgeInsets(top: 8, leading: Metric.margin - 4, bottom: 34, trailing: Metric.margin - 4))
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
             } footer: {
