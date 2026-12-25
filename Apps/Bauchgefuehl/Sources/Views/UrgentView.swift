@@ -16,7 +16,8 @@ struct UrgentView: View {
             NumberSection()
             Section {
                 ForEach(Warning.emergency, id: \.self) { key in
-                    Text(T("urgent.sos.\(key)")).font(Pass.body(17)).foregroundStyle(Pass.ink).padding(.vertical, 4)
+                    // Weiche Trennstelle: In den größten Schriften brach das Wort sonst ohne Strich mitten in der Silbe.
+                    Text(T("urgent.sos.\(key)").replacingOccurrences(of: "Bewusstlosigkeit", with: "Bewusst\u{00AD}losigkeit")).font(Pass.body(17)).foregroundStyle(Pass.ink).padding(.vertical, 4)
                 }
                 if let emergency, let url = Warning.telURL(emergency) {
                     Button { openURL(url) } label: { Label(T("urgent.sos.button", emergency), systemImage: "phone.fill") }
@@ -90,12 +91,19 @@ struct NumberSection: View {
                     }
                 }
             if let url = Warning.telURL(number) {
-                Button { openURL(url) } label: { Label(T("urgent.call", number), systemImage: "phone.fill") }
+                Button { openURL(url) } label: {
+                    // Die Nummer bricht nie um: Am Zeilenende ging in den größten Schriften eine Ziffer verloren.
+                    HStack(spacing: 10) {
+                        Image(systemName: "phone.fill").accessibilityHidden(true)
+                        Text(T("urgent.call", number)).lineLimit(1).minimumScaleFactor(0.4)
+                    }
+                }
                     .buttonStyle(PassButtonStyle(height: 50))
                     .listRowSeparator(.hidden)
             }
         } footer: {
-            Text(T("urgent.number.footer"))
+            // Steht schon eine Nummer da, fordert der Satz nicht mehr zum Eintragen auf.
+            if Warning.telURL(number) == nil { Text(T("urgent.number.footer")) }
         }
     }
 }
