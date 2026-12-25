@@ -3,11 +3,12 @@ import SwiftData
 import PhotosUI
 import PhotoCore
 
-/// Start (Prüfen): ein Satz zum Stand der Wohnung, das fällige Kontrollfoto als ein Knopf, darunter die Stellen und die
-/// Kontrollfotos der nächsten 14 Tage. Beim allerersten Start: erst den Raum wählen.
+/// Start (Prüfen): die wichtigste Stelle als Foto der Wand mit altem und neuem Kringel, ein Satz dazu, wie dringend sie ist und
+/// ein Knopf für das Kontrollfoto. Darunter die anderen Stellen. Beim allerersten Start: erst den Raum wählen.
 struct HomeView: View {
     @Query(sort: \Spot.createdAt, order: .reverse) private var spots: [Spot]
     @Environment(ReminderCenter.self) private var reminders
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var pickerItem: PhotosPickerItem?
     @State private var photoFailed = false
     /// Nur damit „heute“ und „fällig“ nach Mitternacht stimmen.
@@ -21,21 +22,21 @@ struct HomeView: View {
     let onPhoto: (UIImage) -> Void
 
     private var open: [Spot] { spots.filter { !$0.isResolved } }
-    private var due: [Spot] { open.filter(\.isCheckDue) }
-    private var growing: Int { open.filter { $0.trend == .growing }.count }
+    private var hero: Spot? { HomeHero.pick(spots, sensitive: AppRecipe.isSensitive) }
 
     var body: some View {
         let _ = day
+        let hero = self.hero
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    if spots.isEmpty { firstStart } else { wallList }
+                    if spots.isEmpty { firstStart } else if let hero { wall(hero) } else { allDone }
                 }
                 .padding(.horizontal, Style.gutter)
-                .padding(.top, 6)
                 .padding(.bottom, 24)
             }
             .statusBarShield()
+            .safeAreaInset(edge: .bottom, spacing: 0) { if let hero { recheckBar(hero) } }
             .wandBackground()
             .toolbar(.hidden, for: .navigationBar)
             .onNewDay { day = .now }
@@ -54,116 +55,125 @@ struct HomeView: View {
         }
     }
 
-    // MARK: Wiederkehrende Nutzung: Wandliste
+    // MARK: Wiederkehrende Nutzung: die wichtigste Stelle groß
 
-    @ViewBuilder private var wallList: some View {
-        PageTitle(text: headline).padding(.top, 14).padding(.bottom, 6)
-        Text(dueText)
-            .font(Style.text(17)).foregroundStyle(Style.mute)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.bottom, 18)
-        if let next = due.first {
-            Button(T("home.due.button")) { onRecheck(next) }
-                .buttonStyle(.chalkPrimary)
-                .accessibilityLabel(T("a11y.recheck", next.title))
-                .padding(.bottom, 18)
-        }
-        if !open.isEmpty {
-            VStack(spacing: 0) {
-                ForEach(open) { spot in
-                    Button { onOpen(spot) } label: { SpotRow(spot: spot, last: spot.id == open.last?.id) }.buttonStyle(.plain)
-                }
-            }
-            .padding(.horizontal, 16)
-            .softCard(padding: 0)
-            checkBand.softCard().padding(.top, 14)
-            if reminders.isDenied, open.contains(where: \.remindsMe) { ReminderHint().padding(.top, 14) }
-        }
-        PhotosPicker(selection: $pickerItem, matching: .images) {
-            Text(T("home.library.link"))
-                .font(Style.text(15, relativeTo: .subheadline, bold: true)).foregroundStyle(Style.accentText)
-                .frame(minHeight: 44, alignment: .leading)
+    @ViewBuilder private func wall(_ spot: Spot) -> some View {
+        let timeline = spot.timeline
+        let latest = timeline.last
+        let before = timeline.count >= 2 ? timeline[timeline.count - 2] : nil
+        let comparable = Self.comparable(before, latest)
+        Button { onOpen(spot) } label: {
+            WallPicture(image: latest?.photo.flatMap(UIImage.init(data:)), outline: latest?.outline, old: comparable ? before?.outline : nil, kind: spot.kind)
+                .frame(height: typeSize.isAccessibilitySize ? 190 : 250)
+                .padding(.horizontal, -Style.gutter)
         }
         .buttonStyle(.plain)
-        .padding(.top, 10)
+        .accessibilityLabel(T("a11y.wall", spot.title))
+        if let latest, latest.outline != nil {
+            KringelLegend(old: comparable ? before.map { ComparePhoto.day($0.date) } : nil, now: ComparePhoto.day(latest.date)).padding(.top, 8)
+        }
+        PageTitle(text: Self.headline(spot, openCount: open.count, sensitive: AppRecipe.isSensitive)).padding(.top, 14)
+        if let level = HomeHero.urgency(spot, sensitive: AppRecipe.isSensitive) {
+            Button { onOpen(spot) } label: {
+                HStack(alignment: .firstTextBaseline, spacing: 9) {
+                    UrgencyDot(level: level)
+                    Text(level.title).font(Style.heading(17))
+                    Image(systemName: "chevron.right").font(.footnote.weight(.bold)).accessibilityHidden(true)
+                }
+                .foregroundStyle(level.tint)
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(T("a11y.openSpot"))
+        }
+        Text(status(spot))
+            .font(Style.text(17)).foregroundStyle(Style.mute)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.bottom, 20)
+        let others = open.filter { $0.id != spot.id }
+        if !others.isEmpty {
+            Hairline()
+            ForEach(others) { other in
+                Button { onOpen(other) } label: { SpotRow(spot: other, last: other.id == others.last?.id) }.buttonStyle(.plain)
+            }
+        }
+        if reminders.isDenied, open.contains(where: \.remindsMe) { ReminderHint().padding(.top, 14) }
+        library
         privacy
     }
 
-    /// Ein ganzer Satz: „Eine Stelle wirkt größer.“ Ohne wachsende Stellen: „3 Stellen unter Beobachtung.“
-    private var headline: String {
-        if growing > 0 { return growing == 1 ? T("home.head.growing.one") : T("home.head.growing", "\(growing)") }
-        if !open.isEmpty { return open.count == 1 ? T("home.head.watching.one") : T("home.head.watching", "\(open.count)") }
-        return T("home.head.none")
+    /// Der gestrichelte Kringel gehört nur auf ein Foto mit gleichem Ausschnitt.
+    private static func comparable(_ before: SpotCheck?, _ now: SpotCheck?) -> Bool {
+        guard let old = before?.outline, let new = now?.outline else { return false }
+        return old.isComparable(to: new)
     }
 
-    private var dueText: String {
-        if let next = due.first { return T("home.due.line", next.title) }
-        if open.isEmpty { return T("home.allDone") }
-        if let date = open.compactMap(\.nextCheckAt).min() { return T("home.due.next", date.dayAndMonth) }
-        return T("home.due.none")
+    /// Ein ganzer Satz: „Im Bad wirkt der Fleck größer.“ Ohne etwas Auffälliges: „3 Stellen unter Beobachtung.“
+    static func headline(_ spot: Spot, openCount: Int, sensitive: Bool) -> String {
+        switch HomeHero.reason(spot, sensitive: sensitive) {
+        case .growing: return T(spot.kind == .crack ? "home.hero.growing.crack" : "home.hero.growing", spot.room.inRoom)
+        case .now: return T("home.hero.now", spot.room.inRoom)
+        case .due: return T("home.hero.due", spot.room.inRoom)
+        case .watching: return openCount == 1 ? T("home.head.watching.one") : T("home.head.watching", "\(openCount)")
+        }
     }
 
-    /// Kontrollfotos der nächsten 14 Tage als Leiste: blau = an diesem Tag ist ein Kontrollfoto dran (überfällige zählen zu heute).
-    private var checkBand: some View {
-        let calendar = Calendar.current
-        let today = calendar.startOfDay(for: .now)
-        let dueDays: Set<Int> = Set(open.compactMap { spot in
-            guard let date = spot.nextCheckAt else { return nil }
-            let day = calendar.dateComponents([.day], from: today, to: calendar.startOfDay(for: date)).day ?? 0
-            return day < 14 ? max(0, day) : nil
-        })
-        let horizon = calendar.date(byAdding: .day, value: 14, to: today) ?? today
-        let upcoming = open.filter { ($0.nextCheckAt ?? .distantFuture) < horizon }.count
-        func label(_ offset: Int) -> String {
-            let date = calendar.date(byAdding: .day, value: offset, to: today) ?? today
-            return date.formatted(.dateTime.day().month(.defaultDigits).locale(AppLanguage.locale))
-        }
-        return VStack(alignment: .leading, spacing: 6) {
-            SmallHeading(text: T("home.band"))
-            HStack(alignment: .bottom, spacing: 3) {
-                ForEach(0..<14, id: \.self) { day in
-                    RoundedRectangle(cornerRadius: 3, style: .continuous)
-                        .fill(dueDays.contains(day) ? Style.kringel : Style.soft)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: day == 0 ? 26 : 12)
-                }
+    /// Welche Stelle gemeint ist und wann das nächste Kontrollfoto dran ist.
+    private func status(_ spot: Spot) -> String {
+        let name = HomeHero.reason(spot, sensitive: AppRecipe.isSensitive) == .watching ? spot.title : spot.name
+        if spot.isCheckDue { return T("home.due.line", name) }
+        guard let date = spot.nextCheckAt else { return name }
+        return T("home.next.line", name, date.dayAndMonth)
+    }
+
+    /// Der eine Knopf der Seite, immer zu sehen.
+    private func recheckBar(_ spot: Spot) -> some View {
+        BottomBar {
+            Button { onRecheck(spot) } label: {
+                // In den größten Schriften nur „Kontrollfoto“, damit das Wort nicht zerbricht.
+                Label(typeSize.isAccessibilitySize ? T("spots.recheck") : T("home.due.button"), systemImage: "camera")
             }
-            HStack {
-                Text(T("home.band.today"))
-                Spacer()
-                Text(label(7))
-                Spacer()
-                Text(label(13))
-            }
-            .font(Style.label(12, relativeTo: .caption)).foregroundStyle(Style.mute)
+            .buttonStyle(.chalkPrimary)
+            .accessibilityLabel(T("a11y.recheck", spot.title))
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(T("home.band.a11y", "\(upcoming)"))
+    }
+
+    /// Alle Stellen sind erledigt.
+    @ViewBuilder private var allDone: some View {
+        PageTitle(text: T("home.head.none")).padding(.top, 20).padding(.bottom, 6)
+        Text(T("home.allDone"))
+            .font(Style.text(17)).foregroundStyle(Style.mute)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.bottom, 18)
+        Hairline()
+        ForEach(spots) { spot in
+            Button { onOpen(spot) } label: { SpotRow(spot: spot, last: spot.id == spots.last?.id) }.buttonStyle(.plain)
+        }
+        library
+        privacy
+    }
+
+    private var library: some View {
+        PhotosPicker(selection: $pickerItem, matching: .images) { TextLink(text: T("home.library.link")) }
+            .buttonStyle(.plain)
+            .padding(.top, 10)
     }
 
     // MARK: Erster Start: Raum wählen
 
     @ViewBuilder private var firstStart: some View {
-        PageTitle(text: T("home.first.question")).padding(.top, 14).padding(.bottom, 6)
+        PageTitle(text: T("home.first.question")).padding(.top, 20).padding(.bottom, 6)
         Text(T("home.first.hint"))
             .font(Style.text(17)).foregroundStyle(Style.mute)
             .fixedSize(horizontal: false, vertical: true)
             .padding(.bottom, 18)
-        VStack(spacing: 0) {
-            ForEach(Room.allCases) { room in
-                Button { onScanRoom(room) } label: { LinkRow(title: room.title, last: room == Room.allCases.last) }
-                    .buttonStyle(.plain)
-            }
+        Hairline()
+        ForEach(Room.allCases) { room in
+            Button { onScanRoom(room) } label: { LinkRow(title: room.title, last: room == Room.allCases.last) }
+                .buttonStyle(.plain)
         }
-        .padding(.horizontal, 16)
-        .softCard(padding: 0)
-        PhotosPicker(selection: $pickerItem, matching: .images) {
-            Text(T("home.library.link"))
-                .font(Style.text(15, relativeTo: .subheadline, bold: true)).foregroundStyle(Style.accentText)
-                .frame(minHeight: 44, alignment: .leading)
-        }
-        .buttonStyle(.plain)
-        .padding(.top, 10)
+        library
         privacy
     }
 
@@ -171,6 +181,6 @@ struct HomeView: View {
         Text(T("home.privacy"))
             .font(Style.text(13, relativeTo: .footnote)).foregroundStyle(Style.mute)
             .fixedSize(horizontal: false, vertical: true)
-            .padding(.top, 18)
+            .padding(.top, 14)
     }
 }

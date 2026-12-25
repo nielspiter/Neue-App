@@ -37,41 +37,36 @@ struct AskCard: View {
     @FocusState private var focused: Bool
 
     var body: some View {
-        Group {
-            VStack(alignment: .leading, spacing: 12) {
-                Text(T("ask.title"))
-                    .font(theme.font(.headline, weight: .semibold))
-                if asksLeft > 0 {
-                    Text(T("ask.body")).font(theme.font(.subheadline)).foregroundStyle(Style.mute)
-                        .fixedSize(horizontal: false, vertical: true)
-                    ForEach(suggestions, id: \.self) { suggestion in
-                        Button { onAsk(suggestion) } label: {
-                            LinkRow(title: suggestion, last: suggestion == suggestions.last)
-                        }
-                        .buttonStyle(.plain)
+        ReportCard(title: T("ask.title")) {
+            if asksLeft > 0 {
+                Text(T("ask.body")).font(theme.font(.subheadline)).foregroundStyle(Style.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+                ForEach(suggestions, id: \.self) { suggestion in
+                    Button { onAsk(suggestion) } label: {
+                        LinkRow(title: suggestion, last: suggestion == suggestions.last)
                     }
-                    HStack(spacing: 8) {
-                        TextField(T("ask.placeholder"), text: $text, axis: .vertical)
-                            .lineLimit(1...4)
-                            .focused($focused)
-                            .submitLabel(.send)
-                            .onSubmit(send)
-                            .padding(12)
-                            .background(Style.soft, in: RoundedRectangle(cornerRadius: Style.smallCorner, style: .continuous))
-                        Button(action: send) {
-                            Image(systemName: "arrow.up.circle.fill").font(.largeTitle).foregroundStyle(Style.ink)
-                        }
-                        .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                        .accessibilityLabel(T("ask.send"))
-                    }
-                    Text(T("ask.left", asksLeft)).font(theme.font(.caption)).foregroundStyle(Style.mute)
-                } else {
-                    Text(T("ask.none")).font(theme.font(.subheadline)).foregroundStyle(Style.mute)
-                        .fixedSize(horizontal: false, vertical: true)
+                    .buttonStyle(.plain)
                 }
+                HStack(spacing: 8) {
+                    TextField(T("ask.placeholder"), text: $text, axis: .vertical)
+                        .lineLimit(1...4)
+                        .focused($focused)
+                        .submitLabel(.send)
+                        .onSubmit(send)
+                        .padding(12)
+                        .background(Style.soft, in: RoundedRectangle(cornerRadius: Style.smallCorner, style: .continuous))
+                    Button(action: send) {
+                        Image(systemName: "arrow.up.circle.fill").font(.largeTitle).foregroundStyle(Style.ink)
+                    }
+                    .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    .accessibilityLabel(T("ask.send"))
+                }
+                Text(T("ask.left", asksLeft)).font(theme.font(.caption)).foregroundStyle(Style.mute)
+            } else {
+                Text(T("ask.none")).font(theme.font(.subheadline)).foregroundStyle(Style.mute)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .softCard()
     }
 
     private func send() {

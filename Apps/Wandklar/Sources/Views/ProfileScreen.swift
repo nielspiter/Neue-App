@@ -22,6 +22,7 @@ struct ProfileScreen: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     PageTitle(text: T("tab.profile")).padding(.top, 14).padding(.bottom, 14)
+                    kringel
                     group {
                         row(.housing, T("profile.housing"), Self.housingText(answers))
                         row(.household, T("profile.household"), Self.householdText(answers), last: true)
@@ -65,15 +66,29 @@ struct ProfileScreen: View {
         }
     }
 
+    /// Die eigenen Kringel als reine Linien, höchstens vier. Ohne gespeicherte Stelle steht hier nichts.
+    @ViewBuilder private var kringel: some View {
+        let own = Array(spots.compactMap { $0.latest?.outline }.prefix(4))
+        if !own.isEmpty {
+            HStack(alignment: .bottom, spacing: 14) {
+                ForEach(Array(own.enumerated()), id: \.offset) { _, outline in
+                    KringelCutout(image: nil, outline: outline, scale: KringelCutout.scale(for: [outline], maxWidth: 76, maxHeight: 60))
+                }
+            }
+            .padding(.bottom, 18)
+        }
+    }
+
     /// „An“ nur, wenn iOS Mitteilungen erlaubt und wirklich etwas geplant ist.
     private var remindersOn: Bool {
         reminders.isAllowed && (airingActive || spots.contains { !CheckReminder.items(for: $0).isEmpty })
     }
 
     private func group(@ViewBuilder _ rows: () -> some View) -> some View {
-        VStack(spacing: 0) { rows() }
-            .padding(.horizontal, 16)
-            .softCard(padding: 0)
+        VStack(spacing: 0) {
+            Hairline()
+            rows()
+        }
     }
 
     private func row(_ page: Page, _ title: String, _ value: String, last: Bool = false) -> some View {
@@ -94,7 +109,7 @@ struct ProfileScreen: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     PageTitle(text: T("profile.badges.row"))
-                    BadgeGrid(store: badges).softCard()
+                    BadgeGrid(store: badges)
                 }
                 .padding(Style.gutter)
             }
@@ -150,8 +165,6 @@ struct AnswerPage: View {
                         .buttonStyle(.plain)
                     }
                 }
-                .padding(.horizontal, 16)
-                .softCard(padding: 0)
             }
             .padding(Style.gutter)
         }
@@ -237,7 +250,7 @@ struct ReminderPage: View {
                                     .fixedSize(horizontal: false, vertical: true)
                             }
                         }
-                        .tint(Style.kringel)
+                        .tint(Style.ink)
                         .disabled(reminders.isDenied)
                         .frame(minHeight: 52)
                     }
@@ -280,8 +293,6 @@ struct LanguagePage: View {
                         .buttonStyle(.plain)
                     }
                 }
-                .padding(.horizontal, 16)
-                .softCard(padding: 0)
                 if AppLanguage.needsRestart {
                     Text(T("lang.restart")).font(Style.text(16, bold: true)).foregroundStyle(Style.ink)
                         .fixedSize(horizontal: false, vertical: true)

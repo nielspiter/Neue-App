@@ -63,7 +63,7 @@ enum Climate {
         var tint: Color {
             switch self {
             case .dry, .elevated: return Style.warn
-            case .good: return Style.ok
+            case .good: return Style.ink
             case .high: return Style.bad
             }
         }

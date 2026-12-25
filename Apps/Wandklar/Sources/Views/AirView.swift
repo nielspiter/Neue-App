@@ -76,7 +76,6 @@ struct AirView: View {
                     .padding(.bottom, 4)
                 slots(done: done)
             }
-            .softCard()
             .padding(.top, 8)
             .padding(.bottom, 16)
             Button {
@@ -109,9 +108,10 @@ struct AirView: View {
                 ForEach(plan.hours, id: \.self) { hour in
                     Group {
                         if done.contains(hour) {
-                            RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Style.kringel)
+                            RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Style.ink)
                         } else {
                             RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Style.soft)
+                                .overlay { RoundedRectangle(cornerRadius: 7, style: .continuous).strokeBorder(Style.mute.opacity(0.35), lineWidth: 1) }
                         }
                     }
                     .frame(width: 14, height: 52)
@@ -138,11 +138,9 @@ struct AirView: View {
 
     /// „So wirkt es“: drei nummerierte Sätze.
     private var whyItWorks: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            SmallHeading(text: T("air.why"))
+        ReportCard(title: T("air.why")) {
             NumberedList(items: [T("air.why.1"), T("air.why.2"), T("air.why.3"), T("air.why.cellar"), T("air.tip.2"), T("air.tip.3")])
         }
-        .softCard()
     }
 
     private var planCard: some View {
@@ -158,7 +156,7 @@ struct AirView: View {
             }
             Hairline()
             Toggle(isOn: $laundry) { Text(T("air.laundry")).font(Style.text()).foregroundStyle(Style.ink) }
-                .tint(Style.kringel)
+                .tint(Style.ink)
             Hairline()
             AiringReminderToggle()
         }
@@ -180,7 +178,7 @@ struct AirView: View {
                 Button { toggle(hour); Haptics.tick() } label: {
                     HStack(spacing: 12) {
                         Image(systemName: isDone ? "checkmark.circle.fill" : "circle")
-                            .font(.system(size: 22)).foregroundStyle(isDone ? Style.kringel : Style.mute)
+                            .font(.system(size: 22)).foregroundStyle(isDone ? Style.ink : Style.mute)
                         AdaptiveRow(spacing: 4) {
                             Text(String(format: "%d:00", hour)).font(Style.text(17, bold: true)).foregroundStyle(Style.ink).monospacedDigit()
                                 .padding(.trailing, 8)
@@ -254,9 +252,8 @@ struct AirView: View {
             if points.count >= 2 { Hairline(); humidityChart(points) }
             if !readings.isEmpty {
                 Button(T("air.add")) { showReading = true }.buttonStyle(.chalkOutline)
-                Button(T("air.readings")) { showAll = true }
-                    .font(Style.text(15, relativeTo: .subheadline, bold: true)).tint(Style.accentText)
-                    .frame(minHeight: 44)
+                Button { showAll = true } label: { TextLink(text: T("air.readings")) }
+                    .buttonStyle(.plain)
             }
         }
     }
@@ -279,9 +276,9 @@ struct AirView: View {
                     .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
                 ForEach(points) { reading in
                     LineMark(x: .value(T("chart.date"), reading.date), y: .value(T("chart.humidity"), reading.humidity))
-                        .foregroundStyle(Style.kringel)
+                        .foregroundStyle(Style.ink)
                     PointMark(x: .value(T("chart.date"), reading.date), y: .value(T("chart.humidity"), reading.humidity))
-                        .foregroundStyle(Style.kringel)
+                        .foregroundStyle(Style.ink)
                 }
             }
             .chartYScale(domain: 20...90)
@@ -311,8 +308,6 @@ private struct ReadingList: View {
                 LazyVStack(alignment: .leading, spacing: 0) {
                     ForEach(readings) { reading in row(reading) }
                 }
-                .padding(.horizontal, 16)
-                .softCard(padding: 0)
                 .padding(Style.gutter)
             }
             .wandBackground()
@@ -362,7 +357,7 @@ struct AiringReminderToggle: View {
                 Text(T("air.reminders")).font(Style.text()).foregroundStyle(Style.ink)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .tint(Style.kringel)
+            .tint(Style.ink)
             .disabled(reminders.isDenied)
             if showsHint, reminders.isDenied { ReminderHint() }
         }

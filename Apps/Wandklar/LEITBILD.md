@@ -3,6 +3,10 @@
 Stand 13.12.2026 · Verfahren: `docs/LEITBILD_VERFAHREN.md` (Zweig `claude/project-thread-cznay1`) · Alles in eigenen Worten.
 Keine fremde App installiert. Nichts aus dem Leitbild (Bilder, Logos, Texte, Name) wird übernommen.
 
+**Stand 25.12.2026, Meisterentwurf gebaut (gilt vor dem Soll in Abschnitt 3):** „Farbe hat nur, was im Kringel liegt.“ Weißer Grund ohne Karten; das Foto der
+Wand läuft blass aus, der Fleck im Kringel ist farbig, der Kringel vom letzten Mal liegt gestrichelt dabei. Auf jeder Seite zuerst die
+Dringlichkeit, dann der nächste Schritt, dann ein schwarzer Knopf. Fünf gleich ruhige Einträge in der Leiste, eigene Begrüßung und Bezahlseite.
+
 ## 1. Branchenführer
 
 **Mold Finder AI („Mold Finder AI, Inspection“)**, iPhone und Android, wohl Einzelentwickler.

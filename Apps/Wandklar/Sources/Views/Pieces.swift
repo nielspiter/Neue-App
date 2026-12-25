@@ -22,17 +22,22 @@ struct ReportLabel: View {
     }
 }
 
-/// Dringlichkeit in einer Zeile, darunter Begründung und, falls nötig, ein Satz zur Entwicklung.
+/// Dringlichkeit in einer Zeile mit Punkt, darunter Begründung und, falls nötig, ein Satz zur Entwicklung.
 struct UrgencyLine: View {
     let level: Urgency
+    /// Groß auf dem Befund, normal auf der Seite der Stelle.
+    var large = false
     var reason: String? = nil
     var trendNote: String? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(level.line)
-                .font(Style.heading(17)).foregroundStyle(level.tint)
-                .fixedSize(horizontal: false, vertical: true)
+            HStack(alignment: .firstTextBaseline, spacing: 9) {
+                UrgencyDot(level: level)
+                Text(level.line)
+                    .font(large ? Style.heading(22, relativeTo: .title2) : Style.heading(17)).foregroundStyle(level.tint)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             let more = [reason, trendNote].compactMap { $0 }.joined(separator: " ")
             if !more.isEmpty {
                 Text(more)
@@ -42,6 +47,48 @@ struct UrgencyLine: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// Punkt vor der Dringlichkeit.
+struct UrgencyDot: View {
+    let level: Urgency
+
+    var body: some View {
+        Circle().fill(level.tint).frame(width: 10, height: 10)
+            .alignmentGuide(.firstTextBaseline) { $0[.bottom] + 2 }
+            .accessibilityHidden(true)
+    }
+}
+
+/// Der nächste Schritt in einer Fläche: rot, wenn Fachleute nötig sind oder niemand selbst Hand anlegen soll, sonst blassblau.
+struct NextStepBox: View {
+    let analysis: MoldAnalysis
+    var earlier: [MoldAnalysis] = []
+
+    var body: some View {
+        let sensitive = AppRecipe.isSensitive
+        let step = Rules.nextStep(analysis, sensitive: sensitive, householdKnown: AppRecipe.householdKnown, earlier: earlier)
+        let text = Rules.nextStepText(analysis, step: step, sensitive: sensitive)
+        VStack(alignment: .leading, spacing: 2) {
+            Text(text.title).font(Style.heading(17)).fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            Text(text.body).font(Style.text(17)).fixedSize(horizontal: false, vertical: true)
+        }
+        .foregroundStyle(Style.ink)
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(step.isWarning ? Style.warnArea : Style.soft, in: RoundedRectangle(cornerRadius: Style.corner, style: .continuous))
+        .accessibilityElement(children: .combine)
+    }
+}
+
+extension Rules.NextStep {
+    var isWarning: Bool {
+        switch self {
+        case .professional, .askHousehold, .notSelf: return true
+        case .watchCrack, .watch, .selfRemoval: return false
+        }
     }
 }
 
@@ -121,44 +168,43 @@ struct CauseBars: View {
     }
 }
 
-/// Abschnitt als weiße Karte mit kleiner grauer Überschrift.
+/// Abschnitt: feine Linie, Überschrift, Inhalt. Keine Karte.
 struct ReportCard<Content: View>: View {
     let title: String
-    var tint: Color?
     @ViewBuilder let content: () -> Content
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            ReportLabel(text: title, tint: tint)
+            Hairline()
+            Text(title).font(Style.heading(17)).foregroundStyle(Style.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.top, 4)
+                .accessibilityAddTraits(.isHeader)
             content()
         }
-        .softCard()
+        .padding(.top, 4)
     }
 }
 
-/// Nummerierte Schritte: Ziffer in Himmelblau, Text daneben, feine Linie dazwischen.
+/// Nummerierte Schritte: graue Ziffer, Text daneben.
 struct NumberedList: View {
     let items: [String]
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: 9) {
             ForEach(Array(items.enumerated()), id: \.offset) { index, item in
-                VStack(alignment: .leading, spacing: 0) {
-                    HStack(alignment: .firstTextBaseline, spacing: 10) {
-                        Text("\(index + 1)")
-                            .font(.system(.title3, design: .rounded, weight: .medium))
-                            .foregroundStyle(Style.accentText)
-                            .frame(minWidth: 24, alignment: .leading)
-                            .accessibilityHidden(true)
-                        Text(item).font(Style.text(16)).foregroundStyle(Style.ink)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .layoutPriority(1)
-                    }
-                    .padding(.vertical, 8)
-                    .accessibilityElement(children: .combine)
-                    if index < items.count - 1 { Hairline() }
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text("\(index + 1)")
+                        .font(Style.heading(17)).monospacedDigit().foregroundStyle(Style.mute)
+                        .frame(minWidth: 14, alignment: .leading)
+                        .accessibilityHidden(true)
+                    Text(item).font(Style.text(17)).foregroundStyle(Style.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .layoutPriority(1)
                 }
+                .accessibilityElement(children: .combine)
             }
         }
     }
@@ -186,35 +232,90 @@ struct BulletList: View {
     }
 }
 
-/// Vorschaubild einer Stelle mit dem selbst gezogenen Umriss.
+/// Kleiner Ausschnitt einer Stelle: was im Kringel liegt, sonst das Foto, sonst ein Zeichen.
 struct SpotThumb: View {
     let check: SpotCheck?
     let kind: FindingKind
-    var size: CGFloat = 72
+    var width: CGFloat = 50
+    var height: CGFloat = 72
 
     var body: some View {
-        KringelPhoto(image: check?.photo.flatMap(UIImage.init(data:)), outline: check?.outline, kind: kind, lineWidth: 2)
-            .frame(width: size, height: size)
-            .clipShape(RoundedRectangle(cornerRadius: Style.smallCorner, style: .continuous))
+        let image = check?.photo.flatMap(UIImage.init(data:))
+        Group {
+            if image == nil, check?.outline == nil {
+                Image(systemName: kind.symbol).font(.system(size: 24)).foregroundStyle(Style.mute)
+            } else {
+                KringelCutout(image: image, outline: check?.outline,
+                              scale: KringelCutout.scale(for: [check?.outline].compactMap { $0 }, maxWidth: width, maxHeight: height),
+                              fallback: width, lineWidth: 2.4)
+            }
+        }
+        .frame(width: width)
+        .accessibilityHidden(true)
     }
 }
 
-extension Growth.Trend {
-    /// Entwicklung in Worten, ohne Zentimeter: „wirkt größer“, „unverändert“, „wirkt kleiner“.
-    var word: String {
-        switch self {
-        case .unknown: return T("trend.word.unknown")
-        case .growing: return T("trend.word.growing")
-        case .stable: return T("trend.word.stable")
-        case .shrinking: return T("trend.word.shrinking")
-        case .gone: return T("trend.word.gone")
-        case .unclear: return T("trend.word.unclear")
-        case .notComparable: return T("trend.word.notComparable")
+/// Alle Fotos einer Stelle nebeneinander auf einer Linie, im selben Maßstab. Was nicht in die Breite passt, rollt; das neueste ist zu sehen.
+struct KringelStrip: View {
+    let checks: [SpotCheck]
+    var maxHeight: CGFloat = 116
+    /// Gewähltes Foto; ohne Wahl ist das neueste fett.
+    var selected: UUID? = nil
+    let onTap: (SpotCheck) -> Void
+
+    /// Höhe der Datumszeile; darüber liegt die Linie, auf der alle Ausschnitte stehen.
+    @ScaledMetric(relativeTo: .subheadline) private var dateHeight: CGFloat = 32
+
+    private var scale: CGFloat { KringelCutout.scale(for: checks.compactMap(\.outline), maxWidth: 176, maxHeight: maxHeight) }
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            row.frame(maxWidth: .infinity, alignment: .leading).overlay(alignment: .bottom) { ground }
+            ScrollView(.horizontal, showsIndicators: false) { row.overlay(alignment: .bottom) { ground } }
+                .defaultScrollAnchor(.trailing)
         }
     }
 
-    /// Nur „wirkt größer“ hat eine Warnfarbe; alles andere ist grau, weil es keine Entwarnung ist.
-    var tint: Color { self == .growing ? Style.warn : Style.mute }
+    private var ground: some View { Hairline().offset(y: -dateHeight).allowsHitTesting(false) }
+
+    private var row: some View {
+        HStack(alignment: .bottom, spacing: 14) {
+            ForEach(checks) { check in item(check) }
+        }
+    }
+
+    private func item(_ check: SpotCheck) -> some View {
+        let strong = check.id == (selected ?? checks.last?.id)
+        return Button { onTap(check) } label: {
+            VStack(spacing: 0) {
+                KringelCutout(image: check.photo.flatMap(UIImage.init(data:)), outline: check.outline, scale: scale)
+                    .frame(minWidth: 44, minHeight: 44, alignment: .bottom)
+                Text(ComparePhoto.day(check.date))
+                    .font(Style.text(15, relativeTo: .subheadline, bold: strong))
+                    .foregroundStyle(strong ? Style.ink : Style.mute)
+                    .lineLimit(1).fixedSize()
+                    .frame(height: dateHeight)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(T("a11y.check", check.date.mediumDay, check.areaText + ", " + check.areaSource))
+        .accessibilityAddTraits(selected != nil && strong ? .isSelected : [])
+    }
+}
+
+extension Growth.Comparison {
+    /// „Wirkt größer als am 18. Dez.“ Nie ein Wort wie „unbedenklich“: Gleich groß oder kleiner ist keine Entwarnung.
+    func sentence(_ date: String) -> String {
+        switch trend {
+        case .growing: return T("spots.trend.growing", date)
+        case .shrinking: return T("spots.trend.shrinking", date)
+        case .stable: return T("spots.trend.stable", date)
+        case .gone: return T("spots.trend.gone", date)
+        case .unclear: return T("spots.trend.unclear", date)
+        case .notComparable, .unknown: return T("spots.trend.none")
+        }
+    }
 }
 
 extension Growth.Basis {
@@ -229,50 +330,36 @@ extension Growth.Basis {
     }
 }
 
-/// Zeile einer Stelle: Foto 72 pt, Name halbfett, Raum darunter, rechts ein Wort zur Entwicklung. Dringlichkeit steht nur im Befund.
+/// Zeile einer Stelle: Ausschnitt, Raum und Name, darunter die Entwicklung in Worten (orange nur, wenn sie größer wirkt).
 struct SpotRow: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let spot: Spot
     var last = false
 
-    private var name: String { spot.label.isEmpty ? spot.kind.suspectedTitle : spot.label }
+    private var growing: Bool { !spot.isResolved && spot.trend == .growing }
+    private var status: String {
+        spot.resolvedAt.map { T("spots.resolvedOn", $0.shortDay) } ?? spot.trendLine
+    }
 
     var body: some View {
-        Group {
-            if typeSize.isAccessibilitySize {
-                VStack(alignment: .leading, spacing: 6) { title; word }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            } else {
-                HStack(alignment: .center, spacing: 14) {
-                    SpotThumb(check: spot.latest, kind: spot.kind)
-                    title.frame(maxWidth: .infinity, alignment: .leading)
-                    word.multilineTextAlignment(.trailing).frame(maxWidth: 104, alignment: .trailing)
-                }
+        HStack(spacing: 14) {
+            if !typeSize.isAccessibilitySize { SpotThumb(check: spot.latest, kind: spot.kind) }
+            VStack(alignment: .leading, spacing: 2) {
+                Text(spot.title).font(Style.heading(17)).foregroundStyle(Style.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(status).font(Style.text(15, relativeTo: .subheadline, bold: growing))
+                    .foregroundStyle(growing ? Style.warn : Style.mute)
+                    .fixedSize(horizontal: false, vertical: true)
             }
+            .multilineTextAlignment(.leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Style.mute)
+                .accessibilityHidden(true)
         }
-        .padding(.vertical, 12)
+        .padding(.vertical, 14)
         .overlay(alignment: .bottom) { if !last { Hairline() } }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
-    }
-
-    private var title: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(name)
-                .font(Style.heading(17)).foregroundStyle(Style.ink)
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-            Text(spot.room.title)
-                .font(Style.text(14, relativeTo: .footnote)).foregroundStyle(Style.mute)
-                .lineLimit(1)
-        }
-    }
-
-    private var word: some View {
-        Text(spot.isResolved ? T("spot.resolved") : spot.trend.word)
-            .font(Style.text(14, relativeTo: .footnote, bold: true))
-            .foregroundStyle(spot.isResolved ? Style.mute : spot.trend.tint)
-            .fixedSize(horizontal: false, vertical: true)
     }
 }
 

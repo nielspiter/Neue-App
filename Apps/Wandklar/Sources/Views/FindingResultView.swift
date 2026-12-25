@@ -28,12 +28,14 @@ final class FindingDraft {
     }
 }
 
-/// Befund nach dem Foto: Was ist es, wie dringend, wie groß, warum, was tue ich jetzt.
+/// Befund nach dem Foto: zuerst wie dringend, dann was es sein könnte, der nächste Schritt (auch Fachleute) und „Heute tun“.
+/// Alles Weitere liegt darunter hinter „Warum?“ und „Entfernen“.
 struct FindingResultView: View {
     @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
     @Environment(CoreServices.self) private var core
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(ReminderCenter.self) private var reminders
 
     let images: [UIImage]
@@ -86,7 +88,8 @@ struct FindingResultView: View {
         self.onRetake = onRetake
         self.onDone = onDone
         // Nur für Bildschirmfotos: Umriss auf dem Beispielfoto.
-        _outline = State(initialValue: UserDefaults.standard.bool(forKey: "shotScan") && isDemo ? DemoOutline.corner : draft.outline(for: captureID))
+        _outline = State(initialValue: UserDefaults.standard.bool(forKey: "shotScan") && isDemo
+                         ? (target == nil ? DemoOutline.scan : DemoOutline.bathToday) : draft.outline(for: captureID))
     }
 
     /// Befunde der früheren Fotos derselben Stelle.
@@ -94,8 +97,7 @@ struct FindingResultView: View {
 
     private var sensitive: Bool { AppRecipe.isSensitive }
     private var urgency: Urgency { Rules.urgency(analysis, sensitive: sensitive) }
-    private var needsProNow: Bool { Rules.needsProfessional(analysis, sensitive: sensitive) }
-    private var needsPro: Bool { needsProNow || Rules.earlierNeedsProfessional(earlier, now: analysis, sensitive: sensitive) }
+    private var needsPro: Bool { Rules.needsProfessional(analysis, sensitive: sensitive) || Rules.earlierNeedsProfessional(earlier, now: analysis, sensitive: sensitive) }
     private var diyAllowed: Bool { AppRecipe.mayRemoveSelf(analysis, earlier: earlier) }
     private var ranked: [CauseCheck.Ranked] {
         CauseCheck.rank(ai: analysis.causes, answers: target?.causeAnswers ?? [:])
@@ -108,7 +110,6 @@ struct FindingResultView: View {
             if analysis.isUsable { content } else { notRecognised }
         }
         .wandBackground()
-        .overlay(alignment: .topTrailing) { closeButton }
         .onChange(of: outline) { _, new in draft.keep(outline: new, analysis: analysis, for: captureID) }
         .onChange(of: analysis) { _, new in draft.keep(outline: outline, analysis: new, for: captureID) }
         .confirmationDialog(T("result.discard.title"), isPresented: $confirmDiscard, titleVisibility: .visible) {
@@ -131,23 +132,38 @@ struct FindingResultView: View {
         }
         .fullScreenCover(isPresented: $showOutline, onDismiss: savePending) {
             if let image = images.first {
-                OutlineSheet(image: image, earlier: target?.latest?.outline, current: outline,
+                OutlineSheet(image: image, earlier: target?.latest?.outline, earlierDate: target?.latest?.date, current: outline,
                              onCancel: { pending = nil }) { outline = $0 }
             }
         }
         .onAppear { if ScreenshotSupport.openSheet == "outline" { showOutline = true } }
     }
 
-    private var closeButton: some View {
-        Button { if analysis.isUsable && !isDemo { confirmDiscard = true } else { onDone(nil) } } label: {
-            Image(systemName: "xmark")
-                .font(.system(size: 15, weight: .bold)).foregroundStyle(Style.ink)
-                .frame(width: 44, height: 44)
-                .background(.regularMaterial, in: Circle())
+    /// Bleibt beim Rollen stehen, mit deckendem Grund: links der Kringel, rechts immer das Schließen.
+    private var topBar: some View {
+        HStack(spacing: 12) {
+            if analysis.isUsable {
+                Button { showOutline = true } label: {
+                    Text(outline == nil ? T("outline.open") : T("outline.change"))
+                        .font(Style.text(15, relativeTo: .subheadline, bold: true)).foregroundStyle(Style.ink)
+                        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, 16).padding(.vertical, 6)
+                        .frame(minHeight: 44)
+                        .background(Style.soft, in: Capsule())
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+            }
+            Spacer(minLength: 0)
+            RoundButton(symbol: "xmark", label: T("common.close")) {
+                if analysis.isUsable && !isDemo { confirmDiscard = true } else { onDone(nil) }
+            }
         }
-        .accessibilityLabel(T("common.close"))
-        .padding(.trailing, 16)
+        .padding(.horizontal, Style.gutter)
         .padding(.top, 6)
+        .padding(.bottom, 4)
+        .background(Style.paper)
     }
 
     private var nextCheck: Date {
@@ -161,8 +177,8 @@ struct FindingResultView: View {
     }
 
     private var notRecognised: some View {
+        ScrollView {
         VStack(spacing: 16) {
-            Spacer()
             if let image = images.first {
                 Image(uiImage: image).resizable().scaledToFill()
                     .frame(width: 160, height: 160)
@@ -172,43 +188,53 @@ struct FindingResultView: View {
             Text(T("result.none.title")).font(Style.display(24, relativeTo: .title2)).multilineTextAlignment(.center)
             Text(analysis.note.isEmpty ? T("result.none.body") : analysis.note)
                 .font(theme.font(.body)).foregroundStyle(Style.mute).multilineTextAlignment(.center)
-            Text(T("result.none.free")).font(theme.font(.footnote)).foregroundStyle(Style.mute)
-            Spacer()
-            Button(T("result.none.retake"), action: onRetake).buttonStyle(.chalkPrimary)
+            Text(T("result.none.free")).font(theme.font(.footnote)).foregroundStyle(Style.mute).multilineTextAlignment(.center)
         }
         .padding(28)
         .frame(maxWidth: .infinity)
+        }
+        .safeAreaInset(edge: .top, spacing: 0) { topBar }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            BottomBar { Button(T("result.none.retake"), action: onRetake).buttonStyle(.chalkPrimary) }
+        }
     }
 
-    /// Foto, ein Satz, eine Zeile zur Dringlichkeit, dann sofort „Heute tun“. Alles Weitere liegt hinter „Warum?“.
-    /// Offen stehen bleibt nur, was die Sicherheit verlangt: Fachleute nötig, empfindliche Menschen, Grenzen der Einschätzung.
     private var content: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                photo
-                VStack(alignment: .leading, spacing: 16) {
+                WallPicture(image: images.first, outline: outline, old: target?.latest?.outline, kind: analysis.kind)
+                    .frame(height: typeSize.isAccessibilitySize ? 150 : 212)
+                    .overlay(alignment: .bottomTrailing) { if isDemo { DemoPill().padding(.horizontal, Style.gutter) } }
+                VStack(alignment: .leading, spacing: 18) {
                     VStack(alignment: .leading, spacing: 4) {
+                        UrgencyLine(level: urgency, large: true)
                         PageTitle(text: headline)
-                        UrgencyLine(level: urgency)
-                    }
-                    if let question, !analysis.answer.isEmpty { AnswerCard(question: question, answer: analysis.answer) }
-                    if !analysis.immediateSteps.isEmpty {
-                        VStack(alignment: .leading, spacing: 2) {
-                            SmallHeading(text: T("result.today"))
-                            NumberedList(items: Array(analysis.immediateSteps.prefix(3)))
+                        if let comparison, let previous = target?.latest {
+                            Text(comparison.sentence(previous.date.shortDay))
+                                .font(Style.text(17)).foregroundStyle(Style.ink)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
                     }
-                    if needsPro { proCard }
-                    if sensitive && Rules.moldSuspected(analysis) { sensitiveNote }
-                    if !analysis.missingPhoto.isEmpty && !isDemo { missingPhotoCard }
+                    NextStepBox(analysis: analysis, earlier: earlier)
+                    if let question, !analysis.answer.isEmpty { AnswerCard(question: question, answer: analysis.answer) }
+                    if !today.isEmpty {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text(T("result.today")).font(Style.heading(17)).foregroundStyle(Style.ink).accessibilityAddTraits(.isHeader)
+                            NumberedList(items: today)
+                        }
+                    }
                     Text(T("result.limits"))
-                        .font(Style.text(15, relativeTo: .subheadline)).foregroundStyle(Style.mute)
+                        .font(Style.text(13, relativeTo: .footnote)).foregroundStyle(Style.mute)
                         .fixedSize(horizontal: false, vertical: true)
+                    if !analysis.missingPhoto.isEmpty && !isDemo { missingPhotoCard }
                     if let target, let previous = target.latest {
                         CompareCard(before: .init(check: previous), after: .init(image: images.first, sample: currentSample, date: .now))
                     }
-                    FoldBlock(id: "why", title: T("block.why"), open: $openBlocks) { why }
-                    FoldBlock(id: "remove", title: T("block.remove"), open: $openBlocks) { removal }
+                    VStack(alignment: .leading, spacing: 0) {
+                        FoldBlock(id: "why", title: T("block.why"), open: $openBlocks) { why }
+                        FoldBlock(id: "remove", title: T("block.remove"), open: $openBlocks) { removal }
+                        Hairline()
+                    }
                     if !isDemo {
                         AskCard(asksLeft: asksLeft, suggestions: [T("ask.suggest.1"), T("ask.suggest.2"), T("ask.suggest.3")], onAsk: onAsk)
                     }
@@ -216,28 +242,19 @@ struct FindingResultView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.horizontal, Style.gutter)
-                .padding(.top, 18)
+                .padding(.top, 4)
                 .padding(.bottom, 24)
             }
         }
-        .statusBarShield()
-        .safeAreaInset(edge: .bottom) { actions }
+        .safeAreaInset(edge: .top, spacing: 0) { topBar }
+        .safeAreaInset(edge: .bottom, spacing: 0) { actions }
     }
 
-    private var photo: some View {
-        KringelPhoto(image: images.first, outline: outline, kind: analysis.kind)
-            .frame(maxWidth: .infinity)
-            .frame(height: 240)
-            .overlay(alignment: .bottomTrailing) {
-                Button { showOutline = true } label: {
-                    Label(outline == nil ? T("outline.open") : T("outline.change"), systemImage: "scribble")
-                        .font(Style.text(14, relativeTo: .footnote, bold: true)).foregroundStyle(Style.ink)
-                        .padding(.horizontal, 14).frame(minHeight: 44)
-                        .background(.regularMaterial, in: Capsule())
-                }
-                .padding(12)
-            }
-            .overlay(alignment: .bottomLeading) { if isDemo { DemoPill().padding(12) } }
+    private var today: [String] { Rules.todaySteps(analysis, needsProfessional: needsPro, isTenant: AppRecipe.isTenant) }
+
+    /// Neues Foto gegen das letzte derselben Stelle.
+    private var comparison: Growth.Comparison? {
+        target?.latest.map { Growth.compare($0.sample, currentSample) }
     }
 
     private var currentSample: Growth.Sample {
@@ -250,7 +267,7 @@ struct FindingResultView: View {
                 .font(Style.text(15, relativeTo: .subheadline)).foregroundStyle(Style.ink)
                 .fixedSize(horizontal: false, vertical: true)
             Button(T("result.missing.retake"), action: onRetake)
-                .font(Style.heading(15, relativeTo: .subheadline)).tint(Style.accentText)
+                .font(Style.heading(15, relativeTo: .subheadline)).tint(Style.ink)
                 .frame(minHeight: 44)
         }
         .softCard()
@@ -269,10 +286,8 @@ struct FindingResultView: View {
         if analysis.areaCm2 > 0 || moldInPlay {
             ReportCard(title: T("result.area")) {
                 if analysis.areaCm2 > 0 { AreaMeter(areaCm2: analysis.areaCm2, measured: analysis.isMeasured) }
-                Button(analysis.isMeasured ? T("measure.again") : T("measure.open")) { showMeasure = true }
-                    .font(Style.text(15, relativeTo: .subheadline, bold: true))
-                    .tint(Style.accentText)
-                    .frame(minHeight: 44)
+                Button { showMeasure = true } label: { TextLink(text: analysis.isMeasured ? T("measure.again") : T("measure.open")) }
+                    .buttonStyle(.plain)
             }
         }
     }
@@ -328,7 +343,7 @@ struct FindingResultView: View {
         return confidenceLevel == "low" ? T("verdict.low", kind.suspectedTitle) : kind.suspectedTitle
     }
 
-    /// Hellgraue Fläche „Auch möglich“: zweite Erklärung mit dem Merkmal, an dem man den Unterschied selbst erkennt.
+    /// Blassblaue Fläche „Auch möglich“: zweite Erklärung mit dem Merkmal, an dem man den Unterschied selbst erkennt.
     /// Bei Schimmelverdacht immer mit dem Satz, dass fehlender Geruch Schimmel nicht ausschließt.
     private var alternativesBox: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -349,7 +364,7 @@ struct FindingResultView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .softArea()
+        .softCard(padding: 14)
         .accessibilityElement(children: .combine)
     }
 
@@ -371,52 +386,20 @@ struct FindingResultView: View {
         }
     }
 
-    private var sensitiveNote: some View {
-        Text(T("result.health.sensitive"))
-            .font(Style.text(16, bold: true)).foregroundStyle(Style.bad)
-            .fixedSize(horizontal: false, vertical: true)
-    }
-
-    private var proCard: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(analysis.professional.trade.isEmpty ? T("result.pro.default") : T("result.pro.trade", analysis.professional.trade))
-                .font(Style.heading(17)).foregroundStyle(Style.ink)
-                .fixedSize(horizontal: false, vertical: true)
-            Text(proReason).font(Style.text(15, relativeTo: .subheadline)).foregroundStyle(Style.ink)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .softCard()
-        .accessibilityElement(children: .combine)
-    }
-
-    /// Begründung: zuerst die Regel der App (Fläche, Personen), sonst die der KI.
-    private var proReason: String {
-        if analysis.areaCm2 >= Rules.proAreaCm2 { return T("result.pro.area") }
-        if analysis.mayExceedAreaLimit { return T("result.pro.areaMaybe") }
-        if sensitive && moldInPlay { return T("result.pro.sensitive") }
-        if !needsProNow { return T("result.pro.earlier") }
-        if !analysis.professional.reason.isEmpty { return analysis.professional.reason }
-        return T("result.pro.body")
-    }
-
     private var actions: some View {
-        Group {
+        BottomBar {
             if let target {
                 Button(T("result.cta.addTo")) {
                     pending = PendingSave(spot: target, room: target.room, label: target.label, remind: target.remindsMe)
                     // Hat das letzte Foto einen Umriss, gehört zum Vergleich auch einer auf dem neuen.
                     if outline == nil, target.latest?.outline != nil, images.first != nil { showOutline = true } else { savePending() }
                 }
+                .buttonStyle(.chalkPrimary)
                 .accessibilityHint(target.title)
             } else {
-                Button(T("result.cta.save")) { showSave = true }
+                Button(T("result.cta.save")) { showSave = true }.buttonStyle(.chalkPrimary)
             }
         }
-        .buttonStyle(.chalkPrimary)
-        .padding(.horizontal, Style.gutter)
-        .padding(.vertical, 10)
-        .background(Style.paper.ignoresSafeArea(edges: .bottom))
-        .overlay(alignment: .top) { Hairline() }
     }
 
     /// Speichert das Foto als neue Stelle oder im Verlauf einer bestehenden und plant das nächste Kontrollfoto.
@@ -483,69 +466,39 @@ struct ComparePhoto {
         self.init(image: check.photo.flatMap(UIImage.init(data:)), sample: check.sample, date: check.date)
     }
 
-    var dayText: String { Calendar.current.isDateInToday(date) ? T("spots.today") : date.dayAndMonth }
+    var dayText: String { Self.day(date) }
+
+    static func day(_ date: Date) -> String { Calendar.current.isDateInToday(date) ? T("spots.today") : date.shortDay }
 }
 
-/// Ein großes Foto mit zwei Umrissen: damals gestrichelt, heute durchgezogen, dazwischen die Differenzfläche.
+/// Ein großes Foto mit zwei Umrissen: damals gestrichelt, heute durchgezogen.
 /// Der Schieber blendet vom früheren zum neueren Foto und lässt den Umriss mitwachsen.
 struct KringelCompare: View {
     let before: ComparePhoto
     let after: ComparePhoto
-    var height: CGFloat = 340
+    var height: CGFloat = 240
     /// 0 = früheres Foto, 1 = neuestes.
     @State private var moment: Double = 1
 
-    private var outlines: (Outline, Outline)? {
-        guard let old = before.sample.outline, let new = after.sample.outline, old.isComparable(to: new) else { return nil }
-        return (old, new)
-    }
-
     var body: some View {
-        VStack(spacing: 6) {
-            GeometryReader { geo in
-                let focus = after.sample.outline?.center ?? before.sample.outline?.center ?? CGPoint(x: 0.5, y: 0.5)
-                ZStack(alignment: .topLeading) {
-                    picture(before.image, size: geo.size, focus: focus)
-                    picture(after.image, size: geo.size, focus: focus).opacity(moment)
-                    if let image = after.image, let pair = outlines {
-                        let rect = PhotoFit.fill(image: image.size, frame: geo.size, focus: focus)
-                        let old = pair.0.path(in: rect), now = pair.0.blended(to: pair.1, amount: moment).path(in: rect)
-                        Path { path in path.addPath(old); path.addPath(now) }
-                            .fill(Style.kringel.opacity(0.2), style: FillStyle(eoFill: true))
-                        KringelLine(path: old, lineWidth: 2, dashed: true)
-                        KringelLine(path: now, lineWidth: 3)
-                    }
-                }
-                .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
-                .clipped()
-            }
-            .frame(height: height)
-            .clipShape(RoundedRectangle(cornerRadius: Style.corner, style: .continuous))
-            .accessibilityHidden(true)
+        VStack(spacing: 4) {
+            WallPicture(image: after.image, outline: after.sample.outline, old: before.sample.outline, earlier: before.image, amount: moment)
+                .frame(height: height)
+                // Das Foto reicht bis an beide Ränder; der Text daneben bleibt eingerückt.
+                .padding(.horizontal, -Style.gutter)
             Slider(value: $moment, in: 0...1)
                 .tint(Style.ink)
+                .frame(minHeight: 44)
                 .accessibilityLabel(T("compare.slider"))
             HStack(alignment: .top) {
-                Text(before.dayText)
+                Text(before.dayText).foregroundStyle(Style.mute)
                 Spacer(minLength: 12)
-                Text(after.dayText)
+                Text(after.dayText).fontWeight(.semibold).foregroundStyle(Style.ink)
             }
-            .font(Style.text(14, relativeTo: .footnote, bold: true)).foregroundStyle(Style.ink)
+            .font(Style.text(15, relativeTo: .subheadline))
         }
         .onAppear {
             if let shot = UserDefaults.standard.string(forKey: "shotMoment"), let value = Double(shot) { moment = value }
-        }
-    }
-
-    /// Beide Fotos füllen dieselbe Fläche mit demselben Ausschnitt, damit die Umrisse an derselben Stelle der Wand liegen.
-    @ViewBuilder private func picture(_ image: UIImage?, size: CGSize, focus: CGPoint) -> some View {
-        if let image {
-            let rect = PhotoFit.fill(image: image.size, frame: size, focus: focus)
-            Image(uiImage: image).resizable()
-                .frame(width: rect.width, height: rect.height)
-                .offset(x: rect.minX, y: rect.minY)
-        } else {
-            Rectangle().fill(Style.soft).frame(width: size.width, height: size.height)
         }
     }
 }
@@ -554,12 +507,12 @@ struct KringelCompare: View {
 struct CompareCard: View {
     let before: ComparePhoto
     let after: ComparePhoto
-    var height: CGFloat = 340
+    var height: CGFloat = 240
 
     private var comparison: Growth.Comparison { Growth.compare(before.sample, after.sample) }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 14) {
             KringelCompare(before: before, after: after, height: height)
             VerdictText(comparison: comparison, since: before.date, change: Growth.percentChange(before.sample, after.sample))
         }
@@ -572,22 +525,10 @@ struct VerdictText: View {
     let since: Date
     var change: Int? = nil
 
-    private var headline: String {
-        let date = since.dayAndMonth
-        switch comparison.trend {
-        case .growing: return T("spots.trend.growing", date)
-        case .shrinking: return T("spots.trend.shrinking", date)
-        case .stable: return T("spots.trend.stable", date)
-        case .gone: return T("spots.trend.gone", date)
-        case .unclear: return T("spots.trend.unclear", date)
-        case .notComparable, .unknown: return T("spots.trend.none")
-        }
-    }
-
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(headline + (change.map { $0 > 0 ? " (+\($0) %)" : " (\($0) %)" } ?? ""))
-                .font(Style.heading(20, relativeTo: .title3))
+        VStack(alignment: .leading, spacing: 6) {
+            Text(comparison.sentence(since.dayAndMonth) + (change.map { $0 > 0 ? " (+\($0) %)" : " (\($0) %)" } ?? ""))
+                .font(Style.heading(22, relativeTo: .title2))
                 .foregroundStyle(comparison.trend == .growing ? Style.warn : Style.ink)
                 .fixedSize(horizontal: false, vertical: true)
             if comparison.trend == .gone {
@@ -595,7 +536,7 @@ struct VerdictText: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             Text(comparison.basis.note)
-                .font(Style.text(14, relativeTo: .footnote)).foregroundStyle(Style.mute)
+                .font(Style.text(15, relativeTo: .subheadline)).foregroundStyle(Style.mute)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityElement(children: .combine)
@@ -616,7 +557,7 @@ struct RoomGrid: View {
                         .font(Style.text(15, relativeTo: .subheadline, bold: room == item))
                         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                         .padding(.horizontal, 12)
-                        .foregroundStyle(room == item ? Style.card : Style.ink)
+                        .foregroundStyle(room == item ? Style.paper : Style.ink)
                         .background(Capsule().fill(room == item ? Style.ink : Style.soft))
                 }
                 .buttonStyle(.plain)
@@ -657,9 +598,9 @@ struct SaveSpotSheet: View {
                     if let image {
                         Button { showOutline = true } label: {
                             HStack(spacing: 14) {
-                                KringelPhoto(image: image, outline: outline, lineWidth: 2)
-                                    .frame(width: 72, height: 72)
-                                    .clipShape(RoundedRectangle(cornerRadius: Style.smallCorner, style: .continuous))
+                                KringelCutout(image: image, outline: outline,
+                                              scale: KringelCutout.scale(for: [outline].compactMap { $0 }, maxWidth: 72, maxHeight: 72), fallback: 60)
+                                    .frame(width: 72)
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(outline == nil ? T("outline.open") : T("outline.change"))
                                         .font(Style.heading(17)).foregroundStyle(Style.ink)
@@ -686,7 +627,7 @@ struct SaveSpotSheet: View {
                             .font(Style.text()).foregroundStyle(Style.ink)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    .tint(Style.kringel)
+                    .tint(Style.ink)
                     .softCard(padding: 14)
                     Button(T("save.cta")) { onSave(room, label, nil, remind) }
                         .buttonStyle(.chalkPrimary)
@@ -702,8 +643,6 @@ struct SaveSpotSheet: View {
                                 .buttonStyle(.plain)
                             }
                         }
-                        .padding(.horizontal, 16)
-                        .softCard(padding: 0)
                     }
                 }
                 .padding(20)
@@ -721,9 +660,9 @@ struct SaveSpotSheet: View {
     }
 }
 
-/// Aufklappbarer Block des Befunds (Kopfzeile mit Symbol, Titel und Pfeil).
+/// Aufklappbarer Block des Befunds: feine Linie, Titel, Pfeil.
 struct FoldBlock<Content: View>: View {
-    @Environment(\.theme) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let id: String
     let title: String
     @Binding var open: Set<String>
@@ -732,28 +671,29 @@ struct FoldBlock<Content: View>: View {
     private var isOpen: Bool { open.contains(id) }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 14) {
             Button {
-                withAnimation(.easeInOut(duration: 0.2)) {
+                withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) {
                     if isOpen { open.remove(id) } else { open.insert(id) }
                 }
             } label: {
                 HStack(spacing: 10) {
-                    Text(title).font(Style.heading(17)).fixedSize(horizontal: false, vertical: true)
+                    Text(title).font(Style.heading(17)).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
-                    Image(systemName: "chevron.down").font(.caption.weight(.bold))
+                    Image(systemName: "chevron.down").font(.footnote.weight(.semibold)).foregroundStyle(Style.mute)
                         .rotationEffect(.degrees(isOpen ? 180 : 0)).accessibilityHidden(true)
                 }
                 .foregroundStyle(Style.ink)
-                .padding(.vertical, 14).padding(.horizontal, 16)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Style.card, in: RoundedRectangle(cornerRadius: Style.corner, style: .continuous))
+                .padding(.vertical, 14)
+                .frame(maxWidth: .infinity, minHeight: 54, alignment: .leading)
+                .overlay(alignment: .top) { Hairline() }
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityValue(isOpen ? T("a11y.expanded") : T("a11y.collapsed"))
             if isOpen {
                 content()
+                Color.clear.frame(height: 4).accessibilityHidden(true)
             }
         }
     }

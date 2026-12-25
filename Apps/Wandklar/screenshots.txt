@@ -1,52 +1,62 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
-# Reihenfolge: zuerst alles ohne Beispieldaten (leerer Zustand), danach mit `-seedDemo YES` (die Daten bleiben auf dem Simulator).
-1-fragebogen -shotStage 0
-1-fragebogen-haushalt -shotStage 0 -shotQuestion 2
+# Reihenfolge: zuerst alles ohne Beispieldaten (leerer Zustand), danach mit `-seedDemo YES` (jeder Start ersetzt die Beispieldaten).
+# 01 bis 08: dieselben Namen wie die Bilder des Meisterentwurfs.
+light
+01-einstieg -shotStage 0 -wandklar.welcomed NO
+01b-fragebogen-haushalt -shotStage 0 -wandklar.welcomed YES -shotQuestion 1
 0-start-leer -shotStage 2 -shotNotifications on
 0-stellen-leer -shotStage 2 -startTab spots
 0-kamera-verboten -shotStage 2 -shotCamera denied
-3-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
-2-befund -shotStage 2 -seedDemo YES -shotScan YES
-2b-befund-offen -shotStage 2 -seedDemo YES -shotScan YES -openBlocks why,remove -shotScroll bottom
-2c-befund-einkreisen -shotStage 2 -seedDemo YES -shotScan YES -openSheet outline
-3-start -shotStage 2 -seedDemo YES -shotNotifications on
-4-stellen -shotStage 2 -seedDemo YES -startTab spots -shotNotifications on
-5-verlauf -shotStage 2 -seedDemo YES -startTab spots -openSpot YES -shotNotifications on
-5a-stelle-mitteilungen-aus -shotStage 2 -seedDemo YES -startTab spots -openSpot YES -shotNotifications off -shotScroll bottom
-5b-vergleich -shotStage 2 -seedDemo YES -startTab spots -openSpot YES -openSpotRoom bathroom -shotFocus compare -shotMoment 0.5 -shotNotifications on
-5c-ursachen-fragen -shotStage 2 -seedDemo YES -startTab spots -openSpot YES -openSheet cause
-5d-schritte-schutz -shotStage 2 -seedDemo YES -seedHousehold none -startTab spots -openSpot YES -openSheet guide
-5e-maengelanzeige -shotStage 2 -seedDemo YES -startTab spots -openSpot YES -openSheet letter
-5f-maengelanzeige-pdf -shotStage 2 -seedDemo YES -startTab spots -openSpot YES -openSheet pdf
-5g-stelle-umbenennen -shotStage 2 -seedDemo YES -startTab spots -openSpot YES -openSheet edit
-5h-nachmessen -shotStage 2 -seedDemo YES -startTab spots -openSpot YES -openSheet measure
-6-lueften -shotStage 2 -seedDemo YES -startTab air -shotNotifications on
-6b-lueften-mitteilungen-aus -shotStage 2 -seedDemo YES -startTab air -shotNotifications off
-6c-lueften-unten -shotStage 2 -seedDemo YES -startTab air -shotNotifications on -shotScroll bottom
-7-profil -shotStage 2 -seedDemo YES -startTab profile -shotNotifications on
-7a-profil-unten -shotStage 2 -seedDemo YES -startTab profile -shotNotifications on -shotScroll bottom
-7b-profil-haushalt -shotStage 2 -seedDemo YES -startTab profile -openProfile household
-7c-profil-erinnerungen-aus -shotStage 2 -seedDemo YES -startTab profile -openProfile reminders -shotNotifications off
-7d-profil-sprache -shotStage 2 -seedDemo YES -startTab profile -openProfile language
-7e-profil-abo -shotStage 2 -seedDemo YES -startTab profile -openProfile subscription
-7f-profil-daten-unten -shotStage 2 -seedDemo YES -startTab profile -openProfile data -shotScroll bottom
-8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
-8b-bezahlseite-polnisch -shotStage 2 -seedDemo YES -showPaywall YES -wandklar.language pl -AppleLanguages (pl) -AppleLocale pl_PL
-8c-bezahlseite-groesste-schrift -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-10-start-groesste-schrift -shotStage 2 -seedDemo YES -startTab home -shotNotifications on -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-10b-stelle-groesste-schrift -shotStage 2 -seedDemo YES -startTab spots -openSpot YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-10c-befund-groesste-schrift -shotStage 2 -seedDemo YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-10d-profil-groesste-schrift -shotStage 2 -seedDemo YES -startTab profile -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-10e-lueften-groesste-schrift -shotStage 2 -seedDemo YES -startTab air -shotNotifications on -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-10f-ursachen-groesste-schrift -shotStage 2 -seedDemo YES -startTab spots -openSpot YES -openSheet cause -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-11-start-franzoesisch -shotStage 2 -seedDemo YES -wandklar.language fr -AppleLanguages (fr) -AppleLocale fr_FR -shotNotifications on
-11b-lueften-franzoesisch -shotStage 2 -seedDemo YES -startTab air -wandklar.language fr -AppleLanguages (fr) -AppleLocale fr_FR -shotNotifications on
-11c-start-polnisch -shotStage 2 -seedDemo YES -wandklar.language pl -AppleLanguages (pl) -AppleLocale pl_PL -shotNotifications on
-11d-stelle-polnisch -shotStage 2 -seedDemo YES -startTab spots -openSpot YES -wandklar.language pl -AppleLanguages (pl) -AppleLocale pl_PL -shotNotifications on
+0-einstieg-groesste-schrift -shotStage 0 -wandklar.welcomed NO -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+0-stellen-leer-polnisch -shotStage 2 -startTab spots -wandklar.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+02-pruefen -shotStage 2 -seedDemo YES -shotNotifications on
+03-einkreisen -shotStage 2 -seedDemo YES -shotScan YES -shotRecheck YES -qaPhoto demo-bad-3 -openSheet outline
+04-befund -shotStage 2 -seedDemo YES -shotScan YES -shotRecheck YES -qaPhoto demo-bad-3
+05-verlauf -shotStage 2 -seedDemo YES -seedToday YES -startTab spots -shotNotifications on
+06-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+07-pruefen-gross -shotStage 2 -seedDemo YES -shotNotifications on -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+04b-befund-offen -shotStage 2 -seedDemo YES -shotScan YES -shotRecheck YES -qaPhoto demo-bad-3 -openBlocks why,remove -shotScroll bottom
+04c-befund-neue-stelle -shotStage 2 -seedDemo YES -shotScan YES -seedHousehold none
+04d-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
+z1-stelle -shotStage 2 -seedDemo YES -seedToday YES -startTab spots -openSpot YES -openSpotRoom bathroom -shotNotifications on
+z1b-stelle-schieber -shotStage 2 -seedDemo YES -startTab spots -openSpot YES -openSpotRoom bathroom -shotMoment 0.5 -shotNotifications on
+z1c-stelle-unten -shotStage 2 -seedDemo YES -startTab spots -openSpot YES -openSpotRoom bedroom -shotNotifications off -shotScroll bottom
+z1d-ursachen-fragen -shotStage 2 -seedDemo YES -startTab spots -openSpot YES -openSheet cause
+z1e-schritte-schutz -shotStage 2 -seedDemo YES -seedHousehold none -startTab spots -openSpot YES -openSpotRoom bedroom -openSheet guide
+z1f-maengelanzeige -shotStage 2 -seedDemo YES -startTab spots -openSpot YES -openSheet letter
+z1g-maengelanzeige-pdf -shotStage 2 -seedDemo YES -startTab spots -openSpot YES -openSheet pdf
+z1h-stelle-umbenennen -shotStage 2 -seedDemo YES -startTab spots -openSpot YES -openSheet edit
+z1i-nachmessen -shotStage 2 -seedDemo YES -startTab spots -openSpot YES -openSheet measure
+z2-profil -shotStage 2 -seedDemo YES -startTab profile -shotNotifications on
+z2a-profil-unten -shotStage 2 -seedDemo YES -startTab profile -shotNotifications on -shotScroll bottom
+z2b-profil-haushalt -shotStage 2 -seedDemo YES -startTab profile -openProfile household
+z2c-profil-erinnerungen-aus -shotStage 2 -seedDemo YES -startTab profile -openProfile reminders -shotNotifications off
+z2d-profil-sprache -shotStage 2 -seedDemo YES -startTab profile -openProfile language
+z2e-profil-abo -shotStage 2 -seedDemo YES -startTab profile -openProfile subscription
+z2f-profil-daten-unten -shotStage 2 -seedDemo YES -startTab profile -openProfile data -shotScroll bottom
+z3-lueften -shotStage 2 -seedDemo YES -startTab air -shotNotifications on
+z3b-lueften-mitteilungen-aus -shotStage 2 -seedDemo YES -startTab air -shotNotifications off
+z3c-lueften-unten -shotStage 2 -seedDemo YES -startTab air -shotNotifications on -shotScroll bottom
+g3-einkreisen-groesste-schrift -shotStage 2 -seedDemo YES -shotScan YES -shotRecheck YES -qaPhoto demo-bad-3 -openSheet outline -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g4-befund-groesste-schrift -shotStage 2 -seedDemo YES -shotScan YES -shotRecheck YES -qaPhoto demo-bad-3 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g5-verlauf-groesste-schrift -shotStage 2 -seedDemo YES -seedToday YES -startTab spots -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g6-bezahlseite-groesste-schrift -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g7-stelle-groesste-schrift -shotStage 2 -seedDemo YES -startTab spots -openSpot YES -openSpotRoom bathroom -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g8-profil-groesste-schrift -shotStage 2 -seedDemo YES -startTab profile -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g9-lueften-groesste-schrift -shotStage 2 -seedDemo YES -startTab air -shotNotifications on -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g10-ursachen-groesste-schrift -shotStage 2 -seedDemo YES -startTab spots -openSpot YES -openSheet cause -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+f2-pruefen-franzoesisch -shotStage 2 -seedDemo YES -shotNotifications on -wandklar.language fr -AppleLanguages (fr) -AppleLocale fr_FR
+f4-befund-franzoesisch -shotStage 2 -seedDemo YES -shotScan YES -shotRecheck YES -qaPhoto demo-bad-3 -wandklar.language fr -AppleLanguages (fr) -AppleLocale fr_FR
+f3-lueften-franzoesisch -shotStage 2 -seedDemo YES -startTab air -shotNotifications on -wandklar.language fr -AppleLanguages (fr) -AppleLocale fr_FR
+p2-pruefen-polnisch -shotStage 2 -seedDemo YES -shotNotifications on -wandklar.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+p3-einkreisen-polnisch -shotStage 2 -seedDemo YES -shotScan YES -shotRecheck YES -qaPhoto demo-bad-3 -openSheet outline -wandklar.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+p6-bezahlseite-polnisch -shotStage 2 -seedDemo YES -showPaywall YES -wandklar.language pl -AppleLanguages (pl) -AppleLocale pl_PL
 dark
-9-start-dunkel -shotStage 2 -seedDemo YES -startTab home -shotNotifications on
-9b-befund-dunkel -shotStage 2 -seedDemo YES -shotScan YES
-9c-stelle-dunkel -shotStage 2 -seedDemo YES -startTab spots -openSpot YES -openSpotRoom bathroom -shotNotifications on
-9d-profil-dunkel -shotStage 2 -seedDemo YES -startTab profile -shotNotifications on
-9e-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
-9f-lueften-dunkel -shotStage 2 -seedDemo YES -startTab air -shotNotifications on
+08-pruefen-dunkel -shotStage 2 -seedDemo YES -shotNotifications on
+d1-einstieg-dunkel -shotStage 0 -wandklar.welcomed NO
+d4-befund-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotRecheck YES -qaPhoto demo-bad-3
+d5-verlauf-dunkel -shotStage 2 -seedDemo YES -seedToday YES -startTab spots -shotNotifications on
+d6-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
+d7-stelle-dunkel -shotStage 2 -seedDemo YES -startTab spots -openSpot YES -openSpotRoom bathroom -shotNotifications on
+d8-profil-dunkel -shotStage 2 -seedDemo YES -startTab profile -shotNotifications on
+d9-lueften-dunkel -shotStage 2 -seedDemo YES -startTab air -shotNotifications on

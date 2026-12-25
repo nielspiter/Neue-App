@@ -5,7 +5,7 @@ import PhotoCore
 enum AppRecipe {
     static let appID = "mold"
 
-    /// Heller, ruhiger Grund, weiße Karten, schwarzer Hauptknopf. Himmelblau gehört dem Kringel um den Fleck (`Style.kringel`).
+    /// Weißer Grund ohne Karten, schwarzer Hauptknopf. Himmelblau gehört dem Kringel um den Fleck (`Style.kringel`).
     /// Beide Akzente sind dieselbe Tinte, damit auf den Seiten des Kerns nirgends ein Verlauf entsteht.
     static let theme: Theme = {
         var theme = baseTheme
@@ -16,11 +16,11 @@ enum AppRecipe {
     private static let baseTheme = Theme(
         accent: Style.ink,
         accentSecondary: Style.ink,
-        onAccent: Style.card,
+        onAccent: Style.paper,
         fontDesign: .default,
         cornerRadius: 20,
         scanSymbol: "plus",
-        surface: .elevated,
+        surface: .outlined,
         buttonShape: .capsule,
         buttonFill: .solid,
         backdrop: .grouped,
@@ -34,7 +34,8 @@ enum AppRecipe {
             paywall: .calm,
             discovery: .calm,
             captureFrame: .none,
-            roadmap: .timeline
+            roadmap: .timeline,
+            consent: .hairline
         )
     )
 
@@ -153,17 +154,9 @@ enum AppRecipe {
         Badge(id: "shrinking", title: T("badge.shrinking"), detail: T("badge.shrinking.d"), systemImage: "arrow.down.right.circle.fill")
     ] }
 
-    /// Drei Seiten, dann direkt das erste Foto.
+    /// Nach der Begrüßung (`WelcomePage`) zwei Fragen, dann direkt das erste Foto.
     static var questions: [OnboardingQuestion] {
         [
-            OnboardingQuestion(
-                id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .showcase(imageName: "welcome-kringel", lines: [
-                    ShowcaseLine(T("q.welcome.b1"), detail: T("q.welcome.b1.d")),
-                    ShowcaseLine(T("q.welcome.b2"), detail: T("q.welcome.b2.d")),
-                    ShowcaseLine(T("q.welcome.b3"), detail: T("q.welcome.b3.d"))
-                ], footnote: T("q.welcome.foot"))
-            ),
             OnboardingQuestion(
                 id: "housing", title: T("q.housing.title"), subtitle: T("q.housing.sub"),
                 kind: .choice([

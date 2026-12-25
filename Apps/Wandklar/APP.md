@@ -13,11 +13,11 @@ und nicht wissen, ob sie lüften, putzen, den Vermieter informieren oder eine Fa
 | Proxy-ID | `mold` (`proxy/src/recipes/mold.ts`) |
 | Abos | `wandklar.premium.yearly` (Vorschlag 29,99 €, 7 Tage gratis), `wandklar.premium.monthly` (5,99 €) (kein Wochenabo, Messlatte A4) |
 | Gratis | 3 Befunde; Nachkontrollen gespeicherter Stellen sind frei (`Recipe.scanConfig`, `isFreeOfCharge`); alles andere ohne Abo |
-| Aufbau | Leiste mit Mittelknopf, ruhige Bezahlseite (`.calm`), Analyse ohne Scan-Strahl (`.calm`), Einstieg mit eingekreistem Beispielfoto (`.showcase`) |
-| Farben | Grund `#F4F8FC` / dunkel `#0B0B0F`, weiße Karten, Tinte `#0F1217` für Text und Hauptknöpfe, Himmelblau `#0EA5E9` nur für den Kringel um den Fleck. Kein Grün, kein Verlauf |
-| Markenzeichen | Der **Kringel**: Der Nutzer umfährt den Fleck mit dem Finger. Er ist Funktion, nicht Zierde: Er entscheidet den Größenvergleich |
+| Aufbau | Eigene Leiste mit fünf gleich ruhigen Einträgen (`WandTabBar`), eigene Begrüßung (`WelcomePage`), dann zwei Fragen, eigene Bezahlseite (`MurentoPaywall` über den Kern-Baustein `paywallPage`), Analyse ohne Scan-Strahl (`.calm`) |
+| Farben | Grund weiß / dunkel `#0B0B0F`, Tinte `#0F1217`, blassblaue Fläche `#EFF4F9` für Eingaben und Zweitknöpfe, Himmelblau `#0EA5E9` nur für den Kringel. Orange nur „wirkt größer / bald handeln“, rote Fläche nur Warnung und Fachleute. Keine Karten, keine Schatten, kein Verlauf |
+| Markenzeichen | Der **Kringel**: Der Nutzer umfährt den Fleck mit dem Finger. Er ist Funktion, nicht Zierde: Er entscheidet den Größenvergleich. Im Kringel ist das Foto farbig, ringsum läuft es blass in den Seitengrund aus; in Listen steht nur der ausgeschnittene Fleck |
 | Anrede | „du“ (DE; Brief an den Vermieter höflich), „vous“ (FR), förmlich (PT); ES, IT, NL, PL wie im Land üblich |
-| Bereiche | Prüfen · Verlauf · (Kamera) · Lüften · Profil |
+| Bereiche | Prüfen · Verlauf · Neue Stelle · Lüften · Profil |
 | Sprachen | DE, EN, FR, ES, IT, PT, NL, PL mit Auswahl im Profil |
 
 ## Eigener Nutzen
@@ -54,11 +54,20 @@ Verlauf einer Stelle über die Zeit.
   oder aufsteigende Feuchte (Schimmelleitfaden des Umweltbundesamts). Sonst „Fachleute nötig“, auch wenn die KI
   etwas anderes meint. Ebenso, wenn die Tiefe unklar, das Foto unsicher oder die Frage „Wer wohnt hier?“ unbeantwortet ist.
 - Bei jeder Anleitung stehen fest dabei: Brandgefahr bei Alkohol, empfindliche Menschen aus dem Raum, Reiniger nie mischen.
+- Reihenfolge auf jedem Befund und jeder Stelle: Dringlichkeit, dann der nächste Schritt (`Rules.nextStep`), dann „Heute tun“. Sind Fachleute nötig,
+  steht der Weg zu ihnen (Miete: Vermietung schriftlich; Eigentum: anrufen) immer in „Heute tun“, bei Wasserschaden als Zweites.
+- Risse: immer der Satz, dass ein Foto die Tiefe nicht zeigt und wann eine Fachperson für Bauschäden kommen muss, auch bei „Beobachten“.
+- „Prüfen“ zeigt groß die wichtigste Stelle: zuerst was nicht warten kann, dann was wächst, dann was fällig ist (`HomeHero`).
 - Kein Rat, den Fleck anzufassen, zu wischen oder zu riechen; keine Entwarnung.
 - Die App setzt die Dringlichkeit nie herunter, nur hinauf (große Fläche, empfindliche Personen, Wasserschaden).
 - Keine medizinische Beratung (Hinweis bei jedem Befund und im Profil). Hinweise zum Mietrecht sind allgemein,
   die Mängelanzeige ist ein Muster, keine Rechtsberatung.
 - Kein Mindestalter über die App-Store-Einstufung hinaus.
+
+## Fotos vor dem Store
+Die Beispielbilder sind freie Fotos, zum Teil am Rechner verändert (`BILDNACHWEISE.md`), in der App immer als Beispiel beschriftet. Vor Store-Bildern durch eigene ersetzen:
+- Bad: dieselbe Fuge an drei echten Tagen vom gleichen Platz. Schlafzimmer: dieselbe Zimmerecke an drei Tagen, scharf, bei Tageslicht.
+- Flur: ein echter alter Wasserfleck an der Decke (das jetzige Bild ist ganz gerechnet).
 
 ## Offene Punkte (Niels)
 - Anzeigename Murento: vor dem Start im App Store prüfen, ob er frei ist.

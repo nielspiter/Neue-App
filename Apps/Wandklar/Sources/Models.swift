@@ -160,6 +160,8 @@ enum Room: String, CaseIterable, Identifiable {
     case bedroom, living, kids, bathroom, kitchen, hallway, basement, other
     var id: String { rawValue }
     var title: String { T("room.\(rawValue)") }
+    /// Am Satzanfang: „Im Bad“, „In der Küche“, „An einer Stelle“.
+    var inRoom: String { T("room.in.\(rawValue)") }
 
     var symbol: String {
         switch self {
@@ -224,6 +226,16 @@ final class Spot {
     var isResolved: Bool { resolvedAt != nil }
 
     var title: String { label.isEmpty ? room.title : "\(room.title) · \(label)" }
+    /// Nur die Stelle, wenn der Raum schon dasteht; ohne eigenen Namen die Art mit Vorbehalt.
+    var name: String { label.isEmpty ? kind.suspectedTitle : label }
+
+    /// „Wirkt größer als am 18. Dez.“ für Listen; bei einem Foto „Erst ein Foto“.
+    var trendLine: String {
+        let points = timeline
+        guard points.count >= 2 else { return T("spots.trend.single") }
+        let before = points[points.count - 2]
+        return Growth.compare(before.sample, points[points.count - 1].sample).sentence(before.date.shortDay)
+    }
 
     /// Alle Fotos, ältestes zuerst.
     var timeline: [SpotCheck] { checks.sorted { $0.date < $1.date } }

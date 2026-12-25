@@ -163,12 +163,10 @@ struct ReminderHint: View {
             Text(T("rem.denied"))
                 .font(Style.text(15, relativeTo: .subheadline)).foregroundStyle(Style.ink)
                 .fixedSize(horizontal: false, vertical: true)
-            Button(T("rem.openSettings")) {
+            Button {
                 if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
-            }
-            .font(Style.text(15, relativeTo: .subheadline, bold: true))
-            .tint(Style.accentText)
-            .frame(minHeight: 44)
+            } label: { TextLink(text: T("rem.openSettings")) }
+            .buttonStyle(.plain)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

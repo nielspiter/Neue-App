@@ -79,7 +79,8 @@ struct CauseCheckView: View {
                 }
             }
         }
-        .softCard(padding: 14)
+        .padding(.bottom, 14)
+        .overlay(alignment: .bottom) { Hairline() }
     }
 
     private func option(_ answer: CauseCheck.Answer, question: CauseCheck.Question) -> some View {
@@ -91,7 +92,7 @@ struct CauseCheckView: View {
             Text(T("cc.answer.\(answer.rawValue)"))
                 .font(theme.font(.subheadline, weight: selected ? .bold : .regular))
                 .frame(maxWidth: .infinity, minHeight: 44)
-                .foregroundStyle(selected ? Style.card : Style.ink)
+                .foregroundStyle(selected ? Style.paper : Style.ink)
                 .background(Capsule().fill(selected ? Style.ink : Style.soft))
         }
         .buttonStyle(.plain)
@@ -136,9 +137,8 @@ struct LetterView: View {
                         .frame(minHeight: 380)
                         .softCard(padding: 12)
                     if !spot.letterDraft.isEmpty {
-                        Button(T("letter.rebuild")) { confirmRebuild = true }
-                            .font(Style.text(15, relativeTo: .subheadline, bold: true)).tint(Style.accentText)
-                            .frame(minHeight: 44)
+                        Button { confirmRebuild = true } label: { TextLink(text: T("letter.rebuild")) }
+                            .buttonStyle(.plain)
                     }
                     VStack(alignment: .leading, spacing: 8) {
                         SmallHeading(text: T("letter.sender"))

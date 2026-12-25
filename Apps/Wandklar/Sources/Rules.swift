@@ -77,6 +77,75 @@ enum Rules {
         return level
     }
 
+    /// Was als Nächstes wichtig ist, in einem Satz und einer Begründung. Steht auf dem Befund und auf der Seite der Stelle.
+    enum NextStep: Equatable {
+        /// Fachleute holen; mit empfindlichen Menschen im Haushalt zusätzlich: Raum möglichst wenig nutzen.
+        case professional(sensitive: Bool)
+        /// Schimmel möglich, aber niemand hat gesagt, wer im Haushalt lebt: erst einmal nicht selbst entfernen.
+        case askHousehold
+        /// Schimmel möglich, Selbst-Entfernen nicht freigegeben (zu groß, tief, unsicher).
+        case notSelf
+        /// Riss ohne Eile: beobachten, mit den Zeichen, bei denen jemand vom Fach schauen muss.
+        case watchCrack
+        /// Alles andere bleibt unter Beobachtung; ausdrücklich keine Entwarnung.
+        case watch
+        /// Kleine Stelle, für die es unten eine Anleitung gibt.
+        case selfRemoval
+    }
+
+    static func nextStep(_ analysis: MoldAnalysis, sensitive: Bool, householdKnown: Bool, earlier: [MoldAnalysis] = []) -> NextStep {
+        if needsProfessional(analysis, sensitive: sensitive) || earlierNeedsProfessional(earlier, now: analysis, sensitive: sensitive) {
+            return .professional(sensitive: sensitive && moldSuspected(analysis))
+        }
+        if moldSuspected(analysis) {
+            if !householdKnown { return .askHousehold }
+            return diyRemovalAllowed(analysis, sensitive: sensitive, householdKnown: householdKnown, earlier: earlier) ? .selfRemoval : .notSelf
+        }
+        return analysis.kind == .crack ? .watchCrack : .watch
+    }
+
+    /// Warum Fachleute: zuerst die Regel der App (Größe, früheres Foto), sonst die Begründung der KI, aber nur, wenn auch sie dazu rät.
+    /// `nil`, wenn der Satz zu den empfindlichen Menschen schon alles sagt.
+    static func professionalReason(_ analysis: MoldAnalysis, sensitive: Bool) -> String? {
+        if analysis.areaCm2 >= proAreaCm2 { return T("result.pro.area") }
+        if analysis.mayExceedAreaLimit { return T("result.pro.areaMaybe") }
+        if !needsProfessional(analysis, sensitive: sensitive) { return T("result.pro.earlier") }
+        if analysis.professional.needed, !analysis.professional.reason.isEmpty { return analysis.professional.reason }
+        return sensitive && moldSuspected(analysis) ? nil : T("result.pro.body")
+    }
+
+    /// Überschrift und Begründung zum nächsten Schritt.
+    static func nextStepText(_ analysis: MoldAnalysis, step: NextStep, sensitive: Bool) -> (title: String, body: String) {
+        switch step {
+        case .professional(let people):
+            let trade = analysis.professional.needed ? analysis.professional.trade : ""
+            let mold = moldSuspected(analysis)
+            let title = mold ? T("result.next.mold") : (trade.isEmpty ? T("result.next.pro") : T("result.pro.trade", trade))
+            var parts: [String] = []
+            if people { parts.append(T("result.next.sensitive")) }
+            if let reason = professionalReason(analysis, sensitive: sensitive) { parts.append(reason) }
+            if mold, !trade.isEmpty { parts.append(T("result.pro.trade", trade) + ".") }
+            if analysis.kind == .crack { parts.append(T("result.next.crack")) }
+            return (title, parts.joined(separator: " "))
+        case .askHousehold: return (T("result.next.ask"), T("guide.unknownHousehold"))
+        case .notSelf: return (T("result.next.notSelf"), T("result.next.notSelf.body"))
+        case .watchCrack: return (T("result.next.watch"), T("result.next.crack"))
+        case .watch: return (T("result.next.watch"), T("result.next.watch.body"))
+        case .selfRemoval: return (T("result.next.self"), T("result.next.self.body"))
+        }
+    }
+
+    /// „Heute tun“: bis zu drei Schritte der KI. Sind Fachleute nötig, steht der Weg zu ihnen immer dabei, bei Wasserschaden als Zweites,
+    /// weil dort zuerst das Wasser weg muss.
+    static func todaySteps(_ analysis: MoldAnalysis, needsProfessional: Bool, isTenant: Bool) -> [String] {
+        let steps = analysis.immediateSteps.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
+        guard needsProfessional else { return Array(steps.prefix(3)) }
+        var result = Array(steps.prefix(3))
+        let call = isTenant ? T("result.today.tenant") : T("result.today.owner")
+        result.insert(call, at: analysis.kind == .waterDamage ? min(1, result.count) : 0)
+        return result
+    }
+
     /// Ein Satz, warum diese Stufe gilt: die Regel der App, die angeschlagen hat, sonst die Beschreibung der Stufe.
     static func urgencyReason(_ analysis: MoldAnalysis, sensitive: Bool) -> String {
         let level = urgency(analysis, sensitive: sensitive)
@@ -100,6 +169,36 @@ enum Rules {
         let suggested = analysis.recheckDays > 0 ? analysis.recheckDays : 7
         let cap = urgency(analysis, sensitive: sensitive) == .actNow ? 3 : 30
         return min(max(suggested, 2), cap)
+    }
+}
+
+/// Welche Stelle auf „Prüfen“ groß oben steht: zuerst, was nicht warten kann, dann was wächst, dann was fällig ist.
+enum HomeHero {
+    enum Reason: Equatable { case growing, now, due, watching }
+
+    static func pick(_ spots: [Spot], sensitive: Bool) -> Spot? {
+        spots.filter { !$0.isResolved }.max { rank($0, sensitive).lexicographicallyPrecedes(rank($1, sensitive)) }
+    }
+
+    /// Je weiter vorn die Zahl steht, desto wichtiger; bei Gleichstand gewinnt das jüngste Foto.
+    private static func rank(_ spot: Spot, _ sensitive: Bool) -> [Double] {
+        let level = urgency(spot, sensitive: sensitive)
+        let now: Double = level == .actNow ? 1 : 0
+        let grows: Double = spot.trend == .growing ? 1 : 0
+        let due: Double = spot.isCheckDue ? 1 : 0
+        let step = Double(level?.rank ?? 0)
+        let date = spot.latest?.date.timeIntervalSinceReferenceDate ?? 0
+        return [now, grows, due, step, date]
+    }
+
+    static func urgency(_ spot: Spot, sensitive: Bool) -> Urgency? {
+        spot.latestAnalysis.map { Rules.urgency($0, sensitive: sensitive) }
+    }
+
+    static func reason(_ spot: Spot, sensitive: Bool) -> Reason {
+        if spot.trend == .growing { return .growing }
+        if urgency(spot, sensitive: sensitive) == .actNow { return .now }
+        return spot.isCheckDue ? .due : .watching
     }
 }
 

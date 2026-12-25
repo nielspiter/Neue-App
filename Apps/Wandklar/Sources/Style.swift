@@ -2,36 +2,36 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// Grundstil nach dem Projektstandard Design des Inhabers (koordination/DESIGN_STANDARD.md, 14.12.2026 23:25):
-/// hell und leicht, kühles Hellgrau mit weißen Karten (Radius 20, sehr leichter Schatten), iOS-Systemschrift,
-/// ein schwarzer Hauptknopf in Pillenform. Himmelblau gehört fast nur dem Markenzeichen: dem Kringel um den Fleck (`Outline.swift`).
+/// Grundstil nach dem Meisterentwurf „Der Kringel“: weißer Grund, keine Karten und keine Schatten, feine Linien, iOS-Systemschrift,
+/// ein schwarzer Hauptknopf in Pillenform. Himmelblau gehört nur dem Kringel um den Fleck (`Outline.swift`).
+/// Orange heißt „wächst“ oder „bald handeln“, die rote Fläche nur Warnung und Fachleute.
 /// Alle Farben, Schriften und kleinen Bausteine stehen hier, damit ein Stilwechsel nur diese Datei
 /// (und das Theme in `Recipe.swift`) betrifft.
 enum Style {
     // MARK: Farben (hell / dunkel)
 
-    /// Grund der Bildschirme.
-    static let paper = dynamic(light: 0xF4F8FC, dark: 0x0B0B0F)
-    /// Karten und Flächen auf dem Grund.
-    static let card = dynamic(light: 0xFFFFFF, dark: 0x16171C)
-    /// Hellgraue Fläche (z. B. „Auch möglich“, Zweitknöpfe).
-    static let soft = dynamic(light: 0xEAF0F6, dark: 0x1F2027)
+    /// Grund der Bildschirme, zugleich die Schrift auf dem Hauptknopf.
+    static let paper = dynamic(light: 0xFFFFFF, dark: 0x0B0B0F)
+    /// Blassblaue Fläche: Zweitknöpfe, Eingabefelder, ausgewählte Zusatzangaben.
+    static let soft = dynamic(light: 0xEFF4F9, dark: 0x1B1C23)
     static let ink = dynamic(light: 0x0F1217, dark: 0xF2F3F5)
-    static let mute = dynamic(light: 0x5B6472, dark: 0x9CA3AF)
+    static let mute = dynamic(light: 0x5B6472, dark: 0xA3AAB6)
     /// Himmelblau des Kringels: in hell und dunkel gleich, weil er auf Fotos liegt.
     static let kringel = Color(uiColor: uiColor(0x0EA5E9))
-    /// Himmelblau für kleine Schrift (dunkler, damit gut lesbar).
-    static let accentText = dynamic(light: 0x0369A1, dark: 0x7DD3FC)
+    /// Der Kringel vom letzten Mal, gestrichelt.
+    static let kringelOld = Color(uiColor: uiColor(0x0284C7))
     /// Feine Linie.
     static let line = dynamic(light: 0xE3E9F0, dark: 0x26272E)
-    /// Stufenfarben (Ampel, sachlich nötig).
-    static let ok = dynamic(light: 0x15803D, dark: 0x4ADE80)
+    /// Bald handeln, wirkt größer.
     static let warn = dynamic(light: 0xC2410C, dark: 0xFB923C)
+    /// Sofort handeln.
     static let bad = dynamic(light: 0xB91C1C, dark: 0xF87171)
+    /// Fläche für Warnung und Fachleute.
+    static let warnArea = dynamic(light: 0xFDEEEE, dark: 0x331719)
 
     // MARK: Maße
 
-    static let corner: CGFloat = 20
+    static let corner: CGFloat = 16
     static let smallCorner: CGFloat = 12
     static let gutter: CGFloat = 20
 
@@ -155,7 +155,7 @@ struct LinkRow: View {
     }
 }
 
-/// Weiße Karte mit Radius 20 und sehr leichtem Schatten.
+/// Blassblaue Fläche ohne Schatten: Eingaben, Antworten, Hinweise.
 struct SoftCard: ViewModifier {
     var padding: CGFloat = 16
 
@@ -163,18 +163,55 @@ struct SoftCard: ViewModifier {
         content
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Style.card, in: RoundedRectangle(cornerRadius: Style.corner, style: .continuous))
-            .shadow(color: .black.opacity(0.05), radius: 8, y: 4)
+            .background(Style.soft, in: RoundedRectangle(cornerRadius: Style.corner, style: .continuous))
     }
 }
 
-/// Hellgraue Fläche (ohne Schatten), z. B. „Auch möglich“.
-struct SoftArea: ViewModifier {
-    func body(content: Content) -> some View {
-        content
-            .padding(14)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Style.soft, in: RoundedRectangle(cornerRadius: Style.smallCorner + 4, style: .continuous))
+/// Runder Knopf mit einem Zeichen (Schließen), Fläche 44 mal 44.
+struct RoundButton: View {
+    let symbol: String
+    let label: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(size: 17, weight: .medium)).foregroundStyle(Style.ink)
+                .frame(width: 44, height: 44)
+                .background(Style.soft, in: Circle())
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
+    }
+}
+
+/// Textknopf in Tinte, unterstrichen, damit er ohne Farbe als Knopf erkennbar ist.
+struct TextLink: View {
+    let text: String
+
+    var body: some View {
+        Text(text)
+            .font(Style.text(15, relativeTo: .subheadline, bold: true)).foregroundStyle(Style.ink)
+            .underline(true, color: Style.mute.opacity(0.5))
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .contentShape(Rectangle())
+    }
+}
+
+/// Knopfzeile am unteren Rand: deckender Grund und feine Linie, damit nichts darunter hervorschaut.
+struct BottomBar<Content: View>: View {
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        content()
+            .padding(.horizontal, Style.gutter)
+            .padding(.vertical, 10)
+            .frame(maxWidth: .infinity)
+            .background(Style.paper)
+            .overlay(alignment: .top) { Hairline() }
     }
 }
 
@@ -186,9 +223,9 @@ struct ChalkPrimaryButtonStyle: ButtonStyle {
         configuration.label
             .font(.system(.headline, weight: .semibold))
             .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-            .foregroundStyle(isEnabled ? Style.card : Style.mute)
+            .foregroundStyle(isEnabled ? Style.paper : Style.mute)
             .multilineTextAlignment(.center)
-            .frame(maxWidth: .infinity, minHeight: 56)
+            .frame(maxWidth: .infinity, minHeight: 54)
             .padding(.horizontal, 20)
             .background(isEnabled ? Style.ink : Style.soft, in: Capsule())
             .opacity(configuration.isPressed ? 0.8 : 1)
@@ -206,7 +243,7 @@ struct ChalkOutlineButtonStyle: ButtonStyle {
             .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             .foregroundStyle(isEnabled ? Style.ink : Style.mute)
             .multilineTextAlignment(.center)
-            .frame(maxWidth: .infinity, minHeight: 48)
+            .frame(maxWidth: .infinity, minHeight: 50)
             .padding(.horizontal, 14)
             .background(Style.soft, in: Capsule())
             .opacity(configuration.isPressed ? 0.6 : 1)
@@ -261,18 +298,13 @@ extension View {
         }
     }
 
-    /// Kühler hellgrauer Grund (im Dunkelmodus echtes Dunkel).
+    /// Weißer Grund (im Dunkelmodus echtes Dunkel).
     func wandBackground() -> some View {
         background(Style.paper.ignoresSafeArea())
     }
 
-    /// Weiße Karte, Radius 20, sehr leichter Schatten.
+    /// Blassblaue Fläche ohne Schatten.
     func softCard(padding: CGFloat = 16) -> some View {
         modifier(SoftCard(padding: padding))
-    }
-
-    /// Hellgraue Fläche ohne Schatten.
-    func softArea() -> some View {
-        modifier(SoftArea())
     }
 }

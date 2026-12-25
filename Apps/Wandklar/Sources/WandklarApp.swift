@@ -10,6 +10,9 @@ struct WandklarApp: App {
     @State private var reminders = ReminderCenter()
     /// Sprache aus Profil → Sprache; leer = wie das iPhone. Ein Wechsel zeichnet die App sofort neu.
     @AppStorage(AppLanguage.key) private var language = ""
+    @AppStorage(WelcomePage.key) private var welcomed = false
+    /// Stufe des Kerns: 0 = Fragebogen noch nicht beantwortet.
+    @AppStorage("core.stage") private var stage = 0
 
     init() {
         let demo = Bundle.main.url(forResource: "DemoMold", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
@@ -25,14 +28,22 @@ struct WandklarApp: App {
 
     var body: some Scene {
         WindowGroup {
-            CoreRoot(
-                questions: AppRecipe.questions,
-                finishTitle: T("q.finish"),
-                onAnswers: { _ in },
-                // Bei diesem Einstieg gibt es keine Plan-Seite: nach drei Seiten kommt sofort das erste Foto.
-                plan: { _, next in Color.clear.onAppear(perform: next) },
-                main: { RootView() }
-            )
+            Group {
+                if stage == 0 && !welcomed {
+                    WelcomePage { withAnimation(.easeInOut) { welcomed = true } }
+                        .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+                } else {
+                    CoreRoot(
+                        questions: AppRecipe.questions,
+                        finishTitle: T("q.finish"),
+                        onAnswers: { _ in },
+                        // Bei diesem Einstieg gibt es keine Plan-Seite: nach den Fragen kommt sofort das erste Foto.
+                        plan: { _, next in Color.clear.onAppear(perform: next) },
+                        main: { RootView() }
+                    )
+                }
+            }
+            .environment(\.paywallPage, { close in AnyView(MurentoPaywall(onClose: close).dynamicTypeSize(...DynamicTypeSize.accessibility3)) })
             .environment(core)
             .environment(badges)
             .environment(reminders)
