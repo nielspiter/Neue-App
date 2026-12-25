@@ -28,10 +28,11 @@ struct FoldersView: View {
 
     /// Nach dem letzten Gespräch; leere stehen am Ende in der Reihenfolge ihrer Anlage.
     static func latestFirst<Item>(_ items: [Item], latest: (Item) -> Date?) -> [Item] {
-        items.enumerated()
-            .map { (offset: $0.offset, item: $0.element, date: latest($0.element) ?? .distantPast) }
-            .sorted { $0.date == $1.date ? $0.offset < $1.offset : $0.date > $1.date }
-            .map(\.item)
+        let dates: [Date] = items.map { latest($0) ?? .distantPast }
+        let order: [Int] = items.indices.sorted { a, b in
+            dates[a] == dates[b] ? a < b : dates[a] > dates[b]
+        }
+        return order.map { items[$0] }
     }
 
     var body: some View {
