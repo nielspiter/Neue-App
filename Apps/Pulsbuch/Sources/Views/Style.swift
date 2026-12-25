@@ -17,9 +17,6 @@ enum Praxis {
     static let goal = dyn(0x7E8898, 0x8A93A3)         // gepunktete Ziel-Linie
     static let data = dyn(0x374151, 0xD5D9E0)         // morgens
     static let dusk = dyn(0x7489A8, 0x6F8098)         // abends
-    static let dataSoft = dyn(0xAAB1BF, 0x646A76)     // Säule des unteren Werts, morgens
-    static let duskSoft = dyn(0xC6D2E2, 0x37414F)     // Säule des unteren Werts, abends
-    static let faintSoft = dyn(0xDDE2E9, 0x363B45)    // Säule des unteren Werts, andere Zeiten
     static let faint = dyn(0xC3CAD5, 0x565D6B)        // andere Zeiten, nicht gewählt, Pfeile rechts
     static let rest = dyn(0xAEB7C5, 0x5A6170)         // Hilfslinien der Begrüßung
     // Das gezeichnete Messgerät der Begrüßung, je oben und unten
@@ -445,26 +442,28 @@ struct FittingPage<Content: View, Foot: View>: View {
     }
 }
 
-/// Farben der Figur, die die Messhaltung zeigt: warm und gedämpft, keine davon steht für einen Wert.
+/// Farben der Figur, die die Messhaltung zeigt: Schiefer und Blau wie das Messgerät der Begrüßung, nur die Haut ist warm. Keine davon
+/// steht für einen Wert.
 extension Praxis {
     enum Figure {
         static let floor = Praxis.dyn(0xD5DAE2, 0x3B3F49)
-        static let wood = Praxis.dyn(0xDCC6AC, 0x74614F)
-        static let woodDark = Praxis.dyn(0xCDB496, 0x5F4F41)
-        static let skin = Praxis.dyn(0xF0C9AC, 0xD9A986)
-        static let skinDark = Praxis.dyn(0xE2B08F, 0xBE8E6D)
-        static let hair = Praxis.dyn(0xA9A19B, 0xC9C2BB)
-        static let hairDark = Praxis.dyn(0x958C86, 0xABA39C)
-        static let shirt = Praxis.dyn(0xE2B878, 0xC99C58)
-        static let sleeve = Praxis.dyn(0xD6A966, 0xB98B4C)
-        static let trousers = Praxis.dyn(0x4B5A72, 0x7D8AA3)
-        static let trousersDark = Praxis.dyn(0x3A475C, 0x616E87)
-        static let shoe = Praxis.dyn(0x7C5B4B, 0xA07C68)
-        static let cheek = Praxis.dyn(0xEBA98F, 0xCB8A6E)
+        static let wood = Praxis.dyn(0xB4BECC, 0x6B7688)
+        static let chair = Praxis.dyn(0xCBD2DC, 0x4B5362)
+        static let chairDark = Praxis.dyn(0xBAC3CF, 0x3F4653)
+        static let skin = Praxis.dyn(0xEBCDBB, 0xD6AE98)
+        static let skinDark = Praxis.dyn(0xD9B19C, 0xB98F79)
+        static let hair = Praxis.dyn(0x8C96A6, 0xBCC4D0)
+        static let hairDark = Praxis.dyn(0x76808F, 0x98A2B1)
+        static let shirt = Praxis.dyn(0x8DA2C1, 0x7E93B4)
+        static let sleeve = Praxis.dyn(0x7C92B3, 0x6D82A3)
+        static let trousers = Praxis.dyn(0x4B5A72, 0x8E9BB2)
+        static let trousersDark = Praxis.dyn(0x3A475C, 0x6E7B93)
+        static let cheek = Praxis.dyn(0xE3AFA0, 0xC98F7E)
         static let features = Praxis.dyn(0x2B2F3A, 0x1D1A1C)
         static let cuff = Praxis.dyn(0x374151, 0x2A3140)
         static let cuffEdge = Praxis.dyn(0x5B6880, 0x8A95A9)
-        static let sock = Praxis.dyn(0xF3E7D6, 0xCFC3B2)
-        static let shoeDark = Praxis.dyn(0x664A3D, 0x86675A)
+        static let sock = Praxis.dyn(0xE7ECF2, 0xCFD6E0)
+        static let shoe = Praxis.dyn(0x2F3947, 0x5F6B80)
+        static let shoeDark = Praxis.dyn(0x262E3A, 0x4E596C)
     }
 }

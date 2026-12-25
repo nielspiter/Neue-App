@@ -198,7 +198,7 @@
 "q.times.sub" = "TensiNote vous le rappelle à l’heure choisie. Vous pouvez la modifier à tout moment.";
 "q.times.title" = "Quand mesurez-vous ?";
 "q.welcome.foot" = "Pas de compte. Vos valeurs se trouvent sur votre iPhone.";
-"q.welcome.sub" = "Votre tensiomètre mesure, vous saisissez les chiffres. TensiNote en fait le rapport pour votre médecin.";
+"q.welcome.sub" = "Vous saisissez les chiffres de votre tensiomètre. TensiNote en fait un trait et le rapport pour votre médecin.";
 "q.welcome.title" = "Votre carnet de tension artérielle";
 "reminder.evening" = "C’est l’heure de la mesure du soir.";
 "reminder.morning" = "C’est l’heure de la mesure du matin.";

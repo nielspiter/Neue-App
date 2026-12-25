@@ -136,11 +136,11 @@ private enum Ink {
         path.stroke()
     }
 
-    /// Derselbe Strich wie auf dem Bildschirm, in Grautönen, was über dem Ziel liegt, in Himbeere, mit Fuge.
-    static func stroke(_ span: BarSpan, x: CGFloat, white: CGFloat, soft: CGFloat) {
+    /// Derselbe Strich wie auf dem Bildschirm, in Grautönen, der Abstand zum Ziel in Himbeere, mit Fuge.
+    static func stroke(_ span: BarSpan, x: CGFloat, white: CGFloat) {
         let over = UIColor(red: 0xC2 / 255, green: 0x25 / 255, blue: 0x5C / 255, alpha: 1)
         for piece in span.outlines(x: x) {
-            (piece.isOver ? over : UIColor(white: piece.isColumn ? soft : white, alpha: 1)).setFill()
+            (piece.isOver ? over : UIColor(white: white, alpha: 1)).setFill()
             UIBezierPath(cgPath: piece.path).fill()
         }
     }
@@ -149,8 +149,6 @@ private enum Ink {
 private extension Daypart {
     /// Grauton im PDF.
     var white: CGFloat { self == .morning ? 0.15 : 0.6 }
-    /// Die Säule des unteren Werts.
-    var softWhite: CGFloat { self == .morning ? 0.69 : 0.84 }
 }
 
 /// Kopf des PDF: wem es gehört, die zwei Mittel und das Ziel.
@@ -202,7 +200,7 @@ enum ReportHead {
 }
 
 /// Das Bild im PDF, dasselbe wie im Bericht auf dem Bildschirm: je Tageszeit ein Band, je Tag ein Strich, das Mittel dieser Tageszeit.
-/// Das Ziel ist gepunktet; Himbeere ist, was über dem Ziel liegt. Jede einzelne Messung nennt die Tabelle darunter.
+/// Das Ziel ist gepunktet; Himbeere ist der Abstand zum Ziel. Jede einzelne Messung nennt die Tabelle darunter.
 struct ReportChart {
     let readings: [ReadingValue]
     let first: Date
@@ -229,8 +227,7 @@ struct ReportChart {
             lines(plan, at: place, end: rect.maxX)
             for (day, mean) in band.means.enumerated() {
                 guard let mean else { continue }
-                let span = BarSpan(mean, width: plan.bar, target: target) { place.y + plan.y($0) }.standing(on: place.y + row + 6)
-                Ink.stroke(span, x: place.x + plan.x(day), white: band.part.white, soft: band.part.softWhite)
+                Ink.stroke(BarSpan(mean, width: plan.bar, target: target) { place.y + plan.y($0) }, x: place.x + plan.x(day), white: band.part.white)
             }
         }
         drawDates(plan, x: rect.minX + Self.left, baseline: rect.minY + height - 4)
@@ -263,7 +260,7 @@ struct ReportChart {
 
     /// Kleines Muster für „nicht im Ziel“ und die Grenze in Worten.
     static func legend(_ target: TargetRange, in rect: CGRect) {
-        Ink.stroke(BarSpan.sample(top: rect.minY - 2, bottom: rect.minY + 20, width: 4.6), x: rect.minX, white: 0.73, soft: 0.88)
+        Ink.stroke(BarSpan.sample(top: rect.minY - 2, bottom: rect.minY + 20, width: 4.6), x: rect.minX, white: 0.73)
         Ink.text(T("legend.over", target.systolicBelow, target.diastolicBelow), x: rect.minX + 11, baseline: rect.minY + 13, size: 9, room: rect.width - 11)
     }
 }

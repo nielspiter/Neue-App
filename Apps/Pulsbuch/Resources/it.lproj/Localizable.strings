@@ -198,7 +198,7 @@
 "q.times.sub" = "TensiNote Glielo ricorda all’ora scelta. Può cambiarla in qualsiasi momento.";
 "q.times.title" = "Quando si misura la pressione?";
 "q.welcome.foot" = "Nessun account. I Suoi valori si trovano sul Suo iPhone.";
-"q.welcome.sub" = "Il Suo apparecchio misura, Lei inserisce i numeri. TensiNote ne ricava il resoconto per il medico.";
+"q.welcome.sub" = "Lei inserisce i numeri del Suo apparecchio. TensiNote ne ricava una barra e il resoconto per il medico.";
 "q.welcome.title" = "Il Suo diario della pressione";
 "reminder.evening" = "È ora della misurazione serale.";
 "reminder.morning" = "È ora della misurazione mattutina.";

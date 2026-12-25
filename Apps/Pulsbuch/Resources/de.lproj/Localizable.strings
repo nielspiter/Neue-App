@@ -198,7 +198,7 @@
 "q.times.sub" = "TensiNote erinnert Sie zur gewählten Zeit. Ändern können Sie das jederzeit.";
 "q.times.title" = "Wann messen Sie?";
 "q.welcome.foot" = "Kein Konto. Ihre Werte liegen auf Ihrem iPhone.";
-"q.welcome.sub" = "Ihr Gerät misst, Sie tragen die Zahlen ein. TensiNote macht daraus den Bericht für Ihre Arztpraxis.";
+"q.welcome.sub" = "Sie tragen die Zahlen Ihres Geräts ein. TensiNote zeigt sie als Strich und als Bericht für Ihre Arztpraxis.";
 "q.welcome.title" = "Ihr Tagebuch für den Blutdruck";
 "reminder.evening" = "Zeit für die Abendmessung.";
 "reminder.morning" = "Zeit für die Morgenmessung.";

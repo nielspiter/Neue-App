@@ -3,8 +3,8 @@ import SwiftData
 import PhotoCore
 import PDFKit
 
-/// Bericht: je Tageszeit das Mittel, an wie vielen Tagen es im Ziel lag, und darunter ein Strich je Tag. Dann eine Zeile zum Vergleich mit
-/// dem Zeitraum davor (Premium). Der eine Knopf öffnet das PDF; Name, Tabelle und Teilen stehen dort. Das PDF ist für jeden Zeitraum gratis.
+/// Bericht: oben die Mittel morgens und abends, zugleich der Umschalter für das eine Diagramm darunter mit einem Strich je Tag. Davor steht,
+/// an wie vielen Tagen das Mittel im Ziel lag. Dann eine Zeile zum Vergleich mit dem Zeitraum davor (Premium). Der eine Knopf öffnet das PDF mit beiden Diagrammen; Name, Tabelle und Teilen stehen dort. Das PDF ist für jeden Zeitraum gratis.
 struct ReportView: View {
     let readings: [Reading]
     @Environment(CoreServices.self) private var core
@@ -13,6 +13,8 @@ struct ReportView: View {
     @ScaledMetric(relativeTo: .footnote) private var mark: CGFloat = 16
     /// Frei wählbar, auch ohne Premium: Er gilt für Mittel und PDF. Nur das Diagramm ab 90 Tagen fehlt dann, und genau dort steht es.
     @State private var period: Period = .week
+    /// Die Tageszeit im Diagramm. `nil`: noch nichts gewählt, dann die erste mit Messungen.
+    @State private var wanted: Daypart?
     @State private var showsPreview = false
     @State private var showsComparison = false
     @State private var showsOffer = false
@@ -23,19 +25,22 @@ struct ReportView: View {
     var body: some View {
         let everything = readings.map(\.value)
         let values = Insights.within(everything, days: period.days)
-        let shown = parts(values)
+        let shown = Self.parts(values)
         // Große Schrift: Der Knopf bleibt fest, die zwei Sätze darunter rollen mit der Seite.
         let isLarge = dynamicTypeSize.isAccessibilitySize
         return VStack(spacing: 0) {
             PageHead(title: T("tab.report")) { EmptyView() }
-            FittingPage(sizes: isLarge ? [110] : [74, 60, 46]) { height in
+            FittingPage(sizes: isLarge ? [190] : [220, 170, 120]) { height in
                 VStack(alignment: .leading, spacing: 20) {
                     UnderlineTabs(items: Period.allCases, title: \.title, selection: $period)
                     if values.isEmpty {
                         empty(isFirst: everything.isEmpty)
                     } else {
-                        ForEach(shown, id: \.self) { band($0, all: shown, values: values, height: height) }
-                        if isLocked { locked } else { key(values, shown) }
+                        if let chosen = Self.chosen(wanted, in: shown) {
+                            switcher(chosen, all: shown, values: values)
+                            band(chosen, all: shown, values: values, height: height)
+                        }
+                        if isLocked { locked }
                         if period != .all, !isLocked { comparison(everything) }
                     }
                     if isLarge { notes }
@@ -91,11 +96,16 @@ struct ReportView: View {
         return NotADoctorLine(alignment: isLarge ? .leading : .center).multilineTextAlignment(isLarge ? .leading : .center)
     }
 
-    // MARK: Ein Band je Tageszeit
+    // MARK: Umschalter und Diagramm
 
     /// Morgens und abends, dazu tagsüber und nachts, wenn dann gemessen wurde.
-    private func parts(_ values: [ReadingValue]) -> [Daypart] {
+    static func parts(_ values: [ReadingValue]) -> [Daypart] {
         [Daypart.morning, .evening, .daytime, .night].filter { part in values.contains { $0.daypart == part } }
+    }
+
+    /// Die gewählte Tageszeit. Hat der Zeitraum dort keine Messung, die erste mit einer.
+    static func chosen(_ wanted: Daypart?, in parts: [Daypart]) -> Daypart? {
+        wanted.flatMap { parts.contains($0) ? $0 : nil } ?? parts.first
     }
 
     private func name(_ part: Daypart) -> String {
@@ -106,38 +116,84 @@ struct ReportView: View {
         }
     }
 
-    @ViewBuilder
-    private func band(_ part: Daypart, all: [Daypart], values: [ReadingValue], height: CGFloat) -> some View {
-        if let mean = Insights.average(values, part) {
-            VStack(alignment: .leading, spacing: 6) {
-                head(part, mean, values: values)
-                if !isLocked { strokes(part, all: all, values: values, height: height) }
+    /// Je Tageszeit ein Feld mit ihrem Mittel, höchstens zwei nebeneinander; größte Schrift: untereinander. Alle Mittel bleiben sichtbar.
+    private func switcher(_ chosen: Daypart, all: [Daypart], values: [ReadingValue]) -> some View {
+        let perRow = dynamicTypeSize.isAccessibilitySize ? 1 : 2
+        return VStack(spacing: 4) {
+            ForEach(Array(stride(from: 0, to: all.count, by: perRow)), id: \.self) { start in
+                HStack(spacing: 4) {
+                    ForEach(Array(all[start..<min(start + perRow, all.count)]), id: \.self) { part in
+                        if let mean = Insights.average(values, part) {
+                            field(part, mean, isOn: part == chosen, isAlone: all.count == 1, values: values)
+                        }
+                    }
+                }
             }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("\(name(part)). \(Spoken.mean(mean, target: target))")
-            .accessibilityValue(details(part, mean, values: values, isSpoken: true))
+        }
+        .padding(all.count == 1 ? 0 : 4)
+        .background(all.count == 1 ? Color.clear : Praxis.soft, in: RoundedRectangle(cornerRadius: 18))
+    }
+
+    /// Gibt es nur eine Tageszeit, ist nichts umzuschalten: Das Mittel steht ohne Feld da.
+    @ViewBuilder
+    private func field(_ part: Daypart, _ mean: Average, isOn: Bool, isAlone: Bool, values: [ReadingValue]) -> some View {
+        let label = "\(name(part)). \(Spoken.mean(mean, target: target))"
+        let value = details(part, mean, values: values, isSpoken: true)
+        if isAlone {
+            fieldLabel(part, mean, isOn: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(label)
+                .accessibilityValue(value)
+        } else {
+            Button { wanted = part } label: {
+                fieldLabel(part, mean, isOn: isOn)
+                    .padding(12)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(isOn ? Praxis.chosen : Color.clear, in: RoundedRectangle(cornerRadius: 14))
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(label)
+            .accessibilityValue(value)
+            .accessibilityAddTraits(isOn ? .isSelected : [])
+            .accessibilityIdentifier("report.part.\(part.rawValue)")
         }
     }
 
-    /// Links Name und Mittel, rechts die Zählung. Größte Schrift: untereinander.
-    @ViewBuilder
-    private func head(_ part: Daypart, _ mean: Average, values: [ReadingValue]) -> some View {
+    private func fieldLabel(_ part: Daypart, _ mean: Average, isOn: Bool) -> some View {
         let isLarge = dynamicTypeSize.isAccessibilitySize
-        let text = Text(details(part, mean, values: values, isSpoken: false)).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.ink)
-            .fixedSize(horizontal: false, vertical: true)
-        let layout = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(alignment: .bottom, spacing: 10))
-        layout {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(spacing: 7) {
-                    Capsule().fill(part.color).frame(width: mark * 0.375, height: mark)
-                    Text(name(part) + ", mmHg").font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                InkNumber(mean.shown(target), size: isLarge ? 84 : 48, check: target?.check(mean) ?? TargetCheck())
+        let shown = mean.shown(target)
+        return VStack(alignment: .leading, spacing: 11) {
+            HStack(spacing: 7) {
+                Capsule().fill(part.color).frame(width: mark * 0.375, height: mark)
+                Text(name(part)).font(Praxis.text(15, isOn ? .semibold : .regular, relativeTo: .footnote)).foregroundStyle(Praxis.ink)
+                    .lineLimit(isLarge ? nil : 1).minimumScaleFactor(0.7)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .layoutPriority(isLarge ? 0 : 1)
-            if !isLarge { Spacer(minLength: 0) }
-            text.multilineTextAlignment(isLarge ? .leading : .trailing)
+            // 128 Punkte hat ein halbes Feld auch auf dem schmalsten iPhone.
+            InkNumber(shown, size: InkMetrics.fitting([shown.text], size: isLarge ? 72 : 40, width: isLarge ? 260 : 128),
+                      check: target?.check(mean) ?? TargetCheck())
+        }
+    }
+
+    /// Das Diagramm der gewählten Tageszeit, darüber die Zählung und die Einheit.
+    @ViewBuilder
+    private func band(_ part: Daypart, all: [Daypart], values: [ReadingValue], height: CGFloat) -> some View {
+        if let mean = Insights.average(values, part) {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    Text(details(part, mean, values: values, isSpoken: false))
+                        .foregroundStyle(Praxis.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                    Text(verbatim: "mmHg").foregroundStyle(Praxis.mute).fixedSize()
+                }
+                .font(Praxis.text(15, relativeTo: .footnote))
+                if !isLocked { strokes(part, all: all, values: values, height: height) }
+            }
+            // Dasselbe sagt VoiceOver schon am Umschalter.
+            .accessibilityHidden(true)
         }
     }
 
@@ -149,7 +205,7 @@ struct ReportView: View {
             found.append(TN("count.readings", mean.count))
             if mean.pulse > 0 { found.append(T("today.pulse", mean.pulse)) }
         }
-        return isSpoken ? found.joined(separator: ", ").replacingOccurrences(of: "\n", with: " ") : found.joined(separator: "\n")
+        return found.joined(separator: ", ").replacingOccurrences(of: "\n", with: " ")
     }
 
     private func strokes(_ part: Daypart, all: [Daypart], values: [ReadingValue], height: CGFloat) -> some View {
@@ -160,18 +216,7 @@ struct ReportView: View {
         let goal = target
         return PartBand(means: own, first: days.first, part: part,
                         layout: { BandLayout(everything, target: goal, count: days.count, width: $0, height: height) },
-                        height: height, target: target, showsDates: part == all.last)
-    }
-
-    /// „Nicht im Ziel: oben ab 135 oder unten ab 85“, nur wenn ein solcher Strich im Bild ist.
-    @ViewBuilder
-    private func key(_ values: [ReadingValue], _ shown: [Daypart]) -> some View {
-        if let target, shown.contains(where: { misses($0, values, target) }) { OverKey(target: target) }
-    }
-
-    private func misses(_ part: Daypart, _ values: [ReadingValue], _ target: TargetRange) -> Bool {
-        let found = Insights.daysInTarget(values, part, target: target)
-        return found.hits < found.days
+                        height: height, target: target)
     }
 
     // MARK: Vergleich und Premium

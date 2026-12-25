@@ -11,10 +11,6 @@ struct CompareLayout: Equatable {
     /// Oberkante der Zeichnung liegt so weit über dem höchsten Wert.
     let lead: CGFloat
     let height: CGFloat
-    /// Unterkante der hellen Säulen, für beide Zeiträume gleich.
-    let base: CGFloat
-    /// So weit reichen sie unter den tiefsten Wert.
-    private static let foot: CGFloat = 18
     /// Höhe der Ziffern und der Worte.
     let digit: CGFloat
     let label: CGFloat
@@ -33,17 +29,14 @@ struct CompareLayout: Equatable {
         unit = max(wanted, room / max(distance, 1))
         guard let target else {
             lead = 0
-            base = CGFloat(high - low) * unit + Self.foot
-            height = base
+            height = CGFloat(high - low) * unit
             return
         }
         let isAbove = means.contains { target.check($0).isUpperOver }
         let above = CGFloat(high - Double(target.systolicBelow)) * unit
         lead = max((isAbove ? digit : label) + Self.gap + 2 - above, 0)
         let below = CGFloat(Double(target.diastolicBelow) - low) * unit
-        let line = lead + CGFloat(high - Double(target.diastolicBelow)) * unit
-        base = line + below + Self.foot
-        height = line + max(below + Self.foot, digit + Self.gap)
+        height = lead + CGFloat(high - Double(target.diastolicBelow)) * unit + max(below, digit + Self.gap)
     }
 
     func y(_ value: Double) -> CGFloat { lead + CGFloat(top - value) * unit }
@@ -135,7 +128,7 @@ struct CompareFigure: View {
     }
 
     private func drawing(_ mean: Average, index: Int, plan: CompareLayout, size: CGFloat, width: CGFloat, showsGoal: Bool) -> some View {
-        let span = BarSpan(mean, width: bar, target: comparison.target, y: plan.y).standing(on: plan.base)
+        let span = BarSpan(mean, width: bar, target: comparison.target, y: plan.y)
         let shown = mean.shown(comparison.target)
         let goals = comparison.target.map { [$0.systolicBelow, $0.diastolicBelow] } ?? []
         let x = bar + 16

@@ -35,11 +35,12 @@ private struct FigurePiece {
     /// Von hinten nach vorn: Boden, Möbel, hinteres Bein, Rumpf, Kopf, Tisch, Arm mit Manschette, Messgerät.
     static let person: [FigurePiece] = [
         line(Praxis.Figure.floor, 2.5, "M 30 252 L 316 252"),
-        line(Praxis.Figure.woodDark, 7, "M 296 150 L 300 247"),
-        line(Praxis.Figure.woodDark, 7, "M 96 196 L 91 247"),
-        line(Praxis.Figure.woodDark, 7, "M 157 197 L 163 247"),
-        line(Praxis.Figure.wood, 8, "M 80 96 C 78 126 79 160 84 194"),
-        line(Praxis.Figure.wood, 9, "M 84 196 L 166 196"),
+        line(Praxis.Figure.chairDark, 7, "M 92 196 L 88 247"),
+        line(Praxis.Figure.chairDark, 7, "M 146 197 L 150 247"),
+        line(Praxis.Figure.chair, 8, "M 80 96 C 78 126 79 160 84 194"),
+        line(Praxis.Figure.chair, 9, "M 84 196 L 156 196"),
+        line(Praxis.Figure.wood, 7, "M 174 150 L 174 248"),
+        line(Praxis.Figure.wood, 7, "M 306 150 L 306 248"),
         line(Praxis.Figure.trousersDark, 23, "M 136 180 L 202 180 C 213 180 218 186 219 195 L 225 232"),
         fill(Praxis.Figure.shoeDark, "M 213 236 L 237 236 C 247 238 256 241 257 251 L 213 251 Z"),
         fill(Praxis.Figure.hairDark, "M 101 44 C 97 60 98 72 104 79 C 111 83 121 82 126 77 L 126 44 Z"),

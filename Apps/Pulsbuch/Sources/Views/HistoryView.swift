@@ -135,7 +135,7 @@ struct HistoryView: View {
         head(shown, isLarge: isLarge)
         ForEach(days) { item in
             Button { opened = OpenDay(day: item.day) } label: {
-                HistoryRow(item: item, scale: scale, target: target, isFiltered: isFiltered, isLarge: isLarge, showsDate: period != .week)
+                HistoryRow(item: item, scale: scale, target: target, isFiltered: isFiltered, isLarge: isLarge)
             }
             .buttonStyle(.plain)
             .accessibilityHint(T("history.open"))
@@ -167,8 +167,6 @@ struct HistoryView: View {
         }
         .padding(.top, 18)
         .padding(.bottom, 16)
-        // Eine Linie trennt das Mittel von den Tagen; zwischen den Tagen trennt nur Luft.
-        .overlay(alignment: .bottom) { if !isLarge { Rectangle().fill(Praxis.line).frame(height: 1) } }
     }
 
     private var headName: some View {
@@ -236,8 +234,6 @@ struct HistoryDay: Identifiable {
 struct HistoryScale: Equatable {
     let unit: CGFloat
     let height: CGFloat
-    /// So weit reicht die Säule des unteren Werts unter den Strich.
-    static let foot: CGFloat = 12
 
     init(_ days: [HistoryDay], isLarge: Bool, target: TargetRange? = nil) {
         let means = days.flatMap { day in day.parts.compactMap { Insights.average($0.readings) } }
@@ -245,7 +241,7 @@ struct HistoryScale: Equatable {
         let spans = means.map { mean in mean.exactSystolic - min(mean.exactDiastolic, target.map { Double($0.diastolicBelow) } ?? mean.exactDiastolic) }
         let longest = CGFloat(max(spans.max() ?? 50, 1))
         // Liegen die Werte weit auseinander, wird der Maßstab kleiner, damit die Zeilen gleich hoch bleiben.
-        unit = min(isLarge ? 1.5 : 0.72, (isLarge ? 96 : 42) / longest)
+        unit = min(isLarge ? 1.5 : 0.82, (isLarge ? 96 : 48) / longest)
         height = longest * unit
     }
 
@@ -263,15 +259,13 @@ private struct HistoryRow: View {
     /// Bei einem Filter heißt ein leerer Platz nicht „keine Messung“, er bleibt leer.
     let isFiltered: Bool
     let isLarge: Bool
-    /// In den letzten sieben Tagen genügt der Wochentag.
-    let showsDate: Bool
 
     private var isToday: Bool { Calendar.current.isDate(item.day, inSameDayAs: AppClock.now) }
     private var strokeWidth: CGFloat { isLarge ? 34 : 12 }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if isLarge { Rectangle().fill(Praxis.line).frame(height: 1) }
+            Rectangle().fill(Praxis.line).frame(height: 1)
             Group {
                 if isLarge {
                     VStack(alignment: .leading, spacing: 14) {
@@ -290,6 +284,7 @@ private struct HistoryRow: View {
                         }
                         others.padding(.leading, Self.dayWidth)
                     }
+                    .padding(.vertical, 4)
                 }
             }
         }
@@ -302,10 +297,8 @@ private struct HistoryRow: View {
             Text(isToday ? T("tab.today") : item.day.weekdayShort)
                 .font(Praxis.text(17, .semibold)).foregroundStyle(Praxis.ink)
                 .lineLimit(1).minimumScaleFactor(0.6)
-            if showsDate || isLarge {
-                Text(item.day.dayMonth()).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
-                    .lineLimit(1).minimumScaleFactor(0.7)
-            }
+            Text(item.day.dayMonth()).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
+                .lineLimit(1).minimumScaleFactor(0.7)
         }
         .padding(.trailing, 6)
     }
@@ -333,7 +326,7 @@ private struct HistoryRow: View {
                 gap(part)
             }
         }
-        .frame(maxWidth: .infinity, minHeight: isLarge ? 0 : 62, alignment: .leading)
+        .frame(maxWidth: .infinity, minHeight: isLarge ? 0 : 52, alignment: .leading)
     }
 
     /// Noch offen: leerer Umriss. Ausgelassen: kurzer Strich.
@@ -354,10 +347,9 @@ private struct HistoryRow: View {
 
     private func figure(_ part: Daypart, _ mean: Average) -> some View {
         let shown = mean.shown(target)
-        let plain = scale.span(mean, width: isLarge ? 14 : 8, target: target)
         return HStack(spacing: 9) {
-            StrokeBar(span: plain.standing(on: plain.top + plain.length + HistoryScale.foot), part: part)
-                .frame(width: strokeWidth, height: scale.height + HistoryScale.foot)
+            StrokeBar(span: scale.span(mean, width: isLarge ? 14 : 8, target: target), part: part)
+                .frame(width: strokeWidth, height: scale.height)
             InkNumber(shown, size: InkMetrics.fitting([shown.text], size: isLarge ? 46 : 25, width: isLarge ? 220 : 90),
                       check: target?.check(mean) ?? TargetCheck())
         }

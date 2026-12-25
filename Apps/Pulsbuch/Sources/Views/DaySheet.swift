@@ -144,9 +144,14 @@ struct DaySheet: View {
     }
 
     private func figures(_ columns: [Column], scale: Scale, width: CGFloat) -> some View {
-        HStack(alignment: .top, spacing: 0) {
+        let digit = InkMetrics("0", size: numberSize).height
+        let places = columns.map { Self.places(span($0.value, scale), digit: digit, height: scale.height) }
+        // Eine Zahl über der oberen oder unter der unteren Ziel-Linie braucht am Rand etwas mehr Platz.
+        let lead = max(-(places.map { $0.upper }.min() ?? 0), 0)
+        let tail = max((places.map { $0.lower }.max() ?? 0) + digit - scale.height, 0)
+        return HStack(alignment: .top, spacing: 0) {
             ForEach(columns) { column in
-                Button { editing = column.reading } label: { figure(column.value, scale: scale) }
+                Button { editing = column.reading } label: { figure(column.value, scale: scale, lead: lead, tail: tail) }
                     .buttonStyle(.plain)
                     .frame(width: width, alignment: .leading)
                     .accessibilityHint(T("history.edit"))
@@ -154,14 +159,17 @@ struct DaySheet: View {
         }
         .background(alignment: .top) {
             ZStack(alignment: .top) {
-                ForEach(scale.goals, id: \.self) { goal in GoalLine().offset(y: scale.y(Double(goal)) - 1) }
+                ForEach(scale.goals, id: \.self) { goal in GoalLine().offset(y: lead + scale.y(Double(goal)) - 1) }
             }
         }
     }
 
-    private func figure(_ item: ReadingValue, scale: Scale) -> some View {
-        let span = BarSpan(systolic: item.systolic, diastolic: item.diastolic, width: 12, target: target, y: scale.y)
-            .standing(on: scale.height + 12)
+    private func span(_ item: ReadingValue, _ scale: Scale) -> BarSpan {
+        BarSpan(systolic: item.systolic, diastolic: item.diastolic, width: 12, target: target, y: scale.y)
+    }
+
+    private func figure(_ item: ReadingValue, scale: Scale, lead: CGFloat, tail: CGFloat) -> some View {
+        let span = self.span(item, scale)
         let places = Self.places(span, digit: InkMetrics("0", size: numberSize).height, height: scale.height)
         let time = item.date.shown(date: .omitted, time: .shortened)
         let pulse = item.hasPulse ? T("today.pulse", item.pulse) : ""
@@ -172,7 +180,8 @@ struct DaySheet: View {
                 number(item.diastolic, isOver: span.check.isLowerOver).offset(x: 17, y: places.lower)
             }
             .frame(height: scale.height, alignment: .topLeading)
-            .padding(.bottom, 20)
+            .padding(.top, lead)
+            .padding(.bottom, tail + 10)
             Text(time).font(Praxis.text(17)).foregroundStyle(Praxis.ink)
             Text(pulse).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
         }
@@ -195,13 +204,28 @@ struct DaySheet: View {
 
     private var numberSize: CGFloat { isLarge ? 40 : 24 }
 
-    /// Der obere Wert steht am oberen Ende des Strichs, der untere am unteren. Bei kurzen Strichen rücken sie auseinander.
+    /// Der obere Wert steht am oberen Ende des Strichs, der untere am unteren. Bei kurzen Strichen rücken sie auseinander. Keine Zahl sitzt
+    /// auf einer Ziel-Linie: Was im Ziel ist, steht ganz darunter, was nicht, ganz darüber.
     static func places(_ span: BarSpan, digit: CGFloat, height: CGFloat) -> (upper: CGFloat, lower: CGFloat) {
+        if let upperLine = span.upperLine, let lowerLine = span.lowerLine {
+            let upper = clear(span.top, of: upperLine, isOver: span.check.isUpperOver, digit: digit)
+            let lower = clear(span.top + span.height - digit, of: lowerLine, isOver: span.check.isLowerOver, digit: digit)
+            // Nur bei sehr eng gesetzten Zielen ist dafür kein Platz; dann gelten die Enden des Strichs.
+            if lower - upper >= digit + 8 { return (upper, lower) }
+        }
         let upper = span.top
         let lower = max(span.top + span.height - digit, upper + digit + 8)
         let excess = max(lower + digit - height, 0)
         return (upper - excess, lower - excess)
     }
+
+    /// Oberkante einer Zahl, die auf ihrer Seite der Linie bleibt.
+    private static func clear(_ place: CGFloat, of line: CGFloat, isOver: Bool, digit: CGFloat) -> CGFloat {
+        isOver ? min(place, line - lineGap - digit) : max(place, line + lineGap)
+    }
+
+    /// Luft zwischen Zahl und Ziel-Linie.
+    static let lineGap: CGFloat = 5
 
     // MARK: Mittel
 

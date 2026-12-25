@@ -561,46 +561,43 @@ final class PulsbuchTests: XCTestCase {
         XCTAssertEqual(span(200, 120, nil).pieces.count, 1)
     }
 
-    /// Auf der Säule des unteren Werts: Beide Werte enden genau an ihrem Platz. Zu hoch heißt oben wie unten: Himbeere von der Linie bis zum
-    /// Wert, über der Linie. Im Ziel heißt: Strich und Säule enden unter ihrer Linie, ohne Himbeere.
-    func testBarSpanStandsOnLowerValue() {
+    /// Der Strich zeigt nur die Strecke vom oberen bis zum unteren Wert. Darunter steht nichts, höchstens das Stück bis zur unteren Ziel-Linie.
+    func testBarSpanEndsAtItsValues() {
         let target = TargetRange(systolicBelow: 135, diastolicBelow: 85)
         func y(_ value: Double) -> CGFloat { CGFloat(160 - value) * 2 }
-        let base = y(50)
         for reading in [(132, 82), (152, 88), (128, 88), (145, 80), (105, 62), (134, 84)] {
             let name = "\(reading.0)/\(reading.1)"
-            let span = BarSpan(systolic: reading.0, diastolic: reading.1, width: 24, target: target, y: y).standing(on: base)
-            let upper = y(Double(reading.0)), lower = y(Double(reading.1))
-            let isUpperOver = reading.0 >= 135, isLowerOver = reading.1 >= 85
-            var expected: [Bool] = [false]
-            if isUpperOver { expected.insert(true, at: 0) }
-            if isLowerOver { expected.append(true) }
-            expected.append(false)
-            XCTAssertEqual(span.pieces.map(\.isOver), expected, name)
-            XCTAssertEqual(span.pieces.map(\.isColumn).filter { $0 }.count, 1, name)
-            XCTAssertEqual(span.pieces.last?.isColumn, true, name)
-            XCTAssertEqual(span.top, upper, accuracy: 0.01, name)
-            XCTAssertEqual(span.top + span.length, base, accuracy: 0.01, name)
-            // Die Säule beginnt genau beim unteren Wert.
-            XCTAssertEqual(span.column(x: 0)?.boundingBoxOfPath.minY ?? 0, lower, accuracy: 0.01, name)
-            let over = span.outlines(x: 0).filter(\.isOver).map { $0.path.boundingBoxOfPath }
-            XCTAssertEqual(over.count, expected.filter { $0 }.count, name)
-            if isUpperOver, let box = over.first {
-                XCTAssertEqual(box.minY, upper, accuracy: 0.05, name)
-                XCTAssertEqual(box.maxY, y(135), accuracy: 0.05, name)
-            }
-            if isLowerOver, let box = over.last {
-                XCTAssertEqual(box.minY, lower, accuracy: 0.05, name)
-                XCTAssertEqual(box.maxY, y(85), accuracy: 0.05, name)
-            } else {
-                XCTAssertGreaterThan(lower, y(85), "\(name): die Kuppe liegt unter der Linie")
-            }
+            let span = BarSpan(systolic: reading.0, diastolic: reading.1, width: 24, target: target, y: y)
+            let boxes = span.outlines(x: 0).map { $0.path.boundingBoxOfPath }
+            XCTAssertEqual(boxes.map(\.minY).min() ?? 0, y(Double(reading.0)), accuracy: 0.05, name)
+            XCTAssertEqual(boxes.map(\.maxY).max() ?? 0, y(Double(min(reading.1, 85))), accuracy: 0.05, name)
+            XCTAssertEqual(span.pieces.filter(\.isOver).count, (reading.0 >= 135 ? 1 : 0) + (reading.1 >= 85 ? 1 : 0), name)
         }
-        // Genau auf der Grenze bleibt ein schmales Stück über der Linie zu sehen.
-        let edge = BarSpan(systolic: 130, diastolic: 85, width: 24, target: target, y: y).standing(on: base)
-        let box = edge.outlines(x: 0).first(where: \.isOver)?.path.boundingBoxOfPath ?? .zero
-        XCTAssertEqual(box.maxY, y(85), accuracy: 0.05)
-        XCTAssertEqual(box.height, BarSpan.least, accuracy: 0.05)
+    }
+
+    /// Der Bericht zeigt ein Diagramm. Ohne Wahl ist es die erste gemessene Tageszeit, und eine Wahl ohne Messungen führt nie ins Leere.
+    @MainActor
+    func testReportSwitch() {
+        let both = ReportView.parts([r(14, 19, 128, 79), r(14, 7, 131, 82)])
+        XCTAssertEqual(both, [.morning, .evening])
+        XCTAssertEqual(ReportView.chosen(nil, in: both), .morning)
+        XCTAssertEqual(ReportView.chosen(.evening, in: both), .evening)
+        XCTAssertEqual(ReportView.chosen(.night, in: both), .morning)
+        XCTAssertEqual(ReportView.chosen(.morning, in: ReportView.parts([r(14, 19, 128, 79)])), .evening)
+        XCTAssertNil(ReportView.chosen(.morning, in: ReportView.parts([])))
+        XCTAssertEqual(ReportView.parts([r(14, 13, 128, 79), r(14, 2, 128, 79), r(14, 7, 131, 82)]), [.morning, .daytime, .night], "Keine Tageszeit fällt weg")
+    }
+
+    /// Ein ganz offener Tag ist ein Feld, kein Paar. Sobald ein Platz gemessen oder vorbei ist, hat jede Tageszeit wieder ihr Zeichen.
+    @MainActor
+    func testOpenDayIsOneField() {
+        let now = date(8, 20)
+        let week = Insights.firstWeek(now: now)
+        XCTAssertEqual(week.count, 7)
+        for day in week.dropFirst() { XCTAssertTrue(WeekStrokes.isOpenDay(day, now: now)) }
+        let measured = WeekColumn(day: date(9, 0), readings: [r(9, 7, 130, 80)])
+        XCTAssertFalse(WeekStrokes.isOpenDay(measured, now: now))
+        XCTAssertFalse(WeekStrokes.isOpenDay(WeekColumn(day: date(7, 0), readings: []), now: now), "Vorbei ist nicht offen")
     }
 
     /// Eine Regel überall: Was nicht mitgezählt wird, hat ein Ende in Himbeere, und umgekehrt. In Woche, Tag, Bericht und PDF.
@@ -671,6 +668,31 @@ final class PulsbuchTests: XCTestCase {
         let short = DaySheet.places(BarSpan(top: 150, bottom: 162, width: 12), digit: 18, height: 168)
         XCTAssertGreaterThanOrEqual(short.lower - short.upper, 26)
         XCTAssertLessThanOrEqual(short.lower + 18, 168)
+    }
+
+    /// Im Tagesblatt sitzt keine Zahl auf einer Ziel-Linie: im Ziel steht sie ganz darunter, sonst ganz darüber.
+    @MainActor
+    func testDayNumbersKeepOffGoalLines() {
+        let target = TargetRange(systolicBelow: 135, diastolicBelow: 85)
+        for reading in [(131, 83), (129, 81), (137, 86), (140, 88), (134, 84), (135, 85), (118, 70), (160, 100)] {
+            let name = "\(reading.0)/\(reading.1)"
+            for digit in [CGFloat(18), 29] {
+                let span = BarSpan(systolic: reading.0, diastolic: reading.1, width: 12, target: target) { CGFloat(140 - $0) * 3 }
+                let places = DaySheet.places(span, digit: digit, height: 168)
+                for (top, line, isOver) in [(places.upper, CGFloat(15), reading.0 >= 135), (places.lower, CGFloat(165), reading.1 >= 85)] {
+                    if isOver {
+                        XCTAssertLessThanOrEqual(top + digit, line - DaySheet.lineGap + 0.01, name)
+                    } else {
+                        XCTAssertGreaterThanOrEqual(top, line + DaySheet.lineGap - 0.01, name)
+                    }
+                }
+                XCTAssertGreaterThanOrEqual(places.lower - places.upper, digit + 8, name)
+            }
+        }
+        // Ziele dicht beieinander: Die Zahlen berühren sich trotzdem nie.
+        let narrow = TargetRange(systolicBelow: 100, diastolicBelow: 90)
+        let tight = DaySheet.places(BarSpan(systolic: 98, diastolic: 92, width: 12, target: narrow) { CGFloat(110 - $0) * 2 }, digit: 18, height: 168)
+        XCTAssertGreaterThanOrEqual(tight.lower - tight.upper, 26)
     }
 
     /// Der Satz zur Messwoche nennt nur dann eine Lücke, wenn genau eine Messung fehlt.

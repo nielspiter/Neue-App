@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// Begrüßung: ein Messgerät, dessen zwei Zahlen zum Strich werden. Darunter in zwei Sätzen, was die App tut und was nicht.
+/// Begrüßung: ein Messgerät, dessen zwei Zahlen zum Strich werden. An seinen Enden stehen dieselben Zahlen: So liest man ihn überall. Darunter in zwei Sätzen, was die App tut und was nicht.
 struct WelcomeHero: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var progress: CGFloat = 0
@@ -30,7 +30,7 @@ struct WelcomeHero: View {
     }
 }
 
-/// Gezeichnetes Blutdruck-Messgerät mit 132 zu 84, daneben derselbe Wert als Strich.
+/// Gezeichnetes Blutdruck-Messgerät mit 132 zu 84, daneben derselbe Wert als Strich mit beiden Zahlen.
 private struct DeviceDrawing: View, Animatable {
     /// 0 bis 1: erst laufen die Linien vom Gerät zum Strich, dann wächst er.
     var progress: CGFloat
@@ -108,14 +108,28 @@ private struct DeviceDrawing: View, Animatable {
         guard grown > 0 else { return }
         let bar = CGRect(x: x, y: upper, width: 24, height: max((lower - upper) * grown, 24))
         context.fill(Path(roundedRect: bar, cornerRadius: 12), with: .color(Praxis.data))
-        name(T("value.top"), at: CGPoint(x: x + 34, y: upper), anchor: .topLeading, in: context)
-        name(T("value.bottom"), at: CGPoint(x: x + 34, y: lower), anchor: .bottomLeading, in: context)
+        // Dieselben zwei Zahlen wie auf dem Gerät, jede genau an ihrem Ende des Strichs, der Name zur Mitte hin.
+        let height = InkMetrics("0", size: Self.number).height
+        number("132", at: CGPoint(x: x + 34, y: upper + height), in: context)
+        number("84", at: CGPoint(x: x + 34, y: lower), in: context)
+        name(T("value.top"), at: CGPoint(x: x + 34, y: upper + height + 6), anchor: .topLeading, in: context)
+        name(T("value.bottom"), at: CGPoint(x: x + 34, y: lower - height - 6), anchor: .bottomLeading, in: context)
+    }
+
+    /// So groß stehen die zwei Zahlen neben dem Strich.
+    private static let number: CGFloat = 28
+
+    /// `point`: linke Kante auf der Grundlinie.
+    private func number(_ text: String, at point: CGPoint, in context: GraphicsContext) {
+        let word = context.resolve(Text(verbatim: text).font(.system(size: Self.number)).foregroundColor(Praxis.ink))
+        let room = CGSize(width: 200, height: 100)
+        context.draw(word, at: CGPoint(x: point.x, y: point.y - word.firstBaseline(in: room)), anchor: .topLeading)
     }
 
     private func name(_ text: String, at point: CGPoint, anchor: UnitPoint, in context: GraphicsContext) {
         // Rechts bleiben etwa 60 Punkte; längere Wörter werden kleiner.
         let size = min(17, 17 * 64 / max(Praxis.width(text, 17), 1))
-        context.draw(Text(verbatim: text).font(.system(size: size)).foregroundColor(Praxis.ink), at: point, anchor: anchor)
+        context.draw(Text(verbatim: text).font(.system(size: size)).foregroundColor(Praxis.mute), at: point, anchor: anchor)
     }
 
     // MARK: Ziffern der Anzeige

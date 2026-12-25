@@ -148,20 +148,18 @@ struct TodayView: View {
         }
     }
 
-    /// Größte Schrift: dieselbe Reihenfolge, die Zahlen untereinander neben ihrem Strich mit beiden Grenzen, danach jede Angabe in ihrer Zeile.
+    /// Größte Schrift: dieselbe Reihenfolge, erst wann gemessen wurde, dann die Zahlen untereinander neben ihrem Strich mit beiden Grenzen, danach jede Angabe in ihrer Zeile.
     private func large(_ sitting: Insights.Sitting, now: Date) -> some View {
         let details = Self.details(sitting)
         return VStack(alignment: .leading, spacing: 10) {
             if let target { GoalSentence(isUnder: target.check(sitting.mean).isUnder, base: 22) }
+            when(sitting, now: now)
             LargeMeasure(mean: sitting.mean, part: sitting.part, target: target, progress: grown)
                 .accessibilityIdentifier("today.value")
-            VStack(alignment: .leading, spacing: 3) {
-                when(sitting, now: now)
-                if !details.isEmpty {
-                    Text(details.joined(separator: "\n"))
-                        .font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+            if !details.isEmpty {
+                Text(details.joined(separator: "\n"))
+                    .font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .padding(.top, 16)
@@ -183,7 +181,7 @@ struct TodayView: View {
             .accessibilityIdentifier("today.caption")
     }
 
-    /// Größte Schrift: „Morgens“, darunter jede Angabe in ihrer Zeile.
+    /// Größte Schrift: „Morgens“ in einer eigenen Zeile über den Zahlen.
     private func when(_ sitting: Insights.Sitting, now: Date) -> some View {
         Text(Self.when(sitting, now: now)).font(Praxis.text(17, .semibold)).foregroundStyle(Praxis.ink)
             .fixedSize(horizontal: false, vertical: true)
@@ -275,13 +273,14 @@ struct TodayView: View {
         return hasOnlyOther ? nil : running
     }
 
-    /// Beide Ziele laufen als Linien durch. Darunter dasselbe in Klartext.
+    /// Beide Ziele laufen als Linien durch und stehen mit ihrer Zahl am Rand, der Wert über jedem früheren Tag, der sie verfehlt.
+    /// Darunter dasselbe in Klartext.
     private func sevenDays(_ columns: [WeekColumn], now: Date, height: CGFloat) -> some View {
         let mornings = columns.filter { Insights.average($0.readings, .morning) != nil }.count
         let evenings = columns.filter { Insights.average($0.readings, .evening) != nil }.count
         return VStack(alignment: .leading, spacing: 0) {
             weekHead(columns).padding(.bottom, 4)
-            WeekStrokes(days: columns, height: height, target: target, now: now)
+            WeekStrokes(days: columns, height: height, target: target, showsValues: true, now: now)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(T("week.spoken", mornings, evenings))
             WeekSentences(days: columns, target: target).padding(.top, 8)

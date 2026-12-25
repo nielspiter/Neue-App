@@ -192,10 +192,8 @@ struct WeekRing: View, Animatable {
 
     /// Seitenlänge, für die alle Maße gelten.
     static let base: CGFloat = 388
-    private static let inner: CGFloat = 98
+    private static let inner: CGFloat = 88
     private static let disc: CGFloat = 76
-    /// Hier stehen die Säulen der unteren Werte, knapp außerhalb der Mitte.
-    private static let foot: CGFloat = 79
     /// Wird der Kreis kleiner, bleiben die Namen der Tage lesbar; die Striche rücken dafür nach innen.
     private var nameSize: CGFloat { 15 * Self.base / max(side, 1) }
     private var names: CGFloat { Self.base / 2 - nameSize * 0.62 }
@@ -295,9 +293,7 @@ struct WeekRing: View, Animatable {
         guard grown > 0 else { return }
         var span = BarSpan(mean, width: bar, target: target) { -radius($0) }
         span.minimum = 6
-        span = span.standing(on: -Self.foot)
         guard grown < 1 else { return turned.fillStroke(span, x: -bar / 2, part: slot.part) }
-        if let column = span.column(x: -bar / 2) { turned.fill(Path(column), with: .color(slot.part.soft)) }
         let length = max(span.height * grown, bar)
         let rect = CGRect(x: -bar / 2, y: span.top + span.height - length, width: bar, height: length)
         turned.fill(Path(roundedRect: rect, cornerRadius: bar / 2), with: .color(slot.part.color))

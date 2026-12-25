@@ -198,7 +198,7 @@
 "q.times.sub" = "TensiNote herinnert u op het gekozen tijdstip. U kunt dit altijd wijzigen.";
 "q.times.title" = "Wanneer meet u?";
 "q.welcome.foot" = "Geen account. Uw waarden staan op uw iPhone.";
-"q.welcome.sub" = "Uw meter meet, u voert de getallen in. TensiNote maakt er het rapport voor uw arts van.";
+"q.welcome.sub" = "U voert de getallen van uw meter in. TensiNote toont ze als een streep en als rapport voor uw arts.";
 "q.welcome.title" = "Uw dagboek voor de bloeddruk";
 "reminder.evening" = "Tijd voor de avondmeting.";
 "reminder.morning" = "Tijd voor de ochtendmeting.";

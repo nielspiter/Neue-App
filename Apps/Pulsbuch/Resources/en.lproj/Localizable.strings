@@ -198,7 +198,7 @@
 "q.times.sub" = "TensiNote reminds you at the chosen time. You can change it at any time.";
 "q.times.title" = "When do you measure?";
 "q.welcome.foot" = "No account. Your readings are kept on your iPhone.";
-"q.welcome.sub" = "Your monitor measures, you enter the numbers. TensiNote turns them into a report for your doctor.";
+"q.welcome.sub" = "You enter the numbers from your monitor. TensiNote shows them as a bar and as a report for your doctor.";
 "q.welcome.title" = "Your blood pressure log";
 "reminder.evening" = "Time for your evening reading.";
 "reminder.morning" = "Time for your morning reading.";

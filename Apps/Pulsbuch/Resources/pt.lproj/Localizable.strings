@@ -198,7 +198,7 @@
 "q.times.sub" = "O TensiNote envia um lembrete à hora escolhida. Pode alterar isto a qualquer momento.";
 "q.times.title" = "Quando mede?";
 "q.welcome.foot" = "Sem conta. Os seus valores estão no seu iPhone.";
-"q.welcome.sub" = "O seu aparelho mede, o utilizador regista os números. O TensiNote transforma-os no relatório para o médico.";
+"q.welcome.sub" = "O utilizador regista os números do seu aparelho. O TensiNote mostra-os como uma barra e no relatório para o médico.";
 "q.welcome.title" = "O seu diário da tensão arterial";
 "reminder.evening" = "Está na hora da medição da noite.";
 "reminder.morning" = "Está na hora da medição da manhã.";

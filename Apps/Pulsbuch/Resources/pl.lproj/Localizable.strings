@@ -198,7 +198,7 @@
 "q.times.sub" = "TensiNote przypomni o wybranej porze. Można to zmienić w każdej chwili.";
 "q.times.title" = "O jakiej porze mierzyć ciśnienie?";
 "q.welcome.foot" = "Bez konta. Wyniki znajdują się na iPhonie.";
-"q.welcome.sub" = "Ciśnieniomierz mierzy, liczby wystarczy wpisać. TensiNote przygotuje z nich raport dla lekarza.";
+"q.welcome.sub" = "Liczby z ciśnieniomierza wystarczy wpisać. TensiNote pokaże je jako pasek i w raporcie dla lekarza.";
 "q.welcome.title" = "Dziennik ciśnienia krwi";
 "reminder.evening" = "Czas na pomiar wieczorny.";
 "reminder.morning" = "Czas na pomiar poranny.";
