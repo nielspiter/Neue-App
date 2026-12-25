@@ -31,7 +31,7 @@ struct RootView: View {
     }
 
     var body: some View {
-        // Menü wie im Leitbild (LEITBILD.md): Heute · Gewässer · Beißzeit · Ich; „Fang fotografieren“ steht auf jedem Reiter darüber.
+        // Menü wie im Leitbild (LEITBILD.md): Heute · Gewässer · Beißzeit · Ich; „Fang fotografieren“ steht voll nur auf Heute, sonst als Kamera neben dem Titel.
         FangShell(
             tabs: [
                 ShellTab(id: "today", title: T("tab.today"), systemImage: "fish") {

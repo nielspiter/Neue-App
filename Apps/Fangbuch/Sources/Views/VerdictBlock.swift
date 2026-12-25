@@ -104,6 +104,15 @@ struct VerdictText: Equatable {
         }
     }
 
+    /// Sagt schon der Titel, dass an diesem Tag keine Schonzeit ist? Dann darf die Zeile mit den Daten auf kurzen Seiten entfallen: Das Blatt
+    /// mit der ganzen Regel nennt sie. Gilt die Schonzeit nur in bestimmten Gewässern, bleibt die Zeile immer stehen.
+    var titleNamesNoSeason: Bool {
+        guard season != T("verdict.season.area") else { return false }
+        return ["verdict.above", "verdict.above.guess", "verdict.noSize.short"].contains { key in
+            title == T("verdict.season.today.none", T(key)) || title == T("verdict.season.day.none", T(key))
+        }
+    }
+
     /// Gibt die Tabelle für diesen Tag her, dass keine Schonzeit läuft? Nie, wenn ein Gewässer oder eine Verwechslungsart etwas anderes
     /// sagen könnte, auch nicht, wenn nur örtlich eine Schonzeit läuft.
     static func hasNoSeason(_ outcome: RuleOutcome, date: Date) -> Bool {
@@ -170,6 +179,8 @@ struct VerdictBlock: View {
     let text: VerdictText
     /// Das Schonmaß steht schon am Lineal darüber.
     var hidesSize = false
+    /// Ohne die Daten der Schonzeit, wenn der Titel schon sagt, dass keine ist (Fangkarte).
+    var isBrief = false
     let onOpen: () -> Void
 
     var body: some View {
@@ -200,7 +211,7 @@ struct VerdictBlock: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         if !text.detail.isEmpty, !hidesSize { line(text.detail, 17) }
-        if let season = text.season { line(season, 15) }
+        if let season = text.season, !(isBrief && text.titleNamesNoSeason) { line(season, 15) }
         ForEach(text.notes, id: \.self) { note in line(note, 15) }
         if typeSize.isAccessibilitySize {
             line(text.source, 13, FangStyle.sub).padding(.top, 2)

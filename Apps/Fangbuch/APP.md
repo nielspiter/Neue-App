@@ -13,11 +13,11 @@ Fischereischein bis zum Vereinsangler, der Fänge melden muss.
 | Proxy-ID | `fishing` (`proxy/src/recipes/fishing.ts`) |
 | Abos | `fangbuch.premium.yearly` (Vorschlag 24,99 €, 7 Tage gratis laut `Recipe.swift`), `fangbuch.premium.monthly` (4,99 €); bewusst **kein Wochenabo** |
 | Gratis | 3 Fänge bestimmen; Fangbuch, Rekorde, Köder-Statistik und Fangliste bleiben ohne Abo nutzbar |
-| Aufbau | eigene Leiste (`Views/FangShell.swift`, liegt unter dem Inhalt) mit vier Reitern: Heute · Gewässer · Beißzeit · Ich (Fangbuch und Rekorde unter Ich); auf jedem Reiter darüber der volle Knopf „Fang fotografieren“; vorher Menü klassisch, Fragebogen mit Zähler, Zeilen, Titel mittig, Fragen → Plan → App (Bezahlseite erst nach den Gratis-Fängen, Messlatte A1), eigene Bezahlseite (`Views/FangPaywall.swift`), Analyse mit kreisendem Ring, Rahmen mit Ecken, Fahrplan als Zeitleiste, Karten mit Rand, Knöpfe eckig mit Verlauf, Hintergrund gruppiert, Schrift normal/halbfett |
+| Aufbau | eigene Leiste (`Views/FangShell.swift`, liegt unter dem Inhalt) mit vier Reitern: Heute · Gewässer · Beißzeit · Ich (Fangbuch und Rekorde unter Ich); der volle Knopf „Fang fotografieren“ nur auf Heute, auf den anderen Reitern leise als Kamera neben dem Titel; vorher Menü klassisch, Fragebogen mit Zähler, Zeilen, Titel mittig, Fragen → Plan → App (Bezahlseite erst nach den Gratis-Fängen, Messlatte A1), eigene Bezahlseite (`Views/FangPaywall.swift`), Analyse mit kreisendem Ring, Rahmen mit Ecken, Fahrplan als Zeitleiste, Karten mit Rand, Knöpfe eckig mit Verlauf, Hintergrund gruppiert, Schrift normal/halbfett |
 | Farben | Petrol `#0E9AA7` (Flächen `#0A7F8A`, dunkel `#2CC2CF`), weißer Grund, Rot `#D5302F` nur bei Unterschreitung, Schonzeit und Löschen, immer mit Wort; alle Werte in `Sources/Style/FangStyle.swift` |
 
 ## Eigener Nutzen
-- **Fangkarte mit Lineal:** Fisch hängt am Lineal, Schätzspanne als helles Band, Schonmaß als Linie (rot nur, wenn der Fisch sicher darunter liegt).
+- **Fangkarte mit Lineal:** Länge und Urteil zuerst; Foto groß, Merkmale, Verwechslung und Umgang auf dem Blatt zur Art (`SpeciesSheet`), Verbleib, Gewässer und Köder als eine Zeile mit eigenem Blatt. Fisch hängt am Lineal, Schätzspanne als helles Band, Schonmaß als Linie (rot nur, wenn der Fisch sicher darunter liegt).
   Urteil in Worten, gerechnet auf dem iPhone aus der Tabelle, nie Grün: zuerst die Antwort für den Fangtag („Über dem Schonmaß, heute keine Schonzeit“) oder die Warnung, dann die Schonzeit und
   immer „noch nicht am amtlichen Text bestätigt“, solange der Eintrag unbelegt ist. Liegt eine geschätzte
   Spanne ganz über dem Schonmaß, heißt es „Wohl über dem Schonmaß“ mit „Nur geschätzt, vor dem Mitnehmen nachmessen“. Fälle: über dem Schonmaß, wohl darüber, knapp (nachmessen), bitte nachmessen, untermaßig, Schonzeit, ganzjährig geschont, Art bestätigen, Gewässer prüfen, nicht geprüft.
@@ -32,10 +32,10 @@ Fischereischein bis zum Vereinsangler, der Fänge melden muss.
 - **Rekorde je Art**, alle an einem liegenden Lineal, das beim Rollen oben stehen bleibt; beim neuen Rekord zeigt das Band am Lineal den Zuwachs, **Köder-Statistik** (welcher Köder fängt welche Art).
 - „Am Wasser“: Gewässer und Köder für heute einmal einstellen, jeder Fang übernimmt sie; Saisonziele als Zeitleiste.
 
-- **Motiv „Der Fisch am Lineal“ (`Style/FishPicture.swift`, `FishFigure.swift`, `FishOutlines.swift`, `Views/MeasureTape.swift`):**
-  Am Lineal ist immer die Zeichnung der Art zu sehen, maßstäblich; nur Geschätztes in den Rekorden ist ein Umriss. Das eigene Foto bleibt ein
-  rechteckiges Foto: groß auf der Fangkarte, im Detail und beim Teilen, klein (46 bis 56 pt) neben Art und Tag auf Heute, im Fangbuch und in
-  den Rekorden. Ausgeschnitten wird nichts mehr; früher gespeicherte Ausschnitte bleiben erhalten, werden aber nicht gezeigt. Beißzeit zeigt die Fänge über dem Tag (`SunTimes.swift`).
+- **Motiv „Der Fisch am Lineal“ (`Style/FishPicture.swift`, `FishFigure.swift`, `Views/MeasureTape.swift`):**
+  Am Lineal ist immer die Zeichnung der Art zu sehen, maßstäblich; Geschätztes in den Rekorden und der erste Fisch auf leeren Seiten sind ein grauer Schatten. Das eigene Foto bleibt ein
+  rechteckiges Foto: groß im Detail, auf dem Blatt zur Art und beim Teilen, klein (46 bis 56 pt) neben der Art auf der Fangkarte, auf Heute und in
+  den Rekorden. In Listen steht die Zeichnung. Ausgeschnitten wird nichts mehr; früher gespeicherte Ausschnitte bleiben erhalten, werden aber nicht gezeigt. Beißzeit: je Art eine Zeile über den Tag, ein Punkt je Fang genau auf seiner Uhrzeit (`BiteLanes`, `SunTimes.swift`).
 - **Herkunft der Länge (`LengthLabel` in `Models.swift`):** überall gleich. Selbst gemessen ist eine Zahl und kann Rekord sein, aus dem Foto
   geschätzt ist eine Spanne und nie ein Rekord.
 - **Sichern und ausgeben (`CatchBackup.swift`):** Fangliste je Jahr, Tabelle (CSV) aller Fänge, Sicherungsdatei anlegen und einlesen.

@@ -1,13 +1,11 @@
 import SwiftUI
 import PhotoCore
 
-/// Art bestätigen oder berichtigen: oben auf Wunsch der Vorschlag aus dem Foto, dann die eigenen Zielfische, dann alle Arten.
+/// Art wählen: zuerst die eigenen Zielfische, dann alle Arten. Den Vorschlag aus dem Foto bestätigt `SpeciesSheet`.
 struct SpeciesPicker: View {
     @Environment(\.dismiss) private var dismiss
     @Binding var selection: FishSpecies
     var targets: [FishSpecies] = []
-    /// Name des Vorschlags und was „Art stimmt“ tut; `nil` = nichts zu bestätigen.
-    var suggestion: (name: String, confirm: () -> Void)? = nil
     @State private var search = ""
 
     private var list: [FishSpecies] {
@@ -24,15 +22,6 @@ struct SpeciesPicker: View {
                 .padding(.vertical, 8)
             List {
                 if search.isEmpty {
-                    if let suggestion {
-                        Button(T("result.species.confirm.named", suggestion.name)) {
-                            suggestion.confirm()
-                            dismiss()
-                        }
-                        .buttonStyle(FangPrimaryButtonStyle())
-                        .listRowSeparator(.hidden)
-                        .listRowBackground(FangStyle.paper)
-                    }
                     if !targets.isEmpty {
                         Section(T("profile.section.targets")) {
                             ForEach(targets) { row($0) }

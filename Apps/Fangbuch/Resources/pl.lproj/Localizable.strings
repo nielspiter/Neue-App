@@ -448,7 +448,8 @@
 "bite.best" = "%d z Twoich %d połowów.";
 "bite.honest" = "Policzone z Twoich połowów, to nie prognoza.";
 "bite.hour.unit" = "godz.";
-"bite.legend" = "Każda ryba stoi przy swojej godzinie. Szare tło to noc.";
+"bite.legend" = "Każda kropka to jeden połów.";
+"bite.night.range" = "Szare tło to noc, od %@ do %@.";
 "bite.next" = "Potem %@.";
 "club.delete.ask" = "Usunąć Twoją zasadę: %@?";
 "common.share" = "Udostępnij";
@@ -461,7 +462,7 @@
 "me.records.short" = "Rekordy";
 "measure.less" = "Pół centymetra mniej";
 "measure.more" = "Pół centymetra więcej";
-"records.outline" = "Kontur: nie liczy się jako rekord, bo to szacunek lub gatunek nie jest potwierdzony.";
+"records.outline" = "Szara ryba: nie liczy się jako rekord, bo to szacunek lub gatunek nie jest potwierdzony.";
 "today.empty.body" = "Połóż rybę obok miarki i zrób zdjęcie. Potem będzie wisieć tutaj, tak długa jak na linijce.";
 
 /* Neuaufbau „Der Fisch am Lineal“ */
@@ -534,10 +535,7 @@
 "verdict.noSize" = "Brak wymiaru ochronnego w tabeli";
 "verdict.rule" = "Sprawdź przepis";
 "verdict.size.d" = "Co najmniej %@, %@";
-"result.more" = "Cechy i obchodzenie się";
 "manual.more" = "Data i zdjęcie";
-"sun.rise" = "Wschód słońca";
-"sun.set" = "Zachód słońca";
 "waters.longest" = "Najdłuższa: %@";
 "species.search" = "Szukaj gatunku";
 "scan.short" = "Zrób zdjęcie";

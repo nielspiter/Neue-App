@@ -31,7 +31,9 @@ enum FangStyle {
     static let shade = dynamic(light: 0xF5F6F8, dark: 0x17191D)
     /// Spanne zwischen zwei Längen: geschätzt von bis, oder alter bis neuer Rekord.
     static let band = dynamic(light: 0xE9EEF1, dark: 0x1C2228)
-    /// Teilstriche am Lineal, Umrisse und kleine Silhouetten.
+    /// Schatten eines Fischs: der erste auf leeren Seiten, Geschätztes in den Rekorden.
+    static let shadow = dynamic(light: 0xC6CED6, dark: 0x343B43)
+    /// Teilstriche am Lineal.
     static let tick = dynamic(light: 0x9AA3AD, dark: 0x6D7580)
     /// Knapp, prüfen.
     static let warn = dynamic(light: 0x8A5A00, dark: 0xE0A93B)

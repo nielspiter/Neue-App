@@ -147,7 +147,7 @@ struct RecordShelves: View {
         record.longestMeasured ? .measured(record.longestCm) : record.estimate
     }
 
-    /// Am Lineal liegt die Zeichnung der Art; was nicht als Rekord zählt, ist ein Umriss (reine Logik, getestet).
+    /// Am Lineal liegt die Zeichnung der Art; was nicht als Rekord zählt, ist ein grauer Schatten (reine Logik, getestet).
     nonisolated static func picture(_ record: SpeciesRecord) -> FishPicture {
         record.longestMeasured ? .drawing(.of(record.species)) : .outline(.of(record.species))
     }

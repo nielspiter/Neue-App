@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Ein Fang im Fangbuch: oben das eigene Foto, darunter der Fisch am Lineal mit der Länge, direkt daran, ob sie selbst gemessen ist, und „Nachmessen“. Darunter
+/// Ein Fang im Fangbuch: oben das eigene Foto, darunter der Fisch am Lineal, neben ihm Art, Tag, Länge und „Nachmessen“. Darunter
 /// Urteil, Eintrag und Wetter. Antippen des Urteils öffnet die ganze Regel; schwimmt der Fisch wieder, steht kein Urteil mehr da und die
 /// Regel öffnet sich über eine Zeile unten.
 /// Alles lässt sich nachträglich ändern; Löschen steht allein am Ende.
@@ -10,6 +10,7 @@ import PhotoCore
 struct CatchDetailView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(BadgeStore.self) private var badges
     @Bindable var item: Catch
     @State private var deletion = DeletionRequest()
@@ -184,13 +185,25 @@ struct CatchDetailView: View {
 
     // MARK: Abschnitte
 
-    /// Der Fisch am Lineal mit der großen Zahl, darunter Herkunft, wann und wo. Gibt es ein Foto, öffnet Antippen es ganz.
+    /// Neben dem Fisch ist Platz für Art, Tag und „Nachmessen“; bei großer Schrift und ohne Länge stehen sie darunter.
+    private var standsBeside: Bool { item.lengthCm > 0 && !typeSize.isAccessibilitySize }
+
+    /// Der Fisch am Lineal mit der großen Zahl, daneben Art, wann und wo. Gibt es ein Foto, öffnet Antippen es ganz.
     private var head: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            CatchPicture(item: item, showsMinimum: !item.released)
-            CatchHeadline(item: item, now: FangClock.now, isRecord: CatchInsights.isRecord(item, among: catches))
-                .padding(.horizontal, FangStyle.gutter)
-                .padding(.top, item.lengthCm > 0 ? HangMath.air - HangingScale.foot : HangMath.air)
+        let isRecord = CatchInsights.isRecord(item, among: catches)
+        return VStack(alignment: .leading, spacing: 0) {
+            if standsBeside {
+                CatchPhotoStrip(item: item)
+                HangingCard(picture: .of(item), info: item.shownLength, minSize: item.released ? 0 : item.minSizeCm,
+                            note: item.lengthLabel.word, action: remeasures ? nil : { withAnimation { remeasures = true } }) {
+                    CatchHeadline(item: item, now: FangClock.now, isRecord: isRecord, showsOrigin: false, size: 22)
+                }
+            } else {
+                CatchPicture(item: item, showsMinimum: !item.released)
+                CatchHeadline(item: item, now: FangClock.now, isRecord: isRecord)
+                    .padding(.horizontal, FangStyle.gutter)
+                    .padding(.top, item.lengthCm > 0 ? HangMath.air - HangingScale.foot : HangMath.air)
+            }
         }
         .contentShape(Rectangle())
         .onTapGesture { if item.photo != nil { showsPhoto = true } }
@@ -213,22 +226,25 @@ struct CatchDetailView: View {
     /// Der Weg, die Länge zu ändern; woher sie kommt, steht unter der Zahl. Erst danach stehen Minus und Plus da.
     private var measureBlock: some View {
         VStack(alignment: .leading, spacing: 12) {
-            FangStack(alignment: .center, spacing: 14) {
-                if item.lengthCm <= 0 {
-                    Text(item.photo == nil ? T("manual.length.none") : T("result.length.noReference"))
-                        .font(FangStyle.font(15))
-                        .foregroundStyle(FangStyle.sub)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                if !remeasures {
-                    FangLink(title: T("result.measure.action")) {
-                        withAnimation { remeasures = true }
+            // Neben dem Fisch steht „Nachmessen“ schon an der Zahl.
+            if !standsBeside {
+                FangStack(alignment: .center, spacing: 14) {
+                    if item.lengthCm <= 0 {
+                        Text(item.photo == nil ? T("manual.length.none") : T("result.length.noReference"))
+                            .font(FangStyle.font(15))
+                            .foregroundStyle(FangStyle.sub)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
-                    .fixedSize()
+                    if !remeasures {
+                        FangLink(title: T("result.measure.action")) {
+                            withAnimation { remeasures = true }
+                        }
+                        .fixedSize()
+                    }
+                    Spacer(minLength: 0)
                 }
-                Spacer(minLength: 0)
+                .frame(minHeight: 44)
             }
-            .frame(minHeight: 44)
             if remeasures {
                 if item.lengthMeasured {
                     LengthEntry(value: Binding(get: { item.lengthCm }, set: { _ = item.changeLength(to: $0) }))

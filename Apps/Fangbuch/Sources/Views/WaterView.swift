@@ -306,23 +306,31 @@ struct CatchPicture: View {
     var height: CGFloat = 300
     /// Das Foto auch zeigen, wenn die Länge bekannt ist.
     var showsPhoto = true
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let large = typeSize.isAccessibilitySize
         VStack(spacing: 0) {
-            if showsPhoto || item.lengthCm <= 0, let photo = FangPhoto.image(item.photo) {
-                Color.clear
-                    .frame(height: large ? 156 : 200)
-                    .frame(maxWidth: .infinity)
-                    .overlay { Image(uiImage: photo).resizable().scaledToFill() }
-                    .clipped()
-                    .accessibilityHidden(true)
-            }
+            if showsPhoto || item.lengthCm <= 0 { CatchPhotoStrip(item: item) }
             if item.lengthCm > 0 {
                 HangingHero(picture: .of(item), info: item.shownLength, minSize: showsMinimum ? item.minSizeCm : 0, height: height,
                             numberSize: item.shownLength.span == nil ? 72 : 44)
             }
+        }
+    }
+}
+
+/// Das eigene Foto über die volle Breite, ohne Foto nichts.
+struct CatchPhotoStrip: View {
+    let item: Catch
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        if let photo = FangPhoto.image(item.photo) {
+            Color.clear
+                .frame(height: typeSize.isAccessibilitySize ? 156 : 200)
+                .frame(maxWidth: .infinity)
+                .overlay { Image(uiImage: photo).resizable().scaledToFill() }
+                .clipped()
+                .accessibilityHidden(true)
         }
     }
 }
@@ -334,11 +342,15 @@ struct CatchHeadline: View {
     var isRecord = false
     /// „Selbst gemessen“ dazusagen. „Geschätzt“ steht immer da.
     var showsMeasured = true
+    /// Aus, wo die Herkunft der Länge schon an der Zahl steht.
+    var showsOrigin = true
+    /// Schriftgröße der Art.
+    var size: CGFloat = 17
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if item.lengthCm > 0, showsMeasured || item.lengthLabel.origin != .measured {
+            if showsOrigin, item.lengthCm > 0, showsMeasured || item.lengthLabel.origin != .measured {
                 Text(item.lengthLabel.word)
                     .font(FangStyle.font(13))
                     .foregroundStyle(FangStyle.sub)
@@ -346,7 +358,7 @@ struct CatchHeadline: View {
                     .padding(.bottom, 4)
             }
             Text(item.displaySpecies)
-                .font(FangStyle.font(typeSize.isAccessibilitySize ? 20 : 17, .semibold))
+                .font(FangStyle.font(typeSize.isAccessibilitySize ? 20 : size, .semibold))
                 .foregroundStyle(FangStyle.ink)
                 .wholeWords(item.displaySpecies)
                 .fixedSize(horizontal: false, vertical: true)

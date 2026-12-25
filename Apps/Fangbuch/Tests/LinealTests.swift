@@ -25,33 +25,49 @@ final class LinealTests: XCTestCase {
 
     // MARK: Zeichnungen
 
-    /// Jede Art hat eine Silhouette, genau so lang wie das Maß: Maul links, Schwanzende rechts.
-    func testEveryFigureFillsItsLength() throws {
+    /// Jede Zeichnung ist genau so lang wie das Maß: Maul links, Schwanzende rechts. Beide laufen rund aus, statt an der Bildkante
+    /// abgeschnitten zu wirken.
+    func testEveryFigureFillsItsLengthWithoutACut() throws {
         for figure in FishFigure.allCases {
-            let xs = figure.outline.map(\.x), ys = figure.outline.map(\.y)
-            XCTAssertGreaterThan(xs.count, 20, figure.rawValue)
-            XCTAssertEqual(try XCTUnwrap(xs.min()), 0, accuracy: 16, figure.rawValue)
-            XCTAssertEqual(try XCTUnwrap(xs.max()), 1000, accuracy: 16, figure.rawValue)
-            XCTAssertLessThanOrEqual(try XCTUnwrap(ys.max()), figure.ratio * 1000 + 8, figure.rawValue)
-            let box = FishOutline(figure: figure).path(in: CGRect(x: 0, y: 0, width: 300, height: 300 * figure.ratio)).boundingRect
-            XCTAssertEqual(box.width, 300, accuracy: 5, figure.rawValue)
+            let image = try XCTUnwrap(UIImage(named: figure.assetName)?.cgImage, figure.rawValue)
+            let columns = try Self.solidShares(image)
+            let edge = max(image.width / 60, 4)
+            XCTAssertLessThan(columns[0], 0.04, "Maul angeschnitten: \(figure.rawValue)")
+            XCTAssertLessThan(columns[image.width - 1], 0.04, "Schwanz angeschnitten: \(figure.rawValue)")
+            XCTAssertTrue(columns.prefix(edge).contains { $0 > 0.01 }, "links leer: \(figure.rawValue)")
+            XCTAssertTrue(columns.suffix(edge).contains { $0 > 0.01 }, "rechts leer: \(figure.rawValue)")
         }
         XCTAssertEqual(FishFigure.of(.pike), .pike)
         XCTAssertEqual(FishFigure.of(.eel), .eel)
         XCTAssertEqual(ExampleCatch.picture, .drawing(.perch))
     }
 
-    /// Zeichnung und Umriss haben dasselbe Seitenverhältnis, sonst wäre der Fisch am Lineal verzerrt.
-    func testDrawingsMatchTheirOutlines() throws {
-        for figure in FishFigure.allCases {
-            let size = try XCTUnwrap(UIImage(named: figure.assetName), figure.rawValue).size
-            XCTAssertEqual(size.height / size.width, figure.ratio, accuracy: 0.01, figure.rawValue)
+    /// Anteil gut deckender Bildpunkte je Spalte.
+    private static func solidShares(_ image: CGImage) throws -> [Double] {
+        let width = image.width, height = image.height
+        var pixels = [UInt8](repeating: 0, count: width * height * 4)
+        let drawn = pixels.withUnsafeMutableBytes { buffer -> Bool in
+            guard let context = CGContext(data: buffer.baseAddress, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4,
+                                          space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else {
+                return false
+            }
+            context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+            return true
+        }
+        XCTAssertTrue(drawn)
+        return (0..<width).map { x -> Double in
+            var solid = 0
+            for y in 0..<height where pixels[(y * width + x) * 4 + 3] > 127 { solid += 1 }
+            return Double(solid) / Double(height)
         }
     }
 
-    func testOutlineTextIsRead() {
-        XCTAssertEqual(FishFigure.read("34,-4 x 40,1.5 7"), [CGPoint(x: 34, y: -4), CGPoint(x: 40, y: 1.5)])
-        XCTAssertTrue(FishFigure.read("").isEmpty)
+    /// Das Seitenverhältnis stimmt mit dem Bild überein, sonst wäre der Fisch am Lineal verzerrt.
+    func testDrawingsKeepTheirProportions() throws {
+        for figure in FishFigure.allCases {
+            let size = try XCTUnwrap(UIImage(named: figure.assetName), figure.rawValue).size
+            XCTAssertEqual(size.height / size.width, figure.ratio, accuracy: 0.002, figure.rawValue)
+        }
     }
 
     func testStepButtonsMoveHalfCentimetres() {
@@ -83,7 +99,7 @@ final class LinealTests: XCTestCase {
         XCTAssertEqual(photo?.width, 48)
     }
 
-    /// Der Rekord bringt das Foto genau dieses Fangs mit; was nicht zählt, ist ein Umriss.
+    /// Der Rekord bringt das Foto genau dieses Fangs mit; was nicht zählt, ist ein grauer Schatten.
     func testRecordBringsItsOwnPhoto() throws {
         let short = entry(.pike, 64), long = entry(.pike, 78)
         short.photo = Data([1])
@@ -105,27 +121,24 @@ final class LinealTests: XCTestCase {
 
     // MARK: Beißzeit und Sonne
 
-    /// Jeder Fisch steht mittig auf seiner Uhrzeit. Wer sonst einen Nachbarn überdeckte, kommt in die nächste Zeile.
-    func testBiteShoalKeepsNeighboursApart() {
-        XCTAssertEqual(BiteShoal.rows([5.35, 5.55, 5.67, 8.2, 9.1, 20.5]), [0, 1, 2, 0, 1, 0])
-        XCTAssertEqual(BiteShoal.rows([]), [])
-        let hours = [5.35, 5.55, 5.67, 5.8, 6.08, 6.5, 9.2, 14.17, 18.33, 19.25, 20.57, 20.87, 22.5]
-        let rows = BiteShoal.rows(hours)
-        XCTAssertLessThanOrEqual((rows.max() ?? 0) + 1, BiteShoal.maxRows)
-        for index in hours.indices {
-            for other in 0..<index where rows[other] == rows[index] {
-                XCTAssertGreaterThanOrEqual(hours[index] - hours[other], BiteShoal.gap)
-            }
-        }
-        let fish = BiteShoal.fish([entry(.pike, 78, date: date(hour: 19, minute: 30)), entry(.perch, 31, date: date(hour: 6))], calendar: calendar)
-        XCTAssertEqual(fish.map(\.hour), [6, 19.5])
-        XCTAssertEqual(fish.map(\.species), [.perch, .pike])
+    /// Je Art eine Zeile, die häufigste zuerst, und kein Fang geht verloren oder verrutscht auf eine andere Uhrzeit.
+    func testBiteLanesKeepEveryCatchAtItsTime() {
+        XCTAssertTrue(BiteLanes.lanes([], calendar: calendar).isEmpty)
+        let catches = [entry(.pike, 78, date: date(hour: 19, minute: 30)), entry(.perch, 31, date: date(hour: 9, minute: 12)),
+                       entry(.perch, 36, date: date(hour: 6)), entry(.bream, 48, date: date(hour: 14))]
+        let lanes = BiteLanes.lanes(catches, calendar: calendar)
+        XCTAssertEqual(lanes.first?.species, .perch)
+        XCTAssertEqual(lanes.first?.hours.first ?? 0, 6, accuracy: 0.001)
+        XCTAssertEqual(lanes.first?.hours.last ?? 0, 9.2, accuracy: 0.001)
+        XCTAssertEqual(lanes.map(\.hours.count).reduce(0, +), catches.count)
+        XCTAssertEqual(Set(lanes.map(\.species)), [.perch, .pike, .bream])
+        XCTAssertEqual(lanes.dropFirst().map(\.species), [FishSpecies.pike, .bream].sorted(by: FishSpecies.byTitle))
     }
 
     func testBestWindowAcrossMidnightHasTwoParts() {
-        XCTAssertTrue(BiteShoal.spans(nil).isEmpty)
-        XCTAssertEqual(BiteShoal.spans(CatchInsights.BiteWindow(start: 5, end: 8, count: 3)), [5...8])
-        XCTAssertEqual(BiteShoal.spans(CatchInsights.BiteWindow(start: 23, end: 26, count: 3)), [23...24, 0...2])
+        XCTAssertTrue(BiteLanes.spans(nil).isEmpty)
+        XCTAssertEqual(BiteLanes.spans(CatchInsights.BiteWindow(start: 5, end: 8, count: 3)), [5...8])
+        XCTAssertEqual(BiteLanes.spans(CatchInsights.BiteWindow(start: 23, end: 26, count: 3)), [23...24, 0...2])
     }
 
     /// Bayern am 13. Juni: Sonne von etwa 5:10 bis 21:18 Uhr. Im hohen Norden geht sie im Juni nicht unter.
@@ -248,12 +261,15 @@ final class LinealTests: XCTestCase {
         XCTAssertFalse(VerdictText.hasNoSeason(outcome(.free, note: "club.applied"), date: day))
         XCTAssertFalse(VerdictText.hasNoSeason(outcome(.free, lookalike: .salmon), date: day))
         XCTAssertFalse(VerdictText.hasNoSeason(outcome(nil), date: day))
+        XCTAssertTrue(verdict(.brown_trout, date(hour: 9), .measured(52)).titleNamesNoSeason)
+        XCTAssertFalse(verdict(.brown_trout, date(hour: 9), .measured(20)).titleNamesNoSeason, "die Zeile darunter bleibt")
         let free = VerdictText(outcome: outcome(.free), species: .perch, region: .by, length: .unknown, date: day, now: day)
         XCTAssertEqual(free.title, T("verdict.noRules"))
         XCTAssertNil(free.season)
         let local = VerdictText(outcome: outcome(area), species: .perch, region: .by, length: .unknown, date: day, now: day)
         XCTAssertEqual(local.title, T("verdict.noSize"))
         XCTAssertEqual(local.season, T("verdict.season.area"))
+        XCTAssertFalse(local.titleNamesNoSeason, "eine örtliche Schonzeit bleibt immer stehen")
     }
 
     /// Die Schonzeit steht immer dabei, auch wenn sie gerade nicht läuft; nur örtliche Zeiten heißen auch so.
@@ -379,6 +395,9 @@ final class LinealTests: XCTestCase {
         XCTAssertGreaterThan(close.numberTop ?? 0, 180)
         // Neben dem Namen steht nie eine Linie mit Worten.
         XCTAssertEqual(CardPlan(low: 235, high: 235, minimum: 60, number: 68).label, .none)
+        // Auf der Fangkarte steht die Art darüber: Auch ein kleines Schonmaß bekommt dann seine Worte.
+        XCTAssertEqual(CardPlan(low: 235, high: 235, minimum: 60, number: 68, head: 0).label, .below)
+        XCTAssertNil(CardPlan(low: 100, high: 100, minimum: nil, number: 68, head: 0).numberTop)
         for low in stride(from: CGFloat(10), through: 260, by: 10) {
             for minimum in stride(from: CGFloat(10), through: 260, by: 10) {
                 let plan = CardPlan(low: low, high: low + 20, minimum: minimum, number: 52)

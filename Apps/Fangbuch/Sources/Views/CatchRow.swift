@@ -16,7 +16,6 @@ struct CatchRow: View {
         HStack(spacing: 12) {
             if !large { CatchThumb(item: item) }
             VStack(alignment: .leading, spacing: 0) {
-                if large, let photo = CatchPhoto(item.photo, width: 56) { photo.padding(.bottom, 6) }
                 Text(item.displaySpecies)
                     .font(FangStyle.font(17))
                     .foregroundStyle(FangStyle.ink)
@@ -55,20 +54,36 @@ struct CatchRow: View {
     }
 }
 
-/// Gewässer, Köder und auf Wunsch Montage und Notiz auf einem Blatt.
+/// Gewässer, Köder und auf Wunsch Verbleib, Montage und Notiz auf einem Blatt.
 struct EntrySheet: View {
     @Environment(\.dismiss) private var dismiss
     @Binding var water: String
     @Binding var bait: Bait
     var rig: Binding<String>? = nil
     var note: Binding<String>? = nil
+    /// Zurückgesetzt oder entnommen, `nil` = hier nicht gefragt.
+    var released: Binding<Bool>? = nil
+    /// Hinweis unter „Entnommen“, wenn das Urteil dagegen spricht.
+    var keepWarning: String? = nil
 
     var body: some View {
         VStack(spacing: 0) {
             // Alles gilt sofort beim Tippen, das Kreuz schließt nur.
-            FangHeader(closing: T("entry.title")) { dismiss() }
+            FangHeader(closing: T(released == nil ? "entry.title" : "log.entry")) { dismiss() }
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
+                    if let released {
+                        VStack(alignment: .leading, spacing: 8) {
+                            label(T("result.log.fate"))
+                            FateSwitch(released: released)
+                            if let keepWarning {
+                                Text(keepWarning)
+                                    .font(FangStyle.font(15, .semibold))
+                                    .foregroundStyle(FangStyle.bad)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                    }
                     field(T("result.log.water"), T("result.log.water.placeholder"), $water)
                         .textInputAutocapitalization(.words)
                     VStack(alignment: .leading, spacing: 8) {

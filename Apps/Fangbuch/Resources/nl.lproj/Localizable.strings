@@ -448,7 +448,8 @@
 "bite.best" = "%d van je %d vangsten.";
 "bite.honest" = "Geteld uit je vangsten, geen voorspelling.";
 "bite.hour.unit" = "uur";
-"bite.legend" = "Elke vis staat op zijn tijd. Grijs is nacht.";
+"bite.legend" = "Elke stip is een vangst.";
+"bite.night.range" = "Grijs is nacht, %@ tot %@.";
 "bite.next" = "Daarna %@.";
 "club.delete.ask" = "Je eigen regel voor %@ verwijderen?";
 "common.share" = "Delen";
@@ -461,7 +462,7 @@
 "me.records.short" = "Records";
 "measure.less" = "Een halve centimeter minder";
 "measure.more" = "Een halve centimeter meer";
-"records.outline" = "Omtrek: telt niet als record, want geschat of soort niet bevestigd.";
+"records.outline" = "Grijze vis: telt niet als record, want geschat of soort niet bevestigd.";
 "today.empty.body" = "Leg de vis naast een meetlint en maak een foto. Daarna hangt hij hier, zo lang als op de liniaal.";
 
 /* Neuaufbau „Der Fisch am Lineal“ */
@@ -534,10 +535,7 @@
 "verdict.noSize" = "Geen minimummaat in de tabel";
 "verdict.rule" = "Officieel nakijken";
 "verdict.size.d" = "Minstens %@, %@";
-"result.more" = "Kenmerken en omgang";
 "manual.more" = "Datum en foto";
-"sun.rise" = "Zonsopgang";
-"sun.set" = "Zonsondergang";
 "waters.longest" = "Langste: %@";
 "species.search" = "Soort zoeken";
 "scan.short" = "Fotograferen";

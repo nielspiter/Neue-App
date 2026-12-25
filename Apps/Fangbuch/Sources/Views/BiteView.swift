@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Reiter „Beißzeit“: zuerst die eigene beste Zeit groß, darunter der Tag von 0 bis 24 Uhr mit jedem eigenen Fisch zu seiner Uhrzeit,
+/// Reiter „Beißzeit“: zuerst die eigene beste Zeit groß, darunter je Art eine Zeile von 0 bis 24 Uhr mit einem Punkt je Fang,
 /// dann eine Zeile Schonzeiten. Keine erfundene Vorhersage, nur die eigenen Fänge.
 struct BiteView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -17,10 +17,10 @@ struct BiteView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    FangTitle(text: T("tab.bite"), size: 28)
+                    FangTabTitle(text: T("tab.bite"), onScan: onScan)
                         .padding(.horizontal, FangStyle.gutter)
                     if catches.isEmpty {
-                        EmptyTape(title: T("bite.empty.title"), message: T("bite.empty.body"))
+                        EmptyTape(title: T("bite.empty.title"), message: T("bite.empty.body"), actionTitle: T("scan.button"), action: onScan)
                             .padding(.top, 18)
                     } else {
                         ownTimes
@@ -35,7 +35,6 @@ struct BiteView: View {
                 .padding(.top, 10)
                 .padding(.bottom, 24)
             }
-            .scanBar(onScan)
             .fangBackground()
             .fangTopBar(line: false)
             .navigationTitle(T("tab.bite"))
@@ -64,15 +63,22 @@ struct BiteView: View {
             .padding(.horizontal, FangStyle.gutter)
             .padding(.top, 14)
             .accessibilityElement(children: .combine)
-            BiteClock(counts: CatchInsights.hourCounts(catches), fish: BiteShoal.fish(catches), best: windows.first, now: now, sun: sun)
+            BiteClock(counts: CatchInsights.hourCounts(catches), lanes: BiteLanes.lanes(catches), best: windows.first, now: now, sun: sun)
                 .padding(.top, 16)
-            Text(T("bite.legend") + " " + T("bite.honest"))
+            Text(legend(sun))
                 .font(FangStyle.font(13))
                 .foregroundStyle(FangStyle.sub)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, FangStyle.gutter)
                 .padding(.top, 8)
         }
+    }
+
+    /// „Jeder Punkt ist ein Fang. Grau ist Nacht, 21:14 bis 05:13. Gezählt …“
+    private func legend(_ sun: (rise: Double, set: Double)?) -> String {
+        var parts = [T("bite.legend")]
+        if let sun { parts.append(T("bite.night.range", SunTimes.label(sun.set, on: now), SunTimes.label(sun.rise, on: now))) }
+        return (parts + [T("bite.honest")]).joined(separator: " ")
     }
 
     /// „6 von deinen 12 Fängen. Danach 18–21 Uhr.“
@@ -140,36 +146,24 @@ struct BiteSection: View {
     }
 }
 
-/// Fische auf dem Tageslineal: Lage in Reihen, damit sich Nachbarn nicht verdecken (reine Logik, getestet).
-enum BiteShoal {
-    struct Fish: Equatable {
-        /// Uhrzeit in Stunden, z. B. 9,2 für 9:12 Uhr.
-        let hour: Double
+/// Zeilen im Tagesbild: je Art eine, mit der genauen Uhrzeit jedes Fangs (reine Logik, getestet).
+enum BiteLanes {
+    struct Lane: Equatable, Identifiable {
         let species: FishSpecies
+        /// Uhrzeiten in Stunden, z. B. 9,2 für 9:12 Uhr, aufsteigend.
+        let hours: [Double]
+        var id: String { species.rawValue }
     }
 
-    /// So viele Reihen zeigt das Bild; darüber stehen Balken statt einzelner Fische.
-    static let maxRows = 7
-    /// So breit ist ein Fisch auf dem Lineal, in Stunden, mit etwas Luft.
-    static let gap = 2.6
-
-    /// Reihe je Fisch, 0 = oben: Jeder steht mittig auf seiner Uhrzeit; überschnitte er einen Nachbarn, kommt er in die nächste Zeile.
-    /// `hours` aufsteigend.
-    static func rows(_ hours: [Double]) -> [Int] {
-        var last: [Double] = []
-        return hours.map { hour -> Int in
-            if let free = last.firstIndex(where: { hour - $0 >= gap }) {
-                last[free] = hour
-                return free
+    /// Die häufigste Art zuerst, bei Gleichstand nach Namen.
+    static func lanes(_ catches: [Catch], calendar: Calendar = .current) -> [Lane] {
+        Dictionary(grouping: catches) { $0.fishSpecies }
+            .map { species, items in
+                Lane(species: species, hours: items.map { DayLine.position($0.date, calendar: calendar) * 24 }.sorted())
             }
-            last.append(hour)
-            return last.count - 1
-        }
-    }
-
-    static func fish(_ catches: [Catch], calendar: Calendar = .current) -> [Fish] {
-        catches.map { Fish(hour: DayLine.position($0.date, calendar: calendar) * 24, species: $0.fishSpecies) }
-            .sorted { $0.hour == $1.hour ? $0.species.rawValue < $1.species.rawValue : $0.hour < $1.hour }
+            .sorted { a, b in
+                a.hours.count == b.hours.count ? FishSpecies.byTitle(a.species, b.species) : a.hours.count > b.hours.count
+            }
     }
 
     /// Stunden des Fensters auf dem Lineal, über Mitternacht zwei Teile.
@@ -180,125 +174,125 @@ enum BiteShoal {
     }
 }
 
-/// Der Tag als Lineal von 0 bis 24 Uhr, darunter je Fang ein Fisch mittig auf seiner Uhrzeit. Grau ist Nacht (Sonnenauf- und -untergang auf dem
-/// iPhone gerechnet), getönt die beste eigene Zeit, die gestrichelte Linie ist jetzt.
+/// Der Tag als Lineal von 0 bis 24 Uhr, darunter je Art eine Zeile: links Fisch und Name, rechts ein Punkt je Fang genau auf seiner Uhrzeit.
+/// Grau ist Nacht (Sonnenauf- und -untergang auf dem iPhone gerechnet), getönt die beste eigene Zeit, die gestrichelte Linie ist jetzt.
 struct BiteClock: View {
-    /// Fänge je Stunde (24 Werte).
+    /// Fänge je Stunde (24 Werte), für die Ansage.
     let counts: [Int]
-    let fish: [BiteShoal.Fish]
+    let lanes: [BiteLanes.Lane]
     var best: CatchInsights.BiteWindow? = nil
     var now: Date = FangClock.now
     var sun: (rise: Double, set: Double)? = nil
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private static let scale: CGFloat = 32
-    private static let row: CGFloat = 26
-    private static let fishWidth: CGFloat = 36
-    /// Luft zwischen Lineal, Fischen und Unterkante der Fläche.
-    private static let air: CGFloat = 8
-    /// Zwei Zeilen unter der Fläche: „Jetzt“, darunter die Sonnenzeiten. Auf dem Grund, damit keine Schrift über eine Farbkante läuft.
-    private static let captions: CGFloat = 42
+    private static let air: CGFloat = 4
+    private static let dot: CGFloat = 5
+    /// Unter der Fläche steht „Jetzt“, auf dem Grund, damit keine Schrift über eine Farbkante läuft.
+    private static let caption: CGFloat = 24
 
     private var nowHour: Double { DayLine.position(now) * 24 }
 
-    var body: some View {
-        let rows = BiteShoal.rows(fish.map(\.hour))
-        let lanes = (rows.max() ?? 0) + 1
-        let crowded = lanes > BiteShoal.maxRows
-        let height = Self.scale + Self.air * 2 + CGFloat(crowded ? 5 : max(lanes, 3)) * Self.row + Self.captions
-        GeometryReader { geo in
-            let copy = self
-            ZStack(alignment: .topLeading) {
-                Canvas { context, size in copy.draw(&context, size, bars: crowded) }
-                if !crowded {
-                    ForEach(Array(fish.enumerated()), id: \.offset) { index, item in
-                        swimmer(item, row: rows[index], width: geo.size.width)
-                    }
-                }
-            }
+    /// Maße der Zeilen. Bei sehr großer Schrift steht der Name über seiner Zeile und der Tag nutzt die ganze Breite.
+    private struct Frame {
+        let isLarge: Bool
+        var left: CGFloat { isLarge ? FangStyle.gutter : 112 }
+        var row: CGFloat { isLarge ? 64 : 46 }
+        var name: CGFloat { isLarge ? 22 : 13 }
+        /// Mitte der Punkte in ihrer Zeile.
+        var middle: CGFloat { isLarge ? 46 : 23 }
+
+        func x(_ hour: Double, _ width: CGFloat) -> CGFloat {
+            left + CGFloat(min(max(hour / 24, 0), 1)) * (width - FangStyle.gutter - left)
         }
-        .frame(height: height)
+    }
+
+    var body: some View {
+        let frame = Frame(isLarge: typeSize.isAccessibilitySize)
+        let copy = self
+        ZStack(alignment: .topLeading) {
+            Canvas { context, size in copy.draw(&context, size, frame) }
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(lanes) { label($0.species, frame) }
+            }
+            .padding(.top, Self.scale + Self.air)
+            .padding(.leading, FangStyle.gutter)
+        }
+        .frame(height: Self.scale + Self.air * 2 + CGFloat(lanes.count) * frame.row + Self.caption)
         .accessibilityElement(children: .ignore)
         // Wie im Bild: keine „beste Zeit“ unter fünf Fängen, auch nicht beim Vorlesen.
         .accessibilityLabel(Self.accessibilityText(counts))
     }
 
-    private func x(_ hour: Double, _ width: CGFloat) -> CGFloat {
-        FangStyle.gutter + CGFloat(min(max(hour / 24, 0), 1)) * (width - FangStyle.gutter * 2)
+    /// Fisch und Name einer Zeile. Feste Schriftgrößen: Die Zeilen sind so hoch wie das Bild daneben, vorgelesen wird das Ganze.
+    @ViewBuilder private func label(_ species: FishSpecies, _ frame: Frame) -> some View {
+        let figure = FishFigure.of(species)
+        let name = Text(species.title).font(.system(size: frame.name)).foregroundStyle(FangStyle.sub).lineLimit(1)
+        if frame.isLarge {
+            name.minimumScaleFactor(0.6).frame(height: frame.row, alignment: .topLeading)
+        } else {
+            VStack(alignment: .leading, spacing: 1) {
+                FishView(picture: .drawing(figure), width: min(56, 24 / figure.ratio)).frame(height: 24)
+                name.minimumScaleFactor(0.7)
+            }
+            .frame(width: frame.left - FangStyle.gutter - 8, height: frame.row, alignment: .leading)
+        }
     }
 
-    private func swimmer(_ item: BiteShoal.Fish, row: Int, width: CGFloat) -> some View {
-        let picture = FishPicture.drawing(.of(item.species))
-        // Hohe Fische etwas schmaler, damit jede Zeile gleich hoch bleibt.
-        return FishView(picture: picture, width: min(Self.fishWidth, (Self.row - 4) / max(picture.ratio, 0.01)))
-            .frame(width: Self.fishWidth, height: Self.row)
-            .offset(x: x(item.hour, width) - Self.fishWidth / 2, y: Self.scale + Self.air + CGFloat(row) * Self.row)
-    }
-
-    private func draw(_ context: inout GraphicsContext, _ size: CGSize, bars: Bool) {
+    private func draw(_ context: inout GraphicsContext, _ size: CGSize, _ frame: Frame) {
         let width = size.width
         let top = Self.scale
-        let ground = size.height - Self.captions
-        let deep = ground - top
+        let ground = size.height - Self.caption
+        func area(_ from: Double, _ to: Double) -> Path {
+            Path(CGRect(x: frame.x(from, width), y: top, width: frame.x(to, width) - frame.x(from, width), height: ground - top))
+        }
         if let sun {
-            let shade = GraphicsContext.Shading.color(FangStyle.shade)
-            context.fill(Path(CGRect(x: 0, y: top, width: x(sun.rise, width), height: deep)), with: shade)
-            context.fill(Path(CGRect(x: x(sun.set, width), y: top, width: width - x(sun.set, width), height: deep)), with: shade)
+            context.fill(area(0, sun.rise), with: .color(FangStyle.shade))
+            context.fill(area(sun.set, 24), with: .color(FangStyle.shade))
         }
-        let spans = BiteShoal.spans(best)
-        for span in spans {
-            let rect = CGRect(x: x(span.lowerBound, width), y: top, width: x(span.upperBound, width) - x(span.lowerBound, width), height: deep)
-            context.fill(Path(rect), with: .color(FangStyle.band))
-        }
+        let spans = BiteLanes.spans(best)
+        for span in spans { context.fill(area(span.lowerBound, span.upperBound), with: .color(FangStyle.band)) }
         for hour in 0...24 {
             let major = hour % 6 == 0
             let tick: CGFloat = major ? 12 : 6
-            context.fill(Path(CGRect(x: x(Double(hour), width) - 0.5, y: top - tick, width: 1, height: tick)), with: .color(FangStyle.tick))
-            if major { context.draw(small(String(hour)), at: CGPoint(x: x(Double(hour), width), y: 8)) }
+            let x = frame.x(Double(hour), width)
+            context.fill(Path(CGRect(x: x - 0.5, y: top - tick, width: 1, height: tick)), with: .color(FangStyle.tick))
+            if major {
+                let number = Text(String(hour)).font(.system(size: 13).monospacedDigit()).foregroundColor(FangStyle.sub)
+                context.draw(number, at: CGPoint(x: x, y: 8))
+            }
         }
         for span in spans {
-            let rect = CGRect(x: x(span.lowerBound, width), y: top - 4, width: x(span.upperBound, width) - x(span.lowerBound, width), height: 4)
-            context.fill(Path(rect), with: .color(FangStyle.ink))
+            let left = frame.x(span.lowerBound, width)
+            context.fill(Path(CGRect(x: left, y: top - 4, width: frame.x(span.upperBound, width) - left, height: 4)), with: .color(FangStyle.ink))
         }
-        drawNow(&context, width: width, top: top, ground: ground)
-        if bars { drawBars(&context, width: width, room: deep - Self.air) }
-        if let sun {
-            let y = ground + 31
-            context.draw(small(sunText(T("sun.rise"), sun.rise)), at: CGPoint(x: x(0, width), y: y), anchor: .leading)
-            context.draw(small(sunText(T("sun.set"), sun.set)), at: CGPoint(x: x(24, width), y: y), anchor: .trailing)
+        drawNow(&context, at: frame.x(nowHour, width), width: width, top: top, ground: ground)
+        drawDots(&context, width: width, frame)
+    }
+
+    /// Je Fang ein Punkt mit hellem Rand, so bleiben auch dicht beieinander liegende zählbar.
+    private func drawDots(_ context: inout GraphicsContext, width: CGFloat, _ frame: Frame) {
+        for (index, lane) in lanes.enumerated() {
+            let y = Self.scale + Self.air + CGFloat(index) * frame.row + frame.middle
+            for hour in lane.hours {
+                let x = frame.x(hour, width)
+                for (radius, color) in [(Self.dot + 1.5, FangStyle.paper), (Self.dot, FangStyle.ink)] {
+                    context.fill(Path(ellipseIn: CGRect(x: x - radius, y: y - radius, width: radius * 2, height: radius * 2)), with: .color(color))
+                }
+            }
         }
     }
 
-    /// Jetzt: eine Linie vom Lineal bis unter die Fläche, dort steht das Wort. Sie läuft hinter den Fischen.
-    private func drawNow(_ context: inout GraphicsContext, width: CGFloat, top: CGFloat, ground: CGFloat) {
-        let position = x(nowHour, width)
-        context.fill(Path(CGRect(x: position - 1, y: top - 12, width: 2, height: 12)), with: .color(FangStyle.ink))
+    /// Jetzt: eine Linie vom Lineal bis unter die Fläche, dort steht das Wort.
+    private func drawNow(_ context: inout GraphicsContext, at x: CGFloat, width: CGFloat, top: CGFloat, ground: CGFloat) {
         var line = Path()
-        line.move(to: CGPoint(x: position, y: top))
-        line.addLine(to: CGPoint(x: position, y: ground + 3))
+        line.move(to: CGPoint(x: x, y: top))
+        line.addLine(to: CGPoint(x: x, y: ground + 3))
         context.stroke(line, with: .color(FangStyle.ink), style: StrokeStyle(lineWidth: 1.5, dash: [4, 4]))
         let label = context.resolve(Text(T("bite.now")).font(.system(size: 13)).foregroundColor(FangStyle.ink))
         // Kurz vor und nach Mitternacht bleibt das Wort ganz im Bild.
         let half = label.measure(in: CGSize(width: width, height: 40)).width / 2 + 4
-        context.draw(label, at: CGPoint(x: min(max(position, half), max(width - half, half)), y: ground + 13))
-    }
-
-    /// „Sonnenaufgang 05:13“
-    private func sunText(_ word: String, _ hour: Double) -> String {
-        word + " " + SunTimes.label(hour, on: now)
-    }
-
-    private func drawBars(_ context: inout GraphicsContext, width: CGFloat, room: CGFloat) {
-        let most = max(counts.max() ?? 1, 1)
-        let step = (width - FangStyle.gutter * 2) / 24
-        for hour in 0..<min(counts.count, 24) where counts[hour] > 0 {
-            let height = max(room * CGFloat(counts[hour]) / CGFloat(most), 4)
-            let bar = CGRect(x: x(Double(hour), width) + 2, y: Self.scale, width: max(step - 4, 2), height: height)
-            context.fill(Path(roundedRect: bar, cornerRadius: 3), with: .color(FangStyle.tick))
-        }
-    }
-
-    private func small(_ text: String) -> Text {
-        Text(text).font(.system(size: 13).monospacedDigit()).foregroundColor(FangStyle.sub)
+        context.draw(label, at: CGPoint(x: min(max(x, half), max(width - half, half)), y: ground + 13))
     }
 
     static func accessibilityText(_ counts: [Int]) -> String {

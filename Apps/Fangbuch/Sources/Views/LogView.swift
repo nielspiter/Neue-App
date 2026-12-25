@@ -31,7 +31,6 @@ struct LogView: View {
         } else {
             NavigationStack {
                 content
-                    .scanBar(onScan)
                     .fangTopBar(line: false)
                     .navigationTitle(T("tab.log"))
                     .toolbar(.hidden, for: .navigationBar)
@@ -46,8 +45,8 @@ struct LogView: View {
     /// Als Reiter ohne Kopfzeile steht der Titel groß auf der Seite.
     @ViewBuilder private var ownTitle: some View {
         if !embedded {
-            FangStack(alignment: .firstTextBaseline, spacing: 8) {
-                FangTitle(text: T("tab.log"), size: 28)
+            VStack(alignment: .leading, spacing: 0) {
+                FangTabTitle(text: T("tab.log"), onScan: onScan)
                 backupLink
             }
         }
@@ -59,7 +58,7 @@ struct LogView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 16) {
                         ownTitle.padding(.horizontal, FangStyle.gutter)
-                        EmptyTape(title: T("log.empty.title"), message: T("log.empty.body"), actionTitle: embedded ? T("scan.button") : nil, action: onScan)
+                        EmptyTape(title: T("log.empty.title"), message: T("log.empty.body"), actionTitle: T("scan.button"), action: onScan)
                         FangLink(title: T("manual.button")) { showManual = true }.padding(.horizontal, FangStyle.gutter)
                     }
                     .padding(.top, 12)

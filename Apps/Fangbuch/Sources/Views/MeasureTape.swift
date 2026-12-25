@@ -336,9 +336,10 @@ struct CardPlan: Equatable {
     static let word: CGFloat = 22
 
     /// `low` und `high`: Lage der Länge (gemessen gleich) oder der Spanne. `minimum`: Lage des Schonmaßes. `number`: Höhe der Zahl.
-    init(low: CGFloat, high: CGFloat, minimum: CGFloat?, number: CGFloat) {
-        let free = low - number >= Self.head ? nil : max(high + 6, Self.head)
-        guard let minimum, minimum >= Self.head else {
+    /// `head`: Platz für Worte am Anschlag, 0 = dort steht nichts.
+    init(low: CGFloat, high: CGFloat, minimum: CGFloat?, number: CGFloat, head: CGFloat = CardPlan.head) {
+        let free = low - number >= head ? nil : max(high + 6, head)
+        guard let minimum, minimum >= head else {
             (numberTop, label) = (free, .none)
             return
         }
@@ -349,7 +350,7 @@ struct CardPlan: Equatable {
         } else if low - minimum >= Self.word {
             (numberTop, label) = (high + 6, .below)
         } else {
-            (numberTop, label) = (high + 6, minimum - Self.word >= Self.head ? .above : .none)
+            (numberTop, label) = (high + 6, minimum - Self.word >= head ? .above : .none)
         }
     }
 }
@@ -358,6 +359,16 @@ struct CardPlan: Equatable {
 struct CardLayout {
     /// Übliche Höhe des Lineals auf der Fangkarte.
     static let standard: CGFloat = 270
+
+    /// Was die Zahl umgibt: neben Art und Herkunft, oder allein am Lineal als Hauptsache der Fangkarte.
+    enum Look {
+        case beside, page
+
+        var head: CGFloat { self == .page ? 0 : CardPlan.head }
+        var measured: CGFloat { self == .page ? 68 : 64 }
+        var guessed: CGFloat { self == .page ? 56 : 48 }
+    }
+
     let end: Double
     let tall: CGFloat
     /// Rechte Kante des Fischs.
@@ -368,7 +379,7 @@ struct CardLayout {
     let numberSize: CGFloat
     let plan: CardPlan
 
-    init(picture: FishPicture, info: LengthInfo, minSize: Double, height: CGFloat) {
+    init(picture: FishPicture, info: LengthInfo, minSize: Double, height: CGFloat, look: Look = .beside) {
         let length = info.best ?? 0
         let top = TapeMath.top(length: length, range: info.span, minSize: minSize)
         // Höchstens so breit, dass die Worte daneben auch auf dem kleinsten iPhone Platz haben.
@@ -377,7 +388,7 @@ struct CardLayout {
         let start = HangMath.zero + CGFloat(info.span?.lowerBound ?? length) * scale
         let stop = HangMath.zero + CGFloat(info.span?.upperBound ?? length) * scale
         let line: CGFloat? = minSize > 0 ? HangMath.zero + CGFloat(minSize) * scale : nil
-        let size: CGFloat = info.span == nil ? 64 : 48
+        let size: CGFloat = info.span == nil ? look.measured : look.guessed
         end = top
         tall = ruler
         edge = HangMath.edge(length: length, scale: scale, ratio: picture.ratio)
@@ -385,16 +396,17 @@ struct CardLayout {
         high = stop
         minimum = line
         numberSize = size
-        plan = CardPlan(low: start, high: stop, minimum: line, number: size + 4)
+        plan = CardPlan(low: start, high: stop, minimum: line, number: size + 4, head: look.head)
     }
 }
 
-/// Der Fisch am Lineal, rechts daneben Art, Länge und woher sie kommt: Fangkarte und Bezahlseite.
+/// Der Fisch am Lineal, rechts daneben Länge und woher sie kommt, auf Wunsch darüber die Art: Fangkarte, Fang im Fangbuch, Bezahlseite.
 struct HangingCard<Head: View>: View {
     let picture: FishPicture
     let info: LengthInfo
     var minSize: Double = 0
     var height: CGFloat = CardLayout.standard
+    var look: CardLayout.Look = .beside
     /// Woher die Länge kommt.
     let note: String
     /// Weg zum Nachmessen, `nil` = keiner.
@@ -402,11 +414,11 @@ struct HangingCard<Head: View>: View {
     @ViewBuilder let head: Head
 
     var body: some View {
-        let layout = CardLayout(picture: picture, info: info, minSize: minSize, height: height)
+        let layout = CardLayout(picture: picture, info: info, minSize: minSize, height: height, look: look)
         let left = max(layout.edge + 14, 170)
         ZStack(alignment: .topLeading) {
             HangingFish(picture: picture, info: info, minSize: minSize, top: layout.end, height: layout.tall,
-                        isShort: layout.high < CardPlan.head, fullMinimum: layout.plan.label != .none)
+                        isShort: layout.high < look.head, fullMinimum: layout.plan.label != .none)
             head
                 .padding(.top, 8)
                 .padding(.leading, left)
@@ -473,13 +485,19 @@ struct HangingCard<Head: View>: View {
     }
 
     private func under(_ layout: CardLayout) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(note)
-                .font(FangStyle.font(15))
-                .foregroundStyle(FangStyle.sub)
-                .fixedSize(horizontal: false, vertical: true)
-            if action != nil, !isBeside { link }
+        let origin = Text(note).font(FangStyle.font(15)).foregroundStyle(FangStyle.sub)
+        return ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                origin.lineLimit(1)
+                Spacer(minLength: 0)
+                if action != nil, !isBeside { link.fixedSize() }
+            }
+            VStack(alignment: .leading, spacing: 0) {
+                origin.fixedSize(horizontal: false, vertical: true)
+                if action != nil, !isBeside { link }
+            }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     @ViewBuilder private var link: some View {

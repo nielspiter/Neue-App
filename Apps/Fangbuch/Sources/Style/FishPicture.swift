@@ -3,7 +3,8 @@ import UIKit
 import PhotoCore
 
 /// Womit ein Fang am Lineal hängt: immer mit der Zeichnung seiner Art, nie mit einem ausgeschnittenen Foto. Die Zeichnung misst, das
-/// eigene Foto bleibt ein Foto (`CatchPhoto`). Der Umriss steht für Längen, die nicht als Rekord zählen.
+/// eigene Foto bleibt ein Foto (`CatchPhoto`). Der graue Schatten (`outline`) steht für Längen, die nicht als Rekord zählen, und
+/// auf leeren Seiten für den ersten Fisch.
 enum FishPicture: Equatable {
     case drawing(FishFigure)
     case outline(FishFigure)
@@ -20,7 +21,7 @@ enum FishPicture: Equatable {
     static func of(_ item: Catch) -> FishPicture { .drawing(.of(item.fishSpecies)) }
 }
 
-/// Der Fisch, füllt die Breite seines Rahmens. Nur Geschätztes in den Rekorden ist ein Umriss.
+/// Der Fisch, füllt die Breite seines Rahmens. Der Schatten nimmt dasselbe Bild, seine Kanten sind also genauso fein.
 struct FishImage: View {
     let picture: FishPicture
     /// Deckt Linien dahinter ab: Die Flossen sind leicht durchscheinend.
@@ -39,7 +40,7 @@ struct FishImage: View {
                         }
                     }
             case .outline(let figure):
-                FishOutline(figure: figure).stroke(FangStyle.tick, style: StrokeStyle(lineWidth: 1.5, lineJoin: .round))
+                Image(figure.assetName).renderingMode(.template).resizable().interpolation(.high).foregroundStyle(FangStyle.shadow)
             }
         }
         .accessibilityHidden(true)
@@ -113,8 +114,14 @@ enum FangPhoto {
 /// Das eigene Foto klein neben Art und Datum, immer rechteckig und mit Umgebung.
 struct CatchPhoto: View {
     let image: UIImage
-    var width: CGFloat = 48
-    var height: CGFloat = 48
+    let width: CGFloat
+    let height: CGFloat
+
+    init(image: UIImage, width: CGFloat = 48, height: CGFloat = 48) {
+        self.image = image
+        self.width = width
+        self.height = height
+    }
 
     /// Foto eines Fangs, `nil` = keins gespeichert oder nicht lesbar.
     @MainActor
@@ -134,12 +141,13 @@ struct CatchPhoto: View {
     }
 }
 
-/// Kleines Bild einer Zeile, 56×48: das eigene Foto, sonst die Zeichnung der Art.
+/// Kleines Bild einer Zeile, 56×48: immer die Zeichnung der Art, damit die Liste ruhig bleibt und sich die Arten vergleichen lassen. Das Foto
+/// ist einen Tipp entfernt. Nur ohne bekannte Art steht das Foto hier.
 struct CatchThumb: View {
     let item: Catch
 
     var body: some View {
-        if let photo = CatchPhoto(item.photo, width: 56) {
+        if item.fishSpecies == .other, let photo = CatchPhoto(item.photo, width: 56) {
             photo
         } else {
             FishThumb(picture: .of(item))
@@ -147,15 +155,14 @@ struct CatchThumb: View {
     }
 }
 
-/// Ein Fisch auf leiser Fläche, 56×48.
+/// Ein kleiner Fisch vor einer Zeile, 56×48.
 struct FishThumb: View {
     let picture: FishPicture
 
     var body: some View {
-        let width = min(50, 42 / max(picture.ratio, 0.01))
+        let width = min(56, 40 / max(picture.ratio, 0.01))
         FishView(picture: picture, width: width)
             .frame(width: 56, height: 48)
-            .background(FangStyle.shade, in: RoundedRectangle(cornerRadius: FangStyle.cornerSmall, style: .continuous))
             .accessibilityHidden(true)
     }
 }

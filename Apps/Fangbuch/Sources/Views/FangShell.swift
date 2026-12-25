@@ -2,8 +2,8 @@ import SwiftUI
 import PhotoCore
 
 /// Menüleiste der App: vier Reiter, der gewählte in Schriftfarbe. Alle Zeichen liegen in gleich hohen Feldern, darum stehen die Wörter
-/// auf einer Linie. Die Leiste liegt unter dem Inhalt, nie darüber: Sie verdeckt nichts. Der Weg zur Kamera steht als voller Knopf auf
-/// jedem Reiter darüber (`scanBar`).
+/// auf einer Linie. Die Leiste liegt unter dem Inhalt, nie darüber: Sie verdeckt nichts. Der Weg zur Kamera steht auf „Heute“ als
+/// voller Knopf darüber (`scanBar`), auf den anderen Reitern leise neben dem Titel (`FangTabTitle`).
 struct FangShell: View {
     let tabs: [ShellTab]
     @Binding var selection: String
@@ -63,7 +63,7 @@ struct FangShell: View {
     }
 }
 
-/// Der volle Knopf „Fang fotografieren“ über der Menüleiste, auf allen vier Reitern an derselben Stelle.
+/// Der volle Knopf „Fang fotografieren“ über der Menüleiste, nur auf „Heute“.
 private struct ScanBar: ViewModifier {
     @Environment(\.dynamicTypeSize) private var typeSize
     let onScan: () -> Void

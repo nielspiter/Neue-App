@@ -2,24 +2,41 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// Runder Knopf oben (Schließen, Zurück), 44 pt groß. Auf einem Foto immer hell.
+/// Runder Knopf oben (Schließen, Zurück, Kamera), 44 pt groß. Er liegt nie auf einem Foto.
 struct FangCircleButton: View {
     let symbol: String
     let label: String
-    var onPhoto = false
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             Image(systemName: symbol)
                 .font(.system(size: 16, weight: .semibold))
-                .foregroundStyle(onPhoto ? Color(red: 0.043, green: 0.043, blue: 0.047) : FangStyle.ink)
+                .foregroundStyle(FangStyle.ink)
                 .frame(width: 44, height: 44)
-                .background(Circle().fill(onPhoto ? Color.white.opacity(0.92) : FangStyle.shade))
+                .background(Circle().fill(FangStyle.shade))
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
+        .accessibilityShowsLargeContentViewer { Label(label, systemImage: symbol) }
+    }
+}
+
+/// Titel eines Reiters, rechts leise die Kamera. Der volle Knopf „Fang fotografieren“ steht nur auf „Heute“, dort ist er die Hauptsache.
+struct FangTabTitle: View {
+    let text: String
+    var subtitle: String? = nil
+    let onScan: () -> Void
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            FangTitle(text: text, subtitle: subtitle, size: 28)
+            FangCircleButton(symbol: "camera", label: T("scan.button")) {
+                Haptics.tap()
+                onScan()
+            }
+        }
     }
 }
 
@@ -278,11 +295,11 @@ enum PageFit {
 }
 
 extension View {
-    /// Merkt sich die Höhe dieser Ansicht, auf Wunsch mit dem Rand unter der Statusleiste.
-    func readsHeight(_ height: Binding<CGFloat>, withTopInset: Bool = false) -> some View {
+    /// Merkt sich die Höhe dieser Ansicht.
+    func readsHeight(_ height: Binding<CGFloat>) -> some View {
         background {
             GeometryReader { geo in
-                let value = geo.size.height + (withTopInset ? geo.safeAreaInsets.top : 0)
+                let value = geo.size.height
                 Color.clear
                     .onAppear { height.wrappedValue = value }
                     .onChange(of: value) { _, new in height.wrappedValue = new }
@@ -296,8 +313,6 @@ extension View {
 /// Verweis (`moreTitle`) führt hin.
 struct FangActionPage<Content: View, Actions: View, More: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
-    /// Foto bis unter die Statusleiste.
-    var bleeds = false
     /// Verweis auf den Teil darunter; `nil` = es gibt keinen.
     var moreTitle: String? = nil
     @ViewBuilder let content: Content
@@ -345,7 +360,6 @@ struct FangActionPage<Content: View, Actions: View, More: View>: View {
             .coordinateSpace(.named(Self.space))
             .scrollDismissesKeyboard(.interactively)
             .scrollBounceBehavior(.basedOnSize)
-            .ignoresSafeArea(edges: bleeds ? .top : [])
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 if !rolls {
                     VStack(spacing: 0) {
@@ -356,7 +370,7 @@ struct FangActionPage<Content: View, Actions: View, More: View>: View {
                 }
             }
         }
-        .readsHeight($pageHeight, withTopInset: bleeds)
+        .readsHeight($pageHeight)
         .background(FangStyle.paper.ignoresSafeArea())
     }
 
@@ -382,7 +396,7 @@ struct FangActionPage<Content: View, Actions: View, More: View>: View {
     }
 }
 
-/// Leere Seite: das Lineal hängt bereit, daran der Umriss für den ersten Fisch, ein Satz und höchstens ein leiser Weg.
+/// Leere Seite: das Lineal hängt bereit, daran der Schatten für den ersten Fisch, ein Satz und höchstens ein leiser Weg.
 struct EmptyTape: View {
     var species: FishSpecies = .perch
     let title: String

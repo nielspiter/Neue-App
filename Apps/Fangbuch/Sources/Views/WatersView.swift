@@ -15,11 +15,11 @@ struct WatersView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    FangTitle(text: T("tab.waters"), size: 28)
+                    FangTabTitle(text: T("tab.waters"), onScan: onScan)
                         .padding(.horizontal, FangStyle.gutter)
                         .padding(.bottom, 14)
                     if stats.isEmpty {
-                        EmptyTape(title: T("waters.empty.title"), message: T("waters.empty.body"))
+                        EmptyTape(title: T("waters.empty.title"), message: T("waters.empty.body"), actionTitle: T("scan.button"), action: onScan)
                     } else {
                         let longest = Dictionary(uniqueKeysWithValues: stats.map { ($0.id, WaterStat.longest(catches, at: $0.id)) })
                         let fish = stats.compactMap { stat in (longest[stat.id] ?? nil).map { shelfItem(stat, $0) } }
@@ -43,7 +43,6 @@ struct WatersView: View {
                 .padding(.top, 10)
                 .padding(.bottom, 24)
             }
-            .scanBar(onScan)
             .fangBackground()
             .fangTopBar(line: false)
             .navigationTitle(T("tab.waters"))

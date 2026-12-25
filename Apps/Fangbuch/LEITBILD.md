@@ -108,7 +108,7 @@ Fertigmeldung an den Koordinator. **Gebaut wird erst nach der Wahl des Inhabers.
 ## Neue Fassung (Dezember 2026)
 
 Eine helle Fläche und ein Lineal, daran die Zeichnung der Art in wahrer Länge; das eigene Foto steht rechteckig daneben. Das Menü hat vier
-Reiter (Heute, Gewässer, Beißzeit, Ich); statt des Plus in der Mitte steht auf jedem Reiter der volle Knopf „Fang fotografieren“. Statt der
+Reiter (Heute, Gewässer, Beißzeit, Ich); statt des Plus in der Mitte steht auf Heute der volle Knopf „Fang fotografieren“, auf den anderen Reitern die Kamera neben dem Titel. Statt der
 farbigen Ampel steht das Urteil in Worten, und die Saisontabelle liegt im Schonzeiten-Kalender statt in der Beißzeit.
 
 ## Offen

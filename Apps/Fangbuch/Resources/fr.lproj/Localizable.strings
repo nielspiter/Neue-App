@@ -448,7 +448,8 @@
 "bite.best" = "%d de tes %d prises.";
 "bite.honest" = "Compté à partir de tes prises, pas une prévision.";
 "bite.hour.unit" = "h";
-"bite.legend" = "Chaque poisson est placé à son heure. Le gris, c'est la nuit.";
+"bite.legend" = "Chaque point est une prise.";
+"bite.night.range" = "Le gris, c'est la nuit, de %@ à %@.";
 "bite.next" = "Ensuite : %@.";
 "club.delete.ask" = "Supprimer ta règle pour : %@ ?";
 "common.share" = "Partager";
@@ -461,7 +462,7 @@
 "me.records.short" = "Records";
 "measure.less" = "Un demi-centimètre de moins";
 "measure.more" = "Un demi-centimètre de plus";
-"records.outline" = "Contour : ne compte pas comme record, car estimé ou espèce non confirmée.";
+"records.outline" = "Poisson gris : ne compte pas comme record, car estimé ou espèce non confirmée.";
 "today.empty.body" = "Pose le poisson à côté d'un mètre et prends une photo. Il sera ensuite ici, aussi long que sur la règle.";
 
 /* Neuaufbau „Der Fisch am Lineal“ */
@@ -534,10 +535,7 @@
 "verdict.noSize" = "Pas de taille minimale dans le tableau";
 "verdict.rule" = "Vérifier la règle";
 "verdict.size.d" = "Au moins %@, %@";
-"result.more" = "Signes distinctifs et conseils";
 "manual.more" = "Date et photo";
-"sun.rise" = "Lever du soleil";
-"sun.set" = "Coucher du soleil";
 "waters.longest" = "Le plus long : %@";
 "species.search" = "Chercher une espèce";
 "scan.short" = "Photographier";

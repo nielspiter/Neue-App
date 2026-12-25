@@ -448,7 +448,8 @@
 "bite.best" = "%d von deinen %d Fängen.";
 "bite.honest" = "Gezählt aus deinen Fängen, keine Vorhersage.";
 "bite.hour.unit" = "Uhr";
-"bite.legend" = "Jeder Fisch steht auf seiner Uhrzeit. Grau ist Nacht.";
+"bite.legend" = "Jeder Punkt ist ein Fang.";
+"bite.night.range" = "Grau ist Nacht, %@ bis %@.";
 "bite.next" = "Danach %@.";
 "club.delete.ask" = "Eigene Regel für %@ löschen?";
 "common.share" = "Teilen";
@@ -461,7 +462,7 @@
 "me.records.short" = "Rekorde";
 "measure.less" = "Einen halben Zentimeter weniger";
 "measure.more" = "Einen halben Zentimeter mehr";
-"records.outline" = "Umriss: zählt nicht als Rekord, weil geschätzt oder Art nicht bestätigt.";
+"records.outline" = "Grauer Fisch: zählt nicht als Rekord, weil geschätzt oder Art nicht bestätigt.";
 "today.empty.body" = "Leg den Fisch neben ein Maßband und mach ein Foto. Danach hängt er hier, so lang wie auf dem Lineal.";
 
 /* Neuaufbau „Der Fisch am Lineal“ */
@@ -534,10 +535,7 @@
 "verdict.noSize" = "Kein Schonmaß in der Tabelle";
 "verdict.rule" = "Beim Amt prüfen";
 "verdict.size.d" = "Mindestens %@ in %@";
-"result.more" = "Merkmale und Umgang";
 "manual.more" = "Datum und Foto";
-"sun.rise" = "Sonnenaufgang";
-"sun.set" = "Sonnenuntergang";
 "waters.longest" = "Längster: %@";
 "species.search" = "Art suchen";
 "scan.short" = "Fotografieren";

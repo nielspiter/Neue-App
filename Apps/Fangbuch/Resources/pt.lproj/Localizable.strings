@@ -448,7 +448,8 @@
 "bite.best" = "%d das tuas %d capturas.";
 "bite.honest" = "Contado das tuas capturas, não é uma previsão.";
 "bite.hour.unit" = "h";
-"bite.legend" = "Cada peixe está na sua hora. O cinzento é a noite.";
+"bite.legend" = "Cada ponto é uma captura.";
+"bite.night.range" = "O cinzento é a noite, das %@ às %@.";
 "bite.next" = "Depois: %@.";
 "club.delete.ask" = "Apagar a tua regra para %@?";
 "common.share" = "Partilhar";
@@ -461,7 +462,7 @@
 "me.records.short" = "Recordes";
 "measure.less" = "Meio centímetro a menos";
 "measure.more" = "Meio centímetro a mais";
-"records.outline" = "Contorno: não conta como recorde, por ser estimado ou a espécie não estar confirmada.";
+"records.outline" = "Peixe cinzento: não conta como recorde, por ser estimado ou a espécie não estar confirmada.";
 "today.empty.body" = "Põe o peixe ao lado de uma fita métrica e tira uma foto. Depois fica aqui, tão comprido como na régua.";
 
 /* Neuaufbau „Der Fisch am Lineal“ */
@@ -534,10 +535,7 @@
 "verdict.noSize" = "Sem tamanho mínimo na tabela";
 "verdict.rule" = "Ver regra oficial";
 "verdict.size.d" = "Pelo menos %@, %@";
-"result.more" = "Características e cuidados";
 "manual.more" = "Data e foto";
-"sun.rise" = "Nascer do sol";
-"sun.set" = "Pôr do sol";
 "waters.longest" = "O maior: %@";
 "species.search" = "Procurar espécie";
 "scan.short" = "Fotografar";

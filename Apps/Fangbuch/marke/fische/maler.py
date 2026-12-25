@@ -1,3 +1,4 @@
+import sys
 import numpy as np
 from PIL import Image
 from scipy.interpolate import PchipInterpolator, CubicSpline, make_interp_spline
@@ -64,7 +65,7 @@ class Bild:
         col=col*(1+.028*faser)[...,None]
         if flecken: col=flecken(col,T,ph,f,r)
         al=deck[0]+(deck[1]-deck[0])*ss(.15,1,T); al=al+(1-al)*st*.6
-        al=al*(1-ss(.965,1.0,T)*.55)
+        al=al*(1-ss(.975,1.0,T)*.22)
         ix=((P[...,0]+PAD)*S).astype(int).ravel(); iy=(P[...,1]*S).astype(int).ravel(); ok=(ix>=0)&(ix<s.W)&(iy>=0)&(iy<s.H)
         id=iy[ok]*s.W+ix[ok]; N=s.W*s.H; w=np.bincount(id,minlength=N).astype(float)
         out=np.stack([np.bincount(id,col[...,i].ravel()[ok],N) for i in range(3)],-1)/np.maximum(w,1)[:,None]
@@ -89,7 +90,8 @@ def zufall(a,b,s=0):
     x=np.sin(a*127.1+b*311.7+s*74.7)*43758.5453; return x-np.floor(x)
 def speichern(B,datei,breite):
     a=np.dstack([B.rgb*B.a[...,None],B.a]); k=3; H=B.H//k*k; W=B.W//k*k
-    ys,xs=np.where(B.a>.35); x0,x1,y0,y1=xs.min(),xs.max()+1,ys.min(),ys.max()+1
+    # Schon der weiche Rand gehoert zum Fisch: Hoeher angesetzt, saehen Maul und Schwanz angeschnitten aus.
+    ys,xs=np.where(B.a>.03); x0,x1,y0,y1=xs.min(),xs.max()+1,ys.min(),ys.max()+1
     a=a[max(y0-1,0):y1+1,x0:x1]
     h=round(breite*a.shape[0]/a.shape[1]); ch=[np.array(Image.fromarray(a[...,i].astype('f4')).resize((breite,h),Image.LANCZOS)) for i in range(4)]
     al=np.clip(ch[3],0,1); rgb=np.stack(ch[:3],-1)/np.maximum(al,1e-3)[...,None]

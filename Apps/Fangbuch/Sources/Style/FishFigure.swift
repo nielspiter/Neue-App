@@ -1,8 +1,7 @@
-import SwiftUI
+import CoreGraphics
 
-/// Gezeichneter Fisch von der Seite, Maul links. Bild und Kontur sind so beschnitten, dass die linke Kante das Maul und die rechte das
+/// Gezeichneter Fisch von der Seite, Maul links. Das Bild ist so beschnitten, dass die linke Kante das Maul und die rechte das
 /// Schwanzende ist: Breite = Länge. So liegt er am Lineal genau wie beim echten Messen.
-/// Die Konturen und Seitenverhältnisse stehen in `FishOutlines.swift`.
 enum FishFigure: String, CaseIterable {
     case pike, perch, zander, trout, carp, bream, roach, eel, burbot, catfish, sturgeon
 
@@ -41,38 +40,20 @@ enum FishFigure: String, CaseIterable {
         }
     }
 
-    /// Konturpunkte (Breite 1000), einmal gelesen, dann gemerkt.
-    private static let points: [FishFigure: [CGPoint]] = {
-        var result: [FishFigure: [CGPoint]] = [:]
-        for figure in FishFigure.allCases { result[figure] = read(figure.outlineText) }
-        return result
-    }()
-
-    var outline: [CGPoint] { Self.points[self] ?? [] }
-
-    /// Liest „x,y x,y …“; Unlesbares fällt weg (reine Logik, getestet).
-    static func read(_ text: String) -> [CGPoint] {
-        text.split(separator: " ").compactMap { pair in
-            let numbers = pair.split(separator: ",").compactMap { Double($0) }
-            guard numbers.count == 2 else { return nil }
-            return CGPoint(x: numbers[0], y: numbers[1])
+    /// Höhe geteilt durch Länge, wie im Bild (getestet).
+    var ratio: CGFloat {
+        switch self {
+        case .pike: return 0.2909
+        case .perch: return 0.4875
+        case .zander: return 0.3295
+        case .trout: return 0.3511
+        case .carp: return 0.5136
+        case .bream: return 0.6136
+        case .roach: return 0.4000
+        case .eel: return 0.1475
+        case .burbot: return 0.2542
+        case .catfish: return 0.2700
+        case .sturgeon: return 0.2408
         }
-    }
-}
-
-/// Kontur eines Fischs, füllt die Breite des Rahmens.
-struct FishOutline: Shape {
-    let figure: FishFigure
-
-    func path(in rect: CGRect) -> Path {
-        let points = figure.outline
-        guard let first = points.first else { return Path() }
-        let scale = rect.width / 1000
-        func place(_ point: CGPoint) -> CGPoint { CGPoint(x: rect.minX + point.x * scale, y: rect.minY + point.y * scale) }
-        var path = Path()
-        path.move(to: place(first))
-        for point in points.dropFirst() { path.addLine(to: place(point)) }
-        path.closeSubpath()
-        return path
     }
 }

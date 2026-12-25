@@ -448,7 +448,8 @@
 "bite.best" = "%d of your %d catches.";
 "bite.honest" = "Counted from your catches, not a forecast.";
 "bite.hour.unit" = "h";
-"bite.legend" = "Each fish sits at its time. Grey is night.";
+"bite.legend" = "Each dot is one catch.";
+"bite.night.range" = "Grey is night, %@ to %@.";
 "bite.next" = "Next best: %@.";
 "club.delete.ask" = "Delete your own rule for %@?";
 "common.share" = "Share";
@@ -461,7 +462,7 @@
 "me.records.short" = "Records";
 "measure.less" = "Half a centimetre less";
 "measure.more" = "Half a centimetre more";
-"records.outline" = "Outline: does not count as a record because it is estimated or the species is not confirmed.";
+"records.outline" = "Grey fish: does not count as a record because it is estimated or the species is not confirmed.";
 "today.empty.body" = "Lay the fish next to a tape measure and take a photo. It will then hang here, as long as on the ruler.";
 
 /* Neuaufbau „Der Fisch am Lineal“ */
@@ -534,10 +535,7 @@
 "verdict.noSize" = "No minimum size in the table";
 "verdict.rule" = "Check official text";
 "verdict.size.d" = "At least %@, %@";
-"result.more" = "Features and handling";
 "manual.more" = "Date and photo";
-"sun.rise" = "Sunrise";
-"sun.set" = "Sunset";
 "waters.longest" = "Longest: %@";
 "species.search" = "Search species";
 "scan.short" = "Take photo";
