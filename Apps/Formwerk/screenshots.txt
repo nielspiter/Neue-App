@@ -2,12 +2,16 @@
 # Fotos mit Auswertung kommen zuletzt. Statt Körperfotos steht eine gezeichnete, neutrale Fläche im Bild. Leere Seiten zuerst: Ab „2-plan“ liegen Beispieldaten im Verlauf.
 1-willkommen -shotStage 0 -shotQuestion 0
 1b-koerperbild -shotStage 0 -shotQuestion 10
+1c-erstes-foto -shotStage 0 -shotQuestion 12
 3b-start-leer -shotStage 2 -startTab home
 5c-vergleich-leer -shotStage 2 -startTab compare
 2-plan -shotStage 1 -seedDemo YES
 3-start -shotStage 2 -seedDemo YES -startTab home
 3c-start-gross -shotStage 2 -seedDemo YES -startTab home -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 5-vergleich -shotStage 2 -seedDemo YES -startTab compare
+5e-vergleich-zeitleiste -shotStage 2 -seedDemo YES -startTab compare -shotTimeline 0.15
+5f-vergleich-gross -shotStage 2 -seedDemo YES -startTab compare -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+5g-vergleich-fotos -shotStage 2 -seedDemo YES -startTab compare -shotCompare pair
 5b-vergleich-schieber -shotStage 2 -seedDemo YES -startTab compare -shotCompare slider
 5d-vergleich-unten -shotStage 2 -seedDemo YES -startTab compare -shotScrollEnd YES
 6-fortschritt -shotStage 2 -seedDemo YES -startTab progress
@@ -17,12 +21,21 @@
 7c-profil-gross -shotStage 2 -seedDemo YES -startTab profile -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 8b-bezahlseite-pl -shotStage 2 -seedDemo YES -showPaywall YES -formwerk.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+9a-start-pl -shotStage 2 -seedDemo YES -startTab home -formwerk.language pl -AppleLanguages (pl) -AppleLocale pl_PL
 9b-start-fr -shotStage 2 -seedDemo YES -startTab home -formwerk.language fr -AppleLanguages (fr) -AppleLocale fr_FR
 9c-vergleich-nl -shotStage 2 -seedDemo YES -startTab compare -formwerk.language nl -AppleLanguages (nl) -AppleLocale nl_NL
 dark
 9-start-dunkel -shotStage 2 -seedDemo YES -startTab home
 9d-vergleich-dunkel -shotStage 2 -seedDemo YES -startTab compare
+9e-fortschritt-dunkel -shotStage 2 -seedDemo YES -startTab progress
+9f-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
 light
 3d-kamera -shotStage 2 -seedDemo YES -shotCameraPreview YES
+3f-foto-pruefung -shotStage 2 -seedDemo YES -shotCameraPreview YES -shotReview YES
 3e-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
 4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
+4b-ergebnis-gross -shotStage 2 -seedDemo YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+4c-ergebnis-pl -shotStage 2 -seedDemo YES -shotScan YES -formwerk.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+dark
+4d-ergebnis-dunkel -shotStage 2 -seedDemo YES -shotScan YES
+light

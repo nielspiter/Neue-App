@@ -41,13 +41,15 @@
 
 /* Hilfe */
 "help.title" = "Hilfe bei Essstörungen";
-"help.intro" = "Wenn sich Essen, Gewicht oder dein Körperbild oft wie ein Kampf anfühlen, bist du nicht allein. Diese Stellen helfen kostenlos und vertraulich.";
+"help.intro" = "Wenn sich Essen, Gewicht oder dein Körperbild oft wie ein Kampf anfühlen, bist du nicht allein. Diese Stellen helfen dir vertraulich.";
 "help.bzga.detail" = "Telefonische Beratung zu Essstörungen, auch für Angehörige.";
 "help.anad.detail" = "Beratung und Hilfe bei Essstörungen, online und vor Ort.";
 "help.ts.detail" = "Rund um die Uhr erreichbar, anonym und kostenlos.";
 "help.beat.detail" = "UK-Hilfetelefon für Essstörungen.";
 "help.anadus.detail" = "Kostenlose Hilfe bei Essstörungen in den USA.";
 "help.988.detail" = "Krisentelefon in den USA, rund um die Uhr.";
+"help.eating.detail" = "Beratung zu Essstörungen. Aktuelle Zeiten stehen auf der Website.";
+"help.talk.detail" = "Vertrauliches Gespräch, wenn es dir nicht gut geht. Aktuelle Zeiten stehen auf der Website.";
 "help.website" = "Website";
 "help.emergency" = "In einem Notfall wähle sofort 112.";
 "disclaimer.medical" = "Alle Werte sind Schätzungen und keine medizinische Beratung. Bei gesundheitlichen Fragen wende dich an eine Ärztin oder einen Arzt.";

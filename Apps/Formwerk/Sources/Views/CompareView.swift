@@ -31,15 +31,21 @@ struct CompareView: View {
     @State private var shareImage: Image?
     @State private var showImport = false
 
-    private var before: CheckIn? { checkIns.first { $0.id == beforeID } ?? checkIns.first }
-    private var after: CheckIn? { checkIns.first { $0.id == afterID } ?? checkIns.last }
+    /// Die zwei gewählten Check-ins, der ältere immer links. Ohne Wahl: der erste und der neueste.
+    private var ends: (before: CheckIn, after: CheckIn)? {
+        guard checkIns.count >= 2 else { return nil }
+        let one = checkIns.firstIndex { $0.id == beforeID } ?? 0
+        let two = checkIns.firstIndex { $0.id == afterID } ?? checkIns.count - 1
+        guard one != two else { return (checkIns[0], checkIns[checkIns.count - 1]) }
+        return (checkIns[min(one, two)], checkIns[max(one, two)])
+    }
     private var hideNumbers: Bool { planStore.plan?.hideBodyFat ?? false }
 
     var body: some View {
         NavigationStack {
             FormPage(title: T("tab.compare")) {
-                if checkIns.count >= 2, let before, let after {
-                    comparison(before, after)
+                if let ends {
+                    comparison(ends.before, ends.after)
                 } else {
                     empty
                 }
@@ -76,14 +82,12 @@ struct CompareView: View {
             ForEach(Mode.allCases) { Text($0.title).tag($0) }
         }
         .pickerStyle(.segmented)
-        FormSurface {
-            VStack(alignment: .leading, spacing: 14) {
-                pickers(before, after)
-                viewer(before, after, measured).frame(height: 400)
-                if mode == .line { legend(before, after, measured) }
-            }
+        VStack(alignment: .leading, spacing: 8) {
+            viewer(before, after, measured)
+            pickers(before, after)
+            if mode == .line { notes(measured) }
         }
-        changes(before, after)
+        changes(before, after, measured)
             .task(id: "\(before.id)\(after.id)\(mode.rawValue)") { renderShare(before, after) }
         if let shareImage {
             ShareLink(item: shareImage, preview: SharePreview(T("compare.share"), image: shareImage)) {
@@ -92,25 +96,37 @@ struct CompareView: View {
         }
     }
 
+    @ViewBuilder
     private func pickers(_ before: CheckIn, _ after: CheckIn) -> some View {
-        HStack(alignment: .top) {
-            picker(title: T("compare.before"), selection: $beforeID, current: before)
-            Spacer(minLength: 12)
-            picker(title: T("compare.after"), selection: $afterID, current: after)
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 8) {
+                picker(title: T("compare.before"), current: before, other: after, isBefore: true)
+                picker(title: T("compare.after"), current: after, other: before, isBefore: false)
+            }
+        } else {
+            HStack(alignment: .top) {
+                picker(title: T("compare.before"), current: before, other: after, isBefore: true)
+                Spacer(minLength: 12)
+                picker(title: T("compare.after"), current: after, other: before, isBefore: false)
+            }
         }
     }
 
-    private func picker(title: String, selection: Binding<UUID?>, current: CheckIn) -> some View {
+    /// Den Check-in der anderen Seite noch einmal zu wählen ergäbe keinen Vergleich, deshalb fehlt er in der Liste.
+    private func picker(title: String, current: CheckIn, other: CheckIn, isBefore: Bool) -> some View {
         Menu {
-            ForEach(checkIns) { checkIn in
-                Button(checkIn.date.fullDay) { selection.wrappedValue = checkIn.id }
+            ForEach(checkIns.filter { $0.id != other.id }) { checkIn in
+                Button(checkIn.date.fullDay) {
+                    beforeID = isBefore ? checkIn.id : other.id
+                    afterID = isBefore ? other.id : checkIn.id
+                }
             }
         } label: {
-            VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: isBefore || typeSize.isAccessibilitySize ? .leading : .trailing, spacing: 0) {
                 Text(title).font(.footnote).foregroundStyle(Ink.sub)
                 HStack(spacing: 4) {
-                    Text(current.date.shortDay).font(.wide(.subheadline))
-                    Image(systemName: "chevron.up.chevron.down").font(.caption2.weight(.semibold)).accessibilityHidden(true)
+                    Text(current.date.shortDay).font(.body.weight(.semibold))
+                    Image(systemName: "chevron.down").font(.caption2.weight(.bold)).accessibilityHidden(true)
                 }
                 .foregroundStyle(Ink.text)
             }
@@ -125,31 +141,40 @@ struct CompareView: View {
     private func viewer(_ before: CheckIn, _ after: CheckIn, _ measured: OutlineComparison) -> some View {
         switch mode {
         case .line:
-            ZStack {
-                ContourStack(outlines: lines(before, after))
-                if measured.isComparable, !hideNumbers, let outline = after.outline {
-                    ContourMeasures(outline: outline, comparison: measured)
-                }
+            let entries = lines(before, after)
+            if bothUsable(before, after), entries.count >= 2 {
+                LineTimeline(entries: entries, comparison: measured, showsNumbers: !hideNumbers)
+                    .id("\(before.id)\(after.id)")
+            } else {
+                // Fehlt eine der beiden Linien, steht keine hervor: Sie wäre nicht die von „Nachher“.
+                ContourStack(outlines: entries.map(\.outline), highlightsNewest: false).frame(height: 300)
             }
         case .slider:
-            slider(before, after)
+            slider(before, after).frame(height: 430)
         case .pair:
-            HStack(spacing: 8) {
+            HStack(spacing: 4) {
                 AlignedPhoto(image: PhotoCache.shared.image(for: before), outline: before.outline)
                     .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                 AlignedPhoto(image: PhotoCache.shared.image(for: after), outline: after.outline)
                     .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
             }
+            .frame(height: 340)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("\(before.date.fullDay), \(after.date.fullDay)")
         }
     }
 
+    private func bothUsable(_ before: CheckIn, _ after: CheckIn) -> Bool {
+        guard let old = before.outline, let new = after.outline else { return false }
+        return !old.isCutOff && !new.isCutOff
+    }
+
     /// Vorher, alles dazwischen und Nachher, älteste zuerst. Angeschnittene Körper liegen nicht sauber übereinander.
-    private func lines(_ before: CheckIn, _ after: CheckIn) -> [BodyOutline] {
-        let from = min(before.date, after.date), to = max(before.date, after.date)
-        let all = checkIns.filter { $0.date >= from && $0.date <= to }.compactMap(\.outline).filter { !$0.isCutOff }
-        return after.date >= before.date ? all : all.reversed()
+    private func lines(_ before: CheckIn, _ after: CheckIn) -> [LineTimeline.Entry] {
+        checkIns
+            .filter { $0.date >= before.date && $0.date <= after.date }
+            .compactMap { checkIn in checkIn.outline.map { LineTimeline.Entry(date: checkIn.date, outline: $0) } }
+            .filter { !$0.outline.isCutOff }
     }
 
     private func slider(_ before: CheckIn, _ after: CheckIn) -> some View {
@@ -186,54 +211,40 @@ struct CompareView: View {
         }
     }
 
-    private func legend(_ before: CheckIn, _ after: CheckIn, _ measured: OutlineComparison) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 20) { legendItems(before, after) }
-                VStack(alignment: .leading, spacing: 4) { legendItems(before, after) }
-            }
+    private func notes(_ measured: OutlineComparison) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
             if measured.isComparable {
-                if !hideNumbers {
-                    Text(T("measure.note")).font(.footnote).foregroundStyle(Ink.sub)
-                }
+                Text(hideNumbers ? T("compare.track.hint") : T("compare.track.hint") + " " + T("measure.note"))
+                    .font(.footnote).foregroundStyle(Ink.sub)
             } else {
                 Text(T("align.title")).font(.subheadline.weight(.semibold)).foregroundStyle(Ink.text)
                 ForEach(measured.issues, id: \.self) { issue in
                     Text(issue.hint).font(.footnote).foregroundStyle(Ink.sub)
                 }
+                Button(T("compare.toPair")) { mode = .pair }.buttonStyle(.formText)
             }
         }
         .fixedSize(horizontal: false, vertical: true)
     }
 
-    @ViewBuilder
-    private func legendItems(_ before: CheckIn, _ after: CheckIn) -> some View {
-        legendItem(before.date.shortDay, color: Ink.lineOld, width: 1.5)
-        legendItem(after.date.shortDay, color: theme.accent, width: 3)
-    }
-
-    private func legendItem(_ text: String, color: Color, width: CGFloat) -> some View {
-        HStack(spacing: 8) {
-            Rectangle().fill(color).frame(width: 22, height: width)
-            Text(text).font(.footnote).foregroundStyle(Ink.sub)
-        }
-    }
-
     // MARK: Was sich verändert hat
 
-    private func changes(_ before: CheckIn, _ after: CheckIn) -> some View {
+    private func changes(_ before: CheckIn, _ after: CheckIn, _ measured: OutlineComparison) -> some View {
         let deltas: [RegionDelta] = {
             guard let a = before.analysis, let b = after.analysis else { return [] }
             return CheckInMath.regionDeltas(from: a, to: b)
         }()
         return VStack(alignment: .leading, spacing: 10) {
             FormHeading(T("compare.changed"))
-            if let summary = CheckInMath.summary(of: deltas) {
+            if !deltas.isEmpty, !measured.isComparable {
+                // Ungleiche Aufnahmen täuschen Entwicklung vor. Dann lieber nichts behaupten.
+                Text(T("compare.notComparable")).font(.body).foregroundStyle(Ink.sub)
+            } else if let summary = CheckInMath.summary(of: deltas) {
                 Text(summary).font(.body).foregroundStyle(Ink.text)
             } else {
                 Text(T("compare.noAnalysis")).font(.body).foregroundStyle(Ink.sub)
             }
-            ForEach(facts(before, after), id: \.title) { fact in
+            ForEach(facts(before, after, measured), id: \.title) { fact in
                 Hairline()
                 ViewThatFits(in: .horizontal) {
                     HStack {
@@ -259,9 +270,11 @@ struct CompareView: View {
         let value: String
     }
 
-    private func facts(_ before: CheckIn, _ after: CheckIn) -> [Fact] {
+    private func facts(_ before: CheckIn, _ after: CheckIn, _ measured: OutlineComparison) -> [Fact] {
+        // „Zahlen ausblenden“ meint alle: Körperfett, Gewicht und Maßband.
+        guard !hideNumbers else { return [] }
         var result: [Fact] = []
-        if !hideNumbers, before.bfHigh > 0, after.bfHigh > 0 {
+        if measured.isComparable, before.bfHigh > 0, after.bfHigh > 0 {
             result.append(Fact(title: T("result.bodyFat"), value: BodyFatChange.text(before: before.bodyFat, after: after.bodyFat)))
         }
         if before.weightKg > 0, after.weightKg > 0 {
@@ -328,7 +341,7 @@ struct CheckInRow: View {
 
     var body: some View {
         HStack(spacing: 14) {
-            CheckInPhoto(checkIn: checkIn, cornerRadius: 8).frame(width: 45, height: 60)
+            ContourThumb(outline: checkIn.outline)
             VStack(alignment: .leading, spacing: 2) {
                 Text(checkIn.date.fullDay).font(.body.weight(.medium)).foregroundStyle(Ink.text)
                 Text(detail).font(.subheadline).foregroundStyle(Ink.sub)
@@ -336,7 +349,7 @@ struct CheckInRow: View {
             Spacer(minLength: 8)
             Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Ink.sub).accessibilityHidden(true)
         }
-        .padding(.vertical, 10)
+        .padding(.vertical, 8)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
@@ -366,7 +379,7 @@ struct CheckInDetailView: View {
                 if let analysis = checkIn.analysis { details(analysis) } else {
                     Text(T("compare.withoutAI.d")).font(.body).foregroundStyle(Ink.sub)
                 }
-                if checkIn.weightKg > 0 {
+                if checkIn.weightKg > 0, planStore.plan?.hideBodyFat != true {
                     Text(T("detail.weight", checkIn.weightKg.oneDecimal)).font(.body).foregroundStyle(Ink.text)
                 }
                 Hairline()
@@ -416,13 +429,11 @@ struct CheckInDetailView: View {
             }
         }
         if !analysis.summary.isEmpty { Text(analysis.summary).font(.body).foregroundStyle(Ink.text) }
-        FormSurface {
-            VStack(alignment: .leading, spacing: 0) {
-                Text(T("result.regions")).font(.wide(.title3)).foregroundStyle(Ink.text).padding(.bottom, 6)
-                ForEach(analysis.visibleRegions) { rating in
-                    Hairline()
-                    RegionLine(region: rating.region, score: rating.score, comment: rating.comment)
-                }
+        VStack(alignment: .leading, spacing: 0) {
+            FormHeading(T("result.regions")).padding(.bottom, 8)
+            ForEach(analysis.visibleRegions) { rating in
+                Hairline()
+                RegionLine(region: rating.region, score: rating.score, comment: rating.comment)
             }
         }
         if !analysis.focus.isEmpty {

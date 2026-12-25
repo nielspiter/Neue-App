@@ -2,9 +2,9 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Start: Tage bis zum nächsten Check-in neben den eigenen Körperlinien, Trainingswoche, Schwerpunkte.
+/// Start: Tage bis zum nächsten Check-in, daneben die eigenen Körperlinien. Die Figur steht auf dem Maßband der 12 Wochen.
+/// Darunter Strichliste der Trainingswoche und Schwerpunkte.
 struct HomeView: View {
-    @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(PlanStore.self) private var planStore
@@ -13,16 +13,18 @@ struct HomeView: View {
     @Query(sort: \CheckIn.date, order: .reverse) private var checkIns: [CheckIn]
     @Query(sort: \Workout.date, order: .reverse) private var workouts: [Workout]
 
+    /// Heute; wechselt um Mitternacht und bei der Rückkehr in die App.
+    let now: Date
     let onCheckIn: () -> Void
     let onCompare: () -> Void
 
     private var plan: BodyPlan? { planStore.plan }
     private var latest: CheckIn? { checkIns.first }
     private var assessed: CheckIn? { checkIns.first { $0.analysisData != nil } }
-    private var week: [Workout] { workouts.inWeek(of: .now) }
+    private var week: [Workout] { workouts.inWeek(of: now) }
     private var weekGoal: Int { plan?.trainingDays ?? 3 }
-    private var next: Date { plan?.nextCheckIn(after: latest?.date) ?? .now }
-    private var days: Int { CheckInMath.daysUntil(next) }
+    private var next: Date { plan?.nextCheckIn(after: latest?.date) ?? now }
+    private var days: Int { CheckInMath.daysUntil(next, now: now) }
     private var isDue: Bool { latest == nil || days <= 0 }
 
     /// Fokus aus dem letzten Check-in, sonst die Wünsche aus dem Fragebogen.
@@ -37,21 +39,23 @@ struct HomeView: View {
 
     private var careText: String? {
         guard let plan else { return nil }
+        if plan.lowBMI { return T("care.lowbmi") }
         if let assessed, plan.needsCare(bodyFat: assessed.bodyFat) || (assessed.analysis?.wellbeingFlag ?? false) { return T("care.home") }
         if plan.wellbeingCaution, checkIns.isEmpty { return T("care.onboarding") }
         return nil
     }
 
     var body: some View {
-        FormPage(title: T("tab.home")) {
+        FormPage(title: nil) {
             top
+            weeks
             if isDue {
                 Button(latest == nil ? T("home.first.cta") : T("home.due.cta"), action: onCheckIn).buttonStyle(.formMain)
             }
             if let careText { CareNote(text: careText) }
             training
             if !focus.isEmpty {
-                VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: 10) {
                     FormHeading(T("home.focus"))
                     ForEach(focus) { FocusLine(focus: $0) }
                 }
@@ -67,77 +71,107 @@ struct HomeView: View {
         if typeSize.isAccessibilitySize {
             VStack(alignment: .leading, spacing: 16) {
                 countdown
-                contour
+                contour(height: 300)
             }
         } else {
-            HStack(alignment: .top, spacing: 12) {
-                countdown.frame(maxWidth: .infinity, alignment: .leading)
-                contour.frame(width: 140)
+            HStack(alignment: .bottom, spacing: 8) {
+                countdown
+                    .padding(.top, 18)
+                    .padding(.bottom, 44)
+                    .frame(maxWidth: .infinity, minHeight: Self.figureHeight, alignment: .topLeading)
+                contour(height: Self.figureHeight).frame(width: Self.figureWidth)
             }
+            // Die Füße stehen auf der Grundlinie des Maßbands darunter: Abstand der Seite, Rand der Figur, Höhe des Bands.
+            .padding(.bottom, -20 - ContourShape.inset - WeekTape.baseline)
         }
     }
+
+    private static let figureHeight: CGFloat = 420
+    private static let figureWidth: CGFloat = 172
 
     private var countdown: some View {
         VStack(alignment: .leading, spacing: 4) {
             if latest == nil {
-                Text(T("home.first.title")).font(.wide(.title2)).foregroundStyle(Ink.text)
-                Text(T("home.first.d")).font(.body).foregroundStyle(Ink.sub).padding(.top, 4)
+                title(T("home.first.title"))
+                Text(T("home.first.d")).font(.subheadline).foregroundStyle(Ink.sub).padding(.top, 4)
             } else if isDue {
-                Text(T("home.due.title")).font(.wide(.title2)).foregroundStyle(Ink.text)
-                Text(T("home.due.d")).font(.body).foregroundStyle(Ink.sub).padding(.top, 4)
+                title(T("home.due.title"))
+                Text(T("home.due.d")).font(.subheadline).foregroundStyle(Ink.sub).padding(.top, 4)
             } else {
-                Text(T("home.wait.before")).font(.wide(.title3)).foregroundStyle(Ink.text)
-                BigFigure("\(days)")
-                Text(days == 1 ? T("home.day") : T("home.days")).font(.wide(.title3)).foregroundStyle(Ink.text)
+                title(T("home.wait.before"))
+                BigFigure("\(days)", size: 120, isWide: false).padding(.vertical, -10)
+                Text(days == 1 ? T("home.day") : T("home.days")).font(.title3.weight(.semibold)).foregroundStyle(Ink.text)
                 Text(T("home.wait.d", next.weekdayDay)).font(.subheadline).foregroundStyle(Ink.sub).padding(.top, 8)
                 Button(T("home.early"), action: onCheckIn).buttonStyle(.formText)
+            }
+            if checkIns.count >= 2 {
+                Button(T("home.compare"), action: onCompare).buttonStyle(.formText)
             }
         }
         .fixedSize(horizontal: false, vertical: true)
         .accessibilityElement(children: .contain)
     }
 
-    private var contour: some View {
-        VStack(spacing: 6) {
-            ContourStack(outlines: outlines).frame(height: 260)
-            if outlines.isEmpty {
-                Text(T("contour.empty")).font(.caption).foregroundStyle(Ink.sub).multilineTextAlignment(.center)
-            } else if checkIns.count >= 2 {
-                Button(T("home.compare"), action: onCompare)
-                    .buttonStyle(.formText)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+    private func title(_ text: String) -> some View {
+        Text(text).font(.title3.weight(.semibold)).foregroundStyle(Ink.text).accessibilityAddTraits(.isHeader)
+    }
+
+    private func contour(height: CGFloat) -> some View {
+        ContourStack(outlines: outlines)
+            .frame(height: height)
+            .frame(maxWidth: .infinity)
+            .contentShape(Rectangle())
+    }
+
+    // MARK: 12 Wochen
+
+    @ViewBuilder
+    private var weeks: some View {
+        if let plan {
+            VStack(alignment: .leading, spacing: 6) {
+                WeekTape(plan: plan, done: plan.doneDates(checkIns: checkIns.map(\.date)), now: now, gap: typeSize.isAccessibilitySize ? nil : 0.64...0.87)
+                if plan.isOver(now: now) {
+                    Text(T("plan.over")).font(.subheadline).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true)
+                    if !isDue {
+                        Button(T("plan.again")) { planStore.startNextBlock(now: now) }.buttonStyle(.formText)
+                    }
+                } else {
+                    Text(outlines.isEmpty ? T("contour.empty") : T("week.of", min(plan.week(now: now), BodyPlan.blockWeeks), BodyPlan.blockWeeks))
+                        .font(.footnote).foregroundStyle(Ink.sub)
+                }
             }
         }
-        .frame(maxWidth: .infinity)
     }
 
     // MARK: Training
 
     private var training: some View {
-        FormSurface {
-            VStack(alignment: .leading, spacing: 16) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(T("home.week")).font(.wide(.title3)).foregroundStyle(Ink.text)
-                    Text(T("home.week.count", week.count, weekGoal)).font(.subheadline).foregroundStyle(Ink.sub)
+        VStack(alignment: .leading, spacing: 14) {
+            FormHeading(T("home.week"))
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 18) {
+                    TallyMarks(done: week.count, goal: weekGoal)
+                    weekCount.lineLimit(1)
                 }
-                HStack(spacing: 6) {
-                    ForEach(0..<max(weekGoal, week.count), id: \.self) { index in
-                        Capsule().fill(index < week.count ? theme.accent : Ink.hair).frame(height: 6)
-                    }
-                }
-                .accessibilityHidden(true)
-                if isDue {
-                    // Ein Hauptknopf je Bildschirm: Solange ein Check-in ansteht, ist das der Check-in.
-                    Button(T("home.log"), action: logWorkout).buttonStyle(.formText)
-                } else {
-                    Button(T("home.log"), action: logWorkout).buttonStyle(.formMain)
-                }
-                if let last = week.first, Calendar.current.isDateInToday(last.date) {
-                    Button(T("home.undo")) { undo(last) }.buttonStyle(.formQuiet)
+                VStack(alignment: .leading, spacing: 8) {
+                    TallyMarks(done: week.count, goal: weekGoal)
+                    weekCount
                 }
             }
+            if isDue {
+                // Ein Hauptknopf je Bildschirm: Solange ein Check-in ansteht, ist das der Check-in.
+                Button(T("home.log"), action: logWorkout).buttonStyle(.formText)
+            } else {
+                Button(T("home.log"), action: logWorkout).buttonStyle(.formMain)
+            }
+            if let last = week.first, Calendar.current.isDate(last.date, inSameDayAs: now) {
+                Button(T("home.undo")) { undo(last) }.buttonStyle(.formQuiet)
+            }
         }
+    }
+
+    private var weekCount: some View {
+        Text(T("home.week.count", week.count, weekGoal)).font(.subheadline).foregroundStyle(Ink.sub)
     }
 
     private func logWorkout() {

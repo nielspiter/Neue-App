@@ -31,7 +31,8 @@ struct CheckInExport: Transferable {
             row += regions.map { _ in "" }
             lines.append(row.joined(separator: ";"))
         }
-        return CheckInExport(csv: lines.joined(separator: "\n") + "\n")
+        // Kennzeichen am Anfang: Sonst zeigt Excel Umlaute und „–“ als Zeichensalat.
+        return CheckInExport(csv: "\u{FEFF}" + lines.joined(separator: "\n") + "\n")
     }
 
     static var transferRepresentation: some TransferRepresentation {

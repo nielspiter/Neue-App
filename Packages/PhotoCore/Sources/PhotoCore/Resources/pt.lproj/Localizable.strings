@@ -41,13 +41,15 @@
 
 /* Ajuda */
 "help.title" = "Ajuda em caso de perturbações alimentares";
-"help.intro" = "Se a comida, o peso ou a imagem do seu corpo parecem muitas vezes uma luta, não está sozinho(a). Estes serviços ajudam de forma gratuita e confidencial.";
+"help.intro" = "Se a comida, o peso ou a imagem do seu corpo parecem muitas vezes uma luta, não está sozinho(a). Estes serviços ajudam de forma confidencial.";
 "help.bzga.detail" = "Aconselhamento telefónico sobre perturbações alimentares, também para familiares.";
 "help.anad.detail" = "Aconselhamento e ajuda em caso de perturbações alimentares, online e presencialmente.";
 "help.ts.detail" = "Disponível 24 horas por dia, anónimo e gratuito.";
 "help.beat.detail" = "Linha de apoio do Reino Unido para perturbações alimentares.";
 "help.anadus.detail" = "Ajuda gratuita para perturbações alimentares nos EUA.";
 "help.988.detail" = "Linha de crise nos EUA, 24 horas por dia.";
+"help.eating.detail" = "Aconselhamento sobre perturbações alimentares. Os horários atuais estão no site.";
+"help.talk.detail" = "Uma conversa confidencial quando não está bem. Os horários atuais estão no site.";
 "help.website" = "Website";
 "help.emergency" = "Em caso de emergência, ligue de imediato para o 112.";
 "disclaimer.medical" = "Todos os valores são estimativas e não constituem aconselhamento médico. Em caso de questões de saúde, consulte um médico.";

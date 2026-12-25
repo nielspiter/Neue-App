@@ -12,7 +12,8 @@
 | Abos | `formwerk.premium.yearly` (Vorschlag 39,99 €, 7 Tage gratis), `formwerk.premium.monthly` (9,99 €), kein Wochenabo |
 | Gratis | 2 KI-Auswertungen; ohne Grenze: Fotos ohne KI speichern, ältere Fotos einlesen, Vergleich, Körperlinie, Export |
 | Aufbau | eigene flache Menüleiste mit 4 Plätzen, Knopf für die Kamera im Inhalt, „Plan, dann App“ |
-| Farben | Grund `#F5F7FA`, Schrift `#0E1116`, eine Aktionsfarbe `#3D3DF5` (dunkel aufgehellt), keine Verläufe |
+| Farben | Grund `#F5F7FA`, Schrift `#0E1116`, eine Aktionsfarbe `#3D3DF5` (dunkel aufgehellt), keine Verläufe, keine Karten |
+| Bildmotiv | Körperlinie auf einem Maßband: 12 Wochen, Körperfett-Spanne und Zeitleiste sind Maßbänder, die Trainingswoche ist eine Strichliste |
 | Symbol | `icon_motif.py` zeichnet App-Symbol und Willkommensbild aus derselben Linie wie `ExampleBody.swift` |
 
 ## Eigener Nutzen
@@ -20,10 +21,15 @@
   `OutlineVision.swift`). Alle Check-ins liegen gleich groß übereinander.
 - **Maße nur bei gleicher Aufnahme:** Schultern und Taille in Prozent zur Körperhöhe. Weichen Haltung, Neigung, Abstand
   oder Armhaltung ab, nennt die App den Grund und zeigt keine Zahl. Unter 2 % gilt als gleich.
-- **Eigene Kamera:** letztes Foto durchscheinend, Selbstauslöser 3 oder 10 Sekunden mit Lampen-Blinken.
+- **Zeitleiste im Vergleich:** Am Punkt ziehen, und die Linie wandert von Foto zu Foto. Zwischenstände sind als gerechnet
+  beschriftet, nach dem Loslassen rastet der Punkt am nächsten Foto ein (`LineMorph`, `LineTimeline`).
+- **Prüfung gleich nach der Aufnahme:** Passt das Foto zum letzten? Sonst steht der Grund da, solange das iPhone noch
+  aufgebaut ist (`ShotCheck`, nur auf dem iPhone).
+- **Eigene Kamera:** letztes Foto durchscheinend mit seiner Körperlinie als Schablone, Selbstauslöser 3 oder 10 Sekunden mit Lampen-Blinken.
 - **Ältere Fotos einlesen** mit dem Aufnahmedatum aus dem Bild, ohne KI und gratis.
 - Vergleich als Linie, mit Schieber oder zwei Fotos; Fotos werden automatisch auf gleiche Größe gebracht.
-- Gewicht und Taille (Maßband) von Hand, Training abhaken und zurücknehmen, 12-Wochen-Termine.
+- Gewicht und Taille (Maßband) von Hand, Training abhaken und zurücknehmen, 12-Wochen-Termine,
+  danach auf Wunsch die nächsten 12 Wochen.
 
 ## Schutz
 - Fotos liegen als Dateien im App-Ordner `CheckInFotos` (Dateischutz „vollständig“: gesperrt, solange das iPhone gesperrt
@@ -34,6 +40,11 @@
   ab, auf denen jemand minderjährig wirken könnte.
 - Körperfett nur als Spanne (mindestens 4 Punkte breit), ganz ausblendbar. Keine Note für den Körper, kein Vergleich mit
   anderen, keine Diäten, keine Gesundheitsversprechen.
+- Entwicklung von Muskelgruppen und Körperfett nennt die App nur, wenn beide Fotos gleich aufgenommen sind.
+- „Zahlen ausblenden“ blendet Körperfett, Gewicht, Maßband, Eiweiß-Menge und gemessene Unterschiede aus.
+- Listen zeigen die gezeichnete Linie statt des Körperfotos.
+- Keine Aussagen zur Körperhaltung (das macht Haltungscheck); das Feld `posture` der KI wird nicht angezeigt.
+- Fett-Ziele werden bei niedrigem BMI oder „belastet mich sehr“ zu „Fit bleiben“ (`effectiveGoal`), auch gegenüber der KI.
 - Kein Abnehm-Rat bei niedrigem BMI (< 18,5) oder sehr niedriger Schätzung; Hilfe-Karte statt Definitions-Tipps.
 - Check-in nach weniger als 3 Tagen: freundliche Rückfrage.
 

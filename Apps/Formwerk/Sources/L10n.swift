@@ -1,5 +1,6 @@
 import Foundation
 import SwiftUI
+import PhotoCore
 
 /// Sprachwahl in der App: „Wie das iPhone“ oder eine der 8 Sprachen, sofort wirksam, nur auf dem iPhone gespeichert.
 enum FormLanguage {
@@ -26,14 +27,19 @@ enum FormLanguage {
 
     static var locale: Locale { Locale(identifier: effective) }
 
-    /// Setzt zusätzlich die bevorzugte Sprache der App: Dann sprechen auch die Seiten des Kerns und die Antworten der KI
-    /// diese Sprache, spätestens ab dem nächsten Start.
+    /// Setzt zusätzlich die bevorzugte Sprache der App, damit auch Fragen von iOS (Kamera, Face ID) dazu passen.
     static func choose(_ code: String) {
         if code.isEmpty {
             UserDefaults.standard.removeObject(forKey: "AppleLanguages")
         } else {
             UserDefaults.standard.set([code], forKey: "AppleLanguages")
         }
+    }
+
+    /// Texte des Kerns (Bezahlseite, Zustimmung, Hilfe) und die Antworten der KI in der gewählten Sprache.
+    /// Vor dem Zeichnen aufrufen, beim Start und nach jedem Wechsel.
+    static func applyToCore() {
+        CoreText.apply(language: effective, overrides: AppRecipe.coreTexts)
     }
 
     static var bundle: Bundle { LanguageBundles.shared.bundle(for: effective) }
@@ -78,6 +84,8 @@ extension Date {
     var shortDay: String { formatted(Date.FormatStyle(locale: FormLanguage.locale).day().month(.abbreviated)) }
     /// „8. Januar“
     var longDay: String { formatted(Date.FormatStyle(locale: FormLanguage.locale).day().month(.wide)) }
+    /// „8. Januar“ ohne Umbruch zwischen Tag und Monat, für Überschriften.
+    var longDayTogether: String { longDay.replacingOccurrences(of: " ", with: "\u{00A0}") }
     /// „Freitag, 8. Januar“
     var weekdayDay: String { formatted(Date.FormatStyle(locale: FormLanguage.locale).weekday(.wide).day().month(.wide)) }
     /// „8. Januar 2027“
@@ -87,8 +95,6 @@ extension Date {
 /// Zeile „Sprache“ im Profil.
 struct LanguagePicker: View {
     @AppStorage(FormLanguage.key) private var language = ""
-    /// Sprache beim Start: Die allgemeinen Seiten (Bezahlseite, Zustimmung) wechseln erst nach einem Neustart.
-    private static let atLaunch = FormLanguage.selected
 
     var body: some View {
         Picker(T("profile.language"), selection: Binding(get: { language }, set: { code in
@@ -100,10 +106,21 @@ struct LanguagePicker: View {
                 Text(option.name).tag(option.id)
             }
         }
-        if language != Self.atLaunch {
-            Text(T("profile.language.restart"))
-                .font(.footnote)
-                .foregroundStyle(Ink.sub)
-        }
     }
+}
+
+/// Zahlen von Hand eingeben: Komma oder Punkt, in jeder Sprache.
+enum NumberInput {
+    static let weight: ClosedRange<Double> = 30...250
+    static let waist: ClosedRange<Double> = 40...200
+
+    /// `nil`, wenn keine Zahl dasteht oder sie außerhalb des Bereichs liegt. Auf eine Nachkommastelle gerundet.
+    static func value(_ text: String, in range: ClosedRange<Double>) -> Double? {
+        let clean = text.trimmingCharacters(in: .whitespacesAndNewlines).replacingOccurrences(of: ",", with: ".")
+        guard let number = Double(clean), number.isFinite else { return nil }
+        let rounded = (number * 10).rounded() / 10
+        return range.contains(rounded) ? rounded : nil
+    }
+
+    static func isEmpty(_ text: String) -> Bool { text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 }

@@ -17,13 +17,18 @@ struct CheckInResultView: View {
     let isDemo: Bool
     let onDone: () -> Void
     let onRetake: () -> Void
+    let onSaveOnly: () -> Void
+    /// Schon nach der Aufnahme berechnete Linie.
+    var knownOutline: BodyOutline?
     var canReanalyze = false
     var reanalyze: ([String: String]) -> Void = { _ in }
 
     @State private var outline: BodyOutline?
     @State private var outlineReady = false
-    @State private var saveWeight = false
-    @State private var weight: Double = 75
+    @State private var weightText = ""
+    @State private var confirmDiscard = false
+    /// Nach dem Speichern steht der neue Eintrag selbst in der Liste; verglichen wird nur mit älteren.
+    @State private var openedAt = Date.now
     @State private var isSaving = false
     @State private var saved = false
     @State private var saveFailed = false
@@ -35,7 +40,12 @@ struct CheckInResultView: View {
     private var plan: BodyPlan? { planStore.plan }
     private var hideNumbers: Bool { plan?.hideBodyFat ?? false }
     /// Letzter Check-in mit Auswertung: Nur damit lässt sich eine Stufe vergleichen.
-    private var previous: CheckIn? { checkIns.first { $0.analysisData != nil } }
+    private var previous: CheckIn? { checkIns.first { $0.analysisData != nil && $0.date < openedAt } }
+    /// Eine Entwicklung nennt die App nur, wenn beide Fotos gleich aufgenommen sind.
+    private var isComparable: Bool { outlineReady && CheckInMath.areComparable(previous?.outline, outline) }
+    private var weightIsWrong: Bool {
+        !NumberInput.isEmpty(weightText) && NumberInput.value(weightText, in: NumberInput.weight) == nil
+    }
     private var needsCare: Bool {
         analysis.wellbeingFlag || (plan?.needsCare(bodyFat: analysis.bodyFat) ?? false)
     }
@@ -56,10 +66,22 @@ struct CheckInResultView: View {
                 reanalyze(changes)
             }
         }
+        .confirmationDialog(T("result.discard.title"), isPresented: $confirmDiscard, titleVisibility: .visible) {
+            Button(T("result.save")) { Task { await save() } }
+            Button(T("result.discard"), role: .destructive, action: onDone)
+            Button(T("common.cancel"), role: .cancel) {}
+        } message: {
+            Text(T("result.discard.d"))
+        }
         .alert(T("save.failed"), isPresented: $saveFailed) { Button(T("common.ok")) {} }
         .task {
-            if let last = checkIns.first(where: { $0.weightKg > 0 })?.weightKg { weight = last } else { weight = plan?.weightKg ?? 75 }
-            outline = ScreenshotSupport.opensAnalysis ? ScreenshotSupport.liveOutline : await OutlineVision.outline(from: images[0])
+            if ScreenshotSupport.opensAnalysis {
+                outline = ScreenshotSupport.liveOutline
+            } else if let knownOutline {
+                outline = knownOutline
+            } else {
+                outline = await OutlineVision.outline(from: images[0])
+            }
             outlineReady = true
         }
     }
@@ -83,6 +105,9 @@ struct CheckInResultView: View {
                 if analysis.issue != "looks_underage" {
                     Button(T("result.retake"), action: onRetake).buttonStyle(.formMain).padding(.top, 8)
                 }
+                if canSaveWithoutAI {
+                    Button(T("camera.saveOnly"), action: onSaveOnly).buttonStyle(.formText)
+                }
                 Button(T("common.close"), action: onDone).buttonStyle(.formQuiet)
             }
             .fixedSize(horizontal: false, vertical: true)
@@ -90,6 +115,9 @@ struct CheckInResultView: View {
             .padding(24)
         }
     }
+
+    /// Zu dunkel, falsche Haltung, weite Kleidung: Als Erinnerungsfoto taugt es trotzdem.
+    private var canSaveWithoutAI: Bool { !["looks_underage", "no_person", "several_people"].contains(analysis.issue) }
 
     private var issueTitle: String {
         switch analysis.issue {
@@ -109,24 +137,21 @@ struct CheckInResultView: View {
             VStack(alignment: .leading, spacing: 20) {
                 header
                 hero
+                if !hideNumbers { BodyFatScale(range: analysis.bodyFat) }
                 if needsCare { CareNote(text: T("care.result")) }
                 if !analysis.summary.isEmpty {
                     Text(analysis.summary).font(.body).foregroundStyle(Ink.text).fixedSize(horizontal: false, vertical: true)
                 }
                 regions
                 focusBlock
-                if !analysis.posture.isEmpty {
-                    VStack(alignment: .leading, spacing: 4) {
-                        FormHeading(T("result.posture"))
-                        Text(analysis.posture).font(.subheadline).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true)
-                    }
-                }
                 options
                 footnotes
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
         }
+        .scrollDismissesKeyboard(.interactively)
+        .coversStatusBar()
         .safeAreaInset(edge: .bottom) { actions }
     }
 
@@ -134,7 +159,7 @@ struct CheckInResultView: View {
         HStack {
             Text(T("result.title")).font(.wide(.title2)).foregroundStyle(Ink.text).accessibilityAddTraits(.isHeader)
             Spacer(minLength: 8)
-            Button(action: onDone) {
+            Button { if saved { onDone() } else { confirmDiscard = true } } label: {
                 Image(systemName: "xmark").font(.body.weight(.semibold)).foregroundStyle(Ink.text).frame(width: 44, height: 44)
             }
             .accessibilityLabel(T("common.close"))
@@ -159,19 +184,19 @@ struct CheckInResultView: View {
 
     private var photo: some View {
         VStack(alignment: .leading, spacing: 8) {
-            PhotoWithContour(image: images[0], outline: outline).frame(width: 160, height: 213)
+            PhotoWithContour(image: images[0], outline: outline).frame(width: 172, height: 229)
             if images.count > 1 {
                 HStack(spacing: 8) {
                     ForEach(images.indices.dropFirst(), id: \.self) { index in
                         Image(uiImage: images[index]).resizable().scaledToFill()
-                            .frame(width: 76, height: 100)
+                            .frame(width: 82, height: 108)
                             .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                             .accessibilityLabel(index == 1 ? T("photo.side") : T("photo.back"))
                     }
                 }
             }
             if outlineReady, outline == nil {
-                Text(T("result.noLine")).font(.caption).foregroundStyle(Ink.sub).frame(width: 160, alignment: .leading)
+                Text(T("result.noLine")).font(.caption).foregroundStyle(Ink.sub).frame(width: 172, alignment: .leading)
             }
         }
     }
@@ -186,11 +211,10 @@ struct CheckInResultView: View {
             } else {
                 Text(T("result.bodyFat")).font(.subheadline).foregroundStyle(Ink.sub)
                 BigFigure(analysis.bodyFat.text, size: 40)
-                BodyFatScale(range: analysis.bodyFat)
                 Text(confidenceText).font(.subheadline.weight(.semibold)).foregroundStyle(Ink.text)
                 Text(T("result.why")).font(.footnote).foregroundStyle(Ink.sub)
                 if let change {
-                    Text(change).font(.footnote).foregroundStyle(Ink.sub)
+                    Text(change).font(.footnote.weight(.semibold)).foregroundStyle(Ink.text)
                 }
             }
         }
@@ -211,25 +235,28 @@ struct CheckInResultView: View {
     }
 
     private var change: String? {
-        guard let previous, previous.bfHigh > 0 else { return nil }
+        guard isComparable, let previous, previous.bfHigh > 0 else { return nil }
         return T("result.since", previous.date.shortDay, BodyFatChange.text(before: previous.bodyFat, after: analysis.bodyFat))
     }
 
     private var regions: some View {
-        FormSurface {
-            VStack(alignment: .leading, spacing: 0) {
-                Text(T("result.regions")).font(.wide(.title3)).foregroundStyle(Ink.text).padding(.bottom, 6)
-                ForEach(analysis.visibleRegions) { rating in
-                    Hairline()
-                    RegionLine(region: rating.region, score: rating.score,
-                               previous: previous?.score(for: rating.region), comment: rating.comment)
-                }
-                Text(T("result.regions.d")).font(.footnote).foregroundStyle(Ink.sub).padding(.top, 8)
-                if canReanalyze, !saved {
-                    Button(T("correct.open")) { showCorrection = true }.buttonStyle(.formText)
-                }
+        VStack(alignment: .leading, spacing: 0) {
+            FormHeading(T("result.regions")).padding(.bottom, 8)
+            if previous != nil, outlineReady, !isComparable {
+                Text(T("compare.notComparable")).font(.footnote).foregroundStyle(Ink.sub).padding(.bottom, 10)
+            }
+            ForEach(analysis.visibleRegions) { rating in
+                Hairline()
+                RegionLine(region: rating.region, score: rating.score,
+                           previous: isComparable ? previous?.score(for: rating.region) : nil, comment: rating.comment)
+            }
+            Hairline()
+            Text(T("result.regions.d")).font(.footnote).foregroundStyle(Ink.sub).padding(.top, 8)
+            if canReanalyze, !saved {
+                Button(T("correct.open")) { showCorrection = true }.buttonStyle(.formText)
             }
         }
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     @ViewBuilder
@@ -244,11 +271,10 @@ struct CheckInResultView: View {
     private var options: some View {
         VStack(alignment: .leading, spacing: 12) {
             Hairline()
-            Toggle(T("result.weight.toggle"), isOn: $saveWeight)
-            if saveWeight {
-                Stepper(value: $weight, in: 40...200, step: 0.1) {
-                    Text("\(weight.oneDecimal) kg").font(.wide(.title3)).monospacedDigit()
-                }
+            if !hideNumbers {
+                // Der letzte Wert steht nur blass im Feld: Gespeichert wird, was heute eingetragen ist.
+                NumberField(title: T("result.weight.toggle"), unit: "kg", placeholder: lastWeight.oneDecimal,
+                            range: NumberInput.weight, text: $weightText)
             }
             if offerReminder, let plan {
                 Toggle(T("result.remind", CheckInReminder.date(plan: plan, last: .now).weekdayDay), isOn: $remindNext)
@@ -257,6 +283,8 @@ struct CheckInResultView: View {
         .foregroundStyle(Ink.text)
         .tint(theme.accent)
     }
+
+    private var lastWeight: Double { checkIns.first { $0.weightKg > 0 }?.weightKg ?? plan?.weightKg ?? 75 }
 
     private var footnotes: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -272,9 +300,9 @@ struct CheckInResultView: View {
             VStack(spacing: 2) {
                 Button(saved ? T("result.saved") : T("result.save")) { Task { await save() } }
                     .buttonStyle(.formMain)
-                    .disabled(saved || isSaving)
+                    .disabled(saved || isSaving || weightIsWrong)
                 if !saved {
-                    Button(T("result.discard"), action: onDone).buttonStyle(.formQuiet)
+                    Button(T("result.discard")) { confirmDiscard = true }.buttonStyle(.formQuiet)
                 }
             }
             .padding(.horizontal, 20)
@@ -285,13 +313,13 @@ struct CheckInResultView: View {
     }
 
     private func save() async {
-        guard !isSaving, !saved else { return }
+        guard !isSaving, !saved, !weightIsWrong else { return }
         isSaving = true
         defer { isSaving = false }
         let hadOne = previous != nil
         let line: BodyOutline?
         if outlineReady { line = outline } else { line = await OutlineVision.outline(from: images[0]) }
-        let kilos = saveWeight ? (weight * 10).rounded() / 10 : 0
+        let kilos = NumberInput.value(weightText, in: NumberInput.weight) ?? 0
         do {
             try CheckInStore.add(images: images, outline: line, analysis: analysis, weightKg: kilos, in: context)
         } catch {

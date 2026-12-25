@@ -12,10 +12,13 @@ struct CheckInFlow: View {
     let previous: CheckIn?
     let onClose: () -> Void
 
-    @State private var images: [UIImage] = []
+    @State private var images: [UIImage] = ScreenshotSupport.showsReview ? [ScreenshotSupport.livePicture] : []
     @State private var isAnalyzing = ScreenshotSupport.opensAnalysis
     @State private var isSaving = false
     @State private var saveFailed = false
+    /// Linie des ersten Fotos, gleich nach der Aufnahme berechnet (nur auf dem iPhone).
+    @State private var outline: BodyOutline?
+    @State private var outlineReady = false
 
     var body: some View {
         Group {
@@ -25,12 +28,23 @@ struct CheckInFlow: View {
                 CheckInCamera(
                     images: $images,
                     references: AppRecipe.referenceImages(from: previous),
+                    lastOutline: previous?.outline,
+                    check: outlineReady ? ShotCheck(outline: outline, last: previous?.outline) : nil,
                     isSaving: isSaving,
                     onAnalyze: { isAnalyzing = true },
                     onSaveOnly: { Task { await saveOnly() } },
                     onClose: onClose
                 )
             }
+        }
+        .task(id: images.first.map { ObjectIdentifier($0) }) {
+            outline = nil
+            outlineReady = false
+            guard let front = images.first else { return }
+            let found = ScreenshotSupport.showsReview ? ScreenshotSupport.liveOutline : await OutlineVision.outline(from: front)
+            guard !Task.isCancelled else { return }
+            outline = found
+            outlineReady = true
         }
         .alert(T("save.failed"), isPresented: $saveFailed) { Button(T("common.ok")) {} }
         .privacyShield()
@@ -41,6 +55,8 @@ struct CheckInFlow: View {
             config: AppRecipe.scanConfig(plan: planStore.plan, previous: previous),
             presetImages: images,
             countsAsScan: { $0.isUsable },
+            // Die App hat eine eigene Kamera: „Neues Foto“ führt dorthin, nicht in die des Kerns.
+            onPresetRetake: retake,
             // Zustimmung abgelehnt, Bezahlseite geschlossen oder Fehler: zurück zu den Fotos.
             onClose: { if images.isEmpty { onClose() } else { isAnalyzing = false } }
         ) { scan in
@@ -48,22 +64,27 @@ struct CheckInFlow: View {
                 images: ScreenshotSupport.opensAnalysis ? [ScreenshotSupport.livePicture] : scan.images,
                 analysis: scan.output, isDemo: scan.isDemo,
                 onDone: onClose,
-                onRetake: {
-                    images = []
-                    isAnalyzing = false
-                },
+                onRetake: retake,
+                onSaveOnly: { Task { await saveOnly() } },
+                knownOutline: outline,
                 canReanalyze: scan.canReanalyze, reanalyze: scan.reanalyze
             )
         }
+    }
+
+    private func retake() {
+        images = []
+        isAnalyzing = false
     }
 
     private func saveOnly() async {
         guard !isSaving, let front = images.first else { return }
         isSaving = true
         defer { isSaving = false }
-        let outline = await OutlineVision.outline(from: front)
+        let line: BodyOutline?
+        if outlineReady { line = outline } else { line = await OutlineVision.outline(from: front) }
         do {
-            try CheckInStore.add(images: images, outline: outline, analysis: nil, in: context)
+            try CheckInStore.add(images: images, outline: line, analysis: nil, in: context)
         } catch {
             saveFailed = true
             return

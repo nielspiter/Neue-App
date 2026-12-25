@@ -26,6 +26,15 @@ struct BodyPlan: Codable, Equatable {
     /// Angabe "oft unzufrieden", "kämpfe damit" oder "möchte ich nicht sagen": behutsamer Ton und Hilfe-Hinweis.
     var wellbeingCaution: Bool
     var startDate: Date
+    /// Fehlt in Plänen aus früheren Fassungen; dann zählt `age` ab dem Start des Plans.
+    var birthYear: Int?
+
+    /// Alter heute (nach Kalenderjahr), nicht das vom Tag des Fragebogens.
+    func currentAge(now: Date = .now, calendar: Calendar = .current) -> Int {
+        let thisYear = calendar.component(.year, from: now)
+        if let birthYear { return max(18, thisYear - birthYear) }
+        return age + max(0, thisYear - calendar.component(.year, from: startDate))
+    }
 
     var bmi: Double {
         let m = heightCm / 100
@@ -34,6 +43,13 @@ struct BodyPlan: Codable, Equatable {
 
     /// Niedriger BMI: kein Abnehm-Ziel, Hinweis auf ärztliche Begleitung.
     var lowBMI: Bool { bmi > 0 && bmi < 18.5 }
+
+    /// Ziel, nach dem Formwerk wirklich plant: Bei niedrigem Gewicht, und wenn jemand mit seinem Körperbild kämpft und
+    /// Zahlen ausblendet, plant die App kein Abnehmen, auch wenn das im Fragebogen gewählt wurde.
+    var effectiveGoal: Goal {
+        guard goal == .recomp || goal == .defined else { return goal }
+        return lowBMI || (hideBodyFat && wellbeingCaution) ? .health : goal
+    }
 
     /// Unterhalb dieser Körperfett-Schätzung rät die App von weiterem Definieren ab.
     var leanFloor: Double {
@@ -76,6 +92,25 @@ struct BodyPlan: Codable, Equatable {
         return max(days, 0) / 7 + 1
     }
 
+    /// Die 12 Wochen sind vorbei.
+    func isOver(now: Date = .now, calendar: Calendar = .current) -> Bool {
+        calendar.startOfDay(for: now) >= calendar.startOfDay(for: blockEnd)
+    }
+
+    /// Anteil der 12 Wochen, der hinter uns liegt (0 bis 1).
+    func share(now: Date = .now, calendar: Calendar = .current) -> Double {
+        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: startDate), to: calendar.startOfDay(for: now)).day ?? 0
+        return min(max(Double(days) / Double(Self.blockWeeks * 7), 0), 1)
+    }
+
+    /// Neuer 12-Wochen-Block ab heute, mit denselben Angaben.
+    func nextBlock(now: Date = .now, calendar: Calendar = .current) -> BodyPlan {
+        var plan = self
+        plan.age = currentAge(now: now, calendar: calendar)
+        plan.startDate = now
+        return plan
+    }
+
     /// Nächster Check-in: Rhythmus ab dem letzten Check-in, sonst sofort.
     func nextCheckIn(after last: Date?) -> Date {
         guard let last else { return startDate }
@@ -107,7 +142,8 @@ struct BodyPlan: Codable, Equatable {
             focusWish: answers.list("focusWish"),
             hideBodyFat: feel == "struggle" || answers["numbers"] == "hide",
             wellbeingCaution: feel != "good",
-            startDate: now
+            startDate: now,
+            birthYear: year
         )
     }
 }
@@ -148,6 +184,11 @@ final class PlanStore {
         if let data = UserDefaults.standard.data(forKey: Self.key) {
             plan = try? JSONDecoder().decode(BodyPlan.self, from: data)
         }
+    }
+
+    /// Nächste 12 Wochen mit denselben Angaben. Check-ins und Verlauf bleiben.
+    func startNextBlock(now: Date = .now) {
+        plan = plan?.nextBlock(now: now)
     }
 
     func reset() {
@@ -201,19 +242,45 @@ enum CheckInReminder {
     }
 }
 
-/// Tägliche Erinnerung ans Training um 18 Uhr.
+/// Erinnerung ans Training um 18 Uhr, an so vielen Tagen der Woche, wie der Plan vorsieht.
 enum TrainingReminder {
+    /// Frühere Fassungen erinnerten täglich unter dieser Kennung.
     static let id = "formwerk.training"
     static let storageKey = "formwerk.reminders.training"
+    static let hour = 18
     static var isOn: Bool { UserDefaults.standard.bool(forKey: storageKey) }
+    static var allIDs: [String] { [id] + (1...7).map { "\(id).\($0)" } }
+
+    /// Wochentage (1 = Sonntag), mit Pausen verteilt.
+    static func weekdays(for count: Int) -> [Int] {
+        switch count {
+        case ...1: return [2]
+        case 2: return [2, 5]
+        case 3: return [2, 4, 6]
+        case 4: return [2, 3, 5, 6]
+        case 5: return [2, 3, 4, 5, 6]
+        case 6: return [2, 3, 4, 5, 6, 7]
+        default: return [2, 3, 4, 5, 6, 7, 1]
+        }
+    }
+
+    /// „Mo, Mi, Fr“ in der gewählten Sprache.
+    static func dayNames(for count: Int, locale: Locale = FormLanguage.locale) -> String {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.locale = locale
+        let names = calendar.shortStandaloneWeekdaySymbols
+        return weekdays(for: count).map { names[$0 - 1] }.joined(separator: ", ")
+    }
 
     @MainActor @discardableResult
-    static func reschedule(asks: Bool = true) async -> Bool {
-        Reminders.cancel([id])
-        guard isOn else { return true }
+    static func reschedule(plan: BodyPlan?, asks: Bool = true) async -> Bool {
+        Reminders.cancel(allIDs)
+        guard isOn, let plan else { return true }
         let allowed = asks ? await Reminders.requestPermission() : await Reminders.isAuthorized()
         guard allowed else { return false }
-        await Reminders.scheduleDaily(id: id, hour: 18, minute: 0, title: "Formwerk", body: T("rem.training"))
+        for day in weekdays(for: plan.trainingDays) {
+            await Reminders.scheduleWeekly(id: "\(id).\(day)", weekday: day, hour: hour, title: "Formwerk", body: T("rem.training"))
+        }
         return true
     }
 }
@@ -241,6 +308,11 @@ enum CheckInMath {
 }
 
 extension CheckInMath {
+    /// Sind beide Fotos gleich genug aufgenommen? Nur dann nennt die App eine Entwicklung von Muskeln oder Körperfett.
+    static func areComparable(_ before: BodyOutline?, _ after: BodyOutline?) -> Bool {
+        OutlineComparison(before: before, after: after).isComparable
+    }
+
     /// Ein Satz, was sich verändert hat. Nennt nur Stufen, keine Noten.
     static func summary(of deltas: [RegionDelta]) -> String? {
         guard !deltas.isEmpty else { return nil }

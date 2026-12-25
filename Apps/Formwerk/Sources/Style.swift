@@ -43,14 +43,19 @@ struct BigFigure: View {
     let text: String
     @ScaledMetric private var size: CGFloat
 
-    init(_ text: String, size: CGFloat = 64) {
+    private let limit: CGFloat
+    private let isWide: Bool
+
+    init(_ text: String, size: CGFloat = 64, isWide: Bool = true) {
         self.text = text
+        self.isWide = isWide
+        limit = max(96, size * 1.2)
         _size = ScaledMetric(wrappedValue: size, relativeTo: .largeTitle)
     }
 
     var body: some View {
         Text(text)
-            .font(.system(size: min(size, 96), weight: .medium).width(.expanded))
+            .font(.system(size: min(size, limit), weight: .medium).width(isWide ? .expanded : .standard))
             .monospacedDigit()
             .lineLimit(1)
             .minimumScaleFactor(0.45)
@@ -66,13 +71,13 @@ struct FormMainButton: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.system(.body, weight: .semibold))
-            .foregroundStyle(theme.onAccent)
+            .foregroundStyle(isEnabled ? theme.onAccent : Ink.sub)
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, 18)
             .padding(.vertical, 12)
             .frame(maxWidth: .infinity, minHeight: 56)
-            .background(theme.accent.opacity(isEnabled ? 1 : 0.4), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .background(isEnabled ? theme.accent : Ink.hair, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             .opacity(configuration.isPressed ? 0.8 : 1)
     }
 }
@@ -137,30 +142,22 @@ struct FormHeading: View {
     }
 }
 
-/// Die eine weiße Fläche je Bildschirm.
-struct FormSurface<Content: View>: View {
-    @ViewBuilder var content: Content
-
-    var body: some View {
-        content
-            .padding(20)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Ink.surface, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-    }
-}
-
 /// Seite mit Titel und scrollendem Inhalt.
 struct FormPage<Content: View>: View {
-    let title: String
+    /// `nil` = die Seite bringt ihre Überschrift selbst mit (Start).
+    let title: String?
     @ViewBuilder var content: Content
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                Text(title)
-                    .font(.wide(.title, .semibold))
-                    .foregroundStyle(Ink.text)
-                    .accessibilityAddTraits(.isHeader)
+                if let title {
+                    Text(title)
+                        .font(.wide(.title, .semibold))
+                        .foregroundStyle(Ink.text)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityAddTraits(.isHeader)
+                }
                 content
             }
             .frame(maxWidth: 640, alignment: .leading)
@@ -170,5 +167,15 @@ struct FormPage<Content: View>: View {
             .frame(maxWidth: .infinity)
         }
         .background(Ink.ground.ignoresSafeArea())
+        .coversStatusBar()
+    }
+}
+
+extension View {
+    /// Beim Scrollen läuft kein Text unter Uhrzeit und Akku durch.
+    func coversStatusBar() -> some View {
+        overlay(alignment: .top) {
+            Color.clear.frame(height: 1).background(Ink.ground, ignoresSafeAreaEdges: .top).allowsHitTesting(false)
+        }
     }
 }

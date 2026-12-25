@@ -306,6 +306,87 @@ enum AlignmentIssue: String, CaseIterable {
     }
 }
 
+extension AlignmentIssue {
+    /// Was an einem einzelnen Foto den späteren Vergleich verhindert.
+    static func inSinglePhoto(_ outline: BodyOutline?) -> [AlignmentIssue] {
+        guard let outline, outline.bodyHeight > 0 else { return [.missing] }
+        var found: [AlignmentIssue] = []
+        if outline.isCutOff { found.append(.cutOff) }
+        if !outline.armsAreFree { found.append(.arms) }
+        if abs(outline.tilt) > 6 { found.append(.tilt) }
+        return found
+    }
+}
+
+/// Prüfung gleich nach der Aufnahme: Taugt das Foto zum Vergleichen, solange man noch vor der Kamera steht?
+struct ShotCheck: Equatable {
+    let issues: [AlignmentIssue]
+    /// `true`, wenn auch mit dem letzten Foto verglichen wurde.
+    let hasReference: Bool
+
+    init(outline: BodyOutline?, last: BodyOutline?) {
+        let own = AlignmentIssue.inSinglePhoto(outline)
+        // Ist schon das alte Foto nicht zu gebrauchen, liegt es nicht am neuen.
+        let lastIsUsable = AlignmentIssue.inSinglePhoto(last).isEmpty
+        if own.isEmpty, lastIsUsable {
+            issues = OutlineComparison(before: last, after: outline).issues
+            hasReference = true
+        } else {
+            issues = own
+            hasReference = false
+        }
+    }
+
+    var isGood: Bool { issues.isEmpty }
+
+    var hints: [String] {
+        issues.map { issue in
+            switch issue {
+            case .missing: return T("check.missing")
+            case .arms where !hasReference: return T("check.arms")
+            case .tilt where !hasReference: return T("check.tilt")
+            default: return issue.hint
+            }
+        }
+    }
+}
+
+/// Zwischenstand der Körperlinie auf dem Weg von einem Check-in zum nächsten.
+enum LineMorph {
+    /// Punkte in Körper-Maßen (wie `BodyOutline.inBody`), `part` 0 = ganz `from`, 1 = ganz `to`.
+    static func points(from: BodyOutline, to: BodyOutline, part: Double) -> [CGPoint] {
+        let old = from.points.map { from.inBody($0) }
+        let new = to.points.map { to.inBody($0) }
+        guard old.count == new.count else { return part < 0.5 ? old : new }
+        let share = CGFloat(min(max(part, 0), 1))
+        return zip(old, new).map { a, b in
+            CGPoint(x: a.x + (b.x - a.x) * share, y: a.y + (b.y - a.y) * share)
+        }
+    }
+
+    /// Lage der Termine auf der Zeitleiste, 0 bis 1. Liegen alle am selben Tag, gleichmäßig verteilt.
+    static func stops(_ dates: [Date]) -> [Double] {
+        guard let first = dates.first, let last = dates.last, dates.count > 1 else { return dates.map { _ in 1 } }
+        let whole = last.timeIntervalSince(first)
+        guard whole > 0 else { return dates.indices.map { Double($0) / Double(dates.count - 1) } }
+        return dates.map { $0.timeIntervalSince(first) / whole }
+    }
+
+    /// Zwischen welchen zwei Terminen der Punkt steht und wie weit er dazwischen ist.
+    static func segment(at position: Double, stops: [Double]) -> (index: Int, part: Double) {
+        guard stops.count > 1 else { return (0, 0) }
+        let place = min(max(position, 0), 1)
+        let index = min(max((stops.firstIndex { $0 >= place } ?? stops.count - 1) - 1, 0), stops.count - 2)
+        let length = stops[index + 1] - stops[index]
+        return (index, length > 0 ? min(max((place - stops[index]) / length, 0), 1) : 1)
+    }
+
+    /// Nächstgelegener Termin; dort rastet der Punkt nach dem Loslassen ein.
+    static func nearest(to position: Double, stops: [Double]) -> Int {
+        stops.indices.min { abs(stops[$0] - position) < abs(stops[$1] - position) } ?? 0
+    }
+}
+
 /// Vergleich zweier Körperlinien. Eine Differenz gibt es nur, wenn beide Fotos gleich aufgenommen sind;
 /// sonst nennt `issues` den Grund und es wird nichts behauptet.
 struct OutlineComparison: Equatable {

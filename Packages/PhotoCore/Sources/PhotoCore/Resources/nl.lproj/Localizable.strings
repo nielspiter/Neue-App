@@ -41,13 +41,15 @@
 
 /* Hulp */
 "help.title" = "Hulp bij eetstoornissen";
-"help.intro" = "Als eten, gewicht of je lichaamsbeeld vaak als een strijd voelt, ben je niet alleen. Deze organisaties helpen gratis en vertrouwelijk.";
+"help.intro" = "Als eten, gewicht of je lichaamsbeeld vaak als een strijd voelt, ben je niet alleen. Deze organisaties helpen je vertrouwelijk.";
 "help.bzga.detail" = "Telefonisch advies over eetstoornissen, ook voor naasten.";
 "help.anad.detail" = "Advies en hulp bij eetstoornissen, online en op locatie.";
 "help.ts.detail" = "Dag en nacht bereikbaar, anoniem en gratis.";
 "help.beat.detail" = "Britse hulplijn voor eetstoornissen.";
 "help.anadus.detail" = "Gratis hulp bij eetstoornissen in de VS.";
 "help.988.detail" = "Crisislijn in de VS, dag en nacht bereikbaar.";
+"help.eating.detail" = "Advies over eetstoornissen. Actuele tijden staan op de website.";
+"help.talk.detail" = "Een vertrouwelijk gesprek als het niet goed met je gaat. Actuele tijden staan op de website.";
 "help.website" = "Website";
 "help.emergency" = "Bel in een noodgeval meteen 112.";
 "disclaimer.medical" = "Alle waarden zijn schattingen en geen medisch advies. Heb je vragen over je gezondheid, neem dan contact op met een arts.";

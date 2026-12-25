@@ -15,6 +15,7 @@ struct ImportPhotosView: View {
 
     @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.modelContext) private var context
     @Environment(PlanStore.self) private var planStore
     @Environment(BadgeStore.self) private var badges
@@ -67,26 +68,50 @@ struct ImportPhotosView: View {
         PhotosPicker(selection: $picked, maxSelectionCount: 12, matching: .images) { Text(title) }
     }
 
+    @ViewBuilder
     private func row(_ item: Binding<Item>) -> some View {
-        HStack(alignment: .top, spacing: 14) {
-            Image(uiImage: item.wrappedValue.image).resizable().scaledToFill()
-                .frame(width: 60, height: 80)
-                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 6) {
-                DatePicker(T("import.date"), selection: item.date, in: ...Date.now, displayedComponents: .date)
-                    .labelsHidden()
-                Text(item.wrappedValue.dateFromPhoto ? T("import.date.found") : T("import.date.missing"))
-                    .font(.footnote).foregroundStyle(Ink.sub)
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack {
+                    thumb(item.wrappedValue)
+                    Spacer()
+                    remove(item.wrappedValue)
+                }
+                dateFields(item)
             }
-            Spacer(minLength: 0)
-            Button {
-                items.removeAll { $0.id == item.wrappedValue.id }
-            } label: {
-                Image(systemName: "xmark").foregroundStyle(Ink.sub).frame(width: 44, height: 44)
+        } else {
+            HStack(alignment: .top, spacing: 14) {
+                thumb(item.wrappedValue)
+                dateFields(item)
+                Spacer(minLength: 0)
+                remove(item.wrappedValue)
             }
-            .accessibilityLabel(T("import.remove"))
         }
+    }
+
+    private func thumb(_ item: Item) -> some View {
+        Image(uiImage: item.image).resizable().scaledToFill()
+            .frame(width: 60, height: 80)
+            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .accessibilityHidden(true)
+    }
+
+    private func dateFields(_ item: Binding<Item>) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            DatePicker(T("import.date"), selection: item.date, in: ...Date.now, displayedComponents: .date)
+                .labelsHidden()
+            Text(item.wrappedValue.dateFromPhoto ? T("import.date.found") : T("import.date.missing"))
+                .font(.footnote).foregroundStyle(Ink.sub)
+        }
+    }
+
+    private func remove(_ item: Item) -> some View {
+        Button {
+            items.removeAll { $0.id == item.id }
+        } label: {
+            Image(systemName: "xmark").foregroundStyle(Ink.sub).frame(width: 44, height: 44)
+        }
+        .accessibilityLabel(T("import.remove"))
     }
 
     private func load(_ selection: [PhotosPickerItem]) async {
@@ -135,10 +160,18 @@ struct MeasureSheet: View {
     @Query(sort: \BodyMeasure.date, order: .reverse) private var measures: [BodyMeasure]
 
     @State private var date = Date.now
-    @State private var withWeight = true
-    @State private var withWaist = false
-    @State private var weight = 75.0
-    @State private var waist = 85.0
+    @State private var weightText = ""
+    @State private var waistText = ""
+
+    private var weight: Double? { NumberInput.value(weightText, in: NumberInput.weight) }
+    private var waist: Double? { NumberInput.value(waistText, in: NumberInput.waist) }
+    /// Mindestens ein Wert, und keiner, der nicht stimmen kann.
+    private var canSave: Bool {
+        (weight != nil || waist != nil) && (weight != nil || NumberInput.isEmpty(weightText)) && (waist != nil || NumberInput.isEmpty(waistText))
+    }
+    /// Letzter Wert steht blass im leeren Feld.
+    private var lastWeight: Double { measures.first { $0.weightKg > 0 }?.weightKg ?? planStore.plan?.weightKg ?? 75 }
+    private var lastWaist: Double { measures.first { $0.waistCm > 0 }?.waistCm ?? 85 }
 
     var body: some View {
         NavigationStack {
@@ -147,14 +180,8 @@ struct MeasureSheet: View {
                     DatePicker(T("import.date"), selection: $date, in: ...Date.now, displayedComponents: .date)
                 }
                 Section {
-                    Toggle(T("measure.weight"), isOn: $withWeight)
-                    if withWeight {
-                        Stepper(value: $weight, in: 40...200, step: 0.1) { Text("\(weight.oneDecimal) kg").monospacedDigit() }
-                    }
-                    Toggle(T("measure.waist.tape"), isOn: $withWaist)
-                    if withWaist {
-                        Stepper(value: $waist, in: 50...180, step: 0.5) { Text("\(waist.oneDecimal) cm").monospacedDigit() }
-                    }
+                    NumberField(title: T("measure.weight"), unit: "kg", placeholder: lastWeight.oneDecimal, range: NumberInput.weight, text: $weightText)
+                    NumberField(title: T("measure.waist.tape"), unit: "cm", placeholder: lastWaist.oneDecimal, range: NumberInput.waist, text: $waistText)
                 } footer: {
                     Text(T("measure.footer"))
                 }
@@ -175,15 +202,11 @@ struct MeasureSheet: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(T("common.save"), action: save).disabled(!withWeight && !withWaist)
+                    Button(T("common.save"), action: save).disabled(!canSave)
                 }
             }
         }
         .tint(theme.accent)
-        .onAppear {
-            weight = measures.first { $0.weightKg > 0 }?.weightKg ?? planStore.plan?.weightKg ?? 75
-            waist = measures.first { $0.waistCm > 0 }?.waistCm ?? 85
-        }
         .privacyShield()
     }
 
@@ -195,8 +218,9 @@ struct MeasureSheet: View {
     }
 
     private func save() {
-        let kilos = withWeight ? (weight * 10).rounded() / 10 : 0
-        context.insert(BodyMeasure(date: date, weightKg: kilos, waistCm: withWaist ? (waist * 10).rounded() / 10 : 0))
+        guard canSave else { return }
+        let kilos = weight ?? 0
+        context.insert(BodyMeasure(date: date, weightKg: kilos, waistCm: waist ?? 0))
         try? context.save()
         if kilos > 0, Calendar.current.isDateInToday(date) { planStore.plan?.weightKg = kilos }
         Haptics.success()

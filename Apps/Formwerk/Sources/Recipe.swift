@@ -26,6 +26,7 @@ enum AppRecipe {
             )
         )
         theme.cornerRadius = 20
+        theme.page = Ink.ground
         return theme
     }()
 
@@ -56,13 +57,18 @@ enum AppRecipe {
         minimumAge: BodyPlan.minimumYears,
         showsEatingDisorderHelp: true,
         showsMedicalDisclaimer: true,
-        texts: [
+        texts: coreTexts
+    )
+
+    /// Eigener Wortlaut für Seiten des Kerns, bei jedem Zugriff in der gewählten Sprache.
+    static var coreTexts: [String: String] {
+        [
             "consent.title": T("kern.consent.title"),
             "consent.what.title": T("kern.consent.what.title"),
             "consent.what.lead": T("kern.consent.what.lead"),
             "consent.stays.title": T("kern.consent.stays.title"),
             "consent.stays.lead": T("kern.consent.stays.lead"),
-            "consent.details.text": T("kern.consent.details"),
+            "consent.details.text": T("kern.consent.details") + " " + T("kern.consent.device"),
             "consent.agree": T("kern.consent.agree"),
             "consent.fine": T("kern.consent.fine"),
             "capture.private": T("camera.private"),
@@ -73,11 +79,13 @@ enum AppRecipe {
             "settings.delete.message": T("kern.delete.message"),
             "settings.language": T("kern.language")
         ]
-    )
+    }
 
-    static func paywall(plan: BodyPlan?) -> PaywallContent {
-        PaywallContent(
-            headline: plan.map { T("paywall.headline.plan", $0.blockEnd.longDay) } ?? T("paywall.headline"),
+    static func paywall(plan: BodyPlan?, now: Date = .now) -> PaywallContent {
+        // Ein Datum nennt die Überschrift nur, solange der Plan noch läuft.
+        let running = plan.flatMap { $0.isOver(now: now) ? nil : $0 }
+        var content = PaywallContent(
+            headline: running.map { T("paywall.headline.plan", $0.blockEnd.longDayTogether) } ?? T("paywall.headline"),
             subheadline: T("paywall.sub"),
             benefits: [
                 PaywallBenefit(systemImage: "camera", text: T("paywall.b.checkins")),
@@ -87,6 +95,8 @@ enum AppRecipe {
             symbol: "camera",
             freeNote: T("paywall.free", freeScans)
         )
+        content.monthlyPriceFormat = T("paywall.permonth")
+        return content
     }
 
     /// Auswertung der schon aufgenommenen Fotos. Aufgenommen wird mit der eigenen Kamera der App (`CheckInCamera`).
@@ -116,17 +126,16 @@ enum AppRecipe {
         var context: [String: String] = ["photos": "front, then optional side, then optional back"]
         if let plan {
             context["sex"] = plan.sex.rawValue
-            context["age"] = String(plan.age)
+            context["age"] = String(plan.currentAge(now: now))
             context["height_cm"] = String(Int(plan.heightCm))
             context["weight_kg"] = plan.weightKg.oneDecimalPlain
-            context["goal"] = plan.goal.promptText
+            context["goal"] = plan.effectiveGoal.promptText
             context["experience"] = plan.experience
             if plan.hideBodyFat { context["hide_body_fat"] = "yes" }
         }
         // Der letzte Check-in wird bewusst NICHT mitgeschickt (Messlatte 3.0, Datenblatt): ein alter Wert färbt die neue
         // Schätzung und kann einen Trend vortäuschen. Verglichen wird nur auf dem iPhone (CheckInMath, Trend).
         _ = previous
-        _ = now
         return context
     }
 

@@ -41,13 +41,15 @@
 
 /* Pomoc */
 "help.title" = "Pomoc przy zaburzeniach odżywiania";
-"help.intro" = "Jeśli jedzenie, waga lub obraz własnego ciała często wydają się walką, nie jesteś sam(a). Te organizacje pomagają bezpłatnie i poufnie.";
+"help.intro" = "Jeśli jedzenie, waga lub obraz własnego ciała często wydają się walką, nie jesteś sam(a). Te organizacje pomagają poufnie.";
 "help.bzga.detail" = "Porady telefoniczne dotyczące zaburzeń odżywiania, także dla bliskich.";
 "help.anad.detail" = "Porady i pomoc przy zaburzeniach odżywiania, online i na miejscu.";
 "help.ts.detail" = "Dostępne całą dobę, anonimowo i bezpłatnie.";
 "help.beat.detail" = "Brytyjska infolinia w sprawie zaburzeń odżywiania.";
 "help.anadus.detail" = "Bezpłatna pomoc przy zaburzeniach odżywiania w USA.";
 "help.988.detail" = "Telefon kryzysowy w USA, całą dobę.";
+"help.eating.detail" = "Porady dotyczące zaburzeń odżywiania. Aktualne godziny są na stronie.";
+"help.talk.detail" = "Poufna rozmowa, gdy jest ci ciężko. Aktualne godziny są na stronie.";
 "help.website" = "Strona internetowa";
 "help.emergency" = "W nagłym wypadku od razu zadzwoń pod numer 112.";
 "disclaimer.medical" = "Wszystkie wartości są szacunkowe i nie stanowią porady medycznej. W sprawach zdrowia skontaktuj się z lekarzem.";

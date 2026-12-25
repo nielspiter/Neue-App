@@ -1,3 +1,4 @@
+import Combine
 import SwiftUI
 import SwiftData
 import PhotoCore
@@ -41,8 +42,36 @@ struct RootView: View {
     @State private var tab = Tab.home
     @State private var showScan = false
     @State private var confirmEarly = false
+    /// Der heutige Tag für alle Seiten. Ohne Auffrischen stünde nach Mitternacht noch „1 Tag“ da.
+    @State private var today = Date.now
+    @AppStorage(FormLanguage.key) private var language = ""
 
     var body: some View {
+        layout
+            .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: RunLoop.main)) { _ in today = .now }
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in today = .now }
+            .onChange(of: scenePhase) { _, phase in
+                guard phase == .active else { return }
+                today = .now
+                Task { await refreshReminders() }
+            }
+            // Neuer, gelöschter oder eingelesener Check-in: Termin und Erinnerung ziehen mit.
+            .onChange(of: checkIns.first?.date) { _, _ in
+                today = .now
+                Task { await refreshReminders() }
+            }
+            .onChange(of: planStore.plan) { _, plan in core.paywall = AppRecipe.paywall(plan: plan) }
+            .onChange(of: language) { _, _ in Task { await refreshReminders() } }
+            .task {
+                ScreenshotSupport.seedIfRequested(context: context, planStore: planStore, badges: badges)
+                if let start = ScreenshotSupport.startTab.flatMap(Tab.init(rawValue:)) { tab = start }
+                await refreshReminders()
+                await CheckInStore.bringUpToDate(in: context)
+            }
+            .task { await ScreenshotSupport.scrollIfRequested() }
+    }
+
+    private var layout: some View {
         VStack(spacing: 0) {
             if !isPersistent {
                 Text(T("store.failed"))
@@ -51,8 +80,9 @@ struct RootView: View {
                     .padding(.horizontal, 20)
                     .padding(.vertical, 8)
             }
-            page.frame(maxWidth: .infinity, maxHeight: .infinity)
-            bar
+            // Nach einem Sprachwechsel zeichnen sich Seite und Menüleiste neu.
+            page.id(language).frame(maxWidth: .infinity, maxHeight: .infinity)
+            bar.id(language)
         }
         .background(Ink.ground.ignoresSafeArea())
         .badgeCelebration(store: badges)
@@ -72,24 +102,14 @@ struct RootView: View {
             core.wantsImmediateScan = false
             showScan = true
         }
-        .onChange(of: scenePhase) { _, phase in
-            if phase == .active { Task { await refreshReminders() } }
-        }
-        .task {
-            ScreenshotSupport.seedIfRequested(context: context, planStore: planStore, badges: badges)
-            if let start = ScreenshotSupport.startTab.flatMap(Tab.init(rawValue:)) { tab = start }
-            await refreshReminders()
-            await CheckInStore.bringUpToDate(in: context)
-        }
-        .task { await ScreenshotSupport.scrollIfRequested() }
     }
 
     @ViewBuilder
     private var page: some View {
         switch tab {
-        case .home: HomeView(onCheckIn: requestScan, onCompare: { tab = .compare })
+        case .home: HomeView(now: today, onCheckIn: requestScan, onCompare: { tab = .compare })
         case .compare: CompareView(onCheckIn: requestScan)
-        case .progress: ProgressScreen(onCheckIn: requestScan)
+        case .progress: ProgressScreen(now: today, onCheckIn: requestScan)
         case .profile: ProfileScreen()
         }
     }
@@ -132,6 +152,6 @@ struct RootView: View {
     /// Erinnerungen nach Rückkehr in die App neu setzen, ohne nach der Erlaubnis zu fragen.
     private func refreshReminders() async {
         await CheckInReminder.reschedule(plan: planStore.plan, last: checkIns.first?.date, asks: false)
-        await TrainingReminder.reschedule(asks: false)
+        await TrainingReminder.reschedule(plan: planStore.plan, asks: false)
     }
 }

@@ -63,10 +63,13 @@ struct ProfileScreen: View {
     private var planSection: some View {
         if let plan = planStore.plan {
             Section {
-                LabeledContent(T("profile.goal"), value: plan.goal.title)
+                LabeledContent(T("profile.goal"), value: plan.effectiveGoal.title)
                 Stepper(value: Binding(
                     get: { plan.trainingDays },
-                    set: { planStore.plan?.trainingDays = $0 }
+                    set: { days in
+                        planStore.plan?.trainingDays = days
+                        Task { await TrainingReminder.reschedule(plan: planStore.plan, asks: false) }
+                    }
                 ), in: 1...7) {
                     LabeledContent(T("profile.training"), value: "\(plan.trainingDays)×")
                 }
@@ -121,14 +124,18 @@ struct ProfileScreen: View {
     /// Nur versprechen, was iOS wirklich geplant hat.
     private var reminderText: String {
         if notAllowed { return T("profile.rem.denied") }
-        if checkInReminder, let plannedDate { return T("profile.rem.planned", plannedDate.weekdayDay) }
-        return T("profile.rem.footer")
+        var lines: [String] = []
+        if checkInReminder, let plannedDate { lines.append(T("profile.rem.planned", plannedDate.weekdayDay)) }
+        if trainingReminder, let plan = planStore.plan {
+            lines.append(T("profile.rem.training.days", TrainingReminder.dayNames(for: plan.trainingDays)))
+        }
+        return lines.isEmpty ? T("profile.rem.footer") : lines.joined(separator: "\n")
     }
 
     /// Erinnerungen nach dem heutigen Stand neu setzen und ablesen, was geplant ist.
     private func refresh() async {
         let allowed = await CheckInReminder.reschedule(plan: planStore.plan, last: checkIns.first?.date, asks: false)
-        let trainingAllowed = await TrainingReminder.reschedule(asks: false)
+        let trainingAllowed = await TrainingReminder.reschedule(plan: planStore.plan, asks: false)
         // Mitteilungen in iOS abgeschaltet: Der Schalter zeigt dann nicht weiter „an“.
         if !allowed { checkInReminder = false }
         if !trainingAllowed { trainingReminder = false }
@@ -147,7 +154,7 @@ struct ProfileScreen: View {
     }
 
     private func updateTrainingReminder(_ on: Bool) async {
-        if await TrainingReminder.reschedule() {
+        if await TrainingReminder.reschedule(plan: planStore.plan) {
             if on { notAllowed = false }
         } else {
             trainingReminder = false
@@ -162,7 +169,7 @@ struct ProfileScreen: View {
         trainingReminder = false
         inBackup = false
         lock.reset()
-        Reminders.cancel([CheckInReminder.id, TrainingReminder.id])
+        Reminders.cancel([CheckInReminder.id] + TrainingReminder.allIDs)
         for key in [SelfTimer.key, "formwerk.ghost"] { UserDefaults.standard.removeObject(forKey: key) }
         planStore.reset()
     }

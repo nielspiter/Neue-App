@@ -41,13 +41,15 @@
 
 /* Help */
 "help.title" = "Eating disorder support";
-"help.intro" = "If food, weight or your body image often feel like a struggle, you are not alone. These services help for free and in confidence.";
+"help.intro" = "If food, weight or your body image often feel like a struggle, you are not alone. These services help you in confidence.";
 "help.bzga.detail" = "Phone advice on eating disorders, also for relatives.";
 "help.anad.detail" = "Advice and help with eating disorders, online and in person.";
 "help.ts.detail" = "Available around the clock, anonymous and free.";
 "help.beat.detail" = "UK eating disorder helpline.";
 "help.anadus.detail" = "Free eating disorder support in the US.";
 "help.988.detail" = "US crisis line, 24/7.";
+"help.eating.detail" = "Advice on eating disorders. Current hours are on the website.";
+"help.talk.detail" = "A confidential conversation when you are struggling. Current hours are on the website.";
 "help.website" = "Website";
 "help.emergency" = "In an emergency, call your local emergency number right away.";
 "disclaimer.medical" = "All values are estimates, not medical advice. For health questions, talk to a doctor.";

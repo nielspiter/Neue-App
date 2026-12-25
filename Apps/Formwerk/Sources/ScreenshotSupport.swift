@@ -15,6 +15,11 @@ enum ScreenshotSupport {
     /// Gleich die Auswertung zeigen (`-shotScan YES`, mit `-shotConsent YES` die Zustimmung davor).
     static var opensAnalysis: Bool { UserDefaults.standard.bool(forKey: "shotScan") }
 
+    /// Übersicht nach dem ersten Foto (`-shotReview YES` zusammen mit `-shotCameraPreview YES`).
+    static var showsReview: Bool { UserDefaults.standard.bool(forKey: "shotReview") }
+    /// Stand des Punkts auf der Zeitleiste im Vergleich, 0 bis 1 (`-shotTimeline 0.5`).
+    static var timeline: Double? { UserDefaults.standard.string(forKey: "shotTimeline").flatMap(Double.init) }
+
     /// Neutrale Fläche statt eines Körperfotos, dazu die passende Linie.
     private static let today = ExampleBody.Variation(shoulders: 0.0045)
     static let livePicture: UIImage = ExampleBody.picture(today)

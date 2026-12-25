@@ -266,6 +266,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
     let onFailure: ((ScanFailure) -> Void)?
     let fallback: ScanFallback?
     let handOff: ((PendingScan<Output>) -> Void)?
+    let onPresetRetake: (() -> Void)?
     let onClose: () -> Void
     let result: (ScanResult<Output>) -> ResultContent
 
@@ -315,6 +316,9 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
     ///     Neu auswerten und Rückfragen laufen weiter im normalen Ablauf (mit `presetImages`).
     ///   - resuming: eine fertige Hintergrund-Auswertung (`PendingScan` mit `.done`): Der Ablauf beginnt direkt mit
     ///     der Ergebnis-Seite der App, ohne neue Auswertung. Neu auswerten, Rückfrage und neues Foto funktionieren wie sonst.
+    ///   - onPresetRetake: für Apps mit eigener Kamera (nur mit `presetImages`): „Neues Foto“ ruft diesen Rückruf auf,
+    ///     statt die Kamera des Kerns zu öffnen, und „Abbrechen“ während der Auswertung schließt den Ablauf.
+    ///     `nil` (Standard) = wie bisher.
     ///   - result: Ergebnis-Ansicht der App.
     public init(
         config: ScanFlowConfig,
@@ -325,6 +329,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
         fallback: ScanFallback? = nil,
         handOff: ((PendingScan<Output>) -> Void)? = nil,
         resuming: PendingScan<Output>? = nil,
+        onPresetRetake: (() -> Void)? = nil,
         onClose: @escaping () -> Void,
         @ViewBuilder result: @escaping (ScanResult<Output>) -> ResultContent
     ) {
@@ -336,6 +341,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
         self.onFailure = onFailure
         self.fallback = fallback
         self.handOff = handOff
+        self.onPresetRetake = onPresetRetake
         self.onClose = onClose
         if let resuming, case .done(let output) = resuming.state {
             _phase = State(initialValue: .result(resuming.images, output))
@@ -412,13 +418,13 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
                 case .analyzing(let images):
                     DiscoveryView(image: images[0], steps: config.analyzingSteps, onCancel: {
                         task?.cancel()
-                        withAnimation { phase = .capture }
+                        if usesOwnCamera { close() } else { withAnimation { phase = .capture } }
                     })
                     .transition(.opacity)
                 case .quality(let images, let issue):
                     PhotoProblemView(
                         image: images[0], title: issue.title, message: issue.tip,
-                        primaryTitle: L("failure.retake"), primary: { withAnimation { phase = .capture } },
+                        primaryTitle: L("failure.retake"), primary: newPhoto,
                         secondaryTitle: L("quality.anyway"), secondary: { proceed(images) },
                         close: close
                     )
@@ -428,7 +434,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
                         images: images, config: config.redaction ?? RedactionConfig(),
                         sendsFineDetail: config.sendsFineDetail,
                         onDone: { redacted in start(redacted, reanalysis: false) },
-                        onRetake: { withAnimation { phase = .capture } },
+                        onRetake: newPhoto,
                         onClose: close
                     )
                     .transition(.opacity)
@@ -436,7 +442,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
                     result(ScanResult(
                         images: images, output: output, isDemo: core.analysis.isDemo,
                         close: close,
-                        retake: { withAnimation { phase = .capture } },
+                        retake: newPhoto,
                         corrections: corrections,
                         reanalysesLeft: reanalysesLeft,
                         reanalyze: { additions in reanalyze(images, additions: additions) },
@@ -449,16 +455,14 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
                 case .rejected(let images, let rejection):
                     PhotoProblemView(
                         image: images[0], title: rejection.title ?? L("rejection.title"), message: rejection.tip,
-                        primaryTitle: L("failure.retake"), primary: { withAnimation { phase = .capture } },
+                        primaryTitle: L("failure.retake"), primary: newPhoto,
                         secondaryTitle: fallback?.title,
                         secondary: fallbackAction(images, .rejected(rejection)),
                         close: close
                     )
                     .transition(.opacity)
                 case .failed(let images, let error):
-                    FailureView(image: images[0], error: error, retry: { start(images, reanalysis: isReanalysis) }, retake: {
-                        withAnimation { phase = .capture }
-                    }, fallbackTitle: fallback?.title, fallback: {
+                    FailureView(image: images[0], error: error, retry: { start(images, reanalysis: isReanalysis) }, retake: newPhoto, fallbackTitle: fallback?.title, fallback: {
                         fallback?.action(failure(images, .analysis(error)))
                     }, close: close)
                 }
@@ -503,6 +507,18 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
         case .quality: return 4
         case .rejected: return 5
         case .redact: return 6
+        }
+    }
+
+    /// Die App hat die Fotos mitgebracht und will neue mit ihrer eigenen Kamera aufnehmen.
+    private var usesOwnCamera: Bool { onPresetRetake != nil && !presetImages.isEmpty }
+
+    private func newPhoto() {
+        if usesOwnCamera, let onPresetRetake {
+            task?.cancel()
+            onPresetRetake()
+        } else {
+            withAnimation { phase = .capture }
         }
     }
 

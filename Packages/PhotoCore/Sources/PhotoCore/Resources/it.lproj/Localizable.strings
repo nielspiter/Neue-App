@@ -41,13 +41,15 @@
 
 /* Hilfe */
 "help.title" = "Aiuto per i disturbi alimentari";
-"help.intro" = "Se il cibo, il peso o l'immagine del tuo corpo ti sembrano spesso una lotta, non sei solo/a. Questi servizi aiutano in modo gratuito e riservato.";
+"help.intro" = "Se il cibo, il peso o l'immagine del tuo corpo ti sembrano spesso una lotta, non sei solo/a. Questi servizi aiutano in modo riservato.";
 "help.bzga.detail" = "Consulenza telefonica sui disturbi alimentari, anche per i familiari.";
 "help.anad.detail" = "Consulenza e aiuto per i disturbi alimentari, online e di persona.";
 "help.ts.detail" = "Raggiungibile 24 ore su 24, anonimo e gratuito.";
 "help.beat.detail" = "Linea di assistenza britannica per i disturbi alimentari.";
 "help.anadus.detail" = "Aiuto gratuito per i disturbi alimentari negli Stati Uniti.";
 "help.988.detail" = "Linea di crisi negli Stati Uniti, 24 ore su 24.";
+"help.eating.detail" = "Consulenza sui disturbi alimentari. Gli orari attuali sono sul sito.";
+"help.talk.detail" = "Un colloquio riservato quando non stai bene. Gli orari attuali sono sul sito.";
 "help.website" = "Sito web";
 "help.emergency" = "In caso di emergenza chiama subito il 112.";
 "disclaimer.medical" = "Tutti i valori sono stime e non costituiscono un parere medico. Per questioni di salute rivolgiti a un medico.";

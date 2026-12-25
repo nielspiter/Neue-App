@@ -20,6 +20,7 @@ struct FormwerkApp: App {
         // Reste vom letzten Teilen (Tabelle, Bilder) liegen nie länger als bis zum nächsten Start.
         PhotoVault.clearTemporaryFiles()
         PhotoVault.tidyAnswerCache()
+        FormLanguage.applyToCore()
         _planStore = State(initialValue: store)
         _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall(plan: store.plan),
                                                  demoResult: AppRecipe.demoResult))
@@ -27,32 +28,45 @@ struct FormwerkApp: App {
 
     var body: some Scene {
         WindowGroup {
-            CoreRoot(
-                questions: AppRecipe.questions,
-                finishTitle: T("q.finish"),
-                onAnswers: { answers in
-                    let plan = BodyPlan.make(from: answers)
-                    planStore.plan = plan
-                    core.paywall = AppRecipe.paywall(plan: plan)
-                },
-                plan: { _, next in
-                    PlanRevealView(onContinue: next)
-                },
-                main: {
-                    RootView(isPersistent: isPersistent)
+            root
+                .onChange(of: language) { _, _ in
+                    core.paywall = AppRecipe.paywall(plan: planStore.plan)
+                    badges = BadgeStore(badges: AppRecipe.badges)
                 }
-            )
-            // Nach „Alle Daten löschen“ beginnt auch der Fragebogen wieder leer.
-            .id(planStore.resets)
-            .environment(core)
-            .environment(planStore)
-            .environment(badges)
-            .environment(\.theme, AppRecipe.theme)
-            .environment(\.locale, FormLanguage.locale)
-            .privacyShield()
-            .environment(lock)
-            .tint(AppRecipe.theme.accent)
         }
         .modelContainer(container)
+    }
+
+    private var root: some View {
+        // Vor dem Zeichnen: Auch Bezahlseite, Zustimmung und Hilfe sprechen die gewählte Sprache.
+        let _ = language
+        FormLanguage.applyToCore()
+        return CoreRoot(
+            questions: AppRecipe.questions,
+            finishTitle: T("q.finish"),
+            onAnswers: { answers in
+                let plan = BodyPlan.make(from: answers)
+                planStore.plan = plan
+                core.paywall = AppRecipe.paywall(plan: plan)
+            },
+            plan: { _, next in
+                PlanRevealView(onContinue: next)
+            },
+            main: {
+                RootView(isPersistent: isPersistent)
+            }
+        )
+        // Nach „Alle Daten löschen“ beginnt auch der Fragebogen wieder leer.
+        .id(planStore.resets)
+        .environment(core)
+        .environment(planStore)
+        .environment(badges)
+        .environment(\.theme, AppRecipe.theme)
+        .environment(\.locale, FormLanguage.locale)
+        .environment(\.onboardingHero, AnyView(SetupSketch()))
+        .environment(\.paywallHero, AnyView(PaywallLines()))
+        .privacyShield()
+        .environment(lock)
+        .tint(AppRecipe.theme.accent)
     }
 }

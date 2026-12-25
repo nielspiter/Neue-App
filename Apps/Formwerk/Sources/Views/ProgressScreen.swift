@@ -26,27 +26,32 @@ struct ProgressScreen: View {
     @Query(sort: \Workout.date) private var workouts: [Workout]
     @Query(sort: \BodyMeasure.date) private var measures: [BodyMeasure]
 
+    let now: Date
     let onCheckIn: () -> Void
 
     @State private var metric: Metric?
     @State private var region = BodyRegion.shoulders
     @State private var showMeasure = false
+    @State private var showsAllBadges = false
 
     private var plan: BodyPlan? { planStore.plan }
-    private var hidesBodyFat: Bool { plan?.hideBodyFat ?? false }
-    private var metrics: [Metric] { Metric.allCases.filter { $0 != .bodyFat || !hidesBodyFat } }
+    /// „Zahlen ausblenden“: kein Körperfett, kein Gewicht, kein Maßband.
+    private var hidesNumbers: Bool { plan?.hideBodyFat ?? false }
+    private var metrics: [Metric] { hidesNumbers ? [.level] : Metric.allCases }
     private var current: Metric {
         if let metric, metrics.contains(metric) { return metric }
-        return hidesBodyFat ? .level : .bodyFat
+        return hidesNumbers ? .level : .bodyFat
     }
 
     var body: some View {
         FormPage(title: T("tab.progress")) {
-            Text(T("progress.sentence", checkIns.count, workouts.count, plan?.week() ?? 1))
+            Text(T("progress.sentence", checkIns.count, workouts.count))
                 .font(.body).foregroundStyle(Ink.text).fixedSize(horizontal: false, vertical: true)
-            chartSurface
-            Button(T("measure.open")) { showMeasure = true }.buttonStyle(.formText)
             if let plan { planBlock(plan) }
+            chartBlock
+            if !hidesNumbers {
+                Button(T("measure.open")) { showMeasure = true }.buttonStyle(.formText)
+            }
             badgeBlock
         }
         .sheet(isPresented: $showMeasure) { MeasureSheet() }
@@ -90,24 +95,23 @@ struct ProgressScreen: View {
         }
     }
 
-    private var chartSurface: some View {
-        FormSurface {
-            VStack(alignment: .leading, spacing: 14) {
-                HStack {
-                    menu
-                    Spacer(minLength: 8)
-                    if current == .level { regionMenu }
+    private var chartBlock: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Hairline()
+            HStack {
+                if metrics.count > 1 { menu } else { Text(title(current)).font(.wide(.title3)).foregroundStyle(Ink.text) }
+                Spacer(minLength: 8)
+                if current == .level { regionMenu }
+            }
+            if points.isEmpty {
+                Text(emptyText).font(.body).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true)
+                if checkIns.isEmpty, current == .bodyFat || current == .level {
+                    Button(T("home.first.cta"), action: onCheckIn).buttonStyle(.formMain)
                 }
-                if points.isEmpty {
-                    Text(emptyText).font(.body).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true)
-                    if checkIns.isEmpty, current == .bodyFat || current == .level {
-                        Button(T("home.first.cta"), action: onCheckIn).buttonStyle(.formMain)
-                    }
-                } else {
-                    Text(unit).font(.footnote).foregroundStyle(Ink.sub)
-                    chart.frame(height: 220)
-                    Text(caption).font(.footnote).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true)
-                }
+            } else {
+                Text(unit).font(.footnote).foregroundStyle(Ink.sub)
+                chart.frame(height: 220)
+                Text(caption).font(.footnote).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true)
             }
         }
     }
@@ -169,16 +173,20 @@ struct ProgressScreen: View {
         let newest = points.last?.id
         return Chart(points) { point in
             if let low = point.low, let high = point.high {
-                AreaMark(x: .value("x", point.date), yStart: .value("low", low), yEnd: .value("high", high))
-                    .foregroundStyle(theme.accent.opacity(0.14))
+                // Nur die Spanne, keine Linie durch die Mitte: Einen genauen Wert gibt es nicht.
+                BarMark(x: .value("x", point.date), yStart: .value("low", low), yEnd: .value("high", high), width: .fixed(12))
+                    .foregroundStyle(point.id == newest ? theme.accent : Ink.line(1, of: 3))
+                    .cornerRadius(2)
+            } else {
+                LineMark(x: .value("x", point.date), y: .value("y", point.value))
+                    .foregroundStyle(theme.accent)
+                    .lineStyle(StrokeStyle(lineWidth: 2))
+                PointMark(x: .value("x", point.date), y: .value("y", point.value))
+                    .foregroundStyle(theme.accent)
+                    .symbolSize(point.id == newest ? 90 : 30)
             }
-            LineMark(x: .value("x", point.date), y: .value("y", point.value))
-                .foregroundStyle(theme.accent)
-                .lineStyle(StrokeStyle(lineWidth: 2))
-            PointMark(x: .value("x", point.date), y: .value("y", point.value))
-                .foregroundStyle(theme.accent)
-                .symbolSize(point.id == newest ? 90 : 30)
         }
+        .chartXScale(range: .plotDimension(padding: 10))
         .chartYScale(domain: yDomain)
         .chartXAxis {
             AxisMarks(values: axisDates) { value in
@@ -224,23 +232,38 @@ struct ProgressScreen: View {
     private func planBlock(_ plan: BodyPlan) -> some View {
         let done = plan.doneDates(checkIns: checkIns.map(\.date))
         let open = zip(plan.checkInDates, done).first { !$0.1 }?.0
-        return VStack(alignment: .leading, spacing: 14) {
-            FormHeading(T("progress.plan"))
-            PlanTimeline(dates: plan.checkInDates, done: done)
-            Text(open.map { $0 <= .now ? T("progress.plan.due") : T("progress.plan.next", $0.weekdayDay) } ?? T("progress.plan.done"))
-                .font(.body).foregroundStyle(Ink.text).fixedSize(horizontal: false, vertical: true)
+        let isOver = plan.isOver(now: now)
+        return VStack(alignment: .leading, spacing: 12) {
+            FormHeading(T("progress.plan"), trailing: isOver ? nil : T("week.of", min(plan.week(now: now), BodyPlan.blockWeeks), BodyPlan.blockWeeks))
+            WeekTape(plan: plan, done: done, now: now, showsDates: true)
+            Text(isOver ? T("plan.over") : nextText(open)).font(.body).foregroundStyle(Ink.text).fixedSize(horizontal: false, vertical: true)
+            if isOver {
+                Button(T("plan.again")) { planStore.startNextBlock(now: now) }.buttonStyle(.formText)
+            }
         }
+    }
+
+    private func nextText(_ open: Date?) -> String {
+        guard let open else { return T("progress.plan.done") }
+        return open <= now ? T("progress.plan.due") : T("progress.plan.next", open.weekdayDay)
     }
 
     // MARK: Abzeichen
 
     private var badgeBlock: some View {
         let all = AppRecipe.badges
+        let open = all.filter { badges.unlocked[$0.id] == nil }
+        // Erreichte und das nächste offene; der Rest auf Wunsch.
+        let shown = showsAllBadges ? all : all.filter { badges.unlocked[$0.id] != nil || $0.id == open.first?.id }
         return VStack(alignment: .leading, spacing: 0) {
             FormHeading(T("progress.badges"), trailing: T("progress.badges.count", badges.unlocked.count, all.count)).padding(.bottom, 8)
-            ForEach(all) { badge in
+            ForEach(shown) { badge in
                 Hairline()
                 badgeRow(badge)
+            }
+            if shown.count < all.count {
+                Hairline()
+                Button(T("progress.badges.all")) { withAnimation { showsAllBadges = true } }.buttonStyle(.formText)
             }
         }
     }

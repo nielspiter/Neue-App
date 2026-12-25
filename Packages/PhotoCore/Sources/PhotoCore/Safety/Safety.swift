@@ -24,7 +24,7 @@ public struct HelpResource: Identifiable, Sendable {
 public enum HelpResources {
     public static func eatingDisorder(regionCode: String? = Locale.current.region?.identifier) -> [HelpResource] {
         switch regionCode {
-        case "DE", "AT", "CH":
+        case "DE":
             return [
                 HelpResource(id: "bzga", name: "BIÖG (früher BZgA): Infotelefon Essstörungen", detail: L("help.bzga.detail"),
                              phone: "0221 892031", url: URL(string: "https://www.bzga-essstoerungen.de")),
@@ -33,19 +33,60 @@ public enum HelpResources {
                 HelpResource(id: "ts", name: "TelefonSeelsorge", detail: L("help.ts.detail"),
                              phone: "0800 1110111", url: URL(string: "https://www.telefonseelsorge.de"))
             ]
+        case "AT":
+            return [
+                eating("wig", "Hotline für Essstörungen", nil, "https://www.wig.or.at/selbsthilfe-beratung/hotline-fuer-essstoerungen"),
+                talk("ts-at", "Telefonseelsorge", "142", "https://www.telefonseelsorge.at")
+            ]
+        case "CH":
+            return [talk("143", "Die Dargebotene Hand", "143", "https://www.143.ch")]
+        case "FR":
+            return [
+                eating("ffab", "Anorexie Boulimie, Info Écoute", "09 69 325 900", "https://www.ffab.fr"),
+                talk("suicide-ecoute", "Suicide Écoute", "01 45 39 40 00", "https://www.suicide-ecoute.fr")
+            ]
+        case "ES":
+            return [
+                eating("acab", "ACAB", "93 454 91 09", "https://www.acab.org"),
+                talk("esperanza", "Teléfono de la Esperanza", "717 003 717", "https://telefonodelaesperanza.org")
+            ]
+        case "IT":
+            return [eating("sos-dca", "SOS Disturbi Alimentari", "800 180 969", "https://www.sosdisturbialimentari.it")]
+        case "PT":
+            return [talk("voz-amiga", "SOS Voz Amiga", "213 544 545", "https://www.sosvozamiga.org")]
+        case "NL":
+            return [talk("mind", "MIND Hulplijn", "0900 1450", "https://mindhulplijn.nl")]
+        case "PL":
+            return [
+                talk("116123", "Telefon zaufania 116 123", "116 123", "https://116sos.pl"),
+                talk("wsparcie", "Centrum Wsparcia", "800 70 2222", "https://centrumwsparcia.pl")
+            ]
         case "GB":
             return [
                 HelpResource(id: "beat", name: "Beat", detail: L("help.beat.detail"),
                              phone: "0808 801 0677", url: URL(string: "https://www.beateatingdisorders.org.uk"))
             ]
-        default:
+        case "US":
             return [
                 HelpResource(id: "anad-us", name: "ANAD Helpline", detail: L("help.anadus.detail"),
                              phone: "+1 888 375 7767", url: URL(string: "https://anad.org")),
                 HelpResource(id: "988", name: "988 Lifeline", detail: L("help.988.detail"),
                              phone: "988", url: URL(string: "https://988lifeline.org"))
             ]
+        default:
+            // Keine Nummer aus einem fremden Land nennen: Das Verzeichnis führt nach Ländern zu passenden Stellen.
+            return [talk("findahelpline", "Find A Helpline", nil, "https://findahelpline.com")]
         }
+    }
+
+    /// Stelle mit Schwerpunkt Essstörungen.
+    private static func eating(_ id: String, _ name: String, _ phone: String?, _ url: String) -> HelpResource {
+        HelpResource(id: id, name: name, detail: L("help.eating.detail"), phone: phone, url: URL(string: url))
+    }
+
+    /// Allgemeines Hilfetelefon für seelische Not.
+    private static func talk(_ id: String, _ name: String, _ phone: String?, _ url: String) -> HelpResource {
+        HelpResource(id: id, name: name, detail: L("help.talk.detail"), phone: phone, url: URL(string: url))
     }
 }
 

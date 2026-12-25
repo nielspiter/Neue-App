@@ -7,11 +7,16 @@ import PhotoCore
 struct CheckInCamera: View {
     @Environment(\.theme) private var theme
     @Environment(\.openURL) private var openURL
+    @Environment(\.scenePhase) private var scenePhase
     @Environment(CoreServices.self) private var core
 
     @Binding var images: [UIImage]
     /// Fotos des letzten Check-ins (vorn, Seite, Rücken).
     let references: [UIImage]
+    /// Körperlinie des letzten Check-ins, als Schablone über dem Kamerabild.
+    let lastOutline: BodyOutline?
+    /// Prüfung des ersten Fotos; `nil`, solange sie läuft.
+    let check: ShotCheck?
     let isSaving: Bool
     let onAnalyze: () -> Void
     let onSaveOnly: () -> Void
@@ -56,6 +61,12 @@ struct CheckInCamera: View {
             guard let item else { return }
             picked = nil
             Task { await load(item) }
+        }
+        // Anruf, App-Wechsel, Sperre: kein Foto auslösen, wenn niemand mehr davorsteht.
+        .onChange(of: scenePhase) { _, phase in
+            guard phase != .active, countdown != nil else { return }
+            countdownTask?.cancel()
+            countdown = nil
         }
         .alert(T("import.failed"), isPresented: $loadFailed) { Button(T("common.ok")) {} }
     }
@@ -148,9 +159,14 @@ struct CheckInCamera: View {
             .overlay { live }
             .overlay {
                 if showsGhost, let ghost, isLive {
-                    Image(uiImage: ghost).resizable().scaledToFill()
+                    ZStack {
+                        Image(uiImage: ghost).resizable().scaledToFill().opacity(0.3)
+                        if images.isEmpty, let lastOutline {
+                            PhotoLine(outline: lastOutline, aspect: ghost.size.width / max(ghost.size.height, 1))
+                                .stroke(.white, style: StrokeStyle(lineWidth: 2.2, lineJoin: .round))
+                        }
+                    }
                         .scaleEffect(x: camera.isFront ? -1 : 1)
-                        .opacity(0.35)
                         .allowsHitTesting(false)
                         .accessibilityHidden(true)
                 }
@@ -298,6 +314,7 @@ struct CheckInCamera: View {
                     }
                     if images.count < 3 { addShot }
                 }
+                checkResult
                 Button(T("camera.analyze"), action: onAnalyze)
                     .buttonStyle(.formMain)
                     .disabled(isSaving)
@@ -313,13 +330,33 @@ struct CheckInCamera: View {
                     Text(T("camera.saveOnly.d"))
                         .font(.footnote).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true)
                 }
-                Button(T("camera.again")) {
-                    images = []
-                    startCamera()
+                if check?.isGood != false {
+                    Button(T("camera.again"), action: startOver).buttonStyle(.formQuiet)
                 }
-                .buttonStyle(.formQuiet)
             }
             .padding(20)
+        }
+    }
+
+    private func startOver() {
+        images = []
+        startCamera()
+    }
+
+    /// Gleich sagen, ob sich das Foto vergleichen lässt: Jetzt steht das iPhone noch.
+    @ViewBuilder
+    private var checkResult: some View {
+        if let check {
+            VStack(alignment: .leading, spacing: 4) {
+                if check.isGood {
+                    Text(check.hasReference ? T("check.match") : T("check.good")).font(.subheadline).foregroundStyle(Ink.text)
+                } else {
+                    Text(T("check.bad")).font(.headline).foregroundStyle(Ink.text)
+                    ForEach(check.hints, id: \.self) { Text($0).font(.subheadline).foregroundStyle(Ink.sub) }
+                    Button(T("camera.again"), action: startOver).buttonStyle(.formText)
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
         }
     }
 

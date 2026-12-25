@@ -3,6 +3,7 @@ import PhotoCore
 
 /// „Dein 12-Wochen-Plan“: Ziel, Termine als Zeitstrahl, Training, Schwerpunkt. Kein künstliches Warten.
 struct PlanRevealView: View {
+    @Environment(\.theme) private var theme
     @Environment(PlanStore.self) private var planStore
     @Environment(BadgeStore.self) private var badges
     @Environment(\.modelContext) private var context
@@ -27,14 +28,22 @@ struct PlanRevealView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 Text(T("plan.title")).font(.wide(.title)).foregroundStyle(Ink.text).accessibilityAddTraits(.isHeader)
-                Text(T("plan.subtitle", plan.goal.title, plan.blockEnd.longDay)).font(.body).foregroundStyle(Ink.sub)
-                FormSurface {
-                    VStack(alignment: .leading, spacing: 18) {
-                        Text(T("plan.dates")).font(.wide(.title3)).foregroundStyle(Ink.text)
-                        PlanTimeline(dates: plan.checkInDates, done: plan.checkInDates.map { _ in false })
-                        Text(rhythm(plan)).font(.subheadline).foregroundStyle(Ink.sub)
-                    }
+                Text(T("plan.subtitle", plan.effectiveGoal.title, plan.blockEnd.longDay)).font(.body).foregroundStyle(Ink.sub)
+                // Die Beispiel-Linie steht auf dem ersten Tag des Maßbands: Hier beginnt es.
+                VStack(alignment: .leading, spacing: 0) {
+                    LineShape(points: ExampleBody.curve())
+                        .stroke(theme.accent, style: StrokeStyle(lineWidth: 2.4, lineJoin: .round))
+                        .frame(width: 92, height: 200)
+                        .padding(.leading, -8)
+                        .padding(.bottom, -ContourShape.inset - WeekTape.baseline)
+                        .accessibilityHidden(true)
+                    WeekTape(plan: plan, done: plan.checkInDates.map { _ in false }, now: plan.startDate, gap: 0...0.2, showsDates: true)
                 }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(T("plan.dates")).font(.title3.weight(.semibold)).foregroundStyle(Ink.text)
+                    Text(rhythm(plan)).font(.subheadline).foregroundStyle(Ink.sub)
+                }
+                Hairline()
                 fact(T("plan.training"), T("plan.training.value", plan.trainingDays))
                 Hairline()
                 fact(T("plan.focus"), focus(plan))
@@ -42,10 +51,13 @@ struct PlanRevealView: View {
                 fact(T("plan.each"), T("plan.each.value"))
                 if plan.lowBMI || plan.wellbeingCaution {
                     CareNote(text: plan.lowBMI ? T("care.lowbmi") : T("care.onboarding"))
-                } else if plan.goal == .defined {
+                } else if plan.effectiveGoal == .defined {
                     Text(T("plan.defined.note")).font(.footnote).foregroundStyle(Ink.sub)
                 }
-                Text(T("plan.protein", Int(plan.proteinLow), Int(plan.proteinHigh))).font(.footnote).foregroundStyle(Ink.sub)
+                // Ein Wert, der aus dem Gewicht kommt: weg, wenn jemand keine Zahlen sehen will.
+                if !plan.hideBodyFat {
+                    Text(T("plan.protein", Int(plan.proteinLow), Int(plan.proteinHigh))).font(.footnote).foregroundStyle(Ink.sub)
+                }
             }
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: 640, alignment: .leading)
@@ -54,6 +66,7 @@ struct PlanRevealView: View {
             .padding(.bottom, 24)
             .frame(maxWidth: .infinity)
         }
+        .coversStatusBar()
         .safeAreaInset(edge: .bottom) { footer }
     }
 
