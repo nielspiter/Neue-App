@@ -352,7 +352,6 @@
 "emergency.missing.few" = "Nog %d documenten ontbreken";
 "emergency.missing.body" = "De pdf kan ook zonder worden gemaakt.";
 "emergency.moreWithFull" = "Meer met %@ Volledig";
-"emergency.onlyFull" = "alleen met %@ Volledig";
 "contacts.hint" = "Eén regel per contact, bijv. ‘Huisarts dr. Kraus, 020 123 4567’. De contactenlijst staat achter in de noodmap.";
 "filing.reading" = "%d pagina’s worden gelezen";
 "filing.reading.one" = "%d pagina wordt gelezen";

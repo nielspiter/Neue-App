@@ -84,33 +84,22 @@ struct FullAccessView: View {
     var body: some View {
         VStack(spacing: 0) {
             closeBar
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(T("paywall.headline")).font(Typo.title(for: T("paywall.headline"))).tracking(-0.5).foregroundStyle(Palette.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityAddTraits(.isHeader)
-                    if isLarge {
-                        plans.padding(.top, 18)
-                        buyButton.padding(.top, 18)
-                        condition.padding(.top, 14)
-                        benefits.padding(.top, 24)
-                        linkRows.padding(.top, 24)
-                    } else {
-                        places.padding(.top, 20)
-                        benefits.padding(.top, 24)
-                        plans.padding(.top, 24)
-                        condition.padding(.top, 14)
-                    }
+            if isLarge {
+                rolling { largePage }
+            } else {
+                // Passt die Seite nicht (lange Sprachen, kleine iPhones), rücken die Plätze in eine Reihe; erst danach rollt sie.
+                ViewThatFits(in: .vertical) {
+                    padded { page(isCompact: false) }
+                    padded { page(isCompact: true) }
+                    rolling { page(isCompact: true) }
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 20).padding(.top, 8).padding(.bottom, 16)
+                .frame(maxHeight: .infinity, alignment: .top)
             }
-            .scrollBounceBehavior(.basedOnSize)
-            // Nur für Bildschirmfotos der CI: `-shotScreen bezahlunten` zeigt das Ende der Seite.
-            .defaultScrollAnchor(UserDefaults.standard.string(forKey: "shotScreen") == "bezahlunten" ? .bottom : nil)
         }
         .bottomButton(isPinned: !isLarge) {
             VStack(spacing: 0) {
+                // Die Bedingung steht immer ganz da, direkt über dem Knopf.
+                condition.frame(maxWidth: .infinity, alignment: .leading).padding(.bottom, 12)
                 buyButton
                 links
             }
@@ -120,6 +109,45 @@ struct FullAccessView: View {
         .onChange(of: core.purchases.hasAccess) { _, has in if has { onClose() } }
         .alert(notice?.title ?? "", isPresented: Binding(get: { notice != nil }, set: { if !$0 { notice = nil } }),
                presenting: notice) { _ in Button(T("common.close"), role: .cancel) {} } message: { Text($0.message) }
+    }
+
+    private var headline: some View {
+        Text(T("paywall.headline")).font(Typo.title(for: T("paywall.headline"))).tracking(-0.5).foregroundStyle(Palette.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    private func page(isCompact: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            headline
+            places(isCompact: isCompact).padding(.top, isCompact ? 16 : 20)
+            benefits.padding(.top, isCompact ? 18 : 24)
+            plans.padding(.top, isCompact ? 18 : 24)
+        }
+    }
+
+    private var largePage: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            headline
+            plans.padding(.top, 18)
+            buyButton.padding(.top, 18)
+            condition.padding(.top, 14)
+            benefits.padding(.top, 24)
+            linkRows.padding(.top, 24)
+        }
+    }
+
+    private func padded<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        content()
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 20).padding(.top, 8).padding(.bottom, 16)
+    }
+
+    private func rolling<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        ScrollView { padded(content) }
+            .scrollBounceBehavior(.basedOnSize)
+            // Nur für Bildschirmfotos der CI: `-shotScreen bezahlunten` zeigt das Ende der Seite.
+            .defaultScrollAnchor(UserDefaults.standard.string(forKey: "shotScreen") == "bezahlunten" ? .bottom : nil)
     }
 
     private var closeBar: some View {
@@ -135,27 +163,43 @@ struct FullAccessView: View {
         }
         .padding(.horizontal, 20).padding(.vertical, 8)
         .background(Palette.paper)
+        // Bei sehr großer Schrift rollt die Seite darunter durch: klare Kante statt abgeschnittener Karte.
+        .overlay(alignment: .bottom) { if isLarge { Hairline() } }
     }
 
     // MARK: Plätze
 
-    /// Zwei Reihen zu acht: abgelegte Papiere, freie Plätze, zuletzt „ohne Ende“.
-    private var places: some View {
-        let docs = Array(store.docs.prefix(DocStore.freeDocuments))
-        let width = ((Typo.contentWidth - 63) / 8).rounded(.down)
+    /// Zwei Reihen zu acht, eng in einer Reihe: abgelegte Papiere, freie Plätze, zuletzt „ohne Ende“.
+    private func places(isCompact: Bool) -> some View {
+        let perRow = isCompact ? DocStore.freeDocuments + 1 : 8
+        let gap: CGFloat = isCompact ? 5 : 9
+        let width = ((Typo.contentWidth - CGFloat(perRow - 1) * gap) / CGFloat(perRow)).rounded(.down)
         let filed = store.docs.count, free = max(0, DocStore.freeDocuments - filed)
+        let rows = Array(stride(from: 0, through: DocStore.freeDocuments, by: perRow))
         return VStack(alignment: .leading, spacing: 10) {
-            LazyVGrid(columns: Array(repeating: GridItem(.fixed(width), spacing: 9), count: 8), alignment: .leading, spacing: 9) {
-                ForEach(docs) { PageMini(url: store.pdfURL(for: $0), width: width) }
-                ForEach(0..<(DocStore.freeDocuments - docs.count), id: \.self) { _ in PageGap(width: width) }
-                Image(systemName: "infinity").font(.system(size: 20, weight: .medium)).foregroundStyle(Palette.onTab)
-                    .frame(width: width, height: width * Paper.ratio)
-                    .background(Palette.tab, in: RoundedRectangle(cornerRadius: 3, style: .continuous))
-                    .id("endless")
+            VStack(alignment: .leading, spacing: gap) {
+                ForEach(rows, id: \.self) { start in
+                    HStack(spacing: gap) {
+                        ForEach(start...min(start + perRow - 1, DocStore.freeDocuments), id: \.self) { i in place(i, width: width, isCompact: isCompact) }
+                    }
+                }
             }
             .accessibilityHidden(true)
             Text(Self.strongNumbers(T("paywall.places", filed, free))).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.quiet)
                 .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    /// Ein Platz: abgelegt, noch frei oder (der letzte) „ohne Ende“.
+    @ViewBuilder private func place(_ i: Int, width: CGFloat, isCompact: Bool) -> some View {
+        if i == DocStore.freeDocuments {
+            Image(systemName: "infinity").font(.system(size: isCompact ? 10 : 20, weight: isCompact ? .bold : .medium)).foregroundStyle(Palette.onTab)
+                .frame(width: width, height: width * Paper.ratio)
+                .background(Palette.tab, in: RoundedRectangle(cornerRadius: isCompact ? 1.5 : 3, style: .continuous))
+        } else if store.docs.indices.contains(i) {
+            PageMini(url: store.pdfURL(for: store.docs[i]), width: width, radius: isCompact ? 1.5 : 2.5)
+        } else {
+            PageGap(width: width, radius: isCompact ? 1.5 : 3)
         }
     }
 

@@ -352,7 +352,6 @@
 "emergency.missing.few" = "%d Papiere fehlen noch";
 "emergency.missing.body" = "Das PDF lässt sich auch ohne sie erstellen.";
 "emergency.moreWithFull" = "Weitere mit %@ Voll";
-"emergency.onlyFull" = "nur mit %@ Voll";
 "contacts.hint" = "Eine Zeile je Kontakt, z. B. „Hausarzt Dr. Kraus, 089 123 456“. Das Blatt kommt ans Ende der Notfallmappe.";
 "filing.reading" = "%d Seiten werden gelesen";
 "filing.reading.one" = "%d Seite wird gelesen";

@@ -9,7 +9,7 @@ struct SharedFile: Identifiable {
 
 /// „Notfallmappe“: oben das Titelblatt, wie es im PDF aussieht, mit Seitenzahl und den Seiten dahinter, darunter die Frage, für wen
 /// sie ist. „Familie“ ist vorgewählt; geteilt wird trotzdem erst, wenn der Nutzer das PDF erstellt und selbst wählt, wohin.
-/// Gratis ist die Mappe für die Familie; die weiteren gehören zu „Voll“. Fehlt etwas darin, steht es über dem Knopf.
+/// Gratis ist die Mappe für die Familie; die weiteren gehören zu „Voll“. Fehlt etwas darin, steht es neben dem Titelblatt.
 struct EmergencyView: View {
     enum Choice: Hashable {
         case recipient(EmergencyBinder.Recipient)
@@ -71,7 +71,7 @@ struct EmergencyView: View {
             }
             .padding(.horizontal, 20).padding(.bottom, 20)
         }
-        .bottomButton(isPinned: !isLarge) { bottom.padding(.bottom, 20) }
+        .bottomButton(isPinned: !isLarge) { bottom.padding(.bottom, 12) }
         .background(Palette.paper.ignoresSafeArea())
         .sheet(item: $shared, onDismiss: EmergencyBinder.clear) { file in ActivitySheet(items: [file.url]).ignoresSafeArea() }
         .sheet(isPresented: $editContacts) { ContactsEditor().dynamicTypeSize(...Typo.largest) }
@@ -93,36 +93,52 @@ struct EmergencyView: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text(T("emergency.nothing")).font(Typo.text(16)).foregroundStyle(Palette.quiet)
                     .fixedSize(horizontal: false, vertical: true)
+                missingButton
                 contactsButton
             }
         } else if isLarge {
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: 10) {
                 pageCount(plan)
+                missingButton
                 contactsButton
             }
         } else {
-            HStack(alignment: .top, spacing: 22) {
-                BinderCover(title: T("emergency.pdf.titlePlain"), household: household, plan: plan, width: 138)
+            HStack(alignment: .top, spacing: 20) {
+                BinderCover(title: T("emergency.pdf.titlePlain"), household: household, plan: plan, width: 160)
                 VStack(alignment: .leading, spacing: 0) {
                     pageCount(plan)
-                    Spacer(minLength: 12)
-                    pages(plan)
-                    Spacer(minLength: 6)
-                    contactsButton
+                    pages(plan).padding(.top, 14)
+                    Spacer(minLength: 10)
+                    missingButton
+                    contactsButton.padding(.top, 8)
                 }
-                .frame(height: 138 * Paper.ratio)
+                .frame(maxWidth: .infinity, minHeight: 160 * Paper.ratio, alignment: .topLeading)
             }
         }
     }
 
     private func pageCount(_ plan: EmergencyBinder.Plan) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            BigText(text: "\(plan.totalPages)", size: 60, limit: 80, width: 160)
-            Text(T("emergency.pages", count: plan.totalPages)).font(Typo.text(16)).foregroundStyle(Palette.quiet)
-                .fixedSize(horizontal: false, vertical: true)
+        Text("\(plan.totalPages) " + T("emergency.pages", count: plan.totalPages)).font(Typo.text(17, .medium)).foregroundStyle(Palette.ink)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// Was noch nicht darin ist, steht gleich neben dem Titelblatt, mit dem Weg zum Scannen.
+    @ViewBuilder private var missingButton: some View {
+        let missing = store.missingKinds(in: folders).count
+        if missing > 0 {
+            Button { showMissing = true } label: {
+                HStack(spacing: 6) {
+                    Text(T("emergency.missing", count: missing)).font(Typo.text(15, .medium, .subheadline)).foregroundStyle(Palette.quiet)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Chevron()
+                }
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("missingPapers")
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(plan.totalPages) " + T("emergency.pages", count: plan.totalPages))
     }
 
     /// Was hinter dem Titelblatt kommt, in einer Reihe; was nicht hineinpasst, als „+8“.
@@ -134,8 +150,8 @@ struct EmergencyView: View {
         let fits = slots <= 5 && rest == slots
         let shown = Array(docs.prefix(fits ? 5 : 4))
         return HStack(spacing: 6) {
-            ForEach(shown) { PageMini(url: store.pdfURL(for: $0), width: 33) }
-            if fits, !contacts.isEmpty { ContactMini(contacts: contacts, width: 33) }
+            ForEach(shown) { PageMini(url: store.pdfURL(for: $0), width: 28) }
+            if fits, !contacts.isEmpty { ContactMini(contacts: contacts, width: 28) }
             if !fits {
                 Text("+\(rest - shown.count)").font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.sub).fixedSize()
             }
@@ -145,15 +161,10 @@ struct EmergencyView: View {
 
     private var contactsButton: some View {
         let count = store.index.contacts.count
-        return Button { editContacts = true } label: {
-            Text(count == 0 ? T("emergency.addContacts") : T("emergency.editContacts", count: count))
-                .font(Typo.text(15, .medium, .subheadline)).foregroundStyle(Palette.quiet)
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-                .tapArea()
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("editContacts")
+        return Button(count == 0 ? T("emergency.addContacts") : T("emergency.editContacts", count: count)) { editContacts = true }
+            .buttonStyle(.pill)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityIdentifier("editContacts")
     }
 
     // MARK: Für wen
@@ -178,36 +189,51 @@ struct EmergencyView: View {
         VStack(alignment: .leading, spacing: 0) {
             optionRow(option(.family))
             Hairline()
-            if !hasFull {
-                Text(T("emergency.moreWithFull", AppBrand.displayName)).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.quiet)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 13).padding(.bottom, 2)
-            }
-            ForEach(Array(others.enumerated()), id: \.element.id) { i, item in
-                optionRow(item).overlay(alignment: .top) { if i > 0 { Hairline().padding(.leading, isLarge ? 0 : 38) } }
+            if hasFull {
+                ForEach(Array(others.enumerated()), id: \.element.id) { i, item in
+                    optionRow(item).overlay(alignment: .top) { if i > 0 { Hairline().padding(.leading, isLarge ? 0 : 38) } }
+                }
+            } else {
+                lockedRow
             }
         }
     }
 
+    /// Ohne „Voll“ stehen die weiteren Empfänger in einer Zeile, die zur Bezahlseite führt.
+    private var lockedRow: some View {
+        let title = T("emergency.moreWithFull", AppBrand.displayName)
+        return Button { core.isPaywallPresented = true } label: {
+            HStack(spacing: 14) {
+                Image(systemName: "lock").font(.system(size: isLarge ? 26 : 16, weight: .medium)).foregroundStyle(Palette.sub)
+                    .frame(width: isLarge ? 34 : 24)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(title).font(Typo.fitting(title, 17, .medium, inset: isLarge ? 130 : 110)).foregroundStyle(Palette.ink)
+                    Text(others.map(\.title).joined(separator: ", ")).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.sub)
+                }
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                Chevron()
+            }
+            .padding(.vertical, 8)
+            .frame(maxWidth: .infinity, minHeight: 58, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("moreRecipients")
+    }
+
     private func optionRow(_ item: Option) -> some View {
-        let isLocked = !hasFull && item.choice != .recipient(.family)
         let isOn = current == item.choice
         return Button {
-            if isLocked {
-                core.isPaywallPresented = true
-            } else if !isOn {
-                Haptics.tick()
-                choice = item.choice
-            }
+            guard !isOn else { return }
+            Haptics.tick()
+            choice = item.choice
         } label: {
             HStack(spacing: 14) {
-                if isLocked {
-                    Image(systemName: "lock").font(.system(size: isLarge ? 26 : 16, weight: .medium)).foregroundStyle(Palette.sub)
-                        .frame(width: isLarge ? 34 : 24)
-                        .accessibilityHidden(true)
-                } else {
-                    RadioMark(on: isOn)
-                }
+                RadioMark(on: isOn)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(item.title).font(Typo.fitting(item.title, 17, .medium, inset: isLarge ? 90 : 80)).foregroundStyle(Palette.ink)
                     Text(item.detail).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.sub)
@@ -222,7 +248,6 @@ struct EmergencyView: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
-        .accessibilityValue(isLocked ? T("emergency.onlyFull", AppBrand.displayName) : "")
         .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 
@@ -270,28 +295,10 @@ struct EmergencyView: View {
     // MARK: Unten
 
     private var bottom: some View {
-        let missing = store.missingKinds(in: folders).count
-        return VStack(spacing: 6) {
-            if missing > 0 {
-                Button { showMissing = true } label: {
-                    HStack(spacing: 8) {
-                        Text(T("emergency.missing", count: missing)).font(Typo.text(15, .medium, .subheadline)).foregroundStyle(Palette.ink)
-                            .multilineTextAlignment(.leading)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Spacer(minLength: 8)
-                        Chevron()
-                    }
-                    .frame(minHeight: 44)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("missingPapers")
-            }
-            Button(isBuilding ? T("emergency.creating") : T("emergency.create"), action: share)
-                .buttonStyle(.slab)
-                .disabled(isBuilding || sections.isEmpty)
-                .accessibilityIdentifier("shareEmergency")
-        }
+        Button(isBuilding ? T("emergency.creating") : T("emergency.create"), action: share)
+            .buttonStyle(.slab)
+            .disabled(isBuilding || sections.isEmpty)
+            .accessibilityIdentifier("shareEmergency")
     }
 
     private func scanChosen() {

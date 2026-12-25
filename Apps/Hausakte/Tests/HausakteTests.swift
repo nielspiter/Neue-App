@@ -1433,3 +1433,119 @@ final class BracketDesignTests: XCTestCase {
         XCTAssertNil(nav.expected)
     }
 }
+
+/// Nachbesserung nach der blinden Prüfung am Gerät: Firmenzeichen im Namen, Lage des Strichs, Suche, Schnitte.
+@MainActor
+final class DeviceReviewTests: XCTestCase {
+    private var root: URL!
+
+    override func setUp() async throws {
+        root = FileManager.default.temporaryDirectory.appendingPathComponent("akte-test-" + UUID().uuidString)
+    }
+
+    override func tearDown() async throws {
+        try? FileManager.default.removeItem(at: root)
+    }
+
+    /// Briefkopf wie auf dem Musterpapier: rundes Zeichen, Name, kleinere Zeile darunter. 595 Punkte breit, dreifach.
+    private func letterhead(_ name: String, hasLogo: Bool = true, nameX: CGFloat = 112) -> UIImage {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = true
+        return UIGraphicsImageRenderer(size: CGSize(width: 1785, height: 600), format: format).image { ctx in
+            UIColor.white.setFill()
+            ctx.fill(CGRect(x: 0, y: 0, width: 1785, height: 600))
+            ctx.cgContext.scaleBy(x: 3, y: 3)
+            if hasLogo {
+                UIColor(red: 0.08, green: 0.47, blue: 0.44, alpha: 1).setFill()
+                UIBezierPath(ovalIn: CGRect(x: 56, y: 46, width: 42, height: 42)).fill()
+            }
+            (name as NSString).draw(at: CGPoint(x: nameX, y: 54), withAttributes: [.font: UIFont.systemFont(ofSize: 19, weight: .bold)])
+            ("Privathaftpflicht" as NSString).draw(at: CGPoint(x: 112, y: 80), withAttributes: [.font: UIFont.systemFont(ofSize: 12)])
+        }
+    }
+
+    private func area(_ x: CGFloat, _ y: CGFloat, _ width: CGFloat, _ height: CGFloat) -> CGRect {
+        CGRect(x: x / 595, y: y / 200, width: width / 595, height: height / 200)
+    }
+
+    /// Am Gerät stand „R Kornau Versicherung AG“, das „R“ war das Firmenzeichen.
+    func testLogoIsNoLetterOfTheName() {
+        let page = letterhead("Kornau Versicherung AG")
+        let read = TextLine(text: "R Kornau Versicherung AG", box: area(56, 46, 300, 42), confidence: 0.5, others: ["R Komau Versicherung AG"])
+        let clean = read.withoutLogo(in: page)
+        XCTAssertEqual(clean.text, "Kornau Versicherung AG")
+        XCTAssertEqual(clean.others, ["Komau Versicherung AG"])
+        XCTAssertGreaterThan(clean.box.minX * 595, 105, "ohne das Zeichen")
+        XCTAssertLessThan(clean.box.maxY * 200, 81, "ohne die Zeile darunter")
+        // Ein Buchstabe, der wirklich zum Namen gehört, bleibt.
+        let own = TextLine(text: "E Wie Einfach GmbH", box: area(60, 55, 240, 24))
+        XCTAssertEqual(own.withoutLogo(in: letterhead("E Wie Einfach GmbH", hasLogo: false, nameX: 62)), own)
+        XCTAssertFalse(TextLine.mayStartWithLogo("a der Mieter"))
+        XCTAssertFalse(TextLine.mayStartWithLogo("4 Zimmer"))
+        XCTAssertFalse(TextLine.mayStartWithLogo("Kornau Versicherung AG"))
+    }
+
+    /// Der Strich steht unter „rn“ im ersten Wort, nicht unter dem Zeichen und nicht unter der zweiten Zeile.
+    func testStrokeSitsUnderTheLetters() throws {
+        let page = letterhead("Kornau Versicherung AG")
+        let font = UIFont.systemFont(ofSize: 19, weight: .bold)
+        func x(_ text: String) -> CGFloat { 112 + (text as NSString).size(withAttributes: [.font: font]).width }
+        let readings = [LineInk.Reading(name: "Komau Versicherung AG", letters: 2..<3),
+                        LineInk.Reading(name: "Kornau Versicherung AG", letters: 2..<4)]
+        for box in [area(56, 46, 300, 42), area(108, 54, 250, 24)] {
+            let mark = try XCTUnwrap(LineInk(page, area: box)?.mark(readings))
+            let left = (box.minX + mark.minX * box.width) * 595, right = (box.minX + mark.maxX * box.width) * 595
+            let bottom = (box.minY + mark.maxY * box.height) * 200
+            XCTAssertEqual(left, x("Ko"), accuracy: 3)
+            XCTAssertEqual(right, x("Korn"), accuracy: 3)
+            XCTAssertEqual(bottom, 54 + font.ascender, accuracy: 2, "auf der Grundlinie des Namens")
+        }
+        XCTAssertNil(LineInk(page, area: area(400, 10, 150, 20))?.mark(readings), "nichts gedruckt, kein Strich")
+    }
+
+    func testLettersAreFoundInTheirWord() {
+        XCTAssertEqual(LineInk.word(at: 2..<4, in: "Kornau AG")?.word, 0)
+        let second = LineInk.word(at: 5..<6, in: "Alte Komau AG")
+        XCTAssertEqual(second?.word, 1)
+        XCTAssertEqual(second?.letters, 0..<1)
+        XCTAssertNil(LineInk.word(at: 30..<31, in: "Kornau AG"))
+    }
+
+    /// Das Musterpapier mit der echten Texterkennung: Kein Buchstabe aus dem Zeichen im Namen.
+    func testSampleSenderHasNoLogoLetter() async throws {
+        let lines = await TextRecognizer.lines(in: DemoPaper.scan(.liability))
+        let name = try XCTUnwrap(Classifier.issuer(in: lines.map(\.text).joined(separator: "\n")))
+        XCTAssertGreaterThan(name.split(separator: " ").first?.count ?? 0, 3, name)
+    }
+
+    /// „rn“ und „m“ dürfen sich zwischen zwei Lesedurchgängen unterscheiden, die Stelle wird trotzdem gefunden.
+    func testQuoteToleratesTheUsualMixup() {
+        let line = TextLine(text: "Komau Versicherung AG", box: CGRect(x: 0.2, y: 0.1, width: 0.4, height: 0.02))
+        XCTAssertNotNil(QuoteLocator.box(of: "Kornau Versicherung AG", in: [line]))
+        XCTAssertNil(QuoteLocator.box(of: "Nordstern Versicherung AG", in: [line]))
+    }
+
+    /// Ausschnitte enden mit Luft: Der Rand liegt mitten in einer Lücke, nicht direkt an einer Zeile.
+    func testCutsLeaveAir() {
+        let blank = (0..<842).map { row in !(row % 30 < 11) }
+        let sheet = SheetGeometry(height: 842, line: CGRect(x: 60, y: 300, width: 300, height: 10), blank: blank)
+        for y in stride(from: CGFloat(100), to: 700, by: 7) {
+            let row = Int(sheet.airy(y))
+            for near in (row - 5)...(row + 5) { XCTAssertTrue(blank[near], "\(y)") }
+        }
+        XCTAssertEqual(sheet.airy(-5), 0)
+        XCTAssertEqual(sheet.airy(900), 842)
+    }
+
+    /// Am Gerät stand „Jana Berger,“; außerdem zählt die Zeile mit allen Suchwörtern.
+    func testSearchShowsTheRightLine() throws {
+        let store = DocStore(root: root)
+        let doc = Doc(title: "Vollmacht", kind: .powerOfAttorney, folder: .health, pageCount: 2,
+                      pageTexts: ["Tobias Berger", "Jana Berger,\nMusterstadt"], deadline: nil)
+        XCTAssertEqual(store.hit(in: doc, for: "Jana Berger"), DocStore.SearchHit(line: "Jana Berger", page: 2))
+        XCTAssertEqual(store.hit(in: doc, for: "berger")?.line, "Tobias Berger")
+        XCTAssertNil(store.hit(in: doc, for: "Vollmacht"), "steht nur im Titel")
+        XCTAssertNil(store.hit(in: doc, for: "  "))
+    }
+}

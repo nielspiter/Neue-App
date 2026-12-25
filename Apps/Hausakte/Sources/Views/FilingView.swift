@@ -420,7 +420,7 @@ struct PageTop: View {
                 shown = await Task.detached(priority: .userInitiated) { () -> CGFloat in
                     let blank = QuoteLocator.blankRows(picture)
                     let sheet = SheetGeometry(height: CGFloat(blank.count), line: .zero, blank: blank)
-                    return sheet.snapped(limit / scale, within: 30) * scale
+                    return sheet.airy(limit / scale, within: 30) * scale
                 }.value
             }
     }
@@ -487,6 +487,11 @@ struct NameQuestionView: View {
         question.other.map { NameReadings.difference(question.read, $0) }
     }
 
+    private var readings: [LineInk.Reading] {
+        guard let other = question.other, let difference else { return [] }
+        return [LineInk.Reading(name: question.read, letters: difference.first), LineInk.Reading(name: other, letters: difference.second)]
+    }
+
     /// Was verwechselt sein kann, mit genau den Buchstaben; sonst nur die Bitte zu vergleichen.
     private var hint: String {
         guard let other = question.other, let difference else { return T("name.compare") }
@@ -496,7 +501,7 @@ struct NameQuestionView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             FoundLine(source: .draft(pdf), quote: question.read, page: question.page, frame: .top(214), width: Typo.contentWidth,
-                      underline: difference.map { NameReadings.share($0.first, of: question.read) }, minLens: 60, keepsImage: true)
+                      readings: readings, minLens: 60, keepsImage: true)
                 .padding(.top, 8)
             Text(T("name.title")).font(Typo.fitting(T("name.title"), 28, .semibold, .title, inset: 40)).tracking(-0.4)
                 .foregroundStyle(Palette.ink)

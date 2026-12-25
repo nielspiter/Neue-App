@@ -127,7 +127,7 @@ enum Typo {
 
 /// Eigene Strich-Symbole (Entwurf „Klammer“: Linien mit runden Enden, keine SF-Symbole in der Leiste).
 enum Glyph: String {
-    case shelf, deadlines, scan, emergency, person, search, share, back, next, close, addSheet
+    case shelf, deadlines, scan, emergency, person, search, share, back, next, close, importing
 
     /// Pfade im 24er-Raster (aus den Entwürfen übernommen).
     var path: String {
@@ -142,7 +142,7 @@ enum Glyph: String {
         case .back: return "M15 5l-7 7 7 7"
         case .next: return "M9 5l7 7-7 7"
         case .close: return "M5 5l14 14M19 5L5 19"
-        case .addSheet: return "M6 3h8l4 4v14H6zM12 10v7M8.5 13.5h7"
+        case .importing: return "M12 3v11M7.5 9.5l4.5 4.5 4.5-4.5M4 14v6h16v-6"
         }
     }
 }
@@ -550,9 +550,11 @@ extension View {
         safeAreaInset(edge: .bottom, spacing: 0) {
             if isPinned {
                 bar()
-                    .padding(.horizontal, 20).padding(.top, 8).padding(.bottom, 4)
+                    .padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 4)
                     .frame(maxWidth: .infinity)
                     .background(Palette.paper.ignoresSafeArea(edges: .bottom))
+                    // Klare Kante: Was darunter weiterrollt, endet hier und verschwimmt nicht.
+                    .overlay(alignment: .top) { Hairline() }
             }
         }
     }

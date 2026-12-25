@@ -352,7 +352,6 @@
 "emergency.missing.few" = "Ainda faltam %d documentos";
 "emergency.missing.body" = "Pode criar o PDF mesmo sem eles.";
 "emergency.moreWithFull" = "Mais opções com %@ Completo";
-"emergency.onlyFull" = "só com %@ Completo";
 "contacts.hint" = "Uma linha por contacto, p. ex. «Médico Dr. Kraus, 21 123 4567». A lista fica no fim da pasta de emergência.";
 "filing.reading" = "A ler %d páginas";
 "filing.reading.one" = "A ler %d página";

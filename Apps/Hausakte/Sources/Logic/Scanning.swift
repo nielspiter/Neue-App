@@ -78,7 +78,8 @@ enum TextRecognizer {
                     return TextLine(text: top.string, box: CGRect(x: b.minX, y: 1 - b.maxY, width: b.width, height: b.height),
                                     confidence: top.confidence, others: candidates.dropFirst().map(\.string))
                 }
-                continuation.resume(returning: TextLine.mergeRows(found))
+                // Ein Firmenzeichen vor dem Namen ist kein Buchstabe des Namens.
+                continuation.resume(returning: TextLine.mergeRows(found.map { $0.withoutLogo(in: image) }))
             }
         }
     }

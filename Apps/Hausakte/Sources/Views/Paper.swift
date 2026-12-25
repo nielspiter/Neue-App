@@ -49,6 +49,8 @@ struct LensCard: ViewModifier {
                 ZStack {
                     shape.fill(ground)
                     if tinted { shape.fill(Paper.violet.opacity(isDark ? 0.14 : 0.075)) }
+                    // Im Dunkeln fehlt der Schatten: eine feine Kante trennt Klammer und Blatt.
+                    if tinted, isDark { shape.stroke(Color.black.opacity(0.18), lineWidth: 0.75) }
                 }
                 .shadow(color: hasShadow && !isDark ? Color(red: 60 / 255, green: 30 / 255, blue: 90 / 255).opacity(0.17) : .clear, radius: 11, y: 8)
             }
@@ -143,12 +145,14 @@ struct FoundLayout: Equatable {
         switch frame {
         case .page: break
         case .tight:
-            from = sheet.snapped(max(0, sheet.line.minY - 56))
-            to = sheet.snapped(min(sheet.height, sheet.cutBottom + 26))
+            from = sheet.airy(max(0, sheet.line.minY - 56))
+            to = sheet.airy(min(sheet.height, sheet.cutBottom + 26))
         case .top(let limit):
             let free = max(0, limit - lens.height - 2 * air) / max(scale, 0.01)
-            from = sheet.snapped(max(0, sheet.cutTop - max(0, free - 27)))
-            to = sheet.snapped(min(sheet.height, sheet.cutBottom + max(12, free - (sheet.cutTop - from))))
+            from = sheet.airy(max(0, sheet.cutTop - max(0, free - 27)))
+            // Fast oben: dann gleich vom Blattrand an, sonst klebt das Firmenzeichen an der Kante.
+            if from < 60 { from = 0 }
+            to = sheet.airy(min(sheet.height, sheet.cutBottom + max(12, free - (sheet.cutTop - from))))
         }
         return FoundLayout(scale: scale, from: min(from, sheet.cutTop), to: max(to, sheet.cutBottom), cutTop: sheet.cutTop, cutBottom: sheet.cutBottom,
                            lens: lens, air: air, line: line)
@@ -164,8 +168,8 @@ struct FoundLine: View {
     var page = 1
     var frame: FoundLayout.Frame = .tight
     let width: CGFloat
-    /// Diese Stelle der Zeile ist unterstrichen (0…1, Namensfrage).
-    var underline: ClosedRange<CGFloat>?
+    /// Lesarten des Namens: Ihre unsicheren Buchstaben werden im Bild gesucht und genau dort unterstrichen (Namensfrage).
+    var readings: [LineInk.Reading] = []
     var minLens: CGFloat = 48
     /// Auch bei sehr großer Schrift das Bild zeigen, dann nur die Klammer ohne Seite.
     var keepsImage = false
@@ -175,6 +179,7 @@ struct FoundLine: View {
     @State private var found: QuoteLocator.Found?
     @State private var missing = false
     @State private var open = false
+    @State private var mark: CGRect?
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
 
@@ -258,11 +263,11 @@ struct FoundLine: View {
         Image(uiImage: found.line).resizable().interpolation(.high)
             .frame(width: size.width, height: size.height)
             .blendMode(.multiply)
-            .overlay(alignment: .bottomLeading) {
-                if let underline {
-                    Rectangle().fill(Paper.violet)
-                        .frame(width: max(8, (underline.upperBound - underline.lowerBound) * size.width), height: 2.5)
-                        .offset(x: underline.lowerBound * size.width, y: 2)
+            .overlay(alignment: .topLeading) {
+                if let mark {
+                    Capsule().fill(Paper.violet)
+                        .frame(width: max(8, mark.width * size.width), height: 2.5)
+                        .offset(x: mark.minX * size.width, y: mark.maxY * size.height + 2)
                 }
             }
     }
@@ -270,7 +275,15 @@ struct FoundLine: View {
     private func load() async {
         guard !isLarge || keepsImage else { return }
         let hit = await QuoteLocator.find(source, quote: quote, page: page)
+        var letters: CGRect?
+        if let hit, hit.rows == 1, !readings.isEmpty {
+            let picture = hit.line, readings = self.readings
+            letters = await Task.detached(priority: .userInitiated) { () -> CGRect? in
+                LineInk(picture, area: CGRect(x: 0, y: 0, width: 1, height: 1))?.mark(readings)
+            }.value
+        }
         guard !Task.isCancelled else { return }
+        mark = letters
         found = hit
         missing = hit == nil
         guard hit != nil, !open else { return }

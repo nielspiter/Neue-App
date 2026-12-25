@@ -352,7 +352,6 @@
 "emergency.missing.few" = "Brakuje jeszcze %d dokumentów";
 "emergency.missing.body" = "Plik PDF można utworzyć także bez nich.";
 "emergency.moreWithFull" = "Więcej w wersji %@ Pełna";
-"emergency.onlyFull" = "tylko w wersji %@ Pełna";
 "contacts.hint" = "Jeden wiersz na kontakt, np. „Lekarz dr Kraus, 22 123 45 67”. Lista trafia na koniec teczki awaryjnej.";
 "filing.reading" = "Odczytywanie %d stron";
 "filing.reading.one" = "Odczytywanie %d strony";

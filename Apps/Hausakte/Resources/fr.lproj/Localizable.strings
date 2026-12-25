@@ -352,7 +352,6 @@
 "emergency.missing.few" = "Il manque encore %d documents";
 "emergency.missing.body" = "Le PDF peut être créé sans eux.";
 "emergency.moreWithFull" = "Autres choix avec %@ Complet";
-"emergency.onlyFull" = "seulement avec %@ Complet";
 "contacts.hint" = "Une ligne par contact, p. ex. « Médecin Dr Kraus, 01 23 45 67 89 ». La fiche est placée à la fin du dossier d’urgence.";
 "filing.reading" = "Lecture de %d pages";
 "filing.reading.one" = "Lecture de %d page";

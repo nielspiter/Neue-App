@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// „Fristen“: eine ruhige Zeitliste nach Jahren, je Zeile das Datum, das Papier und seine echte Seite mit der hinterlegten Stelle.
+/// „Fristen“: zuerst die nächste groß mit ihrer Stelle im Papier, dann eine ruhige Zeitliste nach Jahren, je Zeile das Datum, das Papier und seine echte Seite mit der hinterlegten Stelle.
 /// Abgelaufenes steht oben, fehlende Fristen ehrlich darunter, Erledigtes zugeklappt am Ende (SOLL.md P6).
 struct DeadlinesView: View {
     @Environment(DocStore.self) private var store
@@ -26,7 +26,11 @@ struct DeadlinesView: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, 20)
                 }
-                ForEach(DeadlineYear.groups(upcoming)) { group in
+                if !isLarge, let next = upcoming.first {
+                    NextDeadline(doc: next, today: nav.today, dateSize: 54, hasReminder: false) { editing = next }.padding(.top, 22)
+                }
+                // Bei sehr großer Schrift stehen alle Fristen gleich kompakt untereinander.
+                ForEach(DeadlineYear.groups(isLarge ? upcoming : Array(upcoming.dropFirst()))) { group in
                     head(String(group.year)).padding(.top, 20)
                     rows(group.docs)
                 }
@@ -82,32 +86,7 @@ struct DeadlinesView: View {
         let missing = store.missingDeadlines
         ForEach(missing) { doc in
             Hairline().padding(.top, doc.id == missing.first?.id ? 4 : 0)
-            let layout = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(spacing: 10))
-            layout {
-                Button { nav.openDoc = doc } label: {
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(doc.title).font(Typo.fitting(doc.title, 17, .medium, inset: isLarge ? 40 : 190)).foregroundStyle(Palette.ink)
-                        Text(T("deadline.missing")).font(Typo.text(15, .medium, .subheadline)).foregroundStyle(Palette.warn)
-                    }
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityElement(children: .combine)
-                Button(T("deadline.enter")) { editing = doc }
-                    .buttonStyle(.pill)
-                    .fixedSize(horizontal: !isLarge, vertical: false)
-                    .accessibilityLabel(T("deadline.enter") + ": " + doc.title)
-            }
-            .padding(.vertical, 12)
-            .frame(minHeight: 70)
-            .contextMenu {
-                Button { editing = doc } label: { Label(T("deadline.add"), systemImage: "calendar") }
-                Button { noDeadline(doc) } label: { Label(T("deadline.none"), systemImage: "minus.circle") }
-            }
-            .accessibilityAction(named: T("deadline.none")) { noDeadline(doc) }
+            MissingDeadlineRow(doc: doc) { editing = doc }
         }
     }
 
@@ -153,8 +132,47 @@ struct DeadlinesView: View {
             }
         }
     }
+}
 
-    private func noDeadline(_ doc: Doc) {
+/// Ein Papier, auf dem keine Frist erkannt wurde: eintragen oder (langes Drücken) „Hat keine Frist“. Gleich auf Start und in „Fristen“.
+struct MissingDeadlineRow: View {
+    let doc: Doc
+    let onEnter: () -> Void
+    @Environment(DocStore.self) private var store
+    @Environment(AppNav.self) private var nav
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let isLarge = typeSize.isAccessibilitySize
+        let layout = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(spacing: 10))
+        layout {
+            Button { nav.openDoc = doc } label: {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(doc.title).font(Typo.fitting(doc.title, 17, .medium, inset: isLarge ? 40 : 190)).foregroundStyle(Palette.ink)
+                    Text(T("deadline.missing")).font(Typo.text(15, .medium, .subheadline)).foregroundStyle(Palette.warn)
+                }
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .combine)
+            Button(T("deadline.enter"), action: onEnter)
+                .buttonStyle(.pill)
+                .fixedSize(horizontal: !isLarge, vertical: false)
+                .accessibilityLabel(T("deadline.enter") + ": " + doc.title)
+        }
+        .padding(.vertical, 12)
+        .frame(minHeight: 70)
+        .contextMenu {
+            Button(action: onEnter) { Label(T("deadline.add"), systemImage: "calendar") }
+            Button(action: setNone) { Label(T("deadline.none"), systemImage: "minus.circle") }
+        }
+        .accessibilityAction(named: T("deadline.none"), setNone)
+    }
+
+    private func setNone() {
         var d = doc
         d.setDeadline(nil)
         withAnimation(.easeOut(duration: 0.25)) { store.update(d) }

@@ -352,7 +352,6 @@
 "emergency.missing.few" = "%d documents still missing";
 "emergency.missing.body" = "You can create the PDF without them.";
 "emergency.moreWithFull" = "More with %@ Full";
-"emergency.onlyFull" = "only with %@ Full";
 "contacts.hint" = "One line per contact, e.g. “GP Dr Kraus, 020 1234 5678”. The contact list appears at the end of the emergency file.";
 "filing.reading" = "Reading %d pages";
 "filing.reading.one" = "Reading %d page";

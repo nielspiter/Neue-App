@@ -30,7 +30,7 @@ enum SamplePapers {
 }
 
 /// Musterpapier mit der Fundstelle in der Klammer, darunter das Datum, das Folenda daraus liest. Steht als Beispiel gekennzeichnet in
-/// der Begrüßung und in der leeren Akte.
+/// der Begrüßung.
 struct SampleStage: View {
     let height: CGFloat
 

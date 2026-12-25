@@ -352,7 +352,6 @@
 "emergency.missing.few" = "Mancano ancora %d documenti";
 "emergency.missing.body" = "Il PDF si può creare anche senza.";
 "emergency.moreWithFull" = "Altre scelte con %@ Completo";
-"emergency.onlyFull" = "solo con %@ Completo";
 "contacts.hint" = "Una riga per contatto, ad es. «Medico Dott. Kraus, 02 1234567». L’elenco è alla fine della cartella d’emergenza.";
 "filing.reading" = "Lettura di %d pagine";
 "filing.reading.one" = "Lettura di %d pagina";

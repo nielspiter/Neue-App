@@ -57,6 +57,21 @@ struct SheetGeometry: Equatable, Sendable {
         }
         return y
     }
+
+    /// Wie `snapped`, aber möglichst mitten in der Lücke: Oben und unten am Ausschnitt klebt dann keine Zeile an der Kante.
+    func airy(_ y: CGFloat, within reach: Int = 16) -> CGFloat {
+        guard y > 0 else { return 0 }
+        guard y < height else { return height }
+        let start = Int(y)
+        for air in [8, 5, 3] {
+            for step in 0...reach {
+                for row in [start + step, start - step] where blank.indices.contains(row) {
+                    if ((row - air)...(row + air)).allSatisfy({ !blank.indices.contains($0) || blank[$0] }) { return CGFloat(row) }
+                }
+            }
+        }
+        return snapped(y, within: reach)
+    }
 }
 
 /// Findet die Textstelle einer Frist auf der echten Seite, damit Datum und Beleg zusammen zu sehen sind. Alles auf dem Gerät;
@@ -122,7 +137,8 @@ enum QuoteLocator {
         if rows.isEmpty { rows = lines(of: quote, in: await TextRecognizer.lines(in: full)) }
         let shown = shownRows(rows)
         guard let first = shown.first else { return nil }
-        let box = shown.dropFirst().reduce(first.box) { $0.union($1.box) }
+        var box = shown.dropFirst().reduce(first.box) { $0.union($1.box) }
+        if shown.count == 1 { box = fitted(box, in: full) }
         let unit = full.size.width / SheetGeometry.width
         let height = full.size.height / unit
         let line = CGRect(x: box.minX * SheetGeometry.width, y: box.minY * height,
@@ -137,6 +153,17 @@ enum QuoteLocator {
         // Neu zeichnen, damit nicht die ganze große Seite im Speicher bleibt.
         return Found(page: scaled(full, width: 1060), line: scaled(UIImage(cgImage: part), width: CGFloat(part.width)),
                      rows: shown.count, sheet: sheet)
+    }
+
+    /// Ober- und Unterkante am Bild nachgemessen: Der Kasten der Erkennung schneidet sonst Unterlängen ab („g“) oder nimmt die Zeile
+    /// darunter mit.
+    private static func fitted(_ box: CGRect, in page: UIImage) -> CGRect {
+        let area = box.insetBy(dx: 0, dy: -box.height * 0.35).intersection(CGRect(x: 0, y: 0, width: 1, height: 1))
+        guard !area.isNull, area.height > 0,
+              let hit = LineInk(page, area: area)?.line(through: (box.midY - area.minY) / area.height) else { return box }
+        let top = area.minY + hit.lowerBound * area.height, bottom = area.minY + hit.upperBound * area.height
+        guard bottom - top > box.height * 0.3 else { return box }
+        return CGRect(x: box.minX, y: top, width: box.width, height: bottom - top)
     }
 
     /// Höchstens drei Zeilen passen in die Klammer; sonst nur die Zeile mit Datum oder Dauer.
@@ -217,7 +244,8 @@ enum QuoteLocator {
     }
 
     private static func squeeze(_ s: String) -> String {
-        String(TextFold.fold(s).filter { $0.isLetter || $0.isNumber })
+        // „rn“ und „m“ gelten hier als gleich: Zwei Lesedurchgänge derselben Zeile unterscheiden sich oft genau darin.
+        String(TextFold.fold(s).filter { $0.isLetter || $0.isNumber }).replacingOccurrences(of: "rn", with: "m")
     }
 }
 

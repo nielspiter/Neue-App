@@ -105,13 +105,31 @@ final class DocStore {
         .sorted { $0.created > $1.created }
     }
 
-    /// Fundstelle im erkannten Text für die Trefferliste (ein Stück Text um das erste Suchwort).
-    func snippet(in doc: Doc, for query: String) -> String? {
-        guard let word = TextFold.fold(query).split(separator: " ").first.map(String.init), !word.isEmpty else { return nil }
-        for line in doc.fullText.components(separatedBy: .newlines) where TextFold.fold(line).contains(word) {
-            return line.trimmingCharacters(in: .whitespaces)
+    struct SearchHit: Equatable {
+        /// Die ganze gedruckte Zeile.
+        var line: String
+        var page: Int
+    }
+
+    /// Zeile im Papier, in der das Gesuchte steht: am liebsten eine mit allen Suchwörtern, sonst die erste mit einem davon. `nil`, wenn
+    /// nur Titel oder Mappe passen.
+    func hit(in doc: Doc, for query: String) -> SearchHit? {
+        let words = TextFold.fold(query).split { $0.isWhitespace }.map(String.init)
+        guard !words.isEmpty else { return nil }
+        var some: SearchHit?
+        for (i, text) in doc.pageTexts.enumerated() {
+            for line in text.components(separatedBy: .newlines) {
+                let folded = TextFold.fold(line)
+                let count = words.filter { folded.contains($0) }.count
+                guard count > 0 else { continue }
+                // Am Zeilenende bleibt oft ein loses Komma stehen („Jana Berger,“).
+                let clean = line.trimmingCharacters(in: .whitespaces.union(CharacterSet(charactersIn: ",;:")))
+                let found = SearchHit(line: clean, page: i + 1)
+                if count == words.count { return found }
+                if some == nil { some = found }
+            }
         }
-        return nil
+        return some
     }
 
     // MARK: Vollständigkeit (SOLL.md V3)
