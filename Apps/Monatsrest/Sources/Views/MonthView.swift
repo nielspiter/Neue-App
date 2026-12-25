@@ -75,18 +75,25 @@ struct MonthView: View {
                 if let index {
                     daySpent(index, ramp).mrSentenceLine().padding(.top, 2)
                 } else if s.rest < 0 {
-                    negative
+                    negative(s)
                 } else {
                     perDay(s).padding(.top, large ? -3 : 2).padding(.bottom, large ? 6 : 0)
                 }
-                if showCalc && index == nil { calculation(s).padding(.top, 8) }
+                if showCalc && index == nil { calculation(s, month).padding(.top, 8) }
             }
             .padding(.horizontal, MRGrid.margin)
+            // Die Tippfläche von „Töpfe ansehen“ liegt über dem Rand der Linie.
+            .zIndex(1)
             // Die Linie läuft über die ganze Breite.
             RampView(ramp: ramp, picked: $picked, zeroText: Decimal(0).shown(store.currency), valueText: { dayText($0, ramp) })
                 .frame(height: chartHeight)
                 .padding(.top, s.rest < 0 && index == nil ? 0 : 8)
             RampAxis(ramp: ramp, picked: index).padding(.top, 6)
+            if s.rest < 0 {
+                Text(T("month.negative")).mr(.link).foregroundStyle(MR.sub).mrWrap()
+                    .padding(.horizontal, MRGrid.margin)
+                    .padding(.top, 12)
+            }
         }
     }
 
@@ -115,7 +122,7 @@ struct MonthView: View {
 
     private var how: some View {
         Button {
-            withAnimation(.easeOut(duration: 0.2)) { showCalc.toggle() }
+            showCalc.toggle()
         } label: {
             MRValue(text: T("month.how"), type: .link, turned: showCalc).lineLimit(1).fixedSize().mrTap(12, 8)
         }
@@ -147,20 +154,29 @@ struct MonthView: View {
         return Text(text).mr(.text).foregroundStyle(MR.ink).mrWrap()
     }
 
-    /// Im Minus: ein Hinweis und der nächste Schritt.
-    private var negative: some View {
+    /// Im Minus: wie lange noch, was bis null fehlt, und der nächste Schritt.
+    private func negative(_ s: MonthSummary) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(T("month.negative")).mr(.link).foregroundStyle(MR.sub).mrWrap().padding(.top, 4)
+            Text(Self.minusText(s, store.currency)).mr(.text).foregroundStyle(MR.ink).mrWrap().padding(.top, 6)
             Button { actions.show(.pots) } label: { MRLink(T("month.showPots"), type: .link) }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("showPots")
+                .padding(.top, -6)
+                .padding(.bottom, -8)
         }
     }
 
-    private func calculation(_ s: MonthSummary) -> some View {
-        VStack(spacing: 0) {
+    /// „Noch 8 Tage. Für null fehlen 285,68 €.“
+    static func minusText(_ s: MonthSummary, _ currency: String) -> String {
+        let missing = (-s.rest).shown(currency)
+        return s.daysLeft == 1 ? T("month.minusLast", missing) : T("month.minusDays", s.daysLeft, missing)
+    }
+
+    private func calculation(_ s: MonthSummary, _ month: BudgetMonth) -> some View {
+        let hasOpen = store.fixedDues(month).contains { !$0.booked }
+        return VStack(spacing: 0) {
             sum(T("calc.income"), s.income.shown(store.currency))
-            sum(T("calc.fixed"), (-s.fixed).balance(store.currency))
+            sum(T(hasOpen ? "calc.fixedAll" : "calc.fixed"), (-s.fixed).balance(store.currency))
             sum(T("calc.spent"), (-s.spent).balance(store.currency))
         }
     }
@@ -169,7 +185,7 @@ struct MonthView: View {
         VStack(spacing: 0) {
             MRRule()
             MRRow(padding: 9, largePadding: 9) {
-                Text(title).mr(.link).foregroundStyle(MR.sub)
+                Text(title).mr(.link).foregroundStyle(MR.sub).mrWrap()
             } value: {
                 Text(value).mr(.amount).foregroundStyle(MR.ink).lineLimit(1).fixedSize()
             }
@@ -220,9 +236,10 @@ struct MonthView: View {
         }
     }
 
+    /// „schon abgezogen“ steht nur da, wo oben ein Rest steht: Ohne Einnahmen gibt es nichts, wovon abgezogen wird.
     private func coming(_ list: [FixedDue]) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            MRSectionHead(title: T("month.fixedComing")) {
+            MRSectionHead(title: T("month.fixedComing"), note: store.summary().income > 0 ? T("month.deducted") : nil) {
                 Button { actions.show(.fixed) } label: { MRInlineLink(T("month.all")) }
                     .buttonStyle(.plain)
                     .accessibilityLabel(T("month.all.fixed"))

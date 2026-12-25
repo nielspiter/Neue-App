@@ -85,9 +85,8 @@ struct FixedView: View {
     private func total(_ dues: [FixedDue]) -> some View {
         let sum = dues.reduce(Decimal(0)) { $0 + $1.amount }
         let open = dues.filter { !$0.booked }.reduce(Decimal(0)) { $0 + $1.amount }
-        let yearly = store.fixed.filter { !$0.isIncome }.reduce(Decimal(0)) { $0 + $1.yearly }
         let state = open > 0 ? T("fix.monthOpen", open.shown(store.currency)) : T("fix.monthPaid")
-        let year = T("fix.perYear", yearly.shown(store.currency))
+        let year = T("fix.perYear", store.fixedPerYear.shown(store.currency))
         return VStack(alignment: .leading, spacing: 0) {
             BigAmount(sum, currency: store.currency, type: .figure)
             Text(state).mr(.text).foregroundStyle(MR.ink).mrWrap()

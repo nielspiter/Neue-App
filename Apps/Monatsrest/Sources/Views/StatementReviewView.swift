@@ -58,8 +58,8 @@ struct StatementDraft {
         suggestions[i].reply(answer)
     }
 
-    /// Fragen ohne Antwort: Sie werden nicht gebucht und kommen beim nächsten Einlesen wieder.
-    var open: Int { suggestions.filter(\.isOpen).count }
+    /// Fragen ohne Antwort und „vielleicht schon da“ ohne Haken: Sie werden nicht gebucht und kommen beim nächsten Einlesen wieder.
+    var open: Int { suggestions.filter { $0.isOpen || ($0.match == .maybe && !$0.isOn) }.count }
 
     // MARK: Übernehmen
 
@@ -72,11 +72,11 @@ struct StatementDraft {
         return moves.filter { seen.insert($0.cost).inserted }
     }
 
-    /// „Ja“ zu etwas, das schon von Hand abgehakt ist: nichts zu buchen, aber zu merken.
-    var paid: [(option: StatementSuggestion.Option, key: String)] {
+    /// „Ja“ zu etwas, das schon von Hand abgehakt ist: keine neue Buchung, aber der Betrag der Bank gilt.
+    var paid: [(option: StatementSuggestion.Option, amount: Decimal, key: String)] {
         suggestions.compactMap { s in
             guard case .belongs(let option, _) = s.answer, option.isPaid else { return nil }
-            return (option: option, key: s.id)
+            return (option: option, amount: abs(s.row.amount), key: s.id)
         }
     }
 

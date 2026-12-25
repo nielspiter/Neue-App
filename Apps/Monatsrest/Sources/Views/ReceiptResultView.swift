@@ -177,7 +177,7 @@ struct ReceiptResultView: View {
             ForEach(Array(shown.enumerated()), id: \.offset) { _, item in itemRow(item) }
             if list.count > Self.shortList {
                 Button {
-                    withAnimation(.easeOut(duration: 0.2)) { allItems.toggle() }
+                    allItems.toggle()
                 } label: {
                     MRLink(allItems ? T("receipt.items.less") : T("receipt.items.all", list.count), type: .link)
                 }

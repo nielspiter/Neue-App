@@ -94,6 +94,14 @@ extension Decimal {
         formatted(.currency(code: code).locale(MRLanguage.locale))
     }
 
+    /// Auf Cent gerundet wie in der Anzeige (genau die Hälfte zur geraden Ziffer): So passt eine Differenz zu den Zahlen daneben.
+    var asShown: Decimal {
+        var value = self
+        var result = Decimal()
+        NSDecimalRound(&result, &value, 2, .bankers)
+        return result
+    }
+
     // Sichtschutz (`MRPrivacy.hidden`): Übersichten zeigen „•••“ statt Beträgen. Eingabe- und Bon-Blätter zeigen immer echte Zahlen.
     func shown(_ code: String) -> String { MRPrivacy.hidden ? MRPrivacy.mask : money(code) }
     func signedShown(_ code: String, income: Bool) -> String { MRPrivacy.hidden ? MRPrivacy.mask : signedMoney(code, income: income) }

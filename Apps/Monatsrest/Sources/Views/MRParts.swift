@@ -137,25 +137,42 @@ struct MRCloseHead: View {
     }
 }
 
-/// Abschnittskopf 18/24, rechts optional ein Verweis; bei großer Schrift darunter.
+/// Abschnittskopf 18/24, daneben optional ein Zusatz in klein und rechts ein Verweis; bei großer Schrift darunter.
 struct MRSectionHead<Trailing: View>: View {
     let title: String
+    var note: String?
     @ViewBuilder var trailing: Trailing
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
+        if let note, typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 0) {
+                head(nil)
+                small(note).mrWrap()
+            }
+        } else {
+            head(note)
+        }
+    }
+
+    private func head(_ note: String?) -> some View {
         ViewThatFits(in: .horizontal) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 name.lineLimit(1)
+                if let note { small(note).lineLimit(1).fixedSize() }
                 Spacer(minLength: 8)
                 trailing
             }
             VStack(alignment: .leading, spacing: 0) {
                 name
+                if let note { small(note).mrWrap() }
                 trailing
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
+
+    private func small(_ text: String) -> some View { Text(text).mr(.note).foregroundStyle(MR.sub) }
 
     private var name: some View {
         Text(title).mr(.section).foregroundStyle(MR.ink).mrWrap().accessibilityAddTraits(.isHeader)
@@ -165,7 +182,7 @@ struct MRSectionHead<Trailing: View>: View {
 extension MRSectionHead where Trailing == EmptyView {
     init(title: String) {
         self.title = title
-        self.trailing = EmptyView()
+        trailing = EmptyView()
     }
 }
 
@@ -632,7 +649,7 @@ struct BigAmount: View {
     }
 }
 
-/// Betrag in einem Satz oder einer Reihe: rechts „statt 109,29 €“ klein, dann der neue Tagesbetrag.
+/// Was ein Betrag bewirkt: links in Worten, um wie viel sich jeder Tag ändert, rechts der neue Tagesbetrag.
 /// Dieselbe Reihe beim Tippen und unter dem Bon.
 struct AfterLine: View {
     let now: MonthSummary
@@ -640,35 +657,43 @@ struct AfterLine: View {
     /// Noch kein Betrag: nur der heutige Tagesbetrag.
     let isEmpty: Bool
     let currency: String
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     private var isOver: Bool { then.rest < 0 }
+    private var title: String { T(isOver ? "pad.afterMinus" : isEmpty ? "pad.now" : "pad.after") }
+
+    /// „8 Tage je 2,93 € weniger“: genau der Unterschied der beiden angezeigten Tagesbeträge. `nil`, wenn sich kein Cent ändert
+    /// oder der Monat vorher oder nachher im Minus ist.
+    static func change(_ now: MonthSummary, _ then: MonthSummary, _ currency: String) -> String? {
+        let difference = then.perDay.asShown - now.perDay.asShown
+        guard now.rest > 0, then.rest >= 0, difference != 0 else { return nil }
+        let amount = abs(difference).money(currency)
+        if then.daysLeft == 1 { return T(difference < 0 ? "pad.todayLess" : "pad.todayMore", amount) }
+        return T(difference < 0 ? "pad.daysLess" : "pad.daysMore", then.daysLeft, amount)
+    }
 
     var body: some View {
         MRRow(padding: 0, largePadding: 0, gap: 8) {
-            Text(T(isOver ? "pad.afterMinus" : isEmpty ? "pad.now" : "pad.after")).mr(.text).foregroundStyle(MR.ink).mrWrap()
-        } value: {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                if !isEmpty && !isOver && now.rest > 0 {
-                    Text(T("pad.instead", now.perDay.money(currency))).mr(.note).foregroundStyle(MR.sub)
-                }
-                Text(isOver ? then.rest.balancePlain(currency) : then.perDay.money(currency)).mr(.amountLarge)
-                    .foregroundStyle(isOver ? MR.over : MR.ac)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(title).mr(.text).foregroundStyle(MR.ink)
+                if let change = Self.change(now, then, currency) { Text(change).mr(.note).foregroundStyle(MR.sub) }
             }
-            .lineLimit(1)
-            .fixedSize()
+            .mrWrap()
+        } value: {
+            Text(isOver ? then.rest.balancePlain(currency) : then.perDay.money(currency)).mr(.amountLarge)
+                .foregroundStyle(isOver ? MR.over : MR.ac)
+                .lineLimit(1)
+                .fixedSize()
         }
-        .frame(minHeight: 24)
+        // Platz für zwei Zeilen: Bei der ersten Ziffer rückt darunter nichts.
+        .frame(minHeight: 40)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(spoken)
     }
 
-    /// „Danach pro Tag 106,36 €, statt 109,29 €“
+    /// „Danach pro Tag 106,36 €, 8 Tage je 2,93 € weniger“
     private var spoken: String {
-        if isOver { return T("pad.afterMinus") + " " + then.rest.balancePlain(currency) }
-        let value = then.perDay.money(currency)
-        if isEmpty { return T("pad.now") + " " + value }
-        return T("pad.after") + " " + value + (now.rest > 0 ? ", " + T("pad.instead", now.perDay.money(currency)) : "")
+        let value = isOver ? then.rest.balancePlain(currency) : then.perDay.money(currency)
+        return title + " " + value + (Self.change(now, then, currency).map { ", " + $0 } ?? "")
     }
 }
 

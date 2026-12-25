@@ -535,8 +535,13 @@ struct FixedPlan {
         // Größte mögliche Zuordnung: Eine Zahlung weicht auf den Nachbartermin aus, wenn dadurch beide einen haben.
         let order = rows.indices.sorted { days[$0] < days[$1] }
         func named(_ s: Int, _ i: Int) -> Bool { Self.isRelated(rows[i], found[s].cost).name }
-        /// Erst der eigene Monat, darin der Vertrag mit dem Namen aus der Bankzeile, dann der nächste Termin.
-        func rank(_ s: Int, _ i: Int) -> Int { gap(found[s], i) + (named(s, i) ? 0 : 100) + (sameMonth(found[s], i) ? 0 : 1000) }
+        /// Erst der Vertrag mit dem Namen aus der Bankzeile nah am Termin, auch über den Monatswechsel; dann der eigene Monat,
+        /// darin wieder der Name, dann der nächste Termin. Das Gehalt gehört immer zuerst in seinen Monat.
+        func rank(_ s: Int, _ i: Int) -> Int {
+            let days = gap(found[s], i), name = named(s, i)
+            if name && !found[s].cost.isIncome && days <= Self.nearDays { return days }
+            return days + (name ? 0 : 100) + (sameMonth(found[s], i) ? 0 : 1000)
+        }
         let choices: [[Int]] = rows.indices.map { i -> [Int] in
             let possible = found.indices.filter { fits(found[$0], i) }
             return possible.sorted { rank($0, i) < rank($1, i) }

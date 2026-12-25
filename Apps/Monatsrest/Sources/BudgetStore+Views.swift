@@ -102,31 +102,35 @@ extension BudgetStore {
         return cost
     }
 
-    /// Übernimmt einen geprüften Auszug: Buchungen, die Kennung der Bank an schon Abgehaktem (sonst fragte jeder weitere Auszug
-    /// wieder danach) und neue Abbuchungstage. Gibt den Weg zurück.
+    /// Was die laufenden Fixkosten im Jahr kosten. Beendete Verträge kosten nichts mehr.
+    var fixedPerYear: Decimal {
+        data.fixed.filter { !$0.isIncome && $0.nextDue(from: today) != nil }.reduce(Decimal(0)) { $0 + $1.yearly }
+    }
+
+    /// Übernimmt einen geprüften Auszug: Buchungen, Betrag und Kennung der Bank an schon Abgehaktem (sonst fragte jeder weitere
+    /// Auszug wieder danach) und neue Abbuchungstage. Gibt den Weg zurück.
     func take(_ draft: StatementDraft) -> @MainActor () -> Void {
         let entries = draft.chosen
         add(entries)
-        let marked = draft.paid.compactMap { mark($0.option, key: $0.key) }
+        let marked = draft.paid.compactMap { mark($0.option, amount: $0.amount, key: $0.key) }
         let old = draft.dayMoves.compactMap { move($0) }
         return { [self] in
             delete(entries)
             for cost in old { upsertFixed(cost) }
-            for id in marked {
-                guard var entry = self.entries.first(where: { $0.id == id }) else { continue }
-                entry.bankKey = nil
-                update(entry)
-            }
+            for entry in marked { update(entry) }
         }
     }
 
-    /// Merkt sich an der vorhandenen Buchung, welche Zeile des Auszugs sie ist.
-    private func mark(_ option: StatementSuggestion.Option, key: String) -> UUID? {
+    /// Schon Abgehaktes, das die Bank bestätigt: Es gilt ihr Betrag, und die Buchung merkt sich ihre Zeile im Auszug.
+    /// Gibt die Buchung zurück, wie sie vorher war.
+    private func mark(_ option: StatementSuggestion.Option, amount: Decimal, key: String) -> Entry? {
         guard let cost = fixed.first(where: { $0.id == option.cost }),
-              var entry = FixedBook(entries: entries, fixed: fixed).entry(for: cost, due: option.due), entry.bankKey == nil else { return nil }
+              let old = FixedBook(entries: entries, fixed: fixed).entry(for: cost, due: option.due), old.bankKey == nil else { return nil }
+        var entry = old
+        entry.amount = amount
         entry.bankKey = key
         update(entry)
-        return entry.id
+        return old
     }
 
     // MARK: Töpfe

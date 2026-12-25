@@ -31,6 +31,7 @@ struct MonatsrestApp: App {
 /// der Stand liegt im selben Schlüssel, damit niemand die Einrichtung ein zweites Mal sieht.
 struct AppWurzel: View {
     @Environment(CoreServices.self) private var core
+    @Environment(BudgetStore.self) private var store
     /// 0 und 1 = Einrichtung noch offen, 2 = fertig.
     @AppStorage("core.stage") private var stage = 0
 
@@ -38,7 +39,7 @@ struct AppWurzel: View {
         @Bindable var core = core
         Group {
             if stage < 2 {
-                Einstieg { withAnimation(.easeInOut(duration: 0.25)) { stage = 2 } }
+                Einstieg(store: store) { stage = 2 }
             } else {
                 RootView()
             }

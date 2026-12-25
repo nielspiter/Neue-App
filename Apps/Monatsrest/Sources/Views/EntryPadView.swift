@@ -76,7 +76,8 @@ struct EntryPadView: View {
                 noteLine.padding(.horizontal, MRGrid.margin).padding(.top, 16)
             } else if now.income > 0 {
                 if !large {
-                    SpendCurveView(preview: SpendPreview(before: now, after: then), height: MRGrid.isSmall ? 106 : 172, lastDay: store.currentMonth.lastDay)
+                    SpendCurveView(preview: SpendPreview(before: now, after: then), height: MRGrid.isSmall ? 106 : 172,
+                                   lastDay: store.currentMonth.lastDay, currency: store.currency)
                         .padding(.top, 4)
                 }
                 AfterLine(now: now, then: then, isEmpty: !ready, currency: store.currency)

@@ -26,8 +26,12 @@ struct RampGeometry {
         return Self.inset + CGFloat(share) * (size.height - 2 * Self.inset)
     }
 
+    /// Letzter Tag und nicht im Minus: Der Monat ist angekommen, die Linie läuft bis an den rechten Rand.
+    var hasLanded: Bool { ramp.todayIndex == ramp.days.count - 1 && (ramp.rest.last ?? 0) >= 0 }
+
     /// Heute steht am Anfang seines Tages, mit dem Stand von jetzt: Davor liegt, was war, dahinter liegen alle Tage, durch die „pro Tag“ teilt.
-    var now: CGPoint { CGPoint(x: x(Double(ramp.todayIndex)), y: y(ramp.rest.last?.double ?? 0)) }
+    /// Am letzten Tag kommt nichts mehr: Dann steht der Punkt am Ende des Monats.
+    var now: CGPoint { CGPoint(x: x(Double(ramp.todayIndex + (hasLanded ? 1 : 0))), y: y(ramp.rest.last?.double ?? 0)) }
 
     /// Stand am Ende eines vergangenen Tages, gezeichnet in seiner Mitte; für heute der von jetzt.
     func point(_ index: Int) -> CGPoint {
@@ -41,14 +45,35 @@ struct RampGeometry {
         return [CGPoint(x: 0, y: first), CGPoint(x: x(0), y: first)] + (0..<ramp.todayIndex).map(point) + [now]
     }
 
-    /// Je Tag, der noch bleibt (heute eingeschlossen), ein Schritt von genau „pro Tag“, bis auf null am Monatsende. Leer im Minus.
+    /// Je Tag, der noch bleibt (heute eingeschlossen), ein Schritt von genau „pro Tag“, bis auf null am Monatsende. Leer im Minus
+    /// und am letzten Tag: Was dann noch da ist, bleibt übrig.
     var ahead: [CGPoint] {
-        guard let today = ramp.rest.last?.double, today > 0 else { return [] }
+        guard !hasLanded, let today = ramp.rest.last?.double, today > 0 else { return [] }
         let left = ramp.days.count - ramp.todayIndex
         guard left > 0 else { return [] }
         return (1...left).map { step in
             CGPoint(x: x(Double(ramp.todayIndex + step)), y: y(today * (1 - Double(step) / Double(left))))
         }
+    }
+
+    /// Klammer am letzten Tag vom Punkt bis null: Ihre Höhe ist der Rest. `nil`, wenn nichts übrig oder noch Zeit ist.
+    var bracket: ClosedRange<CGFloat>? {
+        guard hasLanded, y(0) - now.y >= 1 else { return nil }
+        return now.y...y(0)
+    }
+
+    /// Oberkante eines Textes links neben der Klammer, `gap` davon entfernt: mittig zwischen Linie und null, nie auf der Linie.
+    /// `nil`, wenn er dort keinen Platz hat.
+    func bracketLabelTop(_ label: CGSize, gap: CGFloat) -> CGFloat? {
+        guard let bracket, now.x - gap - label.width >= Self.margin else { return nil }
+        let left = now.x - gap - label.width
+        var lowest = bracket.lowerBound + RampDashes.dot
+        for (a, b) in zip(line, line.dropFirst()) where b.x >= left {
+            let share = b.x > a.x ? max(0, (left - a.x) / (b.x - a.x)) : 0
+            lowest = max(lowest, a.y + (b.y - a.y) * share + 3, b.y + 3)
+        }
+        let free = bracket.upperBound - lowest
+        return free >= label.height ? lowest + (free - label.height) / 2 : nil
     }
 
     /// Welcher Tag liegt unter dem Finger? Nie später als heute.
@@ -138,6 +163,7 @@ struct RampLine: Shape {
 
 /// Die Restlinie, das Zeichen von Quedo: Sie fällt vom Monatsanfang bis heute, danach ein offener Punkt je Tag, der noch bleibt.
 /// Jeder Schritt ist genau das „pro Tag“ aus der großen Zeile. Mit dem Finger lässt sich jeder vergangene Tag ansehen.
+/// Alles steht vom ersten Bild an ganz da, nichts hängt an einer Bewegung.
 struct RampView: View {
     let ramp: MonthRamp
     @Binding var picked: Int?
@@ -145,8 +171,7 @@ struct RampView: View {
     let zeroText: String
     /// Für VoiceOver: „12. Dezember: 1.100,00 €“.
     let valueText: (Int) -> String
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var drawn: CGFloat = 0
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         GeometryReader { geo in
@@ -154,12 +179,12 @@ struct RampView: View {
             let index = picked ?? ramp.todayIndex
             let value = ramp.rest.indices.contains(index) ? ramp.rest[index] : 0
             ZStack(alignment: .topLeading) {
-                RampDrawing(geometry: g, drawn: drawn)
+                RampDrawing(geometry: g)
+                if index == ramp.todayIndex { landing(g) }
                 if picked != nil {
                     MR.line.frame(width: 1, height: geo.size.height).position(x: g.point(index).x, y: geo.size.height / 2)
                 }
                 RampDot(color: value < 0 ? MR.over : MR.ac).position(g.point(index))
-                    .opacity(drawn > 0.95 || reduceMotion ? 1 : 0)
                 if g.isNegative { zeroLabel(g) }
             }
             .contentShape(Rectangle())
@@ -173,9 +198,6 @@ struct RampView: View {
                     pick(g.index(at: drag.location.x))
                 }
                 .onEnded { _ in pick(nil) })
-        }
-        .onAppear {
-            if reduceMotion { drawn = 1 } else { withAnimation(.easeOut(duration: 0.8)) { drawn = 1 } }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(T("ramp.label"))
@@ -196,6 +218,22 @@ struct RampView: View {
             .frame(width: g.size.width - RampGeometry.margin, height: max(0, g.y(0) - 3), alignment: .bottomTrailing)
     }
 
+    /// Letzter Tag: Klammer vom Punkt bis null, daneben „bleibt übrig“.
+    @ViewBuilder
+    private func landing(_ g: RampGeometry) -> some View {
+        if let bracket = g.bracket {
+            RampBracket(x: g.now.x, top: bracket.lowerBound, bottom: bracket.upperBound)
+                .stroke(MR.ac, style: StrokeStyle(lineWidth: 2, lineCap: .round))
+            let text = T("ramp.left")
+            let type = MRType.link.metrics(typeSize)
+            let width = (text as NSString).size(withAttributes: [.font: MRType.link.face.ui(type.size)]).width.rounded(.up)
+            if let top = g.bracketLabelTop(CGSize(width: width, height: type.line), gap: 12) {
+                Text(verbatim: text).mr(.link).foregroundStyle(MR.ink).lineLimit(1).fixedSize()
+                    .position(x: g.now.x - 12 - width / 2, y: top + type.line / 2)
+            }
+        }
+    }
+
     private func pick(_ index: Int?) {
         guard index != picked else { return }
         picked = index
@@ -203,10 +241,25 @@ struct RampView: View {
     }
 }
 
+/// Senkrechte Linie mit einem kleinen Fuß auf der Nulllinie.
+struct RampBracket: Shape {
+    let x: CGFloat
+    let top: CGFloat
+    let bottom: CGFloat
+
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        p.move(to: CGPoint(x: x, y: top))
+        p.addLine(to: CGPoint(x: x, y: bottom))
+        p.move(to: CGPoint(x: x - 5, y: bottom))
+        p.addLine(to: CGPoint(x: x + 5, y: bottom))
+        return p
+    }
+}
+
 /// Fläche, Linie bis heute und die Tage, die noch kommen. Unter null rot.
 struct RampDrawing: View {
     let geometry: RampGeometry
-    var drawn: CGFloat = 1
 
     var body: some View {
         let zero = geometry.y(0)
@@ -215,7 +268,7 @@ struct RampDrawing: View {
             part(MR.tint, above: true, zero)
             if isNegative { part(MR.overTint, above: false, zero) }
             (isNegative ? MR.line : MR.hair).frame(height: 1).offset(y: zero - 0.5)
-            RampAhead(from: geometry.now, points: geometry.ahead).opacity(drawn > 0.95 ? 1 : 0)
+            RampAhead(from: geometry.now, points: geometry.ahead)
             stroke(MR.ac, above: true, zero)
             if isNegative { stroke(MR.over, above: false, zero) }
         }
@@ -223,12 +276,12 @@ struct RampDrawing: View {
     }
 
     private func part(_ fill: Color, above: Bool, _ zero: CGFloat) -> some View {
-        RampLine(points: geometry.line, floor: zero).fill(fill).opacity(Double(drawn))
+        RampLine(points: geometry.line, floor: zero).fill(fill)
             .clipShape(RampHalf(zero: zero, above: above))
     }
 
     private func stroke(_ color: Color, above: Bool, _ zero: CGFloat) -> some View {
-        RampLine(points: geometry.line).trim(from: 0, to: drawn)
+        RampLine(points: geometry.line)
             .stroke(color, style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
             .clipShape(RampHalf(zero: geometry.isNegative ? zero : geometry.size.height + 9, above: above))
     }

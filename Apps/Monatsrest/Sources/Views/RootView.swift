@@ -115,7 +115,7 @@ struct RootView: View {
         VStack(spacing: 0) {
             pages
             // Angedockt über der Menüleiste: Die Zeile verdeckt nichts.
-            if let undo { undoBar(undo).transition(.opacity) }
+            if let undo { undoBar(undo).transition(.asymmetric(insertion: .identity, removal: .opacity)) }
             MRDock(selection: $tab) { sheet = .plus }
         }
         .ignoresSafeArea(.keyboard, edges: .bottom)
@@ -225,7 +225,9 @@ struct RootView: View {
         let open = draft.open
         var text = T("undo.imported", entries.count)
         if entries.isEmpty, let known = draft.paid.first {
-            text = draft.dayMoves.isEmpty ? T("statement.booked", known.option.name).capitalizedFirst : T("undo.day")
+            text = !draft.dayMoves.isEmpty ? T("undo.day")
+                : known.amount == known.option.amount ? T("statement.booked", known.option.name).capitalizedFirst
+                : T("undo.booked", known.option.name + ", " + known.amount.money(store.currency))
         }
         show(Undo(text: text, detail: open > 0 ? T("undo.notBooked", String(open)) : "", back: back))
     }
@@ -310,7 +312,8 @@ struct RootView: View {
 
     private func show(_ new: Undo) {
         recentFirst = true
-        withAnimation(.easeOut(duration: 0.2)) { undo = new }
+        // Ohne Einblenden: Der Weg zurück steht sofort da.
+        undo = new
         UIAccessibility.post(notification: .announcement, argument: [new.text, new.detail, T("undo.action")].filter { !$0.isEmpty }.joined(separator: ", "))
         // Mit VoiceOver dauert der Weg zum Knopf länger.
         var seconds: UInt64 = UIAccessibility.isVoiceOverRunning ? 20 : 6

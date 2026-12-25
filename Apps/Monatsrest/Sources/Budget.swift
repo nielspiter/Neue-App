@@ -388,7 +388,28 @@ struct MonthComparison: Equatable, Sendable {
         var difference: Decimal { now - before }
     }
 
+    /// Beide Monate Tag für Tag: was bis zum Ende jedes Tages ausgegeben war, gezählt wie oben, ohne Fixkosten.
+    struct Curve: Equatable, Sendable {
+        /// Vom ersten Tag bis zum letzten verglichenen.
+        let now: [Decimal]
+        /// Der ganze Vormonat.
+        let before: [Decimal]
+        /// Tage des längeren Monats.
+        let days: Int
+        /// Wievielter Tag verglichen wird: heute, bei ganzen Monaten der letzte.
+        let mark: Int
+
+        /// Stand nach `day` Tagen; ein kürzerer Monat behält seinen letzten Stand.
+        static func spent(_ list: [Decimal], after day: Int) -> Decimal {
+            day < 1 ? 0 : list.isEmpty ? 0 : list[min(day, list.count) - 1]
+        }
+
+        /// Abstand der Linien am verglichenen Tag: genau der Unterschied im Satz.
+        var gap: Decimal { Self.spent(now, after: mark) - Self.spent(before, after: mark) }
+    }
+
     let rows: [Row]
+    let curve: Curve
     /// Letzter verglichener Tag; `nil` = ganze Monate.
     let through: Date?
     /// Gibt es im Vormonat überhaupt eine Buchung?
@@ -419,11 +440,26 @@ struct MonthComparison: Equatable, Sendable {
         }
         let current = sums(month.start, cut)
         let earlier = sums(previous.start, cutBefore)
+        func totals(_ target: BudgetMonth, until end: Date) -> [Decimal] {
+            let days = target.days(calendar: calendar).filter { $0 < end }
+            var perDay = [Decimal](repeating: 0, count: days.count)
+            for e in entries where !e.isIncome && e.date >= target.start && e.date < end && !book.isFixed(e) {
+                if let i = days.lastIndex(where: { $0 <= e.date }) { perDay[i] += e.amount }
+            }
+            var sum: Decimal = 0
+            return perDay.map { day -> Decimal in
+                sum += day
+                return sum
+            }
+        }
+        let line = totals(month, until: cut), lineBefore = totals(previous, until: previous.end)
+        let longest = max(month.days(calendar: calendar).count, lineBefore.count)
+        let curve = Curve(now: line, before: lineBefore, days: longest, mark: running ? line.count : longest)
         let rows = Category.allCases
             .filter { current[$0] != nil || earlier[$0] != nil }
             .map { Row(category: $0, now: current[$0] ?? 0, before: earlier[$0] ?? 0) }
             .sorted { ($0.now, $0.before) > ($1.now, $1.before) }
-        return MonthComparison(rows: rows, through: running ? now : nil, hasBefore: entries.contains { previous.contains($0.date) })
+        return MonthComparison(rows: rows, curve: curve, through: running ? now : nil, hasBefore: entries.contains { previous.contains($0.date) })
     }
 }
 

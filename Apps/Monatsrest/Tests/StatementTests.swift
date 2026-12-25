@@ -453,6 +453,97 @@ final class StatementTests: XCTestCase {
         guard case .ask = suggest(rows, s)[0].match else { return XCTFail() }
     }
 
+    /// Von Hand 64,00 € abgehakt, die Bank bucht 72,10 €: Nach „Ja, gehört dazu“ gilt ihr Betrag, für Rest, Topf und Vergleich (M2).
+    /// Zurücknehmen stellt alles wieder her.
+    @MainActor
+    func testYesTakesTheAmountOfTheBank() throws {
+        let s = store(d(2026, 12, 23))
+        s.setMonthlyIncome(2000)
+        s.setPot(.energy, limit: 100)
+        s.upsertFixed(FixedCost(name: "Strom", amount: 64, category: .energy, firstDue: d(2026, 12, 15)))
+        s.bookFixed(s.fixedDues()[0])
+        XCTAssertEqual(s.summary().rest, 1936)
+        let before = s.data
+        let rows = [row(d(2026, 12, 16), "-72.10", "Stadtwerke Nord")]
+        var draft = StatementDraft(fileName: "a.csv", suggestions: suggest(rows, s))
+        let id = draft.suggestions[0].id
+        let option = try XCTUnwrap(draft.suggestions[0].question?.options.first)
+        XCTAssertTrue(option.isPaid)
+        // Antwort vor dem Übernehmen zurückgenommen: Es ändert sich nichts.
+        draft.reply(.belongs(option, movesDay: false), to: id)
+        XCTAssertEqual(draft.paid.map { $0.amount }, [dec("72.10")])
+        draft.reply(nil, to: id)
+        XCTAssertTrue(draft.paid.isEmpty)
+        draft.reply(.belongs(option, movesDay: false), to: id)
+        let back = s.take(draft)
+        XCTAssertEqual(s.entries.count, 1)
+        XCTAssertEqual(s.summary().rest, dec("1927.90"))
+        XCTAssertEqual(s.ramp().rest.last, dec("1927.90"))
+        XCTAssertEqual(s.fixedDues()[0].amount, dec("72.10"))
+        XCTAssertEqual(s.remaining(s.pots[0]), dec("27.90"))
+        XCTAssertEqual(s.comparison(s.currentMonth).now, 0, "Fixkosten bleiben aus dem Vergleich draußen")
+        XCTAssertEqual(suggest(rows, s)[0].match, .imported)
+        // Ohne den Vertrag zählt die Zahlung als Ausgabe, auch im Vergleich mit dem Betrag der Bank.
+        let contract = try XCTUnwrap(s.fixed.first { !$0.isIncome })
+        s.deleteFixed(contract)
+        XCTAssertEqual(s.comparison(s.currentMonth).now, dec("72.10"))
+        s.upsertFixed(contract)
+        back()
+        XCTAssertEqual(s.data, before)
+        XCTAssertEqual(s.summary().rest, 1936)
+        XCTAssertEqual(s.remaining(s.pots[0]), 36)
+    }
+
+    /// Dasselbe mit neuem Abbuchungstag: Betrag, Tag und Kennung gehen zusammen hin und zurück.
+    @MainActor
+    func testYesWithANewDayTakesTheAmountToo() throws {
+        let s = store(d(2026, 12, 23))
+        s.setMonthlyIncome(2000)
+        s.upsertFixed(FixedCost(name: "Strom", amount: 64, category: .energy, firstDue: d(2026, 12, 1)))
+        s.bookFixed(s.fixedDues()[0])
+        let before = s.data
+        var draft = StatementDraft(fileName: "a.csv", suggestions: suggest([row(d(2026, 12, 15), "-72.10", "Nordlicht", "Strom Dezember")], s))
+        draft.reply(.belongs(try XCTUnwrap(draft.suggestions[0].question?.options.first), movesDay: true), to: draft.suggestions[0].id)
+        let back = s.take(draft)
+        XCTAssertEqual(s.summary().rest, dec("1927.90"))
+        XCTAssertEqual(cal.component(.day, from: s.fixedDues()[0].due), 15)
+        XCTAssertTrue(s.fixedDues()[0].booked)
+        back()
+        XCTAssertEqual(s.data, before)
+    }
+
+    /// „vielleicht schon da“ ohne Haken wird nicht gebucht und darum mitgezählt (K2).
+    @MainActor
+    func testMaybeRowsAreNamedAsOpen() {
+        let s = store(d(2026, 12, 23))
+        s.add(Entry(amount: dec("23.40"), category: .groceries, date: d(2026, 12, 20)))
+        var draft = StatementDraft(fileName: "a.csv", suggestions: suggest([row(d(2026, 12, 19), "-23.40", "Markt am Eck")], s))
+        XCTAssertEqual(draft.suggestions[0].match, .maybe)
+        XCTAssertEqual(draft.open, 1)
+        XCTAssertTrue(draft.chosen.isEmpty)
+        draft.suggestions[0].isOn = true
+        XCTAssertEqual(draft.open, 0)
+        XCTAssertEqual(draft.chosen.count, 1)
+    }
+
+    /// Zahlung am 31.12. für den 1.1.: Der Name in der Bankzeile zählt mehr als der eigene Monat (K3). Das Gehalt bleibt in seinem Monat.
+    @MainActor
+    func testNameBeatsTheMonthAtItsEnd() {
+        let s = store(d(2026, 12, 31))
+        s.upsertFixed(FixedCost(name: "Netflix", amount: dec("12.99"), category: .subscriptions, firstDue: d(2026, 10, 28)))
+        s.upsertFixed(FixedCost(name: "Spotify", amount: dec("12.99"), category: .subscriptions, firstDue: d(2026, 10, 1)))
+        let list = suggest([row(d(2026, 12, 31), "-12.99", "Spotify AB")], s)
+        guard case .fixed(_, let due, let name) = list[0].match else { return XCTFail("\(list[0].match)") }
+        XCTAssertEqual(name, "Spotify")
+        XCTAssertEqual(cal.component(.month, from: due), 1)
+        // Beide in einer Datei: jede zu ihrem Vertrag.
+        let two = suggest([row(d(2026, 12, 31), "-12.99", "Spotify AB"), row(d(2026, 12, 29), "-12.99", "Netflix")], s)
+        XCTAssertEqual(two.map(\.entry.merchant), ["Spotify", "Netflix"])
+        s.upsertFixed(FixedCost(name: "Gehalt", amount: 2340, category: .income, firstDue: d(2026, 10, 1), isIncome: true))
+        guard case .fixed(_, let payday, _) = suggest([row(d(2026, 12, 31), "2340", "Firma Beispiel", "Gehalt Dezember")], s)[0].match else { return XCTFail() }
+        XCTAssertEqual(cal.component(.month, from: payday), 12)
+    }
+
     /// „Rückgängig“ nach einem ganzen Auszug: Buchungen, Abbuchungstag und Rest sind wie vorher.
     @MainActor
     func testUndoAfterAStatementRestoresEverything() {

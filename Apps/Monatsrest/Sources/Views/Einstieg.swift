@@ -7,12 +7,24 @@ struct Einstieg: View {
     let onDone: () -> Void
 
     @Environment(BudgetStore.self) private var store
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var page = min(2, max(0, UserDefaults.standard.integer(forKey: "shotPage")))
-    @State private var income = AmountInput()
-    @State private var startDay = 1
-    @State private var rows: [SetupRow] = FixedSuggestion.onboarding.map { SetupRow(suggestion: $0) }
-    @State private var loaded = false
+    @State private var income: AmountInput
+    @State private var startDay: Int
+    @State private var rows: [SetupRow]
+
+    /// Die gespeicherten Werte stehen vom ersten Bild an da.
+    init(store: BudgetStore, onDone: @escaping () -> Void) {
+        self.onDone = onDone
+        let isShot = UserDefaults.standard.object(forKey: "shotPage") != nil
+        // Beim Foto liegen hier noch die Beispiele des vorigen Bildes.
+        var rows = isShot ? FixedSuggestion.onboarding.map { SetupRow(suggestion: $0) } : SetupRow.missing(in: store)
+        if isShot {
+            for (i, amount) in ["780", "64", "15"].enumerated() where rows.indices.contains(i) { rows[i].amount = AmountInput(typed: amount) }
+        }
+        _income = State(initialValue: isShot ? AmountInput(2340) : AmountInput(store.monthlyIncome))
+        _startDay = State(initialValue: store.monthStartDay)
+        _rows = State(initialValue: rows)
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -39,7 +51,7 @@ struct Einstieg: View {
             }
         }
         .mrScreen()
-        .onAppear(perform: load)
+        .onAppear(perform: takeCurrency)
     }
 
     private var back: some View {
@@ -64,24 +76,12 @@ struct Einstieg: View {
     }
 
     private func go(_ new: Int) {
-        if reduceMotion { page = new } else { withAnimation(.easeInOut(duration: 0.25)) { page = new } }
+        page = new
     }
 
-    private func load() {
-        guard !loaded else { return }
-        loaded = true
-        startDay = store.monthStartDay
-        if store.monthlyIncome > 0 { income = AmountInput(store.monthlyIncome) }
+    /// Noch leer: Die Währung kommt vom iPhone.
+    private func takeCurrency() {
         if store.isEmpty, let code = Locale.current.currency?.identifier, MRCurrency.codes.contains(code) { store.setCurrency(code) }
-        // Schon eingetragene Fixkosten nicht noch einmal anbieten.
-        let names = Set(store.fixed.map(\.name))
-        let isShot = UserDefaults.standard.object(forKey: "shotPage") != nil
-        // Beim Foto liegen hier noch die Beispiele des vorigen Bildes.
-        if !isShot { rows.removeAll { names.contains($0.suggestion.title) } }
-        if isShot {
-            income = AmountInput(2340)
-            for (i, amount) in ["780", "64", "15"].enumerated() where rows.indices.contains(i) { rows[i].amount = AmountInput(typed: amount) }
-        }
     }
 
     private func finish() {
@@ -97,6 +97,13 @@ struct SetupRow: Identifiable, Equatable {
     var amount = AmountInput()
     var day = 1
     var id: String { suggestion.rawValue }
+
+    /// Schon eingetragene Fixkosten werden nicht noch einmal angeboten.
+    @MainActor
+    static func missing(in store: BudgetStore) -> [SetupRow] {
+        let names = Set(store.fixed.map(\.name))
+        return FixedSuggestion.onboarding.map { SetupRow(suggestion: $0) }.filter { !names.contains($0.suggestion.title) }
+    }
 
     /// Übernimmt nur, was ausgefüllt oder geändert ist.
     @MainActor
