@@ -20,9 +20,7 @@
 "step.own" = "Twoje wymiary i notatki";
 "step.copied" = "Skopiowano";
 "step.copy" = "Kopiuj";
-"step.search.d" = "Do wklejenia w dowolnym sklepie lub w wyszukiwarce Safari.";
 "step.search" = "Słowa do wyszukania";
-"step.look" = "Na co zwrócić uwagę";
 "step.change" = "Edytuj";
 "step.view.free" = "Zobacz szczegóły";
 "step.view" = "Zobacz wymiary i wyszukiwanie";
@@ -128,7 +126,7 @@
 "q.housing.own" = "Własne";
 "q.finish" = "Zrób pierwsze zdjęcie";
 "paywall.headline" = "Który pokój będzie następny?";
-"paywall.sub" = "Etapio Plus: propozycje bez limitu, z krokami i cenami. Także dla elewacji, ogrodu i balkonu.";
+"paywall.sub" = "Etapio Plus: propozycje bez limitu do każdego pokoju.";
 "badge.first_idea" = "Pierwszy pomysł";
 "badge.first_idea.d" = "Zapisano pierwszą propozycję";
 "badge.first_step" = "Do dzieła";

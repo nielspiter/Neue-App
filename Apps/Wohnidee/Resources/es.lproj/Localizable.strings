@@ -20,9 +20,7 @@
 "step.own" = "Tus medidas y notas";
 "step.copied" = "Copiado";
 "step.copy" = "Copiar";
-"step.search.d" = "Para pegar en cualquier tienda o en la búsqueda de Safari.";
 "step.search" = "Palabras de búsqueda";
-"step.look" = "En qué fijarse";
 "step.change" = "Editar";
 "step.view.free" = "Ver detalles";
 "step.view" = "Ver medidas y búsqueda";
@@ -128,7 +126,7 @@
 "q.housing.own" = "En propiedad";
 "q.finish" = "Hacer la primera foto";
 "paywall.headline" = "¿Y qué espacio es el siguiente?";
-"paywall.sub" = "Etapio Plus: propuestas sin límite, con pasos y precios. También para fachada, jardín y balcón.";
+"paywall.sub" = "Etapio Plus: propuestas sin límite para cada espacio.";
 "badge.first_idea" = "Primera idea";
 "badge.first_idea.d" = "Primera propuesta guardada";
 "badge.first_step" = "Manos a la obra";

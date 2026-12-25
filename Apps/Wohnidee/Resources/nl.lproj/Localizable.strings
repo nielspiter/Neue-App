@@ -20,9 +20,7 @@
 "step.own" = "Uw maten en notities";
 "step.copied" = "Gekopieerd";
 "step.copy" = "Kopieer";
-"step.search.d" = "Plak ze in elke winkel of in de zoekbalk van Safari.";
 "step.search" = "Zoekwoorden";
-"step.look" = "Waar u op let";
 "step.change" = "Bewerken";
 "step.view.free" = "Details bekijken";
 "step.view" = "Maten en zoeken bekijken";
@@ -128,7 +126,7 @@
 "q.housing.own" = "Eigen woning";
 "q.finish" = "Eerste foto maken";
 "paywall.headline" = "En welke ruimte is de volgende?";
-"paywall.sub" = "Etapio Plus: onbeperkt voorstellen, met stappen en prijzen. Ook voor gevel, tuin en balkon.";
+"paywall.sub" = "Etapio Plus: onbeperkt voorstellen voor elke ruimte.";
 "badge.first_idea" = "Eerste idee";
 "badge.first_idea.d" = "Eerste voorstel opgeslagen";
 "badge.first_step" = "Aan de slag";

@@ -666,6 +666,20 @@ final class WohnideeTests: XCTestCase {
         XCTAssertEqual(room.stepCount, 3)
     }
 
+    /// Das Blatt „Was hat es gekostet?“ zeigt vor dem Abhaken genau den Stand, der danach gilt, und ändert selbst nichts.
+    func testPricePreviewMatchesTheResult() {
+        for amount in [52, nil] as [Int?] {
+            let room = planRoom()
+            let preview = BudgetStand(changes: room.changes(paying: amount, at: 0), done: room.done.union([0]), budget: room.budget)
+            XCTAssertNil(room.proposal?.changes[0].paid)
+            XCTAssertFalse(room.proposal?.changes[0].isBought ?? true)
+            room.recordPrice(amount, at: 0)
+            room.toggleStep(0)
+            XCTAssertEqual(preview, room.budgetStand)
+        }
+        XCTAssertEqual(planRoom().changes(paying: 5, at: 9).count, 3)
+    }
+
     func testSingularAndPlural() {
         XCTAssertEqual(stepsText(1), T("done.steps.one"))
         XCTAssertTrue(stepsText(5).contains("5"))

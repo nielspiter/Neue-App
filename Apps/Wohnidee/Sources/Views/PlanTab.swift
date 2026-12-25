@@ -61,7 +61,7 @@ struct PlanTab: View {
         .sheet(item: $paying) { target in
             BezahltBlatt(target: target) { if let index = target.index { toggle(target.room, index) } }
         }
-        .sheet(item: $buying) { target in BezahltBlatt(target: target, onDone: saveChanges) }
+        .sheet(item: $buying) { target in BezahltBlatt(target: target, ticksStep: false, onDone: saveChanges) }
     }
 
     private var empty: some View {

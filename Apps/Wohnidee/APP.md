@@ -20,8 +20,8 @@ Grundriss bleiben, wie sie sind. Leitbild: Home AI (HUBX), Abgleich AI Decor (`L
 ## Eigener Nutzen (Apple 4.2 und 4.3)
 - **Die Schritte im eigenen Foto** (Markenzeichen): Nummern liegen dort im Raumfoto, wo etwas geschieht. Die KI schätzt die Stelle (`spot` im Proxy-Rezept), der Nutzer kann sie verschieben oder selbst setzen.
 - **Budgetstrecke**: Die volle Breite ist das Budget. Ein Feld je Schritt, breit nach Kosten, blau mit Haken wenn erledigt; ohne bezahlten Preis zählt der obere geschätzte. So ist das helle Ende genau das, was laut Zeile darunter mindestens übrig bleibt.
-- **Maße und Suche je Schritt** (`SchrittBlatt`): worauf es ankommt, Suchwörter zum Kopieren (die App öffnet keinen Shop), eigene Maße und Notizen.
-- **Bezahlter Preis beim Abhaken** (`BezahltBlatt`): fragt einmal bei Schritten, die etwas kosten; das Feld darf leer bleiben.
+- **Maße und Suche je Schritt** (`SchrittBlatt`): oben die Stelle im eigenen Foto mit der Strecke (nicht in größter Schrift), darunter worauf es ankommt, Suchwörter zum Kopieren (die App öffnet keinen Shop), eigene Maße und Notizen.
+- **Bezahlter Preis beim Abhaken** (`BezahltBlatt`): fragt einmal bei Schritten, die etwas kosten; das Feld darf leer bleiben. Die Strecke darunter rechnet beim Tippen mit, ebenso beim Bearbeiten eines Schritts (`BudgetVorschau`).
 - **Neues Foto vom Stand**: ersetzt während der Arbeit das erste Foto; ohne es heißt das alte Foto „Vor dem Start“.
 - **Geschafft**: fertiger Raum groß als Vorhang aus echtem Vorher und Nachher. Eine berechnete Farbprobe heißt überall „Farbprobe“, nie „Nachher“.
 - **Farbe testen**: Wand im eigenen Foto antippen, neue Farbe sehen, Licht und Schatten bleiben; Farbbedarf in Litern; Farbton und Liter gehen als Notiz in den Schritt und auf die Einkaufsliste. Läuft ohne Netz und ohne KI (`WallPaint.swift`). Auch weiße Wände werden an Decke und Wandecken begrenzt (geprüft an den Beispielbildern; je nach Licht nicht immer mit einem Tipp); nachbessern mit weiteren Tipps, „Ausnehmen“ und dem Regler „Fläche im Foto“, der den gefärbten Anteil in Prozent zeigt. Dunklere oder sattere Gegenstände am Rand der Wand werden zurückgenommen.

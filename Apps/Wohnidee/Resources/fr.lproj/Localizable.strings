@@ -20,9 +20,7 @@
 "step.own" = "Vos mesures et notes";
 "step.copied" = "Copié";
 "step.copy" = "Copier";
-"step.search.d" = "À coller dans n’importe quelle boutique ou dans la recherche Safari.";
 "step.search" = "Mots de recherche";
-"step.look" = "À quoi faire attention";
 "step.change" = "Modifier";
 "step.view.free" = "Voir les détails";
 "step.view" = "Voir mesures et recherche";
@@ -128,7 +126,7 @@
 "q.housing.own" = "Propriétaire";
 "q.finish" = "Prendre la première photo";
 "paywall.headline" = "Et quelle sera la prochaine pièce ?";
-"paywall.sub" = "Etapio Plus : des propositions sans limite, avec étapes et prix. Aussi pour façade, jardin et balcon.";
+"paywall.sub" = "Etapio Plus : propositions sans limite pour chaque pièce.";
 "badge.first_idea" = "Première idée";
 "badge.first_idea.d" = "Première proposition enregistrée";
 "badge.first_step" = "C’est parti";

@@ -20,9 +20,7 @@
 "step.own" = "Le tue misure e note";
 "step.copied" = "Copiato";
 "step.copy" = "Copia";
-"step.search.d" = "Da incollare in qualsiasi negozio o nella ricerca di Safari.";
 "step.search" = "Parole di ricerca";
-"step.look" = "A cosa fare attenzione";
 "step.change" = "Modifica";
 "step.view.free" = "Vedi i dettagli";
 "step.view" = "Vedi misure e ricerca";
@@ -128,7 +126,7 @@
 "q.housing.own" = "Di proprietà";
 "q.finish" = "Scatta la prima foto";
 "paywall.headline" = "E quale stanza viene dopo?";
-"paywall.sub" = "Etapio Plus: proposte senza limiti, con passi e prezzi. Anche per facciata, giardino e balcone.";
+"paywall.sub" = "Etapio Plus: proposte senza limiti per ogni stanza.";
 "badge.first_idea" = "Prima idea";
 "badge.first_idea.d" = "Prima proposta salvata";
 "badge.first_step" = "Iniziato";

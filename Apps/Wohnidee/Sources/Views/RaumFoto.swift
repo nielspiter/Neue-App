@@ -152,6 +152,8 @@ struct RaumFoto: View {
     var height: CGFloat = 270
     /// Das Foto reicht bis unter die Uhr: Schleier oben, und die Nummern weichen Uhr und Knöpfen aus.
     var isUnderClock = false
+    /// Höhe oben, in der auf einem Blatt Knöpfe über dem Foto liegen: Die Nummer weicht ihnen aus.
+    var topBlocked: CGFloat = 0
     var onSelect: ((Int) -> Void)?
 
     var body: some View {
@@ -168,7 +170,7 @@ struct RaumFoto: View {
                 if marks != .none {
                     FotoMarken(changes: changes, done: done, selected: selected, showsOnlySelected: marks == .selected,
                                image: image.size, frame: geo.size, anchor: anchor,
-                               blocked: isUnderClock ? RaumFoto.controls(geo.size.width, isWide: marks == .selected) : [], onSelect: onSelect)
+                               blocked: blocked(geo.size.width), onSelect: onSelect)
                 }
             }
             .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
@@ -179,6 +181,11 @@ struct RaumFoto: View {
         .overlay(alignment: .bottomLeading) {
             if let tag { FotoSchild(text: tag).padding(.horizontal, Grundriss.gutter).padding(.bottom, 14) }
         }
+    }
+
+    private func blocked(_ width: CGFloat) -> [CGRect] {
+        if isUnderClock { return RaumFoto.controls(width, isWide: marks == .selected) }
+        return topBlocked > 0 ? [CGRect(x: 0, y: 0, width: width, height: topBlocked)] : []
     }
 
     /// Uhrzeile und die beiden runden Knöpfe darunter; `isWide`: dort liegt der Name des Raums über die Breite.
@@ -330,6 +337,25 @@ struct BudgetZeile: View {
     }
 }
 
+/// Die Strecke mit ihrer Zeile auf einem Blatt: Sie rechnet schon beim Tippen mit, was der Betrag für das Budget bedeutet.
+struct BudgetVorschau: View {
+    let changes: [InteriorProposal.Change]
+    let budget: Int
+    let done: Set<Int>
+    var selected: Int?
+    /// Von Rand zu Rand; sonst in der Flucht des Inhalts mit runden Ecken.
+    var isWide = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Budgetstrecke(changes: changes, budget: budget, done: done, selected: selected)
+                .clipShape(RoundedRectangle(cornerRadius: isWide ? 0 : 8, style: .continuous))
+            BudgetZeile(stand: BudgetStand(changes: changes, done: done, budget: budget))
+                .padding(.horizontal, isWide ? Grundriss.gutter : 0)
+        }
+    }
+}
+
 /// Bild eines Raums mit seinen Schritten. Ohne Foto ein leerer Sucher statt eines fremden Zimmers.
 struct RoomHero: View {
     let room: SavedRoom
@@ -339,12 +365,13 @@ struct RoomHero: View {
     var isUnderClock = false
     /// In der Liste steht der Stand in Worten darunter.
     var showsTag = true
+    var topBlocked: CGFloat = 0
     var onSelect: ((Int) -> Void)?
 
     var body: some View {
         if let image = room.stageImage {
             RaumFoto(image: image, changes: room.proposal?.changes ?? [], done: room.done, selected: selected, marks: marks,
-                     tag: showsTag ? tag : nil, height: height, isUnderClock: isUnderClock, onSelect: onSelect)
+                     tag: showsTag ? tag : nil, height: height, isUnderClock: isUnderClock, topBlocked: topBlocked, onSelect: onSelect)
         } else if let after = room.afterImage {
             RaumFoto(image: after, marks: .none, tag: T("room.after.label"), height: height, isUnderClock: isUnderClock)
         } else {

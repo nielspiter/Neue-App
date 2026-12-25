@@ -137,8 +137,17 @@ struct StepEditor: View {
                 EingabeFeld(title: T("step.note"), text: $note)
             }
             .grundrissBox()
-            hint(T("step.real.d"))
+            if target.room.budget > 0 { budget } else { hint(T("step.real.d")) }
         }
+    }
+
+    /// Rechnet beim Tippen mit: Platz dieses Schritts in der Strecke und was danach übrig bleibt.
+    private var budget: some View {
+        let index = number - 1
+        var changes = target.room.proposal?.changes ?? []
+        if changes.indices.contains(index) { changes[index] = edited } else { changes.append(edited) }
+        return BudgetVorschau(changes: changes, budget: target.room.budget, done: target.room.done, selected: index)
+            .padding(.top, 6)
     }
 
     private func toggle(_ title: String, _ value: Binding<Bool>) -> some View {
@@ -157,7 +166,8 @@ struct StepEditor: View {
     /// Nummer im Foto; ein neuer Schritt kommt ans Ende.
     private var number: Int { (target.index ?? target.room.proposal?.changes.count ?? 0) + 1 }
 
-    private func save() {
+    /// Der Schritt mit allem, was gerade in den Feldern steht.
+    private var edited: InteriorProposal.Change {
         // Ohne Obergrenze gilt der eine Betrag für beide; negative oder riesige Eingaben werden begrenzt.
         let lowest = StepEditor.amount(low) ?? StepEditor.amount(high) ?? 0
         let highest = StepEditor.amount(high) ?? lowest
@@ -172,7 +182,11 @@ struct StepEditor: View {
         let cleanNote = note.trimmingCharacters(in: .whitespacesAndNewlines)
         change.note = cleanNote.isEmpty ? nil : cleanNote
         change.spot = spot
-        if let index = target.index { target.room.replaceStep(at: index, with: change) } else { target.room.addStep(change) }
+        return change
+    }
+
+    private func save() {
+        if let index = target.index { target.room.replaceStep(at: index, with: edited) } else { target.room.addStep(edited) }
         onDone()
         dismiss()
     }

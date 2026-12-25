@@ -316,6 +316,15 @@ extension SavedRoom {
         replaceStep(at: index, with: change)
     }
 
+    /// Die Schritte so, als wäre dieser Preis schon festgehalten; ändert den Raum nicht.
+    func changes(paying amount: Int?, at index: Int) -> [InteriorProposal.Change] {
+        var list = proposal?.changes ?? []
+        guard list.indices.contains(index) else { return list }
+        list[index].bought = true
+        if let amount { list[index].paid = amount }
+        return list
+    }
+
     /// Farbprobe übernehmen. Farbname, Farbcode und Liter landen als Notiz beim Schritt „Streichen“ und damit auf der Einkaufsliste.
     /// Eine eigene Notiz des Nutzers bleibt stehen.
     func applyPaint(_ draft: PaintDraft?, preview: Data?) {

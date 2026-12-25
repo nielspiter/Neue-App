@@ -2,11 +2,13 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// Ein Schritt zum Ansehen: worauf es ankommt, Suchwörter zum Kopieren, eigene Maße und Notizen. „Bearbeiten“ öffnet alles andere.
+/// Ein Schritt zum Ansehen: oben seine Stelle im eigenen Foto und in der Strecke, darunter worauf es ankommt,
+/// Suchwörter zum Kopieren, eigene Maße und Notizen. „Bearbeiten“ öffnet alles andere.
 struct SchrittBlatt: View {
     let target: StepTarget
     let onChange: () -> Void
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var note: String
     @State private var isEditing = false
     @State private var isCopied = false
@@ -26,25 +28,14 @@ struct SchrittBlatt: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack {
-                RundKnopf(symbol: "xmark", label: coreText("common.close")) { dismiss() }
-                Spacer(minLength: 12)
-                Button(T("step.change")) {
-                    saveNote()
-                    isEditing = true
-                }
-                .font(Grundriss.body)
-                .foregroundStyle(Grundriss.ink)
-                .frame(minHeight: PremiumMetrics.tapTarget)
-                .buttonStyle(.plain)
-                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                .accessibilityIdentifier("step.change")
-            }
-            .padding(.horizontal, Grundriss.gutter)
-            .padding(.top, 16)
-            .padding(.bottom, 8)
+            if !showsPlace { controls(isOnPhoto: false).padding(.bottom, 8) }
             ScrollView {
-                if !isGone, let change = Self.change(target) { page(change) }
+                if !isGone, let change = Self.change(target) {
+                    VStack(spacing: 0) {
+                        if showsPlace { place }
+                        page(change)
+                    }
+                }
             }
             .scrollDismissesKeyboard(.interactively)
         }
@@ -58,6 +49,50 @@ struct SchrittBlatt: View {
         }
     }
 
+    /// Mit Foto und bekannter Stelle; in größter Schrift stehen Name und Preis zuerst.
+    private var showsPlace: Bool {
+        guard !isGone, !typeSize.isAccessibilitySize, let spot = Self.change(target)?.spot else { return false }
+        return spot.isVisible && target.room.stageImage != nil
+    }
+
+    /// Wo der Schritt im Zimmer passiert und wie viel vom Budget er braucht.
+    private var place: some View {
+        VStack(spacing: 0) {
+            RoomHero(room: target.room, selected: target.index, marks: .selected, height: 230, topBlocked: 68)
+                .overlay(alignment: .top) { controls(isOnPhoto: true) }
+            Budgetstrecke(changes: target.room.proposal?.changes ?? [], budget: target.room.budget, done: target.room.done,
+                          selected: target.index)
+        }
+        .padding(.bottom, 16)
+    }
+
+    private func controls(isOnPhoto: Bool) -> some View {
+        HStack {
+            RundKnopf(symbol: "xmark", label: coreText("common.close"), isOnPhoto: isOnPhoto) { dismiss() }
+            Spacer(minLength: 12)
+            Button {
+                saveNote()
+                isEditing = true
+            } label: {
+                Text(T("step.change"))
+                    .font(isOnPhoto ? Grundriss.strong : Grundriss.body)
+                    .foregroundStyle(isOnPhoto ? Color(hex: Grundriss.inkHex) : Grundriss.ink)
+                    .lineLimit(1)
+                    .padding(.horizontal, isOnPhoto ? 16 : 0)
+                    .frame(minHeight: PremiumMetrics.tapTarget)
+                    .background {
+                        if isOnPhoto { Capsule().fill(Color.white).shadow(color: .black.opacity(0.16), radius: 6, y: 1) }
+                    }
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            .accessibilityIdentifier("step.change")
+        }
+        .padding(.horizontal, Grundriss.gutter)
+        .padding(.top, 16)
+    }
+
     private func page(_ change: InteriorProposal.Change) -> some View {
         VStack(alignment: .leading, spacing: 28) {
             VStack(alignment: .leading, spacing: 6) {
@@ -65,10 +100,7 @@ struct SchrittBlatt: View {
                 Text(price(change)).font(Grundriss.body).foregroundStyle(Grundriss.mute)
             }
             VStack(alignment: .leading, spacing: 6) {
-                if !change.detail.isEmpty {
-                    Abschnitt(T("step.look"))
-                    Text(change.detail).font(Grundriss.body)
-                }
+                if !change.detail.isEmpty { Text(change.detail).font(Grundriss.body) }
                 Text(change.facts).font(Grundriss.note).foregroundStyle(Grundriss.mute)
             }
             .fixedSize(horizontal: false, vertical: true)
@@ -120,8 +152,6 @@ struct SchrittBlatt: View {
             .padding(.horizontal, 16)
             .padding(.vertical, 8)
             .grundrissBox()
-            Text(T("step.search.d")).font(Grundriss.note).foregroundStyle(Grundriss.mute)
-                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -144,6 +174,8 @@ struct SchrittBlatt: View {
 /// Kommt beim Abhaken, wenn der Schritt etwas kostet: einmal nach dem bezahlten Preis fragen. Das Feld darf leer bleiben.
 struct BezahltBlatt: View {
     let target: StepTarget
+    /// Hakt den Schritt ab; aus der Einkaufsliste gilt er nur als gekauft.
+    var ticksStep = true
     /// Nach dem Festhalten; erst hier wird abgehakt. Abbrechen lässt alles, wie es war.
     let onDone: () -> Void
     @Environment(\.dismiss) private var dismiss
@@ -155,34 +187,52 @@ struct BezahltBlatt: View {
         return changes[index]
     }
 
+    private var showsBudget: Bool { target.room.budget > 0 && change != nil }
+
+    private var detents: Set<PresentationDetent> {
+        if typeSize.isAccessibilitySize { return [.large] }
+        return showsBudget ? [.fraction(0.62), .large] : [.medium, .large]
+    }
+
+    /// Was der eingetippte Preis für das Budget bedeutet, noch vor dem Abhaken.
+    private var budget: some View {
+        let room = target.room
+        let index = target.index ?? 0
+        return BudgetVorschau(changes: room.changes(paying: StepEditor.amount(amount), at: index), budget: room.budget,
+                              done: ticksStep ? room.done.union([index]) : room.done, selected: ticksStep ? nil : index, isWide: true)
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             Kopfleiste(leading: .init(title: T("common.cancel")) { dismiss() }).padding(.top, 16)
             ScrollView {
-                VStack(alignment: .leading, spacing: 8) {
-                    GrundrissTitle(title: T("paid.title"), font: Grundriss.name)
-                    if let change {
-                        Text(T("paid.d", change.title, change.priceText)).font(Grundriss.body).foregroundStyle(Grundriss.mute)
+                VStack(alignment: .leading, spacing: 0) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        GrundrissTitle(title: T("paid.title"), font: Grundriss.name)
+                        if let change {
+                            Text(T("paid.d", change.title, change.priceText)).font(Grundriss.body).foregroundStyle(Grundriss.mute)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        HStack(spacing: 8) {
+                            TextField("", text: $amount)
+                                .keyboardType(.numberPad)
+                                .accessibilityLabel(T("paid.title"))
+                                .accessibilityIdentifier("paid.amount")
+                            Text("€").foregroundStyle(Grundriss.mute).accessibilityHidden(true)
+                        }
+                        .font(.custom(Grundriss.regularFont, size: 34, relativeTo: .title))
+                        .padding(.horizontal, 16)
+                        .frame(minHeight: 72)
+                        .grundrissBox()
+                        .padding(.top, 12)
+                        Text(T("paid.optional")).font(Grundriss.note).foregroundStyle(Grundriss.mute)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    HStack(spacing: 8) {
-                        TextField("", text: $amount)
-                            .keyboardType(.numberPad)
-                            .accessibilityLabel(T("paid.title"))
-                            .accessibilityIdentifier("paid.amount")
-                        Text("€").foregroundStyle(Grundriss.mute).accessibilityHidden(true)
-                    }
-                    .font(.custom(Grundriss.regularFont, size: 34, relativeTo: .title))
-                    .padding(.horizontal, 16)
-                    .frame(minHeight: 72)
-                    .grundrissBox()
-                    .padding(.top, 12)
-                    Text(T("paid.optional")).font(Grundriss.note).foregroundStyle(Grundriss.mute)
-                        .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, Grundriss.gutter)
+                    .padding(.top, 4)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    if showsBudget { budget.padding(.top, 20) }
                 }
-                .padding(.horizontal, Grundriss.gutter)
-                .padding(.top, 4)
-                .frame(maxWidth: .infinity, alignment: .leading)
                 .rollEnde()
                 .padding(.bottom, 12)
             }
@@ -198,7 +248,7 @@ struct BezahltBlatt: View {
             .accessibilityIdentifier("paid.done")
         }
         .grundrissScreen()
-        .presentationDetents(typeSize.isAccessibilitySize ? [.large] : [.medium, .large])
+        .presentationDetents(detents)
         .onAppear { if UserDefaults.standard.string(forKey: "shotStart") == "bezahlt" { amount = "240" } }
     }
 }
