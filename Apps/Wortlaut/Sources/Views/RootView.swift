@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Menüleiste mit Gespräche, Ordner, Suche, Ich und dem Mikrofon. Ein einziger Seitenstapel liegt um sie herum, deshalb
+/// Menüleiste mit Gespräche, Ordner, Suche, Profil und darüber „Aufnehmen“. Ein einziger Seitenstapel liegt um sie herum, deshalb
 /// verschwindet die Leiste, sobald ein Gespräch, ein Ordner oder eine Einstellung offen ist.
 struct RootView: View {
     @Environment(CoreServices.self) private var core
@@ -55,7 +55,7 @@ struct RootView: View {
                     .pageText()
                 }
         }
-        .tint(AppRecipe.Palette.brick)
+        .tint(AppRecipe.Palette.ink)
         .environment(\.openPlus, { showPlus = true })
         .onReceive(NotificationCenter.default.publisher(for: Removal.willDelete)) { _ in path = NavigationPath() }
         .fullScreenCover(isPresented: $showPlus) { PlusView { showPlus = false } }

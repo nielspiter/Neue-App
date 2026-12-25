@@ -26,7 +26,7 @@ final class Player {
         duration = fallbackDuration
         #if DEBUG
         // Bildschirmfoto der laufenden Wiedergabe: Beispiel-Gespräche haben keinen Ton.
-        if UserDefaults.standard.bool(forKey: "shotPlaying") { isPlaying = true; currentTime = 456 }
+        if UserDefaults.standard.bool(forKey: "shotPlaying") { isPlaying = true; currentTime = 222 }
         #endif
         guard let url, FileManager.default.fileExists(atPath: url.path),
               let player = try? AVAudioPlayer(contentsOf: url) else { return }

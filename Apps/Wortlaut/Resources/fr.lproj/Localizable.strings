@@ -9,7 +9,6 @@
 "common.more" = "Plus";
 "common.ok" = "OK";
 "common.save" = "Enregistrer";
-"badge.onDevice" = "Uniquement sur cet iPhone";
 "conversation.untitled" = "Conversation du %@";
 "day.today" = "Aujourd’hui";
 "day.yesterday" = "Hier";
@@ -17,7 +16,7 @@
 "home.left" = "Encore %d conversations gratuites cette semaine";
 "home.left.one" = "Encore 1 conversation gratuite cette semaine";
 "home.empty.title" = "Aucune conversation";
-"home.empty.body" = "Touchez le micro en bas. La transcription s’affiche en direct.";
+"home.empty.body" = "Touchez « Enregistrer » en bas. La transcription s’affiche en direct.";
 "rec.discard" = "Abandonner";
 "rec.discard.title" = "Abandonner l’enregistrement ?";
 "rec.discard.confirm" = "Abandonner et supprimer";
@@ -132,8 +131,7 @@
 "data.speech.body" = "La transcription utilise la reconnaissance vocale d’Apple en mode « sur l’appareil uniquement ». Si une langue n’est pas chargée pour ce mode, Fonotinta ne transcrit pas plutôt que d’envoyer le son sur Internet.";
 "data.share" = "Partage";
 "data.share.body" = "Un fichier n’est envoyé que si vous touchez vous-même « Partager », et uniquement là où vous l’envoyez.";
-"q.welcome.title" = "Vos conversations, transcrites";
-"q.welcome.sub" = "Fonotinta enregistre et transcrit, uniquement sur cet iPhone.";
+"q.welcome.title" = "Vous parlez. Votre iPhone écrit.";
 "q.use.title" = "Pour quoi souhaitez-vous utiliser Fonotinta ?";
 "q.use.health" = "Rendez-vous médicaux";
 "q.use.school" = "École et études";
@@ -141,8 +139,8 @@
 "q.use.other" = "Autre chose";
 "q.finish" = "Démarrer le premier enregistrement";
 "demo.1.title" = "Rendez-vous avec le Dr Brandt";
-"demo.1.lines" = "Dr Brandt#Bonjour. Vos analyses de sang sont plutôt normales, seul le fer est un peu bas.|Moi#Dois-je prendre quelque chose ou l’alimentation suffit-elle ?|Dr Brandt#Je vous conseillerais d’abord trois mois de comprimés de fer, puis une nouvelle mesure.|Dr Brandt#Prenez les comprimés le matin, une demi-heure avant le petit-déjeuner.|Moi#Le week-end aussi, quand je me lève plus tard ?|Dr Brandt#Oui, l’heure exacte n’a pas d’importance.|Dr Brandt#Avez-vous fait plus de sport ces derniers temps ou mangé autrement ?|Moi#Dois-je éviter quelque chose pendant cette période ?|Dr Brandt#Le café et le thé noir freinent l’absorption. Attendez environ une heure après le comprimé.|Moi#Donc d’abord le comprimé, le petit-déjeuner une demi-heure après et le café en milieu de matinée.|Dr Brandt#Exactement. Un verre de jus d’orange avec, c’est bien : la vitamine C aide le corps à l’absorber.|Moi#Et quand est-ce que je sentirai une différence ?|Dr Brandt#En général après deux à trois semaines.|Moi#Bien, je le note.|Dr Brandt#Si vous prenez votre café en milieu de matinée, tout va bien ensemble.|Moi#Et si j’ai des vertiges ?|Dr Brandt#Alors appelez-moi. Nous nous revoyons dans trois mois au plus tard.|Dr Brandt#Excusez-moi. Où en étions-nous ?|Moi#Au rendez-vous dans trois mois.|Dr Brandt#C’est ça. Venez à jeun, s’il vous plaît.";
-"demo.1.summary" = "• Analyses de sang normales, seul le fer est un peu bas\n• Trois mois de comprimés de fer\n• Café et thé noir une heure après le comprimé\n• Appeler en cas de vertiges\nPrendre rendez-vous dans trois mois\nPrévoir les comprimés le matin";
+"demo.1.lines" = "Dr Brandt#Bonjour. Vos analyses de sang sont plutôt normales, seul le fer est un peu bas.|Moi#Dois-je prendre quelque chose ?|Dr Brandt#Cela dépend de votre état. Êtes-vous souvent fatigué ces derniers temps ?|Moi#Oui, surtout l’après-midi. Depuis l’été à peu près.|Dr Brandt#Avez-vous fait plus de sport ou mangé autrement ?|Moi#Je recommence à courir, deux fois par semaine.|Dr Brandt#Alors tout s’explique. Je vous conseille d’abord trois mois de comprimés de fer.|Moi#L’alimentation ne suffit-elle pas ?|Dr Brandt#Rarement à elle seule. Les lentilles et l’avoine aident, mais lentement.|Moi#Bien, je vais essayer.|Dr Brandt#Prenez les comprimés le matin, une demi-heure avant le petit-déjeuner.|Moi#Le week-end aussi, quand je me lève plus tard ?|Dr Brandt#Oui, l’heure exacte importe peu. Il faut juste avoir l’estomac vide.|Moi#Et si j’en oublie un ?|Dr Brandt#Alors sautez-le. Jamais deux à la fois.|Moi#Dois-je éviter quelque chose ?|Dr Brandt#Le café et le thé noir freinent l’absorption. Attendez environ une heure après le comprimé.|Moi#Donc le comprimé, ensuite le petit-déjeuner, et le café plus tard.|Dr Brandt#Exactement. Un verre de jus d’orange aide le corps à absorber le fer.|Moi#Et quand est-ce que je sentirai une différence ?|Dr Brandt#En général après deux à trois semaines. Le sang prend son temps.|Moi#Bien, je le note.|Dr Brandt#Certains les supportent mal. Dans ce cas, nous changeons de produit.|Moi#Et si j’ai des vertiges ?|Dr Brandt#Alors appelez-moi tout de suite, n’attendez pas la prochaine visite.|Moi#D’accord.|Dr Brandt#Prenez rendez-vous à l’accueil dans trois mois. Nous mesurerons à nouveau le fer.|Moi#Dois-je venir à jeun ?|Dr Brandt#Oui, s’il vous plaît. Buvez seulement un verre d’eau.|Moi#Et le sport ? Je peux continuer à courir ?|Dr Brandt#Bien sûr, mais doucement. Si vous êtes vite essoufflé, faites une pause.|Moi#Cela me paraît faisable. Merci beaucoup.|Dr Brandt#Je vous en prie. À bientôt, en mars. Bon rétablissement.";
+"demo.1.summary" = "• Analyses de sang normales, seul le fer est un peu bas\n• D’abord trois mois de comprimés de fer\n• Café et thé noir une heure après le comprimé\n• En cas de vertiges, appeler tout de suite\nPrendre rendez-vous dans trois mois\nPrendre les comprimés le matin";
 "demo.2.title" = "Réunion d’équipe";
 "demo.2.lines" = "Mme Köhler#Les devis pour le nouveau client partent d’ici vendredi.|Moi#Tu t’occupes des prix et moi du texte ?|Mme Köhler#Oui, et nous prévoyons la livraison pour la semaine trois.|Moi#Alors je t’envoie le texte vendredi matin.";
 "demo.3.title" = "Cours de droit du travail";
@@ -156,7 +154,7 @@
 "search.play" = "Écouter à partir de ce passage";
 "me.export.speakersOn" = "avec noms";
 "me.export.speakersOff" = "sans noms";
-"rec.state.running" = "Enregistrement";
+"rec.state.running" = "Enregistrement en cours";
 "rec.state.paused" = "En pause";
 "rec.state.preparing" = "Préparation";
 "rec.state.done" = "Terminé";
@@ -240,7 +238,6 @@
 "data.stored.count" = "Dates des enregistrements des 14 derniers jours (pour les conversations gratuites de la semaine ; conservées même après suppression)";
 "data.backup" = "Sauvegarde de l’iPhone";
 "data.backup.body" = "Si la sauvegarde iCloud de votre iPhone est activée, Apple sauvegarde aussi le son et le texte de cette app. Fonotinta n’y a pas accès. Vous pouvez la désactiver dans Réglages, sous votre nom › iCloud › Sauvegarde iCloud.";
-"speaker.byHand" = "Fonotinta ne reconnaît pas les voix. C’est vous qui attribuez les noms.";
 "transcript.whoSpeaks" = "Qui parle ?";
 "transcript.giveNames" = "Ajouter les noms";
 "transcript.previous" = "Rétablir la transcription précédente";
@@ -265,8 +262,8 @@
 "plus.cta.trial" = "Essayer %d jours gratuitement";
 "plus.fine" = "%@. Renouvellement automatique jusqu’à résiliation, possible à tout moment auprès d’Apple.";
 "plus.fine.trial" = "Premier prélèvement le %1$@ : %2$@. Renouvellement annuel. Résiliable auprès d’Apple jusqu’à 24 heures avant.";
-"plus.reminder" = "Nous vous enverrons un rappel le %@, avant la fin de l’essai.";
-"plus.reminder.ask" = "Si vous autorisez les notifications, nous vous le rappellerons le %@, avant la fin de l’essai.";
+"plus.reminder" = "Rappel le %@.";
+"plus.reminder.ask" = "Rappel le %@ si vous autorisez les notifications.";
 "plus.reminder.body" = "Votre essai gratuit se termine bientôt. Sans action de votre part, l’abonnement commence. Vous pouvez résilier auprès d’Apple.";
 "plus.noPrices" = "Impossible de charger les prix pour le moment. Vérifiez votre connexion Internet.";
 "plus.pending" = "L’achat attend une autorisation. Fonotinta Plus sera ensuite actif aussitôt.";
@@ -292,10 +289,6 @@
 "transcript.redo.stopped" = "La transcription s’est arrêtée car un enregistrement a commencé. Le texte actuel reste inchangé.";
 "transcript.redo.other" = "Une autre conversation est en cours de transcription. Merci d’attendre la fin.";
 
-/* Band der Gratis-Tage auf der Bezahlseite */
-"plus.line.free" = "gratuit";
-"plus.line.reminder" = "Rappel le %@";
-
 /* Neuer Entwurf (25.12.2026): Streifen in zwei Spuren, Einverständnis-Blatt, Faden */
 "consent.title" = "Tout le monde est d’accord ?";
 "consent.go" = "Oui, enregistrer";
@@ -307,8 +300,6 @@
 "q.ask.mic.body" = "Il enregistre la conversation. Le son reste sur cet iPhone.";
 "q.ask.speech" = "Reconnaissance vocale";
 "q.ask.speech.body" = "Elle transforme le son en texte. La question d’Apple indique que des données vocales peuvent être envoyées à Apple. Fonotinta n’utilise que la reconnaissance sur l’appareil et n’envoie rien.";
-"q.sample.marked" = "marqué";
-"q.sample.pause" = "pause";
 "rec.halt.mic.title" = "Le micro est occupé";
 "rec.halt.mic.body" = "Par un appel, par exemple. L’enregistrement reprend ensuite tout seul.";
 "rec.halt.mic.retry" = "Touchez pour continuer l’enregistrement.";
@@ -333,17 +324,31 @@
 "summary.todo" = "À faire";
 "summary.talked" = "Points abordés";
 "summary.jump" = "Aller à %@";
-"folders.hint" = "Plus la bande est longue, plus la conversation l’est aussi.";
-"folders.last" = "dernière : %@";
-"home.sample" = "Exemple : les autres en haut, moi en bas";
+"folders.hint" = "En haut, les autres parlent ; en bas, vous.";
+"home.sample" = "Exemple : les autres en haut, vous en bas";
 "me.total.one" = "dans 1 conversation, uniquement sur cet iPhone";
 "me.total" = "dans %d conversations, uniquement sur cet iPhone";
 "me.used" = "%@ utilisés";
 "me.sent.none" = "Rien d’envoyé";
 "me.backup" = "Seule la sauvegarde de votre iPhone, iCloud par exemple, contient aussi le son et le texte.";
 "me.datasheet.open" = "Voir la fiche des données";
-"plus.s.talks" = "Conversations illimitées au lieu de %d par semaine";
-"plus.s.folders" = "Dossiers illimités, PDF et sous-titres";
-"plus.s.summary" = "Résumé avec les tâches (avec Apple Intelligence, dès iOS 26)";
 "plus.noTrial" = "sans jours gratuits";
 "plus.fine.trial.monthly" = "Premier prélèvement le %1$@ : %2$@. Renouvellement mensuel. Résiliable auprès d’Apple jusqu’à 24 heures avant.";
+
+/* Meisterentwurf (25.12.2026): ein Streifen, ein Faden */
+"q.welcome.names" = "Vous indiquez ensuite qui parlait : les autres en haut, vous en bas.";
+"q.welcome.local" = "Le son et le texte restent sur cet iPhone.";
+"home.marked" = "marqué";
+"home.unnamed" = "Encore sans noms";
+"home.strip.names" = "La bande montre toute la conversation : %@ en haut, vous en bas.";
+"home.strip.unnamed" = "La bande montre toute la conversation. Indiquez qui parle : les autres passent en haut, vous en bas.";
+"band.who" = "%@ en haut, vous en bas";
+"band.who.others" = "%@ en haut";
+"plus.title.todo" = "Savoir ensuite quoi faire";
+"plus.sample" = "Exemple : chez le médecin";
+"plus.f.week" = "illimitées au lieu de %d par semaine";
+"plus.f.count" = "illimités au lieu de %d";
+"plus.f.files" = "aussi en PDF et sous-titres";
+"plus.f.summary" = "possible sur cet iPhone";
+"plus.f.needs" = "Nécessite Apple Intelligence, dès iOS 26";
+"plus.f.noSummary" = "Résumé : pas sur cet iPhone pour le moment. Il nécessite Apple Intelligence, dès iOS 26.";

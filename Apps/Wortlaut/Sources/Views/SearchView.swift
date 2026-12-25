@@ -305,7 +305,7 @@ struct HitRow: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.leading, 15)
+            .padding(.leading, ThreadPath.indent)
             .overlay(alignment: .leading) {
                 RoundedRectangle(cornerRadius: 1.5).fill(ConversationBand.color(voice)).frame(width: 3).padding(.vertical, 2)
             }

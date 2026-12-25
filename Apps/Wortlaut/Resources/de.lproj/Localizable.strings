@@ -9,7 +9,6 @@
 "common.more" = "Mehr";
 "common.ok" = "OK";
 "common.save" = "Sichern";
-"badge.onDevice" = "Nur auf diesem iPhone";
 "conversation.untitled" = "Gespräch vom %@";
 "day.today" = "Heute";
 "day.yesterday" = "Gestern";
@@ -17,7 +16,7 @@
 "home.left" = "Diese Woche noch %d Gespräche gratis";
 "home.left.one" = "Diese Woche noch 1 Gespräch gratis";
 "home.empty.title" = "Noch kein Gespräch";
-"home.empty.body" = "Tippen Sie unten auf das Mikrofon. Die Abschrift läuft sofort mit.";
+"home.empty.body" = "Tippen Sie unten auf „Aufnehmen“. Die Abschrift läuft sofort mit.";
 "rec.discard" = "Verwerfen";
 "rec.discard.title" = "Aufnahme verwerfen?";
 "rec.discard.confirm" = "Verwerfen und löschen";
@@ -132,8 +131,7 @@
 "data.speech.body" = "Abgeschrieben wird mit Apples Spracherkennung im Modus „nur auf dem Gerät“. Ist eine Sprache dafür nicht geladen, schreibt Fonotinta nicht ab, statt den Ton ins Internet zu schicken.";
 "data.share" = "Teilen";
 "data.share.body" = "Nur wenn Sie selbst auf „Teilen“ tippen, geht eine Datei dorthin, wohin Sie sie schicken.";
-"q.welcome.title" = "Gespräche mitschreiben lassen";
-"q.welcome.sub" = "Fonotinta nimmt auf und schreibt mit, nur auf diesem iPhone.";
+"q.welcome.title" = "Sie reden. Ihr iPhone schreibt mit.";
 "q.use.title" = "Wofür möchten Sie Fonotinta nutzen?";
 "q.use.health" = "Arzttermine";
 "q.use.school" = "Schule und Studium";
@@ -141,8 +139,8 @@
 "q.use.other" = "Etwas anderes";
 "q.finish" = "Erste Aufnahme starten";
 "demo.1.title" = "Arzttermin Dr. Brandt";
-"demo.1.lines" = "Dr. Brandt#Guten Morgen. Ihre Blutwerte sind so weit unauffällig, nur das Eisen ist etwas niedrig.|Ich#Muss ich da etwas einnehmen oder reicht die Ernährung?|Dr. Brandt#Ich würde zunächst drei Monate Eisentabletten empfehlen und dann noch einmal messen.|Dr. Brandt#Nehmen Sie die Tabletten bitte morgens, eine halbe Stunde vor dem Frühstück.|Ich#Auch am Wochenende, wenn ich später aufstehe?|Dr. Brandt#Ja, die Uhrzeit ist nicht entscheidend.|Dr. Brandt#Haben Sie in letzter Zeit mehr Sport gemacht oder anders gegessen?|Ich#Sollte ich in der Zeit auf etwas verzichten?|Dr. Brandt#Kaffee und schwarzer Tee hemmen die Aufnahme. Warten Sie damit nach der Tablette etwa eine Stunde.|Ich#Also erst die Tablette, eine halbe Stunde später Frühstück und der Kaffee am Vormittag.|Dr. Brandt#Genau. Ein Glas Orangensaft dazu ist gut, Vitamin C hilft dem Körper bei der Aufnahme.|Ich#Und wann merke ich etwas davon?|Dr. Brandt#Meist nach zwei bis drei Wochen.|Ich#Gut, das notiere ich mir.|Dr. Brandt#Wenn Sie den Kaffee auf den Vormittag legen, passt das gut zusammen.|Ich#Und wenn mir schwindelig wird?|Dr. Brandt#Dann rufen Sie mich bitte an. Spätestens in drei Monaten sehen wir uns wieder.|Dr. Brandt#Entschuldigung. Wo waren wir?|Ich#Beim Termin in drei Monaten.|Dr. Brandt#Richtig. Kommen Sie dafür bitte nüchtern.";
-"demo.1.summary" = "• Blutwerte unauffällig, nur das Eisen ist etwas niedrig\n• Drei Monate Eisentabletten\n• Kaffee und schwarzer Tee erst eine Stunde nach der Tablette\n• Anrufen, wenn schwindelig\nTermin in drei Monaten vereinbaren\nTabletten morgens einplanen";
+"demo.1.lines" = "Dr. Brandt#Guten Morgen. Ihre Blutwerte sind so weit unauffällig, nur das Eisen ist etwas niedrig.|Ich#Muss ich da etwas einnehmen?|Dr. Brandt#Das hängt davon ab, wie Sie sich fühlen. Sind Sie in letzter Zeit oft müde?|Ich#Ja, vor allem nachmittags. Seit dem Sommer ungefähr.|Dr. Brandt#Haben Sie mehr Sport gemacht oder anders gegessen?|Ich#Ich laufe wieder, zweimal in der Woche.|Dr. Brandt#Dann passt das zusammen. Ich würde zunächst drei Monate Eisentabletten empfehlen.|Ich#Reicht nicht auch die Ernährung?|Dr. Brandt#Allein meist nicht. Linsen und Haferflocken helfen, aber langsam.|Ich#Gut, dann probiere ich es.|Dr. Brandt#Nehmen Sie die Tabletten morgens, eine halbe Stunde vor dem Frühstück.|Ich#Auch am Wochenende, wenn ich später aufstehe?|Dr. Brandt#Ja, die Uhrzeit ist nicht entscheidend. Nur der Magen sollte leer sein.|Ich#Und wenn ich einmal eine vergesse?|Dr. Brandt#Dann lassen Sie sie aus. Nie zwei auf einmal.|Ich#Sollte ich auf etwas verzichten?|Dr. Brandt#Kaffee und schwarzer Tee hemmen die Aufnahme. Warten Sie damit nach der Tablette etwa eine Stunde.|Ich#Also erst die Tablette, dann Frühstück und der Kaffee am Vormittag.|Dr. Brandt#Genau. Ein Glas Orangensaft dazu hilft dem Körper, das Eisen aufzunehmen.|Ich#Und wann merke ich etwas davon?|Dr. Brandt#Meist nach zwei bis drei Wochen. Das Blut braucht seine Zeit.|Ich#Gut, das notiere ich mir.|Dr. Brandt#Manche vertragen die Tabletten schlecht. Dann wechseln wir das Mittel.|Ich#Und wenn mir schwindelig wird?|Dr. Brandt#Dann rufen Sie mich bitte gleich an, nicht erst zum nächsten Termin.|Ich#Mache ich.|Dr. Brandt#Machen Sie vorn bitte einen Termin in drei Monaten. Dann messen wir das Eisen noch einmal.|Ich#Muss ich dafür nüchtern sein?|Dr. Brandt#Ja, bitte. Trinken Sie nur ein Glas Wasser.|Ich#Und der Sport? Kann ich weiter laufen?|Dr. Brandt#Unbedingt, aber ruhig. Wenn Sie schnell außer Atem kommen, machen Sie eine Pause.|Ich#Das klingt machbar. Vielen Dank.|Dr. Brandt#Gern. Dann sehen wir uns im März. Gute Besserung.";
+"demo.1.summary" = "• Blutwerte unauffällig, nur das Eisen ist etwas niedrig\n• Drei Monate Eisentabletten\n• Kaffee und Tee erst eine Stunde nach der Tablette\n• Wenn mir schwindelig wird: gleich anrufen\nTermin in drei Monaten vereinbaren\nTabletten morgens einplanen";
 "demo.2.title" = "Team-Besprechung";
 "demo.2.lines" = "Frau Köhler#Die Angebote für den Neukunden gehen bis Freitag raus.|Ich#Übernimmst du die Preise, ich mache den Text?|Frau Köhler#Ja, und die Lieferung planen wir für Kalenderwoche drei.|Ich#Dann schicke ich dir den Text am Freitag früh.";
 "demo.3.title" = "Vorlesung Arbeitsrecht";
@@ -156,7 +154,7 @@
 "search.play" = "Ab dieser Stelle anhören";
 "me.export.speakersOn" = "mit Namen";
 "me.export.speakersOff" = "ohne Namen";
-"rec.state.running" = "Läuft";
+"rec.state.running" = "Nimmt auf";
 "rec.state.paused" = "Pausiert";
 "rec.state.preparing" = "Wird vorbereitet";
 "rec.state.done" = "Fertig";
@@ -240,7 +238,6 @@
 "data.stored.count" = "Zeitpunkte der Aufnahmen der letzten 14 Tage (für die Gratis-Gespräche der Woche; bleiben auch nach dem Löschen)";
 "data.backup" = "Sicherung des iPhones";
 "data.backup.body" = "Ist die iCloud-Sicherung Ihres iPhones eingeschaltet, sichert Apple auch Ton und Text dieser App mit. Fonotinta hat darauf keinen Zugriff. Abschalten können Sie das in den iPhone-Einstellungen unter Ihrem Namen › iCloud › iCloud-Backup.";
-"speaker.byHand" = "Fonotinta erkennt Stimmen nicht selbst. Namen vergeben Sie von Hand.";
 "transcript.whoSpeaks" = "Wer spricht?";
 "transcript.giveNames" = "Namen vergeben";
 "transcript.previous" = "Vorherige Abschrift zurückholen";
@@ -265,8 +262,8 @@
 "plus.cta.trial" = "%d Tage gratis testen";
 "plus.fine" = "%@. Verlängert sich automatisch, bis Sie kündigen. Kündigen geht jederzeit bei Apple.";
 "plus.fine.trial" = "Erste Abbuchung am %1$@: %2$@. Verlängert sich jährlich. Kündbar bei Apple bis 24 Stunden vorher.";
-"plus.reminder" = "Wir erinnern Sie am %@ per Mitteilung, bevor die Gratis-Tage enden.";
-"plus.reminder.ask" = "Wenn Sie Mitteilungen erlauben, erinnern wir Sie am %@, bevor die Gratis-Tage enden.";
+"plus.reminder" = "Erinnerung am %@.";
+"plus.reminder.ask" = "Erinnerung am %@, wenn Sie Mitteilungen erlauben.";
 "plus.reminder.body" = "Ihre Gratis-Tage enden bald. Wenn Sie nichts tun, beginnt das Abo. Kündigen können Sie bei Apple.";
 "plus.noPrices" = "Die Preise lassen sich gerade nicht laden. Bitte prüfen Sie Ihre Internetverbindung.";
 "plus.pending" = "Der Kauf wartet noch auf Freigabe. Danach ist Fonotinta Plus sofort aktiv.";
@@ -292,10 +289,6 @@
 "transcript.redo.stopped" = "Das Abschreiben wurde angehalten, weil eine Aufnahme begann. Die bisherige Abschrift bleibt.";
 "transcript.redo.other" = "Gerade wird ein anderes Gespräch abgeschrieben. Bitte warten Sie, bis es fertig ist.";
 
-/* Band der Gratis-Tage auf der Bezahlseite */
-"plus.line.free" = "gratis";
-"plus.line.reminder" = "%@ Erinnerung";
-
 /* Neuer Entwurf (25.12.2026): Streifen in zwei Spuren, Einverständnis-Blatt, Faden */
 "consent.title" = "Sind alle einverstanden?";
 "consent.go" = "Ja, aufnehmen";
@@ -307,8 +300,6 @@
 "q.ask.mic.body" = "Nimmt das Gespräch auf. Der Ton bleibt auf diesem iPhone.";
 "q.ask.speech" = "Spracherkennung";
 "q.ask.speech.body" = "Macht aus Ton Text. In Apples Frage steht, dass Sprachdaten an Apple gehen können. Fonotinta nutzt nur die Erkennung auf dem Gerät und sendet nichts.";
-"q.sample.marked" = "markiert";
-"q.sample.pause" = "Pause";
 "rec.halt.mic.title" = "Das Mikrofon ist belegt";
 "rec.halt.mic.body" = "Zum Beispiel durch einen Anruf. Danach geht es von selbst weiter.";
 "rec.halt.mic.retry" = "Tippen Sie, um weiter aufzunehmen.";
@@ -333,17 +324,31 @@
 "summary.todo" = "Zu erledigen";
 "summary.talked" = "Besprochen";
 "summary.jump" = "Zur Stelle bei %@";
-"folders.hint" = "Je länger der Streifen, desto länger das Gespräch.";
-"folders.last" = "zuletzt %@";
-"home.sample" = "Beispiel: oben die anderen, unten Ich";
+"folders.hint" = "Oben sprechen die anderen, unten Sie.";
+"home.sample" = "Beispiel: oben die anderen, unten Sie";
 "me.total.one" = "aus 1 Gespräch, nur auf diesem iPhone";
 "me.total" = "aus %d Gesprächen, nur auf diesem iPhone";
 "me.used" = "%@ belegt";
 "me.sent.none" = "Nichts gesendet";
 "me.backup" = "Nur Ihre eigene iPhone-Sicherung, etwa iCloud, enthält Ton und Text mit.";
 "me.datasheet.open" = "Datenblatt ansehen";
-"plus.s.talks" = "Unbegrenzt Gespräche statt %d je Woche";
-"plus.s.folders" = "Unbegrenzt Ordner, PDF und Untertitel";
-"plus.s.summary" = "Zusammenfassung mit Aufgaben (mit Apple Intelligence, ab iOS 26)";
 "plus.noTrial" = "ohne Gratis-Tage";
 "plus.fine.trial.monthly" = "Erste Abbuchung am %1$@: %2$@. Verlängert sich monatlich. Kündbar bei Apple bis 24 Stunden vorher.";
+
+/* Meisterentwurf (25.12.2026): ein Streifen, ein Faden */
+"q.welcome.names" = "Wer gesprochen hat, tragen Sie danach ein: oben die anderen, unten Sie.";
+"q.welcome.local" = "Ton und Text bleiben auf diesem iPhone.";
+"home.marked" = "markiert";
+"home.unnamed" = "Noch ohne Namen";
+"home.strip.names" = "Der Streifen zeigt das ganze Gespräch: oben %@, unten Sie.";
+"home.strip.unnamed" = "Der Streifen zeigt das ganze Gespräch. Tragen Sie ein, wer spricht, dann stehen oben die anderen und unten Sie.";
+"band.who" = "Oben %@, unten Sie";
+"band.who.others" = "Oben %@";
+"plus.title.todo" = "Danach wissen, was zu tun ist";
+"plus.sample" = "Beispiel: Arzttermin";
+"plus.f.week" = "unbegrenzt statt %d je Woche";
+"plus.f.count" = "unbegrenzt statt %d";
+"plus.f.files" = "auch als PDF und Untertitel";
+"plus.f.summary" = "auf diesem iPhone möglich";
+"plus.f.needs" = "Braucht Apple Intelligence, ab iOS 26";
+"plus.f.noSummary" = "Zusammenfassung: zurzeit nicht auf diesem iPhone. Sie braucht Apple Intelligence, ab iOS 26.";

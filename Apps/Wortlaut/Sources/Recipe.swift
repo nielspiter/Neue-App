@@ -16,7 +16,8 @@ enum AppRecipe {
     }
 
     /// Farben der Welt „Hellzeile“ (Fassung v10, entwuerfe/abstimmung.md): fast weiß, Haarlinien statt Schatten,
-    /// fast schwarze Schrift, EINE Akzentfarbe „Kopiertinte“ (Purpur) für Aufnahme, Hauptknöpfe, Zeitspalte und Sprecherspur.
+    /// fast schwarze Schrift. „Kopiertinte“ (Purpur) gehört nur dem gesprochenen Wort: Streifen, Ring, Faden, laufende Aufnahme.
+    /// Alles zum Tippen ist Tinte (`ink`), gefüllte Knöpfe tragen Schrift in `paper`.
     /// Im Dunkeln echtes Dunkel. (Namen der Farben aus der ersten Fassung beibehalten, damit sich wenig ändert.)
     enum Palette {
         /// Hintergrund der Seiten.
@@ -29,10 +30,10 @@ enum AppRecipe {
         static let muted = AppRecipe.dynamic(0x5B6270, 0xA1A6B0)
         /// Feine Linien und Ränder (Haarlinie statt Schatten).
         static let line = AppRecipe.dynamic(0xE6E7EB, 0x2A2D35)
-        /// Kopiertinte: Aufnehmen, Hauptknöpfe, Zeitspalte, Sprecherspur, Markierungen.
+        /// Kopiertinte: was andere sagen, dazu Ring, Faden und Schreibpunkt. Nie ein Knopf.
         static let brick = AppRecipe.dynamic(0x8C1C9A, 0xD37BE0)
-        /// Schrift und Zeichen auf Kopiertinte (im Dunkeln ist sie hell).
-        static let onBrick = AppRecipe.dynamic(0xFFFFFF, 0x1B0A1F)
+        /// Eingeschalteter Schalter: Im Dunkeln muss der weiße Knopf darauf zu sehen bleiben.
+        static let toggle = AppRecipe.dynamic(0x111827, 0x7A808C)
         /// Fast schwarz: Nebenknöpfe, immer mit heller Schrift (`onFir`).
         static let fir = AppRecipe.dynamic(0x111827, 0x2A2D35)
         /// Schrift auf `fir`.
@@ -73,10 +74,10 @@ enum AppRecipe {
 
     static let theme: Theme = {
         var theme = Theme(
-            accent: Palette.brick,
+            accent: Palette.ink,
             // Dieselbe Farbe: Verläufe des Kerns werden so zu einer ruhigen Fläche.
-            accentSecondary: Palette.brick,
-            onAccent: Palette.onBrick,
+            accentSecondary: Palette.ink,
+            onAccent: Palette.paper,
             fontDesign: .default,
             cornerRadius: 18,
             scanSymbol: "mic.fill",
@@ -141,7 +142,7 @@ enum AppRecipe {
     }
 }
 
-/// Hauptknopf der App: Kapsel, 56 hoch, Gantari 19. Gefüllt in Kopiertinte oder nur als Umriss.
+/// Hauptknopf der App: Kapsel, 56 hoch, Gantari 19. Gefüllt in Tinte oder nur als Umriss.
 struct PillButtonStyle: ButtonStyle {
     var isOutline = false
     @Environment(\.isEnabled) private var isEnabled
@@ -151,10 +152,10 @@ struct PillButtonStyle: ButtonStyle {
         configuration.label
             .font(AppRecipe.Typo.gantari(19, .semibold, relativeTo: .headline))
             .multilineTextAlignment(.center)
-            .foregroundStyle(isOutline ? P.ink : P.onBrick)
+            .foregroundStyle(isOutline ? P.ink : P.paper)
             .padding(.horizontal, 20).padding(.vertical, 10)
             .frame(maxWidth: .infinity, minHeight: 56)
-            .background(isOutline ? P.card : P.brick, in: Capsule())
+            .background(isOutline ? P.card : P.ink, in: Capsule())
             .overlay { if isOutline { Capsule().stroke(P.line, lineWidth: 1.5) } }
             .contentShape(Capsule())
             .opacity(isEnabled ? (configuration.isPressed ? 0.75 : 1) : 0.4)

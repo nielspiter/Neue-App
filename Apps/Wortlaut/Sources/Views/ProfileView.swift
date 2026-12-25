@@ -4,7 +4,7 @@ import Speech
 import StoreKit
 import PhotoCore
 
-/// Ich: groß die Dauer aller Gespräche, darunter alle als ein Streifen, der belegte Speicher und „Nichts gesendet“. Dann eine
+/// Profil: groß die Dauer aller Gespräche, darunter der belegte Speicher und „Nichts gesendet“. Dann eine
 /// kurze Liste: Abo, Sprachen, Teilen und die Frage nach dem Einverständnis; darunter Rechtliches als Wörter und ganz unten Löschen.
 /// Eigene Seite statt `CoreSettingsView`, weil deren Datenschutz-Block von Fotos und einem KI-Dienst spricht
 /// (Wunsch an den Kern in APP.md).
@@ -89,8 +89,6 @@ struct ProfileView: View {
                 Text(conversations.count == 1 ? T("me.total.one") : T("me.total", conversations.count))
                     .font(.body).foregroundStyle(P.muted)
                     .fixedSize(horizontal: false, vertical: true)
-                ShortBands(conversations: conversations, full: total, limit: 8, joint: 5, lane: 12, oldestFirst: true)
-                    .padding(.top, 20)
             }
             let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
             layout {
@@ -100,7 +98,7 @@ struct ProfileView: View {
             }
             .font(.subheadline).foregroundStyle(P.ink)
             .fixedSize(horizontal: false, vertical: true)
-            .padding(.top, conversations.isEmpty ? 4 : 12)
+            .padding(.top, conversations.isEmpty ? 4 : 20)
             Text(T("me.backup")).font(.subheadline).foregroundStyle(P.muted)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 16)
@@ -109,7 +107,7 @@ struct ProfileView: View {
                     Text(T("me.datasheet.open"))
                     Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).iconSize()
                 }
-                .font(.subheadline.weight(.semibold)).foregroundStyle(P.brick)
+                .font(.subheadline.weight(.semibold)).foregroundStyle(P.ink)
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
             }
@@ -147,7 +145,7 @@ struct ProfileView: View {
             }
             .fixedSize(horizontal: false, vertical: true)
         }
-        .tint(P.brick)
+        .tint(P.toggle)
         // Der Schalter des Systems zeichnet rechts wenige Punkte über seinen Rahmen hinaus.
         .padding(.trailing, 4)
         .padding(.vertical, 12)
@@ -307,7 +305,7 @@ struct ExportSettingsView: View {
                 Toggle(T("me.export.timestamps"), isOn: $options.timestamps)
             }
             .listRowBackground(AppRecipe.Palette.card)
-            .tint(AppRecipe.Palette.brick)
+            .tint(AppRecipe.Palette.toggle)
         }
         .scrollContentBackground(.hidden)
         .background(AppRecipe.Palette.paper)
@@ -353,7 +351,7 @@ struct RecognitionLanguageView: View {
                         HStack {
                             Text(ProfileView.languageName(code)).foregroundStyle(P.ink)
                             Spacer()
-                            if code == selection { Image(systemName: "checkmark").fontWeight(.semibold).foregroundStyle(P.brick) }
+                            if code == selection { Image(systemName: "checkmark").fontWeight(.semibold).foregroundStyle(P.ink) }
                         }
                     }
                     .accessibilityAddTraits(code == selection ? AccessibilityTraits.isSelected : AccessibilityTraits())

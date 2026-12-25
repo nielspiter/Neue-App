@@ -78,6 +78,11 @@ struct Band: Equatable {
     /// Ruhige Stücke auf `fields` Feldern (siehe `BandLayout`).
     func runs(fields: Int) -> [Run] { BandLayout(self, fields: fields).runs }
 
+    /// Mitte des Absatzes, zu dem eine Stelle gehört: Dort sitzen Ring und Fähnchen.
+    func middle(at time: Double) -> Double {
+        spans.last { $0.start <= time && time < $0.end }.map { ($0.start + $0.end) / 2 } ?? time
+    }
+
     /// Wer gerade spricht.
     func voice(at time: Double) -> Voice? {
         spans.last { $0.start <= time && time < $0.end }?.voice
@@ -161,17 +166,65 @@ struct BandLayout: Equatable {
         return section.start + part * (section.end - section.start)
     }
 
-    /// Das Stück, das zu einer Stelle gehört: möglichst eines dieser Stimme gleich daneben, sonst das nächste.
-    func run(at time: Double, voice: Band.Voice?) -> Int? {
-        let field = min(fields - 1, Int(position(of: time) * Double(fields) + 0.000_001))
-        // Ein Absatz beginnt an dieser Stelle; bei gleichem Abstand gilt deshalb das Stück dahinter.
-        func distance(_ index: Int) -> Int {
-            let run = runs[index]
-            if run.from > field { return (run.from - field) * 2 }
-            return run.to <= field ? (field - run.to + 1) * 2 + 1 : 0
+    // MARK: Stücke nach echter Zeit
+
+    /// Ein gezeichnetes Stück: Beginn und Ende als Anteil der Breite.
+    struct Piece: Equatable {
+        var from: Double
+        var to: Double
+        var voice: Band.Voice
+    }
+
+    /// So viele Stücke lassen sich nebeneinander noch lesen.
+    static let mostPieces = 80
+
+    /// Ein Stück je Absatz, genau von seinem Beginn bis zu seinem Ende. In langen Gesprächen verschmelzen Nachbarn derselben
+    /// Stimme; sind es dann immer noch zu viele, gelten die ruhigen Felder (`runs`).
+    func pieces(of band: Band) -> [Piece] {
+        let spans = band.spans.count > Self.mostPieces ? Self.merged(band.spans) : band.spans
+        guard spans.count <= Self.mostPieces else {
+            return runs.map { Piece(from: Double($0.from) / Double(fields), to: Double($0.to) / Double(fields), voice: $0.voice) }
         }
-        let near = runs.indices.filter { runs[$0].voice == voice && distance($0) <= 5 }
-        return (near.isEmpty ? Array(runs.indices) : near).min { distance($0) < distance($1) }
+        var result: [Piece] = []
+        for span in spans {
+            for section in sections where section.end > section.start {
+                let start = max(span.start, section.start), end = min(span.end, section.end)
+                guard end > start else { continue }
+                result.append(Piece(from: place(start, in: section), to: place(end, in: section), voice: span.voice))
+            }
+        }
+        return result
+    }
+
+    private func place(_ time: Double, in section: Section) -> Double {
+        let share = (time - section.start) / (section.end - section.start)
+        return (Double(section.from) + share * Double(section.to - section.from)) / Double(fields)
+    }
+
+    /// Absätze ohne Namen bleiben getrennt: Ob dort dieselbe Person spricht, weiß niemand.
+    private static func merged(_ spans: [Band.Span]) -> [Band.Span] {
+        var result: [Band.Span] = []
+        for span in spans {
+            if let last = result.last, last.voice == span.voice, span.voice != .unknown {
+                result[result.count - 1].end = max(last.end, span.end)
+            } else {
+                result.append(span)
+            }
+        }
+        return result
+    }
+
+    /// Das Stück, das zu einer Stelle gehört: möglichst eines dieser Stimme gleich daneben, sonst das nächste.
+    func piece(at time: Double, voice: Band.Voice?, in pieces: [Piece]) -> Int? {
+        let place = position(of: time)
+        // An der Grenze zweier Stücke beginnt ein Absatz: Dann gilt das Stück dahinter.
+        func distance(_ index: Int) -> Double {
+            let piece = pieces[index]
+            if piece.from > place { return piece.from - place }
+            return piece.to > place + 0.000_001 ? 0 : place - piece.to + 0.000_01
+        }
+        let near = pieces.indices.filter { pieces[$0].voice == voice && distance($0) < 0.05 }
+        return (near.isEmpty ? Array(pieces.indices) : near).min { distance($0) < distance($1) }
     }
 
     // MARK: Felder
@@ -272,14 +325,5 @@ struct BandLayout: Equatable {
             paragraph = cell.paragraph
         }
         return result
-    }
-}
-
-extension BandLayout {
-    /// Kurzer Streifen (Ordner, Ich): dieselbe Rechnung mit gleich breiten, nur entsprechend weniger Feldern, ohne Schnitte.
-    static func short(_ band: Band, width: Double) -> BandLayout {
-        var whole = band
-        whole.holes = []
-        return BandLayout(whole, fields: max(1, Int((width / 4).rounded())))
     }
 }

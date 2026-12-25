@@ -11,7 +11,7 @@ enum DemoData {
 
     /// Legt Ordner und Gespräche an und gibt sie zurück, das neueste zuerst. `-demoFresh YES`: das neueste ist frisch
     /// aufgenommen (ohne Namen, ohne Ordner), `-demoNaming YES`: die ersten 18 Absätze haben schon Namen, `-demoGap YES`: mit
-    /// einer Stelle ohne Text, `-demoCount 2`: nur die ersten zwei.
+    /// einer Stelle ohne Text, `-demoBreak YES`: mit einer Unterbrechung ohne Ton, `-demoCount 2`: nur die ersten zwei.
     @MainActor
     @discardableResult
     static func seed(into context: ModelContext, now: Date = AppClock.now) -> [Conversation] {
@@ -29,7 +29,7 @@ enum DemoData {
         let team = lines("demo.2"), parents = lines("demo.4"), lecture = lines("demo.3")
         let guest = lecture.last?.speaker
         let items: [(title: String, date: Date, duration: Double, folder: Folder, segments: [Segment])] = [
-            (T("demo.1.title"), day(0, 8, 10), 1122, health, appointment()),
+            (T("demo.1.title"), day(0, 8, 10), appointmentLength, health, appointment()),
             (T("demo.3.title"), day(1, 14, 15), 4865, study, talk(lecture, at: [0, 7, 17, 29], marked: 1, length: 4865, isLecture: true, seed: 2)),
             (T("demo.4.title"), day(1, 11, 0), 1450, school, talk(parents, at: [0, 712, 723], marked: 2, length: 1450, seed: 3)),
             // Drei Personen: Eine dritte Stimme bekommt den zweiten Ton.
@@ -51,11 +51,11 @@ enum DemoData {
         return result
     }
 
-    /// Das Arztgespräch: Unterbrechung, Zusammenfassung und die Zustände für einzelne Fotos.
+    /// Das Arztgespräch: Zusammenfassung und die Zustände für einzelne Fotos.
     @MainActor
     private static func prepare(_ first: Conversation) {
         let defaults = UserDefaults.standard
-        first.gaps = [Gap(kind: .interruption, start: 768, missing: 120)]
+        if defaults.bool(forKey: "demoBreak") { first.gaps = [Gap(kind: .interruption, start: 298, missing: 120)] }
         first.summary = T("demo.1.summary")
         first.doneTasks = SummaryLine.parse(first.summary ?? "").last.map { [$0.text] } ?? []
         if defaults.bool(forKey: "demoFresh") {
@@ -92,39 +92,26 @@ enum DemoData {
         }
     }
 
-    /// Anfangszeiten der 20 geschriebenen Sätze des Arztgesprächs.
-    private static let appointmentTimes: [Double] = [0, 9, 15, 22, 30, 34, 372, 422, 428, 439, 451, 463, 469, 475, 753, 758, 761, 768, 773, 776]
+    /// Anfangszeiten der 33 Absätze des Arztgesprächs; jeder endet, wo der nächste beginnt.
+    private static let appointmentTimes: [Double] = [0, 15, 21, 34, 45, 57, 67, 89, 96, 118, 126, 143, 152, 176, 184, 205, 214, 232, 246,
+                                                     262, 271, 298, 306, 330, 338, 359, 366, 392, 401, 424, 434, 466, 476]
+    static let appointmentLength: Double = 504
 
-    /// Das Arztgespräch mit 48 Absätzen; markiert sind 00:15 und 07:08.
+    /// Das Arztgespräch, vollständig geschrieben; markiert sind die Einnahme (02:06) und der nächste Termin (06:06).
     static func appointment() -> [Segment] {
         let written = lines("demo.1")
-        // So viele kurze Absätze liegen hinter dem jeweiligen Satz.
-        let between = [5: 12, 6: 2, 13: 8, 19: 6]
-        guard written.count == appointmentTimes.count, let doctor = written[0].speaker, let me = written[1].speaker else { return [] }
-        var random = Dice(seed: 1)
-        var result: [Segment] = []
-        for (index, line) in written.enumerated() {
-            let start = appointmentTimes[index]
-            let next = index + 1 < appointmentTimes.count ? appointmentTimes[index + 1] : 1122
-            let end = min(start + Double(line.text.count) / 13, next - 0.4)
-            result.append(Segment(start: start, end: end, text: line.text, speaker: line.speaker, marked: index == 2 || index == 8))
-            guard let count = between[index] else { continue }
-            // Ärztin länger, Antwort kürzer, zusammen genau bis zum nächsten Satz.
-            var speaker = line.speaker == me ? doctor : me
-            var weights: [(String, Double)] = []
-            for _ in 0..<count {
-                weights.append((speaker, speaker == doctor ? random.next(1.6...3.4) : random.next(0.7...1.7)))
-                speaker = speaker == me ? doctor : me
-            }
-            let room = next - end - 1, total = weights.reduce(0) { $0 + $1.1 }
-            var time = end + 0.6
-            for (name, weight) in weights {
-                let length = room * weight / total
-                result.append(Segment(start: time, end: time + length - 0.6, text: filler(result.count), speaker: name))
-                time += length
-            }
+        guard written.count == appointmentTimes.count else { return [] }
+        return written.enumerated().map { index, line in
+            let next = index + 1 < appointmentTimes.count ? appointmentTimes[index + 1] : appointmentLength
+            return Segment(start: appointmentTimes[index], end: next, text: line.text, speaker: line.speaker, marked: index == 10 || index == 26)
         }
-        return result
+    }
+
+    /// Erster Satz des Einstiegs: der erste Absatz ohne seine Begrüßung („Guten Morgen.“).
+    static var openingLine: (speaker: String, text: String)? {
+        guard let first = lines("demo.1").first, let speaker = first.speaker else { return nil }
+        guard let greeting = first.text.range(of: ". ") else { return (speaker, first.text) }
+        return (speaker, String(first.text[greeting.upperBound...]))
     }
 
     /// Ein Gespräch mit einzelnen geschriebenen Sätzen zu festen Zeiten und kurzen Absätzen dazwischen, damit Länge und

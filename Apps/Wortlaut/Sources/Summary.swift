@@ -29,11 +29,6 @@ struct SummaryLine: Equatable {
         return matches.count == 1 ? matches[0].start : nil
     }
 
-    /// Alle Stellen einer Zusammenfassung, der Zeit nach, jede einmal.
-    static func times(of summary: String, in segments: [Segment]) -> [Double] {
-        Set(parse(summary).compactMap { time(of: $0.text, in: segments) }).sorted()
-    }
-
     private static func words(_ text: String) -> Set<String> {
         Set(text.lowercased().split { !$0.isLetter }.map(String.init).filter { $0.count >= 4 })
     }

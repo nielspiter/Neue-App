@@ -54,7 +54,7 @@ struct WortlautApp: App {
                     )
                 }
             }
-            .tint(AppRecipe.Palette.brick)
+            .tint(AppRecipe.Palette.ink)
             .environment(core)
             .environment(\.theme, AppRecipe.theme)
             .environment(\.locale, AppLanguageChoice.locale)

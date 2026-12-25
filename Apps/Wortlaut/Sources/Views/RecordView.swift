@@ -8,8 +8,8 @@ struct RecordingResult {
     var duration: Double
 }
 
-/// Aufnahme: oben Status, Sprache und das Einverständnis, dann die große Zeit. Darunter wächst die Spur der Aufnahme; von ihrem
-/// Schreibpunkt läuft ein Faden zum Text, der gerade entsteht. Unten Markieren, Stopp, Pause.
+/// Aufnahme: oben die Zeit, darunter deutlich „Nimmt auf“ und das Einverständnis. Die Spur wandert unter dem festen Schreibpunkt
+/// nach links; vom Punkt läuft der Faden zum Satz, der gerade entsteht. Unten Markieren, Stopp, Pause.
 struct RecordView: View {
     /// Vor dieser Aufnahme wurde „Ja, aufnehmen“ getippt.
     var isConsentConfirmed = true
@@ -30,12 +30,11 @@ struct RecordView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             header
-            if typeSize.isAccessibilitySize { languageLabel }
-            if !isFailed { consentLine }
+            statusLine
             if isFailed {
                 failure
             } else {
-                bigTime.padding(.top, 2).padding(.bottom, 10)
+                consentLine
                 if recorder.phase == .interrupted { interruption } else { running }
             }
         }
@@ -74,27 +73,16 @@ struct RecordView: View {
 
     // MARK: Kopf
 
-    /// Links Punkt und „Läuft“ in Kopiertinte, rechts Sprache und „auf dem Gerät“, ganz rechts Verwerfen im Menü.
+    /// Links die Zeit, rechts Sprache und Verwerfen im Menü.
     private var header: some View {
         HStack(alignment: .center, spacing: 8) {
-            HStack(spacing: 8) {
-                if recorder.phase == .interrupted || recorder.phase == .paused {
-                    Image(systemName: "pause.fill").font(.footnote).foregroundStyle(P.ink).iconSize()
-                } else {
-                    Circle().fill(isRunning ? P.brick : P.voice3).frame(width: 10, height: 10)
-                }
-                Text(statusText)
-                    .font(AppRecipe.Typo.gantari(18, .semibold, relativeTo: .headline))
-                    .foregroundStyle(isRunning ? P.brick : P.ink)
-                    .lineLimit(1)
-            }
-            .accessibilityElement(children: .combine)
+            if !isFailed { bigTime }
             Spacer(minLength: 8)
-            // Bei sehr großer Schrift steht die Sprache in der Zeile darunter.
-            if !typeSize.isAccessibilitySize, !isFailed, recorder.phase != .interrupted { languageLabel }
             Menu {
-                Button(T("rec.discard"), systemImage: "trash", role: .destructive) { confirmDiscard = true }
-                    .disabled(isEnding)
+                Section(isFailed ? "" : languageLine) {
+                    Button(T("rec.discard"), systemImage: "trash", role: .destructive) { confirmDiscard = true }
+                        .disabled(isEnding)
+                }
             } label: {
                 HeadIcon(symbol: "ellipsis")
             }
@@ -103,30 +91,33 @@ struct RecordView: View {
             .disabled(isEnding)
         }
         .frame(minHeight: 44)
-        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+    }
+
+    /// Punkt und „Nimmt auf“. Der Punkt ist nur dann Kopiertinte, wenn wirklich aufgenommen wird.
+    private var statusLine: some View {
+        HStack(spacing: 9) {
+            if recorder.phase == .interrupted || recorder.phase == .paused {
+                Image(systemName: "pause.fill").font(.footnote).foregroundStyle(P.ink).iconSize()
+            } else {
+                Circle().fill(isRunning ? P.brick : P.voice3).frame(width: 11, height: 11)
+            }
+            Text(statusText)
+                .font(AppRecipe.Typo.gantari(19, .semibold, relativeTo: .headline))
+                .foregroundStyle(P.ink)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityElement(children: .combine)
     }
 
     private var isRunning: Bool { recorder.phase == .recording }
 
-    /// Bleibt während der ganzen Aufnahme sichtbar: bestätigt oder, wenn die Frage unter „Ich“ abgeschaltet ist, als Erinnerung.
+    /// Bestätigt steht es fest da. Ist die Frage im Profil abgeschaltet, bleibt sie als Frage stehen und behauptet nichts.
     private var consentLine: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 6) {
-            if isConsentConfirmed { Image(systemName: "checkmark").font(.caption.weight(.semibold)).iconSize() }
-            Text(isConsentConfirmed ? T("rec.consentDone") : T("consent.title"))
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .font(.subheadline)
-        .foregroundStyle(P.muted)
-        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-        .accessibilityElement(children: .combine)
-    }
-
-    private var languageLabel: some View {
-        Text(languageLine)
+        Text(isConsentConfirmed ? T("rec.consentDone") : T("consent.title"))
             .font(.subheadline)
             .foregroundStyle(P.muted)
-            .lineLimit(1)
-            .minimumScaleFactor(0.75)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, 2)
     }
 
     private var statusText: String {
@@ -156,52 +147,77 @@ struct RecordView: View {
 
     private var bigTime: some View {
         Text(TimeText.clock(recorder.elapsed))
-            .font(AppRecipe.Typo.gantari(96, .light, relativeTo: .largeTitle))
+            .font(AppRecipe.Typo.gantari(60, .light, relativeTo: .largeTitle))
             .monospacedDigit()
-            .tracking(-3)
+            .tracking(-1.5)
             .foregroundStyle(recorder.phase == .interrupted || recorder.phase == .paused ? P.muted : P.ink)
             .lineLimit(1)
             .minimumScaleFactor(0.5)
-            // Schon in der Grundgröße riesig; weiter wachsen würde nur den Text darunter verdrängen.
-            .dynamicTypeSize(...DynamicTypeSize.large)
+            // Schon in der Grundgröße groß; weiter wachsen würde nur den Text darunter verdrängen.
+            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
             .accessibilityLabel(T("rec.elapsed.a11y", TimeText.clock(recorder.elapsed)))
     }
 
-    /// Spur, Faden und Text. Der Text nimmt genau den freien Platz; längerer läuft oben hinaus und blendet dort aus.
+    /// Ältere Sätze, Spur, Faden und der Satz, der entsteht. Nichts wird mitten in einer Zeile abgeschnitten: Was nicht passt,
+    /// fehlt ganz.
     @ViewBuilder private var running: some View {
+        if notice == nil { olderText }
         VStack(alignment: .leading, spacing: 0) {
-            scaleLabel.frame(height: RecordingTrack.height, alignment: .bottomTrailing)
+            Color.clear.frame(height: RecordingTrack.height)
             Group {
                 if notice != nil {
                     // Ein Hinweis kann bei großer Schrift länger sein als der Platz.
-                    ScrollView { noticeText.padding(.top, 14) }.scrollBounceBehavior(.basedOnSize)
+                    ScrollView { noticeText }.scrollBounceBehavior(.basedOnSize)
                 } else {
-                    Color.clear
-                        .overlay(alignment: .bottomLeading) { liveText }
-                        .clipped()
-                        .mask(VStack(spacing: 0) {
-                            LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom).frame(height: 30)
-                            Color.black
-                        })
+                    liveText
                 }
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .padding(.leading, 20)
+            .padding(.leading, ThreadPath.indent)
         }
+        .frame(maxWidth: .infinity, alignment: .topLeading)
         .background { track(reduceMotion ? 1 : drop) }
-        .padding(.bottom, 24)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .padding(.top, notice == nil ? 14 : 30)
+        .padding(.bottom, 20)
         controls
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .padding(.bottom, ScreenEdge.gap(42))
     }
 
+    /// Die letzten fertigen Sätze, blasser, unten verankert: so viele, wie ganz hineinpassen.
+    @ViewBuilder private var olderText: some View {
+        let texts = olderLines
+        if !texts.isEmpty, !typeSize.isAccessibilitySize {
+            ViewThatFits(in: .vertical) {
+                olderBlock(texts.suffix(3))
+                olderBlock(texts.suffix(2))
+                olderBlock(texts.suffix(1))
+                Color.clear.frame(height: 1)
+            }
+            .frame(maxWidth: .infinity, minHeight: 0, idealHeight: 150, maxHeight: 150, alignment: .bottomLeading)
+            .padding(.top, 14)
+        }
+    }
+
+    private func olderBlock(_ texts: ArraySlice<String>) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            ForEach(Array(texts.enumerated()), id: \.offset) { _, text in
+                Text(text)
+                    .font(AppRecipe.Typo.gantari(19, .regular, relativeTo: .body))
+                    .foregroundStyle(P.faded)
+                    .lineSpacing(3)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+
     private func track(_ drop: Double) -> some View {
-        let span = RecordingTrack.span(for: recorder.elapsed)
         let level = Double(recorder.levels.last ?? 0)
-        return RecordingTrack(band: trackBand, elapsed: recorder.elapsed, span: span, level: level, drop: drop,
+        return RecordingTrack(band: trackBand, elapsed: recorder.elapsed, level: level, drop: drop,
                               mode: recorder.phase == .interrupted ? .halted : isRunning ? .running : .waiting, reduceMotion: reduceMotion)
             .animation(.linear(duration: 0.12), value: level)
-            .animation(reduceMotion ? nil : .easeInOut(duration: 0.4), value: span)
     }
 
     /// Alles grau: Wer spricht, vergibt man erst danach.
@@ -214,45 +230,33 @@ struct RecordView: View {
                     holes: recorder.gaps.filter(GapText.hasNoAudio).map { Band.Hole(start: $0.start, end: $0.start) })
     }
 
-    /// Ende der Skala; weicht dem Punkt aus.
-    private var scaleLabel: some View {
-        let span = RecordingTrack.span(for: recorder.elapsed)
-        return Text(T("folders.minutes", Int(span / 60)))
-            .font(.footnote).foregroundStyle(P.muted)
-            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-            .opacity(recorder.elapsed / span > 0.8 ? 0 : 1)
-            .animation(.easeOut(duration: 0.3), value: recorder.elapsed / span > 0.8)
-            .frame(maxWidth: .infinity, alignment: .trailing)
-            .accessibilityHidden(true)
-    }
-
-    /// Mitlauftext, unten verankert: der Satz, der gerade entsteht, dunkel; ältere Absätze darüber blasser.
+    /// Der Satz, der gerade entsteht. Wird er länger als der Platz, fällt vorn ein ganzes Stück weg.
     @ViewBuilder
     private var liveText: some View {
-        if recorder.segments.isEmpty && recorder.liveText.isEmpty {
-            Text(T("rec.waiting")).liveStyle(P.muted)
-        } else {
-            VStack(alignment: .leading, spacing: 14) {
-                ForEach(liveEntries, id: \.id) { entry in
-                    Text(entry.text).liveStyle(entry.current ? P.ink : P.faded)
-                }
+        if let current = currentLine {
+            ViewThatFits(in: .vertical) {
+                Text(Self.tail(current, max: 110)).liveStyle(P.ink)
+                Text(Self.tail(current, max: 80)).liveStyle(P.ink)
+                Text(Self.tail(current, max: 56)).liveStyle(P.ink)
+                Text(Self.tail(current, max: 34)).liveStyle(P.ink)
             }
-            .fixedSize(horizontal: false, vertical: true)
-            .accessibilityElement(children: .combine)
+            .accessibilityLabel(current)
+        } else {
+            Text(T("rec.waiting")).liveStyle(P.muted)
         }
     }
 
     @ViewBuilder private var noticeText: some View {
         if let notice {
             VStack(alignment: .leading, spacing: 14) {
-                Text(notice).liveStyle(P.ink)
+                Text(notice).noticeStyle(P.ink)
                 if recorder.phase == .failed(.microphone) || recorder.transcription == .notAllowed {
                     Button(T("rec.openSettings")) {
                         if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
                     }
                     .buttonStyle(.plain)
                     .font(.body.weight(.semibold))
-                    .foregroundStyle(P.brick)
+                    .foregroundStyle(P.ink).underline()
                     .frame(minHeight: 44)
                     .accessibilityIdentifier("rec.openSettings")
                 }
@@ -267,27 +271,25 @@ struct RecordView: View {
         let isFull = recorder.storageFull
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                scaleLabel
-                    .frame(height: RecordingTrack.height, alignment: .bottomTrailing)
-                    .background { track(1) }
+                track(1).frame(height: RecordingTrack.axis + 16)
                 Text(isFull ? T("rec.halt.full.title") : T("rec.halt.mic.title"))
                     .font(AppRecipe.Typo.gantari(28, .semibold, relativeTo: .title)).foregroundStyle(P.ink)
                     .bigTitle()
-                    .padding(.top, 36)
+                    .padding(.top, 28)
                 Text(isFull ? T("rec.halt.full.body") : recorder.offersResume ? T("rec.halt.mic.retry") : T("rec.halt.mic.body"))
                     .font(.body).foregroundStyle(P.muted)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 8)
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    Image(systemName: "checkmark").font(.body.weight(.semibold)).foregroundStyle(P.brick).iconSize()
+                    Image(systemName: "checkmark").font(.body.weight(.semibold)).foregroundStyle(P.ink).iconSize()
                     Text(T("rec.halt.saved", TimeText.clock(recorder.elapsed))).font(.body).monospacedDigit().foregroundStyle(P.ink)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .accessibilityElement(children: .combine)
                 .padding(.top, 22)
-                if let last = liveEntries.last {
-                    Text(last.text).liveStyle(P.faded)
-                        .padding(.leading, 20)
+                if let last = currentLine {
+                    Text(Self.tail(last, max: 260)).noticeStyle(P.faded)
+                        .padding(.leading, ThreadPath.indent)
                         .overlay(alignment: .leading) { RoundedRectangle(cornerRadius: 1.5).fill(P.voice3).frame(width: 3).padding(.vertical, 4) }
                         .padding(.top, 26)
                 }
@@ -334,34 +336,24 @@ struct RecordView: View {
         }
     }
 
-    private struct LiveEntry {
-        let id: String
-        let text: String
-        let current: Bool
+    private var live: String { recorder.liveText.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    /// Der Satz am Faden: was gerade erkannt wird, sonst der letzte fertige.
+    private var currentLine: String? { live.isEmpty ? recorder.segments.last?.text : live }
+
+    private var olderLines: [String] {
+        (live.isEmpty ? recorder.segments.dropLast() : recorder.segments[...]).suffix(3).map(\.text)
     }
 
-    /// Die letzten Absätze und der Satz, der gerade erkannt wird. Was oben nicht mehr passt, wird abgeschnitten.
-    private var liveEntries: [LiveEntry] {
-        let live = recorder.liveText.trimmingCharacters(in: .whitespacesAndNewlines)
-        var entries = recorder.segments.suffix(live.isEmpty ? 7 : 6).map {
-            LiveEntry(id: $0.id.uuidString, text: $0.text, current: false)
-        }
-        if live.isEmpty {
-            if let last = entries.popLast() { entries.append(LiveEntry(id: last.id, text: last.text, current: true)) }
-        } else {
-            entries.append(LiveEntry(id: "live", text: Self.tail(live, max: 260), current: true))
-        }
-        return entries
-    }
-
-    /// Ende eines langen Textes, an einer Wortgrenze gekürzt, mit „…“ vorn.
+    /// Ende eines langen Textes, an einer Wortgrenze, mit „…“ vorn. Vorn fällt immer gleich ein halbes Stück weg: So steht der Rest
+    /// ruhig, statt bei jedem neuen Wort umzubrechen.
     static func tail(_ text: String, max count: Int) -> String {
-        guard text.count > count else { return text }
-        let cut = String(text.suffix(count))
-        if let space = cut.firstIndex(of: " ") {
-            return "… " + String(cut[cut.index(after: space)...])
-        }
-        return "… " + cut
+        guard count > 1, text.count > count else { return text }
+        let step = count / 2
+        let dropped = ((text.count - count - 1) / step + 1) * step
+        let cut = String(text.dropFirst(dropped))
+        guard let space = cut.firstIndex(of: " ") else { return "… " + cut }
+        return "… " + String(cut[cut.index(after: space)...])
     }
 
     // MARK: Knöpfe
@@ -432,8 +424,18 @@ struct RecordView: View {
 }
 
 private extension Text {
-    /// Schrift des Mitlauftextes (23/31).
+    /// Der Satz, der gerade entsteht (34/42).
     func liveStyle(_ color: Color) -> some View {
+        font(AppRecipe.Typo.gantari(34, .regular, relativeTo: .title))
+            .foregroundStyle(color)
+            .lineSpacing(1)
+            .fixedSize(horizontal: false, vertical: true)
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Hinweise und der letzte Satz vor einer Unterbrechung (23/31).
+    func noticeStyle(_ color: Color) -> some View {
         font(AppRecipe.Typo.gantari(23, .regular, relativeTo: .title3))
             .foregroundStyle(color)
             .lineSpacing(3.5)
@@ -460,12 +462,12 @@ struct RoundKey: View {
         } label: {
             VStack(spacing: 6) {
                 ZStack {
-                    Circle().fill(isMain ? P.brick : P.card)
+                    Circle().fill(isMain ? P.ink : P.card)
                     if !isMain { Circle().stroke(P.line, lineWidth: 1) }
                     if isBusy {
-                        ProgressView().tint(P.onBrick)
+                        ProgressView().tint(P.paper)
                     } else if isMain {
-                        RoundedRectangle(cornerRadius: 4, style: .continuous).fill(P.onBrick).frame(width: 21, height: 21)
+                        RoundedRectangle(cornerRadius: 4, style: .continuous).fill(P.paper).frame(width: 21, height: 21)
                     } else {
                         Image(systemName: symbol).font(.system(size: 23, weight: .medium)).foregroundStyle(P.ink)
                     }

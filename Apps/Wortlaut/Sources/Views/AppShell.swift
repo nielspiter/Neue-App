@@ -31,77 +31,70 @@ enum Route: Hashable {
     case dataSheet, recognitionLanguage, sharing
 }
 
-/// Menüleiste nach dem Entwurf: links eine weiße Kapsel mit vier beschrifteten Bereichen, rechts das Mikrofon als Kreis.
-/// Sie sieht auf allen vier Seiten gleich aus. (Eigene Leiste statt `TabShell`, weil Grund, Maße und Farben dort feststehen.)
+/// Menüleiste nach dem Entwurf: oben über die volle Breite „Aufnehmen“, darunter die vier Bereiche mit Wort. Sie sieht auf
+/// allen vier Seiten gleich aus. (Eigene Leiste statt `TabShell`, weil Grund, Maße und Farben dort feststehen.)
 struct AppShell<Content: View>: View {
     /// Kennung aus `AppTab`.
     @Binding var selection: String
     let onRecord: () -> Void
     @ViewBuilder let content: (AppTab) -> Content
     @Environment(\.dynamicTypeSize) private var typeSize
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// Der Knopf wächst mit der Schrift, deshalb wird die Leiste gemessen.
+    @State private var barHeight: CGFloat = 136
 
     private typealias P = AppRecipe.Palette
-    private static var height: CGFloat { 60 }
-    /// Abstand der Knöpfe zur Oberkante der Leiste. Sie ist deckend, mit einer Haarlinie: Darüber steht nie eine blasse halbe Zeile.
-    private static var head: CGFloat { 10 }
 
     var body: some View {
-        let gap = ScreenEdge.gap(27)
         ZStack(alignment: .bottom) {
             TabView(selection: $selection) {
                 ForEach(AppTab.allCases) { tab in
                     content(tab)
                         // Platz für die Leiste, damit das Ende jeder Liste erreichbar bleibt.
                         .safeAreaInset(edge: .bottom, spacing: 0) {
-                            Color.clear.frame(height: max(0, Self.height + gap + Self.head)).allowsHitTesting(false)
+                            Color.clear.frame(height: barHeight).allowsHitTesting(false)
                         }
                         .tag(tab.rawValue)
                         .toolbar(.hidden, for: .tabBar)
                 }
             }
             bar
-                .padding(.horizontal, 16)
-                .padding(.top, Self.head)
-                .padding(.bottom, gap)
+                .background(HeightReader { barHeight = $0 })
+                // Deckend, mit einer Haarlinie: Darüber steht nie eine blasse halbe Zeile.
                 .background {
                     VStack(spacing: 0) {
                         Rectangle().fill(P.line).frame(height: 1)
                         P.paper
                     }
                     .ignoresSafeArea(edges: .bottom)
-                    .allowsHitTesting(false)
                 }
         }
         .ignoresSafeArea(.keyboard, edges: .bottom)
     }
 
     private var bar: some View {
-        HStack(spacing: 12) {
-            HStack(spacing: 0) {
-                ForEach(AppTab.allCases) { tab in button(tab) }
-            }
-            .padding(6)
-            .frame(maxWidth: .infinity, minHeight: Self.height, maxHeight: Self.height)
-            .background(P.card, in: Capsule())
-            .overlay(Capsule().stroke(P.line, lineWidth: 1))
-            .shadow(color: .black.opacity(0.07), radius: 12, y: 5)
-
+        VStack(spacing: 8) {
             Button {
                 Haptics.tap()
                 onRecord()
             } label: {
-                Image(systemName: "mic.fill")
-                    .font(.system(size: 25, weight: .medium))
-                    .foregroundStyle(P.onBrick)
-                    .frame(width: Self.height, height: Self.height)
-                    .background(P.brick, in: Circle())
-                    .contentShape(Circle())
+                HStack(spacing: 14) {
+                    Image(systemName: "mic.fill").accessibilityHidden(true)
+                    Text(T("tab.record")).lineLimit(1).minimumScaleFactor(0.7)
+                }
+                .padding(.vertical, typeSize.isAccessibilitySize ? 6 : 0)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(PillButtonStyle())
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .accessibilityLabel(T("tab.record"))
-            .accessibilityShowsLargeContentViewer { Label(T("tab.record"), systemImage: "mic.fill") }
+            .accessibilityIdentifier("tab.record")
+            .padding(.horizontal, AppRecipe.margin)
+            HStack(spacing: 0) {
+                ForEach(AppTab.allCases) { tab in button(tab) }
+            }
+            .padding(.horizontal, 6)
         }
+        .padding(.top, 13)
+        .padding(.bottom, ScreenEdge.gap(34))
     }
 
     private func button(_ tab: AppTab) -> some View {
@@ -109,30 +102,42 @@ struct AppShell<Content: View>: View {
         return Button {
             guard !isSelected else { return }
             Haptics.tick()
-            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.18)) { selection = tab.rawValue }
+            selection = tab.rawValue
         } label: {
-            VStack(spacing: 2) {
+            VStack(spacing: 3) {
                 Image(systemName: tab.symbol)
-                    .font(.system(size: typeSize.isAccessibilitySize ? 25 : 19, weight: isSelected ? .semibold : .regular))
-                    .frame(height: typeSize.isAccessibilitySize ? 30 : 23)
-                // Bei sehr großer Schrift nur das Zeichen; langes Drücken zeigt das Wort groß.
-                if !typeSize.isAccessibilitySize {
-                    Text(tab.title)
-                        .font(.system(size: 11, weight: isSelected ? .semibold : .medium))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.75)
-                }
+                    .font(.system(size: 20, weight: isSelected ? .semibold : .regular))
+                    .frame(height: 24)
+                // Das Wort bleibt immer stehen; langes Drücken zeigt es groß.
+                Text(tab.title)
+                    .font(.system(size: typeSize.isAccessibilitySize ? 13 : 11, weight: isSelected ? .bold : .medium))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
             }
-            .foregroundStyle(isSelected ? P.brick : P.muted)
-            .padding(.horizontal, 4)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(isSelected ? P.marker : .clear, in: Capsule())
-            .contentShape(Capsule())
+            .foregroundStyle(isSelected ? P.ink : P.muted)
+            .padding(.horizontal, 2)
+            .frame(maxWidth: .infinity, minHeight: 50)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(tab.title)
         .accessibilityShowsLargeContentViewer { Label(tab.title, systemImage: tab.symbol) }
         .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+}
+
+/// Meldet die Höhe der Ansicht, hinter der sie liegt.
+struct HeightReader: View {
+    let onChange: (CGFloat) -> Void
+
+    init(_ onChange: @escaping (CGFloat) -> Void) { self.onChange = onChange }
+
+    var body: some View {
+        GeometryReader { geo in
+            Color.clear
+                .onAppear { onChange(geo.size.height) }
+                .onChange(of: geo.size.height) { _, height in onChange(height) }
+        }
     }
 }
 

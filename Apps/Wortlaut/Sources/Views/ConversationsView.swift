@@ -2,8 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Startseite: große Überschrift, darunter die Gespräche nach Tagen mit ihrem Gesprächsstreifen, das neueste am größten.
-/// Alles steht an einer linken Kante (20 pt). Aufgenommen wird nur über den großen Knopf in der Menüleiste.
+/// Startseite: große Überschrift, darunter das neueste Gespräch mit Streifen und dem Satz, um den es ging, dann die älteren als
+/// ruhige Zeilen. Alles steht an einer linken Kante (20 pt). Aufgenommen wird nur über „Aufnehmen“ in der Menüleiste.
 struct ConversationsView: View {
     @Binding var path: NavigationPath
     /// Was nach einem Absturz gerettet wurde (leer = kein Hinweis).
@@ -27,33 +27,31 @@ struct ConversationsView: View {
     private typealias P = AppRecipe.Palette
 
     var body: some View {
+        ScrollViewReader { proxy in
+            list
+                // Nur für Bildschirmfotos: `-shotScrolled YES` zeigt den Satz des neuesten Gesprächs ganz (größte Schrift).
+                .task {
+                    guard UserDefaults.standard.bool(forKey: "shotScrolled") else { return }
+                    try? await Task.sleep(for: .milliseconds(500))
+                    proxy.scrollTo("newest", anchor: .bottom)
+                }
+        }
+    }
+
+    private var list: some View {
         List {
-            header.plainRow(top: 12, bottom: 6)
+            Text(T("home.title")).paperTitle().plainRow(top: 12, bottom: 6)
             if rescued != Rescue.Report() { rescuedNote.plainRow(top: 6, bottom: 8) }
-            if showsAllowance, !conversations.isEmpty {
-                allowanceLine.plainRow(bottom: 2)
-            }
             if showsPack { packNote.plainRow(top: 6, bottom: 8) }
             if conversations.isEmpty {
                 emptyState.plainRow(top: 40, bottom: 12)
             }
-            ForEach(Array(days.enumerated()), id: \.element.day) { number, group in
-                Text(group.title)
-                    .font(AppRecipe.Typo.gantari(15, .semibold, relativeTo: .subheadline))
-                    .foregroundStyle(P.muted)
-                    .accessibilityAddTraits(.isHeader)
-                    .plainRow(top: number == 0 ? 16 : 6, bottom: 8)
-                ForEach(group.items) { conversation in
-                    Button { path.append(conversation) } label: {
-                        ConversationRow(conversation: conversation, isNewest: conversation.id == conversations.first?.id)
-                    }
-                    .buttonStyle(.plain)
-                    .plainRow(bottom: 28)
-                    .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                        Button { toDelete = conversation } label: { Label(T("transcript.delete"), systemImage: "trash") }
-                            .tint(P.danger)
-                    }
+            if let newest = conversations.first {
+                openButton(newest) { newestEntry(newest) }.plainRow(top: 16, bottom: 26).id("newest")
+                ForEach(conversations.dropFirst()) { conversation in
+                    openButton(conversation) { ConversationRow(conversation: conversation, now: now) }.plainRow()
                 }
+                if showsAllowance { allowanceLine.plainRow(top: conversations.count > 1 ? 10 : 0, bottom: 12) }
             }
         }
         .listStyle(.plain)
@@ -71,14 +69,44 @@ struct ConversationsView: View {
         .alert(T("me.delete.failed"), isPresented: $deleteFailed) { Button(T("common.ok")) {} }
     }
 
-    private var header: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(T("home.title")).paperTitle()
-            Label(T("badge.onDevice"), systemImage: "lock")
-                .font(.subheadline)
-                .foregroundStyle(P.muted)
-                .labelStyle(TintedIconLabel())
+    private func openButton<Row: View>(_ conversation: Conversation, @ViewBuilder label: () -> Row) -> some View {
+        Button { path.append(conversation) } label: { label() }
+            .buttonStyle(.plain)
+            .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                Button { toDelete = conversation } label: { Image(systemName: "trash") }
+                    .accessibilityLabel(T("transcript.delete"))
+                    .tint(P.danger)
+            }
+    }
+
+    /// Das neueste Gespräch: Der Faden führt von der markierten Stelle zu ihrem Satz.
+    private func newestEntry(_ conversation: Conversation) -> some View {
+        let band = BandCache.band(for: conversation)
+        let highlight = BandCache.highlight(for: conversation)
+        return VStack(alignment: .leading, spacing: 0) {
+            ConversationHeading(conversation: conversation, now: now, size: 23, number: 23)
+            if conversations.count == 1 {
+                // Nur beim allerersten Gespräch: was der Streifen zeigt.
+                Text(BandWho.firstTime(BandCache.people(for: conversation))).font(.subheadline).foregroundStyle(P.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 14)
+            }
+            if let highlight {
+                SoundThread(band: band, ring: highlight.time) {
+                    VStack(alignment: .leading, spacing: 5) {
+                        ThreadCaption(name: highlight.speaker.map { Speaker.display($0) } ?? T("home.unnamed"),
+                                      detail: highlight.isMarked ? T("home.marked") : nil, isUnnamed: highlight.speaker == nil)
+                        Text(highlight.text).threadSentence(27)
+                    }
+                }
+                .padding(.top, 16)
+            } else {
+                ConversationBand(band: band).padding(.top, 16)
+            }
         }
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
     }
 
     private var rescuedNote: some View {
@@ -91,8 +119,8 @@ struct ConversationsView: View {
                     note(T("rescue.waiting.title"), T("rescue.waiting.body"))
                     Button(T("common.retry"), action: onRetryRescue)
                         .buttonStyle(.plain)
-                        .font(.subheadline.weight(.semibold)).foregroundStyle(P.brick)
-                        .frame(minHeight: 36)
+                        .font(.subheadline.weight(.semibold)).foregroundStyle(P.ink).underline()
+                        .frame(minHeight: 44)
                 }
                 if rescued.lost > 0 { note(T("rescue.lost.title"), T("rescue.lost.body")) }
             }
@@ -160,7 +188,7 @@ struct ConversationsView: View {
     /// Leerer Start: ein Beispielstreifen, der Hinweis auf das Mikrofon und drei Handgriffe für eine gute Abschrift.
     private var emptyState: some View {
         VStack(alignment: .leading, spacing: 0) {
-            ConversationBand(band: ConversationBand.sample, lane: 16)
+            ConversationBand(band: ConversationBand.sample, lane: 16, showsFlags: false)
             Text(T("home.sample")).font(.footnote).foregroundStyle(P.muted)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 8)
@@ -216,32 +244,12 @@ struct ConversationsView: View {
         .buttonStyle(.plain)
     }
 
-    private struct DayGroup { let day: Date; let title: String; let items: [Conversation] }
-
-    private var days: [DayGroup] {
-        let calendar = Calendar.current
-        let grouped = Dictionary(grouping: conversations) { calendar.startOfDay(for: $0.createdAt) }
-        return grouped.keys.sorted(by: >).map { day in
-            DayGroup(day: day, title: DayText.title(day, now: now), items: grouped[day] ?? [])
-        }
-    }
-
     private func delete(_ item: Conversation) {
         // Dasselbe Gespräch kann in einem anderen Bereich offen sein.
         NotificationCenter.default.post(name: Removal.willDelete, object: nil)
         Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(300))
             deleteFailed = !Removal.delete([item], context: context)
-        }
-    }
-}
-
-/// Label mit Symbol in Kopiertinte.
-struct TintedIconLabel: LabelStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        HStack(spacing: 6) {
-            configuration.icon.foregroundStyle(AppRecipe.Palette.brick)
-            configuration.title
         }
     }
 }

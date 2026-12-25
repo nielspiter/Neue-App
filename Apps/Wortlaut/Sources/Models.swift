@@ -199,8 +199,6 @@ final class Folder {
         self.colorIndex = colorIndex
         self.createdAt = createdAt
     }
-
-    var totalDuration: Double { conversations.reduce(0) { $0 + $1.duration } }
 }
 
 /// Ablage der Tondateien. Schutz „bis zum ersten Entsperren geschlossen“, damit eine laufende Aufnahme bei

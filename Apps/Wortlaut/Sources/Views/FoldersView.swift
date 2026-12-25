@@ -2,14 +2,13 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Ordner, der längste zuerst: Name und Gesamtdauer, Anzahl, darunter je Gespräch ein kurzer Streifen im gemeinsamen Maßstab,
-/// am Ende die Zeile „+ Neuer Ordner“ und „Ohne Ordner: n“. Umbenennen und Löschen per Wischen oder langem Druck.
+/// Ordner, der zuletzt benutzte zuerst: Name und Anzahl, darunter das neueste Gespräch mit seinem Streifen. Oben „+“ für einen
+/// neuen Ordner und „…“ mit „Bearbeiten“ und „Ohne Ordner: n“. Umbenennen und Löschen auch per Wischen oder langem Druck.
 struct FoldersView: View {
     @Binding var path: NavigationPath
     @Environment(CoreServices.self) private var core
     @Environment(\.modelContext) private var context
     @Environment(\.openPlus) private var openPlus
-    @Environment(\.dynamicTypeSize) private var typeSize
     @Query(sort: \Folder.createdAt) private var stored: [Folder]
     @Query(sort: \Conversation.createdAt, order: .reverse) private var conversations: [Conversation]
     @State private var naming = false
@@ -22,19 +21,26 @@ struct FoldersView: View {
 
     private typealias P = AppRecipe.Palette
 
-    /// Nach Gesamtdauer; gleich lange in der Reihenfolge ihrer Anlage.
-    private var folders: [Folder] {
-        stored.enumerated().sorted { ($1.element.totalDuration, $0.offset) < ($0.element.totalDuration, $1.offset) }.map(\.element)
+    /// So viele Ordner sind gratis.
+    static let freeFolders = 2
+
+    private var folders: [Folder] { Self.latestFirst(stored) { $0.conversations.map(\.createdAt).max() } }
+
+    /// Nach dem letzten Gespräch; leere stehen am Ende in der Reihenfolge ihrer Anlage.
+    static func latestFirst<Item>(_ items: [Item], latest: (Item) -> Date?) -> [Item] {
+        items.enumerated()
+            .map { (offset: $0.offset, item: $0.element, date: latest($0.element) ?? .distantPast) }
+            .sorted { $0.date == $1.date ? $0.offset < $1.offset : $0.date > $1.date }
+            .map(\.item)
     }
 
     var body: some View {
         let folders = self.folders
-        let full = folders.map(\.totalDuration).max() ?? 1
         List {
-            header.plainRow(top: 12, bottom: 8)
+            header.plainRow(top: 12, bottom: 14)
 
             ForEach(folders) { folder in
-                Button { path.append(folder) } label: { FolderRow(folder: folder, full: full, now: now) }
+                Button { path.append(folder) } label: { FolderRow(folder: folder, now: now) }
                     .buttonStyle(.plain)
                     .plainRow()
                     .swipeActions(edge: .leading) {
@@ -52,20 +58,6 @@ struct FoldersView: View {
             }
             .onDelete { offsets in
                 for folder in offsets.map({ folders[$0] }) { delete(folder) }
-            }
-
-            newFolderRow
-                .plainRow(top: 10, bottom: 6)
-
-            let loose = conversations.filter { $0.folder == nil }.count
-            if loose > 0 {
-                Button { path.append(FolderFilter.none) } label: {
-                    Text(T("folders.loose", loose)).font(.body).foregroundStyle(P.muted)
-                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .plainRow()
             }
         }
         .listStyle(.plain)
@@ -99,25 +91,26 @@ struct FoldersView: View {
         }
     }
 
-    /// „Ordner“ groß, rechts „Bearbeiten“ / „Fertig“ in Kopiertinte, darunter, was die Streifen bedeuten (nur wenn es Ordner gibt).
+    /// „Ordner“ groß, rechts „…“ und „+“; beim Bearbeiten steht dort „Fertig“. Darunter, was die Streifen bedeuten.
     private var header: some View {
-        // Bei sehr großer Schrift steht „Bearbeiten“ unter der Überschrift.
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
-        return VStack(alignment: .leading, spacing: 3) {
-            layout {
+        VStack(alignment: .leading, spacing: 3) {
+            HStack(spacing: 8) {
                 Text(T("folders.title")).paperTitle()
                     .frame(maxWidth: .infinity, alignment: .leading)
-                if !stored.isEmpty {
-                    Button {
-                        withAnimation { editMode = editMode.isEditing ? .inactive : .active }
-                    } label: {
-                        Text(editMode.isEditing ? T("folders.done") : T("folders.edit"))
+                if editMode.isEditing {
+                    Button { withAnimation { editMode = .inactive } } label: {
+                        Text(T("folders.done"))
                             .font(AppRecipe.Typo.gantari(17, .semibold, relativeTo: .headline))
-                            .foregroundStyle(P.brick)
-                            .frame(minHeight: 44)
+                            .foregroundStyle(P.ink)
+                            .frame(minHeight: 46)
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                } else {
+                    if !stored.isEmpty || loose > 0 { moreMenu }
+                    Button(action: newFolder) { HeadIcon(symbol: "plus") }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(T("folders.new"))
                 }
             }
             if stored.contains(where: { !$0.conversations.isEmpty }) {
@@ -127,25 +120,27 @@ struct FoldersView: View {
         }
     }
 
-    /// Letzte Zeile der Liste: „+ Neuer Ordner“ (gratis bis 2 Ordner, sonst Bezahlseite).
-    private var newFolderRow: some View {
-        Button {
-            guard core.purchases.hasAccess || stored.count < 2 else { openPlus(); return }
-            newName = ""
-            naming = true
-        } label: {
-            HStack(spacing: 10) {
-                Image(systemName: "plus")
-                    .font(.body.weight(.semibold))
-                Text(T("folders.new"))
-                    .font(AppRecipe.Typo.gantari(18, .semibold, relativeTo: .headline))
-                Spacer(minLength: 0)
+    private var loose: Int { conversations.filter { $0.folder == nil }.count }
+
+    private var moreMenu: some View {
+        Menu {
+            if !stored.isEmpty {
+                Button(T("folders.edit"), systemImage: "pencil") { withAnimation { editMode = .active } }
             }
-            .foregroundStyle(P.brick)
-            .frame(minHeight: 44)
-            .contentShape(Rectangle())
+            if loose > 0 {
+                Button(T("folders.loose", loose), systemImage: "tray") { path.append(FolderFilter.none) }
+            }
+        } label: {
+            HeadIcon(symbol: "ellipsis")
         }
-        .buttonStyle(.plain)
+        .accessibilityLabel(T("common.more"))
+    }
+
+    /// Gratis bis zwei Ordner, sonst die Bezahlseite.
+    private func newFolder() {
+        guard core.purchases.hasAccess || stored.count < Self.freeFolders else { openPlus(); return }
+        newName = ""
+        naming = true
     }
 
     private func startRename(_ folder: Folder) {
@@ -162,19 +157,18 @@ struct FoldersView: View {
 
 enum FolderFilter: Hashable { case none }
 
-/// Zeile eines Ordners: Name und Gesamtdauer auf einer Grundlinie, Anzahl und letzter Tag, darunter seine Gespräche als kurze
-/// Streifen (neuestes links).
+/// Zeile eines Ordners: Name und Anzahl auf einer Grundlinie, darunter das neueste Gespräch mit seinem Streifen.
 struct FolderRow: View {
     let folder: Folder
-    /// Gesamtdauer des längsten Ordners: Maßstab aller Streifen.
-    let full: Double
     let now: Date
     @Environment(\.dynamicTypeSize) private var typeSize
     private typealias P = AppRecipe.Palette
 
     var body: some View {
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
+        let newest = folder.conversations.max { $0.createdAt < $1.createdAt }
         VStack(alignment: .leading, spacing: 0) {
+            Rectangle().fill(P.line).frame(height: 1)
             layout {
                 Text(folder.name)
                     .font(AppRecipe.Typo.gantari(21, .semibold, relativeTo: .title3))
@@ -182,18 +176,19 @@ struct FolderRow: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .keepsWordsWhole()
                     .frame(maxWidth: .infinity, alignment: .leading)
-                if !folder.conversations.isEmpty { DurationLabel(seconds: folder.totalDuration, size: 24) }
+                Text(countText).font(.subheadline).monospacedDigit().foregroundStyle(P.muted)
             }
-            Text(MetaText.joined([countText, lastText].compactMap { $0 }, typeSize: typeSize))
-                .font(.subheadline).monospacedDigit().foregroundStyle(P.muted)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 1)
-            if !folder.conversations.isEmpty {
-                ShortBands(conversations: folder.conversations, full: full, limit: 6, lane: 13).padding(.top, 12)
+            .padding(.top, 16)
+            if let newest {
+                (Text(newest.title).foregroundColor(P.ink) + Text(detail(newest)).foregroundColor(P.muted))
+                    .font(.subheadline).monospacedDigit()
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 3)
+                ConversationBand(band: BandCache.band(for: newest), lane: 10, showsFlags: false)
+                    .padding(.top, 9)
             }
         }
-        .padding(.top, 16).padding(.bottom, 18)
-        .overlay(alignment: .bottom) { Rectangle().fill(P.line).frame(height: 1) }
+        .padding(.bottom, 18)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
@@ -204,10 +199,9 @@ struct FolderRow: View {
         return count == 1 ? T("folders.count.one") : T("folders.count", count)
     }
 
-    private var lastText: String? {
-        guard let last = folder.conversations.map(\.createdAt).max() else { return nil }
-        let day = DayText.inline(last, now: now)
-        return folder.conversations.count == 1 ? day : T("folders.last", day)
+    /// „, heute, 8 Min.“
+    private func detail(_ conversation: Conversation) -> String {
+        ", " + DayText.inline(conversation.createdAt, now: now) + ", " + DurationText.full(conversation.duration)
     }
 }
 
@@ -215,13 +209,14 @@ struct FolderRow: View {
 struct ConversationList: View {
     let title: String
     let items: [Conversation]
+    @State private var now = AppClock.now
 
     var body: some View {
         List(items) { conversation in
-            // Der Pfeil des Systems würde das Band schmaler machen als auf der Startseite; die Zeile selbst ist der Knopf.
-            ConversationRow(conversation: conversation, showsDay: true)
+            // Der Pfeil des Systems würde die Zeile schmaler machen als auf der Startseite; die Zeile selbst ist der Knopf.
+            ConversationRow(conversation: conversation, now: now)
                 .background { NavigationLink(value: conversation) { EmptyView() }.opacity(0) }
-                .plainRow(top: 8, bottom: 24)
+                .plainRow()
         }
         .listStyle(.plain)
         .environment(\.defaultMinListRowHeight, 1)
@@ -238,6 +233,7 @@ struct ConversationList: View {
                 .padding(.top, 24)
             }
         }
+        .keepsToday($now)
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(AppRecipe.Palette.paper, for: .navigationBar)

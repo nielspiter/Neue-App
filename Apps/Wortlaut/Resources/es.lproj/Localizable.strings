@@ -9,7 +9,6 @@
 "common.more" = "Más";
 "common.ok" = "OK";
 "common.save" = "Guardar";
-"badge.onDevice" = "Solo en este iPhone";
 "conversation.untitled" = "Conversación del %@";
 "day.today" = "Hoy";
 "day.yesterday" = "Ayer";
@@ -17,7 +16,7 @@
 "home.left" = "Le quedan %d conversaciones gratis esta semana";
 "home.left.one" = "Le queda 1 conversación gratis esta semana";
 "home.empty.title" = "Aún no hay conversaciones";
-"home.empty.body" = "Toque el micrófono de abajo. La transcripción aparece al momento.";
+"home.empty.body" = "Toque «Grabar» abajo. La transcripción aparece al momento.";
 "rec.discard" = "Descartar";
 "rec.discard.title" = "¿Descartar la grabación?";
 "rec.discard.confirm" = "Descartar y eliminar";
@@ -132,8 +131,7 @@
 "data.speech.body" = "La transcripción usa el reconocimiento de voz de Apple en modo “solo en el dispositivo”. Si un idioma no está cargado para ello, Fonotinta no transcribe en lugar de enviar el audio a Internet.";
 "data.share" = "Compartir";
 "data.share.body" = "Un archivo solo sale de aquí cuando usted toca “Compartir”, y únicamente hacia el destino que usted elija.";
-"q.welcome.title" = "Sus conversaciones, transcritas";
-"q.welcome.sub" = "Fonotinta graba y transcribe, solo en este iPhone.";
+"q.welcome.title" = "Usted habla. Su iPhone lo escribe.";
 "q.use.title" = "¿Para qué quiere usar Fonotinta?";
 "q.use.health" = "Citas médicas";
 "q.use.school" = "Colegio y estudios";
@@ -141,8 +139,8 @@
 "q.use.other" = "Otra cosa";
 "q.finish" = "Empezar la primera grabación";
 "demo.1.title" = "Cita con la Dra. Brandt";
-"demo.1.lines" = "Dra. Brandt#Buenos días. Sus análisis de sangre son normales, solo el hierro está algo bajo.|Yo#¿Tengo que tomar algo o basta con la alimentación?|Dra. Brandt#Le recomendaría primero tres meses de pastillas de hierro y luego volver a medir.|Dra. Brandt#Tome las pastillas por la mañana, media hora antes del desayuno.|Yo#¿También el fin de semana, cuando me levanto más tarde?|Dra. Brandt#Sí, la hora exacta no importa.|Dra. Brandt#¿Ha hecho más deporte últimamente o ha comido de otra manera?|Yo#¿Debería evitar algo durante ese tiempo?|Dra. Brandt#El café y el té negro frenan la absorción. Espere más o menos una hora después de la pastilla.|Yo#Entonces, primero la pastilla, media hora después el desayuno y el café a media mañana.|Dra. Brandt#Exacto. Un vaso de zumo de naranja va bien, la vitamina C ayuda al cuerpo a absorberlo.|Yo#¿Y cuándo lo voy a notar?|Dra. Brandt#Normalmente después de dos o tres semanas.|Yo#Bien, lo apunto.|Dra. Brandt#Si toma el café a media mañana, todo encaja bien.|Yo#¿Y si me mareo?|Dra. Brandt#Entonces llámeme, por favor. Nos vemos de nuevo en tres meses como muy tarde.|Dra. Brandt#Disculpe. ¿Por dónde íbamos?|Yo#Por la cita dentro de tres meses.|Dra. Brandt#Eso es. Venga en ayunas, por favor.";
-"demo.1.summary" = "• Análisis de sangre normales, solo el hierro está algo bajo\n• Tres meses de pastillas de hierro\n• Café y té negro una hora después de la pastilla\n• Llamar si hay mareos\nPedir la cita dentro de tres meses\nTomar las pastillas por la mañana";
+"demo.1.lines" = "Dra. Brandt#Buenos días. Sus análisis de sangre son normales, solo el hierro está algo bajo.|Yo#¿Tengo que tomar algo?|Dra. Brandt#Depende de cómo se encuentre. ¿Se siente a menudo sin energía?|Yo#Sí, sobre todo por la tarde. Desde el verano, más o menos.|Dra. Brandt#¿Ha hecho más deporte o ha comido de otra manera?|Yo#He vuelto a correr, dos veces por semana.|Dra. Brandt#Entonces todo encaja. Le recomendaría primero tres meses de pastillas de hierro.|Yo#¿No basta con la alimentación?|Dra. Brandt#Por sí sola casi nunca. Las lentejas y la avena ayudan, pero despacio.|Yo#Bien, lo probaré.|Dra. Brandt#Tome las pastillas por la mañana, media hora antes del desayuno.|Yo#¿También el fin de semana, cuando me levanto más tarde?|Dra. Brandt#Sí, el momento exacto no importa. Solo debe tener el estómago vacío.|Yo#¿Y si se me olvida una?|Dra. Brandt#Entonces sáltesela. Nunca dos a la vez.|Yo#¿Debería evitar algo?|Dra. Brandt#El café y el té negro frenan la absorción. Espere una hora después de la pastilla.|Yo#Entonces la pastilla, luego el desayuno, y el café a media mañana.|Dra. Brandt#Exacto. Un vaso de zumo de naranja ayuda al cuerpo a absorber el hierro.|Yo#¿Y cuándo lo voy a notar?|Dra. Brandt#Normalmente en dos o tres semanas. La sangre necesita su tiempo.|Yo#Bien, lo apunto.|Dra. Brandt#Algunas personas no las toleran bien. Entonces cambiamos de producto.|Yo#¿Y si me mareo?|Dra. Brandt#Si hay mareos, llame enseguida, no espere a la próxima visita.|Yo#De acuerdo.|Dra. Brandt#Pida en recepción una cita dentro de tres meses. Volveremos a medir el hierro.|Yo#¿Tengo que venir en ayunas?|Dra. Brandt#Sí, por favor. Beba solo un vaso de agua.|Yo#¿Y el deporte? ¿Puedo seguir corriendo?|Dra. Brandt#Por supuesto, pero con calma. Si se queda sin aliento, haga una pausa.|Yo#Me parece factible. Muchas gracias.|Dra. Brandt#De nada. Nos vemos en marzo. Que se mejore.";
+"demo.1.summary" = "• Análisis de sangre normales, solo el hierro está algo bajo\n• Primero tres meses de pastillas de hierro\n• Café y té negro una hora después de la pastilla\n• Si hay mareos, llamar enseguida\nPedir una cita dentro de tres meses\nTomar las pastillas por la mañana";
 "demo.2.title" = "Reunión de equipo";
 "demo.2.lines" = "Sra. Köhler#Los presupuestos para el nuevo cliente salen antes del viernes.|Yo#¿Te encargas de los precios y yo del texto?|Sra. Köhler#Sí, y planificamos la entrega para la semana tres.|Yo#Entonces te mando el texto el viernes temprano.";
 "demo.3.title" = "Clase de Derecho laboral";
@@ -240,7 +238,6 @@
 "data.stored.count" = "Horas de las grabaciones de los últimos 14 días (para las conversaciones gratis de la semana; se conservan tras eliminar)";
 "data.backup" = "Copia de seguridad del iPhone";
 "data.backup.body" = "Si la copia de iCloud de su iPhone está activada, Apple también guarda el audio y el texto de esta app. Fonotinta no tiene acceso. Puede desactivarla en Ajustes, en su nombre › iCloud › Copia en iCloud.";
-"speaker.byHand" = "Fonotinta no reconoce las voces. Los nombres los asigna usted.";
 "transcript.whoSpeaks" = "¿Quién habla?";
 "transcript.giveNames" = "Poner nombres";
 "transcript.previous" = "Recuperar la transcripción anterior";
@@ -265,8 +262,8 @@
 "plus.cta.trial" = "Probar %d días gratis";
 "plus.fine" = "%@. Se renueva automáticamente hasta que cancele, en cualquier momento con Apple.";
 "plus.fine.trial" = "Primer cargo el %1$@: %2$@. Se renueva cada año. Puede cancelar con Apple hasta 24 horas antes.";
-"plus.reminder" = "Le avisaremos el %@, antes de que terminen los días gratis.";
-"plus.reminder.ask" = "Si permite las notificaciones, le avisaremos el %@, antes de que terminen los días gratis.";
+"plus.reminder" = "Aviso el %@.";
+"plus.reminder.ask" = "Aviso el %@ si permite las notificaciones.";
 "plus.reminder.body" = "Sus días gratis terminan pronto. Si no hace nada, empieza la suscripción. Puede cancelarla con Apple.";
 "plus.noPrices" = "Ahora no se pueden cargar los precios. Compruebe su conexión a internet.";
 "plus.pending" = "La compra está pendiente de aprobación. Después, Fonotinta Plus se activa al momento.";
@@ -292,10 +289,6 @@
 "transcript.redo.stopped" = "La transcripción se detuvo porque empezó una grabación. El texto actual no cambia.";
 "transcript.redo.other" = "Se está transcribiendo otra conversación. Espere a que termine.";
 
-/* Band der Gratis-Tage auf der Bezahlseite */
-"plus.line.free" = "gratis";
-"plus.line.reminder" = "Aviso el %@";
-
 /* Neuer Entwurf (25.12.2026): Streifen in zwei Spuren, Einverständnis-Blatt, Faden */
 "consent.title" = "¿Están todos de acuerdo?";
 "consent.go" = "Sí, grabar";
@@ -307,8 +300,6 @@
 "q.ask.mic.body" = "Graba la conversación. El audio permanece en este iPhone.";
 "q.ask.speech" = "Reconocimiento de voz";
 "q.ask.speech.body" = "Convierte el audio en texto. La pregunta de Apple dice que se pueden enviar datos de voz a Apple. Fonotinta solo usa el reconocimiento en el dispositivo y no envía nada.";
-"q.sample.marked" = "marcado";
-"q.sample.pause" = "pausa";
 "rec.halt.mic.title" = "El micrófono está ocupado";
 "rec.halt.mic.body" = "Por ejemplo, por una llamada. Después la grabación continúa sola.";
 "rec.halt.mic.retry" = "Toque para seguir grabando.";
@@ -333,17 +324,31 @@
 "summary.todo" = "Por hacer";
 "summary.talked" = "Lo hablado";
 "summary.jump" = "Ir a %@";
-"folders.hint" = "Cuanto más larga la tira, más larga la conversación.";
-"folders.last" = "última: %@";
-"home.sample" = "Ejemplo: arriba los demás, abajo yo";
+"folders.hint" = "Arriba hablan los demás, abajo usted.";
+"home.sample" = "Ejemplo: arriba los demás, abajo usted";
 "me.total.one" = "de 1 conversación, solo en este iPhone";
 "me.total" = "de %d conversaciones, solo en este iPhone";
 "me.used" = "%@ ocupados";
 "me.sent.none" = "Nada enviado";
 "me.backup" = "Solo la copia de su propio iPhone, por ejemplo iCloud, incluye audio y texto.";
 "me.datasheet.open" = "Ver la ficha de datos";
-"plus.s.talks" = "Conversaciones ilimitadas en vez de %d por semana";
-"plus.s.folders" = "Carpetas ilimitadas, PDF y subtítulos";
-"plus.s.summary" = "Resumen con tareas (con Apple Intelligence, desde iOS 26)";
 "plus.noTrial" = "sin días gratis";
 "plus.fine.trial.monthly" = "Primer cargo el %1$@: %2$@. Se renueva cada mes. Puede cancelar con Apple hasta 24 horas antes.";
+
+/* Meisterentwurf (25.12.2026): ein Streifen, ein Faden */
+"q.welcome.names" = "Después usted indica quién hablaba: arriba los demás, abajo usted.";
+"q.welcome.local" = "El audio y el texto se quedan en este iPhone.";
+"home.marked" = "marcado";
+"home.unnamed" = "Aún sin nombres";
+"home.strip.names" = "La tira muestra toda la conversación: arriba %@, abajo usted.";
+"home.strip.unnamed" = "La tira muestra toda la conversación. Indique quién habla: los demás pasan arriba y usted abajo.";
+"band.who" = "Arriba %@, abajo usted";
+"band.who.others" = "Arriba %@";
+"plus.title.todo" = "Saber después qué hay que hacer";
+"plus.sample" = "Ejemplo: cita médica";
+"plus.f.week" = "ilimitadas en vez de %d por semana";
+"plus.f.count" = "ilimitadas en vez de %d";
+"plus.f.files" = "también en PDF y subtítulos";
+"plus.f.summary" = "posible en este iPhone";
+"plus.f.needs" = "Requiere Apple Intelligence, desde iOS 26";
+"plus.f.noSummary" = "Resumen: por ahora no en este iPhone. Requiere Apple Intelligence, desde iOS 26.";

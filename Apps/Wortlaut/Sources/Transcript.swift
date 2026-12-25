@@ -193,6 +193,22 @@ enum TranscriptSearch {
         return (cut.lastIndex(of: " ").map { String(cut[..<$0]) } ?? String(cut)) + " …"
     }
 
+    /// Ganze Sätze vom Anfang, so viele hineinpassen. Ist schon der erste zu lang, an einer Wortgrenze gekürzt.
+    static func sentences(_ text: String, limit: Int) -> String {
+        guard text.count > limit else { return text }
+        var end: String.Index?
+        var index = text.startIndex
+        let last = text.index(text.startIndex, offsetBy: limit)
+        while index < last {
+            let next = text.index(after: index)
+            if ".!?".contains(text[index]), next < text.endIndex, text[next] == " ", text.distance(from: text.startIndex, to: index) > 14 {
+                end = next
+            }
+            index = next
+        }
+        return end.map { String(text[..<$0]) } ?? opening(text, limit: limit)
+    }
+
     /// Satzstück um den Treffer, höchstens etwa 40 Zeichen davor und 60 danach, an Wortgrenzen.
     static func snippet(_ text: String, around range: Range<String.Index>) -> String {
         var start = text.index(range.lowerBound, offsetBy: -40, limitedBy: text.startIndex) ?? text.startIndex

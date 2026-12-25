@@ -122,9 +122,8 @@ struct SpeakerPicker: View {
         if let current {
             VStack(alignment: .leading, spacing: 0) {
                 steps
-                strip(pointer: current.start).padding(.top, 10)
-                if segments.count > 1 { stripNote.padding(.top, 8) }
-                quote(current).padding(.top, 22)
+                threaded(current).padding(.top, 10)
+                if segments.count > 1 { stripNote.padding(.top, 14) }
                 if isNamed, offer == nil, bulk == nil, selection.isEmpty || isSelecting { removeButton.padding(.top, 14) }
                 let next = Array(unnamed(after: index, in: segments).prefix(upcoming))
                 if !next.isEmpty { preview(next).padding(.top, 26) }
@@ -133,6 +132,20 @@ struct SpeakerPicker: View {
             .padding(.horizontal, AppRecipe.margin)
         }
     }
+
+    /// Der Faden führt vom Ring zu dem Satz, um den es geht.
+    private func threaded(_ segment: Segment) -> some View {
+        let middle = (segment.start + segment.end) / 2
+        return VStack(alignment: .leading, spacing: 0) {
+            strip(ring: middle)
+            quote(segment)
+                .padding(.leading, ThreadPath.indent)
+                .padding(.top, 26)
+        }
+        .overlay { ThreadCanvas(band: liveBand, ring: middle, lane: Self.lane, showsFlags: false, separatesOthers: true) }
+    }
+
+    private static let lane: CGFloat = 12
 
     /// Unten in Daumennähe: das Angebot und die Namen.
     private var choices: some View {
@@ -162,7 +175,7 @@ struct SpeakerPicker: View {
                 }
                 .foregroundStyle(P.muted)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.leading, 15)
+                .padding(.leading, ThreadPath.indent)
                 .overlay(alignment: .leading) {
                     RoundedRectangle(cornerRadius: 1.5).fill(ConversationBand.color(.unknown)).frame(width: 3)
                 }
@@ -179,11 +192,11 @@ struct SpeakerPicker: View {
     }
 
     /// Der Streifen zum Wischen: Gewählte Stücke behalten ihre volle Farbe, die übrigen treten zurück.
-    private func strip(pointer: Double) -> some View {
+    private func strip(ring: Double) -> some View {
         let band = liveBand
         let hits = segments.filter { selection.contains($0.id) }.map(\.start)
         return GeometryReader { geo in
-            ConversationBand(band: band, pointer: pointer, hits: hits, lane: 12, showsFlags: false, separatesOthers: true)
+            ConversationBand(band: band, ring: ring, hits: hits, lane: Self.lane, showsFlags: false, separatesOthers: true)
                 .contentShape(Rectangle().inset(by: -8))
                 .gesture(DragGesture(minimumDistance: 12)
                     .updating($isSelecting) { _, isOn, _ in isOn = true }
@@ -194,7 +207,7 @@ struct SpeakerPicker: View {
                         show(first)
                     })
         }
-        .frame(height: 34)
+        .frame(height: ConversationBand.height(lane: Self.lane, showsFlags: false, hasRing: true))
         .disabled(chosen != nil)
     }
 
@@ -231,7 +244,7 @@ struct SpeakerPicker: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             Button { dismiss() } label: {
                 Text(T("folders.done"))
-                    .font(AppRecipe.Typo.gantari(17, .semibold, relativeTo: .headline)).foregroundStyle(P.brick)
+                    .font(AppRecipe.Typo.gantari(17, .semibold, relativeTo: .headline)).foregroundStyle(P.ink)
                     .frame(minWidth: 44, minHeight: 44, alignment: .trailing)
                     .contentShape(Rectangle())
             }
@@ -296,17 +309,17 @@ struct SpeakerPicker: View {
         Button(action: action) {
             HStack(spacing: 10) {
                 if let voice {
-                    RoundedRectangle(cornerRadius: 3).fill(isSelected ? P.onBrick : ConversationBand.color(voice)).frame(width: 16, height: 8)
+                    RoundedRectangle(cornerRadius: 3).fill(isSelected ? P.paper : ConversationBand.color(voice)).frame(width: 16, height: 8)
                 } else {
                     Image(systemName: "plus").font(.system(size: 16, weight: .semibold))
                 }
                 Text(title).font(AppRecipe.Typo.gantari(18, .semibold, relativeTo: .headline))
                     .multilineTextAlignment(.leading)
             }
-            .foregroundStyle(isSelected ? P.onBrick : P.ink)
+            .foregroundStyle(isSelected ? P.paper : P.ink)
             .padding(.horizontal, 20).padding(.vertical, 8)
             .frame(minHeight: 52)
-            .background(isSelected ? P.brick : P.card, in: Capsule())
+            .background(isSelected ? P.ink : P.card, in: Capsule())
             .overlay { if !isSelected { Capsule().stroke(P.line, lineWidth: 1) } }
             .contentShape(Capsule())
         }
@@ -322,12 +335,12 @@ struct SpeakerPicker: View {
         return Button { accept(offer) } label: {
             VStack(alignment: .leading, spacing: 2) {
                 Text(Speaker.display(offer.name)).font(.subheadline.weight(.semibold)).foregroundStyle(P.ink)
-                Text(offer.text).font(.body).foregroundStyle(P.brick)
+                Text(offer.text).font(.body).underline().foregroundStyle(P.ink)
             }
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
             .padding(.vertical, 6)
-            .padding(.leading, 15)
+            .padding(.leading, ThreadPath.indent)
             .overlay(alignment: .leading) {
                 RoundedRectangle(cornerRadius: 1.5).fill(ConversationBand.color(voice)).frame(width: 3).padding(.vertical, 6)
             }
@@ -358,12 +371,12 @@ struct SpeakerPicker: View {
         return Button { nameMany(alternation.segments) } label: {
             VStack(alignment: .leading, spacing: 2) {
                 Text(order).font(.subheadline.weight(.semibold)).foregroundStyle(P.ink)
-                Text(T("speaker.alternate")).font(.body).foregroundStyle(P.brick)
+                Text(T("speaker.alternate")).font(.body).underline().foregroundStyle(P.ink)
             }
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
             .padding(.vertical, 6)
-            .padding(.leading, 15)
+            .padding(.leading, ThreadPath.indent)
             .overlay(alignment: .leading) {
                 VStack(spacing: 2) {
                     ForEach(0..<4, id: \.self) { piece in
@@ -386,7 +399,7 @@ struct SpeakerPicker: View {
         Button(action: undo) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(T("speaker.done", count)).font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(P.ink)
-                Text(T("speaker.undo")).font(.body).foregroundStyle(P.brick)
+                Text(T("speaker.undo")).font(.body).underline().foregroundStyle(P.ink)
             }
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)

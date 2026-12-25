@@ -9,7 +9,6 @@
 "common.more" = "Altro";
 "common.ok" = "OK";
 "common.save" = "Salva";
-"badge.onDevice" = "Solo su questo iPhone";
 "conversation.untitled" = "Conversazione del %@";
 "day.today" = "Oggi";
 "day.yesterday" = "Ieri";
@@ -17,7 +16,7 @@
 "home.left" = "Ancora %d conversazioni gratuite questa settimana";
 "home.left.one" = "Ancora 1 conversazione gratuita questa settimana";
 "home.empty.title" = "Ancora nessuna conversazione";
-"home.empty.body" = "Tocchi il microfono in basso. La trascrizione procede in tempo reale.";
+"home.empty.body" = "Tocchi «Registra» in basso. La trascrizione procede in tempo reale.";
 "rec.discard" = "Scarta";
 "rec.discard.title" = "Scartare la registrazione?";
 "rec.discard.confirm" = "Scarta ed elimina";
@@ -132,8 +131,7 @@
 "data.speech.body" = "La trascrizione usa il riconoscimento vocale di Apple in modalità “solo sul dispositivo”. Se una lingua non è scaricata a questo scopo, Fonotinta non trascrive, invece di inviare l’audio su Internet.";
 "data.share" = "Condivisione";
 "data.share.body" = "Un file viene inviato solo quando tocca Lei “Condividi”, e solo dove decide di inviarlo.";
-"q.welcome.title" = "Conversazioni trascritte per Lei";
-"q.welcome.sub" = "Fonotinta registra e trascrive, solo su questo iPhone.";
+"q.welcome.title" = "Lei parla. Il Suo iPhone scrive.";
 "q.use.title" = "Per cosa desidera usare Fonotinta?";
 "q.use.health" = "Visite mediche";
 "q.use.school" = "Scuola e università";
@@ -141,8 +139,8 @@
 "q.use.other" = "Altro";
 "q.finish" = "Avvia la prima registrazione";
 "demo.1.title" = "Visita dalla dott.ssa Brandt";
-"demo.1.lines" = "Dott.ssa Brandt#Buongiorno. I Suoi esami del sangue sono nella norma, solo il ferro è un po’ basso.|Io#Devo prendere qualcosa o basta l’alimentazione?|Dott.ssa Brandt#Per cominciare consiglierei tre mesi di compresse di ferro, poi ripetiamo l’esame.|Dott.ssa Brandt#Prenda le compresse al mattino, mezz’ora prima della colazione.|Io#Anche nel fine settimana, quando mi alzo più tardi?|Dott.ssa Brandt#Sì, l’ora esatta non è importante.|Dott.ssa Brandt#Ultimamente ha fatto più sport o ha mangiato in modo diverso?|Io#Devo evitare qualcosa in questo periodo?|Dott.ssa Brandt#Caffè e tè nero riducono l’assorbimento. Aspetti circa un’ora dopo la compressa.|Io#Quindi prima la compressa, mezz’ora dopo la colazione e il caffè a metà mattina.|Dott.ssa Brandt#Esatto. Un bicchiere di succo d’arancia va bene, la vitamina C aiuta il corpo ad assorbirlo.|Io#E quando noterò qualcosa?|Dott.ssa Brandt#Di solito dopo due o tre settimane.|Io#Bene, me lo segno.|Dott.ssa Brandt#Se prende il caffè a metà mattina, tutto si combina bene.|Io#E se mi gira la testa?|Dott.ssa Brandt#Allora mi chiami. Ci rivediamo al più tardi tra tre mesi.|Dott.ssa Brandt#Mi scusi. Dove eravamo?|Io#Alla visita tra tre mesi.|Dott.ssa Brandt#Giusto. Venga a digiuno, per favore.";
-"demo.1.summary" = "• Esami del sangue nella norma, solo il ferro è un po’ basso\n• Tre mesi di compresse di ferro\n• Caffè e tè nero un’ora dopo la compressa\n• Telefonare in caso di capogiri\nFissare la visita tra tre mesi\nPrendere le compresse al mattino";
+"demo.1.lines" = "Dott.ssa Brandt#Buongiorno. I Suoi esami del sangue sono nella norma, solo il ferro è un po’ basso.|Io#Devo prendere qualcosa?|Dott.ssa Brandt#Dipende da come si sente. Ultimamente è spesso senza energie?|Io#Sì, soprattutto il pomeriggio. Più o meno dall’estate.|Dott.ssa Brandt#Ha fatto più sport o ha mangiato in modo diverso?|Io#Ho ripreso a correre, due volte a settimana.|Dott.ssa Brandt#Allora tutto torna. Per cominciare consiglierei tre mesi di compresse di ferro.|Io#Non basta l’alimentazione?|Dott.ssa Brandt#Da sola quasi mai. Lenticchie e avena aiutano, ma lentamente.|Io#Bene, ci provo.|Dott.ssa Brandt#Prenda le compresse al mattino, mezz’ora prima di colazione.|Io#Anche nel fine settimana, quando mi alzo più tardi?|Dott.ssa Brandt#Sì, l’orario preciso non conta. Basta avere lo stomaco vuoto.|Io#E se ne dimentico una?|Dott.ssa Brandt#Allora la salti. Mai due insieme.|Io#Devo evitare qualcosa?|Dott.ssa Brandt#Caffè e tè nero riducono l’assorbimento. Aspetti circa un’ora dopo la compressa.|Io#Quindi la compressa, poi la colazione, e il caffè più tardi.|Dott.ssa Brandt#Esatto. Un bicchiere di succo d’arancia aiuta il corpo ad assorbire il ferro.|Io#E quando noterò qualcosa?|Dott.ssa Brandt#Di solito dopo due o tre settimane. Il sangue ha i suoi tempi.|Io#Bene, me lo segno.|Dott.ssa Brandt#Alcuni non le tollerano bene. In quel caso cambiamo prodotto.|Io#E se mi gira la testa?|Dott.ssa Brandt#In caso di capogiri mi chiami subito, non aspetti la prossima volta.|Io#D’accordo.|Dott.ssa Brandt#Fissi alla reception una visita tra tre mesi. Misureremo di nuovo il ferro.|Io#Devo venire a digiuno?|Dott.ssa Brandt#Sì, per favore. Beva solo un bicchiere d’acqua.|Io#E lo sport? Posso continuare a correre?|Dott.ssa Brandt#Certo, ma con calma. Se resta senza fiato, faccia una pausa.|Io#Mi sembra fattibile. Grazie mille.|Dott.ssa Brandt#Prego. Ci vediamo a marzo. Buona guarigione.";
+"demo.1.summary" = "• Esami del sangue nella norma, solo il ferro è un po’ basso\n• Per cominciare tre mesi di compresse di ferro\n• Caffè e tè nero un’ora dopo la compressa\n• In caso di capogiri chiamare subito\nFissare una visita tra tre mesi\nPrendere le compresse al mattino";
 "demo.2.title" = "Riunione di team";
 "demo.2.lines" = "Sig.ra Köhler#Le offerte per il nuovo cliente partono entro venerdì.|Io#Ti occupi tu dei prezzi e io del testo?|Sig.ra Köhler#Sì, e pianifichiamo la consegna per la terza settimana.|Io#Allora ti mando il testo venerdì mattina.";
 "demo.3.title" = "Lezione di diritto del lavoro";
@@ -156,7 +154,7 @@
 "search.play" = "Ascolta da questo punto";
 "me.export.speakersOn" = "con nomi";
 "me.export.speakersOff" = "senza nomi";
-"rec.state.running" = "In registrazione";
+"rec.state.running" = "Sta registrando";
 "rec.state.paused" = "In pausa";
 "rec.state.preparing" = "Preparazione";
 "rec.state.done" = "Fatto";
@@ -240,7 +238,6 @@
 "data.stored.count" = "Orari delle registrazioni degli ultimi 14 giorni (per le conversazioni gratuite della settimana; restano anche dopo l’eliminazione)";
 "data.backup" = "Backup dell’iPhone";
 "data.backup.body" = "Se il backup iCloud del Suo iPhone è attivo, Apple salva anche audio e testo di questa app. Fonotinta non vi ha accesso. Può disattivarlo in Impostazioni, sotto il Suo nome › iCloud › Backup iCloud.";
-"speaker.byHand" = "Fonotinta non riconosce le voci. I nomi li assegna Lei.";
 "transcript.whoSpeaks" = "Chi parla?";
 "transcript.giveNames" = "Assegna i nomi";
 "transcript.previous" = "Ripristina la trascrizione precedente";
@@ -265,8 +262,8 @@
 "plus.cta.trial" = "Prova gratis per %d giorni";
 "plus.fine" = "%@. Si rinnova automaticamente fino alla disdetta, possibile in qualsiasi momento con Apple.";
 "plus.fine.trial" = "Primo addebito il %1$@: %2$@. Si rinnova ogni anno. Può disdire con Apple fino a 24 ore prima.";
-"plus.reminder" = "Le invieremo un promemoria il %@, prima che finiscano i giorni gratuiti.";
-"plus.reminder.ask" = "Se consente le notifiche, Le invieremo un promemoria il %@, prima che finiscano i giorni gratuiti.";
+"plus.reminder" = "Promemoria il %@.";
+"plus.reminder.ask" = "Promemoria il %@ se consente le notifiche.";
 "plus.reminder.body" = "I Suoi giorni gratuiti stanno per finire. Se non fa nulla, inizia l’abbonamento. Può disdire con Apple.";
 "plus.noPrices" = "Al momento non è possibile caricare i prezzi. Controlli la connessione a internet.";
 "plus.pending" = "L’acquisto è in attesa di approvazione. Subito dopo Fonotinta Plus sarà attivo.";
@@ -292,10 +289,6 @@
 "transcript.redo.stopped" = "La trascrizione si è fermata perché è iniziata una registrazione. Il testo attuale resta invariato.";
 "transcript.redo.other" = "È in corso la trascrizione di un’altra conversazione. Attenda che finisca.";
 
-/* Band der Gratis-Tage auf der Bezahlseite */
-"plus.line.free" = "gratis";
-"plus.line.reminder" = "Promemoria %@";
-
 /* Neuer Entwurf (25.12.2026): Streifen in zwei Spuren, Einverständnis-Blatt, Faden */
 "consent.title" = "Sono tutti d’accordo?";
 "consent.go" = "Sì, registra";
@@ -307,8 +300,6 @@
 "q.ask.mic.body" = "Registra la conversazione. L’audio resta su questo iPhone.";
 "q.ask.speech" = "Riconoscimento vocale";
 "q.ask.speech.body" = "Trasforma l’audio in testo. La domanda di Apple dice che i dati vocali possono essere inviati ad Apple. Fonotinta usa solo il riconoscimento sul dispositivo e non invia nulla.";
-"q.sample.marked" = "evidenziato";
-"q.sample.pause" = "pausa";
 "rec.halt.mic.title" = "Il microfono è occupato";
 "rec.halt.mic.body" = "Ad esempio da una chiamata. Poi la registrazione riprende da sola.";
 "rec.halt.mic.retry" = "Tocchi per continuare a registrare.";
@@ -333,17 +324,31 @@
 "summary.todo" = "Da fare";
 "summary.talked" = "Di cosa si è parlato";
 "summary.jump" = "Vai a %@";
-"folders.hint" = "Più lunga è la striscia, più lunga è la conversazione.";
-"folders.last" = "ultima: %@";
-"home.sample" = "Esempio: sopra gli altri, sotto io";
+"folders.hint" = "Sopra parlano gli altri, sotto Lei.";
+"home.sample" = "Esempio: sopra gli altri, sotto Lei";
 "me.total.one" = "da 1 conversazione, solo su questo iPhone";
 "me.total" = "da %d conversazioni, solo su questo iPhone";
 "me.used" = "%@ occupati";
 "me.sent.none" = "Nulla di inviato";
 "me.backup" = "Solo il backup del Suo iPhone, ad esempio iCloud, contiene anche audio e testo.";
 "me.datasheet.open" = "Vedi la scheda dei dati";
-"plus.s.talks" = "Conversazioni illimitate invece di %d a settimana";
-"plus.s.folders" = "Cartelle illimitate, PDF e sottotitoli";
-"plus.s.summary" = "Riepilogo con le cose da fare (con Apple Intelligence, da iOS 26)";
 "plus.noTrial" = "senza giorni gratis";
 "plus.fine.trial.monthly" = "Primo addebito il %1$@: %2$@. Si rinnova ogni mese. Può disdire con Apple fino a 24 ore prima.";
+
+/* Meisterentwurf (25.12.2026): ein Streifen, ein Faden */
+"q.welcome.names" = "Chi parlava lo indica Lei dopo: sopra gli altri, sotto Lei.";
+"q.welcome.local" = "Audio e testo restano su questo iPhone.";
+"home.marked" = "evidenziato";
+"home.unnamed" = "Ancora senza nomi";
+"home.strip.names" = "La striscia mostra tutta la conversazione: sopra %@, sotto Lei.";
+"home.strip.unnamed" = "La striscia mostra tutta la conversazione. Indichi chi parla: gli altri vanno sopra, Lei sotto.";
+"band.who" = "Sopra %@, sotto Lei";
+"band.who.others" = "Sopra %@";
+"plus.title.todo" = "Sapere poi che cosa fare";
+"plus.sample" = "Esempio: visita medica";
+"plus.f.week" = "illimitate invece di %d a settimana";
+"plus.f.count" = "illimitate invece di %d";
+"plus.f.files" = "anche in PDF e sottotitoli";
+"plus.f.summary" = "possibile su questo iPhone";
+"plus.f.needs" = "Richiede Apple Intelligence, da iOS 26";
+"plus.f.noSummary" = "Riepilogo: per ora non su questo iPhone. Richiede Apple Intelligence, da iOS 26.";

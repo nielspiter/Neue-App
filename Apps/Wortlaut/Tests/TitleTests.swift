@@ -90,15 +90,18 @@ final class TitleTests: XCTestCase {
         XCTAssertEqual(own.title, "Anruf bei Oma")
     }
 
-    // MARK: Band der Gratis-Tage
+    // MARK: Hinweis unter dem Kaufknopf
 
-    func testTrialBandNamesTheDayOfTheCharge() {
+    /// Der Tag der ersten Abbuchung, das Jahr und der Betrag stehen in jeder Sprache da.
+    func testFinePrintNamesTheDayOfTheCharge() {
+        let saved = UserDefaults.standard.string(forKey: AppLanguageChoice.storageKey)
+        defer { UserDefaults.standard.set(saved, forKey: AppLanguageChoice.storageKey) }
         let today = Date(timeIntervalSince1970: 1_797_940_800) // 22.12.2026
-        XCTAssertTrue(PlusPlan.shortDay(after: 7, from: today).contains("29"))
         for code in AppLanguageChoice.codes {
-            let path = Bundle.main.path(forResource: code, ofType: "lproj") ?? ""
-            let line = Bundle(path: path)?.localizedString(forKey: "plus.line.reminder", value: nil, table: nil) ?? ""
-            XCTAssertTrue(line.contains("%@"), "\(code): \(line)")
+            UserDefaults.standard.set(code, forKey: AppLanguageChoice.storageKey)
+            let text = PlusPlan.finePrint(isYearly: true, price: "29,99 €", trialDays: 7, today: today)
+            XCTAssertTrue(text.contains("29") && text.contains("2026") && text.contains("29,99 €"), "\(code): \(text)")
+            XCTAssertTrue(T("plus.f.needs").contains("Apple Intelligence") && T("plus.f.noSummary").contains("Apple Intelligence"), code)
         }
     }
 }

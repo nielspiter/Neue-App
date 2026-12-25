@@ -146,14 +146,13 @@ final class ReviewTests: XCTestCase {
         XCTAssertNil(PlusPlan.reminderDay(trialDays: 0))
         let now = Date(timeIntervalSince1970: 1_798_138_800)
         XCTAssertEqual(try XCTUnwrap(PlusPlan.reminderDate(trialDays: 7, from: now)).timeIntervalSince(now), 5 * 86_400)
-        // Satz und Band nennen denselben Kalendertag, zwei Tage vor der Abbuchung.
+        // Satz und Mitteilung nennen denselben Kalendertag, zwei Tage vor der Abbuchung.
         let date = try XCTUnwrap(PlusPlan.reminderDate(trialDays: 7, from: now))
         XCTAssertEqual(date, PlusPlan.chargeDay(after: 5, from: now))
         XCTAssertEqual(Calendar.current.dateComponents([.day], from: date, to: PlusPlan.chargeDay(after: 7, from: now)).day, 2)
         let day = String(Calendar.current.component(.day, from: date))
         for code in AppLanguageChoice.codes {
             use(code)
-            XCTAssertTrue(PlusPlan.shortDay(after: 5, from: now).contains(day), code)
             for promise in [Reminders.Promise.sure, .ifAllowed] {
                 let text = try XCTUnwrap(PlusPlan.reminderText(trialDays: 7, promise: promise, today: now))
                 XCTAssertTrue(text.contains(day), "\(code): \(text)")
@@ -315,16 +314,15 @@ final class ReviewTests: XCTestCase {
             try XCTUnwrap(calendar.date(from: DateComponents(year: year, month: month, day: day, hour: 12)))
         }
         let now = try day(2027, 1, 1)
-        XCTAssertEqual(DayText.title(now, now: now, calendar: calendar), "Heute")
-        XCTAssertEqual(DayText.title(try day(2026, 12, 31), now: now, calendar: calendar), "Gestern")
-        let old = DayText.title(try day(2026, 12, 22), now: now, calendar: calendar)
+        XCTAssertEqual(DayText.row(now, now: now, calendar: calendar), "Heute")
+        XCTAssertEqual(DayText.row(try day(2026, 12, 31), now: now, calendar: calendar), "Gestern")
+        let old = DayText.row(try day(2026, 12, 22), now: now, calendar: calendar)
         XCTAssertTrue(old.contains("22. Dezember") && old.contains("2026"), old)
         XCTAssertTrue(DayText.short(try day(2026, 12, 22), now: now, calendar: calendar).contains("2026"))
-        XCTAssertTrue(DayText.compact(try day(2026, 12, 22), now: now, calendar: calendar).contains("2026"))
-        let same = DayText.title(try day(2026, 12, 22), now: try day(2026, 12, 28), calendar: calendar)
+        let same = DayText.row(try day(2026, 12, 22), now: try day(2026, 12, 28), calendar: calendar)
         XCTAssertFalse(same.contains("2026"), same)
         XCTAssertEqual(same, "Dienstag", "Vor 2 bis 6 Tagen genügt der Wochentag")
-        let week = DayText.title(try day(2026, 12, 21), now: try day(2026, 12, 28), calendar: calendar)
+        let week = DayText.row(try day(2026, 12, 21), now: try day(2026, 12, 28), calendar: calendar)
         XCTAssertTrue(week.contains("21. Dezember"), "Vor 7 Tagen wäre der Wochentag zweideutig: \(week)")
         XCTAssertEqual(DayText.inline(try day(2026, 12, 31), now: now, calendar: calendar), "gestern")
     }

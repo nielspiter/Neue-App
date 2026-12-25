@@ -9,7 +9,6 @@
 "common.more" = "Więcej";
 "common.ok" = "OK";
 "common.save" = "Zapisz";
-"badge.onDevice" = "Tylko na tym iPhonie";
 "conversation.untitled" = "Rozmowa z dnia %@";
 "day.today" = "Dzisiaj";
 "day.yesterday" = "Wczoraj";
@@ -17,7 +16,7 @@
 "home.left" = "Darmowe rozmowy w tym tygodniu: %d";
 "home.left.one" = "W tym tygodniu jeszcze 1 darmowa rozmowa";
 "home.empty.title" = "Brak rozmów";
-"home.empty.body" = "Dotknij mikrofonu na dole. Tekst pojawia się od razu.";
+"home.empty.body" = "Dotknij „Nagrywaj” na dole. Tekst pojawia się od razu.";
 "rec.discard" = "Odrzuć";
 "rec.discard.title" = "Odrzucić nagranie?";
 "rec.discard.confirm" = "Odrzuć i usuń";
@@ -132,8 +131,7 @@
 "data.speech.body" = "Tekst powstaje dzięki rozpoznawaniu mowy Apple w trybie „tylko na urządzeniu”. Jeśli język nie jest do tego pobrany, Fonotinta nie zapisuje tekstu, zamiast wysyłać dźwięk do internetu.";
 "data.share" = "Udostępnianie";
 "data.share.body" = "Plik trafia tam, dokąd go wyślesz, tylko wtedy, gdy sam dotkniesz „Udostępnij”.";
-"q.welcome.title" = "Rozmowy zapisane automatycznie";
-"q.welcome.sub" = "Fonotinta nagrywa i zapisuje tekst, tylko na tym iPhonie.";
+"q.welcome.title" = "Ty mówisz. iPhone zapisuje.";
 "q.use.title" = "Do czego chcesz używać Fonotinta?";
 "q.use.health" = "Wizyty u lekarza";
 "q.use.school" = "Szkoła i studia";
@@ -141,8 +139,8 @@
 "q.use.other" = "Coś innego";
 "q.finish" = "Rozpocznij pierwsze nagranie";
 "demo.1.title" = "Wizyta u dr Brandt";
-"demo.1.lines" = "Dr Brandt#Dzień dobry. Wyniki badania krwi są w zasadzie w normie, tylko żelazo jest nieco za niskie.|Ja#Czy muszę coś brać, czy wystarczy dieta?|Dr Brandt#Na początek zalecam trzy miesiące tabletek z żelazem, a potem ponowny pomiar.|Dr Brandt#Proszę brać tabletki rano, pół godziny przed śniadaniem.|Ja#W weekend też, kiedy wstaję później?|Dr Brandt#Tak, dokładna godzina nie ma znaczenia.|Dr Brandt#Czy ostatnio było więcej sportu albo inna dieta?|Ja#Czy powinienem w tym czasie czegoś unikać?|Dr Brandt#Kawa i czarna herbata utrudniają wchłanianie. Proszę odczekać z nimi około godziny po tabletce.|Ja#Czyli najpierw tabletka, pół godziny później śniadanie, a kawa przed południem.|Dr Brandt#Dokładnie. Szklanka soku pomarańczowego dobrze zrobi, witamina C pomaga we wchłanianiu.|Ja#A kiedy coś poczuję?|Dr Brandt#Zwykle po dwóch, trzech tygodniach.|Ja#Dobrze, zanotuję.|Dr Brandt#Jeśli wypije pan kawę przed południem, wszystko dobrze się połączy.|Ja#A jeśli zakręci mi się w głowie?|Dr Brandt#Wtedy proszę do mnie zadzwonić. Najpóźniej za trzy miesiące widzimy się ponownie.|Dr Brandt#Przepraszam. Na czym skończyliśmy?|Ja#Na wizycie za trzy miesiące.|Dr Brandt#Zgadza się. Proszę przyjść na czczo.";
-"demo.1.summary" = "• Wyniki krwi w normie, tylko żelazo jest nieco za niskie\n• Trzy miesiące tabletek z żelazem\n• Kawa i czarna herbata dopiero godzinę po tabletce\n• Zadzwonić przy zawrotach głowy\nUmówić wizytę za trzy miesiące\nBrać tabletki rano";
+"demo.1.lines" = "Dr Brandt#Dzień dobry. Wyniki badania krwi są w normie, tylko żelazo jest nieco za niskie.|Ja#Czy muszę coś na to brać?|Dr Brandt#To zależy od samopoczucia. Czy ostatnio często brakuje Panu energii?|Ja#Tak, głównie po południu. Mniej więcej od lata.|Dr Brandt#Czy było więcej sportu albo inne jedzenie?|Ja#Znowu biegam, dwa razy w tygodniu.|Dr Brandt#To wszystko wyjaśnia. Na początek zalecam trzy miesiące tabletek z żelazem.|Ja#Czy nie wystarczy zmiana diety?|Dr Brandt#Zwykle nie. Soczewica i owsianka pomagają, ale powoli.|Ja#Dobrze, spróbuję.|Dr Brandt#Proszę brać tabletki rano, pół godziny przed śniadaniem.|Ja#W weekend też, kiedy wstaję później?|Dr Brandt#Tak, dokładna pora nie ma znaczenia. Ważne, żeby żołądek był pusty.|Ja#A jeśli o jednej zapomnę?|Dr Brandt#Wtedy proszę ją pominąć. Nigdy dwie naraz.|Ja#Czy mam czegoś unikać?|Dr Brandt#Kawa i czarna herbata hamują wchłanianie. Proszę odczekać godzinę po tabletce.|Ja#Czyli najpierw tabletka, potem śniadanie, a kawa później.|Dr Brandt#Właśnie. Szklanka soku pomarańczowego pomaga wchłonąć żelazo.|Ja#A kiedy poczuję różnicę?|Dr Brandt#Zwykle po dwóch, trzech tygodniach. Krew potrzebuje czasu.|Ja#Dobrze, zapiszę to sobie.|Dr Brandt#Niektórzy źle je znoszą. Wtedy zmieniamy preparat.|Ja#A jeśli zakręci mi się w głowie?|Dr Brandt#Przy zawrotach głowy proszę od razu zadzwonić, nie czekać do następnego razu.|Ja#Dobrze.|Dr Brandt#Proszę umówić w recepcji wizytę za trzy miesiące. Wtedy znowu zmierzymy żelazo.|Ja#Czy mam przyjść na czczo?|Dr Brandt#Tak, poproszę. Można wypić tylko szklankę wody.|Ja#A sport? Mogę dalej biegać?|Dr Brandt#Oczywiście, ale spokojnie. Przy zadyszce proszę zrobić przerwę.|Ja#Brzmi rozsądnie. Bardzo dziękuję.|Dr Brandt#Proszę. Do zobaczenia w marcu. Dużo zdrowia.";
+"demo.1.summary" = "• Wyniki badania krwi w normie, tylko żelazo jest nieco za niskie\n• Na początek trzy miesiące tabletek z żelazem\n• Kawa i czarna herbata dopiero godzinę po tabletce\n• Przy zawrotach głowy od razu zadzwonić\nUmówić wizytę za trzy miesiące\nBrać tabletki rano";
 "demo.2.title" = "Spotkanie zespołu";
 "demo.2.lines" = "Pani Köhler#Oferty dla nowego klienta wyślemy do piątku.|Ja#Zajmiesz się cenami, a ja tekstem?|Pani Köhler#Tak, a dostawę planujemy na trzeci tydzień.|Ja#To wyślę ci tekst w piątek rano.";
 "demo.3.title" = "Wykład z prawa pracy";
@@ -156,7 +154,7 @@
 "search.play" = "Odsłuchaj od tego miejsca";
 "me.export.speakersOn" = "z imionami";
 "me.export.speakersOff" = "bez imion";
-"rec.state.running" = "Nagrywanie";
+"rec.state.running" = "Nagrywa";
 "rec.state.paused" = "Wstrzymano";
 "rec.state.preparing" = "Przygotowanie";
 "rec.state.done" = "Gotowe";
@@ -240,7 +238,6 @@
 "data.stored.count" = "Godziny nagrań z ostatnich 14 dni (do liczenia darmowych rozmów; pozostają także po usunięciu)";
 "data.backup" = "Kopia zapasowa iPhone’a";
 "data.backup.body" = "Jeśli na iPhonie włączona jest kopia zapasowa iCloud, Apple zapisuje w niej także dźwięk i tekst tej aplikacji. Fonotinta nie ma do niej dostępu. Możesz ją wyłączyć w Ustawieniach pod swoim nazwiskiem › iCloud › Backup w iCloud.";
-"speaker.byHand" = "Fonotinta nie rozpoznaje głosów. Imiona przypisujesz samodzielnie.";
 "transcript.whoSpeaks" = "Kto mówi?";
 "transcript.giveNames" = "Dodaj imiona";
 "transcript.previous" = "Przywróć poprzedni tekst";
@@ -265,8 +262,8 @@
 "plus.cta.trial" = "Wypróbuj %d dni za darmo";
 "plus.fine" = "%@. Odnawia się automatycznie, dopóki nie zrezygnujesz. Zrezygnować można w każdej chwili w Apple.";
 "plus.fine.trial" = "Pierwsze obciążenie %1$@: %2$@. Odnawia się co rok. Zrezygnować można w Apple do 24 godzin wcześniej.";
-"plus.reminder" = "Przypomnimy %@, zanim skończą się darmowe dni.";
-"plus.reminder.ask" = "Jeśli zezwolisz na powiadomienia, przypomnimy %@, zanim skończą się darmowe dni.";
+"plus.reminder" = "Przypomnienie %@.";
+"plus.reminder.ask" = "Przypomnienie %@, jeśli zezwolisz na powiadomienia.";
 "plus.reminder.body" = "Darmowe dni wkrótce się skończą. Jeśli nic nie zrobisz, zacznie się subskrypcja. Możesz zrezygnować w Apple.";
 "plus.noPrices" = "Nie można teraz wczytać cen. Sprawdź połączenie z internetem.";
 "plus.pending" = "Zakup czeka na zatwierdzenie. Zaraz potem Fonotinta Plus będzie aktywna.";
@@ -292,10 +289,6 @@
 "transcript.redo.stopped" = "Przepisywanie zatrzymano, bo zaczęło się nagranie. Obecny tekst zostaje bez zmian.";
 "transcript.redo.other" = "Trwa przepisywanie innej rozmowy. Poczekaj, aż się skończy.";
 
-/* Band der Gratis-Tage auf der Bezahlseite */
-"plus.line.free" = "za darmo";
-"plus.line.reminder" = "Przypomnienie %@";
-
 /* Neuer Entwurf (25.12.2026): Streifen in zwei Spuren, Einverständnis-Blatt, Faden */
 "consent.title" = "Czy wszyscy się zgadzają?";
 "consent.go" = "Tak, nagrywaj";
@@ -307,8 +300,6 @@
 "q.ask.mic.body" = "Nagrywa rozmowę. Dźwięk zostaje na tym iPhonie.";
 "q.ask.speech" = "Rozpoznawanie mowy";
 "q.ask.speech.body" = "Zamienia dźwięk w tekst. W pytaniu Apple jest mowa o tym, że dane głosowe mogą trafić do Apple. Fonotinta korzysta tylko z rozpoznawania na urządzeniu i niczego nie wysyła.";
-"q.sample.marked" = "oznaczone";
-"q.sample.pause" = "pauza";
 "rec.halt.mic.title" = "Mikrofon jest zajęty";
 "rec.halt.mic.body" = "Na przykład przez połączenie. Potem nagrywanie ruszy samo.";
 "rec.halt.mic.retry" = "Stuknij, aby nagrywać dalej.";
@@ -333,17 +324,31 @@
 "summary.todo" = "Do zrobienia";
 "summary.talked" = "Omówione";
 "summary.jump" = "Przejdź do %@";
-"folders.hint" = "Im dłuższy pasek, tym dłuższa rozmowa.";
-"folders.last" = "ostatnia: %@";
-"home.sample" = "Przykład: na górze inni, na dole ja";
+"folders.hint" = "Na górze mówią inni, na dole Ty.";
+"home.sample" = "Przykład: na górze inni, na dole Ty";
 "me.total.one" = "z 1 rozmowy, tylko na tym iPhonie";
 "me.total" = "rozmowy: %d, tylko na tym iPhonie";
 "me.used" = "Zajęte: %@";
 "me.sent.none" = "Nic nie wysłano";
 "me.backup" = "Tylko kopia zapasowa iPhone’a, na przykład iCloud, zawiera też dźwięk i tekst.";
 "me.datasheet.open" = "Zobacz kartę danych";
-"plus.s.talks" = "Rozmowy bez limitu zamiast %d tygodniowo";
-"plus.s.folders" = "Foldery bez limitu, PDF i napisy";
-"plus.s.summary" = "Podsumowanie z zadaniami (z Apple Intelligence, od iOS 26)";
 "plus.noTrial" = "bez darmowych dni";
 "plus.fine.trial.monthly" = "Pierwsze obciążenie %1$@: %2$@. Odnawia się co miesiąc. Zrezygnować można w Apple do 24 godzin wcześniej.";
+
+/* Meisterentwurf (25.12.2026): ein Streifen, ein Faden */
+"q.welcome.names" = "Kto mówił, wpisujesz potem samodzielnie: na górze inni, na dole Ty.";
+"q.welcome.local" = "Dźwięk i tekst zostają na tym iPhonie.";
+"home.marked" = "oznaczone";
+"home.unnamed" = "Jeszcze bez imion";
+"home.strip.names" = "Pasek pokazuje całą rozmowę: na górze %@, na dole Ty.";
+"home.strip.unnamed" = "Pasek pokazuje całą rozmowę. Wpisz, kto mówi, a inni znajdą się na górze, Ty na dole.";
+"band.who" = "Na górze %@, na dole Ty";
+"band.who.others" = "Na górze %@";
+"plus.title.todo" = "Wiedzieć potem, co zrobić";
+"plus.sample" = "Przykład: wizyta u lekarza";
+"plus.f.week" = "bez limitu zamiast %d tygodniowo";
+"plus.f.count" = "bez limitu zamiast %d";
+"plus.f.files" = "także jako PDF i napisy";
+"plus.f.summary" = "działa na tym iPhonie";
+"plus.f.needs" = "Wymaga Apple Intelligence, od iOS 26";
+"plus.f.noSummary" = "Podsumowanie: obecnie nie na tym iPhonie. Wymaga Apple Intelligence, od iOS 26.";

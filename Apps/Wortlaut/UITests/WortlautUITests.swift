@@ -49,7 +49,7 @@ final class WortlautUITests: XCTestCase {
         launch(["-qaRecord", "YES", "-qaMic", "tone", "-qaSpeech", "denied"])
         XCTAssertTrue(text(containing: "Die Spracherkennung ist nicht erlaubt").waitForExistence(timeout: 20))
         XCTAssertTrue(app.buttons["rec.openSettings"].exists)
-        XCTAssertTrue(app.descendants(matching: .any)["Läuft"].firstMatch.exists, "Die Aufnahme läuft")
+        XCTAssertTrue(app.descendants(matching: .any)["Nimmt auf"].firstMatch.exists, "Die Aufnahme läuft")
     }
 
     func testRedoMenuOffersTheLanguage() {

@@ -66,10 +66,11 @@ struct SpeechPackButton: View {
                     if pack.state == .loading { ProgressView() }
                     Text(pack.state == .loading ? T("me.language.loading") : T("me.language.load"))
                         .fontWeight(.semibold)
+                        .underline(pack.state != .loading)
                         .multilineTextAlignment(.leading)
                 }
-                .foregroundStyle(P.brick)
-                .frame(minHeight: 36)
+                .foregroundStyle(P.ink)
+                .frame(minHeight: 44)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)

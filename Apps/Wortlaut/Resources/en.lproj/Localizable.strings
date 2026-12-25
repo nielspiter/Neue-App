@@ -9,7 +9,6 @@
 "common.more" = "More";
 "common.ok" = "OK";
 "common.save" = "Save";
-"badge.onDevice" = "Only on this iPhone";
 "conversation.untitled" = "Conversation on %@";
 "day.today" = "Today";
 "day.yesterday" = "Yesterday";
@@ -17,7 +16,7 @@
 "home.left" = "%d free conversations left this week";
 "home.left.one" = "1 free conversation left this week";
 "home.empty.title" = "No conversations yet";
-"home.empty.body" = "Tap the microphone below. The transcript appears as you talk.";
+"home.empty.body" = "Tap “Record” below. The transcript appears as you talk.";
 "rec.discard" = "Discard";
 "rec.discard.title" = "Discard recording?";
 "rec.discard.confirm" = "Discard and delete";
@@ -132,8 +131,7 @@
 "data.speech.body" = "Transcription uses Apple’s speech recognition in on-device-only mode. If a language isn’t available offline, Fonotinta doesn’t transcribe rather than send audio online.";
 "data.share" = "Sharing";
 "data.share.body" = "A file only goes where you send it when you tap “Share” yourself.";
-"q.welcome.title" = "Let your iPhone take notes";
-"q.welcome.sub" = "Fonotinta records and transcribes, only on this iPhone.";
+"q.welcome.title" = "You talk. Your iPhone writes it down.";
 "q.use.title" = "What will you use Fonotinta for?";
 "q.use.health" = "Doctor’s visits";
 "q.use.school" = "School and studies";
@@ -141,8 +139,8 @@
 "q.use.other" = "Something else";
 "q.finish" = "Start first recording";
 "demo.1.title" = "Dr. Brandt appointment";
-"demo.1.lines" = "Dr. Brandt#Good morning. Your blood results look fine, only your iron is a little low.|Me#Do I need to take something, or is diet enough?|Dr. Brandt#I’d suggest three months of iron tablets first, then we measure again.|Dr. Brandt#Please take the tablets in the morning, half an hour before breakfast.|Me#At weekends too, when I get up later?|Dr. Brandt#Yes, the exact time doesn’t matter.|Dr. Brandt#Have you been doing more sport lately, or eating differently?|Me#Is there anything I should avoid during that time?|Dr. Brandt#Coffee and black tea reduce absorption. Wait about an hour after the tablet before having any.|Me#So the tablet first, breakfast half an hour later and coffee mid-morning.|Dr. Brandt#Exactly. A glass of orange juice with it is good, vitamin C helps the body absorb it.|Me#And when will I notice a difference?|Dr. Brandt#Usually after two to three weeks.|Me#Good, I’ll make a note of that.|Dr. Brandt#If you have your coffee mid-morning, that fits together well.|Me#And if I feel dizzy?|Dr. Brandt#Then please call me. We’ll see each other again in three months at the latest.|Dr. Brandt#Sorry about that. Where were we?|Me#At the appointment in three months.|Dr. Brandt#Right. Please come without having eaten.";
-"demo.1.summary" = "• Blood results fine, only the iron is a little low\n• Three months of iron tablets\n• Coffee and black tea only an hour after the tablet\n• Call if dizzy\nBook the appointment in three months\nPlan the tablets for the morning";
+"demo.1.lines" = "Dr. Brandt#Good morning. Your blood results look fine, only your iron is a little low.|Me#Do I need to take something for that?|Dr. Brandt#That depends on how you feel. Have you been tired a lot lately?|Me#Yes, mostly in the afternoons. Since about the summer.|Dr. Brandt#Have you been doing more sport or eating differently?|Me#I’ve started running again, twice a week.|Dr. Brandt#Then it all fits. I’d suggest three months of iron tablets to begin with.|Me#Isn’t a change of diet enough?|Dr. Brandt#Usually not on its own. Lentils and oats help, but slowly.|Me#All right, I’ll give it a try.|Dr. Brandt#Take the tablets in the morning, half an hour before breakfast.|Me#At weekends too, when I get up later?|Dr. Brandt#Yes, the exact time isn’t important. Your stomach should just be empty.|Me#And if I forget one?|Dr. Brandt#Then leave it out. Never take two at once.|Me#Is there anything I should avoid?|Dr. Brandt#Coffee and black tea slow the absorption. Wait about an hour after the tablet.|Me#So the tablet first, then breakfast, and coffee later on.|Dr. Brandt#Exactly. A glass of orange juice with it helps your body absorb the iron.|Me#And when will I notice a difference?|Dr. Brandt#Usually after two to three weeks. Blood takes its time.|Me#Good, I’ll make a note of that.|Dr. Brandt#Some people don’t tolerate them well. Then we switch to something else.|Me#And what if I feel dizzy?|Dr. Brandt#Then please call me straight away, don’t wait for the next visit.|Me#I will.|Dr. Brandt#Please book an appointment at the front desk in three months. Then we’ll measure your iron again.|Me#Do I have to fast for that?|Dr. Brandt#Yes, please. Just drink a glass of water.|Me#And sport? Can I keep running?|Dr. Brandt#Definitely, but take it easy. If you get out of breath quickly, take a break.|Me#That sounds doable. Thank you.|Dr. Brandt#You’re welcome. See you in March, then. Get well soon.";
+"demo.1.summary" = "• Blood results fine, only the iron is a little low\n• Three months of iron tablets to begin with\n• Coffee and tea only an hour after the tablet\n• If I feel dizzy, call straight away\nBook an appointment in three months\nTake the tablets in the morning";
 "demo.2.title" = "Team meeting";
 "demo.2.lines" = "Ms Köhler#The quotes for the new client go out by Friday.|Me#Can you do the prices while I write the text?|Ms Köhler#Yes, and we plan delivery for week three.|Me#Then I’ll send you the text early on Friday.";
 "demo.3.title" = "Employment law lecture";
@@ -240,7 +238,6 @@
 "data.stored.count" = "Times of recordings from the last 14 days (for the weekly free conversations; kept even after deleting)";
 "data.backup" = "iPhone backup";
 "data.backup.body" = "If iCloud Backup is on for your iPhone, Apple also backs up this app’s audio and text. Fonotinta has no access to it. You can turn this off in iPhone Settings under your name › iCloud › iCloud Backup.";
-"speaker.byHand" = "Fonotinta doesn’t recognise voices by itself. You assign the names.";
 "transcript.whoSpeaks" = "Who is speaking?";
 "transcript.giveNames" = "Add names";
 "transcript.previous" = "Bring back previous transcript";
@@ -265,8 +262,8 @@
 "plus.cta.trial" = "Try free for %d days";
 "plus.fine" = "%@. Renews automatically until you cancel. Cancel anytime with Apple.";
 "plus.fine.trial" = "First charge on %1$@: %2$@. Renews yearly. Cancel with Apple up to 24 hours before.";
-"plus.reminder" = "We’ll send a reminder on %@, before the free days end.";
-"plus.reminder.ask" = "If you allow notifications, we’ll remind you on %@, before the free days end.";
+"plus.reminder" = "Reminder on %@.";
+"plus.reminder.ask" = "Reminder on %@ if you allow notifications.";
 "plus.reminder.body" = "Your free days end soon. If you do nothing, the subscription starts. You can cancel with Apple.";
 "plus.noPrices" = "Prices can’t be loaded right now. Please check your internet connection.";
 "plus.pending" = "The purchase is waiting for approval. Fonotinta Plus is active right after that.";
@@ -292,10 +289,6 @@
 "transcript.redo.stopped" = "Transcribing stopped because a recording started. The current transcript is unchanged.";
 "transcript.redo.other" = "Another conversation is being transcribed. Please wait until it is done.";
 
-/* Band der Gratis-Tage auf der Bezahlseite */
-"plus.line.free" = "free";
-"plus.line.reminder" = "Reminder %@";
-
 /* Neuer Entwurf (25.12.2026): Streifen in zwei Spuren, Einverständnis-Blatt, Faden */
 "consent.title" = "Is everyone okay with it?";
 "consent.go" = "Yes, record";
@@ -307,8 +300,6 @@
 "q.ask.mic.body" = "Records the conversation. The audio stays on this iPhone.";
 "q.ask.speech" = "Speech recognition";
 "q.ask.speech.body" = "Turns audio into text. Apple’s question says that speech data may be sent to Apple. Fonotinta only uses recognition on the device and sends nothing.";
-"q.sample.marked" = "marked";
-"q.sample.pause" = "pause";
 "rec.halt.mic.title" = "The microphone is in use";
 "rec.halt.mic.body" = "For example by a call. Recording then continues by itself.";
 "rec.halt.mic.retry" = "Tap to keep recording.";
@@ -333,17 +324,31 @@
 "summary.todo" = "To do";
 "summary.talked" = "Discussed";
 "summary.jump" = "Go to %@";
-"folders.hint" = "The longer the strip, the longer the conversation.";
-"folders.last" = "latest: %@";
-"home.sample" = "Example: others on top, me below";
+"folders.hint" = "Others speak on top, you below.";
+"home.sample" = "Example: others on top, you below";
 "me.total.one" = "from 1 conversation, only on this iPhone";
 "me.total" = "from %d conversations, only on this iPhone";
 "me.used" = "%@ used";
 "me.sent.none" = "Nothing sent";
 "me.backup" = "Only your own iPhone backup, such as iCloud, includes audio and text.";
 "me.datasheet.open" = "View data sheet";
-"plus.s.talks" = "Unlimited conversations, not %d a week";
-"plus.s.folders" = "Unlimited folders, PDF and subtitles";
-"plus.s.summary" = "Summary with to-dos (with Apple Intelligence, iOS 26 or later)";
 "plus.noTrial" = "no free days";
 "plus.fine.trial.monthly" = "First charge on %1$@: %2$@. Renews monthly. Cancel with Apple up to 24 hours before.";
+
+/* Meisterentwurf (25.12.2026): ein Streifen, ein Faden */
+"q.welcome.names" = "You add who was speaking afterwards: others on top, you below.";
+"q.welcome.local" = "Audio and text stay on this iPhone.";
+"home.marked" = "marked";
+"home.unnamed" = "No names yet";
+"home.strip.names" = "The strip shows the whole conversation: %@ on top, you below.";
+"home.strip.unnamed" = "The strip shows the whole conversation. Once you add who is speaking, the others are on top and you are below.";
+"band.who" = "%@ on top, you below";
+"band.who.others" = "%@ on top";
+"plus.title.todo" = "Know what to do next";
+"plus.sample" = "Example: doctor’s visit";
+"plus.f.week" = "unlimited, not %d a week";
+"plus.f.count" = "unlimited, not %d";
+"plus.f.files" = "also as PDF and subtitles";
+"plus.f.summary" = "works on this iPhone";
+"plus.f.needs" = "Needs Apple Intelligence, iOS 26 or later";
+"plus.f.noSummary" = "Summary: not on this iPhone at the moment. It needs Apple Intelligence, iOS 26 or later.";

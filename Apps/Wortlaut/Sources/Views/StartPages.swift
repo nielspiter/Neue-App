@@ -36,7 +36,7 @@ struct QuestionsOnThread: View {
     private typealias P = AppRecipe.Palette
 
     private static let band = Band(spans: [Band.Span(start: 0, end: 5, voice: .unknown), Band.Span(start: 5, end: 13, voice: .unknown),
-                                           Band.Span(start: 14, end: 23, voice: .unknown)], marks: [], duration: 60)
+                                           Band.Span(start: 14, end: 23, voice: .unknown)], marks: [], duration: 23)
 
     var body: some View {
         VStack(alignment: .leading, spacing: 26) {
@@ -44,9 +44,9 @@ struct QuestionsOnThread: View {
             if questions.speech { question(T("q.ask.speech"), T("q.ask.speech.body")) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.top, 84)
-        .padding(.leading, 22)
-        .background { RecordingTrack(band: Self.band, elapsed: 23, span: 60) }
+        .padding(.top, RecordingTrack.height + 10)
+        .padding(.leading, ThreadPath.indent)
+        .background { RecordingTrack(band: Self.band, elapsed: 23, window: 25) }
     }
 
     private func question(_ title: String, _ text: String) -> some View {
@@ -98,13 +98,13 @@ struct QuestionsPage: View {
     }
 }
 
-/// Große Überschrift auf Einstieg und Bezahlseite (36/42).
+/// Große Überschrift auf Einstieg und Bezahlseite (34/42).
 struct PageTitle: View {
     let text: String
 
     var body: some View {
         Text(text)
-            .font(AppRecipe.Typo.gantari(36, .semibold, relativeTo: .largeTitle))
+            .font(AppRecipe.Typo.gantari(34, .semibold, relativeTo: .largeTitle))
             .foregroundStyle(AppRecipe.Palette.ink)
             .fixedSize(horizontal: false, vertical: true)
             // Schon in der Grundgröße groß: So bleibt auch „automaticamente“ in einer Zeile, und der Titel ist größer als der Text.

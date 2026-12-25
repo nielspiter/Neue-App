@@ -24,11 +24,10 @@ enum DayText {
         date.formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: AppLanguageChoice.locale))
     }
 
-    /// „Heute“, „Gestern“, „Montag“ (letzte 6 Tage), „Dienstag, 22. Dezember“ oder „Montag, 22. Dezember 2025“.
-    static func title(_ day: Date, now: Date, calendar: Calendar = .current) -> String {
+    /// In der Liste der Gespräche: „Heute“, „Gestern“, „Montag“, „10. Dezember“ oder „22. Dezember 2025“.
+    static func row(_ day: Date, now: Date, calendar: Calendar = .current) -> String {
         if let near = near(day, now: now, calendar: calendar) ?? weekday(day, now: now, calendar: calendar) { return near }
-        let style = Date.FormatStyle(locale: AppLanguageChoice.locale, calendar: calendar, timeZone: calendar.timeZone)
-            .weekday(.wide).day().month(.wide)
+        let style = Date.FormatStyle(locale: AppLanguageChoice.locale, calendar: calendar, timeZone: calendar.timeZone).day().month(.wide)
         return day.formatted(isThisYear(day, now, calendar) ? style : style.year())
     }
 
@@ -37,13 +36,6 @@ enum DayText {
         if let near = near(day, now: now, calendar: calendar) { return near }
         let style = Date.FormatStyle(locale: AppLanguageChoice.locale, calendar: calendar, timeZone: calendar.timeZone)
             .day().month(.abbreviated)
-        return day.formatted(isThisYear(day, now, calendar) ? style : style.year())
-    }
-
-    /// Für die Zeile unter dem Titel: „Mo 14.12.“ oder „Mo 14.12.2025“.
-    static func compact(_ day: Date, now: Date, calendar: Calendar = .current) -> String {
-        let style = Date.FormatStyle(locale: AppLanguageChoice.locale, calendar: calendar, timeZone: calendar.timeZone)
-            .weekday(.abbreviated).day().month(.twoDigits)
         return day.formatted(isThisYear(day, now, calendar) ? style : style.year())
     }
 

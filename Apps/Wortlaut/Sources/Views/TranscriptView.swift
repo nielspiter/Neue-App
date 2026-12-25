@@ -2,9 +2,9 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Abschrift: Titel, Angaben und Reiter, unten fest der Abspieler mit dem Gesprächsstreifen. Beim Blättern rückt der Titel in
-/// die Navigationszeile und der Zeiger wandert mit; ein Tipp in den Streifen springt an die Stelle. Über jedem Absatz stehen Name und Zeit;
-/// die senkrechte Linie trägt die Farbe der Stimme wie im Streifen.
+/// Abschrift: Titel, wer oben und unten spricht, Reiter und darunter fest der Streifen. Der Ring steht an der gehörten Stelle, der
+/// Faden führt zu ihrem Absatz, der groß gesetzt ist. Beim Abspielen rückt der nächste Absatz an seinen Platz; wer selbst blättert,
+/// wird nicht zurückgeholt. Ein Tipp in den Streifen springt an die Stelle.
 struct TranscriptView: View {
     @Bindable var conversation: Conversation
     var startAt: Double?
@@ -41,14 +41,18 @@ struct TranscriptView: View {
     @State private var summaryJump: Double?
     /// Der große Titel ist weggeblättert.
     @State private var isTitleAway = false
-    @Environment(\.dynamicTypeSize) private var typeSize
+    /// Der große Absatz am Faden.
+    @State private var focusID: UUID?
+    /// Der Text folgt dem Ton, bis jemand selbst blättert.
+    @State private var isFollowing = true
+    /// Der große Absatz steht wirklich direkt unter dem Streifen, also darf der Faden zu ihm laufen.
+    @State private var isAttached = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     enum Tab: Hashable { case text, summary, marked }
     private typealias P = AppRecipe.Palette
     private static let space = "transcript"
     private static let titleID = "transcript.title"
-    /// Unterhalb dieser Höhe beginnt der gelesene Text (die Reiter stehen darüber fest).
-    private static let readingLine: CGFloat = 100
 
     /// Läuft gerade etwas Längeres? `share` = Fortschritt 0…1.
     struct Work {
@@ -76,20 +80,23 @@ struct TranscriptView: View {
                             }
                         }
                         .padding(.horizontal, AppRecipe.margin)
-                        .padding(.top, 6)
-                        .padding(.bottom, 24)
+                        // Auch der letzte Absatz soll bis unter den Streifen rücken können.
+                        .padding(.bottom, tab == .text && !segments.isEmpty ? 380 : 24)
                     } header: {
-                        tabBar
+                        head(proxy)
                     }
                 }
                 .background(GeometryReader { geo in
                     Color.clear.preference(key: ParagraphFrames.self,
-                                           value: ParagraphFrames.Value(offset: geo.frame(in: .named(Self.space)).minY, frames: []))
+                                           value: ParagraphFrames.Value(offset: geo.frame(in: .named(Self.space)).minY, head: 0, frames: []))
                 })
                 .onPreferenceChange(ParagraphFrames.self) { value in follow(value) }
             }
             .coordinateSpace(name: Self.space)
             .background(HeightReader { scroll.viewHeight = $0 })
+            .background(FocusWatcher(player: player, segments: segments) { _ in
+                if isFollowing { show(player.currentTime, proxy) }
+            })
             .safeAreaInset(edge: .bottom, spacing: 0) { playerCard(proxy) }
             // Deckt den Bereich unter Uhr und Navigation ab, sonst scheint der Text dort beim Blättern durch.
             .overlay(alignment: .top) { Color.clear.frame(height: 1).background(P.paper, ignoresSafeAreaEdges: .top) }
@@ -113,6 +120,7 @@ struct TranscriptView: View {
                 summaryJump = nil
                 jump(to: target, proxy)
             }
+            .onChange(of: tab) { _, tab in if tab == .text { followAgain(proxy) } }
             .onChange(of: conversation.segmentsData) { _, _ in reload() }
             .onChange(of: conversation.gapsData) { _, _ in reload() }
         }
@@ -162,9 +170,9 @@ struct TranscriptView: View {
 
     // MARK: Teile
 
-    /// Großer Titel (Tipp benennt um) und „Heute · 08:10 · 19 Min. · Gesundheit“.
+    /// Großer Titel (Tipp benennt um) und wer im Streifen oben und unten liegt. Tag, Dauer und Ordner stehen im Menü.
     private var titleBlock: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 2) {
             Text(conversation.title)
                 .font(AppRecipe.Typo.gantari(28, .semibold, relativeTo: .title))
                 .foregroundStyle(P.ink)
@@ -174,52 +182,47 @@ struct TranscriptView: View {
                 .onTapGesture { newTitle = conversation.title; renaming = true }
                 .accessibilityAddTraits(.isButton)
                 .accessibilityHint(T("transcript.rename"))
-            Text(metaLine)
-                .font(.subheadline)
-                .monospacedDigit()
-                .foregroundStyle(P.muted)
-                .fixedSize(horizontal: false, vertical: true)
-                .quietText()
-                .accessibilityLabel(metaParts.joined(separator: ", "))
-            // Sagt, welche Farbe im Streifen und an den Absätzen zu wem gehört.
-            if hasNames, !typeSize.isAccessibilitySize { BandLegend(people: Band.people(in: segments)).padding(.top, 4) }
+            if hasThirdVoice {
+                // Zwei Farben oben: Dann steht an jeder, wem sie gehört.
+                BandLegend(people: Band.people(in: segments)).padding(.top, 2)
+            } else if let who = BandWho.text(Band.people(in: segments)) {
+                Text(who).font(.subheadline).foregroundStyle(P.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .quietText()
+            } else if !segments.isEmpty {
+                whoSpeaks.quietText()
+            }
         }
         .padding(.top, 4)
     }
 
-    /// Bei sehr großer Schrift nur Tag und Dauer, sonst füllten die Angaben den halben Bildschirm.
+    private var hasThirdVoice: Bool { Band.people(in: segments).contains { $0.voice == .third } }
+
+    /// Tag, Uhrzeit, Dauer und Ordner, als Kopf des Menüs.
     private var metaLine: String {
-        let parts = metaParts
-        return MetaText.joined(typeSize.isAccessibilitySize ? [parts[0], parts[2]] : parts, typeSize: typeSize)
-    }
-
-    /// Tag, Uhrzeit, Dauer und Ordner.
-    private var metaParts: [String] {
         let date = conversation.createdAt
-        var parts = [DayText.near(date, now: now) ?? DayText.compact(date, now: now), DayText.time(date), DurationText.full(conversation.duration)]
+        var parts = [DayText.row(date, now: now), DayText.time(date), DurationText.full(conversation.duration)]
         if let folder = conversation.folder { parts.append(folder.name) }
-        return parts
+        return parts.joined(separator: ", ")
     }
 
-    /// Steht unten fest auf deckendem Grund mit klarer Oberkante. Der Streifen ist so breit wie auf der Startseite.
+    /// Steht unten fest auf deckendem Grund mit klarer Oberkante: beide Zeiten und die Tasten.
     private func playerCard(_ proxy: ScrollViewProxy) -> some View {
-        PlayerBand(player: player, band: BandCache.band(for: conversation), spots: summaryTimes, note: playerNote) { jump(to: $0, proxy) }
+        PlayerBand(player: player, duration: BandCache.band(for: conversation).duration, note: playerNote,
+                   isMarked: { time in Self.paragraph(at: time, in: segments)?.marked == true },
+                   canMark: !segments.isEmpty,
+                   onMark: { if let segment = Self.paragraph(at: player.currentTime, in: segments) { toggleMark(segment) } },
+                   onMove: { followAgain(proxy) })
             .padding(.horizontal, AppRecipe.margin)
-            .padding(.top, 12)
-            .padding(.bottom, ScreenEdge.gap(30))
+            .padding(.top, 10)
+            .padding(.bottom, ScreenEdge.gap(38))
             .background {
                 VStack(spacing: 0) {
                     Rectangle().fill(P.line).frame(height: 1)
-                    P.card
+                    P.paper
                 }
                 .ignoresSafeArea(edges: .bottom)
             }
-    }
-
-    /// In der Zusammenfassung zeigt der Streifen, wo ihre Punkte besprochen wurden.
-    private var summaryTimes: [Double] {
-        guard tab == .summary, let text = conversation.summary else { return [] }
-        return SummaryLine.times(of: text, in: segments)
     }
 
     private var playerNote: String? {
@@ -229,54 +232,115 @@ struct TranscriptView: View {
 
     // MARK: Zeiger und Blättern
 
+    /// Der Absatz, in dem eine Stelle liegt; in einer Pause der davor.
+    static func paragraph(at seconds: Double, in segments: [Segment]) -> Segment? {
+        segments.last { $0.start <= seconds + 0.01 } ?? segments.first
+    }
+
     /// Springt im Ton und im Text an eine Stelle.
     private func jump(to seconds: Double, _ proxy: ScrollViewProxy) {
-        scroll.pausedUntil = .now.addingTimeInterval(0.8)
         player.seek(to: seconds)
         tab = .text
-        guard !segments.isEmpty else { return }
-        let index = segments.lastIndex { $0.start <= seconds + 0.01 } ?? 0
-        // Darüber steht zum Einlesen der Absatz davor, aber nur ganz: Er beginnt genau unter den Reitern.
-        let showsPrevious = index > 0 && !typeSize.isAccessibilitySize && segments[index - 1].text.count < 160
-        let topIndex = showsPrevious ? index - 1 : index
-        let top = segments[topIndex]
+        isFollowing = true
+        show(seconds, proxy)
+    }
+
+    /// Nach eigenem Blättern wieder dem Ton folgen.
+    private func followAgain(_ proxy: ScrollViewProxy) {
+        isFollowing = true
+        show(player.currentTime, proxy)
+    }
+
+    /// Setzt den Absatz dieser Stelle groß und rückt ihn direkt unter den Streifen.
+    private func show(_ seconds: Double, _ proxy: ScrollViewProxy) {
+        guard let target = Self.paragraph(at: seconds, in: segments) else { return }
+        let changed = focusID != target.id
+        guard tab == .text else { focusID = target.id; return }
+        if !changed, isAttached { return }
+        let isFirst = target.id == segments.first?.id
+        scroll.pausedUntil = .now.addingTimeInterval(0.8)
+        scroll.moved = 0
         scroll.jumps += 1
         let number = scroll.jumps
         // Anteil der freien Höhe; die Höhe des Absatzes ist noch geschätzt und wird danach berichtigt.
-        let share = scroll.tabHeight / max(200, scroll.viewHeight - 90)
+        let guess = 40 + CGFloat(target.text.count / 24 + 1) * 34
+        let share = scroll.tabHeight / max(200, scroll.viewHeight - guess)
         // Erst nach dem Neuzeichnen: Beim Wechsel aus „Markiert“ gibt es den Absatz sonst noch nicht.
         DispatchQueue.main.async {
-            withAnimation(.easeInOut(duration: 0.25)) {
-                if topIndex == 0 {
+            withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) {
+                focusID = target.id
+                if isFirst {
                     proxy.scrollTo(Self.titleID, anchor: .top)
                 } else {
-                    proxy.scrollTo(top.id, anchor: UnitPoint(x: 0.5, y: share))
+                    proxy.scrollTo(target.id, anchor: UnitPoint(x: 0.5, y: share))
                 }
             }
         }
-        guard topIndex > 0 else { return }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-            guard number == scroll.jumps, tab == .text,
-                  let place = scroll.frames.first(where: { $0.start == top.start })?.top,
-                  abs(place) > 1, abs(place - scroll.tabHeight) > 3 else { return }
+            guard !isFirst, number == scroll.jumps, tab == .text,
+                  let place = scroll.frames.first(where: { $0.start == target.start })?.top,
+                  abs(place) > 1, abs(place - scroll.tabHeight) > 2 else { return }
             // Die Lage wächst gleichmäßig mit dem Anteil, also genügt ein Dreisatz.
             let exact = min(1, max(-3, share * scroll.tabHeight / place))
-            proxy.scrollTo(top.id, anchor: UnitPoint(x: 0.5, y: exact))
+            proxy.scrollTo(target.id, anchor: UnitPoint(x: 0.5, y: exact))
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.85) {
+            if number == scroll.jumps { checkThread(mayDetach: true) }
         }
     }
 
-    /// Der Zeiger folgt dem Blättern, solange nicht abgespielt wird.
+    /// Läuft der Faden zum richtigen Absatz? Während einer Bewegung bleibt er stehen, damit er nicht flackert.
+    private func checkThread(mayDetach: Bool) {
+        let start = segments.first { $0.id == focusID }?.start
+        let place = scroll.frames.first { $0.start == start }?.top
+        let touches = place.map { abs($0 - max(scroll.tabHeight, scroll.head)) < 8 } ?? false
+        let attached = isFollowing && tab == .text && touches
+        guard attached != isAttached, attached || mayDetach || !isFollowing else { return }
+        isAttached = attached
+    }
+
+    /// Wer selbst blättert, wird nicht mehr mitgenommen. Solange nichts läuft, wandert die Stelle zum Abspielen mit.
     private func follow(_ value: ParagraphFrames.Value) {
         defer { scroll.offset = value.offset }
         scroll.frames = value.frames
+        scroll.head = value.head
         let isAway = value.offset < -40
         if isAway != isTitleAway { withAnimation(.easeOut(duration: 0.15)) { isTitleAway = isAway } }
-        guard tab == .text, !player.isPlaying, Date.now > scroll.pausedUntil,
-              let last = scroll.offset, abs(value.offset - last) > 0.5 else { return }
-        let reached = value.frames.filter { $0.top <= Self.readingLine }.max { $0.top < $1.top }
-        guard let reached else { player.cue(to: 0); return }
-        let share = min(1, max(0, (Self.readingLine - reached.top) / max(1, reached.height)))
+        let isSettled = Date.now > scroll.pausedUntil
+        defer { checkThread(mayDetach: isSettled) }
+        guard tab == .text, isSettled, let last = scroll.offset, abs(value.offset - last) > 0.5 else { return }
+        scroll.moved += abs(value.offset - last)
+        guard scroll.moved > 12 else { return }
+        if isFollowing { isFollowing = false }
+        guard !player.isPlaying else { return }
+        // Gelesen wird knapp unter dem festen Streifen.
+        let line = scroll.tabHeight + 30
+        guard let reached = value.frames.filter({ $0.top <= line }).max(by: { $0.top < $1.top }) else { player.cue(to: 0); return }
+        let share = min(1, max(0, (line - reached.top) / max(1, reached.height)))
         player.cue(to: reached.start + (reached.end - reached.start) * Double(share))
+    }
+
+    /// Fester Kopf: Reiter und, bei Abschrift und Markiertem, der Streifen mit dem Ring. Die Zusammenfassung zeichnet ihren
+    /// Streifen selbst, dort zeigt der Ring auf die nächste Aufgabe.
+    private func head(_ proxy: ScrollViewProxy) -> some View {
+        VStack(spacing: 0) {
+            tabBar
+            if tab != .summary, !segments.isEmpty {
+                HeadStrip(player: player, band: BandCache.band(for: conversation), separatesOthers: hasThirdVoice,
+                          focus: isAttached && tab == .text ? segments.first { $0.id == focusID } : nil) { jump(to: $0, proxy) }
+                    .padding(.top, 10)
+                    .padding(.horizontal, AppRecipe.margin)
+            }
+        }
+        .background(alignment: .bottom) {
+            Rectangle().fill(P.line).frame(height: 1).opacity(isAttached && tab == .text ? 0 : 1)
+        }
+        .background(P.paper)
+        .background(HeightReader { scroll.tabHeight = $0 })
+        .background(GeometryReader { geo in
+            Color.clear.preference(key: ParagraphFrames.self,
+                                   value: ParagraphFrames.Value(offset: 0, head: geo.frame(in: .named(Self.space)).maxY, frames: []))
+        })
     }
 
     /// Reiter als Wörter, der gewählte fast schwarz und unterstrichen; darunter eine Haarlinie. Passen bei großer Schrift nicht
@@ -289,9 +353,6 @@ struct TranscriptView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, AppRecipe.margin)
-        .background(alignment: .bottom) { Rectangle().fill(P.line).frame(height: 1).padding(.horizontal, AppRecipe.margin) }
-        .background(P.paper)
-        .background(HeightReader { scroll.tabHeight = $0 })
         // Die Leiste steht fest über dem Text und darf ihn nicht verdrängen.
         .quietText()
     }
@@ -366,7 +427,6 @@ struct TranscriptView: View {
             .padding(.top, 12)
             .pageText()
         }
-        if !segments.isEmpty, !hasNames { whoSpeaks.pageText() }
         paragraphs(TranscriptEntry.list(segments, gaps: gaps))
     }
 
@@ -375,26 +435,26 @@ struct TranscriptView: View {
 
     private var hasNames: Bool { segments.contains { !($0.speaker ?? "").isEmpty } }
 
-    /// Frisch aufgenommen: Eine Zeile statt „Wer?“ an jedem Absatz. Sobald ein Name vergeben ist, teilt sich der Streifen in zwei Spuren.
+    /// Frisch aufgenommen: Eine Zeile unter dem Titel statt „Wer?“ an jedem Absatz. Sobald ein Name vergeben ist, teilt sich der Streifen in zwei Spuren.
     private var whoSpeaks: some View {
         Button { speakerFor = firstUnnamed } label: {
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 8) { whoSpeaksTexts }
                 VStack(alignment: .leading, spacing: 2) { whoSpeaksTexts }
             }
+            .font(.subheadline)
             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .padding(.bottom, 4)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("transcript.whoSpeaks")
     }
 
     @ViewBuilder
     private var whoSpeaksTexts: some View {
-        Text(T("transcript.whoSpeaks")).foregroundStyle(P.ink)
-        Text(T("transcript.giveNames")).fontWeight(.semibold).foregroundStyle(P.brick)
+        Text(T("transcript.whoSpeaks")).foregroundStyle(P.muted)
+        Text(T("transcript.giveNames")).fontWeight(.semibold).foregroundStyle(P.ink).underline()
     }
 
     private func paragraphs(_ shown: [TranscriptEntry]) -> some View {
@@ -417,10 +477,11 @@ struct TranscriptView: View {
     }
 
     private func paragraph(_ segment: Segment, voice: Band.Voice, named: Bool) -> some View {
-        ParagraphRow(segment: segment, voice: voice, showsWho: named, player: player, onSpeaker: { speakerFor = segment })
+        ParagraphRow(segment: segment, voice: voice, showsWho: named, isLarge: tab == .text && segment.id == focusID, player: player,
+                     onSpeaker: { speakerFor = segment }, onPlay: { play(segment) })
             .background(GeometryReader { geo in
                 let frame = geo.frame(in: .named(Self.space))
-                Color.clear.preference(key: ParagraphFrames.self, value: ParagraphFrames.Value(offset: 0, frames: [
+                Color.clear.preference(key: ParagraphFrames.self, value: ParagraphFrames.Value(offset: 0, head: 0, frames: [
                     ParagraphFrames.Item(start: segment.start, end: segment.end, top: frame.minY, height: frame.height)
                 ]))
             })
@@ -434,6 +495,13 @@ struct TranscriptView: View {
                 Button(T("transcript.copy"), systemImage: "doc.on.doc") { UIPasteboard.general.string = segment.text }
                 Button(T("transcript.paragraph.delete"), systemImage: "trash", role: .destructive) { paragraphToDelete = segment }
             }
+    }
+
+    /// Tipp auf die Zeit: Ab hier wird abgespielt, und der Text folgt wieder.
+    private func play(_ segment: Segment) {
+        isFollowing = true
+        player.seek(to: segment.start)
+        if !player.isPlaying { player.toggle() }
     }
 
     @ViewBuilder
@@ -453,7 +521,7 @@ struct TranscriptView: View {
             Text(T("rescue.waiting.body")).font(.subheadline).foregroundStyle(P.muted)
                 .fixedSize(horizontal: false, vertical: true)
             Button(isRestoring ? T("rec.state.finishing") : T("common.retry")) { restoreAudio() }
-                .font(.subheadline.weight(.semibold)).foregroundStyle(P.brick)
+                .font(.subheadline.weight(.semibold)).foregroundStyle(P.ink)
                 .frame(minHeight: 36)
                 .disabled(isRestoring)
         }
@@ -466,9 +534,9 @@ struct TranscriptView: View {
         VStack(alignment: .leading, spacing: 8) {
             let share = work.job?.share ?? 0
             Text(T("transcript.redo.working", Int((share * 100).rounded()))).font(.subheadline).monospacedDigit().foregroundStyle(P.ink)
-            ProgressView(value: share).tint(P.brick)
+            ProgressView(value: share).tint(P.ink)
             Button(T("common.cancel")) { work.cancel() }
-                .font(.subheadline.weight(.semibold)).foregroundStyle(P.brick)
+                .font(.subheadline.weight(.semibold)).foregroundStyle(P.ink)
                 .frame(minHeight: 36)
         }
         .paperCard()
@@ -486,7 +554,7 @@ struct TranscriptView: View {
                     makeSummary()
                 } label: {
                     HStack {
-                        if summary.isRunning { ProgressView().tint(P.onBrick) }
+                        if summary.isRunning { ProgressView().tint(P.paper) }
                         Text(summary.isRunning ? summaryProgress : T("summary.make"))
                     }
                 }
@@ -504,7 +572,7 @@ struct TranscriptView: View {
                     .buttonStyle(.plain)
                     .frame(minHeight: 44)
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(P.brick)
+                    .foregroundStyle(P.ink)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .paperCard()
@@ -512,12 +580,18 @@ struct TranscriptView: View {
         }
     }
 
-    /// Erst, was zu tun ist (zum Abhaken), dann, worüber gesprochen wurde. Rechts die Stelle im Gespräch, wenn sie eindeutig ist.
+    /// Zuerst die nächste offene Aufgabe am Faden: Der Ring zeigt, wo sie besprochen wurde. Dann die übrigen Aufgaben und worüber
+    /// gesprochen wurde, rechts jeweils die Stelle im Gespräch, wenn sie eindeutig ist.
     private func summaryText(_ lines: [SummaryLine]) -> some View {
         // Zwischenüberschriften des Modells („Aufgaben:“) sind keine Aufgabe.
-        let tasks = lines.filter { !$0.isBullet && !$0.text.hasSuffix(":") }
-        let points = lines.filter(\.isBullet)
+        let tasks = lines.filter { !$0.isBullet && !$0.text.hasSuffix(":") }.map(\.text)
+        let points = lines.filter(\.isBullet).map(\.text)
         let done = conversation.doneTasks
+        let open = tasks.filter { !done.contains($0) }
+        // Ohne Aufgaben steht der erste Punkt am Faden.
+        let lead = open.first ?? (tasks.isEmpty ? points.first : nil)
+        let others = Array(open.dropFirst()) + tasks.filter { done.contains($0) }
+        let rest = tasks.isEmpty ? Array(points.dropFirst()) : points
         return VStack(alignment: .leading, spacing: 0) {
             if conversation.isSummaryOutdated == true {
                 Text(T("summary.outdated")).font(.subheadline).foregroundStyle(P.muted)
@@ -526,7 +600,7 @@ struct TranscriptView: View {
                 if OnDeviceSummary.isAvailable, !summary.isRunning {
                     Button(T("summary.again")) { makeSummary() }
                         .buttonStyle(.plain)
-                        .font(.subheadline.weight(.semibold)).foregroundStyle(P.brick)
+                        .font(.subheadline.weight(.semibold)).foregroundStyle(P.ink).underline()
                         .frame(minHeight: 44)
                 }
             }
@@ -537,65 +611,114 @@ struct TranscriptView: View {
                 }
                 .padding(.top, 12)
             }
-            if !tasks.isEmpty {
-                Text(T("summary.todo")).paperHeading().accessibilityAddTraits(.isHeader).padding(.top, 18).padding(.bottom, 4)
-                ForEach(Array(tasks.enumerated()), id: \.offset) { _, line in taskRow(line.text, isDone: done.contains(line.text)) }
+            summaryLead(lead, isTask: !open.isEmpty).padding(.top, 10)
+            if open.isEmpty, !tasks.isEmpty {
+                Text(T("summary.todo")).paperHeading().accessibilityAddTraits(.isHeader).padding(.top, 22)
             }
-            if !points.isEmpty {
-                Text(T("summary.talked")).paperHeading().accessibilityAddTraits(.isHeader).padding(.top, 18).padding(.bottom, 4)
-                ForEach(Array(points.enumerated()), id: \.offset) { _, line in
-                    summaryRow(line.text) {
-                        Text(line.text).font(.body).foregroundStyle(P.ink)
-                            .textSelection(.enabled)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    }
+            ForEach(Array(others.enumerated()), id: \.offset) { _, text in
+                taskRow(text, isDone: done.contains(text)).padding(.leading, open.isEmpty ? 0 : ThreadPath.indent)
+            }
+            if !rest.isEmpty {
+                Text(T("summary.talked")).paperHeading().accessibilityAddTraits(.isHeader).padding(.top, 26).padding(.bottom, 2)
+                ForEach(Array(rest.enumerated()), id: \.offset) { index, text in
+                    if index > 0 { Rectangle().fill(P.line).frame(height: 1) }
+                    pointRow(text)
                 }
             }
             Label(T("summary.onDevice"), systemImage: "lock").font(.footnote).foregroundStyle(P.muted)
-                .labelStyle(TintedIconLabel())
-                .padding(.top, 14)
+                .padding(.top, 18)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func taskRow(_ text: String, isDone: Bool) -> some View {
-        summaryRow(text) {
-            Button {
-                Haptics.tick()
-                conversation.doneTasks = isDone ? conversation.doneTasks.filter { $0 != text } : conversation.doneTasks + [text]
-                persist()
-            } label: {
-                HStack(alignment: .firstTextBaseline, spacing: 12) {
-                    Image(systemName: isDone ? "checkmark.circle.fill" : "circle")
-                        .font(.system(size: 23)).foregroundStyle(isDone ? P.brick : P.muted)
-                    Text(text).font(.body)
-                        .strikethrough(isDone)
-                        .foregroundStyle(isDone ? P.muted : P.ink)
-                        .multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
+    /// Streifen mit der wichtigsten Zeile. Ohne eindeutige Stelle gibt es keinen Ring und keinen Faden.
+    @ViewBuilder
+    private func summaryLead(_ text: String?, isTask: Bool) -> some View {
+        let band = BandCache.band(for: conversation)
+        if let text {
+            let time = SummaryLine.time(of: text, in: segments)
+            SoundThread(band: band, ring: time, separatesOthers: hasThirdVoice, onTap: { summaryJump = $0 }) {
+                HStack(alignment: .top, spacing: 8) {
+                    Button { if let time { summaryJump = time } } label: {
+                        VStack(alignment: .leading, spacing: 5) {
+                            ThreadCaption(name: isTask ? T("summary.todo") : T("summary.talked"), detail: time.map { TimeText.clock($0) })
+                            Text(text).threadSentence(27)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(time == nil)
+                    .accessibilityHint(time.map { T("summary.jump", TimeText.clock($0)) } ?? "")
+                    if isTask { checkbox(text, isDone: false).padding(.top, 14) }
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
-            .accessibilityAddTraits(isDone ? .isSelected : [])
+        } else {
+            ConversationBand(band: band, separatesOthers: hasThirdVoice)
         }
     }
 
-    private func summaryRow<Content: View>(_ text: String, @ViewBuilder content: () -> Content) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 14) {
-            content()
-            if let time = SummaryLine.time(of: text, in: segments) {
-                Button { summaryJump = time } label: {
-                    Text(TimeText.clock(time)).font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(P.brick)
-                        .largerTapArea()
+    private func checkbox(_ text: String, isDone: Bool) -> some View {
+        Button {
+            Haptics.tick()
+            conversation.doneTasks = isDone ? conversation.doneTasks.filter { $0 != text } : conversation.doneTasks + [text]
+            persist()
+        } label: {
+            ZStack {
+                if isDone {
+                    RoundedRectangle(cornerRadius: 7, style: .continuous).fill(P.ink)
+                    Image(systemName: "checkmark").font(.system(size: 13, weight: .bold)).foregroundStyle(P.paper)
+                } else {
+                    RoundedRectangle(cornerRadius: 7, style: .continuous).strokeBorder(P.muted, lineWidth: 1.5)
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel(T("summary.jump", TimeText.clock(time)))
             }
+            .frame(width: 24, height: 24)
+            .frame(width: 44, height: 44, alignment: .trailing)
+            .contentShape(Rectangle())
         }
-        .padding(.vertical, 10)
+        .buttonStyle(.plain)
+        .accessibilityLabel(text)
+        .accessibilityAddTraits(isDone ? .isSelected : [])
+    }
+
+    private func taskRow(_ text: String, isDone: Bool) -> some View {
+        HStack(spacing: 14) {
+            Text(text).font(.body)
+                .strikethrough(isDone)
+                .foregroundStyle(isDone ? P.muted : P.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                // Das Kästchen sagt denselben Satz.
+                .accessibilityHidden(true)
+            if !isDone { placeButton(text) }
+            checkbox(text, isDone: isDone)
+        }
+        .padding(.top, 10)
+    }
+
+    private func pointRow(_ text: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 14) {
+            Text(text).font(.body).foregroundStyle(P.ink)
+                .textSelection(.enabled)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            placeButton(text)
+        }
+        .padding(.vertical, 11)
+    }
+
+    /// Springt dorthin, wo es besprochen wurde.
+    @ViewBuilder
+    private func placeButton(_ text: String) -> some View {
+        if let time = SummaryLine.time(of: text, in: segments) {
+            Button { summaryJump = time } label: {
+                Text(TimeText.clock(time)).font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(P.ink)
+                    .lineLimit(1).fixedSize()
+                    .largerTapArea()
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(T("summary.jump", TimeText.clock(time)))
+        }
     }
 
     @ToolbarContentBuilder
@@ -626,7 +749,9 @@ struct TranscriptView: View {
         }
         ToolbarItem(placement: .topBarTrailing) {
             Menu {
-                Button(T("transcript.rename"), systemImage: "pencil") { newTitle = conversation.title; renaming = true }
+                Section(metaLine) {
+                    Button(T("transcript.rename"), systemImage: "pencil") { newTitle = conversation.title; renaming = true }
+                }
                 if player.hasAudio, !isBusy {
                     Button(T("transcript.redo"), systemImage: "arrow.clockwise") { confirmRedo = true }
                 }
@@ -716,6 +841,7 @@ struct TranscriptView: View {
         segments = conversation.segments
         gaps = conversation.gaps
         versions = conversation.previousVersions
+        if !segments.contains(where: { $0.id == focusID }) { focusID = Self.paragraph(at: player.currentTime, in: segments)?.id }
     }
 
     /// Setzt eine neue Fassung ein. Lässt sie sich nicht speichern, bleibt die bisherige.
@@ -882,7 +1008,7 @@ struct RedoSheet: View {
                             HStack {
                                 Text(ProfileView.languageName(code)).foregroundStyle(P.ink)
                                 Spacer()
-                                if code == language { Image(systemName: "checkmark").fontWeight(.semibold).foregroundStyle(P.brick) }
+                                if code == language { Image(systemName: "checkmark").fontWeight(.semibold).foregroundStyle(P.ink) }
                             }
                             .contentShape(Rectangle())
                         }
@@ -937,7 +1063,7 @@ struct GapRow: View {
                         Text(isFilling ? T("gap.filling") : T("gap.fill")).fontWeight(.semibold)
                     }
                     .font(.subheadline)
-                    .foregroundStyle(P.brick)
+                    .foregroundStyle(P.ink)
                     .frame(minHeight: 44)
                     .contentShape(Rectangle())
                 }
@@ -948,7 +1074,7 @@ struct GapRow: View {
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.vertical, 10)
-        .padding(.leading, 15)
+        .padding(.leading, ThreadPath.indent)
         .overlay(alignment: .leading) {
             // Gestrichelt wie im Streifen: Hier wurde nichts aufgenommen. Fehlt nur der Text, ist die Linie leer umrandet.
             if gap.kind == .text {
@@ -1089,15 +1215,18 @@ extension View {
     }
 }
 
-/// Ein Absatz: Linie in der Farbe der Stimme, darüber Name (Tipp ändert ihn), Zeit (Tipp spielt ab) und Fähnchen, dann der
+/// Ein Absatz: links die Linie in der Farbe der Stimme, darüber Name (Tipp ändert ihn), Zeit (Tipp spielt ab) und Fähnchen, dann der
 /// Text. Eigene Ansicht, damit beim Abspielen nur die sichtbaren Absätze neu gezeichnet werden.
 struct ParagraphRow: View {
     let segment: Segment
     let voice: Band.Voice
     /// „Wer?“ zeigen, solange erst ein Teil benannt ist.
     var showsWho = true
+    /// Der Absatz am Faden: groß, seine Linie schließt oben an den Faden an.
+    var isLarge = false
     let player: Player
     let onSpeaker: () -> Void
+    let onPlay: () -> Void
 
     private typealias P = AppRecipe.Palette
     private var name: String { segment.speaker.map(Speaker.display) ?? "" }
@@ -1106,37 +1235,115 @@ struct ParagraphRow: View {
         player.isPlaying && player.currentTime >= segment.start && player.currentTime < segment.end + 0.3
     }
 
+    /// Sehr lange Absätze füllten groß den ganzen Bildschirm.
+    private var size: CGFloat { segment.text.count > 240 ? 20 : 26 }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            VoiceLine(name: name, time: segment.start, asksWho: showsWho, isMarked: segment.marked, isActive: isCurrent, onName: onSpeaker) {
-                player.seek(to: segment.start)
-                if !player.isPlaying { player.toggle() }
+        VStack(alignment: .leading, spacing: isLarge ? 5 : 2) {
+            VoiceLine(name: name, time: segment.start, asksWho: showsWho, isMarked: segment.marked, isActive: isCurrent && !isLarge,
+                      onName: onSpeaker, onTime: onPlay)
+            if isLarge {
+                Text(segment.text).threadSentence(size, spacing: 2).modifier(WholeWords())
+            } else {
+                Text(segment.text)
+                    // Fließtext in der Systemschrift: Sie liest sich über viele Seiten ruhiger als die Schrift der Überschriften.
+                    .font(.body)
+                    .foregroundStyle(P.ink)
+                    .modifier(WholeWords())
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            Text(segment.text)
-                // Fließtext in der Systemschrift: Sie liest sich über viele Seiten ruhiger als die Schrift der Überschriften.
-                .font(.body)
-                .foregroundStyle(P.ink)
-                // Keine Silbentrennung: Sie macht manche Absätze eine Zeile länger als gemessen und schneidet sie ab. Mit „en“
-                // trennte iOS nach englischen Regeln („spä-ter“); für Indonesisch hat es kein Trennwörterbuch.
-                // Kopieren steht im Menü beim langen Druck (Textauswahl würde dieses Menü verdecken).
-                .environment(\.locale, Locale(identifier: "en"))
-                .typesettingLanguage(Locale.Language(identifier: "id"))
-                .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         // Noch größer stünden nur zwei, drei Wörter in einer Zeile.
         .dynamicTypeSize(...DynamicTypeSize.accessibility3)
-        .padding(.leading, 15)
+        .padding(.leading, ThreadPath.indent)
+        .padding(.top, isLarge ? 4 : 0)
         .overlay(alignment: .leading) {
-            RoundedRectangle(cornerRadius: 1.5, style: .continuous).fill(ConversationBand.color(voice)).frame(width: 3).padding(.vertical, 2)
+            Rectangle().fill(isLarge ? ConversationBand.ringColor(voice, separatesOthers: true) : ConversationBand.color(voice))
+                .frame(width: 3)
+                .clipShape(UnevenRoundedRectangle(topLeadingRadius: isLarge ? 0 : 1.5, bottomLeadingRadius: 1.5,
+                                                  bottomTrailingRadius: 1.5, topTrailingRadius: isLarge ? 0 : 1.5))
         }
         // Kurze Einwürfe („Genau.“) rücken enger zusammen.
-        .padding(.vertical, segment.text.count < 40 ? 6 : 10)
+        .padding(.top, isLarge ? 0 : segment.text.count < 40 ? 8 : 11)
+        .padding(.bottom, isLarge ? 14 : segment.text.count < 40 ? 8 : 11)
         .background {
-            if isCurrent {
+            // Nur wer beim Hören selbst weiterblättert, sieht hier, welcher Absatz läuft.
+            if isCurrent, !isLarge {
                 RoundedRectangle(cornerRadius: 16, style: .continuous).fill(P.marker).padding(.horizontal, -12)
             }
         }
+    }
+
+    /// Keine Silbentrennung: Sie macht manche Absätze eine Zeile länger als gemessen und schneidet sie ab. Mit „en“ trennte iOS
+    /// nach englischen Regeln („spä-ter“); für Indonesisch hat es kein Trennwörterbuch.
+    /// Kopieren steht im Menü beim langen Druck (Textauswahl würde dieses Menü verdecken).
+    private struct WholeWords: ViewModifier {
+        func body(content: Content) -> some View {
+            content
+                .environment(\.locale, Locale(identifier: "en"))
+                .typesettingLanguage(Locale.Language(identifier: "id"))
+        }
+    }
+}
+
+/// Meldet, wenn der Ton in einen anderen Absatz läuft. Eigene Ansicht: Nur sie liest fünfmal je Sekunde die Zeit.
+private struct FocusWatcher: View {
+    let player: Player
+    let segments: [Segment]
+    let onChange: (UUID) -> Void
+
+    var body: some View {
+        let id = TranscriptView.paragraph(at: player.currentTime, in: segments)?.id
+        Color.clear.onChange(of: id) { _, id in if let id { onChange(id) } }
+    }
+}
+
+/// Der feste Streifen über der Abschrift. Tippen oder Ziehen springt an die Stelle; vom Ring läuft der Faden bis zur Unterkante,
+/// dort übernimmt ihn die Linie des großen Absatzes.
+private struct HeadStrip: View {
+    let player: Player
+    let band: Band
+    let separatesOthers: Bool
+    /// Der Absatz am Faden; `nil` = kein Faden.
+    let focus: Segment?
+    let onJump: (Double) -> Void
+    /// Beim Ziehen wandert der Ring mit, gesprungen wird beim Loslassen.
+    @State private var dragged: Double?
+
+    /// Streifen, Bogen und ein kurzes gerades Stück.
+    private static let height: CGFloat = 86
+
+    var body: some View {
+        // In einer Sprechpause bleibt der Ring am Ende seines Absatzes.
+        let time = dragged ?? focus.map { min(max(player.currentTime, $0.start), max($0.start, $0.end - 0.01)) } ?? player.currentTime
+        GeometryReader { geo in
+            ZStack(alignment: .top) {
+                ConversationBand(band: band, ring: time, separatesOthers: separatesOthers)
+                if focus != nil, dragged == nil {
+                    ThreadCanvas(band: band, ring: time, separatesOthers: separatesOthers, runsOut: true)
+                }
+            }
+            .contentShape(Rectangle())
+            .gesture(DragGesture(minimumDistance: 0)
+                .onChanged { dragged = target($0, width: geo.size.width) }
+                .onEnded { value in
+                    dragged = nil
+                    onJump(target(value, width: geo.size.width))
+                })
+        }
+        .frame(height: Self.height)
+        .accessibilityElement()
+        .accessibilityLabel(T("player.position"))
+        .accessibilityValue(TimeText.clock(player.currentTime))
+        .accessibilityAdjustableAction { direction in
+            onJump(max(0, min(band.duration, player.currentTime + (direction == .increment ? 15 : -15))))
+        }
+    }
+
+    /// Zieh-Ort und Zeichnung benutzen dieselbe Umrechnung, auch über einen Schnitt hinweg.
+    private func target(_ value: DragGesture.Value, width: CGFloat) -> Double {
+        width > 0 ? BandLayout(band).time(at: Double(value.location.x / width)) : 0
     }
 }
 
@@ -1152,14 +1359,17 @@ struct ParagraphFrames: PreferenceKey {
     struct Value: Equatable {
         /// Lage des gesamten Textes; ändert sich nur beim Blättern.
         var offset: CGFloat
+        /// Unterkante des festen Kopfes.
+        var head: CGFloat
         var frames: [Item]
     }
 
-    static let defaultValue = Value(offset: 0, frames: [])
+    static let defaultValue = Value(offset: 0, head: 0, frames: [])
 
     static func reduce(value: inout Value, nextValue: () -> Value) {
         let next = nextValue()
         value.offset += next.offset
+        value.head += next.head
         value.frames += next.frames
     }
 }
@@ -1172,145 +1382,77 @@ final class ScrollMemory {
     /// Lage der sichtbaren Absätze und die Maße, aus denen ein Sprung sein Ziel berechnet.
     var frames: [ParagraphFrames.Item] = []
     var viewHeight: CGFloat = 560
-    var tabHeight: CGFloat = 45
+    var tabHeight: CGFloat = 140
+    var head: CGFloat = 0
+    /// So weit wurde seit dem letzten Sprung von Hand geblättert.
+    var moved: CGFloat = 0
     /// Zählt Sprünge, damit nur der letzte berichtigt wird.
     var jumps = 0
 }
 
-/// Meldet die Höhe der Ansicht, hinter der sie liegt.
-private struct HeightReader: View {
-    let onChange: (CGFloat) -> Void
-
-    init(_ onChange: @escaping (CGFloat) -> Void) { self.onChange = onChange }
-
-    var body: some View {
-        GeometryReader { geo in
-            Color.clear
-                .onAppear { onChange(geo.size.height) }
-                .onChange(of: geo.size.height) { _, height in onChange(height) }
-        }
-    }
-}
-
-/// Der Abspieler: der Gesprächsstreifen als Abspielleiste (Tippen oder Ziehen springt an die Stelle), beide Zeiten, 15 s zurück,
-/// Abspielen, 15 s vor und das Tempo. Bei sehr großer Schrift Streifen und eine einzige Zeile.
+/// Der Abspieler: beide Zeiten, darunter Tempo, 15 s zurück, Abspielen, 15 s vor und das Fähnchen für den Absatz, der gerade läuft.
 struct PlayerBand: View {
     let player: Player
-    let band: Band
-    /// Stellen der Zusammenfassung, im Streifen hervorgehoben wie Fundstellen.
-    var spots: [Double] = []
+    let duration: Double
     /// Warum es keinen Ton gibt.
     var note: String?
-    let onJump: (Double) -> Void
-    /// Beim Ziehen wandert der Zeiger mit, gesprungen wird beim Loslassen.
-    @State private var dragged: Double?
-    @Environment(\.dynamicTypeSize) private var typeSize
+    let isMarked: (Double) -> Bool
+    let canMark: Bool
+    let onMark: () -> Void
+    /// Nach Abspielen oder Springen folgt der Text wieder dem Ton.
+    let onMove: () -> Void
 
     private typealias P = AppRecipe.Palette
-    private var isLarge: Bool { typeSize.isAccessibilitySize }
-    /// Ganz am Anfang drängte sich der Zeiger mit dem ersten Stück und seinem Fähnchen; „00:00“ sagt dort schon alles.
-    private var isResting: Bool { dragged == nil && !player.isPlaying && player.currentTime < 0.5 }
 
     var body: some View {
-        let time = dragged ?? player.currentTime
-        VStack(spacing: 0) {
-            GeometryReader { geo in
-                ConversationBand(band: band, pointer: isResting ? nil : time, hits: spots, separatesOthers: true, ground: P.card)
-                    .contentShape(Rectangle().inset(by: -8))
-                    .gesture(DragGesture(minimumDistance: 0)
-                        .onChanged { dragged = target($0, width: geo.size.width) }
-                        .onEnded { value in
-                            dragged = nil
-                            onJump(target(value, width: geo.size.width))
-                        })
+        VStack(spacing: 2) {
+            HStack {
+                Text(TimeText.clock(player.currentTime)).fontWeight(.semibold).foregroundStyle(P.ink)
+                Spacer(minLength: 8)
+                Text(TimeText.clock(duration)).foregroundStyle(P.muted)
             }
-            .frame(height: 35)
-            .accessibilityElement()
-            .accessibilityLabel(T("player.position"))
-            .accessibilityValue(TimeText.clock(player.currentTime))
-            .accessibilityAdjustableAction { direction in
-                onJump(max(0, min(band.duration, player.currentTime + (direction == .increment ? 15 : -15))))
-            }
-            if !isLarge {
-                HStack {
-                    Text(TimeText.clock(time)).fontWeight(.medium).foregroundStyle(P.ink)
-                    Spacer(minLength: 8)
-                    Text(TimeText.clock(band.duration)).foregroundStyle(P.muted)
-                }
-                .font(.footnote).monospacedDigit()
-                .padding(.top, 3)
-                .accessibilityHidden(true)
-            }
+            .font(.footnote).monospacedDigit()
+            .accessibilityHidden(true)
             if let note {
                 Text(note).font(.footnote).foregroundStyle(P.muted)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.top, 4)
             }
-            if isLarge { largeKeys(time).padding(.top, 8) } else { keys }
+            HStack(spacing: 0) {
+                Group {
+                    rateKey
+                    Spacer(minLength: 0)
+                    skipKey("gobackward.15", T("player.back"), by: -15)
+                    Spacer(minLength: 0)
+                    playKey
+                    Spacer(minLength: 0)
+                    skipKey("goforward.15", T("player.forward"), by: 15)
+                    Spacer(minLength: 0)
+                }
+                .disabled(!player.hasAudio)
+                .opacity(player.hasAudio ? 1 : 0.4)
+                markKey
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(P.ink)
         }
         // Feste Felder in einer Zeile: Größer lägen die Zeichen aufeinander.
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
-    /// Zieh-Ort und Zeichnung benutzen dieselbe Umrechnung, auch über einen Schnitt hinweg.
-    private func target(_ value: DragGesture.Value, width: CGFloat) -> Double {
-        width > 0 ? BandLayout(band).time(at: Double(value.location.x / width)) : 0
-    }
-
-    private var keys: some View {
-        ZStack {
-            HStack(spacing: 24) {
-                backKey
-                playKey
-                forwardKey
-            }
-            HStack {
-                Spacer()
-                rateKey
-            }
+    private func skipKey(_ symbol: String, _ label: String, by seconds: Double) -> some View {
+        Button { player.skip(seconds); onMove() } label: {
+            Image(systemName: symbol).font(.system(size: 24)).frame(width: 48, height: 48).contentShape(Rectangle())
         }
-        .modifier(KeyLook(isOn: player.hasAudio))
-    }
-
-    /// Alles in einer Zeile, die Zeit am Zeiger links. Die Gesamtdauer steht unter dem Titel.
-    private func largeKeys(_ time: Double) -> some View {
-        HStack(spacing: 8) {
-            Text(TimeText.clock(time)).font(.footnote.weight(.medium)).monospacedDigit()
-                .lineLimit(1).minimumScaleFactor(0.6)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityHidden(true)
-            backKey
-            playKey
-            forwardKey
-            rateKey.frame(maxWidth: .infinity, alignment: .trailing)
-        }
-        .modifier(KeyLook(isOn: player.hasAudio))
-    }
-
-    private struct KeyLook: ViewModifier {
-        let isOn: Bool
-        func body(content: Content) -> some View {
-            content.buttonStyle(.plain).foregroundStyle(AppRecipe.Palette.ink).disabled(!isOn).opacity(isOn ? 1 : 0.4)
-        }
-    }
-
-    private var backKey: some View {
-        Button { player.skip(-15) } label: { skipSign("gobackward.15") }
-            .accessibilityLabel(T("player.back"))
-    }
-
-    private var forwardKey: some View {
-        Button { player.skip(15) } label: { skipSign("goforward.15") }
-            .accessibilityLabel(T("player.forward"))
+        .accessibilityLabel(label)
     }
 
     private var playKey: some View {
-        Button { player.toggle() } label: {
+        Button { player.toggle(); if player.isPlaying { onMove() } } label: {
             Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
-                .font(.system(size: 22, weight: .medium)).foregroundStyle(P.onBrick)
-                .frame(width: isLarge ? 60 : 52, height: isLarge ? 60 : 52)
-                .background(P.brick, in: Circle())
+                .font(.system(size: 26, weight: .medium)).foregroundStyle(P.paper)
+                .frame(width: 68, height: 68)
+                .background(P.ink, in: Circle())
                 .contentShape(Circle())
         }
         .accessibilityLabel(player.isPlaying ? T("player.pause") : T("player.play"))
@@ -1319,16 +1461,24 @@ struct PlayerBand: View {
     private var rateKey: some View {
         Button { player.cycleRate() } label: {
             Text(Double(player.rate).formatted(.number.precision(.fractionLength(0...2)).locale(AppLanguageChoice.locale)) + "×")
-                .font(.subheadline.weight(.semibold))
+                .font(.body.weight(.semibold))
                 .monospacedDigit()
-                .lineLimit(1).minimumScaleFactor(0.7)
-                .frame(minWidth: 44, minHeight: 44, alignment: .trailing)
+                .lineLimit(1).minimumScaleFactor(0.6)
+                .frame(width: 54, height: 48, alignment: .leading)
                 .contentShape(Rectangle())
         }
         .accessibilityLabel(T("player.rate"))
     }
 
-    private func skipSign(_ name: String) -> some View {
-        Image(systemName: name).font(.system(size: isLarge ? 26 : 23)).frame(width: 44, height: 44).contentShape(Rectangle())
+    private var markKey: some View {
+        let marked = isMarked(player.currentTime)
+        return Button { Haptics.tap(); onMark() } label: {
+            Image(systemName: marked ? "flag.fill" : "flag").font(.system(size: 22))
+                .frame(width: 54, height: 48, alignment: .trailing)
+                .contentShape(Rectangle())
+        }
+        .disabled(!canMark)
+        .opacity(canMark ? 1 : 0.4)
+        .accessibilityLabel(marked ? T("transcript.unmark") : T("transcript.mark"))
     }
 }

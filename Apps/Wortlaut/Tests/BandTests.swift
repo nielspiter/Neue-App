@@ -1,7 +1,7 @@
 import XCTest
 @testable import Wortlaut
 
-/// Der Gesprächsstreifen: Verteilung auf Felder, Schnitte, Kurzfassung und die Spur der Aufnahme.
+/// Der Gesprächsstreifen: Stücke nach echter Zeit, Schnitte, lange Gespräche und die Spur der Aufnahme.
 @MainActor
 final class BandTests: XCTestCase {
     private func band(_ spans: [(Double, Double, Band.Voice)], duration: Double, holes: [Band.Hole] = []) -> Band {
@@ -69,49 +69,88 @@ final class BandTests: XCTestCase {
         }
     }
 
-    /// Ein Streifen für alle Seiten: Start, Suche, Abschrift und „Wer spricht?“ rechnen ihn aus denselben Absätzen, und er beginnt
-    /// überall mit der Stimme, die zuerst spricht, auch in der Kurzfassung (Ordner, Ich).
+    /// Ein Streifen für alle Seiten: Start, Ordner, Suche, Abschrift und „Wer spricht?“ rechnen ihn aus denselben Absätzen.
     func testOneConversationLooksTheSameEverywhere() {
-        let segments = DemoData.appointment()
-        let conversation = Conversation(title: "a", duration: 1_122, segments: segments)
-        conversation.gaps = [Gap(kind: .interruption, start: 768, missing: 120)]
-        let whole = BandLayout(BandCache.band(for: conversation))
-        XCTAssertEqual(whole, BandLayout(Band.make(segments: conversation.segments, duration: 1_122, gaps: conversation.gaps)))
-        var picker = BandCache.band(for: conversation)
+        let conversation = Conversation(title: "a", duration: DemoData.appointmentLength, segments: DemoData.appointment())
+        conversation.gaps = [Gap(kind: .interruption, start: 298, missing: 120)]
+        let band = BandCache.band(for: conversation)
+        let whole = BandLayout(band)
+        XCTAssertEqual(whole, BandLayout(Band.make(segments: conversation.segments, duration: DemoData.appointmentLength, gaps: conversation.gaps)))
+        var picker = band
         picker.spans = Band.spans(of: conversation.segments)
-        XCTAssertEqual(whole, BandLayout(picker))
-        XCTAssertEqual(whole.runs.first?.voice, .first)
-        // Die ersten neun Minuten sind ein Gespräch, kein durchgehender Balken.
-        let early = whole.runs.filter { Double($0.to) / Double(whole.fields) <= whole.position(of: 540) }
-        XCTAssertGreaterThanOrEqual(early.filter { $0.voice == .me }.count, 5)
-        XCTAssertTrue(whole.runs.allSatisfy { $0.to - $0.from <= 8 })
-        for width in [40.0, 70, 120, 353] {
-            let short = BandLayout.short(BandCache.band(for: conversation), width: width)
-            XCTAssertEqual(short.runs.first?.voice, .first, "\(width)")
-            XCTAssertTrue(short.runs.contains { $0.voice == .me }, "\(width)")
-            XCTAssertTrue(short.cuts.isEmpty)
+        XCTAssertEqual(whole.pieces(of: band), BandLayout(picker).pieces(of: picker))
+        XCTAssertEqual(whole.pieces(of: band).first?.voice, .first)
+        XCTAssertEqual(whole.cuts.count, 1)
+    }
+
+    /// Je Absatz ein Stück, genau so lang, wie gesprochen wurde.
+    func testPiecesFollowTheRealTimes() {
+        let segments = DemoData.appointment()
+        let band = Band.make(segments: segments, duration: DemoData.appointmentLength)
+        let pieces = BandLayout(band).pieces(of: band)
+        XCTAssertEqual(pieces.count, segments.count)
+        for (piece, segment) in zip(pieces, segments) {
+            XCTAssertEqual(piece.from * DemoData.appointmentLength, segment.start, accuracy: 0.01)
+            XCTAssertEqual(piece.to * DemoData.appointmentLength, segment.end, accuracy: 0.01)
         }
+    }
+
+    /// Der Ring in der Mitte eines Absatzes sitzt in einem Stück seiner Stimme, auch neben einem Schnitt.
+    func testRingSitsInThePieceOfItsVoice() {
+        let segments = DemoData.appointment()
+        for gaps in [[], [Gap(kind: .interruption, start: 298, missing: 120)]] {
+            let band = Band.make(segments: segments, duration: DemoData.appointmentLength, gaps: gaps)
+            let layout = BandLayout(band)
+            let pieces = layout.pieces(of: band)
+            for span in band.spans {
+                let place = layout.position(of: band.middle(at: span.start))
+                XCTAssertTrue(pieces.contains { $0.voice == span.voice && $0.from < place && place < $0.to }, "\(span.start)")
+            }
+        }
+    }
+
+    /// Lange Gespräche: Nachbarn derselben Stimme verschmelzen, danach gelten die ruhigen Felder.
+    func testLongConversationsStayReadable() {
+        var same: [(Double, Double, Band.Voice)] = []
+        for index in 0..<200 { same.append((Double(index) * 5, Double(index) * 5 + 5, index < 100 ? .first : .me)) }
+        let calm = band(same, duration: 1_000)
+        XCTAssertEqual(BandLayout(calm).pieces(of: calm).map(\.voice), [.first, .me])
+        let quick = band(turns(400, first: 9, second: 9), duration: 4_000)
+        let pieces = BandLayout(quick).pieces(of: quick)
+        XCTAssertLessThanOrEqual(pieces.count, BandLayout.mostPieces)
+        XCTAssertTrue(pieces.allSatisfy { $0.from >= 0 && $0.to <= 1 && $0.to > $0.from })
     }
 
     /// Hervorgehoben wird das Stück dessen, der an der Fundstelle spricht, nicht das des Nachbarn.
     func testHitLightsTheRightPiece() throws {
         let talk = band([(0, 300, .first), (300, 303, .me), (303, 600, .first)], duration: 600)
         let layout = BandLayout(talk)
-        let mine = try XCTUnwrap(layout.run(at: 300, voice: .me))
-        XCTAssertEqual(layout.runs[mine].voice, .me)
-        let after = try XCTUnwrap(layout.run(at: 303, voice: .first))
-        XCTAssertEqual(layout.runs[after].from, layout.runs[mine].to, "Der Absatz beginnt hinter dem Einwurf")
-        XCTAssertEqual(layout.run(at: 600, voice: .first), layout.runs.count - 1)
-        XCTAssertNil(BandLayout(band([], duration: 10)).run(at: 3, voice: nil))
+        let pieces = layout.pieces(of: talk)
+        XCTAssertEqual(layout.piece(at: 300, voice: .me, in: pieces), 1)
+        XCTAssertEqual(layout.piece(at: 303, voice: .first, in: pieces), 2, "Der Absatz beginnt hinter dem Einwurf")
+        XCTAssertEqual(layout.piece(at: 600, voice: .first, in: pieces), 2)
+        XCTAssertNil(layout.piece(at: 3, voice: nil, in: []))
     }
 
     /// Jede Fundstelle des Beispiels trifft ein Stück ihrer Stimme.
     func testEveryDemoMarkLightsItsSpeaker() {
-        let talk = Band.make(segments: DemoData.appointment(), duration: 1_122, gaps: [Gap(kind: .interruption, start: 768, missing: 120)])
+        let talk = Band.make(segments: DemoData.appointment(), duration: DemoData.appointmentLength, gaps: [Gap(kind: .interruption, start: 298, missing: 120)])
         let layout = BandLayout(talk)
+        let pieces = layout.pieces(of: talk)
         for time in talk.marks {
-            XCTAssertEqual(layout.run(at: time, voice: talk.voice(at: time)).map { layout.runs[$0].voice }, talk.voice(at: time), "\(time)")
+            XCTAssertEqual(layout.piece(at: time, voice: talk.voice(at: time), in: pieces).map { pieces[$0].voice }, talk.voice(at: time), "\(time)")
         }
+    }
+
+    /// „Oben …, unten Sie“ nennt nur, wer wirklich benannt ist.
+    func testBandWhoNamesTopAndBottom() {
+        let doctor = Band.Person(name: "Dr. Brandt", voice: .first), me = Band.Person(name: Speaker.me, voice: .me)
+        XCTAssertEqual(BandWho.text([doctor, me]), T("band.who", "Dr. Brandt"))
+        XCTAssertEqual(BandWho.text([doctor]), T("band.who.others", "Dr. Brandt"))
+        XCTAssertNil(BandWho.text([me]))
+        XCTAssertNil(BandWho.text([]))
+        XCTAssertEqual(BandWho.firstTime([]), T("home.strip.unnamed"))
+        XCTAssertEqual(BandWho.firstTime([doctor, me]), T("home.strip.names", "Dr. Brandt"))
     }
 
     func testLegendNamesEveryoneOnce() {
@@ -138,24 +177,63 @@ final class BandTests: XCTestCase {
         XCTAssertEqual(layout.time(at: 0.5), 0)
     }
 
-    func testShortBandStaysInsideAtEveryWidth() {
-        let talk = band(turns(40, first: 9, second: 9), duration: 400, holes: [Band.Hole(start: 200, end: 200)])
-        for width in [1.0, 8, 30, 90, 300] {
-            let layout = BandLayout.short(talk, width: width)
-            XCTAssertEqual(layout.fields, max(1, Int((width / 4).rounded())))
-            XCTAssertEqual(layout.runs.first?.from, 0, "\(width)")
-            XCTAssertEqual(layout.runs.last?.to, layout.fields, "\(width)")
-            XCTAssertTrue(zip(layout.runs, layout.runs.dropFirst()).allSatisfy { $0.to <= $1.from })
+    /// Der Schreibpunkt steht fest; das Gesagte wandert nach links. Die Länge der Aufnahme verschiebt ihn nie.
+    func testRecordingDotStaysWhereItIs() {
+        for elapsed in [0.0, 30, 374, 7_200] {
+            XCTAssertEqual(RecordingTrack.place(of: elapsed, elapsed: elapsed, window: 300, dot: 331), 331, accuracy: 0.001)
         }
-        XCTAssertTrue(BandLayout.short(band([], duration: 10), width: 20).runs.isEmpty)
+        XCTAssertEqual(RecordingTrack.place(of: 0, elapsed: 300, window: 300, dot: 331), 0, accuracy: 0.001)
+        XCTAssertLessThan(RecordingTrack.place(of: 0, elapsed: 374, window: 300, dot: 331), 0, "Älteres ist aus dem Bild gewandert")
+        XCTAssertGreaterThan(RecordingTrack.place(of: 0, elapsed: 30, window: 300, dot: 331), 290, "Am Anfang ist die Spur kurz")
     }
 
-    func testRecordingScaleGrows() {
-        XCTAssertEqual(RecordingTrack.span(for: 0), 120)
-        XCTAssertEqual(RecordingTrack.span(for: 120), 300)
-        XCTAssertEqual(RecordingTrack.span(for: 300), 600)
-        XCTAssertEqual(RecordingTrack.span(for: 768), 1_200)
-        XCTAssertEqual(RecordingTrack.span(for: 3_600), 4_800)
+    /// Wird der Satz zu lang, fällt vorn ein ganzes Stück weg; bis dahin steht er still.
+    func testLiveSentenceMovesInSteps() {
+        XCTAssertEqual(RecordView.tail("kurz", max: 34), "kurz")
+        let words = (1...60).map { "wort\($0)" }.joined(separator: " ")
+        for length in stride(from: 40, to: words.count, by: 1) {
+            let shown = RecordView.tail(String(words.prefix(length)), max: 34)
+            XCTAssertLessThanOrEqual(shown.count, 36, shown)
+            XCTAssertTrue(shown.hasPrefix("… "), shown)
+        }
+        let first = RecordView.tail(String(words.prefix(60)), max: 34), second = RecordView.tail(String(words.prefix(63)), max: 34)
+        XCTAssertTrue(second.hasPrefix(first), "\(first) / \(second)")
+    }
+}
+
+/// Der Satz am Faden: der markierte, sonst der erste, der etwas sagt.
+@MainActor
+final class HighlightTests: XCTestCase {
+    func testMarkedSentenceComesFirst() throws {
+        var segments = [Segment(start: 0, end: 2, text: "Hallo."), Segment(start: 2, end: 10, text: "Die Blutwerte sind unauffällig.", speaker: "Dr. Brandt"),
+                        Segment(start: 10, end: 20, text: "Nehmen Sie die Tabletten morgens.", speaker: "Dr. Brandt")]
+        let plain = try XCTUnwrap(Highlight.make(from: segments))
+        XCTAssertEqual(plain.text, "Die Blutwerte sind unauffällig.")
+        XCTAssertFalse(plain.isMarked)
+        segments[2].marked = true
+        let marked = try XCTUnwrap(Highlight.make(from: segments))
+        XCTAssertEqual(marked, Highlight(time: 15, speaker: "Dr. Brandt", text: "Nehmen Sie die Tabletten morgens.", isMarked: true))
+        XCTAssertNil(Highlight.make(from: []))
+    }
+
+    func testLongParagraphsEndWithAWholeSentence() {
+        let text = "Das ist der erste ganze Satz. Und hier kommt ein zweiter, der viel zu lang für den Platz auf der Startseite wäre."
+        XCTAssertEqual(TranscriptSearch.sentences(text, limit: 60), "Das ist der erste ganze Satz.")
+        XCTAssertEqual(TranscriptSearch.sentences("Kurz.", limit: 60), "Kurz.")
+    }
+
+    /// Ordner: der zuletzt benutzte zuerst, leere am Ende in ihrer Reihenfolge.
+    func testFoldersFollowTheLatestConversation() {
+        let dates: [String: Date] = ["Arbeit": Date(timeIntervalSince1970: 100), "Gesundheit": Date(timeIntervalSince1970: 300), "Studium": Date(timeIntervalSince1970: 200)]
+        XCTAssertEqual(FoldersView.latestFirst(["Leer", "Arbeit", "Neu", "Gesundheit", "Studium"]) { dates[$0] },
+                       ["Gesundheit", "Studium", "Arbeit", "Leer", "Neu"])
+    }
+
+    func testReadingPlaceIsTheParagraphBeforeAPause() {
+        let segments = [Segment(start: 0, end: 5, text: "a"), Segment(start: 9, end: 12, text: "b")]
+        XCTAssertEqual(TranscriptView.paragraph(at: 7, in: segments)?.text, "a")
+        XCTAssertEqual(TranscriptView.paragraph(at: 9, in: segments)?.text, "b")
+        XCTAssertNil(TranscriptView.paragraph(at: 0, in: []))
     }
 }
 
@@ -168,8 +246,7 @@ final class PlacesTests: XCTestCase {
         XCTAssertEqual(SummaryLine.time(of: "Eisenwert im Januar kontrollieren", in: segments), 9)
         XCTAssertNil(SummaryLine.time(of: "Termin beim Zahnarzt vereinbaren", in: segments), "Lieber keine Stelle als eine falsche")
         XCTAssertNil(SummaryLine.time(of: "Eisenwert im Januar kontrollieren", in: segments + [segments[1]]), "Zwei gleich gute Stellen")
-        XCTAssertEqual(SummaryLine.times(of: "• Morgens ein Glas Wasser trinken\n• Eisenwert im Januar\nEisenwert im Januar kontrollieren", in: segments),
-                       [9, 30], "Marken im Abspieler: der Zeit nach, jede einmal")
+        XCTAssertEqual(SummaryLine.time(of: "Morgens ein Glas Wasser trinken", in: segments), 30)
     }
 
     /// Die Uhrzeit einer Lücke zählt frühere Unterbrechungen mit.
@@ -189,12 +266,18 @@ final class PlacesTests: XCTestCase {
         for code in AppLanguageChoice.codes {
             UserDefaults.standard.set(code, forKey: AppLanguageChoice.storageKey)
             let segments = DemoData.appointment()
-            XCTAssertEqual(segments.count, 48, code)
-            XCTAssertEqual(segments.filter(\.marked).map(\.start), [15, 428], code)
+            XCTAssertEqual(segments.count, 33, code)
+            XCTAssertEqual(segments.filter(\.marked).map(\.start), [126, 366], code)
             XCTAssertTrue(segments.allSatisfy { !$0.text.isEmpty && $0.end > $0.start }, code)
             XCTAssertTrue(zip(segments, segments.dropFirst()).allSatisfy { $0.end <= $1.start + 0.001 }, code)
-            XCTAssertLessThanOrEqual(segments.last?.end ?? .infinity, 1_122, code)
+            XCTAssertLessThanOrEqual(segments.last?.end ?? .infinity, DemoData.appointmentLength, code)
             XCTAssertEqual(DemoData.lines("demo.2").count, 4, code)
+            // Jede Zeile der Zusammenfassung führt an genau eine Stelle; die Aufgaben an die beiden markierten.
+            let lines = SummaryLine.parse(T("demo.1.summary"))
+            XCTAssertEqual(lines.count, 6, code)
+            for line in lines { XCTAssertNotNil(SummaryLine.time(of: line.text, in: segments), "\(code): \(line.text)") }
+            XCTAssertEqual(lines.filter { !$0.isBullet }.map { SummaryLine.time(of: $0.text, in: segments) }, [366, 126], code)
+            XCTAssertFalse(DemoData.openingLine?.text.isEmpty ?? true, code)
         }
     }
 }

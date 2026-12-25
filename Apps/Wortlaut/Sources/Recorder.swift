@@ -125,12 +125,13 @@ final class Recorder {
         let recorder = Recorder()
         recorder.isDemo = true
         recorder.phase = .recording
-        recorder.elapsed = 768
+        recorder.elapsed = 374
         recorder.levels = (0..<40).map { Float(0.2 + 0.7 * abs(sin(Double($0) * 0.9) * cos(Double($0) * 0.23))) }
-        let spoken = DemoData.appointment().filter { $0.start < 768 }
+        let spoken = DemoData.appointment().filter { $0.start < 374 }
         recorder.segments = spoken.dropLast().map { Segment(start: $0.start, end: $0.end, text: $0.text) }
-        recorder.liveText = spoken.last?.text ?? ""
-        recorder.marks = [15, 428]
+        // Der letzte Satz entsteht gerade.
+        recorder.liveText = (spoken.last?.text ?? "").split(separator: " ").dropLast(4).joined(separator: " ")
+        recorder.marks = [126]
         switch UserDefaults.standard.string(forKey: "shotState") {
         case "full": recorder.phase = .interrupted; recorder.storageFull = true; recorder.offersResume = true
         case "call": recorder.phase = .interrupted

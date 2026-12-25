@@ -1,60 +1,63 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
-# 01 bis 20: dieselben Namen wie die Bilder des Entwurfs; leere Seiten zuerst.
+# 01 bis 10: dieselben Namen wie die Bilder des Entwurfs (Meisterbau); leere Seiten zuerst.
 light
-02-einstieg -shotStage 0
-02-einstieg-nutzung -shotStage 0 -shotQuestion 1
-03-vor-der-abfrage -shotStage 0 -shotQuestion 2
-14-leer -shotStage 2 -seedEmpty YES -shotDay 2026-12-17
-04-einverstanden -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -shotConsent YES
-16-bezahlseite -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -showPaywall YES
-01-start -shotStage 2 -seedDemo YES -shotDay 2026-12-17
-05-aufnahme -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -shotRecord YES
-06-unterbrochen -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -shotRecord YES -shotState call
-07-abschrift -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES
-08-abschrift-laeuft -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -shotTime 456 -shotPlaying YES
-09-wer-spricht -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -demoNaming YES -shotSheet speaker
-10-luecke -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -shotTime 761
-11-zusammenfassung -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -shotTab summary
-12-ordner -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -startTab folders
-13-suche -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -startTab search -shotSearch Freitag
-15-ich -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -startTab me
-dark
-17-start-dunkel -shotStage 2 -seedDemo YES -shotDay 2026-12-17
-light
-18-abschrift-gross -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-19-bezahlseite-gross -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-20-bezahlseite-gross-unten -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -showPaywall YES -shotEnd YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+leer -shotStage 2 -seedEmpty YES -shotDay 2026-12-17
+01-einstieg -shotStage 0
+einstieg-nutzung -shotStage 0 -shotQuestion 1
+einstieg-fragen -shotStage 0 -shotQuestion 2
+einverstanden -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -shotConsent YES
+07-bezahlseite -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -showPaywall YES -shotAI YES
+07b-bezahlseite-ohne-ki -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -showPaywall YES
+10-erstes-gespraech -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -demoCount 1
+02-gespraeche -shotStage 2 -seedDemo YES -shotDay 2026-12-17
+03-aufnahme -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -shotRecord YES
+04-abschrift -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -shotTime 222 -shotPlaying YES
+05-zusammenfassung -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -shotTab summary
+06-ordner -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -startTab folders
+08-gespraeche-gross -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+09-gespraeche-gross-gerollt -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -shotScrolled YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+unterbrochen -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -shotRecord YES -shotState call
+abschrift-anfang -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES
+wer-spricht -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -demoNaming YES -shotSheet speaker
+luecke -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -demoBreak YES -shotTime 298
+suche -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -startTab search -shotSearch Tabletten
+profil -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -startTab me
 # Weitere Zustände, die echte Nutzer sehen
-03-eine-frage -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -shotQuestions YES
-01-start-gratis -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -demoCount 2
-01-start-gerettet -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -demoCount 2 -shotRescue done
-01-start-sprachpaket -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -demoCount 2 -shotPack YES
-01-start-ton-wartet -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -demoCount 2 -shotRescue waiting
-05-aufnahme-mikrofon-abgelehnt -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -qaRecord YES -qaMic denied
-05-aufnahme-ohne-text -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -qaRecord YES -qaMic tone -qaSpeech denied
-05-aufnahme-kein-platz -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -qaRecord YES -qaMic tone -qaStorage full
-06-speicher-voll -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -shotRecord YES -shotState full
-07-abschrift-frisch -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -demoFresh YES
-07-abschrift-drei-personen -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openNumber 4 -shotTime 1870
-07-abschrift-markiert -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -shotTab marked
-07-abschrift-neu-erstellen -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -shotSheet redo
-07-abschrift-loeschen -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -shotSheet delete
-09-wer-spricht-frisch -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -demoFresh YES -shotSheet speaker
-10-luecke-ohne-text -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -demoGap YES
-11-zusammenfassung-fehler -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -shotTab summary -shotSheet summaryError
-13-suche-leer -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -startTab search
-15-ich-unten -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -startTab me -shotEnd YES
-15-ich-loeschen -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -startTab me -shotSheet deleteAll
+eine-frage -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -shotQuestions YES
+gespraeche-gratis -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -demoCount 2
+gespraeche-gerettet -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -demoCount 2 -shotRescue done
+gespraeche-sprachpaket -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -demoCount 2 -shotPack YES
+gespraeche-ton-wartet -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -demoCount 2 -shotRescue waiting
+03-aufnahme-mikrofon-abgelehnt -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -qaRecord YES -qaMic denied
+03-aufnahme-ohne-text -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -qaRecord YES -qaMic tone -qaSpeech denied
+03-aufnahme-kein-platz -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -qaRecord YES -qaMic tone -qaStorage full
+speicher-voll -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -shotRecord YES -shotState full
+04-abschrift-frisch -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -demoFresh YES
+04-abschrift-drei-personen -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openNumber 4 -shotTime 1870
+04-abschrift-markiert -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -shotTab marked
+04-abschrift-neu-erstellen -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -shotSheet redo
+04-abschrift-loeschen -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -shotSheet delete
+wer-spricht-frisch -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -demoFresh YES -shotSheet speaker
+luecke-ohne-text -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -demoGap YES
+05-zusammenfassung-fehler -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -shotTab summary -shotSheet summaryError
+suche-leer -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -startTab search
+profil-unten -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -startTab me -shotEnd YES
+profil-loeschen -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -startTab me -shotSheet deleteAll
+ordner-leer -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -startTab folders
 # Engste Seiten in Französisch und Polnisch
-01-start-polnisch -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -wortlaut.appLanguage pl -wortlaut.language pl-PL
-02-einstieg-franzoesisch -shotStage 0 -wortlaut.appLanguage fr -wortlaut.language fr-FR
-05-aufnahme-polnisch -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -shotRecord YES -wortlaut.appLanguage pl -wortlaut.language pl-PL
-09-wer-spricht-polnisch -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -demoNaming YES -shotSheet speaker -wortlaut.appLanguage pl -wortlaut.language pl-PL
-15-ich-franzoesisch -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -startTab me -wortlaut.appLanguage fr -wortlaut.language fr-FR
-16-bezahlseite-franzoesisch -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -showPaywall YES -wortlaut.appLanguage fr -wortlaut.language fr-FR
-16-bezahlseite-polnisch -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -showPaywall YES -wortlaut.appLanguage pl -wortlaut.language pl-PL
+02-gespraeche-polnisch -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -wortlaut.appLanguage pl -wortlaut.language pl-PL
+01-einstieg-franzoesisch -shotStage 0 -wortlaut.appLanguage fr -wortlaut.language fr-FR
+03-aufnahme-polnisch -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -shotRecord YES -wortlaut.appLanguage pl -wortlaut.language pl-PL
+wer-spricht-polnisch -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -demoNaming YES -shotSheet speaker -wortlaut.appLanguage pl -wortlaut.language pl-PL
+profil-franzoesisch -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -startTab me -wortlaut.appLanguage fr -wortlaut.language fr-FR
+07-bezahlseite-franzoesisch -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -showPaywall YES -shotAI YES -wortlaut.appLanguage fr -wortlaut.language fr-FR
+07-bezahlseite-polnisch -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -showPaywall YES -shotAI YES -wortlaut.appLanguage pl -wortlaut.language pl-PL
+07b-bezahlseite-ohne-ki-polnisch -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -showPaywall YES -wortlaut.appLanguage pl -wortlaut.language pl-PL
 # Größte Schrift
-gross-start -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-abschrift -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -shotTime 222 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-bezahlseite -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -showPaywall YES -shotAI YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-bezahlseite-unten -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -showPaywall YES -shotAI YES -shotEnd YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-bezahlseite-ohne-ki -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-leer -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-einstieg -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-vor-der-abfrage -shotStage 0 -shotQuestion 2 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
@@ -64,18 +67,21 @@ gross-unterbrochen -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -shotRecord YE
 gross-wer-spricht -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -demoNaming YES -shotSheet speaker -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-zusammenfassung -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -shotTab summary -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-ordner -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -startTab folders -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-gross-suche -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -startTab search -shotSearch Freitag -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-suche -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -startTab search -shotSearch Tabletten -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-ich -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -startTab me -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-gross-start-polnisch -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -wortlaut.appLanguage pl -wortlaut.language pl-PL -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
+gross-gespraeche-polnisch -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -wortlaut.appLanguage pl -wortlaut.language pl-PL -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
 dark
+dunkel-gespraeche -shotStage 2 -seedDemo YES -shotDay 2026-12-17
+dunkel-ordner -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -startTab folders
+dunkel-zusammenfassung -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -shotTab summary
 dunkel-einstieg -shotStage 0
 dunkel-einverstanden -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -shotConsent YES
 dunkel-aufnahme -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -shotRecord YES
-dunkel-abschrift -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -shotTime 456 -shotPlaying YES
+dunkel-abschrift -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -shotTime 222 -shotPlaying YES
 dunkel-luecke -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -demoGap YES
-dunkel-suche -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -startTab search -shotSearch Freitag
+dunkel-suche -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -startTab search -shotSearch Tabletten
 dunkel-ich -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -startTab me
-dunkel-bezahlseite -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -showPaywall YES
+dunkel-bezahlseite -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -showPaywall YES -shotAI YES
 light
 # App-Store-Fotos je Sprache (Sprache der App über die eigene Auswahl). `-demoFresh YES`: Das neueste Gespräch ist noch ohne
 # Namen, damit kein Bild eine automatische Sprecher-Erkennung nahelegt; Namen vergibt man von Hand.

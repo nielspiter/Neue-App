@@ -9,7 +9,6 @@
 "common.more" = "Meer";
 "common.ok" = "OK";
 "common.save" = "Bewaren";
-"badge.onDevice" = "Alleen op deze iPhone";
 "conversation.untitled" = "Gesprek van %@";
 "day.today" = "Vandaag";
 "day.yesterday" = "Gisteren";
@@ -17,7 +16,7 @@
 "home.left" = "Deze week nog %d gratis gesprekken";
 "home.left.one" = "Deze week nog 1 gratis gesprek";
 "home.empty.title" = "Nog geen gesprek";
-"home.empty.body" = "Tik onderaan op de microfoon. De tekst wordt meteen meegeschreven.";
+"home.empty.body" = "Tik onderaan op “Opnemen”. De tekst wordt meteen meegeschreven.";
 "rec.discard" = "Weggooien";
 "rec.discard.title" = "Opname weggooien?";
 "rec.discard.confirm" = "Weggooien en verwijderen";
@@ -132,8 +131,7 @@
 "data.speech.body" = "Het uitschrijven gebeurt met de spraakherkenning van Apple in de modus “alleen op het apparaat”. Is een taal daarvoor niet geladen, dan schrijft Fonotinta niet uit, in plaats van het geluid naar internet te sturen.";
 "data.share" = "Delen";
 "data.share.body" = "Alleen als u zelf op “Delen” tikt, gaat er een bestand naar de plek waar u het naartoe stuurt.";
-"q.welcome.title" = "Gesprekken laten uitschrijven";
-"q.welcome.sub" = "Fonotinta neemt op en schrijft mee, alleen op deze iPhone.";
+"q.welcome.title" = "U praat. Uw iPhone schrijft mee.";
 "q.use.title" = "Waarvoor wilt u Fonotinta gebruiken?";
 "q.use.health" = "Doktersafspraken";
 "q.use.school" = "School en studie";
@@ -141,8 +139,8 @@
 "q.use.other" = "Iets anders";
 "q.finish" = "Eerste opname starten";
 "demo.1.title" = "Afspraak bij dr. Brandt";
-"demo.1.lines" = "Dr. Brandt#Goedemorgen. Uw bloedwaarden zijn verder in orde, alleen het ijzer is wat laag.|Ik#Moet ik daar iets voor innemen, of is mijn voeding genoeg?|Dr. Brandt#Ik zou eerst drie maanden ijzertabletten aanraden en dan opnieuw meten.|Dr. Brandt#Neem de tabletten ’s ochtends in, een half uur voor het ontbijt.|Ik#Ook in het weekend, als ik later opsta?|Dr. Brandt#Ja, het precieze tijdstip maakt niet uit.|Dr. Brandt#Hebt u de laatste tijd meer gesport of anders gegeten?|Ik#Moet ik in die tijd iets vermijden?|Dr. Brandt#Koffie en zwarte thee remmen de opname. Wacht daarmee ongeveer een uur na de tablet.|Ik#Dus eerst de tablet, een half uur later ontbijt en de koffie halverwege de ochtend.|Dr. Brandt#Precies. Een glas sinaasappelsap erbij is goed, vitamine C helpt het lichaam bij de opname.|Ik#En wanneer merk ik er iets van?|Dr. Brandt#Meestal na twee tot drie weken.|Ik#Goed, dat noteer ik.|Dr. Brandt#Als u de koffie halverwege de ochtend drinkt, past dat goed bij elkaar.|Ik#En als ik duizelig word?|Dr. Brandt#Bel me dan alstublieft. Uiterlijk over drie maanden zien we elkaar weer.|Dr. Brandt#Neem me niet kwalijk. Waar waren we?|Ik#Bij de afspraak over drie maanden.|Dr. Brandt#Klopt. Kom dan alstublieft nuchter.";
-"demo.1.summary" = "• Bloedwaarden in orde, alleen het ijzer is wat laag\n• Drie maanden ijzertabletten\n• Koffie en zwarte thee pas een uur na de tablet\n• Bellen bij duizeligheid\nAfspraak over drie maanden maken\nTabletten ’s ochtends inplannen";
+"demo.1.lines" = "Dr. Brandt#Goedemorgen. Uw bloedwaarden zijn verder in orde, alleen het ijzer is wat laag.|Ik#Moet ik daar iets voor innemen?|Dr. Brandt#Dat hangt ervan af hoe u zich voelt. Bent u de laatste tijd vaak moe?|Ik#Ja, vooral ’s middags. Sinds de zomer ongeveer.|Dr. Brandt#Hebt u meer gesport of anders gegeten?|Ik#Ik loop weer hard, twee keer per week.|Dr. Brandt#Dan klopt het plaatje. Ik zou eerst drie maanden ijzertabletten aanraden.|Ik#Is andere voeding niet genoeg?|Dr. Brandt#Op zichzelf meestal niet. Linzen en havermout helpen, maar langzaam.|Ik#Goed, dan probeer ik het.|Dr. Brandt#Neem de tabletten ’s ochtends in, een half uur voor het ontbijt.|Ik#Ook in het weekend, als ik later opsta?|Dr. Brandt#Ja, het precieze tijdstip maakt niet uit. Als uw maag maar leeg is.|Ik#En als ik er een keer een vergeet?|Dr. Brandt#Sla hem dan over. Nooit twee tegelijk.|Ik#Moet ik iets vermijden?|Dr. Brandt#Koffie en zwarte thee remmen de opname. Wacht daarmee een uur na de tablet.|Ik#Dus eerst de tablet, dan ontbijt en later pas koffie.|Dr. Brandt#Precies. Een glas sinaasappelsap helpt het lichaam om het ijzer op te nemen.|Ik#En wanneer merk ik er iets van?|Dr. Brandt#Meestal na twee tot drie weken. Bloed heeft tijd nodig.|Ik#Goed, dat noteer ik.|Dr. Brandt#Sommige mensen verdragen ze slecht. Dan kiezen we iets anders.|Ik#En als ik duizelig word?|Dr. Brandt#Bij duizeligheid belt u me direct, wacht niet tot de volgende keer.|Ik#Dat doe ik.|Dr. Brandt#Maak aan de balie een afspraak over drie maanden. Dan meten we het ijzer opnieuw.|Ik#Moet ik dan nuchter zijn?|Dr. Brandt#Ja, graag. Drink alleen een glas water.|Ik#En sporten? Kan ik blijven hardlopen?|Dr. Brandt#Zeker, maar rustig aan. Raakt u snel buiten adem, neem dan pauze.|Ik#Dat klinkt haalbaar. Dank u wel.|Dr. Brandt#Graag gedaan. Tot in maart. Beterschap.";
+"demo.1.summary" = "• Bloedwaarden in orde, alleen het ijzer is wat laag\n• Eerst drie maanden ijzertabletten\n• Koffie en zwarte thee pas een uur na de tablet\n• Bij duizeligheid direct bellen\nAfspraak over drie maanden maken\nTabletten ’s ochtends innemen";
 "demo.2.title" = "Teamoverleg";
 "demo.2.lines" = "Mevr. Köhler#De offertes voor de nieuwe klant gaan vóór vrijdag de deur uit.|Ik#Doe jij de prijzen, dan schrijf ik de tekst?|Mevr. Köhler#Ja, en de levering plannen we voor week drie.|Ik#Dan stuur ik je de tekst vrijdagochtend vroeg.";
 "demo.3.title" = "College arbeidsrecht";
@@ -240,7 +238,6 @@
 "data.stored.count" = "Tijdstippen van opnamen van de laatste 14 dagen (voor de gratis gesprekken per week; blijven ook na verwijderen)";
 "data.backup" = "Reservekopie van de iPhone";
 "data.backup.body" = "Staat iCloud-reservekopie op uw iPhone aan, dan bewaart Apple ook het geluid en de tekst van deze app. Fonotinta heeft daar geen toegang toe. Uitschakelen kan in Instellingen onder uw naam › iCloud › iCloud-reservekopie.";
-"speaker.byHand" = "Fonotinta herkent stemmen niet zelf. U geeft de namen.";
 "transcript.whoSpeaks" = "Wie spreekt er?";
 "transcript.giveNames" = "Namen geven";
 "transcript.previous" = "Vorige tekst terughalen";
@@ -265,8 +262,8 @@
 "plus.cta.trial" = "%d dagen gratis proberen";
 "plus.fine" = "%@. Wordt automatisch verlengd tot u opzegt. Opzeggen kan altijd bij Apple.";
 "plus.fine.trial" = "Eerste afschrijving op %1$@: %2$@. Wordt jaarlijks verlengd. Opzegbaar bij Apple tot 24 uur ervoor.";
-"plus.reminder" = "We herinneren u op %@, voordat de gratis dagen aflopen.";
-"plus.reminder.ask" = "Als u meldingen toestaat, herinneren we u op %@, voordat de gratis dagen aflopen.";
+"plus.reminder" = "Herinnering op %@.";
+"plus.reminder.ask" = "Herinnering op %@ als u meldingen toestaat.";
 "plus.reminder.body" = "Uw gratis dagen lopen bijna af. Als u niets doet, begint het abonnement. Opzeggen kan bij Apple.";
 "plus.noPrices" = "De prijzen kunnen nu niet worden geladen. Controleer uw internetverbinding.";
 "plus.pending" = "De aankoop wacht op goedkeuring. Daarna is Fonotinta Plus meteen actief.";
@@ -292,10 +289,6 @@
 "transcript.redo.stopped" = "Het uitschrijven is gestopt omdat er een opname begon. De huidige tekst blijft staan.";
 "transcript.redo.other" = "Er wordt net een ander gesprek uitgeschreven. Wacht tot het klaar is.";
 
-/* Band der Gratis-Tage auf der Bezahlseite */
-"plus.line.free" = "gratis";
-"plus.line.reminder" = "Herinnering %@";
-
 /* Neuer Entwurf (25.12.2026): Streifen in zwei Spuren, Einverständnis-Blatt, Faden */
 "consent.title" = "Is iedereen akkoord?";
 "consent.go" = "Ja, opnemen";
@@ -307,8 +300,6 @@
 "q.ask.mic.body" = "Neemt het gesprek op. Het geluid blijft op deze iPhone.";
 "q.ask.speech" = "Spraakherkenning";
 "q.ask.speech.body" = "Maakt van geluid tekst. In de vraag van Apple staat dat spraakgegevens naar Apple kunnen gaan. Fonotinta gebruikt alleen de herkenning op het apparaat en verstuurt niets.";
-"q.sample.marked" = "gemarkeerd";
-"q.sample.pause" = "pauze";
 "rec.halt.mic.title" = "De microfoon is bezet";
 "rec.halt.mic.body" = "Bijvoorbeeld door een telefoongesprek. Daarna gaat de opname vanzelf verder.";
 "rec.halt.mic.retry" = "Tik om verder op te nemen.";
@@ -333,17 +324,31 @@
 "summary.todo" = "Te doen";
 "summary.talked" = "Besproken";
 "summary.jump" = "Naar %@";
-"folders.hint" = "Hoe langer de strook, hoe langer het gesprek.";
-"folders.last" = "laatste: %@";
-"home.sample" = "Voorbeeld: boven de anderen, onder ik";
+"folders.hint" = "Boven spreken de anderen, onder u.";
+"home.sample" = "Voorbeeld: boven de anderen, onder u";
 "me.total.one" = "uit 1 gesprek, alleen op deze iPhone";
 "me.total" = "uit %d gesprekken, alleen op deze iPhone";
 "me.used" = "%@ in gebruik";
 "me.sent.none" = "Niets verstuurd";
 "me.backup" = "Alleen uw eigen iPhone-reservekopie, zoals iCloud, bevat ook geluid en tekst.";
 "me.datasheet.open" = "Gegevensblad bekijken";
-"plus.s.talks" = "Onbeperkt gesprekken in plaats van %d per week";
-"plus.s.folders" = "Onbeperkt mappen, pdf en ondertitels";
-"plus.s.summary" = "Samenvatting met taken (met Apple Intelligence, vanaf iOS 26)";
 "plus.noTrial" = "zonder gratis dagen";
 "plus.fine.trial.monthly" = "Eerste afschrijving op %1$@: %2$@. Wordt maandelijks verlengd. Opzegbaar bij Apple tot 24 uur ervoor.";
+
+/* Meisterentwurf (25.12.2026): ein Streifen, ein Faden */
+"q.welcome.names" = "Wie er sprak, vult u daarna zelf in: boven de anderen, onder u.";
+"q.welcome.local" = "Geluid en tekst blijven op deze iPhone.";
+"home.marked" = "gemarkeerd";
+"home.unnamed" = "Nog zonder namen";
+"home.strip.names" = "De strook toont het hele gesprek: boven %@, onder u.";
+"home.strip.unnamed" = "De strook toont het hele gesprek. Vul in wie er spreekt, dan staan de anderen boven en u onder.";
+"band.who" = "Boven %@, onder u";
+"band.who.others" = "Boven %@";
+"plus.title.todo" = "Daarna weten wat u moet doen";
+"plus.sample" = "Voorbeeld: artsbezoek";
+"plus.f.week" = "onbeperkt in plaats van %d per week";
+"plus.f.count" = "onbeperkt in plaats van %d";
+"plus.f.files" = "ook als pdf en ondertitels";
+"plus.f.summary" = "kan op deze iPhone";
+"plus.f.needs" = "Vereist Apple Intelligence, vanaf iOS 26";
+"plus.f.noSummary" = "Samenvatting: nu niet op deze iPhone. Vereist Apple Intelligence, vanaf iOS 26.";
