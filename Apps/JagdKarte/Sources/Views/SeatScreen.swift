@@ -108,6 +108,7 @@ struct SeatScreen: View {
         let map = frame.map(around: seat.coord)
         return ZStack(alignment: .topLeading) {
             MapImage(fit: map, size: frame.size, kind: kind)
+            if kind == .standard { EdgeFade() }
             Canvas { ctx, _ in
                 guard isSeat else { return }
                 if showRings {

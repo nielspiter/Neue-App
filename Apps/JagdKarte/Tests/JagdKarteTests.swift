@@ -795,6 +795,13 @@ final class JagdKarteTests: XCTestCase {
             XCTAssertGreaterThan(box.height, 30, track.rawValue)
             XCTAssertEqual(box.midX, TrackGlyph.grid / 2, accuracy: 0.6, track.rawValue)
         }
+        // Rotwild trägt ein Geweih: ein eigenes Zeichen, aber kein behaupteter Tritt.
+        XCTAssertNotNil(Species.rotwild.sign)
+        XCTAssertNil(Species.damwild.sign)
+        XCTAssertEqual(Species.reh.sign, TrackGlyph.roe.path)
+        let antlers = TrackGlyph.antlers.boundingRect
+        XCTAssertTrue(CGRect(x: 0, y: 0, width: TrackGlyph.grid, height: TrackGlyph.grid).contains(antlers), "\(antlers)")
+        XCTAssertEqual(antlers.midX, TrackGlyph.grid / 2, accuracy: 0.6)
         let square = TrackGlyph.read("M2 3L10 3L10 9Z")
         XCTAssertEqual(square.boundingRect, CGRect(x: 2, y: 3, width: 8, height: 6))
         XCTAssertTrue(TrackGlyph.read("").isEmpty)
@@ -975,6 +982,25 @@ final class JagdKarteTests: XCTestCase {
         XCTAssertFalse(NameLayout.crosses([], CGRect(x: 0, y: 0, width: 50, height: 50)))
     }
 
+    /// Bei sehr großer Schrift fehlt ein Name lieber, als auf der Grenze zu stehen; Fahnen bleiben frei, solange es einen anderen Platz gibt.
+    @MainActor
+    func testNamesAvoidPlumesAndStrictBorders() throws {
+        let bounds = CGRect(x: 0, y: 0, width: 390, height: 800)
+        let item = NameLayout.Item(id: UUID(), isSeat: true, point: CGPoint(x: 200, y: 400), radius: 16, size: CGSize(width: 90, height: 18))
+        func box(_ o: CGPoint) -> CGRect { CGRect(x: 200 + o.x - 45, y: 400 + o.y - 9, width: 90, height: 18) }
+        // Wind aus Norden: Die Fahne zieht nach unten, genau dorthin, wo der Name sonst steht.
+        let plume = ScentPlumeView.outline(at: item.point, reach: CGVector(dx: 0, dy: 120))
+        let plain = try XCTUnwrap(NameLayout.place([item], in: bounds)[item.id])
+        XCTAssertTrue(NameLayout.covers(plume, box(plain)))
+        let moved = try XCTUnwrap(NameLayout.place([item], in: bounds, plumes: [plume])[item.id])
+        XCTAssertFalse(NameLayout.covers(plume, box(moved)))
+        // Ein so schmales Revier, dass jeder Platz die Grenze berührt.
+        let slim = [CGPoint(x: 180, y: 0), CGPoint(x: 220, y: 0), CGPoint(x: 220, y: 800), CGPoint(x: 180, y: 800)]
+        XCTAssertNotNil(NameLayout.place([item], in: bounds, avoiding: [slim])[item.id])
+        let tight = NameLayout.Item(id: UUID(), isSeat: true, point: item.point, radius: 16, size: CGSize(width: 200, height: 18))
+        XCTAssertNil(NameLayout.place([tight], in: bounds, avoiding: [slim], strict: true)[tight.id])
+    }
+
     func testSpotsSpreadApart() {
         let same = CGPoint(x: 50, y: 50)
         let result = SpotLayout.spread([same, same, CGPoint(x: 52, y: 50), CGPoint(x: 150, y: 90)])
@@ -1106,6 +1132,47 @@ final class JagdKarteTests: XCTestCase {
         XCTAssertTrue(missing.contains(WindDir.n.title + "/" + WindDir.ne.title), missing)
         XCTAssertTrue(missing.first?.isUppercase == true)
         XCTAssertNil(note([]))
+    }
+
+    /// Der eine Satz je Sitz sagt dasselbe wie das Zeichen: nie „Passt ab …“ neben „knapp“, nie „knapp“ neben dem Haken.
+    func testOneStatementPerSeat() {
+        let four = at(2026, 12, 20, 16, 0), dusk = at(2026, 12, 20, 16, 59)
+        let slots = [WindSlot(date: at(2026, 12, 20, 14, 5), isNow: true, direction: .sw, strength: 3), WindSlot(date: four, isNow: false, direction: .w, strength: 4)]
+        let timeline = WindTimeline(slots: slots, lightEnd: dusk)
+        func now(_ good: [WindDir]) -> String? { SeatText.now(timeline.outlook(good: good)) }
+        XCTAssertEqual(now([.sw, .w]), SeatText.capital(T("fit.goodUntil", dusk.clock)))
+        XCTAssertEqual(now([.s, .sw]), SeatText.capital(T("fit.goodUntil", SeatText.hour(four))))
+        XCTAssertEqual(now([.nw, .w]), SeatText.capital(T("fit.borderline")))
+        XCTAssertEqual(now([.n, .ne]), SeatText.capital(T("fit.bad")))
+        XCTAssertNil(now([]))
+        let onlyNow = WindTimeline(slots: [slots[0]], lightEnd: nil)
+        XCTAssertEqual(SeatText.now(onlyNow.outlook(good: [.sw])), SeatText.capital(T("fit.good")), "ohne Vorhersage kein „bis“")
+    }
+
+    /// Der Plan deckt den Tag lückenlos ab und wechselt genau dort, wo sich das Urteil ändert.
+    func testPlanSpans() {
+        let start = at(2026, 12, 20, 14, 5), three = at(2026, 12, 20, 15, 0), four = at(2026, 12, 20, 16, 0), dusk = at(2026, 12, 20, 16, 59)
+        let slots = [WindSlot(date: start, isNow: true, direction: .sw, strength: 3), WindSlot(date: three, isNow: false, direction: .sw, strength: 4),
+                     WindSlot(date: four, isNow: false, direction: .w, strength: 4)]
+        let timeline = WindTimeline(slots: slots, lightEnd: dusk)
+        XCTAssertEqual(timeline.spans(good: [.sw, .w]), [FitSpan(from: start, to: dusk, fit: .good)])
+        XCTAssertEqual(timeline.spans(good: [.s, .sw]), [FitSpan(from: start, to: four, fit: .good), FitSpan(from: four, to: dusk, fit: .borderline)])
+        XCTAssertTrue(timeline.spans(good: []).isEmpty)
+        XCTAssertTrue(WindTimeline(slots: slots, lightEnd: nil).spans(good: [.sw]).isEmpty, "ohne Vorhersage kein Plan")
+        let scale = PlanScale(start: start, end: dusk, width: 348)
+        XCTAssertEqual(scale.x(start), 0)
+        XCTAssertEqual(scale.x(dusk), 348)
+        XCTAssertEqual(scale.x(three), 110, accuracy: 0.01)
+    }
+
+    /// Leere Strecke: Die Plätze liegen im Revier und berühren sich nicht.
+    @MainActor
+    func testEmptyPlacesLieInside() throws {
+        let size = CGSize(width: 250, height: 256)
+        let fit = try XCTUnwrap(RevierFit(DemoData.boundary, size: size, padding: 2))
+        let spots = GroundOutline.spots(DemoData.boundary, fit, in: size)
+        XCTAssertEqual(spots.count, 4)
+        for p in spots { XCTAssertTrue(Geo.contains(DemoData.boundary, fit.coord(at: p))) }
     }
 
     /// „Am längsten“ steht nur da, wenn es wirklich nur einen solchen Sitz gibt.

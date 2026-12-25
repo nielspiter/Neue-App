@@ -269,9 +269,9 @@ struct LogView: View {
     private var emptySection: some View {
         let filtered = isFiltered || pickedYear != nil
         return VStack(alignment: .leading, spacing: 8) {
-            // Nur der Umriss: Hier stehen später die Punkte. Ohne eigenes Revier ein Beispiel, das auch so heißt.
-            GroundOutline(boundary: pictured?.boundary ?? SampleGround.boundary)
-                .frame(width: 190, height: 195)
+            // Umriss mit Plätzen: Hier liegen später die Stücke mit ihrem Zeichen. Ohne eigenes Revier ein Beispiel, das auch so heißt.
+            GroundOutline(boundary: pictured?.boundary ?? SampleGround.boundary, places: filtered ? .none : showSittings ? .seats : .species)
+                .frame(width: filtered ? 190 : 250, height: filtered ? 195 : 256)
                 .overlay { if pictured == nil { Text(T("map.example")).jk(15).foregroundStyle(AppRecipe.muted) } }
                 .frame(maxWidth: .infinity)
                 .padding(.bottom, 14)

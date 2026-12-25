@@ -3,8 +3,8 @@ import SwiftUI
 /// Trittsiegel der Wildarten, eigens gezeichnet (Raster 48 × 48, Laufrichtung oben).
 /// Rehwild: zwei schmale, spitze Schalen. Schwarzwild: breiter und stumpfer, dahinter seitlich das Geäfter. Fuchs: schmales Oval, die zwei vorderen
 /// Zehen weit vor den äußeren. Dachs: fünf Zehen fast in einer Reihe, lange Krallen, breiter Ballen. Feldhase: die Hinterläufe vor den Vorderläufen.
-/// Alle übrigen Arten zeigen einen neutralen Punkt, nie das Siegel einer anderen Art: Rot-, Dam-, Sika-, Muffel- und Gamswild, Vögel und die
-/// kleinen Räuber kommen erst dazu, wenn eine Jägerin oder ein Jäger die Form bestätigt hat.
+/// Rotwild trägt ein Geweih, kein Siegel: Die Form seines Tritts hat noch keine Jägerin und kein Jäger bestätigt. Alle übrigen Arten zeigen einen
+/// neutralen Punkt, nie das Siegel einer anderen Art: Dam-, Sika-, Muffel- und Gamswild, Vögel und die kleinen Räuber kommen erst nach Bestätigung dazu.
 enum TrackGlyph: String, CaseIterable {
     case roe, boar, fox, badger, hare
 
@@ -20,6 +20,14 @@ enum TrackGlyph: String, CaseIterable {
     private static let all: [TrackGlyph: Path] = Dictionary(uniqueKeysWithValues: allCases.map { ($0, build($0.parts)) })
 
     var path: Path { Self.all[self] ?? Path() }
+
+    /// Geweih von vorn: zwei Stangen mit Aug- und Mittelspross und Krone.
+    static let antlers = build([
+        Part(mirrored: true, data: "M25.4 44C25.4 39.5 26.6 36.4 29.6 33.6C26.9 32.2 25.8 29.6 25.6 25.8C27.2 28.6 29.2 30 32.2 30.6"
+            + "C34.7 27.6 36.3 24.6 36.9 21.2C34 20.6 31.6 18.6 30.4 15.2C32.6 17 34.8 17.6 37.3 17.3C37.3 12.8 36 8.6 32.8 4.2C36.6 6.6 38.8 9.2 40 12.2"
+            + "C40.8 9.4 40.9 6.6 40.2 3.2C43 7.6 43.5 12 42.4 16.2C44.2 15 45.3 13.4 46 11C46.3 15.6 44.8 19 41.5 21.6C40.6 27.4 38 32 33.7 36"
+            + "C31.3 38.2 30.4 40.4 30.4 44C28.8 45.2 27 45.2 25.4 44Z")
+    ])
 
     private static func build(_ parts: [Part]) -> Path {
         var result = Path()
@@ -113,13 +121,16 @@ extension Species {
              .kaninchen, .fasan, .rebhuhn, .stockente, .wildgans, .ringeltaube, .waldschnepfe, .sonstige: return nil
         }
     }
+
+    /// Was in Listen und auf Bildern steht: Trittsiegel, beim Rotwild das Geweih, sonst `nil` = Punkt.
+    var sign: Path? { track?.path ?? (self == .rotwild ? TrackGlyph.antlers : nil) }
 }
 
 /// Zeichnet Trittsiegel und Orte der Strecke.
 enum TrackArt {
     /// Zeichen der Art um einen Punkt, `size` ist die Höhe des Rasters; `turn` dreht die Laufrichtung (0° = Norden).
     static func mark(_ ctx: GraphicsContext, _ species: Species, at p: CGPoint, size: CGFloat, color: Color, turn: Double = 0) {
-        guard let track = species.track else {
+        guard let sign = species.sign else {
             let r = size * 0.17
             ctx.fill(Path(ellipseIn: CGRect(x: p.x - r, y: p.y - r, width: 2 * r, height: 2 * r)), with: .color(color))
             return
@@ -130,7 +141,7 @@ enum TrackArt {
         c.rotate(by: .degrees(turn))
         c.scaleBy(x: scale, y: scale)
         c.translateBy(x: -half, y: -half)
-        c.fill(track.path, with: .color(color))
+        c.fill(sign, with: .color(color))
     }
 
     /// Runder Punkt mit Trittsiegel: weiß, das jüngste Stück schwarz und größer.

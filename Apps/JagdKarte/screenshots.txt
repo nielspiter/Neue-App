@@ -38,6 +38,7 @@ light
 L-fr-02-karte -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -jk.language fr -AppleLanguages (fr) -AppleLocale fr_FR -jk.dusk system
 L-fr-06-bezahlseite -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -showPaywall YES -jk.language fr -AppleLanguages (fr) -AppleLocale fr_FR -jk.dusk system
 L-fr-03-sitz -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -shotOpen seatBest -jk.language fr -AppleLanguages (fr) -AppleLocale fr_FR -jk.dusk system
+L-fr-17-ansitz -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -startTab sit -jk.language fr -AppleLanguages (fr) -AppleLocale fr_FR -jk.dusk system
 L-pl-02-karte -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -jk.language pl -AppleLanguages (pl) -AppleLocale pl_PL -jk.dusk system
 L-pl-04-abschuss -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -shotOpen harvestFilled -jk.language pl -AppleLanguages (pl) -AppleLocale pl_PL -jk.dusk system
 dark

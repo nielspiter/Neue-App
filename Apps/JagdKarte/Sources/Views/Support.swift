@@ -299,16 +299,23 @@ struct FacilityPin: View {
         var box: CGSize { (text as NSString).size(withAttributes: [.font: UIFont.systemFont(ofSize: size, weight: weight)]) }
     }
 
-    /// Name, darunter höchstens eine Zeile: „Passt ab 16 Uhr“ oder „Braucht N/NO“. Beim gewählten Sitz steht alles Weitere im Blatt.
-    static func lines(_ f: Facility, outlook: SeatOutlook, wind: WindDir?, isChosen: Bool, large: Bool) -> [Line] {
+    /// Name, darunter ein Satz, der dasselbe sagt wie das Zeichen. Beim gewählten Sitz steht alles Weitere im Blatt.
+    static func lines(_ f: Facility, outlook: SeatOutlook, isChosen: Bool, large: Bool) -> [Line] {
         // Bei sehr großer Schrift nur die Namen der Sitze: Farbe und Zeichen sagen, ob der Wind passt, der Rest steht nach dem Antippen.
         guard f.kind.isSeat else { return large ? [] : [Line(text: f.name, size: 11.5)] }
-        var result = [Line(text: f.name, size: large ? 20 : isChosen ? 17 : 14)]
-        if !isChosen, !large, let note = SeatText.mapNote(outlook, good: f.goodWinds, wind: wind) {
+        var result = [Line(text: f.name, size: large ? 22 : isChosen ? 17 : 14)]
+        if !isChosen, !large, let note = SeatText.now(outlook) {
             result.append(Line(text: note, size: 13, isNote: true))
         }
         return result
     }
+
+    /// Wo die ganze Beschriftung keinen Platz hat: nur der Name, bei sehr großer Schrift der Name kleiner.
+    private static let smallName: CGFloat = 18
+    static func shortened(_ lines: [Line], large: Bool) -> [Line] {
+        lines.prefix(1).map { large ? Line(text: $0.text, size: min($0.size, smallName)) : $0 }
+    }
+    static func shortSize(_ lines: [Line], large: Bool) -> CGSize { size(shortened(lines, large: large)) }
 
     static func size(_ lines: [Line]) -> CGSize {
         let boxes = lines.map(\.box)
@@ -339,9 +346,10 @@ struct FacilityPin: View {
     }
 
     private func caption(_ spot: NameLayout.Spot, _ large: Bool) -> some View {
-        let lines = Self.lines(facility, outlook: outlook, wind: wind, isChosen: isChosen, large: large)
+        let all = Self.lines(facility, outlook: outlook, isChosen: isChosen, large: large)
+        let lines = spot.isShort ? Self.shortened(all, large: large) : all
         return VStack(spacing: 0) {
-            ForEach(Array(lines.prefix(spot.isShort ? 1 : lines.count).enumerated()), id: \.offset) { item in
+            ForEach(Array(lines.enumerated()), id: \.offset) { item in
                 Text(item.element.text)
                     .font(.system(size: item.element.size, weight: item.element.isNote ? .medium : .semibold))
                     .foregroundStyle(item.element.isNote ? AppRecipe.caption : AppRecipe.ink)
@@ -356,7 +364,7 @@ struct FacilityPin: View {
 
     private func spoken(_ isSeat: Bool, _ fit: WindFit) -> String {
         let note = SeatText.mapNote(outlook, good: facility.goodWinds, wind: wind)
-        let parts: [String?] = [isChosen ? T("sit.best") : nil, facility.name, facility.kind.title, isSeat ? fit.title : nil, isSeat ? note : nil]
+        let parts: [String?] = [isChosen ? T("sit.best") : nil, facility.name, facility.kind.title, isSeat ? SeatText.now(outlook) ?? fit.title : nil, isSeat ? note : nil]
         return parts.compactMap { $0 }.joined(separator: ", ")
     }
 }
@@ -380,6 +388,13 @@ struct ScentPlumeView: View {
         guard length.isFinite, length >= shortest else { return nil }
         guard length > longest else { return reach }
         return CGVector(dx: reach.dx / length * longest, dy: reach.dy / length * longest)
+    }
+
+    /// Grober Umriss der Fahne: Dort steht kein Name.
+    static func outline(at seat: CGPoint, reach: CGVector) -> [CGPoint] {
+        let length = hypot(reach.dx, reach.dy), bearing = atan2(Double(reach.dy), Double(reach.dx)) * 180 / .pi + 90
+        let points: [(CGFloat, CGFloat)] = [(0, 0), (0.7, -0.24), (0.95, -0.1), (0.95, 0.1), (0.7, 0.24)]
+        return points.map { WindArt.place(CGPoint(x: $0.0, y: $0.1), from: seat, length: length, bearing: bearing) }
     }
 
     var body: some View {
@@ -481,21 +496,24 @@ enum NameLayout {
     }
 
     /// Erst mit Urteil und Grund; wo das nicht passt, nur der Name (`short`).
-    static func spots(_ items: [Item], short: [UUID: CGSize], in bounds: CGRect, avoiding borders: [[CGPoint]] = []) -> [UUID: Spot] {
-        let full = place(items, in: bounds, avoiding: borders)
+    static func spots(_ items: [Item], short: [UUID: CGSize], in bounds: CGRect, avoiding borders: [[CGPoint]] = [], plumes: [[CGPoint]] = [],
+                      strict: Bool = false) -> [UUID: Spot] {
+        let full = place(items, in: bounds, avoiding: borders, plumes: plumes, strict: strict)
         guard full.count < items.count else { return full.mapValues { Spot(offset: $0) } }
         let second = items.map { item -> Item in
             var item = item
             if full[item.id] == nil { item.size = short[item.id] ?? item.size }
             return item
         }
-        let placed = place(second, in: bounds, avoiding: borders)
+        let placed = place(second, in: bounds, avoiding: borders, plumes: plumes, strict: strict)
         return Dictionary(uniqueKeysWithValues: placed.map { ($0.key, Spot(offset: $0.value, isShort: full[$0.key] == nil)) })
     }
 
     /// Versatz der Namensmitte gegenüber dem Zeichen; fehlt der Eintrag, hat der Name keinen Platz.
-    /// `borders`: Reviergrenzen (geschlossene Linienzüge). Ein Name steht nur darauf, wenn es sonst keinen Platz gibt.
-    static func place(_ items: [Item], in bounds: CGRect, avoiding borders: [[CGPoint]] = []) -> [UUID: CGPoint] {
+    /// `borders`: Reviergrenzen (geschlossene Linienzüge). Ein Name steht nur darauf, wenn es sonst keinen Platz gibt,
+    /// mit `strict` nie. `plumes`: Umrisse der Geruchsfahnen, sie bleiben frei, solange es einen anderen Platz abseits der Grenze gibt.
+    static func place(_ items: [Item], in bounds: CGRect, avoiding borders: [[CGPoint]] = [], plumes: [[CGPoint]] = [],
+                      strict: Bool = false) -> [UUID: CGPoint] {
         var taken = items.map { CGRect(x: $0.point.x - $0.radius, y: $0.point.y - $0.radius, width: 2 * $0.radius, height: 2 * $0.radius) }
         var result: [UUID: CGPoint] = [:]
         for item in items.filter(\.isSeat) + items.filter({ !$0.isSeat }) {
@@ -520,12 +538,23 @@ enum NameLayout {
             let clear = options.filter { offset in !taken.contains { $0.intersects(box(offset).insetBy(dx: -5, dy: -2)) } }
             // Zuerst die Plätze, die oben und unten ganz im Freien liegen.
             let open = clear.filter { box($0).minY >= bounds.minY && box($0).maxY <= bounds.maxY } + clear
-            let free = open.first { offset in !borders.contains { crosses($0, box(offset).insetBy(dx: -4, dy: -3)) } } ?? open.first
-            guard let spot = free else { continue }
+            let inland = open.filter { offset in !borders.contains { crosses($0, box(offset).insetBy(dx: -4, dy: -3)) } }
+            let calm = inland.first { offset in !plumes.contains { covers($0, box(offset)) } }
+            guard let spot = calm ?? inland.first ?? (strict ? nil : open.first) else { continue }
             result[item.id] = spot
             taken.append(box(spot))
         }
         return result
+    }
+
+    /// Liegt die Fläche ganz oder teilweise unter dem Rechteck?
+    static func covers(_ area: [CGPoint], _ box: CGRect) -> Bool {
+        guard area.count >= 3 else { return false }
+        if crosses(area, box) { return true }
+        var path = Path()
+        path.addLines(area)
+        path.closeSubpath()
+        return path.contains(CGPoint(x: box.midX, y: box.midY))
     }
 
     /// Läuft der geschlossene Linienzug durch das Rechteck?
@@ -546,6 +575,19 @@ enum NameLayout {
             }
             return from <= to
         }
+    }
+}
+
+/// Weicher Rand links und rechts auf Kartenbildern: Dort schneidet Apple Orts- und Flussnamen ab.
+struct EdgeFade: View {
+    var body: some View {
+        HStack(spacing: 0) {
+            LinearGradient(colors: [AppRecipe.page, AppRecipe.page.opacity(0)], startPoint: .leading, endPoint: .trailing).frame(width: 24)
+            Spacer(minLength: 0)
+            LinearGradient(colors: [AppRecipe.page.opacity(0), AppRecipe.page], startPoint: .leading, endPoint: .trailing).frame(width: 24)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }
 

@@ -68,6 +68,41 @@ struct WindTimeline: Equatable {
     }
 }
 
+/// Ein Stück des Tages mit gleichbleibendem Urteil: ein Balken im Plan der Seite „Ansitz“.
+struct FitSpan: Equatable {
+    var from: Date
+    var to: Date
+    var fit: WindFit
+}
+
+extension WindTimeline {
+    /// Der Tag eines Sitzes von jetzt bis zum Lichtende. Leer ohne Vorhersage und ohne gute Windrichtungen: Dann ist über später nichts bekannt.
+    func spans(good: [WindDir]) -> [FitSpan] {
+        guard let lightEnd else { return [] }
+        var result: [FitSpan] = []
+        for (i, slot) in slots.enumerated() {
+            let fit = WindFit.rate(wind: slot.direction, good: good)
+            guard fit != .unknown else { return [] }
+            let end = i + 1 < slots.count ? slots[i + 1].date : lightEnd
+            if let last = result.last, last.fit == fit { result[result.count - 1].to = end } else { result.append(FitSpan(from: slot.date, to: end, fit: fit)) }
+        }
+        return result
+    }
+}
+
+/// Die gemeinsame Tagesachse des Plans: jede Minute gleich lang, links jetzt, rechts das letzte Licht.
+struct PlanScale: Equatable {
+    let start: Date
+    let end: Date
+    let width: CGFloat
+
+    func x(_ date: Date) -> CGFloat {
+        let whole = end.timeIntervalSince(start)
+        guard whole > 0 else { return 0 }
+        return CGFloat(min(max(date.timeIntervalSince(start) / whole, 0), 1)) * width
+    }
+}
+
 /// Was der Tag für einen Sitz bringt.
 struct SeatOutlook: Equatable {
     struct Change: Equatable {
@@ -155,7 +190,14 @@ enum SeatText {
         return T("fit.needs", near.prefix(2).joined(separator: "/") + (near.count > 2 ? " …" : ""))
     }
 
-    /// Die zweite Zeile eines Sitzes auf der Karte: was sich heute noch ändert, sonst was ihm fehlt. Passt er und bleibt es so, steht nichts da.
+    /// Der eine Satz je Sitz auf der Karte und im Plan. Er sagt dasselbe wie das Zeichen daneben: „Passt bis 16 Uhr“, „Knapp“, „Passt nicht“.
+    /// Was später kommt, zeigen das Lichtband und der Plan. `nil` = kein Urteil möglich.
+    static func now(_ outlook: SeatOutlook) -> String? {
+        guard outlook.fit != .unknown else { return nil }
+        return capital(until(outlook).map { T("fit.goodUntil", $0) } ?? outlook.fit.title)
+    }
+
+    /// Vorgelesen zum Sitz auf der Karte: was sich heute noch ändert, sonst was ihm fehlt. Passt er und bleibt es so, steht nichts da.
     static func mapNote(_ outlook: SeatOutlook, good: [WindDir], wind: WindDir?) -> String? {
         if let next = outlook.nextGood { return T("seat.fitsFrom", hour(next.date)) }
         if outlook.fit == .good {

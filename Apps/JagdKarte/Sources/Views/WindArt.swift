@@ -349,18 +349,53 @@ struct RevierCutout: View {
     }
 }
 
-/// Blasser Umriss eines Reviers, solange es nichts zu zeigen gibt. Ohne Kartenbild.
+/// Blasser Umriss eines Reviers, solange es nichts zu zeigen gibt. Ohne Kartenbild. Gepunktete Kreise zeigen, was hier einmal liegt.
 struct GroundOutline: View {
+    enum Places { case none, species, seats }
+
     let boundary: [Coord]
+    var places = Places.none
+    private static let species: [Species] = [.reh, .schwarzwild, .fuchs, .rotwild]
+    private static let size: CGFloat = 46
+
+    /// Vier freie Stellen im Revier, weit genug auseinander; ein schmales Revier bekommt weniger.
+    static func spots(_ boundary: [Coord], _ fit: RevierFit, in size: CGSize) -> [CGPoint] {
+        let wanted: [(x: CGFloat, y: CGFloat)] = [(0.27, 0.27), (0.7, 0.33), (0.33, 0.72), (0.72, 0.68), (0.5, 0.2), (0.5, 0.8), (0.2, 0.5), (0.8, 0.5)]
+        var result: [CGPoint] = []
+        for part in wanted where result.count < 4 {
+            let p = CGPoint(x: size.width * part.x, y: size.height * part.y)
+            guard Geo.contains(boundary, fit.coord(at: p)), !result.contains(where: { hypot($0.x - p.x, $0.y - p.y) < Self.size + 12 }) else { continue }
+            result.append(p)
+        }
+        return result
+    }
 
     var body: some View {
         GeometryReader { g in
             if let fit = RevierFit(boundary, size: g.size, padding: 2) {
                 fit.path(boundary).fill(AppRecipe.soft)
                 fit.path(boundary).stroke(AppRecipe.other, style: StrokeStyle(lineWidth: 2.2, lineCap: .round, lineJoin: .round, dash: [0.1, 6]))
+                if places != .none {
+                    ForEach(Array(Self.spots(boundary, fit, in: g.size).enumerated()), id: \.offset) { item in
+                        place(item.offset).position(item.element)
+                    }
+                }
             }
         }
         .accessibilityHidden(true)
+    }
+
+    private func place(_ index: Int) -> some View {
+        Circle().fill(AppRecipe.page)
+            .overlay(Circle().strokeBorder(AppRecipe.other, style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: [0.1, 5])))
+            .overlay {
+                if places == .seats {
+                    SeatIcon(size: 26).foregroundStyle(AppRecipe.other)
+                } else {
+                    TrackIcon(species: Self.species[index % Self.species.count], size: 32, color: AppRecipe.other)
+                }
+            }
+            .frame(width: Self.size, height: Self.size)
     }
 }
 
