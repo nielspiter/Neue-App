@@ -20,11 +20,12 @@ struct BefundSeite: View {
     @State private var bereitetVor = false
     @State private var rechnet = false
     @State private var meldung: String?
+    @State private var obenHell = false
 
     private var arten: [BefundArt] { pruefung.befunde.map(\.art) }
     private var fertig: Bool { pruefung.gerichtet != nil }
-    /// So viele Punkte richtet der Hauptknopf (Farbe zählt nicht, sie ist Geschmack).
-    private var richtbar: Int { pruefung.befunde.filter { $0.reparierbar && !$0.art.istFarbe }.count }
+    /// Richtet der Hauptknopf etwas? (Farbe zählt nicht, sie ist Geschmack.)
+    private var richtbar: Bool { !BefundText.richtbar(pruefung.befunde).isEmpty }
 
     var body: some View {
         Group {
@@ -39,19 +40,23 @@ struct BefundSeite: View {
             }
         }
         .sheet(item: $teilen) { TeilenBlatt(datei: $0.datei).presentationDetents([.medium, .large]) }
-        .onAppear { if fertig { still = true; kante = 0 } else { kante = startKante } }
+        .onAppear {
+            obenHell = FotoMass.obenHell([pruefung.vorschauBild, pruefung.gerichtet ?? pruefung.vorschlagBild])
+            if fertig { still = true; kante = 0 } else { kante = startKante }
+        }
         .task { bildschirmfotoSchalter() }
     }
 
     private var seite: some View {
-        FotoSeite(bild: pruefung.vorschauBild?.size ?? CGSize(width: 3, height: 4), obenHell: FotoMass.obenHell(pruefung.vorschauBild),
-                  zurueck: zurueck, markeOben: markeOben, luftig: zeilen.count <= 1) { _, kopf in
-            foto(kopf)
+        FotoSeite(bild: pruefung.vorschauBild?.size ?? CGSize(width: 3, height: 4), obenHell: obenHell,
+                  zurueck: zurueck, markeOben: markeOben) { platz in
+            foto(unterUhr: platz.randlos)
         } inhalt: {
             VStack(alignment: .leading, spacing: 0) {
                 if schrift.isAccessibilitySize && vergleicht {
                     WortPaar(links: T("streifen.original"), rechts: T("streifen.mitte")).padding(.top, -8).padding(.bottom, 10)
                 }
+                if schrift.isAccessibilitySize, let markeOben { Beitext(markeOben).padding(.bottom, 8) }
                 if fertig { ergebnis } else { befund }
             }
         } fuss: {
@@ -65,12 +70,12 @@ struct BefundSeite: View {
     private var vergleicht: Bool { !fertig && pruefung.vorschlagBild != nil }
 
     @ViewBuilder
-    private func foto(_ kopf: CGFloat) -> some View {
+    private func foto(unterUhr: Bool) -> some View {
         if let original = pruefung.vorschauBild {
             VergleichFoto(original: original, vorschlag: pruefung.gerichtet ?? pruefung.vorschlagBild ?? original, kante: $kante,
                           horizont: arten.contains(.horizont) ? pruefung.messung?.horizont : nil,
                           gesicht: arten.contains(.gesichtImSchatten) ? pruefung.messung?.gesicht?.rahmen : nil,
-                          ruhig: still || pruefung.vorschlagBild == nil, kopf: kopf,
+                          ruhig: still || pruefung.vorschlagBild == nil, unterUhr: unterUhr,
                           beschreibung: T(fertig ? "ergebnis.bild" : "streifen.original"))
                 .overlay {
                     // Erst nach dem Richten: Vorher gehört jeder Finger der Linie.
@@ -113,7 +118,12 @@ struct BefundSeite: View {
 
     // MARK: Befund
 
-    private var zeilen: [Befund] { pruefung.befunde }
+    /// Nur Farbe oder nur Unschärfe: Titel, Text und Knopf sagen schon alles, eine Zeile würde es wiederholen.
+    private var zeilen: [Befund] {
+        let alle = pruefung.befunde
+        if alle.count == 1, alle[0].art.istFarbe || !alle[0].reparierbar { return [] }
+        return alle
+    }
 
     @ViewBuilder
     private var befund: some View {
@@ -122,7 +132,7 @@ struct BefundSeite: View {
         VStack(spacing: 0) {
             ForEach(Array(zeilen.enumerated()), id: \.element.id) { i, b in
                 if i > 0 { Haarlinie() }
-                BefundZeile(befund: b) { streifen = b.art }
+                BefundZeile(befund: b, allein: zeilen.count == 1) { streifen = b.art }
             }
         }
         .padding(.top, 6)
@@ -130,16 +140,16 @@ struct BefundSeite: View {
 
     /// Nur, wenn darunter Platz ist: Bei mehreren Punkten sprechen die Zeilen für sich.
     private var beitext: String? {
-        if zeilen.isEmpty { return pruefung.messung.map(BefundText.unauffaellig) }
-        guard zeilen.count == 1 else { return nil }
+        if arten.isEmpty { return pruefung.messung.map(BefundText.unauffaellig) }
+        if arten == [.unscharf] { return T("serie.grund.unscharf") }
         if arten == [.horizont] { return T("befund.rand") }
-        return zeilen[0].art.istFarbe ? T("befund.geschmack") : nil
+        return arten.count == 1 && arten[0].istFarbe ? T("befund.geschmack") : nil
     }
 
     @ViewBuilder
     private var befundFuss: some View {
-        if richtbar > 0 {
-            HauptKnopf(titel: T(richtbar == 1 ? "befund.richten" : richtbar == 2 ? "befund.beides" : "befund.alles"), aktiv: !rechnet) { allesRichten() }
+        if richtbar {
+            HauptKnopf(titel: BefundText.knopf(pruefung.befunde), aktiv: !rechnet) { allesRichten() }
         } else if let farbe = pruefung.befunde.first(where: \.reparierbar) {
             // Nur ein Farbton: Geschmackssache, also nicht „richten“, sondern ansehen.
             HauptKnopf(titel: T("befund.farbeAnsehen")) { streifen = farbe.art }
@@ -151,7 +161,7 @@ struct BefundSeite: View {
         }
     }
 
-    /// „Richten“ nimmt den Vorschlag. Farbe bleibt, wie sie ist, nie ungefragt.
+    /// Der Hauptknopf nimmt den Vorschlag. Farbe bleibt, wie sie ist, nie ungefragt.
     private func allesRichten() { richten(Korrektur.vorschlag(fuer: pruefung.befunde, mitFarbe: false)) }
 
     /// Richtet das Foto und legt einen Archiv-Eintrag an. Die Linie läuft dabei nach links hinaus.
@@ -306,6 +316,8 @@ extension Pruefung {
 /// Eine Zeile: was Gradino tut und um wie viel. Tipp öffnet die Streifen dieser Sache.
 struct BefundZeile: View {
     let befund: Befund
+    /// Einzige Zeile: Der Knopf sagt schon, was passiert („Gerade drehen“), also nennt die Zeile die Sache („Horizont“).
+    var allein = false
     let aktion: () -> Void
     @Environment(\.dynamicTypeSize) private var schrift
 
@@ -325,21 +337,40 @@ struct BefundZeile: View {
         HStack(spacing: 14) {
             if !gross { zeichen.frame(width: 28) }
             VStack(alignment: .leading, spacing: 1) {
-                Text(BefundText.handlung(befund.art))
-                    .schrift(.text)
-                    .foregroundStyle(Farbe.tinte)
-                    .fixedSize(horizontal: false, vertical: true)
-                if gross { wert }
+                if gross {
+                    ViewThatFits(in: .horizontal) {
+                        HStack(alignment: .firstTextBaseline, spacing: 12) {
+                            name
+                            Spacer(minLength: 0)
+                            wert
+                        }
+                        VStack(alignment: .leading, spacing: 1) {
+                            name
+                            wert
+                        }
+                    }
+                } else {
+                    name
+                }
                 if let grenze = BefundText.grenze(befund) {
                     Text(grenze).schrift(.neben).foregroundStyle(Farbe.leise).fixedSize(horizontal: false, vertical: true)
                 }
             }
-            Spacer(minLength: 8)
-            if !gross { wert }
+            if !gross {
+                Spacer(minLength: 8)
+                wert
+            }
             if befund.reparierbar { Pfeil() }
         }
         .padding(.vertical, gross ? 10 : 6)
         .frame(minHeight: 52)
+    }
+
+    private var name: some View {
+        Text(allein ? T("punkt.\(befund.art.rawValue)") : BefundText.handlung(befund.art))
+            .schrift(.text)
+            .foregroundStyle(Farbe.tinte)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     @ViewBuilder

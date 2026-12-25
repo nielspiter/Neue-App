@@ -133,6 +133,18 @@ struct Korrektur: Equatable, Codable, Sendable {
         return [0, 0.5, 1, 1.5, 2].map { begrenzt(art, $0 * v) }
     }
 
+    /// Welchem der fünf Streifen diese Korrektur am nächsten kommt, gemessen an der wichtigsten geänderten Sache; nil = nichts Gefundenes geändert.
+    func stufe(fuer befunde: [Befund]) -> Int? {
+        let reihe: [BefundArt] = [.dunkel, .hell, .gesichtImSchatten, .horizont, .zuBlau, .zuWarm]
+        for art in reihe {
+            let ist = wert(art)
+            guard ist != 0, let b = befunde.first(where: { $0.art == art }) else { continue }
+            let werte = Self.stufenWerte(art, vorschlag: Self.vorschlag(fuer: [b]).wert(art))
+            return werte.indices.min { abs(werte[$0] - ist) < abs(werte[$1] - ist) }
+        }
+        return nil
+    }
+
     /// Die fünf Fassungen dazu. Jede ändert nur diese eine Sache, darum ist Streifen 1 wirklich das Original.
     static func probestreifen(_ art: BefundArt, vorschlag v: Double) -> [Korrektur] {
         stufenWerte(art, vorschlag: v).map { Korrektur().mit(art, $0) }

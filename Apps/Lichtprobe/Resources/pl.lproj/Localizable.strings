@@ -28,14 +28,16 @@
 "befund.keiner.text" = "Bez zastrzeżeń: %@.";
 "befund.nichtReparierbar" = "nie do uratowania, lepiej zrobić ponownie";
 "befund.rand" = "Przy obrocie znika wąski brzeg.";
-"befund.richten" = "Popraw";
+"befund.knopf.horizont" = "Wyprostuj";
+"befund.knopf.dunkel" = "Rozjaśnij";
+"befund.knopf.hell" = "Przyciemnij";
+"befund.knopf.gesichtImSchatten" = "Rozjaśnij osobę";
 "befund.selbst" = "Ustaw samodzielnie";
 "befund.unscharf" = "Nieostre lub poruszone";
 "befund.zuBlau" = "Wygląda chłodno";
 "befund.zuWarm" = "Wygląda ciepło";
 
-"beispiele.hinweis" = "Przykładowe zdjęcia, celowo przyciemnione";
-"beispiele.mitEigenem" = "Najpierw twoje zdjęcie, potem przyciemnione przykłady";
+"beispiele.hinweis" = "Przykładowe zdjęcie, celowo przyciemnione";
 
 "ergebnis.aendern" = "Zmień jasność";
 "ergebnis.aendern.beides" = "Zmień jasność lub horyzont";
@@ -202,7 +204,9 @@
 "serie.mitnehmen" = "Zachowaj";
 "serie.neu" = "Nowa seria";
 "serie.nichtGeladen" = "Nie wczytano: %d. Jeśli zdjęcia są w iCloud, potrzebujesz na chwilę internetu.";
-"serie.sichern" = "Zapisz";
+"serie.sichern.eins" = "Zapisz %d zdjęcie";
+"serie.sichern.wenige" = "Zapisz %d zdjęcia";
+"serie.sichern.viele" = "Zapisz %d zdjęć";
 "serie.teilsGesichert" = "Zapisano: %1$d, nie zapisano: %2$d. Dotknij Zapisz jeszcze raz.";
 "serie.titel" = "Serie";
 "serie.trotzdem" = "Zapisz mimo to";

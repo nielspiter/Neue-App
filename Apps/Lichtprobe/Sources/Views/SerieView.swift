@@ -87,11 +87,6 @@ final class Serie {
 
     var zuSichern: [SerienBild] { bilder.filter { $0.lage == .gerichtet } }
 
-    func leeren() {
-        bilder = []
-        meldung = nil
-    }
-
     /// „Heute, 12 Fotos“
     var kopfZeile: String { T("serie.kopf", BefundText.tag(datum), TZahl("serie.fotos", bilder.count)) }
 
@@ -204,7 +199,7 @@ final class Serie {
 }
 
 /// Serien: bis zu 50 Fotos auf einmal, jedes mit eigenem Befund. Drei Gruppen: was einen Blick braucht, was gerichtet ist, was schon gut war.
-/// Kräftig ist immer nur der nächste Schritt; „Fotos auswählen“ steht fest unten. Nur mit Voll.
+/// Fest unten steht genau ein Hauptknopf, der nächste Schritt: sichern, ansehen oder Fotos auswählen. Nur mit Voll.
 struct SerieView: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.dynamicTypeSize) private var schrift
@@ -256,24 +251,33 @@ struct SerieView: View {
     }
 
     private var uebersicht: some View {
+        Group {
+            if voll && (serie.arbeitet || !serie.bilder.isEmpty) {
+                ergebnisse
+            } else {
+                // Das Bild nimmt den freien Raum; passt nicht alles, rollt die Seite.
+                ViewThatFits(in: .vertical) {
+                    einstieg
+                    ScrollView { einstieg }
+                }
+                .frame(maxHeight: .infinity, alignment: .top)
+            }
+        }
+        .deckendeUhr()
+        .fuss { fussKnopf }
+        .grund()
+    }
+
+    private var ergebnisse: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                SeitenKopf(titel: T("serie.titel"), zeile: kopfZeile) { if voll && !serie.bilder.isEmpty && !serie.arbeitet { menue } }
-                if serie.arbeitet {
-                    laeuft
-                } else if voll && !serie.bilder.isEmpty {
-                    gruppen
-                } else {
-                    einstieg
-                }
+                SeitenKopf(titel: T("serie.titel"), zeile: kopfZeile) { if !serie.arbeitet { menue } }
+                if serie.arbeitet { laeuft } else { gruppen }
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
         }
         .scrollBounceBehavior(.basedOnSize)
-        .deckendeUhr()
-        .fuss { fussKnopf }
-        .grund()
     }
 
     private var kopfZeile: String? {
@@ -285,7 +289,7 @@ struct SerieView: View {
     private var menue: some View {
         Menu {
             Toggle(T("serie.farbe"), isOn: $serie.mitFarbe)
-            Button(T("serie.neu"), systemImage: "photo.on.rectangle") { serie.leeren() }
+            Button(T("serie.neu"), systemImage: "photo.on.rectangle") { zeigeAuswahl = true }
         } label: {
             Image(systemName: "ellipsis")
                 .font(.system(size: 18, weight: .semibold))
@@ -303,10 +307,12 @@ struct SerieView: View {
             HauptKnopf(titel: T("serie.vollAnsehen")) { core.isPaywallPresented = true }
         } else if serie.arbeitet {
             ProgressView(value: Double(serie.fortschritt), total: Double(max(1, serie.gesamt))).tint(Farbe.akzent).frame(height: 54)
-        } else if gruppe(.ansehen).isEmpty && gruppe(.gerichtet).isEmpty {
-            HauptKnopf(titel: T("serie.waehlen")) { zeigeAuswahl = true }
+        } else if !serie.zuSichern.isEmpty {
+            HauptKnopf(titel: TZahl("serie.sichern", serie.zuSichern.count)) { Task { await serie.sichern() } }
+        } else if !gruppe(.ansehen).isEmpty {
+            HauptKnopf(titel: T("serie.ansehen")) { oeffnen(gruppe(.ansehen)) }
         } else {
-            NebenKnopf(titel: T("serie.waehlen"), farbe: Farbe.akzent) { zeigeAuswahl = true }
+            HauptKnopf(titel: T("serie.waehlen")) { zeigeAuswahl = true }
         }
     }
 
@@ -318,10 +324,13 @@ struct SerieView: View {
 
     private var einstieg: some View {
         VStack(alignment: .leading, spacing: 0) {
-            VorherNachherFuenf(eigenes: nil, linienAb: 0)
-                .frame(height: gross ? 180 : 292)
+            SeitenKopf(titel: T("serie.titel"))
+            FotoStreifen(bilder: Bildwerk.vollStreifen, linienAb: 0)
+                .frame(minHeight: gross ? 180 : 240, idealHeight: gross ? 180 : 240, maxHeight: gross ? 180 : 440)
                 .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .padding(.top, 14)
             BeispielZeile().padding(.top, 8)
+            Spacer(minLength: 0)
             Satz(T("serie.leer")).padding(.top, 20)
             Beitext(T(voll ? "serie.leer.text" : "serie.voll")).padding(.top, 8)
             if voll {
@@ -336,7 +345,8 @@ struct SerieView: View {
             }
             meldung
         }
-        .padding(.top, 14)
+        .padding(.horizontal, 20)
+        .padding(.bottom, 20)
     }
 
     @ViewBuilder
@@ -354,16 +364,14 @@ struct SerieView: View {
             meldung
             if !ansehen.isEmpty {
                 kopf(TZahl("serie.g.ansehen", ansehen.count)) {
-                    KleinerKnopf(titel: T("serie.ansehen"), kraeftig: true) { oeffnen(ansehen) }
+                    // Ist nichts zu sichern, steht „Ansehen“ schon als Hauptknopf unten.
+                    if !gerichtet.isEmpty { Verweis(titel: T("serie.ansehen"), stark: true) { oeffnen(ansehen) }.fixedSize() }
                 }
                 .padding(.top, 14)
                 grosse(ansehen).padding(.top, 10)
             }
             if !gerichtet.isEmpty {
-                kopf(TZahl("serie.g.gerichtet", gerichtet.count)) {
-                    KleinerKnopf(titel: T("serie.sichern"), kraeftig: ansehen.isEmpty) { Task { await serie.sichern() } }
-                }
-                .padding(.top, 12)
+                kopf(TZahl("serie.g.gerichtet", gerichtet.count)) { EmptyView() }.padding(.top, 12)
                 kacheln(gerichtet)
             }
             ForEach([SerienBild.Lage.gesichert, .gut, .weggelassen], id: \.self) { lage in
@@ -452,28 +460,6 @@ struct SerienZiel: Identifiable {
     let reihe: [UUID]
 }
 
-/// Knopf in einer Abschnittszeile: kräftig nur, wenn er der nächste Schritt ist, sonst nur Schrift.
-struct KleinerKnopf: View {
-    let titel: String
-    let kraeftig: Bool
-    let aktion: () -> Void
-
-    var body: some View {
-        Button(action: aktion) {
-            Text(titel)
-                .schrift(.knopf)
-                .lineLimit(1)
-                .foregroundStyle(kraeftig ? Farbe.aufAkzent : Farbe.akzent)
-                .padding(.horizontal, kraeftig ? 20 : 0)
-                .frame(minHeight: 44)
-                .background { if kraeftig { Capsule().fill(Farbe.akzent) } }
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .fixedSize()
-    }
-}
-
 struct SerienKachel: View {
     let foto: SerienBild
     /// Teilt sich die Breite mit den anderen; sonst feste 68 Punkte.
@@ -533,7 +519,7 @@ struct SerienBildAnsicht: View {
 
     private func seite(_ foto: SerienBild, _ stelle: Int) -> some View {
         let anders = foto.korrektur != Korrektur()
-        return FotoSeite(bild: foto.vorher.size, zurueck: schliessen, titelOben: zaehler, immerUnterUhr: true) { _, _ in
+        return FotoSeite(bild: foto.vorher.size, zurueck: schliessen, titelOben: zaehler, art: .serie) { _ in
             VergleichFoto(original: foto.vorher, vorschlag: foto.nachher, kante: $kante, ruhig: !anders, unterUhr: false,
                           marken: (links: T("streifen.original"), rechts: T(foto.lage == .ansehen ? "streifen.mitte" : "ergebnis.gerichtet")))
         } inhalt: {

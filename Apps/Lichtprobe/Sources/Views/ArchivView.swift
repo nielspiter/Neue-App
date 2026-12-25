@@ -122,6 +122,7 @@ struct ArchivZeile: View {
                 bild(vorher, 220).overlay(alignment: .bottomLeading) { FotoMarke(text: T("ergebnis.vorher")).padding(10) }
                     .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                 bild(nachher, 220).overlay(alignment: .bottomLeading) { FotoMarke(text: T("ergebnis.nachher")).padding(10) }
+                    .overlay(alignment: .bottomTrailing) { if let stufe = abzug.stufe { StufenMarke(stufe: stufe).padding(10) } }
                     .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
             } else {
                 HStack(alignment: .firstTextBaseline, spacing: 12) {
@@ -133,6 +134,7 @@ struct ArchivZeile: View {
                     bild(vorher, 131)
                     bild(nachher, 131)
                 }
+                .overlay(alignment: .bottomTrailing) { if let stufe = abzug.stufe { StufenMarke(stufe: stufe).padding(8) } }
                 .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
             }
         }
@@ -171,9 +173,9 @@ struct ArchivAnsicht: View {
     @Environment(\.dynamicTypeSize) private var schrift
 
     var body: some View {
-        FotoSeite(bild: vorher?.size ?? CGSize(width: 4, height: 3), obenHell: FotoMass.obenHell(vorher), zurueck: schliessen, luftig: true) { _, kopf in
+        FotoSeite(bild: vorher?.size ?? CGSize(width: 4, height: 3), obenHell: FotoMass.obenHell([vorher, nachher]), zurueck: schliessen) { platz in
             if let vorher, let nachher {
-                VergleichFoto(original: vorher, vorschlag: nachher, kante: $kante, kopf: kopf,
+                VergleichFoto(original: vorher, vorschlag: nachher, kante: $kante, unterUhr: platz.randlos,
                               marken: (links: T("ergebnis.vorher"), rechts: T("ergebnis.nachher")))
             } else {
                 Farbe.flaeche

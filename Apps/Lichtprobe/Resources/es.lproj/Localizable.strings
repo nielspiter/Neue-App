@@ -28,14 +28,16 @@
 "befund.keiner.text" = "Todo bien: %@.";
 "befund.nichtReparierbar" = "no tiene arreglo, mejor repetirla";
 "befund.rand" = "Al girar se recorta un borde estrecho.";
-"befund.richten" = "Corregir";
+"befund.knopf.horizont" = "Enderezar";
+"befund.knopf.dunkel" = "Aclarar";
+"befund.knopf.hell" = "Oscurecer";
+"befund.knopf.gesichtImSchatten" = "Aclarar a la persona";
 "befund.selbst" = "Ajustar a mano";
 "befund.unscharf" = "Desenfocada o movida";
 "befund.zuBlau" = "Parece fría";
 "befund.zuWarm" = "Parece cálida";
 
-"beispiele.hinweis" = "Fotos de ejemplo, oscurecidas a propósito";
-"beispiele.mitEigenem" = "Primero tu foto, luego ejemplos oscurecidos";
+"beispiele.hinweis" = "Foto de ejemplo, oscurecida a propósito";
 
 "ergebnis.aendern" = "Cambiar el brillo";
 "ergebnis.aendern.beides" = "Cambiar brillo u horizonte";
@@ -202,7 +204,9 @@
 "serie.mitnehmen" = "Conservar";
 "serie.neu" = "Nueva serie";
 "serie.nichtGeladen" = "No cargadas: %d. Si hay fotos en iCloud, necesitas internet un momento.";
-"serie.sichern" = "Guardar";
+"serie.sichern.eins" = "Guardar %d foto";
+"serie.sichern.wenige" = "Guardar %d fotos";
+"serie.sichern.viele" = "Guardar %d fotos";
 "serie.teilsGesichert" = "%1$d guardadas, %2$d no. Toca Guardar otra vez.";
 "serie.titel" = "Series";
 "serie.trotzdem" = "Guardar igualmente";

@@ -25,10 +25,10 @@ struct StartSeite: View {
     private var gross: Bool { schrift.isAccessibilitySize }
 
     var body: some View {
-        FotoSeite(bild: CGSize(width: 3, height: 4), obenHell: FotoMass.obenHell(gezeigt.first), niedrig: true) { groesse, _ in
+        FotoSeite(bild: CGSize(width: 3, height: 4), obenHell: FotoMass.obenHell([gezeigt.first, gezeigt.last]), art: .start) { platz in
             FotoStreifen(bilder: gezeigt, ausschnitt: gross ? 0.78 : 0.5)
-                .overlay(alignment: .topLeading) { linie(groesse) }
-                .overlay { if !gross { marken(groesse) } }
+                .overlay(alignment: .topLeading) { linie(platz.flaeche) }
+                .overlay { if !gross { marken(platz.flaeche) } }
                 .accessibilityElement()
                 .accessibilityLabel(T("start.bild", BefundText.satz(fehler)))
         } inhalt: {
@@ -119,7 +119,7 @@ struct StartSeite: View {
         }
         let neu = await Task.detached(priority: .userInitiated) { () -> Fassungen in
             if let eigenes, let bild = Bildwerk.bild(aus: eigenes.daten) {
-                return Fassungen(bilder: Self.reihe(bild, eigenes.korrektur), fehler: eigenes.arten.filter { !$0.istFarbe && $0 != .unscharf }, horizont: nil, eigen: true)
+                return Fassungen(bilder: Bildwerk.streifen(eigenes.korrektur, von: bild), fehler: eigenes.arten.filter { !$0.istFarbe && $0 != .unscharf }, horizont: nil, eigen: true)
             }
             let bild = Bildwerk.beispiel(AppRecipe.beispielFoto)
             let messung = Bildwerk.labor.messen(bild), befunde = BefundRegeln.befunde(aus: messung)
@@ -130,10 +130,5 @@ struct StartSeite: View {
         eigen = neu.eigen
         fehler = neu.fehler
         bilder = neu.bilder
-    }
-
-    /// Feld 1 = Original, Feld 5 = fertig, dazwischen je ein Viertel der Korrektur mehr.
-    nonisolated private static func reihe(_ bild: CIImage, _ k: Korrektur) -> [UIImage] {
-        Bildwerk.fassungen((0..<5).map { k.anteil(Double($0) / 4) }, von: bild, kante: 1200)
     }
 }

@@ -28,14 +28,16 @@
 "befund.keiner.text" = "Niets bijzonders: %@.";
 "befund.nichtReparierbar" = "niet te redden, beter opnieuw maken";
 "befund.rand" = "Bij het draaien valt een smalle rand weg.";
-"befund.richten" = "Corrigeren";
+"befund.knopf.horizont" = "Rechtzetten";
+"befund.knopf.dunkel" = "Lichter maken";
+"befund.knopf.hell" = "Donkerder maken";
+"befund.knopf.gesichtImSchatten" = "Persoon lichter maken";
 "befund.selbst" = "Zelf instellen";
 "befund.unscharf" = "Onscherp of bewogen";
 "befund.zuBlau" = "Oogt koel";
 "befund.zuWarm" = "Oogt warm";
 
-"beispiele.hinweis" = "Voorbeeldfoto’s, met opzet donkerder gemaakt";
-"beispiele.mitEigenem" = "Eerst jouw foto, daarna donkerder gemaakte voorbeelden";
+"beispiele.hinweis" = "Voorbeeldfoto, met opzet donkerder gemaakt";
 
 "ergebnis.aendern" = "Helderheid aanpassen";
 "ergebnis.aendern.beides" = "Helderheid of horizon aanpassen";
@@ -202,7 +204,9 @@
 "serie.mitnehmen" = "Behouden";
 "serie.neu" = "Nieuwe reeks";
 "serie.nichtGeladen" = "Niet geladen: %d. Staan foto's in iCloud, dan heb je even internet nodig.";
-"serie.sichern" = "Bewaren";
+"serie.sichern.eins" = "%d foto bewaren";
+"serie.sichern.wenige" = "%d foto’s bewaren";
+"serie.sichern.viele" = "%d foto’s bewaren";
 "serie.teilsGesichert" = "%1$d bewaard, %2$d niet. Tik nog eens op Bewaren.";
 "serie.titel" = "Reeksen";
 "serie.trotzdem" = "Toch bewaren";

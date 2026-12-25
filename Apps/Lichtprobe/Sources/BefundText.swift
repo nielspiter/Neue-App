@@ -41,6 +41,16 @@ enum BefundText {
     /// Was Gradino mit diesem Punkt tut: „Heller“, „Gerade drehen“. Farbe ist Geschmack und wird nur genannt.
     static func handlung(_ art: BefundArt) -> String { T("handlung.\(art.rawValue)") }
 
+    /// Was der Hauptknopf richtet: alles Reparierbare außer der Farbe.
+    static func richtbar(_ befunde: [Befund]) -> [Befund] { befunde.filter { $0.reparierbar && !$0.art.istFarbe } }
+
+    /// Der Hauptknopf nennt die Wirkung: „Gerade drehen“, „Person aufhellen“, bei mehreren Punkten „Beides richten“.
+    static func knopf(_ befunde: [Befund]) -> String {
+        let liste = richtbar(befunde)
+        if liste.count == 1 { return T("befund.knopf.\(liste[0].art.rawValue)") }
+        return T(liste.count == 2 ? "befund.beides" : "befund.alles")
+    }
+
     static func wert(_ b: Befund) -> String {
         switch b.art {
         case .horizont: return T("wert.grad", abs(b.wert).oneDecimal)

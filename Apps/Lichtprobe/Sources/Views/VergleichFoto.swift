@@ -17,8 +17,6 @@ struct VergleichFoto: View {
     var ruhig = false
     /// Reicht die Fläche bis unter die Uhr? Dann beginnt die Linie erst darunter.
     var unterUhr = true
-    /// So viel der Fläche liegt über dem Foto (weiche Fortsetzung, `FotoGanz`).
-    var kopf: CGFloat = 0
     var marken: (links: String, rechts: String) = (links: T("streifen.original"), rechts: T("streifen.mitte"))
     /// Zum Vorlesen, wenn es nichts zu vergleichen gibt.
     var beschreibung = T("streifen.original")
@@ -30,12 +28,14 @@ struct VergleichFoto: View {
     var body: some View {
         GeometryReader { geo in
             let w = geo.size.width, h = geo.size.height
-            let rahmen = FotoMass.rahmen(original.size, in: geo.size, kopf: kopf)
+            let rahmen = FotoMass.eingepasst(original.size, in: geo.size)
             let x = kante * w
             ZStack(alignment: .topLeading) {
                 bild(original, geo.size)
-                bild(vorschlag, geo.size)
-                    .mask(alignment: .trailing) { Rectangle().frame(width: max(0, w - x)) }
+                if vorschlag !== original {
+                    bild(vorschlag, geo.size)
+                        .mask(alignment: .trailing) { Rectangle().frame(width: max(0, w - x)) }
+                }
                 zeichnungen(rahmen, geo.size)
                 Rectangle()
                     .fill(.white)
@@ -71,7 +71,7 @@ struct VergleichFoto: View {
     private var obenFrei: CGFloat { unterUhr ? 58 : 0 }
 
     private func bild(_ b: UIImage, _ groesse: CGSize) -> some View {
-        FotoGanz(bild: b, groesse: groesse, kopf: kopf, fuellen: unterUhr)
+        FotoGanz(bild: b, groesse: groesse)
     }
 
     private func setze(_ neu: CGFloat) { kante = min(Self.bereich.upperBound, max(Self.bereich.lowerBound, neu)) }
@@ -85,7 +85,7 @@ struct VergleichFoto: View {
 
     /// Hoch oben im Hochformat, unten im Querformat, nie auf Horizont oder Gesicht.
     private func griffHoehe(_ r: CGRect) -> CGFloat {
-        let quer = !FotoMass.randlos(original.size)
+        let quer = original.size.width >= original.size.height
         let plaetze: [CGFloat] = quer ? [0.68, 0.36, 0.85, 0.2] : [0.36, 0.72, 0.24, 0.85]
         let frei = plaetze.first { anteil in
             let y = r.minY + anteil * r.height
@@ -101,12 +101,12 @@ struct VergleichFoto: View {
 
     // MARK: Marken
 
-    /// Wird die eigene Seite schmaler als die Marke und 24 Punkte, verschwindet die Marke.
+    /// Wird die eigene Seite schmaler als die Marke mit ihrem Rand, verschwindet die Marke.
     private func marke(_ text: String, platz: CGFloat, _ ecke: Alignment, _ groesse: CGSize) -> some View {
         FotoMarke(text: text)
             .padding(12)
             .frame(width: groesse.width, height: groesse.height, alignment: ecke)
-            .opacity(ruhig || platz < Self.markenBreite(text) + 24 ? 0 : 1)
+            .opacity(ruhig || platz < Self.markenBreite(text) + 18 ? 0 : 1)
             .allowsHitTesting(false)
     }
 

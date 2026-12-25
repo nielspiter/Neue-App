@@ -52,6 +52,7 @@ struct FotoStreifen: View {
 
 /// Während geprüft wird: Das Foto steht schon da und wird Streifen für Streifen hell. Mit „Bewegung reduzieren“ stehen nur die Linien.
 struct StreifenLauf: View {
+    var linienAb: CGFloat = 58
     @Environment(\.accessibilityReduceMotion) private var ruhig
 
     var body: some View {
@@ -64,7 +65,7 @@ struct StreifenLauf: View {
             }
             .animation(ruhig ? nil : .easeOut(duration: 0.2), value: takt)
         }
-        .overlay { StreifenLinien(ab: 58).fill(Color.white) }
+        .overlay { StreifenLinien(ab: linienAb).fill(Color.white) }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
@@ -94,8 +95,8 @@ struct StreifenWahl: View {
     var eigene: UIImage?
     var art: BefundArt
     var vorschlag: Double
-    /// So viel der Fläche liegt über dem Foto.
-    var kopf: CGFloat = 0
+    /// Die Trennlinien beginnen erst unter der Uhr.
+    var linienAb: CGFloat = 58
 
     @Environment(\.accessibilityReduceMotion) private var ruhig
     private static let laenger: CGFloat = 14
@@ -129,7 +130,7 @@ struct StreifenWahl: View {
     private var ganz: Bool { gefuellt && gewaehlt != nil }
 
     private func ganzesFoto(_ b: UIImage, _ g: CGSize) -> some View {
-        FotoGanz(bild: b, groesse: g, kopf: kopf)
+        FotoGanz(bild: b, groesse: g)
     }
 
     private func streifen(_ i: Int, _ g: CGSize) -> some View {
@@ -147,7 +148,7 @@ struct StreifenWahl: View {
     private func linien(_ g: CGSize) -> some View {
         let feld = g.width / 5
         return ZStack(alignment: .topLeading) {
-            StreifenLinien(ab: 58).fill(Color.white).frame(height: g.height - Self.laenger)
+            StreifenLinien(ab: linienAb).fill(Color.white).frame(height: g.height - Self.laenger)
             // Der Vorschlag ist im Bild markiert; darunter steht sein Wert, derselbe wie im Befund.
             if vorschlag != 0 {
                 FotoMarke(text: T("streifen.mitte"), schmal: true)

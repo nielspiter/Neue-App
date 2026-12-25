@@ -28,14 +28,16 @@
 "befund.keiner.text" = "Rien à signaler : %@.";
 "befund.nichtReparierbar" = "impossible à sauver, mieux vaut la reprendre";
 "befund.rand" = "La rotation coupe un petit bord.";
-"befund.richten" = "Corriger";
+"befund.knopf.horizont" = "Redresser";
+"befund.knopf.dunkel" = "Éclaircir";
+"befund.knopf.hell" = "Assombrir";
+"befund.knopf.gesichtImSchatten" = "Éclaircir la personne";
 "befund.selbst" = "Régler moi-même";
 "befund.unscharf" = "Floue ou bougée";
 "befund.zuBlau" = "Semble froide";
 "befund.zuWarm" = "Semble chaude";
 
-"beispiele.hinweis" = "Photos d’exemple, assombries exprès";
-"beispiele.mitEigenem" = "Ta photo d’abord, puis des exemples assombris";
+"beispiele.hinweis" = "Photo d’exemple, assombrie exprès";
 
 "ergebnis.aendern" = "Modifier la luminosité";
 "ergebnis.aendern.beides" = "Modifier luminosité ou horizon";
@@ -202,7 +204,9 @@
 "serie.mitnehmen" = "Garder";
 "serie.neu" = "Nouvelle série";
 "serie.nichtGeladen" = "Non chargées : %d. Si des photos sont dans iCloud, il faut Internet un instant.";
-"serie.sichern" = "Enregistrer";
+"serie.sichern.eins" = "Enregistrer %d photo";
+"serie.sichern.wenige" = "Enregistrer %d photos";
+"serie.sichern.viele" = "Enregistrer %d photos";
 "serie.teilsGesichert" = "%1$d enregistrées, %2$d non. Touche à nouveau Enregistrer.";
 "serie.titel" = "Séries";
 "serie.trotzdem" = "Enregistrer quand même";

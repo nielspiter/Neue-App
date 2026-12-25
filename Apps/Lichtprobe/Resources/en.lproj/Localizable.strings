@@ -28,14 +28,16 @@
 "befund.keiner.text" = "Looks fine: %@.";
 "befund.nichtReparierbar" = "can’t be saved, better retake it";
 "befund.rand" = "Turning it trims a narrow edge.";
-"befund.richten" = "Fix";
+"befund.knopf.horizont" = "Straighten";
+"befund.knopf.dunkel" = "Brighten";
+"befund.knopf.hell" = "Darken";
+"befund.knopf.gesichtImSchatten" = "Brighten person";
 "befund.selbst" = "Adjust it yourself";
 "befund.unscharf" = "Blurry or shaky";
 "befund.zuBlau" = "Looks cool";
 "befund.zuWarm" = "Looks warm";
 
-"beispiele.hinweis" = "Sample photos, darkened on purpose";
-"beispiele.mitEigenem" = "Your photo first, then darkened samples";
+"beispiele.hinweis" = "Sample photo, darkened on purpose";
 
 "ergebnis.aendern" = "Change brightness";
 "ergebnis.aendern.beides" = "Change brightness or horizon";
@@ -202,7 +204,9 @@
 "serie.mitnehmen" = "Keep";
 "serie.neu" = "New series";
 "serie.nichtGeladen" = "Not loaded: %d. If photos are in iCloud, you need internet for a moment.";
-"serie.sichern" = "Save";
+"serie.sichern.eins" = "Save %d photo";
+"serie.sichern.wenige" = "Save %d photos";
+"serie.sichern.viele" = "Save %d photos";
 "serie.teilsGesichert" = "%1$d saved, %2$d not. Tap Save again.";
 "serie.titel" = "Series";
 "serie.trotzdem" = "Save anyway";

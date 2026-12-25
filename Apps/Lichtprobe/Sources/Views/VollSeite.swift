@@ -1,4 +1,5 @@
 import SwiftUI
+import CoreImage
 import StoreKit
 import PhotoCore
 
@@ -72,64 +73,10 @@ struct Tarif: Identifiable {
     }
 }
 
-/// Fünf Fotos nebeneinander, oben vorher, unten nachher. Vorn steht das eigene gerichtete Foto, wenn es eines gibt; der Rest sind Beispiele.
-struct VorherNachherFuenf: View {
-    var eigenes: Bildwerk.Paar?
-    var linienAb: CGFloat = 58
-
-    /// Waagrechter Ausschnitt je Beispiel (0 = links, 1 = rechts), in der Reihenfolge von `Bildwerk.bezahlBeispiele`.
-    private static let lagen: [CGFloat] = [0.5, 0.46, 0.08, 0.38, 0.84]
-
-    private var paare: [Bildwerk.Paar] {
-        guard let eigenes else { return Bildwerk.fertigePaare }
-        return [eigenes] + Bildwerk.fertigePaare.dropFirst()
-    }
-
-    var body: some View {
-        GeometryReader { geo in
-            let feld = geo.size.width / 5, halb = geo.size.height / 2
-            ZStack(alignment: .topLeading) {
-                Farbe.flaeche
-                ForEach(Array(paare.enumerated()), id: \.offset) { i, paar in
-                    stueck(paar.vorher, i, feld, halb).offset(x: CGFloat(i) * feld)
-                    stueck(paar.nachher, i, feld, halb).offset(x: CGFloat(i) * feld, y: halb)
-                }
-                StreifenLinien(ab: linienAb).fill(Color.white)
-                Rectangle().fill(.white).frame(height: 2).offset(y: halb - 1)
-                marke("ergebnis.vorher", feld, halb)
-                marke("ergebnis.nachher", feld, 2 * halb)
-            }
-            .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
-            .clipped()
-        }
-        .accessibilityElement()
-        .accessibilityLabel(T("vergleich.name"))
-    }
-
-    private func stueck(_ bild: UIImage, _ i: Int, _ feld: CGFloat, _ hoehe: CGFloat) -> some View {
-        let g = CGSize(width: feld + 0.5, height: hoehe), r = FotoMass.gefuellt(bild.size, in: g)
-        let lage = eigenes != nil && i == 0 ? 0.5 : Self.lagen[min(i, 4)]
-        return Image(uiImage: bild).resizable()
-            .frame(width: r.width, height: r.height)
-            .offset(x: (g.width - r.width) * lage, y: r.minY)
-            .frame(width: g.width, height: g.height, alignment: .topLeading)
-            .clipped()
-    }
-
-    private func marke(_ key: String, _ feld: CGFloat, _ unterkante: CGFloat) -> some View {
-        // Beide Marken beginnen an derselben Kante, egal wie lang ihr Wort ist.
-        FotoMarke(text: T(key).lowercased(with: AppSprache.locale), schmal: true)
-            .frame(width: max(0, feld - 10), height: max(0, unterkante - 8), alignment: .bottomLeading)
-            .offset(x: 6)
-    }
-}
-
-/// Sagt unter den Bildern, dass die Beispiele absichtlich abgedunkelt sind; ein eigenes Foto vorn wird unterschieden.
+/// Sagt unter dem Beispielbild, dass es absichtlich abgedunkelt ist.
 struct BeispielZeile: View {
-    var mitEigenem = false
-
     var body: some View {
-        Text(T(mitEigenem ? "beispiele.mitEigenem" : "beispiele.hinweis"))
+        Text(T("beispiele.hinweis"))
             .schrift(.fein)
             .foregroundStyle(Farbe.leise)
             .fixedSize(horizontal: false, vertical: true)
@@ -137,10 +84,16 @@ struct BeispielZeile: View {
     }
 }
 
-/// Bezahlseite: oben fünf Fotos vorher und nachher, darunter drei gleiche Zeilen mit Preis; das Jahr ist vorgewählt.
+/// Bezahlseite: oben ein Foto in fünf Streifen vom Fehler zum Ergebnis (das eigene, sonst ein Beispiel), darunter drei gleiche Zeilen mit Preis; das Jahr ist vorgewählt.
 /// Der Knopf nennt die Wahl, darunter stehen Betrag, Verlängerung und Kündigung. Ohne Antwort von Apple gibt es keinen Preis und keinen Kauf.
 struct VollSeite: View {
-    let eigenes: Bildwerk.Paar?
+    /// Das gerade gerichtete eigene Foto.
+    struct Eigenes {
+        let vorschau: CIImage
+        let korrektur: Korrektur
+    }
+
+    let eigenes: Eigenes?
     let schliessen: () -> Void
     @Environment(CoreServices.self) private var core
     @Environment(\.openURL) private var openURL
@@ -149,6 +102,7 @@ struct VollSeite: View {
     @State private var kauft = false
     @State private var meldung: String?
     @State private var unterkante: CGFloat = 1000
+    @State private var eigeneStreifen: [UIImage] = []
 
     private var kaeufe: Purchases { core.purchases }
     private var tarife: [Tarif] { Tarif.alle(kaeufe) }
@@ -166,7 +120,7 @@ struct VollSeite: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
                         bild.frame(height: gross ? oben + 52 : ganz * 0.31)
-                            .overlay(alignment: .top) { if !gross && FotoMass.obenHell(eigenes?.vorher) { UhrVerlauf() } }
+                            .overlay(alignment: .top) { if FotoMass.obenHell([streifen.first, streifen.last]) { UhrVerlauf() } }
                             .background { UnterkanteMesser(unterkante: $unterkante) }
                         inhalt.padding(.horizontal, 20).padding(.top, gross ? 12 : 8).padding(.bottom, gross ? 24 : 12)
                     }
@@ -192,23 +146,27 @@ struct VollSeite: View {
         .grund()
         .accessibilityAction(.escape) { schliessen() }
         .task { await kaeufe.loadProducts() }
+        .task {
+            guard let eigenes, eigeneStreifen.isEmpty else { return }
+            let bild = eigenes.vorschau, k = eigenes.korrektur
+            eigeneStreifen = await Task.detached(priority: .userInitiated) { Bildwerk.streifen(k, von: bild) }.value
+        }
         .onChange(of: kaeufe.hasAccess) { _, voll in if voll { schliessen() } }
         .alert(meldung ?? "", isPresented: Binding(get: { meldung != nil }, set: { if !$0 { meldung = nil } })) {
             Button(T("allgemein.ok"), role: .cancel) {}
         }
     }
 
-    /// Sehr große Schrift: nur ein schmales Band mit einem Motiv in fünf Streifen, damit alle Preise auf das erste Bild passen.
-    @ViewBuilder
-    private var bild: some View {
-        if gross { FotoStreifen(bilder: Bildwerk.startStreifen, ausschnitt: 0.84) } else { VorherNachherFuenf(eigenes: eigenes) }
-    }
+    private var streifen: [UIImage] { eigenes == nil ? Bildwerk.vollStreifen : eigeneStreifen }
+
+    /// Bei sehr großer Schrift nur ein schmales Band, damit alle Preise auf das erste Bild passen.
+    private var bild: some View { FotoStreifen(bilder: streifen, ausschnitt: eigenes == nil ? 0.32 : 0.5) }
 
     private var inhalt: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if !gross { BeispielZeile(mitEigenem: eigenes != nil).padding(.bottom, 14) }
+            if !gross && eigenes == nil { BeispielZeile().padding(.bottom, 14) }
             Text(T("voll.titel"))
-                .schrift(gross ? .abschnitt : .befund)
+                .schrift(.befund)
                 .foregroundStyle(Farbe.tinte)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
@@ -217,7 +175,7 @@ struct VollSeite: View {
             if allesRollt { fein.padding(.top, 12) }
             if gross {
                 Beitext(T("voll.text")).padding(.top, 16)
-                BeispielZeile().padding(.top, 12)
+                if eigenes == nil { BeispielZeile().padding(.top, 12) }
             }
         }
     }
@@ -329,7 +287,8 @@ struct VollSeite: View {
     }
 }
 
-/// Eine Preiszeile: Wahlkreis, Name mit Zusatz, Preis rechts. Bei sehr großer Schrift steht der Preis unter dem Namen.
+/// Eine Preiszeile: Wahlkreis, Name, Preis rechts, darunter der Zusatz (Bindung, Preis im Monat). Der Zusatz fehlt bei keiner Schriftgröße.
+/// Passt der Preis bei sehr großer Schrift nicht neben den Namen, steht er darunter.
 struct PreisZeile: View {
     let tarif: Tarif
     let an: Bool
@@ -343,16 +302,28 @@ struct PreisZeile: View {
             HStack(spacing: gross ? 14 : 12) {
                 kreis
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(tarif.name).schrift(.textStark).foregroundStyle(Farbe.tinte).lineLimit(1).minimumScaleFactor(0.6)
                     if gross {
-                        preis
+                        ViewThatFits(in: .horizontal) {
+                            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                                name
+                                Spacer(minLength: 0)
+                                preis
+                            }
+                            VStack(alignment: .leading, spacing: 0) {
+                                name
+                                preis
+                            }
+                        }
                     } else {
-                        Text(tarif.zusatz).schrift(.neben).foregroundStyle(Farbe.leise).fixedSize(horizontal: false, vertical: true)
+                        name
                     }
+                    Text(tarif.zusatz).schrift(.neben).foregroundStyle(Farbe.leise).fixedSize(horizontal: false, vertical: true)
                 }
                 .multilineTextAlignment(.leading)
-                Spacer(minLength: 8)
-                if !gross { preis }
+                if !gross {
+                    Spacer(minLength: 8)
+                    preis
+                }
             }
             .padding(.vertical, gross ? 10 : 8)
             .frame(maxWidth: .infinity, minHeight: 62, alignment: .leading)
@@ -361,6 +332,10 @@ struct PreisZeile: View {
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(an ? [.isButton, .isSelected] : .isButton)
+    }
+
+    private var name: some View {
+        Text(tarif.name).schrift(.textStark).foregroundStyle(Farbe.tinte).lineLimit(1).minimumScaleFactor(0.6)
     }
 
     private var preis: some View {

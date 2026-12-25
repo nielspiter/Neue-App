@@ -28,14 +28,16 @@
 "befund.keiner.text" = "Unauffällig: %@.";
 "befund.nichtReparierbar" = "nicht zu retten, besser neu aufnehmen";
 "befund.rand" = "Beim Drehen fällt ein schmaler Rand weg.";
-"befund.richten" = "Richten";
+"befund.knopf.horizont" = "Gerade drehen";
+"befund.knopf.dunkel" = "Aufhellen";
+"befund.knopf.hell" = "Abdunkeln";
+"befund.knopf.gesichtImSchatten" = "Person aufhellen";
 "befund.selbst" = "Selbst einstellen";
 "befund.unscharf" = "Unscharf oder verwackelt";
 "befund.zuBlau" = "Wirkt kühl";
 "befund.zuWarm" = "Wirkt warm";
 
-"beispiele.hinweis" = "Beispielfotos, absichtlich abgedunkelt";
-"beispiele.mitEigenem" = "Vorn dein Foto, daneben abgedunkelte Beispiele";
+"beispiele.hinweis" = "Beispielfoto, absichtlich abgedunkelt";
 
 "ergebnis.aendern" = "Helligkeit ändern";
 "ergebnis.aendern.beides" = "Helligkeit oder Horizont ändern";
@@ -202,7 +204,9 @@
 "serie.mitnehmen" = "Behalten";
 "serie.neu" = "Neue Serie";
 "serie.nichtGeladen" = "Nicht geladen: %d. Liegen Fotos in iCloud, brauchst du kurz Internet.";
-"serie.sichern" = "Sichern";
+"serie.sichern.eins" = "%d Foto sichern";
+"serie.sichern.wenige" = "%d Fotos sichern";
+"serie.sichern.viele" = "%d Fotos sichern";
 "serie.teilsGesichert" = "%1$d gesichert, %2$d nicht. Tippe noch einmal auf Sichern.";
 "serie.titel" = "Serien";
 "serie.trotzdem" = "Trotzdem sichern";

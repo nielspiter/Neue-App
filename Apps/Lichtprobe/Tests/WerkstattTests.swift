@@ -197,37 +197,85 @@ final class WerkstattTests: XCTestCase {
         for form in ["eins", "wenige", "viele"] { XCTAssertNotEqual(T("start.rest.\(form)"), "start.rest.\(form)") }
     }
 
-    /// Das geprüfte Foto steht ganz da, nie beschnitten; das Querformat unter der Uhr.
-    func testFotoStehtGanzAufDerSeite() {
-        let hoch = CGSize(width: 900, height: 1200), quer = CGSize(width: 1200, height: 800), schmal = CGSize(width: 600, height: 1300)
-        XCTAssertTrue(FotoMass.randlos(hoch))
-        XCTAssertFalse(FotoMass.randlos(quer))
-        XCTAssertEqual(FotoMass.flaeche(hoch, breite: 393, hoechstens: 530).height, 524, accuracy: 0.5)
-        XCTAssertEqual(FotoMass.flaeche(quer, breite: 393, hoechstens: 530).height, 262, accuracy: 0.5)
-        let platz = FotoMass.flaeche(schmal, breite: 393, hoechstens: 530), r = FotoMass.eingepasst(schmal, in: platz)
-        XCTAssertLessThanOrEqual(r.height, platz.height + 0.5)
-        XCTAssertGreaterThanOrEqual(r.minX, 0)
-        XCTAssertEqual(r.width / r.height, 600.0 / 1300.0, accuracy: 0.001)
+    private func platz(_ w: CGFloat, _ h: CGFloat, _ art: FotoMass.Seitenart = .normal) -> FotoPlatz {
+        FotoMass.platz(CGSize(width: w, height: h), breite: 393, ganz: 852, uhr: 59, art: art)
     }
 
-    /// Quadrat und Querformat beginnen randlos: Über dem ganzen Foto liegt nur seine weiche Fortsetzung, höchstens bis 3:4.
-    func testKurzesFotoFuelltDieSeiteOhneBeschnitt() {
-        func kopf(_ bild: CGSize) -> CGFloat {
-            FotoMass.kopf(FotoMass.flaeche(bild, breite: 393, hoechstens: 524), hoechstens: 524, oben: 59)
+    /// Das geprüfte Foto steht immer ganz da, nie beschnitten und ohne Füllung daneben: Die Fläche hat genau seine Form.
+    func testFotoStehtGanzAufDerSeite() {
+        let formen: [(CGFloat, CGFloat)] = [(900, 1200), (1200, 900), (1200, 800), (1920, 1080), (576, 576), (499, 600), (600, 900), (600, 1300), (3000, 1000)]
+        for (w, h) in formen {
+            for art in [FotoMass.Seitenart.normal, .serie, .gross] {
+                let p = platz(w, h, art)
+                XCTAssertEqual(p.flaeche.width / p.flaeche.height, w / h, accuracy: 0.001, "\(w) × \(h)")
+                XCTAssertLessThanOrEqual(p.flaeche.width, 393.01)
+                XCTAssertLessThanOrEqual(p.unten, 852 * 0.665, "darunter bleibt Platz für Satz und Knopf")
+            }
         }
-        XCTAssertEqual(kopf(CGSize(width: 900, height: 1200)), 0, accuracy: 0.5)
-        XCTAssertEqual(kopf(CGSize(width: 576, height: 576)), 111, accuracy: 0.5)
-        XCTAssertEqual(kopf(CGSize(width: 1200, height: 900)), 111, accuracy: 0.5)
-        XCTAssertEqual(kopf(CGSize(width: 499, height: 600)), 51.5, accuracy: 1)
-        let r = FotoMass.rahmen(CGSize(width: 576, height: 576), in: CGSize(width: 393, height: 504), kopf: 111)
-        XCTAssertEqual(r, CGRect(x: 0, y: 111, width: 393, height: 393))
+    }
+
+    /// Nur 3:4 liegt unter der Uhr. Alles andere beginnt unter dem Zurück-Knopf, schmale Fotos daneben und ohne ihn zu berühren.
+    func testKurzesFotoStehtUnterDemKnopf() {
+        XCTAssertEqual(platz(900, 1200), FotoPlatz(flaeche: CGSize(width: 393, height: 524), oben: 0))
+        XCTAssertEqual(platz(1200, 900).oben, 119)
+        XCTAssertEqual(platz(1200, 900).flaeche.height, 294.75, accuracy: 0.01)
+        XCTAssertEqual(platz(576, 576).flaeche.width, 393, accuracy: 0.01)
+        XCTAssertFalse(platz(900, 1200, .serie).randlos)
+        for p in [platz(600, 900), platz(600, 1300), platz(900, 1200, .gross), platz(499, 600)] where p.oben < 119 {
+            XCTAssertGreaterThanOrEqual((393 - p.flaeche.width) / 2, 60, "neben dem Knopf (16 bis 60)")
+        }
+    }
+
+    /// Bei der größten Schrift rückt das Foto zusammen, damit alle Zeilen auf die erste Seite passen.
+    func testGrosseSchriftMachtDasFotoKleiner() {
+        XCTAssertLessThan(platz(900, 1200, .gross).unten, 345)
+        XCTAssertGreaterThan(platz(900, 1200, .gross).flaeche.width, 190)
+    }
+
+    /// Das Archiv zeigt, welcher Streifen gewählt wurde; Licht zählt vor Horizont.
+    func testStufeImArchiv() {
+        let beides = [Befund(art: .horizont, wert: 2.4), Befund(art: .dunkel, wert: 2)]
+        XCTAssertEqual(Korrektur.vorschlag(fuer: beides).stufe(fuer: beides), 2)
+        XCTAssertEqual(Korrektur(drehungGrad: -2.4, belichtung: 3).stufe(fuer: beides), 3)
+        XCTAssertEqual(Korrektur(drehungGrad: -4.8).stufe(fuer: beides), 4, "Licht gelassen: Der Horizont zählt")
+        XCTAssertEqual(Korrektur(schatten: 2.5).stufe(fuer: [Befund(art: .gesichtImSchatten, wert: 1.5)]), 3)
+        XCTAssertNil(Korrektur().stufe(fuer: beides))
+        XCTAssertNil(Korrektur(belichtung: 1).stufe(fuer: []))
+    }
+
+    /// Der Hauptknopf nennt die Wirkung, Farbe zählt nie mit.
+    func testHauptknopfNenntDieWirkung() {
+        let schief = Befund(art: .horizont, wert: 4), person = Befund(art: .gesichtImSchatten, wert: 1), farbe = Befund(art: .zuBlau, wert: 12)
+        XCTAssertEqual(BefundText.knopf([schief]), T("befund.knopf.horizont"))
+        XCTAssertEqual(BefundText.knopf([person, farbe]), T("befund.knopf.gesichtImSchatten"))
+        XCTAssertEqual(BefundText.knopf([schief, person, farbe]), T("befund.beides"))
+        for art in ["horizont", "dunkel", "hell", "gesichtImSchatten"] { XCTAssertNotEqual(T("befund.knopf.\(art)"), "befund.knopf.\(art)") }
+        for form in ["eins", "wenige", "viele"] { XCTAssertNotEqual(T("serie.sichern.\(form)"), "serie.sichern.\(form)") }
+    }
+
+    /// Helle Ecke links oder rechts genügt, damit Uhr und Symbole einen Schatten bekommen.
+    func testHelleEckeBrauchtSchatten() {
+        func bild(_ rechts: UIColor) -> UIImage {
+            let form = UIGraphicsImageRendererFormat()
+            form.scale = 1
+            return UIGraphicsImageRenderer(size: CGSize(width: 90, height: 100), format: form).image { c in
+                UIColor.black.setFill()
+                c.fill(CGRect(x: 0, y: 0, width: 90, height: 100))
+                rechts.setFill()
+                c.fill(CGRect(x: 60, y: 0, width: 30, height: 100))
+            }
+        }
+        XCTAssertTrue(FotoMass.obenHell([bild(UIColor(red: 0.45, green: 0.8, blue: 0.85, alpha: 1))]), "helles Türkis")
+        XCTAssertFalse(FotoMass.obenHell([bild(.darkGray), nil]))
     }
 
     /// Bei einer Person teilt die Linie das Gesicht, nicht Hand gegen Gesicht.
     func testLinieStehtImGesicht() {
+        // Auch ganz am Rand bleibt auf dem Gerät Platz für beide Marken („Original“, „Vorschlag“).
+        XCTAssertGreaterThan(393 * (1 - FotoMass.startKante(gesicht: CGRect(x: 0.9, y: 0.4, width: 0.1, height: 0.1))), VergleichFoto.markenBreite(T("streifen.mitte")) + 18)
         XCTAssertEqual(FotoMass.startKante(gesicht: nil), 0.5)
         XCTAssertEqual(FotoMass.startKante(gesicht: CGRect(x: 0.5, y: 0.4, width: 0.3, height: 0.4)), 0.65, accuracy: 0.001)
-        XCTAssertEqual(FotoMass.startKante(gesicht: CGRect(x: 0.9, y: 0.4, width: 0.1, height: 0.1)), 0.72, accuracy: 0.001)
+        XCTAssertEqual(FotoMass.startKante(gesicht: CGRect(x: 0.9, y: 0.4, width: 0.1, height: 0.1)), 0.66, accuracy: 0.001)
     }
 
     /// Die Horizontlinie lässt Lücken, wo der Horizont verdeckt ist, und endet an der Trennlinie.

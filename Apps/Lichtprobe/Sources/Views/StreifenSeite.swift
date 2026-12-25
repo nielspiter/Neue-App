@@ -22,6 +22,7 @@ struct StreifenSeite: View {
     @State private var fein = false
     @State private var feinWert: Double
     @State private var eigene: UIImage?
+    @State private var obenHell = false
     @Environment(\.dynamicTypeSize) private var schrift
 
     init(vorschau: CIImage, befunde: [Befund], punkte: [BefundArt], mitGesicht: Bool, korrektur: Korrektur, art: BefundArt,
@@ -53,13 +54,12 @@ struct StreifenSeite: View {
     private var werte: [Double] { Korrektur.stufenWerte(art, vorschlag: vorschlag) }
 
     var body: some View {
-        FotoSeite(bild: vorschau.extent.size, obenHell: FotoMass.obenHell(bilder.first), zurueck: abbrechen) { _, kopf in
-            StreifenWahl(bilder: bilder, gewaehlt: $gewaehlt, gefuellt: $gefuellt, eigene: eigene, art: art, vorschlag: vorschlag, kopf: kopf)
+        FotoSeite(bild: vorschau.extent.size, obenHell: obenHell, zurueck: abbrechen, schrumpft: false,
+                  zeileUnterFoto: AnyView(StreifenWorte(gewaehlt: gewaehlt, art: art, vorschlag: vorschlag).padding(.top, 9))) { platz in
+            StreifenWahl(bilder: bilder, gewaehlt: $gewaehlt, gefuellt: $gefuellt, eigene: eigene, art: art, vorschlag: vorschlag,
+                         linienAb: platz.randlos ? 58 : 0)
         } inhalt: {
             VStack(alignment: .leading, spacing: 0) {
-                StreifenWorte(gewaehlt: gewaehlt, art: art, vorschlag: vorschlag)
-                    .padding(.horizontal, -20)
-                    .padding(.top, -9)
                 if punkte.count > 1 { umschalter.padding(.top, 10) }
                 Satz(T("frage.\(art.rawValue)")).padding(.top, 16)
                 Beitext(hinweis).padding(.top, 4)
@@ -177,6 +177,7 @@ struct StreifenSeite: View {
         let gerechnet = await Task.detached(priority: .userInitiated) { Bildwerk.fassungen(stufen, von: bild, kante: 1200) }.value
         guard !Task.isCancelled else { return }
         bilder = gerechnet
+        obenHell = FotoMass.obenHell(gerechnet)
         // Nur für Bildschirmfotos (`-shotStufe 4`): diese Fassung groß zeigen.
         if let nr = UserDefaults.standard.string(forKey: "shotStufe").flatMap(Int.init), (0..<5).contains(nr) {
             gewaehlt = nr

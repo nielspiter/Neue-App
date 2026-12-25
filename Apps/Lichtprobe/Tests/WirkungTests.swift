@@ -621,21 +621,25 @@ final class WirkungTests: XCTestCase {
         func raster(_ bild: UIImage) throws -> Raster {
             labor.raster(CIImage(cgImage: try XCTUnwrap(bild.cgImage)), kante: 480).verkleinert(auf: 48)
         }
-        XCTAssertEqual(Bildwerk.fertigePaare.count, 5)
-        for b in Bildwerk.bezahlBeispiele {
-            let fertig = try XCTUnwrap(Bildwerk.fertigesPaar(b.name), b.name)
-            let gerechnet = try XCTUnwrap(Bildwerk.beispielPaar(b.name, licht: b.licht, kante: 1200), b.name)
-            XCTAssertLessThan(abstand(try raster(fertig.vorher), try raster(gerechnet.vorher)), 0.06, "\(b.name) vorher")
-            XCTAssertLessThan(abstand(try raster(fertig.nachher), try raster(gerechnet.nachher)), 0.06, "\(b.name) nachher")
+        let fertig = try XCTUnwrap(Bildwerk.fertigesPaar("kueste")), gerechnet = try XCTUnwrap(Bildwerk.beispielPaar("kueste", licht: 0, kante: 1200))
+        XCTAssertLessThan(abstand(try raster(fertig.vorher), try raster(gerechnet.vorher)), 0.06, "vorher")
+        XCTAssertLessThan(abstand(try raster(fertig.nachher), try raster(gerechnet.nachher)), 0.06, "nachher")
+        // Start, Bezahlseite, Serie: Jedes Fünftel zeigt genau seine Fassung, vom Original bis gerichtet.
+        let reihen: [(streifen: [UIImage], vorlage: CIImage)] = [
+            (streifen: Bildwerk.startStreifen, vorlage: Bildwerk.beispiel(AppRecipe.beispielFoto)),
+            (streifen: Bildwerk.vollStreifen, vorlage: Bildwerk.beispiel(Bildwerk.vollFoto, licht: Bildwerk.vollLicht, kante: 1200))
+        ]
+        for (streifen, vorlage) in reihen {
+            XCTAssertEqual(streifen.count, 5)
+            let bild = CIImage(cgImage: try XCTUnwrap(streifen.first?.cgImage)), e = vorlage.extent
+            XCTAssertEqual(bild.extent.size, e.size)
+            let k = Korrektur.vorschlag(fuer: BefundRegeln.befunde(aus: labor.messen(vorlage)), mitFarbe: false)
+            XCTAssertNotEqual(k, Korrektur())
+            for i in 0..<5 {
+                let feld = CGRect(x: e.width * CGFloat(i) / 5 + 20, y: 0, width: e.width / 5 - 40, height: e.height)
+                XCTAssertEqual(hell(bild, in: feld), hell(labor.anwenden(k.anteil(Double(i) / 4), auf: vorlage), in: feld), accuracy: i == 0 ? 0.02 : 0.05, "Streifen \(i + 1)")
+            }
         }
-        // Start: erstes Fünftel = Original, letztes = gerichtet.
-        XCTAssertEqual(Bildwerk.startStreifen.count, 5)
-        let start = CIImage(cgImage: try XCTUnwrap(Bildwerk.startStreifen.first?.cgImage)), vorlage = Bildwerk.beispiel(AppRecipe.beispielFoto)
-        XCTAssertEqual(start.extent.size, vorlage.extent.size)
-        let k = Korrektur.vorschlag(fuer: BefundRegeln.befunde(aus: labor.messen(vorlage)), mitFarbe: false), e = vorlage.extent
-        let links = CGRect(x: 20, y: 0, width: e.width / 5 - 40, height: e.height), rechts = links.offsetBy(dx: e.width * 4 / 5, dy: 0)
-        XCTAssertEqual(hell(start, in: links), hell(vorlage, in: links), accuracy: 0.02)
-        XCTAssertEqual(hell(start, in: rechts), hell(labor.anwenden(k, auf: vorlage), in: rechts), accuracy: 0.05)
     }
 
     /// Die mitgelieferten Beispiele, die absichtlich abgedunkelt gezeigt werden, melden genau das.

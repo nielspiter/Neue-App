@@ -26,9 +26,11 @@ enum Farbe {
 
     // Auf Fotos, in Hell und Dunkel gleich.
     static let dunkelImFoto = dynamisch(0x081018, 0x081018)
-    /// Seitlich neben Fotos, die länger als 3:4 sind.
+    /// Unter den Streifen, bis die Bilder da sind.
     static let rahmen = dynamisch(0x17232C, 0x17232C)
     static let griff = dynamisch(0x3F6675, 0x3F6675)
+    /// Gewählter Balken auf weißer Marke.
+    static let stufeAufWeiss = dynamisch(0x006F91, 0x006F91)
     /// Die fünf Balken im Griff, dunkel nach hell.
     static let griffBalken: [Color] = [0x17303D, 0x3F6675, 0x7398A5, 0xA9C6D0, 0xD3E6EC].map { dynamisch($0, $0) }
 }

@@ -28,14 +28,16 @@
 "befund.keiner.text" = "A posto: %@.";
 "befund.nichtReparierbar" = "non si salva, meglio rifarla";
 "befund.rand" = "Ruotando si perde un bordo sottile.";
-"befund.richten" = "Correggi";
+"befund.knopf.horizont" = "Raddrizza";
+"befund.knopf.dunkel" = "Schiarisci";
+"befund.knopf.hell" = "Scurisci";
+"befund.knopf.gesichtImSchatten" = "Schiarisci la persona";
 "befund.selbst" = "Regola a mano";
 "befund.unscharf" = "Sfocata o mossa";
 "befund.zuBlau" = "Sembra fredda";
 "befund.zuWarm" = "Sembra calda";
 
-"beispiele.hinweis" = "Foto di esempio, scurite apposta";
-"beispiele.mitEigenem" = "Prima la tua foto, poi esempi scuriti";
+"beispiele.hinweis" = "Foto di esempio, scurita apposta";
 
 "ergebnis.aendern" = "Cambia la luminosità";
 "ergebnis.aendern.beides" = "Cambia luminosità o orizzonte";
@@ -202,7 +204,9 @@
 "serie.mitnehmen" = "Tieni";
 "serie.neu" = "Nuova serie";
 "serie.nichtGeladen" = "Non caricate: %d. Se le foto sono in iCloud, serve internet per un momento.";
-"serie.sichern" = "Salva";
+"serie.sichern.eins" = "Salva %d foto";
+"serie.sichern.wenige" = "Salva %d foto";
+"serie.sichern.viele" = "Salva %d foto";
 "serie.teilsGesichert" = "%1$d salvate, %2$d no. Tocca di nuovo Salva.";
 "serie.titel" = "Serie";
 "serie.trotzdem" = "Salva comunque";
