@@ -1,0 +1,55 @@
+[
+ {
+  "name": "setfolio-kniebeuge",
+  "images": [
+   "quelle/squat-1.png"
+  ],
+  "prompt": "Redraw this crude 3D figure as a believable real athlete, studio photograph quality. Keep EXACTLY the same pose, joint positions, camera side view, scale, framing and position in the frame, and the same barbell with one dark weight plate. Athletic man in his thirties with natural proportions and visible muscle definition under tension, short dark hair, calm concentrated face, plain white fitted t-shirt without any logo, plain dark navy shorts, plain slate-blue training shoes with white sole. Do not colour any muscle. Soft even studio light from upper left, crisp natural detail, matte black rubber plate with realistic texture and a steel bar. Pure white seamless background with only a very faint contact shadow under the feet. No text, no logos, no watermark, nothing else in the picture."
+ },
+ {
+  "name": "setfolio-kreuzheben",
+  "images": [
+   "quelle/deadlift-0.png"
+  ],
+  "prompt": "Redraw this crude 3D figure as a believable real athlete, studio photograph quality. Keep EXACTLY the same pose, joint positions, camera side view, scale, framing and position in the frame, and the same barbell with one dark weight plate. Athletic man in his thirties with natural proportions and visible muscle definition under tension, short dark hair, calm concentrated face, plain white fitted t-shirt without any logo, plain dark navy shorts, plain slate-blue training shoes with white sole. Do not colour any muscle. Soft even studio light from upper left, crisp natural detail, matte black rubber plate with realistic texture and a steel bar. Pure white seamless background with only a very faint contact shadow under the feet. No text, no logos, no watermark, nothing else in the picture."
+ },
+ {
+  "name": "setfolio-schulterdruecken",
+  "images": [
+   "quelle/check-overhead_press.png"
+  ],
+  "prompt": "Redraw this crude 3D figure as a believable real athlete, studio photograph quality. Keep EXACTLY the same pose, joint positions, camera side view, scale, framing and position in the frame, and the same barbell with one dark weight plate. Athletic man in his thirties with natural proportions and visible muscle definition under tension, short dark hair, calm concentrated face, plain white fitted t-shirt without any logo, plain dark navy shorts, plain slate-blue training shoes with white sole. Do not colour any muscle. Soft even studio light from upper left, crisp natural detail, matte black rubber plate with realistic texture and a steel bar. Pure white seamless background with only a very faint contact shadow under the feet. No text, no logos, no watermark, nothing else in the picture."
+ },
+ {
+  "name": "tensinote-haltung",
+  "size": "1536x1024",
+  "prompt": "Editorial studio photograph of a woman around sixty measuring her blood pressure correctly at home: sitting upright, back supported by a simple chair, both feet flat on the floor, legs not crossed, left forearm resting relaxed on a white table, palm up, plain grey-blue upper-arm cuff on the bare upper arm at heart height, small plain white monitor without any text or numbers on the table. Side view, whole person visible, calm face, relaxed. Simple light clothes, short sleeve. Pure white to very light cool grey background, soft daylight. Natural skin, no retouching look. No text, no logos."
+ },
+ {
+  "name": "farbsaison-portraet-1",
+  "prompt": "Natural daylight portrait photograph of a fictional woman around thirty-five, frontal, neutral relaxed expression with a hint of a smile, no make-up, medium brown shoulder-length hair tucked behind the shoulders, hazel eyes, light skin with natural texture, pores and a few freckles. Head, neck and bare collarbones to the shoulders visible, no jewellery, no clothes visible at the lower edge except a plain white tank top. Soft window light from the front, plain light cool grey wall. Unretouched, true colours, 85 mm lens. No text."
+ },
+ {
+  "name": "stilfaden-hose-chino",
+  "transparent": true,
+  "prompt": "Product photograph, front view, of one pair of navy cotton chinos laid flat by its owner and cut out: natural slight creases, straight slim cut, real fabric texture, legs closed slightly apart, no person, no hanger, no label or logo. Plain pure white background, soft even daylight, no shadow."
+ },
+ {
+  "name": "stilfaden-hemd",
+  "transparent": true,
+  "prompt": "Product photograph, front view, of one light blue oxford shirt with buttons closed, long sleeves hanging down slightly angled, laid flat by its owner: natural slight creases, real fabric texture, no person, no hanger, no label or logo. Plain pure white background, soft even daylight, no shadow."
+ },
+ {
+  "name": "leichtraum-vorher",
+  "prompt": "Realistic smartphone photograph, taken by a normal person, of an untidy corner of a small bright bedroom: a chair piled with clothes, a few books and a cable on the floor, a half-open cardboard box, an overfull shelf with mixed things. Ordinary home, cool daylight from a window, white walls, light grey floor, slightly wide angle, everything in focus. No people, no readable text, no logos."
+ },
+ {
+  "name": "sepalio-kranke-pflanze",
+  "prompt": "Realistic smartphone close-up photograph of a potted monstera at home with a real problem: one leaf turning yellow from the edge with brown dry spots, other leaves healthy green. Cool daylight, plain white wall, natural imperfections, sharp focus on the damaged leaf. No people, no text."
+ },
+ {
+  "name": "rondaro-kratzer",
+  "size": "1536x1024",
+  "prompt": "Realistic smartphone photograph of a real scratch and a shallow dent on the rear door of a parked silver-grey compact car, seen from about one metre at a slight angle, daylight, overcast sky reflections in the paint, some road dust. No licence plate, no brand logo, no people, no text."
+ }
+]

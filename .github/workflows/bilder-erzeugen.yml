@@ -1,0 +1,24 @@
+# Erzeugt oder überarbeitet Beispielbilder über die OpenAI-Bildschnittstelle. Start: bilder.json auf diesem Zweig ändern.
+name: Bilder erzeugen
+on:
+  push:
+    branches: [claude/freie-fotos]
+    paths: [bilder.json]
+permissions:
+  contents: write
+concurrency:
+  group: bilder-erzeugen
+  cancel-in-progress: false
+jobs:
+  bilder:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: python3 bilder.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add erzeugt && git commit -qm "Erzeugte Bilder [skip ci]" && git pull -q --rebase && git push -q
