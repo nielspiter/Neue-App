@@ -164,8 +164,7 @@
 "check.a11y" = "Photo. Measured in the middle or where you tap.";
 "drape.own" = "Mine";
 "drape.avoid" = "Avoid";
-"drape.yourface" = "Your face";
-"drape.none" = "No photo yet. The oval shows where your face will be.";
+"drape.none" = "No photo yet. Cloth in %@";
 "drape.a11y" = "Your photo with a drape in %@";
 "drape.noface" = "No face found. Use a photo from the front so the drape sits under your chin.";
 "drape.camera" = "Take a photo of me";
@@ -513,8 +512,7 @@
 "history.delete.last" = "This also removes your colour type and any saved drape photo.";
 "reading.next.sure" = "If one more day shows this type, certainty is high.";
 "reading.selfie" = "Your selfie";
-"common.example" = "Example";
-"check.spot" = "Measured inside the circle. Tap the photo to measure another spot.";
+"check.spot" = "Measure another spot? Tap the photo.";
 "type.items.one" = "1 saved item fits your palette.";
 "type.items" = "%d saved items fit your palette.";
 "type.items.none" = "Check an item. If it fits, it hangs here on its colour.";

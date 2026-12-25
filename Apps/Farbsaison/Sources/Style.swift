@@ -58,10 +58,15 @@ enum Face {
         guard width > 0, let font = UIFont(name: name(weight), size: size) else { return size }
         let attributes: [NSAttributedString.Key: Any] = [.font: font]
         var widest: CGFloat = 0
-        for word in text.split(whereSeparator: { $0 == " " }) {
-            widest = max(widest, (String(word) as NSString).size(withAttributes: attributes).width)
+        for word in words(in: text) {
+            widest = max(widest, (word as NSString).size(withAttributes: attributes).width)
         }
         return widest > width ? size * width / widest * 0.98 : size
+    }
+
+    /// Teile, zwischen denen umbrochen werden darf: nach Leerzeichen und nach Bindestrichen („Verde-acinzentado“).
+    static func words(in text: String) -> [String] {
+        text.replacingOccurrences(of: "-", with: "- ").split(separator: " ").map(String.init)
     }
 
     /// Titel in Apples Navigationsleiste in derselben Schrift.
@@ -128,6 +133,8 @@ struct InkButtonStyle: ButtonStyle {
             .font(Face.font(17, .semibold))
             .foregroundStyle(isEnabled ? Ink.onText : Ink.quiet)
             .multilineTextAlignment(.center)
+            // Lange Beschriftungen brechen um, statt abgeschnitten zu werden.
+            .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, 20)
             .padding(.vertical, 14)
             .frame(maxWidth: .infinity, minHeight: 56)
@@ -143,6 +150,7 @@ struct QuietButtonStyle: ButtonStyle {
             .font(Face.font(17, .medium))
             .foregroundStyle(Ink.text)
             .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, 20)
             .padding(.vertical, 12)
             .frame(maxWidth: .infinity, minHeight: 50)

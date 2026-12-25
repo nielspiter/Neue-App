@@ -77,50 +77,59 @@ extension View {
     }
 }
 
-/// Senkrecht laufender Name auf einem Streifen, von oben nach unten.
+/// Name eines Streifens, waagrecht auf seinem unteren Ende. Lange Wörter werden kleiner statt geteilt oder abgeschnitten.
 private struct StripName: View {
     let text: String
     let size: CGFloat
     let weight: Font.Weight
     let color: UInt32
-    let strip: CGSize
-    let top: CGFloat
+    let width: CGFloat
 
     var body: some View {
-        let length = max(0, strip.height - top - 12)
+        let room = max(0, width - 11)
         Text(text)
-            .font(Face.font(size, weight, relativeTo: .subheadline))
+            .font(Face.fixed(Face.size(size, fitting: text, in: room, weight: weight), weight))
             .foregroundStyle(Ink.on(color))
-            .lineLimit(1)
-            .minimumScaleFactor(0.5)
-            .frame(width: length, height: strip.width, alignment: .leading)
-            .rotationEffect(.degrees(90))
-            .frame(width: strip.width, height: length)
-            .padding(.top, top)
-            .dynamicTypeSize(...DynamicTypeSize.xLarge)
+            .lineSpacing(-1)
+            .lineLimit(2)
+            .minimumScaleFactor(0.8)
+            .frame(width: room, alignment: .leading)
+            .padding(.leading, 7)
+            .padding(.bottom, 10)
     }
 }
 
-/// Das Markenzeichen: Alle Farben hängen als Stoffstreifen nebeneinander. Ein verlängerter Streifen liegt auf einem Foto und
-/// heißt „passt“. Antippen zeigt die Farbe bildschirmfüllend.
+/// Das Markenzeichen: Alle Farben hängen als Stoffstreifen. Mit Namen liegen je drei übereinander, damit jeder Name waagrecht
+/// lesbar ist; ohne Namen hängen sie nebeneinander. Ein verlängerter Streifen liegt auf einem Foto und heißt „passt“.
+/// Antippen zeigt die Farbe bildschirmfüllend.
 struct StripRail: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @ScaledMetric(relativeTo: .subheadline) private var growth: CGFloat = 1
     let colors: [NamedColor]
     var height: CGFloat = 298
     /// Verlängerte Streifen: Lage in `colors` und ganze Länge.
     var drops: [Int: CGFloat] = [:]
     /// Ein breiter Streifen, der als einziger seinen Namen trägt.
     var wide: Int? = nil
-    var wideWidth: CGFloat = 72
+    var wideWidth: CGFloat = 96
     var showsNames = true
-    /// Platz für ein Schließen-Kreuz rechts oben: Die Namen darunter beginnen tiefer.
-    var clearsCorner = false
+    var nameSize: CGFloat = 14
+    /// Versatz der Enden, wenn mehrere Leisten nebeneinander hängen.
+    var stagger = 0
     /// `true`: Die Streifen rollen beim Erscheinen nacheinander herab.
     var rolls = false
     var onTap: ((NamedColor) -> Void)? = nil
     @State private var isDown = false
 
     private var isSettled: Bool { isDown || reduceMotion }
+
+    /// Lage eines Streifens in der Leiste.
+    private struct Place {
+        let x: CGFloat
+        let width: CGFloat
+        let length: CGFloat
+        let layer: Double
+    }
 
     /// Beim Erscheinen: nacheinander herabrollen oder den passenden Streifen fallen lassen.
     private func entrance(_ index: Int) -> Animation? {
@@ -129,22 +138,36 @@ struct StripRail: View {
         return .spring(response: 0.45, dampingFraction: 0.8).delay(0.25)
     }
 
-    private func length(_ index: Int) -> CGFloat {
-        if rolls, !isSettled { return 24 }
-        guard isSettled, let drop = drops[index] else { return height }
-        return max(height, drop)
+    /// Länge nach dem Erscheinen; vorher eingerollt oder noch nicht verlängert.
+    private func shown(_ length: CGFloat) -> CGFloat {
+        if isSettled { return length }
+        return rolls ? 24 : min(length, height)
+    }
+
+    private func places(width: CGFloat) -> [Place] {
+        if showsNames, wide == nil {
+            return LayerLayout(count: colors.count, width: width, height: height, drops: drops, stagger: stagger).pieces.map {
+                Place(x: $0.x, width: $0.width, length: shown($0.length), layer: -Double($0.depth))
+            }
+        }
+        let frames = RailLayout(count: colors.count, width: width, wide: wide, wideWidth: wideWidth).frames
+        return frames.enumerated().map { index, frame in
+            let drop = drops[index]
+            return Place(x: frame.lowerBound, width: frame.upperBound - frame.lowerBound, length: shown(max(height, drop ?? 0)),
+                         layer: index == wide ? 2 : drop == nil ? 0 : 1)
+        }
     }
 
     var body: some View {
         GeometryReader { proxy in
-            let layout = RailLayout(count: colors.count, width: proxy.size.width, wide: wide, wideWidth: wideWidth)
+            let hung = places(width: proxy.size.width)
             ZStack(alignment: .topLeading) {
                 ForEach(Array(colors.enumerated()), id: \.offset) { index, color in
-                    let frame = layout.frames.indices.contains(index) ? layout.frames[index] : 0...0
-                    strip(color, index: index, width: frame.upperBound - frame.lowerBound,
-                          isCorner: clearsCorner && frame.upperBound > proxy.size.width - 72)
-                        .offset(x: frame.lowerBound)
-                        .zIndex(index == wide ? 2 : drops[index] == nil ? 0 : 1)
+                    if hung.indices.contains(index) {
+                        strip(color, index: index, place: hung[index])
+                            .offset(x: hung[index].x)
+                            .zIndex(hung[index].layer)
+                    }
                 }
             }
             .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
@@ -158,9 +181,9 @@ struct StripRail: View {
     }
 
     @ViewBuilder
-    private func strip(_ color: NamedColor, index: Int, width: CGFloat, isCorner: Bool) -> some View {
-        let size = CGSize(width: width + 0.3, height: length(index))
-        let cloth = face(color, index: index, size: size, isCorner: isCorner)
+    private func strip(_ color: NamedColor, index: Int, place: Place) -> some View {
+        let size = CGSize(width: place.width + 0.3, height: place.length)
+        let cloth = face(color, index: index, size: size)
             .animation(entrance(index), value: isDown)
         if let onTap {
             Button {
@@ -180,14 +203,14 @@ struct StripRail: View {
         }
     }
 
-    private func face(_ color: NamedColor, index: Int, size: CGSize, isCorner: Bool) -> some View {
+    private func face(_ color: NamedColor, index: Int, size: CGSize) -> some View {
         let isWide = index == wide
         return SwatchFace(color: color.hex)
             .clothShadow(lies: isWide)
-            .overlay(alignment: .top) {
+            .overlay(alignment: .bottomLeading) {
                 if showsNames, wide == nil || isWide, isSettled || !rolls {
-                    StripName(text: color.name, size: isWide ? 26 : 15, weight: isWide ? .semibold : .medium,
-                              color: color.hex, strip: size, top: isCorner ? 60 : 16)
+                    StripName(text: color.name, size: isWide ? 19 : nameSize * min(max(growth, 1), 1.15),
+                              weight: isWide ? .semibold : .medium, color: color.hex, width: size.width)
                 }
             }
             .frame(width: size.width, height: size.height)
@@ -206,9 +229,9 @@ struct SeasonRails: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 6) {
-            ForEach(Season.allCases) { season in
+            ForEach(Array(Season.allCases.enumerated()), id: \.element) { index, season in
                 VStack(spacing: 11) {
-                    StripRail(colors: season.words, height: height, rolls: true)
+                    StripRail(colors: season.words, height: height, nameSize: 17, stagger: index, rolls: true)
                     Text(season.title)
                         .font(Face.font(15, .medium, relativeTo: .subheadline))
                         .foregroundStyle(Ink.text)

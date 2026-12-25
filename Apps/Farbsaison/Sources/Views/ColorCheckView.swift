@@ -64,7 +64,7 @@ struct ColorCheckView: View {
     private var start: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                StripRail(colors: type.railOrder, height: 150, rolls: true) { shown = $0 }.edgeToEdge()
+                StripRail(colors: type.railOrder, height: 190, rolls: true) { shown = $0 }.edgeToEdge()
                 Text(T("check.empty.title")).heroText().padding(.top, 12)
                 Text(T("check.sub")).bodyText(Ink.quiet)
                 if LocalCamera.isAvailable {
@@ -73,6 +73,7 @@ struct ColorCheckView: View {
                 } else {
                     Button(T("check.pick")) { showPicker = true }.buttonStyle(InkButtonStyle()).padding(.top, 8)
                 }
+                Text(T("check.light")).quietText(13)
                 Text(T("check.local")).quietText(13)
                 if !items.isEmpty {
                     Text(T("items.title")).sectionText().padding(.top, 24)
@@ -94,13 +95,13 @@ struct ColorCheckView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     if picksWhite {
                         Text(whiteFailed ? T("check.white.failed") : T("check.white.tap")).bodyText(weight: .medium)
+                        Text(T("check.light")).quietText(13)
                     } else {
                         Text(verdict.stage.title).heroText(34)
                         findings(verdict)
                         Text(T("check.spot")).bodyText(Ink.quiet)
                     }
                     Button(white == nil ? T("check.white") : T("check.white.off")) { toggleWhite() }.linkText()
-                    Text(T("check.light")).quietText(13)
                 }
                 .padding(.horizontal, Ink.margin)
                 .padding(.top, 20)
@@ -113,7 +114,7 @@ struct ColorCheckView: View {
                     .buttonStyle(InkButtonStyle())
                     .disabled(saved)
             }
-            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         }
     }
 
@@ -145,7 +146,7 @@ struct ColorCheckView: View {
         .animation(reduceMotion ? nil : .spring(response: 0.45, dampingFraction: 0.8), value: verdict.nearest)
     }
 
-    private static let stripWidth: CGFloat = 72
+    private static let stripWidth: CGFloat = 96
     private static let railHeight: CGFloat = 40
     /// Das Foto beginnt knapp unter der Oberkante der Leiste, damit unter den Zacken keine Lücke bleibt.
     private static let photoTop: CGFloat = 30

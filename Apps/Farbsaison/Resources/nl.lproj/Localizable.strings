@@ -164,8 +164,7 @@
 "check.a11y" = "Foto. Gemeten in het midden of waar je tikt.";
 "drape.own" = "Mijn kleuren";
 "drape.avoid" = "Mijden";
-"drape.yourface" = "Jouw gezicht";
-"drape.none" = "Nog geen foto. Het ovaal toont waar je gezicht komt.";
+"drape.none" = "Nog geen foto. Doek in %@";
 "drape.a11y" = "Je foto met een doek in %@";
 "drape.noface" = "Geen gezicht gevonden. Gebruik een foto van voren, dan zit de doek onder je kin.";
 "drape.camera" = "Foto van mij maken";
@@ -422,7 +421,7 @@
 "c.mandarin" = "Mandarijn";
 "c.mauve" = "Mauve";
 "c.may" = "Meigroen";
-"c.midnight" = "Middernachtblauw";
+"c.midnight" = "Nachtblauw";
 "c.mint" = "Mint";
 "c.mist" = "Nevelwit";
 "c.moss" = "Mosgroen";
@@ -513,8 +512,7 @@
 "history.delete.last" = "Hiermee verdwijnen ook je kleurtype en een bewaarde doekenfoto.";
 "reading.next.sure" = "Laat nog één dag dit type zien, dan is de zekerheid hoog.";
 "reading.selfie" = "Je selfie";
-"common.example" = "Voorbeeld";
-"check.spot" = "Gemeten in de cirkel. Tik op de foto om een andere plek te meten.";
+"check.spot" = "Andere plek meten? Tik op de foto.";
 "type.items.one" = "1 bewaard item past in je palet.";
 "type.items" = "%d bewaarde items passen in je palet.";
 "type.items.none" = "Check een item. Past het, dan hangt het hier aan zijn kleur.";

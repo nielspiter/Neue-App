@@ -164,8 +164,7 @@
 "check.a11y" = "Foto. Si misura al centro o dove tocchi.";
 "drape.own" = "I miei";
 "drape.avoid" = "Da evitare";
-"drape.yourface" = "Il tuo viso";
-"drape.none" = "Ancora nessuna foto. L’ovale mostra dove andrà il viso.";
+"drape.none" = "Ancora nessuna foto. Drappo: %@";
 "drape.a11y" = "La tua foto con un drappo in %@";
 "drape.noface" = "Nessun viso trovato. Usa una foto frontale, così il drappo sta sotto il mento.";
 "drape.camera" = "Scattami una foto";
@@ -513,8 +512,7 @@
 "history.delete.last" = "Elimina anche il tuo tipo e l’eventuale foto salvata per i drappi.";
 "reading.next.sure" = "Se un altro giorno mostra questo tipo, la certezza è alta.";
 "reading.selfie" = "Il tuo selfie";
-"common.example" = "Esempio";
-"check.spot" = "Misurato nel cerchio. Tocca la foto per misurare un altro punto.";
+"check.spot" = "Misurare un altro punto? Tocca la foto.";
 "type.items.one" = "1 capo salvato rientra nella tua palette.";
 "type.items" = "%d capi salvati rientrano nella tua palette.";
 "type.items.none" = "Controlla un capo. Se va bene, resta appeso qui al suo colore.";

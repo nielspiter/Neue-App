@@ -370,6 +370,16 @@ enum ColorInsights {
         return confirmations(readings, for: current.type) == 2 && (currentCertainty(readings) ?? .low) < .high
     }
 
+    /// Der erste Satz eines Textes, nie mitten im Satz gekürzt. Sehr kurze Anfänge („z. B.“) gelten nicht als Satz.
+    static func firstSentence(_ text: String) -> String {
+        var first = ""
+        text.enumerateSubstrings(in: text.startIndex..<text.endIndex, options: .bySentences) { sentence, _, _, stop in
+            first = (sentence ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            stop = true
+        }
+        return first.count < 20 ? text : first
+    }
+
     /// Kurzform für die Zeile unter dem Namen: „An 2 Tagen bestätigt“. Die Sicherheit steht nur im ganzen Satz (`status`).
     static func shortStatus(_ readings: [TypeReading]) -> String {
         guard let current = readings.first else { return T("status.none") }

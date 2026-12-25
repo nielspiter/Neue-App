@@ -121,7 +121,7 @@ struct SeasonPaywall: View {
                 }
                 if typeSize.isAccessibilitySize {
                     // Bei sehr großer Schrift zuerst Preis und Knopf.
-                    purchase.padding(.top, 16)
+                    purchase.padding(.top, 12).dynamicTypeSize(...DynamicTypeSize.accessibility1)
                     reasons(height: 150).padding(.top, 28)
                 } else {
                     reasons(height: min(178, max(112, height - 580))).padding(.top, 20)

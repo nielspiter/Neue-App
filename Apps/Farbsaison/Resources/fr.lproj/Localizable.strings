@@ -164,8 +164,7 @@
 "check.a11y" = "Photo. Mesure au centre ou là où vous touchez.";
 "drape.own" = "Les miennes";
 "drape.avoid" = "À éviter";
-"drape.yourface" = "Votre visage";
-"drape.none" = "Pas encore de photo. L’ovale indique la place de votre visage.";
+"drape.none" = "Pas encore de photo. Tissu : %@";
 "drape.a11y" = "Votre photo avec un tissu %@";
 "drape.noface" = "Aucun visage trouvé. Prenez une photo de face pour que le tissu se place sous le menton.";
 "drape.camera" = "Me prendre en photo";
@@ -513,8 +512,7 @@
 "history.delete.last" = "Cela supprime aussi votre type et la photo enregistrée pour les tissus.";
 "reading.next.sure" = "Si un jour de plus montre ce type, la certitude est élevée.";
 "reading.selfie" = "Votre selfie";
-"common.example" = "Exemple";
-"check.spot" = "Mesuré dans le cercle. Touchez la photo pour mesurer un autre endroit.";
+"check.spot" = "Mesurer un autre endroit ? Touchez la photo.";
 "type.items.one" = "1 article gardé va avec votre palette.";
 "type.items" = "%d articles gardés vont avec votre palette.";
 "type.items.none" = "Vérifiez un article. S’il convient, il sera accroché ici à sa couleur.";

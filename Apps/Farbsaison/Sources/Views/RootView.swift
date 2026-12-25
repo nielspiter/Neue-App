@@ -339,6 +339,9 @@ enum ScreenshotSupport {
         return picture("beispiel-pruefen")
     }
 
+    /// Porträt mit Veröffentlichungsrecht für Ergebnis und Anprobe. Fehlt die Datei noch, zeigen die Bilder kein Gesicht (APP.md).
+    static var portrait: UIImage? { picture("beispiel-portraet") }
+
     /// Gemessene Stelle auf `checkPhoto`.
     static let checkSpot = CGPoint(x: 0.42, y: 0.45)
 
@@ -381,6 +384,7 @@ enum ScreenshotSupport {
                 reading.chosenRaw = locked.rawValue
             }
             previous = reading.type
+            if index == samples.count - 1 { reading.photo = portrait?.jpegData(compressionQuality: 0.85) }
             context.insert(reading)
         }
     }

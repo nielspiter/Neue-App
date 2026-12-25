@@ -69,7 +69,7 @@ struct DrapeStage: View {
 
     var body: some View {
         let layout = DrapeLayout(image: photo?.size ?? .zero, view: size, face: face)
-        let clothTop = photo == nil ? size.height * 0.66 : layout.clothTop
+        let clothTop = layout.clothTop
         let clothSize = CGSize(width: size.width, height: max(1, size.height - clothTop))
         ZStack(alignment: .topLeading) {
             if let photo {
@@ -78,30 +78,16 @@ struct DrapeStage: View {
                     .resizable()
                     .frame(width: layout.imageFrame.width, height: layout.imageFrame.height)
                     .offset(x: layout.imageFrame.minX, y: layout.imageFrame.minY)
+                cloth(size: clothSize, center: layout.clothCenter).offset(y: clothTop)
             } else {
-                Ink.second
-                placeholder(clothTop: clothTop)
+                // Ohne Foto nur der Stoff selbst, kein gezeichneter Kopf und kein leerer Umriss.
+                SwatchFace(color: color)
             }
-            cloth(size: clothSize, center: layout.clothCenter).offset(y: clothTop)
         }
         .frame(width: size.width, height: size.height, alignment: .topLeading)
         .clipped()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(label)
-    }
-
-    /// Ohne Foto: ein gestricheltes Oval zeigt, wo das eigene Gesicht hinkommt. Kein gezeichnetes Gesicht.
-    private func placeholder(clothTop: CGFloat) -> some View {
-        let height = max(1, clothTop * 0.66)
-        return Ellipse()
-            .strokeBorder(Ink.quiet, style: StrokeStyle(lineWidth: 1.2, dash: [4, 4]))
-            .frame(width: height * 0.74, height: height)
-            .overlay {
-                Text(T("drape.yourface")).quietText(15).multilineTextAlignment(.center).padding(24)
-                    .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-            }
-            .position(x: size.width / 2, y: clothTop - height / 2 + 6)
-            .frame(width: size.width, height: clothTop + 40)
     }
 
     private func cloth(size: CGSize, center: CGFloat) -> some View {

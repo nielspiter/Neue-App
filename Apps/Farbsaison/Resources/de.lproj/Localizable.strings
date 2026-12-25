@@ -164,8 +164,7 @@
 "check.a11y" = "Foto. Gemessen wird in der Mitte oder wo du tippst.";
 "drape.own" = "Meine";
 "drape.avoid" = "Meiden";
-"drape.yourface" = "Dein Gesicht";
-"drape.none" = "Noch kein Foto. Das Oval zeigt, wo dein Gesicht liegt.";
+"drape.none" = "Noch kein Foto. Tuch in %@";
 "drape.a11y" = "Dein Foto mit einem Tuch in %@";
 "drape.noface" = "Kein Gesicht gefunden. Nimm ein Foto von vorne, dann sitzt das Tuch unter dem Kinn.";
 "drape.camera" = "Foto von mir machen";
@@ -422,7 +421,7 @@
 "c.mandarin" = "Mandarine";
 "c.mauve" = "Mauve";
 "c.may" = "Maigrün";
-"c.midnight" = "Mitternachtsblau";
+"c.midnight" = "Nachtblau";
 "c.mint" = "Mint";
 "c.mist" = "Nebelweiß";
 "c.moss" = "Moosgrün";
@@ -513,8 +512,7 @@
 "history.delete.last" = "Damit sind auch dein Farbtyp und ein gespeichertes Tücher-Foto weg.";
 "reading.next.sure" = "Zeigt noch ein Tag diesen Typ, ist die Sicherheit hoch.";
 "reading.selfie" = "Dein Selfie";
-"common.example" = "Beispiel";
-"check.spot" = "Gemessen im Kreis. Tippe ins Foto, um eine andere Stelle zu messen.";
+"check.spot" = "Andere Stelle messen? Tippe ins Foto.";
 "type.items.one" = "1 gemerktes Teil passt in deine Palette.";
 "type.items" = "%d gemerkte Teile passen in deine Palette.";
 "type.items.none" = "Prüfe ein Teil. Passt es, hängt es hier an seiner Farbe.";

@@ -107,16 +107,23 @@ struct DrapeView: View {
         GeometryReader { proxy in
             ScrollView {
                 VStack(spacing: 0) {
-                    stage(size: CGSize(width: proxy.size.width, height: max(320, (proxy.size.height + proxy.safeAreaInsets.top) * 0.62)))
+                    stage(size: CGSize(width: proxy.size.width, height: stageHeight(proxy)))
                     controls.padding(.top, 10)
                 }
             }
             .scrollBounceBehavior(.basedOnSize)
-            .ignoresSafeArea(edges: .top)
+            // Das Foto reicht bis unter die Uhr; ohne Foto beginnt das Tuch darunter, damit die Uhr lesbar bleibt.
+            .ignoresSafeArea(edges: photo == nil ? [] : .top)
         }
         .inkGround()
         .task(id: photoData) { await load() }
         .photoSource(picker: $showPicker, camera: $showCamera, front: true) { onPhoto($0) }
+    }
+
+    /// Ohne Foto ist das Tuch kürzer, damit Satz und Knopf im ersten Bild stehen.
+    private func stageHeight(_ proxy: GeometryProxy) -> CGFloat {
+        let whole = proxy.size.height + proxy.safeAreaInsets.top
+        return photo == nil ? max(180, min(330, whole - 420)) : max(320, whole * 0.62)
     }
 
     private func load() async {
@@ -124,6 +131,10 @@ struct DrapeView: View {
             photo = nil
             face = nil
             searched = false
+            // Vergleichen und andere Farbreihen gibt es nur am eigenen Foto.
+            pinned = nil
+            choice = .own
+            selected = nil
             return
         }
         photo = image
@@ -139,7 +150,7 @@ struct DrapeView: View {
 
     private func stage(size: CGSize) -> some View {
         DrapeStage(photo: photo, face: face, size: size, color: current.hex, other: pinned?.hex,
-                   label: photo == nil ? T("drape.none") : T("drape.a11y", current.name))
+                   label: photo == nil ? T("drape.none", current.name) : T("drape.a11y", current.name))
             .overlay(alignment: .topTrailing) {
                 if photo != nil { photoMenu.padding(.top, 56) }
             }
@@ -197,10 +208,10 @@ struct DrapeView: View {
     private var controls: some View {
         VStack(alignment: .leading, spacing: 8) {
             strips
-            choices
             if photo == nil {
-                choosePhoto.padding(.top, 10)
+                choosePhoto.padding(.top, 6)
             } else {
+                choices
                 VStack(alignment: .leading, spacing: 0) {
                     Button(pinned == nil ? T("drape.pin") : T("drape.unpin"), action: togglePin).linkText()
                     Button(T("test.entry"), action: onTest).linkText()
@@ -283,6 +294,8 @@ struct DrapeView: View {
 
     private var choosePhoto: some View {
         VStack(spacing: 10) {
+            Text(T("next.drape.d")).bodyText().fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading).padding(.bottom, 6)
             Button(LocalCamera.isAvailable ? T("drape.camera") : T("drape.pick")) {
                 if LocalCamera.isAvailable { showCamera = true } else { showPicker = true }
             }

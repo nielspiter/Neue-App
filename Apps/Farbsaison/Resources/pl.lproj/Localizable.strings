@@ -164,8 +164,7 @@
 "check.a11y" = "Zdjęcie. Pomiar na środku lub tam, gdzie dotkniesz.";
 "drape.own" = "Moje";
 "drape.avoid" = "Unikać";
-"drape.yourface" = "Twoja twarz";
-"drape.none" = "Brak zdjęcia. Owal pokazuje miejsce na Twoją twarz.";
+"drape.none" = "Brak zdjęcia. Chusta: %@";
 "drape.a11y" = "Twoje zdjęcie z chustą w kolorze: %@";
 "drape.noface" = "Nie znaleziono twarzy. Użyj zdjęcia z przodu, aby chusta leżała pod brodą.";
 "drape.camera" = "Zrób mi zdjęcie";
@@ -368,7 +367,7 @@
 "c.babypink" = "Róż dziecięcy";
 "c.beige" = "Beż";
 "c.black" = "Czerń";
-"c.bluegreen" = "Niebieskozielony";
+"c.bluegreen" = "Morski błękit";
 "c.bordeaux" = "Bordo";
 "c.brick" = "Ceglasty";
 "c.bronze" = "Brąz antyczny";
@@ -513,8 +512,7 @@
 "history.delete.last" = "Usunie to także typ kolorystyczny i zapisane zdjęcie do chust.";
 "reading.next.sure" = "Jeśli jeszcze jeden dzień pokaże ten typ, pewność będzie wysoka.";
 "reading.selfie" = "Twoje selfie";
-"common.example" = "Przykład";
-"check.spot" = "Zmierzono w kółku. Dotknij zdjęcia, aby zmierzyć inne miejsce.";
+"check.spot" = "Zmierzyć inne miejsce? Dotknij zdjęcia.";
 "type.items.one" = "1 zapisana rzecz pasuje do Twojej palety.";
 "type.items" = "Zapisane rzeczy pasujące do Twojej palety: %d.";
 "type.items.none" = "Sprawdź ubranie. Jeśli pasuje, zawiśnie tu przy swoim kolorze.";

@@ -164,8 +164,7 @@
 "check.a11y" = "Fotografia. Mede-se no centro ou onde tocar.";
 "drape.own" = "As minhas";
 "drape.avoid" = "Evitar";
-"drape.yourface" = "O seu rosto";
-"drape.none" = "Ainda sem fotografia. O oval mostra onde ficará o rosto.";
+"drape.none" = "Ainda sem fotografia. Tecido: %@";
 "drape.a11y" = "A sua fotografia com um tecido em %@";
 "drape.noface" = "Nenhum rosto encontrado. Use uma fotografia de frente para o tecido ficar sob o queixo.";
 "drape.camera" = "Tirar-me uma fotografia";
@@ -513,8 +512,7 @@
 "history.delete.last" = "Isto apaga também o seu tipo e a fotografia guardada para os tecidos.";
 "reading.next.sure" = "Se mais um dia mostrar este tipo, a certeza é alta.";
 "reading.selfie" = "A sua selfie";
-"common.example" = "Exemplo";
-"check.spot" = "Medido no círculo. Toque na fotografia para medir outro ponto.";
+"check.spot" = "Medir outro ponto? Toque na fotografia.";
 "type.items.one" = "1 peça guardada combina com a sua paleta.";
 "type.items" = "%d peças guardadas combinam com a sua paleta.";
 "type.items.none" = "Verifique uma peça. Se combinar, fica aqui pendurada na sua cor.";

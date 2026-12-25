@@ -164,8 +164,7 @@
 "check.a11y" = "Foto. Se mide en el centro o donde toques.";
 "drape.own" = "Los míos";
 "drape.avoid" = "Evitar";
-"drape.yourface" = "Tu cara";
-"drape.none" = "Aún no hay foto. El óvalo muestra dónde irá tu cara.";
+"drape.none" = "Aún no hay foto. Tela: %@";
 "drape.a11y" = "Tu foto con una tela en %@";
 "drape.noface" = "No se ha encontrado ninguna cara. Usa una foto de frente para que la tela quede bajo la barbilla.";
 "drape.camera" = "Hacerme una foto";
@@ -513,8 +512,7 @@
 "history.delete.last" = "También se borran tu tipo de color y la foto guardada para las telas.";
 "reading.next.sure" = "Si un día más muestra este tipo, la seguridad es alta.";
 "reading.selfie" = "Tu selfie";
-"common.example" = "Ejemplo";
-"check.spot" = "Medido en el círculo. Toca la foto para medir otro punto.";
+"check.spot" = "¿Medir otro punto? Toca la foto.";
 "type.items.one" = "1 prenda guardada encaja en tu paleta.";
 "type.items" = "%d prendas guardadas encajan en tu paleta.";
 "type.items.none" = "Comprueba una prenda. Si encaja, colgará aquí de su color.";

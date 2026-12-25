@@ -1,6 +1,7 @@
 # Leitbild Farbsaison
 
-**Leitidee: Der Streifen liegt auf dem Stoff.** Zwölf Stoffstreifen hängen nebeneinander, die eigene Palette. Passt ein
+**Leitidee: Der Streifen liegt auf dem Stoff.** Zwölf Stoffstreifen hängen in vier Bahnen zu je drei Lagen, die eigene Palette;
+jeder Name steht waagrecht auf dem Streifenende. Passt ein
 Teil, wird sein Streifen länger und liegt auf dem Foto.
 
 **Eine Bedeutung je Zeichen**
@@ -19,6 +20,6 @@ Teil, wird sein Streifen länger und liegt auf dem Foto.
 **Verbote**
 - Kein Fächer, keine Niete, keine Preisschilder aus Stoff.
 - Keine bunten Knöpfe, keine Farbflächen ohne Bedeutung, keine Verläufe.
-- Kein von KI erzeugtes Gesicht; der gezeichnete Umriss „Beispiel“ steht nur im Bildschirmfoto, bis ein Porträt da ist; keine Kleiderfotos ohne belegte Lizenz.
+- Kein von KI erzeugtes Gesicht; kein gezeichneter Kopf und kein leerer Umriss als Ersatz; keine Kleiderfotos ohne belegte Lizenz.
 - Kein Urteil, das nicht gerechnet ist; „hoch“ nur nach genug Tagen, „Stil-Methode, keine Messung“ bleibt stehen.
 - Kein Streifen verdeckt absichtlich die gemessene Stelle; kein Name wird mitten im Wort geteilt.

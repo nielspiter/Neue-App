@@ -80,9 +80,9 @@ struct TypeView: View {
         .clockGuard()
         .safeAreaInset(edge: .bottom, spacing: 0) {
             BottomBar(showsLine: false) {
-                Button(T("check.title"), action: onCheck).buttonStyle(InkButtonStyle()).minimumScaleFactor(0.7)
+                Button(T("check.title"), action: onCheck).buttonStyle(InkButtonStyle())
             }
-            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         }
     }
 

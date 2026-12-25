@@ -126,14 +126,14 @@ struct PaletteView: View {
 
     private func pinned(_ pin: PinnedItem) -> some View {
         let text = pin.verdict.stage == .near ? T("items.fit") : T("items.near", pin.verdict.nearest.name)
-        let width: CGFloat = 78
+        let width: CGFloat = 86
         return HStack(spacing: 10) {
             ItemPhoto(item: pin.item).frame(width: Self.photoSize.width, height: Self.photoSize.height)
             Text(text)
                 .font(Face.fixed(Face.size(min(labelSize, 19), fitting: text, in: width, weight: .regular)))
                 .foregroundStyle(Ink.text)
-                .lineLimit(3)
-                .minimumScaleFactor(0.7)
+                .lineLimit(4)
+                .minimumScaleFactor(0.6)
                 .frame(width: width, height: Self.photoSize.height, alignment: .leading)
         }
         .accessibilityElement(children: .ignore)
@@ -165,7 +165,7 @@ struct PaletteView: View {
                 ForEach(0..<near.index, id: \.self) { _ in Color.clear.frame(maxWidth: .infinity).frame(height: 1) }
                 ItemPhoto(item: near.item).frame(maxWidth: .infinity).frame(height: 58)
                     .accessibilityElement()
-                    .accessibilityLabel(ColorMath.word(near.item.color))
+                    .accessibilityLabel("\(ColorMath.word(near.item.color)). \(T("items.avoid", near.color.name))")
                 ForEach((near.index + 1)..<max(type.avoid.count, near.index + 1), id: \.self) { _ in
                     Color.clear.frame(maxWidth: .infinity).frame(height: 1)
                 }
@@ -175,13 +175,12 @@ struct PaletteView: View {
                 GeometryReader { proxy in
                     let step = (proxy.size.width + AvoidStrips.gap) / CGFloat(max(type.avoid.count, 1))
                     let free = CGFloat(isLeft ? type.avoid.count - near.index - 1 : near.index) * step - 10
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(T("items.avoid", near.color.name)).font(Face.font(15, .medium, relativeTo: .subheadline)).foregroundStyle(Ink.text)
-                        Text(T("palette.avoid.sub")).quietText()
-                    }
-                    .minimumScaleFactor(0.7)
-                    .frame(width: max(0, free), height: 72, alignment: .topLeading)
-                    .offset(x: isLeft ? proxy.size.width - free : 0, y: -6)
+                    // Dass ein Teil nah an der Farbe liegt, zeigt der Streifen auf seinem Foto.
+                    Text(T("palette.avoid.sub"))
+                        .quietText()
+                        .minimumScaleFactor(0.7)
+                        .frame(width: max(0, free), height: 72, alignment: .topLeading)
+                        .offset(x: isLeft ? proxy.size.width - free : 0, y: -6)
                 }
             }
         }

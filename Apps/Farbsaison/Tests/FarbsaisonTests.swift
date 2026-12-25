@@ -443,6 +443,36 @@ final class FarbsaisonTests: XCTestCase {
         XCTAssertEqual(Set(SeasonType.overview.map(\.hex)).count, 12)
     }
 
+    /// Drei Lagen je Bahn: Jeder Streifen hat unten ein freies Stück für seinen Namen, die hinterste reicht bis zur vollen Höhe.
+    func testLayersLeaveRoomForNames() {
+        let pieces = LayerLayout(count: 12, width: 393, height: 298, drops: [0: 360, 7: 360]).pieces
+        XCTAssertEqual(pieces.count, 12)
+        for column in 0..<4 {
+            let own = pieces[(column * 3)..<(column * 3 + 3)].sorted { $0.depth < $1.depth }
+            XCTAssertEqual(own.map(\.depth), [0, 1, 2])
+            XCTAssertGreaterThanOrEqual(own[0].length, 60)
+            XCTAssertGreaterThanOrEqual(own[1].length - own[0].length, 60)
+            XCTAssertGreaterThanOrEqual(own[2].length - own[1].length, 60)
+            // Rechts bündig, links schaut die hintere Lage hervor.
+            XCTAssertEqual(own[0].x + own[0].width, own[2].x + own[2].width, accuracy: 0.01)
+            XCTAssertGreaterThan(own[0].x, own[1].x)
+            XCTAssertGreaterThan(own[1].x, own[2].x)
+        }
+        // Verlängerte Streifen hängen ganz hinten, sonst verdeckten sie die Namen ihrer Bahn.
+        XCTAssertEqual(pieces[0].length, 360)
+        XCTAssertEqual(pieces[0].depth, 2)
+        XCTAssertEqual(pieces[7].depth, 2)
+        XCTAssertEqual(pieces[11].length, 298, accuracy: 0.01)
+        XCTAssertEqual(LayerLayout(count: 3, width: 90, height: 200, stagger: 3).pieces.count, 3)
+        XCTAssertTrue(LayerLayout(count: 0, width: 393, height: 298).pieces.isEmpty)
+    }
+
+    func testFirstSentenceIsNeverCut() {
+        XCTAssertEqual(ColorInsights.firstSentence("Haut und Haar sind kühl und weich. Rauchige Farben passen."), "Haut und Haar sind kühl und weich.")
+        XCTAssertEqual(ColorInsights.firstSentence("Kühl. Rauchige Farben passen gut dazu."), "Kühl. Rauchige Farben passen gut dazu.")
+        XCTAssertEqual(ColorInsights.firstSentence(""), "")
+    }
+
     /// Die Leiste zeigt genau die Farben der Palette, nur anders geordnet, und jede Jahreszeit drei Kurznamen.
     func testRailOrderKeepsPalette() {
         for type in SeasonType.allCases {
@@ -490,6 +520,11 @@ final class FarbsaisonTests: XCTestCase {
                 XCTAssertEqual(back.y, y, accuracy: 0.001)
             }
         }
+        // Der breite Streifen der Prüfseite in der Mitte, dort wo zuerst gemessen wird.
+        let wide = RailLayout(count: 12, width: 393, wide: 6, wideWidth: 96).frames[6]
+        let middle = CheckLayout(image: CGSize(width: 1050, height: 1400), view: view, spot: CGPoint(x: 0.5, y: 0.5), strip: wide)
+        XCTAssertFalse(wide.contains(middle.spot.x))
+        XCTAssertGreaterThanOrEqual(middle.imageFrame.maxX, view.width - 0.01)
         // Ohne Streifen und außerhalb davon bleibt das Foto, wie es ist.
         let free = CheckLayout(image: CGSize(width: 500, height: 579), view: view, spot: CGPoint(x: 0.42, y: 0.45), strip: strip)
         XCTAssertEqual(free.imageFrame.width, 393, accuracy: 0.01)
