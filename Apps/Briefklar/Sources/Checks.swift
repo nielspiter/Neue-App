@@ -2,11 +2,15 @@ import Foundation
 
 /// Prüfungen auf dem Gerät, unabhängig von der KI.
 enum IBANCheck {
+    /// Feste Länge je Land (nur die Länder, deren Konten in Briefen aus DE, AT und CH üblich sind).
+    private static let lengths = ["DE": 22, "AT": 20, "CH": 21, "LI": 21, "LU": 20, "NL": 18, "BE": 16, "FR": 27, "IT": 27, "ES": 24, "PL": 28]
+
     /// Prüfziffer nach ISO 13616 (Modulo 97). Leerzeichen werden ignoriert.
     static func isValid(_ raw: String) -> Bool {
         let iban = raw.uppercased().filter { !$0.isWhitespace }
         guard iban.count >= 15, iban.count <= 34, iban.allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber) }),
               iban.prefix(2).allSatisfy(\.isLetter) else { return false }
+        if let length = lengths[String(iban.prefix(2))], iban.count != length { return false }
         let rearranged = iban.dropFirst(4) + iban.prefix(4)
         var remainder = 0
         for character in rearranged {

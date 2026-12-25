@@ -13,8 +13,9 @@ Menschen, die noch Deutsch lernen, ältere Menschen und alle, die Fristen im Bli
 | Proxy-ID | `letter` (`proxy/src/recipes/letter.ts`) |
 | Abos | `briefklar.premium.yearly` (Vorschlag 34,99 €, 7 Tage gratis), `briefklar.premium.monthly` (5,99 €) (kein Wochenabo, Messlatte A4) |
 | Gratis | 3 Briefe |
-| Aufbau | Eigene Leiste mit bündiger Kamera in der Mitte, Fragebogen mit Zähler und linksbündig, direkt zur Kamera, ruhige Bezahlseite, Hochformat-Rahmen (A4), Listen mit feinen Linien statt Kästen, ein dunkler Hauptknopf je Seite |
-| Farben | Postblau `#1746D1` nur für Antippbares, Hauptknopf `#10131A`, Orange `#C2410C` nur unter 7 Tagen, Gelb `#FFE58A` nur für die markierte Stelle |
+| Aufbau | Eigene Leiste mit bündiger Kamera in der Mitte, Fragebogen mit Zähler und linksbündig, direkt zur Kamera, ruhige Bezahlseite, Hochformat-Rahmen (A4), Lochung statt Linien und Kästen, ein dunkler Hauptknopf je Seite |
+| Farben | Schreibtisch `#ECEEEA`, Papier weiß, Postblau `#1746D1` nur für Antippbares, Hauptknopf `#14171C`, Orange `#B23A0A` nur unter 7 Tagen, Gelb `#FFE266` nur zum Anstreichen (Satz im Brief, offene Seite in der Leiste) |
+| Schrift | Overpass Regular und Bold (freie Lizenz OFL, liegt in `Resources/Fonts`) |
 | Markenzeichen | Der Brief mit gelochtem Abriss: Fristsatz im Foto gelb markiert, eine Linie führt zum großen Datum; erledigt löst sich der Abriss |
 | Sprachen | de en fr es it pt nl pl, im Profil umstellbar (`briefklar.language`) |
 
@@ -27,7 +28,8 @@ Menschen, die noch Deutsch lernen, ältere Menschen und alle, die Fristen im Bli
 - Erklärsprache wählbar: wie die App, einfaches Deutsch, Englisch, Türkisch, Arabisch, Ukrainisch, Russisch, Polnisch
   (im Profil zusätzlich Rumänisch, Persisch, Spanisch). Die Antwort an den Absender bleibt in der Sprache des Briefs.
 - Antwortentwurf (Widerspruch, Ratenzahlung, Unterlagen nachreichen …) zum Kopieren und Teilen, mit Platzhaltern.
-- Fahrplan je Brief zum Abhaken; Erinnerung 3 Tage vorher, am Vortag und am Tag selbst um 9 Uhr, für jede Frist des Briefs. Gefragt wird erst beim
+- Fahrplan je Brief zum Abhaken; Erinnerung 3 Tage vorher, am Vortag und am Tag selbst um 9 Uhr, für jede Frist des Briefs; am Tag eines Termins vor 11 Uhr schon um 7.
+  Termine zeigen die Uhrzeit aus dem Brief, auch im Kalender. Gefragt wird erst beim
   Tippen auf „erinnern“; die Seite zeigt den wirklich geplanten nächsten Zeitpunkt.
 - Start wie ein Posteingang: „Als Nächstes“ mit dem dringendsten Brief, offene Briefe nach Frist sortiert.
 - Hilfe-Bereich: „Was tun, wenn …“ (Frist verpasst, kann nicht zahlen, nicht einverstanden, verstehe es nicht,
@@ -35,6 +37,15 @@ Menschen, die noch Deutsch lernen, ältere Menschen und alle, die Fristen im Bli
   Beratungshilfe, Arbeiterkammer …).
 - Echte Briefe sind sofort gespeichert; Rückfragen und Antwort-Entwürfe bleiben beim Brief. PDFs lassen sich öffnen (4 Seiten).
 - Notizen und Originalseiten je Brief, Suche, Abzeichen.
+
+## Fristregeln (geprüft 24.12.2026)
+- DE, Post vom Amt: Bekanntgabe am 4. Tag nach Aufgabe (§ 41 Abs. 2 VwVfG, § 37 Abs. 2 SGB X, § 122 AO). Fällt dieser Tag auf ein
+  Wochenende, verschiebt die App ihn nicht (bei Steuer wäre es erlaubt): Die Frist endet dann eher zu früh als zu spät.
+- Förmliche Zustellung („Zustellung“ im Satz, Gericht, Bußgeldstelle): keine 4 Tage, es zählt der Tag auf dem Umschlag (§ 180 ZPO).
+- Fristende Samstag, Sonntag, landesweiter Feiertag: nächster Werktag (§ 31 Abs. 3 VwVfG, § 193 BGB). Termine bleiben.
+- AT: Vorschlag 3 Tage (§ 26 ZustG nennt 3 Werktage), bei Behörden enden Fristen auch am Karfreitag und am 24.12. nicht (§ 33 AVG).
+- CH: Vorschlag 1 Tag, nur der 1. August verschiebt; kantonale Feiertage kennt die App nicht (Ende eher zu früh).
+- Das iPhone liest den Zeitraum selbst im zitierten Satz. Weicht er von der KI ab, gilt das frühere Ende, und die Frist bleibt offen.
 
 ## Rechtliche Grenze
 - Die App erklärt und hilft beim Ordnen. Sie gibt **keine Rechtsberatung**; das steht unter jeder Erklärung, im Profil
@@ -51,7 +62,7 @@ Menschen, die noch Deutsch lernen, ältere Menschen und alle, die Fristen im Bli
 - Name „Briefklar“ ist ein Arbeitsname: vor dem Start im App Store und beim Markenamt prüfen.
 - Datenschutz- und Hilfeseite: Name, Anschrift und Support-E-Mail eintragen (gelb markiert).
 - App Store Connect: App anlegen und die zwei Abos mit den Kennungen oben (siehe `docs/EINRICHTUNG.md`).
-- Links der Beratungsstellen vor dem Start einmal anklicken (Stand 11/2026).
+- Links der Beratungsstellen vor dem Start einmal anklicken (Stand 11/2026; am 24.12.2026 aus der Bauumgebung nicht erreichbar, also noch nicht neu geprüft).
 - Rechtlich: Vor dem Start kurz prüfen lassen, ob die Hinweise zur Rechtsberatung reichen (Rechtsdienstleistungsgesetz).
 
 ## Datenblatt (Messlatte 3.0, Regel 4)
@@ -78,9 +89,7 @@ und nach Ablehnung kein Aufruf erfolgt, dass die Fotos keine Ortsangaben tragen 
 in Fehlerprotokolle schreibt.
 
 ## Wünsche an den Kern
-- Eigene Farbe für Hauptknöpfe getrennt von der Akzentfarbe.
 - Zwischenspeicher der Auswertung für einen einzelnen Brief löschen.
-- Kern-Texte ohne Neustart in der gewählten Sprache.
 
 ## Familie
 Gehört zur Familie mit Champion Rotstift. Kein großer Umbau mehr (Fall-Akte, Verlauf kommen als Familien-Baustein);

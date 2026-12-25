@@ -61,6 +61,7 @@ struct ReplyWriterView: View {
                 outputSection
             }
             .scrollDismissesKeyboard(.interactively)
+            .deskBackground()
             .navigationTitle(T("writer.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -88,7 +89,12 @@ struct ReplyWriterView: View {
             }
             .tint(Palette.blue)
         } footer: {
-            Text(kind == .ai ? T("writer.template.ai") : T("writer.template.fixed"))
+            VStack(alignment: .leading, spacing: 6) {
+                Text(kind == .ai ? T("writer.template.ai") : T("writer.template.fixed"))
+                if let caution = ReplyTemplates.caution(kind, analysis: analysis) {
+                    Text(caution).foregroundStyle(Palette.urgent)
+                }
+            }
         }
     }
 
@@ -181,6 +187,8 @@ struct ReplyWriterView: View {
 struct CalendarSheet: UIViewControllerRepresentable {
     let title: String
     let date: Date
+    /// Uhrzeit eines Termins; ohne sie wird es ein ganztägiger Eintrag.
+    var time: ClockTime? = nil
     let notes: String
     let onClose: () -> Void
 
@@ -192,13 +200,21 @@ struct CalendarSheet: UIViewControllerRepresentable {
         }.filter { $0 > now }
     }
 
+    /// Termin mit Uhrzeit: eine Stunde, weil der Brief das Ende nicht nennt. Frist: der ganze Tag.
+    static func span(date: Date, time: ClockTime?, calendar: Calendar = .current) -> (start: Date, end: Date, isAllDay: Bool) {
+        if let time, let start = time.on(date, calendar: calendar) { return (start, start.addingTimeInterval(3600), false) }
+        let day = calendar.startOfDay(for: date)
+        return (day, day, true)
+    }
+
     func makeUIViewController(context: Context) -> EKEventEditViewController {
         let store = EKEventStore()
         let event = EKEvent(eventStore: store)
         event.title = title
-        event.isAllDay = true
-        event.startDate = Calendar.current.startOfDay(for: date)
-        event.endDate = event.startDate
+        let span = Self.span(date: date, time: time)
+        event.isAllDay = span.isAllDay
+        event.startDate = span.start
+        event.endDate = span.end
         event.notes = notes
         for alarm in Self.alarms(for: date) { event.addAlarm(EKAlarm(absoluteDate: alarm)) }
         let controller = EKEventEditViewController()

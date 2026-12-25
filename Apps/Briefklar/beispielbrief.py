@@ -14,7 +14,7 @@ d.text((90,y),"Steuerstraße 1 · 12345 Musterstadt",font=f(26),fill=(80,80,85))
 for line in ["Frau","Erika Beispiel","Lindenweg 7","12345 Musterstadt"]:
     d.text((90,y),line,font=f(30),fill=(30,30,30)); y+=40
 d.text((760,300),"Steuernummer 214/5032/1187",font=f(26),fill=(30,30,30))
-d.text((760,340),"Datum 20.11.2026",font=f(26),fill=(30,30,30))
+# Kein Datum im Bild: Das Briefdatum im Beispiel wandert mit (immer eine Woche alt).
 y+=30
 d.text((90,y),"Geburtsdatum: 14.03.1985",font=f(28),fill=(30,30,30)); y+=80
 d.text((90,y),"Bescheid für 2025 über Einkommensteuer",font=f(38,True),fill=(20,20,25)); y+=80

@@ -1,5 +1,6 @@
 import Foundation
 import SwiftUI
+import PhotoCore
 
 /// Sprache der App: „Wie das iPhone“ oder eine der 8 Sprachen, sofort wirksam, nur lokal gespeichert.
 enum AppLang {
@@ -45,14 +46,22 @@ enum AppLang {
         }
     }
 
-    /// Wahl anwenden. Die bevorzugte Sprache dieser App gilt ab dem nächsten Start auch für die allgemeinen Seiten.
+    /// Wahl anwenden, sofort für alle Seiten. Fenster von iOS (Kauf, Kamera-Frage) folgen ab dem nächsten Start.
     static func choose(_ code: String) {
         let defaults = UserDefaults.standard
         if code.isEmpty {
+            defaults.removeObject(forKey: key)
             defaults.removeObject(forKey: "AppleLanguages")
         } else {
+            defaults.set(code, forKey: key)
             defaults.set([code], forKey: "AppleLanguages")
         }
+        applyToCore()
+    }
+
+    /// Kamera, Bezahlseite, Zustimmung und Einstellungen in derselben Sprache wie der Rest.
+    static func applyToCore() {
+        CoreText.apply(language: effective, overrides: AppRecipe.coreTexts)
     }
 
     static var bundle: Bundle { BundleCache.shared.bundle(for: effective) }
@@ -113,8 +122,6 @@ extension String {
 /// Zeile „Sprache“ im Profil.
 struct LanguagePicker: View {
     @AppStorage(AppLang.key) private var language = ""
-    /// Sprache beim Start: Die allgemeinen Seiten (Bezahlseite, Zustimmung) wechseln erst nach einem Neustart.
-    private static let atLaunch = UserDefaults.standard.string(forKey: AppLang.key) ?? ""
 
     var body: some View {
         Picker(T("profile.applanguage"), selection: Binding(get: { language }, set: { AppLang.choose($0); language = $0 })) {
@@ -122,11 +129,6 @@ struct LanguagePicker: View {
             ForEach(AppLang.options, id: \.id) { option in
                 Text(option.name).tag(option.id)
             }
-        }
-        if language != Self.atLaunch {
-            Text(T("profile.applanguage.restart"))
-                .font(.footnote)
-                .foregroundStyle(.secondary)
         }
     }
 }

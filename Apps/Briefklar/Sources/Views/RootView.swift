@@ -35,14 +35,19 @@ struct RootView: View {
             page(id).id(language)
         }
         .tint(Palette.blue)
-        .badgeCelebration(store: badges)
+        .overlay(alignment: .top) {
+            if !showScan, let badge = badges.justUnlocked {
+                BadgeSlip(badge: badge) { badges.justUnlocked = nil }
+            }
+        }
+        .animation(.easeOut(duration: 0.3), value: badges.justUnlocked?.id)
         .onAppear {
             if let start = ScreenshotSupport.startTab { tab = start }
             ScreenshotSupport.seedIfRequested(context: context, badges: badges)
         }
         .task {
             // Erinnerungen an den Stand der Briefe angleichen (z. B. nachträglich erlaubt).
-            for item in cases where !item.isClosed { await ReminderPlan.sync(item) }
+            for item in cases where item.modelContext != nil && !item.isClosed { await ReminderPlan.sync(item) }
         }
         .fullScreenCover(isPresented: $showScan, onDismiss: scanClosed) { scanFlow }
         .fileImporter(isPresented: $showImporter, allowedContentTypes: [.pdf]) { result in
@@ -121,7 +126,7 @@ struct BarTab: Identifiable, Equatable {
     let symbol: String
 }
 
-/// Leiste unten: zwei Ziele links, zwei rechts, die Kamera bündig in der Mitte.
+/// Leiste unten: vier Wörter und die Kamera. Das Wort der offenen Seite ist angestrichen wie der Satz im Brief.
 struct BarShell<Page: View>: View {
     let tabs: [BarTab]
     @Binding var selection: String
@@ -156,7 +161,7 @@ struct BarShell<Page: View>: View {
 
     private var bar: some View {
         VStack(spacing: 0) {
-            Hairline()
+            Perforation()
             HStack(spacing: 0) {
                 ForEach(tabs.prefix(2)) { item($0) }
                 if showsScan {
@@ -185,13 +190,16 @@ struct BarShell<Page: View>: View {
     private func item(_ tab: BarTab) -> some View {
         let isOn = tab.id == selection
         return Button { selection = tab.id } label: {
-            VStack(spacing: 3) {
-                Image(systemName: tab.symbol).font(.system(size: 20, weight: isOn ? .semibold : .regular)).frame(height: 24)
-                Text(tab.title).font(.system(size: 12, weight: isOn ? .semibold : .regular)).lineLimit(1).minimumScaleFactor(0.8)
-            }
-            .foregroundStyle(isOn ? Palette.blue : Palette.soft)
-            .frame(maxWidth: .infinity, minHeight: 56)
-            .contentShape(Rectangle())
+            Text(tab.title)
+                .font(.post(fixed: 15, strong: isOn))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .foregroundStyle(isOn ? Palette.ink : Palette.soft)
+                .padding(.horizontal, 5)
+                .padding(.vertical, 2)
+                .background(isOn ? Palette.markText : Color.clear)
+                .frame(maxWidth: .infinity, minHeight: 56)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isOn ? [.isSelected] : [])
@@ -251,13 +259,19 @@ enum ScreenshotSupport {
         guard UserDefaults.standard.bool(forKey: "seedDemo"),
               ((try? context.fetchCount(FetchDescriptor<LetterCase>())) ?? 0) == 0,
               let demo = demoAnalysis() else { return }
-        // (Absender, Art, Betreff, Frist in Tagen, Art der Frist, erledigt)
-        let samples: [(String, String, String, Int?, String, Bool)] = [
-            (demo.sender.name, demo.sender.kind, demo.subject, nil, "pay", false),
-            ("Jobcenter Musterstadt", "job_center", T("demo.s2"), 4, "appear", false),
-            ("Hausverwaltung Muster", "landlord", T("demo.s3"), 33, "pay", false),
-            ("Krankenkasse Muster", "health_insurance", T("demo.s4"), nil, "none", false),
-            ("Stadtwerke Musterstadt", "utility", T("demo.s5"), -12, "pay", true)
+        /// Tag in so vielen Tagen, wie er im Brief gedruckt wäre.
+        func printed(_ days: Int) -> String {
+            let day = Calendar.current.date(byAdding: .day, value: days, to: .now) ?? .now
+            return day.formatted(.dateTime.day(.twoDigits).month(.twoDigits).year().locale(Locale(identifier: "de_DE")))
+        }
+        // (Absender, Art, Betreff, Frist in Tagen, Art der Frist, Satz im Brief, erledigt)
+        let samples: [(String, String, String, Int?, String, String, Bool)] = [
+            (demo.sender.name, demo.sender.kind, demo.subject, nil, "pay", "", false),
+            ("Jobcenter Musterstadt", "job_center", T("demo.s2"), 4, "appear",
+             "Bitte kommen Sie am \(printed(4)) um 10:30 Uhr in unser Haus, Zimmer 214.", false),
+            ("Hausverwaltung Muster", "landlord", T("demo.s3"), 33, "pay", "Bitte überweisen Sie den Betrag bis zum \(printed(33)).", false),
+            ("Krankenkasse Muster", "health_insurance", T("demo.s4"), nil, "none", "", false),
+            ("Stadtwerke Musterstadt", "utility", T("demo.s5"), -12, "pay", "Zahlen Sie den Abschlag bis zum \(printed(-12)).", true)
         ]
         let photo = Bundle.main.url(forResource: "demo-scan", withExtension: "jpg").flatMap { try? Data(contentsOf: $0) }
         for (index, sample) in samples.enumerated() {
@@ -268,16 +282,21 @@ enum ScreenshotSupport {
             if index > 0 {
                 analysis.otherDeadlinesRaw = nil
                 analysis.deadline.kind = sample.4
-                analysis.deadline.quote = ""
+                analysis.deadline.quote = sample.5
+                analysis.deadline.basis = sample.3 == nil ? "none" : "fixed_date"
+                analysis.deadline.isEstimated = false
+                analysis.deadline.action = ""
+                analysis.deadline.description = ""
+                analysis.inOneSentenceRaw = nil
+                if let days = sample.3, let day = Calendar.current.date(byAdding: .day, value: days, to: .now) {
+                    analysis.deadline.date = Letters.dayString(day)
+                }
             }
             // Der Steuerbescheid ist derselbe Brief wie im Ergebnis: Frist gerechnet und offen, bis der Ankunftstag bestätigt ist.
             let item = LetterCase(analysis: analysis, pages: index == 0 ? [photo].compactMap { $0 } : [])
             item.createdAt = Calendar.current.date(byAdding: .day, value: -index * 3 - 1, to: .now) ?? .now
-            if index > 0, let days = sample.3 {
-                item.setDeadline(Calendar.current.date(byAdding: .day, value: days, to: .now))
-            }
             if index == 0 { item.completedSteps = 1 }
-            if sample.5 { item.closedAt = Calendar.current.date(byAdding: .day, value: -14, to: .now) }
+            if sample.6 { item.closedAt = Calendar.current.date(byAdding: .day, value: -14, to: .now) }
             context.insert(item)
         }
         try? context.save()

@@ -6,8 +6,10 @@ import PhotoCore
 struct BriefklarApp: App {
     @State private var core: CoreServices
     @State private var badges = BadgeStore(badges: AppRecipe.badges)
+    @AppStorage(AppLang.key) private var language = ""
 
-    init() {
+    @MainActor init() {
+        PostFont.styleBars()
         let demo = BriefklarApp.demoData()
         // Nur für das Bildschirmfoto der Schwärz-Vorschau (`-shotRedact YES -qaPhoto demo-scan.jpg`):
         // Zustimmung als gegeben setzen und den Foto-Ablauf sofort öffnen, damit die Vorschau erscheint.
@@ -19,6 +21,8 @@ struct BriefklarApp: App {
         if redactShot { AIConsent.give(for: AppRecipe.config.aiService) }
         let services = CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: demo)
         if redactShot { services.wantsImmediateScan = true }
+        // Nach dem Anlegen der Dienste: Der Kern setzt dort seine Texte auf den Stand der iPhone-Sprache.
+        AppLang.applyToCore()
         _core = State(initialValue: services)
     }
 
@@ -51,6 +55,15 @@ struct BriefklarApp: App {
             .environment(core)
             .environment(badges)
             .environment(\.theme, AppRecipe.theme)
+            .environment(\.onboardingHero, AnyView(WelcomeLetter()))
+            .environment(\.paywallHero, AnyView(SlipPair()))
+            .environment(\.font, Font.post(.body))
+            .environment(\.locale, AppLang.locale)
+            .modifier(DayWatcher())
+            .onChange(of: language) { _, _ in
+                AppLang.applyToCore()
+                core.paywall = AppRecipe.paywall
+            }
         }
         .modelContainer(for: LetterCase.self)
     }

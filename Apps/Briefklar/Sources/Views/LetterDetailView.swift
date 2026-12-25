@@ -13,9 +13,30 @@ struct LetterDetailView: View {
     @State private var images: [UIImage] = []
     @State private var loaded = false
     @State private var confirmDelete = false
+    /// Gelöscht wird erst, wenn die Seite zu ist: Sie darf den Brief beim Zugehen noch lesen.
+    @State private var isDoomed = false
     @FocusState private var notesFocused: Bool
 
+    /// An anderer Stelle gelöscht (z. B. in der Liste, während der Brief hier noch offen ist).
+    private var isGone: Bool { item.modelContext == nil || item.isDeleted }
+
     var body: some View {
+        Group {
+            if isGone { Color.clear.onAppear { dismiss() } } else { letter }
+        }
+        .background(Palette.surface.ignoresSafeArea())
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.visible, for: .navigationBar)
+        .toolbarBackground(Palette.surface, for: .navigationBar)
+        .toolbarBackground(.visible, for: .navigationBar)
+        .onDisappear {
+            guard isDoomed, !isGone else { return }
+            context.delete(item)
+            try? context.save()
+        }
+    }
+
+    private var letter: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 if loaded, let analysis = item.analysis {
@@ -30,11 +51,7 @@ struct LetterDetailView: View {
             .padding(.top, 8)
             .padding(.bottom, 32)
         }
-        .background(Palette.surface)
         .scrollDismissesKeyboard(.interactively)
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbarBackground(Palette.surface, for: .navigationBar)
-        .toolbarBackground(.visible, for: .navigationBar)
         .toolbar {
             ToolbarItemGroup(placement: .keyboard) {
                 Spacer()
@@ -57,7 +74,7 @@ struct LetterDetailView: View {
     private var notes: some View {
         PlainSection(title: T("detail.notes")) {
             TextField(T("detail.notes.placeholder"), text: $item.notes, axis: .vertical)
-                .font(.body)
+                .font(.post(.body))
                 .lineLimit(2...10)
                 .focused($notesFocused)
                 .frame(minHeight: 44)
@@ -79,7 +96,7 @@ struct LetterDetailView: View {
                 .buttonStyle(.textLink)
         }
         .padding(.top, 20)
-        .overlay(alignment: .top) { Hairline() }
+        .overlay(alignment: .top) { Perforation() }
     }
 
     private func completeStep() {
@@ -102,16 +119,16 @@ struct LetterDetailView: View {
     private func saveClosing() {
         try? context.save()
         guard item.isClosed else { return }
-        ReminderPlan.cancel(item.id)
+        ReminderPlan.remove(item.id)
         core.notePositiveMoment()
         Achievements.evaluate(cases: (try? context.fetch(FetchDescriptor<LetterCase>())) ?? [], badges: badges)
     }
 
     private func delete() {
-        ReminderPlan.cancel(item.id)
+        ReminderPlan.remove(item.id)
+        item.remindersOn = false
+        isDoomed = true
         dismiss()
-        context.delete(item)
-        try? context.save()
     }
 }
 
@@ -139,6 +156,7 @@ struct DeadlineEditor: View {
                     Text(T("editor.footer"))
                 }
             }
+            .deskBackground()
             .navigationTitle(T("editor.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -147,7 +165,7 @@ struct DeadlineEditor: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(T("editor.save")) {
-                        item.setDeadline(hasDeadline ? date : nil)
+                        item.setDeadline(hasDeadline ? Letters.noon(date) : nil)
                         onSave()
                         dismiss()
                     }
@@ -171,7 +189,7 @@ struct PagesViewer: View {
         VStack(spacing: 0) {
             HStack {
                 Button(T("common.close"), action: onClose)
-                    .font(.body.weight(.semibold))
+                    .font(.post(.body, strong: true))
                     .foregroundStyle(.white)
                     .frame(minHeight: 52)
                 Spacer()

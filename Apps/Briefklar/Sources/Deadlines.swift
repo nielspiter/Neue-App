@@ -5,15 +5,17 @@ import Foundation
 /// So ist jede Frist nachvollziehbar, gleich bei gleichem Brief und vom Nutzer prüfbar.
 enum DeadlineRules {
     /// Stand der Regeln. Bei Gesetzesänderungen hier und in den Texten anpassen.
-    static let asOf = "11/2026"
+    static let asOf = "12/2026"
 
     /// Tage nach dem Briefdatum, an denen ein normal verschickter Brief als angekommen gilt.
     /// Deutschland: 4 Tage (§ 41 VwVfG, § 122 AO, seit 1.1.2025). Österreich und Schweiz: Briefe gelten erst
     /// mit der Zustellung; ohne bekanntes Datum schlagen wir 3 Tage (AT) oder 1 Tag (CH) vor, der Nutzer bestätigt das echte Datum.
-    /// Vermieter, Firmen und Gerichte (förmliche Zustellung) haben keine solche Regel: dort nur 1 Tag, damit die
+    /// Vermieter, Firmen, Gerichte und Bußgeldstellen (förmliche Zustellung) haben keine solche Regel: dort nur 1 Tag, damit die
     /// vorgeschlagene Frist nie zu spät liegt.
-    static func receiptOffsetDays(country: String, senderKind: String = "authority") -> Int {
+    static func receiptOffsetDays(country: String, senderKind: String = "authority", quote: String = "") -> Int {
         guard postalRuleKinds.contains(senderKind) else { return 1 }
+        // „nach Zustellung“: In Deutschland zählt der Tag auf dem Umschlag, der kann schon der nächste sein.
+        if country == "DE", QuotePeriod.isFormalDelivery(quote) { return 1 }
         switch country {
         case "DE": return 4
         case "AT": return 3
@@ -23,12 +25,12 @@ enum DeadlineRules {
 
     /// Absender, für deren Post die gesetzliche Annahme „nach so vielen Tagen angekommen“ gilt.
     static let postalRuleKinds: Set<String> = ["tax_office", "job_center", "employment_agency", "pension",
-                                               "health_insurance", "authority", "police"]
+                                               "health_insurance", "authority"]
 
     /// Vorschlag für den Tag, an dem der Brief angekommen ist.
-    static func suggestedReceipt(letterDate: Date?, country: String, senderKind: String = "authority", now: Date = .now,
-                                 calendar: Calendar = .current) -> Date {
-        let offset = receiptOffsetDays(country: country, senderKind: senderKind)
+    static func suggestedReceipt(letterDate: Date?, country: String, senderKind: String = "authority", quote: String = "",
+                                 now: Date = .now, calendar: Calendar = .current) -> Date {
+        let offset = receiptOffsetDays(country: country, senderKind: senderKind, quote: quote)
         guard let letterDate, let guess = calendar.date(byAdding: .day, value: offset, to: letterDate) else { return now }
         return min(guess, now)
     }
@@ -37,9 +39,10 @@ enum DeadlineRules {
     /// gilt der nächste Werktag (§ 193 BGB, § 31 VwVfG; AT § 33 AVG; CH Art. 78 OR). Nur landesweite Feiertage:
     /// regionale verschieben nicht, damit die App nie ein zu spätes Ende zeigt.
     /// `movesToWorkday: false` für Termine: Ein Termin verschiebt sich nicht von selbst.
+    /// `isOfficial`: In Österreich verschieben bei Behörden auch Karfreitag und der 24. Dezember (§ 33 AVG).
     static func end(start: Date, amount: Int, unit: String, country: String = "DE", movesToWorkday: Bool = true,
-                    calendar: Calendar = .current) -> (date: Date, movedFromWeekend: Bool, original: Date)? {
-        guard amount >= 1 else { return nil }
+                    isOfficial: Bool = false, calendar: Calendar = .current) -> (date: Date, movedFromWeekend: Bool, original: Date)? {
+        guard (1...1000).contains(amount) else { return nil }
         let component: Calendar.Component
         var value = amount
         switch unit {
@@ -51,12 +54,21 @@ enum DeadlineRules {
         guard var date = calendar.date(byAdding: component, value: value, to: calendar.startOfDay(for: start)) else { return nil }
         let original = date
         var moved = false
-        while movesToWorkday, calendar.isDateInWeekend(date) || Holidays.isHoliday(date, country: country, calendar: calendar) {
+        func isFree(_ day: Date) -> Bool {
+            if isWeekend(day, calendar) || Holidays.isHoliday(day, country: country, calendar: calendar) { return true }
+            return isOfficial && country == "AT" && Holidays.isExtraFreeForAustrianOffices(day, calendar: calendar)
+        }
+        while movesToWorkday, isFree(date) {
             guard let next = calendar.date(byAdding: .day, value: 1, to: date) else { break }
             date = next
             moved = true
         }
         return (calendar.date(bySettingHour: 12, minute: 0, second: 0, of: date) ?? date, moved, original)
+    }
+
+    /// Samstag und Sonntag, gleich welches Wochenende im iPhone eingestellt ist.
+    private static func isWeekend(_ date: Date, _ calendar: Calendar) -> Bool {
+        [1, 7].contains(calendar.component(.weekday, from: date))
     }
 
     /// Ergebnis: Datum, ob es geschätzt ist, und wie gerechnet wurde.
@@ -73,6 +85,8 @@ enum DeadlineRules {
         var noPeriod: Bool = false
         /// Das gemeldete Datum steht so nicht im zitierten Satz: als offen zeigen und am Brief prüfen lassen.
         var dateDiffers: Bool = false
+        /// Der gemeldete Zeitraum ließ sich im zitierten Satz nicht bestätigen: das frühere Ende zeigen, als offen.
+        var periodDiffers: Bool = false
     }
 
     /// Plan für die wichtigste Frist des Briefs.
@@ -92,23 +106,41 @@ enum DeadlineRules {
         guard d.hasQuote else {
             return Plan(date: nil, isEstimated: false, calculation: "", asksForReceipt: false, missingQuote: true)
         }
-        let amount = Int(d.periodAmount.rounded())
+        let amount = d.hasPeriod ? Int(d.periodAmount.rounded()) : 0
         let moves = d.kind != "appear"
+        let isOfficial = postalRuleKinds.contains(senderKind)
+        typealias End = (date: Date, movedFromWeekend: Bool, original: Date)
+        /// Rechnet mit dem Zeitraum der KI. Steht im Satz ein anderer, zählt das frühere Ende.
+        func checkedEnd(_ start: Date) -> (End, QuotePeriod.Period, Bool)? {
+            func finish(_ period: QuotePeriod.Period) -> End? {
+                end(start: start, amount: period.amount, unit: period.unit, country: country, movesToWorkday: moves,
+                    isOfficial: isOfficial, calendar: calendar)
+            }
+            let told = QuotePeriod.Period(amount: amount, unit: d.periodUnit)
+            guard let toldEnd = finish(told) else { return nil }
+            let printed = QuotePeriod.periods(in: d.quote)
+            if printed.contains(where: { $0.matches(told) }) { return (toldEnd, told, false) }
+            var best: (End, QuotePeriod.Period, Bool) = (toldEnd, told, true)
+            for period in printed {
+                if let other = finish(period), other.date < best.0.date { best = (other, period, true) }
+            }
+            return best
+        }
         if d.hasPeriod, d.basis == "after_receipt" {
-            let start = receivedAt ?? suggestedReceipt(letterDate: letterDate, country: country, senderKind: senderKind, now: now, calendar: calendar)
-            if let end = end(start: start, amount: amount, unit: d.periodUnit, country: country, movesToWorkday: moves, calendar: calendar) {
-                return Plan(date: end.date, isEstimated: receivedAt == nil,
-                            calculation: calculationText(startLabel: T("calc.received"), start: start, amount: amount,
-                                                         unit: d.periodUnit, end: end, calendar: calendar),
-                            asksForReceipt: true)
+            let start = receivedAt ?? suggestedReceipt(letterDate: letterDate, country: country, senderKind: senderKind, quote: d.quote,
+                                                       now: now, calendar: calendar)
+            if let (end, period, differs) = checkedEnd(start) {
+                return Plan(date: end.date, isEstimated: receivedAt == nil || differs,
+                            calculation: calculationText(startLabel: T("calc.received"), start: start, amount: period.amount,
+                                                         unit: period.unit, end: end, calendar: calendar),
+                            asksForReceipt: true, periodDiffers: differs)
             }
         }
-        if d.hasPeriod, d.basis == "after_letter_date", let start = letterDate,
-           let end = end(start: start, amount: amount, unit: d.periodUnit, country: country, movesToWorkday: moves, calendar: calendar) {
-            return Plan(date: end.date, isEstimated: false,
-                        calculation: calculationText(startLabel: T("calc.dated"), start: start, amount: amount,
-                                                     unit: d.periodUnit, end: end, calendar: calendar),
-                        asksForReceipt: false)
+        if d.hasPeriod, d.basis == "after_letter_date", let start = letterDate, let (end, period, differs) = checkedEnd(start) {
+            return Plan(date: end.date, isEstimated: differs,
+                        calculation: calculationText(startLabel: T("calc.dated"), start: start, amount: period.amount,
+                                                     unit: period.unit, end: end, calendar: calendar),
+                        asksForReceipt: false, periodDiffers: differs)
         }
         // Ohne Datum und ohne rechenbaren Zeitraum keine Zahl: Das Datum der KI wäre geraten.
         guard d.basis == "fixed_date", let date = Letters.parseDay(d.date) else {
@@ -171,6 +203,15 @@ enum Holidays {
         return easterOffsets.contains { offset in
             calendar.date(byAdding: .day, value: offset, to: easter).map { calendar.isDate($0, inSameDayAs: target) } ?? false
         }
+    }
+
+    /// Bei österreichischen Behörden enden Fristen auch am Karfreitag und am 24. Dezember nicht (§ 33 Abs. 2 AVG).
+    static func isExtraFreeForAustrianOffices(_ date: Date, calendar: Calendar = .current) -> Bool {
+        let parts = calendar.dateComponents([.year, .month, .day], from: date)
+        if parts.month == 12, parts.day == 24 { return true }
+        guard let year = parts.year, let easter = easterSunday(year: year, calendar: calendar),
+              let goodFriday = calendar.date(byAdding: .day, value: -2, to: easter) else { return false }
+        return calendar.isDate(goodFriday, inSameDayAs: date)
     }
 
     /// Ostersonntag nach der gregorianischen Rechnung (Gauß, anonyme Fassung).

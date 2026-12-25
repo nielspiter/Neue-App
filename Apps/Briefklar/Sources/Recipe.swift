@@ -5,11 +5,18 @@ import PhotoCore
 enum AppRecipe {
     static let appID = "letter"
 
-    static let theme = Theme(
-        // Postblau, nur für Antippbares. Kein Verlauf: beide Farben gleich.
-        accent: Palette.blue,
-        accentSecondary: Palette.blue,
-        onAccent: Palette.onBlue,
+    static let theme: Theme = {
+        var theme = baseTheme
+        theme.typeface = Theme.Typeface(regular: PostFont.regular, strong: PostFont.bold)
+        theme.page = Palette.surface
+        return theme
+    }()
+
+    private static let baseTheme = Theme(
+        // Hauptknöpfe überall in dunkler Tinte, auch auf den Seiten des Kerns. Blau bleibt den Textlinks der App.
+        accent: Palette.button,
+        accentSecondary: Palette.button,
+        onAccent: Palette.onInk,
         fontDesign: .default,
         cornerRadius: 12,
         scanSymbol: "camera.fill",
@@ -54,21 +61,25 @@ enum AppRecipe {
         minimumAge: nil,
         showsEatingDisorderHelp: false,
         showsMedicalDisclaimer: false,
-        texts: ["settings.delete.message": T("settings.delete.message")]
+        texts: coreTexts
     )
 
-    static let paywall = PaywallContent(
-        headline: T("paywall.headline"),
-        subheadline: T("paywall.sub"),
-        benefits: [
-            PaywallBenefit(systemImage: "doc.text.magnifyingglass", text: T("paywall.b.letters"), freeValue: "3×", premiumValue: "∞"),
-            PaywallBenefit(systemImage: "calendar.badge.clock", text: T("paywall.b.deadlines"), freeValue: "✓"),
-            PaywallBenefit(systemImage: "square.and.pencil", text: T("paywall.b.reply"), freeValue: "✓"),
-            PaywallBenefit(systemImage: "globe", text: T("paywall.b.language"), freeValue: "✓"),
-            PaywallBenefit(systemImage: "lock.iphone", text: T("paywall.b.private"), freeValue: "✓")
-        ],
-        symbol: "envelope.open.fill"
-    )
+    /// Eigener Wortlaut für Texte des Kerns, in der gewählten Sprache.
+    static var coreTexts: [String: String] { ["settings.delete.message": T("settings.delete.message")] }
+
+    static var paywall: PaywallContent {
+        PaywallContent(
+            headline: T("paywall.headline"),
+            subheadline: T("paywall.sub"),
+            benefits: [
+                PaywallBenefit(systemImage: "doc.text.magnifyingglass", text: T("paywall.b.letters")),
+                PaywallBenefit(systemImage: "square.and.pencil", text: T("paywall.b.reply")),
+                PaywallBenefit(systemImage: "iphone", text: T("paywall.b.private"))
+            ],
+            symbol: "",
+            freeNote: T("paywall.free")
+        )
+    }
 
     static func scanConfig(onPDF: @escaping () -> Void) -> ScanFlowConfig {
         ScanFlowConfig(
@@ -97,25 +108,22 @@ enum AppRecipe {
         )
     }
 
-    static let badges: [Badge] = [
+    static var badges: [Badge] { [
         Badge(id: "first_letter", title: T("badge.first_letter"), detail: T("badge.first_letter.d"), systemImage: "envelope.open.fill"),
         Badge(id: "first_closed", title: T("badge.first_closed"), detail: T("badge.first_closed.d"), systemImage: "checkmark.seal.fill"),
         Badge(id: "on_time_5", title: T("badge.on_time_5"), detail: T("badge.on_time_5.d"), systemImage: "clock.badge.checkmark.fill"),
         Badge(id: "inbox_zero", title: T("badge.inbox_zero"), detail: T("badge.inbox_zero.d"), systemImage: "tray.fill"),
         Badge(id: "letters_10", title: T("badge.letters_10"), detail: T("badge.letters_10.d"), systemImage: "folder.fill"),
         Badge(id: "replied", title: T("badge.replied"), detail: T("badge.replied.d"), systemImage: "paperplane.fill")
-    ]
+    ] }
 
     /// Kurze Begrüßung: drei Seiten, dann direkt das erste Foto.
     static var questions: [OnboardingQuestion] {
         [
-            // Begrüßung mit echtem Beispielbrief (erfunden, siehe beispielbrief.py) und dem, was daraus wird.
+            // Begrüßung: Das Bild darunter ist `WelcomeLetter`, der erfundene Beispielbrief mit seinem Abriss.
             OnboardingQuestion(
                 id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .showcase(imageName: "welcome-letter.jpg", lines: [
-                    ShowcaseLine(T("q.welcome.l1"), detail: T("q.welcome.l1.detail")),
-                    ShowcaseLine(T("q.welcome.l2"), detail: T("q.welcome.l2.detail"))
-                ], footnote: T("q.welcome.b4"))
+                kind: .info(systemImage: "envelope", bullets: [])
             ),
             OnboardingQuestion(
                 id: "language", title: T("q.language.title"), subtitle: T("q.language.sub"),

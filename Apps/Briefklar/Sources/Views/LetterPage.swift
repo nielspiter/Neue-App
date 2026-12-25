@@ -6,6 +6,7 @@ import PhotoCore
 struct LetterPage: View {
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
+    @Environment(\.today) private var today
     @Bindable var item: LetterCase
     let analysis: LetterAnalysis
     let images: [UIImage]
@@ -23,31 +24,34 @@ struct LetterPage: View {
     private var spots: [QuoteSpot?] { item.spots ?? [] }
     private var mainSpot: QuoteSpot? { spots.first ?? nil }
     private var plan: DeadlineRules.Plan { item.rule(for: analysis.deadline, in: analysis) }
-    private var asksForReceipt: Bool {
-        !item.isClosed && !item.deadlineManual
-            && analysis.allDeadlines.contains { item.rule(for: $0, in: analysis).asksForReceipt }
+    /// Die Frist, die am Ankunftstag hängt (die wichtigste zuerst).
+    private var receiptDeadline: LetterAnalysis.Deadline? {
+        guard !item.isClosed, !item.deadlineManual else { return nil }
+        return analysis.allDeadlines.first { item.rule(for: $0, in: analysis).asksForReceipt }
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 24) {
             LetterHeader(analysis: analysis)
+            // Zweifel am Brief zuerst: noch vor Frist und Betrag.
+            ScamBlock(signs: ScamCheck.signs(for: analysis, country: item.rulesCountry))
             LetterHero(
                 image: heroImage, spot: mainSpot, dateText: dateText, action: actionText, detail: detailText,
                 isUrgent: isUrgent, isTorn: item.isClosed, onOpenPages: { showPages = true }
             )
             .zIndex(1)
             if item.isClosed { closedLine }
-            deadlineReason
-            if asksForReceipt { ReceiptBlock(item: item, onChange: save) }
-            if !item.isClosed { deadlineActions }
             if !analysis.inOneSentence.isEmpty {
                 Text(analysis.inOneSentence)
-                    .font(.title3.weight(.semibold))
+                    .font(.post(.title3, strong: true))
+                    .foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
                     .readingDirection(of: analysis.inOneSentence)
             }
+            deadlineReason
+            if let receiptDeadline { ReceiptBlock(item: item, quote: receiptDeadline.quote, onChange: save) }
+            if !item.isClosed { deadlineActions }
             AnswersBlock(questions: item.questions)
-            ScamBlock(signs: ScamCheck.signs(for: analysis, country: item.rulesCountry))
             otherDeadlines
             details
         }
@@ -57,8 +61,7 @@ struct LetterPage: View {
         }
         .sheet(isPresented: $showCalendar) {
             if let date = item.deadline {
-                CalendarSheet(title: item.deadlineIsOpen ? T("calendar.title.open", item.title) : T("calendar.title", item.title),
-                              date: date, notes: analysis.deadline.description) { showCalendar = false }
+                CalendarSheet(title: calendarTitle, date: date, time: item.mainTime, notes: analysis.deadline.description) { showCalendar = false }
                     .ignoresSafeArea()
             }
         }
@@ -74,13 +77,20 @@ struct LetterPage: View {
         return images.first
     }
 
-    private var days: Int? { item.deadline.map { Letters.daysLeft(until: $0) } }
+    private var isAppointment: Bool { analysis.deadline.kind == "appear" }
+
+    private var calendarTitle: String {
+        if item.deadlineIsOpen { return T("calendar.title.open", item.title) }
+        return isAppointment ? T("calendar.title.appear", item.title) : T("calendar.title", item.title)
+    }
+
+    private var days: Int? { item.deadline.map { Letters.daysLeft(until: $0, now: today) } }
     private var isUrgent: Bool { !item.isClosed && (days.map { Letters.isUrgent(days: $0) } ?? false) }
 
     private var dateText: String {
         switch item.mainDeadline {
         case .dated(let date):
-            return analysis.deadline.kind == "appear" ? T("hero.on", date.dayMonth) : T("hero.by", date.dayMonth)
+            return isAppointment ? T("hero.on", date.dayMonth) : T("hero.by", date.dayMonth)
         case .missingQuote, .noPeriod: return T("hero.unclear")
         case .none: return T("deadline.none.title")
         }
@@ -88,13 +98,15 @@ struct LetterPage: View {
 
     private var actionText: String {
         guard item.deadline != nil else { return "" }
-        return Letters.actionText(analysis.deadline, in: analysis)
+        let action = Letters.actionText(analysis.deadline, in: analysis)
+        guard let time = item.mainTime else { return action }
+        return "\(time.text)\n\(action)"
     }
 
     private var detailText: String {
         switch item.mainDeadline {
         case .dated:
-            let text = Letters.countdownText(days ?? 0).sentenceStart
+            let text = Letters.countdownText(days ?? 0, isAppointment: isAppointment).sentenceStart
             return item.deadlineIsOpen ? T("deadline.estimated.short", text) : text
         case .missingQuote: return T("deadline.notFound.body")
         case .noPeriod: return T("deadline.noPeriod.body")
@@ -104,7 +116,7 @@ struct LetterPage: View {
 
     private var closedLine: some View {
         Text(T("detail.closed.banner", (item.closedAt ?? .now).dayMonthYear))
-            .font(.title3.weight(.semibold))
+            .font(.post(.title3, strong: true))
             .foregroundStyle(Palette.ink)
     }
 
@@ -118,9 +130,11 @@ struct LetterPage: View {
                 if item.deadlineManual {
                     note(T("deadline.manual"))
                 } else {
-                    if plan.dateDiffers && item.deadlineIsOpen { note(T("deadline.differs")) }
+                    if plan.dateDiffers && item.deadlineIsOpen { warning(T("deadline.differs")) }
+                    if plan.periodDiffers && item.deadlineIsOpen { warning(T("deadline.differs.period")) }
                     if !plan.calculation.isEmpty { note(plan.calculation) }
                     if !plan.calculation.isEmpty && analysis.deadline.basis != "fixed_date" { note(T("deadline.rule", DeadlineRules.asOf)) }
+                    if analysis.deadline.basis != "fixed_date" && QuotePeriod.countsWorkdays(analysis.deadline.quote) { note(T("deadline.workdays")) }
                 }
             }
         }
@@ -128,24 +142,31 @@ struct LetterPage: View {
 
     private func note(_ text: String) -> some View {
         Text(text)
-            .font(.subheadline)
+            .font(.post(.subheadline))
             .foregroundStyle(Palette.soft)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func warning(_ text: String) -> some View {
+        Text(text)
+            .font(.post(.body))
+            .foregroundStyle(Palette.urgent)
             .fixedSize(horizontal: false, vertical: true)
     }
 
     private var deadlineActions: some View {
         VStack(alignment: .leading, spacing: 0) {
             if isSaved, !item.dueDates.isEmpty {
-                Hairline()
+                Perforation()
                 ReminderRow(item: item, onState: onReminderState)
             }
-            Hairline()
+            Perforation()
             if item.deadline != nil {
                 ActionRow(title: T("deadline.calendar")) { showCalendar = true }
-                Hairline()
+                Perforation()
             }
             ActionRow(title: item.deadline == nil ? T("deadline.add") : T("deadline.edit")) { editDeadline = true }
-            Hairline()
+            Perforation()
         }
     }
 
@@ -174,7 +195,7 @@ struct LetterPage: View {
         HelpBlock(help: analysis.help, country: item.rulesCountry)
         if !analysis.note.isEmpty {
             Text(analysis.note)
-                .font(.subheadline)
+                .font(.post(.subheadline))
                 .foregroundStyle(Palette.soft)
                 .readingDirection(of: analysis.note)
         }
@@ -206,7 +227,7 @@ struct ActionRow: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 12) {
-                Text(title).font(.body).multilineTextAlignment(.leading)
+                Text(title).font(.post(.body)).multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).accessibilityHidden(true)
             }
@@ -229,28 +250,29 @@ struct ReminderRow: View {
 
     /// Ändert sich eine Frist, wird neu geplant.
     private var key: String {
-        item.dueDates.map { "\(Letters.dayString($0.date))\($0.isOpen)" }.joined() + "\(scenePhase == .active)"
+        guard item.modelContext != nil else { return "" }
+        return item.dueDates.map { "\(Letters.dayString($0.date))\($0.isOpen)" }.joined() + "\(scenePhase == .active)"
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             switch state {
             case .denied:
-                Text(T("remind.denied")).font(.body).fixedSize(horizontal: false, vertical: true)
+                Text(T("remind.denied")).font(.post(.body)).fixedSize(horizontal: false, vertical: true)
                 Button(T("remind.settings")) {
                     if let url = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(url) }
                 }
                 .buttonStyle(.textLink)
             case .tooLate:
-                Text(T("remind.late")).font(.body).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
+                Text(T("remind.late")).font(.post(.body)).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
             case .ask:
                 Button(T("remind.ask")) { turn(on: true) }.buttonStyle(.textLink)
             default:
                 Toggle(isOn: Binding(get: { isPlanned }, set: { turn(on: $0) })) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(T("detail.reminders")).font(.body)
+                        Text(T("detail.reminders")).font(.post(.body))
                         if case .planned(let date) = state {
-                            Text(T("remind.next", date.dayAndTime)).font(.subheadline).foregroundStyle(Palette.soft)
+                            Text(T("remind.next", date.dayAndTime)).font(.post(.subheadline)).foregroundStyle(Palette.soft)
                         }
                     }
                 }
@@ -290,36 +312,45 @@ struct ReminderRow: View {
 /// „Wann kam der Brief an?“ Davon hängt bei vielen Bescheiden die Frist ab.
 struct ReceiptBlock: View {
     @Bindable var item: LetterCase
+    let quote: String
     let onChange: () -> Void
     @State private var picked = Date.now
 
     private var letterDate: Date? { item.analysis?.dateOfLetter }
     private var earliest: Date { min(letterDate ?? .distantPast, .now) }
 
+    /// Welche Regel für den Ankunftstag gilt, in einem Satz.
+    private var hint: String {
+        guard item.rulesCountry == "DE" else { return T("receipt.body") }
+        if QuotePeriod.isFormalDelivery(quote) || ["court", "police"].contains(item.senderKind) { return T("receipt.body.formal") }
+        return DeadlineRules.postalRuleKinds.contains(item.senderKind) ? T("receipt.body.post4") : T("receipt.body")
+    }
+
     var body: some View {
         PlainSection(title: T("receipt.title")) {
-            Text(T("receipt.body"))
-                .font(.body).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
+            Text(hint)
+                .font(.post(.body)).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
             DatePicker(T("receipt.date"), selection: Binding(get: { picked }, set: { confirm($0) }), in: earliest...Date.now, displayedComponents: .date)
-                .font(.body.weight(.semibold))
+                .font(.post(.body, strong: true))
                 .tint(Palette.blue)
                 .frame(minHeight: 44)
                 .environment(\.locale, AppLang.locale)
             if item.receivedAt == nil {
                 Button(T("receipt.ok")) { confirm(picked) }.buttonStyle(.textLink)
             } else {
-                Text(T("receipt.done")).font(.subheadline).foregroundStyle(Palette.soft)
+                Text(T("receipt.done")).font(.post(.subheadline)).foregroundStyle(Palette.soft)
             }
         }
         .onAppear {
-            picked = item.receivedAt ?? DeadlineRules.suggestedReceipt(letterDate: letterDate, country: item.rulesCountry, senderKind: item.senderKind)
+            picked = item.receivedAt ?? DeadlineRules.suggestedReceipt(letterDate: letterDate, country: item.rulesCountry, senderKind: item.senderKind,
+                                                                                quote: quote, now: item.createdAt)
         }
     }
 
     private func confirm(_ day: Date) {
         picked = day
         Haptics.tick()
-        item.confirmReceipt(day)
+        item.confirmReceipt(Letters.noon(day))
         onChange()
     }
 }
@@ -335,13 +366,13 @@ struct QuoteText: View {
         if !quote.isEmpty {
             VStack(alignment: .leading, spacing: 6) {
                 Text("„\(quote)“")
-                    .font(.body)
+                    .font(.post(.body))
                     .foregroundStyle(Palette.ink)
                     .textSelection(.enabled)
                     .readingDirection(of: quote)
                 if !isFound && !isSearching && hasPhoto {
                     Text(T("quote.notFound"))
-                        .font(.subheadline)
+                        .font(.post(.subheadline))
                         .foregroundStyle(Palette.urgent)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -357,29 +388,31 @@ struct OtherDeadline: View {
     let isFound: Bool
     let hasPhoto: Bool
     let isClosed: Bool
+    @Environment(\.today) private var today
 
     private var dateText: String {
         guard let date = plan.date else { return T("hero.unclear") }
         let text = deadline.kind == "appear" ? T("hero.on", date.dayMonth) : T("hero.by", date.dayMonth)
+        if let time = deadline.time { return "\(text), \(time.text)" }
         return plan.isEstimated ? T("deadline.estimated.short", text) : text
     }
 
     var body: some View {
         PlainSection(title: T("deadline.also", Letters.deadlineKindLabel(deadline.kind))) {
             Text(dateText)
-                .font(.title2.weight(.semibold))
-                .foregroundStyle(isClosed ? Palette.ink : Letters.tint(days: plan.date.map { Letters.daysLeft(until: $0) }))
+                .font(.post(.title2, strong: true))
+                .foregroundStyle(isClosed ? Palette.ink : Letters.tint(days: plan.date.map { Letters.daysLeft(until: $0, now: today) }))
                 .fixedSize(horizontal: false, vertical: true)
             if plan.date == nil {
                 Text(plan.missingQuote ? T("deadline.notFound.body") : T("deadline.noPeriod.body"))
-                    .font(.body).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
+                    .font(.post(.body)).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
             }
             if !deadline.description.isEmpty {
-                Text(deadline.description).font(.body).readingDirection(of: deadline.description)
+                Text(deadline.description).font(.post(.body)).readingDirection(of: deadline.description)
             }
             QuoteText(quote: deadline.quote, isFound: isFound, isSearching: true, hasPhoto: hasPhoto)
             if !plan.calculation.isEmpty {
-                Text(plan.calculation).font(.subheadline).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
+                Text(plan.calculation).font(.post(.subheadline)).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
             }
         }
     }

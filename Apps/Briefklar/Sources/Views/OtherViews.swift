@@ -5,13 +5,14 @@ import PhotoCore
 /// Alle Briefe: offen (nach Frist) und erledigt, mit Suche.
 struct LettersView: View {
     @Environment(\.modelContext) private var context
+    @Environment(\.today) private var today
     @Query(sort: \LetterCase.createdAt, order: .reverse) private var cases: [LetterCase]
     @State private var showClosed = false
     @State private var search = ""
     @State private var doomed: LetterCase?
 
     private var shown: [LetterCase] {
-        let base = showClosed ? cases.filter(\.isClosed) : Letters.sortedOpen(cases)
+        let base = showClosed ? cases.filter(\.isClosed) : Letters.sortedOpen(cases, now: today)
         let query = search.trimmingCharacters(in: .whitespaces)
         guard !query.isEmpty else { return base }
         return base.filter {
@@ -35,7 +36,7 @@ struct LettersView: View {
             .confirmationDialog(T("detail.delete.confirm"), isPresented: Binding(get: { doomed != nil }, set: { if !$0 { doomed = nil } }),
                                 titleVisibility: .visible, presenting: doomed) { item in
                 Button(T("detail.delete"), role: .destructive) {
-                    ReminderPlan.cancel(item.id)
+                    ReminderPlan.remove(item.id)
                     context.delete(item)
                     try? context.save()
                 }
@@ -63,7 +64,8 @@ struct LettersView: View {
             } else {
                 List(shown) { item in
                     NavigationLink(value: item) { LetterRow(item: item) }
-                        .listRowSeparatorTint(Palette.line)
+                        .listRowSeparator(.hidden)
+                        .overlay(alignment: .bottom) { Perforation() }
                         .listRowBackground(Color.clear)
                         .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 16))
                         .swipeActions {
@@ -78,19 +80,18 @@ struct LettersView: View {
     }
 }
 
-/// Leerer Zustand: nur Text, die Kamera liegt in der Leiste darunter.
+/// Leerer Zustand: ein angedeuteter Brief mit Abriss, die Kamera liegt in der Leiste darunter.
 struct EmptyText: View {
     let title: String
     let message: String
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 10) {
-                Text(title).font(.title2.weight(.semibold)).foregroundStyle(Palette.ink)
-                Text(message).font(.body).foregroundStyle(Palette.soft)
+            SketchSheet {
+                Text(title).font(.post(.title2, strong: true)).foregroundStyle(Palette.ink)
+                Text(message).font(.post(.body)).foregroundStyle(Palette.soft)
             }
             .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
             .padding(20)
         }
     }
@@ -127,7 +128,7 @@ struct HelpView: View {
                     heading(T("help.centers", countryName)).padding(.top, 28)
                     ForEach(AdviceCenters.all(country: Letters.country)) { AdviceRow(center: $0) }
                     VStack(alignment: .leading, spacing: 12) {
-                        Text(T("help.asof", AdviceCenters.asOf)).font(.subheadline).foregroundStyle(Palette.soft)
+                        Text(T("help.asof", AdviceCenters.asOf)).font(.post(.subheadline)).foregroundStyle(Palette.soft)
                         LegalNote()
                     }
                     .padding(.top, 20)
@@ -142,7 +143,7 @@ struct HelpView: View {
 
     private func heading(_ text: String) -> some View {
         Text(text)
-            .font(.title3.weight(.semibold))
+            .font(.post(.title3, strong: true))
             .fixedSize(horizontal: false, vertical: true)
             .padding(.bottom, 8)
             .accessibilityAddTraits(.isHeader)
@@ -160,10 +161,10 @@ struct SituationRow: View {
                 withAnimation(.easeInOut(duration: 0.2)) { isOpen.toggle() }
             } label: {
                 HStack(spacing: 12) {
-                    Text(title).font(.body).foregroundStyle(Palette.ink).multilineTextAlignment(.leading)
+                    Text(title).font(.post(.body)).foregroundStyle(Palette.ink).multilineTextAlignment(.leading)
                     Spacer(minLength: 0)
                     Image(systemName: "chevron.down")
-                        .font(.footnote.weight(.semibold))
+                        .font(.post(.footnote, strong: true))
                         .foregroundStyle(Palette.blue)
                         .rotationEffect(.degrees(isOpen ? 180 : 0))
                         .accessibilityHidden(true)
@@ -174,12 +175,12 @@ struct SituationRow: View {
             .buttonStyle(.plain)
             .accessibilityValue(isOpen ? text : "")
             if isOpen {
-                Text(text).font(.body).foregroundStyle(Palette.soft)
+                Text(text).font(.post(.body)).foregroundStyle(Palette.soft)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.bottom, 16)
             }
         }
-        .overlay(alignment: .bottom) { Hairline() }
+        .overlay(alignment: .bottom) { Perforation() }
     }
 }
 
@@ -212,9 +213,7 @@ struct ProfileScreen: View {
                 }
                 Section {
                     NavigationLink {
-                        ScrollView { BadgeGrid(store: badges).padding(20) }
-                            .background(Palette.surface)
-                            .navigationTitle(T("profile.badges"))
+                        BadgeList(store: badges)
                     } label: {
                         HStack {
                             Text(T("profile.badges"))
@@ -226,6 +225,8 @@ struct ProfileScreen: View {
                     Text(T("profile.independent"))
                 }
             }
+            .tint(Palette.blue)
+            .deskBackground()
             .navigationTitle(T("tab.profile"))
             .background(ShotScroller())
             .onChange(of: language) { _, value in save("language", value) }
@@ -242,23 +243,85 @@ struct ProfileScreen: View {
     private func deleteAll() {
         AllData.delete(in: context)
         badges.reset()
-        language = "app"
+        Task { await ReminderPlan.removeAll() }
     }
 }
 
-/// „Alle Daten löschen“: Briefe, Erinnerungen, Absender, Entwürfe, PDFs. Den Zwischenspeicher der Auswertung,
+/// „Alle Daten löschen“: Briefe, Erinnerungen, Absender, Entwürfe, PDFs, Sprachwahl. Den Zwischenspeicher der Auswertung,
 /// die Antworten vom Start und die Zustimmung löscht der Kern direkt danach.
 @MainActor
 enum AllData {
     static func delete(in context: ModelContext) {
         let all = (try? context.fetch(FetchDescriptor<LetterCase>())) ?? []
         for item in all {
-            ReminderPlan.cancel(item.id)
+            ReminderPlan.remove(item.id)
             context.delete(item)
         }
         try? context.save()
         SenderProfile.delete()
         ReplyPDF.deleteAll()
         UserDefaults.standard.removeObject(forKey: PlainWords.detailedKey)
+        AppLang.choose("")
+    }
+}
+
+/// Abzeichen als Liste mit Lochung, erreichte mit Datum.
+struct BadgeList: View {
+    let store: BadgeStore
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(store.all) { badge in
+                    let day = store.unlocked[badge.id]
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(T("badge.\(badge.id)"))
+                            .font(.post(.title3, strong: true))
+                            .foregroundStyle(day == nil ? Palette.soft : Palette.ink)
+                            .padding(.horizontal, day == nil ? 0 : 5)
+                            .background(day == nil ? Color.clear : Palette.markText)
+                        Text(T("badge.\(badge.id).d")).font(.post(.body)).foregroundStyle(Palette.soft)
+                        if let day {
+                            Text(T("badge.since", day.dayMonthYear)).font(.post(.subheadline)).foregroundStyle(Palette.soft)
+                        }
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.vertical, 16)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityElement(children: .combine)
+                    .accessibilityHint(day == nil ? T("badge.open") : "")
+                    Perforation()
+                }
+            }
+            .padding(.horizontal, 20)
+        }
+        .background(Palette.surface)
+        .navigationTitle(T("profile.badges"))
+    }
+}
+
+/// Neues Abzeichen: ein Abriss, der oben kurz hereinschaut. Antippen räumt ihn weg.
+struct BadgeSlip: View {
+    let badge: Badge
+    let onDone: () -> Void
+
+    var body: some View {
+        Button(action: onDone) {
+            Stub(isTorn: false) {
+                Text(T("badge.new")).font(.post(.subheadline)).foregroundStyle(Palette.soft)
+                Text(T("badge.\(badge.id)")).font(.post(.title3, strong: true)).foregroundStyle(Palette.ink)
+            }
+            .clipShape(TornPaper(bottom: true))
+            .compositingGroup()
+            .shadow(color: .black.opacity(0.16), radius: 10, y: 4)
+        }
+        .buttonStyle(.plain)
+        .padding(.horizontal, 20)
+        .padding(.top, 8)
+        .transition(.move(edge: .top).combined(with: .opacity))
+        .task(id: badge.id) {
+            try? await Task.sleep(for: .seconds(4))
+            if !Task.isCancelled { onDone() }
+        }
     }
 }

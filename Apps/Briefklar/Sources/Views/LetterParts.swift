@@ -16,9 +16,9 @@ struct LetterHeader: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(analysis.subject.isEmpty ? Letters.letterTypeLabel(analysis.letterType) : analysis.subject)
-                .font(.title2.weight(.semibold))
+                .font(.post(.title, strong: true))
                 .foregroundStyle(Palette.ink)
-            Text(line).font(.subheadline).foregroundStyle(Palette.soft)
+            Text(line).font(.post(.subheadline)).foregroundStyle(Palette.soft)
         }
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -35,15 +35,15 @@ struct PlainWords: View {
 
     var body: some View {
         PlainSection(title: T("result.plain")) {
-            Text(analysis.summary).font(.body).readingDirection(of: analysis.summary)
+            Text(analysis.summary).font(.post(.body)).readingDirection(of: analysis.summary)
             if !analysis.ifIgnored.isEmpty {
-                Text(T("result.ifIgnored", analysis.ifIgnored)).font(.body).readingDirection(of: analysis.ifIgnored)
+                Text(T("result.ifIgnored", analysis.ifIgnored)).font(.post(.body)).readingDirection(of: analysis.ifIgnored)
             }
             if detailed {
                 ForEach(Array(analysis.keyPoints.enumerated()), id: \.offset) { index, point in
                     HStack(alignment: .firstTextBaseline, spacing: 12) {
-                        Text("\(index + 1)").font(.body.weight(.semibold)).monospacedDigit().foregroundStyle(Palette.soft)
-                        Text(point).font(.body).readingDirection(of: point)
+                        Text("\(index + 1)").font(.post(.body, strong: true)).monospacedDigit().foregroundStyle(Palette.soft)
+                        Text(point).font(.post(.body)).readingDirection(of: point)
                     }
                 }
             }
@@ -80,11 +80,11 @@ struct StepsBlock: View {
                     marker(index).frame(width: 24, alignment: .leading)
                     VStack(alignment: .leading, spacing: 4) {
                         Text(step.title)
-                            .font(.body.weight(index == completed ? .semibold : .regular))
+                            .font(.post(.body, strong: index == completed))
                             .foregroundStyle(index < completed ? Palette.soft : Palette.ink)
                             .readingDirection(of: step.title)
                         if index >= completed {
-                            Text(step.detail).font(.subheadline).foregroundStyle(Palette.soft).readingDirection(of: step.detail)
+                            Text(step.detail).font(.post(.subheadline)).foregroundStyle(Palette.soft).readingDirection(of: step.detail)
                         }
                         if canComplete, index == completed {
                             Button(index == steps.count - 1 ? T("detail.step.finish") : T("detail.step.done"), action: onComplete)
@@ -105,7 +105,7 @@ struct StepsBlock: View {
         if index < completed {
             Image(systemName: "checkmark").font(.body.weight(.semibold)).foregroundStyle(Palette.ink).accessibilityLabel(T("detail.step.done"))
         } else {
-            Text("\(index + 1)").font(.body.weight(.semibold)).monospacedDigit().foregroundStyle(index == completed ? Palette.ink : Palette.soft)
+            Text("\(index + 1)").font(.post(.body, strong: true)).monospacedDigit().foregroundStyle(index == completed ? Palette.ink : Palette.soft)
         }
     }
 }
@@ -127,19 +127,22 @@ struct FactsBlock: View {
                     }
                     ForEach(Array(references.enumerated()), id: \.offset) { index, reference in
                         row(key: "r\(index):\(reference.value)", label: reference.label, value: Letters.readable(reference.value),
-                            copy: reference.value, uncertain: reference.isUncertain)
+                            copy: reference.value, uncertain: reference.isUncertain || isBrokenIBAN(reference.value))
                     }
                 }
             }
         }
     }
 
+    /// Eine Kontonummer mit falscher Prüfziffer nie ungeprüft zum Kopieren anbieten.
+    private func isBrokenIBAN(_ value: String) -> Bool { IBANCheck.looksLikeIBAN(value) && !IBANCheck.isValid(value) }
+
     private func row(key: String, label: String, value: String, copy: String?, uncertain: Bool) -> some View {
         let isOpen = uncertain && !item.checkedValues.contains(key)
         return VStack(alignment: .leading, spacing: 4) {
-            Text(label).font(.subheadline).foregroundStyle(Palette.soft)
+            Text(label).font(.post(.subheadline)).foregroundStyle(Palette.soft)
             Text(value)
-                .font(.body.weight(.semibold))
+                .font(.post(.body, strong: true))
                 .monospacedDigit()
                 .foregroundStyle(isOpen ? Palette.soft : Palette.ink)
                 .lineLimit(IBANCheck.looksLikeIBAN(value) ? 1 : nil)
@@ -147,7 +150,7 @@ struct FactsBlock: View {
                 .fixedSize(horizontal: false, vertical: true)
             if isOpen {
                 // Unsicher gelesen: nicht zum Kopieren anbieten, erst am Brief prüfen.
-                Text(T("facts.check")).font(.subheadline).foregroundStyle(Palette.urgent).fixedSize(horizontal: false, vertical: true)
+                Text(T("facts.check")).font(.post(.subheadline)).foregroundStyle(Palette.urgent).fixedSize(horizontal: false, vertical: true)
                 Button(T("facts.check.ok")) {
                     Haptics.tick()
                     item.checkedValues.insert(key)
@@ -166,7 +169,7 @@ struct FactsBlock: View {
         }
         .padding(.vertical, 10)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .overlay(alignment: .bottom) { Hairline() }
+        .overlay(alignment: .bottom) { Perforation() }
     }
 }
 
@@ -185,10 +188,10 @@ struct ReplyBlock: View {
     var body: some View {
         PlainSection(title: T("reply.title")) {
             if text.isEmpty {
-                Text(T("reply.notNeeded")).font(.body).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
+                Text(T("reply.notNeeded")).font(.post(.body)).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
             } else {
-                Text(item.draft == nil ? T("reply.draft") : T("reply.saved")).font(.subheadline).foregroundStyle(Palette.soft)
-                Text(text).font(.body).lineLimit(5).readingDirection(of: text)
+                Text(item.draft == nil ? T("reply.draft") : T("reply.saved")).font(.post(.subheadline)).foregroundStyle(Palette.soft)
+                Text(text).font(.post(.body)).lineLimit(5).readingDirection(of: text)
             }
             Button(item.draft == nil ? T("reply.write") : T("reply.continue")) { showWriter = true }
                 .buttonStyle(.textLink)
@@ -208,8 +211,8 @@ struct TermsBlock: View {
             PlainSection(title: T("result.terms")) {
                 ForEach(Array(terms.enumerated()), id: \.offset) { _, term in
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(term.term).font(.body.weight(.semibold))
-                        Text(term.meaning).font(.body).foregroundStyle(Palette.soft).readingDirection(of: term.meaning)
+                        Text(term.term).font(.post(.body, strong: true))
+                        Text(term.meaning).font(.post(.body)).foregroundStyle(Palette.soft).readingDirection(of: term.meaning)
                     }
                     .accessibilityElement(children: .combine)
                 }
@@ -227,12 +230,12 @@ struct HelpBlock: View {
         if help.level != "none" {
             PlainSection(title: help.level == "lawyer" ? T("help.card.lawyer") : T("help.card.advice")) {
                 if !help.reason.isEmpty {
-                    Text(help.reason).font(.body).readingDirection(of: help.reason)
+                    Text(help.reason).font(.post(.body)).readingDirection(of: help.reason)
                 }
                 VStack(spacing: 0) {
                     ForEach(AdviceCenters.list(topic: help.topic, level: help.level, country: country)) { AdviceRow(center: $0) }
                 }
-                Text(T("help.asof", AdviceCenters.asOf)).font(.subheadline).foregroundStyle(Palette.soft)
+                Text(T("help.asof", AdviceCenters.asOf)).font(.post(.subheadline)).foregroundStyle(Palette.soft)
             }
         }
     }
@@ -249,8 +252,8 @@ struct AdviceRow: View {
         } label: {
             HStack(alignment: .firstTextBaseline, spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(center.name).font(.body).foregroundStyle(center.url == nil ? Palette.ink : Palette.blue)
-                    Text(center.detail).font(.subheadline).foregroundStyle(Palette.soft)
+                    Text(center.name).font(.post(.body)).foregroundStyle(center.url == nil ? Palette.ink : Palette.blue)
+                    Text(center.detail).font(.post(.subheadline)).foregroundStyle(Palette.soft)
                 }
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
@@ -265,7 +268,7 @@ struct AdviceRow: View {
         }
         .buttonStyle(.plain)
         .allowsHitTesting(center.url != nil)
-        .overlay(alignment: .bottom) { Hairline() }
+        .overlay(alignment: .bottom) { Perforation() }
     }
 }
 
@@ -273,7 +276,7 @@ struct AdviceRow: View {
 struct LegalNote: View {
     var body: some View {
         Text(T("legal.note"))
-            .font(.subheadline)
+            .font(.post(.subheadline))
             .foregroundStyle(Palette.soft)
             .fixedSize(horizontal: false, vertical: true)
     }
@@ -287,9 +290,9 @@ struct ScamBlock: View {
         if !signs.isEmpty {
             PlainSection(title: T("scam.title")) {
                 ForEach(Array(signs.enumerated()), id: \.offset) { _, sign in
-                    Text(sign).font(.body.weight(.semibold)).foregroundStyle(Palette.urgent).readingDirection(of: sign)
+                    Text(sign).font(.post(.body, strong: true)).foregroundStyle(Palette.urgent).readingDirection(of: sign)
                 }
-                Text(T("scam.advice")).font(.body).fixedSize(horizontal: false, vertical: true)
+                Text(T("scam.advice")).font(.post(.body)).fixedSize(horizontal: false, vertical: true)
             }
         }
     }
@@ -298,34 +301,42 @@ struct ScamBlock: View {
 /// Brief in einer Liste: links die Tage bis zur Frist, daneben Betreff und Absender.
 struct LetterRow: View {
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.today) private var today
     let item: LetterCase
 
-    private var due: DueDate? { item.isClosed ? nil : item.nextDue() }
-    private var days: Int? { due.map { Letters.daysLeft(until: $0.date) } }
+    private var due: DueDate? { item.isClosed ? nil : item.nextDue(now: today) }
+    private var days: Int? { due.map { Letters.daysLeft(until: $0.date, now: today) } }
 
     private var dateLine: String {
         if item.isClosed { return T("detail.closed.banner", (item.closedAt ?? .now).dayMonthShort) }
-        if let text = Letters.deadlineText(item) { return text }
+        if let text = Letters.deadlineText(item, now: today) { return text }
         return item.isUnclear ? T("deadline.unclear.short") : T("deadline.none.short")
     }
 
     var body: some View {
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
         layout {
-            Text(days.map { "\($0)" } ?? "–")
-                .font(.title2.weight(.semibold))
-                .monospacedDigit()
-                .lineLimit(1)
-                .foregroundStyle(days == nil ? Palette.soft : Letters.tint(days: days))
-                .frame(minWidth: 44, alignment: .leading)
-                .accessibilityLabel(days.map { Letters.countdownText($0) } ?? "")
+            VStack(alignment: .leading, spacing: 0) {
+                Text(days.map { "\($0)" } ?? "–")
+                    .font(.post(.title, strong: true))
+                    .monospacedDigit()
+                    .foregroundStyle(days == nil ? Palette.soft : Letters.tint(days: days))
+                if let days {
+                    Text(abs(days) == 1 ? T("unit.day") : T("unit.days")).font(.post(.footnote)).foregroundStyle(Palette.soft)
+                }
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .frame(width: typeSize.isAccessibilitySize ? nil : 56, alignment: .leading)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(days.map { Letters.countdownText($0, isAppointment: due?.isAppointment == true) } ?? "")
             VStack(alignment: .leading, spacing: 2) {
-                Text(item.title).font(.body.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(2)
+                Text(item.title).font(.post(.body, strong: true)).foregroundStyle(Palette.ink).lineLimit(2)
                 if item.title != item.sender {
-                    Text(item.sender).font(.subheadline).foregroundStyle(Palette.soft).lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
+                    Text(item.sender).font(.post(.subheadline)).foregroundStyle(Palette.soft).lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
                 }
                 Text(dateLine)
-                    .font(.subheadline.weight(isUrgent ? .semibold : .regular))
+                    .font(.post(.subheadline, strong: isUrgent))
                     .foregroundStyle(isUrgent ? Palette.urgent : Palette.soft)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
@@ -357,6 +368,10 @@ final class ReadAloud: NSObject, AVSpeechSynthesizerDelegate {
             stop()
             return
         }
+        // Auch bei stumm geschaltetem iPhone hörbar: Wer „Vorlesen“ tippt, will es hören.
+        let session = AVAudioSession.sharedInstance()
+        try? session.setCategory(.playback, mode: .spokenAudio, options: .duckOthers)
+        try? session.setActive(true)
         let utterance = AVSpeechUtterance(string: text)
         if let language = NLLanguageRecognizer.dominantLanguage(for: text)?.rawValue {
             utterance.voice = AVSpeechSynthesisVoice(language: language)
@@ -367,12 +382,19 @@ final class ReadAloud: NSObject, AVSpeechSynthesizerDelegate {
     }
 
     func stop() {
+        guard isSpeaking else { return }
         synthesizer.stopSpeaking(at: .immediate)
+        finish()
+    }
+
+    /// Andere Musik darf wieder laut werden.
+    private func finish() {
         isSpeaking = false
+        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
     }
 
     func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
-        isSpeaking = false
+        finish()
     }
 
     func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {

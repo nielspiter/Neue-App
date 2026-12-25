@@ -17,6 +17,17 @@ enum ReplyTemplates {
         var title: String { T("template.\(rawValue)") }
     }
 
+    /// Ehrlicher Hinweis, wofür eine Vorlage nicht reicht.
+    static func caution(_ kind: Kind, analysis: LetterAnalysis) -> String? {
+        switch kind {
+        case .extensionRequest:
+            let hasRemedy = analysis.letterType == "decision" || analysis.allDeadlines.contains { $0.kind == "objection" }
+            return hasRemedy ? T("writer.note.noExtension") : nil
+        case .objection: return T("writer.note.form")
+        default: return nil
+        }
+    }
+
     struct Draft: Equatable {
         var subject: String
         var body: String

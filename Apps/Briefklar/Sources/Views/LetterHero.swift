@@ -36,13 +36,13 @@ struct TornPaper: Shape {
     }
 }
 
-/// Ausschnitt des Briefs: So groß, dass der Fristsatz gut lesbar in der unteren Hälfte steht.
+/// Ausschnitt des Briefs: Der Fristsatz steht in der unteren Hälfte, nur leicht vergrößert, damit auch Beträge am Rand sichtbar bleiben.
 enum LetterCrop {
     static func frame(image: CGSize, view: CGSize, spot: QuoteSpot?) -> CGRect {
         guard image.width > 0, image.height > 0, view.width > 0 else { return CGRect(origin: .zero, size: view) }
         let quads = spot?.quads ?? []
         let left = quads.map(\.minX).min() ?? 0, right = quads.map(\.maxX).max() ?? 1
-        let zoom = quads.isEmpty ? 1 : min(max(0.88 / max(right - left, 0.1), 1), 1.8)
+        let zoom = quads.isEmpty ? 1 : min(max(0.88 / max(right - left, 0.1), 1), 1.2)
         var width = view.width * zoom
         var height = width * image.height / image.width
         if height < view.height {
@@ -64,7 +64,8 @@ enum LetterCrop {
 /// Eine Linie führt vom Satz zum Datum. Ist der Brief erledigt, löst sich der Abriss und fällt.
 struct LetterHero: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @ScaledMetric(relativeTo: .largeTitle) private var dateSize: CGFloat = 40
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @ScaledMetric(relativeTo: .largeTitle) private var dateSize: CGFloat = 48
     @ScaledMetric(relativeTo: .title2) private var actionSize: CGFloat = 22
 
     let image: UIImage?
@@ -77,14 +78,14 @@ struct LetterHero: View {
     let detail: String
     let isUrgent: Bool
     let isTorn: Bool
+    var letterHeight: CGFloat = 270
     let onOpenPages: () -> Void
 
-    private let letterHeight: CGFloat = 280
     private let inset: CGFloat = 20
-    private let dateTop: CGFloat = 26
+    private let dateTop: CGFloat = 28
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: 1) {
             if let image { letter(image) }
             tearOff
                 .offset(y: isTorn && !reduceMotion ? 520 : 0)
@@ -121,7 +122,6 @@ struct LetterHero: View {
             .background(Color.white)
             .compositingGroup()
             .clipShape(TornPaper(bottom: true))
-            .overlay(TornPaper(bottom: true).stroke(Palette.line, lineWidth: 1))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -130,32 +130,28 @@ struct LetterHero: View {
     }
 
     private var tearOff: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        Stub(isTorn: image != nil) {
             Text(dateText)
-                .font(.system(size: min(dateSize, 60), weight: .bold))
+                .font(.post(fixed: min(dateSize, 64)))
+                .kerning(-1)
                 .foregroundStyle(isUrgent ? Palette.urgent : Palette.ink)
-                .lineLimit(2)
-                .minimumScaleFactor(0.6)
-                .fixedSize(horizontal: false, vertical: true)
+                // Eine Zeile, notfalls kleiner; nur bei sehr großer Schrift umbrechen.
+                .lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
+                .minimumScaleFactor(0.55)
+                .fixedSize(horizontal: false, vertical: typeSize.isAccessibilitySize)
             if !action.isEmpty {
                 Text(action)
-                    .font(.system(size: min(actionSize, 40), weight: .semibold))
+                    .font(.post(fixed: min(actionSize, 36)))
                     .foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if !detail.isEmpty {
                 Text(detail)
-                    .font(.body)
+                    .font(.post(.body))
                     .foregroundStyle(isUrgent ? Palette.urgent : Palette.soft)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .padding(.horizontal, inset)
-        .padding(.top, dateTop)
-        .padding(.bottom, 20)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.surface, in: TornPaper(top: image != nil))
-        .overlay(TornPaper(top: image != nil).stroke(Palette.line, lineWidth: 1))
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
     }
@@ -185,7 +181,7 @@ struct LetterHero: View {
             let startX = min(max(from.x - 3, 6), proxy.size.width - inset)
             let endX = min(startX, proxy.size.width * 0.35)
             let startY = LetterCrop.point(spot.quads.first?.topLeft ?? .zero, in: frame).y
-            let endY = letterHeight + dateTop - 6
+            let endY = letterHeight + dateTop - 9
             let bendY = (startY + letterHeight) / 2
             Path { path in
                 path.move(to: CGPoint(x: startX, y: startY))

@@ -37,6 +37,7 @@ struct LetterResultView: View {
 
     @State private var item: LetterCase?
     @State private var isSaved = false
+    @State private var saveFailed = false
     @State private var reminder: ReminderState?
 
     var body: some View {
@@ -63,11 +64,11 @@ struct LetterResultView: View {
             HStack {
                 Button(T("common.close"), action: onClose).buttonStyle(.textLink)
                 Spacer(minLength: 12)
-                Text(isSaved ? T("result.saved") : T("result.example")).font(.subheadline).foregroundStyle(Palette.soft)
+                Text(saveFailed ? T("result.notSaved") : isSaved ? T("result.saved") : T("result.example")).font(.post(.subheadline)).foregroundStyle(Palette.soft)
             }
             .padding(.horizontal, 20)
             .frame(minHeight: 52)
-            Hairline()
+            Perforation()
         }
     }
 
@@ -76,7 +77,7 @@ struct LetterResultView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
                     if question != nil, output.answer.isEmpty {
-                        Text(T("ask.noAnswer")).font(.body).foregroundStyle(Palette.urgent)
+                        Text(T("ask.noAnswer")).font(.post(.body)).foregroundStyle(Palette.urgent)
                     }
                     LetterPage(item: item, analysis: analysis, images: images, isSaved: isSaved, onReminderState: { reminder = $0 },
                                onCompleteStep: { item.completeStep(); try? context.save(); finishIfClosed(item) },
@@ -105,9 +106,20 @@ struct LetterResultView: View {
     /// Ein Hauptknopf: Beispiel übernehmen, sonst erinnern lassen (solange noch nicht gefragt), sonst fertig.
     private func footer(_ item: LetterCase) -> some View {
         VStack(spacing: 0) {
-            Hairline()
+            Perforation()
+            if saveFailed {
+                Text(T("result.saveFailed"))
+                    .font(.post(.subheadline))
+                    .foregroundStyle(Palette.urgent)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 20)
+                    .padding(.top, 10)
+            }
             Group {
-                if !isSaved {
+                if saveFailed {
+                    Button(T("result.retry")) { store(item) }
+                } else if !isSaved {
                     Button(T("result.save")) { store(item) }
                 } else if reminder == .ask {
                     Button(T("remind.ask")) { Task { reminder = await ReminderPlan.enable(item) } }
@@ -127,12 +139,12 @@ struct LetterResultView: View {
                 VStack(alignment: .leading, spacing: 16) {
                     if let first = images.first {
                         Image(uiImage: first).resizable().scaledToFit().frame(maxHeight: 260)
-                            .overlay(Rectangle().stroke(Palette.line, lineWidth: 1))
+                            .clipShape(TornPaper(bottom: true))
                             .accessibilityHidden(true)
                     }
-                    Text(T("result.none.title")).font(.title2.weight(.semibold))
-                    Text(output.note.isEmpty ? T("result.none.body") : output.note).font(.body).readingDirection(of: output.note)
-                    Text(T("result.none.free")).font(.subheadline).foregroundStyle(Palette.soft)
+                    Text(T("result.none.title")).font(.post(.title2, strong: true))
+                    Text(output.note.isEmpty ? T("result.none.body") : output.note).font(.post(.body)).readingDirection(of: output.note)
+                    Text(T("result.none.free")).font(.post(.subheadline)).foregroundStyle(Palette.soft)
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(20)
@@ -167,8 +179,11 @@ struct LetterResultView: View {
         do {
             try context.save()
             isSaved = true
+            saveFailed = false
         } catch {
-            context.delete(item)
+            // Brief bleibt auf dem Schirm, mit ehrlichem Hinweis und neuem Versuch.
+            isSaved = false
+            saveFailed = true
             return
         }
         let all = (try? context.fetch(FetchDescriptor<LetterCase>())) ?? []
@@ -177,7 +192,7 @@ struct LetterResultView: View {
 
     private func finishIfClosed(_ item: LetterCase) {
         guard item.isClosed else { return }
-        ReminderPlan.cancel(item.id)
+        ReminderPlan.remove(item.id)
         core.notePositiveMoment()
         Achievements.evaluate(cases: (try? context.fetch(FetchDescriptor<LetterCase>())) ?? [], badges: badges)
     }

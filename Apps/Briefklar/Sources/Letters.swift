@@ -24,6 +24,11 @@ enum Letters {
         return String(format: "%04d-%02d-%02d", c.year ?? 2000, c.month ?? 1, c.day ?? 1)
     }
 
+    /// Mittag dieses Tages: So bleibt der Tag auch nach einer Reise in eine andere Zeitzone meist derselbe.
+    static func noon(_ date: Date, calendar: Calendar = .current) -> Date {
+        calendar.date(bySettingHour: 12, minute: 0, second: 0, of: date) ?? date
+    }
+
     /// Ganze Tage bis zur Frist (0 = heute, negativ = vorbei).
     static func daysLeft(until deadline: Date, now: Date = .now, calendar: Calendar = .current) -> Int {
         let from = calendar.startOfDay(for: now)
@@ -48,7 +53,10 @@ enum Letters {
     }
 
     /// Kurzer Text zur Frist, z. B. "Noch 5 Tage" oder "Heute fällig".
-    static func countdownText(_ days: Int) -> String {
+    static func countdownText(_ days: Int, isAppointment: Bool = false) -> String {
+        // Ein Termin ist nicht „fällig“.
+        if isAppointment, days == 0 { return T("deadline.today.appear") }
+        if isAppointment, days == 1 { return T("deadline.tomorrow.appear") }
         switch days {
         case ..<(-1): return T("deadline.overdue.days", -days)
         case -1: return T("deadline.overdue.one")
@@ -64,8 +72,9 @@ enum Letters {
     }
 
     /// Nächste Frist eines Briefs als kurzer Text: „28. Dez.“ oder „28. Dez., geschätzt“.
-    static func deadlineText(_ item: LetterCase) -> String? {
-        guard let due = item.nextDue() else { return nil }
+    static func deadlineText(_ item: LetterCase, now: Date = .now) -> String? {
+        guard let due = item.nextDue(now: now) else { return nil }
+        if let time = due.time { return "\(due.date.dayMonthShort), \(time.text)" }
         return due.isOpen ? T("deadline.estimated.short", due.date.dayMonthShort) : due.date.dayMonthShort
     }
 

@@ -83,7 +83,9 @@ struct LetterAnalysis: Codable, Equatable {
         }
 
         /// Der Zeitraum ist brauchbar, um auf dem Gerät zu rechnen.
-        var hasPeriod: Bool { periodAmount >= 1 && ["days", "weeks", "months"].contains(periodUnit) }
+        var hasPeriod: Bool { periodAmount >= 1 && periodAmount <= 1000 && ["days", "weeks", "months"].contains(periodUnit) }
+        /// Uhrzeit eines Termins, wenn sie eindeutig im Satz steht.
+        var time: ClockTime? { kind == "appear" && basis == "fixed_date" ? ClockTime.find(in: quote) : nil }
         /// Die Stelle im Brief fehlt: dann rechnet die App keine Zahl (Messlatte Nr. 38).
         var hasQuote: Bool { !quote.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
     }
@@ -197,6 +199,12 @@ struct DueDate: Equatable {
     var date: Date
     /// Ankunftstag oder Datum noch nicht bestätigt.
     var isOpen: Bool
+    /// Uhrzeit, nur bei Terminen.
+    var time: ClockTime?
+    /// Der Satz im Brief dazu.
+    var quote: String = ""
+
+    var isAppointment: Bool { kind == "appear" }
 }
 
 /// Ein gespeicherter Brief mit Fristen und Schritten. Liegt nur auf dem iPhone.
@@ -234,16 +242,18 @@ final class LetterCase {
     var checkedData: Data?
 
     init(analysis: LetterAnalysis, pages: [Data], receivedAt: Date? = nil, country: String = Letters.country) {
+        let now = Date()
+        self.createdAt = now
         self.sender = analysis.sender.name
         self.senderKind = analysis.sender.kind
         self.subject = analysis.subject
         // Die nächste Frist mit festem Tag steht vorn, damit Ergebnis, Liste und Erinnerung dieselbe zeigen.
-        let ordered = analysis.earliestDeadlineFirst(receivedAt: receivedAt, country: country)
+        let ordered = analysis.earliestDeadlineFirst(receivedAt: receivedAt, country: country, now: now)
         self.analysisData = try? JSONEncoder().encode(ordered)
         self.pagesData = try? JSONEncoder().encode(pages)
         self.receivedAt = receivedAt
         self.country = country
-        let plan = DeadlineRules.plan(for: ordered, receivedAt: receivedAt, country: country)
+        let plan = DeadlineRules.plan(for: ordered, receivedAt: receivedAt, country: country, now: now)
         self.deadline = plan.date
         self.deadlineConfirmed = !plan.isEstimated
     }
@@ -279,20 +289,27 @@ final class LetterCase {
     /// Land für Regeln: das beim Speichern gültige.
     var rulesCountry: String { country.isEmpty ? Letters.country : country }
 
-    /// Rechnung zu einer Frist dieses Briefs.
+    /// Rechnung zu einer Frist dieses Briefs. Als „heute“ gilt der Tag des Speicherns: Sonst wanderte die geschätzte
+    /// Frist mit jedem Tag weiter und passte nicht mehr zur gespeicherten.
     func rule(for deadline: LetterAnalysis.Deadline, in analysis: LetterAnalysis) -> DeadlineRules.Plan {
         DeadlineRules.plan(for: deadline, letterDate: analysis.dateOfLetter, senderKind: analysis.sender.kind,
-                           receivedAt: receivedAt, country: rulesCountry)
+                           receivedAt: receivedAt, country: rulesCountry, now: createdAt)
     }
+
+    /// Uhrzeit des Haupttermins. Hat der Nutzer den Tag selbst gesetzt, gilt die Uhrzeit aus dem Brief nicht mehr sicher.
+    var mainTime: ClockTime? { deadlineManual ? nil : analysis?.deadline.time }
 
     /// Alle Fristen mit Tag: die wichtigste (vom Nutzer änderbar) und die weiteren aus dem Brief.
     var dueDates: [DueDate] {
         guard let analysis else { return deadline.map { [DueDate(kind: "other", date: $0, isOpen: !deadlineConfirmed)] } ?? [] }
         var result: [DueDate] = []
-        if let deadline { result.append(DueDate(kind: analysis.deadline.kind, date: deadline, isOpen: !deadlineConfirmed)) }
+        if let deadline {
+            result.append(DueDate(kind: analysis.deadline.kind, date: deadline, isOpen: !deadlineConfirmed,
+                                  time: deadlineManual ? nil : analysis.deadline.time, quote: analysis.deadline.quote))
+        }
         for other in analysis.otherDeadlines {
             let plan = rule(for: other, in: analysis)
-            if let date = plan.date { result.append(DueDate(kind: other.kind, date: date, isOpen: plan.isEstimated)) }
+            if let date = plan.date { result.append(DueDate(kind: other.kind, date: date, isOpen: plan.isEstimated, time: other.time, quote: other.quote)) }
         }
         return result
     }
@@ -332,7 +349,7 @@ final class LetterCase {
             return
         }
         if let old = deadline, Calendar.current.isDate(old, inSameDayAs: date), !deadlineManual {
-            let waitsForReceipt = analysis.map { rule(for: $0.deadline, in: $0).asksForReceipt } ?? false
+            let waitsForReceipt = analysis.map { rule(for: $0.deadline, in: $0).asksForReceipt && receivedAt == nil } ?? false
             if !waitsForReceipt { deadlineConfirmed = true }
             return
         }

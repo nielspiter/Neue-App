@@ -1,9 +1,9 @@
-"""App-Symbol von Briefklar: weißer Umschlag auf Postblau, darauf die markierte Zeile. Kein Verlauf, kein Schatten.
+"""App-Symbol von Briefklar: ein weißes Blatt auf Postblau, der wichtige Satz gelb angestrichen, unten der gelochte Abriss.
 Aufruf: python3 icon_motif.py Resources/Assets.xcassets/AppIcon.appiconset/icon.png"""
 import sys
 from PIL import Image, ImageDraw
 
-BLUE, WHITE, MARK = (0x17, 0x46, 0xD1), (255, 255, 255), (0xFF, 0xE5, 0x8A)
+BLUE, WHITE, MARK, INK = (0x17, 0x46, 0xD1), (255, 255, 255), (0xFF, 0xE2, 0x66), (0x14, 0x17, 0x1C)
 K = 4  # größer zeichnen, dann verkleinern: glatte Kanten
 
 
@@ -11,11 +11,16 @@ def make(path):
     img = Image.new("RGB", (1024 * K, 1024 * K), BLUE)
     d = ImageDraw.Draw(img)
     s = lambda *v: tuple(int(x * K) for x in v)
-    d.rounded_rectangle(s(172, 282, 852, 762), radius=44 * K, fill=WHITE)
-    # Klappe des Umschlags
-    d.line([s(150, 270), s(512, 562), s(874, 270)], fill=BLUE, width=34 * K, joint="curve")
-    # Die markierte Stelle
-    d.rounded_rectangle(s(252, 630, 560, 690), radius=10 * K, fill=MARK)
+    left, right, tear = 212, 812, 632
+    d.rectangle(s(left, 172, right, tear), fill=WHITE)
+    d.rectangle(s(left, tear + 10, right, 852), fill=WHITE)
+    # Lochung: halbe Löcher auf beiden Seiten der Kante
+    for i in range(7):
+        x = left + 42 + i * (right - left - 84) / 6
+        d.ellipse(s(x - 23, tear - 18, x + 23, tear + 28), fill=BLUE)
+    # Der angestrichene Satz, auf dem Abriss das Datum
+    d.rectangle(s(left + 74, 316, right - 74, 416), fill=MARK)
+    d.rectangle(s(left + 74, 724, right - 220, 772), fill=INK)
     img.resize((1024, 1024), Image.LANCZOS).save(path)
 
 
