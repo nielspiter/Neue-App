@@ -43,6 +43,8 @@ struct DepotView: View {
         var links: String
         var rechts: String?
         var ansage: String
+        /// Der Beleg ändert den Bestand, also auch den Depotwert.
+        var imDepotwert = true
     }
     enum Weg: Hashable { case auswertung, position, belege, angaben, verkaufte }
 
@@ -211,9 +213,11 @@ struct DepotView: View {
     /// Was auf dem Streifen steht. `nil`, wenn nichts dazukam.
     static func streifen(_ neu: [Buchung], namen: [String: String]) -> Streifen? {
         guard let erste = neu.first else { return nil }
+        // Eine Ausschüttung oder Gebühr zählt nicht zum Depotwert: Zu ihm führt dann kein Band.
+        let imDepotwert = neu.contains { $0.art.bewegtStuecke }
         guard neu.count == 1 else {
             let text = Anzahl.text(neu.count, "count.slips")
-            return Streifen(links: text, rechts: nil, ansage: text)
+            return Streifen(links: text, rechts: nil, ansage: text, imDepotwert: imDepotwert)
         }
         let name = namen[erste.isin.uppercased()] ?? (erste.name.isEmpty ? erste.art.titel : Kurzname.teile(erste.name).name)
         let rechts: String
@@ -223,7 +227,7 @@ struct DepotView: View {
         case .kapitalmassnahme: rechts = T("field.pieces.after") + " " + erste.stueck.eingabe
         case .ausschuettung, .gebuehr, .steuer: rechts = Depotblatt.ausmachend(erste).geld
         }
-        return Streifen(links: name, rechts: rechts, ansage: name + ", " + rechts)
+        return Streifen(links: name, rechts: rechts, ansage: name + ", " + rechts, imDepotwert: imDepotwert)
     }
 
     /// Der neue Beleg gleitet über das Depotblatt, das Band führt von ihm unter die Summe, dabei zählt sie um. Nach drei Sekunden
@@ -244,8 +248,8 @@ struct DepotView: View {
                 vorher = nil
                 return
             }
-            UIAccessibility.post(notification: .announcement, argument: zettel.ansage + ", " + T("depot.value.title") + " " + Rechner.depotwert(bestand.map(\.daten)).geld)
-            bandDa = true
+            UIAccessibility.post(notification: .announcement, argument: zettel.ansage + (zettel.imDepotwert ? ", " + T("depot.value.title") + " " + Rechner.depotwert(bestand.map(\.daten)).geld : ""))
+            bandDa = zettel.imDepotwert
             if ruhig {
                 bandZug = 1
                 vorher = nil
@@ -294,7 +298,7 @@ struct DepotView: View {
         .frame(minHeight: 46)
         // Ergänzen, nicht ersetzen: Sonst ginge die Lage der Zeile darin verloren.
         .transformAnchorPreference(key: Depotanker.self, value: .bounds) { $0[.streifen] = $1 }
-        .padding(.trailing, schriftgroesse.isAccessibilitySize ? 0 : 38)
+        .padding(.trailing, schriftgroesse.isAccessibilitySize || !s.imDepotwert ? 0 : 38)
         .accessibilityElement(children: .combine)
     }
 
@@ -389,7 +393,7 @@ struct DepotView: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.4)
                     .contentTransition(.numericText(value: wert))
-                    .markerStreifen(da: streifen == nil && (Self.strichGehtMit || herkunft?.markiert == nil), quelle: "depotwert", in: raum)
+                    .markerStreifen(da: streifen?.imDepotwert != true && (Self.strichGehtMit || herkunft?.markiert == nil), quelle: "depotwert", in: raum)
                     .anchorPreference(key: Depotanker.self, value: .bounds) { [.zahl: $0] }
                     // Rechts über der Summe bleibt Platz für das Band.
                     .padding(.trailing, 9)

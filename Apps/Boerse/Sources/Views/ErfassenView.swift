@@ -366,6 +366,7 @@ struct ErfassenView: View {
             var ohneZugang = 0
             var auszuege = 0
             var lueckenhaft = 0
+            var mehrere = 0
             for quelle in quellen {
                 guard core.gate.canScan else { ohneZugang += 1; continue }
                 // Bis das Bild da ist, liegt ein weißes Blatt im Rahmen. Das Lesen wartet nicht auf den Zuschnitt.
@@ -379,18 +380,26 @@ struct ErfassenView: View {
                     }
                 }
                 let gelesen = await quelle.lies()
-                if DokumentLeser.istAuszug(gelesen.text) {
-                    auszuege += 1
-                    continue
+                // Zwei Belege nacheinander gescannt oder in einem PDF: jeder wird einzeln geprüft und gespeichert.
+                for beleg in DokumentLeser.belege(in: gelesen) {
+                    guard core.gate.canScan else { ohneZugang += 1; continue }
+                    if DokumentLeser.mehrereBelege(beleg.text) {
+                        mehrere += 1
+                        continue
+                    }
+                    if DokumentLeser.istAuszug(beleg.text) {
+                        auszuege += 1
+                        continue
+                    }
+                    let entwurf = macheEntwurf(aus: beleg), erkannt = entwurf.gelesenes
+                    if (erkannt?.anzahlFelder ?? 0) < 2 {
+                        unlesbar += 1
+                        continue
+                    }
+                    // Nur eine brauchbare Lesung kostet eine Gratis-Auslesung; ein fremdsprachiger Beleg gibt oft nur Kennung und Name her.
+                    if erkannt?.brauchbar == true { core.gate.recordSuccessfulScan() } else { lueckenhaft += 1 }
+                    erkannte.append(entwurf)
                 }
-                let erkannt = DokumentLeser.parse(text: gelesen.text)
-                if erkannt.anzahlFelder < 2 {
-                    unlesbar += 1
-                    continue
-                }
-                // Nur eine brauchbare Lesung kostet eine Gratis-Auslesung; ein fremdsprachiger Beleg gibt oft nur Kennung und Name her.
-                if erkannt.brauchbar { core.gate.recordSuccessfulScan() } else { lueckenhaft += 1 }
-                erkannte.append(macheEntwurf(aus: gelesen))
             }
             liest = false
             blick = nil
@@ -399,10 +408,11 @@ struct ErfassenView: View {
                 meldungen.append(quellen.count == 1 ? T("capture.failed") : T("capture.failed.some", String(unlesbar)))
             }
             if lueckenhaft > 0 { meldungen.append(T("capture.partly")) }
+            if mehrere > 0 { meldungen.append(T("capture.multiple")) }
             if auszuege > 0 { meldungen.append(T("capture.statement")) }
             if ohneZugang > 0 { meldungen.append(T("capture.limit.some", String(ohneZugang))) }
             guard !erkannte.isEmpty else {
-                hinweisIstFehler = unlesbar > 0 || lueckenhaft > 0
+                hinweisIstFehler = unlesbar > 0 || lueckenhaft > 0 || mehrere > 0
                 hinweis = meldungen.isEmpty ? nil : meldungen.joined(separator: "\n")
                 if ohneZugang > 0 { zeigePaywall = true }
                 return
@@ -582,7 +592,7 @@ struct Entwurf {
     /// ein zweites Lesen). Nur wo beide denselben Wert nennen, gibt es eine Fundstelle.
     private var erkannt: ErkannteAbrechnung?
     private var lage: ErkannteAbrechnung?
-    /// Felder, die nur offen sind, weil die Summe nicht zum ausmachenden Betrag passt: Geht sie nach einer Eingabe auf, sind sie erledigt.
+    /// Felder, die nur offen sind, weil die Rechnung die Summe des Belegs nicht trifft: Geht sie nach einer Eingabe auf, sind sie erledigt.
     private var vomAbgleich: Set<PruefFeld> = []
     private var vorgaben: [PruefFeld: Vorgabe] = [:]
 
@@ -634,19 +644,8 @@ struct Entwurf {
         isin = erkannt.isin ?? ""
         name = erkannt.name ?? ""
         papierArt = erkannt.papierArt
-        setzeVorgabe(.stueck, erkannt.stueck) { $0.genau }
-        setzeVorgabe(.kurs, erkannt.kurs.map { ($0 * 10_000).rounded() / 10_000 }) { $0.feld(2...4) }
-        setzeVorgabe(.betrag, erkannt.betrag.map(Rechner.runde)) { $0.feld() }
-        setzeVorgabe(.gebuehren, erkannt.gebuehren.map(Rechner.runde)) { $0.feld() }
-        // Fehlt für eine der Steuern der Kurs, bleibt das Feld leer statt zu klein.
-        let steuer = Rechner.runde(erkannt.steuern)
-        setzeVorgabe(.steuern, steuer != 0 && !erkannt.ohneKurs.contains(.steuern) ? abs(steuer) : nil) { $0.feld() }
-        steuerGutgeschrieben = !steuern.isEmpty && steuer < 0
-        setzeVorgabe(.quellensteuer, erkannt.quellensteuer.map(Rechner.runde)) { $0.feld() }
+        uebernimm(erkannt)
         gelesen = mitWert
-        fremdwaehrung = erkannt.fremdwaehrung
-        umrechnung = erkannt.umrechnung
-        umrechnungUnsicher = erkannt.umrechnungUnsicher
         unsicher = Self.unsichereFelder(erkannt)
         vomAbgleich = Self.nurVomAbgleich(erkannt)
         if !zeilen.isEmpty {
@@ -663,33 +662,22 @@ struct Entwurf {
         schreib(feld, neu)
     }
 
-    /// Unsicher: Art, Datum oder Kennung fehlt; Betrag aus fremder Währung; Stück/Kurs fehlen; Betrag nur errechnet; bei Kauf/Verkauf passt Stück × Kurs nicht zum Betrag.
+    /// Was einzeln bestätigt werden muss. Ein Betrag gilt nur ohne Frage, wenn er sich selbst beweist: Stück × Kurs ergibt den Kurswert, und mit
+    /// Gebühren und Steuern ergibt er die Summe des Belegs. Fehlt ein Glied oder geht es nicht auf, sind alle Beträge offen, die daran hängen.
     static func unsichereFelder(_ e: ErkannteAbrechnung) -> Set<PruefFeld> {
         var felder: Set<PruefFeld> = []
         let art = e.art ?? .kauf
-        if e.art == nil { felder.insert(.art) }
-        if e.datum == nil || e.datumUnsicher || (e.datumNebentag && (art == .kauf || art == .verkauf)) { felder.insert(.datum) }
-        if e.fremdwaehrung != nil { felder.insert(.betrag) }
+        if e.art == nil || e.artZweifel || e.storno { felder.insert(.art) }
+        if e.datum == nil || e.datumUnsicher || e.tagInZukunft || (e.datumNebentag && (art == .kauf || art == .verkauf)) { felder.insert(.datum) }
         if e.isin == nil { felder.insert(.isin) }
-        if art.bewegtStuecke && e.stueck == nil { felder.insert(.stueck) }
-        if (art == .kauf || art == .verkauf) && e.kurs == nil { felder.insert(.kurs) }
-        let gelesen = art == .ausschuettung ? e.bruttobetrag : e.kurswert
-        if art != .kapitalmassnahme && gelesen == nil { felder.insert(.betrag) }
-        if art == .kauf || art == .verkauf, let st = e.stueck, let k = e.kurs, let b = e.betrag, st > 0, k > 0 {
-            let kurswert = Rechner.runde(st * k)
-            let g = e.gebuehren ?? 0
-            if ![b, b - g, b + g].contains(where: { abs($0 - kurswert) <= 0.05 }) {
-                felder.formUnion([.stueck, .kurs, .betrag])
-            }
-        }
-        if e.stueckUnsicher { felder.insert(.stueck) }
-        if e.gebuehrenUnsicher { felder.insert(.gebuehren) }
-        if e.steuernUnsicher && art != .kauf { felder.insert(.steuern) }
-        if e.abgleichOffen {
-            // Der ausmachende Betrag passt nicht: Was dazwischen steht, wird geprüft statt geraten.
-            if art != .ausschuettung || e.gebuehren != nil { felder.insert(.gebuehren) }
-            if art != .kauf { felder.insert(.steuern) }
-            if e.quellensteuer != nil { felder.insert(.quellensteuer) }
+        switch art {
+        case .kapitalmassnahme:
+            // Ein Umtausch oder Split hat keine Summe, die etwas beweist.
+            felder.formUnion([.art, .stueck])
+        case .gebuehr, .steuer:
+            felder.insert(.betrag)
+        case .kauf, .verkauf, .ausschuettung:
+            felder.formUnion(offeneBetraege(e, art))
         }
         // Gebühren und Steuern in fremder Währung ohne Kurs: leer und gesperrt, nie ein Dollar-Betrag als Euro.
         felder.formUnion(e.ohneKurs)
@@ -702,9 +690,40 @@ struct Entwurf {
         return felder
     }
 
+    private static func offeneBetraege(_ e: ErkannteAbrechnung, _ art: BuchungsArt) -> Set<PruefFeld> {
+        var felder: Set<PruefFeld> = []
+        let betrag = art == .ausschuettung ? e.bruttobetrag : e.kurswert
+        // In Heimatwährung wird nachgerechnet; in fremder hat der Leser die Zahlen verglichen, wie sie dastehen.
+        let kursPasst = e.kursBelegt && (e.fremdwaehrung != nil || DokumentLeser.ergibt(stueck: e.stueck, kurs: e.kurs, betrag: betrag))
+        let summePasst = e.summeBelegt && DokumentLeser.abgleich(e)?.passt != false
+        if betrag == nil || !(kursPasst || summePasst) || e.summeInFremder || (e.fremdwaehrung != nil && !summePasst) { felder.insert(.betrag) }
+        if !kursPasst {
+            if art != .ausschuettung || e.kurs != nil { felder.insert(.kurs) }
+            // Fehlt bei Kauf und Verkauf nur der Kurs, prüft ihn die Eingabe: Ergibt er mit der Stückzahl nicht den Betrag, ist auch sie offen.
+            if art == .ausschuettung ? e.stueck != nil : e.stueck == nil || e.kurs != nil { felder.insert(.stueck) }
+        }
+        if e.stueckUnsicher { felder.insert(.stueck) }
+        if e.fremdwaehrung != nil, !e.summeBelegt { felder.insert(.kurs) }
+        if e.summeBelegt {
+            if e.steuerDanach { felder.insert(.steuern) }
+            return felder
+        }
+        felder.insert(.gebuehren)
+        if art != .kauf { felder.insert(.steuern) }
+        if art == .ausschuettung || e.quellensteuer != nil { felder.insert(.quellensteuer) }
+        // Weniger bezahlt als der Kurswert, oder ein Nachlass: Dann stimmt vielleicht schon der Kurswert nicht.
+        if art == .kauf, let betrag, e.nachlass || (e.ausmachenderBetrag ?? betrag) < betrag - 0.005 { felder.insert(.betrag) }
+        return felder
+    }
+
+    /// Dieselben Felder, wenn die Summe aufginge: Was dann wegfällt, hängt nur an ihr.
     private static func nurVomAbgleich(_ e: ErkannteAbrechnung) -> Set<PruefFeld> {
+        // Geht es schon mit den gelesenen Werten auf und gilt trotzdem nicht als bewiesen, erklärt die Summe etwas auf dem Beleg nicht.
+        // Ein Betrag, der selbst aus der Summe errechnet ist, geht immer auf und beweist nichts.
+        guard !e.summeBelegt, e.gelesenerBetrag != nil, let abgleich = DokumentLeser.abgleich(e), !abgleich.passt else { return [] }
         var ohne = e
-        ohne.abgleichOffen = false
+        ohne.summeBelegt = true
+        ohne.ausmachenderBetrag = nil
         return unsichereFelder(e).subtracting(unsichereFelder(ohne))
     }
 
@@ -719,16 +738,34 @@ struct Entwurf {
     /// Im Feld steht noch die Valuta oder ein anderer Nebentag, gebraucht wird der Handelstag.
     var tagIstNebentag: Bool { erkannt?.datumNebentag == true && (art == .kauf || art == .verkauf) && wieGelesen(.datum) }
 
+    var gelesenes: ErkannteAbrechnung? { erkannt }
+
+    /// Der Beleg hebt eine frühere Abrechnung auf.
+    var storno: Bool { erkannt?.storno == true }
+
     /// Was von den unsicheren Feldern zur gewählten Art gehört: Eine Gebühr oder Steuer braucht weder Stück noch Kurs noch Kennung.
     private var zuPruefen: Set<PruefFeld> {
         var felder = Set(moeglich)
         if art == .gebuehr || art == .steuer { felder.remove(.isin) }
-        return unsicher.intersection(felder.union([.art]))
+        return unsicher.union(stueckZweifelhaft ? [.stueck] : []).intersection(felder.union([.art]))
+    }
+
+    /// Der Kurs war nicht zu lesen, und der eingetragene ergibt mit der gelesenen Stückzahl nicht den Betrag.
+    private var stueckZweifelhaft: Bool {
+        guard art == .kauf || art == .verkauf, let erkannt, erkannt.kurs == nil, erkannt.stueck != nil, unsicher.contains(.kurs), !istLeer(.kurs) else { return false }
+        return !kursGehtAuf
+    }
+
+    /// Ergeben Stück und Kurs, wie sie jetzt dastehen, den Betrag?
+    private var kursGehtAuf: Bool {
+        DokumentLeser.ergibt(stueck: zahl(.stueck), kurs: zahl(.kurs), betrag: zahl(.betrag), genau: erkannt?.summeBelegt != true)
     }
 
     /// Noch zu bestätigende Felder in Bildschirm-Reihenfolge.
     var offenePruefung: [PruefFeld] {
-        let offen = PruefFeld.allCases.filter { zuPruefen.contains($0) && !bestaetigt.contains($0) }
+        var offen = PruefFeld.allCases.filter { zuPruefen.contains($0) && !bestaetigt.contains($0) }
+        // Ist die Stückzahl oder der Kurs berichtigt und ergibt jetzt beides den Betrag, ist auch das andere bewiesen.
+        if fremdwaehrung == nil, !offen.contains(.betrag), !bestaetigt.isDisjoint(with: [.stueck, .kurs]), kursGehtAuf { offen.removeAll { $0 == .stueck || $0 == .kurs } }
         guard !vomAbgleich.isDisjoint(with: offen), abgleich?.passt == true else { return offen }
         return offen.filter { !vomAbgleich.contains($0) }
     }
@@ -796,21 +833,48 @@ struct Entwurf {
     mutating func waehle(art neu: BuchungsArt) {
         art = neu
         bestaetigt.insert(.art)
-        guard var e = erkannt else { return }
-        guard e.art == nil else {
+        guard let alt = erkannt else { return }
+        guard alt.art != neu else { return }
+        guard alt.art == nil || alt.artZweifel || alt.storno else {
             // Als Kauf oder Verkauf berichtigt: Jetzt zählt der Handelstag, nicht mehr der gelesene Zahltag.
             if tagIstNebentag { unsicher.insert(.datum) }
             return
         }
+        liesNeu(als: neu)
+    }
+
+    /// Liest den Beleg mit der gewählten Art noch einmal: Erst sie sagt, welche Beträge zählen und ob sie aufgehen. Was schon von Hand bestätigt
+    /// oder eingetragen ist, bleibt.
+    private mutating func liesNeu(als neu: BuchungsArt) {
+        guard let alt = erkannt else { return }
+        var e = DokumentLeser.parse(text: quelltext, art: neu)
+        if quelltext.isEmpty { e = alt }
         e.art = neu
-        e.abgleichOffen = DokumentLeser.abgleich(e)?.passt == false
-        lage?.art = neu
-        if !unsicher.contains(.betrag) || !bestaetigt.contains(.betrag) {
-            setzeVorgabe(.betrag, e.betrag.map(Rechner.runde)) { $0.feld() }
-            if e.betrag != nil { gelesen.insert(.betrag) }
-        }
+        if let l = lage { lage = l == alt ? e : DokumentLeser.parse(text: zeilen.map(\.text).joined(separator: "\n"), art: neu) }
+        erkannt = e
+        uebernimm(e, ausser: bestaetigt)
+        gelesen.formUnion(mitWert)
         unsicher = Self.unsichereFelder(e).union([.art])
         vomAbgleich = Self.nurVomAbgleich(e)
+    }
+
+    /// Trägt die gelesenen Zahlen ein.
+    private mutating func uebernimm(_ e: ErkannteAbrechnung, ausser fest: Set<PruefFeld> = []) {
+        func offen(_ feld: PruefFeld) -> Bool { !fest.contains(feld) }
+        if offen(.stueck) { setzeVorgabe(.stueck, e.stueck) { $0.genau } }
+        if offen(.kurs) { setzeVorgabe(.kurs, e.kurs.map { ($0 * 10_000).rounded() / 10_000 }) { $0.feld(2...4) } }
+        if offen(.betrag) { setzeVorgabe(.betrag, e.betrag.map(Rechner.runde)) { $0.feld() } }
+        if offen(.gebuehren) { setzeVorgabe(.gebuehren, e.gebuehren.map(Rechner.runde)) { $0.feld() } }
+        if offen(.steuern) {
+            // Fehlt für eine der Steuern der Kurs, bleibt das Feld leer statt zu klein.
+            let steuer = Rechner.runde(e.steuern)
+            setzeVorgabe(.steuern, steuer != 0 && !e.ohneKurs.contains(.steuern) ? abs(steuer) : nil) { $0.feld() }
+            steuerGutgeschrieben = !steuern.isEmpty && steuer < 0
+        }
+        if offen(.quellensteuer) { setzeVorgabe(.quellensteuer, e.quellensteuer.map(Rechner.runde)) { $0.feld() } }
+        fremdwaehrung = e.fremdwaehrung
+        umrechnung = e.umrechnung
+        umrechnungUnsicher = e.umrechnungUnsicher
     }
 
     // MARK: Zahlen
@@ -1054,11 +1118,18 @@ struct Entwurf {
         case .betrag: wort = art == .ausschuettung ? "brutto" : "kurswert"
         case .gebuehren: wort = "provision|\\w*gebühr|\\w*entgelt"
         case .steuern: wort = "(?:kapitalertrags?steuer|kest|kapest)\\b"
+        case .quellensteuer: wort = "\\w*\\s?quellensteuer|qust"
         case .isin: wort = "isin"
         default: return nil
         }
         let treffer = zeilen.filter { $0.text.trimmingCharacters(in: .whitespaces).lowercased().range(of: "^(?:" + wort + ")", options: .regularExpression) != nil }
         return treffer.count == 1 ? treffer[0] : nil
+    }
+
+    /// Für einen Abzug, der nirgends steht: die Zeile mit der Summe, die nicht aufgeht.
+    func summenStelle(_ feld: PruefFeld) -> DokumentLeser.GeleseneZeile? {
+        guard [.gebuehren, .steuern, .quellensteuer].contains(feld), offenePruefung.contains(feld), let nummer = lage?.zeileAusmachend, zeilen.indices.contains(nummer) else { return nil }
+        return zeilen[nummer]
     }
 
     /// Der Bereich, in dem die gelesenen Angaben stehen (normiert wie die Zeilen); sonst der ganze Text der Seite.

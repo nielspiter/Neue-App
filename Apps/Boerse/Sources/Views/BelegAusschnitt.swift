@@ -14,6 +14,18 @@ struct Ausschnittlage: Equatable {
     /// Alle Marker von oben nach unten.
     var alleMarker: [CGRect] { ((marker.map { [$0] } ?? []) + weitere).sorted { $0.minY < $1.minY } }
 
+    /// Was über, zwischen und unter den Markern liegt; ohne Marker nichts.
+    func ringsum(hoehe: CGFloat) -> [ClosedRange<CGFloat>] {
+        guard !alleMarker.isEmpty else { return [] }
+        var frei: [ClosedRange<CGFloat>] = [], beginn: CGFloat = 0
+        for m in alleMarker {
+            if m.minY > beginn { frei.append(beginn...m.minY) }
+            beginn = max(beginn, m.maxY)
+        }
+        if beginn < hoehe { frei.append(beginn...hoehe) }
+        return frei
+    }
+
     /// `text`: der Bereich der gelesenen Zeilen, `zeile`: die gewählte Zeile, `weitere`: die übrigen Zeilen einer Summe, `alle`: jede Zeile der
     /// Seite, alles in Pixeln der Seite. Die Seite füllt immer die Breite; die gewählte Zeile liegt in der Mitte, soweit der Rand das zulässt.
     /// Der Text beginnt und endet, wo auch die Zeilen des Blatts darunter beginnen und enden, damit beide Spalten fluchten; nur wenn die Zeile
@@ -161,7 +173,7 @@ struct BandAnkunft: Shape {
 struct BelegAusschnitt: View {
     let entwurf: Entwurf
     let feld: PruefFeld
-    var hoehe: CGFloat = 140
+    var hoehe: CGFloat = 95
     /// Das Band zum Feld; ohne steht nur der Marker auf dem Beleg.
     var mitBand = false
     /// Größte Schrift: volle Breite und so vergrößert, dass der Text auf dem Bild mindestens 17 Punkt hoch ist.
@@ -172,8 +184,8 @@ struct BelegAusschnitt: View {
     var body: some View {
         let band = entwurf.bandStellen(feld)
         let stellen = band.isEmpty ? entwurf.belegStellen(feld) : band
-        // Steht das Gesuchte nirgends auf dem Beleg, zeigt der Ausschnitt die Gegend des Betrags.
-        let gesucht = stellen.first ?? entwurf.beschrifteteZeile(feld) ?? entwurf.belegStelle(.betrag)
+        // Steht das Gesuchte nirgends auf dem Beleg, zeigt der Ausschnitt die Summe, die es erklären müsste, sonst die Gegend des Betrags.
+        let gesucht = stellen.first ?? entwurf.beschrifteteZeile(feld) ?? entwurf.summenStelle(feld) ?? entwurf.belegStelle(.betrag)
         let nummer = gesucht?.seite ?? entwurf.belegStelle(.betrag)?.seite ?? entwurf.zeilen.first?.seite ?? 0
         if entwurf.seiten.indices.contains(nummer) {
             Button { ganz = true } label: { fenster(nummer, stellen: stellen.filter { $0.seite == nummer }, gesucht: gesucht) }
@@ -212,7 +224,8 @@ struct BelegAusschnitt: View {
                 }
                 papier(bild, lage: lage, groesse: geo.size)
             }
-            .animation(ruhig ? nil : .easeInOut(duration: 0.3), value: lage)
+            // Nur der Wechsel des Felds bewegt sich. Beim Öffnen misst iOS zuerst eine winzige Fläche; dieser Sprung darf nicht mitlaufen.
+            .animation(ruhig ? nil : .easeInOut(duration: 0.3), value: feld)
         }
         .frame(height: hoehe)
         .contentShape(Rectangle())
@@ -229,6 +242,10 @@ struct BelegAusschnitt: View {
                     .frame(width: m.width, height: m.height)
                     .offset(x: m.minX, y: m.minY)
                     .blendMode(.multiply)
+            }
+            // Die Zeilen ringsum bleiben nur als Anhalt stehen: Gelesen wird die markierte, die übrigen Zahlen stehen im Blatt darunter.
+            ForEach(Array(lage.ringsum(hoehe: groesse.height).enumerated()), id: \.offset) { _, r in
+                Rectangle().fill(Color.white.opacity(0.55)).frame(width: groesse.width, height: r.upperBound - r.lowerBound).offset(y: r.lowerBound)
             }
         }
         .frame(width: groesse.width, height: groesse.height, alignment: .topLeading)

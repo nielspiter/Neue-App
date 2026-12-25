@@ -230,6 +230,7 @@
 "capture.foreign.converted" = "Beleg in %1$@. Umgerechnet: 1 %1$@ = %2$@ %3$@ laut Beleg.";
 "capture.foreign.missing" = "Beleg in %1$@ ohne Umrechnungskurs. Bitte die Beträge in %2$@ eintragen.";
 "capture.statement" = "Das ist ein Depotauszug mit mehreren Wertpapieren. Belego liest einzelne Abrechnungen und Gutschriften; bitte erfassen Sie diese oder geben Sie den Bestand von Hand ein.";
+"capture.multiple" = "Hier stehen mehrere Belege auf einer Seite. Bitte nehmen Sie jeden einzeln auf.";
 "capture.ter.later" = "Später";
 "capture.ter.text" = "In Prozent pro Jahr, z. B. 0,20. Der Wert steht im Basisinformationsblatt des Fonds, nicht auf der Abrechnung.";
 "capture.ter.title" = "Laufende Kosten des Fonds (TER)?";
@@ -369,6 +370,7 @@
 "capture.needed" = "Zum Speichern fehlt: %@.";
 "capture.partly" = "Belego konnte hier nur wenig lesen. Gelesen werden Abrechnungen in deutscher Sprache. Diese Auslesung kostet Sie nichts.";
 "check.named" = "%@ prüfen";
+"check.storno" = "Dieser Beleg hebt eine frühere Abrechnung auf.";
 "field.security" = "Wertpapier";
 "field.sum" = "Betrag";
 "field.taxcredit" = "Steuer wurde gutgeschrieben";
@@ -423,5 +425,5 @@
 "booking.incl" = "inkl. %@ Gebühren";
 "analysis.locked.example" = "Beispiel, nicht Ihre Zahlen";
 "common.example" = "Beispiel";
-"payouts.figures.same" = "Bisher ging nichts ab, darum ist es derselbe Betrag wie netto.";
+"payouts.figures.same" = "In den letzten 12 Monaten wurde nichts abgezogen.";
 "payouts.figures.differ" = "„Netto erhalten“ ist, was nach Abzug von Steuern und Gebühren ankam.";

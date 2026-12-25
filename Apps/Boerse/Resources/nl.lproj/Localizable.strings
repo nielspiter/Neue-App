@@ -230,6 +230,7 @@
 "capture.foreign.converted" = "Document in %1$@. Omgerekend: 1 %1$@ = %2$@ %3$@ volgens het document.";
 "capture.foreign.missing" = "Document in %1$@ zonder wisselkoers. Vul de bedragen in %2$@ in.";
 "capture.statement" = "Dit is een portefeuilleoverzicht met meerdere effecten. Belego leest losse afrekeningen en bijschrijvingen; voeg die toe of voer uw posities met de hand in.";
+"capture.multiple" = "Er staan meerdere afschriften op één pagina. Leg elk afschrift apart vast.";
 "capture.ter.later" = "Later";
 "capture.ter.text" = "In procent per jaar, bijv. 0,20. De waarde staat in het essentiële-informatiedocument van het fonds, niet op de afrekening.";
 "capture.ter.title" = "Lopende kosten van het fonds (TER)?";
@@ -369,6 +370,7 @@
 "capture.needed" = "Nodig om te bewaren: %@.";
 "capture.partly" = "Belego kon hier maar weinig lezen. De app leest afrekeningen in het Duits. Deze scan telt niet mee.";
 "check.named" = "Controleren: %@";
+"check.storno" = "Dit afschrift maakt een eerdere afrekening ongedaan.";
 "field.security" = "Effect";
 "field.sum" = "Bedrag";
 "field.taxcredit" = "Belasting is teruggestort";
@@ -423,5 +425,5 @@
 "booking.incl" = "incl. %@ kosten";
 "analysis.locked.example" = "Voorbeeld, niet uw cijfers";
 "common.example" = "Voorbeeld";
-"payouts.figures.same" = "Tot nu toe is niets ingehouden, daarom is het gelijk aan netto.";
+"payouts.figures.same" = "In de afgelopen 12 maanden is niets ingehouden.";
 "payouts.figures.differ" = "Netto is wat er na belasting en kosten binnenkwam.";

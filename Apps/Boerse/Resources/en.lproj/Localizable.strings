@@ -230,6 +230,7 @@
 "capture.foreign.converted" = "Document in %1$@. Converted: 1 %1$@ = %2$@ %3$@ as stated on it.";
 "capture.foreign.missing" = "Document in %1$@ without an exchange rate. Please enter the amounts in %2$@.";
 "capture.statement" = "This is a portfolio statement with several securities. Belego reads single trade confirmations and credits; please add those or enter your holdings by hand.";
+"capture.multiple" = "There are several slips on one page. Please capture each one separately.";
 "capture.ter.later" = "Later";
 "capture.ter.text" = "In percent per year, e.g. 0.20. You find it in the fund's key information document, not on the confirmation.";
 "capture.ter.title" = "Ongoing costs of the fund (TER)?";
@@ -369,6 +370,7 @@
 "capture.needed" = "Needed to save: %@.";
 "capture.partly" = "Belego could read only a little here. It reads statements in German. This scan does not count.";
 "check.named" = "Check: %@";
+"check.storno" = "This slip cancels an earlier trade.";
 "field.security" = "Security";
 "field.sum" = "Amount";
 "field.taxcredit" = "Tax was credited";
@@ -423,5 +425,5 @@
 "booking.incl" = "incl. %@ fees";
 "analysis.locked.example" = "Example, not your figures";
 "common.example" = "Example";
-"payouts.figures.same" = "Nothing has been deducted so far, so it equals the net amount.";
+"payouts.figures.same" = "Nothing was deducted in the last 12 months.";
 "payouts.figures.differ" = "The net amount is what arrived after taxes and fees.";
