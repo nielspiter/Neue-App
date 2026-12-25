@@ -67,7 +67,8 @@ struct FindDetailView: View {
     /// Der Fund in seiner Kammer, durch den Gang mit der Wiese verbunden.
     private var stage: some View {
         let landed = stuck || !isNew
-        return FindSticker(find: find, size: 200)
+        // Frisch heimgetragen etwas kleiner: So steht „Vorlesen“ ganz über den zwei Knöpfen.
+        return FindSticker(find: find, size: isNew ? 140 : 200)
             .scaleEffect(landed || reduceMotion ? 1 : 0.4)
             .offset(y: landed || reduceMotion ? 0 : -210)
             .opacity(landed ? 1 : 0)
