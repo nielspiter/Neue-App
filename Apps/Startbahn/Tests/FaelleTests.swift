@@ -180,6 +180,7 @@ final class FaelleTests: XCTestCase {
             XCTAssertTrue(fall(f, all).title.contains(hin.destinationAirport?.city ?? "?"), "zuerst nach der langen Pause")
         }
         XCTAssertEqual(RightsView.openKey(Claim.of(hin, in: all)), "rights.stayAsk")
+        XCTAssertEqual(Claim.of(hin, in: all).route.components(separatedBy: " → ").count, 3, "nicht „Wien → Wien“")
         eins.stayed = true
         XCTAssertEqual(Claim.of(hin, in: all).rights.amount, 250)
         XCTAssertEqual(summe(all), 250)
