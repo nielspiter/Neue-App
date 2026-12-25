@@ -56,7 +56,7 @@ struct FixedView: View {
 
     @ViewBuilder
     private var empty: some View {
-        Text(T("fix.empty")).mr(.text).foregroundStyle(MR.sub).mrWrap().padding(.top, 12)
+        Text(T("fix.empty").mrTied).mr(.text).foregroundStyle(MR.sub).mrWrap().padding(.top, 12)
         suggestions(MRGrid.isSmall ? 5 : 7).padding(.top, 16)
         addButton.padding(.top, 16)
     }
@@ -366,7 +366,7 @@ struct FixedEditView: View {
                 } label: { MRChoiceRow(title: T("fix.noticePeriod"), value: noticeText(cost.noticeMonths)) }
             }
             MRRule()
-            Text(contractHint).mr(.link).foregroundStyle(MR.sub).mrWrap().padding(.top, 12)
+            Text(contractHint.mrTied).mr(.link).foregroundStyle(MR.sub).mrWrap().padding(.top, 12)
         }
     }
 

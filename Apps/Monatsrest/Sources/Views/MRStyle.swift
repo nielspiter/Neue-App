@@ -228,6 +228,15 @@ extension View {
     }
 }
 
+extension String {
+    /// Die letzten zwei kurzen Wörter bleiben zusammen: Am Ende eines Absatzes steht kein Wort allein.
+    var mrTied: String {
+        let words = split(separator: " ")
+        guard words.count > 3, let last = words.last, last.count + words[words.count - 2].count < 20 else { return self }
+        return words.dropLast().joined(separator: " ") + "\u{00A0}" + last
+    }
+}
+
 /// Zeilenumbruch von Hand: gleich lange Zeilen („ausgewogen“), kein Wort wird getrennt.
 enum MRBalance {
     static func lines(_ text: String, font: UIFont, tracking: CGFloat = 0, width: CGFloat) -> [String] {

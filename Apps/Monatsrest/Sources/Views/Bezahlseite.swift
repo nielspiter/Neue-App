@@ -182,7 +182,7 @@ struct Bezahlseite: View {
     }
 
     private func small(_ text: String) -> some View {
-        Text(text).mr(.note).foregroundStyle(MR.sub).mrWrap()
+        Text(text.mrTied).mr(.note).foregroundStyle(MR.sub).mrWrap()
     }
 
     // MARK: Gratis gegen Premium

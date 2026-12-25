@@ -40,7 +40,7 @@ enum MRPrivacy {
 @MainActor
 @Observable
 final class AppLock {
-    static let shared = AppLock()
+    static let shared = make()
 
     /// Erst nach Face ID, Touch ID oder Code wieder offen.
     private(set) var isLocked: Bool
@@ -55,6 +55,14 @@ final class AppLock {
     init(check: @escaping @MainActor () async -> Bool = { await MRPrivacy.unlock() }) {
         self.check = check
         isLocked = Self.isOn
+    }
+
+    /// Bildschirmfotos zeigen das Sperrbild selbst: Dort bleibt die Abfrage des iPhones aus.
+    private static func make() -> AppLock {
+        #if DEBUG
+        if UserDefaults.standard.object(forKey: "shotStage") != nil { return AppLock(check: { false }) }
+        #endif
+        return AppLock()
     }
 
     static var isOn: Bool { UserDefaults.standard.bool(forKey: MRPrivacy.lockKey) }

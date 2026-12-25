@@ -158,7 +158,7 @@ struct StatementReviewView: View {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 0) {
                     MRCloseHead(title: T("statement.title"), label: T("common.cancel")) { dismiss() }
-                    Text(summary).mr(.text).foregroundStyle(MR.sub).mrWrap().padding(.top, 4)
+                    Text(summary.mrTied).mr(.text).foregroundStyle(MR.sub).mrWrap().padding(.top, 4)
                     if draft.hasNoNames {
                         Text(T("statement.noNames")).mr(.note).foregroundStyle(MR.sub).mrWrap().padding(.top, 8)
                     }
@@ -384,7 +384,7 @@ struct StatementQuestionView: View {
             if !options.isEmpty { MRRule() }
             extraRow
             MRRule()
-            Text(T("statement.ask.hint")).mr(.link).foregroundStyle(MR.sub).mrWrap().padding(.top, 12)
+            Text(T("statement.ask.hint").mrTied).mr(.link).foregroundStyle(MR.sub).mrWrap().padding(.top, 12)
             if suggestion.answer != nil {
                 Button {
                     reply(nil)
@@ -394,7 +394,7 @@ struct StatementQuestionView: View {
                     .accessibilityIdentifier("undoAnswer")
                     .padding(.top, 4)
             }
-            Color.clear.frame(height: 40)
+            Color.clear.frame(height: (options.count == 1 ? 49 : 40) + (MRGrid.isSmall ? 22 : 0))
         } foot: {
             MRFoot(line: false) {
                 Button(action: done) { Text(T("common.done")) }

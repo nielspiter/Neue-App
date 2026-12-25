@@ -219,7 +219,7 @@ struct ProfileView: View {
     // MARK: Zeilen
 
     private func intro(_ text: String) -> some View {
-        Text(text).mr(.link).foregroundStyle(MR.sub).mrWrap()
+        Text(text.mrTied).mr(.link).foregroundStyle(MR.sub).mrWrap()
     }
 
     private func action(_ title: String, _ sub: String? = nil, color: Color = MR.ink, first: Bool = false, arrow: Bool = true,
