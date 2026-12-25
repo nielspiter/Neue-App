@@ -452,14 +452,18 @@ extension View {
     }
 
     /// Hauptseiten laufen über der Menüleiste weich aus: Man sieht, dass es darunter weitergeht.
-    /// `height`: „Heute“ nimmt einen kürzeren, damit die Überschrift „Gegessen“ darüber ganz lesbar bleibt.
+    /// GP-0383: Das unterste Stück ist deckend, so hoch wie der Fotoknopf über die Leiste ragt; so liegt er nie auf einer Zeile.
+    /// `height`: ganze Höhe; „Heute“ nimmt einen kürzeren, damit die Überschrift „Gegessen“ darüber ganz lesbar bleibt.
     func z2BottomFade(height: CGFloat = 48) -> some View {
-        overlay(alignment: .bottom) {
-            LinearGradient(colors: [SurfaceStyle.current.background.color.opacity(0), SurfaceStyle.current.background.color],
-                           startPoint: .top, endPoint: .bottom)
-                .frame(height: height)
-                .allowsHitTesting(false)
-                .accessibilityHidden(true)
+        let ground: Color = SurfaceStyle.current.background.color
+        return overlay(alignment: .bottom) {
+            VStack(spacing: 0) {
+                LinearGradient(colors: [ground.opacity(0), ground], startPoint: .top, endPoint: .bottom)
+                    .frame(height: max(height - Z2FirstMealRow.solidFoot, 0))
+                ground.frame(height: Z2FirstMealRow.solidFoot)
+            }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
         }
     }
 
@@ -491,7 +495,8 @@ extension View {
 }
 
 /// GP-0382: Der runde Fotoknopf ragt über die Menüleiste. Läge in der Ruhelage der Name der ersten Mahlzeit hinter ihm, rückt
-/// die Liste so weit nach unten, dass „Gegessen“ frei steht und die erste Zeile ganz unter der Leiste beginnt.
+/// die Liste so weit nach unten, dass „Gegessen“ frei steht und der Name ganz im deckenden Fuß verschwindet. GP-0383: Läge
+/// die Überschrift selbst im Auslauf, beginnt sie erst unter der Leiste.
 enum Z2FirstMealRow {
     /// Ruhelage der Teile über der Liste, je Höhe ohne die Abstände der Listenzeilen.
     struct Heights: Equatable {
@@ -507,13 +512,34 @@ enum Z2FirstMealRow {
     static let nameInset: CGFloat = 14
     /// So weit steht der Knopf samt Rand über der Leiste (Kern, `TabShell`).
     static let buttonLift: CGFloat = 11
+    /// Deckender Teil des Auslaufs, ein wenig höher als der Knopf hinaufragt.
+    static let solidFoot: CGFloat = buttonLift + 1
+    /// Ganzer Auslauf auf „Heute“.
+    static let fade: CGFloat = solidFoot + 20
 
-    /// Zusätzlicher Abstand über „Gegessen“; 0, wenn der Name frei steht oder ohnehin ganz unter der Leiste liegt.
-    static func push(rowTop: CGFloat, barTop: CGFloat) -> CGFloat {
-        let nameTop: CGFloat = rowTop + nameInset
+    /// Zusätzlicher Abstand über „Gegessen“; 0, wenn Überschrift und Name frei stehen oder ganz unter der Leiste liegen.
+    /// `gap`: Abstand zwischen Überschrift und erster Zeile.
+    static func push(rowTop: CGFloat, titleHeight: CGFloat, gap: CGFloat = 8, barTop: CGFloat) -> CGFloat {
+        guard barTop > 0 else { return 0 }
+        let clear: CGFloat = barTop - fade
+        let titleBottom: CGFloat = rowTop - gap
+        if titleBottom > clear {
+            // Die Überschrift stünde halb im Auslauf: ganz darunter.
+            return max(barTop - (titleBottom - titleHeight), 0)
+        }
+        // Der Name läge im Auslauf: So weit hinab, wie die Überschrift noch frei bleibt.
         let nameBottom: CGFloat = rowTop + height - nameInset
-        guard barTop > 0, nameBottom > barTop - buttonLift, nameTop < barTop else { return 0 }
-        return barTop - nameTop
+        return nameBottom > clear ? clear - titleBottom : 0
+    }
+}
+
+/// Leere letzte Zeile einer Liste: Am Ende der Seite steht das Letzte über dem Auslauf (`z2BottomFade`).
+struct Z2BottomRoom: View {
+    var body: some View {
+        Color.clear
+            .frame(height: SurfaceStyle.current.spacing.xl)
+            .listRowInsets(EdgeInsets()).listRowSeparator(.hidden).listRowBackground(Color.clear)
+            .accessibilityHidden(true)
     }
 }
 

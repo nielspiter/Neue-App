@@ -5996,8 +5996,8 @@
 "gp376.bmi.line" = "%@, geen diagnose";
 "gp376.range.title" = "Streefbereik";
 "gp376.range.limits" = "%1$@ tot %2$@ kcal";
-"gp376.pay.sub" = "Elke foto wordt een stuk op je bord.";
-"gp376.pay.free" = "Zoeken, barcode en dagboek blijven gratis. Schattingen per dag: %1$d in de proef, %2$d met abonnement.";
+"gp376.pay.sub" = "Zoeken, barcode en dagboek blijven gratis.";
+"gp376.pay.free" = "Schattingen per dag: %1$d in de proef, %2$d met abonnement.";
 "gp376.scan.tip" = "Hele bord in de cirkel";
 "gp376.camera.search" = "Voedingsmiddel zoeken";
 "gp376.shot.chickpeas" = "Kikkererwtencurry";
@@ -6019,7 +6019,10 @@
 "gp381.calendar.plain" = "Blauw vlak: ingevoerd zonder foto";
 
 /* GP-0382 */
-"gp382.accuracy.title" = "Nauwkeurigheid";
-"gp382.accuracy.open" = "1 vraag open";
 "gp382.accuracy.short" = "Geschat op basis van de foto, niet gewogen. Kan ongeveer een kwart tot een derde afwijken.";
 "gp382.accuracy.small" = "Geschat op basis van de foto, niet gewogen. Bij kleine porties vaak te hoog.";
+
+/* GP-0383 */
+"gp383.details.title" = "Voedingswaarden, ingrediënten, nauwkeurigheid";
+"gp383.details.plain" = "Ingrediënten, nauwkeurigheid";
+"gp383.below" = "Hoeveelheid en ingrediënten";

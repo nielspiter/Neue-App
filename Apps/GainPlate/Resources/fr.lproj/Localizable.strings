@@ -5996,8 +5996,8 @@
 "gp376.bmi.line" = "%@, pas un diagnostic";
 "gp376.range.title" = "Plage cible";
 "gp376.range.limits" = "%1$@ à %2$@ kcal";
-"gp376.pay.sub" = "Chaque photo devient une part de ton assiette.";
-"gp376.pay.free" = "Recherche, code-barres et journal restent gratuits. Estimations par jour : %1$d pendant l’essai, %2$d avec l’abonnement.";
+"gp376.pay.sub" = "Recherche, code-barres et journal restent gratuits.";
+"gp376.pay.free" = "Estimations par jour : %1$d pendant l’essai, %2$d avec l’abonnement.";
 "gp376.scan.tip" = "Toute l’assiette dans le cercle";
 "gp376.camera.search" = "Chercher un aliment";
 "gp376.shot.chickpeas" = "Curry de pois chiches";
@@ -6019,7 +6019,10 @@
 "gp381.calendar.plain" = "Zone bleue : ajouté sans photo";
 
 /* GP-0382 */
-"gp382.accuracy.title" = "Précision";
-"gp382.accuracy.open" = "1 question en attente";
 "gp382.accuracy.short" = "Estimé d’après la photo, pas pesé. L’écart peut atteindre environ un quart à un tiers.";
 "gp382.accuracy.small" = "Estimé d’après la photo, pas pesé. Les petites portions sont souvent surestimées.";
+
+/* GP-0383 */
+"gp383.details.title" = "Nutriments, ingrédients, précision";
+"gp383.details.plain" = "Ingrédients, précision";
+"gp383.below" = "Quantité et ingrédients";

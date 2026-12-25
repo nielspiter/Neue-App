@@ -300,13 +300,14 @@ struct NewTodayView: View {
                     NewTodayIdeasCard(allMeals: meals, dayMeals: todayMeals, isToday: isToday, stage2: isStage2,
                                       showsNumbers: rowsShowNumbers)
                 }
+                Z2BottomRoom()
             }
             .listStyle(.plain)
             // GP-0372: einzeilige Überschriften ohne die übliche Mindesthöhe von 44 pt; Knöpfe bringen ihre Höhe selbst mit.
             .environment(\.defaultMinListRowHeight, 1)
             .scrollContentBackground(.hidden)
             .background(style.background.color)
-            .z2BottomFade(height: 20)
+            .z2BottomFade(height: Z2FirstMealRow.fade)
             // Beim Rollen läuft der Teller unter der Uhrzeit weich aus, statt hart abzubrechen.
             .overlay(alignment: .top) {
                 LinearGradient(colors: [style.background.color, style.background.color.opacity(0)], startPoint: .top, endPoint: .bottom)
@@ -1664,7 +1665,7 @@ struct NewTodayView: View {
         let above: CGFloat = restHeights.head + restHeights.week + restHeights.intake + restHeights.title
         // Vier Listenzeilen mit ihrem Abstand oben und unten, dazu der feste Abstand über der Überschrift.
         let gaps: CGFloat = (rowInsets.top + rowInsets.bottom) * 4 + style.spacing.m
-        return Z2FirstMealRow.push(rowTop: above + gaps, barTop: pageHeight)
+        return Z2FirstMealRow.push(rowTop: above + gaps, titleHeight: restHeights.title, gap: rowInsets.bottom, barTop: pageHeight)
     }
 
     /// GP-0376: die Zahl dunkel, die Einheit grau; die Zeile gilt so auch ohne die Überschrift darüber.

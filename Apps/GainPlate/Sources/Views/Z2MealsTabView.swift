@@ -68,8 +68,7 @@ struct Z2MealsTabView: View {
     var body: some View {
         NavigationStack {
             List {
-                Z2PageTitle(T("gp294.tab"))
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                titleRow
                     .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
                 searchField
                     .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
@@ -208,12 +207,14 @@ struct Z2MealsTabView: View {
                     sectionTitle(T("gp370.plan.title"))
                     planCard
                 }
+                Z2BottomRoom()
             }
             .listStyle(.plain)
             // GP-0372: einzeilige Überschriften ohne die übliche Mindesthöhe von 44 pt; Knöpfe bringen ihre Höhe selbst mit.
             .environment(\.defaultMinListRowHeight, 1)
             .scrollContentBackground(.hidden)
             .background(style.background.color)
+            .z2BottomFade()
             .scrollDismissesKeyboard(.immediately)
             .navigationTitle(T("gp294.tab"))
             .toolbar(.hidden, for: .navigationBar)
@@ -222,6 +223,46 @@ struct Z2MealsTabView: View {
             .sheet(item: $mealAdd) { target in
                 QuickAddView(day: target.day, slotID: target.slotID)
             }
+        }
+    }
+
+    // MARK: GP-0383 Tellerstücke
+
+    /// Titel und rechts der Teller von heute: Ein Tipp auf das Plus legt das Stück darauf.
+    private var titleRow: some View {
+        HStack(spacing: style.spacing.m) {
+            Z2PageTitle(T("gp294.tab"))
+            Spacer(minLength: 0)
+            if !typeSize.isAccessibilitySize, let plate = todayPlate {
+                Z2PlateRing(plate: plate, side: 52, photos: Z2TodayPlate.photos(meals.on(.now)), isRunning: true)
+                    .accessibilityHidden(true)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Der Zielbereich von heute; nur, wo Zahlen gezeigt werden.
+    private var plateRange: Z2TargetRange.Range? {
+        guard showsNumbers, let plan = planStore.plan, Z2TargetRange.isOn() else { return nil }
+        return Z2TargetRange.current(plan: plan, latest: Z2TargetRange.weighing(weights.first), protection: gate.protection)
+    }
+
+    /// Einmal um den Teller: das Ende des Zielbereichs, ohne Bereich das Tagesziel. `nil`: keine Zahlen, also keine Stücke.
+    private var plateGoal: Double? {
+        guard showsNumbers, let plan = planStore.plan else { return nil }
+        return Z2MealsTab.dayTop(range: plateRange, planTarget: plan.kcalTarget(on: .now))
+    }
+
+    private var todayPlate: Z2PlateDay? {
+        plateGoal.flatMap { Z2TodayPlate.make(meals.on(.now), goal: $0, range: plateRange) }
+    }
+
+    /// Das Gericht als Stück des Tagestellers, so breit wie seine Kalorien; ohne Zahlen das runde Foto.
+    @ViewBuilder private func picture(name: String, kcal: Double?) -> some View {
+        if let kcal, let goal = plateGoal, let turn = Z2MealPiece.turn(kcal: kcal, goal: goal) {
+            Z2MealPiece(data: photo(of: name), name: name, turn: turn, isCompact: typeSize.isAccessibilitySize)
+        } else {
+            Z2FoodImage(data: photo(of: name), name: name)
         }
     }
 
@@ -497,7 +538,7 @@ struct Z2MealsTabView: View {
     private func row(name: String, detail: String?, kcal: Double? = nil,
                      edge: (first: Bool, last: Bool) = (true, true), log: @escaping () -> Void) -> some View {
         HStack(alignment: .center, spacing: style.spacing.m) {
-            Z2FoodImage(data: photo(of: name), name: name)
+            picture(name: name, kcal: kcal)
             VStack(alignment: .leading, spacing: style.spacing.xs) {
                 Text(name)
                     .font(.body.weight(.medium))

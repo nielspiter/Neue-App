@@ -213,6 +213,8 @@ struct NewProfileView: View {
     @Environment(BadgeStore.self) private var badges
     /// Für den Zielbogen in „Ziel und Zielbereich“ (letzte Wiegung, wie auf „Heute“).
     @Query(sort: \WeightEntry.date, order: .reverse) private var latestWeights: [WeightEntry]
+    /// GP-0383: Der Teller in „Mein Ziel“ zeigt, was heute schon darauf liegt.
+    @Query(sort: \Meal.date, order: .reverse) private var meals: [Meal]
     @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
     /// Stufe 2 (GP-0026): Gruppen, einheitliche Symbole, Datenkarte. Ab Werk aus.
     /// GP-0370: über `isStage2` (in ausgelieferten Fassungen immer an), nie der rohe Schlüssel.
@@ -296,8 +298,10 @@ struct NewProfileView: View {
                 }
                 .padding(.horizontal, stage2 ? 20 : style.spacing.m)
                 .padding(.vertical, style.spacing.m)
+                .padding(.bottom, style.spacing.xl)
             }
             .background(style.background.color.ignoresSafeArea())
+            .z2BottomFade()
             .navigationTitle(T("np13.title"))
             .navigationBarTitleDisplayMode(.large)
             .surfaceStatusBarCover()
@@ -454,7 +458,8 @@ struct NewProfileView: View {
         }
     }
 
-    /// GP-0374: erste Zeile mit dem kleinen Teller und dem eigenen Zielbogen; das einzige Bild auf der Seite.
+    /// GP-0374: erste Zeile mit dem kleinen Teller und dem eigenen Zielbogen; das einzige Bild auf der Seite. GP-0383: Auf dem
+    /// Teller liegen die Mahlzeiten von heute, so ist zu sehen, wie weit es bis zum Ziel ist. Ohne Zahlen bleibt er leer.
     private func goalLabel(title: String, value: String?) -> some View {
         let range: Z2TargetRange.Range? = Z2TargetRange.isOn() && !gate.numberFree
             ? Z2TargetRange.current(plan: planStore.plan, latest: Z2TargetRange.weighing(latestWeights.first),
@@ -463,14 +468,13 @@ struct NewProfileView: View {
             Z2Units.sentence("gp300.numbers.range", Z2Balance.energy($0.low), Z2Balance.energy($0.high))
         }
         let detail: String = [value, band].compactMap { $0 }.joined(separator: " · ")
-        let plate: Z2PlateDay? = range.flatMap {
-            Z2PlateDay.make(portions: [], shownEaten: 0, goal: $0.high, low: $0.low, high: $0.high)
-        }
+        let today: [Meal] = range == nil ? [] : meals.on(.now)
+        let plate: Z2PlateDay? = range.flatMap { Z2TodayPlate.make(today, goal: $0.high, range: $0) }
         return HStack(spacing: style.spacing.m) {
             // Als großer Teller gezeichnet und verkleinert: Die kleine Fassung hat keine Zielkapsel, sondern eine Wertung.
-            Z2PlateRing(plate: plate ?? Z2PlateDay(segments: []), side: 104)
+            Z2PlateRing(plate: plate ?? Z2PlateDay(segments: []), side: 128, photos: Z2TodayPlate.photos(today))
                 .scaleEffect(0.5)
-                .frame(width: 52, height: 52)
+                .frame(width: 64, height: 64)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.body).foregroundStyle(style.primaryText.color)
@@ -486,7 +490,7 @@ struct NewProfileView: View {
                 .foregroundStyle(style.secondaryText.color)
                 .accessibilityHidden(true)
         }
-        .frame(maxWidth: .infinity, minHeight: 80, alignment: .leading)
+        .frame(maxWidth: .infinity, minHeight: 88, alignment: .leading)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }

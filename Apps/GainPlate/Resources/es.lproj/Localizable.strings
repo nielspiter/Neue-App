@@ -5996,8 +5996,8 @@
 "gp376.bmi.line" = "%@, no es un diagnóstico";
 "gp376.range.title" = "Intervalo objetivo";
 "gp376.range.limits" = "%1$@ a %2$@ kcal";
-"gp376.pay.sub" = "Cada foto es una porción de tu plato.";
-"gp376.pay.free" = "La búsqueda, el código de barras y el diario siguen siendo gratis. Estimaciones al día: %1$d en la prueba, %2$d con la suscripción.";
+"gp376.pay.sub" = "La búsqueda, el código de barras y el diario siguen siendo gratis.";
+"gp376.pay.free" = "Estimaciones al día: %1$d en la prueba, %2$d con la suscripción.";
 "gp376.scan.tip" = "Todo el plato dentro del círculo";
 "gp376.camera.search" = "Buscar alimentos";
 "gp376.shot.chickpeas" = "Curry de garbanzos";
@@ -6019,7 +6019,10 @@
 "gp381.calendar.plain" = "Zona azul: registrado sin foto";
 
 /* GP-0382 */
-"gp382.accuracy.title" = "Precisión";
-"gp382.accuracy.open" = "1 pregunta abierta";
 "gp382.accuracy.short" = "Estimado a partir de la foto, sin pesar. El error puede ser de entre un cuarto y un tercio.";
 "gp382.accuracy.small" = "Estimado a partir de la foto, sin pesar. Las raciones pequeñas suelen sobreestimarse.";
+
+/* GP-0383 */
+"gp383.details.title" = "Nutrientes, ingredientes, precisión";
+"gp383.details.plain" = "Ingredientes, precisión";
+"gp383.below" = "Cantidad e ingredientes";

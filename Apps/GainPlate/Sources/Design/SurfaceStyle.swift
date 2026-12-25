@@ -426,7 +426,7 @@ enum Z2PlateTone {
     static let edge = SurfaceColor(light: 0xFFFFFF, dark: 0xE4E9F3)
     /// Fläche des noch offenen Zielbereichs; sein Rand hat die Farbe `range`.
     static let goal = SurfaceColor(light: 0xD3ECDC, dark: 0x1F4A33)
-    /// Die feine Kante des laufenden Tages.
+    /// Rand eines Tages unter dem Zielbereich und die feine Kante des laufenden Tages.
     static let open = SurfaceColor(light: 0x8E9AB3, dark: 0x7C88A5)
     /// Zeichen „darunter“ und die Zeichnung auf den Zeichen „darunter“ und „im Zielbereich“.
     static let below = SurfaceColor(light: 0x6B7690, dark: 0x9CA8C2)

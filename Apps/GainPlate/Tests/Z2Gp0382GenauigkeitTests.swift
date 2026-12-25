@@ -16,8 +16,8 @@ final class Z2Gp0382GenauigkeitTests: XCTestCase {
         for part in ["Aus dem Foto geschätzt", "nicht gewogen", "ein Viertel bis ein Drittel"] { XCTAssertTrue(de.contains(part), part) }
         for language in ["de", "en", "es", "fr", "it", "nl", "pl", "pt"] {
             let table = try strings(language)
-            for key in ["title", "open", "short", "small"] {
-                XCTAssertFalse((table["gp382.accuracy.\(key)"] ?? "").isEmpty, "\(language) \(key)")
+            for key in ["gp382.accuracy.short", "gp382.accuracy.small", "gp383.details.title", "gp383.details.plain", "gp383.below"] {
+                XCTAssertFalse((table[key] ?? "").isEmpty, "\(language) \(key)")
             }
         }
     }
@@ -30,15 +30,22 @@ final class Z2Gp0382GenauigkeitTests: XCTestCase {
     }
 
     func testListMovesOnlyWhenTheButtonWouldCoverTheName() {
-        // Name ganz über dem Knopf: nichts verschieben.
-        XCTAssertEqual(Z2FirstMealRow.push(rowTop: 640, barTop: 768), 0)
-        XCTAssertEqual(Z2FirstMealRow.push(rowTop: 721, barTop: 768), 0)
-        // Name hinter dem Knopf: Die Zeile rückt so weit, dass er genau unter der Leiste beginnt.
-        let push: CGFloat = Z2FirstMealRow.push(rowTop: 735, barTop: 768)
-        XCTAssertEqual(push, 19)
-        XCTAssertEqual(735 + push + Z2FirstMealRow.nameInset, 768)
+        func push(_ rowTop: CGFloat, bar: CGFloat = 768) -> CGFloat {
+            Z2FirstMealRow.push(rowTop: rowTop, titleHeight: 25, barTop: bar)
+        }
+        // Der deckende Fuß ist höher, als der Knopf über die Leiste ragt.
+        XCTAssertGreaterThan(Z2FirstMealRow.solidFoot, Z2FirstMealRow.buttonLift)
+        // Name ganz über dem Auslauf (ab 736): nichts verschieben.
+        XCTAssertEqual(push(640), 0)
+        XCTAssertEqual(push(700), 0)
+        // Name im Auslauf: Die Zeile rückt hinab, die Überschrift endet genau über ihm, der Name liegt im deckenden Fuß.
+        XCTAssertEqual(push(721), 23)
+        XCTAssertEqual(push(735), 9)
+        XCTAssertGreaterThanOrEqual(735 + push(735) + Z2FirstMealRow.nameInset, 768 - Z2FirstMealRow.solidFoot)
+        // Die Überschrift selbst läge im Auslauf: Sie beginnt erst unter der Leiste.
+        XCTAssertEqual(push(750), 51)
         // Schon ganz unter der Leiste oder noch nicht gemessen.
-        XCTAssertEqual(Z2FirstMealRow.push(rowTop: 760, barTop: 768), 0)
-        XCTAssertEqual(Z2FirstMealRow.push(rowTop: 735, barTop: 0), 0)
+        XCTAssertEqual(push(820), 0)
+        XCTAssertEqual(push(735, bar: 0), 0)
     }
 }

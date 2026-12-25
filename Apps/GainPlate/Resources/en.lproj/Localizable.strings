@@ -5995,8 +5995,8 @@
 "gp376.bmi.line" = "%@, not a diagnosis";
 "gp376.range.title" = "Target range";
 "gp376.range.limits" = "%1$@ to %2$@ kcal";
-"gp376.pay.sub" = "Every photo becomes a slice on your plate.";
-"gp376.pay.free" = "Search, barcode and diary stay free. Estimates a day: %1$d in the trial, %2$d with the subscription.";
+"gp376.pay.sub" = "Search, barcode and diary stay free.";
+"gp376.pay.free" = "Estimates a day: %1$d in the trial, %2$d with the subscription.";
 "gp376.scan.tip" = "Fit the whole plate in the circle";
 "gp376.camera.search" = "Search for food";
 "gp376.shot.chickpeas" = "Chickpea curry";
@@ -6018,7 +6018,10 @@
 "gp381.calendar.plain" = "Blue area: logged without a photo";
 
 /* GP-0382 */
-"gp382.accuracy.title" = "Accuracy";
-"gp382.accuracy.open" = "1 open question";
 "gp382.accuracy.short" = "Estimated from the photo, not weighed. Can be off by about a quarter to a third.";
 "gp382.accuracy.small" = "Estimated from the photo, not weighed. Often too high for small portions.";
+
+/* GP-0383 */
+"gp383.details.title" = "Nutrition, ingredients, accuracy";
+"gp383.details.plain" = "Ingredients, accuracy";
+"gp383.below" = "Amount and ingredients";

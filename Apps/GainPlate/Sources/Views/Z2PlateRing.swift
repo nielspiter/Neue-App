@@ -5,8 +5,8 @@ import UIKit
 /// so groß wie ihr Anteil am Ende des Zielbereichs, gefüllt mit dem eigenen Foto; ohne Foto eine glatte hellblaue Fläche.
 /// GP-0375: Solange das Ziel offen ist, steht am Rand eine zartgrüne Kapsel; liegt der Tag darin,
 /// ist der ganze Rand grün; darüber bleibt er bis zum Ende des Zielbereichs grün, der Überschuss schließt orange an.
-/// Geplantes ist nur eine Strichlinie. Alles gezeichnet, kein Tellerbild. Unter 90 pt gibt es die kleine Fassung: neutraler Rand,
-/// gewertet wird nur mit dem Zeichen (Haken oder Pfeil); der laufende Tag trägt nur einen blauen Punkt.
+/// Geplantes ist nur eine Strichlinie. Alles gezeichnet, kein Tellerbild. Unter 90 pt gibt es die kleine Fassung mit Rand und Zeichen (Haken oder
+/// Pfeil); der laufende Tag hat dort weder Rand noch Wertung, nur einen blauen Punkt.
 struct Z2PlateRing: View {
     let plate: Z2PlateDay
     /// Außenmaß des Porzellans.
@@ -196,8 +196,8 @@ struct Z2PlateRing: View {
             } else if isRunning {
                 Circle().inset(by: 0.6).stroke(Z2PlateTone.open.color, lineWidth: 1)
             } else {
-                // GP-0382: Der Rand bleibt neutral, nur das Zeichen wertet; so bedeutet jede Farbe überall dasselbe.
-                Circle().inset(by: width / 2).stroke(Z2PlateTone.ring.color, lineWidth: width)
+                // GP-0383: dieselben Farben wie am großen Teller; das Zeichen sagt es auch ohne Farbe.
+                Circle().inset(by: width / 2).stroke(Self.smallRim(plate.level).color, lineWidth: width)
             }
         } else if plate.level == .inside {
             Z2ReachedRing(start: plate.bandStart ?? 0, inset: side / 2 * 0.085, width: width)
@@ -221,6 +221,16 @@ struct Z2PlateRing: View {
             .stroke(color, style: StrokeStyle(lineWidth: width, lineCap: .round))
             // Ein Kreis beginnt rechts, der Teller oben.
             .rotationEffect(.degrees(-90))
+    }
+
+    /// Rand eines abgeschlossenen Tages: grün im Zielbereich (so verspricht es der Einstieg), orange darüber, grau darunter.
+    static func smallRim(_ level: Z2PlateDay.Level?) -> SurfaceColor {
+        switch level {
+        case .inside: return Z2PlateTone.range
+        case .over: return Z2PlateTone.over
+        case .below: return Z2PlateTone.open
+        case nil: return Z2PlateTone.ring
+        }
     }
 
     /// Unten rechts am kleinen Teller: Haken, Pfeil hoch oder Pfeil runter; der laufende Tag bekommt nur einen blauen Punkt.

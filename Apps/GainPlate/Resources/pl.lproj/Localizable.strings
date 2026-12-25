@@ -5996,8 +5996,8 @@
 "gp376.bmi.line" = "%@, to nie diagnoza";
 "gp376.range.title" = "Zakres docelowy";
 "gp376.range.limits" = "%1$@ do %2$@ kcal";
-"gp376.pay.sub" = "Każde zdjęcie to kawałek na twoim talerzu.";
-"gp376.pay.free" = "Wyszukiwanie, kod kreskowy i dziennik pozostają darmowe. Oszacowania dziennie: %1$d w okresie próbnym, %2$d z subskrypcją.";
+"gp376.pay.sub" = "Wyszukiwanie, kod kreskowy i dziennik pozostają darmowe.";
+"gp376.pay.free" = "Oszacowania dziennie: %1$d w okresie próbnym, %2$d z subskrypcją.";
 "gp376.scan.tip" = "Cały talerz w okręgu";
 "gp376.camera.search" = "Szukaj produktu";
 "gp376.shot.chickpeas" = "Curry z ciecierzycą";
@@ -6019,7 +6019,10 @@
 "gp381.calendar.plain" = "Niebieskie pole: wpis bez zdjęcia";
 
 /* GP-0382 */
-"gp382.accuracy.title" = "Dokładność";
-"gp382.accuracy.open" = "1 pytanie czeka";
 "gp382.accuracy.short" = "To szacunek ze zdjęcia, nie wynik ważenia. Różnica może wynosić od około jednej czwartej do jednej trzeciej.";
 "gp382.accuracy.small" = "To szacunek ze zdjęcia, nie wynik ważenia. Małe porcje są często przeszacowane.";
+
+/* GP-0383 */
+"gp383.details.title" = "Wartości odżywcze, składniki, dokładność";
+"gp383.details.plain" = "Składniki, dokładność";
+"gp383.below" = "Ilość i składniki";

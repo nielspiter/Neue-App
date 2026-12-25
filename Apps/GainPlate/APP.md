@@ -567,3 +567,19 @@ Wo dieser Abschnitt älteren widerspricht, gilt dieser.
 - **Kleine Teller:** Der Rand ist neutral, gewertet wird nur mit dem Zeichen (Haken, Pfeil hoch, Pfeil runter), auch im Fortschritt.
 - **Heute:** Läge der Name der ersten Mahlzeit hinter dem Fotoknopf, rückt die Liste etwas nach unten (`Z2FirstMealRow`).
 - **Fortschrittsfotos:** Farben, Umschalter und Knöpfe wie auf den übrigen Seiten.
+
+## GP-0383 (25.12.2026): Farbige Ringe zurück, Tellerstücke, eine Zeile für Einzelheiten (gültiger Stand)
+
+Wo dieser Abschnitt älteren widerspricht, gilt dieser. Festlegungen des Inhabers (GP-0379) und die Schutzregeln sind unverändert.
+
+- **Kleine Teller (Kalender, Fortschritt):** Der Rand ist wieder farbig wie im Einstieg versprochen: grün im Zielbereich, orange
+  darüber, grau darunter (`Z2PlateRing.smallRim`). Haken und Pfeile bleiben.
+- **Ergebnis:** größerer Teller, Zahl, Restbedarf, Menge, dann die eine offene Frage (auch Öl) direkt. Nährwerte, Zutaten, Spanne,
+  Rechenweg und Quelle liegen in „Nährwerte, Zutaten, Genauigkeit“; zugeklappt stehen dort Eiweiß, Zahl der Zutaten und der
+  Circa-Hinweis (Entscheidung Niels 2.12.2026).
+- **Größte Schrift im Ergebnis:** „Menge und Zutaten“ über dem Knopf rollt zur Menge.
+- **Mahlzeiten:** Jedes Gericht ist ein Stück des Tellers, so breit wie seine Kalorien (`Z2MealPiece`); oben rechts der Teller von
+  heute, auf den das Plus es legt. Ohne Zahlen (Schutzfall, zahlenarm) das runde Foto und kein Teller. `Z2DishRim` ist entfernt.
+- **Profil:** Auf dem Teller in „Mein Ziel“ liegen die Mahlzeiten von heute, mit dem Zielbogen am Rand; sonst wie vom Inhaber gewählt.
+- **Fotoknopf:** Der Auslauf über der Leiste ist unten deckend (`z2BottomFade`), der Knopf liegt nie auf einer Zeile.
+- **Bezahlseite:** Das Freie steht in normaler Größe unter der Überschrift, klein bleiben nur Tagesgrenzen und Pflichtangaben.

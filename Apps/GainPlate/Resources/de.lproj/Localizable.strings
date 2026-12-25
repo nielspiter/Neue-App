@@ -5996,8 +5996,8 @@
 "gp376.bmi.line" = "%@, keine Diagnose";
 "gp376.range.title" = "Zielbereich";
 "gp376.range.limits" = "%1$@ bis %2$@ kcal";
-"gp376.pay.sub" = "Jedes Foto wird ein Stück auf deinem Teller.";
-"gp376.pay.free" = "Suche, Strichcode und Tagebuch bleiben gratis. Schätzungen am Tag: %1$d im Test, %2$d im Abo.";
+"gp376.pay.sub" = "Suche, Strichcode und Tagebuch bleiben gratis.";
+"gp376.pay.free" = "Schätzungen am Tag: %1$d im Test, %2$d im Abo.";
 "gp376.scan.tip" = "Ganzer Teller in den Kreis";
 "gp376.camera.search" = "Lebensmittel suchen";
 "gp376.shot.chickpeas" = "Kichererbsen-Curry";
@@ -6019,7 +6019,10 @@
 "gp381.calendar.plain" = "Blaue Fläche: ohne Foto eingetragen";
 
 /* GP-0382 */
-"gp382.accuracy.title" = "Genauigkeit";
-"gp382.accuracy.open" = "1 Frage offen";
 "gp382.accuracy.short" = "Aus dem Foto geschätzt, nicht gewogen. Kann um etwa ein Viertel bis ein Drittel abweichen.";
 "gp382.accuracy.small" = "Aus dem Foto geschätzt, nicht gewogen. Bei kleinen Portionen oft zu hoch.";
+
+/* GP-0383 */
+"gp383.details.title" = "Nährwerte, Zutaten, Genauigkeit";
+"gp383.details.plain" = "Zutaten, Genauigkeit";
+"gp383.below" = "Menge und Zutaten";

@@ -5996,8 +5996,8 @@
 "gp376.bmi.line" = "%@, não é um diagnóstico";
 "gp376.range.title" = "Intervalo-alvo";
 "gp376.range.limits" = "%1$@ a %2$@ kcal";
-"gp376.pay.sub" = "Cada foto é uma fatia do teu prato.";
-"gp376.pay.free" = "A pesquisa, o código de barras e o diário continuam grátis. Estimativas por dia: %1$d no teste, %2$d com a subscrição.";
+"gp376.pay.sub" = "A pesquisa, o código de barras e o diário continuam grátis.";
+"gp376.pay.free" = "Estimativas por dia: %1$d no teste, %2$d com a subscrição.";
 "gp376.scan.tip" = "O prato todo dentro do círculo";
 "gp376.camera.search" = "Procurar alimentos";
 "gp376.shot.chickpeas" = "Caril de grão";
@@ -6019,7 +6019,10 @@
 "gp381.calendar.plain" = "Área azul: registado sem foto";
 
 /* GP-0382 */
-"gp382.accuracy.title" = "Precisão";
-"gp382.accuracy.open" = "1 pergunta em aberto";
 "gp382.accuracy.short" = "Estimado a partir da foto, sem pesagem. Pode haver um desvio de cerca de um quarto a um terço.";
 "gp382.accuracy.small" = "Estimado a partir da foto, sem pesagem. Costuma ser demasiado alto para porções pequenas.";
+
+/* GP-0383 */
+"gp383.details.title" = "Nutrientes, ingredientes, precisão";
+"gp383.details.plain" = "Ingredientes, precisão";
+"gp383.below" = "Quantidade e ingredientes";

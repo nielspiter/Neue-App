@@ -51,11 +51,15 @@ struct MealResultView: View {
     @AppStorage(Z2PreviewFlags.resultHeadKey) private var previewResultHead = false
     private var ownHead: Bool { previewResultHead && Z2PhotoContrast.isStage2 }
     /// GP-0374: ab Werk in Stufe 2 das Foto über die ganze Breite und darüber ein Blatt mit Name, Zahl und Tagesteller.
-    /// Erklärungen (Woran gemessen, Quelle) erst auf Tipp auf „Genauigkeit“.
+    /// Erklärungen (Woran gemessen, Quelle) erst auf Tipp auf „Nährwerte, Zutaten, Genauigkeit“.
     private var usesSheet: Bool { Z2PhotoContrast.isStage2 && !ownHead && !saved }
     private var leadingHead: Bool { ownHead }
-    /// GP-0382: „Genauigkeit“ ist aufgeklappt (Spanne, Öl-Frage, Rechenweg). Bildschirmfotos mit einer Antwort zeigen sie offen.
-    @State private var showsExplanation = ScreenshotSupport.fatShot != nil || ScreenshotSupport.fatUnknownShot
+    /// GP-0383: „Nährwerte, Zutaten, Genauigkeit“ ist aufgeklappt.
+    @State private var showsExplanation = false
+    /// Zählt jedes „Menge und Zutaten“ (größte Schrift), damit die Seite zur Menge rollt.
+    @State private var amountFocus = 0
+    /// Die Seite ist aus der Ruhelage gerollt.
+    @State private var isScrolled = false
     /// GP-0382: gemessene Höhen, damit unter dem festen Knopf keine angeschnittene Karte hervorschaut (`foldGap`).
     @State private var pageBottom: CGFloat = 0
     @State private var barHeight: CGFloat = 0
@@ -77,10 +81,10 @@ struct MealResultView: View {
     static let sheetTop: CGFloat = 24
     /// Weicher Auslauf über dem festen Knopf.
     static let footFade: CGFloat = 24
-    private var fadeHeight: CGFloat { typeSize.isAccessibilitySize ? 72 : Self.footFade }
+    private var fadeHeight: CGFloat { typeSize.isAccessibilitySize ? 48 : Self.footFade }
     /// Der Tagesteller ragt rechts so weit über die Oberkante des Blatts.
-    static let plateSide: CGFloat = 164
-    static let plateLift: CGFloat = 70
+    static let plateSide: CGFloat = 188
+    static let plateLift: CGFloat = 78
     /// Testprotokoll Tiefensensor: dieses Ergebnis ist schon festgehalten (Kennung des Motivs).
     @State private var testLogged = false
     @State private var testMotifID: UUID?
@@ -286,6 +290,9 @@ struct MealResultView: View {
         .onChange(of: portionFocus) { _, _ in
             withAnimation(.snappy) { proxy.scrollTo("portion", anchor: .center) }
         }
+        .onChange(of: amountFocus) { _, _ in
+            withAnimation(.snappy) { proxy.scrollTo(Self.amountID, anchor: .top) }
+        }
         // GP-0209: nur im Fotolauf (`-shotScrollTo`), damit Belegfoto 3 das ganze Ergebnis bis zum Ende zeigt.
         .onAppear {
             guard let target = Z2ResultScrollShot.target() else { return }
@@ -366,6 +373,8 @@ struct MealResultView: View {
         .onPreferenceChange(Z2SheetTop.self) { top in
             let gone: Bool = top < 130
             if gone != photoGone { photoGone = gone }
+            let moved: Bool = top < shownPhotoHeight - 24
+            if moved != isScrolled { isScrolled = moved }
         }
     }
 
@@ -393,8 +402,8 @@ struct MealResultView: View {
             .background { SurfaceStyle.current.background.color.ignoresSafeArea(edges: .top) }
     }
 
-    /// GP-0382: Oben Name, Zahl, Restbedarf, Nährwerte, Zutaten und Menge; Spanne, Öl-Frage und Rechenweg liegen in der einen
-    /// Zeile „Genauigkeit“. Alles Weitere beginnt unter dem festen Knopf.
+    /// GP-0383: Name, Teller, Zahl, Restbedarf, Menge, die offene Frage; Nährwerte, Zutaten und Genauigkeit liegen in der einen
+    /// aufklappbaren Zeile. Alles Weitere beginnt unter dem festen Knopf.
     private var sheetBody: some View {
         let isLarge: Bool = typeSize.isAccessibilitySize
         let spacing: CGFloat = isLarge ? 24 : 18
@@ -410,21 +419,23 @@ struct MealResultView: View {
     private func sheetHead(spacing: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: spacing) {
             sheetTitle
-            itemsLink
-            // GP-0377: Die Menge ist wieder direkt wählbar; eine kleine Schätzung bekommt dazu „Kleiner Teller“.
+            // GP-0377: Die Menge ist direkt wählbar; eine kleine Schätzung bekommt dazu „Kleiner Teller“.
             if analysis.isFood {
                 VStack(alignment: .leading, spacing: 12) {
                     eatenRow
                     // Der Regler erst nach „Andere“.
                     if eaten == .custom { portionCard.id("portion") }
                 }
+                .id(Self.amountID)
             }
-            // Ist die Portion unklar, steht diese Frage offen da; die Öl-Frage liegt in „Genauigkeit“.
-            if question == .portion || question == .plate { questionCard }
-            accuracyBlock
+            // Die eine Frage (Portion, Tellergröße oder Öl) steht offen da und bleibt nach der Antwort an ihrer Stelle.
+            if question != .none { questionCard }
+            detailsBlock
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
+
+    private static let amountID = "gp383.amount"
 
     private var sheetTitle: some View {
         let hasPlate: Bool = sheetPlateDay != nil
@@ -438,29 +449,26 @@ struct MealResultView: View {
                     // Der Name lässt der Zahl und dem Satz darunter den Platz im ersten Bild.
                     .dynamicTypeSize(...DynamicTypeSize.accessibility3)
                     // Rechts daneben liegt der Teller; die Zahl beginnt erst unter ihm.
-                    .padding(.trailing, hasPlate ? Self.plateSide + 12 : 0)
+                    .padding(.trailing, hasPlate ? Self.plateSide + 8 : 0)
                     .frame(minHeight: hasPlate ? Self.plateSide - Self.plateLift - 24 : 0, alignment: .topLeading)
                 sheetFigure
             }
             .z2OnHeight { figureHeight = $0 }
             .padding(.bottom, isLarge && showsNumbers ? Self.foldGap(room: sheetRoom, used: figureHeight) : 0)
-            // GP-0380: Kalorien sind die eine große Zahl, die drei Nährwerte stehen klein darunter.
-            if showsNumbers { macroChips }
             BookingDayOffer()
         }
     }
 
-    // MARK: GP-0382 Genauigkeit
+    // MARK: GP-0383 Nährwerte, Zutaten, Genauigkeit
 
-    /// Die Öl-Frage ist noch offen (sie wartet in der zugeklappten Zeile).
-    private var fatOpen: Bool { question == .fat && questionState == .open }
-
-    /// Eine Zeile, aufgeklappt: Spanne, Öl-Frage, Rechenweg und Quelle. Der Circa-Hinweis steht immer da
-    /// (Entscheidung Niels 2.12.2026), zugeklappt kurz, offen in ganzer Länge.
-    private var accuracyBlock: some View {
+    /// Eine Zeile, aufgeklappt: Nährwerte, Zutaten, Spanne, Rechenweg und Quelle. Eiweiß und Circa-Hinweis stehen immer da
+    /// (Entscheidung Niels 2.12.2026), der Hinweis zugeklappt kurz, offen in ganzer Länge.
+    private var detailsBlock: some View {
         VStack(alignment: .leading, spacing: 14) {
-            accuracyRow
+            detailsRow
             if showsExplanation {
+                if showsNumbers { macroChips }
+                itemsLink
                 if showsNumbers,
                    let rangeLine = Z2PhotoRange.line(low: range.low, high: range.high, enabled: Z2PhotoRange.isOn(), showsOrigin: false) {
                     Text(rangeLine)
@@ -468,46 +476,90 @@ struct MealResultView: View {
                         .foregroundColor(SurfaceStyle.current.primaryText.color)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                if question == .fat { fatCard }
                 VStack(alignment: .leading, spacing: 8) { explanation }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private var accuracyRow: some View {
+    /// „ca. 40 g Eiweiß · 8 Zutaten erkannt“; ohne Zahlen nur die Zutaten.
+    private var detailsSummary: String {
+        let count: Int = analysis.items.count - excluded.count
+        var parts: [String] = showsNumbers ? [ApproxDisplay.proteinText(scaled.protein)] : []
+        if !analysis.items.isEmpty {
+            switch count {
+            case ..<1: parts.append(T("gp376.items.none"))
+            case 1: parts.append(T("gp376.items.count.one"))
+            default: parts.append(T("gp376.items.count", count))
+            }
+        }
+        return parts.joined(separator: " · ")
+    }
+
+    private var detailsRow: some View {
         let style: SurfaceStyle = SurfaceStyle.current
+        let summary: String = detailsSummary
         return Button {
             Haptics.tick()
             withAnimation(.snappy) { showsExplanation.toggle() }
         } label: {
             VStack(alignment: .leading, spacing: 4) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Z2TwoPart(alignment: .firstTextBaseline, minGap: 8) {
-                        Text(T("gp382.accuracy.title")).font(GPText.section.font).foregroundColor(style.primaryText.color)
-                    } trailing: {
-                        if fatOpen, !showsExplanation {
-                            Text(T("gp382.accuracy.open")).font(.subheadline).foregroundColor(style.accentTint.color)
-                        }
-                    }
+                    Text(T(showsNumbers ? "gp383.details.title" : "gp383.details.plain"))
+                        .font(GPText.section.font)
+                        .foregroundColor(style.primaryText.color)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
                     Image(systemName: showsExplanation ? "chevron.up" : "chevron.down")
                         .font(.footnote.weight(.semibold))
                         .foregroundColor(style.secondaryText.color)
                         .accessibilityHidden(true)
                 }
-                if showsNumbers, !showsExplanation {
-                    Text(T(ApproxDisplay.isSmallShown(scaled.kcal) ? "gp382.accuracy.small" : "gp382.accuracy.short"))
-                        .font(.footnote)
-                        .foregroundColor(hintColor)
-                        .multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
+                if !showsExplanation {
+                    if !summary.isEmpty {
+                        Text(summary)
+                            .font(.subheadline)
+                            .foregroundColor(style.primaryText.color)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    if showsNumbers {
+                        Text(T(ApproxDisplay.isSmallShown(scaled.kcal) ? "gp382.accuracy.small" : "gp382.accuracy.short"))
+                            .font(.footnote)
+                            .foregroundColor(hintColor)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
             }
+            .multilineTextAlignment(.leading)
             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(showsExplanation ? .isSelected : [])
+    }
+
+    // MARK: GP-0383 Hinweis in größter Schrift
+
+    /// In größter Schrift füllen Name, Zahl und Satz das erste Bild; über dem festen Knopf steht dann, was darunter kommt.
+    private var showsBelowHint: Bool {
+        usesSheet && typeSize.isAccessibilitySize && showsNumbers && analysis.isFood && !askReminder
+    }
+
+    /// Nach dem ersten Rollen nur noch unsichtbar: So behält der Fuß seine Höhe, und nichts springt.
+    private var belowHint: some View {
+        Button {
+            Haptics.tick()
+            amountFocus += 1
+        } label: {
+            Label(T("gp383.below"), systemImage: "chevron.down")
+                .font(.body.weight(.semibold))
+                .foregroundColor(SurfaceStyle.current.accentTint.color)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 
     /// Ohne Zahlen (Schutzfall, zahlenarm) und bei Bedienungshilfen-Größen kein Teller.
@@ -524,7 +576,7 @@ struct MealResultView: View {
         }
     }
 
-    /// Die Kalorien als einzige große Zahl, darunter der Restbedarf; die Spanne steht in „Genauigkeit“. Ohne Zahlen (Schutzfall, zahlenarm) nichts.
+    /// Die Kalorien als einzige große Zahl, darunter der Restbedarf; die Spanne steht in der aufklappbaren Zeile. Ohne Zahlen (Schutzfall, zahlenarm) nichts.
     @ViewBuilder private var sheetFigure: some View {
         if showsNumbers {
             VStack(alignment: .leading, spacing: 4) {
@@ -1461,6 +1513,12 @@ struct MealResultView: View {
 
     private var actions: some View {
         VStack(spacing: 10) {
+            if showsBelowHint {
+                belowHint
+                    .opacity(isScrolled ? 0 : 1)
+                    .allowsHitTesting(!isScrolled)
+                    .accessibilityHidden(isScrolled)
+            }
             if askReminder {
                 VStack(alignment: .leading, spacing: 10) {
                     Label(T("rem.ask"), systemImage: "bell.badge")

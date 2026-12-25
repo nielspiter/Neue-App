@@ -5996,8 +5996,8 @@
 "gp376.bmi.line" = "%@, non è una diagnosi";
 "gp376.range.title" = "Intervallo";
 "gp376.range.limits" = "%1$@ a %2$@ kcal";
-"gp376.pay.sub" = "Ogni foto diventa uno spicchio del tuo piatto.";
-"gp376.pay.free" = "Ricerca, codice a barre e diario restano gratis. Stime al giorno: %1$d nella prova, %2$d con l’abbonamento.";
+"gp376.pay.sub" = "Ricerca, codice a barre e diario restano gratis.";
+"gp376.pay.free" = "Stime al giorno: %1$d nella prova, %2$d con l’abbonamento.";
 "gp376.scan.tip" = "Tutto il piatto nel cerchio";
 "gp376.camera.search" = "Cerca un alimento";
 "gp376.shot.chickpeas" = "Curry di ceci";
@@ -6019,7 +6019,10 @@
 "gp381.calendar.plain" = "Area blu: aggiunto senza foto";
 
 /* GP-0382 */
-"gp382.accuracy.title" = "Precisione";
-"gp382.accuracy.open" = "1 domanda aperta";
 "gp382.accuracy.short" = "Stimato dalla foto, non pesato. Può discostarsi di circa un quarto o un terzo.";
 "gp382.accuracy.small" = "Stimato dalla foto, non pesato. Le porzioni piccole sono spesso sovrastimate.";
+
+/* GP-0383 */
+"gp383.details.title" = "Nutrienti, ingredienti, precisione";
+"gp383.details.plain" = "Ingredienti, precisione";
+"gp383.below" = "Quantità e ingredienti";

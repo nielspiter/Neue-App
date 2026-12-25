@@ -217,6 +217,8 @@ struct NewProgressView: View {
                 }
                 .padding(.horizontal, style.pageMargin)
                 .padding(.vertical, style.spacing.m)
+                // Die letzte Zeile steht am Ende über dem Auslauf.
+                .padding(.bottom, style.spacing.xl)
                 .gpReadableWidth()
             }
             .background(style.background.color)
