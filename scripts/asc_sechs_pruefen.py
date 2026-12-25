@@ -43,7 +43,7 @@ for a in sorted(apps, key=lambda x: x["attributes"]["name"]):
     miss = [t for t in testers if t not in {x["id"] for x in ts}]
     if miss:
         s, d = call("POST", f"/v1/betaGroups/{g['id']}/relationships/betaTesters", {"data": [{"type": "betaTesters", "id": t} for t in miss]})
-        notiz.append(f"Tester eingetragen {s}")
+        notiz.append(f"Tester eingetragen {s} " + (err(d) if s >= 300 else ""))
         ts, _ = get_all(f"/v1/betaGroups/{g['id']}/betaTesters?limit=50")
     tz = []
     for t in ts:
