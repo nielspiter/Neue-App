@@ -270,14 +270,22 @@ struct ChatView: View {
 
     var body: some View {
         Group {
-            if let meeting = dating.meetings.first(where: { $0.id == meetingID }) {
+            if let meeting {
                 content(meeting)
             } else {
                 Color.clear
             }
         }
-        .pushedPage()
+        .pushedPage {
+            if let partner = meeting.flatMap({ dating.person($0.partnerID) }) {
+                MoreMenu {
+                    Button(T("safety.report.person", partner.firstName), systemImage: "flag", role: .destructive) { showSafety = true }
+                }
+            }
+        }
     }
+
+    private var meeting: Meeting? { dating.meetings.first { $0.id == meetingID } }
 
     private func content(_ meeting: Meeting) -> some View {
         let partner = dating.person(meeting.partnerID)
@@ -307,15 +315,6 @@ struct ChatView: View {
             }
             .onAppear { proxy.scrollTo("chatEnd", anchor: .bottom) }
         }
-        .toolbar {
-            if let partner {
-                ToolbarItem(placement: .topBarTrailing) {
-                    MoreMenu(inBar: true) {
-                        Button(T("safety.report.person", partner.firstName), systemImage: "flag", role: .destructive) { showSafety = true }
-                    }
-                }
-            }
-        }
         .safetyDialog(isPresented: $showSafety, person: partner) { nav.meetPath = [] }
     }
 
@@ -331,7 +330,6 @@ struct ChatView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(.leading, 3)
         .padding(.vertical, 8)
     }
 

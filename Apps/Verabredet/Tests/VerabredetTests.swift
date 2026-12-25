@@ -706,6 +706,19 @@ final class TextGuardTests: XCTestCase {
         for key in ApplicationText.starterKeys { XCTAssertLessThan(ApplicationText.progress(T(key) + " "), 1, key) }
     }
 
+    /// Der Knopf verspricht die Anfrage erst, wenn es einen Satz zum Senden gibt.
+    func testTheButtonAsksForTheSentenceFirst() {
+        XCTAssertEqual(ApplicationText.buttonKey("  "), "apply.first")
+        XCTAssertEqual(ApplicationText.buttonKey(T("apply.start1") + " "), "apply.first")
+        XCTAssertEqual(ApplicationText.buttonKey("Ich komme gern mit."), "apply.send")
+    }
+
+    func testDayAndMonthStayInOneLine() {
+        XCTAssertEqual(Dates.glued("Samstag, 30. Januar"), "Samstag, 30.\u{00A0}Januar")
+        XCTAssertEqual(Dates.glued("Saturday, January 30"), "Saturday, January\u{00A0}30")
+        XCTAssertEqual(Dates.glued("Sa., 30. Jan."), "Sa., 30.\u{00A0}Jan.")
+    }
+
     func testStarterAloneIsNotASentence() {
         XCTAssertFalse(ApplicationText.isValid(T("apply.start2") + " "))
         XCTAssertTrue(ApplicationText.isValid(T("apply.start2") + " ein gutes Café."))
@@ -1107,6 +1120,15 @@ final class PlaceTests: XCTestCase {
         XCTAssertEqual(PlaceMotif.of("Erst treffen, dann Kaffee"), .cafe)
         XCTAssertEqual(PlaceMotif.of("Etwas ganz anderes"), .street)
         XCTAssertEqual(PlaceMotif.of(""), .street)
+    }
+
+    /// Auf der Plus-Seite sind Fenster und Mond (ab 18 %) und beide Teller (bis 87 % der Zeichnung) auch im niedrigeren Bild ganz zu sehen.
+    func testPlusPictureCutsNothingOff() {
+        for share in [0.76, 0.88] as [CGFloat] {
+            let top = (1 - share) * PlaceMotif.dinner.focusY
+            XCTAssertLessThan(top, 0.17)
+            XCTAssertGreaterThan(top + share, 0.88)
+        }
     }
 
     func testEveryPictureExists() {

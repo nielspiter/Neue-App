@@ -22,6 +22,7 @@
 "app.name" = "PlanDuo";
 "apply.count.a11y" = "%1$d de %2$d caracteres";
 "apply.error" = "Escribe una frase completa de 200 caracteres como máximo.";
+"apply.first" = "Primero una frase, luego la solicitud";
 "apply.label" = "Una frase para %@";
 "apply.left.few" = "Esta semana te quedan %d solicitudes";
 "apply.left.one" = "Esta semana te queda %d solicitud";
@@ -125,13 +126,13 @@
 "demo.plan" = "Paseo por el parque";
 "demo.reason.group" = "Foto de grupo, no está claro quién es.";
 "demo.reason.same" = "Coinciden la forma de la cara, los ojos y el nacimiento del pelo.";
-"duration.hours" = "%d h";
-"duration.long.few" = "%d horas";
+"duration.hours" = "%d h";
+"duration.long.few" = "%d horas";
 "duration.long.ninety" = "Hora y media";
-"duration.long.one" = "%d hora";
-"duration.long.other" = "%d horas";
-"duration.minutes" = "%d min";
-"duration.ninety" = "1½ h";
+"duration.long.one" = "%d hora";
+"duration.long.other" = "%d horas";
+"duration.minutes" = "%d min";
+"duration.ninety" = "1½ h";
 "edit.birth" = "Fecha de nacimiento";
 "edit.birth.ask" = "¿Es %@ tu fecha de nacimiento correcta?";
 "edit.birth.askNo" = "Cambiar la fecha";
@@ -326,10 +327,7 @@
 "plus.free.month" = "revisa luz y nitidez, 1 gratis al mes";
 "plus.headline" = "Sal más a menudo con Plus";
 "plus.later" = "más adelante";
-"plus.legend.free" = "gratis";
-"plus.legend.plus" = "con Plus";
 "plus.locked" = "Plus llegará con los primeros miembros";
-"plus.locked.note" = "Hasta entonces no hay nada que comprar aquí y la app es gratis.";
 "plus.month" = "Un mes";
 "plus.perMonth" = "%@ al mes";
 "plus.planned" = "Precios previstos";
@@ -412,7 +410,7 @@
 "sample.chat" = "Ejemplo, los mensajes no llegan a nadie";
 "sample.meeting" = "Ejemplo, no acudas";
 "sample.person.a11y" = "Persona de ejemplo, inventada";
-"sample.person.note" = "%@ es un ejemplo inventado. Tu solicitud aún no llega a nadie.";
+"sample.plan" = "Ejemplo: tu solicitud aún no llega a nadie";
 "sample.reply" = "¡Genial! Espero en la entrada, con una bufanda roja.";
 "sample.replyButton" = "Ver una respuesta de ejemplo";
 "sample.settings" = "Esta versión es una vista previa con personas de ejemplo. Planes, solicitudes, mensajes y denuncias aún no llegan a nadie.";

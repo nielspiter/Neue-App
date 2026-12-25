@@ -32,7 +32,13 @@ struct PlanDetailView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .pushedPage()
+        .pushedPage {
+            if let plan = dating.plan(planID), !dating.isMine(plan), let owner = dating.person(plan.ownerID) {
+                MoreMenu {
+                    Button(T("safety.report.person", owner.firstName), systemImage: "flag", role: .destructive) { showSafety = true }
+                }
+            }
+        }
         .paywallCover($showPaywall)
         .sheet(isPresented: $showEdit) {
             ProfileEditView(profile: dating.me, hint: T("edit.needed")) { dating.saveBasics($0) }
@@ -57,8 +63,8 @@ struct PlanDetailView: View {
         return VStack(spacing: 0) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    header(plan)
-                    if let owner, !mine { personBlock(owner).padding(.top, 26) }
+                    header(plan, sample: !mine && owner?.isSample == true, canApply: canApply)
+                    if let owner, !mine { personBlock(owner).padding(.top, 24) }
                     middle(plan, owner: owner, canApply: canApply)
                     if writes, isLarge, let owner {
                         Txt(T("apply.label", owner.firstName), .heading).padding(.top, 34)
@@ -72,15 +78,6 @@ struct PlanDetailView: View {
             .scrollForScreenshots()
             if writes, !isLarge, let owner {
                 BottomArea { sendBlock(plan, owner: owner) }
-            }
-        }
-        .toolbar {
-            if !mine, let owner {
-                ToolbarItem(placement: .topBarTrailing) {
-                    MoreMenu(inBar: true) {
-                        Button(T("safety.report.person", owner.firstName), systemImage: "flag", role: .destructive) { showSafety = true }
-                    }
-                }
             }
         }
         .safetyDialog(isPresented: $showSafety, person: owner) { dismiss() }
@@ -103,7 +100,7 @@ struct PlanDetailView: View {
         }
     }
 
-    private func header(_ plan: DatePlan) -> some View {
+    private func header(_ plan: DatePlan, sample: Bool, canApply: Bool) -> some View {
         let state = dating.state(of: plan, now: nav.now)
         let parts = PlanText.parts(plan.what)
         let place = plan.district + " · " + Durations.text(plan.durationMinutes)
@@ -114,6 +111,14 @@ struct PlanDetailView: View {
                 .accessibilityAddTraits(.isHeader)
                 .padding(.top, 16)
             if let rest = parts.rest { Txt(rest, .note, Palette.sub).padding(.top, 2) }
+            if sample {
+                // Ehrlich, bevor man schreibt: Der Satz erreicht niemanden. Danach sagt das der Stand der Anfrage.
+                Group {
+                    if canApply { Mark(text: T("sample.plan")) } else { SampleMark() }
+                }
+                .padding(.top, 8)
+                .padding(.bottom, 4)
+            }
             if isLarge {
                 Txt(plan.start.weekdayStart + ", " + plan.start.timeText).padding(.top, 10)
                 Txt(plan.start.dayAndMonth, .note, Palette.sub).padding(.top, 4)
@@ -129,17 +134,15 @@ struct PlanDetailView: View {
         VStack(alignment: .leading, spacing: 0) {
             FlowLayout(spacing: 8) {
                 Txt(owner.nameAge, .heading).accessibilityAddTraits(.isHeader)
-                // Bei erfundenen Personen steht statt der kurzen Marke gleich der ganze Satz darunter.
+                // Bei erfundenen Personen steht die Marke schon unter dem Titel.
                 if !owner.isSample { PersonMark(person: owner) }
             }
-            Txt(owner.about, .note, Palette.sub).padding(.top, 2)
-            // Ehrlich, bevor man schreibt: Der Satz erreicht niemanden.
-            if owner.isSample { Txt(T("sample.person.note", owner.firstName), .note, Palette.sub, weight: .medium).padding(.top, 6) }
             if isLarge, !showSentences {
                 Pill(T("plan.sentences.show"), .second) { withAnimation { showSentences = true } }.padding(.top, 16)
             } else {
-                Txt(SentenceText.paragraph(owner.sentences)).padding(.top, 10)
+                Txt(SentenceText.paragraph(owner.sentences), .lead).padding(.top, 6)
             }
+            Txt(owner.about, .note, Palette.sub).padding(.top, 8)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -151,8 +154,8 @@ struct PlanDetailView: View {
         let left = dating.applicationsLeft(plus: plus, now: nav.now)
         if left > 0 {
             applyField(owner)
-            // Ohne Satz ist der Knopf hellgrün und setzt den Cursor; mit Satz wird er voll grün und schickt ab.
-            Pill(T("apply.send"), ApplicationText.isValid(text) ? .main : .ready) { send(plan) }
+            // Ohne Satz ist der Knopf grau, sagt, was zuerst kommt, und setzt den Cursor; mit Satz wird er voll grün und schickt ab.
+            Pill(T(ApplicationText.buttonKey(text)), ApplicationText.isValid(text) ? .main : .second) { send(plan) }
                 .accessibilityIdentifier("applyButton")
             if !focused || isLarge { FootLine(text: P("apply.left", left), centered: !isLarge) }
         } else if plus || !AppRecipe.sellsPlus {

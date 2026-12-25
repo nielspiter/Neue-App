@@ -57,7 +57,7 @@ struct PlusOffer: Identifiable {
     #endif
 }
 
-/// Plus: links die Zahl groß und leicht, daneben, was sie bedeutet, rechts Punkte für „gratis“ und „mit Plus“. Preis, Laufzeit,
+/// Plus: Bild, Titel, drei Vorteile (links die Zahl groß und leicht, daneben, was sie bedeutet und was davon gratis ist), Preise. Laufzeit,
 /// Verlängerung und Kündigung stehen beim Knopf. Kein Vorrang gegen Geld, kein zweites Angebot beim Schließen.
 /// Solange es keine echten Mitglieder gibt (`AppRecipe.plusIsForSale`), ist der Kauf gesperrt und die Seite sagt das offen.
 struct PlusView: View {
@@ -103,8 +103,8 @@ struct PlusView: View {
                 // Vorteile, Preise, Bedingungen: ein Stück ohne festen Fuß, damit nie eine Zeile halb verdeckt ist. Wird es in einer
                 // Sprache zu lang, macht erst das Bild Platz; reicht auch das nicht, rollt alles gemeinsam.
                 ViewThatFits(in: .vertical) {
-                    page(offers, selected: selected, picture: 124)
-                    page(offers, selected: selected, picture: 92)
+                    page(offers, selected: selected, picture: MoodPicture.height(share: 0.88))
+                    page(offers, selected: selected, picture: MoodPicture.height(share: 0.76))
                     page(offers, selected: selected, picture: 0)
                     ScrollView { page(offers, selected: selected, picture: 0) }.scrollForScreenshots()
                 }
@@ -143,23 +143,20 @@ struct PlusView: View {
     private var headline: some View {
         VStack(alignment: .leading, spacing: 4) {
             Txt(T("plus.headline"), .title).accessibilityAddTraits(.isHeader)
-            Txt(T("paywall.preview"), .note, Palette.sub)
+            // Solange nichts verkauft wird, sagt das der Satz unter den Preisen.
+            if sells { Txt(T("paywall.preview"), .note, Palette.sub) }
         }
     }
 
     private var gains: some View {
         VStack(alignment: .leading, spacing: 0) {
-            // Genau über den Punkten, die er erklärt.
-            if !big { legend.frame(maxWidth: .infinity, alignment: .trailing) }
-            gain("\(Quota.plusApplications)", T("plus.b.applications"), T("plus.free", Quota.freeApplications),
-                 dots: (Quota.freeApplications, Quota.plusApplications))
-            gain("\(Quota.plusPlans)", T("plus.b.plans"), T("plus.free", Quota.freePlans), dots: (Quota.freePlans, Quota.plusPlans))
-            gain("∞", T("advice.title"), T("plus.free.month"), dots: nil)
-            FootLine(text: T("paywall.b.noboost")).padding(.top, big ? 18 : 8)
+            gain("\(Quota.plusApplications)", T("plus.b.applications"), T("plus.free", Quota.freeApplications))
+            gain("\(Quota.plusPlans)", T("plus.b.plans"), T("plus.free", Quota.freePlans))
+            gain("∞", T("advice.title"), T("plus.free.month"))
         }
     }
 
-    private func gain(_ number: String, _ text: String, _ free: String, dots: (free: Int, all: Int)?) -> some View {
+    private func gain(_ number: String, _ text: String, _ free: String) -> some View {
         let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(alignment: .center, spacing: 0))
         return layout {
             Txt(number, .number).frame(width: big ? nil : 54, alignment: .leading)
@@ -168,30 +165,10 @@ struct PlusView: View {
                 Txt(free, .note, Palette.sub)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            if let dots, !big {
-                HStack(spacing: 5) {
-                    ForEach(0..<dots.all, id: \.self) { index in dot(plus: index >= dots.free) }
-                }
-            }
         }
         .padding(.vertical, 6)
         .frame(minHeight: 58)
         .accessibilityElement(children: .combine)
-    }
-
-    private func dot(plus: Bool) -> some View {
-        Circle().fill(plus ? Palette.accent : Palette.ink2).frame(width: 15, height: 15)
-    }
-
-    /// Beschriftet die Punkte.
-    private var legend: some View {
-        HStack(spacing: 6) {
-            dot(plus: false)
-            Txt(T("plus.legend.free"), .foot, Palette.sub).padding(.trailing, 10)
-            dot(plus: true)
-            Txt(T("plus.legend.plus"), .foot, Palette.sub)
-        }
-        .accessibilityHidden(true)
     }
 
     // MARK: Preis und Knopf
@@ -203,7 +180,6 @@ struct PlusView: View {
             VStack(alignment: .leading, spacing: 0) {
                 prices(offers)
                 Txt(T("plus.locked"), .body, weight: .semibold).padding(.top, 14)
-                Txt(T("plus.locked.note"), .note, Palette.sub).padding(.top, 2)
             }
         } else if let selected {
             VStack(spacing: big ? 14 : 9) {

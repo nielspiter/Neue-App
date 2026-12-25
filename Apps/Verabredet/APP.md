@@ -23,7 +23,7 @@ Zweig: `claude/partnersuche-leitbild` (von `claude/project-thread-hebc7k`). Leit
 | Proxy-ID | `verabredet` (`proxy/src/recipes/verabredet.ts`: `mode=verify`, `mode=photo_advice`, `answer_language`) |
 | Abos | `verabredet.plus.monthly` (9,99 €), `verabredet.plus.yearly` (59,99 €); kein Wochenabo, kein Boost, kein Gratis-Test |
 | Gratis | 1 eigener Plan gleichzeitig, 2 Anfragen pro Woche, Foto-Rat 1× im Monat, Echtheits-Prüfung immer |
-| Aufbau | quiet · counter · rows · links · planThenMain · calm · checklist · none · stepper · outlined · consent rows · profile list (eigene Menüleiste, eigene Plus-Seite `PlusView`, eigene Einstellungen `SettingsView`) |
+| Aufbau | quiet · counter · rows · links · planThenMain · calm · checklist · none · stepper · outlined · consent rows · profile list (eigene Menüleiste, eigener Kopf mit runden Knöpfen auf geschobenen Seiten `pushedPage`, eigener Schalter `DuoToggleStyle`, eigene Plus-Seite `PlusView`, eigene Einstellungen `SettingsView`) |
 | Stil | „Zwei Kreise“: Weiß und kühles Grau, Jade #007565, dunkel #0E1214/#65DEB2; Inter (OFL); Bilder und Karten Ecken 20; zwei Porträt-Kreise zeigen den Stand eines Plans (gestrichelt = frei, berühren = angefragt, überlappen = zugesagt); im Dunkeln Nachtfassung der Ortsbilder |
 | Seiten | Woche · Anfragen · [Vorschlagen] · Treffen · Ich; Plan, Gespräch und Einstellungen sind eigene Seiten (Pfade `weekPath`, `meetPath`, `mePath` in `AppNav`) |
 | Alter | 18+ (Kern: Geburtsjahr im Fragebogen; App: Geburtsdatum im Steckbrief, Pflicht vor Plan und Anfrage) |

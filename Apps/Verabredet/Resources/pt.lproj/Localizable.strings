@@ -22,6 +22,7 @@
 "app.name" = "PlanDuo";
 "apply.count.a11y" = "%1$d de %2$d caracteres";
 "apply.error" = "Escreva uma frase completa com no máximo 200 caracteres.";
+"apply.first" = "Primeiro uma frase, depois o pedido";
 "apply.label" = "Uma frase para %@";
 "apply.left.few" = "Esta semana ainda tem %d pedidos";
 "apply.left.one" = "Esta semana ainda tem %d pedido";
@@ -125,12 +126,12 @@
 "demo.plan" = "Passeio no parque";
 "demo.reason.group" = "Foto de grupo, não é claro quem é.";
 "demo.reason.same" = "A forma do rosto, os olhos e a linha do cabelo coincidem.";
-"duration.hours" = "%d h";
-"duration.long.few" = "%d horas";
+"duration.hours" = "%d h";
+"duration.long.few" = "%d horas";
 "duration.long.ninety" = "Hora e meia";
-"duration.long.one" = "%d hora";
-"duration.long.other" = "%d horas";
-"duration.minutes" = "%d min";
+"duration.long.one" = "%d hora";
+"duration.long.other" = "%d horas";
+"duration.minutes" = "%d min";
 "duration.ninety" = "1h30";
 "edit.birth" = "Data de nascimento";
 "edit.birth.ask" = "%@ é a sua data de nascimento correta?";
@@ -326,10 +327,7 @@
 "plus.free.month" = "verifica luz e nitidez, 1 grátis por mês";
 "plus.headline" = "Saia mais vezes com o Plus";
 "plus.later" = "mais tarde";
-"plus.legend.free" = "grátis";
-"plus.legend.plus" = "com o Plus";
 "plus.locked" = "O Plus chega com os primeiros membros";
-"plus.locked.note" = "Até lá não há nada para comprar aqui e a app continua gratuita.";
 "plus.month" = "Um mês";
 "plus.perMonth" = "%@ por mês";
 "plus.planned" = "Preços previstos";
@@ -412,7 +410,7 @@
 "sample.chat" = "Exemplo, as mensagens não chegam a ninguém";
 "sample.meeting" = "Exemplo, por favor não vá";
 "sample.person.a11y" = "Pessoa de exemplo, inventada";
-"sample.person.note" = "%@ é um exemplo inventado. O seu pedido ainda não chega a ninguém.";
+"sample.plan" = "Exemplo: o seu pedido ainda não chega a ninguém";
 "sample.reply" = "Ótimo! Espero à entrada, com um cachecol vermelho.";
 "sample.replyButton" = "Ver uma resposta de exemplo";
 "sample.settings" = "Esta versão é uma pré-visualização com pessoas de exemplo. Planos, pedidos, mensagens e denúncias ainda não chegam a ninguém.";

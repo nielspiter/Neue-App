@@ -22,6 +22,7 @@
 "app.name" = "PlanDuo";
 "apply.count.a11y" = "%1$d van %2$d tekens";
 "apply.error" = "Schrijf één hele zin van hoogstens 200 tekens.";
+"apply.first" = "Eerst een zin, dan het verzoek";
 "apply.label" = "Eén zin aan %@";
 "apply.left.few" = "Deze week nog %d verzoeken vrij";
 "apply.left.one" = "Deze week nog %d verzoek vrij";
@@ -125,13 +126,13 @@
 "demo.plan" = "Wandeling in het park";
 "demo.reason.group" = "Groepsfoto, niet duidelijk wie bedoeld is.";
 "demo.reason.same" = "Gezichtsvorm, ogen en haarlijn komen overeen.";
-"duration.hours" = "%d uur";
-"duration.long.few" = "%d uur";
+"duration.hours" = "%d uur";
+"duration.long.few" = "%d uur";
 "duration.long.ninety" = "Anderhalf uur";
-"duration.long.one" = "%d uur";
-"duration.long.other" = "%d uur";
-"duration.minutes" = "%d min.";
-"duration.ninety" = "1,5 uur";
+"duration.long.one" = "%d uur";
+"duration.long.other" = "%d uur";
+"duration.minutes" = "%d min.";
+"duration.ninety" = "1,5 uur";
 "edit.birth" = "Geboortedatum";
 "edit.birth.ask" = "Is %@ je juiste geboortedatum?";
 "edit.birth.askNo" = "Datum wijzigen";
@@ -326,10 +327,7 @@
 "plus.free.month" = "kijkt naar licht en scherpte, 1 gratis per maand";
 "plus.headline" = "Vaker eropuit met Plus";
 "plus.later" = "komt later";
-"plus.legend.free" = "gratis";
-"plus.legend.plus" = "met Plus";
 "plus.locked" = "Plus komt met de eerste leden";
-"plus.locked.note" = "Tot dan valt hier niets te kopen en blijft de app gratis.";
 "plus.month" = "Eén maand";
 "plus.perMonth" = "%@ per maand";
 "plus.planned" = "Geplande prijzen";
@@ -412,7 +410,7 @@
 "sample.chat" = "Voorbeeld, berichten bereiken niemand";
 "sample.meeting" = "Voorbeeld, ga er niet heen";
 "sample.person.a11y" = "Voorbeeldpersoon, verzonnen";
-"sample.person.note" = "%@ is een verzonnen voorbeeld. Je verzoek bereikt nog niemand.";
+"sample.plan" = "Voorbeeld: je verzoek bereikt nog niemand";
 "sample.reply" = "Leuk! Ik wacht bij de ingang en draag een rode sjaal.";
 "sample.replyButton" = "Voorbeeldantwoord bekijken";
 "sample.settings" = "Deze versie is een preview met voorbeeldpersonen. Plannen, verzoeken, berichten en meldingen bereiken nog niemand.";

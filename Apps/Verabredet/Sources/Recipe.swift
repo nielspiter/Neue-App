@@ -161,7 +161,7 @@ enum Palette {
     /// Zarte Fläche in der Akzentfarbe (heute in der Tagesleiste, eigene Nachricht). Text darauf: `ink`.
     static let soft = dynamic(0xE2F4EE, 0x17352D)
     static let ink = dynamic(0x13201D, 0xF1F5F4)
-    /// Der dunkle Punkt der anderen Person in der Tagesleiste, „gratis“ auf der Plus-Seite.
+    /// Der dunkle Punkt der anderen Person in der Tagesleiste.
     static let ink2 = dynamic(0x2B3A3F, 0xC9D3D3)
     static let sub = dynamic(0x5C6A6D, 0xA0ADAE)
     static let hair = dynamic(0xE9EDEF, 0x273034)
@@ -170,6 +170,8 @@ enum Palette {
     static let card = dynamic(0xF5F7F9, 0x181E21)
     /// Der zweite Knopf hebt sich im Dunkeln etwas stärker ab als ein Feld.
     static let second = dynamic(0xF5F7F9, 0x20282C)
+    /// Schalter aus.
+    static let off = dynamic(0xDDE3E6, 0x3D484D)
     static let warn = dynamic(0xC2362B, 0xFF8A80)
     /// Kontur einer freien Wahlkapsel.
     static let line = dynamic(0xCBD4D7, 0x3D484D)

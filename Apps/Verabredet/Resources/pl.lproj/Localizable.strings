@@ -22,6 +22,7 @@
 "app.name" = "PlanDuo";
 "apply.count.a11y" = "%1$d z %2$d znaków";
 "apply.error" = "Napisz jedno pełne zdanie, najwyżej 200 znaków.";
+"apply.first" = "Najpierw zdanie, potem prośba";
 "apply.label" = "Jedno zdanie do: %@";
 "apply.left.few" = "W tym tygodniu zostały %d prośby";
 "apply.left.one" = "W tym tygodniu została %d prośba";
@@ -125,13 +126,13 @@
 "demo.plan" = "Spacer w parku";
 "demo.reason.group" = "Zdjęcie grupowe, nie wiadomo, o kogo chodzi.";
 "demo.reason.same" = "Kształt twarzy, oczy i linia włosów się zgadzają.";
-"duration.hours" = "%d godz.";
-"duration.long.few" = "%d godziny";
+"duration.hours" = "%d godz.";
+"duration.long.few" = "%d godziny";
 "duration.long.ninety" = "Półtorej godziny";
-"duration.long.one" = "%d godzina";
-"duration.long.other" = "%d godzin";
-"duration.minutes" = "%d min";
-"duration.ninety" = "1,5 godz.";
+"duration.long.one" = "%d godzina";
+"duration.long.other" = "%d godzin";
+"duration.minutes" = "%d min";
+"duration.ninety" = "1,5 godz.";
 "edit.birth" = "Data urodzenia";
 "edit.birth.ask" = "Czy %@ to Twoja prawidłowa data urodzenia?";
 "edit.birth.askNo" = "Zmień datę";
@@ -326,10 +327,7 @@
 "plus.free.month" = "ocenia światło i ostrość, 1 w miesiącu bezpłatnie";
 "plus.headline" = "Częściej wychodź z Plus";
 "plus.later" = "później";
-"plus.legend.free" = "bezpłatnie";
-"plus.legend.plus" = "z Plus";
 "plus.locked" = "Plus ruszy z pierwszymi użytkownikami";
-"plus.locked.note" = "Do tego czasu nie ma tu nic do kupienia, a aplikacja jest bezpłatna.";
 "plus.month" = "Miesiąc";
 "plus.perMonth" = "%@ miesięcznie";
 "plus.planned" = "Planowane ceny";
@@ -412,7 +410,7 @@
 "sample.chat" = "Przykład, wiadomości do nikogo nie docierają";
 "sample.meeting" = "Przykład, nie idź tam";
 "sample.person.a11y" = "Osoba przykładowa, zmyślona";
-"sample.person.note" = "%@ to zmyślony przykład. Twoja prośba do nikogo jeszcze nie dociera.";
+"sample.plan" = "Przykład: twoja prośba do nikogo jeszcze nie dociera";
 "sample.reply" = "Super! Czekam przy wejściu, w czerwonym szaliku.";
 "sample.replyButton" = "Zobacz przykładową odpowiedź";
 "sample.settings" = "Ta wersja to podgląd z osobami przykładowymi. Plany, prośby, wiadomości i skargi jeszcze do nikogo nie docierają.";

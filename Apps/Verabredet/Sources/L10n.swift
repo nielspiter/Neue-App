@@ -123,6 +123,11 @@ enum Dates {
 }
 
 extension Dates {
+    /// Tag und Monat bleiben in einer Zeile: geschütztes Leerzeichen zwischen Zahl und Wort („30. Januar“, „January 30“).
+    static func glued(_ text: String) -> String {
+        text.replacingOccurrences(of: "(?<=[0-9]|[0-9]\\.) (?=\\p{L})|(?<=\\p{L}|\\p{L}\\.) (?=[0-9])", with: "\u{00A0}", options: .regularExpression)
+    }
+
     /// „22.–29. Dez.“, je Sprache richtig geschrieben.
     static func range(from: Date, to: Date) -> String {
         let f = DateIntervalFormatter()
@@ -143,9 +148,9 @@ extension Date {
     /// „19“, ohne Punkt (Tagesleiste).
     var dayPlain: String { "\(Calendar.current.component(.day, from: self))" }
     /// „Samstag, 19. Dezember“
-    var longDay: String { Dates.formatter("EEEEdMMMM").string(from: self) }
+    var longDay: String { Dates.glued(Dates.formatter("EEEEdMMMM").string(from: self)) }
     /// „Sa., 19. Dez.“
-    var shortDay: String { Dates.formatter("EEEdMMM").string(from: self) }
+    var shortDay: String { Dates.glued(Dates.formatter("EEEdMMM").string(from: self)) }
     /// „Sa., 19. Dez., 15:00“
     var shortDayTime: String { "\(shortDay), \(timeText)" }
     /// „14.12.2026“
@@ -164,9 +169,9 @@ extension Date {
     /// „Januar“
     var monthLong: String { Dates.formatter("LLLL", fixed: true).string(from: self) }
     /// „30. Januar“
-    var dayAndMonth: String { Dates.formatter("dMMMM").string(from: self) }
+    var dayAndMonth: String { Dates.glued(Dates.formatter("dMMMM").string(from: self)) }
     /// „Samstag“
     var weekdayLong: String { Dates.formatter("EEEE").string(from: self) }
     /// „19. Dez.“
-    var dayMonth: String { Dates.formatter("dMMM").string(from: self) }
+    var dayMonth: String { Dates.glued(Dates.formatter("dMMM").string(from: self)) }
 }

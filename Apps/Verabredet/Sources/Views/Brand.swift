@@ -5,13 +5,15 @@ import PhotoCore
 /// Schrift: Inter (variabel, SIL Open Font License, `Resources/Fonts`) in sechs Stufen. Jede Stufe wächst mit der Textgröße des
 /// iPhones, aber nur bis zu ihrer Grenze, damit auch bei der größten Schrift ganze Wörter in die Zeile passen.
 enum TextRole {
-    case first, title, heading, body, button, chip, note, foot, mark, time, number, day
+    /// `lead`: was eine Person über sich schreibt, eine Spur größer als Fließtext.
+    case first, title, heading, lead, body, button, chip, note, foot, mark, time, number, day
 
     var size: CGFloat {
         switch self {
         case .first: return 34
         case .title: return 28
         case .heading: return 20
+        case .lead: return 19
         case .body, .button: return 17
         case .chip, .note: return 15
         case .foot: return 13
@@ -26,7 +28,7 @@ enum TextRole {
     var cap: CGFloat {
         switch self {
         case .first, .title: return 50
-        case .heading, .body: return 44
+        case .heading, .lead, .body: return 44
         case .button: return 38
         case .chip: return 40
         case .note: return 36
@@ -43,7 +45,7 @@ enum TextRole {
         case .first, .title, .heading, .button: return .semibold
         case .chip, .mark: return .medium
         case .time, .number: return .light
-        case .body, .note, .foot, .day: return .regular
+        case .lead, .body, .note, .foot, .day: return .regular
         }
     }
 
@@ -52,7 +54,7 @@ enum TextRole {
         switch self {
         case .first, .title: return -0.028
         case .heading: return -0.02
-        case .body, .button, .chip, .day: return -0.012
+        case .lead, .body, .button, .chip, .day: return -0.012
         case .time, .number: return -0.035
         case .note: return -0.005
         case .foot, .mark: return 0
@@ -62,7 +64,7 @@ enum TextRole {
     /// Zusätzlicher Abstand zwischen den Zeilen, als Anteil der Schriftgröße (Inter bringt 1,21 mit).
     var leading: CGFloat {
         switch self {
-        case .body, .note, .foot: return 0.16
+        case .lead, .body, .note, .foot: return 0.16
         case .heading, .chip, .mark: return 0.04
         default: return 0
         }
@@ -72,7 +74,7 @@ enum TextRole {
         switch self {
         case .first, .number, .time: return UIFontMetrics(forTextStyle: .largeTitle)
         case .title: return UIFontMetrics(forTextStyle: .title1)
-        case .heading, .day: return UIFontMetrics(forTextStyle: .title3)
+        case .heading, .lead, .day: return UIFontMetrics(forTextStyle: .title3)
         case .body, .button: return UIFontMetrics(forTextStyle: .body)
         case .chip, .note: return UIFontMetrics(forTextStyle: .subheadline)
         case .foot: return UIFontMetrics(forTextStyle: .footnote)
@@ -241,14 +243,12 @@ struct RoundSymbol: View {
     var active = false
     /// Gerade nicht benutzbar (Senden ohne Text).
     var muted = false
-    /// Ohne Fläche.
-    var plain = false
 
     var body: some View {
         Image(systemName: symbol).font(.system(size: 16, weight: .semibold))
             .foregroundStyle(active ? Palette.onAccent : muted ? Palette.sub : Palette.ink)
             .frame(width: 44, height: 44)
-            .background(active ? Palette.accent : plain ? Color.clear : Palette.card, in: Circle())
+            .background(active ? Palette.accent : Palette.card, in: Circle())
             .contentShape(Circle())
     }
 }
@@ -342,13 +342,11 @@ struct FootLine: View {
 
 /// Drei-Punkte-Knopf für selten Gebrauchtes (Melden, Zurückziehen). Gebaut wie `RoundButton`.
 struct MoreMenu<Items: View>: View {
-    /// In der Leiste einer geschobenen Seite: ohne eigene Fläche. Dort zeichnet iOS den Zurück-Pfeil und diesen Knopf gleich.
-    var inBar = false
     @ViewBuilder var items: Items
 
     var body: some View {
         Menu { items } label: {
-            RoundSymbol(symbol: "ellipsis", plain: inBar)
+            RoundSymbol(symbol: "ellipsis")
         }
         .accessibilityLabel(T("mine.more"))
         .accessibilityIdentifier("moreMenu")
@@ -357,8 +355,7 @@ struct MoreMenu<Items: View>: View {
 
 /// Jade-Knopf, zweiter Knopf (kühles Grau) und kleine Knöpfe. Volle Kapsel; bei mehreren Zeilen bleibt die Ecke 36.
 struct PillButtonStyle: ButtonStyle {
-    /// `ready`: der wichtigste Schritt, der noch auf eine Eingabe wartet. Hellgrün, nie grau wie abgeschaltet.
-    enum Look { case main, second, ready }
+    enum Look { case main, second }
     var look: Look = .main
     var height: CGFloat = 54
     @Environment(\.isEnabled) private var enabled
@@ -381,7 +378,6 @@ struct PillButtonStyle: ButtonStyle {
         switch look {
         case .main: return Palette.onAccent
         case .second: return Palette.ink
-        case .ready: return Palette.accent
         }
     }
 
@@ -389,7 +385,6 @@ struct PillButtonStyle: ButtonStyle {
         switch look {
         case .main: return Palette.accent
         case .second: return Palette.second
-        case .ready: return Palette.soft
         }
     }
 }
@@ -592,11 +587,42 @@ struct SwitchRow: View {
                     Txt(title, .body, inset: 140)
                 }
             }
-            .tint(Palette.accent)
+            .toggleStyle(DuoToggleStyle())
             .padding(.vertical, 8)
             .frame(minHeight: 50)
             Hair()
         }
+    }
+}
+
+/// Schalter mit festen Maßen (51 × 31): Der von iOS ist je nach Fassung breiter als sein Platz und ragt dann rechts über die
+/// Trennlinie. Die ganze Zeile schaltet; vorgelesen wird sie als gewöhnlicher Schalter.
+struct DuoToggleStyle: ToggleStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func makeBody(configuration: Configuration) -> some View {
+        Button {
+            Haptics.tick()
+            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.18)) { configuration.isOn.toggle() }
+        } label: {
+            HStack(spacing: 12) {
+                configuration.label.frame(maxWidth: .infinity, alignment: .leading)
+                track(configuration.isOn)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityRepresentation {
+            Toggle(isOn: configuration.$isOn) { configuration.label }.toggleStyle(.switch)
+        }
+    }
+
+    private func track(_ on: Bool) -> some View {
+        Capsule().fill(on ? Palette.accent : Palette.off)
+            .frame(width: 51, height: 31)
+            .overlay(alignment: on ? .trailing : .leading) {
+                Circle().fill(on ? Palette.onAccent : Color.white).padding(2).frame(width: 31, height: 31)
+            }
     }
 }
 
@@ -617,17 +643,67 @@ extension View {
         }
     }
 
-    /// Geschobene Seite: oben nur der Pfeil, der Titel steht im Inhalt.
-    func pushedPage() -> some View {
-        paperBackground()
-            .navigationTitle("")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbarRole(.editor)
-            .toolbarBackground(Palette.paper, for: .navigationBar)
+    /// Geschobene Seite: oben links der Pfeil, rechts höchstens ein Knopf, beide gebaut wie auf den Reitern. Der Titel steht im Inhalt.
+    func pushedPage() -> some View { pushedPage { EmptyView() } }
+
+    func pushedPage<Trailing: View>(@ViewBuilder trailing: () -> Trailing) -> some View {
+        modifier(PushedPage(trailing: trailing()))
     }
 
     func paywallCover(_ isPresented: Binding<Bool>) -> some View {
         modifier(PaywallCover(isPresented: isPresented))
+    }
+}
+
+/// Kopf einer geschobenen Seite statt der Systemleiste: So sind alle runden Knöpfe der App gleich. Zurückwischen bleibt.
+private struct PushedPage<Trailing: View>: ViewModifier {
+    @Environment(\.dismiss) private var dismiss
+    let trailing: Trailing
+
+    func body(content: Content) -> some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 12) {
+                RoundButton(symbol: "chevron.left", label: T("common.back")) { dismiss() }
+                    .accessibilityIdentifier("backButton")
+                Spacer(minLength: 0)
+                trailing
+            }
+            .frame(minHeight: 50)
+            .padding(.horizontal, Palette.margin)
+            .padding(.top, 6)
+            .padding(.bottom, 4)
+            content.frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .paperBackground()
+        .background { SwipeBack().accessibilityHidden(true) }
+        .navigationTitle("")
+        .toolbar(.hidden, for: .navigationBar)
+    }
+}
+
+/// Ohne Systemleiste schaltet iOS das Zurückwischen vom Rand ab. Hier wird es wieder eingeschaltet, nur auf geschobenen Seiten.
+private struct SwipeBack: UIViewControllerRepresentable {
+    func makeUIViewController(context: Context) -> Host { Host() }
+    func updateUIViewController(_ controller: Host, context: Context) {}
+
+    final class Host: UIViewController {
+        override func viewDidAppear(_ animated: Bool) {
+            super.viewDidAppear(animated)
+            guard let gesture = navigationController?.interactivePopGestureRecognizer else { return }
+            gesture.delegate = SwipeBackGate.shared
+            gesture.isEnabled = true
+        }
+    }
+}
+
+/// Lässt das Wischen nur zu, wenn es eine Seite zurück gibt: Auf der untersten Seite bliebe die App sonst hängen.
+@MainActor
+private final class SwipeBackGate: NSObject, UIGestureRecognizerDelegate {
+    static let shared = SwipeBackGate()
+
+    func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+        guard let navigation = gestureRecognizer.view?.next as? UINavigationController else { return false }
+        return navigation.viewControllers.count > 1 && navigation.transitionCoordinator == nil
     }
 }
 

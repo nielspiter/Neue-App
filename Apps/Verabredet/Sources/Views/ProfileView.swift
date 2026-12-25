@@ -2,7 +2,7 @@ import SwiftUI
 import PhotosUI
 import PhotoCore
 
-/// Ich: oben die zwei Kreise für die ersten zwei Fotos, darunter der Steckbrief klein, wie andere ihn sehen, dann offene Zeilen.
+/// Ich: oben die Fotos, darunter Name und Text wie an einem Plan, dann offene Zeilen.
 /// Name, Stadt, Absicht und Sätze ändert man auf einer Seite („Bearbeiten“). Sprache, Aussehen und Pause stehen in den Einstellungen.
 struct ProfileView: View {
     @Environment(CoreServices.self) private var core
@@ -39,13 +39,9 @@ struct ProfileView: View {
                     }
                     ProfilePhotos(pickerItems: $pickerItems, onFirst: movePhoto, onDelete: deletePhoto).padding(.top, 14)
                     missingHints
-                    Button { showPreview = true } label: { MiniProfile(profile: me, now: nav.now) }
-                        .buttonStyle(.plain)
-                        .accessibilityHint(T("me.preview"))
-                        .accessibilityIdentifier("profilePreview")
-                        .padding(.top, 22)
+                    MyText(profile: me).padding(.top, 22)
                     if let message { Txt(message, .note, Palette.warn, weight: .medium).padding(.top, 14) }
-                    rows.padding(.top, 12)
+                    rows.padding(.top, 16)
                 }
                 .padding(.horizontal, Palette.margin)
                 .padding(.bottom, 24)
@@ -108,6 +104,7 @@ struct ProfileView: View {
 
     private var rows: some View {
         VStack(alignment: .leading, spacing: 0) {
+            row(T("me.preview"), icon: "eye") { showPreview = true }.accessibilityIdentifier("profilePreview")
             verifyRow
             adviceRow
             if !plus {
@@ -334,29 +331,33 @@ private struct CheckFlow<Page: View>: ViewModifier {
     }
 }
 
-/// Die ersten zwei Fotos in den zwei Kreisen der App; leer sind sie gestrichelt und sagen, welches Foto dort gut steht. Weitere
-/// Fotos (bis sechs) stehen klein darunter. Ein Tipp auf ein Foto öffnet „Als erstes Foto“ und „Foto löschen“.
+/// Solange Fotos fehlen: die zwei großen Kreise der App, leer gestrichelt, mit dem Hinweis, welches Foto dort gut steht. Danach alle
+/// Fotos (bis sechs) gleich groß in Dreierreihen, am Ende gestrichelt der Platz für das nächste. Ein Tipp auf ein Foto öffnet „Als erstes Foto“ und „Foto löschen“.
 private struct ProfilePhotos: View {
     @Environment(ActiveDatingService.self) private var dating
     @Binding var pickerItems: [PhotosPickerItem]
     let onFirst: (String) -> Void
     let onDelete: (String) -> Void
     private let size: CGFloat = 148
+    private static let gap: CGFloat = 12
+    /// Drei gleiche Kreise füllen die Seitenbreite.
+    private var tile: CGFloat { ((Typo.screenWidth - 2 * Palette.margin - 2 * Self.gap) / 3).rounded(.down) }
 
     var body: some View {
         let files = dating.me.photoFiles
         VStack(spacing: 0) {
-            HStack(spacing: -24) {
-                slot(files, 0, label: T("me.photo.face")).zIndex(1)
-                slot(files, 1, label: T("me.photo.out"))
-            }
-            .frame(maxWidth: .infinity)
             if files.count >= MyProfile.minPhotos {
-                FlowLayout(spacing: 10) {
-                    ForEach(files.dropFirst(2), id: \.self) { file in photo(file, files: files, size: 64) }
-                    if files.count < MyProfile.maxPhotos { picker(files) { dashed(64) { plusSign } } }
+                LazyVGrid(columns: Array(repeating: GridItem(.fixed(tile), spacing: Self.gap), count: 3), alignment: .leading, spacing: Self.gap) {
+                    ForEach(files, id: \.self) { file in photo(file, files: files, size: tile) }
+                    if files.count < MyProfile.maxPhotos { picker(files) { dashed(tile) { plusSign } } }
                 }
-                .padding(.top, 14)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+                HStack(spacing: -24) {
+                    slot(files, 0, label: T("me.photo.face")).zIndex(1)
+                    slot(files, 1, label: T("me.photo.out"))
+                }
+                .frame(maxWidth: .infinity)
             }
             if dating.me.missingPhotos > 0 {
                 Txt(P("me.photos.missing", dating.me.missingPhotos), .heading)
@@ -430,6 +431,8 @@ private struct ProfilePhotos: View {
             }
             .frame(width: size, height: size)
             .clipShape(Circle())
+            // Feiner Rand: Auch ein Foto mit weißem Grund bleibt ein ganzer Kreis.
+            .overlay { Circle().strokeBorder(Palette.line, lineWidth: 1) }
             .overlay(alignment: .bottom) {
                 if advised { adviceMark.offset(y: 6) }
             }
@@ -619,38 +622,17 @@ struct ProfileEditView: View {
     }
 }
 
-/// Der eigene Steckbrief klein, wie er an einem Plan steht: links Sie, rechts der freie Platz, darunter die drei Sätze.
-private struct MiniProfile: View {
-    @Environment(\.dynamicTypeSize) private var typeSize
+/// Name und Text in derselben Folge wie bei jeder Person an einem Plan.
+private struct MyText: View {
     let profile: MyProfile
-    let now: Date
 
     var body: some View {
-        let big = typeSize.isAccessibilitySize
-        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(alignment: .center, spacing: 14))
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 8) {
-                Txt(T("me.preview"), .note, Palette.accent, weight: .semibold, inset: 100).frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Palette.sub)
-                    .accessibilityHidden(true)
-            }
-            layout {
-                DuoCircles(left: .me, right: .nobody, state: .free, size: big ? 88 : 56, spoken: false).padding(.leading, 3)
-                VStack(alignment: .leading, spacing: 2) {
-                    Txt(profile.displayName, .heading, inset: big ? 72 : 200)
-                    Txt(profile.about, .note, Palette.sub, inset: big ? 72 : 200)
-                    if let check = profile.verification, profile.isVerified(at: now) { VerifiedMark(date: check.checkedAt) }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            if !profile.paragraph.isEmpty { Txt(profile.paragraph, .body, inset: 72) }
+        VStack(alignment: .leading, spacing: 0) {
+            Txt(profile.displayName, .heading).accessibilityAddTraits(.isHeader)
+            if !profile.paragraph.isEmpty { Txt(profile.paragraph, .lead).padding(.top, 6) }
+            Txt(profile.about, .note, Palette.sub).padding(.top, 8)
         }
-        .multilineTextAlignment(.leading)
-        .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .overlay { RoundedRectangle(cornerRadius: Palette.cardRadius, style: .continuous).strokeBorder(Palette.line, lineWidth: 1) }
-        .contentShape(RoundedRectangle(cornerRadius: Palette.cardRadius, style: .continuous))
-        .accessibilityElement(children: .combine)
     }
 }
 
@@ -670,7 +652,7 @@ struct ProfilePreview: View {
                             .clipShape(RoundedRectangle(cornerRadius: Palette.pictureRadius, style: .continuous))
                             .accessibilityHidden(true)
                     } else {
-                        DuoCircles(left: .me, right: .nobody, state: .free, size: 128, spoken: false).padding(.leading, 5)
+                        DuoCircles(left: .me, right: .nobody, state: .free, size: 128, spoken: false)
                     }
                     Txt(profile.displayName, .title).padding(.top, 20).accessibilityAddTraits(.isHeader)
                     Txt(profile.about, .note, Palette.sub).padding(.top, 3)

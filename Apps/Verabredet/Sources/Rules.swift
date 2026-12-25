@@ -140,6 +140,9 @@ enum ApplicationText {
         return !c.isEmpty && c.count <= limit && !isOnlyStarter(c)
     }
 
+    /// Was auf dem Knopf steht: erst der Satz, dann die Anfrage.
+    static func buttonKey(_ text: String) -> String { isValid(text) ? "apply.send" : "apply.first" }
+
     /// Angebotene Satzanfänge. Ein Anfang allein ist noch kein Satz.
     static let starterKeys = ["apply.start1", "apply.start2", "apply.start3"]
 

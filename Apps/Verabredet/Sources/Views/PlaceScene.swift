@@ -28,11 +28,17 @@ struct PlaceScene: View {
     }
 }
 
-/// Ortsbild ohne Kreise (Plus).
+/// Ortsbild ohne Kreise (Plus), über die volle Seitenbreite. `height(share:)` zeigt so viel der Zeichnung, dass nichts Wichtiges
+/// (Fenster, Mond, Teller) angeschnitten ist.
 struct MoodPicture: View {
     let motif: PlaceMotif
     let light: DayLight
-    var height: CGFloat = 132
+    let height: CGFloat
+
+    /// Höhe, bei der dieser Anteil der Zeichnung zu sehen ist.
+    @MainActor static func height(share: CGFloat) -> CGFloat {
+        (Typo.screenWidth - 2 * Palette.margin) * PlaceScene.size.height / PlaceScene.size.width * share
+    }
 
     var body: some View {
         PlaceScene(motif: motif, light: light)
@@ -69,7 +75,7 @@ struct DuoPicture: View {
                     }
                 }
             }
-            .padding(.leading, 6)
+            // Linke Kante wie Titel und Text.
             .padding(.top, 6)
             .frame(maxWidth: .infinity, alignment: .leading)
         } else {

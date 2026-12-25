@@ -22,6 +22,7 @@
 "app.name" = "PlanDuo";
 "apply.count.a11y" = "%1$d di %2$d caratteri";
 "apply.error" = "Scrivi una frase completa di al massimo 200 caratteri.";
+"apply.first" = "Prima una frase, poi la richiesta";
 "apply.label" = "Una frase per %@";
 "apply.left.few" = "Ancora %d richieste questa settimana";
 "apply.left.one" = "Ancora %d richiesta questa settimana";
@@ -125,13 +126,13 @@
 "demo.plan" = "Passeggiata al parco";
 "demo.reason.group" = "Foto di gruppo, non è chiaro chi sia la persona.";
 "demo.reason.same" = "Forma del viso, occhi e attaccatura dei capelli coincidono.";
-"duration.hours" = "%d h";
-"duration.long.few" = "%d ore";
+"duration.hours" = "%d h";
+"duration.long.few" = "%d ore";
 "duration.long.ninety" = "Un’ora e mezza";
-"duration.long.one" = "%d ora";
-"duration.long.other" = "%d ore";
-"duration.minutes" = "%d min";
-"duration.ninety" = "1 h e ½";
+"duration.long.one" = "%d ora";
+"duration.long.other" = "%d ore";
+"duration.minutes" = "%d min";
+"duration.ninety" = "1 h e ½";
 "edit.birth" = "Data di nascita";
 "edit.birth.ask" = "%@ è la tua data di nascita corretta?";
 "edit.birth.askNo" = "Cambia data";
@@ -326,10 +327,7 @@
 "plus.free.month" = "controlla luce e nitidezza, 1 gratis al mese";
 "plus.headline" = "Esci più spesso con Plus";
 "plus.later" = "più avanti";
-"plus.legend.free" = "gratis";
-"plus.legend.plus" = "con Plus";
 "plus.locked" = "Plus arriva con i primi membri";
-"plus.locked.note" = "Fino ad allora qui non c’è nulla da comprare e l’app resta gratuita.";
 "plus.month" = "Un mese";
 "plus.perMonth" = "%@ al mese";
 "plus.planned" = "Prezzi previsti";
@@ -412,7 +410,7 @@
 "sample.chat" = "Esempio, i messaggi non arrivano a nessuno";
 "sample.meeting" = "Esempio, non andarci";
 "sample.person.a11y" = "Persona di esempio, inventata";
-"sample.person.note" = "%@ è un esempio inventato. La tua richiesta non arriva ancora a nessuno.";
+"sample.plan" = "Esempio: la tua richiesta non arriva ancora a nessuno";
 "sample.reply" = "Volentieri! Aspetto all’ingresso con una sciarpa rossa.";
 "sample.replyButton" = "Vedi una risposta di esempio";
 "sample.settings" = "Questa versione è un’anteprima con persone di esempio. Piani, richieste, messaggi e segnalazioni non arrivano ancora a nessuno.";

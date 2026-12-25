@@ -124,10 +124,13 @@ struct DayBar: View {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 4) {
                         ForEach(weeks.flatMap { $0 }.filter { !isPast($0) }, id: \.self) { day in
-                            cell(day).frame(minWidth: 92)
+                            cell(day).frame(minWidth: 104)
                         }
                     }
                 }
+                // Rollt bis an den Bildschirmrand, beginnt aber an derselben Kante wie Titel und Text.
+                .contentMargins(.horizontal, Palette.margin, for: .scrollContent)
+                .padding(.horizontal, -Palette.margin)
             } else if weeks.count > 1 {
                 ScrollView(.horizontal, showsIndicators: false) {
                     LazyHStack(spacing: 0) {
@@ -143,7 +146,7 @@ struct DayBar: View {
                 row(week)
             }
         }
-        .padding(.horizontal, -6)
+        .padding(.horizontal, typeSize.isAccessibilitySize ? 0 : -6)
         .padding(.top, 16)
     }
 
@@ -187,13 +190,17 @@ struct DayBar: View {
 
     private func dots(_ here: [DatePlan]) -> some View {
         let shown = DayStrip.shown(here.count)
-        return HStack(spacing: 2) {
-            if let state = DayStrip.lead(here.map { dating.state(of: $0, now: nav.now) }) { StateDots(state: state) }
+        // Bei sehr großer Schrift wachsen Kreise und „+1“ mit dem Tag darüber.
+        let large = typeSize.isAccessibilitySize
+        let points: CGFloat = large ? TextRole.mark.points(typeSize) : 11
+        let circle: CGFloat = large ? points * 0.9 : 13
+        return HStack(spacing: large ? 5 : 2) {
+            if let state = DayStrip.lead(here.map { dating.state(of: $0, now: nav.now) }) { StateDots(state: state, height: circle) }
             if shown.more > 0 {
-                Text(verbatim: "+\(shown.more)").font(Typo.inter(11, .semibold)).foregroundStyle(Palette.sub).fixedSize()
+                Text(verbatim: "+\(shown.more)").font(Typo.inter(points, .semibold)).foregroundStyle(Palette.sub).fixedSize()
             }
         }
-        .frame(height: 15)
+        .frame(height: large ? points * 1.25 : 15)
     }
 
     /// „Samstag, 30. Januar, 2 Pläne“
@@ -209,6 +216,7 @@ struct LeadPlan: View {
     @Environment(CoreServices.self) private var core
     @Environment(ActiveDatingService.self) private var dating
     @Environment(AppNav.self) private var nav
+    @Environment(\.dynamicTypeSize) private var typeSize
     let plan: DatePlan
 
     var body: some View {
@@ -243,7 +251,7 @@ struct LeadPlan: View {
             VStack(spacing: 8) {
                 Pill(T("week.join"), height: 48) { nav.open(planID: plan.id, writing: true) }
                     .accessibilityIdentifier("joinButton")
-                FootLine(text: left == 0 ? T("apply.none") : P("week.left", left), centered: true)
+                FootLine(text: left == 0 ? T("apply.none") : P("week.left", left), centered: !typeSize.isAccessibilitySize)
             }
         case .applied:
             Pill(T("week.seeRequest"), .second, height: 48) { nav.open(planID: plan.id) }
@@ -290,7 +298,6 @@ private struct NothingFits: View {
         VStack(alignment: .leading, spacing: 0) {
             if !besideAgreed {
                 DuoCircles(left: .me, right: .nobody, state: .free, size: 104, spoken: false)
-                    .padding(.leading, 5)
                     .padding(.bottom, 26)
             }
             Txt(T(besideAgreed ? "filter.empty.other" : "filter.empty.title"), besideAgreed ? .heading : .title)
