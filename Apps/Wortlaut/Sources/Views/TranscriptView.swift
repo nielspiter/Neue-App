@@ -1591,11 +1591,18 @@ private struct HeadStrip: View {
     /// Zwischen Streifen und Lupe; mit Unterbrechungen ist dort Platz für ihre Worte. Gleich hoch, solange dieses Gespräch offen ist.
     private var gap: CGFloat { cuts.isEmpty ? 16 : 36 }
 
+    /// Jede Stimme hat oben dieselbe Farbe wie in der Lupe darunter; drei Reihen teilen sich die Höhe von zweien.
+    private var overviewLane: CGFloat {
+        let lane = ConversationBand.smallLane
+        guard BandRows(band, lane: lane).voices.count > 2 else { return lane }
+        return (2 * lane - BandRows.gap) / 3
+    }
+
     /// Oben bleibt nur voll gefärbt, was die Lupe darunter zeigt.
     private func magnified(_ time: Double, in range: ClosedRange<Double>) -> some View {
         let shown = band.spans.filter { $0.end > range.lowerBound && $0.start < range.upperBound }
         return VStack(spacing: 0) {
-            ConversationBand(band: band.meAndOthers, hits: shown.map { ($0.start + $0.end) / 2 }, lane: ConversationBand.smallLane)
+            ConversationBand(band: band, hits: shown.map { ($0.start + $0.end) / 2 }, lane: overviewLane)
             ZStack(alignment: .bottom) {
                 LensEdges(band: band, range: range)
                 if !cuts.isEmpty { CutLabels(band: band.excerpt(range), labels: labels(in: range)) }
@@ -1663,8 +1670,13 @@ private struct LensEdges: View {
     }
 
     private static func add(from x: CGFloat, to edge: CGFloat, turn: CGFloat, path: inout Path) {
+        // Fast am Rand, etwa ganz am Anfang: ein gerader Strich, kein schräger Rest.
+        guard abs(edge - x) > 7 else {
+            path.move(to: CGPoint(x: edge, y: 3))
+            path.addLine(to: CGPoint(x: edge, y: 11))
+            return
+        }
         path.move(to: CGPoint(x: x, y: 3))
-        guard abs(edge - x) > 7 else { path.addLine(to: CGPoint(x: edge, y: 11)); return }
         path.addLine(to: CGPoint(x: x, y: 4))
         path.addQuadCurve(to: CGPoint(x: x + 3 * turn, y: 7), control: CGPoint(x: x, y: 7))
         path.addLine(to: CGPoint(x: edge - 3 * turn, y: 7))
