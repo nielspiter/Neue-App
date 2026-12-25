@@ -78,6 +78,35 @@ final class StepLogicTests: XCTestCase {
         XCTAssertEqual(lines.map(\.month), [9, 10, 12])
     }
 
+    @MainActor
+    func testSharesShowMissedMonths() throws {
+        let analysis = try demo()
+        let tasks = CareCalendar.tasks(profile: profile(DemoYear.answers), problems: Set(analysis.problems.map(\.kind)), southern: false)
+        let marks = Set(DemoYear.done.compactMap { item in
+            tasks.first { $0.id == item.id }.map { CareCalendar.markKey($0, year: 2027, month: item.month) }
+        })
+        let shares = YearShares.make(tasks: tasks, marks: marks, year: 2027)
+        XCTAssertEqual(shares.count, 12)
+        XCTAssertEqual(shares[0], 0, "Winterruhe nicht abgehakt")
+        XCTAssertEqual(shares[1], 1)
+        XCTAssertEqual(shares[3], 0.75, accuracy: 0.001, "Nachsäen im Frühjahr blieb offen")
+        XCTAssertEqual(shares[6], 1)
+        XCTAssertTrue(YearShares.hasMissed(shares, before: 9))
+        XCTAssertFalse(YearShares.hasMissed(shares, before: 1))
+        XCTAssertEqual(YearShares.make(tasks: [], marks: [], year: 2027), Array(repeating: 1, count: 12), "Ohne Schritte ist nichts offen")
+    }
+
+    func testHomeNamesFirstStepOfFinding() throws {
+        let analysis = try demo()
+        let sunny = profile(["sun": "sunny"])
+        let step = try XCTUnwrap(MainStep.make(analysis: analysis, profile: sunny, month: 9, southern: false))
+        let words = StepWords.make(step.task, advice: Advice.make(analysis, step: step, profile: sunny))
+        XCTAssertEqual(words, StepWords(title: "advice.rake", after: ["advice.overseed.shade"]))
+        XCTAssertEqual(StepWords.make(overseed, advice: nil), StepWords(title: "care.overseed.now", after: []))
+        let plain = Advice(lines: [.step(shade: false)], note: nil)
+        XCTAssertEqual(StepWords.make(overseed, advice: plain), StepWords(title: "care.overseed.now", after: []))
+    }
+
     func testAgendaWithoutWorkIsFullyMown() {
         let agenda = MonthAgenda.make(month: 7, year: 2027, tasks: [overseed], marks: [], preferred: nil)
         XCTAssertNil(agenda.now)

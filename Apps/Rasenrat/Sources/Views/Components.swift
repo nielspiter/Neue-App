@@ -215,6 +215,17 @@ struct WidePhoto: View {
     }
 }
 
+/// Das mitgelieferte Rasenfoto, quadratisch, mit Schild „Beispiel“.
+struct ExamplePhoto: View {
+    var body: some View {
+        Color.clear
+            .frame(width: 96, height: 96)
+            .overlay { if let moss = DemoPhoto.moss { Image(uiImage: moss).resizable().scaledToFill() } }
+            .overlay(alignment: .bottomLeading) { ExampleTag() }
+            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+    }
+}
+
 /// Zwischenüberschrift auf einer Seite.
 struct SectionTitle: View {
     let text: String

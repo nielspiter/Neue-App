@@ -245,7 +245,8 @@ enum DemoYear {
         let year = Heute.year
         add(demo, spot: T("demo.spot"), photo: "demo-scan", date: day(year, 9, 9), mode: .lawn, to: context)
         for (index, sample) in [(photo: "demo-klee", month: 8, day: 21), (photo: "demo-loewenzahn", month: 9, day: 4)].enumerated()
-        where demo.weeds.indices.contains(index) {
+        // Ohne echtes Foto kein Beispiel: `demo-klee.jpg` fehlt noch (APP.md, „Fotos vor dem Store“).
+        where demo.weeds.indices.contains(index) && DemoPhoto.data(sample.photo) != nil {
             var analysis = demo
             analysis.view = "weed"
             analysis.headline = demo.weeds[index].name

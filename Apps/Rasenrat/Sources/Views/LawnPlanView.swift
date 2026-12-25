@@ -9,6 +9,7 @@ struct LawnPlanView: View {
 
     private var profile: LawnProfile { LawnProfile(answers: answers) }
     private var tasks: [CareTask] { CareCalendar.tasks(profile: profile, problems: [], southern: Hemisphere.isSouthern()) }
+    private var agenda: MonthAgenda { MonthAgenda.make(month: Heute.month, year: Heute.year, tasks: tasks, marks: [], preferred: nil) }
     private var isLarge: Bool { typeSize.isAccessibilitySize }
 
     var body: some View {
@@ -27,7 +28,8 @@ struct LawnPlanView: View {
                     .font(.body).foregroundStyle(Rasen.mute)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 2)
-                YearField(current: Heute.month, progress: 0.42, height: isLarge ? 130 : 190, wide: 72, deck: isLarge ? 48 : 58)
+                YearField(current: Heute.month, progress: CGFloat(agenda.progress), shares: YearShares.make(tasks: tasks, marks: [], year: Heute.year),
+                          height: isLarge ? 130 : 190, wide: 72, deck: isLarge ? 48 : 58)
                     .accessibilityHidden(true)
                     .padding(.top, 14)
                 if isLarge { button.padding(.top, 16) }

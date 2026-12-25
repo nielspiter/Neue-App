@@ -84,8 +84,8 @@ struct CheckResultView: View {
                 photo
                 VStack(alignment: .leading, spacing: 0) {
                     if isDemo && !DemoPhoto.isSeeded { DemoPill().padding(.bottom, 10) }
-                    FindingBody(analysis: analysis, isWeed: isWeed, help: help, checkID: saved?.id)
-                    if typeSize.isAccessibilitySize { mainButton(help).padding(.top, 20) }
+                    FindingBody(analysis: analysis, isWeed: isWeed, help: help, checkID: saved?.id,
+                                action: typeSize.isAccessibilitySize ? AnyView(mainButton(help)) : nil)
                     more.padding(.top, 24)
                 }
                 .padding(.horizontal, Rasen.margin)
@@ -258,10 +258,13 @@ struct FindingBody: View {
     let help: HelpNow?
     /// Gespeicherter Befund; öffnet die Seite mit allen Einzelheiten.
     let checkID: UUID?
+    /// Größte Schrift: der Hauptknopf gleich unter der Überschrift.
+    var action: AnyView?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             TitleText(analysis.headline)
+            if let action { action.padding(.top, 16) }
             if analysis.photoQuality != "good" {
                 Text(T("result.limitedPhoto")).font(.subheadline).foregroundStyle(Rasen.mute).padding(.top, 6)
             }

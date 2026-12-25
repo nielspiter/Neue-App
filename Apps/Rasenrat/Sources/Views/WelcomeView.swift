@@ -87,11 +87,7 @@ struct WelcomeView: View {
     private var example: some View {
         let layout = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(spacing: 16))
         return layout {
-            Color.clear
-                .frame(width: 96, height: 96)
-                .overlay { if let moss = DemoPhoto.moss { Image(uiImage: moss).resizable().scaledToFill() } }
-                .overlay(alignment: .bottomLeading) { ExampleTag() }
-                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+            ExamplePhoto()
             VStack(alignment: .leading, spacing: 0) {
                 Text(T("welcome.example.title")).font(.body.weight(.semibold)).foregroundStyle(Rasen.ink)
                 Text(T("welcome.example.text", Calculator.format(.seedRepair, total: 200))).font(.body).foregroundStyle(Rasen.mute)

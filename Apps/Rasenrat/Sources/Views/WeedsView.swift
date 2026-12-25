@@ -38,6 +38,13 @@ struct WeedsView: View {
                         .buttonStyle(.plain)
                         .padding(.top, find.id == finds.first?.id ? 14 : 28)
                 }
+                if finds.isEmpty, let sample = WeedFind.example {
+                    WeedTile(find: sample, tasks: tasks, isExample: true)
+                        .accessibilityElement(children: .contain)
+                        .accessibilityLabel(T("example"))
+                        .padding(.top, 18)
+                    Text(T("weeds.legend")).font(.footnote).foregroundStyle(Rasen.mute).padding(.top, 8)
+                }
                 principles.padding(.top, 34)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -74,10 +81,12 @@ struct WeedsView: View {
 private struct WeedTile: View {
     let find: WeedFind
     let tasks: [CareTask]
+    /// Mitgeliefertes Beispiel auf der leeren Seite.
+    var isExample = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            WidePhoto(data: find.photo)
+            WidePhoto(data: find.photo, showsExample: isExample || DemoPhoto.isSeeded)
             Text(find.weed.name).font(.title2.weight(.semibold)).tracking(-0.3).foregroundStyle(Rasen.ink).padding(.top, 10)
             if let first = find.weed.solutions.first {
                 Text(first.step).font(.body).foregroundStyle(Rasen.ink).multilineTextAlignment(.leading)
@@ -163,6 +172,12 @@ struct WeedFind: Identifiable {
     var count: Int
     var lastSeen: Date
     var photo: Data?
+
+    /// Beispiel für die leere Seite: der Löwenzahn aus dem Beispiel-Befund.
+    @MainActor static var example: WeedFind? {
+        guard let photo = DemoPhoto.data("demo-loewenzahn"), let weed = ScreenshotSupport.demo()?.weeds.last else { return nil }
+        return WeedFind(weed: weed, count: 1, lastSeen: Heute.now, photo: photo)
+    }
 
     /// Neueste Beschreibung je Name, gezählt über alle Prüfungen (Prüfungen neueste zuerst).
     static func collect(_ checks: [LawnCheck]) -> [WeedFind] {

@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 import PhotoCore
 
@@ -36,6 +37,41 @@ struct MonthAgenda: Equatable {
         let total = done.count + later.count + (now == nil ? 0 : 1)
         guard total > 0, now != nil else { return 1 }
         return 0.25 + 0.6 * Double(done.count) / Double(total)
+    }
+}
+
+/// Wie viel von jeder Monatsbahn gemäht ist: der Anteil der abgehakten Schritte. Ohne Schritte ist nichts offen.
+enum YearShares {
+    static func make(tasks: [CareTask], marks: Set<String>, year: Int) -> [CGFloat] {
+        (1...12).map { month -> CGFloat in
+            let current = CareCalendar.tasks(in: month, of: tasks)
+            guard !current.isEmpty else { return 1 }
+            let done = current.filter { CareCalendar.isDone($0, marks: marks, year: year, month: month) }.count
+            return CGFloat(done) / CGFloat(current.count)
+        }
+    }
+
+    /// Ein vergangener Monat hat noch offene Schritte.
+    static func hasMissed(_ shares: [CGFloat], before month: Int) -> Bool { shares.prefix(max(month - 1, 0)).contains { $0 < 1 } }
+}
+
+/// Worte für den jetzigen Schritt auf der Startseite. Gibt es einen Befund dazu, steht dessen erster Schritt oben („Moos ausrechen“).
+struct StepWords: Equatable {
+    /// Text-Schlüssel.
+    let title: String
+    /// Was danach zum selben Rat gehört (Text-Schlüssel).
+    let after: [String]
+
+    static func make(_ task: CareTask, advice: Advice?) -> StepWords {
+        guard let advice else { return StepWords(title: task.nowKey, after: []) }
+        let keys = advice.lines.map { line -> String in
+            switch line {
+            case .prepare(let key): return key
+            case .step(let shade): return shade ? "advice.overseed.shade" : task.titleKey
+            }
+        }
+        guard let first = keys.first, first != task.titleKey else { return StepWords(title: task.nowKey, after: []) }
+        return StepWords(title: first, after: Array(keys.dropFirst()))
     }
 }
 

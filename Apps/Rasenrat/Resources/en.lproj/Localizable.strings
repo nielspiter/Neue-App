@@ -285,9 +285,7 @@
 "consent.note" = "Sent along with the photo: your description, the use, sun and climate of your lawn, month and hemisphere, the country and language of your iPhone. No location and no spot name. We store none of it.";
 "plan.per.grams" = "%d g per m²";
 "plan.per.water" = "%d l per m² a week";
-"plan.line.spot" = "%1$@: %2$d m², %3$@";
 "plan.line.lawn" = "%1$d m², %2$@";
-"home.done" = "done on %@";
 "home.later" = "Next: %@";
 "home.markDone" = "Done";
 "home.month.allDone" = "Everything is done for this month.";
@@ -329,7 +327,6 @@
 "calendar.all" = "All twelve months";
 "calendar.pause" = "Nothing to do";
 "diary.log" = "Log work";
-"diary.last" = "Last: %@";
 "diary.none" = "Nothing logged yet";
 "weeds.legend" = "Green is the best time, the dot is today.";
 "weeds.best" = "Best time: %@";
@@ -338,7 +335,6 @@
 "profile.area.ask" = "How many square metres?";
 "profile.area.more" = "Larger area";
 "profile.area.less" = "Smaller area";
-"paywall.example.title" = "Moss and bare soil by the fence";
 "paywall.example.text" = "Probably too little light. Rake out the moss, then sow %@ of shade grass.";
 "paywall.free" = "Calendar, amounts and follow-up photos stay free.";
 "paywall.year" = "Yearly";
@@ -376,3 +372,7 @@
 "care.nematodes.now" = "Apply nematodes now";
 "care.shade_cut.now" = "Let in light now";
 "demo.file" = "DemoLawnEN";
+"calendar.legend" = "Mown is done. Grey is past and not ticked off.";
+"home.then" = "Then: %@";
+"home.markAll" = "All done";
+"home.onArea" = "on %d m²";

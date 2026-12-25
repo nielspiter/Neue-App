@@ -165,17 +165,47 @@ struct SpotDetailView: View {
 /// Tagebuch: abgehakte Schritte und eigene Einträge, neueste zuerst.
 struct DiaryView: View {
     @Environment(\.modelContext) private var context
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Query private var marks: [CareMark]
     @Query(sort: \DiaryEntry.date, order: .reverse) private var entries: [DiaryEntry]
     @State private var adding = false
 
     var body: some View {
         let items = DiaryItem.merge(marks: marks, entries: entries)
+        Group {
+            if items.isEmpty { empty } else { list(items) }
+        }
+        .rasenSubpage(T("home.diary"))
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Button { adding = true } label: { Image(systemName: "plus") }.accessibilityLabel(T("diary.log"))
+            }
+        }
+        .sheet(isPresented: $adding) { DiaryEntrySheet() }
+    }
+
+    /// Noch nichts gemacht: Der Rasen steht hoch.
+    @ViewBuilder private var empty: some View {
+        let button = Button { adding = true } label: { Label(T("diary.log"), systemImage: "plus") }.buttonStyle(PillStyle())
+        let content = ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                StripView(height: 128, progress: 0, showsMower: false).padding(.horizontal, -Rasen.margin)
+                TitleText(T("diary.none")).padding(.top, 14)
+                Text(T("diary.empty")).font(.body).foregroundStyle(Rasen.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 8)
+                if typeSize.isAccessibilitySize { button.padding(.top, 20) }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, Rasen.margin)
+            .padding(.bottom, 24)
+        }
+        if typeSize.isAccessibilitySize { content } else { content.bottomBar { button } }
+    }
+
+    private func list(_ items: [DiaryItem]) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                if items.isEmpty {
-                    Text(T("diary.empty")).font(.body).foregroundStyle(Rasen.mute).fixedSize(horizontal: false, vertical: true)
-                }
                 ForEach(items) { item in
                     if item.id != items.first?.id { Hairline() }
                     row(item)
@@ -185,13 +215,6 @@ struct DiaryView: View {
             .padding(.horizontal, Rasen.margin)
             .padding(.vertical, 12)
         }
-        .rasenSubpage(T("home.diary"))
-        .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                Button { adding = true } label: { Image(systemName: "plus") }.accessibilityLabel(T("diary.log"))
-            }
-        }
-        .sheet(isPresented: $adding) { DiaryEntrySheet() }
     }
 
     private func row(_ item: DiaryItem) -> some View {

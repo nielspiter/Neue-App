@@ -89,6 +89,9 @@ struct RasenPaywall: View {
         .task {
             await core.purchases.loadProducts()
             promise = await Reminders.promise()
+            #if DEBUG
+            if UserDefaults.standard.bool(forKey: "shotMonthly") { selectedID = offers.last?.id }
+            #endif
         }
         .onChange(of: core.purchases.hasAccess) { _, active in
             if active { onClose() }
@@ -106,8 +109,9 @@ struct RasenPaywall: View {
             closeButton
         }
         .padding(.top, 4)
-        example.padding(.top, 14)
-        plans.padding(.top, 14)
+        AheadField(count: monthsAhead, month: Heute.month).padding(.top, 12)
+        example.padding(.top, 12)
+        plans.padding(.top, 10)
         buyButton.padding(.top, 14)
         finePrint.padding(.top, 10)
         freeNote.padding(.top, 10)
@@ -121,19 +125,23 @@ struct RasenPaywall: View {
         .padding(.top, 8)
     }
 
-    /// Größte Schrift: Preise und Knopf zuerst, das Beispiel darunter.
+    /// Größte Schrift: ein Satz Nutzen, der gewählte Preis und der Knopf im ersten Bild; Auswahl und Beispiel darunter.
     @ViewBuilder
     private var largePage: some View {
-        HStack {
+        HStack(alignment: .top, spacing: 12) {
+            TitleText(T("paywall.headline"), size: 22)
             Spacer(minLength: 0)
             closeButton
         }
-        plans.padding(.top, 4)
-        buyButton.padding(.top, 16)
-        TitleText(T("paywall.headline"), size: 24).padding(.top, 24)
+        if let offer = selected {
+            TitleText(offer.priceText, size: 22).accessibilityRemoveTraits(.isHeader).padding(.top, 14)
+        }
+        buyButton.padding(.top, 14)
         finePrint.padding(.top, 14)
+        plans.padding(.top, 20)
         freeNote.padding(.top, 14)
-        example.padding(.top, 20)
+        AheadField(count: monthsAhead, month: Heute.month).padding(.top, 20)
+        example.padding(.top, 14)
         VStack(alignment: .leading, spacing: 0) {
             restoreLink
             termsLink
@@ -142,6 +150,9 @@ struct RasenPaywall: View {
         .padding(.top, 12)
     }
 
+    /// So viele Monate deckt der gewählte Zeitraum ab.
+    private var monthsAhead: Int { selected?.isYearly == false ? 1 : 12 }
+
     private var closeButton: some View {
         RoundButton(symbol: "xmark", label: T("common.close"), action: onClose)
             .accessibilityIdentifier("paywall.close")
@@ -149,14 +160,18 @@ struct RasenPaywall: View {
 
     /// Ein Befund, wie ihn jede Prüfung bringt; Foto und Zahlen sind als Beispiel gekennzeichnet.
     private var example: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            WidePhoto(data: DemoPhoto.data("demo-scan"), height: 128, showsExample: true).padding(.bottom, 10)
-            Text(T("paywall.example.title")).font(.body.weight(.semibold)).foregroundStyle(Rasen.ink)
-            Text(T("paywall.example.text", Calculator.format(.seedRepair, total: 200))).font(.subheadline).foregroundStyle(Rasen.mute)
+        let layout = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(spacing: 16))
+        let text = T("paywall.example.text", Calculator.format(.seedRepair, total: 200))
+        return layout {
+            ExamplePhoto()
+            VStack(alignment: .leading, spacing: 0) {
+                Text(T("welcome.example.title")).font(.body.weight(.semibold)).foregroundStyle(Rasen.ink)
+                Text(text).font(.subheadline).foregroundStyle(Rasen.mute)
+            }
         }
         .fixedSize(horizontal: false, vertical: true)
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(T("example")): \(T("paywall.example.title")). \(T("paywall.example.text", Calculator.format(.seedRepair, total: 200)))")
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(T("example")): \(T("welcome.example.title")). \(text)")
     }
 
     /// Was ohne Abo gratis bleibt.

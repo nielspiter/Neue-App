@@ -285,9 +285,7 @@
 "consent.note" = "Mit dem Foto gehen mit: deine Beschreibung, Nutzung, Sonne und Klima deines Rasens, Monat und Halbkugel, Land und Sprache deines iPhones. Kein Standort und kein Name der Stelle. Wir speichern davon nichts.";
 "plan.per.grams" = "%d g je m²";
 "plan.per.water" = "%d l je m² pro Woche";
-"plan.line.spot" = "%1$@: %2$d m², %3$@";
 "plan.line.lawn" = "%1$d m², %2$@";
-"home.done" = "gemacht am %@";
 "home.later" = "Danach %@";
 "home.markDone" = "Erledigt";
 "home.month.allDone" = "Für diesen Monat ist alles gemacht.";
@@ -329,7 +327,6 @@
 "calendar.all" = "Alle zwölf Monate";
 "calendar.pause" = "Keine Arbeit";
 "diary.log" = "Arbeit eintragen";
-"diary.last" = "Zuletzt: %@";
 "diary.none" = "Noch nichts eingetragen";
 "weeds.legend" = "Grün ist die beste Zeit, der Punkt ist heute.";
 "weeds.best" = "Beste Zeit: %@";
@@ -338,7 +335,6 @@
 "profile.area.ask" = "Wie viele Quadratmeter?";
 "profile.area.more" = "Mehr Fläche";
 "profile.area.less" = "Weniger Fläche";
-"paywall.example.title" = "Moos und kahle Erde am Zaun";
 "paywall.example.text" = "Wohl zu wenig Licht. Moos ausrechen, dann %@ Schattenrasen nachsäen.";
 "paywall.free" = "Kalender, Mengen und Nachfotos bleiben gratis.";
 "paywall.year" = "Jährlich";
@@ -376,3 +372,7 @@
 "care.nematodes.now" = "Jetzt Nematoden ausbringen";
 "care.shade_cut.now" = "Jetzt Licht schaffen";
 "demo.file" = "DemoLawn";
+"calendar.legend" = "Gemäht ist gemacht. Grau ist vorbei und nicht abgehakt.";
+"home.then" = "Dann %@";
+"home.markAll" = "Alles erledigt";
+"home.onArea" = "auf %d m²";

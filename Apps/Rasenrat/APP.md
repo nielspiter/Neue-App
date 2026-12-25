@@ -23,7 +23,7 @@ benutzen wollen oder dürfen.
   dem Foto, dazu grob der betroffene Anteil („etwa ein Viertel“). Bewusst keine Rasen-Note (Bauvorgabe, A7).
 - **Ursachen mit Probe:** je Problem bis zu drei Ursachen (wahrscheinlich / möglich / eher nicht), jeweils „woran erkannt“
   und „so prüfst du es“ (z. B. Sode anheben, Spatenprobe, Bodentest). Dazu „Am Foto nicht zu klären“.
-- **Hauptschritt:** Startseite, Ergebnis und Schritt-Seite nennen Aufgabe, Zeitfenster und Menge, gerechnet auf dem iPhone. Nachsäen gilt für die geprüfte Stelle (10 m² angenommen, einstellbar) oder den ganzen Rasen; bei zu wenig Licht heißt der Rat Schattenrasen, vorher Sonnenstunden zählen.
+- **Hauptschritt:** Die Startseite nennt den ersten Schritt des Befunds („Moos ausrechen“, dann Schattenrasen); „Alles erledigt“ hakt den Kalender-Schritt ab. Startseite, Ergebnis und Schritt-Seite nennen Aufgabe, Zeitfenster und Menge, gerechnet auf dem iPhone. Nachsäen gilt für die geprüfte Stelle (10 m² angenommen, einstellbar) oder den ganzen Rasen; bei zu wenig Licht heißt der Rat Schattenrasen, vorher Sonnenstunden zählen.
 - **Stellen-Verlauf:** Fotos einer Stelle zuordnen („Am Zaun“), Vorher und Jetzt nebeneinander, Merkmal-Verlauf.
   Nachkontrollen einer gespeicherten Stelle zählen nicht als Gratis-Auswertung und gehen auch, wenn diese verbraucht sind.
 - **Unkraut-Bestimmung** mit Zeigerwert und Lösungen in fester Reihenfolge: natürlich → von Hand → Pflege.
@@ -80,6 +80,7 @@ erfolgt und der Vermittler keine Fotos protokolliert. Bis dahin gilt A17 als „
 - Dünger und Kalk weiter ohne geprüfte Quelle; so steht es auch in der App.
 
 ## Fotos vor dem Store
+- **Fehlt: Weißklee.** Die Zeichnung ist entfernt, bis dahin gibt es kein Klee-Beispiel. Das Foto als `Resources/DemoPhotos/demo-klee.jpg` ablegen, dann erscheint es von selbst: kurzer Rasen von schräg oben aus etwa 40 cm, quer, mindestens 1500 px, Tageslicht ohne harten Schatten, in der Mitte ein Kleepolster mit dreiteiligen Blättern und hellem Bogen, drei bis fünf weiße Blüten, ringsum erkennbare Grashalme; Herkunft in `BILDNACHWEISE.md`.
 - Eigene Handyfotos statt der Beispiele: Moos und kahle Erde am Zaun, dieselbe Stelle sechs Wochen nach dem Nachsäen, blühender Weißklee, Löwenzahn als Rosette mit gelber Blüte.
 - Der Mäher ist ein Handmäher; für Mähroboter-Besitzer fehlt eine eigene Zeichnung.
 

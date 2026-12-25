@@ -100,13 +100,14 @@ struct LawnHomeView: View {
         let book = book
         return ScrollView {
             VStack(alignment: .leading, spacing: 24) {
-                StripView(height: 112, progress: book.agenda.now == nil ? nil : 0.44)
-                    .padding(.horizontal, -Rasen.margin)
-                VStack(alignment: .leading, spacing: 24) {
-                    Text(MonthName.long(book.month)).font(.title2).foregroundStyle(Rasen.mute)
-                        .lineLimit(1).minimumScaleFactor(0.6)
+                VStack(alignment: .leading, spacing: 12) {
+                    StripView(height: 88, progress: book.agenda.now == nil ? nil : 0.44)
+                        .padding(.horizontal, -Rasen.margin)
                     if let task = book.agenda.now { nowBlock(task, book) } else { restBlock(book) }
                 }
+                Text(MonthName.long(book.month)).font(.title2).foregroundStyle(Rasen.mute)
+                    .lineLimit(1).minimumScaleFactor(0.6)
+                    .accessibilityAddTraits(.isHeader)
                 ForEach(book.agenda.later) { task in
                     Hairline()
                     laterBlock(task, book)
@@ -127,48 +128,28 @@ struct LawnHomeView: View {
         NavigationLink(value: Route.step(task.id, month: book.month, year: book.year)) {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 Image(systemName: "checkmark").font(.body.weight(.semibold)).foregroundStyle(Rasen.halm).accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(T(task.titleKey)).font(.body.weight(.semibold)).foregroundStyle(Rasen.ink)
-                    if let date = book.doneDate(task) {
-                        Text(T("home.done", date.formatted(.dateTime.day().month(.abbreviated)))).font(.subheadline).foregroundStyle(Rasen.mute)
-                    }
-                }
+                Text(T(task.titleKey)).font(.body.weight(.semibold)).foregroundStyle(Rasen.ink)
                 Spacer(minLength: 0)
             }
             .multilineTextAlignment(.leading)
+            .frame(minHeight: 44)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityValue(T("home.markDone"))
+        .padding(.vertical, -11)
     }
 
     private func nowBlock(_ task: CareTask, _ book: LawnBook) -> some View {
-        let plan = book.plan(task, wholeLawn: seedsWholeLawn)
+        // Gilt die Menge für den ganzen Rasen, passt der Rat zur geprüften Stelle nicht.
+        let followsFinding = !seedsWholeLawn || book.seedSpot.isEmpty || !StepPlan.allowsSpot(task)
+        let words = StepWords.make(task, advice: followsFinding ? book.advice(for: task) : nil)
         return VStack(alignment: .leading, spacing: 16) {
             NavigationLink(value: Route.step(task.id, month: book.month, year: book.year)) {
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack(alignment: .center, spacing: 6) {
-                        Text(T(task.nowKey)).font(.title2.weight(.semibold)).tracking(-0.3).foregroundStyle(Rasen.ink)
-                            .minimumScaleFactor(0.6)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Spacer(minLength: 0)
-                        Chevron()
-                    }
-                    if let plan {
-                        let parts = plan.parts
-                        BigNumber(parts.value, parts.unit)
-                        Text(planLine(plan)).font(.subheadline).foregroundStyle(Rasen.mute)
-                            .fixedSize(horizontal: false, vertical: true)
-                    } else {
-                        Text(Sentences.split(T(task.detailKey)).first ?? "").font(.subheadline).foregroundStyle(Rasen.mute)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .padding(.top, 4)
-                    }
-                }
-                .multilineTextAlignment(.leading)
-                .contentShape(Rectangle())
+                nowText(task, words, book.plan(task, wholeLawn: seedsWholeLawn))
             }
             .buttonStyle(.plain)
-            Button { complete(task, book) } label: { Text(T("home.markDone")) }
+            Button { complete(task, book) } label: { Text(T(words.after.isEmpty ? "home.markDone" : "home.markAll")) }
                 .buttonStyle(PillStyle(kind: .soft, height: 48))
                 .accessibilityLabel(T("step.markDone", T(task.titleKey)))
             if typeSize.isAccessibilitySize { scanButton }
@@ -176,11 +157,47 @@ struct LawnHomeView: View {
         }
     }
 
-    /// „Am Zaun: 10 m², 20 g je m²“ oder „150 m², 25 g je m²“.
+    private func nowText(_ task: CareTask, _ words: StepWords, _ plan: StepPlan?) -> some View {
+        // Größte Schrift: Die Menge steht im Satz, damit beide Knöpfe ins erste Bild passen.
+        let inline = typeSize.isAccessibilitySize && !words.after.isEmpty
+        return VStack(alignment: .leading, spacing: 2) {
+            HStack(alignment: .center, spacing: 6) {
+                Text(T(words.title)).font(.title2.weight(.semibold)).tracking(-0.3).foregroundStyle(Rasen.ink)
+                    .minimumScaleFactor(0.6)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                Chevron()
+            }
+            if !words.after.isEmpty {
+                Text(thenLine(words, amount: inline ? plan?.text : nil)).font(.subheadline).foregroundStyle(Rasen.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if let plan, !inline {
+                let parts = plan.parts
+                BigNumber(parts.value, parts.unit)
+                Text(planLine(plan)).font(.subheadline).foregroundStyle(Rasen.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else if plan == nil, words.after.isEmpty {
+                Text(Sentences.split(T(task.detailKey)).first ?? "").font(.subheadline).foregroundStyle(Rasen.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 4)
+            }
+        }
+        .multilineTextAlignment(.leading)
+        .contentShape(Rectangle())
+    }
+
+    /// „Dann Schattenrasen nachsäen“, bei größter Schrift mit Menge.
+    private func thenLine(_ words: StepWords, amount: String?) -> String {
+        let line = T("home.then", words.after.map { T($0) }.joined(separator: ", "))
+        guard let amount else { return line }
+        return line + ": " + amount.replacingOccurrences(of: " ", with: "\u{00A0}")
+    }
+
+    /// „auf 10 m²“. Beim Wässern gehört die Woche dazu.
     private func planLine(_ plan: StepPlan) -> String {
-        let per = T(plan.material.isWater ? "plan.per.water" : "plan.per.grams", Int(plan.perSquareMeter))
-        if let spot = plan.spot { return T("plan.line.spot", spot, Int(plan.area), per) }
-        return T("plan.line.lawn", Int(plan.area), per)
+        guard plan.material.isWater else { return T("home.onArea", Int(plan.area)) }
+        return T("plan.line.lawn", Int(plan.area), T("plan.per.water", Int(plan.perSquareMeter)))
     }
 
     /// Nichts (mehr) zu tun.
@@ -225,9 +242,7 @@ struct LawnHomeView: View {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(T("home.later", T(task.titleKey))).font(.body.weight(.semibold)).foregroundStyle(Rasen.ink)
-                    ForEach(laterLines(task, book), id: \.self) { line in
-                        Text(line).font(.subheadline).foregroundStyle(Rasen.mute)
-                    }
+                    if let line = laterLine(task, book) { Text(line).font(.subheadline).foregroundStyle(Rasen.mute) }
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
@@ -239,13 +254,11 @@ struct LawnHomeView: View {
         .buttonStyle(.plain)
     }
 
-    private func laterLines(_ task: CareTask, _ book: LawnBook) -> [String] {
-        var lines: [String] = []
-        if let plan = book.plan(task, wholeLawn: seedsWholeLawn) {
-            lines.append(T(plan.material.isWater ? "amount.week" : "home.amountFor", plan.text, Int(plan.area)))
-        }
-        if let end = CareCalendar.windowEnd(task, month: book.month), end != book.month { lines.append(T("home.until", MonthName.long(end))) }
-        return lines
+    /// Wie lange noch Zeit ist; sonst die Menge.
+    private func laterLine(_ task: CareTask, _ book: LawnBook) -> String? {
+        if let end = CareCalendar.windowEnd(task, month: book.month), end != book.month { return T("home.until", MonthName.long(end)) }
+        guard let plan = book.plan(task, wholeLawn: seedsWholeLawn) else { return nil }
+        return T(plan.material.isWater ? "amount.week" : "home.amountFor", plan.text, Int(plan.area))
     }
 
     private func complete(_ task: CareTask, _ book: LawnBook) {
@@ -267,6 +280,8 @@ struct LawnBook {
     let profile: LawnProfile
     let tasks: [CareTask]
     let markKeys: Set<String>
+    /// Schritt aus dem letzten Befund.
+    let step: MainStep?
     /// Letztes Rasenfoto (kein Unkraut).
     let latest: LawnCheck?
 
@@ -281,16 +296,26 @@ struct LawnBook {
         let problems = Set(latest?.analysis?.problems.map(\.kind) ?? [])
         tasks = CareCalendar.tasks(profile: profile, problems: problems, southern: Hemisphere.isSouthern())
         markKeys = Set(marks.map(\.key))
+        if let analysis = latest?.analysis {
+            step = MainStep.make(analysis: analysis, profile: profile, month: month, southern: Hemisphere.isSouthern())
+        } else {
+            step = nil
+        }
     }
 
     var agenda: MonthAgenda { agenda(month) }
 
     func agenda(_ wanted: Int) -> MonthAgenda {
-        var preferred: String?
-        if wanted == month, let analysis = latest?.analysis {
-            preferred = MainStep.make(analysis: analysis, profile: profile, month: month, southern: Hemisphere.isSouthern())?.task.id
-        }
-        return MonthAgenda.make(month: wanted, year: year, tasks: tasks, marks: markKeys, preferred: preferred)
+        MonthAgenda.make(month: wanted, year: year, tasks: tasks, marks: markKeys, preferred: wanted == month ? step?.task.id : nil)
+    }
+
+    /// Gemähter Anteil je Monatsbahn dieses Jahres.
+    var shares: [CGFloat] { YearShares.make(tasks: tasks, marks: markKeys, year: year) }
+
+    /// Rat aus dem letzten Befund, wenn er jetzt gilt und zu diesem Schritt gehört.
+    func advice(for task: CareTask) -> Advice? {
+        guard let step, step.monthsAway == 0, step.task.id == task.id, let analysis = latest?.analysis else { return nil }
+        return Advice.make(analysis, step: step, profile: profile)
     }
 
     /// Die Stelle, für die nachgesät wird; leer = ganzer Rasen.
@@ -305,12 +330,6 @@ struct LawnBook {
     }
 
     var doneCount: Int { tasks.filter { CareCalendar.isDone($0, marks: markKeys, year: year, month: month) }.count }
-
-    /// Wann ein Schritt in diesem Monat abgehakt wurde.
-    func doneDate(_ task: CareTask) -> Date? {
-        let key = CareCalendar.markKey(task, year: year, month: month)
-        return marks.first { $0.key == key }?.date
-    }
 }
 
 /// Haken setzen und wieder wegnehmen.

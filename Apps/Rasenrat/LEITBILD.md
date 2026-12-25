@@ -1,7 +1,7 @@
 # Leitbild Rasenrat
 
-**Leitidee: Dein Rasenjahr, Bahn für Bahn.** Ein Monat ist eine Bahn Rasen. Gemäht heißt gemacht oder vorbei, hohes Gras heißt noch
-dran, der Mäher steht beim jetzigen Schritt. Das Gras ist kein Schmuck: Es zeigt immer den echten Stand aus Kalender und Haken.
+**Leitidee: Dein Rasenjahr, Bahn für Bahn.** Ein Monat ist eine Bahn Rasen. Gemäht heißt gemacht, hohes grünes Gras heißt noch dran,
+hohes graues Gras heißt vorbei und nicht abgehakt. Der Mäher steht beim jetzigen Schritt. Auf der Bezahlseite ist jede Bahn ein Monat, den das gewählte Abo abdeckt. Das Gras ist kein Schmuck: Es zeigt immer den echten Stand aus Kalender und Haken.
 
 **Rang auf jeder Seite:** eine Überschrift (34 pt, halbfett), eine große dünne Zahl mit kleiner Einheit, ein schwarzer Knopf.
 Alles andere ist Text, feine Linie oder heller Pillenknopf.

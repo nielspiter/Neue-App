@@ -4,6 +4,7 @@ light
 # Leere Seiten zuerst; -seedDemo ersetzt danach alles durch die Beispiele.
 00-leer-rasen -shotStage 2 -seedEmpty YES -shotDate 2027-09-11
 00b-leer-kalender -shotStage 2 -seedEmpty YES -startTab calendar -shotDate 2027-09-11
+00e-leer-tagebuch -shotStage 2 -seedEmpty YES -startTab calendar -shotDiary YES -shotDate 2027-09-11
 00c-leer-unkraut -shotStage 2 -seedEmpty YES -startTab weeds -shotDate 2027-09-11
 00d-monat-pause -shotStage 2 -seedEmpty YES -shotDate 2027-08-11
 01-einstieg -shotStage 0 -shotDate 2027-09-11
@@ -16,7 +17,9 @@ light
 04b-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES -shotDate 2027-09-11
 04c-stelle -shotStage 2 -seedDemo YES -shotSpot YES -shotDate 2027-09-11
 05-kalender -shotStage 2 -seedDemo YES -startTab calendar -shotDate 2027-09-11
+05c-monat-vorbei -shotStage 2 -seedDemo YES -startTab calendar -shotMonth 4 -shotDate 2027-09-11
 05b-rechner -shotStage 2 -seedDemo YES -startTab calendar -shotCalc YES -shotDate 2027-09-11
+06b-bezahlseite-monatlich -shotStage 2 -seedDemo YES -showPaywall YES -shotMonthly YES -shotDate 2027-09-11
 06-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -shotDate 2027-09-11
 07-rasen-groesste-schrift -shotStage 2 -seedDemo YES -shotDate 2027-09-11 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 07c-ergebnis-groesste-schrift -shotStage 2 -seedDemo YES -shotScan YES -shotDate 2027-09-11 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL

@@ -32,23 +32,33 @@ struct CareCalendarView: View {
         }
         .sheet(isPresented: $addingEntry) { DiaryEntrySheet() }
         .onAppear {
-            // Nur für Bildschirmfotos in der CI (`-shotCalc YES`).
-            if UserDefaults.standard.bool(forKey: "shotCalc"), calculatorMaterial == nil { calculatorMaterial = .fertilizer }
+            // Nur für Bildschirmfotos (`-shotCalc YES`, `-shotDiary YES`, `-shotMonth 4`).
+            let defaults = UserDefaults.standard
+            if path.isEmpty, defaults.bool(forKey: "shotDiary") { path = [.diary] }
+            if path.isEmpty, (1...12).contains(defaults.integer(forKey: "shotMonth")) {
+                path = [.month(defaults.integer(forKey: "shotMonth"), year: Heute.year)]
+            }
+            if defaults.bool(forKey: "shotCalc"), calculatorMaterial == nil { calculatorMaterial = .fertilizer }
         }
     }
 
     private func page(_ book: LawnBook) -> some View {
-        ScrollView {
+        let shares = book.shares
+        return ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 header(book)
-                YearField(current: book.month, progress: CGFloat(book.agenda.progress), height: isLarge ? 150 : 212,
+                YearField(current: book.month, progress: CGFloat(book.agenda.progress), shares: shares, height: isLarge ? 150 : 212,
                           wide: 72, deck: isLarge ? 48 : 58,
                           onMonth: { path.append(.month($0, year: book.year)) },
                           label: { laneLabel($0, book) })
                     .padding(.top, 12)
+                if YearShares.hasMissed(shares, before: book.month) {
+                    Text(T("calendar.legend")).font(.footnote).foregroundStyle(Rasen.mute)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 2)
+                }
                 if isLarge { addButton.padding(.top, 16) }
                 months(book).padding(.top, 8)
-                lastWork.padding(.top, 20)
                 links.padding(.top, 20)
                 calculator.padding(.top, 30)
                 ReminderToggle(tasks: book.tasks).padding(.top, 22)
@@ -78,8 +88,10 @@ struct CareCalendarView: View {
 
     /// „Oktober: Herbstdünger, Laub entfernen“.
     private func laneLabel(_ month: Int, _ book: LawnBook) -> String {
-        let titles = CareCalendar.tasks(in: month, of: book.tasks).map { T($0.titleKey) }
-        return "\(MonthName.long(month)): " + (titles.isEmpty ? T("calendar.pause") : titles.joined(separator: ", "))
+        let tasks = CareCalendar.tasks(in: month, of: book.tasks)
+        guard !tasks.isEmpty else { return "\(MonthName.long(month)): \(T("calendar.pause"))" }
+        let done = tasks.filter { CareCalendar.isDone($0, marks: book.markKeys, year: book.year, month: month) }.count
+        return "\(MonthName.long(month)): \(tasks.map { T($0.titleKey) }.joined(separator: ", ")). \(T("calendar.year.d", done, tasks.count))"
     }
 
     private func months(_ book: LawnBook) -> some View {
@@ -98,33 +110,13 @@ struct CareCalendarView: View {
             .accessibilityIdentifier("calendar.log")
     }
 
-    /// Der letzte Eintrag im Tagebuch.
-    private var lastWork: some View {
-        let last = DiaryItem.merge(marks: marks, entries: entries).first
-        return NavigationLink(value: Route.diary) {
-            HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 0) {
-                    if let last {
-                        Text(T("diary.last", last.title)).font(.body.weight(.semibold)).foregroundStyle(Rasen.ink)
-                        Text(last.date.formatted(.dateTime.day().month(.wide))).font(.subheadline).foregroundStyle(Rasen.mute)
-                    } else {
-                        Text(T("home.diary")).font(.body.weight(.semibold)).foregroundStyle(Rasen.ink)
-                        Text(T("diary.none")).font(.subheadline).foregroundStyle(Rasen.mute)
-                    }
-                }
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 0)
-                Chevron()
-            }
-            .frame(minHeight: 50)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-    }
+    /// Der letzte Eintrag im Tagebuch, leer ohne Einträge.
+    private var lastWork: String { DiaryItem.merge(marks: marks, entries: entries).first?.title ?? "" }
 
     private var links: some View {
         VStack(spacing: 0) {
+            Hairline()
+            NavigationLink(value: Route.diary) { LinkRow(title: T("home.diary"), value: lastWork) }.buttonStyle(.plain)
             Hairline()
             NavigationLink(value: Route.year) { LinkRow(title: T("calendar.all")) }.buttonStyle(.plain)
             if !checks.isEmpty {
@@ -200,7 +192,7 @@ struct MonthView: View {
         let tasks = CareCalendar.tasks(in: month, of: book.tasks)
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                StripView(height: 96, progress: progress(tasks, book)).padding(.horizontal, -Rasen.margin)
+                StripView(height: 96, progress: progress(tasks, book), rest: isPast ? .faded : .tall, showsMower: isNow).padding(.horizontal, -Rasen.margin)
                 TitleText(MonthName.long(month)).padding(.top, 14)
                 if tasks.isEmpty {
                     Text(T("calendar.rest")).font(.body).foregroundStyle(Rasen.mute).padding(.top, 6)
@@ -227,8 +219,13 @@ struct MonthView: View {
     /// `nil` = nichts mehr offen, die Bahn ist ganz gemäht.
     private func progress(_ tasks: [CareTask], _ book: LawnBook) -> CGFloat? {
         let done = tasks.filter { isDone($0, book) }.count
-        return done == tasks.count ? nil : 0.25 + 0.5 * CGFloat(done) / CGFloat(tasks.count)
+        guard done < tasks.count else { return nil }
+        let share = CGFloat(done) / CGFloat(tasks.count)
+        return isNow ? 0.25 + 0.5 * share : share
     }
+
+    private var isNow: Bool { year == Heute.year && month == Heute.month }
+    private var isPast: Bool { (year, month) < (Heute.year, Heute.month) }
 
     private func row(_ task: CareTask, _ book: LawnBook) -> some View {
         let done = isDone(task, book)
