@@ -39,23 +39,18 @@ struct VideoReportView: View {
                 case .done(let output): report(output)
                 }
             }
-            .screenBackground()
-            .navigationTitle("")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(action: close) { Image(systemName: "xmark") }
-                        .tint(Brand.ink)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .safeAreaInset(edge: .top, spacing: 0) {
+                PageBar(title: exercise.title) {
+                    Button(action: close) { HeadIcon("xmark") }
                         .accessibilityLabel(T("common.close"))
+                } trailing: {
+                    EmptyView()
                 }
-                ToolbarItem(placement: .principal) {
-                    Text(exercise.title)
-                        .font(Brand.font(.headline, weight: .medium))
-                        .foregroundStyle(Brand.ink)
-                        .lineLimit(1)
-                        .accessibilityAddTraits(.isHeader)
-                }
+                .background(Brand.page, ignoresSafeAreaEdges: .top)
             }
+            .screenBackground()
+            .toolbar(.hidden, for: .navigationBar)
         }
         .task {
             if let preset {

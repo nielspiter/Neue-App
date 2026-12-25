@@ -811,7 +811,7 @@
 "finish.optional" = "facultatif";
 "focus.after" = "Ensuite %@";
 "focus.next" = "Continuer avec %@";
-"lifts.all" = "Les %d";
+"lifts.all" = "Tout voir";
 "lifts.less" = "Moins";
 "lifts.clear" = "Effacer la recherche";
 "lifts.everything" = "Tous les exercices";

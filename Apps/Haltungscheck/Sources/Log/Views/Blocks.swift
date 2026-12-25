@@ -249,13 +249,11 @@ struct FootedPage<Content: View, Foot: View>: View {
 }
 
 extension View {
-    /// Unterseite: nur der Pfeil zurück in der Leiste, der Titel steht groß im Inhalt.
-    func subpage() -> some View {
-        self
-            .screenBackground()
-            .navigationTitle("")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbarRole(.editor)
+    /// Unterseite: nur der Pfeil zurück in der Leiste, der Titel steht groß im Inhalt. Dieselben runden Knöpfe wie im Training.
+    func subpage() -> some View { subpage { EmptyView() } }
+
+    func subpage<Trailing: View>(@ViewBuilder trailing: @escaping () -> Trailing) -> some View {
+        modifier(SubpageBar(trailing: trailing))
     }
 
     /// Reiter: keine Leiste, der Titel steht im Inhalt; beim Rollen läuft nichts unter die Uhr.
@@ -264,5 +262,53 @@ extension View {
             .screenBackground()
             .toolbar(.hidden, for: .navigationBar)
             .statusBarGuard()
+    }
+}
+
+/// Kopf einer Unterseite: `PageBar` mit Pfeil zurück; eine Haarlinie erscheint, sobald Inhalt darunter rollt.
+private struct SubpageBar<Trailing: View>: ViewModifier {
+    @Environment(\.dismiss) private var dismiss
+    @ViewBuilder let trailing: () -> Trailing
+
+    func body(content: Content) -> some View {
+        content
+            .safeAreaInset(edge: .top, spacing: 0) {
+                PageBar {
+                    Button { dismiss() } label: { HeadIcon("chevron.left") }
+                        .accessibilityLabel(T("common.back"))
+                } trailing: {
+                    trailing()
+                }
+                .background(Brand.page, ignoresSafeAreaEdges: .top)
+            }
+            .background(SwipeBack())
+            .screenBackground()
+            .toolbar(.hidden, for: .navigationBar)
+    }
+}
+
+/// Ohne Systemleiste schaltet iOS das Zurückwischen vom Rand ab. Hier wird es wieder eingeschaltet.
+private struct SwipeBack: UIViewControllerRepresentable {
+    func makeUIViewController(context: Context) -> Host { Host() }
+    func updateUIViewController(_ controller: Host, context: Context) {}
+
+    final class Host: UIViewController {
+        override func viewDidAppear(_ animated: Bool) {
+            super.viewDidAppear(animated)
+            guard let gesture = navigationController?.interactivePopGestureRecognizer else { return }
+            gesture.delegate = SwipeBackGate.shared
+            gesture.isEnabled = true
+        }
+    }
+}
+
+/// Lässt das Wischen nur zu, wenn es eine Seite zurück gibt: Auf der untersten Seite bliebe die App sonst hängen.
+@MainActor
+private final class SwipeBackGate: NSObject, UIGestureRecognizerDelegate {
+    static let shared = SwipeBackGate()
+
+    func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+        guard let navigation = gestureRecognizer.view?.next as? UINavigationController else { return false }
+        return navigation.viewControllers.count > 1 && navigation.transitionCoordinator == nil
     }
 }

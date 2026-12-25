@@ -244,7 +244,8 @@ struct RootView: View {
     /// `-shotLift overheadpress`: Training beginnt mit dieser Übung (Foto mit langem Namen bei größter Schrift).
     private func shotItems(_ items: [RoutineItem]) -> [RoutineItem] {
         guard let first = UserDefaults.standard.string(forKey: "shotLift") else { return items }
-        return [RoutineItem(liftID: first, sets: 3, reps: 8)] + items.filter { $0.liftID != first }
+        let planned = StarterPlan.all.flatMap(\.items).first { $0.liftID == first }
+        return [planned ?? RoutineItem(liftID: first, sets: 3, reps: 8)] + items.filter { $0.liftID != first }
     }
 
     /// Hakt für Bildschirmfotos die ersten `count` Sätze ab (Gewicht vom letzten Mal, Ziel-Wiederholungen).

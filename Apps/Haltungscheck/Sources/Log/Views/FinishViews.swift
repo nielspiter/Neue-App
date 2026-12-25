@@ -17,20 +17,29 @@ struct FinishWorkoutSheet: View {
     @State private var feeling = 0
 
     var body: some View {
-        NavigationStack {
+        VStack(spacing: 0) {
+            PageBar {
+                Button { dismiss() } label: { HeadIcon("chevron.left") }
+                    .accessibilityLabel(T("common.back"))
+            } trailing: {
+                EmptyView()
+            }
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
+                    if let current = session.current {
+                        numbers(current)
+                            .padding(.horizontal, 20)
+                            .padding(.top, 10)
+                            .padding(.bottom, 32)
+                    }
                     PageTitle(T("finish.feeling"))
                         .padding(.horizontal, 20)
                     FeelingPicker(feeling: $feeling)
                         .padding(.top, 20)
                     fields
                         .padding(.horizontal, 20)
-                        .padding(.top, 16)
+                        .padding(.top, 24)
                     if let current = session.current {
-                        numbers(current)
-                            .padding(.horizontal, 20)
-                            .padding(.top, 24)
                         hints(current)
                             .padding(.horizontal, 20)
                             .padding(.top, 14)
@@ -44,23 +53,16 @@ struct FinishWorkoutSheet: View {
                 .padding(.bottom, 24)
             }
             .scrollDismissesKeyboard(.interactively)
-            .screenBackground()
-            .navigationTitle("")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button { dismiss() } label: { Image(systemName: "chevron.left") }
-                        .tint(Brand.ink)
-                        .accessibilityLabel(T("common.back"))
-                }
-            }
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 if !typeSize.isAccessibilitySize { saveButton.thumbPanel() }
             }
-            .onAppear {
-                if title.isEmpty { title = session.current?.title ?? "" }
-                if feeling == 0 { feeling = startFeeling }
-            }
+        }
+        .screenBackground()
+        .onChange(of: session.current?.title, initial: true) { _, name in
+            if title.isEmpty { title = name ?? "" }
+        }
+        .onAppear {
+            if feeling == 0 { feeling = startFeeling }
         }
     }
 
@@ -147,8 +149,8 @@ struct FinishWorkoutSheet: View {
     }
 }
 
-/// „Wie schwer war es?“ als fünf gleich große Felder mit ihrem Wort, links sehr leicht, rechts sehr schwer. Bei großer Schrift
-/// stehen sie untereinander, damit kein Wort zerbricht.
+/// „Wie schwer war es?“ als fünf gleich große Felder: Je schwerer, desto mehr liegt auf der Stange, darunter das Wort. Bei großer
+/// Schrift stehen sie untereinander, damit kein Wort zerbricht.
 struct FeelingPicker: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Binding var feeling: Int
@@ -159,7 +161,11 @@ struct FeelingPicker: View {
                 VStack(spacing: 10) {
                     ForEach(Feeling.scale, id: \.self) { value in
                         button(value) {
-                            word(value, style: .body)
+                            HStack(spacing: 12) {
+                                word(value, style: .body)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                load(value)
+                            }
                                 .padding(.horizontal, 24)
                                 .padding(.vertical, 8)
                                 .frame(maxWidth: .infinity, minHeight: 58, alignment: .leading)
@@ -171,13 +177,17 @@ struct FeelingPicker: View {
                 HStack(spacing: 6) {
                     ForEach(Feeling.scale, id: \.self) { value in
                         button(value) {
-                            word(value, style: .subheadline)
-                                .multilineTextAlignment(.center)
-                                .lineLimit(2)
-                                .minimumScaleFactor(0.7)
+                            VStack(spacing: 8) {
+                                load(value)
+                                word(value, style: .subheadline)
+                                    .multilineTextAlignment(.center)
+                                    .lineLimit(2)
+                                    .minimumScaleFactor(0.7)
+                                    .frame(height: 38)
+                            }
                                 .padding(.horizontal, 4)
                                 .frame(maxWidth: .infinity)
-                                .frame(height: 72)
+                                .frame(height: 142)
                                 .choiceSurface(feeling == value, radius: 18)
                         }
                     }
@@ -185,6 +195,14 @@ struct FeelingPicker: View {
             }
         }
         .padding(.horizontal, 20)
+    }
+
+    /// Nur ein Sinnbild ohne Zahlen, kein Gewicht aus dem Training.
+    private func load(_ value: Int) -> some View {
+        let kg: [Int: Double] = [5: 30, 4: 60, 3: 70, 2: 110, 1: 150]
+        return LiftImage(lift: LiftLibrary.lift("squat"), kg: kg[value], place: .feeling)
+            .frame(width: LoadPlace.feeling.size.width, height: LoadPlace.feeling.size.height)
+            .accessibilityHidden(true)
     }
 
     private func word(_ value: Int, style: Font.TextStyle) -> some View {

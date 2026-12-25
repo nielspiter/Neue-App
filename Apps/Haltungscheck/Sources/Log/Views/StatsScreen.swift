@@ -200,12 +200,15 @@ struct WeekBar: View {
     let gain: Double
     let tallest: CGFloat
     let corner: CGFloat
+    /// Diese Woche in Tinte, frühere heller.
+    var isNow = true
 
     var body: some View {
         let tall = share > 0 ? max(share * tallest, 8) : 0
         ZStack(alignment: .top) {
-            Brand.ink
-            Brand.accent.frame(height: tall * CGFloat(gain))
+            isNow ? Brand.ink : Brand.oldArc
+            // Mindestens 5 hoch, sonst ist ein kleines Plus nicht zu sehen; die Zahl steht darüber.
+            Brand.accent.frame(height: gain > 0 ? max(tall * CGFloat(gain), 5) : 0)
         }
         .frame(height: tall)
         .clipShape(RoundedRectangle(cornerRadius: corner, style: .continuous))
@@ -238,14 +241,15 @@ struct WeekBars: View {
                     VStack(spacing: 6) {
                         if hasNumbers, value > 0 {
                             Text(value.whole)
-                                .font(Brand.fixed(17, medium: true))
-                                .foregroundStyle(Brand.ink)
+                                .font(Brand.fixed(17, medium: index == values.count - 1))
+                                .foregroundStyle(index == values.count - 1 ? Brand.ink : Brand.muted)
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.55)
                         }
                         WeekBar(share: CGFloat(value / top), gain: index == values.count - 1 ? Self.gain(values) : 0,
-                                tallest: Self.tallest, corner: hasNumbers ? 10 : 2)
-                            .frame(maxWidth: 58)
+                                tallest: Self.tallest, corner: hasNumbers ? 10 : 2,
+                                isNow: index == values.count - 1)
+                            .frame(maxWidth: 46)
                     }
                     .frame(maxWidth: .infinity)
                 }

@@ -811,7 +811,7 @@
 "finish.optional" = "opcjonalnie";
 "focus.after" = "Potem: %@";
 "focus.next" = "Dalej: %@";
-"lifts.all" = "Wszystkie (%d)";
+"lifts.all" = "Pokaż wszystkie";
 "lifts.less" = "Mniej";
 "lifts.clear" = "Wyczyść wyszukiwanie";
 "lifts.everything" = "Wszystkie ćwiczenia";

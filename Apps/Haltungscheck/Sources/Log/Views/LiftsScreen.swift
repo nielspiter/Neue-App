@@ -30,13 +30,9 @@ struct LiftsListScreen: View {
             .padding(.bottom, 24)
         }
         .scrollDismissesKeyboard(.immediately)
-        .subpage()
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button { creating = true } label: { Image(systemName: "plus") }
-                    .tint(Brand.ink)
-                    .accessibilityLabel(T("lift.custom.new"))
-            }
+        .subpage {
+            Button { creating = true } label: { HeadIcon("plus") }
+                .accessibilityLabel(T("lift.custom.new"))
         }
         .sheet(isPresented: $creating) {
             CustomLiftEditor(canCreate: core.purchases.hasAccess || own.count < FreeLimits.customLifts) { _ in }
@@ -56,7 +52,7 @@ struct LiftsListScreen: View {
                 SectionTitle(T("lifts.trained"))
                 Spacer(minLength: 8)
                 if all.count > 4 {
-                    Button(showsAll ? T("lifts.less") : T("lifts.all", all.count)) { showsAll.toggle() }
+                    Button(showsAll ? T("lifts.less") : T("lifts.all")) { showsAll.toggle() }
                         .buttonStyle(SoftButtonStyle())
                 }
             }

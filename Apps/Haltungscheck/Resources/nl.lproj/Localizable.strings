@@ -811,7 +811,7 @@
 "finish.optional" = "niet verplicht";
 "focus.after" = "Daarna %@";
 "focus.next" = "Verder met %@";
-"lifts.all" = "Alle %d";
+"lifts.all" = "Alles tonen";
 "lifts.less" = "Minder";
 "lifts.clear" = "Zoekopdracht wissen";
 "lifts.everything" = "Alle oefeningen";

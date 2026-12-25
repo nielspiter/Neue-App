@@ -217,11 +217,13 @@ struct LoadPlace: Equatable {
     /// Scheibenrechner: auseinandergezogen, damit jede Scheibe zu zählen ist.
     static let spread = LoadPlace(size: CGSize(width: 180, height: 140), diameter: 130, gap: 14, sleeve: 50)
     /// Bestwerte.
-    static let step = LoadPlace(size: CGSize(width: 104, height: 74), diameter: 70, gap: 9, sleeve: 50)
+    static let step = LoadPlace(size: CGSize(width: 104, height: 74), diameter: 70, gap: 1.6, sleeve: 50)
     /// Zeile im Verlauf: Der Bund steht fest, damit alle großen Scheiben auf einer Achse liegen.
-    static let row = LoadPlace(size: CGSize(width: 96, height: 96), diameter: 88, collar: 77, gap: 9, sleeve: 46, showsShaft: false)
+    static let row = LoadPlace(size: CGSize(width: 96, height: 96), diameter: 88, collar: 77, gap: 1.6, sleeve: 46, showsShaft: false)
+    /// „Wie schwer war es?“: nur die Scheiben, eng aneinander.
+    static let feeling = LoadPlace(size: CGSize(width: 58, height: 68), diameter: 62, gap: 1.5, sleeve: 34, showsShaft: false, showsNumbers: false)
     /// Kleine Zeile (Routinen, Rekorde).
-    static let slot = LoadPlace(size: CGSize(width: 48, height: 40), diameter: 36, gap: 5, sleeve: 44)
+    static let slot = LoadPlace(size: CGSize(width: 48, height: 40), diameter: 36, gap: 1.2, sleeve: 44)
 }
 
 /// Das Ende der Hantel: Schaft, Bund, Scheiben von innen nach außen, Hülse.

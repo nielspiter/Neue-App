@@ -811,7 +811,7 @@
 "finish.optional" = "facoltativo";
 "focus.after" = "Poi %@";
 "focus.next" = "Continua con %@";
-"lifts.all" = "Tutti (%d)";
+"lifts.all" = "Mostra tutti";
 "lifts.less" = "Meno";
 "lifts.clear" = "Cancella ricerca";
 "lifts.everything" = "Tutti gli esercizi";

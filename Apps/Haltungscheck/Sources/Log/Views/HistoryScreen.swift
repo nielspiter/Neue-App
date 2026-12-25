@@ -513,11 +513,8 @@ struct WorkoutDetailView: View {
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
         }
-        .subpage()
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button(T("edit.open")) { editing = true }.tint(Brand.ink)
-            }
+        .subpage {
+            Button(T("edit.open")) { editing = true }.buttonStyle(SoftButtonStyle())
         }
         .sheet(isPresented: $editing) { WorkoutEditor(workout: workout) }
         .confirmationDialog(T("detail.delete.q", deleteName), isPresented: $confirmDelete, titleVisibility: .visible) {

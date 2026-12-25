@@ -232,7 +232,7 @@ struct StatsPreview: View {
         return HStack(alignment: .bottom, spacing: 8) {
             ForEach(Array(values.enumerated()), id: \.offset) { index, value in
                 let gain = index == values.count - 1 ? WeekBars.gain(values) : 0
-                WeekBar(share: CGFloat(value / top), gain: gain, tallest: Self.tallest, corner: 5)
+                WeekBar(share: CGFloat(value / top), gain: gain, tallest: Self.tallest, corner: 5, isNow: index == values.count - 1)
                     .frame(width: 22)
             }
         }

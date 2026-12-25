@@ -811,7 +811,7 @@
 "finish.optional" = "freiwillig";
 "focus.after" = "Danach %@";
 "focus.next" = "Weiter mit %@";
-"lifts.all" = "Alle %d";
+"lifts.all" = "Alle zeigen";
 "lifts.less" = "Weniger";
 "lifts.clear" = "Suche leeren";
 "lifts.everything" = "Alle Übungen";

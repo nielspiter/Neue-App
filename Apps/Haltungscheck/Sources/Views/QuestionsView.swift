@@ -86,6 +86,7 @@ struct QuestionsView: View {
                             .fixedSize(horizontal: false, vertical: true)
                             .padding(.top, 8)
                     }
+                    if question.id == "sessions" { week.padding(.top, 24) }
                     content.padding(.top, 20)
                     if typeSize.isAccessibilitySize {
                         footer.padding(.top, 24)
@@ -100,6 +101,21 @@ struct QuestionsView: View {
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if !typeSize.isAccessibilitySize { footer.thumbPanel() }
         }
+    }
+
+    /// Sieben Tage wie im Verlauf; so viele sind gefüllt, wie die Antwort sagt.
+    private var week: some View {
+        let count = answers.int(question.id) ?? 0
+        return HStack(spacing: 0) {
+            ForEach(0..<7, id: \.self) { day in
+                if day > 0 { Spacer(minLength: 2) }
+                Circle()
+                    .fill(day < count ? Brand.ink : Brand.surface2)
+                    .frame(width: 42, height: 42)
+            }
+        }
+        .animation(.snappy(duration: 0.25), value: count)
+        .accessibilityHidden(true)
     }
 
     @ViewBuilder
