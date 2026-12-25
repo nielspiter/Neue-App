@@ -40,6 +40,9 @@ final class ReadabilityTests: XCTestCase {
         for style in [UIUserInterfaceStyle.light, .dark] {
             let ratio = Theme.contrast(.white, CaptureView.scrim, style: style)
             XCTAssertGreaterThanOrEqual(ratio, 7, "\(ratio)")
+            XCTAssertGreaterThanOrEqual(Theme.contrast(.white, CaptureView.control, style: style), 7)
+            XCTAssertGreaterThanOrEqual(Theme.contrast(CaptureView.quietText, CaptureView.scrim, style: style), 7)
+            XCTAssertGreaterThanOrEqual(Theme.contrast(CaptureView.quietText, CaptureView.control, style: style), 7)
         }
     }
 
