@@ -54,6 +54,8 @@ area.coat.bird | Gefieder | Feathers | Plumage | Plumaje | Piumaggio | Penas | V
 area.figure | Figur | Body shape | Silhouette | Figura | Forma fisica | Forma física | Lichaamsvorm | Sylwetka
 area.paw | Pfote und Krallen | Paw and claws | Patte et griffes | Pata y uñas | Zampa e unghie | Pata e unhas | Poot en nagels | Łapa i pazury
 area.paw.bird | Fuß und Krallen | Foot and claws | Patte et griffes | Pata y uñas | Zampa e unghie | Pata e unhas | Poot en nagels | Noga i pazury
+area.paw.short | Pfote | Paw | Patte | Pata | Zampa | Pata | Poot | Łapa
+area.paw.bird.short | Fuß | Foot | Patte | Pata | Zampa | Pata | Poot | Noga
 area.other | Etwas anderes | Something else | Autre chose | Otra cosa | Altro | Outra coisa | Iets anders | Coś innego
 area.skin.hint | Rötung, Beule, Wunde, Ausschlag. Tippe auf die Stelle. | Redness, lump, wound, rash. Tap the spot. | Rougeur, bosse, plaie, boutons. Touchez l’endroit. | Rojez, bulto, herida, sarpullido. Toca el lugar. | Arrossamento, bozzo, ferita, sfogo. Tocca il punto. | Vermelhidão, alto, ferida, erupção. Toque no local. | Roodheid, bult, wond, uitslag. Tik op de plek. | Zaczerwienienie, guz, rana, wysypka. Dotknij miejsca.
 area.eye.hint | Tränen, Rötung, Trübung | Tears, redness, cloudiness | Larmes, rougeur, opacité | Lágrimas, rojez, opacidad | Lacrime, arrossamento, opacità | Lágrimas, vermelhidão, opacidade | Tranen, roodheid, troebel oog | Łzawienie, zaczerwienienie, zmętnienie

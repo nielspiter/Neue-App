@@ -20,7 +20,8 @@ struct PetQuestions: View {
     init(onBack: @escaping () -> Void, onFinish: @escaping () -> Void) {
         self.onBack = onBack
         self.onFinish = onFinish
-        let known = OnboardingStore.load()
+        var known = OnboardingStore.load()
+        Self.fillForShot(&known)
         _answers = State(initialValue: known)
         // Bildschirmfotos: `-shotQuestion 0…3`. Sonst dort weiter, wo die erste Antwort fehlt.
         if let shot = UserDefaults.standard.string(forKey: "shotQuestion").flatMap(Int.init) {
@@ -28,6 +29,13 @@ struct PetQuestions: View {
         } else {
             _step = State(initialValue: Step.allCases.first { known[Self.key($0)] == nil } ?? .species)
         }
+    }
+
+    /// Bildschirmfotos springen mitten in die Fragen: Dann gelten Hund und Maul als schon beantwortet, wie auf dem echten Weg.
+    private static func fillForShot(_ answers: inout OnboardingAnswers) {
+        guard let shot = UserDefaults.standard.string(forKey: "shotQuestion").flatMap(Int.init) else { return }
+        if shot > 0, answers["species"] == nil { answers["species"] = Species.dog.rawValue }
+        if shot > 1, answers["concerns"] == nil { answers["concerns"] = BodyArea.mouth.rawValue }
     }
 
     private static func key(_ step: Step) -> String {
@@ -41,6 +49,11 @@ struct PetQuestions: View {
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
     private var species: Species { Species(raw: answers["species"]) }
+    /// Beispieltier der gewählten Art; andere Tierarten und sehr große Schrift kommen ohne Bild aus.
+    private var look: PetLook? {
+        guard !isLarge else { return nil }
+        return species == .dog ? dog : (species == .cat ? cat : nil)
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -141,6 +154,19 @@ struct PetQuestions: View {
     @ViewBuilder
     private var agePage: some View {
         title(T("q.age.title"))
+        if let look {
+            HStack(spacing: 18) {
+                ExampleFace(look: look)
+                    .frame(width: 124, height: 124)
+                    .overlay { SpotRing(color: Palette.action, diameter: 119, width: 5) }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(T("species.\(species.rawValue)")).font(AppFont.section).foregroundStyle(Palette.ink)
+                    Text(T("welcome.example")).font(AppFont.small).foregroundStyle(Palette.muted)
+                }
+                Spacer(minLength: 0)
+            }
+            .accessibilityElement(children: .combine)
+        }
         rows([
             WordOption(id: "young", title: T("age.young"), detail: T("age.young.sub")),
             WordOption(id: "adult", title: T("age.adult")),
@@ -151,6 +177,7 @@ struct PetQuestions: View {
     @ViewBuilder
     private var checkupPage: some View {
         title(T("q.checkup.title"), T("q.checkup.sub"))
+        if let look { chosenOnAnimal(look) }
         rows(["lt6", "lt12", "gt12", "unknown"].map { WordOption(id: $0, title: T("q.checkup.\($0)")) }, step: .checkup)
         // Der Preis steht schon hier, nicht erst nach den Fragen.
         if !core.purchases.hasAccess {
@@ -159,10 +186,22 @@ struct PetQuestions: View {
         }
     }
 
+    /// Das Tier von eben mit dem Ring an den Stellen, auf die man achten will.
+    private func chosenOnAnimal(_ look: PetLook) -> some View {
+        let chosen = Set(answers.list("concerns"))
+        return ConcernMap(look: look, areas: ConcernMap.areas(look.anchors).filter { chosen.contains($0.rawValue) }, species: species,
+                          chosen: chosen, top: 14, onToggle: { _ in })
+            .frame(height: 200)
+            .overlay(alignment: .bottomTrailing) {
+                Text(T("welcome.example")).font(AppFont.text(.footnote)).foregroundStyle(Palette.muted)
+            }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+
     /// Hund und Katze zeigen die Stellen am Beispiel, der Rest und alle anderen Tiere als Wörter.
     @ViewBuilder
     private var concernsPage: some View {
-        let look: PetLook? = isLarge ? nil : (species == .dog ? dog : (species == .cat ? cat : nil))
         let mapped: [BodyArea] = look.map { ConcernMap.areas($0.anchors) } ?? []
         let chosen = answers.list("concerns")
         title(T("q.concerns.title"))
@@ -184,25 +223,30 @@ struct PetQuestions: View {
     }
 
     private func rows(_ options: [WordOption], step: Step) -> some View {
-        VStack(spacing: 10) {
+        VStack(spacing: 0) {
             ForEach(options) { option in
                 let isOn = answers[Self.key(step)] == option.id
                 Button {
                     Haptics.tick()
                     choose(option.id, step)
                 } label: {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(option.title).font(AppFont.strong).foregroundStyle(isOn ? Palette.page : Palette.ink)
-                        if !option.detail.isEmpty {
-                            Text(option.detail).font(AppFont.small).foregroundStyle(isOn ? Palette.page : Palette.muted)
+                    VStack(spacing: 0) {
+                        Hairline()
+                        HStack(spacing: 14) {
+                            ChoiceRing(isOn: isOn)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(option.title).font(AppFont.strong).foregroundStyle(Palette.ink)
+                                if !option.detail.isEmpty {
+                                    Text(option.detail).font(AppFont.small).foregroundStyle(Palette.muted)
+                                }
+                            }
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                            Spacer(minLength: 0)
                         }
+                        .padding(.vertical, 12)
+                        .frame(minHeight: 56)
                     }
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, 18)
-                    .padding(.vertical, 14)
-                    .frame(maxWidth: .infinity, minHeight: 58, alignment: .leading)
-                    .background(isOn ? Palette.ink : Palette.field, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -260,18 +304,12 @@ struct PetQuestions: View {
 
     // MARK: Preis
 
-    /// Gleiche Sätze wie im Fragebogen des Kerns; der Betrag kommt von Apple.
+    /// Gleiche Sätze wie im Fragebogen des Kerns; der Betrag kommt aus derselben Quelle wie auf der Bezahlseite.
     private var priceHint: String {
         let free = core.gate.freeScans
-        if let yearly = core.purchases.yearly {
-            return priceHint(free, price: yearly.displayPrice, trial: core.purchases.trialDays(for: yearly))
+        if let yearly = PlanLine.offers(core.purchases).first(where: \.isYearly) {
+            return priceHint(free, price: yearly.price, trial: yearly.trialDays)
         }
-        #if DEBUG
-        if ScreenshotSupport.isRunning {
-            let config = core.purchases.config
-            return priceHint(free, price: config.sampleYearlyPrice.formatted(.currency(code: "EUR").locale(AppLang.locale)), trial: config.trialDays)
-        }
-        #endif
         return String(format: CoreText.current("onboarding.price.free"), locale: AppLang.locale, free)
     }
 
@@ -312,6 +350,8 @@ struct ConcernMap: View {
     let areas: [BodyArea]
     let species: Species
     let chosen: Set<String>
+    /// Luft über dem Tier, wenn wenig Höhe da ist.
+    var top: CGFloat = 0
     let onToggle: (BodyArea) -> Void
 
     private static let label: CGFloat = 86
@@ -323,7 +363,7 @@ struct ConcernMap: View {
     var body: some View {
         GeometryReader { geo in
             let size = geo.size
-            let box = CGRect(x: Self.label, y: 0, width: size.width - Self.label * 2, height: size.height - 6)
+            let box = CGRect(x: Self.label, y: top, width: size.width - Self.label * 2, height: size.height - 6 - top)
             let stage = PhotoStage.whole(look.anchors, isCutout: look.isCutout, in: box, alignment: .center)
             ZStack(alignment: .topLeading) {
                 PetPhoto(look: look, stage: stage) { tap($0) }

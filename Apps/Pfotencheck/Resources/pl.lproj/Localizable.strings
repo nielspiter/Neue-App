@@ -42,6 +42,8 @@
 "area.figure" = "Sylwetka";
 "area.paw" = "Łapa i pazury";
 "area.paw.bird" = "Noga i pazury";
+"area.paw.short" = "Łapa";
+"area.paw.bird.short" = "Noga";
 "area.other" = "Coś innego";
 "area.skin.hint" = "Zaczerwienienie, guz, rana, wysypka. Dotknij miejsca.";
 "area.eye.hint" = "Łzawienie, zaczerwienienie, zmętnienie";

@@ -225,7 +225,7 @@ final class PfotencheckTests: XCTestCase {
         }
         keys += AgeGroup.allCases.map { "age.\($0.rawValue)" }
         for area in BodyArea.allCases { keys += ["area.\(area.rawValue)", "area.\(area.rawValue).hint"] }
-        keys += ["area.coat.bird", "area.mouth.bird", "area.paw.bird", "area.coat.bird.hint"]
+        keys += ["area.coat.bird", "area.mouth.bird", "area.paw.bird", "area.coat.bird.hint", "area.paw.short", "area.paw.bird.short"]
         for urgency in Urgency.allCases {
             keys += ["urgency.\(urgency.rawValue)", "urgency.\(urgency.rawValue).advice", "urgency.\(urgency.rawValue).short"]
         }
@@ -393,6 +393,30 @@ final class PfotencheckTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(stages[0].frame.minY + stages[0].frame.height * anchors.subject.rect.maxY, 440)
         let whole = stages[2]
         XCTAssertLessThanOrEqual(whole.frame.minX + whole.frame.width * anchors.subject.rect.maxX, box.maxX + 0.5)
+    }
+
+    func testNamesBesideTheAnimalNeverOverlap() {
+        let size = CGSize(width: 393, height: 480)
+        let points: [(area: BodyArea, at: CGPoint)] = [
+            (area: .eye, at: CGPoint(x: 210, y: 5)), (area: .mouth, at: CGPoint(x: 200, y: 30)),
+            (area: .ear, at: CGPoint(x: 120, y: 470)), (area: .paw, at: CGPoint(x: 110, y: 478))
+        ]
+        let items = AnchorNames.place(points, in: size)
+        XCTAssertEqual(items.count, 4)
+        for left in [true, false] {
+            let heights = items.filter { $0.isLeft == left }.map(\.y)
+            XCTAssertEqual(heights.count, 2)
+            XCTAssertGreaterThanOrEqual(heights[1] - heights[0], 44)
+            XCTAssertGreaterThanOrEqual(heights[0], 22)
+            XCTAssertLessThanOrEqual(heights[1], 458)
+        }
+        XCTAssertTrue(AnchorNames.place([], in: size).isEmpty)
+    }
+
+    func testSmallPhotosAreNeverBlownUp() throws {
+        let small = try XCTUnwrap(DemoPet.image("demo-hund"))
+        XCTAssertEqual(SpotPhoto.sharp(324, image: small, scale: 3), 731.0 / 3, accuracy: 0.5)
+        XCTAssertEqual(SpotPhoto.sharp(200, image: small, scale: 3), 200)
     }
 
     func testPictureShowsOpenSpotsFirst() throws {

@@ -20,6 +20,7 @@ struct CheckResultView: View {
 
     @Environment(\.openURL) private var openURL
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.displayScale) private var displayScale
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage(Contact.phoneKey) private var vetPhone = ""
     @State private var saved: HealthCheck?
@@ -72,7 +73,8 @@ struct CheckResultView: View {
             ScrollViewReader { proxy in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
-                        photo(diameter: isLarge || level == .emergency ? 200 : min(324, geo.size.height * 0.52, geo.size.width * 0.83))
+                        photo(diameter: SpotPhoto.sharp(isLarge || level == .emergency ? 200 : min(324, geo.size.height * 0.52, geo.size.width * 0.83),
+                                                        image: images[0], scale: displayScale))
                         VStack(alignment: .leading, spacing: 16) {
                             verdict
                             if level == .emergency { EmergencyActions() }
@@ -150,7 +152,7 @@ struct CheckResultView: View {
 
     // MARK: Teile
 
-    /// Das Foto im Ring der Dringlichkeit, läuft etwas über den rechten Rand. Antippen zeigt es ganz.
+    /// Das Foto im Ring der Dringlichkeit; groß läuft es etwas über den rechten Rand. Antippen zeigt es ganz.
     private func photo(diameter: CGFloat) -> some View {
         Button { showPhoto = true } label: {
             SpotPhoto(image: images[0], color: level.color, diameter: diameter, width: 7)
@@ -161,7 +163,7 @@ struct CheckResultView: View {
         .scaleEffect(isGrown || reduceMotion ? 1 : 0.35)
         .opacity(isGrown ? 1 : 0)
         .frame(maxWidth: .infinity, alignment: .trailing)
-        .offset(x: isLarge ? -16 : 23)
+        .offset(x: isLarge || diameter < 260 ? -24 : 23)
         .padding(.top, 4)
         .onAppear { withAnimation(.easeOut(duration: 0.45)) { isGrown = true } }
     }

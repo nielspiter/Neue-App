@@ -8,6 +8,8 @@ struct MonthlyCheckView: View {
     @Environment(\.modelContext) private var context
     @AppStorage(Contact.phoneKey) private var vetPhone = ""
     @Environment(\.openURL) private var openURL
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Query(sort: \HealthCheck.date, order: .reverse) private var checks: [HealthCheck]
     @Bindable var pet: Pet
 
     @State private var appetite = "normal"
@@ -54,6 +56,7 @@ struct MonthlyCheckView: View {
             Text(T("checkin.sub")).font(AppFont.body).foregroundStyle(Palette.muted)
         }
         .fixedSize(horizontal: false, vertical: true)
+        animal
         WordQuestion(title: T("checkin.appetite"), options: options(["less", "normal", "more"], prefix: "checkin.amount."), selection: $appetite)
         WordQuestion(title: T("checkin.drinking"), options: options(["less", "normal", "more"], prefix: "checkin.amount."), selection: $drinking)
         WordQuestion(title: T("checkin.energy"), options: options(["calmer", "normal", "restless"], prefix: "checkin.energy."), selection: $energy)
@@ -72,6 +75,22 @@ struct MonthlyCheckView: View {
                 Text(T("pet.weight.invalid")).font(AppFont.small).foregroundStyle(Palette.alarm)
                     .fixedSize(horizontal: false, vertical: true)
             }
+        }
+    }
+
+    /// Das Tier im Ring seiner offenen Stelle: Was gerade läuft, gehört zu den Antworten dazu.
+    @ViewBuilder
+    private var animal: some View {
+        if let state = PetState(pet, checks: checks) {
+            HStack(spacing: 14) {
+                if !typeSize.isAccessibilitySize { PetStateFace(pet: pet, state: state, diameter: 72) }
+                VStack(alignment: .leading, spacing: 1) {
+                    if !state.place.isEmpty { Text(state.place).font(AppFont.small).foregroundStyle(Palette.muted) }
+                    Text(state.text).font(AppFont.strong).foregroundStyle(Palette.ink)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+            }
+            .accessibilityElement(children: .combine)
         }
     }
 

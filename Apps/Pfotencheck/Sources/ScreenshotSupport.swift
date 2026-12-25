@@ -32,10 +32,12 @@ enum ScreenshotSupport {
         return try? JSONDecoder().decode(PetCheckAnalysis.self, from: data)
     }
 
-    /// Bei automatischen Bildschirmfotos die Nahaufnahme statt des einfarbigen Platzhalters.
+    /// Bei automatischen Bildschirmfotos der Beispielhund statt des einfarbigen Platzhalters. Der Ausschnitt um das Maul ist so weit,
+    /// dass er ohne Vergrößerung reicht: `demo-lefze` stammt aus nur 150 Bildpunkten und wäre auf dieser Seite unscharf.
     static var shotImages: [UIImage]? {
-        guard UserDefaults.standard.bool(forKey: "shotScan"), let image = DemoPet.image("demo-lefze") else { return nil }
-        return [image]
+        guard UserDefaults.standard.bool(forKey: "shotScan"), let source = DemoPet.image("demo-hund")?.cgImage,
+              let part = source.cropping(to: CGRect(x: 80, y: 0, width: 540, height: 540)) else { return nil }
+        return [UIImage(cgImage: part)]
     }
 
     /// `withPhotos: false` (`-seedNoPhoto YES`): Tiere ohne eigenes Foto und ohne Checks.

@@ -42,6 +42,8 @@
 "area.figure" = "Figura";
 "area.paw" = "Pata y uñas";
 "area.paw.bird" = "Pata y uñas";
+"area.paw.short" = "Pata";
+"area.paw.bird.short" = "Pata";
 "area.other" = "Otra cosa";
 "area.skin.hint" = "Rojez, bulto, herida, sarpullido. Toca el lugar.";
 "area.eye.hint" = "Lágrimas, rojez, opacidad";

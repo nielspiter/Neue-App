@@ -12,6 +12,42 @@ struct CheckThumb: View {
     }
 }
 
+/// Wie es um ein Tier steht: Farbe des Rings und das Wort dazu. Ohne Checks gibt es keinen Ring.
+struct PetState {
+    let color: Color
+    /// Wo; leer, wenn alles erledigt ist.
+    var place = ""
+    let text: String
+
+    init?(_ pet: Pet, checks: [HealthCheck]) {
+        let groups = SpotGroup.make(checks.filter { $0.petID == pet.id })
+        if let worst = groups.filter(\.isOpen).max(by: { $0.urgency < $1.urgency }) {
+            color = worst.urgency.color
+            place = Spots.name(worst.relevant, species: pet.species)
+            text = worst.urgency.title
+        } else {
+            let spots = groups.filter { $0.latest.area != .figure }
+            guard !spots.isEmpty else { return nil }
+            color = Palette.done
+            text = SpotGroup.summary(spots)
+        }
+    }
+}
+
+/// Das Gesicht des Tiers im Ring seiner dringendsten offenen Stelle; grau heißt, alles ist erledigt.
+struct PetStateFace: View {
+    let pet: Pet
+    let state: PetState?
+    let diameter: CGFloat
+
+    var body: some View {
+        PetFace(pet: pet, diameter: diameter)
+            .overlay {
+                if let state { SpotRing(color: state.color, diameter: diameter - 5, width: diameter > 100 ? 5 : 4) }
+            }
+    }
+}
+
 /// Eigener Hinweis: ersetzt keinen Tierarzt.
 struct VetDisclaimer: View {
     var body: some View {

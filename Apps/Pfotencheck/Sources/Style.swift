@@ -154,6 +154,18 @@ struct Sentences: View {
     }
 }
 
+/// Der Ring als Auswahl: gewählt blau, sonst eine feine graue Linie. Im Fragebogen und auf der Bezahlseite gleich.
+struct ChoiceRing: View {
+    let isOn: Bool
+
+    var body: some View {
+        Circle()
+            .strokeBorder(isOn ? Palette.action : Palette.done, lineWidth: isOn ? 7 : 1.5)
+            .frame(width: 24, height: 24)
+            .accessibilityHidden(true)
+    }
+}
+
 /// Auswahl als Wörter: gewählt dunkel gefüllt, sonst zartes Blau.
 struct WordChip: View {
     let title: String

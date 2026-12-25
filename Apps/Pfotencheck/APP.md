@@ -48,7 +48,7 @@ ob etwas harmlos ist oder in die Praxis gehört.
 Die Beispielbilder sind bearbeitet und in der App als „Beispiel“ beschriftet. Vor dem Einreichen durch echte, frei nutzbare Fotos ersetzen
 (Punkte danach in `Sources/DemoPet.swift` neu setzen):
 - Nahaufnahme einer echten geröteten Lefze oder Hautstelle, mindestens 1600 Pixel. Heute ist die Rötung in `demo-hund.jpg` und `demo-lefze.jpg` gemalt.
-- Ein Hund im Sitzen, ganzer Körper, ohne Namensmarke. Heute ist die Marke unkenntlich gemacht.
+- Ein Hund im Sitzen, ganzer Körper, ohne Namensmarke, mindestens 2200 Pixel hoch. Heute (731 x 960) ist die Marke wegretuschiert und das Halsband ergänzt.
 - Eine Katze im Sitzen, ganzer Körper. Heute ist nur der Kopf zu sehen, deshalb ohne Ausschnitt.
 - Ohr und Pfote in höherer Auflösung (heute Ausschnitte aus dem Hundefoto).
 

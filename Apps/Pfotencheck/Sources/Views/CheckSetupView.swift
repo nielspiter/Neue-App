@@ -161,6 +161,11 @@ struct CheckSetupView: View {
         return ZStack(alignment: .topLeading) {
             PetPhoto(look: look, stage: stage) { tap($0, look: look, zoomsFirst: headIsSmall) }
             AnchorDots(anchors: look.anchors, stage: stage, except: chosen)
+            AnchorNames(items: named(look, stage: stage, chosen: chosen, size: size), species: species, chosen: session.area, width: size.width) { area in
+                Haptics.tick()
+                choose(area)
+            }
+            .id(isZoomed)
             if let chosen, !isHidden(chosen, stage) {
                 SpotRing(color: Palette.action, diameter: 38, width: 4.5).position(stage.place(chosen)).allowsHitTesting(false)
             }
@@ -185,6 +190,16 @@ struct CheckSetupView: View {
                     .padding(.bottom, 20)
             }
         }
+    }
+
+    /// Je Bereich ein Name; beim gewählten zeigt er auf den Ring.
+    private func named(_ look: PetLook, stage: PhotoStage, chosen: PhotoPoint?, size: CGSize) -> [AnchorNames.Item] {
+        let points = [BodyArea.ear, .eye, .mouth, .paw].compactMap { area -> (area: BodyArea, at: CGPoint)? in
+            let own = session.area == area ? chosen : nil
+            guard let point = own ?? look.anchors.point(area, side: nil), !isHidden(point, stage) else { return nil }
+            return (area: area, at: stage.place(point))
+        }
+        return AnchorNames.place(points, in: size)
     }
 
     private func isHidden(_ point: PhotoPoint, _ stage: PhotoStage) -> Bool {

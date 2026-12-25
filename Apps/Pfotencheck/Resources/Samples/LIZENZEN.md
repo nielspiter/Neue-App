@@ -10,5 +10,5 @@ Nur gemeinfreie Fotos (CC0 oder Public Domain), vom Test-Strang einzeln angesehe
 | demo-lefze.jpg, demo-ohr.jpg, demo-pfote.jpg | wie demo-hund.jpg | bearbeitet: Ausschnitte | aus demo-hund.jpg |
 | demo-auge.jpg | wie demo-katze.jpg | bearbeitet: Ausschnitt | aus demo-katze.jpg |
 
-Bearbeitet am 25.12.2026: Die Rötung an der Lefze in demo-hund.jpg, demo-hund-frei.webp und demo-lefze.jpg ist **gemalt**, die Hundemarke
-unkenntlich gemacht. Kein echter Befund; in der App steht auf Begrüßung und Bezahlseite „Beispiel“ dabei.
+Bearbeitet am 25.12.2026: Die Rötung an der Lefze in demo-hund.jpg, demo-hund-frei.webp und demo-lefze.jpg ist **gemalt**, in demo-hund.jpg und
+demo-hund-frei.webp sind Hundemarke und Haken entfernt und das Halsband vorn geschlossen. Kein echter Befund; in der App steht auf Begrüßung und Bezahlseite „Beispiel“ dabei.

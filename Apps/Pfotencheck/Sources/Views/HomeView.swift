@@ -307,7 +307,18 @@ struct HomeView: View {
                 Button(T("vet.find")) { openURL(Contact.practiceMapURL) }.buttonStyle(.primary)
             }
         case .followUp(let check):
-            Button { onCheck(SetupRequest(followUp: check)) } label: { label(T("plan.follow.action"), "camera") }.buttonStyle(.primary)
+            HStack(spacing: 14) {
+                if !isLarge, let last = PictureCache.photo(check) {
+                    // Das letzte Foto dieser Stelle: So sieht man, womit gleich verglichen wird.
+                    Button { path.append(check) } label: {
+                        SpotPhoto(image: last, color: check.urgency.color, diameter: 56, width: 3.5).contentShape(Circle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(line(check))
+                    .accessibilityHint(T("home.open.hint"))
+                }
+                Button { onCheck(SetupRequest(followUp: check)) } label: { label(T("plan.follow.action"), "camera") }.buttonStyle(.primary)
+            }
         case .look(let area):
             Button { onCheck(SetupRequest(petID: pet?.id, area: area)) } label: {
                 label(T("next.round.action", Spots.areaName(area, pet?.species ?? .other)), "camera")

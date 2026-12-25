@@ -42,6 +42,8 @@
 "area.figure" = "Forma física";
 "area.paw" = "Pata e unhas";
 "area.paw.bird" = "Pata e unhas";
+"area.paw.short" = "Pata";
+"area.paw.bird.short" = "Pata";
 "area.other" = "Outra coisa";
 "area.skin.hint" = "Vermelhidão, alto, ferida, erupção. Toque no local.";
 "area.eye.hint" = "Lágrimas, vermelhidão, opacidade";

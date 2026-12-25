@@ -181,6 +181,85 @@ struct SpotDot: View {
     }
 }
 
+/// Namen neben den Punkten, schon vor dem ersten Tippen: je Bereich ein Wort am Rand mit einer Linie zu seinem Punkt.
+struct AnchorNames: View {
+    struct Item: Identifiable, Equatable {
+        let area: BodyArea
+        let target: CGPoint
+        let isLeft: Bool
+        var y: CGFloat
+        var id: String { area.rawValue }
+    }
+
+    let items: [Item]
+    let species: Species
+    let chosen: BodyArea
+    let width: CGFloat
+    let onChoose: (BodyArea) -> Void
+
+    private static let label: CGFloat = 80
+    private static let margin: CGFloat = 14
+
+    /// Linke Punkte links, rechte rechts; auf jeder Seite so weit auseinander, dass man jedes Wort einzeln trifft.
+    static func place(_ points: [(area: BodyArea, at: CGPoint)], in size: CGSize) -> [Item] {
+        let xs = points.map { $0.at.x }
+        guard let low = xs.min(), let high = xs.max() else { return [] }
+        let middle: CGFloat = points.count > 1 ? (low + high) / 2 : size.width / 2
+        let gap: CGFloat = 46, edge: CGFloat = 22
+        var result: [Item] = []
+        for left in [true, false] {
+            var side = points.filter { ($0.at.x < middle) == left }
+                .map { Item(area: $0.area, target: $0.at, isLeft: left, y: $0.at.y) }
+                .sorted { $0.y < $1.y }
+            for index in side.indices { side[index].y = max(side[index].y, index == 0 ? edge : side[index - 1].y + gap) }
+            for index in side.indices.reversed() {
+                side[index].y = min(side[index].y, index == side.count - 1 ? size.height - edge : side[index + 1].y - gap)
+            }
+            result += side
+        }
+        return result
+    }
+
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            Color.clear.allowsHitTesting(false)
+            ForEach(items) { entry($0) }
+        }
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+    }
+
+    /// Neben dem Tier ist wenig Platz: „Pfote“ statt „Pfote und Krallen“.
+    private func name(_ area: BodyArea) -> String {
+        guard area == .paw else { return Spots.areaName(area, species) }
+        return T(species == .bird ? "area.paw.bird.short" : "area.paw.short")
+    }
+
+    @ViewBuilder
+    private func entry(_ item: Item) -> some View {
+        let isOn = item.area == chosen
+        let inner: CGFloat = Self.margin + Self.label + 3
+        LinkLine(from: CGPoint(x: item.isLeft ? inner : width - inner, y: item.y), to: item.target, endGap: isOn ? 22 : 8,
+                 color: isOn ? Palette.action : Palette.done, width: isOn ? 2 : 1.2)
+            .id("\(item.id)\(isOn)")
+        Button { onChoose(item.area) } label: {
+            Text(name(item.area)).font(AppFont.text(.subheadline, .semibold))
+                .foregroundStyle(isOn ? Palette.action : Palette.ink)
+                .lineLimit(3)
+                .minimumScaleFactor(0.75)
+                .multilineTextAlignment(item.isLeft ? .trailing : .leading)
+                .padding(.horizontal, 4)
+                .padding(.vertical, 2)
+                // Über einem Foto ohne Ausschnitt bleibt das Wort lesbar; auf der Seite ist die Fläche unsichtbar.
+                .background(Palette.page.opacity(0.9), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .frame(width: Self.label, alignment: item.isLeft ? .trailing : .leading)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .position(x: item.isLeft ? Self.margin + Self.label / 2 : width - Self.margin - Self.label / 2, y: item.y)
+    }
+}
+
 /// Alle erkannten Punkte des Tiers, ohne die gerade gewählte Stelle.
 struct AnchorDots: View {
     let anchors: PetAnchors
@@ -215,6 +294,12 @@ struct SpotPhoto: View {
     let color: Color
     let diameter: CGFloat
     var width: CGFloat = 4.5
+
+    /// Höchstens so groß, dass kein Bildpunkt vergrößert wird: ein kleines Foto bleibt klein und dafür scharf.
+    static func sharp(_ wanted: CGFloat, image: UIImage, scale: CGFloat) -> CGFloat {
+        let pixels: CGFloat = min(image.size.width, image.size.height) * image.scale
+        return min(wanted, max(120, pixels / max(scale, 1)))
+    }
 
     var body: some View {
         ZStack {

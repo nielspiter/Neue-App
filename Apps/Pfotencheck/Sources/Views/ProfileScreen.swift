@@ -8,6 +8,7 @@ struct ProfileScreen: View {
     @Environment(\.openURL) private var openURL
     @Environment(BadgeStore.self) private var badges
     @Query(sort: \Pet.createdAt) private var pets: [Pet]
+    @Query(sort: \HealthCheck.date, order: .reverse) private var checks: [HealthCheck]
     @AppStorage(CareReminders.weeklyKey) private var weekly = false
     @AppStorage(CareReminders.monthlyKey) private var monthly = false
     @AppStorage(CareReminders.checkupKey) private var checkup = false
@@ -125,11 +126,15 @@ struct ProfileScreen: View {
     }
 
     private func animal(_ pet: Pet, diameter: CGFloat, alignment: HorizontalAlignment) -> some View {
-        Button { editing = pet } label: {
+        let state = PetState(pet, checks: checks)
+        return Button { editing = pet } label: {
             VStack(alignment: alignment, spacing: 2) {
-                PetFace(pet: pet, diameter: diameter).padding(.bottom, 6)
+                PetStateFace(pet: pet, state: state, diameter: diameter).padding(.bottom, 6)
                 Text(pet.displayName).font(AppFont.strong).foregroundStyle(Palette.ink)
                 Text(pet.kind).font(AppFont.small).foregroundStyle(Palette.muted)
+                if let state {
+                    Text(state.text).font(AppFont.text(.subheadline, .semibold)).foregroundStyle(Palette.ink)
+                }
             }
             .multilineTextAlignment(alignment == .leading ? .leading : .center)
             .fixedSize(horizontal: false, vertical: true)

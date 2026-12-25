@@ -42,6 +42,8 @@
 "area.figure" = "Body shape";
 "area.paw" = "Paw and claws";
 "area.paw.bird" = "Foot and claws";
+"area.paw.short" = "Paw";
+"area.paw.bird.short" = "Foot";
 "area.other" = "Something else";
 "area.skin.hint" = "Redness, lump, wound, rash. Tap the spot.";
 "area.eye.hint" = "Tears, redness, cloudiness";

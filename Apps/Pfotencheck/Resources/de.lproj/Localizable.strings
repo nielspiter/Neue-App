@@ -42,6 +42,8 @@
 "area.figure" = "Figur";
 "area.paw" = "Pfote und Krallen";
 "area.paw.bird" = "Fuß und Krallen";
+"area.paw.short" = "Pfote";
+"area.paw.bird.short" = "Fuß";
 "area.other" = "Etwas anderes";
 "area.skin.hint" = "Rötung, Beule, Wunde, Ausschlag. Tippe auf die Stelle.";
 "area.eye.hint" = "Tränen, Rötung, Trübung";

@@ -26,6 +26,44 @@ struct PlanLine: Identifiable, Equatable {
     }
 }
 
+/// Einzige Quelle der Preise in der App: Fragebogen und Bezahlseite zeigen dieselben Beträge.
+@MainActor
+extension PlanLine {
+    /// Nur für Bildschirmfotos (Testfassung), wenn Apple keine oder fremde Preise liefert.
+    static func isSample(_ purchases: Purchases) -> Bool {
+        #if DEBUG
+        guard ScreenshotSupport.isRunning || UserDefaults.standard.bool(forKey: "showPaywall") else { return false }
+        let products = purchases.products
+        return products.isEmpty || products.contains { $0.priceFormatStyle.currencyCode != "EUR" }
+        #else
+        return false
+        #endif
+    }
+
+    /// Jahresabo zuerst. Ohne Antwort von Apple leer.
+    static func offers(_ purchases: Purchases) -> [PlanLine] {
+        if isSample(purchases) {
+            let config = purchases.config
+            func money(_ value: Double) -> String { value.formatted(.currency(code: "EUR").locale(AppLang.locale)) }
+            return [
+                PlanLine(id: config.yearlyID, isYearly: true, price: money(config.sampleYearlyPrice),
+                         perMonth: money(config.sampleYearlyPrice / 12), trialDays: config.trialDays),
+                PlanLine(id: config.monthlyID ?? "monthly", isYearly: false, price: money(config.sampleMonthlyPrice), perMonth: nil, trialDays: 0)
+            ]
+        }
+        var list: [PlanLine] = []
+        if let yearly = purchases.yearly {
+            list.append(PlanLine(id: yearly.id, isYearly: true, price: yearly.displayPrice,
+                                 perMonth: (yearly.price / 12).formatted(yearly.priceFormatStyle), trialDays: purchases.trialDays(for: yearly)))
+        }
+        if let monthly = purchases.monthly {
+            list.append(PlanLine(id: monthly.id, isYearly: false, price: monthly.displayPrice, perMonth: nil,
+                                 trialDays: purchases.trialDays(for: monthly)))
+        }
+        return list
+    }
+}
+
 /// Bezahlseite: zwei Beispiele, was ein Foto-Check bringt, beide Abos mit vollem Preis, was ohne Abo frei bleibt, ein Knopf und die
 /// erste Abbuchung mit Tag und Betrag. Ohne Antwort von Apple steht kein Preis da.
 struct PaywallPage: View {
@@ -41,42 +79,8 @@ struct PaywallPage: View {
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
 
-    /// Nur für Bildschirmfotos (Testfassung mit `-showPaywall YES`), wenn Apple keine oder fremde Preise liefert.
-    private var isSample: Bool {
-        #if DEBUG
-        guard UserDefaults.standard.bool(forKey: "showPaywall") else { return false }
-        let products = core.purchases.products
-        return products.isEmpty || products.contains { $0.priceFormatStyle.currencyCode != "EUR" }
-        #else
-        return false
-        #endif
-    }
-
-    private static func sample(_ value: Double) -> String { value.formatted(.currency(code: "EUR").locale(AppLang.locale)) }
-
-    private var offers: [PlanLine] {
-        let purchases = core.purchases
-        if isSample {
-            let config = purchases.config
-            return [
-                PlanLine(id: config.yearlyID, isYearly: true, price: Self.sample(config.sampleYearlyPrice),
-                         perMonth: Self.sample(config.sampleYearlyPrice / 12), trialDays: config.trialDays),
-                PlanLine(id: config.monthlyID ?? "monthly", isYearly: false, price: Self.sample(config.sampleMonthlyPrice), perMonth: nil,
-                         trialDays: 0)
-            ]
-        }
-        var list: [PlanLine] = []
-        if let yearly = purchases.yearly {
-            list.append(PlanLine(id: yearly.id, isYearly: true, price: yearly.displayPrice,
-                                 perMonth: (yearly.price / 12).formatted(yearly.priceFormatStyle), trialDays: purchases.trialDays(for: yearly)))
-        }
-        if let monthly = purchases.monthly {
-            list.append(PlanLine(id: monthly.id, isYearly: false, price: monthly.displayPrice, perMonth: nil,
-                                 trialDays: purchases.trialDays(for: monthly)))
-        }
-        return list
-    }
-
+    private var isSample: Bool { PlanLine.isSample(core.purchases) }
+    private var offers: [PlanLine] { PlanLine.offers(core.purchases) }
     private var selected: PlanLine? { offers.first { $0.id == selectedID } ?? offers.first }
 
     var body: some View {
@@ -203,7 +207,7 @@ struct PaywallPage: View {
             selectedID = offer.id
         } label: {
             HStack(alignment: isLarge ? .top : .center, spacing: 12) {
-                ring(isOn).padding(.top, isLarge ? 10 : 0)
+                ChoiceRing(isOn: isOn).padding(.top, isLarge ? 10 : 0)
                 if isLarge {
                     VStack(alignment: .leading, spacing: 2) {
                         name(offer)
@@ -259,13 +263,6 @@ struct PaywallPage: View {
         let bold: Font = AppFont.strong.monospacedDigit()
         if let range = line.range(of: offer.price) { line[range].font = bold }
         return line
-    }
-
-    private func ring(_ isOn: Bool) -> some View {
-        Circle()
-            .strokeBorder(isOn ? Palette.action : Palette.done, lineWidth: isOn ? 7 : 1.5)
-            .frame(width: 24, height: 24)
-            .accessibilityHidden(true)
     }
 
     @ViewBuilder
