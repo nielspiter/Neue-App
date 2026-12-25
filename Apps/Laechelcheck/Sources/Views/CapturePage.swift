@@ -69,12 +69,14 @@ struct CapturePage: View {
         }
         .multilineTextAlignment(.center)
         .minimumScaleFactor(0.7)
-        .lineLimit(typeSize.isAccessibilitySize ? 2 : nil)
+        .lineLimit(typeSize.isAccessibilitySize ? 3 : nil)
         .padding(.horizontal, Smile.margin)
         .padding(.top, 14)
         .padding(.bottom, 8)
         .frame(maxWidth: .infinity)
         .background(Smile.page)
+        // Die Anleitung bleibt vollständig; Platz gibt das Kamerabild ab.
+        .fixedSize(horizontal: false, vertical: true)
         // Auslöser und Hinweis müssen zusammen auf eine Seite passen, ohne zu rollen.
         .dynamicTypeSize(...DynamicTypeSize.accessibility3)
     }
@@ -144,7 +146,10 @@ struct CapturePage: View {
         let text = Text(context.privacyText).font(.footnote).foregroundStyle(Smile.mute).lineLimit(nil)
             .fixedSize(horizontal: false, vertical: true)
         if typeSize.isAccessibilitySize {
-            ScrollView { text }.frame(height: 90)
+            ScrollView { text.dynamicTypeSize(...DynamicTypeSize.xxxLarge).padding(.bottom, 16) }
+                .frame(height: 108)
+                // Rollt weich aus, statt mitten in der Zeile abzubrechen.
+                .mask { LinearGradient(stops: [.init(color: .black, location: 0.8), .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom) }
         } else {
             text
         }

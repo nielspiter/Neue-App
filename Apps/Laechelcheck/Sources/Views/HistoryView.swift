@@ -131,7 +131,7 @@ struct HistoryView: View {
             layout {
                 CheckStrip(check: check, height: 96, isSmall: true)
                 value(check)
-                    .frame(width: isLarge ? nil : 107, alignment: .leading)
+                    .frame(width: isLarge ? nil : 114, alignment: .leading)
                     .padding(.horizontal, isLarge ? Smile.margin : 0)
                     // `CheckStrip` spricht Datum, Spanne und Vergleichbarkeit schon vor.
                     .accessibilityHidden(true)
