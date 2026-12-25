@@ -182,7 +182,7 @@ struct WLANAnsicht: View {
         let befund = daten.letzterBefund
         let name = (befund?.name ?? T(befund?.netzKey ?? "check.unknownNetwork")).nurAmLeerzeichen
         guard let zeit = daten.letztePruefung else { return name }
-        return name + " · " + T("check.time", zeit.formatted(.dateTime.hour().minute().locale(AppLanguageChoice.locale)))
+        return name + " · " + T("check.time", zeit.uhrzeit)
     }
 
     // MARK: Urteil
@@ -274,7 +274,7 @@ struct WLANAnsicht: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     Zeichen(art: .unten, groesse: 16, strich: 2, farbe: HTStyle.Farbe.leise)
                         .rotationEffect(.degrees(auf ? 180 : 0))
-                        .padding(.leading, 8)
+                        .padding(.leading, platz.schmal ? 4 : 8)
                 }
                 .padding(.vertical, platz.schmal ? 5 : (gross && !platz.klein ? 10 : 8))
                 .frame(minHeight: platz.schmal ? 43 : 55)

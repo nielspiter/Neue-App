@@ -52,7 +52,7 @@ struct EinrichtenAnsicht: View {
             if !hinweisGesehen && bearbeiten == nil {
                 VPNDatenHinweisSeite { hinweisGesehen = true }
             } else {
-                HTSeite {
+                HTSeite(feld: feld.map { Self.kennung($0) }) {
                     inhalt
                 } fuss: {
                     fuss
@@ -83,6 +83,9 @@ struct EinrichtenAnsicht: View {
         .fileImporter(isPresented: $dateiOffen, allowedContentTypes: [.data, .plainText]) { wgDatei($0) }
         .onChange(of: feld) { alt, _ in if alt == .gruppe { gruppeAufraeumen() } }
     }
+
+    /// Woran die Seite das Feld wiederfindet, wenn die Tastatur kommt.
+    static func kennung(_ f: Feld) -> String { "feld-\(f)" }
 
     // MARK: Fortschritt
 
@@ -261,6 +264,7 @@ struct EinrichtenAnsicht: View {
                     .focused($feld, equals: .adresse)
                     .accessibilityLabel(T(istFritz ? "setup.term.address" : "setup.address.field"))
             }
+            .id(Self.kennung(.adresse))
             fehlerText(fuer: [.adresseFehlt, .adresseUngueltig])
             Text(T(istFritz ? "setup.q.address.help" : "setup.ike.address.sub").fest)
                 .ht(.zusatz, HTStyle.Farbe.leise)
@@ -282,6 +286,7 @@ struct EinrichtenAnsicht: View {
                     .focused($feld, equals: .konto)
                     .accessibilityLabel(T("setup.access.account"))
             }
+            .id(Self.kennung(.konto))
             fehlerText(fuer: [.kontoFehlt])
             EingabeZeile(name: T("setup.access.password"), aktiv: feld == .kennwort) {
                 SecureField("", text: $eingabe.kennwort)
@@ -290,6 +295,7 @@ struct EinrichtenAnsicht: View {
                     .focused($feld, equals: .kennwort)
                     .accessibilityLabel(T("setup.access.password"))
             }
+            .id(Self.kennung(.kennwort))
             fehlerText(fuer: [.kennwortFehlt])
             if istFritz {
                 EingabeZeile(name: T("setup.term.secret"), aktiv: feld == .geheimnis) {
@@ -299,6 +305,7 @@ struct EinrichtenAnsicht: View {
                         .focused($feld, equals: .geheimnis)
                         .accessibilityLabel(T("setup.access.secret"))
                 }
+                .id(Self.kennung(.geheimnis))
                 fehlerText(fuer: [.geheimnisFehlt])
                 EingabeZeile(name: T("setup.access.group"), aktiv: feld == .gruppe, zusatz: gruppeEigen || eingabe.konto.isEmpty ? nil : T("setup.group.same")) {
                     TextField("anna", text: gruppe)
@@ -310,6 +317,7 @@ struct EinrichtenAnsicht: View {
                         .accessibilityLabel(T("setup.access.group"))
                         .accessibilityHint(Text(T("setup.access.group.help")))
                 }
+                .id(Self.kennung(.gruppe))
             } else {
                 EingabeZeile(name: T("setup.ike.remote"), aktiv: feld == .gruppe) {
                     TextField(T("setup.access.remoteid.example"), text: $eingabe.gruppe)
@@ -320,6 +328,7 @@ struct EinrichtenAnsicht: View {
                         .focused($feld, equals: .gruppe)
                         .accessibilityLabel(T("setup.access.remoteid"))
                 }
+                .id(Self.kennung(.gruppe))
             }
             Text(T("setup.access.keep").fest)
                 .ht(.zusatz, HTStyle.Farbe.leise)
@@ -352,17 +361,20 @@ struct EinrichtenAnsicht: View {
 
     private var nameSchritt: some View {
         VStack(alignment: .leading, spacing: 0) {
-            namensFeld($eingabe.name, .name, beispiel: T("demo.home1"))
-            fehlerText(fuer: [.nameFehlt])
-            if bearbeiten == nil { iosHinweis.padding(.top, 4) }
+            VStack(alignment: .leading, spacing: 0) {
+                namensFeld($eingabe.name, .name, beispiel: T("demo.home1"))
+                fehlerText(fuer: [.nameFehlt])
+            }
+            .id(Self.kennung(.name))
+            if bearbeiten == nil { iosHinweis(.satz, HTStyle.Farbe.text).padding(.top, platz.klein ? 14 : 4) }
         }
         .padding(.top, 14)
     }
 
     /// Eine Zeile statt eines nachgebauten Dialogs: Antippen lässt sich hier nur der Knopf unten.
-    private var iosHinweis: some View {
+    private func iosHinweis(_ rolle: HTRolle, _ farbe: Color) -> some View {
         Text(T("setup.ios.next").mitFett)
-            .ht(platz.klein && !gross ? .zusatz : .satz, platz.klein && !gross ? HTStyle.Farbe.leise : HTStyle.Farbe.text)
+            .ht(rolle, farbe)
             .fixedSize(horizontal: false, vertical: true)
     }
 
@@ -382,6 +394,8 @@ struct EinrichtenAnsicht: View {
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    // 44 hoch zu treffen, ohne das Feld zu strecken.
+                    .padding(.vertical, -4)
                     .accessibilityLabel(Text(T("setup.name.clear")))
                 }
             }
@@ -406,7 +420,7 @@ struct EinrichtenAnsicht: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 10)
             if let wgFehler { fehlerZeile(wgFehler).padding(.top, 10) }
-            if !platz.schmal, !gross {
+            if !gross {
                 Spacer(minLength: 12)
                 SucherBild()
                     .frame(maxWidth: .infinity)
@@ -423,12 +437,19 @@ struct EinrichtenAnsicht: View {
                 if !platz.schmal { WertZeile(name: T("wg.import.address"), wert: k.schnittstelle.adressen.joined(separator: ", ")) }
                 WertZeile(name: T("wg.import.route"), wert: T(k.allesUeberZuhause ? "wg.import.route.all" : "wg.import.route.home"))
             }
-            Text(T("setup.wg.name").fest)
-                .ht(.zusatz, HTStyle.Farbe.leise)
-                .padding(.top, platz.klein ? 12 : 20)
-                .accessibilityHidden(true)
-            namensFeld($wgName, .wgName, beispiel: T("wg.name.default"))
-            if bearbeiten == nil { iosHinweis.padding(.top, platz.klein ? 0 : 4) }
+            let kleiner = platz.klein && !gross
+            VStack(alignment: .leading, spacing: 0) {
+                Text(T("setup.wg.name").fest)
+                    .ht(.zusatz, HTStyle.Farbe.leise)
+                    .padding(.top, platz.klein ? 12 : 20)
+                    .accessibilityHidden(true)
+                namensFeld($wgName, .wgName, beispiel: T("wg.name.default"))
+            }
+            .id(Self.kennung(.wgName))
+            if bearbeiten == nil {
+                iosHinweis(kleiner ? .zusatz : .satz, kleiner ? HTStyle.Farbe.leise : HTStyle.Farbe.text)
+                    .padding(.top, platz.klein ? 7 : 4)
+            }
         }
         .padding(.top, 10)
     }
@@ -669,6 +690,13 @@ private struct NummerSchritt<Zusatz: View>: View {
     @ViewBuilder var zusatz: Zusatz
     @Environment(\.htPlatz) private var platz
     @Environment(\.dynamicTypeSize) private var schrift
+    @ScaledMetric(relativeTo: .body) private var faktor: CGFloat = 1
+
+    /// Um so viel ist die Ziffer höher als die Großbuchstaben des Satzes.
+    private var tiefer: CGFloat {
+        let gross = schrift.isAccessibilitySize
+        return 2 * (HTRolle.nummer.schrift(platz, gross: gross, faktor: faktor).halbeKappe - HTRolle.satz.schrift(platz, gross: gross, faktor: faktor).halbeKappe)
+    }
 
     var body: some View {
         let gross = schrift.isAccessibilitySize
@@ -677,6 +705,8 @@ private struct NummerSchritt<Zusatz: View>: View {
             HStack(alignment: .firstTextBaseline, spacing: 0) {
                 Text(verbatim: "\(nummer)")
                     .ht(.nummer, HTStyle.Farbe.text)
+                    // Oberkante der Ziffer auf der Oberkante der Großbuchstaben daneben.
+                    .alignmentGuide(.firstTextBaseline) { d in d[.firstTextBaseline] - tiefer }
                     .frame(width: gross ? 40 : 34, alignment: .leading)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {

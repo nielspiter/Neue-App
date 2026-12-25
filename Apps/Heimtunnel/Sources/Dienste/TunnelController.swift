@@ -78,7 +78,8 @@ final class TunnelController: ObservableObject {
         if demoZustand == "ausgesetzt" { anmeldung = AnmeldeAusnahme(wlan: "Café Hawelka", jetzt: Date(), notbremse: true) }
         if demoZustand == "wireguard" { bescheidAn = true }
         if beispiel {
-            regelnAktiv = true
+            // Ohne Plus gibt es keine Regeln: Sonst stünde „in iOS noch an“ da.
+            regelnAktiv = UserDefaults.standard.bool(forKey: "plus")
             if zustand == .nichtEingerichtet { zustand = .aus }
         }
         beobachter = NotificationCenter.default.addObserver(forName: .NEVPNStatusDidChange, object: nil, queue: .main) { [weak self] _ in

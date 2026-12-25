@@ -77,6 +77,15 @@ extension Date {
     }
 }
 
+extension Date {
+    /// „9:41“ wie in der Statusleiste des iPhones: ohne führende Null, in der Schreibweise der gewählten Sprache.
+    var uhrzeit: String {
+        let text = formatted(.dateTime.hour().minute().locale(AppLanguageChoice.locale))
+        guard text.first == "0", text.dropFirst().first?.isNumber == true else { return text }
+        return String(text.dropFirst())
+    }
+}
+
 extension TimeInterval {
     /// Große Zahl im Tagebuch: „2:15 Std.“, unter einer Stunde „42 Min.“.
     var dauerKurz: String {

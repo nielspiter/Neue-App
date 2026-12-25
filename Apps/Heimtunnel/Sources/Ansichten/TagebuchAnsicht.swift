@@ -114,7 +114,7 @@ struct TagebuchAnsicht: View {
             Text(T("diary.empty.title").fest)
                 .ht(.aussage, HTStyle.Farbe.text)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 21)
+                .padding(.top, 32)
                 .accessibilityAddTraits(.isHeader)
             Text(T("diary.empty").fest)
                 .ht(.satz, HTStyle.Farbe.leise)
@@ -184,7 +184,6 @@ struct TagebuchAnsicht: View {
                     .fixedSize(horizontal: false, vertical: true)
                 Text(g.summe.dauerKurz)
                     .ht(.zahl, HTStyle.Farbe.text)
-                    .monospacedDigit()
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
                     .accessibilityLabel(g.summe.dauerText)
@@ -253,16 +252,12 @@ struct TagebuchAnsicht: View {
 
     // MARK: Eintrag
 
-    private func uhrzeit(_ d: Date) -> String {
-        d.formatted(.dateTime.hour().minute().locale(AppLanguageChoice.locale))
-    }
-
     /// „12:06 – 12:48“; mit unbekanntem Ende oder ohne Dauer (fremdes WLAN ohne Tunnel) nur die Uhrzeit. Geht es über Mitternacht weiter,
     /// endet der Tag um 24:00.
     private func zeitspanne(_ e: TagebuchEintrag, in g: TagesGruppe) -> String {
-        guard e.dauer > 0 else { return uhrzeit(e.beginn) }
-        let ende = g.ueberMitternacht.contains(e.id) ? "24:00" : uhrzeit(e.beginn.addingTimeInterval(e.dauer))
-        return uhrzeit(e.beginn) + "\u{00A0}–\u{00A0}" + ende
+        guard e.dauer > 0 else { return e.beginn.uhrzeit }
+        let ende = g.ueberMitternacht.contains(e.id) ? "24:00" : e.beginn.addingTimeInterval(e.dauer).uhrzeit
+        return e.beginn.uhrzeit + "\u{00A0}–\u{00A0}" + ende
     }
 
     /// Was neben der Uhrzeit steht: Ziel (nur bei mehreren), „Automatisch“ oder „Von Hand“, „nur Heimnetz“, „seit gestern“, „über Mitternacht“.
@@ -290,10 +285,15 @@ struct TagebuchAnsicht: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityLabel(e.wlanName ?? T("diary.cellular"))
                 if gross {
-                    // Zeit, Dauer und Art untereinander.
+                    // Die Zeit, darunter Dauer und Art.
                     Text(zeitspanne(e, in: g)).ht(.zusatz, HTStyle.Farbe.leise)
-                    rechts
-                    if !zusaetze.isEmpty { Text(zusaetze.joined(separator: " · ").fest).ht(.zusatz, HTStyle.Farbe.leise) }
+                    if zusaetze.isEmpty {
+                        rechts
+                    } else {
+                        Text(([dauer] + zusaetze).joined(separator: " · ").fest)
+                            .ht(.zusatz, HTStyle.Farbe.leise)
+                            .accessibilityLabel(([laut] + zusaetze).joined(separator: ", "))
+                    }
                 } else {
                     Text(([zeitspanne(e, in: g)] + zusaetze).joined(separator: " · ").fest)
                         .ht(.zusatz, HTStyle.Farbe.leise)

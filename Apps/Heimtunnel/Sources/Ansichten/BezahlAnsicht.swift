@@ -17,7 +17,7 @@ struct BezahlAnsicht: View {
     static let bleibt = ["pay.list.free.1", "pay.list.free.2", "pay.list.free.3"]
 
     var body: some View {
-        HTSeite {
+        HTSeite(luft: HTStyle.Mass.abstand) {
             inhalt
         } fuss: {
             fuss
@@ -84,8 +84,10 @@ struct BezahlAnsicht: View {
                 spalte(T("pay.col.free"), Self.bleibt, plus: false)
             }
         } else {
-            HStack(alignment: .top, spacing: 14) {
+            HStack(alignment: .top, spacing: platz.schmal ? 8 : 14) {
                 spalte(T("pay.col.plus"), Self.gibt, plus: true)
+                    // 320 breit: ein Hauch mehr für die halbfetten Wörter, sonst bricht „thuisnetwerken“ im Wort.
+                    .frame(width: platz.schmal ? 144 : nil)
                 spalte(T("pay.col.free"), Self.bleibt, plus: false)
             }
         }

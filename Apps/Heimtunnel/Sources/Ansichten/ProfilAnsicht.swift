@@ -231,11 +231,10 @@ struct GrenzenBlatt: View {
                     HTTitel(T("limits.title"))
                         .padding(.bottom, 14)
                     ForEach(faelle, id: \.titel) { fall in
-                        HTZeile(titel: T(fall.titel), unter: T(fall.satz), pfeil: false, hoehe: platz.klein ? 60 : 70)
+                        HTZeile(titel: T(fall.titel), unter: T(fall.satz), pfeil: false, hoehe: platz.klein ? 60 : 70, rand: platz.klein ? 5.5 : 8)
                             .accessibilityElement(children: .combine)
                     }
                     if !daten.zuhause.isEmpty, !tunnel.kannBescheidGeben {
-                        Haarlinie()
                         Text(T("limit.notice").fest)
                             .ht(.zusatz, HTStyle.Farbe.leise)
                             .fixedSize(horizontal: false, vertical: true)

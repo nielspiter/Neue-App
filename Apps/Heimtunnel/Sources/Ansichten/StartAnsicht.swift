@@ -77,8 +77,7 @@ struct StartAnsicht: View {
             }
             strecke(platz)
                 .background(RoehrenLage())
-            unterBild
-                .padding(.top, HTStyle.Mass.abstand)
+            WennInhalt(oben: HTStyle.Mass.abstand) { unterBild }
         }
         .padding(.horizontal, HTStyle.Mass.rand)
         .padding(.bottom, HTStyle.Mass.eng)
@@ -300,7 +299,7 @@ struct StartAnsicht: View {
                     .accessibilityAddTraits(.isHeader)
             }
             if let schutz = lage.schutzZeile {
-                schutzZeile(schutz, kurz: gross || platz.schmal)
+                schutzBlock(schutz, platz)
                     .padding(.top, 6)
             }
             let oben = gross ? texte : [Self.aufteilen(texte).oben].compactMap { $0 }
@@ -317,6 +316,19 @@ struct StartAnsicht: View {
         if steht { return 2 }
         if nr > 0 { return 8 }
         return lage.schutzZeile == nil && !platz.klein ? 6 : 4
+    }
+
+    /// Auf 320 Breite der ganze Satz nur, wenn er in eine Zeile passt.
+    @ViewBuilder
+    private func schutzBlock(_ s: Schutzlage, _ platz: HTPlatz) -> some View {
+        if platz.schmal, !gross {
+            ViewThatFits(in: .horizontal) {
+                schutzZeile(s, kurz: false).fixedSize()
+                schutzZeile(s, kurz: true)
+            }
+        } else {
+            schutzZeile(s, kurz: gross)
+        }
     }
 
     /// „Gerade ungeschützt im offenen WLAN“: Punkt und Wort, nie nur Farbe.
@@ -351,7 +363,6 @@ struct StartAnsicht: View {
         TimelineView(.periodic(from: seit, by: 60)) { kontext in
             Text(kontext.date.timeIntervalSince(seit).dauerKurz)
                 .ht(.zahl, HTStyle.Farbe.text)
-                .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
                 .accessibilityLabel(kontext.date.timeIntervalSince(seit).dauerText)

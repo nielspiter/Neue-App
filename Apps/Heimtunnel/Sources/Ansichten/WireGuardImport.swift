@@ -49,7 +49,7 @@ struct SucherBild: View {
     }
 
     private static func ecken(_ ctx: GraphicsContext, _ g: CGSize) {
-        let r: CGFloat = 20, l: CGFloat = 34, w = g.width - 2, stil = StrokeStyle(lineWidth: 3, lineCap: .round)
+        let r: CGFloat = 18, l: CGFloat = 28, w = g.width - 2, stil = StrokeStyle(lineWidth: 2.4, lineCap: .round)
         for viertel in 0..<4 {
             var p = Path()
             p.move(to: CGPoint(x: 2, y: 2 + l))

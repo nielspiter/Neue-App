@@ -219,6 +219,21 @@ extension String {
     }
 }
 
+/// Abstand darüber nur, wenn darin auch etwas steht.
+struct WennInhalt: Layout {
+    let oben: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard let inhalt = subviews.first else { return .zero }
+        let g = inhalt.sizeThatFits(ProposedViewSize(width: proposal.width, height: nil))
+        return CGSize(width: g.width, height: g.height > 0 ? g.height + oben : 0)
+    }
+
+    func placeSubviews(in rahmen: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first?.place(at: CGPoint(x: rahmen.minX, y: rahmen.minY + oben), anchor: .topLeading, proposal: ProposedViewSize(width: rahmen.width, height: nil))
+    }
+}
+
 /// Setzt mehrzeilige Titel bei gleicher Zeilenzahl so schmal wie möglich: So bleibt kein Wort allein in der zweiten Zeile.
 struct Ausgewogen: Layout {
     /// Breite des längsten Worts: schmaler darf es nie werden.
@@ -359,7 +374,7 @@ struct ZustandsPunkt: View {
 
     var body: some View {
         let gross = stufe.isAccessibilitySize
-        let kappe = zu.schrift(platz, gross: gross, faktor: faktor).halbeKappe, seite = gross ? groesse + 3 : groesse
+        let kappe = zu.schrift(platz, gross: gross, faktor: faktor).halbeKappe, seite = gross && groesse > 8 ? groesse + 3 : groesse
         Circle()
             .fill(farbe)
             .frame(width: seite, height: seite)
@@ -381,6 +396,8 @@ struct HTZeile: View {
     var rolle: HTRolle = .zeile
     /// Zahlen und kurze Wörter bleiben auch bei größter Schrift rechts.
     var kurz = false
+    /// Luft über und unter dem Text, falls er zwei Zeilen braucht.
+    var rand: CGFloat = 8
     @Environment(\.htPlatz) private var platz
     @Environment(\.dynamicTypeSize) private var stufe
 
@@ -405,7 +422,7 @@ struct HTZeile: View {
                 if !stapelt, !wert.isEmpty { rechts.multilineTextAlignment(.trailing) }
                 if pfeil { WeiterPfeil(zu: rolle) }
             }
-            .padding(.vertical, stufe.isAccessibilitySize ? 10 : 8)
+            .padding(.vertical, stufe.isAccessibilitySize ? 10 : rand)
             .frame(minHeight: hoehe - HTStyle.Mass.linie)
         }
         .contentShape(Rectangle())
@@ -425,6 +442,10 @@ struct HTZeile: View {
 
 /// Inhalt, der rollt, wenn er nicht passt, und darunter ein fester Bereich. Der weiche Auslauf steht nur, solange unten noch etwas folgt.
 struct HTSeite<Inhalt: View, Fuss: View>: View {
+    /// Leerer Rand am Ende des Inhalts: Ragt nur er hinaus, folgt nichts mehr.
+    var luft: CGFloat = HTStyle.Mass.eng
+    /// Kennung des Felds, in dem gerade geschrieben wird: Es rollt samt seiner Linie über die Tastatur.
+    var feld: String?
     @ViewBuilder let inhalt: Inhalt
     @ViewBuilder let fuss: Fuss
     @State private var gehtWeiter = false
@@ -432,14 +453,23 @@ struct HTSeite<Inhalt: View, Fuss: View>: View {
 
     var body: some View {
         GeometryReader { platz in
-            ScrollView {
-                inhalt
-                    .frame(maxWidth: .infinity, minHeight: max(0, platz.size.height), alignment: .topLeading)
-                    .background { ende(sichtbar: platz.size.height) }
+            ScrollViewReader { rolle in
+                ScrollView {
+                    inhalt
+                        .frame(maxWidth: .infinity, minHeight: max(0, platz.size.height), alignment: .topLeading)
+                        .background { ende(sichtbar: platz.size.height) }
+                }
+                .coordinateSpace(name: "htSeite")
+                .scrollBounceBehavior(.basedOnSize)
+                .scrollDismissesKeyboard(.interactively)
+                // Die Höhe ändert sich, wenn die Tastatur kommt: dann noch einmal, sobald sie steht.
+                .task(id: Sicht(feld: feld, hoehe: platz.size.height)) {
+                    guard let feld else { return }
+                    try? await Task.sleep(nanoseconds: 250_000_000)
+                    guard !Task.isCancelled else { return }
+                    withAnimation(.easeOut(duration: 0.2)) { rolle.scrollTo(feld, anchor: UnitPoint(x: 0.5, y: 0.9)) }
+                }
             }
-            .coordinateSpace(name: "htSeite")
-            .scrollBounceBehavior(.basedOnSize)
-            .scrollDismissesKeyboard(.interactively)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             fuss
@@ -450,9 +480,14 @@ struct HTSeite<Inhalt: View, Fuss: View>: View {
         .background(grund)
     }
 
+    private struct Sicht: Equatable {
+        let feld: String?
+        let hoehe: CGFloat
+    }
+
     private func ende(sichtbar: CGFloat) -> some View {
         GeometryReader { g in
-            let weiter = g.frame(in: .named("htSeite")).maxY > sichtbar + 1
+            let weiter = g.frame(in: .named("htSeite")).maxY > sichtbar + luft + 1
             Color.clear
                 .onAppear { gehtWeiter = weiter }
                 .onChange(of: weiter) { _, neu in gehtWeiter = neu }

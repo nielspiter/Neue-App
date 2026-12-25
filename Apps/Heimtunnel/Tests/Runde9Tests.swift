@@ -74,6 +74,16 @@ final class Runde9Tests: XCTestCase {
         XCTAssertEqual(Tagesstrahl.stelle(try zeit(22, 18), kalender: wien), 0.75, accuracy: 0.0001)
     }
 
+    /// Uhrzeiten wie in der Statusleiste: „7:40“, Mitternacht „0:00“, zweistellige Stunden unverändert.
+    func testUhrzeitOhneFuehrendeNull() throws {
+        for (stunde, minute) in [(0, 0), (7, 40), (9, 5), (19, 5)] {
+            let d = try XCTUnwrap(Calendar.current.date(bySettingHour: stunde, minute: minute, second: 0, of: Date()))
+            let text = d.uhrzeit
+            XCTAssertFalse(text.hasPrefix("0") && text.dropFirst().first?.isNumber == true, text)
+            XCTAssertTrue(text.contains(String(format: "%02d", minute)), text)
+        }
+    }
+
     // MARK: Unterwegs
 
     /// Grün und „Tunnel steht“ nur, wenn auch das Internet hindurchläuft.

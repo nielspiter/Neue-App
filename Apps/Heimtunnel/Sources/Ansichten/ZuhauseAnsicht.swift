@@ -36,7 +36,7 @@ struct ZuhauseAnsicht: View {
                         .padding(.top, weitere.isEmpty ? 24 : 14)
                 }
                 .padding(.horizontal, HTStyle.Mass.rand)
-                .padding(.top, platz.klein ? 0 : 6)
+                .padding(.top, platz.klein ? 2 : 6)
                 .padding(.bottom, HTStyle.Mass.abstand * 2)
             }
             .background(HTStyle.Farbe.grund)
