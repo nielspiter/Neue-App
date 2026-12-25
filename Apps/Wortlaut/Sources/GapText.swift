@@ -35,7 +35,8 @@ enum GapText {
         return T("gap.clock", DayText.time(from), DayText.time(from.addingTimeInterval(gap.missing)))
     }
 
-    /// Kurz über der Lücke im Streifen: „Unterbrochen 8:14“ oder „Pause 8:14“.
+    /// Kurz über der Lücke im Streifen: „Unterbrochen um 8:14 Uhr“ oder „Pause um 8:14 Uhr“. Das Wort davor trennt die
+    /// Uhrzeit von den Spielzeiten daneben.
     static func label(_ gap: Gap, among gaps: [Gap], startedAt: Date) -> String? {
         guard let from = beginning(gap, among: gaps, startedAt: startedAt) else { return nil }
         let time = DayText.time(from)

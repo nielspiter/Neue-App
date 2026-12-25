@@ -246,7 +246,7 @@ struct ConversationBand: View {
     }
 }
 
-/// Über jeder Lücke im Streifen, was dort war und wann: „Unterbrochen 8:14“. Weicht den Fähnchen aus; wo kein Platz ist, bleibt nur
+/// Über jeder Lücke im Streifen, was dort war und wann: „Unterbrochen um 8:14 Uhr“. Weicht den Fähnchen aus; wo kein Platz ist, bleibt nur
 /// die gestrichelte Lücke, und der Text darunter sagt es.
 struct CutLabels: View {
     struct Label: Equatable {
@@ -288,11 +288,17 @@ struct CutLabels: View {
         return CGFloat(cut.lowerBound + cut.upperBound) / 2 / CGFloat(layout.fields)
     }
 
-    /// Linke Kante: mittig über der Lücke, sonst nach rechts oder links versetzt; `nil` = kein freier Platz.
+    /// Linke Kante: mittig über der Lücke, sonst nach rechts oder links versetzt, zuletzt dicht neben ein Fähnchen, solange die Lücke
+    /// darunter bleibt; `nil` = kein freier Platz.
     nonisolated static func place(at middle: CGFloat, width: CGFloat, total: CGFloat, taken: [ClosedRange<CGFloat>]) -> CGFloat? {
         guard width <= total else { return nil }
-        return [middle - width / 2, middle - 6, middle - width + 6].map { min(max(0, $0), total - width) }
-            .first { x in !taken.contains { $0.overlaps(x...(x + width)) } }
+        func isFree(_ x: CGFloat) -> Bool { !taken.contains { $0.overlaps(x...(x + width)) } }
+        let usual: [CGFloat] = [middle - width / 2, middle - 6, middle - width + 6].map { min(max(0, $0), total - width) }
+        if let x = usual.first(where: isFree) { return x }
+        let beside: [CGFloat] = taken.flatMap { [$0.upperBound + 0.5, $0.lowerBound - width - 0.5] }
+        return beside.first { x in
+            x >= 0 && x + width <= total && x <= middle && middle <= x + width && isFree(x)
+        }
     }
 }
 
@@ -328,21 +334,37 @@ struct FlagKey: View {
 /// Wer welche Farbe hat: ein Stück des Streifens und daneben der Name.
 struct BandLegend: View {
     let people: [Band.Person]
+    /// Nur in einer einzigen Zeile; passt sie nicht, steht nichts da.
+    var isOneLine = false
     private typealias P = AppRecipe.Palette
 
     var body: some View {
-        ChipLayout(spacing: 18, rowSpacing: 2) {
-            ForEach(Self.groups(people), id: \.voice) { group in
-                HStack(spacing: 7) {
-                    RoundedRectangle(cornerRadius: 3).fill(ConversationBand.color(group.voice)).frame(width: 16, height: 9)
-                    Text(group.names).font(.subheadline).foregroundStyle(P.muted)
-                        .multilineTextAlignment(.leading)
-                }
+        content
+            .quietText()
+            // Die Namen stehen auch an jedem Absatz.
+            .accessibilityHidden(true)
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        if isOneLine {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 18) { entries }.lineLimit(1).fixedSize()
+                Color.clear.frame(width: 1, height: 0)
+            }
+        } else {
+            ChipLayout(spacing: 18, rowSpacing: 2) { entries }
+        }
+    }
+
+    private var entries: some View {
+        ForEach(Self.groups(people), id: \.voice) { group in
+            HStack(spacing: 7) {
+                RoundedRectangle(cornerRadius: 3).fill(ConversationBand.color(group.voice)).frame(width: 16, height: 9)
+                Text(group.names).font(.subheadline).foregroundStyle(P.muted)
+                    .multilineTextAlignment(.leading)
             }
         }
-        .quietText()
-        // Die Namen stehen auch an jedem Absatz.
-        .accessibilityHidden(true)
     }
 
     struct Group: Equatable {

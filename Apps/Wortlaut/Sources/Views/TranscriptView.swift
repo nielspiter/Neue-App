@@ -374,6 +374,11 @@ struct TranscriptView: View {
         VStack(alignment: .leading, spacing: 0) {
             tabBar
             if !typeSize.isAccessibilitySize { whoLine.padding(.horizontal, AppRecipe.margin).padding(.top, 4) }
+            if showsLegend {
+                BandLegend(people: BandCache.people(for: conversation), isOneLine: true)
+                    .padding(.horizontal, AppRecipe.margin)
+                    .padding(.top, 10)
+            }
             if !segments.isEmpty {
                 HeadStrip(player: player, band: BandCache.band(for: conversation), focus: threaded,
                           hits: tab == .marked ? segments.filter(\.marked).map(\.start) : [], cuts: cutLabels,
@@ -391,6 +396,13 @@ struct TranscriptView: View {
             Color.clear.preference(key: ParagraphFrames.self,
                                    value: ParagraphFrames.Value(offset: 0, head: geo.frame(in: .named(Self.space)).maxY, frames: []))
         })
+    }
+
+    /// Farben und Namen nur in der Zusammenfassung (in der Abschrift steht der Name an jedem Absatz) und nur, wo Platz ist.
+    private var showsLegend: Bool {
+        guard tab == .summary, conversation.summary?.isEmpty == false else { return false }
+        guard typeSize <= .xLarge, UIScreen.main.bounds.height >= 800 else { return false }
+        return !segments.isEmpty && segments.allSatisfy { !($0.speaker ?? "").isEmpty }
     }
 
     /// Was an den Lücken im Ton war, mit echter Uhrzeit.

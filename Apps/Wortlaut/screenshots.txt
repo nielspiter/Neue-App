@@ -8,7 +8,7 @@ einstieg-fragen -shotStage 0 -shotQuestion 2
 einverstanden -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -shotConsent YES
 07-bezahlseite -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -showPaywall YES -shotAI YES
 14-bezahlseite-monatlich -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -showPaywall YES -shotAI YES -shotPlan monthly
-07b-bezahlseite-ohne-ki -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -showPaywall YES
+07b-bezahlseite-ohne-ki -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -showPaywall YES -shotAI NO
 erstes-gespraech -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -demoCount 1
 02-gespraeche -shotStage 2 -seedDemo YES -shotDay 2026-12-17
 03-aufnahme -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -shotRecord YES
@@ -55,13 +55,13 @@ wer-spricht-polnisch -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst Y
 profil-franzoesisch -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -startTab me -wortlaut.appLanguage fr -wortlaut.language fr-FR
 07-bezahlseite-franzoesisch -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -showPaywall YES -shotAI YES -wortlaut.appLanguage fr -wortlaut.language fr-FR
 07-bezahlseite-polnisch -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -showPaywall YES -shotAI YES -wortlaut.appLanguage pl -wortlaut.language pl-PL
-07b-bezahlseite-ohne-ki-polnisch -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -showPaywall YES -wortlaut.appLanguage pl -wortlaut.language pl-PL
+07b-bezahlseite-ohne-ki-polnisch -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -showPaywall YES -shotAI NO -wortlaut.appLanguage pl -wortlaut.language pl-PL
 # Größte Schrift
 gross-abschrift -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -shotTime 222 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 11-bezahlseite-gross -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -showPaywall YES -shotAI YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 12-bezahlseite-gross-preise -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -showPaywall YES -shotAI YES -shotMiddle YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 13-bezahlseite-gross-tage -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -showPaywall YES -shotAI YES -shotEnd YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-gross-bezahlseite-ohne-ki -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-bezahlseite-ohne-ki -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -showPaywall YES -shotAI NO -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-leer -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-einstieg -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-vor-der-abfrage -shotStage 0 -shotQuestion 2 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL

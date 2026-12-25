@@ -61,6 +61,18 @@ enum OnDeviceSummary {
         return false
     }
 
+    /// Kann das Modell auf diesem iPhone Gespräche in dieser Sprache zusammenfassen?
+    static func speaks(_ languageCode: String) -> Bool {
+        guard isAvailable else { return false }
+        #if canImport(FoundationModels)
+        if #available(iOS 26.0, *) {
+            let wanted = Locale.Language(identifier: languageCode).languageCode
+            return SystemLanguageModel.default.supportedLanguages.contains { $0.languageCode == wanted }
+        }
+        #endif
+        return false
+    }
+
     /// Was der Nutzer liest, wenn es nicht klappt.
     static func message(for error: Error) -> String {
         switch error as? Failure {

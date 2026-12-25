@@ -235,6 +235,8 @@ final class BandTests: XCTestCase {
         let beside = try XCTUnwrap(CutLabels.place(at: 200, width: 100, total: 353, taken: [240...259]))
         XCTAssertLessThan(beside + 100, 240)
         XCTAssertNil(CutLabels.place(at: 200, width: 100, total: 353, taken: [150...250]))
+        let between = try XCTUnwrap(CutLabels.place(at: 205, width: 145, total: 353, taken: [90...109, 262...281]), "Zwischen zwei Fähnchen ist Platz")
+        XCTAssertTrue(between > 109 && between + 145 < 262)
         let cut = Band(spans: [Band.Span(start: 0, end: 100, voice: .first)], marks: [], duration: 100, holes: [Band.Hole(start: 50, end: 50)])
         XCTAssertEqual(try XCTUnwrap(CutLabels.middle(of: 50, in: BandLayout(cut))), 0.5, accuracy: 0.03)
         XCTAssertNil(CutLabels.middle(of: 50, in: BandLayout(band([(0, 100, .first)], duration: 100))))

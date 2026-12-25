@@ -128,7 +128,8 @@ struct PlusPlan: Identifiable {
 /// Aufgabe; die Voraussetzung steht gleich darunter. Kann es das nicht, wirbt die Seite nicht damit und sagt es vor dem Kauf.
 ///
 /// Es gelten dieselben Regeln wie im Kern: Groß steht nur der Betrag, den Apple abbucht. Das Jahr ist vorausgewählt.
-/// Am Knopf stehen immer Betrag und voller Tag der ersten Abbuchung, der Zeitstrahl zeigt beides im Verlauf. Ohne Antwort von Apple gibt es keinen Preis und keinen Kauf.
+/// Am Knopf stehen immer Betrag und voller Tag der ersten Abbuchung; der Zeitstrahl zeigt nur die Tage, damit derselbe Betrag nicht
+/// dreimal dasteht. Ohne Antwort von Apple gibt es keinen Preis und keinen Kauf.
 struct PlusView: View {
     let onClose: () -> Void
     @Environment(CoreServices.self) private var core
@@ -192,12 +193,14 @@ struct PlusView: View {
 
     // MARK: Teile
 
-    /// Fasst dieses iPhone selbst zusammen? `-shotAI YES` nur für Bildschirmfotos (der Simulator kann es nie).
+    /// Fasst dieses iPhone Gespräche in der Sprache des Nutzers zusammen? `-shotAI YES` und `-shotAI NO` nur für Bildschirmfotos: Ein
+    /// Simulator auf einem Mac mit Apple Intelligence kann es, einer ohne nicht.
     private var canSummarize: Bool {
         #if DEBUG
-        if UserDefaults.standard.bool(forKey: "shotAI") { return true }
+        let defaults = UserDefaults.standard
+        if defaults.object(forKey: "shotAI") != nil { return defaults.bool(forKey: "shotAI") }
         #endif
-        return OnDeviceSummary.isAvailable
+        return OnDeviceSummary.speaks(Recorder.preferredLanguage)
     }
 
     private var titleText: String { canSummarize ? T("plus.title.todo") : T("plus.title") }
@@ -205,8 +208,8 @@ struct PlusView: View {
     /// `isTight`: Das Beispiel steht enger, damit es neben dem Zeitstrahl Platz behält.
     private func page(showsSample: Bool, isTight: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            if showsSample { example(size: isTight ? 20 : 22).padding(.top, isTight ? 10 : 20) }
-            included.padding(.top, isTight ? 12 : 20)
+            if showsSample { example(size: isTight ? 20 : 22, isShort: isTight).padding(.top, isTight ? 10 : 18) }
+            benefits(spacing: isTight ? 4 : 7).padding(.top, isTight ? 12 : 18)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, AppRecipe.margin)
@@ -219,10 +222,8 @@ struct PlusView: View {
             // Die Überschrift bricht hier selbst um.
             FitText(text: titleText.replacingOccurrences(of: "\n", with: " "), size: 34, weight: .semibold, style: .largeTitle).foregroundStyle(P.ink)
                 .accessibilityAddTraits(.isHeader)
-            if canSummarize { needs.padding(.top, 16) }
-            example(size: 25).padding(.top, 32)
-            extras.padding(.top, 28)
-            if !canSummarize { needs.padding(.top, 20) }
+            benefits(spacing: 22).padding(.top, 22)
+            example(size: 25, isShort: true).padding(.top, 40)
             FitText(text: T("plus.choose"), size: 34, weight: .semibold, style: .largeTitle).foregroundStyle(P.ink)
                 .accessibilityAddTraits(.isHeader)
                 .padding(.top, 48).padding(.bottom, 14)
@@ -251,32 +252,49 @@ struct PlusView: View {
         .accessibilityIdentifier("plus.close")
     }
 
-    /// Vom Streifen zum Ergebnis: die Aufgaben aus der Zusammenfassung des Beispiels, dieselben wie in der App, oder, wo es die nicht gibt, ein markierter Satz.
+    /// Vom Streifen zum Ergebnis: die Aufgaben aus der Zusammenfassung des Beispiels, dieselben wie in der App, oder, wo es die nicht
+    /// gibt, ein markierter Satz. „Beispiel …“ steht nur da, wenn auch eines zu sehen ist; bei großer Schrift darunter, sonst bliebe
+    /// das Wort allein am unteren Rand stehen.
     @ViewBuilder
-    private func example(size: CGFloat) -> some View {
-        let band = Band.make(segments: sample, duration: DemoData.appointmentLength)
+    private func example(size: CGFloat, isShort: Bool) -> some View {
+        let tasks = canSummarize ? SummaryLine.parse(T("demo.1.summary")).filter { !$0.isBullet }.map(\.text) : []
+        let highlight = canSummarize ? nil : Highlight.make(from: sample)
+        if let task = tasks.first {
+            labelled { taskExample(task, second: isShort || tasks.count < 2 ? nil : tasks[1], size: size) }
+        } else if let highlight {
+            labelled { sentenceExample(highlight, size: size) }
+        }
+    }
+
+    private func labelled<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            sampleNote
-            if canSummarize {
-                let tasks = SummaryLine.parse(T("demo.1.summary")).filter { !$0.isBullet }.map(\.text)
-                if let task = tasks.first {
-                    SoundThread(band: band, ring: SummaryLine.time(of: task, in: sample).map { band.middle(at: $0) }, showsFlags: false, depth: 14) {
-                        VStack(alignment: .leading, spacing: 10) {
-                            TaskAtThread(text: task, size: size) { TaskBox().accessibilityHidden(true) } detail: { EmptyView() }
-                            if tasks.count > 1, !typeSize.isAccessibilitySize { secondTask(tasks[1]) }
-                        }
-                    }
-                }
-            } else if let highlight = Highlight.make(from: sample) {
-                SoundThread(band: band, ring: highlight.time, showsFlags: false) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        ThreadCaption(name: highlight.speaker.map { Speaker.display($0) } ?? "")
-                        ThreadSentence(text: highlight.text, size: size)
-                    }
-                }
-            }
+            if !scrollsAll { sampleNote }
+            content()
+            if scrollsAll { sampleNote }
         }
         .accessibilityElement(children: .combine)
+    }
+
+    private var sampleBand: Band { Band.make(segments: sample, duration: DemoData.appointmentLength) }
+
+    private func taskExample(_ task: String, second: String?, size: CGFloat) -> some View {
+        let band = sampleBand
+        let ring = SummaryLine.time(of: task, in: sample).map { band.middle(at: $0) }
+        return SoundThread(band: band, ring: ring, showsFlags: false, depth: 14) {
+            VStack(alignment: .leading, spacing: 10) {
+                TaskAtThread(text: task, size: size) { TaskBox().accessibilityHidden(true) } detail: { EmptyView() }
+                if let second { secondTask(second) }
+            }
+        }
+    }
+
+    private func sentenceExample(_ highlight: Highlight, size: CGFloat) -> some View {
+        SoundThread(band: sampleBand, ring: highlight.time, showsFlags: false) {
+            VStack(alignment: .leading, spacing: 4) {
+                ThreadCaption(name: highlight.speaker.map { Speaker.display($0) } ?? "")
+                ThreadSentence(text: highlight.text, size: size)
+            }
+        }
     }
 
     private func secondTask(_ text: String) -> some View {
@@ -290,35 +308,73 @@ struct PlusView: View {
         FitText(text: T("plus.sample"), style: .subheadline, isStyleSize: true).foregroundStyle(P.muted)
     }
 
-    /// Unter dem Beispiel: was die Zusammenfassung voraussetzt und was sonst noch dazugehört. Kann das iPhone nicht zusammenfassen, steht
-    /// das als Letztes da.
-    private var included: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            if canSummarize { needs }
-            extras
-            if !canSummarize { needs }
+    // MARK: Was man bekommt
+
+    /// Drei Vorteile, die auf diesem iPhone wirklich gehen. Ohne Apple Intelligence kommt die Zusammenfassung hier nicht vor.
+    private var advantages: [String] {
+        let talks = T("plus.f.talks", Allowance.freePerWeek)
+        if canSummarize { return [T("plus.f.ai"), talks, T("plus.f.more", FoldersView.freeFolders)] }
+        return [talks, T("plus.f.folders", FoldersView.freeFolders), T("plus.f.files")]
+    }
+
+    /// Warum es hier keine Zusammenfassung gibt: Dem Modell fehlt nur die Sprache, oder es gibt keines.
+    private var noSummaryText: String {
+        let hasModel = OnDeviceSummary.isAvailable && !showsSamples
+        return Self.joined(hasModel ? T("plus.f.noLanguage") : T("plus.f.noSummary"))
+    }
+
+    /// Die „26“ steht nie allein in einer Zeile.
+    private static func joined(_ text: String) -> String { text.replacingOccurrences(of: "iOS 26", with: "iOS\u{00A0}26") }
+
+    private func benefits(spacing: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: spacing) {
+            if scrollsAll {
+                ForEach(advantages, id: \.self) { largeCheck($0) }
+            } else {
+                // Alle Zeilen gleich groß: Passt eine nicht, werden alle etwas kleiner.
+                ViewThatFits(in: .horizontal) {
+                    checks(.body, spacing: spacing)
+                    checks(.callout, spacing: spacing)
+                    checks(.subheadline, spacing: spacing)
+                }
+            }
+            if !canSummarize {
+                FitText(text: noSummaryText, style: .footnote, isStyleSize: true).foregroundStyle(P.muted)
+                    .padding(.top, 2)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    @ViewBuilder
-    private var needs: some View {
-        if canSummarize, !typeSize.isAccessibilitySize {
-            // In einer Zeile, solange es geht.
-            ViewThatFits(in: .horizontal) {
-                Text(T("plus.f.ai")).lineLimit(1)
-                Text(T("plus.f.ai")).lineLimit(1).font(.footnote.weight(.semibold))
-                Text(T("plus.f.ai")).fixedSize(horizontal: false, vertical: true)
-            }
-            .font(.subheadline.weight(.semibold)).foregroundStyle(P.ink)
-        } else {
-            FitText(text: canSummarize ? T("plus.f.ai") : T("plus.f.noSummary"), style: .subheadline, isStyleSize: true).foregroundStyle(P.ink)
+    private func checks(_ font: Font, spacing: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: spacing) {
+            ForEach(advantages, id: \.self) { checkRow($0, font: font) }
         }
     }
 
-    private var extras: some View {
-        FitText(text: T("plus.f.talks", Allowance.freePerWeek) + ". " + T("plus.f.more", FoldersView.freeFolders) + ".", style: .subheadline, isStyleSize: true)
-            .foregroundStyle(P.muted)
+    /// Was nach einem Zeilenumbruch im Text steht („ab iOS 26“), kommt klein darunter.
+    private func checkRow(_ text: String, font: Font) -> some View {
+        let lines = Self.joined(text).components(separatedBy: "\n")
+        return HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Image(systemName: "checkmark").font(.system(size: 14, weight: .semibold)).frame(width: 18).accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(lines[0]).font(font).foregroundStyle(P.ink).lineLimit(1).minimumScaleFactor(0.8)
+                if lines.count > 1 { Text(lines[1]).font(.footnote).foregroundStyle(P.muted).lineLimit(1) }
+            }
+        }
+        .foregroundStyle(P.ink)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func largeCheck(_ text: String) -> some View {
+        let side: CGFloat = typeSize.isAccessibilitySize ? 32 : 18
+        let line = Self.joined(text).replacingOccurrences(of: "\n", with: ", ")
+        return HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Image(systemName: "checkmark").font(.system(size: side * 0.8, weight: .semibold)).frame(width: side).accessibilityHidden(true)
+            FitText(text: line, style: .subheadline, isStyleSize: true, inset: side + 12).multilineTextAlignment(.leading)
+        }
+        .foregroundStyle(P.ink)
+        .accessibilityElement(children: .combine)
     }
 
     // MARK: Wann wie viel
@@ -326,11 +382,11 @@ struct PlusView: View {
     /// Heute und die Tage, an denen etwas geschieht; dieselben Angaben als Zeitstrahl und bei großer Schrift untereinander.
     private func moments(_ plan: PlusPlan) -> [ChargeLine.Moment] {
         guard plan.trialDays > 0 else {
-            return [ChargeLine.Moment(day: T("day.today"), text: plan.price, start: 0),
-                    ChargeLine.Moment(day: PlusPlan.nextDay(isYearly: plan.isYearly), text: plan.price, start: ChargeLine.free)]
+            return [ChargeLine.Moment(day: T("day.today"), text: T("plus.line.charge"), start: 0),
+                    ChargeLine.Moment(day: PlusPlan.nextDay(isYearly: plan.isYearly), text: T("plus.line.charge"), start: ChargeLine.free)]
         }
         var result = [ChargeLine.Moment(day: T("day.today"), text: T("plus.line.free"), start: 0),
-                      ChargeLine.Moment(day: PlusPlan.shortDay(after: plan.trialDays), text: plan.price, start: ChargeLine.free)]
+                      ChargeLine.Moment(day: PlusPlan.shortDay(after: plan.trialDays), text: T("plus.line.charge"), start: ChargeLine.free)]
         if reminder == .sure, let day = PlusPlan.reminderDay(trialDays: plan.trialDays) {
             let moment = ChargeLine.Moment(day: PlusPlan.shortDay(after: day), text: T("plus.line.reminder"),
                                            start: ChargeLine.free * CGFloat(day) / CGFloat(plan.trialDays))
@@ -348,13 +404,11 @@ struct PlusView: View {
     }
 
     private func dayRows(_ plan: PlusPlan) -> some View {
-        let shown = moments(plan)
-        return VStack(alignment: .leading, spacing: 18) {
-            ForEach(shown) { moment in
+        VStack(alignment: .leading, spacing: 18) {
+            ForEach(moments(plan)) { moment in
                 VStack(alignment: .leading, spacing: 0) {
                     FitText(text: moment.day.replacingOccurrences(of: " ", with: "\u{00A0}"), weight: .semibold, isStyleSize: true).foregroundStyle(P.ink)
-                    FitText(text: plan.trialDays > 0 && moment.id == shown.last?.id ? T("plus.line.firstCharge", plan.price) : moment.text,
-                            style: .subheadline, isStyleSize: true).foregroundStyle(P.muted)
+                    FitText(text: moment.text, style: .subheadline, isStyleSize: true).foregroundStyle(P.muted)
                 }
                 .monospacedDigit()
                 .accessibilityElement(children: .combine)

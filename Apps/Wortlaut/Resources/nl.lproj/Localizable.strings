@@ -341,7 +341,7 @@
 
 /* Entwurf „neun“ (25.12.2026): Betrag und Tag am Knopf, je Stimme eine Reihe */
 "plus.choose" = "Kies een prijs";
-"plus.line.firstCharge" = "eerste afschrijving %@";
+"plus.line.charge" = "Afschrijving";
 "plus.due.trial" = "Vandaag gratis, vanaf %1$@ %2$@";
 "plus.due.trial.short" = "vanaf %1$@\n%2$@";
 "plus.due.yearly" = "Vandaag %@, daarna elk jaar";
@@ -357,9 +357,13 @@
 "me.bars.others" = "Anderen";
 
 /* Dritte Runde (25.12.2026): Lücke mit Uhrzeit, Griffe erst nach Tipp, voller Tag am Knopf */
-"plus.f.ai" = "Samenvattingen met Apple Intelligence, vanaf iOS 26";
+"plus.f.ai" = "Samenvattingen met Apple Intelligence\nvanaf iOS 26";
 "plus.due.from" = "Vanaf %1$@: %2$@";
-"gap.label" = "Onderbroken %@";
-"gap.label.pause" = "Pauze %@";
+"gap.label" = "Onderbroken om %@ uur";
+"gap.label.pause" = "Pauze om %@ uur";
 "speaker.alternate.how" = "Tot het einde: %@";
 "speaker.grips" = "Versleep de grepen en tik op één naam voor alle.";
+"plus.f.folders" = "Meer dan %d mappen maken";
+"plus.f.files" = "Delen als pdf en ondertitels";
+"plus.f.noLanguage" = "Samenvatting: nog niet in de taal van uw gesprekken.";
+"speaker.many" = "Meerdere alinea’s toewijzen";

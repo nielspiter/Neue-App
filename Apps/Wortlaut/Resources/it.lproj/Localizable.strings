@@ -341,7 +341,7 @@
 
 /* Entwurf „neun“ (25.12.2026): Betrag und Tag am Knopf, je Stimme eine Reihe */
 "plus.choose" = "Scegli il prezzo";
-"plus.line.firstCharge" = "primo addebito %@";
+"plus.line.charge" = "Addebito";
 "plus.due.trial" = "Oggi gratis, dal %1$@ %2$@";
 "plus.due.trial.short" = "dal %1$@\n%2$@";
 "plus.due.yearly" = "Oggi %@, poi ogni anno";
@@ -357,9 +357,13 @@
 "me.bars.others" = "Gli altri";
 
 /* Dritte Runde (25.12.2026): Lücke mit Uhrzeit, Griffe erst nach Tipp, voller Tag am Knopf */
-"plus.f.ai" = "Riepiloghi con Apple Intelligence, da iOS 26";
+"plus.f.ai" = "Riepiloghi con Apple Intelligence\nda iOS 26";
 "plus.due.from" = "Dal %1$@: %2$@";
-"gap.label" = "Interrotto %@";
-"gap.label.pause" = "Pausa %@";
+"gap.label" = "Interrotto alle ore %@";
+"gap.label.pause" = "Pausa alle ore %@";
 "speaker.alternate.how" = "Fino alla fine: %@";
 "speaker.grips" = "Trascini le maniglie, poi tocchi un nome per tutti.";
+"plus.f.folders" = "Creare più di %d cartelle";
+"plus.f.files" = "Condividere come PDF e sottotitoli";
+"plus.f.noLanguage" = "Riepilogo: non ancora nella lingua delle Sue conversazioni.";
+"speaker.many" = "Assegnare più paragrafi";
