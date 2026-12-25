@@ -35,7 +35,7 @@ struct RootView: View {
     var body: some View {
         TabView(selection: $focus.tab) {
             MapScreen(drawRequest: drawRequest, onEntry: openEntry).toolbar(.hidden, for: .tabBar).tag("map")
-            LogView().toolbar(.hidden, for: .tabBar).tag("log")
+            LogView { openEntry($0, nil, nil) }.toolbar(.hidden, for: .tabBar).tag("log")
             SitView().toolbar(.hidden, for: .tabBar).tag("sit")
             ProfileScreen().toolbar(.hidden, for: .tabBar).tag("me")
         }

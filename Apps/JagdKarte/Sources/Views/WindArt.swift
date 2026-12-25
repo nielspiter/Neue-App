@@ -3,7 +3,7 @@ import MapKit
 import PhotoCore
 
 // Das Bild der App: der eigene Geruch als Fahne am Sitz. Dieselbe Form steht auf der echten Karte (MapScreen), in jedem Ausschnitt des Reviers
-// (RevierCutout) und klein in Listen (MiniPlume).
+// (RevierCutout) und als Pfeil in Listen (ScentArrow).
 
 /// Gemeinsame Zeichenteile für alle Bilder der App.
 enum WindArt {
@@ -111,20 +111,19 @@ struct GroundGlyph: Shape {
     }
 }
 
-/// Kleine Fahne in Listen und der Stundenleiste: das spitze Ende ist der Sitz, das breite zeigt, wohin der Geruch zieht.
-struct MiniPlume: View {
+/// Kleiner Pfeil in Listen und der Stundenleiste: zeigt wie die Fahne dorthin, wohin der Geruch zieht.
+struct ScentArrow: View {
     let wind: WindDir
     var size: CGFloat = 13
 
     var body: some View {
         Canvas { ctx, area in
             let mid = CGPoint(x: area.width / 2, y: area.height / 2)
-            let start = WindArt.place(CGPoint(x: -0.5, y: 0), from: mid, length: size, bearing: wind.scentDegrees)
-            // Etwas breiter als die große Fahne, damit man die Richtung auch klein erkennt.
-            var shape = WindArt.shape(at: .zero, length: size, bearing: 90)
-            shape = shape.applying(CGAffineTransform(scaleX: 1, y: 1.35))
-            let turn = CGAffineTransform(translationX: start.x, y: start.y).rotated(by: CGFloat((wind.scentDegrees - 90) * .pi / 180))
-            ctx.fill(shape.applying(turn), with: .foreground)
+            func p(_ x: CGFloat, _ y: CGFloat) -> CGPoint { WindArt.place(CGPoint(x: x, y: y), from: mid, length: size, bearing: wind.scentDegrees) }
+            var arrow = Path()
+            arrow.addLines([p(-0.45, 0), p(0.45, 0)])
+            arrow.addLines([p(0.08, -0.36), p(0.45, 0), p(0.08, 0.36)])
+            ctx.stroke(arrow, with: .foreground, style: StrokeStyle(lineWidth: size * 0.14, lineCap: .round, lineJoin: .round))
         }
         .frame(width: size + 2, height: size + 2)
         .accessibilityHidden(true)
@@ -187,30 +186,51 @@ final class MapImages {
     static let shared = MapImages()
     private var cache: [String: UIImage] = [:]
 
-    static func key(_ a: Coord, _ b: Coord, _ size: CGSize, dark: Bool) -> String {
-        String(format: "%.5f %.5f %.5f %.5f %d %d %d", a.lat, a.lon, b.lat, b.lon, Int(size.width.rounded()), Int(size.height.rounded()), dark ? 1 : 0)
+    static func key(_ a: Coord, _ b: Coord, _ size: CGSize, dark: Bool, kind: MapKind = .standard) -> String {
+        String(format: "%.5f %.5f %.5f %.5f %d %d %d ", a.lat, a.lon, b.lat, b.lon, Int(size.width.rounded()), Int(size.height.rounded()), dark ? 1 : 0)
+            + kind.rawValue
     }
 
     func cached(_ key: String) -> UIImage? { cache[key] }
 
-    /// `nil` ohne Netz: Dann bleibt die ruhige Fläche stehen.
-    func image(from a: Coord, to b: Coord, size: CGSize, dark: Bool) async -> UIImage? {
-        let key = Self.key(a, b, size, dark: dark)
+    /// So hoch ist der Streifen am unteren Rand, in dem Apple sein Zeichen zeichnet. Er wird mitgeholt und abgeschnitten, damit weder Grenze noch
+    /// Zuschnitt das Zeichen halbieren; die Herkunft steht dafür ganz als `MapCredit` am Bild.
+    private static let markStrip: CGFloat = 40
+
+    /// Wohin das geholte Bild gezeichnet wird, damit seine Punkte `first` und `last` genau auf den Ecken der Fläche liegen.
+    static func placement(first: CGPoint, last: CGPoint, image: CGSize, in size: CGSize) -> CGRect? {
+        let w = last.x - first.x, h = last.y - first.y
+        guard w > 1, h > 1 else { return nil }
+        let sx = size.width / w, sy = size.height / h
+        return CGRect(x: -first.x * sx, y: -first.y * sy, width: image.width * sx, height: image.height * sy)
+    }
+
+    /// Kartenbild genau zwischen der Ecke oben links `a` und unten rechts `b`. `nil` ohne Netz: Dann bleibt die ruhige Fläche stehen.
+    func image(from a: Coord, to b: Coord, size: CGSize, dark: Bool, kind: MapKind = .standard) async -> UIImage? {
+        let key = Self.key(a, b, size, dark: dark, kind: kind)
         if let known = cache[key] { return known }
         guard a.isValid, b.isValid, size.width > 8, size.height > 8 else { return nil }
         let p = MKMapPoint(a.clCoordinate), q = MKMapPoint(b.clCoordinate)
         let options = MKMapSnapshotter.Options()
-        options.mapRect = MKMapRect(x: min(p.x, q.x), y: min(p.y, q.y), width: abs(p.x - q.x), height: abs(p.y - q.y))
-        options.size = size
-        options.mapType = .mutedStandard
+        options.mapRect = MKMapRect(x: min(p.x, q.x), y: min(p.y, q.y), width: abs(p.x - q.x),
+                                    height: abs(p.y - q.y) * Double((size.height + Self.markStrip) / size.height))
+        options.size = CGSize(width: size.width, height: size.height + Self.markStrip)
+        options.mapType = kind.imageType
         options.pointOfInterestFilter = .excludingAll
         options.traitCollection = UITraitCollection(traitsFrom: [
             UITraitCollection(userInterfaceStyle: dark ? .dark : .light), UITraitCollection(displayScale: 3)
         ])
-        guard let shot = try? await MKMapSnapshotter(options: options).start() else { return nil }
+        guard let shot = try? await MKMapSnapshotter(options: options).start(),
+              // Apple darf den Ausschnitt anpassen: Darum zählt, wo die Ecken im fertigen Bild wirklich liegen.
+              let target = Self.placement(first: shot.point(for: a.clCoordinate), last: shot.point(for: b.clCoordinate), image: shot.image.size, in: size)
+        else { return nil }
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 3
+        format.opaque = true
+        let picture = UIGraphicsImageRenderer(size: size, format: format).image { _ in shot.image.draw(in: target) }
         if cache.count > 40 { cache.removeAll() }
-        cache[key] = shot.image
-        return shot.image
+        cache[key] = picture
+        return picture
     }
 }
 
@@ -218,13 +238,14 @@ final class MapImages {
 struct MapImage: View {
     let fit: RevierFit
     let size: CGSize
+    var kind = MapKind.standard
     @Environment(\.colorScheme) private var scheme
     @State private var image: UIImage?
 
     var body: some View {
         let a = fit.coord(at: .zero), b = fit.coord(at: CGPoint(x: size.width, y: size.height))
         let dark = scheme == .dark
-        let key = MapImages.key(a, b, size, dark: dark)
+        let key = MapImages.key(a, b, size, dark: dark, kind: kind)
         ZStack {
             AppRecipe.soft
             if let picture = MapImages.shared.cached(key) ?? image {
@@ -234,7 +255,7 @@ struct MapImage: View {
         .frame(width: size.width, height: size.height)
         .task(id: key) {
             image = nil
-            image = await MapImages.shared.image(from: a, to: b, size: size, dark: dark)
+            image = await MapImages.shared.image(from: a, to: b, size: size, dark: dark, kind: kind)
         }
         .accessibilityHidden(true)
     }
@@ -304,6 +325,21 @@ struct RevierCutout: View {
     private func drawSpots(_ ctx: GraphicsContext, _ fit: RevierFit) {
         let points = SpotLayout.spread(spots.map { fit.point($0.coord) })
         for (spot, p) in zip(spots, points) { SpotDot.draw(ctx, at: p, rank: spot.rank) }
+    }
+}
+
+/// Blasser Umriss eines Reviers, solange es nichts zu zeigen gibt. Ohne Kartenbild.
+struct GroundOutline: View {
+    let boundary: [Coord]
+
+    var body: some View {
+        GeometryReader { g in
+            if let fit = RevierFit(boundary, size: g.size, padding: 2) {
+                fit.path(boundary).fill(AppRecipe.soft)
+                fit.path(boundary).stroke(AppRecipe.other, style: StrokeStyle(lineWidth: 2.2, lineCap: .round, lineJoin: .round, dash: [0.1, 6]))
+            }
+        }
+        .accessibilityHidden(true)
     }
 }
 
@@ -522,13 +558,12 @@ struct RosePicker<Center: View>: View {
     let selected: [WindDir]
     let color: Color
     let onColor: Color
+    /// Kranz 26 breit um Radius 112.
+    var inner: CGFloat = 99
+    var outer: CGFloat = 125
     let action: (WindDir) -> Void
     @ViewBuilder var center: Center
     @Environment(\.dynamicTypeSize) private var typeSize
-
-    /// Kranz 26 breit um Radius 112.
-    private let inner: CGFloat = 99
-    private let outer: CGFloat = 125
 
     var body: some View {
         if typeSize.isAccessibilitySize {

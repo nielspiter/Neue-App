@@ -403,8 +403,8 @@ final class JagdKarteTests: XCTestCase {
         XCTAssertEqual(day.now?.isNow, true)
         XCTAssertEqual(day.slots.last?.date, at(2026, 12, 20, 16, 0))
         XCTAssertEqual(day.turn?.date, at(2026, 12, 20, 16, 0))
-        // Stundenleiste: jetzt, 13, 15 und 16 Uhr.
-        XCTAssertEqual(day.picks.map(\.date), [at(2026, 12, 20, 9, 41), at(2026, 12, 20, 13, 0), at(2026, 12, 20, 15, 0), at(2026, 12, 20, 16, 0)])
+        // Stundenleiste: jetzt, dann in gleichem Abstand 12, 14 und 16 Uhr.
+        XCTAssertEqual(day.picks.map(\.date), [at(2026, 12, 20, 9, 41), at(2026, 12, 20, 12, 0), at(2026, 12, 20, 14, 0), at(2026, 12, 20, 16, 0)])
         let later = day.starting(at: at(2026, 12, 20, 16, 0))
         XCTAssertEqual(later.now?.direction, .w)
         XCTAssertEqual(later.slots.count, 1)
@@ -588,6 +588,21 @@ final class JagdKarteTests: XCTestCase {
         }
     }
 
+    /// Reihen im Formular: alle Wahlfelder, höchstens zwei nebeneinander, links männlich und rechts weiblich.
+    func testChoiceRows() {
+        for s in Species.allCases where s.isHoofed {
+            let rows = GameName.rows(for: s)
+            XCTAssertEqual(rows.flatMap { $0 }, GameName.choices(for: s), s.rawValue)
+            for row in rows {
+                XCTAssertLessThanOrEqual(row.count, 2)
+                if row.count == 2, row[0].sex != .unknown {
+                    XCTAssertEqual(row.map(\.sex), [.male, .female], s.rawValue)
+                    XCTAssertEqual(row[0].age, row[1].age, s.rawValue)
+                }
+            }
+        }
+    }
+
     func testLogFilter() {
         let revier = UUID()
         let all = LogFilter(year: 2026)
@@ -705,7 +720,7 @@ final class JagdKarteTests: XCTestCase {
         for f in FacilityKind.allCases { keys.append("facility.\(f.rawValue)") }
         for e in EntryKind.allCases { keys += ["entry.\(e.rawValue)", "entry.\(e.rawValue).d"] }
         for a in ["light", "night", "seasons", "year", "map"] { keys += ["about.\(a)", "about.\(a).t"] }
-        for n in 1...4 { keys += ["plan.s\(n)", "plan.s\(n).d"] }
+        keys += ["plan.title", "plan.hint", "plan.fit", "plan.next", "log.first.harvest", "log.first.sighting"]
         for key in keys { XCTAssertNotNil(table[key], key) }
     }
 
@@ -885,6 +900,64 @@ final class JagdKarteTests: XCTestCase {
             for j in (i + 1)..<3 { XCTAssertGreaterThan(hypot(result[i].x - result[j].x, result[i].y - result[j].y), 10) }
         }
         XCTAssertEqual(SpotLayout.spread([same]), [same])
+    }
+
+    /// Der Sitz steht auf jedem iPhone genau in der Mitte von Rose und Kreisen, im selben Maßstab, und die Rose passt zwischen Kopf und Blatt.
+    func testSeatStandsInTheMiddleOfItsRose() {
+        for (width, screen, top) in [(375, 667, 20), (375, 812, 50), (393, 852, 59), (402, 874, 62), (440, 956, 62)] as [(CGFloat, CGFloat, CGFloat)] {
+            for sheet in [250, 340] as [CGFloat] {
+                let frame = SeatFrame(width: width, screen: screen, headBottom: top + 88, sheet: sheet)
+                for seat in DemoData.seats.map(\.coord) {
+                    let map = frame.map(around: seat)
+                    XCTAssertEqual(map.point(seat).x, frame.mid.x, accuracy: 0.001)
+                    XCTAssertEqual(map.point(seat).y, frame.mid.y, accuracy: 0.001)
+                    for bearing in [0.0, 90, 180, 270] {
+                        let p = map.point(seat.offset(meters: 300, bearing: bearing))
+                        XCTAssertEqual(hypot(p.x - frame.mid.x, p.y - frame.mid.y), map.length(meters: 300), accuracy: 0.1)
+                    }
+                    XCTAssertLessThan(map.length(meters: 300), frame.ring - 8)
+                }
+                XCTAssertGreaterThanOrEqual(frame.mid.y - frame.ring, top + 88)
+                XCTAssertLessThanOrEqual(frame.mid.y + frame.ring, screen - sheet)
+            }
+        }
+    }
+
+    /// Weicht Apples Bild vom bestellten Ausschnitt ab, wird es so gezeichnet, dass seine Ecken wieder stimmen.
+    @MainActor
+    func testMapImageIsAlignedToItsCorners() throws {
+        let size = CGSize(width: 200, height: 100)
+        let exact = try XCTUnwrap(MapImages.placement(first: .zero, last: CGPoint(x: 200, y: 100), image: CGSize(width: 200, height: 140), in: size))
+        XCTAssertEqual(exact, CGRect(x: 0, y: 0, width: 200, height: 140))
+        let first = CGPoint(x: 10, y: 20), last = CGPoint(x: 110, y: 70)
+        let target = try XCTUnwrap(MapImages.placement(first: first, last: last, image: CGSize(width: 120, height: 90), in: size))
+        XCTAssertEqual(target.minX + first.x * target.width / 120, 0, accuracy: 0.001)
+        XCTAssertEqual(target.minY + first.y * target.height / 90, 0, accuracy: 0.001)
+        XCTAssertEqual(target.minX + last.x * target.width / 120, 200, accuracy: 0.001)
+        XCTAssertEqual(target.minY + last.y * target.height / 90, 100, accuracy: 0.001)
+        XCTAssertNil(MapImages.placement(first: last, last: first, image: size, in: size))
+    }
+
+    /// Ein gleichmäßiger Versatz in der Umrechnung der Karte darf keinen Grenzpunkt verschieben.
+    @MainActor
+    func testTapIsMeasuredFromTheCrosshair() {
+        let center = Coord(lat: 50.505, lon: 9.24), finger = Coord(lat: 50.507, lon: 9.243)
+        let shift = 0.0009
+        let result = Crosshair.corrected(Coord(lat: finger.lat + shift, lon: finger.lon - shift), middle: Coord(lat: center.lat + shift, lon: center.lon - shift), center: center)
+        XCTAssertEqual(result.lat, finger.lat, accuracy: 0.0000001)
+        XCTAssertEqual(result.lon, finger.lon, accuracy: 0.0000001)
+    }
+
+    /// Die Lagen auf der Karte ergeben denselben Verlauf wie die gezeichnete Fahne, ohne sichtbare Stufen.
+    func testScentLayersFadeSmoothly() {
+        var below = 0.0
+        for layer in ScentPlume.layers {
+            let sum = 1 - (1 - below) * (1 - layer.opacity)
+            XCTAssertEqual(sum, ScentPlume.density(layer.scale), accuracy: 0.0001)
+            XCTAssertLessThan(sum - below, 0.08)
+            XCTAssertGreaterThan(sum, below)
+            below = sum
+        }
     }
 
     func testRevierFitRoundTrip() throws {

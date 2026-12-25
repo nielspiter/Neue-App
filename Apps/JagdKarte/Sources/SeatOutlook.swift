@@ -36,12 +36,13 @@ struct WindTimeline: Equatable {
         return WindTimeline(slots: slots, lightEnd: dusk)
     }
 
-    /// Die vier Felder der Stundenleiste: jetzt, dann drei Stunden bis zum Lichtende; die letzte volle Stunde ist immer dabei.
+    /// Die vier Felder der Stundenleiste: jetzt, dann drei Stunden in gleichem Abstand; die letzte volle Stunde ist immer dabei.
     var picks: [WindSlot] {
         guard hasForecast, let first = slots.first else { return [] }
         let hours = Array(slots.dropFirst())
         guard hours.count > 3 else { return hours.isEmpty ? [] : [first] + hours }
-        return [first, hours[hours.count - 4], hours[hours.count - 2], hours[hours.count - 1]]
+        let step = hours.count / 3, last = hours.count - 1
+        return [first, hours[last - 2 * step], hours[last - step], hours[last]]
     }
 
     /// Erste Stunde, in der der Wind aus einer anderen Richtung kommt als jetzt.

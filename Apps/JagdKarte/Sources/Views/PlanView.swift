@@ -102,16 +102,14 @@ private struct WelcomePicture: View {
     }
 }
 
-/// Seite nach der Begrüßung: Das Beispiel-Revier entsteht in vier Schritten vor den Augen, so wie man es gleich selbst anlegt
-/// (Grenze, Sitze, Wind, Strecke). Jeder Schritt lässt sich antippen. Unten steht ehrlich, was gratis ist und was Premium kostet.
+/// Seite nach der Begrüßung: das Beispiel-Revier in der Windrose. Ein Tipp auf den Ring dreht den Wind, Fahnen und Farben der Sitze folgen.
+/// So probiert man das Prinzip aus, bevor man selbst zeichnet. Unten steht ehrlich, was gratis ist und was Premium kostet.
 struct PlanView: View {
     let onContinue: () -> Void
     @Environment(CoreServices.self) private var core
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var typeSize
-    @State private var step = 1
-
-    private let steps = ["plan.s1", "plan.s2", "plan.s3", "plan.s4"]  // Unterzeile je Schritt: <Schlüssel>.d
+    @State private var wind = WindDir.sw
 
     var body: some View {
         let big = typeSize.isAccessibilitySize
@@ -120,25 +118,34 @@ struct PlanView: View {
                 Text(T("plan.title")).jk(30, .semibold).foregroundStyle(AppRecipe.ink)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(minHeight: 44)
-                    .padding(.bottom, 14)
                     .accessibilityAddTraits(.isHeader)
-                // Jeder Schritt ist ein eigenes Bild, das weich ins nächste übergeht.
-                ZStack { picture.id(step).transition(.opacity) }
-                    .frame(width: 226, height: 232)
-                    .frame(maxWidth: .infinity)
+                Text(T("plan.hint")).jk(16).foregroundStyle(AppRecipe.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.bottom, 16)
+                RosePicker(selected: [wind], color: AppRecipe.ink, onColor: AppRecipe.onInk, inner: 126, outer: 154) { d in
+                    if reduceMotion { wind = d } else { withAnimation(.easeOut(duration: 0.28)) { wind = d } }
+                } center: {
+                    // Jeder Wind ist ein eigenes Bild, das weich ins nächste übergeht.
+                    ZStack {
+                        RevierCutout(boundary: SampleGround.boundary, seats: SampleGround.seats, wind: wind, strength: 3, markRadius: 9)
+                            .id(wind)
+                            .transition(.opacity)
+                    }
+                    .frame(width: 180, height: 185)
+                }
+                .frame(maxWidth: .infinity)
                 HStack {
                     MapCredit()
                     Spacer(minLength: 0)
                     Text(T("map.example")).jk(11).foregroundStyle(AppRecipe.muted)
                 }
-                .padding(.top, 6)
-                VStack(alignment: .leading, spacing: 0) {
-                    ForEach(Array(steps.enumerated()), id: \.offset) { item in
-                        row(item.offset + 1, item.element)
-                        if item.offset < steps.count - 1 { JKLine() }
-                    }
-                }
                 .padding(.top, 8)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(result).jk(20, .semibold).foregroundStyle(AppRecipe.ink)
+                    Text(T("plan.next")).jk(16).foregroundStyle(AppRecipe.muted)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 16)
                 if big { foot.padding(.top, 20) }
             }
             .padding(.top, 2)
@@ -152,7 +159,13 @@ struct PlanView: View {
         .jkCoversStatusBar()
         .background(AppRecipe.page.ignoresSafeArea())
         .task { await core.purchases.loadProducts() }
-        .task { await play() }
+    }
+
+    /// „Wind aus Südwest. 2 von 4 Sitzen passen.“
+    private var result: String {
+        let seats = SampleGround.seats
+        let good = seats.filter { WindFit.rate(wind: wind, good: $0.goodWinds) == .good }.count
+        return T("wind.spoken", wind.longTitle) + ". " + T("plan.fit", good, seats.count)
     }
 
     private var foot: some View {
@@ -160,50 +173,6 @@ struct PlanView: View {
             Text(PremiumPlan.intro(PremiumPlan.all(core.purchases).first) + " " + T("plan.privacy")).jk(13).foregroundStyle(AppRecipe.muted)
                 .fixedSize(horizontal: false, vertical: true)
             Button(T("plan.go"), action: onContinue).buttonStyle(.jkPrimary)
-        }
-    }
-
-    private var picture: some View {
-        RevierCutout(boundary: SampleGround.boundary,
-                     seats: step >= 2 ? SampleGround.seats : [],
-                     wind: step >= 3 ? .sw : nil,
-                     strength: 3,
-                     spots: step >= 4 ? [SpotMark(coord: Coord(lat: DemoData.center.lat + 0.0009, lon: DemoData.center.lon - 0.0030), rank: 0)] : [])
-    }
-
-    private func row(_ number: Int, _ key: String) -> some View {
-        let isShown = number <= step
-        return Button { show(number) } label: {
-            HStack(alignment: .firstTextBaseline, spacing: 16) {
-                Text("\(number)").jk(22, .light).frame(minWidth: 18, alignment: .leading)
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(T(key)).jk(16, .semibold)
-                    Text(T(key + ".d")).jk(13).foregroundStyle(AppRecipe.muted)
-                }
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 0)
-            }
-            .foregroundStyle(isShown ? AppRecipe.ink : AppRecipe.muted)
-            .padding(.vertical, 9)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .combine)
-    }
-
-    private func show(_ number: Int) {
-        if reduceMotion { step = number } else { withAnimation(.easeInOut(duration: 0.35)) { step = number } }
-    }
-
-    /// Spielt die Schritte einmal ab. Bei „Bewegung reduzieren“ und auf Bildschirmfotos steht gleich das fertige Bild.
-    private func play() async {
-        guard !reduceMotion, !ScreenshotSupport.isShot else { step = 4; return }
-        for next in 2...4 {
-            try? await Task.sleep(for: .seconds(1.1))
-            // Wer selbst tippt oder schon weiter ist, wird nicht unterbrochen.
-            guard !Task.isCancelled, step == next - 1 else { return }
-            show(next)
         }
     }
 }

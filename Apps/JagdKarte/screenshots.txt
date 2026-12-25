@@ -1,4 +1,5 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). Nummern 01 bis 18 wie die Entwurfsbilder, leere Seiten zuerst.
+# 21 ohne Beispiel-Revier: Ein zweites Revier kostet, dort stünde sonst die Bezahlseite. 22 mit eingeschaltetem Apple Wetter, passend zum Wert.
 # „-jk.dusk system“ in jeder Zeile: Sonst würde die App nach Sonnenuntergang von selbst dunkel und helle Fotos kämen dunkel heraus.
 light
 09-karte-leer -shotStage 2 -jk.dusk system
@@ -15,8 +16,8 @@ light
 08-strecke -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -startTab log -jk.dusk system
 10-ich -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -startTab me -jk.dusk system
 11-bezahlseite -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -showPaywall YES -jk.dusk system
-21-revier-zeichnen -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -shotOpen draw -jk.dusk system
-22-wind -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -shotOpen wind -jk.dusk system
+21-revier-zeichnen -shotStage 2 -shotOpen draw -jk.dusk system
+22-wind -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -shotOpen wind -wind.forecast YES -jk.dusk system
 14-karte-groesste-schrift -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -jk.dusk system
 15-ansitz-groesste-schrift -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -startTab sit -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -jk.dusk system
 16-bezahlseite-groesste-schrift -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -jk.dusk system

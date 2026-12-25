@@ -8,6 +8,14 @@ enum MapKind: String, CaseIterable, Identifiable {
     case standard, hybrid, imagery
     var id: String { rawValue }
     var title: String { T("map.kind.\(rawValue)") }
+    /// Dieselbe Kartenart für stehende Bilder.
+    var imageType: MKMapType {
+        switch self {
+        case .standard: return .mutedStandard
+        case .hybrid: return .hybrid
+        case .imagery: return .satellite
+        }
+    }
     var style: MapStyle {
         switch self {
         // Gedämpft und flach: Fahnen, Sitze und Grenze stehen vorne.
@@ -101,7 +109,7 @@ struct MapScreen: View {
             footer.accessibilityHidden(openSeat != nil)
             if let seat = openSeat {
                 SeatScreen(seat: seat, timeline: timeline, hour: hour, near: location.last, onEntry: onEntry,
-                           onMove: { focus.seatID = nil; moving = seat }, onEdit: { editing = seat })
+                           onMove: { focus.seatID = nil; moving = seat; aim(at: seat.coord, span: 0.008) }, onEdit: { editing = seat })
                     .transition(.opacity)
             }
         }
@@ -221,9 +229,11 @@ struct MapScreen: View {
             // Kompass und Maßstab von Apple erscheinen nur beim Drehen und Zoomen, unter dem Kopf.
             .mapControls { MapCompass(); MapScaleView() }
             // Karten-Zeichen und „Rechtliche Informationen“ von Apple stehen dadurch frei über der unteren Karte.
-            .safeAreaPadding(EdgeInsets(top: reviere.isEmpty ? 120 : big ? 262 : 214, leading: 16, bottom: big ? 296 : 266, trailing: 16))
+            // Beim Zeichnen und Verschieben oben und unten gleich viel: Nur dann ist die gemeldete Kartenmitte genau die Bildmitte mit dem Fadenkreuz.
+            .safeAreaPadding(EdgeInsets(top: isAiming ? 266 : reviere.isEmpty ? 120 : big ? 262 : 214, leading: 16,
+                                        bottom: isAiming ? 266 : big ? 296 : 266, trailing: 16))
             .onMapCameraChange(frequency: .continuous) { ctx in
-                let c = Crosshair.coordinate(proxy, size: mapSize, in: .named(Self.space)) ?? Coord(ctx.region.center)
+                let c = Coord(ctx.camera.centerCoordinate)
                 mapCenter = c
                 span = ctx.region.span.latitudeDelta
                 focus.center = span < 0.05 ? c : nil  // nur nah genug (etwa 5 km) gilt die Kartenmitte als Ort
@@ -231,11 +241,11 @@ struct MapScreen: View {
             .onGeometryChange(for: CGSize.self) { $0.size } action: { mapSize = $0 }
             .overlay {
                 if reviere.isEmpty, !drawing { ExampleOutline().allowsHitTesting(false) }
-                if drawing || moving != nil { Crosshair().allowsHitTesting(false) }
+                if isAiming { Crosshair().allowsHitTesting(false) }
             }
             .onTapGesture(coordinateSpace: .named(Self.space)) { point in
-                guard let c = proxy.convert(point, from: .named(Self.space)) else { return }
-                if let f = moving { move(f, to: Coord(c)) } else if drawing { draft.append(Coord(c)) }
+                guard isAiming, let c = tapped(point, proxy) else { return }
+                if let f = moving { move(f, to: c) } else { draft.append(c) }
             }
             .simultaneousGesture(
                 LongPressGesture(minimumDuration: 0.6)
@@ -248,6 +258,21 @@ struct MapScreen: View {
             )
             .coordinateSpace(.named(Self.space))
         }
+    }
+
+    private var isAiming: Bool { drawing || moving != nil }
+
+    /// Stelle unter dem Finger, gemessen vom Fadenkreuz aus: Ein Versatz in der Umrechnung der Karte hebt sich dadurch auf.
+    private func tapped(_ point: CGPoint, _ proxy: MapProxy) -> Coord? {
+        guard let raw = proxy.convert(point, from: .named(Self.space)).map({ Coord($0) }) else { return nil }
+        guard let mapCenter, let middle = Crosshair.coordinate(proxy, size: mapSize, in: .named(Self.space)) else { return raw }
+        return Crosshair.corrected(raw, middle: middle, center: mapCenter)
+    }
+
+    /// Richtet die Karte neu aus, bevor man zielt: Die Mitte steht danach fest, auch wenn die Karte keine Bewegung meldet.
+    private func aim(at c: Coord, span: Double) {
+        mapCenter = c
+        position = .region(MKCoordinateRegion(center: c.clCoordinate, span: MKCoordinateSpan(latitudeDelta: span, longitudeDelta: span)))
     }
 
     @MapContentBuilder private var draftContent: some MapContent {
@@ -382,20 +407,22 @@ struct MapScreen: View {
         let light = place.flatMap { Astro.light(now, lat: $0.lat, lon: $0.lon) }.map(\.line)
         let value: String = slot.map { WindText.spoken($0.direction, $0.strength) } ?? T("wind.choose")
         let spoken: [String?] = [value, windCaption, countLine, light]
+        let credit = wind.fromForecast && wind.direction != nil
         return VStack(alignment: .leading, spacing: 0) {
+            if !big {
+                // Die Quelle steht genau einmal: als Apples Zeichen neben „Wind jetzt“.
+                HStack(spacing: 10) {
+                    Text(windCaption).jk(15).foregroundStyle(AppRecipe.muted).accessibilityHidden(true)
+                    if credit { WeatherCredit(compact: true) }
+                }
+            }
             Button { showWind = true } label: {
                 VStack(alignment: .leading, spacing: 0) {
-                    if !big { Text(windCaption).jk(15).foregroundStyle(AppRecipe.muted) }
-                    HStack(alignment: .lastTextBaseline, spacing: 8) {
-                        windValue
-                        if !big {
-                            Spacer(minLength: 0)
-                            VStack(alignment: .trailing, spacing: 1) {
-                                if let countLine { Text(countLine).jk(15, .semibold).foregroundStyle(AppRecipe.ink) }
-                                if let light { Text(light).jk(15).foregroundStyle(AppRecipe.muted) }
-                            }
-                            .multilineTextAlignment(.trailing)
-                        }
+                    windValue
+                    if !big {
+                        summaryLine(countLine, light).jk(15)
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                     if big, let light { Text(light).jk(20).foregroundStyle(AppRecipe.muted).fixedSize(horizontal: false, vertical: true) }
                 }
@@ -406,8 +433,16 @@ struct MapScreen: View {
             .accessibilityLabel(spoken.compactMap { $0 }.joined(separator: ", "))
             .accessibilityHint(T("wind.choose"))
             .accessibilityAddTraits(.isButton)
-            if wind.fromForecast, wind.direction != nil { WeatherCredit(compact: true).padding(.top, big ? 4 : 0) }
+            if big, credit { WeatherCredit(compact: true).padding(.top, 4) }
         }
+    }
+
+    /// „2 Sitze passen jetzt · Büchsenlicht bis 16:59“ in einer Zeile.
+    private func summaryLine(_ count: String?, _ light: String?) -> Text {
+        let first = Text(count ?? "").fontWeight(.semibold).foregroundColor(AppRecipe.ink)
+        guard let light else { return first }
+        let rest: String = count == nil ? light : " · " + light
+        return first + Text(rest).foregroundColor(AppRecipe.muted)
     }
 
     @ViewBuilder private var windValue: some View {
@@ -433,7 +468,7 @@ struct MapScreen: View {
     private var windCaption: String {
         guard let slot else { return T(wind.forecastFailed ? "wind.unavailable.short" : "wind.title") }
         let when: String? = slot.isNow ? (wind.isOld(now: now) ? wind.updatedAt?.clock : nil) : SeatText.hour(slot.date)
-        if wind.fromForecast { return when.map { T("wind.at.apple", $0) } ?? T("wind.now.apple") }
+        if wind.fromForecast { return when.map { T("wind.at", $0) } ?? T("wind.now") }
         return when.map { T("wind.at.hand", $0) } ?? T("wind.now.hand")
     }
 
@@ -578,7 +613,7 @@ struct MapScreen: View {
                         Text(title(s)).font(.system(size: 13, weight: chosen ? .semibold : .regular))
                             .foregroundStyle(chosen ? AppRecipe.ink : AppRecipe.muted)
                         HStack(spacing: 4) {
-                            MiniPlume(wind: s.direction, size: 13)
+                            ScentArrow(wind: s.direction, size: 13)
                             Text(WindText.short(s.direction, s.strength)).font(.system(size: 15, weight: .semibold))
                         }
                         .foregroundStyle(AppRecipe.ink)
@@ -605,7 +640,7 @@ struct MapScreen: View {
         return HStack(spacing: 0) {
             arrow("chevron.left", "map.hour.before", index > 0) { choose(picks, index - 1) }
             HStack(spacing: 8) {
-                MiniPlume(wind: s.direction, size: 20)
+                ScentArrow(wind: s.direction, size: 20)
                 Text(title(s) + ", " + WindText.short(s.direction, s.strength)).jk(17, .semibold).minimumScaleFactor(0.7).lineLimit(1)
             }
             .foregroundStyle(AppRecipe.ink)
@@ -670,7 +705,7 @@ struct MapScreen: View {
             Button { if let c = mapCenter { move(f, to: c) } } label: { Text(T("move.here")) }
                 .buttonStyle(.jkPrimary)
                 .disabled(mapCenter == nil)
-            Button(T("common.cancel")) { moving = nil; focus.seatID = f.id }
+            Button(T("common.cancel")) { moving = nil; focus.seatID = f.id; frameCamera() }
                 .buttonStyle(JKQuietStyle(minHeight: 46))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -684,6 +719,7 @@ struct MapScreen: View {
         try? context.save()
         moving = nil
         focus.seatID = f.id
+        frameCamera()
     }
 
     private func startDrawing(redraw: Revier? = nil) {
@@ -692,6 +728,10 @@ struct MapScreen: View {
         focus.seatID = nil
         draft = []
         drawing = true
+        // Foto: Die Grenze ist halb gezeichnet.
+        if ScreenshotSupport.open == "draw" { draft = Array(DemoData.boundary.prefix(6)) }
+        // Nur aus der Nähe: Eine Landkarte wird nicht neu ausgerichtet, dort bewegt man die Karte ohnehin zuerst.
+        if let mapCenter, span < 0.2 { aim(at: mapCenter, span: span) }
     }
 
     /// Neues Revier: erst nach dem Namen fragen. Neu gezeichnete Grenze: gleich übernehmen.
@@ -733,10 +773,12 @@ struct MapScreen: View {
             return
         }
         let lats = b.map(\.lat), lons = b.map(\.lon)
-        let center = CLLocationCoordinate2D(latitude: (lats.min()! + lats.max()!) / 2, longitude: (lons.min()! + lons.max()!) / 2)
+        let south = lats.min() ?? 0, north = lats.max() ?? 0, west = lons.min() ?? 0, east = lons.max() ?? 0
+        let tall = north - south, wide = east - west
+        // Unten etwas mehr Rand, damit die Grenze nicht durch Apples Zeichen und „Rechtliche Informationen“ läuft.
+        let center = CLLocationCoordinate2D(latitude: (south + north) / 2 - tall * 0.05, longitude: (west + east) / 2)
         // Mindestens etwa 200 m, falls die Ecken aus Versehen fast aufeinander liegen.
-        let span = MKCoordinateSpan(latitudeDelta: max((lats.max()! - lats.min()!) * 1.03, 0.002),
-                                    longitudeDelta: max((lons.max()! - lons.min()!) * 1.03, 0.002))
+        let span = MKCoordinateSpan(latitudeDelta: max(tall * 1.14, 0.002), longitudeDelta: max(wide * 1.03, 0.002))
         position = .region(MKCoordinateRegion(center: center, span: span))
     }
 }
@@ -944,10 +986,15 @@ struct WindPicker: View {
 
 /// Fadenkreuz in der Kartenmitte beim Zeichnen und Verschieben (hell und dunkel lesbar).
 struct Crosshair: View {
-    /// Punkt genau unter dem Fadenkreuz. Die von MapKit gemeldete Kartenmitte rechnet Ränder heraus und kann danebenliegen.
+    /// Bildmitte in der Umrechnung der Karte. Sie kann um die Ränder danebenliegen und dient darum nur als Bezugspunkt für `corrected`.
     static func coordinate(_ proxy: MapProxy, size: CGSize, in space: some CoordinateSpaceProtocol) -> Coord? {
         guard size.width > 0, size.height > 0 else { return nil }
         return proxy.convert(CGPoint(x: size.width / 2, y: size.height / 2), from: space).map { Coord($0) }
+    }
+
+    /// Umgerechneter Punkt, verschoben um den Fehler, den dieselbe Umrechnung in der Bildmitte macht.
+    static func corrected(_ raw: Coord, middle: Coord, center: Coord) -> Coord {
+        Coord(lat: center.lat + raw.lat - middle.lat, lon: center.lon + raw.lon - middle.lon)
     }
 
     var body: some View {

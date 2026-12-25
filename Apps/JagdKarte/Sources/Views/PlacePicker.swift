@@ -31,35 +31,34 @@ struct PlacePicker: View {
     @State private var center: Coord?
     /// Sichtbare Höhe in Grad: erst ab etwa 5 km Ausschnitt lässt sich ein Ort übernehmen (keine Mitte einer Landkarte).
     @State private var span: Double = 1
-    @State private var mapSize: CGSize = .zero
 
     var body: some View {
         NavigationStack {
-            MapReader { proxy in
-            Map(position: $position) {
-                UserAnnotation()
-                ForEach(reviere) { r in
-                    if r.boundary.count >= 3 {
-                        MapPolygon(coordinates: r.boundary.map(\.clCoordinate))
-                            .foregroundStyle(.clear)
-                            .stroke(AppRecipe.ink, lineWidth: 2.5)
+            // Karte, Linie und Fuß stehen untereinander: Die Karte hat keine verdeckten Ränder, ihre Mitte ist genau das Fadenkreuz.
+            VStack(spacing: 0) {
+                JKLine()
+                Map(position: $position) {
+                    UserAnnotation()
+                    ForEach(reviere) { r in
+                        if r.boundary.count >= 3 {
+                            MapPolygon(coordinates: r.boundary.map(\.clCoordinate))
+                                .foregroundStyle(.clear)
+                                .stroke(AppRecipe.ink, lineWidth: 2.5)
+                        }
+                    }
+                    ForEach(facilities.filter(\.kind.isSeat)) { f in
+                        Annotation(f.name, coordinate: f.coord.clCoordinate) {
+                            Circle().fill(AppRecipe.ink).frame(width: 10, height: 10).overlay(Circle().stroke(AppRecipe.page, lineWidth: 2))
+                        }
                     }
                 }
-                ForEach(facilities.filter(\.kind.isSeat)) { f in
-                    Annotation(f.name, coordinate: f.coord.clCoordinate) {
-                        Circle().fill(AppRecipe.ink).frame(width: 10, height: 10).overlay(Circle().stroke(AppRecipe.page, lineWidth: 2))
-                    }
+                .mapStyle(.standard(elevation: .flat, emphasis: .muted, pointsOfInterest: .excludingAll))
+                .onMapCameraChange(frequency: .continuous) { ctx in
+                    center = Coord(ctx.camera.centerCoordinate)
+                    span = ctx.region.span.latitudeDelta
                 }
-            }
-            .mapStyle(.standard(elevation: .flat, emphasis: .muted, pointsOfInterest: .excludingAll))
-            .onMapCameraChange(frequency: .continuous) { ctx in
-                center = Crosshair.coordinate(proxy, size: mapSize, in: .local) ?? Coord(ctx.region.center)
-                span = ctx.region.span.latitudeDelta
-            }
-            .onGeometryChange(for: CGSize.self) { $0.size } action: { mapSize = $0 }
-            .overlay { Crosshair().allowsHitTesting(false) }
-            }
-            .safeAreaInset(edge: .bottom) {
+                .overlay { Crosshair().allowsHitTesting(false) }
+                JKLine()
                 VStack(spacing: PremiumMetrics.tight) {
                     Text(T(span < 0.05 ? "place.hint" : "place.zoom")).jk(15).foregroundStyle(AppRecipe.muted).multilineTextAlignment(.center)
                     Button {
@@ -72,6 +71,7 @@ struct PlacePicker: View {
                 }
                 .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 .padding(PremiumMetrics.outer)
+                .frame(maxWidth: .infinity)
                 .background(AppRecipe.page)
             }
             .navigationTitle(T("place.title"))

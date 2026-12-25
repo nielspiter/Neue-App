@@ -5,6 +5,8 @@ import PhotoCore
 /// Strecke: das Revier als Ausschnitt mit einem Punkt je Eintrag, daneben Zahl und Wildarten, dann die Liste und die Aufschlüsselung für die Meldung.
 /// Streckenliste teilen (Text gratis, Tabelle mit Premium). Vorlage für die amtliche Meldung, keine Meldung an Behörden.
 struct LogView: View {
+    let onEntry: (EntryKind) -> Void
+
     @Environment(\.modelContext) private var context
     @Environment(CoreServices.self) private var core
     @Environment(MapFocus.self) private var focus
@@ -246,10 +248,12 @@ struct LogView: View {
     private var emptySection: some View {
         let filtered = isFiltered || pickedYear != nil
         return VStack(alignment: .leading, spacing: 8) {
-            if let pictured {
-                RevierCutout(boundary: pictured.boundary).frame(width: 226, height: 232).frame(maxWidth: .infinity)
-                MapCredit().padding(.bottom, 10)
-            }
+            // Nur der Umriss: Hier stehen später die Punkte. Ohne eigenes Revier ein Beispiel, das auch so heißt.
+            GroundOutline(boundary: pictured?.boundary ?? SampleGround.boundary)
+                .frame(width: 190, height: 195)
+                .overlay { if pictured == nil { Text(T("map.example")).jk(15).foregroundStyle(AppRecipe.muted) } }
+                .frame(maxWidth: .infinity)
+                .padding(.bottom, 14)
             Text(T(filtered ? "log.none.title" : "log.empty.title")).jk(26, .semibold).foregroundStyle(AppRecipe.ink)
             Text(filtered ? periodLine : T("log.empty.message")).jk(16).foregroundStyle(AppRecipe.muted)
             if filtered {
@@ -260,6 +264,10 @@ struct LogView: View {
                 }
                 .buttonStyle(.jkQuiet)
                 .padding(.top, 10)
+            } else {
+                Button(T(showSightings ? "log.first.sighting" : "log.first.harvest")) { onEntry(showSightings ? .sighting : .harvest) }
+                    .buttonStyle(.jkPrimary)
+                    .padding(.top, 10)
             }
         }
         .fixedSize(horizontal: false, vertical: true)
@@ -445,7 +453,7 @@ private struct LogRow: View {
                 if let weight { Text(weight).jk(16).foregroundStyle(AppRecipe.ink) }
                 if let wind {
                     HStack(spacing: 4) {
-                        MiniPlume(wind: wind, size: big ? 18 : 13)
+                        ScentArrow(wind: wind, size: big ? 18 : 13)
                         Text(wind.title).jk(13)
                     }
                     .foregroundStyle(AppRecipe.muted)

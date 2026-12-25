@@ -174,6 +174,17 @@ enum GameName {
     }
 }
 
+extension GameName {
+    /// Die Wahlfelder in Zweierreihen: je Alter links männlich, rechts weiblich; Felder ohne Geschlecht teilen sich eine Reihe.
+    static func rows(for species: Species) -> [[Choice]] {
+        var rows: [[Choice]] = []
+        for c in choices(for: species) {
+            if let last = rows.last, last.count == 1, (last[0].sex == .unknown) == (c.sex == .unknown) { rows[rows.count - 1].append(c) } else { rows.append([c]) }
+        }
+        return rows
+    }
+}
+
 enum HuntType: String, CaseIterable, Identifiable, Codable, Sendable {
     case stand, stalk, drive, other
     var id: String { rawValue }
@@ -277,8 +288,8 @@ enum ScentPlume {
         let half = ScentFlag.halfAngle * .pi / 180
         let center = 1 / (1 + sin(half)), radius = center * sin(half)
         let first = Double.pi / 2 + half
-        return (0...20).map { i -> CGPoint in
-            let a = -first + 2 * first * Double(i) / 20
+        return (0...48).map { i -> CGPoint in
+            let a = -first + 2 * first * Double(i) / 48
             return CGPoint(x: center + radius * cos(a), y: radius * sin(a))
         }
     }()
@@ -290,15 +301,28 @@ enum ScentPlume {
 
     private static func thread(lane: Double, from: Double, to: Double) -> [CGPoint] {
         let slope = tan(ScentFlag.halfAngle * .pi / 180) * lane
-        return (0...12).map { i -> CGPoint in
-            let x = from + (to - from) * Double(i) / 12
+        return (0...32).map { i -> CGPoint in
+            let x = from + (to - from) * Double(i) / 32
             let y = slope * x + sin((x - from) * 13) * 0.022
             return CGPoint(x: x, y: y)
         }
     }
 
-    /// Auf der Karte gibt es keinen Verlauf: fünf Lagen übereinander ergeben das Auslaufen.
-    static let layers: [(scale: Double, opacity: Double)] = [(1, 0.13), (0.84, 0.13), (0.68, 0.15), (0.52, 0.18), (0.36, 0.22)]
+    /// Deckkraft der Fahne vom Sitz (0) bis zur Spitze (1), dieselbe wie im gezeichneten Verlauf.
+    static func density(_ t: Double) -> Double { t < 0.5 ? 0.72 - 0.72 * t : 0.36 - 0.58 * (t - 0.5) }
+
+    /// Auf der Karte gibt es keinen Verlauf: viele dünne Lagen übereinander ergeben das Auslaufen, ohne dass man ihre Ränder sieht.
+    static let layers: [(scale: Double, opacity: Double)] = {
+        let count = 14
+        var below = 0.0
+        return (0..<count).map { i -> (scale: Double, opacity: Double) in
+            let scale = 1 - Double(i) / Double(count)
+            let target = density(scale)
+            let opacity = 1 - (1 - target) / (1 - below)
+            below = target
+            return (scale: scale, opacity: opacity)
+        }
+    }()
 
     static func coords(_ shape: [CGPoint], from c: Coord, bearing: Double, meters: Double) -> [Coord] {
         shape.map { p in

@@ -373,6 +373,7 @@ struct HarvestForm: View {
             let f = facilities.first { $0.id == seat }
             PlaceCard(coord: coord, isSeat: seatName != nil, fit: seatName == nil ? .unknown : f?.fit(entryWind) ?? .unknown,
                       wind: entryWind, strength: entryStrength, boundary: reviere.first { r in coord.map { Geo.contains(r.boundary, $0) } ?? false }?.boundary ?? [])
+            if coord != nil { MapCredit().padding(.top, 5) }
             WhereWhenRow(title: f?.name ?? placeText ?? T("place.pick"), detail: summary, isMissing: coord == nil) { showDetails = true }
             JKLine()
         }
@@ -390,20 +391,34 @@ struct HarvestForm: View {
             SpeciesChips(quick: Species.quick(recent: harvests.map(\.species)), picked: species, onPick: pick) { showAll = true }
             if let species {
                 FormLabel(text: T(species.isHoofed ? "form.sexAge" : "csv.sex")).padding(.top, 16).padding(.bottom, 8)
-                FlowLayout(spacing: 6) {
-                    ForEach(GameName.choices(for: species)) { c in
-                        SelectChip(title: c.title, selected: isSelected(c, species)) {
-                            // Zweiter Tipp nimmt die Wahl zurück.
-                            if species.isHoofed, isSelected(c, species) {
-                                sex = .unknown
-                                age = .unknown
-                            } else {
-                                sex = c.sex
-                                age = c.age
+                if species.isHoofed {
+                    // Je Alter eine Reihe, links männlich, rechts weiblich.
+                    let big = typeSize.isAccessibilitySize
+                    let layout = big ? AnyLayout(VStackLayout(spacing: 6)) : AnyLayout(HStackLayout(spacing: 6))
+                    VStack(spacing: 6) {
+                        ForEach(GameName.rows(for: species), id: \.self) { row in
+                            layout {
+                                ForEach(row) { choiceChip($0, species, fills: true) }
+                                if row.count == 1, !big { Color.clear.frame(maxWidth: .infinity, maxHeight: 1) }
                             }
                         }
                     }
+                } else {
+                    FlowLayout(spacing: 6) { ForEach(GameName.choices(for: species)) { choiceChip($0, species, fills: false) } }
                 }
+            }
+        }
+    }
+
+    private func choiceChip(_ c: GameName.Choice, _ species: Species, fills: Bool) -> some View {
+        SelectChip(title: c.title, selected: isSelected(c, species), fills: fills) {
+            // Zweiter Tipp nimmt die Wahl zurück.
+            if species.isHoofed, isSelected(c, species) {
+                sex = .unknown
+                age = .unknown
+            } else {
+                sex = c.sex
+                age = c.age
             }
         }
     }
@@ -841,6 +856,7 @@ struct FacilityForm: View {
             }
             .frame(maxWidth: .infinity)
             .padding(.top, 12)
+            if facility != nil || newCoord != nil { MapCredit().frame(maxWidth: .infinity, alignment: .trailing) }
             Text(scentLine).jk(15).foregroundStyle(AppRecipe.ink).multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity)

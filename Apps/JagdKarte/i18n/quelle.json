@@ -823,41 +823,37 @@
   "de": "Weiter",
   "en": "Continue"
  },
+ "wind.now": {
+  "de": "Wind jetzt",
+  "en": "Wind now"
+ },
+ "wind.at": {
+  "de": "Wind um %@",
+  "en": "Wind at %@"
+ },
  "plan.title": {
-  "de": "So startest du",
-  "en": "How to start"
+  "de": "Dreh den Wind",
+  "en": "Turn the wind"
  },
- "plan.s1": {
-  "de": "Revier zeichnen",
-  "en": "Draw your ground"
+ "plan.hint": {
+  "de": "Tippe auf den Ring. Grüne Sitze passen, orange sind knapp, rote passen nicht.",
+  "en": "Tap the ring. Green stands work, orange ones are borderline, red ones don’t work."
  },
- "plan.s1.d": {
-  "de": "Ecken der Grenze auf der Karte antippen.",
-  "en": "Tap the boundary corners on the map."
+ "plan.fit": {
+  "de": "%1$d von %2$d Sitzen passen.",
+  "en": "%1$d of %2$d stands work."
  },
- "plan.s2": {
-  "de": "Sitze setzen",
-  "en": "Place stands"
+ "plan.next": {
+  "de": "Danach zeichnest du dein eigenes Revier und setzt deine Sitze.",
+  "en": "Next you draw your own ground and place your stands."
  },
- "plan.s2.d": {
-  "de": "Für jeden Sitz die guten Windrichtungen wählen.",
-  "en": "Choose the good wind directions for each stand."
+ "log.first.harvest": {
+  "de": "Ersten Abschuss eintragen",
+  "en": "Add your first harvest"
  },
- "plan.s3": {
-  "de": "Wind wählen",
-  "en": "Set the wind"
- },
- "plan.s3.d": {
-  "de": "Die Karte färbt jeden Sitz grün, gelb oder rot.",
-  "en": "The map colours every stand green, yellow or red."
- },
- "plan.s4": {
-  "de": "Strecke eintragen",
-  "en": "Log your harvest"
- },
- "plan.s4.d": {
-  "de": "Abschüsse und Sichtungen mit wenigen Tipps.",
-  "en": "Harvests and sightings in a few taps."
+ "log.first.sighting": {
+  "de": "Erste Sichtung eintragen",
+  "en": "Add your first sighting"
  },
  "plan.privacy": {
   "de": "Alle Einträge werden nur auf diesem iPhone gespeichert. Keine Flurstücke, kein Konto.",
@@ -1454,14 +1450,6 @@
  "wind.spoken.strength": {
   "de": "Wind aus %1$@, Stärke %2$d",
   "en": "Wind from the %1$@, force %2$d"
- },
- "wind.now.apple": {
-  "de": "Wind jetzt, Apple Wetter",
-  "en": "Wind now, Apple Weather"
- },
- "wind.at.apple": {
-  "de": "Wind um %@, Apple Wetter",
-  "en": "Wind at %@, Apple Weather"
  },
  "wind.now.hand": {
   "de": "Wind jetzt, von Hand",

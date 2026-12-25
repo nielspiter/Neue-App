@@ -189,14 +189,17 @@ struct SitView: View {
     }
 
     private func rose(_ best: Facility, _ slot: WindSlot) -> some View {
-        ZStack {
-            SeatLens(center: best.coord, boundary: revier?.boundary ?? [], radius: 84, reach: 690,
-                     plumes: [(bearing: slot.direction.scentDegrees, color: AppRecipe.flagGood)], plumeMeters: ScentFlag.length(slot.strength), fit: .good)
-            WindRing(good: best.goodWinds, wind: slot.direction, radius: 96, labels: big ? .four : .all, labelSize: big ? 22 : 15)
+        VStack(spacing: 0) {
+            ZStack {
+                SeatLens(center: best.coord, boundary: revier?.boundary ?? [], radius: 84, reach: 690,
+                         plumes: [(bearing: slot.direction.scentDegrees, color: AppRecipe.flagGood)], plumeMeters: ScentFlag.length(slot.strength), fit: .good)
+                WindRing(good: best.goodWinds, wind: slot.direction, radius: 96, labels: big ? .four : .all, labelSize: big ? 22 : 15)
+            }
+            .frame(height: big ? 290 : 262)
+            .frame(maxWidth: .infinity)
+            // Unter der Rose, nicht auf ihren Buchstaben.
+            MapCredit().frame(maxWidth: .infinity, alignment: .trailing)
         }
-        .frame(height: big ? 268 : 250)
-        .frame(maxWidth: .infinity)
-        .overlay(alignment: .bottomTrailing) { MapCredit().fixedSize() }
         .padding(.bottom, 8)
     }
 

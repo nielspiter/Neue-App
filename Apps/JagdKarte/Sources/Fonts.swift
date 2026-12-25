@@ -79,13 +79,10 @@ extension View {
         }
     }
 
-    /// Feste Fläche am unteren Rand mit weichem Übergang statt harter Kante.
+    /// Feste Fläche am unteren Rand: deckend, mit feiner Linie als Oberkante. Kein Verlauf, damit keine Zeile halb ausgeblendet dasteht.
     func jkFooter() -> some View {
         background(AppRecipe.page.ignoresSafeArea(edges: .bottom))
-            .overlay(alignment: .top) {
-                LinearGradient(colors: [AppRecipe.page.opacity(0), AppRecipe.page], startPoint: .top, endPoint: .bottom)
-                    .frame(height: 18).offset(y: -18).allowsHitTesting(false)
-            }
+            .overlay(alignment: .top) { JKLine() }
     }
 
     /// Unterseite: Titel klein in der Leiste, Grund der App.

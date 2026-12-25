@@ -130,17 +130,21 @@ struct PremiumView: View {
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, 20)
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    if big { largeContent } else { content }
+            Group {
+                if big {
+                    scrolling { largeContent }
+                } else {
+                    // Die Bilder geben nach, damit Preise und Bedingungen in jeder Sprache ganz zu sehen sind. Reicht auch das nicht, rollt alles.
+                    ViewThatFits(in: .vertical) {
+                        page { content(165, showsTally: true) }
+                        page { content(120, showsTally: true) }
+                        page { content(120, showsTally: false) }
+                        page { content(84, showsTally: false) }
+                        scrolling { content(120, showsTally: true) }
+                    }
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 20)
-                .padding(.top, 14)
-                .padding(.bottom, 16)
             }
-            .scrollBounceBehavior(.basedOnSize)
-            .defaultScrollAnchor(ScreenshotSupport.scrolled ? .bottom : .top)
+            .frame(maxHeight: .infinity, alignment: .top)
             .safeAreaInset(edge: .bottom, spacing: 0) { if big { largeFoot } else { foot } }
         }
         .background(AppRecipe.page.ignoresSafeArea())
@@ -153,40 +157,55 @@ struct PremiumView: View {
         }
     }
 
+    private func page(@ViewBuilder _ content: () -> some View) -> some View {
+        VStack(alignment: .leading, spacing: 0, content: content)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 20)
+            .padding(.top, 14)
+            .padding(.bottom, 16)
+    }
+
+    private func scrolling(@ViewBuilder _ content: () -> some View) -> some View {
+        ScrollView { page(content) }
+            .scrollBounceBehavior(.basedOnSize)
+            .defaultScrollAnchor(ScreenshotSupport.scrolled ? .bottom : .top)
+    }
+
     // MARK: Übliche Schrift
 
-    @ViewBuilder private var content: some View {
-        pictures
+    @ViewBuilder private func content(_ height: CGFloat, showsTally: Bool) -> some View {
+        pictures(height)
         Text(T("paywall.headline")).jk(30, .semibold).foregroundStyle(AppRecipe.ink)
             .fixedSize(horizontal: false, vertical: true).padding(.top, 18).accessibilityAddTraits(.isHeader)
         Text(T("paywall.sub")).jk(16).lineSpacing(3).foregroundStyle(AppRecipe.ink)
             .fixedSize(horizontal: false, vertical: true).padding(.top, 4)
+        if showsTally { SeatTallySample().padding(.top, 12) }
         planList.padding(.top, 16)
         Text(T("pay.free")).jk(15).foregroundStyle(AppRecipe.ink).fixedSize(horizontal: false, vertical: true).padding(.top, 14)
         if let reminderText { Text(reminderText).jk(13).foregroundStyle(AppRecipe.muted).fixedSize(horizontal: false, vertical: true).padding(.top, 4) }
     }
 
     /// Zwei Reviere nebeneinander; Beispiele tragen das Wort „Beispiel“.
-    private var pictures: some View {
+    private func pictures(_ height: CGFloat) -> some View {
         let own = revier.map { r in facilities.filter { $0.kind.isSeat && $0.belongs(to: r, known: reviere) }.map { SeatMark($0) } }
         let sampleWind = wind.direction ?? .sw
         return VStack(alignment: .leading, spacing: 2) {
             HStack(alignment: .top, spacing: 33) {
                 ground(revier?.boundary ?? SampleGround.boundary, own ?? SampleGround.seats, revier == nil ? sampleWind : wind.direction,
-                       name: revier?.name ?? T("demo.revier"), isExample: revier == nil)
-                ground(SampleGround.neighbour, SampleGround.neighbourSeats, sampleWind, name: T("demo.revier2"), isExample: true)
+                       name: revier?.name ?? T("demo.revier"), isExample: revier == nil, height: height)
+                ground(SampleGround.neighbour, SampleGround.neighbourSeats, sampleWind, name: T("demo.revier2"), isExample: true, height: height)
             }
             MapCredit()
         }
         .accessibilityHidden(true)
     }
 
-    private func ground(_ boundary: [Coord], _ seats: [SeatMark], _ wind: WindDir?, name: String, isExample: Bool) -> some View {
+    private func ground(_ boundary: [Coord], _ seats: [SeatMark], _ wind: WindDir?, name: String, isExample: Bool, height: CGFloat) -> some View {
         let label = Text(name).fontWeight(.semibold).foregroundColor(AppRecipe.ink)
             + Text(isExample ? " " + T("map.example") : "").foregroundColor(AppRecipe.muted)
         return VStack(spacing: 8) {
             RevierCutout(boundary: boundary, seats: seats, wind: wind, strength: self.wind.strength, markRadius: 8.5)
-                .frame(height: 165)
+                .frame(height: height)
             label.jk(15).lineLimit(1).minimumScaleFactor(0.7)
         }
         .frame(maxWidth: .infinity)
@@ -407,5 +426,30 @@ struct PremiumView: View {
         isRestoring = true
         defer { isRestoring = false }
         message = await purchases.restorePurchases().text
+    }
+}
+
+/// „Strecke je Sitz“ als kleines Bild: ein Balken je Sitz, darunter der Hochsitz. Beispielzahlen, darum steht „Beispiel“ dabei.
+private struct SeatTallySample: View {
+    var body: some View {
+        HStack(alignment: .center, spacing: 12) {
+            VStack(alignment: .leading, spacing: 1) {
+                Text(T("paywall.b.wind")).jk(15, .semibold).foregroundStyle(AppRecipe.ink)
+                Text(T("map.example")).jk(13).foregroundStyle(AppRecipe.muted)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            HStack(alignment: .bottom, spacing: 16) {
+                ForEach([6, 4, 3, 1], id: \.self) { count in
+                    VStack(spacing: 3) {
+                        Capsule().fill(AppRecipe.ink).frame(width: 6, height: CGFloat(count) * 4)
+                        SeatIcon(size: 19).foregroundStyle(AppRecipe.ink)
+                    }
+                }
+            }
+            .accessibilityHidden(true)
+        }
+        .frame(minHeight: 48)
+        .accessibilityElement(children: .combine)
     }
 }
