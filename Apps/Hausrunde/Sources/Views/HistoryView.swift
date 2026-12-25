@@ -55,8 +55,12 @@ struct HistoryView: View {
         .fullScreenCover(isPresented: $showsPlus) { PlusView() }
         #if DEBUG
         .task {
-            // Belegbild einer gespeicherten Einheit (kurz warten, bis die Beispiele da sind).
-            try? await Task.sleep(for: .seconds(0.6))
+            // Belegbild einer gespeicherten Einheit: warten, bis die Beispiele da sind und die Seite steht.
+            guard UserDefaults.standard.string(forKey: "shotOpen") != nil else { return }
+            for _ in 0..<20 where !activities.contains(where: { $0.routeID == DemoData.lakeID }) {
+                try? await Task.sleep(for: .seconds(0.2))
+            }
+            try? await Task.sleep(for: .seconds(1))
             let runs = activities.filter { $0.routeID == DemoData.lakeID }
             switch UserDefaults.standard.string(forKey: "shotOpen") {
             case "saved": open = runs.first
