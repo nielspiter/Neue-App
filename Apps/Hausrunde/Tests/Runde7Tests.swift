@@ -53,7 +53,7 @@ final class Runde7Tests: XCTestCase {
     @discardableResult
     private func save(_ points: [GeoPoint], day number: Int) -> Activity {
         let moving = points.last?.time ?? 0
-        return Library.save(Recording(sport: .run, start: day + Double(number) * 86_400, points: points, moving: moving,
+        return try! Library.save(Recording(sport: .run, start: day + Double(number) * 86_400, points: points, moving: moving,
                                       distance: RouteMath.length(points), target: nil), context: context)
     }
 

@@ -292,3 +292,11 @@
 "sum.own.set" = "Fue la vuelta completa";
 "sum.own" = "Vuelta completa, según tú";
 "sum.own.undo" = "Deshacer";
+"sum.notcounted.long" = "No cuenta como mejor tiempo: hubo un desvío.";
+"sum.notcounted.other" = "No cuenta como mejor tiempo: parte del recorrido fue por otro sitio.";
+"sum.short.pauses" = "Según el GPS faltan unos %d m recorridos en pausa. Aun así cuenta como vuelta completa.";
+"sum.short.turn" = "Según el GPS diste la vuelta unos %d m antes. Aun así cuenta como vuelta completa.";
+"sum.unknownpause" = "Incluye %@ de pausa. Apple Salud no indica dónde fue.";
+"sum.save.failed" = "Aún no se ha guardado. Puede que el almacenamiento del iPhone esté lleno. Libera espacio e inténtalo de nuevo.";
+"sum.save.again" = "Guardar de nuevo";
+"today.rings.own" = "El mejor tiempo vale según tú.";

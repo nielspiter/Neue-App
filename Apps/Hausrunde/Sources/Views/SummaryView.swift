@@ -16,6 +16,10 @@ struct SummaryView: View {
     private let onDone: () -> Void
     /// Die Einheit, sobald „Speichern“ getippt wurde.
     @State private var stored: Activity?
+    /// Gerade gelöscht: Bis das Blatt weg ist, darf nichts mehr auf die Einheit zugreifen.
+    @State private var removed = false
+    /// Das Speichern hat nicht geklappt; der Knopf heißt dann „Noch einmal speichern“. `-shotFailed` nur für Bildschirmfotos.
+    @State private var failed = UserDefaults.standard.bool(forKey: "shotFailed")
     /// Statt der Kilometer sind die Ringe der Runde zu sehen, der neue ganz außen.
     @State private var ringed: Bool
     /// 0…1: So weit ist der neue Ring herum, und so weit ist die Zeichnung der Kilometer verschwunden.
@@ -87,6 +91,8 @@ struct SummaryView: View {
         /// nil: gehört zu keiner Runde.
         var fit: RouteFit?
         var reversed = false
+        /// Zählt als ganze Runde, aber laut GPS fehlt ein kleines Stück.
+        var shortfall: RouteShortfall?
         var gap: TimeInterval?
         var index: [Int] = []
         var rows: [(today: TimeInterval, best: TimeInterval?)] = []
@@ -121,6 +127,7 @@ struct SummaryView: View {
             if let hit = Library.match(points: pts, distance: r.distance, sport: r.sport, preferred: r.target?.id, routes: routes) {
                 look.name = hit.route.name
                 look.fit = hit.fit
+                if hit.fit == .whole { look.shortfall = RouteShortfall.of(points: pts, shape: hit.route.shape) }
                 look.target = r.target?.id == hit.route.id ? r.target
                     : Library.target(for: hit.route, activities: activities.filter { $0.start != r.start })
             } else if let target = r.target {
@@ -134,6 +141,7 @@ struct SummaryView: View {
             if let route = routes.first(where: { $0.id == a.routeID }) {
                 look.name = route.name
                 look.fit = Library.fit(a, on: route)
+                if Library.measured(a, on: route) == .whole { look.shortfall = RouteShortfall.of(points: pts, shape: route.shape) }
                 // Die schnellste andere ganze Runde. nil: Es gibt (noch) keine andere.
                 look.target = Library.target(for: route, activities: activities, without: a.id)
                 let other = Library.best(of: route, in: activities, without: a.id)
@@ -141,10 +149,14 @@ struct SummaryView: View {
                 look.ring = NewRing.make(a, on: route, activities: activities, compares: compares)
             }
         }
+        if UserDefaults.standard.bool(forKey: "shotFailed") { look.shortfall = .pauses(40) }
         let best = compares ? look.target?.best ?? [] : []
-        look.reversed = !best.isEmpty && RouteMatcher.isReversed(pts, best)
+        let way = best.isEmpty ? RouteMatcher.Direction.same : RouteMatcher.direction(pts, best)
+        look.reversed = way == .reversed
+        // Andere Reihenfolge, etwa eine Acht mit vertauschten Schleifen: Kein Kilometer liegt, wo er bei der Bestzeit lag.
+        let mixed = way == nil && look.fit == .whole
         look.index = RouteBook.splitIndex(pts, every: Units.unitMeters)
-        look.rows = RouteBook.compareSplits(today: pts, best: look.reversed ? [] : best, every: Units.unitMeters)
+        look.rows = RouteBook.compareSplits(today: pts, best: look.reversed || mixed ? [] : best, every: Units.unitMeters)
         if let target = look.target, compares {
             if look.fit == .whole { look.gap = RouteMath.shownGap(moving, target.bestTime) }
             if look.fit != .whole || claimed, !look.reversed, !best.isEmpty {
@@ -169,7 +181,15 @@ struct SummaryView: View {
     }
 
     var body: some View {
+        if removed { Color.clear.hrScreen() } else { page }
+    }
+
+    private var page: some View {
         let look = self.look, target = look.target
+        return pageBody(look, target)
+    }
+
+    private func pageBody(_ look: Look, _ target: RouteTarget?) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 header(look)
@@ -244,12 +264,24 @@ struct SummaryView: View {
         if case .saved(let a) = mode, look.ring != nil {
             if a.ownWhole == true {
                 claimRow(T("sum.own"), T("sum.own.undo")) { claim(a, false) }
-            } else if look.fit?.word != nil {
-                claimRow(T("sum.notcounted"), T("sum.own.set")) { claim(a, true) }
+            } else if let why = look.fit?.why {
+                claimRow(why, T("sum.own.set")) { claim(a, true) }
             }
-        } else if look.fit?.word != nil {
-            Text(T("sum.notcounted")).font(S.text(15)).foregroundStyle(S.sub).fixedSize(horizontal: false, vertical: true)
+        } else if let why = look.fit?.why {
+            remark(why)
         }
+        if let short = look.shortfall { remark(short.text) }
+        if let pause = unknownPause { remark(T("sum.unknownpause", Units.pause(pause))) }
+    }
+
+    private func remark(_ text: String) -> some View {
+        Text(text).font(S.text(15)).foregroundStyle(S.sub).fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// Pause, die in der Zeit steckt, weil Apple Health nicht sagt, wo sie war.
+    private var unknownPause: TimeInterval? {
+        if case .saved(let a) = mode { return a.unknownPause }
+        return nil
     }
 
     private func claimRow(_ text: String, _ action: String, run: @escaping () -> Void) -> some View {
@@ -562,10 +594,18 @@ struct SummaryView: View {
     }
 
     private func saveButton(_ recording: Recording) -> some View {
-        Button { save(recording) } label: { Text(T("sum.save")) }
-            .buttonStyle(StartButtonStyle(height: 56))
-            .padding(.horizontal, 16).padding(.top, 16).padding(.bottom, 8)
-            .hrFadeAbove()
+        VStack(spacing: 10) {
+            if failed {
+                Text(T("sum.save.failed")).font(S.text(15, weight: .medium)).foregroundStyle(S.ink)
+                    .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
+                    // Steht fest unten: Bei sehr großer Schrift bliebe sonst nichts von der Auswertung.
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            }
+            Button { save(recording) } label: { Text(T(failed ? "sum.save.again" : "sum.save")) }
+                .buttonStyle(StartButtonStyle(height: 56))
+        }
+        .padding(.horizontal, 16).padding(.top, 16).padding(.bottom, 8)
+        .hrFadeAbove()
     }
 
     private var doneButton: some View {
@@ -576,11 +616,23 @@ struct SummaryView: View {
     }
 
     private func save(_ recording: Recording) {
-        let activity = Library.save(recording, context: context)
-        // Ab hier gibt es die Einheit: Die Sicherung böte sie sonst nach einem Abbruch noch einmal an.
+        let activity: Activity
+        do {
+            activity = try Library.save(recording, context: context)
+        } catch {
+            // Nichts löschen, nichts feiern: Die Sicherung bleibt (und wird noch einmal versucht), der Knopf versucht es erneut.
+            RunDraft.save(recording)
+            failed = true
+            Haptics.warning()
+            AccessibilityNotification.Announcement(T("sum.save.failed")).post()
+            return
+        }
+        failed = false
+        // Ab hier gibt es die Einheit nachweislich: Die Sicherung böte sie sonst nach einem Abbruch noch einmal an.
         RunDraft.clear()
-        Task {
-            if await HealthLink.write(activity) != nil { try? context.save() }
+        if let entry = HealthLink.Entry(activity) {
+            let context = context
+            Task { await HealthLink.write(entry, context: context) }
         }
         Haptics.success()
         core.notePositiveMoment()
@@ -610,8 +662,14 @@ struct SummaryView: View {
 
     private var deleteButton: some View {
         Button(T(isNew ? "rec.discard" : "sum.delete"), role: .destructive) {
-            if case .saved(let a) = mode {
+            let now = mode
+            removed = true
+            switch now {
+            case .saved(let a):
                 Library.delete(a, context: context)
+            case .new(let recording):
+                Library.withdraw(recording, context: context)
+                RunDraft.clear()
             }
             onDone()
         }

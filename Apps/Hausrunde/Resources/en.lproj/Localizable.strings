@@ -292,3 +292,11 @@
 "sum.own.set" = "That was the whole loop";
 "sum.own" = "Whole loop, as you stated";
 "sum.own.undo" = "Undo";
+"sum.notcounted.long" = "Doesn’t count as a best time because it included a detour.";
+"sum.notcounted.other" = "Doesn’t count as a best time because part of the way was somewhere else.";
+"sum.short.pauses" = "GPS shows about %d m missing from pauses. It still counts as the whole loop.";
+"sum.short.turn" = "GPS shows you turned back about %d m early. It still counts as the whole loop.";
+"sum.unknownpause" = "Includes a %@ pause. Apple Health doesn’t say where it was.";
+"sum.save.failed" = "Not saved yet. Your iPhone storage may be full. Free up some space and try again.";
+"sum.save.again" = "Save again";
+"today.rings.own" = "The best time counts as you stated.";

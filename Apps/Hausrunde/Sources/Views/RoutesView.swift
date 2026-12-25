@@ -115,7 +115,8 @@ struct RouteDetailView: View {
 
     private func ringText(_ runs: [Activity], best: Activity?) -> String {
         let ring = memo.ring(route, last: runs.first, best: best, compares: compares)
-        return TodayView.ringText(route.sport, runs: runs.count, hasBest: best != nil, colored: ring.verdicts.contains { $0 != .even })
+        return TodayView.ringText(route.sport, runs: runs.count, hasBest: best != nil, colored: ring.verdicts.contains { $0 != .even },
+                                  claimed: best.map { Library.isClaimed($0, on: route) } ?? false)
     }
 
     var body: some View {

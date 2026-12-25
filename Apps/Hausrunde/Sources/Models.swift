@@ -59,6 +59,8 @@ final class Activity {
     var healthID: UUID?
     /// Fassung, nach der die Spur aus Apple Health gelesen ist (`HealthLink.pauseRule`); nil = noch ohne die Pausen des Trainings.
     var healthRule: Int?
+    /// Sekunden Pause, die in `moving` stecken, weil Apple Health nur ihre Dauer nennt und nicht, wo sie war.
+    var unknownPause: Double?
 
     init(id: UUID = UUID(), start: Date, sport: Sport, distance: Double, moving: Double, ascent: Double = 0,
          source: ActivitySource = .iphone, routeID: UUID? = nil, points: [GeoPoint] = []) {
@@ -93,14 +95,15 @@ final class HomeRoute {
     /// Referenzstrecke (alle 25 m ein Punkt) für Erkennung und Vergleich.
     @Attribute(.externalStorage) var shapeData: Data?
     /// Fassung der Regel, nach der Referenz und Einheiten dieser Runde gemessen sind (`HomeRoute.currentRule`). 1 = feste Referenz, 2 = dazu
-    /// Pausen, abgeschnittene Ecken und Bahnrunden, 3 = eine Pause zählt erst ab 30 m; nil = Runde aus einer älteren Fassung.
+    /// Pausen, abgeschnittene Ecken und Bahnrunden, 3 = eine Pause zählt erst ab 30 m, 4 = mehrere kurze Wege in
+    /// Pausen zählen zusammen, in Laufrichtung gemessen; nil = Runde aus einer älteren Fassung.
     var rule: Int?
     /// Länge einer mehrfach gleich anders gelaufenen Strecke, für die gerade die Frage „Ist das deine neue Runde?“ offen ist.
     var offer: Double?
     /// Längen, für die schon gefragt wurde („5100,4800“).
     var askedRaw: String?
 
-    static let currentRule = 3
+    static let currentRule = 4
 
     init(id: UUID = UUID(), name: String, sport: Sport, length: Double, created: Date = .now, shape: [GeoPoint]) {
         self.id = id
@@ -165,6 +168,11 @@ enum Units {
     }
     static var paceUnit: String { Prefs.miles ? T("unit.pace.mi") : T("unit.pace.km") }
     static var speedUnit: String { Prefs.miles ? T("unit.speed.mi") : T("unit.speed.km") }
+
+    /// Dauer einer Pause in Worten: „40 s“, ab einer Minute „2 min“.
+    static func pause(_ seconds: TimeInterval) -> String {
+        seconds < 60 ? "\(Int(seconds.rounded())) s" : "\(Int((seconds / 60).rounded())) min"
+    }
 
     /// Abstand ohne Vorzeichen für die große Zahl („10 s“, „1:05“); das Wort darunter sagt, ob davor oder dahinter.
     static func gapPlain(_ seconds: TimeInterval) -> String {

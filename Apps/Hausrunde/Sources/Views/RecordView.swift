@@ -88,7 +88,7 @@ struct RecordView: View {
         if let target = rec.target, core.purchases.hasAccess || DemoData.requested, let gap = rec.gap {
             let same = Int(gap.rounded()) == 0
             VStack(spacing: 8) {
-                RouteRace(shape: raceShape(target.shape), mine: rec.distance, best: RouteBook.distance(at: rec.moving, in: target.best),
+                RouteRace(shape: raceShape(target.shape), mine: rec.distance, best: rec.bestDistance,
                           names: (T("rec.legend.you"), T("routes.best")), big: big)
                     .frame(maxWidth: 340, minHeight: big ? 170 : 150, maxHeight: 280)
                 VStack(spacing: 8) {

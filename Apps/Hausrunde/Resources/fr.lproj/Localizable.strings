@@ -292,3 +292,11 @@
 "sum.own.set" = "C’était toute la boucle";
 "sum.own" = "Boucle entière, d’après toi";
 "sum.own.undo" = "Annuler cette indication";
+"sum.notcounted.long" = "Ne compte pas comme record : il y avait un détour.";
+"sum.notcounted.other" = "Ne compte pas comme record : une partie du parcours passait ailleurs.";
+"sum.short.pauses" = "D’après le GPS, il manque environ %d m parcourus pendant les pauses. Compte quand même comme boucle entière.";
+"sum.short.turn" = "D’après le GPS, demi-tour fait environ %d m trop tôt. Compte quand même comme boucle entière.";
+"sum.unknownpause" = "Comprend %@ de pause. Apple Santé n’indique pas où.";
+"sum.save.failed" = "Pas encore enregistré. Le stockage de l’iPhone est peut-être plein. Libérez un peu d’espace et réessayez.";
+"sum.save.again" = "Enregistrer à nouveau";
+"today.rings.own" = "Le record vaut d’après toi.";

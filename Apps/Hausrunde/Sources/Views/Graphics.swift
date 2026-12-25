@@ -104,7 +104,7 @@ struct RouteGlyph: View {
 }
 
 /// Der äußerste Ring erzählt den letzten Lauf: je Stück der Referenz, ob er dort schneller, gleich oder langsamer war als die Bestzeit.
-/// Ohne vergleichbaren Lauf (Abkürzung, andersherum, ohne Plus, oder er ist selbst die Bestzeit) bleibt der Ring schwarz oder grün.
+/// Ohne vergleichbaren Lauf (Abkürzung, andersherum, andere Reihenfolge, ohne Plus, oder er ist selbst die Bestzeit) bleibt der Ring schwarz oder grün.
 struct LastRing: Equatable {
     /// Ein Eintrag je Punkt der Referenz; leer = ohne Vergleich.
     var verdicts: [RouteVerdict] = []
@@ -119,7 +119,8 @@ struct LastRing: Equatable {
         guard let last, let best, last.id != best.id else { return LastRing() }
         var ring = LastRing(note: Library.lastText(last, best: best, on: route))
         let mine = last.points, other = best.points
-        guard compares, Library.fit(last, on: route) == .whole, mine.count > 1, other.count > 1, !RouteMatcher.isReversed(mine, other) else { return ring }
+        guard compares, Library.fit(last, on: route) == .whole, mine.count > 1, other.count > 1,
+              RouteMatcher.direction(mine, other) == .same, let along = RouteMatcher.direction(mine, route.shape) else { return ring }
         var rows = RouteBook.compareSplits(today: mine, best: other, every: Units.unitMeters)
         // Ganz nur nach eigener Angabe: Kilometer, die woanders liegen, bekommen keine Farbe.
         if Library.measured(last, on: route) != .whole || Library.measured(best, on: route) != .whole {
@@ -131,7 +132,7 @@ struct LastRing: Equatable {
         // Der Lauf kann etwas länger gemessen sein als die Referenz: Der Abschnitt gilt nach dem Anteil am Weg. Liefen Bestzeit und letzter
         // Lauf beide der Referenz entgegen, beginnt ihr Kilometer 1 am Ende der Linie, auf die gemalt wird.
         let scale = max(RouteMath.length(shape), 1) / max(RouteMath.length(mine), 1)
-        ring.verdicts = RouteBook.verdicts(ring.sections, along: shape, reversed: RouteMatcher.isReversed(mine, shape), scale: scale, every: Units.unitMeters)
+        ring.verdicts = RouteBook.verdicts(ring.sections, along: shape, reversed: along == .reversed, scale: scale, every: Units.unitMeters)
         return ring
     }
 }

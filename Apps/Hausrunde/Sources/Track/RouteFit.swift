@@ -8,7 +8,8 @@ import Foundation
 ///    der Wege übereinander liegen (`RouteMatcher.isSameRoute`), auch andersherum gelaufen.
 /// 3. **Vergleichbar** (`whole`) ist sie nur, wenn sie an der ganzen Referenz vorbeikommt und selbst nirgends abweicht: kein Stück ab
 ///    75 m, das mehr als 40 m neben dem anderen Weg liegt, und Start und Ziel liegen zueinander wie bei der Referenz (75 m). Dann darf das GPS die Länge um 6 bis 7 % anders messen (je ±3 % bei beiden).
-///    Fehlt etwas von der Strecke, gilt es strenger: Wer in einer Pause ohne Aufzeichnung weitergeht (mehr als rund 30 m) oder wessen Lauf
+///    Fehlt etwas von der Strecke, gilt es strenger: Wer in Pausen ohne Aufzeichnung weitergeht (einmal rund 30 m, über alle
+///    Pausen zusammen rund 35 m und 5 m je Pause, in Laufrichtung gemessen) oder wessen Lauf
 ///    mehr als 2 % kürzer ist und an einer Stelle der Referenz über 40 m vorbeiläuft, ist die kürzere Runde gelaufen. Bei Runden, die
 ///    mehrmals am Start vorbeiführen (Laufbahn), zählt auch, wie oft.
 ///    Alles andere ist kürzer, länger oder eine andere Strecke: Es zählt als Einheit, aber nie als Bestzeit und ohne Abstand.
@@ -29,13 +30,21 @@ enum RouteFit: String, Codable {
         }
     }
 
+    /// Warum ein solcher Lauf nicht als Bestzeit zählt; nil bei der ganzen Runde.
+    var why: String? {
+        switch self {
+        case .whole: return nil
+        case .shorter: return T("sum.notcounted")
+        case .longer: return T("sum.notcounted.long")
+        case .other: return T("sum.notcounted.other")
+        }
+    }
+
     /// So weit daneben (m) gilt ein Punkt noch als auf dem Weg.
     static let corridor = 40.0
     private static let step = 25.0
     /// So viele Punkte (alle 25 m) in Folge müssen daneben liegen, damit es kein GPS-Ausreißer ist: 75 m.
     private static let stretch = 3
-    /// Bis zu so vielen Metern springt das GPS auch im Stehen, wenn eine Pause endet. Mehrere Pausen im Stehen summieren sich deshalb nicht.
-    private static let drift = 30.0
 
     /// `points` und `distance`: die Einheit; `shape` und `length`: die Referenz. Ohne Spur entscheidet nur die Länge.
     static func of(points: [GeoPoint], distance: Double, shape: [GeoPoint], length: Double) -> RouteFit {
@@ -50,19 +59,10 @@ enum RouteFit: String, Codable {
         if longestOff(reference, from: mine) >= stretch { return share < 0.98 ? .shorter : .other }
         if longestOff(mine, from: reference) >= stretch { return .longer }
         if apart(points, shape) > 75 { return share < 0.98 ? .shorter : .other }
-        if skipped(points) - skipped(shape) > 20 { return .shorter }
+        let paused = Skipped(points), usual = Skipped(shape)
+        if paused.single - usual.single > 20 || paused.sum - max(0, usual.sum) >= Skipped.limit { return .shorter }
         if share < 0.98, longestOff(reference, from: mine) > 0 { return .shorter }
         return laps(mine, reference, share: share)
-    }
-
-    /// Weg (m), der in Pausen ohne Aufzeichnung zurückgelegt wurde: Luftlinien über die Unterbrechungen, ab 30 m und dann ganz.
-    /// Hat die Referenz dieselbe Lücke, zählt sie nicht noch einmal.
-    private static func skipped(_ pts: [GeoPoint]) -> Double {
-        pts.indices.dropFirst().reduce(0) { sum, i in
-            guard pts[i].gap == true else { return sum }
-            let way = pts[i - 1].distance(to: pts[i])
-            return way >= drift ? sum + way : sum
-        }
     }
 
     /// Mehrere gleiche Runden hintereinander: Eine fehlende liegt nirgends daneben und ist bei 20 Runden nur 5 % Länge. Darum wird gezählt, wie
@@ -104,6 +104,116 @@ enum RouteFit: String, Codable {
         }
         return longest
     }
+}
+
+/// Was an einem Lauf, der als ganze Runde zählt, trotzdem fehlen kann. Das sagt die Auswertung dazu, statt es still zu werten.
+enum RouteShortfall: Equatable {
+    /// So viele Meter fehlen aus den Pausen.
+    case pauses(Double)
+    /// So viele Meter vor der Wende umgedreht.
+    case turn(Double)
+
+    var text: String {
+        switch self {
+        case .pauses(let meters): return T("sum.short.pauses", Self.rounded(meters))
+        case .turn(let meters): return T("sum.short.turn", Self.rounded(meters))
+        }
+    }
+
+    /// Auf 10 m: Genauer weiß es das GPS nicht.
+    static func rounded(_ meters: Double) -> Int { max(10, Int((meters / 10).rounded()) * 10) }
+
+    /// Nur für Läufe, die als ganze Runde gemessen sind.
+    static func of(points: [GeoPoint], shape: [GeoPoint]) -> RouteShortfall? {
+        guard points.count > 1, shape.count > 1 else { return nil }
+        let paused = Skipped(points), usual = Skipped(shape)
+        if paused.sum - max(0, usual.sum) >= 15 { return .pauses(paused.way - max(0, usual.way)) }
+        if let early = beforeTurn(points, shape), early >= 20 { return .turn(early) }
+        return nil
+    }
+
+    /// Hin und zurück auf demselben Weg: So viele Meter vor der Wende der Referenz war der Lauf am weitesten. nil bei anderen Strecken.
+    static func beforeTurn(_ run: [GeoPoint], _ shape: [GeoPoint]) -> Double? {
+        let line = RouteMath.resample(shape, every: 25), half = line.count / 2
+        guard line.count >= 20 else { return nil }
+        var together = 0
+        for i in 0..<half where line[i].distance(to: line[line.count - 1 - i]) <= RouteMatcher.corridor { together += 1 }
+        guard Double(together) >= 0.9 * Double(half) else { return nil }
+        // Richtung, in der die Wende liegt, aus den 100 m davor und danach.
+        let middle = line[half], before = line[half - 4], after = line[min(line.count - 1, half + 4)]
+        let a = Step(from: before, to: middle), b = Step(from: after, to: middle)
+        let way = Step(x: (a.x + b.x) / 2, y: (a.y + b.y) / 2)
+        guard way.length >= 40 else { return nil }
+        func ahead(_ p: GeoPoint) -> Double { Step(from: middle, to: p).along(way) / way.length }
+        let turn = line[(half - 4)...min(line.count - 1, half + 4)].map { ahead($0) }.max() ?? 0
+        guard let mine = run.filter({ $0.distance(to: middle) <= 150 }).map({ ahead($0) }).max() else { return nil }
+        return turn - mine
+    }
+}
+
+/// Weg, der in Pausen ohne Aufzeichnung zurückgelegt wurde, in Laufrichtung gemessen. Springt das GPS im Stehen, geht es mal vor, mal zurück,
+/// und über mehrere Pausen hebt sich das auf. Wer jedes Mal weitergeht, sammelt Meter. Die Luftlinie allein könnte beides nicht trennen.
+struct Skipped {
+    /// Ab so vielen Metern über alle Pausen fehlt ein Stück der Runde.
+    static let limit = 35.0
+    /// So viel je Pause ist normal: der letzte und der erste Schritt, bis die Uhr steht oder läuft.
+    static let perPause = 5.0
+
+    /// Alle Pausen zusammen, abzüglich `perPause`.
+    var sum = 0.0
+    /// Alle Pausen zusammen, wie gemessen.
+    var way = 0.0
+    /// Nur Pausen, die schon allein zählen: 30 m weiter in Laufrichtung oder 60 m in irgendeine.
+    var single = 0.0
+
+    init(_ pts: [GeoPoint]) {
+        for i in pts.indices.dropFirst() where pts[i].gap == true {
+            let jump = Step(from: pts[i - 1], to: pts[i]), forward = Self.forward(jump, before: Self.heading(pts, at: i - 1, by: -1), after: Self.heading(pts, at: i, by: 1))
+            way += forward
+            sum += forward - Self.perPause
+            if forward >= 30 || jump.length >= 60 { single += jump.length }
+        }
+    }
+
+    /// Weg entlang der Strecke, auch um eine Ecke: Aus der Luftlinie über die Ecke werden wieder beide Seiten.
+    private static func forward(_ jump: Step, before: Step?, after: Step?) -> Double {
+        // Ohne erkennbare Richtung (nur wenige Meter zwischen zwei Pausen) zählt die Luftlinie.
+        guard let one = before ?? after else { return jump.length }
+        let other = after ?? one, bend = 1 + one.along(other)
+        // Fast umgedreht: Dann sagt nur die Richtung davor etwas.
+        let way = bend < 0.5 ? jump.along(one) : (jump.along(one) + jump.along(other)) / bend
+        return max(-jump.length, min(way, 1.5 * jump.length))
+    }
+
+    /// Laufrichtung (Länge 1) vor (`by` −1) oder nach (`by` 1) einer Pause, aus rund 30 m Weg ohne eine weitere Pause.
+    private static func heading(_ pts: [GeoPoint], at start: Int, by step: Int) -> Step? {
+        var i = start
+        while true {
+            let next = i + step
+            guard pts.indices.contains(next), pts[max(i, next)].gap != true else { break }
+            i = next
+            if pts[start].distance(to: pts[i]) >= 30 { break }
+        }
+        let way = step < 0 ? Step(from: pts[i], to: pts[start]) : Step(from: pts[start], to: pts[i])
+        guard way.length >= 10 else { return nil }
+        return Step(x: way.x / way.length, y: way.y / way.length)
+    }
+}
+
+/// Kurzer Weg in Metern nach Osten und Norden.
+struct Step {
+    var x: Double
+    var y: Double
+
+    init(x: Double, y: Double) { self.x = x; self.y = y }
+
+    init(from a: GeoPoint, to b: GeoPoint) {
+        x = (b.lon - a.lon) * 111_195 * cos(a.lat * .pi / 180)
+        y = (b.lat - a.lat) * 111_195
+    }
+
+    var length: Double { hypot(x, y) }
+    func along(_ other: Step) -> Double { x * other.x + y * other.y }
 }
 
 /// Punkte in Kästchen sortiert, damit „liegt einer in der Nähe?“ auch bei langen Touren sofort beantwortet ist.

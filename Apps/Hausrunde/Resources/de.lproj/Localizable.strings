@@ -292,3 +292,11 @@
 "sum.own.set" = "Das war die ganze Runde";
 "sum.own" = "Ganze Runde, nach deiner Angabe";
 "sum.own.undo" = "Angabe zurücknehmen";
+"sum.notcounted.long" = "Zählt nicht als Bestzeit, weil ein Umweg dabei war.";
+"sum.notcounted.other" = "Zählt nicht als Bestzeit, weil ein Teil der Strecke woanders lag.";
+"sum.short.pauses" = "Laut GPS fehlen rund %d m Weg aus Pausen. Zählt trotzdem als ganze Runde.";
+"sum.short.turn" = "Laut GPS rund %d m vor der Wende umgedreht. Zählt trotzdem als ganze Runde.";
+"sum.unknownpause" = "Einschließlich %@ Pause. Apple Health nennt nicht, wo sie war.";
+"sum.save.failed" = "Noch nicht gespeichert. Vielleicht ist der Speicher des iPhones voll. Mach etwas Platz frei und versuch es noch einmal.";
+"sum.save.again" = "Noch einmal speichern";
+"today.rings.own" = "Die Bestzeit gilt nach deiner Angabe.";

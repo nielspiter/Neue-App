@@ -292,3 +292,11 @@
 "sum.own.set" = "Dit was de hele ronde";
 "sum.own" = "Hele ronde, volgens jou";
 "sum.own.undo" = "Ongedaan maken";
+"sum.notcounted.long" = "Telt niet als beste tijd: er zat een omweg bij.";
+"sum.notcounted.other" = "Telt niet als beste tijd: een deel van de route liep ergens anders.";
+"sum.short.pauses" = "Volgens de gps ontbreekt ongeveer %d m uit pauzes. Telt toch als hele ronde.";
+"sum.short.turn" = "Volgens de gps ongeveer %d m te vroeg omgekeerd. Telt toch als hele ronde.";
+"sum.unknownpause" = "Inclusief %@ pauze. Apple Gezondheid vermeldt niet waar.";
+"sum.save.failed" = "Nog niet opgeslagen. Misschien is de opslag van je iPhone vol. Maak wat ruimte vrij en probeer het opnieuw.";
+"sum.save.again" = "Opnieuw opslaan";
+"today.rings.own" = "De beste tijd geldt volgens jou.";

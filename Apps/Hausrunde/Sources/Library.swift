@@ -15,6 +15,11 @@ enum Library {
             ?? RouteFit.of(points: [], distance: activity.distance, shape: [], length: route.length)
     }
 
+    /// Ganz nur nach eigener Angabe: Gemessen fehlt etwas oder liegt woanders.
+    static func isClaimed(_ activity: Activity, on route: HomeRoute) -> Bool {
+        activity.ownWhole == true && measured(activity, on: route) != .whole
+    }
+
     /// Bestzeit einer Runde: schnellste Einheit über die ganze Runde. Gibt es keine ganze, gibt es keine Bestzeit.
     static func best(of route: HomeRoute, in activities: [Activity], without: UUID? = nil) -> Activity? {
         activities.filter { $0.id != without && $0.routeID == route.id && fit($0, on: route) == .whole }.min { $0.moving < $1.moving }
@@ -59,21 +64,50 @@ enum Library {
     static func target(for route: HomeRoute, activities: [Activity], without: UUID? = nil) -> RouteTarget? {
         guard let best = best(of: route, in: activities, without: without) else { return nil }
         return RouteTarget(id: route.id, name: route.name, sport: route.sport, length: route.length,
-                           shape: route.shape, best: best.points, bestTime: best.moving)
+                           shape: route.shape, best: best.points, bestTime: best.moving,
+                           bestIsClaimed: isClaimed(best, on: route) ? true : nil)
     }
 
     static func targets(routes: [HomeRoute], activities: [Activity]) -> [RouteTarget] {
         routes.compactMap { target(for: $0, activities: activities) }
     }
 
-    /// Speichert eine Aufzeichnung und ordnet sie einer Hausrunde zu (bestehend oder neu). Gibt die Einheit zurück.
+    enum SaveError: Error { case notStored }
+
+    /// Speichert eine Aufzeichnung und ordnet sie einer Hausrunde zu (bestehend oder neu). Kehrt nur zurück, wenn die Einheit wirklich auf dem
+    /// iPhone liegt; erst dann darf die Sicherung weg. Nach einem Fehler einfach noch einmal aufrufen: Es entsteht keine zweite Einheit.
     @discardableResult
-    static func save(_ rec: Recording, context: ModelContext) -> Activity {
+    static func save(_ rec: Recording, context: ModelContext, commit: (ModelContext) throws -> Void = { try $0.save() }) throws -> Activity {
+        let activity = stored(rec, context: context) ?? add(rec, context: context)
+        try commit(context)
+        // Nachsehen statt glauben: Ein zweiter, frischer Blick in den Speicher muss die Einheit finden.
+        let id = activity.id
+        let found = try? ModelContext(context.container).fetchCount(FetchDescriptor<Activity>(predicate: #Predicate<Activity> { $0.id == id }))
+        if found == 0 { throw SaveError.notStored }
+        return activity
+    }
+
+    /// Die Einheit zu dieser Aufzeichnung, falls es sie schon gibt.
+    static func stored(_ rec: Recording, context: ModelContext) -> Activity? {
+        let from = rec.start.addingTimeInterval(-0.5), to = rec.start.addingTimeInterval(0.5)
+        let near = FetchDescriptor<Activity>(predicate: #Predicate<Activity> { $0.start >= from && $0.start <= to })
+        return ((try? context.fetch(near)) ?? []).first { $0.source == .iphone && abs($0.distance - rec.distance) < 1 }
+    }
+
+    /// „Verwerfen“, nachdem das Speichern gescheitert war: Auch die wartende Einheit und eine gerade erst für sie angelegte Runde gehen.
+    static func withdraw(_ rec: Recording, context: ModelContext) {
+        guard let waiting = stored(rec, context: context) else { return }
+        let route = route(of: waiting, context: context)
+        delete(waiting, context: context)
+        let left = (try? context.fetch(FetchDescriptor<Activity>())) ?? []
+        if let route, route.created > rec.start, runs(of: route, in: left).count < 2 { remove(route, context: context) }
+    }
+
+    private static func add(_ rec: Recording, context: ModelContext) -> Activity {
         let activity = Activity(start: rec.start, sport: rec.sport, distance: rec.distance, moving: rec.moving,
                                 ascent: RouteBook.ascent(rec.points), points: rec.points)
         context.insert(activity)
         assign(activity, context: context, preferred: rec.target?.id)
-        try? context.save()
         return activity
     }
 
@@ -144,11 +178,12 @@ enum Library {
     /// Ersetzt die Spur eines übernommenen Trainings durch die mit Pausen und misst es neu. `read`: So viele Punkte gab Health her. Sind es
     /// weniger als bisher gespeichert, bleibt alles, wie es ist: Es geht nichts verloren, und nichts wird neu gewertet.
     @discardableResult
-    static func replaceTrack(of activity: Activity, points: [GeoPoint], moving: TimeInterval, read: Int, context: ModelContext) -> Bool {
+    static func replaceTrack(of activity: Activity, points: [GeoPoint], moving: TimeInterval, unknown: TimeInterval = 0, read: Int, context: ModelContext) -> Bool {
         let before = activity.points.count
         guard activity.modelContext != nil, points.count > 1, read >= before, let data = try? JSONEncoder().encode(points) else { return false }
         activity.pointsData = data
         activity.moving = moving
+        activity.unknownPause = unknown > 0 ? unknown : nil
         activity.ascent = RouteBook.ascent(points)
         activity.healthRule = HealthLink.pauseRule
         let routes = (try? context.fetch(FetchDescriptor<HomeRoute>())) ?? []
@@ -222,6 +257,9 @@ enum Library {
                 if let first = firstTwo.max(by: { $0.distance < $1.distance }) {
                     route.setReference(length: first.distance, shape: RouteBook.shape(of: first.points))
                 }
+            } else if let origin = all.first(where: { $0.routeID == route.id && $0.distance == route.length && $0.points.count > 1 }) {
+                // Dieselbe Referenz, nur die Orte an den Pausen jetzt genau.
+                route.setReference(length: route.length, shape: RouteBook.shape(of: origin.points))
             }
             route.name = nameFollowing(route.length, old: route.name)
             stale.insert(route.id)
@@ -316,9 +354,11 @@ enum Library {
     /// Alle Einheiten und Runden löschen, dazu die Sicherung einer unterbrochenen Einheit und die Dateien zum Teilen (GPX enthält den Startort).
     /// Was bleibt, steht in `kept` und in der Rückfrage. `keepsDraft`: Gerade wird aufgezeichnet, die laufende Einheit bleibt.
     static func deleteAll(context: ModelContext, keepsDraft: Bool = false) {
-        HealthLink.ignore(((try? context.fetch(FetchDescriptor<Activity>())) ?? []).compactMap(\.healthID))
-        try? context.delete(model: Activity.self)
-        try? context.delete(model: HomeRoute.self)
+        let all = (try? context.fetch(FetchDescriptor<Activity>())) ?? []
+        HealthLink.ignore(all.compactMap(\.healthID))
+        // Einzeln: Nur so merkt eine Stelle, die gerade noch wartet (Apple Health, Umstellung), dass es die Einheit nicht mehr gibt.
+        for activity in all { context.delete(activity) }
+        for route in (try? context.fetch(FetchDescriptor<HomeRoute>())) ?? [] { context.delete(route) }
         try? context.save()
         if !keepsDraft { RunDraft.clear() }
         Export.removeFiles()

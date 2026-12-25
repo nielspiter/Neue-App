@@ -292,3 +292,11 @@
 "sum.own.set" = "To była cała pętla";
 "sum.own" = "Cała pętla, według Ciebie";
 "sum.own.undo" = "Cofnij";
+"sum.notcounted.long" = "Nie liczy się jako rekord, bo po drodze był objazd.";
+"sum.notcounted.other" = "Nie liczy się jako rekord, bo część trasy prowadziła inaczej.";
+"sum.short.pauses" = "Według GPS brakuje około %d m z przerw. Mimo to liczy się jako cała pętla.";
+"sum.short.turn" = "Według GPS zawrócono około %d m za wcześnie. Mimo to liczy się jako cała pętla.";
+"sum.unknownpause" = "Zawiera %@ przerwy. Apple Zdrowie nie podaje, gdzie była.";
+"sum.save.failed" = "Jeszcze nie zapisano. Pamięć iPhone’a może być pełna. Zwolnij trochę miejsca i spróbuj ponownie.";
+"sum.save.again" = "Zapisz ponownie";
+"today.rings.own" = "Najlepszy czas liczy się według Ciebie.";

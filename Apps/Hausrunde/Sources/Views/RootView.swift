@@ -53,10 +53,8 @@ struct RootView: View {
             .environment(core)
         }
         .sheet(item: $finished) { rec in
-            SummaryView(mode: .new(rec)) {
-                finished = nil
-                RunDraft.clear()
-            }
+            // Die Sicherung löscht die Auswertung selbst, sobald gespeichert oder verworfen ist.
+            SummaryView(mode: .new(rec)) { finished = nil }
                 .interactiveDismissDisabled()
         }
         .alert(T("loc.title"), isPresented: $showLocationHint) {
@@ -89,6 +87,11 @@ struct RootView: View {
     /// Startet eine Einheit (optional auf einer Hausrunde).
     private func start(_ sport: Sport, _ route: HomeRoute?) {
         guard !recorder.isActive else { showRecord = true; return }
+        // Ein neuer Start überschreibt die Sicherung: Liegt noch eine Einheit darin, wird zuerst nach ihr gefragt.
+        if let draft = unsaved() {
+            interrupted = draft
+            return
+        }
         let target = route.flatMap { Library.target(for: $0, activities: activities) }
         recorder.liveShowsGap = core.purchases.hasAccess
         guard recorder.start(sport: sport, target: target, candidates: Library.targets(routes: routes, activities: activities)) else {
@@ -108,6 +111,14 @@ struct RootView: View {
         showRecord = true
     }
 
+    /// Eine Einheit, die nur in der Sicherung liegt. Steht sie schon im Verlauf, ist die Sicherung überflüssig.
+    private func unsaved() -> Recording? {
+        guard !DemoData.requested, let draft = RunDraft.load() else { return nil }
+        if draft.distance >= 50, Library.stored(draft, context: context) == nil { return draft }
+        RunDraft.clear()
+        return nil
+    }
+
     /// Neue Trainings aus Apple Health übernehmen (nur wenn im Profil eingeschaltet, nie für Bildschirmfotos).
     private func importFromHealth() {
         guard HealthLink.isOn, !DemoData.requested, !recorder.isActive else { return }
@@ -119,9 +130,7 @@ struct RootView: View {
         // Nach einem Neustart der App kann keine Aufzeichnung mehr laufen: alte Sperrbildschirm-Anzeigen weg.
         if !recorder.isActive {
             LiveRun.end()
-            if finished == nil, !DemoData.requested, let draft = RunDraft.load() {
-                if draft.distance >= 50 { interrupted = draft } else { RunDraft.clear() }
-            }
+            if finished == nil, let draft = unsaved() { interrupted = draft }
         }
         DemoData.seedIfRequested(context: context)
         if UserDefaults.standard.bool(forKey: "shotOffer") { DemoData.showOffer(context: context) }

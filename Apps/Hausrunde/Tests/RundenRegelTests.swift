@@ -57,7 +57,7 @@ final class RundenRegelTests: XCTestCase {
         var pts = points(line, seconds: time, noise: noise)
         edit(&pts)
         let length = noise > 0 ? meters : RouteMath.length(pts)
-        return Library.save(Recording(sport: .run, start: clock, points: pts, moving: pts.last?.time ?? 0, distance: length * measured, target: nil),
+        return try! Library.save(Recording(sport: .run, start: clock, points: pts, moving: pts.last?.time ?? 0, distance: length * measured, target: nil),
                             context: context)
     }
 
@@ -254,7 +254,7 @@ final class RundenRegelTests: XCTestCase {
                 recorder.handle([Recorder.Fix(lat: 47.99 + p.y / 111_195, lon: 7.85 + p.x / (111_195 * cos(47.99 * .pi / 180)), alt: nil,
                                               accuracy: 5, speed: speed, time: now)])
             }
-            Library.save(try XCTUnwrap(recorder.finish()), context: context)
+            try Library.save(XCTUnwrap(recorder.finish()), context: context)
         }
         try record(5000, speed: 5000 / 1500)
         try record(4520, speed: 4520 / 1395)
@@ -307,7 +307,7 @@ final class RundenRegelTests: XCTestCase {
         for i in line.indices.dropFirst() { length += hypot(line[i].x - line[i - 1].x, line[i].y - line[i - 1].y) }
         var pts = points(line, seconds: length / 1000 * pace)
         edit(&pts)
-        return Library.save(Recording(sport: .run, start: clock, points: pts, moving: pts.last?.time ?? 0, distance: RouteMath.length(pts), target: nil), context: context)
+        return try! Library.save(Recording(sport: .run, start: clock, points: pts, moving: pts.last?.time ?? 0, distance: RouteMath.length(pts), target: nil), context: context)
     }
 
     private let block = [(0.0, 0.0), (1400, 0), (1400, 1100), (0, 1100), (0, 0)]

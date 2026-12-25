@@ -12,6 +12,8 @@ struct RouteTarget: Equatable, Codable {
     /// Spur der Bestzeit (Zeiten = Bewegungszeit).
     var best: [GeoPoint]
     var bestTime: TimeInterval
+    /// Die Bestzeit ist nur nach eigener Angabe die ganze Runde (`Activity.ownWhole`): Ihre Strecke passt nicht Meter für Meter.
+    var bestIsClaimed: Bool?
 }
 
 /// Ergebnis einer Aufzeichnung, bevor sie gespeichert wird.
@@ -109,7 +111,22 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
     /// Abstand zur Bestzeit an der aktuellen Stelle (positiv = langsamer).
     var gap: TimeInterval? {
         guard let target, distance > 50 else { return nil }
+        if target.bestIsClaimed == true { return byPlace?.gap }
         return RouteMatcher.gap(elapsed: moving, meters: distance, best: target.best)
+    }
+
+    /// Vergleich nach Ort, wenn die Bestzeit nur angegeben ist.
+    private var byPlace: (gap: TimeInterval, behind: Double)? {
+        guard let target, let here = points.last else { return nil }
+        return RouteMatcher.gapByPlace(elapsed: moving, meters: distance, at: here, best: target.best)
+    }
+
+    /// So viele Meter weit ist das Bestzeit-Ich, gezählt wie der eigene Weg.
+    var bestDistance: Double {
+        guard let target else { return 0 }
+        let reached = RouteBook.distance(at: moving, in: target.best)
+        guard target.bestIsClaimed == true, let here = byPlace else { return reached }
+        return max(0, distance + reached - here.behind)
     }
 
     func requestPermission() {

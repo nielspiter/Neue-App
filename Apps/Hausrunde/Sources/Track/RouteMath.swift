@@ -36,13 +36,6 @@ enum RouteMath {
         return sum
     }
 
-    /// Die Orte nach einem und nach drei Vierteln der Strecke.
-    static func quarters(_ pts: [GeoPoint]) -> (GeoPoint, GeoPoint)? {
-        let total = length(pts)
-        guard total > 0, let first = point(at: total / 4, on: pts), let second = point(at: total * 3 / 4, on: pts) else { return nil }
-        return (first, second)
-    }
-
     /// Ort nach `meters` Metern auf der Spur (der nächste aufgezeichnete Punkt); nil hinter dem Ende.
     static func point(at meters: Double, on pts: [GeoPoint]) -> GeoPoint? {
         guard let first = pts.first else { return nil }
@@ -63,6 +56,8 @@ enum RouteMath {
         for i in 1..<pts.count {
             let a = pts[i - 1], b = pts[i]
             if b.gap == true {
+                // Auch der letzte Ort vor der Pause: Sonst sähe die Lücke bis zu 25 m größer aus, als sie war.
+                if let last = out.last, last.distance(to: a) > 0 { out.append(a) }
                 out.append(b)
                 carry = 0
                 continue
@@ -150,19 +145,55 @@ enum RouteMatcher {
         return share(ra, near: rb) >= requiredShare && share(rb, near: ra) >= requiredShare
     }
 
-    /// Dieselbe Runde andersherum: Bei einem und bei drei Vierteln liegt die Einheit dort, wo die andere beim jeweils anderen Viertel war.
-    static func isReversed(_ run: [GeoPoint], _ other: [GeoPoint]) -> Bool {
-        guard let a = RouteMath.quarters(run), let b = RouteMath.quarters(other) else { return false }
-        return a.0.distance(to: b.1) + a.1.distance(to: b.0) + 2 * corridor < a.0.distance(to: b.0) + a.1.distance(to: b.1)
+    enum Direction { case same, reversed }
+
+    /// In welcher Reihenfolge ein Lauf an den Orten der anderen Spur vorbeikam: Verglichen wird an 39 Stellen, vorwärts und rückwärts.
+    /// nil: weder noch, zum Beispiel eine Acht mit vertauschten Schleifen. Dann liegt „Kilometer 2“ woanders, und nichts lässt sich je Kilometer vergleichen.
+    static func direction(_ run: [GeoPoint], _ other: [GeoPoint]) -> Direction? {
+        let mine = RouteMath.length(run), length = RouteMath.length(other)
+        guard mine > 0, length > 0 else { return .same }
+        let parts = (1..<40).map { Double($0) / 40 }
+        let a = places(on: run, at: parts.map { $0 * mine }), b = places(on: other, at: parts.map { $0 * length })
+        let ahead = mean(a, b), back = mean(a, b.reversed())
+        guard min(ahead, back) <= max(min(endpointTolerance, 0.08 * length), 0.04 * length) else { return nil }
+        // Hin und zurück auf demselben Weg passt beides; dann zählt die Richtung der Aufzeichnung.
+        return back + min(corridor, 0.03 * length) < ahead ? .reversed : .same
     }
 
-    /// Unterwegs: Wird die Runde gerade andersherum gelaufen? Verglichen wird der Ort nach dem bisherigen Weg, höchstens nach einem Viertel
-    /// der Runde: Danach steht die Richtung fest, und auf halber Strecke lägen beide Orte wieder beieinander.
+    static func isReversed(_ run: [GeoPoint], _ other: [GeoPoint]) -> Bool { direction(run, other) == .reversed }
+
+    /// Unterwegs: Wird die Runde gerade andersherum gelaufen? Es zählt die Stelle, an der der bisherige Weg am weitesten daneben läge. So fällt
+    /// es auch auf, wenn Hin- und Rückweg ein langes Stück gemeinsam haben, und auf halber Strecke kippt es nicht.
     static func startsReversed(_ track: [GeoPoint], _ shape: [GeoPoint]) -> Bool {
-        let total = RouteMath.length(shape), meters = min(RouteMath.length(track), total / 4)
-        guard meters > 0, let me = RouteMath.point(at: meters - 1, on: track), let ahead = RouteMath.point(at: meters, on: shape),
-              let back = RouteMath.point(at: total - meters, on: shape) else { return false }
-        return me.distance(to: back) + corridor < me.distance(to: ahead)
+        let total = RouteMath.length(shape), done = min(RouteMath.length(track), total)
+        guard done > 0 else { return false }
+        let count = max(2, Int(done / 50))
+        let meters = (1...count).map { done * Double($0) / Double(count) }
+        let mine = places(on: track, at: meters), ahead = places(on: shape, at: meters)
+        let back = Array(places(on: shape, at: meters.reversed().map { total - $0 }).reversed())
+        return farthest(mine, back) + corridor < farthest(mine, ahead)
+    }
+
+    /// Die Orte nach diesen Strecken (aufsteigend), in einem Durchgang; hinter dem Ende der letzte.
+    private static func places(on pts: [GeoPoint], at meters: [Double]) -> [GeoPoint] {
+        var out: [GeoPoint] = []
+        var i = 0, sum = 0.0
+        for wanted in meters {
+            while i < pts.count - 1, sum < wanted {
+                sum += pts[i].step(to: pts[i + 1])
+                i += 1
+            }
+            out.append(pts[i])
+        }
+        return out
+    }
+
+    private static func mean(_ a: [GeoPoint], _ b: [GeoPoint]) -> Double {
+        zip(a, b).reduce(0.0) { $0 + $1.0.distance(to: $1.1) } / Double(max(a.count, 1))
+    }
+
+    private static func farthest(_ a: [GeoPoint], _ b: [GeoPoint]) -> Double {
+        zip(a, b).map { $0.0.distance(to: $0.1) }.max() ?? 0
     }
 
     /// Anteil der Punkte von `a`, die näher als `corridor` an einem Punkt von `b` liegen.
@@ -187,6 +218,27 @@ enum RouteMatcher {
             dist += seg
         }
         return nil
+    }
+}
+
+extension RouteMatcher {
+    /// Wie `gap`, wenn die Bestzeit nur nach eigener Angabe die ganze Runde ist: Dann fehlt ihr vielleicht ein Stück, und dieselbe Strecke ist nicht derselbe
+    /// Ort. Verglichen wird, wann sie hier war. `behind`: So viele Meter ihrer Spur war sie da schon gelaufen. nil: Hier war sie nicht.
+    static func gapByPlace(elapsed: TimeInterval, meters: Double, at place: GeoPoint, best: [GeoPoint]) -> (gap: TimeInterval, behind: Double)? {
+        let window = max(200, meters * 0.1)
+        var dist = 0.0
+        var found: (cost: Double, time: TimeInterval, meters: Double)?
+        for i in best.indices {
+            if i > 0 { dist += best[i - 1].step(to: best[i]) }
+            if dist > meters + window { break }
+            guard dist >= meters - window else { continue }
+            let beside = best[i].distance(to: place)
+            guard beside <= RouteFit.corridor else { continue }
+            // Auf hin und zurück kommt sie zweimal hier vorbei: Es zählt das Mal, das zur Strecke passt.
+            let cost = beside + 0.2 * abs(dist - meters)
+            if cost < found?.cost ?? .infinity { found = (cost: cost, time: best[i].time, meters: dist) }
+        }
+        return found.map { (gap: elapsed - $0.time, behind: $0.meters) }
     }
 }
 

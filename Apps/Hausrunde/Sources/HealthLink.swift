@@ -89,13 +89,15 @@ enum HealthLink {
 
     // MARK: Pausen
 
-    /// Fassung, nach der Spuren gelesen werden. 1 = mit den Pausen des Trainings.
-    static let pauseRule = 1
+    /// Fassung, nach der Spuren gelesen werden. 1 = mit den Pausen des Trainings, 2 = überlappende Streckenstücke nur einmal.
+    static let pauseRule = 2
 
     struct Track {
         var points: [GeoPoint]
         /// Bewegungszeit, passend zu den Zeiten der Punkte.
         var moving: TimeInterval
+        /// So viele Sekunden Pause stecken in `moving`, weil niemand weiß, wo sie waren.
+        var unknown: TimeInterval = 0
     }
 
     /// Spur und Zeit eines Trainings. Health nennt die Dauer ohne Pausen, die Orte tragen aber die Uhrzeit: Ohne die Pausen passte beides nicht
@@ -110,7 +112,8 @@ enum HealthLink {
             missing = end.timeIntervalSince(start) - total(breaks) - duration
         }
         // Bleibt etwas offen, ist unbekannt, wo die Pause war: Dann zählt sie mit. Lieber etwas zu langsam als eine falsche Bestzeit.
-        return Track(points: points(from: locations, start: start, pauses: breaks), moving: duration + (missing > slack ? missing : 0))
+        return Track(points: points(from: locations, start: start, pauses: breaks), moving: duration + (missing > slack ? missing : 0),
+                     unknown: missing > slack ? missing : 0)
     }
 
     /// So viele Sekunden dürfen Uhr und Dauer auseinanderliegen.
@@ -182,14 +185,51 @@ enum HealthLink {
 
     // MARK: Schreiben
 
+    /// Was von einer Einheit nach Health geht, als Abschrift: Während Health arbeitet, kann die Einheit in Lapio gelöscht werden.
+    struct Entry {
+        let id: UUID
+        let sport: Sport
+        let start: Date
+        let moving: TimeInterval
+        let distance: Double
+        let points: [GeoPoint]
+
+        /// nil, wenn sie schon in Health steht oder von dort kommt.
+        init?(_ activity: Activity) {
+            guard activity.source == .iphone, activity.healthID == nil else { return nil }
+            id = activity.id
+            sport = activity.sport
+            start = activity.start
+            moving = activity.moving
+            distance = activity.distance
+            points = activity.points
+        }
+    }
+
+    /// Die Einheit frisch aus dem Speicher; nil, wenn es sie nicht mehr gibt.
+    @MainActor
+    static func living(_ id: UUID, context: ModelContext) -> Activity? {
+        ((try? context.fetch(FetchDescriptor<Activity>(predicate: #Predicate<Activity> { $0.id == id }))) ?? []).first
+    }
+
+    /// Merkt sich die Kennung aus Health. Gibt es die Einheit nicht mehr, passiert nichts.
+    @MainActor
+    @discardableResult
+    static func remember(_ workout: UUID, for id: UUID, context: ModelContext) -> Bool {
+        guard let activity = living(id, context: context) else { return false }
+        activity.healthID = workout
+        try? context.save()
+        return true
+    }
+
     /// Schreibt eine gespeicherte Einheit als Training (mit Strecke und Spur) nach Health. Gibt die Health-Kennung zurück.
     @MainActor
     @discardableResult
-    static func write(_ activity: Activity) async -> UUID? {
-        guard isOn, isAvailable, activity.source == .iphone, activity.healthID == nil else { return nil }
-        let sport = activity.sport
-        let start = activity.start
-        let end = start.addingTimeInterval(max(activity.moving, 1))
+    static func write(_ entry: Entry, context: ModelContext) async -> UUID? {
+        guard isOn, isAvailable else { return nil }
+        let sport = entry.sport
+        let start = entry.start
+        let end = start.addingTimeInterval(max(entry.moving, 1))
         let config = HKWorkoutConfiguration()
         config.activityType = workoutType(for: sport)
         config.locationType = .outdoor
@@ -197,18 +237,18 @@ enum HealthLink {
         do {
             try await builder.beginCollection(at: start)
             let distance = HKQuantitySample(type: distanceType(for: sport),
-                                            quantity: HKQuantity(unit: .meter(), doubleValue: activity.distance),
+                                            quantity: HKQuantity(unit: .meter(), doubleValue: entry.distance),
                                             start: start, end: end)
             try await builder.addSamples([distance])
             try await builder.endCollection(at: end)
             guard let workout = try await builder.finishWorkout() else { return nil }
-            let pts = activity.points
+            let pts = entry.points
             if pts.count > 1 {
                 let route = HKWorkoutRouteBuilder(healthStore: store, device: .local())
                 try await route.insertRouteData(locations(from: pts, start: start))
                 _ = try await route.finishRoute(with: workout, metadata: nil)
             }
-            activity.healthID = workout.uuid
+            remember(workout.uuid, for: entry.id, context: context)
             return workout.uuid
         } catch {
             return nil
@@ -259,18 +299,24 @@ enum HealthLink {
             let meters = workout.statistics(for: distanceType(for: kind))?.sumQuantity()?.doubleValue(for: .meter())
                 ?? workout.totalDistance?.doubleValue(for: .meter()) ?? 0
             guard meters >= 50 else { continue }
-            let read = track(locations: await route(of: workout), of: workout), pts = read.points
+            let read = track(locations: await route(of: workout).places, of: workout), pts = read.points
             let activity = Activity(start: workout.startDate, sport: kind, distance: meters, moving: pts.count > 1 ? read.moving : workout.duration,
                                     ascent: RouteBook.ascent(pts), source: .health, points: pts)
             activity.healthID = workout.uuid
             // Ohne Spur später noch einmal nachsehen: Die Uhr reicht sie manchmal nach.
-            if pts.count > 1 { activity.healthRule = pauseRule }
+            if pts.count > 1 {
+                activity.healthRule = pauseRule
+                activity.unknownPause = read.unknown > 0 ? read.unknown : nil
+            }
             context.insert(activity)
             if pts.count > 1 { Library.assign(activity, context: context) }
             added += 1
         }
+        // Erst merken, bis wann übernommen ist, wenn es auch gespeichert ist.
+        if added > 0 {
+            do { try context.save() } catch { return added }
+        }
         if let newest { UserDefaults.standard.set(newest, forKey: lastImportKey) }
-        if added > 0 { try? context.save() }
         return added
     }
 
@@ -281,22 +327,24 @@ enum HealthLink {
     @MainActor
     private static func rereadPauses(context: ModelContext, now: Date) async {
         let old = ((try? context.fetch(FetchDescriptor<Activity>())) ?? []).filter { needsReread($0, now: now) && !tried.contains($0.healthID ?? $0.id) }
-        let ids = Set(old.compactMap(\.healthID))
+        // Nur Kennungen über die Wartezeit mitnehmen: Einheiten können inzwischen gelöscht sein.
+        let pairs: [(UUID, UUID)] = old.compactMap { activity in activity.healthID.map { ($0, activity.id) } }
+        let ids = Set(pairs.map(\.0)), known = Dictionary(pairs, uniquingKeysWith: { first, _ in first })
         guard !ids.isEmpty else { return }
         tried.formUnion(ids)
         let query = HKSampleQueryDescriptor(predicates: [.workout(HKQuery.predicateForObjects(with: ids))], sortDescriptors: [], limit: nil)
         for workout in (try? await query.result(for: store)) ?? [] {
-            let locations = await route(of: workout)
-            guard !locations.isEmpty, let activity = old.first(where: { $0.healthID == workout.uuid }) else { continue }
-            let read = track(locations: locations, of: workout)
-            Library.replaceTrack(of: activity, points: read.points, moving: read.moving, read: usable(locations).count, context: context)
+            let found = await route(of: workout)
+            guard !found.places.isEmpty, let id = known[workout.uuid], let activity = living(id, context: context) else { continue }
+            let read = track(locations: found.places, of: workout)
+            Library.replaceTrack(of: activity, points: read.points, moving: read.moving, unknown: read.unknown, read: found.read, context: context)
         }
         try? context.save()
     }
 
-    /// Übernommen, aber noch ohne Pausen gelesen. Ohne Spur nur in der ersten Woche: Danach kommt keine mehr.
+    /// Übernommen, aber nach einer älteren Fassung gelesen. Ohne Spur nur in der ersten Woche: Danach kommt keine mehr.
     static func needsReread(_ activity: Activity, now: Date) -> Bool {
-        guard activity.source == .health, activity.healthID != nil, activity.healthRule == nil else { return false }
+        guard activity.source == .health, activity.healthID != nil, activity.healthRule != pauseRule else { return false }
         return activity.points.count > 1 || now.timeIntervalSince(activity.start) < 7 * 86_400
     }
 
@@ -304,21 +352,46 @@ enum HealthLink {
         track(locations: locations, events: workout.workoutEvents ?? [], start: workout.startDate, end: workout.endDate, duration: workout.duration)
     }
 
+    /// Fügt die Streckenstücke eines Trainings zusammen. Überschneiden sich zwei zeitlich (zwei Geräte, doppelt geschrieben), gilt für diese Zeit nur
+    /// das längere: Ineinander sortiert spränge die Spur hin und her und würde viel zu lang.
+    static func joined(_ pieces: [[CLLocation]]) -> [CLLocation] {
+        var kept: [CLLocation] = []
+        var spans: [DateInterval] = []
+        let sorted = pieces.map { usable($0) }.filter { !$0.isEmpty }
+        func duration(_ piece: [CLLocation]) -> TimeInterval { piece[piece.count - 1].timestamp.timeIntervalSince(piece[0].timestamp) }
+        for piece in sorted.sorted(by: { duration($0) > duration($1) }) {
+            let free = piece.filter { place in !spans.contains { $0.contains(place.timestamp) } }
+            kept += free
+            spans.append(DateInterval(start: piece[0].timestamp, end: piece[piece.count - 1].timestamp))
+        }
+        return kept.sorted { $0.timestamp < $1.timestamp }
+    }
+
+    /// `read`: So viele brauchbare Orte gab Health her, auch doppelte.
+    private struct Places {
+        var places: [CLLocation] = []
+        var read = 0
+    }
+
     /// Orte eines Trainings (leer, wenn es keine gibt, z. B. Laufband). Nach einer Pause kann die Uhr mehrere Stücke schreiben.
-    private static func route(of workout: HKWorkout) async -> [CLLocation] {
+    private static func route(of workout: HKWorkout) async -> Places {
         let query = HKSampleQueryDescriptor(predicates: [.workoutRoute(HKQuery.predicateForObjects(from: workout))], sortDescriptors: [], limit: nil)
-        guard let routes = try? await query.result(for: store) else { return [] }
-        var locations: [CLLocation] = []
+        guard let routes = try? await query.result(for: store) else { return Places() }
+        var pieces: [[CLLocation]] = []
+        var count = 0
         do {
-            for route in routes {
+            for route in routes where count < 20_000 {
+                var piece: [CLLocation] = []
                 for try await location in HKWorkoutRouteQueryDescriptor(route).results(for: store) {
-                    locations.append(location)
-                    if locations.count >= 20_000 { return locations }
+                    piece.append(location)
+                    count += 1
+                    if count >= 20_000 { break }
                 }
+                pieces.append(piece)
             }
         } catch {
-            return []
+            return Places()
         }
-        return locations
+        return Places(places: joined(pieces), read: usable(pieces.flatMap { $0 }).count)
     }
 }

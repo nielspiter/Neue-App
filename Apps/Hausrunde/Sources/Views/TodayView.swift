@@ -129,7 +129,8 @@ struct TodayView: View {
         if let route {
             let runs = Library.runs(of: route, in: activities), best = Library.best(of: route, in: activities)
             let ring = memo.ring(route, last: runs.first, best: best, compares: compares)
-            let text = Self.ringText(sport, runs: runs.count, hasBest: best != nil, colored: ring.verdicts.contains { $0 != .even })
+            let text = Self.ringText(sport, runs: runs.count, hasBest: best != nil, colored: ring.verdicts.contains { $0 != .even },
+                                     claimed: best.map { Library.isClaimed($0, on: route) } ?? false)
             // Bei sehr großer Schrift steht das Wort zum letzten Lauf schon als eigene Zeile da (`lastLine`).
             let word = typeSize.isAccessibilitySize ? nil : ring.note
             let spoken: [String?] = [best.map { T("today.best", RouteMath.durationText($0.moving)) }, word, text, Self.spokenRing(ring)]
@@ -156,12 +157,13 @@ struct TodayView: View {
 
     /// Erklärt die Ringe: „6 Läufe, 6 Ringe. Grün ist deine Bestzeit.“
     /// `colored`: Der äußerste Ring trägt Farben, dann steht dabei, was sie heißen.
-    static func ringText(_ sport: Sport, runs: Int, hasBest: Bool, colored: Bool = false) -> String {
+    /// `claimed`: Die Bestzeit ist nur nach eigener Angabe die ganze Runde, das steht dabei.
+    static func ringText(_ sport: Sport, runs: Int, hasBest: Bool, colored: Bool = false, claimed: Bool = false) -> String {
         let shown = min(runs, GrowthRings.most)
         let times = runs == 1 ? T("count.\(sport.rawValue).one") : T("count.\(sport.rawValue)", runs)
         let rings = runs > shown ? T("today.rings.last", times, shown) : (runs == 1 ? T("today.rings.one", times) : T("today.rings", times, shown))
         guard hasBest else { return rings }
-        return colored ? rings + " " + T("today.rings.outer") : rings + " " + T("today.rings.green")
+        return rings + " " + T(colored ? "today.rings.outer" : "today.rings.green") + (claimed ? " " + T("today.rings.own") : "")
     }
 
     /// Die am häufigsten genutzte Runde dieser Sportart (für „Seerunde wahrscheinlich“).
