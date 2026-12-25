@@ -3,27 +3,31 @@ import UIKit
 import CoreText
 
 /// Schriften: nur die iOS-Systemschrift (SF Pro). Jede Größe wächst mit der Textgröße des iPhones mit, bis zu der Grenze aus
-/// dem Entwurf für die größte Bedienungshilfe-Stufe (Titel 28, Hauptsatz 36, Frage 29, Text 27).
+/// dem Entwurf für die größte Bedienungshilfe-Stufe (Titel 38, Frage 34, Text 30).
 enum Typo {
     /// Seitentitel „Prüfen“, „Akten“ …
-    static var title: Font { scaled(20, .semibold, .title3, max: 28) }
+    static var title: Font { scaled(30, .semibold, .title1, max: 38) }
 
-    /// Der große Satz einer Seite.
-    static func sentence(_ size: CGFloat = 29, _ weight: Font.Weight = .regular) -> Font {
-        scaled(size, weight, .title1, max: max(36, size + 4))
-    }
+    /// Zeile über der großen Zahl („Lufthansa hat noch“).
+    static func lead(_ weight: Font.Weight = .regular) -> Font { scaled(22, weight, .title2, max: 36) }
 
     /// Frage oder Aufforderung über den Antwortknöpfen.
-    static var question: Font { scaled(17, .semibold, .headline, max: 29) }
+    static var question: Font { scaled(17, .semibold, .headline, max: 34) }
 
     static func text(_ size: CGFloat, _ weight: Font.Weight = .regular, _ style: Font.TextStyle = .body) -> Font {
-        scaled(size, weight, uiStyle(style), max: size >= 26 ? size * 1.3 : size <= 14 ? 23 : 27)
+        scaled(size, weight, uiStyle(style), max: size >= 26 ? size * 1.3 : size <= 14 ? 24 : 30)
     }
 
     /// Beträge und Tage, ohne tabellarische Ziffern (sonst klafft „1 3 Tage“). Große Zahlen wachsen nicht weiter, sie sind schon das Größte auf der Seite.
     static func value(_ size: CGFloat, _ style: Font.TextStyle = .title) -> Font {
         scaled(size, size >= 40 ? .regular : .semibold, uiStyle(style), max: max(size, 40))
     }
+
+    /// Die ganz großen Zahlen („4 Tage“, „400,00 €“): dünn, in fester Größe.
+    static func number(_ size: CGFloat) -> Font { Font(UIFont.systemFont(ofSize: size, weight: numberWeight(size))) }
+
+    /// Unter 44 wäre die dünne Schrift zu schwach.
+    private static func numberWeight(_ size: CGFloat) -> UIFont.Weight { size >= 44 ? .light : .regular }
 
     /// Für Leiste und Beschriftungen an den Bahnen: wächst nur wenig mit, der Platz ist fest.
     static func fixed(_ size: CGFloat, _ weight: Font.Weight = .regular, max: CGFloat) -> Font {
@@ -41,7 +45,7 @@ enum Typo {
 
     /// Wie weit die erste Ziffer eines großen Betrags von der Textkante wegsteht (jede Ziffer hat links etwas eigene Luft).
     static func leadingGap(_ text: String, size: CGFloat) -> CGFloat {
-        let font = UIFont.systemFont(ofSize: size, weight: .regular)
+        let font = UIFont.systemFont(ofSize: size, weight: numberWeight(size))
         let line = CTLineCreateWithAttributedString(NSAttributedString(string: text, attributes: [.font: font]))
         let box = CTLineGetBoundsWithOptions(line, .useGlyphPathBounds)
         return box.isNull || box.isInfinite ? 0 : max(box.minX, 0)
@@ -54,6 +58,7 @@ enum Typo {
 
     private static func uiWeight(_ w: Font.Weight) -> UIFont.Weight {
         switch w {
+        case .light: return .light
         case .medium: return .medium
         case .semibold: return .semibold
         case .bold: return .bold

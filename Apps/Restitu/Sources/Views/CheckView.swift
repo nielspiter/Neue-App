@@ -3,8 +3,8 @@ import SwiftData
 import VisionKit
 import PhotoCore
 
-/// „Prüfen“: zuerst, was wem zusteht (eine Kehre um die Beträge, je Verkehrsmittel), dann scannen oder eintippen.
-/// Danach das Ergebnis als helle Kehre, denn gefordert ist noch nichts; darunter die Gründe und die Angaben.
+/// „Prüfen“: ein Beispiel je Verkehrsmittel, was möglich ist, dann scannen oder eintippen.
+/// Danach das Ergebnis mit hellem Pfeil, denn gefordert ist noch nichts; darunter die Gründe und die Angaben.
 @MainActor
 struct CheckView: View {
     @Environment(CoreServices.self) private var core
@@ -20,7 +20,7 @@ struct CheckView: View {
     @State private var editAfterScan = false
     @State private var fromScan = false
     @State private var notAPass = false
-    @State private var showsExceptions = false
+    @State private var showsHowTo = false
     @Environment(\.today) private var today
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -37,7 +37,6 @@ struct CheckView: View {
                 if !hasInput {
                     startBlock
                 } else {
-                    againButton
                     if let r { followBlock(r) } else { missingBlock }
                     Hairline().padding(.top, 14)
                     detailsRow
@@ -56,7 +55,9 @@ struct CheckView: View {
         .sheet(isPresented: $editing, onDismiss: { fromScan = false }) {
             CheckEditor(input: $input, hasInput: $hasInput, afterScan: scanMode)
         }
-        .sheet(isPresented: $showsExceptions) { ExceptionsSheet(texts: Self.exceptions(input.mode, on: today)) }
+        .sheet(isPresented: $showsHowTo) {
+            HowToSheet(rows: ClaimRates.rows(input.mode), texts: Self.exceptions(input.mode, on: today))
+        }
         .fullScreenCover(isPresented: $scanning, onDismiss: afterScan) {
             PassScanner { raw in
                 if let pass = BoardingPassParser.parse(raw) {
@@ -127,34 +128,25 @@ struct CheckView: View {
                     .padding(.top, 18)
                     .accessibilityIdentifier("notAPass")
             }
-            Sentence.marked(T("check.sentence.\(input.mode.rawValue)")).sentenceStyle()
-                .padding(.top, 18)
-                .accessibilityIdentifier("modeSentence")
-            ClaimRates(rows: ClaimRates.rows(input.mode))
-                .padding(.top, 20)
-            Text(Self.shortNote(input.mode, on: today))
-                .font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
+            SampleCard(mode: input.mode).padding(.top, 14)
+            Text(T("check.sentence.\(input.mode.rawValue)")).font(Typo.text(22, .regular, .title2)).tracking(-0.4).foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 10)
-                .accessibilityIdentifier("reductionNote")
-            if Self.exceptions(input.mode, on: today).count > 1 {
-                Button { showsExceptions = true } label: {
-                    Text(T("check.exceptions")).font(Typo.text(15, .semibold, .subheadline)).foregroundStyle(Palette.accent)
-                        .frame(minHeight: 44).contentShape(Rectangle())
+                .padding(.top, 26)
+                .accessibilityIdentifier("modeSentence")
+            Button { showsHowTo = true } label: {
+                HStack(spacing: 4) {
+                    Text(T("check.howto")).font(Typo.text(15, .semibold, .subheadline))
+                    Image(systemName: "chevron.right").font(Typo.fixed(12, .semibold, max: 20)).accessibilityHidden(true)
                 }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("exceptions")
+                .foregroundStyle(Palette.accent)
+                .frame(minHeight: 44).contentShape(Rectangle())
             }
+            .buttonStyle(PressStyle())
+            .accessibilityIdentifier("howTo")
         }
     }
 
-    /// Unter den Beträgen: beim Flug die Kürzung bis 4 Stunden (die Grenze innerhalb der EU steht direkt beim höchsten Betrag), sonst der ganze Hinweis.
-    static func shortNote(_ mode: TransportMode, on day: Date) -> String {
-        guard mode == .flight else { return T("check.note.\(mode.rawValue)") }
-        return T(FlightLaw.on(DayKey.string(day)) == .eu2026 ? "check.short.flight2026" : "check.short.flight")
-    }
-
-    /// Alle Einschränkungen in ganzen Sätzen, für das Blatt „Ausnahmen“.
+    /// Alle Einschränkungen in ganzen Sätzen, für das Blatt „So wird gerechnet“.
     static func exceptions(_ mode: TransportMode, on day: Date) -> [String] {
         switch mode {
         case .flight: return [T("check.note.flight"), reductionNote(on: day), T("why.cause.extraordinary")]
@@ -196,65 +188,64 @@ struct CheckView: View {
 
     // MARK: Ergebnis
 
-    private var againButton: some View {
-        Button(action: reset) {
-            Text(T("check.again")).font(Typo.text(17)).foregroundStyle(Palette.accent)
-                .frame(minHeight: 44).contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("checkAgain")
-    }
-
+    /// Oben, was möglich ist, groß der Betrag und seine Grundlage; der helle Pfeil sagt, dass noch nichts gefordert ist.
     private func followBlock(_ r: Assessment) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(T("verdict.\(r.verdict.rawValue)")).font(Typo.sentence()).sentenceStyle()
-                .padding(.top, 6)
-                .accessibilityAddTraits(.isHeader)
-                .accessibilityIdentifier("verdict")
-            if r.high > 0 { resultLane(r).padding(.top, 24) }
+            if r.high > 0 {
+                // Eher kein Anspruch: Dann sagt das schon die Überschrift.
+                if r.verdict == .unlikely {
+                    header(T("verdict.\(r.verdict.rawValue)"), Typo.title)
+                } else {
+                    header(T("check.possible"), Typo.question)
+                }
+                BigNumber(text: amountText(r), size: r.isFixed ? 84 : r.low > 0 ? 44 : 60)
+                    .accessibilityIdentifier("resultAmount")
+                Text(T(r.sourceKey) + (input.mode == .flight ? ", " + T("check.perPerson") : ""))
+                    .font(Typo.text(17)).foregroundStyle(Palette.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                if r.verdict == .uncertain { verdictText(r).padding(.top, 12) }
+                resultBand.padding(.top, 20)
+            } else {
+                header(T("verdict.\(r.verdict.rawValue)"), Typo.title)
+            }
             // Haken nur für Erfülltes, Strich für Vorbehalte (Lauf 6). Die ganzen Sätze stehen in der Akte unter „Rechenweg“.
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(r.reasonKeys, id: \.self) { ReasonRow(key: $0, short: true) }
             }
-            .padding(.top, 16)
+            .padding(.top, 20)
             .accessibilityIdentifier("resultReasons")
         }
     }
 
-    private func resultLane(_ r: Assessment) -> some View {
-        let m = big ? LaneMetrics.largeAmount : .result
-        return VStack(alignment: .leading, spacing: 4) {
-            tripLabels
-            ZStack(alignment: .topLeading) {
-                ReturnLane(metrics: m, value: 0)
-                LaneInner(metrics: m) {
-                    BigNumber(text: amountText(r), size: r.isFixed ? 52 : 40)
-                        .accessibilityIdentifier("resultAmount")
-                    if !big, input.mode == .flight { perPerson }
-                }
-            }
-            .frame(height: m.height)
-            if big, input.mode == .flight { perPerson }
-            Text(T("check.notClaimed")).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
-                .fixedSize(horizontal: false, vertical: true)
-        }
+    private func header(_ title: String, _ font: Font) -> some View {
+        SheetHeader(title: title, font: font, closeID: "checkAgain", closeLabel: T("check.again"), onClose: reset)
     }
 
-    private var perPerson: some View {
-        Text(T("check.perPerson")).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
-    }
-
-    /// „Hamburg → Palma de Mallorca“, darunter in eigener Zeile, was dort war.
-    @ViewBuilder private var tripLabels: some View {
-        let trip = Self.tripLines(input)
-        if !trip.route.isEmpty || !trip.detail.isEmpty {
-            VStack(alignment: .leading, spacing: 1) {
-                if !trip.route.isEmpty { Text(trip.route).font(Typo.text(17, .semibold)).foregroundStyle(Palette.ink) }
-                if !trip.detail.isEmpty { Text(trip.detail).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted) }
-            }
+    private func verdictText(_ r: Assessment) -> some View {
+        Text(T("verdict.\(r.verdict.rawValue)")).font(Typo.text(17, .semibold)).foregroundStyle(Palette.ink)
             .fixedSize(horizontal: false, vertical: true)
-            .padding(.bottom, 4)
+            .accessibilityIdentifier("verdict")
+    }
+
+    private var resultBand: some View {
+        let trip = Self.tripLines(input)
+        let whole = [trip.route, trip.detail].filter { !$0.isEmpty }.joined(separator: ", ")
+        // Passt nicht alles in das Band, steht dort nur die Strecke und der Rest darunter.
+        let fits = Typo.width(whole, Typo.fixedUI(15, .semibold, max: 20)) <= 285
+        let below = big ? whole : fits || trip.route.isEmpty ? "" : trip.detail
+        return VStack(alignment: .leading, spacing: 8) {
+            BandView(metrics: big ? .low : .result, look: .open, backText: big ? "" : fits || trip.route.isEmpty ? whole : trip.route,
+                     frontText: big ? "" : T("check.notClaimed"), run: 0.6)
+                .padding(.horizontal, -BandMetrics.edge)
+            if big { Text(T("check.notClaimed")).font(Typo.text(17, .semibold)).foregroundStyle(Palette.ink) }
+            if !below.isEmpty {
+                Text(below).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel([whole, T("check.notClaimed")].filter { !$0.isEmpty }.joined(separator: ", "))
+        .accessibilityIdentifier("resultBand")
     }
 
     /// Strecke mit Pfeil (Flug mit dem Ortsnamen zum Code) und „3 Std. 40 Min. später“, das nie in sich umbricht.
@@ -277,7 +268,7 @@ struct CheckView: View {
         let number = input.flightNumber.trimmingCharacters(in: .whitespaces)
         let ref = [code.count <= 3 ? code : "", number].filter { !$0.isEmpty }.joined(separator: "\u{00A0}")
         return Button { editing = true } label: {
-            LinkRow(title: T("check.read"), value: [ref, input.date.dayMonthYear].filter { !$0.isEmpty }.joined(separator: " · "))
+            LinkRow(title: T("check.read"), value: ref.isEmpty ? input.date.dayMonthYear : ref)
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("editButton")
@@ -311,8 +302,7 @@ struct CheckView: View {
     /// Was noch fehlt, einzeln genannt.
     private var missingBlock: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text(T("check.missing")).font(Typo.sentence()).sentenceStyle()
-                .accessibilityAddTraits(.isHeader)
+            header(T("check.missing"), Typo.title)
             RowStack(items: input.missing) { need in
                 Text(T("check.need.\(need.rawValue)")).font(Typo.text(17)).foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
@@ -322,7 +312,6 @@ struct CheckView: View {
             MainButton(title: T("check.complete")) { editing = true }
                 .accessibilityIdentifier("completeButton")
         }
-        .padding(.top, 6)
         .accessibilityIdentifier("missingBlock")
     }
 
@@ -342,20 +331,18 @@ struct CheckView: View {
     }
 }
 
-/// Flug, Bahn oder Fernbus: 50 hoch, das gewählte Feld weiß.
+/// Flug, Bahn oder Fernbus: eine Kapsel, das gewählte Feld weiß mit Ring in Akzentfarbe.
 struct ModeSwitch: View {
     @Binding var mode: TransportMode
-    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
-        HStack(spacing: 0) {
+        HStack(spacing: 4) {
             item(.flight, "mode.flight")
             item(.rail, "mode.rail")
             item(.bus, "mode.bus")
         }
-        .padding(3)
-        .frame(height: 50)
-        .background(Palette.card, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .frame(height: 44)
+        .background(Palette.card, in: Capsule())
         .accessibilityElement(children: .contain)
         .accessibilityLabel(T("check.f.mode"))
         .accessibilityIdentifier("modePicker")
@@ -368,15 +355,12 @@ struct ModeSwitch: View {
             Haptics.tick()
             mode = value
         } label: {
-            Text(T(key)).font(Typo.fixed(15, on ? .semibold : .medium, max: 21)).foregroundStyle(on ? Palette.ink : Palette.muted)
+            Text(T(key)).font(Typo.fixed(15, on ? .semibold : .regular, max: 21)).foregroundStyle(on ? Palette.accent : Palette.muted)
                 .lineLimit(1).minimumScaleFactor(0.6)
-                .padding(.horizontal, 6)
+                .padding(.horizontal, 8)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background {
-                    if on {
-                        RoundedRectangle(cornerRadius: 9, style: .continuous).fill(scheme == .dark ? Palette.line : Palette.paper)
-                            .shadow(color: Color.black.opacity(0.1), radius: 2, y: 1)
-                    }
+                    if on { Capsule().fill(Palette.paper).overlay { Capsule().strokeBorder(Palette.accent, lineWidth: 1.5) } }
                 }
                 .contentShape(Rectangle())
         }
@@ -386,45 +370,45 @@ struct ModeSwitch: View {
     }
 }
 
-/// Großer Satz mit einer hervorgehobenen Stelle: Was zwischen „**“ steht, ist halbfett und in Akzentfarbe.
+/// Satz mit hervorgehobener Stelle: Was zwischen „**“ steht, ist halbfett.
 enum Sentence {
     static func parts(_ text: String) -> [(text: String, strong: Bool)] {
         text.components(separatedBy: "**").enumerated().map { (text: $0.element, strong: $0.offset % 2 == 1) }.filter { !$0.text.isEmpty }
     }
 
-    static func marked(_ text: String) -> Text {
-        parts(text).reduce(Text("")) { out, part in
-            let piece = part.strong
-                ? Text(part.text).font(Typo.sentence(29, .semibold)).foregroundColor(Palette.accent)
-                : Text(part.text).font(Typo.sentence())
-            return out + piece
-        }
+    static func bold(_ text: String, _ font: Font, _ strong: Font) -> Text {
+        parts(text).reduce(Text("")) { out, part in out + Text(part.text).font(part.strong ? strong : font) }
     }
 }
 
-/// „Ausnahmen“: wann weniger oder nichts gezahlt wird, je Verkehrsmittel.
-struct ExceptionsSheet: View {
+/// „So wird gerechnet“: die Staffel der Beträge und wann weniger oder nichts gezahlt wird, je Verkehrsmittel.
+struct HowToSheet: View {
     @Environment(\.dismiss) private var dismiss
+    let rows: [ClaimRates.Row]
     let texts: [String]
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                RowStack(items: texts) { text in
-                    Text(text).font(Typo.text(17)).foregroundStyle(Palette.ink).lineSpacing(2)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.vertical, 14)
+                VStack(alignment: .leading, spacing: 0) {
+                    ClaimRates(rows: rows)
+                    SectionTitle(T("check.exceptions")).padding(.top, 24)
+                    RowStack(items: texts) { text in
+                        Text(text).font(Typo.text(17)).foregroundStyle(Palette.ink).lineSpacing(2)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.vertical, 14)
+                    }
                 }
                 .padding(.horizontal, 20).padding(.bottom, 24)
             }
             .background(Palette.paper)
             .statusBarShield(Palette.paper)
-            .navigationTitle(T("check.exceptions"))
+            .navigationTitle(T("check.howto"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { CloseButton { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .topBarTrailing) { CloseButton { dismiss() } } }
         }
-        .presentationDetents([.medium, .large])
+        .presentationDetents([.large])
     }
 }
 
@@ -501,7 +485,8 @@ struct CheckEditor: View {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(T("check.step", index + 1, steps.count)).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
                         .accessibilityIdentifier("editorStep")
-                    Text(question).font(Typo.sentence()).sentenceStyle()
+                    Text(question).font(Typo.title).tracking(-0.4).foregroundStyle(Palette.ink)
+                        .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, 2)
                         .accessibilityAddTraits(.isHeader)
                     Group {
@@ -528,15 +513,14 @@ struct CheckEditor: View {
             .navigationTitle(T("check.title.\(draft.mode.rawValue)"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    if index == 0 {
-                        CloseButton { dismiss() }
-                    } else {
+                ToolbarItem(placement: .topBarLeading) {
+                    if index > 0 {
                         Button { index -= 1 } label: { Image(systemName: "chevron.left") }
                             .accessibilityLabel(T("common.back"))
                             .accessibilityIdentifier("editorBack")
                     }
                 }
+                ToolbarItem(placement: .topBarTrailing) { CloseButton { dismiss() } }
             }
         }
     }
@@ -545,15 +529,21 @@ struct CheckEditor: View {
     private var forward: some View {
         let isLast = index == steps.count - 1
         let isBlocked = steps[index] == .route && !Self.hasRoute(draft)
-        return MainButton(title: T(isLast ? "check.submit" : "common.next")) {
-            guard isLast else { index += 1; return }
-            input = draft
-            hasInput = true
-            dismiss()
+        return VStack(spacing: 10) {
+            if isBlocked {
+                Text(T("check.step.missing")).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            MainButton(title: T(isLast ? "check.submit" : "common.next")) {
+                guard isLast else { index += 1; return }
+                input = draft
+                hasInput = true
+                dismiss()
+            }
+            .disabled(isBlocked)
+            .accessibilityIdentifier(isLast ? "editorDone" : "editorNext")
         }
-        .disabled(isBlocked)
-        .opacity(isBlocked ? 0.4 : 1)
-        .accessibilityIdentifier(isLast ? "editorDone" : "editorNext")
     }
 
     /// Ohne Start und Ziel geht es nicht weiter.
@@ -564,20 +554,9 @@ struct CheckEditor: View {
     // MARK: Strecke
 
     private var routeBlock: some View {
-        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(alignment: .top, spacing: 10))
-        return VStack(alignment: .leading, spacing: 10) {
-            layout {
-                if draft.mode == .flight {
-                    airportEnd(T("check.f.from"), $draft.from)
-                    airportEnd(T("check.need.to"), $draft.to)
-                } else {
-                    LabeledField(title: T("check.f.fromPlace"), text: $draft.from, hint: "Hamburg", isBoxed: true)
-                    LabeledField(title: T("check.f.toPlace"), text: $draft.to, hint: "Köln", isBoxed: true)
-                }
-            }
-            .fixedSize(horizontal: false, vertical: true)
-            tripArrow.padding(.vertical, 6)
+        VStack(alignment: .leading, spacing: 10) {
             if draft.mode == .flight {
+                airportEnds
                 NavigationLink {
                     AirportPicker(title: T("check.f.via"), code: $draft.via, optional: true)
                 } label: {
@@ -585,47 +564,47 @@ struct CheckEditor: View {
                 }
                 .buttonStyle(.plain)
                 flightQuestions
-            } else if draft.mode == .bus {
-                AnswerPicker(title: T("check.f.busLong"), answer: $draft.busLong)
+            } else {
+                LabeledField(title: T("check.f.fromPlace"), text: $draft.from, hint: "Hamburg", isBoxed: true)
+                LabeledField(title: T("check.f.toPlace"), text: $draft.to, hint: "Köln", isBoxed: true)
+                if draft.mode == .bus { AnswerPicker(title: T("check.f.busLong"), answer: $draft.busLong) }
             }
         }
     }
 
-    /// Hell, bis Start und Ziel feststehen; beim Flug trägt er die gewählten Codes. Orte von Bahn und Bus stehen ganz im Feld darüber.
-    private var tripArrow: some View {
-        let isKnown = Self.hasRoute(draft)
-        return TripArrow().fill(isKnown ? Palette.accent : Palette.bandOpen)
-            .frame(height: 36)
-            .overlay {
-                if draft.mode == .flight {
-                    HStack(spacing: 12) {
-                        Text(draft.from.uppercased())
-                        Spacer(minLength: 0)
-                        Text(draft.to.uppercased())
-                    }
-                    .font(Typo.fixed(15, .semibold, max: 19)).foregroundStyle(isKnown ? Palette.onAccent : Palette.ink)
-                    .lineLimit(1)
-                    .padding(.leading, 14).padding(.trailing, 26)
-                }
-            }
-            .accessibilityHidden(true)
+    /// Wie auf der Bordkarte: die Codes groß, dazwischen der Pfeil. Bei großer Schrift untereinander.
+    private var airportEnds: some View {
+        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(alignment: .center, spacing: 14))
+        return layout {
+            airportEnd(T("check.f.from"), $draft.from)
+            if !big { PlainArrow(length: 40) }
+            airportEnd(T("check.need.to"), $draft.to)
+        }
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     private func airportEnd(_ title: String, _ code: Binding<String>) -> some View {
         let isOpen = code.wrappedValue.isEmpty
-        let name = isOpen ? T("check.choose") : Airports.find(code.wrappedValue)?.localCity ?? code.wrappedValue.uppercased()
+        let sign = code.wrappedValue.uppercased()
+        let name = isOpen ? T("check.choose") : Airports.find(sign)?.localCity ?? ""
         return NavigationLink {
             AirportPicker(title: title, code: code)
         } label: {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.muted)
-                Text(name).font(Typo.text(17)).foregroundStyle(isOpen ? Palette.accent : Palette.ink)
+                HStack(spacing: 6) {
+                    Text(isOpen ? "–" : sign).font(Typo.fixed(40, max: 48)).tracking(-0.8).foregroundStyle(isOpen ? Palette.subtle : Palette.ink)
+                        .lineLimit(1).minimumScaleFactor(0.6)
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.down").font(Typo.fixed(14, .semibold, max: 22)).foregroundStyle(Palette.subtle)
+                }
+                Text(name).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(isOpen ? Palette.accent : Palette.muted)
             }
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
             .editorField(alignment: .topLeading)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel([title, name, isOpen ? "" : code.wrappedValue.uppercased()].filter { !$0.isEmpty }.joined(separator: ", "))
+            .accessibilityLabel([title, name, sign].filter { !$0.isEmpty }.joined(separator: ", "))
         }
         .buttonStyle(.plain)
     }
@@ -646,7 +625,6 @@ struct CheckEditor: View {
     private var whatBlock: some View {
         VStack(alignment: .leading, spacing: 10) {
             RowStack(items: CheckInput.disruptions(for: draft.mode)) { disruptionRow($0) }
-                .padding(.horizontal, 14)
                 .fieldBox()
             if draft.asksDelay {
                 DurationField(title: T(draft.mode == .bus ? "check.f.departureDelay" : "check.f.delay"), minutes: $draft.delayMinutes, isLarge: true)
@@ -912,7 +890,6 @@ struct DurationField: View {
                 .accessibilityHidden(true)
             Spacer(minLength: 0)
         }
-        .padding(.horizontal, 14)
         .frame(maxWidth: .infinity, minHeight: isLarge ? 64 : 50)
         .fieldBox(isOn: focus == field)
         .onTapGesture { focus = field }

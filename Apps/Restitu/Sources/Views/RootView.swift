@@ -45,7 +45,8 @@ struct RootView: View {
         // Mitternacht, Zeitzonenwechsel, Rückkehr in die App: „noch 4 Tage“ neu rechnen.
         .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: RunLoop.main)) { _ in newDay() }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification).receive(on: RunLoop.main)) { _ in newDay() }
-        .onChange(of: scenePhase) { _, phase in if phase == .active { newDay() } }
+        .onChange(of: scenePhase) { _, phase in if phase == .active { newDay(); replan() } }
+        // Auch nach dem Erlauben von Mitteilungen in den iOS-Einstellungen: Was die Seite verspricht, ist dann eingetragen.
         .reviewPrompt(core: core, isBusy: nav.openCase != nil)
         .onAppear(perform: start)
         .onChange(of: core.wantsImmediateScan) { _, want in
@@ -180,7 +181,7 @@ enum DemoData {
     /// Legt die Beispielakten frisch an und ersetzt die alten (Sprache und Tag stimmen dann immer); mit eigenen Akten passiert nichts.
     /// - Parameters:
     ///   - draft: dazu der neue Eurowings-Fall als Entwurf (Foto des Briefs vor dem Absenden).
-    ///   - state: anderer Stand der Beispielakten: `overdue`, `rejected`, `registered`.
+    ///   - state: anderer Stand der Beispielakten: `overdue`, `early`, `claim`, `rejected`, `registered`.
     @MainActor
     static func seed(into context: ModelContext, draft: Bool = false, state: String = "") {
         clear(context)
@@ -201,7 +202,7 @@ enum DemoData {
         lh.reasonKeys = ["why.flight.scope", "why.flight.over3h", "why.flight.band400", "why.cause.unknown"]
         lh.passengerName = "Erika Mustermann"; lh.bookingCode = "X7KQ2P"
         lh.address = "Musterweg 1, 60311 Frankfurt am Main"
-        lh.markSent(day(state == "overdue" ? -33 : -26))
+        lh.markSent(day(state == "overdue" ? -33 : ["early", "claim"].contains(state) ? -10 : -26))
         if state == "rejected" { lh.markRejected(day(-1)) }
 
         let db = CaseFile(kind: .rail, counterparty: "Deutsche Bahn", reference: "ICE 597", createdAt: day(-60))
@@ -225,7 +226,8 @@ enum DemoData {
         fw.passengerName = lh.passengerName; fw.address = lh.address
         if state == "registered" { fw.markRegistered(now) }
 
-        var all = [lh, fw, db, fr]
+        // „early“ zeigt eine Frist mit 20 Tagen ohne Klage daneben; bei „claim“ endet die Anmeldung zuerst und steht oben.
+        var all = state == "early" ? [lh, db, fr] : [lh, fw, db, fr]
         let input = newCheck(now: now)
         if draft, let result = input.assess(now: now) { all.append(input.makeCase(result)) }
         for c in all {

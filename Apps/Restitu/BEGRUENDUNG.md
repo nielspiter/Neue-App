@@ -60,6 +60,7 @@ Grundstile `…/v2/bilder/grundstil-1..5.png`, umschaltbare Vorschau `…/v2/aus
 ## 5 Akten – `Restitu-5-akten.jpg`
 - **Ziel:** alle Fälle und was schon zurückgeholt ist.
 - **Seit 25.12.2026:** Der Jahrespfeil (`YearArrow`, grün) ersetzt die Treppe, passend zur Kehre auf allen Seiten.
+- **Meisterentwurf 25.12.2026:** Die Kehre ist jetzt ein breites Band (`BandView`), der Jahrespfeil entfällt; jede Akte trägt stattdessen ihren eigenen Pfeil im selben Maßstab (`BandRule`: 30 Tage = ganze Länge). Grund: Resttage waren je Seite verschieden lang gezeichnet, jetzt sind 4 Tage überall kürzer als 13.
 - **Warum früher so (V3 „Treppe übers Jahr“):** Blindtest-1-Wahl (81 vor 72); Astra wählte V2 ohne Bogen → Abweichung, Claude entscheidet (Astra ohne Guthaben, Inhaber 17.12.):
   die Treppe zeigt den Fortschritt übers Jahr ruhiger als der Rückhol-Bogen und ähnelt keiner unserer Apps. Inkasso-Satz aus Akten entfernt (Astra-Einwand).
 - **Alternativen:** V2 Rückhol-Bogen (`5-2.jpg`, 92 nach eigener Bewertung – eigenständiger, aber schwerer zu lesen), V4 Säule je Akte (`5-4.jpg`); Marktführer `5-1.jpg`.

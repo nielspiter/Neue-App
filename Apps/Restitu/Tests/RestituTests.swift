@@ -584,9 +584,9 @@ final class RestituTests: XCTestCase {
         XCTAssertEqual(d.total, 30)
         XCTAssertEqual(d.elapsed, 26)
         XCTAssertEqual(Deadlines.daysLeft(until: lh.activeDeadline!), d.total - d.elapsed)
-        XCTAssertEqual(DeadlineSpan.fraction(total: d.total, elapsed: d.elapsed), 26.0 / 30.0, accuracy: 0.0001)
-        XCTAssertNotNil(DeadlineSpan(file: lh))
-        // Frist 2: 14 Stücke.
+        XCTAssertEqual(DeadlineSpan(file: lh)?.left, 4)
+        XCTAssertEqual(BandRule.doneShare(left: 4), 26.0 / 30.0, accuracy: 0.0001)
+        // Frist 2: 14 Tage, im selben Maßstab.
         lh.markReminded(day(-3))
         let second = try XCTUnwrap(DeadlineSpan.days(lh))
         XCTAssertEqual(second.total, 14)
@@ -595,7 +595,8 @@ final class RestituTests: XCTestCase {
         let late = CaseFile(kind: .rail, counterparty: "DB")
         late.markSent(day(-45))
         XCTAssertEqual(try XCTUnwrap(DeadlineSpan.days(late)).elapsed, 30)
-        XCTAssertEqual(DeadlineSpan.fraction(total: 30, elapsed: 30), 1, accuracy: 0.0001)
+        XCTAssertEqual(DeadlineSpan(file: late)?.left, -1)
+        XCTAssertEqual(BandRule.openDays(left: -1), 0)
         // Ohne laufende Frist kein Band (Entwurf, Verbandsklage, erledigt).
         XCTAssertNil(DeadlineSpan.days(CaseFile(kind: .flight, counterparty: "X")))
         let proceeding = CaseFile(kind: .proceeding, counterparty: "Y")
@@ -606,7 +607,8 @@ final class RestituTests: XCTestCase {
             c.markSent(day(-n))
             let x = try XCTUnwrap(DeadlineSpan.days(c))
             XCTAssertEqual(x.elapsed, n, "\(n)")
-            XCTAssertEqual(DeadlineSpan.fraction(total: x.total, elapsed: x.elapsed), Double(n) / 30, accuracy: 0.0001)
+            // Am letzten Tag bleibt die Spitze hell.
+            XCTAssertEqual(DeadlineSpan(file: c).map { BandRule.openDays(left: $0.left) }, max(30 - n, 1), "\(n)")
         }
     }
 

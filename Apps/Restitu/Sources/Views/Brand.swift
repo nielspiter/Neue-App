@@ -21,7 +21,7 @@ extension View {
     }
 }
 
-/// Wer gerade handeln muss, als kurzer Satz. Läuft eine Frist, sagt das die Kehre (`DeadlineLane`).
+/// Wer gerade handeln muss, als kurzer Satz. Läuft eine Frist, sagt das das Band (`DeadlineBand`).
 struct TurnLine: View {
     let party: String
     /// true = Sie sind am Zug.
@@ -42,30 +42,6 @@ struct TurnLine: View {
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityIdentifier("turnLine")
     }
-}
-
-/// Bezeichnung und Wert: nebeneinander, bei langen Wörtern oder großer Schrift untereinander.
-struct PairRow: View {
-    let label: String
-    let value: String
-
-    var body: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
-                labelText.lineLimit(1)
-                Spacer(minLength: 0)
-                valueText.lineLimit(1)
-            }
-            VStack(alignment: .leading, spacing: 2) {
-                labelText.fixedSize(horizontal: false, vertical: true)
-                valueText.fixedSize(horizontal: false, vertical: true)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-    }
-
-    private var labelText: Text { Text(label).font(Typo.text(15, .regular, .subheadline)).foregroundColor(Palette.muted) }
-    private var valueText: Text { Text(value).font(Typo.text(16, .medium, .body)).foregroundColor(Palette.ink) }
 }
 
 /// Ein Grund als Zeile: Haken für Erfülltes, Strich für Vorbehalte. Im Ergebnis die Kurzform, in „Rechenweg“ der ganze Satz.
@@ -108,29 +84,38 @@ struct StepRow: View {
     }
 }
 
-/// Breiter Hauptknopf in Pillenform (Auflage 3: ein Hauptknopf + Textlink statt Knopfpaar).
+/// Breiter Hauptknopf in Pillenform. Gesperrt ist er hell mit lesbarer Schrift; was fehlt, steht darüber.
 struct MainButton: View {
     let title: String
     var symbol: String?
     let action: () -> Void
+    @Environment(\.isEnabled) private var isEnabled
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 8) {
+            HStack(spacing: 10) {
                 if let symbol { Image(systemName: symbol) }
                 Text(title).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
             }
             .padding(.horizontal, 20).padding(.vertical, 8)
             .font(Typo.text(17, .semibold, .headline))
-            .foregroundStyle(Palette.onAccent)
+            .foregroundStyle(isEnabled ? Palette.onAccent : Palette.muted)
             .frame(maxWidth: .infinity, minHeight: 54)
-            .background(Palette.accent, in: Capsule())
+            .background(isEnabled ? Palette.accent : Palette.tint, in: Capsule())
+            .contentShape(Capsule())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressStyle())
     }
 }
 
-/// Runder Knopf oben links in jedem Blatt: überall dasselbe Zeichen, dieselbe Größe.
+/// Nur beim Drücken etwas blasser, gesperrt unverändert.
+struct PressStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label.opacity(configuration.isPressed ? 0.75 : 1)
+    }
+}
+
+/// Der eine Schließen-Knopf, in jedem Blatt oben rechts.
 struct CloseButton: View {
     var id = "close"
     let action: () -> Void
@@ -139,6 +124,47 @@ struct CloseButton: View {
         Button(action: action) { Image(systemName: "xmark") }
             .accessibilityLabel(T("common.close"))
             .accessibilityIdentifier(id)
+    }
+}
+
+/// Derselbe Knopf auf Seiten mit großem Titel statt Kopfleiste.
+struct RoundCloseButton: View {
+    var id = "close"
+    var label = T("common.close")
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: "xmark").font(.system(size: 17, weight: .medium)).foregroundStyle(Palette.ink)
+                .frame(width: 44, height: 44)
+                .background(Palette.card, in: Circle())
+                .contentShape(Circle())
+        }
+        .buttonStyle(PressStyle())
+        .accessibilityLabel(label)
+        .accessibilityIdentifier(id)
+    }
+}
+
+/// Großer Titel links, runder Knopf rechts.
+struct SheetHeader: View {
+    let title: String
+    var font: Font = Typo.title
+    /// In einem festen Kopf höchstens so viele Zeilen, damit lange Namen bei großer Schrift nicht die Seite füllen.
+    var lines: Int?
+    var closeID = "close"
+    var closeLabel = T("common.close")
+    let onClose: () -> Void
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Text(title).font(font).tracking(-0.4).foregroundStyle(Palette.ink)
+                .lineLimit(lines).minimumScaleFactor(lines == nil ? 1 : 0.6)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .accessibilityAddTraits(.isHeader)
+            RoundCloseButton(id: closeID, label: closeLabel, action: onClose)
+        }
     }
 }
 
@@ -197,8 +223,9 @@ struct TextLink: View {
     }
 }
 
-/// Zwei gleich gewichtete Antworten nebeneinander („Geld ist da“ / „Abgelehnt“), bei großer Schrift untereinander.
-struct AnswerPair: View {
+/// Gleichrangige Antworten in einer Zeile („Geld ist da“, „Abgelehnt“, „Etwas anderes“): gleiche Farbe, gleiche Schrift, gleiche Höhe.
+/// Passen sie nicht nebeneinander oder ist die Schrift sehr groß, stehen sie untereinander.
+struct AnswerRow: View {
     struct Choice {
         let title: String
         let id: String
@@ -209,23 +236,76 @@ struct AnswerPair: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let big = typeSize.isAccessibilitySize
-        let layout = big ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
-        layout {
-            ForEach(choices.indices, id: \.self) { i in
-                Button(action: choices[i].action) {
-                    Text(choices[i].title).font(Typo.text(17, .semibold, .headline)).foregroundStyle(Palette.accent)
-                        .multilineTextAlignment(.center).lineLimit(3).minimumScaleFactor(0.8)
-                        .padding(.horizontal, 12).padding(.vertical, 8)
-                        .frame(maxWidth: .infinity, minHeight: big ? 64 : 52, maxHeight: .infinity)
-                        .background(Palette.tint, in: Capsule())
-                        .contentShape(Rectangle())
+        if typeSize.isAccessibilitySize {
+            column(height: 64)
+        } else {
+            ViewThatFits(in: .horizontal) {
+                EvenRow(spacing: 8) {
+                    ForEach(choices.indices, id: \.self) { i in
+                        button(choices[i], height: 50) {
+                            Text(choices[i].title).font(Typo.text(15, .semibold, .subheadline)).lineLimit(1)
+                        }
+                    }
                 }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier(choices[i].id)
+                column(height: 50)
             }
         }
-        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func column(height: CGFloat) -> some View {
+        VStack(spacing: 10) {
+            ForEach(choices.indices, id: \.self) { i in
+                button(choices[i], height: height) {
+                    Text(choices[i].title).font(Typo.text(17, .semibold, .headline))
+                        .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+    }
+
+    private func button<Label: View>(_ choice: Choice, height: CGFloat, @ViewBuilder label: () -> Label) -> some View {
+        Button(action: choice.action) {
+            label().foregroundStyle(Palette.accent)
+                .padding(.horizontal, 10).padding(.vertical, 8)
+                .frame(maxWidth: .infinity, minHeight: height)
+                .background(Palette.tint, in: Capsule())
+                .contentShape(Capsule())
+        }
+        .buttonStyle(PressStyle())
+        .accessibilityIdentifier(choice.id)
+    }
+}
+
+/// Knöpfe nebeneinander: jeder so breit wie sein Wort, der übrige Platz gleich verteilt.
+struct EvenRow: Layout {
+    var spacing: CGFloat = 8
+
+    /// Breiten, die zusammen `total` füllen; nil, wenn die Wörter nicht passen.
+    static func widths(_ ideal: [CGFloat], total: CGFloat, spacing: CGFloat) -> [CGFloat]? {
+        guard !ideal.isEmpty else { return [] }
+        let rest = total - ideal.reduce(0, +) - spacing * CGFloat(ideal.count - 1)
+        guard rest >= 0 else { return nil }
+        return ideal.map { $0 + rest / CGFloat(ideal.count) }
+    }
+
+    private func ideal(_ subviews: Subviews) -> [CGFloat] { subviews.map { $0.sizeThatFits(.unspecified).width } }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let ideal = ideal(subviews)
+        let needed = ideal.reduce(0, +) + spacing * CGFloat(max(ideal.count - 1, 0))
+        let height = subviews.map { $0.sizeThatFits(.unspecified).height }.max() ?? 0
+        let offered = proposal.width ?? needed
+        return CGSize(width: offered.isFinite ? max(offered, needed) : needed, height: height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let ideal = ideal(subviews)
+        let widths = Self.widths(ideal, total: bounds.width, spacing: spacing) ?? ideal
+        var x = bounds.minX
+        for (view, width) in zip(subviews, widths) {
+            view.place(at: CGPoint(x: x, y: bounds.minY), proposal: ProposedViewSize(width: width, height: bounds.height))
+            x += width + spacing
+        }
     }
 }
 
@@ -243,54 +323,34 @@ struct SectionTitle: View {
     }
 }
 
-/// Zeile einer Akte: kleine Kehre in fester Spalte, Name, Stand, rechts Betrag oder Resttage und der Pfeil.
-/// Bei Bedienungshilfe-Schriftgrößen steht alles untereinander.
-struct LaneRow: View {
-    let look: MiniLane.Look
+/// Zeile zu einer weiteren Akte auf „Fristen“: Name, was ansteht, rechts die Resttage. Bei großer Schrift untereinander.
+struct NextRow: View {
     let title: String
     let subtitle: String
     var value = ""
-    /// Resttage in Akzentfarbe und halbfett.
-    var isUrgent = false
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        Group {
-            if typeSize.isAccessibilitySize {
-                VStack(alignment: .leading, spacing: 6) {
-                    texts
-                    if !value.isEmpty { valueText }
-                    HStack { MiniLane(look: look); Spacer(minLength: 0); Chevron() }
-                }
-            } else {
-                HStack(spacing: 16) {
-                    MiniLane(look: look)
-                    texts
-                    HStack(spacing: 10) {
-                        if !value.isEmpty { valueText.lineLimit(1).fixedSize() }
-                        Chevron()
-                    }
-                }
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(Typo.text(17, .semibold, .headline)).foregroundStyle(Palette.ink)
+                Text(subtitle).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
+                if typeSize.isAccessibilitySize, !value.isEmpty { valueText }
             }
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            if !typeSize.isAccessibilitySize, !value.isEmpty { valueText.lineLimit(1).fixedSize() }
+            Chevron()
         }
         .padding(.vertical, 14)
+        .frame(minHeight: 76)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
 
-    private var texts: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(title).font(Typo.text(17, .medium, .body)).foregroundStyle(Palette.ink)
-            Text(subtitle).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
-        }
-        .multilineTextAlignment(.leading)
-        .fixedSize(horizontal: false, vertical: true)
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
     private var valueText: some View {
-        Text(value).font(Typo.text(16, isUrgent ? .semibold : .regular, .body)).monospacedDigit()
-            .foregroundStyle(isUrgent ? Palette.accent : Palette.ink)
+        Text(value).font(Typo.text(17, .semibold, .headline)).foregroundStyle(Palette.accent)
     }
 }
 
@@ -326,7 +386,7 @@ struct ScreenHeader: View {
     let title: String
 
     var body: some View {
-        Text(title).font(Typo.title).foregroundStyle(Palette.ink)
+        Text(title).font(Typo.title).tracking(-0.4).foregroundStyle(Palette.ink)
             .lineLimit(1).minimumScaleFactor(0.7)
             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             .accessibilityAddTraits(.isHeader)
@@ -334,18 +394,18 @@ struct ScreenHeader: View {
 }
 
 extension View {
-    /// Sichtbares Eingabefeld, bündig mit dem Seitenrand.
+    /// Eingabe ohne Kasten: eine Linie darunter, in Akzentfarbe und kräftiger, solange man tippt.
     func fieldBox(isOn: Bool = false) -> some View {
-        let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
-        return background(Palette.card, in: shape)
-            .overlay(shape.strokeBorder(isOn ? Palette.accent : Palette.bandOpen, lineWidth: isOn ? 2 : 1))
-            .contentShape(Rectangle())
+        overlay(alignment: .bottom) {
+            Rectangle().fill(isOn ? Palette.accent : Palette.bandOpen).frame(height: isOn ? 2 : 1).accessibilityHidden(true)
+        }
+        .contentShape(Rectangle())
     }
 
-    /// Die eine Feldform beim Eintippen: Beschriftung klein oben, Wert darunter, runder Rahmen.
+    /// Die eine Feldform beim Eintippen: Beschriftung klein oben, Wert darunter, Linie.
     func editorField(isOn: Bool = false, alignment: Alignment = .leading) -> some View {
         font(Typo.text(17)).foregroundStyle(Palette.ink)
-            .padding(.horizontal, 14).padding(.vertical, 10)
+            .padding(.vertical, 10)
             .frame(maxWidth: .infinity, minHeight: 64, maxHeight: .infinity, alignment: alignment)
             .fieldBox(isOn: isOn)
     }
@@ -355,10 +415,15 @@ extension View {
         scrollContentBackground(.hidden).background(Palette.card).fixedFooter(color: Palette.card, footer)
     }
 
-    /// Der große Satz: enge Laufweite, etwas Luft zwischen den Zeilen.
-    func sentenceStyle() -> some View {
-        tracking(-0.7).lineSpacing(1.5).foregroundStyle(Palette.ink)
-            .fixedSize(horizontal: false, vertical: true)
+    /// Fester Kopf eines Blatts statt der Kopfleiste: Titel und Schließen bleiben beim Rollen stehen. Unterseiten behalten ihre Leiste.
+    func fixedHeader<Header: View>(@ViewBuilder _ header: () -> Header) -> some View {
+        safeAreaInset(edge: .top, spacing: 0) {
+            header()
+                .padding(.horizontal, 20).padding(.top, 10).padding(.bottom, 4)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Palette.paper)
+        }
+        .toolbar(.hidden, for: .navigationBar)
     }
 
     /// Fester Fuß über der Leiste oder dem Bildschirmrand, deckend: Kein Satz steht halb ausgeblendet da. Bei
@@ -379,8 +444,8 @@ private struct FixedFooter<Footer: View>: ViewModifier {
             .modifier(HiddenBelow(isHidden: $hidesContent))
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 if shown {
-                    footer
-                        .padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 14)
+                    VStack(spacing: 10) { footer }
+                        .padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 20)
                         .frame(maxWidth: .infinity)
                         .background(color)
                         .overlay(alignment: .top) { if hidesContent { Hairline() } }

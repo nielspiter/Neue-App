@@ -1,244 +1,381 @@
 import SwiftUI
 
-/// Maße einer Kehre: oben waagerecht hin, rechts ein Halbkreis, unten zurück bis zum Pfeil (Pfeilspitze bei x = 0).
-struct LaneMetrics: Equatable {
-    let band: CGFloat
-    /// Radius der Mittellinie.
+// MARK: - Die eine Regel
+
+/// Wie lang der helle Teil jedes Bandes ist, auf „Fristen“, „Akten“, in der Akte, im Brief und in den kleinen Zeichen: Das ganze
+/// Band sind 30 Tage, die Pfeilspitze ist der letzte Tag. Ein Tag ist damit überall gleich lang, 13 Tage sehen immer nach mehr aus als 4.
+enum BandRule {
+    static let days = 30
+
+    /// Helle Teile bei so vielen Tagen bis zum letzten Tag (heute = 0). Am letzten Tag bleibt die Spitze hell, danach nichts.
+    static func openDays(left: Int) -> Int { left < 0 ? 0 : min(max(left, 1), days) }
+
+    /// Länge des hellen Teils: die Spitze und davor gleich lange Tage.
+    static func openLength(_ open: Int, total: CGFloat, tip: CGFloat) -> CGFloat {
+        guard open > 0 else { return 0 }
+        return tip + CGFloat(min(open, days) - 1) * (total - tip) / CGFloat(days - 1)
+    }
+
+    /// Dunkler Anteil für die kleinen Zeichen.
+    static func doneShare(left: Int) -> Double { 1 - Double(openDays(left: left)) / Double(days) }
+}
+
+// MARK: - Farben des Bandes
+
+/// Grundton, Licht und Schatten einer Bandseite, je hell und dunkel.
+struct BandTone {
+    typealias Pair = (UInt32, UInt32)
+    let base: Pair
+    let light: Pair
+    let dark: Pair
+
+    static let past = BandTone(base: (0x1D3C8F, 0x8FA8F0), light: (0x3D62BE, 0xB4C5FA), dark: (0x142B69, 0x6F88D2))
+    static let pastBack = BandTone(base: (0x132C70, 0x34509F), light: (0x1D3C8F, 0x34509F), dark: (0x0C1D4C, 0x263C7B))
+    static let open = BandTone(base: (0x8799D3, 0x4A5A8C), light: (0xA9B7E2, 0x5E70A8), dark: (0x6E82C2, 0x3B4972))
+    static let openBack = BandTone(base: (0x5F73B5, 0x343B55), light: (0x5F73B5, 0x343B55), dark: (0x465A9C, 0x2A3046))
+    static let paid = BandTone(base: (0x15803D, 0x4ADE80), light: (0x2FA05A, 0x86EFAC), dark: (0x0E5F2C, 0x22A851))
+    /// Geht an andere oder ist zu Ende (Provision, abgelehnt).
+    static let gone = BandTone(base: (0x5A6272, 0x7C8494), light: (0x5A6272, 0x7C8494), dark: (0x434A58, 0x5E6675))
+
+    var color: Color { Palette.dynamic(base.0, base.1) }
+
+    private static func mix(_ a: UInt32, _ b: UInt32, _ t: Double) -> UInt32 {
+        func channel(_ shift: UInt32) -> UInt32 {
+            let x = Double((a >> shift) & 0xFF), y = Double((b >> shift) & 0xFF)
+            return UInt32((x + (y - x) * t).rounded()) << shift
+        }
+        return channel(16) | channel(8) | channel(0)
+    }
+
+    private func toned(_ other: Pair, _ t: Double) -> Color {
+        Palette.dynamic(Self.mix(base.0, other.0, t), Self.mix(base.1, other.1, t))
+    }
+
+    /// Vorderer Schenkel: Glanz auf der Biegung, Schatten an ihrem Rand.
+    func front(bend x: CGFloat, radius r: CGFloat, width: CGFloat) -> LinearGradient {
+        func at(_ v: CGFloat) -> CGFloat { min(max(v / max(width, 1), 0), 1) }
+        return LinearGradient(stops: [
+            Gradient.Stop(color: color, location: at(x - 1.2 * r)),
+            Gradient.Stop(color: toned(light, 0.35), location: at(x - 0.1 * r)),
+            Gradient.Stop(color: toned(light, 1), location: at(x + 0.45 * r)),
+            Gradient.Stop(color: toned(light, 0.3), location: at(x + 0.8 * r)),
+            Gradient.Stop(color: toned(dark, 0.6), location: at(x + r))
+        ], startPoint: .leading, endPoint: .trailing)
+    }
+
+    /// Hinterer Schenkel: zur Biegung hin dunkler.
+    func back(bend x: CGFloat, radius r: CGFloat, width: CGFloat) -> LinearGradient {
+        func at(_ v: CGFloat) -> CGFloat { min(max(v / max(width, 1), 0), 1) }
+        return LinearGradient(stops: [
+            Gradient.Stop(color: color, location: at(x - 0.6 * r)),
+            Gradient.Stop(color: toned(dark, 0.55), location: at(x + 0.45 * r)),
+            Gradient.Stop(color: toned(dark, 1), location: at(x + 0.85 * r))
+        ], startPoint: .leading, endPoint: .trailing)
+    }
+
+    /// Gerader Pfeil: am rechten Ende etwas dunkler.
+    var straight: LinearGradient {
+        LinearGradient(stops: [Gradient.Stop(color: color, location: 0), Gradient.Stop(color: color, location: 0.75),
+                               Gradient.Stop(color: toned(dark, 1), location: 1)], startPoint: .leading, endPoint: .trailing)
+    }
+}
+
+// MARK: - Form
+
+/// Maße des Bandes: hinten läuft es weg, rechts biegt es um, vorn kommt es als Pfeil zurück. Breite = ganzer Bildschirm.
+struct BandMetrics: Equatable {
+    /// Halbe Breite der Biegung.
     let radius: CGFloat
+    let backTop: CGFloat
+    let backHeight: CGFloat
+    let frontTop: CGFloat
+    let frontHeight: CGFloat
     let headLength: CGFloat
-    /// Halbe Höhe des Pfeils.
-    let headHalf: CGFloat
-    /// So weit links außerhalb beginnt die Bahn (20 = am Bildschirmrand).
-    var bleed: CGFloat = 0
+    /// So weit steht die Spitze oben und unten über.
+    let headOver: CGFloat
 
-    static let deadline = LaneMetrics(band: 18, radius: 64, headLength: 26, headHalf: 20)
-    static let empty = LaneMetrics(band: 22, radius: 124, headLength: 34, headHalf: 26)
-    static let result = LaneMetrics(band: 18, radius: 74, headLength: 28, headHalf: 21)
-    /// „Prüfen“: eine Kehre um alle Beträge, für jedes Verkehrsmittel gleich hoch.
-    static let check = LaneMetrics(band: 18, radius: 90, headLength: 28, headHalf: 21, bleed: 20)
-    static let claim = LaneMetrics(band: 26, radius: 70, headLength: 28, headHalf: 23)
-    static let welcome = LaneMetrics(band: 42, radius: 88, headLength: 48, headHalf: 42, bleed: 20)
-    static let paid = LaneMetrics(band: 44, radius: 104, headLength: 54, headHalf: 46, bleed: 20)
-    /// Größte Schrift: ohne Text in der Kehre, höchstens mit dem Betrag.
-    static let largeEmpty = LaneMetrics(band: 20, radius: 34, headLength: 28, headHalf: 21)
-    static let largeAmount = LaneMetrics(band: 24, radius: 52, headLength: 32, headHalf: 25)
-    static let largeBleed = LaneMetrics(band: 24, radius: 52, headLength: 32, headHalf: 25, bleed: 20)
+    static let edge: CGFloat = 20
 
-    var top: CGFloat { band / 2 + 6 }
-    var bottom: CGFloat { top + 2 * radius }
-    var middle: CGFloat { top + radius }
-    var height: CGFloat { bottom + max(headHalf, band / 2) + 2 }
+    static let large = BandMetrics(radius: 104, backTop: 0, backHeight: 64, frontTop: 106, frontHeight: 112, headLength: 84, headOver: 34)
+    static let deadline = BandMetrics(radius: 81, backTop: 0, backHeight: 44, frontTop: 74, frontHeight: 76, headLength: 52, headOver: 23)
+    static let result = BandMetrics(radius: 74, backTop: 0, backHeight: 44, frontTop: 75, frontHeight: 76, headLength: 56, headOver: 24)
+    /// Größte Schrift: niedrig, damit Betrag und Antworten ins erste Bild passen.
+    static let low = BandMetrics(radius: 44, backTop: 0, backHeight: 22, frontTop: 40, frontHeight: 42, headLength: 38, headOver: 12)
 
-    func bendX(_ width: CGFloat) -> CGFloat { width - radius - band / 2 }
+    var tip: CGFloat { Self.edge }
+    var neck: CGFloat { tip + headLength }
+    var height: CGFloat { frontTop + frontHeight + headOver }
+    /// Luft zwischen der oberen Ecke der Spitze und dem hinteren Schenkel.
+    var clearance: CGFloat { frontTop - headOver - (backTop + backHeight) }
 
-    func length(_ width: CGFloat) -> CGFloat {
-        let x = bendX(width)
-        return (x + bleed) + .pi * radius + (x - headLength)
+    func bendX(_ width: CGFloat) -> CGFloat { width - Self.edge - radius }
+
+    struct Slice: Equatable {
+        var x: CGFloat
+        var y: CGFloat
+        var height: CGFloat
+        var isFront: Bool
     }
 
-    /// Anteil, bei dem die Bahn genau die Mitte der Kehre erreicht.
-    func half(_ width: CGFloat) -> CGFloat { (bendX(width) + bleed + .pi * radius / 2) / length(width) }
-
-    /// Wo „heute“ liegt.
-    enum Spot: Equatable {
-        case top(x: CGFloat)
-        /// Winkel im Uhrzeigersinn ab oben (0 … π).
-        case bend(angle: CGFloat)
-        case bottom(x: CGFloat)
+    /// Schnitt durch die Biegung: -90° ist hinten, +90° vorn.
+    func bend(_ angle: CGFloat, width: CGFloat) -> Slice {
+        let t = (sin(angle) + 1) / 2
+        return Slice(x: bendX(width) + radius * cos(angle), y: backTop + (frontTop - backTop) * t,
+                     height: backHeight + (frontHeight - backHeight) * t, isFront: angle >= 0)
     }
 
-    func spot(_ share: CGFloat, width: CGFloat) -> Spot {
-        let at = length(width) * min(max(share, 0), 1), x = bendX(width)
-        if at <= x + bleed { return .top(x: at - bleed) }
-        let turn = at - (x + bleed)
-        if turn < .pi * radius { return .bend(angle: turn / radius) }
-        return .bottom(x: x - (turn - .pi * radius))
-    }
+    /// Länge der Biegung, wie das Auge sie misst (in Aufsicht verkürzt).
+    private var arc: CGFloat { 0.8 * .pi * radius }
 
-    /// Mittellinie, um `inset` nach innen versetzt (für die drei Linien einer Klage).
-    func line(_ width: CGFloat, inset k: CGFloat = 0) -> Path {
+    /// Schnitt an der Grenze vor den letzten `open` Tagen (die Spitze zählt als einer).
+    func slice(open: Int, width: CGFloat) -> Slice {
+        let x = bendX(width), front = x - neck
+        let total = x + arc + front + headLength
+        var at = total - BandRule.openLength(open, total: total, tip: headLength)
+        if at <= x { return Slice(x: at, y: backTop, height: backHeight, isFront: false) }
+        at -= x
+        if at < arc { return bend(-.pi / 2 + .pi * at / arc, width: width) }
+        return Slice(x: max(x - (at - arc), neck), y: frontTop, height: frontHeight, isFront: true)
+    }
+}
+
+/// Hinterer oder vorderer Schenkel als je ein Umriss; Schaft und Spitze haben keine Naht.
+struct BandShape: Shape {
+    let metrics: BandMetrics
+    let isFront: Bool
+
+    func path(in rect: CGRect) -> Path {
+        let m = metrics, w = rect.width, steps = 40
+        let from: CGFloat = isFront ? 0 : -.pi / 2
+        let slices = (0...steps).map { m.bend(from + .pi / 2 * CGFloat($0) / CGFloat(steps), width: w) }
+        var top = slices.map { CGPoint(x: $0.x, y: $0.y) }
+        var bottom = slices.map { CGPoint(x: $0.x, y: $0.y + $0.height) }
+        if isFront {
+            let y = m.frontTop, h = m.frontHeight
+            top += [CGPoint(x: m.neck, y: y), CGPoint(x: m.neck, y: y - m.headOver), CGPoint(x: m.tip, y: y + h / 2),
+                    CGPoint(x: m.neck, y: y + h + m.headOver), CGPoint(x: m.neck, y: y + h)]
+        } else {
+            top.insert(CGPoint(x: 0, y: m.backTop), at: 0)
+            bottom.insert(CGPoint(x: 0, y: m.backTop + m.backHeight), at: 0)
+        }
         var path = Path()
-        let x = bendX(width)
-        path.move(to: CGPoint(x: -bleed, y: top + k))
-        path.addLine(to: CGPoint(x: x, y: top + k))
-        path.addArc(center: CGPoint(x: x, y: middle), radius: radius - k, startAngle: .degrees(-90), endAngle: .degrees(90), clockwise: false)
-        path.addLine(to: CGPoint(x: headLength, y: bottom - k))
-        return path
-    }
-
-    func head() -> Path {
-        var path = Path()
-        path.move(to: CGPoint(x: 0, y: bottom))
-        path.addLine(to: CGPoint(x: headLength + 0.5, y: bottom - headHalf))
-        path.addLine(to: CGPoint(x: headLength + 0.5, y: bottom + headHalf))
+        path.addLines(top + bottom.reversed())
         path.closeSubpath()
         return path
     }
+}
 
-    /// Linien einer Klage: drei je 6 breit mit 4 Abstand; sonst eine volle Bahn.
-    func strands(_ count: Int) -> (width: CGFloat, insets: [CGFloat]) {
-        guard count > 1 else { return (band, [0]) }
-        let gap: CGFloat = 4, w = (band - CGFloat(count - 1) * gap) / CGFloat(count)
-        return (w, (0..<count).map { -band / 2 + w / 2 + CGFloat($0) * (w + gap) })
+/// Weiße Fugen zwischen den offenen Tagen.
+private struct BandSeams: Shape {
+    let metrics: BandMetrics
+    let open: Int
+    let isFront: Bool
+
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        let limit = metrics.bendX(rect.width) + 0.9 * metrics.radius
+        for k in stride(from: open - 1, to: 1, by: -1) {
+            let s = metrics.slice(open: k, width: rect.width)
+            guard s.isFront == isFront, s.x < limit else { continue }
+            path.addRect(CGRect(x: s.x - 1.5, y: s.y - 1, width: 3, height: s.height + 2))
+        }
+        if isFront, open > 0 {
+            path.addRect(CGRect(x: metrics.neck, y: metrics.frontTop - metrics.headOver, width: 3, height: metrics.frontHeight + 2 * metrics.headOver))
+        }
+        return path
     }
 }
 
-/// Der gefüllte oder der offene Teil einer Bahn. `value` zählt in Stücken: 26 von 30 Tagen = 26 Stücke.
-struct LaneFill: Shape {
-    let metrics: LaneMetrics
-    let pieces: Int
-    var strands = 1
-    /// true = verstrichen, false = noch offen.
-    let done: Bool
-    var value: Double
+/// Was beim ersten Erscheinen schon zu sehen ist: erst der hintere Schenkel nach rechts, dann der vordere zurück.
+private struct BandReveal: Shape {
+    let isFront: Bool
+    var share: Double
 
     var animatableData: Double {
-        get { value }
-        set { value = newValue }
-    }
-
-    /// Anfang und Ende jedes gezeichneten Stücks als Anteil der Bahn. Die Lücken zählen nicht zu den Tagen.
-    static func spans(pieces: Int, value: Double, done: Bool, gap: Double) -> [(from: Double, to: Double)] {
-        let n = max(pieces, 1)
-        let piece = (1 - Double(n - 1) * gap) / Double(n)
-        return (0..<n).compactMap { i in
-            let filled = min(max(value - Double(i), 0), 1)
-            let start = Double(i) * (piece + gap)
-            let span = done ? (from: start, to: start + piece * filled) : (from: start + piece * filled, to: start + piece)
-            return span.to - span.from > 0.00001 ? span : nil
-        }
+        get { share }
+        set { share = newValue }
     }
 
     func path(in rect: CGRect) -> Path {
-        let set = metrics.strands(strands)
-        let gap = pieces > 1 ? 2 / Double(metrics.length(rect.width)) : 0
-        let spans = Self.spans(pieces: pieces, value: value, done: done, gap: gap)
-        var out = Path()
-        for inset in set.insets {
-            let line = metrics.line(rect.width, inset: inset)
-            for s in spans {
-                out.addPath(line.trimmedPath(from: CGFloat(s.from), to: CGFloat(s.to))
-                    .strokedPath(StrokeStyle(lineWidth: set.width, lineCap: .butt)))
-            }
-        }
-        return out
+        let part = CGFloat(min(max(isFront ? share * 2 - 1 : share * 2, 0), 1))
+        let long = rect.width * part
+        return Path(CGRect(x: isFront ? rect.width - long : 0, y: -10, width: long, height: rect.height + 20))
     }
 }
 
-private struct LaneHead: Shape {
-    let metrics: LaneMetrics
-    func path(in rect: CGRect) -> Path { metrics.head() }
-}
-
-/// Der Strich „heute“: 3 breit, 6 Überstand, senkrecht zur Bahn.
-private struct LaneMark: Shape {
-    let metrics: LaneMetrics
-    let share: CGFloat
-
-    func path(in rect: CGRect) -> Path {
-        let long = metrics.band + 12
-        let bar = Path(roundedRect: CGRect(x: -1.5, y: -long / 2, width: 3, height: long), cornerRadius: 1.5)
-        switch metrics.spot(share, width: rect.width) {
-        case .top(let x): return bar.offsetBy(dx: x, dy: metrics.top)
-        case .bottom(let x): return bar.offsetBy(dx: x - 1, dy: metrics.bottom)
-        case .bend(let angle):
-            let place = CGAffineTransform(translationX: metrics.bendX(rect.width) + metrics.radius * sin(angle),
-                                          y: metrics.middle - metrics.radius * cos(angle)).rotated(by: angle)
-            return bar.applying(place)
-        }
+/// Das Band der App. Dunkel = geschehen, hell = steht noch aus, Grün = ausgezahlt. Vorlesetexte setzt die Seite.
+struct BandView: View {
+    enum Look: Equatable {
+        /// Ganz in einer Farbe: Beispiel, noch nicht gefordert, ausgezahlt.
+        case whole, open, paid
+        /// So viele helle Tage (`BandRule.openDays`); 0 = Frist um.
+        case days(Int)
     }
-}
 
-/// Die Kehre der App: Dunkel = geschehen, hell = noch offen, Grün = ausgezahlt. Reine Zeichnung; Vorlesetexte setzt die Seite.
-struct ReturnLane: View {
-    let metrics: LaneMetrics
-    var pieces = 1
-    var strands = 1
-    /// In Stücken; bei `pieces == 1` der Anteil 0 … 1.
-    let value: Double
-    var color: Color = Palette.accent
-    var head: Color = Palette.bandOpen
-    var showsToday = false
-    /// Beim Erscheinen läuft die Füllung in so vielen Sekunden durch; 0 = steht sofort.
+    let metrics: BandMetrics
+    let look: Look
+    /// Steht im hinteren Schenkel. Bei der niedrigen Fassung bleibt er leer.
+    var backText = ""
+    var backSize: CGFloat = 15
+    /// Beschriftung vorn, hinter der Spitze.
+    var frontText = ""
+    /// Großer Betrag vorn.
+    var amount = ""
+    /// Das Wort „Heute“ am Strich.
+    var showsToday = true
+    /// Beim Erscheinen läuft das Band in so vielen Sekunden durch; 0 = steht sofort.
     var run: Double = 0
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    /// nil = Ruhestand, also genau `value`.
-    @State private var running: Double?
-    @State private var headOn = false
-    @State private var visible = false
+    @State private var progress: Double = 0
+    @State private var didAppear = false
+
+    private var openDays: Int? { if case .days(let n) = look { return n } else { return nil } }
+    private var labelFont: UIFont { Typo.fixedUI(15, .semibold, max: 24) }
+    /// Liegt „heute“ noch hinten, steht das Wort über dem Band. Ab 14 offenen Tagen ist das auf jedem iPhone so.
+    private var headroom: CGFloat {
+        guard showsToday, case .days(let n) = look, n >= 14, n < BandRule.days else { return 0 }
+        return labelFont.lineHeight + 12
+    }
 
     var body: some View {
-        let moves = run > 0
-        let shown = moves && !reduceMotion ? (running ?? 0) : value
-        ZStack(alignment: .topLeading) {
-            // Der helle Pfeil liegt zuunterst: Läge er über der dunklen Bahn, bliebe an ihrem Ende eine helle Naht.
-            LaneHead(metrics: metrics).fill(Palette.bandOpen)
-            LaneFill(metrics: metrics, pieces: pieces, strands: strands, done: false, value: shown).fill(Palette.bandOpen)
-            LaneFill(metrics: metrics, pieces: pieces, strands: strands, done: true, value: shown).fill(color)
-            LaneHead(metrics: metrics).fill(head).opacity(!moves || reduceMotion || headOn ? 1 : 0)
-            if showsToday { LaneMark(metrics: metrics, share: CGFloat(value) / CGFloat(max(pieces, 1))).fill(Palette.ink) }
+        GeometryReader { geo in
+            drawing(geo.size.width)
+                .frame(width: geo.size.width, height: metrics.height, alignment: .topLeading)
+                .offset(y: headroom)
         }
-        .frame(maxWidth: .infinity)
-        .frame(height: metrics.height)
-        .opacity(!moves || !reduceMotion || visible ? 1 : 0)
+        .frame(height: metrics.height + headroom)
         .accessibilityHidden(true)
         .onAppear {
-            guard moves, !visible else { return }
-            if reduceMotion {
-                withAnimation(.easeOut(duration: 0.3)) { visible = true }
-            } else {
-                visible = true
-                withAnimation(.easeInOut(duration: run)) { running = value }
-                withAnimation(.easeOut(duration: 0.12).delay(run)) { headOn = true }
+            guard !didAppear else { return }
+            didAppear = true
+            withAnimation(reduceMotion ? .easeOut(duration: 0.3) : .easeInOut(duration: max(run, 0.01))) { progress = 1 }
+        }
+    }
+
+    private var isRunning: Bool { run > 0 && !reduceMotion }
+
+    /// Wo „heute“ liegt; nil, wenn alles offen oder die Frist um ist.
+    private func todaySlice(_ w: CGFloat) -> BandMetrics.Slice? {
+        guard let n = openDays, n > 0, n < BandRule.days else { return nil }
+        return metrics.slice(open: n, width: w)
+    }
+
+    private func drawing(_ w: CGFloat) -> some View {
+        let slice = todaySlice(w)
+        let shown = run > 0 ? progress : 1
+        return ZStack(alignment: .topLeading) {
+            back(w, slice).mask { BandReveal(isFront: false, share: isRunning ? shown : 1) }
+            front(w, slice).mask { BandReveal(isFront: true, share: isRunning ? shown : 1) }
+            labels(w, slice).opacity(shown)
+        }
+        .opacity(run > 0 && reduceMotion ? shown : 1)
+    }
+
+    private func back(_ w: CGFloat, _ slice: BandMetrics.Slice?) -> some View {
+        let shape = BandShape(metrics: metrics, isFront: false), x = metrics.bendX(w), r = metrics.radius
+        let n = openDays ?? 0
+        // Hell ist hier nur, was hinter „heute“ liegt; sind alle 30 Tage offen, der ganze Schenkel.
+        let start: CGFloat? = n >= BandRule.days ? 0 : slice.flatMap { $0.isFront ? nil : $0.x }
+        return ZStack(alignment: .topLeading) {
+            shape.fill(BandTone.pastBack.back(bend: x, radius: r, width: w))
+            if let start {
+                shape.fill(BandTone.openBack.back(bend: x, radius: r, width: w)).mask { Rectangle().padding(.leading, start) }
+                BandSeams(metrics: metrics, open: n, isFront: false).fill(Palette.paper)
             }
         }
-        .onChange(of: value) { _, new in if running != nil { running = new } }
+    }
+
+    private func front(_ w: CGFloat, _ slice: BandMetrics.Slice?) -> some View {
+        let shape = BandShape(metrics: metrics, isFront: true), x = metrics.bendX(w), r = metrics.radius
+        let tone: BandTone = look == .open ? .open : look == .paid ? .paid : .past
+        let n = openDays ?? 0
+        // Rechts von „heute“ ist vorn alles vergangen; liegt „heute“ hinten, ist vorn alles offen.
+        let past = slice.map { $0.isFront ? max(w - $0.x, 0) : 0 } ?? 0
+        return ZStack(alignment: .topLeading) {
+            shape.fill(tone.front(bend: x, radius: r, width: w))
+            if n > 0 {
+                shape.fill(BandTone.open.front(bend: x, radius: r, width: w)).mask { Rectangle().padding(.trailing, past) }
+                BandSeams(metrics: metrics, open: n, isFront: true).fill(Palette.paper)
+            }
+        }
+    }
+
+    // MARK: Schrift
+
+    @ViewBuilder private func labels(_ w: CGFloat, _ slice: BandMetrics.Slice?) -> some View {
+        let x = metrics.bendX(w)
+        let font = Typo.fixedUI(backSize, .semibold, max: backSize + 5)
+        let long = backText.isEmpty ? 0 : Typo.width(backText, font)
+        // Kurz nach dem Absenden liegt „heute“ unter der Schrift: Dann steht sie über dem Band und der Strich entfällt.
+        let isAbove = slice.map { !$0.isFront && $0.x < metrics.tip + long + 10 } ?? false
+        if !backText.isEmpty {
+            Text(backText).font(Font(font)).foregroundStyle(isAbove ? Palette.ink : Color.white)
+                .lineLimit(1).minimumScaleFactor(0.7)
+                .frame(width: max(x + 0.35 * metrics.radius - metrics.tip, 0), height: metrics.backHeight, alignment: .leading)
+                .offset(x: metrics.tip, y: isAbove ? metrics.backTop - metrics.backHeight / 2 - labelFont.lineHeight / 2 - 5 : metrics.backTop)
+        }
+        if !frontText.isEmpty {
+            Text(frontText).font(Font(labelFont)).foregroundStyle(look == .open ? Palette.ink : Palette.onAccent)
+                .lineLimit(1).minimumScaleFactor(0.7)
+                .frame(width: max(x + 0.3 * metrics.radius - metrics.neck - 14, 0), height: metrics.frontHeight, alignment: .leading)
+                .offset(x: metrics.neck + 14, y: metrics.frontTop)
+        }
+        if !amount.isEmpty {
+            BigNumber(text: amount, size: 66, color: Palette.onAccent)
+                .frame(width: max(w - metrics.edgeOfAmount - metrics.tip - 14, 0), height: metrics.frontHeight, alignment: .leading)
+                .offset(x: metrics.edgeOfAmount, y: metrics.frontTop)
+        }
+        if let slice, !isAbove { mark(slice, w) }
+    }
+
+    /// Der Strich „heute“ und sein Wort: vorn rechts daneben, wenn dort Platz ist, in der Biegung darunter, hinten darüber.
+    @ViewBuilder private func mark(_ s: BandMetrics.Slice, _ w: CGFloat) -> some View {
+        let isLow = metrics == .low
+        let up: CGFloat = isLow ? 6 : 10, down: CGFloat = isLow ? 8 : 16
+        Capsule().fill(Palette.ink).frame(width: isLow ? 4 : 3, height: s.height + up + down)
+            .offset(x: s.x - (isLow ? 2 : 1.5), y: s.y - up)
+        if showsToday {
+            let word = T("band.today"), long = Typo.width(word, labelFont), line = labelFont.lineHeight
+            let place = Self.todayPlace(s, metrics: metrics, width: w, word: long)
+            let y = Self.todayY(place, s, metrics: metrics, up: up, down: down, line: line)
+            let x = place == .inside ? s.x + 12 : min(max(s.x - long / 2, metrics.tip), w - BandMetrics.edge - long)
+            Text(word).font(Font(labelFont)).foregroundStyle(place == .inside ? Palette.onAccent : Palette.ink)
+                .lineLimit(1).fixedSize()
+                .offset(x: x, y: y)
+        }
+    }
+
+    enum TodayPlace: Equatable { case inside, below, above }
+
+    private static func todayY(_ place: TodayPlace, _ s: BandMetrics.Slice, metrics: BandMetrics, up: CGFloat, down: CGFloat, line: CGFloat) -> CGFloat {
+        switch place {
+        case .inside: return s.y + (s.height - line) / 2
+        case .above: return s.y - up - line - 1
+        case .below: return max(s.y + s.height + down + 2, metrics.frontTop + metrics.frontHeight + 5)
+        }
+    }
+
+    static func todayPlace(_ s: BandMetrics.Slice, metrics: BandMetrics, width: CGFloat, word: CGFloat) -> TodayPlace {
+        guard s.isFront else { return .above }
+        return s.x + 12 + word <= metrics.bendX(width) + 0.55 * metrics.radius ? .inside : .below
     }
 }
 
-/// Was in der Kehre steht: links bündig, senkrecht in der Mitte, rechts Platz für den Bogen.
-struct LaneInner<Content: View>: View {
-    let metrics: LaneMetrics
-    @ViewBuilder let content: Content
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 2) { content }
-            .padding(.trailing, metrics.band + metrics.radius * 0.28)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .frame(height: 2 * metrics.radius - metrics.band)
-            .offset(y: metrics.top + metrics.band / 2)
-    }
-}
-
-/// Text in einer Bahn (Begrüßung, „Geld ist da“), senkrecht genau mittig. Schrumpft bis auf 70 %.
-struct LaneCaption: View {
-    let text: String
-    let metrics: LaneMetrics
-    var size: CGFloat = 17
-    var color: Color = Palette.onAccent
-    /// Untere Bahn: hinter dem Pfeil.
-    var isBottom = false
-
-    var body: some View {
-        Text(text).font(Typo.fixed(size, .semibold, max: size + 4)).foregroundStyle(color)
-            .lineLimit(1).minimumScaleFactor(0.7)
-            .padding(.leading, isBottom ? metrics.headLength + 10 : 0)
-            .padding(.trailing, metrics.radius)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .frame(height: metrics.band)
-            .offset(y: (isBottom ? metrics.bottom : metrics.top) - metrics.band / 2)
-    }
+extension BandMetrics {
+    /// Wo der Betrag vorn beginnt: am Ansatz der Spitze, damit er im Pfeil steht.
+    var edgeOfAmount: CGFloat { neck - 20 }
 }
 
 /// Großer Betrag oder „13 Tage“, eine Zeile.
 struct BigNumber: View {
     let text: String
-    var size: CGFloat = 52
+    var size: CGFloat = 68
+    var color: Color = Palette.ink
 
     var body: some View {
-        Text(text).font(Typo.value(size, .largeTitle)).tracking(-0.03 * size)
-            .foregroundStyle(Palette.ink)
+        Text(text).font(Typo.number(size)).tracking(-0.025 * size)
+            .foregroundStyle(color)
             .lineLimit(1).minimumScaleFactor(0.45)
             // Alle Beträge und Tage beginnen an derselben Kante wie der Text.
             .offset(x: 1.5 - Typo.leadingGap(text, size: size))
@@ -247,7 +384,7 @@ struct BigNumber: View {
 
 // MARK: - Frist
 
-/// Eine laufende Frist in Tagen: ein Stück je Fristtag (30 nach dem Brief, 14 nach der Erinnerung).
+/// Eine laufende Frist in Tagen (30 nach dem Brief, 14 nach der Erinnerung).
 struct DeadlineSpan: Equatable {
     let total: Int
     let elapsed: Int
@@ -266,9 +403,6 @@ struct DeadlineSpan: Equatable {
         return (total, min(max(total - left, 0), total))
     }
 
-    /// Lage von „heute“ (0 = Brief, 1 = Fristende): genau der verstrichene Anteil.
-    static func fraction(total: Int, elapsed: Int) -> Double { total > 0 ? Double(min(max(elapsed, 0), total)) / Double(total) : 0 }
-
     /// Für eine Akte mit laufender Frist.
     init?(file: CaseFile, now: Date = .now) {
         guard let d = Self.days(file, now: now), let end = file.activeDeadline,
@@ -281,6 +415,9 @@ struct DeadlineSpan: Equatable {
         overdue = CaseFlow.isOverdue(file, now: now)
     }
 
+    /// Tage bis zum Fristende (heute = 0), nach Fristende negativ.
+    var left: Int { overdue ? -1 : total - elapsed }
+
     /// Vorlesetext: am ersten Tag und nach Fristende eigene Sätze statt „Tag 0 von 30“.
     static func a11y(total: Int, elapsed: Int, end: Date, isReminder: Bool, overdue: Bool) -> String {
         if overdue { return T("band.a11y.overdue", end.longDay) }
@@ -289,129 +426,178 @@ struct DeadlineSpan: Equatable {
     }
 
     var a11y: String { Self.a11y(total: total, elapsed: elapsed, end: end, isReminder: isReminder, overdue: overdue) }
-
-    /// Was unter der Bahn Platz hat: zuerst fällt „· Frist“ weg, dann das Wort „Heute“.
-    static func bottomLabels(todayStart: CGFloat, long: CGFloat, short: CGFloat, spacing: CGFloat = 8) -> (long: Bool, today: Bool) {
-        if long + spacing <= todayStart { return (true, true) }
-        return short + spacing <= todayStart ? (false, true) : (true, false)
-    }
 }
 
-/// Die Kehre einer laufenden Frist mit Anfang, Ende und „Heute“. Bei Bedienungshilfe-Schriftgrößen stehen die Angaben darunter.
-struct DeadlineLane<Inner: View>: View {
+/// Das Band einer laufenden Frist mit Anfang, „Heute“ und Fristende. Bei größter Schrift niedrig und ohne den Tag des Briefs.
+struct DeadlineBand: View {
     let span: DeadlineSpan
-    var metrics: LaneMetrics = .deadline
+    /// Mit „noch 4 Tage“, wo die Zahl nicht schon groß darüber steht.
+    var showsLeft = false
     var run: Double = 0
-    @ViewBuilder let inner: Inner
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        if typeSize.isAccessibilitySize { large } else { normal }
-    }
-
-    private func lane(_ m: LaneMetrics) -> some View {
-        ReturnLane(metrics: m, pieces: span.total, value: Double(span.elapsed),
-                   head: span.overdue ? Palette.accent : Palette.bandOpen, showsToday: !span.overdue, run: run)
-    }
-
-    private var large: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            lane(.largeEmpty)
-            Text(T("band.deadline.large", span.end.dayMonthLong)).font(Typo.text(17)).foregroundStyle(Palette.muted)
-            if !span.overdue, span.elapsed > 0 {
-                Text(T("band.today.large", span.elapsed, span.total)).font(Typo.text(17)).foregroundStyle(Palette.muted)
-            }
-        }
-        .fixedSize(horizontal: false, vertical: true)
-    }
-
-    private var normal: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(T(span.isReminder ? "band.reminder" : "band.sent", span.start.dayMonth))
-                .font(Typo.fixed(13, max: 18)).foregroundStyle(Palette.muted)
-                .lineLimit(1).minimumScaleFactor(0.7)
-            ZStack(alignment: .topLeading) {
-                lane(metrics)
-                LaneInner(metrics: metrics) { inner }
-                GeometryReader { geo in labels(geo.size.width) }
-            }
-            .frame(height: metrics.bottom + 44)
+        let big = typeSize.isAccessibilitySize
+        VStack(alignment: .leading, spacing: big ? 10 : 9) {
+            BandView(metrics: big ? .low : .deadline, look: .days(BandRule.openDays(left: span.left)),
+                     backText: big ? "" : T(span.isReminder ? "band.reminder" : "band.sent", span.start.dayMonth), run: run)
+                .padding(.horizontal, -BandMetrics.edge)
+            Text(caption).font(Typo.text(15, .semibold, .subheadline)).foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
-    /// Enddatum links unter der Bahn, „Heute“ mittig unter dem Strich; liegt der Strich oben oder im Bogen, steht das Wort innen.
-    private func labels(_ width: CGFloat) -> some View {
-        let word = T("band.today"), end = span.end.dayMonth
-        let bold = Typo.fixedUI(13, .semibold, max: 18), plain = Typo.fixedUI(13, max: 18)
-        let wordWidth = Typo.width(word, bold)
-        let spot = metrics.spot(CGFloat(DeadlineSpan.fraction(total: span.total, elapsed: span.elapsed)), width: width)
-        let row = metrics.bottom + 22
-        var place: CGPoint? = nil
-        var fits = (long: true, today: false)
-        switch spot {
-        case .bottom(let x):
-            fits = DeadlineSpan.bottomLabels(todayStart: x - 1 - wordWidth / 2, long: Typo.width(T("band.deadline", end), plain), short: Typo.width(end, plain))
-            if fits.today { place = CGPoint(x: x - 1 - wordWidth / 2, y: row) }
-        case .top(let x):
-            place = CGPoint(x: min(max(x - wordWidth / 2, 0), width - wordWidth), y: metrics.top + metrics.band / 2 + 8)
-        case .bend(let angle):
-            let inner = metrics.radius - metrics.band / 2 - 10
-            let y = metrics.middle - inner * cos(angle)
-            place = CGPoint(x: metrics.bendX(width) + inner * sin(angle) - wordWidth, y: y - bold.lineHeight / 2)
-        }
-        return ZStack(alignment: .topLeading) {
-            Text(fits.long ? T("band.deadline", end) : end).font(Font(plain)).foregroundStyle(Palette.muted)
-                .offset(y: row)
-            if let place, !span.overdue {
-                Text(word).font(Font(bold)).foregroundStyle(Palette.ink)
-                    .offset(x: place.x, y: place.y)
-            }
-        }
-        .lineLimit(1).fixedSize()
+    private var caption: String {
+        if span.overdue { return T("band.over", span.end.dayMonthLong) }
+        let end = T("band.deadline.large", span.end.dayMonthLong)
+        guard showsLeft else { return end }
+        return end + ", " + CaseStatus.left(span.left)
     }
 }
 
 // MARK: - Klage
 
-/// Dreifache Bahn einer Klage: verstrichene Zeit seit Öffnung des Registers, in der Kehre die Tage bis zum letzten Anmeldetag.
-struct ClaimLane: View {
+/// Tage bis zum letzten Anmeldetag, groß, darunter dasselbe Band wie bei einer Frist.
+struct ClaimBand: View {
     let proceeding: Proceeding
+    var size: CGFloat = 84
+    var run: Double = 0
     @Environment(\.today) private var today
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    /// Nur mit bekanntem Anfang und Ende und solange man sich anmelden kann.
-    static func fits(_ p: Proceeding, now: Date) -> Bool { p.progress(now: now) != nil && (p.daysLeft(now: now) ?? -1) >= 0 }
+    /// Nur mit bekanntem letzten Tag und solange man sich anmelden kann.
+    static func fits(_ p: Proceeding, now: Date) -> Bool { (p.daysLeft(now: now) ?? -1) >= 0 }
 
     var body: some View {
-        if let share = proceeding.progress(now: today), let left = proceeding.daysLeft(now: today),
-           let since = proceeding.openSince.flatMap({ DayKey.date($0) }), let until = proceeding.registrationUntil.flatMap({ DayKey.date($0) }) {
+        if let left = proceeding.daysLeft(now: today), left >= 0, let until = proceeding.registrationUntil.flatMap({ DayKey.date($0) }) {
             let big = typeSize.isAccessibilitySize
-            let m = big ? LaneMetrics.largeAmount : .claim
-            VStack(alignment: .leading, spacing: 2) {
-                if !big {
-                    Text(T("proc.openSinceShort", since.dayMonthYear)).font(Typo.fixed(13, max: 18)).foregroundStyle(Palette.muted)
-                }
-                ZStack(alignment: .topLeading) {
-                    ReturnLane(metrics: m, strands: 3, value: share)
-                    LaneInner(metrics: m) {
-                        BigNumber(text: left == 0 ? T("band.today") : left == 1 ? T("deadlines.day1") : T("deadlines.days", left))
-                        // Eine Zeile: Eine zweite stünde über der Pfeilspitze.
-                        if !big { caption(15).lineLimit(1).minimumScaleFactor(0.7) }
-                    }
-                }
-                if big { caption(17) }
-                Text(T("proc.lastDayLabel", until.dayMonthYear)).font(big ? Typo.text(17) : Typo.fixed(13, max: 18))
-                    .foregroundStyle(Palette.muted)
+            let since = proceeding.openSince.flatMap { DayKey.date($0) }
+            VStack(alignment: .leading, spacing: 0) {
+                BigNumber(text: left == 0 ? T("band.today") : left == 1 ? T("deadlines.day1") : T("deadlines.days", left), size: size)
+                Text(T("proc.daysCaption")).font(Typo.text(17)).foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                BandView(metrics: big ? .low : .deadline, look: .days(BandRule.openDays(left: left)),
+                         backText: big ? "" : since.map { T("proc.openSinceShort", $0.dayMonthYear) } ?? "", run: run)
+                    .padding(.horizontal, -BandMetrics.edge)
+                    .padding(.top, 24)
+                Text(T("proc.lastDayLabel", until.dayMonthYear)).font(Typo.text(15, .semibold, .subheadline)).foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 9)
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(T("proc.until", until.longDay) + ", " + RegistrationDeadline.daysText(left))
             .accessibilityIdentifier("registrationUntil")
         }
     }
+}
 
-    private func caption(_ size: CGFloat) -> some View {
-        Text(T("proc.daysCaption")).font(Typo.text(size, .regular, .subheadline)).foregroundStyle(Palette.muted)
-            .fixedSize(horizontal: false, vertical: true)
+// MARK: - Gerade, für Akten und Brief
+
+/// Was der Pfeil einer Akte zeigt.
+enum FileBand: Equatable {
+    /// Helle Tage bis zum letzten Tag (`BandRule.openDays`); 0 = Frist um.
+    case days(Int)
+    /// Noch nichts geschickt, oder ein letzter Tag steht noch nicht fest: alles steht aus.
+    case ahead
+    /// Alles getan, nur die Antwort (Spitze) steht aus: Schlichtung, angemeldet.
+    case waiting
+    case paid, ended
+
+    static func of(_ c: CaseFile, proceeding p: Proceeding?, now: Date) -> FileBand {
+        switch c.stage {
+        case .paid: return .paid
+        case .rejected: return .ended
+        case .registered, .conciliation: return .waiting
+        case .draft:
+            guard c.kind == .proceeding, let p else { return .ahead }
+            if p.state(now: now) == .closed { return .ended }
+            return p.daysLeft(now: now).map { .days(BandRule.openDays(left: $0)) } ?? .ahead
+        case .waitingFirst, .waitingSecond:
+            guard let end = c.activeDeadline else { return .waiting }
+            return .days(BandRule.openDays(left: Deadlines.daysLeft(until: end, now: now)))
+        }
+    }
+}
+
+/// Gerader Pfeil nach links, ein Umriss.
+struct DayArrowShape: Shape {
+    let band: CGFloat
+
+    static func tip(_ band: CGFloat) -> CGFloat { (band * 0.8).rounded() }
+    static func over(_ band: CGFloat) -> CGFloat { (band * 0.24).rounded() }
+
+    func path(in rect: CGRect) -> Path {
+        let over = Self.over(band), neck = Self.tip(band), h = band + 2 * over
+        return Path { path in
+            path.addLines([
+                CGPoint(x: 0, y: h / 2), CGPoint(x: neck, y: 0), CGPoint(x: neck, y: over), CGPoint(x: rect.width, y: over),
+                CGPoint(x: rect.width, y: over + band), CGPoint(x: neck, y: over + band), CGPoint(x: neck, y: h)
+            ])
+            path.closeSubpath()
+        }
+    }
+}
+
+/// Der Pfeil einer Akte, gleicher Maßstab in jeder Zeile (`BandRule`). Er läuft rechts aus dem Bild; den Rand gleicht die Seite aus.
+struct DayArrow: View {
+    let look: FileBand
+    private var band: CGFloat { look == .paid || look == .ended ? 14 : 30 }
+
+    var body: some View {
+        let shape = DayArrowShape(band: band), tip = DayArrowShape.tip(band)
+        let open = Self.open(look)
+        GeometryReader { geo in
+            let bright = BandRule.openLength(open, total: geo.size.width, tip: tip)
+            ZStack(alignment: .topLeading) {
+                shape.fill(tone.straight)
+                if open > 0 {
+                    shape.fill(BandTone.open.color).mask(alignment: .leading) { Rectangle().frame(width: bright) }
+                    if case .days(let n) = look { seams(n, width: geo.size.width, tip: tip) }
+                }
+            }
+        }
+        .frame(height: band + 2 * DayArrowShape.over(band))
+        .accessibilityHidden(true)
+    }
+
+    static func open(_ look: FileBand) -> Int {
+        switch look {
+        case .days(let n): return n
+        case .ahead: return BandRule.days
+        case .waiting: return 1
+        case .paid, .ended: return 0
+        }
+    }
+
+    private var tone: BandTone { look == .paid ? .paid : look == .ended ? .gone : .past }
+
+    private func seams(_ n: Int, width: CGFloat, tip: CGFloat) -> some View {
+        Path { path in
+            for k in 1...max(n, 1) where n < BandRule.days || k < n {
+                let x = BandRule.openLength(k, total: width, tip: tip)
+                path.addRect(CGRect(x: x - 0.75, y: 0, width: k == n ? 2 : 1.5, height: 100))
+            }
+        }
+        .fill(Palette.paper)
+        .clipped()
+    }
+}
+
+/// Gerader Pfeil nach links über einen Anteil der Breite, dahinter abgetrennt, was an andere geht (Vergleich auf der Bezahlseite).
+struct BackArrow: Shape {
+    let share: Double
+
+    func path(in rect: CGRect) -> Path {
+        let half = rect.height * 0.357, neck = rect.minX + rect.height * 0.443
+        let end = rect.minX + max(rect.width * CGFloat(min(max(share, 0), 1)), neck - rect.minX)
+        return Path { path in
+            path.addLines([
+                CGPoint(x: rect.minX, y: rect.midY), CGPoint(x: neck, y: rect.minY), CGPoint(x: neck, y: rect.midY - half),
+                CGPoint(x: end, y: rect.midY - half), CGPoint(x: end, y: rect.midY + half),
+                CGPoint(x: neck, y: rect.midY + half), CGPoint(x: neck, y: rect.maxY)
+            ])
+            path.closeSubpath()
+        }
     }
 }
 
@@ -421,9 +607,9 @@ struct ClaimLane: View {
 struct MiniLane: View {
     enum Look: Equatable {
         case draft, conciliation, paid, rejected
-        /// Verstrichener Anteil der Frist.
+        /// Dunkler Teil nach `BandRule` (30 Tage = ganze Länge).
         case running(Double)
-        /// Klage, Anmeldung möglich: verstrichener Anteil, 1 = Ende noch nicht bekannt.
+        /// Klage, Anmeldung möglich; 0 = letzter Tag noch nicht bekannt.
         case claim(Double)
         case claimRegistered, claimClosed
     }
@@ -445,10 +631,10 @@ struct MiniLane: View {
         case .draft:
             guard c.kind == .proceeding else { return .draft }
             if let p, p.state(now: now) == .closed { return .claimClosed }
-            return .claim(p?.progress(now: now) ?? 1)
+            return .claim(p?.daysLeft(now: now).map { BandRule.doneShare(left: $0) } ?? 0)
         case .waitingFirst, .waitingSecond:
-            guard let d = DeadlineSpan.days(c, now: now) else { return .running(1) }
-            return .running(DeadlineSpan.fraction(total: d.total, elapsed: d.elapsed))
+            guard let end = c.activeDeadline else { return .running(1) }
+            return .running(BandRule.doneShare(left: Deadlines.daysLeft(until: end, now: now)))
         }
     }
 
@@ -479,7 +665,7 @@ struct MiniLane: View {
         case .rejected: return (0.5, Palette.muted, Palette.bandOpen)
         case .running(let f): return (CGFloat(f), Palette.accent, f >= 1 ? Palette.accent : Palette.bandOpen)
         case .claim(let f): return (CGFloat(f), Palette.accent, Palette.bandOpen)
-        case .claimClosed: return (0, Palette.accent, Palette.bandOpen)
+        case .claimClosed: return (1, Palette.muted, Palette.muted)
         }
     }
 
@@ -509,7 +695,7 @@ struct MiniLane: View {
         arrow.closeSubpath()
         context.fill(arrow, with: .color(head))
         if look == .claimRegistered {
-            // Angemeldet: ein Haken in der Kehre (Grün bleibt dem Geld vorbehalten).
+            // Angemeldet: ein Haken im Zeichen (Grün bleibt dem Geld vorbehalten).
             var tick = Path()
             tick.move(to: CGPoint(x: 17, y: 18))
             tick.addLine(to: CGPoint(x: 20.5, y: 21.5))
@@ -536,121 +722,9 @@ struct ReturnSymbol: Shape {
     }
 }
 
-/// Gerader Pfeil nach rechts: der Hinweg einer Reise (Eingabe von Start und Ziel). Der Schaft ist hoch genug für eine Zeile Text.
-struct TripArrow: Shape {
-    func path(in rect: CGRect) -> Path {
-        let half = min(rect.height / 3, 12), neck = max(rect.maxX - 20, rect.minX)
-        // Ein einziger Umriss: Zwei Teile übereinander ergäben eine sichtbare Naht.
-        return Path { path in
-            path.addLines([
-                CGPoint(x: rect.minX, y: rect.midY - half), CGPoint(x: neck, y: rect.midY - half), CGPoint(x: neck, y: rect.minY),
-                CGPoint(x: rect.maxX, y: rect.midY),
-                CGPoint(x: neck, y: rect.maxY), CGPoint(x: neck, y: rect.midY + half), CGPoint(x: rect.minX, y: rect.midY + half)
-            ])
-            path.closeSubpath()
-        }
-    }
-}
-
-/// Gerader Pfeil nach links über einen Anteil der Breite: was von einem Betrag zurückkommt (Vergleich auf der Bezahlseite).
-struct BackArrow: Shape {
-    let share: Double
-
-    func path(in rect: CGRect) -> Path {
-        let half: CGFloat = 7, neck = rect.minX + 22
-        let end = rect.minX + max(rect.width * CGFloat(min(max(share, 0), 1)), 22)
-        return Path { path in
-            path.addLines([
-                CGPoint(x: rect.minX, y: rect.midY), CGPoint(x: neck, y: rect.minY), CGPoint(x: neck, y: rect.midY - half),
-                CGPoint(x: end, y: rect.midY - half), CGPoint(x: end, y: rect.midY + half),
-                CGPoint(x: neck, y: rect.midY + half), CGPoint(x: neck, y: rect.maxY)
-            ])
-            path.closeSubpath()
-        }
-    }
-}
-
-// MARK: - Akten: Auszahlungen des Jahres
-
-/// Ein Pfeil nach links; jeder Abschnitt ist eine Auszahlung im Verhältnis ihres Betrags, die früheste an der Spitze.
-struct YearArrow: View {
-    struct Part: Equatable {
-        let party: String
-        let amount: Double
-    }
-
-    let parts: [Part]
-    static let head: CGFloat = 33
-
-    /// Auszahlungen eines Jahres, die früheste zuerst.
-    static func parts(_ cases: [CaseFile], year: Int, calendar: Calendar = .current) -> [Part] {
-        cases.filter { c in
-            guard c.stage == .paid, c.paidAmount > 0, let d = c.paidAt else { return false }
-            return calendar.component(.year, from: d) == year
-        }
-        .sorted { ($0.paidAt ?? .distantPast) < ($1.paidAt ?? .distantPast) }
-        .map { Part(party: $0.counterparty, amount: $0.paidAmount) }
-    }
-
-    /// Breiten im Verhältnis der Beträge, keine schmaler als 4 (bei sehr vielen Auszahlungen gleich schmal).
-    static func widths(_ amounts: [Double], total: CGFloat, gap: CGFloat = 3) -> [CGFloat] {
-        guard !amounts.isEmpty else { return [] }
-        let room = max(total - gap * CGFloat(amounts.count - 1), 0), least: CGFloat = 4
-        guard room > least * CGFloat(amounts.count) else { return amounts.map { _ in room / CGFloat(amounts.count) } }
-        var small = Set<Int>()
-        while true {
-            let rest = room - least * CGFloat(small.count)
-            let sum = amounts.indices.filter { !small.contains($0) }.reduce(0.0) { $0 + amounts[$1] }
-            func width(_ i: Int) -> CGFloat { small.contains(i) ? least : rest * CGFloat(amounts[i] / max(sum, 0.01)) }
-            let next = amounts.indices.filter { !small.contains($0) && width($0) < least }
-            if next.isEmpty { return amounts.indices.map(width) }
-            small.formUnion(next)
-        }
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Canvas { context, size in
-                let gap: CGFloat = parts.count > 40 ? 1 : 3
-                let widths = Self.widths(parts.map(\.amount), total: size.width - Self.head, gap: gap)
-                var arrow = Path()
-                arrow.move(to: CGPoint(x: 0, y: 25))
-                arrow.addLine(to: CGPoint(x: Self.head + 0.5, y: 0))
-                arrow.addLine(to: CGPoint(x: Self.head + 0.5, y: 50))
-                arrow.closeSubpath()
-                context.fill(arrow, with: .color(Palette.paid))
-                var x = Self.head
-                for w in widths {
-                    context.fill(Path(CGRect(x: x, y: 14, width: w, height: 22)), with: .color(Palette.paid))
-                    x += w + gap
-                }
-            }
-            .frame(height: 50)
-            HStack(alignment: .top, spacing: 12) {
-                if let first = parts.first { label(first, .leading).padding(.leading, Self.head) }
-                Spacer(minLength: 0)
-                if parts.count > 1, let last = parts.last { label(last, .trailing) }
-            }
-            .font(Typo.fixed(13, max: 18)).foregroundStyle(Palette.muted)
-            .lineLimit(1).minimumScaleFactor(0.8)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(parts.map { "\($0.party): \($0.amount.money())" }.joined(separator: ", "))
-        .accessibilityIdentifier("yearArrow")
-    }
-
-    /// Unternehmen und Betrag; der Betrag steht in eigener Zeile, damit ihn kein langer Name abschneidet.
-    private func label(_ part: Part, _ side: HorizontalAlignment) -> some View {
-        VStack(alignment: side, spacing: 0) {
-            Text(part.party)
-            Text(part.amount.money()).foregroundStyle(Palette.ink)
-        }
-    }
-}
-
 // MARK: - Prüfen: was wem zusteht
 
-/// Eine helle Kehre (das Geld steht noch aus) um die möglichen Beträge, je Zeile Betrag und Bedingung. Gleiche Höhe für jedes Verkehrsmittel.
+/// Die Staffel der möglichen Beträge im Blatt „So wird gerechnet“: je Zeile Betrag und Bedingung.
 struct ClaimRates: View {
     struct Row: Equatable {
         let amount: String
@@ -660,7 +734,6 @@ struct ClaimRates: View {
     }
 
     let rows: [Row]
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     /// Sätze nach Verkehrsmittel, der kleinste zuerst (dieselben Zahlen rechnet `Rules.swift`).
     static func rows(_ mode: TransportMode) -> [Row] {
@@ -681,53 +754,15 @@ struct ClaimRates: View {
     }
 
     var body: some View {
-        if typeSize.isAccessibilitySize { list } else { drawing }
-    }
-
-    private var drawing: some View {
-        let m = LaneMetrics.check
-        return ZStack(alignment: .topLeading) {
-            ReturnLane(metrics: m, value: 0)
-            VStack(alignment: .leading, spacing: 0) {
-                ForEach(rows.indices, id: \.self) { i in
-                    if i > 0 { Hairline() }
-                    line(rows[i])
-                }
-            }
-            // Bis kurz vor den Bogen; die unterste Zeile liegt dort, wo er schon enger wird.
-            .padding(.trailing, m.band + m.radius * 0.55)
-            .frame(height: 2 * m.radius - m.band)
-            .offset(y: m.top + m.band / 2)
-        }
-        .frame(height: m.height)
-    }
-
-    /// Beträge in fester Spalte, damit alle Bedingungen an derselben Kante beginnen.
-    private func line(_ row: Row) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Text(row.amount).font(Typo.fixed(28, max: 32)).foregroundStyle(Palette.ink)
-                .frame(width: 84, alignment: .leading)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(row.condition).font(Typo.fixed(15, max: 18)).foregroundStyle(Palette.ink)
-                if !row.note.isEmpty { Text(row.note).font(Typo.fixed(13, max: 16)).foregroundStyle(Palette.muted) }
-            }
-            Spacer(minLength: 0)
-        }
-        .lineLimit(1).minimumScaleFactor(0.7)
-        .padding(.vertical, 4)
-        .accessibilityElement(children: .combine)
-    }
-
-    private var list: some View {
         RowStack(items: rows) { row in
             VStack(alignment: .leading, spacing: 2) {
-                Text(row.amount).font(Typo.fixed(36, max: 40)).foregroundStyle(Palette.ink)
+                Text(row.amount).font(Typo.fixed(28, max: 40)).foregroundStyle(Palette.ink)
                 Text(row.condition).font(Typo.text(17)).foregroundStyle(Palette.ink)
-                if !row.note.isEmpty { Text(row.note).font(Typo.text(17)).foregroundStyle(Palette.muted) }
+                if !row.note.isEmpty { Text(row.note).font(Typo.text(15)).foregroundStyle(Palette.muted) }
             }
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.vertical, 10)
+            .padding(.vertical, 12)
             .accessibilityElement(children: .combine)
         }
     }

@@ -89,8 +89,8 @@ struct ProceedingsView: View {
 
     private func featuredBlock(_ p: Proceeding) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            // Leicht und groß wie jeder Hauptsatz: Halbfett stünde sie gleich stark unter dem Seitentitel.
-            Text(p.localTitle()).font(Typo.sentence()).sentenceStyle()
+            Text(p.localTitle()).font(Typo.lead(.semibold)).foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier("featuredClaim")
             Text(p.shortAffected).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
@@ -98,9 +98,9 @@ struct ProceedingsView: View {
                 .padding(.top, 2)
             if !p.verified { unverified.padding(.top, 2) }
             Group {
-                if ClaimLane.fits(p, now: today) { ClaimLane(proceeding: p) } else { RegistrationDeadline(proceeding: p) }
+                if ClaimBand.fits(p, now: today) { ClaimBand(proceeding: p) } else { RegistrationDeadline(proceeding: p) }
             }
-            .padding(.top, 20)
+            .padding(.top, 10)
             MainButton(title: T("proc.go")) { selected = p }
                 .accessibilityIdentifier("goRegister")
                 .padding(.top, 20)
@@ -237,15 +237,14 @@ struct ProceedingDetail: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(T("proc.kind.\(proceeding.kind.rawValue)")).font(Typo.text(15, .medium, .subheadline)).foregroundStyle(Palette.muted)
-                    Text(proceeding.localTitle()).font(Typo.sentence(29, .semibold)).sentenceStyle()
-                        .accessibilityAddTraits(.isHeader)
+                    Text(T("proc.kind.\(proceeding.kind.rawValue)"))
+                    Text(T("proc.parties", proceeding.plaintiff, proceeding.defendant))
                 }
+                .font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
+                .fixedSize(horizontal: false, vertical: true)
                 if store.isStale { StaleListHint(updated: store.updated) }
-                Text(T("proc.parties", proceeding.plaintiff, proceeding.defendant)).font(Typo.text(16, .regular, .callout)).foregroundStyle(Palette.muted)
-                    .fixedSize(horizontal: false, vertical: true)
-                if ClaimLane.fits(proceeding, now: today) {
-                    ClaimLane(proceeding: proceeding)
+                if ClaimBand.fits(proceeding, now: today) {
+                    ClaimBand(proceeding: proceeding, size: 68)
                 } else if proceeding.registrationUntil != nil {
                     RegistrationDeadline(proceeding: proceeding)
                 }
@@ -274,13 +273,11 @@ struct ProceedingDetail: View {
                 if big, state != .closed { prepareButton }
             }
             .padding(.horizontal, 20)
-            .padding(.top, 8)
             .padding(.bottom, 32)
         }
         .background(Palette.paper)
-        .statusBarShield(Palette.paper)
         .fixedFooter(shown: state != .closed && !big) { prepareButton }
-        .toolbar { ToolbarItem(placement: .cancellationAction) { CloseButton { dismiss() } } }
+        .fixedHeader { SheetHeader(title: proceeding.localTitle(), font: Typo.lead(.semibold), lines: 3) { dismiss() } }
     }
 
     /// Stand der Anmeldung laut Quelle, mit „offen seit …“, falls bekannt.

@@ -489,7 +489,7 @@ final class RechtTests: XCTestCase {
         for (lang, name) in names { inLanguage(lang) { XCTAssertTrue(T("proc.intro").contains(name), lang) } }
     }
 
-    // MARK: Gestaltung „Kehre“ (25.12.2026)
+    // MARK: Gestaltung „Band“ (25.12.2026)
 
     /// Art. 7 Abs. 2 c VO 261/2004: über 3.500 km (nicht nur innerhalb der EU) und unter 4 Stunden später höchstens die Hälfte.
     func testReductionTo300Euro() {
@@ -541,55 +541,111 @@ final class RechtTests: XCTestCase {
         XCTAssertFalse(c.letterText.isEmpty)
     }
 
-    func testLaneFillMatchesTheDays() {
-        let done = LaneFill.spans(pieces: 30, value: 26, done: true, gap: 0.003), open = LaneFill.spans(pieces: 30, value: 26, done: false, gap: 0.003)
-        XCTAssertEqual(done.count, 26)
-        XCTAssertEqual(open.count, 4)
-        XCTAssertEqual(done.first?.from ?? -1, 0, accuracy: 0.0001)
-        XCTAssertEqual(open.last?.to ?? -1, 1, accuracy: 0.0001)
-        XCTAssertTrue(LaneFill.spans(pieces: 30, value: 0, done: true, gap: 0.003).isEmpty)
-        XCTAssertTrue(LaneFill.spans(pieces: 1, value: 1, done: false, gap: 0).isEmpty)
+    /// Eine Regel für jedes Band: 30 Tage sind die ganze Länge, die Spitze ist der letzte Tag, ein Tag ist überall gleich lang.
+    func testBandRuleIsOneScale() {
+        XCTAssertEqual([-5, -1, 0, 1, 4, 13, 30, 90].map { BandRule.openDays(left: $0) }, [0, 0, 1, 1, 4, 13, 30, 30])
+        let lengths = (0...30).map { BandRule.openLength($0, total: 353, tip: 24) }
+        XCTAssertEqual(lengths[0], 0)
+        XCTAssertEqual(lengths[1], 24, accuracy: 0.001)
+        XCTAssertEqual(lengths[30], 353, accuracy: 0.001)
+        for n in 2...30 { XCTAssertEqual(lengths[n] - lengths[n - 1], 329.0 / 29, accuracy: 0.001, "\(n)") }
+        XCTAssertLessThan(lengths[4], lengths[13], "4 Tage sehen nach weniger aus als 13")
+        XCTAssertEqual(BandRule.doneShare(left: 30), 0)
+        XCTAssertEqual(BandRule.doneShare(left: -1), 1)
     }
 
-    /// „Heute“ liegt am Anfang oben, in der Mitte im Bogen, am Ende an der Pfeilspitze.
-    func testTodayMarkRunsAroundTheLane() {
-        let m = LaneMetrics.deadline
-        XCTAssertEqual(m.spot(0, width: 353), .top(x: 0))
-        guard case .bend(let angle) = m.spot(m.half(353), width: 353) else { return XCTFail("Mitte liegt im Bogen") }
-        XCTAssertEqual(angle, .pi / 2, accuracy: 0.001)
-        guard case .bottom(let x) = m.spot(1, width: 353) else { return XCTFail("Ende liegt unten") }
-        XCTAssertEqual(x, m.headLength, accuracy: 0.001)
-    }
-
-    func testLabelsUnderTheLaneNeverOverlap() {
-        var fits = DeadlineSpan.bottomLabels(todayStart: 110, long: 86, short: 45)
-        XCTAssertTrue(fits.long && fits.today)
-        fits = DeadlineSpan.bottomLabels(todayStart: 70, long: 86, short: 45)
-        XCTAssertTrue(!fits.long && fits.today)
-        fits = DeadlineSpan.bottomLabels(todayStart: 20, long: 86, short: 45)
-        XCTAssertTrue(fits.long && !fits.today)
-    }
-
-    func testYearArrowShowsEveryPayoutInProportion() {
-        func paid(_ name: String, _ amount: Double, _ date: Date) -> CaseFile {
-            let c = CaseFile(kind: .flight, counterparty: name)
-            c.markPaid(amount: amount, date)
-            return c
+    /// Dieselbe Akte zeigt überall dieselbe Restlänge, gleich ob Frist 1, Frist 2 oder das Ende einer Anmeldung.
+    func testEveryBandUsesTheRule() throws {
+        let now = local(2026, 12, 25)
+        let first = completeCase(.flight), second = completeCase(.rail)
+        first.markSent(local(2026, 11, 29))
+        second.markSent(local(2026, 11, 10)); second.markReminded(local(2026, 12, 15))
+        let p = try proceeding(until: "2027-01-07"), claim = ProceedingDetail.newCase(p)
+        for (c, left) in [(first, 4), (second, 4), (claim, 13)] {
+            XCTAssertEqual(FileBand.of(c, proceeding: p, now: now), .days(left))
+            XCTAssertEqual(CaseStatus.daysLeft(c, p, now: now), left)
         }
-        let all = [paid("B", 22.48, day(2026, 11, 25)), paid("A", 400, day(2026, 7, 28)), paid("C", 5, day(2025, 7, 1))]
-        XCTAssertEqual(YearArrow.parts(all, year: 2026, calendar: cal).map(\.party), ["A", "B"])
-        let widths = YearArrow.widths([400, 22.48], total: 320)
-        XCTAssertEqual(widths.reduce(0, +), 317, accuracy: 0.01)
-        XCTAssertGreaterThan(widths[0], widths[1] * 10)
-        XCTAssertEqual(YearArrow.widths([10_000, 1], total: 320)[1], 4, accuracy: 0.01)
-        XCTAssertEqual(YearArrow.widths([], total: 320), [])
+        XCTAssertEqual(DeadlineSpan(file: first, now: now)?.left, 4)
+        XCTAssertEqual(MiniLane.look(first, proceeding: nil, now: now), .running(26.0 / 30))
+        XCTAssertEqual(MiniLane.look(claim, proceeding: p, now: now), .claim(1 - 13.0 / 30))
+        XCTAssertEqual(FileBand.of(first, proceeding: nil, now: local(2027, 1, 2)), .days(0), "Frist um: nichts mehr hell")
+        XCTAssertEqual(FileBand.of(completeCase(.flight), proceeding: nil, now: now), .ahead)
+        first.markPaid(amount: 400, now)
+        XCTAssertEqual(FileBand.of(first, proceeding: nil, now: now), .paid)
     }
 
-    func testClaimProgressAndShortTexts() throws {
+    /// „Heute“ läuft hinten nach rechts, durch die Biegung und vorn zurück bis an die Pfeilspitze.
+    func testTodayMarkRunsAroundTheBand() {
+        for m in [BandMetrics.deadline, .result, .low, .large] {
+            for width in [375.0, 393, 440] as [CGFloat] {
+                let marks = (1...30).reversed().map { m.slice(open: $0, width: width) }
+                XCTAssertEqual(marks[0].x, 0, accuracy: 0.01)
+                XCTAssertFalse(marks[0].isFront)
+                XCTAssertEqual(marks[29].x, m.neck, accuracy: 0.01)
+                XCTAssertTrue(marks[29].isFront)
+                XCTAssertEqual(marks.map(\.isFront).filter { $0 }.count, marks.count - (marks.firstIndex { $0.isFront } ?? 0), "einmal vorn, immer vorn")
+                for s in marks { XCTAssertLessThanOrEqual(s.x, width - BandMetrics.edge + 0.01) }
+                XCTAssertGreaterThan(m.clearance, 0, "Spitze und hinterer Schenkel berühren sich nicht")
+            }
+        }
+    }
+
+    /// Das Wort „Heute“ steht bei wenigen Tagen im Band, sonst daneben; ab 14 offenen Tagen liegt der Strich auf jedem iPhone hinten.
+    func testTodayWordFindsRoom() {
+        let m = BandMetrics.deadline
+        for width in [375.0, 393, 440] as [CGFloat] {
+            XCTAssertEqual(BandView.todayPlace(m.slice(open: 4, width: width), metrics: m, width: width, word: 45), .inside)
+            for open in 1...29 {
+                let place = BandView.todayPlace(m.slice(open: open, width: width), metrics: m, width: width, word: 45)
+                XCTAssertEqual(place == .above, !m.slice(open: open, width: width).isFront, "\(open)")
+                if place == .above { XCTAssertGreaterThanOrEqual(open, 14, "\(width)") }
+            }
+        }
+    }
+
+    func testAnswersShareOneRow() throws {
+        let widths = try XCTUnwrap(EvenRow.widths([90, 80, 110], total: 353, spacing: 8))
+        XCTAssertEqual(widths.reduce(0, +) + 16, 353, accuracy: 0.001)
+        XCTAssertEqual(widths[0] - 90, widths[2] - 110, accuracy: 0.001)
+        XCTAssertNil(EvenRow.widths([200, 200], total: 353, spacing: 8), "passt nicht: untereinander")
+    }
+
+    /// „Restitu erinnert Sie am …“ nennt genau den geplanten Tag, den Tag nach Fristende, und nie einen vergangenen.
+    func testPromisedReminderIsThePlannedOne() throws {
+        let c = completeCase(.flight)
+        XCTAssertNil(ReminderPlanner.dueDay(c, now: local(2026, 12, 25)))
+        c.markSent(local(2026, 11, 29))
+        let day = try XCTUnwrap(ReminderPlanner.dueDay(c, now: local(2026, 12, 25)))
+        XCTAssertEqual(DayKey.string(day), "2026-12-30")
+        XCTAssertTrue(ReminderPlanner.plans(cases: [c]).contains { $0.date == day })
+        XCTAssertNil(ReminderPlanner.dueDay(c, now: local(2027, 1, 2)))
+    }
+
+    /// Der Kopf von „Fristen“ in jeder Lage und Sprache: Name genau einmal hervorgehoben, Betrag genannt, nichts unformatiert.
+    func testLeadIsCompleteInAllLanguages() {
+        for lang in AppLang.codes {
+            inLanguage(lang) {
+                for key in ["lead.left", "lead.today", "lead.overdue"] {
+                    XCTAssertEqual(Sentence.parts(T(key, "Lufthansa")).filter(\.strong).map(\.text), ["Lufthansa"], "\(lang) \(key)")
+                }
+                for days in [-3, 0, 1, 4] {
+                    let text = LeadSentence.spoken(party: "Lufthansa", days: days, amount: 400)
+                    XCTAssertTrue(text.contains("Lufthansa") && text.contains("400"), "\(lang): \(text)")
+                    for word in ["*", "%", "lead."] { XCTAssertFalse(text.contains(word), "\(lang): \(text)") }
+                }
+            }
+        }
+        inLanguage("de") {
+            XCTAssertTrue(LeadSentence.spoken(party: "Lufthansa", days: 4, amount: 400).hasPrefix("Lufthansa hat noch 4\u{00A0}Tage für die Antwort."))
+        }
+    }
+
+    func testClaimBandAndShortTexts() throws {
         let list = ProceedingCatalog.load(bundle: Bundle(for: CaseFile.self))
         let p = try XCTUnwrap(list.first { $0.id == "vzbv-hansewerk-fernwaerme" })
-        XCTAssertEqual(try XCTUnwrap(p.progress(now: day(2026, 12, 25))), 1101.0 / 1114.0, accuracy: 0.0001)
-        XCTAssertEqual(p.progress(now: day(2027, 2, 1)), 1)
+        XCTAssertEqual(p.daysLeft(now: day(2026, 12, 25)), 13)
+        XCTAssertTrue(ClaimBand.fits(p, now: day(2027, 1, 7)))
+        XCTAssertFalse(ClaimBand.fits(p, now: day(2027, 2, 1)))
         for lang in AppLang.codes {
             inLanguage(lang) {
                 for p in list { XCTAssertNotEqual(T("proc.short." + p.id), "proc.short." + p.id, "\(lang) \(p.id)") }
@@ -644,7 +700,7 @@ final class RechtTests: XCTestCase {
         XCTAssertEqual(Sentence.parts("Ab **3 Stunden** gilt").map(\.strong), [false, true, false])
         inLanguage("de") {
             for mode in TransportMode.allCases {
-                XCTAssertEqual(Sentence.parts(T("check.sentence.\(mode.rawValue)")).filter(\.strong).count, 1, mode.rawValue)
+                XCTAssertFalse(T("check.sentence.\(mode.rawValue)").contains("*"), mode.rawValue)
                 XCTAssertFalse(ClaimRates.rows(mode).isEmpty)
             }
             var input = DemoData.newCheck()
@@ -661,23 +717,35 @@ final class RechtTests: XCTestCase {
         }
     }
 
-    /// Beide Grenzen stehen in jeder Sprache da: 400 € innerhalb der EU direkt beim höchsten Betrag, die Kürzung darunter; „Ausnahmen“ nennt sie in ganzen Sätzen, auch die Kürzung.
+    /// Der Satz auf „Prüfen“ nennt dieselben Grenzen, die `Rules.swift` rechnet; „So wird gerechnet“ nennt je Betrag die Bedingung,
+    /// 400 € innerhalb der EU direkt beim höchsten Betrag und die Kürzung in einem ganzen Satz.
     func testLimitsOnTheStartAreAlwaysNamed() {
         let now = day(2026, 12, 25)
         for lang in AppLang.codes {
             inLanguage(lang) {
-                let short = CheckView.shortNote(.flight, on: now)
-                for part in ["300", "4"] { XCTAssertTrue(short.contains(part), "\(lang): \(short)") }
+                let flight = T("check.sentence.flight"), rail = T("check.sentence.rail")
+                for part in ["3", "250", "600"] { XCTAssertTrue(flight.contains(part), "\(lang): \(flight)") }
+                for part in ["60", "25", "50"] { XCTAssertTrue(rail.contains(part), "\(lang): \(rail)") }
                 let rows = ClaimRates.rows(.flight)
                 XCTAssertEqual(rows.count, 3, lang)
+                XCTAssertTrue(rows[0].amount.contains("250"), lang)
                 XCTAssertTrue(rows[2].amount.contains("600") && rows[2].note.contains("400") && rows[2].note.count > 8, "\(lang): \(rows[2])")
                 XCTAssertTrue(rows[0].note.isEmpty && rows[1].note.isEmpty, lang)
-                // Kein Betrag steht zweimal da.
-                for part in ["250", "600"] { XCTAssertFalse(T("check.sentence.flight").contains(part), lang) }
-                XCTAssertTrue(CheckView.shortNote(.flight, on: day(2027, 11, 1)).contains("4"), lang)
-                XCTAssertTrue(CheckView.exceptions(.flight, on: now).contains(CheckView.reductionNote(on: now)), lang)
-                XCTAssertEqual(CheckView.shortNote(.bus, on: now), T("check.note.bus"), lang)
+                for (date, part) in [(now, "300"), (day(2027, 11, 1), "4")] {
+                    let note = CheckView.reductionNote(on: date)
+                    XCTAssertTrue(note.contains(part) && CheckView.exceptions(.flight, on: date).contains(note), "\(lang): \(note)")
+                }
+                XCTAssertEqual(CheckView.exceptions(.bus, on: now), [T("check.note.bus")], lang)
             }
+        }
+    }
+
+    /// Das Muster des Beispielcodes ist vollständig: neun gleich lange Zeilen aus Hexziffern.
+    func testSampleCodeIsWellFormed() {
+        XCTAssertEqual(SampleCode.rows.count, 9)
+        for row in SampleCode.rows {
+            XCTAssertEqual(row.count, (SampleCode.columns + 3) / 4)
+            XCTAssertTrue(row.allSatisfy(\.isHexDigit))
         }
     }
 
@@ -773,11 +841,11 @@ final class RechtTests: XCTestCase {
     /// Schaft und Spitze sind ein Umriss: Genau am Übergang ist der Pfeil gefüllt, und die Länge folgt dem Anteil.
     func testStraightArrowsHaveNoSeam() {
         let rect = CGRect(x: 0, y: 0, width: 200, height: 24)
-        let there = TripArrow().path(in: rect), back = BackArrow(share: 0.7).path(in: rect)
-        for x in stride(from: 178.0, through: 185, by: 0.25) { XCTAssertTrue(there.contains(CGPoint(x: x, y: 12)), "\(x)") }
+        let back = BackArrow(share: 0.7).path(in: rect), lane = DayArrowShape(band: 30).path(in: CGRect(x: 0, y: 0, width: 200, height: 44))
+        for x in stride(from: 22.0, through: 26, by: 0.25) { XCTAssertTrue(lane.contains(CGPoint(x: x, y: 22)), "\(x)") }
         for x in stride(from: 21.0, through: 23, by: 0.25) { XCTAssertTrue(back.contains(CGPoint(x: x, y: 12)), "\(x)") }
         XCTAssertEqual(back.boundingRect.maxX, 140, accuracy: 0.01)
-        XCTAssertEqual(there.boundingRect.width, 200, accuracy: 0.01)
+        XCTAssertEqual(lane.boundingRect.width, 200, accuracy: 0.01)
     }
 
     /// Auf „Ich“ steht genau der Absender, den der nächste Brief bekommt.

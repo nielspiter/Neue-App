@@ -12,7 +12,7 @@ enum LetterMode: String, Identifiable {
     var isSent: Bool { self == .sentFirst || self == .sentReminder }
 }
 
-/// Der Brief als weißes Dokument, darüber sein Stand. Unten steht nur „Teilen oder senden“; danach fragt die App, ob der Brief
+/// Der Brief auf einer Karte wie auf „Prüfen“, darüber sein Stand als Pfeil: hell, solange noch nichts geschehen ist. Unten steht nur „Teilen oder senden“; danach fragt die App, ob der Brief
 /// gesendet ist. Erst diese Antwort startet die Frist, nie das Teilen selbst. Fehlt noch etwas, ist „Fehlende Angaben ergänzen“
 /// der Knopf; Teilen und Kopieren gibt es erst ohne Lücken.
 @MainActor
@@ -51,9 +51,9 @@ struct LetterView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 0) {
                 status
-                if !gaps.isEmpty { gapBlock }
+                if !gaps.isEmpty { gapBlock.padding(.top, 14) }
                 Group {
                     if let parts {
                         LetterPage(parts: parts)
@@ -65,39 +65,21 @@ struct LetterView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(20)
-                .background(Palette.paper)
-                .overlay(Rectangle().strokeBorder(Palette.line, lineWidth: 1))
+                .background(Palette.sheet, in: page)
+                .overlay { page.strokeBorder(Palette.edge, lineWidth: 1) }
                 .textSelection(.enabled)
                 .accessibilityIdentifier("letterPage")
-                if !mode.isSent {
-                    belowSheet
-                    if typeSize.isAccessibilitySize { footer }
-                }
+                .padding(.top, 18)
+                if !mode.isSent { belowSheet.padding(.top, 8) }
+                if typeSize.isAccessibilitySize { footer.padding(.top, 20) }
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 8)
+            .padding(.horizontal, BandMetrics.edge)
             .padding(.bottom, 24)
         }
-        .background(Palette.card)
-        .statusBarShield(Palette.card)
-        .fixedFooter(shown: !mode.isSent && !typeSize.isAccessibilitySize, color: Palette.card) { footer }
-        .navigationTitle(T(mode.isReminder ? "letter.title.reminder" : "letter.title"))
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbarBackground(Palette.card, for: .navigationBar)
-        .toolbar {
-            ToolbarItem(placement: .cancellationAction) { CloseButton { dismiss() } }
-            ToolbarItem(placement: .primaryAction) {
-                if gaps.isEmpty {
-                    Button {
-                        UIPasteboard.general.string = text
-                        copied = true
-                        handedOver = true
-                        askOnReturn = !mode.isSent
-                        Haptics.tick()
-                    } label: { Text(T(copied ? "letter.copied" : "letter.copy")).foregroundStyle(Palette.accent) }
-                    .accessibilityIdentifier("copyLetter")
-                }
-            }
+        .background(Palette.paper)
+        .fixedFooter(shown: !typeSize.isAccessibilitySize) { footer }
+        .fixedHeader {
+            SheetHeader(title: T(mode.isReminder ? "letter.title.reminder" : "case.yourLetter")) { dismiss() }
         }
         .sheet(isPresented: $editing) { DetailsSheet(file: file) }
         .sheet(item: $dating, onDismiss: closeWhenDone) { a in StepDateSheet(file: file, action: a) }
@@ -127,29 +109,29 @@ struct LetterView: View {
         }
     }
 
-    /// Stand des Briefs, mit dem Zeichen aus den Listen.
+    private var page: RoundedRectangle { RoundedRectangle(cornerRadius: 22, style: .continuous) }
+
+    private var days: Int { mode.isReminder ? Deadlines.secondDays : Deadlines.firstDays }
+
+    /// Stand des Briefs in Worten und als Pfeil: vor dem Senden so viele helle Tage, wie danach laufen; danach der Stand der Akte.
     private var status: some View {
-        HStack(alignment: .center, spacing: 14) {
-            MiniLane(look: mode.isSent ? MiniLane.look(file, now: today) : .draft)
-            VStack(alignment: .leading, spacing: 1) {
-                if mode.isSent {
-                    if let day = mode == .sentFirst ? file.sentAt : file.remindedAt {
-                        Text(T("letter.sentOn", day.longDay)).font(Typo.text(15, .semibold, .subheadline)).foregroundStyle(Palette.ink)
-                    }
-                } else {
-                    Text(T("letter.notSent")).font(Typo.text(15, .semibold, .subheadline)).foregroundStyle(Palette.ink)
-                    if !file.counterparty.isEmpty {
-                        Text(T("letter.thenDays", file.counterparty, mode.isReminder ? Deadlines.secondDays : Deadlines.firstDays))
-                            .font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
-                    }
-                }
-            }
-            .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 0)
+        VStack(alignment: .leading, spacing: 12) {
+            Sentence.bold(statusText, Typo.text(17), Typo.text(17, .semibold)).foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            DayArrow(look: mode.isSent ? FileBand.of(file, proceeding: nil, now: today) : .days(days))
+                .padding(.trailing, -BandMetrics.edge)
         }
-        .frame(minHeight: 52)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("letterStatus")
+    }
+
+    private var statusText: String {
+        if mode.isSent {
+            let day = mode == .sentFirst ? file.sentAt : file.remindedAt
+            return day.map { "**" + T("letter.sentOn", $0.longDay) + "**" } ?? ""
+        }
+        let open = "**" + T("letter.notSent") + ".**"
+        return file.counterparty.isEmpty ? open : open + " " + T("letter.thenDays", file.counterparty, days)
     }
 
     private var gapBlock: some View {
@@ -164,7 +146,7 @@ struct LetterView: View {
         .accessibilityIdentifier("letterGaps")
     }
 
-    /// Alles, was nicht der Brief ist, steht darunter und rollt mit; auch, wohin er geht (nie im Brief selbst).
+    /// Angaben ändern und, sobald der Brief geteilt oder kopiert ist, das Bestätigen; beides rollt mit.
     private var belowSheet: some View {
         VStack(alignment: .leading, spacing: 6) {
             if gaps.isEmpty {
@@ -175,8 +157,6 @@ struct LetterView: View {
                         .accessibilityIdentifier("markSent")
                 }
             }
-            Text(T("letter.channel") + " " + T("letter.hint")).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
-                .fixedSize(horizontal: false, vertical: true)
             if file.persons > 1 {
                 Text(T("letter.hint.persons")).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
                     .fixedSize(horizontal: false, vertical: true)
@@ -184,16 +164,33 @@ struct LetterView: View {
         }
     }
 
-    private var footer: some View {
-        Group {
-            if gaps.isEmpty {
+    /// Vor dem Senden: der Hinweis, wohin der Brief geht (nie im Brief selbst), „Teilen“ und „Kopieren“. Danach nur noch „Kopieren“.
+    @ViewBuilder private var footer: some View {
+        if mode.isSent {
+            copyLink
+        } else if gaps.isEmpty {
+            VStack(alignment: .leading, spacing: 10) {
+                Text(T("letter.hint") + " " + T("letter.channel")).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
+                    .fixedSize(horizontal: false, vertical: true)
                 MainButton(title: T("letter.share")) { sharing = true }
                     .accessibilityIdentifier("shareLetter")
-            } else {
-                MainButton(title: T("letter.fill")) { editing = true }
-                    .accessibilityIdentifier("fillGaps")
+                copyLink.padding(.top, -6).padding(.bottom, -10)
             }
+        } else {
+            MainButton(title: T("letter.fill")) { editing = true }
+                .accessibilityIdentifier("fillGaps")
         }
+    }
+
+    private var copyLink: some View {
+        TextLink(title: T(copied ? "letter.copied" : "letter.copy")) {
+            UIPasteboard.general.string = text
+            copied = true
+            handedOver = true
+            askOnReturn = !mode.isSent
+            Haptics.tick()
+        }
+        .accessibilityIdentifier("copyLetter")
     }
 
     /// Nach „gesendet“ ist der Brief erledigt: zurück zur Akte.

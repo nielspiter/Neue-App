@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// „Akte“: Name, der Betrag und der Verlauf (`CaseTimeline`), dann die eine Frage („Hat … geantwortet?“) oder der nächste Schritt.
+/// „Akte“: Name, der Betrag und bei laufender Frist dasselbe Band wie auf „Fristen“, sonst der Verlauf (`CaseTimeline`); dann die eine Frage („Hat … geantwortet?“) oder der nächste Schritt.
 /// Darunter Zeilen zu Brief, Rechenweg, Angaben und Verjährung.
 @MainActor
 struct CaseDetailView: View {
@@ -25,10 +25,7 @@ struct CaseDetailView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(file.kind == .proceeding ? file.listTitle : file.counterparty)
-                        .font(Typo.sentence(29, .semibold)).sentenceStyle()
-                        .accessibilityAddTraits(.isHeader)
+                if !subtitle.isEmpty {
                     Text(subtitle).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -49,13 +46,11 @@ struct CaseDetailView: View {
                         .accessibilityIdentifier("deleteCase")
                 }
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 8)
+            .padding(.horizontal, BandMetrics.edge)
             .padding(.bottom, 32)
         }
         .background(Palette.paper)
-        .statusBarShield(Palette.paper)
-        .toolbar { ToolbarItem(placement: .cancellationAction) { CloseButton { dismiss() } } }
+        .fixedHeader { SheetHeader(title: file.kind == .proceeding ? file.listTitle : file.counterparty, lines: 3) { dismiss() } }
         .fullScreenCover(item: $letter) { mode in NavigationStack { LetterView(file: file, mode: mode) } }
         .sheet(isPresented: $editingDetails) { DetailsSheet(file: file) }
         .sheet(item: $dating) { a in StepDateSheet(file: file, action: a) }
@@ -93,7 +88,7 @@ struct CaseDetailView: View {
         var parts: [String] = [file.kind == .proceeding ? file.counterparty : file.reference]
         if !file.origin.isEmpty { parts.append([file.origin, file.via, file.destination].filter { !$0.isEmpty }.joined(separator: " → ")) }
         if let d = file.travel { parts.append(d.dayMonthYear) }
-        return parts.filter { !$0.isEmpty }.joined(separator: " · ")
+        return parts.filter { !$0.isEmpty }.joined(separator: ", ")
     }
 
     private func quietButton(_ title: String, _ color: Color, action: @escaping () -> Void) -> some View {
@@ -107,8 +102,8 @@ struct CaseDetailView: View {
         .buttonStyle(.plain)
     }
 
-    /// Je nach Stand (CaseFlow.actions): Satz, gefüllter Hauptknopf, Textlinks – und immer gleich die Antwort als Knopfpaar
-    /// „Geld ist da“ / „Abgelehnt“. Beide bleiben auch nach Fristende erreichbar (Sammelklagen-P5).
+    /// Je nach Stand (CaseFlow.actions): Satz, gefüllter Hauptknopf, Textlinks – und immer gleich die Antworten als gleichrangige Knöpfe
+    /// „Geld ist da“, „Abgelehnt“, „Etwas anderes“. Sie bleiben auch nach Fristende erreichbar (Sammelklagen-P5).
     @ViewBuilder private var nextStep: some View {
         let actions = CaseFlow.actions(file, now: today)
         // Bei der Schlichtung zählt zuerst die Seite der Stelle, dann das Bestätigen des Antrags.
@@ -131,28 +126,26 @@ struct CaseDetailView: View {
                     TextLink(title: RegistrationFields.actionTitle(a)) { perform(a) }
                         .accessibilityIdentifier("action.\(a.rawValue)")
                 }
-                if !answers.isEmpty {
-                    VStack(alignment: .leading, spacing: 12) {
-                        // Nach einer Ablehnung ist die Frage beantwortet; dann bleibt nur „Geld ist da“.
-                        if answers.count > 1 {
-                            Text(T("deadlines.answered", file.counterparty)).font(Typo.question).foregroundStyle(Palette.ink)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                        AnswerPair(choices: answers.map { a in
-                            AnswerPair.Choice(title: RegistrationFields.actionTitle(a), id: (a == main ? "main." : "action.") + a.rawValue) { perform(a) }
-                        })
-                        if answers.count > 1 {
-                            TextLink(title: T("other.title")) { showsOther = true }
-                                .accessibilityIdentifier("otherAnswer")
-                        }
-                    }
-                    .padding(.top, showsOnlyQuestion ? 0 : 6)
-                }
+                if !answers.isEmpty { answerBlock(answers, main: main).padding(.top, showsOnlyQuestion ? 0 : 10) }
             }
         }
     }
 
-    /// Die Frist läuft noch: Verlauf und Frage sagen alles, ein Satz dazu wäre doppelt. Am letzten Tag steht er wieder da.
+    /// Nach einer Ablehnung ist die Frage beantwortet; dann bleibt nur „Geld ist da“.
+    @ViewBuilder private func answerBlock(_ answers: [CaseAction], main: CaseAction?) -> some View {
+        let choices = answers.map { a in
+            AnswerRow.Choice(title: RegistrationFields.actionTitle(a), id: (a == main ? "main." : "action.") + a.rawValue) { perform(a) }
+        }
+        if answers.count > 1 {
+            AnswerQuestion(party: file.counterparty, isLate: CaseFlow.isOverdue(file, now: today), choices: choices + [
+                AnswerRow.Choice(title: T("other.title"), id: "otherAnswer") { showsOther = true }
+            ])
+        } else {
+            AnswerRow(choices: choices)
+        }
+    }
+
+    /// Die Frist läuft noch: Band und Frage sagen alles, ein Satz dazu wäre doppelt. Am letzten Tag steht er wieder da.
     private var showsOnlyQuestion: Bool {
         guard let d = file.activeDeadline else { return false }
         return Deadlines.daysLeft(until: d, now: today) > 0
@@ -161,10 +154,12 @@ struct CaseDetailView: View {
     // MARK: Betrag und Verlauf
 
     private var overview: some View {
-        let steps = CaseTimeline.steps(file, now: today)
-        return VStack(alignment: .leading, spacing: 18) {
+        let span = DeadlineSpan(file: file, now: today)
+        // Mit laufender Frist sagt das Band alles; sonst steht der Verlauf da.
+        let steps = span == nil ? CaseTimeline.steps(file, now: today) : []
+        return VStack(alignment: .leading, spacing: 20) {
             VStack(alignment: .leading, spacing: 2) {
-                BigNumber(text: shownAmount.money(), size: 52)
+                BigNumber(text: shownAmount.money(), size: 68)
                 if file.kind == .flight, file.persons > 1, file.stage != .paid {
                     Text(T("case.amount.persons", file.persons, file.amountHigh.money())).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
                         .fixedSize(horizontal: false, vertical: true)
@@ -173,7 +168,31 @@ struct CaseDetailView: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(amountLabel)
             .accessibilityIdentifier("caseAmount")
+            if let span { deadline(span) }
             if !steps.isEmpty { TimelineTrack(steps: steps, color: file.stage == .paid ? Palette.paid : Palette.accent) }
+        }
+    }
+
+    private func deadline(_ span: DeadlineSpan) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            DeadlineBand(span: span, showsLeft: true)
+            if let next = nextIfSilent {
+                Text(next).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel([span.a11y, nextIfSilent ?? ""].filter { !$0.isEmpty }.joined(separator: " "))
+        .accessibilityIdentifier("caseBand")
+    }
+
+    /// „Ohne Antwort: Erinnerung schreiben“; nach Fristende steht der Schritt schon als Knopf da.
+    private var nextIfSilent: String? {
+        guard !CaseFlow.isOverdue(file, now: today) else { return nil }
+        switch file.stage {
+        case .waitingFirst: return T("case.ifSilent", T("deadlines.remind"))
+        case .waitingSecond: return T("case.ifSilent", T(file.isGerman ? "case.tl.body" : "case.tl.body.abroad"))
+        default: return nil
         }
     }
 
@@ -213,9 +232,9 @@ struct CaseDetailView: View {
         }
     }
 
-    /// Ohne Datum: Der Tag steht schon im Verlauf.
     @ViewBuilder private func letterRow(_ mode: LetterMode, _ key: String) -> some View {
-        Button { letter = mode } label: { LinkRow(title: T(key)) }
+        let day = mode == .sentReminder ? file.remindedAt : file.sentAt
+        Button { letter = mode } label: { LinkRow(title: T(key), value: day?.dayMonth ?? "") }
             .buttonStyle(.plain)
             .accessibilityIdentifier(mode.rawValue)
         Hairline()
@@ -481,8 +500,8 @@ struct RegistrationBody: View {
         let answers = actions.filter { $0 == .paid || $0 == .proceedingEnded }
         VStack(alignment: .leading, spacing: 18) {
             if hasDate, let p = proceeding {
-                if let left = p.daysLeft(now: today), left > 0, let until = p.registrationUntil.flatMap({ DayKey.date($0) }) {
-                    remaining(left, until)
+                if ClaimBand.fits(p, now: today) {
+                    ClaimBand(proceeding: p, size: 68)
                 } else {
                     RegistrationDeadline(proceeding: p)
                 }
@@ -509,8 +528,8 @@ struct RegistrationBody: View {
                     .accessibilityIdentifier("action.\(a.rawValue)")
             }
             if !answers.isEmpty {
-                AnswerPair(choices: answers.map { a in
-                    AnswerPair.Choice(title: RegistrationFields.actionTitle(a), id: "action." + a.rawValue) { perform(a) }
+                AnswerRow(choices: answers.map { a in
+                    AnswerRow.Choice(title: RegistrationFields.actionTitle(a), id: "action." + a.rawValue) { perform(a) }
                 })
             }
             if file.isOpen { fieldsBlock }
@@ -531,15 +550,6 @@ struct RegistrationBody: View {
         case .paid: paying = true
         default: break
         }
-    }
-
-    /// „13 Tage, bis 7. Jan. 2027“: eine Zeile, denn hier zählt, was zu tun ist.
-    private func remaining(_ left: Int, _ until: Date) -> some View {
-        let days = left == 1 ? T("deadlines.day1") : T("deadlines.days", left)
-        return Text(T("reg.daysUntil", days, until.dayMonthYear)).font(Typo.text(22, .semibold, .title3)).foregroundStyle(Palette.accent)
-            .fixedSize(horizontal: false, vertical: true)
-            .accessibilityLabel(T("proc.until", until.longDay) + ", " + RegistrationDeadline.daysText(left))
-            .accessibilityIdentifier("registrationUntil")
     }
 
     /// Eigene Angaben zum Eintippen, Angaben zum Verfahren zum Kopieren.
@@ -628,7 +638,7 @@ struct StepDateSheet: View {
             }
             .navigationTitle(RegistrationFields.actionTitle(action))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { CloseButton { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .topBarTrailing) { CloseButton { dismiss() } } }
             .formSheet {
                 MainButton(title: T("common.save")) {
                     StepDateSheet.apply(action, to: file, on: day.noon)

@@ -8,7 +8,7 @@ Entscheidungsweg: `koordination/entscheidungen/sammelklagen.md` (Zweig `claude/p
   wird auf dem iPhone erkannt – oder alles eintippen. Ergebnis mit Betrag, Rechenweg und Quelle; dazu, welche Voraussetzungen erfüllt sind und wovon es noch abhängt.
 - **Eigener Brief:** fertiger Brief an Fluggesellschaft oder Bahn in der gewählten Sprache, zum Kopieren, Teilen oder Mailen. Sie schicken ihn selbst –
   das Geld kommt direkt zu Ihnen, **ohne die 20–50 % Provision**, die Inkasso-Portale behalten (Europäisches Verbraucherzentrum).
-- **Fristen-Wache:** die „Kehre“, eine Bahn mit Pfeil zurück zu Ihnen, zeigt verstrichene und offene Tage, „heute“ und das Fristende; die Frist läuft erst, wenn Sie das Absenden bestätigen; danach Erinnerung → kostenlose Schlichtung (Schlichtungsstelle Reise & Verkehr); Erinnerung am Morgen nach
+- **Fristen-Wache:** ein breites Band mit Pfeil zurück zu Ihnen zeigt vergangene und offene Tage, „heute“ und das Fristende; die Frist läuft erst, wenn Sie das Absenden bestätigen; danach Erinnerung → kostenlose Schlichtung (Schlichtungsstelle Reise & Verkehr); Erinnerung am Morgen nach
   Fristende und rechtzeitig vor der Verjährung, dazu 7 Tage und 1 Tag vor dem letzten Anmeldetag einer Klage.
 - **Sammelklagen in Deutschland:** eine Liste von Verbandsklagen (z. B. 1&1, Vodafone, Meta, Fernwärme) mit Gericht, Aktenzeichen und Stand der
   Anmeldung. Sechs von sieben sind mit dem Register des Bundesamts für Justiz verglichen (24.12.2026); 1&1 steht dort noch nicht und ist so gekennzeichnet.

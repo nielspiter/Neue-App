@@ -423,16 +423,6 @@ struct Proceeding: Codable, Identifiable, Equatable {
         return Deadlines.daysLeft(until: until, now: now, calendar: Self.berlin)
     }
 
-    /// Verstrichener Anteil der Anmeldezeit (Öffnung des Registers bis letzter Tag); nil, solange ein Tag davon fehlt.
-    func progress(now: Date = .now) -> Double? {
-        guard let left = daysLeft(now: now),
-              let since = openSince.flatMap({ DayKey.date($0, calendar: Self.berlin) }),
-              let until = registrationUntil.flatMap({ DayKey.date($0, calendar: Self.berlin) }) else { return nil }
-        let total = Deadlines.daysLeft(until: until, now: since, calendar: Self.berlin)
-        guard total > 0 else { return nil }
-        return min(max(Double(total - left) / Double(total), 0), 1)
-    }
-
     /// Stand der Anmeldung heute: Nach dem letzten Tag ist sie beendet, auch wenn die Liste noch „offen“ sagt.
     func state(now: Date = .now) -> Registration {
         if let left = daysLeft(now: now), left < 0 { return .closed }

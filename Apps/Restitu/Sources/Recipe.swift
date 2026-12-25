@@ -104,6 +104,9 @@ enum Palette {
     static let placeholder = dynamic(0x8E8E93, 0x8E8E93)  // ≥3:1 auf Weiß (3,3:1) und auf Dunkel
     static let paper = dynamic(0xFFFFFF, 0x0B0B0F)
     static let card = dynamic(0xF6F7F9, 0x16171C)
+    /// Grund einer erhabenen Karte (Beispiel, Brief) und ihr Rand.
+    static let sheet = dynamic(0xFFFFFF, 0x16171C)
+    static let edge = dynamic(0xD5DAE3, 0x30343D)
     static let radius: CGFloat = 20
 
     static func dynamic(_ light: UInt32, _ dark: UInt32) -> Color {

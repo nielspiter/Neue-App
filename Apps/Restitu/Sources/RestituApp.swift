@@ -114,6 +114,21 @@ enum ReminderPlanner {
         if mine != run, cancelled { await removeAll() }
     }
 
+    /// Tag, an dem die App nach dieser Frist wirklich erinnert; nil, wenn sie es nicht tut. Derselbe Plan wie beim Eintragen.
+    @MainActor
+    static func willRemind(_ file: CaseFile) async -> Date? {
+        // Nur für automatische Bildschirmfotos (`-shotRemind YES`): so, als wären Mitteilungen erlaubt.
+        let isShot = UserDefaults.standard.bool(forKey: "shotRemind")
+        guard SentFlow.remindersOn, let date = dueDay(file) else { return nil }
+        if isShot { return date }
+        return await Reminders.isAuthorized() ? date : nil
+    }
+
+    /// Geplanter Tag der Erinnerung zur laufenden Frist, wenn er noch kommt.
+    static func dueDay(_ file: CaseFile, now: Date = .now, calendar: Calendar = .current) -> Date? {
+        plans(cases: [file], calendar: calendar).first { $0.id == prefix + "due." + file.uuid.uuidString }.map(\.date).flatMap { $0 > now ? $0 : nil }
+    }
+
     @MainActor private static var cancelled = false
 
     /// „Alle Daten löschen“: geplante und schon gezeigte Mitteilungen entfernen.

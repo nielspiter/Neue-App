@@ -69,7 +69,8 @@ struct ProfileView: View {
         let done = cases.filter { !$0.isOpen }.sorted { $0.createdAt > $1.createdAt }
         return VStack(alignment: .leading, spacing: 4) {
             ScreenHeader(title: T("tab.me"))
-            Text(Self.summary(open: open.count, done: done.count)).font(Typo.sentence()).sentenceStyle()
+            Text(Self.summary(open: open.count, done: done.count)).font(Typo.lead()).foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("meSummary")
             if !cases.isEmpty {
                 Button { nav.tab = .files } label: {
@@ -106,7 +107,8 @@ struct ProfileView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(16)
-                .overlay(Rectangle().strokeBorder(Palette.line, lineWidth: 1))
+                .background(Palette.sheet, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .overlay { RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Palette.edge, lineWidth: 1) }
             }
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("meSender")
