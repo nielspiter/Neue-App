@@ -62,18 +62,27 @@ struct GerichtZeile: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            if showsMore { more }
+            if showsMore {
+                if dish.showsOriginal { Text(dish.dish).font(.body.weight(.semibold)) }
+                GerichtDetails(dish: dish, tippsAb: 2)
+            }
         }
         .foregroundStyle(Farbe.tinte)
         .fixedSize(horizontal: false, vertical: true)
     }
+}
 
-    private var more: some View {
+/// Alles, was hinter „Mehr dazu“ steht: Begründung, Tipps, Kalorien als Spanne, wie sicher die Schätzung ist.
+struct GerichtDetails: View {
+    let dish: TopDish
+    /// Ab so vielen Tipps stehen sie hier; ein einzelner steht in der Liste schon in der ersten Zeile.
+    let tippsAb: Int
+
+    var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            if dish.showsOriginal { Text(dish.dish).fontWeight(.semibold) }
             if !dish.why.isEmpty { Text(dish.why) }
             if !dish.tags.isEmpty { Text(dish.tags.joined(separator: ", ")).foregroundStyle(Farbe.neben) }
-            if dish.orderTips.count > 1 {
+            if !dish.orderTips.isEmpty, dish.orderTips.count >= tippsAb {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(T("dish.tips")).fontWeight(.semibold)
                     ForEach(dish.orderTips, id: \.self) { Text($0) }
@@ -83,6 +92,8 @@ struct GerichtZeile: View {
             certainty
         }
         .font(.body)
+        .foregroundStyle(Farbe.tinte)
+        .fixedSize(horizontal: false, vertical: true)
         .padding(.bottom, 6)
     }
 
@@ -118,11 +129,15 @@ struct GerichteListe: View {
     }
 }
 
-/// Alle gelesenen Gerichte nach Passung. So sieht man, ob die Karte richtig gelesen wurde.
+/// Alle gelesenen Gerichte nach Passung, „Lieber nicht“ mit Grund und das Foto. So sieht man, ob richtig gelesen wurde.
 struct AllDishesView: View {
     let analysis: MenuAnalysis
+    /// `nil` = im Verlauf, dort steht das Foto beim Besuch.
+    let photo: UIImage?
     /// `nil` = im Verlauf, dort gibt es kein neues Foto.
     let onRetake: (() -> Void)?
+
+    @State private var showsPhoto = false
 
     var body: some View {
         ScrollView {
@@ -155,7 +170,15 @@ struct AllDishesView: View {
                         }
                     }
                 }
-                Text(T("result.allergen.ask")).foregroundStyle(Farbe.neben)
+                VStack(alignment: .leading, spacing: 6) {
+                    if !analysis.allergenNote.isEmpty { Text(analysis.allergenNote) }
+                    Text(T("result.allergen.ask"))
+                    if !analysis.tip.isEmpty { Text(analysis.tip) }
+                }
+                .foregroundStyle(Farbe.neben)
+                if photo != nil {
+                    Button(T("result.photo")) { showsPhoto = true }.buttonStyle(.secondary)
+                }
                 if let onRetake {
                     Button(T("result.read.wrong"), action: onRetake).buttonStyle(.secondary)
                 }
@@ -168,6 +191,9 @@ struct AllDishesView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .seitengrund()
+        .sheet(isPresented: $showsPhoto) {
+            if let photo { KartenfotoView(image: photo) }
+        }
         .navigationTitle(T("result.all.title", analysis.dishesRead.count))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)

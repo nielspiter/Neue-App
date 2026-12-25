@@ -97,11 +97,7 @@ private struct TischMitTellern: View {
                     HStack(spacing: 28) {
                         ForEach(dishes.prefix(2)) { visit in
                             Teller(durchmesser: 126) {
-                                Text(visit.plateName)
-                                    .font(.system(size: 15, weight: .semibold))
-                                    .multilineTextAlignment(.center)
-                                    .lineLimit(2)
-                                    .minimumScaleFactor(0.7)
+                                Tellertext(text: visit.plateName, groesse: 15, breite: 84)
                             }
                         }
                     }
@@ -194,15 +190,8 @@ struct PlaceDetailView: View {
             VStack(alignment: .leading, spacing: 0) {
                 Seitentitel(titel: place?.name ?? T("place.unknown"), satz: place?.cuisine.isEmpty == false ? place?.cuisine : nil)
                     .padding(.bottom, 18)
+                if let favourite = place?.favourite { favouritePlate(favourite).padding(.bottom, 18) }
                 VStack(spacing: 10) {
-                    if let favourite = place?.favourite {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(T("place.favourite")).font(.subheadline).foregroundStyle(Farbe.neben)
-                            Text(favourite).font(.title3.weight(.semibold))
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.bottom, 4)
-                    }
                     Speisezeile(name: T("place.stat.visits"), wert: "\(visits.count)")
                     if let fit = MenuInsights.averageFit(visits) {
                         Speisezeile(name: T("place.stat.fit"), wert: MenuInsights.fitWord(fit).lowercasedFirst)
@@ -226,6 +215,20 @@ struct PlaceDetailView: View {
         .toolbar(.visible, for: .navigationBar)
         // Letzter Besuch gelöscht oder umbenannt: Dieses Restaurant gibt es nicht mehr.
         .onChange(of: visits.isEmpty) { _, isEmpty in if isEmpty { dismiss() } }
+    }
+
+    /// Das Gericht, das man hier am häufigsten nimmt, auf seinem Teller.
+    private func favouritePlate(_ dish: String) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Tischtuch(karo: 25)
+                .frame(height: 196)
+                .overlay {
+                    Teller(durchmesser: 164) { Tellertext(text: dish, groesse: 17, breite: 109, zeilen: 4) }
+                }
+                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+            Text(T("place.favourite")).font(.subheadline).foregroundStyle(Farbe.neben)
+        }
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -297,13 +300,14 @@ struct VisitDetailView: View {
             if let dish = analysis.top.first(where: { $0.rank == selectedRank }) {
                 if visit.chosenRank == dish.rank {
                     Label(T("dish.chosen"), systemImage: "checkmark").font(.body.weight(.semibold)).foregroundStyle(Farbe.tinte)
+                    Button(T("result.sentence")) { showWaiter(dish) }.buttonStyle(.primary)
                 } else {
                     Button(T("dish.choose")) { choose(dish) }.buttonStyle(.primary)
+                    Button(T("result.sentence")) { showWaiter(dish) }.buttonStyle(.secondary)
                 }
-                Button(T("dish.waiter")) { showWaiter(dish) }.buttonStyle(.secondary)
             }
             if !analysis.dishesRead.isEmpty {
-                NavigationLink { AllDishesView(analysis: analysis, onRetake: nil) } label: { Zeile(titel: T("result.all", analysis.dishesRead.count)) }
+                NavigationLink { AllDishesView(analysis: analysis, photo: nil, onRetake: nil) } label: { Zeile(titel: T("result.all", analysis.dishesRead.count)) }
                     .buttonStyle(.plain)
             }
         }

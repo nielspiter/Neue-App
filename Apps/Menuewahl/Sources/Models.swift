@@ -69,27 +69,43 @@ struct MenuAnalysis: Codable, Equatable {
     var hasNoFittingDish: Bool { isMenu && documentType != "not_menu" && top.isEmpty && !avoid.isEmpty }
 
     /// Zweite Prüfung auf dem Gerät: Ein Vorschlag, dessen erkannte Bestandteile einer Einschränkung widersprechen
-    /// (z. B. Wurst bei "vegetarisch"), fliegt aus den Top 3 und landet unter "Lieber nicht". Die KI kann sich irren,
-    /// diese Regel nicht. Was nicht auf der Karte steht, kann auch sie nicht sehen: deshalb bleibt "nachfragen".
+    /// (z. B. Wurst bei "vegetarisch") oder dessen Hauptzutat unter „Mag ich nicht“ steht, fliegt aus den Top 3 und
+    /// landet unter "Lieber nicht". Die KI kann sich irren, diese Regel nicht. Was nicht auf der Karte steht, kann
+    /// auch sie nicht sehen: deshalb bleibt "nachfragen".
     func respecting(_ profile: DinerProfile) -> MenuAnalysis {
         let forbidden = Set(profile.restrictions.flatMap(\.forbiddenContents))
-        guard !forbidden.isEmpty else { return self }
+        guard !forbidden.isEmpty || !profile.dislikes.isEmpty else { return self }
         var copy = self
         var kept: [TopDish] = []
+        var removedNames = Set<String>()
         for dish in top {
-            let clash = dish.contains.filter { forbidden.contains($0) }
-            if clash.isEmpty {
+            guard let reason = Self.objection(to: dish, forbidden: forbidden, dislikes: profile.dislikes) else {
                 kept.append(dish)
-            } else if copy.avoid.count < 5 {
-                copy.avoid.insert(AvoidDish(dish: dish.dish, reason: T("avoid.restriction")), at: 0)
+                continue
             }
+            copy.avoid.insert(AvoidDish(dish: dish.dish, reason: reason), at: 0)
+            removedNames.formUnion([dish.dish.lowercased(), dish.originalName.lowercased()])
         }
         copy.top = kept.enumerated().map { index, dish in
             var dish = dish
             dish.rank = index + 1
             return dish
         }
+        // Auch in „Alle Gerichte“ steht ein aussortiertes Gericht nie mehr unter „Passt gut“.
+        copy.dishFits = dishFits.map { item in
+            let clashes = removedNames.contains(item.name.lowercased()) || !Dislikes.found(profile.dislikes, in: [item.name]).isEmpty
+            return clashes ? DishFit(name: item.name, fit: "clash") : item
+        }
         return copy
+    }
+
+    /// Warum ein Vorschlag nicht zu den eigenen Angaben passt; `nil` = kein Einwand.
+    private static func objection(to dish: TopDish, forbidden: Set<String>, dislikes: [String]) -> String? {
+        if dish.contains.contains(where: { forbidden.contains($0) }) { return T("avoid.restriction") }
+        guard !dislikes.isEmpty else { return nil }
+        let reported = dish.mainDislikes.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
+        let found = reported.isEmpty ? Dislikes.found(dislikes, in: [dish.dish, dish.originalName]) : reported
+        return found.isEmpty ? nil : T("avoid.dislike", found.joined(separator: ", "))
     }
 
     /// Aufgeräumt: höchstens drei Vorschläge nach Rang, Werte in sinnvollen Grenzen.
@@ -129,6 +145,57 @@ struct MenuAnalysis: Codable, Equatable {
         copy.allergyQuestion = allergyQuestion.trimmingCharacters(in: .whitespacesAndNewlines)
         copy.allergyQuestionTranslation = allergyQuestionTranslation.trimmingCharacters(in: .whitespacesAndNewlines)
         return copy
+    }
+}
+
+/// Findet „Mag ich nicht“-Einträge im Namen eines Gerichts: „Pilze“ in „Pilzrisotto“ und „Steinpilze“.
+/// Übersetzen kann das iPhone nicht („funghi“); dafür meldet der KI-Dienst die Einträge in `main_dislikes`.
+enum Dislikes {
+    private static let without: Set<String> = ["ohne", "without", "no", "senza", "sans", "sin"]
+
+    static func found(_ dislikes: [String], in names: [String]) -> [String] {
+        let texts = names.map(words)
+        return dislikes.filter { entry in
+            let term = words(entry)
+            guard !term.isEmpty else { return false }
+            return texts.contains { term.count == 1 ? hasWord(term[0], in: $0) : hasPhrase(term, in: $0) }
+        }
+    }
+
+    private static func words(_ text: String) -> [String] {
+        text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+            .components(separatedBy: CharacterSet.alphanumerics.inverted)
+            .filter { !$0.isEmpty }
+    }
+
+    /// Mehrzahl abschneiden, nie unter vier Buchstaben: „pilze“ wird „pilz“.
+    private static func stem(_ word: String) -> String {
+        for ending in ["en", "es", "e", "n", "s"] where word.hasSuffix(ending) && word.count - ending.count >= 4 {
+            return String(word.dropLast(ending.count))
+        }
+        return word
+    }
+
+    private static func hasWord(_ term: String, in text: [String]) -> Bool {
+        let root = stem(term)
+        return text.indices.contains { index in
+            let word = text[index]
+            // Kurze Wörter nur ganz („Ei“ steckt sonst in „Wein“), lange auch in zusammengesetzten.
+            let matches = word == term || (root.count >= 4 && word.hasPrefix(root)) || (term.count >= 5 && word.contains(term))
+            guard matches else { return false }
+            if index > 0, without.contains(text[index - 1]) { return false }
+            // „Olivenöl“ und „olive oil“ sind keine Oliven.
+            let isOil = word.hasSuffix("ol") && !term.hasSuffix("ol")
+            let oilFollows = index + 1 < text.count && ["oil", "ol"].contains(text[index + 1])
+            return !isOil && !oilFollows
+        }
+    }
+
+    private static func hasPhrase(_ term: [String], in text: [String]) -> Bool {
+        guard text.count >= term.count else { return false }
+        return (0...(text.count - term.count)).contains { start in
+            Array(text[start..<(start + term.count)]) == term && !(start > 0 && without.contains(text[start - 1]))
+        }
     }
 }
 
@@ -212,18 +279,21 @@ struct TopDish: Codable, Equatable, Hashable, Identifiable {
     var contains: [String]
     /// Kurzer Name für Knopf und Teller, z. B. „Wolfsbarsch“; leer, solange der Dienst ihn nicht liefert.
     var shortName: String
+    /// Einträge aus „Mag ich nicht“, die hier eine Hauptzutat sind (meldet der KI-Dienst); leer bei älteren Auswertungen.
+    var mainDislikes: [String]
 
     enum CodingKeys: String, CodingKey {
         case rank, dish, price, why, tags, protein, certainty, contains
         case originalName = "original_name", fitScore = "fit_score", kcalLow = "kcal_low", kcalHigh = "kcal_high"
         case orderTips = "order_tips", orderPhrase = "order_phrase", orderPhraseTranslation = "order_phrase_translation"
         case watchOut = "watch_out", certaintyReason = "certainty_reason", shortName = "short_name"
+        case mainDislikes = "main_dislikes"
     }
 
     init(rank: Int, dish: String, originalName: String, price: Double, fitScore: Int, why: String, tags: [String],
          kcalLow: Int, kcalHigh: Int, protein: String, orderTips: [String], orderPhrase: String,
          orderPhraseTranslation: String, watchOut: [String], certainty: String = "medium", certaintyReason: String = "",
-         contains: [String] = [], shortName: String = "") {
+         contains: [String] = [], shortName: String = "", mainDislikes: [String] = []) {
         self.rank = rank
         self.dish = dish
         self.originalName = originalName
@@ -242,6 +312,7 @@ struct TopDish: Codable, Equatable, Hashable, Identifiable {
         self.certaintyReason = certaintyReason
         self.contains = contains
         self.shortName = shortName
+        self.mainDislikes = mainDislikes
     }
 
     init(from decoder: Decoder) throws {
@@ -264,9 +335,10 @@ struct TopDish: Codable, Equatable, Hashable, Identifiable {
         certaintyReason = try c.decodeIfPresent(String.self, forKey: .certaintyReason) ?? ""
         contains = try c.decodeIfPresent([String].self, forKey: .contains) ?? []
         shortName = try c.decodeIfPresent(String.self, forKey: .shortName) ?? ""
+        mainDislikes = try c.decodeIfPresent([String].self, forKey: .mainDislikes) ?? []
     }
 
-    /// Kurzer Name, der auf einen Knopf passt: vom Dienst, sonst der ganze Name, wenn er kurz ist. `nil` = zu lang.
+    /// Kurzer Name, der auf eine Zeile oder einen Teller passt: vom Dienst, sonst der ganze Name, wenn er kurz ist. `nil` = zu lang.
     var buttonName: String? {
         for name in [shortName, dish] {
             let text = name.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -274,6 +346,9 @@ struct TopDish: Codable, Equatable, Hashable, Identifiable {
         }
         return nil
     }
+
+    /// Was auf dem Teller im Ergebnis steht: der Name, wie er auf der Karte gedruckt ist.
+    var printedName: String { showsOriginal ? originalName : dish }
 
     /// Eine Zeile zur Einordnung: „Passt super, eher leicht, viel Eiweiß.“
     var summary: String {

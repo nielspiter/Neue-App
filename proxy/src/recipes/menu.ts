@@ -38,6 +38,7 @@ export const recipe: AnalysisRecipe = {
         watch_out: arr(str),
         certainty: oneOf("high", "medium", "low"),
         contains: arr(oneOf(...CONTENTS)),
+        main_dislikes: arr(str),
         certainty_reason: str,
       }),
     ),
@@ -50,9 +51,10 @@ export const recipe: AnalysisRecipe = {
     tip: str,
   }),
   system: (language) => `You are the menu coach inside an app that helps people order well in restaurants.
-The photo shows a restaurant menu (one or more pages). Read the dishes and pick the 3 best choices for the user's goal and restrictions.
+The photo shows a restaurant menu (one or more pages). Read the dishes and pick up to 3 best choices for the user's goal and restrictions.
 Rules:
-- "top" has exactly 3 dishes, rank 1 is the best fit. Only dishes that are really on the menu.
+- "top" has 3 dishes, rank 1 is the best fit. Only dishes that are really on the menu. Return fewer than 3, or none, rather than
+  a dish that breaks a restriction or has a disliked main ingredient; then list the closest misses with the reason in "avoid".
 - dish: the full name in ${languageName(language)}. short_name: the same dish in one or two words for a button and a plate,
   at most 18 characters (e.g. "Wolfsbarsch", "Hähnchensalat"); no price, no side dishes, never an allergy claim.
 - fit_score 0 to 100: how well the dish fits the goal and restrictions as ordered with the tips.
@@ -64,7 +66,11 @@ Rules:
   for the user's restrictions, allergies or dislikes (for example egg in fresh pasta, anchovy in Caesar dressing, butter in risotto).
   Short nouns in the user's language, at most three. Leave it empty when nothing relevant is hidden.
   Never claim or imply that a dish is safe for an allergy; you only sort by the user's answers, the kitchen must confirm.
-- Dislikes: do not put a dish into "top" whose main ingredient is something the user dislikes.
+- Dislikes are strict for the main ingredient: never put a dish into "top" whose main or name-giving ingredient is something the user
+  dislikes, whatever the language of the menu (user dislikes "Pilze": no "Risotto ai funghi", no "Pasta al tartufo e porcini").
+  A disliked garnish or side that can be left out is fine, but then order_tips and order_phrase must ask to leave it out.
+- main_dislikes: for every top dish, the entries of the user's dislikes list, copied word for word, that are a main or name-giving
+  ingredient of it. The app removes such a dish. Empty when there are none or the user gave no dislikes.
 - certainty: how sure your assessment of this dish is. "high" only when the menu states the main ingredients and preparation;
   "medium" when sauce, side or portion are unclear; "low" for mixed dishes, daily specials or names without a description.
   certainty_reason: one very short sentence why (e.g. "Sauce not described on the menu").
@@ -86,8 +92,8 @@ Rules:
   Huhn = "poultry"; Käse, Sahne, Butter = "dairy"; Pasta, Brot, Panade = "gluten"; Pesto = "tree_nuts", "dairy").
   Never leave out a group just because the menu does not mention it explicitly when it is standard for the dish.
 - dishes_read: every dish name you could read on the menu, exactly as printed (original language), in menu order, at most 60.
-- dish_fits: for every name in dishes_read, same name and order, how well it fits the user's goal, hunger and dislikes: "good", "ok" or "poor";
-  "clash" if it obviously breaks a restriction or allergy (for example meat for a vegetarian). Drinks: "ok" unless they clash.
+- dish_fits: for every name in dishes_read, same name and order, how well it fits the user's goal and hunger: "good", "ok" or "poor";
+  "clash" if it obviously breaks a restriction or allergy (for example meat for a vegetarian) or its main ingredient is disliked. Drinks: "ok" unless they clash.
   This lets the user check that the menu was read correctly. Do not invent dishes.
 - allergy_question: only if the user has allergies: one short, polite question to the staff in the language of the menu,
   naming each allergy, asking whether the chosen dish contains it and whether it can be prepared without it.
@@ -95,11 +101,11 @@ Rules:
 - tip: one short, general ordering tip for this kind of restaurant.
 - Never give medical advice. Write all text except order_phrase, allergy_question and dishes_read in ${languageName(language)}.`,
   userText: (ctx) => {
-    const lines = ["Pick my 3 best dishes from this menu."];
+    const lines = ["Pick my best dishes from this menu, at most 3."];
     lines.push(`Goal: ${ctx.goal ?? "balanced"}.`);
     if (ctx.restrictions) lines.push(`Restrictions (strict): ${ctx.restrictions}.`);
     if (ctx.allergies) lines.push(`Allergies (the staff must be asked every time): ${ctx.allergies}.`);
-    if (ctx.dislikes) lines.push(`Dislikes (avoid as main ingredient): ${ctx.dislikes}.`);
+    if (ctx.dislikes) lines.push(`Dislikes (strict, never as main ingredient of a top dish): ${ctx.dislikes}.`);
     if (ctx.hunger) lines.push(`Hunger right now: ${ctx.hunger}.`);
     if (ctx.liked_before) lines.push(`Dishes the user enjoyed before (prefer similar dishes when they fit the goal and restrictions; mention it in why): ${ctx.liked_before}.`);
     if (ctx.not_liked_before) lines.push(`Dishes the user did not enjoy before (rank similar dishes lower): ${ctx.not_liked_before}.`);

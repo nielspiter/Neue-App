@@ -65,7 +65,6 @@
 "dish.watch" = "Not on the menu, but often in it: %@. Please ask.";
 "dish.choose" = "I'll have this";
 "dish.chosen" = "Chosen";
-"dish.waiter" = "Show at the table";
 
 "protein.low" = "Low protein";
 "protein.medium" = "Some protein";
@@ -147,7 +146,7 @@
 "waiter.allergy.fallback" = "I have an allergy: %@. Does this dish contain it?";
 "profile.section.dislikes" = "I don't like";
 "profile.dislikes.placeholder" = "e.g. coriander, mushrooms, olives";
-"profile.dislikes.footer" = "Separate with commas. Dishes whose main ingredient is listed here move down.";
+"profile.dislikes.footer" = "Separate with commas. I don't suggest dishes where this is recognisably the main ingredient.";
 "restriction.peanuts" = "No peanuts";
 "restriction.egg" = "No egg";
 "restriction.soy" = "No soy";
@@ -157,6 +156,7 @@
 "restriction.lupin" = "No lupin";
 "restriction.sulphites" = "No sulphites";
 "avoid.restriction" = "Doesn't fit your restrictions";
+"avoid.dislike" = "Main ingredient %@: on your “I don't like” list";
 
 /* Alle Gerichte nach Passung */
 "allDishes.top" = "Your top 3";
@@ -231,11 +231,10 @@
 
 "result.bestToday" = "Best fit today";
 "result.alternative" = "Also fits";
-"result.count" = "%d of %d dishes for you";
 "result.all" = "See all %d dishes";
 "result.all.title" = "%d dishes read";
-"result.order" = "Order %@";
-"result.order.plain" = "Order";
+"result.sentence" = "Show the sentence to order";
+"result.sentence.short" = "Show sentence";
 "result.photo" = "Photo of the menu";
 "result.unclear" = "Unclear for all dishes, please ask: %@";
 "result.nofit.title" = "Nothing here matches your settings";

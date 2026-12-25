@@ -166,6 +166,41 @@ struct Teller<Inhalt: View>: View {
     }
 }
 
+/// Schrift auf einem Teller oder im Titel: so klein, dass kein Wort mitten durchbricht („Hähnchensa-lat“).
+struct Tellertext: View {
+    let text: String
+    let groesse: CGFloat
+    let breite: CGFloat
+    var zeilen = 2
+
+    var body: some View {
+        Text(text)
+            .font(.system(size: Self.passend(text, groesse: groesse, breite: breite), weight: .semibold))
+            .multilineTextAlignment(.center)
+            .lineLimit(zeilen)
+            .minimumScaleFactor(0.6)
+    }
+
+    /// Größte Schrift bis `groesse`, bei der das längste Wort in die Breite passt.
+    static func passend(_ text: String, groesse: CGFloat, breite: CGFloat) -> CGFloat {
+        guard groesse > 0, breite > 0 else { return max(groesse, 1) }
+        let schrift = UIFont.systemFont(ofSize: groesse, weight: .semibold)
+        let laengstes = text.components(separatedBy: .whitespacesAndNewlines)
+            .map { ($0 as NSString).size(withAttributes: [.font: schrift]).width }
+            .max() ?? 0
+        return laengstes > breite ? groesse * breite / laengstes * 0.98 : groesse
+    }
+}
+
+/// Kleiner leerer Teller vor einem Gericht, das man nach oben holen kann.
+struct Beiteller: View {
+    var body: some View {
+        Teller(durchmesser: 30) { EmptyView() }
+            .overlay { Circle().strokeBorder(Farbe.ring, lineWidth: 1) }
+            .accessibilityHidden(true)
+    }
+}
+
 /// Gefüllter Kreis mit Haken: „gewählt“.
 struct Haken: View {
     var groesse: CGFloat = 24

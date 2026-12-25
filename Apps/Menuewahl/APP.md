@@ -18,8 +18,11 @@ ausgewogen) oder etwas meiden müssen (vegetarisch, vegan, Allergien), auch im U
 
 ## Eigener Nutzen
 - Hauptseite: Teller nach Hunger wählen (wenig, normal, großer Hunger), dann ein Knopf zur Kamera. Bis zu drei Seiten pro Karte.
-- Ergebnis: das beste Gericht als Überschrift, drei Gerichte mit Preis und Passung in Worten. „Mehr dazu“ zeigt Begründung,
-  Bestell-Tipps, Kalorien als Spanne und wie sicher die Schätzung ist. Dazu „Lieber nicht“ und alle gelesenen Gerichte.
+- Ergebnis: das beste Gericht auf einem großen Teller (Name wie gedruckt, Preis), die übrigen Vorschläge als kurze Zeilen, die man auf
+  den Teller holt. Der Pfeil öffnet Begründung, Bestell-Tipps, Kalorien als Spanne und wie sicher die Schätzung ist. Hauptknopf
+  „Satz zum Bestellen zeigen“. „Lieber nicht“ mit Grund, Foto und alle gelesenen Gerichte liegen unter „Alle Gerichte ansehen“.
+- „Mag ich nicht“ und Allergien prüft das iPhone nach (`MenuAnalysis.respecting`): erkannte Bestandteile (`contains`), vom Dienst
+  gemeldete Hauptzutaten (`main_dislikes`) und der Name des Gerichts.
 - Bestellkarte zum Hinlegen: oben, zur Bedienung gedreht, der Satz in der Sprache der Karte mit der Allergie-Nachfrage, unten die
   Übersetzung. Vorlesen läuft auf dem iPhone. Ergebnis und Verlauf bauen sie auf demselben Weg (`OrderCard`); Allergien, die der
   gespeicherte Satz nicht nennt, stehen zusätzlich in der eigenen Sprache darauf.
@@ -42,6 +45,14 @@ ausgewogen) oder etwas meiden müssen (vegetarisch, vegan, Allergien), auch im U
 - Echtes, freigegebenes Foto einer gedruckten Speisekarte statt der gezeichneten Karte „Trattoria da Lucia“ (`Resources/Samples/menu-1.jpg`,
   im Einstieg und auf der Bezahlseite mit „Beispiel“ gekennzeichnet).
 
+## Fehlende Bilder von Speisen (Stand 25.12.2026)
+Kein lizenziertes Bild passt zu einem Gericht der Beispielkarte, deshalb tragen die Teller Schrift. Nur für „Beispiel“ (Einstieg, Bezahlseite,
+Store), nie im echten Ergebnis: Dort wäre ein Foto eines fremden Tellers erfunden. Alle senkrecht von oben, Tageslicht von links, auf glattem
+weißem Teller mit Rand, Teller freigestellt, ohne Besteck und Schrift, mindestens 1600 × 1600 px, Lizenz für App und Werbung:
+1. `dish-branzino.jpg`: ganzer gegrillter Wolfsbarsch mit Grillstreifen, daneben Zucchini, Paprika und Zitronenspalte, kein Reis, keine Nüsse.
+2. `dish-minestrone.jpg`: Gemüsesuppe im tiefen weißen Teller mit Karotte, Sellerie, Bohnen und kurzen Nudeln, ohne Parmesan.
+3. `dish-pollo.jpg`: Rucolasalat mit gegrillten Hähnchenstreifen, Dressing im Schälchen daneben, ohne Croûtons und Nüsse.
+
 ## Wünsche an den Kern
 - Keine. Benutzt den Haken `paywallPage` (wie Autolupe) für die eigene Bezahlseite.
 
@@ -53,7 +64,7 @@ Gespeichert wird nur auf dem iPhone. Zur Auswertung werden Foto und diese Angabe
 | --- | --- | --- | --- |
 | Je Auswertung | 1 bis 3 Fotos der Speisekarte | Proxy → KI-Dienst (OpenAI) | Gerichte lesen |
 | Je Auswertung | Ziel (`goal`), Einschränkungen (`restrictions`), davon Allergien (`allergies`) | Proxy → KI-Dienst | Vorschläge sortieren, Allergie-Nachfrage formulieren |
-| Je Auswertung, wenn eingetragen | „Mag ich nicht“ (`dislikes`, freier Text, höchstens 10 Einträge) | Proxy → KI-Dienst | Gerichte mit dieser Hauptzutat nach hinten |
+| Je Auswertung, wenn eingetragen | „Mag ich nicht“ (`dislikes`, freier Text, höchstens 10 Einträge) | Proxy → KI-Dienst | Gerichte mit dieser Hauptzutat nicht vorschlagen |
 | Je Auswertung, wenn nicht „normal“ | Hunger (`hunger`) | Proxy → KI-Dienst | Portionsgröße |
 | Je Auswertung, wenn eingetragen | Freie Beschreibung vor dem Foto (`description`) | Proxy → KI-Dienst | Zusatzinfo |
 | Je Auswertung, wenn bewertet | Namen der zuletzt gewählten Gerichte, die geschmeckt oder nicht geschmeckt haben (`liked_before`, `not_liked_before`, je höchstens 6) | Proxy → KI-Dienst | Ähnliches vorschlagen oder meiden |

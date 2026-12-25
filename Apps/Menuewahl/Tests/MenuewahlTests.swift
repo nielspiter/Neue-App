@@ -125,6 +125,55 @@ final class MenuewahlTests: XCTestCase {
         XCTAssertEqual(analysis.respecting(DinerProfile(goal: .balanced, restrictions: [])).top.count, 3)
     }
 
+    /// „Mag ich nicht“ gilt auch auf dem iPhone: vom Dienst gemeldete Hauptzutat, sonst der Name des Gerichts.
+    func testDislikesRemoveDishesOnDevice() throws {
+        var analysis = try demo()
+        analysis.top[0].dish = "Pilzrisotto"
+        analysis.top[0].originalName = "Risotto ai funghi"
+        analysis.top[1].mainDislikes = ["Pilze"]
+        analysis.dishFits = [DishFit(name: "Risotto ai funghi", fit: "good"), DishFit(name: "Steinpilze", fit: "good"),
+                             DishFit(name: analysis.top[2].originalName, fit: "good")]
+        let keeps = analysis.top[2].dish
+        let filtered = analysis.respecting(DinerProfile(goal: .balanced, restrictions: [], dislikes: ["Pilze"]))
+        XCTAssertEqual(filtered.top.map(\.dish), [keeps])
+        XCTAssertEqual(filtered.top.map(\.rank), [1])
+        XCTAssertTrue(filtered.avoid.contains { $0.dish == "Pilzrisotto" && $0.reason == T("avoid.dislike", "Pilze") })
+        XCTAssertEqual(filtered.dishFits.map(\.fit), ["clash", "clash", "good"], "auch unter „Alle Gerichte“ nicht mehr als passend")
+        XCTAssertEqual(analysis.respecting(DinerProfile(goal: .balanced, restrictions: [])).top.count, 3)
+    }
+
+    func testDislikeWordsMatchWithoutFalseAlarm() {
+        XCTAssertEqual(Dislikes.found(["Pilze", "Oliven"], in: ["Pasta mit Pilzen"]), ["Pilze"])
+        XCTAssertEqual(Dislikes.found(["Käse"], in: ["Käsespätzle"]), ["Käse"])
+        XCTAssertEqual(Dislikes.found(["blue cheese"], in: ["Burger with Blue Cheese"]), ["blue cheese"])
+        XCTAssertTrue(Dislikes.found(["Ei"], in: ["Kalbsbraten in Weinsoße"]).isEmpty)
+        XCTAssertTrue(Dislikes.found(["Oliven"], in: ["Lachs in Olivenöl", "Fish in olive oil"]).isEmpty)
+        XCTAssertTrue(Dislikes.found(["Pilze"], in: ["Schnitzel ohne Pilze"]).isEmpty)
+        XCTAssertTrue(Dislikes.found([], in: ["Pilzrisotto"]).isEmpty)
+    }
+
+    /// Das Beispiel widerspricht der Beispielperson nicht: Sie mag keine Pilze und meidet Nüsse.
+    @MainActor
+    func testExampleRespectsExamplePerson() throws {
+        for name in ["DemoMenu", "DemoMenu-en"] {
+            let url = try XCTUnwrap(Bundle.main.url(forResource: name, withExtension: "json"))
+            let analysis = try JSONDecoder().decode(MenuAnalysis.self, from: Data(contentsOf: url)).cleaned
+            XCTAssertEqual(analysis.respecting(ScreenshotSupport.person).top.count, 3, name)
+            XCTAssertFalse(analysis.top.contains { $0.originalName == "Risotto ai funghi" }, name)
+            XCTAssertEqual(analysis.avoid.first?.dish, "Risotto ai funghi", name)
+            XCTAssertEqual(analysis.dishFits.first { $0.name == "Risotto ai funghi" }?.fit, "clash", name)
+        }
+    }
+
+    /// Kein Wort bricht auf dem Teller mitten durch.
+    func testPlateTextShrinksToLongestWord() {
+        XCTAssertEqual(Tellertext.passend("Fisch", groesse: 15, breite: 84), 15)
+        let size = Tellertext.passend("Hähnchensalat", groesse: 15, breite: 84)
+        XCTAssertLessThan(size, 15)
+        let width = ("Hähnchensalat" as NSString).size(withAttributes: [.font: UIFont.systemFont(ofSize: size, weight: .semibold)]).width
+        XCTAssertLessThanOrEqual(width, 84.5)
+    }
+
     func testNotAMenuDocumentIsNotUsable() throws {
         var analysis = try demo()
         analysis.documentType = "not_menu"

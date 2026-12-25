@@ -103,12 +103,12 @@
   ],
   "avoid": [
     {
-      "dish": "Lasagne al forno",
-      "reason": "Viel Käse, Sahnesoße und Pasta: schwer und sehr kalorienreich."
+      "dish": "Risotto ai funghi",
+      "reason": "Pilze sind hier die Hauptzutat."
     },
     {
-      "dish": "Spaghetti Carbonara",
-      "reason": "Speck, Ei und Käse ergeben viel Fett in einer großen Portion."
+      "dish": "Lasagne al forno",
+      "reason": "Viel Käse, Sahnesoße und Pasta: schwer und sehr kalorienreich."
     },
     {
       "dish": "Fritto misto",
@@ -161,7 +161,7 @@
     },
     {
       "name": "Risotto ai funghi",
-      "fit": "ok"
+      "fit": "clash"
     },
     {
       "name": "Branzino alla griglia",

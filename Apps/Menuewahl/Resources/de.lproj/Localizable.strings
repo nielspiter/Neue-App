@@ -65,7 +65,6 @@
 "dish.watch" = "Steht nicht auf der Karte, ist aber oft drin: %@. Bitte nachfragen.";
 "dish.choose" = "Das nehme ich";
 "dish.chosen" = "Gewählt";
-"dish.waiter" = "Am Tisch zeigen";
 
 "protein.low" = "Wenig Eiweiß";
 "protein.medium" = "Etwas Eiweiß";
@@ -147,7 +146,7 @@
 "waiter.allergy.fallback" = "Ich habe eine Allergie: %@. Ist das in diesem Gericht enthalten?";
 "profile.section.dislikes" = "Mag ich nicht";
 "profile.dislikes.placeholder" = "z. B. Koriander, Pilze, Oliven";
-"profile.dislikes.footer" = "Mit Komma trennen. Gerichte, deren Hauptzutat hier steht, rücken nach hinten.";
+"profile.dislikes.footer" = "Mit Komma trennen. Gerichte, bei denen das erkennbar die Hauptzutat ist, schlage ich nicht vor.";
 "restriction.peanuts" = "Keine Erdnüsse";
 "restriction.egg" = "Kein Ei";
 "restriction.soy" = "Kein Soja";
@@ -157,6 +156,7 @@
 "restriction.lupin" = "Keine Lupine";
 "restriction.sulphites" = "Keine Sulfite";
 "avoid.restriction" = "Passt nicht zu deinen Einschränkungen";
+"avoid.dislike" = "Hauptzutat %@: steht bei dir unter „Mag ich nicht“";
 
 /* Alle Gerichte nach Passung */
 "allDishes.top" = "Deine Top 3";
@@ -231,11 +231,10 @@
 
 "result.bestToday" = "Am besten passt heute";
 "result.alternative" = "Passt auch";
-"result.count" = "%d von %d Gerichten für dich";
 "result.all" = "Alle %d Gerichte ansehen";
 "result.all.title" = "%d Gerichte gelesen";
-"result.order" = "%@ bestellen";
-"result.order.plain" = "Bestellen";
+"result.sentence" = "Satz zum Bestellen zeigen";
+"result.sentence.short" = "Satz zeigen";
 "result.photo" = "Foto der Karte";
 "result.unclear" = "%@ bei allen unklar, bitte fragen";
 "result.nofit.title" = "Hier passt nichts zu deinen Angaben";

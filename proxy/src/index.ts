@@ -68,6 +68,9 @@ interface AnalyzeBody {
 const MAX_IMAGE_BASE64 = 3_000_000; // ca. 2,2 MB JPEG
 const MAX_IMAGES = 4;
 const MAX_CONTEXT_VALUE = 300;
+/** Alles, was jemand meidet: Abgeschnitten fiele still eine Allergie weg, deshalb mehr Platz. */
+const MAX_AVOID_VALUE = 700;
+const AVOID_KEYS = new Set(["restrictions", "allergies", "dislikes"]);
 // Zusammenfassung des letzten Ergebnisses für eine Rückfrage ohne Foto darf länger sein.
 const MAX_PREVIOUS_RESULT = 2000;
 
@@ -193,7 +196,7 @@ export function cleanContext(raw: unknown): Record<string, string> {
   for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
     if (!/^[a-z_]{1,40}$/.test(key)) continue;
     if (typeof value !== "string" && typeof value !== "number") continue;
-    out[key] = String(value).replace(/[\u0000-\u001f]/g, " ").slice(0, key === "previous_result" ? MAX_PREVIOUS_RESULT : MAX_CONTEXT_VALUE);
+    out[key] = String(value).replace(/[\u0000-\u001f]/g, " ").slice(0, key === "previous_result" ? MAX_PREVIOUS_RESULT : AVOID_KEYS.has(key) ? MAX_AVOID_VALUE : MAX_CONTEXT_VALUE);
   }
   return out;
 }

@@ -2,8 +2,9 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Ergebnis: oben das beste Gericht, darunter auf dem Tisch das Foto der Karte und davor die weiße Karte mit
-/// drei Gerichten. Ein Knopf bestellt: Er merkt die Wahl und öffnet die Bestellkarte.
+/// Ergebnis: das beste Gericht auf einem großen Teller, die übrigen Vorschläge als kurze Zeilen darunter.
+/// Tippt man eine an, kommt sie auf den Teller. Ein Knopf zeigt den Satz: Er merkt die Wahl und öffnet die Bestellkarte.
+/// „Lieber nicht“, das Foto und die ganze Karte liegen eine Seite tiefer.
 struct MenuResultView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.accessibilityReduceMotion) private var wenigBewegung
@@ -17,7 +18,8 @@ struct MenuResultView: View {
     /// Schließen; `true`, wenn ein Gericht gewählt wurde.
     let onDone: (Bool) -> Void
 
-    @Environment(\.colorScheme) private var schema
+    @Environment(\.dynamicTypeSize) private var schriftgrad
+    @ScaledMetric(relativeTo: .title) private var titelGroesse: CGFloat = 30
 
     private enum Ziel: Hashable { case alleGerichte }
 
@@ -31,10 +33,12 @@ struct MenuResultView: View {
     @State private var restaurantName = ""
     @State private var appeared = false
     @State private var straightPhoto: UIImage?
-    @State private var showsPhoto = false
+    @State private var showsMore = false
     @State private var profile = DinerProfile(answers: OnboardingStore.load())
 
     private var photo: UIImage { straightPhoto ?? image }
+    private var isLarge: Bool { schriftgrad.isAccessibilitySize }
+    private var rand: CGFloat { isLarge ? 20 : 24 }
     private var selected: TopDish? { analysis.top.first { $0.rank == selectedRank } ?? analysis.top.first }
 
     var body: some View {
@@ -45,7 +49,7 @@ struct MenuResultView: View {
             .seitengrund()
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: Ziel.self) { _ in
-                AllDishesView(analysis: analysis, onRetake: onRetake)
+                AllDishesView(analysis: analysis, photo: photo, onRetake: onRetake)
             }
         }
         .tint(Farbe.tinte)
@@ -60,7 +64,6 @@ struct MenuResultView: View {
         .fullScreenCover(item: $orderCard) { card in
             WaiterCardView(card: card) { orderCard = nil }
         }
-        .sheet(isPresented: $showsPhoto) { KartenfotoView(image: photo) }
         .restaurantUmbenennen($renaming, name: $nameDraft, onSave: rename)
     }
 
@@ -70,7 +73,11 @@ struct MenuResultView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 header
-                table
+                if let selected {
+                    table(selected)
+                    reason(selected)
+                }
+                rows
                 notes
             }
         }
@@ -81,109 +88,143 @@ struct MenuResultView: View {
     }
 
     private var header: some View {
-        HStack(alignment: .top, spacing: 12) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(T(selectedRank == 1 ? "result.bestToday" : "result.alternative")).font(.body).foregroundStyle(Farbe.neben)
-                Text(selected?.dish ?? "")
-                    .schrift(30, .semibold, .title)
-                    .foregroundStyle(Farbe.tinte)
-                    .lineLimit(3)
-                    .minimumScaleFactor(0.6)
-                    .accessibilityAddTraits(.isHeader)
-            }
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            SchliessenKnopf { onDone(visit?.chosenRank != nil) }
-        }
-        .padding(.horizontal, 24)
-        .padding(.top, 8)
-        .padding(.bottom, 18)
-    }
-
-    /// Foto auf dem Tuch, davor die weiße Karte.
-    private var table: some View {
-        card
-            .padding(.horizontal, 22)
-            .padding(.vertical, 20)
-            .tischkarte()
-            .offset(y: appeared || wenigBewegung ? 0 : 260)
-            .opacity(appeared ? 1 : 0)
-            .padding(.horizontal, 20)
-            .padding(.top, 54)
-            .padding(.bottom, 18)
-            .background(alignment: .topTrailing) {
-                Button { showsPhoto = true } label: {
-                    Image(uiImage: photo)
-                        .resizable()
-                        .scaledToFill()
-                        .frame(width: 214, height: 334, alignment: .top)
-                        // Dunkel blendet weißes Papier hinter der dunklen Karte.
-                        .overlay { Color.black.opacity(schema == .dark ? 0.4 : 0) }
-                        .clipShape(RoundedRectangle(cornerRadius: 3, style: .continuous))
-                        .contentShape(Rectangle())
-                        .background { RoundedRectangle(cornerRadius: 3).fill(.white).shadow(color: Farbe.schatten.opacity(0.28), radius: 13, y: 9) }
-                        .rotationEffect(.degrees(4))
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .top, spacing: 12) {
+                VStack(alignment: .leading, spacing: 4) {
+                    if !isLarge {
+                        Text(T(selectedRank == 1 ? "result.bestToday" : "result.alternative")).font(.body).foregroundStyle(Farbe.neben)
+                    }
+                    title(selected?.dish ?? "")
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel(T("result.photo"))
-                .padding(.top, 14)
-                // So liegt die Preisspalte ganz unter der Karte.
-                .padding(.trailing, 18)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                SchliessenKnopf { onDone(visit?.chosenRank != nil) }
             }
-            .background { Tischtuch() }
-            .clipped()
+            // Allergien stehen über allen Gerichten.
+            if !profile.allergies.isEmpty {
+                Warnzeile(text: T("result.unclear", Restriction.list(profile.allergies)))
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            }
+        }
+        .padding(.horizontal, rand)
+        .padding(.top, 8)
+        .padding(.bottom, 16)
     }
 
-    private var card: some View {
+    /// Titel neben dem Schließen-Knopf; bei größter Schrift so klein, dass kein Wort bricht und der Teller im Bild bleibt.
+    private func title(_ text: String) -> some View {
+        let breite = UIScreen.main.bounds.width - 2 * rand - 56
+        let groesse = Tellertext.passend(text, groesse: min(titelGroesse, 44) * (text.count > 48 ? 0.8 : 1), breite: breite)
+        return Text(text)
+            .font(.system(size: groesse, weight: .semibold))
+            .tracking(-0.012 * groesse)
+            .foregroundStyle(Farbe.tinte)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    /// Ein Teller mit dem Namen, wie er auf der Karte steht, und dem Preis.
+    private func table(_ dish: TopDish) -> some View {
+        let durchmesser: CGFloat = isLarge ? 232 : 248
+        return Tischtuch()
+            .frame(height: durchmesser + 44)
+            .overlay {
+                ZStack {
+                    Besteck(durchmesser: durchmesser)
+                    Teller(durchmesser: durchmesser) { plateText(dish, breite: durchmesser * 0.66) }
+                }
+                .offset(y: appeared || wenigBewegung ? 0 : 24)
+                .opacity(appeared ? 1 : 0)
+            }
+            .clipped()
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel([dish.printedName, MenuInsights.priceText(dish.price, currency: analysis.currency)]
+                .compactMap { $0 }.joined(separator: ", "))
+    }
+
+    private func plateText(_ dish: TopDish, breite: CGFloat) -> some View {
+        VStack(spacing: 6) {
+            Tellertext(text: dish.printedName, groesse: isLarge ? 28 : 24, breite: breite, zeilen: 4)
+            if let price = MenuInsights.priceText(dish.price, currency: analysis.currency) {
+                Text(price).font(.system(size: isLarge ? 28 : 17, weight: .medium)).monospacedDigit()
+            }
+        }
+        .frame(maxHeight: breite)
+    }
+
+    /// Warum: eine Zeile, der Rest einen Tipp tiefer. Was oft drin ist, aber nicht auf der Karte steht, bleibt sichtbar.
+    private func reason(_ dish: TopDish) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Button { withAnimation(.easeInOut(duration: 0.2)) { showsMore.toggle() } } label: {
+                HStack(spacing: 12) {
+                    Text(dish.summary).font(.body).foregroundStyle(Farbe.tinte)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                    Pfeil(symbol: showsMore ? "chevron.up" : "chevron.down")
+                }
+                .frame(minHeight: 48)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(T(showsMore ? "dish.less" : "dish.more"))
+            if showsMore { GerichtDetails(dish: dish, tippsAb: 1) }
+            if !dish.watchOut.isEmpty {
+                Warnzeile(text: T("dish.watch", dish.watchOut.joined(separator: ", "))).padding(.bottom, 12)
+            }
+        }
+        .padding(.horizontal, rand)
+        .padding(.top, 8)
+    }
+
+    private var rows: some View {
         VStack(alignment: .leading, spacing: 0) {
+            ForEach(analysis.top.filter { $0.rank != selected?.rank }) { dish in
+                Haarlinie()
+                otherDish(dish)
+            }
+            Haarlinie()
+            Button { path.append(.alleGerichte) } label: { Zeile(titel: T("result.all", max(analysis.dishesRead.count, analysis.top.count))) }
+            Haarlinie()
             Button {
                 nameDraft = restaurantName
                 renaming = true
             } label: {
-                HStack(spacing: 8) {
-                    Text(restaurantName.isEmpty ? T("place.unknown") : restaurantName)
-                        .font(.title2.weight(.semibold))
-                        .multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Image(systemName: "pencil").font(.subheadline).foregroundStyle(Farbe.neben)
-                }
-                .foregroundStyle(Farbe.tinte)
-                .frame(minHeight: 32)
-                .contentShape(Rectangle())
+                Zeile(titel: restaurantName.isEmpty ? T("place.unknown") : restaurantName, wert: T("table.edit"), wertIstAktion: true, pfeil: false)
             }
-            .buttonStyle(.plain)
             .accessibilityHint(T("result.rename.title"))
-            Text(subtitle).font(.subheadline).foregroundStyle(Farbe.neben).padding(.bottom, 8)
-            GerichteListe(analysis: analysis, allergies: profile.allergies, selectedRank: $selectedRank)
-            if !analysis.avoid.isEmpty {
-                Haarlinie().padding(.vertical, 10)
-                Text(T("result.avoid")).font(.body.weight(.semibold)).foregroundStyle(Farbe.tinte)
-                Text(analysis.avoid.map(\.dish).joined(separator: ", ")).font(.body).foregroundStyle(Farbe.neben)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            Haarlinie().padding(.top, 12)
-            Button { path.append(.alleGerichte) } label: { Zeile(titel: T("result.all", max(analysis.dishesRead.count, analysis.top.count))) }
-                .buttonStyle(.plain)
         }
+        .buttonStyle(.plain)
+        .padding(.horizontal, rand)
     }
 
-    private var subtitle: String {
-        let count = T("result.count", analysis.top.count, max(analysis.dishesRead.count, analysis.top.count))
-        return analysis.restaurant.cuisine.isEmpty ? count : analysis.restaurant.cuisine + ", " + count
+    private func otherDish(_ dish: TopDish) -> some View {
+        Button {
+            Haptics.tick()
+            withAnimation(.easeInOut(duration: 0.25)) {
+                selectedRank = dish.rank
+                showsMore = false
+            }
+        } label: {
+            HStack(spacing: 12) {
+                if !isLarge { Beiteller() }
+                Speisezeile(name: dish.buttonName ?? dish.dish, wert: MenuInsights.priceText(dish.price, currency: analysis.currency))
+            }
+            .padding(.vertical, 8)
+            .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
+            .contentShape(Rectangle())
+        }
     }
 
     private var notes: some View {
         VStack(alignment: .leading, spacing: 10) {
-            if !analysis.allergenNote.isEmpty { Text(analysis.allergenNote) }
             Text(T("result.allergen.ask"))
-            if !analysis.tip.isEmpty { Text(analysis.tip) }
             Text(T("result.estimate"))
             if isDemo { DemoPill() }
         }
         .font(.subheadline)
         .foregroundStyle(Farbe.neben)
         .fixedSize(horizontal: false, vertical: true)
-        .padding(.horizontal, 24)
+        .padding(.horizontal, rand)
         .padding(.vertical, 20)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -192,18 +233,18 @@ struct MenuResultView: View {
         Button {
             if let selected { order(selected) }
         } label: {
-            Text(selected?.buttonName.map { T("result.order", $0) } ?? T("result.order.plain"))
-                .lineLimit(2)
+            Text(T(isLarge ? "result.sentence.short" : "result.sentence"))
+                .lineLimit(isLarge ? 1 : 2)
                 .minimumScaleFactor(0.5)
                 .multilineTextAlignment(.center)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 4)
         }
         .buttonStyle(.primary)
+        .accessibilityLabel(T("result.sentence"))
         .accessibilityIdentifier("result.order")
-        .padding(.horizontal, 24)
+        .padding(.horizontal, rand)
         .padding(.vertical, 12)
         .background(Farbe.grund.ignoresSafeArea(edges: .bottom))
+        .overlay(alignment: .top) { Haarlinie() }
     }
 
     // MARK: Nichts Brauchbares

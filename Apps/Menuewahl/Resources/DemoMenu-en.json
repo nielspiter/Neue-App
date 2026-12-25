@@ -103,12 +103,12 @@
   ],
   "avoid": [
     {
-      "dish": "Lasagne al forno",
-      "reason": "Lots of cheese, creamy sauce and pasta: heavy and very high in calories."
+      "dish": "Risotto ai funghi",
+      "reason": "Mushrooms are the main ingredient here."
     },
     {
-      "dish": "Spaghetti Carbonara",
-      "reason": "Bacon, egg and cheese add up to a lot of fat in a large portion."
+      "dish": "Lasagne al forno",
+      "reason": "Lots of cheese, creamy sauce and pasta: heavy and very high in calories."
     },
     {
       "dish": "Fritto misto",
@@ -161,7 +161,7 @@
     },
     {
       "name": "Risotto ai funghi",
-      "fit": "ok"
+      "fit": "clash"
     },
     {
       "name": "Branzino alla griglia",

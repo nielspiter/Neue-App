@@ -76,9 +76,8 @@ struct MenuPaywall: View {
             VStack(alignment: .leading, spacing: 0) {
                 header
                 if isLarge {
-                    // Größte Schrift: Preise und Knopf zuerst, das Bild darunter.
+                    // Größte Schrift: Preise zuerst, das Bild darunter; der Knopf steht fest unten.
                     texts(plans)
-                    texts(buyButton)
                     texts(finePrint)
                     texts(freeText)
                     example
@@ -93,6 +92,15 @@ struct MenuPaywall: View {
             }
         }
         .scrollBounceBehavior(.basedOnSize)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if isLarge, selected != nil {
+                buyButton
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 10)
+                    .background(Farbe.grund.ignoresSafeArea(edges: .bottom))
+                    .overlay(alignment: .top) { Haarlinie() }
+            }
+        }
         .seitengrund()
         .task {
             await core.purchases.loadProducts()

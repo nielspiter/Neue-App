@@ -3,6 +3,8 @@
 **Idee:** Die App liegt im Restaurant auf dem Tisch. Teller sind deine Wahl (Hunger, gewählte Gerichte), die weiße Karte ist das,
 was die App für dich schreibt. Aus dem Foto der Speisekarte wird ein Satz, den die Bedienung lesen kann.
 
+**Ergebnis:** EIN Teller mit dem besten Gericht, die übrigen als kurze Zeilen; „Lieber nicht“ nur unter „Alle Gerichte“.
+
 **Ablauf:** Teller wählen, Karte fotografieren, Gericht bestellen, iPhone hinlegen.
 
 **Farbe:** Zitronengelb `#FFDC14` nur im karierten Tischtuch. Schrift und Knöpfe Schwarz `#14151A`, dunkel Weiß. Seitengrund Weiß,
