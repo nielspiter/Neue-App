@@ -1,32 +1,69 @@
 {
- "gericht-curry": ["chickpea curry top view", "curry bowl from above"],
- "gericht-bowl": ["buddha bowl top view", "vegetable bowl flat lay"],
- "gericht-linsen": ["lentil soup bowl top view"],
- "gericht-pasta": ["pasta tomato plate top view", "spaghetti plate from above"],
- "gericht-salat": ["salad plate top view", "salad egg bowl overhead"],
- "gericht-lachs": ["salmon vegetables plate top view", "grilled fish plate lemon"],
- "gericht-huhn": ["chicken vegetables plate top view", "grilled chicken plate"],
- "gericht-porridge": ["oatmeal berries bowl top view", "yogurt granola bowl top view"],
- "gericht-toast": ["avocado egg toast top view", "breakfast toast plate"],
- "gericht-pfanne": ["vegetable stir fry pan top view", "shakshuka pan", "roasted vegetables tray"],
- "gericht-risotto": ["risotto plate", "rice dish plate top view"],
- "schrank-voll": ["messy closet clothes", "wardrobe clothes hanging full", "cluttered shelf"],
- "schrank-ordentlich": ["tidy closet organized", "wardrobe minimal clothes rack"],
- "kleid-sneaker": ["white sneakers pair", "white leather sneakers isolated"],
- "kleid-shirt": ["striped shirt flat lay", "folded shirt flat lay", "white t-shirt flat lay"],
- "kleid-jeans": ["jeans flat lay", "blue jeans folded"],
- "kleid-pullover": ["knit sweater flat lay", "wool sweater"],
- "rasen-klee": ["white clover lawn", "clover grass closeup"],
- "rasen": ["green lawn grass closeup", "bare patch lawn"],
- "pflanze-krank": ["houseplant yellow leaves", "wilted plant pot"],
- "pflanze-monstera": ["monstera plant room", "houseplant window"],
- "pflanze-zitrone": ["lemon tree fruit", "potted lemon tree"],
- "pflanze-lupine": ["lupine flower"],
- "forelle": ["brown trout whole fish", "rainbow trout side view", "trout fishing catch"],
- "gewaesser": ["mountain river", "calm lake shore reeds", "small lake morning"],
- "marienkaefer": ["ladybug leaf macro"],
- "katze": ["cat closeup portrait"],
- "bau-wand": ["brick wall construction interior", "drywall installation interior", "bathroom tiles renovation"],
- "luftbild": ["aerial view forest field", "aerial forest edge farmland"],
- "auto-schaden": ["car dent door", "car scratch paint closeup", "car rust wheel arch"]
+ "pfanne": [
+  "vegetable stir fry dish",
+  "shakshuka",
+  "roasted vegetables dish"
+ ],
+ "halloumi": [
+  "halloumi salad",
+  "grilled halloumi"
+ ],
+ "linsensuppe": [
+  "lentil soup bowl"
+ ],
+ "lachs": [
+  "salmon dish plate vegetables",
+  "grilled fish plate lemon"
+ ],
+ "risotto": [
+  "risotto plate"
+ ],
+ "omelett": [
+  "omelette plate",
+  "frittata"
+ ],
+ "schrank": [
+  "wardrobe clothes hanging",
+  "closet clothes shelf"
+ ],
+ "sneaker": [
+  "white sneakers shoes"
+ ],
+ "pflanze-krank": [
+  "chlorosis leaves plant",
+  "houseplant yellow leaves",
+  "wilted potted plant"
+ ],
+ "gewaesser": [
+  "mountain river stones",
+  "lake shore reeds morning",
+  "carp pond"
+ ],
+ "forelle": [
+  "brown trout salmo trutta",
+  "rainbow trout fish"
+ ],
+ "marienkaefer": [
+  "ladybird coccinella leaf macro"
+ ],
+ "katze": [
+  "cat portrait face"
+ ],
+ "hund": [
+  "dog portrait sitting",
+  "dog paw closeup"
+ ],
+ "bau": [
+  "tiled bathroom wall",
+  "bathroom renovation",
+  "drywall construction interior"
+ ],
+ "delle": [
+  "car door dent",
+  "car scratch paint"
+ ],
+ "rasen-schatten": [
+  "lawn shade fence garden",
+  "moss lawn"
+ ]
 }
