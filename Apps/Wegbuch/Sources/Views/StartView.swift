@@ -58,7 +58,7 @@ struct WelcomeView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             .wegMargin()
-            band.padding(.top, 136)
+            band.padding(.top, 150)
         } foot: {
             VStack(spacing: 12) {
                 Button(T("setup.create"), action: onDone)
@@ -81,15 +81,15 @@ struct WelcomeView: View {
     }
 
     private var band: some View {
-        let width: CGFloat = 176
+        let width: CGFloat = 244
         return HStack(spacing: 3) {
             RoadBlock(kind: .booked(.business)).padding(.leading, -14)
             RoadBlock(kind: .hole)
-                .overlay { piece.offset(y: closed ? 0 : -124) }
+                .overlay { piece.offset(y: closed ? 0 : -146) }
                 .frame(width: width)
             RoadBlock(kind: .booked(.business)).padding(.trailing, -14)
         }
-        .frame(height: 104)
+        .frame(height: 150)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("13\u{00A0}" + T("unit.km") + ", " + T("demo.home") + " → " + T("demo.office"))
     }
@@ -99,14 +99,14 @@ struct WelcomeView: View {
             .overlay(alignment: .leading) {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(verbatim: "13\u{00A0}" + T("unit.km"))
-                        .font(.custom("SofiaSans-Regular", fixedSize: 38))
+                        .font(.custom("SofiaSans-Regular", fixedSize: 60))
                     Text(verbatim: T("demo.home") + " →\u{00A0}" + T("demo.office"))
-                        .font(.custom("SofiaSans-SemiBold", fixedSize: 15))
+                        .font(.custom("SofiaSans-SemiBold", fixedSize: 18))
                 }
                 .foregroundStyle(W.onLight)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
-                .padding(.horizontal, 14)
+                .padding(.horizontal, 18)
             }
     }
 

@@ -144,6 +144,8 @@
 "classify.swipeHint" = "Oppure scorri: a destra lavoro, a sinistra privato.";
 "classify.field.odo" = "Contachilometri";
 "more.group.remind" = "Promemoria";
+"more.group.trips" = "Veicolo e luoghi";
+"more.group.book" = "Registro e app";
 "more.hours.value" = "dalle %ld alle %ld";
 "more.language" = "Lingua";
 "gap.hint" = "Apre un viaggio manuale con queste letture.";

@@ -339,7 +339,7 @@ private struct PlusHeight: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .presentationDetents(typeSize >= .xxLarge ? [.large] : [.height(640), .large])
+            .presentationDetents(typeSize >= .xxLarge ? [.large] : [.height(612), .large])
             .presentationCornerRadius(32)
             .presentationDragIndicator(.visible)
     }

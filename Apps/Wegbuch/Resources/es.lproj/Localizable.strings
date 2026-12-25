@@ -144,6 +144,8 @@
 "classify.swipeHint" = "O desliza: a la derecha trabajo, a la izquierda personal.";
 "classify.field.odo" = "Kilometraje";
 "more.group.remind" = "Recordatorios";
+"more.group.trips" = "Vehículo y lugares";
+"more.group.book" = "Libro y app";
 "more.hours.value" = "de %ld a %ld h";
 "more.language" = "Idioma";
 "gap.hint" = "Abre un viaje manual con estas lecturas.";

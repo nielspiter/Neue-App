@@ -264,10 +264,10 @@ struct TripsView: View {
         }
     }
 
-    /// Reisezweck, sonst die Fahrtart; gelöschte Fahrten als „gelöscht“.
+    /// Reisezweck, sonst die Fahrtart; offen als Frage wie im Eingang („Geschäftlich?“), gelöschte Fahrten als „gelöscht“.
     private func what(_ trip: Trip) -> String {
         if trip.deleted { return T("trip.deleted") }
-        guard let purpose = trip.purpose else { return T("trip.open") }
+        guard let purpose = trip.purpose else { return T("inbox.ask", T(store.suggestion(for: trip).purpose.titleKey)) }
         let reason: String = trip.reason.trimmed
         return purpose == .business && !reason.isEmpty ? reason : T(purpose.titleKey)
     }

@@ -13,7 +13,9 @@ enum DueText {
     static func line(_ open: [Trip], now: Date = WegClock.now) -> String? {
         let due = Rules.nextDue(open)
         guard let first = due.first else { return nil }
-        let which: String = TN("due.trips", due.count, first.end.dayMonthShort)
+        let trips: String = TN("due.trips", due.count, first.end.dayMonthShort)
+        // Zahl und Wort bleiben zusammen („2 Fahrten“).
+        let which: String = trips.range(of: " ").map { trips.replacingCharacters(in: $0, with: "\u{00A0}") } ?? trips
         switch Rules.daysLeft(first, now: now) {
         case ..<0: return T("due.line.over", which)
         case 0: return T("due.line.today", which)
@@ -156,21 +158,25 @@ struct WegChip: View {
     var selected = false
     /// Nimmt die ganze Breite ihres Platzes ein.
     var fills = false
+    /// Fahrtart: gewählt trägt der Knopf die Farbe, in der die Fahrt danach im Buch steht.
+    var purpose: Purpose? = nil
     let action: () -> Void
+
+    private var booked: RoadKind? { selected ? purpose.map { RoadKind.booked($0) } : nil }
 
     var body: some View {
         let shape = Capsule(style: .continuous)
         Button(action: action) {
             Text(title)
                 .font(.custom("SofiaSans-SemiBold", size: 16, relativeTo: .callout))
-                .foregroundStyle(selected ? W.acText : W.fg)
+                .foregroundStyle(booked?.ink ?? (selected ? W.acText : W.fg))
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, fills ? 8 : 15)
                 .padding(.vertical, 6)
                 .frame(maxWidth: fills ? .infinity : nil, minHeight: 44)
-                .background(selected ? W.acTint : W.soft, in: shape)
-                .overlay { if selected { shape.strokeBorder(W.ac, lineWidth: 2) } }
+                .background(booked?.fill ?? (selected ? W.acTint : W.soft), in: shape)
+                .overlay { if selected, booked == nil { shape.strokeBorder(W.ac, lineWidth: 2) } }
                 .contentShape(shape)
         }
         .buttonStyle(.plain)
@@ -239,7 +245,7 @@ struct PurposePicker: View {
 
     private func chips(fills: Bool) -> some View {
         ForEach(Purpose.allCases) { purpose in
-            WegChip(title: T(purpose.titleKey), selected: purpose == selected, fills: fills) { onPick(purpose) }
+            WegChip(title: T(purpose.titleKey), selected: purpose == selected, fills: fills, purpose: purpose) { onPick(purpose) }
         }
     }
 }

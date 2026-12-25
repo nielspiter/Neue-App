@@ -121,6 +121,7 @@ struct InboxView: View {
                                 .foregroundStyle(state.isPressing ? W.fg : W.mute)
                                 .multilineTextAlignment(.leading)
                                 .fixedSize(horizontal: false, vertical: true)
+                                .frame(maxWidth: typeSize.isAccessibilitySize ? .infinity : nil, alignment: .leading)
                             WegChevron()
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)

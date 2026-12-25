@@ -144,6 +144,8 @@
 "classify.swipeHint" = "Oder wischen: nach rechts geschäftlich, nach links privat.";
 "classify.field.odo" = "Tachostände";
 "more.group.remind" = "Erinnerungen";
+"more.group.trips" = "Fahrzeug und Orte";
+"more.group.book" = "Buch und App";
 "more.hours.value" = "%ld bis %ld Uhr";
 "more.language" = "Sprache";
 "gap.hint" = "Öffnet eine Fahrt von Hand mit diesen Tachoständen.";

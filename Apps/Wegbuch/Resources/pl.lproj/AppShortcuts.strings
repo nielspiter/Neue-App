@@ -8,6 +8,6 @@
 "End the trip with ${applicationName}" = "Zatrzymaj przejazd w ${applicationName}";
 "Stop trip in ${applicationName}" = "Koniec jazdy w ${applicationName}";
 "Offene Fahrten in ${applicationName} zeigen" = "Pokaż otwarte przejazdy w ${applicationName}";
-"${applicationName} Eingang öffnen" = "Otwórz Do sprawdzenia w ${applicationName}";
+"${applicationName} Eingang öffnen" = "Otwórz Do wpisania w ${applicationName}";
 "Show open trips in ${applicationName}" = "Otwarte przejazdy w ${applicationName}";
 "Open ${applicationName} inbox" = "Przypisz przejazdy w ${applicationName}";

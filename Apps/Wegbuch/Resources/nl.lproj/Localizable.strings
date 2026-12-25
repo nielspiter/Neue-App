@@ -144,6 +144,8 @@
 "classify.swipeHint" = "Of veeg: naar rechts zakelijk, naar links privé.";
 "classify.field.odo" = "Kilometerstanden";
 "more.group.remind" = "Herinneringen";
+"more.group.trips" = "Voertuig en plaatsen";
+"more.group.book" = "Logboek en app";
 "more.hours.value" = "%ld tot %ld uur";
 "more.language" = "Taal";
 "gap.hint" = "Opent een handmatige rit met deze standen.";

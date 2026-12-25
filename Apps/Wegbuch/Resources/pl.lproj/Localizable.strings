@@ -1,6 +1,6 @@
 /* Kilovia – erzeugt von werkzeuge/texte.py (pl) */
-"tab.inbox" = "Do sprawdzenia";
-"tab.inbox.count" = "Do sprawdzenia %ld";
+"tab.inbox" = "Do wpisania";
+"tab.inbox.count" = "Do wpisania %ld";
 "tab.trips" = "Przejazdy";
 "tab.report" = "Raport";
 "tab.more" = "Więcej";
@@ -144,6 +144,8 @@
 "classify.swipeHint" = "Lub przesuń: w prawo służbowy, w lewo prywatny.";
 "classify.field.odo" = "Stany licznika";
 "more.group.remind" = "Przypomnienia";
+"more.group.trips" = "Pojazd i miejsca";
+"more.group.book" = "Książka i aplikacja";
 "more.hours.value" = "od %ld do %ld";
 "more.language" = "Język";
 "gap.hint" = "Otwiera ręczny przejazd z tymi stanami licznika.";

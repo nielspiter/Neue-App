@@ -144,6 +144,8 @@
 "classify.swipeHint" = "Ou deslize: para a direita profissional, para a esquerda pessoal.";
 "classify.field.odo" = "Conta-quilómetros";
 "more.group.remind" = "Lembretes";
+"more.group.trips" = "Veículo e locais";
+"more.group.book" = "Livro e app";
 "more.hours.value" = "das %ld às %ld h";
 "more.language" = "Idioma";
 "gap.hint" = "Abre uma viagem manual com estas leituras.";

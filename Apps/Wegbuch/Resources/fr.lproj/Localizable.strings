@@ -144,6 +144,8 @@
 "classify.swipeHint" = "Ou glissez : à droite professionnel, à gauche personnel.";
 "classify.field.odo" = "Compteur";
 "more.group.remind" = "Rappels";
+"more.group.trips" = "Véhicule et lieux";
+"more.group.book" = "Carnet et app";
 "more.hours.value" = "de %ld h à %ld h";
 "more.language" = "Langue";
 "gap.hint" = "Ouvre un trajet manuel avec ces relevés.";

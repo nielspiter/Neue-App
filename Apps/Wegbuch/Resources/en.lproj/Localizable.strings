@@ -144,6 +144,8 @@
 "classify.swipeHint" = "Or swipe: right for business, left for personal.";
 "classify.field.odo" = "Odometer";
 "more.group.remind" = "Reminders";
+"more.group.trips" = "Vehicle and places";
+"more.group.book" = "Logbook and app";
 "more.hours.value" = "%ld:00 to %ld:00";
 "more.language" = "Language";
 "gap.hint" = "Opens a manual trip with these odometer readings.";

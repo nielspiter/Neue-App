@@ -158,10 +158,12 @@ struct MoreView: View {
         let reminders: Int = [remindersOn, odoReminderOn, reportReminderOn].filter { $0 }.count
         let intact: Bool = store.chainProblem == nil
         Group {
+            group("more.group.trips")
             WegRow(T("more.vehicles"), value: String(store.vehicles.count)) { page = .vehicles }
-            WegRow(T("more.hours"), value: hoursValue) { page = .hours }
-            WegRow(T("more.places"), value: String(store.places.count)) { page = .places }
             WegRow(T("readings.title"), value: String(store.readingLines.count)) { page = .readings }
+            WegRow(T("more.places"), value: String(store.places.count)) { page = .places }
+            WegRow(T("more.hours"), value: hoursValue) { page = .hours }
+            group("more.group.book")
             WegRow(T("more.group.remind"), value: reminders == 0 ? T("toggle.off") : T("more.remind.value", reminders)) { page = .reminders }
             WegRow(T("backup.title"), value: store.lastBackup?.dayMonthName ?? T("backup.never")) { page = .backup }
             WegRow(T("more.check"), sub: checkResult ?? T("more.check.sub"), arrow: false,
@@ -180,6 +182,10 @@ struct MoreView: View {
             .accessibilityValue(WegLanguage.name(language))
         }
         .wegMargin()
+    }
+
+    private func group(_ key: String) -> some View {
+        Text(T(key)).wegSection().padding(.top, 26).padding(.bottom, 2)
     }
 
     // MARK: Erkennung und Mitteilungen

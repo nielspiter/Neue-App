@@ -357,8 +357,8 @@ struct WegPage<Content: View, Foot: View>: View {
                     if let count { Text(count).wegNote() }
                 }
                 .wegMargin()
-                .padding(.top, 8)
-                .padding(.bottom, 4)
+                .padding(.top, lead == .close ? 14 : 8)
+                .padding(.bottom, lead == .close ? 8 : 4)
             }
             scroll
         }
