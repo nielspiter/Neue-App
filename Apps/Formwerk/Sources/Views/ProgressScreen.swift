@@ -369,7 +369,7 @@ struct ProgressScreen: View {
     private func badgeText(_ badge: Badge, isOpen: Bool) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(badge.title).font(.body.weight(.medium)).foregroundStyle(Ink.text)
-            if isOpen { Text(badge.detail).font(.subheadline).foregroundStyle(Ink.sub) }
+            if isOpen { Text(T("badge.goal", badge.detail)).font(.subheadline).foregroundStyle(Ink.sub) }
         }
         .fixedSize(horizontal: false, vertical: true)
     }

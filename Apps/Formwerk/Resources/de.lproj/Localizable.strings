@@ -284,6 +284,7 @@
 "progress.badges" = "Abzeichen";
 "progress.badges.count" = "%d von %d";
 "badge.open" = "Noch offen";
+"badge.goal" = "Ziel: %@";
 "badge.first_checkin" = "Startbild";
 "badge.first_checkin.d" = "Dein erstes Foto ist gespeichert.";
 "badge.compare_ready" = "Vorher und Nachher";

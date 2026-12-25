@@ -284,6 +284,7 @@
 "progress.badges" = "Badges";
 "progress.badges.count" = "%d van %d";
 "badge.open" = "Nog niet behaald";
+"badge.goal" = "Doel: %@";
 "badge.first_checkin" = "Startfoto";
 "badge.first_checkin.d" = "Je eerste foto is bewaard.";
 "badge.compare_ready" = "Voor en na";

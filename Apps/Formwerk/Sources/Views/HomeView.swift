@@ -76,7 +76,7 @@ struct HomeView: View {
             .padding(.top, 9)
         }
         // So hoch, dass Übungen und Trainingswoche noch über dem Auslauf der Knöpfe stehen.
-        stage(story, width: size.width, height: min(max(size.height - 84 - 140, 400), 620), showsHeader: careText == nil)
+        stage(story, width: size.width, height: min(max(size.height - 84 - 182, 400), 620), showsHeader: careText == nil)
         belowStage.padding(.horizontal, FormLayout.margin).padding(.top, 8)
     }
 
@@ -130,6 +130,8 @@ struct HomeView: View {
         VStack(alignment: .leading, spacing: 8) {
             PageTitle(headline)
             Text(subline).font(.body).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true)
+                // Am ersten Tag steht hier ein ganzer Satz: Er bricht um, bevor er die gestrichelte Linie berührt.
+                .frame(maxWidth: latest == nil && !isLarge ? 210 : nil, alignment: .leading)
         }
     }
 
@@ -178,13 +180,13 @@ struct HomeView: View {
             if let since = sinceText(story) { sinceLabel(since) }
         }
         .frame(width: max(shoulder.x - FormLayout.margin - 10, 80), alignment: .leading)
-        .offset(x: FormLayout.margin, y: shoulder.y - 8)
+        .offset(x: FormLayout.margin, y: shoulder.y - 26)
         if let narrower = shownChange(story.comparison?.waist),
            let edge = LineGap.edge(story.newest, part: .waist, right: false, at: 0.378) {
             let spot: CGPoint = place.point(edge)
             changeLabel(narrower, .waist)
                 .frame(width: max(width - spot.x - 26, 70), alignment: .leading)
-                .offset(x: spot.x + 16, y: spot.y - 32)
+                .offset(x: spot.x + 16, y: spot.y - 50)
         }
     }
 
@@ -197,6 +199,7 @@ struct HomeView: View {
     /// Zahl und Wort: Die Richtung steht nicht nur in der Farbe.
     private func changeLabel(_ change: OutlineComparison.Change, _ part: LineGap.Part) -> some View {
         VStack(alignment: .leading, spacing: 0) {
+            Text(partTitle(part)).font(.subheadline.weight(.semibold)).foregroundStyle(Ink.text)
             Text(change.text).font(.system(size: 44, weight: .semibold)).monospacedDigit().tracking(-1)
                 .foregroundStyle(change.percent > 0 ? Ink.gapText : Ink.text)
             Text(change.word(part)).font(.subheadline).foregroundStyle(Ink.text)
@@ -309,7 +312,20 @@ struct HomeView: View {
 
     // MARK: Training
 
+    @ViewBuilder
     private var training: some View {
+        if isLarge {
+            // Untereinander: Neben den Ringen würde die Zeile abgeschnitten.
+            VStack(alignment: .leading, spacing: 10) {
+                weekText.fixedSize(horizontal: false, vertical: true)
+                TrainingRings(done: week.count, goal: weekGoal)
+            }
+        } else {
+            trainingRow
+        }
+    }
+
+    private var trainingRow: some View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 12) {
                 weekText.lineLimit(1)

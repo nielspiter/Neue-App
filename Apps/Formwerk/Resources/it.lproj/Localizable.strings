@@ -284,6 +284,7 @@
 "progress.badges" = "Badge";
 "progress.badges.count" = "%d di %d";
 "badge.open" = "Ancora da ottenere";
+"badge.goal" = "Obiettivo: %@";
 "badge.first_checkin" = "Prima foto";
 "badge.first_checkin.d" = "La tua prima foto è salvata.";
 "badge.compare_ready" = "Prima e dopo";

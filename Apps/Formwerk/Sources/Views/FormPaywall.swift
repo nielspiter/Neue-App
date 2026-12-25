@@ -193,7 +193,7 @@ struct FormPaywall: View {
             .padding(.horizontal, FormLayout.margin)
             .padding(.top, 10)
             .padding(.bottom, 8)
-            .background(Ink.ground)
+            .background(Ink.ground, ignoresSafeAreaEdges: .bottom)
             .softEdge()
         }
     }
