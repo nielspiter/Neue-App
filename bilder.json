@@ -303,16 +303,6 @@
   "transparent": true
  },
  {
-  "name": "fig-muscle-glutes",
-  "prompt": "The first image is a crude 3D figure. Redraw it as a believable photograph of the athlete shown in the second image (same man, same face, same white t-shirt without logo, dark navy shorts, slate-blue shoes with white sole). Keep EXACTLY the pose, joint positions, camera view, scale, cropping and position in the frame of the first image, and the same equipment (barbell with one matte black rubber plate, dumbbells, bench, cable bar only where shown). Natural proportions, visible effort and muscle definition, soft even studio light from the upper left. Isolated on a transparent background, no floor, no shadow, no text, no logos. The blue area in the first image marks the trained muscle: show exactly this anatomical muscle with a clean, crisp-edged translucent cobalt-blue tint that follows the real muscle shape, also through clothing; nothing else is tinted. The body is cut off by the picture edges exactly as in the first image; the figure fills the frame.",
-  "size": "1024x1024",
-  "images": [
-   "quelle/fig-muscle-glutes.png",
-   "erzeugt/setfolio-kniebeuge.png"
-  ],
-  "transparent": true
- },
- {
   "name": "fig-muscle-hamstrings",
   "prompt": "The first image is a crude 3D figure. Redraw it as a believable photograph of the athlete shown in the second image (same man, same face, same white t-shirt without logo, dark navy shorts, slate-blue shoes with white sole). Keep EXACTLY the pose, joint positions, camera view, scale, cropping and position in the frame of the first image, and the same equipment (barbell with one matte black rubber plate, dumbbells, bench, cable bar only where shown). Natural proportions, visible effort and muscle definition, soft even studio light from the upper left. Isolated on a transparent background, no floor, no shadow, no text, no logos. The blue area in the first image marks the trained muscle: show exactly this anatomical muscle with a clean, crisp-edged translucent cobalt-blue tint that follows the real muscle shape, also through clothing; nothing else is tinted. The body is cut off by the picture edges exactly as in the first image; the figure fills the frame.",
   "size": "1024x1024",
@@ -796,5 +786,172 @@
   "name": "rasen-1",
   "prompt": "Realistic smartphone photograph of a small home garden lawn seen from standing height, patchy and pale after winter with thin spots, some moss and a few dandelions, wooden fence and shrubs behind, overcast daylight. No people, no text.",
   "size": "1024x1536"
+ },
+ {
+  "name": "fig-muscle-glutes",
+  "prompt": "Sports anatomy teaching picture. Same photograph, same cropping, same man seen from behind in dark navy training shorts. Only change: the legs below the shorts are no longer tinted; instead the gluteus maximus area on the back of the shorts carries the same clean translucent cobalt-blue marking. Transparent background.",
+  "size": "1024x1024",
+  "images": [
+   "erzeugt/fig-muscle-hamstrings.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "farbsaison-tuch-2",
+  "prompt": "Same photograph of the same person, unchanged face, hair, light and framing. Only change: a plain matt white cotton cloth is draped smoothly around the neck and shoulders directly below the chin, as in a professional colour consultation, covering the collarbones and the whole lower part of the picture. Pure neutral white fabric with soft folds, no pattern.",
+  "size": "1024x1536",
+  "images": [
+   "erzeugt/farbsaison-portraet-2.png"
+  ]
+ },
+ {
+  "name": "farbsaison-tuch-3",
+  "prompt": "Same photograph of the same person, unchanged face, hair, light and framing. Only change: a plain matt white cotton cloth is draped smoothly around the neck and shoulders directly below the chin, as in a professional colour consultation, covering the collarbones and the whole lower part of the picture. Pure neutral white fabric with soft folds, no pattern.",
+  "size": "1024x1536",
+  "images": [
+   "erzeugt/farbsaison-portraet-3.png"
+  ]
+ },
+ {
+  "name": "farbsaison-tuch-4",
+  "prompt": "Same photograph of the same person, unchanged face, hair, light and framing. Only change: a plain matt white cotton cloth is draped smoothly around the neck and shoulders directly below the chin, as in a professional colour consultation, covering the collarbones and the whole lower part of the picture. Pure neutral white fabric with soft folds, no pattern.",
+  "size": "1024x1536",
+  "images": [
+   "erzeugt/farbsaison-portraet-4.png"
+  ]
+ },
+ {
+  "name": "laechel-2",
+  "prompt": "Exactly the same photograph: same mouth, same smile, same teeth shapes, same skin, same framing. Only change: the teeth are about two shades lighter, still natural and slightly ivory, not artificially white.",
+  "size": "1536x1024",
+  "images": [
+   "erzeugt/laechel-1.png"
+  ]
+ },
+ {
+  "name": "laechel-3",
+  "prompt": "Exactly the same photograph: same mouth, same smile, same teeth shapes, same skin, same framing. Only change: the teeth are about four shades lighter, natural healthy light ivory, not artificially white.",
+  "size": "1536x1024",
+  "images": [
+   "erzeugt/laechel-1.png"
+  ]
+ },
+ {
+  "name": "laechel-lampe",
+  "prompt": "Exactly the same photograph: same mouth, same smile, same teeth shapes, same skin, same framing. Only change: the picture was taken in the evening under a warm yellow lamp, so skin and teeth look clearly more yellow.",
+  "size": "1536x1024",
+  "images": [
+   "erzeugt/laechel-1.png"
+  ]
+ },
+ {
+  "name": "wand-ecke-2",
+  "prompt": "Exactly the same photograph of the same corner, same camera position and light. Only change: the mould patch has grown to about twice its size with more scattered spots.",
+  "size": "1024x1536",
+  "images": [
+   "erzeugt/wand-ecke-1.png"
+  ]
+ },
+ {
+  "name": "wand-ecke-3",
+  "prompt": "Exactly the same photograph of the same corner, same camera position and light. Only change: the mould has been professionally removed; the corner is clean, with only a very faint slightly lighter repainted area.",
+  "size": "1024x1536",
+  "images": [
+   "erzeugt/wand-ecke-1.png"
+  ]
+ },
+ {
+  "name": "wand-bad",
+  "prompt": "Realistic smartphone photograph of the silicone joint between a white bathtub and light tiles with dark mould spots along the joint. Cool light. No people, no text.",
+  "size": "1024x1536"
+ },
+ {
+  "name": "wand-schrank",
+  "prompt": "Realistic smartphone photograph of the wall behind a wardrobe pulled forward in an ordinary bedroom: grey-green mould spots low on the white outside wall just above the skirting board. Cool daylight. No people, no text.",
+  "size": "1024x1536"
+ },
+ {
+  "name": "leichtraum-kueche-nachher",
+  "prompt": "Same drawer, same camera position and light. Now realistically tidied: the same kitchen utensils sorted side by side in a simple divider, the unrelated things (batteries, tape, pens, rubber bands, keys, screwdriver) are gone.",
+  "size": "1024x1024",
+  "images": [
+   "erzeugt/leichtraum-kueche-vorher.png"
+  ]
+ },
+ {
+  "name": "leichtraum-tisch-vorher",
+  "prompt": "Realistic smartphone photograph of an untidy home desk by a window: stacks of paper, empty mugs, cables, open notebook, headphones, a plate, pens scattered. White desk, cool daylight. No readable text, no logos, no people.",
+  "size": "1024x1536"
+ },
+ {
+  "name": "rasen-2",
+  "prompt": "Exactly the same garden, same camera position, same shrubs and fence. Only change: about five weeks later in spring: the lawn is noticeably greener and denser, thin spots show fine new young grass, no moss, no dandelions, still a few lighter areas.",
+  "size": "1024x1536",
+  "images": [
+   "erzeugt/rasen-1.png"
+  ]
+ },
+ {
+  "name": "rasen-3",
+  "prompt": "Exactly the same garden, same camera position, same shrubs and fence. Only change: about ten weeks later in early summer: a dense, even, freshly mown natural green lawn, still a normal home garden.",
+  "size": "1024x1536",
+  "images": [
+   "erzeugt/rasen-1.png"
+  ]
+ },
+ {
+  "name": "sepalio-gesund",
+  "prompt": "Exactly the same plant, pot and camera position, some weeks later: the damaged yellow leaf has been cut off, the plant has recovered with healthy green leaves and one fresh light green young leaf unfolding.",
+  "size": "1024x1536",
+  "images": [
+   "erzeugt/sepalio-kranke-pflanze.png"
+  ]
+ },
+ {
+  "name": "sepalio-orchidee",
+  "prompt": "Realistic smartphone photograph at home of a white phalaenopsis orchid with limp wrinkled leaves and brown mushy roots visible through a clear pot. Cool daylight, plain white wall. No people, no text.",
+  "size": "1024x1536"
+ },
+ {
+  "name": "sepalio-calathea",
+  "prompt": "Realistic smartphone close-up at home of a calathea leaf with crispy brown edges and slight curling, other leaves behind. Cool daylight, plain white wall. No people, no text.",
+  "size": "1024x1536"
+ },
+ {
+  "name": "kleid-sneaker-vorn",
+  "prompt": "Product photograph exactly from the front at floor level, one pair of clean plain leather sneakers with laces and a flat sole, toes pointing to the camera slightly outwards, standing side by side as if worn, no person. Plain neutral very light grey, almost white, so it can be tinted later; realistic leather texture and stitching. Isolated on transparent background, no shadow, no logo, no text.",
+  "size": "1024x1024",
+  "transparent": true
+ },
+ {
+  "name": "kleid-loafer-vorn",
+  "prompt": "Product photograph exactly from the front at floor level, one pair of classic leather loafers, toes pointing to the camera slightly outwards, standing side by side as if worn, no person. Plain neutral very light grey, almost white, so it can be tinted later; realistic leather texture and stitching. Isolated on transparent background, no shadow, no logo, no text.",
+  "size": "1024x1024",
+  "transparent": true
+ },
+ {
+  "name": "kleid-tee-neu",
+  "prompt": "Product photograph of one plain cotton t-shirt, front view, laid flat, normal regular cut and hip length, short sleeves slightly angled, real fabric texture and natural folds, plain neutral very light grey almost white so it can be tinted later. Isolated on transparent background, no shadow, no logo, no text.",
+  "size": "1024x1024",
+  "transparent": true
+ },
+ {
+  "name": "tensinote-haltung-frei2",
+  "prompt": "Same photograph with the background removed: the woman, chair, cuff, white shoes on both feet, and only the front third of the white table with the monitor, table edge ending cleanly on the right. Isolated on transparent background.",
+  "size": "1536x1024",
+  "images": [
+   "erzeugt/tensinote-haltung.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "pfote-rot",
+  "prompt": "Realistic smartphone close-up of the underside of a light-coloured dog's paw held gently by a hand: the skin between the pads is slightly reddened and moist, no blood, no open wound. Daylight, plain light background. No text.",
+  "size": "1024x1024"
+ },
+ {
+  "name": "finmetra-barsch",
+  "prompt": "Realistic smartphone photograph of one whole freshly caught European perch lying flat on its side on wet light grey river pebbles, seen exactly from above, head to the left, complete from mouth to tail fin with free space around it, dark stripes and red fins. No people, no text, no tools.",
+  "size": "1536x1024"
  }
 ]
