@@ -5,7 +5,7 @@ import PhotoCore
 /// Reiter „Ich“: die Zahl der eigenen Fänge, darunter der Schwarm der letzten zwölf, dann ruhige Zeilen. Zielfische und Lieblingsköder
 /// haben eigene Seiten. Danach Abo, Datenschutz und Löschen aus dem Kern. Keine Zeichen, Werte rechts in einer Farbe.
 struct ProfileScreen: View {
-    enum MeLink: Hashable { case log, records, backup, targets, baits }
+    enum MeLink: Hashable { case log, records, backup, targets, baits, calendar }
 
     @Environment(\.modelContext) private var context
     @Environment(CoreServices.self) private var core
@@ -46,6 +46,9 @@ struct ProfileScreen: View {
         }
     }
 
+    /// Seitlicher Rand der Listenzeilen, die der Kern selbst zeichnet.
+    nonisolated static let listInset: CGFloat = 16
+
     /// Monat des ersten Fangs („April 2026“), ohne Fänge `nil`.
     static func since(_ catches: [Catch]) -> String? {
         catches.map(\.date).min()?.formatted(.dateTime.month(.wide).year().locale(FangLanguage.locale))
@@ -62,14 +65,17 @@ struct ProfileScreen: View {
             CoreSettingsView(appSectionFirst: true, onDeleteAllData: deleteAll) {
                 Section {
                     summaryHeader
-                        .listRowInsets(EdgeInsets(top: 10, leading: FangStyle.gutter, bottom: 6, trailing: FangStyle.gutter))
-                        .listRowSeparator(.hidden)
+                        .padding(.top, 10)
+                        .padding(.bottom, 6)
+                        .meRow()
                     mainRows
                 }
                 .listRowBackground(FangStyle.paper)
                 rulesSection.listRowBackground(FangStyle.paper)
             }
             .listStyle(.plain)
+            // Die Zeilen des Kerns haben 16 pt Rand; mit diesen 4 beginnen sie, wo Titel und eigene Zeilen beginnen.
+            .padding(.horizontal, FangStyle.gutter - ProfileScreen.listInset)
             .environment(\.defaultMinListRowHeight, 49)
             // Alle Zeilen ohne Zeichen, auch die des Kerns: eine Liste, ein Rand.
             .labelStyle(.titleOnly)
@@ -86,8 +92,9 @@ struct ProfileScreen: View {
             .navigationDestination(for: MeLink.self) { link in
                 switch link {
                 case .log: LogView(onScan: onScan, embedded: true)
-                case .records: RecordsView(onScan: onScan, embedded: true)
+                case .records: RecordsView(onScan: onScan)
                 case .backup: BackupView()
+                case .calendar: SeasonCalendarView(region: profile.region, targets: profile.targets)
                 case .targets:
                     ChoicePage(title: T("profile.section.targets"), footer: profile.region.hasProvenRules ? T("profile.targets.footer") : nil,
                                items: FishSpecies.targets, selection: $profile.targets, species: { $0 }, name: \.title)
@@ -109,42 +116,48 @@ struct ProfileScreen: View {
     }
 
     @ViewBuilder private var mainRows: some View {
-        NavigationLink(value: MeLink.log) { valueRow(T("me.log"), String(catches.count)) }
-        NavigationLink(value: MeLink.records) { valueRow(T("me.records.short"), Self.longest(catches)) }
-        NavigationLink(value: MeLink.backup) { valueRow(T("backup.title"), "") }
-        Picker(T("profile.region"), selection: $profile.region) {
-            ForEach(FishingRegion.allCases) { Text($0.title).tag($0) }
-        }
-        .tint(FangStyle.sub)
-        NavigationLink(value: MeLink.targets) { valueRow(T("profile.section.targets"), String(profile.targets.count)) }
-        // Der Stand der Gratis-Fotos steht dabei; wer das Abo hat, braucht die Zeile nicht.
-        if !core.purchases.hasAccess {
-            Button { core.isPaywallPresented = true } label: {
-                HStack(spacing: 10) {
-                    valueRow(T("me.plus"), FreePhotos.text(core))
-                    FangChevron()
-                }
+        link(T("me.log"), String(catches.count), .log)
+        link(T("me.records.short"), Self.longest(catches), .records)
+        link(T("backup.title"), "", .backup)
+        choice(T("profile.region"), profile.region.title) {
+            Picker(T("profile.region"), selection: $profile.region) {
+                ForEach(FishingRegion.allCases) { Text($0.title).tag($0) }
             }
         }
-        Picker(T("settings.language"), selection: $language) {
-            Text(T("settings.language.system")).tag("")
-            ForEach(FangLanguage.codes, id: \.self) { Text(FangLanguage.nativeName($0)).tag($0) }
+        link(T("profile.section.targets"), String(profile.targets.count), .targets)
+        // Der Stand der Gratis-Fotos steht dabei; wer das Abo hat, braucht die Zeile nicht.
+        if !core.purchases.hasAccess {
+            Button { core.isPaywallPresented = true } label: { valueRow(T("me.plus"), FreePhotos.text(core), symbol: "chevron.right") }
+                .meRow()
         }
-        .tint(FangStyle.sub)
+        choice(T("settings.language"), language.isEmpty ? T("settings.language.system") : FangLanguage.nativeName(language)) {
+            Picker(T("settings.language"), selection: $language) {
+                Text(T("settings.language.system")).tag("")
+                ForEach(FangLanguage.codes, id: \.self) { Text(FangLanguage.nativeName($0)).tag($0) }
+            }
+        }
+    }
+
+    /// Zeile, die eine Seite öffnet. Eigener Pfeil statt dem der Liste, damit alle Zeilen am selben Rand enden.
+    private func link(_ title: String, _ value: String, _ target: MeLink) -> some View {
+        Button { path.append(target) } label: { valueRow(title, value, symbol: "chevron.right") }
+            .meRow()
+    }
+
+    /// Zeile mit Auswahl aus einem Menü.
+    private func choice<Options: View>(_ title: String, _ value: String, @ViewBuilder options: () -> Options) -> some View {
+        Menu(content: options) { valueRow(title, value, symbol: "chevron.up.chevron.down") }
+            .meRow()
     }
 
     private var rulesSection: some View {
         Section {
-            NavigationLink(value: MeLink.baits) { valueRow(T("profile.section.baits"), String(profile.baits.count)) }
-            NavigationLink {
-                SeasonCalendarView(region: profile.region, targets: profile.targets)
-            } label: {
-                valueRow(T("calendar.title"), "")
-            }
+            link(T("profile.section.baits"), String(profile.baits.count), .baits)
+            link(T("calendar.title"), "", .calendar)
             // Ohne belegte Schonzeit gibt es keine Erinnerung, also auch keinen Schalter.
             if profile.region.hasProvenRules { SeasonReminderToggle(profile: profile) }
             ForEach(clubRules, id: \.0) { entry in
-                valueRow(T("me.club", entry.0.title), entry.1.summary)
+                valueRow(T("me.club", entry.0.title), entry.1.summary, symbol: nil).meRow()
             }
         } header: {
             Text(T("me.section.rules"))
@@ -161,14 +174,22 @@ struct ProfileScreen: View {
         }
     }
 
-    private func valueRow(_ title: String, _ value: String) -> some View {
-        FangStack(alignment: .firstTextBaseline, spacing: 8) {
-            Text(title).font(FangStyle.text(.body)).foregroundStyle(FangStyle.ink)
-            Spacer(minLength: 0)
-            if !value.isEmpty {
-                Text(value).font(FangStyle.text(.body)).foregroundStyle(FangStyle.sub).monospacedDigit()
+    private func valueRow(_ title: String, _ value: String, symbol: String?) -> some View {
+        HStack(spacing: 10) {
+            FangStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(title).font(FangStyle.text(.body)).foregroundStyle(FangStyle.ink)
+                Spacer(minLength: 0)
+                if !value.isEmpty {
+                    Text(value).font(FangStyle.text(.body)).foregroundStyle(FangStyle.sub).monospacedDigit()
+                        .multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .trailing)
+                }
             }
+            if let symbol { FangChevron(symbol: symbol) }
         }
+        .padding(.vertical, 8)
+        .frame(maxWidth: .infinity, minHeight: 49, alignment: .leading)
+        .overlay(alignment: .bottom) { Rectangle().fill(FangStyle.hairline).frame(height: FangStyle.hair) }
+        .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
 
@@ -202,18 +223,28 @@ struct OwnShoal: View {
     var body: some View {
         let shown = Array(catches.prefix(Self.spots.count))
         let longest = shown.map(\.lengthCm).max() ?? 0
+        let ownPictures = FishPicture.showsOwn(shown.map(\.cutout))
         GeometryReader { geo in
             ZStack(alignment: .topLeading) {
                 ForEach(Array(shown.enumerated()), id: \.offset) { index, item in
                     let width = Self.width(item.lengthCm, longest: longest)
                     let left = Self.spots[index].x * geo.size.width / 353
-                    FishView(picture: .of(item), width: width)
+                    FishView(picture: ownPictures ? .of(item) : .drawing(.of(item.fishSpecies)), width: width)
                         .offset(x: min(left, max(geo.size.width - width, 0)), y: Self.spots[index].y)
                 }
             }
         }
         .frame(height: 170)
         .accessibilityHidden(true)
+    }
+}
+
+private extension View {
+    /// Zeile ohne Systemlinie, am Rand der Kern-Zeilen.
+    func meRow() -> some View {
+        buttonStyle(.plain)
+            .listRowInsets(EdgeInsets(top: 0, leading: ProfileScreen.listInset, bottom: 0, trailing: ProfileScreen.listInset))
+            .listRowSeparator(.hidden)
     }
 }
 
@@ -230,21 +261,23 @@ struct ChoicePage<Item: Hashable>: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                FangTitle(text: title, subtitle: footer, size: 22).padding(.bottom, 12)
+                if let footer {
+                    Text(footer)
+                        .font(FangStyle.font(15))
+                        .foregroundStyle(FangStyle.sub)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.bottom, 10)
+                }
                 ForEach(items, id: \.self) { item in
                     row(item)
                 }
             }
             .padding(.horizontal, FangStyle.gutter)
-            .padding(.top, 8)
-            .padding(.bottom, FangStyle.dockOverhang + 24)
+            .padding(.top, 14)
+            .padding(.bottom, 24)
         }
         .fangBackground()
-        .fangTopBar()
-        .navigationTitle(title)
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar(.visible, for: .navigationBar)
-        .toolbar { ToolbarItem(placement: .principal) { Text(verbatim: "") } }
+        .fangSubpage(title)
     }
 
     private func row(_ item: Item) -> some View {

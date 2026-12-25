@@ -7,7 +7,7 @@
 "unit.g" = "%@ g";
 "tab.log" = "Logbook";
 "q.welcome.title" = "Your fishing logbook";
-"q.welcome.sub" = "Photograph your catch, the app does the rest.";
+"q.welcome.sub" = "Take a photo and Finmetra tells you species and length.";
 "q.state.title" = "Where do you usually fish?";
 "q.state.sub" = "Rules differ by region. There are tables for Bavaria, Baden-Württemberg, Hesse, Lower Saxony and North Rhine-Westphalia. They are not yet confirmed against the official text; we always link to it.";
 "q.finish" = "Create my logbook";
@@ -424,8 +424,8 @@
 "delete.failed.title" = "Not deleted";
 "delete.failed.body" = "Deleting did not work, your catches are still there. Please try again.";
 "manual.photo.failed" = "The picture could not be loaded. Please choose another one.";
-"rules.table.unproven" = "Table values, not yet confirmed against the official text. Official source: %@";
-"calendar.noSeason.table" = "none in the table";
+"rules.table.unproven" = "Not officially confirmed yet. The official text applies: %@";
+"calendar.noSeason.table" = "no closed season in the table";
 
 /* Neuaufbau „Wasserlinie = Maßband“ */
 "bite.best" = "%d of your %d catches.";
@@ -514,3 +514,9 @@
 "verdict.rule" = "Official rule";
 "verdict.season.d" = "Until %@, %@, per the table";
 "verdict.size.d" = "%@, %@, per the table";
+"result.more" = "Features and handling";
+"manual.more" = "Date and photo";
+"sun.rise" = "Sunrise";
+"sun.set" = "Sunset";
+"waters.longest" = "Longest: %@";
+"species.search" = "Search species";

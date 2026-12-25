@@ -102,7 +102,10 @@ struct ClubRuleEditor: View {
     @State private var asksDelete = false
 
     var body: some View {
-        NavigationStack {
+        VStack(spacing: 0) {
+            FangHeader(title: species.title, symbol: "xmark", label: T("common.cancel"), action: { dismiss() }) {
+                FangLink(title: T("common.save"), action: save)
+            }
             Form {
                 Section {
                     Toggle(T("club.min"), isOn: $hasMin)
@@ -126,13 +129,6 @@ struct ClubRuleEditor: View {
                 }
             }
             .scrollContentBackground(.hidden)
-            .fangBackground()
-            .navigationTitle(species.title)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) { Button(T("common.save")) { save() } }
-            }
             .onAppear(perform: load)
             .alert(T("club.delete.ask", species.title), isPresented: $asksDelete) {
                 Button(T("club.delete"), role: .destructive) {
@@ -142,6 +138,8 @@ struct ClubRuleEditor: View {
                 Button(T("common.cancel"), role: .cancel) {}
             }
         }
+        .padding(.top, 10)
+        .fangBackground()
     }
 
     private func load() {

@@ -48,17 +48,18 @@ struct ManualEntryView: View {
         let current = species.map { outcome(for: $0) }
         let clear = current.map { VerdictText.isClear($0, length: lengthInfo) } ?? false
         return VStack(spacing: 0) {
-            FangHeader(title: T("manual.title"), symbol: "xmark", label: T("common.close")) { dismiss() }
-            FangActionPage {
+            FangHeader(closing: T("manual.title")) { dismiss() }
+            FangActionPage(moreTitle: T("manual.more")) {
                 page(current, clear: clear)
             } actions: {
                 Button(T("result.save.short"), action: save)
                     .buttonStyle(FangPrimaryButtonStyle())
                     .disabled(species == nil)
             } more: {
-                extras.padding(.horizontal, FangStyle.gutter).padding(.top, 28)
+                extras.padding(.horizontal, FangStyle.gutter)
             }
         }
+        .padding(.top, 10)
         .background(FangStyle.paper.ignoresSafeArea())
         .sheet(isPresented: $pickingSpecies) {
             SpeciesPicker(selection: Binding(get: { species ?? .other }, set: { species = $0 }), targets: profile.targets)
@@ -105,7 +106,7 @@ struct ManualEntryView: View {
                     .padding(.vertical, 24)
             }
             LengthEntry(value: $length)
-                .padding(.horizontal, 12)
+                .padding(.horizontal, FangStyle.gutter)
                 .padding(.top, 12)
             if length <= 0 {
                 Text(T("manual.length.none"))

@@ -21,6 +21,12 @@ enum TapeMath {
     /// Gemeinsames Lineal für mehrere Fische: 100 cm, nur bei größeren mehr.
     static func shared(longest: Double) -> Double { max(standard, top(length: longest)) }
 
+    /// Lineal, an dem der Fisch höchstens knapp zwei Drittel der Breite füllt: daneben ist Platz für Name und Zahl (Bezahlseite).
+    static func roomy(length: Double, high: Double = 0) -> Double {
+        let needed = Swift.max(length / 0.62, top(length: length, range: high > 0 ? 0...high : nil))
+        return ends.first { $0 >= needed } ?? (needed / 50).rounded(.up) * 50
+    }
+
     /// Abstand der Zahlen: bis 40 cm alle 5, ab 60 alle 10, ab 100 alle 20, ab 200 alle 50.
     static func labelStep(_ top: Double) -> Double {
         if top <= 40 { return 5 }
@@ -232,7 +238,8 @@ struct LengthEntry: View {
                 TextField("–", text: $text)
                     .keyboardType(.decimalPad)
                     .focused($focused)
-                    .font(FangStyle.font(typeSize.isAccessibilitySize ? 76 : 88, .light))
+                    // „152,5“ ist breiter als „52“: kleiner, damit Minus und Plus am Seitenrand bleiben.
+                    .font(FangStyle.font(text.count > 3 ? 60 : (typeSize.isAccessibilitySize ? 76 : 88), .light))
                     .monospacedDigit()
                     .multilineTextAlignment(.center)
                     .fixedSize()

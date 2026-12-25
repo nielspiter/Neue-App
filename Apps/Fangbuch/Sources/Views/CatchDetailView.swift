@@ -15,6 +15,8 @@ struct CatchDetailView: View {
     @State private var deleteFailed = false
     /// Neue eigene Messung für einen Fang ohne Messwert: beginnt leer, die Schätzung steht nur daneben.
     @State private var typedLength: Double = 0
+    /// Minus und Plus stehen erst nach „Neu messen“ da: Die Zahl steht schon groß oben.
+    @State private var remeasures = false
     @State private var pickingSpecies = false
     /// Neue Länge, die erst nach Bestätigung als „selbst gemessen“ gilt.
     @State private var pendingLength: Double?
@@ -81,23 +83,14 @@ struct CatchDetailView: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .fangBackground()
-        .fangTopBar()
-        .navigationTitle(item.displaySpecies)
-        .toolbar(.visible, for: .navigationBar)
+        // Der Name steht groß auf der Seite, in der Kopfzeile stünde er doppelt.
+        .fangSubpage("") { FangLink(title: T("common.share")) { sharing = true } }
         .onChange(of: clubRaw) { _, _ in item.refreshVerdict() }
         // Der Gewässername entscheidet mit (Bodensee, Küste haben eigene Regeln).
         .onChange(of: item.water) { _, _ in item.refreshVerdict() }
         .onAppear {
             // Bildschirmfoto der Bestätigung (`-shotOpen confirm`).
             if ScreenshotSupport.shotOpen == "confirm", !item.measured { pendingLength = max(item.lengthCm, 24) + 1 }
-        }
-        .navigationBarTitleDisplayMode(.inline)
-        // Der Name steht groß auf der Seite, in der Leiste stünde er doppelt.
-        .toolbar {
-            ToolbarItem(placement: .principal) { Text(verbatim: "") }
-            ToolbarItem(placement: .topBarTrailing) {
-                Button(T("common.share")) { sharing = true }
-            }
         }
         .sheet(isPresented: $sharing) { shareSheet }
         .sheet(isPresented: $showsRule) {
@@ -149,7 +142,8 @@ struct CatchDetailView: View {
     /// Vor dem Teilen: genau zeigen, was mitgeht. Ohne Gewässer ist der Standard.
     private var shareSheet: some View {
         let text = item.sharingText(withWater: shareWater)
-        return NavigationStack {
+        return VStack(spacing: 0) {
+            FangHeader(closing: T("detail.share")) { sharing = false }
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     Text(text)
@@ -178,13 +172,9 @@ struct CatchDetailView: View {
                 }
                 .padding(FangStyle.gutter)
             }
-            .fangBackground()
-            .navigationTitle(T("detail.share"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { sharing = false } }
-            }
         }
+        .padding(.top, 10)
+        .fangBackground()
         .presentationDetents([.medium, .large])
     }
 
@@ -208,7 +198,8 @@ struct CatchDetailView: View {
 
     private var photoSheet: some View {
         VStack(spacing: 0) {
-            FangHeader(title: item.displaySpecies, symbol: "xmark", label: T("common.close")) { showsPhoto = false }
+            FangHeader(closing: item.displaySpecies) { showsPhoto = false }
+                .padding(.top, 10)
             Spacer(minLength: 0)
             if let image = FangPhoto.image(item.photo) {
                 Image(uiImage: image).resizable().scaledToFit().accessibilityLabel(item.displaySpecies)
@@ -232,7 +223,11 @@ struct CatchDetailView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             if item.lengthMeasured {
-                LengthEntry(value: Binding(get: { item.lengthCm }, set: { _ = item.changeLength(to: $0) }))
+                if remeasures {
+                    LengthEntry(value: Binding(get: { item.lengthCm }, set: { _ = item.changeLength(to: $0) }))
+                } else {
+                    FangLink(title: T("measure.again")) { withAnimation { remeasures = true } }
+                }
             } else {
                 LengthEntry(value: $typedLength)
                 Button(typedLength > 0 ? T("measure.apply", CatchInsights.cm(typedLength).glued) : T("measure.apply.empty")) {
@@ -241,9 +236,12 @@ struct CatchDetailView: View {
                     .buttonStyle(FangOutlineButtonStyle())
                     .disabled(typedLength <= 0)
             }
-            Text(item.lengthMeasured ? T("result.measure.hint") : T("detail.measure.hint"))
-                .font(FangStyle.text(.footnote))
-                .foregroundStyle(FangStyle.sub)
+            if remeasures || !item.lengthMeasured {
+                Text(item.lengthMeasured ? T("result.measure.hint") : T("detail.measure.hint"))
+                    .font(FangStyle.text(.footnote))
+                    .foregroundStyle(FangStyle.sub)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
     }
 

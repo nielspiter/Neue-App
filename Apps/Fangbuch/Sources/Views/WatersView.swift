@@ -3,8 +3,8 @@ import SwiftData
 import MapKit
 import PhotoCore
 
-/// Reiter „Gewässer“: je Gewässer eine Zeile mit dem Fisch, den du dort am häufigsten fängst, Arten und bestem Köder, rechts die Zahl der
-/// Fänge. Ohne Karte und ohne Standort. Antippen zeigt die Fänge dort.
+/// Reiter „Gewässer“: ein Lineal für alle, darunter je Gewässer der längste selbst gemessene Fisch in wahrer Länge, dazu Name, Arten,
+/// bester Köder und Zahl der Fänge. Ohne Karte und ohne Standort. Antippen zeigt die Fänge dort.
 struct WatersView: View {
     @Query(sort: \Catch.date, order: .reverse) private var catches: [Catch]
     let onScan: () -> Void
@@ -22,10 +22,15 @@ struct WatersView: View {
                         EmptyTape(title: T("waters.empty.title"), message: T("waters.empty.body"),
                                   actionTitle: catches.isEmpty ? T("scan.button") : nil, action: onScan)
                     } else {
+                        let longest = Dictionary(uniqueKeysWithValues: stats.map { ($0.id, WaterStat.longest(catches, at: $0.id)) })
+                        let top = TapeMath.shared(longest: longest.values.compactMap { $0?.lengthCm }.max() ?? 0)
+                        MeasureTape(top: top)
                         VStack(alignment: .leading, spacing: 0) {
                             ForEach(stats) { stat in
-                                NavigationLink { WaterCatchesView(stat: stat) } label: { row(stat) }
-                                    .buttonStyle(.plain)
+                                NavigationLink { WaterCatchesView(stat: stat) } label: {
+                                    WaterRow(stat: stat, longest: longest[stat.id] ?? nil, top: top)
+                                }
+                                .buttonStyle(.plain)
                             }
                             Text(T("waters.footer"))
                                 .font(FangStyle.font(13))
@@ -37,7 +42,7 @@ struct WatersView: View {
                     }
                 }
                 .padding(.top, 10)
-                .padding(.bottom, FangStyle.dockOverhang + 24)
+                .padding(.bottom, 24)
             }
             .fangBackground()
             .fangTopBar(line: false)
@@ -45,28 +50,35 @@ struct WatersView: View {
             .toolbar(.hidden, for: .navigationBar)
         }
     }
-
-    private func row(_ stat: WaterStat) -> some View {
-        WaterRow(stat: stat, species: WaterStat.commonSpecies(catches.filter { CatchInsights.speciesKey($0.water) == stat.id }))
-    }
 }
 
-/// Ein Gewässer als Zeile.
+/// Ein Gewässer: der längste Fisch von dort am gemeinsamen Lineal, darunter Name und Zahlen.
 private struct WaterRow: View {
     let stat: WaterStat
-    let species: FishSpecies
-    @Environment(\.dynamicTypeSize) private var typeSize
+    let longest: Catch?
+    let top: Double
 
     var body: some View {
-        HStack(spacing: 12) {
-            if !typeSize.isAccessibilitySize { FishThumb(picture: .drawing(.of(species))) }
-            FangRow(title: stat.name, detail: WaterStat.detail(stat), ruled: false) {
+        VStack(alignment: .leading, spacing: 0) {
+            if let longest {
+                // Der Rand des Lineals ist der Rand der Zeile.
+                FishOnTape(picture: .drawing(.of(longest.fishSpecies)), length: longest.lengthCm, top: top)
+                    .padding(.horizontal, -FangStyle.gutter)
+                    .padding(.top, 14)
+            }
+            FangRow(title: stat.name, detail: details, ruled: false) {
                 FangValue(text: T("records.bait.count", stat.count))
             }
         }
         .overlay(alignment: .bottom) { Rectangle().fill(FangStyle.hairline).frame(height: 1) }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+    }
+
+    /// „Längster: Hecht, 78 cm“, darunter „5 Arten, meist Gummifisch“.
+    private var details: String {
+        guard let longest else { return WaterStat.detail(stat) }
+        return T("waters.longest", CatchTable.list(longest.displaySpecies, CatchInsights.cm(longest.lengthCm).glued)) + "\n" + WaterStat.detail(stat)
     }
 }
 
@@ -88,10 +100,12 @@ struct WaterCatchesView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                FangTitle(text: stat.name, subtitle: WaterStat.detail(stat), size: 22)
+                Text(WaterStat.detail(stat))
+                    .font(FangStyle.font(15))
+                    .foregroundStyle(FangStyle.sub)
+                    .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, FangStyle.gutter)
-                    .padding(.top, 8)
-                    .padding(.bottom, 16)
+                    .padding(.vertical, 14)
                 MeasureTape(top: TapeMath.standard)
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(items) { item in
@@ -103,15 +117,10 @@ struct WaterCatchesView: View {
                 .padding(.horizontal, FangStyle.gutter)
                 .padding(.top, 8)
             }
-            .padding(.bottom, FangStyle.dockOverhang + 24)
+            .padding(.bottom, 24)
         }
         .fangBackground()
-        .fangTopBar()
-        .navigationTitle(stat.name)
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar(.visible, for: .navigationBar)
-        // Der Name steht groß auf der Seite, in der Leiste stünde er doppelt.
-        .toolbar { ToolbarItem(placement: .principal) { Text(verbatim: "") } }
+        .fangSubpage(stat.name)
         .navigationDestination(item: $opened) { item in CatchDetailView(item: item) }
     }
 }
@@ -208,14 +217,10 @@ struct WaterStat: Identifiable, Equatable {
         return T("waters.row.sub", stat.speciesCount, bait.title)
     }
 
-    /// Häufigste Art dort, bei Gleichstand die zuletzt gefangene.
-    static func commonSpecies(_ catches: [Catch]) -> FishSpecies {
-        let groups = Dictionary(grouping: catches) { $0.fishSpecies }
-        let best = groups.max { a, b in
-            if a.value.count != b.value.count { return a.value.count < b.value.count }
-            return (a.value.map(\.date).max() ?? .distantPast) < (b.value.map(\.date).max() ?? .distantPast)
-        }
-        return best?.key ?? .other
+    /// Längster selbst gemessener Fang mit bestätigter Art an einem Gewässer, sonst `nil` (reine Logik, getestet).
+    static func longest(_ catches: [Catch], at id: String) -> Catch? {
+        catches.filter { CatchInsights.speciesKey($0.water) == id && $0.countsAsRecord && $0.lengthCm > 0 }
+            .max { $0.lengthCm < $1.lengthCm }
     }
 }
 

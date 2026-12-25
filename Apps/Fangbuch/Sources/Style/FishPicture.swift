@@ -23,6 +23,12 @@ enum FishPicture {
         return .drawing(.of(item.fishSpecies))
     }
 
+    /// Nebeneinander liegen Fische immer in einer Bildsprache: eigene Bilder nur, wenn es von allen eins gibt, sonst lauter
+    /// Zeichnungen (reine Logik, getestet).
+    static func showsOwn(_ cutouts: [Data?]) -> Bool {
+        !cutouts.isEmpty && cutouts.allSatisfy { !($0 ?? Data()).isEmpty }
+    }
+
     var isCutout: Bool {
         if case .cutout = self { return true }
         return false
@@ -36,7 +42,7 @@ struct FishImage: View {
     var body: some View {
         Group {
             switch picture {
-            case .cutout(let image): Image(uiImage: image).resizable()
+            case .cutout(let image): Image(uiImage: image).resizable().interpolation(.high)
             case .drawing(let figure): Image(figure.assetName).resizable()
             case .outline(let figure):
                 FishOutline(figure: figure).stroke(FangStyle.tick, style: StrokeStyle(lineWidth: 1.6, lineJoin: .round))
@@ -52,7 +58,42 @@ struct FishView: View {
     let width: CGFloat
 
     var body: some View {
-        FishImage(picture: picture).frame(width: width, height: width * picture.ratio)
+        Group {
+            if case .drawing(let figure) = picture, let small = SmallFish.image(figure, width: width) {
+                Image(uiImage: small).resizable().interpolation(.high).accessibilityHidden(true)
+            } else {
+                FishImage(picture: picture)
+            }
+        }
+        .frame(width: width, height: width * picture.ratio)
+    }
+}
+
+/// Kleine Fassungen der Zeichnungen. Die Bilder sind 1200 Pixel breit; erst beim Zeichnen auf Daumennagelgröße verkleinert, bekämen
+/// sie gezackte Ränder.
+@MainActor
+enum SmallFish {
+    /// Bis zu dieser Breite in Punkten lohnt die kleine Fassung.
+    static let limit: CGFloat = 130
+    private static let cache = NSCache<NSString, UIImage>()
+
+    static func image(_ figure: FishFigure, width: CGFloat) -> UIImage? {
+        guard width > 0, width <= limit else { return nil }
+        // In Stufen von 10 Punkten, damit nicht jede Länge ein eigenes Bild braucht.
+        let step = (width / 10).rounded(.up) * 10
+        let key = "\(figure.rawValue)-\(Int(step))" as NSString
+        if let hit = cache.object(forKey: key) { return hit }
+        guard let source = UIImage(named: figure.assetName) else { return nil }
+        let size = CGSize(width: step, height: step * figure.ratio)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 3
+        format.opaque = false
+        let small = UIGraphicsImageRenderer(size: size, format: format).image { context in
+            context.cgContext.interpolationQuality = .high
+            source.draw(in: CGRect(origin: .zero, size: size))
+        }
+        cache.setObject(small, forKey: key)
+        return small
     }
 }
 

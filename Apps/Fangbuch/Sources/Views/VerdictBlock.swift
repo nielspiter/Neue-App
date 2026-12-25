@@ -209,10 +209,10 @@ struct RuleSheet: View {
     var water = ""
 
     var body: some View {
-        NavigationStack {
+        VStack(spacing: 0) {
+            FangHeader(closing: species.title) { dismiss() }
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
-                    FangTitle(text: species.title, subtitle: T("result.rules"), size: 22)
                     FangStack(spacing: 8) {
                         Text(T("profile.region")).font(FangStyle.text(.body))
                         Spacer(minLength: 0)
@@ -231,12 +231,9 @@ struct RuleSheet: View {
                 .foregroundStyle(FangStyle.ink)
                 .padding(FangStyle.gutter)
             }
-            .fangBackground()
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { dismiss() } }
-            }
         }
+        .padding(.top, 10)
+        .fangBackground()
         .presentationDetents([.medium, .large])
     }
 }

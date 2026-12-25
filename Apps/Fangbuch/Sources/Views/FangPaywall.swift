@@ -2,8 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Bezahlseite: der letzte eigene freigestellte Fang (sonst ein beschriftetes Beispiel) am Lineal, ein Satz, zwei Preise, ein Knopf und
-/// darunter, was abgebucht wird. Ohne Antwort von Apple gibt es keinen Preis und keinen Kauf. Bei großer Schrift stehen die Preise gleich
+/// Bezahlseite: der letzte eigene freigestellte Fang (sonst ein beschriftetes Beispiel) am Lineal, daneben Art und Länge, ein Satz, zwei
+/// Preise, ein Knopf und darunter, was abgebucht wird. Ohne Antwort von Apple gibt es keinen Preis und keinen Kauf. Bei großer Schrift stehen die Preise gleich
 /// unter der Überschrift, das Bild entfällt.
 struct FangPaywall: View {
     let onClose: () -> Void
@@ -33,39 +33,59 @@ struct FangPaywall: View {
     var body: some View {
         let plans = FangPlan.all(purchases)
         let selected = plans.first { $0.id == selectedID } ?? plans.first
-        FangActionPage {
-            VStack(alignment: .leading, spacing: 0) {
-                FangCircleButton(symbol: "xmark", label: T("common.close"), action: onClose).padding(.leading, 14)
-                if !large { hero.padding(.top, 14) }
-                VStack(alignment: .leading, spacing: 0) {
-                    title.padding(.top, large ? 4 : 22)
-                    if !large { promise.padding(.top, 8) }
-                    planList(plans, selected).padding(.top, large ? 14 : 22)
-                    if large { charge(selected).padding(.top, 14) }
-                }
-                .padding(.horizontal, FangStyle.gutter)
-            }
-        } actions: {
-            buyButton(selected)
-            if !large {
-                charge(selected).padding(.top, 10)
-                links
-            }
-        } more: {
+        Group {
             if large {
-                VStack(alignment: .leading, spacing: 14) {
-                    promise
-                    links
+                ScrollView { largePage(plans, selected) }
+            } else {
+                // Beide Preise, Knopf und Bedingungen stehen immer ganz da: Wird es eng, fällt zuerst das Bild weg, dann rollt alles.
+                ViewThatFits(in: .vertical) {
+                    page(plans, selected, withPicture: true)
+                    page(plans, selected, withPicture: false)
+                    ScrollView { page(plans, selected, withPicture: false) }
                 }
-                .padding(.horizontal, FangStyle.gutter)
-                .padding(.top, 20)
             }
         }
+        .background(FangStyle.paper.ignoresSafeArea())
         .task { await purchases.loadProducts() }
         .onChange(of: purchases.hasAccess) { _, hasAccess in if hasAccess { onClose() } }
         .alert(item: $notice) { notice in
             Alert(title: Text(notice.title), message: Text(notice.text), dismissButton: .cancel(Text(T("common.close"))))
         }
+    }
+
+    private func page(_ plans: [FangPlan], _ selected: FangPlan?, withPicture: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            FangHeader(closing: "", action: onClose)
+            if withPicture { hero.padding(.top, 2) }
+            VStack(alignment: .leading, spacing: 0) {
+                title.padding(.top, 18)
+                promise.padding(.top, 8)
+                planList(plans, selected).padding(.top, 18)
+                Spacer(minLength: 14)
+                buyButton(selected)
+                charge(selected).padding(.top, 10)
+                links
+            }
+            .padding(.horizontal, FangStyle.gutter)
+        }
+        .padding(.bottom, 4)
+    }
+
+    /// Große Schrift: Überschrift, Preise und Knopf zuerst, alles rollt.
+    private func largePage(_ plans: [FangPlan], _ selected: FangPlan?) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            FangHeader(closing: "", action: onClose)
+            VStack(alignment: .leading, spacing: 0) {
+                title.padding(.top, 4)
+                planList(plans, selected).padding(.top, 14)
+                charge(selected).padding(.top, 14)
+                buyButton(selected).padding(.top, 16)
+                promise.padding(.top, 20)
+                links.padding(.top, 14)
+            }
+            .padding(.horizontal, FangStyle.gutter)
+        }
+        .padding(.bottom, 24)
     }
 
     // MARK: Bild
@@ -84,17 +104,29 @@ struct FangPaywall: View {
         return nil
     }
 
+    /// Der Fisch am Lineal, rechts daneben, was die App dazu sagt: Art, Länge und woher die Länge kommt.
     private func stage(_ picture: FishPicture, length: Double, range: ClosedRange<Double>?, measured: Bool, name: String) -> some View {
-        VStack(spacing: 12) {
-            FishAtTape(picture: picture, length: length, range: range)
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
-                Text(name).lineLimit(2).minimumScaleFactor(0.8)
-                Spacer(minLength: 0)
-                Text(CatchTable.lengthText(lengthCm: length, measured: measured)).monospacedDigit().lineLimit(1).fixedSize()
-            }
-            .font(FangStyle.font(17, .semibold))
-            .foregroundStyle(FangStyle.ink)
-            .padding(.horizontal, FangStyle.gutter)
+        let top = TapeMath.roomy(length: length, high: range?.upperBound ?? 0)
+        let end = CGFloat(TapeMath.position(max(length, range?.upperBound ?? 0), max: top))
+        return VStack(spacing: 12) {
+            MeasureTape(top: top, length: length, range: range)
+            FishOnTape(picture: picture, length: length, top: top)
+                .frame(minHeight: 88, alignment: .top)
+                .overlay {
+                    GeometryReader { geo in
+                        let left = FangStyle.gutter + (geo.size.width - FangStyle.gutter * 2) * end + 14
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(name).font(FangStyle.font(17, .semibold)).lineLimit(2).minimumScaleFactor(0.6)
+                            Text(CatchTable.lengthText(lengthCm: length, measured: measured))
+                                .font(FangStyle.font(17)).monospacedDigit().lineLimit(1)
+                            Text(measured ? T("length.measured.word") : T("measure.fromPhoto"))
+                                .font(FangStyle.font(13)).foregroundStyle(FangStyle.sub).lineLimit(2).minimumScaleFactor(0.8)
+                        }
+                        .foregroundStyle(FangStyle.ink)
+                        .frame(width: max(geo.size.width - FangStyle.gutter - left, 0), height: geo.size.height, alignment: .leading)
+                        .offset(x: left)
+                    }
+                }
         }
         .accessibilityElement(children: .combine)
     }
@@ -125,7 +157,7 @@ struct FangPaywall: View {
                 }
             }
         } else if purchases.isLoading {
-            ProgressView().frame(maxWidth: .infinity, minHeight: 154)
+            ProgressView().frame(maxWidth: .infinity, minHeight: 146)
         } else {
             VStack(alignment: .leading, spacing: 4) {
                 Text(CoreText.current("paywall.unavailable"))
@@ -258,7 +290,7 @@ private struct PlanCard: View {
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 10)
-            .frame(maxWidth: .infinity, minHeight: 72, alignment: .leading)
+            .frame(maxWidth: .infinity, minHeight: 68, alignment: .leading)
             .background(shape.fill(isOn ? FangStyle.petrolSoft : FangStyle.paper))
             .overlay(shape.strokeBorder(isOn ? FangStyle.chartreuse : FangStyle.hairline, lineWidth: isOn ? 2 : 1))
             .contentShape(shape)

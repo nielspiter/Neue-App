@@ -109,7 +109,13 @@ struct MeasurePage: View {
                     .disabled(value <= 0)
                 Button(secondTitle, action: onSecond).buttonStyle(FangTextButtonStyle())
             } more: {
-                EmptyView()
+                // Bei großer Schrift steht die Anleitung unter den Knöpfen, damit Zahl und Knopf zusammenbleiben.
+                if typeSize.isAccessibilitySize {
+                    VStack(spacing: 0) { hints }
+                        .foregroundStyle(FangStyle.ink)
+                        .multilineTextAlignment(.center)
+                        .padding(.bottom, 24)
+                }
             }
         }
         .background(FangStyle.paper.ignoresSafeArea())
@@ -118,35 +124,40 @@ struct MeasurePage: View {
 
     private var page: some View {
         VStack(spacing: 0) {
-            MeasureStage(picture: picture, value: $value, range: range, minSize: minSize)
-                .padding(.top, typeSize.isAccessibilitySize ? 8 : 32)
+            MeasureStage(picture: picture, value: $value, range: range, minSize: minSize,
+                         minHeight: typeSize.isAccessibilitySize ? 0 : 190)
+                .padding(.top, typeSize.isAccessibilitySize ? 8 : 24)
             Group {
                 if let span = MeasureDraft.estimateText(estimate) {
-                    Text(T("measure.fromPhoto")).font(FangStyle.font(15)).foregroundStyle(FangStyle.sub).padding(.top, 32)
+                    Text(T("measure.fromPhoto")).font(FangStyle.font(15)).foregroundStyle(FangStyle.sub).padding(.top, 20)
                     Text("≈ " + span).font(FangStyle.font(17, .semibold)).padding(.top, 2)
                 } else {
-                    Text(T("result.length.noReference")).font(FangStyle.font(15)).foregroundStyle(FangStyle.sub).padding(.top, 32)
+                    Text(T("result.length.noReference")).font(FangStyle.font(15)).foregroundStyle(FangStyle.sub).padding(.top, 20)
                 }
             }
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, FangStyle.gutter)
             LengthEntry(value: $value)
-                .padding(.horizontal, 12)
-                .padding(.top, 28)
-            Text(T("measure.how") + "\n" + T("measure.tap"))
-                .font(FangStyle.font(15))
-                .foregroundStyle(FangStyle.sub)
-                .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, FangStyle.gutter)
-                .padding(.top, 24)
-            Text(T("measure.counts"))
-                .font(FangStyle.font(15))
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 16)
-                .padding(.horizontal, FangStyle.gutter)
+                .padding(.top, 20)
+            if !typeSize.isAccessibilitySize { hints }
         }
         .foregroundStyle(FangStyle.ink)
         .multilineTextAlignment(.center)
         .frame(maxWidth: .infinity)
+    }
+
+    @ViewBuilder private var hints: some View {
+        Text(T("measure.how") + "\n" + T("measure.tap"))
+            .font(FangStyle.font(15))
+            .foregroundStyle(FangStyle.sub)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, FangStyle.gutter)
+            .padding(.top, 20)
+        Text(T("measure.counts"))
+            .font(FangStyle.font(15))
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, 12)
+            .padding(.horizontal, FangStyle.gutter)
     }
 }

@@ -7,7 +7,7 @@
 "unit.g" = "%@ g";
 "tab.log" = "Carnet";
 "q.welcome.title" = "Ton carnet de pêche";
-"q.welcome.sub" = "Photographie ta prise, l'appli fait le reste.";
+"q.welcome.sub" = "Prends une photo, Finmetra te donne l'espèce et la longueur.";
 "q.state.title" = "Où pêches-tu d'habitude ?";
 "q.state.sub" = "Les règles varient selon la région. Il y a des tableaux pour la Bavière, le Bade-Wurtemberg, la Hesse, la Basse-Saxe et la Rhénanie-du-Nord-Westphalie. Ils ne sont pas encore confirmés par le texte officiel ; le lien vers celui-ci est toujours indiqué.";
 "q.finish" = "Créer mon carnet";
@@ -424,8 +424,8 @@
 "delete.failed.title" = "Non supprimé";
 "delete.failed.body" = "La suppression a échoué, tes prises sont toujours là. Réessaie.";
 "manual.photo.failed" = "L'image n'a pas pu être chargée. Choisis-en une autre.";
-"rules.table.unproven" = "Valeurs du tableau, pas encore confirmées par le texte officiel. Source officielle : %@";
-"calendar.noSeason.table" = "aucune dans le tableau";
+"rules.table.unproven" = "Pas encore confirmé officiellement. Le texte officiel fait foi : %@";
+"calendar.noSeason.table" = "pas de fermeture dans le tableau";
 
 /* Neuaufbau „Wasserlinie = Maßband“ */
 "bite.best" = "%d de tes %d prises.";
@@ -514,3 +514,9 @@
 "verdict.rule" = "Règle officielle";
 "verdict.season.d" = "Jusqu'au %@, %@, selon le tableau";
 "verdict.size.d" = "%@, %@, selon le tableau";
+"result.more" = "Signes distinctifs et conseils";
+"manual.more" = "Date et photo";
+"sun.rise" = "Lever du soleil";
+"sun.set" = "Coucher du soleil";
+"waters.longest" = "Le plus long : %@";
+"species.search" = "Chercher une espèce";

@@ -7,7 +7,7 @@
 "unit.g" = "%@ g";
 "tab.log" = "Logboek";
 "q.welcome.title" = "Jouw vislogboek";
-"q.welcome.sub" = "Fotografeer je vangst, de app doet de rest.";
+"q.welcome.sub" = "Maak een foto en Finmetra noemt soort en lengte.";
 "q.state.title" = "Waar vis je meestal?";
 "q.state.sub" = "De regels verschillen per regio. Er zijn tabellen voor Beieren, Baden-Württemberg, Hessen, Nedersaksen en Noordrijn-Westfalen. Ze zijn nog niet bevestigd aan de hand van de officiële tekst; de link daarnaartoe staat er altijd bij.";
 "q.finish" = "Mijn logboek maken";
@@ -424,8 +424,8 @@
 "delete.failed.title" = "Niet verwijderd";
 "delete.failed.body" = "Verwijderen is niet gelukt, je vangsten zijn er nog. Probeer het opnieuw.";
 "manual.photo.failed" = "De afbeelding kon niet worden geladen. Kies een andere.";
-"rules.table.unproven" = "Tabelwaarden, nog niet bevestigd aan de hand van de officiële tekst. Officiële bron: %@";
-"calendar.noSeason.table" = "geen in de tabel";
+"rules.table.unproven" = "Nog niet officieel bevestigd. De officiële tekst geldt: %@";
+"calendar.noSeason.table" = "geen gesloten tijd in de tabel";
 
 /* Neuaufbau „Wasserlinie = Maßband“ */
 "bite.best" = "%d van je %d vangsten.";
@@ -514,3 +514,9 @@
 "verdict.rule" = "Officiële regel";
 "verdict.season.d" = "Tot en met %@, %@, volgens de tabel";
 "verdict.size.d" = "%@, %@, volgens de tabel";
+"result.more" = "Kenmerken en omgang";
+"manual.more" = "Datum en foto";
+"sun.rise" = "Zonsopgang";
+"sun.set" = "Zonsondergang";
+"waters.longest" = "Langste: %@";
+"species.search" = "Soort zoeken";

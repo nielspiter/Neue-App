@@ -70,7 +70,9 @@ struct EntrySheet: View {
     var note: Binding<String>? = nil
 
     var body: some View {
-        NavigationStack {
+        VStack(spacing: 0) {
+            // Alles gilt sofort beim Tippen, das Kreuz schließt nur.
+            FangHeader(closing: T("entry.title")) { dismiss() }
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
                     field(T("result.log.water"), T("result.log.water.placeholder"), $water)
@@ -85,13 +87,9 @@ struct EntrySheet: View {
                 .padding(FangStyle.gutter)
             }
             .scrollDismissesKeyboard(.interactively)
-            .fangBackground()
-            .navigationTitle(T("entry.title"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button(T("water.at.done")) { dismiss() } }
-            }
         }
+        .padding(.top, 10)
+        .fangBackground()
         .presentationDetents([.medium, .large])
     }
 

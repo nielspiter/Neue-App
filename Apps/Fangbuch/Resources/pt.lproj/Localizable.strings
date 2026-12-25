@@ -7,7 +7,7 @@
 "unit.g" = "%@ g";
 "tab.log" = "Diário";
 "q.welcome.title" = "O teu diário de pesca";
-"q.welcome.sub" = "Fotografa a tua captura, a app faz o resto.";
+"q.welcome.sub" = "Tira uma foto e o Finmetra diz-te a espécie e o comprimento.";
 "q.state.title" = "Onde costumas pescar?";
 "q.state.sub" = "As regras variam consoante a região. Há tabelas para a Baviera, Baden-Württemberg, Hesse, Baixa Saxónia e Renânia do Norte-Vestfália. Ainda não estão confirmadas no texto oficial; indicamos sempre a ligação.";
 "q.finish" = "Criar o meu diário";
@@ -424,8 +424,8 @@
 "delete.failed.title" = "Não apagado";
 "delete.failed.body" = "Não foi possível apagar, as tuas capturas continuam aí. Tenta de novo.";
 "manual.photo.failed" = "Não foi possível carregar a imagem. Escolhe outra.";
-"rules.table.unproven" = "Valores da tabela, ainda por confirmar no texto oficial. Fonte oficial: %@";
-"calendar.noSeason.table" = "nenhum na tabela";
+"rules.table.unproven" = "Ainda sem confirmação oficial. Vale o texto oficial: %@";
+"calendar.noSeason.table" = "sem defeso na tabela";
 
 /* Neuaufbau „Wasserlinie = Maßband“ */
 "bite.best" = "%d das tuas %d capturas.";
@@ -514,3 +514,9 @@
 "verdict.rule" = "Regra oficial";
 "verdict.season.d" = "Até %@, %@, segundo a tabela";
 "verdict.size.d" = "%@, %@, segundo a tabela";
+"result.more" = "Características e cuidados";
+"manual.more" = "Data e foto";
+"sun.rise" = "Nascer do sol";
+"sun.set" = "Pôr do sol";
+"waters.longest" = "O maior: %@";
+"species.search" = "Procurar espécie";

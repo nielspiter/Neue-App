@@ -1,7 +1,8 @@
 import SwiftUI
 import PhotoCore
 
-/// Schonzeiten-Kalender: zuerst die eigenen Zielfische, dann alle übrigen Arten der Regel-Tabelle des Bundeslands, mit Stand heute.
+/// Schonzeiten-Kalender: zuerst, was heute geschont ist, dann die eigenen Zielfische, dann alle übrigen Arten der Regel-Tabelle des
+/// Bundeslands, mit Stand heute.
 struct SeasonCalendarView: View {
     let region: FishingRegion
     var targets: [FishSpecies] = []
@@ -43,21 +44,10 @@ struct SeasonCalendarView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                FangTitle(text: T("calendar.title"), subtitle: T("calendar.today", todayText.glued), size: 22)
                 if let table {
-                    Link(destination: table.sourceURL) {
-                        Text(table.coverageText)
-                            .font(FangStyle.text(.subheadline))
-                            .multilineTextAlignment(.leading)
-                    }
-                    .tint(FangStyle.chartreuse)
                     let own = rows.filter { targets.contains($0.species) }
                     let others = rows.filter { !targets.contains($0.species) }
-                    if !targets.isEmpty {
-                        Text(SeasonToday.line(targets: targets, region: region, now: now))
-                            .font(FangStyle.font(17))
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
+                    todayBlock(table)
                     if !own.isEmpty { group(T("profile.section.targets"), own) }
                     if !others.isEmpty { group(own.isEmpty ? nil : T("calendar.others"), others) }
                     footer(table)
@@ -67,17 +57,38 @@ struct SeasonCalendarView: View {
             }
             .foregroundStyle(FangStyle.ink)
             .padding(.horizontal, FangStyle.gutter)
-            .padding(.top, 12)
+            .padding(.top, 16)
             .padding(.bottom, 24)
         }
         .fangBackground()
-        .navigationTitle(T("calendar.title"))
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar(.visible, for: .navigationBar)
-        .fangTopBar()
-        // Der Name steht groß auf der Seite, in der Leiste stünde er doppelt.
-        .toolbar { ToolbarItem(placement: .principal) { Text(verbatim: "") } }
+        .fangSubpage(T("calendar.title"))
         .keepsFresh($now)
+    }
+
+    /// Datum, darunter groß die Antwort für heute; Einschränkungen und die amtliche Quelle stehen einmal klein darunter.
+    private func todayBlock(_ table: RegionTable) -> some View {
+        let lines = SeasonToday.statements(targets: targets, region: region, now: now)
+        return VStack(alignment: .leading, spacing: 4) {
+            Text(T("calendar.today", todayText.glued)).font(FangStyle.font(15)).foregroundStyle(FangStyle.sub)
+            if let first = lines.first {
+                Text(first)
+                    .font(FangStyle.font(22, .semibold))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+            }
+            ForEach(Array(lines.dropFirst()), id: \.self) { hint in
+                Text(hint).font(FangStyle.font(15)).fixedSize(horizontal: false, vertical: true)
+            }
+            Link(destination: table.sourceURL) {
+                Text(table.coverageText)
+                    .font(FangStyle.font(13))
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .tint(FangStyle.chartreuse)
+            .padding(.top, 2)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func group(_ title: String?, _ rows: [Row]) -> some View {
@@ -100,8 +111,8 @@ struct SeasonCalendarView: View {
         let segments = SeasonBandMath.segments(row.rule.seasons)
         let area = SeasonBandMath.areaSegments(row.rule.seasons)
         return VStack(alignment: .leading, spacing: 4) {
-            FangStack(alignment: .firstTextBaseline, spacing: 12) {
-                Text(row.species.title).font(FangStyle.text(.body, bold: true)).wholeWords(row.species.title)
+            FangStack(alignment: .center, spacing: 12) {
+                SpeciesName(species: row.species)
                 Spacer(minLength: 0)
                 if !status.isEmpty {
                     Text(status).font(FangStyle.text(.subheadline, bold: true)).foregroundStyle(tint(row))
@@ -110,12 +121,9 @@ struct SeasonCalendarView: View {
             if !segments.isEmpty || !area.isEmpty {
                 SeasonBand(segments: segments, areaSegments: area, today: SeasonBandMath.middle(MonthDay(date: now)))
             }
-            Text(seasonText(row.rule, proven: row.proven)).font(FangStyle.text(.subheadline)).foregroundStyle(FangStyle.sub)
+            Text([seasonText(row.rule, proven: row.proven), sizeText(row.rule) ?? ""].filter { !$0.isEmpty }.joined(separator: ", "))
+                .font(FangStyle.text(.subheadline)).foregroundStyle(FangStyle.sub)
                 .fixedSize(horizontal: false, vertical: true)
-            if let size = sizeText(row.rule) {
-                Text(size).font(FangStyle.text(.subheadline)).foregroundStyle(FangStyle.sub)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
             if row.marked {
                 Text(T("plan.status.unproven")).font(FangStyle.text(.footnote)).foregroundStyle(FangStyle.sub)
             }

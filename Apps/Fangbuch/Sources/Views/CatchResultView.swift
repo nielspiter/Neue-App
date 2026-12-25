@@ -148,7 +148,7 @@ struct CatchResultView: View {
     // MARK: Karte
 
     private var card: some View {
-        FangActionPage(bleeds: fish == nil) {
+        FangActionPage(bleeds: fish == nil, moreTitle: T("result.more")) {
             VStack(alignment: .leading, spacing: 0) {
                 top
                 facts.padding(.horizontal, FangStyle.gutter)
@@ -158,7 +158,10 @@ struct CatchResultView: View {
         } more: {
             extras
                 .padding(.horizontal, FangStyle.gutter)
-                .padding(.top, 28)
+        }
+        .overlay(alignment: .topTrailing) {
+            // Neben dem Kreuz statt unter den Angaben: Beispiel bleibt sofort als Beispiel zu erkennen.
+            if isDemo { DemoPill().padding(.trailing, FangStyle.gutter).frame(minHeight: 44) }
         }
         .overlay(alignment: .topLeading) {
             FangCircleButton(symbol: "xmark", label: T("common.close"), onPhoto: fish == nil) { onDone(false) }
@@ -172,7 +175,7 @@ struct CatchResultView: View {
                 .padding(.top, 60)
         } else {
             Color.clear
-                .frame(height: typeSize.isAccessibilitySize ? 156 : 304)
+                .frame(height: typeSize.isAccessibilitySize ? 156 : 232)
                 .frame(maxWidth: .infinity)
                 .overlay { Image(uiImage: image).resizable().scaledToFill() }
                 .clipped()
@@ -182,6 +185,13 @@ struct CatchResultView: View {
                         .frame(height: 90)
                 }
                 .accessibilityHidden(true)
+            // Das Foto liegt nicht im Maßstab, das Lineal darunter zeigt nur die Zahl gegen das Schonmaß.
+            if let best = lengthInfo.best {
+                let minSize = outcome.rule?.minSizeCm ?? 0
+                MeasureTape(top: TapeMath.top(length: best, range: estimatedRange, minSize: minSize), length: best, range: estimatedRange,
+                            minSize: minSize)
+                    .padding(.top, 8)
+            }
         }
     }
 
@@ -189,22 +199,17 @@ struct CatchResultView: View {
         let large = typeSize.isAccessibilitySize
         let text = VerdictText(outcome: outcome, species: species, region: region, length: lengthInfo, date: now)
         return VStack(alignment: .leading, spacing: 0) {
-            if large {
-                Text(speciesName).font(FangStyle.font(22, .semibold)).foregroundStyle(FangStyle.ink)
-                    .wholeWords(speciesName)
-                    .padding(.top, 12)
-            }
-            lengthRow(large: large).padding(.top, large ? 4 : 20)
+            speciesHead.padding(.top, large ? 10 : 14)
+            lengthRow(large: large).padding(.top, large ? 4 : 8)
             VerdictBlock(text: text, parts: large ? .title : .all) { showsRule = true }
-                .padding(.top, large ? 14 : 18)
+                .padding(.top, 14)
                 .animation(reduceMotion ? nil : .easeInOut, value: outcome.verdict)
             if !large {
                 Rectangle().fill(FangStyle.hairline).frame(height: 1).padding(.top, 14)
-                speciesRow
                 entryRow
             }
             FateSwitch(released: Binding(get: { released }, set: { released = $0; releaseTouched = true }))
-                .padding(.top, 14)
+                .padding(.top, large ? 14 : 6)
             if !released, !clear {
                 Text(T("result.log.keepWarning"))
                     .font(FangStyle.font(15, .semibold))
@@ -214,10 +219,8 @@ struct CatchResultView: View {
             }
             if large {
                 VerdictBlock(text: text, parts: .details) { showsRule = true }.padding(.top, 16)
-                speciesRow
                 entryRow
             }
-            if isDemo { DemoPill().padding(.top, 14) }
         }
         .onChange(of: clear) { _, new in
             if !releaseTouched { released = !new }
@@ -228,7 +231,7 @@ struct CatchResultView: View {
         FangStack(alignment: .bottom, spacing: 8) {
             if let best = lengthInfo.best {
                 BigNumber(number: CatchTable.cmText(lengthCm: best, measured: measure.isMeasured), unit: T("table.cm"),
-                          size: large ? 68 : 76)
+                          size: large ? 56 : 64)
                     .layoutPriority(1)
             } else {
                 Text(T("length.none")).font(FangStyle.font(28, .semibold)).foregroundStyle(FangStyle.sub)
@@ -253,13 +256,34 @@ struct CatchResultView: View {
         return T("length.fromPhoto", span)
     }
 
-    private var speciesRow: some View {
+    /// Die Art groß unter dem Bild, darunter wie sicher sie ist. Antippen bestätigt oder ändert sie.
+    private var speciesHead: some View {
         Button { pickingSpecies = true } label: {
-            FangRow(title: speciesName, detail: chosenSpecies == nil ? T("confidence.\(analysis.species.confidence)") : T("confidence.confirmed")) {
-                Text(T("result.species.other")).font(FangStyle.font(15, .semibold)).foregroundStyle(FangStyle.chartreuse)
+            VStack(alignment: .leading, spacing: 0) {
+                FangStack(alignment: .firstTextBaseline, spacing: 10) {
+                    Text(speciesName)
+                        .font(FangStyle.font(28, .semibold))
+                        .foregroundStyle(FangStyle.ink)
+                        .wholeWords(speciesName)
+                        .layoutPriority(1)
+                    Spacer(minLength: 0)
+                    Text(T("result.species.other"))
+                        .font(FangStyle.font(15, .semibold))
+                        .foregroundStyle(FangStyle.chartreuse)
+                        .lineLimit(1)
+                        .fixedSize()
+                }
+                Text(chosenSpecies == nil ? T("confidence.\(analysis.species.confidence)") : T("confidence.confirmed"))
+                    .font(FangStyle.font(15))
+                    .foregroundStyle(FangStyle.sub)
+                    .fixedSize(horizontal: false, vertical: true)
             }
+            .multilineTextAlignment(.leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
     }
 
     private var entryRow: some View {

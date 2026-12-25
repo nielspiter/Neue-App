@@ -14,10 +14,11 @@ struct WaterView: View {
     @AppStorage(Bait.storageKey) private var baitRaw = Bait.other.rawValue
     @State private var showManual = false
     @State private var editing = false
-    @State private var opened: Catch?
     /// Heute: stellt sich um Mitternacht und beim Zurückkehren neu.
     @State private var now = FangClock.now
     let onScan: () -> Void
+    @Binding var opened: Catch?
+    @Binding var showsCalendar: Bool
 
     private var profile: AnglerProfile { AnglerProfile(answers: OnboardingStore.load()) }
     private var today: [Catch] { CatchInsights.today(catches, now: now) }
@@ -50,6 +51,9 @@ struct WaterView: View {
             .navigationTitle(T("tab.today"))
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(item: $opened) { item in CatchDetailView(item: item) }
+            .navigationDestination(isPresented: $showsCalendar) {
+                SeasonCalendarView(region: profile.region, targets: profile.targets)
+            }
             .sheet(isPresented: $showManual) { ManualEntryView() }
             .sheet(isPresented: $editing) {
                 EntrySheet(water: $water, bait: Binding(get: { bait }, set: { baitRaw = $0.rawValue }))
@@ -156,12 +160,12 @@ struct WaterView: View {
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
                     .padding(.horizontal, FangStyle.gutter)
-                    .padding(.bottom, FangStyle.dockOverhang + 10)
+                    .padding(.bottom, 10)
             }
         } else {
             FangStack(spacing: 8) {
                 FangLink(title: T("today.manual")) { showManual = true }
-                Spacer(minLength: 70)
+                Spacer(minLength: 16)
                 if let line {
                     Text(line)
                         .font(FangStyle.font(15))
@@ -171,7 +175,7 @@ struct WaterView: View {
                 }
             }
             .padding(.horizontal, FangStyle.gutter)
-            .padding(.bottom, typeSize.isAccessibilitySize ? FangStyle.dockOverhang + 10 : 4)
+            .padding(.bottom, typeSize.isAccessibilitySize ? 10 : 4)
         }
     }
 }
@@ -340,6 +344,13 @@ enum SeasonToday {
         // Zielfische mit Gewässer-Schonzeit oder ohne Eintrag nie unterschlagen.
         lines += hints(targets: targets, region: region, now: now, calendar: calendar)
         return lines.joined(separator: "\n")
+    }
+
+    /// Dieselben Aussagen einzeln, ohne den Verweis auf die Tabelle: für Seiten, auf denen die Tabelle schon steht (getestet).
+    static func statements(targets: [FishSpecies], region: FishingRegion, now: Date = FangClock.now,
+                           calendar: Calendar = RuleCheck.calendar) -> [String] {
+        line(targets: targets, region: region, now: now, calendar: calendar).components(separatedBy: "\n")
+            .filter { $0 != T("season.row.table") }
     }
 
     /// Woher die gezeigten Regeln kommen: der Vergleichstag nur für belegte Arten, die übrigen mit Namen als „nicht bestätigt“.

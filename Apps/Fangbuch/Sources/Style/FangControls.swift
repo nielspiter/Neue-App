@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import PhotoCore
 
 /// Runder Knopf oben links (Schließen, Zurück): 32 pt groß, 44 pt Tippfläche. Auf einem Foto immer hell.
@@ -23,27 +24,105 @@ struct FangCircleButton: View {
     }
 }
 
-/// Kopfzeile eigener Seiten: runder Knopf links, Titel in der Mitte.
-struct FangHeader: View {
+/// Kopfzeile jeder Seite, die sich schließen oder verlassen lässt: runder Knopf, daneben der Titel, rechts höchstens ein Verweis.
+struct FangHeader<Trailing: View>: View {
     let title: String
     let symbol: String
     let label: String
     let action: () -> Void
+    let trailing: Trailing
+
+    init(title: String, symbol: String, label: String, action: @escaping () -> Void, @ViewBuilder trailing: () -> Trailing) {
+        self.title = title
+        self.symbol = symbol
+        self.label = label
+        self.action = action
+        self.trailing = trailing()
+    }
 
     var body: some View {
-        HStack(spacing: 0) {
+        HStack(spacing: 4) {
             FangCircleButton(symbol: symbol, label: label, action: action)
             Text(title)
                 .font(FangStyle.font(17, .semibold))
                 .foregroundStyle(FangStyle.ink)
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
-                .frame(maxWidth: .infinity)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityAddTraits(.isHeader)
-            Color.clear.frame(width: 44, height: 44)
+            trailing.padding(.trailing, 6)
         }
+        .frame(minHeight: 44)
         .padding(.horizontal, 14)
         .background(FangStyle.paper)
+    }
+}
+
+extension FangHeader where Trailing == EmptyView {
+    init(title: String, symbol: String, label: String, action: @escaping () -> Void) {
+        self.init(title: title, symbol: symbol, label: label, action: action) { EmptyView() }
+    }
+
+    /// Kopf eines Blatts mit Kreuz.
+    init(closing title: String, action: @escaping () -> Void) {
+        self.init(title: title, symbol: "xmark", label: T("common.close"), action: action) { EmptyView() }
+    }
+}
+
+/// Unterseite: derselbe Kopf wie auf den eigenen Blättern statt der Systemleiste, mit Haarlinie. Zurückwischen bleibt.
+private struct FangSubpage<Trailing: View>: ViewModifier {
+    @Environment(\.dismiss) private var dismiss
+    let title: String
+    let trailing: Trailing
+
+    func body(content: Content) -> some View {
+        content
+            .safeAreaInset(edge: .top, spacing: 0) {
+                VStack(spacing: 0) {
+                    FangHeader(title: title, symbol: "chevron.left", label: T("common.back"), action: { dismiss() }) { trailing }
+                    Rectangle().fill(FangStyle.hairline).frame(height: FangStyle.hair)
+                }
+                .background(FangStyle.paper.ignoresSafeArea(edges: .top))
+            }
+            .background { SwipeBack().accessibilityHidden(true) }
+            .navigationTitle(title)
+            .toolbar(.hidden, for: .navigationBar)
+    }
+}
+
+extension View {
+    func fangSubpage(_ title: String) -> some View {
+        modifier(FangSubpage(title: title, trailing: EmptyView()))
+    }
+
+    func fangSubpage<Trailing: View>(_ title: String, @ViewBuilder trailing: () -> Trailing) -> some View {
+        modifier(FangSubpage(title: title, trailing: trailing()))
+    }
+}
+
+/// Ohne Systemleiste schaltet iOS das Zurückwischen vom Rand ab. Hier wird es wieder eingeschaltet, nur auf Unterseiten.
+private struct SwipeBack: UIViewControllerRepresentable {
+    func makeUIViewController(context: Context) -> Host { Host() }
+    func updateUIViewController(_ controller: Host, context: Context) {}
+
+    final class Host: UIViewController {
+        override func viewDidAppear(_ animated: Bool) {
+            super.viewDidAppear(animated)
+            guard let gesture = navigationController?.interactivePopGestureRecognizer else { return }
+            gesture.delegate = SwipeBackGate.shared
+            gesture.isEnabled = true
+        }
+    }
+}
+
+/// Lässt das Wischen nur zu, wenn es eine Seite zurück gibt: Auf der untersten Seite bliebe die App sonst hängen.
+@MainActor
+private final class SwipeBackGate: NSObject, UIGestureRecognizerDelegate {
+    static let shared = SwipeBackGate()
+
+    func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+        guard let navigation = gestureRecognizer.view?.next as? UINavigationController else { return false }
+        return navigation.viewControllers.count > 1 && navigation.transitionCoordinator == nil
     }
 }
 
@@ -83,15 +162,17 @@ struct FangRow<Trailing: View>: View {
     }
 }
 
-/// Feiner Pfeil rechts in einer Zeile.
+/// Feiner Pfeil rechts in einer Zeile: nach rechts öffnet eine Seite, nach oben und unten eine Auswahl.
 struct FangChevron: View {
+    var symbol = "chevron.right"
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         if !typeSize.isAccessibilitySize {
-            Image(systemName: "chevron.right")
+            Image(systemName: symbol)
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(FangStyle.tick)
+                .frame(width: 12, alignment: .trailing)
                 .accessibilityHidden(true)
         }
     }
@@ -100,7 +181,7 @@ struct FangChevron: View {
 /// Wert rechts in einer Zeile, dahinter der Pfeil.
 struct FangValue: View {
     let text: String
-    var chevron = true
+    var symbol = "chevron.right"
 
     var body: some View {
         HStack(spacing: 10) {
@@ -112,7 +193,7 @@ struct FangValue: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
             }
-            if chevron { FangChevron() }
+            FangChevron(symbol: symbol)
         }
     }
 }
@@ -161,39 +242,84 @@ struct FateSwitch: View {
     }
 }
 
-/// Seite mit Knöpfen am unteren Rand. Bei den großen Schriftgrößen rollen die Knöpfe mit dem Inhalt mit, damit Platz zum Lesen bleibt.
+/// Passt eine Seite samt Knöpfen auf den Bildschirm? Reine Logik, getestet.
+enum PageFit {
+    /// Höhe über den Knöpfen: Haarlinie und Abstand.
+    static let gap: CGFloat = 13
+
+    /// `true`: Die Knöpfe rollen mit dem Inhalt mit, statt eine Zeile darüber abzuschneiden. Vor der ersten Messung `false`.
+    static func rolls(content: CGFloat, actions: CGFloat, page: CGFloat) -> Bool {
+        page > 0 && content > 0 && content + actions + gap > page + 0.5
+    }
+}
+
+extension View {
+    /// Merkt sich die Höhe dieser Ansicht, auf Wunsch mit dem Rand unter der Statusleiste.
+    func readsHeight(_ height: Binding<CGFloat>, withTopInset: Bool = false) -> some View {
+        background {
+            GeometryReader { geo in
+                let value = geo.size.height + (withTopInset ? geo.safeAreaInsets.top : 0)
+                Color.clear
+                    .onAppear { height.wrappedValue = value }
+                    .onChange(of: value) { _, new in height.wrappedValue = new }
+            }
+        }
+    }
+}
+
+/// Seite mit Knöpfen am unteren Rand auf deckendem Grund. Passt der Inhalt nicht ganz darüber (kleines iPhone, große Schrift, Tastatur),
+/// rollen die Knöpfe mit: So steht nie eine halbe Zeile über ihnen. Was zum Weiterlesen folgt, beginnt erst unter dem Bildschirm, ein
+/// Verweis (`moreTitle`) führt hin.
 struct FangActionPage<Content: View, Actions: View, More: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     /// Foto bis unter die Statusleiste.
     var bleeds = false
+    /// Verweis auf den Teil darunter; `nil` = es gibt keinen.
+    var moreTitle: String? = nil
     @ViewBuilder let content: Content
     @ViewBuilder let actions: Actions
-    /// Was zum Weiterlesen folgt: bei großer Schrift erst nach den Knöpfen.
+    /// Was zum Weiterlesen folgt.
     @ViewBuilder let more: More
+    @State private var contentHeight: CGFloat = 0
+    @State private var actionsHeight: CGFloat = 0
+    @State private var pageHeight: CGFloat = 0
 
     var body: some View {
-        let large = typeSize.isAccessibilitySize
-        ScrollView {
-            VStack(spacing: 0) {
-                content
-                if large { buttons.padding(.top, 16) }
-                more
-            }
-            .padding(.bottom, 24)
-        }
-        .scrollDismissesKeyboard(.interactively)
-        .ignoresSafeArea(edges: bleeds ? .top : [])
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            if !large {
-                buttons
-                    .padding(.top, 12)
-                    .background(alignment: .top) {
-                        FangStyle.paper
-                            .ignoresSafeArea(edges: .bottom)
-                            .overlay(alignment: .top) { fade.offset(y: -20) }
+        let rolls = typeSize.isAccessibilitySize || PageFit.rolls(content: contentHeight, actions: actionsHeight, page: pageHeight)
+        let room = rolls ? 0 : max(pageHeight - actionsHeight - PageFit.gap, 0)
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(spacing: 0) {
+                    VStack(spacing: 0) {
+                        content
+                        if let moreTitle, !typeSize.isAccessibilitySize {
+                            cue(moreTitle) { withAnimation { proxy.scrollTo("more", anchor: .top) } }
+                        }
                     }
+                    .padding(.bottom, 8)
+                    .readsHeight($contentHeight)
+                    .frame(minHeight: room, alignment: .top)
+                    if rolls { buttons.padding(.top, 8) }
+                    VStack(spacing: 0) { more }
+                        .padding(.top, moreTitle == nil ? 0 : 20)
+                        .padding(.bottom, moreTitle == nil ? 0 : 24)
+                        .id("more")
+                }
+            }
+            .scrollDismissesKeyboard(.interactively)
+            .scrollBounceBehavior(.basedOnSize)
+            .ignoresSafeArea(edges: bleeds ? .top : [])
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if !rolls {
+                    VStack(spacing: 0) {
+                        Rectangle().fill(FangStyle.hairline).frame(height: 1)
+                        buttons.padding(.top, PageFit.gap - 1)
+                    }
+                    .background(FangStyle.paper.ignoresSafeArea(edges: .bottom))
+                }
             }
         }
+        .readsHeight($pageHeight, withTopInset: bleeds)
         .background(FangStyle.paper.ignoresSafeArea())
     }
 
@@ -201,12 +327,21 @@ struct FangActionPage<Content: View, Actions: View, More: View>: View {
         VStack(spacing: 0) { actions }
             .padding(.horizontal, FangStyle.gutter)
             .padding(.bottom, 4)
+            .readsHeight($actionsHeight)
     }
 
-    private var fade: some View {
-        LinearGradient(colors: [FangStyle.paper.opacity(0), FangStyle.paper], startPoint: .top, endPoint: .bottom)
-            .frame(height: 20)
-            .allowsHitTesting(false)
+    private func cue(_ title: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 6) {
+                Text(title).font(FangStyle.font(15, .semibold))
+                Image(systemName: "chevron.down").font(.system(size: 12, weight: .semibold)).accessibilityHidden(true)
+            }
+            .foregroundStyle(FangStyle.chartreuse)
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .padding(.horizontal, FangStyle.gutter)
     }
 }
 

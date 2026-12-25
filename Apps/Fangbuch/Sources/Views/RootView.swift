@@ -8,6 +8,7 @@ struct RootView: View {
     @Environment(\.modelContext) private var context
     @State private var tab = "today"
     @State private var showScan = false
+    /// Auf „Heute“ geöffneter Fang (auch für Bildschirmfotos).
     @State private var shotCatch: Catch?
     @State private var shotCalendar = false
     @State private var shotClub = false
@@ -30,11 +31,11 @@ struct RootView: View {
     }
 
     var body: some View {
-        // Menü wie im Leitbild (LEITBILD.md): Heute · Gewässer · [Fang] · Beißzeit · Ich, Mittelknopf aus der Kern-Leiste.
-        TabShell(
+        // Menü wie im Leitbild (LEITBILD.md): Heute · Gewässer · [Fang] · Beißzeit · Ich.
+        FangShell(
             tabs: [
                 ShellTab(id: "today", title: T("tab.today"), systemImage: "fish") {
-                    WaterView(onScan: { openScan() })
+                    WaterView(onScan: { openScan() }, opened: $shotCatch, showsCalendar: $shotCalendar)
                 },
                 secondTab,
                 ShellTab(id: "bite", title: T("tab.bite"), systemImage: "clock") {
@@ -81,15 +82,9 @@ struct RootView: View {
         .sheet(isPresented: Binding(get: { capReached != nil }, set: { if !$0 { capReached = nil } })) {
             CapReachedSheet(start: capReached ?? .dayCapReached)
         }
-        .sheet(item: $shotCatch) { item in
-            NavigationStack { CatchDetailView(item: item) }
-        }
         .sheet(isPresented: $shotManual) { ManualEntryView() }
         .sheet(isPresented: $shotBackup) { NavigationStack { BackupView() } }
         .sheet(isPresented: $shotClub) { ClubRuleEditor(species: .pike) }
-        .sheet(isPresented: $shotCalendar) {
-            NavigationStack { calendarShot }
-        }
         .fullScreenCover(isPresented: $showScan) {
             ScanFlowView<CatchAnalysis, CatchResultView>(
                 config: AppRecipe.scanConfig(profile: AnglerProfile(answers: OnboardingStore.load())),
@@ -115,11 +110,6 @@ struct RootView: View {
             core.wantsImmediateScan = false
             openScan()
         }
-    }
-
-    private var calendarShot: some View {
-        let profile = AnglerProfile(answers: OnboardingStore.load())
-        return SeasonCalendarView(region: profile.region, targets: profile.targets)
     }
 
     /// Jeder Weg zur Kamera: zuerst die faire Obergrenze (`FairCap`), danach der Ablauf des Kerns wie bisher
@@ -159,10 +149,10 @@ struct CapReachedSheet: View {
             if manual {
                 ManualEntryView()
             } else {
-                NavigationStack {
+                VStack(spacing: 0) {
+                    FangHeader(closing: T("cap.title")) { dismiss() }
                     ScrollView {
                         VStack(alignment: .leading, spacing: 16) {
-                            FangTitle(text: T("cap.title"))
                             Text(FairCap.reachedText(start))
                                 .font(FangStyle.text(.body))
                                 .foregroundStyle(FangStyle.ink)
@@ -176,13 +166,9 @@ struct CapReachedSheet: View {
                         }
                         .padding(FangStyle.gutter)
                     }
-                    .fangBackground()
-                    .toolbar {
-                        ToolbarItem(placement: .cancellationAction) {
-                            Button(T("common.close")) { dismiss() }
-                        }
-                    }
                 }
+                .padding(.top, 10)
+                .fangBackground()
             }
         }
         .presentationDetents(detents)

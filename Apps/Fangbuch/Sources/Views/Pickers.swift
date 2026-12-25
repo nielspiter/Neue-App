@@ -17,7 +17,11 @@ struct SpeciesPicker: View {
     }
 
     var body: some View {
-        NavigationStack {
+        VStack(spacing: 0) {
+            FangHeader(title: T("result.species.edit"), symbol: "xmark", label: T("common.cancel")) { dismiss() }
+            FangSearchField(text: $search, prompt: T("species.search"))
+                .padding(.horizontal, FangStyle.gutter)
+                .padding(.vertical, 8)
             List {
                 if search.isEmpty {
                     if let suggestion {
@@ -41,12 +45,10 @@ struct SpeciesPicker: View {
             }
             .listStyle(.plain)
             .scrollContentBackground(.hidden)
-            .fangBackground()
-            .searchable(text: $search)
-            .navigationTitle(T("result.species.edit"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } } }
+            .scrollDismissesKeyboard(.immediately)
         }
+        .padding(.top, 10)
+        .fangBackground()
     }
 
     private func row(_ species: FishSpecies) -> some View {
@@ -72,6 +74,33 @@ struct SpeciesPicker: View {
         .listRowInsets(EdgeInsets(top: 10, leading: FangStyle.gutter, bottom: 10, trailing: FangStyle.gutter))
         .listRowSeparatorTint(FangStyle.hairline)
         .listRowBackground(FangStyle.paper)
+    }
+}
+
+/// Suchfeld auf leiser Fläche (Fangbuch, Artenliste).
+struct FangSearchField: View {
+    @Binding var text: String
+    let prompt: String
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "magnifyingglass").foregroundStyle(FangStyle.sub).accessibilityHidden(true)
+            TextField(prompt, text: $text)
+                .font(FangStyle.text(.body))
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .submitLabel(.search)
+            if !text.isEmpty {
+                Button { text = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(FangStyle.sub) }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(T("common.cancel"))
+            }
+        }
+        .foregroundStyle(FangStyle.ink)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 8)
+        .frame(minHeight: 44)
+        .background(FangStyle.shade, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 }
 

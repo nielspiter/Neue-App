@@ -115,11 +115,20 @@ final class LinealTests: XCTestCase {
     // MARK: Beißzeit und Sonne
 
     func testBiteShoalKeepsNeighboursApart() {
-        XCTAssertEqual(BiteShoal.rows([5.35, 5.55, 5.67, 7.2, 20.5]), [0, 1, 2, 0, 0])
+        // Die Fische sind 52 Punkte breit, das sind 3,7 Stunden: Wer näher liegt, bekommt eine eigene Reihe.
+        XCTAssertEqual(BiteShoal.rows([5.35, 5.55, 5.67, 7.2, 9.1, 20.5]), [0, 1, 2, 3, 0, 0])
         XCTAssertEqual(BiteShoal.rows([]), [])
         let fish = BiteShoal.fish([entry(.pike, 78, date: date(hour: 19, minute: 30)), entry(.perch, 31, date: date(hour: 6))], calendar: calendar)
         XCTAssertEqual(fish.map(\.hour), [6, 19.5])
         XCTAssertEqual(fish.map(\.species), [.perch, .pike])
+    }
+
+    /// Die Linie „jetzt“ beginnt unter den Fischen, die an ihrer Stelle liegen, und streicht keinen durch.
+    func testNowLineStartsBelowTheFish() {
+        XCTAssertEqual(BiteShoal.firstFreeRow(at: 9.7, hours: [5.35, 9.2, 20.5], rows: [0, 0, 0]), 1)
+        XCTAssertEqual(BiteShoal.firstFreeRow(at: 6, hours: [5.35, 5.55, 9.2], rows: [0, 1, 0]), 2)
+        XCTAssertEqual(BiteShoal.firstFreeRow(at: 14, hours: [5.35, 9.2], rows: [0, 0]), 0)
+        XCTAssertEqual(BiteShoal.firstFreeRow(at: 14, hours: [], rows: []), 0)
     }
 
     func testBestWindowAcrossMidnightHasTwoParts() {
@@ -277,9 +286,71 @@ final class LinealTests: XCTestCase {
         XCTAssertEqual(OwnShoal.spots.count, 12)
     }
 
-    func testWaterShowsItsMostCommonFish() {
-        XCTAssertEqual(WaterStat.commonSpecies([entry(.pike, 78), entry(.perch, 20), entry(.perch, 22)]), .perch)
-        XCTAssertEqual(WaterStat.commonSpecies([]), .other)
+    /// Je Gewässer zählt der längste selbst gemessene Fisch von dort, nie einer ohne Maß oder aus einem anderen Gewässer.
+    func testWaterShowsItsLongestMeasuredFish() {
+        let catches = [entry(.pike, 78, water: "Ammersee"), entry(.perch, 31, water: "ammersee "), entry(.carp, 90, water: "Weiher"),
+                       entry(.roach, 0, water: "Bach")]
+        XCTAssertEqual(WaterStat.longest(catches, at: CatchInsights.speciesKey("Ammersee"))?.fishSpecies, .pike)
+        XCTAssertEqual(WaterStat.longest(catches, at: CatchInsights.speciesKey("Weiher"))?.lengthCm, 90)
+        XCTAssertNil(WaterStat.longest(catches, at: CatchInsights.speciesKey("Bach")))
+        XCTAssertNil(WaterStat.longest([], at: "ammersee"))
+    }
+
+    /// Nebeneinander entweder nur eigene Bilder oder nur Zeichnungen.
+    func testFishSideBySideShareOneLook() {
+        XCTAssertFalse(FishPicture.showsOwn([]))
+        XCTAssertTrue(FishPicture.showsOwn([Data([1]), Data([2])]))
+        XCTAssertFalse(FishPicture.showsOwn([Data([1]), nil]))
+        XCTAssertFalse(FishPicture.showsOwn([Data([1]), Data()]))
+    }
+
+    /// Kleine Fische kommen aus einer fein verkleinerten Fassung, große aus dem ganzen Bild.
+    func testSmallFishAreScaledDown() throws {
+        let small = try XCTUnwrap(SmallFish.image(.perch, width: 52))
+        XCTAssertEqual(small.size.width, 60, accuracy: 0.5)
+        XCTAssertEqual(small.size.height / small.size.width, FishFigure.perch.ratio, accuracy: 0.02)
+        XCTAssertNil(SmallFish.image(.perch, width: 300))
+        XCTAssertNil(SmallFish.image(.perch, width: 0))
+    }
+
+    // MARK: Seiten
+
+    /// Passt der Inhalt nicht über die Knöpfe, rollen sie mit; vor der ersten Messung bleiben sie unten.
+    func testActionsRollWhenThePageIsTooShort() {
+        XCTAssertFalse(PageFit.rolls(content: 0, actions: 0, page: 0))
+        XCTAssertFalse(PageFit.rolls(content: 600, actions: 58, page: 759))
+        XCTAssertTrue(PageFit.rolls(content: 700, actions: 58, page: 759))
+        XCTAssertFalse(PageFit.rolls(content: 688, actions: 58, page: 759), "genau passend")
+    }
+
+    /// Größte Schrift: Eine Überschrift ist nie kleiner als der Text darunter.
+    func testHeadingsStayLargerThanText() {
+        let huge: CGFloat = 200
+        for heading in [CGFloat(20), 22, 28, 34] {
+            for text in [CGFloat(13), 15, 17] {
+                XCTAssertGreaterThan(FangStyle.bounded(heading, huge), FangStyle.bounded(text, huge), "\(heading) \(text)")
+            }
+        }
+        XCTAssertEqual(FangStyle.bounded(17, 17), 17)
+        XCTAssertEqual(FangStyle.bounded(76, huge), 95)
+    }
+
+    /// Bezahlseite: Neben dem Fisch bleibt Platz für Art und Länge.
+    func testRoomyTapeLeavesSpaceBesideTheFish() {
+        XCTAssertEqual(TapeMath.roomy(length: 36, high: 38), 60)
+        for length in [12.0, 36, 52, 78, 120, 220] {
+            XCTAssertLessThanOrEqual(TapeMath.position(length, max: TapeMath.roomy(length: length)), 0.62, "\(length)")
+        }
+    }
+
+    /// Auf Seiten mit Tabelle steht kein Verweis auf die Tabelle, der Hinweis auf heute aber schon.
+    func testStatementsKeepTheAnswerForToday() {
+        let spring = date(hour: 12, day: 1, month: 3)
+        XCTAssertEqual(SeasonToday.statements(targets: [.pike], region: .by, now: spring, calendar: calendar).first,
+                       T("season.row.closed", FishSpecies.pike.title))
+        for species in FishSpecies.targets {
+            XCTAssertFalse(SeasonToday.statements(targets: [species], region: .by, now: spring, calendar: calendar).contains(T("season.row.table")))
+        }
     }
 
     // MARK: Bezahlseite

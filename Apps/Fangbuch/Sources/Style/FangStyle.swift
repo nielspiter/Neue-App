@@ -55,21 +55,25 @@ enum FangStyle {
     static let corner: CGFloat = 16
     /// Seitenrand der Bildschirme.
     static let gutter: CGFloat = 20
-    /// So weit ragt der runde Mittelknopf der Menüleiste über die Leiste hinaus (Abstand für Knöpfe am unteren Rand).
-    static let dockOverhang: CGFloat = 30
 
     // MARK: Schriften
 
     /// Schrift in festen Punktgrößen des Entwurfs, wächst begrenzt mit der Textgröße (große Zahlen höchstens ein Viertel).
     static func font(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font {
-        let limit: CGFloat = size >= 28 ? 1.25 : (size >= 20 ? 1.6 : 2.1)
-        return .system(size: min(UIFontMetrics(forTextStyle: .body).scaledValue(for: size), size * limit), weight: weight)
+        .system(size: bounded(size, UIFontMetrics(forTextStyle: .body).scaledValue(for: size)), weight: weight)
+    }
+
+    /// Text wächst höchstens auf das Doppelte, Überschriften ab 20 pt immer mindestens bis 36 pt: So bleibt eine Überschrift auch bei der
+    /// größten Schrift größer als der Text darunter (reine Logik, getestet).
+    static func bounded(_ size: CGFloat, _ scaled: CGFloat) -> CGFloat {
+        size >= 20 ? min(scaled, max(size * 1.25, 36)) : min(scaled, size * 2)
     }
 
     /// Titel und Zahlen in der Systemschrift (SF Pro): große Zahlen leicht (ab 34 pt), Titel halbfett. Wächst mit der Textgröße.
     static func display(_ size: CGFloat, relativeTo style: Font.TextStyle = .largeTitle, bold: Bool = false) -> Font {
         let weight: Font.Weight = bold ? .semibold : (size >= 34 ? .light : .semibold)
-        return .system(size: capped(size, UIFontMetrics(forTextStyle: uiStyle(style)).scaledValue(for: size)), weight: weight)
+        let scaled = UIFontMetrics(forTextStyle: uiStyle(style)).scaledValue(for: size)
+        return .system(size: max(capped(size, scaled), bounded(size, scaled)), weight: weight)
     }
 
     /// Große Titel und Zahlen wachsen nur begrenzt mit: Sie sind schon groß, und bei der größten Schrift bräche sonst jedes Wort
@@ -88,9 +92,25 @@ enum FangStyle {
         .system(size: min(UIFontMetrics(forTextStyle: .footnote).scaledValue(for: size), size * 2), weight: .semibold)
     }
 
-    /// Fließtext in der Systemschrift, wächst mit der Textgröße des iPhones.
+    /// Fließtext in der Systemschrift, wächst mit der Textgröße des iPhones wie `font`.
     static func text(_ style: Font.TextStyle = .body, bold: Bool = false) -> Font {
-        .system(style, weight: bold ? .semibold : .regular)
+        font(baseSize(style), bold ? .semibold : .regular)
+    }
+
+    /// Punktgröße eines Textstils bei normaler Schrift.
+    static func baseSize(_ style: Font.TextStyle) -> CGFloat {
+        switch style {
+        case .largeTitle: return 34
+        case .title: return 28
+        case .title2: return 22
+        case .title3: return 20
+        case .callout: return 16
+        case .subheadline: return 15
+        case .footnote: return 13
+        case .caption: return 12
+        case .caption2: return 11
+        default: return 17
+        }
     }
 
     static func uiStyle(_ style: Font.TextStyle) -> UIFont.TextStyle {

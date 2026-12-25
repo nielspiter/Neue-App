@@ -7,7 +7,7 @@
 "unit.g" = "%@ g";
 "tab.log" = "Dziennik";
 "q.welcome.title" = "Twój dziennik wędkarski";
-"q.welcome.sub" = "Zrób zdjęcie połowu, resztę zrobi aplikacja.";
+"q.welcome.sub" = "Zrób zdjęcie, a Finmetra poda gatunek i długość.";
 "q.state.title" = "Gdzie zwykle łowisz?";
 "q.state.sub" = "Przepisy różnią się w zależności od regionu. Tabele są dla Bawarii, Badenii-Wirtembergii, Hesji, Dolnej Saksonii i Nadrenii Północnej-Westfalii. Nie są jeszcze potwierdzone w tekście urzędowym; link do niego jest zawsze podany.";
 "q.finish" = "Utwórz mój dziennik";
@@ -424,8 +424,8 @@
 "delete.failed.title" = "Nie usunięto";
 "delete.failed.body" = "Nie udało się usunąć, Twoje połowy nadal tu są. Spróbuj ponownie.";
 "manual.photo.failed" = "Nie udało się wczytać zdjęcia. Wybierz inne.";
-"rules.table.unproven" = "Wartości z tabeli, jeszcze niepotwierdzone w tekście urzędowym. Źródło urzędowe: %@";
-"calendar.noSeason.table" = "brak w tabeli";
+"rules.table.unproven" = "Jeszcze niepotwierdzone urzędowo. Obowiązuje tekst urzędowy: %@";
+"calendar.noSeason.table" = "brak okresu ochronnego w tabeli";
 
 /* Neuaufbau „Wasserlinie = Maßband“ */
 "bite.best" = "%d z Twoich %d połowów.";
@@ -514,3 +514,9 @@
 "verdict.rule" = "Przepis urzędowy";
 "verdict.season.d" = "Do %@, %@, według tabeli";
 "verdict.size.d" = "%@, %@, według tabeli";
+"result.more" = "Cechy i obchodzenie się";
+"manual.more" = "Data i zdjęcie";
+"sun.rise" = "Wschód słońca";
+"sun.set" = "Zachód słońca";
+"waters.longest" = "Najdłuższa: %@";
+"species.search" = "Szukaj gatunku";

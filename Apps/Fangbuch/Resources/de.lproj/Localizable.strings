@@ -7,7 +7,7 @@
 "unit.g" = "%@ g";
 "tab.log" = "Fangbuch";
 "q.welcome.title" = "Dein Fangbuch";
-"q.welcome.sub" = "Fang aufs Foto, Rest erledigt Finmetra.";
+"q.welcome.sub" = "Du machst ein Foto, Finmetra nennt dir Art und Länge.";
 "q.state.title" = "Wo angelst du meistens?";
 "q.state.sub" = "Schonmaß und Schonzeit sind je Bundesland verschieden. Tabellen gibt es für Bayern, Baden-Württemberg, Hessen, Niedersachsen und Nordrhein-Westfalen. Sie sind noch nicht am amtlichen Text bestätigt, der Weg dorthin steht immer dabei.";
 "q.finish" = "Mein Fangbuch anlegen";
@@ -424,8 +424,8 @@
 "delete.failed.title" = "Nicht gelöscht";
 "delete.failed.body" = "Das Löschen hat nicht geklappt, deine Fänge sind noch da. Bitte versuch es noch einmal.";
 "manual.photo.failed" = "Das Bild ließ sich nicht laden. Bitte wähle ein anderes.";
-"rules.table.unproven" = "Tabellenwerte, noch nicht am amtlichen Text bestätigt. Amtliche Stelle: %@";
-"calendar.noSeason.table" = "keine in der Tabelle";
+"rules.table.unproven" = "Noch nicht amtlich bestätigt. Es gilt der amtliche Text: %@";
+"calendar.noSeason.table" = "keine Schonzeit in der Tabelle";
 
 /* Neuaufbau „Wasserlinie = Maßband“ */
 "bite.best" = "%d von deinen %d Fängen.";
@@ -514,3 +514,9 @@
 "verdict.rule" = "Amtliche Regel";
 "verdict.season.d" = "Bis %@ in %@, laut Tabelle";
 "verdict.size.d" = "%@ in %@, laut Tabelle";
+"result.more" = "Merkmale und Umgang";
+"manual.more" = "Datum und Foto";
+"sun.rise" = "Sonnenaufgang";
+"sun.set" = "Sonnenuntergang";
+"waters.longest" = "Längster: %@";
+"species.search" = "Art suchen";

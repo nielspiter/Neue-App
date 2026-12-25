@@ -8,8 +8,6 @@ struct RecordsView: View {
     @Environment(BadgeStore.self) private var badges
     @Query(sort: \Catch.date, order: .reverse) private var catches: [Catch]
     let onScan: () -> Void
-    /// `true`: im Bereich „Ich“ geöffnet (dort gibt es schon einen Navigationsstapel).
-    var embedded = false
 
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -19,22 +17,17 @@ struct RecordsView: View {
     private var baits: [BaitStat] { CatchInsights.baitStats(catches) }
 
     var body: some View {
-        if embedded {
-            content
-        } else {
-            NavigationStack { content }
-        }
-    }
-
-    private var content: some View {
         ScrollViewReader { proxy in
             ScrollView {
                 // Das Lineal bleibt beim Rollen oben stehen, damit jeder Fisch abzulesen ist.
                 LazyVStack(alignment: .leading, spacing: 0, pinnedViews: .sectionHeaders) {
-                    FangTitle(text: T("me.records.short"), subtitle: catches.isEmpty ? nil : T("records.only"), size: 22)
+                    Text(catches.isEmpty ? "" : T("records.only"))
+                        .font(FangStyle.font(15))
+                        .foregroundStyle(FangStyle.sub)
+                        .fixedSize(horizontal: false, vertical: true)
                         .padding(.horizontal, FangStyle.gutter)
-                        .padding(.top, 8)
-                        .padding(.bottom, 16)
+                        .padding(.top, 14)
+                        .padding(.bottom, 14)
                     if catches.isEmpty {
                         EmptyTape(title: T("records.empty.title"), message: T("records.empty.body"),
                                    actionTitle: T("scan.button"), action: onScan)
@@ -55,18 +48,14 @@ struct RecordsView: View {
                     .padding(.horizontal, FangStyle.gutter)
                     .padding(.top, 28)
                 }
-                .padding(.bottom, FangStyle.dockOverhang + 24)
+                .padding(.bottom, 24)
             }
             .onAppear {
                 if ScreenshotSupport.shotFocus == "bite" { proxy.scrollTo("bite", anchor: .top) }
             }
         }
         .fangBackground()
-        .navigationTitle(T("me.records.short"))
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar(.visible, for: .navigationBar)
-        .fangTopBar()
-        .toolbar { ToolbarItem(placement: .principal) { Text(verbatim: "") } }
+        .fangSubpage(T("me.records.short"))
     }
 
     /// „9 Fänge, 7 Arten, 78 % zurück“
@@ -150,9 +139,10 @@ struct RecordPanorama: View {
 
     var body: some View {
         let top = TapeMath.shared(longest: records.map { Self.shown($0).cm }.max() ?? 0)
+        let ownPictures = FishPicture.showsOwn(records.filter(\.longestMeasured).map(\.cutout))
         Section {
             VStack(alignment: .leading, spacing: 15) {
-                ForEach(sorted) { row($0, top: top) }
+                ForEach(sorted) { row($0, top: top, ownPictures: ownPictures) }
                 if records.contains(where: { !$0.longestMeasured }) {
                     Text(T("records.outline"))
                         .font(FangStyle.font(15))
@@ -175,9 +165,9 @@ struct RecordPanorama: View {
         }
     }
 
-    private func row(_ record: SpeciesRecord, top: Double) -> some View {
+    private func row(_ record: SpeciesRecord, top: Double, ownPictures: Bool) -> some View {
         let value = Self.shown(record)
-        let own = value.measured ? FangPhoto.image(record.cutout) : nil
+        let own = value.measured && ownPictures ? FangPhoto.image(record.cutout) : nil
         let drawn: FishPicture = value.measured ? .drawing(.of(record.species)) : .outline(.of(record.species))
         let fish = FishView(picture: own.map { .cutout($0) } ?? drawn, width: width * CGFloat(TapeMath.position(value.cm, max: top)))
         let words = VStack(alignment: .leading, spacing: 0) {

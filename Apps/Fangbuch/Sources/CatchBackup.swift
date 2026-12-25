@@ -259,10 +259,7 @@ struct BackupView: View {
         .contentMargins(.horizontal, 4, for: .scrollContent)
         .scrollContentBackground(.hidden)
         .fangBackground()
-        .navigationTitle(T("backup.title"))
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar(.visible, for: .navigationBar)
-        .fangTopBar()
+        .fangSubpage(T("backup.title"))
         .onAppear {
             let years = CatchInsights.years(catches)
             if let newest = years.first, !years.contains(year) { year = newest }

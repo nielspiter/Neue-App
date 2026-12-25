@@ -13,7 +13,7 @@ Fischereischein bis zum Vereinsangler, der Fänge melden muss.
 | Proxy-ID | `fishing` (`proxy/src/recipes/fishing.ts`) |
 | Abos | `fangbuch.premium.yearly` (Vorschlag 24,99 €, 7 Tage gratis laut `Recipe.swift`), `fangbuch.premium.monthly` (4,99 €); bewusst **kein Wochenabo** |
 | Gratis | 3 Fänge bestimmen; Fangbuch, Rekorde, Köder-Statistik und Fangliste bleiben ohne Abo nutzbar |
-| Aufbau | Menü nach Leitbild (`LEITBILD.md`, 14.12.2026): Leiste mit Mittelknopf, Heute · Gewässer · [Fang] · Beißzeit · Ich (Fangbuch und Rekorde unter Ich); vorher Menü klassisch, Fragebogen mit Zähler, Zeilen, Titel mittig, Fragen → Plan → App (Bezahlseite erst nach den Gratis-Fängen, Messlatte A1), eigene Bezahlseite (`Views/FangPaywall.swift`), Analyse mit kreisendem Ring, Rahmen mit Ecken, Fahrplan als Zeitleiste, Karten mit Rand, Knöpfe eckig mit Verlauf, Hintergrund gruppiert, Schrift normal/halbfett |
+| Aufbau | Menü nach Leitbild (`LEITBILD.md`, 14.12.2026): eigene Leiste (`Views/FangShell.swift`, flache Kamera-Pille in der Mitte, liegt unter dem Inhalt), Heute · Gewässer · [Fang] · Beißzeit · Ich (Fangbuch und Rekorde unter Ich); vorher Menü klassisch, Fragebogen mit Zähler, Zeilen, Titel mittig, Fragen → Plan → App (Bezahlseite erst nach den Gratis-Fängen, Messlatte A1), eigene Bezahlseite (`Views/FangPaywall.swift`), Analyse mit kreisendem Ring, Rahmen mit Ecken, Fahrplan als Zeitleiste, Karten mit Rand, Knöpfe eckig mit Verlauf, Hintergrund gruppiert, Schrift normal/halbfett |
 | Farben | Petrol `#0E9AA7` (Flächen `#0A7F8A`, dunkel `#2CC2CF`), weißer Grund, rote Schonmaß-Kerbe `#D5302F`; alle Werte in `Sources/Style/FangStyle.swift` |
 
 ## Eigener Nutzen

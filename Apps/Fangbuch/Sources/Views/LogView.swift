@@ -28,9 +28,28 @@ struct LogView: View {
 
     var body: some View {
         if embedded {
-            content
+            content.fangSubpage(T("tab.log")) { backupLink }
         } else {
-            NavigationStack { content }
+            NavigationStack {
+                content
+                    .fangTopBar(line: false)
+                    .navigationTitle(T("tab.log"))
+                    .toolbar(.hidden, for: .navigationBar)
+            }
+        }
+    }
+
+    @ViewBuilder private var backupLink: some View {
+        if !catches.isEmpty { FangLink(title: T("backup.title")) { showBackup = true } }
+    }
+
+    /// Als Reiter ohne Kopfzeile steht der Titel groß auf der Seite.
+    @ViewBuilder private var ownTitle: some View {
+        if !embedded {
+            FangStack(alignment: .firstTextBaseline, spacing: 8) {
+                FangTitle(text: T("tab.log"), size: 22)
+                backupLink
+            }
         }
     }
 
@@ -39,22 +58,18 @@ struct LogView: View {
             if catches.isEmpty {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 16) {
-                        FangTitle(text: T("tab.log"), size: 22).padding(.horizontal, FangStyle.gutter)
+                        ownTitle.padding(.horizontal, FangStyle.gutter)
                         EmptyTape(title: T("log.empty.title"), message: T("log.empty.body"), actionTitle: T("scan.button"), action: onScan)
                         FangLink(title: T("manual.button")) { showManual = true }.padding(.horizontal, FangStyle.gutter)
                     }
                     .padding(.top, 12)
-                    .padding(.bottom, FangStyle.dockOverhang + 24)
+                    .padding(.bottom, 24)
                 }
             } else {
                 list
             }
         }
         .fangBackground()
-        .navigationTitle(T("tab.log"))
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar(.visible, for: .navigationBar)
-        .fangTopBar()
         .navigationDestination(item: $opened) { item in CatchDetailView(item: item) }
         .navigationDestination(isPresented: $showBackup) { BackupView() }
         .alert(T("detail.delete.ask", deletion.name), isPresented: Binding(get: { deletion.isAsking }, set: { if !$0 { deletion.cancel() } }),
@@ -72,25 +87,19 @@ struct LogView: View {
             Text(T("delete.failed.body"))
         }
         .sheet(isPresented: $showManual) { ManualEntryView() }
-        .toolbar {
-            ToolbarItem(placement: .principal) { Text(verbatim: "") }
-            if !catches.isEmpty {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button(T("backup.title")) { showBackup = true }
-                }
-            }
-        }
     }
 
     private var list: some View {
         ScrollViewReader { proxy in
             List {
                 Group {
-                    FangTitle(text: T("tab.log"), size: 22)
-                    searchField.padding(.top, 14)
-                    filterTabs.padding(.top, 4)
+                    ownTitle
+                    FangSearchField(text: $search, prompt: T("log.search")).padding(.top, 14)
                 }
                 .fangRow()
+                filterTabs
+                    .padding(.top, 4)
+                    .fangRow(wide: true)
                 MeasureTape(top: TapeMath.standard)
                     .fangRow(wide: true)
                 ForEach(days) { day in
@@ -125,8 +134,7 @@ struct LogView: View {
                     .padding(.top, 4)
                     .id("logEnd")
                     .fangRow()
-                // Platz unter der letzten Zeile, damit sie sich immer über die Menüleiste schieben lässt.
-                Color.clear.frame(height: 96).fangRow()
+                Color.clear.frame(height: 24).fangRow()
             }
             .listStyle(.plain)
             .scrollContentBackground(.hidden)
@@ -135,27 +143,6 @@ struct LogView: View {
                 if ScreenshotSupport.shotFocus == "logEnd" { proxy.scrollTo("logEnd", anchor: .bottom) }
             }
         }
-    }
-
-    private var searchField: some View {
-        HStack(spacing: 10) {
-            Image(systemName: "magnifyingglass").foregroundStyle(FangStyle.sub)
-            TextField(T("log.search"), text: $search)
-                .font(FangStyle.text(.body))
-                .textInputAutocapitalization(.never)
-                .autocorrectionDisabled()
-                .submitLabel(.search)
-            if !search.isEmpty {
-                Button { search = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(FangStyle.sub) }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(T("common.cancel"))
-            }
-        }
-        .foregroundStyle(FangStyle.ink)
-        .padding(.horizontal, 14)
-        .padding(.vertical, 8)
-        .frame(minHeight: 44)
-        .background(FangStyle.shade, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 
     /// Arten als Textreiter: „Alle 12, Rotauge 3 …“, die gewählte in Petrol.
@@ -168,6 +155,14 @@ struct LogView: View {
                         speciesFilter = speciesFilter == record.key ? nil : record.key
                     }
                 }
+            }
+            .padding(.horizontal, FangStyle.gutter)
+        }
+        // Die Reihe läuft bis zum Bildschirmrand und wird dort leiser: Man sieht, dass sie weitergeht.
+        .mask {
+            HStack(spacing: 0) {
+                Rectangle()
+                LinearGradient(colors: [.black, .clear], startPoint: .leading, endPoint: .trailing).frame(width: 36)
             }
         }
     }
