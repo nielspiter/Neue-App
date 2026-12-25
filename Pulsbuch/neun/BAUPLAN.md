@@ -1,4 +1,13 @@
 # BAUPLAN gegenüber Stand 6d8801c8 (claude, /home/user/wt/puls), nach Wirkung
+## Runde 4 (Ursachen aus der Geräteprüfung): gilt vor allem darunter
+Stand davor: `arbeit/runde3/`.
+1. **Himbeere = nur der Abstand zum Ziel.** Oben das Stück über der Linie (mindestens 3), unten Punkt am Wert und dünne Strecke bis zur Linie. Ohne Linie im Bild (Verlauf, Personen) nur der Punkt.
+2. **Messwoche: geschlossener Kreis** aus denselben Strichen, Ergebnis in der Mitte (46). Ersetzt die Wochenzeichnung, die gleich aussah wie Heute.
+3. **Bezahlseite:** Bedingungen in zwei Zeilen; Erinnerung nur, wenn Mitteilungen schon erlaubt sind. „PDF bleibt gratis“ ohne Zusatz. Keine Schlösser an den Zeiträumen: Premium steht dort, wo das Diagramm fehlt.
+4. **Eintragen:** Skala mit „unter 135“/„unter 85“ zurück, die zwei Hilfslinien weg. Knopf bei der ersten von zwei Messungen „Speichern und 2. Messung“.
+5. **Heute:** Urteil zuerst, dann „133 Oben, mmHg“, „84 Unten, mmHg“, Puls. Größte Schrift: Zahlen untereinander neben dem Strich mit beiden Grenzen. In der Woche „140“ über „88“ an jedem Tag, der das Ziel verfehlt, auch am ersten und bei größter Schrift.
+6. **App-Symbol:** zwei Striche zwischen den gepunkteten Ziel-Linien.
+
 
 ## Nachgezogen nach Runde 3: gilt vor allem darunter (so gebaut, Bilder `bilder/`)
 Beide Prüfungen sind eingearbeitet; Runde 2 liegt in `arbeit/runde2/`.
