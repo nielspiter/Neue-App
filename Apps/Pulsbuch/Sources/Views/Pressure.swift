@@ -975,10 +975,17 @@ struct OverKey: View {
     /// Der Strich wächst mit dem Wort daneben.
     @ScaledMetric(relativeTo: .footnote) private var mark: CGFloat = 6
 
+    /// Eine Zahl bricht nie allein um: „ab 85“ bleibt zusammen.
+    private var text: String {
+        [target.systolicBelow, target.diastolicBelow].reduce(T("legend.over", target.systolicBelow, target.diastolicBelow)) {
+            $0.replacingOccurrences(of: " \($1)", with: "\u{00A0}\($1)")
+        }
+    }
+
     var body: some View {
         HStack(alignment: .top, spacing: 7) {
             sample.frame(width: mark, height: mark * 5)
-            Text(T("legend.over", target.systolicBelow, target.diastolicBelow)).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.ink)
+            Text(text).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.vertical, mark * 0.7)
         }

@@ -383,11 +383,19 @@ struct LedgerRow<Trailing: View>: View {
 /// Fester Fuß einer Seite: deckender Grund und klare Oberkante. Kein Verlauf, der Text halb verschluckt.
 struct FootEdge: ViewModifier {
     var showsLine = true
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     func body(content: Content) -> some View {
         content
             .frame(maxWidth: .infinity)
             .background(Praxis.paper)
+            .overlay(alignment: .top) {
+                // Größte Schrift: Der Text läuft weich unter die Leiste, statt mitten in den Ziffern abzubrechen.
+                if showsLine, dynamicTypeSize.isAccessibilitySize {
+                    LinearGradient(colors: [Praxis.paper.opacity(0), Praxis.paper], startPoint: .top, endPoint: .bottom)
+                        .frame(height: 28).offset(y: -28).allowsHitTesting(false).accessibilityHidden(true)
+                }
+            }
             .overlay(alignment: .top) { if showsLine { Rectangle().fill(Praxis.line).frame(height: 1) } }
     }
 }
