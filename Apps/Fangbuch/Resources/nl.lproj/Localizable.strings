@@ -569,3 +569,10 @@
 "verdict.above.club" = "Boven de maat van je eigen regel";
 "bite.sunrise" = "Zonsopkomst %@";
 "bite.sunset" = "Zonsondergang %@";
+"verdict.above.short" = "Boven de minimummaat";
+"verdict.above.guess.short" = "Waarschijnlijk boven de minimummaat";
+"verdict.by.table" = "Volgens de tabel";
+"verdict.by.guess" = "Geschat";
+"verdict.fold" = "Gesloten tijd en bron";
+"verdict.fold.open" = "Toont de gesloten tijd en de officiële bron";
+"verdict.fold.close" = "Verbergt de details";

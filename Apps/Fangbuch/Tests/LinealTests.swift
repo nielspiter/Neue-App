@@ -139,6 +139,31 @@ final class LinealTests: XCTestCase {
         XCTAssertEqual(part.width / part.height, 1.25, accuracy: 0.001)
         XCTAssertTrue(CGRect(origin: .zero, size: size).insetBy(dx: -0.01, dy: -0.01).contains(part))
         XCTAssertTrue(part.contains(CGRect(x: 200, y: 100, width: 400, height: 200)), "der Fisch bleibt ganz")
+        XCTAssertEqual(PhotoTrim.whole(found, in: size, aspect: 1.25), part, "passt er hinein, ändert sich nichts")
+        // Ein langer Fisch in einer quadratischen Kachel: Maul und Schwanz bleiben drin, der Grund wird ergänzt.
+        let long = CGRect(x: 0.125, y: 0.2, width: 0.75, height: 0.6)
+        let square = PhotoTrim.whole(long, in: size, aspect: 1)
+        XCTAssertEqual(square.width, square.height, accuracy: 0.001)
+        XCTAssertTrue(square.contains(CGRect(x: 100, y: 80, width: 600, height: 240)))
+    }
+
+    /// Erlaubt und verboten sind auf der Fangkarte gleich schnell zu lesen, und ein Verbot ist nie eingeklappt.
+    func testCardAnswerHasItsOwnMarkAndNeverFoldsABan() {
+        let summer = date(hour: 12, day: 1, month: 7), spring = date(hour: 12, day: 1, month: 3)
+        let above = verdict(.brown_trout, summer, .measured(52))
+        XCTAssertEqual(above.headline, T("verdict.above.short"))
+        XCTAssertEqual(above.under, T("verdict.season.today.none", T("verdict.by.table")))
+        XCTAssertEqual(above.mark, .passes)
+        XCTAssertTrue(above.folds)
+        let guess = verdict(.brown_trout, summer, .estimated(low: 49, mid: 52, high: 55))
+        XCTAssertEqual(guess.headline, T("verdict.above.guess.short"))
+        XCTAssertEqual(guess.mark, .measure, "geschätzt bekommt nie den Haken")
+        XCTAssertNotNil(guess.caveat)
+        for text in [verdict(.pike, summer, .measured(42)), verdict(.pike, spring, .measured(70)), verdict(.sturgeon, summer, .unknown)] {
+            XCTAssertEqual(text.mark, .stop, text.title)
+            XCTAssertEqual(text.headline, text.title)
+            XCTAssertFalse(text.folds, text.title)
+        }
     }
 
     // MARK: Beißzeit und Sonne

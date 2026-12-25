@@ -23,6 +23,27 @@ struct VerdictText: Equatable {
     let source: String
     /// `detail` erklärt das Urteil („Tippe auf den Namen …“) statt das Maß zu nennen: Dann gehört es direkt unter den Titel.
     let explains: Bool
+    /// Kurze Antwort für die Fangkarte („Über dem Schonmaß“), so lang und so groß wie das Verbot; `nil` = der Titel ist schon kurz.
+    let short: String?
+    /// Zweite Zeile der Fangkarte: woher die Antwort kommt und ob heute Schonzeit ist, beim Verbot das Schonmaß in Worten.
+    let under: String?
+    /// Eigenes Zeichen neben der Antwort, damit sie nicht nur an der Farbe hängt.
+    let mark: Mark
+    /// Läuft laut Tabelle an diesem Tag keine Schonzeit? Nur dann dürfen Schonzeit und Quelle eingeklappt sein.
+    let isFree: Bool
+
+    enum Mark: String {
+        case passes = "checkmark.circle.fill"
+        case measure = "ruler.fill"
+        case open = "info.circle.fill"
+        case care = "exclamationmark.triangle.fill"
+        case stop = "exclamationmark.octagon.fill"
+    }
+
+    /// Die Antwort auf der Fangkarte.
+    var headline: String { short ?? title }
+    /// Ein Verbot, eine Warnung und jede laufende Schonzeit stehen immer offen da.
+    var folds: Bool { tone == .ink && isFree && notes.isEmpty }
 
     init(outcome: RuleOutcome, species: FishSpecies, region: FishingRegion, length: LengthInfo, date: Date, now: Date = FangClock.now) {
         let rule = outcome.rule
@@ -52,6 +73,28 @@ struct VerdictText: Equatable {
         }
         let guessed = Self.isAboveByGuess(outcome, length: length)
         caveat = guessed ? T("verdict.guess.note") : nil
+        isFree = free
+        mark = Self.mark(outcome, length: length, isFree: free, guessed: guessed)
+        let isOpenVerdict = outcome.verdict == .legal || outcome.verdict == .notVerified
+        if guessed {
+            short = T("verdict.above.guess.short")
+            under = answer(T("verdict.by.guess"))
+        } else if isOpenVerdict, let rule, !isClub {
+            if size == nil {
+                short = free ? T("verdict.noSize.short") : nil
+                under = free ? (rule.seasons.isEmpty ? T("verdict.season.none") : answer(T("verdict.by.table"))) : nil
+            } else if case .measured = length {
+                short = T("verdict.above.short")
+                under = answer(T("verdict.by.table"))
+            } else {
+                short = nil
+                under = size
+            }
+        } else {
+            let namesSize = outcome.verdict == .undersized || outcome.verdict == .oversized || outcome.verdict == .measure
+            short = nil
+            under = namesSize && !isClub ? size : nil
+        }
 
         /// Steht die Schonzeit schon im Titel, folgt darunter nur, wann sie ist. Sonst sagt die Zeile selbst, ob heute Schonzeit ist.
         let range = rule.map(Self.seasonText)
@@ -104,6 +147,20 @@ struct VerdictText: Equatable {
             (title, detail, season, tone) = (outcome.verdict.title, region.title, nil, .bad)
         case .confirmSpecies, .checkArea:
             (title, detail, season, tone) = (outcome.verdict.title, outcome.verdict.detail, isClub ? nil : range, .warn)
+        }
+    }
+
+    /// Der Haken steht nur, wenn selbst gemessen ist und nach der Tabelle nichts dagegen spricht (reine Logik, getestet).
+    static func mark(_ outcome: RuleOutcome, length: LengthInfo, isFree: Bool, guessed: Bool) -> Mark {
+        switch outcome.verdict {
+        case .undersized, .oversized, .closedSeason, .protected: return .stop
+        case .borderline, .confirmSpecies, .checkArea: return .care
+        case .measure: return .measure
+        case .legal, .notVerified:
+            if guessed { return .measure }
+            if isFree, isClear(outcome, length: length) { return .passes }
+            if case .measured = length { return .open }
+            return outcome.rule?.minSizeCm == nil ? .open : .measure
         }
     }
 
@@ -173,19 +230,37 @@ struct VerdictBlock: View {
     enum Part { case all, answer, facts }
 
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let text: VerdictText
     /// Das Schonmaß steht schon am Lineal darüber.
     var hidesSize = false
     var part = Part.all
     let onOpen: () -> Void
+    /// Schonzeit und der Weg zum Amt sind aufgeklappt.
+    @State private var isOpen = false
 
     var body: some View {
+        if part == .facts, text.folds {
+            folded
+        } else {
+            block
+        }
+    }
+
+    private var block: some View {
         Button(action: onOpen) {
             VStack(alignment: .leading, spacing: 2) {
-                if part != .facts { answer }
-                if part != .answer { facts }
+                switch part {
+                case .all:
+                    answer
+                    facts
+                case .answer:
+                    signal
+                case .facts:
+                    facts
+                }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: .infinity, minHeight: part == .facts ? 44 : nil, alignment: .leading)
             .multilineTextAlignment(.leading)
             .contentShape(Rectangle())
         }
@@ -194,6 +269,112 @@ struct VerdictBlock: View {
         .accessibilityAddTraits(.isButton)
         .accessibilityHint(T("verdict.rule"))
     }
+
+    // MARK: Fangkarte
+
+    /// Die Antwort der Fangkarte: erlaubt wie verboten am selben Platz, gleich groß und mit eigenem Zeichen.
+    @ViewBuilder private var signal: some View {
+        if typeSize.isAccessibilitySize {
+            // Bei großer Schrift steht das Zeichen im Text, sonst nähme es jeder Zeile Platz weg.
+            let symbol = Text(Image(systemName: text.mark.rawValue))
+            let words = Text(verbatim: " " + text.headline)
+            let both: Text = symbol + words
+            both
+                .font(FangStyle.font(26, .semibold))
+                .foregroundStyle(text.color)
+                .minimumScaleFactor(0.45)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityLabel(text.headline)
+            signalLines
+        } else {
+            HStack(alignment: .top, spacing: 9) {
+                Image(systemName: text.mark.rawValue)
+                    .resizable()
+                    .scaledToFit()
+                    .foregroundStyle(text.color)
+                    .frame(width: 28, height: 26)
+                    .padding(.top, 3)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(text.headline)
+                        .font(FangStyle.font(26, .semibold))
+                        .foregroundStyle(text.color)
+                        .wholeWords(text.headline, lines: 3)
+                        .fixedSize(horizontal: false, vertical: true)
+                    signalLines
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+    }
+
+    @ViewBuilder private var signalLines: some View {
+        if let under = text.under { line(under, 17) }
+        if let caveat = text.caveat { line(caveat, 15, weight: .semibold) }
+        if text.explains, !text.detail.isEmpty { line(text.detail, 15) }
+    }
+
+    /// Das Schonmaß in Worten, wenn es weder am Lineal noch in der Antwort steht. Ein Entnahmefenster steht damit immer da.
+    private var namesSize: Bool {
+        guard !text.explains, !text.detail.isEmpty, !hidesSize else { return false }
+        return part == .all || text.under != text.detail
+    }
+
+    /// Schonzeit und Weg zum Amt in einer Zeile zum Aufklappen. Der Vorbehalt der Quelle bleibt auch eingeklappt lesbar.
+    private var folded: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if namesSize { line(text.detail, 15).padding(.top, 4) }
+            Button(action: toggle) { foldRow }
+                .buttonStyle(.plain)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(CatchTable.list(T("verdict.fold"), text.source))
+                .accessibilityHint(foldHint)
+                .accessibilityAddTraits(.isButton)
+            if isOpen, let season = text.season {
+                line(season, 15)
+                FangLink(title: T("verdict.rule"), action: onOpen)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var foldRow: some View {
+        HStack(alignment: .center, spacing: 10) {
+            VStack(alignment: .leading, spacing: 0) {
+                line(T("verdict.fold"), 17)
+                source
+            }
+            .multilineTextAlignment(.leading)
+            Spacer(minLength: 0)
+            Image(systemName: foldSymbol)
+                .font(.system(size: typeSize.isAccessibilitySize ? 24 : 13, weight: .semibold))
+                .foregroundStyle(FangStyle.tick)
+        }
+        .padding(.vertical, 4)
+        .frame(maxWidth: .infinity, minHeight: 50, alignment: .leading)
+        .contentShape(Rectangle())
+    }
+
+    /// Ohne Schonzeit gibt es nichts aufzuklappen, die Zeile öffnet dann gleich die ganze Regel.
+    private var foldSymbol: String {
+        guard text.season != nil else { return "chevron.right" }
+        return isOpen ? "chevron.up" : "chevron.down"
+    }
+
+    private var foldHint: String {
+        guard text.season != nil else { return T("verdict.rule") }
+        return T(isOpen ? "verdict.fold.close" : "verdict.fold.open")
+    }
+
+    private func toggle() {
+        guard text.season != nil else {
+            onOpen()
+            return
+        }
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) { isOpen.toggle() }
+    }
+
+    // MARK: Alle anderen Seiten
 
     @ViewBuilder private var answer: some View {
         Text(text.title)
@@ -206,7 +387,7 @@ struct VerdictBlock: View {
     }
 
     @ViewBuilder private var facts: some View {
-        if !text.explains, !text.detail.isEmpty, !hidesSize { line(text.detail, 15) }
+        if namesSize { line(text.detail, 15) }
         if let season = text.season { line(season, 15) }
         ForEach(text.notes, id: \.self) { note in line(note, 15) }
         if typeSize.isAccessibilitySize {

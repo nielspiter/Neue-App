@@ -569,3 +569,10 @@
 "verdict.above.club" = "Powyżej wymiaru z twojej własnej reguły";
 "bite.sunrise" = "Wschód słońca %@";
 "bite.sunset" = "Zachód słońca %@";
+"verdict.above.short" = "Powyżej wymiaru ochronnego";
+"verdict.above.guess.short" = "Raczej powyżej wymiaru ochronnego";
+"verdict.by.table" = "Według tabeli";
+"verdict.by.guess" = "Szacunek";
+"verdict.fold" = "Okres ochronny i źródło";
+"verdict.fold.open" = "Pokazuje okres ochronny i urzędowe źródło";
+"verdict.fold.close" = "Ukrywa szczegóły";

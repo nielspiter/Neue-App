@@ -569,3 +569,10 @@
 "verdict.above.club" = "Über dem Maß deiner eigenen Regel";
 "bite.sunrise" = "Sonnenaufgang %@";
 "bite.sunset" = "Sonnenuntergang %@";
+"verdict.above.short" = "Über dem Schonmaß";
+"verdict.above.guess.short" = "Wohl über dem Schonmaß";
+"verdict.by.table" = "Laut Tabelle";
+"verdict.by.guess" = "Geschätzt";
+"verdict.fold" = "Schonzeit und Quelle";
+"verdict.fold.open" = "Klappt Schonzeit und amtliche Stelle auf";
+"verdict.fold.close" = "Klappt die Angaben zu";

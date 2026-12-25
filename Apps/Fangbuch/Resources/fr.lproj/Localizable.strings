@@ -569,3 +569,10 @@
 "verdict.above.club" = "Au-dessus de la taille de ta propre règle";
 "bite.sunrise" = "Lever du soleil %@";
 "bite.sunset" = "Coucher du soleil %@";
+"verdict.above.short" = "Au-dessus de la taille minimale";
+"verdict.above.guess.short" = "Sans doute au-dessus de la taille minimale";
+"verdict.by.table" = "Selon le tableau";
+"verdict.by.guess" = "Estimation";
+"verdict.fold" = "Fermeture et source";
+"verdict.fold.open" = "Affiche la fermeture et la source officielle";
+"verdict.fold.close" = "Masque les détails";

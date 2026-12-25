@@ -407,6 +407,8 @@ struct HangingCard<Head: View>: View {
     let note: String
     /// Weg zum Nachmessen, `nil` = keiner.
     var action: (() -> Void)? = nil
+    /// Der Weg liegt auf der Zahl selbst, ein kleines Lineal daneben zeigt es an; sonst steht darunter ein Knopf.
+    var tapsNumber = false
     @ViewBuilder let head: Head
 
     var body: some View {
@@ -419,7 +421,7 @@ struct HangingCard<Head: View>: View {
                 .padding(.top, 8)
                 .padding(.leading, left)
                 .padding(.trailing, FangStyle.gutter)
-            minimumLabel(layout)
+            minimumLabel(layout).allowsHitTesting(false)
             words(layout)
                 .padding(.leading, left)
                 .padding(.trailing, FangStyle.gutter)
@@ -467,9 +469,28 @@ struct HangingCard<Head: View>: View {
         }
     }
 
-    private func number(_ layout: CardLayout) -> some View {
-        BigNumber(number: LengthLabel(info).number, unit: T("table.cm"), size: layout.numberSize)
+    @ViewBuilder private func number(_ layout: CardLayout) -> some View {
+        let big = BigNumber(number: LengthLabel(info).number, unit: T("table.cm"), size: layout.numberSize)
+        if tapsNumber, let action {
+            Button(action: action) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    big
+                    Image(systemName: "ruler")
+                        .font(.system(size: 17, weight: .semibold))
+                        .foregroundStyle(FangStyle.chartreuse)
+                }
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(CatchTable.list(T("result.measure.action"), LengthLabel(info).text, note))
+        } else {
+            big
+        }
     }
+
+    /// Steht „Nachmessen“ als eigener Knopf unter der Zahl?
+    private var showsButton: Bool { action != nil && !tapsNumber }
 
     /// Herkunft und Knopf nebeneinander, sonst untereinander.
     private func under(_ layout: CardLayout) -> some View {
@@ -478,11 +499,11 @@ struct HangingCard<Head: View>: View {
             HStack(alignment: .center, spacing: 10) {
                 origin.lineLimit(1)
                 Spacer(minLength: 0)
-                if action != nil { button.fixedSize() }
+                if showsButton { button.fixedSize() }
             }
             VStack(alignment: .leading, spacing: 6) {
                 origin.fixedSize(horizontal: false, vertical: true)
-                if action != nil { button }
+                if showsButton { button }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -549,9 +570,10 @@ struct LyingScale: View {
         while cm <= top + 0.001 {
             if minSize <= 0 || abs(x(cm) - x(minSize)) >= digits * 1.8 {
                 let label = Text(cm.whole).font(.system(size: digits).monospacedDigit()).foregroundColor(FangStyle.sub)
-                // Die erste und die letzte Zahl bleiben im Seitenrand.
-                let anchor: UnitPoint = cm == 0 ? .leading : (cm + numbers > top + 0.001 && x(cm) > size.width - 30 ? .trailing : .center)
-                context.draw(label, at: CGPoint(x: x(cm), y: y), anchor: anchor)
+                // Jede Zahl steht mittig unter ihrem Strich, nur eine sehr breite rückt vom Bildschirmrand ab.
+                let half = digits * 0.32 * CGFloat(cm.whole.count)
+                let middle = min(max(x(cm), half), size.width - half)
+                context.draw(label, at: CGPoint(x: middle, y: y), anchor: .center)
             }
             cm += numbers
         }
@@ -681,26 +703,28 @@ extension View {
 
 // MARK: - Mehrere Fische
 
-/// Ein Fisch in einer Reihe: Bild, Länge, Name und leise Zeilen.
+/// Ein Fisch in einer Reihe: Bild, Länge, wofür er steht und zwei Zeilen darunter.
 struct ShelfItem: Identifiable {
     let id: String
     let picture: FishPicture
     let info: LengthInfo
+    /// Steht groß über dem Fisch.
     let name: String
+    let count: String
     let detail: String
     let spoken: String
 }
 
-/// Fische im selben Maßstab nebeneinander, höchstens drei je Anschlag. Ihre Worte stehen auf einer Linie unter dem längsten. Antippen
-/// öffnet, wofür der Fisch steht; darum ist sein Name in Petrol.
+/// Fische im selben Maßstab, höchstens zwei je Anschlag. Groß darüber steht, wofür der Fisch steht (das Gewässer), darunter leise die
+/// Zahl der Fänge und der längste. Antippen von Name oder Fisch öffnet es.
 struct HangingShelves: View {
     let items: [ShelfItem]
     let onOpen: (String) -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var width: CGFloat = 393
 
-    private static let least: CGFloat = 84
-    private static let spacing: CGFloat = 10
+    private static let least: CGFloat = 120
+    private static let spacing: CGFloat = 16
 
     var body: some View {
         let large = typeSize.isAccessibilitySize
@@ -708,55 +732,84 @@ struct HangingShelves: View {
         let scale = min(3.4, 300 / max(lengths.max() ?? 0, 1))
         let fish = zip(items, lengths).map { $0.picture.ratio * $1 * scale }
         let room = width - HangMath.fish - FangStyle.gutter
-        let rows = HangMath.shelves(fish, room: room, least: Self.least, spacing: Self.spacing, most: large ? 1 : 3)
-        VStack(alignment: .leading, spacing: 28) {
-            ForEach(rows, id: \.lowerBound) { range in shelf(range, fish: fish, scale: scale, room: room, large: large) }
+        let rows = HangMath.shelves(fish, room: room, least: Self.least, spacing: Self.spacing, most: large ? 1 : 2)
+        VStack(alignment: .leading, spacing: 32) {
+            ForEach(rows, id: \.lowerBound) { range in shelf(range, fish: fish, scale: scale, room: room) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .readsWidth($width)
     }
 
-    private func shelf(_ range: Range<Int>, fish: [CGFloat], scale: CGFloat, room: CGFloat, large: Bool) -> some View {
+    private func shelf(_ range: Range<Int>, fish: [CGFloat], scale: CGFloat, room: CGFloat) -> some View {
         let longest = range.map { items[$0].info.best ?? 0 }.max() ?? 0
-        let base = range.map { max(fish[$0], Self.least) }
-        let used = base.reduce(0, +) + Self.spacing * CGFloat(range.count - 1)
-        let extra = max(room - used, 0) / CGFloat(range.count)
-        return ZStack(alignment: .topLeading) {
-            HangingScale(top: HangMath.shelfTop(longest), scale: scale, marks: range.map { items[$0].info.best ?? 0 })
-            HStack(alignment: .top, spacing: Self.spacing) {
+        let widths = columns(range, fish: fish, room: room)
+        return VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .bottom, spacing: Self.spacing) {
                 ForEach(range, id: \.self) { index in
-                    Button { onOpen(items[index].id) } label: {
-                        VStack(alignment: large ? .leading : .center, spacing: HangMath.air) {
-                            HungFish(picture: items[index].picture, length: CGFloat(items[index].info.best ?? 0) * scale)
-                                .frame(height: CGFloat(longest) * scale, alignment: .top)
-                            words(items[index], large: large)
-                        }
-                        .frame(width: large ? room : max(fish[index], Self.least) + min(extra, 40), alignment: large ? .leading : .center)
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(items[index].spoken)
+                    name(items[index]).frame(width: widths[index - range.lowerBound], alignment: .leading)
                 }
             }
             .padding(.leading, HangMath.fish)
-            .padding(.top, HangMath.zero)
+            ZStack(alignment: .topLeading) {
+                HangingScale(top: HangMath.shelfTop(longest), scale: scale, marks: range.map { items[$0].info.best ?? 0 })
+                HStack(alignment: .top, spacing: Self.spacing) {
+                    ForEach(range, id: \.self) { index in
+                        column(items[index], longest: longest, scale: scale)
+                            .frame(width: widths[index - range.lowerBound], alignment: .leading)
+                    }
+                }
+                .padding(.leading, HangMath.fish)
+                .padding(.top, HangMath.zero)
+            }
         }
     }
 
-    private func words(_ item: ShelfItem, large: Bool) -> some View {
-        VStack(alignment: large ? .leading : .center, spacing: 0) {
-            BigNumber(number: LengthLabel(item.info).number, unit: T("table.cm"), size: 28)
+    /// Der freie Platz einer Reihe verteilt sich gleichmäßig auf ihre Spalten.
+    private func columns(_ range: Range<Int>, fish: [CGFloat], room: CGFloat) -> [CGFloat] {
+        let base = range.map { max(fish[$0], Self.least) }
+        let gaps = Self.spacing * CGFloat(range.count - 1)
+        let used = base.reduce(0, +) + gaps
+        let extra = max(room - used, 0) / CGFloat(range.count)
+        return base.map { $0 + extra }
+    }
+
+    private func name(_ item: ShelfItem) -> some View {
+        Button { onOpen(item.id) } label: {
             Text(item.name)
-                .font(FangStyle.font(15, .semibold))
-                .foregroundStyle(FangStyle.chartreuse)
+                .font(FangStyle.font(24, .semibold))
+                .foregroundStyle(FangStyle.ink)
                 .wholeWords(item.name)
-            Text(item.detail)
-                .font(FangStyle.font(13))
-                .foregroundStyle(FangStyle.sub)
-                .lineLimit(large ? nil : 3)
-                .minimumScaleFactor(0.8)
+                .multilineTextAlignment(.leading)
+                .padding(.bottom, 7)
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .bottomLeading)
+                .contentShape(Rectangle())
         }
-        .multilineTextAlignment(large ? .leading : .center)
+        .buttonStyle(.plain)
+        .accessibilityLabel(item.spoken)
+    }
+
+    /// Der Fisch und seine Worte; vorgelesen wird alles schon beim Namen.
+    private func column(_ item: ShelfItem, longest: Double, scale: CGFloat) -> some View {
+        Button { onOpen(item.id) } label: {
+            VStack(alignment: .leading, spacing: HangMath.air) {
+                HungFish(picture: item.picture, length: CGFloat(item.info.best ?? 0) * scale)
+                    .frame(height: CGFloat(longest) * scale, alignment: .top)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(item.count)
+                        .font(FangStyle.font(17))
+                        .foregroundStyle(FangStyle.ink)
+                    Text(item.detail)
+                        .font(FangStyle.font(13))
+                        .foregroundStyle(FangStyle.sub)
+                }
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHidden(true)
     }
 }
 

@@ -2,9 +2,9 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Ergebnis „Fangkarte“: oben das eigene Foto, darunter gleich die Antwort. Der Fisch am Lineal ist der Beleg dazu, neben ihm Art, Länge und
-/// „Nachmessen“. Danach die Schonzeit mit Datum, die Quelle in einer Zeile, Gewässer und Köder und der Verbleib, direkt umschaltbar.
-/// Antippen der Art öffnet alles, was die Art betrifft (`SpeciesSheet`).
+/// Ergebnis „Fangkarte“: oben das eigene Foto, darunter gleich die Antwort. Der Fisch am Lineal ist der Beleg dazu, neben ihm Art und Länge.
+/// Danach Schonzeit und Quelle in einer Zeile zum Aufklappen, Gewässer und Köder und der Verbleib, direkt umschaltbar.
+/// Antippen der Zahl führt zum Nachmessen, Antippen der Art öffnet alles, was die Art betrifft (`SpeciesSheet`).
 /// „Nachmessen“ ist eine eigene Seite, nach dem Speichern gehört der ganze Bildschirm dem Fang (`SavedMoment`).
 /// Die Einordnung rechnet das Gerät aus Tabelle, Datum und Länge. Die KI liefert nur Art und Länge.
 struct CatchResultView: View {
@@ -153,9 +153,10 @@ struct CatchResultView: View {
         } more: {
             EmptyView()
         }
-        .overlay(alignment: .topLeading) {
+        // Rechts oben: Links liegt bei den meisten Fangfotos das Maul.
+        .overlay(alignment: .topTrailing) {
             FangCircleButton(symbol: "xmark", label: T("common.close"), onPhoto: true) { onDone(false) }
-                .padding(.leading, 14)
+                .padding(.trailing, 14)
         }
     }
 
@@ -178,7 +179,9 @@ struct CatchResultView: View {
         if large { return 150 }
         // Ohne Länge gibt es nichts zu messen, dann ist das Foto das Bild.
         if lengthInfo.best == nil { return 300 }
-        let usual: CGFloat = isBelow ? 166 : (lengthInfo.span == nil ? 196 : 188)
+        // Zwei Knöpfe unten brauchen Platz, dort bleibt es bei der kleineren Höhe.
+        let guessed: CGFloat = offersMeasure ? 212 : 176
+        let usual: CGFloat = isBelow ? 208 : (lengthInfo.span == nil ? 232 : guessed)
         return UIScreen.main.bounds.height >= 900 ? usual + 44 : usual
     }
 
@@ -217,7 +220,7 @@ struct CatchResultView: View {
             .padding(.bottom, 8)
         } else {
             HangingCard(picture: figure, info: lengthInfo, minSize: minSize, height: tapeHeight, note: lengthNote,
-                        action: offersMeasure ? { openMeasure() } : nil) { speciesHead }
+                        action: offersMeasure ? { openMeasure() } : nil, tapsNumber: true) { speciesHead }
         }
     }
 
@@ -288,7 +291,7 @@ struct CatchResultView: View {
         VStack(alignment: .leading, spacing: 0) {
             VerdictBlock(text: verdictText, hidesSize: showsMinimum, part: .facts) { showsRule = true }
                 .padding(.top, large ? 0 : 6)
-            Rectangle().fill(FangStyle.hairline).frame(height: 1).padding(.top, 10)
+            Rectangle().fill(FangStyle.hairline).frame(height: 1).padding(.top, 4)
             entryRow
             FateSwitch(released: Binding(get: { released }, set: { released = $0; releaseTouched = true }))
                 .padding(.top, large ? 14 : 0)
@@ -305,25 +308,28 @@ struct CatchResultView: View {
         }
     }
 
-    /// Art und woher sie kommt. Antippen öffnet alles zur Art.
+    /// Art und woher sie kommt, der Stift zeigt: Antippen öffnet alles zur Art, auch eine andere.
     private var speciesHead: some View {
         Button { checksSpecies = true } label: {
             VStack(alignment: .leading, spacing: 0) {
-                Text(speciesName)
-                    .font(FangStyle.font(24, .semibold))
-                    .foregroundStyle(FangStyle.ink)
-                    // Neben dem Fisch ist nur eine Zeile Platz, dort wird ein langer Name kleiner.
-                    .wholeWords(speciesName, lines: lengthInfo.best == nil ? 2 : 1)
+                HStack(alignment: .firstTextBaseline, spacing: 7) {
+                    Text(speciesName)
+                        .font(FangStyle.font(24, .semibold))
+                        .foregroundStyle(FangStyle.ink)
+                        // Neben dem Fisch ist nur eine Zeile Platz, dort wird ein langer Name kleiner.
+                        .wholeWords(speciesName, lines: lengthInfo.best == nil ? 2 : 1)
+                    Image(systemName: "pencil")
+                        .font(.system(size: 17, weight: .semibold))
+                        .foregroundStyle(FangStyle.chartreuse)
+                }
                 quiet(speciesOrigin, 13)
-                FangChange(word: T("result.species.other")).padding(.vertical, 8)
             }
             .multilineTextAlignment(.leading)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: .infinity, minHeight: 52, alignment: .topLeading)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityElement(children: .combine)
-        .accessibilityHint(T("result.species.change"))
+        .accessibilityLabel(CatchTable.list(T("result.species.change"), speciesName, speciesOrigin))
     }
 
     private func quiet(_ text: String, _ size: CGFloat) -> some View {
@@ -340,10 +346,12 @@ struct CatchResultView: View {
         let place = CatchTable.list(water, bait == .other ? "" : bait.title)
         return Button { editingEntry = true } label: {
             FangRow(title: place.isEmpty ? T("entry.empty") : place, minHeight: 48, ruled: false) {
-                FangChange(word: T("water.at.change"))
+                // Ein leiser Pfeil wie in der Zeile darüber; bei großer Schrift, wo es keinen Pfeil gibt, das Wort.
+                if large { FangChange(word: T("water.at.change")) } else { FangChevron() }
             }
         }
         .buttonStyle(.plain)
+        .accessibilityHint(T("water.at.change"))
     }
 
     /// Ein voller Knopf für den nächsten Schritt; ist Nachmessen dran, bleibt Speichern der leise Weg.

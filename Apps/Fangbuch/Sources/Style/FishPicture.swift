@@ -178,6 +178,18 @@ enum PhotoTrim {
         return CGRect(x: x, y: y, width: wide, height: tall)
     }
 
+    /// Wie `frame`, aber der Fisch bleibt immer ganz: Reicht das Bild dafür nicht, ragt der Ausschnitt oben und unten (oder an den Seiten)
+    /// über den Rand, dort wird der Grund ergänzt.
+    static func whole(_ subject: CGRect, in size: CGSize, aspect: CGFloat) -> CGRect {
+        let inside = frame(subject, in: size, aspect: aspect)
+        guard size.width > 0, size.height > 0, aspect > 0 else { return inside }
+        let width = subject.width * size.width, height = subject.height * size.height
+        guard inside.width < width || inside.height < height else { return inside }
+        let wide = max(width, height * aspect) * 1.03
+        let tall = wide / aspect
+        return CGRect(x: subject.midX * size.width - wide / 2, y: subject.midY * size.height - tall / 2, width: wide, height: tall)
+    }
+
     /// Das Bild auf den Ausschnitt gebracht; ohne leeren Rand unverändert.
     static func apply(_ image: UIImage, aspect: CGFloat) -> UIImage {
         guard image.size.width > 0, image.size.height > 0 else { return image }
@@ -196,14 +208,29 @@ enum PhotoTrim {
             return true
         }
         guard drawn, let found = Self.subject(pixels, columns: columns, rows: rows) else { return image }
-        let part = Self.frame(found, in: image.size, aspect: aspect)
+        let part = Self.whole(found, in: image.size, aspect: aspect)
         guard part.width >= 1, part.height >= 1 else { return image }
         let shrink = min(1, 240 / part.width)
         let size = CGSize(width: part.width * shrink, height: part.height * shrink)
-        return UIGraphicsImageRenderer(size: size).image { _ in
+        let corners = [ground(pixels, at: 0), ground(pixels, at: columns * rows - 1)]
+        return UIGraphicsImageRenderer(size: size).image { context in
+            // Nur sichtbar, wo der Ausschnitt über das Bild hinausragt: oben und links wie die erste Ecke, unten und rechts wie die letzte.
+            let bounds = CGRect(origin: .zero, size: size)
+            corners[0].setFill()
+            context.fill(bounds)
+            corners[1].setFill()
+            let isTall = part.height > image.size.height
+            context.fill(isTall ? bounds.divided(atDistance: size.height / 2, from: .maxYEdge).slice
+                         : bounds.divided(atDistance: size.width / 2, from: .maxXEdge).slice)
             image.draw(in: CGRect(x: -part.minX * shrink, y: -part.minY * shrink,
                                   width: image.size.width * shrink, height: image.size.height * shrink))
         }
+    }
+
+    /// Farbe des Grunds an einem Punkt des Rasters.
+    private static func ground(_ pixels: [UInt8], at index: Int) -> UIColor {
+        let parts = (0..<3).map { CGFloat(pixels[index * 4 + $0]) / 255 }
+        return UIColor(red: parts[0], green: parts[1], blue: parts[2], alpha: 1)
     }
 }
 

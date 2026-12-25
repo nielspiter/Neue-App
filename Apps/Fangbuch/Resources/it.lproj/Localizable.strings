@@ -569,3 +569,10 @@
 "verdict.above.club" = "Sopra la misura della tua regola";
 "bite.sunrise" = "Alba %@";
 "bite.sunset" = "Tramonto %@";
+"verdict.above.short" = "Sopra la misura minima";
+"verdict.above.guess.short" = "Probabilmente sopra la misura minima";
+"verdict.by.table" = "Secondo la tabella";
+"verdict.by.guess" = "Stima";
+"verdict.fold" = "Divieto e fonte";
+"verdict.fold.open" = "Mostra il divieto e la fonte ufficiale";
+"verdict.fold.close" = "Nasconde i dettagli";

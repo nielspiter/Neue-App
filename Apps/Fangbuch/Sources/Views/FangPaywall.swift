@@ -292,21 +292,14 @@ private struct PlanRow: View {
         } label: {
             HStack(alignment: .center, spacing: 14) {
                 radio
-                FangStack(alignment: .center, spacing: large ? 0 : 8) {
-                    VStack(alignment: .leading, spacing: 0) {
+                VStack(alignment: .leading, spacing: 0) {
+                    FangStack(alignment: .firstTextBaseline, spacing: large ? 0 : 8) {
                         Text(plan.name).font(FangStyle.font(17, isOn ? .semibold : .regular)).foregroundStyle(FangStyle.ink)
-                        if !large { detail }
+                        if !large { Spacer(minLength: 0) }
+                        price(large: large)
                     }
-                    .layoutPriority(1)
-                    if !large { Spacer(minLength: 0) }
-                    Text(plan.title)
-                        .font(FangStyle.font(17, isOn ? .semibold : .regular))
-                        .monospacedDigit()
-                        .foregroundStyle(FangStyle.ink)
-                        // Der Preis bleibt in einer Zeile, damit beide Tarife und der Knopf ins erste Bild passen.
-                        .lineLimit(1)
-                        .minimumScaleFactor(large ? 0.6 : 1)
-                        .fixedSize(horizontal: !large, vertical: true)
+                    // Die Umrechnung hat die Zeile unter Name und Preis für sich und bricht nicht um.
+                    if !large { detail }
                 }
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -320,6 +313,17 @@ private struct PlanRow: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(CatchTable.list(plan.name, plan.title, plan.detail))
         .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
+    }
+
+    private func price(large: Bool) -> some View {
+        Text(plan.title)
+            .font(FangStyle.font(17, isOn ? .semibold : .regular))
+            .monospacedDigit()
+            .foregroundStyle(FangStyle.ink)
+            // Der Preis bleibt in einer Zeile, damit beide Tarife und der Knopf ins erste Bild passen.
+            .lineLimit(1)
+            .minimumScaleFactor(large ? 0.6 : 1)
+            .fixedSize(horizontal: !large, vertical: true)
     }
 
     private var detail: some View {

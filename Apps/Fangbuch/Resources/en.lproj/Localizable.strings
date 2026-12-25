@@ -569,3 +569,10 @@
 "verdict.above.club" = "Above the size in your own rule";
 "bite.sunrise" = "Sunrise %@";
 "bite.sunset" = "Sunset %@";
+"verdict.above.short" = "Above the minimum size";
+"verdict.above.guess.short" = "Likely above the minimum size";
+"verdict.by.table" = "Per the table";
+"verdict.by.guess" = "Estimated";
+"verdict.fold" = "Closed season and source";
+"verdict.fold.open" = "Shows the closed season and official source";
+"verdict.fold.close" = "Hides the details";

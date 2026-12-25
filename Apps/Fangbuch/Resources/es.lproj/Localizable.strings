@@ -569,3 +569,10 @@
 "verdict.above.club" = "Por encima de la talla de tu propia regla";
 "bite.sunrise" = "Amanecer %@";
 "bite.sunset" = "Atardecer %@";
+"verdict.above.short" = "Por encima de la talla mínima";
+"verdict.above.guess.short" = "Probablemente por encima de la talla mínima";
+"verdict.by.table" = "Según la tabla";
+"verdict.by.guess" = "Estimación";
+"verdict.fold" = "Veda y fuente";
+"verdict.fold.open" = "Muestra la veda y la fuente oficial";
+"verdict.fold.close" = "Oculta los detalles";

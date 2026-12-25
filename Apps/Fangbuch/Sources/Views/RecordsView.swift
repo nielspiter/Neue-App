@@ -186,7 +186,7 @@ struct RecordShelves: View {
                 .frame(width: long, height: long * picture.ratio)
                 .background(alignment: .leading) { guides(scale: scale, end: end) }
             FangStack(alignment: .center, spacing: 12) {
-                CatchPhoto(record.photo, width: 46, height: 46)
+                CatchPhoto(record.photo, width: 60, height: 48)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(record.name)
                         .font(FangStyle.font(17, .semibold))

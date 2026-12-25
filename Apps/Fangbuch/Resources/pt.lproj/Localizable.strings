@@ -569,3 +569,10 @@
 "verdict.above.club" = "Acima do tamanho da tua própria regra";
 "bite.sunrise" = "Nascer do sol %@";
 "bite.sunset" = "Pôr do sol %@";
+"verdict.above.short" = "Acima do tamanho mínimo";
+"verdict.above.guess.short" = "Provavelmente acima do tamanho mínimo";
+"verdict.by.table" = "Segundo a tabela";
+"verdict.by.guess" = "Estimativa";
+"verdict.fold" = "Defeso e fonte";
+"verdict.fold.open" = "Mostra o defeso e a fonte oficial";
+"verdict.fold.close" = "Oculta os detalhes";
