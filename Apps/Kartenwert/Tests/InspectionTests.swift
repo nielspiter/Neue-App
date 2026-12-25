@@ -181,6 +181,34 @@ final class InspectionTests: XCTestCase {
         }
     }
 
+    /// Auf der Seite nur eine Zeile mit Stand; die Erklärung folgt erst nach Antippen. Sichtbare Spuren stehen immer auf der Seite.
+    func testPriceLineStaysShort() {
+        var dated = quote(96, low: 91, high: 102)
+        dated.asOf = .now
+        let line = PriceBlock.summary(dated, isWorn: false)
+        XCTAssertTrue(line.contains(T("price.noCondition")) && line.contains(dateText(.now)), line)
+        XCTAssertFalse(line.contains(T("price.range.note")), line)
+        XCTAssertEqual(PriceBlock.summary(dated, isWorn: true), dated.stamp)
+        XCTAssertNotEqual(quote(96).day, dated.day, "Ohne Stand der Quelle steht dort der Tag des Abrufs")
+    }
+
+    /// An den Enden der Skala stehen dieselben Zahlen wie in der Spanne.
+    func testScaleEndsMatchTheRange() {
+        for range in [91.2...102.0, 2.1...2.9, 1_100.0...1_250.0] {
+            let ends = rangeEnds(range), text = rangeText(range)
+            XCTAssertTrue(text.contains(ends.low) && text.contains(ends.high), "\(text): \(ends)")
+            XCTAssertTrue(ends.low.allSatisfy { $0 != "€" } && ends.high.allSatisfy { $0 != "€" })
+        }
+    }
+
+    /// Der Satz unter der Messung stimmt mit den vier Zahlen überein.
+    func testMeasureSaysWhichBorderIsWider() {
+        XCTAssertEqual(ScreenshotSupport.demoGuides.widerKeys, ["center.wide.left", "center.wide.bottom"])
+        XCTAssertEqual(CenteringGuides.start.widerKeys, ["center.wide.sides", "center.wide.ends"])
+        XCTAssertEqual(CenteringGuides(left: 0.03, right: 0.07, top: 0.07, bottom: 0.03).widerKeys, ["center.wide.right", "center.wide.top"])
+        for key in ["left", "right", "sides", "top", "bottom", "ends"] { XCTAssertNotEqual(T("center.wide.\(key)"), "center.wide.\(key)") }
+    }
+
     /// Der Messstrich steht dort, wo der Marktpreis in der Spanne liegt, und nie außerhalb der Linie.
     func testMarketPriceSitsInsideTheScale() {
         XCTAssertEqual(PriceScale.share(96, in: 91...102), 5.0 / 11, accuracy: 0.001)

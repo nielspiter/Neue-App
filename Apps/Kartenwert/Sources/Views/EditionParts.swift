@@ -118,8 +118,6 @@ struct EditionPage: View {
     let photo: UIImage?
     var isCoin = false
     let onFix: () -> Void
-    /// Ein Stück der Sammlung entfernen; `nil` = noch nicht abgelegt.
-    var onDelete: (() -> Void)?
     @State private var answers: [EditionAnswer] = []
     /// Nichts ist vorausgewählt: Der Nutzer vergleicht mit seiner Karte.
     @State private var selected: Int? = ScreenshotSupport.sheet == "edition" ? 0 : nil
@@ -184,7 +182,6 @@ struct EditionPage: View {
                 .padding(.vertical, 2)
             }
             Button(T("choose.none"), action: onFix).buttonStyle(.kwCenteredLink)
-            if let onDelete { deleteLink(onDelete) }
         }
         .padding(.top, answers.isEmpty ? 24 : 12)
     }
@@ -192,19 +189,6 @@ struct EditionPage: View {
     private var pickTitle: String {
         guard Set(options.map(\.imprint)).count > 1 else { return T("choose.pick") }
         return isCoin ? T("choose.pick.year") : T("choose.pick.number")
-    }
-
-    private func deleteLink(_ action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(T("detail.delete"))
-                .font(KWStyle.body(15, relativeTo: .subheadline))
-                .foregroundStyle(KWStyle.red)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity, minHeight: 44)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .padding(.top, -10)
     }
 
     // MARK: Foto

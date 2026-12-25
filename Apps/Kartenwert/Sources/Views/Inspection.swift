@@ -204,6 +204,7 @@ struct InspectionPage<Tools: View>: View {
     @ViewBuilder var tools: Tools
 
     @State private var showMeasure = false
+    @State private var isRolled = false
 
     var body: some View {
         ScrollView {
@@ -218,8 +219,10 @@ struct InspectionPage<Tools: View>: View {
             .padding(.horizontal, KWStyle.side)
             .padding(.top, 8)
             .padding(.bottom, 32)
+            .kwRolled($isRolled)
         }
-        .kwScreen()
+        .kwRollSpace()
+        .kwScreen(isRolled: isRolled)
         .navigationTitle(name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -435,7 +438,8 @@ struct EdgeStrips: View {
     }
 }
 
-/// Zentrierung selbst messen: vier Linien auf den inneren Rand ziehen. Der Rand ist getönt, die Zahlen laufen mit.
+/// Zentrierung selbst messen: vier Linien auf den inneren Rand ziehen. Der Rand ist getönt, die Zahlen laufen mit; beim Ziehen zeigt
+/// eine Lupe mitten auf der Karte, wo die Linie liegt. Darunter in Worten, welcher Rand breiter ist.
 struct CenteringSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -444,6 +448,7 @@ struct CenteringSheet: View {
     let onSave: (CenteringGuides) -> Void
     @State private var guides: CenteringGuides
     @State private var dragStart: Double?
+    @State private var dragged: CenteringGuides.Side?
 
     init(image: UIImage, guides: CenteringGuides, onSave: @escaping (CenteringGuides) -> Void) {
         self.image = image
@@ -454,9 +459,9 @@ struct CenteringSheet: View {
     var body: some View {
         NavigationStack {
             KWPage(top: 0) {
-                KWFirstScreen(sizes: typeSize.isAccessibilitySize ? [200] : [250, 230, 210, 190, 170]) { width in
+                KWFirstScreen(sizes: typeSize.isAccessibilitySize ? [200] : [290, 278, 266, 254, 242, 230, 210, 190, 170]) { width in
                     board(width: width)
-                        .padding(.vertical, 56)
+                        .padding(.vertical, 50)
                         .frame(maxWidth: .infinity)
                     explanation
                 }
@@ -485,34 +490,26 @@ struct CenteringSheet: View {
     @ViewBuilder
     private var explanation: some View {
         let isLarge = typeSize.isAccessibilitySize
+        VStack(spacing: 2) {
+            // Immer gleich hoch, damit die Karte beim Ziehen ihre Größe behält.
+            ForEach(guides.widerKeys, id: \.self) { Text(T($0)).lineLimit(isLarge ? nil : 1).minimumScaleFactor(0.6) }
+        }
+        .font(KWStyle.body(17, weight: .medium))
+        .multilineTextAlignment(.center)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity)
         Text(T("center.help"))
             .font(KWStyle.body(15, relativeTo: .subheadline))
             .foregroundStyle(KWStyle.mute)
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity)
-            .padding(.horizontal, isLarge ? 0 : 24)
-        let layout = isLarge ? AnyLayout(VStackLayout(spacing: 16)) : AnyLayout(HStackLayout(alignment: .top, spacing: 16))
-        layout {
-            ratio(guides.horizontal, T("center.leftRight"))
-            ratio(guides.vertical, T("center.topBottom"))
-        }
-        .padding(.top, 24)
+            .padding(.top, 10)
     }
 
     /// Genau mittig fühlt man.
     private func celebrate(_ share: Int) {
         if share == 50, dragStart != nil { Haptics.success() }
-    }
-
-    private func ratio(_ share: Int, _ label: String) -> some View {
-        VStack(spacing: 0) {
-            Text(CenteringGuides.text(share)).font(KWStyle.number(40)).tracking(-1.2).lineLimit(1).minimumScaleFactor(0.6)
-            Text(label).font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
-        }
-        .multilineTextAlignment(.center)
-        .frame(maxWidth: .infinity)
-        .accessibilityElement(children: .combine)
     }
 
     private func board(width: CGFloat) -> some View {
@@ -524,7 +521,11 @@ struct CenteringSheet: View {
             .overlay {
                 ZStack {
                     ForEach(CenteringGuides.Side.allCases) { side in sideNumber(side, size) }
+                    // Heller Saum zuerst, sonst läge er an den Kreuzungen auf den blauen Linien.
+                    ForEach(CenteringGuides.Side.allCases) { side in halo(side, size) }
+                    corners(size)
                     ForEach(CenteringGuides.Side.allCases) { side in guideLine(side, size) }
+                    if let dragged { loupe(dragged, size) }
                 }
                 .frame(width: size.width, height: size.height)
             }
@@ -565,6 +566,59 @@ struct CenteringSheet: View {
             .accessibilityHidden(true)
     }
 
+    private func halo(_ side: CenteringGuides.Side, _ size: CGSize) -> some View {
+        let vertical = side.isVertical, place = position(side, size)
+        return Rectangle().fill(.white.opacity(0.5))
+            .frame(width: vertical ? 3 : size.width, height: vertical ? size.height : 3)
+            .position(x: vertical ? place : size.width / 2, y: vertical ? size.height / 2 : place)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+
+    /// Gedruckte Rahmen haben meist runde Ecken. Dort läuft die Messlinie mit, sonst blitzte der Druck in den Ecken hervor.
+    private func corners(_ size: CGSize) -> some View {
+        let left = position(.left, size) + 0.5, right = position(.right, size) - 0.5
+        let top = position(.top, size) + 0.5, bottom = position(.bottom, size) - 0.5
+        let radius = size.width * 0.022
+        let arcs: [(x: CGFloat, y: CGFloat, start: Double)] = [
+            (left + radius, top + radius, 180), (right - radius, top + radius, 270),
+            (right - radius, bottom - radius, 0), (left + radius, bottom - radius, 90)
+        ]
+        return Path { path in
+            for arc in arcs {
+                let angle = arc.start * .pi / 180
+                path.move(to: CGPoint(x: arc.x + radius * CGFloat(cos(angle)), y: arc.y + radius * CGFloat(sin(angle))))
+                path.addArc(center: CGPoint(x: arc.x, y: arc.y), radius: radius, startAngle: .degrees(arc.start),
+                            endAngle: .degrees(arc.start + 90), clockwise: false)
+            }
+        }
+        .stroke(KWStyle.ac, lineWidth: 2.5)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    /// Dreifach vergrößert die Mitte der gezogenen Linie. Die Griffe liegen außerhalb der Karte, der Finger verdeckt die Lupe also nicht.
+    private func loupe(_ side: CenteringGuides.Side, _ size: CGSize) -> some View {
+        let zoom: CGFloat = 3, diameter: CGFloat = 116
+        let vertical = side.isVertical, place = position(side, size)
+        let shift = CGSize(width: vertical ? (size.width / 2 - place) * zoom : 0, height: vertical ? 0 : (size.height / 2 - place) * zoom)
+        return ZStack {
+            KWStyle.bg
+            Image(uiImage: image).resizable().interpolation(.high).scaledToFill()
+                .frame(width: size.width * zoom, height: size.height * zoom)
+                .clipped()
+                .offset(shift)
+            Rectangle().fill(KWStyle.ac).frame(width: vertical ? 2 : diameter, height: vertical ? diameter : 2)
+        }
+        .frame(width: diameter, height: diameter)
+        .clipShape(Circle())
+        .overlay { Circle().strokeBorder(.white, lineWidth: 3) }
+        .shadow(color: .black.opacity(0.3), radius: 10, y: 4)
+        .position(x: size.width / 2, y: size.height / 2)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
     private func guideLine(_ side: CenteringGuides.Side, _ size: CGSize) -> some View {
         let vertical = side.isVertical
         // 10 vor der Karte bis zum Griff 34 dahinter.
@@ -577,7 +631,6 @@ struct CenteringSheet: View {
             Color.clear
             Rectangle().fill(KWStyle.ac)
                 .frame(width: vertical ? 2 : length, height: vertical ? length : 2)
-                .shadow(color: .white.opacity(0.6), radius: 0.5)
             // Griff außerhalb der Karte, damit der Finger den Rand nicht verdeckt.
             Circle().fill(.white)
                 .overlay { Circle().strokeBorder(KWStyle.ac, lineWidth: 2) }
@@ -592,12 +645,18 @@ struct CenteringSheet: View {
             DragGesture(minimumDistance: 1)
                 .onChanged { value in
                     let start = dragStart ?? guides[side]
-                    if dragStart == nil { dragStart = start }
+                    if dragStart == nil {
+                        dragStart = start
+                        dragged = side
+                    }
                     let moved = vertical ? value.translation.width : value.translation.height
                     // Halbe Geschwindigkeit: So lässt sich die Linie fein genug setzen.
                     guides[side] = start + Double(moved / span) * (near ? 0.5 : -0.5)
                 }
-                .onEnded { _ in dragStart = nil }
+                .onEnded { _ in
+                    dragStart = nil
+                    dragged = nil
+                }
         )
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(T("inspect.edge.\(side.rawValue)"))

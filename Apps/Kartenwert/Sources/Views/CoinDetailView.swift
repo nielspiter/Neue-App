@@ -21,7 +21,7 @@ struct CoinDetailView: View {
                     content(analysis)
                 } else {
                     EditionPage(options: EditionOption.coins(analysis, onConfirm: { confirm(nil) }, onChoose: { confirm($0) }),
-                                photo: picture, isCoin: true, onFix: { showEdit = true }, onDelete: { confirmDelete = true })
+                                photo: picture, isCoin: true, onFix: { showEdit = true })
                         .navigationTitle(T("coin.choose.navTitle"))
                 }
             } else {
@@ -30,18 +30,17 @@ struct CoinDetailView: View {
         }
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            if coin.identityConfirmed || coin.analysis == nil {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Menu {
-                        if coin.analysis != nil {
-                            Button { showEdit = true } label: { Label(T("coin.fix.title"), systemImage: "pencil") }
-                        }
-                        Button(role: .destructive) { confirmDelete = true } label: { Label(T("detail.delete"), systemImage: "trash") }
-                    } label: {
-                        KWBarSymbol(name: "ellipsis")
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu {
+                    // Ist die Ausgabe offen, steht „Selbst eintragen“ schon auf der Seite.
+                    if coin.identityConfirmed, coin.analysis != nil {
+                        Button { showEdit = true } label: { Label(T("coin.fix.title"), systemImage: "pencil") }
                     }
-                    .accessibilityLabel(T("detail.more"))
+                    Button(role: .destructive) { confirmDelete = true } label: { Label(T("detail.delete"), systemImage: "trash") }
+                } label: {
+                    KWBarSymbol(name: "ellipsis")
                 }
+                .accessibilityLabel(T("detail.more"))
             }
         }
         .confirmationDialog(T("coin.delete.confirm", coin.name), isPresented: $confirmDelete, titleVisibility: .visible) {
@@ -161,9 +160,9 @@ struct CoinHeader: View {
         } else {
             VStack(alignment: .leading, spacing: 0) {
                 face(size)
-                    .shadow(color: KWStyle.shade.opacity(0.34), radius: 18, y: 18)
+                    .shadow(color: KWStyle.shade.opacity(0.34), radius: 13, y: 20)
                     .frame(maxWidth: .infinity)
-                    .padding(.top, 8)
+                    .padding(.top, 14)
                     .padding(.bottom, 36)
                 HStack(alignment: .top, spacing: 12) {
                     texts

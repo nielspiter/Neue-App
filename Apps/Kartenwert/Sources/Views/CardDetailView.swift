@@ -29,7 +29,7 @@ struct CardDetailView: View {
                     content(analysis)
                 } else {
                     EditionPage(options: EditionOption.cards(analysis, onConfirm: { confirm(nil) }, onChoose: { confirm($0) }),
-                                photo: image, onFix: { showEdit = true }, onDelete: { confirmDelete = true })
+                                photo: image, onFix: { showEdit = true })
                         .navigationTitle(T("choose.navTitle"))
                 }
             } else {
@@ -38,8 +38,10 @@ struct CardDetailView: View {
         }
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            // Solange die Ausgabe offen ist, gibt es nur diese eine Frage; Ändern und Entfernen stehen dort als Links.
-            if card.identityConfirmed || card.analysis == nil { ToolbarItemGroup(placement: .topBarTrailing) { tools } }
+            // Solange die Ausgabe offen ist, gibt es nur diese eine Frage; im Menü steht dann nur das Entfernen.
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                if card.identityConfirmed || card.analysis == nil { tools } else { menu }
+            }
         }
         .navigationDestination(item: $inspected) { part in
             if let analysis = card.analysis {
@@ -84,8 +86,12 @@ struct CardDetailView: View {
             card.isFavorite.toggle()
             save()
         }
+        menu
+    }
+
+    private var menu: some View {
         Menu {
-            if card.analysis != nil {
+            if card.identityConfirmed, card.analysis != nil {
                 Button { fromHere { showEdit = true } } label: { Label(T("fix.title"), systemImage: "pencil") }
             }
             Button(role: .destructive) { fromHere { confirmDelete = true } } label: { Label(T("detail.delete"), systemImage: "trash") }

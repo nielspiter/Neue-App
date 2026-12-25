@@ -2,8 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Der Preis eines Stücks: große Zahl, darunter was sie bedeutet und die Quelle mit Stand (antippbar als Beleg). Ohne
-/// belegten Preis steht dort „Preis unbekannt“, nie eine geschätzte Zahl.
+/// Der Preis eines Stücks: große Zahl, darunter die Skala der Spanne und eine Zeile mit Stand. Antippen der Zeile erklärt, wie der
+/// Preis entsteht, und nennt die Quelle mit Beleg. Ohne belegten Preis steht dort „Preis unbekannt“, nie eine geschätzte Zahl.
 struct PriceBlock: View {
     let basis: Valuation.PriceBasis
     let currency: String
@@ -12,6 +12,7 @@ struct PriceBlock: View {
     var isWorn = false
     /// Satz statt eines Preises.
     var unknownText = T("price.unknown.detail")
+    @State private var showsSource = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -24,11 +25,18 @@ struct PriceBlock: View {
             } else if let unit = basis.unit {
                 BigNumber(text: PriceWords.short(basis, currency: currency))
                     .padding(.bottom, 6)
-                if case .market(_, let quote) = basis, let range = quote.range {
-                    PriceScale(value: unit, range: range, currency: currency).padding(.bottom, 8)
+                if case .market(_, let quote) = basis {
+                    if let range = quote.range {
+                        PriceScale(value: unit, range: range, currency: currency).padding(.bottom, 6)
+                    } else {
+                        Text(T("basis.market"))
+                            .font(KWStyle.body(15, weight: .semibold, relativeTo: .subheadline)).foregroundStyle(KWStyle.ac)
+                    }
+                    if isWorn { line(T("live.caveat.condition")) }
+                    sourceLine(quote)
+                } else {
+                    line(basis.stamp)
                 }
-                if let note = Self.note(basis, isWorn: isWorn) { line(note) }
-                stamp
             } else {
                 Text(T(basis == .open ? "price.open.title" : "price.unknown.title"))
                     .font(KWStyle.head(30))
@@ -40,6 +48,14 @@ struct PriceBlock: View {
         .foregroundStyle(KWStyle.fg)
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .sheet(isPresented: $showsSource) {
+            if case .market(_, let quote) = basis { PriceSourceSheet(quote: quote, note: Self.note(basis, isWorn: isWorn) ?? "") }
+        }
+    }
+
+    /// „Ohne Zustand gerechnet · Stand 25.12.2026“. Bei sichtbaren Spuren steht der Hinweis schon als Satz darüber, dann nur Quelle und Stand.
+    static func summary(_ quote: LiveQuote, isWorn: Bool) -> String {
+        isWorn ? quote.stamp : T("price.noCondition") + " · " + quote.day
     }
 
     /// Woraus die Spanne besteht und dass der Zustand der eigenen Karte nicht eingerechnet ist.
@@ -55,29 +71,64 @@ struct PriceBlock: View {
             .foregroundStyle(isQuiet ? KWStyle.mute : KWStyle.fg)
     }
 
-    @ViewBuilder
-    private var stamp: some View {
-        if case .market(_, let quote) = basis {
-            if let link = quote.link {
-                Link(destination: link) {
-                    line(quote.stamp, isQuiet: true)
-                        .multilineTextAlignment(.leading)
-                        .padding(.vertical, 12)
-                        .contentShape(Rectangle())
-                }
-                // Tippfläche 44, ohne die Zeilen auseinanderzuziehen.
-                .padding(.vertical, -12)
-                .accessibilityHint(T("live.proof", quote.source))
-            } else {
-                line(quote.stamp, isQuiet: true)
-            }
-        } else {
-            line(basis.stamp)
+    private func sourceLine(_ quote: LiveQuote) -> some View {
+        Button { showsSource = true } label: {
+            // Das Zeichen gehört zum letzten Wort und bricht mit ihm um.
+            (Text(Self.summary(quote, isWorn: isWorn)) + Text(verbatim: "\u{00A0}") + Text(Image(systemName: "info.circle")))
+                .font(KWStyle.body(15, relativeTo: .subheadline))
+                .foregroundStyle(KWStyle.mute)
+                .multilineTextAlignment(.leading)
+                .padding(.vertical, 12)
+                .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
+        // Tippfläche 44, ohne die Zeilen auseinanderzuziehen.
+        .padding(.vertical, -12)
+        .accessibilityLabel(Self.summary(quote, isWorn: isWorn))
+        .accessibilityHint(T("price.how"))
     }
 }
 
-/// Die Spanne als Linie von der niedrigsten bis zur höchsten Zahl, der Marktpreis als Messstrich darauf.
+/// Wie der Preis entsteht: woraus die Spanne besteht, was nicht eingerechnet ist, die Quelle und der Weg zum Beleg.
+struct PriceSourceSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    let quote: LiveQuote
+    let note: String
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    Text(note).font(KWStyle.body(17))
+                    KWHairline()
+                    Text(quote.stamp).font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
+                    if let link = quote.link {
+                        Link(destination: link) {
+                            (Text(T("live.proof", quote.source)) + Text(verbatim: "\u{00A0}") + Text(Image(systemName: "arrow.up.right")).fontWeight(.bold))
+                                .font(KWStyle.body(15, weight: .semibold, relativeTo: .subheadline))
+                                .multilineTextAlignment(.leading)
+                                .foregroundStyle(KWStyle.ac)
+                                .frame(minHeight: 44, alignment: .leading)
+                                .contentShape(Rectangle())
+                        }
+                        .accessibilityLabel(T("live.proof", quote.source))
+                    }
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .foregroundStyle(KWStyle.fg)
+                .padding(KWStyle.side)
+            }
+            .kwScreen()
+            .navigationTitle(T("price.how"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .cancellationAction) { KWBarButton(symbol: "xmark", label: T("common.close")) { dismiss() } } }
+        }
+        .presentationDetents([.medium, .large])
+    }
+}
+
+/// Die Spanne als Linie, an den Enden die niedrigste und die höchste Zahl, der Marktpreis als Messstrich darauf.
 struct PriceScale: View {
     let value: Double
     let range: ClosedRange<Double>
@@ -85,12 +136,12 @@ struct PriceScale: View {
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
-            HStack(spacing: 12) {
-                scale.frame(minWidth: 90, idealWidth: 150, maxWidth: 150)
+            HStack(spacing: 14) {
+                line.frame(minWidth: 150, idealWidth: 180, maxWidth: 180)
                 label.fixedSize()
             }
             VStack(alignment: .leading, spacing: 4) {
-                scale.frame(maxWidth: 220)
+                line.frame(maxWidth: 260)
                 label
             }
         }
@@ -103,6 +154,21 @@ struct PriceScale: View {
         let span = range.upperBound - range.lowerBound
         guard span > 0 else { return 0.5 }
         return min(max((value - range.lowerBound) / span, 0), 1)
+    }
+
+    /// Die Enden liest VoiceOver schon als große Zahl vor.
+    private var line: some View {
+        let ends = rangeEnds(range, currency: currency)
+        return HStack(spacing: 8) {
+            end(ends.low)
+            scale
+            end(ends.high)
+        }
+        .accessibilityHidden(true)
+    }
+
+    private func end(_ text: String) -> some View {
+        Text(text).font(KWStyle.body(13, relativeTo: .footnote)).monospacedDigit().foregroundStyle(KWStyle.mute).fixedSize()
     }
 
     private var label: some View {
@@ -121,7 +187,6 @@ struct PriceScale: View {
                 .position(x: 1.5 + (width - 3) * CGFloat(Self.share(value, in: range)), y: middle)
         }
         .frame(height: 20)
-        .accessibilityHidden(true)
     }
 }
 
@@ -273,10 +338,13 @@ func signedMoney(_ value: Double, currency: String) -> String {
     (value < 0 ? "−" : "+") + valueText(abs(value), currency: currency)
 }
 
-/// Eigene Gruppe der Wertseite: Marktpreise je Monat, immer für dieselben Karten. Oben, wie viele Karten es sind und ihr Wert heute.
+/// Eigene Gruppe der Wertseite: Marktpreise je Monat, immer für dieselben Karten. Oben, wie viele Karten es sind, ihr Wert heute und
+/// ihre Bilder; unter der Linie, warum die übrigen Stücke fehlen.
 struct ValueHistoryChart: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let cards: [CollectedCard]
+    /// Münzen haben nie einen Marktpreis und fehlen darum immer.
+    var coinCount = 0
 
     var body: some View {
         let steady = Valuation.steadyCards(cards)
@@ -289,12 +357,14 @@ struct ValueHistoryChart: View {
                     .font(KWStyle.body(15, relativeTo: .subheadline))
                     .foregroundStyle(KWStyle.mute)
                     .fixedSize(horizontal: false, vertical: true)
-                HistoryLine(points: points, isLarge: typeSize.isAccessibilitySize).padding(.top, 8)
-                Text(T("history.which", Self.names(steady)))
-                    .font(KWStyle.body(13, relativeTo: .footnote))
-                    .foregroundStyle(KWStyle.mute)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 6)
+                pictures(steady).padding(.top, 2)
+                HistoryLine(points: points, isLarge: typeSize.isAccessibilitySize)
+                if steady.count < cards.count || coinCount > 0 {
+                    Text(T("history.others"))
+                        .font(KWStyle.body(13, relativeTo: .footnote))
+                        .foregroundStyle(KWStyle.mute)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             } else {
                 KWSectionTitle(T("history.title"))
                 Text(T("history.notYet"))
@@ -306,7 +376,31 @@ struct ValueHistoryChart: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// Die Karten hinter der Linie, die ersten vier mit Namen: „Mons Albus, 4 × Vulcanus, +3“.
+    /// Die Karten hinter der Linie als kleine Bilder, mehrfache mit Anzahl.
+    private func pictures(_ steady: [CollectedCard]) -> some View {
+        let isLarge = typeSize.isAccessibilitySize
+        let shown = steady.prefix(isLarge ? 3 : 5)
+        return HStack(spacing: 12) {
+            ForEach(shown) { card in
+                HStack(spacing: 4) {
+                    CardThumb(data: card.photo, name: card.name, width: isLarge ? 44 : 30)
+                    if card.pieces > 1 { count("\(card.pieces)×") }
+                }
+            }
+            if steady.count > shown.count { count("+\(steady.count - shown.count)") }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Self.names(steady))
+    }
+
+    private func count(_ text: String) -> some View {
+        Text(verbatim: text)
+            .font(.system(size: typeSize.isAccessibilitySize ? 20 : 13, weight: .medium)).monospacedDigit()
+            .foregroundStyle(KWStyle.mute)
+            .fixedSize()
+    }
+
+    /// Dieselben Karten zum Vorlesen, die ersten vier mit Namen: „Mons Albus, 4 × Vulcanus, +3“.
     static func names(_ cards: [CollectedCard]) -> String {
         let shown = cards.prefix(4).map { $0.pieces > 1 ? "\($0.pieces)\u{00A0}×\u{00A0}\($0.name)" : $0.name }
         return (shown + (cards.count > 4 ? ["+\(cards.count - 4)"] : [])).joined(separator: ", ")
@@ -347,7 +441,7 @@ struct HistoryLine: View {
 
     /// Platz links und rechts, damit auch der erste und letzte Monatsname mittig unter seinem Punkt passt.
     static let inset: CGFloat = 16
-    private static let plotTop: CGFloat = 26, plotHeight: CGFloat = 84, height: CGFloat = 160
+    private static let plotTop: CGFloat = 24, plotHeight: CGFloat = 62, height: CGFloat = 130
 
     var body: some View {
         GeometryReader { proxy in

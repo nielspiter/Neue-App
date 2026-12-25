@@ -68,7 +68,6 @@
 "center.measure" = "Zmierz wyśrodkowanie";
 "center.none" = "Oszacowano ze zdjęcia. Czterema liniami zmierzysz to dokładnie.";
 "center.result" = "Twój pomiar: %1$@ lewa do prawej, %2$@ góra do dołu.";
-"center.topBottom" = "góra do dołu";
 
 /* choose */
 "choose.back" = "Wstecz";
@@ -271,7 +270,6 @@
 "history.a11y.other" = "Przebieg z %d miesięcy";
 "history.notYet" = "Linia pojawi się, gdy będą ceny z dwóch miesięcy.";
 "history.title" = "Ceny rynkowe w czasie";
-"history.which" = "Uwzględnione: %@. Nowsze karty i Twoje własne ceny nie są tu liczone.";
 
 /* inspect */
 "inspect.corner.bl" = "Lewy dolny róg";
@@ -357,7 +355,7 @@
 "own.label" = "Moja cena za kartę";
 
 /* paywall */
-"paywall.free" = "Kolekcja i ceny rynkowe pozostają darmowe bez subskrypcji.";
+"paywall.free" = "Kolekcja i ceny rynkowe są darmowe bez subskrypcji.";
 "paywall.headline" = "Przejrzyj całe pudełko";
 "paywall.perMonth" = "czyli %@ miesięcznie";
 "paywall.sub" = "Rozpoznawaj ze zdjęć dowolnie wiele kart i monet.";
@@ -365,8 +363,8 @@
 "paywall.month" = "Miesiąc";
 "paywall.inYear" = "rocznie";
 "paywall.inMonth" = "miesięcznie";
-"paywall.terms.year" = "Od %1$@: %2$@ rocznie. Możesz anulować w każdej chwili.";
-"paywall.terms.month" = "Od %1$@: %2$@ miesięcznie. Możesz anulować w każdej chwili.";
+"paywall.terms.year" = "Od %1$@: %2$@ rocznie. Anuluj, kiedy chcesz.";
+"paywall.terms.month" = "Od %1$@: %2$@ miesięcznie. Anuluj, kiedy chcesz.";
 "paywall.plain.year" = "%@ rocznie. Odnawia się automatycznie, możesz anulować w każdej chwili.";
 "paywall.plain.month" = "%@ miesięcznie. Odnawia się automatycznie, możesz anulować w każdej chwili.";
 "paywall.used" = "Darmowe rozpoznania wykorzystane (%d). Z Premium rozpoznajesz bez limitu.";
@@ -564,3 +562,15 @@
 "value.bought.one" = "%d sztuka z ceną zakupu";
 "value.bought.few" = "%d sztuki z ceną zakupu";
 "value.bought.other" = "%d sztuk z ceną zakupu";
+"price.how" = "Skąd bierze się cena";
+"price.noCondition" = "Bez uwzględnienia stanu";
+"price.sum" = "razem %@";
+"quote.day.asOf" = "stan na %@";
+"quote.day.fetched" = "pobrano %@";
+"history.others" = "Pozostałych sztuk tu nie ma, bo na początku linii nie miały ceny rynkowej.";
+"center.wide.left" = "Lewy margines jest szerszy niż prawy.";
+"center.wide.right" = "Prawy margines jest szerszy niż lewy.";
+"center.wide.sides" = "Lewy i prawy margines są równe.";
+"center.wide.top" = "Górny margines jest szerszy niż dolny.";
+"center.wide.bottom" = "Dolny margines jest szerszy niż górny.";
+"center.wide.ends" = "Górny i dolny margines są równe.";

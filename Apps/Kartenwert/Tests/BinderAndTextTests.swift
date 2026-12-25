@@ -138,6 +138,7 @@ final class BinderAndTextTests: XCTestCase {
     func testLastWordsStayTogether() {
         XCTAssertEqual(keepTogether("Sammlung und Marktpreise bleiben ohne Abo frei."), "Sammlung und Marktpreise bleiben ohne\u{00A0}Abo\u{00A0}frei.")
         XCTAssertEqual(keepTogether("Zwei Wörter"), "Zwei Wörter")
+        XCTAssertTrue(keepTogether("Kupisz w sklepie i masz spokój na bardzo długo").contains("w\u{00A0}sklepie i\u{00A0}masz"))
         let text = "Od 1\u{00A0}stycznia 2027: 29,99\u{00A0}zł rocznie. Możesz anulować w każdej chwili."
         XCTAssertEqual(keepTogether(text).replacingOccurrences(of: "\u{00A0}", with: " "), text.replacingOccurrences(of: "\u{00A0}", with: " "))
     }

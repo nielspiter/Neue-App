@@ -199,7 +199,7 @@ struct CardPaywall: View {
             selectedID = offer.id
         } label: {
             Group {
-                if isLarge { largePlan(offer) } else { plan(offer, isOn: isOn) }
+                if isLarge { largePlan(offer, isOn: isOn) } else { plan(offer, isOn: isOn) }
             }
             .foregroundStyle(KWStyle.fg)
             .padding(.horizontal, 18)
@@ -235,17 +235,18 @@ struct CardPaywall: View {
         }
     }
 
-    private func largePlan(_ offer: Offer) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+    private func largePlan(_ offer: Offer, isOn: Bool) -> some View {
+        let tint = isOn ? KWStyle.ac : KWStyle.fg
+        return VStack(alignment: .leading, spacing: 2) {
             ViewThatFits(in: .horizontal) {
                 HStack(alignment: .firstTextBaseline, spacing: 12) {
                     Text(offer.title).fontWeight(.semibold).fixedSize()
                     Spacer(minLength: 0)
-                    Text(offer.price).monospacedDigit().fixedSize()
+                    Text(offer.price).monospacedDigit().foregroundStyle(tint).fixedSize()
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(offer.title).fontWeight(.semibold)
-                    Text(offer.price).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
+                    Text(offer.price).monospacedDigit().foregroundStyle(tint).lineLimit(1).minimumScaleFactor(0.6)
                 }
             }
             .font(KWStyle.body(17))
@@ -301,7 +302,8 @@ struct CardPaywall: View {
 
     private func small(_ text: String) -> some View {
         // In sehr großer Schrift passt oft nur ein Wort in die Zeile; dort bricht der Text frei um.
-        Text(isLarge ? text : keepTogether(text))
+        // Sonst bekommt die letzte Zeile gut ein Drittel des Satzes, damit kein Wort allein steht.
+        Text(isLarge ? text : keepTogether(text, tail: max(14, text.count * 2 / 5)))
             .font(isLarge ? KWStyle.body(15, relativeTo: .subheadline) : KWStyle.body(13, relativeTo: .footnote))
             .foregroundStyle(KWStyle.mute)
             .fixedSize(horizontal: false, vertical: true)

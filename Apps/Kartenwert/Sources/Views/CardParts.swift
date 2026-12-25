@@ -167,6 +167,8 @@ struct PieceRow: View {
     let title: String
     let detail: String
     let price: String
+    /// Alle gleichen Karten zusammen, wenn darüber der Preis je Stück steht.
+    var sum: String?
     let hasPrice: Bool
 
     /// `asLot`: alle Stücke zusammen („4 Stück“, „8,80 €“) statt Ausgabe und Preis je Stück.
@@ -179,7 +181,9 @@ struct PieceRow: View {
         detail = (asLot ? [count] : [card.setName, card.number, count]).filter { !$0.isEmpty }.joined(separator: " · ")
         let amount = Self.price(basis, currency: card.currencyCode, quantity: asLot ? card.pieces : 1)
         // Bei mehreren gleichen Karten sagt „je“, dass der Preis für eine gilt.
-        price = !asLot && card.pieces > 1 && basis.isProven ? T("price.each", amount) : amount
+        let isEach = !asLot && card.pieces > 1 && basis.isProven
+        price = isEach ? T("price.each", amount) : amount
+        sum = isEach ? T("price.sum", Valuation.priceText(basis, currency: card.currencyCode, quantity: card.pieces)) : nil
         hasPrice = basis.isProven
     }
 
@@ -240,12 +244,17 @@ struct PieceRow: View {
     }
 
     private var priceView: some View {
-        Text(price)
-            .font(hasPrice ? KWStyle.price(17, relativeTo: .headline) : KWStyle.body(15, relativeTo: .subheadline))
-            .foregroundStyle(hasPrice ? KWStyle.fg : KWStyle.ac)
-            .lineLimit(1)
-            .minimumScaleFactor(0.7)
-            .layoutPriority(1)
+        VStack(alignment: typeSize.isAccessibilitySize ? .leading : .trailing, spacing: 1) {
+            Text(price)
+                .font(hasPrice ? KWStyle.price(17, relativeTo: .headline) : KWStyle.body(15, relativeTo: .subheadline))
+                .foregroundStyle(hasPrice ? KWStyle.fg : KWStyle.ac)
+            if let sum {
+                Text(sum).font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
+            }
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+        .layoutPriority(1)
     }
 }
 

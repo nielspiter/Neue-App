@@ -68,7 +68,6 @@
 "center.measure" = "Mesurer le centrage";
 "center.none" = "Estimé d’après la photo. Quatre lignes suffisent pour le mesurer précisément.";
 "center.result" = "Mesuré par toi : %1$@ gauche / droite, %2$@ haut / bas.";
-"center.topBottom" = "haut / bas";
 
 /* choose */
 "choose.back" = "Retour";
@@ -271,7 +270,6 @@
 "history.a11y.other" = "Évolution sur %d mois";
 "history.notYet" = "La courbe apparaît dès qu’il y a des prix sur deux mois.";
 "history.title" = "Prix du marché dans le temps";
-"history.which" = "Cartes prises en compte : %@. Les cartes plus récentes et tes propres prix ne comptent pas ici.";
 
 /* inspect */
 "inspect.corner.bl" = "Coin inférieur gauche";
@@ -564,3 +562,15 @@
 "value.bought.one" = "%d pièce avec prix d’achat";
 "value.bought.few" = "%d pièces avec prix d’achat";
 "value.bought.other" = "%d pièces avec prix d’achat";
+"price.how" = "D’où vient le prix";
+"price.noCondition" = "État non pris en compte";
+"price.sum" = "%@ au total";
+"quote.day.asOf" = "au %@";
+"quote.day.fetched" = "consulté le %@";
+"history.others" = "Les autres pièces manquent ici, car elles n’avaient pas de prix du marché au début de la courbe.";
+"center.wide.left" = "Le bord gauche est plus large que le droit.";
+"center.wide.right" = "Le bord droit est plus large que le gauche.";
+"center.wide.sides" = "Les bords gauche et droit sont égaux.";
+"center.wide.top" = "Le bord du haut est plus large que celui du bas.";
+"center.wide.bottom" = "Le bord du bas est plus large que celui du haut.";
+"center.wide.ends" = "Les bords du haut et du bas sont égaux.";

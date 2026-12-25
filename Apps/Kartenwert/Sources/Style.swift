@@ -135,27 +135,40 @@ enum KWStyle {
 // MARK: - Grund, Etikett, Abschnittstitel
 
 extension View {
-    /// Bildschirmgrund.
-    func kwScreen() -> some View {
+    /// Bildschirmgrund. `isRolled`: Inhalt liegt schon unter der Kopfleiste (`kwRolled`); dann schließt sie mit etwas Abstand und
+    /// einer feinen Linie ab, damit unter den runden Knöpfen keine halben Buchstaben hervorschauen.
+    func kwScreen(isRolled: Bool = false) -> some View {
         background(KWStyle.bg.ignoresSafeArea())
             .overlay(alignment: .top) {
                 // Beim Rollen verschwindet der Inhalt unter Uhr und Kopfleiste, statt durch sie hindurchzuscheinen.
-                Color.clear.frame(height: 1)
+                Color.clear.frame(height: isRolled ? 8 : 1)
                     .background(KWStyle.bg, ignoresSafeAreaEdges: .top)
+                    .overlay(alignment: .bottom) { if isRolled { KWHairline() } }
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
             }
             .toolbarBackground(KWStyle.bg, for: .navigationBar)
     }
 
+    /// Am Inhalt eines `ScrollView`: merkt sich, ob er schon unter die Kopfleiste gerollt ist. Der `ScrollView` selbst braucht `kwRollSpace`.
+    func kwRolled(_ isRolled: Binding<Bool>) -> some View {
+        background {
+            GeometryReader { proxy in
+                Color.clear.onChange(of: proxy.frame(in: .named("kwRoll")).minY < -2, initial: true) { _, new in isRolled.wrappedValue = new }
+            }
+        }
+    }
+
+    func kwRollSpace() -> some View { coordinateSpace(.named("kwRoll")) }
+
     /// Ruhige Fläche für Texte zum Kopieren.
     func kwSurface(_ radius: CGFloat = 18) -> some View {
         background(KWStyle.soft, in: RoundedRectangle(cornerRadius: radius, style: .continuous))
     }
 
-    /// Weicher Schatten der Hauptkarte.
+    /// Weicher Schatten der Hauptkarte. Er fällt nach unten und reicht kaum über die Karte hinaus, damit die Kopfleiste ihn nicht abschneidet.
     func kwShade(_ strength: Double = 1) -> some View {
-        shadow(color: KWStyle.shade.opacity(0.3 * strength), radius: 20 * strength, y: 16 * strength)
+        shadow(color: KWStyle.shade.opacity(0.3 * strength), radius: 17 * strength, y: 20 * strength)
     }
 
     /// Auswahl: dieselben vier Striche, mit denen die App den Rand einer Karte misst.
@@ -238,6 +251,7 @@ extension EnvironmentValues {
 struct KWPage<Content: View, Dock: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var settledHeight: CGFloat = 0
+    @State private var isRolled = false
     var top: CGFloat = 8
     @ViewBuilder var content: Content
     @ViewBuilder var dock: Dock
@@ -258,7 +272,9 @@ struct KWPage<Content: View, Dock: View>: View {
                     .padding(.horizontal, KWStyle.side)
                     .padding(.top, top)
                     .padding(.bottom, KWFirstScreenLayout.pageEnd)
+                    .kwRolled($isRolled)
                 }
+                .kwRollSpace()
                 .defaultScrollAnchor(ScreenshotSupport.showsEnd ? .bottom : nil)
                 .scrollDismissesKeyboard(.interactively)
             }
@@ -269,7 +285,7 @@ struct KWPage<Content: View, Dock: View>: View {
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if !rolls { dock.kwBottomBar() }
         }
-        .kwScreen()
+        .kwScreen(isRolled: isRolled)
     }
 }
 

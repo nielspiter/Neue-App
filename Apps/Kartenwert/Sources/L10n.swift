@@ -123,6 +123,17 @@ func rangeText(_ range: ClosedRange<Double>, currency: String = "EUR") -> String
     return (low + "\u{2060}–\u{2060}" + high).replacingOccurrences(of: " ", with: "\u{00A0}")
 }
 
+/// Die beiden Zahlen einer Spanne ohne Währungszeichen, gerundet wie in `rangeText`.
+func rangeEnds(_ range: ClosedRange<Double>, currency: String = "EUR") -> (low: String, high: String) {
+    func plain(_ value: Double) -> String {
+        var text = money(value, currency: currency, cents: range.upperBound < 10)
+        while let first = text.first, !first.isNumber { text.removeFirst() }
+        while let last = text.last, !last.isNumber { text.removeLast() }
+        return text
+    }
+    return (plain(range.lowerBound), plain(range.upperBound))
+}
+
 /// Datum in der Sprache der App, z. B. „24.12.2026“.
 func dateText(_ date: Date) -> String {
     // Geschützte Leerzeichen: Ein Datum bricht nie in der Mitte um.
@@ -136,8 +147,10 @@ func longDateText(_ date: Date) -> String {
     return date.formatted(format).replacingOccurrences(of: " ", with: "\u{00A0}")
 }
 
-/// Hält die letzten Wörter eines Satzes zusammen, damit in der letzten Zeile nie ein kurzes Wort allein steht.
-func keepTogether(_ text: String, tail: Int = 14) -> String {
+/// Hält die letzten Wörter eines Satzes zusammen, damit in der letzten Zeile nie ein kurzes Wort allein steht. Wörter aus einem
+/// Buchstaben (polnisch „w“, „z“, „i“) stehen nie am Ende einer Zeile.
+func keepTogether(_ sentence: String, tail: Int = 14) -> String {
+    let text = sentence.replacingOccurrences(of: "(^| )(\\p{L}) ", with: "$1$2\u{00A0}", options: .regularExpression)
     let words = text.split(separator: " ")
     guard words.count > 3, let last = words.last else { return text }
     var start = words.count - 1, length = last.count

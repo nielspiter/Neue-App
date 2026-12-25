@@ -58,6 +58,12 @@ struct CenteringGuides: Codable, Equatable {
         }
     }
 
+    /// Welcher Rand breiter ist, einmal quer und einmal hoch, als Textschlüssel.
+    var widerKeys: [String] {
+        [horizontal == 50 ? "center.wide.sides" : horizontal > 50 ? "center.wide.left" : "center.wide.right",
+         vertical == 50 ? "center.wide.ends" : vertical > 50 ? "center.wide.top" : "center.wide.bottom"]
+    }
+
     static func text(_ share: Int) -> String { "\(share):\(100 - share)" }
 
     /// Das ungünstigere der beiden Verhältnisse; bei Gleichstand links zu rechts.

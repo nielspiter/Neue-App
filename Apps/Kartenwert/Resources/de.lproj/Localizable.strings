@@ -68,7 +68,6 @@
 "center.measure" = "Zentrierung messen";
 "center.none" = "Nach Foto geschätzt. Mit vier Linien misst du es genau nach.";
 "center.result" = "Von dir gemessen: %1$@ links zu rechts, %2$@ oben zu unten.";
-"center.topBottom" = "oben zu unten";
 
 /* choose */
 "choose.back" = "Zurück";
@@ -271,7 +270,6 @@
 "history.a11y.other" = "Verlauf über %d Monate";
 "history.notYet" = "Die Linie erscheint, sobald es Preise aus zwei Monaten gibt.";
 "history.title" = "Marktpreise über die Zeit";
-"history.which" = "Dazu zählen: %@. Neuere Karten und eigene Preise zählen hier nicht mit.";
 
 /* inspect */
 "inspect.corner.bl" = "Ecke unten links";
@@ -564,3 +562,15 @@
 "value.bought.one" = "%d Stück mit Kaufpreis";
 "value.bought.few" = "%d Stück mit Kaufpreis";
 "value.bought.other" = "%d Stück mit Kaufpreis";
+"price.how" = "So entsteht der Preis";
+"price.noCondition" = "Ohne Zustand gerechnet";
+"price.sum" = "zusammen %@";
+"quote.day.asOf" = "Stand %@";
+"quote.day.fetched" = "abgerufen am %@";
+"history.others" = "Die anderen Stücke fehlen hier, weil sie am Anfang der Linie keinen Marktpreis hatten.";
+"center.wide.left" = "Links ist der Rand breiter als rechts.";
+"center.wide.right" = "Rechts ist der Rand breiter als links.";
+"center.wide.sides" = "Links und rechts sind gleich breit.";
+"center.wide.top" = "Oben ist der Rand breiter als unten.";
+"center.wide.bottom" = "Unten ist der Rand breiter als oben.";
+"center.wide.ends" = "Oben und unten sind gleich breit.";

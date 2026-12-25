@@ -30,6 +30,12 @@ struct LiveQuote: Equatable {
         if let asOf { return T("quote.asOf", source, dateText(asOf)) }
         return T("quote.fetched", source, dateText(fetchedAt))
     }
+
+    /// Nur der Tag, ohne Quelle: „Stand 24.12.2026“ oder „abgerufen am 24.12.2026“.
+    var day: String {
+        if let asOf { return T("quote.day.asOf", dateText(asOf)) }
+        return T("quote.day.fetched", dateText(fetchedAt))
+    }
 }
 
 /// Ausführung einer Karte. Jede hat einen eigenen Marktpreis; sie werden nie gegeneinander getauscht.

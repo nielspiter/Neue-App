@@ -68,7 +68,6 @@
 "center.measure" = "Measure centring";
 "center.none" = "Estimated from the photo. With four lines you can measure it exactly.";
 "center.result" = "Measured by you: %1$@ left to right, %2$@ top to bottom.";
-"center.topBottom" = "top to bottom";
 
 /* choose */
 "choose.back" = "Back";
@@ -271,7 +270,6 @@
 "history.a11y.other" = "Trend over %d months";
 "history.notYet" = "The line appears once there are prices from two months.";
 "history.title" = "Market prices over time";
-"history.which" = "Included: %@. Newer cards and your own prices are not counted here.";
 
 /* inspect */
 "inspect.corner.bl" = "Bottom left corner";
@@ -564,3 +562,15 @@
 "value.bought.one" = "%d piece with purchase price";
 "value.bought.few" = "%d pieces with purchase price";
 "value.bought.other" = "%d pieces with purchase price";
+"price.how" = "How the price is made";
+"price.noCondition" = "Condition not included";
+"price.sum" = "%@ in total";
+"quote.day.asOf" = "as of %@";
+"quote.day.fetched" = "retrieved on %@";
+"history.others" = "The other pieces are missing here because they had no market price when the line begins.";
+"center.wide.left" = "The left border is wider than the right.";
+"center.wide.right" = "The right border is wider than the left.";
+"center.wide.sides" = "Left and right are equally wide.";
+"center.wide.top" = "The top border is wider than the bottom.";
+"center.wide.bottom" = "The bottom border is wider than the top.";
+"center.wide.ends" = "Top and bottom are equally wide.";

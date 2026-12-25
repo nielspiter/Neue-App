@@ -2,8 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Wert: oben die Summe, dann die eigenen Bilder nach Wert. Darunter je eine Gruppe: Stücke mit Kaufpreis, Karten mit Preisverlauf,
-/// Verkaufsliste und die Abzeichen. Gerechnet wird nur mit belegten Preisen.
+/// Wert: oben die Summe, dann die eigenen Bilder nach Wert. Darunter je eine Gruppe: Karten mit Preisverlauf (im ersten Bild ganz zu
+/// sehen), Stücke mit Kaufpreis, Verkaufsliste und die Abzeichen. Gerechnet wird nur mit belegten Preisen.
 struct ValueView: View {
     @Environment(BadgeStore.self) private var badges
     @Query(sort: \CollectedCard.createdAt) private var cards: [CollectedCard]
@@ -33,13 +33,13 @@ struct ValueView: View {
         let summary = Valuation.summary(of: Valuation.pieces(cards, coins))
         ValueHeadline(summary: summary)
         if summary.pricedCount > 0 {
-            gallery(summary).padding(.top, 30)
+            gallery(summary).padding(.top, 24)
+        }
+        if cards.contains(where: { $0.liveQuote != nil }) {
+            KWHairline().padding(.top, 20).padding(.bottom, 16)
+            ValueHistoryChart(cards: cards, coinCount: coins.count)
         }
         bought(summary)
-        if cards.contains(where: { $0.liveQuote != nil }) {
-            KWHairline().padding(.top, 28).padding(.bottom, 22)
-            ValueHistoryChart(cards: cards)
-        }
         saleList
         KWHairline().padding(.top, 24).padding(.bottom, 20)
         milestones
@@ -52,7 +52,7 @@ struct ValueView: View {
             Text(T("value.where.sub")).font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
                 .fixedSize(horizontal: false, vertical: true)
             ValueGallery(pieces: ValueGallery.pieces(cards: cards, coins: coins, currency: summary.currency), currency: summary.currency)
-                .padding(.top, 18)
+                .padding(.top, 14)
         }
     }
 

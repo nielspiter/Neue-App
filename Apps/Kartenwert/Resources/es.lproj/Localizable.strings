@@ -68,7 +68,6 @@
 "center.measure" = "Medir el centrado";
 "center.none" = "Estimado por la foto. Con cuatro líneas lo mides con precisión.";
 "center.result" = "Medido por ti: %1$@ izquierda / derecha, %2$@ arriba / abajo.";
-"center.topBottom" = "arriba / abajo";
 
 /* choose */
 "choose.back" = "Atrás";
@@ -271,7 +270,6 @@
 "history.a11y.other" = "Evolución de %d meses";
 "history.notYet" = "La línea aparece cuando hay precios de dos meses.";
 "history.title" = "Precios de mercado en el tiempo";
-"history.which" = "Se cuentan: %@. Las cartas más nuevas y tus propios precios no cuentan aquí.";
 
 /* inspect */
 "inspect.corner.bl" = "Esquina inferior izquierda";
@@ -564,3 +562,15 @@
 "value.bought.one" = "%d pieza con precio de compra";
 "value.bought.few" = "%d piezas con precio de compra";
 "value.bought.other" = "%d piezas con precio de compra";
+"price.how" = "Cómo se forma el precio";
+"price.noCondition" = "Sin contar el estado";
+"price.sum" = "%@ en total";
+"quote.day.asOf" = "a fecha de %@";
+"quote.day.fetched" = "consultado el %@";
+"history.others" = "Las demás piezas faltan aquí porque no tenían precio de mercado al inicio de la línea.";
+"center.wide.left" = "El borde izquierdo es más ancho que el derecho.";
+"center.wide.right" = "El borde derecho es más ancho que el izquierdo.";
+"center.wide.sides" = "Izquierda y derecha son igual de anchas.";
+"center.wide.top" = "El borde superior es más ancho que el inferior.";
+"center.wide.bottom" = "El borde inferior es más ancho que el superior.";
+"center.wide.ends" = "Arriba y abajo son igual de anchos.";
