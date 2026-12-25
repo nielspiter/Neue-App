@@ -4,7 +4,7 @@ import PhotoCore
 
 /// Gestaltung „Straße der Woche“ (25.12.2026; löst „Zwei Häuser“ ab). Alle Farben, Schriften und Maße stehen nur hier.
 /// Ein Haus ist ein Aufenthalt, seine Breite sind die Nächte (oder der Anteil in Euro). Satteldach in Zinnober = du,
-/// Pultdach in Blau = die andere Person. Das Licht zeigt immer die heutige Nacht, nichts anderes ist gelb. Form und Farbe
+/// Pultdach in Blau = die andere Person. Das Licht zeigt, wo die Kinder gerade sind, nichts anderes ist gelb. Form und Farbe
 /// sagen dasselbe, die Häuser bleiben also auch ohne Farbe unterscheidbar.
 enum Style {
     // MARK: Farben (hell / dunkel)
@@ -35,7 +35,7 @@ enum Style {
     static let homeATint = dynamic(light: 0xFFD9CF, dark: 0x56191F)
     static let homeBTint = dynamic(light: 0xD3DAF8, dark: 0x2A3262)
 
-    /// Brennendes Licht: die heutige Nacht.
+    /// Brennendes Licht: Hier sind die Kinder.
     static let light = dynamic(light: 0xFFDD55, dark: 0xFFDD55)
     /// Dunkles Fenster auf einer Hauswand.
     static let window = Color(uiColor: UIColor { traits in
@@ -276,6 +276,8 @@ struct FooterPage<Content: View, Footer: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let content: Content
     let footer: Footer
+    /// Läuft gerade Inhalt unter dem Knopfbereich durch?
+    @State private var isCovering = false
 
     init(@ViewBuilder content: () -> Content, @ViewBuilder footer: () -> Footer) {
         self.content = content()
@@ -294,17 +296,50 @@ struct FooterPage<Content: View, Footer: View>: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+            .background {
+                GeometryReader { proxy in
+                    Color.clear.preference(key: FooterEdges.self, value: FooterEdges(contentEnd: proxy.frame(in: .global).maxY))
+                }
+            }
             .padding(.bottom, large ? 0 : 20)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if !large { BottomBar { footer } }
+            if !large {
+                BottomBar(showsRule: isCovering) { footer }
+                    .background {
+                        GeometryReader { proxy in
+                            Color.clear.preference(key: FooterEdges.self, value: FooterEdges(barTop: proxy.frame(in: .global).minY))
+                        }
+                    }
+            }
         }
+        .onPreferenceChange(FooterEdges.self) { isCovering = $0.isCovering }
     }
 }
 
-/// Knopfbereich am unteren Rand, 12 pt über der Menüleiste. Deckender Grund und eine feine Oberkante: Was darunter
-/// durchrollt, endet an einer klaren Linie, nie halb ausgeblendet.
+/// Wo der Inhalt endet und wo der Knopfbereich beginnt. Daraus folgt, ob die Trennlinie nötig ist.
+struct FooterEdges: Equatable, PreferenceKey {
+    var contentEnd: CGFloat?
+    var barTop: CGFloat?
+
+    var isCovering: Bool {
+        guard let contentEnd, let barTop else { return false }
+        return contentEnd > barTop + 1
+    }
+
+    static var defaultValue: FooterEdges { FooterEdges() }
+
+    static func reduce(value: inout FooterEdges, nextValue: () -> FooterEdges) {
+        let next = nextValue()
+        value.contentEnd = next.contentEnd ?? value.contentEnd
+        value.barTop = next.barTop ?? value.barTop
+    }
+}
+
+/// Knopfbereich am unteren Rand, 12 pt über der Menüleiste. Deckender Grund; eine feine Oberkante nur, solange
+/// Inhalt darunter durchrollt: Er endet dann an einer klaren Linie, nie halb ausgeblendet.
 struct BottomBar<Content: View>: View {
+    var showsRule = false
     @ViewBuilder var content: Content
 
     var body: some View {
@@ -313,7 +348,9 @@ struct BottomBar<Content: View>: View {
             .padding(.vertical, 12)
             .frame(maxWidth: .infinity)
             .background(Style.background)
-            .overlay(alignment: .top) { Rectangle().fill(Style.hairline).frame(height: 1).accessibilityHidden(true) }
+            .overlay(alignment: .top) {
+                Rectangle().fill(Style.hairline).frame(height: 1).opacity(showsRule ? 1 : 0).accessibilityHidden(true)
+            }
     }
 }
 

@@ -1,8 +1,8 @@
 import SwiftUI
 import PhotoCore
 
-/// Titel und Untersatz auf „Heute“. Am Wechseltag vor der Uhrzeit nennt der Titel, wohin es geht; dazu passen Licht und
-/// Ring, die schon die heutige Nacht zeigen.
+/// Titel und Untersatz auf „Heute“. Am Wechseltag vor der Uhrzeit nennt der Titel, wohin es geht; dazu passt
+/// das Licht, das bis dahin im vorigen Zuhause brennt.
 struct TodaySentence: Equatable {
     var title: String
     /// Farbig hervorgehobener Teil des Titels.
@@ -53,7 +53,8 @@ struct TodaySentence: Equatable {
 }
 
 /// Heute: ein Satz, darunter die Straße der Woche mit dem Licht für heute Nacht. Dann, was zur nächsten Übergabe mitgeht,
-/// der Foto-Knopf und „Noch offen“. Kein fester Fuß: Die Seite beantwortet zuerst, wo die Kinder sind und was mitgeht.
+/// der Foto-Knopf und was offen ist. Kein fester Fuß: Bei normaler Schrift gibt die Straße so viel Höhe ab, dass alles bis
+/// dahin ganz auf den Bildschirm passt und nichts angeschnitten hinter der Menüleiste steht.
 /// Die Verteilung der Nächte steht unter „Plan“, nicht hier (keine tägliche Gerechtigkeitsfrage).
 struct TodayView: View {
     @Environment(DataStore.self) private var store
@@ -65,6 +66,9 @@ struct TodayView: View {
     @State private var editPack = false
     @State private var showWizard = false
     @State private var showOpen = false
+    /// Sichtbare Höhe und Höhe des Inhalts ohne die Straße.
+    @State private var room: CGFloat = 0
+    @State private var rest: CGFloat = 0
 
     private var today: CivilDay { store.today }
 
@@ -90,32 +94,44 @@ struct TodayView: View {
 
     private func withPlan(_ calculator: PlanCalculator) -> some View {
         let large = typeSize.isAccessibilitySize
+        let streetHeight = StreetLook.weekHeight(room: room, rest: rest)
         return ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                hero(calculator)
-                    .padding(.horizontal, Style.gutter)
-                    .padding(.top, 12)
-                    .padding(.bottom, large ? 20 : 28)
-                WeekStreet(calculator: calculator, today: today, names: store.houseNames) { showDay = $0 }
                 VStack(alignment: .leading, spacing: 0) {
-                    // Bei großer Schrift steht der Knopf direkt unter den Tagen, damit er auf dem ersten Bild zu sehen ist.
-                    if large { photoButton.padding(.top, 16) }
-                    packing(calculator)
-                    if !large { photoButton.padding(.top, 8) }
-                    openItems
-                    events
+                    hero(calculator)
+                        .padding(.horizontal, Style.gutter)
+                        .padding(.top, 12)
+                        .padding(.bottom, large ? 20 : 24)
+                    WeekStreet(calculator: calculator, today: today, nowMinutes: store.nowMinutes, names: store.houseNames,
+                               height: streetHeight) { showDay = $0 }
+                    VStack(alignment: .leading, spacing: 0) {
+                        // Bei großer Schrift steht der Knopf direkt unter den Tagen, damit er auf dem ersten Bild zu sehen ist.
+                        if large { photoButton.padding(.top, 16) }
+                        packing(calculator)
+                        if !large { photoButton.padding(.top, 14) }
+                        openItems
+                    }
+                    .padding(.horizontal, Style.gutter)
+                    .padding(.bottom, 20)
                 }
-                .padding(.horizontal, Style.gutter)
+                .background {
+                    GeometryReader { proxy in
+                        Color.clear.preference(key: TodayRest.self, value: proxy.size.height - (large ? 0 : streetHeight))
+                    }
+                }
+                events.padding(.horizontal, Style.gutter)
             }
-            .padding(.bottom, 24)
         }
+        .background {
+            GeometryReader { proxy in Color.clear.preference(key: TodayRoom.self, value: proxy.size.height) }
+        }
+        .onPreferenceChange(TodayRest.self) { rest = $0 }
+        .onPreferenceChange(TodayRoom.self) { room = $0 }
     }
 
-    /// Klein und grau, so breit wie sein Text.
+    /// Die Haupthandlung: schwarz und breit wie „Beleg fotografieren“ unter „Ausgaben“.
     private var photoButton: some View {
-        Button(action: onScan) { Label(T("today.photo"), systemImage: "camera") }
-            .buttonStyle(.smallSoft)
-            .fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: true)
+        Button(action: onScan) { Label(T("today.photo"), systemImage: "camera") }.buttonStyle(.smallInk)
     }
 
     private func hero(_ calculator: PlanCalculator) -> some View {
@@ -149,11 +165,12 @@ struct TodayView: View {
             let items = store.packItems
             let done = !items.isEmpty && items.allSatisfy { $0.isChecked(for: next.day) }
             VStack(alignment: .leading, spacing: 0) {
-                packHeader(title: done ? T("today.packed") : packTitle(next.day), place: calculator.plan(on: next.day).handoverPlace)
+                packHeader(title: done ? T("today.packed") : packTitle(next.day), place: calculator.plan(on: next.day).handoverPlace,
+                           canEdit: !items.isEmpty)
                 ForEach(items) { packRow($0, day: next.day) }
-                TextButton(items.isEmpty ? T("today.pack.add") : T("today.pack.edit")) { editPack = true }
+                if items.isEmpty { AddRow(text: T("today.pack.add")) { editPack = true }.rowRule() }
             }
-            .padding(.top, 22)
+            .padding(.top, 18)
         }
     }
 
@@ -167,19 +184,23 @@ struct TodayView: View {
         }
     }
 
-    private func packHeader(title: String, place: String) -> some View {
+    /// Überschrift mit Ort, rechts „Ändern“ wie unter „Plan“.
+    private func packHeader(title: String, place: String, canEdit: Bool) -> some View {
         let stacked = typeSize >= .xxxLarge
-        let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
-            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
+        let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: 12))
         return layout {
-            SectionTitle(title).layoutPriority(1)
-            if !stacked { Spacer(minLength: 0) }
-            if !place.isEmpty {
-                Text(T("today.place", place))
-                    .font(Style.text(.subheadline))
-                    .foregroundStyle(Style.mute)
-                    .multilineTextAlignment(stacked ? .leading : .trailing)
-                    .fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: 0) {
+                SectionTitle(title)
+                if !place.isEmpty {
+                    Text(T("today.place", place))
+                        .font(Style.text(.subheadline))
+                        .foregroundStyle(Style.mute)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            if canEdit {
+                TextButton(T("common.edit")) { editPack = true }.accessibilityLabel(T("today.pack.edit"))
             }
         }
         .padding(.bottom, 4)
@@ -219,15 +240,15 @@ struct TodayView: View {
 
     // MARK: Noch offen
 
-    /// Höchstens eine Zeile; bei mehr steht „3 offen“ und führt zur Liste.
+    /// Höchstens eine Zeile ohne Überschrift, wie unter „Plan“; bei mehr steht „3 offen“ und führt zur Liste.
     @ViewBuilder
     private var openItems: some View {
         let items = OpenItem.all(store)
         if let first = items.first {
-            VStack(alignment: .leading, spacing: 0) {
-                SectionTitle(T("today.open.title")).padding(.bottom, 4)
+            Group {
                 if items.count == 1 {
-                    ArrowRow(text: first.text, detail: first.detail, mark: first.mark) {
+                    // Der Grund eines Tauschwunschs steht im Tagesblatt, die Zeile nennt nur Person und Tag.
+                    ArrowRow(text: first.text, detail: first.day == nil ? first.detail : nil, mark: first.mark) {
                         // Eine Anfrage öffnet gleich ihren Tag, dort steht die Antwort.
                         if let day = first.day { showDay = day } else { onOpenTab(first.tab) }
                     }
@@ -235,7 +256,7 @@ struct TodayView: View {
                     ArrowRow(text: TN("today.open.count", items.count), detail: first.text) { showOpen = true }
                 }
             }
-            .padding(.top, 28)
+            .padding(.top, 6)
         }
     }
 
@@ -251,7 +272,8 @@ struct TodayView: View {
                         .rowRule()
                 }
             }
-            .padding(.top, 18)
+            .padding(.top, 8)
+            .padding(.bottom, 24)
         }
     }
 
@@ -284,6 +306,18 @@ struct TodayView: View {
             Button(T("today.noplan.button")) { showWizard = true }.buttonStyle(.ink)
         }
     }
+}
+
+/// Höhe von „Heute“ ohne die Straße.
+private struct TodayRest: PreferenceKey {
+    static var defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
+}
+
+/// Sichtbare Höhe von „Heute“ über der Menüleiste.
+private struct TodayRoom: PreferenceKey {
+    static var defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
 }
 
 /// Was auf eine Antwort oder Angabe von mir wartet.

@@ -444,7 +444,7 @@
 
 /* Zwei Häuser */
 "welcome.title" = "Dwa domy, jeden plan.";
-"welcome.text" = "Światło pali się tam, gdzie dziś śpią dzieci. Każde okno to jedna noc.";
+"welcome.text" = "Światło pali się tam, gdzie są teraz dzieci. Każde okno to jedna noc.";
 "welcome.note" = "Bez konta. Drugi rodzic nie potrzebuje aplikacji.";
 "today.packed" = "Wszystko spakowane";
 "swap.other.yes" = "%@ się zgadza";

@@ -2,7 +2,7 @@ import SwiftUI
 import PhotoCore
 
 // Das Bild der App: Ein Haus ist ein Aufenthalt, seine Breite sind die Nächte (oder der Anteil in Euro).
-// Das Licht zeigt immer die heutige Nacht. Die Häuser tragen immer Information, nie nur Schmuck.
+// Das Licht zeigt, wo die Kinder gerade sind. Die Häuser tragen immer Information, nie nur Schmuck.
 
 /// Umriss eines Hauses: Satteldach = du, Pultdach (steigt nach rechts) = die andere Person.
 /// `inset` lässt links, rechts und oben Platz für den runden Strich; unten steht das Haus auf der Bodenlinie.
@@ -74,7 +74,7 @@ struct HouseMark: View {
     }
 }
 
-/// Fenster einer Nacht. Hell mit Fensterkreuz und Schein nur für die heutige Nacht.
+/// Fenster einer Nacht. Hell mit Fensterkreuz und Schein nur dort, wo die Kinder gerade sind.
 struct NightWindow: View {
     let role: ParentRole
     let width: CGFloat
@@ -101,11 +101,13 @@ struct NightWindow: View {
             .accessibilityHidden(true)
     }
 
+    /// Klingt innerhalb der eigenen Spalte aus (Fenster höchstens 46 % einer Nacht), nie abgeschnitten an der Hauskante.
     private var glow: some View {
-        let colors = [Style.light.opacity(0.75), Style.light.opacity(0)]
+        let stops = [Gradient.Stop(color: Style.light.opacity(0.7), location: 0.4),
+                     Gradient.Stop(color: Style.light.opacity(0), location: 1)]
         return Circle()
-            .fill(RadialGradient(colors: colors, center: .center, startRadius: 0, endRadius: width * 1.25))
-            .frame(width: width * 2.5, height: width * 2.5)
+            .fill(RadialGradient(gradient: Gradient(stops: stops), center: .center, startRadius: 0, endRadius: width))
+            .frame(width: width * 2, height: width * 2)
     }
 }
 
@@ -135,6 +137,17 @@ struct StreetLook {
 
     /// „Heute“: volle Straße der Woche.
     static let week = StreetLook()
+
+    /// Straße auf „Heute“ in anderer Höhe, gleiche Form.
+    static func fitted(height: CGFloat) -> StreetLook { StreetLook(height: height, roof: (height * 0.3125).rounded()) }
+
+    /// Höhe der Straße auf „Heute“: so viel, dass alles darunter noch auf den Bildschirm passt (`room` = sichtbare Höhe,
+    /// `rest` = alles außer der Straße). Geht es auch flach nicht auf, rollt die Seite.
+    static func weekHeight(room: CGFloat, rest: CGFloat) -> CGFloat {
+        guard room > 0, rest > 0 else { return week.height }
+        return min(max((room - rest).rounded(.down), 128), week.height)
+    }
+
     /// „Heute“ bei größter Schrift.
     static let large = StreetLook(height: 150, roof: 46, nameSize: 28, leadsName: true, window: 34, windowCenter: 0.76)
     /// Vorschau im Assistenten.
@@ -276,12 +289,31 @@ enum RangeBand {
         }
         return result
     }
+
+    /// Der ganze Aufenthalt, zu dem dieser Tag gehört. Länger als `limit` Nächte: nur dieser Tag.
+    static func stay(_ calculator: PlanCalculator, around day: CivilDay, limit: Int = 31) -> DayRange {
+        let role = calculator.caretaker(on: day)
+        var start = day
+        var end = day
+        while start > calculator.firstDay, calculator.caretaker(on: start.adding(days: -1)) == role {
+            start = start.adding(days: -1)
+            if start.days(until: end) >= limit { return DayRange(day, day) }
+        }
+        while calculator.caretaker(on: end.adding(days: 1)) == role {
+            end = end.adding(days: 1)
+            if start.days(until: end) >= limit { return DayRange(day, day) }
+        }
+        return DayRange(start, end)
+    }
 }
 
-/// Wo Licht brennt: immer die heutige Nacht, auch am Wechseltag vor der Uhrzeit. nil vor dem ersten Plan.
+/// Wo Licht brennt: in der heutigen Nacht. Am Wechseltag bis zur Übergabe noch im vorigen Zuhause (Nacht von gestern), denn
+/// dort sind die Kinder bis dahin; mit der Uhrzeit springt das Licht um. nil vor dem ersten Plan.
 enum LitNight {
-    static func day(_ calculator: PlanCalculator, today: CivilDay) -> CivilDay? {
-        today >= calculator.firstDay ? today : nil
+    static func day(_ calculator: PlanCalculator, today: CivilDay, nowMinutes: Int) -> CivilDay? {
+        guard today >= calculator.firstDay else { return nil }
+        let isStillThere = calculator.caretaker(on: today, minutes: nowMinutes) != calculator.caretaker(on: today)
+        return isStillThere ? today.adding(days: -1) : today
     }
 }
 
@@ -291,7 +323,10 @@ struct WeekStreet: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let calculator: PlanCalculator
     let today: CivilDay
+    let nowMinutes: Int
     let names: ParentNames
+    /// Höhe der Häuser bei normaler Schrift.
+    var height: CGFloat = StreetLook.week.height
     let onPick: (CivilDay) -> Void
     @State private var week: Int? = 0
 
@@ -299,10 +334,14 @@ struct WeekStreet: View {
     private static let largeColumn: CGFloat = 88
     private static let largeDays = 35
 
-    /// Montag der ersten gezeigten Woche.
-    private var monday: CivilDay {
+    private var litDay: CivilDay? { LitNight.day(calculator, today: today, nowMinutes: nowMinutes) }
+
+    /// Erster gezeigter Tag: der Montag dieser Woche. Wird an diesem Montag gewechselt, bis zur Übergabe schon der Sonntag,
+    /// damit das Haus mit dem Licht zu sehen ist.
+    nonisolated static func firstShown(_ calculator: PlanCalculator, today: CivilDay, lit: CivilDay?) -> CivilDay {
         let first = max(today, calculator.firstDay)
-        return first.adding(days: 1 - first.isoWeekday)
+        let monday = first.adding(days: 1 - first.isoWeekday)
+        return lit.map { min($0, monday) } ?? monday
     }
 
     var body: some View {
@@ -310,10 +349,11 @@ struct WeekStreet: View {
     }
 
     private var paged: some View {
-        ScrollView(.horizontal) {
+        let start = Self.firstShown(calculator, today: today, lit: litDay)
+        return ScrollView(.horizontal) {
             HStack(alignment: .top, spacing: 0) {
                 ForEach(0..<Self.weeks, id: \.self) { index in
-                    page(monday.adding(days: index * 7))
+                    page(start.adding(days: index * 7))
                         .containerRelativeFrame(.horizontal)
                         .accessibilityHidden(index != (week ?? 0))
                 }
@@ -328,7 +368,7 @@ struct WeekStreet: View {
     private func page(_ first: CivilDay) -> some View {
         let range = DayRange(first, first.adding(days: 6))
         return VStack(spacing: 0) {
-            FittedStreet(runs: RangeBand.runs(calculator, range), look: .week, names: names, lit: lit(in: range))
+            FittedStreet(runs: RangeBand.runs(calculator, range), look: .fitted(height: height), names: names, lit: lit(in: range))
                 .padding(.horizontal, Style.gutter)
             GroundLine()
             HStack(alignment: .top, spacing: 0) {
@@ -348,7 +388,7 @@ struct WeekStreet: View {
     }
 
     private var large: some View {
-        let first = Self.largeStart(calculator, today: today)
+        let first = Self.largeStart(calculator, today: litDay ?? today)
         let range = DayRange(first, first.adding(days: Self.largeDays - 1))
         let look = StreetLook.large
         return ScrollView(.horizontal) {
@@ -385,7 +425,7 @@ struct WeekStreet: View {
     }
 
     private func lit(in range: DayRange) -> Int? {
-        guard let day = LitNight.day(calculator, today: today), range.contains(day) else { return nil }
+        guard let day = litDay, range.contains(day) else { return nil }
         return range.start.days(until: day)
     }
 
@@ -447,8 +487,8 @@ private struct DayLabel: View {
     }
 }
 
-/// Das Haus eines Tages in voller Breite: bei wem, bis wann, und ein Fenster je Nacht (höchstens drei). Licht brennt nur,
-/// wenn der Tag heute ist.
+/// Das Haus eines Tages in voller Breite: bei wem, bis wann, und darunter ein Fenster für jede Nacht des Aufenthalts, wie im
+/// Kalender. Licht brennt, wenn die Kinder gerade hier sind.
 struct StayHouse: View {
     @Environment(DataStore.self) private var store
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -458,10 +498,6 @@ struct StayHouse: View {
     private var isToday: Bool { day == store.today }
     private var role: ParentRole { calculator.caretaker(on: day) }
     private var next: Changeover? { calculator.nextChangeover(after: day, nowMinutes: isToday ? store.nowMinutes : nil) }
-
-    private var nights: Int {
-        (1..<3).first { calculator.caretaker(on: day.adding(days: $0)) != role } ?? 3
-    }
 
     private var title: String { isToday ? T("children.tonight", store.place(role)) : Fmt.capitalized(store.place(role)) }
 
@@ -479,15 +515,14 @@ struct StayHouse: View {
         let large = typeSize.isAccessibilitySize
         VStack(alignment: .leading, spacing: 0) {
             HouseBody(role: role, roof: 36)
-                .frame(height: 104)
+                .frame(height: large ? 100 : 146)
                 .overlay(alignment: .bottomLeading) {
-                    HStack(spacing: 10) {
+                    VStack(alignment: .leading, spacing: 10) {
                         if !large { words.foregroundStyle(Style.onHome(role)) }
-                        Spacer(minLength: 0)
                         windows
                     }
                     .padding(.horizontal, 20)
-                    .frame(height: 66)
+                    .padding(.bottom, 14)
                 }
             GroundLine().padding(.horizontal, -Style.gutter)
             if large { words.foregroundStyle(Style.ink).padding(.top, 14) }
@@ -509,11 +544,19 @@ struct StayHouse: View {
     }
 
     private var windows: some View {
-        HStack(spacing: 8) {
-            ForEach(0..<nights, id: \.self) { index in
-                NightWindow(role: role, width: 24, isLit: isToday && index == 0)
+        let stay = RangeBand.stay(calculator, around: day)
+        let lit = LitNight.day(calculator, today: store.today, nowMinutes: store.nowMinutes)
+        let width = Self.windowWidth(nights: stay.count)
+        return HStack(spacing: width / 3) {
+            ForEach(stay.days) { night in
+                NightWindow(role: role, width: width, isLit: night == lit)
             }
         }
+    }
+
+    /// Bis acht Nächte 24 pt breit; bei langen Aufenthalten schmaler, damit jede Nacht ihr Fenster behält.
+    nonisolated static func windowWidth(nights: Int, room: CGFloat = 270) -> CGFloat {
+        min(24, room / CGFloat(max(nights, 1)) * 0.75)
     }
 }
 

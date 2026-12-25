@@ -82,6 +82,26 @@ final class DesignLogicTests: XCTestCase {
         XCTAssertEqual(ShareHouses.leftWidth(total: 354, me: 1, other: 30), 96)
     }
 
+    /// Die Straße gibt Höhe ab, damit „Heute“ ganz auf den Bildschirm passt, wird aber nie zu flach.
+    func testStreetMakesRoom() {
+        XCTAssertEqual(StreetLook.weekHeight(room: 0, rest: 0), 192, "noch nicht gemessen")
+        XCTAssertEqual(StreetLook.weekHeight(room: 728, rest: 566.4), 161)
+        XCTAssertEqual(StreetLook.weekHeight(room: 900, rest: 566), 192)
+        XCTAssertEqual(StreetLook.weekHeight(room: 560, rest: 566), 128)
+        XCTAssertEqual(StreetLook.fitted(height: 192).roof, 60)
+    }
+
+    /// Die Linie über dem Hauptknopf steht nur, solange Inhalt darunter liegt.
+    @MainActor
+    func testFooterRuleOnlyOverContent() {
+        XCTAssertFalse(FooterEdges(contentEnd: 600, barTop: 700).isCovering)
+        XCTAssertTrue(FooterEdges(contentEnd: 760, barTop: 700).isCovering)
+        XCTAssertFalse(FooterEdges(contentEnd: 760).isCovering)
+        var both = FooterEdges(contentEnd: 760)
+        FooterEdges.reduce(value: &both) { FooterEdges(barTop: 700) }
+        XCTAssertEqual(both, FooterEdges(contentEnd: 760, barTop: 700))
+    }
+
     /// Kalenderwochen: März 2027 beginnt an einem Montag, Mai 2027 an einem Samstag.
     @MainActor
     func testMonthWeeks() {

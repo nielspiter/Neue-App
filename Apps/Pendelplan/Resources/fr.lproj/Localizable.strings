@@ -444,7 +444,7 @@
 
 /* Zwei Häuser */
 "welcome.title" = "Deux foyers, un seul planning.";
-"welcome.text" = "La lumière est allumée là où dorment les enfants ce soir. Chaque fenêtre est une nuit.";
+"welcome.text" = "La lumière est allumée là où sont les enfants en ce moment. Chaque fenêtre est une nuit.";
 "welcome.note" = "Sans compte. L’autre parent n’a pas besoin de l’app.";
 "today.packed" = "Tout est prêt";
 "swap.other.yes" = "%@ est d’accord";

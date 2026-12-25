@@ -22,7 +22,7 @@ Weitergabe nur selbst ausgelöst (PDF, Kalenderdatei, Text).
 
 Bild der App „Straße der Woche“ (25.12.2026, `Sources/Views/House.swift`, Farben und Maße nur in `Sources/Style.swift`): Ein Haus ist ein
 Aufenthalt, seine Breite sind die Nächte (oder der Anteil in Euro). Satteldach in Zinnober = du, Pultdach in Blau = die andere Person.
-Gelb ist nur das Licht der heutigen Nacht, auch am Wechseltag vor der Uhrzeit. Gestrichelt = noch nicht vereinbart, leer oder nicht nötig.
+Gelb ist nur das Licht dort, wo die Kinder gerade sind; am Wechseltag springt es mit der Übergabe um. Gestrichelt = noch nicht vereinbart, leer oder nicht nötig.
 Weißer Grund, keine Karten, Knöpfe schwarz; Blau bedeutet immer nur die andere Person. Dunkel sind „Du“-Tage dunkelrot, nicht braun.
 
 Regeln der Seiten:

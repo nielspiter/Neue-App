@@ -278,14 +278,44 @@ final class CareLogicTests: XCTestCase {
         XCTAssertEqual(calculator.changeovers(in: DayRange(CivilDay(2027, 3, 3), CivilDay(2027, 3, 6))).map(\.minutes), [990, 990])
     }
 
-    /// Das Licht zeigt immer die heutige Nacht, auch am Wechseltag vor der Uhrzeit.
+    /// Das Licht brennt, wo die Kinder gerade sind: am Wechseltag bis zur Übergabe im vorigen Zuhause, danach im neuen.
     @MainActor
-    func testLitNightIsAlwaysTonight() {
+    func testLitNightFollowsTheHandover() {
         let calculator = PlanCalculator(plan: plan())
         let wednesday = CivilDay(2027, 3, 3)
-        XCTAssertEqual(LitNight.day(calculator, today: wednesday), wednesday)
-        XCTAssertEqual(LitNight.day(calculator, today: monday), monday)
-        XCTAssertNil(LitNight.day(calculator, today: monday.adding(days: -1)), "vor dem ersten Plan kein Licht")
+        let tuesday = CivilDay(2027, 3, 2)
+        XCTAssertEqual(LitNight.day(calculator, today: wednesday, nowMinutes: 581), tuesday, "vor 16:30 noch im alten Haus")
+        XCTAssertEqual(LitNight.day(calculator, today: wednesday, nowMinutes: 990), wednesday, "ab 16:30 im neuen")
+        XCTAssertEqual(LitNight.day(calculator, today: tuesday, nowMinutes: 581), tuesday, "kein Wechseltag")
+        XCTAssertEqual(LitNight.day(calculator, today: monday, nowMinutes: 0), monday, "erster Tag des Plans")
+        XCTAssertNil(LitNight.day(calculator, today: monday.adding(days: -1), nowMinutes: 581), "vor dem ersten Plan kein Licht")
+    }
+
+    /// Wird am Montag gewechselt, zeigt die Straße bis zur Übergabe auch den Sonntag: Dort brennt das Licht.
+    @MainActor
+    func testStreetShowsTheLitHouseOnMonday() {
+        let calculator = PlanCalculator(plan: plan(.weekly))
+        let change = CivilDay(2027, 3, 8)
+        let before = LitNight.day(calculator, today: change, nowMinutes: 581)
+        XCTAssertEqual(before, CivilDay(2027, 3, 7))
+        XCTAssertEqual(WeekStreet.firstShown(calculator, today: change, lit: before), CivilDay(2027, 3, 7))
+        XCTAssertEqual(WeekStreet.firstShown(calculator, today: change, lit: change), change)
+        XCTAssertEqual(WeekStreet.firstShown(calculator, today: CivilDay(2027, 3, 4), lit: CivilDay(2027, 3, 4)), monday)
+    }
+
+    /// Im Haus eines Tages steht für jede Nacht des Aufenthalts ein Fenster: 19. bis 23. März sind fünf.
+    @MainActor
+    func testStayCoversAllItsNights() {
+        let calculator = PlanCalculator(plan: plan(start: CivilDay(2027, 1, 4)))
+        let stay = RangeBand.stay(calculator, around: CivilDay(2027, 3, 20))
+        XCTAssertEqual(stay, DayRange(CivilDay(2027, 3, 19), CivilDay(2027, 3, 23)))
+        XCTAssertEqual(stay.count, 5)
+        let first = CivilDay(2027, 1, 4)
+        XCTAssertEqual(RangeBand.stay(calculator, around: first), DayRange(first, first.adding(days: 1)), "nicht vor den Plan")
+        XCTAssertEqual(RangeBand.stay(calculator, around: CivilDay(2027, 3, 20), limit: 3).count, 1, "sehr lang: nur dieser Tag")
+        XCTAssertEqual(StayHouse.windowWidth(nights: 5), 24)
+        let narrow = StayHouse.windowWidth(nights: 31)
+        XCTAssertLessThanOrEqual(narrow * 31 + narrow / 3 * 30, 270)
     }
 
     /// Häuser einer Kalenderwoche; am Wechseltag steht das vorige Zuhause dabei, am ersten Tag des Plans nicht.
@@ -301,6 +331,11 @@ final class CareLogicTests: XCTestCase {
         let gap: [CivilDay?] = [nil, nil] + (0..<5).map { monday.adding(days: 9 + $0) }
         XCTAssertEqual(WeekTiles.stays(gap, calculator: calculator), [WeekTiles.Stay(id: 2, role: .other, days: 5, from: .me)],
                        "leere Tage davor zählen nicht mit")
+        // Linke Kante: Nur zwischen zwei Häusern ist eine Lücke, am Anfang der Woche nie.
+        let stays = WeekTiles.stays(week, calculator: calculator)
+        XCTAssertEqual(stays.map { WeekTiles.leading($0, in: stays) }, [0, WeekTiles.gap, WeekTiles.gap])
+        let later = WeekTiles.stays(gap, calculator: calculator)
+        XCTAssertEqual(later.map { WeekTiles.leading($0, in: later) }, [0])
     }
 
     // MARK: Heute

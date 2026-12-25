@@ -81,12 +81,13 @@ struct PlanScreen: View {
     private func step(_ symbol: String, label: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: symbol)
-                .font(.system(size: 20, weight: .semibold))
+                .font(Style.text(.title3, weight: .semibold))
                 .foregroundStyle(Style.ink)
-                .frame(width: Style.tap, height: Style.tap)
+                .frame(minWidth: Style.tap, minHeight: Style.tap)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .accessibilityLabel(label)
     }
 
@@ -572,7 +573,7 @@ struct MonthGrid: View {
                         .accessibilityHidden(true)
                 }
             }
-            VStack(spacing: 5) {
+            VStack(spacing: 10) {
                 ForEach(rows.indices, id: \.self) { index in
                     week(rows[index], marks: marks)
                 }
@@ -652,13 +653,13 @@ struct MonthGrid: View {
                     if marks.feasts.contains(day) { MonthMark(kind: .feast) }
                     if marks.events.contains(day) { MonthMark(kind: .event) }
                 }
-                .frame(height: 6)
+                .frame(minHeight: 6)
                 .padding(.bottom, isCompact ? 2 : 4)
             }
             .overlay {
                 if let role = marks.requests[day] {
                     RoundedRectangle(cornerRadius: 7, style: .continuous)
-                        .strokeBorder(Style.home(role), style: StrokeStyle(lineWidth: 1.8, dash: [5, 4]))
+                        .strokeBorder(Style.home(role), style: StrokeStyle(lineWidth: 1.8 * min(max(scale, 1), 1.5), dash: [5, 4]))
                         .padding(2)
                 }
             }
@@ -680,23 +681,27 @@ struct MonthGrid: View {
     }
 }
 
-/// Eines der beiden Zeichen im Kalender.
+/// Eines der beiden Zeichen im Kalender; wächst mit der Schrift.
 struct MonthMark: View {
     enum Kind { case event, feast }
     let kind: Kind
+    @ScaledMetric(relativeTo: .body) private var unit: CGFloat = 1
+
+    init(kind: Kind) { self.kind = kind }
 
     var body: some View {
         Group {
             switch kind {
-            case .event: Circle().fill(Style.ink).frame(width: 5.6, height: 5.6)
-            case .feast: Capsule().fill(Style.ink).frame(width: 14, height: 2.2)
+            case .event: Circle().fill(Style.ink).frame(width: 5.6 * unit, height: 5.6 * unit)
+            case .feast: Capsule().fill(Style.ink).frame(width: 14 * unit, height: 2.2 * unit)
             }
         }
         .accessibilityHidden(true)
     }
 }
 
-/// Häuser einer Kalenderwoche.
+/// Häuser einer Kalenderwoche. Das Dach sitzt direkt auf den Tagen; zwei Häuser trennt eine schmale Lücke. Das erste Haus
+/// beginnt in jeder Woche an derselben Kante.
 struct WeekTiles: View {
     struct Stay: Equatable, Identifiable {
         /// Erste Spalte.
@@ -707,10 +712,9 @@ struct WeekTiles: View {
         var from: ParentRole?
     }
 
-    static let roof: CGFloat = 11
-    /// Oberkante der Tage.
-    static let top: CGFloat = 14
-    /// Lücke vor einem Haus, das mit einem Wechsel beginnt.
+    /// Höhe des Dachs, zugleich die Oberkante der Tage.
+    static let top: CGFloat = 12
+    /// Lücke zwischen zwei Häusern.
     static let gap: CGFloat = 3
 
     let stays: [Stay]
@@ -730,6 +734,11 @@ struct WeekTiles: View {
         return result
     }
 
+    /// Lücke links neben einem Haus: nur, wenn in derselben Woche direkt davor ein anderes steht.
+    static func leading(_ stay: Stay, in stays: [Stay]) -> CGFloat {
+        stay.from != nil && stays.contains { $0.id + $0.days == stay.id } ? gap : 0
+    }
+
     var body: some View {
         GeometryReader { proxy in
             let column = proxy.size.width / 7
@@ -745,17 +754,13 @@ struct WeekTiles: View {
     }
 
     private func part(_ stay: Stay, height: CGFloat) -> some View {
-        VStack(spacing: WeekTiles.top - WeekTiles.roof) {
-            HouseShape(role: stay.role, roof: Self.roof, inset: 2)
-                .fill(Style.home(stay.role))
-                .overlay(HouseShape(role: stay.role, roof: Self.roof, inset: 2)
-                    .stroke(Style.home(stay.role), style: StrokeStyle(lineWidth: 2, lineJoin: .round)))
-                .frame(height: Self.roof)
-                .clipped()
+        VStack(spacing: 0) {
+            HouseBody(role: stay.role, roof: Self.top, corner: 2)
+                .frame(height: Self.top)
             Rectangle()
                 .fill(Style.homeTint(stay.role))
         }
-        .padding(.leading, stay.from == nil ? 0 : Self.gap)
+        .padding(.leading, Self.leading(stay, in: stays))
     }
 }
 

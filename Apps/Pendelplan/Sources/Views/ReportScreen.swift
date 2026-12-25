@@ -132,23 +132,19 @@ struct ReportSheet: View {
     }
 
     private var rangeChips: some View {
-        ScrollView(.horizontal) {
-            HStack(spacing: 6) {
-                ForEach(quickRanges) { option in
-                    chip(option.id, isOn: option.range == range && !isCustom) {
-                        isCustom = false
-                        picked = option.range
-                    }
-                }
-                chip(T("report.range.custom"), isOn: isCustom) {
-                    picked = range
-                    isCustom = true
+        // Umbrechen statt seitlich schieben: Sonst steht der letzte Knopf angeschnitten am Rand.
+        FlowLayout(spacing: 6) {
+            ForEach(quickRanges) { option in
+                chip(option.id, isOn: option.range == range && !isCustom) {
+                    isCustom = false
+                    picked = option.range
                 }
             }
+            chip(T("report.range.custom"), isOn: isCustom) {
+                picked = range
+                isCustom = true
+            }
         }
-        .scrollIndicators(.hidden)
-        .contentMargins(.horizontal, Style.gutter, for: .scrollContent)
-        .padding(.horizontal, -Style.gutter)
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 
@@ -161,6 +157,7 @@ struct ReportSheet: View {
                 .font(Style.text(.subheadline, weight: isOn ? .semibold : .regular))
                 .foregroundStyle(isOn ? Style.onInk : Style.mute)
                 .lineLimit(1)
+                .minimumScaleFactor(0.7)
                 .padding(.horizontal, 14)
                 .frame(minHeight: Style.tap)
                 .background(isOn ? Style.ink : Style.soft, in: Capsule())

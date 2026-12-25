@@ -444,7 +444,7 @@
 
 /* Zwei Häuser: Begrüßung, Absprachen, Ausgaben, Bezahlseite */
 "welcome.title" = "Zwei Zuhause, ein Plan.";
-"welcome.text" = "Das Licht brennt dort, wo die Kinder heute schlafen. Jedes Fenster ist eine Nacht.";
+"welcome.text" = "Das Licht brennt dort, wo die Kinder gerade sind. Jedes Fenster ist eine Nacht.";
 "welcome.note" = "Ohne Konto. Der andere Elternteil braucht die App nicht.";
 "today.packed" = "Alles eingepackt";
 "swap.other.yes" = "%@ stimmt zu";

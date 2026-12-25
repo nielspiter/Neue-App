@@ -268,16 +268,17 @@ struct PlusView: View {
         return selected.trialDays > 0 ? TN("plus.cta.trial", selected.trialDays) : T("plus.cta.price", selected.priceLine)
     }
 
-    /// Abbuchung, Erinnerung (wenn sie zugesagt werden kann) und Kündigung: ein Block, in der Reihenfolge, in der es passiert.
+    /// Zwei Absätze: zuerst die Abbuchung und die Erinnerung davor (wenn sie zugesagt werden kann), dann Verlängerung und
+    /// Kündigung.
     @ViewBuilder
     private var terms: some View {
         if let selected {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(PlusPlan.finePrint(priceLine: selected.priceLine, trialDays: selected.trialDays, today: store.today))
-                    .foregroundStyle(Style.ink)
-                if let reminder = PlusPlan.reminderText(trialDays: selected.trialDays, promise: promise) { Text(reminder) }
-                Text(T("plus.renews"))
-                if showsSamples { Text(CoreText.current("paywall.fine.sample")) }
+            let charge = PlusPlan.finePrint(priceLine: selected.priceLine, trialDays: selected.trialDays, today: store.today)
+            let reminder = PlusPlan.reminderText(trialDays: selected.trialDays, promise: promise)
+            let sample = showsSamples ? CoreText.current("paywall.fine.sample") : nil
+            VStack(alignment: .leading, spacing: 6) {
+                Text([charge, reminder].compactMap { $0 }.joined(separator: " ")).foregroundStyle(Style.ink)
+                Text([T("plus.renews"), sample].compactMap { $0 }.joined(separator: " "))
             }
             .font(Style.text(large ? .subheadline : .footnote))
             .foregroundStyle(Style.mute)

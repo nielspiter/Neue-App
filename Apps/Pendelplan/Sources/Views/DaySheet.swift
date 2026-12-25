@@ -13,7 +13,7 @@ struct DaySheet: View {
     @State private var editSwap: SwapRequest?
     @State private var noteFor: CivilDay?
     /// Höhe des Inhalts; der Startwert passt für einen Tag ohne Einträge.
-    @State private var contentHeight: CGFloat = 270
+    @State private var contentHeight: CGFloat = 312
 
     private var requests: [SwapRequest] { store.pendingSwaps.filter { $0.range.contains(day) } }
 
@@ -142,7 +142,7 @@ struct DaySheet: View {
 
 /// Höhe des Inhalts im Tagesblatt.
 private struct DayContentHeight: PreferenceKey {
-    static var defaultValue: CGFloat = 270
+    static var defaultValue: CGFloat = 312
     static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = nextValue() }
 }
 

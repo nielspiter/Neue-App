@@ -110,14 +110,15 @@ struct MeScreen: View {
 
     // MARK: Plan
 
-    /// Die nächsten 14 Nächte; die erste ist heute.
+    /// Vierzehn Nächte ab der, in der das Licht brennt.
     @ViewBuilder
     private var street: some View {
         if let calculator = store.calculator {
-            let first = max(store.today, calculator.firstDay)
+            let lit = LitNight.day(calculator, today: store.today, nowMinutes: store.nowMinutes)
+            let first = lit ?? calculator.firstDay
             VStack(spacing: 0) {
                 FittedStreet(runs: RangeBand.runs(calculator, DayRange(first, first.adding(days: 13))), look: .fortnight,
-                             lit: first == store.today ? 0 : nil)
+                             lit: lit == nil ? nil : 0)
                 GroundLine().padding(.horizontal, -Style.gutter)
             }
             .accessibilityHidden(true)
@@ -128,7 +129,9 @@ struct MeScreen: View {
     @ViewBuilder
     private var planRow: some View {
         if let calculator = store.calculator, let plan = store.data.plan {
-            let first = max(store.today, calculator.firstDay)
+            // Dieselben 14 Nächte wie in der Straße darüber.
+            let lit = LitNight.day(calculator, today: store.today, nowMinutes: store.nowMinutes)
+            let first = lit ?? calculator.firstDay
             let mine = calculator.share(in: DayRange(first, first.adding(days: 13))).me
             ArrowRow(text: Fmt.list([T("bar.me"), store.name(.other)]),
                      detail: T("me.plan", T("model.\(plan.model.rawValue)"), "\(mine)"), isStrong: true) { showWizard = true }
