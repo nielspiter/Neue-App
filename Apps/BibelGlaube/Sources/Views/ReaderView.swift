@@ -885,13 +885,10 @@ struct MarkerGround: View {
         GeometryReader { geo in
             Canvas { context, _ in
                 guard let words = context.resolveSymbol(id: 0) else { return }
-                // Der Umriss ist dieselbe Fläche, zwei Punkt größer, unter der Farbe.
-                if let ring {
-                    let around: [CGSize] = [CGSize(width: -6, height: -2), CGSize(width: 6, height: -2),
-                                            CGSize(width: -6, height: 2), CGSize(width: 6, height: 2)]
-                    fill(context, words: words, color: ring, shifts: around)
-                }
-                fill(context, words: words, color: color, shifts: [CGSize(width: -4, height: 0), CGSize(width: 4, height: 0)])
+                // Der Umriss ist dieselbe Fläche, zwei Punkt größer, unter der Farbe. Beide sind höher als eine Zeile, damit der Rand
+                // zwischen den Zeilen glatt durchläuft.
+                if let ring { fill(context, words: words, color: ring, shifts: Self.around(6, 5)) }
+                fill(context, words: words, color: color, shifts: Self.around(4, ring == nil ? 0 : 3))
             } symbols: {
                 Text(filled)
                     .font(AppFont.scripture(fontSize))
@@ -906,6 +903,10 @@ struct MarkerGround: View {
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+    }
+
+    private static func around(_ x: CGFloat, _ y: CGFloat) -> [CGSize] {
+        [CGSize(width: -x, height: -y), CGSize(width: x, height: -y), CGSize(width: -x, height: y), CGSize(width: x, height: y)]
     }
 
     /// `GraphicsContext` ist ein Wert: Die Filter gelten nur für diese eine Fläche.

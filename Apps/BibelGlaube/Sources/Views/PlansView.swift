@@ -633,10 +633,10 @@ struct DayDoneView: View {
                 .frame(maxWidth: .infinity)
                 .padding(.top, 4)
         } else if chapters.count == 5, chapters.allSatisfy({ $0.book == "PSA" }) {
-            RisingScene(name: BookImage.scene("geschafft"), size: CGSize(width: 393, height: 480), width: width, room: room, lift: 14)
+            RisingScene(name: BookImage.scene("geschafft"), size: CGSize(width: 393, height: 480), width: width, room: room + 13, lift: 14)
                 .padding(.horizontal, -24)
                 // Unten läuft das Bild weiß aus; dort ist Platz, oben fehlte sonst die Spitze des mittleren Blatts.
-                .padding(.bottom, -11)
+                .padding(.bottom, -24)
         } else {
             BookPicture(leaves: BookLeaf.day(chapters, now: nil) { _ in true })
                 .frame(maxHeight: max(240, min(room, 380)))
