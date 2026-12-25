@@ -234,14 +234,15 @@ struct SessionView: View {
     }
 }
 
-/// Nach einer Übungsrunde. Ist die Etappe geschafft, fährt das Auto über die Ziellinie; darunter, wie viele richtig waren, die
-/// Tage in Folge und jede falsche Frage zum Nachlesen.
+/// Nach einer Übungsrunde. Ist die Etappe geschafft, fährt das Auto über die Ziellinie; darunter groß die Tage in Folge, wie viele
+/// richtig waren und jede falsche Frage in einer Zeile zum Nachlesen.
 struct LegDoneView: View {
     let session: Session
     let wrong: [Question]
     let onDone: () -> Void
     @Environment(LearningStore.self) private var store
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var position: Double = Self.start
     @State private var review: Question?
 
@@ -265,13 +266,14 @@ struct LegDoneView: View {
                     RoadView(form: .goal, marks: 5, done: 5, showsFinish: legDone, finishGap: 0.45, carAt: position, carScale: 1.36)
                     VStack(alignment: .leading, spacing: 0) {
                         Text(legDone ? T("done.leg", store.road(now: session.started).stage) : T("done.round"))
-                            .font(AppFont.number(36)).tracking(-1).foregroundStyle(Palette.ink)
+                            .font(AppFont.pageTitle).foregroundStyle(Palette.ink)
                             .frame(maxWidth: .infinity, alignment: .leading).fixedSize(horizontal: false, vertical: true)
-                            .dynamicTypeSize(...DynamicTypeSize.accessibility2).minimumScaleFactor(0.7)
+                            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                             .accessibilityAddTraits(.isHeader)
+                        if legDone, streak > 1 { streakLine }
                         Text(scoreLine).font(AppFont.text(17)).foregroundStyle(Palette.ink)
-                            .fixedSize(horizontal: false, vertical: true).padding(.top, 10)
-                        mistakes.padding(.top, 20)
+                            .fixedSize(horizontal: false, vertical: true).padding(.top, 6)
+                        mistakes.padding(.top, 16)
                     }
                     .padding(.horizontal, 24).padding(.top, 4).padding(.bottom, 20)
                 }
@@ -282,16 +284,33 @@ struct LegDoneView: View {
         }
         .sheet(item: $review) { q in QuestionReview(question: q) { review = nil } }
         .onAppear {
-            if reduceMotion { position = Self.goal } else {
+            // Auch Bildschirmfotos zeigen sofort das Ende der Fahrt.
+            if reduceMotion || UserDefaults.standard.string(forKey: "shotOpen") == "legdone" { position = Self.goal } else {
                 withAnimation(.easeInOut(duration: 1.6).delay(0.35)) { position = Self.goal }
             }
         }
     }
 
+    private var streak: Int { store.streak(now: session.started) }
+
+    /// Die große Zahl der Seite: Tage in Folge.
+    private var streakLine: some View {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
+        return layout {
+            Text(verbatim: "\(streak)").font(AppFont.number(80)).tracking(-3.2).lineLimit(1)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            Text(T("done.streakLabel")).font(AppFont.text(19)).fixedSize(horizontal: false, vertical: true)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        }
+        .foregroundStyle(Palette.ink)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("done.streak", streak))
+    }
+
     private var scoreLine: String {
-        let s = score, streak = store.streak(now: session.started)
-        let first = T("done.score", s.right, s.count)
-        return legDone && streak > 1 ? first + ", " + T("done.streak", streak) + "." : first + "."
+        let s = score
+        return T("done.score", s.right, s.count) + "."
     }
 
     @ViewBuilder private var mistakes: some View {
@@ -303,14 +322,16 @@ struct LegDoneView: View {
             ForEach(wrong) { q in
                 Button { review = q } label: {
                     HStack(spacing: 14) {
-                        Text(q.text).font(AppFont.body).foregroundStyle(Palette.ink).multilineTextAlignment(.leading)
-                            .fixedSize(horizontal: false, vertical: true)
+                        // Eine Zeile je Frage: nur der Fragesatz, ganz steht sie beim Antippen.
+                        Text(QuizView.lastSentence(q.text)).font(AppFont.text(15)).foregroundStyle(Palette.ink).multilineTextAlignment(.leading)
+                            .lineLimit(typeSize.isAccessibilitySize ? nil : 1).minimumScaleFactor(0.85)
                             .frame(maxWidth: .infinity, alignment: .leading)
                         Chevron()
                     }
-                    .padding(.vertical, 9).frame(minHeight: 52).contentShape(Rectangle())
+                    .padding(.vertical, 8).frame(minHeight: 48).contentShape(Rectangle())
                 }
                 .buttonStyle(QuietPress())
+                .accessibilityLabel(q.text)
                 StopLine()
             }
         }

@@ -34,6 +34,7 @@
 "done.round" = "Série terminée";
 "done.score" = "%ld sur %ld\U00A0justes";
 "done.streak" = "%ld\U00A0jours d’affilée";
+"done.streakLabel" = "jours d’affilée";
 "exam.all" = "Les %ld\U00A0examens blancs";
 "exam.back" = "Retour";
 "exam.basis" = "Calculé à partir de %ld de vos réponses.";
@@ -58,6 +59,7 @@
 "exam.overview.sub" = "%ld\U00A0répondues · %ld\U00A0ouvertes · %ld\U00A0marquées";
 "exam.own" = "%ld\U00A0questions maison, pas les officielles";
 "exam.passedShort" = "réussi";
+"exam.practice" = "Réviser\U00A0: %@";
 "exam.question" = "Question %ld sur %ld";
 "exam.quit.discard" = "Abandonner l’examen";
 "exam.quit.later" = "Reprendre plus tard";
@@ -144,16 +146,15 @@
 "paywall.sample" = "Prix d’exemple, pour captures d’écran";
 "paywall.sub" = "Valable jusqu’à la réussite, même si votre date change.";
 "paywall.total" = "%ld\U00A0au total";
-"plan.all" = "Avec %ld\U00A0questions par jour, les %ld\U00A0questions passent toutes avant l’examen.";
+"plan.enough" = "%ld par jour suffisent pour les %ld\U00A0questions.";
+"plan.fourWeeks" = "Sans date, nous comptons 4\U00A0semaines.";
 "plan.free" = "%ld\U00A0questions par jour sont gratuites. La version complète enlève cette limite.";
 "plan.go" = "Voir la première étape";
-"plan.hint" = "Calculé sans erreur. Les questions ratées reviennent.";
+"plan.hint" = "Calculé sans erreur, révisions comprises.";
 "plan.kicker" = "Votre plan";
 "plan.noDate" = "Sans date, nous prévoyons 4 semaines. Touchez « modifier\U00A0» pour l’ajouter.";
-"plan.perDay" = "Questions par jour";
-"plan.some" = "Avec %ld\U00A0questions par jour, vous découvrirez %ld des %ld\U00A0questions avant l’examen. Les révisions comptent dans ce total quotidien.";
-"plan.title" = "Aujourd’hui\U00A0: %ld\U00A0questions.";
-"plan.title.one" = "Aujourd’hui\U00A0: %ld\U00A0question.";
+"plan.own" = "Questions maison, pas les officielles.";
+"plan.short" = "%ld par jour ne suffisent pas pour toutes les questions.";
 "q.finish" = "C’est parti";
 "q.kind.ext" = "Permis B en plus, par exemple d’AM ou A1";
 "q.kind.first" = "Permis B comme premier permis";
@@ -193,6 +194,7 @@
 "quiz.submitExam" = "Rendre";
 "quiz.unflag" = "Ne plus marquer la question";
 "quiz.wrong" = "Pas tout à fait.";
+"quiz.wrongPick" = "Ce n’est pas juste.";
 "remind.blocked" = "Inactif\U00A0: les notifications d’Etavo sont désactivées dans les Réglages.";
 "remind.push.body" = "Quelques questions et l’étape du jour est bouclée.";
 "remind.push.title" = "Votre étape vous attend";
@@ -251,6 +253,7 @@
 "signs.error" = "Ça n’a pas marché. Réessayez plus tard.";
 "signs.freeLeft" = "Encore %ld\U00A0photos gratuites sur %ld";
 "signs.gallery.note" = "%ld\U00A0panneaux, dessinés de façon simplifiée. Touchez pour voir la signification.";
+"signs.gallery.some" = "%ld panneaux sur %ld, dessinés de façon simplifiée. Touchez pour voir la signification.";
 "signs.group.all" = "Tous";
 "signs.group.danger" = "Danger";
 "signs.group.guide" = "Indication";
@@ -288,8 +291,6 @@
 "today.days.one" = "Encore %ld\U00A0jour avant l’examen";
 "today.daysAbout" = "Encore environ %ld\U00A0jours avant l’examen";
 "today.daysAbout.one" = "Encore environ %ld\U00A0jour avant l’examen";
-"today.daysShort" = "Encore %ld\U00A0jours";
-"today.daysShort.one" = "Encore %ld\U00A0jour";
 "today.dueText" = "Encore à réviser\U00A0: %ld, erreurs du jour comprises.";
 "today.estimateNote" = "Estimation d’après vos réponses, sans garantie.";
 "today.examInstead" = "Faire un examen blanc";

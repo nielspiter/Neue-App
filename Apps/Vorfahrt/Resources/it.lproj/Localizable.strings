@@ -34,6 +34,7 @@
 "done.round" = "Giro fatto";
 "done.score" = "%ld su %ld\U00A0giuste";
 "done.streak" = "%ld\U00A0giorni di fila";
+"done.streakLabel" = "giorni di fila";
 "exam.all" = "Tutti i %ld\U00A0esami di prova";
 "exam.back" = "Indietro";
 "exam.basis" = "Calcolato da %ld\U00A0tue risposte.";
@@ -58,6 +59,7 @@
 "exam.overview.sub" = "%ld\U00A0con risposta · %ld\U00A0aperte · %ld\U00A0segnate";
 "exam.own" = "%ld\U00A0domande nostre, non ufficiali";
 "exam.passedShort" = "superato";
+"exam.practice" = "Ripassa: %@";
 "exam.question" = "Domanda %ld\U00A0di %ld";
 "exam.quit.discard" = "Scarta esame";
 "exam.quit.later" = "Riprendi dopo";
@@ -144,16 +146,15 @@
 "paywall.sample" = "Prezzo di esempio, solo per schermate";
 "paywall.sub" = "Vale finché non passi, anche se la data cambia.";
 "paywall.total" = "%ld\U00A0in tutto";
-"plan.all" = "Con %ld\U00A0domande al giorno, tutte le %ld\U00A0domande escono prima dell’esame.";
+"plan.enough" = "%ld al giorno bastano per tutte le %ld\U00A0domande.";
+"plan.fourWeeks" = "Senza data calcoliamo 4\U00A0settimane.";
 "plan.free" = "%ld\U00A0domande al giorno sono gratis. La versione completa toglie questo limite.";
 "plan.go" = "Vedi la prima tappa";
-"plan.hint" = "Calcolo senza errori. Le domande sbagliate tornano.";
+"plan.hint" = "Calcolo senza errori, ripassi compresi.";
 "plan.kicker" = "Il tuo piano";
 "plan.noDate" = "Senza data pianifichiamo 4 settimane. Tocca «modifica» per inserirla.";
-"plan.perDay" = "Domande al giorno";
-"plan.some" = "Con %ld\U00A0domande al giorno conoscerai %ld di %ld\U00A0domande prima dell’esame. I ripassi contano nel numero giornaliero.";
-"plan.title" = "Oggi: %ld\U00A0domande.";
-"plan.title.one" = "Oggi: %ld\U00A0domanda.";
+"plan.own" = "Domande nostre, non ufficiali.";
+"plan.short" = "%ld al giorno non bastano per tutte le domande.";
 "q.finish" = "Si parte";
 "q.kind.ext" = "Patente B in aggiunta, per esempio ad AM o A1";
 "q.kind.first" = "Patente B come prima patente";
@@ -193,6 +194,7 @@
 "quiz.submitExam" = "Consegna";
 "quiz.unflag" = "Rimuovi dalle salvate";
 "quiz.wrong" = "Non proprio.";
+"quiz.wrongPick" = "Non è corretto.";
 "remind.blocked" = "Non attivo: le notifiche di Etavo sono disattivate nelle Impostazioni.";
 "remind.push.body" = "Poche domande e la tappa di oggi è fatta.";
 "remind.push.title" = "La tua tappa ti aspetta";
@@ -251,6 +253,7 @@
 "signs.error" = "Non ha funzionato. Riprova più tardi.";
 "signs.freeLeft" = "Ancora %ld\U00A0di %ld\U00A0foto gratis";
 "signs.gallery.note" = "%ld\U00A0cartelli, disegnati in forma semplificata. Tocca per il significato.";
+"signs.gallery.some" = "%ld di %ld\U00A0cartelli, disegnati in forma semplificata. Tocca per il significato.";
 "signs.group.all" = "Tutti";
 "signs.group.danger" = "Pericolo";
 "signs.group.guide" = "Indicazione";
@@ -288,8 +291,6 @@
 "today.days.one" = "Manca %ld\U00A0giorno all’esame";
 "today.daysAbout" = "Mancano circa %ld\U00A0giorni all’esame";
 "today.daysAbout.one" = "Manca circa %ld\U00A0giorno all’esame";
-"today.daysShort" = "Mancano %ld\U00A0giorni";
-"today.daysShort.one" = "Manca %ld\U00A0giorno";
 "today.dueText" = "Ancora da ripassare: %ld, compresi gli errori di oggi.";
 "today.estimateNote" = "Stima dalle tue risposte, nessuna garanzia.";
 "today.examInstead" = "Fai un esame di prova";

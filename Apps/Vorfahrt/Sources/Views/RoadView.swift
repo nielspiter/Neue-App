@@ -334,25 +334,32 @@ enum CarArt {
     }
 }
 
-/// Schmaler, gerader Straßenbalken im Kopf der Fragerunde und der Prüfung: eine Markierung je Frage.
+/// Schmaler, gerader Straßenbalken im Kopf der Fragerunde und der Prüfung: eine Markierung je Frage. Die Markierungen liegen im
+/// oberen Teil, das Auto fährt darunter auf seiner eigenen Spur und berührt weder sie noch den Rand.
 struct RoadStrip: View {
     let total: Int
     let done: Int
     @Environment(\.dynamicTypeSize) private var typeSize
 
+    /// Alle Höhen für einen 30 pt hohen Balken.
+    static let height: CGFloat = 30
+    static let markY: CGFloat = 9
+    static let carY: CGFloat = 20
+    static let carScale: CGFloat = 0.34
+
     var body: some View {
         Canvas { ctx, size in
-            let h = size.height, count = max(1, total), pad: CGFloat = 14
-            ctx.fill(Path(roundedRect: CGRect(origin: .zero, size: size), cornerRadius: h / 2), with: .color(Palette.asphalt))
+            let k = size.height / Self.height, count = max(1, total), pad: CGFloat = 16
+            ctx.fill(Path(roundedRect: CGRect(origin: .zero, size: size), cornerRadius: size.height / 2), with: .color(Palette.asphalt))
             let step = (size.width - 2 * pad) / CGFloat(count)
             for i in 0..<count {
-                let mark = CGRect(x: pad + step * (CGFloat(i) + 0.18), y: h / 2 - 1.5, width: step * 0.64, height: 3)
+                let mark = CGRect(x: pad + step * (CGFloat(i) + 0.18), y: Self.markY * k - 1.5, width: step * 0.64, height: 3)
                 ctx.fill(Path(roundedRect: mark, cornerRadius: 1), with: .color(i < done ? Palette.marker : .white))
             }
             let x = pad + step * CGFloat(min(max(0, done), count)) + (done == 0 ? 4 : 0)
-            CarArt.draw(ctx, at: CGPoint(x: x, y: h * 0.735), angle: 0, scale: h / 24 * 0.37)
+            CarArt.draw(ctx, at: CGPoint(x: x, y: Self.carY * k), angle: 0, scale: k * Self.carScale)
         }
-        .frame(maxWidth: 249).frame(height: typeSize.isAccessibilitySize ? 28 : 24)
+        .frame(maxWidth: 249).frame(height: typeSize.isAccessibilitySize ? 34 : Self.height)
         .accessibilityHidden(true)
     }
 }
@@ -422,6 +429,13 @@ struct StageRoad: View {
 struct FreeLane: View {
     let ends: Bool
 
+    static let height: CGFloat = 52
+    /// Abstand der Randlinie von der Kante.
+    static let edge: CGFloat = 3
+    /// Mitte der rechten Spur, zwischen Mittelstrichen und Randlinie.
+    static let carY: CGFloat = 37.9
+    static let carScale: CGFloat = 0.46
+
     var body: some View {
         Canvas { base, size in
             var ctx = base
@@ -429,7 +443,7 @@ struct FreeLane: View {
             ctx.scaleBy(x: k, y: 1)
             let h = size.height, end: CGFloat = ends ? 292 : 393
             ctx.fill(Path(CGRect(x: 0, y: 0, width: end, height: h)), with: .color(Palette.asphalt))
-            for y in [4, h - 4] {
+            for y in [Self.edge, h - Self.edge] {
                 ctx.fill(Path(CGRect(x: 0, y: y - 0.9, width: end, height: 1.8)), with: .color(.white.opacity(0.85)))
             }
             let step: CGFloat = 254 / 15
@@ -438,9 +452,42 @@ struct FreeLane: View {
                 ctx.fill(Path(mark), with: .color(Palette.marker))
             }
             if ends { ctx.fill(Path(CGRect(x: end - 9, y: 5, width: 7, height: h - 10)), with: .color(.white)) }
-            CarArt.draw(ctx, at: CGPoint(x: ends ? 252 : 352, y: h * 0.717), angle: 0, scale: 0.6)
+            CarArt.draw(ctx, at: CGPoint(x: ends ? 252 : 352, y: Self.carY), angle: 0, scale: Self.carScale)
         }
-        .frame(height: 52)
+        .frame(height: Self.height)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Wie weit man bis zur Prüfung kommt: eine Straße, so lang wie der Anteil der Fragen; die Ziellinie rechts steht für alle Fragen.
+struct CoverageLane: View {
+    /// 0…1
+    let share: Double
+    let selected: Bool
+
+    var body: some View {
+        Canvas { ctx, size in
+            let h = size.height, cell = h / 6
+            let goal = size.width - 3 * cell
+            let end = max(h, goal * CGFloat(min(1, max(0, share))))
+            ctx.fill(Path(CGRect(x: 0, y: 0, width: goal, height: h)), with: .color(Palette.card))
+            ctx.fill(Path(CGRect(x: 0, y: 0, width: end, height: h)), with: .color(selected ? Palette.asphalt : Palette.outline))
+            // Vor dem Auto enden die Markierungen, damit sie nicht unter ihm liegen.
+            let last = selected ? end - 38 : end - 4
+            var x: CGFloat = 6
+            while x + 8 <= last {
+                ctx.fill(Path(CGRect(x: x, y: h / 2 - 1.2, width: 8, height: 2.4)), with: .color(selected ? Palette.marker : .white))
+                x += 14
+            }
+            if selected { CarArt.draw(ctx, at: CGPoint(x: max(16, end - 17), y: h / 2), angle: 0, scale: 0.46) }
+            for row in 0..<6 {
+                for column in 0..<3 {
+                    let r = CGRect(x: goal + CGFloat(column) * cell, y: CGFloat(row) * cell, width: cell, height: cell)
+                    ctx.fill(Path(r), with: .color((row + column) % 2 == 0 ? Palette.ink : Palette.card))
+                }
+            }
+        }
+        .frame(height: 22)
         .accessibilityHidden(true)
     }
 }
@@ -485,14 +532,13 @@ struct WelcomeView: View {
 /// Texte rund um den Termin, an einer Stelle, damit überall dasselbe steht.
 @MainActor
 enum RoadText {
-    /// Resttage unter „Etappe 12“; kurz für sehr große Schrift.
-    static func days(_ store: LearningStore, short: Bool = false) -> String {
+    /// Resttage unter „Etappe 12“.
+    static func days(_ store: LearningStore) -> String {
         switch store.examDay() {
         case .none: return T("today.noDate")
         case .past: return T("road.captionPast")
         case .today: return T("road.captionToday")
         case .ahead(let n):
-            if short { return T("today.daysShort", n) }
             return T(store.data.examDateIsRough == true ? "today.daysAbout" : "today.days", n)
         }
     }

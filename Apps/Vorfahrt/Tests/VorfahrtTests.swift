@@ -839,6 +839,72 @@ final class VorfahrtTests: XCTestCase {
         XCTAssertFalse(AppRecipe.services().isPaywallPresented)
     }
 
+    // MARK: Klare Aussagen
+
+    /// Der Plan behauptet nur dann, dass ein Tagesziel reicht, wenn wirklich alle Fragen drankommen.
+    @MainActor func testPlanStatementIsHonest() {
+        let store = LearningStore(bank: bank("de"), url: nil)
+        store.seedPlan(now: noon)
+        let total = store.bank.count
+        for n in [15, 25, 40] {
+            let seen = store.seenAtExam(perDay: n, now: noon)
+            XCTAssertLessThan(seen, total)
+            XCTAssertEqual(FirstPlanView.statement(perDay: n, seen: seen, total: total), T("plan.short", n))
+        }
+        XCTAssertEqual(FirstPlanView.statement(perDay: 40, seen: total, total: total), T("plan.enough", 40, total))
+    }
+
+    /// „Vorfahrt üben“ beginnt mit den unsicheren Fragen dieses Themas und bleibt eine kurze Runde.
+    @MainActor func testTopicRoundStartsWithShaky() {
+        let store = LearningStore(bank: bank("de"), url: nil)
+        store.seedDemo(now: noon)
+        let round = store.topicRound(.priority)
+        XCTAssertEqual(round.count, FreeLimits.legQuestions)
+        XCTAssertEqual(Set(round.map(\.id)).count, round.count)
+        XCTAssertTrue(round.allSatisfy { $0.topic == .priority })
+        XCTAssertTrue(round.prefix(3).allSatisfy { store.state($0.id).stage == .shaky })
+        XCTAssertNotEqual(store.state(round[3].id).stage, .shaky)
+    }
+
+    /// Übersehen ist etwas anderes als falsch gewählt.
+    @MainActor func testVerdictTellsMissedFromWrong() {
+        let q = Question(id: "x", topic: .danger, basis: .basic, points: 4, text: "?",
+                         answers: [.init(text: "a", correct: true), .init(text: "b", correct: true), .init(text: "c", correct: false)],
+                         number: nil, unit: nil, explanation: "e", sign: nil)
+        XCTAssertEqual(QuestionBody.verdict(q, selected: [0, 1], number: nil), .right)
+        XCTAssertEqual(QuestionBody.verdict(q, selected: [0], number: nil), .missed)
+        XCTAssertEqual(QuestionBody.verdict(q, selected: [0, 2], number: nil), .wrongPick)
+        XCTAssertEqual(QuestionBody.verdict(question(3), selected: [], number: 1), .right)
+        XCTAssertEqual(QuestionBody.verdict(question(3), selected: [], number: 2), .wrongPick)
+        XCTAssertEqual(Set(["quiz.right", "quiz.wrong", "quiz.wrongPick"].map { T($0) }).count, 3)
+    }
+
+    @MainActor func testLastSentence() {
+        XCTAssertEqual(QuizView.lastSentence("Kreuzung ohne Zeichen und ohne Ampel. Sie wollen links abbiegen. Wen müssen Sie durchfahren lassen?"),
+                       "Wen müssen Sie durchfahren lassen?")
+        XCTAssertEqual(QuizView.lastSentence("Sie nähern sich diesem Zeichen. Was gilt?"), "Sie nähern sich diesem Zeichen. Was gilt?")
+        XCTAssertEqual(QuizView.lastSentence("Was gilt für das Handy am Steuer?"), "Was gilt für das Handy am Steuer?")
+    }
+
+    /// Das kleine Auto (mit Spiegeln 32,6 hoch) hat Abstand zu Mittelstrichen und Rand.
+    @MainActor func testSmallCarsKeepClear() {
+        let strip = 16.3 * RoadStrip.carScale
+        XCTAssertGreaterThan(RoadStrip.carY - strip, RoadStrip.markY + 1.5 + 2)
+        XCTAssertLessThan(RoadStrip.carY + strip, RoadStrip.height - 3)
+        let lane = 16.3 * FreeLane.carScale
+        XCTAssertGreaterThan(FreeLane.carY - lane, FreeLane.height / 2 + 1.7 + 2)
+        XCTAssertLessThan(FreeLane.carY + lane, FreeLane.height - FreeLane.edge - 0.9 - 2)
+    }
+
+    /// „Th“ darf in keinem Schnitt zu einem Zeichen verschmelzen (die Originalschrift rückt das h unter das T).
+    func testCapitalTStaysApart() throws {
+        for name in ["NataSans-Light", "NataSans-Regular", "NataSans-SemiBold"] {
+            let font = try XCTUnwrap(UIFont(name: name, size: 100), name)
+            func width(_ s: String) -> CGFloat { (s as NSString).size(withAttributes: [.font: font]).width }
+            XCTAssertGreaterThan(width("Th") - width("T") - width("h"), -3, name)
+        }
+    }
+
     // MARK: Hilfen
 
     @MainActor func testTipSplit() {

@@ -37,8 +37,13 @@ struct QuestionBody: View {
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
-    private var isRight: Bool {
-        question.isNumber ? question.isCorrect(number: Self.parse(number)) : question.isCorrect(selected: selected)
+    enum Verdict: String { case right, missed = "wrong", wrongPick }
+
+    /// Drei Urteile: alles richtig, nur etwas übersehen („Nicht ganz.“), etwas Falsches gewählt oder eingetippt („Das stimmt nicht.“).
+    static func verdict(_ q: Question, selected: Set<Int>, number: Double?) -> Verdict {
+        if q.isNumber { return q.isCorrect(number: number) ? .right : .wrongPick }
+        if q.isCorrect(selected: selected) { return .right }
+        return selected.contains { q.answers.indices.contains($0) && !q.answers[$0].correct } ? .wrongPick : .missed
     }
 
     private var verdict: some View {
@@ -47,7 +52,7 @@ struct QuestionBody: View {
             Text(question.text).font(AppFont.text(15)).foregroundStyle(Palette.muted)
                 .fixedSize(horizontal: false, vertical: true)
                 .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-            Text(isRight ? T("quiz.right") : T("quiz.wrong")).font(AppFont.head(28)).foregroundStyle(Palette.ink)
+            Text(T("quiz.\(Self.verdict(question, selected: selected, number: Self.parse(number)).rawValue)")).font(AppFont.head(28)).foregroundStyle(Palette.ink)
                 .accessibilityAddTraits(.isHeader).padding(.top, 6)
             if let scene = question.scene {
                 Text(JunctionView.orderText(scene, sign: question.sign)).font(AppFont.text(17)).foregroundStyle(Palette.ink)
@@ -391,6 +396,13 @@ struct QuizView: View {
         default: selected = Set(q.answers.indices.filter { !q.answers[$0].correct } + right.suffix(1))
         }
         checked = true
+    }
+
+    /// Der eigentliche Fragesatz für eine einzeilige Liste. Ist er zu kurz, um allein verständlich zu sein („Was gilt?“), der ganze Text.
+    static func lastSentence(_ text: String) -> String {
+        var rest = text
+        while case let next = split(rest).rest, !next.isEmpty { rest = next }
+        return rest.count >= 24 ? rest : text
     }
 
     /// Teilt eine Erklärung in den ersten Satz (Kurz-Tipp) und den Rest.

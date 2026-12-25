@@ -34,6 +34,7 @@
 "done.round" = "Runda zaliczona";
 "done.score" = "%ld z %ld\U00A0dobrze";
 "done.streak" = "dni z rzędu: %ld";
+"done.streakLabel" = "dni z rzędu";
 "exam.all" = "Wszystkie egzaminy próbne: %ld";
 "exam.back" = "Wstecz";
 "exam.basis" = "Obliczono z twoich odpowiedzi: %ld.";
@@ -58,6 +59,7 @@
 "exam.overview.sub" = "odpowiedzi: %ld · otwarte: %ld · oznaczone: %ld";
 "exam.own" = "Własne pytania: %ld, nie urzędowe";
 "exam.passedShort" = "zdany";
+"exam.practice" = "Ćwicz: %@";
 "exam.question" = "Pytanie %ld z %ld";
 "exam.quit.discard" = "Odrzuć egzamin";
 "exam.quit.later" = "Dokończ później";
@@ -144,16 +146,15 @@
 "paywall.sample" = "Cena przykładowa, tylko do zrzutów ekranu";
 "paywall.sub" = "Ważne do zdania egzaminu, nawet jeśli termin się zmieni.";
 "paywall.total" = "łącznie %ld";
-"plan.all" = "Przy %ld\U00A0pytaniach dziennie przed egzaminem pojawią się wszystkie (%ld).";
+"plan.enough" = "%ld dziennie wystarczy na wszystkie pytania (%ld).";
+"plan.fourWeeks" = "Bez terminu liczymy 4\U00A0tygodnie.";
 "plan.free" = "Za darmo dziennie: %ld\U00A0pytań. Pełna wersja znosi ten limit.";
 "plan.go" = "Zobacz pierwszy etap";
-"plan.hint" = "Liczone bez błędów. Pytania z błędem wracają.";
+"plan.hint" = "Liczone bez błędów, razem z powtórkami.";
 "plan.kicker" = "Twój plan";
 "plan.noDate" = "Bez terminu planujemy 4 tygodnie. Dotknij „zmień”, aby go dodać.";
-"plan.perDay" = "Pytania dziennie";
-"plan.some" = "Przy %ld\U00A0pytaniach dziennie poznasz przed egzaminem %ld z %ld\U00A0pytań. Powtórki wliczają się w dzienną liczbę.";
-"plan.title" = "Dziś pytania: %ld.";
-"plan.title.one" = "Dziś pytania: %ld.";
+"plan.own" = "Własne pytania, nie urzędowe.";
+"plan.short" = "%ld dziennie nie wystarczy na wszystkie pytania.";
 "q.finish" = "Zaczynamy";
 "q.kind.ext" = "Kategoria B dodatkowo, na przykład do AM lub A1";
 "q.kind.first" = "Kategoria B jako pierwsze prawo jazdy";
@@ -193,6 +194,7 @@
 "quiz.submitExam" = "Oddaj";
 "quiz.unflag" = "Usuń z zapisanych";
 "quiz.wrong" = "Nie do końca.";
+"quiz.wrongPick" = "To nie tak.";
 "remind.blocked" = "Nieaktywne: powiadomienia Etavo są wyłączone w Ustawieniach.";
 "remind.push.body" = "Kilka pytań i dzisiejszy etap zaliczony.";
 "remind.push.title" = "Twój etap czeka";
@@ -251,6 +253,7 @@
 "signs.error" = "Nie udało się. Spróbuj później.";
 "signs.freeLeft" = "Zostało %ld z %ld\U00A0darmowych zdjęć";
 "signs.gallery.note" = "Znaki: %ld, uproszczone rysunki. Dotknij, aby zobaczyć znaczenie.";
+"signs.gallery.some" = "Znaki: %ld z %ld, uproszczone rysunki. Dotknij, aby zobaczyć znaczenie.";
 "signs.group.all" = "Wszystkie";
 "signs.group.danger" = "Niebezpieczeństwo";
 "signs.group.guide" = "Informacja";
@@ -288,8 +291,6 @@
 "today.days.one" = "Do egzaminu %ld\U00A0dzień";
 "today.daysAbout" = "Dni do egzaminu: około %ld";
 "today.daysAbout.one" = "Do egzaminu około %ld\U00A0dzień";
-"today.daysShort" = "Dni: %ld";
-"today.daysShort.one" = "Jeszcze %ld\U00A0dzień";
 "today.dueText" = "Do powtórki: %ld, także dzisiejsze błędy.";
 "today.estimateNote" = "Szacunek na podstawie odpowiedzi, bez gwarancji.";
 "today.examInstead" = "Zrób egzamin próbny";

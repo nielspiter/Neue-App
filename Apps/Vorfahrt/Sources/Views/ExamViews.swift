@@ -1,8 +1,8 @@
 import SwiftUI
 import PhotoCore
 
-/// Prüfung: ein Satz, was jetzt zu üben ist (oder dass es gut aussieht), dann die letzten drei Übungsprüfungen als Fahrspuren und der
-/// Start. Bestehens-Chance, Rechenweg, Regeln und deren Stand stehen hinter „So rechnen wir“.
+/// Prüfung: ein Satz, was jetzt zu üben ist (oder dass es gut aussieht), die letzten drei Übungsprüfungen als Fahrspuren und genau der
+/// Knopf, den der Satz empfiehlt. Urteil, Bestehens-Chance, Rechenweg, Regeln und deren Stand stehen hinter „So rechnen wir“.
 struct ExamHomeView: View {
     @Environment(LearningStore.self) private var store
     @Environment(AppNav.self) private var nav
@@ -24,9 +24,8 @@ struct ExamHomeView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(T("tab.exam")).font(AppFont.text(17, weight: .semibold)).foregroundStyle(Palette.ink)
-                        .accessibilityAddTraits(.isHeader)
-                    readiness.padding(.top, 15)
+                    ScreenTitle(text: T("tab.exam"))
+                    readiness.padding(.top, 12)
                     UnderlineButton(title: showHow ? T("topics.less") : T("exam.how")) {
                         withAnimation(.easeOut(duration: 0.2)) { showHow.toggle() }
                     }
@@ -34,15 +33,20 @@ struct ExamHomeView: View {
                 }
                 .padding(.horizontal, 24)
                 results.padding(.top, 22)
-                VStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 12) {
+                    if let focus {
+                        LaneButton(title: T("exam.practice", T(focus.titleKey))) {
+                            nav.practice(store.topicRound(focus), kind: .topic(focus), store: store)
+                        }
+                    }
                     button
                     Text(freeUsedUp ? T("exam.freeUsed") : T("exam.own", store.examRules.count))
-                        .font(AppFont.text(14, relativeTo: .footnote)).foregroundStyle(Palette.muted).multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity)
+                        .font(AppFont.text(14, relativeTo: .footnote)).foregroundStyle(Palette.muted)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.horizontal, 24).padding(.top, 28)
             }
-            .padding(.top, 8).padding(.bottom, 32)
+            .padding(.top, ScreenTitle.top).padding(.bottom, 32)
         }
         .shotScroll()
         .sheet(item: $review) { r in
@@ -57,6 +61,7 @@ struct ExamHomeView: View {
         var lines: [String] = []
         if !store.data.exams.isEmpty {
             let r = store.readiness
+            if focus != nil { lines.append(T("exam.level.\(level.rawValue)") + ".") }
             lines.append(T("exam.chance", r.low, r.high))
             lines.append(T("exam.basis", r.answers) + " " + T("today.certainty", T("certainty.\(r.confidence)")) + ".")
             lines.append(T("today.estimateNote"))
@@ -74,19 +79,26 @@ struct ExamHomeView: View {
 
     // MARK: Prüfungsreife
 
+    private var level: Readiness.Level {
+        let r = store.readiness
+        return Readiness.level(low: r.low, high: r.high)
+    }
+
+    /// Womit man jetzt am besten anfängt. nil = es gibt noch keine Schätzung, es sieht gut aus, nichts ist unsicher oder eine
+    /// angefangene Prüfung wartet (ihre Zeit läuft, darum geht sie vor).
+    private var focus: Topic? {
+        guard !store.data.exams.isEmpty, store.data.openExam == nil, level != .good else { return nil }
+        return store.mostShaky
+    }
+
     private var readiness: some View {
         let empty = store.data.exams.isEmpty
-        let r = store.readiness
-        let level = Readiness.level(low: r.low, high: r.high)
-        let levelText = T("exam.level.\(level.rawValue)")
-        // Reicht es noch nicht, ist die nützlichste Aussage, womit man anfängt; das Urteil steht klein darunter.
-        let first: String? = empty || level == .good ? nil : store.mostShaky.map { T("exam.first", T($0.titleKey)) }
-        let detail: String? = empty ? T("today.noEstimateText") : first == nil ? nil : levelText
+        let statement = empty ? T("today.noEstimate")
+            : focus.map { T("exam.first", T($0.titleKey)) } ?? T("exam.level.\(level.rawValue)")
         return VStack(alignment: .leading, spacing: 0) {
-            Text(empty ? T("today.noEstimate") : first ?? levelText)
-                .font(AppFont.number(38)).tracking(-0.95).foregroundStyle(Palette.ink)
+            Text(statement).font(AppFont.number(30)).tracking(-0.6).foregroundStyle(Palette.ink)
                 .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-            if let detail { Text(detail).font(AppFont.text(17)).foregroundStyle(Palette.ink).padding(.top, 12) }
+            if empty { Text(T("today.noEstimateText")).font(AppFont.text(17)).foregroundStyle(Palette.ink).padding(.top, 10) }
         }
         .fixedSize(horizontal: false, vertical: true)
     }
@@ -174,7 +186,7 @@ struct ExamHomeView: View {
                 nav.session = Session(kind: .exam(open), questions: [])
             }
         } else {
-            LaneButton(title: T("exam.start")) {
+            LaneButton(title: T("exam.start"), filled: focus == nil) {
                 if freeUsedUp { nav.paywall = true; return }
                 nav.session = Session(kind: .exam(store.startExam()), questions: [])
             }

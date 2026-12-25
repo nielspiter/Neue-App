@@ -26,6 +26,7 @@ struct ProfileView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
+                ScreenTitle(text: T("tab.me")).padding(.bottom, 14)
                 examBlock
                 title(T("me.section.learn"))
                 row(T("exam.kind"), T(store.examRules.kind.titleKey)) { showKinds = true }
@@ -43,7 +44,7 @@ struct ProfileView: View {
                     .fixedSize(horizontal: false, vertical: true).padding(.top, 20)
                 version
             }
-            .padding(.horizontal, 24).padding(.top, 8).padding(.bottom, 32)
+            .padding(.horizontal, 24).padding(.top, ScreenTitle.top).padding(.bottom, 32)
         }
         .shotScroll()
         .sheet(isPresented: $editDate) { ExamDateSheet().environment(store) }

@@ -41,7 +41,7 @@ enum Radius {
     static let sheet: CGFloat = 24
 }
 
-/// Schrift: Nata Sans (SIL OFL 1.1, Resources/Fonts/OFL-NataSans.txt) – Light für große Zahlen, Regular für Text, SemiBold für Titel/Beschriftungen.
+/// Schrift: Nata Sans (SIL OFL 1.1, Resources/Fonts/OFL-NataSans.txt; „Th“ gelockert, siehe tools/schrift.py) – Light für große Zahlen, Regular für Text, SemiBold für Titel/Beschriftungen.
 /// Größen wachsen mit der Systemschrift (relativeTo).
 enum AppFont {
     static func head(_ size: CGFloat, bold: Bool = true, relativeTo style: Font.TextStyle = .title) -> Font {
@@ -132,8 +132,9 @@ struct Chevron: View {
     }
 }
 
-/// Seitentitel.
+/// Seitentitel. Alle fünf Reiter beginnen damit, in gleicher Höhe (`top`) und mit dem Wort aus der Menüleiste.
 struct ScreenTitle: View {
+    static let top: CGFloat = 8
     let text: String
     var body: some View {
         Text(text).font(AppFont.pageTitle).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)

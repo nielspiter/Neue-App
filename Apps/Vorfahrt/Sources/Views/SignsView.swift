@@ -75,6 +75,7 @@ struct SignsView: View {
 
     private var gallery: some View {
         let all = catalog
+        let shown = all.filter { group == nil || $0.group == group }
         return ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 ScreenTitle(text: T("tab.signs"))
@@ -93,13 +94,13 @@ struct SignsView: View {
                 .padding(.top, 2)
                 groups.padding(.top, 8)
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8, alignment: .top), count: columns), alignment: .leading, spacing: 16) {
-                    ForEach(all.filter { group == nil || $0.group == group }) { s in tile(s) }
+                    ForEach(shown) { s in tile(s) }
                 }
                 .padding(.top, 18)
-                Text(T("signs.gallery.note", all.count)).font(AppFont.text(14, relativeTo: .footnote)).foregroundStyle(Palette.muted)
+                Text(group == nil ? T("signs.gallery.note", all.count) : T("signs.gallery.some", shown.count, all.count)).font(AppFont.text(14, relativeTo: .footnote)).foregroundStyle(Palette.muted)
                     .fixedSize(horizontal: false, vertical: true).padding(.top, 16)
             }
-            .padding(.horizontal, 24).padding(.top, 8).padding(.bottom, 32)
+            .padding(.horizontal, 24).padding(.top, ScreenTitle.top).padding(.bottom, 32)
         }
         .shotScroll()
     }

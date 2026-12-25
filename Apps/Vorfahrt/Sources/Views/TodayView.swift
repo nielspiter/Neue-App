@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Heute: Datum, „Etappe 12“, Resttage, die Etappe als Straße mit der Zahl der beantworteten Fragen, der Knopf und das Schild
+/// Heute: „Etappe 12“, Resttage, die Etappe als Straße mit der Zahl der beantworteten Fragen, der Knopf und das Schild
 /// des Tages. Ist die Etappe geschafft oder die Gratis-Grenze erreicht, steht das statt der Zahl in der Straße.
 struct TodayView: View {
     @Environment(LearningStore.self) private var store
@@ -33,7 +33,7 @@ struct TodayView: View {
                 }
                 .padding(.horizontal, 24).padding(.top, big ? 12 : 20)
             }
-            .padding(.top, 6).padding(.bottom, 24)
+            .padding(.top, ScreenTitle.top).padding(.bottom, 24)
         }
         .shotScroll()
         .task(id: content) { daySign = SignCatalog.ofTheDay(language: ContentLang.resolve(choice: content, app: AppLang.current)) }
@@ -47,23 +47,16 @@ struct TodayView: View {
 
     // MARK: Kopf
 
-    /// Bei sehr großer Schrift nur die Resttage und die Etappe, sonst rutscht der Knopf aus dem ersten Bild.
+    /// Bei sehr großer Schrift ohne Resttage (sie stehen auf „Ich“), sonst rutscht der Knopf aus dem ersten Bild.
     private var header: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if big {
-                Text(RoadText.days(store, short: true)).font(AppFont.text(17)).foregroundStyle(Palette.muted)
-            } else {
-                Text(RoadText.glued(date)).font(AppFont.body).foregroundStyle(Palette.muted)
-            }
-            Text(T("road.stage", store.road().stage)).font(AppFont.pageTitle).tracking(-0.6).foregroundStyle(Palette.ink)
-                .accessibilityAddTraits(.isHeader).padding(.top, 1)
+            ScreenTitle(text: T("tab.today"))
+            Text(T("road.stage", store.road().stage)).font(AppFont.text(17, weight: .semibold)).foregroundStyle(Palette.ink)
             if !big { Text(RoadText.days(store)).font(AppFont.text(15)).foregroundStyle(Palette.muted) }
         }
         .fixedSize(horizontal: false, vertical: true)
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
-
-    private var date: String { Date.now.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLang.locale)) }
 
     /// Aussage statt der Zahl in der Straße; nil = es ist noch etwas zu tun.
     private func statement(remaining: Int, blocked: Bool) -> String? {

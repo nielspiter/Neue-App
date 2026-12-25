@@ -26,21 +26,21 @@ struct TopicsView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                HStack(spacing: 8) {
-                    ScreenTitle(text: T("tab.topics"))
-                    Spacer(minLength: 0)
-                    IconButton(symbol: searching ? "xmark" : "magnifyingglass", label: searching ? T("common.close") : T("topics.search")) {
-                        searching.toggle()
-                        query = ""
+                ScreenTitle(text: T("tab.topics")).padding(.trailing, 40).frame(maxWidth: .infinity, alignment: .leading)
+                    // Darübergelegt: Der Knopf ist höher als der Titel und würde ihn sonst nach unten schieben.
+                    .overlay(alignment: .trailing) {
+                        IconButton(symbol: searching ? "xmark" : "magnifyingglass", label: searching ? T("common.close") : T("topics.search")) {
+                            searching.toggle()
+                            query = ""
+                        }
+                        .padding(.trailing, -12)
                     }
-                    .padding(.trailing, -12)
-                }
                 Text(T("topics.own", store.bank.count)).font(AppFont.text(15)).foregroundStyle(Palette.muted)
                     .fixedSize(horizontal: false, vertical: true)
                 if searching { searchField.padding(.top, 16).onAppear { typing = true } }
                 if isSearching { searchResults.padding(.top, 14) } else { overview }
             }
-            .padding(.horizontal, 24).padding(.top, 2).padding(.bottom, 32)
+            .padding(.horizontal, 24).padding(.top, ScreenTitle.top).padding(.bottom, 32)
         }
         .shotScroll()
         .scrollDismissesKeyboard(.interactively)

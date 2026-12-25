@@ -34,6 +34,7 @@
 "done.round" = "Ronde klaar";
 "done.score" = "%ld van %ld\U00A0goed";
 "done.streak" = "%ld\U00A0dagen op rij";
+"done.streakLabel" = "dagen op rij";
 "exam.all" = "Alle %ld\U00A0proefexamens";
 "exam.back" = "Terug";
 "exam.basis" = "Berekend uit %ld\U00A0eigen antwoorden.";
@@ -58,6 +59,7 @@
 "exam.overview.sub" = "%ld\U00A0beantwoord · %ld\U00A0open · %ld\U00A0gemarkeerd";
 "exam.own" = "%ld\U00A0eigen oefenvragen, geen officiële";
 "exam.passedShort" = "geslaagd";
+"exam.practice" = "%@ oefenen";
 "exam.question" = "Vraag %ld van %ld";
 "exam.quit.discard" = "Examen weggooien";
 "exam.quit.later" = "Later verdergaan";
@@ -144,16 +146,15 @@
 "paywall.sample" = "Voorbeeldprijs, alleen voor schermfoto’s";
 "paywall.sub" = "Geldig tot je slaagt, ook als je datum verschuift.";
 "paywall.total" = "%ld\U00A0in totaal";
-"plan.all" = "Met %ld\U00A0vragen per dag komen alle %ld\U00A0vragen langs voor je examen.";
+"plan.enough" = "%ld per dag is genoeg voor alle %ld\U00A0vragen.";
+"plan.fourWeeks" = "Zonder datum rekenen we met 4\U00A0weken.";
 "plan.free" = "%ld\U00A0vragen per dag zijn gratis. De volledige versie heft die grens op.";
 "plan.go" = "Eerste etappe bekijken";
-"plan.hint" = "Berekend zonder fouten. Foute vragen komen nog eens terug.";
+"plan.hint" = "Berekend zonder fouten, herhalingen tellen mee.";
 "plan.kicker" = "Jouw plan";
 "plan.noDate" = "Zonder datum plannen we 4 weken. Tik op ‘wijzigen’ om die in te vullen.";
-"plan.perDay" = "Vragen per dag";
-"plan.some" = "Met %ld\U00A0vragen per dag leer je voor je examen %ld van de %ld\U00A0vragen kennen. Herhalingen tellen mee in dat dagaantal.";
-"plan.title" = "Vandaag: %ld\U00A0vragen.";
-"plan.title.one" = "Vandaag: %ld\U00A0vraag.";
+"plan.own" = "Eigen oefenvragen, geen officiële.";
+"plan.short" = "%ld per dag is niet genoeg voor alle vragen.";
 "q.finish" = "Aan de slag";
 "q.kind.ext" = "Rijbewijs B erbij, bijvoorbeeld naast AM of A1";
 "q.kind.first" = "Rijbewijs B als eerste rijbewijs";
@@ -193,6 +194,7 @@
 "quiz.submitExam" = "Inleveren";
 "quiz.unflag" = "Vraag niet meer bewaren";
 "quiz.wrong" = "Niet helemaal.";
+"quiz.wrongPick" = "Dat klopt niet.";
 "remind.blocked" = "Niet actief: meldingen voor Etavo staan uit in Instellingen.";
 "remind.push.body" = "Een paar vragen en de etappe van vandaag is klaar.";
 "remind.push.title" = "Je etappe wacht";
@@ -251,6 +253,7 @@
 "signs.error" = "Dat lukte niet. Probeer het later opnieuw.";
 "signs.freeLeft" = "Nog %ld van %ld\U00A0gratis foto’s";
 "signs.gallery.note" = "%ld\U00A0borden, vereenvoudigd getekend. Tik voor de betekenis.";
+"signs.gallery.some" = "%ld van %ld\U00A0borden, vereenvoudigd getekend. Tik voor de betekenis.";
 "signs.group.all" = "Alle";
 "signs.group.danger" = "Gevaar";
 "signs.group.guide" = "Aanwijzing";
@@ -288,8 +291,6 @@
 "today.days.one" = "Nog %ld\U00A0dag tot je examen";
 "today.daysAbout" = "Nog ongeveer %ld\U00A0dagen tot je examen";
 "today.daysAbout.one" = "Nog ongeveer %ld\U00A0dag tot je examen";
-"today.daysShort" = "Nog %ld\U00A0dagen";
-"today.daysShort.one" = "Nog %ld\U00A0dag";
 "today.dueText" = "Nog te herhalen: %ld, ook de fouten van vandaag.";
 "today.estimateNote" = "Schatting op basis van je antwoorden, geen garantie.";
 "today.examInstead" = "Proefexamen doen";

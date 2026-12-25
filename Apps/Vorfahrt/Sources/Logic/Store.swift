@@ -392,6 +392,13 @@ final class LearningStore {
 
     func questions(topic: Topic) -> [Question] { bank.filter { $0.topic == topic } }
 
+    /// Kurze Runde zu einem Thema: erst Unsicheres, dann noch nie Gesehenes, dann der Rest.
+    func topicRound(_ topic: Topic, count: Int = FreeLimits.legQuestions) -> [Question] {
+        let all = questions(topic: topic).shuffled()
+        let order: [Stage] = [.shaky, .new, .almost, .solid]
+        return Array(order.flatMap { stage in all.filter { state($0.id).stage == stage } }.prefix(count))
+    }
+
     /// Fragen zu einem Verkehrszeichen (Nummer ohne Zusatz, z. B. "274" für "274-30").
     func questions(sign: String) -> [Question] {
         let base = SignCatalog.base(sign)

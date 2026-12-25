@@ -1,5 +1,5 @@
 # Name und Startargumente je Bildschirmfoto, gleiche Namen wie im Entwurf ("dark"/"light" schaltet das Aussehen um).
-# Beispieldaten ersetzen immer den ganzen Lernstand: -seedDemo YES = Etappe 12, 7 von 15; -seedNext YES = Etappe 13, 4 von 15;
+# Beispieldaten ersetzen immer den ganzen Lernstand: -seedDemo YES = Etappe 12, 7 von 15; -seedNext YES = Etappe 13, 4 von 15 (nicht neben -seedDemo zeigen: gleiches Datum);
 # -seedStart YES = Etappe 1, 0 von 10; -seedPlan YES = eben ausgefüllter Fragebogen; -seedEmpty YES = ganz neu.
 # -shotOpen quiz|legdone|exam|overview|result|fives (-shotID <Frage>, -shotNumber <Platz>, -shotPick YES, -shotFeedback right|missed|wrong),
 # -shotGroup <Gruppe>, -shotSign YES, -shotLimit YES = Gratis-Grenze erreicht, -shotScroll bottom = Seite ganz unten.
@@ -28,7 +28,7 @@ plan -shotStage 1 -seedPlan YES
 
 # Dunkel
 dark
-16-heute-dunkel -shotStage 2 -seedNext YES
+16-heute-dunkel -shotStage 2 -seedDemo YES
 light
 
 # Größte Schrift

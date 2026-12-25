@@ -68,10 +68,14 @@ struct VorfahrtApp: App {
     }
 }
 
-/// Nach dem Fragebogen: wie viele Fragen heute, alle Tage bis zur Prüfung, wie weit man damit kommt (mit Wahl für mehr am Tag).
+/// Nach dem Fragebogen: ein Satz, ob das Tagesziel für alle Fragen reicht, und je Tagesziel eine Straße, so lang wie der Anteil der
+/// Fragen, die man damit bis zur Prüfung kennenlernt. Antippen wählt.
 struct FirstPlanView: View {
     let onContinue: () -> Void
     @Environment(LearningStore.self) private var store
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var big: Bool { typeSize.isAccessibilitySize }
 
     /// Vorschlag der App und zwei größere Tagesziele.
     private var choices: [Int] {
@@ -81,61 +85,71 @@ struct FirstPlanView: View {
 
     private var perDay: Int { store.data.dailyGoal ?? store.suggestedTotal() }
 
+    /// Sagt nur dann „reichen für alle“, wenn der Plan das bis zur Prüfung wirklich schafft.
+    static func statement(perDay: Int, seen: Int, total: Int) -> String {
+        seen >= total ? T("plan.enough", perDay, total) : T("plan.short", perDay)
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(T("plan.kicker")).font(AppFont.small).foregroundStyle(Palette.muted).padding(.top, 24)
-                    Text(T("plan.title", store.todayQuestions().count)).font(AppFont.head(40, relativeTo: .largeTitle)).foregroundStyle(Palette.ink)
-                        .fixedSize(horizontal: false, vertical: true).padding(.top, 8)
-                        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-                        .accessibilityAddTraits(.isHeader)
-                    Text(RoadText.days(store)).font(AppFont.text(17)).foregroundStyle(Palette.muted)
-                        .fixedSize(horizontal: false, vertical: true).padding(.top, 6)
-                    DayGrid().padding(.top, 22)
-                    if !choices.isEmpty { pace.padding(.top, 26) }
-                    if let limit = store.practiceLimit {
-                        Text(T("plan.free", limit)).font(AppFont.small).foregroundStyle(Palette.muted)
-                            .fixedSize(horizontal: false, vertical: true).padding(.top, 18)
+                    ScreenTitle(text: T("plan.kicker"))
+                    Text(RoadText.days(store)).font(AppFont.text(15)).foregroundStyle(Palette.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if !choices.isEmpty {
+                        Text(Self.statement(perDay: perDay, seen: store.seenAtExam(perDay: perDay), total: store.bank.count))
+                            .font(AppFont.number(30)).tracking(-0.6).foregroundStyle(Palette.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                            .padding(.top, 24)
+                        VStack(spacing: 0) {
+                            ForEach(Array(choices.enumerated()), id: \.offset) { i, n in choice(n, isDefault: i == 0) }
+                        }
+                        .padding(.top, 16)
                     }
-                    Text(T("legal.practice")).font(AppFont.small).foregroundStyle(Palette.muted)
-                        .fixedSize(horizontal: false, vertical: true).padding(.top, 10)
+                    Text(note).font(AppFont.text(14, relativeTo: .footnote)).foregroundStyle(Palette.muted)
+                        .fixedSize(horizontal: false, vertical: true).padding(.top, 20)
                 }
-                .padding(.horizontal, 24).padding(.bottom, 28)
+                .padding(.horizontal, 24).padding(.top, 24).padding(.bottom, 28)
             }
-            LaneButton(title: T("plan.go"), action: onContinue).padding(.horizontal, 24).padding(.vertical, 12).fixedFooter()
+            LaneButton(title: T("plan.go"), action: onContinue).padding(.horizontal, 24).padding(.vertical, 10).fixedFooter()
         }
         .asphalt()
     }
 
-    private var pace: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(planLine).font(AppFont.text(18)).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
-            Text(T("plan.perDay")).font(AppFont.small).foregroundStyle(Palette.muted).padding(.top, 14)
-            HStack(spacing: 8) {
-                ForEach(Array(choices.enumerated()), id: \.offset) { i, n in
-                    let on = perDay == n
-                    Button { Haptic.tap(); store.setDailyGoal(i == 0 ? nil : n) } label: {
-                        Text(verbatim: "\(n)").font(AppFont.text(17, weight: on ? .semibold : .regular)).foregroundStyle(Palette.ink)
-                            .padding(.horizontal, 20).frame(minHeight: 44)
-                            .background(Palette.card, in: Capsule())
-                            .overlay { if on { Capsule().stroke(Palette.ink, lineWidth: 1.5) } }
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(T("plan.perDay") + " \(n)")
-                    .accessibilityAddTraits(on ? .isSelected : [])
+    private func choice(_ n: Int, isDefault: Bool) -> some View {
+        let on = perDay == n, total = store.bank.count, seen = store.seenAtExam(perDay: n)
+        // Mehr als die Gratis-Fragen geht nur mit der Vollversion; das steht gleich an der Wahl.
+        let paid = store.practiceLimit.map { n > $0 } ?? false
+        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
+        return Button { Haptic.tap(); store.setDailyGoal(isDefault ? nil : n) } label: {
+            VStack(alignment: .leading, spacing: 8) {
+                layout {
+                    Text(T("paywall.day", n)).font(AppFont.text(17, weight: on ? .semibold : .regular)).foregroundStyle(Palette.ink)
+                    if paid { Text(T("me.section.full")).font(AppFont.small).foregroundStyle(Palette.muted) }
+                    if !big { Spacer(minLength: 0) }
+                    Text(T("quiz.count", seen, total)).font(AppFont.text(15, weight: on ? .semibold : .regular))
+                        .foregroundStyle(on ? Palette.ink : Palette.muted)
                 }
+                .lineLimit(1).minimumScaleFactor(0.8)
+                CoverageLane(share: Double(seen) / Double(max(1, total)), selected: on)
             }
-            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-            .padding(.top, 6)
-            Text(T("plan.hint")).font(AppFont.small).foregroundStyle(Palette.muted)
-                .fixedSize(horizontal: false, vertical: true).padding(.top, 10)
+            .padding(.vertical, 12).contentShape(Rectangle())
         }
+        .buttonStyle(QuietPress())
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("paywall.day", n) + (paid ? ", " + T("me.section.full") : "") + ": " + T("today.count", seen, total))
+        .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
     }
 
-    /// Sagt nur dann „alle Fragen“, wenn der Plan das bis zur Prüfung wirklich schafft.
-    private var planLine: String {
-        let total = store.bank.count, seen = store.seenAtExam(perDay: perDay)
-        return seen >= total ? T("plan.all", perDay, total) : T("plan.some", perDay, seen, total)
+    /// Ein Absatz statt drei: wie gerechnet wird, was gratis ist, wessen Fragen es sind.
+    private var note: String {
+        var parts = [T("plan.own")]
+        if let limit = store.practiceLimit { parts.insert(T("plan.free", limit), at: 0) }
+        if !choices.isEmpty { parts.insert(T("plan.hint"), at: 0) }
+        if store.planningDays() == nil { parts.insert(T("plan.fourWeeks"), at: 0) }
+        return parts.joined(separator: " ")
     }
 }

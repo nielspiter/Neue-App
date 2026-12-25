@@ -34,6 +34,7 @@
 "done.round" = "Round done";
 "done.score" = "%ld of %ld\U00A0correct";
 "done.streak" = "%ld\U00A0days in a row";
+"done.streakLabel" = "days in a row";
 "exam.all" = "All %ld\U00A0practice exams";
 "exam.back" = "Back";
 "exam.basis" = "Calculated from %ld of your answers.";
@@ -58,6 +59,7 @@
 "exam.overview.sub" = "%ld\U00A0answered · %ld\U00A0open · %ld\U00A0marked";
 "exam.own" = "%ld\U00A0practice questions of our own, not official ones";
 "exam.passedShort" = "passed";
+"exam.practice" = "Practise: %@";
 "exam.question" = "Question %ld of %ld";
 "exam.quit.discard" = "Discard exam";
 "exam.quit.later" = "Continue later";
@@ -144,16 +146,15 @@
 "paywall.sample" = "Sample price, for screenshots only";
 "paywall.sub" = "Lasts until you pass, even if your exam date moves.";
 "paywall.total" = "%ld\U00A0in total";
-"plan.all" = "With %ld\U00A0questions a day, all %ld\U00A0questions come up before your exam.";
+"plan.enough" = "%ld a day is enough for all %ld\U00A0questions.";
+"plan.fourWeeks" = "Without a date we plan for 4\U00A0weeks.";
 "plan.free" = "%ld\U00A0questions a day are free. The full version lifts that limit.";
 "plan.go" = "See first stage";
-"plan.hint" = "Worked out without mistakes. Wrong answers come up again.";
+"plan.hint" = "Worked out without mistakes, repeats included.";
 "plan.kicker" = "Your plan";
 "plan.noDate" = "Without a date we plan for 4 weeks. Tap “change” to add it.";
-"plan.perDay" = "Questions a day";
-"plan.some" = "With %ld\U00A0questions a day you’ll get to know %ld of %ld\U00A0questions before your exam. Repeats count towards the daily number.";
-"plan.title" = "Today: %ld\U00A0questions.";
-"plan.title.one" = "Today: %ld\U00A0question.";
+"plan.own" = "Practice questions of our own, not official ones.";
+"plan.short" = "%ld a day is not enough for all questions.";
 "q.finish" = "Let’s go";
 "q.kind.ext" = "Class B in addition, for example to AM or A1";
 "q.kind.first" = "Class B as my first licence";
@@ -193,6 +194,7 @@
 "quiz.submitExam" = "Submit";
 "quiz.unflag" = "Remove saved question";
 "quiz.wrong" = "Not quite.";
+"quiz.wrongPick" = "That’s not right.";
 "remind.blocked" = "Not active: notifications for Etavo are turned off in iPhone Settings.";
 "remind.push.body" = "A few questions and today’s stage is done.";
 "remind.push.title" = "Your stage is waiting";
@@ -251,6 +253,7 @@
 "signs.error" = "That didn’t work. Please try again later.";
 "signs.freeLeft" = "%ld of %ld\U00A0free photos left";
 "signs.gallery.note" = "%ld\U00A0signs, drawn in simplified form. Tap for the meaning.";
+"signs.gallery.some" = "%ld of %ld\U00A0signs, drawn in simplified form. Tap for the meaning.";
 "signs.group.all" = "All";
 "signs.group.danger" = "Danger";
 "signs.group.guide" = "Information";
@@ -288,8 +291,6 @@
 "today.days.one" = "%ld\U00A0day until your exam";
 "today.daysAbout" = "About %ld\U00A0days until your exam";
 "today.daysAbout.one" = "About %ld\U00A0day until your exam";
-"today.daysShort" = "%ld\U00A0days left";
-"today.daysShort.one" = "%ld\U00A0day left";
 "today.dueText" = "Still due: %ld. Today’s mistakes count too.";
 "today.estimateNote" = "Estimate from your answers, not a guarantee.";
 "today.examInstead" = "Take a practice exam";

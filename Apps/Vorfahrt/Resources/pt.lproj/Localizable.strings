@@ -34,6 +34,7 @@
 "done.round" = "Ronda feita";
 "done.score" = "%ld de %ld\U00A0certas";
 "done.streak" = "%ld\U00A0dias seguidos";
+"done.streakLabel" = "dias seguidos";
 "exam.all" = "Todos os %ld\U00A0exames de treino";
 "exam.back" = "Voltar";
 "exam.basis" = "Calculado a partir de %ld\U00A0respostas suas.";
@@ -58,6 +59,7 @@
 "exam.overview.sub" = "%ld\U00A0respondidas · %ld\U00A0em aberto · %ld\U00A0marcadas";
 "exam.own" = "%ld\U00A0perguntas próprias, não oficiais";
 "exam.passedShort" = "aprovado";
+"exam.practice" = "Praticar: %@";
 "exam.question" = "Pergunta %ld de %ld";
 "exam.quit.discard" = "Rejeitar exame";
 "exam.quit.later" = "Continuar depois";
@@ -144,16 +146,15 @@
 "paywall.sample" = "Preço de exemplo, só para capturas";
 "paywall.sub" = "Válido até passar, mesmo que a data mude.";
 "paywall.total" = "%ld\U00A0no total";
-"plan.all" = "Com %ld\U00A0perguntas por dia, saem todas as %ld\U00A0perguntas antes do exame.";
+"plan.enough" = "%ld por dia chegam para as %ld\U00A0perguntas.";
+"plan.fourWeeks" = "Sem data contamos com 4\U00A0semanas.";
 "plan.free" = "%ld\U00A0perguntas por dia são grátis. A versão completa retira esse limite.";
 "plan.go" = "Ver a primeira etapa";
-"plan.hint" = "Calculado sem erros. As perguntas erradas voltam.";
+"plan.hint" = "Calculado sem erros, com as repetições incluídas.";
 "plan.kicker" = "O seu plano";
 "plan.noDate" = "Sem data planeamos 4 semanas. Toque em «alterar» para a adicionar.";
-"plan.perDay" = "Perguntas por dia";
-"plan.some" = "Com %ld\U00A0perguntas por dia, fica a conhecer %ld de %ld\U00A0perguntas antes do exame. As repetições contam para o número diário.";
-"plan.title" = "Hoje: %ld\U00A0perguntas.";
-"plan.title.one" = "Hoje: %ld\U00A0pergunta.";
+"plan.own" = "Perguntas próprias, não oficiais.";
+"plan.short" = "%ld por dia não chegam para todas as perguntas.";
 "q.finish" = "Vamos";
 "q.kind.ext" = "Categoria B adicional, por exemplo a AM ou A1";
 "q.kind.first" = "Categoria B como primeira carta";
@@ -193,6 +194,7 @@
 "quiz.submitExam" = "Entregar";
 "quiz.unflag" = "Remover das guardadas";
 "quiz.wrong" = "Não exatamente.";
+"quiz.wrongPick" = "Não está certo.";
 "remind.blocked" = "Inativo: as notificações da Etavo estão desligadas nas Definições.";
 "remind.push.body" = "Umas poucas perguntas e a etapa de hoje está feita.";
 "remind.push.title" = "A sua etapa está à espera";
@@ -251,6 +253,7 @@
 "signs.error" = "Não funcionou. Tente mais tarde.";
 "signs.freeLeft" = "Restam %ld de %ld\U00A0fotos grátis";
 "signs.gallery.note" = "%ld\U00A0sinais, desenhados de forma simplificada. Toque para ver o significado.";
+"signs.gallery.some" = "%ld de %ld\U00A0sinais, desenhados de forma simplificada. Toque para ver o significado.";
 "signs.group.all" = "Todos";
 "signs.group.danger" = "Perigo";
 "signs.group.guide" = "Indicação";
@@ -288,8 +291,6 @@
 "today.days.one" = "Falta %ld\U00A0dia para o exame";
 "today.daysAbout" = "Faltam cerca de %ld\U00A0dias para o exame";
 "today.daysAbout.one" = "Falta cerca de %ld\U00A0dia para o exame";
-"today.daysShort" = "Faltam %ld\U00A0dias";
-"today.daysShort.one" = "Falta %ld\U00A0dia";
 "today.dueText" = "Ainda por rever: %ld, incluindo os erros de hoje.";
 "today.estimateNote" = "Estimativa a partir das suas respostas, sem garantia.";
 "today.examInstead" = "Fazer um exame de treino";
