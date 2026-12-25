@@ -140,9 +140,6 @@
 "data.share.body" = "A file only goes where you send it when you tap “Share” yourself.";
 "q.welcome.title" = "Let your iPhone take notes";
 "q.welcome.sub" = "Fonotinta records and transcribes, only on this iPhone.";
-"q.welcome.b1" = "One tap: record and read along";
-"q.welcome.b2" = "Search later and share as a document";
-"q.welcome.b3" = "No account. Fonotinta uploads nothing";
 "q.use.title" = "What will you use Fonotinta for?";
 "q.use.health" = "Doctor’s visits";
 "q.use.school" = "School and studies";
@@ -189,9 +186,6 @@
 "folders.hoursMinutes" = "%d h %d min";
 "folders.rename" = "Rename folder";
 /* Verlässliche Aufnahme und Gesprächsband (22.12.2026) */
-"home.today" = "%d conversations today";
-"home.today.one" = "1 conversation today";
-"home.today.none" = "No conversations today yet";
 "home.rescued.one" = "One conversation recovered";
 "home.rescued" = "%d conversations recovered";
 "home.rescued.body" = "The recording didn’t end normally. Up to 10 seconds may be missing at the end.";
@@ -285,7 +279,6 @@
 "plus.b1" = "As many conversations as you like";
 "plus.b1.sub" = "instead of 3 a week, plus as many folders";
 "plus.b2" = "Share as PDF and subtitles";
-"plus.b2.sub" = "to file, send or add to a video";
 "plus.b3" = "Summary in bullet points";
 "plus.b3.sub" = "iOS 26 or later, iPhone with Apple Intelligence";
 "plus.yearly" = "Yearly";
@@ -298,7 +291,6 @@
 "plus.cta.trial" = "Try free for %d days";
 "plus.fine" = "%@. Renews automatically until you cancel. Cancel anytime with Apple.";
 "plus.fine.trial" = "%1$d days free. First charge on %2$@: %3$@. Renews automatically. Cancel with Apple up to 24 hours before it ends.";
-"plus.free" = "Without Plus, %d conversations a week stay free, any length, with search and sharing as text.";
 "plus.reminder" = "We’ll send a reminder on day %d, before the free days end.";
 "plus.reminder.ask" = "If you allow notifications, we’ll remind you on day %d, before the free days end.";
 "plus.reminder.body" = "Your free days end soon. If you do nothing, the subscription starts. You can cancel with Apple.";
@@ -326,3 +318,7 @@
 "transcript.version.older" = "Older version";
 "transcript.redo.stopped" = "Transcribing stopped because a recording started. The current transcript is unchanged.";
 "transcript.redo.other" = "Another conversation is being transcribed. Please wait until it is done.";
+
+/* Band der Gratis-Tage auf der Bezahlseite */
+"plus.line.free" = "free";
+"plus.line.reminder" = "Reminder %@";

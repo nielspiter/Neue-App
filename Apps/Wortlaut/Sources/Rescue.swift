@@ -305,10 +305,11 @@ extension Conversation {
     /// Gespräch aus einer fertigen oder geretteten Aufnahme.
     static func make(from draft: RecordingDraft, duration: Double, hasAudio: Bool = true) -> Conversation {
         let stamp = draft.startedAt.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: AppLanguageChoice.locale))
+        let segments = Marks.apply(draft.marks, to: draft.segments)
         let conversation = Conversation(
-            title: TitleSuggestion.make(from: draft.segments, date: draft.startedAt, fallback: T("conversation.untitled", stamp)),
+            title: TitleSuggestion.make(from: segments, languageCode: draft.languageCode, fallback: T("conversation.untitled", stamp)),
             createdAt: draft.startedAt, duration: duration, audioFile: hasAudio ? draft.fileName : "",
-            segments: Marks.apply(draft.marks, to: draft.segments), languageCode: draft.languageCode
+            segments: segments, languageCode: draft.languageCode
         )
         conversation.markTimes = draft.marks
         conversation.gaps = draft.gaps ?? []

@@ -140,9 +140,6 @@
 "data.share.body" = "Un fichier n’est envoyé que si vous touchez vous-même « Partager », et uniquement là où vous l’envoyez.";
 "q.welcome.title" = "Vos conversations, transcrites";
 "q.welcome.sub" = "Fonotinta enregistre et transcrit, uniquement sur cet iPhone.";
-"q.welcome.b1" = "Une touche : enregistrez et lisez en direct";
-"q.welcome.b2" = "Recherchez plus tard et partagez en document";
-"q.welcome.b3" = "Sans compte. Fonotinta ne transmet rien";
 "q.use.title" = "Pour quoi souhaitez-vous utiliser Fonotinta ?";
 "q.use.health" = "Rendez-vous médicaux";
 "q.use.school" = "École et études";
@@ -189,9 +186,6 @@
 "folders.hoursMinutes" = "%d h %d min";
 "folders.rename" = "Renommer le dossier";
 /* Verlässliche Aufnahme und Gesprächsband (22.12.2026) */
-"home.today" = "%d conversations aujourd’hui";
-"home.today.one" = "1 conversation aujourd’hui";
-"home.today.none" = "Pas encore de conversation aujourd’hui";
 "home.rescued.one" = "Une conversation récupérée";
 "home.rescued" = "%d conversations récupérées";
 "home.rescued.body" = "L’enregistrement ne s’est pas terminé normalement. Jusqu’à 10 secondes peuvent manquer à la fin.";
@@ -285,7 +279,6 @@
 "plus.b1" = "Autant de conversations que vous voulez";
 "plus.b1.sub" = "au lieu de 3 par semaine, et des dossiers à volonté";
 "plus.b2" = "Partage en PDF et sous-titres";
-"plus.b2.sub" = "à classer, envoyer ou ajouter à une vidéo";
 "plus.b3" = "Résumé en quelques points";
 "plus.b3.sub" = "dès iOS 26, iPhone avec Apple Intelligence";
 "plus.yearly" = "Annuel";
@@ -298,7 +291,6 @@
 "plus.cta.trial" = "Essayer %d jours gratuitement";
 "plus.fine" = "%@. Renouvellement automatique jusqu’à résiliation, possible à tout moment auprès d’Apple.";
 "plus.fine.trial" = "%1$d jours gratuits. Premier prélèvement le %2$@ : %3$@. Renouvellement automatique. Résiliable auprès d’Apple jusqu’à 24 heures avant la fin.";
-"plus.free" = "Sans Plus, %d conversations par semaine restent gratuites, sans limite de durée, avec recherche et partage en texte.";
 "plus.reminder" = "Nous vous enverrons un rappel le jour %d, avant la fin de l’essai.";
 "plus.reminder.ask" = "Si vous autorisez les notifications, nous vous le rappellerons le jour %d, avant la fin de l’essai.";
 "plus.reminder.body" = "Votre essai gratuit se termine bientôt. Sans action de votre part, l’abonnement commence. Vous pouvez résilier auprès d’Apple.";
@@ -326,3 +318,7 @@
 "transcript.version.older" = "Version antérieure";
 "transcript.redo.stopped" = "La transcription s’est arrêtée car un enregistrement a commencé. Le texte actuel reste inchangé.";
 "transcript.redo.other" = "Une autre conversation est en cours de transcription. Merci d’attendre la fin.";
+
+/* Band der Gratis-Tage auf der Bezahlseite */
+"plus.line.free" = "gratuit";
+"plus.line.reminder" = "Rappel le %@";

@@ -41,6 +41,7 @@ struct WelcomeView: View {
         HStack {
             Button { move(to: step - 1) } label: {
                 Image(systemName: "chevron.left").font(.body.weight(.semibold)).foregroundStyle(P.ink)
+                    .iconSize()
                     .frame(width: 44, height: 44, alignment: .leading).contentShape(Rectangle())
             }
             .opacity(step > 0 ? 1 : 0)
@@ -67,29 +68,37 @@ struct WelcomeView: View {
             title(T("q.welcome.title")).padding(.top, 20)
             Text(T("q.welcome.sub")).font(.body).foregroundStyle(P.muted).padding(.top, 10)
                 .fixedSize(horizontal: false, vertical: true)
-            // Das Gesprächsband füllt sich, wie es später bei jeder Aufnahme entsteht.
-            ConversationBand(band: Self.sample)
+            // Das Gesprächsband füllt sich, wie es später bei jeder Aufnahme entsteht, und läuft rechts aus dem Bild.
+            ConversationBand(band: ConversationBand.sample, lane: 16)
                 .mask(alignment: .leading) { GeometryReader { geo in Rectangle().frame(width: geo.size.width * filled) } }
-                .background(alignment: .bottom) {
-                    Rectangle().fill(P.line).frame(height: 2).padding(.bottom, ConversationBand.height / 2 - 1)
-                }
-                .padding(.vertical, 40)
+                .padding(.trailing, -AppRecipe.margin)
+                .padding(.top, 34)
+                .padding(.bottom, 24)
                 .onAppear {
                     if reduceMotion { filled = 1 } else { withAnimation(.easeInOut(duration: 1.8).delay(0.2)) { filled = 1 } }
                 }
-            ForEach(Array([T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")].enumerated()), id: \.offset) { index, line in
-                if index > 0 { Rectangle().fill(P.line).frame(height: 1) }
-                Text(line).font(.body).foregroundStyle(P.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.vertical, 14)
+            // Darunter, was daraus wird: der Anfang einer Abschrift statt einer Liste von Vorteilen.
+            ForEach(Array(DemoData.lines("demo.1").prefix(2).enumerated()), id: \.offset) { index, line in
+                VStack(alignment: .leading, spacing: 3) {
+                    VoiceLine(name: line.speaker ?? "", time: index == 0 ? 0 : 9)
+                    Text(line.text).font(.body).foregroundStyle(P.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.leading, 14)
+                .overlay(alignment: .leading) {
+                    RoundedRectangle(cornerRadius: 1.5, style: .continuous)
+                        .fill(ConversationBand.color(index == 0 ? .first : .me)).frame(width: 3)
+                }
+                .padding(.vertical, 9)
+                .accessibilityElement(children: .combine)
             }
+            // Ehrlich dazu: Die Namen im Beispiel kommen nicht von selbst.
+            Text(T("speaker.byHand")).font(.subheadline).foregroundStyle(P.muted)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 14)
         }
     }
-
-    static let sample = Band(
-        spans: [Band.Span(start: 0, end: 16, voice: .first), Band.Span(start: 18, end: 25, voice: .me), Band.Span(start: 26, end: 47, voice: .first),
-                Band.Span(start: 50, end: 60, voice: .me), Band.Span(start: 61, end: 84, voice: .first), Band.Span(start: 86, end: 100, voice: .me)],
-        marks: [36, 74], duration: 100)
 
     // MARK: 2 – Wofür
 
@@ -103,6 +112,7 @@ struct WelcomeView: View {
                     HStack {
                         Text(name).font(AppRecipe.Typo.gantari(20, .semibold, relativeTo: .title3)).foregroundStyle(P.ink)
                             .multilineTextAlignment(.leading)
+                            .keepsWordsWhole()
                         Spacer(minLength: 8)
                         Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(P.muted)
                     }
@@ -126,6 +136,7 @@ struct WelcomeView: View {
             Text(AppLanguageChoice.quoted(T("q.consent.phrase")))
                 .font(AppRecipe.Typo.gantari(28, .light, relativeTo: .title))
                 .foregroundStyle(P.brick)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.leading, 16)
                 .overlay(alignment: .leading) { RoundedRectangle(cornerRadius: 1.5).fill(P.brick).frame(width: 3) }

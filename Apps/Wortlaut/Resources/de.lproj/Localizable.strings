@@ -140,9 +140,6 @@
 "data.share.body" = "Nur wenn Sie selbst auf „Teilen“ tippen, geht eine Datei dorthin, wohin Sie sie schicken.";
 "q.welcome.title" = "Gespräche mitschreiben lassen";
 "q.welcome.sub" = "Fonotinta nimmt auf und schreibt mit, nur auf diesem iPhone.";
-"q.welcome.b1" = "Ein Tipp: aufnehmen und sofort mitlesen";
-"q.welcome.b2" = "Später durchsuchen und als Dokument teilen";
-"q.welcome.b3" = "Ohne Konto. Fonotinta überträgt nichts";
 "q.use.title" = "Wofür möchten Sie Fonotinta nutzen?";
 "q.use.health" = "Arzttermine";
 "q.use.school" = "Schule und Studium";
@@ -189,9 +186,6 @@
 "folders.hoursMinutes" = "%d Std. %d Min.";
 "folders.rename" = "Ordner umbenennen";
 /* Verlässliche Aufnahme und Gesprächsband (22.12.2026) */
-"home.today" = "Heute %d Gespräche";
-"home.today.one" = "Heute 1 Gespräch";
-"home.today.none" = "Heute noch kein Gespräch";
 "home.rescued.one" = "Ein Gespräch gerettet";
 "home.rescued" = "%d Gespräche gerettet";
 "home.rescued.body" = "Die Aufnahme wurde nicht normal beendet. Es können bis zu 10 Sekunden am Ende fehlen.";
@@ -285,7 +279,6 @@
 "plus.b1" = "So viele Gespräche, wie Sie möchten";
 "plus.b1.sub" = "statt 3 je Woche, dazu beliebig viele Ordner";
 "plus.b2" = "Als PDF und Untertitel teilen";
-"plus.b2.sub" = "zum Ablegen, Verschicken oder fürs Video";
 "plus.b3" = "Zusammenfassung in Stichpunkten";
 "plus.b3.sub" = "ab iOS 26 auf iPhones mit Apple Intelligence";
 "plus.yearly" = "Jährlich";
@@ -298,7 +291,6 @@
 "plus.cta.trial" = "%d Tage gratis testen";
 "plus.fine" = "%@. Verlängert sich automatisch, bis Sie kündigen. Kündigen geht jederzeit bei Apple.";
 "plus.fine.trial" = "%1$d Tage gratis. Erste Abbuchung am %2$@: %3$@. Verlängert sich automatisch. Kündbar bis 24 Stunden vor Ablauf bei Apple.";
-"plus.free" = "Ohne Plus bleiben %d Gespräche je Woche gratis, beliebig lang, mit Suche und Teilen als Text.";
 "plus.reminder" = "Wir erinnern Sie an Tag %d per Mitteilung, bevor die Gratis-Tage enden.";
 "plus.reminder.ask" = "Wenn Sie Mitteilungen erlauben, erinnern wir Sie an Tag %d, bevor die Gratis-Tage enden.";
 "plus.reminder.body" = "Ihre Gratis-Tage enden bald. Wenn Sie nichts tun, beginnt das Abo. Kündigen können Sie bei Apple.";
@@ -326,3 +318,7 @@
 "transcript.version.older" = "Ältere Fassung";
 "transcript.redo.stopped" = "Das Abschreiben wurde angehalten, weil eine Aufnahme begann. Die bisherige Abschrift bleibt.";
 "transcript.redo.other" = "Gerade wird ein anderes Gespräch abgeschrieben. Bitte warten Sie, bis es fertig ist.";
+
+/* Band der Gratis-Tage auf der Bezahlseite */
+"plus.line.free" = "gratis";
+"plus.line.reminder" = "Erinnerung %@";

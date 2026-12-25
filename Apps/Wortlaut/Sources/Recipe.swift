@@ -162,7 +162,14 @@ extension View {
 
     func paperHeading() -> some View {
         font(AppRecipe.Typo.gantari(20, .semibold, relativeTo: .title3)).foregroundStyle(AppRecipe.Palette.ink)
+            .keepsWordsWhole()
     }
+
+    /// Kleinere Überschriften wachsen nur so weit, dass lange Wörter („Eisentabletten“) in eine Zeile passen.
+    func keepsWordsWhole() -> some View { dynamicTypeSize(...DynamicTypeSize.accessibility2) }
+
+    /// Zeichen in einem festen Feld wachsen nur bis zu dessen Rand, sonst lägen sie auf dem Text daneben.
+    func iconSize() -> some View { dynamicTypeSize(...DynamicTypeSize.xxLarge) }
 
     /// Karte: helle Fläche, feiner Rand.
     func paperCard(padding: CGFloat = 14) -> some View {

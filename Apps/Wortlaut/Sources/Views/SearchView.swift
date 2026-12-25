@@ -3,8 +3,8 @@ import SwiftData
 import PhotoCore
 
 /// Suche nach Platz 1 (Variante 2 „Fundstellen mit Randzeit“, Einigung Claude + Astra 15.12.): Suchfeld oben,
-/// Überschrift „5 Stellen in 3 Gesprächen“, Treffer nach Gespräch gruppiert; links die Zeitspalte (Uhrzeit im Gespräch
-/// + Sprecher), rechts der Satz mit markierter Fundstelle an der Akzentlinie. Die ganze Zeile springt an die Stelle.
+/// Überschrift „5 Stellen in 3 Gesprächen“, Treffer nach Gespräch gruppiert; über dem Satz Sprecher und Zeit im Gespräch,
+/// die Fundstelle ist hinterlegt. Die ganze Zeile springt an die Stelle.
 struct SearchView: View {
     @Query(sort: \Conversation.createdAt, order: .reverse) private var conversations: [Conversation]
     @State private var query = ""
@@ -65,6 +65,7 @@ struct SearchView: View {
                         layout {
                             Text(group.title).font(AppRecipe.Typo.gantari(17, .semibold, relativeTo: .headline))
                                 .foregroundStyle(P.ink).lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
+                                .keepsWordsWhole()
                                 .frame(maxWidth: .infinity, alignment: .leading)
                             Text(group.day).font(.subheadline).foregroundStyle(P.muted)
                         }
@@ -154,7 +155,7 @@ struct SearchView: View {
                 HStack(spacing: 8) {
                     ForEach(recent, id: \.self) { term in
                         Button { query = term } label: {
-                            Label(term, systemImage: "clock")
+                            Text(term)
                                 .font(.subheadline.weight(.medium))
                                 .foregroundStyle(P.ink)
                                 .lineLimit(1)
@@ -286,40 +287,27 @@ struct SearchTarget: Hashable {
     let time: Double
 }
 
-/// Eine Fundstelle: links die Zeit im Gespräch, rechts Sprecher und Satz mit markierter Stelle.
+/// Eine Fundstelle: Sprecher und Zeit im Gespräch, darunter der Satz mit markierter Stelle.
 /// Die ganze Zeile ist der Knopf und springt an die Stelle.
 struct HitRow: View {
     let hit: TranscriptSearch.Hit
     let query: String
     let speaker: String?
     let action: () -> Void
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     private typealias P = AppRecipe.Palette
 
     var body: some View {
         Button(action: action) {
-            let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(alignment: .top, spacing: 0))
-            layout {
-                // Dieselbe Schreibweise wie in der Abschrift („07:36“).
-                Text(TranscriptView.columnTime(hit.time))
-                    .font(.subheadline).monospacedDigit()
-                    .foregroundStyle(P.muted)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                    .padding(.top, 2)
-                    .frame(width: typeSize.isAccessibilitySize ? nil : 58, alignment: .leading)
-                VStack(alignment: .leading, spacing: 2) {
-                    if let speaker, !speaker.isEmpty {
-                        Text(speaker).font(.system(.footnote, weight: .semibold)).foregroundStyle(P.ink).lineLimit(1)
-                    }
-                    Text(highlighted)
-                        .font(.body)
-                        .foregroundStyle(P.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
+            VStack(alignment: .leading, spacing: 3) {
+                // Dieselbe Kopfzeile wie in der Abschrift: Name, dann die Zeit im Gespräch.
+                VoiceLine(name: speaker ?? "", time: hit.time)
+                Text(highlighted)
+                    .font(.body)
+                    .foregroundStyle(P.ink)
+                    .fixedSize(horizontal: false, vertical: true)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.vertical, 9)
             .contentShape(Rectangle())
         }

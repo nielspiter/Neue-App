@@ -4,7 +4,7 @@ import Speech
 import StoreKit
 import PhotoCore
 
-/// Ich: große Überschrift, Datenblatt („Übertragen: nichts“, Ort, Speicher, Konto), darunter eine gruppierte Liste mit Sprache, Erkennung, Teilen, Einwilligungs-Hinweis, Abo und Rechtlichem.
+/// Ich: große Überschrift, Datenblatt („Übertragen: nichts“, Ort, Speicher, Konto), darunter eine flache Liste mit Sprache, Erkennung, Teilen, Einwilligungs-Hinweis, Abo und Rechtlichem.
 /// Eigene Seite statt `CoreSettingsView`, weil deren Datenschutz-Block von Fotos und einem KI-Dienst spricht
 /// (Wunsch an den Kern in APP.md).
 struct ProfileView: View {
@@ -32,15 +32,13 @@ struct ProfileView: View {
             List {
                 Section {
                     Text(T("me.title")).paperTitle()
-                        .padding(.leading, 1)
-                        .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 10, trailing: 0))
+                        .plainRow(top: 12, bottom: 12)
                     Button { showDataSheet = true } label: { dataSheetCard }
                         .buttonStyle(.plain)
-                        .listRowInsets(EdgeInsets())
+                        .plainRow()
                 }
-                .listRowSeparator(.hidden)
-                .listRowBackground(P.paper)
 
+                groupGap
                 Section {
                     Picker(selection: $appLanguage) {
                         Text(T("me.appLanguage.system")).tag("")
@@ -87,11 +85,10 @@ struct ProfileView: View {
                         }
                     }
                     .tint(P.brick)
-                } footer: {
-                    Text(T("me.consent.footer"))
                 }
-                .listRowBackground(P.card)
+                .flatRows()
                 .onChange(of: options) { _, value in value.save() }
+                smallPrint(T("me.consent.footer"))
 
                 Section {
                     if core.purchases.hasAccess {
@@ -127,16 +124,16 @@ struct ProfileView: View {
                         }
                     }
                 }
-                .listRowBackground(P.card)
+                .flatRows()
 
+                groupGap
                 Section {
                     Button(T("me.privacy")) { openURL(core.config.legal.privacy) }
                     Button(T("me.terms")) { openURL(core.config.legal.terms) }
                     if let support = core.config.legal.support { Button(T("me.support")) { openURL(support) } }
-                } footer: {
-                    Text(T("me.footer", Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0"))
                 }
-                .listRowBackground(P.card)
+                .flatRows()
+                smallPrint(T("me.footer", Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0"))
 
                 // Gefährliche Aktion räumlich abgesetzt (Astra R3), mit Rückfrage.
                 Section {
@@ -146,7 +143,7 @@ struct ProfileView: View {
                     .accessibilityIdentifier("me.delete")
                     .id("end")
                 }
-                .listRowBackground(P.card)
+                .flatRows()
             }
             // Nur für Bildschirmfotos: `-shotEnd YES` zeigt das Ende der Seite, `-shotSheet deleteAll` die Rückfrage.
             .task {
@@ -157,9 +154,8 @@ struct ProfileView: View {
                 if defaults.string(forKey: "shotSheet") == "deleteAll" { confirmDelete = true }
             }
             }
-            .listStyle(.insetGrouped)
-            .contentMargins(.horizontal, AppRecipe.margin, for: .scrollContent)
-            .contentMargins(.top, 12, for: .scrollContent)
+            .listStyle(.plain)
+            .environment(\.defaultMinListRowHeight, 1)
             .scrollContentBackground(.hidden)
             .background(P.paper)
             .coversStatusBar()
@@ -179,13 +175,23 @@ struct ProfileView: View {
         }
     }
 
-    /// Datenblatt: oben der wichtigste Satz, darunter vier kurze Zeilen.
+    /// Abstand statt Kästen: Die Gruppen der Seite trennt nur Luft.
+    private var groupGap: some View { Color.clear.frame(height: 26).accessibilityHidden(true).plainRow() }
+
+    private func smallPrint(_ text: String) -> some View {
+        Text(text).font(.footnote).foregroundStyle(P.muted)
+            .fixedSize(horizontal: false, vertical: true)
+            .plainRow(top: 10, bottom: 26)
+    }
+
+    /// Datenblatt: groß der wichtigste Satz, darunter kurze Zeilen.
     private var dataSheetCard: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(T("me.trust.title"))
-                    .font(AppRecipe.Typo.gantari(20, .semibold, relativeTo: .title3))
+                    .font(AppRecipe.Typo.gantari(24, .semibold, relativeTo: .title2))
                     .foregroundStyle(P.ink)
+                    .keepsWordsWhole()
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 8)
                 Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(P.muted)
@@ -199,8 +205,8 @@ struct ProfileView: View {
             }
             .font(.subheadline)
         }
-        .paperCard(padding: 18)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
     }

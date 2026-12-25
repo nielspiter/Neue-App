@@ -111,6 +111,10 @@ final class Conversation {
     func replaceTranscript(with new: TranscriptVersion) {
         let old = version
         var kept = previousVersions.filter { !$0.hasSameText(as: new) }
+        // Ein selbst vergebener Titel bleibt; ein vorgeschlagener folgt dem neuen Text.
+        if title == TitleSuggestion.make(from: old.segments, languageCode: old.languageCode, fallback: "") {
+            title = TitleSuggestion.make(from: new.segments, languageCode: new.languageCode, fallback: title)
+        }
         segments = new.segments
         gaps = new.gaps
         languageCode = new.languageCode

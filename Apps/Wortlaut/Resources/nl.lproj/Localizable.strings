@@ -140,9 +140,6 @@
 "data.share.body" = "Alleen als u zelf op “Delen” tikt, gaat er een bestand naar de plek waar u het naartoe stuurt.";
 "q.welcome.title" = "Gesprekken laten uitschrijven";
 "q.welcome.sub" = "Fonotinta neemt op en schrijft mee, alleen op deze iPhone.";
-"q.welcome.b1" = "Eén tik: opnemen en meteen meelezen";
-"q.welcome.b2" = "Later doorzoeken en als document delen";
-"q.welcome.b3" = "Zonder account. Fonotinta verstuurt niets";
 "q.use.title" = "Waarvoor wilt u Fonotinta gebruiken?";
 "q.use.health" = "Doktersafspraken";
 "q.use.school" = "School en studie";
@@ -189,9 +186,6 @@
 "folders.hoursMinutes" = "%d uur %d min";
 "folders.rename" = "Naam van map wijzigen";
 /* Verlässliche Aufnahme und Gesprächsband (22.12.2026) */
-"home.today" = "Vandaag %d gesprekken";
-"home.today.one" = "Vandaag 1 gesprek";
-"home.today.none" = "Vandaag nog geen gesprek";
 "home.rescued.one" = "Eén gesprek gered";
 "home.rescued" = "%d gesprekken gered";
 "home.rescued.body" = "De opname is niet normaal beëindigd. Aan het eind kunnen tot 10 seconden ontbreken.";
@@ -285,7 +279,6 @@
 "plus.b1" = "Zoveel gesprekken als u wilt";
 "plus.b1.sub" = "in plaats van 3 per week, en onbeperkt mappen";
 "plus.b2" = "Delen als pdf en ondertitels";
-"plus.b2.sub" = "om te bewaren, te versturen of bij een video";
 "plus.b3" = "Samenvatting in punten";
 "plus.b3.sub" = "vanaf iOS 26, iPhone met Apple Intelligence";
 "plus.yearly" = "Jaarlijks";
@@ -298,7 +291,6 @@
 "plus.cta.trial" = "%d dagen gratis proberen";
 "plus.fine" = "%@. Wordt automatisch verlengd tot u opzegt. Opzeggen kan altijd bij Apple.";
 "plus.fine.trial" = "%1$d dagen gratis. Eerste afschrijving op %2$@: %3$@. Wordt automatisch verlengd. Opzegbaar bij Apple tot 24 uur voor het einde.";
-"plus.free" = "Zonder Plus blijven %d gesprekken per week gratis, onbeperkt lang, met zoeken en delen als tekst.";
 "plus.reminder" = "We herinneren u op dag %d, voordat de gratis dagen aflopen.";
 "plus.reminder.ask" = "Als u meldingen toestaat, herinneren we u op dag %d, voordat de gratis dagen aflopen.";
 "plus.reminder.body" = "Uw gratis dagen lopen bijna af. Als u niets doet, begint het abonnement. Opzeggen kan bij Apple.";
@@ -326,3 +318,7 @@
 "transcript.version.older" = "Oudere versie";
 "transcript.redo.stopped" = "Het uitschrijven is gestopt omdat er een opname begon. De huidige tekst blijft staan.";
 "transcript.redo.other" = "Er wordt net een ander gesprek uitgeschreven. Wacht tot het klaar is.";
+
+/* Band der Gratis-Tage auf der Bezahlseite */
+"plus.line.free" = "gratis";
+"plus.line.reminder" = "Herinnering %@";

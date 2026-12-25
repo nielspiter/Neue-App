@@ -41,7 +41,14 @@ gross-suche -shotStage 2 -seedDemo YES -startTab search -shotSearch Freitag -UIP
 gross-ich -shotStage 2 -seedDemo YES -startTab me -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-start -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
+gross-start-groesste -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-abschrift-groesste -shotStage 2 -seedDemo YES -openFirst YES -demoFresh YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-einstieg -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+3-start-polnisch -shotStage 2 -seedDemo YES -wortlaut.appLanguage pl -wortlaut.language pl-PL
+4-abschrift-polnisch -shotStage 2 -seedDemo YES -openFirst YES -wortlaut.appLanguage pl -wortlaut.language pl-PL
 dark
+1-einstieg-dunkel -shotStage 0
+9-ich-dunkel -shotStage 2 -seedDemo YES -startTab me
 9-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
 9-luecken-dunkel -shotStage 2 -seedDemo YES -openFirst YES -demoGap YES
 9-start-dunkel -shotStage 2 -seedDemo YES -startTab home

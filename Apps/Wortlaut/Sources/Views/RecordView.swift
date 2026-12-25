@@ -110,6 +110,7 @@ struct RecordView: View {
                 Image(systemName: "ellipsis")
                     .font(.body.weight(.semibold))
                     .foregroundStyle(P.ink)
+                    .iconSize()
                     .frame(width: 36, height: 44)
                     .contentShape(Rectangle())
             }

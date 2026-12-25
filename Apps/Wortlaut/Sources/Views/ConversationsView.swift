@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Startseite: große Überschrift, „Heute 2 Gespräche“, darunter die Gespräche nach Tagen mit ihrem Gesprächsband.
+/// Startseite: große Überschrift, darunter die Gespräche nach Tagen mit ihrem Gesprächsband, das neueste am größten.
 /// Alles steht an einer linken Kante (20 pt). Aufgenommen wird nur über den großen Knopf in der Menüleiste.
 struct ConversationsView: View {
     @Binding var path: [Conversation]
@@ -47,7 +47,7 @@ struct ConversationsView: View {
                         .plainRow(top: 20, bottom: 2)
                     ForEach(group.items) { conversation in
                         Button { path.append(conversation) } label: {
-                            ConversationRow(conversation: conversation, longest: longest)
+                            ConversationRow(conversation: conversation, longest: longest, isNewest: conversation.id == conversations.first?.id)
                         }
                         .buttonStyle(.plain)
                         .plainRow()
@@ -79,22 +79,10 @@ struct ConversationsView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(T("home.title")).paperTitle()
-            if !conversations.isEmpty {
-                Text(todayText).font(.body).foregroundStyle(P.ink)
-            }
             Label(T("badge.onDevice"), systemImage: "lock")
                 .font(.subheadline)
                 .foregroundStyle(P.muted)
                 .labelStyle(TintedIconLabel())
-        }
-    }
-
-    private var todayText: String {
-        let count = conversations.filter { Calendar.current.isDate($0.createdAt, inSameDayAs: now) }.count
-        switch count {
-        case 0: return T("home.today.none")
-        case 1: return T("home.today.one")
-        default: return T("home.today", count)
         }
     }
 
@@ -123,6 +111,7 @@ struct ConversationsView: View {
     private func closeButton(_ action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: "xmark").font(.footnote.weight(.semibold)).foregroundStyle(P.muted)
+                .iconSize()
                 .frame(width: 44, height: 44, alignment: .topTrailing).contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -176,9 +165,8 @@ struct ConversationsView: View {
     /// Leerer Start: ein leeres Band und der Hinweis auf den Aufnahmeknopf.
     private var emptyState: some View {
         VStack(alignment: .leading, spacing: 14) {
-            ConversationBand(band: Band(spans: [Band.Span(start: 0, end: 22, voice: .first), Band.Span(start: 24, end: 33, voice: .me),
-                                                Band.Span(start: 34, end: 60, voice: .first), Band.Span(start: 63, end: 78, voice: .me)],
-                                        marks: [40], duration: 100))
+            ConversationBand(band: ConversationBand.sample, lane: 14)
+                .padding(.trailing, -AppRecipe.margin)
             Text(T("home.empty.title")).paperHeading()
             Text(T("home.empty.body")).font(.body).foregroundStyle(P.muted)
                 .fixedSize(horizontal: false, vertical: true)

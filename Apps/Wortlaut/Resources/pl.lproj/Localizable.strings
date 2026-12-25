@@ -140,9 +140,6 @@
 "data.share.body" = "Plik trafia tam, dokąd go wyślesz, tylko wtedy, gdy sam dotkniesz „Udostępnij”.";
 "q.welcome.title" = "Rozmowy zapisane automatycznie";
 "q.welcome.sub" = "Fonotinta nagrywa i zapisuje tekst, tylko na tym iPhonie.";
-"q.welcome.b1" = "Jedno dotknięcie: nagrywaj i od razu czytaj";
-"q.welcome.b2" = "Później przeszukuj i udostępniaj jako dokument";
-"q.welcome.b3" = "Bez konta. Fonotinta niczego nie przesyła";
 "q.use.title" = "Do czego chcesz używać Fonotinta?";
 "q.use.health" = "Wizyty u lekarza";
 "q.use.school" = "Szkoła i studia";
@@ -189,9 +186,6 @@
 "folders.hoursMinutes" = "%d godz. %d min";
 "folders.rename" = "Zmień nazwę folderu";
 /* Verlässliche Aufnahme und Gesprächsband (22.12.2026) */
-"home.today" = "Rozmowy dzisiaj: %d";
-"home.today.one" = "1 rozmowa dzisiaj";
-"home.today.none" = "Dzisiaj jeszcze bez rozmów";
 "home.rescued.one" = "Odzyskano rozmowę";
 "home.rescued" = "Odzyskane rozmowy: %d";
 "home.rescued.body" = "Nagranie nie zakończyło się prawidłowo. Na końcu może brakować do 10 sekund.";
@@ -285,7 +279,6 @@
 "plus.b1" = "Tyle rozmów, ile potrzebujesz";
 "plus.b1.sub" = "zamiast 3 tygodniowo, do tego dowolna liczba folderów";
 "plus.b2" = "Udostępnianie jako PDF i napisy";
-"plus.b2.sub" = "do archiwum, wysłania lub do filmu";
 "plus.b3" = "Podsumowanie w punktach";
 "plus.b3.sub" = "od iOS 26, iPhone z Apple Intelligence";
 "plus.yearly" = "Rocznie";
@@ -298,7 +291,6 @@
 "plus.cta.trial" = "Wypróbuj %d dni za darmo";
 "plus.fine" = "%@. Odnawia się automatycznie, dopóki nie zrezygnujesz. Zrezygnować można w każdej chwili w Apple.";
 "plus.fine.trial" = "%1$d dni za darmo. Pierwsze obciążenie %2$@: %3$@. Odnawia się automatycznie. Zrezygnować można w Apple do 24 godzin przed końcem.";
-"plus.free" = "Bez Plus nadal masz %d darmowe rozmowy tygodniowo, dowolnej długości, z wyszukiwaniem i udostępnianiem tekstu.";
 "plus.reminder" = "Przypomnimy w dniu %d, zanim skończą się darmowe dni.";
 "plus.reminder.ask" = "Jeśli zezwolisz na powiadomienia, przypomnimy w dniu %d, zanim skończą się darmowe dni.";
 "plus.reminder.body" = "Darmowe dni wkrótce się skończą. Jeśli nic nie zrobisz, zacznie się subskrypcja. Możesz zrezygnować w Apple.";
@@ -326,3 +318,7 @@
 "transcript.version.older" = "Starsza wersja";
 "transcript.redo.stopped" = "Przepisywanie zatrzymano, bo zaczęło się nagranie. Obecny tekst zostaje bez zmian.";
 "transcript.redo.other" = "Trwa przepisywanie innej rozmowy. Poczekaj, aż się skończy.";
+
+/* Band der Gratis-Tage auf der Bezahlseite */
+"plus.line.free" = "za darmo";
+"plus.line.reminder" = "Przypomnienie %@";

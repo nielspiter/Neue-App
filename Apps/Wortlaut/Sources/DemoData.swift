@@ -42,7 +42,7 @@ enum DemoData {
             if key == "demo.1" { conversation.summary = T("demo.1.summary") }
             if number == 0, defaults.bool(forKey: "demoFresh") {
                 conversation.segments = conversation.segments.map { var plain = $0; plain.speaker = nil; return plain }
-                conversation.title = TitleSuggestion.make(from: conversation.segments, date: conversation.createdAt, fallback: title)
+                conversation.title = TitleSuggestion.make(from: conversation.segments, languageCode: conversation.languageCode, fallback: title)
                 conversation.folder = nil
                 conversation.summary = nil
             }
@@ -52,6 +52,14 @@ enum DemoData {
         }
         try? context.save()
         return newest
+    }
+
+    /// Die geschriebenen Sätze eines Beispiels: Name und Text.
+    static func lines(_ key: String) -> [(speaker: String?, text: String)] {
+        T(key + ".lines").split(separator: "|").map { line in
+            let parts = line.split(separator: "#", maxSplits: 1).map(String.init)
+            return (speaker: parts.count == 2 ? parts[0] : nil, text: parts.last ?? "")
+        }
     }
 
     /// Ein Anruf nach dem zweiten Satz und eine Stelle, an der die Erkennung ausgesetzt hat.
@@ -76,10 +84,7 @@ enum DemoData {
         var result: [Segment] = []
         var speakers: [String] = []
         var time = 0.0
-        for line in T(key + ".lines").split(separator: "|").map(String.init) {
-            let parts = line.split(separator: "#", maxSplits: 1).map(String.init)
-            let speaker = parts.count == 2 ? parts[0] : nil
-            let text = parts.last ?? ""
+        for (speaker, text) in lines(key) {
             if let speaker, !speakers.contains(speaker) { speakers.append(speaker) }
             let length = Double(text.count) / 13
             result.append(Segment(start: time, end: time + length, text: text, speaker: speaker,

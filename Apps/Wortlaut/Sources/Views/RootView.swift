@@ -113,10 +113,27 @@ struct RootView: View {
             // Ton und Text liegen weiter im Absturzschutz; beim nächsten Start wird das Gespräch daraus angelegt.
             saveFailed = true
         }
+        improveTitle(of: conversation)
         core.notePositiveMoment()
         tab = "home"
         homePath = [conversation]
         offerOnce()
+    }
+
+    /// Kann das iPhone selbst zusammenfassen, liest dasselbe Modell das Gespräch und findet einen besseren Titel.
+    /// Nur, solange niemand den vorgeschlagenen geändert und das Gespräch nicht gelöscht hat.
+    private func improveTitle(of conversation: Conversation) {
+        guard OnDeviceSummary.isAvailable, let id = conversation.recordingID else { return }
+        let suggested = conversation.title
+        let paragraphs = conversation.segments.map(\.text)
+        let language = conversation.languageCode
+        let mark = Removal.log.count
+        Task { @MainActor in
+            guard let better = await OnDeviceTitle.write(paragraphs, languageCode: language),
+                  !Removal.wasDeleted(id, since: mark), conversation.title == suggested else { return }
+            conversation.title = better
+            try? context.save()
+        }
     }
 
     /// Gespräche, die durch Absturz oder leeren Akku nicht gespeichert wurden, einmal je Start der App retten.

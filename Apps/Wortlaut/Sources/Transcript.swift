@@ -195,12 +195,3 @@ extension Allowance {
         logged + conversations.filter { date in !logged.contains { abs($0.timeIntervalSince(date)) < 1 } }
     }
 }
-
-/// Vorschlag für einen Titel aus den ersten Wörtern, sonst Datum.
-enum TitleSuggestion {
-    static func make(from segments: [Segment], date: Date, fallback: String) -> String {
-        let words = segments.first?.text.split(separator: " ").prefix(5).joined(separator: " ") ?? ""
-        let cleaned = words.trimmingCharacters(in: CharacterSet.punctuationCharacters.union(.whitespaces))
-        return cleaned.count >= 8 ? cleaned : fallback
-    }
-}

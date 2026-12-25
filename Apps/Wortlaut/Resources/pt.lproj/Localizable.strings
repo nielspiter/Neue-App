@@ -140,9 +140,6 @@
 "data.share.body" = "Só quando toca em “Partilhar” é que um ficheiro vai para onde o envia.";
 "q.welcome.title" = "Conversas transcritas automaticamente";
 "q.welcome.sub" = "O Fonotinta grava e transcreve, apenas neste iPhone.";
-"q.welcome.b1" = "Um toque: gravar e ler em tempo real";
-"q.welcome.b2" = "Pesquisar mais tarde e partilhar como documento";
-"q.welcome.b3" = "Sem conta. O Fonotinta não transmite nada";
 "q.use.title" = "Para que pretende usar o Fonotinta?";
 "q.use.health" = "Consultas médicas";
 "q.use.school" = "Escola e universidade";
@@ -189,9 +186,6 @@
 "folders.hoursMinutes" = "%d h %d min";
 "folders.rename" = "Mudar o nome da pasta";
 /* Verlässliche Aufnahme und Gesprächsband (22.12.2026) */
-"home.today" = "%d conversas hoje";
-"home.today.one" = "1 conversa hoje";
-"home.today.none" = "Hoje ainda sem conversas";
 "home.rescued.one" = "Uma conversa recuperada";
 "home.rescued" = "%d conversas recuperadas";
 "home.rescued.body" = "A gravação não terminou normalmente. Podem faltar até 10 segundos no fim.";
@@ -285,7 +279,6 @@
 "plus.b1" = "Todas as conversas que quiser";
 "plus.b1.sub" = "em vez de 3 por semana, e pastas ilimitadas";
 "plus.b2" = "Partilhar em PDF e legendas";
-"plus.b2.sub" = "para arquivar, enviar ou juntar a um vídeo";
 "plus.b3" = "Resumo por pontos";
 "plus.b3.sub" = "a partir do iOS 26, iPhone com Apple Intelligence";
 "plus.yearly" = "Anual";
@@ -298,7 +291,6 @@
 "plus.cta.trial" = "Experimentar %d dias grátis";
 "plus.fine" = "%@. Renova-se automaticamente até cancelar, a qualquer momento na Apple.";
 "plus.fine.trial" = "%1$d dias grátis. Primeira cobrança a %2$@: %3$@. Renova-se automaticamente. Pode cancelar na Apple até 24 horas antes do fim.";
-"plus.free" = "Sem o Plus, %d conversas por semana continuam grátis, de qualquer duração, com pesquisa e partilha em texto.";
 "plus.reminder" = "Enviamos um lembrete no dia %d, antes de os dias grátis terminarem.";
 "plus.reminder.ask" = "Se permitir notificações, enviamos um lembrete no dia %d, antes de os dias grátis terminarem.";
 "plus.reminder.body" = "Os seus dias grátis estão a terminar. Se não fizer nada, a subscrição começa. Pode cancelar na Apple.";
@@ -326,3 +318,7 @@
 "transcript.version.older" = "Versão anterior";
 "transcript.redo.stopped" = "A transcrição parou porque começou uma gravação. O texto atual mantém-se.";
 "transcript.redo.other" = "Está a ser transcrita outra conversa. Aguarde até terminar.";
+
+/* Band der Gratis-Tage auf der Bezahlseite */
+"plus.line.free" = "grátis";
+"plus.line.reminder" = "Lembrete a %@";

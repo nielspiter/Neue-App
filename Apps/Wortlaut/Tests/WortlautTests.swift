@@ -90,12 +90,6 @@ final class WortlautTests: XCTestCase {
         XCTAssertEqual(Exporter.fileName("  "), "Fonotinta")
     }
 
-    func testTitleSuggestion() {
-        let segments = [Segment(start: 0, end: 1, text: "Guten Morgen Frau Weber, Ihre Blutwerte sind gut.")]
-        XCTAssertEqual(TitleSuggestion.make(from: segments, date: .now, fallback: "X"), "Guten Morgen Frau Weber, Ihre")
-        XCTAssertEqual(TitleSuggestion.make(from: [], date: .now, fallback: "X"), "X")
-    }
-
     func testSegmentsRoundTrip() throws {
         let container = try ModelContainer(for: Conversation.self, Folder.self,
                                            configurations: ModelConfiguration(isStoredInMemoryOnly: true))

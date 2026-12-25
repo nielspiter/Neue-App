@@ -158,30 +158,23 @@ struct FoldersView: View {
 
 enum FolderFilter: Hashable { case none }
 
-/// Zeile eines Ordners: Name, rechts die Gesamtdauer, darunter das Gesprächsband aller Gespräche in voller Breite.
+/// Zeile eines Ordners: Name, Anzahl und Gesamtdauer, darunter das Gesprächsband aller Gespräche in voller Breite.
 struct FolderRow: View {
     let folder: Folder
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     private typealias P = AppRecipe.Palette
 
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
-            let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
-            layout {
-                Text(folder.name)
-                    .font(AppRecipe.Typo.gantari(20, .semibold, relativeTo: .title3))
-                    .foregroundStyle(P.ink)
-                    .lineLimit(typeSize.isAccessibilitySize ? 4 : 2)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                Text(FolderRow.durationText(folder.totalDuration))
-                    .font(.body).monospacedDigit()
-                    .foregroundStyle(P.ink)
-                    .lineLimit(1)
-                    .fixedSize()
-            }
-            Text(countText).font(.subheadline).foregroundStyle(P.muted).lineLimit(1)
-            ConversationBand(band: band)
+            Text(folder.name)
+                .font(AppRecipe.Typo.gantari(20, .semibold, relativeTo: .title3))
+                .foregroundStyle(P.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .keepsWordsWhole()
+            Text(folder.conversations.isEmpty ? countText : countText + " · " + FolderRow.durationText(folder.totalDuration))
+                .font(.subheadline).monospacedDigit().foregroundStyle(P.muted)
+                .fixedSize(horizontal: false, vertical: true)
+            ConversationBand(band: band).padding(.top, 3)
         }
         .padding(.vertical, 14)
         .contentShape(Rectangle())
@@ -219,7 +212,7 @@ struct ConversationList: View {
         let longest = items.map(\.duration).max() ?? 1
         List(items) { conversation in
             // Der Pfeil des Systems würde das Band schmaler machen als auf der Startseite; die Zeile selbst ist der Knopf.
-            ConversationRow(conversation: conversation, longest: longest)
+            ConversationRow(conversation: conversation, longest: longest, showsDay: true)
                 .background { NavigationLink(value: conversation) { EmptyView() }.opacity(0) }
                 .plainRow()
         }
