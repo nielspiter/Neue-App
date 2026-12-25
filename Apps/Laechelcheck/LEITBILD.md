@@ -9,7 +9,8 @@ darunter kommen Farbleiste, Licht und Tipps.
 
 **Eine Reihenfolge.** Überall steht das frühere Foto oben (oder links), das neue darunter (oder rechts), jedes mit Datum.
 Ein Foto, das noch fehlt, hat schon seinen Platz: leeres Blatt mit Datum, rechts daneben, was zu tun ist (`SheetStrip`:
-Plan, leerer Verlauf, Heute mit einem Foto).
+Plan, leerer Verlauf, Heute mit einem Foto, „Ich“). Auf der Ziel-Seite steht auf jedem Blatt, was darauf kommt. Im Tagebuch
+liegen die Punkte zwischen dem letzten Foto und dem von heute.
 
 ## Farben
 | Rolle | hell | dunkel |
@@ -25,7 +26,7 @@ Die Farben der Getränke im Tagebuch stehen in `Sources/Look.swift` und kommen s
 
 ## Schrift und Maße
 Systemschrift. Titel 36 halbfett, Zwischentitel 20 halbfett, Text 17, klein 15 und 13. Rand 20. Knopf 54 hoch als Pille.
-Fotostreifen randlos, ohne Ecken, ohne Abstand; die Mundbreite ist in jedem Streifen die halbe Breite. Höhen: Heute 182,
+Fotostreifen randlos, ohne Ecken, ohne Abstand; der Mund füllt in jedem Streifen gut die halbe Breite (0,56). Höhen: Heute 182,
 Ergebnis zweimal 150, Verlauf 96, Bezahlseite 104.
 
 ## Verbote

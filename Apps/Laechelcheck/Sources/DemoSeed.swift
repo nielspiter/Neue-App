@@ -13,6 +13,10 @@ enum ScreenshotSupport {
         UserDefaults.standard.bool(forKey: "shotSkipWelcome") || UserDefaults.standard.integer(forKey: "shotQuestion") > 0
     }
 
+    /// `-shotQuestion` springt in den Fragebogen, `-shotSkipWelcome` allein zeigt die Ziel-Seite.
+    nonisolated static var skipsGoal: Bool { UserDefaults.standard.integer(forKey: "shotQuestion") > 0 }
+    nonisolated static var showsGoal: Bool { UserDefaults.standard.bool(forKey: "shotSkipWelcome") }
+
     private static var isSeeded = false
 
     nonisolated static func seedAnswersIfRequested() {

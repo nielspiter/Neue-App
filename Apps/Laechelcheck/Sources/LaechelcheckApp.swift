@@ -25,26 +25,43 @@ struct LaechelcheckApp: App {
     }
 }
 
-/// Beim ersten Start die Begrüßung mit den zwei Beispielfotos, danach Fragebogen, Plan und App.
+/// Beim ersten Start die Begrüßung mit den zwei Beispielfotos, danach die eigene Ziel-Seite, Fragebogen, Plan und App.
 struct EntryView: View {
     static let welcomeKey = "laechelcheck.welcomeSeen"
+    /// Schlüssel des Kerns: Bei dieser Frage beginnt der Fragebogen.
+    static let questionKey = "core.onboarding.index"
     /// Schlüssel des Kerns: 0 = Fragebogen, 1 = Plan, 2 = App.
     @AppStorage("core.stage") private var stage = 0
     @AppStorage(EntryView.welcomeKey) private var isWelcomeSeen = false
+    @State private var isGoalKnown = ScreenshotSupport.showsGoal ? false : OnboardingStore.load()["goal"] != nil
 
     var body: some View {
         Group {
             if stage == 0 && !isWelcomeSeen && !ScreenshotSupport.skipsWelcome {
                 WelcomeView { withAnimation(.easeInOut) { isWelcomeSeen = true } }
                     .transition(.opacity)
+            } else if stage == 0 && !isGoalKnown && !ScreenshotSupport.skipsGoal {
+                GoalView(onChoose: choose).transition(.opacity)
             } else {
                 root.transition(.opacity)
             }
         }
         // „Begrüßung noch einmal zeigen“, „Fragebogen neu“ und „Alles löschen“ beginnen wieder ganz vorn.
         .onChange(of: stage) { old, new in
-            if new == 0, old != 0 { isWelcomeSeen = false }
+            if new == 0, old != 0 {
+                isWelcomeSeen = false
+                isGoalKnown = false
+            }
         }
+    }
+
+    /// Die Ziel-Frage bleibt im Fragebogen (über „Zurück“ erreichbar), der beginnt aber gleich bei der zweiten.
+    private func choose(_ goal: String) {
+        var answers = OnboardingStore.load()
+        answers["goal"] = goal
+        OnboardingStore.save(answers)
+        UserDefaults.standard.set(1, forKey: Self.questionKey)
+        withAnimation(.easeInOut) { isGoalKnown = true }
     }
 
     private var root: some View {

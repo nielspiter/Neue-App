@@ -26,13 +26,13 @@
 "kt.consent.local.title" = "History, diary and dates stay with you";
 "kt.consent.local.detail" = "History, photos, diary and dates stay on this iPhone only. There is no account.";
 "kt.consent.agree" = "Got it, open camera";
-"kt.capture.private" = "The photo goes to the AI service only for the estimate; the service may keep requests briefly. We don't store it.";
+"kt.capture.private" = "The photo goes to the AI service only for the estimate. We don't store it or use it for training; the service may keep requests briefly. History and diary stay on your iPhone.";
 "kt.quality.dark.tip" = "Too dark to judge tooth colour. Stand by a window and let daylight fall on your face.";
 "kt.rejection.title" = "No teeth visible here";
 "reject.tip" = "Smile broadly until your upper front teeth are fully visible and hold the iPhone at mouth height.";
 "q.finish" = "See my plan";
 "q.goal.title" = "What would you like to achieve?";
-"q.goal.sub" = "This decides how often we remind you to take a comparison photo.";
+"q.goal.sub" = "All of this is included. What matters most to you?";
 "q.goal.whitening" = "Track whitening";
 "q.goal.stains" = "Fewer stains";
 "q.goal.care" = "Better care";
@@ -239,14 +239,14 @@
 "sample.a11y" = "Simulated example, two photos: %@ and %@";
 "sample.label" = "Example";
 "capture.now" = "Now";
-"capture.task" = "Face the window, paper to your cheek, big smile";
+"capture.task" = "Paper to your cheek, big smile";
 "capture.loadFailed" = "This photo could not be loaded. Pick another one.";
 "capture.switch" = "Switch camera";
 "capture.library" = "Photo from your library";
 "capture.shoot" = "Take photo";
 "capture.free" = "free";
 "capture.free.a11y" = "%d free left";
-"capture.closeUp" = "Add a close-up";
+"capture.closeUp" = "Add a close-up afterwards";
 "first.title" = "All you need: a sheet of white paper";
 "first.photo.a11y" = "Example photo: a big smile by a window, white paper at the cheek on the left";
 "first.1.title" = "Go to a window";
@@ -305,8 +305,7 @@
 "history.counts.one" = "1 of %d photos counts";
 "history.counts.many" = "%d of %d photos count";
 "history.scale" = "Level 1 is the lightest, 16 the darkest.";
-"history.range" = "%d to %d";
-"history.stage" = "Level";
+"history.range" = "%d to %d possible";
 "history.take" = "Take photo";
 "history.delete.confirm" = "Delete this photo?";
 "stain.count.coffee" = "%d coffee";
@@ -370,3 +369,20 @@
 "sheet.second.detail" = "Same place, same light";
 "history.between" = "Show %d photos in between";
 "result.more" = "More about this photo";
+
+/* Verlauf mit kleiner Leiste, Fototage im Tagebuch, Ziel-Seite */
+"capture.light" = "Face the window, lamps off";
+"history.step" = "Level %d";
+"history.fromTo" = "From level %d to level %d. 1 is the lightest.";
+"diary.since" = "since the photo on %@";
+"diary.photo" = "Photo";
+"diary.photo.a11y" = "Photo: %@";
+"sheet.next.title" = "Next photo";
+"goal.whitening.sheet" = "Before, after";
+"goal.whitening.detail" = "Photos stacked, in the same light";
+"goal.stains.sheet" = "Coffee, tea, wine";
+"goal.stains.detail" = "Into the diary with one tap";
+"goal.care.sheet" = "Morning, evening";
+"goal.care.detail" = "Reminders to brush and for your check-up";
+"goal.curious.sheet" = "Level 1 to 16";
+"goal.curious.detail" = "Your tooth colour, estimated from a photo";

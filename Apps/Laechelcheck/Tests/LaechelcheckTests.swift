@@ -191,6 +191,7 @@ final class LaechelcheckTests: XCTestCase {
         for light in ["too_warm", "too_cool", "flash", "too_dark", "mixed"] { keys += ["reason.\(light)", "cond.lighting.\(light)"] }
         for cast in ["neutral", "warm", "cool"] { keys.append("cond.cast.\(cast)") }
         keys += (1...4).map { "group.\($0)" } + (0...2).map { "load.\($0)" }
+        for goal in GoalView.goals { keys += ["q.goal.\(goal)", "goal.\(goal).sheet", "goal.\(goal).detail"] }
         for key in keys { XCTAssertNotEqual(T(key), key, key) }
     }
 
@@ -218,6 +219,27 @@ final class LaechelcheckTests: XCTestCase {
         let counts = StainLoad.weekCounts(entries, now: now)
         XCTAssertEqual(counts.map(\.kind), [.coffee, .tea])
         XCTAssertEqual(counts.map(\.count), [2, 1])
+    }
+
+    /// Das Tagebuch zählt ab dem letzten vergleichbaren Foto vor heute, höchstens sieben Tage zurück.
+    func testDiaryFindsPhotoDays() throws {
+        let now = Date(timeIntervalSince1970: 1_765_000_000)
+        let old = try check("A3", daysAgo: 8), week = try check("C2", daysAgo: 7)
+        let lamp = try check("A3", daysAgo: 2, lighting: "too_warm"), today = try check("C1")
+        XCTAssertNil(DiaryPhotos.previous([today, old], now: now))
+        XCTAssertEqual(DiaryPhotos.previous([today, lamp, week, old], now: now)?.id, week.id)
+        XCTAssertEqual(DiaryPhotos.today([today, lamp], now: now)?.id, today.id)
+        XCTAssertEqual(DiaryPhotos.column(of: week.date, now: now), 0)
+        XCTAssertEqual(DiaryPhotos.column(of: lamp.date, now: now), 4)
+        XCTAssertEqual(DiaryPhotos.column(of: now, now: now), 6)
+    }
+
+    /// Die Ziel-Seite speichert dieselben Antworten, die der Fragebogen kennt.
+    func testGoalsMatchTheQuestion() throws {
+        let question = try XCTUnwrap(AppRecipe.questions.first)
+        XCTAssertEqual(question.id, "goal")
+        guard case .choice(let options) = question.kind else { return XCTFail("keine Auswahl") }
+        XCTAssertEqual(options.map(\.id), GoalView.goals)
     }
 
     func testDotsAlwaysFitTheColumn() {

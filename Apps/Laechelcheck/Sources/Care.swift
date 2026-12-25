@@ -92,7 +92,11 @@ enum StainLoad {
 
     /// Wie oft jeder Färber in der Woche vorkam, häufigste zuerst.
     static func weekCounts(_ all: [StainEntry], now: Date = .now) -> [(kind: StainKind, count: Int)] {
-        let kinds = entries(all, now: now).map(\.kind)
+        counts(entries(all, now: now))
+    }
+
+    static func counts(_ entries: [StainEntry]) -> [(kind: StainKind, count: Int)] {
+        let kinds = entries.map(\.kind)
         let counted = StainKind.allCases.map { kind in (kind: kind, count: kinds.filter { $0 == kind }.count) }
         // Gleich oft: Reihenfolge der Liste (stabil, denn sie wird nur nach Zahl verglichen).
         return counted.enumerated().filter { $0.element.count > 0 }
@@ -102,6 +106,26 @@ enum StainLoad {
 
     static func count(_ kind: StainKind, in all: [StainEntry], on day: Date = .now) -> Int {
         all.filter { $0.kind == kind && Calendar.current.isDate($0.date, inSameDayAs: day) }.count
+    }
+}
+
+/// Die Fototage im Tagebuch. Nur vergleichbare Fotos, denn nur zwischen ihnen lässt sich etwas ablesen.
+enum DiaryPhotos {
+    /// Das letzte Foto vor heute, wenn es höchstens sieben Tage her ist (sonst reicht die Wochenansicht nicht bis dahin).
+    static func previous(_ checks: [SmileCheck], now: Date = .now, calendar: Calendar = .current) -> SmileCheck? {
+        let today = calendar.startOfDay(for: now)
+        let start = calendar.date(byAdding: .day, value: -7, to: today) ?? today
+        return TrendSet.comparable(checks).filter { $0.date >= start && $0.date < today }.max { $0.date < $1.date }
+    }
+
+    static func today(_ checks: [SmileCheck], now: Date = .now, calendar: Calendar = .current) -> SmileCheck? {
+        TrendSet.comparable(checks).filter { calendar.isDate($0.date, inSameDayAs: now) }.max { $0.date < $1.date }
+    }
+
+    /// Spalte der Wochenansicht (0 bis 6, 6 ist heute). Ein Foto vor genau sieben Tagen steht am linken Rand.
+    static func column(of date: Date, now: Date = .now, calendar: Calendar = .current) -> Int {
+        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: date), to: calendar.startOfDay(for: now)).day ?? 0
+        return min(max(6 - days, 0), 6)
     }
 }
 

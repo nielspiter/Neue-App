@@ -47,7 +47,7 @@ struct HistoryView: View {
                         TitleBlock(title: title, detail: subtitle)
                         if isLarge { buttons }
                         if !comparable.isEmpty {
-                            Text(T("history.scale")).font(.subheadline).foregroundStyle(Smile.mute)
+                            Text(scale).font(.subheadline).foregroundStyle(Smile.mute)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
@@ -108,6 +108,17 @@ struct HistoryView: View {
         return comparable.count == 1 ? T("history.counts.one", checks.count) : T("history.counts.many", comparable.count, checks.count)
     }
 
+    /// Bei einer echten Veränderung stehen die beiden Stufen da, aus denen sich der Titel ergibt.
+    private var scale: String {
+        guard let newest = comparable.first, let first = comparable.last, first.id != newest.id else { return T("history.scale") }
+        let trend = ShadeTrend.between(previous: first.stage, previousQuality: first.comparability,
+                                       current: newest.stage, currentQuality: newest.comparability)
+        switch trend {
+        case .brighter, .darker: return T("history.fromTo", first.stage, newest.stage)
+        case .withinNoise, .notComparable: return T("history.scale")
+        }
+    }
+
     @ViewBuilder
     private var buttons: some View {
         let layout = isLarge ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
@@ -148,18 +159,14 @@ struct HistoryView: View {
     @ViewBuilder
     private func value(_ check: SmileCheck) -> some View {
         if check.countsInTrend {
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                RoundedRectangle(cornerRadius: 4, style: .continuous)
-                    .fill(Color.shade(check.stage))
-                    .overlay { RoundedRectangle(cornerRadius: 4, style: .continuous).strokeBorder(Color.black.opacity(0.15), lineWidth: 1) }
-                    .frame(width: 16, height: 16)
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(T("history.range", check.lowStage, check.highStage)).font(.title3.weight(.semibold)).foregroundStyle(Smile.ink)
-                    Text(T("history.stage")).font(.footnote).foregroundStyle(Smile.mute)
-                }
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(T("history.step", check.stage)).font(.title3.weight(.semibold)).foregroundStyle(Smile.ink)
+                MiniLadder(range: check.lowStage...max(check.lowStage, check.highStage), stage: check.stage,
+                           width: isLarge ? 240 : 96, isNewest: check.id == comparable.first?.id)
+                Text(T("history.range", check.lowStage, check.highStage)).font(.footnote).foregroundStyle(Smile.mute)
             }
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
         } else {
             VStack(alignment: .leading, spacing: 2) {
                 Text(T("history.notCounted")).font(.subheadline.weight(.semibold))

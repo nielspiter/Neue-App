@@ -26,13 +26,13 @@
 "kt.consent.local.title" = "Verlauf, Tagebuch und Termine bleiben bei dir";
 "kt.consent.local.detail" = "Verlauf, Fotos, Tagebuch und Termine liegen nur auf diesem iPhone. Ein Konto gibt es nicht.";
 "kt.consent.agree" = "Verstanden, Kamera öffnen";
-"kt.capture.private" = "Das Foto geht nur zur Auswertung an den KI-Dienst, der Anfragen kurz vorhalten kann. Wir speichern es nicht.";
+"kt.capture.private" = "Das Foto geht nur zur Auswertung an den KI-Dienst. Wir speichern es nicht und nutzen es nicht zum Training; der Dienst kann Anfragen kurz vorhalten. Verlauf und Tagebuch bleiben auf dem iPhone.";
 "kt.quality.dark.tip" = "Zu dunkel für eine Zahnfarbe. Stell dich ans Fenster und lass das Tageslicht auf dein Gesicht fallen.";
 "kt.rejection.title" = "Hier sind keine Zähne zu sehen";
 "reject.tip" = "Lächle breit, bis die oberen Schneidezähne ganz zu sehen sind, und halte das iPhone auf Mundhöhe.";
 "q.finish" = "Plan ansehen";
 "q.goal.title" = "Was möchtest du erreichen?";
-"q.goal.sub" = "Danach richtet sich, wie oft wir an ein Vergleichsfoto erinnern.";
+"q.goal.sub" = "Alles davon ist dabei. Was ist dir am wichtigsten?";
 "q.goal.whitening" = "Aufhellung verfolgen";
 "q.goal.stains" = "Weniger Verfärbung";
 "q.goal.care" = "Besser pflegen";
@@ -239,14 +239,14 @@
 "sample.a11y" = "Nachgestelltes Beispiel, zwei Fotos: %@ und %@";
 "sample.label" = "Beispiel";
 "capture.now" = "Jetzt";
-"capture.task" = "Ans Fenster, Blatt an die Wange, breit lächeln";
+"capture.task" = "Blatt an die Wange, breit lächeln";
 "capture.loadFailed" = "Dieses Foto ließ sich nicht laden. Nimm ein anderes.";
 "capture.switch" = "Kamera wechseln";
 "capture.library" = "Foto aus der Mediathek";
 "capture.shoot" = "Foto aufnehmen";
 "capture.free" = "gratis";
 "capture.free.a11y" = "Noch %d gratis";
-"capture.closeUp" = "Nahaufnahme dazu";
+"capture.closeUp" = "Danach noch eine Nahaufnahme";
 "first.title" = "Alles, was du brauchst: ein weißes Blatt";
 "first.photo.a11y" = "Beispielfoto: breites Lächeln am Fenster, links ein weißes Blatt an der Wange";
 "first.1.title" = "Ans Fenster";
@@ -305,8 +305,7 @@
 "history.counts.one" = "1 von %d Fotos zählt";
 "history.counts.many" = "%d von %d Fotos zählen";
 "history.scale" = "Stufe 1 ist am hellsten, 16 am dunkelsten.";
-"history.range" = "%d bis %d";
-"history.stage" = "Stufe";
+"history.range" = "%d bis %d möglich";
 "history.take" = "Foto machen";
 "history.delete.confirm" = "Dieses Foto löschen?";
 "stain.count.coffee" = "%d Kaffee";
@@ -370,3 +369,20 @@
 "sheet.second.detail" = "Gleicher Platz, gleiches Licht";
 "history.between" = "%d Fotos dazwischen zeigen";
 "result.more" = "Mehr zu diesem Foto";
+
+/* Verlauf mit kleiner Leiste, Fototage im Tagebuch, Ziel-Seite */
+"capture.light" = "Gesicht zum Fenster, Lampen aus";
+"history.step" = "Stufe %d";
+"history.fromTo" = "Von Stufe %d auf Stufe %d. 1 ist am hellsten.";
+"diary.since" = "seit dem Foto am %@";
+"diary.photo" = "Foto";
+"diary.photo.a11y" = "Foto: %@";
+"sheet.next.title" = "Nächstes Foto";
+"goal.whitening.sheet" = "Vorher, nachher";
+"goal.whitening.detail" = "Fotos untereinander, bei gleichem Licht";
+"goal.stains.sheet" = "Kaffee, Tee, Wein";
+"goal.stains.detail" = "Mit einem Tipp ins Tagebuch";
+"goal.care.sheet" = "Morgens, abends";
+"goal.care.detail" = "Erinnerung ans Putzen und an die Kontrolle";
+"goal.curious.sheet" = "Stufe 1 bis 16";
+"goal.curious.detail" = "Deine Zahnfarbe, aus einem Foto geschätzt";

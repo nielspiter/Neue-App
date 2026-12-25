@@ -86,13 +86,17 @@ struct RhythmPage: View {
     }
 }
 
-/// Laufende Aufhellung: Methode, Beginn, ehrliche Erwartung, EU-Regel.
+/// Laufende Aufhellung: was sich seit dem Beginn verändert hat, dann Methode, Beginn, ehrliche Erwartung, EU-Regel.
 struct WhiteningPage: View {
+    @Query(sort: \SmileCheck.date, order: .reverse) private var checks: [SmileCheck]
     @State private var method = WhiteningPlan.method
     @State private var start = WhiteningPlan.start ?? .now
 
     var body: some View {
         SubPage(T("diary.whitening")) {
+            if method != .none, let balance = WhiteningPlan.balance(checks: checks, since: start) {
+                TitleBlock(title: balance.title, detail: T("history.balance.since", method.title, Day.long(start)))
+            }
             ChoiceList(options: WhiteningMethod.allCases.map { (value: $0, title: $0.title) }, selection: $method)
                 .onChange(of: method) { _, value in change(to: value) }
             if method != .none {

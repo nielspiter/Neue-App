@@ -21,9 +21,9 @@ struct SmilePicture: @unchecked Sendable {
 /// Ausschnitt eines Fotos für einen Streifen: gleiche Mundbreite an gleicher Stelle, damit Streifen untereinander vergleichbar sind.
 enum StripCrop {
     /// Mundbreite im Verhältnis zur Streifenbreite.
-    static let mouthShare: CGFloat = 0.5
+    static let mouthShare: CGFloat = 0.56
     /// Mundmitte im Verhältnis zur Streifenbreite.
-    static let mouthX: CGFloat = 0.57
+    static let mouthX: CGFloat = 0.61
 
     /// Lage und Größe des ganzen Fotos relativ zum Streifen. Der Streifen ist immer ganz gefüllt.
     static func frame(image: CGSize, mouth: CGRect?, strip: CGSize, anchorY: CGFloat = 0.5) -> CGRect {
@@ -326,6 +326,35 @@ extension SheetStrip where Content == SheetText {
     }
 }
 
+/// Leeres Blatt als Knopf: links steht, was auf das Blatt kommt, rechts, wohin der Tipp führt.
+struct SheetButton: View {
+    let label: String
+    let height: CGFloat
+    let title: String
+    let detail: String
+    let action: () -> Void
+
+    var body: some View {
+        Button {
+            Haptics.tick()
+            action()
+        } label: {
+            SheetStrip(label: label, height: height) {
+                SheetText(title: title, detail: detail).padding(.trailing, 20)
+            }
+            .multilineTextAlignment(.leading)
+            .overlay(alignment: .trailing) {
+                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Smile.mute)
+                    .dynamicTypeSize(...DynamicTypeSize.xLarge)
+                    .padding(.trailing, Smile.margin)
+                    .accessibilityHidden(true)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+}
+
 struct SheetText: View {
     let title: String
     let detail: String
@@ -394,14 +423,14 @@ struct ShadeLadder: View {
                 ZStack(alignment: .topLeading) {
                     bar.frame(height: 22).offset(y: 25)
                     if let earlier {
-                        box(earlier, cell: cell, color: Color(hex: 0x66636E), line: 1.5, extra: 0)
+                        box(earlier, cell: cell, color: Smile.mute, line: 1.5)
                         if let earlierLabel { mark(earlierLabel, for: earlier, cell: cell, width: geo.size.width, isStrong: false) }
                     }
-                    box(range, cell: cell, color: Color(hex: 0x8C1232), line: 2.5, extra: 3)
+                    box(range, cell: cell, color: Smile.accent, line: 2.5)
                     if let label { mark(label, for: range, cell: cell, width: geo.size.width, isStrong: true) }
                 }
             }
-            .frame(height: 50)
+            .frame(height: 54)
             HStack {
                 Text(T("ladder.light"))
                 Spacer()
@@ -424,11 +453,12 @@ struct ShadeLadder: View {
         .overlay { RoundedRectangle(cornerRadius: 5, style: .continuous).strokeBorder(Color.black.opacity(0.1), lineWidth: 1) }
     }
 
-    private func box(_ span: ClosedRange<Int>, cell: CGFloat, color: Color, line: CGFloat, extra: CGFloat) -> some View {
-        RoundedRectangle(cornerRadius: 7, style: .continuous)
-            .strokeBorder(color, lineWidth: line)
-            .frame(width: CGFloat(span.count) * cell + extra * 2, height: 22 + extra * 2)
-            .offset(x: CGFloat(span.lowerBound - 1) * cell - extra, y: 25 - extra)
+    /// Rahmen in der Farbe seiner Beschriftung. Er liegt auf einem Streifen Seitenfarbe, damit er sich hell wie dunkel von
+    /// den hellen Feldern abhebt.
+    private func box(_ span: ClosedRange<Int>, cell: CGFloat, color: Color, line: CGFloat) -> some View {
+        SpanFrame(color: color, line: line, gap: 2)
+            .frame(width: CGFloat(span.count) * cell, height: 22 + 10)
+            .offset(x: CGFloat(span.lowerBound - 1) * cell, y: 25 - 5)
     }
 
     /// Beschriftung über der Mitte der Spanne, am Rand nach innen geschoben. Liegen beide Spannen fast übereinander,
@@ -447,5 +477,50 @@ struct ShadeLadder: View {
             .fixedSize()
             .frame(width: 80)
             .offset(x: min(max(middle, 30), width - 30) - 40)
+    }
+}
+
+/// Rahmen um eine Spanne: Linie, innen ein schmaler Streifen in der Seitenfarbe.
+private struct SpanFrame: View {
+    let color: Color
+    let line: CGFloat
+    let gap: CGFloat
+
+    var body: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 6, style: .continuous).strokeBorder(Smile.page, lineWidth: line + gap)
+            RoundedRectangle(cornerRadius: 6, style: .continuous).strokeBorder(color, lineWidth: line)
+        }
+    }
+}
+
+/// Kleine Farbleiste einer Zeile im Verlauf: Rahmen um die mögliche Spanne, Strich an der geschätzten Stufe.
+struct MiniLadder: View {
+    let range: ClosedRange<Int>
+    let stage: Int
+    let width: CGFloat
+    /// Das neueste Foto trägt die Akzentfarbe, wie „heute“ auf der großen Leiste.
+    var isNewest = false
+
+    private var cell: CGFloat { width / CGFloat(ShadeScale.count) }
+
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            HStack(spacing: 0) {
+                ForEach(1...ShadeScale.count, id: \.self) { Color.shade($0) }
+            }
+            .frame(width: width, height: 10)
+            .clipShape(RoundedRectangle(cornerRadius: 3, style: .continuous))
+            .overlay { RoundedRectangle(cornerRadius: 3, style: .continuous).strokeBorder(Color.black.opacity(0.15), lineWidth: 1) }
+            .offset(y: 4)
+            SpanFrame(color: isNewest ? Smile.accent : Smile.mute, line: 1.5, gap: 1)
+                .frame(width: CGFloat(range.count) * cell + 5, height: 18)
+                .offset(x: CGFloat(range.lowerBound - 1) * cell - 2.5)
+            Capsule().fill(Smile.paperInk)
+                .frame(width: 3, height: 10)
+                .offset(x: (CGFloat(stage) - 0.5) * cell - 1.5, y: 4)
+        }
+        .frame(width: width, height: 18, alignment: .topLeading)
+        .accessibilityHidden(true)
     }
 }

@@ -7,7 +7,8 @@ enum ProfileRoute: String, Hashable {
     case rhythm, whitening, dentist, badges, settings
 }
 
-/// Ich: das neueste Foto als Kopf, darunter alles, was man einstellen kann, je eine Zeile mit dem heutigen Stand.
+/// Ich: das neueste Foto als Kopf, darunter das leere Blatt für das nächste mit seinem Datum, dann alles, was man einstellen
+/// kann, je eine Zeile mit dem heutigen Stand.
 struct ProfileScreen: View {
     @Environment(CoreServices.self) private var core
     @Environment(BadgeStore.self) private var badges
@@ -40,10 +41,13 @@ struct ProfileScreen: View {
 
     private var page: some View {
         PhotoTopPage(isPhoto: !checks.isEmpty) {
-            if let newest = checks.first {
-                CheckStrip(check: newest, height: 206, note: since, label: photoCount, anchorY: 0.6, labelY: 0.6)
-            } else {
-                TitleText(T("tab.profile")).padding(.horizontal, Smile.margin).padding(.top, 14)
+            VStack(alignment: .leading, spacing: 0) {
+                if let newest = checks.first {
+                    CheckStrip(check: newest, height: 206, note: since, label: photoCount, anchorY: 0.6, labelY: 0.6)
+                } else {
+                    TitleText(T("tab.profile")).padding(.horizontal, Smile.margin).padding(.top, 14).padding(.bottom, 14)
+                }
+                nextSheet
             }
         } content: {
             VStack(alignment: .leading, spacing: 0) {
@@ -58,6 +62,15 @@ struct ProfileScreen: View {
         }
     }
 
+    /// Wie auf „Heute“: Ein Foto, das nicht zählt, verschiebt den Termin nicht.
+    private var nextSheet: some View {
+        let last = TrendSet.comparable(checks).first?.date
+        let next = PhotoRhythm.nextPhoto(after: last, days: photoDays)
+        let day = next.flatMap { $0 > .now ? Day.short($0) : nil } ?? T("tab.today")
+        return SheetButton(label: day, height: 84, title: checks.isEmpty ? T("sheet.first.title") : T("sheet.next.title"),
+                           detail: Self.rhythmText(photoDays)) { path.append(.rhythm) }
+    }
+
     private var photoCount: String { checks.count == 1 ? T("me.photos.one") : T("me.photos.many", checks.count) }
     private var since: String? { checks.last.map { T("me.since", Day.short($0.date)) } }
 
@@ -70,8 +83,6 @@ struct ProfileScreen: View {
 
     @ViewBuilder
     private var planRows: some View {
-        row(T("profile.photo.rhythm"), value: Self.rhythmText(photoDays)) { path.append(.rhythm) }
-        Rule()
         row(T("diary.whitening"), value: (WhiteningMethod(rawValue: methodRaw) ?? WhiteningMethod.none).title) { path.append(.whitening) }
         Rule()
         row(T("profile.dentist.next"), value: dentistText) { path.append(.dentist) }

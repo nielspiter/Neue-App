@@ -2,7 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Färbe-Tagebuch: die letzten sieben Tage als Punkte in der Farbe des Getränks, darunter mit einem Tipp eintragen.
+/// Färbe-Tagebuch: die letzten sieben Tage als Punkte in der Farbe des Getränks, darunter die beiden Fotos, zwischen denen
+/// sie liegen, dann mit einem Tipp eintragen.
 struct DiaryView: View {
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
@@ -13,8 +14,13 @@ struct DiaryView: View {
         ZStack(alignment: .top) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
-                    TitleBlock(title: title, detail: weekCounts.isEmpty ? T("diary.empty.detail") : T("diary.sub"))
-                    DotWeek(days: StainLoad.week(diary))
+                    TitleBlock(title: title, detail: detail)
+                    VStack(alignment: .leading, spacing: 8) {
+                        DotWeek(days: StainLoad.week(diary), since: previous?.date)
+                        if previous != nil || today != nil || isPhotoDue {
+                            PhotoLine(previous: previous, today: today, isDue: isPhotoDue)
+                        }
+                    }
                     VStack(alignment: .leading, spacing: 0) {
                         ForEach(StainKind.allCases) { kind in row(kind) }
                         Text(T("diary.today.hint")).font(.footnote).foregroundStyle(Smile.mute)
@@ -35,9 +41,27 @@ struct DiaryView: View {
 
     private var weekCounts: [(kind: StainKind, count: Int)] { StainLoad.weekCounts(diary) }
 
+    private var previous: SmileCheck? { DiaryPhotos.previous(checks) }
+    private var today: SmileCheck? { DiaryPhotos.today(checks) }
+    private var isPhotoDue: Bool {
+        guard today == nil, let next = PhotoRhythm.nextPhoto(after: TrendSet.comparable(checks).first?.date) else { return false }
+        return next <= .now
+    }
+
+    /// Seit dem letzten Foto; liegt keines in der Woche, die ganze Woche.
+    private var counts: [(kind: StainKind, count: Int)] {
+        guard let previous else { return weekCounts }
+        return StainLoad.counts(diary.filter { $0.date > previous.date && $0.date <= .now })
+    }
+
+    private var detail: String {
+        if counts.isEmpty { return T("diary.empty.detail") }
+        return previous.map { T("diary.since", Day.long($0.date)) } ?? T("diary.sub")
+    }
+
     /// „6 Kaffee, 2 Tee, 1 Rotwein, 1 Cola“
     private var title: String {
-        let parts = weekCounts.prefix(4).map { T("stain.count.\($0.kind.rawValue)", $0.count) }
+        let parts = counts.prefix(4).map { T("stain.count.\($0.kind.rawValue)", $0.count).replacingOccurrences(of: " ", with: "\u{00A0}") }
         return parts.isEmpty ? T("diary.empty.title") : parts.joined(separator: ", ")
     }
 
@@ -122,6 +146,8 @@ struct DiaryView: View {
 /// Sieben Spalten, je Eintrag ein Punkt, von unten gestapelt. Passen sie nicht, werden sie kleiner.
 struct DotWeek: View {
     let days: [(day: Date, kinds: [StainKind])]
+    /// Datum des letzten Fotos: Was davor lag, gehört zum vorigen Vergleich und tritt zurück.
+    var since: Date?
     static let height: CGFloat = 148
     static let gap: CGFloat = 4
 
@@ -129,6 +155,19 @@ struct DotWeek: View {
         guard count > 0 else { return 36 }
         let fitting = (height - gap * CGFloat(count - 1)) / CGFloat(count)
         return min(36, max(fitting, 4))
+    }
+
+    /// So hoch wie die vollste Spalte: Eine ruhige Woche schiebt die Liste darunter nicht nach unten.
+    private var columnHeight: CGFloat {
+        let tallest = days.map { item -> CGFloat in
+            let count = CGFloat(item.kinds.count)
+            return count * Self.dotSize(item.kinds.count) + max(count - 1, 0) * Self.gap
+        }.max() ?? 0
+        return min(max(tallest, 36), Self.height)
+    }
+
+    private func isBeforePhoto(_ day: Date) -> Bool {
+        since.map { day < Calendar.current.startOfDay(for: $0) } ?? false
     }
 
     var body: some View {
@@ -148,8 +187,9 @@ struct DotWeek: View {
                     Circle().fill(kind.color).frame(width: size, height: size)
                 }
             }
-            .frame(height: Self.height, alignment: .bottom)
+            .frame(height: columnHeight, alignment: .bottom)
             .clipped()
+            .opacity(isBeforePhoto(day) ? 0.3 : 1)
             Rule().padding(.top, 6)
             Text(isToday ? T("tab.today") : day.formatted(.dateTime.weekday(.abbreviated)))
                 .font(.footnote.weight(isToday ? .semibold : .regular))
@@ -162,5 +202,71 @@ struct DotWeek: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(day.formatted(.dateTime.weekday(.wide)))
         .accessibilityValue(kinds.isEmpty ? T("diary.day.none") : kinds.map(\.title).joined(separator: ", "))
+    }
+}
+
+/// Unter der Woche: links das letzte Foto an seinem Tag, rechts das von heute oder das leere Blatt dafür, dazwischen eine Linie.
+/// Die Punkte darüber liegen zwischen diesen beiden Fotos.
+struct PhotoLine: View {
+    let previous: SmileCheck?
+    let today: SmileCheck?
+    let isDue: Bool
+
+    private var start: Int? { previous.map { DiaryPhotos.column(of: $0.date) } }
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 0) {
+            ForEach(0..<7, id: \.self) { index in cell(index).frame(maxWidth: .infinity) }
+        }
+        // Wie die Woche darüber: sieben Spalten mit fester Breite.
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(spoken)
+    }
+
+    @ViewBuilder
+    private func cell(_ index: Int) -> some View {
+        if index == start, let previous {
+            mark(Day.short(previous.date)) { PhotoThumb(check: previous) }
+        } else if index == 6, let today {
+            mark(T("diary.photo")) { PhotoThumb(check: today) }
+        } else if index == 6, isDue {
+            mark(T("diary.photo")) { sheet }
+        } else if let start, index > start {
+            Smile.quiet.frame(height: 1).padding(.top, PhotoThumb.height / 2)
+        } else {
+            Color.clear.frame(height: 1)
+        }
+    }
+
+    private func mark<Content: View>(_ text: String, @ViewBuilder _ content: () -> Content) -> some View {
+        VStack(spacing: 4) {
+            content().frame(height: PhotoThumb.height)
+            Text(text).font(.footnote).foregroundStyle(Smile.mute).lineLimit(1).minimumScaleFactor(0.7)
+        }
+    }
+
+    private var sheet: some View {
+        Rectangle().strokeBorder(Smile.quiet, lineWidth: 1)
+            .overlay { Image(systemName: "camera").font(.footnote.weight(.medium)).foregroundStyle(Smile.mute) }
+    }
+
+    private var spoken: String {
+        var parts: [String] = []
+        if let previous { parts.append(T("diary.photo.a11y", Day.long(previous.date))) }
+        if today != nil { parts.append(T("diary.photo.a11y", T("tab.today"))) } else if isDue { parts.append(T("today.photo.due")) }
+        return parts.joined(separator: ", ")
+    }
+}
+
+/// Winziger Fotostreifen ohne Beschriftung.
+private struct PhotoThumb: View {
+    static let height: CGFloat = 34
+    let check: SmileCheck
+    @State private var picture: SmilePicture?
+
+    var body: some View {
+        SmileStrip(picture: SmileAlbum.cached(check.id.uuidString) ?? picture, height: Self.height)
+            .task(id: check.id) { picture = await SmileAlbum.picture(check.id.uuidString, data: check.photo) }
     }
 }
