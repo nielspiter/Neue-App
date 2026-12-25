@@ -296,15 +296,19 @@ struct TodayView: View {
                 StrokeLegend(columns, target: target)
             }
         } else {
-            HStack(spacing: 18) {
-                WeekCountRing(days: columns, target: target, now: now, side: side)
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(count)
-                VStack(alignment: .leading, spacing: 4) {
-                    weekTitle(T("week.first")).padding(.bottom, 8)
-                    PartKey(part: .morning)
-                    PartKey(part: .evening)
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(spacing: 18) {
+                    WeekCountRing(days: columns, target: target, now: now, side: side)
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(count)
+                    VStack(alignment: .leading, spacing: 4) {
+                        weekTitle(T("week.first")).padding(.bottom, 8)
+                        PartKey(part: .morning)
+                        PartKey(part: .evening)
+                    }
                 }
+                // Im Kreis stehen keine Zahlen: Was Himbeere heißt, sagt die Zeile, sobald sie vorkommt.
+                if let missed = StrokeLegend(columns, target: target).missed { OverKey(target: missed) }
             }
         }
     }

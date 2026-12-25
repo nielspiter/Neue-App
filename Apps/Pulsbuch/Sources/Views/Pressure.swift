@@ -129,6 +129,8 @@ struct BarSpan: Equatable {
     /// Vom oberen bis zum unteren Wert.
     var height: CGFloat
     let width: CGFloat
+    /// Mindesthöhe für dieses Bild; der kleine Kreis braucht mehr, sonst bliebe nur ein Haarstrich.
+    var minimum = BarSpan.least
     var check = TargetCheck()
     /// Höhe der zwei Ziel-Linien in derselben Zeichnung.
     var upperLine: CGFloat?
@@ -178,10 +180,10 @@ struct BarSpan: Equatable {
     var pieces: [Piece] {
         guard isOver else { return [Piece(top: 0, height: height, isOver: false)] }
         let gap = Self.gap(width)
-        let below: CGFloat = check.isLowerOver ? max(foot, Self.least) : 0
+        let below: CGFloat = check.isLowerOver ? max(foot, minimum) : 0
         /// So viel nehmen das untere Stück und seine Fuge vom Strich selbst.
         let taken: CGFloat = check.isLowerOver ? below - foot + gap : 0
-        let excess = max((upperLine ?? top) - top, Self.least)
+        let excess = max((upperLine ?? top) - top, minimum)
         // Sehr kurzer Strich: Es bleibt immer eine Mitte stehen.
         let cap: CGFloat = check.isUpperOver ? max(min(excess, height * 5 / 6 - taken - gap), 0.5) : 0
         let above: CGFloat = check.isUpperOver ? cap + gap : 0
@@ -741,7 +743,8 @@ struct WeekStrokes: View {
         let goals = target.map { [$0.systolicBelow, $0.diastolicBelow] } ?? []
         let plot = showsValues && !goals.isEmpty ? width - Praxis.width("135", Self.textSize) - 9 : width
         for goal in goals {
-            context.goalLine(from: 0, to: plot, y: y(Double(goal)))
+            // Etwas über den letzten Strich hinaus, damit die Linie nicht unter ihm endet.
+            context.goalLine(from: 0, to: showsValues ? plot + 5 : plot, y: y(Double(goal)))
             guard showsValues else { continue }
             context.draw(Text(verbatim: "\(goal)").font(.system(size: Self.textSize)).foregroundColor(Praxis.mute),
                          at: CGPoint(x: width, y: y(Double(goal))), anchor: .trailing)
@@ -896,7 +899,7 @@ struct PartBand: View {
             if goals.isEmpty {
                 context.fill(Path(CGRect(x: 0, y: y - 0.5, width: plan.width, height: 1)), with: .color(Praxis.line))
             } else {
-                context.goalLine(from: 0, to: plan.width, y: y)
+                context.goalLine(from: 0, to: plan.width + 5, y: y)
             }
             context.draw(Text(verbatim: "\(goal)").font(.system(size: text)).foregroundColor(Praxis.mute), at: CGPoint(x: size.width, y: y), anchor: .trailing)
         }

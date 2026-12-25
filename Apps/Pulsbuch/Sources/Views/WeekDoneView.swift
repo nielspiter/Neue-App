@@ -96,7 +96,7 @@ struct WeekDoneView: View {
         let shown = mean.shown(target)
         let check = target?.check(mean) ?? TargetCheck()
         return VStack(spacing: 11 * scale) {
-            InkNumber(shown, size: InkMetrics.fitting([shown.text], size: 51 * scale, width: 136 * scale), check: check)
+            InkNumber(shown, size: InkMetrics.fitting([shown.text], size: 51 * scale, width: 122 * scale), check: check)
             if target != nil {
                 HStack(spacing: 6) {
                     StatusMark(isUnder: check.isUnder, size: 16)
@@ -314,7 +314,8 @@ struct WeekRing: View, Animatable {
         }
         let grown = Self.growth(progress, place: slot.index)
         guard grown > 0 else { return }
-        let span = BarSpan(mean, width: bar, target: target) { -radius($0) }
+        var span = BarSpan(mean, width: bar, target: target) { -radius($0) }
+        span.minimum = isSmall ? 11 : 6
         guard grown < 1 else { return turned.fillStroke(span, x: -bar / 2, part: slot.part) }
         let length = max(span.height * grown, bar)
         let rect = CGRect(x: -bar / 2, y: span.top + span.height - length, width: bar, height: length)

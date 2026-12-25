@@ -10,6 +10,7 @@ struct ReportView: View {
     @Environment(CoreServices.self) private var core
     @Environment(People.self) private var people
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @ScaledMetric(relativeTo: .footnote) private var mark: CGFloat = 16
     /// Frei wählbar, auch ohne Premium: Er gilt für Mittel und PDF. Nur das Diagramm ab 90 Tagen fehlt dann, und genau dort steht es.
     @State private var period: Period = .week
     @State private var showsPreview = false
@@ -124,16 +125,17 @@ struct ReportView: View {
         let isLarge = dynamicTypeSize.isAccessibilitySize
         let text = Text(details(part, mean, values: values, isSpoken: false)).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.ink)
             .fixedSize(horizontal: false, vertical: true)
-        let layout = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(alignment: .bottom, spacing: 24))
+        let layout = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(alignment: .bottom, spacing: 10))
         layout {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 7) {
-                    Capsule().fill(part.color).frame(width: 6, height: 16)
+                    Capsule().fill(part.color).frame(width: mark * 0.375, height: mark)
                     Text(name(part) + ", mmHg").font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.ink)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 InkNumber(mean.shown(target), size: isLarge ? 84 : 48, check: target?.check(mean) ?? TargetCheck())
             }
+            .layoutPriority(isLarge ? 0 : 1)
             if !isLarge { Spacer(minLength: 0) }
             text.multilineTextAlignment(isLarge ? .leading : .trailing)
         }
