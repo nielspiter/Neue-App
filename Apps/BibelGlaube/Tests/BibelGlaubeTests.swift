@@ -631,6 +631,15 @@ final class BibelGlaubeTests: XCTestCase {
         XCTAssertTrue(rows(6, [0, 1, 2], length: 3).isEmpty)
     }
 
+    /// Alle Tage auf „Pläne“: Jede Reihe hat höchstens acht Blätter, und bei jedem Plan mit Raster bleibt die letzte nicht bei einem.
+    func testPlanDayColumns() {
+        XCTAssertEqual([5, 7, 10, 14, 16, 21, 30, 31, 40].map { PlanDays.columns($0) }, [5, 7, 5, 7, 8, 7, 6, 7, 8])
+        XCTAssertEqual(PlanDays.columns(0), 1)
+        for plan in PlanCatalog.all where plan.length <= PlanDays.most {
+            XCTAssertNotEqual(plan.length % PlanDays.columns(plan.length), 1, plan.id)
+        }
+    }
+
     /// „Zuletzt gelesen“: nur angefangene, nicht fertige Bücher, das neueste zuerst.
     func testRecentBooks() throws {
         let old = Date(timeIntervalSince1970: 1_000), new = Date(timeIntervalSince1970: 2_000)

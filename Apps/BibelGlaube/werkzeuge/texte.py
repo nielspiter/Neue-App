@@ -347,7 +347,6 @@ X = [
  # Ursachen beheben (Dezember 2026): Rueckstand mit klaren Wegen, Empfehlung fuer den Anfang
  ("plans.openCount", "%d Tage offen", "%d days open"),
  ("plans.openCount1", "%d Tag offen", "%d day open"),
- ("plans.readMissed", "Nachholen", "Catch up"),
  ("plans.continueToday", "Plan ab heute fortsetzen", "Continue plan from today"),
  ("plans.continueHint", "Tag %d ist dann heute dran", "Day %d moves to today"),
  ("plans.backlog", "Der Plan endet %d Tage später. Gelesenes bleibt golden.", "The plan ends %d days later. What you have read stays gold."),

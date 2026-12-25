@@ -125,6 +125,8 @@ struct LeafCell: View {
     let text: String
     let isDone: Bool
     let isCurrent: Bool
+    /// Von früher noch offen: blau umrandet.
+    var isOverdue = false
     var height: CGFloat = 50
     var size: CGFloat = 17
     /// Haken neben der Zahl, wo das Blatt breit genug ist: Gelesenes ist dann nicht nur an der Farbe zu erkennen.
@@ -140,7 +142,8 @@ struct LeafCell: View {
 
     private var ink: Color {
         if isCurrent { return Palette.onAccent }
-        return isDone ? Palette.onGold : Palette.muted
+        if isDone { return Palette.onGold }
+        return isOverdue ? Palette.ink : Palette.muted
     }
 
     var body: some View {
@@ -152,6 +155,9 @@ struct LeafCell: View {
             .padding(.horizontal, 2)
             .frame(maxWidth: .infinity, minHeight: height)
             .background(ground, in: shape)
+            .overlay {
+                if isOverdue && !isCurrent && !isDone { shape.strokeBorder(Palette.accent, lineWidth: 2) }
+            }
             .contentShape(Rectangle())
     }
 

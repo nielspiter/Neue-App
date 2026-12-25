@@ -233,12 +233,12 @@ struct TodayView: View {
         .contentShape(Rectangle())
     }
 
-    /// Ein Satz zum Stand: Rückstand mit denselben Worten wie auf „Pläne“, sonst Tag und gelesene Kapitel.
+    /// Ein Satz zum Stand: Tag und Rückstand in einer Zeile, mit denselben Worten wie auf „Pläne“, sonst Tag und gelesene Kapitel.
     private func state(_ step: Step) -> String {
         guard step.isDue else { return T("plans.doneToday") }
         let open = step.enrollment.progress.openDays(now: nav.today)
-        if !open.isEmpty { return OpenDays.count(open) }
         let day = step.day.index + 1
+        if !open.isEmpty { return isLarge ? OpenDays.count(open) : "\(T("plan.dayOf", day, step.plan.length)) · \(OpenDays.count(open))" }
         let total = step.day.chapters.count
         let done = step.day.chapters.filter { step.enrollment.isPartDone(day: step.day.index, $0) }.count
         // Sehr große Schrift: nur Tag und Länge, die gelesenen Kapitel zeigt das Buch.

@@ -347,7 +347,6 @@
 "plus.text" = "Avec Plus, tu peux aussi partager tes notes sous forme de texte.";
 "plans.openCount" = "%d jours à rattraper";
 "plans.openCount1" = "%d jour à rattraper";
-"plans.readMissed" = "Rattraper";
 "plans.continueToday" = "Reprendre le plan aujourd’hui";
 "plans.continueHint" = "Le jour %d passe à aujourd’hui";
 "plans.backlog" = "Le plan se termine %d jours plus tard. Ce que tu as lu reste doré.";

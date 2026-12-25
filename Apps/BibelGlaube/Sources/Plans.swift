@@ -162,7 +162,7 @@ struct PlanProgress: Sendable {
     }
 }
 
-/// Eine Zeile unter dem Planbuch: was heute und was danach dran ist. Reine Rechnung, getestet.
+/// Eine Zeile zum Stand eines Plans: was heute und was danach dran ist. Reine Rechnung, getestet.
 struct PlanRow: Hashable {
     enum Name: Hashable {
         case today, tomorrow
@@ -172,7 +172,7 @@ struct PlanRow: Hashable {
     let name: Name
     /// Tag des Plans, 0-basiert; `nil` = für heute ist alles gelesen.
     let day: Int?
-    /// Trägt den Knopf „Lesen“ (bei Rückstand „Nachholen“): immer der nächste offene Tag.
+    /// Der nächste offene Tag, den der Hauptknopf liest.
     var isNext = false
 
     var title: String {
@@ -188,7 +188,7 @@ struct PlanRow: Hashable {
         let today = progress.scheduledDay(now: now, calendar: calendar)
         let open = progress.openDays(now: now, calendar: calendar)
         if !open.isEmpty {
-            // Der erste offene Tag, gleich danach heute: Wie viele offen sind, sagt die Zeile darüber und zeigt das Buch.
+            // Der erste offene Tag, gleich danach heute: Wie viele offen sind, sagt die Zeile mit dem Rückstand.
             return [PlanRow(name: .day(current), day: current, isNext: true),
                     PlanRow(name: .today, day: progress.completed.contains(today) ? nil : today)]
         }

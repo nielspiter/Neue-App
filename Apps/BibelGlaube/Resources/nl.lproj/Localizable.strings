@@ -347,7 +347,6 @@
 "plus.text" = "Met Plus deel je je notities ook als tekst.";
 "plans.openCount" = "%d dagen open";
 "plans.openCount1" = "%d dag open";
-"plans.readMissed" = "Inhalen";
 "plans.continueToday" = "Plan vanaf vandaag voortzetten";
 "plans.continueHint" = "Dag %d is dan vandaag aan de beurt";
 "plans.backlog" = "Het plan eindigt %d dagen later. Wat je hebt gelezen, blijft goud.";

@@ -1745,11 +1745,6 @@
   "en": "%d day open"
  },
  {
-  "key": "plans.readMissed",
-  "de": "Nachholen",
-  "en": "Catch up"
- },
- {
   "key": "plans.continueToday",
   "de": "Plan ab heute fortsetzen",
   "en": "Continue plan from today"

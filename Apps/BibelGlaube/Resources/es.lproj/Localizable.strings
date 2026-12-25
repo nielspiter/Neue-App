@@ -347,7 +347,6 @@
 "plus.text" = "Con Plus también puedes compartir tus notas como texto.";
 "plans.openCount" = "%d días pendientes";
 "plans.openCount1" = "%d día pendiente";
-"plans.readMissed" = "Recuperar";
 "plans.continueToday" = "Continuar el plan desde hoy";
 "plans.continueHint" = "El día %d pasa a hoy";
 "plans.backlog" = "El plan termina %d días más tarde. Lo que has leído sigue dorado.";

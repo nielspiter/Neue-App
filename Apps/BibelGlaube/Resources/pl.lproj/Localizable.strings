@@ -347,7 +347,6 @@
 "plus.text" = "Z Plus udostępnisz też swoje notatki jako tekst.";
 "plans.openCount" = "Zaległe dni: %d";
 "plans.openCount1" = "Zaległe dni: %d";
-"plans.readMissed" = "Nadrób";
 "plans.continueToday" = "Kontynuuj plan od dziś";
 "plans.continueHint" = "Dzień %d wypadnie dzisiaj";
 "plans.backlog" = "Plan skończy się %d dni później. To, co przeczytane, pozostanie złote.";

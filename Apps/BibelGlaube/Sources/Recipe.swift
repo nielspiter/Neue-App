@@ -224,7 +224,7 @@ enum Palette {
     static let gold = dynamic(0xFFD05A, 0xF2C04F)
     /// Schrift und Haken auf Gold (10:1).
     static let onGold = dynamic(0x111318, 0x0B0B0F)
-    /// Gewählter Vers: grau, damit er nie wie die blaue Markierung aussieht.
+    /// Vers, der gerade vorgelesen oder angesprungen wird: grau, keine Markierfarbe.
     static let selection = dynamic(0xE5E7EC, 0x33353F)
     /// Zeile „Weiterlesen“ und Plan-Hinweis (Indigo 10 % auf Grund).
     static let tint = dynamic(0xEEF0FA, 0x1A1C33)

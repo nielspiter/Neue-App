@@ -347,7 +347,6 @@
 "plus.text" = "Mit Plus teilst du deine Notizen auch als Text.";
 "plans.openCount" = "%d Tage offen";
 "plans.openCount1" = "%d Tag offen";
-"plans.readMissed" = "Nachholen";
 "plans.continueToday" = "Plan ab heute fortsetzen";
 "plans.continueHint" = "Tag %d ist dann heute dran";
 "plans.backlog" = "Der Plan endet %d Tage später. Gelesenes bleibt golden.";
