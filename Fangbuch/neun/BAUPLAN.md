@@ -82,3 +82,8 @@ Aufbau bleibt. Titel „Art und Länge aus dem Foto“ / “Species and length f
 
 ## 11. Farbe
 `FangStyle.band` hell #E9EEF1. Dunkel: Zeichnungen 12 % heller (`.brightness(0.05)` am Gerät prüfen).
+
+## Nachtrag „Ursachen“ (gilt vor allem oben)
+- 03/07: Kopfzeile, Foto 56 neben der Art, Lineal 300 hoch als Hauptbild, Urteil, eine Zeile Verbleib/Gewässer/Köder, ein Knopf. Merkmale, Umgang, Foto groß: Blatt zur Art.
+- 12 Beißzeit: je Art eine Zeile, ein Punkt je Fang. 13 Detail: Art neben dem Fisch. 14 Listen: Zeichnung statt Foto. 15 leer: Schatten statt Umriss.
+- Karpfen, Hecht, Barsch, Forelle neu gezeichnet. „Fang fotografieren“ voll nur auf Heute.
