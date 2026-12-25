@@ -80,7 +80,7 @@ erfolgt und der Vermittler keine Fotos protokolliert. Bis dahin gilt A17 als „
 - Dünger und Kalk weiter ohne geprüfte Quelle; so steht es auch in der App.
 
 ## Fotos vor dem Store
-- **Fehlt: Weißklee.** Die Zeichnung ist entfernt, bis dahin gibt es kein Klee-Beispiel. Das Foto als `Resources/DemoPhotos/demo-klee.jpg` ablegen, dann erscheint es von selbst: kurzer Rasen von schräg oben aus etwa 40 cm, quer, mindestens 1500 px, Tageslicht ohne harten Schatten, in der Mitte ein Kleepolster mit dreiteiligen Blättern und hellem Bogen, drei bis fünf weiße Blüten, ringsum erkennbare Grashalme; Herkunft in `BILDNACHWEISE.md`.
+- Weißklee: seit 25.12.2026 ein echtes Foto (`demo-klee.jpg`, Pexels-Lizenz, Herkunft in `BILDNACHWEISE.md`).
 - Eigene Handyfotos statt der Beispiele: Moos und kahle Erde am Zaun, dieselbe Stelle sechs Wochen nach dem Nachsäen, blühender Weißklee, Löwenzahn als Rosette mit gelber Blüte.
 - Der Mäher ist ein Handmäher; für Mähroboter-Besitzer fehlt eine eigene Zeichnung.
 
