@@ -111,9 +111,10 @@ enum ScreenshotSupport {
                         amounts: NutrientAmounts(kcal: 180, protein: 3, iron: 0.6, calcium: 24, iodine: 1, b12: 0, omega3: 2.1),
                         plants: ["apple", "walnuts"])
         case "curry":
-            return Dish(name: de ? "Kichererbsen-Curry" : "Chickpea curry",
+            // Werte nach QuickFoods: rund 165 g Kichererbsen, eine Portion Reis, 25 g Spinat, dazu Kürbis und Soße.
+            return Dish(name: de ? "Kichererbsen-Curry mit Kürbis und Reis" : "Chickpea curry with pumpkin and rice",
                         amounts: NutrientAmounts(kcal: 720, protein: 24, iron: 6.5, calcium: 160, iodine: 5, b12: 0, omega3: 0.2),
-                        plants: ["chickpeas", "tomato", "bread"], photo: "demo-curry",
+                        plants: ["chickpeas", "rice", "spinach"], photo: "demo-curry",
                         swaps: [Swap(from: "", to: T("paywall.idea"), nutrient: "calcium", gain: T("paywall.idea.gain"))])
         case "bowl":
             return Dish(name: de ? "Bowl mit Falafel" : "Falafel bowl",
