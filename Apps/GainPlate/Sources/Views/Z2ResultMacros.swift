@@ -11,26 +11,22 @@ struct Z2ResultMacros: View {
 
     var body: some View {
         Z2XxlStack(alignment: .top, spacing: style.spacing.s) {
-            part(.protein, protein, T("macro.protein"))
-            part(.carbs, carbs, T("macro.carbs"))
-            part(.fat, fat, T("macro.fat"))
+            part(protein, T("macro.protein"))
+            part(carbs, T("macro.carbs"))
+            part(fat, T("macro.fat"))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .surfaceCard()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Z2ResultMacros.spoken(protein: protein, carbs: carbs, fat: fat))
     }
 
-    private func part(_ macro: SurfaceMacro, _ grams: Double, _ title: String) -> some View {
+    private func part(_ grams: Double, _ title: String) -> some View {
         VStack(alignment: .leading, spacing: style.spacing.xs) {
-            HStack(spacing: style.spacing.xs) {
-                Circle().fill(style.accent(for: macro).color).frame(width: 8, height: 8)
-                Text(title)
-                    .font(.caption)
-                    .foregroundColor(style.secondaryText.color)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-            }
+            Text(title)
+                .font(.subheadline)
+                .foregroundColor(style.secondaryText.color)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
             Text(ApproxDisplay.tileGramsText(grams))
                 .font(.headline)
                 .monospacedDigit()

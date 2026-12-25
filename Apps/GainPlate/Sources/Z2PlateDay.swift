@@ -1,8 +1,8 @@
 import Foundation
 import CoreGraphics
 
-/// GP-0370 (D1/D2, Markenzeichen „Teller“): Der Tag als Teller. Rundum steht das Tagesziel; jede Mahlzeit ist ein Stück des
-/// Tellerrands, so groß wie ihr Anteil. Liegt ein Sollbereich vor, zeigt eine grüne Kerbe außen, wo er liegt.
+/// GP-0370 (D1/D2, Markenzeichen „Teller“): Der Tag als Teller. Rundum steht das Ende des Zielbereichs (ohne Bereich das
+/// Tagesziel); jede Mahlzeit ist ein Stück, so groß wie ihr Anteil. Ein grüner Bogen am Rand zeigt den Zielbereich.
 /// Reine Rechnung, damit Tests sie ohne Oberfläche prüfen; gezeichnet in `Z2PlateRing` (GP-0371: ohne Eiweiß-Teilung).
 /// Nur dort, wo „Heute“ Zahlen zeigt (nie im Schutzfall, nie in der zahlenarmen Ansicht).
 struct Z2PlateDay: Equatable {
@@ -30,6 +30,28 @@ struct Z2PlateDay: Equatable {
     var segments: [Segment]
     var bandStart: Double?
     var bandEnd: Double?
+    /// GP-0374: Geplantes hinter dem Gegessenen, nur als Strichlinie gezeichnet. Zählt nie mit.
+    var planned: [Segment] = []
+
+    /// Lage des Tages zum Zielbereich (für Rand und Farbe); ohne Bereich `nil`.
+    enum Level: Equatable { case below, inside, over }
+
+    var eatenEnd: Double { segments.last?.end ?? 0 }
+
+    /// Lage aus der einen Zählung (`Z2OneCount`), wenn der Teller für einen vergangenen Tag steht.
+    var countedLevel: Level? = nil
+    /// `false`: der Tag wird nicht gewertet (Schutz, unvollständig); dann nur ein grauer Rand.
+    var isRated: Bool = true
+
+    var level: Level? {
+        guard isRated else { return nil }
+        if let countedLevel { return countedLevel }
+        guard let bandStart, let bandEnd else { return nil }
+        // Rundung: 2.740 von 3.000 soll sicher „im Bereich“ sein.
+        let slack: Double = 0.000_001
+        if eatenEnd < bandStart - slack { return .below }
+        return eatenEnd > bandEnd + slack ? .over : .inside
+    }
 
     /// Energie je Gramm Eiweiß.
     static let proteinKcal: Double = 4
@@ -37,7 +59,8 @@ struct Z2PlateDay: Equatable {
     /// `shownEaten`: die auf der Karte gezeigte (gerundete) Summe; die Stücke zusammen ergeben genau sie.
     /// Der volle Umfang ist das Tagesziel, bei Sollbereich dessen Ende, und bei einem Tag darüber das Gegessene selbst
     /// (der Teller läuft nie über).
-    static func make(portions: [Portion], shownEaten: Double, goal: Double, low: Double? = nil, high: Double? = nil) -> Z2PlateDay? {
+    static func make(portions: [Portion], shownEaten: Double, goal: Double, low: Double? = nil, high: Double? = nil,
+                     planned: [Portion] = []) -> Z2PlateDay? {
         guard goal > 0, goal.isFinite, shownEaten.isFinite else { return nil }
         let top: Double = high.map { $0.isFinite ? max($0, 0) : 0 } ?? 0
         let scale: Double = max(goal, top, shownEaten, 1)
@@ -62,7 +85,15 @@ struct Z2PlateDay: Equatable {
             bandStart = min(low / scale, 1)
             bandEnd = min(high / scale, 1)
         }
-        return Z2PlateDay(segments: segments, bandStart: bandStart, bandEnd: bandEnd)
+        // Geplantes schließt an das Gegessene an; was nicht mehr auf den Teller passt, endet am vollen Kreis.
+        var later: [Segment] = []
+        var from: Double = segments.last?.end ?? 0
+        for portion in planned where portion.kcal > 0 && portion.kcal.isFinite && from < 1 {
+            let end: Double = min(from + portion.kcal / scale, 1)
+            later.append(Segment(id: portion.id, name: portion.name, start: from, end: end, proteinEnd: from))
+            from = end
+        }
+        return Z2PlateDay(segments: segments, bandStart: bandStart, bandEnd: bandEnd, planned: later)
     }
 
     /// Welche Mahlzeit liegt unter dem Finger? Mitte und leerer Rand gehören zu keiner (dann öffnet die Tagesübersicht).
@@ -86,11 +117,22 @@ struct Z2PlateDay: Equatable {
         return CGPoint(x: Double(side) / 2 + sin(angle) * radius, y: Double(side) / 2 - cos(angle) * radius)
     }
 
-    /// Bilder nur auf Stücken, auf die sie ganz passen, höchstens vier (die größten).
-    func photoSegments(diameter: CGFloat, side: CGFloat, ringWidth: CGFloat, limit: Int = 4) -> [Segment] {
-        let circumference: Double = 2 * .pi * Double(side / 2 - ringWidth / 2)
-        guard circumference > 0 else { return [] }
-        let needed: Double = Double(diameter) * 1.3 / circumference
-        return Array(segments.filter { $0.length >= needed }.sorted { $0.length > $1.length }.prefix(limit))
+    /// GP-0374: Ausschnitt eines Fotos für ein Stück mit diesem Winkel (Grad), alles als Anteil des Radius: Abstand der Bildmitte
+    /// von der Tellermitte (auf der Winkelhalbierenden) und halbe Seitenlänge des Quadrats. Das Bild deckt das Stück immer ganz.
+    static func fit(degrees: Double) -> (distance: Double, half: Double) {
+        guard degrees < 180 else { return (0, 1) }
+        let h: Double = max(degrees, 0) / 2 * .pi / 180
+        let c: Double = cos(h)
+        if degrees <= 90 {
+            let d: Double = 1 / (2 * c)
+            if d <= 1 { return (d, d) }
+        }
+        func reach(_ x: Double) -> Double { (1 + x * x - 2 * x * c).squareRoot() }
+        if degrees < 120 {
+            let x: Double = 0.62 * c + 0.25
+            return (x, max(x, reach(x)))
+        }
+        let x: Double = 0.35 * c + 0.2
+        return (x, max(x, reach(x)))
     }
 }

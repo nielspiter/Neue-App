@@ -4,62 +4,60 @@ import UIKit
 import PhotoCore
 @testable import GainPlate
 
-/// GP-0373 (25.12.2026): der Teller als Bild der App: Fotos im Tellerrand, gezeichnete Speisen statt Symbolen, eintragen mit
-/// einem Tipp auf „Heute“, kurze Bezahlseite.
+/// GP-0373 (25.12.2026): der Teller als Bild der App, eintragen mit einem Tipp auf „Heute“, kurze Bezahlseite. Seit GP-0374
+/// liegen echte Fotos als Stücke auf dem Teller; die gezeichneten Speisen sind weg.
 @MainActor
 final class Z2Gp0373TellerTests: XCTestCase {
-    // MARK: Gezeichnete Speisen
+    // MARK: Echte Fotos statt gezeichneter Speisen (GP-0374)
 
-    /// Jedes Gericht der App bekommt eine Zeichnung aus seinen Zutaten, nie einen leeren Teller.
-    func testEveryDishHasADrawing() {
-        XCTAssertFalse(PlanDish.all.isEmpty)
-        for dish in PlanDish.all {
-            let kinds = FoodArt.kinds(ingredientIDs: dish.ingredients.map(\.id))
-            XCTAssertFalse(kinds.isEmpty, dish.id)
-            XCTAssertLessThanOrEqual(kinds.filter { !$0.isBase }.count, FoodArt.topLimit, dish.id)
+    /// Die App erfindet kein Essen: Jedes mitgelieferte Foto gehört zum Beispiel, hat eine Lizenzzeile und ist klein genug.
+    func testDemoPhotosExistWithLicenceLines() throws {
+        let folder = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Resources/DemoPhotos")
+        let names = try FileManager.default.contentsOfDirectory(atPath: folder.path).filter { $0.hasSuffix(".jpg") }
+        XCTAssertGreaterThanOrEqual(names.count, 8)
+        let licences = try String(contentsOf: folder.appendingPathComponent("LIZENZEN.md"), encoding: .utf8)
+        for name in names {
+            XCTAssertTrue(licences.contains(name), "Lizenzzeile fehlt: \(name)")
+            let data = try Data(contentsOf: folder.appendingPathComponent(name))
+            XCTAssertLessThan(data.count, 400_000, name)
+            XCTAssertNotNil(UIImage(data: data), name)
         }
+        for dish in ScreenshotSupport.plateDishes.values where !dish.photo.isEmpty {
+            XCTAssertTrue(names.contains(dish.photo + ".jpg"), dish.photo)
+        }
+        XCTAssertFalse(FileManager.default.fileExists(atPath: folder.deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Sources/Design/FoodArt.swift").path))
     }
 
-    func testDrawingFollowsTheIngredients() {
-        XCTAssertEqual(FoodArt.kinds(ingredientIDs: ["chickenbreast", "riceraw", "broccoli", "oliveoil"]), [.rice, .meat, .greens])
-        XCTAssertEqual(FoodArt.kinds(ingredientIDs: ["pastadry", "beefground10", "tomatosauce", "gouda"]),
-                       [.pasta, .sauce, .meat, .cheese])
-        XCTAssertEqual(FoodArt.kinds(ingredientIDs: ["salmon", "potatoraw", "broccoli"]), [.fish, .potato, .greens])
-        XCTAssertEqual(FoodArt.kinds(ingredientIDs: ["wwbread", "tunawater", "cottagecheese"]), [.bread, .fish],
-                       "Hüttenkäse macht aus Brot keinen Brei")
-    }
-
-    func testDrawingFollowsTheNameAndInventsNothing() {
-        XCTAssertEqual(FoodArt.kinds(name: "Skyr mit Beeren"), [.cream, .berries])
-        XCTAssertEqual(FoodArt.kinds(name: "Lachs mit Kartoffeln"), [.fish, .potato])
-        XCTAssertEqual(FoodArt.kinds(name: "Kurczak z ryżem"), [.rice, .meat])
-        XCTAssertEqual(FoodArt.kinds(name: "Pommes frites"), [.potato], "kein Apfel")
-        XCTAssertEqual(FoodArt.kinds(name: "Oeufs"), [.egg])
-        XCTAssertEqual(FoodArt.kinds(name: "Restaurant"), [], "unbekannt: leerer Teller")
-        XCTAssertEqual(FoodArt.kinds(name: ""), [])
-        XCTAssertFalse(FoodArt.kinds(name: "Preiselbeeren").contains(.rice), "„reis“ mitten im Wort zählt nicht")
+    /// Ohne Foto zeigt die Zeile nur den Anteil am Tag; ohne Zahl bleibt der Teller leer.
+    func testRowImageShowsAShareAndInventsNothing() throws {
+        XCTAssertNil(Z2FoodImage.share(kcal: nil), "Schutzfall und zahlenarm: leerer Teller")
+        XCTAssertNil(Z2FoodImage.share(kcal: 0))
+        XCTAssertEqual(try XCTUnwrap(Z2FoodImage.share(kcal: 750, full: 3_000)), 0.25, accuracy: 0.0001)
+        XCTAssertEqual(try XCTUnwrap(Z2FoodImage.share(kcal: 9_000, full: 3_000)), 1, accuracy: 0.0001)
     }
 
     // MARK: Teller
 
-    /// Das ausgeschnittene Stück liegt im Teller und trifft die Mitte des Bogens, nicht die Mulde.
-    func testPhotoPieceStaysOnTheRim() {
+    /// Das Stück reicht von der Mitte bis zum Rand und bleibt im Teller.
+    func testPhotoPieceStaysOnThePlate() {
         let side: CGFloat = 272
-        let piece = Z2PlatePiece(start: 0.1, end: 0.35, ringWidth: 42)
         let full = CGRect(x: 0, y: 0, width: side, height: side)
-        let box = piece.box(side: side)
-        XCTAssertTrue(full.insetBy(dx: -1, dy: -1).contains(box))
-        let path = piece.path(in: full)
-        XCTAssertTrue(path.contains(Z2PlateDay.position(of: 0.22, side: side, ringWidth: 42)))
-        XCTAssertFalse(path.contains(CGPoint(x: side / 2, y: side / 2)), "die Mulde bleibt frei für die Zahl")
-        XCTAssertFalse(path.contains(Z2PlateDay.position(of: 0.7, side: side, ringWidth: 42)))
+        let path = Z2PlatePiece(start: 0.1, end: 0.35, inset: 1.3).path(in: full)
+        XCTAssertTrue(full.insetBy(dx: -1, dy: -1).contains(path.boundingRect))
+        for distance in [CGFloat(30), 80, 130] {
+            XCTAssertTrue(path.contains(Z2PlateRing.point(turn: 0.225, distance: distance, middle: side / 2)), "\(distance)")
+            XCTAssertFalse(path.contains(Z2PlateRing.point(turn: 0.7, distance: distance, middle: side / 2)), "\(distance)")
+        }
+        XCTAssertTrue(Z2PlatePiece(start: 0.2, end: 0.2).path(in: full).isEmpty)
     }
 
     func testExampleDayUsesTheAppsOwnPhotos() throws {
         let day = try XCTUnwrap(Z2PaywallHero.exampleDay())
-        XCTAssertEqual(day.photos.count, 2, "zwei Mahlzeiten mit Foto, eine ohne")
-        for segment in day.plate.segments.prefix(2) { XCTAssertNotNil(day.photos[segment.id].flatMap { UIImage(data: $0) }) }
-        XCTAssertLessThan(day.plate.segments.last?.end ?? 1, day.plate.bandStart ?? 0, "ein Stück des Tages ist noch frei")
+        XCTAssertEqual(day.photos.count, 4, "vier Mahlzeiten mit Foto, eine ohne")
+        XCTAssertNil(day.photos[day.plate.segments[3].id], "so sieht eine Mahlzeit ohne Foto aus")
+        XCTAssertGreaterThanOrEqual(day.plate.eatenEnd, day.plate.bandStart ?? 1, "der Beispieltag endet im Zielbereich")
     }
 
     // MARK: Eintragen mit einem Tipp

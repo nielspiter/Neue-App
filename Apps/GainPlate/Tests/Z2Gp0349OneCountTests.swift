@@ -140,11 +140,11 @@ final class Z2Gp0349OneCountTests: XCTestCase {
                                                 defaults: defaults, now: now))
     }
 
-    // MARK: Schalter an: nur „Sollbereich“ (ratedWeek)
+    // MARK: Schalter an: nur „Zielbereich“ (ratedWeek)
 
     /// Bereich 2.630–2.880, Tagesziel zum Schutz angehoben auf 3.200: 2.700 und 2.800 im Bereich, 2.625 darunter,
     /// 3.100 neutral (Ziel darüber, wie die Karte), 3.300 darüber; Schutztag (2.700) und laufender Tag zählen nicht.
-    /// Überall „2 von 4 im Sollbereich“.
+    /// Überall „2 von 4 im Zielbereich“.
     func testRangeModeSameCountEverywhere() throws {
         let defaults = suite(rangeOn: true)
         let plan = makePlan(target: 3_200)
@@ -221,7 +221,7 @@ final class Z2Gp0349OneCountTests: XCTestCase {
         }
     }
 
-    /// Abzeichen mit Sollbereich: nur ein gewerteter Tag im Bereich, nie ein Schutztag.
+    /// Abzeichen mit Zielbereich: nur ein gewerteter Tag im Bereich, nie ein Schutztag.
     @MainActor
     func testBadgeFollowsRangeCount() throws {
         let defaults = suite(rangeOn: true)
@@ -257,7 +257,7 @@ final class Z2Gp0349OneCountTests: XCTestCase {
 
     // MARK: Begriffe
 
-    /// Schalter aus: überall „Tagesziel“, nie „Sollbereich“ oder „erreicht“; Schalter an: überall „Sollbereich“.
+    /// Schalter aus: überall „Tagesziel“, nie „Zielbereich“ oder „erreicht“; Schalter an: überall „Zielbereich“.
     func testOneTermPerSwitchPosition() throws {
         let de = try table("de")
         let en = try table("en")
@@ -265,7 +265,7 @@ final class Z2Gp0349OneCountTests: XCTestCase {
                     "gp349.report.inTarget"] {
             let value = try XCTUnwrap(de[key], key)
             XCTAssertTrue(value.contains("Tagesziel"), key)
-            XCTAssertFalse(value.contains("Sollbereich") || value.lowercased().contains("erreicht"), key)
+            XCTAssertFalse(value.contains("Zielbereich") || value.lowercased().contains("erreicht"), key)
             let english = try XCTUnwrap(en[key], key).lowercased()
             XCTAssertTrue(english.contains("target"), key)
             XCTAssertFalse(english.contains("target range") || english.contains("reached"), key)
@@ -273,7 +273,7 @@ final class Z2Gp0349OneCountTests: XCTestCase {
         for key in ["gp300.range.inside", "gp300.word.inside", "gp300.progress.daysIn", "gp300.numbers.daysIn",
                     "gp309.report.inRange"] {
             let value = try XCTUnwrap(de[key], key)
-            XCTAssertTrue(value.contains("Sollbereich"), key)
+            XCTAssertTrue(value.contains("Zielbereich"), key)
             XCTAssertFalse(value.contains("Tagesziel") || value.lowercased().contains("erreicht"), key)
             XCTAssertTrue(try XCTUnwrap(en[key], key).lowercased().contains("target range"), key)
         }

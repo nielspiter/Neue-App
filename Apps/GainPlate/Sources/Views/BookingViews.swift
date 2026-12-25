@@ -15,6 +15,8 @@ struct BookingHeader: View {
     @AppStorage(MealSlots.storageKey) private var slotsRaw = ""
     /// „Für einen künftigen Tag planen“ (→ `PL-PLAN`); ohne Weg dorthin fehlt die Zeile.
     var onPlanFuture: (() -> Void)? = nil
+    /// GP-0374: als Zeile „Eintragen für … Heute, Mittag“ statt als kleiner Kopf.
+    var isRow: Bool = false
     @State private var choosing = false
 
     var body: some View {
@@ -24,6 +26,7 @@ struct BookingHeader: View {
                 Button {
                     if !draft.isFixed { choosing = true }
                 } label: {
+                    if isRow { rowLabel(draft, slots: slots) } else {
                     HStack(spacing: 6) {
                         Image(systemName: draft.mode == .pick ? "calendar.badge.clock" : "calendar")
                             .foregroundStyle(Color.surfaceSecondary)
@@ -41,6 +44,7 @@ struct BookingHeader: View {
                     .foregroundStyle(.primary)
                     .frame(minHeight: 44)
                     .contentShape(Rectangle())
+                    }
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(draft.headerText(slots: slots))
@@ -63,6 +67,26 @@ struct BookingHeader: View {
                 BookingTargetSheet(draft: draft, onPlanFuture: onPlanFuture)
             }
         }
+    }
+
+    private func rowLabel(_ draft: BookingDraft, slots: [MealSlotDef]) -> some View {
+        Z2TwoPart(minGap: 12) {
+            Text(T("gp374.result.for")).foregroundStyle(.primary)
+        } trailing: {
+            HStack(spacing: 8) {
+                Text(BookingDraft.dayText(draft.day) + ", " + MealSlots.title(forID: draft.slotID, in: slots))
+                    .foregroundStyle(Color.surfaceSecondary)
+                    .multilineTextAlignment(.leading)
+                if !draft.isFixed {
+                    Image(systemName: "chevron.right")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(Color.surfaceSecondary)
+                }
+            }
+        }
+        .font(.body)
+        .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
+        .contentShape(Rectangle())
     }
 }
 

@@ -266,7 +266,7 @@ struct PortionConfirmSheet: View {
     @State private var factor: Double = 1
     @State private var booked = false
 
-    private var chosen: Double { share == .half ? 0.5 : (share == .custom ? factor : 1) }
+    private var chosen: Double { share == .custom ? factor : share.factor }
     private var preview: Meal { PortionConfirm.meal(draft.values, factor: chosen, at: draft.date) }
 
     var body: some View {

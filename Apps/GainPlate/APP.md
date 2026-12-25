@@ -17,7 +17,7 @@ Medizinprodukt und die Gesundheitshinweise bestätigt hat; deshalb keine Tempo-,
 ## Abos (in App Store Connect angelegt, Lauf 46198174444)
 
 - `gainplate.premium.yearly` (29,99 €; Monat 8,99 €, Niels 6.12.), 14 Tage gratis testen
-- `gainplate.premium.monthly` (5,99 €), 14 Tage gratis testen
+- `gainplate.premium.monthly` (8,99 €), 14 Tage gratis testen
 - Gratis-Test: alle Abos
 - Angebot „Gratis-Monat“ (1 Monat gratis) für beide Abos, nur für neue oder frühere Abonnenten, ersetzt den Test. Einlösbare Codes gibt es erst nach dem Start im App Store.
 - Bezahlmodell (Entscheidung 30.11.2026): ohne Abo für immer gratis, was keine KI braucht; Foto- und Text-Schätzung nur im Test und mit Premium (faire Grenze: im Test 5, im Abo 8 am Tag, nur auf dem iPhone gezählt; Festlegung 2.12.2026 zur Kostenbegrenzung, Hinweis erst ab der 4. bzw. 6.). Umsetzung: `Sources/PremiumRules.swift`.
@@ -429,10 +429,30 @@ Die Wahl des Inhabers vom 13.12. (Aufbau, Farben, Reihenfolge) gilt weiter; geä
   ganze Rand grün. Derselbe Teller steht auf Start, Heute, Ergebnis, Fortschritt, Wochenplan, leeren Seiten und Bezahlseite.
 - **Abstand zu den anderen Essens-Apps:** dort liegt ein Gericht im Bild (Rezeptheft, Ketoblick, Menuewahl, Gruenteller), hier
   liegt der ganze Tag auf einem Teller.
-- **Gezeichnete Speisen** (`Sources/Design/FoodArt.swift`) statt Bestecksymbol: aus den Zutaten eines Gerichts oder aus Wörtern im
-  Namen (acht Sprachen); ohne Treffer ein leerer Teller. Alles selbst gezeichnet.
+- Gezeichnete Speisen: mit GP-0374 wieder entfernt.
 - **Heute:** Teller frei auf der Seite, darunter „Oft um diese Zeit“ mit Plus (`Z2TodayQuick`, nie im Schutzfall), Mahlzeiten einer
   Tageszeit als eine Karte, Summe nur bei mehreren.
 - **Ergebnis:** das Foto liegt auf dem Teller, der Rand zeigt den Anteil am Tag (nur, wo Zahlen gezeigt werden).
 - **Kern, rückwärts verträglich:** `PaywallContent.calmBrief` (ab Werk aus).
 - Fotoauswahl für die Design-Prüfung: `[fotos:teller-]` (25 Bilder).
+
+## GP-0374 (25.12.2026): Entwurf „Dein Tag auf einem Teller“, Fassung 2
+
+Auswahl des Inhabers vom 13.12. bleibt bindend. Geändert ist das Bild der Seiten, nicht der Umfang der App.
+
+- **Leitbild:** Die Mahlzeiten liegen als Tortenstücke mit dem eigenen Foto auf einem weißen Teller (`Z2PlateRing`, `Z2PlateDay`);
+  ohne Foto ein hellblaues Stück mit dem Namen. Der grüne Bogen am Rand ist der Zielbereich und heißt dort „Ziel“. Geplantes liegt
+  gestrichelt dahinter und zählt nicht mit. Die App zeigt nie eine erfundene oder gezeichnete Speise.
+- **Wörter:** „Zielbereich“ statt „Sollbereich“, „Gegessen“ statt „Zugeführt“ (Bestätigung des Inhabers steht aus).
+- **Über dem Bereich:** Bernstein nur als kleiner Ring oder Punkt mit Strich, dazu immer Zahl oder Wort. Keine Flächen, keine Warnung.
+- **Heute:** Zahl und ein Satz über dem Teller, Woche als sieben kleine Teller, eine Liste „Gegessen“ mit der Tageszeit je Zeile.
+- **Ergebnis:** Foto 240 hoch, Blatt darüber; erkannte Lebensmittel mit „Ändern“; Alles, ¾, ½, Andere; „Danach noch … kcal“.
+- **Fortschritt:** Veränderung und Kurve oben, „Deine Woche“ vor dem grünen Band, Monat als Ringe mit Legende, vier Messstreifen
+  (die Veränderung seit dem Start steht nur noch oben), „Alle Zahlen“ klappt auf.
+- **Profil:** Gruppen des Inhabers; oben der kleine Teller mit dem eigenen Zielbogen, sonst keine Symbole.
+- **Willkommen und Bezahlseite:** derselbe Beispieltag; „Willkommen“ nennt Test und Verlängerung. Bei größter Schrift stehen auf der
+  Bezahlseite Preise und Bedingungen vor den Vorteilen (Kern, nur bei `PaywallContent.calmBrief`).
+- **Beispielpreise** in `Recipe.swift` und `Config/Store.storekit`: 29,99 € und 8,99 €. Die App zeigt immer den Preis aus dem App Store.
+- **Bildschirmfotos:** `-shotPlateDay first|beforeLunch|day|planned|inside|over` (`ScreenshotPlateDay.swift`) ersetzt den Bestand bei
+  jedem Start ganz, in acht Sprachen. Namen `01-` bis `40-` am Ende von `screenshots.txt`.
+- Fotos: `Resources/DemoPhotos`, Quellen und Lizenzen in `LIZENZEN.md` daneben.

@@ -105,9 +105,10 @@ final class Z2Gp0370KaloramaTests: XCTestCase {
         XCTAssertNil(day.hit(point: CGPoint(x: 128, y: 128), side: side, ringWidth: ring), "Mitte öffnet die Tagesübersicht")
         let free = Z2PlateDay.position(of: 0.75, side: side, ringWidth: ring)
         XCTAssertNil(day.hit(point: free, side: side, ringWidth: ring), "freier Rand gehört zu keiner Mahlzeit")
-        XCTAssertLessThanOrEqual(day.photoSegments(diameter: 26, side: side, ringWidth: ring, limit: 1).count, 1)
-        let tiny = try XCTUnwrap(plate([20, 1_000]))
-        XCTAssertEqual(tiny.photoSegments(diameter: 26, side: side, ringWidth: ring).count, 1, "kein Bild auf zu kleinem Stück")
+        // GP-0374: die Stücke reichen bis zur Mitte; dort trifft der Finger die Mahlzeit ebenso.
+        let radius: CGFloat = side / 2
+        let inner = Z2PlateRing.point(turn: day.segments[0].middle, distance: radius * 0.3, middle: radius)
+        XCTAssertEqual(day.hit(point: inner, side: side, ringWidth: radius), day.segments[0].id)
     }
 
     // MARK: P3 Geplantes: planen, auf „Heute“ sehen, bestätigen, nach Neuladen als Eintrag da

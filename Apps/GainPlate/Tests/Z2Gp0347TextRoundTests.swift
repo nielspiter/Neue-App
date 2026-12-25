@@ -38,7 +38,7 @@ final class Z2Gp0347TextRoundTests: XCTestCase {
     /// Die Legende beschreibt die Farben, ohne „weit davon weg“ zu werten.
     func testProgressLegendHasNoJudgingPhrase() throws {
         for lang in ["de", "en"] {
-            let legend = try text("gp300.progress.legend", lang)
+            let legend: String = try ["inside", "below", "over"].map { try text("gp374.level.\($0)", lang) }.joined(separator: " ")
             for phrase in ["weit davon weg", "far away"] {
                 XCTAssertFalse(legend.lowercased().contains(phrase), "\(lang): \(phrase)")
             }
@@ -136,7 +136,7 @@ final class Z2Gp0347TextRoundTests: XCTestCase {
             XCTAssertTrue((en[key] ?? "").lowercased().contains("daily need"), key)
         }
         for key in ["gp302.before", "gp302.saved"] {
-            XCTAssertTrue((de[key] ?? "").contains("Sollbereich"), key)
+            XCTAssertTrue((de[key] ?? "").contains("Zielbereich"), key)
             XCTAssertTrue((en[key] ?? "").contains("target range"), key)
         }
         for (key, value) in en where key.hasPrefix("z2.mealscore.") {

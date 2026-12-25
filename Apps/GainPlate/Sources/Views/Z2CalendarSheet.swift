@@ -55,13 +55,20 @@ struct Z2CalendarPanel: View {
     @Binding var anchor: Date
     /// GP-0298: auf „Heute“ ohne Umschalter; Monat wechseln mit Dreiecken, Überschrift antippen öffnet das Jahr.
     var inline: Bool = false
+    /// GP-0374: Wertung und kleine Teller je Tag (`NewTodayView`); `nil` = nur Punkte für „eingetragen“ wie bisher.
+    var marks: (([Date], Bool) -> [Date: Z2DayMark])? = nil
     let onPick: (Date) -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
     private var style: SurfaceStyle { SurfaceStyle.current }
     private var cal: Calendar { Z2CalendarZoom.calendar() }
 
     var body: some View {
         VStack(alignment: .leading, spacing: style.spacing.m) {
-            if !inline {
+            if marks != nil {
+                // GP-0374: zeigt die Stufe, durch die das Kalender-Symbol schaltet, und lässt sie direkt wählen.
+                Z2Segments(items: Z2CalendarZoom.Zoom.allCases.map { .init(value: $0, title: T($0.titleKey)) },
+                           selection: zoom) { new in Z2Motion.change { zoom = new } }
+            } else if !inline {
                 Picker(T("gp181.title"), selection: Binding(get: { zoom }, set: { new in Z2Motion.change { zoom = new } })) {
                     ForEach(Z2CalendarZoom.Zoom.allCases) { z in Text(T(z.titleKey)).tag(z) }
                 }
@@ -70,8 +77,10 @@ struct Z2CalendarPanel: View {
             navigationRow
             switch zoom {
             case .week: weekView
-            case .month: monthGrid(anchor, compact: false)
-            case .year: inline ? AnyView(numberedYearView) : AnyView(yearView)
+            case .month:
+                if let marks { platesMonth(marks) } else { monthGrid(anchor, compact: false) }
+            case .year:
+                if let marks { dotsYear(marks) } else if inline { numberedYearView } else { yearView }
             }
         }
         // GP-0355 (Video 10.12., B7): Monate (bzw. Woche, Jahr) auch per Wischen blättern. Nur eine deutlich waagrechte
@@ -105,8 +114,8 @@ struct Z2CalendarPanel: View {
     private var navigationRow: some View {
         HStack(spacing: style.spacing.s) {
             Button { move(-1) } label: {
-                Image(systemName: "chevron.left")
-                    .font(.headline)
+                Image(systemName: "arrowtriangle.left.fill")
+                    .font(.footnote)
                     .frame(minWidth: 44, minHeight: 44)
                     .contentShape(Rectangle())
             }
@@ -134,8 +143,8 @@ struct Z2CalendarPanel: View {
             }
             Spacer(minLength: 0)
             Button { move(1) } label: {
-                Image(systemName: "chevron.right")
-                    .font(.headline)
+                Image(systemName: "arrowtriangle.right.fill")
+                    .font(.footnote)
                     .frame(minWidth: 44, minHeight: 44)
                     .contentShape(Rectangle())
             }
@@ -158,6 +167,156 @@ struct Z2CalendarPanel: View {
 
     private func pick(_ day: Date) {
         onPick(day)
+    }
+
+    // MARK: GP-0374 Tage als Teller und Punkte
+
+    private func days(of month: Date) -> [Date] { Z2MonthDots.grid(month: month, calendar: cal).compactMap { $0 } }
+
+    private func counts(_ days: [Date], _ info: [Date: Z2DayMark]) -> Z2LevelLegend.Counts {
+        Z2LevelLegend.Counts.make(days.map { (date: $0, level: info[cal.startOfDay(for: $0)]?.level) }, calendar: cal)
+    }
+
+    /// Monat: je Tag die Zahl und darunter sein kleiner Teller; kommende Tage nur die Zahl.
+    private func platesMonth(_ marks: ([Date], Bool) -> [Date: Z2DayMark]) -> some View {
+        let grid: [Date?] = Z2MonthDots.grid(month: anchor, calendar: cal)
+        let all: [Date] = grid.compactMap { $0 }
+        let info: [Date: Z2DayMark] = marks(all, true)
+        let columns = Array(repeating: GridItem(.flexible(), spacing: 0), count: 7)
+        let sum = counts(all, info)
+        return VStack(alignment: .leading, spacing: 16) {
+            LazyVGrid(columns: columns, spacing: 6) {
+                ForEach(NewTodayWeek.stripDays(containing: anchor, stage2: true), id: \.self) { d in
+                    Text(NewTodayWeek.weekdayLabel(d))
+                        .font(.caption)
+                        .foregroundColor(style.secondaryText.color)
+                        .accessibilityHidden(true)
+                }
+                ForEach(Array(grid.enumerated()), id: \.offset) { _, date in
+                    if let date {
+                        plateCell(date, info[cal.startOfDay(for: date)])
+                    } else {
+                        Color.clear.frame(height: 1)
+                    }
+                }
+            }
+            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+            if sum != Z2LevelLegend.Counts() { Z2LevelLegend(counts: sum) }
+        }
+    }
+
+    private func plateCell(_ d: Date, _ mark: Z2DayMark?) -> some View {
+        let isSelected: Bool = cal.isDate(d, inSameDayAs: selected)
+        let selectable: Bool = Z2CalendarZoom.isSelectable(d, today: .now, calendar: cal)
+        var label: String = Z2MonthDots.label(date: d, hasEntry: mark?.has == true, calendar: cal)
+        if let level = mark?.level { label += ", " + T(Self.levelKey(level)) }
+        return Button { pick(d) } label: {
+            VStack(spacing: 2) {
+                Text(d.formatted(.dateTime.day()))
+                    .font(.footnote.weight(isSelected ? .semibold : .regular))
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .foregroundColor(isSelected ? style.accentTint.color
+                                     : (selectable ? style.primaryText.color : style.secondaryText.color))
+                if selectable {
+                    Z2DayPlate(mark: mark, side: 42)
+                } else {
+                    Color.clear.frame(width: 42, height: 14)
+                }
+            }
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .top)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(!selectable)
+        .accessibilityLabel(label)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    static func levelKey(_ level: Z2PlateDay.Level) -> String {
+        switch level {
+        case .below: return "gp300.word.below"
+        case .inside: return "gp300.word.inside"
+        case .over: return "gp300.word.above"
+        }
+    }
+
+    /// Jahr ab dem Monat des ersten Eintrags (frühere Monate wären nur leer), bis zum laufenden Monat.
+    static func shownMonths(_ months: [Date], firstEntry: Date?, today: Date = .now, calendar: Calendar) -> [Date] {
+        let current: Date = Z2TodayCalendar.monthStart(today, calendar: calendar)
+        let first: Date = firstEntry.map { Z2TodayCalendar.monthStart($0, calendar: calendar) } ?? current
+        let shown: [Date] = months.filter { $0 >= first && $0 <= current }
+        return shown.isEmpty ? months.filter { $0 <= current } : shown
+    }
+
+    /// Jahr: je Tag ein Punkt, ein Monat antippen öffnet ihn. Bis vier Monate zwei, sonst drei je Reihe.
+    private func dotsYear(_ marks: ([Date], Bool) -> [Date: Z2DayMark]) -> some View {
+        let first: Date? = dates.min()
+        let months: [Date] = Self.shownMonths(Z2CalendarZoom.months(ofYear: anchor, calendar: cal), firstEntry: first, calendar: cal)
+        let all: [Date] = months.flatMap { days(of: $0) }
+        let info: [Date: Z2DayMark] = marks(all, false)
+        let wide: Bool = months.count <= 4
+        let perRow: Int = typeSize.isAccessibilitySize ? 1 : (wide ? 2 : 3)
+        let columns = Array(repeating: GridItem(.flexible(), spacing: wide ? 28 : 16, alignment: .top), count: perRow)
+        let sum = counts(all, info)
+        return VStack(alignment: .leading, spacing: 20) {
+            LazyVGrid(columns: columns, alignment: .leading, spacing: 20) {
+                ForEach(months, id: \.self) { month in
+                    dotsMonth(month, info: info, dot: wide ? 16 : 9)
+                }
+            }
+            if sum != Z2LevelLegend.Counts() { Z2LevelLegend(counts: sum) }
+            if let first {
+                Text(T("gp374.calendar.first", first.formatted(.dateTime.day().month(.wide).year())))
+                    .font(.subheadline)
+                    .foregroundColor(style.secondaryText.color)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    private func dotsMonth(_ month: Date, info: [Date: Z2DayMark], dot: CGFloat) -> some View {
+        let grid: [Date?] = Z2MonthDots.grid(month: month, calendar: cal)
+        let columns = Array(repeating: GridItem(.flexible(), spacing: 0), count: 7)
+        let isCurrent: Bool = cal.isDate(month, equalTo: .now, toGranularity: .month)
+        let entries: Int = grid.compactMap { $0 }.filter { info[cal.startOfDay(for: $0)]?.has == true }.count
+        return Button {
+            Z2Motion.change { anchor = month; zoom = .month }
+        } label: {
+            VStack(alignment: .leading, spacing: 10) {
+                Text(month.formatted(.dateTime.month(.wide)))
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundColor(isCurrent ? style.accentTint.color : style.primaryText.color)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                LazyVGrid(columns: columns, spacing: dot * 0.45) {
+                    ForEach(Array(grid.enumerated()), id: \.offset) { _, date in
+                        if let date { dayDot(date, mark: info[cal.startOfDay(for: date)], side: dot) }
+                        else { Color.clear.frame(height: dot) }
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .topLeading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(month.formatted(.dateTime.month(.wide).year()))
+        .accessibilityValue(T("gp292.year.days", entries))
+    }
+
+    /// Ohne Wertung (Schutzfall, zahlenarm) bleibt „eingetragen“ ein blauer Punkt.
+    @ViewBuilder private func dayDot(_ d: Date, mark: Z2DayMark?, side: CGFloat) -> some View {
+        ZStack {
+            if mark?.has == true, mark?.level == nil {
+                Circle().fill(style.accentTint.color).frame(width: side * 0.5, height: side * 0.5)
+            } else {
+                Z2LevelDot(level: mark?.level, side: side)
+            }
+            if cal.isDateInToday(d) {
+                Circle().strokeBorder(style.accentTint.color, lineWidth: 1.5).frame(width: side + 3, height: side + 3)
+            }
+        }
+        .frame(height: side)
     }
 
     private var weekView: some View {

@@ -8,18 +8,44 @@ import PhotoCore
 /// „Gegessen statt serviert“ (G-17): vor dem Speichern zählt nur, was gegessen wurde.
 /// „Alles“ ist vorausgewählt (kein zusätzlicher Tipp), „Etwa die Hälfte“ halbiert, „Menge ändern“ führt zum Portionsregler.
 enum EatenShare: String, CaseIterable, Identifiable {
-    case all, half, custom
+    case all, threeQuarters, half, custom
 
     var id: String { rawValue }
 
     /// Anteil des Fotografierten, der gezählt wird. „Menge ändern“ zählt voll; die Menge steht dann im Portionsregler.
-    var factor: Double { self == .half ? 0.5 : 1 }
+    var factor: Double {
+        switch self {
+        case .all, .custom: return 1
+        case .threeQuarters: return 0.75
+        case .half: return 0.5
+        }
+    }
 
     var title: String {
         switch self {
         case .all: return T("eaten.all")
+        case .threeQuarters: return T("gp374.eaten.threeQuarters")
         case .half: return T("eaten.half")
         case .custom: return T("eaten.custom")
+        }
+    }
+
+    /// Kurz für den Umschalter: Alles, ¾, ½, Andere.
+    var short: String {
+        switch self {
+        case .all: return T("eaten.all")
+        case .threeQuarters: return "¾"
+        case .half: return "½"
+        case .custom: return T("gp374.eaten.other")
+        }
+    }
+
+    /// Ganze Wörter für VoiceOver und große Schrift.
+    var spoken: String {
+        switch self {
+        case .half: return T("gp374.eaten.half")
+        case .custom: return T("gp374.eaten.other")
+        case .all, .threeQuarters: return title
         }
     }
 

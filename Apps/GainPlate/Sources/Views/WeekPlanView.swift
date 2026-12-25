@@ -169,8 +169,7 @@ struct WeekPlanView: View {
                 HStack(alignment: .center, spacing: 16) {
                     // GP-0371 (D8): derselbe Teller wie auf „Heute“, hier mit den geplanten Gerichten.
                     if let plate = dayPlate(day), !typeSize.isAccessibilitySize {
-                        Z2PlateRing(plate: plate, side: 104, ringWidth: 18)
-                            .padding(Z2PlateRing.outset(side: 104))
+                        Z2PlateRing(plate: plate, side: 104)
                             .accessibilityHidden(true)
                     }
                     VStack(alignment: .leading, spacing: 4) {
@@ -359,7 +358,7 @@ struct WeekPlanView: View {
                 } label: {
                     // GP-0370 (D6): ruhige Zeile mit Bildfeld, Name und einer Wertzeile; alles Weitere erst nach dem Antippen.
                     HStack(spacing: 12) {
-                        Z2FoodImage(name: dish.id, kinds: FoodArt.kinds(ingredientIDs: dish.ingredients.map(\.id)))
+                        Z2FoodImage(kcal: dish.kcal * day.factor)
                         VStack(alignment: .leading, spacing: 3) {
                             Text(PlanText.slotTitle(dish.slot)).font(.footnote).foregroundStyle(Color.surfaceSecondary)
                             Z2WholeWords.text(PlanText.dishName(dish.id)).font(.body.weight(.semibold))

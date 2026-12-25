@@ -83,7 +83,7 @@ struct RootView: View {
                 ShellTab(id: "today", title: T("tab.today"), systemImage: "house") {
                     // Neue Oberfläche (P3): schlankes Heute; die alte Seite bleibt für Fassung 1 (abschalten statt löschen).
                     if NewSurface.isOn {
-                        NewTodayView(onAdd: { openEntrySheet(day: todayDay) }, onDayChange: { todayDay = $0 }, pendingMeals: pendingMeals,
+                        NewTodayView(onAdd: { openEntrySheet(day: todayDay) }, onCamera: { middleTapped() }, onDayChange: { todayDay = $0 }, pendingMeals: pendingMeals,
                                      onOpenPending: { pending in
                                          guard !pendingMeals.isBooked(pending.id), resumeScan == nil else { return }
                                          Z2CardBook.noteResumed(started: pending.started)
@@ -121,7 +121,7 @@ struct RootView: View {
             // Neue Oberfläche (P0): Tagebuch abgeschaltet, nicht gelöscht (`NewSurface`).
             selection: $tab,
             scanLabel: showsPremiumMark ? T("pay5.scan.a11y") : T("scan.title"),
-            scanTitle: showsPremiumMark ? T("pay5.scan.short") : T("scan.short"),
+            scanTitle: NewSurface.isOn ? nil : (showsPremiumMark ? T("pay5.scan.short") : T("scan.short")),
             onScan: { middleTapped() }
         )
         .badgeCelebration(store: badges)

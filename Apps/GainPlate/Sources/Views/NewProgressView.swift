@@ -71,10 +71,7 @@ struct NewProgressView: View {
             ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: style.spacing.m) {
-                    Text(T("tab.progress"))
-                        .font(.largeTitle.weight(.bold))
-                        .foregroundColor(style.primaryText.color)
-                        .accessibilityAddTraits(.isHeader)
+                    Z2PageTitle(T("tab.progress"))
                     // GP-0355 Stufe 3 (Video 10.12., H25–H30): ab Werk Ziel → Verlauf Gewicht → Verlauf Kalorien. Die
                     // bisherige Seite (alle Karten darunter, bis „Alle Zahlen“) kommt über Archiv → „Bisherige
                     // Fortschritt-Seite“ zurück; der Text darunter ist bewusst nicht eingerückt (unverändert).
@@ -85,10 +82,7 @@ struct NewProgressView: View {
                     // GP-0343 (H5): Zähler und Schnitt aus der bewerteten Woche (wie Kalender und Wochenbericht).
                     if data.showsWeekNumbers, let range = targetRange {
                         let rated: Z2ProgressBoard.RatedWeek = ratedWeek(data, range: range)
-                        Z2GoalRangeSummaryCard(range: range, weekAverage: rated.average,
-                                               daysInRange: rated.inside,
-                                               loggedDays: rated.ratedCount,
-                                               approaching: Z2ProgressBoard.approaching(
+                        Z2GoalRangeSummaryCard(range: range, approaching: Z2ProgressBoard.approaching(
                                                    thisWeek: rated.average,
                                                    lastWeek: lastWeekAverage(), range: range))
                     } else if data.showsWeekNumbers, let goal = targetGoal(data) {
@@ -99,7 +93,7 @@ struct NewProgressView: View {
                     if strips {
                         // GP-0336 (Vorschau „Fünf Messstreifen“): eine Karte statt Wegkarte, Bilanz und BMI-Karte
                         // (Veränderungen nach Zeitraum bleiben, weil die Streifen nur „seit dem Start“ zeigen).
-                        measureStripsCard(data)
+                        measureStripsCard(data).id(Z2StoreShots.stripsScrollID)
                     }
                     if data.showsWeightNumbers {
                         // GP-0295 (Soll-Video, Paket 5): Gewichtsweg Start → jetzt → Ziel als Strecke, vor der Kurve.
@@ -220,7 +214,7 @@ struct NewProgressView: View {
                     }
                     } // Ende der bisherigen Seite (Archiv „Bisherige Fortschritt-Seite“).
                 }
-                .padding(.horizontal, style.spacing.m)
+                .padding(.horizontal, 20)
                 .padding(.vertical, style.spacing.m)
                 .gpReadableWidth()
             }
@@ -326,22 +320,25 @@ struct NewProgressView: View {
     // MARK: GP-0356 Fortschritt nach der Auswahl vom 13.12.
 
     /// Oben Platz 1 (Ziel und Sollbereich, Tageskalorien gegen das grüne Band, Kalorien im Monat in Farben), darunter die
-    /// fünf Messstreifen aus Platz 3 (Abstand zum Zielgewicht, Gewichtsveränderung, Tageskalorien gegen den Sollbereich,
-    /// Verbrauch, BMI), dann Gewicht eintragen und Verlauf, Fortschrittsfotos, am Ende „Alle Zahlen“. „Energiebilanz diese
+    /// Messstreifen aus Platz 3 (Abstand zum Zielgewicht, Tageskalorien gegen den Zielbereich, Verbrauch, BMI; die
+    /// Gewichtsveränderung steht seit GP-0374 groß oben mit Kurve und „Gewicht eintragen“), dann Fortschrittsfotos, am Ende „Alle Zahlen“. „Energiebilanz diese
     /// Woche“ und „Weg zum Zielgewicht“ entfallen. Schutzfall und zahlenarm: wie bisher ohne Zahlen und ohne Kurven.
     @ViewBuilder
     private func auswahlContent(_ data: NewProgressSummary) -> some View {
         // Platz 1 oben: Ziel und Sollbereich.
         if data.showsWeekNumbers, let range = targetRange {
             let rated: Z2ProgressBoard.RatedWeek = ratedWeek(data, range: range)
-            Z2GoalRangeSummaryCard(range: range, weekAverage: rated.average,
-                                   daysInRange: rated.inside,
-                                   loggedDays: rated.ratedCount,
-                                   approaching: Z2ProgressBoard.approaching(
+            Z2GoalRangeSummaryCard(range: range, approaching: Z2ProgressBoard.approaching(
                                        thisWeek: rated.average,
                                        lastWeek: lastWeekAverage(), range: range))
         } else if data.showsWeekNumbers, let goal = targetGoal(data) {
             Z2TargetGoalSummaryCard(summary: goal)
+        }
+        // GP-0374: die eine große Zahl der Seite mit Kurve; „Gewicht eintragen“ gleich darunter.
+        if data.showsWeightNumbers {
+            Z2WeightHeadline(data: data, changeKg: changeSinceStart(data), since: planStore.plan?.startDate,
+                             onAdd: { showWeight = true })
+                .padding(.bottom, style.spacing.m)
         }
         // Platz 1 oben: Tageskalorien gegen das grüne Band und Kalorien im Monat in Farben.
         if data.showsWeekCard {
@@ -362,7 +359,7 @@ struct NewProgressView: View {
             }
         }
         if data.showsWeightNumbers {
-            // Platz 3: fünf Messstreifen in einer Karte, mit den Wünschen aus Punkt 5.
+            // Platz 3: die Messstreifen mit den Wünschen aus Punkt 5; die Veränderung seit dem Start steht schon groß oben.
             if Z2MeasureStripsCard.hasContent(journey: stripJourney(data), averageEaten: stripAverage(data),
                                               balance: stripBalance(data), bmi: data.bmi) {
                 Z2MeasureStripsCard(journey: stripJourney(data), averageEaten: stripAverage(data),
@@ -372,11 +369,6 @@ struct NewProgressView: View {
                                     onExplainBmi: Z2BmiExplain.isAvailable(gate: gate) ? { showBmiExplain = true } : nil,
                                     auswahl: true)
             }
-            // Gewicht eintragen, alle Wiegungen und Verlauf (Video 10, H26) bleiben erreichbar.
-            Z2WeightTenCard(data: data, plan: planStore.plan,
-                            showsForecast: data.showsWeightNumbers && ProtectionGate.showsNumbers(.forecast, gate),
-                            onAdd: { showWeight = true }, onLog: { showWeightLog = true },
-                            nextWeighLine: nextWeighText)
         } else {
             // Schutzfall und zahlenarm: die ruhige Karte der alten Seite, ohne Zahl und ohne Kurve.
             WeightHeaderCard()
@@ -389,6 +381,17 @@ struct NewProgressView: View {
         }
         if archiveTraining && Z2TrainingEntry.shows(on: Z2TrainingEntry.isOn(), gate: gate) {
             Z2TrainingEntryCard(showsKcal: ExerciseRules.showsKcal(gate))
+        }
+        // Alle Wiegungen, Zeiträume und geplanter Weg (Video 10, H26) bleiben erreichbar, zugeklappt.
+        if data.showsWeightNumbers {
+            Z2Fold(title: T("gp355c.weight.title")) {
+                Z2WeightTenCard(data: data, plan: planStore.plan,
+                                showsForecast: data.showsWeightNumbers && ProtectionGate.showsNumbers(.forecast, gate),
+                                onAdd: { showWeight = true }, onLog: { showWeightLog = true },
+                                nextWeighLine: nextWeighText, isEmbedded: true)
+            }
+            .padding(.horizontal, style.spacing.m)
+            .background(style.card.color, in: RoundedRectangle(cornerRadius: style.cardRadius, style: .continuous))
         }
         // Am Ende alle Zahlen (Statistik bleibt).
         if data.showsWeekNumbers, data.showsWeightNumbers, let range = targetRange {

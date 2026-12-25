@@ -211,6 +211,8 @@ struct NewProfileView: View {
     @Environment(CoreServices.self) private var core
     @Environment(PlanStore.self) private var planStore
     @Environment(BadgeStore.self) private var badges
+    /// Für den Zielbogen in „Ziel und Zielbereich“ (letzte Wiegung, wie auf „Heute“).
+    @Query(sort: \WeightEntry.date, order: .reverse) private var latestWeights: [WeightEntry]
     @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
     /// Stufe 2 (GP-0026): Gruppen, einheitliche Symbole, Datenkarte. Ab Werk aus.
     /// GP-0370: über `isStage2` (in ausgelieferten Fassungen immer an), nie der rohe Schlüssel.
@@ -251,11 +253,8 @@ struct NewProfileView: View {
                 VStack(spacing: style.spacing.s) {
                     // GP-0372: Titel wie auf „Fortschritt“ direkt oben, ohne leere Titelleiste darüber.
                     if stage2 {
-                        Text(T("np13.title"))
-                            .font(.largeTitle.weight(.bold))
-                            .foregroundColor(style.primaryText.color)
+                        Z2PageTitle(T("np13.title"))
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .accessibilityAddTraits(.isHeader)
                         stage2Content
                     } else {
                         ForEach(NewProfileRows.rows(gate: gate)) { row in
@@ -295,7 +294,7 @@ struct NewProfileView: View {
                         .frame(maxWidth: .infinity)
                         .padding(.top, style.spacing.m)
                 }
-                .padding(.horizontal, style.spacing.m)
+                .padding(.horizontal, stage2 ? 20 : style.spacing.m)
                 .padding(.vertical, style.spacing.m)
             }
             .background(style.background.color.ignoresSafeArea())
@@ -397,11 +396,9 @@ struct NewProfileView: View {
     private var frequentContent: some View {
         ForEach(Z2ProfileTen.frequentSections(gate: gate, context: tenContext), id: \.group.id) { entry in
             VStack(alignment: .leading, spacing: style.spacing.s) {
-                // GP-0371 (D12): normale Schreibweise, 15 pt.
                 Text(T(entry.group.titleKey))
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(style.secondaryText.color)
-                    .padding(.horizontal, style.spacing.xs)
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(style.primaryText.color)
                     .padding(.top, style.spacing.s)
                     .accessibilityAddTraits(.isHeader)
                 let items: [Z2ProfileTen.Entry] = Z2ProfileTen.merged(entry.entries)
@@ -411,16 +408,16 @@ struct NewProfileView: View {
                         // „Ziel neu berechnen“ steht mit Sollbereich auf dessen Seite, sonst direkt darunter.
                         if item == .nutritionGoals {
                             if !Z2TargetRange.isOn(), !gate.numberFree {
-                                Divider().padding(.leading, dividerInset)
+                                Divider()
                                 NavigationLink {
                                     Z2RecalculateView()
                                 } label: {
-                                    compactLabel(title: T("gp302.title"), symbol: "arrow.clockwise", value: nil)
+                                    compactLabel(title: T("gp302.title"), value: nil)
                                 }
                                 .buttonStyle(.plain)
                             }
                         }
-                        if item != items.last { Divider().padding(.leading, dividerInset) }
+                        if item != items.last { Divider() }
                     }
                 }
                 .padding(.vertical, -style.spacing.s)
@@ -431,9 +428,6 @@ struct NewProfileView: View {
         }
     }
 
-    /// Trennlinie beginnt unter dem Text (Symbolfeld und Abstand).
-    private var dividerInset: CGFloat { style.spacing.m + 28 }
-
     /// GP-0371 (D12): eine Zeile von 52 pt ohne Untertext; was dahinter steht, sagt VoiceOver als Hinweis.
     @ViewBuilder
     private func compactRow(_ entry: Z2ProfileTen.Entry) -> some View {
@@ -442,43 +436,79 @@ struct NewProfileView: View {
             Menu {
                 languageChoices
             } label: {
-                compactLabel(title: info.title, symbol: info.symbol, value: info.value)
+                compactLabel(title: info.title, value: info.value)
             }
             .buttonStyle(.plain)
         } else {
             Button {
                 openCompact(entry)
             } label: {
-                compactLabel(title: info.title, symbol: info.symbol, value: info.value, destructive: entry == .deleteAll)
+                if entry == .nutritionGoals {
+                    goalLabel(title: info.title, value: info.value)
+                } else {
+                    compactLabel(title: info.title, value: info.value, destructive: entry == .deleteAll)
+                }
             }
             .buttonStyle(.plain)
             .accessibilityHint(info.hint)
         }
     }
 
-    private func compactLabel(title: String, symbol: String, value: String?, destructive: Bool = false) -> some View {
-        HStack(spacing: style.spacing.m) {
-            Image(systemName: symbol)
-                .font(.body)
-                .foregroundStyle(destructive ? style.destructiveText.color : style.kcalAccent.color)
-                .z2IconSlot(28)
-            Text(title)
-                .font(.body)
-                .foregroundStyle(destructive ? style.destructiveText.color : style.primaryText.color)
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
+    /// GP-0374: erste Zeile mit dem kleinen Teller und dem eigenen Zielbogen; das einzige Bild auf der Seite.
+    private func goalLabel(title: String, value: String?) -> some View {
+        let range: Z2TargetRange.Range? = Z2TargetRange.isOn() && !gate.numberFree
+            ? Z2TargetRange.current(plan: planStore.plan, latest: Z2TargetRange.weighing(latestWeights.first),
+                                    protection: gate.protection) : nil
+        let band: String? = range.map {
+            Z2Units.sentence("gp300.numbers.range", Z2Balance.energy($0.low), Z2Balance.energy($0.high))
+        }
+        let detail: String = [value, band].compactMap { $0 }.joined(separator: " · ")
+        let plate: Z2PlateDay? = range.flatMap {
+            Z2PlateDay.make(portions: [], shownEaten: 0, goal: $0.high, low: $0.low, high: $0.high)
+        }
+        return HStack(spacing: style.spacing.m) {
+            Z2PlateRing(plate: plate ?? Z2PlateDay(segments: []), side: 52)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(.body).foregroundStyle(style.primaryText.color)
+                if !detail.isEmpty {
+                    Text(detail).font(.subheadline).foregroundStyle(style.secondaryText.color)
+                }
+            }
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: style.spacing.s)
-            if let value {
-                Text(value)
-                    .font(.subheadline)
-                    .monospacedDigit()
-                    .foregroundStyle(style.secondaryText.color)
-                    .multilineTextAlignment(.trailing)
+            Image(systemName: "chevron.right")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(style.secondaryText.color)
+                .accessibilityHidden(true)
+        }
+        .frame(maxWidth: .infinity, minHeight: 80, alignment: .leading)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+
+    private func compactLabel(title: String, value: String?, destructive: Bool = false) -> some View {
+        HStack(spacing: style.spacing.m) {
+            // Bei Bedienungshilfen-Größen steht der Wert unter dem Titel, damit kein Wort mitten durchbricht.
+            Z2XxlStack(spacing: style.spacing.s) {
+                Text(title)
+                    .font(.body)
+                    .foregroundStyle(destructive ? style.destructiveText.color : style.primaryText.color)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                if let value {
+                    Text(value)
+                        .font(.subheadline)
+                        .foregroundStyle(style.secondaryText.color)
+                }
             }
             if !destructive {
                 Image(systemName: "chevron.right")
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(style.secondaryText.color)
+                    .accessibilityHidden(true)
             }
         }
         .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
@@ -490,7 +520,7 @@ struct NewProfileView: View {
         case .nutritionGoals:
             // Das Zielgewicht nie im Schutzfall und nie in der zahlenarmen Ansicht.
             let kg: Double? = gate.numberFree ? nil : planStore.plan?.targetWeight
-            return (T("gp371.profile.goal"), "target", kg.map { Units.localize("\($0.oneDecimal) kg") }, T("gp356.profile.goal.d"))
+            return (T(gate.numberFree ? "gp371.profile.goal" : "gp356.profile.goal"), "target", kg.map { Units.localize("\($0.oneDecimal) kg") }, T("gp356.profile.goal.d"))
         case .goalWeight: return (T("gp355c.profile.goalWeight"), "target", nil, T("gp355c.profile.goalWeight.d"))
         case .units: return (T("bodyx.units.title"), "ruler", Z2ProfileTen.unitsValue(), T("gp355c.profile.units.d"))
         case .language: return (T("ns.language"), "globe", Z2LanguageRow.currentName(), "")

@@ -12,10 +12,11 @@ struct GainPlateApp: App {
 
     init() {
         let demo = Bundle.main.url(forResource: "DemoMeal", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
+        // GP-0374: Beispiel-Ergebnis in der gewählten Sprache (die Datei ist deutsch).
         let store = PlanStore()
         _planStore = State(initialValue: store)
         // GP-0370: Kern-Texte (Bezahlseite, Kamera …) in der in der App gewählten Sprache.
-        _core = State(initialValue: CoreServices(config: Recipe.config, paywall: Recipe.paywall(), demoResult: demo))
+        _core = State(initialValue: CoreServices(config: Recipe.config, paywall: Recipe.paywall(), demoResult: demo.map(MealAnalysis.localizedDemo)))
         CoreLanguage.apply()
         // GP-0358: Sollbereich ab Werk an (Annahme 14.12.), eigene Wahl bleibt.
         Z2TargetRange.seedFactoryOn()

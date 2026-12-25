@@ -47,61 +47,57 @@ struct WelcomeStartView: View {
     let onNewStart: () -> Void
     @State private var showRestore = false
     @State private var showDataSheet = false
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                // GP-0373: ohne Symbol über dem Titel; das Bild der Seite ist der Teller darunter.
+            VStack(alignment: .leading, spacing: 16) {
+                HStack(spacing: 10) {
+                    Z2AppMark(side: 34)
+                    Text(AppName.display)
+                        .font(.title3.weight(.semibold))
+                        .foregroundColor(SurfaceStyle.current.primaryText.color)
+                }
+                .accessibilityElement(children: .combine)
+                // D234: ruhige Vorführung, nur neue Oberfläche und Stufe 2.
+                if WelcomeDemo.isOn(defaults: .standard) {
+                    WelcomeDemoView()
+                        .padding(.vertical, 12)
+                }
                 Text(T("own4.start.title"))
-                    .font(theme.font(.largeTitle, weight: .bold))
-                    .padding(.top, 32)
+                    .font(.largeTitle.weight(.semibold))
+                    .foregroundColor(SurfaceStyle.current.primaryText.color)
                     .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
                 Text(T("own4.start.purpose"))
                     .font(.body)
                     .foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
-                // D234: ruhige Vorführung, nur neue Oberfläche und Stufe 2.
-                if WelcomeDemo.isOn(defaults: .standard) { WelcomeDemoView() }
+                // Bei Bedienungshilfen-Größen rollen die Knöpfe mit; eine feste Leiste nähme dem Text den Platz.
+                if typeSize.isAccessibilitySize { startButtons }
                 Text(GainPrivacy.sentence)
                     .font(.footnote)
                     .foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 8)
                 Button {
                     showDataSheet = true
                 } label: {
-                    Label(T("own4.page.dataSheet"), systemImage: "hand.raised")
+                    Text(T("own4.page.dataSheet"))
                         .font(.footnote.weight(.semibold))
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.borderless)
                 .tint(theme.accent)
             }
-            .padding(.horizontal, 24)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 12)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .surfaceStatusBarCover()
         .safeAreaInset(edge: .bottom) {
-            VStack(spacing: 10) {
-                Button(T("own4.start.new"), action: onNewStart)
-                    .surfacePrimaryButton()
-                Button {
-                    showRestore = true
-                } label: {
-                    VStack(spacing: 2) {
-                        Text(T("own4.start.restore")).font(.body.weight(.semibold))
-                        Text(T("own4.start.restore.d"))
-                            .font(.caption)
-                            .foregroundStyle(Color.surfaceSecondary)
-                            .multilineTextAlignment(.center)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 6)
-                }
-                .buttonStyle(.plain)
-                .foregroundStyle(theme.accent)
-            }
-            .padding(.horizontal, 24)
-            .padding(.bottom, 12)
-            .background(.bar)
+            if !typeSize.isAccessibilitySize { startButtons.surfaceFooter() }
         }
         .screenBackground()
         .sheet(isPresented: $showRestore) {
@@ -122,6 +118,32 @@ struct WelcomeStartView: View {
             if ScreenshotSupport.emptiesDevice { TaskShots.emptyDevice(context: context, planStore: planStore) }
             // Nur Bildschirmfotos: `-shotRestore pick|preview` öffnet gleich den Import.
             if ScreenshotSupport.restoreShot != nil { showRestore = true }
+        }
+    }
+
+    /// Hauptknopf, Sicherung und ein Satz zu dem, was kostet und was nicht.
+    private var startButtons: some View {
+        VStack(spacing: 6) {
+            Button(T("own4.start.new"), action: onNewStart)
+                .surfacePrimaryButton()
+            Button {
+                showRestore = true
+            } label: {
+                Text(T("own4.start.restore"))
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(theme.accent)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(T("own4.start.restore.d"))
+            Text(T("gp374.welcome.price"))
+                .font(.footnote)
+                .foregroundStyle(Color.surfaceSecondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity)
         }
     }
 }

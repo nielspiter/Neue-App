@@ -153,7 +153,7 @@ enum TaskShots {
     nonisolated static var scanEntryName: String { scanProduct.diaryMeal(amount: scanGrams).name }
 
     // Aufgabe b: der halbe Teller vom Foto (Name aus `DemoMeal.json`).
-    nonisolated static let photoName = "Gegrillte Hähnchenschenkel"
+    nonisolated static let photoName = "Tofu-Pfanne mit Gemüse"
 
     // Aufgabe c: Wiegung von vorgestern.
     nonisolated static let weighKg: Double = 67.9

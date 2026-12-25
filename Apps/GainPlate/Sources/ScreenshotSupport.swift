@@ -34,7 +34,7 @@ enum ScreenshotSupport {
         PendingStore.standard.removeAll()
         guard defaults.bool(forKey: "shotPending"),
               let json = Bundle.main.url(forResource: "DemoMeal", withExtension: "json").flatMap({ try? Data(contentsOf: $0) }),
-              let output = try? JSONDecoder().decode(MealAnalysis.self, from: json),
+              let output = try? JSONDecoder().decode(MealAnalysis.self, from: MealAnalysis.localizedDemo(json)),
               let photo = Bundle.main.url(forResource: "demo-scan", withExtension: "jpg").flatMap({ try? Data(contentsOf: $0) })
         else { return }
         PendingStore.standard.save(id: UUID(), started: Date().addingTimeInterval(-120), output: output, jpegs: [photo])
@@ -87,6 +87,9 @@ enum ScreenshotSupport {
 
     static func seedIfRequested(context: ModelContext, planStore: PlanStore, badges: BadgeStore) {
         guard UserDefaults.standard.bool(forKey: "seedDemo") else { return }
+        // GP-0374: eigener Beispielbestand des Entwurfs; ersetzt alles Frühere und braucht nichts vom Rest.
+        if seedPlateDay(context: context, planStore: planStore) { return }
+        clearPlateDay(context: context, planStore: planStore)
         defer { seedShotMeals(context: context) }
         seedBody(context: context)
         seedP6Body(context: context)
@@ -146,8 +149,8 @@ enum ScreenshotSupport {
         // Mittags eine Foto-Schätzung mit mittlerer Sicherheit: zeigt auf allen Bildern, dass sie als Spanne mitläuft.
         let samples: [(Int, Int, String, Double, Double, String, String, Meal.Origin)] = [
             (0, 8, "Haferflocken mit Banane und Erdnussbutter", 640, 22, "demo-oats", "high", .photo),
-            (0, 13, "Hähnchen mit Reis und Brokkoli", 720, 52, "demo-chicken", "medium", .photo),
-            (0, 16, "Skyr mit Beeren", 260, 24, "demo-skyr", "high", .package)
+            (0, 13, "Tofu-Pfanne mit Gemüse", 620, 38, "demo-tofu", "medium", .photo),
+            (0, 16, "Skyr mit Beeren", 260, 24, "", "high", .package)
         ]
         for dayOffset in 0..<6 {
             for sample in samples {
@@ -169,7 +172,7 @@ enum ScreenshotSupport {
                 if sample.7 == .package { meal.micros = demoMicros(factor: kcal / sample.3) }
                 context.insert(meal)
                 // Ein Favorit (Skyr von heute): zeigt den Stern vorn unter „Oft gegessen“.
-                if dayOffset == 0, sample.5 == "demo-skyr" { context.insert(FavoriteMeal(from: meal)) }
+                if dayOffset == 0, sample.7 == .package { context.insert(FavoriteMeal(from: meal)) }
             }
         }
         if freshWeights {
@@ -300,8 +303,8 @@ enum ScreenshotSupport {
                 added.append(Meal(date: date, name: name, kcal: kcal, protein: protein, carbs: kcal * 0.1, fat: kcal * 0.04))
             }
         case "inside":
-            // GP-0373: Tag im Sollbereich (Beispielziel rund 2.840 kcal, davon sind rund 1.600 schon gegessen).
-            for (hour, name, kcal, protein) in [(18, "Lachs mit Kartoffeln", 720.0, 44.0), (20, "Skyr mit Beeren", 600.0, 38.0)] {
+            // GP-0373: Tag im Zielbereich (Beispielziel rund 2.840 kcal, davon sind rund 1.500 schon gegessen).
+            for (hour, name, kcal, protein) in [(18, "Lachs mit Kartoffeln", 820.0, 44.0), (20, "Skyr mit Beeren", 600.0, 38.0)] {
                 let date: Date = calendar.date(bySettingHour: hour, minute: 10, second: 0, of: now) ?? now
                 added.append(Meal(date: date, name: name, kcal: kcal, protein: protein, carbs: kcal * 0.1, fat: kcal * 0.04))
             }
@@ -334,8 +337,8 @@ enum ScreenshotSupport {
         guard today == 0 else { return }
         let samples: [(Int, String, Double, Double, String, String, Meal.Origin)] = [
             (8, "Haferflocken mit Banane und Erdnussbutter", 640, 22, "demo-oats", "high", .photo),
-            (13, "Hähnchen mit Reis und Brokkoli", 720, 52, "demo-chicken", "medium", .photo),
-            (16, "Skyr mit Beeren", 260, 24, "demo-skyr", "high", .package)
+            (13, "Tofu-Pfanne mit Gemüse", 620, 38, "demo-tofu", "medium", .photo),
+            (16, "Skyr mit Beeren", 260, 24, "", "high", .package)
         ]
         for sample in samples {
             let date: Date = calendar.date(bySettingHour: sample.0, minute: 15, second: 0, of: start) ?? start

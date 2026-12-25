@@ -9,6 +9,7 @@ enum ResultWording {
     static func prefix(eaten: EatenShare, portion: Double) -> String {
         switch eaten {
         case .all: return T("astra2.res.forAll")
+        case .threeQuarters: return T("astra2.res.forAmount", PortionScale.label(eaten.factor))
         case .half: return T("astra2.res.forHalf")
         case .custom: return T("astra2.res.forAmount", PortionScale.label(portion))
         }
@@ -33,6 +34,7 @@ enum ResultWording {
     static func shareText(eaten: EatenShare, portion: Double) -> String {
         switch eaten {
         case .all: return T("astra2.res.share.all")
+        case .threeQuarters: return T("result.portion.of", PortionScale.label(eaten.factor))
         case .half: return T("astra2.res.share.half")
         case .custom: return T("result.portion.of", PortionScale.label(portion))
         }

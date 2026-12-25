@@ -4,74 +4,25 @@ import SwiftUI
 /// Ziel und Sollbereich oben, Tageskalorien mit Sollband, Kalorien im Monat in acht Stufen mit Zeichen, am Ende alle Zahlen.
 /// Farben und Maße aus `SurfaceStyle` (Test D276).
 
-/// Oben: Ziel, Sollbereich, Wochenschnitt mit Lage und Annäherung.
+/// Oben: Ziel und Zielbereich in einer Zeile, dazu nur die gute Nachricht. Den Wochenschnitt zeigt die Woche darunter.
 struct Z2GoalRangeSummaryCard: View {
     let range: Z2TargetRange.Range
-    let weekAverage: Double?
-    let daysInRange: Int
-    let loggedDays: Int
     let approaching: Bool?
     private var style: SurfaceStyle { SurfaceStyle.current }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: style.spacing.s) {
-            Text(T("gp300.progress.goal")).font(.headline).foregroundColor(style.primaryText.color)
-                .accessibilityAddTraits(.isHeader)
-            // GP-0373: der Wochenschnitt als Teller: wie weit er gefüllt ist und wo der Sollbereich liegt.
-            Z2XxlStack(alignment: .center, spacing: style.spacing.m) {
-                if let plate = averagePlate {
-                    Z2PlateRing(plate: plate, side: 92, ringWidth: 16, isFulfilled: averageInside)
-                        .padding(Z2PlateRing.outset(side: 92))
-                        .accessibilityHidden(true)
-                }
-                facts
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .surfaceCard()
-        .accessibilityElement(children: .combine)
-    }
-
-    private static let averageID = UUID()
-
-    private var averagePlate: Z2PlateDay? {
-        guard let average = weekAverage else { return nil }
-        let portion = Z2PlateDay.Portion(id: Self.averageID, name: "", kcal: average, protein: 0)
-        return Z2PlateDay.make(portions: [portion], shownEaten: average, goal: range.high, low: range.low, high: range.high)
-    }
-
-    private var averageInside: Bool {
-        weekAverage.map { Z2TargetRange.position(eaten: $0, in: range) == .inside } ?? false
-    }
-
-    private var facts: some View {
         VStack(alignment: .leading, spacing: style.spacing.xs) {
-            Text(goalTitle).font(.subheadline.weight(.semibold)).foregroundColor(style.secondaryText.color)
-            Text(Z2Units.sentence("gp300.range.band", Z2Balance.energy(range.low), Z2Balance.energy(range.high)))
-                .font(.system(.title3, design: style.numberDesign).weight(.bold))
-                .monospacedDigit()
-                .foregroundColor(style.primaryText.color)
-            if let average = weekAverage {
-                Label(Z2Units.relabel(statusLine(average)), systemImage: symbol(average))
-                    .font(.subheadline)
-                    .foregroundColor(style.primaryText.color)
-                    .fixedSize(horizontal: false, vertical: true)
-                // GP-0370 (D5): „0 von 6 Tagen“ entmutigt nur; die Zeile steht ab dem ersten Tag im Bereich.
-                if daysInRange > 0 {
-                    Text(T("gp300.progress.daysIn", daysInRange, loggedDays))
-                        .font(.footnote)
-                        .foregroundColor(style.secondaryText.color)
-                }
-                // GP-0347 (Text-Runde, Bündel A, Schutzfall): nur die gute Nachricht. „Nicht näher als in der Woche davor“
-                // meldete einen Rückschritt und entfällt; ohne Annäherung steht hier nichts.
-                if approaching == true {
-                    Text(T("gp300.progress.closer"))
-                        .font(.footnote)
-                        .foregroundColor(style.secondaryText.color)
-                }
-            }
+            Text(goalTitle + " · "
+                 + Z2Units.sentence("gp300.range.band", Z2Balance.energy(range.low), Z2Balance.energy(range.high)))
+            // GP-0347 (Text-Runde, Bündel A, Schutzfall): nur die gute Nachricht. „Nicht näher als in der Woche davor“
+            // meldete einen Rückschritt und entfällt; ohne Annäherung steht hier nichts.
+            if approaching == true { Text(T("gp300.progress.closer")) }
         }
+        .font(.body)
+        .foregroundColor(style.secondaryText.color)
+        .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
     }
 
     private var goalTitle: String {
@@ -81,6 +32,55 @@ struct Z2GoalRangeSummaryCard: View {
         case .gain: return T("gp300.goal.gain")
         }
     }
+}
+
+/// Die Woche: je Tag eine Säule vor dem grünen Band (Zielbereich), oben der Schnitt mit seiner Lage in Worten.
+struct Z2KcalBandWeekCard: View {
+    let week: [NewProgressSummary.DayBar]
+    let range: Z2TargetRange.Range
+    /// GP-0343 (H5): Wertung je Tag aus `Z2ProgressBoard.ratedWeek` (laufender Tag neutral, unvollständige Tage ohne
+    /// Wertung, alte Tage mit dem damaligen Bereich). `nil` = wie bisher.
+    var rated: Z2ProgressBoard.RatedWeek? = nil
+    @Environment(\.dynamicTypeSize) private var typeSize
+    private var style: SurfaceStyle { SurfaceStyle.current }
+    private var scaleMax: Double { Self.top(range: range, eaten: week.map(\.shownEaten)) }
+    static let barsHeight: CGFloat = 210
+
+    /// Oberes Ende der Säulen: etwas über dem Zielbereich, nie unter der höchsten Säule.
+    static func top(range: Z2TargetRange.Range, eaten: [Double]) -> Double {
+        max(range.high * 1.06, eaten.max() ?? 0, 1)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: style.spacing.m) {
+            Z2TwoPart(alignment: .firstTextBaseline, minGap: style.spacing.s) {
+                Text(T("gp374.week.title"))
+                    .font(.title3.weight(.semibold))
+                    .foregroundColor(style.primaryText.color)
+                    .accessibilityAddTraits(.isHeader)
+            } trailing: {
+                if let average = rated?.average {
+                    Text(statusLine(average))
+                        .font(.subheadline.weight(.medium))
+                        .foregroundColor(isInside(average) ? style.balanceGood.color : style.primaryText.color)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            if typeSize.isAccessibilitySize {
+                VStack(spacing: style.spacing.m) {
+                    ForEach(Array(week.enumerated()), id: \.offset) { index, day in wideRow(day, position: position(index, day)) }
+                }
+            } else {
+                HStack(alignment: .bottom, spacing: 0) {
+                    ForEach(Array(week.enumerated()), id: \.offset) { index, day in column(day, position: position(index, day)) }
+                }
+                .background(alignment: .top) { band }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func isInside(_ average: Double) -> Bool { Z2TargetRange.position(eaten: average, in: range) == .inside }
 
     private func statusLine(_ average: Double) -> String {
         switch Z2TargetRange.position(eaten: average, in: range) {
@@ -91,105 +91,82 @@ struct Z2GoalRangeSummaryCard: View {
         }
     }
 
-    private func symbol(_ average: Double) -> String {
-        switch Z2TargetRange.position(eaten: average, in: range) {
-        case .below: return "arrow.down.right"
-        case .inside: return "checkmark"
-        case .above: return "arrow.up.right"
-        }
-    }
-}
-
-/// Tageskalorien mit Sollband: je Tag eine Leiste, das Band zeigt den Sollbereich.
-struct Z2KcalBandWeekCard: View {
-    let week: [NewProgressSummary.DayBar]
-    let range: Z2TargetRange.Range
-    /// GP-0343 (H5): Wertung je Tag aus `Z2ProgressBoard.ratedWeek` (laufender Tag neutral, unvollständige Tage ohne
-    /// Wertung, alte Tage mit dem damaligen Bereich). `nil` = wie bisher.
-    var rated: Z2ProgressBoard.RatedWeek? = nil
-    @ScaledMetric(relativeTo: .body) private var track: CGFloat = 10
-    /// GP-0371 (D7): Zeilen ohne Lücke, damit der Sollbereich als EIN senkrechtes Band durchläuft.
-    @ScaledMetric(relativeTo: .caption) private var rowHeight: CGFloat = 24
-    @ScaledMetric(relativeTo: .caption) private var nameColumn: CGFloat = 44
-    @ScaledMetric(relativeTo: .caption) private var valueColumn: CGFloat = 72
-    private var style: SurfaceStyle { SurfaceStyle.current }
-    private var scaleMax: Double { max(range.high * 1.25, week.map(\.shownEaten).max() ?? 0, 1) }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: style.spacing.s) {
-            Text(T("gp295.kcal.title")).font(.headline).foregroundColor(style.primaryText.color)
-                .accessibilityAddTraits(.isHeader)
-            VStack(spacing: 0) {
-                ForEach(Array(week.enumerated()), id: \.offset) { index, day in
-                    row(day, position: position(index, day))
-                }
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .surfaceCard()
-    }
-
     private func position(_ index: Int, _ day: NewProgressSummary.DayBar) -> Z2TargetRange.Position? {
         if let rated, rated.days.indices.contains(index) { return rated.days[index].position }
         return day.hasEntries ? Z2TargetRange.position(eaten: day.shownEaten, in: range) : nil
     }
 
-    private func row(_ day: NewProgressSummary.DayBar, position: Z2TargetRange.Position?) -> some View {
-        let name: String = day.isToday ? T("today.today") : NewTodayWeek.weekdayLabel(day.date)
-        return HStack(spacing: style.spacing.s) {
-            // GP-0360 (Design-Prüfung 16.12.): feste Spalte statt Breite 0 – sonst brach der Name Buchstabe für Buchstabe
-            // um, die Zeilen wurden hoch und Tag und Zahl waren unsichtbar.
-            Text(name)
-                .font(.caption.weight(day.isToday ? .bold : .regular))
-                .foregroundColor(style.secondaryText.color)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-                .frame(width: nameColumn, alignment: .leading)
-            GeometryReader { geo in
-                let w: CGFloat = geo.size.width
-                let x: (Double) -> CGFloat = { CGFloat(min(max($0 / scaleMax, 0), 1)) * w }
-                ZStack(alignment: .leading) {
-                    Capsule().fill(style.cardBorder.color).frame(height: track / 2)
-                    // GP-0326: Kanten in voller Farbe, damit das Band auch gegen die Karte erkennbar ist; nur links und
-                    // rechts, so laufen die sieben Zeilen als ein Band durch (GP-0371).
-                    Rectangle()
-                        .fill(style.balanceGood.color.opacity(0.14))
-                        .overlay(alignment: .leading) { Rectangle().fill(style.balanceGood.color).frame(width: 1.5) }
-                        .overlay(alignment: .trailing) { Rectangle().fill(style.balanceGood.color).frame(width: 1.5) }
-                        .frame(width: max(x(range.high) - x(range.low), 3), height: rowHeight)
-                        .offset(x: x(range.low))
-                    if day.hasEntries {
-                        Capsule().fill(color(position)).frame(width: max(x(day.shownEaten), 2), height: track / 2)
-                    }
-                }
-            }
-            .frame(height: rowHeight)
-            .frame(maxWidth: .infinity)
-            .layoutPriority(2)
-            // GP-0371 (D7): ohne Strich hinter der Zahl; die Lage zeigt das Band daneben, VoiceOver sagt sie als Wort.
-            Text(day.hasEntries ? Z2Balance.energy(day.shownEaten) : "–")
-                .font(.caption)
-                .monospacedDigit()
-                .foregroundColor(style.primaryText.color)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-                .fixedSize()
-                .frame(minWidth: valueColumn, alignment: .trailing)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(day.hasEntries
-            ? Z2Units.sentence("gp300.progress.day.a11y", name, Z2Balance.energy(day.shownEaten), positionWord(position))
-            : T("gp295.kcal.a11y.none", name))
+    private func height(_ value: Double) -> CGFloat { Self.barsHeight * CGFloat(min(max(value / scaleMax, 0), 1)) }
+
+    /// Der Zielbereich als EIN Band hinter allen Säulen.
+    private var band: some View {
+        RoundedRectangle(cornerRadius: 4, style: .continuous)
+            .fill(Z2PlateTone.range.color.opacity(0.45))
+            .frame(height: max(height(range.high) - height(range.low), 4))
+            .padding(.top, Self.barsHeight - height(range.high))
+            .accessibilityHidden(true)
     }
 
-    private func color(_ position: Z2TargetRange.Position?) -> Color {
-        switch position {
-        case .inside: return style.balanceGood.color
-        // GP-0371 (D7): kein Warnrot; beide Lagen im selben ruhigen Blau.
-        case .above, .below: return style.kcalAccent.color
-        // GP-0343 (H5): nicht gewertet (laufender Tag, unvollständig): neutral, wie „unterwegs“ auf „Heute“.
-        case .none: return style.secondaryText.color
+    private func name(_ day: NewProgressSummary.DayBar) -> String {
+        day.isToday ? T("today.today") : NewTodayWeek.weekdayLabel(day.date)
+    }
+
+    private func column(_ day: NewProgressSummary.DayBar, position: Z2TargetRange.Position?) -> some View {
+        VStack(spacing: 0) {
+            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                .fill(style.kcalAccent.color.opacity(day.isToday ? 0.45 : 1))
+                .frame(height: day.hasEntries ? max(height(day.shownEaten), 4) : 0)
+                .padding(.horizontal, 6)
+                .frame(height: Self.barsHeight, alignment: .bottom)
+            Text(name(day))
+                .font(.footnote.weight(day.isToday ? .semibold : .regular))
+                .foregroundColor(day.isToday ? style.primaryText.color : style.secondaryText.color)
+                .padding(.top, style.spacing.s)
+            Text(day.hasEntries ? Z2Balance.energy(day.shownEaten) : "–")
+                .font(.caption)
+                .foregroundColor(style.secondaryText.color)
         }
+        .lineLimit(1)
+        .minimumScaleFactor(0.6)
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(spoken(day, position: position))
+    }
+
+    /// Bedienungshilfen-Schriftgrößen: je Tag eine Zeile mit waagerechter Säule.
+    private func wideRow(_ day: NewProgressSummary.DayBar, position: Z2TargetRange.Position?) -> some View {
+        VStack(alignment: .leading, spacing: style.spacing.xs) {
+            Z2TwoPart(minGap: style.spacing.s) {
+                Text(name(day)).foregroundColor(style.secondaryText.color)
+            } trailing: {
+                Text(day.hasEntries ? Z2Balance.energy(day.shownEaten) : "–").foregroundColor(style.primaryText.color)
+            }
+            .font(.body)
+            GeometryReader { geo in
+                let width: CGFloat = geo.size.width
+                let low: CGFloat = width * CGFloat(range.low / scaleMax)
+                let high: CGFloat = width * CGFloat(min(range.high / scaleMax, 1))
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Z2PlateTone.track.color).frame(height: 10)
+                    Rectangle().fill(Z2PlateTone.range.color.opacity(0.45))
+                        .frame(width: max(high - low, 3), height: 24).offset(x: low)
+                    if day.hasEntries {
+                        Capsule().fill(style.kcalAccent.color.opacity(day.isToday ? 0.45 : 1))
+                            .frame(width: max(width * CGFloat(min(day.shownEaten / scaleMax, 1)), 4), height: 10)
+                    }
+                }
+                .frame(height: 24)
+            }
+            .frame(height: 24)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(spoken(day, position: position))
+    }
+
+    private func spoken(_ day: NewProgressSummary.DayBar, position: Z2TargetRange.Position?) -> String {
+        day.hasEntries
+            ? Z2Units.sentence("gp300.progress.day.a11y", name(day), Z2Balance.energy(day.shownEaten), positionWord(position))
+            : T("gp295.kcal.a11y.none", name(day))
     }
 
     private func positionWord(_ position: Z2TargetRange.Position?) -> String {
@@ -220,6 +197,19 @@ enum Z2MonthCells {
             + days.enumerated().map { Cell(id: $0.offset + 1, day: $0.element) }
     }
 
+    /// Der ganze Monat: nach heute kommen die Tage ohne Wert dazu.
+    static func whole(_ days: [Z2ProgressBoard.MonthDay], month: Date, calendar: Calendar) -> [Z2ProgressBoard.MonthDay] {
+        guard let interval = calendar.dateInterval(of: .month, for: month) else { return days }
+        var out: [Z2ProgressBoard.MonthDay] = days
+        var next: Date = days.last.flatMap { calendar.date(byAdding: .day, value: 1, to: $0.date) } ?? interval.start
+        while next < interval.end {
+            out.append(Z2ProgressBoard.MonthDay(date: next, eaten: nil, level: nil, position: nil))
+            guard let after = calendar.date(byAdding: .day, value: 1, to: next) else { break }
+            next = after
+        }
+        return out
+    }
+
     /// Kurze Wochentage ab dem ersten Tag der Woche.
     static func weekdays(calendar: Calendar) -> [String] {
         let symbols: [String] = calendar.shortWeekdaySymbols
@@ -229,7 +219,8 @@ enum Z2MonthCells {
     }
 }
 
-/// Kalorien im Monat: ein Feld je Tag, Farbe nach acht Stufen und dazu ein Zeichen (Farbe allein reicht nicht).
+/// Kalorien im Monat: je Tag ein Ring mit seiner Zahl in denselben Farben wie der Kalender auf „Heute“: grün im Zielbereich,
+/// grau darunter, Bernstein mit Strich darüber. Kommende Tage nur als Zahl.
 struct Z2MonthLevelsCard: View {
     let days: [Z2ProgressBoard.MonthDay]
     let month: Date
@@ -240,7 +231,7 @@ struct Z2MonthLevelsCard: View {
         let columns = Array(repeating: GridItem(.flexible(), spacing: style.spacing.xs), count: 7)
         VStack(alignment: .leading, spacing: style.spacing.s) {
             Text(T("gp300.progress.month", month.formatted(.dateTime.month(.wide))))
-                .font(.headline)
+                .font(.title3.weight(.semibold))
                 .foregroundColor(style.primaryText.color)
                 .accessibilityAddTraits(.isHeader)
                 // GP-0316: Gesamtansage für VoiceOver, bevor man die einzelnen Tage durchgeht.
@@ -257,7 +248,7 @@ struct Z2MonthLevelsCard: View {
             }
             .accessibilityHidden(true)
             LazyVGrid(columns: columns, spacing: style.spacing.xs) {
-                ForEach(Z2MonthCells.make(days: days, calendar: cal)) { item in
+                ForEach(Z2MonthCells.make(days: Z2MonthCells.whole(days, month: month, calendar: cal), calendar: cal)) { item in
                     if let day = item.day {
                         cell(day)
                     } else {
@@ -265,10 +256,9 @@ struct Z2MonthLevelsCard: View {
                     }
                 }
             }
-            legend
+            Z2LevelLegend(counts: counts)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .surfaceCard()
     }
 
     private var monthSummary: String {
@@ -276,39 +266,59 @@ struct Z2MonthLevelsCard: View {
         return T("gp300.progress.daysIn", count.inside, count.rated)
     }
 
+    private var counts: Z2LevelLegend.Counts {
+        Z2LevelLegend.Counts.make(days.map { (date: $0.date, level: Self.level($0.position)) })
+    }
+
+    /// Dieselben drei Lagen wie auf dem Teller und im Kalender.
+    static func level(_ position: Z2TargetRange.Position?) -> Z2PlateDay.Level? {
+        switch position {
+        case .below: return .below
+        case .inside: return .inside
+        case .above: return .over
+        case .none: return nil
+        }
+    }
+
     private func cell(_ day: Z2ProgressBoard.MonthDay) -> some View {
-        let fill: Color = day.level.map { style.levelColors[$0.rawValue].color } ?? style.background.color
+        let isToday: Bool = cal.isDateInToday(day.date)
+        let isFuture: Bool = day.date > .now
         return ZStack {
-            // GP-0373: jeder Tag ein kleiner Teller in seiner Farbe.
-            Circle().fill(fill)
-            Circle().strokeBorder(style.cardBorder.color, lineWidth: 1)
-            VStack(spacing: 0) {
-                Text("\(cal.component(.day, from: day.date))")
-                    .font(.system(.caption2, design: style.numberDesign))
-                    .monospacedDigit()
-                Text(sign(day.position))
-                    .font(.caption2.weight(.bold))
-            }
-            .foregroundColor(textColor(day.level))
-            .lineLimit(1)
-            .minimumScaleFactor(0.5)
+            ring(Self.level(day.position), isToday: isToday)
+            Text("\(cal.component(.day, from: day.date))")
+                .font(.subheadline.weight(isToday ? .semibold : .regular))
+                .foregroundColor(isToday ? style.kcalAccent.color : (isFuture ? style.secondaryText.color : style.primaryText.color))
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+                .padding(6)
         }
         .aspectRatio(1, contentMode: .fit)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(day.date.formatted(.dateTime.day().month(.wide)))
         .accessibilityValue(day.eaten.map { Z2Units.sentence("gp300.progress.cell.a11y", Z2Balance.energy($0), word(day.position)) }
                             ?? T("gp300.progress.cell.none"))
+        .accessibilityHidden(isFuture)
     }
 
-    /// Die Stufen-Farben sind so gewählt, dass `primaryText` hell und dunkel mindestens 4,5:1 erreicht (Test GP-0318).
-    private func textColor(_ level: Z2TargetRange.Level?) -> Color { style.primaryText.color }
-
-    private func sign(_ position: Z2TargetRange.Position?) -> String {
-        switch position {
-        case .below: return "−"
-        case .inside: return "✓"
-        case .above: return "+"
-        case .none: return " "
+    @ViewBuilder private func ring(_ level: Z2PlateDay.Level?, isToday: Bool) -> some View {
+        if isToday, level == nil {
+            Circle().fill(Z2PlateTone.accentSoft.color)
+        } else {
+            switch level {
+            case .inside:
+                Circle().fill(style.card.color)
+                Circle().strokeBorder(Z2PlateTone.range.color, lineWidth: 4)
+            case .below:
+                Circle().fill(style.card.color)
+                Circle().strokeBorder(Z2PlateTone.ring.color, lineWidth: 4)
+            case .over:
+                Circle().fill(style.card.color)
+                Circle().strokeBorder(Z2PlateTone.over.color, lineWidth: 4)
+                Capsule().fill(style.primaryText.color).frame(width: 2, height: 7)
+                    .frame(maxHeight: .infinity, alignment: .top)
+            case nil:
+                EmptyView()
+            }
         }
     }
 
@@ -320,38 +330,30 @@ struct Z2MonthLevelsCard: View {
         case .none: return ""
         }
     }
-
-    private var legend: some View {
-        // GP-0371 (D7): eine kurze Zeile statt Farbskala und Absatz.
-        Text(T("gp300.progress.legend"))
-            .font(.footnote)
-            .foregroundColor(style.secondaryText.color)
-            .fixedSize(horizontal: false, vertical: true)
-    }
 }
 
-/// Am Ende: alle Zahlen als Tabelle (Name links, Wert rechts).
+/// Am Ende: alle Zahlen als Tabelle (Name links, Wert rechts), zugeklappt; klappt an Ort und Stelle auf.
 struct Z2AllNumbersCard: View {
     let rows: [(title: String, value: String)]
     private var style: SurfaceStyle { SurfaceStyle.current }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: style.spacing.s) {
-            Text(T("gp300.progress.numbers")).font(.headline).foregroundColor(style.primaryText.color)
-                .accessibilityAddTraits(.isHeader)
-            ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
-                if index > 0 { Divider() }
-                Z2TwoPart(minGap: style.spacing.s) {
-                    Text(row.title).foregroundColor(style.secondaryText.color)
-                } trailing: {
-                    Text(row.value).monospacedDigit().foregroundColor(style.primaryText.color)
+        Z2Fold(title: T("gp300.progress.numbers")) {
+            VStack(alignment: .leading, spacing: style.spacing.s) {
+                ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
+                    if index > 0 { Divider() }
+                    Z2TwoPart(minGap: style.spacing.s) {
+                        Text(row.title).foregroundColor(style.secondaryText.color)
+                    } trailing: {
+                        Text(row.value).monospacedDigit().foregroundColor(style.primaryText.color)
+                    }
+                    .font(.subheadline)
+                    .accessibilityElement(children: .combine)
                 }
-                .font(.subheadline)
-                .accessibilityElement(children: .combine)
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .surfaceCard()
+        .padding(.horizontal, style.spacing.m)
+        .background(style.card.color, in: RoundedRectangle(cornerRadius: style.cardRadius, style: .continuous))
     }
 }
 

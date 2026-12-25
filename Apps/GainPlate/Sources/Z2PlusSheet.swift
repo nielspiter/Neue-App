@@ -87,10 +87,14 @@ struct Z2PlusSheetContent: View {
         let detail: String?
         /// Eigenes Foto dieser Mahlzeit; nil = gezeichneter Teller (GP-0371, D9).
         var photo: Data? = nil
+        /// Für den Anteil am Teller, wenn es kein Foto gibt; nil im Schutzfall.
+        var kcal: Double? = nil
     }
 
     /// GP-0340: Foto-Schätzung startet jetzt ohne Kauf- oder Tagesgrenzen-Hinweis.
     var photoAllowed: Bool = true
+    /// „Premium“ an der Foto-Zeile: ohne Test und Abo, nie im Schutzfall (`PremiumGate.showsMark`).
+    var showsPremiumMark: Bool = false
 
     /// GP-0340: Vorschau „Eintragen-Blatt mit Hauptknopf“.
     @AppStorage(Z2PreviewFlags.entrySheetKey) private var previewEntrySheet = false
@@ -124,24 +128,30 @@ struct Z2PlusSheetContent: View {
                 heading(T(quickIsOften ? "gp370.entry.often" : "s2.np45.recent.title"))
                 VStack(spacing: 0) {
                     ForEach(quick) { item in
-                        if item.id != quick.first?.id { Divider() }
                         quickRow(item)
+                            .surfaceListSegment(isFirst: item.id == quick.first?.id, isLast: item.id == quick.last?.id)
                     }
                 }
-                .surfaceCard()
             }
             heading(T("gp370.entry.more"))
             VStack(spacing: 0) {
                 ForEach(moreChoices(tiles)) { choice in
                     if choice != moreChoices(tiles).first { Divider() }
-                    wayRow(T(Stage2Wording.key(choice.titleKey)), symbol: choice.systemImage) { onPick(choice) }
+                    wayRow(T(Stage2Wording.key(choice.titleKey)), symbol: choice.systemImage,
+                           isPremium: choice == .photo && showsPremiumMark) { onPick(choice) }
                 }
                 if let onMore {
                     if !moreChoices(tiles).isEmpty { Divider() }
-                    wayRow(T("gp370.entry.menu"), symbol: "text.viewfinder", action: onMore)
+                    wayRow(T("gp370.entry.menu"), symbol: "text.viewfinder", isPremium: showsPremiumMark, action: onMore)
                 }
             }
             .surfaceCard()
+            Text(T("gp374.entry.free"))
+                .font(.subheadline)
+                .foregroundColor(style.secondaryText.color)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -186,36 +196,34 @@ struct Z2PlusSheetContent: View {
                 .accessibilityHint(T(Stage2Wording.key(NewEntryChoice.barcode.detailKey)))
             }
         }
-        .background(style.card.color, in: RoundedRectangle(cornerRadius: style.cardRadius, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: style.cardRadius, style: .continuous)
-            .strokeBorder(style.cardBorder.color, lineWidth: 1))
+        .background(style.card.color, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
     }
 
     private func heading(_ text: String) -> some View {
         Text(text)
-            .font(.headline)
+            .font(.title3.weight(.semibold))
             .foregroundColor(style.primaryText.color)
             .accessibilityAddTraits(.isHeader)
     }
 
     private func quickRow(_ item: Quick) -> some View {
         HStack(spacing: style.spacing.m) {
-            Z2FoodImage(data: item.photo, name: item.name)
+            Z2FoodImage(data: item.photo, kcal: item.kcal)
             VStack(alignment: .leading, spacing: 2) {
                 Text(item.name)
-                    .font(.body)
+                    .font(.body.weight(.medium))
                     .foregroundColor(style.primaryText.color)
                     .fixedSize(horizontal: false, vertical: true)
                 if let detail = item.detail {
                     Text(detail)
-                        .font(.footnote)
+                        .font(.subheadline)
                         .foregroundColor(style.secondaryText.color)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             Button { onQuick(item.id) } label: {
-                Image(systemName: "plus.circle.fill")
-                    .font(.title2)
+                Image(systemName: "plus")
+                    .font(.title3)
                     .foregroundColor(style.accent(for: .protein).color)
                     .frame(minWidth: 44, minHeight: 44)
                     .contentShape(Rectangle())
@@ -223,11 +231,9 @@ struct Z2PlusSheetContent: View {
             .buttonStyle(.plain)
             .accessibilityLabel(T("gp294.logAgain.a11y", item.name))
         }
-        .padding(.vertical, style.spacing.xs)
-        .frame(minHeight: 64)
     }
 
-    private func wayRow(_ title: String, symbol: String, action: @escaping () -> Void) -> some View {
+    private func wayRow(_ title: String, symbol: String, isPremium: Bool = false, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: style.spacing.s) {
                 Image(systemName: symbol)
@@ -241,6 +247,15 @@ struct Z2PlusSheetContent: View {
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: style.spacing.s)
+                if isPremium {
+                    Text(T("pay5.mark"))
+                        .font(.footnote.weight(.semibold))
+                        .foregroundColor(style.kcalAccent.color)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 4)
+                        .background(Z2PlateTone.accentSoft.color, in: Capsule())
+                        .fixedSize()
+                }
                 Image(systemName: "chevron.right")
                     .font(.footnote.weight(.semibold))
                     .foregroundColor(style.secondaryText.color)

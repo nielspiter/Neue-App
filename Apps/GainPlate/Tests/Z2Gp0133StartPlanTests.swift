@@ -278,7 +278,7 @@ final class Z2Gp0133StartPlanTests: XCTestCase {
 
     func testTextsExistInGermanAndEnglish() throws {
         let keys = ["z2s.name.title", "z2s.name.privacy", "z2s.pace.title", "z2s.pace.reach", "z2s.pace.weeks",
-                    "z2s.rem.title", "z2s.rem.note", "z2s.plan.tapToEdit", "z2s.plan.micros.show", "z2s.demo.analyzing"]
+                    "z2s.rem.title", "z2s.rem.note", "z2s.plan.tapToEdit", "z2s.plan.micros.show", "gp374.welcome.a11y"]
         for language in ["de", "en"] {
             let url = try XCTUnwrap(Bundle.main.url(forResource: "Localizable", withExtension: "strings",
                                                     subdirectory: nil, localization: language))

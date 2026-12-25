@@ -1,20 +1,16 @@
 import SwiftUI
 import PhotoCore
 
-/// D234 (Inventar Nr. 1 Willkommen): ruhige Vorführung „Teller-Foto → Zahl“ aus eigenen Formen und SF Symbols.
-/// GP-0133: als kleines Telefon wie beim Branchenführer (eigene Grafik, keine fremden Bilder): Kamera über dem Teller,
-/// dann „Wird ausgewertet“, dann der fertige Beispiel-Eintrag. Farben und Maße aus `SurfaceStyle`, Bewegung über `Z2Motion`.
+/// D234 (Inventar Nr. 1 Willkommen): ruhige Vorführung aus eigenen Formen und eigenen Beispielfotos: ein Tag füllt den Teller.
+/// Farben und Maße aus `SurfaceStyle`, Bewegung über `Z2Motion`.
 /// Nur neue Oberfläche und Stufe 2; die Stufe-1-Seite bleibt unverändert. Läuft einmal ab (keine Schleife, kein Blinken).
 /// Mit „Bewegung reduzieren“ steht gleich das fertige Bild da, ohne Bewegung.
 enum WelcomeDemo {
     /// Schritte der Vorführung, in dieser Reihenfolge.
-    /// `photo`: Kamera über dem Teller, `arrow`: wird ausgewertet, `number`: fertiger Beispiel-Eintrag.
+    /// `photo`: die erste Mahlzeit, `arrow`: drei Mahlzeiten, `number`: der ganze Tag.
     enum Step: Int, CaseIterable {
         case photo = 0, arrow, number
     }
-
-    /// Die Beispielzahl: nur zum Zeigen, kein Wert für den Nutzer.
-    static let exampleKcal = 650
 
     /// Nur neue Oberfläche und Stufe 2 (nie den Schlüssel roh lesen).
     static func isOn(defaults: UserDefaults) -> Bool {
@@ -35,90 +31,47 @@ enum WelcomeDemo {
     static func isVisible(_ part: Step, at current: Step) -> Bool { part.rawValue <= current.rawValue }
 }
 
-/// GP-0373: die Vorführung ist der Teller selbst. Erst liegt nur das Foto auf dem Teller, dann „Wird ausgewertet“, dann steht
-/// das Ergebnis da: die Mahlzeit als Stück des Tages mit ihrer Zahl. Genau so sieht es später auf „Heute“ aus.
+/// GP-0374: die Vorführung ist der Teller selbst: erst eine Mahlzeit, dann drei, dann der ganze Tag mit grünem Rand. Genau so
+/// sieht es später auf „Heute“ aus. Beispielfotos, keine Zahlen und keine Daten der Person.
 struct WelcomeDemoView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var step: WelcomeDemo.Step?
-    @ScaledMetric(relativeTo: .largeTitle) private var bigNumber: CGFloat = 44
-    private static let photo: UIImage? = Z2PaywallHero.examplePhoto()
-    private static let mealID = UUID()
 
-    private var style: SurfaceStyle { SurfaceStyle.current }
     private var current: WelcomeDemo.Step { step ?? WelcomeDemo.initialStep(reduceMotion: reduceMotion) }
-    private var side: CGFloat { typeSize.isAccessibilitySize ? 200 : 244 }
+
+    /// Fast die ganze Breite; auf kleinen iPhones begrenzt die Höhe, damit der Titel darunter sichtbar bleibt.
+    static func side(screen: CGSize, isAccessibilitySize: Bool) -> CGFloat {
+        let limit: CGFloat = isAccessibilitySize ? 240 : 349
+        return max(min(limit, screen.width - 40, screen.height * 0.41), 160)
+    }
 
     var body: some View {
-        VStack(spacing: style.spacing.m) {
-            demoPlate
-                .frame(maxWidth: .infinity)
-            Text(T("gp64.demo.caption"))
-                .font(.footnote)
-                .foregroundColor(style.secondaryText.color)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity)
-                .fixedSize(horizontal: false, vertical: true)
+        let side: CGFloat = Self.side(screen: UIScreen.main.bounds.size, isAccessibilitySize: typeSize.isAccessibilitySize)
+        Group {
+            if let example = Z2PaywallHero.example {
+                Z2PlateRing(plate: Self.shown(example.plate, at: current), side: side, photos: example.photos)
+            }
         }
+        .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(T("gp64.demo.a11y", WelcomeDemo.exampleKcal))
+        .accessibilityLabel(T("gp374.welcome.a11y"))
         .task { await run() }
     }
 
-    /// Der Tag am Ende der Vorführung: eine Mahlzeit, der Rest noch frei, der Sollbereich als grüner Bogen.
-    private static func day(eaten: Bool) -> Z2PlateDay {
-        let portion = Z2PlateDay.Portion(id: mealID, name: "", kcal: Double(WelcomeDemo.exampleKcal), protein: 0)
-        return Z2PlateDay.make(portions: eaten ? [portion] : [], shownEaten: eaten ? Double(WelcomeDemo.exampleKcal) : 0,
-                               goal: 2_400, low: 2_200, high: 2_500)
-            ?? Z2PlateDay(segments: [], bandStart: nil, bandEnd: nil)
+    /// So viele Mahlzeiten liegen in jedem Schritt auf dem Teller.
+    static func count(at step: WelcomeDemo.Step, of all: Int) -> Int {
+        switch step {
+        case .photo: return min(1, all)
+        case .arrow: return min(3, all)
+        case .number: return all
+        }
     }
 
-    private var demoPlate: some View {
-        let ringWidth: CGFloat = 28
-        let inner: CGFloat = side - 2 * ringWidth - 14
-        let done: Bool = current == .number
-        return ZStack {
-            Z2PlateRing(plate: Self.day(eaten: done), side: side, ringWidth: ringWidth)
-            if let photo = Self.photo {
-                Image(uiImage: photo)
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: inner, height: inner)
-                    .clipShape(Circle())
-                    .opacity(done ? 0 : 1)
-            }
-            if current == .arrow {
-                Text(T("z2s.demo.analyzing"))
-                    .font(.footnote.weight(.semibold))
-                    .foregroundColor(style.primaryText.color)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.7)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 6)
-                    .background(style.card.color, in: Capsule())
-                    .frame(width: inner)
-            }
-            if done { result.frame(width: inner - 16) }
-        }
-        .frame(width: side, height: side)
-        .padding(Z2PlateRing.outset(side: side))
-        .accessibilityHidden(true)
-    }
-
-    /// Schritt 3: die Zahl des Beispiels in der Mulde des Tellers.
-    private var result: some View {
-        VStack(spacing: 0) {
-            Text(T("gp291.approx", String(WelcomeDemo.exampleKcal)))
-                .font(.system(size: bigNumber, weight: .regular, design: style.numberDesign))
-                .monospacedDigit()
-                .foregroundColor(style.primaryText.color)
-                .lineLimit(1)
-                .minimumScaleFactor(0.5)
-            Text(T("gp64.demo.unit"))
-                .font(.subheadline)
-                .foregroundColor(style.secondaryText.color)
-        }
+    static func shown(_ day: Z2PlateDay, at step: WelcomeDemo.Step) -> Z2PlateDay {
+        var out: Z2PlateDay = day
+        out.segments = Array(day.segments.prefix(count(at: step, of: day.segments.count)))
+        return out
     }
 
     private func run() async {

@@ -2983,15 +2983,11 @@
 "own4.share.p.ingredient" = "%1$@ · %2$@ g";
 "own4.share.p.ingredientValues" = "%1$@ · %2$@ g · %3$@ kcal";
 "own4.step.planned.d" = "Noteer als gegeten. Je vindt ‘Overslaan’ in je dagboek.";
-"own4.start.title" = "Welkom bij Kalorama";
-"own4.start.purpose" = "Houd bij wat je eet, zie hoe je dag ervoor staat en volg je gewicht.";
-"own4.start.new" = "Opnieuw beginnen";
-"own4.start.restore" = "Bestaande back-up importeren";
+"own4.start.title" = "Je dag op één bord.";
+"own4.start.purpose" = "Elke maaltijd wordt een stuk. Is de rand groen, dan zit je in je streefbereik.";
+"own4.start.new" = "Aan de slag";
+"own4.start.restore" = "Back-up importeren";
 "own4.start.restore.d" = "Nieuwe iPhone? Zet je dagboek, doelen en eigen gerechten over vanuit je back-up.";
-"gp64.demo.a11y" = "Voorbeeld: van een foto van je bord naar een getal. De %d kcal zijn alleen een voorbeeld, geen advies voor jou.";
-"gp64.demo.caption" = "Even als voorbeeld: uit je foto komt een getal dat je kunt controleren en aanpassen.";
-"gp64.demo.unit" = "kcal";
-"z2s.demo.analyzing" = "Analyseren …";
 "z2s.demo.meal" = "Voorbeeldmaaltijd";
 "own4.backup.restore.d" = "Hier kun je een back-up controleren, bekijken en terugzetten op deze iPhone.";
 "own4.restore.purpose.first" = "Kies je back-upbestand, bijvoorbeeld uit ‘Bestanden’ of via AirDrop. Je ziet eerst wat erin zit, voordat je iets overzet.";
@@ -3054,7 +3050,7 @@
 "pay5.free.short" = "Altijd gratis: je dagboek, handmatig invoeren, zoeken, barcodes scannen en je gewicht en verloop bijhouden.";
 "pay5.free.long" = "Dagboek, handmatige invoer, zoeken, barcodes scannen, etiketten, eigen waarden en gerechten, gewicht, verloop, doelen, herinneringen, export, back-ups en gegevens wissen. Schatten via foto of tekst kan tijdens de proefperiode en met Premium.";
 "pay5.free.note" = "Dagboek, zoeken, barcode, gewicht en export blijven altijd gratis.";
-"pay5.headline" = "Makkelijker bijhouden, beter plannen";
+"pay5.headline" = "Maak een foto, zie de calorieën";
 "pay5.b.estimates" = "Schatten via foto of tekst: tot %1$d per dag in de proefperiode, ongeveer %2$d met een abonnement";
 "pay5.b.weekplan" = "Weekmenu met boodschappenlijst en vaste maaltijden";
 "pay5.b.weekly" = "Wekelijkse check die je doel afstemt op je gewichtsverloop";
@@ -3284,8 +3280,8 @@
 "gp2.fat.extra" = "ca. +%@ kcal";
 "gp2.fat.zero" = "±0 kcal";
 "gp2.detail.calm" = "Je ziet hier geen cijfers. Je kunt de naam, dag en hoeveelheid aanpassen.";
-"gp2.welcome.l1" = "Gegrilde kippendijen: %@";
-"gp2.welcome.l1.d" = "%@ eiwit. Geschat, niet gewogen: op een foto is moeilijk te zien hoeveel vet er in het vel en de marinade zit.";
+"gp2.welcome.l1" = "Roergebakken tofu met groente: %@";
+"gp2.welcome.l1.d" = "%@ eiwit. Geschat, niet gewogen: op een foto is moeilijk te zien hoeveel olie er in de pan zat.";
 "one.diary.eaten" = "Gegeten: ca. %@ kcal.";
 "one.diary.protein" = "Eiwit: ca. %1$@ van %2$@ g";
 "one.diary.missing" = "Nog ca. %@ kcal tot je doel.";
@@ -4462,12 +4458,8 @@
 "z2.group.lunch" = "Lunch";
 "z2.group.dinner" = "Avondeten";
 "z2.group.snack" = "Tussendoor";
-"z2.group.count.one" = "1 invoer";
-"z2.group.count.many" = "%@ ingevoerd";
 "z2.group.count.none" = "leeg";
 "z2.group.add.a11y" = "%@: iets toevoegen";
-"z2.group.spoken" = "%1$@, %2$@, in totaal %3$@";
-"z2.group.spoken.plain" = "%1$@, %2$@";
 "s2.plate.a11y" = "%1$@ van %2$@ kcal. %3$@";
 "s2.plate.empty" = "nog niets ingevuld";
 "nt3.empty" = "Nog niets ingevuld. Tik op de fotoknop om hier je eerste maaltijd toe te voegen.";
@@ -5468,10 +5460,9 @@
 "gp300.meals.room" = "Vandaag nog %@ kcal over";
 "gp300.meals.fits" = "Past nog binnen je dag";
 "gp300.meals.logged" = "%1$@ bijgehouden. Nog %2$@ kcal over.";
-"gp300.progress.goal" = "Doel en streefbereik";
-"gp300.progress.below" = "Gemiddeld %@ kcal: onder je streefbereik";
-"gp300.progress.inside" = "Gemiddeld %@ kcal: binnen je streefbereik";
-"gp300.progress.above" = "Gemiddeld %@ kcal: boven je streefbereik";
+"gp300.progress.below" = "Gemiddeld %@ kcal, onder je streefbereik";
+"gp300.progress.inside" = "Gemiddeld %@ kcal, binnen je streefbereik";
+"gp300.progress.above" = "Gemiddeld %@ kcal, boven je streefbereik";
 "gp300.progress.daysIn" = "%1$d van de %2$d meegetelde dagen binnen het streefbereik";
 "gp300.progress.closer" = "Dichter bij het streefbereik dan de week ervoor.";
 "gp300.progress.day.a11y" = "%1$@: %2$@ kcal, %3$@";
@@ -5481,7 +5472,6 @@
 "gp300.progress.month" = "Calorieën in %@";
 "gp300.progress.cell.a11y" = "%1$@ kcal, %2$@";
 "gp300.progress.cell.none" = "niets bijgehouden";
-"gp300.progress.legend" = "Groen: in bereik · − eronder · + erboven";
 "gp300.progress.numbers" = "Alle cijfers";
 "gp300.numbers.range" = "%1$@–%2$@ kcal";
 "gp300.numbers.daysIn" = "Dagen binnen je streefbereik (week)";
@@ -5822,11 +5812,10 @@
 "gp356.meals.empty.recent" = "Nog geen eerdere maaltijden. Wat je invoert, verschijnt hier zodat je het snel opnieuw kunt toevoegen.";
 "gp356.meals.empty.saved" = "Nog niets opgeslagen. Sla een maaltijd op bij het invoeren, dan verschijnt die hier.";
 "gp356.meals.group.other" = "Overige maaltijd";
-"gp356.strip.goal.title" = "Verschil met je streefgewicht";
+"gp356.strip.goal.title" = "Tot je streefgewicht";
 "gp356.strip.goal.under" = "%1$@ onder je streefgewicht (doel: %2$@)";
 "gp356.strip.goal.over" = "%1$@ boven je streefgewicht (doel: %2$@)";
 "gp356.strip.goal.at" = "Streefgewicht bereikt (%@)";
-"gp356.strip.change.caption" = "Sinds de start (%@). De lijn geeft het startpunt aan.";
 "gp356.strip.kcal.title" = "Gemiddelde calorie-inname per dag";
 "gp356.strip.kcal.under" = "Gemiddeld %@ kcal onder je streefbereik.";
 "gp356.strip.kcal.over" = "Gemiddeld %@ kcal boven je streefbereik.";
@@ -5849,7 +5838,6 @@
 /* GP-0370: Kalorama Nr. 22 (Teller, Geplantes, Eintragen, Ergebnis, Wochenplan, Erinnerungen) */
 "gp370.plate.left" = "kcal over";
 "gp370.plate.over" = "kcal boven je dagdoel";
-"gp370.plate.eaten" = "Gegeten: %@ kcal";
 "gp370.plate.open" = "%@ openen";
 "gp370.planned.eat" = "Gegeten";
 "gp370.planned.eat.a11y" = "%@ als gegeten toevoegen";
@@ -5873,7 +5861,6 @@
 /* GP-0371: Nachprüfung (Tag des Eintrags, Sollbereich, Bezahlseite, Rezepte, Profil) */
 "gp371.entry.day" = "Invoer voor: %@";
 "gp371.intake.over" = "Boven het streefbereik";
-"gp371.plate.inside" = "kcal · in het streefbereik";
 "gp371.plate.over" = "kcal boven het streefbereik";
 "gp371.intake.ax.over" = "%1$@ kcal gegeten, %2$@ kcal boven het streefbereik";
 "gp371.pay.charge" = "%1$d dagen gratis, vandaag betaal je niets. Eerste afschrijving: %2$@.";
@@ -5890,5 +5877,59 @@
 "gp372.restore.unreachable" = "De App Store is nu niet bereikbaar. We weten dus nog niet of er een aankoop is. Probeer het later opnieuw.";
 
 /* GP-0373: Teller überall, schnelles Eintragen auf Heute */
-"gp373.example.day" = "Voorbeelddag";
 "gp373.today.other" = "Iets anders toevoegen";
+
+/* GP-0374: Dein Tag auf einem Teller (Fassung 2) */
+"gp374.plate.goal" = "Doel";
+"gp374.plate.planned" = "gepland";
+"gp374.plate.eaten" = "kcal gegeten";
+"gp374.plate.toRange" = "kcal tot je streefbereik";
+"gp374.intake.ax" = "%1$@ kcal gegeten, nog %2$@ kcal tot je streefbereik";
+"gp374.range.inside" = "Binnen je streefbereik van %1$@ tot %2$@";
+"gp374.planned.reaches" = "Met wat je hebt gepland kom je er.";
+"gp374.planned.reaches.breakfast" = "Met het geplande ontbijt kom je er.";
+"gp374.planned.reaches.lunch" = "Met de geplande lunch kom je er.";
+"gp374.planned.reaches.dinner" = "Met het geplande avondeten kom je er.";
+"gp374.planned.reaches.snack" = "Met de geplande maaltijd kom je er.";
+"gp374.first.plate" = "Leg je eerste maaltijd op het bord";
+"gp374.first.sentence" = "Tik op de camera. Elke maaltijd wordt een stuk, tot aan de groene boog.";
+"gp374.first.other" = "Liever zoeken of scannen";
+"gp374.level.inside" = "%d in bereik";
+"gp374.level.below" = "%d eronder";
+"gp374.level.over" = "%d erboven";
+"gp374.calendar.first" = "Je eerste invoer was op %@.";
+"gp374.list.eaten" = "Gegeten";
+"gp374.macro.of" = "van %d";
+"gp374.entry.free" = "Zoeken, barcode en dagboek zijn altijd gratis.";
+"gp374.search.clear" = "Zoekopdracht wissen";
+"gp374.progress.since" = "%1$@ sinds %2$@";
+"gp374.week.title" = "Je week";
+"gp374.fold.open" = "uitgevouwen";
+"gp374.fold.closed" = "ingevouwen";
+"gp374.strip.goal.left" = "nog %@";
+"gp374.result.change" = "Wijzigen";
+"gp374.result.for" = "Invoeren bij";
+"gp374.result.after" = "Daarna nog %@ kcal tot je streefbereik";
+"gp374.result.after.inside" = "Daarna zit je in je streefbereik";
+"gp374.result.after.over" = "Daarna %@ kcal boven je streefbereik";
+"gp374.eaten.threeQuarters" = "Driekwart";
+"gp374.eaten.half" = "De helft";
+"gp374.eaten.other" = "Anders";
+"gp374.welcome.a11y" = "Voorbeeld: het dagbord vult zich met drie maaltijden tot aan het groene streefbereik.";
+"gp374.welcome.price" = "Schatten via foto hoort bij Premium: 14 dagen gratis proberen, daarna een abonnement dat doorloopt tot je opzegt. Zoeken en barcode blijven gratis.";
+"gp374.shot.oats" = "Havermout met melk";
+"gp374.shot.toast" = "Toast met gebakken ei";
+"gp374.shot.tofu" = "Roergebakken tofu met groente";
+"gp374.shot.skyr" = "Skyr met bessen";
+"gp374.shot.pasta" = "Pasta bolognese";
+"gp374.shot.salad" = "Grote salade";
+"gp374.shot.bowl" = "Rijstbowl met groente";
+"gp374.shot.curry" = "Curry met rijst";
+"gp374.shot.soup" = "Linzensoep met brood";
+"gp374.demo.tofu" = "Tofu, gebakken";
+"gp374.demo.broccoli" = "Broccoli";
+"gp374.demo.cauliflower" = "Bloemkool";
+"gp374.demo.zucchini" = "Courgette";
+"gp374.demo.sauce" = "Saus en olie";
+"gp374.demo.tip" = "Een portie rijst geeft ongeveer 350 kcal extra, een glas volle melk 130 kcal en 7 g eiwit.";
+"gp374.demo.reason" = "De stukjes zijn goed te zien; hoeveel olie er in de pan zat, is op de foto onzeker.";

@@ -37,9 +37,13 @@ struct NewEntrySheet: View {
     var body: some View {
         let quick: (items: [Z2PlusSheetContent.Quick], isOften: Bool) = quickEntries
         return VStack(alignment: .leading, spacing: style.spacing.m) {
-            Text(T("np45.sheet.title"))
-                .font(.title2.weight(.bold))
-                .foregroundColor(style.primaryText.color)
+            HStack(alignment: .top, spacing: style.spacing.s) {
+                Z2PageTitle(T("np45.sheet.title"))
+                Spacer(minLength: 0)
+                Button { dismiss() } label: { Z2RoundIcon(symbol: "xmark") }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(T("common.close"))
+            }
             Z2EntryDayNote(day: day)
             ScrollView {
                 if Z2PlusSheet.isOn() {
@@ -48,7 +52,10 @@ struct NewEntrySheet: View {
                                        onRecent: { pick(.search) },
                                        quick: quick.items, quickIsOften: quick.isOften, onQuick: { logAgain($0) },
                                        onMore: onMoreWays.map { more in { more(); dismiss() } },
-                                       photoAllowed: PremiumGate.estimateStart(core) == .allowed)
+                                       photoAllowed: PremiumGate.estimateStart(core) == .allowed,
+                                       showsPremiumMark: PremiumGate.showsMark(
+                                        hasAccess: PremiumGate.hasAccess(core),
+                                        gate: GateState.current(plan: planStore.plan)))
                 } else {
                 VStack(spacing: style.spacing.s) {
                     ForEach(choices) { choice in
@@ -63,7 +70,8 @@ struct NewEntrySheet: View {
                 }
             }
         }
-        .padding(style.spacing.m)
+        .padding(.horizontal, 20)
+        .padding(.top, 20)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(style.background.color)
         .presentationDetents([.large])
@@ -114,7 +122,8 @@ struct NewEntrySheet: View {
                                                                fewNumbersChosen: fewNumbers))
         let items: [Z2PlusSheetContent.Quick] = picked.indices.map { index in
             Z2PlusSheetContent.Quick(id: meals[index].id, name: meals[index].name,
-                                     detail: showsNumbers ? meals[index].kcalText : nil, photo: meals[index].photo)
+                                     detail: showsNumbers ? meals[index].kcalText : nil, photo: meals[index].photo,
+                                     kcal: showsNumbers ? meals[index].kcal : nil)
         }
         return (items, picked.isOften)
     }

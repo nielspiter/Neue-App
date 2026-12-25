@@ -37,7 +37,7 @@ enum Z2MeasureStrips {
     /// Die Skala reicht bis 25 % über das obere Ende, mindestens bis knapp über den Schnitt.
     static func kcal(average: Double, low: Double?, high: Double?, target: Double?) -> Scale? {
         guard average > 0, average.isFinite else { return nil }
-        let top: Double = max((high ?? target ?? average) * 1.25, average * 1.1)
+        let top: Double = kcalTop(average: average, high: high, target: target)
         guard top > 0 else { return nil }
         var band: ClosedRange<Double>?
         if let low, let high, low > 0, high >= low { band = clamp(low / top)...clamp(high / top) }
@@ -45,9 +45,17 @@ enum Z2MeasureStrips {
         return Scale(point: clamp(average / top), band: band, tick: tick)
     }
 
+    /// Rechtes Ende der Kalorien-Skala (steht am Streifen).
+    static func kcalTop(average: Double, high: Double?, target: Double?) -> Double {
+        max((high ?? target ?? average) * 1.25, average * 1.1)
+    }
+
+    /// Rechtes Ende der Verbrauchs-Skala.
+    static func spentTop(_ balance: Z2ProgressBoard.Balance) -> Double { max(balance.intake, balance.expenditure) * 1.2 }
+
     /// Verbrauch im Schnitt: Marke beim Verbrauch, Strich beim Gegessenen.
     static func spent(_ balance: Z2ProgressBoard.Balance) -> Scale {
-        let top: Double = max(balance.intake, balance.expenditure) * 1.2
+        let top: Double = spentTop(balance)
         return Scale(point: clamp(balance.expenditure / top), tick: clamp(balance.intake / top))
     }
 
@@ -72,20 +80,6 @@ enum Z2MeasureStrips {
     /// Unter 0,05 kg gilt das Zielgewicht als erreicht (eine Nachkommastelle in der Anzeige).
     static func atGoal(_ deviationKg: Double) -> Bool { abs(deviationKg) < 0.05 }
 
-    /// Streifen um das Zielgewicht: Mitte (Strich) = Ziel, links darunter, rechts darüber. Die Spanne reicht mindestens
-    /// vom Start bis zum Ziel, damit der Punkt am Anfang am Rand steht und zur Mitte wandert.
-    static func goalDeviationScale(_ journey: Z2ProgressBoard.Journey) -> Scale {
-        let deviation: Double = goalDeviation(journey)
-        let span: Double = max(abs(journey.startKg - journey.goalKg), abs(deviation), 1)
-        return Scale(point: clamp(0.5 + deviation / (2 * span)), tick: 0.5)
-    }
-
-    /// Gewichtsveränderung seit dem Start: Mitte (Strich) = Start, links weniger, rechts mehr.
-    static func changeScale(_ journey: Z2ProgressBoard.Journey) -> Scale {
-        let span: Double = max(abs(journey.startKg - journey.goalKg), abs(journey.changeKg), 1)
-        return Scale(point: clamp(0.5 + journey.changeKg / (2 * span)), tick: 0.5)
-    }
-
     /// Wie viele kcal der Schnitt über (+) oder unter (−) dem Sollbereich liegt; 0 = im Sollbereich. Gemessen am Rand
     /// des Bereichs, nicht am Tagesbedarf (Wunsch des Inhabers).
     static func rangeDeviation(average: Double, low: Double, high: Double) -> Double {
@@ -95,6 +89,6 @@ enum Z2MeasureStrips {
     }
 
     static let auswahlKeys: [String] = ["gp356.strip.goal.title", "gp356.strip.goal.under", "gp356.strip.goal.over",
-                                        "gp356.strip.goal.at", "gp356.strip.change.caption", "gp356.strip.kcal.title",
+                                        "gp356.strip.goal.at", "gp374.strip.goal.left", "gp356.strip.kcal.title",
                                         "gp356.strip.kcal.under", "gp356.strip.kcal.over", "gp356.strip.kcal.inside"]
 }

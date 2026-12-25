@@ -43,7 +43,7 @@ enum Recipe {
         onAccent: onAccent,
         scanSymbol: "camera.fill",
         layout: LayoutVariants(
-            shell: .quiet,
+            shell: .dock,
             onboardingProgress: .bar,
             onboardingOptions: .rows,
             entry: .planThenMain,
@@ -99,9 +99,9 @@ enum Recipe {
             monthlyID: "gainplate.premium.monthly",
             // 14 Tage Test (Entscheidung 30.11.2026); in App Store Connect als Einführungsangebot „2 Wochen gratis“.
             trialDays: 14,
-            // Beispielpreise nur für Bildschirmfotos, gleich wie in docs/PREISE.md (5,99 € Monat, 30,99 € Jahr).
-            sampleYearlyPrice: 30.99,
-            sampleMonthlyPrice: 5.99
+            // Beispielpreise nur für Bildschirmfotos (8,99 € Monat, 29,99 € Jahr, siehe APP.md). Es gilt immer der Preis von Apple.
+            sampleYearlyPrice: 29.99,
+            sampleMonthlyPrice: 8.99
         ),
         legal: LegalLinks(
             privacy: URL(string: "https://nielspiter.github.io/Neue-App/gainplate/privacy.html")!,

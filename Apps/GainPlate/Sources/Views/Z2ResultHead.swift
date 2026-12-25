@@ -30,6 +30,26 @@ enum Z2ResultHead {
     }
 }
 
+/// „ca. 620 kcal“ in Teile zerlegt, damit nur die Zahl groß steht. Geht mit jeder Sprache und Einheit: alles vor der ersten
+/// Ziffer, die Zahl selbst, alles danach.
+enum Z2FigureParts {
+    static func split(_ text: String) -> (lead: String, number: String, unit: String) {
+        guard let first = text.firstIndex(where: \.isNumber), let last = text.lastIndex(where: \.isNumber) else {
+            return ("", text, "")
+        }
+        let after: String.Index = text.index(after: last)
+        return (String(text[..<first]), String(text[first..<after]),
+                String(text[after...]).trimmingCharacters(in: .whitespaces))
+    }
+}
+
+/// Oberkante des Blatts über dem Foto, gemessen in der Rollansicht.
+struct Z2SheetTop: PreferenceKey {
+    static let space = "gp374.result"
+    static var defaultValue: CGFloat { 1_000 }
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = nextValue() }
+}
+
 /// Nährwerte als ein geteilter Balken mit einer Zeile darunter („● Eiweiß 32 g ● Kohlenhydrate 70 g ● Fett 20 g“).
 struct Z2MacroSplitBar: View {
     let protein: Double

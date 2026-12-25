@@ -63,8 +63,6 @@ struct Z2TodayQuick: View {
                 }
                 .padding(.horizontal, style.spacing.m)
                 .background(style.card.color, in: RoundedRectangle(cornerRadius: style.cardRadius, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: style.cardRadius, style: .continuous)
-                    .strokeBorder(style.cardBorder.color, lineWidth: 1))
             } else {
                 Button(action: action) {
                     Label(T("gp294.add"), systemImage: "plus")
@@ -88,14 +86,14 @@ struct Z2TodayQuick: View {
     private func again(_ meal: Meal) -> some View {
         HStack(spacing: style.spacing.s) {
             Z2XxlStack(spacing: style.spacing.s) {
-                Z2FoodImage(data: meal.photo, name: meal.name, side: 48)
+                Z2FoodImage(data: meal.photo, kcal: showsNumbers ? meal.kcal : nil)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(T("gp370.entry.often"))
                         .font(.footnote)
                         .foregroundColor(style.secondaryText.color)
                         .fixedSize(horizontal: false, vertical: true)
                     Z2WholeWords.text(meal.name)
-                        .font(.body.weight(.semibold))
+                        .font(.body.weight(.medium))
                         .foregroundColor(style.primaryText.color)
                         .fixedSize(horizontal: false, vertical: true)
                     if showsNumbers {
@@ -109,8 +107,8 @@ struct Z2TodayQuick: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .combine)
             Button { logAgain(meal) } label: {
-                Image(systemName: "plus.circle.fill")
-                    .font(.title)
+                Image(systemName: "plus")
+                    .font(.title3.weight(.medium))
                     .foregroundColor(style.accentTint.color)
                     .frame(minWidth: 44, minHeight: 44)
                     .contentShape(Rectangle())

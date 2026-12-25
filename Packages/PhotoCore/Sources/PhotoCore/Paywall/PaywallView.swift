@@ -53,7 +53,8 @@ public struct PaywallContent: Sendable {
     /// `nil` = „Günstiger pro Monat“ wie bisher. Beides nur, wenn das Jahresabo pro Monat wirklich günstiger ist.
     public var monthlyPriceFormat: String?
     /// Kurzfassung des ruhigen Aufbaus: höchstens drei Vorteile als schlichte Zeilen vor dem Preis; Testdauer, erste
-    /// Abbuchung und Kündigen stehen nur einmal, im Kleingedruckten unter dem Knopf. Ab Werk aus (Aufbau wie bisher).
+    /// Abbuchung, Verlängerung und Kündigen stehen nur einmal, gleich unter den Preisen und damit vor dem Kaufknopf.
+    /// Bei großer Schrift kommen die Preise zuerst. Ab Werk aus (Aufbau wie bisher).
     public var calmBrief: Bool = false
 
     public init(headline: String, subheadline: String? = nil, benefits: [PaywallBenefit], symbol: String = "sparkles", freeNote: String? = nil) {
@@ -193,9 +194,7 @@ public struct PaywallView: View {
                         // Preis, Abbuchungstag und „was gratis bleibt" stehen ohne Scrollen sichtbar oben.
                         calmTop
                         if content.calmBrief {
-                            briefBenefits
-                            plans(sideBySide: false)
-                            briefNotes
+                            ForEach(Self.briefParts(largeType: scrollsPurchaseArea), id: \.self) { briefPart($0) }
                         } else {
                             plans(sideBySide: false)
                             calmFacts
@@ -210,12 +209,16 @@ public struct PaywallView: View {
                 .readableWidth()
                 // Bei sehr großer Schrift scrollt der Kaufbereich mit, statt die halbe Seite zu verdecken.
                 if scrollsPurchaseArea {
-                    VStack(spacing: 12) { finePrintAndLinks }
+                    VStack(spacing: 12) {
+                        if !isBrief { finePrintText }
+                        linksRow
+                    }
                         .padding(.horizontal, 22)
                         .padding(.bottom, 16)
                         .readableWidth()
                 }
             }
+            .defaultScrollAnchor(Self.shotAnchor(UserDefaults.standard.string(forKey: "shotPaywallScroll")))
             .safeAreaInset(edge: .bottom) {
                 if scrollsPurchaseArea { compactBuyBar } else { bottomBar }
             }
@@ -247,6 +250,16 @@ public struct PaywallView: View {
         }
     }
 
+    /// Nur für Bildschirmfotos (`-shotPaywallScroll middle|end`, größte Schrift): Seite beginnt weiter unten. Ohne das
+    /// Startargument `nil`, also wie immer oben.
+    static func shotAnchor(_ raw: String?) -> UnitPoint? {
+        switch raw {
+        case "middle": return .center
+        case "end": return .bottom
+        default: return nil
+        }
+    }
+
     // MARK: Kopf
 
     private var hero: some View {
@@ -265,7 +278,8 @@ public struct PaywallView: View {
         VStack(spacing: 10) {
             Text(content.headline)
                 .font(theme.heading(.title))
-                .multilineTextAlignment(.center)
+                .multilineTextAlignment(isBrief ? .leading : .center)
+                .frame(maxWidth: isBrief ? .infinity : nil, alignment: isBrief ? .leading : .center)
                 .fixedSize(horizontal: false, vertical: true)
             if let subheadline = content.subheadline {
                 Text(subheadline)
@@ -342,6 +356,26 @@ public struct PaywallView: View {
         .cardSurface()
     }
 
+    /// Teile der Kurzfassung unter dem Kopf.
+    enum BriefPart: Hashable { case benefits, plans, terms, notes }
+
+    /// Reihenfolge der Kurzfassung. Die Bedingungen des Abos stehen immer direkt unter den Preisen; bei großer Schrift
+    /// kommen beide vor den Vorteilen, damit niemand kauft, ohne an Testende und Verlängerung vorbeizukommen.
+    static func briefParts(largeType: Bool) -> [BriefPart] {
+        largeType ? [.plans, .terms, .benefits, .notes] : [.benefits, .plans, .terms, .notes]
+    }
+
+    private var isBrief: Bool { theme.layout.paywall == .calm && content.calmBrief }
+
+    @ViewBuilder private func briefPart(_ part: BriefPart) -> some View {
+        switch part {
+        case .benefits: briefBenefits
+        case .plans: plans(sideBySide: false)
+        case .terms: finePrintText
+        case .notes: briefNotes
+        }
+    }
+
     /// Kurzfassung: die ersten drei Vorteile mit einem schlichten Haken, ohne Karte und ohne Trennlinien.
     private var briefBenefits: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -360,7 +394,7 @@ public struct PaywallView: View {
         }
     }
 
-    /// Kurzfassung: nur, was nicht schon unter dem Knopf steht: die Erinnerung vor Testende und was gratis bleibt.
+    /// Kurzfassung: nur, was nicht schon unter den Preisen steht: die Erinnerung vor Testende und was gratis bleibt.
     private var briefNotes: some View {
         VStack(alignment: .leading, spacing: 8) {
             if let reminderText { briefNote(reminderText) }
@@ -640,7 +674,8 @@ public struct PaywallView: View {
     private var bottomBar: some View {
         VStack(spacing: 10) {
             buyButton
-            finePrintAndLinks
+            if !isBrief { finePrintText }
+            linksRow
         }
         .padding(.horizontal, 22)
         .padding(.top, 12)
@@ -652,7 +687,8 @@ public struct PaywallView: View {
     }
 
     /// Kaufbereich bei großer Schrift: Nur der Knopf bleibt fest und sichtbar, in begrenzter Größe, damit er die Tarife
-    /// nicht verdeckt. Kleingedrucktes und Verweise stehen dann am Ende des Scrollbereichs.
+    /// nicht verdeckt. Kleingedrucktes und Verweise stehen dann am Ende des Scrollbereichs (Kurzfassung: die Bedingungen
+    /// schon unter den Preisen).
     private var compactBuyBar: some View {
         buyButton
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
@@ -697,14 +733,18 @@ public struct PaywallView: View {
         .disabled(selected == nil || isPurchasing)
     }
 
-    @ViewBuilder private var finePrintAndLinks: some View {
+    /// Bedingungen des gewählten Abos: Testdauer, erste Abbuchung, Preis, Verlängerung.
+    @ViewBuilder private var finePrintText: some View {
         if let selected {
             Text(showsSamplePrices ? L("paywall.fine.sample") + " " + finePrint(for: selected) : finePrint(for: selected))
-                .font(theme.text(.caption))
+                .font(theme.text(isBrief ? .subheadline : .caption))
                 .foregroundStyle(Color.readableSecondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
         }
+    }
+
+    private var linksRow: some View {
         // Passen die drei Verweise nicht in eine Zeile, stehen sie untereinander (kein Umbruch mitten im Wort).
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 18) { footerLinks }

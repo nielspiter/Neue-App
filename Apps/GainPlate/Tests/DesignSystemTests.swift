@@ -11,7 +11,7 @@ final class DesignSystemTests: XCTestCase {
 
     func testThemeUsesStrictDesignWithCalmBar() {
         XCTAssertEqual(Recipe.theme.system, .premium)
-        XCTAssertEqual(Recipe.theme.layout.shell, .quiet)
+        XCTAssertEqual(Recipe.theme.layout.shell, .dock)
         XCTAssertEqual(Recipe.theme.layout.paywall, .calm)
         XCTAssertEqual(Recipe.theme.buttonFill, .solid, "Keine Verläufe auf Tasten")
         XCTAssertEqual(Recipe.theme.cornerRadius, GPRadius.card)

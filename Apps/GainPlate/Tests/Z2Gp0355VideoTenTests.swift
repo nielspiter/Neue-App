@@ -234,9 +234,9 @@ final class Z2Gp0355VideoTenTests: XCTestCase {
         XCTAssertEqual(values.eaten, Z2OneCount.shownKcal(1_234, hasEstimates: true))
     }
 
-    func testGermanWordsAreZugefuehrtAndVerbleibend() throws {
+    func testGermanWordsAreGegessenAndVerbleibend() throws {
         let de = try source("Resources/de.lproj/Localizable.strings")
-        XCTAssertTrue(de.contains("\"gp355.intake.eaten\" = \"Zugeführt\";"))
+        XCTAssertTrue(de.contains("\"gp355.intake.eaten\" = \"Gegessen\";"))
         XCTAssertTrue(de.contains("\"gp355.intake.remaining\" = \"Verbleibend\";"))
     }
 

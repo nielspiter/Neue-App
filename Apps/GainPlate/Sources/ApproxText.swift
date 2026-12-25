@@ -173,16 +173,16 @@ extension ApproxDisplay {
     }
 }
 
-/// Beispiel auf der Begrüßungsseite: der gegrillte Teller aus dem Beispielfoto, gerundet wie jede Schätzung in der App
-/// („ca. 750 kcal“, „ca. 70 g Eiweiß“), ohne Spanne und ohne Sicherheitsstufe.
+/// Beispiel auf der Begrüßungsseite: die Tofu-Pfanne aus dem Beispielfoto, gerundet wie jede Schätzung in der App
+/// („ca. 600 kcal“, „ca. 40 g Eiweiß“), ohne Spanne und ohne Sicherheitsstufe.
 enum WelcomeExample {
-    static let kcal = 750.0
-    static let protein = 72.0
+    static let kcal = 620.0
+    static let protein = 38.0
 
-    /// „Gegrillte Hähnchenschenkel: ca. 750 kcal“.
+    /// „Tofu-Pfanne mit Gemüse: ca. 600 kcal“.
     static var line: String { T("gp2.welcome.l1", ApproxDisplay.kcalText(kcal)) }
 
-    /// „ca. 70 g Eiweiß. Geschätzt, nicht gewogen: …“.
+    /// „ca. 40 g Eiweiß. Geschätzt, nicht gewogen: …“.
     static var detail: String { T("gp2.welcome.l1.d", ApproxDisplay.gramsText(protein)) }
 }
 

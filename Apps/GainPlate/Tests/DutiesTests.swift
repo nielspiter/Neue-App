@@ -58,6 +58,7 @@ final class DutiesTests: XCTestCase {
     func testHalfEatenScalesCaloriesProteinAndRange() {
         let served = Nutrients(kcal: 800, protein: 50, carbs: 90, fat: 30)
         XCTAssertEqual(EatenShare.all.factor, 1)
+        XCTAssertEqual(EatenShare.threeQuarters.factor, 0.75)
         XCTAssertEqual(EatenShare.custom.factor, 1, "Menge ändern zählt über den Portionsregler, nicht doppelt")
         let half = EatenShare.scale(served, by: EatenShare.half.factor)
         XCTAssertEqual(half, Nutrients(kcal: 400, protein: 25, carbs: 45, fat: 15))

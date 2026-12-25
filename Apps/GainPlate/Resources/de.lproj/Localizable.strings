@@ -2982,15 +2982,11 @@
 "own4.share.p.ingredient" = "%1$@ · %2$@ g";
 "own4.share.p.ingredientValues" = "%1$@ · %2$@ g · %3$@ kcal";
 "own4.step.planned.d" = "Gegessen eintragen. „Entfällt“ steht im Tagebuch.";
-"own4.start.title" = "Willkommen bei Kalorama";
-"own4.start.purpose" = "Essen eintragen, sehen, wo dein Tag steht, und prüfen, ob dein Gewicht sich bewegt.";
-"own4.start.new" = "Neu starten";
-"own4.start.restore" = "Vorhandene Sicherung einlesen";
+"own4.start.title" = "Dein Tag auf einem Teller.";
+"own4.start.purpose" = "Jede Mahlzeit wird ein Stück. Ist der Rand grün, liegst du im Zielbereich.";
+"own4.start.new" = "Loslegen";
+"own4.start.restore" = "Sicherung einlesen";
 "own4.start.restore.d" = "Neues iPhone? Tagebuch, Ziele und eigene Gerichte aus deiner Sicherungsdatei übernehmen.";
-"gp64.demo.a11y" = "Beispiel: Teller-Foto, daraus wird eine Zahl. Die %d kcal sind nur ein Beispiel, keine Zahl für dich.";
-"gp64.demo.caption" = "Nur ein Beispiel: Aus deinem Foto entsteht eine Zahl, die du prüfen und ändern kannst.";
-"gp64.demo.unit" = "kcal";
-"z2s.demo.analyzing" = "Wird ausgewertet …";
 "z2s.demo.meal" = "Beispiel-Teller";
 "own4.backup.restore.d" = "Wozu: eine Sicherung prüfen, ansehen und auf diesem iPhone wiederherstellen.";
 "own4.restore.purpose.first" = "Wähle deine Sicherungsdatei, z. B. aus „Dateien“ oder per AirDrop. Danach siehst du, was darin ist, bevor etwas übernommen wird.";
@@ -3053,8 +3049,8 @@
 "pay5.free.short" = "Immer gratis: Tagebuch, Eintragen von Hand, Suche, Strichcode, Gewicht und Verlauf.";
 "pay5.free.long" = "Tagebuch, Eintragen von Hand, Suche, Strichcode, Etikett, eigene Zahlen und Gerichte, Gewicht, Verlauf, Ziele, Erinnerungen, Export, Sicherung und Löschen. Schätzungen per Foto oder Text gibt es im Test und mit Premium.";
 "pay5.free.note" = "Tagebuch, Suche, Strichcode, Gewicht und Export bleiben immer gratis.";
-"pay5.headline" = "Bequemer erfassen, besser planen";
-"pay5.b.estimates" = "Essen per Foto oder Text schätzen: im Test bis %1$d, mit Abo bis etwa %2$d am Tag";
+"pay5.headline" = "Foto machen, Kalorien sehen";
+"pay5.b.estimates" = "Essen per Foto oder Text schätzen, im Test bis %1$d, mit Abo etwa %2$d am Tag";
 "pay5.b.weekplan" = "Wochenplan mit Einkaufsliste und festen Mahlzeiten";
 "pay5.b.weekly" = "Wochen-Abgleich, der dein Ziel an die Waage anpasst";
 "pay5.b.insights" = "Tiefe Auswertungen deiner Nährwerte";
@@ -3283,8 +3279,8 @@
 "gp2.fat.extra" = "ca. +%@ kcal";
 "gp2.fat.zero" = "±0 kcal";
 "gp2.detail.calm" = "Hier stehen keine Zahlen. Name, Tag und Menge kannst du ändern.";
-"gp2.welcome.l1" = "Gegrillte Hähnchenschenkel: %@";
-"gp2.welcome.l1.d" = "%@ Eiweiß. Geschätzt, nicht gewogen: Fett in Haut und Marinade sieht man auf dem Foto schlecht.";
+"gp2.welcome.l1" = "Tofu-Pfanne mit Gemüse: %@";
+"gp2.welcome.l1.d" = "%@ Eiweiß. Geschätzt, nicht gewogen: Wie viel Öl in der Pfanne war, sieht man auf dem Foto schlecht.";
 "one.diary.eaten" = "Gegessen: ca. %@ kcal.";
 "one.diary.protein" = "Eiweiß ca. %1$@ von %2$@ g";
 "one.diary.missing" = "Bis zum Ziel fehlen noch ca. %@ kcal.";
@@ -4461,12 +4457,8 @@
 "z2.group.lunch" = "Mittag";
 "z2.group.dinner" = "Abend";
 "z2.group.snack" = "Zwischendurch";
-"z2.group.count.one" = "1 Eintrag";
-"z2.group.count.many" = "%@ Einträge";
 "z2.group.count.none" = "noch leer";
 "z2.group.add.a11y" = "%@: Eintrag hinzufügen";
-"z2.group.spoken" = "%1$@, %2$@, zusammen %3$@";
-"z2.group.spoken.plain" = "%1$@, %2$@";
 "s2.plate.a11y" = "%1$@ von %2$@ kcal. %3$@";
 "s2.plate.empty" = "noch nichts eingetragen";
 "nt3.empty" = "Noch nichts eingetragen. Tippe auf den Foto-Knopf, dann steht hier deine erste Mahlzeit.";
@@ -5426,7 +5418,7 @@
 "gp296.group.me" = "Du und die App";
 "gp296.group.data" = "Deine Daten";
 "gp296.group.help" = "Hilfe und Rechtliches";
-"gp296.row.goals" = "Ziel und Sollbereich";
+"gp296.row.goals" = "Ziel und Zielbereich";
 "gp296.row.settings" = "Darstellung und Einheiten";
 "gp296.row.help" = "Hilfe und Fragen";
 "gp296.row.legal" = "Datenschutz und Rechtliches";
@@ -5438,11 +5430,11 @@
 /* GP-0300: Sollbereich auf Heute, Ziel-Bildschirm, Mahlzeiten-Verbund, Fortschritt */
 "gp300.range.title" = "Kalorien heute";
 "gp300.range.eaten" = "%@ kcal";
-"gp300.range.band" = "Sollbereich %1$@–%2$@ kcal";
+"gp300.range.band" = "Zielbereich %1$@–%2$@ kcal";
 "gp300.range.need" = "Tagesbedarf %@ kcal";
-"gp300.range.below" = "Noch %@ kcal bis zum Sollbereich";
-"gp300.range.inside" = "Im Sollbereich";
-"gp300.range.above" = "%@ kcal über dem Sollbereich";
+"gp300.range.below" = "Noch %@ kcal bis zum Zielbereich";
+"gp300.range.inside" = "Im Zielbereich";
+"gp300.range.above" = "%@ kcal über dem Zielbereich";
 "gp300.range.surplus" = "%@ kcal über deinem Tagesbedarf";
 "gp300.range.deficit" = "%@ kcal unter deinem Tagesbedarf";
 "gp300.range.floor" = "Die untere Grenze ist auf die Mindestmenge an Kalorien angehoben. Weniger empfiehlt die App nicht.";
@@ -5454,12 +5446,12 @@
 "gp300.goal.gain" = "Zunehmen";
 "gp300.goal.locked" = "noch gesperrt";
 "gp300.goal.need" = "Dein Tagesbedarf";
-"gp300.goal.need.note" = "Geschätzt aus Größe, Gewicht, Alter und Alltag. Er ist der Bezugspunkt für den Sollbereich.";
-"gp300.goal.range" = "Dein Sollbereich";
+"gp300.goal.need.note" = "Geschätzt aus Größe, Gewicht, Alter und Alltag. Er ist der Bezugspunkt für den Zielbereich.";
+"gp300.goal.range" = "Dein Zielbereich";
 "gp300.goal.offsets" = "Grenzen: %1$@ bis %2$@ kcal zum Tagesbedarf";
 "gp300.goal.suggestion" = "Vorschlag der App: %1$@ bis %2$@ kcal";
 "gp300.goal.useSuggestion" = "Vorschlag übernehmen";
-"gp300.goal.warning" = "So weit vom Tagesbedarf weg empfiehlt die App den Sollbereich nicht, auch aus gesundheitlichen Gründen. Du kannst ihn trotzdem so einstellen; die Mindestmenge an Kalorien gilt weiter.";
+"gp300.goal.warning" = "So weit vom Tagesbedarf weg empfiehlt die App den Zielbereich nicht, auch aus gesundheitlichen Gründen. Du kannst ihn trotzdem so einstellen; die Mindestmenge an Kalorien gilt weiter.";
 "gp300.goal.lower" = "Untere Grenze";
 "gp300.goal.upper" = "Obere Grenze";
 "gp300.goal.change" = "Ziel ändern";
@@ -5467,29 +5459,27 @@
 "gp300.meals.room" = "Heute noch %@ kcal offen";
 "gp300.meals.fits" = "Passt noch in deinen Tag";
 "gp300.meals.logged" = "%1$@ eingetragen. Noch %2$@ kcal offen.";
-"gp300.progress.goal" = "Ziel und Sollbereich";
-"gp300.progress.below" = "Ø %@ kcal: unter dem Sollbereich";
-"gp300.progress.inside" = "Ø %@ kcal: im Sollbereich";
-"gp300.progress.above" = "Ø %@ kcal: über dem Sollbereich";
-"gp300.progress.daysIn" = "%1$d von %2$d gezählten Tagen im Sollbereich";
-"gp300.progress.closer" = "Näher am Sollbereich als in der Woche davor.";
+"gp300.progress.below" = "Ø %@ kcal, unter dem Zielbereich";
+"gp300.progress.inside" = "Ø %@ kcal, im Zielbereich";
+"gp300.progress.above" = "Ø %@ kcal, über dem Zielbereich";
+"gp300.progress.daysIn" = "%1$d von %2$d gezählten Tagen im Zielbereich";
+"gp300.progress.closer" = "Näher am Zielbereich als in der Woche davor.";
 "gp300.progress.day.a11y" = "%1$@: %2$@ kcal, %3$@";
-"gp300.word.below" = "unter dem Sollbereich";
-"gp300.word.inside" = "im Sollbereich";
-"gp300.word.above" = "über dem Sollbereich";
+"gp300.word.below" = "unter dem Zielbereich";
+"gp300.word.inside" = "im Zielbereich";
+"gp300.word.above" = "über dem Zielbereich";
 "gp300.progress.month" = "Kalorien im %@";
 "gp300.progress.cell.a11y" = "%1$@ kcal, %2$@";
 "gp300.progress.cell.none" = "nichts eingetragen";
-"gp300.progress.legend" = "Grün: im Sollbereich · − darunter · + darüber";
 "gp300.progress.numbers" = "Alle Zahlen";
 "gp300.numbers.range" = "%1$@–%2$@ kcal";
-"gp300.numbers.daysIn" = "Tage im Sollbereich (Woche)";
+"gp300.numbers.daysIn" = "Tage im Zielbereich (Woche)";
 "gp300.numbers.daysValue" = "%1$d von %2$d";
 "gp300.numbers.change" = "Veränderung seit dem Start";
 /* GP-0301: harte Untergrenze, laufender Tag */
 "gp301.goal.locked" = "Weiter nach unten geht es nicht: Darunter wären es zu wenig Kalorien für deinen Körper. Die Grenze schützt dich und lässt sich nicht verschieben.";
 "gp301.goal.warning" = "So viel über dem Tagesbedarf empfiehlt die App nicht, auch aus gesundheitlichen Gründen. Du kannst es trotzdem so einstellen.";
-"gp301.range.onTheWay" = "Unterwegs: noch %1$@ bis %2$@ kcal bis in deinen Sollbereich";
+"gp301.range.onTheWay" = "Unterwegs: noch %1$@ bis %2$@ kcal bis in deinen Zielbereich";
 /* GP-0302: Ziel neu berechnen */
 "gp302.title" = "Ziel neu berechnen";
 "gp302.goal" = "Ziel";
@@ -5501,27 +5491,27 @@
 "gp302.loseBlocked" = "Abnehmen ist hier gerade nicht möglich. Kalorama rechnet deshalb mit Halten.";
 "gp302.weightRange" = "Bitte gib ein Gewicht zwischen %1$@ und %2$@ an.";
 "gp302.save" = "Neues Ziel übernehmen";
-"gp302.saved" = "Übernommen. Frühere Tage behalten ihren alten Sollbereich, der Wochen-Abgleich beginnt neu.";
+"gp302.saved" = "Übernommen. Frühere Tage behalten ihren alten Zielbereich, der Wochen-Abgleich beginnt neu.";
 "gp302.bmr" = "Grundumsatz";
-"gp302.before" = "Bisher: Tagesziel %1$@ kcal, Sollbereich %2$@ bis %3$@ kcal";
+"gp302.before" = "Bisher: Tagesziel %1$@ kcal, Zielbereich %2$@ bis %3$@ kcal";
 "gp302.how" = "So wird gerechnet";
-"gp302.how.text" = "Grundumsatz nach Mifflin-St Jeor: 10 × Gewicht (%1$@) + 6,25 × Größe (%2$@) − 5 × Alter (%3$d) %4$@ = %5$@ kcal. Tagesbedarf = Grundumsatz × %6$@ für deinen Alltag = %7$@ kcal. Der Sollbereich liegt um deinen Tagesbedarf. Die Rechnung ist eine Schätzung; dein Gewicht über die Wochen zeigt, ob sie passt.";
+"gp302.how.text" = "Grundumsatz nach Mifflin-St Jeor: 10 × Gewicht (%1$@) + 6,25 × Größe (%2$@) − 5 × Alter (%3$d) %4$@ = %5$@ kcal. Tagesbedarf = Grundumsatz × %6$@ für deinen Alltag = %7$@ kcal. Der Zielbereich liegt um deinen Tagesbedarf. Die Rechnung ist eine Schätzung; dein Gewicht über die Wochen zeigt, ob sie passt.";
 /* GP-0304: Plan-Karte im Profil */
 "gp304.title" = "Dein Plan";
 /* GP-0305: Hinweis nach unten, Erinnerung, Profil-Reihenfolge */
 "gp305.lowNote" = "Das liegt unter dem, was Fachgesellschaften ohne ärztliche Begleitung empfehlen.";
-"gp305.reminder" = "Dein Gewicht hat sich seit der letzten Rechnung um mehr als 3 % verändert. Rechne dein Ziel neu, damit Tagesbedarf und Sollbereich passen.";
+"gp305.reminder" = "Dein Gewicht hat sich seit der letzten Rechnung um mehr als 3 % verändert. Rechne dein Ziel neu, damit Tagesbedarf und Zielbereich passen.";
 /* GP-0309: Hinweis Sollbereich, Tagesblatt */
-"gp309.intro.title" = "Neu: dein Sollbereich";
-"gp309.intro.text" = "Statt einer einzelnen Zahl zeigt Kalorama jetzt einen Sollbereich um deinen Tagesbedarf. Alles darin passt zu deinem Ziel, und dein Tagesziel liegt darin. Der laufende Tag zählt erst, wenn er vorbei ist. Den Sollbereich kannst du im Profil unter „Ziel und Sollbereich“ ansehen und anpassen.";
+"gp309.intro.title" = "Neu: dein Zielbereich";
+"gp309.intro.text" = "Statt einer einzelnen Zahl zeigt Kalorama jetzt einen Zielbereich um deinen Tagesbedarf. Alles darin passt zu deinem Ziel, und dein Tagesziel liegt darin. Der laufende Tag zählt erst, wenn er vorbei ist. Den Zielbereich kannst du im Profil unter „Ziel und Zielbereich“ ansehen und anpassen.";
 "gp309.intro.ok" = "Verstanden";
-"gp309.report.inRange" = "Im Sollbereich an %1$d von %2$d gezählten Tagen.";
+"gp309.report.inRange" = "Im Zielbereich an %1$d von %2$d gezählten Tagen.";
 /* GP-0313: Bedienhilfen */
 "gp313.ax.activity" = "%1$@, %2$d Minuten";
 "gp313.saved.announce" = "Neues Ziel übernommen.";
 "gp313.handle.value" = "%@ kcal zum Bedarf";
 /* GP-0314 */
-"gp314.range.raised" = "Dein Tagesziel liegt zum Schutz gerade über dem Sollbereich. Das ist so gewollt.";
+"gp314.range.raised" = "Dein Tagesziel liegt zum Schutz gerade über dem Zielbereich. Das ist so gewollt.";
 /* GP-0315: Ziel neu berechnen in zwei Schritten */
 "gp315.step1" = "Schritt 1 von 2 · Deine Angaben";
 "gp315.step2" = "Schritt 2 von 2 · Dein Ergebnis";
@@ -5531,7 +5521,7 @@
 "gp315.badge.atLimit" = "An der Grenze";
 /* GP-0317: Vorschau (nur Test-Fassungen) */
 "gp317.title" = "Vorschau";
-"gp317.targetRange" = "Sollbereich zeigen";
+"gp317.targetRange" = "Zielbereich zeigen";
 "gp317.look" = "Aussehen";
 "gp317.footer" = "Nur in Test-Fassungen; wirkt mit neuer Oberfläche und Stufe 2. Schutz, Untergrenze und gesperrtes Abnehmen gelten immer.";
 "gp317.profile" = "Profil";
@@ -5549,7 +5539,7 @@
 "gp318.look.oat" = "Hafer und Tanne";
 /* GP-0321: Vorschau Bildschirme nach Platz 1 */
 "gp321.capsule" = "Noch %@ kcal";
-"gp321.editRange" = "Sollbereich ändern";
+"gp321.editRange" = "Zielbereich ändern";
 "gp321.mealShare" = "Deckt %d %% von dem, was heute noch offen ist";
 /* GP-0323: Vorschau Profil Platz 1 */
 "gp323.section.about" = "Über dich";
@@ -5594,9 +5584,9 @@
 /* GP-0333: Wochen-Balken, Profil-Reihenfolge „Hilfe zuerst“ */
 "gp333.weekBars" = "Heute: Wochenleiste";
 "gp333.profile.rank4" = "Hilfe zuerst";
-"gp343.range.targetAbove" = "Dein Tagesziel liegt über dem Sollbereich.";
-"gp343.sync.title" = "Tagesziel an deinen Sollbereich angepasst";
-"gp343.sync.text" = "Dein Tagesziel liegt jetzt in deinem Sollbereich, und dein Tempo passt dazu. Beides kannst du jederzeit im Profil ändern.";
+"gp343.range.targetAbove" = "Dein Tagesziel liegt über dem Zielbereich.";
+"gp343.sync.title" = "Tagesziel an deinen Zielbereich angepasst";
+"gp343.sync.text" = "Dein Tagesziel liegt jetzt in deinem Zielbereich, und dein Tempo passt dazu. Beides kannst du jederzeit im Profil ändern.";
 "gp343.sync.ok" = "Verstanden";
 "gp343.word.notRated" = "nicht gezählt";
 "gp345.access.trial" = "Dein Test läuft – du kannst jetzt Fotos auswerten.";
@@ -5612,10 +5602,10 @@
 
 /* GP-0351 (Bündel 10, Soll-Abgleich Video 7): Vorschau-Punkte und Ziel ohne Sollbereich */
 "gp351.section" = "Soll-Abgleich Video 7";
-"gp351.footer" = "Ab Werk aus. „Nährwerte als eigenes Feld“ und „Ziel und Zahlen“ wirken nur, solange „Sollbereich zeigen“ aus ist. Mit Sollbereich gibt es beides schon.";
+"gp351.footer" = "Ab Werk aus. „Nährwerte als eigenes Feld“ und „Ziel und Zahlen“ wirken nur, solange „Zielbereich zeigen“ aus ist. Mit Zielbereich gibt es beides schon.";
 "gp351.macroField" = "Heute: Nährwerte als eigenes Feld";
 "gp351.mealsRecent" = "Mahlzeiten: „Zuletzt gegessen“";
-"gp351.progressGoal" = "Fortschritt: Ziel und Zahlen ohne Sollbereich";
+"gp351.progressGoal" = "Fortschritt: Ziel und Zahlen ohne Zielbereich";
 "gp351.goal.title" = "Ziel und Tagesziel";
 "gp351.goal.target" = "Tagesziel %@ kcal";
 "gp351.goal.under" = "Ø %@ kcal: unter dem Tagesziel";
@@ -5656,7 +5646,7 @@
 "gp336.spent.title" = "Verbrauch im Schnitt (geschätzt)";
 "gp336.change.reached" = "Ziel erreicht";
 "gp337.screens.footer" = "„Fünf Messstreifen“ ersetzt auf Fortschritt die Gewichtsstrecke; ist beides an, gelten die Messstreifen. „Weniger Ringe“ zeigt die kleinen Nährwert-Ringe als Balken und die Wochenleiste mit Balken, wenn dort „Bisher“ gewählt ist. Die Form der Wochenleiste gilt auch bei „Woche ganz oben“.";
-"gp337.balance.footer" = "Die Bilanz-Formen A bis F zeigt „Heute“, solange der Sollbereich aus ist. Mit Sollbereich steht dort die Sollbereich-Karte.";
+"gp337.balance.footer" = "Die Bilanz-Formen A bis F zeigt „Heute“, solange der Zielbereich aus ist. Mit Zielbereich steht dort die Zielbereich-Karte.";
 "gp338.toggle" = "Weniger Ringe (Balken)";
 "gp339.toggle" = "Eigener Ergebnis-Kopf (Foto, Suche, Strichcode, Tagebuch)";
 "gp339.score.line" = "Gesundheitswert: %1$@. %2$@";
@@ -5672,7 +5662,7 @@
 "gp355.archive.streak" = "Serie auf „Heute“";
 "gp355.archive.streak.note" = "Das Blatt mit der Zahl der Tage in Folge neben dem Datum.";
 "gp355.archive.balanceCard" = "Bisherige Kalorien-Karte";
-"gp355.archive.balanceCard.note" = "Tagesziel, gegessen und verbraucht (Formen A bis F) bzw. die Sollbereich-Karte statt „Zugeführt“ und „Verbleibend“.";
+"gp355.archive.balanceCard.note" = "Tagesziel, gegessen und verbraucht (Formen A bis F) bzw. die Zielbereich-Karte statt „Gegessen“ und „Verbleibend“.";
 "gp355.archive.dayStatus" = "Erfassungsstand";
 "gp355.archive.dayStatus.note" = "Die Zeile „Erfassungsstand“ (zum Beispiel „Nicht erfasst“) an vergangenen Tagen.";
 "gp355.calendar.ok" = "OK";
@@ -5681,11 +5671,11 @@
 "gp355.today.hint" = "Zeigt wieder den heutigen Tag.";
 "gp355.calendar.prevMonth" = "Vorheriger Monat";
 "gp355.calendar.nextMonth" = "Nächster Monat";
-"gp355.intake.eaten" = "Zugeführt";
+"gp355.intake.eaten" = "Gegessen";
 "gp355.intake.remaining" = "Verbleibend";
-"gp355.intake.ax" = "Zugeführt %1$@ kcal, verbleibend %2$@ kcal";
-"gp355.intake.ax.over" = "Zugeführt %1$@ kcal, %2$@ kcal über dem Tagesziel";
-"gp355.intake.ax.noGoal" = "Zugeführt %@ kcal";
+"gp355.intake.ax" = "Gegessen %1$@ kcal, verbleibend %2$@ kcal";
+"gp355.intake.ax.over" = "Gegessen %1$@ kcal, %2$@ kcal über dem Tagesziel";
+"gp355.intake.ax.noGoal" = "Gegessen %@ kcal";
 "gp355.archive.mealsFits" = "„Passt noch in deinen Tag“";
 "gp355.archive.mealsFits.note" = "Im Reiter „Mahlzeiten“: Vorschläge, die noch in den Tag passen, und die Zeile „Heute noch … offen“.";
 "gp355.archive.todayIdeas" = "Ideen auf „Heute“";
@@ -5821,21 +5811,20 @@
 "gp356.meals.empty.recent" = "Noch keine früheren Mahlzeiten. Eingetragenes erscheint hier zum schnellen Wiederholen.";
 "gp356.meals.empty.saved" = "Noch nichts gemerkt. Merke eine Mahlzeit beim Eintragen, dann steht sie hier.";
 "gp356.meals.group.other" = "Sonstige Mahlzeit";
-"gp356.strip.goal.title" = "Abstand zum Zielgewicht";
+"gp356.strip.goal.title" = "Bis zum Zielgewicht";
 "gp356.strip.goal.under" = "%1$@ unter dem Zielgewicht (Ziel %2$@)";
 "gp356.strip.goal.over" = "%1$@ über dem Zielgewicht (Ziel %2$@)";
 "gp356.strip.goal.at" = "Zielgewicht erreicht (%@)";
-"gp356.strip.change.caption" = "Seit dem Start (%@); der Strich ist der Start.";
 "gp356.strip.kcal.title" = "Tageskalorien im Schnitt";
-"gp356.strip.kcal.under" = "Im Schnitt %@ kcal unter dem Sollbereich.";
-"gp356.strip.kcal.over" = "Im Schnitt %@ kcal über dem Sollbereich.";
-"gp356.strip.kcal.inside" = "Im Schnitt im Sollbereich.";
+"gp356.strip.kcal.under" = "Im Schnitt %@ kcal unter dem Zielbereich.";
+"gp356.strip.kcal.over" = "Im Schnitt %@ kcal über dem Zielbereich.";
+"gp356.strip.kcal.inside" = "Im Schnitt im Zielbereich.";
 "gp355.archive.progressTen" = "Fortschritt aus Video 10";
 "gp355.archive.progressTen.note" = "Ziel, Verlauf Gewicht, Verlauf Kalorien und Energiebilanz je Woche (Stand Testversion 139) statt der Auswahl vom 13.12.";
 "gp356.profile.group.frequent" = "Oft gebraucht";
 "gp356.profile.group.rare" = "Selten gebraucht";
 "gp356.profile.group.legal" = "Rechtliches und Löschen";
-"gp356.profile.goal" = "Ziel und Sollbereich";
+"gp356.profile.goal" = "Ziel und Zielbereich";
 "gp356.profile.goal.d" = "Dein Ziel, die Tagesmengen und „Ziel neu berechnen“.";
 "gp355.archive.profileTen" = "Profil aus Video 10";
 "gp355.archive.profileTen.note" = "Das Profil nach Themen (Persönliche Angaben, Einstellungen, Ziele und Tracking, Sonstiges) statt „Oft gebraucht / Selten gebraucht“.";
@@ -5848,7 +5837,6 @@
 /* GP-0370: Kalorama Nr. 22 (Teller, Geplantes, Eintragen, Ergebnis, Wochenplan, Erinnerungen) */
 "gp370.plate.left" = "kcal verbleibend";
 "gp370.plate.over" = "kcal über dem Tagesziel";
-"gp370.plate.eaten" = "Zugeführt: %@ kcal";
 "gp370.plate.open" = "%@ öffnen";
 "gp370.planned.eat" = "Gegessen";
 "gp370.planned.eat.a11y" = "%@ als gegessen eintragen";
@@ -5871,10 +5859,9 @@
 
 /* GP-0371: Nachprüfung (Tag des Eintrags, Sollbereich, Bezahlseite, Rezepte, Profil) */
 "gp371.entry.day" = "Eintrag für: %@";
-"gp371.intake.over" = "Über dem Sollbereich";
-"gp371.plate.inside" = "kcal · im Sollbereich";
-"gp371.plate.over" = "kcal über dem Sollbereich";
-"gp371.intake.ax.over" = "Zugeführt %1$@ kcal, %2$@ kcal über dem Sollbereich";
+"gp371.intake.over" = "Über dem Zielbereich";
+"gp371.plate.over" = "kcal über dem Zielbereich";
+"gp371.intake.ax.over" = "Gegessen %1$@ kcal, %2$@ kcal über dem Zielbereich";
 "gp371.pay.charge" = "%1$d Tage gratis, heute 0 €. Erste Abbuchung: %2$@.";
 "gp371.pay.reminder" = "Tag %d: Erinnerung vor dem Ende";
 "gp371.pay.reminder.ask" = "Tag %d: Erinnerung (wenn du sie erlaubst)";
@@ -5889,5 +5876,59 @@
 "gp372.restore.unreachable" = "Der App Store ist gerade nicht erreichbar. Ob es einen Kauf gibt, lässt sich noch nicht sagen. Bitte versuch es später noch einmal.";
 
 /* GP-0373: Teller überall, schnelles Eintragen auf Heute */
-"gp373.example.day" = "Beispieltag";
 "gp373.today.other" = "Etwas anderes eintragen";
+
+/* GP-0374: Dein Tag auf einem Teller (Fassung 2) */
+"gp374.plate.goal" = "Ziel";
+"gp374.plate.planned" = "geplant";
+"gp374.plate.eaten" = "kcal gegessen";
+"gp374.plate.toRange" = "kcal bis zum Zielbereich";
+"gp374.intake.ax" = "Gegessen %1$@ kcal, noch %2$@ kcal bis zum Zielbereich";
+"gp374.range.inside" = "Im Zielbereich von %1$@ bis %2$@";
+"gp374.planned.reaches" = "Mit dem Geplanten erreichst du ihn.";
+"gp374.planned.reaches.breakfast" = "Mit dem geplanten Frühstück erreichst du ihn.";
+"gp374.planned.reaches.lunch" = "Mit dem geplanten Mittagessen erreichst du ihn.";
+"gp374.planned.reaches.dinner" = "Mit dem geplanten Abendessen erreichst du ihn.";
+"gp374.planned.reaches.snack" = "Mit der geplanten Mahlzeit erreichst du ihn.";
+"gp374.first.plate" = "Leg dein erstes Essen auf den Teller";
+"gp374.first.sentence" = "Tippe auf die Kamera. Jede Mahlzeit wird ein Stück, bis zum grünen Bogen.";
+"gp374.first.other" = "Lieber suchen oder scannen";
+"gp374.level.inside" = "%d im Zielbereich";
+"gp374.level.below" = "%d darunter";
+"gp374.level.over" = "%d darüber";
+"gp374.calendar.first" = "Dein erster Eintrag war am %@.";
+"gp374.list.eaten" = "Gegessen";
+"gp374.macro.of" = "von %d";
+"gp374.entry.free" = "Suche, Strichcode und Tagebuch sind immer gratis.";
+"gp374.search.clear" = "Suche löschen";
+"gp374.progress.since" = "%1$@ seit dem %2$@";
+"gp374.week.title" = "Deine Woche";
+"gp374.fold.open" = "aufgeklappt";
+"gp374.fold.closed" = "zugeklappt";
+"gp374.strip.goal.left" = "noch %@";
+"gp374.result.change" = "Ändern";
+"gp374.result.for" = "Eintragen für";
+"gp374.result.after" = "Danach noch %@ kcal bis zum Zielbereich";
+"gp374.result.after.inside" = "Danach bist du im Zielbereich";
+"gp374.result.after.over" = "Danach %@ kcal über dem Zielbereich";
+"gp374.eaten.threeQuarters" = "Drei Viertel";
+"gp374.eaten.half" = "Hälfte";
+"gp374.eaten.other" = "Andere";
+"gp374.welcome.a11y" = "Beispiel: Ein Tagesteller füllt sich mit drei Mahlzeiten bis an den grünen Zielbereich.";
+"gp374.welcome.price" = "Fotos schätzen gehört zu Premium: 14 Tage gratis testen, danach ein Abo, das sich verlängert, bis du kündigst. Suche und Strichcode bleiben gratis.";
+"gp374.shot.oats" = "Haferbrei mit Milch";
+"gp374.shot.toast" = "Toast mit Spiegelei";
+"gp374.shot.tofu" = "Tofu-Pfanne mit Gemüse";
+"gp374.shot.skyr" = "Skyr mit Beeren";
+"gp374.shot.pasta" = "Nudeln Bolognese";
+"gp374.shot.salad" = "Großer Salat";
+"gp374.shot.bowl" = "Reis-Bowl mit Gemüse";
+"gp374.shot.curry" = "Curry mit Reis";
+"gp374.shot.soup" = "Linsensuppe mit Brot";
+"gp374.demo.tofu" = "Tofu, gebraten";
+"gp374.demo.broccoli" = "Brokkoli";
+"gp374.demo.cauliflower" = "Blumenkohl";
+"gp374.demo.zucchini" = "Zucchini";
+"gp374.demo.sauce" = "Soße und Öl";
+"gp374.demo.tip" = "Eine Portion Reis dazu bringt dir rund +350 kcal, ein Glas Vollmilch +130 kcal und 7 g Eiweiß.";
+"gp374.demo.reason" = "Die Stücke sind gut zu sehen; wie viel Öl in der Pfanne war, ist auf dem Foto unsicher.";

@@ -90,12 +90,12 @@ final class Z2Gp0355bMealsSearchTests: XCTestCase {
         XCTAssertTrue(meals.contains("ForEach(overviewGroups(lastEaten)) { group in\n                        slotHeader(group.kind)"))
         let header = try block(meals, from: "private func slotHeader(_ kind: TodayTimeGroups.Kind) -> some View {", to: "/// F17:")
         XCTAssertTrue(header.contains("mealAdd = Z2MealGroups.addTarget(for: kind, day: Calendar.current.startOfDay(for: .now),"))
-        XCTAssertTrue(header.contains("Label(T(\"gp355b.meals.add\"), systemImage: \"plus\")"))
+        XCTAssertTrue(header.contains("Text(T(\"gp355b.meals.add\"))"))
         XCTAssertTrue(header.contains(".frame(minHeight: 44)"))
         XCTAssertTrue(header.contains(".buttonStyle(.borderless)"), "eigene Form, damit nicht die ganze Zeile tippt")
         XCTAssertTrue(meals.contains("QuickAddView(day: target.day, slotID: target.slotID)"))
         // Platz 3 (Reiter nach Tageszeit) bleibt nur als Vorschau-Wahl im Archiv.
-        XCTAssertTrue(meals.contains("} else if !shownRecent.isEmpty {\n                    // GP-0300"))
+        XCTAssertTrue(meals.contains("} else if mealsRank3, !shownRecent.isEmpty {\n                    // GP-0300"))
         XCTAssertEqual(Z2PreviewFlags.mealsVariant(defaults: fresh("gp355b-meals", stage2: true)), .standard)
         XCTAssertFalse(Z2PreviewFlags.mealsRecent(defaults: fresh("gp355b-recent", stage2: true)), "„Zuletzt gegessen“ ab Werk aus")
     }

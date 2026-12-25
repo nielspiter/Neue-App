@@ -72,7 +72,7 @@ enum AppDataWipe {
         // GP-0350: gemerkte Schutztage (nur auf dem iPhone, nicht in der Sicherung), neuer und alter Schlüssel.
         keys += [Z2OneCount.protectionDaysKey, Z2OneCount.legacyProtectionDaysKey]
         // Test-Oberfläche ohne Präfix (Werkszustand; ohne Wert gilt wieder der Ab-Werk-Wert der Fassung).
-        keys += [NewSurface.defaultsKey] + SurfaceStyle.deleteAllKeys
+        keys += [NewSurface.defaultsKey, Z2PlateScale.key] + SurfaceStyle.deleteAllKeys
         return keys
     }
 

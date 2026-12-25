@@ -141,10 +141,10 @@ final class Z2Gp0348KjTests: XCTestCase {
         XCTAssertEqual(Z2Units.sentence("gp300.meals.logged", "Müsli", e), expected("gp300.meals.logged", "Müsli", n(4184)))
         XCTAssertEqual(Z2Units.sentence("gp291.activityKcal", 30, Z2Balance.energy(300)),
                        expected("gp291.activityKcal", 30, n(1255)))
-        XCTAssertEqual(Z2Units.sentence("gp300.progress.day.a11y", "Montag", e, "im Sollbereich"),
-                       expected("gp300.progress.day.a11y", "Montag", n(4184), "im Sollbereich"))
-        XCTAssertEqual(Z2Units.sentence("gp300.progress.cell.a11y", e, "im Sollbereich"),
-                       expected("gp300.progress.cell.a11y", n(4184), "im Sollbereich"))
+        XCTAssertEqual(Z2Units.sentence("gp300.progress.day.a11y", "Montag", e, "im Zielbereich"),
+                       expected("gp300.progress.day.a11y", "Montag", n(4184), "im Zielbereich"))
+        XCTAssertEqual(Z2Units.sentence("gp300.progress.cell.a11y", e, "im Zielbereich"),
+                       expected("gp300.progress.cell.a11y", n(4184), "im Zielbereich"))
         XCTAssertEqual(Z2Units.sentence("gp295.kcal.average", e, 3, 5), expected("gp295.kcal.average", n(4184), 3, 5))
         // „ca.“ an der Zahl (Bilanz-Karte, Bereichs-Karte).
         XCTAssertEqual(Z2Units.sentence("gp328.eaten", T("gp291.approx", e)),

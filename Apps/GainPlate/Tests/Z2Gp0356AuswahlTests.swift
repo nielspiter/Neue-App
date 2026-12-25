@@ -73,7 +73,7 @@ final class Z2Gp0356AuswahlTests: XCTestCase {
         let meals = try source("Sources/Views/Z2MealsTabView.swift")
         XCTAssertTrue(meals.contains("private var usesListTabs: Bool { !mealsRank2 && !mealsRank3 && !previewRecent }"))
         XCTAssertTrue(meals.contains("if usesListTabs {\n                    listTabsBlock"))
-        XCTAssertTrue(meals.contains("placement: .navigationBarDrawer(displayMode: .always)"))
+        XCTAssertTrue(meals.contains("prompt: Text(T(usesListTabs ? \"gp356.meals.search\""), "Suchfeld immer sichtbar (GP-0374: auf der Seite selbst)")
         XCTAssertTrue(meals.contains("@AppStorage(Z2Archive.Item.mealsFits.key) private var archiveFits = false"),
                       "„Passt noch in deinen Tag“ nur über das Archiv")
     }
@@ -83,16 +83,16 @@ final class Z2Gp0356AuswahlTests: XCTestCase {
     func testGoalDeviationInsteadOfShare() {
         let below = Z2ProgressBoard.Journey(startKg: 78.3, currentKg: 79.3, goalKg: 83.3, progress: 0.2)
         XCTAssertEqual(Z2MeasureStrips.goalDeviation(below), -4.0, accuracy: 0.0001)
-        let scale = Z2MeasureStrips.goalDeviationScale(below)
-        XCTAssertEqual(scale.tick, 0.5)
-        XCTAssertLessThan(scale.point, 0.5, "unter dem Ziel links von der Mitte")
+        // GP-0374: der Streifen läuft vom Start zum Ziel, beide Enden sind beschriftet.
+        XCTAssertEqual(Z2MeasureStrips.weight(below).point, 0.2, accuracy: 0.0001)
+        XCTAssertFalse(Z2MeasureStrips.goalReached(below))
         let at = Z2ProgressBoard.Journey(startKg: 78.3, currentKg: 83.3, goalKg: 83.3, progress: 1)
         XCTAssertTrue(Z2MeasureStrips.atGoal(Z2MeasureStrips.goalDeviation(at)))
-        XCTAssertEqual(Z2MeasureStrips.goalDeviationScale(at).point, 0.5, accuracy: 0.0001)
+        XCTAssertEqual(Z2MeasureStrips.weight(at).point, 1, accuracy: 0.0001)
         let over = Z2ProgressBoard.Journey(startKg: 78.3, currentKg: 84.3, goalKg: 83.3, progress: 1)
-        XCTAssertGreaterThan(Z2MeasureStrips.goalDeviationScale(over).point, 0.5)
-        XCTAssertEqual(Z2MeasureStrips.changeScale(below).tick, 0.5)
-        XCTAssertGreaterThan(Z2MeasureStrips.changeScale(below).point, 0.5, "zugenommen: rechts vom Start")
+        XCTAssertTrue(Z2MeasureStrips.goalReached(over), "erreicht: kein „noch“ mehr")
+        XCTAssertEqual(Z2MeasureStrips.weight(over).point, 1, accuracy: 0.0001)
+        XCTAssertGreaterThan(Z2MeasureStrips.kcalTop(average: 2_800, high: 3_000, target: nil), 3_000)
     }
 
     func testCaloriesAgainstRangeNotNeed() {
@@ -202,9 +202,9 @@ final class Z2Gp0356AuswahlTests: XCTestCase {
         d.set(false, forKey: SurfaceStyle.stage2DefaultsKey)
         XCTAssertEqual(SurfaceStyle.current(defaults: d), SurfaceStyle.stage1, "Stufe 1 bleibt Stufe 1")
         let s = SurfaceStyle.stage2Chalk
-        XCTAssertEqual(s.background.light, 0xF1F3F9, "kühles Weiß")
+        XCTAssertEqual(s.background.light, 0xF5F7FA, "kühles Weiß")
         XCTAssertEqual(s.primaryButtonFill.light, 0x2447D6, "kräftiges Blau")
-        XCTAssertEqual(s.cardStyle, CardStyle(shadow: false, border: true))
+        XCTAssertEqual(s.cardStyle, CardStyle(shadow: false, border: false), "weiße Fläche auf kühlem Grund, ohne Linie")
         XCTAssertEqual(s.accentTint, SurfaceColor(light: 0x2447D6, dark: 0x8AA2FF))
         XCTAssertEqual(SurfaceStyle.stage2.accentTint, SurfaceStyle.stage2.primaryText, "bisheriges Aussehen unverändert")
     }

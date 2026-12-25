@@ -50,13 +50,17 @@ struct MealResultView: View {
     /// GP-0339: Vorschau „Eigener Ergebnis-Kopf“ (nur Stufe 2).
     @AppStorage(Z2PreviewFlags.resultHeadKey) private var previewResultHead = false
     private var ownHead: Bool { previewResultHead && Z2PhotoContrast.isStage2 }
-    /// GP-0370 (D3): ab Werk in Stufe 2 das Foto groß über die ganze Breite, die Zahl groß darunter mit der Spanne als
-    /// Skala; Erklärungen (Woran gemessen, Quelle, „geschätzt, nicht gewogen“) erst auf Tipp am „i“.
-    private var bigPhoto: Bool { Z2PhotoContrast.isStage2 && !ownHead }
-    /// GP-0373: unter dem runden Teller steht alles mittig; bei Bedienungshilfen-Größen wie bisher links.
-    private var leadingHead: Bool { ownHead || (bigPhoto && typeSize.isAccessibilitySize) }
+    /// GP-0374: ab Werk in Stufe 2 das Foto über die ganze Breite und darüber ein Blatt mit Name, Zahl und Tagesteller.
+    /// Erklärungen (Woran gemessen, Quelle, „geschätzt, nicht gewogen“) erst auf Tipp am „i“.
+    private var usesSheet: Bool { Z2PhotoContrast.isStage2 && !ownHead && !saved }
+    private var leadingHead: Bool { ownHead }
     @State private var showsExplanation = false
-    @ScaledMetric(relativeTo: .largeTitle) private var bigKcal: CGFloat = 56
+    @ScaledMetric(relativeTo: .largeTitle) private var bigKcal: CGFloat = 60
+    /// Das Foto ist hochgerollt: die runden Knöpfe bekommen einen deckenden Grund.
+    @State private var photoGone = false
+    /// Zählt jedes „Ändern“ an der Zeile mit den erkannten Zutaten und rollt zu ihrer Karte.
+    @State private var itemsFocus = 0
+    static let photoHeight: CGFloat = 240
     /// Testprotokoll Tiefensensor: dieses Ergebnis ist schon festgehalten (Kennung des Motivs).
     @State private var testLogged = false
     @State private var testMotifID: UUID?
@@ -210,12 +214,16 @@ struct MealResultView: View {
 
     private var content: some View {
         ScrollViewReader { proxy in
+        ZStack(alignment: .top) {
         ScrollView {
+            if usesSheet {
+                sheetPage
+            } else {
             // Reihenfolge (Urteil Aufgaben-1, Abschnitt 6): Status und Ziel, was erkannt wurde, die eine Zahl mit „ca.“,
             // Menge, Fett, dann die eine Aktion unten. Das Foto ist klein, damit Menge und Fettfrage ohne Rollen sichtbar sind.
             VStack(spacing: GPSpace.outer) {
                 topBar
-                draftHeader
+                compactHeader
                 if saved {
                     // Nach der Buchung ein kurzer Beleg statt des verblassten Formulars (Gegenlesen Aufgaben-2, 4).
                     receiptCard
@@ -228,8 +236,16 @@ struct MealResultView: View {
             .padding(.bottom, Z2PhotoContrast.bottomPadding(base: GPSpace.section, stage2: Z2PhotoContrast.isStage2))
             // Paket P7 (Nr. 37): Ergebnis im Foto-Ablauf des Kerns auf dem iPad als lesbare Spalte (eigene Ansicht der App).
             .gpReadableWidth()
+            }
+        }
+        .coordinateSpace(name: Z2SheetTop.space)
+        .ignoresSafeArea(edges: usesSheet ? .top : [])
+        if usesSheet { floatingBar }
         }
         .safeAreaInset(edge: .bottom) { actions }
+        .onChange(of: itemsFocus) { _, _ in
+            withAnimation(.snappy) { proxy.scrollTo(Z2ResultScrollShot.itemsID, anchor: .center) }
+        }
         .onChange(of: portionFocus) { _, _ in
             withAnimation(.snappy) { proxy.scrollTo("portion", anchor: .center) }
         }
@@ -238,6 +254,210 @@ struct MealResultView: View {
             guard let target = Z2ResultScrollShot.target() else { return }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { proxy.scrollTo(target, anchor: .top) }
         }
+        }
+    }
+
+    // MARK: GP-0374 Blatt über dem Foto
+
+    private var sheetPage: some View {
+        VStack(spacing: 0) {
+            Image(uiImage: image)
+                .resizable()
+                .scaledToFill()
+                .frame(maxWidth: .infinity)
+                .frame(height: Self.photoHeight + 28)
+                .clipped()
+                // Uhrzeit und Akku bleiben auf jedem Foto lesbar.
+                .overlay(alignment: .top) {
+                    LinearGradient(colors: [SurfaceStyle.current.background.color.opacity(0.7),
+                                            SurfaceStyle.current.background.color.opacity(0)],
+                                   startPoint: .top, endPoint: .bottom)
+                        .frame(height: 64)
+                }
+                // Ein hohes Foto ragt unsichtbar über den Rahmen und finge sonst Tipps auf „Schließen“ ab.
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+            sheetBody
+                .padding(.horizontal, 20)
+                .padding(.top, 24)
+                .padding(.bottom, GPSpace.section)
+                .gpReadableWidth()
+                .frame(maxWidth: .infinity)
+                .background(SurfaceStyle.current.background.color,
+                            in: UnevenRoundedRectangle(topLeadingRadius: 28, topTrailingRadius: 28, style: .continuous))
+                .background(GeometryReader { geo in
+                    Color.clear.preference(key: Z2SheetTop.self, value: geo.frame(in: .named(Z2SheetTop.space)).minY)
+                })
+                .padding(.top, -28)
+        }
+        .onPreferenceChange(Z2SheetTop.self) { top in
+            let gone: Bool = top < 130
+            if gone != photoGone { photoGone = gone }
+        }
+    }
+
+    /// Schließen und „…“ bleiben oben stehen.
+    private var floatingBar: some View {
+        topBar
+            .padding(.horizontal, 20)
+            .padding(.bottom, 8)
+            .background {
+                if photoGone {
+                    SurfaceStyle.current.background.color
+                        .ignoresSafeArea(edges: .top)
+                        .overlay(alignment: .bottom) {
+                            Rectangle().fill(SurfaceStyle.current.cardBorder.color).frame(height: 1)
+                        }
+                }
+            }
+    }
+
+    private var sheetBody: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            VStack(alignment: .leading, spacing: 8) {
+                TextField(T("result.name"), text: $name, axis: .vertical)
+                    .font(.title2.weight(.semibold))
+                    .foregroundColor(SurfaceStyle.current.primaryText.color)
+                    .lineLimit(1...3)
+                sheetFigure
+                foundLine
+            }
+            if questionOpen { questionCard }
+            if showsNumbers { macroChips }
+            if analysis.isFood { eatenRow }
+            // Der Regler erst nach „Andere“.
+            if eaten == .custom { portionCard.id("portion") }
+            BookingHeader(isRow: true)
+            if typeSize.isAccessibilitySize, let after = afterLine {
+                Text(after)
+                    .font(.body)
+                    .foregroundColor(SurfaceStyle.current.secondaryText.color)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if question != .none, !questionOpen { questionCard }
+            VStack(alignment: .leading, spacing: 8) {
+                explanationButton
+                if showsExplanation { explanation }
+            }
+            resultDetails
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Zahl, Spanne und daneben der Tag mit dieser Mahlzeit als kräftigem Stück. Ohne Zahlen (Schutzfall, zahlenarm) nichts.
+    @ViewBuilder private var sheetFigure: some View {
+        let plate: Z2PlateDay? = showsNumbers ? resultPlate : nil
+        if showsNumbers {
+            HStack(alignment: .center, spacing: 12) {
+                VStack(alignment: .leading, spacing: 4) {
+                    if eaten != .all {
+                        Text(ResultWording.prefix(eaten: eaten, portion: portion) + ":")
+                            .font(.subheadline)
+                            .foregroundColor(hintColor)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    figureText
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.45)
+                        .contentTransition(.numericText())
+                    if let rangeLine = Z2PhotoRange.line(low: range.low, high: range.high, enabled: Z2PhotoRange.isOn()) {
+                        Text(rangeLine)
+                            .font(.subheadline)
+                            .foregroundColor(hintColor)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    if showsVeryRough {
+                        Label(T("one.rough"), systemImage: "exclamationmark.circle")
+                            .font(.footnote.weight(.semibold))
+                            .foregroundColor(hintColor)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(ResultWording.mainLine(eaten: eaten, portion: portion, kcal: scaled.kcal))
+                .accessibilityValue(showsVeryRough ? T("one.rough") : "")
+                .accessibilityHint(resultHint)
+                if let plate {
+                    Z2PlateRing(plate: plate, side: 108, photos: platePhotos, highlighted: Self.newMealID)
+                        .accessibilityHidden(true)
+                }
+            }
+            if smallShown && eaten != .custom { amountYourselfButton }
+        }
+    }
+
+    /// „ca. 620 kcal“ in einer Zeile: die Zahl groß, das „ca.“ und die Einheit klein, nie allein umgebrochen.
+    private var figureText: Text {
+        let parts = Z2FigureParts.split(resultKcalText)
+        let style: SurfaceStyle = SurfaceStyle.current
+        return Text(verbatim: parts.lead).font(.title2).foregroundColor(style.primaryText.color)
+            + Text(verbatim: parts.number).font(.system(size: min(bigKcal, 96), weight: .light)).tracking(-2)
+                .foregroundColor(style.primaryText.color)
+            + Text(verbatim: "\u{00A0}" + parts.unit).font(.body).foregroundColor(style.secondaryText.color)
+    }
+
+    /// Was auf dem Foto erkannt wurde, mit dem Weg zum Berichtigen gleich daneben.
+    @ViewBuilder private var foundLine: some View {
+        let names: String = includedItems.map(\.name).joined(separator: ", ")
+        if !names.isEmpty {
+            Button {
+                Haptics.tick()
+                itemsFocus += 1
+            } label: {
+                Z2TwoPart(alignment: .firstTextBaseline, minGap: 12) {
+                    Text(names)
+                        .foregroundColor(SurfaceStyle.current.primaryText.color)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                } trailing: {
+                    Text(T("gp374.result.change"))
+                        .fontWeight(.semibold)
+                        .foregroundColor(SurfaceStyle.current.kcalAccent.color)
+                        .fixedSize()
+                }
+                .font(.body)
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    /// „geschätzt, nicht gewogen“, Grund der Unsicherheit und Quelle mit Stand.
+    @ViewBuilder private var explanation: some View {
+        Text(resultHint)
+            .font(.footnote)
+            .foregroundColor(hintColor)
+            .fixedSize(horizontal: false, vertical: true)
+        if let reason = confidenceReason {
+            Text(reason)
+                .font(.footnote)
+                .foregroundColor(hintColor)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        SourceNote(.estimated, source: Z2ResultSource.source(), asOf: analyzedAt)
+    }
+
+    /// Fotos der Stücke auf dem Teller; das neue Stück trägt das eben gemachte Foto.
+    private var platePhotos: [UUID: UIImage] {
+        var out: [UUID: UIImage] = [Self.newMealID: image]
+        for meal in meals.on(draft.day) {
+            if let photo = Z2PlateImages.mini(id: meal.id, load: { meal.photo }) { out[meal.id] = photo }
+        }
+        return out
+    }
+
+    /// „Danach noch 1.090 kcal bis zum Zielbereich“; nur mit Zahlen und Zielbereich.
+    private var afterLine: String? {
+        guard showsNumbers, analysis.isFood, Z2TargetRange.isOn(),
+              let target = Z2TargetRange.current(plan: planStore.plan, latest: Z2TargetRange.weighing(weights.first),
+                                                 protection: false) else { return nil }
+        let before: Double = meals.on(draft.day).filter { !savedIDs.contains($0.id) }.totals.kcal
+        let total: Double = Z2OneCount.shownKcal(before + MealEstimate.rounded(scaled.kcal), hasEstimates: true)
+        switch Z2TargetRange.position(eaten: total, in: target) {
+        case .below: return Z2Units.sentence("gp374.result.after", Z2Balance.energy(target.low - total))
+        case .inside: return T("gp374.result.after.inside")
+        case .above: return Z2Units.sentence("gp374.result.after.over", Z2Balance.energy(total - target.high))
         }
     }
 
@@ -254,8 +474,7 @@ struct MealResultView: View {
                             // Bis zur Antwort blasser: die Zahl ist noch grob, solange die Frage offen ist (Prüfer-Bedingung).
                             .opacity(Z2PhotoContrast.figureOpacity(questionOpen: questionOpen, stage2: Z2PhotoContrast.isStage2))
                     }
-                    // GP-0372: mit großem Foto ohne diesen Satz; die Frage selbst steht dann ganz über dem Knopf.
-                    if questionOpen, !bigPhoto {
+                    if questionOpen {
                         Label(T("q.open.hint"), systemImage: "arrow.down.circle")
                             .font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -265,11 +484,8 @@ struct MealResultView: View {
                     if analysis.isFood { eatenRow }
                     // Die eine Frage steht direkt darunter: Bei „niedrig“ zuerst die Frage, nicht eine geratene Zahl.
                     questionCard
-                    if bigPhoto, showsNumbers, questionOpen {
-                        explanationButton.frame(maxWidth: .infinity, alignment: .leading)
-                    }
                     // Grund der Unsicherheit (ohne Stufe), damit man ihn auf dem Foto nachprüfen kann.
-                    if !bigPhoto || showsExplanation, let reason = confidenceReason {
+                    if let reason = confidenceReason {
                         Text(reason)
                             .font(GPText.caption.font)
                             .foregroundStyle(Color.surfaceSecondary)
@@ -279,14 +495,16 @@ struct MealResultView: View {
                     // Der Regler erst nach „Menge ändern“: bei „Hälfte“ stünde sonst „Portion 1 ×“ daneben.
                     if eaten == .custom { portionCard.id("portion") }
                     // GP-0225 (A13): Quelle (KI-Dienst) und Stand (Zeitpunkt der Auswertung) bei „geschätzt“.
-                    if !bigPhoto || showsExplanation {
-                        SourceNote(.estimated, source: Z2ResultSource.source(), asOf: analyzedAt)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                    // Zahlenarm und im Schutzfall steht oben keine Zahl mit „i“: dann hier.
-                    if bigPhoto, !showsNumbers { explanationButton.frame(maxWidth: .infinity, alignment: .leading) }
+                    SourceNote(.estimated, source: Z2ResultSource.source(), asOf: analyzedAt)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 if showsNumbers { macroChips }
+                resultDetails
+    }
+
+    /// Alles unter der Hauptzahl, in beiden Anordnungen gleich.
+    @ViewBuilder
+    private var resultDetails: some View {
                 // DA-Z2-0016: Gesundheitswert je Mahlzeit (nur Stufe 2; nie im Schutzfall, nie zahlenarm).
                 if analysis.isFood,
                    Z2MealScore.isAvailable(.photoResult, gate: GateState(status: CareStatus.current(plan: planStore.plan),
@@ -392,11 +610,7 @@ struct MealResultView: View {
     private var topBar: some View {
         HStack {
             Button(action: scan.close) {
-                Image(systemName: "xmark")
-                    .font(.body.weight(.bold))
-                    .foregroundStyle(.primary)
-                    .frame(width: 38, height: 38)
-                    .background(Color.secondary.opacity(0.15), in: Circle())
+                Z2RoundIcon(symbol: "xmark")
             }
             .accessibilityLabel(T("common.close"))
             Spacer(minLength: 8)
@@ -407,53 +621,6 @@ struct MealResultView: View {
 
     /// Status und erkannter Teller: „Foto-Entwurf · noch nicht eingetragen“, nach der Buchung „Eingetragen in Mittag“.
     /// Das kleine Foto hilft beim Wiedererkennen, ohne die Mengenwahl vom Bildschirm zu schieben.
-    @ViewBuilder private var draftHeader: some View {
-        if bigPhoto, !saved, !typeSize.isAccessibilitySize {
-            VStack(spacing: GPSpace.tight) {
-                resultPhotoPlate
-                statusLabel
-                TextField(T("result.name"), text: $name, axis: .vertical)
-                    .font(GPText.title.font)
-                    .multilineTextAlignment(.center)
-                    .lineLimit(1...3)
-            }
-            .frame(maxWidth: .infinity)
-            // Der Teller rückt zwischen „Schließen“ und „…“; darunter bleibt Platz für Zahl, Spanne und Frage.
-            .padding(.top, -40)
-        } else {
-            compactHeader
-        }
-    }
-
-    /// GP-0373: dein Foto liegt auf dem Teller. Der Rand darum ist der Tag: was schon gegessen ist, blass, diese Mahlzeit kräftig.
-    /// Ohne Zahlen (Schutzfall, zahlenarm) und ohne Tagesziel nur das Foto auf dem Porzellan, ohne Anteil am Tag.
-    private var resultPhotoPlate: some View {
-        // Mit offener Frage kleiner, damit Zahl, Spanne und Frage ohne Rollen zu sehen sind.
-        let side: CGFloat = questionOpen ? 188 : 236
-        let ringWidth: CGFloat = 14
-        let plate: Z2PlateDay? = showsNumbers ? resultPlate : nil
-        let inner: CGFloat = side - 2 * ringWidth - 12
-        return ZStack {
-            if let plate {
-                Z2PlateRing(plate: plate, side: side, ringWidth: ringWidth, highlighted: Self.newMealID)
-            } else {
-                Circle().fill(SurfaceStyle.current.porcelain)
-                Circle().strokeBorder(SurfaceStyle.current.cardBorder.color, lineWidth: 1)
-            }
-            Image(uiImage: image)
-                .resizable()
-                .scaledToFill()
-                .frame(width: inner, height: inner)
-                .clipShape(Circle())
-                .overlay(Circle().strokeBorder(SurfaceStyle.current.primaryText.color.opacity(0.14), lineWidth: 1))
-        }
-        .frame(width: side, height: side)
-        .padding(Z2PlateRing.outset(side: side))
-        // Ein hohes Foto ragt unsichtbar über den Rahmen und finge sonst Tipps auf „Schließen“ ab.
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
-    }
-
     private var compactHeader: some View {
         let side: CGFloat = typeSize.isAccessibilitySize ? 64 : 84
         return HStack(alignment: .center, spacing: 14) {
@@ -684,7 +851,7 @@ struct MealResultView: View {
             approxFigure
             // Stufe 2 (GP-0022, D197): Spanne und Herkunft aus den vorhandenen Werten; ohne Schalter nichts.
             if let rangeLine = Z2PhotoRange.line(low: range.low, high: range.high, enabled: Z2PhotoRange.isOn()),
-               ownHead || bigPhoto, let band = Z2ResultHead.band(kcal: scaled.kcal, low: range.low, high: range.high) {
+               ownHead, let band = Z2ResultHead.band(kcal: scaled.kcal, low: range.low, high: range.high) {
                 // GP-0339: Spanne als Band mit Marke beim Wert, Satz darunter.
                 Z2KcalBandLine(band: band, caption: rangeLine, centered: !leadingHead)
             } else if let rangeLine = Z2PhotoRange.line(low: range.low, high: range.high, enabled: Z2PhotoRange.isOn()) {
@@ -696,17 +863,16 @@ struct MealResultView: View {
             }
             // Eigener Knopf außerhalb der zusammengefassten Zahl, damit VoiceOver ihn erreicht.
             if smallShown && eaten != .custom { amountYourselfButton }
-            if bigPhoto, !questionOpen { explanationButton }
         }
     }
 
-    /// Kennung des neuen Bogens am Tellerrand.
+    /// Kennung des neuen Stücks.
     private static let newMealID = UUID()
 
-    /// GP-0371 (D8): der Teller des gewählten Tags mit dieser Mahlzeit als kräftigem Bogen. Nur mit großer Zahl, nur
+    /// GP-0371 (D8): der Teller des gewählten Tags mit dieser Mahlzeit als kräftigem Stück. Nur
     /// für Essen und mit Tagesziel; bei Bedienungshilfen-Größen gehört die Breite der Zahl.
     private var resultPlate: Z2PlateDay? {
-        guard bigPhoto, analysis.isFood, !typeSize.isAccessibilitySize, let plan = planStore.plan else { return nil }
+        guard analysis.isFood, !typeSize.isAccessibilitySize, let plan = planStore.plan else { return nil }
         // Nach dem Eintragen steht die Mahlzeit schon im Tag: nicht doppelt zählen.
         let before: [Meal] = meals.on(draft.day).filter { !savedIDs.contains($0.id) }.sorted { $0.date < $1.date }
         var portions: [Z2PlateDay.Portion] = before.map { meal in
@@ -729,7 +895,7 @@ struct MealResultView: View {
                 .fixedSize(horizontal: false, vertical: true)
             // Die eine große Kennzahl des Bildschirms (Leitfaden: Kennzahl 32 halbfett, wächst mit der Schrift).
             Text(resultKcalText)
-                .modifier(ResultFigure(big: bigPhoto ? bigKcal : nil))
+                .textRole(.figure)
                 .foregroundStyle(figureColor)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
@@ -739,13 +905,11 @@ struct MealResultView: View {
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(hintColor)
             }
-            if !bigPhoto || showsExplanation {
-                Text(resultHint)
-                    .font(GPText.caption.font)
-                    .foregroundStyle(hintColor)
-                    .multilineTextAlignment(leadingHead ? .leading : .center)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            Text(resultHint)
+                .font(GPText.caption.font)
+                .foregroundStyle(hintColor)
+                .multilineTextAlignment(leadingHead ? .leading : .center)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: leadingHead ? .leading : .center)
         .accessibilityElement(children: .ignore)
@@ -1129,11 +1293,18 @@ struct MealResultView: View {
                     Button(T("result.done"), action: scan.close).surfacePrimaryButton()
                 }
             } else {
+                if usesSheet, !typeSize.isAccessibilitySize, let after = afterLine {
+                    Text(after)
+                        .font(.subheadline)
+                        .foregroundColor(SurfaceStyle.current.secondaryText.color)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 // Genau eine Aktion bucht. Menge und Fettantwort ändern nur den Entwurf (Urteil Aufgaben-1, Abschnitt 6).
                 Button {
                     save()
                 } label: {
-                    Label(T("book4.log"), systemImage: "plus")
+                    Text(T("book4.log"))
                 }
                 .surfacePrimaryButton()
             }
@@ -1145,7 +1316,13 @@ struct MealResultView: View {
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         // Paket P7 (Nr. 37): Knöpfe in derselben lesbaren Spalte wie das Ergebnis, die Leiste selbst über die ganze Breite.
         .gpReadableWidth()
-        .background(.bar)
+        .background(alignment: .top) {
+            SurfaceStyle.current.background.color
+                .ignoresSafeArea(edges: .bottom)
+                .overlay(alignment: .top) {
+                    Rectangle().fill(SurfaceStyle.current.cardBorder.color).frame(height: 1)
+                }
+        }
         .task(id: "\(portion)-\(eaten.rawValue)-\(fat?.rawValue ?? "")-\(excluded.count)-\(gramEdits.values.reduce(0, +))-\(String(describing: questionState))") { renderShare() }
         .onAppear(perform: recordTestLog)
     }
@@ -1187,11 +1364,11 @@ struct MealResultView: View {
     private var eatenRow: some View {
         let small: Bool = isSmallEstimate
         let title: String = small ? T("rob.small.title") : T("astra1.result.eatenTitle")
-        let titleFont: Font = small ? GPText.section.font : GPText.caption.font
+        let titleFont: Font = small || usesSheet ? GPText.section.font : GPText.caption.font
         let fill: Color = small ? Color.cardBackground : Color.clear
         return VStack(alignment: .leading, spacing: Z2PhotoContrast.chipRowSpacing(stage2: Z2PhotoContrast.isStage2)) {
             Text(title).font(titleFont)
-                .foregroundStyle(small ? AnyShapeStyle(Color.primary) : AnyShapeStyle(Color.surfaceSecondary))
+                .foregroundStyle(small || usesSheet ? AnyShapeStyle(Color.primary) : AnyShapeStyle(Color.surfaceSecondary))
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
             if small {
@@ -1239,40 +1416,15 @@ struct MealResultView: View {
         .accessibilityAddTraits(on ? .isSelected : [])
     }
 
-    /// Alles · Etwa die Hälfte · Menge ändern, je ein Tipp.
+    /// Alles, ¾, ½ oder eine andere Menge, je ein Tipp; bei Bedienungshilfen-Größen als Zeilen mit ganzen Wörtern.
     private var eatenChips: some View {
-        // GP-0285 (Lauf 48284301600): mit ViewThatFits meldete die Bedienhilfen-Prüfung weiter „Dynamic Type teilweise“.
-        // Darum feste Anordnung nach Schriftgröße: bis „groß“ in einer Reihe (Wörter dürfen umbrechen, nichts wird
-        // abgeschnitten), bei Bedienungshilfen-Größen untereinander.
-        let spacing: CGFloat = Z2PhotoContrast.chipSpacing(stage2: Z2PhotoContrast.isStage2)
-        let layout: AnyLayout = typeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(spacing: spacing))
-            : AnyLayout(HStackLayout(alignment: .top, spacing: spacing))
-        return layout {
-            ForEach(EatenShare.allCases) { option in eatenChip(option) }
-        }
-    }
-
-    private func eatenChip(_ option: EatenShare) -> some View {
-        let on = eaten == option
-        return Button {
+        Z2Segments(items: EatenShare.allCases.map { share in
+            Z2Segments.Item(value: share, title: typeSize.isAccessibilitySize ? share.spoken : share.short, spoken: share.spoken)
+        }, selection: eaten, onSelect: { option in
             Haptics.tick()
             withAnimation(.snappy) { eaten = option }
             if option == .custom { portionFocus += 1 }
-        } label: {
-            Text(option.title)
-                .font(GPText.section.font)
-                // GP-0285: weder feste Zeilenzahl noch feste Breite (beides wertet die Bedienhilfen-Prüfung als „Dynamic Type
-                // teilweise“, Lauf 48278926363). Lange Wörter brechen um, die Anordnung kommt aus `eatenChips`.
-                .fixedSize(horizontal: false, vertical: true)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, 8)
-                .padding(.vertical, 6)
-                .frame(maxWidth: .infinity, minHeight: 44)
-                .gpChoice(on)
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(on ? .isSelected : [])
+        })
     }
 
     private func renderShare() {
@@ -1316,11 +1468,7 @@ struct MealResultView: View {
                 }
             }
         } label: {
-            Image(systemName: "ellipsis")
-                .font(.body.weight(.bold))
-                .foregroundStyle(.primary)
-                .frame(width: 38, height: 38)
-                .background(Color.secondary.opacity(0.15), in: Circle())
+            Z2RoundIcon(symbol: "ellipsis")
         }
         .accessibilityLabel(T("book4.result.more"))
     }
@@ -1469,20 +1617,5 @@ struct ShareCardView: View {
         .frame(width: 360, height: 640)
         .background(theme.accent)
         .environment(\.colorScheme, .light)
-    }
-}
-
-/// GP-0370 (D3): die Kennzahl des Ergebnisses, groß und leicht (56 pt, wächst mit der Schrift) oder wie bisher.
-private struct ResultFigure: ViewModifier {
-    let big: CGFloat?
-
-    @ViewBuilder func body(content: Content) -> some View {
-        if let big {
-            content
-                .font(.system(size: big, weight: .regular, design: SurfaceStyle.current.numberDesign))
-                .monospacedDigit()
-        } else {
-            content.textRole(.figure)
-        }
     }
 }

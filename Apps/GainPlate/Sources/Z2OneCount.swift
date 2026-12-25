@@ -181,6 +181,8 @@ enum Z2OneCount {
         var progress: Double
         var neutral: Bool
         var countedIn: Bool
+        /// GP-0374: Lage zum Zielbereich (bzw. zum Tagesziel) für Rand und Farbe; `nil` = nicht gewertet oder ohne Einträge.
+        var level: Z2PlateDay.Level? = nil
     }
 
     /// Ringe nach derselben Zählung wie Fortschritt und Wochenbericht. Der Ring ist Teil der Tagesanzeige: der laufende Tag
@@ -209,10 +211,10 @@ enum Z2OneCount {
                 let day: Z2ProgressBoard.RatedDay = rated.days[index]
                 guard bar.hasEntries else { return RingMark(has: false, progress: 0, neutral: false, countedIn: false) }
                 switch day.position {
-                case .inside: return RingMark(has: true, progress: 1, neutral: false, countedIn: true)
+                case .inside: return RingMark(has: true, progress: 1, neutral: false, countedIn: true, level: .inside)
                 case .below: return RingMark(has: true, progress: share(bar.shownEaten, of: day.range.low), neutral: false,
-                                             countedIn: false)
-                case .above: return RingMark(has: true, progress: 1, neutral: true, countedIn: false)
+                                             countedIn: false, level: .below)
+                case .above: return RingMark(has: true, progress: 1, neutral: true, countedIn: false, level: .over)
                 case .none: return RingMark(has: true, progress: plain(bar), neutral: true, countedIn: false)
                 }
             }
@@ -224,10 +226,10 @@ enum Z2OneCount {
                 let day: Z2ProgressBoard.TargetDay = counted.days[index]
                 guard bar.hasEntries else { return RingMark(has: false, progress: 0, neutral: false, countedIn: false) }
                 switch day.state {
-                case .inTarget: return RingMark(has: true, progress: 1, neutral: false, countedIn: true)
+                case .inTarget: return RingMark(has: true, progress: 1, neutral: false, countedIn: true, level: .inside)
                 case .under: return RingMark(has: true, progress: share(bar.shownEaten, of: bar.target * NewDayStatus.reachedShare),
-                                             neutral: false, countedIn: false)
-                case .over: return RingMark(has: true, progress: 1, neutral: true, countedIn: false)
+                                             neutral: false, countedIn: false, level: .below)
+                case .over: return RingMark(has: true, progress: 1, neutral: true, countedIn: false, level: .over)
                 case .none: return RingMark(has: true, progress: plain(bar), neutral: true, countedIn: false)
                 }
             }

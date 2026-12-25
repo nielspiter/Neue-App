@@ -13,18 +13,20 @@ struct Z2PlannedRow: View {
     private var style: SurfaceStyle { SurfaceStyle.current }
 
     var body: some View {
-        HStack(alignment: .center, spacing: style.spacing.s) {
-            // GP-0373: die geplante Speise als Teller statt eines Kalender-Symbols.
-            Z2FoodImage(name: occurrence.item.name, side: 48)
-            VStack(alignment: .leading, spacing: style.spacing.xs) {
+        Z2XxlStack(alignment: .center, spacing: style.spacing.s) {
+            Z2XxlStack(spacing: 14) {
+            Z2FoodImage(data: occurrence.item.photo,
+                        kcal: showsNumbers && occurrence.item.hasValues ? occurrence.item.kcal : nil)
+            VStack(alignment: .leading, spacing: 2) {
                 Text(occurrence.item.name)
-                    .font(.body.weight(.semibold))
+                    .font(.body.weight(.medium))
                     .foregroundColor(style.primaryText.color)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(detail)
-                    .font(.footnote)
+                    .font(.subheadline)
                     .foregroundColor(style.secondaryText.color)
                     .fixedSize(horizontal: false, vertical: true)
+            }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .combine)
@@ -32,9 +34,11 @@ struct Z2PlannedRow: View {
                 Button(action: onEat) {
                     Text(T("gp370.planned.eat"))
                         .font(.subheadline.weight(.semibold))
-                        .foregroundColor(style.accent(for: .protein).color)
+                        .foregroundColor(style.accentTint.color)
+                        .padding(.horizontal, 14)
                         .frame(minWidth: 44, minHeight: 44)
-                        .contentShape(Rectangle())
+                        .background(Z2PlateTone.accentSoft.color, in: Capsule())
+                        .contentShape(Capsule())
                 }
                 .buttonStyle(.borderless)
                 .accessibilityLabel(T("gp370.planned.eat.a11y", occurrence.item.name))
@@ -56,7 +60,7 @@ struct Z2PlannedRow: View {
             }
             .accessibilityLabel(T("book4.planned.edit", occurrence.item.name))
         }
-        .surfaceCard()
+        .surfaceListSegment(isFirst: true, isLast: true)
         .opacity(occurrence.state == .skipped ? 0.6 : 1)
     }
 

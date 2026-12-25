@@ -8,8 +8,11 @@ import PhotoCore
 struct NewTodayView: View {
     /// GP-0214: große Anzeigezahl wächst mit der eingestellten Schriftgröße (vorher feste 44 pt).
     @ScaledMetric(relativeTo: .largeTitle) private var gp214Big44: CGFloat = 44
+    @ScaledMetric(relativeTo: .largeTitle) private var titleSize: CGFloat = 32
     /// Öffnet das Blatt „Eintragen“ (wie der Mittelknopf); für den Knopf im leeren Zustand.
     var onAdd: (() -> Void)? = nil
+    /// GP-0374: leerer Teller am ersten Tag: derselbe Weg wie der runde Fotoknopf.
+    var onCamera: (() -> Void)? = nil
     /// GP-0371 (P12): meldet den gewählten Tag (nil = heute), damit jeder Eintragen-Weg auf diesem Tag bucht.
     var onDayChange: ((Date?) -> Void)? = nil
     /// P4: Foto-Auswertungen im Hintergrund (Karten oben in „Heute eingetragen“) und Öffnen einer fertigen.
@@ -176,6 +179,7 @@ struct NewTodayView: View {
                             }
                         }
                     }
+                    .id(Z2StoreShots.intakeScrollID)
                     .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
                 } else if showsNumbers {
                     // Wisch-Karten wie im Leitbild (D22): Kalorien + Makros, weitere Nährwerte, Wasser.
@@ -191,18 +195,6 @@ struct NewTodayView: View {
                     kcalCard
                         .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
                 }
-                // GP-0294 (Soll-Video, Ergänzung): „Mahlzeit eintragen“ auf Heute, zusätzlich zum Foto-Knopf.
-                if Z2Balance.isOn(), Z2MealGroups.showsPlus(day: day), let onAdd {
-                    // GP-0373: davor, was um diese Zeit oft gegessen wird, mit einem Plus.
-                    Z2TodayQuick(meals: visibleMeals, dayMeals: todayMeals, isToday: isToday, showsNumbers: rowsShowNumbers,
-                                 allowsSuggestion: Protection.allowsFoodSuggestions(plan: planStore.plan), action: onAdd)
-                    .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
-                }
-                plannedRows
-                Text(T("nt3.list.title"))
-                    .font(.headline)
-                    .foregroundColor(style.primaryText.color)
-                    .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
                 if let pendingMeals, pendingMeals.expiredCount > 0 {
                     // Ruhiger Hinweis: eine gesicherte Foto-Auswertung lag zu lange ungeöffnet (Prüfer-Bedingung, 7 Tage).
                     HStack(alignment: .top, spacing: style.spacing.s) {
@@ -262,21 +254,34 @@ struct NewTodayView: View {
                 if todayMeals.isEmpty && (pendingMeals?.scans.isEmpty ?? true) {
                     // Leerer Zustand mit einem Satz und einem Knopf (Branchenstandard).
                     // D83: als Karte mit Symbol, wie die übrigen Karten auf Heute (GP-0143: gemeinsame Karte).
-                    Z2EmptyStateCard(symbol: "fork.knife", sentence: T(Z2EmptyStates.todayKey(stage2: isStage2)),
-                                     buttonTitle: dayAdd == nil ? nil : T("ns.today.add"), buttonSymbol: "plus", action: dayAdd)
-                    .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
-                } else {
-                    if isStage2 {
-                        // GP-0034 (D205): Stufe 2 gruppiert nach Tageszeit, je Gruppe eine Kopfzeile mit Summe.
-                        // GP-0125 (D287): auch leere Mahlzeiten als Kopfzeile, mit kleinem Plus (`Z2MealGroups`).
-                        ForEach(Z2MealGroups.rows(of: todayMeals)) { group in
-                            groupHeader(group)
-                                .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
-                            ForEach(group.meals) { meal in mealEntry(meal) }
-                        }
+                    // GP-0374: am ersten Tag trägt der leere Teller selbst den Satz und den Weg zur Kamera.
+                    if isFirstDay, showsNumbers, let dayAdd {
+                        Button(T("gp374.first.other"), action: dayAdd)
+                            .font(.body.weight(.semibold))
+                            .foregroundColor(style.accentTint.color)
+                            .buttonStyle(.borderless)
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                            .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
                     } else {
-                        ForEach(todayMeals) { meal in mealEntry(meal) }
+                        Z2EmptyStateCard(symbol: "fork.knife", sentence: T(Z2EmptyStates.todayKey(stage2: isStage2)),
+                                         buttonTitle: dayAdd == nil ? nil : T("ns.today.add"), buttonSymbol: "plus", action: dayAdd)
+                        .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
                     }
+                } else if !todayMeals.isEmpty {
+                    // GP-0374: eine Liste „Gegessen“ mit der Summe; die Tageszeit steht in jeder Zeile (vorher eine Überschrift
+                    // je Tageszeit). Ein Eintrag für eine bestimmte Tageszeit: Plus in der Überschrift.
+                    eatenHeader
+                        .id(Z2StoreShots.eatenScrollID)
+                        .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                    ForEach(isStage2 ? eatenMeals : todayMeals) { meal in mealEntry(meal) }
+                }
+                plannedRows
+                // GP-0294 (Soll-Video, Ergänzung): „Mahlzeit eintragen“ auf Heute, zusätzlich zum Foto-Knopf.
+                if Z2Balance.isOn(), Z2MealGroups.showsPlus(day: day), !isFirstDay, let onAdd {
+                    // GP-0373: davor, was um diese Zeit oft gegessen wird, mit einem Plus.
+                    Z2TodayQuick(meals: visibleMeals, dayMeals: todayMeals, isToday: isToday, showsNumbers: rowsShowNumbers,
+                                 allowsSuggestion: Protection.allowsFoodSuggestions(plan: planStore.plan), action: onAdd)
+                    .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
                 }
                 // GP-0172: Erfassungsstand nur an vergangenen Tagen (Stufe 2), öffnet `DayStatusSheet`.
                 // GP-0355 (Video 10.12., D12): ab Werk im Archiv (`Z2Archive.Item.dayStatus`).
@@ -310,9 +315,9 @@ struct NewTodayView: View {
             .navigationDestination(isPresented: $showsGoalRange) { Z2GoalRangeView() }
             .task {
                 if UserDefaults.standard.bool(forKey: "shotNewDetail"), shotMeal == nil { shotMeal = todayMeals.first }
-                if ScreenshotSupport.scrollTarget == Z2StoreShots.plannedScrollID {
+                if let shot = Z2StoreShots.todayScroll(ScreenshotSupport.scrollTarget) {
                     try? await Task.sleep(nanoseconds: 500_000_000)
-                    proxy.scrollTo(Z2StoreShots.plannedScrollID, anchor: .top)
+                    proxy.scrollTo(shot.id, anchor: shot.anchor)
                 }
                 // GP-0349: Schutztage merken, damit sie später in keiner Zählung auftauchen.
                 Z2OneCount.noteProtectionDay(protection: gate.protection)
@@ -377,17 +382,44 @@ struct NewTodayView: View {
     }
 
     private var intakeCard: some View {
-        VStack(spacing: style.spacing.s) {
+        VStack(spacing: 24) {
             // GP-0343 (H3): Meldung nach der Angleichung an den Sollbereich (nur mit eingeschaltetem Sollbereich).
             if rangeSyncNote {
                 Z2RangeSyncNoteCard { Z2Motion.change { rangeSyncNote = false } }
             }
             Z2IntakeCard(values: Z2Intake.values(summary: summary), plate: dayPlate, range: targetRange, photos: platePhotos,
-                         onOpenMeal: { id in editMeal = todayMeals.first { $0.id == id } }) { showsDaySheet = true }
-            Z2MacroInfoCard(summary: summary)
+                         planned: plannedForPlate, isFirstDay: isFirstDay,
+                         onOpenMeal: { id in editMeal = todayMeals.first { $0.id == id } }, onCamera: onCamera) { showsDaySheet = true }
+            // GP-0374: am ersten Tag gibt es noch nichts zu vergleichen; die Richtwerte stehen in der Tagesübersicht.
+            if !isFirstDay { Z2MacroInfoCard(summary: summary) }
         }
         // Mit Sollbereich (Vorschau) rückt das Tagesziel wie bisher einmal in den Bereich; „Verbleibend“ rechnet danach.
-        .onAppear { if let range = targetRange { syncTarget(range) } }
+        .onAppear {
+            if let range = targetRange { syncTarget(range) }
+            notePlateScale()
+        }
+        .onChange(of: targetRange?.high) { _, _ in notePlateScale() }
+    }
+
+    /// Voller Teller für die kleinen Bilder in den Listen: derselbe Maßstab wie hier.
+    private func notePlateScale() {
+        guard isToday else { return }
+        Z2PlateScale.set(max(targetRange?.high ?? 0, summary.targets.kcal))
+    }
+
+    /// GP-0374: noch nie etwas eingetragen: ein leerer Teller mit dem Weg zur Kamera statt einer leeren Liste.
+    private var isFirstDay: Bool {
+        isStage2 && isToday && visibleMeals.isEmpty && plannedToday.isEmpty && (pendingMeals?.scans.isEmpty ?? true)
+    }
+
+    /// Geplantes mit Werten, das heute noch offen ist; es steht als Strichlinie auf dem Teller und zählt nicht mit.
+    private var openPlanned: [PlanOccurrence] {
+        guard isToday else { return [] }
+        return plannedToday.filter { Z2PlannedToday.canEat($0.state) && $0.item.hasValues && $0.item.kcal > 0 }
+    }
+
+    private var plannedForPlate: [(kcal: Double, kind: TodayTimeGroups.Kind)] {
+        openPlanned.map { (kcal: $0.item.kcal, kind: TodayTimeGroups.kind(for: $0.item.date)) }
     }
 
     /// GP-0370 (D1/D2): der Tag als Teller, Mahlzeiten in der Reihenfolge des Tages.
@@ -398,12 +430,21 @@ struct NewTodayView: View {
                                protein: meal.protein)
         }
         let range: Z2TargetRange.Range? = targetRange
-        return Z2PlateDay.make(portions: portions, shownEaten: values.eaten, goal: values.goal, low: range?.low, high: range?.high)
+        return Z2PlateDay.make(portions: portions, shownEaten: values.eaten, goal: values.goal, low: range?.low, high: range?.high,
+                               planned: openPlanned.map { occurrence in
+                                   Z2PlateDay.Portion(id: occurrence.item.id, name: occurrence.item.name, kcal: occurrence.item.kcal,
+                                                      protein: occurrence.item.protein)
+                               })
     }
 
-    private var platePhotos: [UUID: Data] {
-        var out: [UUID: Data] = [:]
-        for meal in todayMeals { if let photo = meal.photo { out[meal.id] = photo } }
+    private var platePhotos: [UUID: UIImage] {
+        var out: [UUID: UIImage] = [:]
+        for meal in todayMeals {
+            if let image = Z2PlateImages.image(id: meal.id, data: meal.photo) { out[meal.id] = image }
+        }
+        for occurrence in openPlanned {
+            if let image = Z2PlateImages.image(id: occurrence.item.id, data: occurrence.item.photo) { out[occurrence.item.id] = image }
+        }
         return out
     }
 
@@ -419,8 +460,9 @@ struct NewTodayView: View {
         if isStage2, !plannedToday.isEmpty {
             Text(T("plan3.block.title"))
                 .id(Z2StoreShots.plannedScrollID)
-                .font(.headline)
+                .font(.title3.weight(.semibold))
                 .foregroundColor(style.primaryText.color)
+                .padding(.top, 20)
                 .accessibilityAddTraits(.isHeader)
                 .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
             ForEach(plannedToday) { occurrence in
@@ -574,20 +616,23 @@ struct NewTodayView: View {
     }
 
     private var rowInsets: EdgeInsets {
-        EdgeInsets(top: style.spacing.s, leading: style.spacing.m, bottom: style.spacing.s, trailing: style.spacing.m)
+        EdgeInsets(top: style.spacing.s, leading: Self.margin, bottom: style.spacing.s, trailing: Self.margin)
     }
 
-    /// GP-0373: steht die Mahlzeit am Anfang oder Ende ihrer Tageszeit? Ohne Gruppen (Stufe 1) ist jede eine eigene Karte.
+    /// Seitenrand wie auf allen Hauptseiten.
+    private static let margin: CGFloat = 20
+
+    /// Mahlzeiten in der Reihenfolge des Tages, eine Liste ohne Karten (GP-0374).
+    private var eatenMeals: [Meal] { todayMeals.sorted { $0.date < $1.date } }
+
+    /// Steht die Mahlzeit am Anfang oder Ende der Liste? (Die Linie steht nur zwischen den Zeilen.)
     private func groupEdge(_ meal: Meal) -> (first: Bool, last: Bool) {
-        guard isStage2, let group = TodayTimeGroups.groups(of: todayMeals).first(where: { group in
-            group.meals.contains { $0.id == meal.id }
-        }) else { return (true, true) }
-        return (group.meals.first?.id == meal.id, group.meals.last?.id == meal.id)
+        let list: [Meal] = isStage2 ? eatenMeals : todayMeals
+        return (list.first?.id == meal.id, list.last?.id == meal.id)
     }
 
     private func segmentInsets(isFirst: Bool, isLast: Bool) -> EdgeInsets {
-        EdgeInsets(top: isFirst ? style.spacing.xs : 0, leading: style.spacing.m, bottom: isLast ? style.spacing.s : 0,
-                   trailing: style.spacing.m)
+        EdgeInsets(top: 0, leading: Self.margin, bottom: isLast ? style.spacing.s : 0, trailing: Self.margin)
     }
 
     // MARK: Kopf
@@ -649,13 +694,13 @@ struct NewTodayView: View {
             // Aufgeklappt ohne eigenes Fenster; Tag wählen passiert hier.
             VStack(spacing: style.spacing.s) {
                 Z2CalendarPanel(dates: visibleMeals.map(\.date), selected: day, zoom: $calendarZoom,
-                                anchor: $calendarAnchor, inline: Z2TodayHead.isOn()) { picked in
+                                anchor: $calendarAnchor, inline: Z2TodayHead.isOn(),
+                                marks: isStage2 ? calendarMarks : nil) { picked in
                     applyCalendar(Z2TodayCalendar.picked(picked, in: calendarState, today: .now,
                                                          calendar: Z2CalendarZoom.calendar()))
                 }
                 if Z2TodayHead.isOn() { calendarActions }
             }
-            .surfaceCard()
         } else if calendarOn, Z2TodayHead.isOn() {
             VStack(spacing: style.spacing.xs) {
                 weekStrip
@@ -702,7 +747,7 @@ struct NewTodayView: View {
                             .foregroundColor(style.primaryText.color)
                             .padding(.horizontal, style.spacing.m)
                             .frame(minWidth: 44, minHeight: 44)
-                            .overlay(Capsule().strokeBorder(style.cardBorder.color, lineWidth: 1))
+                            .background(style.card.color, in: Capsule())
                             .contentShape(Capsule())
                     }
                     .buttonStyle(.borderless)
@@ -715,10 +760,10 @@ struct NewTodayView: View {
                     } label: {
                         Text(T("gp355.calendar.ok"))
                             .font(.subheadline.weight(.semibold))
-                            .foregroundColor(style.primaryButtonText.color)
+                            .foregroundColor(style.accentTint.color)
                             .padding(.horizontal, style.spacing.l)
                             .frame(minWidth: 44, minHeight: 44)
-                            .background(style.primaryButtonFill.color, in: Capsule())
+                            .background(Z2PlateTone.accentSoft.color, in: Capsule())
                             .contentShape(Capsule())
                     }
                     .buttonStyle(.borderless)
@@ -770,7 +815,7 @@ struct NewTodayView: View {
         } label: {
             Image(systemName: Z2TodayCalendar.symbol(calendarZoom))
                 .font(.title3)
-                .foregroundColor(style.primaryText.color)
+                .foregroundColor(Z2CalendarZoom.isExpanded(calendarZoom) ? style.accentTint.color : style.primaryText.color)
                 .frame(minWidth: 44, minHeight: 44)
                 .contentShape(Rectangle())
         }
@@ -799,8 +844,10 @@ struct NewTodayView: View {
     /// Vorgelesen wird „Heute, …“, wenn der heutige Tag gezeigt wird.
     private var dayLineText: some View {
         let line: String = Z2TodayHeader.dateLine(day)
-        return Text(line)
-            .font(.title3.weight(.bold))
+        // GP-0374: „Heute“ groß wie auf allen Hauptseiten; ein anderer Tag mit kurzem Datum. Welcher Tag es ist, zeigt die
+        // Wochenleiste darunter; vorgelesen wird immer das ganze Datum.
+        return Text(isToday ? T("gp355.today") : day.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated)))
+            .font(.system(size: min(titleSize, 56), weight: .semibold))
             .foregroundColor(style.primaryText.color)
             // GP-0360 (Design-Prüfung 16.12.): einzeilig, ruhiger Kopf; bei großer Schrift darf es umbrechen.
             .lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
@@ -847,17 +894,38 @@ struct NewTodayView: View {
         // GP-0181: In Stufe 2 folgt die Leiste dem gewählten Tag (blättern per Wischen oder Kalender).
         let days: [Date] = NewTodayWeek.stripDays(containing: calendarOn ? day : .now, stage2: isStage2)
         let info: [Z2OneCount.RingMark] = stripMarks(days)
-        return HStack(spacing: style.spacing.xs) {
-            ForEach(Array(days.enumerated()), id: \.element) { index, d in
-                weekDay(d, mark: info[index])
+        return Group {
+            if usesDayPlates, typeSize.isAccessibilitySize {
+                // GP-0374: große Teller zum waagrechten Rollen; der gewählte Tag ist gleich zu sehen.
+                ScrollViewReader { strip in
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(alignment: .top, spacing: 16) {
+                            ForEach(Array(days.enumerated()), id: \.element) { index, d in
+                                weekDay(d, mark: info[index]).id(index)
+                            }
+                        }
+                    }
+                    .onAppear {
+                        if let index = days.firstIndex(where: { Calendar.current.isDate($0, inSameDayAs: day) }) {
+                            strip.scrollTo(max(index - 1, 0), anchor: .leading)
+                        }
+                    }
+                }
+            } else {
+                HStack(spacing: usesDayPlates ? 0 : style.spacing.xs) {
+                    ForEach(Array(days.enumerated()), id: \.element) { index, d in
+                        weekDay(d, mark: info[index])
+                    }
+                }
+                .frame(maxWidth: .infinity)
+                // Sieben Kreise passen bei Bedienungshilfen-Schriftgrößen nicht nebeneinander; jeder Tag hat einen eigenen Vorlesetext.
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             }
         }
-        .frame(maxWidth: .infinity)
-        // Sieben Kreise passen bei Bedienungshilfen-Schriftgrößen nicht nebeneinander; jeder Tag hat einen eigenen Vorlesetext.
-        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .contentShape(Rectangle())
         .simultaneousGesture(DragGesture(minimumDistance: 20).onEnded { value in
-            if calendarOn { shiftStrip(Z2CalendarZoom.swipeWeeks(translation: value.translation.width)) }
+            // Große Schrift: dort rollt die Leiste selbst; Wochen blättert der Kalender.
+            if calendarOn, !(usesDayPlates && typeSize.isAccessibilitySize) { shiftStrip(Z2CalendarZoom.swipeWeeks(translation: value.translation.width)) }
         })
         .accessibilityElement(children: .contain)
         .accessibilityLabel(T("np45.week.a11y"))
@@ -866,6 +934,73 @@ struct NewTodayView: View {
             guard calendarOn else { return }
             shiftStrip(direction == .increment ? 1 : -1)
         }
+    }
+
+    /// GP-0374: ab Werk ist jeder Tag ein kleiner Teller; Balken und Kapseln nur in der Vorschau.
+    private var usesDayPlates: Bool { isStage2 && previewWeekStyle == .standard }
+
+    private func weekDayPlate(_ d: Date, mark: Z2OneCount.RingMark, selected: Bool, today: Bool) -> some View {
+        let large: Bool = typeSize.isAccessibilitySize
+        let side: CGFloat = large ? 88 : 42
+        let future: Bool = d > .now && !today
+        let shown: Z2DayMark? = dayMarks([d], withPlates: true, rings: [mark])[Calendar.current.startOfDay(for: d)]
+        return VStack(spacing: 6) {
+            Text(NewTodayWeek.weekdayLabel(d) + "\u{00A0}" + d.formatted(.dateTime.day()))
+                .font(.footnote.weight(selected ? .semibold : .regular))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .foregroundColor(selected ? style.accentTint.color : (today ? style.primaryText.color : style.secondaryText.color))
+            Z2DayPlate(mark: shown, side: side, isFuture: future)
+        }
+        .frame(maxWidth: large ? nil : .infinity, minHeight: 44)
+        .contentShape(Rectangle())
+    }
+
+    /// Tage für Woche, Monat und Jahr: eingetragen, Lage nach der einen Zählung und, wo gebraucht, der kleine Teller.
+    /// Ohne Zahlen (Schutzfall, zahlenarm) nur „eingetragen“, keine Wertung und kein Anteil.
+    private func dayMarks(_ days: [Date], withPlates: Bool, rings: [Z2OneCount.RingMark]? = nil) -> [Date: Z2DayMark] {
+        let cal: Calendar = .current
+        let marks: [Z2OneCount.RingMark] = rings ?? stripMarks(days)
+        guard let first = days.min(), let last = days.max(),
+              let end = cal.date(byAdding: .day, value: 1, to: cal.startOfDay(for: last)) else { return [:] }
+        let start: Date = cal.startOfDay(for: first)
+        let byDay: [Date: [Meal]] = withPlates && showsNumbers
+            ? Dictionary(grouping: visibleMeals.filter { $0.date >= start && $0.date < end }) { cal.startOfDay(for: $0.date) } : [:]
+        let current: Z2TargetRange.Range? = byDay.isEmpty ? nil : Z2TargetRange.isOn()
+            ? Z2TargetRange.current(plan: planStore.plan, latest: Z2TargetRange.weighing(weights.first), protection: gate.protection)
+            : nil
+        let history: [Z2RangeHistory.Entry] = byDay.isEmpty ? [] : Z2RangeHistory.load()
+        var out: [Date: Z2DayMark] = [:]
+        for (index, d) in days.enumerated() where index < marks.count {
+            let key: Date = cal.startOfDay(for: d)
+            let mark: Z2OneCount.RingMark = marks[index]
+            var item = Z2DayMark(has: mark.has, level: showsNumbers ? mark.level : nil, plate: nil)
+            if let list = byDay[key], !list.isEmpty {
+                let range: Z2TargetRange.Range? = Z2RangeHistory.pastRange(on: d, in: history) ?? current
+                item.plate = smallPlate(list.sorted { $0.date < $1.date }, range: range, level: mark.level)
+                for meal in list {
+                    if let image = Z2PlateImages.mini(id: meal.id, load: { meal.photo }) { item.photos[meal.id] = image }
+                }
+            }
+            out[key] = item
+        }
+        return out
+    }
+
+    private func calendarMarks(_ days: [Date], _ withPlates: Bool) -> [Date: Z2DayMark] {
+        dayMarks(days, withPlates: withPlates)
+    }
+
+    private func smallPlate(_ list: [Meal], range: Z2TargetRange.Range?, level: Z2PlateDay.Level?) -> Z2PlateDay? {
+        let portions: [Z2PlateDay.Portion] = list.map {
+            Z2PlateDay.Portion(id: $0.id, name: $0.name, kcal: $0.kcal, protein: $0.protein)
+        }
+        let eaten: Double = Z2OneCount.shownKcal(list.totals.kcal, hasEstimates: list.hasEstimates)
+        let goal: Double = max(range?.high ?? 0, planStore.plan?.kcalTarget ?? 0, 1)
+        var plate = Z2PlateDay.make(portions: portions, shownEaten: eaten, goal: goal, low: range?.low, high: range?.high)
+        plate?.countedLevel = level
+        plate?.isRated = level != nil
+        return plate
     }
 
     /// GP-0349: Ringe nach derselben Zählung wie Fortschritt und Wochenbericht (neue Oberfläche, Stufe 2): voll in der
@@ -906,6 +1041,8 @@ struct NewTodayView: View {
         } label: {
             if previewWeekStyle == .capsules {
                 weekCapsule(d, has: has, selected: selected, today: today)
+            } else if usesDayPlates {
+                weekDayPlate(d, mark: mark, selected: selected, today: today)
             } else {
                 weekDayCircle(d, has: has, progress: progress, selected: selected, today: today, ringColor: ringColor)
             }
@@ -1451,68 +1588,60 @@ struct NewTodayView: View {
                 }
     }
 
-    /// GP-0034: Kopfzeile einer Tageszeit-Gruppe (Name links, Summe rechts; ohne Zahlen im Schutzfall).
-    private func groupHeader(_ group: TodayTimeGroups.Group) -> some View {
+    /// GP-0374: „Gegessen“ mit der Summe des Tages und einem Plus für eine bestimmte Tageszeit (vorher ein Plus je Gruppe).
+    private var eatenHeader: some View {
         HStack(alignment: .center, spacing: style.spacing.xs) {
             Z2TwoPart(alignment: .firstTextBaseline, minGap: style.spacing.s) {
-                Text(T(group.kind.titleKey))
-                    .font(.subheadline.weight(.semibold))
+                Text(T(isStage2 ? "gp374.list.eaten" : "nt3.list.title"))
+                    .font(.title3.weight(.semibold))
                     .foregroundColor(style.primaryText.color)
             } trailing: {
-                // GP-0373: bei einer einzigen Mahlzeit steht ihre Zahl schon in der Zeile darunter.
-                if group.meals.count > 1, Z2MealGroups.showsSum(group, showsNumbers: rowsShowNumbers) {
-                    Text(T("nt3.row.kcal", ApproxDisplay.kcalNumber(group.totalKcal, estimate: group.hasEstimate)))
-                        .font(.subheadline)
+                if rowsShowNumbers {
+                    Text(T("nt3.row.kcal", ApproxDisplay.kcalNumber(todayMeals.totals.kcal, estimate: todayMeals.hasEstimates)))
+                        .font(.body)
                         .monospacedDigit()
-                        .foregroundColor(style.secondaryText.color)
+                        .foregroundColor(style.primaryText.color)
                 }
             }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(groupSpoken(group))
+            .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isHeader)
-            if Z2MealGroups.showsPlus(day: day) {
-                Button {
-                    mealAdd = Z2MealGroups.addTarget(for: group.kind, day: day, slots: MealSlots.decode(slotsRaw))
+            if isStage2, Z2MealGroups.showsPlus(day: day) {
+                Menu {
+                    ForEach(TodayTimeGroups.Kind.allCases, id: \.self) { kind in
+                        Button(T(kind.titleKey)) {
+                            mealAdd = Z2MealGroups.addTarget(for: kind, day: day, slots: MealSlots.decode(slotsRaw))
+                        }
+                        .accessibilityLabel(T(Z2MealGroups.addA11yKey, T(kind.titleKey)))
+                    }
                 } label: {
                     Image(systemName: "plus")
-                        .font(.footnote.weight(.bold))
-                        .foregroundColor(style.secondaryText.color)
-                        .frame(minWidth: 44, minHeight: 44)
+                        .font(.body.weight(.semibold))
+                        .foregroundColor(style.accentTint.color)
+                        .frame(width: 44, height: 44, alignment: .trailing)
                         .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel(T(Z2MealGroups.addA11yKey, T(group.kind.titleKey)))
+                .accessibilityLabel(T("ns.today.add"))
             }
         }
-        .padding(.top, style.spacing.s)
-    }
-
-    /// Vorlesetext einer Gruppe: „Frühstück, 2 Einträge, zusammen 520 kcal“ (Zahl nur, wenn Zahlen gezeigt werden).
-    private func groupSpoken(_ group: TodayTimeGroups.Group) -> String {
-        let count = group.meals.isEmpty ? T(Z2MealGroups.emptyCountKey)
-            : T(group.meals.count == 1 ? "z2.group.count.one" : "z2.group.count.many", String(group.meals.count))
-        guard rowsShowNumbers else { return T("z2.group.spoken.plain", T(group.kind.titleKey), count) }
-        let sum = T("nt3.row.kcal", ApproxDisplay.kcalNumber(group.totalKcal, estimate: group.hasEstimate))
-        return T("z2.group.spoken", T(group.kind.titleKey), count, sum)
+        .padding(.top, 16)
     }
 
     private func mealRow(_ meal: Meal, isFirst: Bool, isLast: Bool) -> some View {
         // GP-0080 (D250): bei größter Schrift in Stufe 2 steht die Kalorienzahl unter dem Namen statt daneben.
         Z2TwoPart(spacing: style.spacing.s, minGap: style.spacing.s) {
-            HStack(spacing: style.spacing.s) {
-                // GP-0373: jede Mahlzeit ein kleiner Teller: das eigene Foto oder die gezeichnete Speise.
-                Z2FoodImage(data: meal.photo, name: meal.name)
-                VStack(alignment: .leading, spacing: style.spacing.xs) {
+            Z2XxlStack(spacing: 14) {
+                Z2FoodImage(data: meal.photo, kcal: rowsShowNumbers ? meal.kcal : nil)
+                VStack(alignment: .leading, spacing: 2) {
                     Z2WholeWords.text(NewTodayRows.displayName(meal.name, date: meal.date))
-                        .font(.body.weight(.semibold))
+                        .font(.body.weight(.medium))
                         .foregroundColor(style.primaryText.color)
-                        .lineLimit(3)
-                    if rowsShowNumbers {
-                        macroLine(meal)
-                    }
-                    Text(meal.date.formatted(date: .omitted, time: .shortened))
-                        .font(.caption)
+                        .lineLimit(typeSize.isAccessibilitySize ? nil : 3)
+                        .fixedSize(horizontal: false, vertical: true)
+                    // GP-0374: Tageszeit und Uhrzeit; Eiweiß, Kohlenhydrate und Fett stehen im Eintrag selbst.
+                    Text(T(TodayTimeGroups.kind(for: meal.date).titleKey) + " · " + meal.date.formatted(date: .omitted, time: .shortened))
+                        .font(.subheadline)
                         .foregroundColor(style.secondaryText.color)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
         } trailing: {
@@ -1520,48 +1649,22 @@ struct NewTodayView: View {
                 // GP-0371 (D10): „ca.“ vor der geschätzten Zahl statt eines Funkel-Zeichens; ohne Zahlen das Wort.
                 if !rowsShowNumbers, NewTodayRows.isEstimated(meal) {
                     Text(T("pd1.estimated"))
-                        .font(.caption)
+                        .font(.subheadline)
                         .foregroundColor(style.secondaryText.color)
                 }
                 if rowsShowNumbers {
-                    Text(T("nt3.row.kcal", ApproxDisplay.kcalNumber(meal.kcal, estimate: NewTodayRows.isEstimated(meal))))
-                        .font(.subheadline.weight(.semibold))
+                    let number: String = ApproxDisplay.kcalNumber(meal.kcal, estimate: NewTodayRows.isEstimated(meal))
+                    // „kcal“ steht einmal über der Liste; untereinander gestapelt und vorgelesen wieder je Zeile.
+                    Text(typeSize.isAccessibilitySize ? T("nt3.row.kcal", number) : number)
+                        .font(.body)
                         .monospacedDigit()
                         .foregroundColor(style.primaryText.color)
+                        .accessibilityLabel(T("nt3.row.kcal", number))
                 }
             }
         }
-        .surfaceListSegment(isFirst: isFirst, isLast: isLast, dividerInset: 56 + style.spacing.m + style.spacing.s)
+        .surfaceListSegment(isFirst: isFirst, isLast: isLast)
         .accessibilityElement(children: .combine)
-    }
-}
-
-extension NewTodayView {
-    /// Eiweiß, Kohlenhydrate, Fett einer Zeile mit Farbpunkt; Schätzungen nur gerundet, ohne weiteres „ca.“.
-    fileprivate func macroLine(_ meal: Meal) -> some View {
-        let style = SurfaceStyle.current
-        return Z2XxlStack(spacing: style.spacing.s) {
-            ForEach(NewTodayRows.macros(meal), id: \.key) { macro in
-                HStack(spacing: 3) {
-                    Circle().fill(macroColor(macro.key)).frame(width: 6, height: 6).accessibilityHidden(true)
-                    Text(macro.text)
-                        .font(.caption)
-                        .monospacedDigit()
-                        .foregroundColor(style.secondaryText.color)
-                }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(T(macro.titleKey) + " " + macro.text)
-            }
-        }
-    }
-
-    private func macroColor(_ key: String) -> Color {
-        let style = SurfaceStyle.current
-        switch key {
-        case "protein": return style.proteinAccent.color
-        case "carbs": return style.carbsAccent.color
-        default: return style.fatAccent.color
-        }
     }
 }
 

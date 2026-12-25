@@ -283,38 +283,37 @@ struct SurfaceStyle: Equatable {
         ]
     )
 
-    /// GP-0356 „Kreide und Kobalt“ (Auswahl des Inhabers 13.12., Punkt 8, Gesamtbild Platz 4, Satz B): kühles Weiß, kräftiges
-    /// Blau, weiße Karten mit feiner Linie statt Schatten, ruhige Ecken. Ab Werk das Aussehen von Stufe 2 (`Z2Look.chalkCobalt`).
-    /// Werte aus dem Entwurf (Grund 0xF1F3F9, Tinte 0x111A33, Nebentext 0x4D5873, Blau 0x2447D6, Linie 0xD9DFEC, Kalorien
-    /// tiefblau 0x1D4B8F); Kohlenhydrate und Fett hell abgedunkelt, damit sie auf Karte und Grund 3:1 erreichen. Dunkel eigene
-    /// Fassung (Nachtblau). Der Sollbereich bleibt grün (`balanceGood`, Wahl Punkt 1). Kontraste: `Z2Gp0356AuswahlTests`.
+    /// GP-0356 „Kreide und Kobalt“ (Auswahl des Inhabers 13.12., Punkt 8), GP-0374 nach dem Entwurf „Dein Tag auf einem Teller“:
+    /// helles kühles Grau, weiße Flächen ohne Rand und Schatten, ein Blau zum Antippen. Die drei Nährwerte sind Stufen
+    /// desselben Blaus; der Zielbereich ist grün (`balanceGood` für Schrift, `Z2PlateTone.range` für Bogen und Fläche).
+    /// Kontraste: `Z2Gp0356AuswahlTests`, `Z2Gp0374EntwurfTests`.
     static let stage2Chalk = SurfaceStyle(
-        background: SurfaceColor(light: 0xF1F3F9, dark: 0x0B1020),
-        card: SurfaceColor(light: 0xFFFFFF, dark: 0x161D30),
-        cardBorder: SurfaceColor(light: 0xD9DFEC, dark: 0x2E3A56),
+        background: SurfaceColor(light: 0xF5F7FA, dark: 0x0C101B),
+        card: SurfaceColor(light: 0xFFFFFF, dark: 0x171D2C),
+        cardBorder: SurfaceColor(light: 0xE6EAF1, dark: 0x262E41),
         primaryButtonFill: SurfaceColor(light: 0x2447D6, dark: 0x8AA2FF),
         primaryButtonText: SurfaceColor(light: 0xFFFFFF, dark: 0x0B1020),
-        secondaryButtonFill: SurfaceColor(light: 0xFFFFFF, dark: 0x161D30),
-        secondaryButtonText: SurfaceColor(light: 0x111A33, dark: 0xE8ECF7),
-        primaryText: SurfaceColor(light: 0x111A33, dark: 0xE8ECF7),
-        secondaryText: SurfaceColor(light: 0x4D5873, dark: 0xA7B1CC),
-        secondaryTextOnTint: SurfaceColor(light: 0x4D5873, dark: 0xA7B1CC),
-        kcalAccent: SurfaceColor(light: 0x1D4B8F, dark: 0xA9BDFF),
+        secondaryButtonFill: SurfaceColor(light: 0xFFFFFF, dark: 0x171D2C),
+        secondaryButtonText: SurfaceColor(light: 0x111A33, dark: 0xEEF1F8),
+        primaryText: SurfaceColor(light: 0x111A33, dark: 0xEEF1F8),
+        secondaryText: SurfaceColor(light: 0x56607A, dark: 0xA3ADC4),
+        secondaryTextOnTint: SurfaceColor(light: 0x56607A, dark: 0xA3ADC4),
+        kcalAccent: SurfaceColor(light: 0x2447D6, dark: 0x8AA2FF),
         proteinAccent: SurfaceColor(light: 0x2447D6, dark: 0x8AA2FF),
-        carbsAccent: SurfaceColor(light: 0xA8720E, dark: 0xF2B84B),
-        fatAccent: SurfaceColor(light: 0xC23E5E, dark: 0xF08AA0),
-        cardRadius: 12,
-        buttonRadius: 12,
-        buttonShape: .rounded,
-        cardStyle: CardStyle(shadow: false, border: true),
-        buttonHeight: 52,
+        carbsAccent: SurfaceColor(light: 0x6A84E6, dark: 0xB4C3FF),
+        fatAccent: SurfaceColor(light: 0x14287F, dark: 0x6B86F2),
+        cardRadius: 22,
+        buttonRadius: 28,
+        buttonShape: .capsule,
+        cardStyle: CardStyle(shadow: false, border: false),
+        buttonHeight: 56,
         spacing: stage1.spacing,
         tileArrangement: stage1.tileArrangement,
         macroOrder: stage1.macroOrder,
         numberDesign: .default,
         fatRingTrackOpacity: stage1.fatRingTrackOpacity,
         destructiveText: stage2.destructiveText,
-        balanceGood: SurfaceColor(light: 0x1E7A3A, dark: 0x63C785),
+        balanceGood: SurfaceColor(light: 0x1B7440, dark: 0x6FD89A),
         // GP-0371 (D7): Reihenfolge des Inhabers (grün über gelb und orange bis rötlich) in ruhigen Pastelltönen, damit ein
         // Tag mit wenig Essen nicht wie ein Alarm aussieht.
         levelColors: [
@@ -396,6 +395,21 @@ private struct SurfaceCardModifier: ViewModifier {
             )
             .shadow(color: Color.black.opacity(style.cardStyle.shadow ? 0.06 : 0), radius: 8, x: 0, y: 2)
     }
+}
+
+/// GP-0374: Farben des Tellers und der Balken („Kreide und Kobalt“), eine Rolle je Farbe. Bernstein heißt nur „über dem
+/// Zielbereich“ und steht nur als feine Linie, helles Blau nur „ohne Foto“.
+enum Z2PlateTone {
+    static let porcelain = SurfaceColor(light: 0xFFFFFF, dark: 0x1F273A)
+    static let well = SurfaceColor(light: 0xF3F5F9, dark: 0x171E2E)
+    static let track = SurfaceColor(light: 0xE9EDF4, dark: 0x222A3C)
+    static let ring = SurfaceColor(light: 0xD5DBE6, dark: 0x414C67)
+    static let range = SurfaceColor(light: 0x22A05A, dark: 0x4CC47F)
+    static let over = SurfaceColor(light: 0xE8A020, dark: 0xF0B24A)
+    static let piece = SurfaceColor(light: 0xCBD6FA, dark: 0x43579F)
+    static let pieceSmall = SurfaceColor(light: 0xAFC0F7, dark: 0x5A72C8)
+    static let dash = SurfaceColor(light: 0x8D98B0, dark: 0x7C88A5)
+    static let accentSoft = SurfaceColor(light: 0xE9EEFD, dark: 0x222C4D)
 }
 
 extension View {

@@ -58,7 +58,8 @@ final class Z2Gp0372FeinschliffTests: XCTestCase {
 
     func testPaywallShowsThePlateAndTheMonthlyPrice() throws {
         let plate = try XCTUnwrap(Z2PaywallHero.examplePlate())
-        XCTAssertEqual(plate.segments.count, 3)
+        XCTAssertEqual(plate.segments.count, 5)
+        XCTAssertEqual(plate.level, .inside, "der Beispieltag endet im Zielbereich")
         XCTAssertNotNil(plate.bandStart)
         XCTAssertNotNil(Z2PaywallHero.examplePhoto(), "Beispielbild liegt in der App")
         let content = Recipe.paywall()

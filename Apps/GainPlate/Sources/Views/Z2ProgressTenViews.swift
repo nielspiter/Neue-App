@@ -130,6 +130,8 @@ struct Z2WeightTenCard: View {
     let onAdd: () -> Void
     let onLog: () -> Void
     let nextWeighLine: String
+    /// Schon in einer Karte (aufgeklappte Zeile auf „Fortschritt“): ohne eigene Karte, ohne zweite Überschrift und Hauptknopf.
+    var isEmbedded: Bool = false
     @State private var range: Z2ProgressTen.Range = .month
     @Environment(\.dynamicTypeSize) private var typeSize
     private var style: SurfaceStyle { SurfaceStyle.current }
@@ -142,7 +144,7 @@ struct Z2WeightTenCard: View {
             weights: weights, range: historyRange, goalKg: data.goalKg, showsGoal: showsForecast)
         let planLine: [Z2ProgressTen.Point] = Z2ProgressTen.planLine(plan: plan, domain: domain, showsForecast: showsForecast)
         VStack(alignment: .leading, spacing: style.spacing.s) {
-            Z2TwoPart(alignment: .firstTextBaseline, minGap: style.spacing.s) {
+            if !isEmbedded { Z2TwoPart(alignment: .firstTextBaseline, minGap: style.spacing.s) {
                 Text(T("gp355c.weight.title"))
                     .font(.headline)
                     .foregroundColor(style.primaryText.color)
@@ -154,7 +156,7 @@ struct Z2WeightTenCard: View {
                         .monospacedDigit()
                         .foregroundColor(style.primaryText.color)
                 }
-            }
+            } }
             if data.weightPoints.count >= 2 { Z2TenRangeChips(selection: $range) }
             if model.hasChart {
                 chart(model, planLine: planLine, domain: domain)
@@ -176,10 +178,12 @@ struct Z2WeightTenCard: View {
                     .foregroundColor(style.secondaryText.color)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Button(action: onAdd) {
-                Label(T("weight.add"), systemImage: "scalemass")
+            if !isEmbedded {
+                Button(action: onAdd) {
+                    Label(T("weight.add"), systemImage: "scalemass")
+                }
+                .buttonStyle(SurfacePrimaryButtonStyle())
             }
-            .buttonStyle(SurfacePrimaryButtonStyle())
             if !data.weightPoints.isEmpty {
                 Button(action: onLog) {
                     Text(T("ns.weight.history"))
@@ -193,7 +197,7 @@ struct Z2WeightTenCard: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .surfaceCard()
+        .modifier(Z2CardUnless(isEmbedded: isEmbedded))
     }
 
     private var historyRange: Z2WeightHistory.Range {
@@ -242,6 +246,15 @@ struct Z2WeightTenCard: View {
         .frame(height: NewTypeScaling.chartHeight(base: 160, size: typeSize))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Z2Spoken.weightChart(model: model, rangeTitle: T(range.titleKey)) ?? "")
+    }
+}
+
+/// Karte nur, wenn der Inhalt nicht schon in einer steht.
+struct Z2CardUnless: ViewModifier {
+    let isEmbedded: Bool
+
+    func body(content: Content) -> some View {
+        if isEmbedded { content } else { content.surfaceCard() }
     }
 }
 

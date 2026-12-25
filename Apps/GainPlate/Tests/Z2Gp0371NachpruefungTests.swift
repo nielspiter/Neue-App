@@ -147,12 +147,14 @@ final class Z2Gp0371NachpruefungTests: XCTestCase {
         func shown(_ eaten: Double) -> Z2Intake.Values {
             Z2Intake.values(Z2Intake.values(goal: 2_840, eaten: eaten, hasEstimates: false), range: range)
         }
-        XCTAssertEqual(Z2Intake.plateLabelKey(shown(2_840)), "gp370.plate.left")
-        for eaten in [2_841.0, 3_000.0] {
+        XCTAssertEqual(Z2Intake.plateLabelKey(shown(2_699)), "gp374.plate.toRange", "gezählt bis zum Anfang des Bereichs")
+        XCTAssertEqual(shown(2_600).remaining, 100, accuracy: 0.001)
+        // GP-0374: der ganze Bereich zählt, auch unter dem einzelnen Tagesziel.
+        for eaten in [2_700.0, 2_840, 3_000] {
             let values = shown(eaten)
             XCTAssertTrue(values.isInRange, "\(eaten)")
             XCTAssertFalse(values.isOver, "\(eaten)")
-            XCTAssertEqual(Z2Intake.plateLabelKey(values), "gp371.plate.inside")
+            XCTAssertEqual(Z2Intake.plateLabelKey(values), "gp374.plate.eaten")
             XCTAssertEqual(Z2Intake.titleKeys(values).last, "gp300.range.inside")
         }
         let over = shown(3_001)
@@ -199,18 +201,28 @@ final class Z2Gp0371NachpruefungTests: XCTestCase {
 
     func testMonthLegendIsOneShortLine() throws {
         for language in AppLanguage.supported {
-            let legend = try XCTUnwrap(try table(language)["gp300.progress.legend"], language)
-            XCTAssertLessThanOrEqual(legend.count, 60, legend)
-            for sign in ["−", "+"] { XCTAssertTrue(legend.contains(sign), "Farbe allein reicht nicht: \(legend)") }
+            let texts = try table(language)
+            // GP-0374: drei Einträge mit Zeichen, Anzahl und Wort statt einer Textzeile mit „−“ und „+“.
+            let parts: [String] = try ["inside", "below", "over"].map { try XCTUnwrap(texts["gp374.level.\($0)"], "\(language) \($0)") }
+            XCTAssertEqual(Set(parts).count, 3, language)
+            for part in parts {
+                XCTAssertTrue(part.contains("%d"), "Farbe allein reicht nicht: \(part)")
+                XCTAssertLessThanOrEqual(part.count, 22, part)
+            }
         }
     }
 
     // MARK: D8 Teller
 
     func testRingGapNeverSwallowsAPiece() {
-        let full = Z2PlateRing.gap(length: 0.3, side: 256, ringWidth: 30)
-        XCTAssertEqual(full * 2 * .pi * 113, 3, accuracy: 0.001, "3 pt Lücke")
-        XCTAssertEqual(Z2PlateRing.gap(length: 0.002, side: 256, ringWidth: 30), 0, "sehr kleine Mahlzeit bleibt sichtbar")
+        // GP-0374: die Fuge gehört zum Stück und wird bei schmalen Stücken schmaler.
+        let square = CGRect(x: 0, y: 0, width: 256, height: 256)
+        let inset: CGFloat = Z2PlateRing.inset(side: 256)
+        XCTAssertGreaterThan(inset, 0)
+        for length in [0.002, 0.01, 0.1, 0.3, 0.6] {
+            let box = Z2PlatePiece(start: 0.2, end: 0.2 + length, inset: inset).path(in: square).boundingRect
+            XCTAssertGreaterThan(max(box.width, box.height), 40, "\(length)")
+        }
     }
 
     func testWholeWordsKeepTheTextAndTheSpaces() {
@@ -224,9 +236,9 @@ final class Z2Gp0371NachpruefungTests: XCTestCase {
     // MARK: D9 Jede Mahlzeit einmal
 
     func testMealShownAboveIsLeftOutBelow() {
-        let meals = [Meal(name: "Haferflocken", kcal: 1, protein: 1), Meal(name: "Suppe", kcal: 1, protein: 1)]
-        let left = Z2MealsTab.without(meals, names: [Z2MealsTab.key(" haferflocken ")])
-        XCTAssertEqual(left.map(\.name), ["Suppe"])
+        let all = Z2MealsTab.entries(for: .all, recent: ["Haferflocken"], saved: [" haferflocken ", "Suppe"])
+        XCTAssertEqual(all.map(\.id), [Z2MealsTab.key("Haferflocken"), Z2MealsTab.key("Suppe")])
+        XCTAssertEqual(all.map(\.source), [.recent, .saved])
     }
 
     // MARK: D12 Ein Ziel-Eintrag

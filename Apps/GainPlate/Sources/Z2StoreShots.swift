@@ -1,4 +1,4 @@
-import Foundation
+import SwiftUI
 
 /// GP-0261 (Store-Bilder 5 und 7 aus `docs/store-bilder-plan.md`, Auftrag Koordinator 8.12.): zwei Startschalter nur für
 /// Bildschirmfotos. `-shotCalendarZoom week|month|year` öffnet auf „Heute“ (Stufe 2) gleich den Kalender in diesem Zoom;
@@ -11,6 +11,10 @@ enum Z2StoreShots {
     /// GP-0370: „Weitere Auswertungen“ am Ende von Fortschritt; „Geplant“ auf Heute.
     static let areasScrollID = "areas"
     static let plannedScrollID = "planned"
+    /// GP-0374: Ende der Tageszahl mit den Nährwerten und Überschrift „Gegessen“ auf Heute; Messstreifen im Fortschritt.
+    static let intakeScrollID = "intake"
+    static let eatenScrollID = "eaten"
+    static let stripsScrollID = "strips"
     /// GP-0371: „Kalorien im Monat“ im Fortschritt.
     static let monthScrollID = "month"
 
@@ -40,9 +44,19 @@ enum Z2StoreShots {
         return calendar.date(byAdding: .day, value: -days, to: calendar.startOfDay(for: now))
     }
 
+    /// Zeile auf Heute, zu der `-scrollTo` springt; nur bekannte Ziele. Die Tageszahl steht dann mit ihrem Ende unten.
+    static func todayScroll(_ target: String?) -> (id: String, anchor: UnitPoint)? {
+        switch target {
+        case plannedScrollID: return (plannedScrollID, .top)
+        case eatenScrollID: return (eatenScrollID, .top)
+        case intakeScrollID: return (intakeScrollID, .bottom)
+        default: return nil
+        }
+    }
+
     /// Karte im Fortschritt, zu der `-scrollTo` springt; nur bekannte Ziele.
     static func progressScrollID(_ target: String?) -> String? {
-        guard let target, [energyScrollID, bodyScrollID, areasScrollID, monthScrollID].contains(target) else { return nil }
+        guard let target, [energyScrollID, bodyScrollID, areasScrollID, monthScrollID, stripsScrollID].contains(target) else { return nil }
         return target
     }
 }

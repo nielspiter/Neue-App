@@ -29,7 +29,9 @@ extension ScreenshotSupport {
         let existing = (try? context.fetch(FetchDescriptor<PlannedMeal>())) ?? []
         guard existing.isEmpty else { return }
         let date = Calendar.current.date(bySettingHour: 19, minute: 0, second: 0, of: .now) ?? .now
-        let meal = Meal(date: date, name: "Lachs mit Kartoffeln", kcal: 640, protein: 38, carbs: 55, fat: 26, confidence: "manual", origin: .own)
+        let meal = Meal(date: date, name: T("gp374.shot.pasta"), kcal: 940, protein: 46, carbs: 108, fat: 36, confidence: "medium",
+                        photo: Bundle.main.url(forResource: "demo-pasta", withExtension: "jpg").flatMap { try? Data(contentsOf: $0) },
+                        origin: .photo, kcalLow: 720, kcalHigh: 1_160)
         context.insert(PlannedMeal(values: MealValues(meal), date: date))
         try? context.save()
     }

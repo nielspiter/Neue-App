@@ -2983,15 +2983,11 @@
 "own4.share.p.ingredient" = "%1$@ · %2$@ g";
 "own4.share.p.ingredientValues" = "%1$@ · %2$@ g · %3$@ kcal";
 "own4.step.planned.d" = "Zapisz jako zjedzone. Opcję „Pomiń” znajdziesz w dzienniku.";
-"own4.start.title" = "Witaj w Kalorama";
-"own4.start.purpose" = "Zapisuj posiłki, sprawdzaj swój bilans dnia i zobacz, czy Twoja waga się zmienia.";
-"own4.start.new" = "Zacznij od nowa";
+"own4.start.title" = "Twój dzień na jednym talerzu.";
+"own4.start.purpose" = "Każdy posiłek to kawałek. Zielony brzeg oznacza, że jesteś w zakresie docelowym.";
+"own4.start.new" = "Zaczynamy";
 "own4.start.restore" = "Wczytaj kopię zapasową";
 "own4.start.restore.d" = "Nowy iPhone? Przenieś dziennik, cele i własne dania z pliku kopii zapasowej.";
-"gp64.demo.a11y" = "Tak to działa: ze zdjęcia posiłku powstaje szacunek. Wynik %d kcal to tylko przykład, nie Twój cel.";
-"gp64.demo.caption" = "To tylko przykład: na podstawie zdjęcia otrzymasz wynik, który możesz sprawdzić i zmienić.";
-"gp64.demo.unit" = "kcal";
-"z2s.demo.analyzing" = "Analizowanie …";
 "z2s.demo.meal" = "Przykładowy posiłek";
 "own4.backup.restore.d" = "Sprawdź kopię zapasową, przejrzyj jej zawartość i przywróć ją na tym urządzeniu iPhone.";
 "own4.restore.purpose.first" = "Wybierz plik kopii zapasowej, np. z aplikacji „Pliki” lub przez AirDrop. Zobaczysz jego zawartość, zanim cokolwiek zaimportujesz.";
@@ -3054,7 +3050,7 @@
 "pay5.free.short" = "Zawsze za darmo: dziennik, ręczne wpisy, wyszukiwanie, skanowanie kodów kreskowych, pomiary wagi i historia.";
 "pay5.free.long" = "Dziennik, ręczne wpisy, wyszukiwanie, skanowanie kodów i etykiet, własne wartości i dania, pomiary wagi, historia, cele, przypomnienia, eksport, kopie zapasowe i usuwanie danych. Szacowanie na podstawie zdjęcia lub opisu jest dostępne w okresie próbnym i w Premium.";
 "pay5.free.note" = "Dziennik, wyszukiwanie, kody kreskowe, waga i eksport są zawsze za darmo.";
-"pay5.headline" = "Dodawaj wpisy łatwiej i planuj lepiej";
+"pay5.headline" = "Zrób zdjęcie, zobacz kalorie";
 "pay5.b.estimates" = "Szacowanie ze zdjęcia lub opisu: do %1$d dziennie w okresie próbnym, ok. %2$d z subskrypcją";
 "pay5.b.weekplan" = "Plan tygodnia z listą zakupów i stałymi posiłkami";
 "pay5.b.weekly" = "Cotygodniowa korekta celu na podstawie pomiarów wagi";
@@ -3284,8 +3280,8 @@
 "gp2.fat.extra" = "ok. +%@ kcal";
 "gp2.fat.zero" = "±0 kcal";
 "gp2.detail.calm" = "Nie pokazujemy tu liczb. Możesz zmienić nazwę, dzień i ilość.";
-"gp2.welcome.l1" = "Grillowane udka z kurczaka: %@";
-"gp2.welcome.l1.d" = "%@ białka. To szacunek, nie wynik ważenia: na zdjęciu trudno ocenić ilość tłuszczu w skórze i marynacie.";
+"gp2.welcome.l1" = "Smażone tofu z warzywami: %@";
+"gp2.welcome.l1.d" = "%@ białka. To szacunek, nie wynik ważenia: na zdjęciu trudno ocenić, ile oleju było na patelni.";
 "one.diary.eaten" = "Zjedzone: ok. %@ kcal.";
 "one.diary.protein" = "Białko: ok. %1$@ z %2$@ g";
 "one.diary.missing" = "Do celu brakuje ci jeszcze ok. %@ kcal.";
@@ -4462,12 +4458,8 @@
 "z2.group.lunch" = "Obiad";
 "z2.group.dinner" = "Kolacja";
 "z2.group.snack" = "Przekąski";
-"z2.group.count.one" = "1 wpis";
-"z2.group.count.many" = "Liczba wpisów: %@";
 "z2.group.count.none" = "pusto";
 "z2.group.add.a11y" = "%@: dodaj wpis";
-"z2.group.spoken" = "%1$@, %2$@, łącznie %3$@";
-"z2.group.spoken.plain" = "%1$@, %2$@";
 "s2.plate.a11y" = "%1$@ z %2$@ kcal. %3$@";
 "s2.plate.empty" = "brak wpisów";
 "nt3.empty" = "Nie ma jeszcze wpisów. Stuknij przycisk aparatu, a twój pierwszy posiłek pojawi się tutaj.";
@@ -5468,10 +5460,9 @@
 "gp300.meals.room" = "Na dziś zostało %@ kcal";
 "gp300.meals.fits" = "Jeszcze mieści się w Twoim planie na dziś";
 "gp300.meals.logged" = "Zapisano: %1$@. Do celu zostało %2$@ kcal.";
-"gp300.progress.goal" = "Cel i zakres docelowy";
-"gp300.progress.below" = "Średnio %@ kcal: poniżej Twojego zakresu docelowego";
-"gp300.progress.inside" = "Średnio %@ kcal: w Twoim zakresie docelowym";
-"gp300.progress.above" = "Średnio %@ kcal: powyżej Twojego zakresu docelowego";
+"gp300.progress.below" = "Średnio %@ kcal, poniżej zakresu docelowego";
+"gp300.progress.inside" = "Średnio %@ kcal, w zakresie docelowym";
+"gp300.progress.above" = "Średnio %@ kcal, powyżej zakresu docelowego";
 "gp300.progress.daysIn" = "W zakresie docelowym: %1$d z %2$d uwzględnionych dni";
 "gp300.progress.closer" = "Bliżej zakresu docelowego niż w poprzednim tygodniu.";
 "gp300.progress.day.a11y" = "%1$@: %2$@ kcal, %3$@";
@@ -5481,7 +5472,6 @@
 "gp300.progress.month" = "Kalorie: %@";
 "gp300.progress.cell.a11y" = "%1$@ kcal, %2$@";
 "gp300.progress.cell.none" = "brak wpisów";
-"gp300.progress.legend" = "Zielony: w zakresie · − poniżej · + powyżej";
 "gp300.progress.numbers" = "Wszystkie liczby";
 "gp300.numbers.range" = "%1$@–%2$@ kcal";
 "gp300.numbers.daysIn" = "Dni w zakresie docelowym (tydzień)";
@@ -5822,11 +5812,10 @@
 "gp356.meals.empty.recent" = "Nie ma jeszcze wcześniejszych posiłków. Gdy dodasz posiłek do dziennika, pojawi się tutaj i łatwo dodasz go ponownie.";
 "gp356.meals.empty.saved" = "Nie ma jeszcze zapisanych posiłków. Zapisz posiłek przy dodawaniu go do dziennika, a pojawi się tutaj.";
 "gp356.meals.group.other" = "Inny posiłek";
-"gp356.strip.goal.title" = "Różnica względem wagi docelowej";
+"gp356.strip.goal.title" = "Do wagi docelowej";
 "gp356.strip.goal.under" = "%1$@ poniżej wagi docelowej (cel: %2$@)";
 "gp356.strip.goal.over" = "%1$@ powyżej wagi docelowej (cel: %2$@)";
 "gp356.strip.goal.at" = "Waga docelowa osiągnięta (%@)";
-"gp356.strip.change.caption" = "Od początku (%@). Linia oznacza punkt startowy.";
 "gp356.strip.kcal.title" = "Średnia dzienna liczba kalorii";
 "gp356.strip.kcal.under" = "Średnio o %@ kcal poniżej Twojego zakresu docelowego.";
 "gp356.strip.kcal.over" = "Średnio o %@ kcal powyżej Twojego zakresu docelowego.";
@@ -5849,7 +5838,6 @@
 /* GP-0370: Kalorama Nr. 22 (Teller, Geplantes, Eintragen, Ergebnis, Wochenplan, Erinnerungen) */
 "gp370.plate.left" = "kcal pozostało";
 "gp370.plate.over" = "kcal powyżej celu";
-"gp370.plate.eaten" = "Zjedzone: %@ kcal";
 "gp370.plate.open" = "Otwórz: %@";
 "gp370.planned.eat" = "Zjedzone";
 "gp370.planned.eat.a11y" = "Zapisz jako zjedzone: %@";
@@ -5873,7 +5861,6 @@
 /* GP-0371: Nachprüfung (Tag des Eintrags, Sollbereich, Bezahlseite, Rezepte, Profil) */
 "gp371.entry.day" = "Wpis na dzień: %@";
 "gp371.intake.over" = "Powyżej zakresu";
-"gp371.plate.inside" = "kcal · w zakresie";
 "gp371.plate.over" = "kcal powyżej zakresu";
 "gp371.intake.ax.over" = "Spożyto %1$@ kcal, o %2$@ kcal powyżej zakresu docelowego";
 "gp371.pay.charge" = "Za darmo: %1$d dni, dziś nic nie płacisz. Pierwsza opłata: %2$@.";
@@ -5890,5 +5877,59 @@
 "gp372.restore.unreachable" = "App Store jest teraz niedostępny, więc nie wiadomo jeszcze, czy istnieje zakup. Spróbuj ponownie później.";
 
 /* GP-0373: Teller überall, schnelles Eintragen auf Heute */
-"gp373.example.day" = "Przykładowy dzień";
 "gp373.today.other" = "Dodaj coś innego";
+
+/* GP-0374: Dein Tag auf einem Teller (Fassung 2) */
+"gp374.plate.goal" = "Cel";
+"gp374.plate.planned" = "w planie";
+"gp374.plate.eaten" = "kcal zjedzone";
+"gp374.plate.toRange" = "kcal do zakresu docelowego";
+"gp374.intake.ax" = "Zjedzone: %1$@ kcal, do zakresu docelowego brakuje %2$@ kcal";
+"gp374.range.inside" = "W zakresie docelowym od %1$@ do %2$@";
+"gp374.planned.reaches" = "Zaplanowane posiłki wystarczą, by go osiągnąć.";
+"gp374.planned.reaches.breakfast" = "Zaplanowane śniadanie wystarczy, by go osiągnąć.";
+"gp374.planned.reaches.lunch" = "Zaplanowany obiad wystarczy, by go osiągnąć.";
+"gp374.planned.reaches.dinner" = "Zaplanowana kolacja wystarczy, by go osiągnąć.";
+"gp374.planned.reaches.snack" = "Zaplanowany posiłek wystarczy, by go osiągnąć.";
+"gp374.first.plate" = "Połóż na talerzu swój pierwszy posiłek";
+"gp374.first.sentence" = "Stuknij aparat. Każdy posiłek to kawałek, aż do zielonego łuku.";
+"gp374.first.other" = "Wolę wyszukać lub zeskanować";
+"gp374.level.inside" = "%d w zakresie";
+"gp374.level.below" = "%d poniżej";
+"gp374.level.over" = "%d powyżej";
+"gp374.calendar.first" = "Pierwszy wpis: %@.";
+"gp374.list.eaten" = "Zjedzone";
+"gp374.macro.of" = "z %d";
+"gp374.entry.free" = "Wyszukiwanie, kod kreskowy i dziennik są zawsze darmowe.";
+"gp374.search.clear" = "Wyczyść wyszukiwanie";
+"gp374.progress.since" = "%1$@ od %2$@";
+"gp374.week.title" = "Twój tydzień";
+"gp374.fold.open" = "rozwinięte";
+"gp374.fold.closed" = "zwinięte";
+"gp374.strip.goal.left" = "jeszcze %@";
+"gp374.result.change" = "Zmień";
+"gp374.result.for" = "Dodaj do";
+"gp374.result.after" = "Potem do zakresu docelowego brakuje %@ kcal";
+"gp374.result.after.inside" = "Potem będziesz w zakresie docelowym";
+"gp374.result.after.over" = "Potem %@ kcal powyżej zakresu docelowego";
+"gp374.eaten.threeQuarters" = "Trzy czwarte";
+"gp374.eaten.half" = "Połowa";
+"gp374.eaten.other" = "Inna";
+"gp374.welcome.a11y" = "Przykład: talerz dnia wypełniają trzy posiłki, aż do zielonego zakresu docelowego.";
+"gp374.welcome.price" = "Szacowanie ze zdjęcia to część Premium: 14 dni za darmo, potem subskrypcja, która odnawia się, dopóki nie zrezygnujesz. Wyszukiwanie i kod kreskowy pozostają darmowe.";
+"gp374.shot.oats" = "Owsianka na mleku";
+"gp374.shot.toast" = "Tost z jajkiem sadzonym";
+"gp374.shot.tofu" = "Smażone tofu z warzywami";
+"gp374.shot.skyr" = "Skyr z owocami";
+"gp374.shot.pasta" = "Makaron po bolońsku";
+"gp374.shot.salad" = "Duża sałatka";
+"gp374.shot.bowl" = "Miska ryżu z warzywami";
+"gp374.shot.curry" = "Curry z ryżem";
+"gp374.shot.soup" = "Zupa z soczewicy z chlebem";
+"gp374.demo.tofu" = "Tofu smażone";
+"gp374.demo.broccoli" = "Brokuły";
+"gp374.demo.cauliflower" = "Kalafior";
+"gp374.demo.zucchini" = "Cukinia";
+"gp374.demo.sauce" = "Sos i olej";
+"gp374.demo.tip" = "Porcja ryżu to ok. 350 kcal więcej, a szklanka pełnego mleka 130 kcal i 7 g białka.";
+"gp374.demo.reason" = "Kawałki dobrze widać; ze zdjęcia nie wiadomo na pewno, ile oleju było na patelni.";

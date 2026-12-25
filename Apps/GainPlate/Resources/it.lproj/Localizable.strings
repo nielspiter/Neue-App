@@ -2983,15 +2983,11 @@
 "own4.share.p.ingredient" = "%1$@ · %2$@ g";
 "own4.share.p.ingredientValues" = "%1$@ · %2$@ g · %3$@ kcal";
 "own4.step.planned.d" = "Registralo come mangiato. Nel diario trovi l’opzione “Salta”.";
-"own4.start.title" = "Ti diamo il benvenuto in Kalorama";
-"own4.start.purpose" = "Registra quello che mangi, vedi a che punto sei oggi e controlla come varia il tuo peso.";
-"own4.start.new" = "Inizia da zero";
+"own4.start.title" = "La tua giornata in un piatto.";
+"own4.start.purpose" = "Ogni pasto diventa uno spicchio. Se il bordo è verde, sei nel tuo intervallo.";
+"own4.start.new" = "Inizia";
 "own4.start.restore" = "Importa un backup";
 "own4.start.restore.d" = "Nuovo iPhone? Recupera diario, obiettivi e piatti personalizzati dal tuo file di backup.";
-"gp64.demo.a11y" = "Esempio: dalla foto di un piatto ottieni una stima. Le %d kcal sono solo un esempio, non un valore per te.";
-"gp64.demo.caption" = "È solo un esempio: dalla foto ottieni una stima che puoi controllare e modificare.";
-"gp64.demo.unit" = "kcal";
-"z2s.demo.analyzing" = "Analisi in corso …";
 "z2s.demo.meal" = "Piatto di esempio";
 "own4.backup.restore.d" = "Qui puoi verificare un backup, vederne il contenuto e ripristinarlo su questo iPhone.";
 "own4.restore.purpose.first" = "Scegli il file di backup, ad esempio da File o tramite AirDrop. Puoi vedere cosa contiene prima di importare i dati.";
@@ -3054,7 +3050,7 @@
 "pay5.free.short" = "Sempre gratis: diario, inserimento a mano, ricerca, codice a barre, peso e storico.";
 "pay5.free.long" = "Diario, inserimento a mano, ricerca, codice a barre, etichette, valori e piatti personalizzati, peso, storico, obiettivi, promemoria, esportazione, backup ed eliminazione dei dati. Le stime da foto o testo sono incluse nella prova e in Premium.";
 "pay5.free.note" = "Diario, ricerca, codice a barre, peso ed esportazione restano sempre gratis.";
-"pay5.headline" = "Registra più facilmente, pianifica meglio";
+"pay5.headline" = "Scatta una foto, vedi le calorie";
 "pay5.b.estimates" = "Stime da foto o testo: fino a %1$d al giorno nella prova, circa %2$d con l’abbonamento";
 "pay5.b.weekplan" = "Piano settimanale con lista della spesa e pasti fissi";
 "pay5.b.weekly" = "Verifica settimanale per adattare l’obiettivo all’andamento del peso";
@@ -3284,8 +3280,8 @@
 "gp2.fat.extra" = "circa +%@ kcal";
 "gp2.fat.zero" = "±0 kcal";
 "gp2.detail.calm" = "Qui non vedi numeri. Puoi cambiare nome, giorno e quantità.";
-"gp2.welcome.l1" = "Cosce di pollo alla griglia: %@";
-"gp2.welcome.l1.d" = "%@ di proteine. Quantità stimate, non pesate: dalla foto è difficile valutare i grassi della pelle e della marinatura.";
+"gp2.welcome.l1" = "Tofu saltato con verdure: %@";
+"gp2.welcome.l1.d" = "%@ di proteine. Quantità stimate, non pesate: dalla foto è difficile valutare quanto olio è stato usato.";
 "one.diary.eaten" = "Hai assunto circa %@ kcal.";
 "one.diary.protein" = "Proteine: circa %1$@ su %2$@ g";
 "one.diary.missing" = "Ti mancano circa %@ kcal per raggiungere il tuo obiettivo.";
@@ -4462,12 +4458,8 @@
 "z2.group.lunch" = "Pranzo";
 "z2.group.dinner" = "Cena";
 "z2.group.snack" = "Spuntini";
-"z2.group.count.one" = "1 voce";
-"z2.group.count.many" = "%@ voci";
 "z2.group.count.none" = "vuoto";
 "z2.group.add.a11y" = "%@: aggiungi una voce";
-"z2.group.spoken" = "%1$@, %2$@, %3$@ in totale";
-"z2.group.spoken.plain" = "%1$@, %2$@";
 "s2.plate.a11y" = "%1$@ su %2$@ kcal. %3$@";
 "s2.plate.empty" = "non hai ancora registrato nulla";
 "nt3.empty" = "Non hai ancora registrato nulla. Tocca il pulsante della fotocamera e qui vedrai il tuo primo pasto.";
@@ -5468,7 +5460,6 @@
 "gp300.meals.room" = "Ti restano %@ kcal per oggi";
 "gp300.meals.fits" = "Ci sta ancora per oggi";
 "gp300.meals.logged" = "%1$@ nel diario. Ti restano %2$@ kcal.";
-"gp300.progress.goal" = "Obiettivo e intervallo calorico";
 "gp300.progress.below" = "Media: %@ kcal, sotto il tuo intervallo";
 "gp300.progress.inside" = "Media: %@ kcal, nel tuo intervallo";
 "gp300.progress.above" = "Media: %@ kcal, sopra il tuo intervallo";
@@ -5481,7 +5472,6 @@
 "gp300.progress.month" = "Calorie · %@";
 "gp300.progress.cell.a11y" = "%1$@ kcal, %2$@";
 "gp300.progress.cell.none" = "niente nel diario";
-"gp300.progress.legend" = "Verde: nell’intervallo · − sotto · + sopra";
 "gp300.progress.numbers" = "Tutti i valori";
 "gp300.numbers.range" = "%1$@–%2$@ kcal";
 "gp300.numbers.daysIn" = "Giorni nell’intervallo (settimana)";
@@ -5822,11 +5812,10 @@
 "gp356.meals.empty.recent" = "Non hai ancora registrato pasti. Quelli che registri compariranno qui, così potrai aggiungerli di nuovo in un attimo.";
 "gp356.meals.empty.saved" = "Non hai ancora salvato nulla. Salva un pasto quando lo registri e lo ritroverai qui.";
 "gp356.meals.group.other" = "Altro pasto";
-"gp356.strip.goal.title" = "Distanza dal peso obiettivo";
+"gp356.strip.goal.title" = "Al peso obiettivo";
 "gp356.strip.goal.under" = "%1$@ in meno rispetto al peso obiettivo (obiettivo: %2$@)";
 "gp356.strip.goal.over" = "%1$@ in più rispetto al peso obiettivo (obiettivo: %2$@)";
 "gp356.strip.goal.at" = "Peso obiettivo raggiunto (%@)";
-"gp356.strip.change.caption" = "Dall’inizio (%@); la linea indica il punto di partenza.";
 "gp356.strip.kcal.title" = "Media giornaliera delle calorie";
 "gp356.strip.kcal.under" = "In media %@ kcal sotto l’intervallo obiettivo.";
 "gp356.strip.kcal.over" = "In media %@ kcal sopra l’intervallo obiettivo.";
@@ -5849,7 +5838,6 @@
 /* GP-0370: Kalorama Nr. 22 (Teller, Geplantes, Eintragen, Ergebnis, Wochenplan, Erinnerungen) */
 "gp370.plate.left" = "kcal rimanenti";
 "gp370.plate.over" = "kcal oltre l’obiettivo";
-"gp370.plate.eaten" = "Assunto: %@ kcal";
 "gp370.plate.open" = "Apri %@";
 "gp370.planned.eat" = "Mangiato";
 "gp370.planned.eat.a11y" = "Registra %@ come mangiato";
@@ -5873,7 +5861,6 @@
 /* GP-0371: Nachprüfung (Tag des Eintrags, Sollbereich, Bezahlseite, Rezepte, Profil) */
 "gp371.entry.day" = "Registrazione per: %@";
 "gp371.intake.over" = "Sopra l’intervallo";
-"gp371.plate.inside" = "kcal · nell’intervallo";
 "gp371.plate.over" = "kcal sopra l’intervallo";
 "gp371.intake.ax.over" = "Assunte: %1$@ kcal, %2$@ kcal sopra l’intervallo calorico";
 "gp371.pay.charge" = "%1$d giorni gratis, oggi non paghi nulla. Primo addebito: %2$@.";
@@ -5890,5 +5877,59 @@
 "gp372.restore.unreachable" = "L’App Store non è raggiungibile al momento: non possiamo ancora sapere se esiste un acquisto. Riprova più tardi.";
 
 /* GP-0373: Teller überall, schnelles Eintragen auf Heute */
-"gp373.example.day" = "Giornata di esempio";
 "gp373.today.other" = "Aggiungi altro";
+
+/* GP-0374: Dein Tag auf einem Teller (Fassung 2) */
+"gp374.plate.goal" = "Meta";
+"gp374.plate.planned" = "previsto";
+"gp374.plate.eaten" = "kcal assunte";
+"gp374.plate.toRange" = "kcal per arrivare all’intervallo";
+"gp374.intake.ax" = "Assunte %1$@ kcal, ancora %2$@ kcal per arrivare all’intervallo";
+"gp374.range.inside" = "Nel tuo intervallo da %1$@ a %2$@";
+"gp374.planned.reaches" = "Con quello che hai previsto ci arrivi.";
+"gp374.planned.reaches.breakfast" = "Con la colazione prevista ci arrivi.";
+"gp374.planned.reaches.lunch" = "Con il pranzo previsto ci arrivi.";
+"gp374.planned.reaches.dinner" = "Con la cena prevista ci arrivi.";
+"gp374.planned.reaches.snack" = "Con lo spuntino previsto ci arrivi.";
+"gp374.first.plate" = "Metti il tuo primo pasto nel piatto";
+"gp374.first.sentence" = "Tocca la fotocamera. Ogni pasto diventa uno spicchio, fino all’arco verde.";
+"gp374.first.other" = "Meglio cercare o scansionare";
+"gp374.level.inside" = "%d nell’intervallo";
+"gp374.level.below" = "%d sotto";
+"gp374.level.over" = "%d sopra";
+"gp374.calendar.first" = "La tua prima voce è del %@.";
+"gp374.list.eaten" = "Mangiato";
+"gp374.macro.of" = "su %d";
+"gp374.entry.free" = "Ricerca, codice a barre e diario sono sempre gratis.";
+"gp374.search.clear" = "Cancella ricerca";
+"gp374.progress.since" = "%1$@ dal %2$@";
+"gp374.week.title" = "La tua settimana";
+"gp374.fold.open" = "espanso";
+"gp374.fold.closed" = "compresso";
+"gp374.strip.goal.left" = "ancora %@";
+"gp374.result.change" = "Modifica";
+"gp374.result.for" = "Registra in";
+"gp374.result.after" = "Poi ancora %@ kcal per arrivare all’intervallo";
+"gp374.result.after.inside" = "Poi sei nel tuo intervallo";
+"gp374.result.after.over" = "Poi %@ kcal sopra il tuo intervallo";
+"gp374.eaten.threeQuarters" = "Tre quarti";
+"gp374.eaten.half" = "Metà";
+"gp374.eaten.other" = "Altro";
+"gp374.welcome.a11y" = "Esempio: il piatto del giorno si riempie con tre pasti fino all’intervallo verde.";
+"gp374.welcome.price" = "Le stime da foto fanno parte di Premium: 14 giorni di prova gratis, poi un abbonamento che si rinnova finché non lo disdici. Ricerca e codice a barre restano gratis.";
+"gp374.shot.oats" = "Porridge con latte";
+"gp374.shot.toast" = "Toast con uovo fritto";
+"gp374.shot.tofu" = "Tofu saltato con verdure";
+"gp374.shot.skyr" = "Skyr ai frutti di bosco";
+"gp374.shot.pasta" = "Pasta al ragù";
+"gp374.shot.salad" = "Insalatona";
+"gp374.shot.bowl" = "Bowl di riso con verdure";
+"gp374.shot.curry" = "Curry con riso";
+"gp374.shot.soup" = "Zuppa di lenticchie con pane";
+"gp374.demo.tofu" = "Tofu saltato";
+"gp374.demo.broccoli" = "Broccoli";
+"gp374.demo.cauliflower" = "Cavolfiore";
+"gp374.demo.zucchini" = "Zucchine";
+"gp374.demo.sauce" = "Salsa e olio";
+"gp374.demo.tip" = "Una porzione di riso aggiunge circa 350 kcal, un bicchiere di latte intero 130 kcal e 7 g di proteine.";
+"gp374.demo.reason" = "I pezzi si vedono bene; dalla foto non è chiaro quanto olio è stato usato.";

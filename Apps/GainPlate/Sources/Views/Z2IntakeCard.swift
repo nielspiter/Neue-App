@@ -1,129 +1,110 @@
 import SwiftUI
+import UIKit
 
-/// GP-0355 (Video 10.12., C8): Kalorien-Karte auf „Heute“ mit genau zwei Zahlen, „Zugeführt“ und „Verbleibend“
-/// (bzw. „Über dem Tagesziel“, ruhig, ohne Warnfarbe). Regeln in `Z2Intake`; Farben und Maße nur aus `SurfaceStyle`.
-/// GP-0370 (D1/D2): ab Werk als Teller (`Z2PlateDayView`): „Verbleibend“ groß in der Mitte, „Zugeführt“ darunter, jede Mahlzeit
-/// ein Stück des Rands. Ohne Tagesziel und bei Bedienungshilfen-Schriftgrößen die beiden Zahlen als Text wie bisher.
-/// Antippen öffnet die Tagesübersicht wie bisher, ein Stück des Tellers seine Mahlzeit. Nur dort, wo `NewTodayView` Zahlen zeigt (nie im Schutzfall).
+/// GP-0374 („Dein Tag auf einem Teller“): die eine große Zahl, ein Satz, darunter der Teller. Gleich in jeder Schriftgröße;
+/// bei Bedienungshilfen-Schriftgrößen wachsen Zahl und Teller. Regeln in `Z2Intake`; Farben und Maße nur aus `SurfaceStyle`.
+/// Antippen öffnet die Tagesübersicht, ein Stück des Tellers seine Mahlzeit. Nur dort, wo `NewTodayView` Zahlen zeigt
+/// (nie im Schutzfall).
 struct Z2IntakeCard: View {
     let values: Z2Intake.Values
-    /// GP-0371 (P18): mit dem Sollbereich; bis zu dessen Ende heißt es „im Sollbereich“, nicht „über dem Tagesziel“.
+    /// GP-0371 (P18): mit dem Zielbereich; bis zu dessen Ende heißt es „im Zielbereich“, nicht „über dem Tagesziel“.
     private var shown: Z2Intake.Values { Z2Intake.values(values, range: range) }
     var plate: Z2PlateDay? = nil
     var range: Z2TargetRange.Range? = nil
-    var photos: [UUID: Data] = [:]
+    var photos: [UUID: UIImage] = [:]
+    var planned: [(kcal: Double, kind: TodayTimeGroups.Kind)] = []
+    /// Erster Tag ohne Eintrag: Satz, was als Nächstes geschieht, und ein Kamerazeichen auf dem leeren Teller.
+    var isFirstDay: Bool = false
     var onOpenMeal: ((UUID) -> Void)? = nil
+    var onCamera: (() -> Void)? = nil
     var onOpenDay: (() -> Void)? = nil
-    @Environment(\.dynamicTypeSize) private var typeSize
-    @ScaledMetric(relativeTo: .title) private var bigNumber: CGFloat = 30
     private var style: SurfaceStyle { SurfaceStyle.current }
 
-    @ViewBuilder var body: some View {
-        if let plate, !typeSize.isAccessibilitySize {
-            plateCard(plate)
-        } else {
-            twoNumbers
-        }
-    }
-
-    private func plateCard(_ plate: Z2PlateDay) -> some View {
-        let eatenNumber: String = Z2Units.energyNumber(values.eaten)
-        let eaten: String = values.hasEstimates ? Z2Units.sentence("gp291.approx", eatenNumber) : eatenNumber
-        let second: String = Z2Intake.secondNumber(shown).map { Z2Units.energyNumber($0) } ?? "–"
-        return VStack(spacing: style.spacing.m) {
-            Z2PlateDayView(plate: plate, number: second,
-                           label: Z2Units.sentence(Z2Intake.plateLabelKey(shown)),
-                           photos: photos, isFulfilled: shown.isInRange, onOpenMeal: { onOpenMeal?($0) }, onOpenDay: { onOpenDay?() })
-            VStack(spacing: style.spacing.xs) {
-                Text(Z2Units.sentence("gp370.plate.eaten", eaten))
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundColor(style.primaryText.color)
-                    .monospacedDigit()
-                legend(plate)
+    var body: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            VStack(alignment: .leading, spacing: 2) {
+                Z2BigNumber(number: Z2Intake.secondNumber(shown).map { Z2Units.energyNumber($0) } ?? "–",
+                            words: Z2Units.sentence(Z2Intake.plateLabelKey(shown)))
+                sentence
             }
-            .multilineTextAlignment(.center)
+            .contentShape(Rectangle())
+            .onTapGesture { onOpenDay?() }
+            if let plate {
+                Group {
+                    if isFirstDay, let onCamera { firstPlate(plate, action: onCamera) } else { dayPlate(plate) }
+                }
+                .frame(maxWidth: .infinity)
+            }
         }
-        // GP-0373: der Teller steht frei auf der Seite, ohne Karte darum.
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(spoken)
         .accessibilityAddTraits(onOpenDay == nil ? [] : .isButton)
         .accessibilityAction { onOpenDay?() }
         .accessibilityActions {
-            ForEach(plate.segments) { segment in
+            if isFirstDay, let onCamera { Button(T("gp374.first.plate")) { onCamera() } }
+            ForEach(plate?.segments ?? []) { segment in
                 Button(T("gp370.plate.open", segment.name)) { onOpenMeal?(segment.id) }
             }
         }
     }
 
-    /// GP-0371 (D8): nur noch der Sollbereich braucht eine Erklärung.
-    @ViewBuilder private func legend(_ plate: Z2PlateDay) -> some View {
-        if plate.bandStart != nil, let range {
-            legendItem(style.balanceGood.color,
-                       Z2Units.sentence("gp300.range.band", Z2Units.energyNumber(range.low), Z2Units.energyNumber(range.high)))
+    private func dayPlate(_ plate: Z2PlateDay) -> some View {
+        Z2PlateDayView(plate: plate, photos: photos, onOpenMeal: { onOpenMeal?($0) }, onOpenDay: { onOpenDay?() })
+    }
+
+    /// Leerer Teller, der ganz angetippt werden kann.
+    private func firstPlate(_ plate: Z2PlateDay, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            ZStack {
+                Z2PlateRing(plate: plate, side: Z2PlateDayView.side(isAccessibilitySize: false), showsWords: true)
+                VStack(spacing: 8) {
+                    Image(systemName: "camera")
+                        .font(.system(size: 40, weight: .light))
+                        .frame(height: 44)
+                    Text(T("gp374.first.plate"))
+                        .font(.headline)
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: 200)
+                }
+                .foregroundColor(style.accentTint.color)
+            }
+        }
+        .buttonStyle(.borderless)
+    }
+
+    @ViewBuilder private var sentence: some View {
+        if isFirstDay {
+            line(T("gp374.first.sentence"))
+        } else {
+            switch Z2Intake.sentence(shown, planned: planned) {
+            case .reached(let key)?: line(T(key))
+            case .inside(let low, let high)?:
+                line(Z2Units.sentence("gp374.range.inside", Z2Units.energyNumber(low), Z2Units.energyNumber(high)),
+                     isGood: true)
+            case .band(let low, let high)?:
+                line(Z2Units.sentence("gp300.range.band", Z2Units.energyNumber(low), Z2Units.energyNumber(high)))
+            case nil: EmptyView()
+            }
         }
     }
 
-    private func legendItem(_ color: Color, _ text: String) -> some View {
-        HStack(spacing: style.spacing.xs) {
-            Circle().fill(color).frame(width: 8, height: 8)
-            Text(text)
-                .font(.footnote)
-                .foregroundColor(style.secondaryText.color)
-                .monospacedDigit()
-        }
+    private func line(_ text: String, isGood: Bool = false) -> some View {
+        Text(text)
+            .font(.callout.weight(isGood ? .semibold : .regular))
+            .foregroundColor(isGood ? style.balanceGood.color : style.secondaryText.color)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
-    /// Vorlesetext: beide Zahlen und, wenn gezeigt, der Sollbereich.
+    /// Vorlesetext: Gegessenes und Rest, danach derselbe Satz wie auf dem Bild.
     private var spoken: String {
         let base: String = Z2Intake.accessibilityText(shown)
-        guard plate?.bandStart != nil, let range else { return base }
-        return base + " " + Z2Units.sentence("gp300.range.band", Z2Units.energyNumber(range.low), Z2Units.energyNumber(range.high))
-    }
-
-    private var twoNumbers: some View {
-        let titles: [String] = Z2Intake.titleKeys(shown)
-        let second: String = Z2Intake.secondNumber(shown).map { Z2Units.energyNumber($0) } ?? "–"
-        let eaten: String = Z2Units.energyNumber(values.eaten)
-        return Z2XxlStack(alignment: .top, spacing: style.spacing.m) {
-            column(T(titles[0]), values.hasEstimates ? Z2Units.sentence("gp291.approx", eaten) : eaten,
-                   symbol: "fork.knife")
-            if shown.isInRange {
-                Label(T(titles[1]), systemImage: "checkmark.circle")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundColor(style.balanceGood.color)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            } else {
-                column(T(titles[1]), second, symbol: shown.isOver ? "arrow.up.right" : "hourglass")
-            }
+        if isFirstDay { return base + ". " + T("gp374.first.sentence") }
+        switch Z2Intake.sentence(shown, planned: planned) {
+        case .reached(let key)?: return base + ". " + T(key)
+        case .band(let low, let high)?:
+            return base + ". " + Z2Units.sentence("gp300.range.band", Z2Units.energyNumber(low), Z2Units.energyNumber(high))
+        default: return base
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .surfaceCard()
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Z2Intake.accessibilityText(shown))
-        .accessibilityAddTraits(onOpenDay == nil ? [] : .isButton)
-        .onTapGesture { onOpenDay?() }
-    }
-
-    private func column(_ title: String, _ value: String, symbol: String) -> some View {
-        VStack(alignment: .leading, spacing: style.spacing.xs) {
-            Label(title, systemImage: symbol)
-                .font(.subheadline.weight(.semibold))
-                .foregroundColor(style.secondaryText.color)
-                .fixedSize(horizontal: false, vertical: true)
-            HStack(alignment: .firstTextBaseline, spacing: style.spacing.xs) {
-                Text(value)
-                    .font(.system(size: bigNumber, weight: .bold, design: style.numberDesign))
-                    .foregroundColor(style.primaryText.color)
-                    .monospacedDigit()
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                Text(Z2Units.sentence("gp291.unit"))
-                    .font(.subheadline)
-                    .foregroundColor(style.secondaryText.color)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

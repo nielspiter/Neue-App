@@ -27,17 +27,13 @@ final class Z2Da0027A11yTests: XCTestCase {
         }
     }
 
-    /// Gruppen von „Heute eingetragen“ (GP-0034): Name, Anzahl und Summe in einem Satz.
-    func testGroupHeaderSpokenTexts() throws {
+    /// GP-0374: eine Liste „Gegessen“ statt der Gruppen je Tageszeit; Gegessenes und Rest stehen in einem Satz am Teller.
+    func testPlateSpokenTexts() throws {
         for lang in ["de", "en"] {
-            let one = try spoken("z2.group.count.one", lang)
-            let many = try spoken("z2.group.count.many", lang, ["3"])
-            XCTAssertTrue(many.contains("3"), lang)
-            let withSum = try spoken("z2.group.spoken", lang, ["A", one, "520 kcal"])
-            XCTAssertTrue(withSum.contains("A") && withSum.contains(one) && withSum.contains("520 kcal"), lang)
-            let plain = try spoken("z2.group.spoken.plain", lang, ["A", many])
-            XCTAssertTrue(plain.contains("A") && plain.contains(many), lang)
-            XCTAssertFalse(plain.contains("kcal"), "Schutzfall ohne Zahl: \(lang)")
+            let sentence = try spoken("gp374.intake.ax", lang, ["1.850", "890"])
+            XCTAssertTrue(sentence.contains("1.850") && sentence.contains("890"), lang)
+            XCTAssertFalse(try spoken("gp374.list.eaten", lang).isEmpty, lang)
+            XCTAssertNotEqual(try spoken("gp374.fold.open", lang), try spoken("gp374.fold.closed", lang), lang)
         }
     }
 

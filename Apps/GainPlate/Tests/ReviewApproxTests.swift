@@ -71,9 +71,9 @@ final class ReviewApproxTests: XCTestCase {
     func testWelcomeShowsRoundedApproxNumbersWithoutLevel() {
         let line: String = WelcomeExample.line
         let detail: String = WelcomeExample.detail
-        XCTAssertTrue(line.contains(ApproxDisplay.kcalText(750)), line)
-        XCTAssertTrue(detail.contains(T("one.g", 70.0.whole)), detail)
-        XCTAssertFalse(detail.contains("72"), detail)
+        XCTAssertTrue(line.contains(ApproxDisplay.kcalText(620)), line)
+        XCTAssertTrue(detail.contains(T("one.g", 40.0.whole)), detail)
+        XCTAssertFalse(detail.contains("38"), detail)
         XCTAssertFalse(line.contains("–"), "keine Spanne: \(line)")
         for word in Self.levelWords {
             XCTAssertFalse(line.contains(word), line)
