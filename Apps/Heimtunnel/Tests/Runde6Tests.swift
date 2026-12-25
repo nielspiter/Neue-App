@@ -125,6 +125,7 @@ final class SchutzlageTests: XCTestCase {
         var nurHeimnetz = false
         var netz = true
         var befund: WLANBefund?
+        var ausgesetzt = false
         var soll: Schutzlage?
     }
 
@@ -156,6 +157,9 @@ final class SchutzlageTests: XCTestCase {
             Fall(z: .verbindet, unterbrochen: true, befund: offen, soll: .unterbrochen),
             Fall(z: .verbindet, unterbrochen: true, nurHeimnetz: true, befund: offen, soll: .direkt),
             Fall(z: .verbindet, unterbrochen: true, belegt: true, netz: false, befund: offen, soll: .keinNetz),
+            // Für die Anmeldeseite ausgesetzt: nichts hält an, es gibt keinen Tunnel (H2, Bild 1k).
+            Fall(z: .aus, befund: offen, ausgesetzt: true, soll: .ausgesetzt),
+            Fall(z: .aus, gescheitert: true, haelt: true, befund: offen, ausgesetzt: true, soll: .ausgesetzt),
             // Nichts gestört: Titel und Bild genügen.
             Fall(z: .aus, befund: offen, soll: nil),
             Fall(z: .verbindet, befund: offen, soll: nil),
@@ -165,7 +169,7 @@ final class SchutzlageTests: XCTestCase {
         ]
         for (nr, f) in faelle.enumerated() {
             XCTAssertEqual(Schutzlage.von(f.z, unterbrochen: f.unterbrochen, gescheitert: f.gescheitert, haelt: f.haelt, belegt: f.belegt,
-                                          nurHeimnetz: f.nurHeimnetz, netzDa: f.netz, befund: f.befund), f.soll, "Fall \(nr + 1)")
+                                          nurHeimnetz: f.nurHeimnetz, netzDa: f.netz, befund: f.befund, ausgesetzt: f.ausgesetzt), f.soll, "Fall \(nr + 1)")
         }
         XCTAssertEqual(Set(faelle.compactMap(\.soll)), Set(Schutzlage.allCases), "jede Lage kommt vor")
     }
@@ -181,7 +185,7 @@ final class SchutzlageTests: XCTestCase {
             }
         }
         // Rot nur, wo etwas ungeschützt hinausgehen kann.
-        XCTAssertEqual(Schutzlage.allCases.filter(\.istRot), [.unterbrochen, .offen, .schwach])
+        XCTAssertEqual(Schutzlage.allCases.filter(\.istRot), [.ausgesetzt, .unterbrochen, .offen, .schwach])
         for lage in Schutzlage.allCases {
             XCTAssertNotEqual(T(lage.key), lage.key)
             XCTAssertNotEqual(T(lage.kurzKey), lage.kurzKey)
@@ -255,7 +259,7 @@ final class Runde6Tests: XCTestCase {
     /// D2: Die Röhre liegt in allen Zuständen gleich. Gemessen an der echten Ansicht auf zwei Gerätegrößen.
     func testTextUeberDerRoehreHatFestenPlatz() {
         for klein in [false, true] {
-            XCTAssertGreaterThanOrEqual(StartAnsicht.textHoehe(klein: klein, gross: false, mass: 1), klein ? 112 : 122)
+            XCTAssertGreaterThanOrEqual(StartAnsicht.textHoehe(HTPlatz(klein: klein), mass: 1), klein ? 112 : 122)
         }
         // Höchstens ein Text von zwei Zeilen steht oben.
         XCTAssertEqual(StartAnsicht.aufteilen(["kurz", "zwei"]).oben, "kurz")
@@ -265,7 +269,8 @@ final class Runde6Tests: XCTestCase {
         XCTAssertEqual(StartAnsicht.aufteilen([lang]).unten, [lang])
         XCTAssertNil(StartAnsicht.aufteilen([]).oben)
         // Die Sätze jeder Störung haben oben Platz.
-        for key in ["start.lost.release", "start.lost.nonet", "start.portal.text", "start.portal.free", "start.portal.back", "start.fail.brake", "start.fail.noanswer.why", "start.fail.noanswer.wg"] {
+        for key in ["start.lost.release", "start.lost.nonet", "start.portal.text", "start.portal.free", "start.portal.back", "start.portal.brake", "start.brake.hotel", "start.fail.noanswer.why", "start.fail.noanswer.wg",
+                    "start.fail.noanswer.retry"] {
             XCTAssertLessThanOrEqual(T(key).count, StartAnsicht.zweiZeilen, key)
         }
     }
@@ -279,7 +284,7 @@ final class Runde6Tests: XCTestCase {
 
     /// Baut die echte Startseite in jedem Zustand auf und misst, wo die Röhre liegt.
     func testRoehreLiegtInJedemZustandGleich() throws {
-        for (breite, hoehe) in [(375.0, 590.0), (393, 702)] as [(CGFloat, CGFloat)] {
+        for (breite, hoehe) in [(320.0, 490.0), (375, 590), (393, 702)] as [(CGFloat, CGFloat)] {
             var lagen: [String: CGFloat] = [:]
             for (name, zustand, seit, fehler) in [("aus", TunnelZustand.aus, false, false), ("verbindet", .verbindet, false, false),
                                                   ("verbunden", .verbunden, true, false), ("fehler", .aus, false, true)] as [(String, TunnelZustand, Bool, Bool)] {
@@ -316,19 +321,26 @@ final class Runde6Tests: XCTestCase {
     /// Alle vier Größen der Röhre: nichts berührt eine Linie.
     func testRoehreInAllenGroessen() {
         for breite in [320.0, 375, 393, 440] as [CGFloat] {
-            for hoehe in [176.0, 136, 112, 84, 68] as [CGFloat] {
-                let m = TunnelMasse(CGSize(width: breite, height: hoehe)), wo = "\(breite) × \(hoehe)", s = m.haus / 34, t = m.telefon
-                XCTAssertGreaterThanOrEqual(m.oben - m.kante * 1.6 - 2, 0, wo)
-                XCTAssertLessThanOrEqual(m.unten + TunnelMasse.strich / 2, hoehe + 0.01, wo)
-                XCTAssertGreaterThanOrEqual(m.riss - m.kante - m.punkt - 1.25, 4, wo)
+            for groesse in RoehrenGroesse.allCases {
+                let m = groesse.masse, feld = breite - 2 * HTStyle.Mass.rand, wo = "\(breite) × \(groesse)", s = m.haus / 34, t = m.telefon
+                // „bau“ und „mini“ zeigen nie die undichte Röhre; dort braucht es keine Luft für Punkte.
+                let undicht = groesse != .bau && groesse != .mini
+                if undicht { XCTAssertGreaterThanOrEqual(m.oben - m.kante * 1.6 - 2, 0, wo) }
+                XCTAssertLessThanOrEqual(m.unten + m.strich / 2, groesse.hoehe + 0.01, wo)
+                if undicht { XCTAssertGreaterThanOrEqual(m.riss - m.kante - m.punkt - 1.25, 4, wo) }
+                // H2 gibt für die kleinen Röhren ein größeres Haus vor: Dort sind es 3 statt 6 pt Luft, ohne die Linie zu berühren.
+                let luft: CGFloat = groesse == .gross || groesse == .mittel || groesse == .klein ? 6 : 3
                 for (x, y) in [(-17, -1), (17, -1), (0, -17), (-13, 17), (13, 17)] as [(CGFloat, CGFloat)] {
-                    XCTAssertGreaterThanOrEqual(m.luft(x: m.rechts + x * s, y: m.mitte + y * s, um: m.rechts), 6, "Haus \(wo)")
+                    XCTAssertGreaterThanOrEqual(m.luft(x: m.rechts(feld) + x * s, y: m.mitte + y * s, um: m.rechts(feld)), luft, "Haus \(wo)")
                 }
                 for (x, y) in [(-1, -1), (1, -1), (-1, 1), (1, 1)] as [(CGFloat, CGFloat)] {
-                    XCTAssertGreaterThanOrEqual(m.luft(x: m.links + x * t.width / 2, y: m.mitte + y * t.height / 2, um: m.links), 6, "iPhone \(wo)")
+                    XCTAssertGreaterThanOrEqual(m.luft(x: m.links + x * t.width / 2, y: m.mitte + y * t.height / 2, um: m.links), luft, "iPhone \(wo)")
                 }
-                // Die Lücke des unterbrochenen Tunnels liegt frei zwischen beiden Öffnungen.
-                XCTAssertGreaterThan(m.loch - TunnelBild.luecke / 2 - (m.links + m.halbBreit), 20, wo)
+                // Die Lücke des unterbrochenen Tunnels liegt frei zwischen beiden Öffnungen, die Deckel der Notbremse ebenso.
+                XCTAssertGreaterThan(feld / 2 - m.halbeLuecke - (m.links + m.halbBreit), 20, wo)
+                // Die große Röhre gibt es nur ab 375 Breite.
+                if groesse == .gross, breite < 375 { continue }
+                XCTAssertGreaterThan(feld / 2 - m.deckelAbstand - m.deckel - (m.links + m.halbBreit), 10, wo)
             }
         }
     }

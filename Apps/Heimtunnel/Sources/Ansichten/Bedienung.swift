@@ -20,6 +20,21 @@ enum TunnelBedienung {
         if tunnel.fehlerKey != nil { vonHandGestartet = false }
     }
 
+    /// „Jetzt neu verbinden“: den hängenden Tunnel beenden und gleich neu starten.
+    static func neuVerbinden(daten: AppDaten, tunnel: TunnelController, plus: PlusStore) async {
+        vonHandGestartet = true
+        await tunnel.neuVerbinden(autoSchutz: plus.hatPlus ? daten.autoSchutz : nil)
+        if tunnel.fehlerKey != nil { vonHandGestartet = false }
+    }
+
+    /// Stand des Auto-Schutzes für alle Bildschirme gleich gerechnet.
+    static func stand(daten: AppDaten, tunnel: TunnelController, plus: PlusStore) -> AutoStand {
+        let demo = UserDefaults.standard.bool(forKey: "seedDemo") ? daten.aktivesZuhause?.id : nil
+        return autoStand(plus: plus.hatPlus, schalter: daten.autoSchutz.aktiv, eingerichtet: tunnel.eingerichteteID ?? demo,
+                         regelnAktiv: tunnel.regelnAktiv, pausiert: tunnel.autoPausiert, zustand: tunnel.zustand, befund: daten.letzterBefund,
+                         mobilfunk: daten.autoSchutz.mobilfunkSchuetzen, fehler: tunnel.fehlerKey != nil, ruht: tunnel.anmeldung != nil)
+    }
+
     /// War es das eingerichtete, übernimmt das nächste Zuhause den Auto-Schutz: Sonst stünde „an“ da, und iOS täte nichts.
     static func loeschen(_ home: HomeTunnel, daten: AppDaten, tunnel: TunnelController, plus: PlusStore) async {
         let warEingerichtet = tunnel.eingerichteteID == home.id
@@ -95,7 +110,9 @@ enum TunnelBedienung {
         var kopfKey: String {
             switch self {
             case .aus, .nochAn, .pausiert, .nichtEingerichtet, .ruht: return key
-            case .an, .startetGleich, .versucht, .vertraut, .nurWLAN, .amKabel, .bereit: return "route.phone.autoon"
+            // Im Mobilfunk nennt es gleich die Grenze: „an“ hieße dort, er schütze gerade.
+            case .nurWLAN: return key
+            case .an, .startetGleich, .versucht, .vertraut, .amKabel, .bereit: return "route.phone.autoon"
             }
         }
 
@@ -187,16 +204,23 @@ extension RegelSchreiber {
 
 extension TunnelController: RegelSchreiber {}
 
-/// „Anmeldeseite öffnen“ auf allen Bildschirmen gleich. Ruht dafür etwas, bietet die App einmal eine Erinnerung an.
-struct AnmeldeKnopf: View {
+/// Der Weg in Safari auf allen Bildschirmen gleich: Ruht dafür etwas, bietet die App vorher einmal eine Erinnerung an, dann macht sie den Weg
+/// frei und öffnet die Seite. Ausgelöst, sobald `los` wahr wird.
+struct AnmeldeStart: ViewModifier {
+    @Binding var los: Bool
     @EnvironmentObject private var daten: AppDaten
     @EnvironmentObject private var tunnel: TunnelController
     @EnvironmentObject private var plus: PlusStore
     @Environment(\.openURL) private var openURL
     @State private var fragt = false
 
-    var body: some View {
-        Button(T("check.portal.step1")) { Task { await tippen() } }
+    func body(content: Content) -> some View {
+        content
+            .onChange(of: los) { _, neu in
+                guard neu else { return }
+                los = false
+                Task { await beginnen() }
+            }
             .alert(T("portal.remind.title"), isPresented: $fragt) {
                 Button(T("portal.remind.yes")) { antworten(true) }
                 Button(T("portal.remind.no"), role: .cancel) { antworten(false) }
@@ -205,8 +229,14 @@ struct AnmeldeKnopf: View {
             }
     }
 
-    private func tippen() async {
-        if await tunnel.fragtNachErinnerung(daten.letzterBefund) { fragt = true } else { await oeffnen() }
+    private func beginnen() async {
+        if await tunnel.fragtNachErinnerung(daten.letzterBefund) {
+            // Kam der Tipp aus einer Rückfrage, muss die erst verschwunden sein.
+            try? await Task.sleep(nanoseconds: 400_000_000)
+            fragt = true
+        } else {
+            await oeffnen()
+        }
     }
 
     private func antworten(_ ja: Bool) {
@@ -221,7 +251,24 @@ struct AnmeldeKnopf: View {
     }
 }
 
-/// Der Hauptknopf „Nach Hause tunneln“ mit Zustand des Tunnels (Unterwegs und WLAN-Prüfung). Das Ziel steht in der Röhre.
+/// Rückfrage zu „Notbremse aussetzen …“. Sie hängt an der ganzen Seite: Der Knopf darunter wechselt, während iOS es weiter versucht.
+struct BremseFrage: ViewModifier {
+    @Binding var fragt: Bool
+    @Binding var los: Bool
+
+    func body(content: Content) -> some View {
+        content
+            .alert(T("start.brake.ask"), isPresented: $fragt) {
+                Button(T("start.brake.ask.no"), role: .cancel) {}
+                Button(T("start.brake.ask.yes"), role: .destructive) { los = true }
+            } message: {
+                Text(T("start.brake.ask.text"))
+            }
+    }
+}
+
+/// Der feste Knopf mit dem Zustand des Tunnels (Unterwegs und WLAN-Prüfung), beim abgerissenen Tunnel mit dem zweiten Weg darunter.
+/// Das Ziel steht in der Röhre.
 struct TunnelWippe: View {
     @EnvironmentObject private var daten: AppDaten
     @EnvironmentObject private var tunnel: TunnelController
@@ -229,6 +276,9 @@ struct TunnelWippe: View {
     let zeigeEinrichten: () -> Void
     /// Der Tunnel käme gleich von selbst: Der Knopf ist die Abkürzung, kein Muss.
     var kommtVonSelbst = false
+    /// Die Notbremse hält das Internet an: „Notbremse aussetzen …“ fragt damit nach.
+    var bremseFragen: (() -> Void)?
+    var netzDa = true
 
     /// Wort auf dem Hauptknopf ohne Tunnel.
     static func startKey(fehler: Bool, kommtVonSelbst: Bool) -> String {
@@ -236,63 +286,67 @@ struct TunnelWippe: View {
     }
 
     var body: some View {
-        if let home = daten.aktivesZuhause {
-            switch tunnel.zustand {
-            case .verbunden:
-                Button(T("start.button.end")) { Task { await tunnel.trennen() } }
-                    .buttonStyle(HTTrennKnopf())
-            case .verbindet:
-                Button(T("common.cancel")) { Task { await tunnel.trennen() } }
-                    .buttonStyle(HTTrennKnopf())
-            case .trennt:
-                Button(T("start.state.disconnecting")) {}
-                    .buttonStyle(HTTrennKnopf())
-                    .disabled(true)
-            case .aus, .nichtEingerichtet:
-                Button(T(Self.startKey(fehler: tunnel.fehlerKey != nil, kommtVonSelbst: kommtVonSelbst))) {
-                    Task { await TunnelBedienung.verbinden(home, daten: daten, tunnel: tunnel, plus: plus) }
+        VStack(spacing: 0) {
+            if let home = daten.aktivesZuhause {
+                knopf(home)
+                if let bremseFragen, zeigtBremse {
+                    Button(T("start.brake.open"), action: bremseFragen).buttonStyle(HTTextKnopf())
+                } else if tunnel.zustand == .verbindet, tunnel.unterbrochen, netzDa {
+                    Button(T("start.button.stop"), action: trennen).buttonStyle(HTTextKnopf())
+                }
+            } else {
+                Button(T("start.button.setup"), action: zeigeEinrichten)
+                    .buttonStyle(HTHauptKnopf())
+            }
+        }
+    }
+
+    /// Nur im WLAN: Ausgesetzt wird sie, um sich dort anzumelden.
+    private var zeigtBremse: Bool {
+        guard daten.letzterBefund?.sicherheit != .keinWLAN else { return false }
+        return tunnel.zustand == .aus || (tunnel.zustand == .verbindet && tunnel.unterbrochen)
+    }
+
+    private func trennen() { Task { await tunnel.trennen() } }
+
+    @ViewBuilder
+    private func knopf(_ home: HomeTunnel) -> some View {
+        switch tunnel.zustand {
+        case .verbunden:
+            Button(T("start.button.end"), action: trennen)
+                .buttonStyle(HTTrennKnopf())
+        case .verbindet:
+            if tunnel.unterbrochen, netzDa {
+                Button(T("start.button.reconnect")) {
+                    Task { await TunnelBedienung.neuVerbinden(daten: daten, tunnel: tunnel, plus: plus) }
                 }
                 .buttonStyle(HTHauptKnopf())
-                .accessibilityHint(Text(T("start.sub.target", home.name)))
+            } else {
+                Button(T(tunnel.unterbrochen ? "start.button.stop" : "start.button.stopconnect"), action: trennen)
+                    .buttonStyle(HTTrennKnopf())
             }
-        } else {
-            Button(T("start.button.setup"), action: zeigeEinrichten)
-                .buttonStyle(HTHauptKnopf())
+        case .trennt:
+            Button(T("start.state.disconnecting")) {}
+                .buttonStyle(HTTrennKnopf())
+                .disabled(true)
+        case .aus, .nichtEingerichtet:
+            Button(T(Self.startKey(fehler: tunnel.fehlerKey != nil, kommtVonSelbst: kommtVonSelbst))) {
+                Task { await TunnelBedienung.verbinden(home, daten: daten, tunnel: tunnel, plus: plus) }
+            }
+            .buttonStyle(HTHauptKnopf())
+            .accessibilityHint(Text(T("start.sub.target", home.name)))
         }
-    }
-}
-
-/// Zwei Angaben in einer Zeile; bei sehr großer Schrift untereinander, damit keine abgeschnitten wird.
-struct HTZeileOderStapel<Inhalt: View>: View {
-    @Environment(\.dynamicTypeSize) private var schrift
-    @ViewBuilder let inhalt: () -> Inhalt
-
-    var body: some View {
-        if schrift.isAccessibilitySize {
-            VStack(alignment: .leading, spacing: 2, content: inhalt).frame(maxWidth: .infinity, alignment: .leading)
-        } else {
-            HStack(alignment: .firstTextBaseline, spacing: HTStyle.Mass.eng, content: inhalt)
-        }
-    }
-}
-
-/// „Trennen“: weiße Fläche mit kräftigem Rand, damit er klar ein Knopf ist und keine Statuszeile.
-struct HTTrennKnopf: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        HTKnopfText(hoehe: 56) { configuration.label }
-            .foregroundStyle(HTStyle.Farbe.text)
-            .background(configuration.isPressed ? HTStyle.Farbe.flaeche : HTStyle.Farbe.grund)
-            .overlay(RoundedRectangle(cornerRadius: HTStyle.Mass.radius, style: .continuous).stroke(HTStyle.Farbe.text, lineWidth: 1.5))
-            .contentShape(Rectangle())
     }
 }
 
 // MARK: - Menüleiste
 
-/// Eigene Linien-Symbole der Menüleiste (Ansichtsfeld 24 × 24, 2-pt-Strich, runde Enden).
+/// Eigene Linien-Symbole der Menüleiste (Ansichtsfeld 24 × 24, runde Enden).
 struct MenueSymbol: Shape {
     enum Art { case weg, haus, heft, person }
     let art: Art
+    /// Nur das Fenster des Hauses, um es zu füllen.
+    var nurFenster = false
 
     func path(in rect: CGRect) -> Path {
         let s = min(rect.width, rect.height) / 24
@@ -302,38 +356,34 @@ struct MenueSymbol: Shape {
         func kreis(_ x: CGFloat, _ y: CGFloat, _ r: CGFloat) -> CGRect {
             CGRect(x: ox + (x - r) * s, y: oy + (y - r) * s, width: 2 * r * s, height: 2 * r * s)
         }
+        func kasten(_ x: CGFloat, _ y: CGFloat, _ b: CGFloat, _ h: CGFloat, _ r: CGFloat) -> Path {
+            Path(roundedRect: CGRect(x: ox + x * s, y: oy + y * s, width: b * s, height: h * s), cornerRadius: r * s)
+        }
+        if nurFenster { return kasten(9, 11.2, 6, 6, 0.8) }
         var p = Path()
         switch art {
         case .weg:
-            p.addEllipse(in: kreis(4, 18, 2))
-            p.addEllipse(in: kreis(20, 6, 2))
-            p.move(to: pt(6, 18))
-            p.addLine(to: pt(11, 18))
-            p.addQuadCurve(to: pt(14, 15), control: pt(14, 18))
-            p.addLine(to: pt(14, 9))
-            p.addQuadCurve(to: pt(17, 6), control: pt(14, 6))
-            p.addLine(to: pt(18, 6))
+            p.addEllipse(in: kreis(5.5, 18.5, 2))
+            p.addEllipse(in: kreis(18.5, 5.5, 2))
+            p.move(to: pt(7.5, 18.5))
+            p.addLine(to: pt(10.5, 18.5))
+            p.addArc(center: pt(10.5, 16), radius: 2.5 * s, startAngle: .degrees(90), endAngle: .degrees(0), clockwise: true)
+            p.addLine(to: pt(13, 8))
+            p.addArc(center: pt(15.5, 8), radius: 2.5 * s, startAngle: .degrees(180), endAngle: .degrees(270), clockwise: false)
+            p.addLine(to: pt(16.5, 5.5))
         case .haus:
-            p.move(to: pt(3, 11))
-            p.addLine(to: pt(12, 4))
-            p.addLine(to: pt(21, 11))
-            p.move(to: pt(6, 9))
-            p.addLine(to: pt(6, 20))
-            p.addLine(to: pt(18, 20))
-            p.addLine(to: pt(18, 9))
-            p.move(to: pt(12, 14))
-            p.addLine(to: pt(12, 17))
+            p.addLines([pt(3.5, 11.2), pt(12, 4), pt(20.5, 11.2)])
+            p.addLines([pt(5.8, 9.5), pt(5.8, 20.2), pt(18.2, 20.2), pt(18.2, 9.5)])
+            p.addPath(kasten(9, 11.2, 6, 6, 0.8))
         case .heft:
-            p.addRoundedRect(in: CGRect(x: ox + 5 * s, y: oy + 3 * s, width: 14 * s, height: 18 * s),
-                             cornerSize: CGSize(width: s, height: s))
-            p.move(to: pt(9, 8)); p.addLine(to: pt(15, 8))
-            p.move(to: pt(9, 12)); p.addLine(to: pt(15, 12))
-            p.move(to: pt(9, 16)); p.addLine(to: pt(12, 16))
+            p.addPath(kasten(5, 3.5, 14, 17, 1.5))
+            p.addLines([pt(8.5, 8), pt(15.5, 8)])
+            p.addLines([pt(8.5, 12), pt(15.5, 12)])
+            p.addLines([pt(8.5, 16), pt(12.5, 16)])
         case .person:
             p.addEllipse(in: kreis(12, 8, 3.5))
-            p.move(to: pt(5, 20))
-            p.addCurve(to: pt(12, 14), control1: pt(6, 16), control2: pt(9, 14))
-            p.addCurve(to: pt(19, 20), control1: pt(15, 14), control2: pt(18, 16))
+            p.move(to: pt(5, 20.5))
+            p.addArc(center: pt(12, 20.5), radius: 7 * s, startAngle: .degrees(180), endAngle: .degrees(0), clockwise: false)
         }
         return p
     }
@@ -346,50 +396,61 @@ struct MenueEintrag: Identifiable {
     let symbol: MenueSymbol.Art
 }
 
-/// Menüleiste Unterwegs · Zuhause · Tagebuch · Ich. Aktiver Reiter: fett + kurzer Strich darüber.
+/// Menüleiste Unterwegs · Zuhause · Tagebuch · Ich. Aktiver Reiter: fett und ein kurzer Strich auf der Linie. Steht der Tunnel, brennt im
+/// Haus von „Zuhause“ auf jedem Bildschirm Licht.
 struct MenueLeiste: View {
     @Binding var auswahl: String
     let eintraege: [MenueEintrag]
+    var licht = false
+    /// 49 über dem Balken von iOS, 58 auf iPhones mit Taste.
+    var hoehe: CGFloat = 49
 
     var body: some View {
-        VStack(spacing: 0) {
-            Haarlinie()
-            HStack(spacing: 0) {
-                ForEach(eintraege) { e in
-                    reiter(e)
-                }
-            }
-            .padding(.horizontal, 6)
-            .padding(.top, 4)
+        HStack(spacing: 0) {
+            ForEach(eintraege) { e in reiter(e) }
         }
+        .padding(.horizontal, 6)
+        .frame(height: hoehe, alignment: .top)
+        .overlay(alignment: .top) { Haarlinie() }
         .background(HTStyle.Farbe.grund.ignoresSafeArea(edges: .bottom))
     }
 
     private func reiter(_ e: MenueEintrag) -> some View {
-        let aktiv = auswahl == e.id
+        let aktiv = auswahl == e.id, farbe = aktiv ? HTStyle.Farbe.text : HTStyle.Farbe.leise
         return Button {
             auswahl = e.id
         } label: {
             VStack(spacing: 2) {
-                // Kein Grün: Das heißt in dieser App immer „geschützt“.
-                Capsule()
-                    .fill(aktiv ? HTStyle.Farbe.text : Color.clear)
-                    .frame(width: 16, height: 2)
-                MenueSymbol(art: e.symbol)
-                    .stroke(style: StrokeStyle(lineWidth: HTStyle.Mass.symbolStrich, lineCap: .round, lineJoin: .round))
-                    .frame(width: HTStyle.Mass.symbol, height: HTStyle.Mass.symbol)
+                symbol(e, farbe: farbe, strich: aktiv ? 1.9 : 1.6)
+                    .frame(width: 26, height: 26)
+                // Wie Apples Menüleiste fest: Vier Wörter nebeneinander würden sonst abgeschnitten.
                 Text(T(e.titelKey))
-                    .font(aktiv ? HTStyle.Schrift.reiterAktiv : HTStyle.Schrift.reiter)
+                    .font(.system(size: 12, weight: aktiv ? .semibold : .medium))
+                    .foregroundStyle(farbe)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .minimumScaleFactor(0.8)
+                    .frame(height: 15)
             }
-            .foregroundStyle(aktiv ? HTStyle.Farbe.text : HTStyle.Farbe.leise)
-            .frame(maxWidth: .infinity, minHeight: HTStyle.Mass.reiterHoehe)
+            .padding(.top, 8)
+            .frame(maxWidth: .infinity, minHeight: hoehe, alignment: .top)
+            .overlay(alignment: .top) {
+                // Kein Grün: Das heißt in dieser App immer „geschützt“.
+                Capsule().fill(aktiv ? HTStyle.Farbe.text : Color.clear).frame(width: 24, height: 2)
+            }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(T(e.titelKey)))
+        // Licht wird nie allein vorgelesen, immer mit dem Wort dazu.
+        .accessibilityValue(Text(licht && e.symbol == .haus ? T("start.title.on") : ""))
         .accessibilityAddTraits(aktiv ? [.isButton, .isSelected] : [.isButton])
+    }
+
+    private func symbol(_ e: MenueEintrag, farbe: Color, strich: CGFloat) -> some View {
+        ZStack {
+            if licht, e.symbol == .haus { MenueSymbol(art: .haus, nurFenster: true).fill(HTStyle.Farbe.licht) }
+            MenueSymbol(art: e.symbol).stroke(farbe, style: StrokeStyle(lineWidth: strich, lineCap: .round, lineJoin: .round))
+        }
     }
 }

@@ -61,7 +61,8 @@ final class TunnelController: ObservableObject {
 
     /// Nur für Bildschirmfotos (`-demoVerbunden YES`): zeigt den verbundenen Zustand, ohne zu verbinden.
     private let demoVerbunden = UserDefaults.standard.bool(forKey: "demoVerbunden")
-    /// Weitere Belegbilder: `-demoZustand verbindet | unterbrochen | notbremse | fehler | mobilfunk | anmeldeseite | ruht | hotel | bescheid`.
+    /// Weitere Belegbilder: `-demoZustand verbindet | unterbrochen | still | keinnetz | notbremse | fehler | mobilfunk | anmeldeseite |
+    /// wartet | ausgesetzt | hotel | bescheid | wireguard`.
     private let demoZustand = UserDefaults.standard.string(forKey: "demoZustand")
     private let beispiel = UserDefaults.standard.bool(forKey: "seedDemo")
 
@@ -71,9 +72,11 @@ final class TunnelController: ObservableObject {
             verbundenSeit = Date(timeIntervalSinceNow: -42 * 60)
         }
         if demoZustand == "verbindet" { zustand = .verbindet }
-        if demoZustand == "unterbrochen" || demoZustand == "notbremse" { zustand = .verbindet; unterbrochen = true }
+        if ["unterbrochen", "still", "keinnetz", "notbremse"].contains(demoZustand) { zustand = .verbindet; unterbrochen = true }
         if demoZustand == "notbremse" || demoZustand == "hotel" { notbremseAktiv = true }
-        if demoZustand == "fehler" || demoZustand == "anmeldeseite" || demoZustand == "hotel" || demoZustand == "mobilfunk" { fehlerKey = "error.server.noanswer" }
+        if ["fehler", "anmeldeseite", "wartet", "hotel", "mobilfunk"].contains(demoZustand) { fehlerKey = "error.server.noanswer" }
+        if demoZustand == "ausgesetzt" { anmeldung = AnmeldeAusnahme(wlan: "Café Hawelka", jetzt: Date(), notbremse: true) }
+        if demoZustand == "wireguard" { bescheidAn = true }
         if beispiel {
             regelnAktiv = true
             if zustand == .nichtEingerichtet { zustand = .aus }
@@ -284,6 +287,16 @@ final class TunnelController: ObservableObject {
         manager.connection.stopVPNTunnel()
     }
 
+    /// „Jetzt neu verbinden“, während der Tunnel hängt: beenden und gleich von vorn beginnen. Der Auto-Schutz bleibt dabei an.
+    func neuVerbinden(autoSchutz: AutoSchutzEinstellungen?) async {
+        fehlerKey = nil
+        manager.connection.stopVPNTunnel()
+        for _ in 0..<30 where ![.disconnected, .invalid].contains(manager.connection.status) {
+            try? await Task.sleep(nanoseconds: 100_000_000)
+        }
+        await verbinden(autoSchutz: autoSchutz)
+    }
+
     // MARK: Pause mit Zeitwahl
 
     /// Nach „Trennen“: Auto-Schutz nach `dauer` wieder einschalten. Fragt beim ersten Mal nach Mitteilungen.
@@ -394,7 +407,7 @@ final class TunnelController: ObservableObject {
     }
 
     func anmeldeWeg(_ befund: WLANBefund?) -> AnmeldeWeg {
-        let wireGuard = manager is NETunnelProviderManager || (beispiel && demoZustand != "ruht")
+        let wireGuard = manager is NETunnelProviderManager || (beispiel && demoZustand == "wartet")
         return Self.anmeldeWeg(regelnAktiv: regelnAktiv, wireGuard: wireGuard, notbremse: notbremseAktiv,
                                nameBekannt: befund?.name?.isEmpty == false, vertraut: befund?.vertraut == true, laeuft: anmeldung)
     }
@@ -484,7 +497,7 @@ final class TunnelController: ObservableObject {
     @Published private(set) var bescheidGesperrt = false
 
     /// Nur die eigene Erweiterung (WireGuard) merkt, dass sie aufgibt; beim iOS-eigenen VPN erfährt es keine App.
-    var kannBescheidGeben: Bool { manager is NETunnelProviderManager }
+    var kannBescheidGeben: Bool { manager is NETunnelProviderManager || demoZustand == "wireguard" }
 
     /// Die Frage kommt erst, wenn der Tunnel einmal stand: Dann ist klar, wovon sie handelt.
     static func fragtNachBescheid(_ z: TunnelZustand, wireGuard: Bool, gefragt: Bool, an: Bool) -> Bool {

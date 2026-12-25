@@ -1,10 +1,8 @@
 import SwiftUI
 
-/// Tagebuch (Plus) nach Abstimmung Runde 2: Astra 5-a. Titel „Tagebuch“, darunter „Nur auf diesem iPhone gespeichert.“ und der Satz,
-/// dass nur aufgezeichnete Verbindungen erscheinen. Je Kalendertag eine Gruppe („Heute · 14. Dezember“), beim neuesten Tag die
-/// Zeit im Tunnel groß und leicht („1:10 Std.“), darunter die Einträge mit Zeitspanne, Dauer, Ort (WLAN), Zuhause und
-/// „Von Hand“ / „Automatisch“. Ehrlich: keine Datenmengen (iOS liefert sie für das eingebaute VPN nicht), keine Quote „x von y“.
-/// Fuß: Teilen (Tabelle) und Löschen. Höchstens 500 Einträge.
+/// Tagebuch (Plus): der Tag als Tunnel. Oben die Zeit des neuesten Tages groß und leicht, darunter jeder Tag als Röhre von 0 bis 24 Uhr und
+/// seine Einträge. Summe, Bild, Liste und Tippen benutzen dieselben Stücke (`Tagebuch.nachTagen`). Ehrlich: keine Datenmengen (iOS liefert
+/// sie für das eingebaute VPN nicht), keine Quote „x von y“. Höchstens 500 Einträge.
 struct TagebuchAnsicht: View {
     @EnvironmentObject private var daten: AppDaten
     @EnvironmentObject private var plus: PlusStore
@@ -13,20 +11,29 @@ struct TagebuchAnsicht: View {
     let heute: Date
     let zeigeBezahlseite: () -> Void
     @Environment(\.dynamicTypeSize) private var schrift
+    @Environment(\.htPlatz) private var platz
     @State private var leerenFragen = false
+    @State private var zeigeLuecken = false
     @State private var alleTage = false
-    /// Eintrag, dessen Stück im Tagestunnel angetippt wurde: Er leuchtet kurz auf.
+    /// Eintrag, dessen Stück gerade hervorgehoben ist: nach einem Tipp ins Bild oder auf die Zeile.
     @State private var markiert: UUID?
     @Environment(\.accessibilityReduceMotion) private var wenigBewegung
 
     /// So viele Tage zeigt das Tagebuch, bevor „Ältere Einträge ansehen“ den Rest aufklappt.
-    private let ersteTage = 3
+    private let ersteTage = 4
+    private var gross: Bool { schrift.isAccessibilitySize }
 
     var body: some View {
         NavigationStack {
             ScrollViewReader { rolle in
                 ScrollView {
                     seite(springen: { springen(zu: $0, rolle) })
+                }
+                .task {
+                    // Nur für Belegbilder: das Ende der Seite.
+                    guard UserDefaults.standard.bool(forKey: "demoEnde") else { return }
+                    try? await Task.sleep(nanoseconds: 600_000_000)
+                    rolle.scrollTo("ende", anchor: .bottom)
                 }
             }
             .background(HTStyle.Farbe.grund)
@@ -37,13 +44,13 @@ struct TagebuchAnsicht: View {
             } message: {
                 Text(T("diary.clear.keeps"))
             }
+            .sheet(isPresented: $zeigeLuecken) { LueckenBlatt().htBlatt() }
         }
     }
 
     private func seite(springen: @escaping (UUID) -> Void) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            kopf
-                .padding(.top, HTStyle.Mass.abstand)
+            HTTitel(T("diary.title"))
             if plus.freischaltung.erlaubt(.tagebuch) {
                 inhalt(springen: springen)
             } else {
@@ -52,30 +59,23 @@ struct TagebuchAnsicht: View {
             }
         }
         .padding(.horizontal, HTStyle.Mass.rand)
-        .padding(.bottom, HTStyle.Mass.abstand * 2)
+        .padding(.top, platz.klein ? 6 : 9)
+        .padding(.bottom, HTStyle.Mass.abstand)
     }
 
-    /// Tipp auf ein Stück im Tagestunnel: Sein Eintrag kommt ins Bild und ist eine Sekunde lang hinterlegt.
-    private func springen(zu id: UUID, _ rolle: ScrollViewProxy) {
-        withAnimation(wenigBewegung ? nil : .easeInOut(duration: 0.3)) {
-            rolle.scrollTo(id, anchor: .center)
-            markiert = id
-        }
+    /// Hebt ein Stück und seine Zeile 1,2 s hervor.
+    private func hervorheben(_ id: UUID) {
+        withAnimation(wenigBewegung ? nil : .easeOut(duration: 0.15)) { markiert = id }
         Task {
             try? await Task.sleep(nanoseconds: 1_200_000_000)
             if markiert == id { withAnimation(.easeOut(duration: 0.3)) { markiert = nil } }
         }
     }
 
-    // MARK: Kopf
-
-    private var kopf: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(T("diary.title"))
-                .font(HTStyle.Schrift.ortGross)
-                .foregroundStyle(HTStyle.Farbe.text)
-                .accessibilityAddTraits(.isHeader)
-        }
+    /// Tipp ins Bild: Der Eintrag kommt in die Mitte.
+    private func springen(zu id: UUID, _ rolle: ScrollViewProxy) {
+        withAnimation(wenigBewegung ? nil : .easeInOut(duration: 0.3)) { rolle.scrollTo(id, anchor: .center) }
+        hervorheben(id)
     }
 
     // MARK: Inhalt
@@ -85,35 +85,43 @@ struct TagebuchAnsicht: View {
         let tb = daten.tagebuch
         let gruppen: [TagesGruppe] = tb.nachTagen()
         if gruppen.isEmpty {
-            Text(T("diary.empty"))
-                .font(HTStyle.Schrift.zeile)
-                .foregroundStyle(HTStyle.Farbe.leise)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 22)
+            leer
         } else {
             let sichtbar: [TagesGruppe] = alleTage ? gruppen : Array(gruppen.prefix(ersteTage))
             LazyVStack(alignment: .leading, spacing: 0) {
                 ForEach(Array(sichtbar.enumerated()), id: \.offset) { nr, gruppe in
-                    tagesGruppe(gruppe, gross: nr == 0, mitZiel: Self.zeigtZiel(gruppe, neuester: gruppen[0]), springen: springen)
-                        .padding(.top, nr == 0 ? 22 : 26)
+                    if nr == 0, gruppe.summe > 0 {
+                        neuesterTag(gruppe, springen: springen)
+                    } else {
+                        fruehererTag(gruppe, neuester: gruppen[0], springen: springen)
+                    }
                 }
             }
             if !alleTage && gruppen.count > ersteTage {
-                Button {
-                    alleTage = true
-                } label: {
-                    Text(verbatim: T("diary.older") + " ›")
-                        .font(HTStyle.Schrift.zeileMittel)
-                        .foregroundStyle(HTStyle.Farbe.text)
-                        .frame(minHeight: HTStyle.Mass.minZiel)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .padding(.top, 18)
+                Button { alleTage = true } label: { HTZeile(titel: T("diary.older"), pfeil: false, hoehe: 62, rolle: .textknopf) }
+                    .buttonStyle(.plain)
             }
         }
         fuss(tb)
-            .padding(.top, 26)
+            .id("ende")
+    }
+
+    /// Noch nichts gemessen: dieselbe Röhre, leer bis jetzt gebaut.
+    private var leer: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            heutigeRoehre(teile: [], uhrzeiten: Tagesstrahl.uhrzeiten(TagesGruppe(tag: Calendar.current.startOfDay(for: heute), eintraege: [])), tippen: { _ in })
+                .padding(.top, 34)
+            Text(T("diary.empty.title").fest)
+                .ht(.aussage, HTStyle.Farbe.text)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 21)
+                .accessibilityAddTraits(.isHeader)
+            Text(T("diary.empty").fest)
+                .ht(.satz, HTStyle.Farbe.leise)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 6)
+                .padding(.bottom, 24)
+        }
     }
 
     // MARK: Tagesgruppe
@@ -163,94 +171,84 @@ struct TagebuchAnsicht: View {
         g.zuhauseNamen.count > 1 || (g.zuhauseNamen.first != nil && g.zuhauseNamen.first != neuester.zuhauseNamen.first)
     }
 
-    /// Satz unter der großen Dauer: „Mit Wien verbunden“ (ein Zuhause), sonst „Verbunden“; ohne Tunnel „Heute ohne Tunnel“.
-    private func dauerSatz(_ g: TagesGruppe) -> String {
-        let namen = g.zuhauseNamen
-        if namen.count == 1, let name = namen.first { return T("diary.day.with", name) }
-        return T("diary.day.connected")
-    }
-
-    private func tagesGruppe(_ g: TagesGruppe, gross: Bool, mitZiel: Bool, springen: @escaping (UUID) -> Void) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            // Beim neuesten Tag zuerst, was gemessen ist, dann die Zahl.
-            if gross, g.geschuetzteDauer > 0 {
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(Self.dauerTitel(g, heute: heute))
-                        .font(HTStyle.Schrift.satz)
-                        .foregroundStyle(HTStyle.Farbe.leise)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .dynamicTypeSize(...DynamicTypeSize.accessibility3)
-                    Text(g.geschuetzteDauer.dauerKurz)
-                        .font(HTStyle.Schrift.zahlTag)
-                        .monospacedDigit()
-                        .foregroundStyle(HTStyle.Farbe.text)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.5)
-                        .accessibilityLabel(g.geschuetzteDauer.dauerText)
-                }
-                .accessibilityElement(children: .combine)
-                .padding(.bottom, 14)
-            }
-            HTZeileOderStapel {
-                Text(tagText(g, gross: gross))
-                    .font(HTStyle.Schrift.zeilenTitel)
-                    .foregroundStyle(HTStyle.Farbe.text)
-                    .accessibilityAddTraits(.isHeader)
-                Spacer(minLength: 0)
-                VStack(alignment: schrift.isAccessibilitySize ? .leading : .trailing, spacing: 2) {
-                    if !gross && g.geschuetzteDauer > 0 {
-                        Text(g.geschuetzteDauer.dauerKurz)
-                            .font(HTStyle.Schrift.klein)
-                            .foregroundStyle(HTStyle.Farbe.leise)
-                            .lineLimit(1)
-                            .accessibilityLabel(g.geschuetzteDauer.dauerText)
-                    }
-                    if let rot = Self.rotText(g) {
-                        Text(rot)
-                            .font(HTStyle.Schrift.klein)
-                            .foregroundStyle(HTStyle.Farbe.schlecht)
-                            .lineLimit(1)
-                    }
-                }
-            }
-            if gross { tagSatz(g) }
-            Tagesstrahl(teile: g.abschnitte(), uhrzeiten: gross ? Tagesstrahl.uhrzeiten(g) : []) { stelle in
-                if let e = Tagesstrahl.eintrag(bei: stelle, in: g) { springen(e) }
-            }
-                .padding(.top, gross ? 10 : 6)
-                .padding(.bottom, 10)
+    /// Der neueste Tag: was gemessen ist, dann die Zahl, dann der Tag als Röhre mit Uhrzeiten.
+    private func neuesterTag(_ g: TagesGruppe, springen: @escaping (UUID) -> Void) -> some View {
+        let nah = Self.naehe(g.tag, heute: heute)
+        // „Zuletzt im Tunnel“ allein sagt nicht, wann.
+        let titel = Self.dauerTitel(g, heute: heute) + (nah == .frueher ? " · " + Self.tagKurz(g.tag) : "")
+        let stuecke = teile(g), tippen: (CGPoint) -> Void = { if let id = Tagesstrahl.eintrag(bei: $0, in: g) { springen(id) } }
+        return VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 0) {
-                ForEach(g.eintraege) { e in
-                    Haarlinie()
-                    eintragZeile(e, mitZiel: mitZiel)
-                        .background(HTStyle.Farbe.roehreBau.opacity(markiert == e.id ? 1 : 0).padding(.horizontal, -8))
-                        .id(e.id)
+                Text(titel.fest)
+                    .ht(.satz, HTStyle.Farbe.leise)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(g.summe.dauerKurz)
+                    .ht(.zahl, HTStyle.Farbe.text)
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+                    .accessibilityLabel(g.summe.dauerText)
+            }
+            .accessibilityElement(children: .combine)
+            .padding(.top, 8)
+            Group {
+                if nah == .heute {
+                    heutigeRoehre(teile: stuecke, uhrzeiten: Tagesstrahl.uhrzeiten(g), tippen: tippen)
+                } else {
+                    Tagesstrahl(teile: stuecke, uhrzeiten: Tagesstrahl.uhrzeiten(g), hoehe: 30, markiert: markiert, tippen: tippen)
                 }
             }
+            .padding(.top, 8)
+            .padding(.bottom, 5)
+            eintraege(g, mitZiel: Self.zeigtZiel(g, neuester: g))
         }
     }
 
-    private func tagText(_ g: TagesGruppe, gross: Bool) -> String {
-        gross && schrift.isAccessibilitySize && g.geschuetzteDauer > 0 ? Self.tagKurz(g.tag) : Self.tagTitel(g.tag, heute: heute)
-    }
-
-    /// Satz unter dem neuesten Tag. Bei sehr großer Schrift entfällt „Mit … verbunden“, damit der Balken auf der ersten Seite steht.
-    @ViewBuilder
-    private func tagSatz(_ g: TagesGruppe) -> some View {
-        if g.geschuetzteDauer > 0 {
-            if !schrift.isAccessibilitySize { nebensatz(dauerSatz(g)) }
-        } else if g.eintraege.contains(where: \.geschuetzt) {
-            nebensatz(dauerSatz(g) + " · " + T("diary.duration.unknown")).padding(.top, 6)
-        } else {
-            nebensatz(T("diary.day.none")).padding(.top, 6)
+    /// Heute ist erst bis jetzt gebaut, der Rest gepunktet; das Bild geht jede Minute weiter.
+    private func heutigeRoehre(teile: [Tagesstrahl.Teil], uhrzeiten: [Tagesstrahl.Uhrzeit], tippen: @escaping (CGPoint) -> Void) -> some View {
+        let demo = UserDefaults.standard.bool(forKey: "seedDemo")
+        return TimelineView(.everyMinute) { zeit in
+            Tagesstrahl(teile: teile, uhrzeiten: uhrzeiten, hoehe: 30, jetzt: Tagesstrahl.stelle(demo ? heute : zeit.date), markiert: markiert, tippen: tippen)
         }
     }
 
-    private func nebensatz(_ text: String) -> some View {
-        Text(text)
-            .font(HTStyle.Schrift.zeile)
-            .foregroundStyle(HTStyle.Farbe.leise)
-            .fixedSize(horizontal: false, vertical: true)
+    private func fruehererTag(_ g: TagesGruppe, neuester: TagesGruppe, springen: @escaping (UUID) -> Void) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HTTagKopf(titel: Self.tagTitel(g.tag, heute: heute)) {
+                if g.summe > 0 {
+                    Text(g.summe.dauerKurz)
+                        .ht(.zusatz, HTStyle.Farbe.leise)
+                        .accessibilityLabel(g.summe.dauerText)
+                } else if let rot = Self.rotText(g) {
+                    Text(rot).ht(.zusatz, HTStyle.Farbe.schlecht)
+                }
+            }
+            .padding(.top, platz.schmal ? 24 : 15)
+            .padding(.bottom, 6)
+            Tagesstrahl(teile: teile(g), hoehe: 22, markiert: markiert) { stelle in
+                if let id = Tagesstrahl.eintrag(bei: stelle, in: g) { springen(id) }
+            }
+            .padding(.bottom, 5)
+            eintraege(g, mitZiel: Self.zeigtZiel(g, neuester: neuester))
+        }
+    }
+
+    private func teile(_ g: TagesGruppe) -> [Tagesstrahl.Teil] {
+        g.eintraege.map { Tagesstrahl.Teil(id: $0.id, abschnitt: g.abschnitt($0)) }
+    }
+
+    private func eintraege(_ g: TagesGruppe, mitZiel: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(g.eintraege) { e in
+                Haarlinie()
+                Button { hervorheben(e.id) } label: { eintragZeile(e, in: g, mitZiel: mitZiel) }
+                    .buttonStyle(.plain)
+                    .background(HTStyle.Farbe.roehreBau.opacity(markiert == e.id ? 1 : 0).padding(.horizontal, -8))
+                    .accessibilityElement(children: .combine)
+                    .accessibilityRemoveTraits(.isButton)
+                    .id(e.id)
+            }
+        }
     }
 
     // MARK: Eintrag
@@ -259,90 +257,82 @@ struct TagebuchAnsicht: View {
         d.formatted(.dateTime.hour().minute().locale(AppLanguageChoice.locale))
     }
 
-    /// „12:06 – 12:48“; mit unbekanntem Ende oder ohne Dauer (fremdes WLAN ohne Tunnel) nur die Uhrzeit.
-    private func zeitspanne(_ e: TagebuchEintrag) -> String {
+    /// „12:06 – 12:48“; mit unbekanntem Ende oder ohne Dauer (fremdes WLAN ohne Tunnel) nur die Uhrzeit. Geht es über Mitternacht weiter,
+    /// endet der Tag um 24:00.
+    private func zeitspanne(_ e: TagebuchEintrag, in g: TagesGruppe) -> String {
         guard e.dauer > 0 else { return uhrzeit(e.beginn) }
-        return uhrzeit(e.beginn) + " – " + uhrzeit(e.beginn.addingTimeInterval(e.dauer))
+        let ende = g.ueberMitternacht.contains(e.id) ? "24:00" : uhrzeit(e.beginn.addingTimeInterval(e.dauer))
+        return uhrzeit(e.beginn) + "\u{00A0}–\u{00A0}" + ende
     }
 
-    /// „Automatisch“ oder „Von Hand“, bei mehreren Zielen mit Namen davor; ohne Tunnel „ohne Tunnel“.
-    private func unterzeile(_ e: TagebuchEintrag, mitZiel: Bool) -> String {
-        guard e.geschuetzt else { return T("diary.unprotected") }
+    /// Was neben der Uhrzeit steht: Ziel (nur bei mehreren), „Automatisch“ oder „Von Hand“, „nur Heimnetz“, „seit gestern“, „über Mitternacht“.
+    static func zusaetze(_ e: TagebuchEintrag, in g: TagesGruppe, heute: Bool, mitZiel: Bool) -> [String] {
+        guard e.geschuetzt else { return [] }
+        let weiter = g.ueberMitternacht.contains(e.id)
         var teile: [String] = []
         if mitZiel, let name = e.zuhauseName { teile.append(name) }
-        if let auto = e.automatisch { teile.append(auto ? T("diary.mode.auto") : T("diary.mode.manual")) }
+        if !weiter, let auto = e.automatisch { teile.append(T(auto ? "diary.mode.auto" : "diary.mode.manual")) }
         if e.nurHeimnetz == true { teile.append(T("diary.homeonly")) }
-        if teile.isEmpty { return T("diary.legend.on") }
-        // Bei sehr großer Schrift untereinander, sonst endet eine Zeile mit einem losen Punkt.
-        return teile.joined(separator: schrift.isAccessibilitySize ? "\n" : " · ")
+        if g.seitGestern.contains(e.id) { teile.append(T(heute ? "diary.since" : "diary.since.before")) }
+        if weiter { teile.append(T("diary.goeson")) }
+        return teile
     }
 
-    private func eintragZeile(_ e: TagebuchEintrag, mitZiel: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
-            HTZeileOderStapel {
-                Text(verbatim: zeitspanne(e))
-                    .font(HTStyle.Schrift.uhrzeit)
-                    .foregroundStyle(HTStyle.Farbe.leise)
-                    .lineLimit(1)
-                Spacer(minLength: 0)
-                if e.geschuetzt {
-                    Text(e.dauerUnbekannt == true ? T("diary.duration.unknown") : e.dauer.dauerKurz)
-                        .font(HTStyle.Schrift.klein)
-                        .foregroundStyle(HTStyle.Farbe.leise)
-                        .lineLimit(1)
-                        .accessibilityLabel(e.dauerUnbekannt == true ? T("diary.duration.unknown") : e.dauer.dauerText)
+    private func eintragZeile(_ e: TagebuchEintrag, in g: TagesGruppe, mitZiel: Bool) -> some View {
+        let zusaetze = Self.zusaetze(e, in: g, heute: Self.naehe(g.tag, heute: heute) == .heute, mitZiel: mitZiel)
+        let dauer = e.geschuetzt ? (e.dauerUnbekannt == true ? T("diary.duration.unknown") : TimeInterval(e.minuten * 60).dauerKurz) : T("diary.unprotected")
+        let laut = e.geschuetzt && e.dauerUnbekannt != true ? TimeInterval(e.minuten * 60).dauerText : dauer
+        let rechts = Text(dauer).ht(.zusatz, e.geschuetzt ? HTStyle.Farbe.leise : HTStyle.Farbe.schlecht).accessibilityLabel(laut)
+        return HStack(alignment: .center, spacing: 12) {
+            VStack(alignment: .leading, spacing: 1) {
+                Text((e.wlanName ?? T("diary.cellular")).nurAmLeerzeichen)
+                    .ht(.zeile, HTStyle.Farbe.text)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityLabel(e.wlanName ?? T("diary.cellular"))
+                if gross {
+                    // Zeit, Dauer und Art untereinander.
+                    Text(zeitspanne(e, in: g)).ht(.zusatz, HTStyle.Farbe.leise)
+                    rechts
+                    if !zusaetze.isEmpty { Text(zusaetze.joined(separator: " · ").fest).ht(.zusatz, HTStyle.Farbe.leise) }
+                } else {
+                    Text(([zeitspanne(e, in: g)] + zusaetze).joined(separator: " · ").fest)
+                        .ht(.zusatz, HTStyle.Farbe.leise)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            Text(e.wlanName ?? T("diary.cellular"))
-                .font(HTStyle.Schrift.zeilenTitel)
-                .foregroundStyle(HTStyle.Farbe.text)
-                .fixedSize(horizontal: false, vertical: true)
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text(unterzeile(e, mitZiel: mitZiel))
-                    .font(HTStyle.Schrift.klein)
-                    .foregroundStyle(HTStyle.Farbe.leise)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            .multilineTextAlignment(.leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            if !gross { rechts.multilineTextAlignment(.trailing).fixedSize() }
         }
-        .padding(.vertical, 12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
+        .padding(.vertical, gross ? 10 : 6)
+        .frame(minHeight: 56)
+        .contentShape(Rectangle())
     }
 
     // MARK: Fuß
 
     private func fuss(_ tb: Tagebuch) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 0) {
             Haarlinie()
-            HStack(alignment: .center, spacing: 14) {
-                Text(T("diary.saved"))
-                    .font(HTStyle.Schrift.mini)
-                    .foregroundStyle(HTStyle.Farbe.leise)
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: HTStyle.Mass.eng)
+            Text(T("diary.saved").fest)
+                .ht(.zusatz, HTStyle.Farbe.leise)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 10)
+            let reihe = gross ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: HTStyle.Mass.eng))
+            reihe {
                 if !tb.eintraege.isEmpty {
-                    ShareLink(item: tabelle(tb)) {
-                        Text(T("diary.share.short"))
-                            .font(HTStyle.Schrift.kleinStark)
-                            .foregroundStyle(HTStyle.Farbe.text)
-                    }
-                    .frame(minHeight: HTStyle.Mass.minZiel)
-                    .accessibilityLabel(Text(T("diary.share")))
-                    Button(T("diary.clear.short")) { leerenFragen = true }
-                        .font(HTStyle.Schrift.kleinStark)
-                        .foregroundStyle(HTStyle.Farbe.schlecht)
-                        .frame(minHeight: HTStyle.Mass.minZiel)
+                    ShareLink(item: tabelle(tb)) { WortKnopfBild(text: T("diary.share.short")) }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(Text(T("diary.share")))
+                    if !gross { Spacer(minLength: 0) }
+                }
+                WortKnopf(text: T("diary.gaps")) { zeigeLuecken = true }
+                if !tb.eintraege.isEmpty {
+                    if !gross { Spacer(minLength: 0) }
+                    WortKnopf(text: T("diary.clear.short"), farbe: HTStyle.Farbe.schlecht) { leerenFragen = true }
                         .accessibilityLabel(Text(T("diary.clear")))
                 }
             }
-            Text(T("diary.scope"))
-                .font(HTStyle.Schrift.mini)
-                .foregroundStyle(HTStyle.Farbe.leise)
-                .fixedSize(horizontal: false, vertical: true)
-            Text(T("diary.local"))
-                .font(HTStyle.Schrift.mini)
-                .foregroundStyle(HTStyle.Farbe.leise)
-                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -352,16 +342,69 @@ struct TagebuchAnsicht: View {
     }
 }
 
-/// Ein Tag von 0 bis 24 Uhr als schlanke Röhre: Jede Verbindung liegt an ihrer echten Uhrzeit, gleiche Dauer ist an jedem Tag gleich lang.
-/// Mit Tunnel ist das Stück grün und geschlossen wie der Tunnel auf „Unterwegs“, ohne Tunnel rot gestrichelt und oben undicht. Die Einträge
-/// darunter nennen beides in Worten; ein Tipp auf ein Stück führt dorthin.
+/// Name des Tages links, Summe rechts auf derselben Grundlinie; bei größter Schrift untereinander.
+private struct HTTagKopf<Rechts: View>: View {
+    let titel: String
+    @ViewBuilder let rechts: Rechts
+    @Environment(\.dynamicTypeSize) private var schrift
+
+    var body: some View {
+        let gross = schrift.isAccessibilitySize
+        let reihe = gross ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 10))
+        reihe {
+            Text(titel.fest)
+                .ht(.tag, HTStyle.Farbe.text)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityAddTraits(.isHeader)
+            rechts.fixedSize()
+        }
+    }
+}
+
+/// „Was fehlt hier?“: was das Tagebuch miterlebt, was nicht, und wo es liegt.
+private struct LueckenBlatt: View {
+    @Environment(\.dismiss) private var schliessen
+
+    var body: some View {
+        VStack(spacing: 0) {
+            BlattKopf(zurueck: nil) { Rundknopf(art: .kreuz, name: T("common.close")) { schliessen() }.padding(.trailing, -4) }
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    HTTitel(T("diary.gaps"))
+                    ForEach(["diary.scope", "diary.local"], id: \.self) { key in
+                        Text(T(key).fest)
+                            .ht(.satz, HTStyle.Farbe.text)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                }
+                .padding(.horizontal, HTStyle.Mass.rand)
+                .padding(.bottom, HTStyle.Mass.abstand * 2)
+            }
+        }
+        .presentationDetents([.medium, .large])
+    }
+}
+
+/// Ein Tag von 0 bis 24 Uhr als schlanke Röhre: Jede Verbindung liegt an ihrer echten Uhrzeit und ist maßstäblich lang. Mit Tunnel ist das
+/// Stück grün und geschlossen wie der Tunnel auf „Unterwegs“, ohne Tunnel ein roter Strich, der über die Röhre hinausragt. Die Einträge
+/// darunter nennen beides in Worten; ein Tipp führt dorthin.
 struct Tagesstrahl: View {
-    let teile: [TagesAbschnitt]
-    /// „0:00 … 24:00“ steht einmal, beim obersten Tag; die Röhren darunter haben denselben Maßstab.
+    struct Teil: Equatable, Identifiable {
+        let id: UUID
+        let abschnitt: TagesAbschnitt
+    }
+
+    let teile: [Teil]
+    /// „0 … 24“ steht einmal, beim obersten Tag; die Röhren darunter haben denselben Maßstab.
     var uhrzeiten: [Uhrzeit] = []
-    /// Angetippte Stelle, 0…1 des Tages.
+    var hoehe: CGFloat = 22
+    /// Bis hierher ist der heutige Tag schon gebaut (0…1); nil: ganzer Tag.
+    var jetzt: Double?
+    var markiert: UUID?
+    /// Angetippte Stelle in pt (`y` = Breite der Röhre).
     var tippen: (CGPoint) -> Void = { _ in }
-    @ScaledMetric(relativeTo: .footnote) private var zeilenhoehe: CGFloat = 18
 
     /// Eine beschriftete Uhrzeit und ihre Stelle, 0…1 des Tages.
     struct Uhrzeit: Equatable {
@@ -373,126 +416,158 @@ struct Tagesstrahl: View {
         [0, 6, 12, 18, 24].map { Uhrzeit(stunde: $0, stelle: g.stelle(stunde: $0, kalender: kalender)) }
     }
 
-    /// Höhe der Röhre und die Luft darüber, durch die es ohne Tunnel entweicht.
-    static let hoehe: CGFloat = 20
-    static let luft: CGFloat = 7
-    /// Halbe Breite der Öffnungen.
-    static let ellipse: CGFloat = 4
+    /// Wo ein Zeitpunkt in seinem Tag liegt, 0…1.
+    static func stelle(_ d: Date, kalender: Calendar = .current) -> Double {
+        let (beginn, ende) = TagesGruppe.grenzen(d, kalender)
+        return min(1, max(0, d.timeIntervalSince(beginn) / max(1, ende.timeIntervalSince(beginn))))
+    }
 
-    /// Lage und Länge in pt; ganz kurze Verbindungen bleiben sichtbar und rutschen nicht über Mitternacht hinaus. Ein undichtes Stück
-    /// braucht 40 pt, sonst sind Öffnung und Riss nicht zu erkennen.
+    /// So weit ragt der rote Strich oben und unten hinaus.
+    static let ueberstand: CGFloat = 4
+    /// Halbe Breite der Öffnungen.
+    static let ellipse: CGFloat = 5
+    /// So weit neben einem Stück trifft ein Tipp noch.
+    static let treffer: CGFloat = 22
+
+    /// Lage und Länge in pt, maßstäblich über die ganze Röhre. Mindestens 3 pt, und nie über Mitternacht hinaus.
     static func lage(_ t: TagesAbschnitt, breite: CGFloat) -> (x: CGFloat, laenge: CGFloat) {
-        let laenge = max(CGFloat(t.bis - t.von) * breite, t.geschuetzt ? 14 : 40)
+        // Ohne Tunnel hat ein Eintrag keine Dauer: Der Strich ist so breit wie sie, mindestens 3.
+        let laenge = max(CGFloat(t.bis - t.von) * breite, 3)
         return (min(CGFloat(t.von) * breite, breite - laenge), laenge)
     }
 
-    /// Der Eintrag, dessen Stück am nächsten an der Stelle liegt (`x` in pt, `y` = Breite der Röhre). Mehr als 16 pt daneben: keiner.
+    /// Mitte einer Uhrzeit unter der Röhre; nur 0 steht links- und 24 rechtsbündig.
+    static func mitte(_ u: Uhrzeit, breite: CGFloat) -> CGFloat { breite * CGFloat(u.stelle) }
+
+    /// Der Eintrag, dessen Stück am nächsten an der Stelle liegt (`x` in pt, `y` = Breite der Röhre). Weiter als 22 pt daneben: keiner.
     static func eintrag(bei stelle: CGPoint, in gruppe: TagesGruppe, kalender: Calendar = .current) -> UUID? {
         let breite = stelle.y
         func abstand(_ e: TagebuchEintrag) -> CGFloat {
             let (x, laenge) = lage(gruppe.abschnitt(e, kalender: kalender), breite: breite)
             return max(x - stelle.x, stelle.x - x - laenge, 0)
         }
-        guard breite > 0, let nah = gruppe.eintraege.min(by: { abstand($0) < abstand($1) }), abstand(nah) <= 16 else { return nil }
+        guard breite > 0, let nah = gruppe.eintraege.min(by: { abstand($0) < abstand($1) }), abstand(nah) <= treffer else { return nil }
         return nah.id
     }
 
     var body: some View {
-        VStack(spacing: 4) {
+        VStack(spacing: 3) {
             GeometryReader { platz in
                 Canvas { ctx, groesse in
-                    Self.leereRoehre(ctx, breite: groesse.width)
-                    // Zuerst ohne Tunnel, dann mit: Wo sich beide berühren, zählt der Schutz.
-                    for t in teile.sorted(by: { !$0.geschuetzt && $1.geschuetzt }) {
-                        let (x, laenge) = Self.lage(t, breite: groesse.width)
-                        if t.geschuetzt { Self.dicht(ctx, x: x, laenge: laenge) } else { Self.undicht(ctx, x: x, laenge: laenge) }
+                    leereRoehre(ctx, breite: groesse.width)
+                    // Zuerst mit Tunnel, dann die roten Striche: Rot darf nie verdeckt sein.
+                    for t in teile.sorted(by: { $0.abschnitt.geschuetzt && !$1.abschnitt.geschuetzt }) {
+                        let (x, laenge) = Self.lage(t.abschnitt, breite: groesse.width)
+                        if t.abschnitt.geschuetzt {
+                            gruen(ctx, x: x, laenge: laenge, stark: markiert == t.id)
+                        } else {
+                            rot(ctx, x: x, laenge: laenge, stark: markiert == t.id)
+                        }
                     }
                 }
-                // Tippfläche 44 pt hoch, ohne die Seite zu strecken.
-                .contentShape(Rectangle().inset(by: -9))
+                // Tippfläche mindestens 44 pt hoch, ohne die Seite zu strecken.
+                .contentShape(Rectangle().inset(by: -7))
                 .onTapGesture { tippen(CGPoint(x: $0.x, y: platz.size.width)) }
             }
-            .frame(height: Self.hoehe + Self.luft)
-            if !uhrzeiten.isEmpty {
-                // Jede Uhrzeit steht genau unter ihrer Stelle im Balken.
-                Canvas { ctx, groesse in
-                    for zeit in uhrzeiten {
-                        let wort = Text(verbatim: "\(zeit.stunde):00").font(HTStyle.Schrift.mini).foregroundStyle(HTStyle.Farbe.leise)
-                        let anker: UnitPoint = zeit.stunde == 0 ? .topLeading : (zeit.stunde == 24 ? .topTrailing : .top)
-                        ctx.draw(wort, at: CGPoint(x: groesse.width * CGFloat(zeit.stelle), y: 0), anchor: anker)
-                    }
-                }
-                .frame(height: min(zeilenhoehe, 24))
-                // Fünf Uhrzeiten nebeneinander; die Zeiten stehen in jedem Eintrag noch einmal in voller Größe.
-                .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-            }
+            .frame(height: hoehe + 2 * Self.ueberstand)
+            if !uhrzeiten.isEmpty { Stunden(uhrzeiten: uhrzeiten) }
         }
         .accessibilityHidden(true)
     }
 
     // MARK: Zeichnung
 
-    private static func strich(_ x1: CGFloat, _ x2: CGFloat, _ y: CGFloat) -> Path {
+    private var oben: CGFloat { Self.ueberstand + 1.5 }
+    private var unten: CGFloat { Self.ueberstand + hoehe - 1.5 }
+
+    private func strich(_ x1: CGFloat, _ x2: CGFloat, _ y: CGFloat) -> Path {
         var p = Path()
         p.move(to: CGPoint(x: x1, y: y))
         p.addLine(to: CGPoint(x: x2, y: y))
         return p
     }
 
-    private static func oeffnung(_ x: CGFloat) -> Path {
-        Path(ellipseIn: CGRect(x: x - ellipse, y: luft + 1, width: 2 * ellipse, height: hoehe - 2))
+    private func oeffnung(_ x: CGFloat) -> Path {
+        Path(ellipseIn: CGRect(x: x - Self.ellipse, y: oben, width: 2 * Self.ellipse, height: unten - oben))
     }
 
-    /// Umriss eines Stücks ab `x`: gerade Wände, beide Enden nach außen gewölbt.
-    private static func umriss(_ x: CGFloat, _ laenge: CGFloat) -> Path {
-        let oben = luft + 1, unten = luft + hoehe - 1, links = x + ellipse, rechts = x + laenge - ellipse
-        var p = Path()
-        p.move(to: CGPoint(x: links, y: oben))
-        p.addCurve(to: CGPoint(x: links, y: unten), control1: CGPoint(x: x - 1.4, y: oben), control2: CGPoint(x: x - 1.4, y: unten))
-        p.addLine(to: CGPoint(x: rechts, y: unten))
-        p.addCurve(to: CGPoint(x: rechts, y: oben), control1: CGPoint(x: x + laenge + 1.4, y: unten), control2: CGPoint(x: x + laenge + 1.4, y: oben))
-        p.closeSubpath()
-        return p
-    }
-
-    private static func leereRoehre(_ ctx: GraphicsContext, breite: CGFloat) {
-        let farbe = HTStyle.Farbe.tagRand, links = ellipse + 0.5, rechts = breite - ellipse - 0.5
-        for y in [luft + 1, luft + hoehe - 1] { ctx.stroke(strich(links, rechts, y), with: .color(farbe), lineWidth: 1) }
-        for x in [links, rechts] { ctx.stroke(oeffnung(x), with: .color(farbe), lineWidth: 1) }
-    }
-
-    /// Mit Tunnel: grüne Wand, gefüllt, links die Öffnung.
-    private static func dicht(_ ctx: GraphicsContext, x: CGFloat, laenge: CGFloat) {
-        let stil = StrokeStyle(lineWidth: 2, lineJoin: .round), form = umriss(x, laenge)
-        ctx.fill(form, with: .color(HTStyle.Farbe.roehreInnen))
-        ctx.stroke(form, with: .color(HTStyle.Farbe.gut), style: stil)
-        ctx.fill(oeffnung(x + ellipse), with: .color(HTStyle.Farbe.grund))
-        ctx.stroke(oeffnung(x + ellipse), with: .color(HTStyle.Farbe.gut), style: stil)
-    }
-
-    /// Ohne Tunnel: wie die undichte Röhre auf „Unterwegs“. Links die Öffnung, die Wand gestrichelt, das Dach gerissen, drei Punkte entweichen.
-    private static func undicht(_ ctx: GraphicsContext, x: CGFloat, laenge: CGFloat) {
-        let rot = HTStyle.Farbe.schlecht, oben = luft + 1, unten = luft + hoehe - 1, mitte = x + laenge / 2 + ellipse, riss: CGFloat = 6.5
-        ctx.fill(Path(CGRect(x: x - 1, y: luft, width: laenge + 2, height: hoehe)), with: .color(HTStyle.Farbe.grund))
-        let rechts = x + laenge - ellipse
-        var wand = Path()
-        wand.move(to: CGPoint(x: x + ellipse, y: unten))
-        wand.addLine(to: CGPoint(x: rechts, y: unten))
-        wand.addCurve(to: CGPoint(x: rechts, y: oben), control1: CGPoint(x: x + laenge + 1.4, y: unten), control2: CGPoint(x: x + laenge + 1.4, y: oben))
-        wand.addLine(to: CGPoint(x: mitte + riss, y: oben))
-        wand.move(to: CGPoint(x: mitte - riss, y: oben))
-        wand.addLine(to: CGPoint(x: x + ellipse, y: oben))
-        ctx.stroke(wand, with: .color(rot), style: StrokeStyle(lineWidth: 2, dash: [4, 2.6]))
-        ctx.stroke(oeffnung(x + ellipse), with: .color(rot), lineWidth: 2)
-        for seite in [CGFloat(-1), 1] {
-            var kante = Path()
-            kante.move(to: CGPoint(x: mitte + seite * riss, y: oben))
-            kante.addLine(to: CGPoint(x: mitte + seite * (riss - 2.4), y: oben - 4))
-            ctx.stroke(kante, with: .color(rot), style: StrokeStyle(lineWidth: 2, lineCap: .round))
+    private func leereRoehre(_ ctx: GraphicsContext, breite: CGFloat) {
+        let farbe = GraphicsContext.Shading.color(HTStyle.Farbe.tagRand), e = Self.ellipse, rechts = breite - e - 1
+        let bis = jetzt.map { min(rechts, max(e + 1, CGFloat($0) * breite)) } ?? rechts
+        let fest = StrokeStyle(lineWidth: 1.2, lineCap: .round), punkte = StrokeStyle(lineWidth: 1.2, lineCap: .round, dash: [2, 5])
+        for y in [oben, unten] {
+            ctx.stroke(strich(e + 1, bis, y), with: farbe, style: fest)
+            if jetzt != nil, bis + 4 < rechts { ctx.stroke(strich(bis + 4, rechts, y), with: farbe, style: punkte) }
         }
-        let punkte: [(x: CGFloat, y: CGFloat, stark: Double)] = [(mitte - 9, luft + hoehe / 2, 1), (mitte, luft + 6, 0.8), (mitte, luft - 3.5, 0.5)]
-        for p in punkte {
-            ctx.fill(Path(ellipseIn: CGRect(x: p.x - 1.9, y: p.y - 1.9, width: 3.8, height: 3.8)), with: .color(rot.opacity(p.stark)))
+        ctx.stroke(oeffnung(rechts), with: farbe, style: jetzt == nil ? fest : StrokeStyle(lineWidth: 1.2, lineCap: .round, dash: [2, 4]))
+        ctx.stroke(oeffnung(e + 1), with: farbe, style: fest)
+    }
+
+    /// Mit Tunnel: ab 16 breit eine kleine Röhre mit Öffnung, darunter ein Umriss, unter 6 ein Strich.
+    private func gruen(_ ctx: GraphicsContext, x: CGFloat, laenge: CGFloat, stark: Bool) {
+        let farbe = GraphicsContext.Shading.color(HTStyle.Farbe.gut), innen = GraphicsContext.Shading.color(HTStyle.Farbe.roehreInnen)
+        let e = Self.ellipse, linie: CGFloat = stark ? 3.5 : 2
+        if laenge < 6 {
+            let feld = CGRect(x: x, y: Self.ueberstand, width: laenge, height: hoehe).insetBy(dx: stark ? -1 : 0, dy: stark ? -2 : 0)
+            ctx.fill(Path(roundedRect: feld, cornerRadius: 1.5), with: farbe)
+            return
+        }
+        if laenge < 16 {
+            let form = Path(roundedRect: CGRect(x: x + 1, y: oben, width: laenge - 2, height: unten - oben), cornerRadius: min(4, laenge / 2 - 1))
+            ctx.fill(form, with: innen)
+            ctx.stroke(form, with: farbe, lineWidth: linie)
+            return
+        }
+        let links = x + e, rechts = x + laenge - e, mitte = (oben + unten) / 2, halb = (unten - oben) / 2
+        var form = Path()
+        form.move(to: CGPoint(x: links, y: oben))
+        form.addLine(to: CGPoint(x: rechts, y: oben))
+        // Halbe Ellipse nach rechts, wie die Öffnung links.
+        let k: CGFloat = 0.5523
+        form.addCurve(to: CGPoint(x: rechts + e, y: mitte), control1: CGPoint(x: rechts + e * k, y: oben), control2: CGPoint(x: rechts + e, y: mitte - halb * k))
+        form.addCurve(to: CGPoint(x: rechts, y: unten), control1: CGPoint(x: rechts + e, y: mitte + halb * k), control2: CGPoint(x: rechts + e * k, y: unten))
+        form.addLine(to: CGPoint(x: links, y: unten))
+        form.closeSubpath()
+        ctx.fill(form, with: innen)
+        ctx.stroke(form, with: farbe, style: StrokeStyle(lineWidth: linie, lineJoin: .round))
+        ctx.fill(oeffnung(links), with: .color(HTStyle.Farbe.grund))
+        ctx.stroke(oeffnung(links), with: farbe, lineWidth: linie)
+    }
+
+    /// Ohne Tunnel: ein roter Strich, oben und unten über die Röhre hinaus. So fällt er auch ohne Farbe auf.
+    private func rot(_ ctx: GraphicsContext, x: CGFloat, laenge: CGFloat, stark: Bool) {
+        let feld = CGRect(x: x, y: 0, width: laenge, height: hoehe + 2 * Self.ueberstand).insetBy(dx: stark ? -1.5 : 0, dy: 0)
+        ctx.fill(Path(roundedRect: feld, cornerRadius: 1.5), with: .color(HTStyle.Farbe.schlecht))
+    }
+}
+
+/// Die Uhrzeiten unter der Tagesröhre: jede mit ihrer Mitte genau unter ihrer Stelle.
+private struct Stunden: View {
+    let uhrzeiten: [Tagesstrahl.Uhrzeit]
+
+    var body: some View {
+        StundenReihe(uhrzeiten: uhrzeiten) {
+            ForEach(uhrzeiten, id: \.stunde) { u in
+                Text(verbatim: "\(u.stunde)")
+                    .ht(.stunde, HTStyle.Farbe.leise)
+                    .monospacedDigit()
+                    .fixedSize()
+            }
+        }
+    }
+}
+
+struct StundenReihe: Layout {
+    let uhrzeiten: [Tagesstrahl.Uhrzeit]
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        CGSize(width: proposal.width ?? 335, height: subviews.map { $0.sizeThatFits(.unspecified).height }.max() ?? 0)
+    }
+
+    func placeSubviews(in rahmen: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        for (u, zahl) in zip(uhrzeiten, subviews) {
+            let anker: UnitPoint = u.stunde == 0 ? .topLeading : (u.stunde == 24 ? .topTrailing : .top)
+            zahl.place(at: CGPoint(x: rahmen.minX + Tagesstrahl.mitte(u, breite: rahmen.width), y: rahmen.minY), anchor: anker, proposal: .unspecified)
         }
     }
 }

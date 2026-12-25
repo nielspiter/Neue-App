@@ -11,9 +11,8 @@ struct VPNDatenHinweisText: View {
     var body: some View {
         VStack(alignment: .leading, spacing: HTStyle.Mass.abstand) {
             ForEach(["vpninfo.p1", "vpninfo.p2", "vpninfo.p3", "vpninfo.p4"], id: \.self) { key in
-                Text(T(key))
-                    .font(HTStyle.Schrift.zeile)
-                    .foregroundStyle(HTStyle.Farbe.text)
+                Text(T(key).fest)
+                    .ht(.satz, HTStyle.Farbe.text)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -24,47 +23,32 @@ struct VPNDatenHinweisText: View {
 struct VPNDatenHinweisSeite: View {
     let weiter: () -> Void
     @State private var allesLesen = false
+    @Environment(\.htPlatz) private var platz
 
     var body: some View {
-        VStack(spacing: 0) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: HTStyle.Mass.abstand) {
-                    Text(T("vpninfo.title"))
-                        .font(HTStyle.Schrift.ortGross)
-                        .foregroundStyle(HTStyle.Farbe.text)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityAddTraits(.isHeader)
-                    VStack(alignment: .leading, spacing: 28) {
-                        ForEach(["vpninfo.short.1", "vpninfo.short.2", "vpninfo.short.3"], id: \.self) { key in
-                            VStack(alignment: .leading, spacing: 6) {
-                                Text(T(key))
-                                    .font(HTStyle.Schrift.grosseAussage)
-                                    .foregroundStyle(HTStyle.Farbe.text)
-                                Text(T(key + ".why"))
-                                    .font(HTStyle.Schrift.zeile)
-                                    .foregroundStyle(HTStyle.Farbe.leise)
-                            }
-                            .fixedSize(horizontal: false, vertical: true)
-                            .accessibilityElement(children: .combine)
-                        }
+        HTSeite {
+            VStack(alignment: .leading, spacing: 0) {
+                HTTitel(T("vpninfo.title"))
+                ForEach(["vpninfo.short.1", "vpninfo.short.2", "vpninfo.short.3"], id: \.self) { key in
+                    VStack(alignment: .leading, spacing: platz.schmal ? 2 : 4) {
+                        Text(T(key).fest).ht(.aussage, HTStyle.Farbe.text)
+                        Text(T(key + ".why").fest).ht(platz.schmal ? .zusatz : .satz, HTStyle.Farbe.leise)
                     }
-                    .padding(.top, 28)
-                    Button(T(allesLesen ? "vpninfo.less" : "vpninfo.more")) { allesLesen.toggle() }
-                        .font(HTStyle.Schrift.zeileMittel)
-                        .foregroundStyle(HTStyle.Farbe.text)
-                        .underline()
-                        .frame(minHeight: HTStyle.Mass.minZiel)
-                    if allesLesen { VPNDatenHinweisText() }
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, platz.schmal ? 14 : (platz.klein ? 18 : 26))
+                    .accessibilityElement(children: .combine)
                 }
-                .padding(.horizontal, HTStyle.Mass.rand)
-                .padding(.top, HTStyle.Mass.abstand)
-                .padding(.bottom, HTStyle.Mass.abstand * 2)
+                WortKnopf(text: T(allesLesen ? "vpninfo.less" : "vpninfo.more"), pfeil: true) { allesLesen.toggle() }
+                    .padding(.top, platz.klein ? 14 : 22)
+                if allesLesen { VPNDatenHinweisText() }
             }
+            .padding(.horizontal, HTStyle.Mass.rand)
+            .padding(.bottom, HTStyle.Mass.eng)
+        } fuss: {
             Button(T("common.next"), action: weiter)
                 .buttonStyle(HTHauptKnopf())
-                .padding(.horizontal, HTStyle.Mass.randFeld)
-                .padding(.vertical, HTStyle.Mass.eng)
+                .padding(.horizontal, HTStyle.Mass.rand)
+                .padding(.bottom, platz.klein ? 14 : 8)
         }
-        .background(HTStyle.Farbe.grund)
     }
 }

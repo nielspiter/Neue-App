@@ -320,38 +320,48 @@ final class Runde5Tests: XCTestCase {
     /// D1: Alle Maße der Röhre gerechnet, vom kleinsten bis zum größten iPhone, groß und klein.
     func testRoehreBeruehrtNichts() {
         for breite in [320.0, 375, 393, 402, 440] as [CGFloat] {
-            for hoehe in [176.0, 112] as [CGFloat] {
-                let m = TunnelMasse(CGSize(width: breite, height: hoehe)), wo = "\(breite) × \(hoehe)"
-                // Bündig mit der Überschrift (20 pt), samt Strichstärke; oben Luft für die Punkte, unten nichts abgeschnitten.
-                XCTAssertEqual(m.links - m.halbBreit - TunnelMasse.strich / 2, HTStyle.Mass.rand, accuracy: 0.01, wo)
-                XCTAssertEqual(m.rechts + m.halbBreit + TunnelMasse.strich / 2, breite - HTStyle.Mass.rand, accuracy: 0.01, wo)
+            // H2: feste Größen statt einer Höhe; gezeichnet wird in der Breite des Inhalts, der Rand von 20 gehört der Seite.
+            for groesse in [RoehrenGroesse.gross, .mittel, .klein] {
+                let m = groesse.masse, feld = breite - 2 * HTStyle.Mass.rand, wo = "\(breite) × \(groesse)"
+                // Bündig mit der Überschrift, samt Strichstärke; oben Luft für die Punkte, unten nichts abgeschnitten.
+                XCTAssertEqual(m.links - m.halbBreit - m.strich / 2, 0, accuracy: 0.01, wo)
+                XCTAssertEqual(m.rechts(feld) + m.halbBreit + m.strich / 2, feld, accuracy: 0.01, wo)
                 XCTAssertGreaterThanOrEqual(m.oben - m.kante * 1.6 - 2, 0, wo)
-                XCTAssertLessThanOrEqual(m.unten + TunnelMasse.strich / 2, hoehe + 0.01, wo)
-                let luft: CGFloat = m.klein ? 6 : 10
+                XCTAssertLessThanOrEqual(m.unten + m.strich / 2, groesse.hoehe + 0.01, wo)
+                let luft: CGFloat = groesse == .gross ? 10 : 6
                 // iPhone: seine vier Ecken. Haus: Dachkanten, First, Wände.
                 let t = m.telefon, s = m.haus / 34
                 for (x, y) in [(-1.0, -1.0), (1, -1), (-1, 1), (1, 1)] as [(CGFloat, CGFloat)] {
                     XCTAssertGreaterThanOrEqual(m.luft(x: m.links + x * t.width / 2, y: m.mitte + y * t.height / 2, um: m.links), luft, "iPhone \(wo)")
                 }
                 for (x, y) in [(-17, -1), (17, -1), (0, -17), (-13, 17), (13, 17)] as [(CGFloat, CGFloat)] {
-                    XCTAssertGreaterThanOrEqual(m.luft(x: m.rechts + x * s, y: m.mitte + y * s, um: m.rechts), luft, "Haus \(wo)")
+                    XCTAssertGreaterThanOrEqual(m.luft(x: m.rechts(feld) + x * s, y: m.mitte + y * s, um: m.rechts(feld)), luft, "Haus \(wo)")
                 }
                 XCTAssertGreaterThanOrEqual(m.halbHoch - t.height / 2, 10, wo)
                 // Punkte: 12 pt neben jeder Öffnung, und durch den Riss, ohne die Kanten zu streifen.
                 XCTAssertEqual(m.ersterPunkt - m.punkt - (m.links + m.halbBreit), 12, accuracy: 0.01, wo)
-                XCTAssertEqual(m.rechts - m.halbBreit - (m.letzterPunkt + m.punkt), 12, accuracy: 0.01, wo)
-                XCTAssertGreaterThan(m.loch - m.ersterPunkt, 20, wo)
+                XCTAssertEqual(m.rechts(feld) - m.halbBreit - (m.letzterPunkt(feld) + m.punkt), 12, accuracy: 0.01, wo)
+                XCTAssertGreaterThan(feld / 2 - m.ersterPunkt, 20, wo)
                 XCTAssertGreaterThanOrEqual(m.riss - m.kante - m.punkt - 1.25, 4, wo)
             }
         }
     }
 
-    /// Runde 6, D2: Die Röhre ist in jedem Zustand gleich hoch; nur Gerät und Schrift entscheiden. (Runde 5 machte sie im Fehlerfall kleiner. Runde 7, D3: bei größter Schrift 84 pt, weil dort der ganze Text darüber steht.)
+    /// Die Größe der Röhre hängt an Gerät und Schrift, nicht am Zustand. H2: größere Röhre (218 statt 176), und nur wo unten statt der einen Zeile
+    /// ein ganzer Absatz steht (Bescheid-Frage, Hotel), wird sie bei wenig Platz kleiner.
     func testRoehreMachtPlatzAufDemKleinenIPhone() {
-        XCTAssertEqual(StartAnsicht.roehrenHoehe(klein: false, gross: false), 176)
-        XCTAssertEqual(StartAnsicht.roehrenHoehe(klein: false, gross: true), 84)
-        XCTAssertEqual(StartAnsicht.roehrenHoehe(klein: true, gross: false), 136)
-        XCTAssertEqual(StartAnsicht.roehrenHoehe(klein: true, gross: true), 84)
+        let normal = HTPlatz(), klein = HTPlatz(klein: true), schmal = HTPlatz(klein: true, schmal: true)
+        for steht in [false, true] {
+            XCTAssertEqual(RoehrenGroesse.start(normal, gross: false, mehrDarunter: false, steht: steht), .gross)
+            XCTAssertEqual(RoehrenGroesse.start(normal, gross: true, mehrDarunter: false, steht: steht), .mittel)
+            XCTAssertEqual(RoehrenGroesse.start(klein, gross: false, mehrDarunter: false, steht: steht), .mittel)
+            XCTAssertEqual(RoehrenGroesse.start(klein, gross: true, mehrDarunter: false, steht: steht), .winzig)
+            XCTAssertEqual(RoehrenGroesse.start(schmal, gross: false, mehrDarunter: false, steht: steht), .klein)
+            XCTAssertEqual(RoehrenGroesse.start(normal, gross: false, mehrDarunter: true, steht: steht), .gross)
+        }
+        XCTAssertEqual(RoehrenGroesse.start(schmal, gross: false, mehrDarunter: true, steht: true), .mini)
+        XCTAssertEqual(RoehrenGroesse.start(normal, gross: true, mehrDarunter: true, steht: true), .klein)
+        XCTAssertEqual(RoehrenGroesse.gross.hoehe, 219, accuracy: 1.5)
         // iPhone SE und mini klein, ab 6,1 Zoll groß (gemessen von oben bis zur Menüleiste).
         for hoehe in [590.0, 671] as [CGFloat] { XCTAssertTrue(StartAnsicht.istKlein(hoehe)) }
         for hoehe in [702.0, 721, 800] as [CGFloat] { XCTAssertFalse(StartAnsicht.istKlein(hoehe)) }
@@ -373,11 +383,13 @@ final class Runde5Tests: XCTestCase {
     func testStartSagtAllesEinmal() {
         let ort = StartAnsicht.ortZeile(befund(.offen))
         XCTAssertEqual(StartAnsicht.lageZeile(ort: ort, autoKey: nil), ort)
-        XCTAssertEqual(StartAnsicht.lageZeile(ort: ort, autoKey: "start.auto.soon"), "Café · " + T("start.nopassword") + ". " + T("start.auto.soon"))
+        XCTAssertEqual(StartAnsicht.lageZeile(ort: ort, autoKey: "start.auto.soon"), "Café. " + T("start.auto.soon"), "H2: ohne „kein Kennwort“, das steht in der Prüf-Zeile")
         XCTAssertEqual(StartAnsicht.lageZeile(ort: nil, autoKey: "start.auto.wifi"), T("start.auto.wifi"))
-        for stand in [TunnelBedienung.AutoStand.startetGleich, .versucht, .vertraut, .nurWLAN, .bereit, .an] {
+        for stand in [TunnelBedienung.AutoStand.startetGleich, .versucht, .vertraut, .bereit, .an] {
             XCTAssertEqual(stand.kopfKey, "route.phone.autoon")
         }
+        // H2, Bild 1l: Im Mobilfunk nennt der Kopf gleich die Grenze.
+        XCTAssertEqual(TunnelBedienung.AutoStand.nurWLAN.kopfKey, "route.phone.autowifi")
         for stand in [TunnelBedienung.AutoStand.aus, .nochAn, .pausiert, .nichtEingerichtet] {
             XCTAssertNotEqual(stand.kopfKey, "route.phone.autoon")
             XCTAssertNil(stand.grundKey)

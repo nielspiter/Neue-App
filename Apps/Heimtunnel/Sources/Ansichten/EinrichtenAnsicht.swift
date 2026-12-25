@@ -1,388 +1,390 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
-/// Assistent „Zuhause einrichten“ nach Abstimmung Runde 2: Astra 4-a mit dem Menüfinder aus 4-b.
-/// Seite 1: Titel groß und leicht, drei ruhige nummerierte Schritte (1 fritz.box öffnen, 2 Menüfinder als Baum im Feld,
-/// 3 Zugangsdaten notieren), Hauptknopf „Daten eintragen“, darunter der Wechsel zu IKEv2.
-/// Danach die Eingaben (Adresse, Zugang, Name) an der feinen Schritt-Linie; der letzte Halt kündigt die iOS-Abfrage an.
-/// FRITZ!Box per IPSec, eigener Server per IKEv2, WireGuard per QR-Code/Datei (eigenes Blatt, `WireGuardImportAnsicht`).
+/// „Zuhause einrichten“ als eine Folge von Seiten in einem Blatt. Zuerst: Was steht bei dir zu Hause? Danach je Weg seine Schritte:
+/// FRITZ!Box (IPSec) und eigener Server (IKEv2) vier, WireGuard zwei. Oben wächst die Röhre je fertigem Schritt um einen Abschnitt bis zum
+/// Haus, nie grün und ohne Licht: Eingerichtet ist noch nicht verbunden. „Bearbeiten“ zeigt dieselben Seiten ohne Vorbereitung.
 struct EinrichtenAnsicht: View {
     @EnvironmentObject private var daten: AppDaten
     @EnvironmentObject private var tunnel: TunnelController
     @EnvironmentObject private var plus: PlusStore
     @Environment(\.dismiss) private var schliessen
+    @Environment(\.htPlatz) private var platz
+    @Environment(\.dynamicTypeSize) private var schrift
+    @Environment(\.accessibilityReduceMotion) private var wenigBewegung
 
-    private enum Schritt: Int, CaseIterable {
-        case anleitung, adresse, zugang, name
-
-        var lampenKey: String {
-            switch self {
-            case .anleitung: return "setup.lamp.guide"
-            case .adresse: return "setup.lamp.address"
-            case .zugang: return "setup.lamp.access"
-            case .name: return "setup.lamp.name"
-            }
-        }
+    enum Seite: Equatable {
+        case frage, anleitung, adresse, zugang, name, einlesen, gelesen
     }
 
-    /// Eine Zählung für alles: Vorbereiten, Adresse, Zugang, Name. Beim Ändern gibt es nichts vorzubereiten.
-    private var datenSchritte: [Schritt] { bearbeiten == nil ? Schritt.allCases : [.adresse, .zugang, .name] }
+    enum Feld: Hashable { case adresse, konto, kennwort, geheimnis, gruppe, name, wgName }
 
-    @State private var schritt: Schritt = .anleitung
+    @State private var seite: Seite = .frage
     @State private var eingabe = EinrichtungsEingabe()
+    /// Der Gruppenname folgt dem Konto, bis man ihn ändert.
+    @State private var gruppeEigen = false
     @State private var fehlerAnzeigen = false
     @State private var speichert = false
     @State private var speicherFehler: String?
-    @State private var zeigeWireGuard = false
     @State private var loeschenFragen = false
-    /// Angaben, die fast immer leer bleiben dürfen (Gruppenname, Remote-ID), erst auf Wunsch.
-    @State private var mehrAngaben = false
-    /// Kleines iPhone: Der Menüpfad steht in einer Zeile, damit alle drei Schritte der Anleitung über dem Knopf zu sehen sind.
-    @State private var klein = false
+    /// Gesichert: Die Röhre ist bis zum Haus gebaut, dann schließt das Blatt.
+    @State private var gebaut = false
+    // WireGuard
+    @State private var sucherOffen = false
+    @State private var dateiOffen = false
+    @State private var wgFehler: String?
+    @State private var wgKonfig: WireGuardKonfig?
+    @State private var wgName = ""
+    @FocusState private var feld: Feld?
     /// Gesetzt = vorhandenes Zuhause ändern statt neu anlegen.
     var bearbeiten: HomeTunnel?
     /// Aufklärung (VPNDatenHinweisSeite) einmal vor der ersten Einrichtung.
     @AppStorage(VPNDatenHinweisSpeicher.schluessel) private var hinweisGesehen = false
 
+    private var gross: Bool { schrift.isAccessibilitySize }
     private var istFritz: Bool { eingabe.art == .fritzIPSec }
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    if let home = bearbeiten, home.art == .wireGuard {
-                        wireGuardBearbeiten(home)
-                    } else if schritt == .anleitung {
-                        anleitungSeite
-                            .padding(.top, HTStyle.Mass.eng)
-                    } else {
-                        datenKopf
-                            .padding(.top, HTStyle.Mass.eng)
-                        datenLinie
-                            .padding(.top, 26)
-                    }
-                    if let home = bearbeiten { loeschKnopf(home).padding(.top, 28) }
-                    if let speicherFehler {
-                        Text(speicherFehler)
-                            .font(HTStyle.Schrift.klein)
-                            .foregroundStyle(HTStyle.Farbe.schlecht)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .padding(.top, HTStyle.Mass.abstand)
-                    }
-                }
-                .padding(.horizontal, HTStyle.Mass.rand)
-                .padding(.bottom, HTStyle.Mass.abstand * 2)
+        VStack(spacing: 0) {
+            BlattKopf(zurueck: zurueckKnopf) {
+                WortKnopf(text: T("common.cancel")) { schliessen() }
             }
-            .background(HTStyle.Farbe.grund)
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                if bearbeiten?.art != .wireGuard {
-                    knoepfe
-                        .padding(.horizontal, HTStyle.Mass.randFeld)
-                        .padding(.top, 6)
-                        .padding(.bottom, HTStyle.Mass.eng)
-                        .htKnopfBereich()
+            if !hinweisGesehen && bearbeiten == nil {
+                VPNDatenHinweisSeite { hinweisGesehen = true }
+            } else {
+                HTSeite {
+                    inhalt
+                } fuss: {
+                    fuss
                 }
-            }
-            .onAppear(perform: vorbelegen)
-            .confirmationDialog(T("homes.delete.title"), isPresented: $loeschenFragen, titleVisibility: .visible) {
-                Button(T("homes.delete.confirm"), role: .destructive) {
-                    guard let home = bearbeiten else { return }
-                    Task {
-                        await TunnelBedienung.loeschen(home, daten: daten, tunnel: tunnel, plus: plus)
-                        schliessen()
-                    }
-                }
-                Button(T("common.cancel"), role: .cancel) {}
-            } message: {
-                Text(T("homes.delete.message"))
-            }
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbarBackground(HTStyle.Farbe.grund, for: .navigationBar)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(T("common.cancel")) { schliessen() }
-                        .foregroundStyle(HTStyle.Farbe.text)
-                }
-            }
-            .overlay {
-                if !hinweisGesehen && bearbeiten == nil {
-                    VPNDatenHinweisSeite { hinweisGesehen = true }
-                }
-            }
-            .sheet(isPresented: $zeigeWireGuard) {
-                ScrollView {
-                    WireGuardImportAnsicht(fertig: { konfig, name in
-                        Task { await wireGuardFertig(konfig, name: name) }
-                    }, speichert: speichert)
-                }
-                .background(HTStyle.Farbe.grund)
             }
         }
-        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { klein = StartAnsicht.istKlein($0) }
+        .onAppear(perform: vorbelegen)
+        .interactiveDismissDisabled(speichert)
+        .confirmationDialog(T("homes.delete.title"), isPresented: $loeschenFragen, titleVisibility: .visible) {
+            Button(T("homes.delete.confirm"), role: .destructive) {
+                guard let home = bearbeiten else { return }
+                Task {
+                    await TunnelBedienung.loeschen(home, daten: daten, tunnel: tunnel, plus: plus)
+                    schliessen()
+                }
+            }
+            Button(T("common.cancel"), role: .cancel) {}
+        } message: {
+            Text(T("homes.delete.message"))
+        }
+        .sheet(isPresented: $sucherOffen) {
+            WireGuardQRSucher { text in
+                sucherOffen = false
+                wgPruefen(text)
+            }
+            .ignoresSafeArea()
+        }
+        .fileImporter(isPresented: $dateiOffen, allowedContentTypes: [.data, .plainText]) { wgDatei($0) }
+        .onChange(of: feld) { alt, _ in if alt == .gruppe { gruppeAufraeumen() } }
     }
 
-    // MARK: Seite 1: drei ruhige Schritte (Astra 4-a) mit Menüfinder (4-b)
+    // MARK: Fortschritt
 
-    private var anleitungSeite: some View {
+    /// Fertige Schritte und Zahl der Schritte dieses Wegs. nil auf der Frage: Da ist der Weg noch offen.
+    static func stand(_ seite: Seite, bearbeiten: Bool) -> (fertig: Int, von: Int)? {
+        switch seite {
+        case .frage: return nil
+        case .anleitung: return (0, 4)
+        case .adresse: return bearbeiten ? (0, 3) : (1, 4)
+        case .zugang: return bearbeiten ? (1, 3) : (2, 4)
+        case .name: return bearbeiten ? (2, 3) : (3, 4)
+        case .einlesen: return (0, 2)
+        case .gelesen: return (1, 2)
+        }
+    }
+
+    private var stand: (fertig: Int, von: Int)? { Self.stand(seite, bearbeiten: bearbeiten != nil) }
+
+    /// Beim Bearbeiten steht die Röhre schon.
+    private var abschnitte: CGFloat {
+        let von = stand?.von ?? 4
+        return bearbeiten != nil || gebaut ? CGFloat(von) : CGFloat(stand?.fertig ?? 0)
+    }
+
+    private var zurueckKnopf: (() -> Void)? {
+        guard hinweisGesehen || bearbeiten != nil, vorige != nil, !speichert else { return nil }
+        return {
+            guard let ziel = vorige else { return }
+            fehlerAnzeigen = false
+            wgFehler = nil
+            wechseln(ziel)
+        }
+    }
+
+    private var vorige: Seite? {
+        switch seite {
+        case .frage: return nil
+        case .anleitung: return .frage
+        case .adresse: return bearbeiten == nil ? .anleitung : nil
+        case .zugang: return .adresse
+        case .name: return .zugang
+        case .einlesen: return bearbeiten == nil ? .frage : .gelesen
+        case .gelesen: return bearbeiten == nil ? .einlesen : nil
+        }
+    }
+
+    private func wechseln(_ ziel: Seite) {
+        feld = nil
+        withAnimation(wenigBewegung ? nil : .easeInOut(duration: 0.4)) { seite = ziel }
+    }
+
+    // MARK: Inhalt
+
+    private var inhalt: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(T(istFritz ? "setup.title.fritz" : "setup.title.ikev2"))
-                .font(HTStyle.Schrift.ortGross)
-                .foregroundStyle(HTStyle.Farbe.text)
+            BauRoehre(stand: abschnitte, schritte: stand?.von ?? 4, groesse: RoehrenGroesse.einrichten(platz, gross: gross), mitHaus: seite != .frage)
+                .padding(.bottom, platz.klein ? 6 : 10)
+            Text((stand.map { T("setup.step", $0.fertig + 1, $0.von) } ?? T("setup.pick.lead")).fest)
+                .ht(.zusatz, HTStyle.Farbe.leise)
                 .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
-            Text(T(istFritz ? (klein ? "setup.lead.fritz.short" : "setup.lead.fritz") : "setup.lead.ikev2"))
-                .font(HTStyle.Schrift.zeile)
-                .foregroundStyle(HTStyle.Farbe.leise)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, HTStyle.Mass.eng)
-            Haarlinie()
-                .padding(.top, klein ? 6 : 10)
-            if istFritz {
-                NummerSchritt(nummer: 1, titel: T("setup.s1.title"), text: T("setup.s1.text"), klein: klein) { EmptyView() }
-                Haarlinie()
-                NummerSchritt(nummer: 2, titel: T("setup.s2.title"), text: T("setup.s2.text"), klein: klein) {
-                    if klein { menuePfad } else { menueFinder.padding(.top, 6) }
+                .padding(.bottom, platz.klein ? 0 : 2)
+            HTTitel(titel)
+            Group {
+                switch seite {
+                case .frage: frage
+                case .anleitung: anleitung
+                case .adresse: adresse
+                case .zugang: zugang
+                case .name: nameSchritt
+                case .einlesen: einlesen
+                case .gelesen: gelesen
                 }
-                Haarlinie()
-                NummerSchritt(nummer: 3, titel: T("setup.s3.title"), text: T("setup.s3.text"), klein: klein) { EmptyView() }
-            } else {
-                NummerSchritt(nummer: 1, titel: T("setup.ikev2.s1"), text: T("setup.guide.ikev2.1"), klein: klein) { EmptyView() }
-                Haarlinie()
-                NummerSchritt(nummer: 2, titel: T("setup.ikev2.s2"), text: T("setup.guide.ikev2.2"), klein: klein) { EmptyView() }
-                Haarlinie()
-                NummerSchritt(nummer: 3, titel: T("setup.ikev2.s3"), text: T("setup.guide.ikev2.3"), klein: klein) { EmptyView() }
             }
-            Haarlinie()
+            if let home = bearbeiten {
+                WortKnopf(text: T("homes.delete.confirm"), farbe: HTStyle.Farbe.schlecht) { loeschenFragen = true }
+                    .accessibilityLabel(Text(T("homes.delete.a11y", home.name)))
+                    .padding(.top, 20)
+            }
+            if let speicherFehler { fehlerZeile(speicherFehler) }
+        }
+        .padding(.horizontal, HTStyle.Mass.rand)
+        .padding(.bottom, HTStyle.Mass.eng)
+    }
+
+    private var titel: String {
+        switch seite {
+        case .frage: return T("setup.kind.title")
+        case .anleitung: return T(istFritz ? "setup.prep.title" : "setup.ike.title")
+        case .adresse: return T(istFritz ? "setup.q.address" : "setup.q.address.ike")
+        case .zugang: return T("setup.q.access")
+        case .name: return T("setup.q.name")
+        case .einlesen: return T("setup.wg.title")
+        case .gelesen: return T(bearbeiten == nil ? "setup.wg.found" : "homes.edit.title")
+        }
+    }
+
+    // MARK: Was steht bei dir zu Hause?
+
+    private var frage: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            wahl("FRITZ!Box", T("setup.pick.fritz")) { beginnen(.fritzIPSec) }
             if WireGuardFreigabe.sichtbar {
-                // Eine Zeile, damit sie beim Öffnen ganz über dem Knopf steht; für wen sie gedacht ist, steht im Blatt dahinter.
-                Button(T("setup.wg.open")) { zeigeWireGuard = true }
-                    .font(HTStyle.Schrift.zeileMittel)
-                    .foregroundStyle(HTStyle.Farbe.text)
-                    .frame(minHeight: HTStyle.Mass.minZiel, alignment: .leading)
+                wahl("WireGuard", T("setup.pick.wg")) { wechseln(.einlesen) }
                     .accessibilityHint(Text(T("setup.wg.hint")))
             }
-        }
-    }
-
-    /// Dasselbe in einer Zeile: „System › FRITZ!Box-Benutzer › VPN“, der letzte Schritt halbfett.
-    private var menuePfad: some View {
-        let weg = Text(verbatim: T("setup.path.1") + " › " + T("setup.path.2").nurAmLeerzeichen + " › ").font(HTStyle.Schrift.zeile)
-        return VStack(alignment: .leading, spacing: 2) {
-            (weg + Text(T("setup.path.3")).font(HTStyle.Schrift.zeileStark))
-                .fixedSize(horizontal: false, vertical: true)
-            Text(T("setup.finder.last.short"))
-                .font(HTStyle.Schrift.zeile)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .foregroundStyle(HTStyle.Farbe.text)
-        .accessibilityElement(children: .combine)
-    }
-
-    /// Menü der FRITZ!Box als kleiner Baum im hellen Feld (Astra 4-b): System › FRITZ!Box-Benutzer › VPN.
-    private var menueFinder: some View {
-        VStack(alignment: .leading, spacing: 5) {
-            ebene(0, T("setup.path.1"), stark: false)
-            ebene(1, T("setup.path.2"), stark: false)
-            ebene(2, T("setup.path.3"), stark: true)
+            wahl(T("setup.pick.ikev2"), T("setup.pick.ikev2.sub")) { beginnen(.ikev2) }
             Haarlinie()
-                .padding(.top, 2)
-            Text(T("setup.finder.last"))
-                .font(HTStyle.Schrift.zeile)
-                .foregroundStyle(HTStyle.Farbe.text)
+            Text(T("setup.pick.note").fest)
+                .ht(.zusatz, HTStyle.Farbe.leise)
                 .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 18)
         }
-        .padding(HTStyle.Mass.eng)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(HTStyle.Farbe.flaeche)
-        .clipShape(RoundedRectangle(cornerRadius: HTStyle.Mass.radius, style: .continuous))
-        .accessibilityElement(children: .combine)
+        .padding(.top, 16)
     }
 
-    /// Eine Menü-Ebene, eingerückt mit feinen senkrechten Linien.
-    private func ebene(_ tiefe: Int, _ text: String, stark: Bool) -> some View {
-        HStack(spacing: 0) {
-            ForEach(0..<tiefe, id: \.self) { _ in
-                Rectangle()
-                    .fill(HTStyle.Farbe.linie)
-                    .frame(width: HTStyle.Mass.linie)
-                    .padding(.leading, 4)
-                    .padding(.trailing, 13)
+    private func wahl(_ name: String, _ unter: String, _ tun: @escaping () -> Void) -> some View {
+        Button(action: tun) { HTZeile(titel: name, unter: unter, hoehe: 76, rolle: .wahl) }
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isButton)
+    }
+
+    private func beginnen(_ art: TunnelArt) {
+        if eingabe.art != art { eingabe.art = art }
+        wechseln(.anleitung)
+    }
+
+    // MARK: Vorbereiten
+
+    private var anleitung: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if istFritz {
+                NummerSchritt(nummer: 1, titel: T("setup.prep.1"), text: T("setup.prep.1.sub")) { EmptyView() }
+                NummerSchritt(nummer: 2, titel: T("setup.prep.2"), text: T("setup.prep.2.path")) { EmptyView() }
+                NummerSchritt(nummer: 3, titel: T("setup.prep.3"), text: nil) { begriffe }
+            } else {
+                NummerSchritt(nummer: 1, titel: "**" + T("setup.ike.address") + "**", text: T("setup.ike.address.sub")) { EmptyView() }
+                NummerSchritt(nummer: 2, titel: "**" + T("setup.ike.login") + "**", text: T("setup.ike.login.sub")) { EmptyView() }
+                NummerSchritt(nummer: 3, titel: "**" + T("setup.ike.remote") + "**", text: T("setup.ike.remote.sub")) { EmptyView() }
             }
-            Text(text)
-                .font(stark ? HTStyle.Schrift.zeileStark : (tiefe == 0 ? HTStyle.Schrift.zeilenTitel : HTStyle.Schrift.zeile))
-                .foregroundStyle(HTStyle.Farbe.text)
-                .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 0)
+        }
+        .padding(.top, 8)
+    }
+
+    /// Genau die Wörter der nächsten Seiten, je mit Fundort.
+    private var begriffe: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            begriff(T("setup.term.address"), T("setup.src.address"))
+            begriff(T("setup.term.account") + " · " + T("setup.access.password"), T("setup.src.user"))
+            begriff(T("setup.term.secret") + " · " + T("setup.access.group"), T("setup.src.vpn"))
+        }
+        .padding(.top, platz.schmal ? 3 : 6)
+    }
+
+    private func begriff(_ wort: String, _ ort: String) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(wort.fest).ht(.begriff, HTStyle.Farbe.text)
+            Text(ort.fest).ht(.zusatz, HTStyle.Farbe.leise)
         }
         .fixedSize(horizontal: false, vertical: true)
+        .padding(.vertical, platz.schmal ? 3 : 5)
+        .accessibilityElement(children: .combine)
     }
 
-    // MARK: Eingaben an der feinen Linie
-
-    private var datenKopf: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(T(bearbeiten == nil ? "setup.title" : "homes.edit.title"))
-                .font(HTStyle.Schrift.ortGross)
-                .foregroundStyle(HTStyle.Farbe.text)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
-            Text(T(istFritz ? "kind.fritz" : "kind.ikev2"))
-                .font(HTStyle.Schrift.klein)
-                .foregroundStyle(HTStyle.Farbe.leise)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-
-    private var datenLinie: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            // Erledigtes ist eine Zeile, damit der jetzige Schritt Platz hat.
-            let fertig = datenSchritte.filter { $0.rawValue < schritt.rawValue }.count
-            if fertig > 0 {
-                SchrittHalt(stand: .erledigt, nummer: fertig) {
-                    Text(T("setup.done.count", fertig, datenSchritte.count))
-                        .font(HTStyle.Schrift.zeile)
-                        .foregroundStyle(HTStyle.Farbe.leise)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-            ForEach(Array(datenSchritte.enumerated()).dropFirst(fertig), id: \.offset) { nr, s in
-                SchrittHalt(stand: stand(s), nummer: nr + 1, letzter: s == .name) {
-                    haltInhalt(s)
-                }
-            }
-        }
-    }
-
-    private func stand(_ s: Schritt) -> SchrittStand {
-        if s.rawValue < schritt.rawValue { return .erledigt }
-        return s == schritt ? .jetzt : .offen
-    }
-
-    /// Aktueller Schritt aufgeklappt, offene nur mit Namen (erledigte stehen zusammen darüber).
-    @ViewBuilder
-    private func haltInhalt(_ s: Schritt) -> some View {
-        if s == schritt {
-            inhalt
-        } else {
-            Text(T(s.lampenKey))
-                .font(HTStyle.Schrift.zeilenTitel)
-                .foregroundStyle(HTStyle.Farbe.text)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-
-    @ViewBuilder
-    private var inhalt: some View {
-        switch schritt {
-        case .anleitung: EmptyView()
-        case .adresse: adresse
-        case .zugang: zugang
-        case .name: nameSchritt
-        }
-    }
-
-    // MARK: Daten 1: Adresse
+    // MARK: Adresse
 
     private var adresse: some View {
-        VStack(alignment: .leading, spacing: HTStyle.Mass.eng) {
-            Text(T("setup.address.title")).font(HTStyle.Schrift.frage).fixedSize(horizontal: false, vertical: true)
-            Text(T(eingabe.art == .fritzIPSec ? "setup.address.help.fritz" : "setup.address.help.ikev2"))
-                .font(HTStyle.Schrift.klein)
-                .foregroundStyle(HTStyle.Farbe.leise)
-                .fixedSize(horizontal: false, vertical: true)
-            feld(T("setup.address.field"), text: $eingabe.serverAdresse, beispiel: "abc123xyz.myfritz.net")
-                .keyboardType(.URL)
+        VStack(alignment: .leading, spacing: 0) {
+            EinzelFeld(aktiv: true) {
+                TextField("abc123xyz.myfritz.net", text: $eingabe.serverAdresse)
+                    .keyboardType(.URL)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .submitLabel(.next)
+                    .onSubmit(weiter)
+                    .focused($feld, equals: .adresse)
+                    .accessibilityLabel(T(istFritz ? "setup.term.address" : "setup.address.field"))
+            }
             fehlerText(fuer: [.adresseFehlt, .adresseUngueltig])
+            Text(T(istFritz ? "setup.q.address.help" : "setup.ike.address.sub").fest)
+                .ht(.zusatz, HTStyle.Farbe.leise)
+                .fixedSize(horizontal: false, vertical: true)
         }
+        .padding(.top, 14)
     }
 
-    // MARK: Daten 2: Zugang
+    // MARK: Zugang
 
     private var zugang: some View {
-        VStack(alignment: .leading, spacing: HTStyle.Mass.eng) {
-            Text(T("setup.access.title")).font(HTStyle.Schrift.frage).fixedSize(horizontal: false, vertical: true)
-            feld(T("setup.access.account"), text: $eingabe.konto, beispiel: "anna")
+        VStack(alignment: .leading, spacing: 0) {
+            EingabeZeile(name: T("setup.term.account"), aktiv: feld == .konto) {
+                TextField("anna", text: $eingabe.konto)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .submitLabel(.next)
+                    .onSubmit { feld = .kennwort }
+                    .focused($feld, equals: .konto)
+                    .accessibilityLabel(T("setup.access.account"))
+            }
             fehlerText(fuer: [.kontoFehlt])
-            geheimFeld(T("setup.access.password"), text: $eingabe.kennwort)
+            EingabeZeile(name: T("setup.access.password"), aktiv: feld == .kennwort) {
+                SecureField("", text: $eingabe.kennwort)
+                    .submitLabel(istFritz ? .next : .done)
+                    .onSubmit { feld = istFritz ? .geheimnis : .gruppe }
+                    .focused($feld, equals: .kennwort)
+                    .accessibilityLabel(T("setup.access.password"))
+            }
             fehlerText(fuer: [.kennwortFehlt])
-            if eingabe.art == .fritzIPSec {
-                geheimFeld(T("setup.access.secret"), text: $eingabe.geheimnis)
-                fehlerText(fuer: [.geheimnisFehlt])
-            }
-            Text(T("setup.access.privacy"))
-                .font(HTStyle.Schrift.klein)
-                .foregroundStyle(HTStyle.Farbe.leise)
-                .fixedSize(horizontal: false, vertical: true)
-            DisclosureGroup(isExpanded: $mehrAngaben) {
-                VStack(alignment: .leading, spacing: HTStyle.Mass.eng) {
-                    if eingabe.art == .fritzIPSec {
-                        feld(T("setup.access.group"), text: $eingabe.gruppe, beispiel: eingabe.konto.isEmpty ? "anna" : eingabe.konto)
-                        Text(T("setup.access.group.help"))
-                            .font(HTStyle.Schrift.klein).foregroundStyle(HTStyle.Farbe.leise)
-                            .fixedSize(horizontal: false, vertical: true)
-                    } else {
-                        feld(T("setup.access.remoteid"), text: $eingabe.gruppe, beispiel: T("setup.access.remoteid.example"))
-                    }
+            if istFritz {
+                EingabeZeile(name: T("setup.term.secret"), aktiv: feld == .geheimnis) {
+                    SecureField("", text: $eingabe.geheimnis)
+                        .submitLabel(.next)
+                        .onSubmit { feld = .gruppe }
+                        .focused($feld, equals: .geheimnis)
+                        .accessibilityLabel(T("setup.access.secret"))
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.bottom, HTStyle.Mass.eng)
-            } label: {
-                Text(T("setup.more"))
-                    .font(HTStyle.Schrift.zeileMittel)
-                    .foregroundStyle(HTStyle.Farbe.text)
-                    .frame(minHeight: HTStyle.Mass.minZiel)
+                fehlerText(fuer: [.geheimnisFehlt])
+                EingabeZeile(name: T("setup.access.group"), aktiv: feld == .gruppe, zusatz: gruppeEigen || eingabe.konto.isEmpty ? nil : T("setup.group.same")) {
+                    TextField("anna", text: gruppe)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .submitLabel(.next)
+                        .onSubmit(weiter)
+                        .focused($feld, equals: .gruppe)
+                        .accessibilityLabel(T("setup.access.group"))
+                        .accessibilityHint(Text(T("setup.access.group.help")))
+                }
+            } else {
+                EingabeZeile(name: T("setup.ike.remote"), aktiv: feld == .gruppe) {
+                    TextField(T("setup.access.remoteid.example"), text: $eingabe.gruppe)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .submitLabel(.next)
+                        .onSubmit(weiter)
+                        .focused($feld, equals: .gruppe)
+                        .accessibilityLabel(T("setup.access.remoteid"))
+                }
             }
-            .tint(HTStyle.Farbe.leise)
+            Text(T("setup.access.keep").fest)
+                .ht(.zusatz, HTStyle.Farbe.leise)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 14)
         }
+        .padding(.top, 10)
+    }
+
+    /// Zeigt das Konto, solange niemand etwas anderes schreibt.
+    private var gruppe: Binding<String> {
+        Binding(get: { gruppeEigen ? eingabe.gruppe : eingabe.konto }, set: { neu in
+            guard gruppeEigen || neu != eingabe.konto else { return }
+            gruppeEigen = true
+            eingabe.gruppe = neu
+        })
+    }
+
+    /// Leer oder gleich dem Konto heißt wieder „wie Konto“.
+    private func gruppeAufraeumen() {
+        guard istFritz, !Self.zeigtMehr(eingabe) else { return }
+        eingabe.gruppe = ""
+        gruppeEigen = false
     }
 
     /// Weicht der Gruppenname vom Benutzernamen ab, steht er beim Ändern gleich offen da: Sonst bliebe ein falscher Wert unsichtbar.
     static func zeigtMehr(_ e: EinrichtungsEingabe) -> Bool { !e.gruppe.isEmpty && e.gruppe != e.konto }
 
-    // MARK: Daten 3: Name
+    // MARK: Name
 
     private var nameSchritt: some View {
-        VStack(alignment: .leading, spacing: HTStyle.Mass.eng) {
-            Text(T("setup.name.title")).font(HTStyle.Schrift.frage).fixedSize(horizontal: false, vertical: true)
-            nameFeld
+        VStack(alignment: .leading, spacing: 0) {
+            namensFeld($eingabe.name, .name, beispiel: T("demo.home1"))
             fehlerText(fuer: [.nameFehlt])
-            // Eine Zeile statt eines nachgebauten Dialogs: Antippen lässt sich hier nur der Knopf unten.
-            if bearbeiten == nil {
-                Text((try? AttributedString(markdown: T("setup.ios.next"))) ?? AttributedString(T("setup.ios.next")))
-                    .font(HTStyle.Schrift.zeile)
-                    .foregroundStyle(HTStyle.Farbe.leise)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, HTStyle.Mass.eng)
-            }
+            if bearbeiten == nil { iosHinweis.padding(.top, 4) }
         }
+        .padding(.top, 14)
+    }
+
+    /// Eine Zeile statt eines nachgebauten Dialogs: Antippen lässt sich hier nur der Knopf unten.
+    private var iosHinweis: some View {
+        Text(T("setup.ios.next").mitFett)
+            .ht(platz.klein && !gross ? .zusatz : .satz, platz.klein && !gross ? HTStyle.Farbe.leise : HTStyle.Farbe.text)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     /// Schon ausgefüllt, mit einem Kreuz zum Leeren.
-    private var nameFeld: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(T("setup.name.field")).font(HTStyle.Schrift.kleinStark).foregroundStyle(HTStyle.Farbe.text)
+    private func namensFeld(_ text: Binding<String>, _ kennung: Feld, beispiel: String) -> some View {
+        EinzelFeld(aktiv: true) {
             HStack(spacing: 0) {
-                TextField(T("demo.home1"), text: $eingabe.name)
+                TextField(beispiel, text: text)
                     .autocorrectionDisabled()
-                    .font(HTStyle.Schrift.satz)
-                    .foregroundStyle(HTStyle.Farbe.text)
-                    .padding(.leading, 12)
-                    .frame(minHeight: HTStyle.Mass.minZiel)
+                    .submitLabel(.done)
+                    .focused($feld, equals: kennung)
                     .accessibilityLabel(T("setup.name.field"))
-                if !eingabe.name.isEmpty {
-                    Button { eingabe.name = "" } label: {
-                        Image(systemName: "xmark")
-                            .font(.system(size: 13, weight: .semibold))
-                            .foregroundStyle(HTStyle.Farbe.leise)
-                            .frame(width: HTStyle.Mass.minZiel, height: HTStyle.Mass.minZiel)
+                if !text.wrappedValue.isEmpty {
+                    Button { text.wrappedValue = "" } label: {
+                        Zeichen(art: .kreuz, groesse: 18, strich: 2, farbe: HTStyle.Farbe.leise)
+                            .frame(width: HTStyle.Mass.minZiel, height: HTStyle.Mass.minZiel, alignment: .trailing)
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(Text(T("setup.name.clear")))
                 }
             }
-            .background(HTStyle.Farbe.flaeche)
-            .clipShape(RoundedRectangle(cornerRadius: HTStyle.Mass.radius))
-            .overlay(RoundedRectangle(cornerRadius: HTStyle.Mass.radius).stroke(HTStyle.Farbe.linie, lineWidth: HTStyle.Mass.rahmen))
         }
     }
 
@@ -391,134 +393,226 @@ struct EinrichtenAnsicht: View {
         art == .fritzIPSec ? "FRITZ!Box" : T("route.home")
     }
 
-    // MARK: Bausteine
+    // MARK: WireGuard
 
-    private func feld(_ titel: String, text: Binding<String>, beispiel: String) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(titel).font(HTStyle.Schrift.kleinStark).foregroundStyle(HTStyle.Farbe.text)
-            TextField(beispiel, text: text)
-                .textInputAutocapitalization(.never)
-                .autocorrectionDisabled()
-                .font(HTStyle.Schrift.zeile)
-                .padding(.horizontal, HTStyle.Mass.eng)
-                .frame(minHeight: HTStyle.Mass.minZiel)
-                .background(HTStyle.Farbe.flaeche)
-                .clipShape(RoundedRectangle(cornerRadius: HTStyle.Mass.radius))
-                .overlay(RoundedRectangle(cornerRadius: HTStyle.Mass.radius).stroke(HTStyle.Farbe.linie, lineWidth: HTStyle.Mass.rahmen))
-                .accessibilityLabel(titel)
+    private var einlesen: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(T("setup.wg.where").fest)
+                .ht(.satz, HTStyle.Farbe.leise)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 8)
+            Text(T("setup.wg.path").fest)
+                .ht(.zustand, HTStyle.Farbe.text)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 10)
+            if let wgFehler { fehlerZeile(wgFehler).padding(.top, 10) }
+            if !platz.schmal, !gross {
+                Spacer(minLength: 12)
+                SucherBild()
+                    .frame(maxWidth: .infinity)
+                Spacer(minLength: 12)
+            }
         }
     }
 
-    private func geheimFeld(_ titel: String, text: Binding<String>) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(titel).font(HTStyle.Schrift.kleinStark).foregroundStyle(HTStyle.Farbe.text)
-            SecureField("", text: text)
-                .font(HTStyle.Schrift.zeile)
-                .padding(.horizontal, HTStyle.Mass.eng)
-                .frame(minHeight: HTStyle.Mass.minZiel)
-                .background(HTStyle.Farbe.flaeche)
-                .clipShape(RoundedRectangle(cornerRadius: HTStyle.Mass.radius))
-                .overlay(RoundedRectangle(cornerRadius: HTStyle.Mass.radius).stroke(HTStyle.Farbe.linie, lineWidth: HTStyle.Mass.rahmen))
-                .accessibilityLabel(titel)
+    private var gelesen: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if let k = wgKonfig {
+                WertZeile(name: T("wg.import.server"), wert: k.serverName ?? "–")
+                // 320 breit: ohne diese Zeile, damit Name, Hinweis und Knopf ohne Rollen zu sehen sind.
+                if !platz.schmal { WertZeile(name: T("wg.import.address"), wert: k.schnittstelle.adressen.joined(separator: ", ")) }
+                WertZeile(name: T("wg.import.route"), wert: T(k.allesUeberZuhause ? "wg.import.route.all" : "wg.import.route.home"))
+            }
+            Text(T("setup.wg.name").fest)
+                .ht(.zusatz, HTStyle.Farbe.leise)
+                .padding(.top, platz.klein ? 12 : 20)
+                .accessibilityHidden(true)
+            namensFeld($wgName, .wgName, beispiel: T("wg.name.default"))
+            if bearbeiten == nil { iosHinweis.padding(.top, platz.klein ? 0 : 4) }
+        }
+        .padding(.top, 10)
+    }
+
+    private func wgDatei(_ ergebnis: Result<URL, Error>) {
+        switch ergebnis {
+        case .success(let url):
+            let zugriff = url.startAccessingSecurityScopedResource()
+            defer { if zugriff { url.stopAccessingSecurityScopedResource() } }
+            if let text = try? String(contentsOf: url, encoding: .utf8) { wgPruefen(text) } else { wgFehler = T("wg.error.empty") }
+        case .failure:
+            wgFehler = T("wg.error.empty")
         }
     }
+
+    private func wgPruefen(_ text: String) {
+        switch WireGuardKonfig.lesen(text) {
+        case .success(let k):
+            wgKonfig = k
+            wgFehler = nil
+            if wgName.isEmpty { wgName = bearbeiten?.name ?? T("wg.name.default") }
+            wechseln(.gelesen)
+        case .failure(let f):
+            wgFehler = T(f.rawValue)
+        }
+    }
+
+    // MARK: Fehler
 
     @ViewBuilder
     private func fehlerText(fuer arten: [EingabeFehler]) -> some View {
-        if fehlerAnzeigen, let f = eingabe.fehler().first(where: { arten.contains($0) }) {
-            Text(T(f.rawValue))
-                .font(HTStyle.Schrift.klein)
-                .foregroundStyle(HTStyle.Farbe.schlecht)
-        }
+        if fehlerAnzeigen, let f = eingabe.fehler().first(where: { arten.contains($0) }) { fehlerZeile(T(f.rawValue)) }
+    }
+
+    private func fehlerZeile(_ text: String) -> some View {
+        Text(text.fest)
+            .ht(.zusatz, HTStyle.Farbe.schlecht)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.vertical, 6)
     }
 
     /// Fehler, die den aktuellen Schritt betreffen.
     private var fehlerImSchritt: [EingabeFehler] {
         let alle = eingabe.fehler()
-        switch schritt {
-        case .anleitung: return []
+        switch seite {
+        case .frage, .anleitung, .einlesen, .gelesen: return []
         case .adresse: return alle.filter { $0 == .adresseFehlt || $0 == .adresseUngueltig }
         case .zugang: return alle.filter { $0 == .kontoFehlt || $0 == .kennwortFehlt || $0 == .geheimnisFehlt }
         case .name: return alle
         }
     }
 
-    @ViewBuilder
-    private var knoepfe: some View {
-        if schritt == .anleitung {
-            VStack(spacing: 4) {
-                Button(T("setup.enter")) { weiter() }
-                    .buttonStyle(HTHauptKnopf())
-                Button(T(istFritz ? "setup.switch.ikev2" : "setup.switch.fritz")) {
-                    eingabe.art = istFritz ? .ikev2 : .fritzIPSec
-                }
-                .font(HTStyle.Schrift.zeileMittel)
-                .foregroundStyle(HTStyle.Farbe.text)
-                .frame(minHeight: HTStyle.Mass.minZiel)
-            }
-        } else {
-            VStack(spacing: 2) {
-                Button(schritt == .name ? T(bearbeiten == nil ? "setup.finish" : "homes.edit.save") : T("common.next")) { weiter() }
-                    .buttonStyle(HTHauptKnopf(aktiv: !speichert))
-                    .disabled(speichert)
-                if bearbeiten == nil || schritt != .adresse {
-                    Button(T("common.back")) {
-                        fehlerAnzeigen = false
-                        if let s = Schritt(rawValue: schritt.rawValue - 1) { schritt = s }
+    // MARK: Knöpfe
+
+    /// Mit offener Tastatur bleibt nur der Hauptknopf, direkt darüber: So ist das Feld auch auf dem kleinen iPhone zu sehen.
+    private var tippt: Bool { feld != nil }
+
+    @ViewBuilder private var fuss: some View {
+        if seite != .frage {
+            VStack(spacing: 0) {
+                switch seite {
+                case .einlesen:
+                    Button(T("wg.import.scan")) { sucherOffen = true }
+                        .buttonStyle(HTHauptKnopf(aktiv: kannScannen))
+                        .disabled(!kannScannen)
+                    Button(T("wg.import.file")) { dateiOffen = true }
+                        .buttonStyle(HTTextKnopf())
+                case .gelesen:
+                    Button(T(bearbeiten == nil ? "setup.finish" : "homes.edit.save"), action: wgSichern)
+                        .buttonStyle(HTHauptKnopf(aktiv: !speichert))
+                        .disabled(speichert || wgKonfig == nil)
+                    if !tippt {
+                        Button(T("wg.import.again")) { wechseln(.einlesen) }
+                            .buttonStyle(HTTextKnopf())
                     }
-                    .font(HTStyle.Schrift.zeileMittel)
-                    .foregroundStyle(HTStyle.Farbe.leise)
-                    .frame(minHeight: HTStyle.Mass.minZiel)
+                case .anleitung:
+                    Button(T("setup.enter"), action: weiter)
+                        .buttonStyle(HTHauptKnopf())
+                case .frage, .adresse, .zugang, .name:
+                    Button(seite == .name ? T(bearbeiten == nil ? "setup.finish" : "homes.edit.save") : T("common.next"), action: weiter)
+                        .buttonStyle(HTHauptKnopf(aktiv: !speichert))
+                        .disabled(speichert)
                 }
+            }
+            .padding(.horizontal, HTStyle.Mass.rand)
+            .padding(.top, tippt ? 6 : 0)
+            // Der Balken von iOS zählt schon 34: zusammen 42 über dem Rand, auf dem kleinen iPhone 14.
+            .padding(.bottom, tippt ? 10 : (platz.klein ? 14 : 8))
+        }
+    }
+
+    private var kannScannen: Bool { WireGuardQRSucher.moeglich || UserDefaults.standard.bool(forKey: "seedDemo") }
+
+    private func wgSichern() {
+        guard let konfig = wgKonfig else { return }
+        let name = wgName
+        Task {
+            if let home = bearbeiten {
+                await aenderungSichern { try daten.aendernWireGuard(home.id, name: name, konfig: konfig) }
+            } else {
+                await wireGuardFertig(konfig, name: name)
             }
         }
     }
 
     private func weiter() {
+        if seite == .zugang { gruppeAufraeumen() }
         guard fehlerImSchritt.isEmpty else {
             fehlerAnzeigen = true
             return
         }
         fehlerAnzeigen = false
-        if let s = Schritt(rawValue: schritt.rawValue + 1) {
-            if s == .name, bearbeiten == nil, eingabe.name.isEmpty { eingabe.name = Self.namensVorschlag(eingabe.art) }
-            schritt = s
-        } else {
-            Task { await fertig() }
+        switch seite {
+        case .anleitung: wechseln(.adresse)
+        case .adresse: wechseln(.zugang)
+        case .zugang:
+            if bearbeiten == nil, eingabe.name.isEmpty { eingabe.name = Self.namensVorschlag(eingabe.art) }
+            wechseln(.name)
+        case .name: Task { await fertig() }
+        case .frage, .einlesen, .gelesen: break
         }
     }
 
-    // MARK: Bearbeiten
+    /// Die Röhre erreicht das Haus, dann schließt das Blatt.
+    private func fertigGebaut() async {
+        withAnimation(wenigBewegung ? nil : .easeInOut(duration: 0.4)) { gebaut = true }
+        if !wenigBewegung { try? await Task.sleep(nanoseconds: 500_000_000) }
+        schliessen()
+    }
+
+    // MARK: Vorbelegen
 
     private func vorbelegen() {
-        // Nur für Belegbilder: `-seedDemo YES -demoSchritt 1…3` zeigt die Dateneingabe.
         let d = UserDefaults.standard
-        if d.bool(forKey: "seedDemo"), bearbeiten == nil, let s = Schritt(rawValue: d.integer(forKey: "demoSchritt")), s != .anleitung {
-            eingabe = EinrichtungsEingabe(name: s == .name ? T("demo.home1") : "", art: .fritzIPSec, serverAdresse: "abc123xyz.myfritz.net", konto: "anna",
-                                          kennwort: "beispiel", gruppe: "anna", geheimnis: "beispiel")
-            schritt = s
+        if d.bool(forKey: "seedDemo"), bearbeiten == nil {
+            demoSeite(d.string(forKey: "demoSchritt") ?? "")
             return
         }
-        guard let home = bearbeiten, home.art != .wireGuard, schritt == .anleitung else { return }
-        eingabe = daten.eingabe(fuer: home)
-        mehrAngaben = Self.zeigtMehr(eingabe)
-        schritt = .adresse
+        guard let home = bearbeiten, seite == .frage else { return }
+        if home.art == .wireGuard {
+            wgKonfig = daten.wireGuardKonfig(home)
+            wgName = home.name
+            seite = .gelesen
+        } else {
+            eingabe = daten.eingabe(fuer: home)
+            gruppeEigen = Self.zeigtMehr(eingabe)
+            // Folgt sie dem Konto, bleibt sie leer: Ein geändertes Konto nimmt sie sonst nicht mit.
+            if istFritz, !gruppeEigen { eingabe.gruppe = "" }
+            seite = .adresse
+        }
     }
 
-    private func wireGuardBearbeiten(_ home: HomeTunnel) -> some View {
-        WireGuardImportAnsicht(fertig: { konfig, name in
-            Task { await aenderungSichern { try daten.aendernWireGuard(home.id, name: name, konfig: konfig) } }
-        }, speichert: speichert, vorhanden: daten.wireGuardKonfig(home), vorhandenerName: home.name)
-        .padding(.horizontal, -HTStyle.Mass.rand)
+    /// Nur für Belegbilder: `-seedDemo YES -demoSchritt anleitung | 1 | 2 | 3 | server | wg | gelesen` und `-demoTastatur YES`.
+    private func demoSeite(_ schritt: String) {
+        let name = T("demo.home1")
+        if ["1", "2", "3"].contains(schritt) {
+            eingabe = EinrichtungsEingabe(name: schritt == "3" ? name : "", art: .fritzIPSec, serverAdresse: "abc123xyz.myfritz.net", konto: "anna",
+                                          kennwort: "beispiel", gruppe: "", geheimnis: "beispiel")
+        }
+        switch schritt {
+        case "anleitung": seite = .anleitung
+        case "1": seite = .adresse
+        case "2": seite = .zugang
+        case "3": seite = .name
+        case "server":
+            eingabe.art = .ikev2
+            seite = .anleitung
+        case "wg": seite = .einlesen
+        case "gelesen":
+            let key = Data(repeating: 7, count: 32).base64EncodedString()
+            let text = "[Interface]\nPrivateKey = \(key)\nAddress = 192.168.178.201/24\n[Peer]\nPublicKey = \(key)\nAllowedIPs = 0.0.0.0/0, ::/0\nEndpoint = k7m2x9q4w1.myfritz.net:51820\n"
+            wgKonfig = try? WireGuardKonfig.lesen(text).get()
+            wgName = name
+            seite = .gelesen
+        default: break
+        }
+        guard UserDefaults.standard.bool(forKey: "demoTastatur") else { return }
+        Task {
+            try? await Task.sleep(nanoseconds: 900_000_000)
+            feld = schritt == "gelesen" ? .wgName : (schritt == "2" ? .gruppe : (schritt == "1" ? .adresse : .name))
+        }
     }
 
-    private func loeschKnopf(_ home: HomeTunnel) -> some View {
-        Button(T("homes.delete.confirm")) { loeschenFragen = true }
-            .font(HTStyle.Schrift.zeileMittel)
-            .foregroundStyle(HTStyle.Farbe.schlecht)
-            .frame(minHeight: HTStyle.Mass.minZiel, alignment: .leading)
-            .accessibilityLabel(Text(T("homes.delete.a11y", home.name)))
-    }
+    // MARK: Sichern
 
     /// Ändern und, wenn iOS dieses Zuhause schon kennt, die VPN-Einstellungen gleich mit erneuern.
     private func aenderungSichern(_ aendern: () throws -> HomeTunnel?) async {
@@ -546,7 +640,7 @@ struct EinrichtenAnsicht: View {
             // iOS fragt jetzt „VPN-Konfiguration hinzufügen?“. Lehnt der Nutzer ab, bleibt das Zuhause gespeichert;
             // „Nach Hause tunneln“ fragt beim nächsten Mal erneut.
             _ = await tunnel.uebernehmen(home, autoSchutz: plus.hatPlus ? daten.autoSchutz : nil)
-            schliessen()
+            await fertigGebaut()
         } catch {
             speicherFehler = T("setup.error.keychain")
         }
@@ -554,53 +648,188 @@ struct EinrichtenAnsicht: View {
 
     /// WireGuard: Zuhause aus den geprüften Einstellungen anlegen, dann wie bei IPSec an iOS übergeben (Abfrage „VPN hinzufügen?“).
     private func wireGuardFertig(_ konfig: WireGuardKonfig, name: String) async {
-        guard plus.freischaltung.darfZuhauseAnlegen(vorhanden: daten.zuhause.count) else {
-            zeigeWireGuard = false
-            return
-        }
+        guard plus.freischaltung.darfZuhauseAnlegen(vorhanden: daten.zuhause.count) else { return }
         speichert = true
         defer { speichert = false }
         do {
             let home = try daten.anlegenWireGuard(name: name, konfig: konfig)
-            zeigeWireGuard = false
             _ = await tunnel.uebernehmen(home, autoSchutz: plus.hatPlus ? daten.autoSchutz : nil)
-            schliessen()
+            await fertigGebaut()
         } catch {
-            zeigeWireGuard = false
             speicherFehler = T("setup.error.keychain")
         }
     }
 }
 
-/// Ein ruhiger nummerierter Schritt (Astra 4-a): große leichte Ziffer links, Titel und Satz rechts, optional ein Zusatz darunter.
+/// Ein nummerierter Schritt: große leichte Ziffer links, Satz und Fundort rechts, darüber eine Haarlinie.
 private struct NummerSchritt<Zusatz: View>: View {
     let nummer: Int
     let titel: String
-    let text: String
-    let klein: Bool
+    let text: String?
     @ViewBuilder var zusatz: Zusatz
+    @Environment(\.htPlatz) private var platz
+    @Environment(\.dynamicTypeSize) private var schrift
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 14) {
-            Text(verbatim: "\(nummer)")
-                .font(HTStyle.Schrift.schrittNummer)
-                .foregroundStyle(HTStyle.Farbe.text)
-                .frame(minWidth: 22, alignment: .leading)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(titel)
-                    .font(HTStyle.Schrift.zeilenTitel)
-                    .foregroundStyle(HTStyle.Farbe.text)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
-                Text(text)
-                    .font(HTStyle.Schrift.zeile)
-                    .foregroundStyle(HTStyle.Farbe.leise)
-                    .fixedSize(horizontal: false, vertical: true)
-                zusatz
+        let gross = schrift.isAccessibilitySize
+        VStack(spacing: 0) {
+            Haarlinie()
+            HStack(alignment: .firstTextBaseline, spacing: 0) {
+                Text(verbatim: "\(nummer)")
+                    .ht(.nummer, HTStyle.Farbe.text)
+                    .frame(width: gross ? 40 : 34, alignment: .leading)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(titel.mitFett)
+                        .ht(.satz, HTStyle.Farbe.text)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityAddTraits(.isHeader)
+                    if let text {
+                        Text(text.fest)
+                            .ht(.zusatz, HTStyle.Farbe.leise)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    zusatz
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.vertical, platz.schmal ? 7 : (platz.klein || gross ? 9 : 13))
         }
-        .padding(.vertical, klein ? 6 : 9)
+    }
+}
+
+/// Einzelnes Eingabefeld: groß, nur mit einer kräftigen Linie darunter.
+private struct EinzelFeld<Inhalt: View>: View {
+    let aktiv: Bool
+    @ViewBuilder let inhalt: Inhalt
+    @Environment(\.htPlatz) private var platz
+
+    var body: some View {
+        VStack(spacing: 0) {
+            inhalt
+                .ht(.eingabe, HTStyle.Farbe.text)
+                .frame(minHeight: platz.klein ? 42 : 50)
+            Rectangle()
+                .fill(aktiv ? HTStyle.Farbe.text : HTStyle.Farbe.linie)
+                .frame(height: 2)
+        }
+        .padding(.bottom, platz.klein ? 8 : 12)
+    }
+}
+
+/// Eingabe als Zeile: links das Wort, rechts der Wert; die aktive Zeile hat eine kräftige Linie.
+private struct EingabeZeile<Inhalt: View>: View {
+    let name: String
+    let aktiv: Bool
+    var zusatz: String?
+    @ViewBuilder let inhalt: Inhalt
+    @Environment(\.htPlatz) private var platz
+    @Environment(\.dynamicTypeSize) private var schrift
+
+    var body: some View {
+        VStack(spacing: 0) {
+            if schrift.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 0) {
+                    wort
+                    inhalt.ht(.zeile, HTStyle.Farbe.text)
+                    rechts
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.vertical, 8)
+            } else {
+                ZeilenRaster {
+                    wort
+                    HStack(alignment: .firstTextBaseline, spacing: 12) {
+                        inhalt.ht(.zeile, HTStyle.Farbe.text)
+                        rechts
+                    }
+                }
+                .padding(.vertical, platz.klein ? 6 : 8)
+                .frame(minHeight: platz.klein ? 48 : 54)
+            }
+            Rectangle()
+                .fill(aktiv ? HTStyle.Farbe.text : HTStyle.Farbe.linie)
+                .frame(height: aktiv ? 2 : 1)
+                .frame(height: 2, alignment: .bottom)
+        }
+    }
+
+    private var wort: some View {
+        Text(name.fest)
+            .ht(platz.schmal || schrift.isAccessibilitySize ? .zusatz : .liste, HTStyle.Farbe.leise)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityHidden(true)
+    }
+
+    @ViewBuilder private var rechts: some View {
+        if let zusatz {
+            Text(zusatz)
+                .ht(.zusatz, HTStyle.Farbe.leise)
+                .lineLimit(1)
+                .fixedSize()
+        }
+    }
+}
+
+/// Zwei Spalten einer Eingabe-Zeile: 38 % für das Wort, der Rest für den Wert, beide auf derselben Grundlinie.
+private struct ZeilenRaster: Layout {
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let breite = proposal.width ?? 335
+        return CGSize(width: breite, height: teile(breite, subviews).hoehe)
+    }
+
+    func placeSubviews(in rahmen: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard subviews.count == 2 else { return }
+        let t = teile(rahmen.width, subviews)
+        subviews[0].place(at: CGPoint(x: rahmen.minX, y: rahmen.minY + t.links), anchor: .topLeading, proposal: ProposedViewSize(width: t.breite, height: nil))
+        subviews[1].place(at: CGPoint(x: rahmen.minX + t.breite + 12, y: rahmen.minY + t.rechts), anchor: .topLeading,
+                          proposal: ProposedViewSize(width: rahmen.width - t.breite - 12, height: nil))
+    }
+
+    private func teile(_ breite: CGFloat, _ s: Subviews) -> (breite: CGFloat, links: CGFloat, rechts: CGFloat, hoehe: CGFloat) {
+        guard s.count == 2 else { return (0, 0, 0, 0) }
+        let links = (breite * 0.38).rounded()
+        let a = s[0].dimensions(in: ProposedViewSize(width: links, height: nil)), b = s[1].dimensions(in: ProposedViewSize(width: breite - links - 12, height: nil))
+        // Bei zwei Zeilen links bleibt die erste auf der Linie des Werts.
+        let linie = max(a[.firstTextBaseline], b[.firstTextBaseline])
+        let versatzA = linie - a[.firstTextBaseline], versatzB = linie - b[.firstTextBaseline]
+        return (links, versatzA, versatzB, max(versatzA + a.height, versatzB + b.height))
+    }
+}
+
+/// Ein gelesener Wert: Der Wert bricht nie mitten in der Zahl, stattdessen bricht das Wort links um.
+private struct WertZeile: View {
+    let name: String
+    let wert: String
+    @Environment(\.htPlatz) private var platz
+    @Environment(\.dynamicTypeSize) private var schrift
+
+    var body: some View {
+        VStack(spacing: 0) {
+            if schrift.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(name.fest).ht(.zusatz, HTStyle.Farbe.leise)
+                    Text(wert).ht(.zeile, HTStyle.Farbe.text)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.vertical, 8)
+            } else {
+                HStack(alignment: .firstTextBaseline, spacing: platz.schmal ? 6 : 12) {
+                    Text(name.fest)
+                        .ht(platz.schmal ? .kopf : .liste, HTStyle.Farbe.leise)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Text(wert)
+                        .ht(platz.schmal ? .textknopf : .zeile, HTStyle.Farbe.text)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .layoutPriority(1)
+                }
+                .padding(.vertical, platz.klein ? 6 : 8)
+                .frame(minHeight: platz.schmal ? 43 : (platz.klein ? 49 : 55))
+            }
+            Haarlinie()
+        }
+        .accessibilityElement(children: .combine)
     }
 }

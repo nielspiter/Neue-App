@@ -5,6 +5,8 @@ import Foundation
 enum Schutzlage: String, CaseIterable {
     /// Notbremse: Internet angehalten, bis der Tunnel steht.
     case angehalten
+    /// Für die Anmeldeseite ist die Notbremse gerade ausgesetzt: Es gibt keinen Tunnel und nichts hält das Internet an.
+    case ausgesetzt
     /// Tunnel hängt und nimmt nachweislich allen Verkehr auf: Es lädt nichts.
     case still
     /// Tunnel hängt; ob alles hindurch müsste, ist nicht belegt.
@@ -24,7 +26,7 @@ enum Schutzlage: String, CaseIterable {
     /// Kürzer für sehr große Schrift.
     var kurzKey: String {
         switch self {
-        case .offen, .schwach: return "schutz.kurz.ungeschuetzt"
+        case .offen, .schwach, .ausgesetzt: return "schutz.kurz.ungeschuetzt"
         case .angehalten: return "schutz.kurz.angehalten"
         case .kennwort, .mobilfunk, .kabel, .vertraut, .ohne: return "schutz.ohne"
         case .still, .unterbrochen, .direkt, .keinNetz: return key
@@ -34,15 +36,16 @@ enum Schutzlage: String, CaseIterable {
     /// Rot, wo Daten ungeschützt hinausgehen oder hinausgehen könnten.
     var istRot: Bool {
         switch self {
-        case .offen, .schwach, .unterbrochen: return true
+        case .offen, .schwach, .unterbrochen, .ausgesetzt: return true
         case .angehalten, .still, .direkt, .kennwort, .vertraut, .mobilfunk, .kabel, .ohne, .keinNetz: return false
         }
     }
 
     /// `haelt`: Die Notbremse ist bei iOS an und iOS baut gerade einen Tunnel auf oder will es gleich. `belegt`: Der Tunnel nimmt
-    /// nachweislich alles auf. nil: Titel und Bild sagen es schon (Start ohne Störung, Aufbau, verbunden).
+    /// nachweislich alles auf. `ausgesetzt`: Die Notbremse ruht für die Anmeldeseite. nil: Titel und Bild sagen es schon (Start ohne Störung,
+    /// Aufbau, verbunden).
     static func von(_ z: TunnelZustand, unterbrochen: Bool, gescheitert: Bool, haelt: Bool, belegt: Bool, nurHeimnetz: Bool,
-                    netzDa: Bool, befund: WLANBefund?) -> Schutzlage? {
+                    netzDa: Bool, befund: WLANBefund?, ausgesetzt: Bool = false) -> Schutzlage? {
         switch z {
         case .verbunden, .trennt:
             return nil
@@ -54,6 +57,7 @@ enum Schutzlage: String, CaseIterable {
             return belegt ? .still : .unterbrochen
         case .aus, .nichtEingerichtet:
             if gescheitert, !netzDa { return .keinNetz }
+            if ausgesetzt { return .ausgesetzt }
             if haelt { return .angehalten }
             guard gescheitert else { return nil }
             switch befund?.sicherheit {

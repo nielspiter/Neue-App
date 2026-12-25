@@ -211,16 +211,31 @@ final class NachpruefungTests: XCTestCase {
     /// Titel und Grund versprechen nicht mehr, als der Tunnel tut.
     func testGrundPasstZumTunnel() {
         let offen = WLANBefund(name: "Café", sicherheit: .offen, anmeldeseite: .keine, zuhause: .adresseGefunden, vertraut: false)
-        XCTAssertEqual(StartAnsicht.ortZeile(offen), "Café · " + T("start.nopassword"))
+        // H2: „kein Kennwort“ steht jetzt als Ergebnis in der Zeile „WLAN-Prüfung“, nicht mehr im Satz.
+        XCTAssertEqual(StartAnsicht.ortZeile(offen), "Café")
+        XCTAssertEqual(StartAnsicht.pruefWert(offen, verbunden: false, nurHeimnetz: false).key, "check.val.open")
         XCTAssertNil(StartAnsicht.grundKey(offen, nurHeimnetz: false), "steht schon in Titel und Ort")
         XCTAssertEqual(StartAnsicht.grundKey(offen, nurHeimnetz: true), "start.why.homeonly")
         XCTAssertNil(StartAnsicht.grundKey(nil, nurHeimnetz: false))
     }
 
-    /// Alle Schriften bis 40 pt sind Textstile und wachsen mit der Systemeinstellung.
+    /// Jede Schrift wächst mit der Systemeinstellung bis zu ihrer Größe für die größte Schrift, auf jedem Gerät.
     func testSchriftenWachsenMit() {
-        for groesse in [13, 14, 15, 16, 17, 19, 20, 24, 28, 34] as [CGFloat] { XCTAssertNotNil(HTStyle.Schrift.systemStil(groesse), "\(groesse)") }
-        XCTAssertNil(HTStyle.Schrift.systemStil(56))
+        let alle: [HTRolle] = [.titel, .ziel, .nummer, .satz, .zustand, .verbunden, .zeile, .zeileStark, .frage, .tag, .zusatz, .kosten, .wort, .begriff,
+                               .liste, .listeStark, .plus, .knopf, .textknopf, .antwort, .marke, .kopf, .abschnitt, .aussage, .wahl, .eingabe, .name, .stunde]
+        for rolle in alle {
+            for platz in [HTPlatz(), HTPlatz(klein: true), HTPlatz(klein: true, schmal: true)] {
+                let normal = rolle.schrift(platz, gross: false, faktor: 1), groesser = rolle.schrift(platz, gross: false, faktor: 1.1)
+                XCTAssertGreaterThanOrEqual(normal.punkt, 13, "\(rolle)")
+                if rolle != .ziel || platz.klein { XCTAssertGreaterThan(groesser.punkt, normal.punkt, "\(rolle)") }
+                XCTAssertGreaterThanOrEqual(rolle.schrift(platz, gross: true, faktor: 3).punkt, normal.punkt, "\(rolle)")
+                // Zeilenhöhe wie im Entwurf: Schrift und Zusatz ergeben sie genau.
+                XCTAssertEqual(UIFont.systemFont(ofSize: normal.punkt).lineHeight + normal.zusatz, normal.hoehe, accuracy: 0.01)
+            }
+        }
+        XCTAssertEqual(HTRolle.satz.schrift(HTPlatz(), gross: false, faktor: 1).punkt, 17)
+        XCTAssertEqual(HTRolle.satz.schrift(HTPlatz(), gross: true, faktor: 3).punkt, 28)
+        XCTAssertEqual(HTRolle.titel.schrift(HTPlatz(klein: true), gross: true, faktor: 3).punkt, 34)
     }
 
     func testZeichenOhneFarbeLesbar() {
@@ -294,7 +309,9 @@ final class Lauf3Tests: XCTestCase {
     }
 
     func testOrtZeile() {
-        XCTAssertEqual(StartAnsicht.ortZeile(befund(.offen, name: nil)), T("route.network") + " · " + T("start.nopassword"))
+        // H2: Ohne Namen bleibt der Satz ohne Ort, und ein sehr langer Name steht nur unter der Röhre.
+        XCTAssertNil(StartAnsicht.ortZeile(befund(.offen, name: nil)))
+        XCTAssertNil(StartAnsicht.ortZeile(befund(.offen, name: String(repeating: "a", count: 23))))
         XCTAssertEqual(StartAnsicht.ortZeile(befund(.wpaPersonal)), "Café")
         XCTAssertNil(StartAnsicht.ortZeile(befund(.keinWLAN, name: nil)))
         XCTAssertNil(StartAnsicht.ortZeile(nil))

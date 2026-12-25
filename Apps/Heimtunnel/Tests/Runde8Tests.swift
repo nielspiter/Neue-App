@@ -110,7 +110,7 @@ final class AnmeldeAusnahmeTests: XCTestCase {
         // Zurück in der App, die Seite wartet noch: derselbe Satz, obwohl die Notbremse bei iOS gerade aus ist.
         let laeuft = AnmeldeAusnahme(wlan: "Hotel", jetzt: null, notbremse: true)
         XCTAssertEqual(weg(true, false, laeuft: laeuft).satzKey, "start.portal.back.brake")
-        for key in ["start.portal.back", "start.portal.back.brake", "start.portal.back.all", "start.portal.back.all.brake", "start.fail.brake", "start.portal.text",
+        for key in ["start.portal.back", "start.portal.back.brake", "start.portal.back.all", "start.portal.back.all.brake", "start.brake.hotel", "start.portal.brake", "start.portal.text",
                     "portal.remind.title", "portal.remind.text", "portal.notif.body", "portal.notif.body.brake", "profile.killswitch.rests"] {
             XCTAssertNotEqual(T(key), key)
             if key.hasPrefix("start.") { XCTAssertLessThanOrEqual(T(key).count, StartAnsicht.zweiZeilen, key) }
@@ -245,7 +245,7 @@ final class AnmeldeAusnahmeTests: XCTestCase {
         let voll = TunnelController.bescheidText(nurHeimnetz: false), heim = TunnelController.bescheidText(nurHeimnetz: true)
         XCTAssertNotEqual(voll.satz, heim.satz)
         XCTAssertEqual(heim.satz, T("lost.notif.body.homeonly"))
-        for key in ["lost.notif.body.homeonly", "lost.ask.homeonly", "lost.row.homeonly", "profile.auto.nonotice"] { XCTAssertNotEqual(T(key), key) }
+        for key in ["lost.notif.body.homeonly", "lost.ask.title.homeonly", "lost.row.homeonly", "limit.notice"] { XCTAssertNotEqual(T(key), key) }
     }
 }
 
@@ -295,7 +295,9 @@ final class NetzMessungTests: XCTestCase {
         XCTAssertEqual(lage.schutz, .mobilfunk)
         XCTAssertFalse(lage.hotel)
         XCTAssertEqual(lage.schutz.map { T($0.key) }, T("schutz.mobilfunk"))
-        XCTAssertEqual(lage.autoHinweisKey, "start.auto.wifi", "nicht „versucht es weiter“")
+        // H2: ein Satz statt zwei, er steht jetzt oben.
+        XCTAssertEqual(lage.satzKey, "start.auto.wifi", "nicht „versucht es weiter“")
+        XCTAssertEqual(lage.kopfKey, "route.phone.autowifi")
         XCTAssertFalse(lage.alleKeys.contains("schutz.angehalten"))
     }
 
@@ -394,7 +396,9 @@ final class MitternachtTests: XCTestCase {
         let soll: [Double] = [0, 5.0 / 23, 11.0 / 23, 17.0 / 23, 1]
         for (zahl, uhr) in zip(soll, Tagesstrahl.uhrzeiten(g, kalender: wien)) { XCTAssertEqual(uhr.stelle, zahl, accuracy: 0.0001, "\(uhr.stunde) Uhr") }
         XCTAssertEqual(treffer(g, 25, breite: 230), g.eintraege.first?.id)
-        XCTAssertNil(treffer(g, 50, breite: 230))
+        // H2: Ein Tipp trifft bis 22 pt daneben (vorher 16).
+        XCTAssertEqual(treffer(g, 50, breite: 230), g.eintraege.first?.id)
+        XCTAssertNil(treffer(g, 55, breite: 230))
         // Ein Stück am Abend: Zeichnung und Tipp liegen an derselben Stelle.
         let abend = TagebuchEintrag(beginn: try zeit(3, 29, 18), wlanName: "Café", dauer: 3_600, geschuetzt: true)
         let g2 = try XCTUnwrap(Tagebuch(eintraege: [abend]).nachTagen(kalender: wien).first)
@@ -487,7 +491,14 @@ final class KombinationenTests: XCTestCase {
         case "schutz.still": return f.stand == .unterbrochen && f.belegt && !f.angehalten
         case "schutz.unterbrochen": return f.stand == .unterbrochen && !f.belegt && f.weg == .ipsec
         case "schutz.direkt": return f.weg == .nurHeim && f.stand == .unterbrochen && f.ort != .keines
-        case "schutz.offen": return f.ist(.offen, .portal, .ohneInternet) && f.stand == .gescheitert && !f.angehalten
+        // H2: Vor der Anmeldeseite steht die Schutz-Zeile auch ohne Fehlversuch da.
+        case "schutz.offen": return f.ist(.offen, .portal, .ohneInternet) && (f.stand == .gescheitert || (f.ort == .portal && f.ohneVersuch)) && !f.angehalten
+        case "schutz.ausgesetzt": return f.ruht && f.bremse && f.weg != .nurHeim && f.ohneVersuch
+        case "start.brake.title": return f.angehalten
+        case "start.brake.wait": return f.angehalten && (f.stand == .aus || f.stand == .unterbrochen)
+        case "start.brake.hotel", "start.brake.cost": return f.angehalten && f.imWLAN && f.stand == .gescheitert
+        case "start.fail.noanswer.retry": return f.iOSVerbindet && f.stand == .gescheitert
+        case "start.portal.brake": return f.ort == .portal && f.ruht && f.bremse && f.weg != .nurHeim
         case "schutz.kennwort": return f.ort == .kennwort && f.stand == .gescheitert && !f.angehalten
         case "schutz.vertraut": return f.ort == .vertraut && f.stand == .gescheitert
         case "schutz.mobilfunk": return f.ort == .mobilfunk && f.stand == .gescheitert && !f.angehalten
@@ -517,7 +528,6 @@ final class KombinationenTests: XCTestCase {
         case "start.fail.noanswer": return f.stand == .gescheitert
         case "start.fail.noanswer.wg": return f.stand == .gescheitert && f.weg != .ipsec
         case "start.fail.noanswer.why": return f.stand == .gescheitert && f.weg == .ipsec
-        case "start.fail.brake": return f.angehalten && f.imWLAN && f.stand == .gescheitert
         case "check.portal.first": return f.ort == .portal && f.ohneVersuch
         case "start.portal.free": return f.ort == .portal && !f.regeln
         case "start.portal.text": return f.ort == .portal && f.regeln && f.weg != .ipsec && !f.bremseAn && !f.ruht
@@ -565,50 +575,65 @@ final class KombinationenTests: XCTestCase {
                 if wahr(key, f) != true { XCTFail("\(key) stimmt nicht: \(f)") }
             }
             // Umgekehrt: Hält die Notbremse das Internet an, steht es auch da, und jede Störung nennt den Schutz.
-            if f.angehalten { XCTAssertEqual(l.schutz, .angehalten, "\(f)") }
+            if f.angehalten {
+                XCTAssertEqual(l.schutz, .angehalten, "\(f)")
+                XCTAssertTrue(l.alleKeys.contains("start.brake.title") || l.alleKeys.contains("schutz.angehalten"), "\(f)")
+            }
+            // Das Bild behauptet nichts anderes als die Sätze: Deckel nur, wo angehalten ist, Grün nur mit Tunnel.
+            XCTAssertEqual(l.art.istGruen, f.stand == .verbunden, "\(f)")
+            if l.art.hatDeckel { XCTAssertTrue(f.angehalten, "\(f)") }
+            // „Auto-Schutz an“ steht nie neben einem Satz, der ihn ruhen lässt.
+            if l.kopfKey == "route.phone.autoon" { XCTAssertFalse((l.satzKey ?? "").hasPrefix("start.portal.back"), "\(f)") }
             if f.stand == .gescheitert || f.stand == .unterbrochen { XCTAssertNotNil(l.schutz, "\(f)") }
             XCTAssertEqual(l.alleKeys.count, Set(l.alleKeys).count, "nichts doppelt: \(f)")
         }
         for key in gesehen { XCTAssertNotEqual(T(key), key, "Text fehlt") }
-        for key in ["schutz.angehalten", "schutz.mobilfunk", "schutz.kabel", "schutz.keinNetz", "start.auto.rests", "start.fail.brake", "start.portal.back.all.brake"] {
+        for key in ["schutz.angehalten", "schutz.mobilfunk", "schutz.kabel", "schutz.keinNetz", "schutz.ausgesetzt", "start.auto.rests", "start.brake.wait", "start.brake.hotel",
+                    "start.brake.cost", "start.portal.brake", "start.portal.back.all.brake"] {
             XCTAssertTrue(gesehen.contains(key), key)
         }
     }
 
     /// Die Tabelle zum Lesen: Lage links, Sätze rechts, von oben nach unten.
     func testTabelle() {
-        let nein = "start.fail.noanswer", wg = "start.fail.noanswer.wg", why = "start.fail.noanswer.why"
+        // H2 (25.12.2026): „Internet angehalten“ steht im Titel statt in einer zweiten Zeile, nach einem Fehlversuch sagt ein Satz alles, und vor der
+        // Anmeldeseite steht die Schutz-Zeile immer.
+        let nein = "start.fail.noanswer", wg = "start.fail.noanswer.wg", nochmal = "start.fail.noanswer.retry"
+        let bremse = "start.brake.title", hotel = ["start.brake.title", "start.brake.hotel", "start.brake.cost"]
         func pruefe(_ fall: Fall, _ soll: [String], zeile: UInt = #line) {
             XCTAssertEqual(lage(fall).alleKeys, soll, "\(fall)", line: zeile)
         }
         // WireGuard, Auto-Schutz an, ohne Notbremse
         pruefe(Fall(ort: .offen), ["start.title.open", "start.auto.soon"])
-        pruefe(Fall(ort: .offen, stand: .gescheitert), [nein, "schutz.offen", wg, "start.auto.retry"])
-        pruefe(Fall(ort: .portal), ["check.portal.first", "start.portal.text"])
+        pruefe(Fall(ort: .offen, stand: .gescheitert), [nein, "schutz.offen", nochmal])
+        pruefe(Fall(auto: .aus, ort: .offen, stand: .gescheitert), [nein, "schutz.offen", wg])
+        pruefe(Fall(ort: .portal), ["check.portal.first", "schutz.offen", "start.portal.text"])
         pruefe(Fall(ort: .vertraut), ["start.title.locked", "start.sentence.trusted"])
         pruefe(Fall(ort: .mobilfunk), ["start.place.cellular", "start.auto.wifi"])
-        pruefe(Fall(ort: .mobilfunk, stand: .gescheitert), [nein, "schutz.mobilfunk", wg, "start.auto.wifi"])
+        pruefe(Fall(ort: .mobilfunk, stand: .gescheitert), [nein, "schutz.mobilfunk", "start.auto.wifi"])
         pruefe(Fall(ort: .mobilfunk, stand: .unterbrochen), ["start.title.lost", "schutz.still", "start.lost.release"])
         pruefe(Fall(ort: .kabel), ["start.place.cable", "start.auto.cable"])
         pruefe(Fall(ort: .keines), ["start.place.none"])
         pruefe(Fall(ort: .keines, stand: .unterbrochen), ["start.title.lost", "schutz.keinNetz", "start.lost.nonet"])
         // mit Notbremse
-        pruefe(Fall(bremse: true, ort: .offen), ["start.title.open", "schutz.angehalten", "start.auto.soon"])
-        pruefe(Fall(bremse: true, ort: .offen, stand: .gescheitert), [nein, "schutz.angehalten", "start.fail.brake", wg])
-        pruefe(Fall(bremse: true, ort: .mobilfunk, stand: .gescheitert), [nein, "schutz.mobilfunk", wg, "start.auto.wifi"])
+        pruefe(Fall(bremse: true, ort: .offen), [bremse, "start.brake.wait"])
+        pruefe(Fall(bremse: true, ort: .offen, stand: .verbindet), ["start.state.connecting", "schutz.angehalten", "start.title.sub.connecting"])
+        pruefe(Fall(bremse: true, ort: .offen, stand: .unterbrochen), [bremse, "start.brake.wait"])
+        pruefe(Fall(bremse: true, ort: .offen, stand: .gescheitert), hotel)
+        pruefe(Fall(bremse: true, ort: .mobilfunk, stand: .gescheitert), [nein, "schutz.mobilfunk", "start.auto.wifi"])
         pruefe(Fall(bremse: true, ort: .mobilfunk, stand: .unterbrochen), ["start.title.lost", "schutz.still", "start.lost.release"])
-        pruefe(Fall(auto: .anAuchMobil, bremse: true, ort: .mobilfunk, stand: .gescheitert), [nein, "schutz.angehalten", wg, "start.auto.retry"])
+        pruefe(Fall(auto: .anAuchMobil, bremse: true, ort: .mobilfunk, stand: .gescheitert), [nein, "schutz.angehalten", nochmal])
         pruefe(Fall(bremse: true, ort: .vertraut, stand: .gescheitert), [nein, "schutz.vertraut", wg])
         pruefe(Fall(bremse: true, ort: .keines, stand: .gescheitert), [nein, "schutz.keinNetz", wg])
         pruefe(Fall(auto: .pausiert, bremse: true, ort: .offen, stand: .gescheitert), [nein, "schutz.offen", wg])
-        pruefe(Fall(bremse: true, ort: .portal, ruht: true), ["check.portal.first", "start.portal.back.brake"])
-        pruefe(Fall(bremse: true, ort: .ohneInternet, ruht: true), ["start.title.open", "start.auto.rests"])
+        pruefe(Fall(bremse: true, ort: .portal, ruht: true), ["check.portal.first", "schutz.ausgesetzt", "start.portal.brake"])
+        pruefe(Fall(bremse: true, ort: .ohneInternet, ruht: true), ["start.title.open", "schutz.ausgesetzt", "start.auto.rests"])
         // iOS-eigenes VPN
-        pruefe(Fall(weg: .ipsec, ort: .portal), ["check.portal.first", "start.portal.back"])
-        pruefe(Fall(weg: .ipsec, ort: .portal, name: false), ["check.portal.first", "start.portal.back.all"])
-        pruefe(Fall(weg: .ipsec, auto: .aus, ort: .portal), ["check.portal.first", "start.portal.free"])
+        pruefe(Fall(weg: .ipsec, ort: .portal), ["check.portal.first", "schutz.offen", "start.portal.back"])
+        pruefe(Fall(weg: .ipsec, ort: .portal, name: false), ["check.portal.first", "schutz.offen", "start.portal.back.all"])
+        pruefe(Fall(weg: .ipsec, auto: .aus, ort: .portal), ["check.portal.first", "schutz.offen", "start.portal.free"])
         pruefe(Fall(weg: .ipsec, ort: .offen, stand: .unterbrochen), ["start.title.lost", "schutz.unterbrochen", "start.lost.ios"])
-        pruefe(Fall(weg: .ipsec, bremse: true, ort: .mobilfunk, stand: .gescheitert), [nein, "schutz.mobilfunk", why, "start.auto.wifi"])
+        pruefe(Fall(weg: .ipsec, bremse: true, ort: .mobilfunk, stand: .gescheitert), [nein, "schutz.mobilfunk", "start.auto.wifi"])
         pruefe(Fall(weg: .ipsec, ort: .offen, stand: .verbunden), ["start.title.on", "start.sentence.tunnel"])
         pruefe(Fall(weg: .ipsec, bremse: true, ort: .offen, stand: .verbunden), ["start.title.on", "start.sentence.on"])
         // WireGuard, nur ins Heimnetz (Notbremse wirkt dort nicht)

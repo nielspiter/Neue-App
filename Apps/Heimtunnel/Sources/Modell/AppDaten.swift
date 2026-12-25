@@ -207,31 +207,51 @@ final class AppDaten: ObservableObject {
     /// Beispieldaten für Bildschirmfotos (`-seedDemo YES`). Ohne Schlüsselbund-Einträge, verbindet also nicht.
     /// Läuft bei jedem Start im Demo-Modus neu, damit jedes Bildschirmfoto denselben Stand zeigt (auch nach früheren Starts im selben Simulator).
     private func beispielDaten() {
-        let wien = HomeTunnel(name: T("demo.home1"), art: .fritzIPSec, serverAdresse: "k7m2x9q4w1.myfritz.net",
-                              konto: "anna", gruppe: "anna", angelegt: Date(timeIntervalSinceNow: -86_400 * 40))
+        let demo = UserDefaults.standard.string(forKey: "demoZustand"), leer = UserDefaults.standard.bool(forKey: "demoLeer")
+        let lang = UserDefaults.standard.bool(forKey: "demoLang")
+        let wireGuard = demo == "still" || demo == "wireguard"
+        var wien = HomeTunnel(name: lang ? "Ferienwohnung Attersee Südufer" : T("demo.home1"), art: wireGuard ? .wireGuard : .fritzIPSec,
+                              serverAdresse: "k7m2x9q4w1.myfritz.net", konto: "anna", gruppe: "anna", angelegt: Date(timeIntervalSinceNow: -86_400 * 40))
+        if wireGuard { wien.vollerTunnel = true }
         let ferien = HomeTunnel(name: T("demo.home2"), art: .ikev2, serverAdresse: "ferien-attersee.dyndns.org",
                                 konto: "anna", gruppe: "", angelegt: Date(timeIntervalSinceNow: -86_400 * 10))
-        // `-demoLeer YES`: Start, bevor ein Zuhause eingerichtet ist.
-        zuhause = UserDefaults.standard.bool(forKey: "demoLeer") ? [] : [wien, ferien]
+        // `-demoLeer YES`: Start, bevor ein Zuhause eingerichtet ist, und ein leeres Tagebuch.
+        zuhause = leer ? [] : [wien, ferien]
         aktiveID = zuhause.first?.id
-        autoSchutz = AutoSchutzEinstellungen(aktiv: true, vertrauteWLANs: ["FRITZ!Box 7590 AN"], mobilfunkSchuetzen: false)
-        let jetzt = Date()
-        let beispiele: [(Double, String?, Double, Bool, Bool?)] = [
-            (-3_600 * 2, "Café Hawelka", 5_400, true, true),
-            (-3_600 * 5, "Bibliothek Gast", 2_700, true, true),
-            (-86_400, "ÖBB Railjet", 9_000, true, false),
-            (-86_400 * 2, "Hotel Sacher Gast", 600, false, nil),
-            (-86_400 * 3, nil, 1_800, true, true)
+        autoSchutz = AutoSchutzEinstellungen(aktiv: true, vertrauteWLANs: ["FRITZ!Box 7590 AN"], mobilfunkSchuetzen: false, notbremse: demo == "wireguard")
+        let beispiele: [Beispiel] = [
+            Beispiel(tage: 0, stunde: 7, minute: 40, dauer: 45, wlan: "Bibliothek Gast", automatisch: true),
+            Beispiel(tage: 1, stunde: 23, minute: 56, dauer: 150, wlan: "ÖBB Railjet", automatisch: false),
+            Beispiel(tage: 1, stunde: 19, minute: 5, dauer: 90, wlan: "Café Hawelka", automatisch: true),
+            Beispiel(tage: 1, stunde: 14, minute: 10, dauer: 0, wlan: "Hotel Sacher Gast", automatisch: nil),
+            Beispiel(tage: 2, stunde: 9, minute: 30, dauer: 165, wlan: "Bibliothek Gast", automatisch: true),
+            Beispiel(tage: 3, stunde: 16, minute: 0, dauer: 0, wlan: "Flughafen WLAN", automatisch: nil),
+            Beispiel(tage: 5, stunde: 12, minute: 6, dauer: 30, wlan: nil, automatisch: true)
         ]
-        tagebuch = Tagebuch(eintraege: beispiele.map {
-            TagebuchEintrag(beginn: jetzt.addingTimeInterval($0.0), wlanName: $0.1, dauer: $0.2, geschuetzt: $0.3,
-                            zuhauseName: $0.3 ? wien.name : nil, automatisch: $0.4)
+        tagebuch = Tagebuch(eintraege: leer ? [] : beispiele.map { b in
+            TagebuchEintrag(beginn: Self.demoZeit(tage: b.tage, stunde: b.stunde, minute: b.minute), wlanName: b.wlan, dauer: b.dauer * 60,
+                            geschuetzt: b.dauer > 0, zuhauseName: b.dauer > 0 ? wien.name : nil, automatisch: b.automatisch)
         })
-        let demo = UserDefaults.standard.string(forKey: "demoZustand")
-        let zeigtAnmeldeseite = demo == "anmeldeseite" || demo == "ruht"
-        letzterBefund = WLANBefund(name: "Café Hawelka", sicherheit: .offen, anmeldeseite: zeigtAnmeldeseite ? .vermutet : .keine,
-                                   zuhause: .adresseGefunden, vertraut: false)
+        let zeigtAnmeldeseite = demo == "anmeldeseite" || demo == "wartet" || demo == "ausgesetzt"
+        letzterBefund = WLANBefund(name: lang ? "WIFIonICE-Gastzugang_Bibliothek-Nord" : "Café Hawelka", sicherheit: .offen,
+                                   anmeldeseite: zeigtAnmeldeseite ? .vermutet : .keine, zuhause: .adresseGefunden, vertraut: false)
         if demo == "mobilfunk" { letzterBefund = letzterBefund?.imNetz(.mobilfunk) }
-        letztePruefung = jetzt
+        if demo == "keinnetz" { letzterBefund = letzterBefund?.imNetz(.keines) }
+        letztePruefung = Self.demoZeit(tage: 0, stunde: 9, minute: 41)
+    }
+
+    private struct Beispiel {
+        let tage: Int
+        let stunde: Int
+        let minute: Int
+        let dauer: Double
+        let wlan: String?
+        let automatisch: Bool?
+    }
+
+    /// Eine Uhrzeit vor so vielen Tagen; die Belegbilder stehen alle auf 9:41.
+    static func demoZeit(tage: Int, stunde: Int, minute: Int) -> Date {
+        let k = Calendar.current, tag = k.date(byAdding: .day, value: -tage, to: Date()) ?? Date()
+        return k.date(bySettingHour: stunde, minute: minute, second: 0, of: tag) ?? tag
     }
 }

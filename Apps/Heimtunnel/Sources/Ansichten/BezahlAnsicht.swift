@@ -1,166 +1,132 @@
 import SwiftUI
 import StoreKit
 
-/// Ehrliche Bezahlseite nach Abstimmung Runde 2: Astra 7-b. Kopf „Im nächsten Café geht es von selbst.“ mit einem Satz zum
-/// Auto-Schutz, die Röhre als gekennzeichnetes Beispiel, dazu einmal die Gegenüberstellung
-/// „Bleibt gratis | Plus gibt dazu“ aus 7-a. Preis aus StoreKit groß und leicht, „Einmalkauf · kein Abo“, Kaufen-Knopf,
-/// „Gratis bleiben“ und „Kauf wiederherstellen“. „Familienfreigabe“ steht nur da, wenn das Produkt sie wirklich hat.
+/// Ehrliche Bezahlseite: ein Satz zum Auto-Schutz, die Röhre als gekennzeichnetes Beispiel, dazu die Gegenüberstellung „Plus gibt dazu |
+/// Bleibt gratis“. Preis aus StoreKit groß und leicht, „Einmalkauf · kein Abo“, Kaufen-Knopf, „Gratis bleiben“ und „Kauf wiederherstellen“.
+/// „Familienfreigabe“ steht nur da, wenn das Produkt sie wirklich hat.
 struct BezahlAnsicht: View {
     @EnvironmentObject private var plus: PlusStore
     @Environment(\.dismiss) private var schliessen
-
-    @State private var beispielAn = false
+    @Environment(\.htPlatz) private var platz
     @Environment(\.dynamicTypeSize) private var schriftGroesse
-    private var grosseSchrift: Bool { schriftGroesse.isAccessibilitySize }
+    @State private var beispielAn = false
+    private var gross: Bool { schriftGroesse.isAccessibilitySize }
+
+    /// Reihenfolge der Vorteile: der wichtigste zuerst.
+    static let gibt = ["pay.list.plus.1", "pay.list.plus.4", "pay.list.plus.2", "pay.list.plus.3"]
+    static let bleibt = ["pay.list.free.1", "pay.list.free.2", "pay.list.free.3"]
 
     var body: some View {
-        GeometryReader { platz in
-            // Kleines iPhone (Blatt unter 700 pt): Bild, Titel und Preis kleiner, damit alle Leistungen ohne Rollen zu lesen sind.
-            seite(klein: platz.size.height < 700 && !grosseSchrift, breite: platz.size.width)
+        HTSeite {
+            inhalt
+        } fuss: {
+            fuss
         }
         .task { if plus.produkt == nil { await plus.laden() } }
     }
 
-    private func seite(klein: Bool, breite: CGFloat) -> some View {
-        ScrollView {
-            inhalt(klein: klein, breite: breite)
-                .padding(.bottom, klein ? 4 : HTStyle.Mass.abstand)
-        }
-        .background(HTStyle.Farbe.grund)
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            VStack(alignment: .leading, spacing: klein ? 6 : 10) {
-                if !grosseSchrift && !plus.hatPlus { preisZeile(klein: klein) }
-                knoepfe
-            }
-            .padding(.horizontal, HTStyle.Mass.randFeld)
-            .padding(.top, HTStyle.Mass.eng)
-            .padding(.bottom, klein ? 2 : HTStyle.Mass.eng)
-            .htKnopfBereich()
-        }
-    }
-
-    private func inhalt(klein: Bool, breite: CGFloat) -> some View {
+    private var inhalt: some View {
         VStack(alignment: .leading, spacing: 0) {
-            kopf(klein: klein)
-                .padding(.horizontal, HTStyle.Mass.rand)
-                .padding(.top, HTStyle.Mass.abstand + 8)
-            // Sehr große Schrift: Preis und Umfang vor dem Bild, deshalb ohne Röhre.
-            if !grosseSchrift { beispielStrecke(klein: klein).padding(.top, klein ? HTStyle.Mass.eng : 0) }
-            leistungen(klein: klein, breite: breite)
-                .padding(.horizontal, HTStyle.Mass.rand)
-                .padding(.top, klein ? 20 : 16)
-                // Die Leistungen stehen bei sehr großer Schrift gleich unter dem Preis; die Erklärung folgt.
-                .dynamicTypeSize(...DynamicTypeSize.accessibility3)
-            if grosseSchrift {
-                erklaerung(klein: false)
-                    .padding(.horizontal, HTStyle.Mass.rand)
-                    .padding(.top, 24)
-            }
-            if let key = plus.hinweisKey {
-                Text(T(key))
-                    .font(HTStyle.Schrift.klein)
-                    .foregroundStyle(HTStyle.Farbe.text)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, HTStyle.Mass.rand)
-                    .padding(.top, HTStyle.Mass.eng)
-            }
-            if familienfreigabe {
-                Text(T("pay.apple.family"))
-                    .font(HTStyle.Schrift.mini)
-                    .foregroundStyle(HTStyle.Farbe.leise)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, HTStyle.Mass.rand)
-                    .padding(.top, HTStyle.Mass.eng)
-            }
-            // Bei sehr großer Schrift steht der Preis oben unter dem Titel; fest bleibt nur der Knopf mit dem Preis darauf.
-            if grosseSchrift {
-                nebenKnoepfe
-                    .padding(.horizontal, HTStyle.Mass.rand)
-                    .padding(.top, HTStyle.Mass.eng)
-            }
-        }
-    }
-
-    /// Zwei Spalten; bei sehr großer Schrift untereinander. Links stehen die längeren Wörter, darum ist die Spalte etwas breiter.
-    @ViewBuilder
-    private func leistungen(klein: Bool, breite: CGFloat) -> some View {
-        let gibt = ["pay.list.plus.1", "pay.list.plus.2", "pay.list.plus.3", "pay.list.plus.4"]
-        let bleibt = ["pay.list.free.1", "pay.list.free.2", "pay.list.free.3"]
-        if grosseSchrift {
-            VStack(alignment: .leading, spacing: 24) {
-                spalte(T("pay.col.plus"), gibt, plus: true)
-                spalte(T("pay.col.free"), bleibt, plus: false)
-            }
-        } else {
-            let luecke: CGFloat = 14, platz = max(0, breite - 2 * HTStyle.Mass.rand - luecke)
-            HStack(alignment: .top, spacing: luecke) {
-                spalte(T("pay.col.plus"), gibt, plus: true, klein: klein).frame(width: platz * 0.55)
-                spalte(T("pay.col.free"), bleibt, plus: false, klein: klein).frame(width: platz * 0.45)
-            }
-        }
-    }
-
-    // MARK: Kopf
-
-    private func kopf(klein: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
             Text(T("profile.plus"))
-                .font(HTStyle.Schrift.abschnitt)
-                .foregroundStyle(HTStyle.Farbe.leise)
-                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-            Text(T("pay.cafe.title"))
-                .font(klein ? HTStyle.Schrift.ortMittel : HTStyle.Schrift.ortGross)
-                .foregroundStyle(HTStyle.Farbe.text)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
-                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-            if grosseSchrift && !plus.hatPlus { preisZeile(klein: false) }
-            if !grosseSchrift { erklaerung(klein: klein) }
+                .ht(.plus, HTStyle.Farbe.text)
+                .padding(.bottom, platz.schmal ? 4 : 6)
+            HTTitel(T("pay.cafe.title"))
+            if gross {
+                if !plus.hatPlus { preisGross }
+                if !platz.klein { beispiel(.klein, namen: false).padding(.top, 14) }
+            } else {
+                Text(T("pay.auto.lead.short").fest)
+                    .ht(platz.schmal ? .kosten : .satz, HTStyle.Farbe.leise)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, platz.schmal ? 4 : 8)
+                beispiel(roehre, namen: !platz.schmal)
+                    .padding(.top, platz.klein ? 6 : 22)
+            }
+            leistungen
+                .padding(.top, gross ? 14 : (platz.schmal ? 7 : (platz.klein ? 12 : 24)))
+            hinweise
         }
+        .padding(.horizontal, HTStyle.Mass.rand)
+        .padding(.top, platz.schmal ? 8 : (platz.klein ? 14 : 18))
+        .padding(.bottom, HTStyle.Mass.abstand)
     }
 
-    private func erklaerung(klein: Bool) -> some View {
-        Text(T(klein ? "pay.auto.lead.short" : "pay.auto.lead"))
-            .font(HTStyle.Schrift.zeile)
-            .foregroundStyle(HTStyle.Farbe.leise)
-            .fixedSize(horizontal: false, vertical: true)
+    /// Je weniger Platz, desto kleiner das Beispiel; die Vorteile gehen vor.
+    private var roehre: RoehrenGroesse {
+        if platz.schmal { return .mini }
+        if platz.klein { return .winzig }
+        // Lange Wörter in einer halben Breite brechen um: Dann braucht die Liste den Platz.
+        let spalte: CGFloat = 146
+        let bricht = Self.gibt.contains { HTMessung.breite(T($0), punkt: 16, gewicht: .semibold) > spalte }
+        return bricht ? .klein : .mittel
     }
 
-    // MARK: Beispiel-Strecke
+    // MARK: Beispiel
 
-    /// Kleine Strecke fremdes WLAN → Zuhause, deutlich als Beispiel gekennzeichnet.
-    private func beispielStrecke(klein: Bool) -> some View {
-        // Dieselbe Röhre wie auf „Unterwegs“, kleiner. Dass sie ein Beispiel ist, steht an der Röhre selbst („Beispiel: Café“); auf dem
-        // kleinen iPhone ohne Wörter, dort nur noch als Zeichnung.
-        StreckeAnsicht(zustand: beispielAn ? .verbunden : .aus,
+    /// Dieselbe Röhre wie auf „Unterwegs“. Dass sie ein Beispiel ist, steht darunter („Beispiel: Café“).
+    private func beispiel(_ groesse: RoehrenGroesse, namen: Bool) -> some View {
+        StreckeAnsicht(art: beispielAn ? .steht : .offen, groesse: groesse,
                        befund: WLANBefund(name: T("pay.example.from"), sicherheit: .offen, anmeldeseite: .keine,
                                           zuhause: .nichtGeprueft, vertraut: false),
-                       zuhauseName: T("route.home"), mitNamen: !klein, hoehe: klein ? 68 : 112)
+                       zuhauseName: T("route.home"), mitNamen: namen)
             .onAppear { beispielAn = true }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(T("pay.example.from")))
     }
 
-    // MARK: Gegenüberstellung (aus 7-a)
+    // MARK: Gegenüberstellung
 
-    private func spalte(_ titel: String, _ keys: [String], plus istPlus: Bool, klein: Bool = false) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            // Bei sehr großer Schrift beginnen die Leistungen ohne Überschrift direkt unter „Einmalkauf · kein Abo“.
-            if !(grosseSchrift && istPlus) {
-                Text(titel)
-                    .font(HTStyle.Schrift.abschnitt)
-                    .foregroundStyle(istPlus ? HTStyle.Farbe.akzent : HTStyle.Farbe.leise)
-                Haarlinie()
+    /// Zwei Spalten; bei sehr großer Schrift untereinander.
+    @ViewBuilder private var leistungen: some View {
+        if gross {
+            VStack(alignment: .leading, spacing: 24) {
+                spalte(T("pay.col.plus"), Self.gibt, plus: true)
+                spalte(T("pay.col.free"), Self.bleibt, plus: false)
             }
+        } else {
+            HStack(alignment: .top, spacing: 14) {
+                spalte(T("pay.col.plus"), Self.gibt, plus: true)
+                spalte(T("pay.col.free"), Self.bleibt, plus: false)
+            }
+        }
+    }
+
+    private func spalte(_ titel: String, _ keys: [String], plus istPlus: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(titel.fest)
+                .ht(.zusatz, HTStyle.Farbe.leise)
+                .padding(.bottom, 6)
             ForEach(keys, id: \.self) { key in
-                Text(T(key))
-                    .font(istPlus ? HTStyle.Schrift.zeileMittel : HTStyle.Schrift.zeile)
-                    .foregroundStyle(HTStyle.Farbe.text)
-                    .fixedSize(horizontal: false, vertical: true)
+                HStack(alignment: .firstTextBaseline, spacing: 7) {
+                    if istPlus { Zeichen(art: .haken, groesse: 16, strich: 2.4, farbe: HTStyle.Farbe.gut, zu: .listeStark) }
+                    Text(T(key).fest)
+                        .ht(istPlus ? .listeStark : .liste, HTStyle.Farbe.text)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(.vertical, platz.schmal ? 2 : (platz.klein ? 3 : 5))
             }
         }
         .frame(maxWidth: .infinity, alignment: .topLeading)
         .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder private var hinweise: some View {
+        if let key = plus.hinweisKey {
+            Text(T(key).fest)
+                .ht(.zusatz, HTStyle.Farbe.text)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, HTStyle.Mass.eng)
+        }
+        if familienfreigabe {
+            Text(T("pay.apple.family").fest)
+                .ht(.zusatz, HTStyle.Farbe.leise)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, HTStyle.Mass.eng)
+        }
+        if gross, !plus.hatPlus {
+            WortKnopf(text: T("pay.restore"), farbe: HTStyle.Farbe.leise) { Task { await plus.wiederherstellen() } }
+                .padding(.top, HTStyle.Mass.eng)
+        }
     }
 
     // MARK: Preis
@@ -181,109 +147,125 @@ struct BezahlAnsicht: View {
         plus.produkt?.isFamilyShareable ?? false
     }
 
-    /// Preis und „Einmalkauf · kein Abo“ nebeneinander; bei großer Schrift steht der Zusatz darunter.
-    /// Kein `ViewThatFits`: Mit schrumpfendem Text darin kann die Anordnung endlos rechnen; bei der größten Schrift blieb
-    /// der Bildschirm leer (Bild 10c, Lauf 51086966141).
-    @ViewBuilder private func preisZeile(klein: Bool) -> some View {
-        if grosseSchrift {
-            VStack(alignment: .leading, spacing: 4) {
-                preisZahl(HTStyle.Schrift.preis)
-                einmalkaufText
-                    .fixedSize(horizontal: false, vertical: true)
-                    .dynamicTypeSize(...DynamicTypeSize.accessibility3)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        } else {
-            HStack(alignment: .lastTextBaseline, spacing: 12) {
-                preisZahl(klein ? HTStyle.Schrift.preisKlein : HTStyle.Schrift.preis)
-                Spacer(minLength: HTStyle.Mass.eng)
-                einmalkaufZweizeilig
-            }
-        }
-    }
-
-    private func preisZahl(_ schrift: Font) -> some View {
+    private var preisZahl: some View {
         Text(preisText)
-            .font(schrift)
-            .foregroundStyle(HTStyle.Farbe.text)
+            .ht(.preis, HTStyle.Farbe.text)
             .lineLimit(1)
             .minimumScaleFactor(0.5)
             .accessibilityLabel(Text(plus.produkt == nil && demoPreis == nil ? T("pay.loading") : preisText))
     }
 
-    /// „Einmalkauf · kein Abo“ als zwei kurze Zeilen rechts neben dem Preis (passt so auch in langen Sprachen).
-    private var einmalkaufZweizeilig: some View {
-        let teile = T("pay.once.kind").components(separatedBy: " · ")
-        return VStack(alignment: .trailing, spacing: 2) {
-            ForEach(Array(teile.enumerated()), id: \.offset) { _, teil in
-                Text(teil)
-                    .font(HTStyle.Schrift.zeile)
-                    .foregroundStyle(HTStyle.Farbe.leise)
-                    .lineLimit(1)
-                    .fixedSize()
-            }
+    /// Größte Schrift: Preis und „Einmalkauf · kein Abo“ gleich unter dem Titel.
+    private var preisGross: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            preisZahl
+            Text(T("pay.once.kind").fest)
+                .ht(.satz, HTStyle.Farbe.leise)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .accessibilityElement(children: .combine)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private var einmalkaufText: some View {
-        Text(T("pay.once.kind"))
-            .font(HTStyle.Schrift.zeile)
-            .foregroundStyle(HTStyle.Farbe.leise)
+    /// Preis links, rechts zwei kurze Zeilen „Einmalkauf“ und „kein Abo“ (passt so auch in langen Sprachen).
+    private var preisZeile: some View {
+        HStack(alignment: .bottom, spacing: 12) {
+            preisZahl
+            Spacer(minLength: HTStyle.Mass.eng)
+            VStack(alignment: .trailing, spacing: 0) {
+                ForEach(Array(T("pay.once.kind").components(separatedBy: " · ").enumerated()), id: \.offset) { _, teil in
+                    Text(teil)
+                        .ht(platz.schmal ? .kosten : .zusatz, HTStyle.Farbe.leise)
+                        .lineLimit(1)
+                        .fixedSize()
+                }
+            }
+            .accessibilityElement(children: .combine)
+        }
+        .padding(.bottom, platz.schmal ? 5 : (platz.klein ? 8 : 12))
     }
 
-    // MARK: Knöpfe
+    // MARK: Fuß
 
-    private var knoepfe: some View {
-        VStack(spacing: 10) {
+    private var fuss: some View {
+        VStack(alignment: .leading, spacing: 0) {
             if plus.hatPlus {
-                HStack(spacing: HTStyle.Mass.eng) {
-                    Image(systemName: "checkmark").font(HTStyle.Schrift.zeileStark).foregroundStyle(HTStyle.Farbe.text).accessibilityHidden(true)
-                    Text(T("profile.plus.active"))
-                        .font(HTStyle.Schrift.zeileStark)
-                        .foregroundStyle(HTStyle.Farbe.text)
+                HStack(alignment: .firstTextBaseline, spacing: HTStyle.Mass.eng) {
+                    Zeichen(art: .haken, groesse: 20, strich: 2.4, zu: .zeileStark)
+                    Text(T("profile.plus.active").fest)
+                        .ht(.zeileStark, HTStyle.Farbe.text)
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
                 }
                 .frame(minHeight: HTStyle.Mass.minZiel)
+                .padding(.bottom, HTStyle.Mass.eng)
                 Button(T("common.close")) { schliessen() }
-                    .buttonStyle(HTNebenKnopf())
+                    .buttonStyle(HTHauptKnopf())
             } else {
-                Button {
-                    Task { await plus.kaufen() }
-                } label: {
-                    if plus.kaufLaeuft {
-                        ProgressView().tint(HTStyle.Farbe.aufAkzent)
-                    } else if let p = plus.produkt {
-                        Text(T("pay.buy.plus", p.displayPrice))
-                    } else if let d = demoPreis {
-                        Text(T("pay.buy.plus", d))
-                    } else {
-                        Text(T("pay.loading"))
-                    }
+                if !gross { preisZeile }
+                kaufKnopf
+                if gross {
+                    Button(T("pay.free.stay")) { schliessen() }.buttonStyle(HTTextKnopf())
+                } else {
+                    nebenWege
                 }
-                .buttonStyle(HTHauptKnopf(aktiv: plus.produkt != nil || demoPreis != nil))
-                .disabled(plus.produkt == nil || plus.kaufLaeuft)
-                if !grosseSchrift { nebenKnoepfe }
             }
         }
+        .padding(.horizontal, HTStyle.Mass.rand)
+        .padding(.bottom, platz.klein ? 14 : 8)
     }
 
-    /// „Gratis bleiben“ und „Kauf wiederherstellen“.
-    @ViewBuilder private var nebenKnoepfe: some View {
-        if !plus.hatPlus {
-            let reihe = grosseSchrift ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: HTStyle.Mass.eng))
-            reihe {
-                Button(T("pay.free.stay")) { schliessen() }
-                    .font(HTStyle.Schrift.zeileMittel)
-                    .foregroundStyle(HTStyle.Farbe.text)
-                    .frame(minHeight: HTStyle.Mass.minZiel)
-                if !grosseSchrift { Spacer(minLength: HTStyle.Mass.eng) }
-                Button(T("pay.restore")) { Task { await plus.wiederherstellen() } }
-                    .font(HTStyle.Schrift.zeileMittel)
-                    .foregroundStyle(HTStyle.Farbe.leise)
-                    .frame(minHeight: HTStyle.Mass.minZiel)
+    private var kaufKnopf: some View {
+        Button {
+            Task { await plus.kaufen() }
+        } label: {
+            if plus.kaufLaeuft {
+                ProgressView().tint(HTStyle.Farbe.aufAkzent)
+            } else if let preis = plus.produkt?.displayPrice ?? demoPreis {
+                Text(T("pay.buy.plus", preis))
+            } else {
+                Text(T("pay.loading"))
             }
         }
+        .buttonStyle(HTHauptKnopf(aktiv: plus.produkt != nil || demoPreis != nil))
+        .disabled(plus.produkt == nil || plus.kaufLaeuft)
+    }
+
+    /// „Gratis bleiben“ und „Kauf wiederherstellen“ nebeneinander, immer einzeilig und nie kleiner als 15. Passt es bei größerer Schrift nicht,
+    /// stehen beide mittig untereinander.
+    private var nebenWege: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 12) {
+                gratisBleiben
+                Spacer(minLength: 0)
+                wiederherstellen
+            }
+            VStack(spacing: 0) {
+                gratisBleiben
+                wiederherstellen
+            }
+            .frame(maxWidth: .infinity)
+        }
+        .padding(.top, 3)
+        .padding(.bottom, -6)
+    }
+
+    private var gratisBleiben: some View {
+        Button { schliessen() } label: { nebenWort(T("pay.free.stay"), HTStyle.Farbe.text) }
+            .buttonStyle(.plain)
+    }
+
+    private var wiederherstellen: some View {
+        Button { Task { await plus.wiederherstellen() } } label: { nebenWort(T("pay.restore"), HTStyle.Farbe.leise) }
+            .buttonStyle(.plain)
+    }
+
+    private func nebenWort(_ text: String, _ farbe: Color) -> some View {
+        Text(text)
+            .fontWeight(.medium)
+            .ht(.zusatz, farbe)
+            .lineLimit(1)
+            .fixedSize()
+            .frame(minHeight: HTStyle.Mass.minZiel)
+            .contentShape(Rectangle())
     }
 }

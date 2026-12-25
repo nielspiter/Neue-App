@@ -1,8 +1,7 @@
 import SwiftUI
-import UniformTypeIdentifiers
 import VisionKit
 
-/// WireGuard Schritt 2 (Oberfläche, TECHNIK.md „WireGuard“ Nr. 3): Einstellungen der FRITZ!Box per QR-Code (Kamera, VisionKit)
+/// WireGuard einlesen (Teil von `EinrichtenAnsicht`, TECHNIK.md „WireGuard“ Nr. 3): Einstellungen der FRITZ!Box per QR-Code (Kamera, VisionKit)
 /// oder als Datei (.conf) einlesen und mit `WireGuardKonfig` prüfen. Das Kamerabild verlässt das iPhone nicht.
 /// Die Verbindung läuft über die Packet-Tunnel-Erweiterung (Tunnel/, WireGuardVerwaltung).
 enum WireGuardFreigabe {
@@ -10,145 +9,57 @@ enum WireGuardFreigabe {
     static let sichtbar = true
 }
 
-struct WireGuardImportAnsicht: View {
-    /// Gibt die geprüften Einstellungen und den gewählten Namen zurück (privater Schlüssel kommt danach in den Schlüsselbund).
-    let fertig: (WireGuardKonfig, String) -> Void
-    /// Läuft das Anlegen gerade (Knopf gesperrt).
-    var speichert = false
-    /// Beim Bearbeiten: die gespeicherten Einstellungen, damit sich auch nur der Name ändern lässt.
-    var vorhanden: WireGuardKonfig?
-    var vorhandenerName = ""
-    @State private var sucherOffen = false
-    @State private var dateiOffen = false
-    @State private var fehler: String?
-    @State private var gelesen: WireGuardKonfig?
-    @State private var name = ""
+/// Sucherrahmen mit grauem Muster: zeigt, was gleich gescannt wird. Kein lesbarer Code.
+struct SucherBild: View {
+    @Environment(\.htPlatz) private var platz
 
     var body: some View {
-        VStack(alignment: .leading, spacing: HTStyle.Mass.abstand) {
-            Text(T(vorhandenerName.isEmpty ? "wg.import.title" : "homes.edit.title"))
-                .font(HTStyle.Schrift.titel)
-                .foregroundStyle(HTStyle.Farbe.text)
-                .accessibilityAddTraits(.isHeader)
-            if gelesen == nil {
-                Text(T("wg.import.help"))
-                    .font(HTStyle.Schrift.zeile)
-                    .foregroundStyle(HTStyle.Farbe.leise)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            if let k = gelesen {
-                zusammenfassung(k)
-                namensFeld
-                Text(T("setup.name.ios"))
-                    .font(HTStyle.Schrift.klein)
-                    .foregroundStyle(HTStyle.Farbe.leise)
-                    .fixedSize(horizontal: false, vertical: true)
-                Button(T(vorhandenerName.isEmpty ? "wg.import.use" : "homes.edit.save")) { fertig(k, name) }
-                    .buttonStyle(HTHauptKnopf(aktiv: !speichert))
-                    .disabled(speichert)
-                Button(T("wg.import.again")) {
-                    gelesen = nil
-                    fehler = nil
-                }
-                .font(HTStyle.Schrift.zeileMittel)
-                .foregroundStyle(HTStyle.Farbe.leise)
-                .frame(minHeight: HTStyle.Mass.minZiel)
-            } else {
-                Button(T("wg.import.scan")) { sucherOffen = true }
-                    .buttonStyle(HTHauptKnopf(aktiv: WireGuardQRSucher.moeglich))
-                    .disabled(!WireGuardQRSucher.moeglich)
-                Button(T("wg.import.file")) { dateiOffen = true }
-                    .buttonStyle(HTNebenKnopf())
-            }
-            if let fehler {
-                Text(fehler)
-                    .font(HTStyle.Schrift.klein)
-                    .foregroundStyle(HTStyle.Farbe.schlecht)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+        let innen: CGFloat = platz.klein ? 84 : 116
+        Canvas { ctx, groesse in
+            Self.muster(ctx, in: CGRect(x: 28, y: 28, width: groesse.width - 56, height: groesse.height - 56))
+            Self.ecken(ctx, groesse)
         }
-        .padding(HTStyle.Mass.rand)
-        .onAppear {
-            if gelesen == nil, let vorhanden {
-                gelesen = vorhanden
-                name = vorhandenerName
-            }
-        }
-        .sheet(isPresented: $sucherOffen) {
-            WireGuardQRSucher { text in
-                sucherOffen = false
-                pruefen(text)
-            }
-            .ignoresSafeArea()
-        }
-        .fileImporter(isPresented: $dateiOffen, allowedContentTypes: [.data, .plainText]) { ergebnis in
-            switch ergebnis {
-            case .success(let url):
-                let zugriff = url.startAccessingSecurityScopedResource()
-                defer { if zugriff { url.stopAccessingSecurityScopedResource() } }
-                if let text = try? String(contentsOf: url, encoding: .utf8) {
-                    pruefen(text)
-                } else {
-                    fehler = T("wg.error.empty")
-                }
-            case .failure:
-                fehler = T("wg.error.empty")
-            }
-        }
+        .frame(width: innen + 56, height: innen + 56)
+        .accessibilityHidden(true)
     }
 
-    private func pruefen(_ text: String) {
-        switch WireGuardKonfig.lesen(text) {
-        case .success(let k):
-            gelesen = k
-            fehler = nil
-        case .failure(let f):
-            gelesen = nil
-            fehler = T(f.rawValue)
+    private static func muster(_ ctx: GraphicsContext, in feld: CGRect) {
+        let n = 21, s = feld.width / CGFloat(n)
+        var form = Path()
+        func kasten(_ x: Int, _ y: Int, _ b: Int) -> CGRect {
+            CGRect(x: feld.minX + CGFloat(x) * s, y: feld.minY + CGFloat(y) * s, width: CGFloat(b) * s + 0.2, height: CGFloat(b) * s + 0.2)
         }
+        // Immer dasselbe Muster, ohne Bedeutung.
+        var zahl: UInt32 = 7
+        for y in 0..<n {
+            for x in 0..<n {
+                zahl = zahl &* 1_103_515_245 &+ 12_345
+                let ecke = (x < 8 && y < 8) || (x > 12 && y < 8) || (x < 8 && y > 12)
+                if !ecke, (zahl >> 16) % 100 < 46 { form.addRect(kasten(x, y, 1)) }
+            }
+        }
+        for (x, y) in [(0, 0), (14, 0), (0, 14)] {
+            var ring = Path()
+            ring.addRect(kasten(x, y, 7))
+            ring.addRect(kasten(x + 1, y + 1, 5))
+            ctx.fill(ring, with: .color(HTStyle.Farbe.fern), style: FillStyle(eoFill: true))
+            form.addRect(kasten(x + 2, y + 2, 3))
+        }
+        ctx.fill(form, with: .color(HTStyle.Farbe.fern))
     }
 
-    private var namensFeld: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(T("setup.name.field"))
-                .font(HTStyle.Schrift.kleinStark)
-                .foregroundStyle(HTStyle.Farbe.text)
-            TextField(T("wg.name.default"), text: $name)
-                .font(HTStyle.Schrift.zeile)
-                .padding(.horizontal, HTStyle.Mass.eng)
-                .frame(minHeight: HTStyle.Mass.minZiel)
-                .background(HTStyle.Farbe.flaeche)
-                .clipShape(RoundedRectangle(cornerRadius: HTStyle.Mass.radius))
-                .overlay(RoundedRectangle(cornerRadius: HTStyle.Mass.radius).stroke(HTStyle.Farbe.linie, lineWidth: HTStyle.Mass.rahmen))
-                .accessibilityLabel(T("setup.name.field"))
+    private static func ecken(_ ctx: GraphicsContext, _ g: CGSize) {
+        let r: CGFloat = 20, l: CGFloat = 34, w = g.width - 2, stil = StrokeStyle(lineWidth: 3, lineCap: .round)
+        for viertel in 0..<4 {
+            var p = Path()
+            p.move(to: CGPoint(x: 2, y: 2 + l))
+            p.addLine(to: CGPoint(x: 2, y: 2 + r))
+            p.addArc(center: CGPoint(x: 2 + r, y: 2 + r), radius: r, startAngle: .degrees(180), endAngle: .degrees(270), clockwise: false)
+            p.addLine(to: CGPoint(x: 2 + l, y: 2))
+            let mitte = (w + 2) / 2
+            let drehung = CGAffineTransform(translationX: mitte, y: mitte).rotated(by: CGFloat(viertel) * .pi / 2).translatedBy(x: -mitte, y: -mitte)
+            ctx.stroke(p.applying(drehung), with: .color(HTStyle.Farbe.text), style: stil)
         }
-    }
-
-    private func zusammenfassung(_ k: WireGuardKonfig) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Haarlinie()
-            zeile(T("wg.import.server"), k.serverName ?? "–")
-            Haarlinie()
-            zeile(T("wg.import.address"), k.schnittstelle.adressen.joined(separator: ", "))
-            Haarlinie()
-            zeile(T("wg.import.route"), k.allesUeberZuhause ? T("wg.import.route.all") : T("wg.import.route.home"))
-            Haarlinie()
-        }
-    }
-
-    private func zeile(_ titel: String, _ wert: String) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: HTStyle.Mass.eng) {
-            Text(titel)
-                .font(HTStyle.Schrift.zeile)
-                .foregroundStyle(HTStyle.Farbe.leise)
-            Spacer(minLength: HTStyle.Mass.eng)
-            Text(wert)
-                .font(HTStyle.Schrift.zeileMittel)
-                .foregroundStyle(HTStyle.Farbe.text)
-                .multilineTextAlignment(.trailing)
-        }
-        .padding(.vertical, 11)
-        .accessibilityElement(children: .combine)
     }
 }
 

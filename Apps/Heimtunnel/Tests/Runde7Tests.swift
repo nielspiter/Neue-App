@@ -99,7 +99,7 @@ final class AusfallmeldungTests: XCTestCase {
         XCTAssertTrue(TunnelController().bescheidGefragt, "bleibt nach einem Neustart")
         tunnel.bescheidVergessen()
         XCTAssertFalse(TunnelController().bescheidGefragt)
-        for key in ["lost.notif.title", "lost.notif.body", "lost.ask", "lost.row"] { XCTAssertNotEqual(T(key), key) }
+        for key in ["lost.notif.title", "lost.notif.body", "lost.ask.title", "lost.ask.text", "lost.row"] { XCTAssertNotEqual(T(key), key) }
     }
 }
 
@@ -200,11 +200,10 @@ final class Runde7Tests: XCTestCase {
         XCTAssertEqual(RoehrenArt.von(.verbindet, fehler: false, anmelden: true), .baut)
         XCTAssertFalse(RoehrenArt.tuer.istGruen)
         for breite in [320.0, 375, 440] as [CGFloat] {
-            for hoehe in [176.0, 136, 84] as [CGFloat] {
-                let m = TunnelMasse(CGSize(width: breite, height: hoehe))
-                XCTAssertEqual(m.tuer + m.tuerBreite / 2, breite / 2, accuracy: 0.5, "mitten über dem Namen des WLANs")
-                XCTAssertGreaterThan(m.tuer, m.links + m.halbBreit + 20)
-                XCTAssertLessThan(m.tuer + m.tuerBreite, m.rechts - m.halbBreit - 20)
+            for groesse in [RoehrenGroesse.gross, .mittel, .klein, .winzig] {
+                let m = groesse.masse, feld = breite - 2 * HTStyle.Mass.rand, tuer = feld / 2 - m.tuerBreite / 2
+                XCTAssertGreaterThan(tuer, m.links + m.halbBreit + 10, "\(breite) \(groesse)")
+                XCTAssertLessThan(tuer + m.tuerBreite, m.rechts(feld) - m.halbBreit - 10, "\(breite) \(groesse)")
             }
         }
     }
@@ -227,20 +226,23 @@ final class Runde7Tests: XCTestCase {
         XCTAssertEqual(treffer(238), nacht.id)
         XCTAssertNil(treffer(5))
         XCTAssertNil(treffer(180))
-        // Undichte Stücke sind breit genug für den Riss, auch ohne Dauer.
+        // H2: Ohne Tunnel ist es ein maßstäblicher roter Strich statt eines 40 pt breiten gerissenen Rohrs; er ragt dafür über die Röhre hinaus.
         let teil = TagesAbschnitt(von: 0.5, bis: 0.5007, geschuetzt: false)
-        XCTAssertGreaterThanOrEqual(Tagesstrahl.lage(teil, breite: 320).laenge, 40)
-        XCTAssertGreaterThanOrEqual(Tagesstrahl.hoehe + 2 * 9, 38)
+        XCTAssertEqual(Tagesstrahl.lage(teil, breite: 320).laenge, 3)
+        XCTAssertEqual(Tagesstrahl.lage(teil, breite: 320).x, 160)
+        XCTAssertEqual(Tagesstrahl.ueberstand, 4)
+        XCTAssertGreaterThanOrEqual(22 + 2 * Tagesstrahl.ueberstand + 2 * 7, 44, "Tippfläche")
     }
 
     // MARK: D3: größte Schrift
 
-    /// Die Röhre ist in jedem Zustand gleich niedrig, mit mindestens 16 pt Luft über der Wand.
+    /// Die Röhre ist in jedem Zustand gleich niedrig, mit Luft über der Wand.
     func testRoehreBeiGroessterSchrift() {
+        // H2: 138 statt 84 (kleines iPhone 74), weil die Zeilen darunter jetzt fest über dem Knopf stehen und der Rat kürzer ist.
         for klein in [false, true] {
-            let hoehe = StartAnsicht.roehrenHoehe(klein: klein, gross: true)
-            XCTAssertLessThanOrEqual(hoehe, 84)
-            XCTAssertGreaterThanOrEqual(TunnelMasse(CGSize(width: 375, height: hoehe)).oben, 16)
+            let groesse = RoehrenGroesse.start(HTPlatz(klein: klein), gross: true, mehrDarunter: false, steht: false)
+            XCTAssertLessThanOrEqual(groesse.hoehe, klein ? 84 : 140)
+            XCTAssertGreaterThanOrEqual(groesse.masse.oben, 12)
         }
     }
 }

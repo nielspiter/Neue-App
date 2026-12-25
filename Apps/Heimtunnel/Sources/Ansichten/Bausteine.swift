@@ -40,42 +40,6 @@ struct Leuchte: View {
     }
 }
 
-/// Kleines Buchsen-Etikett in Mono-Schrift mit 1-pt-Rahmen („gemessen“, „vermutet“, „STANDARD“).
-struct HerkunftsEtikett: View {
-    let text: String
-
-    var body: some View {
-        Text(text)
-            .font(HTStyle.Schrift.etikett)
-            .foregroundStyle(HTStyle.Farbe.leise)
-            .padding(.horizontal, 4)
-            .padding(.vertical, 1)
-            .background(HTStyle.aktiv.leicht ? HTStyle.Farbe.flaeche : Color.clear)
-            .clipShape(RoundedRectangle(cornerRadius: HTStyle.Mass.radiusEtikett))
-            .overlay(RoundedRectangle(cornerRadius: HTStyle.Mass.radiusEtikett)
-                .stroke(HTStyle.aktiv.leicht ? Color.clear : HTStyle.Farbe.haar, lineWidth: HTStyle.Mass.linie))
-            .fixedSize()
-    }
-}
-
-/// Abschnitt: kleine Überschrift (keine Versalien) mit Haarlinie darunter.
-struct Abschnitt<Inhalt: View>: View {
-    let titel: String
-    @ViewBuilder var inhalt: Inhalt
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: HTStyle.Mass.eng) {
-            Text(titel)
-                .font(HTStyle.Schrift.abschnitt)
-                .foregroundStyle(HTStyle.Farbe.leise)
-                .accessibilityAddTraits(.isHeader)
-            Rectangle().fill(HTStyle.Farbe.haar).frame(height: HTStyle.Mass.linie)
-            inhalt
-        }
-        .padding(.top, HTStyle.Mass.abstand)
-    }
-}
-
 /// Haarlinie über die ganze Breite.
 struct Haarlinie: View {
     var body: some View {
@@ -128,7 +92,7 @@ struct SchrittHalt<Inhalt: View>: View {
                 Image(systemName: "checkmark").font(.system(size: 11, weight: .bold)).foregroundStyle(HTStyle.Farbe.grund)
             } else if let nummer {
                 Text(verbatim: "\(nummer)")
-                    .font(HTStyle.Schrift.miniStark)
+                    .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(stand == .offen ? HTStyle.Farbe.leise : HTStyle.Farbe.aufAkzent)
             }
         }
@@ -159,33 +123,13 @@ struct PlusHinweis: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: HTStyle.Mass.eng) {
-            Text(text)
-                .font(HTStyle.Schrift.zeile)
-                .foregroundStyle(HTStyle.Farbe.text)
+            Text(text.fest)
+                .ht(.satz, HTStyle.Farbe.text)
                 .fixedSize(horizontal: false, vertical: true)
             Button(T("plus.show"), action: oeffnen)
-                .buttonStyle(HTNebenKnopf())
+                .buttonStyle(HTHauptKnopf())
+                .padding(.top, 8)
         }
-    }
-}
-
-/// Waagrechte Linie in der Mitte des Rahmens (für Strecke, Tagesbänder, gestrichelte Abzweige).
-struct GestrichelteLinie: Shape {
-    func path(in rect: CGRect) -> Path {
-        var p = Path()
-        p.move(to: CGPoint(x: rect.minX, y: rect.midY))
-        p.addLine(to: CGPoint(x: rect.maxX, y: rect.midY))
-        return p
-    }
-}
-
-/// Senkrechte Linie in der Mitte des Rahmens.
-struct SenkrechteLinie: Shape {
-    func path(in rect: CGRect) -> Path {
-        var p = Path()
-        p.move(to: CGPoint(x: rect.midX, y: rect.minY))
-        p.addLine(to: CGPoint(x: rect.midX, y: rect.maxY))
-        return p
     }
 }
 

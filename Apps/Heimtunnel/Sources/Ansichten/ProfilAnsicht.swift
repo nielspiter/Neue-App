@@ -1,8 +1,7 @@
 import SwiftUI
 
-/// Ich (Einstellungen) nach Abstimmung Runde 2: Astra 6-a. Titel groß und leicht, der Auto-Schutz-Schalter direkt oben mit zwei Sätzen
-/// (wann er greift, wann nicht), darunter ruhige Zeilen: Vertraute WLANs, Mobilfunk, Meine Zuhause, Notbremse (eigener Schalter),
-/// „Auf diesem iPhone“: Sprache, Tagebuch & Speicher, Datenschutz & Hilfe; unten der Stand von Homevia Plus.
+/// Ich (Einstellungen): der Auto-Schutz ganz oben mit einem Satz, was er tut, und in Tinte, was ist, wenn das Zuhause nicht antwortet. Darunter
+/// ruhige Zeilen; wann er nicht greift, steht in einem eigenen Blatt. Unten „Auf diesem iPhone“ und Homevia Plus.
 struct ProfilAnsicht: View {
     @EnvironmentObject private var daten: AppDaten
     @EnvironmentObject private var plus: PlusStore
@@ -10,36 +9,33 @@ struct ProfilAnsicht: View {
     @AppStorage(AppLanguageChoice.storageKey) private var sprache = AppLanguageChoice.system.rawValue
     let zeigeBezahlseite: () -> Void
     let zeigeZuhause: () -> Void
+    @State private var zeigeGrenzen = UserDefaults.standard.bool(forKey: "demoGrenzen")
+    @Environment(\.htPlatz) private var platz
+    @Environment(\.dynamicTypeSize) private var schrift
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(T("profile.title"))
-                        .font(HTStyle.Schrift.ortGross)
-                        .foregroundStyle(HTStyle.Farbe.text)
-                        .accessibilityAddTraits(.isHeader)
-                        .padding(.top, HTStyle.Mass.abstand)
+                    HTTitel(T("profile.title"))
                     autoSchutz
-                        .padding(.top, 22)
+                        .padding(.top, 12)
                     regelZeilen
-                        .padding(.top, 18)
                     aufDiesemIPhone
-                        .padding(.top, 26)
-                    plusZeile
-                        .padding(.top, 28)
+                        .padding(.top, schrift.isAccessibilitySize ? 44 : 20)
                     Text(T("profile.version", ProfilAnsicht.appVersion))
-                        .font(HTStyle.Schrift.mini)
-                        .foregroundStyle(HTStyle.Farbe.leise)
-                        .padding(.top, HTStyle.Mass.eng)
+                        .ht(.stunde, HTStyle.Farbe.leise)
+                        .padding(.top, 10)
                 }
                 .padding(.horizontal, HTStyle.Mass.rand)
+                .padding(.top, platz.klein ? 6 : 9)
                 .padding(.bottom, HTStyle.Mass.abstand * 2)
             }
             .background(HTStyle.Farbe.grund)
             .toolbar(.hidden, for: .navigationBar)
         }
         .tint(HTStyle.Farbe.text)
+        .sheet(isPresented: $zeigeGrenzen) { GrenzenBlatt().htBlatt() }
     }
 
     static var appVersion: String {
@@ -48,129 +44,124 @@ struct ProfilAnsicht: View {
 
     // MARK: Auto-Schutz oben
 
+    /// Hält die Notbremse das Internet an, wenn das Zuhause nicht antwortet? Nicht bei „nur Heimnetz“ und nicht, solange sie ruht.
+    private var bremseWirkt: Bool {
+        daten.autoSchutz.notbremse && daten.aktivesZuhause?.nurHeimnetz != true && tunnel.anmeldung?.notbremse != true
+    }
+
     @ViewBuilder
     private var autoSchutz: some View {
         if plus.freischaltung.erlaubt(.autoSchutz) {
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: 0) {
                 Toggle(isOn: $daten.autoSchutz.aktiv) {
-                    Text(T("profile.auto"))
-                        .font(HTStyle.Schrift.ort)
-                        .foregroundStyle(HTStyle.Farbe.text)
+                    Text(T("profile.auto").fest)
+                        .ht(.abschnitt, HTStyle.Farbe.text)
                 }
                 .toggleStyle(HTSchiebeschalter())
                 // Nur wenn iOS das Ausschalten nicht angenommen hat: nicht „aus“ zeigen, was noch an ist.
                 if !daten.autoSchutz.aktiv, tunnel.regelnAktiv, tunnel.eingerichteteID != nil, tunnel.fehlerKey != nil {
-                    Button(T("route.phone.autostill")) {
+                    WortKnopf(text: T("route.phone.autostill"), farbe: HTStyle.Farbe.schlecht) {
                         Task { await TunnelBedienung.regelnSchreiben(daten.autoSchutz, zuhause: daten.zuhause, tunnel: tunnel) }
                     }
-                    .font(HTStyle.Schrift.zeileMittel)
-                    .foregroundStyle(HTStyle.Farbe.schlecht)
-                    .frame(minHeight: HTStyle.Mass.minZiel, alignment: .leading)
                 }
-                Text(T("profile.auto.when"))
-                    .font(HTStyle.Schrift.zeile)
-                    .foregroundStyle(HTStyle.Farbe.leise)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(T("profile.auto.whennot"))
-                    .font(HTStyle.Schrift.zeile)
-                    .foregroundStyle(HTStyle.Farbe.leise)
-                    .fixedSize(horizontal: false, vertical: true)
-                if !daten.zuhause.isEmpty, !tunnel.kannBescheidGeben {
-                    Text(T("profile.auto.nonotice"))
-                        .font(HTStyle.Schrift.zeile)
-                        .foregroundStyle(HTStyle.Farbe.leise)
-                        .fixedSize(horizontal: false, vertical: true)
+                satz(T("profile.auto.one"), HTStyle.Farbe.leise)
+                if daten.autoSchutz.aktiv {
+                    satz(T(bremseWirkt ? "profile.auto.warn.brake" : "profile.auto.warn"), HTStyle.Farbe.text)
+                        .padding(.top, 4)
                 }
+                WortKnopf(text: T("profile.auto.limits"), pfeil: true) { zeigeGrenzen = true }
+                    .padding(.bottom, 2)
             }
         } else {
             VStack(alignment: .leading, spacing: HTStyle.Mass.eng) {
                 HStack(alignment: .firstTextBaseline, spacing: HTStyle.Mass.eng) {
-                    Text(T("profile.auto"))
-                        .font(HTStyle.Schrift.ort)
-                        .foregroundStyle(HTStyle.Farbe.text)
+                    Text(T("profile.auto").fest)
+                        .ht(.abschnitt, HTStyle.Farbe.text)
                     Spacer(minLength: HTStyle.Mass.eng)
                     Text(T("homes.locked"))
-                        .font(HTStyle.Schrift.klein)
-                        .foregroundStyle(HTStyle.Farbe.leise)
+                        .ht(.zusatz, HTStyle.Farbe.leise)
                 }
-                Text(T("profile.auto.locked"))
-                    .font(HTStyle.Schrift.zeile)
-                    .foregroundStyle(HTStyle.Farbe.leise)
-                    .fixedSize(horizontal: false, vertical: true)
+                satz(T("profile.auto.locked"), HTStyle.Farbe.leise)
                 Button(T("plus.show"), action: zeigeBezahlseite)
-                    .buttonStyle(HTNebenKnopf())
+                    .buttonStyle(HTHauptKnopf())
+                    .padding(.vertical, 8)
             }
         }
     }
 
-    // MARK: Zeilen: Vertraute WLANs, Mobilfunk, Meine Zuhause, Notbremse
+    private func satz(_ text: String, _ farbe: Color) -> some View {
+        Text(text.fest)
+            .ht(.satz, farbe)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    // MARK: Zeilen: Notbremse, Mobilfunk, Bescheid, Vertraute WLANs, Meine Zuhause
 
     private var regelZeilen: some View {
         VStack(alignment: .leading, spacing: 0) {
             if plus.freischaltung.erlaubt(.autoSchutz) {
-                Haarlinie()
+                schalter(T("profile.killswitch.row"), T("profile.killswitch.one"), $daten.autoSchutz.notbremse)
+                if daten.autoSchutz.notbremse, let key = notbremseKey { zusatz(T(key)) }
+                schalter(T("profile.cellular.row"), T("profile.auto.cellular"), $daten.autoSchutz.mobilfunkSchuetzen)
+                    .disabled(!daten.autoSchutz.aktiv)
+                    .opacity(daten.autoSchutz.aktiv ? 1 : 0.5)
+            }
+            if tunnel.kannBescheidGeben { bescheidZeile }
+            if plus.freischaltung.erlaubt(.autoSchutz) {
                 NavigationLink {
                     VertrauteWLANsAnsicht()
                 } label: {
-                    zeile(T("profile.trusted"), wert: T("profile.trusted.count", String(daten.autoSchutz.bereinigteWLANs.count)))
+                    HTZeile(titel: T("profile.trusted"), wert: "\(daten.autoSchutz.bereinigteWLANs.count)", kurz: true)
                 }
                 .buttonStyle(.plain)
-                Haarlinie()
-                Toggle(isOn: $daten.autoSchutz.mobilfunkSchuetzen) {
-                    zeilenText(T("profile.cellular.row"), unter: T("profile.auto.cellular"))
-                }
-                .toggleStyle(HTSchiebeschalter())
-                .padding(.vertical, 6)
-                .disabled(!daten.autoSchutz.aktiv)
-                .opacity(daten.autoSchutz.aktiv ? 1 : 0.5)
+                .accessibilityLabel(Text(T("profile.trusted")))
+                .accessibilityValue(Text(T("profile.trusted.count", String(daten.autoSchutz.bereinigteWLANs.count))))
             }
-            Haarlinie()
             Button(action: zeigeZuhause) {
-                zeile(T("homes.title"), wert: T("homes.count", String(daten.zuhause.count)))
+                HTZeile(titel: T("homes.title"), wert: "\(daten.zuhause.count)", kurz: true)
             }
             .buttonStyle(.plain)
-            if plus.freischaltung.erlaubt(.autoSchutz) {
-                Haarlinie()
-                Toggle(isOn: $daten.autoSchutz.notbremse) {
-                    zeilenText(T("profile.killswitch.row"), unter: T("profile.killswitch.sub"))
-                }
-                .toggleStyle(HTSchiebeschalter())
-                .padding(.vertical, 6)
-                if daten.autoSchutz.notbremse {
-                    Text(T(notbremseKey))
-                        .font(HTStyle.Schrift.mini)
-                        .foregroundStyle(HTStyle.Farbe.leise)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.bottom, HTStyle.Mass.eng)
-                }
-            }
-            if tunnel.kannBescheidGeben { bescheidZeile }
-            Haarlinie()
+            .accessibilityLabel(Text(T("homes.title")))
+            .accessibilityValue(Text(T("homes.count", String(daten.zuhause.count))))
         }
     }
 
-    private var notbremseKey: String {
+    /// Nur wenn die Notbremse gerade nicht tut, was die Zeile verspricht.
+    private var notbremseKey: String? {
         if tunnel.anmeldung?.notbremse == true { return "profile.killswitch.rests" }
-        return daten.aktivesZuhause?.nurHeimnetz == true ? "profile.killswitch.homeonly" : "profile.auto.killswitch.help"
+        return daten.aktivesZuhause?.nurHeimnetz == true ? "profile.killswitch.homeonly" : nil
+    }
+
+    private func schalter(_ titel: String, _ unter: String, _ an: Binding<Bool>) -> some View {
+        VStack(spacing: 0) {
+            Haarlinie()
+            Toggle(isOn: an) {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(titel.fest).ht(.zeile, HTStyle.Farbe.text)
+                    Text(unter.fest).ht(.zusatz, HTStyle.Farbe.leise)
+                }
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+            }
+            .toggleStyle(HTSchiebeschalter())
+            .padding(.vertical, 8)
+        }
+    }
+
+    private func zusatz(_ text: String) -> some View {
+        Text(text.fest)
+            .ht(.zusatz, HTStyle.Farbe.leise)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.bottom, 10)
     }
 
     private var tunnelNurHeimnetz: Bool { daten.zuhause.first { $0.id == tunnel.eingerichteteID }?.nurHeimnetz == true }
 
     /// Mitteilung, wenn der Tunnel aufgibt. Nur bei WireGuard: Das iOS-eigene VPN sagt keiner App Bescheid.
     @ViewBuilder private var bescheidZeile: some View {
-        Haarlinie()
-        Toggle(isOn: Binding(get: { tunnel.bescheidAn }, set: { an in Task { await tunnel.bescheidSetzen(an) } })) {
-            zeilenText(T(tunnelNurHeimnetz ? "lost.row.homeonly" : "lost.row"), unter: T("lost.row.sub"))
-        }
-        .toggleStyle(HTSchiebeschalter())
-        .padding(.vertical, 6)
-        if tunnel.bescheidGesperrt {
-            Text(T("lost.blocked"))
-                .font(HTStyle.Schrift.mini)
-                .foregroundStyle(HTStyle.Farbe.leise)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.bottom, HTStyle.Mass.eng)
-        }
+        schalter(T(tunnelNurHeimnetz ? "lost.row.homeonly" : "lost.row"), T("lost.row.sub"),
+                 Binding(get: { tunnel.bescheidAn }, set: { an in Task { await tunnel.bescheidSetzen(an) } }))
+        if tunnel.bescheidGesperrt { zusatz(T("lost.blocked")) }
     }
 
     // MARK: Auf diesem iPhone
@@ -187,82 +178,75 @@ struct ProfilAnsicht: View {
 
     private var aufDiesemIPhone: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(T("profile.onphone"))
-                .font(HTStyle.Schrift.abschnitt)
-                .foregroundStyle(HTStyle.Farbe.leise)
+            Text(T("profile.onphone").fest)
+                .ht(.zusatz, HTStyle.Farbe.leise)
                 .accessibilityAddTraits(.isHeader)
-                .padding(.bottom, 2)
+                .padding(.bottom, 6)
             Menu {
                 Picker(T("profile.language"), selection: $sprache) {
                     ForEach(AppLanguageChoice.allCases) { Text($0.nativeName).tag($0.rawValue) }
                 }
             } label: {
-                zeile(T("profile.language"), wert: spracheName)
+                HTZeile(titel: T("profile.language"), wert: spracheName)
             }
             .accessibilityLabel(Text(T("profile.language")))
             .accessibilityValue(Text(spracheName))
-            Haarlinie()
-            NavigationLink {
-                SpeicherAnsicht()
-            } label: {
-                zeile(T("profile.storage"), wert: "")
-            }
-            .buttonStyle(.plain)
-            Haarlinie()
-            NavigationLink {
-                DatenschutzHilfeAnsicht()
-            } label: {
-                zeile(T("profile.privacyhelp"), wert: "")
-            }
-            .buttonStyle(.plain)
-            Haarlinie()
-        }
-    }
-
-    // MARK: Homevia Plus
-
-    private var plusZeile: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Haarlinie()
+            NavigationLink { SpeicherAnsicht() } label: { HTZeile(titel: T("profile.storage")) }
+                .buttonStyle(.plain)
+            NavigationLink { DatenschutzHilfeAnsicht() } label: { HTZeile(titel: T("profile.privacyhelp")) }
+                .buttonStyle(.plain)
             Button(action: zeigeBezahlseite) {
-                zeile(T("profile.plus"), wert: plus.hatPlus ? T("profile.plus.bought") : T("profile.plus.free.short"))
+                HTZeile(titel: T("profile.plus"), wert: T(plus.hatPlus ? "profile.plus.bought" : "profile.plus.free.short"))
             }
             .buttonStyle(.plain)
-            Haarlinie()
         }
     }
+}
 
-    // MARK: Bausteine
+/// „Wann greift der Auto-Schutz nicht?“: die Fälle, der wichtigste zuerst.
+struct GrenzenBlatt: View {
+    @EnvironmentObject private var daten: AppDaten
+    @EnvironmentObject private var tunnel: TunnelController
+    @Environment(\.dismiss) private var schliessen
+    @Environment(\.htPlatz) private var platz
 
-    private func zeilenText(_ s: String, unter: String) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(s)
-                .font(HTStyle.Schrift.regel)
-                .foregroundStyle(HTStyle.Farbe.text)
-            Text(unter)
-                .font(HTStyle.Schrift.klein)
-                .foregroundStyle(HTStyle.Farbe.leise)
-        }
-        .multilineTextAlignment(.leading)
-        .fixedSize(horizontal: false, vertical: true)
+    /// Titel und Satz je Fall. Mobilfunk fehlt, wenn der Auto-Schutz dort auch greift. Bei WireGuard ohne Notbremse kommt er nach der Anmeldung
+    /// von selbst zurück, sonst erst mit der App.
+    static func faelle(mobilfunk: Bool, kommtVonSelbst: Bool) -> [(titel: String, satz: String)] {
+        var alle = [("limit.home", "limit.home.sub"), ("limit.portal", kommtVonSelbst ? "limit.portal.sub.wg" : "limit.portal.sub"), ("profile.trusted", "limit.trusted.sub")]
+        if !mobilfunk { alle.append(("profile.cellular.row", "limit.cell.sub")) }
+        alle.append(("limit.pause", "limit.pause.sub"))
+        return alle.map { (titel: $0.0, satz: $0.1) }
     }
 
-    private func zeile(_ titel: String, wert: String) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: HTStyle.Mass.eng) {
-            Text(titel)
-                .font(HTStyle.Schrift.regel)
-                .foregroundStyle(HTStyle.Farbe.text)
-                .multilineTextAlignment(.leading)
-            Spacer(minLength: HTStyle.Mass.eng)
-            Text(verbatim: wert.isEmpty ? "›" : wert + " ›")
-                .font(HTStyle.Schrift.zeile)
-                .foregroundStyle(HTStyle.Farbe.leise)
-                .multilineTextAlignment(.trailing)
-                .fixedSize(horizontal: false, vertical: true)
+    private var faelle: [(titel: String, satz: String)] {
+        Self.faelle(mobilfunk: daten.autoSchutz.mobilfunkSchuetzen, kommtVonSelbst: tunnel.kannBescheidGeben && !daten.autoSchutz.notbremse)
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            BlattKopf(zurueck: nil) { Rundknopf(art: .kreuz, name: T("common.close")) { schliessen() }.padding(.trailing, -4) }
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    HTTitel(T("limits.title"))
+                        .padding(.bottom, 14)
+                    ForEach(faelle, id: \.titel) { fall in
+                        HTZeile(titel: T(fall.titel), unter: T(fall.satz), pfeil: false, hoehe: platz.klein ? 60 : 70)
+                            .accessibilityElement(children: .combine)
+                    }
+                    if !daten.zuhause.isEmpty, !tunnel.kannBescheidGeben {
+                        Haarlinie()
+                        Text(T("limit.notice").fest)
+                            .ht(.zusatz, HTStyle.Farbe.leise)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.top, 14)
+                    }
+                }
+                .padding(.horizontal, HTStyle.Mass.rand)
+                .padding(.bottom, HTStyle.Mass.abstand * 2)
+            }
+            .scrollBounceBehavior(.basedOnSize)
         }
-        .padding(.vertical, 12)
-        .frame(minHeight: HTStyle.Mass.minZiel)
-        .contentShape(Rectangle())
     }
 }
 
@@ -275,13 +259,9 @@ struct VertrauteWLANsAnsicht: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                Text(T("profile.trusted"))
-                    .font(HTStyle.Schrift.titel)
-                    .foregroundStyle(HTStyle.Farbe.text)
-                    .accessibilityAddTraits(.isHeader)
+                HTTitel(T("profile.trusted"))
                 Text(T("profile.trusted.lead"))
-                    .font(HTStyle.Schrift.zeile)
-                    .foregroundStyle(HTStyle.Farbe.leise)
+                    .ht(.satz, HTStyle.Farbe.leise)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 6)
                 Haarlinie()
@@ -293,11 +273,10 @@ struct VertrauteWLANsAnsicht: View {
                         } label: {
                             HStack(spacing: 6) {
                                 Text(name)
-                                    .font(HTStyle.Schrift.zeile)
+                                    .ht(.satz)
                                     .lineLimit(2)
                                 Text(verbatim: "×")
-                                    .font(HTStyle.Schrift.zeile)
-                                    .foregroundStyle(HTStyle.Farbe.leise)
+                                    .ht(.satz, HTStyle.Farbe.leise)
                             }
                             .foregroundStyle(HTStyle.Farbe.text)
                             .padding(.horizontal, 12)
@@ -313,8 +292,7 @@ struct VertrauteWLANsAnsicht: View {
                         eingabeOffen.toggle()
                     } label: {
                         Text(T("profile.trusted.addtag"))
-                            .font(HTStyle.Schrift.zeile)
-                            .foregroundStyle(HTStyle.Farbe.leise)
+                            .ht(.satz, HTStyle.Farbe.leise)
                             .padding(.horizontal, 12)
                             .frame(minHeight: HTStyle.Mass.minZiel)
                             .overlay(Capsule()
@@ -326,8 +304,7 @@ struct VertrauteWLANsAnsicht: View {
                 .padding(.vertical, 10)
                 if daten.autoSchutz.bereinigteWLANs.isEmpty {
                     Text(T("profile.trusted.empty"))
-                        .font(HTStyle.Schrift.mini)
-                        .foregroundStyle(HTStyle.Farbe.leise)
+                        .ht(.zusatz, HTStyle.Farbe.leise)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if eingabeOffen {
@@ -335,8 +312,7 @@ struct VertrauteWLANsAnsicht: View {
                 }
                 if let aktuell = daten.letzterBefund?.name, !daten.autoSchutz.istVertraut(aktuell) {
                     Button(T("profile.trusted.current", aktuell)) { daten.vertrautHinzufuegen(aktuell) }
-                        .font(HTStyle.Schrift.kleinStark)
-                        .foregroundStyle(HTStyle.Farbe.text)
+                        .ht(.wort, HTStyle.Farbe.text)
                         .multilineTextAlignment(.leading)
                         .frame(minHeight: HTStyle.Mass.minZiel, alignment: .leading)
                 }
@@ -356,8 +332,7 @@ struct VertrauteWLANsAnsicht: View {
             TextField(T("profile.trusted.field"), text: $neuesWLAN)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
-                .font(HTStyle.Schrift.zeile)
-                .foregroundStyle(HTStyle.Farbe.text)
+                .ht(.satz, HTStyle.Farbe.text)
                 .padding(.horizontal, HTStyle.Mass.eng)
                 .frame(minHeight: HTStyle.Mass.minZiel)
                 .background(HTStyle.Farbe.flaeche)
@@ -386,10 +361,7 @@ struct SpeicherAnsicht: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: HTStyle.Mass.eng) {
-                Text(T("profile.storage"))
-                    .font(HTStyle.Schrift.titel)
-                    .foregroundStyle(HTStyle.Farbe.text)
-                    .accessibilityAddTraits(.isHeader)
+                HTTitel(T("profile.storage"))
                 satz(T("diary.local"))
                 satz(T("profile.storage.count", String(daten.tagebuch.eintraege.count)))
                 satz(T("profile.storage.notes"))
@@ -397,8 +369,7 @@ struct SpeicherAnsicht: View {
                 satz(T("profile.storage.nothing"))
                 // Immer da: Die Merkzettel des WireGuard-Tunnels gibt es auch ohne Einträge und ohne Plus.
                 Button(T("diary.clear")) { leerenFragen = true }
-                    .font(HTStyle.Schrift.zeileMittel)
-                    .foregroundStyle(HTStyle.Farbe.schlecht)
+                    .ht(.wort, HTStyle.Farbe.schlecht)
                     .frame(minHeight: HTStyle.Mass.minZiel)
             }
             .padding(.horizontal, HTStyle.Mass.rand)
@@ -419,8 +390,7 @@ struct SpeicherAnsicht: View {
 
     private func satz(_ s: String) -> some View {
         Text(s)
-            .font(HTStyle.Schrift.zeile)
-            .foregroundStyle(HTStyle.Farbe.leise)
+            .ht(.satz, HTStyle.Farbe.leise)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -431,18 +401,13 @@ struct DatenschutzHilfeAnsicht: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: HTStyle.Mass.eng) {
-                Text(T("profile.privacyhelp"))
-                    .font(HTStyle.Schrift.titel)
-                    .foregroundStyle(HTStyle.Farbe.text)
-                    .accessibilityAddTraits(.isHeader)
+                HTTitel(T("profile.privacyhelp"))
                 Text(T("profile.privacy.lead"))
-                    .font(HTStyle.Schrift.zeileStark)
-                    .foregroundStyle(HTStyle.Farbe.text)
+                    .ht(.zustand, HTStyle.Farbe.text)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, HTStyle.Mass.eng)
                 Text(T("vpninfo.title"))
-                    .font(HTStyle.Schrift.zeilenTitel)
-                    .foregroundStyle(HTStyle.Farbe.text)
+                    .ht(.zeileStark, HTStyle.Farbe.text)
                     .padding(.top, HTStyle.Mass.abstand)
                     .accessibilityAddTraits(.isHeader)
                 VPNDatenHinweisText()
@@ -450,15 +415,15 @@ struct DatenschutzHilfeAnsicht: View {
                 Haarlinie()
                     .padding(.top, HTStyle.Mass.eng)
                 Text(T("profile.help.title"))
-                    .font(HTStyle.Schrift.abschnitt)
-                    .foregroundStyle(HTStyle.Farbe.leise)
+                    .ht(.zusatz, HTStyle.Farbe.leise)
                     .accessibilityAddTraits(.isHeader)
                 satz(T("profile.auto.help"))
+                satz(T("profile.auto.killswitch.help"))
+                satz(T("lost.row.help"))
                 satz(T("profile.help.portal"))
                 satz(T("setup.guide.note"))
                 Text(T("profile.version", ProfilAnsicht.appVersion))
-                    .font(HTStyle.Schrift.mini)
-                    .foregroundStyle(HTStyle.Farbe.leise)
+                    .ht(.zusatz, HTStyle.Farbe.leise)
                     .padding(.top, HTStyle.Mass.eng)
             }
             .padding(.horizontal, HTStyle.Mass.rand)
@@ -473,8 +438,7 @@ struct DatenschutzHilfeAnsicht: View {
 
     private func satz(_ s: String) -> some View {
         Text(s)
-            .font(HTStyle.Schrift.zeile)
-            .foregroundStyle(HTStyle.Farbe.leise)
+            .ht(.satz, HTStyle.Farbe.leise)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
     }

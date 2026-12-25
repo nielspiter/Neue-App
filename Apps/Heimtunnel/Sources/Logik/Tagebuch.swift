@@ -50,6 +50,11 @@ extension TagebuchEintrag {
     }
 }
 
+extension TagebuchEintrag {
+    /// Dauer, wie sie in der Zeile steht, in ganzen Minuten. Tagessummen addieren genau diese Zahlen, damit jeder nachrechnen kann.
+    var minuten: Int { dauer > 0 && dauerUnbekannt != true ? Swift.max(1, Int((dauer / 60).rounded(.down))) : 0 }
+}
+
 /// Tagebuch mit fester Obergrenze; neueste Einträge zuerst.
 struct Tagebuch: Codable, Equatable {
     static let maximum = 500
@@ -229,6 +234,9 @@ extension Tagebuch {
 struct TagesGruppe: Equatable, Identifiable {
     let tag: Date
     let eintraege: [TagebuchEintrag]
+    /// Stücke, deren Verbindung schon am Vortag begann oder am nächsten Tag weiterging.
+    var seitGestern: Set<UUID> = []
+    var ueberMitternacht: Set<UUID> = []
     var id: Date { tag }
 
     /// Beginn und Ende des Kalendertags: bei der Zeitumstellung 23 oder 25 Stunden auseinander.
@@ -264,6 +272,11 @@ struct TagesGruppe: Equatable, Identifiable {
         eintraege.filter(\.geschuetzt).reduce(0) { $0 + $1.dauer }
     }
 
+    /// Dieselbe Summe aus den ganzen Minuten der Zeilen.
+    var summe: TimeInterval {
+        TimeInterval(eintraege.filter(\.geschuetzt).reduce(0) { $0 + $1.minuten } * 60)
+    }
+
     /// Verschiedene Zuhause der geschützten Einträge, in der Reihenfolge des ersten Auftretens.
     var zuhauseNamen: [String] {
         var out: [String] = []
@@ -279,13 +292,18 @@ extension Tagebuch {
     /// Stück dieses Tages; Balken, Summe, Liste und Tipp nehmen alle diese Stücke.
     func nachTagen(kalender: Calendar = .current) -> [TagesGruppe] {
         var tage: [Date: [TagebuchEintrag]] = [:]
+        var seit: Set<UUID> = [], weiter: Set<UUID> = []
         for e in eintraege {
-            for stueck in e.jeTag(kalender: kalender) {
+            let stuecke = e.jeTag(kalender: kalender)
+            for (nr, stueck) in stuecke.enumerated() {
                 tage[kalender.startOfDay(for: stueck.beginn), default: []].append(stueck)
+                if nr > 0 { seit.insert(stueck.id) }
+                if nr < stuecke.count - 1 { weiter.insert(stueck.id) }
             }
         }
         return tage.keys.sorted(by: >).map { tag in
-            TagesGruppe(tag: tag, eintraege: (tage[tag] ?? []).sorted { $0.beginn > $1.beginn })
+            let liste = (tage[tag] ?? []).sorted { $0.beginn > $1.beginn }, ids = Set(liste.map(\.id))
+            return TagesGruppe(tag: tag, eintraege: liste, seitGestern: seit.intersection(ids), ueberMitternacht: weiter.intersection(ids))
         }
     }
 

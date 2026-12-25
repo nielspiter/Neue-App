@@ -81,12 +81,12 @@ extension HTStilSatz {
         leise: HTFarbPaar(0x5A636B, 0xA6ABB3),
         akzent: HTFarbPaar(0x17181B, 0xF2F2F4),
         aufAkzent: HTFarbPaar(0xFFFFFF, 0x0B0B0F),
-        feld: HTFarbPaar(0xF6F7F9, 0x16171C),
-        linie: HTFarbPaar(0xE2E3E6, 0x2A2B31),
-        haar: HTFarbPaar(0xECEDF0, 0x1F2026),
+        feld: HTFarbPaar(0xF4F6F9, 0x1A1B21),
+        linie: HTFarbPaar(0xE2E5E9, 0x2A2B31),
+        haar: HTFarbPaar(0xE2E5E9, 0x2A2B31),
         gut: HTFarbPaar(0x5AA50F, 0xB8E04A),
         vorsicht: HTFarbPaar(0xE8A33D, 0xF0B455),
-        schlecht: HTFarbPaar(0xD92D2A, 0xFF6B6F),
+        schlecht: HTFarbPaar(0xD32F2F, 0xFF6B6F),
         titelFett: "System-Semibold",
         titelHalbfett: "System-Medium",
         textNormal: "System-Regular",
@@ -94,7 +94,7 @@ extension HTStilSatz {
         textFett: "System-Semibold",
         monoNormal: "AzeretMono-Light",
         monoHalbfett: "AzeretMono-Medium",
-        radius: 16,
+        radius: 17,
         strecke: 2,
         leicht: true,
         rahmen: 1,
@@ -209,9 +209,9 @@ extension HTStilSatz {
     static let alle: [HTStilSatz] = [stillgrau, klarlicht, statuslampen, schaltplan, zimmerkarte, abfahrtstafel, patchfeld]
 }
 
-/// Einzige Stelle für Farben, Schriften, Abstände und Radien der App.
+/// Einzige Stelle für Farben, Abstände und Radien der App; die Schriften stehen in `HTRolle`.
 /// Regeln (SOLL „Kein KI-Look“ + „Grundstil leicht und modern“): keine Verläufe, keine Karten-Stapel, keine Symbole im Kreis;
-/// Haarlinien statt Rahmen, Schatten nur weich am Hauptknopf, Status als kleiner Punkt immer mit Wort.
+/// Haarlinien statt Rahmen, keine Schatten am Knopf, Status als kleiner Punkt immer mit Wort.
 enum HTStyle {
     /// Aktiver Grundstil. Ein Wechsel ist nur dieser eine Wert.
     static let aktiv: HTStilSatz = .stillgrau
@@ -228,23 +228,20 @@ enum HTStyle {
         static let gut = farbe(HTStyle.aktiv.gut)
         static let warnung = farbe(HTStyle.aktiv.vorsicht)
         static let schlecht = farbe(HTStyle.aktiv.schlecht)
-        static let streckeAus = farbe(HTStyle.aktiv.haar)
-        /// Leere Röhre (Markenzeichen, D1).
-        static let roehre = farbe(HTFarbPaar(0xE6EAEE, 0x26282E))
-        /// Umriss des Tagestunnels, solange nichts war.
-        static let tagRand = farbe(HTFarbPaar(0xD5DAE0, 0x3A3E47))
+        /// Grund eines Blatts: im Dunkeln etwas heller als die Seite dahinter.
+        static let blatt = farbe(HTFarbPaar(0xFFFFFF, 0x141519))
+        /// Die zwei gleich starken Antworten Ja und Nein.
+        static let antwort = farbe(HTFarbPaar(0xEBEEF2, 0x26272E))
+        /// Leere Tagesröhre.
+        static let tagRand = farbe(HTFarbPaar(0xCBD2D9, 0x454A54))
         /// Innenraum der Röhre im Aufbau und nach einem Fehler: ohne Farbe, weil noch nichts geschützt ist.
-        static let roehreBau = farbe(HTFarbPaar(0xF1F3F5, 0x1B1C22))
+        static let roehreBau = farbe(HTFarbPaar(0xF0F3F6, 0x1B1C22))
         /// Innenraum der geschlossenen Röhre.
         static let roehreInnen = farbe(HTFarbPaar(0xEEF7E4, 0x1D2A10))
-        /// Licht im Fenster: das Haus ist erreicht. Dieses Gelb kommt sonst nirgends vor.
-        static let licht = farbe(HTFarbPaar(0xFFC93C))
-        /// Noch nicht gebaute Wand.
-        static let offeneWand = farbe(HTFarbPaar(0xAEB7C0, 0x5B616B))
-        /// Haus, das nicht erreicht wurde.
+        /// Licht im Fenster: das Haus ist erreicht. Dieses Gelb kommt nur in Fenstern vor, die gerade leuchten.
+        static let licht = farbe(HTFarbPaar(0xFFC233, 0xFFC93C))
+        /// Noch nicht gebaute Wand und ein Haus, das nicht erreicht wurde.
         static let fern = farbe(HTFarbPaar(0x9AA3AD, 0x737A85))
-        /// Weicher Schatten (nur Hauptknopf).
-        static let schatten = Color.black.opacity(0.08)
 
         static func ampel(_ a: Ampel) -> Color {
             switch a {
@@ -270,114 +267,8 @@ enum HTStyle {
         }
     }
 
-    /// Schriften wachsen mit Dynamic Type. Die Systemschrift tut das nur als Textstil: Eine feste Punktgröße blieb bei jeder
-    /// Einstellung gleich klein (Designprüfung 22.12.2026). Nur die sehr großen Zahlen (ab 40 pt) bleiben fest.
-    enum Schrift {
-        // Titel (Bai Jamjuree)
-        static let ort = kopfSchrift(HTStyle.aktiv.titelFett, 22, .title2, .bold)
-        static let titel = kopfSchrift(HTStyle.aktiv.titelFett, 24, .title2, .bold)
-        static let titelGross = kopfSchrift(HTStyle.aktiv.titelFett, 26, .title, .bold)
-        static let frage = kopfSchrift(HTStyle.aktiv.titelFett, 23, .title2, .bold)
-        static let zielName = kopfSchrift(HTStyle.aktiv.titelFett, 19, .title3, .bold)
-        static let preis = kopfSchrift(HTStyle.aktiv.zahlLeicht ?? HTStyle.aktiv.titelFett, 52, .largeTitle, HTStyle.aktiv.leicht ? .light : .bold)
-        /// Preis auf dem kleinen iPhone.
-        static let preisKlein = kopfSchrift(HTStyle.aktiv.zahlLeicht ?? HTStyle.aktiv.titelFett, 36, .largeTitle, HTStyle.aktiv.leicht ? .light : .bold)
-        static let zahlTag = kopfSchrift(HTStyle.aktiv.zahlLeicht ?? HTStyle.aktiv.titelFett, 52, .largeTitle, .light)
-        static let taste = kopfSchrift(HTStyle.aktiv.titelFett, 19, .headline, .bold)
-        static let knopf = kopfSchrift(HTStyle.aktiv.titelFett, 15, .subheadline, .bold)
-        static let knopfKlein = kopfSchrift(HTStyle.aktiv.titelHalbfett, 13, .footnote, .semibold)
-
-        // Text (Geologica)
-        static let satz = textSchrift(HTStyle.aktiv.textNormal, 17, .body, .regular)
-        static let zeile = textSchrift(HTStyle.aktiv.textNormal, 15, .body, .regular)
-        static let zeileStark = textSchrift(HTStyle.aktiv.textFett, 15, .body, .bold)
-        static let zeileMittel = textSchrift(HTStyle.aktiv.textMittel, 15, .body, .medium)
-        static let regel = textSchrift(HTStyle.aktiv.textNormal, 16, .body, .regular)
-        static let regelStark = textSchrift(HTStyle.aktiv.textFett, 16, .body, .bold)
-        static let klein = textSchrift(HTStyle.aktiv.textNormal, 13, .footnote, .regular)
-        static let kleinStark = textSchrift(HTStyle.aktiv.textFett, 13, .footnote, .bold)
-        static let mini = textSchrift(HTStyle.aktiv.textNormal, 13, .caption, .regular)
-        static let miniStark = textSchrift(HTStyle.aktiv.textFett, 13, .caption, .bold)
-        static let abschnitt = textSchrift(HTStyle.aktiv.textMittel, 14, .subheadline, .medium)
-        static let station = textSchrift(HTStyle.aktiv.textMittel, 15, .subheadline, .medium)
-        static let streckenText = textSchrift(HTStyle.aktiv.textFett, 13, .footnote, .bold)
-        static let reiter = textSchrift(HTStyle.aktiv.textMittel, 13, .caption2, .medium)
-        static let reiterAktiv = textSchrift(HTStyle.aktiv.textFett, 13, .caption2, .bold)
-
-        // Zahlen und Herkunft (Sometype Mono)
-        static let etikett = monoSchrift(HTStyle.aktiv.monoNormal, 13, .caption2, .regular)
-        /// Uhrzeiten im Tagebuch: Textschrift mit gleich breiten Ziffern.
-        static let uhrzeit = textSchrift(HTStyle.aktiv.textNormal, 15, .subheadline, .regular).monospacedDigit()
-        static let zahl = monoSchrift(HTStyle.aktiv.monoHalbfett, 20, .title3, .semibold)
-        static let zaehlwerk = HTStyle.aktiv.zahlLeicht.map { kopfSchrift($0, 64, .largeTitle, .light) }
-            ?? monoSchrift(HTStyle.aktiv.monoHalbfett, 64, .largeTitle, .semibold)
-        /// Großer leichter Ortsname/Titel auf dem Start (nur leichte Stile; sonst wie `ort`).
-        static let ortGross = HTStyle.aktiv.zahlLeicht.map { kopfSchrift($0, 34, .largeTitle, .light) } ?? ort
-        /// Dieselbe Aussage auf dem kleinen iPhone: eine Zeile statt zwei.
-        static let ortMittel = HTStyle.aktiv.zahlLeicht.map { kopfSchrift($0, 28, .title, .light) } ?? ort
-        /// „Verbunden“ über der großen Dauer.
-        static let zustandKlein = textSchrift(HTStyle.aktiv.textMittel, 20, .title3, .medium)
-        /// „Bin ich gerade geschützt?“
-        static let schutz = textSchrift(HTStyle.aktiv.textFett, 17, .body, .semibold)
-        /// Großer leichter Name des Standard-Ziels („Meine Zuhause“).
-        static let zielGross = HTStyle.aktiv.zahlLeicht.map { kopfSchrift($0, 46, .largeTitle, .light) } ?? titelGross
-        /// Dasselbe eine Stufe kleiner, wenn der Name sonst mitten im Wort bräche (kleines iPhone).
-        static let zielMittel = HTStyle.aktiv.zahlLeicht.map { kopfSchrift($0, 34, .largeTitle, .light) } ?? titelGross
-        /// Große leichte Ziffer der nummerierten Schritte beim Einrichten (Astra 4-a).
-        static let schrittNummer = HTStyle.aktiv.zahlLeicht.map { kopfSchrift($0, 26, .title, .light) } ?? titel
-        /// Urteil in einem Satz (WLAN-Prüfung) und die drei Aussagen vor dem Einrichten.
-        static let urteil = kopfSchrift(HTStyle.aktiv.titelHalbfett, 28, .title, .semibold)
-        static let grosseAussage = kopfSchrift(HTStyle.aktiv.titelHalbfett, 24, .title2, .semibold)
-        /// Dauer der laufenden Verbindung.
-        static let dauer = kopfSchrift(HTStyle.aktiv.zahlLeicht ?? HTStyle.aktiv.titelFett, 52, .largeTitle, .light)
-        /// Titel einer Zeile (Befund, Schritt, weiteres Zuhause).
-        static let aussage = textSchrift(HTStyle.aktiv.textFett, 17, .body, .bold)
-        static let zeilenTitel = textSchrift(HTStyle.aktiv.textMittel, 16, .body, .medium)
-        /// Herkunft einer Aussage („gemessen“, „vermutet“) in Grotesk statt Mono, gut lesbar.
-        static let herkunft = textSchrift(HTStyle.aktiv.textMittel, 13, .footnote, .medium)
-
-        /// Textstil, der bei normaler Einstellung der gewünschten Größe am nächsten liegt; `nil` = große Zahl, feste Größe.
-        static func systemStil(_ groesse: CGFloat) -> Font.TextStyle? {
-            switch groesse {
-            case ..<14: return .footnote
-            case ..<16: return .subheadline
-            case ..<17: return .callout
-            case ..<19: return .body
-            case ..<22: return .title3
-            case ..<25: return .title2
-            case ..<31: return .title
-            case ..<40: return .largeTitle
-            default: return nil
-            }
-        }
-
-        private static func system(_ groesse: CGFloat, _ gewicht: Font.Weight, _ design: Font.Design = .default) -> Font {
-            guard let stil = systemStil(groesse) else { return .system(size: groesse, weight: gewicht, design: design) }
-            return .system(stil, design: design, weight: gewicht)
-        }
-
-        private static func vorhanden(_ name: String) -> Bool {
-            UIFont(name: name, size: 12) != nil
-        }
-
-        private static func kopfSchrift(_ name: String, _ groesse: CGFloat, _ stil: Font.TextStyle, _ gewicht: Font.Weight) -> Font {
-            vorhanden(name) ? Font.custom(name, size: groesse, relativeTo: stil) : system(groesse, gewicht)
-        }
-
-        private static func textSchrift(_ name: String, _ groesse: CGFloat, _ stil: Font.TextStyle, _ gewicht: Font.Weight) -> Font {
-            vorhanden(name) ? Font.custom(name, size: groesse, relativeTo: stil) : system(groesse, gewicht)
-        }
-
-        private static func monoSchrift(_ name: String, _ groesse: CGFloat, _ stil: Font.TextStyle, _ gewicht: Font.Weight) -> Font {
-            vorhanden(name)
-                ? Font.custom(name, size: groesse, relativeTo: stil)
-                : system(groesse, gewicht, .monospaced)
-        }
-    }
-
     enum Mass {
         static let rand: CGFloat = 20
-        static let randFeld: CGFloat = 16
         static let abstand: CGFloat = 16
         static let eng: CGFloat = 8
         static let radius: CGFloat = HTStyle.aktiv.radius
@@ -385,106 +276,91 @@ enum HTStyle {
         static let radiusTaste: CGFloat = HTStyle.aktiv.leicht ? 10 : 3
         static let linie: CGFloat = 1
         static let rahmen: CGFloat = HTStyle.aktiv.rahmen
-        static let strecke: CGFloat = HTStyle.aktiv.strecke
-        static let station: CGFloat = HTStyle.aktiv.leicht ? 12 : 24
-        static let stationRahmen: CGFloat = HTStyle.aktiv.leicht ? 1.5 : 3
         static let leuchte: CGFloat = HTStyle.aktiv.leicht ? 8 : 12
         /// Halt auf der senkrechten Schritt-Linie (ohne / mit Nummer).
         static let halt: CGFloat = 12
         static let haltNummer: CGFloat = 22
         /// Einzug des Inhalts rechts der Schritt-Linie.
         static let haltEinzug: CGFloat = 34
-        static let tastenUnterkante: CGFloat = HTStyle.aktiv.unterkante
         static let schalterBreite: CGFloat = HTStyle.aktiv.leicht ? 51 : 58
         static let schalterHoehe: CGFloat = HTStyle.aktiv.leicht ? 31 : 30
-        static let symbol: CGFloat = 26
-        static let symbolStrich: CGFloat = HTStyle.aktiv.leicht ? 1.5 : 2
-        static let reiterHoehe: CGFloat = 50
         static let knopfHoehe: CGFloat = 58
         static let minZiel: CGFloat = 44
-        /// Strichmuster der ungeschützten Strecke (3 Strich, 9 Lücke).
-        static let strichMuster: [CGFloat] = HTStyle.aktiv.leicht ? [1, 7] : [3, 9]
     }
 }
 
-/// Beschriftung eines großen Knopfs: bei sehr großer Schrift eine Zeile mit höchstens 28 pt in 64 pt Höhe, damit der Knopf den Inhalt
-/// darüber nicht verdrängt; sonst wie bisher.
+/// Beschriftung eines großen Knopfs: 58 hoch, auf dem kleinen iPhone 54, bei größter Schrift 64; höchstens zwei Zeilen.
 struct HTKnopfText<Inhalt: View>: View {
-    var hoehe: CGFloat = HTStyle.Mass.knopfHoehe
     @ViewBuilder let inhalt: Inhalt
     @Environment(\.dynamicTypeSize) private var schrift
+    @Environment(\.htPlatz) private var platz
+
+    private var hoehe: CGFloat {
+        if schrift.isAccessibilitySize { return platz.klein ? 58 : 64 }
+        return platz.klein ? 54 : HTStyle.Mass.knopfHoehe
+    }
 
     var body: some View {
-        let gross = schrift.isAccessibilitySize
         inhalt
-            .font(HTStyle.Schrift.taste)
-            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-            .lineLimit(gross ? 1 : 2)
-            .minimumScaleFactor(0.7)
+            .ht(.knopf)
+            .lineLimit(2)
+            .minimumScaleFactor(0.8)
             .multilineTextAlignment(.center)
-            .padding(.horizontal, HTStyle.Mass.abstand)
-            .padding(.vertical, 10)
-            .frame(maxWidth: .infinity, minHeight: gross ? 64 : hoehe)
+            .padding(.horizontal, platz.schmal ? 8 : HTStyle.Mass.abstand)
+            .padding(.vertical, 8)
+            .frame(maxWidth: .infinity, minHeight: hoehe)
     }
 }
 
-extension View {
-    /// Fester Bereich unten: Der Inhalt darüber läuft auf 24 pt in die Grundfarbe aus, statt mitten im Buchstaben zu enden.
-    func htKnopfBereich() -> some View {
-        background(HTStyle.Farbe.grund)
-            .overlay(alignment: .top) {
-                LinearGradient(colors: [HTStyle.Farbe.grund.opacity(0), HTStyle.Farbe.grund], startPoint: .top, endPoint: .bottom)
-                    .frame(height: 24).offset(y: -24).allowsHitTesting(false).accessibilityHidden(true)
-            }
-    }
-}
-
-/// Hauptknopf. Leicht: Akzentfläche, sanft gerundet, weicher Schatten, kein Rahmen.
-/// Schwer (Fassung 1): Taste mit schwarzer Fläche, 2-pt-Rahmen, dicke Unterkante (gedrückt: dünn).
+/// Hauptknopf: schwarze Fläche, ohne Rahmen und Schatten, höchstens einer je Bild.
 struct HTHauptKnopf: ButtonStyle {
     var aktiv = true
 
     func makeBody(configuration: Configuration) -> some View {
-        if HTStyle.aktiv.leicht {
-            return AnyView(HTKnopfText { configuration.label }
-                .foregroundStyle(aktiv ? HTStyle.Farbe.aufAkzent : HTStyle.Farbe.leise)
-                .background(aktiv ? HTStyle.Farbe.akzent : HTStyle.Farbe.flaeche)
-                .clipShape(RoundedRectangle(cornerRadius: HTStyle.Mass.radius, style: .continuous))
-                .shadow(color: Color.black.opacity(aktiv ? 0.08 : 0), radius: 12, x: 0, y: 6)
-                .opacity(configuration.isPressed ? 0.85 : 1)
-                .scaleEffect(configuration.isPressed ? 0.99 : 1))
-        }
-        let unterkante = configuration.isPressed ? HTStyle.Mass.rahmen : HTStyle.Mass.tastenUnterkante
-        let schwer = configuration.label
-            .font(HTStyle.Schrift.taste)
-            .multilineTextAlignment(.center)
+        HTKnopfText { configuration.label }
             .foregroundStyle(aktiv ? HTStyle.Farbe.aufAkzent : HTStyle.Farbe.leise)
-            .padding(.horizontal, HTStyle.Mass.abstand)
-            .padding(.vertical, 10)
-            .frame(maxWidth: .infinity, minHeight: HTStyle.Mass.knopfHoehe)
-            .background(aktiv ? HTStyle.Farbe.akzent : HTStyle.Farbe.haar)
-            .overlay(alignment: .bottom) {
-                Rectangle().fill(HTStyle.Farbe.linie).frame(height: unterkante)
-            }
-            .clipShape(RoundedRectangle(cornerRadius: HTStyle.Mass.radius))
-            .overlay(RoundedRectangle(cornerRadius: HTStyle.Mass.radius).stroke(HTStyle.Farbe.linie, lineWidth: HTStyle.Mass.rahmen))
-        return AnyView(schwer)
+            .background(aktiv ? HTStyle.Farbe.akzent : HTStyle.Farbe.flaeche)
+            .clipShape(RoundedRectangle(cornerRadius: HTStyle.Mass.radius, style: .continuous))
+            .contentShape(Rectangle())
+            .opacity(configuration.isPressed ? 0.85 : 1)
+            .scaleEffect(configuration.isPressed ? 0.99 : 1)
     }
 }
 
-/// Zweiter Knopf: 2-pt-Rahmen, keine Fläche, volle Breite.
-struct HTNebenKnopf: ButtonStyle {
+/// „Trennen“, „Verbinden abbrechen“, „Tunnel beenden“: kräftiger Rand statt Fläche, damit er klar ein Knopf ist und keine Statuszeile.
+struct HTTrennKnopf: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(HTStyle.Schrift.knopf)
-            .multilineTextAlignment(.center)
+        HTKnopfText { configuration.label }
             .foregroundStyle(HTStyle.Farbe.text)
-            .padding(.horizontal, HTStyle.Mass.eng)
-            .padding(.vertical, 8)
-            .frame(maxWidth: .infinity, minHeight: HTStyle.Mass.minZiel)
             .background(configuration.isPressed ? HTStyle.Farbe.flaeche : Color.clear)
-            .overlay(RoundedRectangle(cornerRadius: HTStyle.Mass.radius).stroke(HTStyle.Farbe.linie, lineWidth: HTStyle.Mass.rahmen))
+            .overlay(RoundedRectangle(cornerRadius: HTStyle.Mass.radius, style: .continuous).strokeBorder(HTStyle.Farbe.text, lineWidth: 1.5))
             .contentShape(Rectangle())
+    }
+}
+
+/// Zweiter Weg unter dem Hauptknopf: nur ein Wort, 46 hoch.
+struct HTTextKnopf: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        TextKnopfBild { configuration.label }
+            .opacity(configuration.isPressed ? 0.5 : 1)
+    }
+
+    private struct TextKnopfBild<Inhalt: View>: View {
+        @ViewBuilder let inhalt: Inhalt
+        @Environment(\.htPlatz) private var platz
+        @Environment(\.dynamicTypeSize) private var schrift
+
+        var body: some View {
+            inhalt
+                .ht(.textknopf, HTStyle.Farbe.text)
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
+                .minimumScaleFactor(0.8)
+                .frame(maxWidth: .infinity, minHeight: schrift.isAccessibilitySize ? 50 : (platz.klein ? 44 : 46))
+                .contentShape(Rectangle())
+                // Hoch zu treffen, aber leicht: Er darf 8 näher an den Rand.
+                .padding(.bottom, -8)
+        }
     }
 }
 
@@ -492,8 +368,7 @@ struct HTNebenKnopf: ButtonStyle {
 struct HTZeilenKnopf: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(HTStyle.Schrift.knopfKlein)
-            .foregroundStyle(HTStyle.Farbe.text)
+            .ht(.antwort, HTStyle.Farbe.text)
             .padding(.horizontal, 10)
             .frame(minWidth: HTStyle.Mass.minZiel, minHeight: HTStyle.Mass.minZiel)
             .background(configuration.isPressed ? HTStyle.Farbe.flaeche : Color.clear)
@@ -530,7 +405,7 @@ struct HTSchiebeschalter: ToggleStyle {
             // Leicht: runde Spur, weißer Knopf, an = Akzentfarbe (wie ein moderner Schalter, ohne Rahmen).
             ZStack(alignment: an ? .trailing : .leading) {
                 Capsule().fill(an ? HTStyle.Farbe.akzent : HTStyle.Farbe.linie)
-                Circle().fill(HTStyle.Farbe.grund)
+                Circle().fill(an ? HTStyle.Farbe.grund : Color.white)
                     .shadow(color: Color.black.opacity(0.12), radius: 2, x: 0, y: 1)
                     .padding(2)
             }

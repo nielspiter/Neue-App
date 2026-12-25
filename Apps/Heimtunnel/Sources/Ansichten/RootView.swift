@@ -57,7 +57,7 @@ struct RootView: View {
     @State private var bearbeiten: HomeTunnel?
     @StateObject private var netz = NetzWaechter()
     /// Welcher Tag „Heute“ heißt; wechselt um Mitternacht mit.
-    @State private var heute = Date()
+    @State private var heute = UserDefaults.standard.bool(forKey: "seedDemo") ? AppDaten.demoZeit(tage: 0, stunde: 9, minute: 41) : Date()
     @State private var hintergrundZeit = HintergrundZeit()
 
     let reiter: [MenueEintrag] = [
@@ -68,37 +68,15 @@ struct RootView: View {
     ]
 
     var body: some View {
-        VStack(spacing: 0) {
-            ZStack {
-                switch tab {
-                case "homes":
-                    ZuhauseAnsicht(zeigeEinrichten: einrichten, zeigeBezahlseite: { zeigeBezahlseite = true },
-                                   bearbeiten: { bearbeiten = $0 })
-                case "diary":
-                    TagebuchAnsicht(heute: heute, zeigeBezahlseite: { zeigeBezahlseite = true })
-                case "profile":
-                    ProfilAnsicht(zeigeBezahlseite: { zeigeBezahlseite = true },
-                                  zeigeZuhause: { tab = "homes" })
-                default:
-                    StartAnsicht(zeigePruefung: $zeigePruefung,
-                                 zeigeEinrichten: einrichten,
-                                 zeigeBezahlseite: { zeigeBezahlseite = true },
-                                 zeigeZuhause: { tab = "homes" },
-                                 zeigeZugang: { bearbeiten = $0 },
-                                 zeigeEinstellungen: { tab = "profile" },
-                                 netzDa: netz.netzDa)
-                }
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            MenueLeiste(auswahl: $tab, eintraege: reiter)
-                // Wie Apples Menüleiste fast fest: Vier Wörter nebeneinander würden sonst abgeschnitten.
-                .dynamicTypeSize(...DynamicTypeSize.xLarge)
+        GeometryReader { fenster in
+            seiten(leiste: fenster.safeAreaInsets.bottom > 0 ? 49 : 58)
+                .environment(\.htPlatz, HTPlatz(fenster.size, raender: fenster.safeAreaInsets))
         }
         .background(HTStyle.Farbe.grund.ignoresSafeArea())
         .tint(HTStyle.Farbe.text)
-        .sheet(isPresented: $zeigeEinrichten) { EinrichtenAnsicht() }
-        .sheet(item: $bearbeiten) { EinrichtenAnsicht(bearbeiten: $0) }
-        .sheet(isPresented: $zeigeBezahlseite) { BezahlAnsicht() }
+        .sheet(isPresented: $zeigeEinrichten) { EinrichtenAnsicht().htBlatt() }
+        .sheet(item: $bearbeiten) { EinrichtenAnsicht(bearbeiten: $0).htBlatt() }
+        .sheet(isPresented: $zeigeBezahlseite) { BezahlAnsicht().htBlatt() }
         .task {
             let d = daten
             let p = plus
@@ -176,11 +154,41 @@ struct RootView: View {
             guard phase == .active else { return }
             Task { await neuPruefen() }
         }
-        .modifier(TagWechsel { heute = Date() })
+        .modifier(TagWechsel { if !UserDefaults.standard.bool(forKey: "seedDemo") { heute = Date() } })
         .onChange(of: daten.autoSchutz) { _, neu in
             Task { await autoSchutzUebernehmen(neu) }
         }
     }
+
+    private func seiten(leiste: CGFloat) -> some View {
+        VStack(spacing: 0) {
+            ZStack {
+                switch tab {
+                case "homes":
+                    ZuhauseAnsicht(zeigeEinrichten: einrichten, zeigeBezahlseite: { zeigeBezahlseite = true },
+                                   bearbeiten: { bearbeiten = $0 })
+                case "diary":
+                    TagebuchAnsicht(heute: heute, zeigeBezahlseite: { zeigeBezahlseite = true })
+                case "profile":
+                    ProfilAnsicht(zeigeBezahlseite: { zeigeBezahlseite = true },
+                                  zeigeZuhause: { tab = "homes" })
+                default:
+                    StartAnsicht(zeigePruefung: $zeigePruefung,
+                                 zeigeEinrichten: einrichten,
+                                 zeigeBezahlseite: { zeigeBezahlseite = true },
+                                 zeigeZuhause: { tab = "homes" },
+                                 zeigeZugang: { bearbeiten = $0 },
+                                 zeigeEinstellungen: { tab = "profile" },
+                                 netzDa: netz.netzDa && !demoOhneNetz)
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            MenueLeiste(auswahl: $tab, eintraege: reiter, licht: tunnel.zustand == .verbunden, hoehe: leiste)
+        }
+    }
+
+    /// Nur für Belegbilder.
+    private var demoOhneNetz: Bool { UserDefaults.standard.string(forKey: "demoZustand") == "keinnetz" }
 
     /// Nach Netzwechsel oder Rückkehr in die App: Name, Befund und „geprüft um“ sollen zum jetzigen Ort gehören.
     private func neuPruefen() async {
