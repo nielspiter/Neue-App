@@ -3,7 +3,7 @@ import UIKit
 import PhotoCore
 
 /// Grundstil von Valtago: Die Karte liegt frei auf Weiß und ist das einzig Bunte. Systemschrift, große Zahlen sehr leicht,
-/// fast schwarze Knöpfe, ein Blau nur für Gemessenes: Randmaß, Lage des Marktpreises und Verlaufslinie. Keine Kästen, keine Farbverläufe auf Flächen.
+/// fast schwarze Knöpfe, ein Blau nur für Gemessenes: Randmaß, Lage des Marktpreises und Verlaufslinie. Keine Kästen, keine bunten Farbverläufe.
 /// Alle Farben, Schriften und Maße stehen nur hier und in `AppRecipe.theme`.
 enum KWStyle {
     // MARK: Farben (hell / dunkel)
@@ -22,6 +22,8 @@ enum KWStyle {
     static let mute = dynamic(0x5F6673, 0xA0A6B2)
     /// Trennlinien.
     static let line = dynamic(0xE9EAEE, 0x26282F)
+    /// Linie einer Skala und die gepunktete Höhe des Anfangs.
+    static let scale = dynamic(0xC9CDD6, 0x4A4E59)
     /// Akzent, nur für Gemessenes: Randmaß, Lage des Marktpreises, Verlaufslinie.
     static let ac = dynamic(0x4F5BFF, 0x8F98FF)
     /// Schrift auf `ac`.
@@ -70,14 +72,37 @@ enum KWStyle {
         .system(size: scaled(size, style), weight: weight)
     }
 
-    /// Größte Schrift der App. Darüber brächen Wörter wie „Zentrierung“ mitten im Wort.
-    static let largestText: DynamicTypeSize = .accessibility3
-    private static let largestTraits = UITraitCollection(preferredContentSizeCategory: .accessibilityExtraLarge)
+    /// Text, der bis zur größten Stufe mitwächst (17 → 53). Ist ein Wort darin breiter als `width`, wird nur so weit verkleinert,
+    /// dass es in eine Zeile passt: Kein Wort bricht in der Mitte um.
+    static func body(_ size: CGFloat, weight: Font.Weight = .regular, relativeTo style: Font.TextStyle = .body, fitting text: String,
+                     width: CGFloat = narrowest) -> Font {
+        .system(size: fitted(text, size: scaled(size, style, upTo: fullTraits), width: width), weight: weight)
+    }
 
-    /// Wächst mit der eingestellten Schriftgröße (wie `relativeTo` bei eigenen Schriften), höchstens bis `largestText`.
-    static func scaled(_ size: CGFloat, _ style: Font.TextStyle) -> CGFloat {
+    /// Textbreite des schmalsten iPhones (375 ohne die Seitenränder).
+    static let narrowest: CGFloat = 335
+
+    static func fitted(_ text: String, size: CGFloat, width: CGFloat) -> CGFloat {
+        guard size > 24, width > 0 else { return size }
+        let font = UIFont.systemFont(ofSize: size, weight: .semibold)
+        // Geschützte Leerzeichen halten zusammen, was in einer Zeile stehen soll („1. Januar 2027“).
+        let words = text.split { $0 == " " || $0 == "\n" || $0 == "-" }
+        let widest = words.map { (String($0) as NSString).size(withAttributes: [.font: font]).width }.max() ?? 0
+        return widest > width ? max(size * width / widest * 0.98, 20) : size
+    }
+
+    /// Größte Schrift der App: die größte Stufe des iPhones.
+    static let largestText: DynamicTypeSize = .accessibility5
+    private static let fullTraits = UITraitCollection(preferredContentSizeCategory: .accessibilityExtraExtraExtraLarge)
+    /// Titel, Knöpfe und Texte ohne `fitting` wachsen bis Stufe 3 (17 → 40). Darüber brächen lange Wörter mitten im Wort.
+    private static let plainTraits = UITraitCollection(preferredContentSizeCategory: .accessibilityExtraLarge)
+
+    /// Wächst mit der eingestellten Schriftgröße (wie `relativeTo` bei eigenen Schriften), höchstens bis Stufe 3.
+    static func scaled(_ size: CGFloat, _ style: Font.TextStyle) -> CGFloat { scaled(size, style, upTo: plainTraits) }
+
+    private static func scaled(_ size: CGFloat, _ style: Font.TextStyle, upTo largest: UITraitCollection) -> CGFloat {
         let metrics = UIFontMetrics(forTextStyle: uiTextStyle(style))
-        return min(metrics.scaledValue(for: size), metrics.scaledValue(for: size, compatibleWith: largestTraits))
+        return min(metrics.scaledValue(for: size), metrics.scaledValue(for: size, compatibleWith: largest))
     }
 
     static func uiTextStyle(_ style: Font.TextStyle) -> UIFont.TextStyle {
@@ -136,14 +161,16 @@ enum KWStyle {
 
 extension View {
     /// Bildschirmgrund. `isRolled`: Inhalt liegt schon unter der Kopfleiste (`kwRolled`); dann schließt sie mit etwas Abstand und
-    /// einer feinen Linie ab, damit unter den runden Knöpfen keine halben Buchstaben hervorschauen.
-    func kwScreen(isRolled: Bool = false) -> some View {
+    /// einer feinen Linie ab, damit unter den runden Knöpfen keine halben Buchstaben hervorschauen. `isOpen`: Der Inhalt beginnt schon
+    /// zwischen den Knöpfen der Kopfleiste; dann deckt sie erst beim Rollen.
+    func kwScreen(isRolled: Bool = false, isOpen: Bool = false) -> some View {
         background(KWStyle.bg.ignoresSafeArea())
             .overlay(alignment: .top) {
                 // Beim Rollen verschwindet der Inhalt unter Uhr und Kopfleiste, statt durch sie hindurchzuscheinen.
                 Color.clear.frame(height: isRolled ? 8 : 1)
                     .background(KWStyle.bg, ignoresSafeAreaEdges: .top)
                     .overlay(alignment: .bottom) { if isRolled { KWHairline() } }
+                    .opacity(isOpen && !isRolled ? 0 : 1)
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
             }
@@ -160,6 +187,15 @@ extension View {
     }
 
     func kwRollSpace() -> some View { coordinateSpace(.named("kwRoll")) }
+
+    /// Über der Menüleiste blendet der Inhalt weich aus, statt mitten in einer Zeile abzureißen.
+    func kwFade() -> some View { modifier(KWFade()) }
+
+    /// Das Bild steht zwischen den Knöpfen der Kopfleiste: iOS 26 soll es dort nicht weichzeichnen.
+    @ViewBuilder
+    func kwClearTop(_ isClear: Bool) -> some View {
+        if #available(iOS 26.0, *) { scrollEdgeEffectHidden(isClear, for: .top) } else { self }
+    }
 
     /// Ruhige Fläche für Texte zum Kopieren.
     func kwSurface(_ radius: CGFloat = 18) -> some View {
@@ -195,6 +231,23 @@ extension View {
     }
 }
 
+private struct KWFade: ViewModifier {
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    func body(content: Content) -> some View {
+        let isLarge = typeSize.isAccessibilitySize
+        content
+            // Am Ende der Seite steht die letzte Zeile über dem Verlauf.
+            .contentMargins(.bottom, isLarge ? 44 : 4, for: .scrollContent)
+            .overlay(alignment: .bottom) {
+                LinearGradient(colors: [KWStyle.bg.opacity(0), KWStyle.bg], startPoint: .top, endPoint: .bottom)
+                    .frame(height: isLarge ? 64 : 24)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
+    }
+}
+
 /// Was eine Seite ihrem Inhalt mitgibt: die sichtbare Höhe und den Weg zu einer Stelle weiter unten.
 struct KWPageSpace {
     /// Sichtbare Höhe zwischen Kopfleiste und festem Knopf; 0 = unbekannt.
@@ -227,11 +280,14 @@ struct KWPage<Content: View, Dock: View>: View {
     var top: CGFloat = 8
     /// Besteht der feste Teil nur aus einem Knopf, bleibt er auch bei großer Schrift stehen.
     var pinsAlways = false
+    /// So weit beginnt der Inhalt schon in der Höhe der Kopfleiste (Karte zwischen den runden Knöpfen). Nicht in großer Schrift.
+    var lift: CGFloat = 0
     @ViewBuilder var content: Content
     @ViewBuilder var dock: Dock
 
     var body: some View {
         let rolls = typeSize.isAccessibilitySize && !pinsAlways
+        let top = typeSize.isAccessibilitySize ? self.top : self.top - lift
         GeometryReader { proxy in
             let height = KWPageSpace.settled(old: settledHeight, new: proxy.size.height)
             ScrollViewReader { reader in
@@ -249,6 +305,7 @@ struct KWPage<Content: View, Dock: View>: View {
                     .kwRolled($isRolled)
                 }
                 .kwRollSpace()
+                .kwClearTop(lift > 0 && !isRolled)
                 .defaultScrollAnchor(ScreenshotSupport.showsEnd ? .bottom : nil)
                 .scrollDismissesKeyboard(.interactively)
             }
@@ -259,7 +316,7 @@ struct KWPage<Content: View, Dock: View>: View {
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if !rolls { dock.kwBottomBar() }
         }
-        .kwScreen(isRolled: isRolled)
+        .kwScreen(isRolled: isRolled, isOpen: lift > 0)
     }
 }
 
@@ -439,7 +496,7 @@ struct KWSectionTitle: View {
     }
 
     private var title: some View {
-        Text(text).font(KWStyle.body(17, weight: .semibold, relativeTo: .headline)).foregroundStyle(KWStyle.fg)
+        Text(text).font(KWStyle.body(17, weight: .semibold, relativeTo: .headline, fitting: text)).foregroundStyle(KWStyle.fg)
     }
 
     @ViewBuilder

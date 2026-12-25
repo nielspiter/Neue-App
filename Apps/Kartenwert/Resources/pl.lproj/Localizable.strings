@@ -268,14 +268,12 @@
 "history.a11y.one" = "Przebieg z %d miesiąca";
 "history.a11y.other" = "Przebieg z %d miesięcy";
 "history.notYet" = "Linia pojawi się, gdy będą ceny z dwóch miesięcy.";
-"history.title" = "Ceny rynkowe w czasie";
 
 /* inspect */
 "inspect.corner.bl" = "Lewy dolny róg";
 "inspect.corner.br" = "Prawy dolny róg";
 "inspect.corner.tl" = "Lewy górny róg";
 "inspect.corner.tr" = "Prawy górny róg";
-"inspect.corners" = "Szukaj jasnych punktów i zaokrąglonych końców. Drobne rysy często widać dopiero pod światło.";
 "inspect.edge.bottom" = "dół";
 "inspect.edge.left" = "lewa";
 "inspect.edge.right" = "prawa";
@@ -355,7 +353,7 @@
 
 /* paywall */
 "paywall.free" = "Kolekcja i ceny rynkowe są darmowe bez subskrypcji.";
-"paywall.headline" = "Odkryj resztę";
+"paywall.headline" = "Teraz całe pudełko";
 "paywall.perMonth" = "%@ miesięcznie";
 "paywall.sub" = "Rozpoznawaj ze zdjęć dowolnie wiele kart i monet.";
 "paywall.year" = "Roczny";
@@ -366,7 +364,7 @@
 "paywall.terms.month" = "Od %1$@: %2$@ miesięcznie";
 "paywall.plain.year" = "%@ rocznie. Odnawia się automatycznie, możesz anulować w każdej chwili.";
 "paywall.plain.month" = "%@ miesięcznie. Odnawia się automatycznie, możesz anulować w każdej chwili.";
-"paywall.used" = "Darmowe rozpoznania wykorzystane (%d). Z Premium rozpoznajesz bez limitu.";
+"paywall.used" = "Darmowe analizy wykorzystane (%d). Z Premium fotografujesz dalej bez limitu.";
 "paywall.link.restore" = "Przywróć";
 "paywall.link.terms" = "Warunki";
 
@@ -502,10 +500,10 @@
 /* start */
 "start.empty" = "Sfotografuj kartę lub monetę. Zobaczysz, które to wydanie, a cenę tylko ze źródłem.";
 "start.empty.title" = "Co masz w pudełku?";
-"start.free.few" = "Jeszcze %d darmowe rozpoznania";
-"start.free.none" = "Darmowe rozpoznania wykorzystane";
-"start.free.one" = "Jeszcze %d darmowe rozpoznanie";
-"start.free.other" = "Jeszcze %d darmowych rozpoznań";
+"start.free.few" = "Jeszcze %d darmowe analizy";
+"start.free.none" = "Darmowe analizy wykorzystane";
+"start.free.one" = "Jeszcze %d darmowa analiza";
+"start.free.other" = "Jeszcze %d darmowych analiz";
 "start.noPrice" = "Jeszcze bez ceny";
 "start.recent" = "Ostatnio rozpoznane";
 "start.scan" = "Sfotografuj kartę lub monetę";
@@ -547,17 +545,10 @@
 "value.foreign.other" = "%d sztuk w innej walucie nie jest liczonych.";
 "value.sources" = "%1$d z baz danych, %2$d wpisane przez ciebie";
 "value.trade.title" = "Na sprzedaż";
-"value.where.sub" = "Im większe zdjęcie, tym większa wartość";
+"value.where.sub" = "Większe znaczy cenniejsze";
 "value.paidLine" = "Zapłacono %1$@, dziś %2$@";
 "price.range.condition" = "Stan nie jest uwzględniony.";
 "price.each" = "%@ za szt.";
-"history.since" = "%1$@ od: %2$@";
-"history.cards.one" = "%d karta z historią cen";
-"history.cards.few" = "%d karty z historią cen";
-"history.cards.other" = "%d kart z historią cen";
-"value.bought.one" = "%d sztuka z ceną zakupu";
-"value.bought.few" = "%d sztuki z ceną zakupu";
-"value.bought.other" = "%d sztuk z ceną zakupu";
 "price.how" = "Skąd bierze się cena";
 "price.sum" = "razem %@";
 "history.others" = "Pozostałych sztuk tu nie ma, bo na początku linii nie miały ceny rynkowej.";
@@ -579,12 +570,10 @@
 "start.moreTitle" = "Pozostałe sztuki";
 "welcome.example" = "Przykład";
 "welcome.go" = "Zaczynamy";
-"welcome.sub" = "Fotografuj karty i monety. Przy wielu kartach zobaczysz cenę rynkową ze źródłem.";
+"welcome.sub" = "Przy wielu kartach zobaczysz cenę rynkową. Cenę monet wpisujesz samodzielnie.";
 "result.rank" = "Miejsce %d według wartości";
 "result.rank.sub" = "w twojej kolekcji";
 "price.range.title" = "Ostatnie 30 dni";
-"quote.asOf.full" = "Cena rynkowa według %1$@, stan na %2$@";
-"quote.fetched.full" = "Cena rynkowa według %1$@, pobrano %2$@";
 "cond.byPhoto" = "Oszacowany ze zdjęcia";
 "cond.byYou" = "Ustawiony przez ciebie";
 "kind.cards" = "Karty";
@@ -594,6 +583,14 @@
 "paywall.trialDays.few" = "%d dni za darmo";
 "paywall.trialDays.other" = "%d dni za darmo";
 "paywall.noTrial" = "bez darmowych dni";
-"paywall.cancel" = "Anuluj, kiedy chcesz.";
 "paywall.remind" = "Na życzenie przypomnienie w dniu %d.";
-"paywall.last" = "Ostatnio odkryta: %@";
+"paywall.renews" = "Odnawia się automatycznie, możesz anulować w każdej chwili.";
+"price.market.noCondition" = "Cena rynkowa, bez uwzględnienia stanu";
+"cond.look" = "Zobacz rogi i krawędzie";
+"history.title.since" = "Ceny rynkowe od: %@";
+"history.pieces" = "sztuki: %1$d z %2$d";
+"history.without" = "%@ jeszcze poza wykresem";
+"history.without.sub" = "Nowe lub bez ceny rynkowej";
+"value.paid.more" = "Warte więcej niż zapłacono";
+"value.paid.less" = "Warte mniej niż zapłacono";
+"value.where.sub.stack" = "Większe znaczy razem cenniejsze";

@@ -15,7 +15,7 @@ Verkaufen oder Grading lohnt.
 | Gratis | 5 Auswertungen insgesamt; Sammlung, Marktpreise, „Preis ohne Foto nachsehen“ und Tabelle immer |
 | Aufbau | Eigene Leiste mit vier Reitern (Start, Sammlung, Wert, Profil) und Kamera-Knopf mit Wort in der Mitte, erste Seite mit Foto und zwei kurzen Fragen, direkt zur Kamera, eigene Bezahlseite (`CardPaywall`): eigene Karten offen, der Rest verdeckt im Fächer, der abgebuchte Betrag groß, der Monatswert klein |
 | Aussehen | Weißer Grund `#FFFFFF` (dunkel `#0B0B0F`), Knöpfe, Auswahl und Links `#111317`, Gemessenes (Randmaß, Lage des Marktpreises, Verlauf) `#4F5BFF`, Systemschrift, große leichte Zahlen, keine Kästen und keine Verläufe auf Flächen. Bunt sind nur Karten und Münzen |
-| Markenzeichen | **Umdrehen und einordnen:** Auf dem Start liegen die eigenen Stücke als Bilder, die Bildfläche entspricht dem Betrag (Preis mal Anzahl, Münzen mit gleicher Fläche), nach demselben Betrag sind sie geordnet (`ValueWall`, `ValueSize`). Im Ergebnis dreht sich die Karte um, dahinter liegen zwei noch verdeckt, darunter steht ihr Platz nach Wert. Dazu die Ordnerseite mit 3 × 3 Taschen, fehlenden Nummern und einem Streifen aller Seiten, und das **Randmaß**: vier Striche mit Zahlen, nur wenn der Nutzer selbst gemessen hat |
+| Markenzeichen | **Umdrehen und einordnen:** Auf dem Start liegen die eigenen Stücke als Bilder, die Bildfläche entspricht dem Betrag (Preis mal Anzahl, Münzen mit gleicher Fläche), nach demselben Betrag sind sie geordnet (`ValueWall`, `ValueSize`). Mehrfache liegen als Stapel. Im Ergebnis dreht sich die Karte um; unter „Mehr“ steht ihr Platz nach Wert. Dazu die Ordnerseite mit 3 × 3 Taschen, fehlenden Nummern und einem Streifen aller Seiten, und das **Randmaß**: vier Striche mit Zahlen, nur wenn der Nutzer selbst gemessen hat |
 
 ## Preisregel (Kern der App)
 1. **Marktpreis:** genau die Zahl der Datenbank, mit Quelle, Datum und Link. Nur für Magic (Scryfall), Pokémon (TCGdex) und
@@ -32,11 +32,11 @@ Stücke einen Preis haben. Fremde Währungen werden nicht umgerechnet und nicht 
 ## Eigener Nutzen
 - **Ausgabe klären:** Bei unsicherer Erkennung eine Frage nach einem sichtbaren Merkmal (Ja, Nein, Weiß nicht) oder eine Liste mit den
   aufgedruckten Nummern. Alles lässt sich von Hand ändern.
-- **Karte unter der Lupe:** Ecken und Kanten des eigenen Fotos stark vergrößert; die Zentrierung misst der Nutzer mit vier Linien selbst
+- **Karte unter der Lupe:** Ecken und Kanten des eigenen Fotos stark vergrößert, dazu der Befund in einem Satz und der änderbare Zustand; die Zentrierung misst der Nutzer mit vier Linien selbst
   (z. B. 56:44). Gemessen wird nur auf dem iPhone.
 - **Ordner:** je Set nach Nummern, neun Taschen je Seite, Lücken sichtbar; dazu Liste mit Suche und ein Münztablett.
-- **Wert:** Zuwachs seit dem Kauf (nur Stücke mit Preis und Kaufpreis), Verlauf derselben Karten aus derselben
-  Quelle, Verkaufsliste, Abzeichen mit dem nächsten Schritt.
+- **Wert:** wie sich die Marktpreise derselben Karten seit Beginn des Verlaufs entwickelt haben und welcher Betrag nicht darin steckt;
+  darunter je eine Zeile zu Zuwachs seit dem Kauf (nur Stücke mit Preis und Kaufpreis), Verkaufsliste und Abzeichen.
 - **Lohnt sich Grading?** Gerechnet aus dem Preis der Karte, dem selbst gefundenen Preis mit Note und den eigenen Kosten.
 - **Verkaufen:** Inserat für eine Karte oder ein Paket; einen Preis setzt der Nutzer oder er kommt aus einem belegten Preis.
 - **Tabelle** mit Herkunft, Datum und Beleg-Link je Stück, ohne Abo.
@@ -64,6 +64,8 @@ Stücke einen Preis haben. Fremde Währungen werden nicht umgerechnet und nicht 
 - Marke „Valtago“ prüfen lassen.
 
 ## Datenblatt (Messlatte 3.0, Punkt 4)
+
+**Stand 25.12.2026 (Aufbau, kein neuer Datenweg):** Die Bezahlseite sagt auch bei Gratis-Tagen, dass sich das Abo automatisch verlängert. Die Schrift wächst bis zur größten Stufe des iPhones.
 
 **Stand 24.12.2026:** Angaben ändern oder eine andere Ausgabe wählen geschieht nur noch auf dem iPhone. Es wird nichts neu ausgewertet, das Feld `user_correction` wird nicht mehr gesendet. Kein neuer Datenweg.
 

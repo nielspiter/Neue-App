@@ -30,12 +30,6 @@ struct LiveQuote: Equatable {
         if let asOf { return T("quote.asOf", source, dateText(asOf)) }
         return T("quote.fetched", source, dateText(fetchedAt))
     }
-
-    /// Dasselbe als Zeile unter dem Preis: „Marktpreis laut TCGdex, Stand 25.12.2026“.
-    var line: String {
-        if let asOf { return T("quote.asOf.full", source, dateText(asOf)) }
-        return T("quote.fetched.full", source, dateText(fetchedAt))
-    }
 }
 
 /// Ausführung einer Karte. Jede hat einen eigenen Marktpreis; sie werden nie gegeneinander getauscht.

@@ -39,24 +39,31 @@ struct ValuePiece: Identifiable {
 
 /// Rechnet Bildbreiten aus: Die Fläche entspricht dem Betrag. Eine Münze hat bei gleichem Betrag dieselbe Fläche wie eine Karte.
 enum ValueSize {
-    static let gap: CGFloat = 26
+    /// Kleinster Abstand zweier Stücke; was in der Reihe übrig bleibt, verteilt sich gleichmäßig auf die Lücken.
+    static let gap: CGFloat = 20
+    /// Abstand der zwei wertvollsten Stücke in der ersten Reihe.
+    static let topGap: CGFloat = 26
+    /// Größtes Bild; ein Stück allein bleibt bei `alone`.
+    static let highest: CGFloat = 200
+    static let alone: CGFloat = 184
     /// Schmalste Spalte, damit Name und Betrag Platz haben.
-    static let column: CGFloat = 84
-    /// Kleinstes Bild; darunter wäre nichts mehr zu erkennen.
-    static let smallest: CGFloat = 28
+    static let column: CGFloat = 88
+    /// Kleinstes Bild; darunter wäre das Motiv nicht mehr zu erkennen.
+    static let smallest: CGFloat = 44
     /// Durchmesser einer Münze im Verhältnis zur Breite einer Karte gleicher Fläche.
     static let coinFactor = CGFloat((4 * 88.0 / 63 / Double.pi).squareRoot())
 
     /// Breite einer Karte bzw. Durchmesser einer Münze, wenn eine Karte mit dem Betrag `highest` `largest` breit ist.
     static func width(_ value: Double, isCoin: Bool, highest: Double, largest: CGFloat) -> CGFloat {
         guard highest > 0, value > 0 else { return smallest }
-        let card = largest * CGFloat((value / highest).squareRoot())
-        return max(isCoin ? card * coinFactor : card, smallest)
+        let card = max(largest * CGFloat((value / highest).squareRoot()), smallest)
+        return isCoin ? card * coinFactor : card
     }
 
-    /// Größte Breite des wertvollsten Stücks, bei der jede Reihe in `available` passt.
-    static func largest(rows: [[(value: Double, isCoin: Bool)]], available: CGFloat, wanted: CGFloat) -> CGFloat {
-        let highest = rows.joined().map(\.value).max() ?? 0
+    /// Größte Breite des wertvollsten Stücks, bei der jede Reihe in `available` passt. `highest`: sein Betrag, wenn es nicht in `rows` steht.
+    static func largest(rows: [[(value: Double, isCoin: Bool)]], available: CGFloat, wanted: CGFloat, gap: CGFloat = ValueSize.gap,
+                        highest known: Double? = nil) -> CGFloat {
+        let highest = known ?? rows.joined().map(\.value).max() ?? 0
         var size = wanted
         while size > 60 {
             let fits = rows.allSatisfy { row in
@@ -64,10 +71,24 @@ enum ValueSize {
                 return widths.reduce(0, +) + gap * CGFloat(max(row.count - 1, 0)) <= available
             }
             if fits { return size }
-            size -= 2
+            size -= 0.5
         }
         return size
     }
+
+    /// Lücke einer Reihe, die bis zum rechten Rand reicht.
+    static func spread(_ widths: [CGFloat], available: CGFloat, least: CGFloat = ValueSize.gap) -> CGFloat {
+        guard widths.count > 1 else { return least }
+        return max((available - widths.reduce(0, +)) / CGFloat(widths.count - 1), least)
+    }
+
+    /// Wie viele Karten hinter der vordersten hervorschauen, damit Mehrfache als Stapel zu erkennen sind.
+    static func behind(_ count: Int, isCoin: Bool, width: CGFloat) -> Int {
+        isCoin || width < 64 ? 0 : min(max(count - 1, 0), 2)
+    }
+
+    /// Versatz je Karte im Stapel, nach rechts und nach oben.
+    static let step: CGFloat = 5
 }
 
 /// Start: die eigenen Stücke als Bilder, das wertvollste zuerst. Darunter Name und Betrag; Mehrfache tragen ihre Anzahl.
@@ -104,24 +125,37 @@ struct ValueWall<Destination: View>: View {
         let rows = [top, bottom].map { row in row.map { (value: $0.value, isCoin: $0.isCoin) } }
         // Die Gruppe der übrigen Stücke braucht in der zweiten Reihe eine Spalte.
         let room = rest.isEmpty ? width : width - ValueSize.column - ValueSize.gap
-        let largest = min(ValueSize.largest(rows: [rows[0]], available: width, wanted: 176),
-                          ValueSize.largest(rows: rows, available: max(room, 200), wanted: 176))
-        return VStack(alignment: .leading, spacing: 28) {
+        let wanted = pieces.count == 1 ? ValueSize.alone : ValueSize.highest
+        let highest = pieces.first?.value ?? 0
+        let first = ValueSize.largest(rows: [rows[0]], available: width, wanted: wanted, gap: ValueSize.topGap)
+        // Dasselbe Maß für die zweite Reihe: Passt sie nicht, werden beide Reihen kleiner.
+        let largest = ValueSize.largest(rows: [rows[1]], available: max(room, 200), wanted: first, highest: highest)
+        return VStack(alignment: .leading, spacing: 17) {
             line(top, largest: largest, hasRest: false)
             if !bottom.isEmpty || !rest.isEmpty { line(bottom, largest: largest, hasRest: !rest.isEmpty) }
         }
     }
 
+    /// Bildhöhe samt den Karten, die dahinter hervorschauen.
+    private func height(_ piece: ValuePiece, _ size: CGFloat) -> CGFloat {
+        guard !piece.isCoin else { return size }
+        return size / cardAspect + ValueSize.step * CGFloat(ValueSize.behind(piece.count, isCoin: false, width: size))
+    }
+
     private func line(_ row: [ValuePiece], largest: CGFloat, hasRest: Bool) -> some View {
         let sizes = row.map { size($0, largest) }
         // Alle Bilder einer Reihe stehen auf einer Linie, die Texte beginnen auf gleicher Höhe.
-        let height = zip(row, sizes).map { $0.isCoin ? $1 : $1 / cardAspect }.max() ?? 0
-        return HStack(alignment: .top, spacing: ValueSize.gap) {
+        let height = zip(row, sizes).map { self.height($0, $1) }.max() ?? 0
+        let columns = sizes.map { max($0, ValueSize.column) } + (hasRest ? [ValueSize.column] : [])
+        // Zwei Stücke oben und drei oder mehr unten reichen bis zum rechten Rand.
+        let isFull = columns.count > 2 || (columns.count == 2 && row.first?.id == pieces.first?.id)
+        let gap = isFull ? ValueSize.spread(columns, available: width) : ValueSize.topGap
+        return HStack(alignment: .top, spacing: gap) {
             ForEach(Array(row.enumerated()), id: \.element.id) { index, piece in
                 NavigationLink { destination(piece.id) } label: {
                     VStack(alignment: .leading, spacing: 9) {
                         picture(piece, sizes[index]).frame(height: height, alignment: .bottomLeading)
-                        caption(piece)
+                        caption(piece, width: sizes[index])
                     }
                     .frame(width: max(sizes[index], ValueSize.column), alignment: .leading)
                     .contentShape(Rectangle())
@@ -135,14 +169,14 @@ struct ValueWall<Destination: View>: View {
         }
     }
 
-    private func caption(_ piece: ValuePiece) -> some View {
+    private func caption(_ piece: ValuePiece, width: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(piece.name)
                 .font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute)
                 .minimumScaleFactor(0.8)
             Text(valueText(shownAmount(piece.value), currency: currency)).font(KWStyle.price(17, relativeTo: .headline))
                 .minimumScaleFactor(0.7)
-            if let note = note(piece) {
+            if let note = note(piece, isStack: ValueSize.behind(piece.count, isCoin: piece.isCoin, width: width) > 0) {
                 Text(note).font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute).monospacedDigit()
                     .minimumScaleFactor(0.7)
             }
@@ -150,16 +184,17 @@ struct ValueWall<Destination: View>: View {
         .lineLimit(1)
     }
 
-    /// „2 × 21 €“ bei Mehrfachen, „Deine Angabe“ bei einem selbst eingetragenen Preis.
-    private func note(_ piece: ValuePiece) -> String? {
+    /// „je 21 €“ bei Mehrfachen, deren Bild die Anzahl trägt, sonst „2 × 21 €“; „Deine Angabe“ bei einem selbst eingetragenen Preis.
+    private func note(_ piece: ValuePiece, isStack: Bool) -> String? {
         let own = piece.isOwnPrice ? T("basis.own") : ""
-        let times = piece.count > 1 ? "\(piece.count)\u{00A0}×\u{00A0}" + valueText(piece.unit, currency: currency) : ""
+        let unit = valueText(piece.unit, currency: currency)
+        let times = piece.count < 2 ? "" : isStack ? T("price.each", unit) : "\(piece.count)\u{00A0}×\u{00A0}" + unit
         let text = [times, own].filter { !$0.isEmpty }.joined(separator: ", ")
         return text.isEmpty ? nil : text
     }
 
     private func spoken(_ piece: ValuePiece) -> String {
-        [piece.name, valueText(shownAmount(piece.value), currency: currency), note(piece) ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")
+        [piece.name, valueText(shownAmount(piece.value), currency: currency), note(piece, isStack: false) ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")
     }
 
     private func restLink(height: CGFloat) -> some View {
@@ -204,37 +239,40 @@ struct ValueWall<Destination: View>: View {
             CoinPicture(data: piece.photo, size: width)
                 .shadow(color: KWStyle.shade.opacity(0.32), radius: 5, y: 5)
         } else {
+            let behind = ValueSize.behind(piece.count, isCoin: false, width: width)
             CardThumb(data: piece.photo, name: piece.name, width: width)
-                .overlay(alignment: .topTrailing) {
-                    if piece.count > 1, width >= 64 { TimesMark(count: piece.count).padding(6) }
-                }
                 .shadow(color: KWStyle.shade.opacity(0.28), radius: 9, y: 8)
+                .background {
+                    // Mehrfache liegen als Stapel: Zusammen sind sie so viel wert, wie das Bild groß ist.
+                    ForEach(Array(stride(from: behind, to: 0, by: -1)), id: \.self) { place in
+                        CardThumb(data: piece.photo, name: "", width: width)
+                            .brightness(-0.08 * Double(place))
+                            .shadow(color: KWStyle.shade.opacity(0.5), radius: 0.8)
+                            .offset(x: ValueSize.step * CGFloat(place), y: -ValueSize.step * CGFloat(place))
+                    }
+                }
+                .overlay(alignment: .topTrailing) {
+                    if behind > 0 { TimesMark(count: piece.count).offset(x: 7, y: -7) }
+                }
         }
     }
 
     // MARK: Große Schrift
 
-    /// Untereinander: Bild, Name, Betrag. Die Größen bleiben im selben Verhältnis.
+    /// Breite des Bildes und Platz für den Text daneben.
+    private static var pictureColumn: CGFloat { 140 }
+    private var textColumn: CGFloat { max(width - Self.pictureColumn - 18, 80) }
+
+    /// Je Stück eine Zeile: links das Bild, alle im selben Verhältnis, rechts Name und Betrag. Ist ein Wort des Namens zu breit,
+    /// steht der Text unter dem Bild.
     private var column: some View {
-        VStack(alignment: .leading, spacing: 26) {
+        VStack(alignment: .leading, spacing: 28) {
             ForEach(single) { piece in
-                NavigationLink { destination(piece.id) } label: {
-                    VStack(alignment: .leading, spacing: 0) {
-                        picture(piece, size(piece, 192)).padding(.bottom, 14)
-                        Text(piece.name).font(KWStyle.body(17)).multilineTextAlignment(.leading)
-                        BigNumber(text: valueText(shownAmount(piece.value), currency: currency))
-                        if let note = note(piece) {
-                            Text(note).font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute).multilineTextAlignment(.leading)
-                        }
-                    }
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(spoken(piece))
-                .accessibilityAddTraits(.isButton)
+                NavigationLink { destination(piece.id) } label: { largeRow(piece) }
+                    .buttonStyle(.plain)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(spoken(piece))
+                    .accessibilityAddTraits(.isButton)
             }
             if !rest.isEmpty {
                 NavigationLink { PieceListPage(kind: .afterFirst(single.count)) } label: {
@@ -243,6 +281,34 @@ struct ValueWall<Destination: View>: View {
                 .buttonStyle(.plain)
             }
         }
+    }
+
+    private func largeRow(_ piece: ValuePiece) -> some View {
+        let nameSize = KWStyle.scaled(17, .body)
+        let isNarrow = KWStyle.fitted(piece.name, size: nameSize, width: textColumn) < nameSize
+        let layout = isNarrow ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(alignment: .center, spacing: 18))
+        let picked = size(piece, Self.pictureColumn)
+        let behind = ValueSize.behind(piece.count, isCoin: piece.isCoin, width: picked)
+        return layout {
+            picture(piece, picked)
+                .padding(.top, ValueSize.step * CGFloat(behind))
+                .frame(width: Self.pictureColumn, alignment: .leading)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(piece.name)
+                    .font(.system(size: isNarrow ? KWStyle.fitted(piece.name, size: nameSize, width: width) : nameSize))
+                    .foregroundStyle(KWStyle.mute)
+                    .multilineTextAlignment(.leading)
+                BigNumber(text: valueText(shownAmount(piece.value), currency: currency), size: 46)
+                if let note = note(piece, isStack: behind > 0) {
+                    Text(note)
+                        .font(KWStyle.body(13, relativeTo: .footnote, fitting: note, width: isNarrow ? width : textColumn))
+                        .foregroundStyle(KWStyle.mute).multilineTextAlignment(.leading)
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
     }
 }
 
@@ -257,6 +323,7 @@ struct TimesMark: View {
             .padding(.horizontal, 8)
             .frame(height: 22)
             .background(.white, in: Capsule())
+            .shadow(color: .black.opacity(0.28), radius: 2.5, y: 1)
             .accessibilityHidden(true)
     }
 }
@@ -345,7 +412,8 @@ struct RankRow: View {
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(spacing: 12))
         layout {
             VStack(alignment: .leading, spacing: 0) {
-                Text(T("result.rank", rank.rank)).font(KWStyle.body(17, weight: .semibold, relativeTo: .headline))
+                Text(T("result.rank", rank.rank))
+                    .font(KWStyle.body(17, weight: .semibold, relativeTo: .headline, fitting: T("result.rank", rank.rank)))
                 Text(T("result.rank.sub")).font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
             }
             .fixedSize(horizontal: false, vertical: true)

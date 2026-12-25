@@ -61,7 +61,8 @@ struct CardHeader: View {
     }
 }
 
-/// Kopf des Ergebnisses: die eben umgedrehte Karte, dahinter zwei, die noch verdeckt liegen. Darunter Name und Ausgabe.
+/// Kopf des Ergebnisses: die eben umgedrehte Karte in der Mitte. Beim Umdrehen liegen zwei verdeckte dahinter; danach verschwinden sie.
+/// Darunter Name und Ausgabe.
 struct RevealedCard: View {
     let image: UIImage?
     let name: String
@@ -72,23 +73,29 @@ struct RevealedCard: View {
     let showsFront: Bool
     let onPicture: () -> Void
 
+    private var isOpen: Bool { showsFront && angle == 0 }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            ZStack(alignment: .topLeading) {
-                back(13, x: 16)
-                back(6.5, x: 8)
+        VStack(spacing: 0) {
+            ZStack {
+                ZStack {
+                    back(13, x: 16)
+                    back(6.5, x: 8)
+                }
+                .opacity(isOpen ? 0 : 1)
+                .animation(.easeOut(duration: 0.25).delay(0.25), value: isOpen)
                 Button(action: onPicture) { front }.buttonStyle(.plain)
             }
-            .padding(.top, 10)
-            .padding(.bottom, 24)
+            .padding(.bottom, 17)
             Text(name)
                 .font(KWStyle.head(22, relativeTo: .title2))
                 .accessibilityAddTraits(.isHeader)
             Text(parts.joined(separator: ", "))
                 .font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
         }
+        .multilineTextAlignment(.center)
         .fixedSize(horizontal: false, vertical: true)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity)
     }
 
     private func back(_ degrees: Double, x: CGFloat) -> some View {
@@ -103,7 +110,7 @@ struct RevealedCard: View {
         Group {
             if showsFront { CardFace(image: image, name: name, width: width) } else { CardBack(width: width) }
         }
-        .shadow(color: KWStyle.shade.opacity(0.3), radius: 12, y: 12)
+        .shadow(color: KWStyle.shade.opacity(0.34), radius: 15, y: 18)
         .rotation3DEffect(.degrees(angle), axis: (x: 0, y: 1, z: 0), perspective: 0.4)
         .contentShape(Rectangle())
     }

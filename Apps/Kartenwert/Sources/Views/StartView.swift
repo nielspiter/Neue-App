@@ -30,6 +30,7 @@ struct StartView: View {
                 .foregroundStyle(KWStyle.fg)
                 .padding(.bottom, 24)
             }
+            .kwFade()
             .kwScreen()
             .toolbar(.hidden, for: .navigationBar)
             .sheet(isPresented: $showLookup) { PriceLookupView() }
@@ -41,9 +42,9 @@ struct StartView: View {
         let summary = Valuation.summary(of: Valuation.pieces(cards, coins))
         let pieces = ValuePiece.all(cards: cards, coins: coins, currency: summary.currency)
         VStack(alignment: .leading, spacing: 0) {
-            total(summary, isWall: pieces.count > 1).padding(.top, 3)
+            total(summary, hint: hint(pieces)).padding(.top, 3)
             if !pieces.isEmpty {
-                ValueWall(pieces: pieces, currency: summary.currency) { id in detail(id) }.padding(.top, 20)
+                ValueWall(pieces: pieces, currency: summary.currency) { id in detail(id) }.padding(.top, 16)
             }
             nextStep.padding(.top, 30)
             if showsRecent(pieces) { KWSectionTitle(T("start.recent")).padding(.top, 26) }
@@ -69,10 +70,16 @@ struct StartView: View {
 
     // MARK: Summe
 
-    private func total(_ summary: Valuation.Summary, isWall: Bool) -> some View {
+    /// Was die Bildgröße bedeutet. In großer Schrift stehen die Stücke untereinander; dort braucht es den Satz nicht.
+    private func hint(_ pieces: [ValuePiece]) -> String? {
+        guard pieces.count > 1, !typeSize.isAccessibilitySize else { return nil }
+        return T(pieces.contains { $0.count > 1 && !$0.isCoin } ? "value.where.sub.stack" : "value.where.sub") + "."
+    }
+
+    private func total(_ summary: Valuation.Summary, hint: String?) -> some View {
         let unpriced = summary.pieceCount - summary.pricedCount - summary.foreignCount
         return VStack(alignment: .leading, spacing: 0) {
-            // In sehr großer Schrift bleibt die Überschrift bei 34, damit das erste Bild im Blick ist.
+            // In sehr großer Schrift bleiben Überschrift und Nebentext klein genug, dass der Betrag die Hauptsache ist.
             Text(T("start.total"))
                 .font(.system(size: min(KWStyle.scaled(17, .headline), 34), weight: .semibold))
             if summary.pricedCount > 0 {
@@ -84,7 +91,7 @@ struct StartView: View {
                 NavigationLink { PieceListPage(kind: .unpriced) } label: {
                     (Text(TN("start.unpriced", summary.pieceCount, summary.pieceCount, unpriced)) + Text(verbatim: "\u{00A0}")
                         + Text(Image(systemName: "chevron.right")).fontWeight(.semibold))
-                        .font(KWStyle.body(15, relativeTo: .subheadline))
+                        .font(quietFont)
                         .multilineTextAlignment(.leading)
                         .padding(.vertical, 12)
                         .contentShape(Rectangle())
@@ -92,9 +99,9 @@ struct StartView: View {
                 .buttonStyle(.plain)
                 // Tippfläche 44, ohne die Zeilen auseinanderzuziehen.
                 .padding(.vertical, -12)
-                if isWall { quiet(T("value.where.sub") + ".") }
+                if let hint { quiet(hint) }
             } else {
-                quiet(TN("count.pieces", summary.pieceCount) + (isWall ? ". " + T("value.where.sub") + "." : ""))
+                quiet(TN("count.pieces", summary.pieceCount) + (hint.map { ". " + $0 } ?? ""))
             }
             if summary.foreignCount > 0 { quiet(TN("value.foreign", summary.foreignCount)) }
         }
@@ -102,8 +109,10 @@ struct StartView: View {
     }
 
     private func quiet(_ text: String) -> some View {
-        Text(text).font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
+        Text(text).font(quietFont).foregroundStyle(KWStyle.mute)
     }
+
+    private var quietFont: Font { .system(size: min(KWStyle.scaled(15, .subheadline), 28)) }
 
     // MARK: Nächster Schritt
 
@@ -137,6 +146,8 @@ struct StartView: View {
 
     /// Vorschaubild im nächsten Schritt; wächst mit der Schrift.
     private var stepWidth: CGFloat { typeSize.isAccessibilitySize ? 80 : 38 }
+    /// Textbreite im nächsten Schritt in großer Schrift: ohne Innenrand und Pfeil.
+    private var stepText: CGFloat { KWStyle.narrowest - 54 }
 
     @ViewBuilder
     private var refreshStep: some View {
@@ -169,8 +180,8 @@ struct StartView: View {
             layout {
                 picture().accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: isLarge ? 8 : 1) {
-                    Text(title).font(KWStyle.body(17, weight: .semibold, relativeTo: .headline))
-                    Text(detail).font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
+                    Text(title).font(KWStyle.body(17, weight: .semibold, relativeTo: .headline, fitting: title, width: stepText))
+                    Text(detail).font(KWStyle.body(15, relativeTo: .subheadline, fitting: detail, width: stepText)).foregroundStyle(KWStyle.mute)
                 }
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
@@ -247,7 +258,7 @@ struct StartView: View {
                 .accessibilityAddTraits(.isHeader)
                 .padding(.top, 44)
                 .padding(.horizontal, isLarge ? 0 : 40)
-            Text(T("start.empty")).font(KWStyle.body(17)).foregroundStyle(KWStyle.mute)
+            Text(T("start.empty")).font(KWStyle.body(17, fitting: T("start.empty"))).foregroundStyle(KWStyle.mute)
                 .padding(.top, 10)
                 .padding(.horizontal, isLarge ? 0 : 12)
             Button(T("start.scan"), action: onScan).buttonStyle(.kwFilled).padding(.top, 24)
@@ -279,8 +290,9 @@ struct StartView: View {
     private var freeLine: some View {
         if !core.purchases.hasAccess {
             let left = core.gate.freeScansLeft
-            Text(left > 0 ? TN("start.free", left) : T("start.free.none"))
-                .font(KWStyle.body(13, relativeTo: .footnote))
+            let text = left > 0 ? TN("start.free", left) : T("start.free.none")
+            Text(text)
+                .font(KWStyle.body(13, relativeTo: .footnote, fitting: text))
                 .foregroundStyle(KWStyle.mute)
                 .frame(maxWidth: .infinity)
                 .multilineTextAlignment(.center)

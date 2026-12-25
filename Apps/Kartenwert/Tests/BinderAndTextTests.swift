@@ -101,7 +101,7 @@ final class BinderAndTextTests: XCTestCase {
         for code in AppLang.codes {
             let path = try XCTUnwrap(Bundle.main.path(forResource: code, ofType: "lproj"))
             let bundle = try XCTUnwrap(Bundle(path: path))
-            for key in ["start.free", "start.priced", "start.unpriced", "start.more", "paywall.trialDays", "count.cards", "count.coins", "count.pieces", "history.cards", "value.bought", "pile.title", "bundle.title", "binder.refreshed", "next.refresh.title", "value.foreign", "detail.total"] {
+            for key in ["start.free", "start.priced", "start.unpriced", "start.more", "paywall.trialDays", "count.cards", "count.coins", "count.pieces", "pile.title", "bundle.title", "binder.refreshed", "next.refresh.title", "value.foreign", "detail.total"] {
                 for form in ["one", "few", "other"] {
                     XCTAssertNotEqual(bundle.localizedString(forKey: "\(key).\(form)", value: "FEHLT", table: nil), "FEHLT", "\(code) \(key).\(form)")
                 }
@@ -195,6 +195,44 @@ final class BinderAndTextTests: XCTestCase {
         let direct = CardPaywall.Offer(id: "y", isYearly: true, price: "29,99 €", perMonth: "2,50 €", trialDays: 0)
         XCTAssertFalse(direct.terms(now: now).contains("2027"))
         XCTAssertTrue(direct.terms(now: now).contains("29,99 €"))
+    }
+
+    /// Mit Gratis-Tagen sagt die Bezahlseite in jeder Sprache, dass sich das Abo danach von selbst verlängert; ohne sie steht es genau
+    /// einmal, in der Zeile über dem Knopf.
+    func testPaywallSaysThatItRenews() throws {
+        let trial = CardPaywall.notes(trialDays: 7, canRemind: true)
+        XCTAssertEqual(trial.first, T("paywall.renews"))
+        XCTAssertEqual(trial.last, T("paywall.free"))
+        XCTAssertEqual(trial.count, 3)
+        XCTAssertEqual(CardPaywall.notes(trialDays: 7, canRemind: false), [T("paywall.renews"), T("paywall.free")], "Keine Erinnerung versprechen, die nicht kommt")
+        XCTAssertEqual(CardPaywall.notes(trialDays: 0, canRemind: true), [T("paywall.free")])
+        let words = ["de": "verlängert", "en": "renew", "es": "renueva", "fr": "renouvel", "it": "rinnov", "nl": "verlengd", "pl": "odnawia", "pt": "renova"]
+        for code in AppLang.codes {
+            let bundle = try XCTUnwrap(Bundle(path: try XCTUnwrap(Bundle.main.path(forResource: code, ofType: "lproj"))))
+            let word = try XCTUnwrap(words[code], code)
+            for key in ["paywall.renews", "paywall.plain.year", "paywall.plain.month"] {
+                let text = bundle.localizedString(forKey: key, value: "", table: nil)
+                XCTAssertTrue(text.lowercased().contains(word), "\(code) \(key): \(text)")
+            }
+        }
+    }
+
+    /// In der größten Schrift bricht kein Wort in der Mitte: Zu breite Wörter machen den Text kleiner, andere bleiben groß.
+    func testLargeTextShrinksOnlyForWideWords() {
+        XCTAssertEqual(KWStyle.fitted("Zustand: fast neu", size: 53, width: 335), 53)
+        let long = "Zentrierungsmessungsergebnis"
+        let size = KWStyle.fitted(long, size: 53, width: 335)
+        XCTAssertLessThan(size, 53)
+        let width = (long as NSString).size(withAttributes: [.font: UIFont.systemFont(ofSize: size, weight: .semibold)]).width
+        XCTAssertLessThanOrEqual(width, 335)
+        XCTAssertEqual(KWStyle.fitted(long, size: 17, width: 50), 17, "Normale Schrift bleibt, wie sie ist")
+    }
+
+    /// Steigt die Linie neben dem Punkt steil an, steht der Betrag darunter, sonst darüber.
+    func testAmountAvoidsTheLine() {
+        XCTAssertEqual(HistoryLine.side(from: CGPoint(x: 16, y: 100), to: CGPoint(x: 42, y: 60)), 1)
+        XCTAssertEqual(HistoryLine.side(from: CGPoint(x: 16, y: 100), to: CGPoint(x: 42, y: 100)), -1)
+        XCTAssertEqual(HistoryLine.side(from: CGPoint(x: 337, y: 40), to: CGPoint(x: 280, y: 90)), -1)
     }
 
     func testLanguageCodes() {

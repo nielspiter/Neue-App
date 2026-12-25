@@ -177,7 +177,7 @@
 /* demo */
 "demo.coin.country" = "Duitsland";
 "demo.coin.wear" = "Licht gesleten op de hoogste punten.";
-"demo.flaw" = "Klein licht plekje op de hoek linksonder";
+"demo.flaw" = "Klein licht plekje linksonder";
 "demo.source" = "Voorbeelddatabase";
 "demo.variant" = "Holo";
 
@@ -268,14 +268,12 @@
 "history.a11y.one" = "Verloop over %d maand";
 "history.a11y.other" = "Verloop over %d maanden";
 "history.notYet" = "De lijn verschijnt zodra er prijzen van twee maanden zijn.";
-"history.title" = "Marktprijzen door de tijd";
 
 /* inspect */
 "inspect.corner.bl" = "Hoek linksonder";
 "inspect.corner.br" = "Hoek rechtsonder";
 "inspect.corner.tl" = "Hoek linksboven";
 "inspect.corner.tr" = "Hoek rechtsboven";
-"inspect.corners" = "Let op lichte puntjes en ronde hoeken. Kleine krasjes zie je vaak pas onder licht.";
 "inspect.edge.bottom" = "onder";
 "inspect.edge.left" = "links";
 "inspect.edge.right" = "rechts";
@@ -355,7 +353,7 @@
 
 /* paywall */
 "paywall.free" = "Verzameling en marktprijzen blijven gratis zonder abonnement.";
-"paywall.headline" = "Draai de rest om";
+"paywall.headline" = "Nu de hele doos";
 "paywall.perMonth" = "%@ per maand";
 "paywall.sub" = "Herken zoveel kaarten en munten per foto als je wilt.";
 "paywall.year" = "Jaarlijks";
@@ -366,7 +364,7 @@
 "paywall.terms.month" = "Vanaf %1$@: %2$@ per maand";
 "paywall.plain.year" = "%@ per jaar. Wordt automatisch verlengd, altijd opzegbaar.";
 "paywall.plain.month" = "%@ per maand. Wordt automatisch verlengd, altijd opzegbaar.";
-"paywall.used" = "Je %d gratis herkenningen zijn op. Met Premium herken je onbeperkt.";
+"paywall.used" = "Je %d gratis analyses zijn op. Met Premium ga je onbeperkt verder.";
 "paywall.link.restore" = "Herstellen";
 "paywall.link.terms" = "Voorwaarden";
 
@@ -502,10 +500,10 @@
 /* start */
 "start.empty" = "Fotografeer een kaart of munt. Je ziet welke editie het is, en alleen een prijs met bron.";
 "start.empty.title" = "Wat ligt er in jouw doos?";
-"start.free.few" = "Nog %d gratis herkenningen";
-"start.free.none" = "Gratis herkenningen op";
-"start.free.one" = "Nog %d gratis herkenning";
-"start.free.other" = "Nog %d gratis herkenningen";
+"start.free.few" = "Nog %d gratis analyses";
+"start.free.none" = "Gratis analyses op";
+"start.free.one" = "Nog %d gratis analyse";
+"start.free.other" = "Nog %d gratis analyses";
 "start.noPrice" = "Nog geen prijs";
 "start.recent" = "Onlangs herkend";
 "start.scan" = "Kaart of munt fotograferen";
@@ -547,17 +545,10 @@
 "value.foreign.other" = "%d stuks in een andere valuta tellen niet mee.";
 "value.sources" = "%1$d uit databases, %2$d door jou ingevuld";
 "value.trade.title" = "Te koop gemarkeerd";
-"value.where.sub" = "Hoe groter de foto, hoe meer waard";
+"value.where.sub" = "Groter betekent meer waard";
 "value.paidLine" = "%1$@ betaald, nu %2$@";
 "price.range.condition" = "De staat is niet meegerekend.";
 "price.each" = "%@ per stuk";
-"history.since" = "%1$@ sinds %2$@";
-"history.cards.one" = "%d kaart met prijsverloop";
-"history.cards.few" = "%d kaarten met prijsverloop";
-"history.cards.other" = "%d kaarten met prijsverloop";
-"value.bought.one" = "%d stuk met aankoopprijs";
-"value.bought.few" = "%d stuks met aankoopprijs";
-"value.bought.other" = "%d stuks met aankoopprijs";
 "price.how" = "Zo ontstaat de prijs";
 "price.sum" = "samen %@";
 "history.others" = "De andere stuks ontbreken hier, omdat ze aan het begin van de lijn geen marktprijs hadden.";
@@ -579,12 +570,10 @@
 "start.moreTitle" = "Meer stukken";
 "welcome.example" = "Voorbeeld";
 "welcome.go" = "Aan de slag";
-"welcome.sub" = "Fotografeer kaarten en munten. Bij veel kaarten zie je de marktprijs met bron.";
+"welcome.sub" = "Bij veel kaarten zie je de marktprijs. Bij munten vul je de prijs zelf in.";
 "result.rank" = "Plaats %d naar waarde";
 "result.rank.sub" = "in je verzameling";
 "price.range.title" = "Laatste 30 dagen";
-"quote.asOf.full" = "Marktprijs volgens %1$@, stand %2$@";
-"quote.fetched.full" = "Marktprijs volgens %1$@, opgehaald op %2$@";
 "cond.byPhoto" = "Ingeschat volgens de foto";
 "cond.byYou" = "Door jou ingesteld";
 "kind.cards" = "Kaarten";
@@ -594,6 +583,14 @@
 "paywall.trialDays.few" = "%d dagen gratis";
 "paywall.trialDays.other" = "%d dagen gratis";
 "paywall.noTrial" = "zonder gratis dagen";
-"paywall.cancel" = "Altijd opzegbaar.";
 "paywall.remind" = "Als je wilt een herinnering op dag %d.";
-"paywall.last" = "Laatst omgedraaid: %@";
+"paywall.renews" = "Wordt automatisch verlengd, altijd opzegbaar.";
+"price.market.noCondition" = "Marktprijs, staat niet meegerekend";
+"cond.look" = "Hoeken en randen bekijken";
+"history.title.since" = "Marktprijzen sinds %@";
+"history.pieces" = "voor %1$d van %2$d stuks";
+"history.without" = "%@ nog niet in de lijn";
+"history.without.sub" = "Nieuw of zonder marktprijs";
+"value.paid.more" = "Meer waard dan betaald";
+"value.paid.less" = "Minder waard dan betaald";
+"value.where.sub.stack" = "Groter betekent samen meer waard";

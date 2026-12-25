@@ -2,8 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Ergebnis nach dem Foto: Die Karte dreht sich um, dahinter liegen zwei noch verdeckt. Darunter Name, Preis mit Quelle oder „Preis
-/// unbekannt“, der änderbare Zustand und der Platz in der eigenen Sammlung. Nach dem Ablegen rutscht sie sichtbar in ihre Tasche.
+/// Ergebnis nach dem Foto: Die Karte dreht sich um. Darunter auf derselben Achse Name, Preis mit Quelle oder „Preis unbekannt“, dann
+/// der Zustand mit dem Weg zur Nahansicht; unter „Mehr“ der Platz in der eigenen Sammlung. Nach dem Ablegen rutscht sie sichtbar in ihre Tasche.
 struct CardResultView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -98,7 +98,8 @@ struct CardResultView: View {
                 }
                 .navigationDestination(item: $inspected) { part in
                     InspectionPage(image: picture, name: analysis.card.name, isCut: cut != nil, corners: cut?.corners ?? [],
-                                   condition: analysis.condition, guides: guides, part: part, onMeasure: { guides = $0 }) { EmptyView() }
+                                   condition: analysis.condition, guides: guides, part: part, onMeasure: { guides = $0 },
+                                   analysis: analysis, onEdit: { apply($0) }) { EmptyView() }
                 }
                 .sheet(isPresented: $showEdit) {
                     CardEditSheet(analysis: analysis) { apply($0) }
@@ -161,15 +162,16 @@ struct CardResultView: View {
     }
 
     private var result: some View {
-        KWPage(top: 0, pinsAlways: true) {
-            KWFirstScreen(sizes: [160, 150, 140, 128, 116, 104, 92, 80], next: "more") { width in first(width) }
+        // Die Karte beginnt zwischen den beiden Knöpfen der Kopfleiste.
+        KWPage(top: 0, pinsAlways: true, lift: 27) {
+            KWFirstScreen(sizes: [188, 176, 164, 150, 140, 128, 116, 104, 92, 80], next: "more") { width in first(width) }
             more.id("more")
         } dock: {
             Button(T("result.add")) { save() }.buttonStyle(.kwFilled)
         }
     }
 
-    /// Karte, Preis, Zustand und Platz: alles, was ohne Rollen zu sehen ist.
+    /// Karte, Preis und Zustand: alles, was ohne Rollen zu sehen ist.
     @ViewBuilder
     private func first(_ width: CGFloat) -> some View {
         if typeSize.isAccessibilitySize {
@@ -180,21 +182,23 @@ struct CardResultView: View {
                          showsFront: showsFront, onPicture: { inspected = .surface })
         }
         PriceBlock(basis: basis, currency: currency, isLoading: isLoading, isWorn: !analysis.condition.isLikeNew,
-                   unknownText: UnknownPrice.text(analysis))
-            .padding(.top, 8)
+                   unknownText: UnknownPrice.text(analysis), isCentered: true)
+            .padding(.top, basis.isProven ? 0 : 14)
         if analysis.authenticity.concerns { AuthenticityNote(authenticity: analysis.authenticity).padding(.top, 12) }
-        KWHairline().padding(.top, 6).padding(.bottom, 12)
-        ConditionRow(condition: analysis.condition, hasMarketPrice: basis.isProven) { showEdit = true }
-        if let rank {
-            KWHairline().padding(.vertical, 12)
-            RankRow(rank: rank)
-        }
+        KWHairline().padding(.top, 13).padding(.bottom, 12)
+        ConditionRow(condition: analysis.condition, hasMarketPrice: basis.isProven,
+                     onInspect: { inspected = InspectionPart.weakest(analysis.condition) })
+            .padding(.bottom, 3)
     }
 
     /// Alles Weitere folgt beim Rollen.
     @ViewBuilder
     private var more: some View {
         VStack(alignment: .leading, spacing: 18) {
+            if let rank {
+                RankRow(rank: rank)
+                KWHairline()
+            }
             InspectionScores(condition: analysis.condition, guides: guides) { inspected = $0 }
             ConditionNotes(condition: analysis.condition)
             KWHairline()
@@ -221,7 +225,7 @@ struct CardResultView: View {
     }
 
     private func small(_ text: String) -> some View {
-        Text(text).font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute).fixedSize(horizontal: false, vertical: true)
+        Text(text).font(KWStyle.body(15, relativeTo: .subheadline, fitting: text)).foregroundStyle(KWStyle.mute).fixedSize(horizontal: false, vertical: true)
     }
 
     private func filed(_ card: CollectedCard) -> some View {

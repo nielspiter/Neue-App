@@ -177,7 +177,7 @@
 /* demo */
 "demo.coin.country" = "Allemagne";
 "demo.coin.wear" = "Légèrement usée sur les points les plus hauts.";
-"demo.flaw" = "Petite marque claire au coin inférieur gauche";
+"demo.flaw" = "Petite marque claire en bas à gauche";
 "demo.source" = "Base de données d’exemple";
 "demo.variant" = "Holo";
 
@@ -268,14 +268,12 @@
 "history.a11y.one" = "Évolution sur %d mois";
 "history.a11y.other" = "Évolution sur %d mois";
 "history.notYet" = "La courbe apparaît dès qu’il y a des prix sur deux mois.";
-"history.title" = "Prix du marché dans le temps";
 
 /* inspect */
 "inspect.corner.bl" = "Coin inférieur gauche";
 "inspect.corner.br" = "Coin inférieur droit";
 "inspect.corner.tl" = "Coin supérieur gauche";
 "inspect.corner.tr" = "Coin supérieur droit";
-"inspect.corners" = "Cherche des points clairs et des pointes arrondies. Les petites rayures ne se voient souvent qu’à la lumière.";
 "inspect.edge.bottom" = "bas";
 "inspect.edge.left" = "gauche";
 "inspect.edge.right" = "droite";
@@ -355,7 +353,7 @@
 
 /* paywall */
 "paywall.free" = "La collection et les prix du marché restent gratuits sans abonnement.";
-"paywall.headline" = "Révèle le reste";
+"paywall.headline" = "Maintenant, tout le carton";
 "paywall.perMonth" = "%@ par mois";
 "paywall.sub" = "Identifie autant de cartes et de pièces que tu veux par photo.";
 "paywall.year" = "Annuel";
@@ -366,7 +364,7 @@
 "paywall.terms.month" = "À partir du %1$@ : %2$@ par mois";
 "paywall.plain.year" = "%@ par an. Renouvellement automatique, résiliable à tout moment.";
 "paywall.plain.month" = "%@ par mois. Renouvellement automatique, résiliable à tout moment.";
-"paywall.used" = "Tes %d identifications gratuites sont épuisées. Avec Premium, tu identifies sans limite.";
+"paywall.used" = "Tes %d analyses gratuites sont épuisées. Avec Premium, tu continues sans limite.";
 "paywall.link.restore" = "Restaurer";
 "paywall.link.terms" = "Conditions";
 
@@ -502,10 +500,10 @@
 /* start */
 "start.empty" = "Photographie une carte ou une pièce. Tu vois de quelle édition il s’agit, et un prix seulement avec sa source.";
 "start.empty.title" = "Qu’y a-t-il dans ta boîte ?";
-"start.free.few" = "Encore %d identifications gratuites";
-"start.free.none" = "Identifications gratuites épuisées";
-"start.free.one" = "Encore %d identification gratuite";
-"start.free.other" = "Encore %d identifications gratuites";
+"start.free.few" = "Encore %d analyses gratuites";
+"start.free.none" = "Analyses gratuites épuisées";
+"start.free.one" = "Encore %d analyse gratuite";
+"start.free.other" = "Encore %d analyses gratuites";
 "start.noPrice" = "Pas encore de prix";
 "start.recent" = "Identifiés récemment";
 "start.scan" = "Photographier une carte ou une pièce";
@@ -547,17 +545,10 @@
 "value.foreign.other" = "%d pièces dans une autre devise ne sont pas comptées.";
 "value.sources" = "%1$d issus de bases de données, %2$d saisis par toi";
 "value.trade.title" = "À vendre";
-"value.where.sub" = "Plus l’image est grande, plus la valeur est élevée";
+"value.where.sub" = "Plus grand veut dire plus de valeur";
 "value.paidLine" = "%1$@ payés, %2$@ aujourd’hui";
 "price.range.condition" = "L’état n’est pas pris en compte.";
 "price.each" = "%@ l’une";
-"history.since" = "%1$@ depuis %2$@";
-"history.cards.one" = "%d carte avec historique";
-"history.cards.few" = "%d cartes avec historique";
-"history.cards.other" = "%d cartes avec historique";
-"value.bought.one" = "%d pièce avec prix d’achat";
-"value.bought.few" = "%d pièces avec prix d’achat";
-"value.bought.other" = "%d pièces avec prix d’achat";
 "price.how" = "D’où vient le prix";
 "price.sum" = "%@ au total";
 "history.others" = "Les autres pièces manquent ici, car elles n’avaient pas de prix du marché au début de la courbe.";
@@ -579,12 +570,10 @@
 "start.moreTitle" = "Autres pièces";
 "welcome.example" = "Exemple";
 "welcome.go" = "C’est parti";
-"welcome.sub" = "Photographie tes cartes et pièces. Pour beaucoup de cartes, tu vois le prix du marché avec sa source.";
+"welcome.sub" = "Pour beaucoup de cartes, tu vois le prix du marché. Pour les pièces, tu saisis le prix toi-même.";
 "result.rank" = "N° %d en valeur";
 "result.rank.sub" = "dans ta collection";
 "price.range.title" = "30 derniers jours";
-"quote.asOf.full" = "Prix du marché selon %1$@, au %2$@";
-"quote.fetched.full" = "Prix du marché selon %1$@, consulté le %2$@";
 "cond.byPhoto" = "Estimé d’après la photo";
 "cond.byYou" = "Choisi par toi";
 "kind.cards" = "Cartes";
@@ -594,6 +583,14 @@
 "paywall.trialDays.few" = "%d jours gratuits";
 "paywall.trialDays.other" = "%d jours gratuits";
 "paywall.noTrial" = "sans jours gratuits";
-"paywall.cancel" = "Résiliable à tout moment.";
 "paywall.remind" = "Rappel au jour %d si tu veux.";
-"paywall.last" = "Dernière révélée : %@";
+"paywall.renews" = "Renouvellement automatique, résiliable à tout moment.";
+"price.market.noCondition" = "Prix du marché, sans tenir compte de l’état";
+"cond.look" = "Voir les coins et les bords";
+"history.title.since" = "Prix du marché depuis %@";
+"history.pieces" = "pour %1$d pièces sur %2$d";
+"history.without" = "%@ pas encore dans la courbe";
+"history.without.sub" = "Pièces récentes ou sans prix du marché";
+"value.paid.more" = "Valent plus que le prix payé";
+"value.paid.less" = "Valent moins que le prix payé";
+"value.where.sub.stack" = "Plus grand veut dire plus de valeur au total";

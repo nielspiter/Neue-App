@@ -36,6 +36,7 @@ struct ProfileScreen: View {
                 .padding(.top, 11)
                 .padding(.bottom, 24)
             }
+            .kwFade()
             .kwScreen()
             .toolbar(.hidden, for: .navigationBar)
             .manageSubscriptionsSheet(isPresented: $showManage)

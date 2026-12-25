@@ -177,7 +177,7 @@
 /* demo */
 "demo.coin.country" = "Germany";
 "demo.coin.wear" = "Slightly worn at the highest points.";
-"demo.flaw" = "Small light spot on the bottom left corner";
+"demo.flaw" = "Small light spot, bottom left";
 "demo.source" = "Sample database";
 "demo.variant" = "Holo";
 
@@ -268,14 +268,12 @@
 "history.a11y.one" = "Trend over %d month";
 "history.a11y.other" = "Trend over %d months";
 "history.notYet" = "The line appears once there are prices from two months.";
-"history.title" = "Market prices over time";
 
 /* inspect */
 "inspect.corner.bl" = "Bottom left corner";
 "inspect.corner.br" = "Bottom right corner";
 "inspect.corner.tl" = "Top left corner";
 "inspect.corner.tr" = "Top right corner";
-"inspect.corners" = "Look for light spots and rounded tips. Small scratches often only show under light.";
 "inspect.edge.bottom" = "bottom";
 "inspect.edge.left" = "left";
 "inspect.edge.right" = "right";
@@ -355,7 +353,7 @@
 
 /* paywall */
 "paywall.free" = "Collection and market prices stay free without a subscription.";
-"paywall.headline" = "Reveal the rest";
+"paywall.headline" = "Now the whole box";
 "paywall.perMonth" = "%@ per month";
 "paywall.sub" = "Identify as many cards and coins by photo as you like.";
 "paywall.year" = "Yearly";
@@ -366,7 +364,7 @@
 "paywall.terms.month" = "From %1$@: %2$@ a month";
 "paywall.plain.year" = "%@ a year. Renews automatically, cancel anytime.";
 "paywall.plain.month" = "%@ a month. Renews automatically, cancel anytime.";
-"paywall.used" = "You have used your %d free identifications. With Premium there is no limit.";
+"paywall.used" = "Your %d free scans are used up. With Premium you can keep going without a limit.";
 "paywall.link.restore" = "Restore";
 "paywall.link.terms" = "Terms";
 
@@ -502,10 +500,10 @@
 /* start */
 "start.empty" = "Photograph a card or coin. You see which edition it is, and a price only with its source.";
 "start.empty.title" = "What is in your shoebox?";
-"start.free.few" = "%d free identifications left";
-"start.free.none" = "Free identifications used up";
-"start.free.one" = "%d free identification left";
-"start.free.other" = "%d free identifications left";
+"start.free.few" = "%d free scans left";
+"start.free.none" = "Free scans used up";
+"start.free.one" = "%d free scan left";
+"start.free.other" = "%d free scans left";
 "start.noPrice" = "No price yet";
 "start.recent" = "Recently identified";
 "start.scan" = "Photograph a card or coin";
@@ -547,17 +545,10 @@
 "value.foreign.other" = "%d pieces in another currency are not included.";
 "value.sources" = "%1$d from databases, %2$d entered by you";
 "value.trade.title" = "Marked for sale";
-"value.where.sub" = "The bigger the picture, the more it is worth";
+"value.where.sub" = "Bigger means worth more";
 "value.paidLine" = "Paid %1$@, worth %2$@ today";
 "price.range.condition" = "Condition is not included.";
 "price.each" = "%@ each";
-"history.since" = "%1$@ since %2$@";
-"history.cards.one" = "%d card with price history";
-"history.cards.few" = "%d cards with price history";
-"history.cards.other" = "%d cards with price history";
-"value.bought.one" = "%d piece with purchase price";
-"value.bought.few" = "%d pieces with purchase price";
-"value.bought.other" = "%d pieces with purchase price";
 "price.how" = "How the price is made";
 "price.sum" = "%@ in total";
 "history.others" = "The other pieces are missing here because they had no market price when the line begins.";
@@ -579,12 +570,10 @@
 "start.moreTitle" = "More pieces";
 "welcome.example" = "Example";
 "welcome.go" = "Let’s go";
-"welcome.sub" = "Take photos of cards and coins. For many cards you see the market price with its source.";
+"welcome.sub" = "For many cards you see the market price. For coins you enter the price yourself.";
 "result.rank" = "No. %d by value";
 "result.rank.sub" = "in your collection";
 "price.range.title" = "Last 30 days";
-"quote.asOf.full" = "Market price from %1$@, as of %2$@";
-"quote.fetched.full" = "Market price from %1$@, retrieved on %2$@";
 "cond.byPhoto" = "Estimated from the photo";
 "cond.byYou" = "Set by you";
 "kind.cards" = "Cards";
@@ -594,6 +583,14 @@
 "paywall.trialDays.few" = "%d days free";
 "paywall.trialDays.other" = "%d days free";
 "paywall.noTrial" = "no free days";
-"paywall.cancel" = "Cancel anytime.";
 "paywall.remind" = "Optional reminder on day %d.";
-"paywall.last" = "Last revealed: %@";
+"paywall.renews" = "Renews automatically, cancel anytime.";
+"price.market.noCondition" = "Market price, condition not included";
+"cond.look" = "Look at corners and edges";
+"history.title.since" = "Market prices since %@";
+"history.pieces" = "for %1$d of %2$d pieces";
+"history.without" = "%@ not on the line yet";
+"history.without.sub" = "New or without a market price";
+"value.paid.more" = "Worth more than you paid";
+"value.paid.less" = "Worth less than you paid";
+"value.where.sub.stack" = "Bigger means worth more in total";

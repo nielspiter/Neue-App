@@ -52,7 +52,7 @@ struct CardDetailView: View {
                                guides: card.centering, part: part, onMeasure: { measured in
                     card.centering = measured
                     save()
-                }, lead: AnyView(star)) { menu }
+                }, analysis: analysis, onEdit: { apply($0) }) { menu }
             }
         }
         .confirmationDialog(T("detail.delete.confirm", card.name), isPresented: $confirmDelete, titleVisibility: .visible) {
@@ -65,12 +65,7 @@ struct CardDetailView: View {
         .sheet(isPresented: $showListing) { SingleListingSheet(card: card) }
         .sheet(isPresented: $showEdit) {
             if let analysis = card.analysis {
-                CardEditSheet(analysis: analysis) { changed in
-                    card.update(to: changed)
-                    card.game = changed.card.game
-                    save()
-                    Task { await refresh() }
-                }
+                CardEditSheet(analysis: analysis) { apply($0) }
             }
         }
         .task {
@@ -82,15 +77,31 @@ struct CardDetailView: View {
     }
 
     private var star: some View {
-        KWBarButton(symbol: card.isFavorite ? "star.fill" : "star", label: card.isFavorite ? T("detail.unfavorite") : T("detail.favorite")) {
-            Haptics.tick()
-            card.isFavorite.toggle()
-            save()
-        }
+        KWBarButton(symbol: starSymbol, label: starLabel, action: toggleFavorite)
+    }
+
+    private var starSymbol: String { card.isFavorite ? "star.fill" : "star" }
+    private var starLabel: String { T(card.isFavorite ? "detail.unfavorite" : "detail.favorite") }
+
+    private func toggleFavorite() {
+        Haptics.tick()
+        card.isFavorite.toggle()
+        save()
+    }
+
+    private func apply(_ changed: CardAnalysis) {
+        card.update(to: changed)
+        card.game = changed.card.game
+        save()
+        Task { await refresh() }
     }
 
     private var menu: some View {
         Menu {
+            // In der Nahansicht steht der Stern hier, damit der Titel mittig sitzt.
+            if inspected != nil {
+                Button(action: toggleFavorite) { Label(starLabel, systemImage: starSymbol) }
+            }
             if card.identityConfirmed, card.analysis != nil {
                 Button { fromHere { showEdit = true } } label: { Label(T("fix.title"), systemImage: "pencil") }
             }
@@ -138,7 +149,7 @@ struct CardDetailView: View {
         }
         if analysis.authenticity.concerns { AuthenticityNote(authenticity: analysis.authenticity).padding(.top, 8) }
         KWHairline().padding(.top, 6).padding(.bottom, 12)
-        ConditionRow(condition: analysis.condition, hasMarketPrice: Self.isMarket(card.priceBasis)) { showEdit = true }
+        ConditionRow(condition: analysis.condition, hasMarketPrice: Self.isMarket(card.priceBasis), onEdit: { showEdit = true })
         InspectionScores(condition: analysis.condition, guides: card.centering) { inspected = $0 }.padding(.top, 10)
     }
 

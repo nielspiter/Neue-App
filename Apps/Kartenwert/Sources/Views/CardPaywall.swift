@@ -138,8 +138,11 @@ struct CardPaywall: View {
 
     /// Wann was abgebucht wird.
     private func terms(_ offer: Offer) -> some View {
-        Text(offer.terms(now: CoreClock.now))
-            .font(KWStyle.body(15, weight: .medium, relativeTo: .subheadline)).foregroundStyle(KWStyle.fg)
+        let text = offer.terms(now: CoreClock.now)
+        return Text(text)
+            // Steht fest über dem Knopf und bleibt darum in sehr großer Schrift bei 34, sonst verdeckte er die Preise.
+            .font(.system(size: KWStyle.fitted(text, size: min(KWStyle.scaled(15, .subheadline), 34), width: KWStyle.narrowest), weight: .medium))
+            .foregroundStyle(KWStyle.fg)
             .multilineTextAlignment(isLarge ? .leading : .center)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: isLarge ? .leading : .center)
@@ -150,12 +153,10 @@ struct CardPaywall: View {
     private func offer(fan width: CGFloat) -> some View {
         if width > 0 {
             PieceFan(photos: cards.suffix(4).reversed().compactMap(\.photo), coin: coins.first?.photo, width: width)
-            if let last = cards.last {
-                lastText(Self.lastLine(last)).multilineTextAlignment(.center).frame(maxWidth: .infinity).padding(.top, 10)
-            }
-            Color.clear.frame(height: 14)
+                .padding(.top, 10)
+                .padding(.bottom, 26)
         }
-        VStack(spacing: 6) {
+        VStack(spacing: 8) {
             Text(T("paywall.headline")).font(KWStyle.head(32)).tracking(-0.9).minimumScaleFactor(0.7).accessibilityAddTraits(.isHeader)
             if !isLarge {
                 Text(keepTogether(promiseLine)).font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
@@ -164,25 +165,7 @@ struct CardPaywall: View {
         .multilineTextAlignment(isLarge ? .leading : .center)
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: isLarge ? .leading : .center)
-        plans.padding(.top, isLarge ? 18 : 24)
-    }
-
-    /// „Zuletzt aufgedeckt:“ leise, das Stück selbst kräftig.
-    private func lastText(_ piece: String) -> some View {
-        let parts = T("paywall.last", "\u{1}").components(separatedBy: "\u{1}")
-        return (Text(parts.first ?? "").foregroundColor(KWStyle.mute) + Text(piece).fontWeight(.medium).foregroundColor(KWStyle.fg)
-            + Text(parts.count > 1 ? parts[1] : "").foregroundColor(KWStyle.mute))
-            .font(KWStyle.body(15, relativeTo: .subheadline))
-            .fixedSize(horizontal: false, vertical: true)
-    }
-
-    /// „Vulcanus, 58 € Marktpreis“; ohne Preis nur der Name.
-    static func lastLine(_ card: CollectedCard) -> String {
-        let basis = card.priceBasis
-        guard let unit = basis.unit else { return card.name }
-        let amount = valueText(unit, currency: card.currencyCode)
-        if case .market = basis { return card.name + ", " + amount + " " + T("price.market.word") }
-        return card.name + ", " + amount
+        plans.padding(.top, isLarge ? 18 : 26)
     }
 
     /// Was Premium bringt; wer alle Gratis-Bestimmungen verbraucht hat, liest das zuerst.
@@ -190,12 +173,13 @@ struct CardPaywall: View {
         core.gate.freeScansLeft == 0 || ScreenshotSupport.showsFreeUsed ? T("paywall.used", core.gate.freeScans) : T("paywall.sub")
     }
 
-    /// Kündigen und, nur wenn sie wirklich möglich ist, die Erinnerung vor dem Ende der Gratis-Tage.
-    private var cancelNote: String? {
-        // Ohne Gratis-Tage steht „jederzeit kündbar“ schon in der Zeile über dem Knopf.
-        guard let offer = selected, offer.trialDays > 0 else { return nil }
-        guard offer.trialDays > 1, promise != .none else { return T("paywall.cancel") }
-        return T("paywall.cancel") + " " + T("paywall.remind", Reminders.trialReminderDay(trialDays: offer.trialDays))
+    /// Was unter dem Knopf stehen muss, je eine Zeile: Das Abo verlängert sich von selbst (auch nach Gratis-Tagen), die Erinnerung vor
+    /// ihrem Ende, nur wenn sie wirklich möglich ist, und was ohne Abo frei bleibt.
+    static func notes(trialDays: Int, canRemind: Bool) -> [String] {
+        // Ohne Gratis-Tage steht die Verlängerung schon in der Zeile über dem Knopf.
+        var lines = trialDays > 0 ? [T("paywall.renews")] : []
+        if trialDays > 1, canRemind { lines.append(T("paywall.remind", Reminders.trialReminderDay(trialDays: trialDays))) }
+        return lines + [T("paywall.free")]
     }
 
     /// „7 Tage gratis“; hat nur das andere Abo Gratis-Tage, steht hier das Gegenteil.
@@ -303,9 +287,10 @@ struct CardPaywall: View {
                     Text(offer.price).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
                 }
             }
-            .font(KWStyle.body(17))
-            Text([periodLine(offer), trialLine(offer) ?? ""].filter { !$0.isEmpty }.joined(separator: ", "))
-                .font(KWStyle.body(15, relativeTo: .subheadline))
+            .font(KWStyle.body(17, fitting: offer.title, width: KWStyle.narrowest - 36))
+            let detail = [periodLine(offer), trialLine(offer) ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")
+            Text(detail)
+                .font(KWStyle.body(15, relativeTo: .subheadline, fitting: detail, width: KWStyle.narrowest - 36))
                 .foregroundStyle(KWStyle.mute)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -329,8 +314,7 @@ struct CardPaywall: View {
 
     private var finePrint: some View {
         VStack(alignment: isLarge ? .leading : .center, spacing: isLarge ? 14 : 0) {
-            if let cancelNote { small(cancelNote) }
-            small(T("paywall.free"))
+            ForEach(Self.notes(trialDays: selected?.trialDays ?? 0, canRemind: promise != .none), id: \.self) { small($0) }
             if isSample { small(coreText("paywall.fine.sample")) }
             if isLarge {
                 VStack(spacing: 0) {
@@ -358,7 +342,7 @@ struct CardPaywall: View {
         // In sehr großer Schrift passt oft nur ein Wort in die Zeile; dort bricht der Text frei um.
         // Sonst bekommt die letzte Zeile gut ein Drittel des Satzes, damit kein Wort allein steht.
         Text(isLarge ? text : keepTogether(text, tail: max(14, text.count * 2 / 5)))
-            .font(isLarge ? KWStyle.body(15, relativeTo: .subheadline) : KWStyle.body(13, relativeTo: .footnote))
+            .font(isLarge ? KWStyle.body(15, relativeTo: .subheadline, fitting: text) : KWStyle.body(13, relativeTo: .footnote))
             .foregroundStyle(KWStyle.mute)
             .fixedSize(horizontal: false, vertical: true)
     }

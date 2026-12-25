@@ -2,6 +2,7 @@
 
 Alle Bilder in diesem Ordner sind selbst erstellt (25.12.2026): Die Karten sind als Vektorgrafik gezeichnet, Tisch und
 Nahaufnahmen daraus zusammengesetzt (`entwuerfe/karten`: draw.py, shot.js, hi.js, scene.py); die Münze ist ein eigenes, selbst gerechnetes Relief.
+Die Motive von sample-1, sample-2 und sample-4 sowie corner-2 sind eigene 3D-Bilder, selbst gerechnet (3D-Szenen des Entwurfs vom 25.12.2026).
 Es sind erfundene Karten: keine echten Kartenbilder, keine Marken, keine Figuren aus bestehenden Spielen, keine fremden Fotos.
 
 | Datei | Inhalt |

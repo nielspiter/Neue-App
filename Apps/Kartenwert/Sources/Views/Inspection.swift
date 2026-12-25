@@ -87,7 +87,8 @@ struct InspectionScores: View {
                                 .minimumScaleFactor(0.6)
                             Spacer(minLength: 0)
                             VStack(alignment: .trailing, spacing: 0) {
-                                Text(verbatim: "\(part.score(condition))").font(KWStyle.figure(17, relativeTo: .body))
+                                Text(T("cond.score", part.score(condition))).font(KWStyle.figure(17, relativeTo: .body))
+                                    .lineLimit(1).minimumScaleFactor(0.6)
                                 if let ratio = Self.ratio(part, guides) {
                                     Text(ratio).font(KWStyle.body(15, relativeTo: .subheadline)).monospacedDigit().foregroundStyle(KWStyle.ac)
                                 }
@@ -114,13 +115,9 @@ struct InspectionScores: View {
     private func tab(_ part: InspectionPart) -> some View {
         let isOn = selection == part
         return VStack(spacing: 0) {
-            Text(verbatim: "\(part.score(condition))")
-                .font(KWStyle.figure(22, relativeTo: .title3))
-                .foregroundStyle(KWStyle.fg)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
+            score(part.score(condition), isOn: isOn)
             Text(part.title)
-                .font(KWStyle.body(13, weight: isOn ? .medium : .regular, relativeTo: .footnote))
+                .font(KWStyle.body(13, weight: isOn ? .semibold : .regular, relativeTo: .footnote))
                 .foregroundStyle(isOn ? KWStyle.fg : KWStyle.mute)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
@@ -129,12 +126,30 @@ struct InspectionScores: View {
             }
         }
         .padding(.horizontal, 2)
-        .padding(.top, 4)
+        .padding(.top, 2)
         .padding(.bottom, 11)
-        .frame(maxWidth: .infinity, minHeight: 60, alignment: .top)
+        .frame(maxWidth: .infinity, minHeight: 62, alignment: .top)
         .overlay(alignment: .bottom) {
             if isOn { Capsule().fill(KWStyle.fg).frame(width: 28, height: 2.5).padding(.bottom, 2) }
         }
+    }
+
+    /// Die Note groß, „von 10“ klein daneben; ist die Spalte zu schmal, „8/10“.
+    private func score(_ value: Int, isOn: Bool) -> some View {
+        let words = Self.scoreWords()
+        let number = Text(verbatim: "\(value)").font(KWStyle.figure(24, relativeTo: .title2)).fontWeight(isOn ? .semibold : .regular)
+            .foregroundColor(KWStyle.fg)
+        func quiet(_ text: String) -> Text { Text(verbatim: text).font(KWStyle.body(13, relativeTo: .footnote)).foregroundColor(KWStyle.mute) }
+        return ViewThatFits(in: .horizontal) {
+            (quiet(words.before) + number + quiet(words.after)).fixedSize()
+            (number + quiet("/10")).lineLimit(1).minimumScaleFactor(0.6)
+        }
+    }
+
+    /// Was in „%d von 10“ vor und nach der Zahl steht.
+    static func scoreWords() -> (before: String, after: String) {
+        let parts = T("cond.score").components(separatedBy: "%d")
+        return (parts.first ?? "", parts.count > 1 ? parts[1] : "")
     }
 
     /// Selbst gemessenes Verhältnis unter der Note der Zentrierung („56:44“). Groß steht überall die Note, bis 10.
@@ -182,6 +197,12 @@ struct ConditionNotes: View {
 }
 
 enum ConditionText {
+    /// Befund als Überschrift: großer Anfang, kein Punkt am Ende.
+    static func headline(_ text: String) -> String {
+        let full = sentence(text)
+        return full.hasSuffix(".") && !full.hasSuffix("..") ? String(full.dropLast()) : full
+    }
+
     /// Freier Satz mit Punkt am Ende und großem Anfang.
     static func sentence(_ text: String) -> String {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -191,7 +212,8 @@ enum ConditionText {
     }
 }
 
-/// Die Karte unter der Lupe: oben die vier Prüfpunkte als Reiter, darunter das eigene Foto ganz nah.
+/// Die Karte unter der Lupe: oben der Zustand (hier änderbar) und die vier Prüfpunkte als Reiter, darunter das eigene Foto ganz nah und
+/// was darauf zu sehen ist.
 struct InspectionPage<Tools: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     /// Foto der Karte; `nil` = keins gespeichert.
@@ -205,20 +227,23 @@ struct InspectionPage<Tools: View>: View {
     let guides: CenteringGuides?
     @State var part: InspectionPart
     let onMeasure: (CenteringGuides) -> Void
-    /// Eigener runder Knopf vor den übrigen, damit beide nicht in einer Kapsel verschmelzen.
-    var lead: AnyView? = nil
+    /// Angaben der Karte und was mit geänderten geschieht. Das Blatt gehört zu dieser Seite, sie bleibt dabei offen.
+    let analysis: CardAnalysis
+    let onEdit: (CardAnalysis) -> Void
     @ViewBuilder var tools: Tools
 
     @State private var showMeasure = false
+    @State private var showEdit = false
     @State private var isRolled = false
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                // In großer Schrift zuerst das Bild; die Prüfpunkte folgen als Zeilen.
+                verdict.padding(.bottom, 14)
+                // In großer Schrift vor den Prüfpunkten das Bild; sie folgen als Zeilen.
                 if !typeSize.isAccessibilitySize { scores.padding(.bottom, 14) }
                 picture.frame(maxWidth: .infinity)
-                caption.padding(.top, 22)
+                caption.padding(.top, 20)
                 if typeSize.isAccessibilitySize { scores.padding(.top, 20) }
             }
             .foregroundStyle(KWStyle.fg)
@@ -232,10 +257,6 @@ struct InspectionPage<Tools: View>: View {
         .navigationTitle(name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            if let lead {
-                ToolbarItem(placement: .topBarTrailing) { lead }
-                if #available(iOS 26.0, *) { ToolbarSpacer(.fixed, placement: .topBarTrailing) }
-            }
             if Tools.self != EmptyView.self { ToolbarItemGroup(placement: .topBarTrailing) { tools } }
         }
         .onAppear {
@@ -243,6 +264,27 @@ struct InspectionPage<Tools: View>: View {
         }
         .fullScreenCover(isPresented: $showMeasure) {
             if let image { CenteringSheet(image: image, guides: guides ?? .start, onSave: onMeasure) }
+        }
+        .sheet(isPresented: $showEdit) { CardEditSheet(analysis: analysis) { onEdit($0) } }
+    }
+
+    /// Zustand insgesamt, wer ihn bestimmt hat, und der Weg, ihn zu ändern.
+    private var verdict: some View {
+        let isLarge = typeSize.isAccessibilitySize
+        let layout = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(spacing: 12))
+        let line = T("result.conditionLine", condition.word), origin = ConditionRow.origin(condition)
+        return layout {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(line).font(.system(size: KWStyle.fitted(line, size: KWStyle.scaled(22, .title2), width: KWStyle.narrowest), weight: .semibold))
+                    .accessibilityAddTraits(.isHeader)
+                Text(origin).font(KWStyle.body(15, relativeTo: .subheadline, fitting: origin)).foregroundStyle(KWStyle.mute)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            Button(T("fix.short")) { showEdit = true }
+                .buttonStyle(.kwPill)
+                .fixedSize()
+                .accessibilityLabel(T("fix.title"))
         }
     }
 
@@ -268,36 +310,39 @@ struct InspectionPage<Tools: View>: View {
         }
     }
 
+    /// Der Befund als Satz; gehört keiner zu diesem Prüfpunkt, die Note. Darunter, was der Zustand heißt.
     private var caption: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(T("inspect.score", part.title, part.score(condition)))
-                .font(KWStyle.head(22, relativeTo: .title2))
+        let flaws = part == InspectionPart.weakest(condition) ? condition.flaws.map(ConditionText.headline).filter { !$0.isEmpty } : []
+        let title = flaws.first ?? T("inspect.score", part.title, part.score(condition))
+        return VStack(alignment: .leading, spacing: 4) {
+            Text(title)
+                .font(KWStyle.body(17, weight: .semibold, relativeTo: .headline, fitting: title))
                 .accessibilityAddTraits(.isHeader)
-            if part == InspectionPart.weakest(condition) {
-                ForEach(Array(condition.flaws.enumerated()), id: \.offset) { _, flaw in
-                    Text(ConditionText.sentence(flaw)).font(KWStyle.body(17)).padding(.top, 6)
-                }
+            ForEach(Array(flaws.dropFirst().enumerated()), id: \.offset) { _, flaw in
+                Text(flaw).font(KWStyle.body(15, relativeTo: .subheadline, fitting: flaw))
             }
-            Text(hint)
-                .font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
-                .padding(.top, 12)
+            quiet(T("grade.\(condition.safeGrade).help"))
+            if let hint { quiet(hint) }
             if part == .centering, isCut, image != nil {
                 Button(guides == nil ? T("center.measure") : T("center.again")) { showMeasure = true }
                     .buttonStyle(.kwLink)
-                    .padding(.top, 4)
             }
         }
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private var hint: String {
+    private func quiet(_ text: String) -> some View {
+        Text(text).font(KWStyle.body(15, relativeTo: .subheadline, fitting: text)).foregroundStyle(KWStyle.mute)
+    }
+
+    private var hint: String? {
         if part != .surface, !isCut { return T("inspect.notCut") }
         switch part {
         case .centering:
             guard let guides else { return T("center.none") }
             return T("center.result", CenteringGuides.text(guides.horizontal), CenteringGuides.text(guides.vertical))
-        case .corners: return T("inspect.corners") + " " + T("inspect.tap")
+        case .corners: return nil
         case .edges: return T("inspect.edges") + " " + T("inspect.tap")
         case .surface: return T("inspect.surface") + " " + T("inspect.tap")
         }
@@ -322,22 +367,17 @@ struct CornerLoupe: View {
             VStack(spacing: 14) {
                 KWZoom(isZoomed: $isZoomed) { crop(current, zoom: 1) }
                     .id(current)
-                    .aspectRatio(353.0 / 350, contentMode: .fit)
+                    .aspectRatio(353.0 / 360, contentMode: .fit)
                     .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
                     .overlay {
                         if let spot, !isZoomed { pointer(to: spot, corner: current) }
                     }
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(T(Self.keys[current]))
+                    .accessibilityValue(spot == nil ? "" : T("inspect.spot"))
                     .accessibilityAddTraits(.isImage)
                 HStack(spacing: 11) {
                     ForEach(0..<4, id: \.self) { index in thumb(index, isOn: index == current) }
-                }
-                if spot != nil {
-                    Text(T("inspect.spot"))
-                        .font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
             .frame(maxWidth: 420)
@@ -348,8 +388,9 @@ struct CornerLoupe: View {
     private func pointer(to spot: UnitPoint, corner: Int) -> some View {
         GeometryReader { proxy in
             Circle().strokeBorder(.white, lineWidth: 2.5)
-                .frame(width: 72, height: 72)
-                .shadow(color: .black.opacity(0.6), radius: 2)
+                .frame(width: 84, height: 84)
+                .background { Circle().strokeBorder(.black.opacity(0.35), lineWidth: 1).padding(-1) }
+                .overlay { Circle().strokeBorder(.black.opacity(0.35), lineWidth: 1).padding(2.5) }
                 .position(Self.place(spot, corner: corner, image: images[corner].size, frame: proxy.size))
         }
         .allowsHitTesting(false)
@@ -370,15 +411,14 @@ struct CornerLoupe: View {
             isZoomed = false
             withAnimation(.easeOut(duration: 0.15)) { selected = index }
         } label: {
-            // Gewählt: Strich darunter wie bei den Prüfpunkten.
-            VStack(spacing: 7) {
-                crop(index, zoom: 1.4)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 62)
-                    .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
-                Capsule().fill(KWStyle.fg).frame(width: 28, height: 2.5).opacity(isOn ? 1 : 0)
-            }
-            .contentShape(Rectangle())
+            // Gewählt: schwarzer Rahmen mit weißer Fuge.
+            crop(index, zoom: 1.4)
+                .clipShape(RoundedRectangle(cornerRadius: isOn ? 10 : 14, style: .continuous))
+                .padding(isOn ? 4 : 0)
+                .frame(maxWidth: .infinity)
+                .frame(height: 62)
+                .kwPicked(isOn, radius: 14)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(T(Self.keys[index]))

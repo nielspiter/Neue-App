@@ -191,6 +191,7 @@ struct BinderView: View {
             .padding(.horizontal, KWStyle.side)
             .padding(.bottom, 24)
         }
+        .kwFade()
         .scrollDismissesKeyboard(.immediately)
         .refreshable { await refreshPrices() }
     }
@@ -241,6 +242,7 @@ struct BinderView: View {
             .foregroundStyle(KWStyle.fg)
             .padding(KWStyle.side)
         }
+        .kwFade()
     }
 
     // MARK: Leer
@@ -289,13 +291,18 @@ struct BinderView: View {
 
 // MARK: - Ordner
 
-/// Ordner zum Umblättern, je Seite neun Taschen. Unter jeder Karte steht ihr Preis, darunter alle Seiten des Sets als Streifen.
+/// Ordner zum Umblättern, je Seite neun Taschen. Unter jeder Karte steht ihr Preis. Ganz unten bleiben alle Seiten des Sets als Streifen
+/// stehen, auch wenn die Taschen auf einem kleinen iPhone rollen.
 struct BinderBook: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let cards: [CollectedCard]
     @Binding var sheetID: String?
 
-    private static let rowGap: CGFloat = 18, captionGap: CGFloat = 6, stripHeight: CGFloat = 62
+    private static let rowGap: CGFloat = 9, captionGap: CGFloat = 5, stripHeight: CGFloat = 52
+    /// Luft über und unter dem Streifen.
+    private static let stripTop: CGFloat = 16, stripBottom: CGFloat = 12
+    /// Kopf mit Set-Namen samt Abstand nach oben und unten.
+    private static let headTop: CGFloat = 10, headBottom: CGFloat = 12, headline: CGFloat = 44
 
     var body: some View {
         let sheets = BinderPages.sheets(cards.map { BinderEntry(id: $0.id, game: $0.game, set: $0.setName, number: $0.number) })
@@ -303,13 +310,18 @@ struct BinderBook: View {
         let index = sheets.firstIndex { $0.id == sheetID } ?? 0
         GeometryReader { proxy in
             let pocket = Self.pocketWidth(in: proxy.size, caption: Self.captionHeight)
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    if sheets.indices.contains(index) { header(sheets, index: index).padding(.top, 2).padding(.bottom, 6) }
-                    book(sheets, byID: byID, pocket: pocket, gap: Self.columnGap(proxy.size.width, pocket: pocket))
-                    if sheets.indices.contains(index) { foot(sheets, index: index).padding(.top, 14) }
+            VStack(spacing: 0) {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        if sheets.indices.contains(index) {
+                            header(sheets, index: index).padding(.top, Self.headTop).padding(.bottom, Self.headBottom)
+                        }
+                        book(sheets, byID: byID, pocket: pocket, gap: Self.columnGap(proxy.size.width, pocket: pocket))
+                    }
                 }
-                .padding(.bottom, 8)
+                if sheets.indices.contains(index) {
+                    foot(sheets, index: index).padding(.top, Self.stripTop).padding(.bottom, Self.stripBottom)
+                }
             }
         }
         .foregroundStyle(KWStyle.fg)
@@ -321,9 +333,9 @@ struct BinderBook: View {
 
     /// So groß, dass neun Taschen mit Preis ohne Rollen auf die Seite passen; auf sehr niedrigen Bildschirmen nicht winzig.
     static func pocketWidth(in size: CGSize, caption: CGFloat) -> CGFloat {
-        let byWidth = (size.width - 2 * KWStyle.side - 2 * 13) / 3
-        // Kopf 50, unten Seitenzahl und Streifen 106.
-        let byHeight = ((size.height - 162 - 2 * rowGap) / 3 - captionGap - caption) * cardAspect
+        let byWidth = min((size.width - 2 * KWStyle.side - 2 * 13) / 3, 104)
+        let around = headTop + headline + headBottom + stripTop + stripHeight + stripBottom + 2
+        let byHeight = ((size.height - around - 2 * rowGap) / 3 - captionGap - caption) * cardAspect
         return max(min(byWidth, byHeight), min(byWidth, 78), 40)
     }
 
@@ -360,12 +372,13 @@ struct BinderBook: View {
         let arrow = Text(verbatim: "\u{00A0}") + Text(Image(systemName: "chevron.down")).font(.system(size: 17, weight: .semibold))
         let name = Text(Self.title(sheet)).font(KWStyle.head(32, relativeTo: .largeTitle))
         let title = isMenu ? name + arrow : name
-        let count = Text(progress(sheet)).font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute).monospacedDigit()
+        let place = sheet.pageInSet.map { "\n" + T("binder.page", $0.page, $0.count) } ?? ""
+        let count = Text(progress(sheet) + place).font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute).monospacedDigit()
         return ViewThatFits(in: .horizontal) {
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
+            HStack(alignment: .center, spacing: 12) {
                 title.fixedSize()
                 Spacer(minLength: 0)
-                count.fixedSize()
+                count.multilineTextAlignment(.trailing).fixedSize()
             }
             VStack(alignment: .leading, spacing: 2) {
                 title.multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
@@ -374,7 +387,7 @@ struct BinderBook: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .foregroundStyle(KWStyle.fg)
-        .frame(minHeight: 44)
+        .frame(minHeight: Self.headline)
         .padding(.horizontal, KWStyle.side)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
@@ -393,21 +406,16 @@ struct BinderBook: View {
     @ViewBuilder
     private func foot(_ sheets: [BinderSheet], index: Int) -> some View {
         if let shown = sheets[index].pageInSet {
-            VStack(spacing: 6) {
-                Text(T("binder.page", shown.page, shown.count))
-                    .font(KWStyle.body(15, weight: .medium, relativeTo: .subheadline)).monospacedDigit()
-                    .frame(maxWidth: .infinity)
-                strip(sheets, index: index, count: shown.count)
-            }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(T("binder.page", shown.page, shown.count))
-            .accessibilityAdjustableAction { direction in
-                switch direction {
-                case .increment: turn(to: index + 1, in: sheets)
-                case .decrement: turn(to: index - 1, in: sheets)
-                @unknown default: break
+            strip(sheets, index: index, count: shown.count)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(T("binder.page", shown.page, shown.count))
+                .accessibilityAdjustableAction { direction in
+                    switch direction {
+                    case .increment: turn(to: index + 1, in: sheets)
+                    case .decrement: turn(to: index - 1, in: sheets)
+                    @unknown default: break
+                    }
                 }
-            }
         } else if sheets.count > 1 {
             pager(sheets, index: index)
         }
@@ -569,29 +577,29 @@ private struct MarkStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View { configuration.label.opacity(configuration.isPressed ? 0.6 : 1) }
 }
 
-/// Eine Ordnerseite als kleines Bild: neun Taschen, dunkel ist, was schon steckt. Darunter die Seitenzahl. Tippfläche 44 mal 62.
+/// Eine Ordnerseite als kleines Bild: neun Taschen, dunkel ist, was schon steckt. Darunter die Seitenzahl. Tippfläche 44 mal 52.
 private struct PageMark: View {
     let page: Int
     let filled: [Bool]
     let isCurrent: Bool
 
     var body: some View {
-        VStack(spacing: 2.5) {
+        VStack(spacing: 2) {
             ForEach(0..<3, id: \.self) { row in
-                HStack(spacing: 2.5) {
+                HStack(spacing: 2) {
                     ForEach(0..<3, id: \.self) { column in
-                        RoundedRectangle(cornerRadius: 1.5, style: .continuous)
+                        RoundedRectangle(cornerRadius: 1.2, style: .continuous)
                             .fill(filled[row * 3 + column] ? KWStyle.fg : KWStyle.off)
-                            .frame(width: 7, height: 10)
+                            .frame(width: 6, height: 7)
                     }
                 }
             }
             Text(page, format: .number)
-                .font(.system(size: 12, weight: isCurrent ? .semibold : .regular)).monospacedDigit()
+                .font(.system(size: 13, weight: isCurrent ? .semibold : .regular)).monospacedDigit()
                 .foregroundStyle(isCurrent ? KWStyle.fg : KWStyle.mute)
                 .padding(.top, 2)
         }
-        .frame(width: 44, height: 62)
+        .frame(width: 44, height: 52)
         .background(isCurrent ? KWStyle.soft : .clear, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         .contentShape(Rectangle())
     }

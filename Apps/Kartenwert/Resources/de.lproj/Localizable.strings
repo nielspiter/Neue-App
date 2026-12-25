@@ -177,7 +177,7 @@
 /* demo */
 "demo.coin.country" = "Deutschland";
 "demo.coin.wear" = "Leicht abgegriffen an den höchsten Stellen.";
-"demo.flaw" = "Kleine helle Stelle an der Ecke unten links";
+"demo.flaw" = "Kleine helle Stelle unten links";
 "demo.source" = "Beispiel-Datenbank";
 "demo.variant" = "Glanzkarte";
 
@@ -268,14 +268,12 @@
 "history.a11y.one" = "Verlauf über %d Monat";
 "history.a11y.other" = "Verlauf über %d Monate";
 "history.notYet" = "Die Linie erscheint, sobald es Preise aus zwei Monaten gibt.";
-"history.title" = "Marktpreise über die Zeit";
 
 /* inspect */
 "inspect.corner.bl" = "Ecke unten links";
 "inspect.corner.br" = "Ecke unten rechts";
 "inspect.corner.tl" = "Ecke oben links";
 "inspect.corner.tr" = "Ecke oben rechts";
-"inspect.corners" = "Achte auf helle Punkte und runde Spitzen. Kleine Kratzer sieht man oft erst unter Licht.";
 "inspect.edge.bottom" = "unten";
 "inspect.edge.left" = "links";
 "inspect.edge.right" = "rechts";
@@ -355,7 +353,7 @@
 
 /* paywall */
 "paywall.free" = "Sammlung und Marktpreise bleiben ohne Abo frei.";
-"paywall.headline" = "Deck den Rest auf";
+"paywall.headline" = "Jetzt der ganze Karton";
 "paywall.perMonth" = "%@ je Monat";
 "paywall.sub" = "Unbegrenzt Karten und Münzen per Foto bestimmen.";
 "paywall.year" = "Jährlich";
@@ -366,7 +364,7 @@
 "paywall.terms.month" = "Ab %1$@: %2$@ im Monat";
 "paywall.plain.year" = "%@ im Jahr. Verlängert sich automatisch, jederzeit kündbar.";
 "paywall.plain.month" = "%@ im Monat. Verlängert sich automatisch, jederzeit kündbar.";
-"paywall.used" = "Deine %d Gratis-Bestimmungen sind aufgebraucht. Mit Premium bestimmst du unbegrenzt.";
+"paywall.used" = "Deine %d Gratis-Auswertungen sind aufgebraucht. Mit Premium fotografierst du unbegrenzt weiter.";
 "paywall.link.restore" = "Wiederherstellen";
 "paywall.link.terms" = "Bedingungen";
 
@@ -502,10 +500,10 @@
 /* start */
 "start.empty" = "Fotografiere eine Karte oder Münze. Du siehst, welche Ausgabe es ist, und einen Preis nur mit Quelle.";
 "start.empty.title" = "Was liegt bei dir im Karton?";
-"start.free.few" = "Noch %d Bestimmungen gratis";
-"start.free.none" = "Gratis-Bestimmungen aufgebraucht";
-"start.free.one" = "Noch %d Bestimmung gratis";
-"start.free.other" = "Noch %d Bestimmungen gratis";
+"start.free.few" = "Noch %d Auswertungen gratis";
+"start.free.none" = "Gratis-Auswertungen aufgebraucht";
+"start.free.one" = "Noch %d Auswertung gratis";
+"start.free.other" = "Noch %d Auswertungen gratis";
 "start.noPrice" = "Noch kein Preis";
 "start.recent" = "Zuletzt bestimmt";
 "start.scan" = "Karte oder Münze fotografieren";
@@ -547,17 +545,10 @@
 "value.foreign.other" = "%d Stück in anderer Währung zählen nicht mit.";
 "value.sources" = "%1$d aus Datenbanken, %2$d von dir eingetragen";
 "value.trade.title" = "Zum Verkaufen vorgemerkt";
-"value.where.sub" = "Je größer das Bild, desto mehr wert";
+"value.where.sub" = "Größer heißt mehr wert";
 "value.paidLine" = "%1$@ bezahlt, heute %2$@";
 "price.range.condition" = "Der Zustand ist nicht eingerechnet.";
 "price.each" = "je %@";
-"history.since" = "%1$@ seit %2$@";
-"history.cards.one" = "%d Karte mit Preisverlauf";
-"history.cards.few" = "%d Karten mit Preisverlauf";
-"history.cards.other" = "%d Karten mit Preisverlauf";
-"value.bought.one" = "%d Stück mit Kaufpreis";
-"value.bought.few" = "%d Stück mit Kaufpreis";
-"value.bought.other" = "%d Stück mit Kaufpreis";
 "price.how" = "So entsteht der Preis";
 "price.sum" = "zusammen %@";
 "history.others" = "Die anderen Stücke fehlen hier, weil sie am Anfang der Linie keinen Marktpreis hatten.";
@@ -579,12 +570,10 @@
 "start.moreTitle" = "Weitere Stücke";
 "welcome.example" = "Beispiel";
 "welcome.go" = "Los geht’s";
-"welcome.sub" = "Fotografiere Karten und Münzen. Zu vielen Karten siehst du den Marktpreis mit Quelle.";
+"welcome.sub" = "Zu vielen Karten siehst du den Marktpreis. Bei Münzen trägst du den Preis selbst ein.";
 "result.rank" = "Platz %d nach Wert";
 "result.rank.sub" = "in deiner Sammlung";
 "price.range.title" = "Letzte 30 Tage";
-"quote.asOf.full" = "Marktpreis laut %1$@, Stand %2$@";
-"quote.fetched.full" = "Marktpreis laut %1$@, abgerufen am %2$@";
 "cond.byPhoto" = "Nach dem Foto eingeschätzt";
 "cond.byYou" = "Von dir eingestellt";
 "kind.cards" = "Karten";
@@ -594,6 +583,14 @@
 "paywall.trialDays.few" = "%d Tage gratis";
 "paywall.trialDays.other" = "%d Tage gratis";
 "paywall.noTrial" = "ohne Gratistage";
-"paywall.cancel" = "Jederzeit kündbar.";
 "paywall.remind" = "Auf Wunsch Erinnerung an Tag %d.";
-"paywall.last" = "Zuletzt aufgedeckt: %@";
+"paywall.renews" = "Verlängert sich automatisch, jederzeit kündbar.";
+"price.market.noCondition" = "Marktpreis, Zustand nicht eingerechnet";
+"cond.look" = "Ecken und Kanten ansehen";
+"history.title.since" = "Marktpreise seit %@";
+"history.pieces" = "für %1$d von %2$d Stück";
+"history.without" = "%@ noch ohne Verlauf";
+"history.without.sub" = "Neu dabei oder ohne Marktpreis";
+"value.paid.more" = "Mehr wert als bezahlt";
+"value.paid.less" = "Weniger wert als bezahlt";
+"value.where.sub.stack" = "Größer heißt zusammen mehr wert";

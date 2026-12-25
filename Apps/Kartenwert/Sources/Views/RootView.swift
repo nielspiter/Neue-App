@@ -144,7 +144,7 @@ private struct ShotPage<Content: View>: View {
     }
 }
 
-/// Menüleiste der App: vier Reiter mit Wort, in der Mitte die Kamera als dunkle Pille mit Wort. Undurchsichtig mit feiner Linie,
+/// Menüleiste der App: vier Reiter mit Wort, in der Mitte die Kamera als dunkle Pille mit Wort. Undurchsichtig,
 /// damit nie Inhalt durchscheint. Die Wörter wachsen nicht mit; langes Drücken zeigt sie groß.
 struct KWShell: View {
     let tabs: [ShellTab]
@@ -179,8 +179,8 @@ struct KWShell: View {
         }
         .padding(.horizontal, 8)
         .padding(.vertical, 6)
+        // Ohne Linie: Der Inhalt darüber blendet aus (`kwFade`).
         .background(KWStyle.bg.ignoresSafeArea(edges: .bottom))
-        .overlay(alignment: .top) { KWHairline() }
     }
 
     private var scanButton: some View {

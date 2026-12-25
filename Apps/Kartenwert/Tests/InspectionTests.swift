@@ -167,8 +167,53 @@ final class InspectionTests: XCTestCase {
             }
         }
         XCTAssertEqual(ValueSize.largest(rows: examples[0], available: 353, wanted: 176), 176, "Das Beispiel nutzt die volle Größe")
+        let first = ValueSize.largest(rows: [examples[0][0]], available: 353, wanted: ValueSize.highest, gap: ValueSize.topGap)
+        XCTAssertEqual(first, 184, accuracy: 1, "Die ersten zwei füllen die Breite")
+        XCTAssertEqual(ValueSize.largest(rows: [examples[0][1]], available: 353, wanted: first, highest: 96), first, "Die zweite Reihe passt im selben Maß")
+        XCTAssertEqual(ValueSize.spread([100, 100, 93], available: 353), 30, accuracy: 0.01)
+        XCTAssertEqual(ValueSize.spread([180, 180], available: 353), ValueSize.gap)
         XCTAssertEqual(ValueWall<EmptyView>.shown(5), 5)
         XCTAssertEqual(ValueWall<EmptyView>.shown(6), 4, "Vier Stücke und eine Gruppe für den Rest")
+    }
+
+    /// Mehrfache liegen als Stapel, damit das große Bild nicht nach einer teuren Karte aussieht.
+    func testSeveralCopiesLookLikeAStack() {
+        XCTAssertEqual([1, 2, 3, 40].map { ValueSize.behind($0, isCoin: false, width: 120) }, [0, 1, 2, 2])
+        XCTAssertEqual(ValueSize.behind(3, isCoin: true, width: 120), 0)
+        XCTAssertEqual(ValueSize.behind(3, isCoin: false, width: 50), 0, "Zu klein für einen Stapel, dann steht die Anzahl im Text")
+    }
+
+    /// Was nicht in der Verlaufslinie steckt, ist genau der Rest der Summe; ohne diese Gewissheit steht dort kein Betrag.
+    func testAmountOutsideTheHistory() throws {
+        let card = try stored(), other = try stored()
+        card.identityConfirmed = true
+        other.identityConfirmed = true
+        card.apply(quote(165))
+        other.setOwnPrice(64)
+        let summary = Valuation.summary(of: [card, other]), last = 165 * Double(card.pieces)
+        let rest = try XCTUnwrap(ValueHistoryChart.outside(steady: [card], summary: summary, last: last))
+        XCTAssertEqual(rest, 64 * Double(other.pieces), accuracy: 0.001)
+        XCTAssertNil(ValueHistoryChart.outside(steady: [], summary: summary, last: last))
+        XCTAssertNil(ValueHistoryChart.outside(steady: [card], summary: Valuation.summary(of: [card]), last: last), "Kein Rest, kein Betrag")
+        card.setOwnPrice(200)
+        XCTAssertNil(ValueHistoryChart.outside(steady: [card], summary: Valuation.summary(of: [card, other]), last: last), "Eigener Preis geht vor dem Marktpreis")
+    }
+
+    /// Unter den Zeilen der Wertseite stehen bis zu zwei Namen, danach die Anzahl.
+    func testRowsNameUpToTwoCards() throws {
+        let cards = [try stored(), try stored(), try stored()]
+        XCTAssertEqual(ValueView.names([cards[0]]), cards[0].name)
+        XCTAssertTrue(ValueView.names(Array(cards.prefix(2))).components(separatedBy: cards[0].name).count == 3)
+        XCTAssertEqual(ValueView.names(cards), TN("count.cards", 3))
+    }
+
+    /// Der Befund steht als Überschrift: großer Anfang, kein Punkt. „8 von 10“ zerfällt in Zahl und Rest.
+    func testFindingReadsLikeAHeadline() {
+        XCTAssertEqual(ConditionText.headline("kleine helle Stelle unten links."), "Kleine helle Stelle unten links")
+        XCTAssertEqual(ConditionText.headline("Kratzer?"), "Kratzer?")
+        XCTAssertEqual(ConditionText.headline("  "), "")
+        let words = InspectionScores.scoreWords()
+        XCTAssertEqual(words.before + "8" + words.after, T("cond.score", 8))
     }
 
     func testRankFollowsTheSameAmount() throws {
@@ -221,13 +266,13 @@ final class InspectionTests: XCTestCase {
         }
     }
 
-    /// Unter dem Preis stehen Quelle und Tag; die Erklärung folgt erst nach Antippen.
+    /// Unter dem Preis stehen, was er bedeutet, Quelle und Tag; die Erklärung folgt erst nach Antippen.
     func testPriceLineNamesSourceAndDay() {
         var dated = quote(96, low: 91, high: 102)
         dated.asOf = .now
-        XCTAssertTrue(dated.line.contains("Quelle A") && dated.line.contains(dateText(.now)), dated.line)
-        XCTAssertFalse(dated.line.contains(T("price.range.note")), dated.line)
-        XCTAssertNotEqual(quote(96).line, dated.line, "Ohne Stand der Quelle steht dort der Tag des Abrufs")
+        XCTAssertTrue(dated.stamp.contains("Quelle A") && dated.stamp.contains(dateText(.now)), dated.stamp)
+        XCTAssertFalse(dated.stamp.contains(T("price.range.note")), dated.stamp)
+        XCTAssertNotEqual(quote(96).stamp, dated.stamp, "Ohne Stand der Quelle steht dort der Tag des Abrufs")
     }
 
     /// An den Enden der Skala stehen die Beträge der Spanne, mit Währung und ohne Umbruch.

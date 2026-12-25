@@ -2,13 +2,12 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Wert: oben die Summe, darunter der Preisverlauf. Dann je eine Gruppe: Stücke mit Kaufpreis, Verkaufsliste und die Abzeichen.
+/// Wert: oben, wie sich die Marktpreise entwickelt haben, mit einer Linie; darunter drei Wege zu bezahlt, Verkaufen und Abzeichen.
 /// Welches Stück wie viel ausmacht, zeigt der Start. Gerechnet wird nur mit belegten Preisen.
 struct ValueView: View {
     @Environment(BadgeStore.self) private var badges
     @Query(sort: \CollectedCard.createdAt) private var cards: [CollectedCard]
     @Query(sort: \CollectedCoin.createdAt) private var coins: [CollectedCoin]
-    @State private var showBundle = false
     let onScan: () -> Void
 
     var body: some View {
@@ -19,91 +18,91 @@ struct ValueView: View {
                 }
                 .foregroundStyle(KWStyle.fg)
                 .padding(.horizontal, KWStyle.side)
-                .padding(.top, 11)
+                .padding(.top, 3)
                 .padding(.bottom, 24)
             }
+            .kwFade()
             .kwScreen()
             .toolbar(.hidden, for: .navigationBar)
-            .sheet(isPresented: $showBundle) { BundleListingSheet(cards: cards) }
         }
     }
 
     @ViewBuilder
     private var filled: some View {
         let summary = Valuation.summary(of: Valuation.pieces(cards, coins))
-        ValueHeadline(summary: summary)
-        if cards.contains(where: { $0.liveQuote != nil }) {
-            KWHairline().padding(.top, 20).padding(.bottom, 16)
-            ValueHistoryChart(cards: cards, coinCount: coins.count)
+        let steady = Valuation.steadyCards(cards)
+        let points = Valuation.history(steady)
+        if points.count >= 2 {
+            ValueHistoryChart(cards: cards, coins: coins, summary: summary, steady: steady, points: points)
+        } else {
+            ValueHeadline(summary: summary)
+            if cards.contains(where: { $0.liveQuote != nil }) {
+                let text = T("history.notYet")
+                Text(text).font(KWStyle.body(15, relativeTo: .subheadline, fitting: text)).foregroundStyle(KWStyle.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 12)
+            }
         }
-        bought(summary)
-        saleList
-        KWHairline().padding(.top, 24).padding(.bottom, 20)
-        milestones
-        sources(summary).padding(.top, 24)
+        VStack(alignment: .leading, spacing: 0) {
+            bought(summary)
+            saleList
+            milestones
+        }
+        .padding(.top, 12)
+        sources(summary).padding(.top, 20)
     }
 
-    /// Stücke mit Kaufpreis: der Zuwachs als eine Zeile; je Karte steht er auf der nächsten Seite.
+    /// Stücke mit Kaufpreis: der Unterschied als eine Zeile; je Karte steht er auf der nächsten Seite.
     @ViewBuilder
     private func bought(_ summary: Valuation.Summary) -> some View {
         if summary.hasGain {
             let gain = summary.shownGain
-            KWHairline().padding(.top, 24).padding(.bottom, 8)
+            KWHairline()
             NavigationLink { PaidPage(cards: cards, currency: summary.currency) } label: {
-                HStack(spacing: 10) {
-                    VStack(alignment: .leading, spacing: 1) {
-                        KWSectionTitle(TN("value.bought", summary.investedCount), trailing: signedMoney(gain, currency: summary.currency),
-                                       trailingColor: gain > 0 ? KWStyle.gain : KWStyle.mute)
-                        Text(T("value.paidLine", valueText(shownAmount(summary.invested), currency: summary.currency),
-                               valueText(shownAmount(summary.investedNow), currency: summary.currency)))
-                            .font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
-                            .multilineTextAlignment(.leading)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    Image(systemName: "chevron.right").font(.system(size: 14, weight: .semibold)).foregroundStyle(KWStyle.mute).accessibilityHidden(true)
-                }
-                .padding(.vertical, 12)
-                .contentShape(Rectangle())
+                ValueRow(title: T(gain > 0 ? "value.paid.more" : "value.paid.less"),
+                         detail: Self.names(Valuation.paidCards(cards, currency: summary.currency)),
+                         value: signedMoney(gain, currency: summary.currency))
             }
             .buttonStyle(.plain)
         }
     }
 
-    /// Zum Verkaufen vorgemerkte Karten, mit dem Weg zum Paket-Inserat.
+    /// Zum Verkaufen vorgemerkte Karten; das Paket-Inserat wartet auf der nächsten Seite.
     @ViewBuilder
     private var saleList: some View {
         let offered = cards.filter(\.forTrade)
         if !offered.isEmpty {
             let summary = Valuation.summary(of: offered)
-            KWHairline().padding(.top, 8).padding(.bottom, 20)
-            KWSectionTitle(T("value.trade.title"),
-                           trailing: summary.offeredPricedCount > 0 ? valueText(summary.offeredValue, currency: summary.currency) : nil)
-            ForEach(offered) { card in
-                NavigationLink { CardDetailView(card: card) } label: { PieceRow(card: card, asLot: true) }.buttonStyle(.plain)
-                if card.id != offered.last?.id { KWHairline() }
+            KWHairline()
+            NavigationLink { SalePage(cards: cards) } label: {
+                ValueRow(title: T("value.trade.title"), detail: Self.names(offered.sorted { Self.lot($0) > Self.lot($1) }),
+                         value: summary.offeredPricedCount > 0 ? valueText(shownAmount(summary.offeredValue), currency: summary.currency) : "")
             }
-            if offered.count > 1 {
-                Button(T("bundle.export")) { showBundle = true }.buttonStyle(.kwSoft).padding(.top, 12)
-            }
+            .buttonStyle(.plain)
         }
     }
 
-    /// Abzeichen als ruhige Zeilen, geschaffte zuerst; darüber der nächste Schritt.
     private var milestones: some View {
-        let ordered = badges.all.filter { badges.isUnlocked($0.id) } + badges.all.filter { !badges.isUnlocked($0.id) }
-        return VStack(alignment: .leading, spacing: 0) {
-            KWSectionTitle(T("value.badges"), trailing: T("value.badges.count", badges.unlocked.count, badges.all.count))
-            if !cards.isEmpty, let next = Valuation.milestones(cards).first(where: { !$0.reached }) {
-                Text(T("road.next", T("road.\(next.id)")) + ". " + T("road.\(next.id).d"))
-                    .font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 2)
+        let next = badges.all.first { !badges.isUnlocked($0.id) }
+        return VStack(spacing: 0) {
+            KWHairline()
+            NavigationLink { BadgesPage(cards: cards) } label: {
+                ValueRow(title: T("value.badges"), detail: next.map { T("road.next", $0.title) } ?? "",
+                         value: T("value.badges.count", badges.unlocked.count, badges.all.count))
             }
-            ForEach(ordered) { badge in
-                BadgeRow(badge: badge, isDone: badges.isUnlocked(badge.id))
-                if badge.id != ordered.last?.id { KWHairline() }
-            }
+            .buttonStyle(.plain)
         }
+    }
+
+    private static func lot(_ card: CollectedCard) -> Double { (card.priceBasis.unit ?? 0) * Double(card.pieces) }
+
+    /// „Pharos Ignis und Lacus Stella“; ab drei Karten nur die Zahl.
+    static func names(_ cards: [CollectedCard]) -> String {
+        guard cards.count <= 2 else { return TN("count.cards", cards.count) }
+        let format = ListFormatter()
+        format.locale = AppLang.locale
+        let names: [String] = cards.map(\.name)
+        return format.string(from: names) ?? names.joined(separator: ", ")
     }
 
     /// Woher die Beträge kommen und was nicht mitzählt.
@@ -113,7 +112,7 @@ struct ValueView: View {
             if summary.pricedCount > 0 { Text(T("value.sources", summary.marketCount, summary.pricedCount - summary.marketCount)) }
             if summary.foreignCount > 0 { Text(TN("value.foreign", summary.foreignCount)) }
         }
-        .font(KWStyle.body(13, relativeTo: .footnote))
+        .font(KWStyle.body(13, relativeTo: .footnote, fitting: T("value.sources")))
         .foregroundStyle(KWStyle.mute)
         .fixedSize(horizontal: false, vertical: true)
     }
@@ -131,7 +130,102 @@ struct ValueView: View {
     }
 }
 
-/// Die eine große Zahl ist dieselbe Summe wie auf dem Start, mit demselben Satz darunter.
+/// Eine Zeile der Wertseite: links Titel und worum es geht, rechts der Betrag und der Pfeil. In großer Schrift steht der Betrag darunter.
+private struct ValueRow: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let title: String
+    let detail: String
+    let value: String
+
+    var body: some View {
+        let isLarge = typeSize.isAccessibilitySize
+        let layout = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: 10))
+        let room = isLarge ? KWStyle.narrowest - 24 : KWStyle.narrowest
+        HStack(spacing: 10) {
+            layout {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(title).font(KWStyle.body(17, weight: .semibold, relativeTo: .headline, fitting: title, width: room))
+                    if !detail.isEmpty {
+                        Text(detail).font(KWStyle.body(15, relativeTo: .subheadline, fitting: detail, width: room)).foregroundStyle(KWStyle.mute)
+                    }
+                }
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                if !value.isEmpty {
+                    Text(value).font(KWStyle.figure(20, relativeTo: .title3)).lineLimit(1).minimumScaleFactor(0.6)
+                        .fixedSize(horizontal: !isLarge, vertical: false)
+                }
+            }
+            Image(systemName: "chevron.right").font(.system(size: 14, weight: .semibold)).foregroundStyle(KWStyle.mute).accessibilityHidden(true)
+        }
+        .foregroundStyle(KWStyle.fg)
+        .padding(.vertical, isLarge ? 14 : 8)
+        .frame(maxWidth: .infinity, minHeight: 71, alignment: .leading)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Zum Verkaufen vorgemerkte Karten, mit dem Weg zum Paket-Inserat.
+private struct SalePage: View {
+    let cards: [CollectedCard]
+    @State private var showBundle = false
+
+    var body: some View {
+        let offered = cards.filter(\.forTrade)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(offered) { card in
+                    NavigationLink { CardDetailView(card: card) } label: { PieceRow(card: card, asLot: true) }.buttonStyle(.plain)
+                    KWHairline()
+                }
+                if offered.count > 1 {
+                    Button(T("bundle.export")) { showBundle = true }.buttonStyle(.kwSoft).padding(.top, 20)
+                }
+            }
+            .foregroundStyle(KWStyle.fg)
+            .padding(.horizontal, KWStyle.side)
+            .padding(.bottom, 24)
+        }
+        .kwScreen()
+        .navigationTitle(T("value.trade.title"))
+        .navigationBarTitleDisplayMode(.inline)
+        .sheet(isPresented: $showBundle) { BundleListingSheet(cards: cards) }
+    }
+}
+
+/// Abzeichen als ruhige Zeilen, geschaffte zuerst; darüber der nächste Schritt der Sammlung.
+private struct BadgesPage: View {
+    @Environment(BadgeStore.self) private var badges
+    let cards: [CollectedCard]
+
+    var body: some View {
+        let ordered = badges.all.filter { badges.isUnlocked($0.id) } + badges.all.filter { !badges.isUnlocked($0.id) }
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                if !cards.isEmpty, let next = Valuation.milestones(cards).first(where: { !$0.reached }) {
+                    Text(T("road.next", T("road.\(next.id)")) + ". " + T("road.\(next.id).d"))
+                        .font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.vertical, 8)
+                }
+                ForEach(ordered) { badge in
+                    BadgeRow(badge: badge, isDone: badges.isUnlocked(badge.id))
+                    if badge.id != ordered.last?.id { KWHairline() }
+                }
+            }
+            .foregroundStyle(KWStyle.fg)
+            .padding(.horizontal, KWStyle.side)
+            .padding(.bottom, 24)
+        }
+        .kwScreen()
+        .navigationTitle(T("value.badges"))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// Solange es keinen Verlauf gibt: dieselbe Summe wie auf dem Start, mit demselben Satz darunter.
 struct ValueHeadline: View {
     let summary: Valuation.Summary
 
