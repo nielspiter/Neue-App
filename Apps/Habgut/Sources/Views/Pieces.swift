@@ -87,11 +87,22 @@ extension View {
                     .padding(.bottom, 12)
                     .frame(maxWidth: .infinity)
                     .background(Tone.page)
-                    .overlay(alignment: .top) { if line { Rule() } }
+                    .overlay(alignment: .top) { if line { Rule() } else { SoftEdge() } }
             }
         } else {
             self
         }
+    }
+}
+
+/// Über einem festen Knopf läuft der Inhalt weich aus, statt mitten in einer Zeile zu enden.
+struct SoftEdge: View {
+    var body: some View {
+        LinearGradient(colors: [Tone.page.opacity(0), Tone.page], startPoint: .top, endPoint: .bottom)
+            .frame(height: 24)
+            .offset(y: -24)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 }
 

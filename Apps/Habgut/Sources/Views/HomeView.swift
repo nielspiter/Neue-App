@@ -90,6 +90,8 @@ struct HomeView: View {
             ActionLabel(text: next.map { T("home.scan.room", $0.name) } ?? T("scan.button"), symbol: "camera")
         }
         .buttonStyle(MainButton())
+        // Sonst bräche „fotografieren“ mitten im Wort.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         .accessibilityIdentifier("home.scan")
     }
 

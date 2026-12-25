@@ -57,7 +57,8 @@ struct ItemEditView: View {
         .scrollContentBackground(.hidden)
         .background(Tone.page.ignoresSafeArea())
         .scrollDismissesKeyboard(.interactively)
-        .navigationTitle(item.name.isEmpty ? T("item.new") : item.name)
+        // Der Name steht schon unter dem Foto.
+        .navigationTitle(item.name.isEmpty ? T("item.new") : "")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
@@ -90,8 +91,9 @@ struct ItemEditView: View {
             if let data = item.photo, let image = UIImage(data: data) {
                 Color.clear.frame(height: 220)
                     .overlay { Image(uiImage: image).resizable().scaledToFill() }
-                    .clipped()
-                    .listRowInsets(EdgeInsets())
+                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .listRowInsets(EdgeInsets(top: 8, leading: 20, bottom: 12, trailing: 20))
+                    .listRowSeparator(.hidden)
                     .accessibilityLabel(T("edit.photo.a11y"))
             }
             TextField(T("edit.name"), text: $item.name, axis: .vertical)

@@ -19,17 +19,17 @@ struct ProfileScreen: View {
     var body: some View {
         CoreSettingsView(layout: CoreSettingsLayout(order: [.app, .subscription, .privacy, .help, .legal]), onDeleteAllData: deleteAll) {
             Section {
-                Toggle(T("profile.lock"), isOn: Binding(get: { lock.isEnabled }, set: { on in Task { await lock.setEnabled(on) } }))
+                Toggle(isOn: Binding(get: { lock.isEnabled }, set: { on in Task { await lock.setEnabled(on) } })) {
+                    label(T("profile.lock"), AppLock.isAvailable ? T("profile.lock.footer") : T("profile.lock.unavailable"))
+                }
                     .disabled(!AppLock.isAvailable && !lock.isEnabled)
                     .accessibilityIdentifier("me.lock")
-            } footer: {
-                Text(AppLock.isAvailable ? T("profile.lock.footer") : T("profile.lock.unavailable"))
             }
             Section {
-                Toggle(T("profile.yearly"), isOn: Binding(get: { yearly }, set: setYearly))
+                Toggle(isOn: Binding(get: { yearly }, set: setYearly)) {
+                    label(T("profile.yearly"), denied ? T("reminder.denied") : T("profile.yearly.footer"))
+                }
                     .accessibilityIdentifier("me.yearly")
-            } footer: {
-                Text(denied ? T("reminder.denied") : T("profile.yearly.footer"))
             }
             Section {
                 Button {
@@ -73,6 +73,15 @@ struct ProfileScreen: View {
         .alert(T("export.failed"), isPresented: $failed) { Button(T("common.ok"), role: .cancel) {} }
         .onAppear { lastBackup = BackupFile.lastBackup }
         .task(id: phase) { await readPermission() }
+    }
+
+    /// Schalter mit leiser Erklärung darunter, statt als eigene Zeile der Liste.
+    private func label(_ title: String, _ detail: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(title).foregroundStyle(Tone.ink)
+            Text(detail).font(.subheadline).foregroundStyle(Tone.mute)
+        }
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     private func setYearly(_ on: Bool) {

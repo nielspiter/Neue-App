@@ -192,7 +192,7 @@ struct RoomResultView: View {
                     }
                 }
             }
-            .frame(height: big ? 220 : 290)
+            .frame(height: big ? 220 : 278)
         }
     }
 
@@ -201,10 +201,10 @@ struct RoomResultView: View {
         guard let x = entry.spotX, let y = entry.spotY,
               let point = Photo.place(spotX: x, spotY: y, image: image, in: area) else { return nil }
         // Unter Uhr und Akku ist eine Nummer nicht zu lesen.
-        let left = min(max(point.x, 20), area.width - 20)
-        // Rechts oben liegt der Knopf zum Schließen.
-        let top: CGFloat = left > area.width - 84 ? 116 : 70
-        return CGPoint(x: left, y: min(max(point.y, top), area.height - 20))
+        let down = min(max(point.y, 70), area.height - 20)
+        // Rechts oben liegt der Knopf zum Schließen: Die Nummer weicht zur Seite aus, damit sie auf ihrem Gegenstand bleibt.
+        let right: CGFloat = down < 116 ? 86 : 20
+        return CGPoint(x: min(max(point.x, 20), area.width - right), y: down)
     }
 
     private var roomPicker: some View {
@@ -233,7 +233,7 @@ struct RoomResultView: View {
         let isOn = selected.contains(index)
         return VStack(alignment: .leading, spacing: 0) {
             Rule()
-            HStack(alignment: big ? .top : .center, spacing: 0) {
+            HStack(alignment: big ? .top : .center, spacing: big ? 10 : 0) {
                 Button { toggle(index) } label: {
                     NumberMark(number: index + 1, isOn: isOn).frame(minWidth: 44, minHeight: 50, alignment: .leading)
                         .contentShape(Rectangle())
