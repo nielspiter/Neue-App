@@ -1,34 +1,195 @@
 {
-  "is_space": true,
-  "photo_problem": "none",
-  "space": {
-    "name": "Kleiderschrank",
-    "kind": "wardrobe",
-    "summary": "Ein gut gefüllter Kleiderschrank: oben gestapelte Pullover, in der Mitte eine volle Kleiderstange, unten Taschen, Schuhe und Kartons.",
-    "hidden_note": "Die rechte Schranktür ist zu. Was dahinter liegt, kann ich nicht sehen; ein Foto mit offener Tür ergänzt den Plan."
+ "is_space": true,
+ "photo_problem": "none",
+ "space": {
+  "name": "Kleiderschrank",
+  "kind": "wardrobe",
+  "summary": "Ein gut gefüllter Kleiderschrank: oben gestapelte Pullover, in der Mitte eine volle Kleiderstange, unten Taschen, Schuhe und Kartons.",
+  "hidden_note": "Hinter die geschlossene Tür sehe ich nicht. Ein Foto mit offener Tür ergänzt den Plan."
+ },
+ "zones": [
+  {
+   "name": "Schrankboden",
+   "note": "Taschen, zwei Paar Schuhe und leere Kartons liegen übereinander.",
+   "left": 0,
+   "top": 75.7,
+   "width": 100,
+   "height": 24.3
   },
-  "zones": [
-    { "name": "Schrankboden", "note": "Taschen, zwei Paar Schuhe und leere Kartons liegen übereinander." },
-    { "name": "Oberes Fach", "note": "Pullover und T-Shirts in hohen Stapeln, schwer zu greifen." },
-    { "name": "Kleiderstange", "note": "Dicht behängt, Jacken zwischen Hemden." }
-  ],
-  "tasks": [
-    { "title": "Leere Kartons vom Schrankboden nehmen", "zone": "Schrankboden", "why": "weil diese Fläche am schnellsten frei wird", "minutes_min": 5, "minutes_max": 10, "steps": ["Kartons herausnehmen.", "Flach falten.", "Ins Altpapier stellen."] },
-    { "title": "Taschen und Schuhe auf vier Stapel legen", "zone": "Schrankboden", "why": "weil du danach siehst, was wirklich zurück soll", "minutes_min": 10, "minutes_max": 15, "steps": ["Alles vom Boden auf das Bett legen.", "Jedes Teil auf einen der vier Stapel legen.", "Nur den Behalten-Stapel zurückstellen."] },
-    { "title": "T-Shirt-Stapel im oberen Fach durchsehen", "zone": "Oberes Fach", "why": "weil hochkant gefaltet alles sichtbar wird", "minutes_min": 10, "minutes_max": 15, "steps": ["Stapel herausnehmen.", "Jedes Shirt kurz ansehen: tragen, spenden oder Altkleider?", "Den Rest hochkant zurücklegen."] },
-    { "title": "Kleiderstange: Bügel-Trick starten", "zone": "Kleiderstange", "why": "weil du so in ein paar Wochen weißt, was du nicht trägst", "minutes_min": 5, "minutes_max": 10, "steps": ["Alle Bügel umgekehrt aufhängen.", "Getragenes richtig herum zurückhängen.", "In acht Wochen nachsehen."] }
-  ],
-  "items": [
-    { "name": "Leere Schuhkartons", "zone": "Schrankboden", "sure": true, "question": "Brauchst du die Kartons noch zum Aufbewahren?", "suggestion": "trash", "reason": "sie nehmen den halben Boden ein", "worth_a_look": false },
-    { "name": "Ledertasche, braun", "zone": "Schrankboden", "sure": true, "question": "Wann hast du sie zuletzt getragen?", "suggestion": "sell", "reason": "sie sieht kaum benutzt aus", "worth_a_look": true },
-    { "name": "Zwei Paar Turnschuhe", "zone": "Schrankboden", "sure": true, "question": "Trägst du beide Paare?", "suggestion": "donate", "reason": "noch tragbar, und es gibt mehrere Paare", "worth_a_look": false },
-    { "name": "Etwa 15 T-Shirts", "zone": "Oberes Fach", "sure": true, "question": "Welche davon hast du in diesem Jahr getragen?", "suggestion": "donate", "reason": "der Stapel ist höher als das Fach", "worth_a_look": false },
-    { "name": "Grauer Wollpullover", "zone": "Oberes Fach", "sure": true, "question": "Ziehst du ihn im Winter an?", "suggestion": "keep", "reason": "sieht gepflegt und oft genutzt aus", "worth_a_look": false },
-    { "name": "Winterjacke", "zone": "Kleiderstange", "sure": true, "question": "Passt sie noch zu deinem Alltag?", "suggestion": "sell", "reason": "wirkt sehr gut erhalten", "worth_a_look": true },
-    { "name": "Hemden mit Etikett", "zone": "Kleiderstange", "sure": false, "question": "Würdest du sie heute noch kaufen?", "suggestion": "donate", "reason": "ungetragen, aber hängen schon länger", "worth_a_look": false },
-    { "name": "Karton mit Briefen", "zone": "Schrankboden", "sure": true, "question": "Möchtest du eine eigene Erinnerungskiste dafür?", "suggestion": "keep", "reason": "Erinnerungsstücke entscheidest du ganz in Ruhe", "worth_a_look": false }
-  ],
-  "changes": [],
-  "storage_tip": "Zwei flache Kisten auf dem Schrankboden, eine für Schuhe, eine für Taschen, halten den Boden frei.",
-  "encouragement": "Ein freier Schrankboden reicht schon für heute."
+  {
+   "name": "Oberes Fach",
+   "note": "Pullover und T-Shirts in hohen Stapeln, schwer zu greifen.",
+   "left": 0,
+   "top": 0,
+   "width": 100,
+   "height": 17.8
+  },
+  {
+   "name": "Kleiderstange",
+   "note": "Dicht behängt, Jacken zwischen Hemden.",
+   "left": 0,
+   "top": 17.8,
+   "width": 100,
+   "height": 57.9
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Leere Kartons herausnehmen",
+   "zone": "Schrankboden",
+   "why": "weil diese Fläche am schnellsten frei wird",
+   "minutes_min": 5,
+   "minutes_max": 10,
+   "steps": [
+    "Kartons herausnehmen.",
+    "Flach falten.",
+    "Ins Altpapier stellen."
+   ]
+  },
+  {
+   "title": "Taschen und Schuhe auf vier Stapel legen",
+   "zone": "Schrankboden",
+   "why": "weil du danach siehst, was wirklich zurück soll",
+   "minutes_min": 10,
+   "minutes_max": 15,
+   "steps": [
+    "Alles vom Boden auf das Bett legen.",
+    "Jedes Teil auf einen der vier Stapel legen.",
+    "Nur den Behalten-Stapel zurückstellen."
+   ]
+  },
+  {
+   "title": "T-Shirt-Stapel im oberen Fach durchsehen",
+   "zone": "Oberes Fach",
+   "why": "weil hochkant gefaltet alles sichtbar wird",
+   "minutes_min": 10,
+   "minutes_max": 15,
+   "steps": [
+    "Stapel herausnehmen.",
+    "Jedes Shirt kurz ansehen: tragen, spenden oder Altkleider?",
+    "Den Rest hochkant zurücklegen."
+   ]
+  },
+  {
+   "title": "Alle Bügel umgekehrt aufhängen",
+   "zone": "Kleiderstange",
+   "why": "so siehst du bald, was du nie trägst",
+   "minutes_min": 5,
+   "minutes_max": 10,
+   "steps": [
+    "Ersten Bügel links umdrehen",
+    "Alle weiteren umdrehen, Haken zu dir",
+    "Hemden mit Etikett nach vorn hängen"
+   ]
+  }
+ ],
+ "items": [
+  {
+   "name": "Leere Schuhkartons",
+   "zone": "Schrankboden",
+   "sure": true,
+   "question": "Brauchst du die Kartons noch zum Aufbewahren?",
+   "suggestion": "trash",
+   "reason": "sie nehmen den halben Boden ein",
+   "worth_a_look": false,
+   "left": 3,
+   "top": 76,
+   "width": 22,
+   "height": 20
+  },
+  {
+   "name": "Ledertasche",
+   "zone": "Schrankboden",
+   "sure": true,
+   "question": "Wann hast du sie zuletzt getragen?",
+   "suggestion": "sell",
+   "reason": "sie sieht kaum benutzt aus",
+   "worth_a_look": true,
+   "left": 25,
+   "top": 76,
+   "width": 23,
+   "height": 18
+  },
+  {
+   "name": "Zwei Paar Turnschuhe",
+   "zone": "Schrankboden",
+   "sure": true,
+   "question": "Trägst du beide Paare?",
+   "suggestion": "donate",
+   "reason": "noch tragbar, und es gibt mehrere Paare",
+   "worth_a_look": false,
+   "left": 19,
+   "top": 89,
+   "width": 43,
+   "height": 8.5
+  },
+  {
+   "name": "Karton mit Briefen",
+   "zone": "Schrankboden",
+   "sure": true,
+   "question": "Möchtest du eine eigene Erinnerungskiste dafür?",
+   "suggestion": "keep",
+   "reason": "Erinnerungsstücke entscheidest du ganz in Ruhe",
+   "worth_a_look": false,
+   "left": 49,
+   "top": 81,
+   "width": 19,
+   "height": 13
+  },
+  {
+   "name": "Etwa 15 T-Shirts",
+   "zone": "Oberes Fach",
+   "sure": true,
+   "question": "Welche davon hast du in diesem Jahr getragen?",
+   "suggestion": "donate",
+   "reason": "der Stapel ist höher als das Fach",
+   "worth_a_look": false,
+   "left": 19,
+   "top": 2,
+   "width": 19,
+   "height": 16
+  },
+  {
+   "name": "Grauer Wollpullover",
+   "zone": "Oberes Fach",
+   "sure": true,
+   "question": "Ziehst du ihn im Winter an?",
+   "suggestion": "keep",
+   "reason": "sieht gepflegt und oft genutzt aus",
+   "worth_a_look": false,
+   "left": 38,
+   "top": 4,
+   "width": 16,
+   "height": 5
+  },
+  {
+   "name": "Winterjacke",
+   "zone": "Kleiderstange",
+   "sure": true,
+   "question": "Passt sie noch zu deinem Alltag?",
+   "suggestion": "sell",
+   "reason": "wirkt sehr gut erhalten",
+   "worth_a_look": true,
+   "left": 2.8,
+   "top": 26,
+   "width": 10.6,
+   "height": 47.5
+  },
+  {
+   "name": "Hemden mit Etikett",
+   "zone": "Kleiderstange",
+   "sure": false,
+   "question": "Würdest du sie heute noch kaufen?",
+   "suggestion": "donate",
+   "reason": "ungetragen, aber hängen schon länger",
+   "worth_a_look": false,
+   "left": 57,
+   "top": 26,
+   "width": 6,
+   "height": 36
+  }
+ ],
+ "changes": [],
+ "storage_tip": "Zwei flache Kisten auf dem Schrankboden, eine für Schuhe, eine für Taschen, halten den Boden frei.",
+ "encouragement": "Ein freier Schrankboden reicht schon für heute."
 }

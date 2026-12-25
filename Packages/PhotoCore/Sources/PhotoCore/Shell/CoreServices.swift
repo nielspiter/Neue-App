@@ -123,6 +123,7 @@ public extension View {
 /// ersten echten Ergebnis (Messlatte A1).
 public struct CoreRoot<Plan: View, Main: View>: View {
     @Environment(CoreServices.self) private var core
+    @Environment(\.paywallPage) private var paywallPage
     @AppStorage(CoreRootStage.storageKey) private var stageRaw = CoreRootStage.questions.rawValue
     @State private var answers = OnboardingStore.load()
 
@@ -185,14 +186,20 @@ public struct CoreRoot<Plan: View, Main: View>: View {
                 main().transition(.opacity)
             }
         }
-        .tint(core.config.theme.accent)
+        .tint(core.config.theme.readableAccent)
         .environment(\.theme, core.config.theme)
         .fullScreenCover(isPresented: $core.isPaywallPresented, onDismiss: {
             if stage == .plan { withAnimation { stageRaw = CoreRootStage.done.rawValue } }
         }) {
-            PaywallView(content: core.paywall) { core.isPaywallPresented = false }
-                .environment(\.theme, core.config.theme)
-                .environment(core)
+            Group {
+                if let paywallPage {
+                    paywallPage { core.isPaywallPresented = false }
+                } else {
+                    PaywallView(content: core.paywall) { core.isPaywallPresented = false }
+                }
+            }
+            .environment(\.theme, core.config.theme)
+            .environment(core)
         }
     }
 }

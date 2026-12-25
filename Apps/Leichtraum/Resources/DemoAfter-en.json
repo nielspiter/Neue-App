@@ -1,0 +1,20 @@
+{
+ "is_space": true,
+ "photo_problem": "none",
+ "space": {
+  "name": "Wardrobe",
+  "kind": "wardrobe",
+  "summary": "A few stacks on top, two boxes at the bottom.",
+  "hidden_note": ""
+ },
+ "zones": [],
+ "tasks": [],
+ "items": [],
+ "changes": [
+  "Only two boxes are left at the bottom.",
+  "There is room on the rail again.",
+  "On the top shelf the shirts stand upright, each one visible."
+ ],
+ "storage_tip": "Five minutes once a month: one thing in, one thing out.",
+ "encouragement": "Done. Enjoy the space!"
+}

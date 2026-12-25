@@ -126,7 +126,7 @@ struct BadgeCelebration: ViewModifier {
                         .frame(width: 48, height: 48)
                         .background(theme.gradient, in: Circle())
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(L("badge.new")).font(theme.font(.caption, weight: .semibold)).foregroundStyle(theme.accent)
+                        Text(L("badge.new")).font(theme.font(.caption, weight: .semibold)).foregroundStyle(theme.readableAccent)
                         Text(badge.title).font(theme.font(.headline, weight: .bold))
                         Text(badge.detail).font(theme.font(.caption)).foregroundStyle(.secondary)
                     }

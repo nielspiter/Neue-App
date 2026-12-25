@@ -1,0 +1,123 @@
+{
+ "is_space": true,
+ "photo_problem": "none",
+ "space": {
+  "name": "Desk",
+  "kind": "desk",
+  "summary": "A desk with stacks of books, paper and moving boxes underneath.",
+  "hidden_note": ""
+ },
+ "zones": [
+  {
+   "name": "Wall shelf",
+   "note": "",
+   "left": 0,
+   "top": 0,
+   "width": 100,
+   "height": 45
+  },
+  {
+   "name": "Desktop",
+   "note": "",
+   "left": 0,
+   "top": 45,
+   "width": 100,
+   "height": 18
+  },
+  {
+   "name": "Under the desk",
+   "note": "",
+   "left": 0,
+   "top": 63,
+   "width": 100,
+   "height": 37
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Empty and fold the moving boxes",
+   "zone": "Under the desk",
+   "why": "because the floor is free fastest",
+   "minutes_min": 5,
+   "minutes_max": 10,
+   "steps": [
+    "Pull out the boxes",
+    "Fold them flat"
+   ]
+  },
+  {
+   "title": "Go through books and paper",
+   "zone": "Desktop",
+   "why": "because then you have room to work again",
+   "minutes_min": 10,
+   "minutes_max": 15,
+   "steps": [
+    "Everything on one pile",
+    "Look at it piece by piece"
+   ]
+  },
+  {
+   "title": "Clear half of the wall shelf",
+   "zone": "Wall shelf",
+   "why": "because you see it all the time",
+   "minutes_min": 5,
+   "minutes_max": 10,
+   "steps": [
+    "Take down the encyclopaedias"
+   ]
+  }
+ ],
+ "items": [
+  {
+   "name": "Moving boxes",
+   "zone": "Under the desk",
+   "sure": true,
+   "question": "Are you moving soon?",
+   "suggestion": "trash",
+   "reason": "they are empty",
+   "worth_a_look": false
+  },
+  {
+   "name": "Old magazines",
+   "zone": "Desktop",
+   "sure": true,
+   "question": "Will you read them again?",
+   "suggestion": "trash",
+   "reason": "they are more than a year old",
+   "worth_a_look": false
+  },
+  {
+   "name": "Coffee mugs",
+   "zone": "Desktop",
+   "sure": true,
+   "question": "How many do you need at the desk?",
+   "suggestion": "donate",
+   "reason": "there are three on the desk",
+   "worth_a_look": false
+  },
+  {
+   "name": "Stack of books",
+   "zone": "Desktop",
+   "sure": true,
+   "question": "Which will you read again?",
+   "suggestion": "donate",
+   "reason": "they have been there a while",
+   "worth_a_look": false
+  },
+  {
+   "name": "Encyclopaedias",
+   "zone": "Wall shelf",
+   "sure": true,
+   "question": "When did you last look something up?",
+   "suggestion": "sell",
+   "reason": "they are well kept",
+   "worth_a_look": false
+  }
+ ],
+ "changes": [
+  "Only one box is left under the desk.",
+  "The desktop is clear."
+ ],
+ "storage_tip": "",
+ "encouragement": ""
+}

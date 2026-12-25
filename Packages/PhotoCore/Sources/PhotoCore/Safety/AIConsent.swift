@@ -94,7 +94,7 @@ struct AIConsentView: View {
                         .padding(.top, 8)
                 }
                 .font(theme.font(.subheadline, weight: .medium))
-                .tint(theme.accent)
+                .tint(theme.readableAccent)
                 if let note {
                     Label(note, systemImage: "exclamationmark.shield")
                         .font(theme.font(.footnote))
@@ -152,9 +152,9 @@ struct AIConsentView: View {
         HStack(alignment: .top, spacing: 14) {
             Image(systemName: point.symbol)
                 .font(isHairline ? .system(size: 18, weight: .regular) : .subheadline.weight(.semibold))
-                .foregroundStyle(theme.accent)
+                .foregroundStyle(theme.readableAccent)
                 .frame(width: isHairline ? 26 : 36, height: isHairline ? 26 : 36)
-                .background(theme.accent.opacity(isHairline ? 0 : 0.12), in: Circle())
+                .background(theme.readableAccent.opacity(isHairline ? 0 : 0.12), in: Circle())
             VStack(alignment: .leading, spacing: 3) {
                 Text(point.title)
                     .font(theme.font(.headline, weight: .semibold))
@@ -179,7 +179,7 @@ struct AIConsentView: View {
             }
         }
         .font(theme.font(.footnote, weight: .medium))
-        .tint(theme.accent)
+        .tint(theme.readableAccent)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 

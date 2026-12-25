@@ -59,9 +59,69 @@ struct SpaceFacts: Codable, Equatable {
     }
 }
 
+/// Lage im Foto als Anteil von Breite und Höhe (0 bis 1, Ursprung oben links). Im JSON stehen ganze Prozent.
+struct PhotoBox: Codable, Equatable, Hashable {
+    var left: Double
+    var top: Double
+    var width: Double
+    var height: Double
+
+    var right: Double { left + width }
+    var bottom: Double { top + height }
+
+    enum CodingKeys: String, CodingKey { case left, top, width, height }
+
+    init(left: Double, top: Double, width: Double, height: Double) {
+        self.left = left; self.top = top; self.width = width; self.height = height
+    }
+
+    /// Wirft, wenn ein Wert fehlt oder die Fläche keine ist (die KI schickt 0, wenn sie den Ort nicht kennt).
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        func share(_ key: CodingKeys) throws -> Double { min(1, max(0, try c.decode(Double.self, forKey: key) / 100)) }
+        left = try share(.left)
+        top = try share(.top)
+        width = min(try share(.width), 1 - left)
+        height = min(try share(.height), 1 - top)
+        guard width >= 0.03, height >= 0.03 else {
+            throw DecodingError.dataCorruptedError(forKey: .width, in: c, debugDescription: "empty box")
+        }
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(left * 100, forKey: .left)
+        try c.encode(top * 100, forKey: .top)
+        try c.encode(width * 100, forKey: .width)
+        try c.encode(height * 100, forKey: .height)
+    }
+}
+
 struct Zone: Codable, Equatable, Hashable {
     var name: String
     var note: String
+    /// Wo die Zone im Foto liegt. `nil` bei älteren Räumen und wenn die KI den Ort nicht kennt.
+    var box: PhotoBox?
+
+    enum CodingKeys: String, CodingKey { case name, note }
+
+    init(name: String, note: String = "", box: PhotoBox? = nil) {
+        self.name = name; self.note = note; self.box = box
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        name = try c.decode(String.self, forKey: .name)
+        note = try c.decodeIfPresent(String.self, forKey: .note) ?? ""
+        box = try? PhotoBox(from: decoder)
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(name, forKey: .name)
+        try c.encode(note, forKey: .note)
+        try box?.encode(to: encoder)
+    }
 }
 
 /// Die vier Stapel beim Ausmisten. Entscheiden tut immer der Mensch.
@@ -71,14 +131,10 @@ enum Decision: String, Codable, CaseIterable, Identifiable {
     var id: String { rawValue }
     var title: String { T("decision.\(rawValue)") }
 
-    var systemImage: String {
-        switch self {
-        case .keep: return "house.fill"
-        case .sell: return "tag.fill"
-        case .donate: return "heart.fill"
-        case .trash: return "arrow.3.trianglepath"
-        }
-    }
+    /// „noch verkaufen“: was mit einem entschiedenen Ding noch zu tun ist.
+    var todo: String { T("decision.\(rawValue).todo") }
+    /// „verkauft“: wohin es gegangen ist.
+    var gone: String { T("decision.\(rawValue).gone") }
 
     /// Beschriftung des Hakens "erledigt" je Stapel.
     var doneLabel: String { T("decision.\(rawValue).done") }
@@ -100,15 +156,22 @@ struct PlanItem: Codable, Equatable, Hashable, Identifiable {
     var decision: Decision?
     /// Erledigt (weggebracht, verkauft, eingeräumt).
     var isDone: Bool = false
+    /// Wo das Ding im Foto liegt (`nil`, wenn unbekannt).
+    var box: PhotoBox?
 
     var id: String { name + "|" + zone }
+    /// Entschieden, aber noch nicht weggebracht.
+    var isWaiting: Bool { !isDone && (decision ?? .keep) != .keep }
+    /// Entschieden und weg.
+    var isGone: Bool { isDone && (decision ?? .keep) != .keep }
 
     enum CodingKeys: String, CodingKey {
         case name, zone, sure, question, suggestion, reason, worthALook = "worth_a_look", decision, isDone = "is_done"
     }
 
     init(name: String, zone: String, sure: Bool = true, question: String = "", suggestion: Decision = .keep,
-         reason: String = "", worthALook: Bool = false, decision: Decision? = nil, isDone: Bool = false) {
+         reason: String = "", worthALook: Bool = false, decision: Decision? = nil, isDone: Bool = false, box: PhotoBox? = nil) {
+        self.box = box
         self.name = name; self.zone = zone; self.sure = sure; self.question = question; self.suggestion = suggestion
         self.reason = reason; self.worthALook = worthALook; self.decision = decision; self.isDone = isDone
     }
@@ -125,6 +188,21 @@ struct PlanItem: Codable, Equatable, Hashable, Identifiable {
         worthALook = try c.decodeIfPresent(Bool.self, forKey: .worthALook) ?? false
         decision = try? c.decodeIfPresent(Decision.self, forKey: .decision)
         isDone = try c.decodeIfPresent(Bool.self, forKey: .isDone) ?? false
+        box = try? PhotoBox(from: decoder)
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(name, forKey: .name)
+        try c.encode(zone, forKey: .zone)
+        try c.encode(sure, forKey: .sure)
+        try c.encode(question, forKey: .question)
+        try c.encode(suggestion, forKey: .suggestion)
+        try c.encode(reason, forKey: .reason)
+        try c.encode(worthALook, forKey: .worthALook)
+        try c.encodeIfPresent(decision, forKey: .decision)
+        try c.encode(isDone, forKey: .isDone)
+        try box?.encode(to: encoder)
     }
 }
 
@@ -222,15 +300,43 @@ final class Space {
 
     var isFinished: Bool { finishedAt != nil }
 
-    /// Fortschritt 0…1: erledigte Aufgaben und entschiedene Dinge zusammen.
-    var progress: Double { Tally.of(items: items, tasks: tasks) }
-
     var nextTask: PlanTask? { tasks.first { !$0.isDone } }
 
     /// Die Zone, die gerade dran ist (die der nächsten Aufgabe).
     var currentZone: String? { nextTask?.zone }
 
     var letGoDone: Int { Tally.letGo(items) }
+
+    /// Geschaffte Zonen: Sie verschwinden aus dem Foto.
+    var goneZones: Set<String> { Tally.goneZones(zones: zones, tasks: tasks) }
+
+    /// Höchstens noch so viele Minuten.
+    var minutesLeft: Int { tasks.filter { !$0.isDone }.reduce(0) { $0 + $1.minutesMax } }
+
+    /// Entscheidung zu einem Ding ändern. Noch einmal dieselbe Wahl nimmt sie zurück.
+    func decide(_ itemID: String, _ decision: Decision) {
+        var all = items
+        guard let index = all.firstIndex(where: { $0.id == itemID }) else { return }
+        all[index].decision = all[index].decision == decision ? nil : decision
+        // Eine neue Entscheidung ist noch nicht ausgeführt.
+        all[index].isDone = false
+        items = all
+        AppRecipe.noteKeep(all[index].name, all[index].decision == .keep && all[index].suggestion != .keep)
+    }
+
+    /// Ersetzt ein Ding (Rückgängig).
+    func restore(_ item: PlanItem) {
+        items = items.map { $0.id == item.id ? item : $0 }
+        AppRecipe.noteKeep(item.name, item.decision == .keep && item.suggestion != .keep)
+    }
+
+    func toggleDone(itemID: String) {
+        items = items.map { var item = $0; if item.id == itemID { item.isDone.toggle() }; return item }
+    }
+
+    func toggleDone(taskID: String) {
+        tasks = tasks.map { var task = $0; if task.id == taskID { task.isDone.toggle() }; return task }
+    }
 }
 
 /// Ein abgeschlossener Ausmist-Block mit Uhr.
@@ -251,24 +357,35 @@ final class FocusSession {
 
 /// Reine Rechenlogik (getestet).
 enum Tally {
-    /// Fortschritt: erledigte Aufgaben plus entschiedene Dinge.
-    static func of(items: [PlanItem], tasks: [PlanTask]) -> Double {
-        let total = items.count + tasks.count
-        guard total > 0 else { return 0 }
-        let done = items.filter { $0.decision != nil }.count + tasks.filter(\.isDone).count
-        return Double(done) / Double(total)
+    /// Geschafft ist eine Zone, wenn alle ihre Aufgaben erledigt sind. Sind alle Aufgaben des Raums erledigt, ist alles geschafft.
+    static func goneZones(zones: [Zone], tasks: [PlanTask]) -> Set<String> {
+        guard !tasks.isEmpty else { return [] }
+        if tasks.allSatisfy(\.isDone) { return Set(zones.map(\.name)) }
+        return Set(zones.map(\.name).filter { name in
+            let own = tasks.filter { $0.zone == name }
+            return !own.isEmpty && own.allSatisfy(\.isDone)
+        })
+    }
+
+    /// Zonen in der Reihenfolge ihrer ersten Aufgabe, danach Zonen ohne Aufgabe.
+    static func zoneOrder(zones: [Zone], tasks: [PlanTask]) -> [String] {
+        var names: [String] = []
+        for name in tasks.map(\.zone) + zones.map(\.name) where !names.contains(name) { names.append(name) }
+        return names
+    }
+
+    /// Was das Nachher-Foto noch zeigt, kommt in den Plan. Eine schon abgehakte Aufgabe wird wieder offen, statt verloren zu gehen.
+    static func merge(_ tasks: [PlanTask], left: [PlanTask]) -> [PlanTask] {
+        var out = tasks
+        for task in left {
+            if let index = out.firstIndex(where: { $0.title == task.title }) { out[index].isDone = false } else { out.append(task) }
+        }
+        return out
     }
 
     /// Dinge, die weg sind: entschieden für verkaufen, spenden oder weg und abgehakt.
     static func letGo(_ items: [PlanItem]) -> Int {
         items.filter { ($0.decision ?? .keep) != .keep && $0.isDone }.count
-    }
-
-    /// Zähler je Stapel (nur entschiedene Dinge).
-    static func counts(_ items: [PlanItem]) -> [Decision: Int] {
-        var out: [Decision: Int] = [:]
-        for item in items { if let d = item.decision { out[d, default: 0] += 1 } }
-        return out
     }
 
     /// Spanne säubern: 1 bis 60 Minuten, min ≤ max.

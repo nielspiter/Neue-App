@@ -1,4 +1,5 @@
 import XCTest
+import PhotoCore
 @testable import Leichtraum
 
 final class LeichtraumTests: XCTestCase {
@@ -35,14 +36,172 @@ final class LeichtraumTests: XCTestCase {
         XCTAssertEqual(plan.photoProblem, "too_dark")
     }
 
-    func testProgressCountsDecisionsAndTasks() {
-        let items = [
-            PlanItem(name: "A", zone: "z", decision: .donate),
-            PlanItem(name: "B", zone: "z")
-        ]
-        let tasks = [PlanTask(title: "T", zone: "z", isDone: true), PlanTask(title: "U", zone: "z")]
-        XCTAssertEqual(Tally.of(items: items, tasks: tasks), 0.5, accuracy: 0.001)
-        XCTAssertEqual(Tally.of(items: [], tasks: []), 0)
+    // MARK: Geschaffte Zonen
+
+    func testZoneIsGoneOnlyWhenAllItsTasksAreDone() {
+        let zones = [Zone(name: "A"), Zone(name: "B"), Zone(name: "C")]
+        var tasks = [PlanTask(title: "1", zone: "A", isDone: true), PlanTask(title: "2", zone: "A"), PlanTask(title: "3", zone: "B", isDone: true)]
+        XCTAssertEqual(Tally.goneZones(zones: zones, tasks: tasks), ["B"])
+        tasks[1].isDone = true
+        // Alles erledigt: Auch die Zone ohne eigene Aufgabe ist geschafft.
+        XCTAssertEqual(Tally.goneZones(zones: zones, tasks: tasks), ["A", "B", "C"])
+        XCTAssertEqual(Tally.goneZones(zones: zones, tasks: []), [])
+    }
+
+    func testZoneOrderFollowsTasks() {
+        let zones = [Zone(name: "A"), Zone(name: "B"), Zone(name: "C")]
+        let tasks = [PlanTask(title: "1", zone: "B"), PlanTask(title: "2", zone: "A"), PlanTask(title: "3", zone: "B")]
+        XCTAssertEqual(Tally.zoneOrder(zones: zones, tasks: tasks), ["B", "A", "C"])
+    }
+
+    /// Zeigt das Nachher-Foto eine schon abgehakte Aufgabe noch, wird sie wieder offen (sie ging früher verloren).
+    func testAfterPhotoReopensTasks() {
+        let tasks = [PlanTask(title: "1", zone: "A", isDone: true), PlanTask(title: "2", zone: "A", isDone: true)]
+        let merged = Tally.merge(tasks, left: [PlanTask(title: "2", zone: "A"), PlanTask(title: "3", zone: "B")])
+        XCTAssertEqual(merged.map(\.title), ["1", "2", "3"])
+        XCTAssertEqual(merged.map(\.isDone), [true, false, false])
+    }
+
+    // MARK: Lage im Foto
+
+    func testStackedZonesBecomeBandsWithoutGaps() throws {
+        let layout = ZoneLayout.of(try load("DemoPlan").zones)
+        guard case .bands(let bands) = layout else { return XCTFail("keine Streifen") }
+        XCTAssertEqual(bands.map(\.zone), ["Oberes Fach", "Kleiderstange", "Schrankboden"])
+        XCTAssertEqual(bands.map(\.height).reduce(0, +), 1, accuracy: 0.0001)
+        XCTAssertEqual(layout.place(of: "Oberes Fach"), .top)
+        XCTAssertEqual(layout.place(of: "Kleiderstange"), .middle)
+        XCTAssertEqual(layout.place(of: "Schrankboden"), .bottom)
+        XCTAssertEqual(layout.place(of: "Keller"), .unknown)
+    }
+
+    func testZonesSideBySideBecomeBoxes() {
+        let left = Zone(name: "L", box: PhotoBox(left: 0, top: 0, width: 0.4, height: 1))
+        let right = Zone(name: "R", box: PhotoBox(left: 0.5, top: 0.1, width: 0.5, height: 0.8))
+        let layout = ZoneLayout.of([left, right])
+        guard case .boxes(let placed) = layout else { return XCTFail("keine Rechtecke") }
+        XCTAssertEqual(placed.count, 2)
+        XCTAssertEqual(layout.place(of: "L"), .left)
+        XCTAssertEqual(layout.place(of: "R"), .right)
+    }
+
+    /// Fehlt die Lage oder überlappen die Zonen, bleibt das ganze Foto stehen.
+    func testUnknownOrOverlappingZonesShowWholePhoto() {
+        let box = PhotoBox(left: 0, top: 0, width: 1, height: 0.6)
+        XCTAssertEqual(ZoneLayout.of([Zone(name: "A", box: box), Zone(name: "B")]), .whole)
+        XCTAssertEqual(ZoneLayout.of([Zone(name: "A", box: box), Zone(name: "B", box: PhotoBox(left: 0, top: 0.3, width: 1, height: 0.7))]), .whole)
+        XCTAssertEqual(ZoneLayout.of([]), .whole)
+        XCTAssertEqual(ZoneLayout.whole.place(of: "A"), .unknown)
+    }
+
+    func testOldZonesWithoutPlaceStillLoad() throws {
+        let zone = try JSONDecoder().decode(Zone.self, from: Data(#"{"name":"A","note":""}"#.utf8))
+        XCTAssertNil(zone.box)
+        // Die KI schickt lauter Nullen, wenn sie den Ort nicht kennt.
+        let empty = try JSONDecoder().decode(Zone.self, from: Data(#"{"name":"A","note":"","left":0,"top":0,"width":0,"height":0}"#.utf8))
+        XCTAssertNil(empty.box)
+    }
+
+    func testPlaceSurvivesSaving() throws {
+        let zone = Zone(name: "A", note: "n", box: PhotoBox(left: 0.1, top: 0.2, width: 0.3, height: 0.4))
+        let back = try JSONDecoder().decode(Zone.self, from: JSONEncoder().encode(zone))
+        let box = try XCTUnwrap(back.box)
+        XCTAssertEqual(box.left, 0.1, accuracy: 0.0001)
+        XCTAssertEqual(box.top, 0.2, accuracy: 0.0001)
+        XCTAssertEqual(box.width, 0.3, accuracy: 0.0001)
+        XCTAssertEqual(box.height, 0.4, accuracy: 0.0001)
+    }
+
+    func testTallPhotoIsCroppedInTheMiddle() {
+        let crop = PhotoCrop(size: CGSize(width: 100, height: 300))
+        XCTAssertEqual(crop.ratio, PhotoCrop.tallest, accuracy: 0.0001)
+        XCTAssertEqual(crop.start * 2 + crop.share, 1, accuracy: 0.0001)
+        let all = crop.visible(top: 0, height: 1)
+        XCTAssertEqual(all.top, 0, accuracy: 0.0001)
+        XCTAssertEqual(all.height, 1, accuracy: 0.0001)
+        XCTAssertEqual(PhotoCrop(size: CGSize(width: 300, height: 200)).share, 1, accuracy: 0.0001)
+    }
+
+    func testFocusFillsTheFrame() {
+        let frame = CGSize(width: 393, height: 230)
+        for box in [PhotoBox(left: 0, top: 0, width: 0.1, height: 0.1), PhotoBox(left: 0.9, top: 0.9, width: 0.1, height: 0.1), PhotoBox(left: 0, top: 0, width: 1, height: 1)] {
+            let crop = FocusCrop(photo: CGSize(width: 900, height: 1100), box: box, frame: frame)
+            XCTAssertLessThanOrEqual(crop.offset.x, 0.01)
+            XCTAssertLessThanOrEqual(crop.offset.y, 0.01)
+            XCTAssertGreaterThanOrEqual(crop.offset.x + crop.size.width, frame.width - 0.01)
+            XCTAssertGreaterThanOrEqual(crop.offset.y + crop.size.height, frame.height - 0.01)
+        }
+    }
+
+    // MARK: Texte
+
+    func testLongWordsShrinkInsteadOfBreaking() {
+        XCTAssertEqual(TitleFit.size("Räume", wanted: 42, width: 353), 42)
+        XCTAssertLessThan(TitleFit.size("Aufbewahrungsschränkchen", wanted: 56, width: 300), 56)
+    }
+
+    func testSentences() {
+        XCTAssertEqual(TimeText.sentence("weil es schnell geht"), "Weil es schnell geht.")
+        XCTAssertEqual(TimeText.sentence("Fertig!"), "Fertig!")
+        XCTAssertEqual(TimeText.sentence("  "), "")
+        let task = PlanTask(title: "T", zone: "", why: "weil es schnell geht", minutesMin: 5, minutesMax: 10)
+        XCTAssertTrue(TimeText.timed(task).hasSuffix(", weil es schnell geht."))
+        XCTAssertEqual(TimeText.timed(PlanTask(title: "T", zone: "")), TimeText.range(PlanTask(title: "T", zone: "")))
+    }
+
+    func testTermsNameAmountAndInterval() {
+        let yearly = PlanLine(id: "y", isYearly: true, price: "26,99 €", perMonth: "2,25 €", trialDays: 7)
+        XCTAssertTrue(yearly.terms(now: .now).contains("26,99 €"))
+        XCTAssertTrue(yearly.terms(now: .now).contains(T("paywall.renews.year")))
+        let monthly = PlanLine(id: "m", isYearly: false, price: "5,99 €", perMonth: nil, trialDays: 0)
+        XCTAssertTrue(monthly.terms(now: .now).contains(T("paywall.first.today", "5,99 €")))
+        XCTAssertTrue(monthly.terms(now: .now).contains(T("paywall.renews.month")))
+    }
+
+    // MARK: Beispiele
+
+    func testDemoFilesMatchInBothLanguages() throws {
+        for name in ["DemoPlan", "DemoAfter", "DemoDesk"] {
+            let german = try load(name), english = try load(name + "-en")
+            XCTAssertEqual(german.tasks.map(\.minutesMax), english.tasks.map(\.minutesMax), name)
+            XCTAssertEqual(german.items.map(\.suggestion), english.items.map(\.suggestion), name)
+            XCTAssertEqual(german.zones.map(\.box), english.zones.map(\.box), name)
+            XCTAssertEqual(german.changes.count, english.changes.count, name)
+        }
+        // Die Bezahlseite nennt für den Beispiel-Schreibtisch 35 Minuten.
+        XCTAssertEqual(try load("DemoDesk").tasks.map(\.minutesMax).reduce(0, +), 35)
+    }
+
+    func testDemoPhotosExist() {
+        for photo in [Demo.Photo.wardrobeBefore, .wardrobeAfter, .deskBefore, .deskAfter] {
+            XCTAssertNotNil(Demo.image(photo), photo.rawValue)
+        }
+    }
+
+    func testAfterPhotoIsAlwaysFree() throws {
+        let space = Space(plan: try load("DemoPlan"), photo: nil)
+        XCTAssertTrue(AppRecipe.scanConfig(answers: OnboardingAnswers(), after: space).isFreeOfCharge)
+        XCTAssertFalse(AppRecipe.scanConfig(answers: OnboardingAnswers()).isFreeOfCharge)
+    }
+
+    // MARK: Entscheiden
+
+    func testDecidingTwiceTakesItBack() throws {
+        let space = Space(plan: try load("DemoPlan"), photo: nil)
+        let item = try XCTUnwrap(space.items.first)
+        space.decide(item.id, .donate)
+        XCTAssertEqual(space.items.first?.decision, .donate)
+        XCTAssertEqual(space.items.first?.isWaiting, true)
+        space.toggleDone(itemID: item.id)
+        XCTAssertEqual(space.items.first?.isGone, true)
+        // Umentscheiden: noch nicht ausgeführt.
+        space.decide(item.id, .sell)
+        XCTAssertEqual(space.items.first?.isGone, false)
+        space.decide(item.id, .sell)
+        XCTAssertNil(space.items.first?.decision)
+        space.decide(item.id, .trash)
+        space.restore(item)
+        XCTAssertEqual(space.items.first, item)
     }
 
     func testLetGoCountsOnlyDoneNonKeep() {
@@ -53,8 +212,8 @@ final class LeichtraumTests: XCTestCase {
             PlanItem(name: "D", zone: "z", isDone: true)
         ]
         XCTAssertEqual(Tally.letGo(items), 1)
-        XCTAssertEqual(Tally.counts(items)[.donate], 1)
-        XCTAssertNil(Tally.counts(items)[.sell])
+        XCTAssertEqual(items.filter(\.isGone).map(\.name), ["A"])
+        XCTAssertEqual(items.filter(\.isWaiting).map(\.name), ["C"])
     }
 
     func testOddValuesAreCleaned() throws {

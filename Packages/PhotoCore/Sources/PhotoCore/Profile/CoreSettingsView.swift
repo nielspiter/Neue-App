@@ -107,7 +107,7 @@ public struct CoreSettingsView<AppSection: View>: View {
         Section {
             if core.purchases.isPremium {
                 Label(L("settings.premiumActive"), systemImage: "checkmark.seal.fill")
-                    .foregroundStyle(theme.accent)
+                    .foregroundStyle(theme.readableAccent)
             } else if core.purchases.developerUnlock {
                 Label(L("settings.devActive"), systemImage: "hammer.fill")
                 Button(L("settings.devOff")) { core.purchases.setDeveloperUnlock(false) }
@@ -249,7 +249,7 @@ public struct CoreSettingsView<AppSection: View>: View {
                     Text(L("settings.privacy.body", core.config.aiService.name)).font(theme.font(.footnote)).foregroundStyle(.secondary)
                 }
             } icon: {
-                Image(systemName: "lock.iphone").foregroundStyle(theme.accent)
+                Image(systemName: "lock.iphone").foregroundStyle(theme.readableAccent)
             }
             if core.config.usesAI {
                 if core.hasAIConsent {

@@ -2,69 +2,75 @@ import Foundation
 import SwiftData
 import PhotoCore
 
-/// Nur für automatische Bildschirmfotos in der CI (`-seedDemo YES`, `-startTab spaces`, `-shotTimer YES`,
-/// `-shotSpace open|done` öffnet einen Raum, `-shotPiles YES` dort die Stapel).
+/// Nur für automatische Bildschirmfotos in der CI (`-seedDemo YES`, `-startTab spaces`, `-shotTimer YES`, `-shotRunning YES`,
+/// `-shotSpace open|done` öffnet einen Raum, `-shotItem YES` das erste offene Ding, `-shotAfter YES` das Nachher-Ergebnis).
 @MainActor
 enum ScreenshotSeed {
-    static func run(context: ModelContext, badges: BadgeStore) -> (tab: String?, timer: Space?) {
+    private static var didRun = false
+
+    static func run(context: ModelContext, badges: BadgeStore, core: CoreServices) -> (tab: String?, timer: Space?) {
+        #if DEBUG
         let defaults = UserDefaults.standard
         let tab = defaults.string(forKey: "startTab")
         guard defaults.bool(forKey: "seedDemo") else { return (tab, nil) }
-        // Jeder Foto-Start beginnt mit genau denselben Beispieldaten (ältere Läufe können sonst doppelte Räume hinterlassen).
+        if !didRun {
+            didRun = true
+            seed(context: context, badges: badges)
+            // Ein Gratis-Foto ist noch übrig: Zwei Räume sind schon fotografiert.
+            for _ in 0..<max(0, core.gate.freeScansLeft - 1) { core.gate.recordSuccessfulScan() }
+        }
+        guard defaults.bool(forKey: "shotTimer") else { return (tab, nil) }
+        let spaces = (try? context.fetch(FetchDescriptor<Space>())) ?? []
+        return (tab, spaces.first { !$0.isFinished && $0.nextTask != nil })
+        #else
+        return (nil, nil)
+        #endif
+    }
+
+    #if DEBUG
+    /// Jeder Foto-Start beginnt mit genau denselben Beispieldaten.
+    private static func seed(context: ModelContext, badges: BadgeStore) {
         try? context.delete(model: Space.self)
         try? context.delete(model: FocusSession.self)
-        if let plan = load("DemoPlan"), let after = load("DemoAfter") {
-            // Raum in Arbeit: zwei Aufgaben und einige Dinge erledigt.
-            let wardrobe = Space(plan: plan, photo: nil)
-            var tasks = wardrobe.tasks
-            for index in tasks.indices where index < 2 { tasks[index].isDone = true }
-            wardrobe.tasks = tasks
-            var items = wardrobe.items
-            // Einige Dinge schon entschieden (wie vorgeschlagen), ein paar davon erledigt.
-            for index in items.indices where index < 5 {
-                items[index].decision = items[index].suggestion
-                if index % 2 == 0 { items[index].isDone = true }
-            }
-            wardrobe.items = items
-            context.insert(wardrobe)
+        badges.reset()
+        guard let plan = Demo.plan("DemoPlan"), let deskPlan = Demo.plan("DemoDesk") else { return }
 
-            // Fertiger Raum mit Vorher/Nachher.
-            var deskPlan = plan
-            deskPlan.space = SpaceFacts(name: T("seed.desk"), kind: "desk", summary: "")
-            let desk = Space(plan: deskPlan, photo: nil)
-            desk.createdAt = Calendar.current.date(byAdding: .day, value: -9, to: .now) ?? .now
-            desk.tasks = desk.tasks.map { var task = $0; task.isDone = true; return task }
-            desk.items = desk.items.map { var item = $0; item.decision = item.suggestion; item.isDone = true; return item }
-            desk.changes = after.changes
-            desk.beforePhoto = image("SeedBefore")
-            desk.afterPhoto = image("SeedAfter")
-            desk.finishedAt = Calendar.current.date(byAdding: .day, value: -6, to: .now)
-            context.insert(desk)
-
-            // Blöcke an den letzten Tagen (Serie).
-            for back in [0, 1, 2, 3, 5, 6, 8] {
-                let date = Calendar.current.date(byAdding: .day, value: -back, to: .now) ?? .now
-                context.insert(FocusSession(date: date, minutes: back == 0 ? 15 : 12 + back % 4, spaceName: plan.space.name,
-                                          taskTitle: plan.tasks.isEmpty ? "" : plan.tasks[back % plan.tasks.count].title))
-            }
-            try? context.save()
-            Achievements.evaluate(context: context, badges: badges)
-            badges.justUnlocked = nil
+        // Kleiderschrank in Arbeit: nur noch die Kleiderstange.
+        let wardrobe = Space(plan: plan, photo: Demo.data(.wardrobeBefore))
+        wardrobe.createdAt = day(-3)
+        wardrobe.tasks = wardrobe.tasks.enumerated().map { index, task in
+            var task = task
+            task.isDone = index < 3
+            return task
         }
-        var timer: Space?
-        if defaults.bool(forKey: "shotTimer") {
-            timer = ((try? context.fetch(FetchDescriptor<Space>())) ?? []).first { !$0.isFinished && $0.nextTask != nil }
+        let choices: [(Decision, Bool)] = [(.trash, true), (.sell, false), (.donate, true), (.keep, false), (.donate, true), (.keep, false)]
+        wardrobe.items = wardrobe.items.enumerated().map { index, item in
+            var item = item
+            if index < choices.count { (item.decision, item.isDone) = (choices[index].0, choices[index].1) }
+            return item
         }
-        return (tab, timer)
+        context.insert(wardrobe)
+
+        // Schreibtisch geschafft, mit Vorher und Nachher.
+        let desk = Space(plan: deskPlan, photo: Demo.data(.deskBefore))
+        desk.createdAt = day(-8)
+        desk.tasks = desk.tasks.map { var task = $0; task.isDone = true; return task }
+        desk.items = desk.items.map { var item = $0; item.decision = item.suggestion; item.isDone = true; return item }
+        desk.changes = deskPlan.changes
+        desk.afterPhoto = Demo.data(.deskAfter)
+        desk.finishedAt = day(-6)
+        context.insert(desk)
+
+        for (space, days) in [(desk, [-8, -7, -6]), (wardrobe, [-3, -2, -1])] {
+            for (task, back) in zip(space.tasks, days) {
+                context.insert(FocusSession(date: day(back), minutes: task.minutesMax, spaceName: space.name, taskTitle: task.title))
+            }
+        }
+        try? context.save()
+        Achievements.evaluate(context: context, badges: badges)
+        badges.justUnlocked = nil
     }
 
-    private static func image(_ name: String) -> Data? {
-        Bundle.main.url(forResource: name, withExtension: "jpg").flatMap { try? Data(contentsOf: $0) }
-    }
-
-    private static func load(_ name: String) -> DeclutterPlan? {
-        guard let url = Bundle.main.url(forResource: name, withExtension: "json"),
-              let data = try? Data(contentsOf: url) else { return nil }
-        return try? JSONDecoder().decode(DeclutterPlan.self, from: data)
-    }
+    private static func day(_ offset: Int) -> Date { Calendar.current.date(byAdding: .day, value: offset, to: .now) ?? .now }
+    #endif
 }

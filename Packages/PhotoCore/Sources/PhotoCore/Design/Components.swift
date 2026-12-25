@@ -121,13 +121,13 @@ public struct SecondaryButtonStyle: ButtonStyle {
     private func classicBody(configuration: Configuration) -> some View {
         configuration.label
             .font(theme.font(.headline, weight: .semibold))
-            .foregroundStyle(theme.accent)
+            .foregroundStyle(theme.readableAccent)
             .multilineTextAlignment(.center)
             .lineLimit(2)
             .minimumScaleFactor(0.8)
             .frame(maxWidth: .infinity, minHeight: 52)
             .padding(.horizontal, 20)
-            .background(theme.accent.opacity(0.12), in: theme.actionShape)
+            .background(theme.readableAccent.opacity(theme.accentInk == nil ? 0.12 : 0.06), in: theme.actionShape)
             .scaleEffect(configuration.isPressed ? 0.97 : 1)
     }
 }

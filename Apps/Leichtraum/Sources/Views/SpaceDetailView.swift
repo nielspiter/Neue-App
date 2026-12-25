@@ -1,0 +1,279 @@
+import SwiftUI
+import SwiftData
+import PhotoCore
+
+/// Ein Raum: Foto, Aufgaben Zone für Zone (änderbar), die Dinge und das Nachher-Foto.
+struct SpaceDetailView: View {
+    @Environment(\.modelContext) private var context
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(BadgeStore.self) private var badges
+    @Environment(\.dismiss) private var dismiss
+    let space: Space
+    let onStart: (Space) -> Void
+    let onAfter: (Space) -> Void
+
+    @State private var confirmDelete = false
+    @State private var addingTask = false
+    @State private var newTaskTitle = ""
+    @State private var renamingZone: String?
+    @State private var newZoneName = ""
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                photo
+                VStack(alignment: .leading, spacing: 0) {
+                    PageTitle(text: SpaceText.title(space)).padding(.top, 14)
+                    if !space.changes.isEmpty {
+                        Text(space.changes.map(TimeText.sentence).joined(separator: " ")).font(.body).foregroundStyle(Style.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.top, 8)
+                    }
+                    tasks.padding(.top, 20)
+                    things
+                    if !space.storageTip.isEmpty {
+                        Text(space.storageTip).font(.body).foregroundStyle(Style.mute)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.top, 24)
+                    }
+                    actions.padding(.top, 24)
+                }
+                .padding(.horizontal, Style.gutter)
+            }
+            .padding(.bottom, 28)
+        }
+        .leichtPage()
+        .safeAreaInset(edge: .bottom, spacing: 0) { mainButton }
+        .navigationTitle(space.name)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.visible, for: .navigationBar)
+        .toolbarBackground(Style.page, for: .navigationBar)
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                // Teilen ist immer frei: Liste der vier Stapel als Text (z. B. für die Spenden-Abgabe).
+                ShareLink(item: ExportText.boxes(for: space)) { Image(systemName: "square.and.arrow.up") }
+                    .accessibilityLabel(T("space.share"))
+            }
+        }
+        .confirmationDialog(T("space.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
+            Button(T("space.delete"), role: .destructive, action: deleteSpace)
+        }
+        .alert(T("task.add"), isPresented: $addingTask) {
+            TextField(T("task.add.placeholder"), text: $newTaskTitle)
+            Button(T("task.add.save"), action: addTask)
+            Button(T("task.add.cancel"), role: .cancel) { newTaskTitle = "" }
+        }
+        .alert(T("zone.rename"), isPresented: Binding(get: { renamingZone != nil }, set: { if !$0 { renamingZone = nil } })) {
+            TextField(T("zone.rename"), text: $newZoneName)
+            Button(T("task.add.save"), action: renameZone)
+            Button(T("task.add.cancel"), role: .cancel) { renamingZone = nil }
+        }
+    }
+
+    @ViewBuilder private var photo: some View {
+        if let after = PhotoStore.image(space.afterPhoto) {
+            BeforeAfterSlider(before: PhotoStore.image(space.beforePhoto), after: after, kind: space.kind)
+        } else {
+            ZonePhoto(name: space.name, kind: space.kind, image: PhotoStore.image(space.beforePhoto), zones: space.zones, gone: space.goneZones)
+        }
+    }
+
+    @ViewBuilder private var mainButton: some View {
+        if let next = space.nextTask, !space.isFinished {
+            let minutes = min(next.timerMinutes, AppRecipe.sessionMinutes)
+            fixed(typeSize.isAccessibilitySize ? T("home.start.short", minutes) : startText(minutes)) { onStart(space) }
+        } else if space.afterPhoto == nil {
+            fixed(T("space.after")) { onAfter(space) }
+        }
+    }
+
+    private func fixed(_ title: String, action: @escaping () -> Void) -> some View {
+        Button(title, action: action)
+            .buttonStyle(.yellow)
+            .padding(.horizontal, Style.gutter)
+            .padding(.vertical, 12)
+            .background(Style.page)
+    }
+
+    // MARK: Aufgaben
+
+    private var zoneNames: [String] {
+        let used = Set(space.tasks.map(\.zone))
+        return Tally.zoneOrder(zones: space.zones, tasks: space.tasks).filter { used.contains($0) }
+    }
+
+    private var tasks: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            if !space.hiddenNote.isEmpty {
+                Text(space.hiddenNote).font(.subheadline).foregroundStyle(Style.mute).fixedSize(horizontal: false, vertical: true)
+            }
+            ForEach(zoneNames, id: \.self) { zone in
+                VStack(alignment: .leading, spacing: 0) {
+                    HStack(spacing: 8) {
+                        SectionTitle(zone.isEmpty ? T("zone.other") : zone)
+                        if !zone.isEmpty {
+                            Button {
+                                newZoneName = zone
+                                renamingZone = zone
+                            } label: { Image(systemName: "pencil").foregroundStyle(Style.mute).frame(width: 44, height: 44).contentShape(Rectangle()) }
+                                .buttonStyle(.plain)
+                                .accessibilityLabel("\(T("zone.rename")): \(zone)")
+                        }
+                    }
+                    let own = space.tasks.filter { $0.zone == zone }
+                    ForEach(own) { task in
+                        if task.id != own.first?.id { Hairline() }
+                        taskRow(task)
+                    }
+                }
+            }
+            Button {
+                newTaskTitle = ""
+                addingTask = true
+            } label: { ValueRow(title: T("task.add"), symbol: "plus") }
+                .buttonStyle(.plain)
+        }
+    }
+
+    private func taskRow(_ task: PlanTask) -> some View {
+        HStack(alignment: .center, spacing: 4) {
+            Button { space.toggleDone(taskID: task.id); Haptics.tick(); save() } label: {
+                HStack(spacing: 12) {
+                    CheckCircle(isOn: task.isDone)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(task.title).font(.body).foregroundStyle(task.isDone ? Style.mute : Style.ink)
+                        Text(taskDetail(task)).font(.subheadline).foregroundStyle(Style.mute)
+                    }
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                }
+                .padding(.vertical, 8)
+                .frame(minHeight: 54)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityAddTraits(task.isDone ? .isSelected : [])
+            .accessibilityHint(T(task.isDone ? "item.undo" : "task.mark"))
+            Menu {
+                if !task.isDone {
+                    Button { move(task, toFront: true) } label: { Label(T("task.first"), systemImage: "arrow.up.to.line") }
+                    Button { move(task, toFront: false) } label: { Label(T("task.later"), systemImage: "arrow.down.to.line") }
+                }
+                Button(role: .destructive) { remove(task) } label: { Label(T("task.remove"), systemImage: "trash") }
+            } label: {
+                Image(systemName: "ellipsis").foregroundStyle(Style.mute).frame(width: 44, height: 44).contentShape(Rectangle())
+            }
+            .accessibilityLabel("\(T("task.menu")): \(task.title)")
+        }
+    }
+
+    private func taskDetail(_ task: PlanTask) -> String {
+        if task.isOwn { return T("task.meta", TimeText.range(task), T("task.own")) }
+        return task.isDone ? TimeText.range(task) : TimeText.timed(task)
+    }
+
+    // MARK: Dinge
+
+    @ViewBuilder private var things: some View {
+        if !space.items.isEmpty {
+            SectionTitle(T("result.items")).padding(.top, 32)
+            Text(T("result.items.hint")).font(.subheadline).foregroundStyle(Style.mute)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 4)
+            ForEach(space.items) { item in
+                if item.id != space.items.first?.id { Hairline() }
+                HStack(spacing: 12) {
+                    if item.decision != nil {
+                        Button { space.toggleDone(itemID: item.id); Haptics.tick(); save() } label: {
+                            CheckCircle(isOn: item.isDone).frame(width: 44, height: 44, alignment: .leading).contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("\(item.name): \(item.decision?.doneLabel ?? "")")
+                        .accessibilityAddTraits(item.isDone ? .isSelected : [])
+                    }
+                    NavigationLink { DecisionView(space: space, startID: item.id) } label: { ItemLine(item: item) }
+                        .buttonStyle(.plain)
+                }
+            }
+        }
+    }
+
+    // MARK: Nachher-Foto und Löschen
+
+    private var actions: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            // Steht das Nachher-Foto schon als großer Knopf unten, kommt es hier nicht noch einmal.
+            if space.afterPhoto != nil || space.nextTask != nil {
+                Button { onAfter(space) } label: { ValueRow(title: T(space.afterPhoto == nil ? "space.after" : "space.after.again"), symbol: "camera") }
+                    .buttonStyle(.plain)
+                Hairline()
+            }
+            if space.afterPhoto != nil {
+                Button(action: deleteAfterPhoto) { ValueRow(title: T("space.after.delete"), symbol: nil) }.buttonStyle(.plain)
+                Hairline()
+            }
+            Button { confirmDelete = true } label: { ValueRow(title: T("space.delete"), symbol: "trash") }.buttonStyle(.plain)
+        }
+    }
+
+    private func deleteAfterPhoto() {
+        space.afterPhoto = nil
+        space.changes = []
+        space.finishedAt = nil
+        try? context.save()
+    }
+
+    private func deleteSpace() {
+        // Erst zurück, dann löschen: so liest keine Ansicht mehr einen gelöschten Raum.
+        let target = space, store = context
+        dismiss()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+            store.delete(target)
+            try? store.save()
+        }
+    }
+
+    // MARK: Ändern
+
+    /// Reihenfolge frei wählen: „Als Nächstes“ oder „Später“.
+    private func move(_ task: PlanTask, toFront: Bool) {
+        let others = space.tasks.filter { $0.id != task.id }
+        space.tasks = toFront ? [task] + others : others + [task]
+        Haptics.tick()
+        save()
+    }
+
+    private func remove(_ task: PlanTask) {
+        space.tasks = space.tasks.filter { $0.id != task.id }
+        save()
+    }
+
+    private func addTask() {
+        let title = newTaskTitle.trimmingCharacters(in: .whitespacesAndNewlines)
+        newTaskTitle = ""
+        guard !title.isEmpty else { return }
+        let minutes = AppRecipe.sessionMinutes
+        let task = PlanTask(title: title, zone: space.currentZone ?? space.zones.first?.name ?? "",
+                            minutesMin: max(1, minutes / 2), minutesMax: minutes, isOwn: true)
+        // Dieselbe Aufgabe noch einmal macht die vorhandene wieder offen.
+        space.tasks = Tally.merge(space.tasks, left: [task])
+        save()
+    }
+
+    private func renameZone() {
+        guard let old = renamingZone else { return }
+        renamingZone = nil
+        let name = newZoneName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !name.isEmpty, name != old, !space.zones.contains(where: { $0.name == name }) else { return }
+        space.zones = space.zones.map { var zone = $0; if zone.name == old { zone.name = name }; return zone }
+        space.tasks = space.tasks.map { var task = $0; if task.zone == old { task.zone = name }; return task }
+        space.items = space.items.map { var item = $0; if item.zone == old { item.zone = name }; return item }
+        save()
+    }
+
+    private func save() {
+        try? context.save()
+        Achievements.evaluate(context: context, badges: badges)
+    }
+}

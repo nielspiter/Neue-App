@@ -2,10 +2,10 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Ein Ausmist-Block: Uhr läuft rückwärts, Schritte der Aufgabe zum Abhaken.
+/// Ein Block: die Zone, die Uhr, die Schritte. Die Uhr entscheidet nicht, ob die Aufgabe geschafft ist.
 struct FocusTimerView: View {
-    @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(BadgeStore.self) private var badges
     @Environment(\.dismiss) private var dismiss
 
@@ -16,150 +16,179 @@ struct FocusTimerView: View {
     @State private var endDate: Date?
     @State private var pausedLeft: Int?
     @State private var checked: Set<Int> = []
+    @State private var timeIsUp = false
     @State private var finished = false
     @State private var reader = StepReader()
+    @State private var confirmClose = false
 
     private var reminderID: String { "leichtraum.timer" }
+    private var isRunning: Bool { endDate != nil && !finished }
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(spacing: 22) {
-                    if finished { doneView } else { clock; stepsList }
-                }
-                .padding(.horizontal, 20)
-                .padding(.bottom, 24)
-            }
-            .screenBackground()
-            .navigationTitle(space.name)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(T("common.close")) { Reminders.cancel([reminderID]); reader.stop(); dismiss() }
-                }
-                if !finished {
-                    ToolbarItem(placement: .primaryAction) {
-                        Button {
-                            Haptics.tap()
-                            reader.read(title: task.title, steps: task.steps)
-                        } label: {
-                            Label(T("timer.read"), systemImage: "speaker.wave.2.fill")
-                        }
-                    }
-                }
-            }
-            .safeAreaInset(edge: .bottom) { controls }
-            .overlay { if finished { ConfettiView(count: 60).allowsHitTesting(false) } }
+        ScrollView {
+            if finished { doneView } else { block }
         }
-        .onAppear { total = max(1, min(task.timerMinutes, AppRecipe.sessionMinutes)) * 60 }
+        .safeAreaInset(edge: .top, spacing: 0) { header }
+        .leichtPage()
+        .bottomArea { controls }
+        .onAppear(perform: prepare)
         .onDisappear { reader.stop() }
-        .interactiveDismissDisabled(endDate != nil && !finished)
+        .confirmationDialog(T("timer.close.confirm"), isPresented: $confirmClose, titleVisibility: .visible) {
+            Button(T("timer.close.stop"), role: .destructive) { close() }
+            Button(T("timer.close.stay"), role: .cancel) {}
+        }
     }
 
-    private func secondsLeft(at now: Date) -> Int {
-        if let pausedLeft { return pausedLeft }
-        guard let endDate else { return total }
-        return max(0, Int(endDate.timeIntervalSince(now).rounded(.up)))
+    private var header: some View {
+        HStack(spacing: 8) {
+            RoundButton(symbol: "xmark", label: T("common.close")) { if isRunning { confirmClose = true } else { close() } }
+            Text(task.zone.isEmpty ? space.name : task.zone)
+                .font(.body.weight(.semibold)).foregroundStyle(Style.ink)
+                .lineLimit(1).minimumScaleFactor(0.5)
+                .frame(maxWidth: .infinity)
+                .accessibilityAddTraits(.isHeader)
+            if finished {
+                Color.clear.frame(width: 44, height: 44)
+            } else {
+                RoundButton(symbol: "speaker.wave.2", label: T("timer.read")) {
+                    Haptics.tap()
+                    reader.read(title: task.title, steps: task.steps)
+                }
+            }
+        }
+        .padding(.horizontal, Style.gutter)
+        .padding(.vertical, 8)
+        .background(Style.page, ignoresSafeAreaEdges: .top)
+    }
+
+    private var block: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if let image = PhotoStore.image(space.beforePhoto) {
+                FocusPhoto(image: image, box: space.zones.first { $0.name == task.zone }?.box, height: 206)
+            }
+            VStack(alignment: .leading, spacing: 0) {
+                clock.padding(.top, 8)
+                Text(hint).font(.body).foregroundStyle(Style.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+                SectionTitle(task.title).padding(.top, 20)
+                steps.padding(.top, 4)
+            }
+            .padding(.horizontal, Style.gutter)
+        }
+        .padding(.bottom, 28)
+    }
+
+    private var hint: String {
+        if timeIsUp { return T("timer.up") }
+        return pausedLeft == nil ? T("timer.hint") : T("timer.paused")
     }
 
     private var clock: some View {
         TimelineView(.periodic(from: .now, by: 1)) { timeline in
             let left = secondsLeft(at: timeline.date)
-            VStack(spacing: 14) {
-                Text(task.title).font(theme.font(.title3, weight: .bold)).multilineTextAlignment(.center)
-                Text(task.zone).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                ZStack {
-                    ProgressRing(progress: 1 - Double(left) / Double(max(total, 1)), lineWidth: 16)
-                    VStack(spacing: 2) {
-                        Text(left.clock)
-                            .font(.system(size: 54, weight: .bold, design: theme.fontDesign))
-                            .monospacedDigit()
-                            .contentTransition(.numericText())
-                        Text(endDate == nil ? T("timer.ready") : pausedLeft != nil ? T("timer.paused") : T("timer.running"))
-                            .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+            Text(left.clock)
+                .font(.system(size: 112, weight: .light))
+                .tracking(-5)
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+                .foregroundStyle(Style.ink)
+                .padding(.leading, -5)
+                .accessibilityLabel(T("timer.left.a11y", left / 60, left % 60))
+                .onChange(of: left) { _, value in
+                    if value == 0 && isRunning && !timeIsUp {
+                        Haptics.success()
+                        timeIsUp = true
                     }
                 }
-                .frame(width: 230, height: 230)
-                .accessibilityElement(children: .combine)
-            }
-            .padding(.top, 16)
-            .onChange(of: left) { _, value in
-                if value == 0 && endDate != nil && !finished { complete() }
+        }
+    }
+
+    private var steps: some View {
+        VStack(spacing: 0) {
+            ForEach(Array(task.steps.enumerated()), id: \.offset) { index, step in
+                let isOn = checked.contains(index)
+                if index > 0 { Hairline() }
+                Button {
+                    Haptics.tick()
+                    if isOn { checked.remove(index) } else { checked.insert(index) }
+                } label: {
+                    HStack(spacing: 12) {
+                        CheckCircle(isOn: isOn)
+                        Text(step).font(.body).foregroundStyle(isOn ? Style.mute : Style.ink)
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 0)
+                    }
+                    .padding(.vertical, 6)
+                    .frame(minHeight: 54)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(isOn ? .isSelected : [])
             }
         }
     }
 
-    private var stepsList: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            SectionHeader(T("timer.steps"))
-            Card(padding: 14) {
-                VStack(alignment: .leading, spacing: 10) {
-                    ForEach(Array(task.steps.enumerated()), id: \.offset) { index, step in
-                        Button {
-                            Haptics.tick()
-                            if checked.contains(index) { checked.remove(index) } else { checked.insert(index) }
-                        } label: {
-                            HStack(alignment: .top, spacing: 10) {
-                                Image(systemName: checked.contains(index) ? "checkmark.square.fill" : "square")
-                                    .foregroundStyle(checked.contains(index) ? theme.accent : .secondary)
-                                Text(step).font(theme.font(.subheadline))
-                                    .foregroundStyle(checked.contains(index) ? .secondary : .primary)
-                                    .multilineTextAlignment(.leading)
-                                Spacer()
-                            }
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
-            }
-            Text(T("timer.hint")).font(.caption).foregroundStyle(.secondary)
-        }
-    }
-
+    /// Nach „Geschafft“: was als Nächstes kommt.
     private var doneView: some View {
-        VStack(spacing: 14) {
-            Image(systemName: "checkmark.seal.fill")
-                .font(.system(size: 70))
-                .foregroundStyle(theme.accent)
-                .padding(.top, 40)
-            Text(T("timer.done.title")).font(theme.font(.title, weight: .bold)).multilineTextAlignment(.center)
-            Text(T("timer.done.sub")).font(theme.font(.body)).foregroundStyle(.secondary).multilineTextAlignment(.center)
+        VStack(alignment: .leading, spacing: 10) {
+            PageTitle(text: space.goneZones.contains(task.zone) ? T("after.finished", task.zone) : T("timer.done.title"))
+            Text(space.nextTask == nil ? T("timer.done.after") : T("timer.done.sub"))
+                .font(.body).foregroundStyle(Style.ink)
+                .fixedSize(horizontal: false, vertical: true)
             if let next = space.nextTask {
-                Card {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(T("next.label")).font(.caption.weight(.semibold)).foregroundStyle(theme.accent)
-                        Text(next.title).font(theme.font(.headline, weight: .bold))
-                        Text(T("timer.done.next")).font(.caption).foregroundStyle(.secondary)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                ValueRow(title: next.title, detail: T("next.label"), value: nil, symbol: nil).padding(.top, 12)
+            }
+        }
+        .padding(.horizontal, Style.gutter)
+        .padding(.top, 16)
+    }
+
+    @ViewBuilder private var controls: some View {
+        if finished {
+            Button(T("timer.close")) { dismiss() }.buttonStyle(.yellow)
+        } else if endDate == nil {
+            Button(typeSize.isAccessibilitySize ? T("home.start.short", total / 60) : startText(total / 60)) { start() }.buttonStyle(.yellow)
+            Button(T("timer.skip")) { complete(countsAsSession: false) }
+                .font(.body.weight(.semibold)).foregroundStyle(Style.ink).frame(minHeight: 44)
+        } else {
+            let pair = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
+            pair {
+                if timeIsUp {
+                    Button(T("timer.notyet")) { noteSession(); close() }.buttonStyle(.soft)
+                } else {
+                    Button(pausedLeft == nil ? T("timer.pause") : T("timer.resume")) { togglePause() }.buttonStyle(.soft)
                 }
-            } else {
-                Text(T("timer.done.after")).font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(theme.accent)
-                    .multilineTextAlignment(.center)
+                Button(T("timer.finish")) { complete() }.buttonStyle(.yellow)
             }
         }
     }
 
-    @ViewBuilder
-    private var controls: some View {
-        VStack(spacing: 8) {
-            if finished {
-                Button(T("timer.close")) { dismiss() }.buttonStyle(.primary)
-            } else if endDate == nil {
-                Button { start() } label: { Label(T("timer.start", total / 60), systemImage: "play.fill") }
-                    .buttonStyle(.primary)
-                Button(T("timer.skip")) { complete(countsAsSession: false) }.buttonStyle(.secondary)
-            } else {
-                Button { togglePause() } label: {
-                    Label(pausedLeft == nil ? T("timer.pause") : T("timer.resume"), systemImage: pausedLeft == nil ? "pause.fill" : "play.fill")
-                }
-                .buttonStyle(.secondary)
-                Button(T("timer.finish")) { complete() }.buttonStyle(.primary)
-            }
+    private func prepare() {
+        total = max(1, min(task.timerMinutes, AppRecipe.sessionMinutes)) * 60
+        #if DEBUG
+        // Nur für Bildschirmfotos: Uhr steht bei 6:24, der erste Schritt ist abgehakt.
+        if UserDefaults.standard.bool(forKey: "shotRunning") {
+            endDate = .now.addingTimeInterval(384)
+            checked = [0]
         }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 10)
-        .background(.bar)
+        #endif
+    }
+
+    private func secondsLeft(at now: Date) -> Int {
+        #if DEBUG
+        if UserDefaults.standard.bool(forKey: "shotRunning") { return 384 }
+        #endif
+        if let pausedLeft { return pausedLeft }
+        guard let endDate else { return total }
+        return max(0, Int(endDate.timeIntervalSince(now).rounded(.up)))
+    }
+
+    private func close() {
+        Reminders.cancel([reminderID])
+        reader.stop()
+        dismiss()
     }
 
     private func start() {
@@ -182,22 +211,29 @@ struct FocusTimerView: View {
         }
     }
 
-    /// Block abschließen: Aufgabe erledigt, Zeit zählt für die Serie.
-    /// Ohne Uhr ("schon erledigt") zählt keine Zeit für die Serie.
+    /// Die gelaufene Zeit zählt, auch wenn die Aufgabe noch nicht fertig ist.
+    private func noteSession() {
+        let spent = total - secondsLeft(at: .now)
+        let minutes = max(1, Int((Double(spent) / 60).rounded()))
+        context.insert(FocusSession(minutes: minutes, spaceName: space.name, taskTitle: task.title))
+        try? context.save()
+        Achievements.evaluate(context: context, badges: badges)
+    }
+
+    /// Aufgabe geschafft. Ohne Uhr („Schon erledigt“) zählt keine Zeit.
     private func complete(countsAsSession: Bool = true) {
         guard !finished else { return }
         Reminders.cancel([reminderID])
-        if countsAsSession {
-            let spentSeconds = total - secondsLeft(at: .now)
-            let minutes = max(1, Int((Double(spentSeconds) / 60).rounded()))
-            context.insert(FocusSession(minutes: minutes, spaceName: space.name, taskTitle: task.title))
-        }
-        var tasks = space.tasks
-        if let index = tasks.firstIndex(where: { $0.id == task.id }) { tasks[index].isDone = true }
-        space.tasks = tasks
+        reader.stop()
+        if countsAsSession { noteSession() }
+        if !task.isDone { markDone() }
         try? context.save()
         Achievements.evaluate(context: context, badges: badges)
         Haptics.success()
-        withAnimation(.spring) { finished = true }
+        withAnimation(.easeInOut(duration: 0.3)) { finished = true }
+    }
+
+    private func markDone() {
+        space.tasks = space.tasks.map { var item = $0; if item.id == task.id { item.isDone = true }; return item }
     }
 }

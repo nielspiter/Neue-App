@@ -258,6 +258,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
     @Environment(\.theme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.paywallPage) private var paywallPage
 
     let config: ScanFlowConfig
     let presetImages: [UIImage]
@@ -370,9 +371,13 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
     public var body: some View {
         Group {
             if needsPaywall {
-                PaywallView(content: core.paywall, onClose: {
-                    if !core.gate.canScan { close() }
-                })
+                if let paywallPage {
+                    paywallPage { if !core.gate.canScan { close() } }
+                } else {
+                    PaywallView(content: core.paywall, onClose: {
+                        if !core.gate.canScan { close() }
+                    })
+                }
             } else if needsConsent {
                 AIConsentView(
                     appName: core.config.displayName,
@@ -788,7 +793,7 @@ struct PhotoProblemView: View {
                 .overlay(alignment: .bottomTrailing) {
                     Image(systemName: "lightbulb.circle.fill")
                         .font(.system(size: 36))
-                        .foregroundStyle(.white, theme.accent)
+                        .foregroundStyle(theme.accentInk == nil ? .white : theme.onAccent, theme.accent)
                         .offset(x: 10, y: 10)
                 }
             Text(title)

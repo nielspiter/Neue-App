@@ -1,5 +1,8 @@
 import { arr, bool, int, languageName, obj, oneOf, str, type AnalysisRecipe } from "./types.ts";
 
+/** Lage im Foto, in ganzen Prozent von Breite und Höhe (0 bis 100). Die App kommt auch ohne diese Felder aus. */
+const box = { left: int, top: int, width: int, height: int };
+
 /**
  * Ausmist-Coach (App Leichtraum): Zimmer, Schrank oder Ecke fotografieren und einen Plan bekommen.
  * Ordnung zuerst: Zonen, kleine Aufgaben mit Zeitspanne und Grund, je sichtbarem Gegenstand eine Hilfsfrage und ein
@@ -8,6 +11,7 @@ import { arr, bool, int, languageName, obj, oneOf, str, type AnalysisRecipe } fr
  */
 export const recipe: AnalysisRecipe = {
   id: "declutter",
+  version: "2",
   schemaName: "declutter_plan",
   schema: obj({
     is_space: bool,
@@ -18,7 +22,7 @@ export const recipe: AnalysisRecipe = {
       summary: str,
       hidden_note: str,
     }),
-    zones: arr(obj({ name: str, note: str })),
+    zones: arr(obj({ name: str, note: str, ...box })),
     tasks: arr(obj({ title: str, zone: str, why: str, minutes_min: int, minutes_max: int, steps: arr(str) })),
     items: arr(
       obj({
@@ -29,6 +33,7 @@ export const recipe: AnalysisRecipe = {
         suggestion: oneOf("keep", "sell", "donate", "trash"),
         reason: str,
         worth_a_look: bool,
+        ...box,
       }),
     ),
     changes: arr(str),
@@ -45,6 +50,7 @@ Rules:
 - Personal or sentimental things (photos, letters, children's drawings, gifts): suggestion "keep", question about a memory box. Ignore documents with text and screens; never read or repeat their content.
 - Never mention money amounts or prices. worth_a_look = true only for things that look clearly valuable and in good condition (then the reason may say "could be worth a closer look"); otherwise false.
 - zones: 2 to 5 zones named after what is visible. Order tasks so the first one is the easiest, quickest visible win, and finish one zone before the next.
+- Position of every zone and item: left, top, width, height in whole percent of the photo (0 to 100, origin top left). Zones must not overlap; follow real edges such as shelf boards, and together they should cover the part of the photo that shows things. A box around an item must contain the whole visible item. If you cannot place a zone or item, use 0 for all four values.
 - tasks: 3 to 6. Each has a short "why" (e.g. "because this surface is free fastest"), a realistic time range minutes_min to minutes_max within the user's session length, and 3 to 5 short steps.
 - Never rate, score or judge the room or the person. Do not use words like chaos, messy, finally or lazy. Ignore people in the photo completely and never describe them.
 - If the photo is too dark, too close, blurry or shows no room or storage area, set is_space to false, set photo_problem, return empty lists, and explain in summary how to take a better photo. Otherwise photo_problem is "none".

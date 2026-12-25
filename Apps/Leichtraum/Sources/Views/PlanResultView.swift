@@ -9,10 +9,10 @@ enum ResultExit {
     case openSpace
 }
 
-/// Ergebnis: der kleine Ausmist-Plan für den fotografierten Raum, oder beim Nachher-Foto der Vergleich.
+/// Ergebnis: das Foto in Zonen mit Reihenfolge und der ersten Aufgabe, oder beim Nachher-Foto der Vergleich.
 struct PlanResultView: View {
-    @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(BadgeStore.self) private var badges
     @Environment(CoreServices.self) private var core
 
@@ -26,35 +26,57 @@ struct PlanResultView: View {
 
     @State private var space: Space?
     @State private var shown: DeclutterPlan?
-    @State private var appeared = false
-    @State private var celebrate = false
 
     var body: some View {
         NavigationStack {
             Group {
                 let current = shown ?? plan
-                if current.isUsable {
-                    if let afterFor { afterContent(afterFor, current) } else { beforeContent(current) }
+                if !current.isUsable {
+                    unusable(current)
+                } else if let afterFor {
+                    afterContent(afterFor, current)
                 } else {
-                    EmptyStateView(systemImage: "viewfinder", title: T("result.none.title"),
-                                   message: problemText(current), actionTitle: T("result.none.retake"), action: onRetake)
+                    beforeContent(current)
                 }
             }
-            .screenBackground()
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(T("common.close")) { onDone(space == nil ? .close : .openSpace) }
-                }
-            }
-            .overlay { if celebrate { ConfettiView().allowsHitTesting(false) } }
+            .toolbar(.hidden, for: .navigationBar)
         }
+        .tint(Style.ink)
         .onAppear(perform: saveOnce)
+    }
+
+    private var closeButton: some View {
+        RoundButton(symbol: "xmark", label: T("common.close")) { onDone(space == nil ? .close : .openSpace) }
+    }
+
+    // MARK: Unbrauchbares Foto
+
+    private func unusable(_ plan: DeclutterPlan) -> some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                PageHeader(title: T("result.none.title")) { closeButton }
+                PhotoSlice(image: image).padding(.top, 14).accessibilityHidden(true)
+                Text(problemText(plan)).font(.body).foregroundStyle(Style.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, Style.gutter)
+                    .padding(.top, 14)
+                Text(T("result.none.free")).font(.subheadline).foregroundStyle(Style.mute)
+                    .padding(.horizontal, Style.gutter)
+                    .padding(.top, 8)
+            }
+            .padding(.bottom, 28)
+        }
+        .leichtPage()
+        .bottomArea { Button(T("result.none.retake"), action: onRetake).buttonStyle(.yellow) }
     }
 
     private func problemText(_ plan: DeclutterPlan) -> String {
         if !plan.space.summary.isEmpty { return plan.space.summary }
         switch plan.photoProblem {
-        case "too_dark", "too_close", "blurry", "no_room": return T("result.none.\(plan.photoProblem)")
+        case "too_dark": return T("result.none.too_dark")
+        case "too_close": return T("result.none.too_close")
+        case "blurry": return T("result.none.blurry")
+        case "no_room": return T("result.none.no_room")
         default: return T("result.none.body")
         }
     }
@@ -62,248 +84,180 @@ struct PlanResultView: View {
     // MARK: Vorher
 
     private func beforeContent(_ plan: DeclutterPlan) -> some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                header(plan)
-                if let first = (space?.tasks ?? plan.tasks).first(where: { !$0.isDone }) { nowCard(first) }
-                zonesList(plan)
-                tasksList(plan)
-                itemsSection
-                tipCard(plan)
-                if isDemo { DemoPill() }
-            }
-            .padding(.horizontal, 20)
-            .padding(.bottom, 24)
-        }
-        .safeAreaInset(edge: .bottom) {
-            VStack(spacing: 8) {
-                if let space, let next = space.nextTask {
-                    Button { onDone(.startSession(space)) } label: {
-                        Label(T("result.start", next.timerMinutes), systemImage: "timer")
-                    }
-                    .buttonStyle(.primary)
-                }
-                Button(T("result.later")) { onDone(.openSpace) }
-                    .buttonStyle(.secondary)
-            }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 10)
-            .background(.bar)
-        }
-        .onAppear { withAnimation(.spring(response: 0.6, dampingFraction: 0.8).delay(0.2)) { appeared = true } }
-    }
-
-    private func header(_ plan: DeclutterPlan) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Image(uiImage: image)
-                .resizable().scaledToFill()
-                .frame(height: 190).frame(maxWidth: .infinity)
-                .clipShape(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
-                .overlay(alignment: .bottomLeading) {
-                    Label(plan.space.name, systemImage: AppRecipe.spaceSymbol(plan.space.kind))
-                        .font(theme.font(.subheadline, weight: .bold))
-                        .padding(.horizontal, 12).padding(.vertical, 7)
-                        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 8))
-                        .padding(10)
-                }
-            Text(plan.space.summary).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-            if !plan.space.hiddenNote.isEmpty {
-                Label(plan.space.hiddenNote, systemImage: "eye.slash")
-                    .font(theme.font(.footnote))
-                    .padding(12)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Color.orange.opacity(0.1), in: RoundedRectangle(cornerRadius: theme.cornerRadius))
-            }
-        }
-    }
-
-    private func nowCard(_ task: PlanTask) -> some View {
-        Card(padding: 18) {
-            VStack(alignment: .leading, spacing: 8) {
-                Text(T("result.now")).font(.caption.weight(.bold)).foregroundStyle(theme.accent)
-                Text(task.title).font(theme.font(.title2, weight: .bold))
-                Label(T("task.meta", TimeText.range(task), task.zone), systemImage: "clock")
-                    .font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                if !task.why.isEmpty {
-                    Text(T("task.why", task.why)).font(theme.font(.footnote)).foregroundStyle(.secondary)
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .opacity(appeared ? 1 : 0)
-        .offset(y: appeared ? 0 : 20)
-    }
-
-    private func zonesList(_ plan: DeclutterPlan) -> some View {
-        let current = (space?.tasks ?? plan.tasks).first { !$0.isDone }?.zone
-        return VStack(alignment: .leading, spacing: 8) {
-            SectionHeader(T("result.zones"))
-            ForEach(Array(plan.zones.enumerated()), id: \.element) { index, zone in
-                let isNow = zone.name == current
-                HStack(alignment: .top, spacing: 12) {
-                    Text("\(index + 1)")
-                        .font(theme.font(.headline, weight: .bold))
-                        .frame(width: 30, height: 30)
-                        .background(isNow ? theme.accent : theme.accent.opacity(0.14), in: RoundedRectangle(cornerRadius: 6))
-                        .foregroundStyle(isNow ? theme.onAccent : theme.accent)
-                    VStack(alignment: .leading, spacing: 2) {
-                        HStack {
-                            Text(zone.name).font(theme.font(.subheadline, weight: .semibold))
-                            if isNow { InfoPill(T("zone.now"), systemImage: "arrow.right.circle.fill", tint: theme.accent) }
-                        }
-                        Text(zone.note).font(.caption).foregroundStyle(.secondary)
-                    }
-                    Spacer(minLength: 0)
-                }
-                .opacity(isNow || current == nil ? 1 : 0.7)
-            }
-        }
-    }
-
-    private func tasksList(_ plan: DeclutterPlan) -> some View {
         let tasks = space?.tasks ?? plan.tasks
+        let first = tasks.first { !$0.isDone }
+        let order = Tally.zoneOrder(zones: plan.zones, tasks: tasks)
+        return ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                PageHeader(title: beginText(plan.zones, first?.zone)) { closeButton }
+                ZonePhoto(name: plan.space.name, kind: plan.space.kind, image: image, zones: plan.zones,
+                          gone: space?.goneZones ?? [], gap: 5, numbers: order)
+                    .overlay(alignment: .bottomLeading) { if isDemo { PhotoTag(text: T("example")).padding(12) } }
+                    .padding(.top, 14)
+                VStack(alignment: .leading, spacing: 0) {
+                    if let first { firstTask(first) }
+                    summary(plan, tasks)
+                    rest(plan, order, tasks)
+                    things
+                    tips(plan)
+                }
+                .padding(.horizontal, Style.gutter)
+                .padding(.top, 16)
+            }
+            .padding(.bottom, 28)
+        }
+        .leichtPage()
+        .bottomArea {
+            if let space, let next = space.nextTask {
+                let minutes = min(next.timerMinutes, AppRecipe.sessionMinutes)
+                Button(typeSize.isAccessibilitySize ? T("home.start.short", minutes) : startText(minutes)) { onDone(.startSession(space)) }
+                    .buttonStyle(.yellow)
+            } else {
+                Button(T("after.done")) { onDone(space == nil ? .close : .openSpace) }.buttonStyle(.yellow)
+            }
+        }
+    }
+
+    /// „Fang unten an“, wenn die Lage bekannt ist, sonst „Fang hier an“.
+    private func beginText(_ zones: [Zone], _ zone: String?) -> String {
+        switch ZoneLayout.of(zones).place(of: zone) {
+        case .top: return T("result.begin.top")
+        case .middle: return T("result.begin.middle")
+        case .bottom: return T("result.begin.bottom")
+        case .left: return T("result.begin.left")
+        case .right: return T("result.begin.right")
+        case .unknown: return T("result.begin.here")
+        }
+    }
+
+    private func firstTask(_ task: PlanTask) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            SectionTitle(task.title)
+            Text(TimeText.timed(task))
+                .font(.body).foregroundStyle(Style.ink)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.bottom, 10)
+    }
+
+    private func summary(_ plan: DeclutterPlan, _ tasks: [PlanTask]) -> some View {
         let total = tasks.reduce(0) { $0 + $1.minutesMax }
-        return VStack(alignment: .leading, spacing: 8) {
-            SectionHeader(T("result.tasks"), trailing: T("result.tasks.total", total))
-            ForEach(tasks) { task in
-                HStack(alignment: .top, spacing: 10) {
-                    Image(systemName: "circle").foregroundStyle(theme.accent).padding(.top, 2)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(task.title).font(theme.font(.subheadline, weight: .semibold))
-                        Text(T("task.meta", TimeText.range(task), task.zone)).font(.caption).foregroundStyle(.secondary)
+        return VStack(alignment: .leading, spacing: 4) {
+            if total > 0 { Text(T("result.total", total)) }
+            if !plan.space.hiddenNote.isEmpty { Text(plan.space.hiddenNote) }
+            Text(T("result.saved"))
+        }
+        .font(.subheadline)
+        .foregroundStyle(Style.mute)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// Alle Zonen in ihrer Reihenfolge, je mit Aufgaben und Zeit.
+    private func rest(_ plan: DeclutterPlan, _ order: [String], _ tasks: [PlanTask]) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            SectionTitle(T("result.tasks")).padding(.top, 32)
+            if !plan.space.summary.isEmpty {
+                Text(plan.space.summary).font(.subheadline).foregroundStyle(Style.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 4)
+            }
+            ForEach(Array(order.enumerated()), id: \.element) { index, name in
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("\(index + 1)  \(name.isEmpty ? T("zone.other") : name)").font(.body.weight(.semibold)).foregroundStyle(Style.ink)
+                    if let note = plan.zones.first(where: { $0.name == name })?.note, !note.isEmpty {
+                        Text(note).font(.subheadline).foregroundStyle(Style.mute)
+                    }
+                    ForEach(tasks.filter { $0.zone == name }) { task in
+                        ValueRow(title: task.title, detail: TimeText.range(task), symbol: nil)
                     }
                 }
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 16)
+            }
+        }
+    }
+
+    @ViewBuilder private var things: some View {
+        if let space, !space.items.isEmpty {
+            SectionTitle(T("result.items")).padding(.top, 32)
+            Text(T("result.items.hint")).font(.subheadline).foregroundStyle(Style.mute)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 4)
+            ForEach(space.items) { item in
+                NavigationLink { DecisionView(space: space, startID: item.id) } label: { ItemLine(item: item) }
+                    .buttonStyle(.plain)
+                Hairline()
             }
         }
     }
 
     @ViewBuilder
-    private var itemsSection: some View {
-        let items = space?.items ?? plan.items
-        if !items.isEmpty {
-            VStack(alignment: .leading, spacing: 10) {
-                SectionHeader(T("result.items"))
-                Text(T("result.items.hint")).font(.caption).foregroundStyle(.secondary)
-                PileCounter(items: items)
-                Card(padding: 14) {
-                    VStack(spacing: 0) {
-                        ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
-                            ItemDecisionRow(item: item, onDecide: { decide(item, $0) })
-                            if index < items.count - 1 { Divider() }
-                        }
-                    }
-                }
-            }
+    private func tips(_ plan: DeclutterPlan) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if !plan.storageTip.isEmpty { Text(plan.storageTip).font(.body).foregroundStyle(Style.ink) }
+            if !plan.encouragement.isEmpty { Text(plan.encouragement).font(.body).foregroundStyle(Style.mute) }
+            if isDemo { Text(CoreText.current("demo.pill")).font(.subheadline).foregroundStyle(Style.mute) }
         }
-    }
-
-    @ViewBuilder
-    private func tipCard(_ plan: DeclutterPlan) -> some View {
-        if !plan.storageTip.isEmpty || !plan.encouragement.isEmpty {
-            Card {
-                VStack(alignment: .leading, spacing: 8) {
-                    if !plan.storageTip.isEmpty {
-                        Label(plan.storageTip, systemImage: "archivebox").font(theme.font(.subheadline))
-                    }
-                    if !plan.encouragement.isEmpty {
-                        Text(plan.encouragement).font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(theme.accent)
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-        }
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.top, 28)
     }
 
     // MARK: Nachher
 
     private func afterContent(_ target: Space, _ plan: DeclutterPlan) -> some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                BeforeAfterSlider(before: target.beforePhoto, after: target.afterPhoto ?? ImagePrep.thumbnailJPEG(image), kind: target.kind)
-                    .frame(height: 300)
-                Text(target.isFinished ? T("after.finished", target.name) : T("after.title"))
-                    .font(theme.font(.title2, weight: .bold))
-                if !plan.changes.isEmpty {
-                    Card {
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text(T("after.changes")).font(.caption.weight(.bold)).foregroundStyle(theme.accent)
-                            ForEach(plan.changes, id: \.self) { change in
-                                Label(change, systemImage: "checkmark.circle.fill").font(theme.font(.subheadline))
-                            }
+            VStack(alignment: .leading, spacing: 0) {
+                PageTitle(text: target.isFinished ? T("after.finished", target.name) : T("after.title"))
+                    .padding(.horizontal, Style.gutter)
+                    .padding(.top, 8)
+                BeforeAfterSlider(before: PhotoStore.image(target.beforePhoto), after: PhotoStore.image(target.afterPhoto) ?? image, kind: target.kind)
+                    .padding(.top, 14)
+                VStack(alignment: .leading, spacing: 10) {
+                    if !plan.changes.isEmpty {
+                        // Höchstens zwei Sätze, der Vergleich steht im Bild.
+                        Text(plan.changes.prefix(2).map(TimeText.sentence).joined(separator: " ")).font(.body).foregroundStyle(Style.ink)
+                    }
+                    if !plan.tasks.isEmpty {
+                        SectionTitle(T("after.left")).padding(.top, 12)
+                        ForEach(plan.tasks) { task in
+                            ValueRow(title: task.title, detail: TimeText.range(task), symbol: nil)
                         }
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                        Text(T("after.left.note")).font(.subheadline).foregroundStyle(Style.mute)
                     }
+                    if !plan.encouragement.isEmpty { Text(plan.encouragement).font(.body).foregroundStyle(Style.mute) }
+                    if !plan.storageTip.isEmpty { Text(plan.storageTip).font(.subheadline).foregroundStyle(Style.mute) }
+                    if isDemo { Text(CoreText.current("demo.pill")).font(.subheadline).foregroundStyle(Style.mute) }
                 }
-                HStack(spacing: 10) {
-                    LightStat(value: "\(target.tasks.filter(\.isDone).count)", label: T("stat.tasksdone"))
-                    LightStat(value: "\(target.letGoDone)", label: T("stat.letgo"))
-                }
-                .padding(14)
-                .cardSurface()
-                if !plan.tasks.isEmpty {
-                    SectionHeader(T("after.left"))
-                    ForEach(plan.tasks) { task in
-                        Label(task.title, systemImage: "circle").font(theme.font(.subheadline))
-                    }
-                    Text(T("after.left.note")).font(.caption).foregroundStyle(.secondary)
-                }
-                if !plan.encouragement.isEmpty {
-                    Text(plan.encouragement).font(theme.font(.headline, weight: .semibold)).foregroundStyle(theme.accent)
-                }
-                if isDemo { DemoPill() }
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, Style.gutter)
+                .padding(.top, 16)
             }
-            .padding(.horizontal, 20)
-            .padding(.bottom, 24)
+            .padding(.bottom, 28)
         }
-        .safeAreaInset(edge: .bottom) {
-            Button(T("after.done")) { onDone(.openSpace) }
-                .buttonStyle(.primary)
-                .padding(.horizontal, 20)
-                .padding(.vertical, 10)
-                .background(.bar)
-        }
+        .leichtPage()
+        .bottomArea { Button(T("after.done")) { onDone(.openSpace) }.buttonStyle(.yellow) }
     }
 
     // MARK: Speichern
 
-    private func decide(_ item: PlanItem, _ decision: Decision) {
-        guard let space else { return }
-        var items = space.items
-        guard let index = items.firstIndex(where: { $0.id == item.id }) else { return }
-        items[index].decision = items[index].decision == decision ? nil : decision
-        space.items = items
-        if decision == .keep && item.suggestion != .keep { AppRecipe.alwaysKeep.append(item.name) }
-        try? context.save()
-    }
-
-    /// Im Demo-Modus gibt es für das Nachher-Foto ein eigenes Beispiel.
-    private func demoAfter() -> DeclutterPlan? {
-        guard isDemo, afterFor != nil,
-              let url = Bundle.main.url(forResource: "DemoAfter", withExtension: "json"),
-              let data = try? Data(contentsOf: url) else { return nil }
-        return try? JSONDecoder().decode(DeclutterPlan.self, from: data)
-    }
-
     /// Ergebnis sofort speichern, damit nichts verloren geht.
     private func saveOnce() {
         guard space == nil else { return }
-        let current = demoAfter() ?? plan
+        // Im Demo-Modus gibt es für das Nachher-Foto ein eigenes Beispiel.
+        let current = isDemo && afterFor != nil ? Demo.plan("DemoAfter") ?? plan : plan
         shown = current
         guard current.isUsable else { return }
-        let photo = ImagePrep.resized(image, maxSide: 1400).jpegData(compressionQuality: 0.72)
+        let photo = photoToSave()
         if let target = afterFor {
             target.afterPhoto = photo
             target.changes = current.changes
-            // Was noch übrig ist, kommt in den Plan des Raums.
-            var tasks = target.tasks
-            let known = Set(tasks.map(\.title))
-            tasks.append(contentsOf: current.tasks.filter { !known.contains($0.title) })
-            target.tasks = tasks
+            target.tasks = Tally.merge(target.tasks, left: current.tasks)
             if current.tasks.isEmpty {
                 target.finishedAt = .now
-                celebrate = true
                 Haptics.success()
                 core.notePositiveMoment()
+            } else {
+                target.finishedAt = nil
             }
             space = target
         } else {
@@ -313,5 +267,13 @@ struct PlanResultView: View {
         }
         try? context.save()
         Achievements.evaluate(context: context, badges: badges)
+    }
+
+    private func photoToSave() -> Data? {
+        #if DEBUG
+        // Nur für Bildschirmfotos: Das Beispielfoto des Kerns zeigt den vollen Schrank, hier wird der leere gebraucht.
+        if afterFor != nil, UserDefaults.standard.bool(forKey: "shotAfter") { return Demo.data(.wardrobeAfter) }
+        #endif
+        return ImagePrep.resized(image, maxSide: 1400).jpegData(compressionQuality: 0.72)
     }
 }

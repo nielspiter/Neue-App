@@ -5,31 +5,37 @@ import PhotoCore
 enum AppRecipe {
     static let appID = "declutter"
 
-    // Aufbau laut docs/VARIANTEN.md, Zeile "Leichtraum (Ausmisten-Coach)".
-    static let theme = Theme(
-        accent: Color(hex: 0x9A4F7A),
-        accentSecondary: Color(hex: 0xE9A178),
-        onAccent: .white,
-        fontDesign: .rounded,
-        cornerRadius: 14,
-        scanSymbol: "square.grid.3x3.topleft.filled",
-        surface: .filled,
-        buttonShape: .block,
-        buttonFill: .solid,
-        backdrop: .plain,
-        headingWeight: .bold,
-        layout: LayoutVariants(
-            shell: .floating,
-            onboardingProgress: .segments,
-            onboardingOptions: .rows,
-            onboardingCentered: true,
-            entry: .planThenMain,
-            paywall: .spotlight,
-            discovery: .checklist,
-            captureFrame: .none,
-            roadmap: .stepper
+    /// Gelb ist nur die Fläche des Hauptknopfs; Schrift und Zeichen des Kerns bekommen über `accentInk` die dunkle Farbe.
+    static let theme: Theme = {
+        var theme = Theme(
+            accent: Style.yellow,
+            accentSecondary: Style.yellow,
+            onAccent: Style.onYellow,
+            fontDesign: .default,
+            cornerRadius: 14,
+            scanSymbol: "camera",
+            surface: .outlined,
+            buttonShape: .capsule,
+            buttonFill: .solid,
+            backdrop: .plain,
+            headingWeight: .regular,
+            layout: LayoutVariants(
+                shell: .quiet,
+                onboardingProgress: .segments,
+                onboardingOptions: .rows,
+                onboardingCentered: false,
+                entry: .planThenMain,
+                paywall: .calm,
+                discovery: .calm,
+                captureFrame: .none,
+                consent: .hairline,
+                profile: .list
+            )
         )
-    )
+        theme.accentInk = Style.ink
+        theme.page = Style.page
+        return theme
+    }()
 
     static let config = AppConfig(
         id: appID,
@@ -40,7 +46,10 @@ enum AppRecipe {
             yearlyID: "leichtraum.premium.yearly",
             monthlyID: "leichtraum.premium.monthly",
             weeklyID: nil,
-            trialDays: 7
+            trialDays: 7,
+            // Nur für Bildschirmfotos im Simulator; Käufer sehen immer den Preis von Apple.
+            sampleYearlyPrice: 26.99,
+            sampleMonthlyPrice: 5.99
         ),
         legal: LegalLinks(
             privacy: URL(string: "https://nielspiter.github.io/Neue-App/leichtraum/privacy.html")!,
@@ -52,32 +61,35 @@ enum AppRecipe {
         showsMedicalDisclaimer: false
     )
 
+    /// Inhalt für den Kern; gezeigt wird die eigene Seite `LeichtPaywall`.
     static let paywall = PaywallContent(
         headline: T("paywall.headline"),
         subheadline: T("paywall.sub"),
-        benefits: [
-            PaywallBenefit(systemImage: "camera.viewfinder", text: T("paywall.b.scans"), freeValue: "3×", premiumValue: "∞"),
-            PaywallBenefit(systemImage: "shippingbox.fill", text: T("paywall.b.boxes"), freeValue: "✓"),
-            PaywallBenefit(systemImage: "lock.open.fill", text: T("paywall.b.keep"), freeValue: "✓"),
-            PaywallBenefit(systemImage: "timer", text: T("paywall.b.timer"), freeValue: "✓"),
-            PaywallBenefit(systemImage: "flame.fill", text: T("paywall.b.streak"), freeValue: "✓")
-        ],
-        symbol: "sparkles"
+        benefits: [PaywallBenefit(systemImage: "camera", text: T("paywall.sub"))],
+        symbol: ""
     )
 
-    /// Länge eines Ausmist-Blocks in Minuten: heute gewählte Kraft, sonst aus dem Fragebogen, Standard 15.
+    /// Längste Zeit am Stück in Minuten: zuletzt gewählt, sonst aus dem Fragebogen, Standard 15.
     static var sessionMinutes: Int {
-        let today = UserDefaults.standard.integer(forKey: todayMinutesKey)
-        return today > 0 ? today : (OnboardingStore.load().int("minutes") ?? 15)
+        let chosen = UserDefaults.standard.integer(forKey: limitKey)
+        return chosen > 0 ? chosen : (OnboardingStore.load().int("minutes") ?? 15)
     }
 
-    /// Speicher für „Wie viel Zeit hast du heute?“ (5, 15 oder 60; 0 = wie im Fragebogen).
-    static let todayMinutesKey = "leichtraum.minutesToday"
+    static let limits = [5, 15, 60]
+
+    /// Speicher für „Mein Limit“ (0 = wie im Fragebogen).
+    static let limitKey = "leichtraum.minutesToday"
 
     /// Dinge, die laut Nutzer immer bleiben (nur auf dem Gerät, geht als Hinweis an die KI).
     static var alwaysKeep: [String] {
         get { (UserDefaults.standard.stringArray(forKey: "leichtraum.alwaysKeep") ?? []) }
         set { UserDefaults.standard.set(Array(newValue.suffix(30)), forKey: "leichtraum.alwaysKeep") }
+    }
+
+    /// Merkt sich ein Ding, das gegen den Vorschlag bleibt, oder nimmt es wieder heraus.
+    static func noteKeep(_ name: String, _ keeps: Bool) {
+        let others = alwaysKeep.filter { $0 != name }
+        if keeps { alwaysKeep = others + [name] } else if others.count != alwaysKeep.count { alwaysKeep = others }
     }
 
     /// Kamera-Ablauf. Mit `after` wird das Nachher-Foto eines Raums ausgewertet.
@@ -95,6 +107,8 @@ enum AppRecipe {
                 : [T("scan.step.1"), T("scan.step.2"), T("scan.step.3"), T("scan.step.4")],
             descriptionPrompt: isAfter ? nil : T("scan.describe"),
             consentNote: T("consent.note"),
+            // Ein Nachher-Foto geht immer, auch wenn die Gratis-Fotos verbraucht sind.
+            isFreeOfCharge: isAfter,
             context: {
                 var context: [String: String] = ["session_minutes": "\(sessionMinutes)"]
                 if let goal = answers["goal"] { context["goal"] = goal }
@@ -122,10 +136,6 @@ enum AppRecipe {
 
     static var questions: [OnboardingQuestion] {
         [
-            OnboardingQuestion(
-                id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .info(systemImage: "sparkles", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")])
-            ),
             OnboardingQuestion(
                 id: "goal", title: T("q.goal.title"),
                 kind: .choice([

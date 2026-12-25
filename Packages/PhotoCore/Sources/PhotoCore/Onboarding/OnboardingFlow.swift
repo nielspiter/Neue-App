@@ -105,7 +105,7 @@ public struct OnboardingFlow: View {
             HStack(spacing: 5) {
                 ForEach(0..<max(visible.count, 1), id: \.self) { step in
                     Capsule()
-                        .fill(step <= index ? AnyShapeStyle(theme.accent) : AnyShapeStyle(Color.secondary.opacity(0.18)))
+                        .fill(step <= index ? AnyShapeStyle(theme.readableAccent) : AnyShapeStyle(Color.secondary.opacity(0.18)))
                         .frame(height: 5)
                 }
             }
@@ -423,7 +423,7 @@ struct OptionButton: View {
             ZStack(alignment: .topTrailing) {
                 Image(systemName: option.systemImage ?? "circle.fill")
                     .font(.system(size: 28, weight: .semibold))
-                    .foregroundStyle(selected ? theme.onAccent : theme.accent)
+                    .foregroundStyle(selected ? theme.onAccent : theme.readableAccent)
                     .frame(maxWidth: .infinity)
                     .opacity(option.systemImage == nil ? 0 : 1)
                     .frame(height: option.systemImage == nil ? 0 : 34)
@@ -456,7 +456,7 @@ struct OptionButton: View {
                     Image(systemName: systemImage)
                         .font(.title3.weight(.semibold))
                         .frame(width: 30)
-                        .foregroundStyle(selected ? theme.onAccent : theme.accent)
+                        .foregroundStyle(selected ? theme.onAccent : theme.readableAccent)
                 }
                 VStack(alignment: .leading, spacing: 3) {
                     Text(option.title).font(theme.font(.headline, weight: .semibold))

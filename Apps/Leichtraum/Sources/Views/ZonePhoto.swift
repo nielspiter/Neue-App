@@ -1,0 +1,392 @@
+import SwiftUI
+import PhotoCore
+
+/// Fertig gelesene Fotos, damit sie nicht bei jedem Zeichnen neu entpackt werden.
+enum PhotoStore {
+    private static let cache: NSCache<NSString, UIImage> = {
+        let cache = NSCache<NSString, UIImage>()
+        cache.countLimit = 24
+        return cache
+    }()
+
+    static func image(_ data: Data?) -> UIImage? {
+        guard let data, !data.isEmpty else { return nil }
+        var hasher = Hasher()
+        hasher.combine(data.count)
+        hasher.combine(Data(data.suffix(64)))
+        hasher.combine(Data(data.dropFirst(data.count / 2).prefix(64)))
+        let key = String(hasher.finalize()) as NSString
+        if let known = cache.object(forKey: key) { return known }
+        guard let image = ImagePrep.downsampled(data: data, maxSide: 1400) else { return nil }
+        cache.setObject(image, forKey: key)
+        return image
+    }
+}
+
+/// Ein waagerechter Ausschnitt des sichtbaren Fotos über die ganze Breite. `top` und `height` sind Anteile.
+struct PhotoSlice: View {
+    @Environment(\.colorScheme) private var scheme
+    let image: UIImage
+    var top: Double = 0
+    var height: Double = 1
+
+    var body: some View {
+        let crop = PhotoCrop(size: image.size)
+        Color.clear
+            .aspectRatio(CGFloat(1 / max(crop.ratio * height, 0.01)), contentMode: .fit)
+            .frame(maxWidth: .infinity)
+            .overlay {
+                GeometryReader { geo in
+                    let full = geo.size.width * CGFloat(crop.full)
+                    Image(uiImage: image)
+                        .resizable()
+                        .frame(width: geo.size.width, height: full)
+                        .offset(y: -CGFloat(crop.start + top * crop.share) * full)
+                }
+            }
+            .clipped()
+            .photoTone(scheme)
+    }
+}
+
+extension View {
+    /// Im Dunkeln etwas zurückgenommen, damit das Foto nicht blendet.
+    func photoTone(_ scheme: ColorScheme) -> some View {
+        colorMultiply(scheme == .dark ? Color(white: 0.86) : .white)
+    }
+}
+
+/// Fläche, solange ein Raum kein Foto hat.
+struct NoPhoto: View {
+    let kind: String
+
+    var body: some View {
+        Rectangle().fill(Style.soft)
+            .overlay {
+                Image(systemName: AppRecipe.spaceSymbol(kind)).font(.system(size: 34)).foregroundStyle(Style.mute)
+            }
+            .accessibilityHidden(true)
+    }
+}
+
+/// Das Foto als Fortschritt: Geschaffte Zonen verschwinden, was noch zu sehen ist, ist noch zu tun.
+struct ZonePhoto: View {
+    let name: String
+    let kind: String
+    let image: UIImage?
+    let zones: [Zone]
+    let gone: Set<String>
+    /// Zonen, die gerade verblassen, aber noch ihren Platz haben.
+    var fading: Set<String> = []
+    /// `true` = geschaffte Zonen lassen eine leere Fläche stehen (Raster), `false` = der Platz schließt sich.
+    var keepsPlace = false
+    var gap: CGFloat = 0
+    /// Reihenfolge der Zonen; leer = keine Schilder.
+    var numbers: [String] = []
+    var labelInset: CGFloat = Style.gutter
+
+    var body: some View {
+        content
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(spoken)
+    }
+
+    @ViewBuilder private var content: some View {
+        if let image {
+            let everythingGone = !zones.isEmpty && zones.allSatisfy { gone.contains($0.name) }
+            switch ZoneLayout.of(zones) {
+            case .bands(let bands):
+                bandStack(image, bands)
+            case .boxes(let placed) where !everythingGone:
+                boxes(image, placed)
+            default:
+                whole(image, everythingGone: everythingGone)
+            }
+        } else {
+            NoPhoto(kind: kind).frame(height: keepsPlace ? 160 : 220)
+        }
+    }
+
+    // MARK: Streifen
+
+    private func bandStack(_ image: UIImage, _ bands: [ZoneLayout.Band]) -> some View {
+        let crop = PhotoCrop(size: image.size)
+        return VStack(spacing: gap) {
+            ForEach(bands, id: \.zone) { band in
+                let part = crop.visible(top: band.top, height: band.height)
+                if part.height > 0.01 {
+                    bandView(image, band.zone, part.top, part.height, CGFloat(1 / (crop.ratio * part.height)))
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func bandView(_ image: UIImage, _ zone: String, _ top: Double, _ height: Double, _ aspect: CGFloat) -> some View {
+        if gone.contains(zone) {
+            if keepsPlace {
+                Color.clear.aspectRatio(aspect, contentMode: .fit).frame(maxWidth: .infinity)
+                    .overlay(alignment: .leading) { if height > 0.1 { label(zone) } }
+            } else {
+                label(zone).frame(maxWidth: .infinity, minHeight: 30, alignment: .leading)
+            }
+        } else {
+            PhotoSlice(image: image, top: top, height: height)
+                .opacity(fading.contains(zone) ? 0 : 1)
+                .overlay(alignment: .topTrailing) { sign(zone).padding(12) }
+                .transition(.opacity)
+        }
+    }
+
+    private func label(_ zone: String) -> some View {
+        DoneLabel(text: zone).padding(.leading, labelInset).padding(.trailing, 8)
+    }
+
+    @ViewBuilder
+    private func sign(_ zone: String) -> some View {
+        if let index = numbers.firstIndex(of: zone) { ZoneSign(number: index + 1, name: zone) }
+    }
+
+    // MARK: Rechtecke
+
+    private func boxes(_ image: UIImage, _ placed: [ZoneLayout.Placed]) -> some View {
+        let crop = PhotoCrop(size: image.size)
+        return PhotoSlice(image: image)
+            .overlay {
+                GeometryReader { geo in
+                    ForEach(placed, id: \.zone) { item in
+                        let part = crop.visible(top: item.box.top, height: item.box.height)
+                        let size = CGSize(width: geo.size.width * CGFloat(item.box.width), height: geo.size.height * CGFloat(part.height))
+                        ZStack(alignment: .topLeading) {
+                            if gone.contains(item.zone) || fading.contains(item.zone) {
+                                Rectangle().fill(Style.page)
+                                if size.width > 90, size.height > 28 { DoneLabel(text: item.zone).padding(8) }
+                            } else {
+                                Color.clear
+                                sign(item.zone).padding(8)
+                            }
+                        }
+                        .frame(width: size.width, height: size.height, alignment: .topLeading)
+                        .offset(x: geo.size.width * CGFloat(item.box.left), y: geo.size.height * CGFloat(part.top))
+                    }
+                }
+            }
+            .clipped()
+    }
+
+    // MARK: Lage unbekannt
+
+    @ViewBuilder
+    private func whole(_ image: UIImage, everythingGone: Bool) -> some View {
+        let done = zones.map(\.name).filter { gone.contains($0) }
+        if keepsPlace {
+            PhotoSlice(image: image).opacity(everythingGone ? 0.2 : 1)
+        } else {
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(done, id: \.self) { zone in label(zone).frame(minHeight: 30) }
+                if !everythingGone { PhotoSlice(image: image) }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    private var spoken: String {
+        let done = zones.map(\.name).filter { gone.contains($0) }
+        let open = zones.map(\.name).filter { !gone.contains($0) }
+        var parts = [name]
+        if !done.isEmpty { parts.append(T("photo.a11y.done", done.joined(separator: ", "))) }
+        if !open.isEmpty { parts.append(T("photo.a11y.open", open.joined(separator: ", "))) }
+        return parts.joined(separator: ". ")
+    }
+}
+
+/// Schild im Foto: Nummer im Kreis und Name. Nummer 1 ist gelb.
+struct ZoneSign: View {
+    let number: Int
+    let name: String
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Text("\(number)")
+                .foregroundStyle(.white)
+                .frame(width: 28, height: 28)
+                .background(Style.onYellow, in: Circle())
+            Text(name).foregroundStyle(Style.onYellow).lineLimit(1).minimumScaleFactor(0.7)
+                .padding(.trailing, 12)
+        }
+        .font(.subheadline.weight(.semibold))
+        .background(number == 1 ? Style.yellow : .white, in: Capsule())
+        // Im Bild bleibt das Schild klein; die Namen stehen darunter noch einmal in voller Größe.
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+    }
+}
+
+/// Schild ohne Nummer („Vorher“, „Beispiel“).
+struct PhotoTag: View {
+    let text: String
+
+    var body: some View {
+        Text(text)
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(Style.onYellow)
+            .padding(.horizontal, 12)
+            .frame(minHeight: 28)
+            .background(.white, in: Capsule())
+            .dynamicTypeSize(...DynamicTypeSize.xLarge)
+    }
+}
+
+/// Ausschnitt um eine Zone oder ein Ding. `highlights` hellt alles daneben auf, damit klar ist, was gemeint ist.
+struct FocusPhoto: View {
+    @Environment(\.colorScheme) private var scheme
+    let image: UIImage
+    let box: PhotoBox?
+    var highlights = false
+    let height: CGFloat
+
+    var body: some View {
+        Color.clear
+            .frame(maxWidth: .infinity)
+            .frame(height: height)
+            .overlay {
+                GeometryReader { geo in
+                    let area = box ?? PhotoBox(left: 0, top: 0, width: 1, height: 1)
+                    let crop = FocusCrop(photo: image.size, box: area, frame: geo.size)
+                    ZStack(alignment: .topLeading) {
+                        Image(uiImage: image)
+                            .resizable()
+                            .frame(width: crop.size.width, height: crop.size.height)
+                            .offset(x: crop.offset.x, y: crop.offset.y)
+                            .photoTone(scheme)
+                        if highlights, box != nil {
+                            let hole = crop.rect(of: area)
+                            Path { path in
+                                path.addRect(CGRect(origin: .zero, size: geo.size))
+                                path.addRect(hole)
+                            }
+                            .fill(Style.page.opacity(0.75), style: FillStyle(eoFill: true))
+                        }
+                    }
+                    .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
+                }
+            }
+            .clipped()
+            .accessibilityHidden(true)
+    }
+}
+
+/// Vorher und Nachher mit Schieber über die volle Breite. Nur der Griff nimmt das Ziehen an, damit die Seite weiter rollt.
+struct BeforeAfterSlider: View {
+    let before: UIImage?
+    let after: UIImage?
+    let kind: String
+    @State private var split: CGFloat = 0.33
+
+    var body: some View {
+        Color.clear
+            .aspectRatio(CGFloat(393.0 / 480.0), contentMode: .fit)
+            .frame(maxWidth: .infinity)
+            .overlay {
+                GeometryReader { geo in
+                    let width = max(geo.size.width, 1)
+                    ZStack(alignment: .topLeading) {
+                        photo(after, geo.size)
+                        photo(before, geo.size)
+                            .mask(alignment: .leading) { Rectangle().frame(width: width * split) }
+                        handle(width: width, height: geo.size.height)
+                    }
+                    .contentShape(Rectangle())
+                    .gesture(SpatialTapGesture().onEnded { value in
+                        withAnimation(.easeOut(duration: 0.2)) { split = min(1, max(0, value.location.x / width)) }
+                    })
+                    .coordinateSpace(name: "slider")
+                }
+            }
+            .clipped()
+            .overlay(alignment: .bottomLeading) { PhotoTag(text: T("compare.before")).padding(12).allowsHitTesting(false) }
+            .overlay(alignment: .bottomTrailing) { PhotoTag(text: T("compare.after")).padding(12).allowsHitTesting(false) }
+            .accessibilityElement()
+            .accessibilityLabel(T("compare.a11y"))
+            .accessibilityValue(Text(Double(split), format: .percent.precision(.fractionLength(0))))
+            .accessibilityAdjustableAction { direction in
+                switch direction {
+                case .increment: split = min(1, split + 0.1)
+                case .decrement: split = max(0, split - 0.1)
+                @unknown default: break
+                }
+            }
+    }
+
+    @ViewBuilder
+    private func photo(_ image: UIImage?, _ size: CGSize) -> some View {
+        if let image {
+            Image(uiImage: image).resizable().scaledToFill()
+                .frame(width: size.width, height: size.height)
+                .clipped()
+        } else {
+            NoPhoto(kind: kind).frame(width: size.width, height: size.height)
+        }
+    }
+
+    private func handle(width: CGFloat, height: CGFloat) -> some View {
+        ZStack {
+            Rectangle().fill(.white).frame(width: 3)
+            Image(systemName: "chevron.left.chevron.right")
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(Style.onYellow)
+                .frame(width: 44, height: 44)
+                .background(.white, in: Circle())
+        }
+        .frame(width: 60, height: height)
+        .contentShape(Rectangle())
+        .offset(x: width * split - 30)
+        .highPriorityGesture(
+            DragGesture(minimumDistance: 2, coordinateSpace: .named("slider"))
+                .onChanged { value in split = min(1, max(0, value.location.x / width)) }
+        )
+    }
+}
+
+/// Zeitspanne einer Aufgabe und Sätze aus der Antwort der KI.
+enum TimeText {
+    static func range(_ task: PlanTask) -> String {
+        task.minutesMin == task.minutesMax ? T("time.single", task.minutesMax) : T("time.range", task.minutesMin, task.minutesMax)
+    }
+
+    /// Zeit und Grund in einem Satz: „5 bis 10 Min., weil diese Fläche am schnellsten frei wird.“
+    static func timed(_ task: PlanTask) -> String {
+        let why = task.why.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let first = why.first else { return range(task) }
+        guard first.isLowercase else { return range(task) + " " + sentence(why) }
+        return range(task) + ", " + why + (".!?".contains(why.last ?? " ") ? "" : ".")
+    }
+
+    /// „weil es schnell geht“ wird zu „Weil es schnell geht.“
+    static func sentence(_ text: String) -> String {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let first = trimmed.first else { return "" }
+        let closed = ".!?".contains(trimmed.last ?? " ")
+        return first.uppercased() + trimmed.dropFirst() + (closed ? "" : ".")
+    }
+
+    static func limit(_ minutes: Int) -> String {
+        minutes == 60 ? T("limit.hour") : T("limit.minutes", minutes)
+    }
+}
+
+/// Wahl der längsten Zeit am Stück: 5, 15 oder 60 Minuten.
+struct LimitMenu<Face: View>: View {
+    @AppStorage(AppRecipe.limitKey) private var stored = 0
+    @ViewBuilder let face: (Int) -> Face
+
+    var body: some View {
+        let current = stored > 0 ? stored : AppRecipe.sessionMinutes
+        Menu {
+            Picker(T("limit.title"), selection: Binding(get: { current }, set: { stored = $0; Haptics.tick() })) {
+                ForEach(AppRecipe.limits, id: \.self) { Text(TimeText.limit($0)).tag($0) }
+            }
+        } label: { face(current) }
+        .accessibilityLabel(T("limit.title"))
+        .accessibilityValue(TimeText.limit(current))
+    }
+}

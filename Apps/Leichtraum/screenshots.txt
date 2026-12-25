@@ -1,16 +1,44 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
-1-fragebogen -shotStage 0
-1-fragebogen-auswahl -shotStage 0 -shotQuestion 2
-2-plan -shotStage 1 -seedDemo YES
-3-heute -shotStage 2 -seedDemo YES
-3-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
-4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
-4-raeume -shotStage 2 -seedDemo YES -startTab spaces
-4-stapel -shotStage 2 -seedDemo YES -startTab spaces -shotSpace open -shotPiles YES
-4-vorher-nachher -shotStage 2 -seedDemo YES -startTab spaces -shotSpace done
-5-block -shotStage 2 -seedDemo YES -shotTimer YES
-5-erfolge -shotStage 2 -seedDemo YES -startTab progress
-6-profil -shotStage 2 -seedDemo YES -startTab profile
-7-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+# Zuerst alles ohne Beispieldaten (leer), danach mit `-seedDemo YES` (jeder Start ersetzt die Beispieldaten).
+# 01 bis 12: dieselben Namen wie die Bilder des Meisterentwurfs.
+light
+01-einstieg -shotStage 0 -leichtraum.welcomed NO
+01b-frage-warum -shotStage 0 -leichtraum.welcomed YES
+01c-frage-zeit -shotStage 0 -leichtraum.welcomed YES -shotQuestion 1
+01d-ablauf -shotStage 1
+01e-einstieg-gross -shotStage 0 -leichtraum.welcomed NO -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+0-heute-leer -shotStage 2
+0-raeume-leer -shotStage 2 -startTab spaces
+0-losgelassen-leer -shotStage 2 -startTab progress
+0-ich-leer -shotStage 2 -startTab profile
+0-zustimmung -shotStage 2 -shotScan YES -shotConsent YES
+06-bezahlseite -shotStage 2 -showPaywall YES
+06b-bezahlseite-gross -shotStage 2 -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+02-heute -shotStage 2 -seedDemo YES
+03-block -shotStage 2 -seedDemo YES -shotTimer YES -shotRunning YES
+03b-block-vorher -shotStage 2 -seedDemo YES -shotTimer YES
+04-plan -shotStage 2 -seedDemo YES -shotScan YES
+05-raeume -shotStage 2 -seedDemo YES -startTab spaces
+05b-raum-offen -shotStage 2 -seedDemo YES -startTab spaces -shotSpace open
+05c-raum-fertig -shotStage 2 -seedDemo YES -startTab spaces -shotSpace done
+06c-bezahlseite-eigener-raum -shotStage 2 -seedDemo YES -showPaywall YES
+07-heute-gross -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+09-stapel -shotStage 2 -seedDemo YES -startTab spaces -shotItem YES
+10-nachher -shotStage 2 -seedDemo YES -shotScan YES -shotAfter YES
+11-losgelassen -shotStage 2 -seedDemo YES -startTab progress
+12-ich -shotStage 2 -seedDemo YES -startTab profile -leichtraum.reminder YES
+g3-block-gross -shotStage 2 -seedDemo YES -shotTimer YES -shotRunning YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g4-ergebnis-gross -shotStage 2 -seedDemo YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g5-raeume-gross -shotStage 2 -seedDemo YES -startTab spaces -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g9-stapel-gross -shotStage 2 -seedDemo YES -startTab spaces -shotItem YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g11-losgelassen-gross -shotStage 2 -seedDemo YES -startTab progress -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g12-ich-gross -shotStage 2 -seedDemo YES -startTab profile -leichtraum.reminder YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
-8-heute-dunkel -shotStage 2 -seedDemo YES -startTab home
+08-heute-dunkel -shotStage 2 -seedDemo YES
+d1-einstieg-dunkel -shotStage 0 -leichtraum.welcomed NO
+d3-block-dunkel -shotStage 2 -seedDemo YES -shotTimer YES -shotRunning YES
+d4-ergebnis-dunkel -shotStage 2 -seedDemo YES -shotScan YES
+d5-raeume-dunkel -shotStage 2 -seedDemo YES -startTab spaces
+d6-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
+d9-stapel-dunkel -shotStage 2 -seedDemo YES -startTab spaces -shotItem YES
+d12-ich-dunkel -shotStage 2 -seedDemo YES -startTab profile -leichtraum.reminder YES

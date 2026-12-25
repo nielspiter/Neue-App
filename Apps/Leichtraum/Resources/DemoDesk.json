@@ -1,0 +1,123 @@
+{
+ "is_space": true,
+ "photo_problem": "none",
+ "space": {
+  "name": "Schreibtisch",
+  "kind": "desk",
+  "summary": "Ein Schreibtisch mit Bücherstapeln, Papier und Umzugskartons darunter.",
+  "hidden_note": ""
+ },
+ "zones": [
+  {
+   "name": "Wandbrett",
+   "note": "",
+   "left": 0,
+   "top": 0,
+   "width": 100,
+   "height": 45
+  },
+  {
+   "name": "Tischplatte",
+   "note": "",
+   "left": 0,
+   "top": 45,
+   "width": 100,
+   "height": 18
+  },
+  {
+   "name": "Unter dem Tisch",
+   "note": "",
+   "left": 0,
+   "top": 63,
+   "width": 100,
+   "height": 37
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Umzugskartons leeren und falten",
+   "zone": "Unter dem Tisch",
+   "why": "weil der Boden am schnellsten frei wird",
+   "minutes_min": 5,
+   "minutes_max": 10,
+   "steps": [
+    "Kartons vorziehen",
+    "Flach falten"
+   ]
+  },
+  {
+   "title": "Bücher und Papier durchsehen",
+   "zone": "Tischplatte",
+   "why": "weil du dann wieder Platz zum Arbeiten hast",
+   "minutes_min": 10,
+   "minutes_max": 15,
+   "steps": [
+    "Alles auf einen Stapel",
+    "Stück für Stück ansehen"
+   ]
+  },
+  {
+   "title": "Das Wandbrett zur Hälfte leeren",
+   "zone": "Wandbrett",
+   "why": "weil es dir ständig im Blick steht",
+   "minutes_min": 5,
+   "minutes_max": 10,
+   "steps": [
+    "Lexika herunternehmen"
+   ]
+  }
+ ],
+ "items": [
+  {
+   "name": "Umzugskartons",
+   "zone": "Unter dem Tisch",
+   "sure": true,
+   "question": "Steht bald ein Umzug an?",
+   "suggestion": "trash",
+   "reason": "sie sind leer",
+   "worth_a_look": false
+  },
+  {
+   "name": "Alte Zeitschriften",
+   "zone": "Tischplatte",
+   "sure": true,
+   "question": "Liest du sie noch einmal?",
+   "suggestion": "trash",
+   "reason": "sie sind älter als ein Jahr",
+   "worth_a_look": false
+  },
+  {
+   "name": "Kaffeebecher",
+   "zone": "Tischplatte",
+   "sure": true,
+   "question": "Wie viele brauchst du am Tisch?",
+   "suggestion": "donate",
+   "reason": "es stehen drei auf dem Tisch",
+   "worth_a_look": false
+  },
+  {
+   "name": "Bücherstapel",
+   "zone": "Tischplatte",
+   "sure": true,
+   "question": "Welche liest du noch einmal?",
+   "suggestion": "donate",
+   "reason": "sie liegen schon länger",
+   "worth_a_look": false
+  },
+  {
+   "name": "Lexika",
+   "zone": "Wandbrett",
+   "sure": true,
+   "question": "Wann hast du zuletzt nachgeschlagen?",
+   "suggestion": "sell",
+   "reason": "sie sind gut erhalten",
+   "worth_a_look": false
+  }
+ ],
+ "changes": [
+  "Unter dem Tisch steht nur noch eine Kiste.",
+  "Die Tischplatte ist frei."
+ ],
+ "storage_tip": "",
+ "encouragement": ""
+}

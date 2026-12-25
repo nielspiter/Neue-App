@@ -13,20 +13,21 @@ aber keine Zeit für ein ganzes Ausmist-Wochenende haben.
 | Bundle-ID | `com.nielspiter.leichtraum` |
 | Proxy-ID | `declutter` (`proxy/src/recipes/declutter.ts`) |
 | Abos | `leichtraum.premium.yearly` (26,99 €, 10 % unter Clean AI mit 29,99 € im Jahr, der stärksten Foto-Ausmist-App; 7 Tage gratis), `leichtraum.premium.monthly` (5,99 €, unter „Zimmer aufräumen“ mit 6,99 €). Kein Wochenabo, kein Einmalkauf (Entscheidung Niels, 2026-11-28). Quelle: `docs/branche/funktionen/Leichtraum.md`, Stand 2026-11-28, prüfen bis 2027-05-28. |
-| Gratis | 3 Raum-Analysen; Nachher-Fotos zählen nicht mit |
-| Aufbau | Menü als schwebende Pille, Fragebogen mit Abschnitten, Zeilen, mittig; Fragen → Plan → App; Bezahlseite „Spotlight“; Analyse als Liste zum Abhaken; kein Kamerarahmen; Fahrplan als Stufen; gefüllte Karten, eckige einfarbige Knöpfe, schlichter Hintergrund, runde fette Schrift |
-| Farben | Malve `#9A4F7A`, Pfirsich `#E9A178` |
+| Gratis | 3 Raum-Analysen; Nachher-Fotos zählen nicht mit und gehen auch, wenn die drei verbraucht sind |
+| Aufbau | Feste Leiste mit eigenen Zeichen; eigene erste Seite, zwei Fragen, Ablauf, App; eigene Bezahlseite (`LeichtPaywall`); Analyse und Zustimmung ruhig mit Haarlinien; kein Kamerarahmen. Gestaltung: `LEITBILD.md` |
+| Farben | Weiß und Tinte `#14151A`, Zitronengelb `#F6EE2B` nur für den Hauptknopf |
 
 ## Eigener Nutzen
-- Raum in 2 bis 5 Zonen mit Namen aus dem Foto; immer ist genau eine Zone „Jetzt dran“.
+- Raum in 2 bis 5 Zonen mit Namen aus dem Foto; geschaffte Zonen verschwinden aus dem Foto, bis nichts mehr übrig ist.
+  Die Lage der Zonen (`left`, `top`, `width`, `height` in Prozent) liefert der Vermittler ab Fassung 2; ohne sie bleibt das ganze Foto stehen.
 - Kleine Aufgaben mit Zeitspanne und Grund („weil diese Fläche am schnellsten frei wird“), die erste ist die leichteste.
   Aufgaben lassen sich streichen und selbst hinzufügen, Zonen umbenennen.
-- Je sichtbarem Ding eine Hilfsfrage und ein Vorschlag; der Mensch entscheidet über vier Stapel mit Zähler.
-  „Das bleibt“ merkt sich die App für die nächsten Fotos. Kein Geldbetrag, höchstens „könnte sich lohnen, genauer ansehen“.
+- Je sichtbarem Ding eine Hilfsfrage und ein Vorschlag; der Mensch entscheidet, ein Ding je Seite, vier Stapel, zurücknehmbar.
+  „Das bleibt“ merkt sich die App für die nächsten Fotos. Kein Geldbetrag, höchstens „könnte etwas wert sein“.
 - Ehrlich: „nicht sicher erkannt“ je Ding, Hinweis, wenn geschlossene Schränke nicht zu sehen sind; schlechte Fotos werden mit Tipp abgelehnt und zählen nicht.
-- Blöcke mit Uhr, Schritten zum Abhaken und Erinnerung; Serie mit erlaubtem Pausentag, nie beschämend.
+- Blöcke mit Uhr, Schritten zum Abhaken und Erinnerung; ist die Zeit um, fragt die App, ob die Aufgabe geschafft ist; Serie mit erlaubtem Pausentag, nie beschämend.
 - Vorher/Nachher mit Schieberegler und den Veränderungen in Worten; Abschluss-Bildschirm je fertigem Raum.
-- Liste der Stapel zum Teilen (z. B. für die Spenden-Abgabe), immer frei.
+- Liste der Stapel je Raum und Liste aller losgelassenen Dinge zum Teilen, immer frei.
 
 ## Abgrenzung
 - Zu Wiederwert und Verkaufsklar: dort steht der Verkauf im Mittelpunkt (Preis, Marktplätze, Inserat). Hier geht es
@@ -34,18 +35,22 @@ aber keine Zeit für ein ganzes Ausmist-Wochenende haben.
 
 ## Besonderheiten
 - Kein Mindestalter. Die KI beschreibt und bewertet keine Personen und gibt dem Raum keine Note.
-- Fragebogen: Begrüßung, Warum, Zeit am Tag (5, 15 oder 30 Minuten). Mehr nicht.
+- Fragebogen: Begrüßung, Warum, Zeit pro Block (5, 15 oder 60 Minuten). Mehr nicht.
 - Vor dem ersten Foto die Zustimmungs-Seite des Kerns, mit eigenem Satz „bitte keine Personen oder Unterlagen“.
-- Ansichten: Heute (nächster Block, Wochen-Leiste), Räume (Blöcke und Kisten je Raum), Erfolge (Losgelassen,
-  Ausmist-Reise, Vorher/Nachher-Galerie, Abzeichen), Profil.
+- Ansichten: Heute (Foto ohne Geschafftes, nächste Aufgabe), Räume (Fotos, „Noch offen“), Losgelassen (Dinge beim Namen, Verlauf,
+  Schritte und Abzeichen), Ich (Warum, Erinnerung, Zeit, Premium, Zustimmung, Datenschutz, Löschen).
+
+## Fotos vor dem Store
+Alle Beispielbilder sind gerechnet und als „Beispiel“ beschriftet (`BILDNACHWEISE.md`). Für die Store-Seite werden echte Aufnahmen gebraucht:
+- ein voller Kleiderschrank, gerade von vorn, Türen offen, und derselbe Schrank danach von derselben Stelle,
+- ein voller Schreibtisch und derselbe danach.
 
 ## Offene Punkte
+- Vermittler `declutter` Fassung 2 veröffentlichen und die Lage der Zonen an 20 echten Fotos prüfen.
 - Name, Anschrift und Support-E-Mail in `docs/leichtraum/privacy.html` und `support.html` (Niels).
 - Markenprüfung des Namens (Niels).
 
 ## Wünsche an den Kern
-- Analyse, die keine Gratis-Analyse verbraucht, auch wenn alle aufgebraucht sind (für Nachher-Fotos). Heute zählt
-  das Nachher-Foto zwar nicht, wird aber ohne Abo gesperrt, sobald die Gratis-Analysen aufgebraucht sind.
 - Kamerarahmen „wie beim letzten Foto“ (halbdurchsichtiges Vorher-Foto als Hilfe für dieselbe Perspektive).
 
 ## Datenblatt (was das iPhone verlässt)
@@ -57,7 +62,7 @@ Gespeichert wird nur auf dem iPhone. Zur Auswertung werden, erst nach der Zustim
 | --- | --- | --- |
 | Foto | jede Auswertung | verkleinertes JPEG, ohne Ortsangaben |
 | Beschreibung | nur wenn eingetippt | freier Text zum Raum |
-| `session_minutes` | jede Auswertung | gewählte Blocklänge (5, 15 oder 30) |
+| `session_minutes` | jede Auswertung | gewählte Blocklänge (5, 15 oder 60) |
 | `goal` | wenn im Fragebogen gewählt | Ziel (space, calm, moving, time, guests) |
 | `always_keep` | wenn vorhanden | Namen von Dingen, die der Mensch gegen den Vorschlag behalten hat (höchstens 30) |
 | `phase`, `space_name`, `before_summary` | nur beim Nachher-Foto | „after“, Raumname, kurze Beschreibung vom Vorher-Foto |

@@ -6,23 +6,35 @@ import PhotoCore
 struct LeichtraumApp: App {
     @State private var core: CoreServices
     @State private var badges = BadgeStore(badges: AppRecipe.badges)
+    @AppStorage(WelcomePage.key) private var welcomed = false
+    /// Stufe des Kerns: 0 = Fragen noch nicht beantwortet.
+    @AppStorage("core.stage") private var stage = 0
 
     init() {
-        let demo = Bundle.main.url(forResource: "DemoPlan", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
-        _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: demo))
+        _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: Demo.json("DemoPlan")))
     }
 
     var body: some Scene {
         WindowGroup {
-            CoreRoot(
-                questions: AppRecipe.questions,
-                finishTitle: T("q.finish"),
-                onAnswers: { _ in },
-                plan: { answers, next in
-                    PlanIntroView(answers: answers, onContinue: next)
-                },
-                main: { RootView() }
-            )
+            Group {
+                if stage == 0 && !welcomed {
+                    WelcomePage { withAnimation(.easeInOut) { welcomed = true } }
+                } else {
+                    CoreRoot(
+                        questions: AppRecipe.questions,
+                        finishTitle: T("q.finish"),
+                        // Eine neue Antwort auf die Zeit-Frage gilt sofort, auch wenn vorher ein eigenes Limit gewählt war.
+                        onAnswers: { _ in UserDefaults.standard.set(0, forKey: AppRecipe.limitKey) },
+                        plan: { answers, next in
+                            PlanIntroView(answers: answers, onContinue: next)
+                        },
+                        main: { RootView() }
+                    )
+                }
+            }
+            // Beginnt der Fragebogen später neu, kommt auch die erste Seite wieder.
+            .onChange(of: stage) { _, new in if new != 0 { welcomed = false } }
+            .environment(\.paywallPage, { close in AnyView(LeichtPaywall(onClose: close)) })
             .environment(core)
             .environment(badges)
             .environment(\.theme, AppRecipe.theme)

@@ -1,9 +1,7 @@
-import SwiftUI
-import PhotoCore
+import Foundation
 
-/// Text zum Teilen: die vier Kisten eines Raums.
+/// Text zum Teilen: die vier Stapel eines Raums oder alles, was schon weg ist.
 enum ExportText {
-    @MainActor
     static func boxes(for space: Space) -> String {
         var lines = ["Leichtraum · \(space.name)", ""]
         for decision in Decision.allCases {
@@ -17,6 +15,17 @@ enum ExportText {
         if !open.isEmpty {
             lines.append(T("export.open", open.count))
             for item in open { lines.append("☐ \(item.name)") }
+        }
+        return lines.joined(separator: "\n")
+    }
+
+    static func gone(in spaces: [Space]) -> String {
+        var lines = ["Leichtraum · \(T("gone.title"))"]
+        for space in spaces {
+            let items = space.items.filter(\.isGone)
+            guard !items.isEmpty else { continue }
+            lines += ["", space.name]
+            for item in items { lines.append("\(item.name): \(item.decision?.gone ?? "")") }
         }
         return lines.joined(separator: "\n")
     }

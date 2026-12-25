@@ -1,0 +1,195 @@
+{
+ "is_space": true,
+ "photo_problem": "none",
+ "space": {
+  "name": "Wardrobe",
+  "kind": "wardrobe",
+  "summary": "A well-filled wardrobe: stacked sweaters on top, a full rail in the middle, bags, shoes and boxes at the bottom.",
+  "hidden_note": "I can't see behind the closed door. A photo with the door open completes the plan."
+ },
+ "zones": [
+  {
+   "name": "Wardrobe floor",
+   "note": "Bags, two pairs of shoes and empty boxes on top of each other.",
+   "left": 0,
+   "top": 75.7,
+   "width": 100,
+   "height": 24.3
+  },
+  {
+   "name": "Top shelf",
+   "note": "Sweaters and T-shirts in tall stacks, hard to reach.",
+   "left": 0,
+   "top": 0,
+   "width": 100,
+   "height": 17.8
+  },
+  {
+   "name": "Hanging rail",
+   "note": "Densely packed, jackets between shirts.",
+   "left": 0,
+   "top": 17.8,
+   "width": 100,
+   "height": 57.9
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Take out the empty boxes",
+   "zone": "Wardrobe floor",
+   "why": "because this surface is free fastest",
+   "minutes_min": 5,
+   "minutes_max": 10,
+   "steps": [
+    "Take the boxes out.",
+    "Fold them flat.",
+    "Put them with the waste paper."
+   ]
+  },
+  {
+   "title": "Sort bags and shoes into four piles",
+   "zone": "Wardrobe floor",
+   "why": "because then you see what should really go back",
+   "minutes_min": 10,
+   "minutes_max": 15,
+   "steps": [
+    "Put everything from the floor on the bed.",
+    "Place each item on one of the four piles.",
+    "Put back only the keep pile."
+   ]
+  },
+  {
+   "title": "Go through the T-shirt stack on the top shelf",
+   "zone": "Top shelf",
+   "why": "because folded upright, everything is visible",
+   "minutes_min": 10,
+   "minutes_max": 15,
+   "steps": [
+    "Take the stack out.",
+    "Look at each shirt: wear, donate or textile bin?",
+    "Put the rest back upright."
+   ]
+  },
+  {
+   "title": "Turn all hangers around",
+   "zone": "Hanging rail",
+   "why": "this soon shows you what you never wear",
+   "minutes_min": 5,
+   "minutes_max": 10,
+   "steps": [
+    "Turn the first hanger on the left",
+    "Turn all the others, hook towards you",
+    "Hang shirts with tags at the front"
+   ]
+  }
+ ],
+ "items": [
+  {
+   "name": "Empty shoe boxes",
+   "zone": "Wardrobe floor",
+   "sure": true,
+   "question": "Do you still need the boxes for storage?",
+   "suggestion": "trash",
+   "reason": "they take up half the floor",
+   "worth_a_look": false,
+   "left": 3,
+   "top": 76,
+   "width": 22,
+   "height": 20
+  },
+  {
+   "name": "Leather bag",
+   "zone": "Wardrobe floor",
+   "sure": true,
+   "question": "When did you last carry it?",
+   "suggestion": "sell",
+   "reason": "it looks hardly used",
+   "worth_a_look": true,
+   "left": 25,
+   "top": 76,
+   "width": 23,
+   "height": 18
+  },
+  {
+   "name": "Two pairs of sneakers",
+   "zone": "Wardrobe floor",
+   "sure": true,
+   "question": "Do you wear both pairs?",
+   "suggestion": "donate",
+   "reason": "still wearable, and there is more than one pair",
+   "worth_a_look": false,
+   "left": 19,
+   "top": 89,
+   "width": 43,
+   "height": 8.5
+  },
+  {
+   "name": "Box of letters",
+   "zone": "Wardrobe floor",
+   "sure": true,
+   "question": "Would you like a memory box of its own for these?",
+   "suggestion": "keep",
+   "reason": "you decide about keepsakes in your own time",
+   "worth_a_look": false,
+   "left": 49,
+   "top": 81,
+   "width": 19,
+   "height": 13
+  },
+  {
+   "name": "About 15 T-shirts",
+   "zone": "Top shelf",
+   "sure": true,
+   "question": "Which of them did you wear this year?",
+   "suggestion": "donate",
+   "reason": "the stack is taller than the shelf",
+   "worth_a_look": false,
+   "left": 19,
+   "top": 2,
+   "width": 19,
+   "height": 16
+  },
+  {
+   "name": "Grey wool sweater",
+   "zone": "Top shelf",
+   "sure": true,
+   "question": "Do you wear it in winter?",
+   "suggestion": "keep",
+   "reason": "looks cared for and often used",
+   "worth_a_look": false,
+   "left": 38,
+   "top": 4,
+   "width": 16,
+   "height": 5
+  },
+  {
+   "name": "Winter jacket",
+   "zone": "Hanging rail",
+   "sure": true,
+   "question": "Does it still fit your everyday life?",
+   "suggestion": "sell",
+   "reason": "looks very well kept",
+   "worth_a_look": true,
+   "left": 2.8,
+   "top": 26,
+   "width": 10.6,
+   "height": 47.5
+  },
+  {
+   "name": "Shirts with tags",
+   "zone": "Hanging rail",
+   "sure": false,
+   "question": "Would you still buy them today?",
+   "suggestion": "donate",
+   "reason": "unworn, but hanging for a while",
+   "worth_a_look": false,
+   "left": 57,
+   "top": 26,
+   "width": 6,
+   "height": 36
+  }
+ ],
+ "changes": [],
+ "storage_tip": "Two flat boxes on the wardrobe floor, one for shoes, one for bags, keep the floor clear.",
+ "encouragement": "A clear wardrobe floor is plenty for today."
+}

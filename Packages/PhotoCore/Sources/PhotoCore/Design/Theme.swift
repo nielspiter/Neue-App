@@ -62,6 +62,8 @@ public struct Theme: Sendable {
     public var page: Color?
     /// Akzentfarbe für Schrift, wenn `accent` auf hellem Grund zu blass zum Lesen ist. `nil` = `accent`.
     public var accentInk: Color?
+    /// Akzentfarbe für Schrift, Zeichen und schmale Balken: `accentInk`, sonst `accent` (wie bisher).
+    public var readableAccent: Color { accentInk ?? accent }
     /// Hauptknopf im Fragebogen: Text links, Pfeil rechts (statt mittig).
     public var buttonArrow = false
 
@@ -451,7 +453,20 @@ private struct PaywallHeroKey: EnvironmentKey {
     nonisolated(unsafe) static let defaultValue: AnyView? = nil
 }
 
+/// Baut die eigene Bezahlseite einer App; `onClose` schließt sie.
+public typealias PaywallPageBuilder = (_ onClose: @escaping () -> Void) -> AnyView
+
+private struct PaywallPageKey: EnvironmentKey {
+    nonisolated(unsafe) static let defaultValue: PaywallPageBuilder? = nil
+}
+
 public extension EnvironmentValues {
+    /// Ganze Bezahlseite der App statt der des Kerns (überall, wo der Kern sie öffnet). `nil` (Standard) = `PaywallView`.
+    var paywallPage: PaywallPageBuilder? {
+        get { self[PaywallPageKey.self] }
+        set { self[PaywallPageKey.self] = newValue }
+    }
+
     /// Eigenes Bild der App oben auf der ruhigen Bezahlseite statt des kleinen Symbols.
     var paywallHero: AnyView? {
         get { self[PaywallHeroKey.self] }
