@@ -6,7 +6,7 @@
 > Abstand zu Wiederwert, Fundwert, Habgut, Datenblatt) und `STORE.md`.
 > Aussehen: Die Karte liegt frei auf Weiß und ist das einzig Bunte. Bildgröße, Reihenfolge und Zahl folgen demselben Betrag; was noch
 > nicht bestimmt ist, liegt verdeckt. Je Seite eine Hauptsache: Start die Summe, Ergebnis und Kartenseite die Karte mit Preis und Spanne nebeneinander, Wert die
-> Summe und die Karten, die sie bewegten (blauer Rand = dazugekommen, in Wertgröße), Nahansicht die auffällige Stelle. Systemschrift, Schwarz für Knöpfe und Auswahl, ein Blau `#4F5BFF` nur für Gemessenes. Petrol, Gold, runde Schrift und Menü-Pille weiter unten gelten nicht mehr.
+> Summe mit der Veränderung und den Karten, die sie brachten, Nahansicht die auffällige Stelle. Systemschrift, Schwarz für Knöpfe und Auswahl, ein Blau `#4F5BFF` nur für Gemessenes. Petrol, Gold, runde Schrift und Menü-Pille weiter unten gelten nicht mehr.
 
 Stand 14.12.2026 · Verfahren: `docs/LEITBILD_VERFAHREN.md` (Zweig `claude/project-thread-cznay1`) · Alles in eigenen Worten.
 Keine fremde App installiert. Nichts aus dem Leitbild (Bilder, Logos, Texte, Name) wird übernommen.

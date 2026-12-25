@@ -574,9 +574,9 @@
 "result.rank" = "N. %d per valore";
 "price.range.title" = "Ultimi 30 giorni";
 "cond.byPhoto" = "Stimato dalla foto";
-"cond.byPhoto.price" = "Stimato dalla foto, non cambia questo prezzo";
+"cond.byPhoto.scores" = "Voti dalla foto, fino a 10";
 "cond.byYou" = "Scelto da te";
-"cond.byYou.price" = "Scelto da te, non cambia questo prezzo";
+"cond.byYou.scores" = "Scelto da te, voti dalla foto fino a 10";
 "kind.cards" = "Carte";
 "shell.photo" = "Foto";
 "scan.freeLeft" = "Ancora %d";
@@ -586,6 +586,7 @@
 "paywall.noTrial" = "senza giorni gratis";
 "paywall.remind" = "Se vuoi, promemoria il giorno %d.";
 "paywall.renews" = "Si rinnova in automatico, disdici quando vuoi.";
+"price.market.noCondition" = "Prezzo di mercato, stato non incluso";
 "cond.look" = "Guarda angoli e bordi";
 "history.pieces" = "per %1$d pezzi su %2$d";
 "value.paid.more" = "Valgono più di quanto pagato";

@@ -574,9 +574,9 @@
 "result.rank" = "No. %d by value";
 "price.range.title" = "Last 30 days";
 "cond.byPhoto" = "Estimated from the photo";
-"cond.byPhoto.price" = "Estimated from the photo, doesn’t change this price";
+"cond.byPhoto.scores" = "Graded from the photo, up to 10";
 "cond.byYou" = "Set by you";
-"cond.byYou.price" = "Set by you, doesn’t change this price";
+"cond.byYou.scores" = "Set by you, photo grades up to 10";
 "kind.cards" = "Cards";
 "shell.photo" = "Photo";
 "scan.freeLeft" = "%d left";
@@ -586,6 +586,7 @@
 "paywall.noTrial" = "no free days";
 "paywall.remind" = "Optional reminder on day %d.";
 "paywall.renews" = "Renews automatically, cancel anytime.";
+"price.market.noCondition" = "Market price, condition not included";
 "cond.look" = "Look at corners and edges";
 "history.pieces" = "for %1$d of %2$d pieces";
 "value.paid.more" = "Worth more than you paid";

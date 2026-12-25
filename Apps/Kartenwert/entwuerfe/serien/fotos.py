@@ -39,19 +39,23 @@ n=np.where(m,n*(1-sh[...,None]),n);sichern(n*(1-a)+w0*a,'welcome')
 # Kamera: Bild 393 breit gezeigt; Rahmenmitte liegt 17 ueber der Bildmitte, Karte 330 hoch
 w,h=1179,1896;k=990/1320;an=np.radians(1.3);c,s=np.cos(an)*k,np.sin(an)*k;M=lambda x,y:(589.5+c*(x-472.5)-s*(y-660),897+s*(x-472.5)+c*(y-660))
 sichern(legen(tisch(w,h,k,.5),V,[M(0,0),M(945,0),M(945,1320),M(0,1320)],.32,k=k),'demo-scan')
-# Kleine helle Stelle an der Ecke unten links
-W,H=P.size;u=W/945;wear=Image.new('L',P.size,0);dr=ImageDraw.Draw(wear);cx,cy,R=47*u,H-47*u,47*u
-for i in range(520):
-    t=np.clip(rs.normal(0,.15),-.42,.42);z=abs(rs.normal(0,2.8))*u*max(1-abs(t)*2.1,.12);b=np.pi*.79+t;x,y=cx+np.cos(b)*(R-z),cy+np.sin(b)*(R-z)
-    r=rs.uniform(.22,.7)*u;dr.ellipse((x-r*1.5,y-r,x+r*1.5,y+r),fill=int(rs.uniform(150,235)))
-wear=wear.filter(ImageFilter.GaussianBlur(1.2))
+# Abgestossene Ecke unten links, nur auf der Nahaufnahme: Am Rand liegt der helle Kartonkern frei, ungleich breit, dahinter einzelne Fasern
+W,H=P.size;u=W/945;n0=int(130*u);yy,xx=np.mgrid[0:n0,0:n0].astype('f4');yy+=H-n0
+dx,dy=xx-47*u,yy-(H-47*u);tief=(47*u-np.where((dx<0)&(dy>0),np.hypot(dx,dy),np.maximum(-dx,dy)))/u
+bogen=np.where((dx<0)&(dy>0),np.arctan2(dy,-dx),np.where(dx>=0,np.pi/2+dx/u/47,dy/u/47))
+def reihe(x,s,saat): r=np.random.RandomState(saat);k=r.rand(400);return np.interp(x*47/s+180,np.arange(400),k)
+huelle=np.clip(1-((bogen-.80)/.60)**2,0,1)**.8
+breit=huelle*(.9+4.4*reihe(bogen,5.5,3)*reihe(bogen,17,8)+1.9*reihe(bogen,1.6,4))
+korn=noise(n0,n0,3*u)*1.6+noise(n0,n0,1.2*u)*1.4;kern=np.clip((breit+korn*huelle-tief)/.9,0,1)
+faser=np.clip((noise(n0,n0,1.7*u)+.5)-(.80+tief*.022)-(1-huelle)*.5,0,1)*3.2
+feld=np.clip(kern*(.80+.20*noise(n0,n0,2.4*u)*2)+np.clip(faser,0,.55),0,.95)
+wear=Image.new('L',P.size,0);wear.paste(Image.fromarray((feld*255).astype('u1')),(0,H-n0));wear=wear.filter(ImageFilter.GaussianBlur(1.1))
 for i in range(4):
     w,h=(1059,900) if i==2 else (741,630);k=w/275.6;ox=-37.8 if i%2==0 else 945+37.8-275.6;oy=-32.8 if i<2 else 1320+32.8-234.2
     f=lambda x,y:((x-ox)*k,(y-oy)*k);sichern(legen(tisch(w,h,k,.1),P,[f(0,0),f(945,0),f(945,1320),f(0,1320)],.12,wear if i==2 else None,k=k),f'corner-{i}',92)
-# Karten: dieselbe Stelle auch im Kartenbild
+# Karten ohne die Stelle: klein und auf Weiss saehe sie wie ein Fehler beim Ausschneiden aus
 for n in (1,2,7):
     im=hoch(n)
-    if n==1: im=im.copy();im.paste((226,223,220),(0,0),wear)
     im.resize((945,1320),Image.LANCZOS).save(f'{ZIEL}/sample-{n}.jpg',quality=93)
 def look(i):
     im=Image.open(f'{ZIEL}/corner-{i}.jpg').convert('L');w,h=im.size;ww,hh=w*.3,h*.3;x=0 if i%2==0 else w-ww;y=0 if i<2 else h-hh

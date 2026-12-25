@@ -110,8 +110,9 @@ enum EditionQuestion: Hashable {
     }
 }
 
-/// Ausgabe klären: konkrete Fragen mit Ja, Nein, Weiß nicht, oder eine Liste mit den aufgedruckten Nummern, darüber die
-/// passende Stelle des eigenen Fotos. Erst der Knopf „Diese Ausgabe nehmen“ übernimmt etwas; solange gibt es keinen Preis.
+/// Ausgabe klären: konkrete Fragen mit Ja, Nein, Weiß nicht, oder die Ausgaben als Karten nebeneinander, unten auf jeder das Merkmal,
+/// das sie unterscheidet, darüber die passende Stelle des eigenen Fotos (Münzen und sehr große Schrift: als Zeilen).
+/// Erst der Knopf „Diese Ausgabe nehmen“ übernimmt etwas; solange gibt es keinen Preis.
 struct EditionPage: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let options: [EditionOption]
@@ -175,10 +176,16 @@ struct EditionPage: View {
                 rowLabel(decided, isOn: true).accessibilityElement(children: .combine)
             } else {
                 heading(pickTitle)
-                VStack(spacing: 12) {
-                    ForEach(options.filter { remaining.contains($0.id) }) { row($0) }
+                let shown = options.filter { remaining.contains($0.id) }
+                if isCoin || typeSize.isAccessibilitySize {
+                    VStack(spacing: 12) {
+                        ForEach(shown) { row($0) }
+                    }
+                    .padding(.vertical, 2)
+                } else {
+                    EditionCards(options: shown, photo: photo, selected: $selected)
+                        .padding(.vertical, 6)
                 }
-                .padding(.vertical, 2)
             }
             Button(T("choose.none"), action: onFix).buttonStyle(.kwCenteredLink)
         }
@@ -290,6 +297,94 @@ struct EditionPage: View {
         .overlay { shape.strokeBorder(KWStyle.line, lineWidth: KWStyle.hairline).opacity(isOn ? 0 : 1) }
         .kwPicked(isOn, radius: 18)
         .contentShape(Rectangle())
+    }
+}
+
+/// Die möglichen Ausgaben als Karten nebeneinander. Es gibt nur das eigene Foto; darum trägt jede Karte unten ein weißes Feld mit dem
+/// Merkmal ihrer Ausgabe, statt vorzugeben, sie sei so fotografiert.
+struct EditionCards: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    let options: [EditionOption]
+    let photo: UIImage?
+    @Binding var selected: Int?
+
+    var body: some View {
+        let perRow = Self.perRow(options.count)
+        let marks = Self.marks(options.map { (imprint: $0.imprint, hint: $0.hint, detail: $0.detail) })
+        VStack(spacing: 16) {
+            ForEach(Array(stride(from: 0, to: options.count, by: perRow)), id: \.self) { start in
+                HStack(alignment: .top, spacing: 14) {
+                    ForEach(start..<min(start + perRow, options.count), id: \.self) { index in
+                        card(options[index], mark: marks[index], width: options.count > 2 ? 92 : 146)
+                    }
+                }
+            }
+        }
+    }
+
+    /// Zwei oder drei in einer Reihe, vier als zwei Paare.
+    static func perRow(_ count: Int) -> Int { count == 3 ? 3 : 2 }
+
+    /// Was die Ausgaben unterscheidet: die aufgedruckte Nummer, sonst die Ausführung, sonst das Set.
+    static func marks(_ options: [(imprint: String, hint: String, detail: String)]) -> [String] {
+        if Set(options.map(\.imprint)).count > 1 { return options.map(\.imprint) }
+        if Set(options.map(\.hint)).count > 1 { return options.map(\.hint) }
+        return options.map(\.detail)
+    }
+
+    private func card(_ option: EditionOption, mark: String, width: CGFloat) -> some View {
+        let isOn = option.id == selected
+        let words = Self.caption(option, mark: mark, showsTitle: Set(options.map(\.title)).count > 1)
+        let spoken = [mark, option.title, words].filter { !$0.isEmpty }.joined(separator: ", ")
+        return Button {
+            Haptics.tick()
+            selected = option.id
+        } label: {
+            VStack(spacing: 14) {
+                picture(option, mark: mark, width: width)
+                    .padding(6)
+                    .kwPicked(isOn, radius: width * 0.05 + 6)
+                    .padding(-6)
+                Text(words)
+                    .font(KWStyle.body(15, weight: isOn ? .semibold : .regular, relativeTo: .subheadline))
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .foregroundStyle(KWStyle.fg)
+            .frame(maxWidth: .infinity)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(spoken)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+
+    /// Set und Ausführung; der Name nur, wenn die Ausgaben verschieden heißen. Was schon auf der Karte steht, folgt nicht noch einmal.
+    static func caption(_ option: EditionOption, mark: String, showsTitle: Bool) -> String {
+        [showsTitle ? option.title : "", option.detail, option.hint].filter { !$0.isEmpty && $0 != mark }.joined(separator: ", ")
+    }
+
+    private func picture(_ option: EditionOption, mark: String, width: CGFloat) -> some View {
+        let shape = RoundedRectangle(cornerRadius: width * 0.05, style: .continuous)
+        let isShiny = CardFinish.of(option.hint) != .normal
+        return CardFace(image: photo, name: option.title, width: width)
+            .overlay { if isShiny, !reduceMotion { HoloShine() } }
+            .overlay(alignment: .bottom) {
+                if !mark.isEmpty {
+                    // Auf Weiß wie Papier, auch im dunklen Aussehen.
+                    Text(mark)
+                        .font(.system(size: width * 0.18, weight: .semibold)).monospacedDigit()
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.4)
+                        .foregroundStyle(.black)
+                        .padding(.horizontal, 6)
+                        .frame(width: width, height: width * 0.3)
+                        .background(.white)
+                }
+            }
+            .clipShape(shape)
+            .overlay { shape.strokeBorder(KWStyle.line, lineWidth: KWStyle.hairline) }
+            .background { shape.fill(KWStyle.bg).kwShade(0.5) }
     }
 }
 

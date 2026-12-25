@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Wert: oben die Summe und was seit dem Anfang der Linie dazukam, darunter die Karten, die das ausmachen, mit blauem Rand für den Zuwachs; dann drei Wege zu bezahlt,
+/// Wert: oben die Summe und was seit dem Anfang der Linie dazukam, darunter die Karten, die das ausmachen; dann drei Wege zu bezahlt,
 /// Verkaufen und Abzeichen. Welches Stück wie viel ausmacht, zeigt der Start. Gerechnet wird nur mit belegten Preisen.
 struct ValueView: View {
     @Environment(BadgeStore.self) private var badges
@@ -162,7 +162,7 @@ private struct ValueRow: View {
         }
         .foregroundStyle(KWStyle.fg)
         .padding(.vertical, isLarge ? 14 : 8)
-        .frame(maxWidth: .infinity, minHeight: 71, alignment: .leading)
+        .frame(maxWidth: .infinity, minHeight: 68, alignment: .leading)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
@@ -233,8 +233,6 @@ struct ValueHeadline: View {
     var rise = ""
     /// „für 6 von 8 Stück“
     var scope = ""
-    /// Ein blaues Feld davor erklärt den blauen Rand an den Karten darunter.
-    var showsKey = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -264,12 +262,7 @@ struct ValueHeadline: View {
     }
 
     private var change: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 7) {
-            if showsKey {
-                RoundedRectangle(cornerRadius: 3, style: .continuous).fill(KWStyle.ac).frame(width: 13, height: 13).accessibilityHidden(true)
-            }
-            Text(rise).font(KWStyle.body(17, weight: .semibold, relativeTo: .headline, fitting: rise, width: KWStyle.narrowest - 20))
-        }
+        Text(rise).font(KWStyle.body(17, weight: .semibold, relativeTo: .headline, fitting: rise))
     }
 
     private func quiet(_ text: String) -> some View {

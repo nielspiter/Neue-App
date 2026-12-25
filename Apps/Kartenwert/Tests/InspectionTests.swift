@@ -204,13 +204,28 @@ final class InspectionTests: XCTestCase {
         XCTAssertEqual(ValueHistoryChart.moversTitle([10, -4]), "history.moved")
     }
 
-    /// Der blaue Rand ist genau das, was dazukam: Bildfläche von damals zu Fläche von heute wie Betrag von damals zu heute.
-    func testGrowthRimShowsTheChange() {
-        XCTAssertEqual(pow(GrowthCard.share(now: 96, before: 86), 2), 86.0 / 96, accuracy: 0.001)
-        XCTAssertEqual(GrowthCard.share(now: 86, before: 96), GrowthCard.share(now: 96, before: 86), accuracy: 0.001)
-        XCTAssertEqual(GrowthCard.share(now: 5, before: 5), 1)
-        XCTAssertEqual(GrowthCard.share(now: 100, before: 0), 0.4, "Die Karte bleibt erkennbar")
-        XCTAssertEqual(GrowthCard.share(now: 0, before: 0), 1)
+    /// Die Beträge an Anfang und Ende der Linie stehen auf der Seite, auf der die Linie nicht verläuft.
+    func testAmountsKeepClearOfTheLine() {
+        func below(_ heights: [CGFloat]) -> [Bool] {
+            let found = HistoryLine.labelsBelow(heights.enumerated().map { CGPoint(x: CGFloat($0.offset), y: $0.element) })
+            return [found.first, found.last]
+        }
+        // Kleineres y liegt höher.
+        XCTAssertEqual(below([90, 80, 50]), [true, false], "Steigend: Anfang darunter, Ende darüber")
+        XCTAssertEqual(below([50, 80, 90]), [false, true], "Fallend: umgekehrt")
+        XCTAssertEqual(below([50]), [false, false])
+        XCTAssertEqual(below([]), [false, false])
+    }
+
+    /// Auf den Karten der Auswahl steht, was die Ausgaben wirklich unterscheidet.
+    func testEditionCardsShowTheDifference() {
+        XCTAssertEqual(EditionCards.marks([(imprint: "12", hint: "", detail: "A"), (imprint: "72", hint: "Holo", detail: "A")]), ["12", "72"])
+        XCTAssertEqual(EditionCards.marks([(imprint: "12", hint: "", detail: "A"), (imprint: "12", hint: "Holo", detail: "A")]), ["", "Holo"])
+        XCTAssertEqual(EditionCards.marks([(imprint: "12", hint: "", detail: "A"), (imprint: "12", hint: "", detail: "B")]), ["A", "B"])
+        XCTAssertEqual([2, 3, 4].map { EditionCards.perRow($0) }, [2, 3, 2])
+        let option = EditionOption(id: 0, title: "N° 1", detail: "Liga", imprint: "12", hint: "Holo", action: {})
+        XCTAssertEqual(EditionCards.caption(option, mark: "12", showsTitle: false), "Liga, Holo")
+        XCTAssertEqual(EditionCards.caption(option, mark: "Holo", showsTitle: true), "N° 1, Liga")
     }
 
     /// Im Profil liegt für jede Auswertung, die noch gratis ist, eine verdeckte Karte hinter den eigenen.
@@ -221,11 +236,21 @@ final class InspectionTests: XCTestCase {
         XCTAssertTrue(PieceArc.places(open: 9, hidden: 0) == (9, 0))
     }
 
-    /// Dass der Zustand den Preis nicht ändert, steht nur da, wo es einen Marktpreis gibt.
-    func testConditionSaysWhatItMeansForThePrice() throws {
+    /// Unter dem Zustand steht, wer ihn bestimmt hat; folgen Noten, auch bis wohin sie reichen. Am Preis steht in jeder Sprache, was er heißt.
+    func testConditionSaysWhereItComesFrom() throws {
         let condition = try XCTUnwrap(ScreenshotSupport.demoAnalysis).condition
-        XCTAssertEqual(ConditionRow.effect(condition, hasMarketPrice: true), T("cond.byPhoto.price"))
-        XCTAssertEqual(ConditionRow.effect(condition, hasMarketPrice: false), T("cond.byPhoto"))
+        XCTAssertEqual(ConditionRow.detail(condition, showsScores: false, isLarge: false), T("cond.byPhoto"))
+        XCTAssertTrue(ConditionRow.detail(condition, showsScores: true, isLarge: false).contains("10"))
+        let large = ConditionRow.detail(condition, showsScores: true, isLarge: true)
+        XCTAssertTrue(large.contains(T("cond.byPhoto")) && large.contains(InspectionPart.sentence(condition)), large)
+        for code in AppLang.codes {
+            let bundle = try XCTUnwrap(Bundle(path: try XCTUnwrap(Bundle.main.path(forResource: code, ofType: "lproj"))))
+            let meaning = bundle.localizedString(forKey: "price.market.noCondition", value: "", table: nil)
+            XCTAssertEqual(meaning.first?.isUppercase, true, "\(code): Die Zeile beginnt groß")
+            for key in ["cond.byPhoto.scores", "cond.byYou.scores"] {
+                XCTAssertTrue(bundle.localizedString(forKey: key, value: "", table: nil).contains("10"), "\(code) \(key)")
+            }
+        }
     }
 
     /// Alle vier Noten stehen in einem Satz, gleiche zusammen, die besten zuerst.

@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Eine Karte der Sammlung: groß das Bild, darunter Ausgabe, Preis, der änderbare Zustand und die vier Noten als Reihe; beim Rollen das
+/// Eine Karte der Sammlung: groß das Bild, darunter Ausgabe, Preis, der änderbare Zustand und die vier Noten in einer Zeile; beim Rollen das
 /// eigene Exemplar und Grading. Bild und Noten führen zur Nahansicht, nur dort stehen die vier Randmaße.
 struct CardDetailView: View {
     @Environment(\.modelContext) private var context
@@ -151,11 +151,12 @@ struct CardDetailView: View {
         if analysis.authenticity.concerns { AuthenticityNote(authenticity: analysis.authenticity).padding(.top, 8) }
         KWHairline().padding(.top, 6).padding(.bottom, 12)
         // In großer Schrift stehen die Noten als Satz da: Vier Zeilen schöben alles andere weg.
-        let isLarge = typeSize.isAccessibilitySize
-        let inspect: () -> Void = { inspected = InspectionPart.weakest(analysis.condition) }
-        ConditionRow(condition: analysis.condition, hasMarketPrice: Self.isMarket(card.priceBasis), showsScores: isLarge,
-                     onInspect: isLarge ? inspect : nil, onEdit: { showEdit = true })
-        if !isLarge { InspectionScores(condition: analysis.condition, guides: card.centering) { inspected = $0 }.padding(.top, 10) }
+        ConditionRow(condition: analysis.condition, hasMarketPrice: Self.isMarket(card.priceBasis), showsScores: true,
+                     onInspect: { inspected = InspectionPart.weakest(analysis.condition) }, onEdit: { showEdit = true })
+        if !typeSize.isAccessibilitySize {
+            InspectionScores(condition: analysis.condition, guides: card.centering, isLine: true) { inspected = $0 }
+                .padding(.top, 2)
+        }
     }
 
     static func isMarket(_ basis: Valuation.PriceBasis) -> Bool {

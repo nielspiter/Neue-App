@@ -179,7 +179,7 @@
 "demo.coin.wear" = "Leicht abgegriffen an den höchsten Stellen.";
 "demo.flaw" = "Kleine helle Stelle unten links";
 "demo.source" = "Beispiel-Datenbank";
-"demo.variant" = "Glanzkarte";
+"demo.variant" = "Holo";
 
 /* detail */
 "detail.added" = "In der Sammlung seit %@";
@@ -574,9 +574,9 @@
 "result.rank" = "Platz %d nach Wert";
 "price.range.title" = "Letzte 30 Tage";
 "cond.byPhoto" = "Nach dem Foto eingeschätzt";
-"cond.byPhoto.price" = "Nach Foto geschätzt, ändert diesen Preis nicht";
+"cond.byPhoto.scores" = "Nach dem Foto benotet, bis 10";
 "cond.byYou" = "Von dir eingestellt";
-"cond.byYou.price" = "Von dir eingestellt, ändert diesen Preis nicht";
+"cond.byYou.scores" = "Von dir eingestellt, Foto-Noten bis 10";
 "kind.cards" = "Karten";
 "shell.photo" = "Foto";
 "scan.freeLeft" = "Noch %d";
@@ -586,6 +586,7 @@
 "paywall.noTrial" = "ohne Gratistage";
 "paywall.remind" = "Auf Wunsch Erinnerung an Tag %d.";
 "paywall.renews" = "Verlängert sich automatisch, jederzeit kündbar.";
+"price.market.noCondition" = "Marktpreis, Zustand nicht eingerechnet";
 "cond.look" = "Ecken und Kanten ansehen";
 "history.pieces" = "für %1$d von %2$d Stück";
 "value.paid.more" = "Mehr wert als bezahlt";

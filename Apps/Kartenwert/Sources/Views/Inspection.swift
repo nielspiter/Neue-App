@@ -67,12 +67,14 @@ struct EdgeMeasure<Content: View>: View {
     }
 }
 
-/// Vier Prüfpunkte nebeneinander; in sehr großer Schrift als Zeilen. Ohne `onTap` nur zum Ansehen.
+/// Vier Prüfpunkte nebeneinander, mit `isLine` als eine ruhige Zeile; in sehr großer Schrift als Zeilen. Ohne `onTap` nur zum Ansehen.
 struct InspectionScores: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let condition: CardCondition
     let guides: CenteringGuides?
     var selection: InspectionPart?
+    /// „Zentrierung 8  Ecken 8  …“: Bis wohin die Noten reichen, sagt die Zeile darüber.
+    var isLine = false
     var onTap: ((InspectionPart) -> Void)?
 
     var body: some View {
@@ -102,6 +104,16 @@ struct InspectionScores: View {
                     KWHairline()
                 }
             }
+        } else if isLine {
+            // Passt die Zeile nicht (lange Sprache, größere Schrift), stehen je zwei Noten nebeneinander.
+            ViewThatFits(in: .horizontal) {
+                line(InspectionPart.allCases, size: 15)
+                line(InspectionPart.allCases, size: 14)
+                VStack(spacing: 0) {
+                    line([.centering, .corners], size: 15)
+                    line([.edges, .surface], size: 15)
+                }
+            }
         } else {
             HStack(alignment: .top, spacing: 0) {
                 ForEach(InspectionPart.allCases) { part in
@@ -110,6 +122,25 @@ struct InspectionScores: View {
             }
             .padding(.horizontal, -6)
         }
+    }
+
+    private func line(_ parts: [InspectionPart], size: CGFloat) -> some View {
+        HStack(spacing: 0) {
+            ForEach(parts) { part in
+                if part != parts.first { Spacer(minLength: 9) }
+                button(part) { word(part, size: size) }
+            }
+        }
+    }
+
+    private func word(_ part: InspectionPart, size: CGFloat) -> some View {
+        let name = Text(verbatim: part.title + "\u{00A0}").font(KWStyle.body(size, relativeTo: .subheadline))
+        let mark = Text(verbatim: "\(part.score(condition))").font(KWStyle.body(size, weight: .semibold, relativeTo: .subheadline))
+        return (name + mark)
+            .monospacedDigit()
+            .foregroundStyle(KWStyle.fg)
+            .lineLimit(1)
+            .frame(minHeight: 44)
     }
 
     private func tab(_ part: InspectionPart) -> some View {

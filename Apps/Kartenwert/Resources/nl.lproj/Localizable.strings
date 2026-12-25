@@ -574,9 +574,9 @@
 "result.rank" = "Plaats %d naar waarde";
 "price.range.title" = "Laatste 30 dagen";
 "cond.byPhoto" = "Ingeschat volgens de foto";
-"cond.byPhoto.price" = "Ingeschat volgens de foto, verandert deze prijs niet";
+"cond.byPhoto.scores" = "Cijfers volgens de foto, tot 10";
 "cond.byYou" = "Door jou ingesteld";
-"cond.byYou.price" = "Door jou ingesteld, verandert deze prijs niet";
+"cond.byYou.scores" = "Door jou ingesteld, cijfers van de foto tot 10";
 "kind.cards" = "Kaarten";
 "shell.photo" = "Foto";
 "scan.freeLeft" = "Nog %d";
@@ -586,6 +586,7 @@
 "paywall.noTrial" = "zonder gratis dagen";
 "paywall.remind" = "Als je wilt een herinnering op dag %d.";
 "paywall.renews" = "Wordt automatisch verlengd, altijd opzegbaar.";
+"price.market.noCondition" = "Marktprijs, staat niet meegerekend";
 "cond.look" = "Hoeken en randen bekijken";
 "history.pieces" = "voor %1$d van %2$d stuks";
 "value.paid.more" = "Meer waard dan betaald";
