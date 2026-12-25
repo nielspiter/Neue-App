@@ -112,11 +112,14 @@ struct LineInk: Equatable, Sendable {
                   parts.indices.contains(place.word) else { continue }
             let word = words[words.count - parts.count + place.word]
             let glyphs = Self.runs(Array(line[word]))
+            let likely = Self.estimate(place.letters, of: parts[place.word], in: word, line: line, reach: band.count / 6)
+            // Überlappen sich zwei Buchstaben („Ko“), stimmt die Zahl manchmal zufällig: Dann liegt die Stelle weit neben der erwarteten.
             if glyphs.count == parts[place.word].count, let first = glyphs[safe: place.letters.lowerBound],
-               let last = glyphs[safe: place.letters.upperBound - 1] {
+               let last = glyphs[safe: place.letters.upperBound - 1],
+               abs(word.lowerBound + first.lowerBound - likely.lowerBound) * 3 <= band.count {
                 return rect((word.lowerBound + first.lowerBound)..<(word.lowerBound + last.upperBound), band)
             }
-            if guess == nil { guess = Self.estimate(place.letters, of: parts[place.word], in: word, line: line, reach: band.count / 6) }
+            if guess == nil { guess = likely }
         }
         return guess.flatMap { rect($0, band) }
     }
