@@ -78,8 +78,8 @@ struct TodayView: View {
         return nil
     }
 
-    /// Alles auf der Seite außer dem großen Strich und den Strichen der Woche: Urteil, Zeile zur Messung, Überschrift, zwei Sätze und Abstände.
-    static let around: CGFloat = 264
+    /// Alles auf der Seite außer dem großen Strich und den Strichen der Woche: Urteil, Zeile zur Messung, Überschrift, eine Legende und Abstände.
+    static let around: CGFloat = 255
     static let leastHero: CGFloat = 118
     static let leastWeek: CGFloat = 48
     /// In der Pause: alles außer dem großen Strich, mit dem Block „Zweite Messung in“.
@@ -88,7 +88,7 @@ struct TodayView: View {
     /// Höhe des großen Strichs und der Woche: so viel, dass die Seite ohne Rollen passt. Der Strich von heute bekommt immer mehr.
     static func heights(_ page: CGFloat) -> (hero: CGFloat, week: CGFloat) {
         let room = page - around
-        let week = min(max(room * 0.32, leastWeek), 104)
+        let week = min(max(min(room * 0.42, room - leastHero), leastWeek), 140)
         return (min(max(room - week, leastHero), 200), week)
     }
 
@@ -273,8 +273,8 @@ struct TodayView: View {
         return hasOnlyOther ? nil : running
     }
 
-    /// Beide Ziele laufen als Linien durch und stehen mit ihrer Zahl am Rand, der Wert über jedem früheren Tag, der sie verfehlt.
-    /// Darunter dasselbe in Klartext.
+    /// Beide Zielbereiche laufen durch, ihre Grenzen stehen am Rand, darüber in einer Reihe die Werte, die sie verfehlen. Darunter eine
+    /// Zeile, die zählt und zugleich die zwei Farben erklärt.
     private func sevenDays(_ columns: [WeekColumn], now: Date, height: CGFloat) -> some View {
         let mornings = columns.filter { Insights.average($0.readings, .morning) != nil }.count
         let evenings = columns.filter { Insights.average($0.readings, .evening) != nil }.count
@@ -283,7 +283,7 @@ struct TodayView: View {
             WeekStrokes(days: columns, height: height, target: target, showsValues: true, now: now)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(T("week.spoken", mornings, evenings))
-            WeekSentences(days: columns, target: target).padding(.top, 8)
+            WeekLine(days: columns, target: target).padding(.top, 6)
         }
     }
 

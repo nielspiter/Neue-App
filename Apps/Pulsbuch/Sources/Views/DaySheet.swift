@@ -77,7 +77,7 @@ struct DaySheet: View {
     private struct Scale {
         let top: Int
         let unit: CGFloat
-        let goals: [Int]
+        let target: TargetRange?
         let height: CGFloat
 
         init(_ values: [ReadingValue], target: TargetRange?, height: CGFloat) {
@@ -85,7 +85,7 @@ struct DaySheet: View {
             let lowest = min(values.map(\.diastolic).min() ?? 80, target?.diastolicBelow ?? 999)
             top = highest
             unit = height / CGFloat(max(highest - lowest, 1))
-            goals = target.map { [$0.systolicBelow, $0.diastolicBelow] } ?? []
+            self.target = target
             self.height = height
         }
 
@@ -146,7 +146,7 @@ struct DaySheet: View {
     private func figures(_ columns: [Column], scale: Scale, width: CGFloat) -> some View {
         let digit = InkMetrics("0", size: numberSize).height
         let places = columns.map { Self.places(span($0.value, scale), digit: digit, height: scale.height) }
-        // Eine Zahl über der oberen oder unter der unteren Ziel-Linie braucht am Rand etwas mehr Platz.
+        // Eine Zahl über der oberen oder unter der unteren Grenze braucht am Rand etwas mehr Platz.
         let lead = max(-(places.map { $0.upper }.min() ?? 0), 0)
         let tail = max((places.map { $0.lower }.max() ?? 0) + digit - scale.height, 0)
         return HStack(alignment: .top, spacing: 0) {
@@ -157,10 +157,10 @@ struct DaySheet: View {
                     .accessibilityHint(T("history.edit"))
             }
         }
-        .background(alignment: .top) {
-            ZStack(alignment: .top) {
-                ForEach(scale.goals, id: \.self) { goal in GoalLine().offset(y: lead + scale.y(Double(goal)) - 1) }
-            }
+        .background {
+            GoalZonesView(zones: scale.target.map { goal in
+                GoalZones(goal, bottom: lead + scale.height + tail + 5) { lead + scale.y($0) }
+            })
         }
     }
 
@@ -197,15 +197,13 @@ struct DaySheet: View {
 
     private func number(_ value: Int, isOver: Bool) -> some View {
         InkNumber(value, size: numberSize, isOver: isOver)
-        // Die Ziel-Linie macht vor der Zahl Pause, statt sie durchzustreichen.
         .padding(.horizontal, 3)
-        .background(Praxis.paper.padding(.vertical, -2))
     }
 
     private var numberSize: CGFloat { isLarge ? 40 : 24 }
 
     /// Der obere Wert steht am oberen Ende des Strichs, der untere am unteren. Bei kurzen Strichen rücken sie auseinander. Keine Zahl sitzt
-    /// auf einer Ziel-Linie: Was im Ziel ist, steht ganz darunter, was nicht, ganz darüber.
+    /// auf einer Grenze: Was im Ziel ist, steht ganz darunter in seinem Bereich, was nicht, ganz darüber.
     static func places(_ span: BarSpan, digit: CGFloat, height: CGFloat) -> (upper: CGFloat, lower: CGFloat) {
         if let upperLine = span.upperLine, let lowerLine = span.lowerLine {
             let upper = clear(span.top, of: upperLine, isOver: span.check.isUpperOver, digit: digit)
@@ -224,7 +222,7 @@ struct DaySheet: View {
         isOver ? min(place, line - lineGap - digit) : max(place, line + lineGap)
     }
 
-    /// Luft zwischen Zahl und Ziel-Linie.
+    /// Luft zwischen Zahl und Grenze.
     static let lineGap: CGFloat = 5
 
     // MARK: Mittel

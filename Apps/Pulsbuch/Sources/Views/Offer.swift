@@ -100,12 +100,13 @@ struct OfferView: View {
             ScrollViewReader { proxy in
                 // Preise, Bedingungen und Knopf stehen immer ganz da: Wird es eng, wird das Bild flacher, danach rollt alles mit.
                 FittingPage(sizes: [1.9, 1.5, 1.1], isPinned: isLarge) { unit in
-                    VStack(alignment: .leading, spacing: isLarge ? 28 : Self.gap(unit)) {
+                    VStack(alignment: .leading, spacing: isLarge ? 20 : Self.gap(unit)) {
                         if isLarge {
-                            // Größte Schrift: Der Nutzen in einem Satz, dann der Preis, beides im ersten Ausschnitt. Danach Bedingungen, was
-                            // Premium ist und das Bild. Unten bleibt nur der Knopf fest.
-                            VStack(alignment: .leading, spacing: 10) { title; short }
-                            plans; terms; benefits; picture(1.9)
+                            // Größte Schrift: Titel, der Vergleich klein als Bild und der erste Preis im ersten Ausschnitt. Danach
+                            // Bedingungen und was Premium ist. Unten bleibt nur der Knopf fest.
+                            VStack(alignment: .leading, spacing: 14) { title; picture(1.1) }
+                            plans; terms
+                            VStack(alignment: .leading, spacing: 16) { short; benefits }
                             linkRows.id("end")
                         } else {
                             picture(unit); benefits; plans; terms
@@ -186,9 +187,9 @@ struct OfferView: View {
         let name = own == nil ? T("paywall.example") : T(part == .morning ? "paywall.own.morning" : "paywall.own.evening")
         // Der Name des Bilds steht über beiden Seiten: Auch die rechte ist ein Beispiel.
         return VStack(alignment: .leading, spacing: 8) {
-            Text(name).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
+            Text(name).font(Praxis.text(15, relativeTo: .footnote, max: isLarge ? 20 : .infinity)).foregroundStyle(Praxis.mute)
                 .fixedSize(horizontal: false, vertical: true)
-            CompareFigure(comparison: shown, part: part, beforeTitle: period.beforeTitle, nowTitle: period.nowTitle, unit: unit)
+            CompareFigure(comparison: shown, part: part, beforeTitle: period.beforeTitle, nowTitle: period.nowTitle, unit: unit, isCompact: isLarge)
         }
     }
 

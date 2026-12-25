@@ -30,15 +30,25 @@ struct ReportView: View {
         let isLarge = dynamicTypeSize.isAccessibilitySize
         return VStack(spacing: 0) {
             PageHead(title: T("tab.report")) { EmptyView() }
-            FittingPage(sizes: isLarge ? [190] : [220, 170, 120]) { height in
+            FittingPage(sizes: isLarge ? [170] : [214, 164, 114]) { height in
                 VStack(alignment: .leading, spacing: 20) {
                     UnderlineTabs(items: Period.allCases, title: \.title, selection: $period)
                     if values.isEmpty {
                         empty(isFirst: everything.isEmpty)
                     } else {
                         if let chosen = Self.chosen(wanted, in: shown) {
-                            switcher(chosen, all: shown, values: values)
-                            band(chosen, all: shown, values: values, height: height)
+                            if isLarge {
+                                // Größte Schrift: Das gewählte Mittel und gleich sein Diagramm, beides ohne Rollen. Die anderen
+                                // Tageszeiten stehen darunter zum Antippen.
+                                if let mean = Insights.average(values, chosen) {
+                                    field(chosen, mean, isOn: true, isAlone: true, values: values)
+                                }
+                                band(chosen, all: shown, values: values, height: height)
+                                if shown.count > 1 { switcher(chosen, all: shown.filter { $0 != chosen }, values: values) }
+                            } else {
+                                switcher(chosen, all: shown, values: values)
+                                band(chosen, all: shown, values: values, height: height)
+                            }
                         }
                         if isLocked { locked }
                         if period != .all, !isLocked { comparison(everything) }
@@ -119,19 +129,20 @@ struct ReportView: View {
     /// Je Tageszeit ein Feld mit ihrem Mittel, höchstens zwei nebeneinander; größte Schrift: untereinander. Alle Mittel bleiben sichtbar.
     private func switcher(_ chosen: Daypart, all: [Daypart], values: [ReadingValue]) -> some View {
         let perRow = dynamicTypeSize.isAccessibilitySize ? 1 : 2
+        let isAlone = all == [chosen]
         return VStack(spacing: 4) {
             ForEach(Array(stride(from: 0, to: all.count, by: perRow)), id: \.self) { start in
                 HStack(spacing: 4) {
                     ForEach(Array(all[start..<min(start + perRow, all.count)]), id: \.self) { part in
                         if let mean = Insights.average(values, part) {
-                            field(part, mean, isOn: part == chosen, isAlone: all.count == 1, values: values)
+                            field(part, mean, isOn: part == chosen, isAlone: part == chosen && all.count == 1, values: values)
                         }
                     }
                 }
             }
         }
-        .padding(all.count == 1 ? 0 : 4)
-        .background(all.count == 1 ? Color.clear : Praxis.soft, in: RoundedRectangle(cornerRadius: 18))
+        .padding(isAlone ? 0 : 4)
+        .background(isAlone ? Color.clear : Praxis.soft, in: RoundedRectangle(cornerRadius: 18))
     }
 
     /// Gibt es nur eine Tageszeit, ist nichts umzuschalten: Das Mittel steht ohne Feld da.
@@ -149,10 +160,6 @@ struct ReportView: View {
             Button { wanted = part } label: {
                 fieldLabel(part, mean, isOn: isOn)
                     .padding(12)
-                    // Der Schrägstrich reicht unter die Ziffern und stieß bei größter Schrift an den Feldrand.
-                    .padding(.bottom, dynamicTypeSize.isAccessibilitySize ? 10 : 0)
-                    // Der Schrägstrich reicht unter die Ziffern und stieß bei größter Schrift an den Feldrand.
-                    .padding(.bottom, dynamicTypeSize.isAccessibilitySize ? 10 : 0)
                     // Der Schrägstrich reicht unter die Ziffern und stieß bei größter Schrift an den Feldrand.
                     .padding(.bottom, dynamicTypeSize.isAccessibilitySize ? 10 : 0)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -183,11 +190,13 @@ struct ReportView: View {
         }
     }
 
-    /// Das Diagramm der gewählten Tageszeit, darüber die Zählung und die Einheit.
+    /// Das Diagramm der gewählten Tageszeit, darüber die Zählung und die Einheit; größte Schrift: darunter, das Diagramm zuerst.
     @ViewBuilder
     private func band(_ part: Daypart, all: [Daypart], values: [ReadingValue], height: CGFloat) -> some View {
         if let mean = Insights.average(values, part) {
+            let isLarge = dynamicTypeSize.isAccessibilitySize
             VStack(alignment: .leading, spacing: 8) {
+                if isLarge, !isLocked { strokes(part, all: all, values: values, height: height) }
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
                     Text(details(part, mean, values: values, isSpoken: false))
                         .foregroundStyle(Praxis.ink)
@@ -196,7 +205,7 @@ struct ReportView: View {
                     Text(verbatim: "mmHg").foregroundStyle(Praxis.mute).fixedSize()
                 }
                 .font(Praxis.text(15, relativeTo: .footnote))
-                if !isLocked { strokes(part, all: all, values: values, height: height) }
+                if !isLarge, !isLocked { strokes(part, all: all, values: values, height: height) }
             }
             // Dasselbe sagt VoiceOver schon am Umschalter.
             .accessibilityHidden(true)

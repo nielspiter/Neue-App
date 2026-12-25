@@ -32,7 +32,7 @@
 "count.readings.other" = "%d mesures";
 "csv.header" = "Date;Heure;Haut (mmHg);Bas (mmHg);Pouls (/min);Poids (kg);Mots-clés;Note";
 "day.hint" = "Touchez une mesure pour la modifier.";
-"day.hint.goal" = "En pointillé : votre objectif, moins de %@. Touchez une mesure pour la modifier.";
+"day.hint.goal" = "Zones teintées : votre objectif, moins de %@. Touchez une mesure pour la modifier.";
 "daypart.daytime" = "En journée";
 "daypart.evening" = "Le soir";
 "daypart.morning" = "Le matin";
@@ -206,7 +206,7 @@
 "report.avg.all" = "Moyenne";
 "report.avg.evening" = "Moyenne du soir";
 "report.avg.morning" = "Moyenne du matin";
-"report.chart.goal" = "Chaque trait est la moyenne d’un moment de la journée. En pointillé : l’objectif, %@. Le tableau indique chaque mesure.";
+"report.chart.goal" = "Chaque trait est la moyenne d’un moment de la journée. Zones teintées : l’objectif, %@. Le tableau indique chaque mesure.";
 "report.chart.span" = "Chaque trait est la moyenne d’un moment de la journée, de la valeur basse à la haute, en mmHg. Le tableau indique chaque mesure.";
 "report.chart.title" = "Valeur haute et valeur basse · mmHg";
 "report.col.bp" = "Tension artérielle";
@@ -301,7 +301,8 @@
 "report.person" = "Nom, date de naissance";
 "report.person.note" = "Ces deux informations sont facultatives, figurent en haut du PDF et sont enregistrées sur cet iPhone. Elles ne le quittent que si vous partagez un rapport ou sauvegardez l’iPhone. Sans elles, TensiNote imprime une ligne à remplir à la main.";
 "report.today" = "aujourd’hui";
-"week.done.full" = "Votre semaine de mesures est complète.";
+"week.inTarget" = "Dans l’objectif :";
+"week.hits" = "%1$d sur %2$d";
 "week.mean.few" = "Moyenne de la semaine sur %d mesures, mmHg";
 "week.mean.one" = "Moyenne de la semaine sur %d mesure, mmHg";
 "week.mean.other" = "Moyenne de la semaine sur %d mesures, mmHg";

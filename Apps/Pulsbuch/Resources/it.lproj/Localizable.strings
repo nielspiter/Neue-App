@@ -32,7 +32,7 @@
 "count.readings.other" = "%d misurazioni";
 "csv.header" = "Data;Ora;Massima (mmHg);Minima (mmHg);Battiti (/min);Peso (kg);Etichette;Nota";
 "day.hint" = "Tocchi una misurazione per modificarla.";
-"day.hint.goal" = "Punteggiato: il Suo obiettivo, sotto %@. Tocchi una misurazione per modificarla.";
+"day.hint.goal" = "Zone colorate: il Suo obiettivo, sotto %@. Tocchi una misurazione per modificarla.";
 "daypart.daytime" = "Di giorno";
 "daypart.evening" = "Di sera";
 "daypart.morning" = "Di mattina";
@@ -206,7 +206,7 @@
 "report.avg.all" = "Media";
 "report.avg.evening" = "Media della sera";
 "report.avg.morning" = "Media del mattino";
-"report.chart.goal" = "Ogni tratto è la media di un momento della giornata. Punteggiato: l’obiettivo, %@. La tabella riporta ogni singola misurazione.";
+"report.chart.goal" = "Ogni tratto è la media di un momento della giornata. Zone colorate: l’obiettivo, %@. La tabella riporta ogni singola misurazione.";
 "report.chart.span" = "Ogni tratto è la media di un momento della giornata, dalla minima alla massima in mmHg. La tabella riporta ogni singola misurazione.";
 "report.chart.title" = "Massima e minima · mmHg";
 "report.col.bp" = "Pressione";
@@ -301,7 +301,8 @@
 "report.person" = "Nome, data di nascita";
 "report.person.note" = "Entrambi i dati sono facoltativi, compaiono in alto nel PDF e vengono salvati su questo iPhone. Lo lasciano solo se condivide un resoconto o esegue il backup dell’iPhone. Se mancano, TensiNote stampa una riga da compilare a mano.";
 "report.today" = "oggi";
-"week.done.full" = "La Sua settimana di misurazioni è completa.";
+"week.inTarget" = "Nell’obiettivo:";
+"week.hits" = "%1$d su %2$d";
 "week.mean.few" = "Media della settimana su %d misurazioni, mmHg";
 "week.mean.one" = "Media della settimana su %d misurazione, mmHg";
 "week.mean.other" = "Media della settimana su %d misurazioni, mmHg";

@@ -229,24 +229,42 @@ struct HistoryDay: Identifiable {
     }
 }
 
-/// Gemeinsamer Maßstab aller Zeilen. Jeder Strich ist so lang wie sein Wert und sitzt in der Mitte seiner Zeile; wie hoch ein Tag liegt,
-/// zeigen Heute und Bericht.
+/// Gemeinsamer Maßstab aller Zeilen. Mit Ziel liegt jeder Strich auf derselben Skala vor seinen zwei Zielbereichen, wie auf Heute und im
+/// Bericht. Ohne Ziel sitzt er in der Mitte seiner Zeile, so lang wie sein Wert.
 struct HistoryScale: Equatable {
     let unit: CGFloat
     let height: CGFloat
+    /// Der Wert an der Oberkante. `nil` = ohne Ziel, jeder Strich beginnt bei seinem oberen Wert.
+    let top: Double?
+    let zones: GoalZones?
+    private static let tail: CGFloat = 6
 
     init(_ days: [HistoryDay], isLarge: Bool, target: TargetRange? = nil) {
         let means = days.flatMap { day in day.parts.compactMap { Insights.average($0.readings) } }
-        // Ist der untere Wert nicht im Ziel, reicht die Zeichnung bis zur Ziel-Linie hinab.
-        let spans = means.map { mean in mean.exactSystolic - min(mean.exactDiastolic, target.map { Double($0.diastolicBelow) } ?? mean.exactDiastolic) }
-        let longest = CGFloat(max(spans.max() ?? 50, 1))
         // Liegen die Werte weit auseinander, wird der Maßstab kleiner, damit die Zeilen gleich hoch bleiben.
-        unit = min(isLarge ? 1.5 : 0.82, (isLarge ? 96 : 48) / longest)
-        height = longest * unit
+        let wanted: CGFloat = isLarge ? 1.5 : 0.82
+        let limit: CGFloat = isLarge ? 96 : 48
+        guard let target else {
+            let longest = CGFloat(max(means.map { $0.exactSystolic - $0.exactDiastolic }.max() ?? 50, 1))
+            unit = min(wanted, limit / longest)
+            height = longest * unit
+            top = nil
+            zones = nil
+            return
+        }
+        let high = max(means.map(\.exactSystolic).max() ?? 0, Double(target.systolicBelow))
+        let low = min(means.map(\.exactDiastolic).min() ?? 999, Double(target.diastolicBelow))
+        let scale = min(wanted, (limit - Self.tail) / CGFloat(max(high - low, 1)))
+        let full = CGFloat(high - low) * scale + Self.tail
+        unit = scale
+        height = full
+        top = high
+        zones = GoalZones(target, bottom: full) { CGFloat(high - $0) * scale }
     }
 
     func span(_ mean: Average, width: CGFloat, target: TargetRange?) -> BarSpan {
-        BarSpan(mean, width: width, target: target) { CGFloat(mean.exactSystolic - $0) * unit }
+        let start = top ?? mean.exactSystolic
+        return BarSpan(mean, width: width, target: target) { CGFloat(start - $0) * unit }
     }
 }
 
@@ -261,7 +279,7 @@ private struct HistoryRow: View {
     let isLarge: Bool
 
     private var isToday: Bool { Calendar.current.isDate(item.day, inSameDayAs: AppClock.now) }
-    private var strokeWidth: CGFloat { isLarge ? 34 : 12 }
+    private var strokeWidth: CGFloat { isLarge ? 34 : 18 }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -347,9 +365,12 @@ private struct HistoryRow: View {
 
     private func figure(_ part: Daypart, _ mean: Average) -> some View {
         let shown = mean.shown(target)
+        let span = scale.span(mean, width: isLarge ? 14 : 8, target: target)
         return HStack(spacing: 9) {
-            StrokeBar(span: scale.span(mean, width: isLarge ? 14 : 8, target: target), part: part)
-                .frame(width: strokeWidth, height: scale.height)
+            StrokeBar(span: span, part: part)
+                .offset(y: span.top)
+                .frame(width: strokeWidth, height: scale.height, alignment: scale.zones == nil ? .center : .top)
+                .background { GoalZonesView(zones: scale.zones) }
             InkNumber(shown, size: InkMetrics.fitting([shown.text], size: isLarge ? 46 : 25, width: isLarge ? 220 : 90),
                       check: target?.check(mean) ?? TargetCheck())
         }

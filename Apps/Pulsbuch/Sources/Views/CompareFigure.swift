@@ -36,7 +36,7 @@ struct CompareLayout: Equatable {
         let above = CGFloat(high - Double(target.systolicBelow)) * unit
         lead = max((isAbove ? digit : label) + Self.gap + 2 - above, 0)
         let below = CGFloat(Double(target.diastolicBelow) - low) * unit
-        height = lead + CGFloat(high - Double(target.diastolicBelow)) * unit + max(below, digit + Self.gap)
+        height = lead + CGFloat(high - Double(target.diastolicBelow)) * unit + max(below, digit + Self.gap) + 6
     }
 
     func y(_ value: Double) -> CGFloat { lead + CGFloat(top - value) * unit }
@@ -66,19 +66,21 @@ struct CompareFigure: View {
     let nowTitle: String
     /// Punkte je mmHg.
     var unit: CGFloat = 1.9
+    /// Größte Schrift auf der Bezahlseite: beide Zeiträume klein nebeneinander, damit Bild und Preis ohne Rollen zu sehen sind.
+    var isCompact = false
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     /// Erst links, dann rechts.
     @State private var grown: [CGFloat] = [0, 0]
 
-    private var isLarge: Bool { dynamicTypeSize.isAccessibilitySize }
+    private var isLarge: Bool { dynamicTypeSize.isAccessibilitySize && !isCompact }
     private var bar: CGFloat { isLarge ? 32 : 22 }
 
     var body: some View {
-        let size: CGFloat = isLarge ? 96 : 50
+        let size: CGFloat = isLarge ? 96 : (isCompact ? 38 : 50)
         let plan = CompareLayout([comparison.previous, comparison.current], target: comparison.target, digit: InkMetrics("0", size: size).height,
-                                 label: Praxis.size(15, relativeTo: .footnote, max: 34), unit: unit)
+                                 label: Praxis.size(15, relativeTo: .footnote, max: isCompact ? 17 : 34), unit: unit)
         Group {
             if isLarge {
                 VStack(alignment: .leading, spacing: 32) {
@@ -102,7 +104,7 @@ struct CompareFigure: View {
     private func side(_ mean: Average, title: String, index: Int, plan: CompareLayout, size: CGFloat, showsGoal: Bool) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(Praxis.text(17, .semibold)).foregroundStyle(Praxis.ink)
+                Text(title).font(Praxis.text(17, .semibold, max: isCompact ? 22 : .infinity)).foregroundStyle(Praxis.ink)
                     .lineLimit(isLarge ? nil : 1).minimumScaleFactor(0.7)
                 // Normale Schrift: Jede Zahl steht auf ihrer Seite der Linie, das sagt es ohne Wort. Größte Schrift: Das Urteil steht dabei.
                 if isLarge, let target = comparison.target {
@@ -131,10 +133,11 @@ struct CompareFigure: View {
         let span = BarSpan(mean, width: bar, target: comparison.target, y: plan.y)
         let shown = mean.shown(comparison.target)
         let goals = comparison.target.map { [$0.systolicBelow, $0.diastolicBelow] } ?? []
+        let zones = comparison.target.map { GoalZones($0, bottom: plan.height, y: plan.y) }
         let x = bar + 16
         let own = InkMetrics.fitting(["\(shown.systolic)", "\(shown.diastolic)"], size: size, width: width - x - 4)
         return ZStack(alignment: .topLeading) {
-            ForEach(goals, id: \.self) { goal in GoalLine().offset(y: plan.y(Double(goal)) - 1) }
+            GoalZonesView(zones: zones)
             StrokeBar(span: span, part: part)
                 .scaleEffect(x: 1, y: grown[index], anchor: .top)
                 .offset(y: span.top)

@@ -136,7 +136,23 @@ private enum Ink {
         path.stroke()
     }
 
-    /// Derselbe Strich wie auf dem Bildschirm, in Grautönen, der Abstand zum Ziel in Himbeere, mit Fuge.
+    /// Dieselben zwei Zielbereiche wie auf dem Bildschirm, in Hellgrau: klare Oberkante, nach unten offen.
+    static func zones(_ zones: GoalZones, from: CGFloat, to: CGFloat) {
+        for (top, bottom, end) in [(zones.upper, zones.lower, CGFloat(1)), (zones.lower, zones.bottom, CGFloat(0.96))] {
+            let rect = CGRect(x: from, y: top, width: to - from, height: bottom - top)
+            let colors = [UIColor(white: 0.88, alpha: 1).cgColor, UIColor(white: end, alpha: 1).cgColor] as CFArray
+            if let context = UIGraphicsGetCurrentContext(), let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceGray(), colors: colors, locations: nil) {
+                context.saveGState()
+                context.clip(to: rect)
+                context.drawLinearGradient(gradient, start: CGPoint(x: 0, y: top), end: CGPoint(x: 0, y: bottom), options: [])
+                context.restoreGState()
+            }
+            UIColor(white: 0.5, alpha: 1).setFill()
+            UIBezierPath(rect: CGRect(x: from, y: top, width: rect.width, height: 0.7)).fill()
+        }
+    }
+
+    /// Derselbe Strich wie auf dem Bildschirm, in Grautönen, ein Ende außerhalb seines Zielbereichs in Himbeere, mit Fuge.
     static func stroke(_ span: BarSpan, x: CGFloat, white: CGFloat) {
         let over = UIColor(red: 0xC2 / 255, green: 0x25 / 255, blue: 0x5C / 255, alpha: 1)
         for piece in span.outlines(x: x) {
@@ -200,7 +216,7 @@ enum ReportHead {
 }
 
 /// Das Bild im PDF, dasselbe wie im Bericht auf dem Bildschirm: je Tageszeit ein Band, je Tag ein Strich, das Mittel dieser Tageszeit.
-/// Das Ziel ist gepunktet; Himbeere ist der Abstand zum Ziel. Jede einzelne Messung nennt die Tabelle darunter.
+/// Zwei helle Flächen sind das Ziel; Himbeere ist ein Ende, das nicht in seiner Fläche liegt. Jede einzelne Messung nennt die Tabelle darunter.
 struct ReportChart {
     let readings: [ReadingValue]
     let first: Date
@@ -235,12 +251,13 @@ struct ReportChart {
 
     private func lines(_ plan: BandLayout, at place: CGPoint, end: CGFloat) {
         let goals = target.map { [$0.systolicBelow, $0.diastolicBelow] } ?? []
+        if let target {
+            Ink.zones(GoalZones(target, bottom: place.y + plan.height + 7) { place.y + plan.y($0) }, from: place.x, to: place.x + plan.width + 2)
+        }
         for value in goals.isEmpty ? plan.grid : goals {
             let y = place.y + plan.y(Double(value))
             if goals.isEmpty {
                 Ink.line(from: place.x, to: place.x + plan.width, y: y, white: 0.85, width: 0.5)
-            } else {
-                Ink.line(from: place.x + 1, to: place.x + plan.width, y: y, white: 0.45, width: 1, dash: [0.1, 3])
             }
             Ink.text("\(value)", x: end, baseline: y + 3.2, size: 9, weight: goals.isEmpty ? .regular : .semibold, isRight: true)
         }

@@ -322,10 +322,7 @@ struct MeView: View {
         let latest = Dictionary(grouping: readings, by: \.person).compactMapValues { all in
             all.max { first, second in first.date < second.date }?.value
         }
-        // Ist der untere Wert nicht im Ziel, reicht der Strich bis zur Ziel-Linie hinab.
-        let spans = people.list.compactMap { person in
-            latest[person.id].map { $0.systolic - min($0.diastolic, person.target?.diastolicBelow ?? $0.diastolic) }
-        }
+        let spans = people.list.compactMap { person in latest[person.id].map { $0.systolic - $0.diastolic } }
         let span = spans.max() ?? 48
         return ScrollView {
             VStack(alignment: .leading, spacing: 12) {
@@ -572,7 +569,7 @@ private struct SettingRow<Value: View>: View {
     }
 }
 
-/// Das eigene Ziel als zwei Obergrenzen: unter jeder gepunkteten Linie ihre Zahl.
+/// Das eigene Ziel als zwei Obergrenzen: in jedem Zielbereich seine Zahl.
 private struct GoalFigure: View {
     let target: TargetRange
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -733,7 +730,7 @@ struct TargetEditor: View {
         }
     }
 
-    /// Wie überall: gepunktete Linie, darunter die Zahl, unter der eine Messung liegen soll. Größte Schrift: der Satz, er bricht sauber um.
+    /// Wie überall: ein Zielbereich, darin die Zahl, unter der eine Messung liegen soll. Größte Schrift: der Satz, er bricht sauber um.
     @ViewBuilder
     private func limit(_ value: Int, _ name: String, spoken: String) -> some View {
         if dynamicTypeSize.isAccessibilitySize {

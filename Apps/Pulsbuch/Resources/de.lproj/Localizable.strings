@@ -32,7 +32,7 @@
 "count.readings.other" = "%d Messungen";
 "csv.header" = "Datum;Uhrzeit;Oben (mmHg);Unten (mmHg);Puls (/min);Gewicht (kg);Stichworte;Notiz";
 "day.hint" = "Messung antippen, um sie zu ändern.";
-"day.hint.goal" = "Gepunktet: Ihr Ziel unter %@. Messung antippen, um sie zu ändern.";
+"day.hint.goal" = "Getönte Flächen: Ihr Ziel unter %@. Messung antippen, um sie zu ändern.";
 "daypart.daytime" = "Tagsüber";
 "daypart.evening" = "Abends";
 "daypart.morning" = "Morgens";
@@ -206,7 +206,7 @@
 "report.avg.all" = "Mittel";
 "report.avg.evening" = "Abends im Mittel";
 "report.avg.morning" = "Morgens im Mittel";
-"report.chart.goal" = "Jeder Strich ist das Mittel einer Tageszeit. Gepunktet: das Ziel, %@. Die Tabelle nennt jede einzelne Messung.";
+"report.chart.goal" = "Jeder Strich ist das Mittel einer Tageszeit. Getönte Flächen: das Ziel, %@. Die Tabelle nennt jede einzelne Messung.";
 "report.chart.span" = "Jeder Strich ist das Mittel einer Tageszeit, vom unteren bis zum oberen Wert in mmHg. Die Tabelle nennt jede einzelne Messung.";
 "report.chart.title" = "Oberer und unterer Wert · mmHg";
 "report.col.bp" = "Blutdruck";
@@ -301,7 +301,8 @@
 "report.person" = "Name, Geburtsdatum";
 "report.person.note" = "Beides ist freiwillig, steht oben im PDF und wird auf diesem iPhone gespeichert. Es verlässt das iPhone nur, wenn Sie einen Bericht teilen oder das iPhone sichern. Ohne Angabe druckt TensiNote dort eine Linie zum Ausfüllen von Hand.";
 "report.today" = "heute";
-"week.done.full" = "Ihre Messwoche ist voll.";
+"week.inTarget" = "Im Ziel:";
+"week.hits" = "%1$d von %2$d";
 "week.mean.few" = "Mittel der Woche aus %d Messungen, mmHg";
 "week.mean.one" = "Mittel der Woche aus %d Messung, mmHg";
 "week.mean.other" = "Mittel der Woche aus %d Messungen, mmHg";

@@ -29,7 +29,7 @@ struct WeekDoneView: View {
             .padding(.horizontal, Praxis.gutter)
             .padding(.top, 6)
             .padding(.bottom, 8)
-            FittingPage(sizes: [353, 310, 270]) { side in
+            FittingPage(sizes: [377, 340, 300]) { side in
                 page(columns, side: side)
             } foot: {
                 Button(T("week.report"), action: onReport)
@@ -68,8 +68,8 @@ struct WeekDoneView: View {
         // Gerechnet wird mit denselben Messungen, die im Kreis stehen: morgens und abends.
         let shown = columns.map { day in WeekColumn(day: day.day, readings: day.readings.filter { $0.daypart == .morning || $0.daypart == .evening }) }
         let mean = Insights.average(shown.flatMap(\.readings))
-        // Der Kreis bleibt mit den Namen der Tage im Seitenrand, auch auf schmalen iPhones.
-        let full = min(side, UIScreen.main.bounds.width - 2 * Praxis.gutter)
+        // Der Kreis ist der Höhepunkt und darf in den Seitenrand ragen, 8 Punkte bleiben frei, auch auf schmalen iPhones.
+        let full = min(side, UIScreen.main.bounds.width - 16)
         return VStack(alignment: .leading, spacing: 0) {
             if isLarge {
                 // Größte Schrift: erst das Ergebnis, am Ende die sieben Tage als Liste statt des Kreises.
@@ -80,12 +80,13 @@ struct WeekDoneView: View {
                 WeekRing(days: shown, target: target, now: lastDay, side: full, progress: progress)
                     .overlay { if let mean { center(mean, scale: full / WeekRing.base) } }
                     .frame(maxWidth: .infinity)
+                    .padding(.horizontal, 8 - Praxis.gutter)
                     .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(mean.map { Spoken.mean($0, target: target) } ?? "–")
+                    .accessibilityLabel(mean.map { Spoken.mean($0, target: target, meta: TN("week.mean", $0.count)) } ?? "–")
                 Spacer(minLength: 12)
             }
             own(shown.flatMap(\.readings)).opacity(isComplete ? 1 : 0)
-            Text(((mean.map { TN("week.mean", $0.count) + ". " } ?? "") + Self.sentence(columns)).withoutWidow)
+            Text(Self.sentence(columns).withoutWidow)
                 .font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 12)
@@ -96,12 +97,13 @@ struct WeekDoneView: View {
         .padding(.bottom, 8)
     }
 
-    /// Das Ergebnis in der Mitte des Kreises: das Mittel und sein Urteil. Ohne Ziel steht nur die Einheit da.
+    /// Das Ergebnis in der Mitte des Kreises: das Mittel mit Einheit und sein Urteil. Ohne Ziel gibt es kein Urteil.
     private func center(_ mean: Average, scale: CGFloat) -> some View {
         let shown = mean.shown(target)
         let check = target?.check(mean) ?? TargetCheck()
-        return VStack(spacing: 11 * scale) {
-            InkNumber(shown, size: InkMetrics.fitting([shown.text], size: 51 * scale, width: 122 * scale), check: check)
+        return VStack(spacing: 8 * scale) {
+            InkNumber(shown, size: InkMetrics.fitting([shown.text], size: 51 * scale, width: 126 * scale), check: check)
+            Text(verbatim: "mmHg").font(.system(size: 13)).foregroundStyle(Praxis.mute)
             if target != nil {
                 HStack(spacing: 6) {
                     StatusMark(isUnder: check.isUnder, size: 16)
@@ -110,8 +112,6 @@ struct WeekDoneView: View {
                         .lineLimit(1).minimumScaleFactor(0.7)
                 }
                 .frame(maxWidth: 124 * scale)
-            } else {
-                Text(verbatim: "mmHg").font(.system(size: 15)).foregroundStyle(Praxis.mute)
             }
         }
         .opacity(isComplete ? 1 : 0)
@@ -163,19 +163,20 @@ struct WeekDoneView: View {
         return T(part == .morning ? "week.days.morning" : "week.days.evening", found.hits, found.days)
     }
 
-    /// Nur, was stimmt: die Woche ist voll, oder welche eine Messung fehlt. Fehlt mehr, nennt die Zeile unter dem Mittel die Anzahl.
+    /// Ein Satz, und nur, was stimmt: welche eine Messung fehlt; fehlen mehrere, aus wie vielen das Mittel ist; sonst wohin mit der Woche.
     static func sentence(_ columns: [WeekColumn]) -> String {
         let gaps = Insights.missing(columns)
-        guard let gap = gaps.first else { return T("week.done.full") + " " + T("week.done.text") }
-        guard gaps.count == 1 else { return T("week.done.text") }
-        let part = gap.part.title.lowercased(with: LanguageChoice.locale)
-        return T("week.done.one", gap.day.weekdayLong, part) + " " + T("week.done.text")
+        if gaps.count == 1, let gap = gaps.first {
+            return T("week.done.one", gap.day.weekdayLong, gap.part.title.lowercased(with: LanguageChoice.locale))
+        }
+        let count = columns.flatMap(\.readings).filter { $0.daypart == .morning || $0.daypart == .evening }.count
+        return gaps.isEmpty || count == 0 ? T("week.done.text") : TN("week.mean", count) + "."
     }
 }
 
 /// Sieben Tage im Kreis, im Uhrzeigersinn, je Tag erst der Morgen, dann der Abend. Außen liegt der obere, innen der untere Wert, die zwei
-/// gepunkteten Kreise sind das Ziel. Fehlt eine Messung, hat der Kreis dort eine Lücke. Die Mitte ist das Gehäuse des Messgeräts aus der
-/// Begrüßung; darauf steht das Ergebnis.
+/// zarten Ringe sind die Zielbereiche, ihre Außenkante ist die Grenze. Fehlt eine Messung, hat der Kreis dort
+/// eine Lücke. Die Mitte ist das Gehäuse des Messgeräts aus der Begrüßung; darauf steht das Ergebnis.
 struct WeekRing: View, Animatable {
     let days: [WeekColumn]
     let target: TargetRange?
@@ -253,10 +254,13 @@ struct WeekRing: View, Animatable {
             func radius(_ value: Double) -> CGFloat {
                 Self.inner + CGFloat((value - range.low) / (range.high - range.low)) * (outer - Self.inner)
             }
-            drawDisc(in: field)
-            for goal in target.map({ [$0.systolicBelow, $0.diastolicBelow] }) ?? [] {
-                drawGoal(radius(Double(goal)), in: field)
+            if let target {
+                let upper = radius(Double(target.systolicBelow))
+                let lower = radius(Double(target.diastolicBelow))
+                drawZone(from: lower, to: upper, start: 0, in: field)
+                drawZone(from: Self.disc, to: lower, start: 0.35, in: field)
             }
+            drawDisc(in: field)
             for slot in slots { drawSlot(slot, radius: radius, in: field) }
             drawDays(in: field)
         }
@@ -275,12 +279,14 @@ struct WeekRing: View, Animatable {
                                                                   startPoint: CGPoint(x: 0, y: -Self.disc), endPoint: CGPoint(x: 0, y: Self.disc)))
     }
 
-    private func drawGoal(_ radius: CGFloat, in context: GraphicsContext) {
-        let circle = Path(ellipseIn: CGRect(x: -radius, y: -radius, width: 2 * radius, height: 2 * radius))
-        // Abstand so, dass die Punkte im Kreis aufgehen.
-        let length = 2 * CGFloat.pi * radius
-        let gap = length / max((length / 6).rounded(), 1)
-        context.stroke(circle, with: .color(Praxis.goal), style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: [0.1, gap - 0.1]))
+    /// Ein Zielbereich als Ring: außen die klare Kante, zur Mitte hin offen.
+    private func drawZone(from inner: CGFloat, to outer: CGFloat, start: Double, in context: GraphicsContext) {
+        func circle(_ radius: CGFloat) -> CGRect { CGRect(x: -radius, y: -radius, width: 2 * radius, height: 2 * radius) }
+        var ring = Path(ellipseIn: circle(outer))
+        ring.addEllipse(in: circle(inner))
+        context.fill(ring, with: .radialGradient(Gradient(colors: [Praxis.zone.opacity(start), Praxis.zone]), center: .zero,
+                                                 startRadius: inner, endRadius: outer), style: FillStyle(eoFill: true))
+        context.stroke(Path(ellipseIn: circle(outer - GoalZones.edge / 2)), with: .color(Praxis.goal), lineWidth: GoalZones.edge)
     }
 
     private func drawSlot(_ slot: Slot, radius: (Double) -> CGFloat, in context: GraphicsContext) {

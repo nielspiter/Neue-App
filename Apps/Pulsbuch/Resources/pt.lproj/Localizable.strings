@@ -32,7 +32,7 @@
 "count.readings.other" = "%d medições";
 "csv.header" = "Data;Hora;Superior (mmHg);Inferior (mmHg);Pulso (/min);Peso (kg);Etiquetas;Nota";
 "day.hint" = "Toque numa medição para a alterar.";
-"day.hint.goal" = "A pontilhado: o seu objetivo, abaixo de %@. Toque numa medição para a alterar.";
+"day.hint.goal" = "Zonas sombreadas: o seu objetivo, abaixo de %@. Toque numa medição para a alterar.";
 "daypart.daytime" = "Durante o dia";
 "daypart.evening" = "À noite";
 "daypart.morning" = "De manhã";
@@ -206,7 +206,7 @@
 "report.avg.all" = "Média";
 "report.avg.evening" = "Média da noite";
 "report.avg.morning" = "Média da manhã";
-"report.chart.goal" = "Cada traço é a média de um momento do dia. A pontilhado: o objetivo, %@. A tabela indica cada medição.";
+"report.chart.goal" = "Cada traço é a média de um momento do dia. Zonas sombreadas: o objetivo, %@. A tabela indica cada medição.";
 "report.chart.span" = "Cada traço é a média de um momento do dia, do valor inferior ao superior em mmHg. A tabela indica cada medição.";
 "report.chart.title" = "Valor superior e inferior · mmHg";
 "report.col.bp" = "Tensão arterial";
@@ -301,7 +301,8 @@
 "report.person" = "Nome, data de nascimento";
 "report.person.note" = "Ambos são opcionais, aparecem no topo do PDF e são guardados neste iPhone. Só saem dele se partilhar um relatório ou fizer uma cópia de segurança do iPhone. Se não os indicar, o TensiNote imprime aí uma linha para preencher à mão.";
 "report.today" = "hoje";
-"week.done.full" = "A sua semana de medições está completa.";
+"week.inTarget" = "No objetivo:";
+"week.hits" = "%1$d de %2$d";
 "week.mean.few" = "Média da semana de %d medições, mmHg";
 "week.mean.one" = "Média da semana de %d medição, mmHg";
 "week.mean.other" = "Média da semana de %d medições, mmHg";

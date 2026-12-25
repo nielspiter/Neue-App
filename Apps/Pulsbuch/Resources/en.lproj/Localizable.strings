@@ -32,7 +32,7 @@
 "count.readings.other" = "%d readings";
 "csv.header" = "Date;Time;Systolic (mmHg);Diastolic (mmHg);Pulse (/min);Weight (kg);Tags;Note";
 "day.hint" = "Tap a reading to change it.";
-"day.hint.goal" = "Dotted: your target below %@. Tap a reading to change it.";
+"day.hint.goal" = "Shaded areas: your target below %@. Tap a reading to change it.";
 "daypart.daytime" = "Daytime";
 "daypart.evening" = "Evening";
 "daypart.morning" = "Morning";
@@ -206,7 +206,7 @@
 "report.avg.all" = "Average";
 "report.avg.evening" = "Evening average";
 "report.avg.morning" = "Morning average";
-"report.chart.goal" = "Each stroke is the average for one time of day. Dotted: the target, %@. The table lists every single reading.";
+"report.chart.goal" = "Each stroke is the average for one time of day. Shaded areas: the target, %@. The table lists every single reading.";
 "report.chart.span" = "Each stroke is the average for one time of day, from the lower to the upper value in mmHg. The table lists every single reading.";
 "report.chart.title" = "Upper and lower value · mmHg";
 "report.col.bp" = "Blood pressure";
@@ -301,7 +301,8 @@
 "report.person" = "Name, date of birth";
 "report.person.note" = "Both are optional, appear at the top of the PDF and are saved on this iPhone. They leave it only when you share a report or back up the iPhone. If you leave them out, TensiNote prints a line there to fill in by hand.";
 "report.today" = "today";
-"week.done.full" = "Your week of readings is complete.";
+"week.inTarget" = "In target:";
+"week.hits" = "%1$d of %2$d";
 "week.mean.few" = "Average for the week from %d readings, mmHg";
 "week.mean.one" = "Average for the week from %d reading, mmHg";
 "week.mean.other" = "Average for the week from %d readings, mmHg";

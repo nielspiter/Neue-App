@@ -112,11 +112,11 @@ struct GoalQuestionView: View {
         .padding(.horizontal, Praxis.gutter)
     }
 
-    /// Karte mit zwei Obergrenzen: Unter jeder gepunkteten Linie steht ihre Zahl. Kein Strich dazwischen, das sähe aus wie ein Bereich.
+    /// Karte mit zwei Obergrenzen: In jedem Zielbereich steht seine Zahl. Kein Strich dazwischen, das sähe aus wie ein Bereich.
     private func card(_ target: TargetRange) -> some View {
         let isOn = choice == .preset(target)
         return Button { pick(.preset(target)) } label: {
-            VStack(alignment: .leading, spacing: 26) {
+            VStack(alignment: .leading, spacing: 14) {
                 GoalLimit(value: target.systolicBelow, size: 40)
                 GoalLimit(value: target.diastolicBelow, size: 40)
                 RadioMark(isOn: isOn)

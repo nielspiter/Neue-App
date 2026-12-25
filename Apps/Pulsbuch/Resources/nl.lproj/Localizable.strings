@@ -32,7 +32,7 @@
 "count.readings.other" = "%d metingen";
 "csv.header" = "Datum;Tijd;Boven (mmHg);Onder (mmHg);Pols (/min);Gewicht (kg);Kenmerken;Notitie";
 "day.hint" = "Tik op een meting om die te wijzigen.";
-"day.hint.goal" = "Gestippeld: uw doel onder %@. Tik op een meting om die te wijzigen.";
+"day.hint.goal" = "Getinte vlakken: uw doel onder %@. Tik op een meting om die te wijzigen.";
 "daypart.daytime" = "Overdag";
 "daypart.evening" = "’s Avonds";
 "daypart.morning" = "’s Ochtends";
@@ -206,7 +206,7 @@
 "report.avg.all" = "Gemiddelde";
 "report.avg.evening" = "Gemiddeld ’s avonds";
 "report.avg.morning" = "Gemiddeld ’s ochtends";
-"report.chart.goal" = "Elke streep is het gemiddelde van één dagdeel. Gestippeld: het doel, %@. De tabel noemt elke losse meting.";
+"report.chart.goal" = "Elke streep is het gemiddelde van één dagdeel. Getinte vlakken: het doel, %@. De tabel noemt elke losse meting.";
 "report.chart.span" = "Elke streep is het gemiddelde van één dagdeel, van onder- tot bovenwaarde in mmHg. De tabel noemt elke losse meting.";
 "report.chart.title" = "Boven- en onderwaarde · mmHg";
 "report.col.bp" = "Bloeddruk";
@@ -301,7 +301,8 @@
 "report.person" = "Naam, geboortedatum";
 "report.person.note" = "Beide zijn optioneel, staan boven aan de pdf en worden op deze iPhone bewaard. Ze verlaten de iPhone alleen als u een rapport deelt of een reservekopie maakt. Vult u niets in, dan drukt TensiNote daar een lijn af om met de hand in te vullen.";
 "report.today" = "vandaag";
-"week.done.full" = "Uw meetweek is compleet.";
+"week.inTarget" = "Binnen doel:";
+"week.hits" = "%1$d van %2$d";
 "week.mean.few" = "Weekgemiddelde van %d metingen, mmHg";
 "week.mean.one" = "Weekgemiddelde van %d meting, mmHg";
 "week.mean.other" = "Weekgemiddelde van %d metingen, mmHg";
