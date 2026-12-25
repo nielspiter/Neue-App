@@ -1390,19 +1390,19 @@ final class WegbuchTests: XCTestCase {
     @MainActor
     func testTripPiecesAreToScale() {
         let usual = TripsView.scale(longest: 24)
-        XCTAssertEqual(usual, 4.4)
+        XCTAssertEqual(usual, 3.2)
         let six = TripsView.height(km: 6, scale: usual)
         XCTAssertEqual(TripsView.height(km: 12, scale: usual), six * 2, accuracy: 0.01)
         XCTAssertEqual(TripsView.height(km: 24, scale: usual), six * 4, accuracy: 0.01)
         // Eine lange Fahrt macht den Maßstab kleiner, das Verhältnis bleibt.
         let long = TripsView.scale(longest: 80)
-        XCTAssertEqual(TripsView.height(km: 80, scale: long), 160, accuracy: 0.01)
-        XCTAssertEqual(TripsView.height(km: 40, scale: long), 80, accuracy: 0.01)
+        XCTAssertEqual(TripsView.height(km: 80, scale: long), 96, accuracy: 0.01)
+        XCTAssertEqual(TripsView.height(km: 40, scale: long), 48, accuracy: 0.01)
         // Grenzen: sehr kurz und sehr lang.
         XCTAssertEqual(TripsView.height(km: 0.5, scale: usual), 10)
-        XCTAssertEqual(TripsView.height(km: 900, scale: TripsView.scale(longest: 900)), 160)
+        XCTAssertEqual(TripsView.height(km: 900, scale: TripsView.scale(longest: 900)), 96)
         XCTAssertGreaterThan(TripsView.height(km: 13, scale: TripsView.scale(longest: 900)), 10)
-        XCTAssertEqual(TripsView.scale(longest: 0), 4.4)
+        XCTAssertEqual(TripsView.scale(longest: 0), 3.2)
     }
 
     /// Monatsbild: gleich lange Reihen, nichts geht verloren, geteilte Fahrten sind markiert.

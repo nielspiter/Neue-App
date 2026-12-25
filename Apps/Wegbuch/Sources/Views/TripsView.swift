@@ -81,14 +81,24 @@ struct TripsView: View {
                     .minimumScaleFactor(0.7)
             }
             .buttonStyle(.plain)
-            WegRoundButton(symbol: "chevron.left", label: T("trips.month.previous"), enabled: index > 0) { month = months[index - 1] }
-            WegRoundButton(symbol: "chevron.right", label: T("trips.month.next"), enabled: index + 1 < months.count) {
-                month = months[index + 1]
+            // Ein Pfeil steht nur da, wenn es in seine Richtung einen Monat gibt; sein Platz bleibt frei, damit der andere nicht springt.
+            if months.count > 1 {
+                monthArrow("chevron.left", T("trips.month.previous"), to: index > 0 ? months[index - 1] : nil)
+                monthArrow("chevron.right", T("trips.month.next"), to: index + 1 < months.count ? months[index + 1] : nil)
             }
         }
         .wegMargin()
         .padding(.top, 8)
         .padding(.bottom, 4)
+    }
+
+    @ViewBuilder
+    private func monthArrow(_ symbol: String, _ label: String, to target: Date?) -> some View {
+        if let target {
+            WegRoundButton(symbol: symbol, label: label) { month = target }
+        } else {
+            Color.clear.frame(width: 44, height: 44).accessibilityHidden(true)
+        }
     }
 
     /// Umschalter, nur bei mehreren Fahrzeugen.
@@ -200,23 +210,27 @@ struct TripsView: View {
         .padding(.bottom, 2)
     }
 
-    /// Punkte je Kilometer, für den ganzen Monat gleich: 4,4, bei langen Fahrten so viel weniger, dass die längste auf 160
+    /// Eingetragene Fahrten sind schmaler: Was offen ist oder fehlt, tritt im Band hervor.
+    private static let bookedWidth: CGFloat = 24
+
+    /// Punkte je Kilometer, für den ganzen Monat gleich: 3,2, bei langen Fahrten so viel weniger, dass die längste auf 96
     /// passt. Unter 1,2 geht es nicht, sonst wäre der Alltag neben einer Urlaubsfahrt nicht mehr zu sehen.
     static func scale(longest: Double) -> CGFloat {
-        guard longest > 0 else { return 4.4 }
-        return min(max(160 / CGFloat(longest), 1.2), 4.4)
+        guard longest > 0 else { return 3.2 }
+        return min(max(96 / CGFloat(longest), 1.2), 3.2)
     }
 
-    /// Höhe eines Stücks im Maßstab; nur sehr kurze Fahrten bekommen ein Mindestmaß, sehr lange enden bei 160.
-    static func height(km: Double, scale: CGFloat) -> CGFloat { min(max(CGFloat(km) * scale, 10), 160) }
+    /// Höhe eines Stücks im Maßstab; nur sehr kurze Fahrten bekommen ein Mindestmaß, sehr lange enden bei 96.
+    static func height(km: Double, scale: CGFloat) -> CGFloat { min(max(CGFloat(km) * scale, 10), 96) }
 
     /// Stück und Text. Die Zeile bleibt antippbar hoch, auch wenn das Stück kürzer ist. Bei großer Schrift ist der Text viel
     /// höher als jedes Stück; dort begleitet ein schmaler Streifen in der Farbe die ganze Zeile.
-    private func track<Block: View, Words: View>(km: Double, scale: CGFloat, @ViewBuilder block: () -> Block,
+    private func track<Block: View, Words: View>(km: Double, scale: CGFloat, width: CGFloat? = nil, @ViewBuilder block: () -> Block,
                                                  @ViewBuilder words: () -> Words) -> some View {
         let length: CGFloat = Self.height(km: km, scale: scale)
         return HStack(alignment: .center, spacing: 16) {
-            block().frame(width: trackWidth, height: large ? nil : length)
+            block().frame(width: large ? trackWidth : (width ?? trackWidth), height: large ? nil : length)
+                .frame(width: trackWidth, alignment: .leading)
             words()
                 .padding(.vertical, large ? 6 : 1)
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
@@ -228,8 +242,9 @@ struct TripsView: View {
     private func tripRow(_ trip: Trip, conflict: Bool, scale: CGFloat) -> some View {
         let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(alignment: .top, spacing: 10))
         let ink: Color = trip.deleted ? W.mute : W.fg
+        let isOpen: Bool = !trip.deleted && RoadKind(trip) == .open
         return Button { path.append(trip.id) } label: {
-            track(km: trip.distance, scale: scale) {
+            track(km: trip.distance, scale: scale, width: isOpen ? nil : Self.bookedWidth) {
                 if trip.deleted {
                     RoundedRectangle(cornerRadius: W.corner, style: .continuous).strokeBorder(W.line, lineWidth: 2)
                 } else {
@@ -238,7 +253,7 @@ struct TripsView: View {
             } words: {
                 layout {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(TripText.route(trip)).weg(.bodyStrong).foregroundStyle(ink)
+                        Text(TripText.route(trip)).weg(isOpen ? .bodyStrong : .body).foregroundStyle(ink)
                             .strikethrough(trip.deleted)
                         Text(what(trip)).weg(.note).foregroundStyle(W.mute)
                         TripFlags(trip: trip, conflict: conflict)

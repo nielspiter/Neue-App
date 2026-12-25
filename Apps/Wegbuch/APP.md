@@ -12,7 +12,7 @@ abläuft; Änderungen bleiben sichtbar (Prüfsummen-Kette), Monatsbericht als PD
 | Gratis | 15 neue Fahrten im Monat; Lesen und Export gespeicherter Fahrten immer |
 | Aufbau | eigene Seiten: Begrüßung und Bezahlseite (`StartView`, `PlusPage`), eigene Leiste (`WegDock`); Profil aus dem Kern |
 | Aussehen | „Die Strecke“: Alle Kilometer sind ein durchgehendes Band, jede Fahrt ein Stück in ihrer Länge. Gelb = Angabe fehlt, Kobalt/Hellblau/Grau = im Buch, leer mit Rand = Kilometer fehlen; Sofia Sans (`Views/WegStyle.swift`, `Views/Strecke.swift`, Regeln in `Road.swift`) |
-| Bedienung im Band | Eingang: eine Fahrt, eine Fahrtart, ein Knopf; bis zu zwei weitere offene Fahrten als beschriftete Stücke darunter (Tippen holt sie nach oben), ab vier offenen als Zeilen mit „Alle … eintragen“. „Neu“ und erste Fahrt: die freie Straße ist die Startfläche (`RoadStart`). Fahrten: nach Tagen mit Summe (`Rules.dayHeads`) |
+| Bedienung im Band | Eingang: eine Fahrt groß im Band (Fahrtart, Angaben mit Herkunft des Vorschlags, ein Knopf), jede weitere offene als ruhige Zeile, darunter „Alle … eintragen“. „Neu“ und erste Fahrt: die freie Straße ist die Startfläche (`RoadStart`). Fahrten: nach Tagen mit Summe (`Rules.dayHeads`), eingetragene schmal, offene und fehlende breit; höchstens 96 hoch |
 | Sprachen | DE, EN, FR, ES, IT, PT, NL, PL (`werkzeuge/texte.py`), Sprachauswahl unter Mehr |
 | Alter / Hinweise | kein Mindestalter; Hinweis „Finanzamt entscheidet“ in Bericht und Hilfe; nie „anerkannt“ |
 

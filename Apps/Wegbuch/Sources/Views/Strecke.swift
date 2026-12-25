@@ -99,8 +99,6 @@ struct RoadStrip: View {
     var bookedLabel: String?
     /// In langen Formularen flacher, damit die Felder Platz haben.
     var height: CGFloat = 104
-    /// Höhe bei großer Schrift; im Eingang flacher, damit Knopf und Fahrtarten Platz haben.
-    var largeHeight: CGFloat = 96
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -127,7 +125,7 @@ struct RoadStrip: View {
                 piece.frame(width: width)
                 RoadBlock(kind: after).padding(.trailing, -14)
             }
-            .frame(height: large ? largeHeight : height)
+            .frame(height: large ? 96 : height)
             .clipped()
             if showsStands { stands(width, left: left) }
         }
@@ -163,7 +161,7 @@ struct RoadStrip: View {
             }
             .overlay(alignment: .leading) {
                 Text(label)
-                    .font(.custom("SofiaSans-Regular", fixedSize: large ? min(largeHeight * 0.7, 60) : (height < 90 ? height * 0.6 : 56)))
+                    .font(.custom("SofiaSans-Regular", fixedSize: large ? 60 : (height < 90 ? height * 0.6 : 56)))
                     .foregroundStyle(ink)
                     .lineLimit(1)
                     .minimumScaleFactor(0.4)
@@ -202,12 +200,11 @@ extension RoadStrip {
     /// Das Band für eine Fahrt, mit ihren wirklichen Nachbarn. `kind`: nur für die laufende Fahrt; `booked`: gerade
     /// eingetragene Fahrt direkt davor.
     init(_ trip: Trip, in trips: [Trip], kind: RoadKind? = nil, target: Purpose? = nil, filled: Bool = false, booked: Trip? = nil,
-         height: CGFloat = 104, largeHeight: CGFloat = 96, showsStands: Bool = true) {
+         height: CGFloat = 104, showsStands: Bool = true) {
         let around = Rules.roadAround(trip, in: trips)
         self.init(before: around.before, main: kind ?? RoadKind(trip), after: around.after, label: TripText.km(trip),
                   km: trip.distance > 0 ? trip.distance : nil, start: trip.odoStart, end: trip.odoEnd, showsStands: showsStands,
-                  target: target, filled: filled, bookedLabel: booked.map { TripText.km($0) }, height: height,
-                  largeHeight: largeHeight)
+                  target: target, filled: filled, bookedLabel: booked.map { TripText.km($0) }, height: height)
     }
 }
 
@@ -276,11 +273,14 @@ struct RoadWall: View {
     let parts: [RoadPart]
     /// Die Reihen laufen beim Erscheinen nacheinander zu.
     let closes: Bool
+    /// Statt mehrerer Reihen eine einzige in dieser Höhe.
+    let lineHeight: CGFloat?
     @State private var shown: Bool
 
-    init(parts: [RoadPart], closes: Bool = false) {
+    init(parts: [RoadPart], closes: Bool = false, lineHeight: CGFloat? = nil) {
         self.parts = parts
         self.closes = closes
+        self.lineHeight = lineHeight
         _shown = State(initialValue: !closes)
     }
 
@@ -299,11 +299,11 @@ struct RoadWall: View {
     }
 
     var body: some View {
-        let rows: [[WallPiece]] = Rules.wall(parts, rows: Self.rows(parts.count))
+        let rows: [[WallPiece]] = Rules.wall(parts, rows: lineHeight == nil ? Self.rows(parts.count) : 1)
         VStack(spacing: 3) {
             ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
                 line(row)
-                    .frame(height: Self.rowHeight(rows.count))
+                    .frame(height: lineHeight ?? Self.rowHeight(rows.count))
                     .mask(alignment: .leading) {
                         Rectangle().scaleEffect(x: shown ? 1 : 0, y: 1, anchor: .leading)
                     }

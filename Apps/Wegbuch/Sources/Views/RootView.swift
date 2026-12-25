@@ -87,7 +87,6 @@ struct RootView: View {
                     sheet = nil
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { open(next) }
                 }
-                .modifier(PlusHeight())
             case .newTrip:
                 TripEditorView(mode: .new)
             case .newTripTo(let to):
@@ -333,13 +332,14 @@ struct WegDock: View {
     }
 }
 
-/// Blatt „Neu“ in eigener Höhe; bei großer Schrift ganz.
+/// Blatt „Neu“ genau so hoch wie sein Inhalt; bei großer Schrift ganz.
 private struct PlusHeight: ViewModifier {
+    let height: CGFloat
     @Environment(\.dynamicTypeSize) private var typeSize
 
     func body(content: Content) -> some View {
         content
-            .presentationDetents(typeSize >= .xxLarge ? [.large] : [.height(540), .large])
+            .presentationDetents(typeSize >= .xxLarge ? [.large] : [.height(height), .large])
             .presentationCornerRadius(32)
             .presentationDragIndicator(.visible)
     }
@@ -351,10 +351,23 @@ struct PlusView: View {
     @Environment(LogbookStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     let choose: (Sheet) -> Void
+    /// Gemessene Höhe des Inhalts; der Startwert gilt nur für das erste Bild.
+    @State private var contentHeight: CGFloat = 390
+    /// Schließen-Knopf mit seinen Rändern und der Rand unter dem Inhalt (`WegPage`).
+    private static let frameHeight: CGFloat = 102
+
+    init(choose: @escaping (Sheet) -> Void) { self.choose = choose }
 
     var body: some View {
-        let last = store.roadTrips.first { !$0.deleted && $0.vehicleID == store.drivingVehicleID }
         WegPage("", onLeave: { dismiss() }) {
+            content.onGeometryChange(for: CGFloat.self) { $0.size.height.rounded() } action: { contentHeight = $0 }
+        }
+        .modifier(PlusHeight(height: contentHeight + Self.frameHeight))
+    }
+
+    private var content: some View {
+        let last = store.roadTrips.first { !$0.deleted && $0.vehicleID == store.drivingVehicleID }
+        return VStack(alignment: .leading, spacing: 0) {
             if store.usableVehicles.count > 1 {
                 Text(TripText.vehicle(store.drivingVehicle)).wegNote().wegMargin().padding(.bottom, 8)
             }

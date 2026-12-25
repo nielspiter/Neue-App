@@ -36,7 +36,8 @@ struct StartView: View {
     }
 }
 
-/// Begrüßung: ein Band mit einem Loch; das fehlende Stück „13 km, Zuhause → Büro“ fällt hinein und schließt es.
+/// Begrüßung: oben das Band mit der Lücke „13 km fehlen“, darunter dasselbe Band, in dem sich die Lücke mit der Fahrt füllt.
+/// Beides bleibt stehen, damit auch das ruhende Bild zeigt, was der Text verspricht.
 struct WelcomeView: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -59,8 +60,8 @@ struct WelcomeView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             .wegMargin()
-            // Größte Schrift: Das Band ist gleich geschlossen, damit der Knopf ohne den Weg des Stücks höher rückt.
-            band.padding(.top, large ? 24 : 150)
+            // Größte Schrift: flachere Bänder, damit der Knopf höher rückt.
+            bands.padding(.top, large ? 24 : 48)
         } foot: {
             VStack(spacing: 12) {
                 Button(T("setup.create"), action: onDone)
@@ -78,24 +79,41 @@ struct WelcomeView: View {
                 return
             }
             try? await Task.sleep(nanoseconds: 700_000_000)
-            withAnimation(.spring(duration: 0.55, bounce: 0.2)) { closed = true }
+            withAnimation(.easeInOut(duration: 0.6)) { closed = true }
         }
     }
 
     private var large: Bool { typeSize.isAccessibilitySize }
 
-    private var band: some View {
-        let width: CGFloat = 244
-        return HStack(spacing: 3) {
+    private var bands: some View {
+        VStack(spacing: large ? 10 : 18) {
+            band(height: large ? 56 : 92) {
+                Text(T("gap.missing", "13")).weg(.section).foregroundStyle(W.fg)
+                    .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .padding(.horizontal, 18)
+            }
+            band(height: large ? 104 : 132) {
+                piece.mask(alignment: .leading) {
+                    Rectangle().scaleEffect(x: closed || reduceMotion ? 1 : 0, y: 1, anchor: .leading)
+                }
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("gap.missing", "13") + "; 13\u{00A0}" + T("unit.km") + ", " + T("demo.home") + " → " + T("demo.office"))
+    }
+
+    /// Zwei eingetragene Fahrten und dazwischen die Stelle, um die es geht.
+    private func band<Middle: View>(height: CGFloat, @ViewBuilder middle: () -> Middle) -> some View {
+        HStack(spacing: 3) {
             RoadBlock(kind: .booked(.business)).padding(.leading, -14)
             RoadBlock(kind: .hole)
-                .overlay { piece.offset(y: closed || large ? 0 : -146) }
-                .frame(width: width)
+                .overlay(alignment: .leading) { middle() }
+                .frame(width: 244)
             RoadBlock(kind: .booked(.business)).padding(.trailing, -14)
         }
-        .frame(height: 150)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("13\u{00A0}" + T("unit.km") + ", " + T("demo.home") + " → " + T("demo.office"))
+        .frame(height: height)
     }
 
     private var piece: some View {

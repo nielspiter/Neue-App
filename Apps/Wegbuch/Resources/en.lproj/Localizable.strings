@@ -32,7 +32,6 @@
 "due.one" = "1 day left";
 "due.days" = "%ld days left";
 "inbox.confirmAll" = "Save all %ld as shown";
-"inbox.tile.hint" = "Brings this trip to the top to sort it.";
 "inbox.suggestion" = "Suggested: %@";
 "inbox.empty.message" = "New trips appear here. Sort each one within 7 days.";
 "trip.noRoute" = "Route missing";
