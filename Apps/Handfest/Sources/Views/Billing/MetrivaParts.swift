@@ -60,10 +60,12 @@ struct GroupTitle: View {
                 .font(.app(.title3, .semibold))
                 .foregroundStyle(alert ? Palette.alert : Palette.ink)
         } trailing: {
-            Text(trailing)
-                .font(.app(.subheadline))
-                .monospacedDigit()
-                .foregroundStyle(Palette.muted)
+            if !trailing.isEmpty {
+                Text(trailing)
+                    .font(.app(.subheadline))
+                    .monospacedDigit()
+                    .foregroundStyle(Palette.muted)
+            }
         }
         .padding(.top, 28)
         .padding(.bottom, 6)
@@ -163,22 +165,7 @@ struct InkPillStyle: ButtonStyle {
     }
 }
 
-/// Weiße Karte mit Radius 20 und feinem Schatten.
-struct SoftCard: ViewModifier {
-    var padding: CGFloat = 20
-
-    func body(content: Content) -> some View {
-        content
-            .padding(padding)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Palette.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-            .shadow(color: .black.opacity(0.04), radius: 8, y: 2)
-    }
-}
-
 extension View {
-    func softCard(padding: CGFloat = 20) -> some View { modifier(SoftCard(padding: padding)) }
-
     /// Rollt der Inhalt unter die Uhr, deckt die Seitenfarbe ihn dort ab.
     func coversStatusBar() -> some View {
         overlay(alignment: .top) {

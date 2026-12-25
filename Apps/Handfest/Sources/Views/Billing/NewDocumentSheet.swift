@@ -25,11 +25,11 @@ enum NewDocument {
     }
 }
 
-/// Blatt hinter dem Plus (Schlussfassung v2, s3): zwei Karten nebeneinander – Rechnung (schwarz) und Angebot (hellgrau),
-/// je mit der nächsten Nummer; darunter leise „Zuletzt: …“. „Aus Foto“ steht auf dem Blatt, nicht hier.
-/// Bei sehr großer Schrift liegen die Karten untereinander und das Blatt rollt.
+/// Blatt hinter dem Plus: zwei kleine Blätter nebeneinander, Angebot und Rechnung, je mit der nächsten Nummer. Darunter der
+/// kürzeste Weg von der Baustelle: „Mit Aufmaß beginnen“. „Aus Foto“ steht auf dem Blatt, nicht hier.
+/// Bei sehr großer Schrift liegen die Blätter untereinander und die Seite rollt.
 struct NewDocumentSheet: View {
-    enum Choice { case invoice, offer }
+    enum Choice { case invoice, offer, measure }
 
     @Environment(BillingStore.self) private var store
     @Environment(\.dismiss) private var dismiss
@@ -37,35 +37,31 @@ struct NewDocumentSheet: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let cards = isLargeText ? AnyLayout(VStackLayout(spacing: 12)) : AnyLayout(HStackLayout(spacing: 12))
+        let papers = isLargeText ? AnyLayout(VStackLayout(spacing: 14)) : AnyLayout(HStackLayout(spacing: 14))
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 Text(T("new.title"))
                     .font(.app(.title2, .semibold))
                     .foregroundStyle(Palette.ink)
-                    .padding(.top, 28)
+                    .accessibilityAddTraits(.isHeader)
+                    .padding(.top, 30)
                     .padding(.bottom, 20)
-                cards {
-                    card(.invoice, kind: .invoice, title: T("new.invoice"), detail: T("new.invoice.short"), dark: true)
-                    card(.offer, kind: .offer, title: T("new.offer"), detail: T("new.offer.short"), dark: false)
+                papers {
+                    paper(.offer, kind: .offer, title: T("new.offer"), detail: T("new.offer.short"))
+                    paper(.invoice, kind: .invoice, title: T("new.invoice"), detail: T("new.invoice.short"))
                 }
-                if let last {
-                    Text(last)
-                        .font(.app(.subheadline))
-                        .foregroundStyle(Palette.muted)
-                        .padding(.top, 18)
-                }
+                measureRow.padding(.top, 18)
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 20)
         }
         .scrollBounceBehavior(.basedOnSize)
-        .background(Palette.card.ignoresSafeArea())
-        .presentationDetents(isLargeText ? [.large] : [.height(360), .large])
+        .background(Palette.desk.ignoresSafeArea())
+        .presentationDetents(isLargeText ? [.large] : [.height(400), .large])
         .presentationDragIndicator(.visible)
     }
 
-    private var isLargeText: Bool { typeSize.isAccessibilitySize }
+    private var isLargeText: Bool { typeSize >= .xxxLarge }
 
     private func choose(_ choice: Choice) {
         Haptics.tap()
@@ -73,48 +69,66 @@ struct NewDocumentSheet: View {
         onChoose(choice)
     }
 
-    /// „Zuletzt: Rechnung an Hausverwaltung Ahornweg, gestern“.
-    private var last: String? {
-        guard let doc = store.latestDocument else { return nil }
-        let formatter = RelativeDateTimeFormatter()
-        formatter.locale = LanguageSettings.shared.locale
-        formatter.dateTimeStyle = .named
-        formatter.unitsStyle = .full
-        let cal = Calendar.current
-        let days = cal.dateComponents([.day], from: cal.startOfDay(for: doc.issueDate), to: cal.startOfDay(for: store.today)).day ?? 0
-        let when = formatter.localizedString(from: DateComponents(day: -max(0, days)))
-        return T("new.last", doc.kind.title, doc.customer.name, when)
-    }
-
-    /// Eine Karte: oben leise „nächste Nummer“ mit der Nummer, unten groß die Art und ein kurzer Satz.
-    private func card(_ choice: Choice, kind: DocumentKind, title: String, detail: String, dark: Bool) -> some View {
-        Button { choose(choice) } label: {
+    /// Ein kleines Blatt: oben die Art, darunter die Nummer, die es bekommt, unten ein kurzer Satz.
+    private func paper(_ choice: Choice, kind: DocumentKind, title: String, detail: String) -> some View {
+        let number = store.nextNumber(for: kind)
+        return Button { choose(choice) } label: {
             VStack(alignment: .leading, spacing: 0) {
-                Text(T("new.nextNumber"))
-                    .font(.app(.footnote))
-                    .foregroundStyle(dark ? AppRecipe.onInk.opacity(0.7) : Palette.muted)
-                Text(store.nextNumber(for: kind))
-                    .font(.app(.body, .medium))
-                    .monospacedDigit()
-                    .kerning(1)
-                    .foregroundStyle(dark ? AppRecipe.onInk : Palette.ink)
-                    .padding(.top, 2)
-                Spacer(minLength: 24)
                 Text(title)
-                    .font(.app(.title2, .semibold))
-                    .foregroundStyle(dark ? AppRecipe.onInk : Palette.ink)
+                    .font(.app(.title3, .semibold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                Text(number)
+                    .font(.app(.subheadline))
+                    .monospacedDigit()
+                    .foregroundStyle(Palette.muted)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .padding(.top, 2)
+                Rectangle().fill(Palette.ink).frame(height: 1.2).padding(.top, 10)
+                // Leere Zeilen, die gleich ausgefüllt werden.
+                ForEach(0..<2, id: \.self) { _ in
+                    Rectangle().fill(Palette.line).frame(height: 1).padding(.top, 15)
+                }
+                Spacer(minLength: 16)
                 Text(detail)
                     .font(.app(.subheadline))
-                    .foregroundStyle(dark ? AppRecipe.onInk.opacity(0.7) : Palette.muted)
-                    .lineLimit(isLargeText ? nil : 2)
+                    .foregroundStyle(Palette.muted)
                     .multilineTextAlignment(.leading)
             }
+            .foregroundStyle(Palette.ink)
             .padding(16)
-            .frame(maxWidth: .infinity, minHeight: 150, alignment: .leading)
-            .background(dark ? AppRecipe.ink : Palette.canvas, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-            .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .frame(maxWidth: .infinity, minHeight: 172, alignment: .leading)
+            .paperSurface(marks: false)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityHint(T("new.nextNumber") + " " + store.nextNumber(for: kind))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(title)
+        .accessibilityHint(T("new.nextNumber") + " " + number)
+        .accessibilityAddTraits(.isButton)
+    }
+
+    private var measureRow: some View {
+        Button { choose(.measure) } label: {
+            HStack(spacing: 16) {
+                WallSketch(walls: [CGSize(width: 4.8, height: 2.5)], showsLabels: false)
+                    .frame(width: 108, height: 76)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(T("new.measure")).font(.app(.body, .semibold)).foregroundStyle(Palette.ink)
+                    Text(T("new.measure.sub")).font(.app(.subheadline)).foregroundStyle(Palette.muted)
+                }
+                .multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right")
+                    .font(.app(.footnote, .semibold))
+                    .foregroundStyle(Palette.faint)
+                    .accessibilityHidden(true)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
     }
 }

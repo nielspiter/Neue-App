@@ -3,8 +3,8 @@ import PhotoCore
 
 /// Menüleiste der App: Rechnungen · Angebote · [+ Neu] · Kunden · Mehr.
 /// Eigene Leiste statt der des Kerns, weil sie auf Unterseiten ganz verschwindet: Beim Schreiben und Senden gehört der
-/// untere Rand allein der Summe und dem Hauptknopf (Prüfbericht D1). Der Plus-Knopf ist Limette, damit je Bildschirm
-/// höchstens ein schwarzer Knopf steht (D4).
+/// untere Rand allein der Summe und dem Hauptknopf (Prüfbericht D1). Das Plus ist nur umrandet, damit je Bildschirm
+/// höchstens eine gefüllte Fläche steht; über dem gewählten Bereich liegt ein Stück Maßband.
 struct MetrivaShell<Invoices: View, Offers: View, Customers: View, More: View>: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -56,28 +56,26 @@ struct MetrivaShell<Invoices: View, Offers: View, Customers: View, More: View>: 
             Button {
                 onNew()
             } label: {
-                VStack(spacing: 3) {
+                VStack(spacing: 4) {
                     Image(systemName: "plus")
-                        .font(.system(size: 21, weight: .semibold))
-                        .foregroundStyle(Color(hex: 0x101418))
-                        .frame(width: 52, height: 52)
-                        .background(AppRecipe.lime, in: Circle())
+                        .font(.system(size: 15, weight: .semibold))
+                        .frame(width: 30, height: 24)
+                        .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous).stroke(Palette.ink, lineWidth: 1.8))
                     if !typeSize.isAccessibilitySize {
-                        Text(T("tab.new")).font(.app(.caption2, .medium)).foregroundStyle(Palette.ink).lineLimit(1)
+                        Text(T("tab.new")).font(.app(.caption2, .semibold)).lineLimit(1).minimumScaleFactor(0.8)
                     }
                 }
-                .frame(maxWidth: .infinity)
+                .foregroundStyle(Palette.ink)
+                .frame(maxWidth: .infinity, minHeight: 48)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .offset(y: -14)
-            .padding(.bottom, -14)
             .accessibilityLabel(T("new.a11y"))
             tab("customers", T("tab.customers"), "person.2")
             tab("more", T("tab.more"), "ellipsis")
         }
         .padding(.horizontal, 8)
-        .padding(.top, 8)
+        .padding(.top, 14)
         .background {
             Palette.card
                 .ignoresSafeArea(edges: .bottom)
@@ -105,6 +103,9 @@ struct MetrivaShell<Invoices: View, Offers: View, Customers: View, More: View>: 
             .foregroundStyle(selected ? Palette.ink : Palette.muted)
             .frame(maxWidth: .infinity, minHeight: 48)
             .contentShape(Rectangle())
+            .overlay(alignment: .top) {
+                if selected { TapeTab().offset(y: -14) }
+            }
         }
         .buttonStyle(.plain)
         .accessibilityLabel(title)
@@ -142,6 +143,28 @@ extension PageHeader where Trailing == EmptyView {
     init(title: String) { self.init(title: title) { EmptyView() } }
 }
 
+/// Lupe im Kopf einer Seite: Das Suchfeld erscheint erst, wenn jemand sucht.
+struct SearchToggle: View {
+    @Binding var isSearching: Bool
+    @Binding var text: String
+
+    var body: some View {
+        Button {
+            withAnimation(.snappy(duration: 0.2)) { isSearching.toggle() }
+            if !isSearching { text = "" }
+        } label: {
+            Image(systemName: isSearching ? "xmark" : "magnifyingglass")
+                .font(.system(size: 20, weight: .medium))
+                .foregroundStyle(Palette.ink)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .padding(.trailing, -10)
+        .accessibilityLabel(isSearching ? T("common.close") : T("common.search"))
+    }
+}
+
 /// Suchfeld im Stil der App (ersetzt das des Systems, das eine leere Zeile über dem Titel erzwingt).
 struct SearchBox: View {
     let prompt: String
@@ -155,10 +178,9 @@ struct SearchBox: View {
                 .focused($focused)
                 .submitLabel(.search)
                 .autocorrectionDisabled()
-            if !text.isEmpty || focused {
+            if !text.isEmpty {
                 Button {
                     text = ""
-                    focused = false
                 } label: {
                     Image(systemName: "xmark.circle.fill")
                         .foregroundStyle(Palette.faint)
@@ -170,6 +192,7 @@ struct SearchBox: View {
                 .accessibilityLabel(T("common.cancel"))
             }
         }
+        .onAppear { focused = true }
         .padding(.horizontal, 12)
         .frame(minHeight: 44)
         .background(Palette.field, in: RoundedRectangle(cornerRadius: 12, style: .continuous))

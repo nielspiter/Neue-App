@@ -15,6 +15,7 @@ struct PaperSheet: View {
         var newItem: () -> Void
         var articles: () -> Void
         var photo: () -> Void
+        var measure: () -> Void
         var note: () -> Void
     }
 
@@ -27,21 +28,18 @@ struct PaperSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             letterhead
-            hairline.padding(.vertical, 16)
-            address
-            titleBlock.padding(.top, 24)
+            address.padding(.top, 28)
+            titleBlock.padding(.top, 28)
             facts.padding(.top, 10)
             items.padding(.top, 20)
             totals.padding(.top, 18)
             note.padding(.top, 20)
             footer.padding(.top, 20)
         }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 24)
+        .padding(.horizontal, 22)
+        .padding(.vertical, 26)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.card, in: RoundedRectangle(cornerRadius: 4, style: .continuous))
-        .shadow(color: .black.opacity(0.08), radius: 8, y: 2)
-        .environment(\.colorScheme, .light)
+        .paperSurface()
     }
 
     private var hairline: some View { Rectangle().fill(Palette.line).frame(height: 1) }
@@ -57,7 +55,7 @@ struct PaperSheet: View {
             HStack(alignment: .top, spacing: 12) {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(party.name.isEmpty ? T("paper.company.add") : party.name)
-                        .font(.app(.headline))
+                        .font(.app(.title3, .bold))
                         .foregroundStyle(party.name.isEmpty ? Palette.alert : Palette.ink)
                     if !address.isEmpty { Text(address).font(.app(.caption)).foregroundStyle(Palette.muted) }
                     if !contact.isEmpty { Text(contact).font(.app(.caption)).foregroundStyle(Palette.muted) }
@@ -74,24 +72,37 @@ struct PaperSheet: View {
     // MARK: Kunde
 
     private var address: some View {
+        let sender = [company.party.name, company.party.street, [company.party.postcode, company.party.city].filter { !$0.isEmpty }.joined(separator: " ")]
+            .filter { !$0.isEmpty }.joined(separator: " · ")
         let lines = DocumentPDF.lines(doc.customer).components(separatedBy: "\n").filter { !$0.isEmpty }
         return tappable(actions?.customer, hint: T("editor.customer.edit")) {
             if let name = lines.first {
                 VStack(alignment: .leading, spacing: 2) {
+                    // Absenderzeile wie im Fenster des Umschlags.
+                    if !company.party.name.isEmpty, !company.party.street.isEmpty {
+                        Text(sender)
+                            .font(.appFixed(9))
+                            .underline(true, color: Palette.faint)
+                            .foregroundStyle(Palette.muted)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                            .padding(.bottom, 4)
+                            .accessibilityHidden(true)
+                    }
                     Text(name).font(.app(.body, .semibold)).foregroundStyle(Palette.ink)
                     ForEach(Array(lines.dropFirst().enumerated()), id: \.offset) { _, line in
                         Text(line).font(.app(.subheadline)).foregroundStyle(Palette.ink)
                     }
                 }
             } else {
-                placeholder(actions == nil ? T("doc.noCustomer") : T("editor.customer.choose"), symbol: "person")
+                placeholder(actions == nil ? T("doc.noCustomer") : T("editor.customer.choose"))
             }
         }
     }
 
     /// Leere Stelle auf dem Blatt: gestrichelter Rahmen wie ein Feld, das noch ausgefüllt wird.
-    private func placeholder(_ text: String, symbol: String) -> some View {
-        Label(text, systemImage: symbol)
+    private func placeholder(_ text: String) -> some View {
+        Text(text)
             .font(.app(.body, .semibold))
             .foregroundStyle(Palette.ink)
             .padding(.horizontal, 14)
@@ -127,7 +138,11 @@ struct PaperSheet: View {
 
     @ViewBuilder
     private var stampView: some View {
-        if let stamp { PaperStamp(kind: stamp, flip: stampFlip).padding(.trailing, 4) }
+        if let stamp {
+            PaperStamp(kind: stamp, flip: stampFlip)
+                .padding(.trailing, 4)
+                .transition(.scale(scale: 1.8).combined(with: .opacity))
+        }
     }
 
     private var facts: some View {
@@ -198,39 +213,37 @@ struct PaperSheet: View {
     private func adding(_ actions: Actions) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Button(action: actions.newItem) {
-                placeholder(T("item.addLong"), symbol: "plus")
+                placeholder("+ " + T("item.add"))
                     .contentShape(Rectangle())
             }
+            .accessibilityLabel(T("item.addLong"))
             .padding(.top, 14)
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 0) {
-                    photoButton(actions)
-                    Spacer(minLength: 16)
-                    articleButton(actions)
+                    sourceButton(T("paper.measure"), label: T("measure.title"), action: actions.measure)
+                    Spacer(minLength: 14)
+                    sourceButton(T("paper.fromPhoto"), label: T("item.photoSuggest"), action: actions.photo)
+                    Spacer(minLength: 14)
+                    sourceButton(T("paper.fromArticles"), label: T("articles.title"), action: actions.articles)
                 }
                 VStack(alignment: .leading, spacing: 0) {
-                    photoButton(actions)
-                    articleButton(actions)
+                    sourceButton(T("paper.measure"), label: T("measure.title"), action: actions.measure)
+                    sourceButton(T("paper.fromPhoto"), label: T("item.photoSuggest"), action: actions.photo)
+                    sourceButton(T("paper.fromArticles"), label: T("articles.title"), action: actions.articles)
                 }
             }
-            .font(.app(.subheadline, .medium))
+            .font(.app(.subheadline, .semibold))
             .foregroundStyle(Palette.ok)
             .padding(.top, 4)
         }
     }
 
-    private func photoButton(_ actions: Actions) -> some View {
-        Button(action: actions.photo) {
-            Label(T("paper.fromPhoto"), systemImage: "camera").lineLimit(1).frame(minHeight: 44).contentShape(Rectangle())
+    /// Woher die Position kommt: gemessen, aus einem Foto oder aus den eigenen Artikeln.
+    private func sourceButton(_ title: String, label: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title).lineLimit(1).frame(minHeight: 44).contentShape(Rectangle())
         }
-        .accessibilityLabel(T("item.photoSuggest"))
-    }
-
-    private func articleButton(_ actions: Actions) -> some View {
-        Button(action: actions.articles) {
-            Label(T("paper.fromArticles"), systemImage: "tray.full").lineLimit(1).frame(minHeight: 44).contentShape(Rectangle())
-        }
-        .accessibilityLabel(T("articles.title"))
+        .accessibilityLabel(label)
     }
 
     @ViewBuilder
@@ -336,8 +349,8 @@ struct PaperSheet: View {
         if actions != nil || !texts.isEmpty {
             tappable(actions?.note, hint: T("editor.note")) {
                 if texts.isEmpty {
-                    Label(T("paper.note.add"), systemImage: "text.alignleft")
-                        .font(.app(.subheadline, .medium))
+                    Text(T("paper.note.add"))
+                        .font(.app(.subheadline, .semibold))
                         .foregroundStyle(Palette.ok)
                         .frame(minHeight: 44)
                 } else {

@@ -23,7 +23,7 @@ struct StorageNotice: View {
     private func notice<Buttons: View>(title: String, message: String, @ViewBuilder buttons: () -> Buttons) -> some View {
         let row = buttons()
         return VStack(alignment: .leading, spacing: 8) {
-            Label(title, systemImage: "exclamationmark.triangle.fill")
+            Text(title)
                 .font(.app(.subheadline, .semibold))
                 .foregroundStyle(Palette.alert)
             Text(message)
@@ -50,21 +50,18 @@ struct StorageUnavailableView: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 16) {
-                Image(systemName: "lock.doc")
-                    .font(.app(.largeTitle))
-                    .foregroundStyle(Palette.muted)
-                    .accessibilityHidden(true)
-                Text(T("storage.unavailable.title")).font(.app(.title3, .semibold))
+            VStack(alignment: .leading, spacing: 14) {
+                TapeStub().padding(.leading, -24).padding(.bottom, 14)
+                Text(T("storage.unavailable.title")).font(.app(.title2, .semibold)).accessibilityAddTraits(.isHeader)
                 Text(T("storage.unavailable.message")).font(.app(.body)).foregroundStyle(Palette.muted)
                 Button(T("storage.retry")) { store.retryLoading() }
                     .buttonStyle(InkPillStyle())
+                    .padding(.top, 8)
             }
             .foregroundStyle(Palette.ink)
-            .multilineTextAlignment(.center)
             .padding(24)
-            .frame(maxWidth: .infinity)
-            .padding(.top, 80)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.top, 60)
         }
         .background(Palette.canvas.ignoresSafeArea())
     }

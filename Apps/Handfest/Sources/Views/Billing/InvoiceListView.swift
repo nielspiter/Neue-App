@@ -1,9 +1,9 @@
 import SwiftUI
 import PhotoCore
 
-/// Startseite „Rechnungen“ (Prüfbericht D3): große leichte Summe „Noch offen“, darunter EIN Zollstock – im Ziel Schwarz,
-/// überfällig Rot, Teilstriche in festen Beträgen; Tipp auf Rot springt zu den Überfälligen. Darunter Gruppen
-/// Überfällig / Offen / Zuletzt bezahlt / Storniert als Listen ohne Karten.
+/// Startseite „Rechnungen“: oben groß, wie viel Geld aussteht, darunter dasselbe als Maßband – zuerst rot, was überfällig
+/// ist, dann der Rest im Zahlungsziel, der Haken sitzt beim Gesamtbetrag. Tipp auf Rot springt zu den Überfälligen.
+/// Darunter Gruppen Überfällig / Offen / Zuletzt bezahlt / Storniert als Listen ohne Karten.
 struct InvoiceListView: View {
     enum Filter: String, CaseIterable, Identifiable {
         case all, open, overdue, paid, cancelled
@@ -25,7 +25,9 @@ struct InvoiceListView: View {
     @Environment(Navigator.self) private var navigator
     let onNew: () -> Void
     @State private var search = ""
+    @State private var isSearching = false
     @State private var remindID: UUID?
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     /// Wie viele bezahlte Rechnungen unter „Zuletzt bezahlt“ stehen (ältere über die Suche).
     private let recentPaidLimit = 5
@@ -35,11 +37,14 @@ struct InvoiceListView: View {
         NavigationStack(path: $navigator.invoicePath) {
             ScrollViewReader { scroller in ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    PageHeader(title: T("tab.invoices")).padding(.top, 8)
+                    PageHeader(title: T("tab.invoices")) {
+                        if !store.invoices.isEmpty { SearchToggle(isSearching: $isSearching, text: $search) }
+                    }
+                    .padding(.top, 8)
                     if store.invoices.isEmpty {
                         emptyState
                     } else {
-                        SearchBox(prompt: T("invoices.search"), text: $search).padding(.top, 8)
+                        if isSearching { SearchBox(prompt: T("invoices.search"), text: $search).padding(.top, 8) }
                         if search.isEmpty { summary { withAnimation { scroller.scrollTo(Filter.overdue.rawValue, anchor: .top) } } }
                         if visible.isEmpty {
                             Text(T("invoices.none"))
@@ -90,10 +95,6 @@ struct InvoiceListView: View {
         let filter: Filter
         var docs: [BillingDocument]
         var id: String { filter.rawValue }
-        /// Noch offener Betrag; Entwürfe zählen nicht (noch nicht verschickt).
-        var dueCents: Int {
-            docs.filter { DocumentStatus.of($0) != .draft }.reduce(0) { $0 + $1.totals.dueCents }
-        }
     }
 
     private var groups: [StatusGroup] {
@@ -115,62 +116,60 @@ struct InvoiceListView: View {
         doc.payments.map(\.date).max() ?? doc.sentAt ?? doc.issueDate
     }
 
-    // MARK: Kopf: Summe und Mengenleiste
+    // MARK: Kopf: was aussteht, als Zahl und als Maßband
 
     private func summary(showOverdue: @escaping () -> Void) -> some View {
         let totals = store.openSummary()
         let inTarget = totals.open - totals.overdue
-        let step = RulerBar.step(for: totals.open)
-        return VStack(alignment: .leading, spacing: 4) {
-            Text(T("invoices.open"))
-                .font(.app(.subheadline))
+        return VStack(alignment: .leading, spacing: 0) {
+            BigAmount(text: totals.open.euro, size: 58)
+            Text(totals.open > 0 ? T("start.outstanding") : T("start.allPaid"))
+                .font(.app(.body))
                 .foregroundStyle(Palette.muted)
-            BigAmount(text: totals.open.euro)
             if totals.open > 0 {
-                GeometryReader { geo in
-                    let widths = RulerBar.widths([inTarget, totals.overdue], width: geo.size.width)
-                    RulerBar(segments: [
-                        RulerBar.Segment(id: "target", cents: inTarget, color: Palette.inTarget),
-                        RulerBar.Segment(id: "overdue", cents: totals.overdue, color: Palette.alert)
-                    ], stepCents: step)
-                    .frame(maxHeight: .infinity)
-                    // Tippfläche 44 pt hoch genau über dem roten Teil (mindestens 44 pt breit).
-                    if totals.overdue > 0 {
-                        let width = max(44, widths[1])
-                        Button(action: showOverdue) { Color.clear.contentShape(Rectangle()) }
+                VStack(alignment: .leading, spacing: 10) {
+                    MoneyTape(segments: [
+                        MoneyTape.Segment(id: "overdue", cents: totals.overdue, color: Palette.tapeOverdue, ink: .white),
+                        MoneyTape.Segment(id: "target", cents: inTarget, color: Palette.tape, ink: Palette.tapeInk)
+                    ])
+                    .padding(.leading, -20)  // das Band kommt vom Rand
+                    // Unter dem Band dieselbe Reihenfolge: links überfällig, rechts im Ziel.
+                    SideBySide(alignment: .top) {
+                        if totals.overdue > 0 {
+                            Button(action: showOverdue) {
+                                part(totals.overdue, T("start.overdue"), color: Palette.alert, alignment: .leading)
+                                    .frame(minHeight: 44, alignment: .top)
+                                    .contentShape(Rectangle())
+                            }
                             .buttonStyle(.plain)
-                            .frame(width: width, height: geo.size.height)
-                            .offset(x: geo.size.width - width)
-                            .accessibilityLabel(T("start.showOverdue"))
+                            .accessibilityHint(T("start.showOverdue"))
+                        }
+                    } trailing: {
+                        if inTarget > 0 {
+                            part(inTarget, T("start.inTargetWord"), color: Palette.ink,
+                                 alignment: typeSize.isAccessibilitySize ? .leading : .trailing)
+                        }
                     }
                 }
-                .frame(height: 44)
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 16) { legends(inTarget, totals.overdue) }.fixedSize()
-                    VStack(alignment: .leading, spacing: 4) { legends(inTarget, totals.overdue) }
-                }
-                .font(.app(.subheadline))
-                .foregroundStyle(Palette.muted)
-                Text(T("start.rulerStep", step.wholeEuro))
-                    .font(.app(.caption))
-                    .foregroundStyle(Palette.muted)
-                    .padding(.top, 2)
+                .padding(.top, 18)
+            } else {
+                TapeStub().padding(.leading, -20).padding(.top, 18)
             }
         }
-        .padding(.top, 20)
+        .padding(.top, 14)
     }
 
-    @ViewBuilder
-    private func legends(_ inTarget: Int, _ overdue: Int) -> some View {
-        legend(color: Palette.inTarget, text: T("start.inTarget", inTarget.euro))
-        if overdue > 0 { legend(color: Palette.alert, text: T("start.overdueSum", overdue.euro)) }
-    }
-
-    private func legend(color: Color, text: String) -> some View {
-        HStack(spacing: 6) {
-            Circle().fill(color).frame(width: 8, height: 8)
-            Text(text).monospacedDigit().minimumScaleFactor(0.8)
+    private func part(_ cents: Int, _ word: String, color: Color, alignment: HorizontalAlignment) -> some View {
+        VStack(alignment: alignment, spacing: 0) {
+            Text(cents.euro)
+                .font(.app(.title3, .semibold))
+                .monospacedDigit()
+                .foregroundStyle(color)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+            Text(word).font(.app(.subheadline)).foregroundStyle(color == Palette.alert ? Palette.alert : Palette.muted)
         }
+        .accessibilityElement(children: .combine)
     }
 
     // MARK: Gruppen
@@ -179,14 +178,14 @@ struct InvoiceListView: View {
     private func section(_ group: StatusGroup) -> some View {
         switch group.filter {
         case .overdue:
-            GroupTitle(title: group.filter.title, trailing: group.dueCents.euro, alert: true)
+            GroupTitle(title: group.filter.title, alert: true)
                 .id(Filter.overdue.rawValue)
         case .paid:
             GroupTitle(title: T("start.recentlyPaid"), trailing: monthTrailing)
         case .cancelled:
             GroupTitle(title: T("filter.cancelled"))
         default:
-            GroupTitle(title: group.filter.title, trailing: group.dueCents.euro)
+            GroupTitle(title: group.filter.title)
         }
         ForEach(Array(group.docs.enumerated()), id: \.element.id) { index, doc in
             row(doc, in: group.filter, isLast: index == group.docs.count - 1)
@@ -270,68 +269,71 @@ struct InvoiceListView: View {
         }
     }
 
-    /// Leer-Zustand linksbündig wie ein Notizzettel, ohne Symbol in der Mitte (kein KI-Leerzustand).
+    /// Noch nichts geschrieben: das eingerollte Band, ein Satz, ein Knopf.
     private var emptyState: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(T("invoices.open"))
-                .font(.app(.subheadline))
-                .foregroundStyle(Palette.muted)
-            BigAmount(text: 0.euro)
-                .padding(.bottom, 20)
+            TapeStub().padding(.leading, -20).padding(.bottom, 18)
             Text(T("invoices.empty.title"))
-                .font(.app(.title3, .semibold))
+                .font(.app(.title2, .semibold))
+                .foregroundStyle(Palette.ink)
             Text(T("invoices.empty.message"))
-                .font(.app(.subheadline))
+                .font(.app(.body))
                 .foregroundStyle(Palette.muted)
             Button(T("invoices.empty.action"), action: onNew)
                 .buttonStyle(InkPillStyle())
-                .padding(.top, 8)
+                .padding(.top, 12)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.top, 20)
+        .padding(.top, 24)
     }
 }
 
-/// Bereich „Angebote“ (Prüfbericht D4): oben das Angebot, das gerade dran ist (angenommen oder gesendet), kurz mit Kunde,
-/// Betrag und dem einzigen schwarzen Knopf; darunter die übrigen Angebote als Liste ohne Karten,
-/// Zustand als Punkt + Wort (angenommen = Limette, gesendet = Schwarz, Entwurf = Grau, abgelehnt = Rot, abgerechnet = Haken).
+/// Bereich „Angebote“: Was jetzt dran ist, steht oben. „Zugesagt“ als Blatt mit dem einzigen Hauptknopf (daraus wird die
+/// Rechnung), dann „Wartet auf Antwort“, Entwürfe und Erledigtes als Listen. Beim Suchen eine flache Liste mit Zustand.
 struct OfferListView: View {
     @Environment(BillingStore.self) private var store
     @Environment(Navigator.self) private var navigator
     let onNewOffer: () -> Void
+    let onMeasure: () -> Void
     @State private var search = ""
+    @State private var isSearching = false
+
+    /// Wer ist dran? Danach sind die Angebote sortiert.
+    enum Group: String, CaseIterable, Identifiable {
+        case accepted, waiting, drafts, done
+        var id: String { rawValue }
+        var title: String { T("offers.group.\(rawValue)") }
+    }
+
+    static func group(status: DocumentStatus, isBilled: Bool) -> Group {
+        if isBilled { return .done }
+        switch status {
+        case .accepted: return .accepted
+        case .draft: return .drafts
+        case .declined, .cancelled: return .done
+        default: return .waiting
+        }
+    }
 
     var body: some View {
         @Bindable var navigator = navigator
         NavigationStack(path: $navigator.offerPath) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    PageHeader(title: T("tab.offers")).padding(.top, 8)
+                    PageHeader(title: T("tab.offers")) {
+                        if !store.offers.isEmpty { SearchToggle(isSearching: $isSearching, text: $search) }
+                    }
+                    .padding(.top, 8)
                     if store.offers.isEmpty {
                         emptyState
                     } else {
-                        let featured = search.isEmpty ? self.featured : nil
-                        // Das Angebot in der Karte steht nicht noch einmal in der Liste.
-                        let visible = self.visible.filter { $0.id != featured?.id }
-                        SearchBox(prompt: T("invoices.search"), text: $search).padding(.top, 8)
-                        if let featured {
-                            featuredCard(featured)
-                                .padding(.top, 20)
-                        }
-                        if featured == nil || !visible.isEmpty {
-                            GroupTitle(title: featured == nil ? T("offers.all") : T("offers.others"), trailing: "\(visible.count)")
-                        }
-                        if visible.isEmpty, featured == nil {
-                            Text(T("offers.none"))
-                                .font(.app(.subheadline))
-                                .foregroundStyle(Palette.muted)
-                                .padding(.top, 8)
-                        }
-                        ForEach(Array(visible.enumerated()), id: \.element.id) { index, doc in
-                            NavigationLink(value: DocRoute(id: doc.id)) {
-                                offerRow(doc, isLast: index == visible.count - 1)
+                        if isSearching { SearchBox(prompt: T("invoices.search"), text: $search).padding(.top, 8) }
+                        if search.isEmpty {
+                            ForEach(Group.allCases) { group in
+                                section(group, docs: visible.filter { self.group(of: $0) == group })
                             }
-                            .buttonStyle(.plain)
+                        } else {
+                            found
                         }
                     }
                 }
@@ -361,12 +363,7 @@ struct OfferListView: View {
 
     private func isBilled(_ doc: BillingDocument) -> Bool { store.finalInvoice(for: doc.id) != nil }
 
-    /// Das Angebot, mit dem jetzt etwas zu tun ist: angenommen und noch nicht abgerechnet, sonst das neueste gesendete.
-    private var featured: BillingDocument? {
-        let candidates = store.offers.filter { !isBilled($0) }.sorted { $0.issueDate > $1.issueDate }
-        return candidates.first { store.status(of: $0) == .accepted }
-            ?? candidates.first { store.status(of: $0) == .sent && !store.isExpired($0) }
-    }
+    private func group(of doc: BillingDocument) -> Group { Self.group(status: store.status(of: doc), isBilled: isBilled(doc)) }
 
     /// Kurze Beschreibung der Arbeit: erste Zeile der Notiz, sonst erste Position, sonst die Nummer.
     private func subject(_ doc: BillingDocument) -> String {
@@ -376,71 +373,124 @@ struct OfferListView: View {
         return doc.number
     }
 
-    private func featuredCard(_ doc: BillingDocument) -> some View {
-        VStack(alignment: .leading, spacing: 16) {
-            NavigationLink(value: DocRoute(id: doc.id)) {
-                ViewThatFits(in: .horizontal) {
-                    HStack(alignment: .firstTextBaseline, spacing: 12) {
-                        featuredName(doc)
-                        Spacer(minLength: 8)
-                        featuredAmount(doc)
-                    }
-                    VStack(alignment: .leading, spacing: 4) {
-                        featuredName(doc)
-                        featuredAmount(doc)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
+    @ViewBuilder
+    private func section(_ group: Group, docs: [BillingDocument]) -> some View {
+        if !docs.isEmpty {
+            GroupTitle(title: group.title)
+            // Das erste zugesagte Angebot liegt als Blatt da; es steht nicht noch einmal in der Liste.
+            let sheet = group == .accepted ? docs.first : nil
+            if let sheet { acceptedSheet(sheet).padding(.top, 6).padding(.bottom, 10) }
+            let rows = docs.filter { $0.id != sheet?.id }
+            ForEach(Array(rows.enumerated()), id: \.element.id) { index, doc in
+                NavigationLink(value: DocRoute(id: doc.id)) {
+                    row(doc, in: group, isLast: index == rows.count - 1)
                 }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+
+    private func acceptedSheet(_ doc: BillingDocument) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            NavigationLink(value: DocRoute(id: doc.id)) {
+                VStack(alignment: .leading, spacing: 0) {
+                    HStack(alignment: .firstTextBaseline, spacing: 12) {
+                        Text(name(doc)).font(.app(.headline)).foregroundStyle(Palette.ink)
+                        Spacer(minLength: 8)
+                        Text(doc.number).font(.app(.footnote)).monospacedDigit().foregroundStyle(Palette.muted).lineLimit(1)
+                    }
+                    Text(subject(doc)).font(.app(.subheadline)).foregroundStyle(Palette.muted).padding(.top, 2)
+                    Text(doc.totals.grossCents.euro)
+                        .font(.app(.title, .semibold))
+                        .monospacedDigit()
+                        .foregroundStyle(Palette.ink)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                        .padding(.top, 16)
+                    RulerLine().padding(.top, 4)
+                }
+                .multilineTextAlignment(.leading)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .accessibilityElement(children: .combine)
             Button(T("offer.convert")) {
                 if let invoice = store.convertToInvoice(doc.id) { navigator.open(invoice) }
             }
+            // Auf dem hellen Blatt auch in der dunklen Ansicht dunkel auf Weiß.
             .buttonStyle(InkPillStyle())
+            .padding(.top, 16)
         }
-        .softCard()
+        .padding(20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .paperSurface(marks: false)
     }
 
-    private func featuredName(_ doc: BillingDocument) -> some View {
-        Text(doc.customer.name.isEmpty ? T("doc.noCustomer") : doc.customer.name)
-            .font(.app(.title3, .semibold))
-            .foregroundStyle(Palette.ink)
+    private func name(_ doc: BillingDocument) -> String { doc.customer.name.isEmpty ? T("doc.noCustomer") : doc.customer.name }
+
+    private func row(_ doc: BillingDocument, in group: Group, isLast: Bool) -> some View {
+        let info = subtitle(doc, in: group)
+        return LedgerRow(title: name(doc), subtitle: info.text, subtitleColor: info.color,
+                         amount: doc.totals.grossCents.euro, amountColor: group == .done ? Palette.muted : Palette.ink,
+                         showsDivider: !isLast)
     }
 
-    private func featuredAmount(_ doc: BillingDocument) -> some View {
-        Text(doc.totals.grossCents.euro)
-            .font(.app(.title3, .semibold))
-            .monospacedDigit()
-            .foregroundStyle(Palette.ink)
-            .fixedSize()
-    }
-
-    private func offerRow(_ doc: BillingDocument, isLast: Bool) -> some View {
-        let billed = isBilled(doc)
-        let declined = store.status(of: doc) == .declined
-        return LedgerRow(title: doc.customer.name.isEmpty ? T("doc.noCustomer") : doc.customer.name,
-                         subtitle: subject(doc),
-                         amount: doc.totals.grossCents.euro,
-                         amountColor: declined ? Palette.muted : Palette.ink,
-                         showsDivider: !isLast) {
-            StatusDotLabel(doc: doc, isBilled: billed, isExpired: !billed && store.isExpired(doc))
+    private func subtitle(_ doc: BillingDocument, in group: Group) -> (text: String, color: Color) {
+        switch group {
+        case .waiting:
+            if store.isExpired(doc) { return (subject(doc) + " · " + T("offer.state.expired"), Palette.alert) }
+            guard let due = doc.dueDate else { return (subject(doc), Palette.muted) }
+            let day = due.formatted(.dateTime.day().month(.defaultDigits).locale(LanguageSettings.shared.locale)).unbroken
+            return (subject(doc) + " · " + T("row.validUntil", day), Palette.muted)
+        case .done:
+            return (subject(doc) + " · " + (isBilled(doc) ? T("offer.state.billed") : store.status(of: doc).title), Palette.muted)
+        case .accepted, .drafts:
+            return (subject(doc), Palette.muted)
         }
     }
 
-    /// Leer-Zustand linksbündig, ohne Symbol in der Mitte (kein KI-Leerzustand).
+    @ViewBuilder
+    private var found: some View {
+        let docs = visible
+        if docs.isEmpty {
+            Text(T("offers.none"))
+                .font(.app(.subheadline))
+                .foregroundStyle(Palette.muted)
+                .padding(.top, 24)
+        }
+        ForEach(Array(docs.enumerated()), id: \.element.id) { index, doc in
+            let billed = isBilled(doc)
+            NavigationLink(value: DocRoute(id: doc.id)) {
+                LedgerRow(title: name(doc), subtitle: subject(doc), amount: doc.totals.grossCents.euro, showsDivider: index < docs.count - 1) {
+                    StatusDotLabel(doc: doc, isBilled: billed, isExpired: !billed && store.isExpired(doc))
+                }
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    /// Noch kein Angebot: die Wand, die gerade gemessen wird, und zwei Wege zum ersten Angebot.
     private var emptyState: some View {
         VStack(alignment: .leading, spacing: 10) {
+            WallSketch(walls: [CGSize(width: 4.8, height: 2.5)], openings: [CGSize(width: 0.9, height: 2.1)])
+                .frame(height: 200)
+                .padding(.bottom, 12)
             Text(T("offers.empty.title"))
-                .font(.app(.title3, .semibold))
+                .font(.app(.title2, .semibold))
+                .foregroundStyle(Palette.ink)
             Text(T("offers.empty.message"))
-                .font(.app(.subheadline))
+                .font(.app(.body))
                 .foregroundStyle(Palette.muted)
             Button(T("offers.empty.action"), action: onNewOffer)
                 .buttonStyle(InkPillStyle())
-                .padding(.top, 8)
+                .padding(.top, 12)
+            Button(T("new.measure"), action: onMeasure)
+                .font(.app(.body, .semibold))
+                .foregroundStyle(Palette.ink)
+                .buttonStyle(.plain)
+                .frame(maxWidth: .infinity, minHeight: 44)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.top, 16)
+        .padding(.top, 20)
     }
 }

@@ -17,15 +17,7 @@ struct HandfestApp: App {
 
     var body: some Scene {
         WindowGroup {
-            CoreRoot(
-                questions: AppRecipe.questions,
-                finishTitle: T("q.finish"),
-                onAnswers: { answers in AppRecipe.apply(answers, to: store) },
-                plan: { answers, next in
-                    BusinessPlanView(answers: answers, onContinue: next)
-                },
-                main: { RootView() }
-            )
+            MetrivaRoot()
             .environment(core)
             .environment(store)
             .environment(\.theme, AppRecipe.theme)

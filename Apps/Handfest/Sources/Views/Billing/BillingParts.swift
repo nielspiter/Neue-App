@@ -17,6 +17,8 @@ final class Navigator {
     var customerPath: [UUID] = []
     /// Nur für Bildschirmfotos: Auftrag, dessen Verlauf gleich offen sein soll.
     var shotJob: UUID?
+    /// Neues Blatt, das gleich mit dem Aufmaß beginnen soll.
+    var measureFor: UUID?
 
     /// Auf Unterseiten (Schreiben, Senden, Kunde) gibt es keine Menüleiste und kein Plus (Prüfbericht D1).
     var hidesBar: Bool {
@@ -72,55 +74,30 @@ extension DocumentKind {
     var title: String { T("kind.\(rawValue)") }
 }
 
-/// Kleines farbiges Schild mit dem Zustand (offen, überfällig, bezahlt …).
+/// Der Zustand als farbiges Wort (offen, überfällig, bezahlt …).
 struct StatusBadge: View {
     let status: DocumentStatus
 
     var body: some View {
         Text(status.title)
-            .font(.app(.caption, .semibold))
+            .font(.app(.subheadline))
             .foregroundStyle(status.tint)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 3)
-            .background(status.tint.opacity(0.10), in: Capsule())
             .accessibilityLabel(T("status.a11y", status.title))
     }
 }
 
-/// Eine Zeile in den Listen: Kunde, Nummer und Zusatz links, Betrag und Zustand rechts.
+/// Eine Zeile bei einem Kunden: Art und Nummer mit Zusatz links, Betrag und Zustand rechts. Der Name steht schon oben.
 struct DocumentRow: View {
     let doc: BillingDocument
     var today: Date = .now
-    @Environment(\.dynamicTypeSize) private var typeSize
+    var isLast = false
 
     var body: some View {
         let status = DocumentStatus.of(doc, today: today)
-        SideBySide(alignment: .top) {
-            VStack(alignment: .leading, spacing: 3) {
-                Text(doc.customer.name.isEmpty ? T("doc.noCustomer") : doc.customer.name)
-                    .font(.app(.body, .semibold))
-                    .lineLimit(2)
-                HStack(spacing: 6) {
-                    Text(subtitle(status))
-                        .font(.app(.footnote))
-                        .foregroundStyle(Palette.muted)
-                        .lineLimit(3)
-                    if doc.kind != .invoice, doc.kind != .offer {
-                        Text(doc.kind.title)
-                            .font(.app(.caption2, .semibold))
-                            .foregroundStyle(Palette.muted)
-                    }
-                }
-            }
-        } trailing: {
-            VStack(alignment: typeSize.isAccessibilitySize ? .leading : .trailing, spacing: 4) {
-                Text(doc.totals.grossCents.euro)
-                    .font(.app(.body, .bold))
-                    .monospacedDigit()
-                StatusBadge(status: status)
-            }
+        LedgerRow(title: doc.kind.title, subtitle: subtitle(status), subtitleColor: status == .overdue ? Palette.alert : Palette.muted,
+                  amount: doc.totals.grossCents.euro, showsDivider: !isLast) {
+            StatusBadge(status: status)
         }
-        .padding(.vertical, 4)
         .accessibilityElement(children: .combine)
     }
 

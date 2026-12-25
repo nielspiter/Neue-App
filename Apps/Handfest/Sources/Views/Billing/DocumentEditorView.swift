@@ -15,7 +15,7 @@ struct DocumentEditorView: View {
     let documentID: UUID
 
     private enum Panel: String, Identifiable {
-        case customer, articles, details, note, attachments, payments, preview, company
+        case customer, articles, measure, details, note, attachments, payments, preview, company
         var id: String { rawValue }
     }
 
@@ -54,8 +54,16 @@ struct DocumentEditorView: View {
             switch ScreenshotSupport.shotOpen {
             case "send", "sendMissing", "sendStorno": if doc?.kind.isInvoice == true { showSend = true }
             case "pdf", "pdfFinal", "pdfStorno": panel = .preview
+            case "measure": panel = .measure
             default: break
             }
+        }
+        .task {
+            // „Mit Aufmaß beginnen“: Erst liegt das neue Blatt da, dann kommt das Maßband.
+            guard navigator.measureFor == documentID else { return }
+            navigator.measureFor = nil
+            try? await Task.sleep(nanoseconds: 600_000_000)
+            panel = .measure
         }
         .onChange(of: doc) { _, new in
             guard let new, new != store.document(documentID) else { return }
@@ -75,42 +83,7 @@ struct DocumentEditorView: View {
 
     private func editor(_ doc: Binding<BillingDocument>) -> some View {
         let value = doc.wrappedValue
-        let canEdit = store.rights(for: value).edit
-        return ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                notices(value)
-                PaperSheet(
-                    doc: value.asIssued, company: store.issuer(for: value), stamp: stamp(value), stampFlip: stampFlip,
-                    actions: !canEdit ? nil : PaperSheet.Actions(
-                        company: { panel = .company },
-                        customer: { panel = .customer },
-                        details: { panel = .details },
-                        item: { editingItem = $0 },
-                        acceptItem: { id in
-                            if let index = doc.wrappedValue.items.firstIndex(where: { $0.id == id }) {
-                                doc.wrappedValue.items[index].isSuggestion = false
-                            }
-                        },
-                        acceptAll: { for i in doc.wrappedValue.items.indices { doc.wrappedValue.items[i].isSuggestion = false } },
-                        deleteItem: { id in withAnimation { doc.wrappedValue.items.removeAll { $0.id == id } } },
-                        newItem: {
-                            editingItem = LineItem(title: "", unitPriceCents: 0,
-                                                   tax: store.company.isSmallBusiness ? .smallBusiness : .full)
-                        },
-                        articles: { panel = .articles },
-                        photo: { showScan = true },
-                        note: { panel = .note }
-                    )
-                )
-                belowSheet(value)
-                    .padding(.top, 16)
-            }
-            .padding(.horizontal, 16)
-            .padding(.top, 8)
-            .padding(.bottom, 24)
-        }
-        .background(Palette.canvas.ignoresSafeArea())
-        .safeAreaInset(edge: .bottom, spacing: 0) { bottomBar(value) }
+        return page(doc)
         .navigationTitle(value.number)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -121,23 +94,27 @@ struct DocumentEditorView: View {
                 menu(value)
             }
         }
-        .confirmationDialog(T("editor.cancelInvoice.confirm"), isPresented: $confirmCancel, titleVisibility: .visible) {
+        .alert(T("editor.cancelInvoice.confirm"), isPresented: $confirmCancel) {
             Button(T("editor.cancelInvoice"), role: .destructive) {
                 if let storno = store.cancel(value.id) {
                     reload()
                     navigator.open(storno)
                 }
             }
+            Button(T("common.cancel"), role: .cancel) {}
         } message: {
-            Text(cancelMessage(value))
+            Text(naming(value) + "\n" + cancelMessage(value))
         }
-        .confirmationDialog(T("editor.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
+        .alert(T("editor.delete.confirm"), isPresented: $confirmDelete) {
             Button(T("editor.delete"), role: .destructive) {
                 if store.delete(value.id) {
                     self.doc = nil
                     dismiss()
                 }
             }
+            Button(T("common.cancel"), role: .cancel) {}
+        } message: {
+            Text(naming(value))
         }
         .alert(T("cancel.blocked.title"), isPresented: Binding(get: { blockedByFinal != nil }, set: { if !$0 { blockedByFinal = nil } }),
                presenting: blockedByFinal) { final in
@@ -175,7 +152,11 @@ struct DocumentEditorView: View {
             ) { scan in
                 PhotoSuggestionView(
                     image: scan.image, analysis: scan.output, isDemo: scan.isDemo,
-                    isSmallBusiness: store.company.isSmallBusiness, onRetake: scan.retake,
+                    isSmallBusiness: store.company.isSmallBusiness,
+                    onRetake: {
+                        // Keine Auswertung mehr frei: erst schließen, dann die eigene Bezahlseite zeigen.
+                        if core.gate.canScan { scan.retake() } else { scan.close(); core.offerPaywallSoon() }
+                    },
                     onAdd: { items in
                         doc.wrappedValue.items.append(contentsOf: items.map { item in
                             var item = item
@@ -186,6 +167,67 @@ struct DocumentEditorView: View {
                     }
                 )
             }
+        }
+    }
+
+    // MARK: Das Blatt
+
+    /// Das Blatt auf der Werkbank, darunter Seltenes, unten fest Summe und Hauptknopf.
+    private func page(_ doc: Binding<BillingDocument>) -> some View {
+        let value = doc.wrappedValue
+        return ScrollViewReader { scroller in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    notices(value)
+                    PaperSheet(doc: value.asIssued, company: store.issuer(for: value), stamp: stamp(value), stampFlip: stampFlip,
+                               actions: store.rights(for: value).edit ? sheetActions(doc) : nil)
+                        .id(Self.sheetID)
+                    belowSheet(value)
+                        .padding(.top, 20)
+                }
+                .padding(.horizontal, 14)
+                .padding(.top, 8)
+                .padding(.bottom, 32)
+            }
+            .background(Palette.desk.ignoresSafeArea())
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                bottomBar(value) { markPaid(value, scroller: scroller) }
+            }
+        }
+    }
+
+    private func sheetActions(_ doc: Binding<BillingDocument>) -> PaperSheet.Actions {
+        PaperSheet.Actions(
+            company: { panel = .company },
+            customer: { panel = .customer },
+            details: { panel = .details },
+            item: { editingItem = $0 },
+            acceptItem: { id in
+                if let index = doc.wrappedValue.items.firstIndex(where: { $0.id == id }) {
+                    doc.wrappedValue.items[index].isSuggestion = false
+                }
+            },
+            acceptAll: { for i in doc.wrappedValue.items.indices { doc.wrappedValue.items[i].isSuggestion = false } },
+            deleteItem: { id in withAnimation { doc.wrappedValue.items.removeAll { $0.id == id } } },
+            newItem: {
+                editingItem = LineItem(title: "", unitPriceCents: 0, tax: store.company.isSmallBusiness ? .smallBusiness : .full)
+            },
+            articles: { panel = .articles },
+            photo: {
+                if core.gate.canScan { showScan = true } else { core.isPaywallPresented = true }
+            },
+            measure: { panel = .measure },
+            note: { panel = .note }
+        )
+    }
+
+    /// Der beste Moment: Das Blatt rutscht nach oben und der Stempel „Bezahlt“ fällt darauf.
+    private func markPaid(_ value: BillingDocument, scroller: ScrollViewProxy) {
+        Haptics.success()
+        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.3)) { scroller.scrollTo(Self.sheetID, anchor: .top) }
+        withAnimation(reduceMotion ? nil : .spring(duration: 0.45, bounce: 0.25)) {
+            store.markPaid(value.id)
+            reload()
         }
     }
 
@@ -200,6 +242,17 @@ struct DocumentEditorView: View {
                 copy.id = UUID()
                 if store.company.isSmallBusiness { copy.tax = .smallBusiness }
                 doc.wrappedValue.items.append(copy)
+            }
+        case .measure:
+            MeasureSheet(start: ScreenshotSupport.measurement) { item, remember in
+                withAnimation(reduceMotion ? nil : .snappy) { doc.wrappedValue.items.append(item) }
+                if remember {
+                    var saved = item
+                    saved.id = UUID()
+                    saved.quantityMilli = 1000
+                    saved.detail = ""
+                    store.saveArticle(Article(item: saved))
+                }
             }
         case .details:
             DocumentDetailsSheet(doc: doc)
@@ -302,6 +355,11 @@ struct DocumentEditorView: View {
         }
     }
 
+    /// Worum es geht: Nummer und Kunde, damit nichts verwechselt wird.
+    private func naming(_ value: BillingDocument) -> String {
+        value.number + " · " + (value.customer.name.isEmpty ? T("doc.noCustomer") : value.customer.name)
+    }
+
     private func cancelMessage(_ value: BillingDocument) -> String {
         let message = T("editor.cancelInvoice.message")
         guard value.paidCents > 0 else { return message }
@@ -370,7 +428,9 @@ struct DocumentEditorView: View {
 
     // MARK: Unterer Bereich: Summe und ein Hauptknopf
 
-    private enum Primary { case send, convert, openInvoice, remind, paid, sendAgain }
+    private enum Primary { case send, convert, openInvoice, remind, paid, settled, sendAgain }
+
+    private static let sheetID = "blatt"
 
     private func primary(_ value: BillingDocument) -> Primary {
         if value.kind == .offer {
@@ -379,33 +439,61 @@ struct DocumentEditorView: View {
             return value.decision == .accepted || (value.decision == nil && value.sentAt != nil) ? .convert : .send
         }
         if store.rights(for: value).pay { return store.status(of: value) == .overdue ? .remind : .paid }
+        // Bezahlt: Es ist nichts mehr zu tun; „Erneut senden“ steht im Menü.
+        if value.sentAt != nil, store.status(of: value) == .paid, !value.payments.isEmpty { return .settled }
         return value.sentAt == nil && value.cancelledByNumber == nil ? .send : .sendAgain
     }
 
-    private func bottomBar(_ value: BillingDocument) -> some View {
+    private func bottomBar(_ value: BillingDocument, markPaid: @escaping () -> Void) -> some View {
+        ActionBar {
+            if primary(value) == .settled {
+                settledLine(value)
+            } else {
+                sumAndButton(value, markPaid: markPaid)
+            }
+        }
+    }
+
+    /// Bezahlt: nur noch die gute Nachricht, ohne Knopf.
+    private func settledLine(_ value: BillingDocument) -> some View {
+        let date = value.payments.map(\.date).max() ?? value.issueDate
+        let day = date.formatted(.dateTime.day().month(.wide).locale(LanguageSettings.shared.locale)).unbroken
+        return SideBySide(alignment: .firstTextBaseline) {
+            Text(T("pay.received", day)).font(.app(.body)).foregroundStyle(Palette.muted)
+        } trailing: {
+            Text(value.paidCents.euro)
+                .font(.app(.title, .semibold))
+                .monospacedDigit()
+                .foregroundStyle(Palette.ok)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+        }
+        .frame(minHeight: 56)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func sumAndButton(_ value: BillingDocument, markPaid: @escaping () -> Void) -> some View {
         let sums = DocumentSums(value)
         let isPartOfTotal = value.totals.dueCents != value.totals.grossCents
-        return ActionBar {
-            SumAndButton(title: isPartOfTotal || value.cancelsNumber != nil ? sums.total.title : T("sum.total"), amount: sums.total.cents.euro) {
-                switch primary(value) {
-                case .send:
-                    Button(T("editor.send")) { showSend = true }.buttonStyle(InkPillStyle())
-                case .sendAgain:
-                    Button(T("editor.sendAgain")) { showSend = true }.buttonStyle(InkPillStyle())
-                case .remind:
-                    Button(T("invoices.remind")) { showSend = true }.buttonStyle(InkPillStyle())
-                case .paid:
-                    Button(T("pay.full")) { store.markPaid(value.id); reload() }.buttonStyle(InkPillStyle())
-                case .convert:
-                    Button(T("offer.convert")) { convert(value) }
-                        .buttonStyle(InkPillStyle())
-                        .disabled(value.items.allSatisfy(\.isSuggestion) || isConverting)
-                case .openInvoice:
-                    Button(T("offer.openInvoice")) {
-                        if let invoice = store.finalInvoice(for: value.id) { navigator.open(invoice) }
-                    }
+        return SumAndButton(title: isPartOfTotal || value.cancelsNumber != nil ? sums.total.title : T("sum.total"), amount: sums.total.cents.euro) {
+            switch primary(value) {
+            case .send:
+                Button(T("editor.send")) { showSend = true }.buttonStyle(InkPillStyle())
+            case .sendAgain, .settled:
+                Button(T("editor.sendAgain")) { showSend = true }.buttonStyle(InkPillStyle())
+            case .remind:
+                Button(T("invoices.remind")) { showSend = true }.buttonStyle(InkPillStyle())
+            case .paid:
+                Button(T("pay.full"), action: markPaid).buttonStyle(InkPillStyle())
+            case .convert:
+                Button(T("offer.convert")) { convert(value) }
                     .buttonStyle(InkPillStyle())
+                    .disabled(value.items.allSatisfy(\.isSuggestion) || isConverting)
+            case .openInvoice:
+                Button(T("offer.openInvoice")) {
+                    if let invoice = store.finalInvoice(for: value.id) { navigator.open(invoice) }
                 }
+                .buttonStyle(InkPillStyle())
             }
         }
     }
@@ -618,9 +706,11 @@ struct PaymentsView: View {
 struct LineItemRow: View {
     let item: LineItem
     let isSmallBusiness: Bool
+    /// Steht schon auf der Seite, dass alles Vorschläge sind, braucht nicht jede Zeile den Hinweis.
+    var showsBadge = true
 
     private var detailLine: String {
-        let quantity: String = Input.text(milli: item.quantityMilli) + " " + DocumentPDF.unitText(item.unit)
+        let quantity: String = (Input.text(milli: item.quantityMilli) + " " + DocumentPDF.unitText(item.unit)).unbroken
         let price: String = T("item.qtyAt", quantity, item.unitPriceCents.euro)
         if isSmallBusiness { return price }
         if item.tax.category == .reverseCharge { return price + " · § 13b" }
@@ -630,13 +720,10 @@ struct LineItemRow: View {
     var body: some View {
         SideBySide {
             VStack(alignment: .leading, spacing: 3) {
-                if item.isSuggestion {
+                if item.isSuggestion, showsBadge {
                     Text(T("item.suggestion"))
-                        .font(.app(.caption2, .semibold))
+                        .font(.app(.footnote, .semibold))
                         .foregroundStyle(Palette.limeInk)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 2)
-                        .background(Palette.limeSoft, in: Capsule())
                 }
                 Text(item.title.isEmpty ? T("item.untitled") : item.title)
                     .font(.app(.body, .medium))
@@ -646,7 +733,7 @@ struct LineItemRow: View {
                     .font(.app(.subheadline))
                     .foregroundStyle(Palette.muted)
                 if !item.detail.isEmpty {
-                    Text(item.detail).font(.app(.footnote)).foregroundStyle(Palette.muted).lineLimit(2)
+                    Text(item.detail).font(.app(.footnote)).foregroundStyle(Palette.muted).lineLimit(4)
                 }
             }
         } trailing: {

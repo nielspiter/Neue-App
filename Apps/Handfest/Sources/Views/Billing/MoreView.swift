@@ -2,179 +2,186 @@ import SwiftUI
 import PhotosUI
 import PhotoCore
 
-/// Bereich „Mehr“ (Entwurf Mehr-A1): Betrieb, Arbeiten, Konto (Abo, Hilfe, Datenschutz aus dem Kern).
+/// Bereich „Mehr“: oben der eigene Briefkopf als Papier, darunter zwei Gruppen mit Zeilen (Wert rechts, Pfeil). Was man
+/// selten ändert, liegt eine Seite tiefer: Vorgaben für Rechnungen und alles rund um Abo, Datenschutz und Hilfe.
 struct MoreView: View {
     @Environment(BillingStore.self) private var store
     @Environment(Navigator.self) private var navigator
-    @Environment(\.theme) private var theme
+    @Environment(CoreServices.self) private var core
 
-    /// Mehr (Schlussfassung v2, s6, Astras Gegenentwurf): oben der Briefkopf als gesetztes Blatt mit Raster –
-    /// Name, Inhaber, Anschrift, dann Steuernummer, USt-IdNr., Zahlungsziel, Kleinunternehmer und IBAN als Zeilen.
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    PageHeader(title: T("tab.more")).padding(.top, 8)
+                    letterhead.padding(.top, 16)
+                    GroupTitle(title: T("more.work"))
+                    link(T("articles.title"), value: store.articles.isEmpty ? "" : "\(store.articles.count)") { ArticlesView() }
+                    link(T("more.defaults"), value: T("more.grid.days", store.company.paymentDays).unbroken) { InvoiceDefaultsView() }
+                    link(T("overview.andTax"), isLast: true) { OverviewView() }
+                    GroupTitle(title: T("more.app"))
+                    if core.purchases.hasAccess {
+                        link(T("more.plus"), value: T("more.plus.active")) { corePage }
+                    } else {
+                        Button { core.isPaywallPresented = true } label: { MoreRow(title: T("more.plus"), value: T("more.plus.free")) }
+                            .buttonStyle(.plain)
+                    }
+                    link(T("language.title"), value: LanguageSettings.shared.choice.nativeName) { LanguageView() }
+                    link(T("more.core"), isLast: true) { corePage }
+                    Text(T("more.local"))
+                        .font(.app(.footnote))
+                        .foregroundStyle(Palette.muted)
+                        .padding(.top, 22)
+                }
+                .padding(.horizontal, 20)
+                .padding(.bottom, 32)
+            }
+            .coversStatusBar()
+            .background(Palette.canvas.ignoresSafeArea())
+            .navigationTitle(T("tab.more"))
+            .toolbar(.hidden, for: .navigationBar)
+        }
+    }
+
+    private func link<Destination: View>(_ title: String, value: String = "", isLast: Bool = false,
+                                         @ViewBuilder destination: () -> Destination) -> some View {
+        NavigationLink(destination: destination) { MoreRow(title: title, value: value, isLast: isLast) }
+            .buttonStyle(.plain)
+    }
+
+    /// Abo, Datenschutz, Hilfe und „Alle Daten löschen“ aus dem Kern.
+    private var corePage: some View {
+        CoreSettingsView(
+            layout: CoreSettingsLayout(order: [.subscription, .privacy, .help, .legal, .app], titles: [.subscription: T("more.plus")]),
+            onDeleteAllData: { AppReset.deleteAll(store: store, navigator: navigator) }
+        ) { EmptyView() }
+            .scrollContentBackground(.hidden)
+            .background(Palette.canvas.ignoresSafeArea())
+            .navigationTitle(T("more.core"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar(.visible, for: .navigationBar)
+    }
+
+    // MARK: Briefkopf
+
+    /// So steht der Betrieb auf jeder Rechnung: Name, Anschrift, Steuernummern und Konto. Ein Tipp öffnet alle Felder.
     private var letterhead: some View {
         let c = store.company
         let p = c.party
-        let address = [p.street, [p.postcode, p.city].filter { !$0.isEmpty }.joined(separator: " ")]
-            .filter { !$0.isEmpty }.joined(separator: " · ")
-        return VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .top, spacing: 12) {
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(p.name.isEmpty ? T("more.company.missing") : p.name)
-                        .font(.app(.title3, .semibold))
-                        .foregroundStyle(p.name.isEmpty ? Palette.alert : Palette.ink)
-                        .lineLimit(2)
-                    if !p.contactPerson.isEmpty {
-                        Text(p.contactPerson).font(.app(.subheadline)).foregroundStyle(Palette.muted)
+        let address = [p.contactPerson, p.street, [p.postcode, p.city].filter { !$0.isEmpty }.joined(separator: " ")]
+            .filter { !$0.isEmpty }.joined(separator: "\n")
+        return NavigationLink { CompanyForm() } label: {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(alignment: .top, spacing: 12) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(p.name.isEmpty ? T("more.company.missing") : p.name)
+                            .font(.app(.title2, .bold))
+                            .foregroundStyle(p.name.isEmpty ? Palette.alert : Palette.ink)
+                        if !address.isEmpty { Text(address).font(.app(.subheadline)).foregroundStyle(Palette.muted) }
                     }
-                    if !address.isEmpty {
-                        Text(address).font(.app(.subheadline)).foregroundStyle(Palette.muted)
+                    Spacer(minLength: 8)
+                    if let logo = ImageStore.load(c.logoFileName) {
+                        Image(uiImage: logo).resizable().scaledToFit().frame(width: 56, height: 44)
+                            .accessibilityHidden(true)
                     }
                 }
-                Spacer(minLength: 8)
-                if let logo = ImageStore.load(c.logoFileName) {
-                    Image(uiImage: logo).resizable().scaledToFit().frame(width: 44, height: 44)
-                        .accessibilityHidden(true)
+                Rectangle().fill(Palette.ink).frame(height: 1.2).padding(.vertical, 14)
+                VStack(spacing: 7) {
+                    fact(T("more.grid.taxNumber"), p.taxNumber)
+                    fact(T("more.grid.vatID"), p.vatID)
+                    fact("IBAN", c.iban)
                 }
+                Text(T("more.letterhead.edit"))
+                    .font(.app(.subheadline, .semibold))
+                    .foregroundStyle(Palette.ok)
+                    .padding(.top, 16)
             }
-            Rectangle().fill(Palette.line).frame(height: 1).padding(.vertical, 14)
-            VStack(spacing: 8) {
-                gridRow(T("more.grid.taxNumber"), p.taxNumber)
-                gridRow(T("more.grid.vatID"), p.vatID)
-                gridRow(T("more.grid.terms"), T("more.grid.days", c.paymentDays))
-                gridRow(T("more.grid.small"), c.isSmallBusiness ? T("common.yes") : T("common.no"))
-            }
-            VStack(alignment: .leading, spacing: 2) {
-                Text("IBAN").font(.app(.subheadline)).foregroundStyle(Palette.muted)
-                Text(c.iban.isEmpty ? "–" : c.iban)
-                    .font(.app(.body)).monospacedDigit()
-                    .foregroundStyle(c.iban.isEmpty ? Palette.muted : Palette.ink)
-            }
-            .padding(.top, 12)
-            .accessibilityElement(children: .combine)
+            .multilineTextAlignment(.leading)
+            .padding(20)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .paperSurface(marks: false)
+            .contentShape(Rectangle())
         }
-        .accessibilityElement(children: .contain)
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
     }
 
-    private func gridRow(_ title: String, _ value: String) -> some View {
-        SideBySide {
+    private func fact(_ title: String, _ value: String) -> some View {
+        SideBySide(alignment: .firstTextBaseline) {
             Text(title).foregroundStyle(Palette.muted)
         } trailing: {
-            Text(value.isEmpty ? "–" : value)
+            Text(value.isEmpty ? T("more.fact.missing") : value)
                 .monospacedDigit()
                 .foregroundStyle(value.isEmpty ? Palette.muted : Palette.ink)
         }
         .font(.app(.subheadline))
-        .accessibilityElement(children: .combine)
     }
+}
+
+/// Eine Zeile in „Mehr“: Titel, rechts leise der heutige Wert, Pfeil.
+struct MoreRow: View {
+    let title: String
+    var value = ""
+    var isLast = false
 
     var body: some View {
-        NavigationStack {
-            CoreSettingsView(
-                layout: CoreSettingsLayout(order: [.app, .subscription, .privacy, .help, .legal],
-                                           titles: [.subscription: T("more.account")]),
-                onDeleteAllData: { AppReset.deleteAll(store: store, navigator: navigator) }
-            ) {
-                Section {
-                    VStack(spacing: 0) {
-                        letterhead
-                        NavigationLink {
-                            CompanyForm()
-                        } label: {
-                            Text(T("more.letterhead.edit"))
-                                .font(.app(.subheadline, .semibold))
-                                .foregroundStyle(Palette.ink)
-                                .frame(maxWidth: .infinity, minHeight: 44)
-                        }
-                        .buttonStyle(.plain)
-                        .padding(.top, 10)
-                    }
-                    .padding(.vertical, 8)
-                } header: {
-                    Text(T("more.letterhead.onInvoices"))
+        VStack(spacing: 0) {
+            HStack(spacing: 10) {
+                SideBySide(alignment: .firstTextBaseline) {
+                    Text(title).font(.app(.body, .medium)).foregroundStyle(Palette.ink)
+                } trailing: {
+                    if !value.isEmpty { Text(value).font(.app(.body)).foregroundStyle(Palette.muted) }
                 }
-                Section {
-                    NavigationLink {
-                        TaxForm()
-                    } label: {
-                        Label(T("more.tax"), systemImage: "number")
-                    }
-                    NavigationLink {
-                        BankForm()
-                    } label: {
-                        Label(T("more.bank"), systemImage: "banknote")
-                    }
-                    Toggle(isOn: Binding(get: { store.company.isSmallBusiness }, set: { on in
-                        var company = store.company
-                        company.isSmallBusiness = on
-                        store.saveCompany(company)
-                    })) {
-                        Label(T("more.smallBusiness"), systemImage: "percent")
-                    }
-                    .tint(theme.accent)
-                    Toggle(isOn: Binding(get: { store.company.prefersEInvoice }, set: { on in
-                        var company = store.company
-                        company.prefersEInvoice = on
-                        store.saveCompany(company)
-                    })) {
-                        Label(T("more.prefersEInvoice"), systemImage: "doc.badge.gearshape")
-                    }
-                    .tint(theme.accent)
-                    Stepper(value: Binding(get: { store.company.paymentDays }, set: { days in
-                        var company = store.company
-                        company.paymentDays = days
-                        store.saveCompany(company)
-                    }), in: 0...90, step: 7) {
-                        Label(T("more.paymentDays", store.company.paymentDays), systemImage: "calendar")
-                    }
-                } header: {
-                    Text(T("more.business"))
-                } footer: {
-                    Text(T("more.smallBusiness.footer"))
-                }
-                Section {
-                    NavigationLink {
-                        ArticlesView()
-                    } label: {
-                        Label(T("articles.title"), systemImage: "tray.full")
-                    }
-                    NavigationLink {
-                        OverviewView()
-                    } label: {
-                        Label(T("overview.title"), systemImage: "chart.bar")
-                    }
-                } header: {
-                    Text(T("more.work"))
-                } footer: {
-                    Text(T("more.local"))
-                }
-                Section {
-                    DepositStepper()
-                }
-                Section {
-                    DueReminderToggle()
-                }
-                Section {
-                    NavigationLink {
-                        LanguageView()
-                    } label: {
-                        LabeledContent {
-                            Text(LanguageSettings.shared.choice.nativeName)
-                        } label: {
-                            Label(T("language.title"), systemImage: "globe")
-                        }
-                    }
-                }
+                .multilineTextAlignment(.leading)
+                Image(systemName: "chevron.right")
+                    .font(.app(.footnote, .semibold))
+                    .foregroundStyle(Palette.faint)
+                    .accessibilityHidden(true)
             }
-            .scrollContentBackground(.hidden)
-            .background(Palette.canvas.ignoresSafeArea())
-            .safeAreaInset(edge: .top, spacing: 0) {
-                PageHeader(title: T("tab.more"))
-                    .padding(.horizontal, 20)
-                    .padding(.vertical, 8)
-                    .background(Palette.canvas.ignoresSafeArea(edges: .top))
-            }
-            .navigationTitle(T("tab.more"))
-            .toolbar(.hidden, for: .navigationBar)
+            .padding(.vertical, 15)
+            if !isLast { Rectangle().fill(Palette.line).frame(height: 1) }
         }
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Vorgaben für neue Rechnungen: Zahlungsziel, Abschlag, Kleinunternehmer, XRechnung, Erinnerung bei Fälligkeit.
+struct InvoiceDefaultsView: View {
+    @Environment(BillingStore.self) private var store
+
+    var body: some View {
+        Form {
+            Section {
+                Stepper(value: binding(\.paymentDays), in: 0...90, step: 7) {
+                    Text(T("more.paymentDays", store.company.paymentDays))
+                }
+                DepositStepper()
+                Toggle(T("more.prefersEInvoice"), isOn: binding(\.prefersEInvoice)).tint(Palette.ok)
+            }
+            Section {
+                Toggle(T("more.smallBusiness"), isOn: binding(\.isSmallBusiness)).tint(Palette.ok)
+            } footer: {
+                Text(T("more.smallBusiness.footer"))
+            }
+            Section {
+                DueReminderToggle()
+            }
+        }
+        .scrollContentBackground(.hidden)
+        .background(Palette.canvas.ignoresSafeArea())
+        .navigationTitle(T("more.defaults"))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.visible, for: .navigationBar)
+    }
+
+    private func binding<Value>(_ path: WritableKeyPath<Company, Value>) -> Binding<Value> {
+        Binding(get: { store.company[keyPath: path] }, set: { value in
+            var company = store.company
+            company[keyPath: path] = value
+            store.saveCompany(company)
+        })
     }
 }
 
@@ -208,69 +215,36 @@ struct CompanyForm: View {
             } footer: {
                 Text(T("company.footer"))
             }
-            Section(T("more.tax")) {
+            Section {
                 TextField(T("party.taxNumber"), text: $company.party.taxNumber)
                 TextField(T("party.vatID"), text: $company.party.vatID)
                     .textInputAutocapitalization(.characters)
                     .autocorrectionDisabled()
+            } header: {
+                Text(T("more.tax"))
+            } footer: {
+                Text(T("tax.footer"))
             }
-            Section(T("more.bank")) {
+            Section {
                 BankFields(company: $company)
+            } header: {
+                Text(T("more.bank"))
+            } footer: {
+                Text(T("bank.footer"))
             }
             LogoSection(company: $company)
         }
         .navigationTitle(T("more.company"))
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.visible, for: .navigationBar)
+        .scrollContentBackground(.hidden)
+        .background(Palette.canvas.ignoresSafeArea())
         .onAppear {
             if !loaded { company = store.company; loaded = true }
         }
         .onChange(of: company) { _, new in
             if loaded { store.saveCompany(new) }
         }
-    }
-}
-
-/// Steuernummer und USt-IdNr.
-struct TaxForm: View {
-    @Environment(BillingStore.self) private var store
-
-    var body: some View {
-        Form {
-            Section {
-                TextField(T("party.taxNumber"), text: binding(\.party.taxNumber))
-                TextField(T("party.vatID"), text: binding(\.party.vatID))
-                    .textInputAutocapitalization(.characters)
-                    .autocorrectionDisabled()
-            } footer: {
-                Text(T("tax.footer"))
-            }
-        }
-        .navigationTitle(T("more.tax"))
-        .navigationBarTitleDisplayMode(.inline)
-    }
-
-    private func binding(_ path: WritableKeyPath<Company, String>) -> Binding<String> {
-        Binding(get: { store.company[keyPath: path] }, set: { value in
-            var company = store.company
-            company[keyPath: path] = value
-            store.saveCompany(company)
-        })
-    }
-}
-
-struct BankForm: View {
-    @Environment(BillingStore.self) private var store
-
-    var body: some View {
-        Form {
-            Section {
-                BankFields(company: Binding(get: { store.company }, set: { store.saveCompany($0) }))
-            } footer: {
-                Text(T("bank.footer"))
-            }
-        }
-        .navigationTitle(T("more.bank"))
-        .navigationBarTitleDisplayMode(.inline)
     }
 }
 
@@ -309,6 +283,10 @@ struct ArticlesView: View {
             }
         }
         .navigationTitle(T("articles.title"))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.visible, for: .navigationBar)
+        .scrollContentBackground(.hidden)
+        .background(Palette.canvas.ignoresSafeArea())
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
@@ -357,12 +335,15 @@ struct OverviewView: View {
             CSVExportSection()
         }
         .navigationTitle(T("overview.title"))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.visible, for: .navigationBar)
+        .scrollContentBackground(.hidden)
+        .background(Palette.canvas.ignoresSafeArea())
     }
 }
 
 /// Sprachauswahl (Inhaber 14.12.2026): „Wie das iPhone“ und 8 Sprachen, wirkt sofort.
 struct LanguageView: View {
-    @Environment(\.theme) private var theme
     private var settings: LanguageSettings { LanguageSettings.shared }
 
     var body: some View {
@@ -376,7 +357,7 @@ struct LanguageView: View {
                             Text(choice.nativeName).foregroundStyle(.primary)
                             Spacer()
                             if settings.choice == choice {
-                                Image(systemName: "checkmark").foregroundStyle(theme.accent).accessibilityHidden(true)
+                                Image(systemName: "checkmark").foregroundStyle(Palette.ink).accessibilityHidden(true)
                             }
                         }
                     }
@@ -387,6 +368,10 @@ struct LanguageView: View {
             }
         }
         .navigationTitle(T("language.title"))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.visible, for: .navigationBar)
+        .scrollContentBackground(.hidden)
+        .background(Palette.canvas.ignoresSafeArea())
     }
 }
 
@@ -411,7 +396,7 @@ struct LogoSection: View {
                 }
             }
             PhotosPicker(selection: $picked, matching: .images) {
-                Label(company.logoFileName.isEmpty ? T("logo.add") : T("logo.change"), systemImage: "photo.badge.plus")
+                Text(company.logoFileName.isEmpty ? T("logo.add") : T("logo.change"))
             }
         } header: {
             Text(T("logo.title"))
@@ -457,8 +442,9 @@ struct DueReminderToggle: View {
                 await InvoiceReminders.refresh(store.data.documents)
             }
         })) {
-            Label(T("due.toggle"), systemImage: "bell")
+            Text(T("due.toggle"))
         }
+        .tint(Palette.ok)
         .task(id: scenePhase) {
             // In den iPhone-Einstellungen kann sich die Erlaubnis geändert haben.
             if isOn { isDenied = await !Reminders.isAuthorized() }
@@ -497,7 +483,7 @@ struct CSVExportSection: View {
             }
             if let file {
                 ShareLink(item: file) {
-                    Label(T("csv.share", String(year)), systemImage: "tablecells")
+                    Text(T("csv.share", String(year)))
                 }
             }
         } header: {
@@ -518,7 +504,7 @@ struct DepositStepper: View {
 
     var body: some View {
         Stepper(value: $percent, in: 10...50, step: 5) {
-            Label(T("deposit.setting", percent), systemImage: "percent")
+            Text(T("deposit.setting", percent))
         }
     }
 }

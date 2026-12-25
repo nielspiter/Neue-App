@@ -41,7 +41,7 @@ struct RootView: View {
             hidesBar: navigator.hidesBar,
             onNew: { showNew = true },
             invoices: { InvoiceListView(onNew: { showNew = true }) },
-            offers: { OfferListView(onNewOffer: { create(.offer) }) },
+            offers: { OfferListView(onNewOffer: { create(.offer) }, onMeasure: { create(.offer, measuring: true) }) },
             customers: { CustomersView() },
             more: { MoreView() }
         )
@@ -56,7 +56,7 @@ struct RootView: View {
         }
         .task { await ScreenshotSupport.scrollToEndIfRequested() }
         .sheet(isPresented: $showNew) {
-            NewDocumentSheet { choice in create(choice == .offer ? .offer : .invoice) }
+            NewDocumentSheet { choice in create(choice == .invoice ? .invoice : .offer, measuring: choice == .measure) }
         }
         .fullScreenCover(isPresented: $showScan) {
             ScanFlowView<RepairAnalysis, PhotoSuggestionView>(
@@ -67,7 +67,9 @@ struct RootView: View {
                 PhotoSuggestionView(
                     image: ScreenshotSupport.shotImage ?? scan.image, analysis: scan.output, isDemo: scan.isDemo,
                     isSmallBusiness: store.company.isSmallBusiness,
-                    onRetake: scan.retake,
+                    onRetake: {
+                        if core.gate.canScan { scan.retake() } else { scan.close(); core.offerPaywallSoon() }
+                    },
                     onAdd: { items in
                         var doc = store.draft(.invoice)
                         doc.items = items.map { item in
@@ -92,10 +94,11 @@ struct RootView: View {
         }
     }
 
-    private func create(_ kind: DocumentKind) {
+    private func create(_ kind: DocumentKind, measuring: Bool = false) {
         guard NewDocument.mayCreate(store: store, core: core) else { return }
         let doc = store.draft(kind)
         store.save(doc)
+        if measuring { navigator.measureFor = doc.id }
         navigator.open(doc)
     }
 }
@@ -115,6 +118,17 @@ enum ScreenshotSupport {
 
     /// `-shotOpen …`: öffnet eine Ansicht für die Bildschirmfotos (Liste bei `openIfRequested`).
     static var shotOpen: String? { UserDefaults.standard.string(forKey: "shotOpen") }
+
+    /// `-shotOpen measure`: das Aufmaß mit den Maßen vom Bild; sonst leer.
+    static var measurement: SiteMeasurement {
+        guard shotOpen == "measure" else { return SiteMeasurement() }
+        var measurement = SiteMeasurement()
+        measurement.parts = [
+            SiteMeasurement.Part(length: SiteMeasurement.metres(4_800), height: SiteMeasurement.metres(2_500)),
+            SiteMeasurement.Part(length: SiteMeasurement.metres(900), height: SiteMeasurement.metres(2_100), isDeduction: true)
+        ]
+        return measurement
+    }
 
     /// Freies Beispielfoto des tropfenden Hahns (Resources/Samples/LIZENZEN.md).
     static var sampleTap: UIImage? {
@@ -159,14 +173,19 @@ enum ScreenshotSupport {
         store.replaceAll(with: SampleData.make())
     }
 
-    /// `-shotOpen`: editor (Entwurf), send (E-Rechnung vollständig), sendMissing (E-Mail des Kunden fehlt), locked (gesendet),
+    /// `-shotOpen`: editor (Entwurf), measure (Aufmaß über dem Entwurf), paid (gerade bezahlt), send (E-Rechnung vollständig), sendMissing (E-Mail des Kunden fehlt), locked (gesendet),
     /// final (Schlussrechnung mit Abschlag), storno, offer (gesendet), offerAccepted, converted (Stempel umgeklappt),
     /// customer, job (Auftrag im Verlauf), pdf, pdfFinal, pdfStorno, damaged (gespeicherte Datei unlesbar).
     static func openIfRequested(store: BillingStore, navigator: Navigator) {
         func invoice(_ match: (BillingDocument) -> Bool) { if let doc = store.invoices.first(where: match) { navigator.open(doc) } }
         switch shotOpen {
-        case "editor", "send", "pdf": invoice { $0.customer.name == SampleData.draftCustomer && $0.sentAt == nil }
+        case "editor", "send", "pdf", "measure": invoice { $0.customer.name == SampleData.draftCustomer && $0.sentAt == nil }
         case "sendMissing": invoice { !$0.buyerReference.isEmpty && $0.customer.email.isEmpty }
+        case "paid":
+            if let doc = store.invoices.first(where: { DocumentStatus.of($0) == .overdue }) {
+                store.markPaid(doc.id)
+                navigator.open(doc)
+            }
         case "locked": invoice { DocumentStatus.of($0) == .overdue }
         case "final", "pdfFinal": invoice { $0.kind == .finalInvoice }
         case "storno", "pdfStorno", "sendStorno": invoice { $0.cancelsNumber != nil }
@@ -201,6 +220,13 @@ enum SampleData {
     static let draftCustomer = "Malerei Brandt"
     static let finalCustomer = "Familie Öztürk"
 
+    /// Dieselbe Wand wie auf der ersten Seite: 4,80 × 2,50 m, 12 m².
+    static var wall: SiteMeasurement {
+        var wall = SiteMeasurement()
+        wall.parts = [SiteMeasurement.Part(length: SiteMeasurement.metres(4_800), height: SiteMeasurement.metres(2_500))]
+        return wall
+    }
+
     static func make(today: Date = .now) -> BillingData {
         let cal = Calendar.current
         func day(_ offset: Int) -> Date { cal.date(byAdding: .day, value: offset, to: today) ?? today }
@@ -218,7 +244,7 @@ enum SampleData {
         let hour = LineItem(title: T("sample.labour"), quantityMilli: 2500, unit: .hour, unitPriceCents: 6_500)
         let travel = LineItem(title: T("sample.travel"), quantityMilli: 1000, unit: .lumpSum, unitPriceCents: 3_500, isLabour: true)
         let tap = LineItem(title: T("sample.tap"), quantityMilli: 1000, unit: .piece, unitPriceCents: 18_900)
-        let tiles = LineItem(title: T("sample.tiles"), quantityMilli: 12_000, unit: .squareMetre, unitPriceCents: 7_800, isLabour: true)
+        let tiles = LineItem(title: T("sample.tiles"), detail: T("measure.detail", SampleData.wall.text), quantityMilli: 12_000, unit: .squareMetre, unitPriceCents: 7_800, isLabour: true)
 
         func doc(_ kind: DocumentKind, _ number: String, _ customer: Party, _ items: [LineItem], issued: Int,
                  sent: Bool = true, paid: Bool = false, partly: Int = 0) -> BillingDocument {
@@ -289,7 +315,10 @@ enum SampleData {
         data.company = company
         data.documents = docs
         data.customers = [kruger, lenz, ozturk, stadt, wagner, brandt].map { Customer(party: $0) }
-        data.articles = [hour, travel, tap, tiles].map { Article(item: $0) }
+        var tileArticle = tiles
+        tileArticle.detail = ""
+        tileArticle.quantityMilli = 1000
+        data.articles = [hour, travel, tap, tileArticle].map { Article(item: $0) }
         return data
     }
 }

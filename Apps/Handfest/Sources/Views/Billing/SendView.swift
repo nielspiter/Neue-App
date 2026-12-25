@@ -1,8 +1,8 @@
 import SwiftUI
 import PhotoCore
 
-/// Senden (Prüfbericht D5): das Blatt groß und lesbar, darunter die Pflichtangaben als grüne Zeile (oder rot die Lücke
-/// mit dem Weg dorthin) und der Schalter für die XRechnung. Unten fest EIN Hauptknopf: fehlende Angabe ergänzen, senden
+/// Senden (Prüfbericht D5): das ganze A4-Blatt, wie es beim Kunden ankommt, darunter die Pflichtangaben als grüne Zeile
+/// (oder rot die Lücke mit dem Weg dorthin) und der Schalter für die XRechnung, als schlichte Zeilen mit feinen Linien. Unten fest EIN Hauptknopf: fehlende Angabe ergänzen, senden
 /// oder erinnern. „Nur PDF teilen“ und die Vorschau liegen im „…“-Menü.
 struct SendView: View {
     @Environment(BillingStore.self) private var store
@@ -56,20 +56,19 @@ struct SendView: View {
                 .padding(.top, 12)
 
                 if now.isInvoice {
-                    checkCard(doc, now).padding(.top, 24)
+                    checkLines(doc, now).padding(.top, 26)
                 }
 
                 Text(T("send.advice.short"))
-                    .font(.appFixed(adviceSize))
+                    .font(.app(.footnote))
                     .foregroundStyle(Palette.muted)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 4)
                     .padding(.top, 14)
             }
-            .padding(.horizontal, 16)
-            .padding(.bottom, 20)
+            .padding(.horizontal, 20)
+            .padding(.bottom, 32)
         }
-        .background(Palette.canvas.ignoresSafeArea())
+        .background(Palette.desk.ignoresSafeArea())
         .safeAreaInset(edge: .bottom, spacing: 0) {
             ActionBar {
                 VStack(spacing: 2) {
@@ -139,23 +138,26 @@ struct SendView: View {
         .sheet(item: $fixing) { target in
             fixSheet(target.key, doc)
         }
-        .confirmationDialog(T("send.ask.title"), isPresented: $askSent, titleVisibility: .visible) {
+        .alert(T("send.ask.title"), isPresented: $askSent) {
             Button(T("send.markSent")) { store.markSent(doc.id, files: sharedFiles) }
             Button(T("send.ask.no"), role: .cancel) {}
         } message: {
-            Text(now.isInvoice ? T("send.mark.message") : "")
+            Text(naming(doc) + (now.isInvoice ? "\n" + T("send.mark.message") : ""))
         }
-        .confirmationDialog(T("send.mark.title"), isPresented: $confirmMark, titleVisibility: .visible) {
+        .alert(T("send.mark.title"), isPresented: $confirmMark) {
             Button(T("send.markSent")) { store.markSent(doc.id, files: files) }
+            Button(T("common.cancel"), role: .cancel) {}
         } message: {
-            Text(T("send.mark.message"))
+            Text(naming(doc) + "\n" + T("send.mark.message"))
         }
         .onAppear {
             if ScreenshotSupport.shotOpen == "sendMissing" { showAllChecks = true }
         }
     }
 
-    @ScaledMetric(relativeTo: .footnote) private var adviceSize: CGFloat = 13
+    private func naming(_ doc: BillingDocument) -> String {
+        doc.number + " · " + (doc.customer.name.isEmpty ? T("doc.noCustomer") : doc.customer.name)
+    }
 
     private func startShare(_ items: [URL], _ doc: BillingDocument) {
         sharedFiles = items
@@ -164,15 +166,18 @@ struct SendView: View {
 
     // MARK: Pflichtangaben
 
-    private func checkCard(_ doc: BillingDocument, _ now: SendSituation) -> some View {
+    private func checkLines(_ doc: BillingDocument, _ now: SendSituation) -> some View {
         let missing = now.checks.filter { !$0.ok }
         let done = now.checks.count - missing.count
         return VStack(spacing: 0) {
+            divider
             Button {
                 withAnimation(.snappy) { showAllChecks.toggle() }
             } label: {
                 HStack(spacing: 10) {
-                    Image(systemName: missing.isEmpty ? "checkmark.circle.fill" : "exclamationmark.circle.fill")
+                    Image(systemName: missing.isEmpty ? "checkmark" : "exclamationmark")
+                        .font(.app(.body, .bold))
+                        .frame(width: 20)
                         .accessibilityHidden(true)
                     Text(T("send.checks.line", done, now.checks.count))
                         .font(.app(.body, .semibold))
@@ -215,12 +220,9 @@ struct SendView: View {
                 .tint(Palette.ok)
                 .foregroundStyle(Palette.ink)
                 .padding(.vertical, 12)
+                divider
             }
         }
-        .padding(.horizontal, 16)
-        .background(Palette.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .shadow(color: .black.opacity(0.04), radius: 8, y: 2)
     }
 
     private func checkLine(_ item: ChecklistItem) -> some View {
@@ -273,7 +275,7 @@ struct SendView: View {
     }
 
     private var divider: some View {
-        Rectangle().fill(Palette.line).frame(height: 1).padding(.horizontal, -16)
+        Rectangle().fill(Palette.edge).frame(height: 1)
     }
 
     // MARK: Hauptknopf
@@ -422,7 +424,7 @@ struct CustomerFixSheet: View {
     }
 }
 
-/// Das Blatt in klein, 240 pt breit (immer hell wie Papier): Kunde, Positionen und Summe bleiben lesbar.
+/// Das Blatt in klein im Maß eines A4-Blatts (immer hell wie Papier): Kunde, Positionen und Summe bleiben lesbar.
 struct MiniSheet: View {
     let doc: BillingDocument
     let company: Company
@@ -430,14 +432,15 @@ struct MiniSheet: View {
 
     private var items: [LineItem] { doc.items.filter { !$0.isSuggestion } }
     private static let shown = 4
+    private static let width: CGFloat = 268
 
     var body: some View {
         let sums = DocumentSums(doc)
         VStack(alignment: .leading, spacing: 0) {
             Text(company.party.name.isEmpty ? " " : company.party.name)
-                .font(.appFixed(13, .semibold))
+                .font(.appFixed(15, .bold))
                 .lineLimit(1)
-            Rectangle().fill(Palette.line).frame(height: 1).padding(.top, 10).padding(.bottom, 14)
+                .padding(.bottom, 20)
             Text(doc.customer.name.isEmpty ? T("doc.noCustomer") : doc.customer.name)
                 .font(.appFixed(14, .semibold))
                 .lineLimit(2)
@@ -474,12 +477,10 @@ struct MiniSheet: View {
                 .padding(.top, 8)
         }
         .foregroundStyle(Palette.ink)
-        .padding(18)
-        .frame(width: 240, alignment: .topLeading)
-        .frame(minHeight: 320)
-        .background(Palette.card, in: RoundedRectangle(cornerRadius: 4, style: .continuous))
-        .shadow(color: .black.opacity(0.08), radius: 8, y: 2)
-        .environment(\.colorScheme, .light)
+        .padding(20)
+        .frame(width: Self.width, alignment: .topLeading)
+        .frame(minHeight: Self.width * 297 / 210)
+        .paperSurface()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(T("send.headline", sums.total.cents.euro, doc.customer.name) + ", " + DocumentPDF.title(doc) + " " + doc.number))
     }

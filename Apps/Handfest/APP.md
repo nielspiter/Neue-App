@@ -15,20 +15,22 @@ auch Kleinunternehmer nach § 19 UStG. Leitbild: Invoice Simple (`LEITBILD.md`),
 | Proxy-ID | `repair` (`proxy/src/recipes/repair.ts`), nur für „Aus Foto“ |
 | Abos | `handfest.premium.yearly`, `handfest.premium.monthly`, 7 Tage gratis; Preis-Vorschlag 134,99 €/Jahr, 12,99 €/Monat (`SOLL.md`, Inhaber kann widersprechen) |
 | Gratis | 3 Dokumente (Angebote oder Rechnungen, auch Kopien), 3 Auswertungen „Aus Foto“. Eine Stornorechnung und der Ersatz für eine stornierte Rechnung zählen nicht: Berichtigen geht immer |
-| Aufbau | Menüleiste mit Plus „Neu“ in der Mitte (`.dock`): Rechnungen · Angebote · [+] · Kunden · Mehr. Fragebogen mit Balken, Zeilen, Fragen → „Ihr Betrieb“ → App, ruhige Bezahlseite (nur Text, Gratis-Umfang genannt), Listen ohne Karten |
+| Aufbau | Menüleiste mit Plus „Neu“ in der Mitte (`.dock`): Rechnungen · Angebote · [+] · Kunden · Mehr. Fragebogen mit Balken, Zeilen, Fragen → „Ihr Betrieb“ → App, eigene Bezahlseite (Gratis-Umfang genannt), Listen ohne Karten |
 | Schrift | Barlow (SIL Open Font License, `Resources/Fonts`), auch in PDF und Navigationsleiste |
-| Farben | Limette `#A3E635` (Fläche), Schwarz `#0B0B0F`, Grund `#F6F7F9` |
+| Farben | Limette `#A3E635` (Fläche), Schwarz `#0B0B0F`, Grund `#F4F5F1` |
 
-## Bildschirme (Schlussfassung v2, `entwuerfe/v2/metriva-v2.html`, ab Testversion 1.0.0 (3))
-- **Rechnungen (Start):** große leichte Summe „Noch offen“ mit Limetten-Strich, Mengenleiste im Ziel/überfällig, Gruppen Überfällig („Erinnern“), Offen, Zuletzt bezahlt.
-- **Plus „Neu“:** zwei Karten Rechnung/Angebot mit nächster Nummer, „Zuletzt: …“.
-- **Rechnung/Angebot schreiben:** Kundenkarte (Leistung, Zahlbar in), Positionen, „+ Position hinzufügen“ / „oder aus Artikeln“, „Positionen aus Foto vorschlagen“,
-  Summen, „Weiter zum Senden“; Angaben, Notiz, Fotos/Unterschrift, Zahlungen eine Ebene tiefer.
-- **Angebote:** Karte „dran“ mit Umwandeln und „Erst 30 % Abschlag“, Liste aller Angebote mit Zustand als Punkt + Wort.
-- **Senden:** Beleg-Vorschau mit „+ XML“, Prüfkarte Pflichtangaben, Schalter „XRechnung beilegen“, ein Hauptknopf, „Als gesendet markieren“.
-- **Kunden:** Verzeichnis, je Kunde Aufträge (→ „Auftrag im Verlauf“: Angebot → Abschlag → Rechnung → Erinnerung) und Dokumente.
-- **Mehr:** Briefkopf als Blatt mit Raster, Betrieb, Artikel, Übersicht, Sprache, Konto (Kern).
-- Farben (`AppRecipe.Palette`): Grund #F6F7F9, Karten Weiß, Schwarz #0B0B0F, Akzent Limette #A3E635 (nur Fläche), Rot #D93D42. Store-Texte: `STORE.md`.
+## Bildschirme (Fassung „Maßband“, 25.12.2026)
+Bildmotiv: das Maßband (`Views/Billing/Tape.swift`). Es misst überall etwas Echtes: Geld, Meter, Dokumente, Verlauf.
+- **Rechnungen (Start):** groß, was noch aussteht, darunter das Geld als Maßband (rot überfällig, Limette im Zahlungsziel), Gruppen Überfällig („Erinnern“), Offen, Zuletzt bezahlt.
+- **Plus „Neu“:** zwei kleine Blätter Angebot/Rechnung mit nächster Nummer, darunter „Mit Aufmaß beginnen“.
+- **Aufmaß:** Länge × Höhe, Abzüge für Tür und Fenster, maßstäbliche Skizze, Artikel antippen, „Aufs Blatt“; der Rechenweg steht auf dem Angebot.
+- **Schreiben:** echtes Blatt mit Falzmarken auf der Unterlage; „+ Position“, Aufmaß / Aus Foto / Aus Artikeln; nach dem Bezahlen fällt der Stempel „Bezahlt“ aufs Blatt.
+- **Angebote:** sortiert danach, wer dran ist: Zugesagt (Blatt mit „In Rechnung umwandeln“), Wartet auf Antwort, Entwürfe, Erledigt.
+- **Senden:** A4-Vorschau, Pflichtangaben und „XRechnung beilegen“ als Zeilen, ein Hauptknopf.
+- **Kunden:** Verzeichnis; je Kunde offener Betrag mit Maßband, Aufträge (→ Verlauf am senkrechten Band) und Dokumente.
+- **Mehr:** Briefkopf als Blatt, Artikel und Preise, Vorgaben für Rechnungen, Übersicht und Steuerberater, Metriva Plus, Sprache, Abo/Datenschutz/Hilfe (Kern).
+- **Bezahlseite:** eigene Seite (`MetrivaPaywall`): das letzte eigene Blatt, darauf das Band, das Dokumente zählt (1, 2, 3 ohne Abo).
+- Farben (`AppRecipe.Palette`): Grund #F4F5F1, Unterlage #E9EBE4, Blätter Weiß, Schwarz #0B0B0F, Limette #A3E635 (nur Fläche), Rot #C9302B. Store-Texte: `STORE.md`.
 
 ## Abgrenzung (Apple 4.3)
 - **Metriva** schreibt Angebote und Rechnungen, rechnet Abschläge ab, erzeugt PDF und XRechnung und verfolgt Zahlungen. Kein Foto nötig.

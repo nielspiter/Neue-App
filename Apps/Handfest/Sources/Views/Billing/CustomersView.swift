@@ -6,69 +6,33 @@ struct CustomersView: View {
     @Environment(BillingStore.self) private var store
     @Environment(Navigator.self) private var navigator
     @State private var search = ""
+    @State private var isSearching = false
     @State private var newCustomer: Customer?
+    @State private var deleting: Customer?
+
+    private var list: [Customer] {
+        store.customers.filter { search.isEmpty || $0.party.name.localizedCaseInsensitiveContains(search)
+            || $0.party.city.localizedCaseInsensitiveContains(search) }
+    }
 
     var body: some View {
         @Bindable var navigator = navigator
         NavigationStack(path: $navigator.customerPath) {
             List {
-                let list = store.customers.filter { search.isEmpty || $0.party.name.localizedCaseInsensitiveContains(search)
-                    || $0.party.city.localizedCaseInsensitiveContains(search) }
                 if list.isEmpty {
-                    // Leer-Zustand linksbündig wie bei Rechnungen und Angeboten.
-                    VStack(alignment: .leading, spacing: 10) {
-                        Text(store.customers.isEmpty ? T("customers.empty.title") : T("customers.none"))
-                            .font(.app(.title3, .semibold))
-                        if store.customers.isEmpty {
-                            Text(T("customers.empty.message"))
-                                .font(.app(.subheadline))
-                                .foregroundStyle(Palette.muted)
-                            Button(T("customer.new")) { newCustomer = Customer() }
-                                .buttonStyle(InkPillStyle())
-                                .padding(.top, 8)
-                        }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .listRowInsets(EdgeInsets(top: 12, leading: 4, bottom: 16, trailing: 4))
-                    .listRowBackground(Color.clear)
-                    .listRowSeparator(.hidden)
+                    emptyState
+                        .listRowInsets(EdgeInsets(top: 20, leading: 20, bottom: 16, trailing: 20))
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
                 } else {
-                    ForEach(list) { customer in
-                        NavigationLink(value: customer.id) {
-                            CustomerRow(customer: customer, docs: store.documents(for: customer))
-                        }
-                    }
-                    .onDelete { offsets in
-                        let ids = offsets.map { list[$0].id }
-                        ids.forEach(store.deleteCustomer)
-                    }
+                    rows
                 }
             }
-            .listStyle(.insetGrouped)
+            .listStyle(.plain)
             .scrollContentBackground(.hidden)
             .scrollDismissesKeyboard(.immediately)
             .background(Palette.canvas.ignoresSafeArea())
-            .safeAreaInset(edge: .top, spacing: 0) {
-                VStack(spacing: 8) {
-                    PageHeader(title: T("tab.customers")) {
-                        Button {
-                            newCustomer = Customer()
-                        } label: {
-                            Image(systemName: "person.badge.plus")
-                                .font(.app(.title3))
-                                .foregroundStyle(Palette.ink)
-                                .frame(width: 44, height: 44)
-                                .contentShape(Rectangle())
-                                .accessibilityLabel(T("customer.new"))
-                        }
-                        .buttonStyle(.plain)
-                    }
-                    SearchBox(prompt: T("customer.search"), text: $search)
-                }
-                .padding(.horizontal, 20)
-                .padding(.vertical, 8)
-                .background(Palette.canvas.ignoresSafeArea(edges: .top))
-            }
+            .safeAreaInset(edge: .top, spacing: 0) { header }
             .navigationTitle(T("tab.customers"))
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: UUID.self) { id in
@@ -79,7 +43,65 @@ struct CustomersView: View {
                     CustomerForm(customer: customer, isNew: true)
                 }
             }
+            .alert(T("customer.delete.confirm"), isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
+                   presenting: deleting) { customer in
+                Button(T("editor.delete"), role: .destructive) { store.deleteCustomer(customer.id) }
+                Button(T("common.cancel"), role: .cancel) {}
+            } message: { customer in
+                Text(customer.party.name)
+            }
         }
+    }
+
+    private var rows: some View {
+        ForEach(list) { customer in
+            NavigationLink(value: customer.id) {
+                CustomerRow(customer: customer, docs: store.documents(for: customer))
+            }
+            .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20))
+            .listRowBackground(Color.clear)
+            .listRowSeparatorTint(Palette.line)
+            .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                Button(T("editor.delete")) { deleting = customer }.tint(Palette.tapeOverdue)
+            }
+        }
+    }
+
+    private var header: some View {
+        VStack(spacing: 8) {
+            PageHeader(title: T("tab.customers")) {
+                HStack(spacing: 14) {
+                    Button(T("customer.add")) { newCustomer = Customer() }
+                        .font(.app(.body, .semibold))
+                        .foregroundStyle(Palette.ink)
+                        .buttonStyle(.plain)
+                        .frame(minHeight: 44)
+                        .accessibilityLabel(T("customer.new"))
+                    if !store.customers.isEmpty { SearchToggle(isSearching: $isSearching, text: $search) }
+                }
+            }
+            if isSearching { SearchBox(prompt: T("customer.search"), text: $search) }
+        }
+        .padding(.horizontal, 20)
+        .padding(.vertical, 8)
+        .background(Palette.canvas.ignoresSafeArea(edges: .top))
+    }
+
+    /// Leer-Zustand linksbündig wie bei Rechnungen und Angeboten.
+    private var emptyState: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            if store.customers.isEmpty {
+                TapeStub().padding(.leading, -20).padding(.bottom, 18)
+                Text(T("customers.empty.title")).font(.app(.title2, .semibold)).foregroundStyle(Palette.ink)
+                Text(T("customers.empty.message")).font(.app(.body)).foregroundStyle(Palette.muted)
+                Button(T("customer.new")) { newCustomer = Customer() }
+                    .buttonStyle(InkPillStyle())
+                    .padding(.top, 12)
+            } else {
+                Text(T("customers.none")).font(.app(.body)).foregroundStyle(Palette.muted)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
@@ -87,30 +109,37 @@ struct CustomerRow: View {
     @Environment(BillingStore.self) private var store
     let customer: Customer
     let docs: [BillingDocument]
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let open = docs.filter { [.sent, .overdue, .partlyPaid].contains(store.status(of: $0)) }.reduce(0) { $0 + $1.totals.dueCents }
-        SideBySide {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(customer.party.name).font(.app(.body, .semibold))
-                Text([customer.party.city, (docs.count == 1 ? T("customers.doc.one") : T("customers.docs", docs.count))].filter { !$0.isEmpty }.joined(separator: " · "))
-                    .font(.app(.footnote))
-                    .foregroundStyle(Palette.muted)
-            }
-        } trailing: {
-            if open > 0 {
-                VStack(alignment: typeSize.isAccessibilitySize ? .leading : .trailing, spacing: 2) {
-                    Text(open.euro).font(.app(.subheadline, .semibold)).monospacedDigit()
-                    Text(T("customers.open")).font(.app(.caption)).foregroundStyle(Palette.muted)
-                }
+        let sums = CustomerSums(docs, store: store)
+        let count = docs.count == 1 ? T("customers.doc.one") : T("customers.docs", docs.count)
+        LedgerRow(title: customer.party.name,
+                  subtitle: [customer.party.city, count].filter { !$0.isEmpty }.joined(separator: " · "),
+                  amount: sums.open > 0 ? sums.open.euro : "",
+                  amountColor: sums.overdue > 0 ? Palette.alert : Palette.ink, showsDivider: false) {
+            if sums.open > 0 {
+                Text(sums.overdue > 0 ? T("start.overdue") : T("customers.open"))
+                    .font(.app(.subheadline))
+                    .foregroundStyle(sums.overdue > 0 ? Palette.alert : Palette.muted)
             }
         }
         .accessibilityElement(children: .combine)
     }
 }
 
-/// Kunde ansehen: Anschrift, Dokumente, neue Rechnung oder neues Angebot für diesen Kunden.
+/// Was ein Kunde noch schuldet und wie viel davon überfällig ist.
+@MainActor
+struct CustomerSums {
+    let open: Int
+    let overdue: Int
+
+    init(_ docs: [BillingDocument], store: BillingStore) {
+        open = docs.filter { [.sent, .overdue, .partlyPaid].contains(store.status(of: $0)) && $0.kind != .offer }.reduce(0) { $0 + $1.totals.dueCents }
+        overdue = docs.filter { store.status(of: $0) == .overdue }.reduce(0) { $0 + $1.totals.dueCents }
+    }
+}
+
+/// Kunde ansehen: Anschrift, was offen ist, neue Rechnung oder neues Angebot, Aufträge und alle Dokumente.
 struct CustomerDetailView: View {
     @Environment(BillingStore.self) private var store
     @Environment(Navigator.self) private var navigator
@@ -121,57 +150,93 @@ struct CustomerDetailView: View {
 
     var body: some View {
         if let customer = store.data.customers.first(where: { $0.id == customerID }) {
-            List {
-                Section {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(DocumentPDF.lines(customer.party))
-                        if !customer.party.email.isEmpty { Text(customer.party.email).foregroundStyle(Palette.muted) }
-                        if !customer.party.phone.isEmpty { Text(customer.party.phone).foregroundStyle(Palette.muted) }
-                    }
-                    .textSelection(.enabled)
+            page(customer)
+                .background(Palette.canvas.ignoresSafeArea())
+                .navigationTitle("")
+                .navigationBarTitleDisplayMode(.inline)
+                .navigationDestination(isPresented: $showsShotJob) {
+                    if let offerID = navigator.shotJob { JobTimelineView(offerID: offerID) }
                 }
-                Section {
-                    VStack(spacing: 4) {
-                        Button(T("customer.newInvoice")) { start(.invoice, for: customer) }
-                            .buttonStyle(InkPillStyle())
-                        Button(T("customer.newOffer")) { start(.offer, for: customer) }
-                            .buttonStyle(.plain)
-                            .font(.app(.body, .semibold))
-                            .foregroundStyle(Palette.ink)
-                            .frame(maxWidth: .infinity, minHeight: 44)
+                .task { showsShotJob = navigator.shotJob != nil }
+                .toolbar {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button(T("common.edit")) { editing = true }
                     }
-                    .listRowInsets(EdgeInsets())
-                    .listRowBackground(Color.clear)
                 }
+                .sheet(isPresented: $editing) {
+                    NavigationStack { CustomerForm(customer: customer, isNew: false) }
+                }
+        } else {
+            Text(T("customers.none")).font(.app(.body)).foregroundStyle(Palette.muted)
+        }
+    }
+
+    private func page(_ customer: Customer) -> some View {
+        let docs = store.documents(for: customer)
+        return ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                contact(customer.party)
+                owed(docs)
+                VStack(spacing: 4) {
+                    Button(T("customer.newInvoice")) { start(.invoice, for: customer) }
+                        .buttonStyle(InkPillStyle())
+                    Button(T("customer.newOffer")) { start(.offer, for: customer) }
+                        .buttonStyle(.plain)
+                        .font(.app(.body, .semibold))
+                        .foregroundStyle(Palette.ink)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                }
+                .padding(.top, 26)
                 // s7: Aufträge (Angebot mit seinen Rechnungen) mit Verlauf.
                 CustomerJobsSection(customer: customer)
-                let docs = store.documents(for: customer)
                 if !docs.isEmpty {
-                    Section(T("customer.documents")) {
-                        ForEach(docs) { doc in
-                            Button { navigator.open(doc) } label: { DocumentRow(doc: doc, today: store.today) }
-                                .foregroundStyle(.primary)
+                    GroupTitle(title: T("customer.documents"))
+                    ForEach(docs) { doc in
+                        Button { navigator.open(doc) } label: {
+                            DocumentRow(doc: doc, today: store.today, isLast: doc.id == docs.last?.id)
                         }
+                        .buttonStyle(.plain)
                     }
                 }
             }
-            .scrollContentBackground(.hidden)
-            .background(Palette.canvas.ignoresSafeArea())
-            .navigationTitle(customer.party.name)
-            .navigationDestination(isPresented: $showsShotJob) {
-                if let offerID = navigator.shotJob { JobTimelineView(offerID: offerID) }
+            .padding(.horizontal, 20)
+            .padding(.bottom, 32)
+        }
+    }
+
+    private func contact(_ party: Party) -> some View {
+        let address = DocumentPDF.lines(party).components(separatedBy: "\n").dropFirst().filter { !$0.isEmpty }
+        let lines = Array(address) + [party.phone, party.email].filter { !$0.isEmpty }
+        return VStack(alignment: .leading, spacing: 4) {
+            Text(party.name)
+                .font(.app(.largeTitle, .bold))
+                .foregroundStyle(Palette.ink)
+                .accessibilityAddTraits(.isHeader)
+            Text(lines.joined(separator: "\n"))
+                .font(.app(.body))
+                .foregroundStyle(Palette.muted)
+                .textSelection(.enabled)
+        }
+    }
+
+    @ViewBuilder
+    private func owed(_ docs: [BillingDocument]) -> some View {
+        let sums = CustomerSums(docs, store: store)
+        if sums.open > 0 {
+            VStack(alignment: .leading, spacing: 0) {
+                BigAmount(text: sums.open.euro, size: 40)
+                Text(sums.overdue == 0 ? T("start.outstanding")
+                     : (sums.overdue == sums.open ? T("start.overdue") : T("start.overdueSum", sums.overdue.euro.unbroken)))
+                    .font(.app(.body))
+                    .foregroundStyle(sums.overdue > 0 ? Palette.alert : Palette.muted)
+                MoneyTape(segments: [
+                    MoneyTape.Segment(id: "overdue", cents: sums.overdue, color: Palette.tapeOverdue, ink: .white),
+                    MoneyTape.Segment(id: "target", cents: sums.open - sums.overdue, color: Palette.tape, ink: Palette.tapeInk)
+                ])
+                .padding(.leading, -20)
+                .padding(.top, 14)
             }
-            .task { showsShotJob = navigator.shotJob != nil }
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button(T("common.edit")) { editing = true }
-                }
-            }
-            .sheet(isPresented: $editing) {
-                NavigationStack { CustomerForm(customer: customer, isNew: false) }
-            }
-        } else {
-            ContentUnavailableView(T("customers.none"), systemImage: "person.crop.circle.badge.questionmark")
+            .padding(.top, 24)
         }
     }
 

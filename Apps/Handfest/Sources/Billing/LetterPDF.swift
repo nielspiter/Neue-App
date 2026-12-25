@@ -53,6 +53,7 @@ struct LetterPDF {
             context.beginPage()
             number += 1
             footer(page: number, of: pages)
+            foldMarks(withHole: number == 1)
             y = number == 1 ? 40 : 64
             if number > 1 {
                 text(DocumentPDF.title(doc) + " " + doc.number, Style(size: 8.5, color: Self.muted), x: Self.left, y: 36, width: Self.width)
@@ -164,11 +165,11 @@ struct LetterPDF {
     /// Briefkopf, Anschrift links, Angaben rechts. Liefert die Höhe darunter.
     private func letterhead() -> CGFloat {
         let seller = company.party
-        text(seller.name, Style(size: 15, weight: .semibold), x: Self.left, y: 40, width: 320)
+        text(seller.name, Style(size: 18, weight: .bold), x: Self.left, y: 40, width: 320)
         let contact = [seller.phone, seller.email].filter { !$0.isEmpty }.joined(separator: " · ")
         let address = [seller.street, [seller.postcode, seller.city].filter { !$0.isEmpty }.joined(separator: " ")]
             .filter { !$0.isEmpty }.joined(separator: " · ")
-        let nameHeight = height(seller.name, Style(size: 15, weight: .semibold), width: 320)
+        let nameHeight = height(seller.name, Style(size: 18, weight: .bold), width: 320)
         text([address, contact].filter { !$0.isEmpty }.joined(separator: "\n"), Style(size: 8.5, color: Self.muted),
              x: Self.left, y: 42 + nameHeight, width: 320)
         if let logo {
@@ -176,6 +177,8 @@ struct LetterPDF {
         }
         text([seller.name, address].filter { !$0.isEmpty }.joined(separator: " · "), Style(size: 7, color: Self.muted),
              x: Self.left, y: 124, width: 250)
+        // Feiner Strich unter der Absenderzeile wie im Fenster des Umschlags.
+        fill(Self.line, CGRect(x: Self.left, y: 135, width: 240, height: 0.5))
         let customer = DocumentPDF.lines(doc.customer)
         let customerStyle = Style(size: 10.5)
         text(customer, customerStyle, x: Self.left, y: 142, width: 240)
@@ -285,6 +288,13 @@ struct LetterPDF {
     }
 
     // MARK: Fuß
+
+    /// Falzmarken bei 105 und 210 mm, Lochmarke bei 148,5 mm (DIN 5008), am linken Rand.
+    private func foldMarks(withHole: Bool) {
+        fill(Self.line, CGRect(x: 14, y: 297.6, width: 12, height: 0.5))
+        fill(Self.line, CGRect(x: 14, y: 595.3, width: 12, height: 0.5))
+        if withHole { fill(Self.line, CGRect(x: 14, y: 421, width: 18, height: 0.5)) }
+    }
 
     private func footer(page: Int, of pages: Int) {
         let y = Self.page.height - 76

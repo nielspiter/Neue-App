@@ -22,16 +22,8 @@ struct RulerLine: View {
     }
 }
 
-/// Zollstock als Mengenleiste (12 pt hoch): Teile in Farbe, Teilstriche in festen Beträgen (je 500 €, bei großen Summen gröber).
-struct RulerBar: View {
-    struct Segment: Identifiable {
-        let id: String
-        let cents: Int
-        let color: Color
-    }
-
-    let segments: [Segment]
-    var stepCents = RulerBar.baseStep
+/// Aufteilung einer Summe auf eine Breite (Maßband auf Rechnungen und im Auftrag).
+enum RulerBar {
     static let baseStep = 50_000
 
     /// Teilstrich-Abstand, der auf dem iPhone noch zu zählen ist: höchstens rund 40 Striche.
@@ -45,30 +37,6 @@ struct RulerBar: View {
         let total = max(1, cents.reduce(0, +))
         return cents.map { width * CGFloat($0) / CGFloat(total) }
     }
-
-    var body: some View {
-        Canvas { context, size in
-            let visible = segments.filter { $0.cents > 0 }
-            let total = visible.reduce(0) { $0 + $1.cents }
-            guard total > 0 else { return }
-            let shape = Path(roundedRect: CGRect(origin: .zero, size: size), cornerRadius: 2)
-            context.clip(to: shape)
-            var x: CGFloat = 0
-            for (segment, width) in zip(visible, Self.widths(visible.map(\.cents), width: size.width)) {
-                context.fill(Path(CGRect(x: x, y: 0, width: width, height: size.height)), with: .color(segment.color))
-                x += width
-            }
-            var index = 1
-            while index * stepCents < total {
-                let position = size.width * CGFloat(index * stepCents) / CGFloat(total)
-                let length = index % 5 == 0 ? size.height * 0.75 : size.height * 0.42
-                context.fill(Path(CGRect(x: position - 0.5, y: size.height - length, width: 1, height: length)), with: .color(Palette.canvas))
-                index += 1
-            }
-        }
-        .frame(height: 12)
-        .accessibilityHidden(true)
-    }
 }
 
 /// Unterer fester Bereich auf Schreib- und Sendeseiten: weiß, obere Linie 1 pt (Prüfbericht D1).
@@ -81,6 +49,8 @@ struct ActionBar<Content: View>: View {
             .padding(.top, 12)
             .padding(.bottom, 8)
             .frame(maxWidth: .infinity)
+            // Auch bei der größten Schrift bleibt der Inhalt darüber der größte Teil der Seite.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .background {
                 Palette.card
                     .ignoresSafeArea(edges: .bottom)

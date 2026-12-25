@@ -1,17 +1,14 @@
 import SwiftUI
 import PhotoCore
 
-/// „Auftrag im Verlauf“ (Schlussfassung v2, s7): Kunde und Arbeit, Auftragssumme und „noch offen“,
-/// Mengenleiste bezahlt (Limette) / im Ziel (Schwarz) / überfällig (Rot), darunter die Zeitleiste
-/// Angebot → Antwort → Abschläge → Rechnung → Erinnerung. Unten ein Hauptknopf, wenn etwas zu tun ist.
+/// „Auftrag im Verlauf“: Kunde und Arbeit, groß was noch offen ist, darunter das Maßband – dunkel, was bezahlt ist, Limette
+/// im Ziel, Rot überfällig. Der Verlauf (Angebot → Antwort → Abschläge → Rechnung → Erinnerung) hängt an einem
+/// senkrechten Band. Unten ein Hauptknopf, wenn etwas zu tun ist.
 struct JobTimelineView: View {
     @Environment(BillingStore.self) private var store
     @Environment(Navigator.self) private var navigator
     let offerID: UUID
     @State private var remindID: UUID?
-    /// Beträge und Datumsspalte wachsen mit der eingestellten Textgröße.
-    @ScaledMetric(relativeTo: .title) private var amountSize: CGFloat = 30
-    @ScaledMetric(relativeTo: .subheadline) private var dateWidth: CGFloat = 64
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
@@ -28,16 +25,18 @@ struct JobTimelineView: View {
                 header(offer)
                 amounts(line).padding(.top, 24)
                 Text(T("job.history"))
-                    .font(.app(.headline))
+                    .font(.app(.title3, .semibold))
                     .foregroundStyle(Palette.ink)
-                    .padding(.top, 32)
+                    .accessibilityAddTraits(.isHeader)
+                    .padding(.top, 30)
                     .padding(.bottom, 12)
-                ForEach(Array(line.events.enumerated()), id: \.element.id) { index, event in
-                    eventRow(event, isLast: index == line.events.count - 1)
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(line.events) { event in eventRow(event) }
                 }
+                .background(alignment: .leading) { TapeColumn() }
             }
             .padding(.horizontal, 20)
-            .padding(.bottom, 24)
+            .padding(.bottom, 32)
         }
         .background(Palette.canvas.ignoresSafeArea())
         .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -77,100 +76,85 @@ struct JobTimelineView: View {
         .accessibilityAddTraits(.isHeader)
     }
 
+    /// Eine Hauptzahl: was noch offen ist. Ist alles bezahlt, steht das da, mit dem Betrag des Auftrags.
     private func amounts(_ line: JobTimeline) -> some View {
+        let total = line.paidCents + line.openCents
         let inTarget = line.openCents - line.overdueCents
-        return VStack(alignment: .leading, spacing: 12) {
-            // Bei sehr großer Schrift stehen die beiden Beträge untereinander.
-            let pair = typeSize.isAccessibilitySize
-                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(alignment: .top, spacing: 40))
-            pair {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(T("job.order")).font(.app(.subheadline)).foregroundStyle(Palette.muted)
-                    Text(line.offerCents.euro)
-                        .font(.appFixed(amountSize, .light))
-                        .monospacedDigit()
-                        .foregroundStyle(Palette.ink)
-                }
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(T("job.open")).font(.app(.subheadline)).foregroundStyle(Palette.muted)
-                    Text(line.openCents.euro)
-                        .font(.appFixed(amountSize, .light))
-                        .monospacedDigit()
-                        .foregroundStyle(line.overdueCents > 0 ? Palette.alert : Palette.ink)
-                }
+        return VStack(alignment: .leading, spacing: 0) {
+            if total == 0 {
+                BigAmount(text: line.offerCents.euro, size: 46)
+                Text(T("job.order")).font(.app(.body)).foregroundStyle(Palette.muted)
+            } else if line.openCents == 0 {
+                BigAmount(text: line.paidCents.euro, size: 46)
+                Text(T("job.allPaid")).font(.app(.body)).foregroundStyle(Palette.ok)
+            } else {
+                BigAmount(text: line.openCents.euro, size: 46)
+                Text(T("job.openOf", total.euro.unbroken)).font(.app(.body)).foregroundStyle(Palette.muted)
             }
-            .lineLimit(1)
-            .minimumScaleFactor(0.6)
-            if line.paidCents + line.openCents > 0 {
-                RulerBar(segments: [
-                    RulerBar.Segment(id: "paid", cents: line.paidCents, color: Palette.ruler),
-                    RulerBar.Segment(id: "target", cents: inTarget, color: Palette.inTarget),
-                    RulerBar.Segment(id: "overdue", cents: line.overdueCents, color: Palette.alert)
-                ], stepCents: RulerBar.step(for: line.paidCents + line.openCents))
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 16) { legends(line, inTarget) }.fixedSize()
-                    VStack(alignment: .leading, spacing: 4) { legends(line, inTarget) }
+            if total > 0 {
+                VStack(alignment: .leading, spacing: 8) {
+                    MoneyTape(segments: [
+                        MoneyTape.Segment(id: "paid", cents: line.paidCents, color: Palette.tapePaid, ink: .white),
+                        MoneyTape.Segment(id: "overdue", cents: line.overdueCents, color: Palette.tapeOverdue, ink: .white),
+                        MoneyTape.Segment(id: "target", cents: inTarget, color: Palette.tape, ink: Palette.tapeInk)
+                    ])
+                    .padding(.leading, -20)
+                    ViewThatFits(in: .horizontal) {
+                        HStack(alignment: .firstTextBaseline, spacing: 18) { legends(line, inTarget) }.fixedSize()
+                        VStack(alignment: .leading, spacing: 4) { legends(line, inTarget) }
+                    }
+                    .font(.app(.subheadline))
                 }
-                .font(.app(.subheadline))
-                .foregroundStyle(Palette.muted)
+                .padding(.top, 16)
             }
         }
         .accessibilityElement(children: .combine)
     }
 
+    /// Nur was die große Zahl nicht schon sagt.
     @ViewBuilder
     private func legends(_ line: JobTimeline, _ inTarget: Int) -> some View {
-        if line.paidCents > 0 { legend(Palette.ruler, T("job.paidSum", line.paidCents.euro)) }
-        if inTarget > 0 { legend(Palette.inTarget, T("start.inTarget", inTarget.euro)) }
-        if line.overdueCents > 0 { legend(Palette.alert, T("start.overdueSum", line.overdueCents.euro)) }
-    }
-
-    private func legend(_ color: Color, _ text: String) -> some View {
-        HStack(spacing: 6) {
-            Circle().fill(color).frame(width: 8, height: 8)
-            Text(text).monospacedDigit().minimumScaleFactor(0.8)
+        if line.paidCents > 0, line.openCents > 0 {
+            Text(T("job.paidSum", line.paidCents.euro.unbroken)).foregroundStyle(Palette.muted)
+        }
+        if line.overdueCents > 0 {
+            Text(T("start.overdueSum", line.overdueCents.euro.unbroken)).foregroundStyle(Palette.alert)
+        }
+        if inTarget > 0, line.overdueCents > 0 {
+            Text(T("start.inTarget", inTarget.euro.unbroken)).foregroundStyle(Palette.muted)
         }
     }
 
     // MARK: Zeitleiste
 
-    private func eventRow(_ event: JobTimeline.Event, isLast: Bool) -> some View {
-        let locale = LanguageSettings.shared.locale
-        let date = event.date.map { $0.formatted(.dateTime.day().month(.abbreviated).locale(locale)) } ?? ""
-        let isLarge = typeSize.isAccessibilitySize
-        return HStack(alignment: .top, spacing: 12) {
-            if !isLarge {
-                Text(date)
-                    .font(.app(.subheadline))
-                    .foregroundStyle(Palette.muted)
-                    .frame(width: dateWidth, alignment: .trailing)
-                    .padding(.top, 1)
-            }
-            VStack(spacing: 0) {
-                dot(event.marker).padding(.top, 4)
-                if !isLast {
-                    Rectangle().fill(Palette.line).frame(width: 2).frame(maxHeight: .infinity)
+    private func eventRow(_ event: JobTimeline.Event) -> some View {
+        let date = event.date.map { $0.formatted(.dateTime.day().month(.abbreviated).locale(LanguageSettings.shared.locale)).unbroken } ?? ""
+        let isPending = event.marker == .pending
+        return HStack(alignment: .top, spacing: 16) {
+            notch(event.marker)
+            SideBySide(alignment: .top) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(title(event))
+                        .font(.app(.body, isPending ? .regular : .medium))
+                        .foregroundStyle(isPending ? Palette.muted : Palette.ink)
+                    if event.cents > 0 {
+                        Text(event.afterPrepaid ? T("job.afterPrepaid", event.cents.euro.unbroken) : event.cents.euro)
+                            .font(.app(.subheadline))
+                            .monospacedDigit()
+                            .foregroundStyle(Palette.muted)
+                    }
+                    if let state = stateText(event.state) {
+                        Text(state.text).font(.app(.subheadline)).foregroundStyle(state.color)
+                    }
+                }
+                .multilineTextAlignment(.leading)
+            } trailing: {
+                if !date.isEmpty {
+                    Text(date).font(.app(.subheadline)).monospacedDigit().foregroundStyle(Palette.muted).lineLimit(1).padding(.top, 1)
                 }
             }
-            .frame(width: 14)
-            VStack(alignment: .leading, spacing: 3) {
-                if isLarge, !date.isEmpty { Text(date).font(.app(.subheadline)).foregroundStyle(Palette.muted) }
-                Text(title(event))
-                    .font(.app(.body, .medium))
-                    .foregroundStyle(Palette.ink)
-                if event.cents > 0 {
-                    Text(event.afterPrepaid ? T("job.afterPrepaid", event.cents.euro) : event.cents.euro)
-                        .font(.app(.subheadline))
-                        .monospacedDigit()
-                        .foregroundStyle(Palette.muted)
-                }
-                if let state = stateText(event.state) {
-                    Text(state.text).font(.app(.subheadline)).foregroundStyle(state.color)
-                }
-            }
-            .padding(.bottom, 24)
-            Spacer(minLength: 0)
         }
+        .padding(.vertical, 13)
         .contentShape(Rectangle())
         .onTapGesture {
             if let id = event.documentID, let doc = store.document(id) { navigator.open(doc) }
@@ -179,14 +163,14 @@ struct JobTimelineView: View {
         .accessibilityAddTraits(event.documentID == nil ? [] : .isButton)
     }
 
-    @ViewBuilder
-    private func dot(_ marker: JobTimeline.Marker) -> some View {
-        switch marker {
-        case .done: Circle().fill(Palette.ink).frame(width: 12, height: 12)
-        case .accepted: Circle().fill(AppRecipe.lime).frame(width: 12, height: 12)
-        case .alert: Circle().fill(Palette.alert).frame(width: 12, height: 12)
-        case .pending: Circle().stroke(Palette.faint, lineWidth: 2).frame(width: 11, height: 11)
-        }
+    /// Ein kräftiger Strich auf dem Band je Schritt; was noch aussteht, ist nur angedeutet.
+    private func notch(_ marker: JobTimeline.Marker) -> some View {
+        Rectangle()
+            .fill(marker == .alert ? Palette.tapeOverdue : Palette.tapeInk.opacity(marker == .pending ? 0.35 : 1))
+            .frame(width: marker == .pending ? 18 : TapeColumn.width, height: 4)
+            .frame(width: TapeColumn.width, alignment: .leading)
+            .padding(.top, 8)
+            .accessibilityHidden(true)
     }
 
     private func title(_ event: JobTimeline.Event) -> String {
@@ -239,37 +223,32 @@ struct CustomerJobsSection: View {
     var body: some View {
         let offers = store.documents(for: customer).filter { $0.kind == .offer }.sorted { $0.issueDate > $1.issueDate }
         if !offers.isEmpty {
-            Section(T("job.list")) {
-                ForEach(offers) { offer in
-                    NavigationLink {
-                        JobTimelineView(offerID: offer.id)
-                    } label: {
-                        let line = store.timeline(forOffer: offer.id)
-                        SideBySide {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(offer.number).font(.app(.body, .medium))
-                                Text(offer.items.first(where: { !$0.isSuggestion })?.title ?? "")
-                                    .font(.app(.footnote))
-                                    .foregroundStyle(Palette.muted)
-                                    .lineLimit(2)
-                            }
-                        } trailing: {
-                            if let line, line.openCents > 0 {
-                                Text(line.openCents.euro)
-                                    .font(.app(.subheadline, .semibold))
-                                    .monospacedDigit()
-                                    .foregroundStyle(line.overdueCents > 0 ? Palette.alert : Palette.ink)
-                            } else {
-                                Text(offer.totals.grossCents.euro)
-                                    .font(.app(.subheadline))
-                                    .monospacedDigit()
-                                    .foregroundStyle(Palette.muted)
-                            }
-                        }
-                        .accessibilityElement(children: .combine)
-                    }
+            GroupTitle(title: T("job.list"))
+            ForEach(offers) { offer in
+                NavigationLink {
+                    JobTimelineView(offerID: offer.id)
+                } label: {
+                    row(offer, isLast: offer.id == offers.last?.id)
                 }
+                .buttonStyle(.plain)
             }
         }
+    }
+
+    private func row(_ offer: BillingDocument, isLast: Bool) -> some View {
+        let line = store.timeline(forOffer: offer.id)
+        let open = line?.openCents ?? 0
+        let isOverdue = (line?.overdueCents ?? 0) > 0
+        let subject = offer.items.first(where: { !$0.isSuggestion })?.title ?? ""
+        return LedgerRow(title: subject.isEmpty ? offer.number : subject, subtitle: subject.isEmpty ? "" : offer.number,
+                         amount: open > 0 ? open.euro : offer.totals.grossCents.euro,
+                         amountColor: isOverdue ? Palette.alert : (open > 0 ? Palette.ink : Palette.muted), showsDivider: !isLast) {
+            if open > 0 {
+                Text(isOverdue ? T("start.overdue") : T("customers.open"))
+                    .font(.app(.subheadline))
+                    .foregroundStyle(isOverdue ? Palette.alert : Palette.muted)
+            }
+        }
+        .accessibilityElement(children: .combine)
     }
 }
