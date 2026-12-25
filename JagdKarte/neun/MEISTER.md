@@ -41,3 +41,7 @@ Auf der Karte Ring, bei Wildart schwarze Marke, bei Alter und Geschlecht weißes
 - 02/08: „Passt ab 16 Uhr“/„Braucht N/NO“ zurück, nie gegen das Zeichen; Wind unter dem Lichtband nur, wo er dreht; keine Restzeit.
 - 14 laufender Ansitz und 15 Eintragen haben ein eigenes Bild. 16: Kreuz bricht ab, unten „Letzten löschen“ und „Fertig“.
 - Im Bau anders als gezeichnet: 14 Abschuss links von Sichtung (Reihenfolge der ganzen App), spätere Fahne gepunktet in ihrer Urteilsfarbe; 15 Punkt etwas tiefer.
+
+## Runde 6 (geht vor)
+- 02: jeder Sitz mit ganzer Fahne, Name und Zeile; Kirrung und Suhle mit Zeichen und Namen; heller Kartenton. 02-dicht: Probe mit neun Sitzen.
+- 13: je Sitz Kranz mit guten Winden und Punkten für Erfolge statt drei Kennzahlen.
