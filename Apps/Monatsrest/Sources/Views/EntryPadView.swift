@@ -16,8 +16,6 @@ struct EntryPadView: View {
     @State private var pickingDate = false
     /// Kategorie ohne Betrag angetippt: Der Hinweis steht kurz in Rot.
     @State private var missingAmount = false
-    /// Die Seite ist fertig aufgebaut: Vorher nähme iOS die Tastatur nicht an.
-    @State private var hasSettled = false
     @FocusState private var noteFocused: Bool
     let onSaved: (Entry) -> Void
 
@@ -28,10 +26,7 @@ struct EntryPadView: View {
         // Bildschirmfotos: Seite mit getipptem Betrag oder Notiz.
         let values = UserDefaults.standard
         if let shot = values.string(forKey: "shotAmount") { _text = State(initialValue: shot) }
-        if let shot = values.string(forKey: "shotNote") {
-            _note = State(initialValue: shot.replacingOccurrences(of: "_", with: " "))
-            _writesNote = State(initialValue: true)
-        }
+        if let shot = values.string(forKey: "shotNote") { _note = State(initialValue: shot.replacingOccurrences(of: "_", with: " ")) }
         #endif
     }
 
@@ -55,10 +50,14 @@ struct EntryPadView: View {
             if !writesNote { keypad }
         }
         .mrScreen()
+        #if DEBUG
         .task {
-            await MRKeyboard.settle()
-            hasSettled = true
+            // Bildschirmfotos: Notiz öffnen, sobald die Seite steht, wie beim Antippen.
+            guard UserDefaults.standard.string(forKey: "shotNote") != nil else { return }
+            try? await Task.sleep(nanoseconds: 1_200_000_000)
+            writesNote = true
         }
+        #endif
         .sheet(isPresented: $pickingDate) {
             DayPicker(title: T("pad.date"), date: $date, through: store.today)
         }
@@ -167,7 +166,7 @@ struct EntryPadView: View {
                     .multilineTextAlignment(large ? .leading : .trailing)
                     .focused($noteFocused)
                     .submitLabel(.done)
-                    .task(id: hasSettled) { if hasSettled { noteFocused = true } }
+                    .task { noteFocused = true }
                     .frame(maxWidth: large ? CGFloat.infinity : MRGrid.inner * 0.66)
                     .frame(height: MRType.text.metrics(typeSize).line)
             }
