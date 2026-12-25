@@ -42,8 +42,10 @@ for a in sorted(apps, key=lambda x: x["attributes"]["name"]):
     ts, _ = get_all(f"/v1/betaGroups/{g['id']}/betaTesters?limit=50")
     miss = [t for t in testers if t not in {x["id"] for x in ts}]
     if miss:
-        s, d = call("POST", f"/v1/betaGroups/{g['id']}/relationships/betaTesters", {"data": [{"type": "betaTesters", "id": t} for t in miss]})
-        notiz.append(f"Tester eingetragen {s} " + (err(d) if s >= 300 else ""))
+        # Einzeln eintragen: Ein nicht zuweisbarer Tester würde sonst alle verhindern.
+        for t in miss:
+            s, d = call("POST", f"/v1/betaGroups/{g['id']}/relationships/betaTesters", {"data": [{"type": "betaTesters", "id": t}]})
+            notiz.append(f"Tester eingetragen {s}")
         ts, _ = get_all(f"/v1/betaGroups/{g['id']}/betaTesters?limit=50")
     tz = []
     for t in ts:
