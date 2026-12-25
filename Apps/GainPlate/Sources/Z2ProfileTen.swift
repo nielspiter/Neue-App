@@ -194,7 +194,7 @@ enum Z2ProfileTen {
     }
 
     static let groupKeys: [String] = ["gp356.profile.group.frequent", "gp356.profile.group.rare", "gp356.profile.group.legal",
-                                      "gp356.profile.goal", "gp356.profile.goal.d"]
+                                      "gp356.profile.goal", "gp356.profile.goal.d", "gp296.row.settings", "gp379.profile.display.d"]
 
     // MARK: Unterseiten (I32, I33, I36, I37)
 
@@ -221,14 +221,16 @@ enum Z2ProfileTen {
     }
 
     /// I37: Zeile „Darstellung und Widgets“: mit Archiv-Schalter oder solange eine dieser Einstellungen an ist.
-    static func showsSettingsExtras(defaults: UserDefaults = .standard) -> Bool {
-        Z2Archive.isOn(.settingsExtras, defaults: defaults) || settingsExtrasActive(defaults: defaults)
+    /// `countsAppearance`: `false`, wo das Erscheinungsbild schon unter „Darstellung und Einheiten“ steht (GP-0379).
+    static func showsSettingsExtras(defaults: UserDefaults = .standard, countsAppearance: Bool = true) -> Bool {
+        Z2Archive.isOn(.settingsExtras, defaults: defaults)
+            || settingsExtrasActive(defaults: defaults, countsAppearance: countsAppearance)
     }
 
     /// Ist gerade eine der archivierten Einstellungen an (Live-Aktivität, Übertrag, eigenes Erscheinungsbild)?
-    static func settingsExtrasActive(defaults: UserDefaults = .standard) -> Bool {
+    static func settingsExtrasActive(defaults: UserDefaults = .standard, countsAppearance: Bool = true) -> Bool {
         defaults.bool(forKey: Z2LiveActivity.defaultsKey) || defaults.bool(forKey: RolloverSettings.enabledKey)
-            || Z2Appearance.stored(defaults: defaults) != .system
+            || (countsAppearance && Z2Appearance.stored(defaults: defaults) != .system)
     }
 
     /// GP-0355f (Nachtrag 10): Seiten unter „Weitere Einstellungen“ ohne Wirkung in der Werks-Ansicht (neue Oberfläche,

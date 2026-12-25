@@ -57,7 +57,7 @@ struct Z2CalendarPanel: View {
     var inline: Bool = false
     /// GP-0374: Wertung und kleine Teller je Tag (`NewTodayView`); `nil` = nur Punkte für „eingetragen“ wie bisher.
     var marks: (([Date], Bool) -> [Date: Z2DayMark])? = nil
-    /// GP-0378: auf „Heute“ steht der Zeitraum schon als Titel der Seite (`periodTitle`), rechts daneben „Fertig“. Hier bleibt eine
+    /// GP-0378: auf „Heute“ steht der Zeitraum schon als Titel der Seite (`periodTitle`), rechts daneben „OK“. Hier bleibt eine
     /// Zeile: die Dreiecke neben „Monat | Jahr“.
     var titleOutside: Bool = false
     let onPick: (Date) -> Void

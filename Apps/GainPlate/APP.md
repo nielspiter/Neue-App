@@ -499,17 +499,27 @@ Wo dieser Abschnitt älteren widerspricht, gilt dieser. Farben, Preise, Rechenre
 Wo dieser Abschnitt älteren widerspricht, gilt dieser. Farben, Preise, Rechenregeln und Zustimmung sind unverändert.
 
 - **Kalender (GP-0378, Auswahl des Inhabers 13.12., Punkt 2):** Der Monat klappt an Ort und Stelle auf, kein eigenes Blatt. Solange
-  er offen ist, ist der Monat der Titel, rechts stehen Symbol (Woche, Monat, Jahr) und „Fertig“; darunter Dreiecke mit
-  „Monat | Jahr“, Wischen und „Heute“. Ein Tag angetippt: gewählt, der Monat bleibt offen bis „Fertig“. Der Tag darunter
+  er offen ist, ist der Monat der Titel, rechts stehen Symbol (Woche, Monat, Jahr) und „OK“; darunter Dreiecke mit
+  „Monat | Jahr“, Wischen und „Heute“. Ein Tag angetippt: gewählt, der Monat bleibt offen bis „OK“. Der Tag darunter
   rutscht ganz unter den sichtbaren Bereich.
 - **Über dem Zielbereich:** Der Überschuss läuft als zweiter Bogen außen um den Teller (`Z2PlateDay.excessShare`), darunter ein
   ruhiger Satz ohne Wertung. Balken über dem Richtwert zeigen ihn als Kerbe (`Z2MacroInfoCard.notch`).
-- **Heute:** Teller 280 pt, daneben nur das Wort „Zielbereich“, die Grenzen im Satz. Von den Nährwerten nur Eiweiß; antippen
-  öffnet die Tagesübersicht mit allen. Der Fotoknopf steht in der Leiste.
+- **Heute:** Teller 280 pt, daneben nur das Wort „Zielbereich“, die Grenzen im Satz. Nährwerte und Fotoknopf:
+  siehe GP-0379.
 - **Ergebnis:** Kalorien und Eiweiß gleich groß nebeneinander, die gegessene Menge direkt wählbar, „8 Zutaten prüfen“ unter dem Namen.
 - **Bezahlseite:** ein großer Teller mit herausgezogenem Stück, das Foto nur einmal. „Suche, Strichcode und Tagebuch bleiben
   gratis“ steht oben (`gp376.pay.sub`), die Tagesgrenzen unten (`gp376.pay.free`).
-- **Wörter:** „98-mal eingetragen“ statt „98 ×“, „Eintragen“ statt „Gegessen“ am Geplanten, Profil „Ziel und Alltag“ und
-  „Angaben, Daten und Hilfe“.
-- **Kern, rückwärts verträglich:** `TabShell.liftsScanButton` (ab Werk `true`); im Fotolauf ist der Auslöser weiß wie im Gebrauch.
+- **Wörter:** „98-mal eingetragen“ statt „98 ×“, „Eintragen“ statt „Gegessen“ am Geplanten.
+- **Kern, rückwärts verträglich:** `TabShell.liftsScanButton` (ab Werk `true`, hier seit GP-0379 ungenutzt); im Fotolauf ist der Auslöser weiß wie im Gebrauch.
 - **Bildschirmfotos:** `02b-heute-darueber`, `02c-kalender`.
+
+## GP-0379 (25.12.2026): Wahl des Inhabers wiederhergestellt (gültiger Stand)
+
+Festgelegt vom Inhaber (Video 10.12., Auswahl 13.12.); nicht ohne seine neue Wahl ändern.
+
+- **Menüleiste:** Der runde Fotoknopf ragt etwas über die Leiste, mit schmalem Rand in der Farbe der Leiste.
+- **Heute:** Eiweiß, Kohlenhydrate und Fett stehen alle drei im ersten Bild, klar kleiner als die Hauptzahl; antippen öffnet die
+  Tagesübersicht. Auf niedrigen Bildschirmen wird dafür der Teller kleiner (`Z2PlateDayView.besidesPlate`).
+- **Profil:** „Oft gebraucht“, „Selten gebraucht“, „Rechtliches und Löschen“, ohne Plan-Karte. „Darstellung und Einheiten“ enthält
+  wieder das Erscheinungsbild (`Z2DisplayUnitsPage`).
+- **Kalender:** Der Knopf zum Zuklappen heißt wieder „OK“.

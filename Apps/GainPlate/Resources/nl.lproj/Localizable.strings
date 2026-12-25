@@ -5658,8 +5658,8 @@
 "gp355.archive.balanceCard.note" = "Dagdoel, gegeten en verbrand (varianten A tot en met F) of de kaart met je doelbereik, in plaats van ‘Gegeten’ en ‘Over’.";
 "gp355.archive.dayStatus" = "Dagboekstatus";
 "gp355.archive.dayStatus.note" = "De regel ‘Dagboekstatus’ (bijvoorbeeld ‘Niet bijgehouden’) bij eerdere dagen.";
-"gp355.calendar.ok" = "Gereed";
-"gp355.calendar.ok.hint" = "Sluit de kalender.";
+"gp355.calendar.ok" = "OK";
+"gp355.calendar.ok.hint" = "Klap de kalender weer in.";
 "gp355.today" = "Vandaag";
 "gp355.today.hint" = "Ga terug naar vandaag.";
 "gp355.calendar.prevMonth" = "Vorige maand";
@@ -5814,8 +5814,8 @@
 "gp356.strip.kcal.inside" = "Gemiddeld binnen je streefbereik.";
 "gp355.archive.progressTen" = "Voortgang uit video 10";
 "gp355.archive.progressTen.note" = "Doel, gewichtsverloop, calorieverloop en energiebalans per week (zoals in testversie 139) in plaats van de selectie van 13 december.";
-"gp356.profile.group.frequent" = "Doel en dagelijks gebruik";
-"gp356.profile.group.rare" = "Gegevens, back-up en hulp";
+"gp356.profile.group.frequent" = "Vaak gebruikt";
+"gp356.profile.group.rare" = "Zelden gebruikt";
 "gp356.profile.group.legal" = "Juridische info en verwijderen";
 "gp356.profile.goal" = "Doel en streefbereik";
 "gp356.profile.goal.d" = "Je doel, dagelijkse hoeveelheden en ‘Doel opnieuw berekenen’.";
@@ -6013,3 +6013,4 @@
 "gp377.over.sentence" = "Eén dag zegt weinig, de week telt.";
 "gp377.items.check" = "%d ingrediënten controleren";
 "gp377.items.check.one" = "1 ingrediënt controleren";
+"gp379.profile.display.d" = "Licht of donker, plus gewicht, lengte en energie in de eenheden die jij kiest.";

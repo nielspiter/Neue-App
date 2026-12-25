@@ -5657,8 +5657,8 @@
 "gp355.archive.balanceCard.note" = "Daily target, eaten and burned (styles A to F) or the target range card instead of “Eaten” and “Remaining”.";
 "gp355.archive.dayStatus" = "Logging status";
 "gp355.archive.dayStatus.note" = "The “Logging status” row (for example “Not logged”) on past days.";
-"gp355.calendar.ok" = "Done";
-"gp355.calendar.ok.hint" = "Closes the calendar.";
+"gp355.calendar.ok" = "OK";
+"gp355.calendar.ok.hint" = "Collapses the calendar again.";
 "gp355.today" = "Today";
 "gp355.today.hint" = "Shows today again.";
 "gp355.calendar.prevMonth" = "Previous month";
@@ -5813,8 +5813,8 @@
 "gp356.strip.kcal.inside" = "On average within your target range.";
 "gp355.archive.progressTen" = "Progress from video 10";
 "gp355.archive.progressTen.note" = "Goal, weight history, calorie history and weekly energy balance (as in test build 139) instead of the 13 Dec selection.";
-"gp356.profile.group.frequent" = "Goal and daily use";
-"gp356.profile.group.rare" = "Details, data and help";
+"gp356.profile.group.frequent" = "Used often";
+"gp356.profile.group.rare" = "Used rarely";
 "gp356.profile.group.legal" = "Legal and deletion";
 "gp356.profile.goal" = "Goal and target range";
 "gp356.profile.goal.d" = "Your goal, daily amounts and “Recalculate goal”.";
@@ -6012,3 +6012,4 @@
 "gp377.over.sentence" = "One day says little; it’s the week that counts.";
 "gp377.items.check" = "Check %d ingredients";
 "gp377.items.check.one" = "Check 1 ingredient";
+"gp379.profile.display.d" = "Light or dark, plus weight, height and energy in your unit.";

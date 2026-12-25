@@ -388,6 +388,8 @@ final class Z2Gp0355cProgressProfileTests: XCTestCase {
         let f = fresh("gp355c-extras3")
         Z2Appearance.save(.dark, defaults: f)
         XCTAssertTrue(Z2ProfileTen.settingsExtrasActive(defaults: f))
+        XCTAssertFalse(Z2ProfileTen.settingsExtrasActive(defaults: f, countsAppearance: false),
+                       "GP-0379: das Erscheinungsbild steht schon unter „Darstellung und Einheiten“")
         let g = fresh("gp355c-extras4")
         g.set(true, forKey: Z2Archive.Item.settingsExtras.key)
         XCTAssertTrue(Z2ProfileTen.showsSettingsExtras(defaults: g))

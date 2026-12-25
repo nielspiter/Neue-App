@@ -24,3 +24,20 @@ struct Z2SettingsExtrasPage: View {
         .navigationBarTitleDisplayMode(.inline)
     }
 }
+
+/// GP-0379 (Wahl des Inhabers 13.12., Punkt 6): „Darstellung und Einheiten“ unter „Oft gebraucht“: Erscheinungsbild, darunter die
+/// Einheiten.
+struct Z2DisplayUnitsPage: View {
+    var body: some View {
+        List {
+            if Z2Appearance.isActive() {
+                Z2AppearancePicker()
+            }
+            UnitsSettingsSection()
+        }
+        .listSectionSpacing(.compact)
+        .tint(SurfaceStyle.current.accentTint.color)
+        .navigationTitle(T("gp296.row.settings"))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}

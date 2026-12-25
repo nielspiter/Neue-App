@@ -73,7 +73,7 @@ final class Z2Gp0376NeunTests: XCTestCase {
     }
 
     /// GP-0378 (Auswahl des Inhabers 13.12., Punkt 2): Aus der Woche wird an Ort und Stelle der Monat, kein eigenes Blatt.
-    /// Solange er offen ist, nennt der Titel den Monat, „Fertig“ steht im Kopf, und der Tag beginnt unter dem sichtbaren Bereich.
+    /// Solange er offen ist, nennt der Titel den Monat, „OK“ steht im Kopf, und der Tag beginnt unter dem sichtbaren Bereich.
     func testMonthOpensInPlaceWithItsNameAsTitle() throws {
         let today = try String(contentsOf: root.appendingPathComponent("Sources/Views/NewTodayView.swift"), encoding: .utf8)
         XCTAssertFalse(today.contains("calendarSheet"), "kein eigenes Blatt")
@@ -85,10 +85,36 @@ final class Z2Gp0376NeunTests: XCTestCase {
         XCTAssertEqual(Z2CalendarPanel.periodTitle(day, zoom: .year), day.formatted(.dateTime.year()))
     }
 
-    /// GP-0377: Der Fotoknopf steht ganz in der Leiste.
-    func testCameraStaysInTheBar() throws {
+    /// GP-0379 (Wahl des Inhabers 13.12., Punkt 3): Der runde Fotoknopf ragt etwas über die Leiste.
+    func testCameraRisesAboveTheBar() throws {
         let shell = try String(contentsOf: root.appendingPathComponent("Sources/Views/RootView.swift"), encoding: .utf8)
-        XCTAssertTrue(shell.contains("liftsScanButton: !NewSurface.isOn"))
+        XCTAssertFalse(shell.contains("liftsScanButton"), "ab Werk ragt er über die Leiste")
+        XCTAssertTrue(shell.contains("rimsScanButton: NewSurface.isOn"))
+    }
+
+    /// GP-0379: Eiweiß, Kohlenhydrate und Fett stehen auf „Heute“ alle drei; der Teller lässt ihnen auch auf niedrigen Bildschirmen Platz.
+    func testTodayShowsAllThreeMacrosInTheFirstPicture() throws {
+        XCTAssertEqual(Set(SurfaceStyle.current.macroOrder), [.protein, .carbs, .fat])
+        let views = try String(contentsOf: root.appendingPathComponent("Sources/Views/Z2RangeViews.swift"), encoding: .utf8)
+        let start = try XCTUnwrap(views.range(of: "private var brief: some View {"))
+        let end = try XCTUnwrap(views.range(of: "private var full: some View {"))
+        XCTAssertTrue(views[start.upperBound..<end.lowerBound].contains("ForEach(style.macroOrder, id: \\.self)"))
+        XCTAssertEqual(Z2PlateDayView.side(isAccessibilitySize: false, screen: CGSize(width: 393, height: 852)), 280)
+        XCTAssertEqual(Z2PlateDayView.side(isAccessibilitySize: false, screen: CGSize(width: 375, height: 812)), 240)
+        XCTAssertEqual(Z2PlateDayView.side(isAccessibilitySize: false, screen: CGSize(width: 375, height: 667)), 200)
+        XCTAssertEqual(Z2PlateDayView.side(isAccessibilitySize: true, screen: CGSize(width: 393, height: 852)), 286)
+    }
+
+    /// GP-0379 (Wahl des Inhabers 13.12., Punkt 6): seine Gruppennamen und die Zeile „Darstellung und Einheiten“.
+    func testProfileUsesTheOwnersWords() throws {
+        let url = root.appendingPathComponent("Resources/de.lproj/Localizable.strings")
+        let words = try XCTUnwrap(NSDictionary(contentsOf: url) as? [String: String])
+        XCTAssertEqual(words["gp356.profile.group.frequent"], "Oft gebraucht")
+        XCTAssertEqual(words["gp356.profile.group.rare"], "Selten gebraucht")
+        XCTAssertEqual(words["gp356.profile.group.legal"], "Rechtliches und Löschen")
+        XCTAssertEqual(words["gp296.row.settings"], "Darstellung und Einheiten")
+        let profile = try String(contentsOf: root.appendingPathComponent("Sources/Views/NewProfileView.swift"), encoding: .utf8)
+        XCTAssertTrue(profile.contains("case .units: return (T(\"gp296.row.settings\")"))
     }
 
     /// Kleine Teller: höchstens drei Stücke, zusammen so groß wie alles Gegessene.

@@ -5657,8 +5657,8 @@
 "gp355.archive.balanceCard.note" = "Tagesziel, gegessen und verbraucht (Formen A bis F) bzw. die Zielbereich-Karte statt „Gegessen“ und „Verbleibend“.";
 "gp355.archive.dayStatus" = "Erfassungsstand";
 "gp355.archive.dayStatus.note" = "Die Zeile „Erfassungsstand“ (zum Beispiel „Nicht erfasst“) an vergangenen Tagen.";
-"gp355.calendar.ok" = "Fertig";
-"gp355.calendar.ok.hint" = "Schließt den Kalender.";
+"gp355.calendar.ok" = "OK";
+"gp355.calendar.ok.hint" = "Klappt den Kalender wieder zu.";
 "gp355.today" = "Heute";
 "gp355.today.hint" = "Zeigt wieder den heutigen Tag.";
 "gp355.calendar.prevMonth" = "Vorheriger Monat";
@@ -5813,8 +5813,8 @@
 "gp356.strip.kcal.inside" = "Im Schnitt im Zielbereich.";
 "gp355.archive.progressTen" = "Fortschritt aus Video 10";
 "gp355.archive.progressTen.note" = "Ziel, Verlauf Gewicht, Verlauf Kalorien und Energiebilanz je Woche (Stand Testversion 139) statt der Auswahl vom 13.12.";
-"gp356.profile.group.frequent" = "Ziel und Alltag";
-"gp356.profile.group.rare" = "Angaben, Daten und Hilfe";
+"gp356.profile.group.frequent" = "Oft gebraucht";
+"gp356.profile.group.rare" = "Selten gebraucht";
 "gp356.profile.group.legal" = "Rechtliches und Löschen";
 "gp356.profile.goal" = "Ziel und Zielbereich";
 "gp356.profile.goal.d" = "Dein Ziel, die Tagesmengen und „Ziel neu berechnen“.";
@@ -6013,3 +6013,4 @@
 "gp377.over.sentence" = "Ein einzelner Tag sagt wenig, die Woche zählt.";
 "gp377.items.check" = "%d Zutaten prüfen";
 "gp377.items.check.one" = "1 Zutat prüfen";
+"gp379.profile.display.d" = "Hell oder dunkel, dazu Gewicht, Größe und Energie in deiner Einheit.";

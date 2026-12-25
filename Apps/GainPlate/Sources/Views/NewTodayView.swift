@@ -396,7 +396,8 @@ struct NewTodayView: View {
                          planned: plannedForPlate, reachesProtein: reachesProtein, isFirstDay: isFirstDay,
                          onOpenMeal: { id in editMeal = todayMeals.first { $0.id == id } }, onCamera: onCamera) { showsDaySheet = true }
             // GP-0374: am ersten Tag gibt es noch nichts zu vergleichen; die Richtwerte stehen in der Tagesübersicht.
-            // GP-0376: auch in größter Schrift gleich nach dem Satz, vor der Liste. GP-0377: nur Eiweiß; antippen zeigt alles.
+            // GP-0376: auch in größter Schrift gleich nach dem Satz, vor der Liste. GP-0379: Eiweiß, Kohlenhydrate
+            // und Fett stehen alle im ersten Bild (Video 10.12., C9); antippen öffnet die Tagesübersicht.
             if !isFirstDay {
                 Button { showsDaySheet = true } label: { Z2MacroInfoCard(summary: summary, isBrief: true) }
                     .buttonStyle(.plain)
@@ -766,7 +767,7 @@ struct NewTodayView: View {
         }
     }
 
-    /// GP-0355 (B5/B6): „Heute“ (sichtbar, wenn ein anderer Tag gewählt oder ein anderer Monat offen ist). „Fertig“
+    /// GP-0355 (B5/B6): „Heute“ (sichtbar, wenn ein anderer Tag gewählt oder ein anderer Monat offen ist). „OK“
     /// steht im Kopf (`calendarDone`).
     /// Eigene Knopf-Form `.borderless`: in einer Listenzeile machen Knöpfe mit der Standard-Form sonst die ganze Zeile zu
     /// einer Tippfläche (Ursache des Kalender-Fehlers aus Video 10, siehe `Z2CalendarPanel`).
@@ -797,7 +798,7 @@ struct NewTodayView: View {
     }
 
     /// GP-0355 (Video 10.12., B2/B3), GP-0375: eine Kopfzeile. Links der Titel, ganz rechts das Kalender-Symbol als runder
-    /// Knopf, bei offenem Kalender daneben „Fertig“; der Titel nennt dann den Monat oder das Jahr. Die Serie (Blatt) steht nur
+    /// Knopf, bei offenem Kalender daneben „OK“; der Titel nennt dann den Monat oder das Jahr. Die Serie (Blatt) steht nur
     /// noch mit dem Archiv-Schalter neben dem Titel.
     /// Zeichen und Name der App stehen auf „Willkommen“, nicht mehr hier.
     private var topBar: some View {

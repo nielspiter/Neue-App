@@ -5658,8 +5658,8 @@
 "gp355.archive.balanceCard.note" = "Objectif du jour, calories consommées et dépensées (variantes A à F), ou carte de la plage cible, à la place de « Consommées » et « Restantes ».";
 "gp355.archive.dayStatus" = "État de la saisie";
 "gp355.archive.dayStatus.note" = "La ligne « État de la saisie » (par exemple « Non renseigné ») pour les jours passés.";
-"gp355.calendar.ok" = "Terminé";
-"gp355.calendar.ok.hint" = "Ferme le calendrier.";
+"gp355.calendar.ok" = "OK";
+"gp355.calendar.ok.hint" = "Replie le calendrier.";
 "gp355.today" = "Aujourd’hui";
 "gp355.today.hint" = "Revient à aujourd’hui.";
 "gp355.calendar.prevMonth" = "Mois précédent";
@@ -5814,8 +5814,8 @@
 "gp356.strip.kcal.inside" = "En moyenne, dans ta fourchette cible.";
 "gp355.archive.progressTen" = "Suivi de la vidéo 10";
 "gp355.archive.progressTen.note" = "Objectif, historique du poids et des calories, et bilan énergétique hebdomadaire (comme dans la version de test 139), à la place de la sélection du 13 déc.";
-"gp356.profile.group.frequent" = "Objectif et quotidien";
-"gp356.profile.group.rare" = "Profil, données et aide";
+"gp356.profile.group.frequent" = "Souvent utilisés";
+"gp356.profile.group.rare" = "Rarement utilisés";
 "gp356.profile.group.legal" = "Informations légales et suppression";
 "gp356.profile.goal" = "Objectif et fourchette cible";
 "gp356.profile.goal.d" = "Ton objectif, tes quantités quotidiennes et l’option « Recalculer l’objectif ».";
@@ -6013,3 +6013,4 @@
 "gp377.over.sentence" = "Un seul jour ne dit pas grand-chose, c’est la semaine qui compte.";
 "gp377.items.check" = "Vérifier %d ingrédients";
 "gp377.items.check.one" = "Vérifier 1 ingrédient";
+"gp379.profile.display.d" = "Clair ou sombre, et tes unités pour le poids, la taille et l’énergie.";

@@ -5658,8 +5658,8 @@
 "gp355.archive.balanceCard.note" = "Objetivo diário, calorias consumidas e gastas (formatos A a F) ou o cartão do intervalo-alvo em vez de «Consumidas» e «Restantes».";
 "gp355.archive.dayStatus" = "Estado do registo";
 "gp355.archive.dayStatus.note" = "A linha «Estado do registo» (por exemplo, «Sem registo») nos dias anteriores.";
-"gp355.calendar.ok" = "Concluído";
-"gp355.calendar.ok.hint" = "Fecha o calendário.";
+"gp355.calendar.ok" = "OK";
+"gp355.calendar.ok.hint" = "Recolhe o calendário.";
 "gp355.today" = "Hoje";
 "gp355.today.hint" = "Volta a mostrar o dia de hoje.";
 "gp355.calendar.prevMonth" = "Mês anterior";
@@ -5814,8 +5814,8 @@
 "gp356.strip.kcal.inside" = "Em média, dentro do teu intervalo-alvo.";
 "gp355.archive.progressTen" = "Progresso do vídeo 10";
 "gp355.archive.progressTen.note" = "Objetivo, histórico de peso, histórico de calorias e balanço energético semanal (como na versão de teste 139) em vez da seleção de 13 de dezembro.";
-"gp356.profile.group.frequent" = "Meta e dia a dia";
-"gp356.profile.group.rare" = "Perfil, dados e ajuda";
+"gp356.profile.group.frequent" = "Usado com frequência";
+"gp356.profile.group.rare" = "Pouco usado";
 "gp356.profile.group.legal" = "Informações legais e eliminação";
 "gp356.profile.goal" = "Objetivo e intervalo-alvo";
 "gp356.profile.goal.d" = "O teu objetivo, as quantidades diárias e «Recalcular objetivo».";
@@ -6013,3 +6013,4 @@
 "gp377.over.sentence" = "Um só dia diz pouco: o que conta é a semana.";
 "gp377.items.check" = "Verificar %d ingredientes";
 "gp377.items.check.one" = "Verificar 1 ingrediente";
+"gp379.profile.display.d" = "Claro ou escuro, e peso, altura e energia nas unidades que escolheres.";

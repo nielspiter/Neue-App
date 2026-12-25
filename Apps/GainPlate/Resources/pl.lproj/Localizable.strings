@@ -5658,8 +5658,8 @@
 "gp355.archive.balanceCard.note" = "Dzienny cel oraz spożyte i spalone kalorie (warianty od A do F) lub karta zakresu docelowego zamiast pól „Spożyto” i „Pozostało”.";
 "gp355.archive.dayStatus" = "Status wpisów";
 "gp355.archive.dayStatus.note" = "Wiersz „Status wpisów” (np. „Brak wpisów”) w minionych dniach.";
-"gp355.calendar.ok" = "Gotowe";
-"gp355.calendar.ok.hint" = "Zamyka kalendarz.";
+"gp355.calendar.ok" = "OK";
+"gp355.calendar.ok.hint" = "Z powrotem zwija kalendarz.";
 "gp355.today" = "Dziś";
 "gp355.today.hint" = "Wraca do dzisiejszego dnia.";
 "gp355.calendar.prevMonth" = "Poprzedni miesiąc";
@@ -5814,8 +5814,8 @@
 "gp356.strip.kcal.inside" = "Średnio w Twoim zakresie docelowym.";
 "gp355.archive.progressTen" = "Postępy z filmu 10";
 "gp355.archive.progressTen.note" = "Cel, historia wagi, historia kalorii i tygodniowy bilans energetyczny (jak w wersji testowej 139) zamiast wyboru z 13 grudnia.";
-"gp356.profile.group.frequent" = "Cel i codzienność";
-"gp356.profile.group.rare" = "Profil, dane i pomoc";
+"gp356.profile.group.frequent" = "Często używane";
+"gp356.profile.group.rare" = "Rzadko używane";
 "gp356.profile.group.legal" = "Informacje prawne i usuwanie";
 "gp356.profile.goal" = "Cel i zakres docelowy";
 "gp356.profile.goal.d" = "Twój cel, dzienne ilości i opcja „Oblicz cel ponownie”.";
@@ -6013,3 +6013,4 @@
 "gp377.over.sentence" = "Jeden dzień mówi niewiele, liczy się tydzień.";
 "gp377.items.check" = "Sprawdź składniki: %d";
 "gp377.items.check.one" = "Sprawdź 1 składnik";
+"gp379.profile.display.d" = "Jasny lub ciemny wygląd oraz waga, wzrost i energia w wybranych przez ciebie jednostkach.";

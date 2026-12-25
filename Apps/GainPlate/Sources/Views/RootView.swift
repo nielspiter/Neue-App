@@ -120,10 +120,11 @@ struct RootView: View {
             selection: $tab,
             scanLabel: showsPremiumMark ? T("pay5.scan.a11y") : T("scan.title"),
             scanTitle: NewSurface.isOn ? nil : (showsPremiumMark ? T("pay5.scan.short") : T("scan.short")),
+            // GP-0379 (Wahl des Inhabers 13.12., Punkt 3): Der runde Fotoknopf ragt etwas über die Leiste; der schmale Rand in der
+            // Farbe der Leiste trennt ihn vom Inhalt dahinter.
+            rimsScanButton: NewSurface.isOn,
             // GP-0375: alle Beschriftungen der Leiste stehen auf einer Linie, auch wenn die Zeichen verschieden hoch sind.
             alignsLabels: NewSurface.isOn,
-            // Der Fotoknopf steht ganz in der Leiste und schneidet keine Zeile der Liste an.
-            liftsScanButton: !NewSurface.isOn,
             onScan: { middleTapped() }
         )
         .badgeCelebration(store: badges)

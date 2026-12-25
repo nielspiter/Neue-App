@@ -186,7 +186,7 @@ final class Z2Gp0355VideoTenTests: XCTestCase {
     }
 
     /// Ursache des Fehlers aus Video 10: Knöpfe mit der Standard-Form in einer Listenzeile. Alle Knöpfe des offenen
-    /// Kalenders haben eine eigene Form; Wischen blättert. GP-0378: „Fertig“ steht im Kopf neben dem Monat, „Heute“ unter dem Kalender.
+    /// Kalenders haben eine eigene Form; Wischen blättert. GP-0378: „OK“ steht im Kopf neben dem Monat, „Heute“ unter dem Kalender.
     func testCalendarButtonsWorkInsideTheList() throws {
         let sheet = try source("Sources/Views/Z2CalendarSheet.swift")
         let row = try block(sheet, from: "private var navigationRow: some View {", to: "private func move(")

@@ -377,7 +377,7 @@ struct NewProfileView: View {
         _ = archiveSettingsExtras
         return Z2ProfileTen.Context(
             unitsCard: Z2Units.isOn(), language: Z2LanguageRow.isShown(),
-            settingsExtras: Z2ProfileTen.showsSettingsExtras(), rings: archiveRings,
+            settingsExtras: Z2ProfileTen.showsSettingsExtras(countsAppearance: archiveProfileTen), rings: archiveRings,
             mailRows: Z2ProfileExtras.extras(in: .help, gate: gate).contains(.supportMail))
     }
 
@@ -525,7 +525,7 @@ struct NewProfileView: View {
             let kg: Double? = gate.numberFree ? nil : planStore.plan?.targetWeight
             return (T(gate.numberFree ? "gp371.profile.goal" : "gp356.profile.goal"), "target", kg.map { Units.localize("\($0.oneDecimal) kg") }, T("gp356.profile.goal.d"))
         case .goalWeight: return (T("gp355c.profile.goalWeight"), "target", nil, T("gp355c.profile.goalWeight.d"))
-        case .units: return (T("bodyx.units.title"), "ruler", Z2ProfileTen.unitsValue(), T("gp355c.profile.units.d"))
+        case .units: return (T("gp296.row.settings"), "ruler", Z2ProfileTen.unitsValue(), T("gp379.profile.display.d"))
         case .language: return (T("ns.language"), "globe", Z2LanguageRow.currentName(), "")
         case .fewNumbers:
             return (Z2FewNumbersLink.page.title, Z2FewNumbersLink.page.symbol, nil, Z2FewNumbersLink.page.purpose)
@@ -651,7 +651,8 @@ struct NewProfileView: View {
     @ViewBuilder
     private func tenDestination(_ entry: Z2ProfileTen.Entry) -> some View {
         switch entry {
-        case .units: SettingsDestination(page: .units, anchor: nil)
+        case .units:
+            if archiveProfileTen { SettingsDestination(page: .units, anchor: nil) } else { Z2DisplayUnitsPage() }
         case .fewNumbers: SettingsDestination(page: Z2FewNumbersLink.page, anchor: nil)
         case .moreSettings: Z2MoreSettingsView()
         case .settingsExtras: Z2SettingsExtrasPage()
