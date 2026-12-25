@@ -422,3 +422,165 @@ Abnahme: Unter dem schwarzen Strich steht 10:05, am roten Ende 10:20.
 Stört: „1 2 min“, „TP 1 271“, „1 8:40“, „1 .458 km“: Die 1 steht frei. In 4c-kein-anspruch steht direkt darunter das richtig gesetzte „12 min“.
 Lösung: Gleich breite Ziffern nur dort, wo Zeiten live laufen oder untereinander stehen (große Uhr, Eingabespalten). Alle übrigen Zeilen, Daten, Flugnummern, Kilometer und Fristen mit normal breiten Ziffern, Zeichenabstand 0.
 Abnahme: „12 min“ über der Bahn und „Ankunft 12 min später“ zeigen dieselbe Lücke zwischen 1 und 2.
+
+
+# Startbahn (Avinota) – Funktionsprüfung Runde 9, 25.12.
+`aa8acdbb0` gegen `32f3eb2b2` · Pfade ab `Apps/Startbahn/`, V = `Sources/Views/`. Nur Quelltext, Tests, Protokolle, Fotos und Rechtsquellen gelesen, nichts bedient. Q1–Q3 sind am Code durchgespielt, nicht ausgeführt.
+
+**Urteil: NICHT BESTANDEN, wegen dreier mittlerer Punkte (Q1–Q3).** P1–P8 sind im Kern behoben, keine alte Funktion fehlt, Tests grün. Alle drei Punkte betreffen den verpassten Anschluss: Gerade dort führt die neue Oberfläche den Nutzer zu falschen Angaben.
+
+## Alte Punkte
+| ID | Stand | Beleg |
+|---|---|---|
+| P1 Großbritannien | behoben | `Sources/Eu261.swift:214`, Bedingung steht im Text; Foto 58 |
+| P2 Richtwert | behoben, auch für VoiceOver | `Sources/FlightData.swift:90-94`; Foto 15. Schon 5 min Verspätung machen einen knapp geplanten Umstieg rot: wie vorgeschlagen |
+| P3 Geschätzte Ankunft | behoben, Nebenwirkung Q5 | `Sources/Models.swift:190-195` |
+| P4 Schalter „Angekommen“ | behoben | Wischen übernimmt nichts, „Fertig“ gilt als Bestätigung des sichtbaren Werts (V`FlightDetailView.swift:247-252,422-439`): vertretbar |
+| P5 Tag berichtigt | im Normalfall behoben, Rest Q4 | Dass eine reine Uhrzeit-Korrektur die Ankunft nicht verschiebt, ist richtig. Das Maß „Kalendertag“ ist es nicht ganz |
+| P6, P7, P8 | behoben | `Sources/RightsCase.swift:87,96-97`; V`Bausteine.swift:516`. P7 hat eine Folge: Q3 |
+
+## Mittel
+- **Q1 (neu): „Neuen Anschluss eintragen“ löscht die Grundlage des Anspruchs und übernimmt altes Gate und Boarding.** V`Umstieg.swift:305,327-328` öffnet den verpassten Flug und überschreibt ihn (`Sources/FlightDraft.swift:172-199`). Ablauf: OS 111 gut 2 h zu spät, LH 400 (10:05) weg, neuer Flug um 17:00, eine Buchung, rund 7 h später in New York. Danach passt der Umstieg wieder, also entfällt bei OS 111 der Hinweis (`FlightData.swift:127-133`), und der neue Flug ist „pünktlich“: **beide Fälle zeigen „Voraussichtlich kein Anspruch“, obwohl bis zu 600 € möglich sind.** Zudem stehen Gate „Z 50“, Sitz und Boarding-Uhrzeit von LH 400 schon im Formular (`FlightDraft.swift:65-82`) und erscheinen ungeändert auf Start und Erinnerung. Hatte LH 400 einen neuen Abflug, bleibt der stehen (`:190`): Der neue Flug gilt dann als Stunden früher und „Anschluss weg“ bleibt. · **Lösung:** neuen Flug zusätzlich anlegen, nur Strecke und Tag vorbelegen. Den alten als „verpasst“ behalten: nicht auf dem Start, nicht im Logbuch, aber unter „Rechte“ mit seiner geplanten Ankunft. Text „Ersetzt …“ anpassen. Test mit Umbuchung und Ankunft 7 h später.
+- **Q2 (alt, für „Anschluss weg“ nur halb gelöst): Nach der Landung behauptet der Start, man sitze im verpassten Flug.** Der verspätete Zubringer führt nur, solange er nicht gelandet ist (`Sources/Startseite.swift:23-25`). OS 111 landet laut Schätzung 12:15, LH 400 ging 10:05: Ab 12:15 steht da „Ankunft in …“, „Nach New York · laut Plan unterwegs“ (`:93`). „Anschluss weg“, „Nächste Schritte“ und „Ankunft eintragen“ sind genau dann verschwunden, wenn man am Schalter steht; auch der Zubringer fehlt in der Liste (`feeder` verlangt einen Abflug nach jetzt, `:54`). `testStartHasOneSubject` prüft nur bis 10:30. · **Lösung:** Ist der Zubringer gelandet und der Umstieg `.gone`, bleibt er bis zur geplanten Ankunft des Anschlusses das Thema: „Anschluss weg“, nächste Schritte, Ankunft eintragen. Den Anschluss nie „unterwegs“ nennen. Test um 12:20.
+- **Q3 (Rechnung alt, der Weg dorthin neu): Bei einer Buchung rechnet der letzte Flug nur seine eigene Strecke.** Der neue Knopf „… öffnen“ (Foto 59) führt zum Anschluss und verspricht, dort zähle die Ankunft. (a) Wien–Istanbul–Bangkok: Istanbul–Bangkok zeigt „Die EU-Verordnung gilt für diesen Flug nicht“ (`Eu261.swift:155-157`), obwohl sie bei einer Buchung ab Wien gilt (EuGH C-537/17). (b) New York–Frankfurt–Wien mit Lufthansa: 250 € statt 600 €, weil nur 620 km zählen; maßgeblich ist erster Abflug bis letztes Ziel, 6.800 km (EuGH C-559/16). **Das Schreiben fordert dann 250 €.** Kein Hinweis auf der Seite. · **Lösung:** Hat der Flug laut Plan einen Zubringer, fragen „Beide Flüge in einer Buchung?“. Bei Ja mit dem ersten Abflugort rechnen (Geltung und Entfernung) und beide Flüge im Schreiben nennen. Kleinste Fassung: statt „gilt nicht“ oder Betrag der Satz „In einer Buchung ab Wien kann mehr zustehen“, und im Schreiben kein zu kleiner Betrag. Tests für (a) und (b).
+
+## Klein
+| ID | Befund und Beleg | Lösung |
+|---|---|---|
+| Q4 Rest P5 | Abflug 23:50 auf 00:10 des Folgetags berichtigt: Die Ankunft springt einen ganzen Tag, rund 24 h Verspätung samt Betrag (`FlightDraft.swift:158-168`). Umgekehrt bleibt ein „Neuer Abflug“ am alten Tag, wenn der Reisetag um eins nach hinten rückt: „23 h früher“ (`:190`, alt) | Beide um gerundete ganze 24-h-Schritte zwischen altem und neuem geplantem Abflug verschieben |
+| Q5 neu | Kommender Flug JFK–FRA, 4 h später: Zeile fragt „Welche Airline fliegt?“, öffnet aber „Wann kamen Sie an?“ (V`FlightDetailView.swift:169`, `RightsCase.swift:53`). „Fertig“ speichert dann eine Ankunft in der Zukunft als echt | Vor der Ankunft nicht nach ihr fragen, sondern nach der Airline |
+| Q6 alt | Vorlauf bei Annullierung nicht angegeben: „Annulliert, 0 Tage vorher ✓“ und ein Betrag (`Eu261.swift:311-313`). Ab 14 Tagen stünde nichts zu | Ohne Angabe fragen, wie beim Ersatzflug |
+| Q7 alt | Zeile „Voraussichtlich 250 € Entschädigung“ auch bei offenem Grund (V`FlightDetailView.swift:174`); der Fall selbst sagt „Der Grund ist noch offen“ | „je nach Grund“ dazu |
+| Q8 neu | Umbuchungstext mit Buchungscode geht in die allgemeine Zwischenablage (V`Umstieg.swift:335`), also auch auf andere eigene Apple-Geräte; das Datenblatt sagt „Verlässt das iPhone: Nichts“ | Dieselben Regeln wie beim Schreiben (`LetterView.pasteOptions`) |
+| Q9 neu | Wechselt man mit offenem Schreiben zum Browser, macht iOS ein Vorschaubild; Name und IBAN können darauf stehen | Lücken abdecken, sobald die App nicht aktiv ist |
+| Q10 neu | Neuer Knopf „Ersatzflug eintragen“ plus Antwort „Ersatzflug: Ja“: Logbuch zählt beide Flüge (`Models.swift:143`) | Annullierten nicht zählen, wenn der Ersatz eingetragen ist |
+| Q11 | Englisch „Landed as planned“, „under way as planned“ klingt nach pünktlich | „Scheduled to have landed“ |
+
+## Sonst geprüft
+- **Funktionen:** eigene Liste aus dem alten Code (Knöpfe, Menüs, Schalter, Blätter, Verweise aller 14 Ansichten): alle im neuen Code verdrahtet. Entfallen nur der leere Fragebogen und die ungenutzte Marke „von Hand“. Drei Behauptungen des Bauers tragen nicht: „bis er gelandet ist“ reicht nicht (Q2), „Neuer Anschluss“ ist nicht folgenlos (Q1), „Betrag immer mit Bedingung“ gilt nur im Fall (Q7).
+- **Alte Daten:** nur ein neues freiwilliges Feld (`replyBy`), Test mit echtem altem Speicher grün.
+- **Name und IBAN:** kein Feld, kein Protokoll, keine Übertragung; Zwischenablage 10 Minuten und nur dieses iPhone. Einziger Rest Q9. Texte in App, `STORE.md` und Datenschutzseite stimmen dazu.
+- **Antwortdatum:** nur nach kopiertem Schreiben, 14 Tage wie im Text. Schreiben in 8 Sprachen gleich aufgebaut.
+- **EU 261 je Einzelflug:** 250/400/600 €, 3 h, Hälfte bei 3 bis unter 4 h, Kürzung und Wegfall beim Ersatzflug, Nicht-EU-Airline: richtig. Nirgends eine feste Zusage.
+- **Bahn** maßstäblich; Zeitzonen, Mitternacht, Datumsgrenze, Sommerzeit, mehrere Flüge am Tag: außer Q1, Q2, Q4 ohne Befund. Geplante, geschätzte und eingetragene Zeiten sind auf den gelesenen Seiten getrennt benannt.
+
+## Tests und Lauf
+Lauf 51727792788 selbst gelesen: grün, 101 Tests, 0 Fehler; App-Ordner (`63f4fefd8`) und `Packages` (`c7631cc2e`) gleich in Prüfstand, Programmstand und Fotostand. Kern-Tests übersprungen, Kern unverändert. `check_strings.py`: OK. 83 → 101: 21 neue Namen, 3 entfallen (`testRunwayCountsTheHours`, `testRunwayProgress`, `testWideRunwayKeepsStopsAndThresholdFree`): berechtigt, ersetzt durch strengere Maßstab-Tests; Halte sind jetzt Randstriche, die das Flugzeug nicht verdeckt. `testBritishFlightsPointToUKRules`: berechtigt und schärfer. Q1 bis Q7 prüft kein Test.
+
+**Nur am iPhone:** Kaltstart, Wischen, Kamera, Kauf, Mitteilungen, VoiceOver, ob die Eingabe nach geschlossener Bezahlseite wieder aufgeht. **Braucht den Inhaber:** Kontaktangaben, Abo, Rechte-Texte rechtlich prüfen lassen, Ja zum Einreichen.
+Quellen zu Q3 (Zusammenfassungen): [C-537/17, Otto Schmidt](https://www.otto-schmidt.de/news/wirtschaftsrecht/ausgleichsanspruch-wegen-grosser-verspatung-eines-fluges-bei-zwischenlandung-ausserhalb-der-eu-und-wechsel-des-fluggerates-2018-06-04.html), [C-559/16, Curia](https://curia.europa.eu/jcms/upload/docs/application/pdf/2017-09/cp170092de.pdf)
+
+## Design Runde 9 (Mittel 9/9/9/8/8, einstimmig)
+
+### Prüfer 1
+Gesehen: Blatt und 28 Einzelbilder (Begrüßung, Flugtag, Umstieg, Annullierung, Eintragen, Scan, Rechte, Schreiben, Logbuch, Bezahlseite, Ich, dunkel, klein, größte Schrift, Polnisch).
+
+| leicht/modern | menschlich | eigenständig | Klarheit | Handwerk |
+|---|---|---|---|---|
+| 9 | 9 | 9 | 8 | 8 |
+
+- Leicht 9: kühler heller Grund, dünne große Uhrzeit, Linien statt Karten, ein Hauptknopf.
+- Menschlich 9: Bordkarte mit Kerbe, Rollfeld mit Schwelle, kurze Sätze; keine Symbolkästchen.
+- Eigenständig 9: Die Startbahn mit rollendem Flugzeug hat keine andere App des Hauses.
+- Klarheit 8: Bei zu kurzem Umstieg ist die wichtigste Handlung nur ein Textlink (10). Bei geplatztem Anschluss steht die Ursache klein in der Unterzeile (12).
+- Handwerk 8: Bezahlseite sagt Verlängerung und Kündigung doppelt (63), auf kleinem iPhone angeschnittene Zeile (p25). Striche ohne Beschriftung bei größter Schrift (p47), leeres Logbuch zu gut zwei Dritteln leer (62).
+
+Farben: Tinte #14213A, Grün #2A7D12, Rot #B3201B, Grau #C2CAD9 (vom Bild geschätzt; vorhandene Farbwerte der App verwenden).
+
+#### Aufgaben nach Wirkung
+
+**Startbahn-D1 · 10-verspaetet-umstieg-zu-kurz.** Stört: „Nächste Schritte ansehen“ ist ein grüner Textlink unter fünf kleinen Zeilen; bei 12 ist dieselbe Handlung ein Knopf.
+Lösung: Vollen Hauptknopf wie in 12 setzen (gleiche Höhe und Breite, #2A7D12, Schrift weiß), 16 pt unter „Nach der Landung direkt zu Gate Z 50.“. Diesen Satz direkt unter „15 min zu wenig“ ziehen. Die Zeile „Richtwert: 45 min Weg + 20 min Gateschluss“ wandert ins Blatt „Nächste Schritte“. **Abnahme:** Genau ein gefüllter Knopf, ohne Rollen sichtbar, keine Richtwert-Erklärung mehr auf 10.
+
+**Startbahn-D2 · 12-umstieg-geplatzt, p17, p03.** Stört: Titel „Boarding in 5 min“ klingt nach Alltag; „Anschluss weg“ steht nur mit etwa 15 pt daneben. Man weiß nicht, ob man einsteigen soll.
+Lösung: Titel bleibt. Unterzeile nur noch „Heute, 4 h verspätet“. Abschnitt „Umstieg Frankfurt“ direkt unter die Startbahn-Beschriftung, 24 pt Abstand; „VIE → FRA / Sitz / Verspätung ändern“ darunter hinter den Knopf. Unter die rote Zeile ein Satz, 15 pt #14213A: „Vor dem Einsteigen die Airline nach Umbuchung fragen.“ **Abnahme:** Reihenfolge Startbahn, rote Zeile, Satz, Knopf, dann Flugdaten; „Anschluss weg“ steht nicht zusätzlich oben.
+
+**Startbahn-D3 (Markenzeichen) · 16-im-flug, 18-gelandet-am-ziel.** Stört: Am Flugtag trägt die randlose Startbahn die App; nach dem Abheben schrumpft sie zu einem gewöhnlichen Fortschrittsbalken. Der schönste Moment fehlt.
+Lösung: Ein durchgehendes Band für die ganze Reise, gleiche Höhe (64 pt) und Lage wie in 07. Im Flug: Randlinien entfallen, links die grüne Startschwelle, rechts die Zielschwelle (je 28 pt breit, #2A7D12), dazwischen ein flacher Bogen, 3 pt, geflogen #14213A, offen #C2CAD9 gestrichelt, Scheitel 24 pt; Flugzeug 36 pt liegt in Flugrichtung geneigt auf dem Bogen. Gelandet: Randlinien kehren zurück, Flugzeug steht hinter der Zielschwelle auf durchgezogener Linie. Beim Wechsel einmalig 0,8 s Abheben bzw. Aufsetzen; bei „Bewegung reduzieren“ nur überblenden. **Abnahme:** 16 zeigt Bogen und geneigtes Flugzeug zwischen zwei Schwellen, 18 die Landebahn; Uhrzeit und Text darunter unverändert.
+
+**Startbahn-D4 · 63-bezahlseite, p25-klein-bezahlseite.** Stört: Automatische Verlängerung und 24-Stunden-Frist stehen zweimal, die erste Abbuchung ebenfalls zweimal; auf dem kleinen iPhone ragt eine halbe Zeile unter die Knopfleiste.
+Lösung: Kurzen Absatz „Verlängert sich automatisch. Kündbar bis …“ über den Links streichen, nur den vollständigen Absatz behalten und vor die Links setzen. Auf dem kleinen iPhone Vergleichszeilen von etwa 54 auf 44 pt, „Erinnerungen“ statt „Erinnerungen vor Abflug“, damit keine Zeile angeschnitten ist. **Abnahme:** „Verlängert sich automatisch“ erscheint einmal; über der Knopfleiste auf p25 endet der Inhalt mit einer ganzen Zeile.
+
+**Startbahn-D5 · 62-logbuch-leer.** Stört: Null, Strich, zwei Zeilen, dann rund 470 pt leer und keine Handlung.
+Lösung: Unter dem Satz 24 pt Abstand, Hauptknopf „Vergangenen Flug eintragen“ in gleicher Form wie überall; öffnet das Eintragen mit gestrigem Datum. Darüber keine weitere Zeichnung. **Abnahme:** Ein grüner Knopf in der oberen Bildhälfte, sonst unverändert.
+
+**Startbahn-D6 · p47-groesste-schrift-geplatzt.** Stört: Auf der Startbahn stehen zwei Striche ohne Namen, die Zeiten folgen erst weit unten; „Abflug 10:50“ ist am unteren Rand angeschnitten.
+Lösung: Bei den größten Schriftstufen die Striche weglassen und direkt unter das Band eine einzige Zeile mit dem nächsten Schritt setzen: „Abflug 10:50“, volle Breite. Übrige Zeiten nach dem Umstieg untereinander. **Abnahme:** Kein unbeschrifteter Strich, „Abflug 10:50“ steht vollständig direkt unter der Startbahn.
+
+### Prüfer 2
+Gesehen: Blatt, Vergleichsblätter start-1/start-2, 29 Einzelbilder aus allen Bereichen (hell, dunkel, klein, größte Schrift).
+
+| leicht/modern | menschlich | eigenständig | Klarheit | Handwerk |
+|---|---|---|---|---|
+| 9 | 9 | 9 | 8 | 8 |
+
+- **Leicht/modern 9:** kühl-heller Grund, eine große Uhrzeit, feine Linien, kaum Karten.
+- **Menschlich 9:** knappe, konkrete Sätze („LH 400 fliegt, bevor Sie landen“), keine Symbolkästchen.
+- **Eigenständig 9:** Die Startbahn mit Flugzeug, Schwelle und Pfeilen bei Verspätung ist im Haus einmalig und zieht sich bis zur 3-Stunden-Grenze der Rechte.
+- **Klarheit 8:** Ein knapper Umstieg sieht grün aus wie ein sicherer (14). Bei „zu kurz“ ist der wichtigste Schritt nur ein Textlink unter fünf Zeilen Kleintext (10).
+- **Handwerk 8:** Die Bezahlseite sagt Verlängerung und Kündigung doppelt (63, p58). Das leere Logbuch ist zu gut der Hälfte tote Fläche ohne Knopf (62).
+
+#### Aufgaben nach Wirkung
+
+**Startbahn-D1 · 10-verspaetet-umstieg-zu-kurz**
+Stört: Der Umstieg ist in Gefahr, doch die Hilfe ist ein grüner Textlink; bei „Anschluss weg“ (p17) ist sie ein voller Knopf. Darüber stehen drei Uhrzeiten, die Richtwert-Rechnung und ein Hinweis.
+Lösung: Reihenfolge Titel, rote Zeile „15 min zu wenig“, Balken, Zeiten, „Nach der Landung direkt zu Gate Z 50.“ (17 pt, #14213A), dann voller Knopf „Nächste Schritte ansehen“ (56 pt hoch, #2B7D12, Text weiß). Die Zeile „Richtwert: 45 min Weg + 20 min Gateschluss.“ entfällt hier und steht im Blatt der nächsten Schritte.
+Abnahme: genau ein voller Knopf, ohne Rollen über der Menüleiste; zwischen Zeiten und Knopf nur ein Satz.
+
+**Startbahn-D2 · 14-umstieg-knapp (ebenso 15)**
+Stört: 10 Minuten Reserve erscheinen im selben Grün wie 45 Minuten; „Knapp“ geht in Schwarz unter.
+Lösung: nur im Zustand knapp Reserve-Stück des Balkens, „Knapp: 10 min Reserve“ und „Umstieg knapp“ in der Kopfzeile in #A85A00 (dunkel: #FFB454). Der graue Teil bleibt. In 15 (laut Plan knapp) „Knapp geplant“ und den gestrichelten Teil ebenso färben. Sicher bleibt Grün, zu kurz bleibt Rot.
+Abnahme: 06, 14 und 10 nebeneinander sind ohne Lesen als sicher, knapp und zu kurz unterscheidbar.
+
+**Startbahn-D3 · 63-bezahlseite, p58-klein-bezahlseite-gerollt**
+Stört: „Verlängert sich automatisch“ und die 24-Stunden-Frist stehen zweimal, die erste Abbuchung ebenfalls (Fließtext und unter dem Knopf).
+Lösung: den Absatz unter den Links („7 Tage gratis. Erste Abbuchung …“) streichen. Es bleiben: ein Satz „Verlängert sich automatisch. Kündbar bis 24 Stunden vor Ablauf.“ (13 pt), die drei Links, unter dem Knopf „Erste Abbuchung 1. Jan. 2027: 19,99 € pro Jahr“.
+Abnahme: jede Angabe genau einmal; auf dem großen iPhone endet der Inhalt mit den Links.
+
+**Startbahn-D4 · 16-im-flug (Markenzeichen)**
+Stört: Am Boden ist die Startbahn ein starkes Bild, in der Luft bleibt nur ein dünner Strich wie in jeder Flug-App. Gerade der längste Moment verliert das Markenzeichen.
+Lösung: „Von Bahn zu Bahn“: randlose Fläche, 88 pt hoch. Links unten 48 pt Startbahn, rechts unten 48 pt Landebahn, je zwei Linien #C3CADB mit fünf Schwellenstrichen (Ziel #2B7D12, Start #C3CADB). Dazwischen ein flacher Bogen, 3 pt: geflogen #14213A durchgezogen, Rest gestrichelt; Flugzeug 32 pt auf dem Bogen, in Flugrichtung geneigt. Nach der Landung (18) steht es auf der Zielbahn. VIE/FRA mit Zeiten bleiben darunter.
+Abnahme: 08, 16 und 18 lesen sich als eine Folge: Bahn, Bogen, Bahn. Kein Text kommt dazu, der Umstieg bleibt ohne Rollen sichtbar.
+
+**Startbahn-D5 · 62-logbuch-leer**
+Stört: Zwei Zeilen Erklärung, dann über die Hälfte leer, kein nächster Schritt. Frühere Flüge nachzutragen kommt einem nicht in den Sinn.
+Lösung: 24 pt unter dem Satz voller Knopf „Früheren Flug eintragen“ (56 pt, #2B7D12); er öffnet „Flug eintragen“ mit der Tageswahl auf „Datum“.
+Abnahme: genau ein voller Knopf in der oberen Bildhälfte.
+
+**Startbahn-D6 · 06, 08, 16 (Startseite bei sicherem Umstieg)**
+Stört: „Richtwert: 45 min Weg + 20 min Gateschluss.“ steht als dritte graue Kleinzeile dauerhaft da, obwohl alles gut ist und der Richtwert schon über dem Balken steht.
+Lösung: Zeile entfernen; „Richtwert 65 min“ gepunktet unterstreichen und antippbar machen (Trefffläche 44 pt), die Rechnung öffnet als kleines Blatt.
+Abnahme: unter dem Balken nur Ankunft und Anschluss, danach 24 pt Luft bis zur Trennlinie.
+
+### Prüfer 3
+Gesehen: Blatt, beide Vergleichsblätter und 39 Einzelbilder (Begrüßung, Flugtag, Umstieg, Flug, Eintragen, Rechte, Schreiben, Logbuch, Bezahlseite, Ich, dunkel, klein, größte Schrift, Polnisch).
+
+| Note | Wert | Begründung |
+|---|---|---|
+| leicht/modern | 9 | Kühl-heller Grund, große dünne Uhrzeit, Linien statt Karten, eine Akzentfarbe. |
+| menschlich statt KI | 9 | Bahn, Schwellenstreifen, Bordkarten-Abriss und Kreuze bei Annullierung sind aus dem Thema gedacht. |
+| eigenständig | 9 | Keine andere App des Hauses sieht so aus; die Bahn trägt Flugtag, Rechte und Logbuch. |
+| Klarheit | 8 | Mangel: `10-verspaetet-umstieg-zu-kurz`: Im wichtigsten Notfall steht der Richtwert dreimal da, der Ausweg nur als Textzeile. |
+| Handwerk | 8 | Mängel: `63-bezahlseite` nennt Verlängerung und Kündigung zweimal, Abbuchung zweimal; `p46-groesste-schrift-verspaetet` zeigt zwei Striche ohne Beschriftung. |
+
+#### Aufgaben nach Wirkung
+
+**Startbahn-D1 · `10-verspaetet-umstieg-zu-kurz`** – Stört: „Richtwert 65 min“, rote „10:20 Richtwert“ und „Richtwert: 45 min Weg + 20 min Gateschluss“ konkurrieren; „Nächste Schritte ansehen“ ist nur grüner Text, bei `12-umstieg-geplatzt` dagegen der Hauptknopf.
+Lösung: Reihenfolge Titelzeile → „15 min zu wenig“ (Outfit-Titelschrift wie in Bild 12, 22 pt, #B3261E) → Balken mit 09:15 und 10:05 → „Nach der Landung direkt zu Gate Z 50.“ (17 pt, #14213A) → Hauptknopf „Nächste Schritte ansehen“ (volle Breite, 56 pt hoch, #2A7D12, Schrift weiß). Beschriftung „10:20 Richtwert“ und graue Rechenzeile hier weglassen; die Rechnung steht als erste Zeile im Blatt „Nächste Schritte“.
+Abnahme: Das Wort „Richtwert“ kommt höchstens einmal vor; ein gefüllter Knopf steht ohne Rollen über der Menüleiste, auch auf dem kleinen Gerät (`p16`).
+
+**Startbahn-D2 · Markenzeichen · `06`, `10`, `14`, `16`** – Stört: Der Umstieg ist ein gewöhnlicher Fortschrittsbalken, direkt unter der einmaligen Bahn.
+Lösung: „Die zweite Bahn“: Umstieg als schmale Bahn in derselben Sprache. Höhe 28 pt, zwei Randlinien 1 pt #C5CDDD, links Flugzeug 18 pt #14213A bei der Ankunft, rechts Schwelle aus 5 Streifen (20 × 2,5 pt) beim Anschlussabflug. Benötigter Weg = durchgezogene Linie 3 pt #14213A, Reserve = Linie 3 pt #2A7D12. Reicht es nicht, steht die Schwelle vor dem Ende des Wegs und der fehlende Teil läuft dahinter als gestrichelte Linie #B3261E weiter. Keine weitere Beschriftung; der 8-pt-Balken entfällt.
+Abnahme: Ohne Text erkennbar: in `06` endet der Weg vor der Schwelle, in `10` ragt er rot darüber hinaus.
+
+**Startbahn-D3 · `63-bezahlseite`, `p58-klein-bezahlseite-gerollt`** – Stört: Unter der Tabelle stehen zwei fast gleiche Absätze zur Verlängerung, die Abbuchung steht nochmals unter dem Knopf.
+Lösung: Oberen Absatz („Verlängert sich automatisch. Kündbar bis …“) streichen. Unter der Tabelle nur ein Absatz, 13 pt, #55607A: „Verlängert sich automatisch. Kündbar bis 24 Stunden vor Ablauf.“, darunter die drei Links. „7 Tage gratis, danach 19,99 € pro Jahr. Erste Abbuchung 1. Jan. 2027.“ steht nur unter dem Knopf.
+Abnahme: Jede Aussage genau einmal; auf dem großen Gerät endet der Inhalt mit mindestens 24 pt Luft über der Knopfleiste.
+
+**Startbahn-D4 · `p46-groesste-schrift-verspaetet`** – Stört: Bei größter Schrift fehlen die Namen unter der Bahn, die Striche bedeuten nichts; „Verspätung ändern“ klebt an der Menüleiste.
+Lösung: Direkt unter der Bahn eine Liste mit drei Zeilen, links Name, rechts Zeit: „Los 05:20“, „Boarding 07:10“ (fett), „Abflug 07:50“. Die beiden Striche in dieser Schriftgröße ausblenden. Inhalt am Ende mit 24 pt Abstand zur Menüleiste.
+Abnahme: Keine unbeschrifteten Striche; alle drei Zeiten sind lesbar.
+
+**Startbahn-D5 · `13-umstieg-geplatzt-schritte`** – Stört: Drei gleich leise Zeilen mit kleinen grünen Wörtern rechts; im Stress ist nicht klar, was zuerst kommt.
+Lösung: „Um Umbuchung bitten“ als ersten Schritt hervorheben: Titel 20 pt, ein Satz „Fragen Sie zuerst die Airline.“, darunter Hauptknopf „Text kopieren“ (volle Breite, 52 pt, #2A7D12). Die beiden anderen als normale Zeilen mit 56 pt Höhe und Pfeil rechts, ganze Zeile tippbar. Hinweis zu gemeinsam/getrennt gebucht in die graue Fußzeile ziehen.
+Abnahme: Genau ein gefüllter Knopf im Blatt, darunter zwei Zeilen ohne grüne Einzelwörter.
