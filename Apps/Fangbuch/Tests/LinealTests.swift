@@ -4,7 +4,7 @@ import SwiftData
 import PhotoCore
 @testable import Fangbuch
 
-/// Rechnungen hinter dem Bild „Der eigene Fisch liegt am Lineal“: Zeichnungen, Freistellen, Beißzeit, Sonne, Urteil, Beispieldaten, Preise.
+/// Rechnungen hinter dem Bild „Der eigene Fisch hängt am Lineal“: Silhouetten, Länge und Herkunft, Freistellen, Beißzeit, Sonne, Urteil, Beispieldaten, Preise.
 @MainActor
 final class LinealTests: XCTestCase {
     private let calendar: Calendar = {
@@ -25,16 +25,16 @@ final class LinealTests: XCTestCase {
 
     // MARK: Zeichnungen
 
-    /// Jede Art hat Bild und Kontur, beide genau so lang wie das Maß: Maul links, Schwanzende rechts.
+    /// Jede Art hat eine Silhouette, genau so lang wie das Maß: Maul links, Schwanzende rechts.
     func testEveryFigureFillsItsLength() throws {
         for figure in FishFigure.allCases {
-            let image = try XCTUnwrap(UIImage(named: figure.assetName), figure.rawValue)
-            XCTAssertEqual(image.size.height / image.size.width, figure.ratio, accuracy: 0.01, figure.rawValue)
             let xs = figure.outline.map(\.x), ys = figure.outline.map(\.y)
             XCTAssertGreaterThan(xs.count, 20, figure.rawValue)
             XCTAssertEqual(try XCTUnwrap(xs.min()), 0, accuracy: 16, figure.rawValue)
             XCTAssertEqual(try XCTUnwrap(xs.max()), 1000, accuracy: 16, figure.rawValue)
             XCTAssertLessThanOrEqual(try XCTUnwrap(ys.max()), figure.ratio * 1000 + 8, figure.rawValue)
+            let box = FishOutline(figure: figure).path(in: CGRect(x: 0, y: 0, width: 300, height: 300 * figure.ratio)).boundingRect
+            XCTAssertEqual(box.width, 300, accuracy: 5, figure.rawValue)
         }
         XCTAssertEqual(FishFigure.of(.pike), .pike)
         XCTAssertEqual(FishFigure.of(.eel), .eel)
@@ -94,8 +94,8 @@ final class LinealTests: XCTestCase {
         XCTAssertNil(CutoutPose(block), "so hoch wie lang")
     }
 
-    /// Ohne Umriss bleibt das Foto; gezeigt wird die Zeichnung nur, wenn es kein Bild gibt.
-    func testPictureFallsBackToTheDrawing() {
+    /// Ohne Umriss bleibt das Foto; gezeigt wird die Silhouette nur, wenn es kein Bild gibt.
+    func testPictureFallsBackToTheSilhouette() {
         let item = entry(.pike, 78)
         XCTAssertFalse(FishPicture.of(item).isCutout)
         item.cutout = Data("kein Bild".utf8)
@@ -114,35 +114,21 @@ final class LinealTests: XCTestCase {
 
     // MARK: Beißzeit und Sonne
 
+    /// Jeder Fisch steht mittig auf seiner Uhrzeit. Wer sonst einen Nachbarn überdeckte, kommt in die nächste Zeile.
     func testBiteShoalKeepsNeighboursApart() {
-        // Die Fische sind 26 Punkte breit, mit Luft 1,84 Stunden: Wer näher liegt, bekommt eine eigene Reihe.
-        XCTAssertEqual(BiteShoal.places([5.35, 5.55, 5.67, 7.2, 9.1, 20.5]).map(\.row), [0, 1, 2, 0, 0, 0])
-        XCTAssertEqual(BiteShoal.places([5.35, 5.55, 6]).map(\.onLeft), [false, false, false])
-        XCTAssertEqual(BiteShoal.places([]), [])
+        XCTAssertEqual(BiteShoal.rows([5.35, 5.55, 5.67, 8.2, 9.1, 20.5]), [0, 1, 2, 0, 1, 0])
+        XCTAssertEqual(BiteShoal.rows([]), [])
+        let hours = [5.35, 5.55, 5.67, 5.8, 6.08, 6.5, 9.2, 14.17, 18.33, 19.25, 20.57, 20.87, 22.5]
+        let rows = BiteShoal.rows(hours)
+        XCTAssertLessThanOrEqual((rows.max() ?? 0) + 1, BiteShoal.maxRows)
+        for index in hours.indices {
+            for other in 0..<index where rows[other] == rows[index] {
+                XCTAssertGreaterThanOrEqual(hours[index] - hours[other], BiteShoal.gap)
+            }
+        }
         let fish = BiteShoal.fish([entry(.pike, 78, date: date(hour: 19, minute: 30)), entry(.perch, 31, date: date(hour: 6))], calendar: calendar)
         XCTAssertEqual(fish.map(\.hour), [6, 19.5])
         XCTAssertEqual(fish.map(\.species), [.perch, .pike])
-    }
-
-    /// Die Linie „jetzt“ läuft vom Lineal bis unten durch: Kein Fisch liegt darauf, keine zwei Fische einer Reihe überdecken sich.
-    func testFishMakeWayForTheNowLine() {
-        XCTAssertTrue(BiteShoal.onLeft(9.2, now: 9.7), "hinge sonst über der Linie")
-        XCTAssertFalse(BiteShoal.onLeft(9.7, now: 9.2))
-        XCTAssertFalse(BiteShoal.onLeft(5, now: 9.7))
-        XCTAssertTrue(BiteShoal.onLeft(23.9, now: nil), "ragte sonst über den Bildrand")
-        XCTAssertFalse(BiteShoal.onLeft(0.1, now: nil))
-        let hours = [5.35, 5.55, 5.67, 5.8, 6.08, 6.5, 9.2, 14.17, 18.33, 19.25, 20.57, 20.87, 22.5]
-        for step in 12...92 {
-            let now = Double(step) / 4
-            let places = BiteShoal.places(hours, now: now)
-            let starts = zip(hours, places).map { $0.1.onLeft ? $0.0 - BiteShoal.gap : $0.0 }
-            for (index, start) in starts.enumerated() {
-                XCTAssertTrue(now <= start || now >= start + BiteShoal.gap, "\(hours[index]) um \(now)")
-                for other in 0..<index where places[other].row == places[index].row {
-                    XCTAssertGreaterThanOrEqual(abs(start - starts[other]), BiteShoal.gap - 0.001, "\(hours[index]) um \(now)")
-                }
-            }
-        }
     }
 
     func testBestWindowAcrossMidnightHasTwoParts() {
@@ -182,7 +168,7 @@ final class LinealTests: XCTestCase {
         XCTAssertEqual(text.title, T("verdict.above"))
         XCTAssertTrue(text.detail.contains(FishingRegion.by.title), text.detail)
         XCTAssertEqual(text.tone, .ink)
-        XCTAssertEqual(text.sign, .above)
+        XCTAssertEqual(text.source, T("verdict.unproven"), "der Hinweis bleibt immer stehen")
         XCTAssertNil(text.checked, "Ohne Beleg gibt es keinen Prüftag")
         XCTAssertTrue(VerdictText.isClear(outcome, length: length))
         let guess = LengthInfo.estimated(low: 49, mid: 52, high: 55)
@@ -199,11 +185,123 @@ final class LinealTests: XCTestCase {
             XCTAssertFalse(VerdictText.isClear(outcome, length: length))
             return VerdictText(outcome: outcome, species: species, region: .by, length: length, date: day)
         }
-        XCTAssertEqual(text(.pike, summer, .measured(42)).sign, .below)
+        XCTAssertEqual(text(.pike, summer, .measured(42)).title, Verdict.undersized.title)
         XCTAssertEqual(text(.pike, summer, .measured(42)).tone, .bad)
-        XCTAssertEqual(text(.pike, spring, .measured(70)).sign, .season)
+        XCTAssertEqual(text(.pike, spring, .measured(70)).title, Verdict.closedSeason.title)
+        XCTAssertEqual(text(.pike, spring, .measured(70)).tone, .bad)
+        XCTAssertNil(text(.pike, spring, .measured(70)).season, "sonst stünde die Schonzeit zweimal da")
         XCTAssertFalse(text(.pike, spring, .measured(70)).detail.isEmpty)
         XCTAssertEqual(text(.sturgeon, summer, .unknown).title, Verdict.protected.title)
+    }
+
+    /// Die Schonzeit steht immer dabei, auch wenn sie gerade nicht läuft; nur örtliche Zeiten heißen auch so.
+    func testVerdictNamesTheSeason() {
+        let summer = date(hour: 12, day: 1, month: 7)
+        let length = LengthInfo.measured(52)
+        let outcome = RuleCheck.evaluate(species: .brown_trout, region: .by, date: summer, length: length, calendar: calendar)
+        let text = VerdictText(outcome: outcome, species: .brown_trout, region: .by, length: length, date: summer)
+        let season = SeasonRule.range(MonthDay(1, 10), MonthDay(15, 3))
+        XCTAssertEqual(text.season, T("verdict.season.range", season.text))
+        XCTAssertEqual(VerdictText.seasonText(.free), T("verdict.season.none"))
+        let local = FishRule(minSizeCm: nil, minSizeArea: nil, seasons: [.range(MonthDay(1, 10), MonthDay(15, 3), area: "area.by.d")])
+        XCTAssertEqual(VerdictText.seasonText(local), T("verdict.season.area"))
+    }
+
+    // MARK: Länge und Herkunft
+
+    /// Gemessen ist eine Zahl, geschätzt eine Spanne, und nur Gemessenes kann ein Rekord sein.
+    func testLengthLabelNamesTheOrigin() {
+        let measured = LengthLabel(.measured(52))
+        XCTAssertEqual(measured.number, "52")
+        XCTAssertEqual(measured.word, T("result.length.measured"))
+        XCTAssertTrue(measured.canBeRecord)
+        let guess = LengthLabel(.estimated(low: 49, mid: 52, high: 55))
+        XCTAssertEqual(guess.number, T("result.range.short", "49", "55"))
+        XCTAssertEqual(guess.word, T("measure.fromPhoto"))
+        XCTAssertFalse(guess.canBeRecord)
+        XCTAssertTrue(LengthLabel(.estimated(low: 52, mid: 52, high: 52)).number.hasPrefix("≈"), "ohne Spanne nie wie gemessen")
+        XCTAssertEqual(LengthLabel(.unknown).number, "")
+        XCTAssertFalse(LengthLabel(.unknown).canBeRecord)
+        XCTAssertFalse(LengthLabel(.measured(0)).canBeRecord)
+    }
+
+    /// Dieselbe Herkunft am Fang, in den Rekorden und beim Teilen: Eine Schätzung schlägt nie einen Rekord.
+    func testOriginAgreesWithTheRecordRule() {
+        let measured = entry(.perch, 31, date: date(hour: 6, day: 1))
+        let guess = guessed(.perch, low: 34, mid: 36, high: 38, date: date(hour: 9))
+        for item in [measured, guess, entry(.pike, 0)] {
+            XCTAssertEqual(item.lengthLabel.canBeRecord, item.lengthMeasured)
+            if item.countsAsRecord { XCTAssertTrue(item.lengthLabel.canBeRecord) }
+        }
+        let span = T("unit.cm", T("result.range.short", "34", "38")).glued
+        XCTAssertEqual(guess.lengthLabel.text, span)
+        XCTAssertEqual(guess.displayLength, T("length.approx", span))
+        XCTAssertFalse(CatchInsights.isRecord(guess, among: [measured, guess]))
+        XCTAssertEqual(CatchInsights.records([measured, guess]).first.map { RecordShelves.shown($0) }, .measured(31))
+        XCTAssertEqual(CatchInsights.records([guess]).first.map { RecordShelves.shown($0) }, .estimated(low: 34, mid: 36, high: 38))
+        XCTAssertNil(SavedMoment.previousRecord(of: FishSpecies.perch.title, in: [guess]))
+    }
+
+    /// Liegt die gespeicherte Länge nicht in der Spanne des Fotos, wird keine Spanne behauptet.
+    func testSpanOnlyWhenItFits() {
+        let odd = guessed(.perch, low: 34, mid: 36, high: 38, stored: 70)
+        XCTAssertNil(odd.shownLength.span)
+        XCTAssertTrue(odd.lengthLabel.number.hasPrefix("≈"))
+    }
+
+    /// Fang mit geschätzter Länge aus einem Foto mit Maßband, Art bestätigt.
+    private func guessed(_ species: FishSpecies, low: Double, mid: Double, high: Double, stored: Double? = nil,
+                         date: Date = Date(timeIntervalSince1970: 1_780_000_000)) -> Catch {
+        var analysis = CatchAnalysis.manual(species: species, name: species.title, lengthCm: mid)
+        analysis.hasReference = true
+        analysis.lengthLowCm = low
+        analysis.lengthHighCm = high
+        return Catch(analysis: analysis, species: species, region: .by, lengthCm: stored ?? mid, measured: false, bait: .worm, water: "",
+                     released: true, photo: nil, date: date)
+    }
+
+    // MARK: Hängendes Lineal
+
+    /// Die Maßlinie ist nur rot, wenn der Fisch sicher darunter liegt.
+    func testMinimumIsRedOnlyBelow() {
+        XCTAssertTrue(TapeMath.isBelow(.measured(23), minSize: 26))
+        XCTAssertFalse(TapeMath.isBelow(.measured(26), minSize: 26))
+        XCTAssertFalse(TapeMath.isBelow(.measured(52), minSize: 26))
+        XCTAssertTrue(TapeMath.isBelow(.estimated(low: 20, mid: 22, high: 24), minSize: 26))
+        XCTAssertFalse(TapeMath.isBelow(.estimated(low: 24, mid: 25, high: 27), minSize: 26))
+        XCTAssertFalse(TapeMath.isBelow(.unknown, minSize: 26))
+        XCTAssertFalse(TapeMath.isBelow(.measured(10), minSize: 0))
+    }
+
+    /// Unter jeder Rekordlinie bleiben 16 Punkte Luft, zwischen zwei Spalten auch.
+    func testColumnsLeaveAir() {
+        XCTAssertEqual(HangMath.air, 16)
+        XCTAssertEqual(HangMath.gap, 16)
+        let two = HangMath.columns([119, 132], room: 301)
+        XCTAssertFalse(two.scrolls)
+        XCTAssertEqual(two.widths.reduce(0, +) + HangMath.gap, 301, accuracy: 0.01)
+        XCTAssertTrue(two.widths.allSatisfy { $0 >= 128 })
+        let three = HangMath.columns([119, 132, 60], room: 301)
+        XCTAssertTrue(three.scrolls)
+        XCTAssertEqual(three.widths, [128, 132, 128])
+        XCTAssertTrue(HangMath.columns([], room: 301).widths.isEmpty)
+    }
+
+    /// Rekorde: höchstens drei je Anschlag, keiner fehlt, die Reihenfolge bleibt; auch ein zu breiter bekommt seine Reihe.
+    func testShelvesHoldEveryFish() {
+        XCTAssertEqual(HangMath.shelves([64, 110, 58, 54, 53, 90], room: 301), [0..<3, 3..<6])
+        XCTAssertEqual(HangMath.shelves([400, 50], room: 301), [0..<1, 1..<2])
+        XCTAssertEqual(HangMath.shelves([50, 50], room: 301, most: 1), [0..<1, 1..<2])
+        XCTAssertTrue(HangMath.shelves([], room: 301).isEmpty)
+        XCTAssertEqual(HangMath.shelfTop(78), 80)
+        XCTAssertEqual(HangMath.shelfTop(0), 20)
+    }
+
+    /// Breite Fische machen das Lineal niedriger, nie den Fisch schmaler: Der Maßstab bleibt wahr.
+    func testWideFishShortenTheRuler() {
+        XCTAssertEqual(HangMath.height(most: 300, ratio: 0.27, share: 0.9, widest: 150), 300)
+        let low = HangMath.height(most: 300, ratio: 0.65, share: 0.9, widest: 150)
+        XCTAssertEqual(low * 0.65 * 0.9, 150, accuracy: 0.01)
     }
 
     // MARK: Texte
@@ -260,15 +358,13 @@ final class LinealTests: XCTestCase {
         XCTAssertEqual(CountingNumber.text(0), 0.0.whole)
     }
 
-    func testPanoramaShowsEstimateOnlyWithoutMeasurement() {
+    func testShelvesShowEstimateOnlyWithoutMeasurement() {
         let measured = SpeciesRecord(key: "a", name: "A", count: 2, longestCm: 60, longestDate: .now, longestMeasured: true,
-                                     averageCm: 60, estimatedCm: 80)
-        XCTAssertEqual(RecordPanorama.shown(measured).cm, 60)
-        XCTAssertTrue(RecordPanorama.shown(measured).measured)
+                                     averageCm: 60, estimatedCm: 80, estimate: .estimated(low: 76, mid: 80, high: 84))
+        XCTAssertEqual(RecordShelves.shown(measured), .measured(60))
         let guessed = SpeciesRecord(key: "b", name: "B", count: 1, longestCm: 0, longestDate: .now, longestMeasured: false,
-                                    averageCm: 0, estimatedCm: 48)
-        XCTAssertEqual(RecordPanorama.shown(guessed).cm, 48)
-        XCTAssertFalse(RecordPanorama.shown(guessed).measured)
+                                    averageCm: 0, estimatedCm: 48, estimate: .estimated(low: 45, mid: 48, high: 51))
+        XCTAssertEqual(RecordShelves.shown(guessed), .estimated(low: 45, mid: 48, high: 51))
     }
 
     func testGoalListHasEveryGoalOnce() {
@@ -310,21 +406,12 @@ final class LinealTests: XCTestCase {
         XCTAssertNil(WaterStat.longest([], at: "ammersee"))
     }
 
-    /// Der eigene Fisch zuerst, die Zeichnung nur, wo es kein eigenes Bild gibt; in Listen genauso wie einzeln.
+    /// Der eigene Fisch zuerst, die Silhouette nur, wo es kein eigenes Bild gibt; in Listen genauso wie einzeln.
     func testOwnPictureComesFirst() {
         XCTAssertTrue(FishPicture.of(cutout: ScreenshotImage.png, species: .perch).isCutout)
         XCTAssertFalse(FishPicture.of(cutout: nil, species: .perch).isCutout)
         XCTAssertFalse(FishPicture.of(cutout: Data(), species: .perch).isCutout)
         XCTAssertFalse(FishPicture.of(cutout: Data("kein Bild".utf8), species: .perch).isCutout)
-    }
-
-    /// Kleine Fische kommen aus einer fein verkleinerten Fassung, große aus dem ganzen Bild.
-    func testSmallFishAreScaledDown() throws {
-        let small = try XCTUnwrap(SmallFish.image(.perch, width: 52))
-        XCTAssertEqual(small.size.width, 60, accuracy: 0.5)
-        XCTAssertEqual(small.size.height / small.size.width, FishFigure.perch.ratio, accuracy: 0.02)
-        XCTAssertNil(SmallFish.image(.perch, width: 300))
-        XCTAssertNil(SmallFish.image(.perch, width: 0))
     }
 
     // MARK: Seiten
@@ -357,14 +444,6 @@ final class LinealTests: XCTestCase {
         XCTAssertEqual(FangStyle.bounded(76, huge), 95)
     }
 
-    /// Bezahlseite: Neben dem Fisch bleibt Platz für Art und Länge.
-    func testRoomyTapeLeavesSpaceBesideTheFish() {
-        XCTAssertEqual(TapeMath.roomy(length: 36, high: 38), 60)
-        for length in [12.0, 36, 52, 78, 120, 220] {
-            XCTAssertLessThanOrEqual(TapeMath.position(length, max: TapeMath.roomy(length: length)), 0.62, "\(length)")
-        }
-    }
-
     /// Auf Seiten mit Tabelle steht kein Verweis auf die Tabelle, der Hinweis auf heute aber schon.
     func testStatementsKeepTheAnswerForToday() {
         let spring = date(hour: 12, day: 1, month: 3)
@@ -393,15 +472,17 @@ final class LinealTests: XCTestCase {
 
     // MARK: Bezahlseite
 
-    func testPaywallShowsOwnNewestCutout() {
+    /// Verkauft wird die Schätzung aus dem Foto, also zeigt die Bezahlseite nie einen selbst gemessenen Fang.
+    func testPaywallShowsOwnNewestEstimate() {
         XCTAssertNil(FangPaywall.shown([entry(.pike, 78)]))
-        let old = entry(.pike, 78, date: date(hour: 6, day: 1)), new = entry(.perch, 36, date: date(hour: 6))
-        old.cutout = Data([1])
-        new.cutout = Data([1])
-        XCTAssertEqual(FangPaywall.shown([old, new])?.fishSpecies, .perch)
+        let old = guessed(.pike, low: 74, mid: 78, high: 82, date: date(hour: 6, day: 1))
+        let new = guessed(.perch, low: 34, mid: 36, high: 38, date: date(hour: 6))
+        let measured = entry(.zander, 58, date: date(hour: 8))
+        for item in [old, new, measured] { item.cutout = Data([1]) }
+        XCTAssertEqual(FangPaywall.shown([old, new, measured])?.fishSpecies, .perch)
     }
 
-    /// Der Preis steht an der Karte und im Satz am Knopf; die Probezeit nur dort, wo es sie gibt.
+    /// Der Preis steht in der Zeile und im Satz am Knopf; die Probezeit nur dort, wo es sie gibt.
     func testPlansNameThePrice() {
         let plans = FangPlan.samples(AppRecipe.config.subscriptions)
         XCTAssertEqual(plans.map(\.isYearly), [true, false])
@@ -409,6 +490,8 @@ final class LinealTests: XCTestCase {
             XCTAssertTrue(plan.title.contains(plan.price.glued), plan.title)
             XCTAssertTrue(plan.charge.contains(plan.price.glued), plan.charge)
         }
+        XCTAssertTrue(plans[0].charge.contains(T("pay.trial.short", 7)))
+        XCTAssertFalse(plans[1].charge.contains(T("pay.trial.short", 7)))
         XCTAssertEqual(plans[0].button(), T("pay.trial", 7))
         XCTAssertEqual(plans[0].button(short: true), T("pay.trial.short", 7))
         XCTAssertEqual(plans[1].button(), T("pay.start.month"))

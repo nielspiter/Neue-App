@@ -3,8 +3,8 @@ import SwiftData
 import MapKit
 import PhotoCore
 
-/// Reiter „Gewässer“: ein Lineal für alle, darunter je Gewässer der längste selbst gemessene Fisch in wahrer Länge, dazu Name, Arten,
-/// bester Köder und Zahl der Fänge. Ohne Karte und ohne Standort. Antippen zeigt die Fänge dort.
+/// Reiter „Gewässer“: Je Gewässer hängt der längste selbst gemessene Fisch am Lineal, darunter die Gewässer als Zeilen mit Arten,
+/// bestem Köder und Zahl der Fänge. Ohne Karte und ohne Standort. Antippen zeigt die Fänge dort.
 struct WatersView: View {
     @Query(sort: \Catch.date, order: .reverse) private var catches: [Catch]
     let onScan: () -> Void
@@ -15,20 +15,19 @@ struct WatersView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    FangTitle(text: T("tab.waters"), size: 22)
+                    FangTitle(text: T("tab.waters"), size: 28)
                         .padding(.horizontal, FangStyle.gutter)
-                        .padding(.bottom, stats.isEmpty ? 18 : 10)
+                        .padding(.bottom, 14)
                     if stats.isEmpty {
-                        EmptyTape(title: T("waters.empty.title"), message: T("waters.empty.body"),
-                                  actionTitle: catches.isEmpty ? T("scan.button") : nil, action: onScan)
+                        EmptyTape(title: T("waters.empty.title"), message: T("waters.empty.body"))
                     } else {
                         let longest = Dictionary(uniqueKeysWithValues: stats.map { ($0.id, WaterStat.longest(catches, at: $0.id)) })
-                        let top = TapeMath.shared(longest: longest.values.compactMap { $0?.lengthCm }.max() ?? 0)
-                        MeasureTape(top: top)
+                        let fish = stats.compactMap { stat in (longest[stat.id] ?? nil).map { shelfItem(stat, $0) } }
+                        if !fish.isEmpty { HangingShelves(items: fish).padding(.bottom, 14) }
                         VStack(alignment: .leading, spacing: 0) {
                             ForEach(stats) { stat in
                                 NavigationLink { WaterCatchesView(stat: stat) } label: {
-                                    WaterRow(stat: stat, longest: longest[stat.id] ?? nil, top: top)
+                                    WaterRow(stat: stat, longest: longest[stat.id] ?? nil)
                                 }
                                 .buttonStyle(.plain)
                             }
@@ -44,41 +43,37 @@ struct WatersView: View {
                 .padding(.top, 10)
                 .padding(.bottom, 24)
             }
+            .scanBar(onScan)
             .fangBackground()
             .fangTopBar(line: false)
             .navigationTitle(T("tab.waters"))
             .toolbar(.hidden, for: .navigationBar)
         }
     }
+
+    /// Unter dem Fisch steht das Gewässer, darunter die Art.
+    private func shelfItem(_ stat: WaterStat, _ item: Catch) -> ShelfItem {
+        ShelfItem(id: stat.id, picture: .of(item), info: item.shownLength, name: stat.name, detail: item.displaySpecies,
+                  spoken: CatchTable.list(stat.name, T("waters.longest", item.displaySpecies), item.lengthLabel.text))
+    }
 }
 
-/// Ein Gewässer: der längste Fisch von dort am gemeinsamen Lineal, darunter Name und Zahlen.
+/// Ein Gewässer als Zeile: Name, längster Fisch, Arten, Zahl der Fänge.
 private struct WaterRow: View {
     let stat: WaterStat
     let longest: Catch?
-    let top: Double
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            if let longest {
-                // Der Rand des Lineals ist der Rand der Zeile.
-                FishOnTape(picture: .of(longest), length: longest.lengthCm, top: top)
-                    .padding(.horizontal, -FangStyle.gutter)
-                    .padding(.top, 14)
-            }
-            FangRow(title: stat.name, detail: details, ruled: false) {
-                FangValue(text: T("records.bait.count", stat.count))
-            }
+        FangRow(title: stat.name, detail: details) {
+            FangValue(text: T("records.bait.count", stat.count))
         }
-        .overlay(alignment: .bottom) { Rectangle().fill(FangStyle.hairline).frame(height: 1) }
-        .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
 
     /// „Längster: Hecht, 78 cm“, darunter „5 Arten, meist Gummifisch“.
     private var details: String {
         guard let longest else { return WaterStat.detail(stat) }
-        return T("waters.longest", CatchTable.list(longest.displaySpecies, CatchInsights.cm(longest.lengthCm).glued)) + "\n" + WaterStat.detail(stat)
+        return T("waters.longest", CatchTable.list(longest.displaySpecies, longest.lengthLabel.text)) + "\n" + WaterStat.detail(stat)
     }
 }
 
@@ -106,16 +101,15 @@ struct WaterCatchesView: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, FangStyle.gutter)
                     .padding(.vertical, 14)
-                MeasureTape(top: TapeMath.standard)
+                Rectangle().fill(FangStyle.hairline).frame(height: 1).padding(.horizontal, FangStyle.gutter)
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(items) { item in
-                        Button { opened = item } label: { CatchRow(item: item, detail: rowDetail(item), showsLine: true) }
+                        Button { opened = item } label: { CatchRow(item: item, detail: rowDetail(item)) }
                             .buttonStyle(.plain)
                     }
                     guide.padding(.top, 28)
                 }
                 .padding(.horizontal, FangStyle.gutter)
-                .padding(.top, 8)
             }
             .padding(.bottom, 24)
         }

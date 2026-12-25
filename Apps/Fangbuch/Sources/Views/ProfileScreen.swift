@@ -26,7 +26,7 @@ struct ProfileScreen: View {
         let large = typeSize.isAccessibilitySize
         let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(alignment: .bottom))
         return VStack(alignment: .leading, spacing: 0) {
-            FangTitle(text: T("tab.me"), subtitle: catches.isEmpty ? T("me.summary.empty") : nil, size: 22)
+            FangTitle(text: T("tab.me"), subtitle: catches.isEmpty ? T("me.summary.empty") : nil, size: 28)
             if let since = Self.since(catches) {
                 layout {
                     BigNumber(number: String(catches.count), unit: T("me.count.unit", catches.count), size: large ? 68 : 76)
@@ -80,6 +80,7 @@ struct ProfileScreen: View {
             // Alle Zeilen ohne Zeichen, auch die des Kerns: eine Liste, ein Rand.
             .labelStyle(.titleOnly)
             .scrollContentBackground(.hidden)
+            .scanBar(onScan)
             .fangBackground()
             .fangTopBar(line: false)
             .navigationTitle(T("tab.me"))

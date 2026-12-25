@@ -126,7 +126,7 @@ final class AblaufTests: XCTestCase {
         var measure = MeasureDraft()
         measure.isOn = true
         XCTAssertEqual(measure.info(for: analysis), .unknown)
-        XCTAssertNil(MeasureDraft.estimateText(measure.info(for: analysis)))
+        XCTAssertEqual(LengthLabel(measure.info(for: analysis)).origin, .none)
         let item = fromPhoto(measure, analysis: analysis, date: day(15, 11))
         XCTAssertEqual(item.lengthCm, 0)
         XCTAssertFalse(item.measured)

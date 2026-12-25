@@ -7,7 +7,7 @@
 "unit.g" = "%@ g";
 "tab.log" = "Logboek";
 "q.welcome.title" = "Jouw vislogboek";
-"q.welcome.sub" = "Maak een foto en Finmetra noemt soort en lengte.";
+"q.welcome.sub" = "Leg een meetlint naast de vis en maak een foto. Finmetra noemt soort en lengte.";
 "q.state.title" = "Waar vis je meestal?";
 "q.state.sub" = "De regels verschillen per regio. Er zijn tabellen voor Beieren, Baden-Württemberg, Hessen, Nedersaksen en Noordrijn-Westfalen. Ze zijn nog niet bevestigd aan de hand van de officiële tekst; de link daarnaartoe staat er altijd bij.";
 "q.finish" = "Mijn logboek maken";
@@ -55,7 +55,7 @@
 "scan.title" = "Vangst";
 "scan.button" = "Vangst fotograferen";
 "scan.tip.1" = "Leg de vis plat op zijn zij, de hele vis moet zichtbaar zijn.";
-"scan.tip.2" = "Voor de lengte is een liniaal of meetplank ernaast nodig. Zonder referentie raadt Finmetra geen lengte.";
+"scan.tip.2" = "Leg een meetlint of meetplank naast de vis. Zonder meetlint schat Finmetra geen lengte.";
 "scan.tip.3" = "Wees snel: houd de vis zo kort mogelijk uit het water.";
 "scan.tip.privacy" = "Privacy: de foto wordt met je regio en doelvis voor de controle verstuurd, niet door ons opgeslagen en niet gebruikt voor training; de AI-dienst kan verzoeken kort bewaren. Namen van wateren blijven op je iPhone; voor het weer gaat alleen de globale plaats naar Apple.";
 "scan.step.1" = "Soort herkennen …";
@@ -302,7 +302,6 @@
 "plan.unverified.still" = "Wat nog wel werkt: vangstlogboek, records, bijttijden en je eigen verenigingsregel.";
 "verdict.lookalike" = "Kan ook %@ zijn. Tot je de soort bevestigt, geldt de strengere regel daarvan.";
 "records.measured" = "gemeten";
-"records.estimated" = "geschat, geen record";
 "q.welcome.privacy" = "Je vangstlogboek blijft op je iPhone. Voor de analyse sturen we de foto, je regio, je doelsoorten en een notitie als je die schrijft – wij bewaren ze niet en gebruiken ze niet voor training. Voor het weer gaat alleen je geschatte locatie naar Apple.";
 "calendar.status.area" = "afhankelijk van water";
 "detail.measure.confirm" = "Zelf gemeten?";
@@ -314,7 +313,6 @@
 "tab.waters" = "Wateren";
 "tab.bite" = "Bijttijden";
 "tab.me" = "Ik";
-"tab.catch" = "Vangst";
 "waters.empty.title" = "Nog geen wateren";
 "waters.empty.body" = "Vul de naam van het water in als je een vangst noteert. Hier zie je dan per water je vangsten, soorten en beste aas.";
 "waters.footer" = "De lijst gebruikt alleen de waternamen die je hebt ingevoerd.";
@@ -332,7 +330,7 @@
 /* "Me" after design Profil-A1 */
 "me.section.rules" = "Regels";
 "me.club" = "Verenigingsregel %@";
-"me.summary.empty" = "Nog geen vangst. De eerste begint met de knop in het midden.";
+"me.summary.empty" = "Nog geen vangst. De eerste begint met de knop onderaan.";
 
 /* Log a catch after design Fang-B2 */
 
@@ -450,7 +448,7 @@
 "bite.best" = "%d van je %d vangsten.";
 "bite.honest" = "Geteld uit je vangsten, geen voorspelling.";
 "bite.hour.unit" = "uur";
-"bite.legend" = "Het streepje bij de vis is zijn tijd. Grijs is nacht.";
+"bite.legend" = "Elke vis staat op zijn tijd. Grijs is nacht.";
 "bite.next" = "Daarna %@.";
 "club.delete.ask" = "Je eigen regel voor %@ verwijderen?";
 "common.share" = "Delen";
@@ -458,15 +456,14 @@
 "goal.open" = "nog open";
 "goal.record" = "Je eigen record van een soort verbeteren";
 "goal.release" = "Tien vissen terugzetten";
-"hero.example.named" = "Voorbeeld: %@";
 "log.entry" = "Invoer";
 "manual.empty.title" = "Welke vis was het?";
 "me.records.short" = "Records";
 "measure.less" = "Een halve centimeter minder";
 "measure.more" = "Een halve centimeter meer";
-"records.outline" = "Omtrek: alleen geschat, telt niet als record.";
+"records.outline" = "Omtrek: telt niet als record, want geschat of soort niet bevestigd.";
 "saved.before" = "Hiervoor: %@ op %@";
-"today.empty.body" = "Leg de vis naast een meetlint en maak een foto. Daarna ligt hij hier, zo lang als op de liniaal.";
+"today.empty.body" = "Leg de vis naast een meetlint en maak een foto. Daarna hangt hij hier, zo lang als op de liniaal.";
 
 /* Neuaufbau „Der Fisch am Lineal“ */
 "bite.now" = "Nu";
@@ -482,8 +479,6 @@
 "free.start" = "%d vangsten per foto zijn gratis";
 "free.start.one" = "%d vangst per foto is gratis";
 "free.start.few" = "%d vangsten per foto zijn gratis";
-"length.fromPhoto" = "uit de foto: ≈ %@";
-"length.measured.word" = "zelf gemeten";
 "length.noReference" = "Er ligt geen meetlint op de foto.";
 "length.none" = "geen maat";
 "manual.pick" = "Soort kiezen";
@@ -497,7 +492,7 @@
 "measure.asEstimate" = "Als schatting opslaan";
 "measure.counts" = "Alleen gemeten vangsten tellen als record.";
 "measure.fromPhoto" = "Geschat uit de foto";
-"measure.how" = "Sleep langs de liniaal of tik op min en plus.";
+"measure.how" = "Sleep de ronde greep of tik op min en plus.";
 "measure.none" = "Zonder lengte opslaan";
 "measure.span" = "%@ tot %@";
 "measure.tap" = "Tik op het getal om het in te typen.";
@@ -540,15 +535,27 @@
 "verdict.checked" = "Vergeleken met de officiële tekst op %@, zonder garantie.";
 "verdict.noGuarantee" = "Zonder garantie, controleer het officieel.";
 "verdict.noSize" = "Geen minimummaat in de tabel";
-"verdict.protected.short" = "%@, volgens de tabel";
 "verdict.rule" = "Officiële regel";
-"verdict.season.d" = "Tot en met %@, %@, volgens de tabel";
-"verdict.size.d" = "%@, %@, volgens de tabel";
+"verdict.season.d" = "Tot en met %@, %@";
+"verdict.size.d" = "Minstens %@, %@";
 "result.more" = "Kenmerken en omgang";
 "manual.more" = "Datum en foto";
 "sun.rise" = "Zonsopgang";
 "sun.set" = "Zonsondergang";
 "waters.longest" = "Langste: %@";
 "species.search" = "Soort zoeken";
-"origin.length.measured" = "Lengte zelf gemeten.";
-"origin.length.range" = "Lengte ≈ %@.";
+"scan.short" = "Fotograferen";
+"length.estimated.word" = "geschat";
+"saved.estimated" = "%@, geschat uit de foto. Telt niet als record.";
+"records.none" = "geen record";
+"verdict.window.d" = "Vangstvenster %@, %@";
+"verdict.season.range" = "Gesloten tijd %@";
+"verdict.season.none" = "Geen gesloten tijd in de tabel";
+"verdict.season.area" = "Gesloten tijd alleen in bepaalde wateren";
+"verdict.unproven" = "Volgens de tabel, nog niet officieel bevestigd.";
+"pay.yearly" = "Jaarlijks";
+"pay.monthly" = "Maandelijks";
+"hero.example" = "Voorbeeld";
+"hero.length" = "Geschat met een meetlint op de foto";
+"hero.privacy.short" = "Je vangstlogboek blijft op je iPhone. Voor de analyse gaan de foto en enkele gegevens naar een AI-dienst.";
+"hero.more" = "Meer hierover";

@@ -7,7 +7,7 @@
 "unit.g" = "%@ g";
 "tab.log" = "Logbook";
 "q.welcome.title" = "Your fishing logbook";
-"q.welcome.sub" = "Take a photo and Finmetra tells you species and length.";
+"q.welcome.sub" = "Lay a tape measure next to the fish and take a photo. Finmetra tells you species and length.";
 "q.state.title" = "Where do you usually fish?";
 "q.state.sub" = "Rules differ by region. There are tables for Bavaria, Baden-Württemberg, Hesse, Lower Saxony and North Rhine-Westphalia. They are not yet confirmed against the official text; we always link to it.";
 "q.finish" = "Create my logbook";
@@ -55,7 +55,7 @@
 "scan.title" = "Catch";
 "scan.button" = "Photograph catch";
 "scan.tip.1" = "Lay the fish flat on its side, the whole fish must be visible.";
-"scan.tip.2" = "A ruler or measuring board next to it is needed for the length. Without a reference Finmetra does not guess a length.";
+"scan.tip.2" = "Lay a tape measure or measuring board next to the fish. Without one, Finmetra does not estimate a length.";
 "scan.tip.3" = "Be quick: keep the fish out of the water as briefly as possible.";
 "scan.tip.privacy" = "Privacy: the photo is sent with your region and target fish for the check, not stored by us and not used for training; the AI service may keep requests briefly. Water names stay on your iPhone; for the weather only the approximate place goes to Apple.";
 "scan.step.1" = "Identifying species …";
@@ -302,7 +302,6 @@
 "plan.unverified.still" = "What still works: catch log, records, bite times and your own club rule.";
 "verdict.lookalike" = "Could also be %@. Until you confirm the species, its stricter rule applies.";
 "records.measured" = "measured";
-"records.estimated" = "estimated, no record";
 "q.welcome.privacy" = "Your catch log stays on your iPhone. For the analysis we send the photo, your region, target species and a note if you write one – we don’t store them or use them for training. For the weather, only your approximate location goes to Apple.";
 "calendar.status.area" = "depends on water";
 "detail.measure.confirm" = "Measured yourself?";
@@ -314,7 +313,6 @@
 "tab.waters" = "Waters";
 "tab.bite" = "Bite times";
 "tab.me" = "Me";
-"tab.catch" = "Catch";
 "waters.empty.title" = "No waters yet";
 "waters.empty.body" = "Enter the name of the water when you log a catch. You will then see your catches, species and best bait for each water here.";
 "waters.footer" = "The list only uses the water names you entered.";
@@ -332,7 +330,7 @@
 /* "Me" after design Profil-A1 */
 "me.section.rules" = "Rules";
 "me.club" = "Club rule %@";
-"me.summary.empty" = "No catch yet. The first one starts with the button in the middle.";
+"me.summary.empty" = "No catch yet. The first one starts with the button below.";
 
 /* Log a catch after design Fang-B2 */
 
@@ -450,7 +448,7 @@
 "bite.best" = "%d of your %d catches.";
 "bite.honest" = "Counted from your catches, not a forecast.";
 "bite.hour.unit" = "h";
-"bite.legend" = "The line at each fish marks its time. Grey is night.";
+"bite.legend" = "Each fish sits at its time. Grey is night.";
 "bite.next" = "Next best: %@.";
 "club.delete.ask" = "Delete your own rule for %@?";
 "common.share" = "Share";
@@ -458,15 +456,14 @@
 "goal.open" = "still open";
 "goal.record" = "Beat your own record for a species";
 "goal.release" = "Release ten fish";
-"hero.example.named" = "Example: %@";
 "log.entry" = "Entry";
 "manual.empty.title" = "Which fish was it?";
 "me.records.short" = "Records";
 "measure.less" = "Half a centimetre less";
 "measure.more" = "Half a centimetre more";
-"records.outline" = "Outline: only estimated, does not count as a record.";
+"records.outline" = "Outline: does not count as a record because it is estimated or the species is not confirmed.";
 "saved.before" = "Before: %@ on %@";
-"today.empty.body" = "Lay the fish next to a tape measure and take a photo. It will then lie here, as long as on the ruler.";
+"today.empty.body" = "Lay the fish next to a tape measure and take a photo. It will then hang here, as long as on the ruler.";
 
 /* Neuaufbau „Der Fisch am Lineal“ */
 "bite.now" = "Now";
@@ -482,8 +479,6 @@
 "free.start" = "%d catches by photo are free";
 "free.start.one" = "%d catch by photo is free";
 "free.start.few" = "%d catches by photo are free";
-"length.fromPhoto" = "from the photo: ≈ %@";
-"length.measured.word" = "measured by you";
 "length.noReference" = "No tape measure in the photo.";
 "length.none" = "not measured";
 "manual.pick" = "Choose species";
@@ -497,7 +492,7 @@
 "measure.asEstimate" = "Save as an estimate";
 "measure.counts" = "Only measured catches count as records.";
 "measure.fromPhoto" = "Estimated from the photo";
-"measure.how" = "Drag along the ruler or tap minus and plus.";
+"measure.how" = "Drag the round handle or tap minus and plus.";
 "measure.none" = "Save without a length";
 "measure.span" = "%@ to %@";
 "measure.tap" = "Tap the number to type it in.";
@@ -540,15 +535,27 @@
 "verdict.checked" = "Compared with the official text on %@, no guarantee.";
 "verdict.noGuarantee" = "No guarantee, please check officially.";
 "verdict.noSize" = "No minimum size in the table";
-"verdict.protected.short" = "%@, per the table";
 "verdict.rule" = "Official rule";
-"verdict.season.d" = "Until %@, %@, per the table";
-"verdict.size.d" = "%@, %@, per the table";
+"verdict.season.d" = "Until %@, %@";
+"verdict.size.d" = "At least %@, %@";
 "result.more" = "Features and handling";
 "manual.more" = "Date and photo";
 "sun.rise" = "Sunrise";
 "sun.set" = "Sunset";
 "waters.longest" = "Longest: %@";
 "species.search" = "Search species";
-"origin.length.measured" = "Length measured by you.";
-"origin.length.range" = "Length ≈ %@.";
+"scan.short" = "Take photo";
+"length.estimated.word" = "estimated";
+"saved.estimated" = "%@, estimated from the photo. Does not count as a record.";
+"records.none" = "not a record";
+"verdict.window.d" = "Harvest slot %@, %@";
+"verdict.season.range" = "Closed season %@";
+"verdict.season.none" = "No closed season in the table";
+"verdict.season.area" = "Closed season only in certain waters";
+"verdict.unproven" = "Per the table, not yet officially confirmed.";
+"pay.yearly" = "Yearly";
+"pay.monthly" = "Monthly";
+"hero.example" = "Example";
+"hero.length" = "Estimated with a tape measure in the photo";
+"hero.privacy.short" = "Your catch log stays on your iPhone. For the analysis, the photo and a few details go to an AI service.";
+"hero.more" = "More about this";

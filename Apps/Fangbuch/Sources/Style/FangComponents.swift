@@ -96,7 +96,7 @@ struct FangPrimaryButtonStyle: ButtonStyle {
             .foregroundStyle(isEnabled ? FangStyle.onChartreuse : FangStyle.sub)
             .padding(.horizontal, 20)
             .padding(.vertical, 8)
-            .frame(maxWidth: .infinity, minHeight: typeSize.isAccessibilitySize ? 76 : 54)
+            .frame(maxWidth: .infinity, minHeight: typeSize.isAccessibilitySize ? 76 : 56)
             .background(Capsule().fill(isEnabled ? FangStyle.chartreuse : FangStyle.shade))
             .opacity(configuration.isPressed ? 0.85 : 1)
             .contentShape(Capsule())
@@ -319,7 +319,7 @@ struct MonthInitialsRow: View {
 /// Strichliste: je fünf Striche ein Bündel (vier senkrecht, einer quer).
 struct TallyMarks: View {
     let count: Int
-    var color: Color = FangStyle.petrol
+    var color: Color = FangStyle.ink
 
     /// Bündel zu je fünf, der Rest am Ende; höchstens `maxGroups` Bündel (darüber steht nur die Zahl daneben).
     static func groups(_ count: Int, maxGroups: Int = 8) -> [Int] {
@@ -367,12 +367,6 @@ enum CatchTable {
         let rounded = (lengthCm * 2).rounded() / 2
         let number = rounded.truncatingRemainder(dividingBy: 1) == 0 ? rounded.whole : rounded.oneDecimal
         return measured ? number : "≈\u{00A0}" + number
-    }
-
-    /// Länge rechts in der Zeile: „36 cm“, „≈ 36 cm“ oder „ohne Maß“ (reine Logik, getestet).
-    static func lengthText(lengthCm: Double, measured: Bool) -> String {
-        guard lengthCm > 0 else { return T("length.none") }
-        return T("unit.cm", cmText(lengthCm: lengthCm, measured: measured)).glued
     }
 
     /// Kurzes Urteil unter der Art, nur wenn der Fisch nach der Tabelle hätte zurück müssen und trotzdem entnommen wurde.

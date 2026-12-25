@@ -2,9 +2,9 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Bezahlseite: der letzte eigene freigestellte Fang (sonst ein beschriftetes Beispiel) am Lineal, daneben Art und Länge, ein Satz, zwei
-/// Preise, ein Knopf und darunter, was abgebucht wird. Ohne Antwort von Apple gibt es keinen Preis und keinen Kauf. Bei großer Schrift stehen die Preise gleich
-/// unter der Überschrift, das Bild entfällt.
+/// Bezahlseite: was das Foto liefert, also ein aus dem Foto geschätzter Fang (der letzte eigene, sonst ein beschriftetes Beispiel) am
+/// Lineal. Darunter ein Satz, zwei Preise als Zeilen, was abgebucht wird und ein Knopf. Ohne Antwort von Apple gibt es keinen Preis und
+/// keinen Kauf. Bei großer Schrift stehen die Preise gleich unter der Überschrift, das Bild entfällt.
 struct FangPaywall: View {
     let onClose: () -> Void
     @Environment(CoreServices.self) private var core
@@ -25,9 +25,10 @@ struct FangPaywall: View {
     private var purchases: Purchases { core.purchases }
     private var large: Bool { typeSize.isAccessibilitySize }
 
-    /// Der neueste eigene Fang mit freigestelltem Bild und Länge (reine Logik, getestet).
+    /// Der neueste eigene Fang mit freigestelltem Bild und geschätzter Spanne: Selbst Gemessenes ist nicht das, was hier verkauft wird
+    /// (reine Logik, getestet).
     nonisolated static func shown(_ catches: [Catch]) -> Catch? {
-        catches.filter { $0.cutout != nil && $0.lengthCm > 0 }.max { $0.date < $1.date }
+        catches.filter { $0.cutout != nil && $0.shownLength.span != nil }.max { $0.date < $1.date }
     }
 
     var body: some View {
@@ -37,11 +38,13 @@ struct FangPaywall: View {
             if large {
                 ScrollView { largePage(plans, selected) }
             } else {
-                // Beide Preise, Knopf und Bedingungen stehen immer ganz da: Wird es eng, fällt zuerst das Bild weg, dann rollt alles.
+                // Beide Preise, Knopf und Bedingungen stehen immer ganz da: Wird es eng, wird zuerst das Bild kleiner und fällt dann weg, dann rollt alles.
                 ViewThatFits(in: .vertical) {
-                    page(plans, selected, withPicture: true)
-                    page(plans, selected, withPicture: false)
-                    ScrollView { page(plans, selected, withPicture: false) }
+                    page(plans, selected, picture: 276)
+                    page(plans, selected, picture: 230)
+                    page(plans, selected, picture: 180)
+                    page(plans, selected, picture: nil)
+                    ScrollView { page(plans, selected, picture: nil) }
                 }
             }
         }
@@ -53,17 +56,16 @@ struct FangPaywall: View {
         }
     }
 
-    private func page(_ plans: [FangPlan], _ selected: FangPlan?, withPicture: Bool) -> some View {
+    private func page(_ plans: [FangPlan], _ selected: FangPlan?, picture: CGFloat?) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            FangHeader(closing: "", action: onClose)
-            if withPicture { hero.padding(.top, 2) }
+            head
+            if let picture { hero(picture).padding(.top, 12) }
             VStack(alignment: .leading, spacing: 0) {
-                title.padding(.top, 18)
-                promise.padding(.top, 8)
-                planList(plans, selected).padding(.top, 18)
-                Spacer(minLength: 14)
-                buyButton(selected)
-                charge(selected).padding(.top, 10)
+                promise.padding(.top, 12)
+                planList(plans, selected).padding(.top, 10)
+                Spacer(minLength: 8)
+                charge(selected)
+                buyButton(selected).padding(.top, 10)
                 links
             }
             .padding(.horizontal, FangStyle.gutter)
@@ -71,12 +73,26 @@ struct FangPaywall: View {
         .padding(.bottom, 4)
     }
 
+    /// Überschrift, rechts das Kreuz.
+    private var head: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Text(T("paywall.headline"))
+                .font(FangStyle.font(large ? 28 : 34, .semibold))
+                .foregroundStyle(FangStyle.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityAddTraits(.isHeader)
+            FangCircleButton(symbol: "xmark", label: T("common.close"), action: onClose)
+        }
+        .padding(.horizontal, FangStyle.gutter)
+        .padding(.top, 8)
+    }
+
     /// Große Schrift: Überschrift, Preise und Knopf zuerst, alles rollt.
     private func largePage(_ plans: [FangPlan], _ selected: FangPlan?) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            FangHeader(closing: "", action: onClose)
+            head
             VStack(alignment: .leading, spacing: 0) {
-                title.padding(.top, 4)
                 planList(plans, selected).padding(.top, 14)
                 charge(selected).padding(.top, 14)
                 buyButton(selected).padding(.top, 16)
@@ -90,74 +106,40 @@ struct FangPaywall: View {
 
     // MARK: Bild
 
-    @ViewBuilder private var hero: some View {
+    @ViewBuilder private func hero(_ height: CGFloat) -> some View {
         if let own = Self.shown(catches) {
-            stage(.of(own), length: own.lengthCm, range: Self.range(own.lengthInfo), measured: own.measured, name: own.displaySpecies)
+            stage(.of(own), info: own.shownLength, name: own.displaySpecies, note: nil, height: height)
         } else {
-            stage(ExampleCatch.picture, length: ExampleCatch.lengthCm, range: ExampleCatch.range, measured: false,
-                  name: T("hero.example.named", ExampleCatch.species.title))
+            stage(ExampleCatch.picture, info: ExampleCatch.info, name: ExampleCatch.species.title, note: T("hero.example"), height: height)
         }
     }
 
-    private static func range(_ info: LengthInfo) -> ClosedRange<Double>? {
-        if case .estimated(let low, _, let high) = info, low < high { return low...high }
-        return nil
-    }
-
-    /// Der Fisch am Lineal, rechts daneben, was die App dazu sagt: Art, Länge und woher die Länge kommt.
-    private func stage(_ picture: FishPicture, length: Double, range: ClosedRange<Double>?, measured: Bool, name: String) -> some View {
-        let top = TapeMath.roomy(length: length, high: range?.upperBound ?? 0)
-        let end = CGFloat(TapeMath.position(max(length, range?.upperBound ?? 0), max: top))
-        return VStack(spacing: 12) {
-            MeasureTape(top: top, length: length, range: range)
-            FishOnTape(picture: picture, length: length, top: top)
-                .frame(minHeight: 88, alignment: .top)
-                .overlay {
-                    GeometryReader { geo in
-                        let left = FangStyle.gutter + (geo.size.width - FangStyle.gutter * 2) * end + 14
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(name).font(FangStyle.font(17, .semibold)).lineLimit(2).minimumScaleFactor(0.6)
-                            Text(CatchTable.lengthText(lengthCm: length, measured: measured))
-                                .font(FangStyle.font(17)).monospacedDigit().lineLimit(1)
-                            Text(measured ? T("length.measured.word") : T("measure.fromPhoto"))
-                                .font(FangStyle.font(13)).foregroundStyle(FangStyle.sub).lineLimit(2).minimumScaleFactor(0.8)
-                        }
-                        .foregroundStyle(FangStyle.ink)
-                        .frame(width: max(geo.size.width - FangStyle.gutter - left, 0), height: geo.size.height, alignment: .leading)
-                        .offset(x: left)
-                    }
-                }
-        }
-        .accessibilityElement(children: .combine)
+    /// Der Fisch am Lineal, rechts daneben, was die App dazu sagt: Art, Spanne und woher sie kommt.
+    private func stage(_ picture: FishPicture, info: LengthInfo, name: String, note: String?, height: CGFloat) -> some View {
+        HangingPanel(picture: picture, info: info, height: height) { ExampleWords(name: name, note: note, info: info) }
+            .accessibilityElement(children: .combine)
     }
 
     // MARK: Worte und Preise
 
-    private var title: some View {
-        Text(T("paywall.headline"))
-            .font(FangStyle.font(28, .semibold))
-            .foregroundStyle(FangStyle.ink)
-            .fixedSize(horizontal: false, vertical: true)
-            .accessibilityAddTraits(.isHeader)
-    }
-
     /// Ehrlich (faire Obergrenze, `FairCap`): die Grenze steht da, und was ohne Abo gratis bleibt.
     private var promise: some View {
         Text(T("paywall.sub", FairCap.subscriptionDaily, FairCap.subscriptionMonthly))
-            .font(FangStyle.font(17))
+            .font(FangStyle.font(15))
             .foregroundStyle(FangStyle.sub)
             .fixedSize(horizontal: false, vertical: true)
     }
 
     @ViewBuilder private func planList(_ plans: [FangPlan], _ selected: FangPlan?) -> some View {
         if !plans.isEmpty {
-            VStack(spacing: 10) {
+            VStack(spacing: 0) {
+                Rectangle().fill(FangStyle.hairline).frame(height: 1)
                 ForEach(plans) { plan in
-                    PlanCard(plan: plan, isOn: plan.id == selected?.id) { selectedID = plan.id }
+                    PlanRow(plan: plan, isOn: plan.id == selected?.id) { selectedID = plan.id }
                 }
             }
         } else if purchases.isLoading {
-            ProgressView().frame(maxWidth: .infinity, minHeight: 146)
+            ProgressView().frame(maxWidth: .infinity, minHeight: 116)
         } else {
             VStack(alignment: .leading, spacing: 4) {
                 Text(CoreText.current("paywall.unavailable"))
@@ -187,14 +169,13 @@ struct FangPaywall: View {
 
     @ViewBuilder private func charge(_ plan: FangPlan?) -> some View {
         if let plan {
-            VStack(alignment: large ? .leading : .center, spacing: 4) {
+            VStack(alignment: .leading, spacing: 4) {
                 Text(plan.charge).font(FangStyle.font(large ? 17 : 13))
                 if FangPlan.showsSamples { Text(CoreText.current("paywall.fine.sample")).font(FangStyle.axis(11)) }
             }
             .foregroundStyle(FangStyle.sub)
-            .multilineTextAlignment(large ? .leading : .center)
             .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: large ? .leading : .center)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
@@ -212,7 +193,7 @@ struct FangPaywall: View {
         Button(action: action) {
             Text(title)
                 .font(FangStyle.font(13))
-                .foregroundStyle(FangStyle.sub)
+                .foregroundStyle(FangStyle.ink)
                 .lineLimit(large ? nil : 1)
                 .minimumScaleFactor(0.75)
                 .multilineTextAlignment(.leading)
@@ -265,44 +246,58 @@ struct FangPaywall: View {
     }
 }
 
-/// Preiskarte: Kreis, Preis mit Laufzeit, darunter die Umrechnung. Gewählt mit Petrol-Rand auf heller Tönung.
-private struct PlanCard: View {
+/// Tarif als Zeile: Kreis, Name mit Umrechnung, rechts der Preis. Gewählt ist der gefüllte Kreis in Schriftfarbe.
+private struct PlanRow: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let plan: FangPlan
     let isOn: Bool
     let select: () -> Void
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 18, style: .continuous)
+        let large = typeSize.isAccessibilitySize
         Button {
             Haptics.tick()
             select()
         } label: {
-            HStack(spacing: 14) {
+            HStack(alignment: .center, spacing: 14) {
                 radio
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(plan.title).font(FangStyle.font(17, .semibold)).foregroundStyle(FangStyle.ink)
-                    Text(plan.detail).font(FangStyle.font(15)).foregroundStyle(FangStyle.sub)
+                FangStack(alignment: .center, spacing: large ? 0 : 8) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(plan.name).font(FangStyle.font(17, isOn ? .semibold : .regular)).foregroundStyle(FangStyle.ink)
+                        if !large { detail }
+                    }
+                    if !large { Spacer(minLength: 0) }
+                    Text(plan.price)
+                        .font(FangStyle.font(17, isOn ? .semibold : .regular))
+                        .monospacedDigit()
+                        .foregroundStyle(FangStyle.ink)
+                        .fixedSize(horizontal: !large, vertical: true)
+                    if large { detail }
                 }
                 .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 0)
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 10)
-            .frame(maxWidth: .infinity, minHeight: 68, alignment: .leading)
-            .background(shape.fill(isOn ? FangStyle.petrolSoft : FangStyle.paper))
-            .overlay(shape.strokeBorder(isOn ? FangStyle.chartreuse : FangStyle.hairline, lineWidth: isOn ? 2 : 1))
-            .contentShape(shape)
+            .padding(.vertical, 8)
+            .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
+            .overlay(alignment: .bottom) { Rectangle().fill(FangStyle.hairline).frame(height: 1) }
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(CatchTable.list(plan.name, plan.title, plan.detail))
         .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
+    }
+
+    private var detail: some View {
+        Text(plan.detail)
+            .font(FangStyle.font(15))
+            .foregroundStyle(FangStyle.sub)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     private var radio: some View {
         Circle()
-            .strokeBorder(isOn ? FangStyle.chartreuse : FangStyle.tick, lineWidth: isOn ? 7 : 1.5)
+            .strokeBorder(isOn ? FangStyle.ink : FangStyle.tick, lineWidth: isOn ? 7 : 1.5)
             .frame(width: 24, height: 24)
             .accessibilityHidden(true)
     }

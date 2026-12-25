@@ -31,7 +31,7 @@ struct RootView: View {
     }
 
     var body: some View {
-        // Menü wie im Leitbild (LEITBILD.md): Heute · Gewässer · [Fang] · Beißzeit · Ich.
+        // Menü wie im Leitbild (LEITBILD.md): Heute · Gewässer · Beißzeit · Ich; „Fang fotografieren“ steht auf jedem Reiter darüber.
         FangShell(
             tabs: [
                 ShellTab(id: "today", title: T("tab.today"), systemImage: "fish") {
@@ -45,10 +45,7 @@ struct RootView: View {
                     ProfileScreen(onScan: { openScan() })
                 }
             ],
-            selection: $tab,
-            scanLabel: T("scan.button"),
-            scanTitle: T("tab.catch"),
-            onScan: { openScan() }
+            selection: $tab
         )
         .badgeCelebration(store: badges)
         .onAppear {
@@ -207,7 +204,7 @@ enum ScreenshotSupport {
         default: return nil
         }
     }
-    /// `-shotOpen calendar|detail|confirm|club|manual|backup`, mit `-shotScan YES` auch `measured|measure|saved`: öffnet eine Ansicht für die
+    /// `-shotOpen calendar|detail|confirm|club|manual|backup`, mit `-shotScan YES` auch `measured|short|measure|saved`: öffnet eine Ansicht für die
     /// Gegenprüfung.
     static var shotOpen: String? { UserDefaults.standard.string(forKey: "shotOpen") }
     /// `-shotFocus bite`: Rekorde bis zur Beißzeit-Auswertung scrollen.

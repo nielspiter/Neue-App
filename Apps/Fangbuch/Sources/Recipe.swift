@@ -7,7 +7,7 @@ enum AppRecipe {
 
     /// Grundstil „Messbrett“ (Entwürfe v4, Stil A). Werte stehen zentral in `FangStyle`.
     /// Im Kern ist die Akzentfarbe Petrol-Türkis (`FangStyle.chartreuse`, hell #0A7F8A, damit weiße Schrift lesbar bleibt):
-    /// aktiver Reiter, Mittelknopf und Knöpfe des Kerns (Bezahlseite, Fragebogen) als Pille.
+    /// Knöpfe des Kerns (Bezahlseite, Fragebogen) als Pille.
     static let theme: Theme = {
         var theme = base
         // Fragebogen und Bezahlseite auf demselben weißen Grund wie die übrige App.
@@ -110,7 +110,8 @@ enum AppRecipe {
     static func scanConfig(profile: AnglerProfile) -> ScanFlowConfig {
         ScanFlowConfig(
             title: T("scan.title"),
-            tips: [T("scan.tip.1"), T("scan.tip.2"), T("scan.tip.3"), T("scan.tip.privacy")],
+            // Das Maßband zuerst: Ohne es gibt es keine Länge.
+            tips: [T("scan.tip.2"), T("scan.tip.1"), T("scan.tip.3"), T("scan.tip.privacy")],
             analyzingSteps: [T("scan.step.1"), T("scan.step.2"), T("scan.step.3"), T("scan.step.4")],
             descriptionPrompt: T("scan.describe"),
             extraShots: [
@@ -136,7 +137,7 @@ enum AppRecipe {
         [
             OnboardingQuestion(
                 id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                // Das Bild ist `WelcomeHero` (gesetzt in `FangbuchApp`): ein Beispielfang am Lineal, dazu der Satz zum Datenschutz.
+                // Das Bild ist `WelcomeHero` (gesetzt in `FangbuchApp`): ein Beispielfang am Lineal, dazu ein kurzer Satz zum Datenschutz.
                 kind: .info(systemImage: "fish", bullets: [])
             ),
             OnboardingQuestion(

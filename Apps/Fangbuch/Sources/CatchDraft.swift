@@ -25,14 +25,6 @@ struct MeasureDraft: Equatable {
         if isMeasured { return (typed, true) }
         return (analysis.hasReference ? analysis.lengthCm : 0, false)
     }
-
-    /// Schätzung in Worten, z. B. „47 bis 53 cm“; ohne Schätzung `nil`.
-    @MainActor
-    static func estimateText(_ info: LengthInfo) -> String? {
-        guard case .estimated(let low, _, let high) = info else { return nil }
-        if low == high { return CatchInsights.cm(low) }
-        return T("measure.span", LengthEntry.format(low), CatchInsights.cm(high)).glued
-    }
 }
 
 /// Rückfrage vor dem Löschen: Erst `confirm` löscht, `cancel` vergisst die Bitte.

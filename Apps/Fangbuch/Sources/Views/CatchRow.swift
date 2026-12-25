@@ -1,19 +1,18 @@
 import SwiftUI
 import PhotoCore
 
-/// Ein Fang als Zeile: Bild, Art, wann und wo, rechts die Länge. Im Fangbuch liegt auf der Trennlinie die Länge als Petrol-Strich im
-/// Maßstab des Lineals darüber.
+/// Ein Fang als Zeile: Bild, Art, wann und wo, rechts die Länge. Geschätztes sagt das dazu.
 struct CatchRow: View {
     let item: Catch
     /// Zweite Zeile, z. B. „Heute, 05:48“.
     let detail: String
-    /// Strich auf der Trennlinie: 100 cm = volle Breite.
-    var showsLine = false
     var minHeight: CGFloat = 70
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let large = typeSize.isAccessibilitySize
+        let label = item.lengthLabel
+        let guessed = label.origin == .estimated ? T("length.estimated.word") : ""
         HStack(spacing: 12) {
             if !large { CatchThumb(item: item) }
             VStack(alignment: .leading, spacing: 0) {
@@ -21,7 +20,7 @@ struct CatchRow: View {
                     .font(FangStyle.font(17))
                     .foregroundStyle(FangStyle.ink)
                     .wholeWords(item.displaySpecies)
-                Text(large ? CatchTable.list(length, detail) : detail)
+                Text(large ? CatchTable.list(label.text, guessed, detail) : detail)
                     .font(FangStyle.font(15))
                     .foregroundStyle(FangStyle.sub)
                     .fixedSize(horizontal: false, vertical: true)
@@ -32,33 +31,27 @@ struct CatchRow: View {
             .multilineTextAlignment(.leading)
             .frame(maxWidth: .infinity, alignment: .leading)
             if !large {
-                Text(length)
-                    .font(FangStyle.font(17))
-                    .monospacedDigit()
-                    .foregroundStyle(item.lengthCm > 0 ? FangStyle.ink : FangStyle.sub)
-                    .lineLimit(1)
-                    .fixedSize()
+                VStack(alignment: .trailing, spacing: 0) {
+                    Text(label.text)
+                        .font(FangStyle.font(17))
+                        .monospacedDigit()
+                        .foregroundStyle(item.lengthCm > 0 ? FangStyle.ink : FangStyle.sub)
+                    if !guessed.isEmpty {
+                        Text(guessed).font(FangStyle.font(13)).foregroundStyle(FangStyle.sub)
+                    }
+                }
+                .lineLimit(1)
+                .fixedSize()
             }
         }
         .padding(.vertical, 10)
         .frame(maxWidth: .infinity, minHeight: minHeight, alignment: .leading)
         .overlay(alignment: .bottomLeading) {
-            ZStack(alignment: .leading) {
-                Rectangle().fill(FangStyle.hairline).frame(height: 1)
-                if showsLine, item.lengthCm > 0 {
-                    GeometryReader { geo in
-                        Rectangle().fill(FangStyle.petrol)
-                            .frame(width: geo.size.width * TapeMath.position(item.lengthCm, max: TapeMath.standard))
-                    }
-                    .frame(height: 2)
-                }
-            }
+            Rectangle().fill(FangStyle.hairline).frame(height: 1)
         }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
-
-    private var length: String { CatchTable.lengthText(lengthCm: item.lengthCm, measured: item.measured) }
 }
 
 /// Gewässer, Köder und auf Wunsch Montage und Notiz auf einem Blatt.

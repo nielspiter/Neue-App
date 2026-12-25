@@ -107,8 +107,9 @@ Fertigmeldung an den Koordinator. **Gebaut wird erst nach der Wahl des Inhabers.
 
 ## Neue Fassung (Dezember 2026)
 
-Eine helle Papierfläche, ein Lineal, der eigene freigestellte Fisch. Menü und Plätze bleiben wie oben; statt der farbigen Ampel steht
-das Urteil in Worten, und die Saisontabelle liegt im Schonzeiten-Kalender statt in der Beißzeit.
+Eine helle Fläche, eine senkrechte Latte, daran hängt der eigene freigestellte Fisch, sonst seine einfarbige Silhouette. Das Menü hat vier
+Reiter (Heute, Gewässer, Beißzeit, Ich); statt des Plus in der Mitte steht auf jedem Reiter der volle Knopf „Fang fotografieren“. Statt der
+farbigen Ampel steht das Urteil in Worten, und die Saisontabelle liegt im Schonzeiten-Kalender statt in der Beißzeit.
 
 ## Offen
 - Menüleiste und deutsche Preise des Leitbilds am echten iPhone bestätigen (Netz-Freigabe für apps.apple.com,

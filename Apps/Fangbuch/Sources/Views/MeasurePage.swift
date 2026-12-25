@@ -1,72 +1,52 @@
 import SwiftUI
 import PhotoCore
 
-/// Lineal zum Anfassen: Der Fisch wächst mit der Zahl. Die Tönung ist die geschätzte Spanne, der rote Strich das Schonmaß der Tabelle.
-/// Waagerechtes Ziehen verstellt die Länge in halben Zentimetern.
+/// Lineal zum Anfassen: Der Fisch wächst mit der Zahl. Das helle Band ist die geschätzte Spanne, die Linie am Fisch das Schonmaß der
+/// Tabelle. Der runde Griff am Schwanzende verstellt die Länge in halben Zentimetern.
 struct MeasureStage: View {
     let picture: FishPicture
     @Binding var value: Double
     var range: ClosedRange<Double>? = nil
     var minSize: Double = 0
-    /// Petrol-Strich, der bei der Länge durch den Fisch läuft.
-    var showsLength = true
-    var minHeight: CGFloat = 220
+    /// Höhe der Latte.
+    var height: CGFloat = 280
     /// Beim Ziehen bleibt der Maßstab stehen, sonst liefe der Fisch dem Finger davon.
     @State private var heldTop: Double?
 
+    private static let handle: CGFloat = 44
+    private static let space = "measureStage"
+
     var body: some View {
         let top = heldTop ?? TapeMath.top(length: value, range: range, minSize: minSize)
-        FishAtTape(picture: picture, length: value, minSize: minSize, top: top)
-            .frame(minHeight: minHeight, alignment: .top)
-            // Hintergrund und Auflage bekommen genau die Größe des Fischs am Lineal.
-            .background { GeometryReader { geo in band(geo.size, top: top) } }
-            .overlay { GeometryReader { geo in lines(geo.size, top: top) }.allowsHitTesting(false) }
-        .overlay {
-            GeometryReader { geo in
-                Color.clear
-                    .contentShape(Rectangle())
-                    .gesture(drag(width: geo.size.width, top: top))
+        // Unabhängig von der Länge gleich hoch, damit beim Ziehen nichts springt.
+        let tall = HangMath.height(most: height, ratio: picture.ratio, share: 1, widest: 210)
+        HangingFish(picture: picture, info: value > 0 ? .measured(value) : .unknown, minSize: minSize, top: top, height: tall, guess: range)
+            .overlay(alignment: .topTrailing) {
+                grip
+                    .highPriorityGesture(drag(tall: tall, top: top))
+                    .padding(.trailing, FangStyle.gutter)
+                    .offset(y: max(HangMath.zero + tall * CGFloat(TapeMath.position(value, max: top)) - Self.handle / 2, 4))
+                    .accessibilityHidden(true)
             }
-            .accessibilityHidden(true)
-        }
+            // Der Griff ragt bei voller Länge unter die Latte.
+            .padding(.bottom, 12)
+            .coordinateSpace(.named(Self.space))
     }
 
-    private func x(_ cm: Double, _ size: CGSize, _ top: Double) -> CGFloat {
-        FangStyle.gutter + (size.width - FangStyle.gutter * 2) * CGFloat(TapeMath.position(cm, max: top))
+    private var grip: some View {
+        Image(systemName: "chevron.up.chevron.down")
+            .font(.system(size: 16, weight: .semibold))
+            .foregroundStyle(FangStyle.onChartreuse)
+            .frame(width: Self.handle, height: Self.handle)
+            .background(Circle().fill(FangStyle.chartreuse))
+            .contentShape(Circle())
     }
 
-    @ViewBuilder private func band(_ size: CGSize, top: Double) -> some View {
-        if let range, range.upperBound > range.lowerBound {
-            let left = x(range.lowerBound, size, top)
-            Rectangle().fill(FangStyle.petrolSoft)
-                .frame(width: x(range.upperBound, size, top) - left, height: max(size.height - MeasureTape.height, 0))
-                .offset(x: left, y: MeasureTape.height)
-        }
-    }
-
-    @ViewBuilder private func lines(_ size: CGSize, top: Double) -> some View {
-        if minSize > 0 {
-            Rectangle().fill(FangStyle.bad)
-                .frame(width: 2, height: max(size.height - MeasureTape.height, 0))
-                .offset(x: x(minSize, size, top) - 1, y: MeasureTape.height)
-        }
-        if showsLength, value > 0 {
-            Rectangle().fill(FangStyle.petrol)
-                .frame(width: 2, height: max(size.height - 24, 0))
-                .offset(x: x(value, size, top) - 1, y: 24)
-        }
-    }
-
-    private func drag(width: CGFloat, top: Double) -> some Gesture {
-        DragGesture(minimumDistance: 8)
+    private func drag(tall: CGFloat, top: Double) -> some Gesture {
+        DragGesture(minimumDistance: 1, coordinateSpace: .named(Self.space))
             .onChanged { move in
-                // Senkrechtes Wischen gehört dem Rollen der Seite.
-                if heldTop == nil {
-                    guard abs(move.translation.width) > abs(move.translation.height) else { return }
-                    heldTop = top
-                }
-                let inner = max(width - FangStyle.gutter * 2, 1)
-                let new = TapeMath.value(at: Double((move.location.x - FangStyle.gutter) / inner), top: heldTop ?? top)
+                if heldTop == nil { heldTop = top }
+                let new = TapeMath.value(at: Double((move.location.y - HangMath.zero) / tall), top: heldTop ?? top)
                 guard new != value else { return }
                 if TapeMath.crosses(from: value, to: new, minSize: minSize) {
                     Haptics.tap()
@@ -94,8 +74,7 @@ struct MeasurePage: View {
     @State private var value: Double = 0
 
     private var range: ClosedRange<Double>? {
-        if case .estimated(let low, _, let high) = estimate { return low...high }
-        return nil
+        estimate.span
     }
 
     var body: some View {
@@ -125,21 +104,20 @@ struct MeasurePage: View {
     private var page: some View {
         VStack(spacing: 0) {
             MeasureStage(picture: picture, value: $value, range: range, minSize: minSize,
-                         minHeight: typeSize.isAccessibilitySize ? 0 : 190)
-                .padding(.top, typeSize.isAccessibilitySize ? 8 : 24)
+                         height: typeSize.isAccessibilitySize ? 170 : 290)
+                .padding(.top, 8)
             Group {
-                if let span = MeasureDraft.estimateText(estimate) {
-                    Text(T("measure.fromPhoto")).font(FangStyle.font(15)).foregroundStyle(FangStyle.sub).padding(.top, 20)
-                    Text("≈ " + span).font(FangStyle.font(17, .semibold)).padding(.top, 2)
-                } else {
-                    Text(T("result.length.noReference")).font(FangStyle.font(15)).foregroundStyle(FangStyle.sub).padding(.top, 20)
-                }
+                let guess = LengthLabel(estimate)
+                Text(guess.origin == .none ? T("result.length.noReference") : guess.word + ": " + guess.text)
+                    .font(FangStyle.font(15))
+                    .foregroundStyle(FangStyle.sub)
+                    .padding(.top, 8)
             }
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, FangStyle.gutter)
             LengthEntry(value: $value)
                 .padding(.horizontal, FangStyle.gutter)
-                .padding(.top, 20)
+                .padding(.top, 8)
             if !typeSize.isAccessibilitySize { hints }
         }
         .foregroundStyle(FangStyle.ink)

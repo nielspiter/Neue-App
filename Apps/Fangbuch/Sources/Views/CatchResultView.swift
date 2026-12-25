@@ -2,8 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Ergebnis „Fangkarte“: der Fang (freigestellt am Lineal oder das Foto groß), seine Länge, das Urteil nach der Tabelle, Art, Gewässer
-/// und Verbleib, ein voller Knopf. Darunter rollt weiter, woran die Art zu erkennen ist. „Nachmessen“ ist eine eigene Seite, nach dem
+/// Ergebnis „Fangkarte“: der Fisch am Lineal, daneben Art, Länge und woher beides kommt, das Urteil nach der Tabelle, Gewässer und
+/// Verbleib, ein voller Knopf. Ließ sich der Fisch nicht freistellen, steht das Foto darüber und am Lineal hängt die Silhouette. Darunter rollt weiter, woran die Art zu erkennen ist. „Nachmessen“ ist eine eigene Seite, nach dem
 /// Speichern gehört der ganze Bildschirm dem Fang (`SavedMoment`).
 /// Die Einordnung rechnet das Gerät aus Tabelle, Datum und Länge. Die KI liefert nur Art und Länge.
 struct CatchResultView: View {
@@ -140,8 +140,8 @@ struct CatchResultView: View {
 
     /// Der Moment nach dem Speichern: nur der Fang, beim Rekord mit dem bisherigen darunter.
     private var savedMoment: some View {
-        SavedMoment(picture: fish, photo: image, species: species, name: speciesName, length: lengthInfo.best ?? 0,
-                    measured: measure.isMeasured, isRecord: newRecord, isFirst: measure.isMeasured && chosenSpecies != nil && previous == nil,
+        SavedMoment(picture: fish, photo: image, species: species, name: speciesName, info: lengthInfo,
+                    isRecord: newRecord, isFirst: measure.isMeasured && chosenSpecies != nil && previous == nil,
                     previous: previous, shareCard: shareCard, onDone: { onDone(true) })
     }
 
@@ -177,13 +177,15 @@ struct CatchResultView: View {
         }
     }
 
+    /// Bild des Fischs am Lineal: freigestellt, sonst die Silhouette der Art.
+    private var figure: FishPicture { fish ?? .drawing(.of(species)) }
+    private var minSize: Double { outcome.rule?.minSizeCm ?? 0 }
+
     @ViewBuilder private var top: some View {
-        if let fish {
-            FishAtTape(picture: fish, length: lengthInfo.best, range: estimatedRange, minSize: outcome.rule?.minSizeCm ?? 0)
-                .padding(.top, 16)
-        } else {
+        let large = typeSize.isAccessibilitySize
+        if fish == nil {
             Color.clear
-                .frame(height: typeSize.isAccessibilitySize ? 156 : 264)
+                .frame(height: large ? 156 : (lengthInfo.best == nil ? 264 : 184))
                 .frame(maxWidth: .infinity)
                 .overlay { Image(uiImage: image).resizable().scaledToFill() }
                 .clipped()
@@ -195,40 +197,42 @@ struct CatchResultView: View {
                     }
                 }
                 .accessibilityHidden(true)
-            // Kein Lineal: Das Foto liegt nicht im Maßstab, es sähe aus, als mäße es das Bild. Länge und Schonmaß stehen als Zahlen darunter.
+                .overlay(alignment: .bottomTrailing) {
+                    if isDemo, floats { demoNote.padding(.trailing, 12).padding(.bottom, 8) }
+                }
         }
+        if isDemo, !floats { demoNote.padding(.horizontal, FangStyle.gutter - 10).padding(.vertical, 6) }
+        if lengthInfo.best != nil {
+            if large {
+                HangingHero(picture: figure, info: lengthInfo, minSize: minSize, height: 210, numberSize: lengthInfo.span == nil ? 72 : 44)
+            } else {
+                HangingPanel(picture: figure, info: lengthInfo, minSize: minSize, height: fish == nil ? 244 : 336) { speciesAndLength }
+            }
+        }
+    }
+
+    /// Auf eigenem Grund: direkt über einem Foto war der Hinweis kaum zu lesen.
+    private var demoNote: some View {
+        Text(CoreText.current("demo.pill"))
+            .font(FangStyle.font(13, .semibold))
+            .foregroundStyle(FangStyle.warn)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 4)
+            .background(Capsule().fill(FangStyle.paper))
     }
 
     private var facts: some View {
         let large = typeSize.isAccessibilitySize
         let text = VerdictText(outcome: outcome, species: species, region: region, length: lengthInfo, date: now)
         return VStack(alignment: .leading, spacing: 0) {
-            if isDemo {
-                // Eigene Zeile direkt unter dem Bild: über einem Foto war der Hinweis kaum zu lesen.
-                Text(CoreText.current("demo.pill"))
-                    .font(FangStyle.font(15, .semibold))
-                    .foregroundStyle(FangStyle.warn)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 10)
-            }
-            speciesHead.padding(.top, isDemo ? 4 : (large ? 10 : 14))
-            lengthRow(large: large).padding(.top, 4)
-            Text(origin)
-                .font(FangStyle.font(13))
-                .foregroundStyle(FangStyle.sub)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 2)
-            if large {
-                FangLink(title: T("result.species.other")) { pickingSpecies = true }
-                measureLink
-            }
+            if large || lengthInfo.best == nil { speciesAndLength.padding(.top, 10) }
             VerdictBlock(text: text) { showsRule = true }
-                .padding(.top, 14)
+                .padding(.top, 10)
                 .animation(reduceMotion ? nil : .easeInOut, value: outcome.verdict)
-            Rectangle().fill(FangStyle.hairline).frame(height: 1).padding(.top, 14)
+            Rectangle().fill(FangStyle.hairline).frame(height: 1).padding(.top, 12)
             entryRow
             FateSwitch(released: Binding(get: { released }, set: { released = $0; releaseTouched = true }))
-                .padding(.top, large ? 14 : 6)
+                .padding(.top, large ? 14 : 4)
             if !released, !clear {
                 Text(T("result.log.keepWarning"))
                     .font(FangStyle.font(15, .semibold))
@@ -242,18 +246,50 @@ struct CatchResultView: View {
         }
     }
 
-    private func lengthRow(large: Bool) -> some View {
-        HStack(alignment: .lastTextBaseline, spacing: 8) {
-            if let best = lengthInfo.best {
-                BigNumber(number: CatchTable.cmText(lengthCm: best, measured: measure.isMeasured), unit: T("table.cm"),
-                          size: large ? 56 : 64)
-                    .layoutPriority(1)
-            } else {
-                Text(T("length.none")).font(FangStyle.font(28, .semibold)).foregroundStyle(FangStyle.sub)
+    /// Art und woher sie kommt, darunter Länge und woher sie kommt. Jede Angabe hat ihren eigenen Weg zum Ändern.
+    private var speciesAndLength: some View {
+        let label = LengthLabel(lengthInfo)
+        let large = typeSize.isAccessibilitySize
+        let beside = !large && label.origin != .none
+        return VStack(alignment: .leading, spacing: 0) {
+            Button { pickingSpecies = true } label: {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(speciesName)
+                        .font(FangStyle.font(28, .semibold))
+                        .foregroundStyle(FangStyle.ink)
+                        .wholeWords(speciesName)
+                    quiet(chosenSpecies == nil ? T("confidence.\(analysis.species.confidence)") : T("confidence.confirmed"), 13)
+                    Text(T("result.species.other"))
+                        .font(FangStyle.font(15, .semibold))
+                        .foregroundStyle(FangStyle.chartreuse)
+                        .padding(.vertical, 8)
+                }
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: beside ? nil : .infinity, alignment: .leading)
+                .contentShape(Rectangle())
             }
-            Spacer(minLength: 0)
-            if !large { measureLink }
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .combine)
+            .accessibilityHint(T("result.species.change"))
+            if beside {
+                Spacer(minLength: 4)
+                BigNumber(number: label.number, unit: T("table.cm"), size: label.origin == .measured ? 72 : 44)
+            }
+            if label.origin == .none {
+                quiet(T("length.none") + ". " + T("length.noReference"), 15).padding(.top, 2)
+            } else {
+                quiet(label.word, 15)
+            }
+            measureLink
         }
+        .padding(.top, beside ? 10 : 0)
+    }
+
+    private func quiet(_ text: String, _ size: CGFloat) -> some View {
+        Text(text)
+            .font(FangStyle.font(size))
+            .foregroundStyle(FangStyle.sub)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     /// Ist „Nachmessen“ schon der volle Knopf unten, steht es hier nicht noch einmal.
@@ -263,40 +299,6 @@ struct CatchResultView: View {
         } else if !Self.asksForMeasure(outcome, length: lengthInfo) {
             FangLink(title: T("result.measure.action")) { openMeasure() }
         }
-    }
-
-    /// Woher Art und Länge kommen, in einer Zeile: „Aus dem Foto, ziemlich sicher. Länge selbst gemessen.“
-    private var origin: String {
-        let source = chosenSpecies == nil ? T("confidence.\(analysis.species.confidence)") : T("confidence.confirmed")
-        return source + ". " + lengthNote
-    }
-
-    /// „Länge selbst gemessen.“, „Länge ≈ 49 bis 55 cm.“ oder der Grund, warum es keine gibt.
-    private var lengthNote: String {
-        if measure.isMeasured { return T("origin.length.measured") }
-        guard let span = MeasureDraft.estimateText(analysis.lengthInfo) else { return T("length.noReference") }
-        return T("origin.length.range", span)
-    }
-
-    /// Die Art groß unter dem Bild. Antippen bestätigt oder ändert sie; bei sehr großer Schrift steht „Andere Art“ unter der Herkunft.
-    private var speciesHead: some View {
-        Button { pickingSpecies = true } label: {
-            HStack(alignment: .center, spacing: 10) {
-                Text(speciesName)
-                    .font(FangStyle.font(28, .semibold))
-                    .foregroundStyle(FangStyle.ink)
-                    .wholeWords(speciesName)
-                    .multilineTextAlignment(.leading)
-                    .layoutPriority(1)
-                Spacer(minLength: 0)
-                if !typeSize.isAccessibilitySize { FangChange(word: T("result.species.other")) }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .combine)
-        .accessibilityHint(T("result.species.change"))
     }
 
     private var entryRow: some View {
@@ -381,11 +383,6 @@ struct CatchResultView: View {
         .disabled(alt == .other)
     }
 
-    private var estimatedRange: ClosedRange<Double>? {
-        if case .estimated(let low, _, let high) = lengthInfo, low < high { return low...high }
-        return nil
-    }
-
     /// Bei „knapp“ und „Länge unklar“ ist Nachmessen der Hauptknopf (reine Logik, getestet).
     static func asksForMeasure(_ verdict: Verdict) -> Bool {
         verdict == .measure || verdict == .borderline
@@ -404,7 +401,7 @@ struct CatchResultView: View {
     @MainActor
     private func renderShareCard(_ item: Catch) -> Image? {
         let renderer = ImageRenderer(content: ShareCardView(photo: image, picture: fish, name: item.displaySpecies,
-                                                            lengthCm: item.lengthCm, measured: item.measured, date: item.date))
+                                                            info: item.shownLength, date: item.date))
         renderer.scale = 3
         guard let picture = renderer.uiImage else { return nil }
         return Image(uiImage: picture)
@@ -423,7 +420,7 @@ struct CatchResultView: View {
         prepareShot()
     }
 
-    /// Bildschirmfotos: `-shotOpen measured` (selbst gemessen), `measure` (Seite „Nachmessen“), `saved` (neuer Rekord, ohne Frage nach
+    /// Bildschirmfotos: `-shotOpen measured` (selbst gemessen), `short` (gemessen, unter dem Schonmaß), `measure` (Seite „Nachmessen“), `saved` (neuer Rekord, ohne Frage nach
     /// dem Standort).
     private func prepareShot() {
         #if DEBUG
@@ -435,6 +432,10 @@ struct CatchResultView: View {
         case "measured":
             bait = .spinner
             measure = MeasureDraft(isOn: true, typed: analysis.lengthCm)
+            released = !clear
+        case "short":
+            measure = MeasureDraft(isOn: true, typed: 23)
+            chosenSpecies = analysis.fishSpecies
             released = !clear
         case "measure":
             measuring = true
@@ -526,24 +527,24 @@ struct ShareCardView: View {
     let photo: UIImage
     let picture: FishPicture?
     let name: String
-    let lengthCm: Double
-    let measured: Bool
+    let info: LengthInfo
     let date: Date
 
     var body: some View {
         let day = date.formatted(Date.FormatStyle(date: .long, time: .omitted, locale: FangLanguage.locale))
         VStack(alignment: .leading, spacing: 0) {
-            if let picture, lengthCm > 0 {
-                FishAtTape(picture: picture, length: lengthCm).padding(.top, 24)
+            if let picture, info.best != nil {
+                HangingHero(picture: picture, info: info, height: 340, numberSize: info.span == nil ? 72 : 44).padding(.top, 24)
             } else {
                 Color.clear.frame(width: 360, height: 270)
                     .overlay { Image(uiImage: photo).resizable().scaledToFill() }
                     .clipped()
             }
             VStack(alignment: .leading, spacing: 2) {
-                if lengthCm > 0 {
-                    BigNumber(number: CatchTable.cmText(lengthCm: lengthCm, measured: measured), unit: T("table.cm"))
+                if picture == nil, info.best != nil {
+                    BigNumber(number: LengthLabel(info).number, unit: T("table.cm"))
                 }
+                if info.best != nil { Text(LengthLabel(info).word).font(.system(size: 15)).foregroundStyle(FangStyle.sub) }
                 Text(name).font(.system(size: 22, weight: .semibold)).foregroundStyle(FangStyle.ink)
                 Text(day + ". " + T("share.footer")).font(.system(size: 13)).foregroundStyle(FangStyle.sub)
             }

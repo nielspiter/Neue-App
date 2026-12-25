@@ -184,13 +184,13 @@ struct CatchDetailView: View {
 
     // MARK: Abschnitte
 
-    /// Der Fisch am Lineal, die große Zahl, wann und wo. Gibt es ein Foto, öffnet Antippen es ganz.
+    /// Der Fisch am Lineal mit der großen Zahl, darunter Herkunft, wann und wo. Gibt es ein Foto, öffnet Antippen es ganz.
     private var head: some View {
         VStack(alignment: .leading, spacing: 0) {
-            CatchPicture(item: item, showsMinimum: !item.released, photoHeight: 280)
+            CatchPicture(item: item, showsMinimum: !item.released)
             CatchHeadline(item: item, now: FangClock.now, isRecord: CatchInsights.isRecord(item, among: catches))
                 .padding(.horizontal, FangStyle.gutter)
-                .padding(.top, 18)
+                .padding(.top, item.lengthCm > 0 ? HangMath.air - HangingScale.foot : HangMath.air)
         }
         .contentShape(Rectangle())
         .onTapGesture { if item.photo != nil { showsPhoto = true } }
@@ -210,14 +210,16 @@ struct CatchDetailView: View {
         .fangBackground()
     }
 
-    /// Woher die Länge kommt und der Weg, sie zu ändern, direkt unter der Zahl. Erst danach stehen Minus und Plus da.
+    /// Der Weg, die Länge zu ändern; woher sie kommt, steht unter der Zahl. Erst danach stehen Minus und Plus da.
     private var measureBlock: some View {
         VStack(alignment: .leading, spacing: 12) {
             FangStack(alignment: .center, spacing: 14) {
-                Text(lengthNote)
-                    .font(FangStyle.font(15))
-                    .foregroundStyle(FangStyle.sub)
-                    .fixedSize(horizontal: false, vertical: true)
+                if item.lengthCm <= 0 {
+                    Text(item.photo == nil ? T("manual.length.none") : T("result.length.noReference"))
+                        .font(FangStyle.font(15))
+                        .foregroundStyle(FangStyle.sub)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 if !remeasures {
                     FangLink(title: item.lengthMeasured ? T("measure.again") : T("result.measure.action")) {
                         withAnimation { remeasures = true }
@@ -247,13 +249,6 @@ struct CatchDetailView: View {
         .foregroundStyle(FangStyle.ink)
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, FangStyle.gutter)
-    }
-
-    /// „selbst gemessen“, „aus dem Foto: ≈ 49 bis 55 cm“ oder warum es keine Länge gibt.
-    private var lengthNote: String {
-        if item.lengthMeasured { return T("length.measured.word") }
-        if let span = MeasureDraft.estimateText(item.lengthInfo) { return T("length.fromPhoto", span) }
-        return item.photo == nil ? T("manual.length.none") : T("result.length.noReference")
     }
 
     private var entryBlock: some View {

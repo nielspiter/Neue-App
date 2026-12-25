@@ -7,7 +7,7 @@
 "unit.g" = "%@ g";
 "tab.log" = "Diario";
 "q.welcome.title" = "Il tuo diario di pesca";
-"q.welcome.sub" = "Scatta una foto e Finmetra ti dice specie e lunghezza.";
+"q.welcome.sub" = "Metti un metro accanto al pesce e scatta una foto. Finmetra ti dice specie e lunghezza.";
 "q.state.title" = "Dove pesci di solito?";
 "q.state.sub" = "Le regole cambiano da regione a regione. Ci sono tabelle per Baviera, Baden-Württemberg, Assia, Bassa Sassonia e Renania Settentrionale-Vestfalia. Non sono ancora confermate sul testo ufficiale; il link è sempre indicato.";
 "q.finish" = "Crea il mio diario";
@@ -55,7 +55,7 @@
 "scan.title" = "Cattura";
 "scan.button" = "Fotografa la cattura";
 "scan.tip.1" = "Appoggia il pesce in piano su un fianco, deve essere visibile per intero.";
-"scan.tip.2" = "Per la lunghezza serve un righello o un ittiometro accanto al pesce. Senza riferimento Finmetra non tira a indovinare la lunghezza.";
+"scan.tip.2" = "Metti un metro o un ittiometro accanto al pesce. Senza, Finmetra non stima la lunghezza.";
 "scan.tip.3" = "Fai in fretta: tieni il pesce fuori dall'acqua il meno possibile.";
 "scan.tip.privacy" = "Privacy: la foto viene inviata con la tua regione e i pesci target per il controllo, non la conserviamo e non viene usata per l'addestramento; il servizio di IA può conservare brevemente le richieste. I nomi delle acque restano sul tuo iPhone; per il meteo va ad Apple solo il luogo approssimativo.";
 "scan.step.1" = "Riconoscimento della specie …";
@@ -302,7 +302,6 @@
 "plan.unverified.still" = "Cosa funziona comunque: diario di pesca, record, orari di abboccata e la tua regola del club.";
 "verdict.lookalike" = "Potrebbe essere anche %@. Finché non confermi la specie, vale la sua regola più severa.";
 "records.measured" = "misurato";
-"records.estimated" = "stimato, nessun record";
 "q.welcome.privacy" = "Il tuo diario delle catture resta sull’iPhone. Per l’analisi inviamo la foto, la tua regione, le specie obiettivo e una nota se ne scrivi una: non le conserviamo e non le usiamo per l’addestramento. Per il meteo, ad Apple va solo la posizione approssimativa.";
 "calendar.status.area" = "dipende dall'acqua";
 "detail.measure.confirm" = "Misurato da te?";
@@ -314,7 +313,6 @@
 "tab.waters" = "Acque";
 "tab.bite" = "Orari di abboccata";
 "tab.me" = "Io";
-"tab.catch" = "Cattura";
 "waters.empty.title" = "Ancora nessuna acqua";
 "waters.empty.body" = "Inserisci il nome dell'acqua quando registri una cattura. Qui vedrai poi le tue catture, le specie e l'esca migliore per ogni acqua.";
 "waters.footer" = "L'elenco usa solo i nomi delle acque che hai inserito.";
@@ -332,7 +330,7 @@
 /* "Me" after design Profil-A1 */
 "me.section.rules" = "Regole";
 "me.club" = "Regola del club %@";
-"me.summary.empty" = "Ancora nessuna cattura. La prima parte con il pulsante al centro.";
+"me.summary.empty" = "Ancora nessuna cattura. La prima parte con il pulsante in basso.";
 
 /* Log a catch after design Fang-B2 */
 
@@ -450,7 +448,7 @@
 "bite.best" = "%d delle tue %d catture.";
 "bite.honest" = "Contato dalle tue catture, non è una previsione.";
 "bite.hour.unit" = "h";
-"bite.legend" = "La linea accanto al pesce segna la sua ora. Il grigio è la notte.";
+"bite.legend" = "Ogni pesce sta alla sua ora. Il grigio è la notte.";
 "bite.next" = "Poi: %@.";
 "club.delete.ask" = "Eliminare la tua regola per %@?";
 "common.share" = "Condividi";
@@ -458,13 +456,12 @@
 "goal.open" = "da fare";
 "goal.record" = "Battere il tuo record per una specie";
 "goal.release" = "Rilasciare dieci pesci";
-"hero.example.named" = "Esempio: %@";
 "log.entry" = "Voce";
 "manual.empty.title" = "Che pesce era?";
 "me.records.short" = "Record";
 "measure.less" = "Mezzo centimetro in meno";
 "measure.more" = "Mezzo centimetro in più";
-"records.outline" = "Contorno: solo stimato, non conta come record.";
+"records.outline" = "Contorno: non conta come record perché stimato o specie non confermata.";
 "saved.before" = "Prima: %@ il %@";
 "today.empty.body" = "Metti il pesce accanto a un metro e scatta una foto. Poi sarà qui, lungo come sul righello.";
 
@@ -482,8 +479,6 @@
 "free.start" = "%d catture con foto gratis";
 "free.start.one" = "%d cattura con foto gratis";
 "free.start.few" = "%d catture con foto gratis";
-"length.fromPhoto" = "dalla foto: ≈ %@";
-"length.measured.word" = "misurato da te";
 "length.noReference" = "Nella foto manca un metro.";
 "length.none" = "senza misura";
 "manual.pick" = "Scegli la specie";
@@ -497,7 +492,7 @@
 "measure.asEstimate" = "Salva come stima";
 "measure.counts" = "Solo ciò che è misurato vale come record.";
 "measure.fromPhoto" = "Stimato dalla foto";
-"measure.how" = "Trascina sul righello o tocca meno e più.";
+"measure.how" = "Trascina la maniglia rotonda o tocca meno e più.";
 "measure.none" = "Salva senza lunghezza";
 "measure.span" = "%@ a %@";
 "measure.tap" = "Tocca il numero per scriverlo.";
@@ -540,15 +535,27 @@
 "verdict.checked" = "Confrontato con il testo ufficiale il %@, senza garanzia.";
 "verdict.noGuarantee" = "Senza garanzia, verifica presso l'autorità.";
 "verdict.noSize" = "Nessuna misura minima in tabella";
-"verdict.protected.short" = "%@, secondo la tabella";
 "verdict.rule" = "Regola ufficiale";
-"verdict.season.d" = "Fino al %@, %@, secondo la tabella";
-"verdict.size.d" = "%@, %@, secondo la tabella";
+"verdict.season.d" = "Fino al %@, %@";
+"verdict.size.d" = "Almeno %@, %@";
 "result.more" = "Caratteristiche e consigli";
 "manual.more" = "Data e foto";
 "sun.rise" = "Alba";
 "sun.set" = "Tramonto";
 "waters.longest" = "Il più lungo: %@";
 "species.search" = "Cerca specie";
-"origin.length.measured" = "Lunghezza misurata da te.";
-"origin.length.range" = "Lunghezza ≈ %@.";
+"scan.short" = "Fotografa";
+"length.estimated.word" = "stimato";
+"saved.estimated" = "%@, stimato dalla foto. Non conta come record.";
+"records.none" = "non è un record";
+"verdict.window.d" = "Fascia di prelievo %@, %@";
+"verdict.season.range" = "Divieto %@";
+"verdict.season.none" = "Nessun divieto nella tabella";
+"verdict.season.area" = "Divieto solo in certe acque";
+"verdict.unproven" = "Secondo la tabella, non ancora confermato ufficialmente.";
+"pay.yearly" = "Annuale";
+"pay.monthly" = "Mensile";
+"hero.example" = "Esempio";
+"hero.length" = "Stimato con un metro nella foto";
+"hero.privacy.short" = "Il tuo diario delle catture resta sull'iPhone. Per l'analisi, la foto e pochi dati vanno a un servizio di IA.";
+"hero.more" = "Scopri di più";

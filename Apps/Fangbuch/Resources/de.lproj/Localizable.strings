@@ -7,7 +7,7 @@
 "unit.g" = "%@ g";
 "tab.log" = "Fangbuch";
 "q.welcome.title" = "Dein Fangbuch";
-"q.welcome.sub" = "Du machst ein Foto, Finmetra nennt dir Art und Länge.";
+"q.welcome.sub" = "Leg ein Maßband neben den Fisch und mach ein Foto. Finmetra nennt dir Art und Länge.";
 "q.state.title" = "Wo angelst du meistens?";
 "q.state.sub" = "Schonmaß und Schonzeit sind je Bundesland verschieden. Tabellen gibt es für Bayern, Baden-Württemberg, Hessen, Niedersachsen und Nordrhein-Westfalen. Sie sind noch nicht am amtlichen Text bestätigt, der Weg dorthin steht immer dabei.";
 "q.finish" = "Mein Fangbuch anlegen";
@@ -55,7 +55,7 @@
 "scan.title" = "Fang";
 "scan.button" = "Fang fotografieren";
 "scan.tip.1" = "Lege den Fisch flach und seitlich hin, der ganze Fisch muss zu sehen sein.";
-"scan.tip.2" = "Ein Maßband oder Messbrett daneben ist nötig für die Länge. Ohne Bezug schätzt Finmetra keine Länge.";
+"scan.tip.2" = "Leg ein Maßband oder Messbrett neben den Fisch. Ohne Maßband schätzt Finmetra keine Länge.";
 "scan.tip.3" = "Schnell sein: Der Fisch soll so kurz wie möglich an der Luft sein.";
 "scan.tip.privacy" = "Datenschutz: Das Foto wird mit Bundesland und Zielfischen zur Auswertung übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Die Gewässernamen bleiben auf deinem iPhone; fürs Wetter geht nur der ungefähre Ort an Apple.";
 "scan.step.1" = "Erkenne die Fischart …";
@@ -302,7 +302,6 @@
 "plan.unverified.still" = "Was trotzdem geht: Fangbuch, Rekorde, Beißzeiten und deine eigene Vereinsregel.";
 "verdict.lookalike" = "Könnte auch %@ sein. Bis du die Art bestätigst, gilt deren strengere Regel.";
 "records.measured" = "gemessen";
-"records.estimated" = "geschätzt, kein Rekord";
 "q.welcome.privacy" = "Dein Fangbuch bleibt auf dem iPhone. Zur Auswertung gehen Foto, Bundesland, Zielfische und eine Notiz, falls du eine schreibst – von uns nicht gespeichert und nicht zum Training verwendet. Fürs Wetter nur der ungefähre Ort an Apple.";
 "calendar.status.area" = "je nach Gewässer";
 "detail.measure.confirm" = "Selbst gemessen?";
@@ -314,7 +313,6 @@
 "tab.waters" = "Gewässer";
 "tab.bite" = "Beißzeit";
 "tab.me" = "Ich";
-"tab.catch" = "Fang";
 "waters.empty.title" = "Noch keine Gewässer";
 "waters.empty.body" = "Trag beim Fang den Namen des Gewässers ein. Hier siehst du dann je Gewässer deine Fänge, Arten und den besten Köder.";
 "waters.footer" = "Die Liste nutzt nur die Gewässernamen, die du eingetragen hast.";
@@ -332,7 +330,7 @@
 /* „Ich“ nach Entwurf Profil-A1 */
 "me.section.rules" = "Regeln";
 "me.club" = "Vereinsregel %@";
-"me.summary.empty" = "Noch kein Fang. Der erste kommt über den Knopf in der Mitte.";
+"me.summary.empty" = "Noch kein Fang. Der erste kommt über den Knopf unten.";
 
 /* Fang eintragen nach Entwurf Fang-B2 */
 
@@ -450,7 +448,7 @@
 "bite.best" = "%d von deinen %d Fängen.";
 "bite.honest" = "Gezählt aus deinen Fängen, keine Vorhersage.";
 "bite.hour.unit" = "Uhr";
-"bite.legend" = "Der Strich am Fisch ist seine Uhrzeit. Grau ist Nacht.";
+"bite.legend" = "Jeder Fisch steht auf seiner Uhrzeit. Grau ist Nacht.";
 "bite.next" = "Danach %@.";
 "club.delete.ask" = "Eigene Regel für %@ löschen?";
 "common.share" = "Teilen";
@@ -458,15 +456,14 @@
 "goal.open" = "noch offen";
 "goal.record" = "Den eigenen Rekord einer Art schlagen";
 "goal.release" = "Zehn Fische zurücksetzen";
-"hero.example.named" = "Beispiel: %@";
 "log.entry" = "Eintrag";
 "manual.empty.title" = "Welcher Fisch war es?";
 "me.records.short" = "Rekorde";
 "measure.less" = "Einen halben Zentimeter weniger";
 "measure.more" = "Einen halben Zentimeter mehr";
-"records.outline" = "Umriss: nur geschätzt, zählt nicht als Rekord.";
+"records.outline" = "Umriss: zählt nicht als Rekord, weil geschätzt oder Art nicht bestätigt.";
 "saved.before" = "Bisher: %@ am %@";
-"today.empty.body" = "Leg den Fisch neben ein Maßband und mach ein Foto. Danach liegt er hier, so lang wie auf dem Lineal.";
+"today.empty.body" = "Leg den Fisch neben ein Maßband und mach ein Foto. Danach hängt er hier, so lang wie auf dem Lineal.";
 
 /* Neuaufbau „Der Fisch am Lineal“ */
 "bite.now" = "Jetzt";
@@ -482,8 +479,6 @@
 "free.start" = "%d Fänge per Foto sind gratis";
 "free.start.one" = "%d Fang per Foto ist gratis";
 "free.start.few" = "%d Fänge per Foto sind gratis";
-"length.fromPhoto" = "aus dem Foto: ≈ %@";
-"length.measured.word" = "selbst gemessen";
 "length.noReference" = "Im Foto fehlt ein Maßband.";
 "length.none" = "ohne Maß";
 "manual.pick" = "Art wählen";
@@ -497,7 +492,7 @@
 "measure.asEstimate" = "Als Schätzung speichern";
 "measure.counts" = "Nur Gemessenes zählt als Rekord.";
 "measure.fromPhoto" = "Aus dem Foto geschätzt";
-"measure.how" = "Zieh am Lineal oder tippe auf Minus und Plus.";
+"measure.how" = "Zieh den runden Griff oder tippe auf Minus und Plus.";
 "measure.none" = "Ohne Länge speichern";
 "measure.span" = "%@ bis %@";
 "measure.tap" = "Tippst du auf die Zahl, kannst du sie eingeben.";
@@ -540,15 +535,27 @@
 "verdict.checked" = "Mit dem amtlichen Text verglichen am %@, ohne Gewähr.";
 "verdict.noGuarantee" = "Ohne Gewähr, bitte amtlich prüfen.";
 "verdict.noSize" = "Kein Schonmaß in der Tabelle";
-"verdict.protected.short" = "%@, laut Tabelle";
 "verdict.rule" = "Amtliche Regel";
-"verdict.season.d" = "Bis %@ in %@, laut Tabelle";
-"verdict.size.d" = "%@ in %@, laut Tabelle";
+"verdict.season.d" = "Bis %@ in %@";
+"verdict.size.d" = "Mindestens %@ in %@";
 "result.more" = "Merkmale und Umgang";
 "manual.more" = "Datum und Foto";
 "sun.rise" = "Sonnenaufgang";
 "sun.set" = "Sonnenuntergang";
 "waters.longest" = "Längster: %@";
 "species.search" = "Art suchen";
-"origin.length.measured" = "Länge selbst gemessen.";
-"origin.length.range" = "Länge ≈ %@.";
+"scan.short" = "Fotografieren";
+"length.estimated.word" = "geschätzt";
+"saved.estimated" = "%@, aus dem Foto geschätzt. Zählt nicht als Rekord.";
+"records.none" = "kein Rekord";
+"verdict.window.d" = "Entnahmefenster %@ in %@";
+"verdict.season.range" = "Schonzeit %@";
+"verdict.season.none" = "Keine Schonzeit in der Tabelle";
+"verdict.season.area" = "Schonzeit nur in bestimmten Gewässern";
+"verdict.unproven" = "Laut Tabelle, noch nicht amtlich bestätigt.";
+"pay.yearly" = "Jährlich";
+"pay.monthly" = "Monatlich";
+"hero.example" = "Beispiel";
+"hero.length" = "Mit Maßband im Foto geschätzt";
+"hero.privacy.short" = "Dein Fangbuch bleibt auf dem iPhone. Zur Auswertung gehen Foto und wenige Angaben an einen KI-Dienst.";
+"hero.more" = "Mehr dazu";

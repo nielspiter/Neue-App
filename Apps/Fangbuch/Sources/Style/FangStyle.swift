@@ -3,11 +3,11 @@ import UIKit
 import Combine
 import PhotoCore
 
-/// Grundstil „Dein Fisch liegt am Maß“: weißer Grund, feine 1-pt-Linien statt Flächen, große leichte Zahlen, Systemschrift SF Pro,
-/// eine Akzentfarbe Petrol-Türkis (STILREGISTER). Farbe tragen nur der Fisch, der Knopf und der Strich am Lineal.
+/// Grundstil „Der Fisch hängt am Maß“: weißer Grund, feine 1-pt-Linien statt Flächen, große leichte Zahlen, Systemschrift SF Pro,
+/// eine Akzentfarbe Petrol-Türkis (STILREGISTER). Petrol heißt immer: antippbar. Farbe trägt sonst nur der eigene Fisch.
 /// Die Namen `paper`, `ink`, `chartreuse` stammen aus einem Vorgänger-Stil und bleiben, damit alle Ansichten weiterlaufen:
 /// `paper` = Grund, `ink` = Schrift, `chartreuse` = Knopf und Verweis (Petrol), `onChartreuse` = Schrift darauf.
-/// Rot heißt Schonmaß, Unter oder Schonzeit und steht immer zusammen mit einem Wort. Grün gibt es nicht.
+/// Rot ist die Maßlinie nur, wenn der Fisch darunter liegt; dazu Warnungen in Worten. Grün gibt es nicht.
 enum FangStyle {
     // MARK: Farben
 
@@ -17,7 +17,7 @@ enum FangStyle {
     static let ink = dynamic(light: 0x0B0B0C, dark: 0xF2F3F5)
     /// Petrol-Türkis als Fläche (Knöpfe, Fang-Strich). Hell etwas dunkler (#0A7F8A), damit weiße Schrift 4,7:1 erreicht.
     static let chartreuse = dynamic(light: 0x0A7F8A, dark: 0x2CC2CF)
-    /// Markenfarbe für Striche und Grafiken (#0E9AA7).
+    /// Markenfarbe im Kern (#0E9AA7).
     static let petrol = dynamic(light: 0x0E9AA7, dark: 0x2CC2CF)
     /// Ganz helles Petrol für Spannen und Flächen hinter Zahlen.
     static let petrolSoft = dynamic(light: 0xE7F5F6, dark: 0x12303A)
@@ -29,11 +29,15 @@ enum FangStyle {
     static let hairline = dynamic(light: 0xE7EAED, dark: 0x26292E)
     /// Leise Fläche: Nacht im Beißzeit-Bild, Suchfeld, Vorschaubild.
     static let shade = dynamic(light: 0xF5F6F8, dark: 0x17191D)
-    /// Teilstriche am Lineal und Umrisse.
+    /// Die Silhouette, wo es kein freigestelltes Foto gibt: ein ruhiger Ton, damit der eigene Fang vorn steht.
+    static let fish = dynamic(light: 0xC3CCD4, dark: 0x3C4650)
+    /// Spanne zwischen zwei Längen: geschätzt von bis, oder alter bis neuer Rekord.
+    static let band = dynamic(light: 0xEDF1F3, dark: 0x1C2228)
+    /// Teilstriche am Lineal, Umrisse und kleine Silhouetten.
     static let tick = dynamic(light: 0x9AA3AD, dark: 0x6D7580)
     /// Knapp, prüfen.
     static let warn = dynamic(light: 0x8A5A00, dark: 0xE0A93B)
-    /// Schonmaß, Unter, Schonzeit.
+    /// Unter dem Schonmaß, Schonzeit, Löschen.
     static let bad = dynamic(light: 0xC62828, dark: 0xFF6B60)
 
     /// Farbe mit eigenem Wert in der dunklen Fassung.

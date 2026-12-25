@@ -7,7 +7,7 @@
 "unit.g" = "%@ g";
 "tab.log" = "Cuaderno";
 "q.welcome.title" = "Tu cuaderno de pesca";
-"q.welcome.sub" = "Haz una foto y Finmetra te dice la especie y la longitud.";
+"q.welcome.sub" = "Pon una cinta métrica junto al pez y haz una foto. Finmetra te dice la especie y la longitud.";
 "q.state.title" = "¿Dónde sueles pescar?";
 "q.state.sub" = "Las normas cambian según la región. Hay tablas para Baviera, Baden-Wurtemberg, Hesse, Baja Sajonia y Renania del Norte-Westfalia. Aún no están confirmadas con el texto oficial; siempre indicamos el enlace.";
 "q.finish" = "Crear mi cuaderno";
@@ -55,7 +55,7 @@
 "scan.title" = "Captura";
 "scan.button" = "Fotografiar captura";
 "scan.tip.1" = "Pon el pez plano de lado, debe verse entero.";
-"scan.tip.2" = "Para la longitud hace falta una regla o un ictiómetro al lado. Sin referencia, Finmetra no adivina la longitud.";
+"scan.tip.2" = "Pon una cinta métrica o un ictiómetro junto al pez. Sin ella, Finmetra no estima la longitud.";
 "scan.tip.3" = "Sé rápido: mantén el pez fuera del agua el menor tiempo posible.";
 "scan.tip.privacy" = "Privacidad: la foto se envía con tu región y los peces objetivo para la comprobación, no la guardamos ni se usa para entrenar; el servicio de IA puede conservar las solicitudes brevemente. Los nombres de las aguas se quedan en tu iPhone; para el tiempo solo va a Apple el lugar aproximado.";
 "scan.step.1" = "Identificando la especie …";
@@ -302,7 +302,6 @@
 "plan.unverified.still" = "Lo que sí funciona: cuaderno de pesca, récords, horas de picada y tu propia norma de club.";
 "verdict.lookalike" = "Podría ser también %@. Hasta que confirmes la especie, se aplica su norma más estricta.";
 "records.measured" = "medido";
-"records.estimated" = "estimado, sin récord";
 "q.welcome.privacy" = "Tu diario de capturas se queda en tu iPhone. Para el análisis se envían la foto, tu región, tus especies objetivo y una nota si escribes una; no las guardamos ni las usamos para entrenamiento. Para el tiempo, solo tu ubicación aproximada va a Apple.";
 "calendar.status.area" = "según el agua";
 "detail.measure.confirm" = "¿Medido por ti?";
@@ -314,7 +313,6 @@
 "tab.waters" = "Aguas";
 "tab.bite" = "Horas de picada";
 "tab.me" = "Yo";
-"tab.catch" = "Captura";
 "waters.empty.title" = "Aún no hay aguas";
 "waters.empty.body" = "Introduce el nombre del agua al registrar una captura. Aquí verás entonces tus capturas, especies y el mejor cebo de cada agua.";
 "waters.footer" = "La lista solo usa los nombres de aguas que has introducido.";
@@ -332,7 +330,7 @@
 /* "Me" after design Profil-A1 */
 "me.section.rules" = "Normas";
 "me.club" = "Norma del club %@";
-"me.summary.empty" = "Aún no hay capturas. La primera empieza con el botón del centro.";
+"me.summary.empty" = "Aún no hay capturas. La primera empieza con el botón de abajo.";
 
 /* Log a catch after design Fang-B2 */
 
@@ -450,7 +448,7 @@
 "bite.best" = "%d de tus %d capturas.";
 "bite.honest" = "Contado de tus capturas, no es una previsión.";
 "bite.hour.unit" = "h";
-"bite.legend" = "La línea junto a cada pez marca su hora. Lo gris es la noche.";
+"bite.legend" = "Cada pez está en su hora. Lo gris es la noche.";
 "bite.next" = "Después: %@.";
 "club.delete.ask" = "¿Eliminar tu regla para %@?";
 "common.share" = "Compartir";
@@ -458,13 +456,12 @@
 "goal.open" = "pendiente";
 "goal.record" = "Superar tu propio récord de una especie";
 "goal.release" = "Devolver diez peces";
-"hero.example.named" = "Ejemplo: %@";
 "log.entry" = "Registro";
 "manual.empty.title" = "¿Qué pez era?";
 "me.records.short" = "Récords";
 "measure.less" = "Medio centímetro menos";
 "measure.more" = "Medio centímetro más";
-"records.outline" = "Contorno: solo estimado, no cuenta como récord.";
+"records.outline" = "Contorno: no cuenta como récord porque es estimado o la especie no está confirmada.";
 "saved.before" = "Antes: %@ el %@";
 "today.empty.body" = "Pon el pez junto a una cinta métrica y haz una foto. Después estará aquí, tan largo como en la regla.";
 
@@ -482,8 +479,6 @@
 "free.start" = "%d capturas con foto gratis";
 "free.start.one" = "%d captura con foto gratis";
 "free.start.few" = "%d capturas con foto gratis";
-"length.fromPhoto" = "según la foto: ≈ %@";
-"length.measured.word" = "medido por ti";
 "length.noReference" = "Falta una cinta métrica en la foto.";
 "length.none" = "sin medida";
 "manual.pick" = "Elegir especie";
@@ -497,7 +492,7 @@
 "measure.asEstimate" = "Guardar como estimación";
 "measure.counts" = "Solo lo medido cuenta como récord.";
 "measure.fromPhoto" = "Estimado a partir de la foto";
-"measure.how" = "Desliza sobre la regla o toca menos y más.";
+"measure.how" = "Desliza el tirador redondo o toca menos y más.";
 "measure.none" = "Guardar sin longitud";
 "measure.span" = "%@ a %@";
 "measure.tap" = "Toca el número para escribirlo.";
@@ -540,15 +535,27 @@
 "verdict.checked" = "Comparado con el texto oficial el %@, sin garantía.";
 "verdict.noGuarantee" = "Sin garantía, compruébalo con la autoridad.";
 "verdict.noSize" = "Sin talla mínima en la tabla";
-"verdict.protected.short" = "%@, según la tabla";
 "verdict.rule" = "Norma oficial";
-"verdict.season.d" = "Hasta el %@, %@, según la tabla";
-"verdict.size.d" = "%@, %@, según la tabla";
+"verdict.season.d" = "Hasta el %@, %@";
+"verdict.size.d" = "Mínimo %@, %@";
 "result.more" = "Rasgos y manejo";
 "manual.more" = "Fecha y foto";
 "sun.rise" = "Amanecer";
 "sun.set" = "Atardecer";
 "waters.longest" = "El más largo: %@";
 "species.search" = "Buscar especie";
-"origin.length.measured" = "Longitud medida por ti.";
-"origin.length.range" = "Longitud ≈ %@.";
+"scan.short" = "Fotografiar";
+"length.estimated.word" = "estimado";
+"saved.estimated" = "%@, estimado a partir de la foto. No cuenta como récord.";
+"records.none" = "no es récord";
+"verdict.window.d" = "Ventana de captura %@, %@";
+"verdict.season.range" = "Veda %@";
+"verdict.season.none" = "Sin veda en la tabla";
+"verdict.season.area" = "Veda solo en ciertas aguas";
+"verdict.unproven" = "Según la tabla, aún sin confirmación oficial.";
+"pay.yearly" = "Anual";
+"pay.monthly" = "Mensual";
+"hero.example" = "Ejemplo";
+"hero.length" = "Estimado con una cinta métrica en la foto";
+"hero.privacy.short" = "Tu diario de capturas se queda en tu iPhone. Para el análisis, la foto y unos pocos datos van a un servicio de IA.";
+"hero.more" = "Más información";

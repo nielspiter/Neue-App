@@ -2,8 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Das Fangbuch: Suche, Arten als Textreiter („Alle 12, Rotauge 3 …“), darunter das Lineal von 0 bis 100 cm und die Fänge nach Monat.
-/// Auf jeder Trennlinie liegt die Länge im Maßstab dieses Lineals. Wischen löscht wie bisher.
+/// Das Fangbuch: Suche, Arten als Textreiter („Alle 12, Rotauge 3 …“), darunter die Fänge nach Monat, rechts die Länge. Wischen löscht.
 struct LogView: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \Catch.date, order: .reverse) private var catches: [Catch]
@@ -32,6 +31,7 @@ struct LogView: View {
         } else {
             NavigationStack {
                 content
+                    .scanBar(onScan)
                     .fangTopBar(line: false)
                     .navigationTitle(T("tab.log"))
                     .toolbar(.hidden, for: .navigationBar)
@@ -47,7 +47,7 @@ struct LogView: View {
     @ViewBuilder private var ownTitle: some View {
         if !embedded {
             FangStack(alignment: .firstTextBaseline, spacing: 8) {
-                FangTitle(text: T("tab.log"), size: 22)
+                FangTitle(text: T("tab.log"), size: 28)
                 backupLink
             }
         }
@@ -59,7 +59,7 @@ struct LogView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 16) {
                         ownTitle.padding(.horizontal, FangStyle.gutter)
-                        EmptyTape(title: T("log.empty.title"), message: T("log.empty.body"), actionTitle: T("scan.button"), action: onScan)
+                        EmptyTape(title: T("log.empty.title"), message: T("log.empty.body"), actionTitle: embedded ? T("scan.button") : nil, action: onScan)
                         FangLink(title: T("manual.button")) { showManual = true }.padding(.horizontal, FangStyle.gutter)
                     }
                     .padding(.top, 12)
@@ -100,15 +100,13 @@ struct LogView: View {
                 filterTabs
                     .padding(.top, 4)
                     .fangRow(wide: true)
-                MeasureTape(top: TapeMath.standard)
-                    .fangRow(wide: true)
                 ForEach(days) { day in
                     if day.startsMonth {
                         monthHeader(day.id, first: day.id == days.first?.id).fangRow()
                     }
                     ForEach(day.items) { item in
                         Button { opened = item } label: {
-                            CatchRow(item: item, detail: CatchTable.whenText(item.date), showsLine: true)
+                            CatchRow(item: item, detail: CatchTable.whenText(item.date))
                         }
                             .buttonStyle(.plain)
                             .fangRow()
@@ -145,7 +143,7 @@ struct LogView: View {
         }
     }
 
-    /// Arten als Textreiter: „Alle 12, Rotauge 3 …“, die gewählte in Petrol.
+    /// Arten als Textreiter: „Alle 12, Rotauge 3 …“, die gewählte in Schriftfarbe.
     private var filterTabs: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 22) {
@@ -171,7 +169,7 @@ struct LogView: View {
         Button(action: action) {
             Text(text)
                 .font(FangStyle.font(15, selected ? .semibold : .regular))
-                .foregroundStyle(selected ? FangStyle.chartreuse : FangStyle.sub)
+                .foregroundStyle(selected ? FangStyle.ink : FangStyle.sub)
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
         }
@@ -216,7 +214,7 @@ enum LogPage {
 
 private extension View {
     /// Zeile der Fangbuch-Liste ohne Systemrand, Trennlinie und Hintergrund: Linien zeichnet die Tabelle selbst.
-    /// `wide` = bis an den Bildschirmrand (Lineal).
+    /// `wide` = bis an den Bildschirmrand (Textreiter).
     func fangRow(wide: Bool = false) -> some View {
         let side: CGFloat = wide ? 0 : FangStyle.gutter
         return listRowInsets(EdgeInsets(top: 0, leading: side, bottom: 0, trailing: side))

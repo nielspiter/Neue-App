@@ -12,10 +12,13 @@ struct FangPlan: Identifiable {
     let trialDays: Int
     let product: Product?
 
-    /// „24,99 € im Jahr“
+    /// „Jährlich“
+    var name: String { T(isYearly ? "pay.yearly" : "pay.monthly") }
+
+    /// „24,99 € im Jahr“, für das Vorlesen
     var title: String { isYearly ? T("pay.year", price.glued) : T("pay.month", price.glued) }
 
-    /// Zweite Zeile: der Monatspreis des Jahresabos, sonst wann es losgeht.
+    /// Leise Zeile unter dem Namen: der Monatspreis des Jahresabos, sonst wann es losgeht.
     var detail: String {
         if let perMonth { return T("pay.perMonth", perMonth.glued) }
         return trialDays > 0 ? T("pay.trial.short", trialDays) : T("pay.now")
@@ -29,7 +32,10 @@ struct FangPlan: Identifiable {
 
     /// Der Satz am Knopf: was wann abgebucht wird und dass man kündigen kann.
     var charge: String {
-        if trialDays > 0 { return isYearly ? T("pay.charge.trial.year", price.glued) : T("pay.charge.trial.month", price.glued) }
+        if trialDays > 0 {
+            return T("pay.trial.short", trialDays) + ". "
+                + (isYearly ? T("pay.charge.trial.year", price.glued) : T("pay.charge.trial.month", price.glued))
+        }
         return isYearly ? T("pay.charge.year", price.glued) : T("pay.charge.month", price.glued)
     }
 

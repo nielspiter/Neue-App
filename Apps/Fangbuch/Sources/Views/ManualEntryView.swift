@@ -9,6 +9,7 @@ import PhotoCore
 struct ManualEntryView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(BadgeStore.self) private var badges
     @Query private var catches: [Catch]
     @AppStorage(WaterView.waterKey) private var defaultWater = ""
@@ -95,15 +96,16 @@ struct ManualEntryView: View {
     private func page(_ current: RuleOutcome?, clear: Bool) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             if species != nil {
-                MeasureStage(picture: picture, value: $length, minSize: current?.rule?.minSizeCm ?? 0, showsLength: false, minHeight: 170)
+                MeasureStage(picture: picture, value: $length, minSize: current?.rule?.minSizeCm ?? 0, height: typeSize.isAccessibilitySize ? 170 : 220)
             } else {
-                MeasureTape(top: 40)
+                HangingFish(picture: .drawing(.of(.other)), info: .unknown, top: 40, height: typeSize.isAccessibilitySize ? 120 : 180)
                 Text(T("manual.empty.title"))
                     .font(FangStyle.font(28, .semibold))
                     .foregroundStyle(FangStyle.ink)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, FangStyle.gutter)
-                    .padding(.vertical, 24)
+                    .padding(.top, HangMath.air)
+                    .padding(.bottom, 8)
             }
             LengthEntry(value: $length)
                 .padding(.horizontal, FangStyle.gutter)

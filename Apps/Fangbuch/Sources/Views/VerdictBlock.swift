@@ -1,32 +1,44 @@
 import SwiftUI
 import PhotoCore
 
-/// Was das Urteil auf einen Blick zeigt: Titel, Maß, Zeichen und Farbe. Reine Logik, getestet.
-/// Ein unbelegter Tabellenwert wird nie zur Auskunft „erlaubt“: Er nennt nur, wie die Länge zum Schonmaß der Tabelle steht, und
-/// darunter steht immer „Ohne Gewähr, bitte amtlich prüfen.“ Grün gibt es nicht.
+/// Was das Urteil auf einen Blick sagt: zuerst, wie die Länge zum Schonmaß steht, dann Maß, Schonzeit und wie sicher die Angabe ist.
+/// Reine Logik, getestet. Ein unbelegter Tabellenwert wird nie zur Auskunft „erlaubt“: Er nennt nur, wie die Länge zum Schonmaß der
+/// Tabelle steht, und darunter steht immer, dass er nicht amtlich bestätigt ist. Grün gibt es nicht.
 struct VerdictText: Equatable {
     enum Tone: Equatable { case ink, warn, bad }
-    enum Sign: Equatable { case above, close, below, season }
 
     let title: String
     let detail: String
+    /// „Schonzeit 1. Oktober bis 15. März“; `nil`, wenn das Urteil selbst schon davon spricht oder nichts bekannt ist.
+    let season: String?
     let tone: Tone
-    /// `nil` = es gibt nichts zu zeichnen (kein Maß in der Tabelle).
-    let sign: Sign?
     /// Zusätze, die nie wegfallen dürfen: Verwechslungsart, Gewässer.
     let notes: [String]
     /// Tag des amtlichen Vergleichs, nur bei belegten Arten.
     let checked: String?
+    /// Der letzte Satz: verglichen am, noch nicht bestätigt oder ohne Gewähr. Er steht immer da.
+    let source: String
 
     init(outcome: RuleOutcome, species: FishSpecies, region: FishingRegion, length: LengthInfo, date: Date) {
         let rule = outcome.rule
         let judged = outcome.lookalike ?? species
-        checked = outcome.unproven || rule == nil ? nil : RulesTables.table(for: region)?.proof(for: judged)?.checked
+        let isClub = outcome.areaNote == "club.applied"
+        let proof = outcome.unproven || rule == nil ? nil : RulesTables.table(for: region)?.proof(for: judged)?.checked
+        checked = proof
+        if let proof {
+            source = T("verdict.checked", proof)
+        } else {
+            source = rule == nil || isClub ? T("verdict.noGuarantee") : T("verdict.unproven")
+        }
         var lines: [String] = []
         if let lookalike = outcome.lookalike { lines.append(T("verdict.lookalike", lookalike.title)) }
         if let note = outcome.areaNote { lines.append(T(note)) }
         notes = lines
-        let size = rule.flatMap(Self.sizeText).map { T("verdict.size.d", $0.glued, region.title) }
+        let speaksOfSeason = outcome.verdict == .closedSeason || outcome.verdict == .protected
+        season = speaksOfSeason || isClub ? nil : rule.map(Self.seasonText)
+        let size = rule.flatMap { rule in
+            Self.sizeText(rule).map { T(rule.maxSizeCm == nil ? "verdict.size.d" : "verdict.window.d", $0.glued, region.title) }
+        }
 
         switch outcome.verdict {
         case .legal, .notVerified:
@@ -34,43 +46,41 @@ struct VerdictText: Equatable {
                 title = Verdict.notVerified.title
                 detail = outcome.areaNote == nil ? (outcome.tableFound ? T("rules.speciesNotListed") : T("rules.notVerified", region.phrase)) : ""
                 tone = .ink
-                sign = nil
                 return
             }
             guard let size else {
                 title = T("verdict.noSize")
                 detail = region.title
                 tone = .ink
-                sign = nil
                 return
             }
             detail = size
-            if case .measured = length {
-                title = T("verdict.above")
-                tone = .ink
-                sign = .above
-            } else {
-                title = Verdict.measure.title
-                tone = .ink
-                sign = .close
-            }
+            tone = .ink
+            if case .measured = length { title = T("verdict.above") } else { title = Verdict.measure.title }
         case .borderline:
-            (title, detail, tone, sign) = (outcome.verdict.title, size ?? "", .warn, .close)
+            (title, detail, tone) = (outcome.verdict.title, size ?? "", .warn)
         case .measure:
-            (title, detail, tone, sign) = (outcome.verdict.title, size ?? "", .ink, .close)
+            (title, detail, tone) = (outcome.verdict.title, size ?? "", .ink)
         case .undersized:
-            (title, detail, tone, sign) = (outcome.verdict.title, outcome.areaNote == "club.applied" ? "" : size ?? "", .bad, .below)
+            (title, detail, tone) = (outcome.verdict.title, isClub ? "" : size ?? "", .bad)
         case .oversized:
-            (title, detail, tone, sign) = (outcome.verdict.title, size ?? "", .bad, .above)
+            (title, detail, tone) = (outcome.verdict.title, size ?? "", .bad)
         case .closedSeason:
-            let end = rule.flatMap { Self.seasonEnd($0, date: date) }
-            let known = outcome.areaNote == "club.applied" ? nil : end
-            (title, detail, tone, sign) = (outcome.verdict.title, known.map { T("verdict.season.d", $0.glued, region.title) } ?? "", .bad, .season)
+            let end = isClub ? nil : rule.flatMap { Self.seasonEnd($0, date: date) }
+            (title, detail, tone) = (outcome.verdict.title, end.map { T("verdict.season.d", $0.glued, region.title) } ?? "", .bad)
         case .protected:
-            (title, detail, tone, sign) = (outcome.verdict.title, T("verdict.protected.short", region.title), .bad, .season)
+            (title, detail, tone) = (outcome.verdict.title, region.title, .bad)
         case .confirmSpecies, .checkArea:
-            (title, detail, tone, sign) = (outcome.verdict.title, outcome.verdict.detail, .warn, nil)
+            (title, detail, tone) = (outcome.verdict.title, outcome.verdict.detail, .warn)
         }
+    }
+
+    /// Schonzeit einer Art in Worten. Gilt sie nur in bestimmten Gewässern, steht das da; ohne Eintrag heißt es „in der Tabelle“, denn
+    /// Vereine und Gewässer können eine eigene haben.
+    static func seasonText(_ rule: FishRule) -> String {
+        let general = rule.seasons.filter { $0.area == nil }
+        if !general.isEmpty { return T("verdict.season.range", general.map(\.text).joined(separator: ", ")) }
+        return T(rule.seasons.isEmpty ? "verdict.season.none" : "verdict.season.area")
     }
 
     /// Nach der Tabelle spricht nichts gegen das Mitnehmen: kein Maß oder selbst gemessen darüber, keine Schonzeit. Nur dann steht
@@ -105,42 +115,7 @@ struct VerdictText: Equatable {
     }
 }
 
-/// Zeichen zum Urteil, 40×40: ein kleines Lineal mit roter Kerbe, der Balken endet davor, daran oder dahinter. Schonzeit = Kalenderblatt.
-struct VerdictSign: View {
-    let sign: VerdictText.Sign
-    let color: Color
-
-    var body: some View {
-        Canvas { context, _ in
-            if sign == .season {
-                var sheet = Path(roundedRect: CGRect(x: 5, y: 7, width: 30, height: 27), cornerRadius: 7)
-                sheet.addLines([CGPoint(x: 5, y: 15), CGPoint(x: 35, y: 15)])
-                sheet.addLines([CGPoint(x: 13, y: 4), CGPoint(x: 13, y: 9)])
-                sheet.addLines([CGPoint(x: 27, y: 4), CGPoint(x: 27, y: 9)])
-                context.stroke(sheet, with: .color(color), style: StrokeStyle(lineWidth: 2, lineCap: .round))
-                context.stroke(line(12, 24.5, 28, 24.5), with: .color(color), style: StrokeStyle(lineWidth: 4, lineCap: .round))
-                return
-            }
-            var scale = line(4, 11, 36, 11)
-            for x in [4.0, 12, 28, 36] { scale.addPath(line(x, 11, x, 16)) }
-            context.stroke(scale, with: .color(FangStyle.tick), style: StrokeStyle(lineWidth: 1.6, lineCap: .round))
-            let end: Double = sign == .above ? 33 : (sign == .below ? 16 : 24)
-            context.stroke(line(6, 27, end, 27), with: .color(color), style: StrokeStyle(lineWidth: 6, lineCap: .round))
-            context.stroke(line(22, 8, 22, 34), with: .color(FangStyle.bad), style: StrokeStyle(lineWidth: 2, lineCap: .round))
-        }
-        .frame(width: 40, height: 40)
-        .accessibilityHidden(true)
-    }
-
-    private func line(_ x1: Double, _ y1: Double, _ x2: Double, _ y2: Double) -> Path {
-        var path = Path()
-        path.move(to: CGPoint(x: x1, y: y1))
-        path.addLine(to: CGPoint(x: x2, y: y2))
-        return path
-    }
-}
-
-/// Das Urteil ohne Kasten: Zeichen, Titel, Maß laut Tabelle und der Hinweis. Antippen öffnet die ganze Regel mit der amtlichen Stelle.
+/// Das Urteil ohne Kasten: Titel, Maß, Schonzeit und wie sicher das ist. Antippen öffnet die ganze Regel mit der amtlichen Stelle.
 struct VerdictBlock: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let text: VerdictText
@@ -148,16 +123,15 @@ struct VerdictBlock: View {
 
     var body: some View {
         Button(action: onOpen) {
-            HStack(alignment: .top, spacing: 14) {
-                if let sign = text.sign, !typeSize.isAccessibilitySize {
-                    VerdictSign(sign: sign, color: text.color)
-                }
-                VStack(alignment: .leading, spacing: 2) {
-                    title
-                    details
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(text.title)
+                    .font(FangStyle.font(24, .semibold))
+                    .foregroundStyle(text.color)
+                    .wholeWords(text.title, lines: 3)
+                    .fixedSize(horizontal: false, vertical: true)
+                details
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             .multilineTextAlignment(.leading)
             .contentShape(Rectangle())
         }
@@ -167,38 +141,35 @@ struct VerdictBlock: View {
         .accessibilityHint(T("verdict.rule"))
     }
 
-    private var title: some View {
-        Text(text.title)
-            .font(FangStyle.font(22, .semibold))
-            .foregroundStyle(text.color)
-            .wholeWords(text.title, lines: 3)
+    @ViewBuilder private var details: some View {
+        let first = text.detail.isEmpty ? text.season : text.detail
+        if typeSize.isAccessibilitySize || first == nil {
+            if let first { line(first, 17) }
+        } else if let first {
+            // Der Weg zur ganzen Regel steht rechts neben dem Maß.
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                line(first, 17)
+                Spacer(minLength: 0)
+                link.fixedSize()
+            }
+        }
+        if !text.detail.isEmpty, let season = text.season { line(season, 15) }
+        ForEach(text.notes, id: \.self) { note in line(note, 15) }
+        line(text.source, 13, FangStyle.sub).padding(.top, 2)
+        if typeSize.isAccessibilitySize || first == nil { link.padding(.top, 2) }
+    }
+
+    private func line(_ words: String, _ size: CGFloat, _ color: Color = FangStyle.ink) -> some View {
+        Text(words)
+            .font(FangStyle.font(size))
+            .foregroundStyle(color)
             .fixedSize(horizontal: false, vertical: true)
     }
 
-    @ViewBuilder private var details: some View {
-        if !text.detail.isEmpty {
-            Text(text.detail)
-                .font(FangStyle.font(17))
-                .foregroundStyle(FangStyle.ink)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        ForEach(text.notes, id: \.self) { note in
-            Text(note)
-                .font(FangStyle.font(15))
-                .foregroundStyle(FangStyle.ink)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        Text(text.checked.map { T("verdict.checked", $0) } ?? T("verdict.noGuarantee"))
-            .font(FangStyle.font(13))
-            .foregroundStyle(FangStyle.sub)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.top, 2)
-        // In der Farbe der Verweise und auf eigener Zeile: Hier geht es zur ganzen Regel mit der amtlichen Stelle.
+    private var link: some View {
         Text(T("verdict.rule"))
             .font(FangStyle.font(15, .semibold))
             .foregroundStyle(FangStyle.chartreuse)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.top, 2)
     }
 }
 

@@ -350,6 +350,17 @@ final class Catch {
         return .estimated(low: analysis.lengthLowCm, mid: lengthCm, high: analysis.lengthHighCm)
     }
 
+    /// Länge für die Anzeige, überall dieselbe. Eine Spanne nur, wenn die gespeicherte Länge auch darin liegt.
+    var shownLength: LengthInfo {
+        guard lengthCm > 0 else { return .unknown }
+        if measured { return .measured(lengthCm) }
+        if let span = lengthInfo.span, span.contains(lengthCm) { return lengthInfo }
+        return .estimated(low: lengthCm, mid: lengthCm, high: lengthCm)
+    }
+
+    /// Zahl und Herkunft der Länge in Worten.
+    var lengthLabel: LengthLabel { LengthLabel(shownLength) }
+
     var outcome: RuleOutcome {
         RuleCheck.evaluate(species: fishSpecies, confidence: confidence,
                            alternatives: alternativesRaw.split(separator: ",").compactMap { FishSpecies(rawValue: String($0)) },
@@ -404,8 +415,51 @@ final class Catch {
     /// Länge für Liste, Teilen, Export: geschätzt immer mit „ca.“.
     var displayLength: String {
         guard lengthCm > 0 else { return T("length.unknown") }
-        return measured ? CatchInsights.cm(lengthCm) : T("length.approx", CatchInsights.cm(lengthCm))
+        if measured { return CatchInsights.cm(lengthCm) }
+        return T("length.approx", shownLength.span == nil ? CatchInsights.cm(lengthCm) : lengthLabel.text)
     }
+}
+
+/// Länge und Herkunft in Worten, an einer Stelle für alle Seiten: Selbst gemessen ist eine Zahl und zählt als Rekord, aus dem Foto
+/// geschätzt ist eine Spanne und zählt nie (reine Logik, getestet).
+struct LengthLabel: Equatable {
+    enum Origin: Equatable { case none, measured, estimated }
+
+    let origin: Origin
+    /// „52“, geschätzt „49–55“, ohne echte Spanne „≈ 52“; ohne Länge leer.
+    let number: String
+
+    init(_ info: LengthInfo) {
+        switch info {
+        case .measured(let value) where value > 0:
+            origin = .measured
+            number = CatchTable.cmText(lengthCm: value, measured: true)
+        case .estimated(_, let mid, _) where mid > 0:
+            origin = .estimated
+            number = info.span.map {
+                T("result.range.short", CatchTable.cmText(lengthCm: $0.lowerBound, measured: true),
+                  CatchTable.cmText(lengthCm: $0.upperBound, measured: true))
+            } ?? CatchTable.cmText(lengthCm: mid, measured: false)
+        default:
+            origin = .none
+            number = ""
+        }
+    }
+
+    /// „52 cm“, „49–55 cm“ oder „ohne Maß“.
+    var text: String { origin == .none ? T("length.none") : T("unit.cm", number).glued }
+
+    /// „Selbst gemessen“, „Aus dem Foto geschätzt“ oder „ohne Maß“.
+    var word: String {
+        switch origin {
+        case .measured: return T("result.length.measured")
+        case .estimated: return T("measure.fromPhoto")
+        case .none: return T("length.none")
+        }
+    }
+
+    /// Nur Gemessenes kann ein Rekord sein (dazu muss die Art bestätigt sein, `Catch.countsAsRecord`).
+    var canBeRecord: Bool { origin == .measured }
 }
 
 // MARK: - Auswertungen (reine Rechenlogik, getestet)
@@ -421,6 +475,8 @@ struct SpeciesRecord: Identifiable, Equatable {
     let averageCm: Double
     /// Längster geschätzter Fang (nur „etwa“, kein Rekord), 0 = keiner.
     var estimatedCm: Double = 0
+    /// Dessen Länge mit Herkunft.
+    var estimate: LengthInfo = .unknown
     /// Freigestelltes Bild des gezeigten Fangs (Rekord, sonst längste Schätzung).
     var cutout: Data? = nil
     /// Gewässer und Art des gezeigten Fangs.
@@ -471,7 +527,8 @@ enum CatchInsights {
             let shown = best ?? guess ?? group[0]
             return SpeciesRecord(key: key, name: groupName(group[0]), count: group.count, longestCm: best?.lengthCm ?? 0,
                                  longestDate: best?.date ?? group[0].date, longestMeasured: best != nil, averageCm: average,
-                                 estimatedCm: guess?.lengthCm ?? 0, cutout: shown.cutout, water: shown.water,
+                                 estimatedCm: guess?.lengthCm ?? 0, estimate: guess?.shownLength ?? .unknown,
+                                 cutout: shown.cutout, water: shown.water,
                                  species: shown.fishSpecies)
         }
         .sorted { $0.count == $1.count ? $0.longestCm > $1.longestCm : $0.count > $1.count }

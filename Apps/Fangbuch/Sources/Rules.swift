@@ -369,6 +369,12 @@ enum LengthInfo: Equatable {
         case .unknown: return nil
         }
     }
+
+    /// Geschätzte Spanne von bis; gemessen, unbekannt oder ohne echte Spanne `nil`.
+    var span: ClosedRange<Double>? {
+        if case .estimated(let low, _, let high) = self, low < high { return low...high }
+        return nil
+    }
 }
 
 enum Verdict: String, CaseIterable {

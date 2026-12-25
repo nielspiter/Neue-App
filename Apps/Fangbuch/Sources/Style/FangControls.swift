@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// Runder Knopf oben links (Schließen, Zurück): 32 pt groß, 44 pt Tippfläche. Auf einem Foto immer hell.
+/// Runder Knopf oben (Schließen, Zurück), 44 pt groß. Auf einem Foto immer hell.
 struct FangCircleButton: View {
     let symbol: String
     let label: String
@@ -12,12 +12,11 @@ struct FangCircleButton: View {
     var body: some View {
         Button(action: action) {
             Image(systemName: symbol)
-                .font(.system(size: 14, weight: .semibold))
+                .font(.system(size: 16, weight: .semibold))
                 .foregroundStyle(onPhoto ? Color(red: 0.043, green: 0.043, blue: 0.047) : FangStyle.ink)
-                .frame(width: 32, height: 32)
-                .background(Circle().fill(onPhoto ? Color.white.opacity(0.92) : FangStyle.shade))
                 .frame(width: 44, height: 44)
-                .contentShape(Rectangle())
+                .background(Circle().fill(onPhoto ? Color.white.opacity(0.92) : FangStyle.shade))
+                .contentShape(Circle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
@@ -41,7 +40,7 @@ struct FangHeader<Trailing: View>: View {
     }
 
     var body: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: 12) {
             FangCircleButton(symbol: symbol, label: label, action: action)
             Text(title)
                 .font(FangStyle.font(17, .semibold))
@@ -50,10 +49,11 @@ struct FangHeader<Trailing: View>: View {
                 .minimumScaleFactor(0.5)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityAddTraits(.isHeader)
-            trailing.padding(.trailing, 6)
+            trailing
         }
         .frame(minHeight: 44)
-        .padding(.horizontal, 14)
+        .padding(.vertical, 4)
+        .padding(.horizontal, FangStyle.gutter)
         .background(FangStyle.paper)
     }
 }
@@ -178,22 +178,18 @@ struct FangChevron: View {
     }
 }
 
-/// Rechts in einer Zeile, die etwas ändert: das Wort nennt die Aktion, der Pfeil zeigt, dass sie sich öffnet. Bei sehr großer Schrift
-/// entfällt der Pfeil, dann trägt das Wort die Farbe der Verweise.
+/// Rechts in einer Zeile, die etwas ändert: das Wort nennt die Aktion, wie jeder Verweis in Petrol.
 struct FangChange: View {
     let word: String
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let large = typeSize.isAccessibilitySize
-        HStack(spacing: 6) {
-            Text(word)
-                .font(FangStyle.font(15, large ? .semibold : .regular))
-                .foregroundStyle(large ? FangStyle.chartreuse : FangStyle.sub)
-                .lineLimit(large ? nil : 1)
-                .fixedSize(horizontal: !large, vertical: true)
-            FangChevron()
-        }
+        Text(word)
+            .font(FangStyle.font(15, .semibold))
+            .foregroundStyle(FangStyle.chartreuse)
+            .lineLimit(large ? nil : 1)
+            .fixedSize(horizontal: !large, vertical: true)
     }
 }
 
@@ -230,7 +226,7 @@ struct FateSwitch: View {
             field(T("result.log.kept"), on: !released, large: large) { released = false }
         }
         .padding(3)
-        .background(FangStyle.shade, in: RoundedRectangle(cornerRadius: large ? 20 : 14, style: .continuous))
+        .background(FangStyle.shade, in: RoundedRectangle(cornerRadius: large ? 24 : 25, style: .continuous))
         .accessibilityElement(children: .contain)
         .accessibilityLabel(T("result.log.fate"))
     }
@@ -249,7 +245,7 @@ struct FateSwitch: View {
                 .frame(maxWidth: .infinity, minHeight: large ? 62 : 44)
                 .background {
                     if on {
-                        RoundedRectangle(cornerRadius: large ? 17 : 11, style: .continuous)
+                        RoundedRectangle(cornerRadius: large ? 21 : 22, style: .continuous)
                             .fill(FangStyle.dynamic(light: 0xFFFFFF, dark: 0x2A2D33))
                             .shadow(color: .black.opacity(0.1), radius: 2, y: 1)
                     }
@@ -382,18 +378,19 @@ struct FangActionPage<Content: View, Actions: View, More: View>: View {
     }
 }
 
-/// Leere Seite: das Lineal liegt bereit, darunter der Umriss für den ersten Fisch, ein Satz und höchstens ein leiser Weg.
+/// Leere Seite: das Lineal hängt bereit, daran der Umriss für den ersten Fisch, ein Satz und höchstens ein leiser Weg.
 struct EmptyTape: View {
     var species: FishSpecies = .perch
     let title: String
     let message: String
     var actionTitle: String? = nil
     var action: () -> Void = {}
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            MeasureTape(top: 40)
-            FishOnTape(picture: .outline(.of(species)), length: 34, top: 40).padding(.top, 12)
+            HangingFish(picture: .outline(.of(species)), info: .measured(34), top: 40, height: typeSize.isAccessibilitySize ? 150 : 260)
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 8) {
                 Text(title)
                     .font(FangStyle.font(28, .semibold))
@@ -410,7 +407,7 @@ struct EmptyTape: View {
                 }
             }
             .padding(.horizontal, FangStyle.gutter)
-            .padding(.top, 26)
+            .padding(.top, HangMath.air)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

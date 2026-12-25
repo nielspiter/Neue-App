@@ -2,8 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Rekorde: oben das Lineal von 0 bis 100 cm, darunter liegt je Art der längste eigene Fang im selben Maßstab.
-/// Geschätzte Längen sind Umrisse mit „≈“, sie zählen nicht als Rekord. Danach Köder, Monate und Mond, zuletzt die Ziele als Zeilen.
+/// Rekorde: Je Art hängt der längste eigene Fang am Lineal, alle im selben Maßstab, höchstens drei je Anschlag.
+/// Geschätzte Längen sind Umrisse mit ihrer Spanne, sie zählen nicht als Rekord. Danach Köder, Monate und Mond, zuletzt die Ziele als Zeilen.
 struct RecordsView: View {
     @Environment(BadgeStore.self) private var badges
     @Query(sort: \Catch.date, order: .reverse) private var catches: [Catch]
@@ -19,8 +19,7 @@ struct RecordsView: View {
     var body: some View {
         ScrollViewReader { proxy in
             ScrollView {
-                // Das Lineal bleibt beim Rollen oben stehen, damit jeder Fisch abzulesen ist.
-                LazyVStack(alignment: .leading, spacing: 0, pinnedViews: .sectionHeaders) {
+                LazyVStack(alignment: .leading, spacing: 0) {
                     Text(catches.isEmpty ? "" : T("records.only"))
                         .font(FangStyle.font(15))
                         .foregroundStyle(FangStyle.sub)
@@ -32,7 +31,7 @@ struct RecordsView: View {
                         EmptyTape(title: T("records.empty.title"), message: T("records.empty.body"),
                                    actionTitle: T("scan.button"), action: onScan)
                     } else {
-                        RecordPanorama(records: records.filter { max($0.longestCm, $0.estimatedCm) > 0 })
+                        RecordShelves(records: records.filter { max($0.longestCm, $0.estimatedCm) > 0 })
                     }
                     VStack(alignment: .leading, spacing: 32) {
                         if !catches.isEmpty {
@@ -122,87 +121,47 @@ struct RecordsView: View {
     }
 }
 
-/// Alle Rekorde an einem Lineal: je Art der längste Fang in seiner wahren Länge, Zahl und Name daneben.
-struct RecordPanorama: View {
+/// Alle Rekorde im selben Maßstab: je Art der längste Fang in seiner wahren Länge, darunter Zahl, Name und Tag.
+struct RecordShelves: View {
     let records: [SpeciesRecord]
-    @Environment(\.dynamicTypeSize) private var typeSize
-    @State private var width: CGFloat = 353
 
     private var sorted: [SpeciesRecord] {
-        records.sorted { Self.shown($0).cm > Self.shown($1).cm }
+        records.sorted { (Self.shown($0).best ?? 0) > (Self.shown($1).best ?? 0) }
     }
 
-    /// Gezeigt wird der gemessene Rekord; ohne ihn die längste Schätzung als Umriss (reine Logik, getestet).
-    nonisolated static func shown(_ record: SpeciesRecord) -> (cm: Double, measured: Bool) {
-        record.longestMeasured ? (record.longestCm, true) : (record.estimatedCm, false)
+    /// Gezeigt wird der gemessene Rekord; ohne ihn der längste andere Fang mit seiner Herkunft (reine Logik, getestet).
+    nonisolated static func shown(_ record: SpeciesRecord) -> LengthInfo {
+        record.longestMeasured ? .measured(record.longestCm) : record.estimate
     }
 
     var body: some View {
-        let top = TapeMath.shared(longest: records.map { Self.shown($0).cm }.max() ?? 0)
-        Section {
-            VStack(alignment: .leading, spacing: 15) {
-                ForEach(sorted) { row($0, top: top) }
-                if records.contains(where: { !$0.longestMeasured }) {
-                    Text(T("records.outline"))
-                        .font(FangStyle.font(15))
-                        .foregroundStyle(FangStyle.sub)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+        VStack(alignment: .leading, spacing: 20) {
+            HangingShelves(items: sorted.map(item))
+            if records.contains(where: { !$0.longestMeasured }) {
+                Text(T("records.outline"))
+                    .font(FangStyle.font(15))
+                    .foregroundStyle(FangStyle.sub)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, FangStyle.gutter)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background {
-                GeometryReader { geo in
-                    Color.clear
-                        .onAppear { width = geo.size.width }
-                        .onChange(of: geo.size.width) { _, new in width = new }
-                }
-            }
-            .padding(.horizontal, FangStyle.gutter)
-            .padding(.top, 14)
-        } header: {
-            MeasureTape(top: top).background(FangStyle.paper)
         }
     }
 
-    private func row(_ record: SpeciesRecord, top: Double) -> some View {
-        let value = Self.shown(record)
-        // Der eigene freigestellte Fisch, wo es ihn gibt; geschätzte Längen bleiben Umriss.
-        let picture: FishPicture = value.measured ? .of(cutout: record.cutout, species: record.species) : .outline(.of(record.species))
-        let fish = FishView(picture: picture, width: width * CGFloat(TapeMath.position(value.cm, max: top)))
-        let words = VStack(alignment: .leading, spacing: 0) {
-            Text(CatchTable.lengthText(lengthCm: value.cm, measured: value.measured))
-                .font(FangStyle.font(20))
-                .monospacedDigit()
-                .foregroundStyle(FangStyle.ink)
-            Text(record.name).font(FangStyle.font(15)).foregroundStyle(FangStyle.sub)
-        }
-        let beside = HStack(alignment: .center, spacing: 14) {
-            fish
-            words.lineLimit(1).fixedSize()
-        }
-        let below = VStack(alignment: .leading, spacing: 6) {
-            fish
-            words
-        }
-        return Group {
-            if typeSize.isAccessibilitySize {
-                below
-            } else {
-                // Passt der Name nicht mehr neben den Fisch, steht er darunter.
-                ViewThatFits(in: .horizontal) {
-                    beside
-                    below
-                }
-            }
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(accessibilityText(record))
+    private func item(_ record: SpeciesRecord) -> ShelfItem {
+        let info = Self.shown(record)
+        // Der eigene freigestellte Fisch, wo es ihn gibt; was nicht zählt, bleibt Umriss.
+        let picture: FishPicture = record.longestMeasured ? .of(cutout: record.cutout, species: record.species) : .outline(.of(record.species))
+        return ShelfItem(id: record.key, picture: picture, info: info, name: record.name,
+                         detail: record.longestMeasured ? CatchTable.dayText(record.longestDate) : T("records.none"),
+                         spoken: accessibilityText(record))
     }
 
     private func accessibilityText(_ record: SpeciesRecord) -> String {
         var parts = [record.name, T("records.bait.count", record.count)]
         if record.longestMeasured { parts.append(CatchInsights.cm(record.longestCm) + ", " + T("records.measured")) }
-        if record.estimatedCm > 0 { parts.append(T("length.approx", CatchInsights.cm(record.estimatedCm)) + ", " + T("records.estimated")) }
+        if record.estimatedCm > 0 {
+            parts.append(LengthLabel(record.estimate).text + ", " + LengthLabel(record.estimate).word + ", " + T("records.none"))
+        }
         return parts.joined(separator: ", ")
     }
 }
