@@ -57,10 +57,7 @@ struct ReportView: View {
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if !isLarge {
-                questionsButton(inspection)
-                    .padding(.horizontal, Lupe.margin)
-                    .padding(.vertical, 10)
-                    .background(Lupe.bg)
+                questionsButton(inspection).lupeBottomBar()
             }
         }
         .toolbar {
@@ -107,6 +104,7 @@ struct ReportView: View {
             if isLarge {
                 amounts(sums).padding(.top, 14)
                 questionsButton(inspection).padding(.top, 18)
+                basis.padding(.top, 10)
             }
             issues(inspection, car)
             if inspection.counted.isEmpty {
@@ -130,9 +128,6 @@ struct ReportView: View {
                     }
             }
             stations(inspection).padding(.top, 14)
-            Text(T(inspection.hasSample ? "demo.note" : "report.basis")).lupe(.note).foregroundStyle(Lupe.mute)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 10)
             openStations(inspection)
             measurements(inspection, car)
             footer(inspection, car)
@@ -173,9 +168,16 @@ struct ReportView: View {
             } else if let asking = sums.askingText {
                 Text(T("reports.row.price") + " " + asking).font(.body.monospacedDigit()).foregroundStyle(Lupe.fg)
             }
+            // Woher die Beträge kommen, steht gleich bei ihnen; bei großer Schrift unter dem Knopf.
+            if !isLarge { basis }
         }
         // Volle Breite: Das Schild „Beispiel“ daneben rückte sonst über die Summe.
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var basis: some View {
+        Text(T("report.basis")).lupe(.note).foregroundStyle(Lupe.mute)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     /// „Angebot 12.900 €, danach 12.050–12.450 €“, der neue Preis halbfett.
@@ -327,11 +329,9 @@ struct ReportView: View {
                     store.deleteInspection(inspection.id)
                 }
             }
-            if !inspection.hasSample {
-                Text(T("report.noExpertise")).lupe(.note).foregroundStyle(Lupe.mute)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 10)
-            }
+            Text(T(inspection.hasSample ? "demo.note" : "report.noExpertise")).lupe(.note).foregroundStyle(Lupe.mute)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 10)
         }
         .padding(.top, Lupe.groupGap)
     }

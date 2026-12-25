@@ -1,4 +1,5 @@
 import XCTest
+import SwiftUI
 import UIKit
 import AVFoundation
 import PhotoCore
@@ -1362,5 +1363,34 @@ final class AutolupeTests: XCTestCase {
         XCTAssertEqual(Car(name: "VW Golf").shortName, "VW Golf")
         XCTAssertEqual(Car(name: "Golf").shortName, "Golf")
         XCTAssertEqual(Car().shortName, T("car.unnamed"))
+    }
+
+    // MARK: Autozeichnung
+
+    func testCarFormComesFromTheListedName() {
+        XCTAssertEqual(CarForm.detect("Škoda Octavia Combi 1.4 TSI"), .wagon)
+        XCTAssertEqual(CarForm.detect("Opel Astra Sports Tourer"), .wagon)
+        XCTAssertEqual(CarForm.detect("VW Tiguan"), .suv)
+        XCTAssertEqual(CarForm.detect("Peugeot 2008"), .suv)
+        XCTAssertEqual(CarForm.detect("VW Golf 2008"), .compact, "ein Baujahr ist kein Modell")
+        XCTAssertEqual(CarForm.detect(""), .compact)
+    }
+
+    func testCarDrawingsStayInsideTheirField() {
+        let field = CGRect(origin: .zero, size: CarDrawing.size)
+        for form in CarForm.allCases {
+            let car = form.drawing
+            for part in [car.body, car.mirrors, car.roof, car.glass, car.headlights, car.taillights, car.seams, car.handles, car.shine, car.antenna] {
+                XCTAssertFalse(part.isEmpty, form.rawValue)
+                XCTAssertTrue(field.contains(part.boundingRect), form.rawValue)
+            }
+            XCTAssertEqual(car.rails.isEmpty, form == .compact)
+        }
+    }
+
+    func testPaintMixing() {
+        XCTAssertEqual(CarColors.mix(0x102030, 0xFFFFFF, 0), 0x102030)
+        XCTAssertEqual(CarColors.mix(0x102030, 0xFFFFFF, 1), 0xFFFFFF)
+        XCTAssertEqual(CarColors.mix(0x000000, 0x646464, 0.5), 0x323232)
     }
 }

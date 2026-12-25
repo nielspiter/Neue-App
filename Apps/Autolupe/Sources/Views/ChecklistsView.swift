@@ -32,17 +32,17 @@ struct ChecklistsView: View {
         }
     }
 
-    /// Darunter das Auto, für das die Häkchen gelten, liegend und ohne Funde.
+    /// Titel und klein daneben das Auto, für das die Häkchen gelten. Die Liste beginnt gleich darunter.
     private var head: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(store.currentCar?.displayName ?? T("lists.general")).lupe(.body).foregroundStyle(Lupe.mute)
-            TitleText(text: T("tab.lists"))
-            if !typeSize.isAccessibilitySize {
-                CarPicture(paint: store.currentCar?.paint, height: 230, hasShadow: false)
-                    .rotationEffect(.degrees(90))
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 230 * CarPlace.aspect)
-                    .padding(.top, 14)
+        HStack(alignment: .center, spacing: 16) {
+            VStack(alignment: .leading, spacing: 4) {
+                TitleText(text: T("tab.lists"))
+                Text(store.currentCar?.displayName ?? T("lists.general")).lupe(.body).foregroundStyle(Lupe.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            if !typeSize.isAccessibilitySize, let car = store.currentCar {
+                CarPicture(paint: car.paint, form: car.form, height: 88)
             }
         }
     }
@@ -70,7 +70,7 @@ struct ChecklistsView: View {
     private func item(_ key: String, car: UUID?) -> some View {
         let on = store.isChecked(key, car: car)
         let isOpen = openKey == key
-        return HStack(alignment: .top, spacing: 4) {
+        return HStack(alignment: .top, spacing: 0) {
             Button {
                 store.toggle(key, car: car)
                 Haptics.tick()
@@ -84,7 +84,7 @@ struct ChecklistsView: View {
                     }
                 }
                 .frame(width: 26, height: 26)
-                .frame(width: 40, height: 48, alignment: .leading)
+                .frame(width: 44, height: 48, alignment: .leading)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)

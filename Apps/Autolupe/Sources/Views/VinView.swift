@@ -29,27 +29,15 @@ struct VinView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     TitleText(text: vin.isWellFormed ? sentence : T("vin.title"), size: 28)
-                    TextField("WVWZZZAUZGW123456", text: $text)
-                        .font(.title3.monospaced())
-                        .minimumScaleFactor(0.7)
-                        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-                        .foregroundStyle(Lupe.fg)
-                        .textInputAutocapitalization(.characters)
-                        .autocorrectionDisabled()
-                        .focused($focused)
-                        .onAppear {
-                            // Nur für Bildschirmfotos (`-shotOpen vin`): Nummer des Beispiel-Autos zeigen.
-                            if text.isEmpty, UserDefaults.standard.string(forKey: "shotOpen") == "vin" { text = car?.vin ?? "" }
-                        }
-                        .padding(.horizontal, 14)
-                        .frame(minHeight: 52)
-                        .background(Lupe.soft, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                        .onChange(of: text) { _, new in
-                            let cleaned = String(VIN.clean(new).prefix(17))
-                            if cleaned != new { text = cleaned }
-                        }
-                        .accessibilityLabel(T("form.vin"))
-                    if VinScannerView.isSupported {
+                    HStack(spacing: 4) {
+                        numberField
+                        if vin.isWellFormed, VinScannerView.isSupported { scanAgain }
+                    }
+                    .padding(.leading, 14)
+                    .padding(.trailing, 4)
+                    .frame(minHeight: 52)
+                    .background(Lupe.soft, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    if !vin.isWellFormed, VinScannerView.isSupported {
                         Button {
                             focused = false
                             showScanner = true
@@ -61,12 +49,11 @@ struct VinView: View {
                         }
                         .buttonStyle(LupeButtonStyle(kind: .frame, compact: true))
                     }
-                    if vin.isWellFormed || !vin.invalidPositions.isEmpty {
+                    if !vin.invalidPositions.isEmpty {
                         FinStrip(vin: vin, large: true, registrationYear: listed?.registrationYear)
                     }
                     status
                     if vin.isWellFormed {
-                        FinLegend(vin: vin, registrationYear: listed?.registrationYear)
                         comparison
                         hints
                         if typeSize.isAccessibilitySize { actions.padding(.top, 6) }
@@ -76,10 +63,11 @@ struct VinView: View {
                     }
                 }
                 .padding(Lupe.margin)
+                .padding(.bottom, 12)
             }
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 if vin.isWellFormed, !typeSize.isAccessibilitySize {
-                    actions.padding(.horizontal, Lupe.margin).padding(.top, 10).padding(.bottom, 4).background(Lupe.bg)
+                    actions.lupeBottomBar()
                 }
             }
             .lupeScreen()
@@ -95,6 +83,40 @@ struct VinView: View {
         .onAppear {
             if let car, !car.vin.isEmpty { text = car.vin } else { focused = true }
         }
+    }
+
+    private var numberField: some View {
+        TextField("WVWZZZAUZGW123456", text: $text)
+            .font(.title3.monospaced())
+            .minimumScaleFactor(0.7)
+            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+            .foregroundStyle(Lupe.fg)
+            .textInputAutocapitalization(.characters)
+            .autocorrectionDisabled()
+            .focused($focused)
+            .onAppear {
+                // Nur für Bildschirmfotos (`-shotOpen vin`): Nummer des Beispiel-Autos zeigen.
+                if text.isEmpty, UserDefaults.standard.string(forKey: "shotOpen") == "vin" { text = car?.vin ?? "" }
+            }
+            .onChange(of: text) { _, new in
+                let cleaned = String(VIN.clean(new).prefix(17))
+                if cleaned != new { text = cleaned }
+            }
+            .accessibilityLabel(T("form.vin"))
+    }
+
+    /// Ist die Nummer da, reicht zum neuen Scannen das Zeichen im Feld.
+    private var scanAgain: some View {
+        Button {
+            focused = false
+            showScanner = true
+        } label: {
+            Glyph(kind: .camera, size: 20).foregroundStyle(Lupe.fg)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(T("vin.scan"))
     }
 
     /// Auto, mit dessen Inserat verglichen wird: nur, wenn die Nummer zu ihm gehören kann (noch keine, dieselbe oder berichtigt).
@@ -168,14 +190,13 @@ struct VinView: View {
                 listing: listingModel, match: ListingMatch.model(vin.model, listing: listingModel)),
             Row(id: "year", field: T("vin.row.year"), decoded: modelYearText ?? "–",
                 listing: listed?.firstRegistration ?? "", match: ListingMatch.year(modelYear, registrationYear: regYear)),
-            Row(id: "plant", field: T("vin.row.plant"), decoded: vin.plantName ?? (vin.plantCode.map { String($0) } ?? "–"),
-                listing: "", match: .unknown),
         ]
     }
 
     /// Was im Inserat steht; ohne belegte Aussage ausdrücklich „nicht abgeglichen“.
     private func note(_ row: Row) -> String {
-        if row.listing.isEmpty { return T("vin.notInListing") }
+        // Steht gar nichts vom Inserat da, sagt das der eine Satz unter der Liste.
+        if row.listing.isEmpty { return listed?.listingMake.isEmpty ?? true ? "" : T("vin.notInListing") }
         return T(row.match == .unknown ? "vin.notCompared" : "vin.listing", row.listing)
     }
 
@@ -203,7 +224,7 @@ struct VinView: View {
                     }
                     .frame(width: 18)
                     LupeStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Text(row.field).lupe(.body).foregroundStyle(Lupe.mute).frame(minWidth: 70, alignment: .leading)
+                        Text(row.field).lupe(.body).foregroundStyle(Lupe.mute).frame(minWidth: 100, alignment: .leading)
                         Text(row.decoded).lupe(.rowTitle).foregroundStyle(Lupe.fg)
                         LupeSpacer()
                         Text(note(row))
@@ -230,32 +251,53 @@ struct VinView: View {
     // MARK: Hinweise und Knöpfe
 
     private var hints: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 4) {
-                (Text(T("vin.counter.title")).bold() + Text(" ") + Text(T("vin.counter.text")))
-                    .font(Lupe.font(.body)).foregroundStyle(Lupe.fg)
-                    .fixedSize(horizontal: false, vertical: true)
-                if showMore {
-                    Text(T("vin.counter.more")).lupe(.note).foregroundStyle(Lupe.fg)
-                        .fixedSize(horizontal: false, vertical: true)
-                } else {
-                    Button(T("common.more")) { showMore = true }
-                        .font(Lupe.font(.noteStrong)).foregroundStyle(Lupe.fg).underline()
-                        .frame(minHeight: 44)
-                }
+                Text(T("vin.counter.title")).lupe(.rowTitle).foregroundStyle(Lupe.fg)
+                    .accessibilityAddTraits(.isHeader)
+                Text(T("vin.counter.text")).lupe(.body).foregroundStyle(Lupe.mute)
             }
-            Button { openURL(RecallLink.url) } label: {
-                HStack(spacing: 8) {
-                    Glyph(kind: .link, size: 18)
-                    Text(T(RecallLink.titleKey)).lupe(.bodyStrong)
-                }
-                .foregroundStyle(Lupe.fg)
-                .frame(minHeight: 44)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, 8)
+            .padding(.bottom, 12)
+            LupeRule()
+            moreRow
+            if showMore { more }
+            LupeRule()
+            LinkRow(title: T(RecallLink.titleKey)) { openURL(RecallLink.url) }
+        }
+    }
+
+    private var moreRow: some View {
+        Button {
+            Haptics.tick()
+            showMore.toggle()
+        } label: {
+            HStack(spacing: 10) {
+                Text(T("vin.more.title")).font(.body).foregroundStyle(Lupe.fg)
+                    .multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+                Glyph(kind: .chevron, size: 12).foregroundStyle(Lupe.mute)
+                    .rotationEffect(.degrees(showMore ? -90 : 90))
             }
-            .buttonStyle(.plain)
-            Text(T("vin.noHistory")).lupe(.note).foregroundStyle(Lupe.mute)
+            .frame(minHeight: 52)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint(T(showMore ? "a11y.collapse" : "a11y.expand"))
+    }
+
+    /// Einen Tipp tiefer: was jede Stelle bedeutet, was bei Abweichung zu tun ist und was die App nicht weiß.
+    private var more: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            FinStrip(vin: vin, large: true, registrationYear: listed?.registrationYear)
+            FinLegend(vin: vin, registrationYear: listed?.registrationYear)
+            Text(T("vin.counter.more")).lupe(.body).foregroundStyle(Lupe.fg)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(T("vin.noHistory")).lupe(.body).foregroundStyle(Lupe.mute)
                 .fixedSize(horizontal: false, vertical: true)
         }
+        .padding(.bottom, 16)
     }
 
     private var actions: some View {

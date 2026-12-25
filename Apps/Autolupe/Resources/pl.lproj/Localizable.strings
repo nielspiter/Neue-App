@@ -8,7 +8,6 @@
 "common.close" = "Zamknij";
 "common.save" = "Zapisz";
 "common.ok" = "OK";
-"common.more" = "Więcej";
 "lang.system" = "Jak w iPhonie";
 "car.unnamed" = "Auto bez nazwy";
 "car.firstReg.short" = "1. rej. %@";
@@ -191,10 +190,10 @@
 "vin.row.make" = "Producent";
 "vin.row.model" = "Model";
 "vin.row.year" = "Rok modelowy";
-"vin.row.plant" = "Zakład";
 "vin.listing" = "Ogłoszenie: %@";
 "vin.notInListing" = "brak w ogłoszeniu";
-"vin.counter.title" = "Sprawdzenie:";
+"vin.counter.title" = "Sprawdzenie";
+"vin.more.title" = "Więcej o tym numerze";
 "vin.counter.text" = "Porównaj numer na szybie, słupku B i w dowodzie rejestracyjnym (pole E).";
 "vin.counter.more" = "Jeśli numery się różnią, kup dopiero, gdy stacja kontroli lub warsztat wyjaśni przyczynę.";
 "vin.recall.kba" = "Szukaj akcji serwisowych w KBA";

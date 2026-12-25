@@ -8,7 +8,6 @@
 "common.close" = "Close";
 "common.save" = "Save";
 "common.ok" = "OK";
-"common.more" = "More";
 "lang.system" = "Same as iPhone";
 "car.unnamed" = "Unnamed car";
 "car.firstReg.short" = "Reg. %@";
@@ -191,10 +190,10 @@
 "vin.row.make" = "Maker";
 "vin.row.model" = "Model";
 "vin.row.year" = "Model year";
-"vin.row.plant" = "Plant";
 "vin.listing" = "Ad: %@";
 "vin.notInListing" = "not in the ad";
-"vin.counter.title" = "Cross-check:";
+"vin.counter.title" = "Cross-check";
+"vin.more.title" = "More about this number";
 "vin.counter.text" = "Compare the number on the windscreen, B-pillar and registration document.";
 "vin.counter.more" = "If the numbers differ, don't buy until an inspection body or workshop has found out why.";
 "vin.recall.kba" = "Search recalls at the German KBA";

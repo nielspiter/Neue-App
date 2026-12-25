@@ -35,6 +35,9 @@ Start: 14.12.2026 (Inhaber: „die letzten 23 Apps … genauso abarbeiten“), K
 
 - **Zeichen der App:** das Auto von oben in der Lackfarbe des geprüften Wagens, daneben runde Fotos der Funde mit Linie zur Stelle und Betrag.
   Die Farbe kommt vom ersten Außenfoto oder aus dem Formular; ohne Angabe bleibt das Auto neutral silbern.
+  Seit 25.12. abends eine Vektorzeichnung (`Sources/Style/CarShape.swift`) statt des gerechneten 3D-Bildes, in drei Formen:
+  Kompaktwagen, Kombi, SUV. Die Form kommt aus dem Namen im Inserat (`CarForm.detect`), sonst Kompaktwagen.
+- **Zustimmung:** eigene Seite ohne Symbolkreise (`ConsentView`), Wortlaut aus dem Kern; dieser fragt weiter selbst, falls etwas offen bleibt.
 - **Aussehen:** Systemschrift (San Francisco), weißer Grund, Grün für Knöpfe, Rot nur für Funde. Alle Werte in `Sources/Style/Stil.swift`.
 - **Beträge:** eine Rechnung (`Sources/Model/Sums.swift`) für Garage, Bericht, Vergleich, Bezahlseite und PDF, mit Tests.
 - **Reifen:** Ein Foto ist keine Messung. Die App nennt nie Millimeter vom Foto, sondern „bitte nachmessen“ und wie das geht.

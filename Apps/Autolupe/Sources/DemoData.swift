@@ -117,7 +117,7 @@ enum DemoData {
                              created: now.addingTimeInterval(-86_400 * 2)),
                     samples: [.astraScratch]),
             Example(car: Car(name: "Škoda Octavia III 1.4 TSI", firstRegistration: "2016", mileageKm: 134_000, askingPrice: 11_400,
-                             place: "Dresden", paint: .silver, listingMake: "Škoda", listingModel: "Octavia",
+                             place: "Dresden", paint: .silver, listingMake: "Škoda", listingModel: "Octavia Combi",
                              created: now.addingTimeInterval(-86_400 * 4)),
                     samples: [.octaviaDent, .octaviaBumper])
         ]

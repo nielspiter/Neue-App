@@ -174,11 +174,11 @@ struct GarageView: View {
     @ViewBuilder
     private func picture(_ car: Car, _ inspection: Inspection?) -> some View {
         if let inspection {
-            FindingsCar(paint: car.paint, items: items(inspection)) { _ in openReport(inspection.id) }
+            FindingsCar(paint: car.paint, form: car.form, items: items(inspection)) { _ in openReport(inspection.id) }
                 .padding(.horizontal, -Lupe.margin)
                 .padding(.top, 10)
         } else {
-            CarPicture(paint: car.paint, height: 330)
+            CarPicture(paint: car.paint, form: car.form, height: 330)
                 .frame(maxWidth: .infinity)
                 .padding(.top, 14)
         }
@@ -260,7 +260,7 @@ struct GarageView: View {
         } else {
             mainButton(car, nil).padding(.top, 18)
         }
-        CarPicture(paint: car.paint, height: 300)
+        CarPicture(paint: car.paint, form: car.form, height: 300)
             .frame(maxWidth: .infinity)
             .padding(.top, 20)
         links(car, inspection)

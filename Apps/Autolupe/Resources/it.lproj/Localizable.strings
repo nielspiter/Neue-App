@@ -8,7 +8,6 @@
 "common.close" = "Chiudi";
 "common.save" = "Salva";
 "common.ok" = "OK";
-"common.more" = "Altro";
 "lang.system" = "Come l'iPhone";
 "car.unnamed" = "Auto senza nome";
 "car.firstReg.short" = "Immatr. %@";
@@ -191,10 +190,10 @@
 "vin.row.make" = "Costruttore";
 "vin.row.model" = "Modello";
 "vin.row.year" = "Anno modello";
-"vin.row.plant" = "Stabilimento";
 "vin.listing" = "Annuncio: %@";
 "vin.notInListing" = "non nell'annuncio";
-"vin.counter.title" = "Controprova:";
+"vin.counter.title" = "Controprova";
+"vin.more.title" = "Altro su questo numero";
 "vin.counter.text" = "Confronta il numero su parabrezza, montante B e libretto (campo E).";
 "vin.counter.more" = "Se i numeri non coincidono, compra solo dopo che un centro revisioni o un'officina ha chiarito il motivo.";
 "vin.recall.kba" = "Cerca richiami presso il KBA";

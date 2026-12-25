@@ -116,7 +116,7 @@ struct ReportsView: View {
             }
             HStack(spacing: 0) {
                 ForEach(cols) { col in
-                    ParkedCar(paint: col.car.paint, items: items(col), height: 226, lens: 46)
+                    ParkedCar(paint: col.car.paint, form: col.car.form, items: items(col), height: 226, lens: 46)
                         .contentShape(Rectangle())
                         .onTapGesture { open(col) }
                 }
@@ -210,7 +210,7 @@ struct ReportsView: View {
                 if col.inspection.hasSample { Text(T("demo.tag")).font(.body).foregroundStyle(Lupe.mute) }
                 stackedLine(T("reports.row.price"), col.sums.askingText ?? "–")
                 stackedLine(T("reports.row.after"), col.sums.afterText ?? "–")
-                ParkedCar(paint: col.car.paint, items: items(col), height: 226, lens: 60)
+                ParkedCar(paint: col.car.paint, form: col.car.form, items: items(col), height: 226, lens: 60)
             }
             .fixedSize(horizontal: false, vertical: true)
             .multilineTextAlignment(.leading)

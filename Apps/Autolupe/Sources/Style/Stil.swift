@@ -172,6 +172,22 @@ extension View {
     }
 }
 
+extension View {
+    /// Grund für Knöpfe, die unten stehen bleiben: Inhalt läuft darüber weich aus, statt mitten im Wort zu enden.
+    func lupeBottomBar() -> some View {
+        padding(.horizontal, Lupe.margin)
+            .padding(.vertical, 10)
+            .background(Lupe.bg)
+            .overlay(alignment: .top) {
+                LinearGradient(colors: [Lupe.bg.opacity(0), Lupe.bg], startPoint: .top, endPoint: .bottom)
+                    .frame(height: 28)
+                    .offset(y: -28)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
+    }
+}
+
 /// Feine Trennlinie.
 struct LupeRule: View {
     var body: some View {

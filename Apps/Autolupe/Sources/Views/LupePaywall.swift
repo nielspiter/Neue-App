@@ -384,6 +384,7 @@ private struct ExampleParking: View {
         let id: String
         let name: String
         let paint: CarPaint?
+        let form: CarForm
         let items: [LensItem]
         let sums: CarSums
     }
@@ -395,7 +396,7 @@ private struct ExampleParking: View {
         DemoData.examples(now: CoreClock.now).map { example in
             let inspection = example.inspection(started: CoreClock.now)
             let images = Dictionary(zip(inspection.findings.map(\.id), example.samples.map { SamplePhoto.named($0.photo) }), uniquingKeysWith: { a, _ in a })
-            return Bay(id: example.car.name, name: example.car.shortName, paint: example.car.paint,
+            return Bay(id: example.car.name, name: example.car.shortName, paint: example.car.paint, form: example.car.form,
                        items: LensItem.items(inspection) { images[$0.id] ?? nil }, sums: CarSums(inspection, example.car))
         }
     }
@@ -405,7 +406,7 @@ private struct ExampleParking: View {
             HStack(alignment: .top, spacing: 0) {
                 ForEach(bays) { bay in
                     VStack(spacing: 1) {
-                        ParkedCar(paint: bay.paint, items: bay.items, height: 164, lens: 40).padding(.bottom, 8)
+                        ParkedCar(paint: bay.paint, form: bay.form, items: bay.items, height: 164, lens: 40).padding(.bottom, 8)
                         Text(bay.name).font(.subheadline)
                         Text(bay.sums.rangeText).font(.callout.weight(.semibold).monospacedDigit())
                     }

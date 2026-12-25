@@ -13,25 +13,85 @@ enum CarPlace {
     }
 }
 
-/// Das Auto von oben in der Lackfarbe des geprüften Wagens. Ohne Farbe neutral silbern.
+/// Das Auto von oben als ruhige Zeichnung: feine Linien, Flächen im aufgehellten Lackton des geprüften Wagens.
+/// Ohne Farbe neutral. Die Striche werden mit dem Auto feiner, aber nie zu dünn oder klobig.
 struct CarPicture: View {
     let paint: CarPaint?
+    var form: CarForm = .compact
     let height: CGFloat
-    var hasShadow = true
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
-        ZStack {
-            Image(paint == nil && scheme == .dark ? "AutoDunkel" : "AutoOben").resizable()
-            if let paint {
-                Image("AutoLack").resizable().renderingMode(.template).foregroundStyle(paint.color).blendMode(.multiply)
-                Image("AutoGlanz").resizable()
-            }
+        let colors = CarColors(paint: paint, isDark: scheme == .dark)
+        let car = form.drawing
+        Canvas { context, size in
+            context.scaleBy(x: size.width / CarDrawing.size.width, y: size.height / CarDrawing.size.height)
+            let unit: CGFloat = CarDrawing.size.height / max(size.height, 1)
+            Self.draw(car, colors, outline: min(max(size.height * 0.005, 1), 2.2) * unit,
+                      fine: min(max(size.height * 0.0027, 0.6), 1.3) * unit, showsDetails: size.height >= 120, in: context)
         }
-        .compositingGroup()
         .frame(width: height * CarPlace.aspect, height: height)
-        .shadow(color: .black.opacity(hasShadow ? (scheme == .dark ? 0.5 : 0.18) : 0), radius: height * 0.03, y: height * 0.02)
         .accessibilityHidden(true)
+    }
+
+    private static func draw(_ car: CarDrawing, _ colors: CarColors, outline: CGFloat, fine: CGFloat, showsDetails: Bool,
+                             in context: GraphicsContext) {
+        let ink = GraphicsContext.Shading.color(colors.ink)
+        let outlineStyle = StrokeStyle(lineWidth: outline, lineCap: .round, lineJoin: .round)
+        let fineStyle = StrokeStyle(lineWidth: fine, lineCap: .round, lineJoin: .round)
+        func area(_ path: Path, _ fill: Color, _ style: StrokeStyle) {
+            context.fill(path, with: .color(fill))
+            context.stroke(path, with: ink, style: style)
+        }
+        area(car.mirrors, colors.body, outlineStyle)
+        area(car.body, colors.body, outlineStyle)
+        if showsDetails { context.stroke(car.seams, with: .color(colors.ink.opacity(0.5)), style: fineStyle) }
+        area(car.glass, colors.glass, fineStyle)
+        area(car.roof, colors.roof, fineStyle)
+        area(car.headlights, colors.lamp, fineStyle)
+        area(car.taillights, colors.taillight, fineStyle)
+        guard showsDetails else { return }
+        context.stroke(car.rails, with: .color(colors.ink.opacity(0.75)), style: outlineStyle)
+        context.stroke(car.shine, with: .color(.white.opacity(0.5)), style: fineStyle)
+        context.stroke(car.handles, with: .color(colors.ink.opacity(0.6)), style: outlineStyle)
+        context.fill(car.antenna, with: ink)
+    }
+}
+
+/// Farben der Zeichnung. Die Rückleuchten bleiben im Lackton: Rot gehört allein den Funden.
+struct CarColors {
+    let ink: Color
+    let body: Color
+    let roof: Color
+    let glass: Color
+    let lamp: Color
+    let taillight: Color
+
+    init(paint: CarPaint?, isDark: Bool) {
+        let inkHex: UInt32 = isDark ? 0xDFE7EA : 0x25323A
+        let bodyHex: UInt32
+        if let paint {
+            bodyHex = isDark ? Self.mix(paint.hex, 0x0C1214, 0.38) : Self.mix(paint.hex, 0xFFFFFF, 0.26)
+        } else {
+            bodyHex = isDark ? 0x2A363B : 0xE9EEF0
+        }
+        ink = LupeHex(inkHex).color
+        body = LupeHex(bodyHex).color
+        roof = LupeHex(Self.mix(bodyHex, 0xFFFFFF, isDark ? 0.10 : 0.24)).color
+        glass = LupeHex(isDark ? 0x0F171A : 0x5C6E79).color
+        lamp = LupeHex(isDark ? 0xC9D5DA : 0xFFFFFF).color
+        taillight = LupeHex(Self.mix(bodyHex, inkHex, 0.45)).color
+    }
+
+    /// Mischt zwei Farben; 0 = nur die erste, 1 = nur die zweite.
+    static func mix(_ first: UInt32, _ second: UInt32, _ share: Double) -> UInt32 {
+        var result: UInt32 = 0
+        for shift: UInt32 in [16, 8, 0] {
+            let a = Double((first >> shift) & 0xFF)
+            let b = Double((second >> shift) & 0xFF)
+            result |= UInt32((a + (b - a) * share).rounded()) << shift
+        }
+        return result
     }
 }
 
@@ -185,6 +245,7 @@ struct PriceTag: View {
 /// Das Auto mit seinen Funden: Fotos daneben, eine Linie zur Stelle, Preis am Foto. Antippen führt zum Fund.
 struct FindingsCar: View {
     let paint: CarPaint?
+    var form: CarForm = .compact
     let items: [LensItem]
     var height: CGFloat = 330
     let onTap: (UUID) -> Void
@@ -200,7 +261,7 @@ struct FindingsCar: View {
                 let slots = LensLayout.slots(items.map { (id: $0.id, map: $0.map) }, area: area, lens: Self.lens, below: Self.below,
                                              edge: Lupe.margin + 6)
                 ZStack(alignment: .topLeading) {
-                    CarPicture(paint: paint, height: height)
+                    CarPicture(paint: paint, form: form, height: height)
                         .position(x: area.width / 2, y: height / 2)
                     ForEach(slots, id: \.id) { slot in
                         if let item = items.first(where: { $0.id == slot.id }) {
@@ -281,6 +342,7 @@ struct Pointer: View {
 /// Ein Auto auf seinem Stellplatz im Vergleich: kleine Fotos direkt am Blech, ohne Linien.
 struct ParkedCar: View {
     let paint: CarPaint?
+    var form: CarForm = .compact
     let items: [LensItem]
     let height: CGFloat
     let lens: CGFloat
@@ -291,7 +353,7 @@ struct ParkedCar: View {
             let slots = LensLayout.slots(items.map { (id: $0.id, map: $0.map) }, area: area, lens: lens, below: 12, edge: 11,
                                          reach: height * CarPlace.halfBody + lens * 0.2)
             ZStack(alignment: .topLeading) {
-                CarPicture(paint: paint, height: height).position(x: area.width / 2, y: height / 2)
+                CarPicture(paint: paint, form: form, height: height).position(x: area.width / 2, y: height / 2)
                 ForEach(slots, id: \.id) { slot in
                     if let item = items.first(where: { $0.id == slot.id }) {
                         LensView(image: item.image, spot: item.spot, size: lens, isSmall: true, zoom: item.zoom).position(slot.center)
@@ -341,6 +403,7 @@ struct StationPin: View {
 struct CarMap: View {
     let inspection: Inspection?
     var paint: CarPaint?
+    var form: CarForm = .compact
     var height: CGFloat = 300
     var current: StationID?
     var onTap: ((StationID) -> Void)?
@@ -349,7 +412,7 @@ struct CarMap: View {
 
     var body: some View {
         ZStack(alignment: .topLeading) {
-            CarPicture(paint: paint, height: height).position(x: width / 2, y: height / 2)
+            CarPicture(paint: paint, form: form, height: height).position(x: width / 2, y: height / 2)
             ForEach(drawOrder) { station in
                 pin(station)
                     .position(CarPlace.point(station.mapPoint, center: CGPoint(x: width / 2, y: height / 2), height: height))

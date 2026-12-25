@@ -83,7 +83,7 @@ struct ProfileView: View {
         HStack(alignment: .top, spacing: 0) {
             ForEach(store.activeCars.prefix(3)) { car in
                 VStack(spacing: 4) {
-                    CarPicture(paint: car.paint, height: 150)
+                    CarPicture(paint: car.paint, form: car.form, height: 150)
                     Text(car.shortName).font(.subheadline).foregroundStyle(Lupe.fg)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)

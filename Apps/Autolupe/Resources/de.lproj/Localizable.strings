@@ -8,7 +8,6 @@
 "common.close" = "Schließen";
 "common.save" = "Speichern";
 "common.ok" = "OK";
-"common.more" = "Mehr";
 "lang.system" = "Wie das iPhone";
 "car.unnamed" = "Auto ohne Namen";
 "car.firstReg.short" = "EZ %@";
@@ -191,10 +190,10 @@
 "vin.row.make" = "Hersteller";
 "vin.row.model" = "Modell";
 "vin.row.year" = "Modelljahr";
-"vin.row.plant" = "Werk";
 "vin.listing" = "Inserat: %@";
 "vin.notInListing" = "steht nicht im Inserat";
-"vin.counter.title" = "Gegenprobe:";
+"vin.counter.title" = "Gegenprobe";
+"vin.more.title" = "Mehr zu dieser Nummer";
 "vin.counter.text" = "Nummer an Frontscheibe, B-Säule und im Fahrzeugschein (Feld E) vergleichen.";
 "vin.counter.more" = "Weichen die Nummern voneinander ab, kauf erst, wenn eine Prüfstelle oder Fachwerkstatt den Grund geklärt hat.";
 "vin.recall.kba" = "Rückrufe beim Kraftfahrt-Bundesamt suchen";

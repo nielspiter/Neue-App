@@ -45,7 +45,7 @@ struct WalkView: View {
             }
         }
         .fullScreenCover(item: $scanStation) { station in
-            scanFlow(station)
+            ConsentGate(asks: asksConsent(station), onDecline: { scanStation = nil }) { scanFlow(station) }
         }
         .alert(T("walk.cap.title"), isPresented: $showCapAlert) {
             Button(T("common.ok"), role: .cancel) {}
@@ -76,7 +76,7 @@ struct WalkView: View {
                         if showsAll {
                             overview(inspection)
                         } else {
-                            WalkScene(inspection: inspection, paint: car?.paint, station: current) { select($0) }
+                            WalkScene(inspection: inspection, paint: car?.paint, form: car?.form ?? .compact, station: current) { select($0) }
                                 .padding(.horizontal, -Lupe.margin)
                                 // Das Auto nimmt den Platz, den Titel und Hinweise übrig lassen.
                                 .containerRelativeFrame(.vertical) { length, _ in min(480, max(WalkScene.height, length - 180)) }
@@ -105,7 +105,7 @@ struct WalkView: View {
 
     /// Ganzes Auto mit allen zwölf Stationen zum Antippen.
     private func overview(_ inspection: Inspection) -> some View {
-        CarMap(inspection: inspection, paint: car?.paint, height: 340, current: current) { select($0) }
+        CarMap(inspection: inspection, paint: car?.paint, form: car?.form ?? .compact, height: 340, current: current) { select($0) }
             .frame(maxWidth: .infinity)
     }
 
@@ -264,6 +264,15 @@ struct WalkView: View {
         scanStation = station
     }
 
+    /// Eigene Seite statt der des Kerns, mit denselben Aussagen. Ohne Zugang zeigt der Kern zuerst die Bezahlseite;
+    /// der Kern fragt außerdem selbst nach, falls hier etwas offen bleibt.
+    private func asksConsent(_ station: StationID) -> Bool {
+        let defaults = UserDefaults.standard
+        // Bildschirmfotos überspringen die Zustimmung, außer sie selbst wird fotografiert.
+        if defaults.bool(forKey: "shotScan"), !defaults.bool(forKey: "shotConsent") { return false }
+        return core.gate.canScan || store.isFree(inspectionID, station: station)
+    }
+
     private func scanFlow(_ station: StationID) -> some View {
         let isFree = store.isFree(inspectionID, station: station)
         return ScanFlowView<StationAnalysis, StationResultView>(
@@ -294,6 +303,7 @@ struct WalkView: View {
 struct WalkScene: View {
     let inspection: Inspection
     let paint: CarPaint?
+    var form: CarForm = .compact
     let station: StationID
     let onTap: (StationID) -> Void
 
@@ -312,7 +322,7 @@ struct WalkScene: View {
             let center = CGPoint(x: isRight ? width * 0.206 : width * 0.794,
                                  y: focus.y - (station.mapPoint.y - 110) * Self.car / 220)
             ZStack(alignment: .topLeading) {
-                CarPicture(paint: paint, height: Self.car).position(center)
+                CarPicture(paint: paint, form: form, height: Self.car).position(center)
                     .mask(alignment: .topLeading) {
                         LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.12),
                                                .init(color: .black, location: 0.84), .init(color: .clear, location: 1)],

@@ -8,7 +8,6 @@
 "common.close" = "Fermer";
 "common.save" = "Enregistrer";
 "common.ok" = "OK";
-"common.more" = "Plus";
 "lang.system" = "Comme l'iPhone";
 "car.unnamed" = "Voiture sans nom";
 "car.firstReg.short" = "1re immat. %@";
@@ -191,10 +190,10 @@
 "vin.row.make" = "Marque";
 "vin.row.model" = "Modèle";
 "vin.row.year" = "Année modèle";
-"vin.row.plant" = "Usine";
 "vin.listing" = "Annonce : %@";
 "vin.notInListing" = "absent de l'annonce";
-"vin.counter.title" = "Contre-vérification :";
+"vin.counter.title" = "Contre-vérification";
+"vin.more.title" = "En savoir plus sur ce numéro";
 "vin.counter.text" = "Comparez le numéro sur le pare-brise, le montant B et la carte grise (champ E).";
 "vin.counter.more" = "Si les numéros diffèrent, n'achetez pas avant qu'un centre de contrôle ou un garage en ait trouvé la raison.";
 "vin.recall.kba" = "Rechercher les rappels auprès du KBA";

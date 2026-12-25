@@ -8,7 +8,6 @@
 "common.close" = "Sluiten";
 "common.save" = "Opslaan";
 "common.ok" = "OK";
-"common.more" = "Meer";
 "lang.system" = "Zoals de iPhone";
 "car.unnamed" = "Auto zonder naam";
 "car.firstReg.short" = "1e toel. %@";
@@ -191,10 +190,10 @@
 "vin.row.make" = "Merk";
 "vin.row.model" = "Model";
 "vin.row.year" = "Modeljaar";
-"vin.row.plant" = "Fabriek";
 "vin.listing" = "Advertentie: %@";
 "vin.notInListing" = "staat niet in de advertentie";
-"vin.counter.title" = "Tegencontrole:";
+"vin.counter.title" = "Tegencontrole";
+"vin.more.title" = "Meer over dit nummer";
 "vin.counter.text" = "Vergelijk het nummer op de voorruit, de B-stijl en het kentekenbewijs (veld E).";
 "vin.counter.more" = "Wijken de nummers van elkaar af, koop dan pas als een keurings\U00ADstation of garage de reden kent.";
 "vin.recall.kba" = "Terugroep\U00ADacties zoeken bij het KBA";

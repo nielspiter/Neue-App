@@ -8,7 +8,6 @@
 "common.close" = "Fechar";
 "common.save" = "Guardar";
 "common.ok" = "OK";
-"common.more" = "Mais";
 "lang.system" = "Como o iPhone";
 "car.unnamed" = "Carro sem nome";
 "car.firstReg.short" = "Matríc. %@";
@@ -191,10 +190,10 @@
 "vin.row.make" = "Fabricante";
 "vin.row.model" = "Modelo";
 "vin.row.year" = "Ano modelo";
-"vin.row.plant" = "Fábrica";
 "vin.listing" = "Anúncio: %@";
 "vin.notInListing" = "não consta do anúncio";
-"vin.counter.title" = "Contraprova:";
+"vin.counter.title" = "Contraprova";
+"vin.more.title" = "Mais sobre este número";
 "vin.counter.text" = "Compare o número no para-brisas, no pilar B e no documento do veículo.";
 "vin.counter.more" = "Se os números diferirem, só compre depois de um centro de inspeção ou uma oficina esclarecer o motivo.";
 "vin.recall.kba" = "Procurar recolhas no KBA";

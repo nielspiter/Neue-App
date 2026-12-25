@@ -80,7 +80,7 @@ private struct WelcomeScene: View {
             ZStack(alignment: .topLeading) {
                 CarPicture(paint: .blue, height: height).position(center)
                     .mask {
-                        LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.8), .init(color: .clear, location: 1)],
+                        LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.68), .init(color: .clear, location: 0.88)],
                                        startPoint: .top, endPoint: .bottom)
                     }
                 Pointer(from: focus, to: CarPlace.point(sample.station.mapPoint, center: center, height: height), radius: Self.lens * k / 2 + 6)
@@ -89,9 +89,15 @@ private struct WelcomeScene: View {
                         PriceTag(text: Fmt.euroRange(sample.item.discountLow, sample.item.discountHigh), isLarge: true).offset(y: 12)
                     }
                     .position(focus)
-                Text(T("demo.picture")).font(.footnote).foregroundStyle(Lupe.mute)
-                    .fixedSize()
-                    .position(x: min(focus.x + 66, proxy.size.width - 60), y: focus.y + Self.lens * k / 2 + 38)
+                // Wofür der Betrag steht, und dass es ein Beispiel ist.
+                VStack(alignment: .trailing, spacing: 1) {
+                    Text(T("demo.dent.w")).foregroundStyle(Lupe.fg)
+                    Text(T("demo.picture")).foregroundStyle(Lupe.mute)
+                }
+                .font(.footnote)
+                .multilineTextAlignment(.trailing)
+                .frame(width: proxy.size.width - Lupe.margin, alignment: .trailing)
+                .offset(y: focus.y + Self.lens * k / 2 + 36)
             }
             .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
         }
