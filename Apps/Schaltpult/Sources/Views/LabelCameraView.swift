@@ -154,7 +154,7 @@ struct LabelCameraView: View {
     /// Solange ein Bild aus der Mediathek lädt: Ladezeichen im abgedunkelten Rahmen, und der Knopf darunter bricht ab.
     @ViewBuilder private func loading(_ l: CameraLayout) -> some View {
         if pick.isLoading {
-            RoundedRectangle(cornerRadius: l.frame.height * 0.19, style: .continuous).fill(Palette.camera.opacity(0.7))
+            RoundedRectangle(cornerRadius: l.frame.height * 0.19, style: .continuous).fill(Palette.camera.opacity(0.85))
                 .frame(width: l.frame.width, height: l.frame.height).position(x: l.frame.midX, y: l.frame.midY).allowsHitTesting(false)
             textKey(T("common.cancel"), 16, .semibold, underlined: true, in: l.hint) { pick.cancel() }.accessibilitySortPriority(5)
         } else {

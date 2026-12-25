@@ -66,8 +66,7 @@ struct ListTV: View {
 
     @ViewBuilder private func answer(_ e: TVStore.Echo, _ ink: Color) -> some View {
         switch e {
-        case .volume(let v):
-            if v.muted { symbol("speaker.slash", ink) } else { TwoTone(level: v.share, height: Self.size.height) { word("\(v.level)", $0) } }
+        case .volume(let v): if v.muted { symbol("speaker.slash", ink) } else { word("\(v.level)", ink) }
         case .arrow(let key): symbol(Self.arrow(key), ink)
         case .text(let s): word(s, ink)
         case .off, .on: word(e.words, ink)
