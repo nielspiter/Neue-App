@@ -112,16 +112,19 @@ struct GoalQuestionView: View {
         .padding(.horizontal, Praxis.gutter)
     }
 
-    /// Karte mit zwei Obergrenzen: In jedem Zielbereich steht seine Zahl. Kein Strich dazwischen, das sähe aus wie ein Bereich.
+    private static let cardInset: CGFloat = 13
+
+    /// Karte mit zwei Obergrenzen: In jeder Zielzone steht ihre Zahl. Kein Strich dazwischen, das sähe aus wie ein Bereich.
     private func card(_ target: TargetRange) -> some View {
         let isOn = choice == .preset(target)
         return Button { pick(.preset(target)) } label: {
             VStack(alignment: .leading, spacing: 14) {
                 GoalLimit(value: target.systolicBelow, size: 40)
                 GoalLimit(value: target.diastolicBelow, size: 40)
-                RadioMark(isOn: isOn)
+                // Auf derselben Kante wie die Zahlen darüber und die Kreise der Zeilen darunter.
+                RadioMark(isOn: isOn).padding(.leading, GoalLimit.inset)
             }
-            .padding(.horizontal, 13)
+            .padding(.horizontal, Self.cardInset)
             .padding(.top, 21)
             .padding(.bottom, 14)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -156,7 +159,8 @@ struct GoalQuestionView: View {
                 .multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, 14)
+            .padding(.leading, isLarge ? 14 : Self.cardInset + GoalLimit.inset)
+            .padding(.trailing, 14)
             .padding(.vertical, 12)
             .frame(minHeight: 66)
             .modifier(ChoiceCard(isOn: isOn))

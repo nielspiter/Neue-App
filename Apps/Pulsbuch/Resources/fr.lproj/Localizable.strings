@@ -308,7 +308,11 @@
 "week.mean.other" = "Moyenne de la semaine sur %d mesures, mmHg";
 "week.days.morning" = "%1$d sur %2$d matins dans l’objectif";
 "week.days.evening" = "%1$d sur %2$d soirs dans l’objectif";
-"week.of" = "sur %d";
 "paywall.short" = "Premium montre les deux périodes côte à côte.";
 "week.days.morning.one" = "%1$d sur %2$d matin dans l’objectif";
 "week.days.evening.one" = "%1$d sur %2$d soir dans l’objectif";
+"guide.images" = "Images d’exemple, créées par IA.";
+"posture.arm" = "Bras à hauteur du cœur";
+"posture.back" = "Dos appuyé";
+"posture.cuff" = "Brassard deux doigts au-dessus du pli du coude";
+"posture.feet" = "Pieds à plat";

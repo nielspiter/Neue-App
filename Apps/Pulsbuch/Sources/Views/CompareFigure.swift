@@ -78,7 +78,7 @@ struct CompareFigure: View {
     private var bar: CGFloat { isLarge ? 32 : 22 }
 
     var body: some View {
-        let size: CGFloat = isLarge ? 96 : (isCompact ? 38 : 50)
+        let size: CGFloat = isLarge ? 96 : (isCompact ? 32 : 50)
         let plan = CompareLayout([comparison.previous, comparison.current], target: comparison.target, digit: InkMetrics("0", size: size).height,
                                  label: Praxis.size(15, relativeTo: .footnote, max: isCompact ? 17 : 34), unit: unit)
         Group {
@@ -133,7 +133,8 @@ struct CompareFigure: View {
         let span = BarSpan(mean, width: bar, target: comparison.target, y: plan.y)
         let shown = mean.shown(comparison.target)
         let goals = comparison.target.map { [$0.systolicBelow, $0.diastolicBelow] } ?? []
-        let zones = comparison.target.map { GoalZones($0, bottom: plan.height, y: plan.y) }
+        let both = [comparison.previous, comparison.current].map { BarSpan($0, width: bar, target: comparison.target, y: plan.y) }
+        let zones = comparison.target.map { GoalZones($0, spans: both, bottom: plan.height, y: plan.y) }
         let x = bar + 16
         let own = InkMetrics.fitting(["\(shown.systolic)", "\(shown.diastolic)"], size: size, width: width - x - 4)
         return ZStack(alignment: .topLeading) {

@@ -308,7 +308,11 @@
 "week.mean.other" = "Average for the week from %d readings, mmHg";
 "week.days.morning" = "%1$d of %2$d mornings in target";
 "week.days.evening" = "%1$d of %2$d evenings in target";
-"week.of" = "of %d";
 "paywall.short" = "Premium shows both periods side by side.";
 "week.days.morning.one" = "%1$d of %2$d morning in target";
 "week.days.evening.one" = "%1$d of %2$d evening in target";
+"guide.images" = "Example images, made with AI.";
+"posture.arm" = "Arm at heart level";
+"posture.back" = "Back supported";
+"posture.cuff" = "Cuff two fingers above the elbow crease";
+"posture.feet" = "Feet flat";

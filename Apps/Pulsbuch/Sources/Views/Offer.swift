@@ -100,11 +100,11 @@ struct OfferView: View {
             ScrollViewReader { proxy in
                 // Preise, Bedingungen und Knopf stehen immer ganz da: Wird es eng, wird das Bild flacher, danach rollt alles mit.
                 FittingPage(sizes: [1.9, 1.5, 1.1], isPinned: isLarge) { unit in
-                    VStack(alignment: .leading, spacing: isLarge ? 20 : Self.gap(unit)) {
+                    VStack(alignment: .leading, spacing: isLarge ? 14 : Self.gap(unit)) {
                         if isLarge {
-                            // Größte Schrift: Titel, der Vergleich klein als Bild und der erste Preis im ersten Ausschnitt. Danach
+                            // Größte Schrift: Titel, der Vergleich klein als Bild und beide Preise im ersten Ausschnitt. Danach
                             // Bedingungen und was Premium ist. Unten bleibt nur der Knopf fest.
-                            VStack(alignment: .leading, spacing: 14) { title; picture(1.1) }
+                            VStack(alignment: .leading, spacing: 12) { title; picture(1.1) }
                             plans; terms
                             VStack(alignment: .leading, spacing: 16) { short; benefits }
                             linkRows.id("end")
@@ -113,7 +113,7 @@ struct OfferView: View {
                         }
                     }
                     .padding(.horizontal, Praxis.gutter)
-                    .padding(.top, isLarge ? 16 : Self.gap(unit) - 4)
+                    .padding(.top, isLarge ? 12 : Self.gap(unit) - 4)
                     .padding(.bottom, isLarge ? 24 : 10)
                 } foot: { footer }
                 .onAppear {
@@ -153,7 +153,7 @@ struct OfferView: View {
 
     private var title: some View {
         // Größte Schrift: Das feste Leerzeichen („90 Tagen“) kostete dort eine Zeile.
-        Text(isLarge ? headline.replacingOccurrences(of: "\u{00A0}", with: " ") : headline).font(Praxis.title()).kerning(-0.5).foregroundStyle(Praxis.ink)
+        Text(isLarge ? headline.replacingOccurrences(of: "\u{00A0}", with: " ") : headline).font(Praxis.title(isLarge ? 24 : 32)).kerning(-0.5).foregroundStyle(Praxis.ink)
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityAddTraits(.isHeader)
     }
@@ -239,7 +239,7 @@ struct OfferView: View {
                 RadioMark(isOn: isOn)
                 ViewThatFits(in: .horizontal) {
                     HStack(alignment: .center, spacing: 0) { planName(offer, isOn, showsMonth: true); Spacer(minLength: 12); planPrice(offer) }
-                    VStack(alignment: .leading, spacing: 4) {
+                    VStack(alignment: .leading, spacing: 1) {
                         planName(offer, isOn, showsMonth: false)
                         planPrice(offer)
                         planMonth(offer)
@@ -260,7 +260,7 @@ struct OfferView: View {
 
     private func planName(_ offer: Offer, _ isOn: Bool, showsMonth: Bool) -> some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text(offer.title).font(Praxis.text(17, isOn ? .semibold : .regular, max: 32)).foregroundStyle(Praxis.ink)
+            Text(offer.title).font(Praxis.text(17, isOn ? .semibold : .regular, max: isLarge ? 26 : 32)).foregroundStyle(Praxis.ink)
             if showsMonth { planMonth(offer) }
         }
         .lineLimit(1)
@@ -269,7 +269,7 @@ struct OfferView: View {
     @ViewBuilder
     private func planMonth(_ offer: Offer) -> some View {
         if let perMonth = offer.perMonth {
-            Text(T("paywall.permonth", perMonth)).font(Praxis.text(15, relativeTo: .subheadline, max: 26)).foregroundStyle(Praxis.mute)
+            Text(T("paywall.permonth", perMonth)).font(Praxis.text(15, relativeTo: .subheadline, max: isLarge ? 21 : 26)).foregroundStyle(Praxis.mute)
                 .lineLimit(1).minimumScaleFactor(0.8)
         }
     }
@@ -277,7 +277,7 @@ struct OfferView: View {
     /// „39,99 € pro Jahr“: der Betrag, den Apple abbucht, immer am größten.
     private func planPrice(_ offer: Offer) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
-            Text(offer.price).font(Praxis.text(27, relativeTo: .title2, max: 38)).kerning(-0.5).foregroundStyle(Praxis.ink)
+            Text(offer.price).font(Praxis.text(27, relativeTo: .title2, max: isLarge ? 34 : 38)).kerning(-0.5).foregroundStyle(Praxis.ink)
             Text(T("paywall.per", offer.period)).font(Praxis.text(15, relativeTo: .subheadline, max: 26)).foregroundStyle(Praxis.mute)
         }
         .lineLimit(1)

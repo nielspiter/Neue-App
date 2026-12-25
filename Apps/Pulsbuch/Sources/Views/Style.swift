@@ -35,6 +35,7 @@ enum Praxis {
     static let card = dyn(0xFFFFFF, 0x17181D)         // Karten, Nebenaktionen
     static let chosen = dyn(0xFFFFFF, 0x3A3C45)       // gewählte Antwort in einer Auswahlreihe
     static let radio = dyn(0x8A93A3, 0x7C8494)        // Rand eines Auswahlkreises
+    static let photoInk = dyn(0x111827, 0x111827)     // Schrift und Maßlinie auf einem hellen Foto
     static let delete = dyn(0xC5221F, 0xFF8A80)       // nur Löschen
 
     // MARK: Schriften (iOS-Systemschrift, wächst mit der eingestellten Textgröße, `max` hält einzelne Wörter ganz)
@@ -68,7 +69,7 @@ enum Praxis {
     // MARK: Maße
     static let radius: CGFloat = 20
     static let gutter: CGFloat = 20
-    /// Leerer Umriss = noch offen.
+    /// Rahmen um eine noch leere Karte.
     static let ghost = StrokeStyle(lineWidth: 1.5)
 
     private static func scaled(_ size: CGFloat, _ style: Font.TextStyle) -> CGFloat {
@@ -438,31 +439,5 @@ struct FittingPage<Content: View, Foot: View>: View {
             Spacer(minLength: 0)
             foot
         }
-    }
-}
-
-/// Farben der Figur, die die Messhaltung zeigt: Schiefer und Blau wie das Messgerät der Begrüßung, nur die Haut ist warm. Keine davon
-/// steht für einen Wert.
-extension Praxis {
-    enum Figure {
-        static let floor = Praxis.dyn(0xD5DAE2, 0x3B3F49)
-        static let wood = Praxis.dyn(0xB4BECC, 0x6B7688)
-        static let chair = Praxis.dyn(0xCBD2DC, 0x4B5362)
-        static let chairDark = Praxis.dyn(0xBAC3CF, 0x3F4653)
-        static let skin = Praxis.dyn(0xEBCDBB, 0xD6AE98)
-        static let skinDark = Praxis.dyn(0xD9B19C, 0xB98F79)
-        static let hair = Praxis.dyn(0x8C96A6, 0xBCC4D0)
-        static let hairDark = Praxis.dyn(0x76808F, 0x98A2B1)
-        static let shirt = Praxis.dyn(0x8DA2C1, 0x7E93B4)
-        static let sleeve = Praxis.dyn(0x7C92B3, 0x6D82A3)
-        static let trousers = Praxis.dyn(0x4B5A72, 0x8E9BB2)
-        static let trousersDark = Praxis.dyn(0x3A475C, 0x6E7B93)
-        static let cheek = Praxis.dyn(0xE3AFA0, 0xC98F7E)
-        static let features = Praxis.dyn(0x2B2F3A, 0x1D1A1C)
-        static let cuff = Praxis.dyn(0x374151, 0x2A3140)
-        static let cuffEdge = Praxis.dyn(0x5B6880, 0x8A95A9)
-        static let sock = Praxis.dyn(0xE7ECF2, 0xCFD6E0)
-        static let shoe = Praxis.dyn(0x2F3947, 0x5F6B80)
-        static let shoeDark = Praxis.dyn(0x262E3A, 0x4E596C)
     }
 }

@@ -175,7 +175,7 @@ struct WeekDoneView: View {
 }
 
 /// Sieben Tage im Kreis, im Uhrzeigersinn, je Tag erst der Morgen, dann der Abend. Außen liegt der obere, innen der untere Wert, die zwei
-/// zarten Ringe sind die Zielbereiche, ihre Außenkante ist die Grenze. Fehlt eine Messung, hat der Kreis dort
+/// zarten Ringe sind die Zielzonen, ihre Außenkante ist die Grenze. Fehlt eine Messung, hat der Kreis dort
 /// eine Lücke. Die Mitte ist das Gehäuse des Messgeräts aus der Begrüßung; darauf steht das Ergebnis.
 struct WeekRing: View, Animatable {
     let days: [WeekColumn]
@@ -255,10 +255,10 @@ struct WeekRing: View, Animatable {
                 Self.inner + CGFloat((value - range.low) / (range.high - range.low)) * (outer - Self.inner)
             }
             if let target {
-                let upper = radius(Double(target.systolicBelow))
-                let lower = radius(Double(target.diastolicBelow))
-                drawZone(from: lower, to: upper, start: 0, in: field)
-                drawZone(from: Self.disc, to: lower, start: 0.35, in: field)
+                let spans = slots.compactMap(\.mean).map { span($0, radius: radius) }
+                let zones = GoalZones(target, spans: spans, bottom: -Self.disc) { -radius($0) }
+                drawZone(from: -zones.upperEnd, to: -zones.upper, in: field)
+                drawZone(from: -zones.bottom, to: -zones.lower, in: field)
             }
             drawDisc(in: field)
             for slot in slots { drawSlot(slot, radius: radius, in: field) }
@@ -279,39 +279,44 @@ struct WeekRing: View, Animatable {
                                                                   startPoint: CGPoint(x: 0, y: -Self.disc), endPoint: CGPoint(x: 0, y: Self.disc)))
     }
 
-    /// Ein Zielbereich als Ring: außen die klare Kante, zur Mitte hin offen.
-    private func drawZone(from inner: CGFloat, to outer: CGFloat, start: Double, in context: GraphicsContext) {
+    /// Eine Zielzone als Ring: außen die klare Kante, zur Mitte hin offen.
+    private func drawZone(from inner: CGFloat, to outer: CGFloat, in context: GraphicsContext) {
         func circle(_ radius: CGFloat) -> CGRect { CGRect(x: -radius, y: -radius, width: 2 * radius, height: 2 * radius) }
         var ring = Path(ellipseIn: circle(outer))
         ring.addEllipse(in: circle(inner))
-        context.fill(ring, with: .radialGradient(Gradient(colors: [Praxis.zone.opacity(start), Praxis.zone]), center: .zero,
+        context.fill(ring, with: .radialGradient(Gradient(stops: [.init(color: Praxis.zone.opacity(0), location: 0),
+                                                                         .init(color: Praxis.zone, location: 1 - GoalZones.solid),
+                                                                         .init(color: Praxis.zone, location: 1)]), center: .zero,
                                                  startRadius: inner, endRadius: outer), style: FillStyle(eoFill: true))
         context.stroke(Path(ellipseIn: circle(outer - GoalZones.edge / 2)), with: .color(Praxis.goal), lineWidth: GoalZones.edge)
+    }
+
+    /// Der Strich im Kreis: außen der obere Wert. Er braucht ein höheres Stück in Himbeere, sonst bliebe nur ein Haarstrich.
+    private func span(_ mean: Average, radius: (Double) -> CGFloat) -> BarSpan {
+        BarSpan(mean, width: bar, target: target, minimum: 6) { -radius($0) }
     }
 
     private func drawSlot(_ slot: Slot, radius: (Double) -> CGFloat, in context: GraphicsContext) {
         var turned = context
         turned.rotate(by: .degrees(slot.angle))
         guard let mean = slot.mean else {
-            return drawGap(isOpen: Insights.isOpen(slot.part, on: slot.day, now: now), in: turned)
+            return drawGap(isOpen: Insights.isOpen(slot.part, on: slot.day, now: now), part: slot.part, in: turned)
         }
         let grown = Self.growth(progress, place: slot.index)
         guard grown > 0 else { return }
-        var span = BarSpan(mean, width: bar, target: target) { -radius($0) }
-        span.minimum = 6
+        let span = self.span(mean, radius: radius)
         guard grown < 1 else { return turned.fillStroke(span, x: -bar / 2, part: slot.part) }
         let length = max(span.height * grown, bar)
         let rect = CGRect(x: -bar / 2, y: span.top + span.height - length, width: bar, height: length)
         turned.fill(Path(roundedRect: rect, cornerRadius: bar / 2), with: .color(slot.part.color))
     }
 
-    private func drawGap(isOpen: Bool, in context: GraphicsContext) {
+    private func drawGap(isOpen: Bool, part: Daypart, in context: GraphicsContext) {
         let middle = (Self.inner + outer) / 2
         if isOpen {
-            let size = CGSize(width: 13, height: 32)
+            let size = CGSize(width: bar * 0.7, height: 36)
             let rect = CGRect(x: -size.width / 2, y: -middle - size.height / 2, width: size.width, height: size.height)
-            context.stroke(Path(roundedRect: rect, cornerRadius: size.width / 2), with: .color(Praxis.dusk),
-                           style: StrokeStyle(lineWidth: 1.7))
+            context.fill(Path(roundedRect: rect, cornerRadius: size.width / 2), with: .color(part.color.opacity(GhostBar.faint)))
         } else {
             let half: CGFloat = 6
             var path = Path()

@@ -4,7 +4,7 @@ import SwiftData
 import PhotoCore
 
 /// Startseite „Heute“: zuerst, ob die neueste Tageszeit im Ziel ist, dann ihre zwei Zahlen groß neben ihrem Strich mit beiden Grenzen.
-/// Darunter die Messwoche, immer in derselben Form: sieben Tage von links nach rechts, was noch kommt, ist ein leerer Umriss.
+/// Darunter die Messwoche: der kleine Ring füllt sich vom ersten Tag an, dann sieben Tage von links nach rechts, was noch kommt, ist blass.
 /// Vor der ersten Messung und in der Pause vor der zweiten steht dort die richtige Haltung (`PostureFigure`).
 /// Gezeigt wird das Mittel der Tageszeit (Messwoche: je 2 Werte morgens und abends).
 /// Keine Deutung: nur Vergleich mit dem selbst eingetragenen Ziel.
@@ -78,17 +78,17 @@ struct TodayView: View {
         return nil
     }
 
-    /// Alles auf der Seite außer dem großen Strich und den Strichen der Woche: Urteil, Zeile zur Messung, Überschrift, eine Legende und Abstände.
-    static let around: CGFloat = 255
+    /// Alles auf der Seite außer dem großen Strich und den Strichen der Woche: Urteil, Zeile zur Messung, Überschrift mit Ring und Abstände.
+    static let around: CGFloat = 251
     static let leastHero: CGFloat = 118
     static let leastWeek: CGFloat = 48
     /// In der Pause: alles außer dem großen Strich, mit dem Block „Zweite Messung in“.
-    private static let waiting: CGFloat = 348
+    private static let waiting: CGFloat = 374
 
     /// Höhe des großen Strichs und der Woche: so viel, dass die Seite ohne Rollen passt. Der Strich von heute bekommt immer mehr.
     static func heights(_ page: CGFloat) -> (hero: CGFloat, week: CGFloat) {
         let room = page - around
-        let week = min(max(min(room * 0.42, room - leastHero), leastWeek), 140)
+        let week = min(max(min(room * 0.48, room - leastHero), leastWeek), 170)
         return (min(max(room - week, leastHero), 200), week)
     }
 
@@ -222,8 +222,8 @@ struct TodayView: View {
     /// Noch keine Messung: wie man richtig sitzt, und darunter der erste Schritt. Größte Schrift: erst der Text, dann das Bild.
     private func start(size: CGSize) -> some View {
         let wide = min(size.width - 2 * Praxis.gutter, 353)
-        let fitting = max(size.height - Self.startText, 200) * PostureFigure.size.width / PostureFigure.size.height
-        let picture = PostureFigure(width: isLarge ? wide : min(wide, fitting)).frame(maxWidth: .infinity)
+        let fitting = max(size.height - Self.startText, 200) * PostureGuide.size.width / PostureGuide.size.height
+        let picture = PostureGuide(width: isLarge ? wide : min(wide, fitting)).frame(maxWidth: .infinity)
         return VStack(alignment: .leading, spacing: 24) {
             if !isLarge { picture }
             firstStep
@@ -253,8 +253,8 @@ struct TodayView: View {
 
     // MARK: Die Woche
 
-    /// Immer dieselbe Zeichnung: die laufende Messwoche ab ihrem ersten Tag, danach die letzten sieben Tage. Den Kreis gibt es nur zum
-    /// Abschluss (`WeekDoneView`). Größte Schrift: eine Liste mit den Werten. Wer in den letzten sieben Tagen nur tagsüber oder nachts
+    /// Immer dieselbe Zeichnung: die laufende Messwoche ab ihrem ersten Tag, danach die letzten sieben Tage. Der kleine Ring darüber zeigt,
+    /// wie voll sie ist; groß und mit den Werten steht er zum Abschluss (`WeekDoneView`). Größte Schrift: eine Liste mit den Werten. Wer in den letzten sieben Tagen nur tagsüber oder nachts
     /// gemessen hat, sieht diese Messungen.
     @ViewBuilder
     private func week(now: Date, height: CGFloat) -> some View {
@@ -273,8 +273,8 @@ struct TodayView: View {
         return hasOnlyOther ? nil : running
     }
 
-    /// Beide Zielbereiche laufen durch, ihre Grenzen stehen am Rand, darüber in einer Reihe die Werte, die sie verfehlen. Darunter eine
-    /// Zeile, die zählt und zugleich die zwei Farben erklärt.
+    /// Beide Zielzonen laufen durch, ihre Grenzen stehen am Rand, darüber in einer Reihe die Werte, die sie verfehlen. Wie oft das Ziel
+    /// erreicht war, zählt der Verlauf.
     private func sevenDays(_ columns: [WeekColumn], now: Date, height: CGFloat) -> some View {
         let mornings = columns.filter { Insights.average($0.readings, .morning) != nil }.count
         let evenings = columns.filter { Insights.average($0.readings, .evening) != nil }.count
@@ -283,32 +283,27 @@ struct TodayView: View {
             WeekStrokes(days: columns, height: height, target: target, showsValues: true, now: now)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(T("week.spoken", mornings, evenings))
-            WeekLine(days: columns, target: target).padding(.top, 6)
         }
     }
 
-    /// „Ihre Messwoche“ und rechts „24 von 28 Messungen“; ist das in einer Sprache zu lang, „24 von 28“.
+    /// Der Ring, daneben „Ihre Messwoche“ und „24 von 28 Messungen“.
     @ViewBuilder
     private func weekHead(_ columns: [WeekColumn]) -> some View {
         let count = Insights.weekCount(columns)
         if count == 0 {
             weekTitle(T("week.title"))
         } else {
-            ViewThatFits(in: .horizontal) {
-                weekHeadLine(T("count.readings.of", count, Insights.weekGoal))
-                weekHeadLine("\(count) " + T("week.of", Insights.weekGoal))
+            HStack(spacing: 12) {
+                WeekDial(days: columns)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(T("week.measuring")).font(Praxis.text(17, .semibold)).foregroundStyle(Praxis.ink)
+                        .accessibilityAddTraits(.isHeader)
+                    Text(T("count.readings.of", count, Insights.weekGoal)).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
+                }
+                .lineLimit(1).minimumScaleFactor(0.7)
+                Spacer(minLength: 0)
             }
         }
-    }
-
-    private func weekHeadLine(_ count: String) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 0) {
-            Text(T("week.measuring")).font(Praxis.text(17, .semibold)).foregroundStyle(Praxis.ink)
-                .accessibilityAddTraits(.isHeader)
-            Spacer(minLength: 12)
-            Text(count).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
-        }
-        .lineLimit(1).minimumScaleFactor(0.7)
     }
 
     private func largeWeek(_ columns: [WeekColumn], now: Date) -> some View {
@@ -319,7 +314,7 @@ struct TodayView: View {
                 Text(T("count.readings.of", count, Insights.weekGoal)).font(Praxis.text(17)).foregroundStyle(Praxis.mute)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            WeekSentences(days: columns, target: target)
+            WeekSentences(readings: columns.flatMap(\.readings), target: target)
             WeekList(days: columns, target: target, now: now).padding(.top, 8)
         }
     }
@@ -418,7 +413,7 @@ struct SecondReadingBlock: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 // Größte Schrift: Der Text braucht die ganze Breite.
-                if !dynamicTypeSize.isAccessibilitySize { PostureFigure(width: 140) }
+                if !dynamicTypeSize.isAccessibilitySize { PostureFigure(height: 140) }
             }
         }
         .onChange(of: remaining == 0) { _, isDone in

@@ -123,7 +123,7 @@ struct MeView: View {
 
     private func state(_ text: String) -> some View { Text(text).font(Praxis.text(17)).foregroundStyle(Praxis.mute) }
 
-    /// Gefüllter Strich = an. „Aus“ hat kein Zeichen: Der leere Umriss heißt überall nur „hier kommt noch etwas“.
+    /// Gefüllter Strich = an. „Aus“ hat kein Zeichen: Das blasse Zeichen heißt überall nur „hier kommt noch etwas“.
     private func status(_ isOn: Bool, on: String, off: String) -> some View {
         HStack(spacing: 8) {
             if isOn { StrokeGlyph(kind: .single, color: Praxis.data) }
@@ -373,7 +373,7 @@ struct MeView: View {
                 }
             }
             .padding(20)
-            // Leerer Umriss heißt überall: noch leer.
+            // Leerer Rahmen: noch leer.
             .overlay { RoundedRectangle(cornerRadius: Praxis.radius).inset(by: 1).stroke(Praxis.dusk, style: Praxis.ghost) }
             .contentShape(Rectangle())
         }

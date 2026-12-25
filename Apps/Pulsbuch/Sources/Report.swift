@@ -136,12 +136,14 @@ private enum Ink {
         path.stroke()
     }
 
-    /// Dieselben zwei Zielbereiche wie auf dem Bildschirm, in Hellgrau: klare Oberkante, nach unten offen.
+    /// Dieselben zwei getrennten Zielzonen wie auf dem Bildschirm, in Hellgrau: klare Oberkante, nach unten offen.
     static func zones(_ zones: GoalZones, from: CGFloat, to: CGFloat) {
-        for (top, bottom, end) in [(zones.upper, zones.lower, CGFloat(1)), (zones.lower, zones.bottom, CGFloat(0.96))] {
+        for (top, bottom) in [(zones.upper, zones.upperEnd), (zones.lower, zones.bottom)] {
             let rect = CGRect(x: from, y: top, width: to - from, height: bottom - top)
-            let colors = [UIColor(white: 0.88, alpha: 1).cgColor, UIColor(white: end, alpha: 1).cgColor] as CFArray
-            if let context = UIGraphicsGetCurrentContext(), let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceGray(), colors: colors, locations: nil) {
+            let tint = UIColor(white: 0.88, alpha: 1).cgColor
+            let colors = [tint, tint, UIColor(white: 1, alpha: 1).cgColor] as CFArray
+            let stops: [CGFloat] = [0, GoalZones.solid, 1]
+            if let context = UIGraphicsGetCurrentContext(), let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceGray(), colors: colors, locations: stops) {
                 context.saveGState()
                 context.clip(to: rect)
                 context.drawLinearGradient(gradient, start: CGPoint(x: 0, y: top), end: CGPoint(x: 0, y: bottom), options: [])
@@ -152,7 +154,7 @@ private enum Ink {
         }
     }
 
-    /// Derselbe Strich wie auf dem Bildschirm, in Grautönen, ein Ende außerhalb seines Zielbereichs in Himbeere, mit Fuge.
+    /// Derselbe Strich wie auf dem Bildschirm, in Grautönen, ein Ende außerhalb seiner Zielzone in Himbeere, mit Fuge.
     static func stroke(_ span: BarSpan, x: CGFloat, white: CGFloat) {
         let over = UIColor(red: 0xC2 / 255, green: 0x25 / 255, blue: 0x5C / 255, alpha: 1)
         for piece in span.outlines(x: x) {
@@ -240,19 +242,20 @@ struct ReportChart {
         for (index, band) in bands.enumerated() {
             let place = CGPoint(x: rect.minX + Self.left, y: rect.minY + CGFloat(index) * (row + Self.space))
             Ink.text(band.part.title, x: rect.minX, baseline: place.y + row / 2 + 3, size: 9, weight: .semibold, room: Self.left - 8)
-            lines(plan, at: place, end: rect.maxX)
-            for (day, mean) in band.means.enumerated() {
-                guard let mean else { continue }
-                Ink.stroke(BarSpan(mean, width: plan.bar, target: target) { place.y + plan.y($0) }, x: place.x + plan.x(day), white: band.part.white)
+            let spans = band.means.map { mean in mean.map { BarSpan($0, width: plan.bar, target: target) { place.y + plan.y($0) } } }
+            lines(plan, spans: spans.compactMap { $0 }, at: place, end: rect.maxX)
+            for (day, span) in spans.enumerated() {
+                guard let span else { continue }
+                Ink.stroke(span, x: place.x + plan.x(day), white: band.part.white)
             }
         }
         drawDates(plan, x: rect.minX + Self.left, baseline: rect.minY + height - 4)
     }
 
-    private func lines(_ plan: BandLayout, at place: CGPoint, end: CGFloat) {
+    private func lines(_ plan: BandLayout, spans: [BarSpan], at place: CGPoint, end: CGFloat) {
         let goals = target.map { [$0.systolicBelow, $0.diastolicBelow] } ?? []
         if let target {
-            Ink.zones(GoalZones(target, bottom: place.y + plan.height + 7) { place.y + plan.y($0) }, from: place.x, to: place.x + plan.width + 2)
+            Ink.zones(GoalZones(target, spans: spans, bottom: place.y + plan.height + 7) { place.y + plan.y($0) }, from: place.x, to: place.x + plan.width + 2)
         }
         for value in goals.isEmpty ? plan.grid : goals {
             let y = place.y + plan.y(Double(value))

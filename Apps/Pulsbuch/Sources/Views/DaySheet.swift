@@ -149,6 +149,7 @@ struct DaySheet: View {
         // Eine Zahl über der oberen oder unter der unteren Grenze braucht am Rand etwas mehr Platz.
         let lead = max(-(places.map { $0.upper }.min() ?? 0), 0)
         let tail = max((places.map { $0.lower }.max() ?? 0) + digit - scale.height, 0)
+        let spans = columns.map { span($0.value, scale, lead: lead) }
         return HStack(alignment: .top, spacing: 0) {
             ForEach(columns) { column in
                 Button { editing = column.reading } label: { figure(column.value, scale: scale, lead: lead, tail: tail) }
@@ -159,13 +160,13 @@ struct DaySheet: View {
         }
         .background {
             GoalZonesView(zones: scale.target.map { goal in
-                GoalZones(goal, bottom: lead + scale.height + tail + 5) { lead + scale.y($0) }
+                GoalZones(goal, spans: spans, bottom: lead + scale.height + tail + 5) { lead + scale.y($0) }
             })
         }
     }
 
-    private func span(_ item: ReadingValue, _ scale: Scale) -> BarSpan {
-        BarSpan(systolic: item.systolic, diastolic: item.diastolic, width: 12, target: target, y: scale.y)
+    private func span(_ item: ReadingValue, _ scale: Scale, lead: CGFloat = 0) -> BarSpan {
+        BarSpan(systolic: item.systolic, diastolic: item.diastolic, width: 12, target: target) { lead + scale.y($0) }
     }
 
     private func figure(_ item: ReadingValue, scale: Scale, lead: CGFloat, tail: CGFloat) -> some View {

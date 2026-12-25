@@ -551,6 +551,13 @@ final class PulsbuchTests: XCTestCase {
         XCTAssertEqual(lower.pieces.last?.height ?? 0, 6, accuracy: 0.01)
         XCTAssertEqual(span(135, 80, target).pieces.map(\.isOver), [true, false])
         XCTAssertEqual(span(135, 80, target).pieces.first?.height, BarSpan.least, "Genau auf der Grenze bleibt ein schmales Stück zu sehen")
+        // Die Kappe steht auf der Linie von 135 (bei 10) und ragt nicht in die Zone darunter. Das untere Ende bleibt am Wert.
+        for near in [135, 136] {
+            let edge = span(near, 80, target)
+            XCTAssertEqual(edge.top + (edge.pieces.first?.height ?? 0), 10, accuracy: 0.01, "\(near)")
+            XCTAssertEqual(edge.top + edge.height, 120, accuracy: 0.01, "\(near)")
+            XCTAssertEqual(edge.pieces.map(\.height).reduce(0, +) + BarSpan.gap(6), edge.height, accuracy: 0.01, "\(near)")
+        }
         // Auch der kürzeste Strich behält beide Enden und eine Mitte.
         for short in [span(139, 137, target), span(136, 86, target)] {
             XCTAssertTrue(short.pieces.allSatisfy { $0.height > 0 })
@@ -576,7 +583,7 @@ final class PulsbuchTests: XCTestCase {
 
     /// Eine Strichlogik in jedem Bild: Ein Ende liegt genau dann in seiner Fläche, wenn es im Ziel ist, und nur sonst ist es Himbeere.
     /// Geprüft im Maßstab von Heute, Verlauf, Bericht und PDF.
-    func testEndsLieInTheirZones() throws {
+    func testEndsLieInTheirZones() {
         let target = TargetRange(systolicBelow: 135, diastolicBelow: 85)
         for reading in [(134, 84), (135, 84), (134, 85), (135, 85), (141, 89), (118, 70), (160, 110)] {
             let name = "\(reading.0)/\(reading.1)"
@@ -586,13 +593,14 @@ final class PulsbuchTests: XCTestCase {
             let paper = BandLayout([mean], target: target, count: 30, width: 430, height: 66)
             let day = HistoryDay(day: date(14, 0), readings: [r(14, 7, reading.0, reading.1)])
             let history = HistoryScale([day], isLarge: false, target: target)
-            let zones = try XCTUnwrap(history.zones)
-            let drawings: [(span: BarSpan, zones: GoalZones)] = [
-                (BarSpan(mean, width: 24, target: target, y: today.y), GoalZones(target, bottom: 194, y: today.y)),
-                (BarSpan(mean, width: screen.bar, target: target, y: screen.y), GoalZones(target, bottom: 224, y: screen.y)),
-                (BarSpan(mean, width: paper.bar, target: target, y: paper.y), GoalZones(target, bottom: 73, y: paper.y)),
-                (history.span(mean, width: 8, target: target), zones)
-            ]
+            let row = history.span(mean, width: 8, target: target)
+            XCTAssertEqual(row.pieces.first?.isOver, reading.0 >= 135, "Verlauf \(name)")
+            XCTAssertEqual(row.pieces.last?.isOver, reading.1 >= 85, "Verlauf \(name)")
+            func drawing(_ width: CGFloat, bottom: CGFloat, y: (Double) -> CGFloat) -> (span: BarSpan, zones: GoalZones) {
+                let span = BarSpan(mean, width: width, target: target, y: y)
+                return (span: span, zones: GoalZones(target, spans: [span], bottom: bottom, y: y))
+            }
+            let drawings = [drawing(24, bottom: 194, y: today.y), drawing(screen.bar, bottom: 224, y: screen.y), drawing(paper.bar, bottom: 73, y: paper.y)]
             for drawing in drawings {
                 let end = drawing.span.top + drawing.span.height
                 XCTAssertEqual(drawing.span.top > drawing.zones.upper + 0.001, reading.0 < 135, name)
@@ -602,6 +610,31 @@ final class PulsbuchTests: XCTestCase {
                 XCTAssertEqual(drawing.span.pieces.last?.isOver, reading.1 >= 85, name)
             }
         }
+    }
+
+    /// Zwei getrennte Zonen: Himbeere liegt nie in einer Fläche, auch wenn viele Tage im selben Bild stehen, und jedes obere Ende im Ziel
+    /// liegt in der oberen, solange dort kein unteres Ende in Himbeere steht.
+    func testRedNeverLiesInAZone() {
+        let target = TargetRange(systolicBelow: 135, diastolicBelow: 85)
+        let sets = [[(133, 84), (140, 88), (131, 82)], [(135, 85), (134, 84)], [(118, 88), (126, 79)], [(160, 125), (112, 70)], [(108, 62)]]
+        for days in sets {
+            let means = days.map { Average(systolic: $0.0, diastolic: $0.1) }
+            let plan = BandLayout(means, target: target, count: 7, width: 318, height: 120)
+            let spans = means.map { BarSpan($0, width: 11, target: target, y: plan.y) }
+            let zones = GoalZones(target, spans: spans, bottom: 130, y: plan.y)
+            XCTAssertLessThan(zones.upperEnd, zones.lower, "Zwischen beiden Zonen bleibt Platz")
+            for span in spans {
+                for piece in span.pieces where piece.isOver {
+                    let top = span.top + piece.top
+                    let end = top + piece.height
+                    XCTAssertTrue(end <= zones.upper + 0.01 || (top >= zones.upperEnd && end <= zones.lower + 0.01), "\(days)")
+                }
+            }
+        }
+        let calm = [Average(systolic: 134, diastolic: 84), Average(systolic: 121, diastolic: 74)]
+        let plan = BandLayout(calm, target: target, count: 7, width: 318, height: 120)
+        let zones = GoalZones(target, spans: calm.map { BarSpan($0, width: 11, target: target, y: plan.y) }, bottom: 130, y: plan.y)
+        for mean in calm { XCTAssertLessThan(plan.y(mean.exactSystolic), zones.upperEnd) }
     }
 
     /// Der Bericht zeigt ein Diagramm. Ohne Wahl ist es die erste gemessene Tageszeit, und eine Wahl ohne Messungen führt nie ins Leere.
@@ -617,16 +650,16 @@ final class PulsbuchTests: XCTestCase {
         XCTAssertEqual(ReportView.parts([r(14, 13, 128, 79), r(14, 2, 128, 79), r(14, 7, 131, 82)]), [.morning, .daytime, .night], "Keine Tageszeit fällt weg")
     }
 
-    /// Ein ganz offener Tag ist ein Feld, kein Paar. Sobald ein Platz gemessen oder vorbei ist, hat jede Tageszeit wieder ihr Zeichen.
+    /// Ein kommender Tag zeigt morgens und abends als offen. Was gemessen oder vorbei ist, ist es nicht mehr.
     @MainActor
-    func testOpenDayIsOneField() {
+    func testOpenDayShowsMorningAndEvening() {
         let now = date(8, 20)
         let week = Insights.firstWeek(now: now)
         XCTAssertEqual(week.count, 7)
-        for day in week.dropFirst() { XCTAssertTrue(WeekStrokes.isOpenDay(day, now: now)) }
+        for day in week.dropFirst() { XCTAssertEqual(WeekStrokes.openParts(day, now: now), [.morning, .evening]) }
         let measured = WeekColumn(day: date(9, 0), readings: [r(9, 7, 130, 80)])
-        XCTAssertFalse(WeekStrokes.isOpenDay(measured, now: now))
-        XCTAssertFalse(WeekStrokes.isOpenDay(WeekColumn(day: date(7, 0), readings: []), now: now), "Vorbei ist nicht offen")
+        XCTAssertEqual(WeekStrokes.openParts(measured, now: now), [.evening])
+        XCTAssertEqual(WeekStrokes.openParts(WeekColumn(day: date(7, 0), readings: []), now: now), [], "Vorbei ist nicht offen")
     }
 
     /// Eine Regel überall: Was nicht mitgezählt wird, hat ein Ende in Himbeere, und umgekehrt. In Woche, Tag, Bericht und PDF.
@@ -724,6 +757,18 @@ final class PulsbuchTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(tight.lower - tight.upper, 26)
     }
 
+    /// Beide Bilder liegen in der App, und die Hinweise zeigen auf Stellen im Bild.
+    @MainActor
+    func testPosturePictures() throws {
+        let person = try XCTUnwrap(UIImage(named: "haltung"))
+        XCTAssertEqual(person.size.width / person.size.height, PostureFigure.size.width / PostureFigure.size.height, accuracy: 0.002)
+        let arm = try XCTUnwrap(UIImage(named: "manschette"))
+        XCTAssertEqual(arm.size.width / arm.size.height, CuffPhoto.size.width / CuffPhoto.size.height, accuracy: 0.002)
+        for spot in [PostureGuide.Spot.back, PostureGuide.Spot.cuff, PostureGuide.Spot.arm, PostureGuide.Spot.foot] {
+            XCTAssertTrue(CGRect(origin: .zero, size: PostureGuide.size).contains(PostureGuide.place(spot)))
+        }
+    }
+
     /// Der Satz zur Messwoche nennt nur dann eine Lücke, wenn genau eine Messung fehlt.
     @MainActor
     func testWeekSentence() throws {
@@ -753,10 +798,14 @@ final class PulsbuchTests: XCTestCase {
     }
 
     /// Mehr als zwei Messungen je Tageszeit füllen keine Lücke an einem anderen Tag.
+    @MainActor
     func testWeekCount() {
         let columns = Insights.weekColumns([r(14, 7, 130, 80), r(14, 8, 130, 80), r(14, 9, 130, 80), r(13, 19, 128, 79), r(13, 13, 128, 79)],
                                            now: date(14, 22), calendar: calendar)
         XCTAssertEqual(Insights.weekCount(columns), 3)
+        // Der kleine Ring auf „Heute“ füllt sich mit genau diesen Messungen.
+        let filled = columns.flatMap { day in [Daypart.morning, .evening].map { WeekDial.filled(day, $0) } }.reduce(0, +)
+        XCTAssertEqual(filled * CGFloat(Insights.readingsPerSitting), 3, accuracy: 0.001)
         XCTAssertEqual(Insights.weekGoal, 28)
         XCTAssertEqual(Insights.firstWeek(now: date(14, 9), calendar: calendar).first?.day, date(14, 0))
     }
@@ -921,15 +970,14 @@ final class PulsbuchTests: XCTestCase {
             XCTAssertEqual(long.height, short.height * 2, accuracy: 0.01)
             XCTAssertLessThanOrEqual(scale.height, isLarge ? 96.01 : 48.01)
         }
-        // Mit Ziel liegen alle Striche und beide Zielbereiche auf einer Skala in der Zeile.
+        // Mit Ziel liegen alle Striche auf einer Skala in der Zeile.
         let high = TargetRange(systolicBelow: 135, diastolicBelow: 85)
         let wide = HistoryScale(days, isLarge: false, target: high)
         let marked = wide.span(Average(systolic: 200, diastolic: 120), width: 8, target: high)
         let calm = wide.span(Average(systolic: 100, diastolic: 60), width: 8, target: high)
         XCTAssertEqual(marked.top, 0, accuracy: 0.01)
         XCTAssertEqual(marked.height, calm.height * 2, accuracy: 0.01)
-        XCTAssertLessThanOrEqual(calm.top + calm.height, wide.height)
-        XCTAssertLessThanOrEqual(wide.zones?.bottom ?? 999, wide.height + 0.01)
+        XCTAssertLessThanOrEqual(calm.top + calm.height, wide.height + 0.01)
         XCTAssertLessThanOrEqual(wide.height, 48.01)
         // Die Legende „Nicht im Ziel“ steht nur da, wenn es ein solches Mittel gibt.
         let target = TargetRange(systolicBelow: 135, diastolicBelow: 85)

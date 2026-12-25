@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Verlauf: Zeitraum als Wörter, Tageszeit und Stichwort hinter „Filter“. Darunter das Mittel und eine Zeile je Tag, morgens und abends,
+/// Verlauf: Zeitraum als Wörter, Tageszeit und Stichwort hinter „Filter“. Darunter das Mittel, wie oft es im Ziel war, und eine Zeile je Tag, morgens und abends,
 /// jeder Strich auf derselben Skala. Antippen zeigt den Tag mit jeder einzelnen Messung, Uhrzeit und Notiz.
 struct HistoryView: View {
     let readings: [Reading]
@@ -164,6 +164,10 @@ struct HistoryView: View {
                     Color.clear.frame(width: HistoryRow.arrowWidth, height: 1)
                 }
             }
+            // Gezählt werden Tage, wie im Bericht: das Mittel der Tageszeit je Tag.
+            if let target {
+                if isLarge { WeekSentences(readings: shown, target: target) } else { WeekLine(readings: shown, target: target).padding(.top, 2) }
+            }
         }
         .padding(.top, 18)
         .padding(.bottom, 16)
@@ -229,15 +233,13 @@ struct HistoryDay: Identifiable {
     }
 }
 
-/// Gemeinsamer Maßstab aller Zeilen. Mit Ziel liegt jeder Strich auf derselben Skala vor seinen zwei Zielbereichen, wie auf Heute und im
-/// Bericht. Ohne Ziel sitzt er in der Mitte seiner Zeile, so lang wie sein Wert.
+/// Gemeinsamer Maßstab aller Zeilen. Mit Ziel liegt jeder Strich auf derselben Skala, Himbeere sagt, welches Ende außerhalb liegt. Die
+/// Zielzonen selbst stehen hier nicht: In jeder Zeile zweimal wiederholt, flimmerten sie. Ohne Ziel sitzt der Strich in der Mitte seiner Zeile, so lang wie sein Wert.
 struct HistoryScale: Equatable {
     let unit: CGFloat
     let height: CGFloat
     /// Der Wert an der Oberkante. `nil` = ohne Ziel, jeder Strich beginnt bei seinem oberen Wert.
     let top: Double?
-    let zones: GoalZones?
-    private static let tail: CGFloat = 6
 
     init(_ days: [HistoryDay], isLarge: Bool, target: TargetRange? = nil) {
         let means = days.flatMap { day in day.parts.compactMap { Insights.average($0.readings) } }
@@ -249,17 +251,14 @@ struct HistoryScale: Equatable {
             unit = min(wanted, limit / longest)
             height = longest * unit
             top = nil
-            zones = nil
             return
         }
         let high = max(means.map(\.exactSystolic).max() ?? 0, Double(target.systolicBelow))
         let low = min(means.map(\.exactDiastolic).min() ?? 999, Double(target.diastolicBelow))
-        let scale = min(wanted, (limit - Self.tail) / CGFloat(max(high - low, 1)))
-        let full = CGFloat(high - low) * scale + Self.tail
+        let scale = min(wanted, limit / CGFloat(max(high - low, 1)))
         unit = scale
-        height = full
+        height = CGFloat(high - low) * scale
         top = high
-        zones = GoalZones(target, bottom: full) { CGFloat(high - $0) * scale }
     }
 
     func span(_ mean: Average, width: CGFloat, target: TargetRange?) -> BarSpan {
@@ -279,7 +278,7 @@ private struct HistoryRow: View {
     let isLarge: Bool
 
     private var isToday: Bool { Calendar.current.isDate(item.day, inSameDayAs: AppClock.now) }
-    private var strokeWidth: CGFloat { isLarge ? 34 : 18 }
+    private var strokeWidth: CGFloat { isLarge ? 14 : 8 }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -344,16 +343,16 @@ private struct HistoryRow: View {
                 gap(part)
             }
         }
-        .frame(maxWidth: .infinity, minHeight: isLarge ? 0 : 52, alignment: .leading)
+        .frame(maxWidth: .infinity, minHeight: isLarge ? 0 : 48, alignment: .leading)
     }
 
-    /// Noch offen: leerer Umriss. Ausgelassen: kurzer Strich.
+    /// Noch offen: kleiner blasser Strich. Ausgelassen: kurzer Strich.
     private func gap(_ part: Daypart) -> some View {
         let isOpen = Insights.isOpen(part, on: item.day, now: AppClock.now)
         let text = isOpen ? T("today.open") : T("history.nothing")
         return HStack(spacing: 9) {
             Group {
-                if isOpen { GhostBar(width: 8, height: GhostBar.open) } else { Capsule().fill(Praxis.rest).frame(width: 8, height: 2) }
+                if isOpen { GhostBar(width: 8, height: GhostBar.open, color: part.color) } else { Capsule().fill(Praxis.rest).frame(width: 8, height: 2) }
             }
             .frame(width: strokeWidth)
             Text(text).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
@@ -365,12 +364,11 @@ private struct HistoryRow: View {
 
     private func figure(_ part: Daypart, _ mean: Average) -> some View {
         let shown = mean.shown(target)
-        let span = scale.span(mean, width: isLarge ? 14 : 8, target: target)
+        let span = scale.span(mean, width: strokeWidth, target: target)
         return HStack(spacing: 9) {
             StrokeBar(span: span, part: part)
                 .offset(y: span.top)
-                .frame(width: strokeWidth, height: scale.height, alignment: scale.zones == nil ? .center : .top)
-                .background { GoalZonesView(zones: scale.zones) }
+                .frame(width: strokeWidth, height: scale.height, alignment: scale.top == nil ? .center : .top)
             InkNumber(shown, size: InkMetrics.fitting([shown.text], size: isLarge ? 46 : 25, width: isLarge ? 220 : 90),
                       check: target?.check(mean) ?? TargetCheck())
         }

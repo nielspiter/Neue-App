@@ -308,7 +308,11 @@
 "week.mean.other" = "Weekgemiddelde van %d metingen, mmHg";
 "week.days.morning" = "%1$d van %2$d ochtenden binnen doel";
 "week.days.evening" = "%1$d van %2$d avonden binnen doel";
-"week.of" = "van %d";
 "paywall.short" = "Premium toont beide perioden naast elkaar.";
 "week.days.morning.one" = "%1$d van %2$d ochtend binnen doel";
 "week.days.evening.one" = "%1$d van %2$d avond binnen doel";
+"guide.images" = "Voorbeeldbeelden, met AI gemaakt.";
+"posture.arm" = "Arm op harthoogte";
+"posture.back" = "Rug tegen de leuning";
+"posture.cuff" = "Manchet twee vingers boven de elleboogplooi";
+"posture.feet" = "Voeten plat";

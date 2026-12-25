@@ -114,6 +114,7 @@ struct MeasuringGuideView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     PraxisTitle(text: T("guide.title"))
+                    PostureGuide(width: min(UIScreen.main.bounds.width - 2 * Praxis.gutter, 353)).frame(maxWidth: .infinity)
                     VStack(alignment: .leading, spacing: 0) {
                         ForEach(1...6, id: \.self) { number in
                             HStack(alignment: .firstTextBaseline, spacing: 14) {
@@ -127,6 +128,7 @@ struct MeasuringGuideView: View {
                             .overlay(alignment: .bottom) { Rectangle().fill(Praxis.line).frame(height: 1) }
                         }
                     }
+                    CuffPhoto()
                     Text(T("guide.threshold")).font(Praxis.text(17)).foregroundStyle(Praxis.ink)
                         .fixedSize(horizontal: false, vertical: true)
                     VStack(alignment: .leading, spacing: 0) {
@@ -135,7 +137,11 @@ struct MeasuringGuideView: View {
                         source("ESC 2024", "https://doi.org/10.1093/eurheartj/ehae178")
                         source("leitlinien.de", "https://www.leitlinien.de/themen/hypertonie")
                     }
-                    NotADoctorLine()
+                    VStack(alignment: .leading, spacing: 4) {
+                        NotADoctorLine()
+                        Text(T("guide.images")).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
                 .padding(.horizontal, Praxis.gutter)
                 .padding(.vertical, 8)
