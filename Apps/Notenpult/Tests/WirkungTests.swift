@@ -460,7 +460,10 @@ final class OriginalAndDeletionTests: XCTestCase {
         XCTAssertFalse(store.hasOriginal(of: saved, page: 1), "Nicht gerichtet: Die Seite ist das Original")
         let original = try XCTUnwrap(store.original(of: saved, page: 0)), page = try XCTUnwrap(store.photo(of: saved, page: 0))
         XCTAssertEqual(original.size.width / original.size.height, photo.size.width / photo.size.height, accuracy: 0.01)
-        XCTAssertGreaterThan(original.size.width * original.size.height, page.size.width * page.size.height)
+        // Auf dem Original ist in der Ecke noch der Tisch zu sehen, auf der gerichteten Seite nur Papier.
+        func corner(_ image: UIImage) throws -> UInt8 { try XCTUnwrap(GrayMap(try XCTUnwrap(image.cgImage), width: 300)).pixels[2 * 300 + 2] }
+        XCTAssertLessThan(try corner(original), 120)
+        XCTAssertGreaterThan(try corner(page), 180)
         XCTAssertEqual(files(store).count, 3)
         // Tauschen: Das Original bleibt bei seiner Seite.
         store.swapPages(0, 1, of: piece.id)

@@ -141,7 +141,7 @@ final class TunerEngine {
     /// Kammerton (Standard 440 Hz), im Profil und im Stimmgerät einstellbar.
     var a4: Double = TunerEngine.storedA4
 
-    static let a4Key = "tuner.a4"
+    nonisolated static let a4Key = "tuner.a4"
 
     static var storedA4: Double {
         let value = UserDefaults.standard.double(forKey: a4Key)
