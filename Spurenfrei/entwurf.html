@@ -37,8 +37,8 @@ function shards(o){const{x0=0,x1=393,y1,fall=120,seed=7,no=[],c=13,keep=1.25,dro
  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const[p,q]=P[j][i];let poly=[[p-2*c,q-2*c],[p+2*c,q-2*c],[p+2*c,q+2*c],[p-2*c,q+2*c]];
   for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){const n=(P[j+b]||[])[i+a];if(!n||(!a&&!b))continue;const mx=(p+n[0])/2,my=(q+n[1])/2,vx=n[0]-p,vy=n[1]-q,S=k=>(k[0]-mx)*vx+(k[1]-my)*vy;const out=[];
    for(let k=0;k<poly.length;k++){const A=poly[k],B=poly[(k+1)%poly.length],sa=S(A),sb=S(B);if(sa<=0)out.push(A);if((sa<0&&sb>0)||(sa>0&&sb<0)){const t=sa/(sa-sb);out.push([A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t])}}poly=out}
-  const t0=(loose||0)+(1-(loose||0))*(q-y1)/fall,u=Math.max(0,Math.min(1,t0+(r()-.5)*.22)),z=r(),g=r();if(t0>.2&&z>Math.pow(1-u,keep)*1.25)continue;
-  const k=t0<.03?1.06:Math.max(.13,(1-u*.95)*(1-Math.min(1,u*4.5)*(.28-g*.28))*(t0<.2?1.03-t0*.15:1)),w=(r()-.5)*Math.max(0,u-.12)*2.9,dy=u*u*drop,dx=(r()-.5)*u*14;
+  const wob=Math.min(1,fall/100)*(7+4*Math.sin(p/23+seed)+3*Math.sin(p/9+2*seed)),t0=(loose||0)+(1-(loose||0))*(q-y1-(loose?0:wob))/fall,u=Math.max(0,Math.min(1,t0+(r()-.5)*.22*Math.min(1,Math.max(0,t0)*3))),z=r(),g=r();if(t0>.2&&z>Math.pow(1-u,keep)*1.25)continue;
+  const k=u<=0?1.12:Math.max(.13,(1-u*.95)*(1-Math.min(1,u*4.5)*(.28-g*.28))*(1.12-Math.min(1,u*4)*.12)),w=(r()-.5)*Math.max(0,u-.12)*2.9,dy=u*u*drop,dx=(r()-.5)*u*14;
   const cx=p+dx,cy=q+dy;poly=poly.map(v=>{const X=(v[0]-p)*k,Y=(v[1]-q)*k;return[cx+X*Math.cos(w)-Y*Math.sin(w),cy+X*Math.sin(w)+Y*Math.cos(w)]});
   if(edge)poly=poly.map(v=>[Math.max(x0,Math.min(x1,v[0])),v[1]]);
   const L=Math.min(...poly.map(v=>v[0])),R=Math.max(...poly.map(v=>v[0])),T=Math.min(...poly.map(v=>v[1])),B=Math.max(...poly.map(v=>v[1]));
@@ -61,61 +61,80 @@ const W=['Erdnüsse','Nüsse','Sesam','Kiwi'];
 const sel=t=>`<span class="tap b" style="display:flex;align-items:center;gap:5px;height:44px">${t}${I('d',18,2.2)}</span>`;
 const go=`<span class="m" style="flex:none">${I('r',18,2)}</span>`;
 const foot='Die KI kann sich verlesen. Es gilt immer die Packung,<br>bei schwerer Allergie lies sie selbst.';
-const last=(n,s,first)=>`<div class="row ${first?'':'ln'}" style="height:78px"><div><div class="b">${n}</div><div class="f" style="margin-top:5px;display:flex;align-items:center;gap:6px;height:25px">${s}</div></div>${go}</div>`;
-const home=()=>plane({y1:350,fall:96,seed:5,keep:1.1})
+const hit=t=>`<b class="b" style="color:var(--at)">${t}</b>`;
+const last=(n,s,first)=>`<div class="row ${first?'':'ln'}" style="height:74px"><div><div class="b">${n}</div><div class="f m" style="margin-top:3px">${s}</div></div>${go}</div>`;
+const NONE='Nichts davon gefunden, keine Garantie';
+const home=()=>plane({y1:356,fall:42,seed:5,keep:.8,c:9,drop:8})
  +at(62,`<div class="row" style="height:44px">${sel('Für mich')}<span class="f">Schwere Allergie</span></div>`,'on')
- +at(116,`<div class="f" style="margin-bottom:4px">Das meide ich</div><div class="w" style="font-size:46px;line-height:50px;letter-spacing:-1.500px">${W.join('<br>')}</div>`,'on')
- +`<div class="abs" style="left:auto;top:288px;width:154px"><div class="btn wh" style="height:48px;font-size:16px;gap:8px">${I('ka',20,1.9)}Karte zeigen</div></div>`
- +at(480,`<div class="h2" style="margin-bottom:2px">Zuletzt geprüft</div>${last('Knusper-Müsli Beere',solid('Haselnüsse')+solid('Kiwi')+'<span style="margin-left:2px">und Spuren</span>',1)}${last('Hafer-Kekse','<span class="m">nichts davon gefunden, keine Garantie</span>')}`)
+ +at(112,`<div class="h2" style="margin-bottom:4px">Das meide ich</div><div class="w" style="font-size:46px;line-height:50px;letter-spacing:-1.500px">${W.join('<br>')}</div>`,'on')
+ +`<div class="abs" style="left:auto;top:294px;width:154px"><div class="btn wh" style="height:48px;font-size:16px;gap:8px">${I('ka',20,1.9)}Karte zeigen</div></div>`
+ +at(446,`<div class="h2" style="margin-bottom:4px">Zuletzt geprüft</div>${last('Knusper-Müsli Beere',`Enthält ${hit('Haselnüsse')}, ${hit('Kiwi')}, dazu Spuren`,1)}${last('Hafer-Kekse',NONE)}`)
  +at(697,`<div class="btn">${I('cam',22,1.9)}Zutatenliste fotografieren</div>`)+tabs('Prüfen');
-// Karte für das Gegenüber (eigene Koordinaten, wird gedreht)
-const waiter=(k=1,st=0)=>`<div class="on" style="position:absolute;left:20px;right:20px;top:${26+st}px"><div class="b" style="font-size:18px;line-height:24px;margin-bottom:12px">Tengo una alergia alimentaria.<br>Mi comida no debe contener:</div><div style="font:600 38px/43px 'Inter Display';letter-spacing:-1.1px">Cacahuetes<br>Frutos de cáscara<div style="font:400 15px/20px Inter;letter-spacing:-.1px;margin:1px 0 6px">almendras, avellanas, nueces, anacardos …</div>Sésamo<br><span style="font:400 17px/20px Inter;letter-spacing:-.2px">Además: </span>Kiwi</div></div>`
- +`<div style="position:absolute;left:20px;right:20px;top:${394+st*1.6}px"><div class="b" style="font-size:18px;line-height:24px;margin-bottom:10px">Incluso cantidades mínimas o trazas pueden ser peligrosas para mí. Por favor, utilice utensilios y superficies limpios.</div><div class="f">¿Podría decirme qué platos puedo comer sin estos ingredientes? ¡Muchas gracias!</div></div>`;
-const panel=(l,date,big,sm)=>at(188,date,'b f',`left:${l}px;right:auto`)+at(228,big,'on',`left:${l+12}px;right:auto;font:600 26px/33px 'Inter Display';letter-spacing:-.7px`)+at(374,`<div class="c m">Spuren von</div><div class="b">${sm}</div>`,'',`left:${l}px;right:auto`);
+// Karte für das Gegenüber (eigene Koordinaten, wird gedreht). Englisch klein darunter bleibt immer (Schutz).
+const waiter=(st=0)=>`<div class="on" style="position:absolute;left:20px;right:20px;top:${22+st}px"><div class="b" style="font-size:18px;line-height:24px;margin-bottom:10px">Tengo una alergia alimentaria grave.<br>Mi comida no debe contener:</div><div style="font:600 38px/43px 'Inter Display';letter-spacing:-1.1px">Cacahuetes<br>Frutos de cáscara<div style="font:400 15px/20px Inter;letter-spacing:-.1px;margin:0 0 4px">almendras, avellanas, nueces, anacardos …</div>Sésamo<br>Kiwi</div></div>`
+ +`<div style="position:absolute;left:20px;right:20px;top:${340+st}px"><div class="b" style="line-height:22px;margin-bottom:8px">Incluso cantidades mínimas o trazas pueden ser peligrosas para mí. Por favor, utilice utensilios y superficies limpios.</div><div class="f">¿Podría decirme qué platos puedo comer sin estos ingredientes? ¡Muchas gracias!</div><div class="c m" lang="en" style="margin-top:8px;line-height:17px">I have a severe food allergy. My meal must not contain: peanuts, tree nuts, sesame, kiwi. Even traces can be dangerous for me.</div></div>`;
+const panel=(l,date,big,sm)=>at(188,date,'b f',`left:${l}px;right:auto`)+at(226,big,'on',`left:${l+12}px;right:auto;font:600 26px/33px 'Inter Display';letter-spacing:-.7px`)+at(362,`<div class="c m">Spuren von</div><div class="b">${sm}</div>`,'',`left:${l}px;right:auto`);
 const radio=on=>on?'<svg width="24" height="24"><circle cx="12" cy="12" r="8" fill="none" stroke="var(--ink)" stroke-width="8"/></svg>':'<svg width="24" height="24"><circle cx="12" cy="12" r="11" fill="none" stroke="var(--mute)" stroke-width="1.300"/></svg>';
 const entry=(t,n,d,x='')=>`<div class="b">${t}</div><div class="row" style="min-height:48px"><div><div class="h2">${n}</div><div class="f m">${d}</div></div>${x||go}</div>`;
-const cards=(b1,b2)=>at(686,`<div style="display:flex;gap:10px"><div class="btn q" style="flex:1">${b1}${I('d',18,2.2)}</div><div class="btn q" style="flex:1">${I('turn',20,2)}${b2}</div></div>`)+at(760,'<div class="btn">Fertig</div>');
+const neu='<span class="f" style="font-weight:400;letter-spacing:-.1px;margin-left:12px">neu seit 27. August</span>';
+const german='<span class="b tap" style="display:inline-flex;align-items:center;height:44px;text-decoration:underline;text-underline-offset:4px">Auf Deutsch lesen</span>';
 const big=(t,s=53,x='')=>`<div style="font:600 ${s}px/${Math.round(s*1.13)}px 'Inter Display';letter-spacing:${-s*.032}px;${x}">${t}</div>`;
 const SCREENS=[
-['01-einstieg','','9:41',plane({y1:286,fall:200,seed:11,keep:1.05,no:[[14,412,262,78]]})
- +at(176,'<div class="b">Enthält</div><div class="w" style="font-size:72px;line-height:78px;letter-spacing:-2.700px">Erdnüsse</div>','on')
- +at(416,'<div class="b">Kann Spuren enthalten</div><div class="w2" style="font-weight:400;font-size:38px;line-height:46px">Erdnüsse</div>')
- +at(532,'<div class="h1">Drin, oder nur<br>Spuren davon?</div><div style="margin-top:12px">Fotografiere die Zutatenliste. Spurenfrei sucht darin nach dem, was du meidest.</div><div class="f m" style="margin-top:10px">Dein Allergenprofil bleibt auf diesem iPhone.</div>')
+['01-einstieg','','9:41',plane({y1:240,fall:180,seed:11,keep:1.05,no:[[14,352,262,84]]})
+ +at(74,'<div class="f">Beispiel</div>','on')
+ +at(124,'<div class="b">Enthält</div><div class="w" style="font-size:72px;line-height:78px;letter-spacing:-2.700px">Erdnüsse</div>','on')
+ +at(358,'<div class="b">Kann Spuren enthalten</div><div class="w2" style="font-weight:400;font-size:38px;line-height:46px">Erdnüsse</div>')
+ +at(486,'<div class="h1">Drin, oder nur<br>Spuren davon?</div><div style="margin-top:12px">Fotografiere die Zutatenliste. Spurenfrei sucht darin nach dem, was du meidest.</div><div class="f m" style="margin-top:10px">Dein Allergenprofil bleibt auf diesem iPhone.</div>')
  +at(760,'<div class="btn">Weiter</div>'),'--stc:#fff'],
-['02-pruefen','','9:41',home(),'--stc:#fff'],
-['03-karte','','20:12',`<div style="position:absolute;left:0;top:0;width:393px;height:606px" class="flip">${plane({y1:304,fall:120,seed:9,h:606,no:[[10,390,373,200]]})}${waiter()}</div>`
- +at(624,'<div class="h2">Leg das iPhone auf den Tisch</div><div class="f m" style="margin-top:2px">Auf Spanisch. Die Karte ersetzt kein Gespräch.</div>')+cards('Español','Umdrehen')],
-['04-ergebnis','','9:42',plane({y1:350,fall:200,seed:4,keep:1.05,no:[[14,436,236,112],[14,546,290,30]]})
+['02-pruefen','','9:44',home(),'--stc:#fff'],
+['03-karte','','20:12',`<div style="position:absolute;left:0;top:0;width:393px;height:580px" class="flip">${plane({y1:284,fall:46,seed:9,h:580,c:9,keep:.8,drop:8,no:[[10,336,373,200]]})}${waiter()}</div>`
+ +at(594,'<div class="h2">Leg das iPhone auf den Tisch</div><div class="f m" style="margin-top:2px">Auf Spanisch. Die Karte ersetzt kein Gespräch.</div>'+german)
+ +at(692,`<div style="display:flex;gap:10px"><div class="btn q" style="flex:1">Español${I('d',18,2.2)}</div><div class="btn q" style="flex:1">${I('turn',20,2)}Umdrehen</div></div>`)+at(760,'<div class="btn">Fertig</div>')],
+['04-ergebnis','','9:42',plane({y1:350,fall:170,seed:4,keep:1.05,no:[[14,428,330,144]]})
  +at(62,`<div class="row" style="height:44px">${rb('x','o')}${rb('star','o')}</div>`)
- +at(122,'<div class="h2">Nicht für dich</div><div class="f">Knusper-Müsli Beere, Hofgold</div>','on')
- +at(192,'<div class="b" style="margin-bottom:2px">Enthält</div><div class="w">Haselnüsse<br>Kiwi</div>','on')
- +at(290,'neu seit deiner Prüfung<br>am 27. August','on f','left:130px;right:auto')
- +at(440,'<div class="b" style="margin-bottom:2px">Spuren von</div><div class="w2">Erdnüssen<br>Sesam</div><div class="f" style="margin-top:2px">Bei schwerer Allergie auch meiden.</div>')
- +at(604,`<div class="row ln" style="height:62px"><div><div class="b">Ganze Liste gelesen</div><div class="f m">10 Zutaten, mit Grund je Fund</div></div>${go}</div><div class="ln c m" style="padding-top:11px">${foot}</div>`)
+ +at(114,'<div class="h1">Nicht für dich</div><div class="f">Knusper-Müsli Beere, Hofgold</div>','on')
+ +at(190,`<div class="b">Enthält</div><div class="w" style="font-size:40px;line-height:46px;letter-spacing:-1.200px">Haselnüsse</div><div class="f" style="margin-bottom:3px">gehört zu: Nüsse</div><div class="w" style="font-size:40px;line-height:46px;letter-spacing:-1.200px">Kiwi${neu}</div>`,'on')
+ +at(432,`<div class="b">Spuren von</div><div class="w2">Erdnüssen<br>Sesam${neu}</div><div class="f" style="margin-top:4px">Bei schwerer Allergie auch meiden.</div>`)
+ +at(590,`<div class="row ln" style="height:62px"><div><div class="b">Ganze Liste gelesen</div><div class="f m">10 Zutaten, mit Grund je Fund</div></div>${go}</div><div class="ln c m" style="padding-top:11px">${foot}</div>`)
  +at(760,`<div class="btn">${I('cam',22,1.9)}Nächste Packung</div>`),'--stc:#fff'],
-['05-produkte','','9:43',plane({y1:324,fall:140,seed:14,keep:1.05,no:[[14,406,290,84],[290,444,103,60]]})
+['05-produkte','','9:43',plane({y1:320,fall:130,seed:14,keep:1.05,no:[[14,400,290,90],[290,440,103,60]]})
  +at(62,`<div class="row" style="height:44px">${sel('Für mich')}<div style="display:flex;gap:8px">${rb('se','o')}${rb('star','o')}</div></div>`,'on')
- +at(122,`<div class="b" style="margin-bottom:8px">Enthält</div><div class="row"><div><div class="w2" style="font-size:28px;line-height:34px">Knusper-Müsli Beere</div><div class="f">Heute. Haselnüsse, Kiwi, dazu Spuren</div></div>${I('r',18,2)}</div><div class="row" style="margin-top:16px"><div><div class="w2" style="font-size:28px;line-height:34px">Sesam-Cracker</div><div class="f">17. August. Sesam</div></div><div class="btn wh" style="height:44px;font-size:15px;padding:0 16px;gap:7px">${I('cam',18,2)}Nachprüfen</div></div>`,'on')
- +at(410,entry('Spuren möglich','Pesto alla Genovese','13. Dezember. Nüsse'))
+ +at(122,`<div class="b" style="margin-bottom:8px">Enthält</div><div class="row"><div><div class="w2" style="font-size:28px;line-height:34px">Knusper-Müsli Beere</div><div class="f">Heute. Haselnüsse, Kiwi, dazu Spuren</div></div>${I('r',18,2)}</div><div class="row" style="margin-top:16px"><div><div class="w2" style="font-size:28px;line-height:34px">Sesam-Cracker</div><div class="f">Vor 4 Monaten. Sesam</div></div><div class="btn wh" style="height:44px;font-size:15px;padding:0 14px;gap:7px">${I('cam',18,2)}Nachprüfen</div></div>`,'on')
+ +at(406,entry('Spuren möglich','Pesto alla Genovese','13. Dezember. Nüsse'))
  +at(506,`<div class="ln" style="padding-top:13px">${entry('Unklar','Pad Thai','20. Dezember. Erdnüsse? Personal fragen')}</div>`)
  +at(608,`<div class="ln" style="padding-top:13px">${entry('Nichts davon gefunden','Hafer-Kekse','23. Dezember. Keine Garantie',`<span style="display:flex;gap:12px;align-items:center">${I('star',20,1.8,'currentColor')}${go}</span>`)}</div>`)
  +tabs('Produkte'),'--stc:#fff'],
 ['06-bezahlseite','','9:41',at(60,`<div style="display:flex;justify-content:space-between"><div class="h1">Rezepte ändern<br>sich. Prüf nach.</div>${rb('x')}</div>`)
  +at(148,'<div class="f m">Beispiel: dasselbe Müsli, zweimal fotografiert</div>')
- +plane({x0:20,x1:191,y0:216,y1:306,fall:74,seed:3,c:11,edge:1,rad:3,drop:8,no:[[0,370,393,60]]})+plane({x0:202,x1:373,y0:216,y1:306,fall:74,seed:8,c:11,edge:1,rad:3,drop:8,no:[[0,370,393,60]]})
- +panel(20,'27. August','Haselnüsse','Erdnüssen')+panel(202,'25. Dezember','Haselnüsse<br>Kiwi, neu','Erdnüssen, Sesam')
- +at(436,'<b class="b">Mit Premium prüfst du unbegrenzt.</b><br><span class="f m">Karte, Personen und Verlauf bleiben gratis.</span>')
- +at(496,`<div class="row ln" style="height:62px;justify-content:flex-start;gap:14px">${radio(1)}<div style="flex:1"><div class="b">Jährlich</div><div class="f m">7 Tage gratis</div></div><div style="text-align:right"><div class="b">24,99 € pro Jahr</div><div class="f m">2,08 € im Monat</div></div></div><div class="row ln" style="height:62px;justify-content:flex-start;gap:14px">${radio()}<div style="flex:1"><div class="b">Monatlich</div><div class="f m">7 Tage gratis</div></div><div class="b">4,99 € pro Monat</div></div><div class="ln"></div>`)
- +at(632,'<div class="c m">Erste Abbuchung am 1. Januar 2027: 24,99 €. Verlängert sich jährlich, bis du kündigst, spätestens 24 Stunden vorher in den iPhone-Einstellungen.</div>')
- +at(700,'<div class="btn">7 Tage gratis testen</div>')
+ +plane({x0:20,x1:191,y0:216,y1:302,fall:58,seed:3,c:9,edge:1,rad:3,drop:8,no:[[0,360,393,60]]})+plane({x0:202,x1:373,y0:216,y1:302,fall:58,seed:8,c:9,edge:1,rad:3,drop:8,no:[[0,360,393,60]]})
+ +panel(20,'27. August','Haselnüsse','Erdnüssen')+panel(202,'25. Dezember','Haselnüsse<br>Kiwi, neu','Erdnüssen<br>Sesam, neu')
+ +at(442,'<b class="b">Mit Premium prüfst du unbegrenzt.</b><br><span class="f m">Karte, Personen und Verlauf bleiben gratis.</span>')
+ +at(500,`<div class="row ln" style="height:62px;justify-content:flex-start;gap:14px">${radio(1)}<div style="flex:1"><div class="b">Jährlich</div><div class="f m">7 Tage gratis</div></div><div style="text-align:right"><div class="b">29,99 € pro Jahr</div><div class="f m">2,50 € im Monat</div></div></div><div class="row ln" style="height:62px;justify-content:flex-start;gap:14px">${radio()}<div style="flex:1"><div class="b">Monatlich</div><div class="f m">7 Tage gratis</div></div><div class="b">4,99 € pro Monat</div></div><div class="ln"></div>`)
+ +at(635,'<div class="c m">Erste Abbuchung am 1. Januar 2027: 29,99 €. Verlängert sich jährlich, bis du kündigst, spätestens 24 Stunden vorher in den iPhone-Einstellungen.</div>')
+ +at(702,'<div class="btn">7 Tage gratis testen</div>')
  +at(766,'<div class="c" style="display:flex;justify-content:space-between;line-height:44px"><span>Käufe wiederherstellen</span><span>Bedingungen</span><span>Datenschutz</span></div>')],
-['07-pruefen-gross','','9:41',plane({y1:466,fall:78,seed:5})
- +at(60,big(`Für mich ${I('d',40,2.4)}`,53,'display:flex;align-items:center;gap:8px')+big(W.join('<br>'),54,'margin-top:2px'),'on')
- +at(376,`<div class="btn wh" style="height:76px;border-radius:38px;font-size:48px;letter-spacing:-1.600px">Karte zeigen</div>`)
- +at(538,big('Zuletzt')+`<div style="font-size:53px;line-height:60px;letter-spacing:-1.700px">Knusper-</div>`)
- +`<div style="position:absolute;left:0;right:0;top:638px;height:26px;background:linear-gradient(transparent,var(--bg))"></div><div style="position:absolute;left:0;right:0;top:664px;height:120px;background:var(--bg)"></div>`
- +at(674,`<div class="btn" style="height:84px;border-radius:42px;font-size:53px;letter-spacing:-1.700px;gap:14px">${I('cam',46,1.9)}Prüfen</div>`)+tabs('Prüfen'),'--stc:#fff'],
-['08-pruefen-dunkel','dark','9:41',home(),'--stc:#fff']];
+['07-pruefen-gross','','9:44',plane({y1:532,fall:38,seed:5,c:9,keep:.8,drop:6})
+ +at(58,big(`Für mich ${I('d',40,2.4)}`,46,'display:flex;align-items:center;gap:8px')+big('Schwere Allergie',44,'white-space:nowrap;font-weight:400')+big('Das meide ich:',46,'margin-top:22px;font-weight:400;font-family:Inter;letter-spacing:-1.8px')+big(W.join('<br>'),56,'margin-top:2px;line-height:64px'),'on')
+ +at(584,`<div class="btn" style="height:84px;border-radius:42px;font-size:53px;letter-spacing:-1.700px;gap:14px">${I('cam',46,1.9)}Prüfen</div><div class="btn q" style="height:78px;border-radius:39px;font-size:46px;letter-spacing:-1.600px;margin-top:10px">Karte zeigen</div>`)+tabs('Prüfen'),'--stc:#fff'],
+['08-pruefen-dunkel','dark','9:44',home(),'--stc:#fff'],
+['09-nichts-gefunden','','9:42',at(62,`<div class="row" style="height:44px">${rb('x')}${rb('star','','currentColor')}</div>`)
+ +at(114,'<div class="h1">Nichts davon gefunden</div><div class="f m">Hafer-Kekse, Backstube Nord</div>')
+ +at(196,`<div class="b" style="margin-bottom:2px">Gesucht</div><div class="w" style="font-weight:300;font-size:46px;line-height:52px">${W.join('<br>')}</div>`)
+ +at(454,'<div class="h2">Das ist keine Garantie.</div><div style="margin-top:4px">Es heißt nur: Diese Wörter und ihre bekannten Decknamen stehen nicht in der gelesenen Liste.</div>')
+ +at(590,`<div class="row ln" style="height:62px"><div><div class="b">Ganze Liste gelesen</div><div class="f m">5 Zutaten, vergleiche sie mit der Packung</div></div>${go}</div><div class="ln c m" style="padding-top:11px">${foot}</div>`)
+ +at(760,`<div class="btn">${I('cam',22,1.9)}Nächste Packung</div>`)],
+['10-gericht-unklar','','20:20',at(62,`<div class="row" style="height:44px">${rb('x')}${rb('star')}</div>`)
+ +at(114,'<div class="h1">Unklar, frag nach</div><div class="f m">Pad Thai</div>')
+ +at(196,'<div class="b" style="margin-bottom:2px">Vermutet</div><div class="w" style="font-size:46px;line-height:52px">Erdnüsse?</div><div style="margin-top:6px">Erdnüsse sind auf dem Teller zu sehen.</div>')
+ +at(330,'<div class="b" style="margin-bottom:2px">Am Foto nicht zu erkennen</div><div class="w2" style="font-weight:300">Nüsse, Sesam, Kiwi</div>')
+ +at(430,`<div class="ln" style="padding-top:16px">Ein Foto zeigt nicht, was in Soße oder Öl steckt. Frag nach allem, was du meidest, bevor du bestellst.</div>`)
+ +at(692,'<div class="btn q">Fertig</div>')+at(760,`<div class="btn">${I('ka',22,1.9)}Karte zeigen</div>`)],
+['11-liste-unvollstaendig','','9:46',at(62,`<div class="row" style="height:44px">${rb('x')}${rb('star')}</div>`)
+ +at(114,'<div class="h1">Unklar, Liste unvollständig</div><div class="f m">Nuss-Nougat-Riegel</div>'.replace('Nuss-Nougat-Riegel','Frühstücksriegel, ohne Marke'))
+ +at(236,'<div class="b" style="margin-bottom:2px">Nicht sicher auszuschließen</div><div class="w" style="font-weight:300;font-size:46px;line-height:52px">Erdnüsse<br>Nüsse<br>Sesam<br>Kiwi</div>')
+ +at(494,`<div class="ln" style="padding-top:16px">Ein Teil der Zutatenliste war nicht lesbar. Es kann mehr enthalten sein.</div>`)
+ +at(590,`<div class="row ln" style="height:62px"><div><div class="b">Nur teilweise gelesen</div><div class="f m">4 Zutaten</div></div>${go}</div>`)
+ +at(692,'<div class="btn q">Fertig</div>')+at(760,`<div class="btn">${I('cam',22,1.9)}Besseres Foto machen</div>`)]];
 const ing=(t,r='',hit)=>`<div style="position:relative;margin:0 -20px;padding:${hit?'8px 20px 9px':'7px 20px'};${hit?'background:var(--a);color:#fff':''};display:flex;justify-content:space-between;align-items:baseline;gap:10px"><span class="${hit?'b':''}">${t}</span><span class="f ${hit?'':'m'}" style="white-space:nowrap">${r}</span></div>`;
 const set=(t,s,x=go)=>`<div class="row ln" style="height:${s?76:54}px"><div><div class="b" style="font-weight:500">${t}</div>${s?`<div class="f" style="margin-top:4px;display:flex;gap:6px;height:24px;align-items:center">${s}</div>`:''}</div>${x}</div>`;
 const EXTRA=[
@@ -123,29 +142,16 @@ const EXTRA=[
  +at(62,`<div class="row" style="height:44px"><span class="b">Ich</span><span class="b tap" style="line-height:44px">Ändern</span></div>`,'on')
  +at(116,'<div class="f">Das meide ich</div><div class="w2">Erdnüsse, Nüsse,<br>Sesam, Kiwi</div>','on')
  +at(308,'<div class="b">Auch Spuren</div><div class="f m">Schwere Allergie: „Spuren von“ zählt als meiden.</div>')
- +at(382,set('Mia',solid('Milch')+solid('Eier')+'<span class="m">Spuren nur als Hinweis</span>')+set('Person hinzufügen','','')+set('Decknamen nachschlagen')+set('Nach drei Monaten erinnern','',`<svg width="51" height="31"><rect width="51" height="31" rx="15.500" fill="var(--ink)"/><circle cx="35.500" cy="15.500" r="13.500" fill="#fff"/></svg>`)+set('Abo und Daten')+set('Hinweise und Quellen'))
+ +at(382,set('Mia','<span class="m">'+hit('Milch, Eier')+'. Spuren nur als Hinweis</span>')+set('Person hinzufügen','','')+set('Decknamen nachschlagen')+set('Nach drei Monaten erinnern','',`<svg width="51" height="31"><rect width="51" height="31" rx="15.500" fill="var(--ink)"/><circle cx="35.500" cy="15.500" r="13.500" fill="#fff"/></svg>`)+set('Abo und Daten')+set('Hinweise und Quellen'))
  +tabs('Ich'),'--stc:#fff'],
-['z2-nichts-gefunden','','9:42',at(62,`<div class="row" style="height:44px">${rb('x')}${rb('star','','currentColor')}</div>`)
- +at(122,'<div class="h2">Nichts davon gefunden</div><div class="f m">Hafer-Kekse, Backstube Nord</div>')
- +at(192,`<div class="b" style="margin-bottom:2px">Gesucht</div><div class="w" style="font-weight:300">${W.join('<br>')}</div>`)
- +at(472,'<div class="h2">Das ist keine Garantie.</div><div style="margin-top:4px">Es heißt nur: Diese Wörter und ihre bekannten Decknamen stehen nicht in der gelesenen Liste.</div>')
- +at(604,`<div class="row ln" style="height:62px"><div><div class="b">Ganze Liste gelesen</div><div class="f m">5 Zutaten, vergleiche sie mit der Packung</div></div>${go}</div><div class="ln c m" style="padding-top:11px">${foot}</div>`)
- +at(760,`<div class="btn">${I('cam',22,1.9)}Nächste Packung</div>`)],
 ['z3-gelesene-liste','','9:42',at(62,`<div class="row" style="height:44px">${rb('l')}<span class="b">Gelesene Liste</span><span style="width:44px"></span></div>`)
  +at(122,ing('Haferflocken (52 %)','Gluten')+ing('Dinkelflakes','Gluten')+ing('Zucker')+ing('Haselnüsse (8 %)','gehört zu Nüsse',1)+ing('Fruchtmischung (Erdbeere, <u style="text-underline-offset:3px">Kiwi</u>, Himbeere)','dein Eintrag',1)+ing('Süßmolkenpulver','Milch')+ing('Sonnenblumenöl')+ing('Honig')+ing('Emulgator: Lecithine','Soja möglich')+ing('Speisesalz'))
  +`<svg class="pl" width="393" height="852"><path d="${shards({y1:552,fall:62,seed:41,keep:.7,drop:4,loose:.25,no:[[0,612,393,80],[0,500,393,68]]})}" fill="var(--a)"/></svg>`
  +at(620,'<div class="b">„Kann Spuren von Erdnüssen und Sesam enthalten.“</div><div class="c m" style="margin-top:6px">Abgleich auf deinem iPhone, Liste vom 28.11.2026.<br>Grau: weitere Allergene, die nicht zu dir gehören.</div>')
  +at(760,'<div class="btn q">Gelesenen Text berichtigen</div>')],
-['z4-karte-zu-mir','','20:12',plane({y1:352,fall:120,seed:9,no:[[10,438,373,220]]})+waiter(1,40)
- +cards('Español','Umdrehen'),'--stc:#fff'],
-['z5-gericht-unklar','','20:20',at(62,`<div class="row" style="height:44px">${rb('x')}${rb('star')}</div>`)
- +at(122,'<div class="h2">Unklar, frag das Personal</div><div class="f m">Pad Thai</div>')
- +at(192,'<div class="b" style="margin-bottom:2px">Vermutet</div><div class="w">Erdnüsse?</div><div style="margin-top:8px">Erdnüsse sind auf dem Teller zu sehen.</div>')
- +at(330,'<div class="b" style="margin-bottom:2px">Am Foto nicht zu erkennen</div><div class="w2" style="font-weight:300">Nüsse, Sesam, Kiwi</div>')
- +at(440,`<div class="ln" style="padding-top:16px">Ein Foto zeigt nicht, was in Soße oder Öl steckt. Frag nach allen vier Zutaten, bevor du bestellst.</div>`)
- +at(692,'<div class="btn q">Fertig</div>')+at(760,`<div class="btn">${I('ka',22,1.9)}Karte zeigen</div>`)],
-['z6-gross-weiter','','9:41',at(66,big('Zuletzt')+`<div style="font-size:53px;line-height:60px;letter-spacing:-1.700px;margin-top:8px">Knusper-<br>Müsli Beere</div><div style="margin-top:8px"><span style="background:var(--a);color:#fff;font:600 46px/56px 'Inter Display';letter-spacing:-1.400px;padding:0 12px 4px;display:inline-block;margin-bottom:6px">Haselnüsse</span><br><span style="background:var(--a);color:#fff;font:600 46px/56px 'Inter Display';letter-spacing:-1.400px;padding:0 12px 4px;display:inline-block">Kiwi</span></div><div style="font-size:46px;line-height:54px;letter-spacing:-1.500px;margin-top:14px">Spuren von<br>Erdnüssen,<br>Sesam</div>`)
- +`<div style="position:absolute;left:0;right:0;top:638px;height:26px;background:linear-gradient(transparent,var(--bg))"></div><div style="position:absolute;left:0;right:0;top:664px;height:120px;background:var(--bg)"></div>`
- +at(674,`<div class="btn" style="height:84px;border-radius:42px;font-size:53px;letter-spacing:-1.700px;gap:14px">${I('cam',46,1.9)}Prüfen</div>`)+tabs('Prüfen')]];
+['z4-karte-reiter','','20:12',plane({y1:326,fall:46,seed:9,c:9,keep:.8,drop:8,no:[[10,378,373,200]]})+waiter(42)
+ +at(576,german)
+ +at(627,`<div class="btn q">Español${I('d',18,2.2)}</div>`)+at(697,`<div class="btn">${I('turn',20,2)}Dem Gegenüber zeigen</div>`)+tabs('Karte'),'--stc:#fff'],
+['z6-gross-weiter','','9:44',at(66,big('Zuletzt geprüft',46)+`<div style="font-size:46px;line-height:54px;letter-spacing:-1.500px;margin-top:10px"><b class="b">Knusper-<br>Müsli Beere</b><br>Enthält<br>${hit('Haselnüsse')},<br>${hit('Kiwi')},<br>dazu Spuren</div><div class="ln" style="font-size:46px;line-height:54px;letter-spacing:-1.500px;margin-top:14px;padding-top:12px"><b class="b">Hafer-Kekse</b><br>Nichts davon<br>gefunden,<br>keine Garantie</div>`)+tabs('Prüfen')]];
 
 const put=(id,l)=>document.getElementById(id).innerHTML=l.map(([n,c,t,h,s])=>'<div class="s '+c+'" id="'+n+'" style="'+(s||'')+'">'+status(t)+h+'<div class="hi"></div></div>').join('');put('all',SCREENS);put('ex',EXTRA);document.fonts.ready.then(()=>document.body.dataset.ok=1)</script></body></html>

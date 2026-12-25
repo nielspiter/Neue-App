@@ -30,3 +30,6 @@ Keine Seite braucht ein Beispielfoto. Für Store-Bilder und den Demo-Lauf der Ka
 - **Preise:** Gezeichnet sind 5,99 € und 26,99 € aus scripts/asc_preise.json. APP.md nennt 2,99 € und 14,99 €, alte Fotos 4,99 € und 29,99 €. In der App kommt der Preis immer aus dem Store.
 - **Fehler im heutigen Code:** Nach dem Kochen gilt alles Passende als ganz verbraucht, auch vier Eier, wenn zwei gebraucht wurden (`markPantryUsed`). Auf Seite 06 gehört je Zutat ein „noch etwas da“. Nicht gezeichnet, weil es die Funktion noch nicht gibt.
 - „Restlos gegessen“ spielt mit dem Arbeitsnamen. Bei neuem Namen und in anderen Sprachen trägt der Satz auch allein („All gone“).
+
+## Nachtrag vor dem Einbau (verbindlich)
+Namen stehen links bei 20, Tage rechts; nur Fälliges kippt. Das Rot beginnt unter der Uhr und endet nach der fälligen Zeile. 04: Titel „Das rettet“, Knopf „Jetzt kochen“. 08: „Beispiel“ unter dem Brett. 13: Tage im Rot.

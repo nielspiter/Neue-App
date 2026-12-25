@@ -39,3 +39,10 @@ Besser als jetzt wären außerdem zwei eigene Kleiderfotos in Salbei und Altrosa
 - 05: Vier Meide-Farben sind naturgemäß greller als die Palette und ziehen den Blick nach unten.
 - Bei Paletten mit fast gleichen Nachbarn (Dunkler Winter) müssen Streifen durch 0,5 pt helle Kante getrennt werden; in Dunkel braucht Schwarz dieselbe Kante. Nicht gezeichnet.
 - Hängen mehr als drei Teile oder zwei an Nachbarstreifen, zeigt 02 nur das jeweils neueste mit Abstand von mindestens drei Streifen; der Rest steht auf 05.
+
+## Nach Prüfung 1 geändert (verbindlich)
+- 04: eigenes Selfie 120 × 150 neben dem Namen (im Bild gezeichneter Platzhalter „Beispiel“), Streifen 270 lang.
+- 02/08: zwei Fotos je 168,5 × 118 in einer Reihe mit 22 Rand; ein einzelnes Teil nimmt die volle Breite.
+- 05: Bänder 40 hoch und 188 breit, alle Fotos auf Kante 208, mindestens 8 Abstand, Urteil mit Bezug („knapp neben Schiefer“, „Ein Teil liegt nah an Schwarz.“).
+- 03: Jeansbein statt Hüfte; „Licht ausgleichen“ statt „Ladenlicht“.
+- Menü 88 hoch mit Symbolen, „Tücher“ heißt als Reiter „Anprobe“. „Noch offen“ ist ein graues Feld ohne Umriss. Alle Seitentitel auf einer Höhe.

@@ -16,11 +16,11 @@
 | 11 Quiz | Wie heißt das? | Fund |
 
 ## Regeln
-- Nur Funde haben einen weißen Rand. Der Fuchs hat keinen mehr: er wohnt hier, er ist kein Sticker.
+- Funde haben keinen weißen Rand (Wunsch des Inhabers): sauber ausgeschnitten, weicher Schatten, nachts ein leiser Schein.
 - Nur Funde sind Fotos, nur der Fuchs und seine Welt sind gezeichnet.
 - Orange `#D9480F` = Knopf und Auswahl. Fuchsfell `#F0672A`. Gras `#4FAE5B` nur als 7 pt starke Kante, nie Fläche.
 - Hell: Himmel `#EFF5FD`, Erde `#C2D0EC`, Kammer `#FFFFFF`, Gang `#D5E0F3`, Schatten `#8FA5D0` 75 %. Dunkel: `#0C0F1C`, `#1A2036`, `#2D3656`, `#222A46`, Schatten `#11172A`, Pfoten `#3C4677`. Text `#1B1F3B` / `#F4F5FA`, leise `#565C73` / `#B4B8C8`.
-- Die Himmelsfarbe ist einen Hauch kräftiger als der Standard (`#F6F7F9`), sonst verschwinden weiße Schnauze und weißer Stickerrand.
+- Die Himmelsfarbe ist einen Hauch kräftiger als der Standard (`#F6F7F9`), sonst verschwindet die weiße Schnauze.
 - Schrift SF Rounded (im Bild Nunito). Titel 40/44, 36, 32 heavy; Text 19/26; klein 14 bis 16. Knopf 64 pt hoch, Kapsel, Rand 20. Kammern Rand 12, Inhalt Rand 44.
 - Die Pfoten als Sicherheitsanzeige entfallen: Pfoten zählten auch die Monatsaufgabe. Die Sicherheit steht jetzt als Wort im Satz.
 

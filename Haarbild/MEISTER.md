@@ -22,13 +22,15 @@ Verworfen: Haarfeld aus Strichen (sieht nach Schmuck aus, zeichnet dieselbe Sach
 | z1, z2, z3 | Ansatz verändert, Naht ziehen, erster Check. |
 
 ## Maße und Farben
-- Rand 20, Fuge zwischen Streifen 2, orange Kante 3, Titel 34/39 halbfett (Ergebnis 29/34), Text 17/22, Neben 15/20, Knopf 54 rund, Leiste nur Wörter.
+- Rand 20, Fuge zwischen Streifen 2, hellblaue Kante 3, Titel 34/39 halbfett (Ergebnis 29/34), Text 17/22, Neben 15/20, Knopf 54 rund, Leiste nur Wörter.
 - Seite #FFFFFF, dunkel #0F1013. Schrift #17181C / #F2F3F5. Neben #5C626B / #A9AEB7. Leerer Platz #EEF1F5 / #1B1D22.
-- Orange #FF5A36 (dunkel #FF7352) heißt genau eins: **hier beginnt das neueste Foto**. Nie Knopf, nie Warnung.
-- Im STILREGISTER steht kein Eintrag für Haarbild. Der Ton stammt aus APP.md und liegt sehr nah an Monatsrest (#FF5A3C). Bitte entscheiden und eintragen.
+- Hellblau #00A3E0 (dunkel #3DBCEF) heißt genau eins: **hier beginnt das neueste Foto**. Nie Knopf, nie Warnung.
+- Am 25.12. von Orange auf Hellblau umgestellt: Orange lag zu nah an einer Schwester-App.
+- Beschriftungen auf Fotos stehen immer auf einem dunklen Verlauf (oben Schwarz 62 %, läuft unter der Schrift aus).
+- Streifen sind immer gleich breit und zeigen denselben Ausschnitt; die hellblaue Kante liegt darüber.
 
 ## Bewegung
-- Ergebnis: Naht fährt in 0,9 s vom rechten Rand zur Mitte und legt dabei das neue Foto frei. Bei „Bewegung reduzieren“ steht sie sofort.
+- Ergebnis: Naht fährt beim Öffnen einmal auf 20 %, dann 80 % und zurück zur Mitte (1,2 s). Bei „Bewegung reduzieren“ steht sie, dazu „Zum Vergleichen ziehen“.
 - Nach dem Sichern schiebt sich der neue Streifen auf Heute in den leeren Platz.
 - Naht folgt dem Finger, leichtes Klopfen an der Mitte.
 

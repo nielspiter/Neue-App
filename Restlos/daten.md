@@ -17,8 +17,8 @@ Rezepte (Reihenfolge = was am ehesten fällig ist):
 3. Nudeln mit Blumenkohl, 25 Min. Blumenkohl, Cherrytomaten. Es fehlen Nudeln.
 Montag gekocht: Kartoffel-Paprika-Pfanne. Reste-Gerichte diese Woche mit dem Reis 2 von 3.
 
-Nach dem Kochen: Reis, Zucchini, Eier verbraucht. Offen: Feta 1, Cherrytomaten 2, Naturjoghurt 5, Blumenkohl 6.
-Woche ab Mo, 11. Jan.: gegessen Paprika 1,20 (Mo), Kartoffeln 1,50 (Mo), Brokkoli 1,80 (Di), Reis 0,30, Zucchini 0,80, Eier 1,60 (Do) = 7,20, gezeigt „7 €“. Weggeworfen: Sahne 0,90 (Mi), gezeigt „1 €“. 6 gegessen, 1 weggeworfen.
+Nach dem Kochen: Reis und Zucchini gegessen, 2 von 4 Eiern übrig. Offen: Feta 1, Cherrytomaten 2, Naturjoghurt 5, Blumenkohl 6, Eier 14.
+Woche ab Mo, 11. Jan.: gegessen Paprika 1,20 (Mo), Kartoffeln 1,50 (Mo), Brokkoli 1,80 (Di), Möhren 1,60 (Mi), Reis 0,30, Zucchini 0,80 (Do) = 7,20, gezeigt „7 €“. Weggeworfen: Sahne 0,90 (Mi), gezeigt „1 €“. 6 gegessen, 1 weggeworfen.
 Einkauf: Nudeln (für Nudeln mit Blumenkohl), Basilikum (selbst), erledigt: Milch.
 Immer da: Salz, Pfeffer, Öl, Zucker, Mehl, Zwiebeln.
 Gratis: 3 Fotos, nach diesem noch 2. Preise siehe MEISTER.md.

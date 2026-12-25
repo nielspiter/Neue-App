@@ -1,6 +1,8 @@
 # Bauplan Habgut, nach Wirkung
 Pfade unter `Apps/Habgut/Sources`. Maße in pt bei 393 × 852. Neue Texte in allen 8 Sprachen über `tools/texte.py`, hier de / en. Nichts davon ist gebaut oder am Gerät geprüft.
 
+**Nach Prüfung 1 geändert, die Bilder gelten:** 01 Bild bis 460, Feld „Fernseher weg“. 03 Haken-Kreis 28 (Tippfläche 44) statt „dabei/offen“, Tippen auf den Text öffnet Details, Textknopf „Alle 7“, Satz „Hake ab, was stimmt. Ohne Haken kommt es nicht in die Liste.“ 05 Fotoausschnitt 64 × 64, Radius 10, Modellbild nur ohne Foto. 06 „bleiben dir 2 Raumfotos“. 07 Raumnamen 40, Knopf rollt mit. 08 Fernseher mit hellerer Fläche (eigenes dunkles Bild). 09 leerer Raum „nicht erfasst“. 10 Balken 12 pt statt Möbelreihen, Hauptknopf „Liste als PDF“, „Schaden melden“ als Zeile. 11 ohne Tür.
+
 ## 1. Modell statt Linien: `Plan.swift`
 - Bilder: `meister/quelle/bild/<stück>.png` (200 Pixel je Meter, durchsichtig, mit Schatten) und `<stück>-frei.png` (ohne Schatten, für Listen) in `Assets.xcassets`; `masse.json` = [links, oben, Breite, Höhe] in Metern ab Bodenmitte des Stücks. `objekt.json` = nur das Stück.
 - Projektion: x·s, Tiefe·0,743·s, Höhe·0,669·s. Raum: Wandhöhe 2,0 m, Tiefe 3,4 m. s = (353 − 4·(n+1)) / Summe der Raumbreiten je Reihe. Rückwand und Boden sind Rechtecke, Mauer 4 pt oben und seitlich, vorn offen. Reihenabstand 10, Sockel 44: Name 15 halbfett, Wert 13.

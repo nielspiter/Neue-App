@@ -48,3 +48,11 @@ Echte CC0-Fotos aus `qa/beispielfotos` (Bowl, Tofu, Hähnchen, Salat, Ei, Curry)
 
 ## Blindnote
 `note.md`: nicht benotet, „älteste Gestaltung“. Behoben: Braun-Gold-Verlauf, Ampel-Kasten, Kartenstapel, drei Zahlenkacheln, angeschnittene Inhalte an der Leiste. Abgrenzung zu Kalorama: keine Kalorien, nur Netto-Kohlenhydrate und Tausch.
+
+## Nach der Prüfung geändert (gilt, wo es oben anders steht)
+- 03 zeigt die Bowl in der Dose, rechts darüber hinaus. Innenbreite = (353 − Rand) ÷ Tagessumme × Budget, mindestens 130.
+- Nach dem Tausch ist das Foto entfärbt und abgedunkelt, darauf „Halloumi statt Falafel“. „Etwa 45 g weniger“ statt einer Spanne.
+- Eiweiß und Fett in zwei Zeilen. Zahlen auf Fotos in normaler Strichstärke, Verlauf 55 bis 78 %.
+- Verlauf: Rand 3, kein Schatten. Der laufende Tag zählt noch nicht („5 von 6 Tagen“). Etappen zählen Tage zusammen, nicht am Stück. Ohne Foto: erster Buchstabe im Fach.
+- Größte Schrift: Datum, „23 g“ in der Dose, beide Knöpfe rollen mit.
+- Huhn und Salat farbkorrigiert (`quelle/foto2.py`), Curry durch Nudeln mit Bolognese ersetzt (CC0). Preise wie im Code.

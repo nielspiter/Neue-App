@@ -14,6 +14,6 @@ Heute: Freitag, 25. Dezember 2026, 9:41. Mann, 34, Sorge Geheimratsecken, glatte
 - Änderung: Mildes Shampoo seit 15. November.
 - Pflege: 6 Schritte. Kopfhaut-Massage täglich (heute erledigt). Mild und lauwarm waschen 2 von 4 diese Woche (22. und 24. Dezember). Dazu Sanft trocknen, Frisur locker tragen, Sanft bürsten, Kopfhaut vor Sonne schützen.
 - Gratis: 3 Checks, alle 3 gemacht. Kein Abo. Verlauf, Vergleich und Bericht bleiben frei.
-- Preise (Vorschlag APP.md): 34,99 € im Jahr (2,92 € im Monat), 7 Tage gratis; 7,99 € im Monat ohne Gratis-Tage. Erste Abbuchung 1. Januar 2027.
+- Preise im Bild = Beispielpreise des heutigen Codes: 29,99 € im Jahr (2,50 € im Monat), 7 Tage gratis; 4,99 € im Monat ohne Gratis-Tage. In der App kommen sie aus StoreKit. Erste Abbuchung 1. Januar 2027.
 - Erinnerungen: an den Check an, abends an die Pflege aus. Sprache wie das iPhone.
 - Zusatzseite „Etwas lichter“ ist ein eigenes Beispiel und gehört nicht zu dieser Reihe.
