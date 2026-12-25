@@ -836,6 +836,8 @@
 "paywall.price.month" = "%@ per maand";
 "paywall.terms" = "%@. Wordt automatisch verlengd, altijd opzegbaar.";
 "paywall.terms.trial" = "Vanaf %1$@ %2$@. Wordt automatisch verlengd, altijd opzegbaar.";
+"paywall.terms.short" = "Wordt automatisch verlengd, altijd opzegbaar.";
+"paywall.terms.short.trial" = "Eerste betaling op %@. Wordt automatisch verlengd, altijd opzegbaar.";
 "q.count" = "Vraag %1$d van %2$d";
 "rest.done" = "Set %1$d is genoteerd, %2$@";
 "rest.look" = "Toont de volgende set";

@@ -4,7 +4,7 @@ import Charts
 import PhotoCore
 
 /// Reiter „Ich“: in einem Satz, was insgesamt bewegt wurde, die drei besten Gewichte auf ihrer Stange und der Weg zu allen Übungen,
-/// darunter ruhige Zeilen in zwei benannten Gruppen. Premium steht als letzte Zeile.
+/// darunter der Fortschritt in Bildern und ruhige Zeilen für die Einstellungen. Premium steht als letzte Zeile.
 struct MeScreen: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(CoreServices.self) private var core
@@ -140,6 +140,9 @@ struct MeScreen: View {
     private var results: some View {
         let weight = measures.first(where: { $0.measureKind == .weight })
         let open = ProgressMath.openFaults(checks).count
+        let hints = open == 0 ? "" : open == 1 ? T("me.tech.open.one") : T("me.tech.open", open)
+        let weightText = weight.map { WeightUnit.current.format($0.weightKg) } ?? ""
+        let month = Date.now.formatted(.dateTime.month(.wide).locale(AppLanguage.locale)).firstUppercased
         return VStack(alignment: .leading, spacing: 0) {
             SectionTitle(T("me.group.progress"))
             NavigationLink { StatsScreen() } label: {
@@ -150,23 +153,35 @@ struct MeScreen: View {
                 }
             }
             Hairline()
-            NavigationLink { MeasuresScreen() } label: {
-                RegisterRow(title: T("me.measures.short"), value: weight.map { WeightUnit.current.format($0.weightKg) } ?? "")
-            }
-            Hairline()
-            NavigationLink { CalendarScreen() } label: {
-                RegisterRow(title: T("me.calendar"),
-                            value: Date.now.formatted(.dateTime.month(.wide).locale(AppLanguage.locale)).firstUppercased)
-            }
-            Hairline()
-            Menu {
-                Button(T("me.faults")) { sheet = .faults }
-                Button(T("me.techprogress")) { sheet = .techniqueProgress }
-            } label: {
-                RegisterRow(title: T("me.technique"), value: open == 0 ? "" : open == 1 ? T("me.tech.open.one") : T("me.tech.open", open))
+            if typeSize.isAccessibilitySize {
+                NavigationLink { MeasuresScreen() } label: { RegisterRow(title: T("me.measures.short"), value: weightText) }
+                Hairline()
+                NavigationLink { CalendarScreen() } label: { RegisterRow(title: T("me.calendar"), value: month) }
+                Hairline()
+                Menu { techniqueChoices } label: { RegisterRow(title: T("me.technique"), value: hints) }
+            } else {
+                // Drei Bilder nebeneinander wie die Bestwerte oben: die Trainingstage des Monats, der Körper, die Haltung.
+                HStack(alignment: .top, spacing: 12) {
+                    NavigationLink { CalendarScreen() } label: {
+                        PictureTile(title: T("me.calendar"), value: month) { MonthDots(trained: Set(workouts.map(\.start))) }
+                    }
+                    NavigationLink { MeasuresScreen() } label: {
+                        PictureTile(title: T("me.measures.short"), value: weightText) { Image("figur-stand").resizable().interpolation(.high).scaledToFit() }
+                    }
+                    Menu { techniqueChoices } label: {
+                        PictureTile(title: T("me.technique"), value: hints) { BodyFigureView(figure: .standard(.squat), showsFloor: false) }
+                    }
+                }
+                .padding(.top, 18)
             }
         }
         .buttonStyle(.plain)
+    }
+
+    @ViewBuilder
+    private var techniqueChoices: some View {
+        Button(T("me.faults")) { sheet = .faults }
+        Button(T("me.techprogress")) { sheet = .techniqueProgress }
     }
 
     private var options: some View {
@@ -312,6 +327,65 @@ struct LiftTile: View {
         .frame(maxWidth: .infinity, alignment: Alignment(horizontal: alignment, vertical: .top))
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// Bild, darunter Name und Wert; drei davon stehen auf „Ich“ nebeneinander.
+struct PictureTile<Picture: View>: View {
+    let title: String
+    let value: String
+    @ViewBuilder let picture: () -> Picture
+
+    var body: some View {
+        VStack(spacing: 0) {
+            picture()
+                .frame(height: 92)
+                .frame(maxWidth: .infinity)
+                .accessibilityHidden(true)
+            Text(title.softHyphens)
+                .font(Brand.font(.body))
+                .foregroundStyle(Brand.ink)
+                .padding(.top, 8)
+            if !value.isEmpty {
+                Text(value).font(Brand.font(.subheadline)).foregroundStyle(Brand.muted)
+            }
+        }
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity, alignment: .top)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Der laufende Monat als Punkte, eine Woche je Reihe; voll sind die Tage mit Training.
+struct MonthDots: View {
+    let trained: Set<Date>
+    var month: Date = .now
+
+    /// Ein Eintrag je Tag: Spalte, Reihe und ob an ihm trainiert wurde.
+    static func days(_ month: Date, trained: Set<Date>, calendar: Calendar = .current) -> [(column: Int, row: Int, trained: Bool)] {
+        guard let start = calendar.dateInterval(of: .month, for: month)?.start,
+              let count = calendar.range(of: .day, in: .month, for: month)?.count else { return [] }
+        let leading = (calendar.component(.weekday, from: start) - calendar.firstWeekday + 7) % 7
+        let active = Set(trained.filter { calendar.isDate($0, equalTo: month, toGranularity: .month) }.map { calendar.component(.day, from: $0) })
+        return (1...count).map { day in
+            let cell = leading + day - 1
+            return (column: cell % 7, row: cell / 7, trained: active.contains(day))
+        }
+    }
+
+    var body: some View {
+        let days = Self.days(month, trained: trained)
+        Canvas { context, size in
+            let step = min(size.width / 7, size.height / 6)
+            let left = (size.width - 7 * step) / 2
+            let rows = CGFloat((days.last?.row ?? 0) + 1)
+            let top = (size.height - rows * step) / 2
+            for day in days {
+                let dot = CGRect(x: left + (CGFloat(day.column) + 0.14) * step, y: top + (CGFloat(day.row) + 0.14) * step, width: 0.72 * step, height: 0.72 * step)
+                context.fill(Path(ellipseIn: dot), with: .color(day.trained ? Brand.ink : Brand.surface2))
+            }
+        }
     }
 }
 

@@ -836,6 +836,8 @@
 "paywall.price.month" = "%@ al mes";
 "paywall.terms" = "%@. Se renueva automáticamente, cancela cuando quieras.";
 "paywall.terms.trial" = "Desde el %1$@, %2$@. Se renueva automáticamente, cancela cuando quieras.";
+"paywall.terms.short" = "Se renueva automáticamente, cancela cuando quieras.";
+"paywall.terms.short.trial" = "Primer pago el %@. Se renueva automáticamente, cancela cuando quieras.";
 "q.count" = "Pregunta %1$d de %2$d";
 "rest.done" = "Serie %1$d anotada, %2$@";
 "rest.look" = "Muestra la siguiente serie";

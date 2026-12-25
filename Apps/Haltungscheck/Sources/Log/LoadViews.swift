@@ -120,7 +120,7 @@ struct LiftImage: View, Animatable {
     }
 }
 
-/// Dieselbe Übung angehoben: die ganze Hantel, unter dem Gewicht leicht gebogen. Übungen ohne Langhantel zeigen auch hier ihr Gerät.
+/// Dieselbe Übung angehoben: das Ende der Hantel aus der Nähe, unter dem Gewicht gebogen. Übungen ohne Langhantel zeigen auch hier ihr Gerät.
 struct RaisedImage: View, Animatable {
     @Environment(\.colorScheme) private var scheme
     let lift: Lift
@@ -201,7 +201,7 @@ struct LiftDrawing {
     func drawRaised(in context: GraphicsContext, size: CGSize, bend: Double, colors: LoadColors) {
         switch gear {
         case .barbell:
-            LoadArc(plates: LiftLoad.plates(kg: kg, previous: previous, equipment: lift.equipment, unit: unit), bend: bend)
+            LoadArc(plates: LiftLoad.plates(kg: kg, previous: previous, equipment: lift.equipment, unit: unit), bend: bend, isClose: true)
                 .draw(in: context, size: size, colors: colors)
         case .pin, .disc:
             let high = LoadPlace(size: LoadArc.size, diameter: 190, gap: 14, sleeve: 60)

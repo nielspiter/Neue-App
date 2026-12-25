@@ -215,10 +215,9 @@ struct SetPaywall: View {
         } else {
             let isLarge = typeSize.isAccessibilitySize
             VStack(alignment: .leading, spacing: isLarge ? 0 : 8) {
-                ForEach(offers) { offer in
-                    if isLarge, offer.id != offers.first?.id { Hairline() }
-                    planRow(offer)
-                }
+                // Größte Schrift: Der gewählte Preis steht schon groß über dem Knopf; hier bleibt nur der andere zum Tauschen.
+                let shown = isLarge ? offers.filter { $0.id != selected?.id } : offers
+                ForEach(shown) { offer in planRow(offer) }
                 if isSample {
                     Text(coreText("paywall.fine.sample")).font(Brand.font(.caption)).foregroundStyle(Brand.muted)
                 }
@@ -333,12 +332,20 @@ struct SetPaywall: View {
         .frame(maxWidth: .infinity)
     }
 
-    /// Ein Satz: erster Abbuchungstag, Preis, Verlängerung und Kündigung.
+    /// Ein Satz: erster Abbuchungstag, Preis, Verlängerung und Kündigung. Bei größter Schrift steht der Preis groß direkt über dem Knopf
+    /// und wird hier nicht wiederholt.
     private func terms(_ offer: Offer) -> String {
+        if typeSize.isAccessibilitySize {
+            guard offer.trialDays > 0 else { return T("paywall.terms.short") }
+            return T("paywall.terms.short.trial", chargeDay(offer).dayMonth)
+        }
         let price = T(offer.isYearly ? "paywall.price.year" : "paywall.price.month", Self.keepTogether(offer.price))
         guard offer.trialDays > 0 else { return T("paywall.terms", price) }
-        let charge = Calendar.current.date(byAdding: .day, value: offer.trialDays, to: CoreClock.now) ?? CoreClock.now
-        return T("paywall.terms.trial", charge.dayMonth, price)
+        return T("paywall.terms.trial", chargeDay(offer).dayMonth, price)
+    }
+
+    private func chargeDay(_ offer: Offer) -> Date {
+        Calendar.current.date(byAdding: .day, value: offer.trialDays, to: CoreClock.now) ?? CoreClock.now
     }
 
     /// Drei Verweise in einer Zeile; passt es nicht, untereinander.

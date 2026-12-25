@@ -2,7 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// „Übungen“: Suche, die zuletzt trainierten mit ihrem Gewicht auf der Stange und alle übrigen nach Muskelgruppe.
+/// „Übungen“: Suche, die zuletzt trainierten mit ihrem Gewicht auf der Stange und alle übrigen als Tafel: je Muskelgruppe der Mensch mit
+/// dem Muskel in Blau.
 struct LiftsListScreen: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(CoreServices.self) private var core
@@ -76,19 +77,68 @@ struct LiftsListScreen: View {
         let lifts = LiftLibrary.allLifts(custom: custom)
         let counts = Dictionary(grouping: lifts, by: \.muscle).mapValues(\.count)
         let muscles = MuscleGroup.allCases.filter { (counts[$0] ?? 0) > 0 }
+        let columns = Array(repeating: GridItem(.flexible(), spacing: 12, alignment: .top), count: 3)
         return VStack(alignment: .leading, spacing: 0) {
             SectionTitle(T("lifts.everything"))
                 .padding(.top, 32)
                 .padding(.bottom, 4)
-            ForEach(muscles, id: \.self) { muscle in
-                NavigationLink { MuscleLiftsScreen(muscle: muscle) } label: {
-                    RegisterRow(title: muscle.title, value: "\(counts[muscle] ?? 0)")
-                        .frame(minHeight: 56)
+            if typeSize.isAccessibilitySize {
+                ForEach(muscles, id: \.self) { muscle in
+                    NavigationLink { MuscleLiftsScreen(muscle: muscle) } label: {
+                        RegisterRow(title: muscle.title, value: "\(counts[muscle] ?? 0)")
+                            .frame(minHeight: 56)
+                    }
+                    .buttonStyle(.plain)
+                    if muscle != muscles.last { Hairline() }
                 }
-                .buttonStyle(.plain)
-                if muscle != muscles.last { Hairline() }
+            } else {
+                LazyVGrid(columns: columns, alignment: .leading, spacing: 18) {
+                    ForEach(muscles, id: \.self) { muscle in
+                        NavigationLink { MuscleLiftsScreen(muscle: muscle) } label: { MuscleTile(muscle: muscle) }
+                            .buttonStyle(.plain)
+                    }
+                }
+                .padding(.top, 8)
             }
         }
+    }
+}
+
+/// Eine Muskelgruppe der Tafel: der Ausschnitt des Körpers, an dem der Muskel sitzt, er selbst in Blau (Katalog `Figuren`, aus `tools/figuren`).
+/// Ausdauer hat keinen einzelnen Muskel und zeigt die Uhr.
+struct MuscleTile: View {
+    @Environment(\.colorScheme) private var scheme
+    let muscle: MuscleGroup
+
+    static func picture(_ muscle: MuscleGroup) -> String? {
+        muscle == .cardio ? nil : "figur-muscle-" + muscle.rawValue
+    }
+
+    var body: some View {
+        let colors = LoadColors.of(scheme)
+        VStack(alignment: .leading, spacing: 7) {
+            ZStack {
+                Brand.calm
+                if let name = Self.picture(muscle) {
+                    Image(name).resizable().interpolation(.high).scaledToFit()
+                } else {
+                    Canvas { context, size in
+                        GearDrawing(gear: .watch).draw(in: context, size: size, colors: colors)
+                    }
+                    .padding(16)
+                }
+            }
+            .aspectRatio(1, contentMode: .fit)
+            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .accessibilityHidden(true)
+            Text(muscle.title.softHyphens)
+                .font(Brand.font(.subheadline))
+                .foregroundStyle(Brand.ink)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
     }
 }
 

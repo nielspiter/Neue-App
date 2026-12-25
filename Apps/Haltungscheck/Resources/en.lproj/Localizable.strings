@@ -836,6 +836,8 @@
 "paywall.price.month" = "%@ a month";
 "paywall.terms" = "%@. Renews automatically, cancel anytime.";
 "paywall.terms.trial" = "From %1$@, %2$@. Renews automatically, cancel anytime.";
+"paywall.terms.short" = "Renews automatically, cancel anytime.";
+"paywall.terms.short.trial" = "First payment on %@. Renews automatically, cancel anytime.";
 "q.count" = "Question %1$d of %2$d";
 "rest.done" = "Set %1$d is logged, %2$@";
 "rest.look" = "Shows the next set";

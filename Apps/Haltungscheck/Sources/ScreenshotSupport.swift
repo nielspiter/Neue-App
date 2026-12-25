@@ -68,7 +68,7 @@ enum ScreenshotSupport {
         )
         // Nur die Kniebeuge zeigt die Abweichung auch im Bild; die Werte kommen dann aus derselben Haltung.
         let knee = angles.first { $0.0 == .knee }?.1
-        let figure = exercise == .squat ? BodyFigure.squat(kneeAngle: knee ?? 95) : BodyFigure.standard(exercise)
+        let figure = exercise == .squat ? (knee == 110 ? BodyFigure.example() : BodyFigure.squat(kneeAngle: knee ?? 95)) : BodyFigure.standard(exercise)
         let check = TechniqueCheck(date: date, exercise: exercise.rawValue,
                                    photo: DemoArt.image(figure: figure).jpegData(compressionQuality: 0.85),
                                    analysis: analysis, pose: DemoArt.pose(figure), poseAspect: DemoArt.aspect, hits: hits)
@@ -178,7 +178,7 @@ enum DemoData {
     }
 }
 
-/// Gezeichnete Figur (`BodyFigure`) als Beispiel statt eines Fotos: keine echten Personenfotos im Repo.
+/// Figur (`BodyFigure`) als Beispiel statt eines Fotos: keine echten Personenfotos im Repo.
 enum DemoArt {
     static let size = CGSize(width: 600, height: 800)
     static var aspect: Double { Double(size.width / size.height) }
@@ -195,7 +195,8 @@ enum DemoArt {
     /// Ohne eigenen Boden, wenn die Ansicht ihn über die ganze Breite zeichnet.
     static func image(figure: BodyFigure, showsFloor: Bool = true) -> UIImage {
         let format = UIGraphicsImageRendererFormat()
-        format.scale = 1
+        // Fertige Bilder sind fein genug für ein großes Foto; gezeichnete reichen einfach.
+        format.scale = figure.camera == nil ? 1 : 2
         return UIGraphicsImageRenderer(size: size, format: format).image { context in
             let cg = context.cgContext
             UIColor(Brand.calm).setFill()
@@ -207,6 +208,11 @@ enum DemoArt {
             let isDark = UITraitCollection.current.userInterfaceStyle == .dark
             let plate = (isDark ? LoadColors.dark : LoadColors.light).plate
             let frame = figure.frame(in: area)
+            if figure.camera != nil, let name = figure.art,
+               let art = UIImage(named: name, in: nil, compatibleWith: UITraitCollection(userInterfaceStyle: isDark ? .dark : .light)) {
+                art.draw(in: figure.artRect(frame))
+                return
+            }
             figure.drawGround(in: cg, frame: frame)
             BodyFigure.draw(figure.parts(frame), in: cg, area: area, plate: plate, scale: frame.scale)
         }
@@ -260,15 +266,18 @@ enum DemoVideo {
         // Alle Winkel stammen aus der gezeichneten Haltung, damit Bild und Zahlen dasselbe sagen.
         let lowest: Double = kind == "clean" ? 90 : 110
         let depths: [Double] = [0, 0.3, 0.6, 0.9, 1, 0.85, 0.5, 0.2, 0, 0.3, 0.6, 0.9, 0.98, 0.85, 0.5, 0.2, 0]
+        // Der Stand und der tiefste Punkt mit Abweichung sind fertige Bilder; gemessen wird an deren Gelenken.
+        let standing = BodyFigure.example(start: true)
+        let deepest = kind == "clean" ? figure(depth: 1, lowest: lowest) : BodyFigure.example()
         let samples: [FrameSample] = depths.enumerated().map { index, depth in
-            let pose = DemoArt.pose(figure(depth: depth, lowest: lowest))
+            let pose = DemoArt.pose(depth == 0 ? standing : depth == 1 ? deepest : figure(depth: depth, lowest: lowest))
             return FrameSample(time: Double(index) * 0.25, pose: pose, angles: AngleMath.measure(pose, aspect: DemoArt.aspect))
         }
         let key = samples[4]
         return .done(VideoAnalyzer.Output(samples: samples, keySample: key,
-                                          keyImage: DemoArt.image(figure: figure(depth: 1, lowest: lowest), showsFloor: false),
+                                          keyImage: DemoArt.image(figure: deepest, showsFloor: false),
                                           aspect: DemoArt.aspect, startSample: samples[0],
-                                          startImage: DemoArt.image(figure: figure(depth: 0, lowest: lowest))))
+                                          startImage: DemoArt.image(figure: standing)))
     }
 
     /// Zwischenstand der Kniebeuge: 0 = stehend, 1 = tiefster Punkt.

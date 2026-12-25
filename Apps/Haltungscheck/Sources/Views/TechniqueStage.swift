@@ -26,8 +26,8 @@ enum TargetLimb {
         PosePoint(x: min(max(pivot.x + (end.x - pivot.x) * factor, 0), 1), y: min(max(pivot.y + (end.y - pivot.y) * factor, 0), 1))
     }
 
-    /// Ab hier ist die Ziellinie frei vom roten Glied daneben (`gap` zwischen den Mitten). Erst ab dort bekommt sie
-    /// einen hellen Rand, der sonst das Glied und die Winkelfläche anschnitte. Höchstens 60 % des Weges.
+    /// Ab hier ist die Ziellinie frei vom roten Glied daneben (`gap` zwischen den Mitten). Erst dort beginnt sie, sonst verschwänden
+    /// ihre ersten Striche darunter. Höchstens 60 % des Weges.
     static func clear(_ pivot: CGPoint, end: CGPoint, now: CGPoint, gap: CGFloat = 7) -> CGPoint {
         let length = hypot(end.x - pivot.x, end.y - pivot.y)
         let other = hypot(now.x - pivot.x, now.y - pivot.y)
@@ -35,6 +35,18 @@ enum TargetLimb {
         let across = abs((end.x - pivot.x) * (now.y - pivot.y) - (end.y - pivot.y) * (now.x - pivot.x)) / (length * other)
         let share = min(max(gap / max(across, 0.001), 14) / length, 0.6)
         return CGPoint(x: pivot.x + (end.x - pivot.x) * share, y: pivot.y + (end.y - pivot.y) * share)
+    }
+
+    /// Ganze Striche von `start` bis `end`: Die Lücken passen sich an, damit an keinem Ende ein halber Strich steht.
+    static func dashes(from start: CGPoint, to end: CGPoint, dash: CGFloat = 8, gap: CGFloat = 10) -> [(from: CGPoint, to: CGPoint)] {
+        let length = hypot(end.x - start.x, end.y - start.y)
+        guard length > dash else { return [(start, end)] }
+        let count = max(Int(((length + gap) / (dash + gap)).rounded()), 1)
+        let step = count > 1 ? (length - dash) / CGFloat(count - 1) : 0
+        func spot(_ way: CGFloat) -> CGPoint {
+            CGPoint(x: start.x + (end.x - start.x) * way / length, y: start.y + (end.y - start.y) * way / length)
+        }
+        return (0..<count).map { index in (spot(CGFloat(index) * step), spot(CGFloat(index) * step + dash)) }
     }
 
     /// Bogen am Gelenk vom jetzigen Winkel zum Ziel, immer auf dem kurzen Weg. Punkte im Bild.
@@ -94,14 +106,14 @@ enum StageFrame {
 }
 
 /// Das Bild im Technik-Check: Standbild auf dem Ruhegrund, darüber die Haltung in Strichen so kräftig wie die Hantel und als
-/// zweite, gestrichelte Linie in Tinte, wo das eine Glied hin soll. Rot ist nur das Glied, das daneben liegt, samt dem Winkel, der
-/// fehlt. Im Bild steht nur „Ziel“; alle Zahlen stehen einmal darunter.
+/// zweite, gestrichelte Linie in Tinte, wo das eine Glied hin soll. Rot ist nur das Glied, das daneben liegt, samt dem Bogen über die
+/// Grade, die fehlen. Im Bild steht nur „Ziel“; alle Zahlen stehen einmal darunter.
 struct TechniqueStage: View {
     let image: UIImage
     let pose: BodyPose
     let exercise: Exercise
     let results: [AngleResult]
-    /// Gezeichnete Figur (Beispiel): läuft ohne Bildkante in den Grund über.
+    /// Figur statt Foto (Beispiel): läuft ohne Bildkante in den Grund über.
     var drawn = false
 
     /// Höhe des Bildes, aus `height(room:)`.
@@ -183,20 +195,26 @@ struct TechniqueStage: View {
             let pivot = spot(goal.pivot)
             let end = spot(goal.end)
             let far = spot(TargetLimb.beyond(goal.end, from: goal.pivot))
-            // Das Stück Winkel zwischen Ist und Ziel, blassrot vom Gelenk aus: so weit fehlt es noch.
-            let radius = hypot(end.x - pivot.x, end.y - pivot.y)
+            let now = spot(goal.now)
+            // Das Stück Winkel zwischen Ist und Ziel: blassrote Fläche vom Gelenk aus, außen der Bogen. So weit fehlt es noch.
+            let bow = TargetLimb.arc(center: pivot, from: now, to: end, radius: 1.3 * hypot(end.x - pivot.x, end.y - pivot.y))
             var wedge = Path()
-            wedge.addLines([pivot] + TargetLimb.arc(center: pivot, from: spot(goal.now), to: end, radius: radius))
+            wedge.addLines([pivot] + bow)
             wedge.closeSubpath()
-            context.fill(wedge, with: .color(Brand.miss.opacity(drawn ? 0.5 : 0.26)))
+            context.fill(wedge, with: .color(Brand.miss.opacity(drawn ? 0.4 : 0.26)))
+            if let outer = bow.first {
+                var reach = Path()
+                reach.addLines([now, outer])
+                context.stroke(reach, with: .color(Brand.miss), style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+            }
+            // Jeder Strich hat seinen eigenen hellen Rand, damit die Linie auf Haut, Hose und Grund gleich aussieht.
             var line = Path()
-            line.move(to: pivot)
-            line.addLine(to: far)
-            var edge = Path()
-            edge.move(to: TargetLimb.clear(pivot, end: end, now: spot(goal.now)))
-            edge.addLine(to: far)
-            context.stroke(edge, with: .color(Brand.page.opacity(0.85)), style: StrokeStyle(lineWidth: 8, lineCap: .round))
-            context.stroke(line, with: .color(Brand.ink), style: StrokeStyle(lineWidth: 3.5, lineCap: .round, dash: [7, 8]))
+            for dash in TargetLimb.dashes(from: TargetLimb.clear(pivot, end: end, now: now, gap: 8), to: far) { line.addLines([dash.from, dash.to]) }
+            context.stroke(line, with: .color(Brand.page.opacity(0.9)), style: StrokeStyle(lineWidth: 7, lineCap: .round))
+            context.stroke(line, with: .color(Brand.ink), style: StrokeStyle(lineWidth: 3.5, lineCap: .round))
+            var arc = Path()
+            arc.addLines(bow)
+            context.stroke(arc, with: .color(Brand.miss), style: StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round))
         }
     }
 

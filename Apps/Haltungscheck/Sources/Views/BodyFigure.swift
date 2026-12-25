@@ -3,7 +3,7 @@ import PhotoCore
 
 /// Mensch von der Seite: Aufbau-Hilfe, Beispielbild, „Nur Figur“ und Bewegungsbild der Übung (Start und Ende).
 /// Feste Haltungen zeigt `BodyFigureView` als fertiges Bild (`art`, gerendert aus denselben Gelenken mit `tools/figuren`);
-/// wo Winkel gemessen werden, zeichnet `parts` die Figur aus den Gelenken.
+/// wo Winkel gemessen werden, zeichnet `parts` die Figur aus den Gelenken. Nur das feste Beispiel (`example`) ist auch dort ein fertiges Bild.
 /// Maße als Anteil der Körpergröße (Unterschenkel 0,246, Oberschenkel 0,245, Rumpf 0,288), x nach vorn, y nach oben,
 /// der Boden liegt bei 0. Alle Haltungen sind am gerenderten Bild geprüft; die Hände liegen an der Stange. Jedes Gelenk liegt in
 /// der Mitte seines Glieds, damit das Skelett darüber genau passt.
@@ -70,6 +70,27 @@ struct BodyFigure: Equatable {
     var muscle: MuscleGroup?
     /// Name des fertigen Bildes im Katalog; leer bei Haltungen mit frei gewählten Winkeln.
     var art: String?
+    /// Blick, aus dem das fertige Bild gerendert ist, wenn Linien genau darauf liegen sollen (Beispiel im Technik-Check).
+    var camera: Camera?
+
+    /// Drehung und Neigung der Kamera in Grad und wie weit die vorderen Gelenke vor der Körpermitte liegen, wie in `tools/figuren/figuren.py`.
+    struct Camera: Equatable {
+        var yaw: Double
+        var pitch: Double
+        var ankle: CGFloat = 0.066
+        var knee: CGFloat = 0.060
+        var hip: CGFloat = 0.052
+        var shoulder: CGFloat = 0.100
+        var elbow: CGFloat = 0.150
+        var wrist: CGFloat = 0.165
+
+        /// Wo ein Punkt, der `depth` vor der Körpermitte liegt, im Bild zu sehen ist.
+        func seen(_ p: Point, _ depth: CGFloat) -> Point {
+            let y = CGFloat(yaw * .pi / 180)
+            let t = CGFloat(pitch * .pi / 180)
+            return Point(x: p.x * cos(y) - depth * sin(y), y: p.y * cos(t) - (p.x * sin(y) + depth * cos(y)) * sin(t))
+        }
+    }
 
     // MARK: Haltungen
 
@@ -103,6 +124,15 @@ struct BodyFigure: Equatable {
                           elbow: bend(c.shoulder, wrist, side: 1, upper: 0.140, fore: 0.120), wrist: wrist, hand: bar,
                           head: c.shoulder.moved(0.030 + 0.058 * bent, 0.134 - 0.026 * bent), tilt: -8 * Double(bent),
                           load: .barbell, grip: bar)
+    }
+
+    /// Beispiel im Technik-Check: eine etwas zu hohe Kniebeuge und ihr Stand davor als fertige Bilder. Im Raum ist das Knie 108,6° gebeugt;
+    /// so schräg gesehen misst man im Bild genau 110°. Gemessen wird immer das Bild (`pose`), wie bei einem echten Video.
+    static func example(start: Bool = false) -> BodyFigure {
+        var figure = start ? squat(kneeAngle: 174, shank: 86, trunk: 84) : squat(kneeAngle: 108.6)
+        figure.art = start ? "figur-example-squat-start" : "figur-example-squat"
+        figure.camera = Camera(yaw: 12, pitch: 3)
+        return figure
     }
 
     /// Die Haltung, die der Technik-Check prüft.
@@ -311,6 +341,12 @@ struct BodyFigure: Equatable {
         func spot(_ p: Point) -> PosePoint {
             let q = fitted.point(p)
             return PosePoint(x: Double(q.x / size.width), y: Double(q.y / size.height))
+        }
+        if let camera {
+            return BodyPose(head: spot(camera.seen(head, 0)), shoulder: spot(camera.seen(shoulder, camera.shoulder)),
+                            elbow: spot(camera.seen(elbow, camera.elbow)), wrist: spot(camera.seen(wrist, camera.wrist)),
+                            hip: spot(camera.seen(hip, camera.hip)), knee: spot(camera.seen(knee, camera.knee)),
+                            ankle: spot(camera.seen(ankle, camera.ankle)))
         }
         return BodyPose(head: spot(head), shoulder: spot(shoulder), elbow: spot(elbow), wrist: spot(wrist),
                         hip: spot(hip), knee: spot(knee), ankle: spot(ankle))

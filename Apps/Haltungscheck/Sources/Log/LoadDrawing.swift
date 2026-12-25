@@ -242,6 +242,8 @@ struct LoadPlace: Equatable {
     static let best = LoadPlace(size: CGSize(width: 108, height: 108), diameter: 98, gap: 1.6, sleeve: 46, showsShaft: false)
     /// Zeile im Verlauf: Der Bund steht fest, damit alle großen Scheiben auf einer Achse liegen.
     static let row = LoadPlace(size: CGSize(width: 96, height: 96), diameter: 88, collar: 77, gap: 1.6, sleeve: 46, showsShaft: false)
+    /// Stufen bis heute im Abschluss: Der Bund steht fest, damit man die Scheiben wachsen sieht.
+    static let step = LoadPlace(size: CGSize(width: 96, height: 62), diameter: 58, collar: 62, gap: 1.2, sleeve: 46, showsShaft: false)
     /// „Wie schwer war es?“: nur die Scheiben, eng aneinander.
     static let feeling = LoadPlace(size: CGSize(width: 58, height: 68), diameter: 62, gap: 1.5, sleeve: 34, showsShaft: false, showsNumbers: false)
     /// Kleine Zeile (Routinen, Rekorde).
@@ -391,33 +393,40 @@ struct LoadArc {
     let plates: [LoadPlate]
     /// Biegung nach `LoadBarMath.bend`.
     var bend: Double
+    /// Nahaufnahme im Erfolg: nur das linke Ende, groß und stärker von vorn, damit die orange Scheibe die Hauptsache ist. Der Schaft läuft
+    /// rechts aus dem Bild.
+    var isClose = false
 
     static let size = CGSize(width: 393, height: 206)
-    private static let lean: CGFloat = 0.42
+    static let closeSize = CGSize(width: 393, height: 250)
+    private var lean: CGFloat { isClose ? 0.6 : 0.42 }
 
     func draw(in context: GraphicsContext, size: CGSize, colors: LoadColors) {
         guard size.width > 12, size.height > 6 else { return }
-        let scale = min(size.width / Self.size.width, size.height / Self.size.height)
-        let left = 24 * size.width / Self.size.width
-        let right = size.width - 24 * size.width / Self.size.width
-        let sag = 20 * scale * CGFloat(min(max(bend, 0), 1.4))
-        let base = plates.isEmpty ? size.height / 2 + sag / 2 : size.height / 2
+        let whole = isClose ? Self.closeSize : Self.size
+        let scale = min(size.width / whole.width, size.height / whole.height)
+        let left = (isClose ? 44 : 24) * size.width / whole.width
+        // Nah gesehen liegt die Mitte der Stange rechts außerhalb des Bildes.
+        let right = isClose ? size.width * 2.3 : size.width - left
+        let sag = isClose ? 88 * scale * CGFloat(min(max(bend, 0), 0.7)) : 20 * scale * CGFloat(min(max(bend, 0), 1.4))
+        // Die Scheiben stehen in der Höhe mittig, bei der leeren Stange die Stange selbst.
+        let base = size.height / 2 + sag * (isClose ? 0.26 : plates.isEmpty ? 0.5 : 0)
         let curve = LoadBarCurve(left: left, right: right, base: base, rise: sag)
-        let along = (1 - Self.lean * Self.lean).squareRoot()
-        var u = 172 * scale / 450
+        let along = (1 - lean * lean).squareRoot()
+        var u = (isClose ? 236 : 172) * scale / 450
         let load = plates.reduce(CGFloat(0)) { $0 + LoadBarMath.width($1.size) * along + 3 }
         // Viele Scheiben werden kleiner, damit in der Mitte Stange zu sehen bleibt.
-        let widest = (right - left) * 0.4
+        let widest = isClose ? size.width * 0.6 : (right - left) * 0.4
         let side = load + 52 * along + 30
         if side * u > widest { u = widest / side }
         let tail = 52 * u * along
         let sleeve = 25 * u
-        let whole = LoadPainter(context: context, colors: colors, lean: Self.lean, unit: u)
+        let straight = LoadPainter(context: context, colors: colors, lean: lean, unit: u)
 
         // Alles steht senkrecht auf der gebogenen Stange.
         func tilted(at x: CGFloat) -> LoadPainter {
             let point = curve.point(x)
-            var turned = whole
+            var turned = straight
             turned.context.translateBy(x: point.x, y: point.y)
             turned.context.rotate(by: .radians(Double(atan(curve.slope(x)))))
             turned.context.translateBy(x: -point.x, y: -point.y)
@@ -433,17 +442,19 @@ struct LoadArc {
 
         // Rechts: Hülse, Scheiben von außen nach innen, Bund.
         var x = right
-        tilted(at: x - tail / 2).cylinder(x, curve.point(x - tail / 2).y, width: tail + 8 * u, radius: sleeve, LoadColors.steel)
-        x -= tail
-        for plate in plates.reversed() {
-            let width = LoadBarMath.width(plate.size) * u * along
-            let y = curve.point(x - width / 2).y
-            tilted(at: x - width / 2).plate(x, y, width: width, radius: LoadBarMath.diameter(plate.size) / 2 * u, fresh: plate.fresh)
-            x -= width + 3 * u
+        if !isClose {
+            tilted(at: x - tail / 2).cylinder(x, curve.point(x - tail / 2).y, width: tail + 8 * u, radius: sleeve, LoadColors.steel)
+            x -= tail
+            for plate in plates.reversed() {
+                let width = LoadBarMath.width(plate.size) * u * along
+                let y = curve.point(x - width / 2).y
+                tilted(at: x - width / 2).plate(x, y, width: width, radius: LoadBarMath.diameter(plate.size) / 2 * u, fresh: plate.fresh)
+                x -= width + 3 * u
+            }
+            collar(x)
         }
-        collar(x)
         // Der Schaft in vier Tönen, dann wirkt er rund.
-        let shaftEnd = x - 20 * u - 6 * u
+        let shaftEnd = isClose ? size.width + 20 : x - 20 * u - 6 * u
         let shaftStart = left + tail + load * u + 10 * u
         let tones: [(color: UInt32, width: CGFloat, lift: CGFloat)] = [(0x525C6A, 36, 0), (0x8E98A6, 30, -1.5), (0xC9D0D9, 21, -4), (0xF7F9FB, 8, -8)]
         let shaft = curve.path(from: shaftStart, to: shaftEnd)

@@ -176,6 +176,15 @@ static double muscleAt(V p,int m){double Lt=len(sub(sho,hip));V q=loc(&tor,p);do
   if(muscle==3&&(m==SHIRT)){double hw=.060+.050*ss(.25,.80,t);return ss(0,.45,1-pow((t-.66)/.38,4)-pow(fabs(q.z)/hw,4))*ss(.010,-.020,q.x);}
   if(muscle==4&&(m==SHIRT||m==SKIN)){double r=0;for(int i=0;i<2;i++){V y=nrm(sub(arm[i].e,arm[i].s));V d=sub(p,arm[i].s);double u=dot(d,y);r=mx(r,ss(.075,.050,u)*ss(.075,.058,len(d))*ss(-.05,-.02,u)*ss(-.022,.002,d.z*(arm[i].s.z>0?1:-1)));}return r;}
   if(muscle==5&&m==SHIRT)return ss(0,.45,1-pow((t-.36)/.30,4))*ss(-.004,.028,q.x);
+  // Muskeltafel (Übungs-Liste): 6 hinten am Oberschenkel, 7 Gesäß, 8 Wade, 9 Bizeps, 10 Trizeps, 11 Unterarm, 12 Nacken, 13 unterer Rücken, 14 alles
+  if(muscle==14)return m==SKIN||m==SHIRT||m==SHORTS?(head.o.y-p.y>.045?1:0):0;
+  if(muscle==6&&(m==SKIN||m==SHORTS)){double r=0;for(int i=0;i<2;i++){V a=loc(&leg[i].th,p);double u=a.y/len(sub(leg[i].k,leg[i].h));if(len(sub(p,mixv(leg[i].h,leg[i].k,cl(u,0,1))))<.085)r=mx(r,ss(0,.5,1-pow((u-.62)/.30,2))*ss(.006,-.018,a.x));}return r;}
+  if(muscle==7&&m==SHORTS)return ss(0,.5,1-pow((t+.15)/.19,2))*ss(.004,-.022,q.x);
+  if(muscle==8&&m==SKIN){double r=0;for(int i=0;i<2;i++){V a=loc(&leg[i].sh,p);double u=a.y/len(sub(leg[i].a,leg[i].k));if(len(sub(p,mixv(leg[i].k,leg[i].a,cl(u,0,1))))<.07)r=mx(r,ss(0,.5,1-pow((u-.32)/.26,2))*ss(.010,-.012,a.x));}return r;}
+  if((muscle==9||muscle==10)&&(m==SKIN||m==SHIRT)){double r=0;for(int i=0;i<2;i++){double S0=arm[i].s.z>0?1:-1;if(armSkin(&arm[i],p,S0)>.016)continue;V y=nrm(sub(arm[i].e,arm[i].s));V d=sub(p,arm[i].s);double u=dot(d,y)/len(sub(arm[i].e,arm[i].s));V x=v(y.y,-y.x,0);if(x.x<0)x=mul(x,-1);double k=dot(d,x);if(muscle==10)k=-k;r=mx(r,ss(0,.5,1-pow((u-(muscle==9?.62:.52))/(muscle==9?.34:.42),2))*ss(-.004,.014,k));}return r;}
+  if(muscle==11&&m==SKIN){double r=0;for(int i=0;i<2;i++){V y=nrm(sub(arm[i].w,arm[i].e));V d=sub(p,arm[i].e);double u=dot(d,y)/len(sub(arm[i].w,arm[i].e));if(len(sub(p,mixv(arm[i].e,arm[i].w,cl(u,0,1))))<.045)r=mx(r,ss(-.02,.14,u)*ss(.94,.72,u));}return r;}
+  if(muscle==12&&(m==SKIN||m==SHIRT))return ss(.76,.92,t)*ss(1.36,1.24,t)*ss(.012,-.012,fabs(q.z)-.028-.050*ss(1.0,.86,t)-.02*ss(.80,1.0,t))*ss(.016,-.004,q.x);
+  if(muscle==13&&m==SHIRT)return ss(0,.45,1-pow((t-.27)/.20,2)-pow(fabs(q.z)/.075,4))*ss(.010,-.020,q.x);
   return 0;}
 static double shadow(V p,V l){double r=1,t=.006;for(int i=0;i<60&&t<.7;i++){double d=map(add(p,mul(l,t)),1).d;if(d<.0003)return 0;r=mn(r,11*d/t);t+=cl(d,.004,.05);}return cl(r,0,1);}
 static double ao(V p,V n){double o=0,s=1;for(int i=1;i<=5;i++){double h=.006*i*i*.55;o+=s*mx(h-map(add(p,mul(n,h)),1).d,0);s*=.62;}return cl(1-o*13,0,1);}
@@ -190,7 +199,7 @@ int main(int c,char**a){FILE*f=fopen(a[1],"r");double q[60];int n=0;while(fscanf
   neck0=add(sho,add(mul(tor.b,.022),mul(tor.a,-.014)));
   for(int i=0;i<2;i++){double s=i?-1:1;Arm*A=&arm[i];A->s=v(sh.x,sh.y,s*shZ);A->e=v(el.x,el.y,s*elZ);A->w=v(wr.x,wr.y,s*wrZ);A->g=v(ha.x,ha.y,s*wrZ);A->flat=load==0;
     if(A->flat){A->hand.o=v(wr.x,0,s*wrZ);A->hand.a=v(1,0,0);A->hand.b=v(0,1,0);A->hand.c=v(0,0,1);}
-    else if(load==2){A->hand.o=A->g;A->hand.a=v(1,0,0);A->hand.b=v(0,-1,0);A->hand.c=v(0,0,-s);}
+    else if(load==2||load==5){A->hand.o=A->g;A->hand.a=v(1,0,0);A->hand.b=v(0,-1,0);A->hand.c=v(0,0,-s);}
     else{V y=nrm(sub(A->g,A->w));y.z=0;y=nrm(y);A->hand.o=A->g;A->hand.a=v(0,0,-s);A->hand.b=y;V z=v(y.y,-y.x,0);if(z.x*palmDir<0)z=mul(z,-1);A->hand.c=z;}
     Leg*L=&leg[i];int B=i&&hasB;L->h=v(hi.x,hi.y,s*hipZ);V K=B?bk:kn,Q=B?ba:an;L->k=v(K.x,K.y,s*knZ);L->a=v(Q.x,Q.y,s*anZ);L->toe=B||hasT;V T=B?bt:toe;
     L->th.o=L->h;L->th.b=nrm(sub(L->k,L->h));L->th.a=nrm(v(-L->th.b.y,L->th.b.x,0));L->th.c=crs(L->th.a,L->th.b);
@@ -210,7 +219,7 @@ int main(int c,char**a){FILE*f=fopen(a[1],"r");double q[60];int n=0;while(fscanf
         double bl=b.y-(.0175-.10*pow(fabs(az-.018),1.3));double br=ss(.0042,.0022,fabs(bl))*ss(.004,.008,az)*ss(.034,.028,az)*ss(.030,.036,b.x);al=mixv(al,COL[HAIR],.8*br);
         double lid=ss(.0014,.0006,fabs(b.y-(.0030-.0)))*ss(.008,.011,az)*ss(.026,.022,az)*ss(.036,.040,b.x);al=mixv(al,COL[HAIR],.75*lid);
         double lp=ss(.0085,.0050,fabs(b.y+.0250))*ss(.016,.010,az)*ss(.040,.044,b.x);al=mixv(al,dark?hex(0xA8604F):hex(0xB0685A),.55*lp);}
-      double mu=muscleAt(p,m);al=mixv(al,BLUE,(m==SHIRT?.82:dark?.62:.66)*mu);
+      double mu=muscleAt(p,m);al=mixv(al,BLUE,(m==SHIRT||load==5?.82:dark?.62:.66)*mu);
       double nl=dot(nn,key);double sha=nl>-.2?shadow(add(p,mul(nn,.0025)),key):0;double occ=ao(p,nn);
       double wrap=m==SKIN?.28:.12;double di=cl((nl+wrap)/(1+wrap),0,1);di*=m==SKIN?(.26+.74*sha):(.16+.84*sha);
       if(!(di==di))di=0;

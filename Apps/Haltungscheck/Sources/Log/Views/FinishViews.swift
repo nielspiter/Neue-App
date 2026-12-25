@@ -367,8 +367,8 @@ struct WorkoutSummaryView: View {
             }
         } else {
             ViewThatFits(in: .vertical) {
-                page(facts, image: 206)
-                page(facts, image: 192)
+                page(facts, image: 250)
+                page(facts, image: 220)
                 page(facts, image: 176)
                 page(facts, image: 130)
                 ScrollView { content(facts, image: 176).padding(.bottom, 20) }
@@ -428,30 +428,27 @@ struct WorkoutSummaryView: View {
 }
 
 extension WorkoutSummaryView {
-    /// Mehr als je zuvor: die gehobene Hantel, das Plus groß in Orange, ein Satz, was das je Seite heißt, und die Stufen bis heute.
+    /// Mehr als je zuvor: das gehobene Hantelende mit der orangen Scheibe, das Plus groß in Orange, ein Satz und die Stufen bis heute.
+    /// Was das je Seite heißt, zeigt die Scheibe; vorgelesen wird es weiter.
     fileprivate func gain(_ item: LiftLoad.Lifted, climb: [Step], image: CGFloat) -> some View {
         let lift = LiftLibrary.lift(item.liftID, custom: custom)
         let unit = WeightUnit.current
+        let side = SideLoad.moreText(kg: item.kg, previous: item.before, equipment: lift.equipment)
         return VStack(spacing: 0) {
             RisingImage(lift: lift, kg: item.kg, previous: item.before)
                 .frame(height: image)
             VStack(spacing: 8) {
-                NumberUnit(value: LoadText.plus(from: item.before ?? 0, to: item.kg ?? 0), unit: unit.symbol, size: 128,
+                NumberUnit(value: LoadText.plus(from: item.before ?? 0, to: item.kg ?? 0), unit: unit.symbol, size: 104,
                            color: Brand.accent)
                     // Die Schrift lässt über und unter den Ziffern viel Luft.
-                    .padding(.vertical, typeSize.isAccessibilitySize ? 0 : -14)
+                    .padding(.vertical, typeSize.isAccessibilitySize ? 0 : -11)
                 PageTitle(Self.neverTitle(lift).softHyphens)
-                if let side = SideLoad.moreText(kg: item.kg, previous: item.before, equipment: lift.equipment) {
-                    Text(side)
-                        .font(Brand.font(.body))
-                        .foregroundStyle(Brand.muted)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
             }
             .padding(.horizontal, 20)
             .accessibilityElement(children: .combine)
+            .accessibilityValue(side ?? "")
             if climb.count > 1 {
-                ClimbRow(steps: climb)
+                ClimbRow(steps: climb, lift: lift)
                     .padding(.horizontal, 20)
                     .padding(.top, 22)
             }
@@ -514,12 +511,13 @@ extension WorkoutSummaryView {
     }
 }
 
-/// Bis zu drei Stufen nebeneinander, bündig mit beiden Rändern: das Gewicht und der Tag, an dem es zuerst geschafft war. Frühere
-/// grau, die von heute in Tinte.
+/// Bis zu drei Stufen nebeneinander: die Hantel, wie sie damals beladen war, das Gewicht und der Tag, an dem es zuerst geschafft war.
+/// Von Stufe zu Stufe wächst eine Scheibe dazu, orange ist nur die von heute. Ohne Langhantel stehen die Zahlen allein, bündig mit beiden Rändern.
 struct ClimbRow: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let steps: [WorkoutSummaryView.Step]
+    let lift: Lift
 
     @State private var arrived = false
 
@@ -533,7 +531,7 @@ struct ClimbRow: View {
         } else {
             HStack(alignment: .top, spacing: 8) {
                 ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
-                    let side = Self.side(index, of: steps.count)
+                    let side = showsPlates ? HorizontalAlignment.center : Self.side(index, of: steps.count)
                     let isShown = arrived || reduceMotion
                     tile(step, index: index, alignment: side)
                         .frame(maxWidth: .infinity, alignment: Alignment(horizontal: side, vertical: .top))
@@ -546,6 +544,8 @@ struct ClimbRow: View {
         }
     }
 
+    private var showsPlates: Bool { lift.equipment == .barbell || lift.equipment == .ezBar }
+
     /// Die erste Stufe steht links, die letzte rechts, eine dazwischen mittig.
     static func side(_ index: Int, of count: Int) -> HorizontalAlignment {
         if index == 0 { return .leading }
@@ -555,6 +555,11 @@ struct ClimbRow: View {
     private func tile(_ step: WorkoutSummaryView.Step, index: Int, alignment: HorizontalAlignment) -> some View {
         let isLast = index == steps.count - 1
         return VStack(alignment: alignment, spacing: 2) {
+            if showsPlates {
+                LiftImage(lift: lift, kg: step.kg, previous: isLast ? step.before : nil, place: .step)
+                    .frame(width: 96, height: 62)
+                    .padding(.bottom, 4)
+            }
             NumberUnit(value: WeightUnit.current.number(step.kg), unit: WeightUnit.current.symbol, size: 28, cap: 56,
                        color: isLast ? Brand.ink : Brand.muted)
             day(step, isLast: isLast)

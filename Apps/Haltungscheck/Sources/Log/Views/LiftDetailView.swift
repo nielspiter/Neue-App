@@ -53,7 +53,7 @@ struct WordTabs<Item: Hashable & Identifiable>: View {
 }
 
 /// Übungs-Seite mit den Bereichen Übersicht, Verlauf, Technik und Rekorde. Die Übersicht zeigt das Gewicht vom letzten Mal
-/// neben einem Menschen in der Übung und darunter die Linie über alle Trainings.
+/// neben einem großen Menschen in der Übung und darunter die Linie über alle Trainings.
 struct LiftDetailView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(TechniqueLauncher.self) private var launcher
@@ -97,10 +97,6 @@ struct LiftDetailView: View {
         .onAppear { if let startPage { page = startPage } }
     }
 
-    private func checkButton(_ exercise: Exercise) -> some View {
-        Button(T("liftpage.tech.cta")) { checkAgain(exercise) }.buttonStyle(SoftButtonStyle())
-    }
-
     // MARK: Übersicht
 
     /// Das Gewicht vom letzten Mal groß neben der Übung, darunter die Linie über alle Trainings, dann „So geht’s“.
@@ -133,14 +129,13 @@ struct LiftDetailView: View {
             }
             if points.count > 1 { chart(points) }
         }
-        if let last = mine.first, let best = LogMath.bestSet(LogMath.doneSets(of: liftID, in: last)) {
+        // Mit Gewicht steht das letzte Mal schon oben und in der Linie; nur die allererste Aufzeichnung ohne Gewicht hat sonst kein Datum.
+        if points.count == 1, !points.contains(where: { $0.kg > 0 }), let last = mine.first, let best = LogMath.bestSet(LogMath.doneSets(of: liftID, in: last)) {
             Text(T("liftpage.last", last.start.dayMonth, SetText.short(best, measure: lift.measure)))
                 .font(Brand.font(.subheadline))
                 .foregroundStyle(Brand.muted)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        // Ein leiser Knopf, der mitrollt: Die Seite ist zum Lesen, die Hauptsache sind Gewicht und Übung oben.
-        if let exercise = lift.technique { checkButton(exercise) }
         if !lift.isCustom, let howTo = ExerciseHowTo.forLift(liftID) {
             howToCard(howTo)
         }
@@ -167,7 +162,8 @@ struct LiftDetailView: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// Gewicht links, rechts der Mensch in der Übung; beide stehen auf einer Bodenlinie. Ohne gezeichnete Figur steht dort das Gerät.
+    /// Der Mensch in der Übung groß bis an den rechten Rand, links unten das Gewicht; beide stehen auf einer Bodenlinie. Ohne Figur steht
+    /// dort das Gerät. Die Technik-Prüfung hat ihren eigenen Reiter.
     @ViewBuilder
     private func stage<Number: View>(kg: Double?, before: Double?, @ViewBuilder number: @escaping () -> Number) -> some View {
         if let figure = BodyFigure.key(liftID) {
@@ -178,7 +174,8 @@ struct LiftDetailView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                     BodyFigureView(figure: figure, showsFloor: false)
                         // Liegende Haltungen brauchen weniger Höhe, sonst stünde über der Zahl ein Loch.
-                        .frame(width: 186, height: min(max(186 / BodyFigure.aspect([figure]) + 5, 100), 214))
+                        .frame(width: 214, height: min(max(214 / BodyFigure.aspect([figure]) + 5, 110), 300))
+                        .padding(.trailing, typeSize.isAccessibilitySize ? 0 : -14)
                 }
                 // Hinter der Figur, sonst liefe die Linie über die Schuhe.
                 .background(alignment: .bottom) { Rectangle().fill(Brand.oldArc).frame(height: 2) }

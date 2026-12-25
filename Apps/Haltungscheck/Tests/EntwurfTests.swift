@@ -172,6 +172,36 @@ final class EntwurfTests: XCTestCase {
         XCTAssertNil(TargetLimb.points(for: angle(.knee, 90), pose: pose, aspect: DemoArt.aspect))
     }
 
+    /// Das fertige Beispielbild trägt seine Linien genau auf den Gelenken: im Bild gemessen 110°, das Bild so hoch und breit wie sein Platz.
+    func testExamplePictureCarriesItsOwnAngles() throws {
+        let pose = DemoArt.pose(.example())
+        let measured = AngleMath.measure(pose, aspect: DemoArt.aspect)
+        XCTAssertEqual(try XCTUnwrap(measured[.knee]), 110, accuracy: 0.5)
+        XCTAssertEqual(try XCTUnwrap(measured[.hip]), 96.5, accuracy: 0.5)
+        // Ausgabe von `tools/figuren/figuren.py gelenke example-squat`.
+        let camera = try XCTUnwrap(BodyFigure.example().camera)
+        let knee = camera.seen(BodyFigure.example().knee, camera.knee)
+        XCTAssertEqual(knee.x, 0.0892, accuracy: 0.0005)
+        XCTAssertEqual(knee.y, 0.2584, accuracy: 0.0005)
+        let shoulder = camera.seen(BodyFigure.example().shoulder, camera.shoulder)
+        XCTAssertEqual(shoulder.x, 0.0884, accuracy: 0.0005)
+        XCTAssertEqual(shoulder.y, 0.6453, accuracy: 0.0005)
+        for figure in [BodyFigure.example(), BodyFigure.example(start: true)] {
+            let name = try XCTUnwrap(figure.art)
+            let image = try XCTUnwrap(UIImage(named: name), name)
+            let place = figure.artRect(figure.frame(in: CGRect(x: 0, y: 0, width: 300, height: 300)))
+            XCTAssertEqual(image.size.width / image.size.height, place.width / place.height, accuracy: 0.02, name)
+        }
+    }
+
+    /// Die Ziellinie beginnt und endet mit einem ganzen Strich.
+    func testGoalLineHasWholeDashes() throws {
+        let dashes = TargetLimb.dashes(from: .zero, to: CGPoint(x: 100, y: 0), dash: 8, gap: 10)
+        XCTAssertEqual(dashes.count, 6)
+        XCTAssertEqual(try XCTUnwrap(dashes.first).from.x, 0, accuracy: 0.01)
+        XCTAssertEqual(try XCTUnwrap(dashes.last).to.x, 100, accuracy: 0.01)
+    }
+
     /// Ein kleiner Körper im hohen Video rückt heran, bleibt aber von Kopf bis Fuß im Bild.
     func testStageMovesCloserToTheBody() {
         let size = CGSize(width: 393, height: 220)
@@ -252,6 +282,32 @@ final class EntwurfTests: XCTestCase {
             XCTAssertEqual(image.size.width / image.size.height, place.width / place.height, accuracy: 0.02, name)
         }
         XCTAssertNil(BodyFigure.squat(kneeAngle: 110).art, "gemessene Winkel werden gezeichnet")
+    }
+
+    /// Die Muskeltafel hat für jede Gruppe ein Bild; nur Ausdauer zeigt die Uhr.
+    func testEveryMuscleHasItsPicture() throws {
+        for muscle in MuscleGroup.allCases where muscle != .cardio {
+            let name = try XCTUnwrap(MuscleTile.picture(muscle))
+            XCTAssertNotNil(UIImage(named: name), name)
+        }
+        XCTAssertNil(MuscleTile.picture(.cardio))
+        XCTAssertNotNil(UIImage(named: "figur-stand"))
+    }
+
+    /// Der Monat auf „Ich“: jeder Tag ein Punkt, voll nur die mit Training in diesem Monat.
+    func testMonthDotsMarkTrainedDays() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try XCTUnwrap(TimeZone(identifier: "Europe/Berlin"))
+        calendar.firstWeekday = 2
+        func day(_ month: Int, _ day: Int) throws -> Date {
+            try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: month, day: day, hour: 18)))
+        }
+        // Der 1. Dezember 2026 ist ein Dienstag.
+        let days = MonthDots.days(try day(12, 25), trained: [try day(12, 1), try day(12, 25), try day(11, 3)], calendar: calendar)
+        XCTAssertEqual(days.count, 31)
+        XCTAssertEqual(days[0].column, 1)
+        XCTAssertEqual(days.enumerated().filter { $0.element.trained }.map { $0.offset + 1 }, [1, 25])
+        XCTAssertEqual(days[24].row, 3)
     }
 
     /// Vier Trainings mit genug Abstand tragen alle ihr Datum, dichter liegende nicht.
