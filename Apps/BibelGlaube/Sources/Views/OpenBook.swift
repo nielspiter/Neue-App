@@ -95,7 +95,7 @@ enum BookFan {
             let leaf = self.lying(index, current: current, size: size)
             var best = leaf.end
             for i in 0...20 {
-                let p = point(on: leaf, at: CGFloat(i) / 20)
+                let p = self.point(on: leaf, at: CGFloat(i) / 20)
                 if abs(p.x - point.x) < abs(best.x - point.x) { best = p }
             }
             return best.y
