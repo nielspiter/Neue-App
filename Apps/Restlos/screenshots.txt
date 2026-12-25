@@ -1,15 +1,53 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
-1-fragebogen -shotStage 0
-1-fragebogen-auswahl -shotStage 0 -shotQuestion 1
-2-plan -shotStage 1 -seedDemo YES
-4-einkaufsliste -shotStage 2 -seedDemo YES -startTab pantry -pantrySection shopping
-4-rezepte -shotStage 2 -seedDemo YES -startTab recipes
-5-fortschritt -shotStage 2 -seedDemo YES -startTab progress
-6-profil -shotStage 2 -seedDemo YES -startTab profile
-3-start -shotStage 2 -seedDemo YES
-4-vorrat -shotStage 2 -seedDemo YES -startTab pantry
-7-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
-3b-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
-9-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
+# 01 bis 16 heißen wie die Bilder des Meisterentwurfs.
+light
+# Leere Seiten zuerst: Die späteren Zeilen ersetzen den Bestand durch die Beispiele.
+00-leerer-kuehlschrank -shotStage 2
+00b-leere-rezepte -shotStage 2 -startTab recipes
+00c-leerer-einkauf -shotStage 2 -startTab shopping
+00d-leere-bilanz -shotStage 2 -startTab balance
+01-einstieg -shotStage 0
+01b-frage -shotStage 0 -shotQuestion 1
+01c-kuechenprofil -shotStage 1
+02-kuehlschrank -shotStage 2 -seedDemo YES
+03-stimmt-das-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
+04-rezepte-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -resultStep recipes
+05-kochen -shotStage 2 -seedDemo YES -openRecipe cook -shotStep 4
+05b-rezept -shotStage 2 -seedDemo YES -openRecipe overview
+06-gegessen -shotStage 2 -seedDemo YES -openRecipe eaten
+07-bilanz -shotStage 2 -seedDemo YES -seedEvening YES -startTab balance
+08-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+09-groesste-schrift -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
-8-start-dunkel -shotStage 2 -seedDemo YES -startTab home
+10-dunkel -shotStage 2 -seedDemo YES
+10b-einstieg-dunkel -shotStage 0
+10c-ergebnis-dunkel -shotStage 2 -seedDemo YES -shotScan YES -resultStep recipes
+10d-einkauf-dunkel -shotStage 2 -seedDemo YES -startTab shopping
+10e-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
+10f-ich-dunkel -shotStage 2 -seedDemo YES -startTab profile
+light
+11-ich -shotStage 2 -seedDemo YES -startTab profile
+11b-ich-abo -shotStage 2 -seedDemo YES -startTab profile -shotScrollTo subscription
+12-einkauf -shotStage 2 -seedDemo YES -startTab shopping
+13-feta -shotStage 2 -seedDemo YES -openItem YES
+14-rezeptliste -shotStage 2 -seedDemo YES -startTab recipes
+15-aufnahme -shotStage 2 -seedDemo YES -shotCameraPreview YES
+15b-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
+# Größte Schrift (Kühlschrank: 09).
+g1-einstieg-gross -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g3-stimmt-das-ergebnis-gross -shotStage 2 -seedDemo YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g4-rezepte-ergebnis-gross -shotStage 2 -seedDemo YES -shotScan YES -resultStep recipes -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g5-kochen-gross -shotStage 2 -seedDemo YES -openRecipe cook -shotStep 4 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g6-gegessen-gross -shotStage 2 -seedDemo YES -openRecipe eaten -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g7-bilanz-gross -shotStage 2 -seedDemo YES -seedEvening YES -startTab balance -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g8-bezahlseite-gross -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g11-ich-gross -shotStage 2 -seedDemo YES -startTab profile -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g13-feta-gross -shotStage 2 -seedDemo YES -openItem YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+# Zweite Sprache.
+en1-welcome -shotStage 0 -AppleLanguages (en) -AppleLocale en_US
+en2-fridge -shotStage 2 -seedDemo YES -AppleLanguages (en) -AppleLocale en_US
+en3-ergebnis-check -shotStage 2 -seedDemo YES -shotScan YES -AppleLanguages (en) -AppleLocale en_US
+en4-ergebnis-recipes -shotStage 2 -seedDemo YES -shotScan YES -resultStep recipes -AppleLanguages (en) -AppleLocale en_US
+en5-cooking -shotStage 2 -seedDemo YES -openRecipe cook -shotStep 4 -AppleLanguages (en) -AppleLocale en_US
+en7-balance -shotStage 2 -seedDemo YES -seedEvening YES -startTab balance -AppleLanguages (en) -AppleLocale en_US
+en8-paywall -shotStage 2 -seedDemo YES -showPaywall YES -AppleLanguages (en) -AppleLocale en_US

@@ -1,0 +1,166 @@
+import SwiftUI
+import SwiftData
+import PhotoCore
+
+/// Alle gemerkten Rezepte auf schwarzen Brettern, das mit der fälligsten Zutat zuerst. Rot nur neben dem, was heute weg muss.
+struct RecipesView: View {
+    @Environment(\.modelContext) private var context
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Query(sort: \SavedRecipe.savedAt, order: .reverse) private var recipes: [SavedRecipe]
+    @Query(filter: #Predicate<PantryItem> { $0.usedAt == nil && $0.discardedAt == nil }) private var pantry: [PantryItem]
+    let onScan: () -> Void
+    @State private var opened: SavedRecipe?
+    @ScaledMetric(relativeTo: .largeTitle) private var titleSize: CGFloat = 38
+
+    private struct Entry: Identifiable {
+        let recipe: SavedRecipe
+        let idea: RecipeIdea
+        /// Tage der fälligsten Zutat, `nil` = nichts davon im Kühlschrank.
+        let days: Int?
+        var id: PersistentIdentifier { recipe.persistentModelID }
+    }
+
+    private var things: [Faellig] { pantry.map(\.faellig) }
+    private var isLarge: Bool { typeSize.isAccessibilitySize }
+
+    private var open: [Entry] {
+        let things = self.things
+        return recipes.enumerated().compactMap { offset, recipe -> (Int, Entry)? in
+            guard recipe.cookedAt == nil, let idea = recipe.idea else { return nil }
+            return (offset, Entry(recipe: recipe, idea: idea, days: RecipeOrder.used(idea, things).first?.days))
+        }
+        .sorted { a, b in
+            let daysA = a.1.days ?? Int.max, daysB = b.1.days ?? Int.max
+            return daysA == daysB ? a.0 < b.0 : daysA < daysB
+        }
+        .map { $0.1 }
+    }
+
+    private var cooked: [SavedRecipe] {
+        recipes.filter { $0.cookedAt != nil }.sorted { ($0.cookedAt ?? .distantPast) > ($1.cookedAt ?? .distantPast) }
+    }
+
+    var body: some View {
+        let open = self.open
+        let cooked = self.cooked
+        let isDue = (open.first?.days ?? 1) <= 0
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                VStack(alignment: .leading, spacing: 0) {
+                    Titel(text: T("tab.recipes")).padding(.horizontal, Kante.rand).padding(.top, 8)
+                    if let first = open.first { row(first, onRed: isDue && !isLarge) }
+                }
+                .background(alignment: .trailing) {
+                    // Das Rot endet am schwarzen Brett; die Zeile darunter bleibt frei.
+                    if isDue, !isLarge { Kante.rot.frame(width: Kante.rotBreite(gross: false)).accessibilityHidden(true) }
+                }
+                if let first = open.first { below(first) }
+                ForEach(open.dropFirst()) { entry in
+                    row(entry, onRed: false)
+                    below(entry)
+                }
+                if recipes.isEmpty {
+                    Brett(farbe: Kante.tinte).padding(.top, 84)
+                    Text(T("saved.empty.title")).font(.title3.weight(.semibold)).padding(.horizontal, Kante.rand).padding(.top, 20)
+                    Text(T("saved.empty.body")).foregroundStyle(Kante.grau).padding(.horizontal, Kante.rand).padding(.top, 6)
+                }
+                if !cooked.isEmpty {
+                    Text(T("recipes.cooked")).foregroundStyle(Kante.grau).padding(.horizontal, Kante.rand).padding(.top, 36)
+                    ForEach(cooked) { cookedRow($0) }
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.bottom, 20)
+        }
+        .seite()
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            Button(action: onScan) { Label(T("scan.title"), systemImage: "camera") }
+                .buttonStyle(KantenKnopf())
+                .padding(.horizontal, Kante.rand)
+                .padding(.vertical, 12)
+                .background(Kante.grund)
+        }
+        .fullScreenCover(item: $opened) { recipe in RecipeDetailView(saved: recipe).schriftgrenze() }
+    }
+
+    private func row(_ entry: Entry, onRed: Bool) -> some View {
+        let rot = Kante.rotBreite(gross: false)
+        let size = Kante.passend(entry.idea.title, titleSize, platz: Kante.breite - 2 * Kante.rand - (isLarge ? 0 : rot - Kante.rand))
+        return Button { opened = entry.recipe } label: {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(alignment: .lastTextBaseline, spacing: 0) {
+                    Text(entry.idea.title)
+                        .font(.system(size: size, weight: .semibold)).tracking(-0.025 * size)
+                        .multilineTextAlignment(.leading)
+                        .padding(.leading, Kante.rand)
+                    Spacer(minLength: 8)
+                    if !isLarge, let days = entry.days {
+                        Text(Tage.kurz(days))
+                            .font(onRed ? .body.weight(.semibold) : .body)
+                            .foregroundStyle(onRed ? Color.white : Kante.grau)
+                            .lineLimit(1).minimumScaleFactor(0.7)
+                            .padding(.horizontal, onRed ? 6 : 0)
+                            .frame(width: onRed ? rot : nil)
+                            .padding(.trailing, onRed ? 0 : Kante.rand)
+                    }
+                }
+                .padding(.top, 28)
+                .padding(.bottom, 4)
+                Brett(dicke: 8, farbe: Kante.tinte)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .contextMenu { deleteButton(entry.recipe) }
+    }
+
+    private func below(_ entry: Entry) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(RecipeOrder.line(entry.idea, things)).foregroundStyle(Kante.grau)
+            let expired = RecipeChoice.expired(entry.idea, items: pantry)
+            if !expired.isEmpty { Warnung(text: T("recipe.expiredMeat", expired.map(\.name).joined(separator: ", "))) }
+            if !RecipeChoice.isSafe(entry.idea) { Warnung(text: T("recipe.notSafe")) }
+        }
+        .padding(.horizontal, Kante.rand)
+        .padding(.top, 12)
+    }
+
+    private func cookedRow(_ recipe: SavedRecipe) -> some View {
+        Button { opened = recipe } label: {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    Text(recipe.title).wort(25).multilineTextAlignment(.leading)
+                    if !isLarge {
+                        Spacer(minLength: 0)
+                        Text(day(recipe.cookedAt)).foregroundStyle(Kante.grau).fixedSize()
+                    }
+                }
+                .padding(.horizontal, Kante.rand)
+                .padding(.top, 14)
+                Brett(farbe: Kante.tinte)
+                if isLarge { Text(day(recipe.cookedAt)).foregroundStyle(Kante.grau).padding(.horizontal, Kante.rand).padding(.top, 6) }
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .contextMenu { deleteButton(recipe) }
+    }
+
+    private func deleteButton(_ recipe: SavedRecipe) -> some View {
+        Button(role: .destructive) {
+            withAnimation { context.delete(recipe) }
+            try? context.save()
+        } label: { Label(T("recipe.delete"), systemImage: "trash") }
+    }
+
+    /// Letzte sechs Tage als Wochentag, davor als Datum.
+    private func day(_ date: Date?) -> String {
+        guard let date else { return "" }
+        let calendar = Calendar.current
+        if calendar.isDateInToday(date) { return T("days.today") }
+        let age = calendar.dateComponents([.day], from: calendar.startOfDay(for: date), to: calendar.startOfDay(for: .now)).day ?? 0
+        return age < 7 ? date.formatted(.dateTime.weekday(.wide)) : date.formatted(.dateTime.day().month(.abbreviated))
+    }
+}

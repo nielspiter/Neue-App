@@ -6,6 +6,18 @@ import PhotoCore
 struct RestlosApp: App {
     @State private var core: CoreServices
     @State private var badges = BadgeStore(badges: AppRecipe.badges)
+    @AppStorage(WelcomePage.key) private var welcomed = false
+    /// Stufe des Kerns: 0 = Fragebogen noch nicht beantwortet.
+    @AppStorage("core.stage") private var stage = 0
+
+    /// Nur für Bildschirmfotos: `-shotQuestion 1` zeigt den Fragebogen ohne die Seite davor.
+    private static var startsAtQuestion: Bool {
+        #if DEBUG
+        return UserDefaults.standard.object(forKey: "shotQuestion") != nil
+        #else
+        return false
+        #endif
+    }
 
     init() {
         let demo = Bundle.main.url(forResource: "DemoFridge", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
@@ -14,14 +26,28 @@ struct RestlosApp: App {
 
     var body: some Scene {
         WindowGroup {
-            CoreRoot(
-                questions: AppRecipe.questions,
-                onAnswers: { _ in },
-                plan: { answers, next in
-                    KitchenProfileView(answers: answers, onContinue: next)
-                },
-                main: { RootView() }
-            )
+            Group {
+                if stage == 0 && !welcomed && !Self.startsAtQuestion {
+                    WelcomePage { withAnimation(.easeInOut) { welcomed = true } }
+                } else {
+                    CoreRoot(
+                        questions: AppRecipe.questions,
+                        onAnswers: { _ in },
+                        plan: { answers, next in
+                            KitchenProfileView(answers: answers) {
+                                // Der Knopf heißt „Kühlschrank fotografieren“, also öffnet sich danach die Kamera.
+                                core.wantsImmediateScan = true
+                                next()
+                            }
+                        },
+                        main: { RootView() }
+                    )
+                }
+            }
+            .schriftgrenze()
+            // Nach „Alle Daten löschen“ oder „Einführung noch einmal“ beginnt es wieder mit der ersten Seite.
+            .onChange(of: stage) { old, new in if new == 0, old != 0 { welcomed = false } }
+            .environment(\.paywallPage, { close in AnyView(RestlosPaywall(onClose: close).schriftgrenze()) })
             .environment(core)
             .environment(badges)
             .environment(\.theme, AppRecipe.theme)

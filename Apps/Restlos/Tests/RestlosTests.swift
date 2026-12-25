@@ -9,6 +9,7 @@ final class RestlosTests: XCTestCase {
         XCTAssertEqual(analysis.recipes.count, 3)
         XCTAssertFalse(analysis.recipes[0].steps.isEmpty)
         XCTAssertTrue(analysis.ingredients.contains { $0.useWithinDays <= 2 })
+        for recipe in analysis.recipes { XCTAssertEqual(recipe.usesAmounts?.count, recipe.uses.count) }
     }
 
     func testOldAnswerWithoutShelfLifeStillDecodes() throws {
@@ -78,13 +79,154 @@ final class RestlosTests: XCTestCase {
         XCTAssertTrue(AllergyCheck.hits(in: soup, allergies: ["eggs"]).isEmpty, "'einweichen' ist kein Ei")
     }
 
-    func testGrouping() {
-        let a = RecipeIdea(title: "A", minutes: 1, difficulty: "easy", servings: 1, uses: [], missing: ["x", "y"], steps: [], kcalPerServing: 0)
-        let b = RecipeIdea(title: "B", minutes: 1, difficulty: "easy", servings: 1, uses: [], missing: [], steps: [], kcalPerServing: 0)
-        let c = RecipeIdea(title: "C", minutes: 1, difficulty: "easy", servings: 1, uses: [], missing: ["x"], steps: [], kcalPerServing: 0)
-        let g = [a, b, c].groupedByMissing()
-        XCTAssertEqual(g.complete.map(\.title), ["B"])
-        XCTAssertEqual(g.needsShopping.map(\.title), ["C", "A"])
+    private func idea(_ title: String, minutes: Int = 20, uses: [String] = [], amounts: [String]? = nil, missing: [String] = [], steps: [String] = []) -> RecipeIdea {
+        RecipeIdea(title: title, minutes: minutes, difficulty: "easy", servings: 2, uses: uses, missing: missing, steps: steps, kcalPerServing: 0,
+                   usesAmounts: amounts)
+    }
+
+    private func item(_ name: String, _ amount: String = "", category: String = "other", days: Int = 0, value: Double = 0) -> PantryItem {
+        PantryItem(name: name, amount: amount, category: category,
+                   useBy: Calendar.current.date(byAdding: .day, value: days, to: .now) ?? .now, estValue: value)
+    }
+
+    /// Ohne fällige Zutat gilt wie bisher: alles da zuerst, dann nach Zahl der fehlenden Zutaten.
+    func testOrderCompleteRecipesFirst() {
+        let list = [idea("A", missing: ["x", "y"]), idea("B"), idea("C", missing: ["x"])]
+        XCTAssertEqual(RecipeOrder.sorted(list, []).map(\.title), ["B", "C", "A"])
+    }
+
+    func testOrderMostUrgentIngredientFirst() {
+        let things = [Faellig(name: "Feta", days: 1), Faellig(name: "Reis vom Vortag", days: 0), Faellig(name: "Eier", days: 14)]
+        let list = [idea("Omelett", uses: ["Eier", "Feta"]), idea("Rührei", uses: ["Eier"]), idea("Reispfanne", uses: ["Reis", "Eier"], missing: ["Lauch"])]
+        XCTAssertEqual(RecipeOrder.sorted(list, things).map(\.title), ["Reispfanne", "Omelett", "Rührei"])
+        XCTAssertEqual(RecipeOrder.rescued(list[0], things).map(\.name), ["Feta"])
+    }
+
+    func testRecipeLineNamesWhatIsSavedAndMissing() {
+        let things = [Faellig(name: "Feta", days: 1)]
+        let full = RecipeOrder.line(idea("A", minutes: 15, uses: ["Feta"], missing: ["Nudeln"]), things)
+        XCTAssertTrue(full.contains("15") && full.contains("Feta") && full.contains("Nudeln"))
+        XCTAssertEqual(RecipeOrder.line(idea("B", minutes: 15), things), T("recipe.minutes", 15) + ", " + T("recipe.allThere"))
+    }
+
+    /// „Ei“ steckt in „Reis“: Nach einem Eiergericht galt der Reis als gegessen.
+    func testShortWordsMatchOnlyWholeWords() {
+        XCTAssertFalse(Pantry.matches("Ei", "Reis vom Vortag"))
+        XCTAssertTrue(Pantry.matches("Ei", "Eier"))
+        XCTAssertTrue(Pantry.matches("Ei", "Eier, Größe M"))
+        XCTAssertTrue(Pantry.matches("Egg", "Eggs"))
+    }
+
+    /// Früher galt der ganze Vorrat als verbraucht, auch wenn das Rezept nur einen Teil brauchte.
+    func testLeftoverAfterCooking() {
+        XCTAssertEqual(Leftover.after(have: "4", used: "2"), .rest("2"))
+        XCTAssertEqual(Leftover.after(have: "3 Stück", used: "1"), .rest("2 Stück"))
+        XCTAssertEqual(Leftover.after(have: "1 Schale", used: "1 Schale"), .gone)
+        XCTAssertEqual(Leftover.after(have: "2", used: nil), .gone)
+        XCTAssertEqual(Leftover.after(have: "1 l", used: "200 ml"), .some)
+        XCTAssertEqual(Leftover.after(have: "1", used: "3"), .some)
+        XCTAssertEqual(Leftover.after(have: "½ Packung", used: "½ Packung"), .gone)
+    }
+
+    func testAmountComesFromAnswerOrSteps() {
+        XCTAssertEqual(idea("A", uses: ["Reis", "Eier"], amounts: ["1 Schale", "2"]).amount(ofUse: 1), "2")
+        XCTAssertEqual(idea("A", uses: ["Reis", "Eier"], steps: ["2 Eier an den Rand schlagen, 3 Minuten warten."]).amount(ofUse: 1), "2")
+        XCTAssertNil(idea("A", uses: ["Reis"], steps: ["Reis braten."]).amount(ofUse: 0))
+        // Falsche Länge: lieber nichts als die Menge einer anderen Zutat.
+        XCTAssertNil(idea("A", uses: ["Reis", "Eier"], amounts: ["2"]).amount(ofUse: 1))
+    }
+
+    func testRecipeDecodesWithAndWithoutAmounts() throws {
+        let old = #"{"title":"A","minutes":5,"difficulty":"easy","servings":1,"uses":["Eier"],"missing":[],"steps":[],"kcal_per_serving":1}"#
+        XCTAssertNil(try JSONDecoder().decode(RecipeIdea.self, from: Data(old.utf8)).usesAmounts)
+        let new = old.replacingOccurrences(of: #""missing""#, with: #""uses_amounts":["2"],"missing""#)
+        XCTAssertEqual(try JSONDecoder().decode(RecipeIdea.self, from: Data(new.utf8)).usesAmounts, ["2"])
+    }
+
+    func testBalanceCountsOnlyThisWeek() {
+        let now = Date.now
+        let a = item("A", value: 2); a.usedAt = now
+        let b = item("B", value: 3); b.usedAt = now.addingTimeInterval(-8 * 86_400)
+        let c = item("C", value: 1); c.discardedAt = now
+        let week = Pantry.balanceThisWeek([a, b, c], now: now)
+        XCTAssertEqual(week.usedCount, 1)
+        XCTAssertEqual(week.usedValue, 2)
+        XCTAssertEqual(week.wastedCount, 1)
+        XCTAssertEqual(week.usedValue, Pantry.valueUsedThisWeek([a, b, c], now: now))
+    }
+
+    /// Nach „zu verbrauchen bis“ darf Fleisch weder der KI als „zuerst verwenden“ noch als Rezept vorgeschlagen werden.
+    func testExpiredMeatIsNeverSuggested() {
+        let meat = item("Hackfleisch", category: "meat_fish", days: -1)
+        let fresh = item("Lachs", category: "meat_fish", days: 0)
+        let yogurt = item("Joghurt", category: "dairy", days: -1)
+        XCTAssertTrue(meat.isUnsafe())
+        XCTAssertFalse(fresh.isUnsafe())
+        XCTAssertFalse(yogurt.isUnsafe())
+        XCTAssertEqual(Pantry.useFirst([meat, yogurt, fresh, item("Eier", days: 9)]), ["Joghurt", "Lachs"])
+    }
+
+    @MainActor
+    func testNextRecipeSkipsExpiredMeat() {
+        let meat = item("Hackfleisch", category: "meat_fish", days: -1), rice = item("Reis", days: 1)
+        let patties = SavedRecipe(idea: idea("Frikadellen", uses: ["Hackfleisch"]), photo: nil)
+        let pan = SavedRecipe(idea: idea("Reispfanne", uses: ["Reis"]), photo: nil)
+        XCTAssertEqual(RecipeChoice.best([patties, pan], items: [meat, rice])?.title, "Reispfanne")
+        XCTAssertNil(RecipeChoice.best([patties], items: [meat, rice]))
+    }
+
+    /// Von Hand Eingetragenes bekommt den Fleisch-Hinweis auch ohne Foto.
+    func testMeatIsRecognisedByName() {
+        XCTAssertEqual(Pantry.category(forName: "Rinderhackfleisch"), "meat_fish")
+        XCTAssertEqual(Pantry.category(forName: "Lachs"), "meat_fish")
+        XCTAssertEqual(Pantry.category(forName: "Veganes Hackfleisch"), "other")
+        XCTAssertEqual(Pantry.category(forName: "Gurke"), "other")
+    }
+
+    func testMergeKeepsDateSetByUser() {
+        let own = item("Milch", days: 6)
+        own.isEstimate = false
+        let date = own.useBy
+        _ = Pantry.merge([Ingredient(name: "Milch", amount: "1 l", useWithinDays: 2)], into: [own])
+        XCTAssertEqual(own.useBy, date)
+        XCTAssertEqual(own.amount, "1 l")
+    }
+
+    func testEdgeOverhangAndDistance() {
+        XCTAssertEqual(Kante.ueberstand(wortBreite: 300, hoechstens: 95), 95)
+        XCTAssertEqual(Kante.ueberstand(wortBreite: 80, hoechstens: 95), 36)
+        let near = Kante.einzeln(breiteBei92: 180, tage: 1, platz: 264), far = Kante.einzeln(breiteBei92: 100, tage: 5, platz: 264)
+        XCTAssertEqual(near.groesse, 92)
+        XCTAssertGreaterThan(far.abstand, near.abstand)
+        // Lange Wörter bleiben immer ganz auf dem Brett.
+        let long = Kante.einzeln(breiteBei92: 700, tage: 14, platz: 264)
+        XCTAssertLessThanOrEqual(700 * long.groesse / 92 + long.abstand, 264.5)
+    }
+
+    func testRedShowsShareThrownAway() {
+        XCTAssertEqual(Kante.bilanzRot(gegessen: 6, weggeworfen: 0, breite: 393), 0)
+        XCTAssertEqual(Kante.bilanzRot(gegessen: 6, weggeworfen: 1, breite: 392), 56, accuracy: 0.01)
+        XCTAssertEqual(Kante.bilanzRot(gegessen: 0, weggeworfen: 3, breite: 390), 156, accuracy: 0.01)
+        XCTAssertEqual(Kante.kochRot(offen: 5, alle: 5), 109)
+        XCTAssertEqual(Kante.kochRot(offen: 0, alle: 5), 0)
+        XCTAssertEqual(Kante.kochRot(offen: 1, alle: 0), 0)
+    }
+
+    func testStaplesFillLines() {
+        XCTAssertEqual(Kante.zeilen(["Salz", "Pfeffer", "Öl"], groesse: 20, platz: 1000), ["Salz, Pfeffer, Öl"])
+        XCTAssertEqual(Kante.zeilen(["Salz", "Pfeffer"], groesse: 20, platz: 10), ["Salz", "Pfeffer"])
+        XCTAssertTrue(Kante.zeilen([], groesse: 20, platz: 100).isEmpty)
+    }
+
+    func testPaywallTermsNamePriceAndDate() {
+        let yearly = PlanLine(id: "y", isYearly: true, price: "26,99 €", perMonth: "2,25 €", trialDays: 7)
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let charge = Calendar.current.date(byAdding: .day, value: 7, to: now)!
+        XCTAssertTrue(yearly.terms(now: now).contains(charge.formatted(.dateTime.day().month(.wide).year())))
+        XCTAssertTrue(yearly.terms(now: now).contains("26,99 €"))
+        let monthly = PlanLine(id: "m", isYearly: false, price: "5,99 €", perMonth: nil, trialDays: 0)
+        XCTAssertTrue(monthly.terms(now: now).contains("5,99 €"))
+        XCTAssertNotEqual(monthly.terms(now: now), yearly.terms(now: now))
     }
 
     func testKcalShownAsRange() {

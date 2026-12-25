@@ -63,9 +63,21 @@ struct RecipeIdea: Codable, Equatable, Hashable, Identifiable {
     var missing: [String]
     var steps: [String]
     var kcalPerServing: Int
+    /// Menge je Eintrag in `uses`, gleiche Reihenfolge ("2", "1 Stück"). Fehlt bei älteren Antworten.
+    var usesAmounts: [String]? = nil
 
     enum CodingKeys: String, CodingKey {
-        case title, minutes, difficulty, servings, uses, missing, steps, kcalPerServing = "kcal_per_serving"
+        case title, minutes, difficulty, servings, uses, missing, steps, kcalPerServing = "kcal_per_serving", usesAmounts = "uses_amounts"
+    }
+
+    /// Menge, die das Rezept von einer Zutat braucht: aus der Antwort, sonst aus den Schritten („2 Eier verquirlen“).
+    func amount(ofUse index: Int) -> String? {
+        if let usesAmounts, usesAmounts.count == uses.count, uses.indices.contains(index) {
+            let text = usesAmounts[index].trimmingCharacters(in: .whitespacesAndNewlines)
+            if !text.isEmpty { return text }
+        }
+        guard uses.indices.contains(index) else { return nil }
+        return Leftover.count(of: uses[index], in: steps).map(String.init)
     }
 
     /// Kalorien je Portion als Spanne: Ein Rezept-Vorschlag kennt weder genaue Mengen noch das Öl in der Pfanne
@@ -116,14 +128,17 @@ final class PantryItem {
     var usedAt: Date?
     /// Weggeworfen. Zählt ehrlich in der Bilanz mit.
     var discardedAt: Date?
+    /// Das Datum ist nur aus dem Foto geschätzt. `false`, sobald der Nutzer es selbst gesetzt hat.
+    var isEstimate: Bool = true
 
-    init(name: String, amount: String, category: String, useBy: Date, estValue: Double, addedAt: Date = .now) {
+    init(name: String, amount: String, category: String, useBy: Date, estValue: Double, addedAt: Date = .now, isEstimate: Bool = true) {
         self.name = name
         self.amount = amount
         self.category = category
         self.useBy = useBy
         self.estValue = estValue
         self.addedAt = addedAt
+        self.isEstimate = isEstimate
     }
 
     var isOpen: Bool { usedAt == nil && discardedAt == nil }
@@ -131,6 +146,11 @@ final class PantryItem {
     /// Ganze Tage bis zum Verbrauchsdatum (negativ = drüber).
     func daysLeft(now: Date = .now, calendar: Calendar = .current) -> Int {
         calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: useBy)).day ?? 0
+    }
+
+    /// Fleisch, Fisch und Ähnliches über dem Datum: nicht mehr essen, also auch in keinem Rezept mehr vorschlagen.
+    func isUnsafe(now: Date = .now, calendar: Calendar = .current) -> Bool {
+        category == "meat_fish" && daysLeft(now: now, calendar: calendar) < 0
     }
 }
 
@@ -165,10 +185,22 @@ enum Pantry {
     }
 
     /// Passt ein Rezept-Eintrag ("Eier") zu einem Vorrat ("Eier, Größe M")?
+    /// Kurze Wörter zählen nur als ganzes Wort, sonst steckte „Ei“ in „Reis“ und der Reis gälte als verbraucht.
     static func matches(_ use: String, _ item: String) -> Bool {
         let a = normalized(use), b = normalized(item)
         guard !a.isEmpty, !b.isEmpty else { return false }
-        return a == b || a.contains(b) || b.contains(a)
+        if a == b { return true }
+        let (short, long) = a.count <= b.count ? (a, b) : (b, a)
+        guard short.count <= 3 else { return long.contains(short) }
+        let words = long.split { !$0.isLetter && !$0.isNumber }.map(String.init)
+        return words.contains { word in word == short || ["er", "e", "n", "s"].contains { word == short + $0 } }
+    }
+
+    /// Kategorie für von Hand Eingetragenes: Fleisch und Fisch bekommen den Hinweis „zu verbrauchen bis“ auch ohne Foto.
+    static func category(forName name: String) -> String {
+        let text = normalized(name)
+        if DietCheck.plantMarkers.contains(where: { text.contains(normalized($0)) }) { return "other" }
+        return DietCheck.meatFish.contains { AllergyCheck.containsWord(text, normalized($0)) } ? "meat_fish" : "other"
     }
 
     /// Vorrat aus einem Foto übernehmen. Gleiche, noch offene Dinge werden nicht doppelt angelegt, sondern aufgefrischt.
@@ -180,7 +212,8 @@ enum Pantry {
         for ingredient in ingredients {
             let useBy = calendar.date(byAdding: .day, value: ingredient.useWithinDays, to: now) ?? now
             if let existing = open.first(where: { normalized($0.name) == normalized(ingredient.name) }) {
-                existing.useBy = min(existing.useBy, useBy)
+                // Ein selbst gesetztes Datum (von der Packung) schlägt die Schätzung.
+                if existing.isEstimate { existing.useBy = min(existing.useBy, useBy) }
                 if !ingredient.amount.isEmpty { existing.amount = ingredient.amount }
                 refreshed += 1
             } else {
@@ -189,6 +222,11 @@ enum Pantry {
             }
         }
         return (created, refreshed)
+    }
+
+    /// Namen für den Hinweis „zuerst verwenden“ an die KI: höchstens sechs, fällig in zwei Tagen, nie verdorbenes Fleisch.
+    static func useFirst(_ open: [PantryItem], now: Date = .now, calendar: Calendar = .current) -> [String] {
+        return open.filter { $0.daysLeft(now: now, calendar: calendar) <= 2 && !$0.isUnsafe(now: now, calendar: calendar) }.prefix(6).map(\.name)
     }
 
     /// Bilanz: gerettet (verbraucht) und weggeworfen, jeweils Anzahl und geschätzter Wert.
@@ -210,6 +248,14 @@ enum Pantry {
         return b
     }
 
+    /// Bilanz nur der laufenden Woche, mit derselben Wochengrenze wie `valueUsedThisWeek`.
+    static func balanceThisWeek(_ items: [PantryItem], now: Date = .now, calendar: Calendar = .current) -> Balance {
+        balance(items.filter { item in
+            guard let day = item.usedAt ?? item.discardedAt else { return false }
+            return calendar.isDate(day, equalTo: now, toGranularity: .weekOfYear)
+        })
+    }
+
     /// Minuten aus einem Kochschritt lesen ("8 Minuten braten" → 8), für den Timer.
     static func timerMinutes(in step: String) -> Int? {
         let pattern = #"(\d{1,3})\s*(?:-\s*\d{1,3}\s*)?(?:Min|min)"#
@@ -227,15 +273,99 @@ enum Pantry {
             return sum + item.estValue
         }
     }
+}
 
-    static func symbol(for category: String) -> String {
-        switch category {
-        case "produce": return "carrot.fill"
-        case "dairy": return "cup.and.saucer.fill"
-        case "meat_fish": return "fish.fill"
-        case "grains": return "bag.fill"
-        default: return "basket.fill"
+/// Was nach dem Kochen von einer Zutat übrig ist.
+enum Leftover: Equatable {
+    case gone
+    /// Neue Menge, z. B. "2" oder "2 Stück".
+    case rest(String)
+    /// Vermutlich noch etwas da, die Menge lässt sich nicht ausrechnen (z. B. "200 ml" von "1 l").
+    case some
+
+    /// `have` = Menge im Kühlschrank ("4"), `used` = Menge im Rezept ("2"). Ohne Angaben gilt alles als verbraucht;
+    /// der Nutzer stellt es danach auf der Seite „Restlos gegessen“ richtig.
+    static func after(have: String, used: String?) -> Leftover {
+        guard let used, let a = leadingNumber(have), let b = leadingNumber(used) else { return .gone }
+        let unitA = Pantry.normalized(a.unit), unitB = Pantry.normalized(b.unit)
+        guard unitA == unitB || unitA.isEmpty || unitB.isEmpty else { return .some }
+        let left = a.number - b.number
+        if left == 0 { return .gone }
+        // Mehr gebraucht als da war („2 Eier“ von „1 Packung“): Die Angaben zählen Verschiedenes.
+        guard left > 0 else { return .some }
+        return .rest(a.unit.isEmpty ? "\(left)" : "\(left) \(a.unit)")
+    }
+
+    /// Ganze Zahl am Anfang und der Rest als Einheit. Brüche und Kommazahlen („1/2“, „1,5 l“) werden nicht gerechnet.
+    private static func leadingNumber(_ text: String) -> (number: Int, unit: String)? {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        let digits = trimmed.prefix { $0.isASCII && $0.isNumber }
+        guard let number = Int(digits), number > 0 else { return nil }
+        let rest = trimmed.dropFirst(digits.count)
+        if let next = rest.first, "/.,½¼¾-–".contains(next) { return nil }
+        return (number, rest.trimmingCharacters(in: .whitespaces))
+    }
+
+    /// Größte Stückzahl direkt vor der Zutat in den Schritten („2 Eier“ → 2).
+    static func count(of use: String, in steps: [String]) -> Int? {
+        var best: Int?
+        for step in steps {
+            let words = step.split { !$0.isLetter && !$0.isNumber }.map(String.init)
+            for (number, word) in zip(words, words.dropFirst()) {
+                guard let value = Int(number), value > 0, value < 100, word.count > 1, sameThing(word, use) else { continue }
+                best = max(best ?? 0, value)
+            }
         }
+        return best
+    }
+
+    private static func sameThing(_ word: String, _ use: String) -> Bool {
+        let a = Pantry.normalized(word), b = Pantry.normalized(use)
+        return a.hasPrefix(b) || b.hasPrefix(a)
+    }
+}
+
+/// Eine Zutat mit ihren Tagen, egal ob aus dem Foto oder aus dem Kühlschrank.
+struct Faellig: Equatable {
+    let name: String
+    let days: Int
+}
+
+/// Welches Rezept rettet am meisten? Reihenfolge und Unterzeile der Rezepte.
+enum RecipeOrder {
+    /// Alles, was das Rezept von den vorhandenen Sachen nutzt, das Fälligste zuerst.
+    static func used(_ idea: RecipeIdea, _ things: [Faellig]) -> [Faellig] {
+        things.filter { thing in idea.uses.contains { Pantry.matches($0, thing.name) } }.sorted { $0.days < $1.days }
+    }
+
+    /// Was davon in höchstens zwei Tagen weg muss.
+    static func rescued(_ idea: RecipeIdea, _ things: [Faellig]) -> [Faellig] {
+        used(idea, things).filter { $0.days <= 2 }
+    }
+
+    /// Fälligste Zutat zuerst, dann „alles da“ vor „fehlt“, sonst wie geliefert.
+    static func sorted(_ ideas: [RecipeIdea], _ things: [Faellig]) -> [RecipeIdea] {
+        ideas.enumerated().sorted { a, b in
+            let daysA = used(a.element, things).first?.days ?? Int.max, daysB = used(b.element, things).first?.days ?? Int.max
+            if daysA != daysB { return daysA < daysB }
+            if a.element.missing.count != b.element.missing.count { return a.element.missing.count < b.element.missing.count }
+            return a.offset < b.offset
+        }
+        .map(\.element)
+    }
+
+    /// „20 Min, rettet Reis vom Vortag, Nudeln fehlen“.
+    static func line(_ idea: RecipeIdea, _ things: [Faellig], namesRescued: Bool = true) -> String {
+        var parts = [T("recipe.minutes", idea.minutes)]
+        let names = rescued(idea, things).map(\.name)
+        if namesRescued, !names.isEmpty { parts.append(T("recipe.rescues", names.formatted(.list(type: .and)))) }
+        if !idea.missing.isEmpty {
+            let missing = idea.missing.formatted(.list(type: .and))
+            parts.append(T(idea.missing.count == 1 ? "recipe.missing.one" : "recipe.missing", missing))
+        } else if parts.count == 1 {
+            parts.append(T("recipe.allThere"))
+        }
+        return parts.joined(separator: ", ")
     }
 }
 
@@ -314,13 +444,6 @@ enum DietCheck {
             }
         }
         return found
-    }
-}
-
-extension Array where Element == RecipeIdea {
-    /// Zuerst Rezepte, für die alles da ist; danach nach Anzahl fehlender Zutaten.
-    func groupedByMissing() -> (complete: [RecipeIdea], needsShopping: [RecipeIdea]) {
-        (filter { $0.missing.isEmpty }, filter { !$0.missing.isEmpty }.sorted { $0.missing.count < $1.missing.count })
     }
 }
 

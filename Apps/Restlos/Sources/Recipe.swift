@@ -5,31 +5,38 @@ import PhotoCore
 enum AppRecipe {
     static let appID = "fridge"
 
-    static let theme = Theme(
-        accent: Color(hex: 0x17A673),
-        accentSecondary: Color(hex: 0x8BCF4E),
-        onAccent: .white,
-        fontDesign: .serif,
-        cornerRadius: 18,
-        scanSymbol: "refrigerator.fill",
-        surface: .outlined,
-        buttonShape: .rounded,
-        buttonFill: .solid,
-        backdrop: .tinted,
-        headingWeight: .bold,
-        layout: LayoutVariants(
-            shell: .floating,
-            onboardingProgress: .segments,
-            onboardingOptions: .tiles,
-            entry: .planThenMain,
-            paywall: .comparison,
-            discovery: .checklist,
-            captureFrame: .rounded,
-            roadmap: .cards,
-            consent: .rows,
-            privacyLine: .belowTitle
+    /// Weißer Grund, schwarzer Hauptknopf. Rot kommt nur als Fläche für Fälliges vor (`Kante.rot`), nie als Akzent.
+    /// Beide Akzente sind dieselbe Tinte, damit auf den Seiten des Kerns nirgends ein Verlauf entsteht.
+    static let theme: Theme = {
+        var theme = Theme(
+            accent: Kante.tinte,
+            accentSecondary: Kante.tinte,
+            onAccent: Kante.grund,
+            fontDesign: .default,
+            cornerRadius: 18,
+            scanSymbol: "camera",
+            surface: .outlined,
+            buttonShape: .capsule,
+            buttonFill: .solid,
+            backdrop: .plain,
+            headingWeight: .semibold,
+            layout: LayoutVariants(
+                shell: .quiet,
+                onboardingProgress: .segments,
+                onboardingOptions: .rows,
+                entry: .planThenMain,
+                paywall: .calm,
+                discovery: .calm,
+                captureFrame: .rounded,
+                roadmap: .stepper,
+                consent: .hairline,
+                privacyLine: .belowShutter,
+                profile: .list
+            )
         )
-    )
+        theme.page = Kante.grund
+        return theme
+    }()
 
     static let config = AppConfig(
         id: appID,
@@ -39,7 +46,10 @@ enum AppRecipe {
         subscriptions: SubscriptionConfig(
             yearlyID: "restlos.premium.yearly",
             monthlyID: "restlos.premium.monthly",
-            trialDays: 7
+            trialDays: 7,
+            // Dieselben Preise wie in scripts/asc_preise.json, nur für Bildschirmfotos; Käufer sehen immer die von Apple.
+            sampleYearlyPrice: 26.99,
+            sampleMonthlyPrice: 5.99
         ),
         legal: LegalLinks(
             privacy: URL(string: "https://nielspiter.github.io/Neue-App/restlos/privacy.html")!,
@@ -62,15 +72,11 @@ enum AppRecipe {
         ]
     )
 
+    /// Der Kern verlangt einen Inhalt; gezeigt wird die eigene Seite `RestlosPaywall`.
     static let paywall = PaywallContent(
         headline: T("paywall.headline"),
-        subheadline: T("paywall.sub"),
         benefits: [
-            PaywallBenefit(systemImage: "refrigerator.fill", text: T("paywall.b.scans"), freeValue: "3×", premiumValue: "∞"),
-            PaywallBenefit(systemImage: "list.bullet.clipboard.fill", text: T("paywall.b.steps"), freeValue: "✓"),
-            PaywallBenefit(systemImage: "calendar.badge.clock", text: T("paywall.b.pantry"), freeValue: "✓"),
-            PaywallBenefit(systemImage: "leaf.fill", text: T("paywall.b.rescue"), freeValue: "✓"),
-            PaywallBenefit(systemImage: "bookmark.fill", text: T("paywall.b.save"), freeValue: "✓")
+            PaywallBenefit(systemImage: "camera", text: T("paywall.b.scans"), freeValue: "3×", premiumValue: "∞")
         ],
         symbol: "refrigerator.fill"
     )
@@ -113,10 +119,6 @@ enum AppRecipe {
 
     static var questions: [OnboardingQuestion] {
         [
-            OnboardingQuestion(
-                id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .info(systemImage: "refrigerator.fill", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")])
-            ),
             OnboardingQuestion(
                 id: "diet", title: T("q.diet.title"),
                 kind: .choice([

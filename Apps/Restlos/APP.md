@@ -1,23 +1,33 @@
 # Restlos (Arbeitsname)
 
-Kühlschrank fotografieren → drei Rezepte aus dem, was da ist, plus ein Vorrat, der weiß, was zuerst weg muss.
+Kühlschrank fotografieren, prüfen, was erkannt wurde, das Fälligste zuerst verkochen. Leitidee und Verbote: `LEITBILD.md`.
 
 - Zielgruppe: Haushalte, die weniger wegwerfen und weniger einkaufen wollen.
 - Bundle-ID `com.nielspiter.restlos`, Proxy-ID `fridge`.
-- Abos `restlos.premium.yearly/monthly` (kein Wochenabo), Vorschlag 14,99 € im Jahr / 2,99 € im Monat (Marktfunde Runde 3: SuperCook gratis, Restegourmet 11,99 € im Jahr), 7 Tage kostenlos testen (Standard aller Apps), 3 Gratis-Fotos. Preise legt der Inhaber in App Store Connect fest.
-- Aufbau-Variante: Zeile „Restlos“ in `docs/VARIANTEN.md`.
+- Abos `restlos.premium.yearly/monthly` (kein Wochenabo): 26,99 € im Jahr, 5,99 € im Monat (`scripts/asc_preise.json`), Jahresabo mit
+  7 Gratis-Tagen, 3 Gratis-Fotos. Die App zeigt immer die Preise von Apple; die Beispielpreise im Code dienen nur Bildschirmfotos.
+- Sprachen: Deutsch und Englisch.
 
 ## Was die App kann
-- Foto → erkannte Zutaten mit geschätzter Haltbarkeit (was bald weg muss, steht vorn und ist markiert) und drei Rezepte.
-  Rezepte, die bald Fälliges retten, sind gekennzeichnet.
-- **Vorrat:** Zutaten mit einem Tipp übernehmen, sortiert nach „heute“, „1 bis 2 Tage“, „hält noch“.
-  Wischen: verbraucht, weggeworfen, 2 Tage länger. Von Hand ergänzen. Beim nächsten Foto bekommt die KI die
-  fälligen Sachen als Hinweis, damit sie zuerst verwendet werden.
-- **Einkaufsliste:** fehlende Zutaten aus Rezepten mit einem Tipp, eigene Einträge, teilen.
-- **Kochmodus:** Schritt für Schritt, Bildschirm bleibt an, Timer aus dem Schritt („8 Minuten“) mit Mitteilung.
-  Nach dem Kochen werden passende Vorrats-Dinge als verbraucht markiert.
-- **Bilanz:** verbraucht gegen weggeworfen, Rettungsquote, geretteter Wert (Schätzung), Wochenziel, Serie, Abzeichen.
-- Erinnerungen (abschaltbar): vor dem Abendessen und am Vortag, bevor etwas fällig wird.
+- **Kühlschrank** (Startseite): eine Liste, das Fälligste oben. Heute Fälliges kippt über die Kante ins Rot. Antippen: 2 Tage länger,
+  Datum, Menge, Name, gegessen, weggeworfen (auch durch langes Drücken und als VoiceOver-Aktion). Von Hand ergänzen. Ein selbst gesetztes
+  Datum überschreibt kein späteres Foto. Unten das Rezept, das das Fälligste rettet.
+- **Foto:** erst „Stimmt das?“ (nur Vermutetes ist nicht angehakt), dann drei Rezepte. Nach einer Änderung kommen neue Rezepte aus demselben
+  Foto, ohne eine Gratis-Auswertung zu kosten.
+- **Kochen:** ein Schritt je Seite, Bildschirm bleibt an, Timer aus dem Schritt mit Mitteilung. Danach gilt nur das als gegessen, was laut
+  Menge leer ist; jede Zutat lässt sich richtigstellen.
+- **Einkauf:** Fehlendes aus Rezepten, eigene Einträge, teilen.
+- **Bilanz:** gegessen gegen weggeworfen für die laufende Woche, Wochenziel, Abzeichen, dazu alles seit dem ersten Tag.
+- **Ich:** was immer da ist, alle Küchenangaben, Erinnerung (am Vortag um 17 Uhr, täglich 17:30 Uhr), Export, Abo, Datenschutz.
+- **Schutz:** Rezepte gegen Allergie oder Ernährung werden ausgeblendet und gezählt; gespeicherte tragen eine Warnung, wenn sich die Angaben
+  ändern. Fleisch und Fisch mit „zu verbrauchen bis“, auch bei Handeintrag. Nach diesem Tag gehen sie nicht mehr als „zuerst
+  verwenden“ an die KI und werden nicht als nächstes Rezept vorgeschlagen.
+
+## Fotos vor dem Store
+In der App ist kein Foto eingebaut. Für den Store fehlen echte eigene Aufnahmen:
+1. Offener, normal gefüllter Kühlschrank von vorn, hochkant, gutes Licht, Marken nicht lesbar (Kamera- und Auswertungsseite).
+2. Derselbe Kühlschrank fast leer.
+3. Ein fertig gekochtes Reste-Gericht in der Pfanne (freiwillig).
 
 ## Hinweise
 - Haltbarkeit und Wert sind KI-Schätzungen aus dem Foto und so beschriftet.
@@ -37,9 +47,9 @@ Stand 2026-11-28.
 | Geräte-Kennung (X-Device-Id) | zufällige Kennung aus dem Schlüsselbund ohne Personenbezug, nur für die Begrenzung auf 30 Anfragen pro Minute; der Vermittler speichert und protokolliert sie nicht, Cloudflare hält nur etwa eine Minute einen Zähler | bei jeder Auswertung | nur Vermittler |
 | Ernährungsweise, Allergien | damit kein Rezept dagegen verstößt | bei jeder Auswertung | wie oben |
 | Personen, Kochzeit, Können | für passende Rezepte | bei jeder Auswertung | wie oben |
-| Grundvorrat „Das habe ich immer da“ (selbst eingetragen) | damit er nicht auf die Einkaufsliste kommt | wenn eingetragen | wie oben |
-| Namen bald ablaufender Vorräte | „zuerst aufbrauchen“ | wenn welche fällig sind | wie oben |
-| Abgewählte und ergänzte Zutaten | für „Neue Rezepte“ nach dem Abhaken | nur auf Tippen | wie oben |
+| Grundvorrat „Immer da“ (selbst eingetragen) | damit er nicht auf die Einkaufsliste kommt | wenn eingetragen | wie oben |
+| Namen bald fälliger Sachen (höchstens 6) | „zuerst aufbrauchen“ | wenn welche fällig sind | wie oben |
+| Abgewählte und ergänzte Zutaten | für neue Rezepte nach „Stimmt das?“ | nur wenn etwas geändert wurde | wie oben |
 
 Nicht gesendet: Mengen und Daten des Vorrats, Einkaufsliste, Kochverlauf.
 

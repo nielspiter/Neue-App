@@ -2,184 +2,192 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Rezept Schritt für Schritt, als Fahrplan. Am Ende: "Gekocht!" mit Feier.
+/// Ein Rezept: Übersicht, dann ein Schritt je Seite, am Ende „Restlos gegessen“.
 struct RecipeDetailView: View {
-    @Environment(\.theme) private var theme
-    @Environment(\.modelContext) private var context
-    @Environment(BadgeStore.self) private var badges
-    @Bindable var saved: SavedRecipe
+    private enum Phase { case overview, cooking, eaten }
 
-    @State private var currentStep = 0
-    @State private var cooking = false
-    @State private var celebrate = false
+    /// Eine Zutat nach dem Kochen, zum Richtigstellen.
+    private struct Rest: Identifiable {
+        let item: PantryItem
+        /// Menge vor dem Kochen.
+        let before: String
+        /// Ausgerechnete Restmenge, falls die Angaben das hergeben.
+        let left: String?
+        var isGone: Bool
+        var id: PersistentIdentifier { item.persistentModelID }
+    }
+
+    @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(BadgeStore.self) private var badges
+    @Query(filter: #Predicate<PantryItem> { $0.usedAt == nil && $0.discardedAt == nil }, sort: \PantryItem.useBy) private var pantry: [PantryItem]
+    let saved: SavedRecipe
+    /// Nach „Fertig“; ohne Angabe schließt sich nur diese Seite.
+    var onFinished: (() -> Void)?
+
+    @State private var phase: Phase = .overview
+    @State private var step = 0
     @State private var timerEnd: Date?
     @State private var addedToList = false
-    @State private var rescuedNow: Int?
+    @State private var confirmDelete = false
+    @State private var rests: [Rest] = []
+    /// Es geht um etwas, das heute weg muss: Dann weicht das Rot mit jedem Schritt.
+    @State private var savesDue = false
+    @ScaledMetric(relativeTo: .largeTitle) private var stepSize: CGFloat = 42
+    @ScaledMetric(relativeTo: .largeTitle) private var titleSize: CGFloat = 38
+
+    private var isLarge: Bool { typeSize.isAccessibilitySize }
 
     var body: some View {
-        ZStack {
+        Group {
             if let idea = saved.idea {
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 16) {
-                        header(idea)
-                        if cooking || saved.cookedAt != nil {
-                            RoadmapView(steps: roadmap(idea))
-                        } else {
-                            ingredients(idea)
-                            stepsPreview(idea)
-                        }
-                    }
-                    .padding(.horizontal, 20)
-                    .padding(.bottom, 24)
+                switch phase {
+                case .overview: overview(idea)
+                case .cooking: cooking(idea)
+                case .eaten: eaten(idea)
                 }
-                .safeAreaInset(edge: .bottom) { bottomBar(idea) }
+            } else {
+                VStack(alignment: .leading) { closeButton; Spacer() }.frame(maxWidth: .infinity, alignment: .leading)
             }
-            if celebrate { ConfettiView() }
         }
-        .safeAreaInset(edge: .top) { timerBanner }
-        .screenBackground()
-        .onChange(of: cooking) { _, on in UIApplication.shared.isIdleTimerDisabled = on }
+        .seite()
+        .onChange(of: phase) { _, new in UIApplication.shared.isIdleTimerDisabled = new == .cooking }
         .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
-        .navigationTitle(saved.title)
-        .navigationBarTitleDisplayMode(.inline)
+        .onAppear(perform: openForScreenshots)
     }
 
-    private func header(_ idea: RecipeIdea) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(idea.title).font(theme.font(.title, weight: .bold))
-            HStack(spacing: 8) {
-                InfoPill(T("recipe.minutes", idea.minutes), systemImage: "clock", tint: theme.accent)
-                InfoPill(T("recipe.servings", idea.servings), systemImage: "person.2", tint: .secondary)
-                InfoPill(idea.kcalText, systemImage: "flame", tint: .secondary)
-            }
-            if saved.cookedAt != nil {
-                InfoPill(T("recipe.cooked"), systemImage: "checkmark.seal.fill", tint: theme.accent)
-            }
-            if let rescuedNow, rescuedNow > 0 {
-                Label(T("recipe.rescuedNow", rescuedNow), systemImage: "leaf.fill")
-                    .font(theme.font(.subheadline, weight: .semibold))
-                    .foregroundStyle(theme.accent)
-            }
-            if cooking && saved.cookedAt == nil {
-                Label(T("recipe.screenOn"), systemImage: "sun.max.fill")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-        }
-        .padding(.top, 8)
+    private var closeButton: some View {
+        RunderKnopf(symbol: "xmark", label: T("common.close")) { dismiss() }
+            .padding(.leading, Kante.rand)
+            .padding(.top, 8)
     }
 
-    private func ingredients(_ idea: RecipeIdea) -> some View {
-        Card {
-            VStack(alignment: .leading, spacing: 8) {
-                Text(T("recipe.youHave")).font(theme.font(.headline, weight: .bold))
-                ForEach(idea.uses, id: \.self) { Label($0, systemImage: "checkmark.circle.fill").foregroundStyle(theme.accent) }
-                // Nichts stillschweigend voraussetzen (Soll F2).
-                Text(T("recipe.basics")).font(.caption).foregroundStyle(.secondary)
-                if !idea.missing.isEmpty {
-                    Text(T("recipe.toBuy")).font(theme.font(.headline, weight: .bold)).padding(.top, 6)
-                    ForEach(idea.missing, id: \.self) { Label($0, systemImage: "cart").foregroundStyle(.orange) }
-                    Button(action: { addMissing(idea) }) {
-                        Label(addedToList ? T("recipe.onList") : T("recipe.addToList"),
-                              systemImage: addedToList ? "checkmark" : "cart.badge.plus")
-                    }
-                    .buttonStyle(.secondary)
-                    .disabled(addedToList)
-                    .padding(.top, 4)
-                }
-            }
-            .font(theme.font(.body))
-        }
-    }
+    // MARK: Übersicht
 
-    private func stepsPreview(_ idea: RecipeIdea) -> some View {
-        Card {
-            VStack(alignment: .leading, spacing: 10) {
-                Text(T("recipe.steps", idea.steps.count)).font(theme.font(.headline, weight: .bold))
-                ForEach(Array(idea.steps.enumerated()), id: \.offset) { index, step in
-                    HStack(alignment: .top, spacing: 10) {
-                        Text("\(index + 1)").font(.subheadline.weight(.bold)).foregroundStyle(theme.accent).frame(width: 20)
-                        Text(step).font(theme.font(.body))
-                    }
-                }
-            }
-        }
-    }
-
-    private func roadmap(_ idea: RecipeIdea) -> [RoadmapStep] {
-        let done = saved.cookedAt != nil
-        return idea.steps.enumerated().map { index, step in
-            let state: RoadmapStep.Status = done || index < currentStep ? .done : index == currentStep ? .current : .upcoming
-            let isLast = index == idea.steps.count - 1
-            let minutes = state == .current ? Pantry.timerMinutes(in: step) : nil
-            return RoadmapStep(
-                id: "s\(index)",
-                title: T("recipe.stepTitle", index + 1),
-                detail: step,
-                state: state,
-                actionTitle: state == .current ? (isLast ? T("recipe.finish") : T("recipe.next")) : nil,
-                action: state == .current ? { advance(isLast: isLast) } : nil,
-                secondaryTitle: minutes.map { T("recipe.timer", $0) },
-                secondaryAction: minutes.map { m in { startTimer(minutes: m) } }
-            )
-        }
-    }
-
-    @ViewBuilder
-    private func bottomBar(_ idea: RecipeIdea) -> some View {
-        if !cooking && saved.cookedAt == nil {
-            Button {
-                Haptics.tap()
-                withAnimation(.spring) { cooking = true }
-            } label: {
-                Label(T("recipe.start"), systemImage: "frying.pan.fill")
-            }
-            .buttonStyle(.primary)
-            .padding(.horizontal, 20)
-            .padding(.vertical, 10)
-            .background(.bar)
-        }
-    }
-
-    @ViewBuilder
-    private var timerBanner: some View {
-        if let timerEnd {
-            TimelineView(.periodic(from: .now, by: 1)) { timeline in
-                let left = max(0, Int(timerEnd.timeIntervalSince(timeline.date)))
-                HStack(spacing: 12) {
-                    Image(systemName: left == 0 ? "bell.fill" : "timer")
-                        .font(.title3)
-                        .foregroundStyle(left == 0 ? .orange : theme.accent)
-                    Text(left == 0 ? T("recipe.timer.done") : String(format: "%d:%02d", left / 60, left % 60))
-                        .font(.system(.title3, design: .rounded).weight(.bold))
-                        .monospacedDigit()
+    private func overview(_ idea: RecipeIdea) -> some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack {
+                    closeButton
                     Spacer()
-                    Button(T("recipe.timer.stop")) { stopTimer() }
-                        .font(.subheadline.weight(.semibold))
+                    RunderKnopf(symbol: "trash", label: T("recipe.delete")) { confirmDelete = true }
+                        .padding(.trailing, Kante.rand)
+                        .padding(.top, 8)
                 }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 10)
-                .background(.regularMaterial, in: Capsule())
-                .padding(.horizontal, 20)
-                .accessibilityElement(children: .combine)
+                let platz = Kante.breite - 2 * Kante.rand
+                let size = Kante.passend(idea.title, titleSize, platz: platz)
+                Text(idea.title)
+                    .font(.system(size: size, weight: .semibold)).tracking(-0.025 * size)
+                    .padding(.horizontal, Kante.rand)
+                    .padding(.top, 24)
+                    .padding(.bottom, 4)
+                    .accessibilityAddTraits(.isHeader)
+                Brett(dicke: 12, farbe: Kante.tinte)
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(facts(idea)).foregroundStyle(Kante.grau)
+                    if let cooked = saved.cookedAt {
+                        Text(T("recipe.cookedOn", cooked.formatted(.dateTime.day().month(.wide)))).foregroundStyle(Kante.grau)
+                    }
+                    warnings(idea)
+                }
+                .padding(.horizontal, Kante.rand)
+                .padding(.top, 14)
+
+                heading(T("recipe.youHave"))
+                ForEach(Array(idea.uses.enumerated()), id: \.offset) { index, use in useRow(idea, index: index, use: use) }
+                Text(T("recipe.basics")).font(.subheadline).foregroundStyle(Kante.grau).padding(.horizontal, Kante.rand).padding(.top, 12)
+                if !idea.missing.isEmpty { missing(idea) }
+
+                heading(idea.steps.count == 1 ? T("recipe.steps.one") : T("recipe.steps", idea.steps.count))
+                VStack(alignment: .leading, spacing: 14) {
+                    ForEach(Array(idea.steps.enumerated()), id: \.offset) { index, text in
+                        HStack(alignment: .firstTextBaseline, spacing: 12) {
+                            Text("\(index + 1)").fontWeight(.semibold).monospacedDigit().foregroundStyle(Kante.grau)
+                            Text(text)
+                        }
+                        .accessibilityElement(children: .combine)
+                    }
+                }
+                .padding(.horizontal, Kante.rand)
+                .padding(.top, 12)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.bottom, 24)
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if !idea.steps.isEmpty {
+                Button(step == 0 ? T("recipe.begin") : T("recipe.resume", step + 1)) { startCooking(idea) }
+                    .buttonStyle(KantenKnopf())
+                    .padding(.horizontal, Kante.rand)
+                    .padding(.vertical, 12)
+                    .background(Kante.grund)
+            }
+        }
+        .confirmationDialog(T("recipe.delete.title"), isPresented: $confirmDelete, titleVisibility: .visible) {
+            Button(T("recipe.delete"), role: .destructive) {
+                // Erst schließen, dann löschen: Die Seite zeigt das Rezept noch, während sie verschwindet.
+                let recipe = saved, context = self.context
+                dismiss()
+                Task { @MainActor in
+                    try? await Task.sleep(nanoseconds: 600_000_000)
+                    context.delete(recipe)
+                    try? context.save()
+                }
             }
         }
     }
 
-    private func startTimer(minutes: Int) {
-        Haptics.tap()
-        let end = Date.now.addingTimeInterval(Double(minutes) * 60)
-        withAnimation(.spring) { timerEnd = end }
-        Task {
-            if await Reminders.requestPermission() {
-                await Reminders.scheduleOnce(id: "restlos.timer", at: end, title: saved.title, body: T("recipe.timer.notify", minutes))
-            }
-        }
+    private func heading(_ text: String) -> some View {
+        Text(text).font(.title3.weight(.semibold)).padding(.horizontal, Kante.rand).padding(.top, 30).accessibilityAddTraits(.isHeader)
     }
 
-    private func stopTimer() {
-        Reminders.cancel(["restlos.timer"])
-        withAnimation { timerEnd = nil }
+    /// „20 Min, 2 Portionen, einfach, ca. 360 bis 540 kcal je Portion“.
+    private func facts(_ idea: RecipeIdea) -> String {
+        let level: String
+        switch idea.difficulty {
+        case "easy": level = T("recipe.easy")
+        case "hard": level = T("recipe.hard")
+        default: level = T("recipe.medium")
+        }
+        let servings = idea.servings == 1 ? T("recipe.servings.one") : T("recipe.servings", idea.servings)
+        return [T("recipe.minutes", idea.minutes), servings, level, idea.kcalText].joined(separator: ", ")
+    }
+
+    /// Allergie, Ernährung und verdorbenes Fleisch stehen immer vor den Zutaten.
+    @ViewBuilder
+    private func warnings(_ idea: RecipeIdea) -> some View {
+        let answers = OnboardingStore.load()
+        let hits = AllergyCheck.hits(in: idea, allergies: answers.list("allergies").filter { $0 != "none" })
+        let conflicts = DietCheck.conflicts(in: idea, diet: answers["diet"])
+        let expired = RecipeChoice.expired(idea, items: pantry)
+        if !hits.isEmpty { Warnung(text: T("recipe.allergyWarn", hits.map { T("q.allergies.\($0)") }.joined(separator: ", "))) }
+        if !conflicts.isEmpty { Warnung(text: T("recipe.dietWarn", conflicts.joined(separator: ", "))) }
+        if !expired.isEmpty { Warnung(text: T("recipe.expiredMeat", expired.map(\.name).joined(separator: ", "))) }
+    }
+
+    private func useRow(_ idea: RecipeIdea, index: Int, use: String) -> some View {
+        let days = pantry.first { Pantry.matches(use, $0.name) }?.daysLeft()
+        let isUrgent = (days ?? 99) <= 2
+        return FachZeile(name: use, rechts: isUrgent ? Tage.kurz(days ?? 0) : (idea.amount(ofUse: index) ?? ""), betont: isUrgent)
+            .accessibilityElement(children: .combine)
+    }
+
+    private func missing(_ idea: RecipeIdea) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            heading(T("recipe.toBuy"))
+            ForEach(idea.missing, id: \.self) { name in
+                HohlWort(name: name, groesse: 38).padding(.horizontal, Kante.rand).padding(.top, 14)
+                Brett()
+            }
+            Button { addMissing(idea) } label: {
+                Label(T(addedToList ? "recipe.onList" : "recipe.addToList"), systemImage: addedToList ? "checkmark" : "bag")
+            }
+            .buttonStyle(KantenKnopf(hell: true))
+            .disabled(addedToList)
+            .padding(.horizontal, Kante.rand)
+            .padding(.top, 16)
+        }
     }
 
     private func addMissing(_ idea: RecipeIdea) {
@@ -192,64 +200,224 @@ struct RecipeDetailView: View {
         withAnimation { addedToList = true }
     }
 
-    /// Nach dem Kochen: passende Dinge im Vorrat als verbraucht markieren.
-    private func markPantryUsed(_ idea: RecipeIdea) -> Int {
-        let open = ((try? context.fetch(FetchDescriptor<PantryItem>())) ?? []).filter(\.isOpen)
-        var count = 0
-        for item in open where idea.uses.contains(where: { Pantry.matches($0, item.name) }) {
-            item.usedAt = .now
-            count += 1
-        }
-        return count
+    // MARK: Kochen
+
+    private func startCooking(_ idea: RecipeIdea) {
+        Haptics.tap()
+        savesDue = RecipeOrder.used(idea, pantry.map(\.faellig)).contains { $0.days <= 0 }
+        step = min(step, max(idea.steps.count - 1, 0))
+        withAnimation(.easeInOut(duration: 0.25)) { phase = .cooking }
     }
 
-    private func advance(isLast: Bool) {
+    private func cooking(_ idea: RecipeIdea) -> some View {
+        let text = idea.steps.indices.contains(step) ? idea.steps[step] : ""
+        let isLast = step >= idea.steps.count - 1
+        let rot: CGFloat = savesDue ? Kante.kochRot(offen: idea.steps.count - step, alle: idea.steps.count) * (isLarge ? 0.4 : 1) : 0
+        let platz = Kante.breite - 2 * Kante.rand - rot
+        let size = Kante.passend(text, min(stepSize, 72), platz: platz)
+        return ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(spacing: 12) {
+                    RunderKnopf(symbol: "xmark", label: T("recipe.pause")) { withAnimation { phase = .overview } }
+                    Text(T("recipe.stepOf", step + 1, idea.steps.count)).foregroundStyle(Kante.grau)
+                }
+                .padding(.top, 8)
+                Text(text)
+                    .font(.system(size: size, weight: .semibold))
+                    .tracking(-0.025 * size)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 40)
+                    .id(step)
+                    .transition(.opacity)
+                    .accessibilityAddTraits(.isHeader)
+                timer(Pantry.timerMinutes(in: text)).padding(.top, 24)
+                if !isLast {
+                    Text(T("recipe.after")).foregroundStyle(Kante.grau).padding(.top, 36)
+                    Text(idea.steps[step + 1]).font(.title3).fixedSize(horizontal: false, vertical: true).padding(.top, 2)
+                }
+                Text(T("recipe.screenOn")).font(.subheadline).foregroundStyle(Kante.grau)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 36)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.leading, Kante.rand)
+            .padding(.trailing, rot + Kante.rand)
+            .padding(.bottom, 20)
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            stepButtons(idea, isLast: isLast)
+                .padding(.leading, Kante.rand)
+                .padding(.trailing, rot + Kante.rand)
+                .padding(.vertical, 12)
+                // Langer Text rollt hinter den Knöpfen weg, das Rot bleibt stehen.
+                .background { Kante.grund.padding(.trailing, rot).ignoresSafeArea(edges: .bottom) }
+        }
+        .background(alignment: .trailing) {
+            Kante.rot.frame(width: rot).ignoresSafeArea(edges: .bottom).accessibilityHidden(true)
+        }
+    }
+
+    @ViewBuilder
+    private func stepButtons(_ idea: RecipeIdea, isLast: Bool) -> some View {
+        let back = Button(T("recipe.back")) { withAnimation(.easeInOut(duration: 0.3)) { step -= 1 } }.buttonStyle(KantenKnopf(hell: true))
+        let next = Button(T(isLast ? "recipe.finish" : "recipe.next")) { advance(idea, isLast: isLast) }.buttonStyle(KantenKnopf())
+        if step == 0 {
+            next
+        } else if isLarge {
+            VStack(spacing: 10) { next; back }
+        } else {
+            HStack(spacing: 10) { back.frame(width: 104); next }
+        }
+    }
+
+    @ViewBuilder
+    private func timer(_ minutes: Int?) -> some View {
+        if let timerEnd {
+            TimelineView(.periodic(from: .now, by: 1)) { timeline in
+                let left = max(0, Int(timerEnd.timeIntervalSince(timeline.date).rounded(.up)))
+                Button(action: stopTimer) {
+                    Label(left == 0 ? T("recipe.timer.done") : T("recipe.timer.running", String(format: "%d:%02d", left / 60, left % 60)),
+                          systemImage: left == 0 ? "bell" : "timer")
+                        .monospacedDigit()
+                }
+                .buttonStyle(KantenKnopf(hell: true))
+                .accessibilityHint(T("recipe.timer.stop"))
+            }
+            .frame(maxWidth: isLarge ? .infinity : 236)
+        } else if let minutes {
+            Button { startTimer(minutes: minutes) } label: { Label(T("recipe.timer", minutes), systemImage: "timer") }
+                .buttonStyle(KantenKnopf(hell: true))
+                .frame(maxWidth: isLarge ? .infinity : 196)
+        }
+    }
+
+    private func startTimer(minutes: Int) {
+        Haptics.tap()
+        let end = Date.now.addingTimeInterval(Double(minutes) * 60)
+        let title = saved.title
+        timerEnd = end
+        Task { @MainActor in
+            guard await Reminders.requestPermission(), timerEnd == end else { return }
+            await Reminders.scheduleOnce(id: "restlos.timer", at: end, title: title, body: minutes == 1 ? T("recipe.timer.notify.one") : T("recipe.timer.notify", minutes))
+        }
+    }
+
+    private func stopTimer() {
+        Reminders.cancel(["restlos.timer"])
+        timerEnd = nil
+    }
+
+    private func advance(_ idea: RecipeIdea, isLast: Bool) {
         Haptics.success()
         if let end = timerEnd, end <= .now { stopTimer() }
-        if isLast {
-            saved.cookedAt = .now
-            if let idea = saved.idea { rescuedNow = markPantryUsed(idea) }
-            try? context.save()
-            stopTimer()
-            celebrate = true
-            cooking = false
-            Achievements.evaluate(context: context, badges: badges)
-            Task { await PantryReminder.refresh(context: context) }
-        } else {
-            withAnimation(.spring) { currentStep += 1 }
-        }
+        if isLast { finish(idea) } else { withAnimation(.easeInOut(duration: 0.35)) { step += 1 } }
     }
-}
 
-/// Alle gespeicherten Rezepte.
-struct SavedRecipesView: View {
-    @Environment(\.modelContext) private var context
-    @Query(sort: \SavedRecipe.savedAt, order: .reverse) private var recipes: [SavedRecipe]
-    let onScan: () -> Void
+    // MARK: Gegessen
 
-    var body: some View {
-        NavigationStack {
-            Group {
-                if recipes.isEmpty {
-                    EmptyStateView(systemImage: "book.fill", title: T("saved.empty.title"), message: T("saved.empty.body"),
-                                   actionTitle: T("scan.title"), action: onScan)
-                        .frame(maxHeight: .infinity)
-                } else {
-                    List {
-                        ForEach(recipes) { recipe in
-                            NavigationLink { RecipeDetailView(saved: recipe) } label: {
-                                SavedRow(recipe: recipe)
-                            }
-                            .listRowSeparator(.hidden)
-                            .listRowBackground(Color.clear)
+    /// Nur was wirklich leer ist, gilt als gegessen. Bleibt laut Menge etwas übrig, bleibt die Zutat im Kühlschrank.
+    private func finish(_ idea: RecipeIdea) {
+        stopTimer()
+        if saved.cookedAt == nil {
+            saved.cookedAt = .now
+        } else {
+            // Noch einmal gekocht: zählt als eigenes Gericht.
+            let again = SavedRecipe(idea: idea, photo: nil)
+            again.cookedAt = .now
+            context.insert(again)
+        }
+        rests = pantry.compactMap { item -> Rest? in
+            guard let index = idea.uses.firstIndex(where: { Pantry.matches($0, item.name) }) else { return nil }
+            switch Leftover.after(have: item.amount, used: idea.amount(ofUse: index)) {
+            case .gone: return Rest(item: item, before: item.amount, left: nil, isGone: true)
+            case .rest(let amount): return Rest(item: item, before: item.amount, left: amount, isGone: false)
+            case .some: return Rest(item: item, before: item.amount, left: nil, isGone: false)
+            }
+        }
+        for rest in rests { apply(rest) }
+        PantryActions.save(context)
+        Achievements.evaluate(context: context, badges: badges)
+        withAnimation(.easeInOut(duration: 0.3)) { phase = .eaten }
+    }
+
+    private func apply(_ rest: Rest) {
+        rest.item.usedAt = rest.isGone ? .now : nil
+        rest.item.amount = rest.isGone ? rest.before : (rest.left ?? rest.before)
+    }
+
+    private func toggle(_ rest: Rest) {
+        guard let index = rests.firstIndex(where: { $0.id == rest.id }) else { return }
+        Haptics.tick()
+        rests[index].isGone.toggle()
+        apply(rests[index])
+        PantryActions.save(context)
+    }
+
+    private func eaten(_ idea: RecipeIdea) -> some View {
+        let size = Kante.passend(T("eaten.title"), 74, platz: Kante.breite - 2 * Kante.rand)
+        return ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(idea.title).foregroundStyle(Kante.grau).padding(.horizontal, Kante.rand).padding(.top, 32)
+                Text(T("eaten.title"))
+                    .font(.system(size: size, weight: .semibold)).tracking(-0.04 * size).lineSpacing(-0.1 * size)
+                    .padding(.horizontal, Kante.rand)
+                    .padding(.top, 6)
+                    .accessibilityAddTraits(.isHeader)
+                Brett(dicke: 12, farbe: Kante.tinte)
+                if !rests.isEmpty {
+                    Text(T("eaten.question")).font(.title3).padding(.horizontal, Kante.rand).padding(.top, 24).padding(.bottom, 10)
+                    ForEach(rests) { rest in restRow(rest) }
+                }
+                if let next = pantry.first(where: { !$0.isUnsafe() }) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(T("eaten.next")).font(.subheadline).foregroundStyle(Kante.grau)
+                        HStack(alignment: .firstTextBaseline) {
+                            Text(next.name).font(.title2.weight(.semibold))
+                            Spacer(minLength: 12)
+                            Text(Tage.lang(next.daysLeft())).foregroundStyle(Kante.grau)
                         }
-                        .onDelete { offsets in offsets.forEach { context.delete(recipes[$0]) } }
                     }
-                    .listStyle(.plain)
+                    .accessibilityElement(children: .combine)
+                    .padding(.horizontal, Kante.rand)
+                    .padding(.top, 36)
                 }
             }
-            .screenBackground()
-            .navigationTitle(T("tab.recipes"))
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.bottom, 20)
         }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            Button(T("common.done")) { if let onFinished { onFinished() } else { dismiss() } }
+                .buttonStyle(KantenKnopf())
+                .padding(.horizontal, Kante.rand)
+                .padding(.vertical, 12)
+                .background(Kante.grund)
+        }
+    }
+
+    private func restRow(_ rest: Rest) -> some View {
+        let state = rest.isGone ? T("eaten.gone") : rest.left.map { T("eaten.left", $0) } ?? T("eaten.some")
+        return Button { toggle(rest) } label: {
+            FachZeile(name: rest.item.name, rechts: state, haken: rest.isGone, betont: !rest.isGone)
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(rest.item.name), \(state)")
+        .accessibilityHint(T("eaten.hint"))
+        .accessibilityAddTraits(.isButton)
+    }
+
+    // MARK: Bildschirmfotos
+
+    /// Nur für Bildschirmfotos: `-openRecipe cook -shotStep 4` oder `-openRecipe eaten`.
+    private func openForScreenshots() {
+        #if DEBUG
+        guard phase == .overview, let wanted = UserDefaults.standard.string(forKey: "openRecipe"), let idea = saved.idea else { return }
+        if wanted == "cook" {
+            step = max(UserDefaults.standard.integer(forKey: "shotStep") - 1, 0)
+            startCooking(idea)
+        } else if wanted == "eaten" {
+            finish(idea)
+        }
+        #endif
     }
 }

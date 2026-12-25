@@ -23,6 +23,7 @@ export const recipe: AnalysisRecipe = {
         difficulty: oneOf("easy", "medium", "hard"),
         servings: int,
         uses: arr(str),
+        uses_amounts: arr(str),
         missing: arr(str),
         steps: arr(str),
         kcal_per_serving: int,
@@ -44,7 +45,8 @@ Rules:
 - Diet "vegetarian": no meat, poultry, fish, seafood, gelatine or meat/fish stock; eggs and dairy are fine.
 - animal_products: for every recipe list each animal product it contains anywhere (uses, missing, steps), e.g. "Milch", "Joghurt", "Ei", "Butter", "Honig". With diet "vegan" this list MUST be empty; with "vegetarian" it may only contain eggs, dairy and honey. Fill this list honestly first, then fix the recipe until the list fits the diet.
 - Before answering, check every recipe against the diet and allergies once more and replace any recipe that breaks them. Visible animal products in the fridge are NOT a reason to use them when the diet forbids them.
-- Steps: 4 to 8 short, clear steps.
+- uses_amounts: for every entry of "uses", in the same order and with the same length, the amount this recipe needs. Count in the same unit as the ingredient's "amount" (ingredient "4", recipe needs two: "2"; ingredient "1 l", recipe needs a quarter: "250 ml"). Use an empty string if you cannot tell.
+- Steps: 4 to 8 short, clear steps. Name the quantity in the step where an ingredient is used ("Crack 2 eggs at the edge", not "Crack the eggs").
 - A shopping receipt counts as a food scene: list the food items printed on it (skip non-food lines like bags, deposit, detergent), translate store abbreviations into plain names, take amount and est_value from the receipt line if readable, use_within_days from the typical shelf life of a freshly bought item, confidence "high" only if the line is clearly readable.
 - If the photo shows no food for people, set is_food_scene to false, return empty lists and explain in tip. This includes: a completely empty fridge or shelf, pet food or animal feed (dry food, kibble, bird seed), drinks or water only, non-food items. A single food (for example a bag of potatoes) IS a food scene.
 - A dark or blurry photo is still a food scene if you can recognise any food; then use confidence "low" for unclear items instead of rejecting.

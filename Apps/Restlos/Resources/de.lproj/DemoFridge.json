@@ -1,0 +1,141 @@
+{
+ "is_food_scene": true,
+ "ingredients": [
+  {
+   "name": "Reis vom Vortag",
+   "amount": "1 Schale",
+   "category": "grains",
+   "use_within_days": 0,
+   "est_value": 0.3,
+   "confidence": "high"
+  },
+  {
+   "name": "Feta",
+   "amount": "½ Packung",
+   "category": "dairy",
+   "use_within_days": 1,
+   "est_value": 1.2,
+   "confidence": "high"
+  },
+  {
+   "name": "Cherrytomaten",
+   "amount": "1 Handvoll",
+   "category": "produce",
+   "use_within_days": 2,
+   "est_value": 1.5,
+   "confidence": "high"
+  },
+  {
+   "name": "Zucchini",
+   "amount": "1 Stück",
+   "category": "produce",
+   "use_within_days": 3,
+   "est_value": 0.8,
+   "confidence": "high"
+  },
+  {
+   "name": "Naturjoghurt",
+   "amount": "1 Becher",
+   "category": "dairy",
+   "use_within_days": 5,
+   "est_value": 0.9,
+   "confidence": "low"
+  },
+  {
+   "name": "Blumenkohl",
+   "amount": "1 Kopf",
+   "category": "produce",
+   "use_within_days": 6,
+   "est_value": 2.0,
+   "confidence": "high"
+  },
+  {
+   "name": "Eier",
+   "amount": "4",
+   "category": "other",
+   "use_within_days": 14,
+   "est_value": 1.6,
+   "confidence": "high"
+  }
+ ],
+ "recipes": [
+  {
+   "title": "Gebratener Reis mit Ei",
+   "minutes": 20,
+   "difficulty": "easy",
+   "servings": 2,
+   "uses": [
+    "Reis vom Vortag",
+    "Zucchini",
+    "Eier"
+   ],
+   "uses_amounts": [
+    "1 Schale",
+    "1 Stück",
+    "2"
+   ],
+   "missing": [],
+   "steps": [
+    "1 Zucchini in kleine Würfel schneiden.",
+    "Den Reis in heißem Öl knusprig braten.",
+    "Zucchini dazugeben, 4 Minuten mitbraten.",
+    "2 Eier an den Rand schlagen, 3 Minuten stocken lassen, unterrühren.",
+    "Mit Salz und Pfeffer abschmecken."
+   ],
+   "kcal_per_serving": 450
+  },
+  {
+   "title": "Zucchini-Feta-Omelett",
+   "minutes": 15,
+   "difficulty": "easy",
+   "servings": 2,
+   "uses": [
+    "Zucchini",
+    "Eier",
+    "Feta",
+    "Cherrytomaten"
+   ],
+   "uses_amounts": [
+    "1 Stück",
+    "4",
+    "½ Packung",
+    "1 Handvoll"
+   ],
+   "missing": [],
+   "steps": [
+    "1 Zucchini in dünne Scheiben schneiden.",
+    "In etwas Öl 4 Minuten anbraten.",
+    "4 Eier verquirlen, salzen, pfeffern und darübergießen.",
+    "Tomaten halbieren, mit dem Feta darauf verteilen.",
+    "Bei kleiner Hitze 5 Minuten stocken lassen."
+   ],
+   "kcal_per_serving": 380
+  },
+  {
+   "title": "Nudeln mit Blumenkohl",
+   "minutes": 25,
+   "difficulty": "easy",
+   "servings": 2,
+   "uses": [
+    "Blumenkohl",
+    "Cherrytomaten"
+   ],
+   "uses_amounts": [
+    "1 Kopf",
+    "1 Handvoll"
+   ],
+   "missing": [
+    "Nudeln"
+   ],
+   "steps": [
+    "200 g Nudeln in Salzwasser kochen.",
+    "1 Blumenkohl in kleine Röschen teilen.",
+    "Blumenkohl in Öl 10 Minuten goldbraun braten.",
+    "Tomaten halbieren und 3 Minuten mitbraten.",
+    "Nudeln unterheben, mit Pfeffer abschmecken."
+   ],
+   "kcal_per_serving": 480
+  }
+ ],
+ "tip": "Gekochten Reis gut verschlossen kühlen und nach 1 bis 2 Tagen aufbrauchen."
+}
