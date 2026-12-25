@@ -406,6 +406,7 @@ struct ValueRank {
 /// „Platz 2 nach Wert“, rechts die Nachbarn als kleine Bilder; das neue Stück ist voll zu sehen, die anderen blass.
 struct RankRow: View {
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.colorScheme) private var colorScheme
     let rank: ValueRank
 
     var body: some View {
@@ -420,7 +421,8 @@ struct RankRow: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             HStack(alignment: .bottom, spacing: 8) {
                 ForEach(rank.shown) { piece in
-                    picture(piece).opacity(piece.id == rank.newID ? 1 : 0.3)
+                    // Auf Schwarz bleiben dunkle Karten sonst kaum zu sehen.
+                    picture(piece).opacity(piece.id == rank.newID ? 1 : colorScheme == .dark ? 0.55 : 0.3)
                 }
             }
             .accessibilityHidden(true)
