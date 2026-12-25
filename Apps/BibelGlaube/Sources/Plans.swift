@@ -92,6 +92,11 @@ enum PlanCatalog {
 
     /// Für „Neuer Plan“: kurze Pläne zuerst.
     static let byLength: [ReadingPlan] = all.sorted { ($0.length, $0.id) < ($1.length, $1.id) }
+
+    /// Empfehlung für Einsteiger, der erste noch nicht begonnene: fünf bekannte Kapitel, dann je ein Evangelium mit einem Kapitel am Tag.
+    static func starter(known: Set<String>) -> ReadingPlan? {
+        ["anfang5", "markus16", "johannes21"].first { !known.contains($0) }.flatMap(plan)
+    }
 }
 
 /// Fortschritt in einem Plan, ohne Speicher (reine Rechnung, getestet).
@@ -148,6 +153,13 @@ struct PlanProgress: Sendable {
         let today = calendar.startOfDay(for: now)
         return calendar.date(byAdding: .day, value: -day, to: today) ?? today
     }
+
+    /// Um so viele Tage endet der Plan später, wenn er ab heute fortgesetzt wird.
+    func delay(now: Date = CoreClock.now, calendar: Calendar = .current) -> Int {
+        let start = calendar.startOfDay(for: startDate)
+        let days = calendar.dateComponents([.day], from: start, to: caughtUpStart(now: now, calendar: calendar)).day ?? 0
+        return max(0, days)
+    }
 }
 
 /// Eine Zeile unter dem Planbuch: was heute und was danach dran ist. Reine Rechnung, getestet.
@@ -160,7 +172,7 @@ struct PlanRow: Hashable {
     let name: Name
     /// Tag des Plans, 0-basiert; `nil` = für heute ist alles gelesen.
     let day: Int?
-    /// Trägt den Knopf „Lesen“: immer der nächste offene Tag.
+    /// Trägt den Knopf „Lesen“ (bei Rückstand „Nachholen“): immer der nächste offene Tag.
     var isNext = false
 
     var title: String {
@@ -176,10 +188,9 @@ struct PlanRow: Hashable {
         let today = progress.scheduledDay(now: now, calendar: calendar)
         let open = progress.openDays(now: now, calendar: calendar)
         if !open.isEmpty {
-            // Höchstens zwei offene Tage stehen einzeln da, sonst nur der erste: Die Zeile darüber nennt alle.
-            var rows = open.prefix(open.count > 2 ? 1 : 2).map { PlanRow(name: .day($0), day: $0, isNext: $0 == current) }
-            rows.append(PlanRow(name: .today, day: progress.completed.contains(today) ? nil : today))
-            return rows
+            // Der erste offene Tag, gleich danach heute: Wie viele offen sind, sagt die Zeile darüber und zeigt das Buch.
+            return [PlanRow(name: .day(current), day: current, isNext: true),
+                    PlanRow(name: .today, day: progress.completed.contains(today) ? nil : today)]
         }
         if current == today {
             var rows = [PlanRow(name: .today, day: current, isNext: true)]
@@ -207,6 +218,9 @@ extension Array {
 
 /// Offene Tage im Klartext statt nur ihrer Anzahl: „Tag 5 und 6 offen“. Reine Rechnung, getestet.
 enum OpenDays {
+    /// „2 Tage offen“, auf „Heute“ und „Pläne“ mit denselben Worten.
+    static func count(_ days: [Int]) -> String { days.isEmpty ? "" : T(days.count == 1 ? "plans.openCount1" : "plans.openCount", days.count) }
+
     static func text(_ days: [Int]) -> String {
         let numbers = days.sorted().map { $0 + 1 }
         guard let first = numbers.first, let last = numbers.last else { return "" }

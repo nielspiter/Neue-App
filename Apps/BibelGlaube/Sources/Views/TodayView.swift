@@ -5,7 +5,8 @@ import PhotoCore
 
 /// Startseite „Heute“: der Tagesvers, darunter der laufende Plan mit Tag und Stand und das aufgeschlagene Buch (Markenzeichen), dessen
 /// stehende Blätter die Kapitel des Tages sind. Ein Hauptknopf für das nächste offene Kapitel. Ein Tipp auf ein Blatt liest es oder hakt es
-/// ab, ein Tipp auf das Buch öffnet „Ich“. In den Bedienungshilfen-Größen stehen Plan und Knopf vor dem Vers, alles rollt.
+/// ab, ein Tipp auf das Buch öffnet „Ich“. In den Bedienungshilfen-Größen steht der Knopf vor dem Buch und
+/// die Schrift ist begrenzt: So passen Vers, Plan, Knopf und Buch auf einen Blick.
 struct TodayView: View {
     @Environment(AppNav.self) private var nav
     @Environment(CoreServices.self) private var core
@@ -44,11 +45,10 @@ struct TodayView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 if isLarge {
-                    // Erst die Aufgabe, dann Vers und Buch: So steht der Knopf ohne langes Rollen da.
-                    summary(step)
-                    mainButton.padding(.top, 24)
-                    dailyVerse.padding(.top, 48)
-                    book(step).padding(.horizontal, -16).padding(.top, 16)
+                    dailyVerse
+                    summary(step).padding(.top, 8)
+                    mainButton.dynamicTypeSize(...DynamicTypeSize.accessibility1).padding(.top, 14)
+                    book(step).padding(.horizontal, -24).padding(.top, 4)
                 } else {
                     dailyVerse
                     summary(step).padding(.top, isLongVerse ? 24 : 48)
@@ -83,26 +83,21 @@ struct TodayView: View {
 
     private var dailyVerse: some View {
         let text = verseText
-        let size = isLongVerse && !isLarge ? verseSize * 0.85 : min(verseSize, 53)
+        let size = min(verseSize, 33) * (isLongVerse ? 0.85 : 1)
         return VStack(alignment: .leading, spacing: 0) {
-            if isLarge { verseName.font(.system(size: lineSize)) }
-            Text(isLarge ? text : AppRecipe.keepLastWordsTogether(text))
-                .font(.system(size: WordFit.size(text, wanted: size)))
+            Text(AppRecipe.keepLastWordsTogether(text))
+                .font(AppFont.scripture(fixed: WordFit.size(text, wanted: size, isScripture: true)))
                 .lineSpacing(4)
                 .foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityLabel("\(T("today.verse")): \(text)")
-            if isLarge {
-                verseLink(size: min(lineSize, 47)).padding(.top, 14)
+            HStack(spacing: 8) {
+                // Sehr große Schrift: Die Stelle allein, sonst passt sie nicht neben „Teilen“.
+                if !isLarge { verseName.font(.system(size: smallSize)) }
+                verseLink(size: min(smallSize, 26))
+                Spacer(minLength: 0)
                 shareLink(text)
-            } else {
-                HStack(spacing: 8) {
-                    verseName.font(.system(size: smallSize))
-                    verseLink(size: smallSize)
-                    Spacer(minLength: 0)
-                    shareLink(text)
-                }
             }
         }
         .accessibilityElement(children: .contain)
@@ -137,9 +132,9 @@ struct TodayView: View {
     private func shareLink(_ text: String) -> some View {
         ShareLink(item: "\(Bible.quoted(text)) — \(verseRef.label) (\(translation.title))") {
             Image(systemName: "square.and.arrow.up")
-                .font(.system(size: isLarge ? 44 : 20))
+                .font(.system(size: isLarge ? 28 : 20))
                 .foregroundStyle(Palette.accent)
-                .frame(width: isLarge ? 64 : 44, height: isLarge ? 76 : 44, alignment: isLarge ? .leading : .trailing)
+                .frame(width: 44, height: 44, alignment: .trailing)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -212,7 +207,7 @@ struct TodayView: View {
                 titleText(read.isEmpty ? T("empty.title")
                           : T("shelf.started", Shelf.started(read: read), Bible.books.count, Shelf.finished(read: read)))
                 Text(T("today.noPlan"))
-                    .font(.system(size: lineSize))
+                    .font(.system(size: min(lineSize, 28)))
                     .foregroundStyle(Palette.muted)
             }
             .fixedSize(horizontal: false, vertical: true)
@@ -221,15 +216,15 @@ struct TodayView: View {
 
     private func titleText(_ text: String) -> some View {
         Text(text)
-            .font(.system(size: WordFit.size(text, wanted: min(planSize, 56), weight: .semibold), weight: .semibold))
+            .font(.system(size: WordFit.size(text, wanted: min(planSize, 32), weight: .semibold), weight: .semibold))
             .foregroundStyle(Palette.ink)
     }
 
     private func planLines(_ step: Step) -> some View {
-        VStack(alignment: .leading, spacing: isLarge ? 10 : 2) {
+        VStack(alignment: .leading, spacing: 2) {
             titleText(step.plan.title)
             Text(state(step))
-                .font(.system(size: WordFit.size(state(step), wanted: lineSize)))
+                .font(.system(size: WordFit.size(state(step), wanted: min(lineSize, 28))))
                 .foregroundStyle(Palette.muted)
         }
         .multilineTextAlignment(.leading)
@@ -242,13 +237,12 @@ struct TodayView: View {
     private func state(_ step: Step) -> String {
         guard step.isDue else { return T("plans.doneToday") }
         let open = step.enrollment.progress.openDays(now: nav.today)
-        if !open.isEmpty { return OpenDays.text(open) }
+        if !open.isEmpty { return OpenDays.count(open) }
         let day = step.day.index + 1
         let total = step.day.chapters.count
         let done = step.day.chapters.filter { step.enrollment.isPartDone(day: step.day.index, $0) }.count
-        guard total > 1 else { return T("plan.dayOf", day, step.plan.length) }
-        // Sehr große Schrift: zwei Zeilen statt eines langen Satzes.
-        if isLarge { return T("plan.dayOf", day, step.plan.length) + "\n" + T("book.chapters", done, total) }
+        // Sehr große Schrift: nur Tag und Länge, die gelesenen Kapitel zeigt das Buch.
+        guard total > 1, !isLarge else { return T("plan.dayOf", day, step.plan.length) }
         return T("today.parts", day, step.plan.length, done, total)
     }
 

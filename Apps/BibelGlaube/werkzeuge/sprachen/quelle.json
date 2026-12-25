@@ -735,21 +735,6 @@
   "en": "Day %1$d/%2$d"
  },
  {
-  "key": "plans.backlog",
-  "de": "Kein Druck: Verschieben rückt den Plan um %d Tage nach hinten, oder du liest die offenen Tage nach.",
-  "en": "No pressure: moving the plan pushes it back by %d days, or you can read the open days."
- },
- {
-  "key": "plans.shift",
-  "de": "Plan verschieben",
-  "en": "Move plan"
- },
- {
-  "key": "plans.readMissed",
-  "de": "Nachlesen",
-  "en": "Read missed days"
- },
- {
   "key": "plans.new",
   "de": "Neuer Plan",
   "en": "New plan"
@@ -868,11 +853,6 @@
   "key": "search.count1",
   "de": "%d Treffer",
   "en": "%d result"
- },
- {
-  "key": "plans.backlog1",
-  "de": "Kein Druck: Verschieben rückt den Plan um %d Tag nach hinten, oder du liest den offenen Tag nach.",
-  "en": "No pressure: moving the plan pushes it back by %d day, or you can read the open day."
  },
  {
   "key": "reader.localRange",
@@ -1735,11 +1715,6 @@
   "en": "Tomorrow"
  },
  {
-  "key": "plans.shiftShort",
-  "de": "Verschieben",
-  "en": "Move"
- },
- {
   "key": "plus.exampleThese",
   "de": "Zum Beispiel diese drei",
   "en": "For example, these three"
@@ -1763,6 +1738,46 @@
   "key": "plus.text",
   "de": "Mit Plus teilst du deine Notizen auch als Text.",
   "en": "With Plus, you can also share your notes as text."
+ },
+ {
+  "key": "plans.openCount",
+  "de": "%d Tage offen",
+  "en": "%d days open"
+ },
+ {
+  "key": "plans.openCount1",
+  "de": "%d Tag offen",
+  "en": "%d day open"
+ },
+ {
+  "key": "plans.readMissed",
+  "de": "Nachholen",
+  "en": "Catch up"
+ },
+ {
+  "key": "plans.continueToday",
+  "de": "Plan ab heute fortsetzen",
+  "en": "Continue plan from today"
+ },
+ {
+  "key": "plans.continueHint",
+  "de": "Tag %d ist dann heute dran",
+  "en": "Day %d moves to today"
+ },
+ {
+  "key": "plans.backlog",
+  "de": "Der Plan endet %d Tage später. Gelesenes bleibt golden.",
+  "en": "The plan ends %d days later. What you have read stays gold."
+ },
+ {
+  "key": "plans.backlog1",
+  "de": "Der Plan endet %d Tag später. Gelesenes bleibt golden.",
+  "en": "The plan ends %d day later. What you have read stays gold."
+ },
+ {
+  "key": "plans.starter",
+  "de": "Neu in der Bibel? Fang hier an",
+  "en": "New to the Bible? Start here"
  },
  {
   "key": "book.GEN",

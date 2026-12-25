@@ -362,6 +362,11 @@ final class BibelGlaubeTests: XCTestCase {
         let caught = PlanProgress(length: 30, startDate: p.caughtUpStart(now: now, calendar: cal), completed: [0, 1])
         XCTAssertEqual(caught.scheduledDay(now: now, calendar: cal), 2)
         XCTAssertEqual(caught.behind(now: now, calendar: cal), 0)
+        // Um so viele Tage endet der Plan später; ohne Rückstand um keinen.
+        XCTAssertEqual(p.delay(now: now, calendar: cal), 3)
+        XCTAssertEqual(caught.delay(now: now, calendar: cal), 0)
+        // Dazwischen Gelesenes verkürzt die Verschiebung nicht: Der Plan beginnt wieder beim ersten offenen Tag.
+        XCTAssertEqual(PlanProgress(length: 30, startDate: start, completed: [0, 1, 3]).delay(now: now, calendar: cal), 3)
     }
 
     /// „Heute fällig“: offen bis heute → fällig; vorgelesen → nicht fällig; fertig → nie fällig.
@@ -392,6 +397,15 @@ final class BibelGlaubeTests: XCTestCase {
         XCTAssertEqual(Set(PlanCatalog.byLength.map(\.id)), Set(PlanCatalog.all.map(\.id)))
     }
 
+    /// Empfehlung für den Anfang: der leichteste noch nicht begonnene Plan, höchstens ein Kapitel am Tag.
+    func testStarterPlan() throws {
+        XCTAssertEqual(PlanCatalog.starter(known: [])?.id, "anfang5")
+        let second = try XCTUnwrap(PlanCatalog.starter(known: ["anfang5", "psalmen30"]))
+        XCTAssertEqual(second.id, "markus16")
+        XCTAssertTrue(second.days.allSatisfy { $0.chapters.count == 1 })
+        XCTAssertNil(PlanCatalog.starter(known: Set(PlanCatalog.all.map(\.id))))
+    }
+
     /// Offene Tage werden benannt, nicht nur gezählt; der heutige Tag selbst zählt nicht als Rückstand.
     func testOpenDays() {
         let cal = Calendar(identifier: .gregorian)
@@ -406,6 +420,9 @@ final class BibelGlaubeTests: XCTestCase {
         XCTAssertNil(PlanProgress(length: 3, startDate: start, completed: [0, 1, 2]).dayInBook(now: now, calendar: cal))
         XCTAssertTrue(PlanProgress(length: 0, startDate: start, completed: []).openDays(now: now, calendar: cal).isEmpty)
         withLanguage("de") {
+            XCTAssertEqual(OpenDays.count([]), "")
+            XCTAssertEqual(OpenDays.count([4]), "1\u{00A0}Tag offen")
+            XCTAssertEqual(OpenDays.count([4, 5]), "2\u{00A0}Tage offen")
             XCTAssertEqual(OpenDays.text([]), "")
             XCTAssertEqual(OpenDays.text([4]), "Tag 5 offen")
             XCTAssertEqual(OpenDays.text([5, 4]), "Tag 5 und 6 offen")
@@ -425,6 +442,7 @@ final class BibelGlaubeTests: XCTestCase {
     /// Alle Buchbilder liegen im App-Paket und lassen sich laden: je Anzahl der Kapitel Grund und Blätter, je Sprache die beiden großen.
     func testBookImagesExist() throws {
         var names = ["buch-plus", "buch-schnitt-weiss", "buch-schnitt-gold"]
+        names += names.map { $0 + "-dunkel" }
         for count in PlanBook.sets { names += ["weiss", "gold", "blau"].map { "mappe-\(count)-\($0)" } }
         for total in 1...BookLeaf.most {
             names.append(BookImage.ground(total))
@@ -436,10 +454,16 @@ final class BibelGlaubeTests: XCTestCase {
             names.append(BookImage.scene("einstieg", language: language))
             names.append(BookImage.scene("geschafft", language: language))
         }
-        XCTAssertEqual(Set(names).count, 3 + 7 * 3 + 7 + 28 * 3 + 16)
+        XCTAssertEqual(Set(names).count, 6 + 7 * 3 + 7 + 28 * 3 + 16)
         for name in names {
             let image = try XCTUnwrap(BookImage.load(name), name)
             XCTAssertEqual(image.size.width, 393, accuracy: 1, name)
+        }
+        // Die geschlossene Bibel hat ein eigenes Bild für das dunkle Aussehen, gleich groß wie das helle.
+        for name in ["buch-plus", "buch-schnitt-weiss", "buch-schnitt-gold"] {
+            let night = try XCTUnwrap(BookImage.load(name, night: true), name)
+            XCTAssertEqual(night.size, try XCTUnwrap(BookImage.file(name + "-dunkel")).size, name)
+            XCTAssertEqual(night.size, try XCTUnwrap(BookImage.file(name)).size, name)
         }
         let ground = try XCTUnwrap(BookImage.load(BookImage.ground(5)))
         XCTAssertEqual(ground.size.height, BookTips.size.height, accuracy: 1)
@@ -496,6 +520,10 @@ final class BibelGlaubeTests: XCTestCase {
             XCTAssertEqual(spans.first?.lowerBound, 0)
             XCTAssertEqual(spans.last?.upperBound, length)
         }
+        // Rückstand: so viele blaue Blätter, wie Tage offen sind; der heutige zählt nicht dazu.
+        let behind = PlanBook.leaves(length: 30, done: [0, 1, 2, 3], current: 4, overdue: [4, 5])
+        XCTAssertEqual(Array(behind.prefix(7)), [.read, .read, .read, .read, .now, .now, .open])
+        XCTAssertEqual(behind.filter { $0 == .now }.count, 2)
         // Golden erst, wenn alle Tage des Blatts gelesen sind.
         XCTAssertEqual(PlanBook.leaves(length: 90, done: [0, 1], current: 2)[0], .now)
         XCTAssertEqual(PlanBook.leaves(length: 90, done: [0, 1, 2], current: 3)[0], .read)
@@ -542,7 +570,7 @@ final class BibelGlaubeTests: XCTestCase {
         XCTAssertLessThanOrEqual(max(edge.red, edge.green, edge.blue), 120)
     }
 
-    /// Zeilen unter dem Planbuch: heute und morgen, bei Rückstand die offenen Tage; „Lesen“ steht immer beim nächsten offenen Tag.
+    /// Zeilen unter dem Planbuch: heute und morgen, bei Rückstand der erste offene Tag und heute; der Knopf steht immer beim nächsten offenen Tag.
     func testPlanRows() throws {
         let cal = Calendar(identifier: .gregorian)
         let now = try XCTUnwrap(cal.date(from: DateComponents(year: 2026, month: 12, day: 27, hour: 10)))
@@ -556,8 +584,8 @@ final class BibelGlaubeTests: XCTestCase {
         // Heute schon gelesen, und einen Tag vorausgelesen.
         XCTAssertEqual(rows(4, [0, 1, 2, 3, 4]), [PlanRow(name: .today, day: nil), PlanRow(name: .tomorrow, day: 5)])
         XCTAssertEqual(rows(4, [0, 1, 2, 3, 4, 5]), [PlanRow(name: .today, day: nil), PlanRow(name: .day(6), day: 6)])
-        // Zwei offene Tage einzeln, mehr nur mit dem ersten.
-        XCTAssertEqual(rows(6, [0, 1, 2, 3]), [PlanRow(name: .day(4), day: 4, isNext: true), PlanRow(name: .day(5), day: 5), PlanRow(name: .today, day: 6)])
+        // Rückstand: der erste offene Tag, gleich darunter heute.
+        XCTAssertEqual(rows(6, [0, 1, 2, 3]), [PlanRow(name: .day(4), day: 4, isNext: true), PlanRow(name: .today, day: 6)])
         XCTAssertEqual(rows(6, [0]), [PlanRow(name: .day(1), day: 1, isNext: true), PlanRow(name: .today, day: 6)])
         XCTAssertEqual(rows(6, [0, 1, 2, 3, 6]).last, PlanRow(name: .today, day: nil))
         XCTAssertTrue(rows(6, [0, 1, 2], length: 3).isEmpty)
@@ -580,6 +608,9 @@ final class BibelGlaubeTests: XCTestCase {
         XCTAssertLessThan(small, 53)
         XCTAssertGreaterThan(small, 30)
         XCTAssertEqual(WordFit.size("", wanted: 20, room: 345), 20)
+        // Verse werden mit der Leseschrift gemessen, in der sie auch dastehen.
+        XCTAssertNotNil(UIFont(name: AppFont.scriptureName, size: 20))
+        XCTAssertLessThan(WordFit.size("Barmherzigkeit", wanted: 60, isScripture: true, room: 200), 60)
     }
 
     /// Die Zahlen am Buch stehen von links nach rechts, im Bild und mit Abstand zueinander.

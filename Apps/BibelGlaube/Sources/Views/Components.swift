@@ -121,6 +121,9 @@ enum AppFont {
         Font.custom(scriptureName, size: size, relativeTo: style)
     }
 
+    /// Bibeltext in fester Größe, wenn die Seite die Größe schon selbst gerechnet hat.
+    static func scripture(fixed size: CGFloat) -> Font { Font.custom(scriptureName, fixedSize: size) }
+
     /// Bedientext (SF Pro): die Textstufe, deren Grundgröße am nächsten liegt, damit Dynamic Type greift.
     static func text(_ size: CGFloat, relativeTo style: Font.TextStyle = .body) -> Font {
         Font.system(nearestStyle(size))
@@ -170,9 +173,11 @@ struct AdaptiveStack<Content: View>: View {
 /// im Wort umzubrechen.
 @MainActor
 enum WordFit {
-    static func size(_ text: String, wanted: CGFloat, weight: UIFont.Weight = .regular, room: CGFloat? = nil) -> CGFloat {
+    static func size(_ text: String, wanted: CGFloat, weight: UIFont.Weight = .regular, isScripture: Bool = false,
+                     room: CGFloat? = nil) -> CGFloat {
         let space = room ?? UIScreen.main.bounds.width - 48
-        let font = UIFont.systemFont(ofSize: wanted, weight: weight)
+        let system = UIFont.systemFont(ofSize: wanted, weight: weight)
+        let font = isScripture ? UIFont(name: AppFont.scriptureName, size: wanted) ?? system : system
         // Das geschützte Leerzeichen trennt keine Zeile.
         let words = text.split { $0 == " " || $0 == "\n" || $0 == "-" }
         let widest = words.map { (String($0) as NSString).size(withAttributes: [.font: font]).width }.max() ?? 0

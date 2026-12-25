@@ -60,12 +60,14 @@ enum BookImage {
         return cache
     }()
 
-    /// `night`: Fassung für das dunkle Aussehen, aus derselben Datei gerechnet (`BookPixels.toNight`).
+    /// `night`: Fassung für das dunkle Aussehen. Die geschlossene Bibel liegt dafür eigens gerechnet bei (`<Name>-dunkel`), die übrigen
+    /// Bilder werden aus derselben Datei umgerechnet (`BookPixels.toNight`).
     static func load(_ name: String, night: Bool = false) -> UIImage? {
         let key = (night ? name + "-dunkel" : name) as NSString
         if let known = cache.object(forKey: key) { return known }
-        guard let image = file(name) else { return nil }
-        let toned = night ? BookPixels.night(name) : nil
+        let own = night ? file(name + "-dunkel") : nil
+        guard let image = own ?? file(name) else { return nil }
+        let toned = night && own == nil ? BookPixels.night(name) : nil
         let ready = toned ?? image.preparingForDisplay() ?? image
         cache.setObject(ready, forKey: key)
         return ready

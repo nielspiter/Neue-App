@@ -203,8 +203,6 @@ enum Palette {
     static let accent = dynamic(0x2D3A9E, 0x8E9BFF)
     /// Schrift auf Indigo (--onac).
     static let onAccent = dynamic(0xFFFFFF, 0x0B0B0F)
-    /// Feine Linie der Bibel unter „Entdecken“.
-    static let leafLine = dynamic(0xC9CFE0, 0x474C66)
     /// Ungelesenes Blatt als Fläche.
     static let leaf = dynamic(0xF1F2F6, 0x24262E)
     /// Gold: heißt überall „gelesen“, nie etwas anderes und nie für Text.

@@ -3,7 +3,8 @@ import SwiftData
 import PhotoCore
 
 /// Profil „Ich“: die ganze Bibel als geschlossenes Buch, dessen Schnitt an den gelesenen Stellen golden ist, der Stand in Zahlen und die
-/// zuletzt gelesenen Bücher. Darunter alle 66 Bücher, Markierungen und Notizen, Gebete, Lesetage und Abzeichen und die Herkunft der Texte.
+/// zuletzt gelesenen Bücher mit ihren goldenen Blättern. Darunter alle 66 Bücher, die letzte Markierung in ihrer Farbe,
+/// Gebete, Lesetage und Abzeichen und die Herkunft der Texte.
 /// Die Einstellungen stehen oben rechts.
 struct ProfileView: View {
     @Environment(AppNav.self) private var nav
@@ -12,6 +13,7 @@ struct ProfileView: View {
     @Query private var enrollments: [PlanEnrollment]
     @Query private var readChapters: [ReadChapter]
     @Query private var readingDays: [ReadingDay]
+    @AppStorage(Prefs.translationKey) private var translationRaw = Translation.standard.rawValue
 
     var body: some View {
         @Bindable var nav = nav
@@ -91,24 +93,67 @@ struct ProfileView: View {
                 .font(.body)
                 .foregroundStyle(Palette.muted)
                 .padding(.top, 2)
-            if !recent.isEmpty { SectionLabel(T("picker.recent")).padding(.top, 18) }
-            VStack(spacing: 0) {
-                ForEach(recent, id: \.code) { info in
-                    link(.book(info.code), info.name, value: T("me.of", read.filter { $0.book == info.code }.count, info.chapters))
+            if !recent.isEmpty {
+                AdaptiveStack(alignment: .top, spacing: 20) {
+                    ForEach(recent, id: \.code) { bookStrip($0, read: read) }
                 }
+                .padding(.top, 14)
             }
-            .overlay(alignment: .top) { Rectangle().fill(Palette.line).frame(height: 1) }
-            .padding(.top, recent.isEmpty ? 18 : 6)
+            Rectangle().fill(Palette.line).frame(height: 1).padding(.top, 14)
         }
         .fixedSize(horizontal: false, vertical: true)
     }
 
+    /// Ein angefangenes Buch: Name, Stand und seine Kapitel als Blätter, golden = gelesen.
+    private func bookStrip(_ info: BookInfo, read: Set<ChapterRef>) -> some View {
+        let done = Set(read.filter { $0.book == info.code }.map { $0.chapter - 1 })
+        return NavigationLink(value: MeRoute.book(info.code)) {
+            VStack(alignment: .leading, spacing: 2) {
+                AdaptiveStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text(info.name).font(.body).foregroundStyle(Palette.ink)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Text(T("me.of", done.count, info.chapters)).font(.footnote).foregroundStyle(Palette.muted)
+                        .lineLimit(1)
+                        .fixedSize()
+                }
+                LeafStrip(count: info.chapters, filled: done, current: nil, height: 20)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
+    }
+
     // MARK: Weitere Bereiche
+
+    /// Die jüngste Markierung.
+    private var lastHighlight: VerseMark? { marks.filter(\.isHighlighted).max { $0.updated < $1.updated } }
+
+    private var marksRow: some View {
+        NavigationLink(value: MeRoute.marks) {
+            VStack(alignment: .leading, spacing: 0) {
+                LineRow(title: T("me.searchAll"), value: "\(marks.count)")
+                if let mark = lastHighlight {
+                    MarkedVerse(mark: mark, translation: Translation(rawValue: translationRaw) ?? .standard, lines: 3)
+                        .padding(.top, 2)
+                        .padding(.bottom, 18)
+                }
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
+        .hairlineBelow()
+    }
 
     private var links: some View {
         VStack(alignment: .leading, spacing: 0) {
             link(.shelf, T("me.allBooks"))
-            link(.marks, T("me.searchAll"), value: "\(marks.count)")
+            marksRow
             link(.prayers, T("discover.prayers"), value: "\(prayers.count)")
             link(.days, T("me.days"), value: "\(Set(readingDays.map(\.dayKey)).count)")
             link(.about, T("me.aboutShort"), value: T("me.publicDomain"))
@@ -231,7 +276,8 @@ private struct BookCell: View {
     }
 }
 
-/// „Markierungen und Notizen“: Suche über alles, darunter nach Bibelbuch geordnet (oder nach Datum, nach Farbe), dann die Lesezeichen.
+/// „Markierungen und Notizen“: Suche über alles, darunter die Verse selbst in ihrer Farbe, nach Bibelbuch geordnet (oder nach Datum,
+/// nach Farbe), dann die Lesezeichen.
 private struct MarksPage: View {
     @Environment(AppNav.self) private var nav
     @Query private var marks: [VerseMark]
@@ -252,7 +298,7 @@ private struct MarksPage: View {
                 if trimmedQuery.isEmpty {
                     // Ordnen lohnt sich erst bei einer größeren Sammlung (Design-Aufgabe D3).
                     if marks.count >= 10 { groupingChips.padding(.vertical, 6) }
-                    collection
+                    LazyVStack(alignment: .leading, spacing: 0) { collection }
                     NavigationLink(value: MeRoute.bookmarks) {
                         LineRow(title: T("me.bookmarks"), value: "\(marks.filter(\.bookmarked).count)")
                     }
@@ -339,38 +385,39 @@ private struct MarksPage: View {
         }
     }
 
+    /// So viele Einträge stehen je Buch gleich da; alle weiteren auf der Seite des Buchs.
+    private static let shownPerBook = 3
+
     private var byBook: some View {
         let groups = Dictionary(grouping: marks, by: \.book)
         let codes = groups.keys.sorted { (Bible.order[$0] ?? 999) < (Bible.order[$1] ?? 999) }
         return ForEach(codes, id: \.self) { code in
-            let items = groups[code] ?? []
-            // Dieselben Punkte wie im Raster der Bücher, auch der einer Notiz oder eines Lesezeichens ohne Farbe.
-            let colors = BookTab.make(items).map(\.color)
-            NavigationLink(value: MeRoute.book(code)) {
-                HStack(spacing: 10) {
-                    AdaptiveStack(spacing: 10) {
-                        Text(Bible.book(code)?.name ?? code)
-                            .font(AppFont.text(17))
-                            .foregroundStyle(Palette.ink)
-                            .multilineTextAlignment(.leading)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        HStack(spacing: 3) {
-                            ForEach(colors, id: \.self) { i in ColorTab(index: i) }
-                        }
-                        .accessibilityHidden(true)
-                        Text(T(items.count == 1 ? "me.entries1" : "me.entries", items.count))
-                            .font(.subheadline).foregroundStyle(Palette.muted)
-                    }
-                    Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted)
-                        .accessibilityHidden(true)
-                }
-                .padding(.vertical, 6)
-                .frame(minHeight: 54)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .hairlineBelow()
+            let items = (groups[code] ?? []).sorted { $0.ref < $1.ref }
+            bookHeader(code, count: items.count)
+            ForEach(items.prefix(Self.shownPerBook)) { m in entryButton(m) }
         }
+    }
+
+    /// Name des Buchs, führt zu seiner Seite. Die Anzahl steht nur da, wenn hier nicht schon alles zu sehen ist.
+    private func bookHeader(_ code: String, count: Int) -> some View {
+        NavigationLink(value: MeRoute.book(code)) {
+            HStack(spacing: 10) {
+                Text(Bible.book(code)?.name ?? code)
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(Palette.ink)
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                if count > Self.shownPerBook {
+                    Text(T("me.entries", count)).font(.subheadline).foregroundStyle(Palette.muted)
+                }
+                RowArrow()
+            }
+            .padding(.top, 14)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(.isHeader)
     }
 
     private var byDate: some View {
@@ -455,44 +502,61 @@ private struct DaysPage: View {
     }
 }
 
-/// Zeile eines Eintrags: Stelle, Vers, Notiz, Lesezeichen.
+/// Ein Vers in Leseschrift, in der Farbe seiner Markierung wie im Leser. Ohne Farbe (nur Notiz oder Lesezeichen) steht er frei.
+private struct MarkedVerse: View {
+    let mark: VerseMark
+    let translation: Translation
+    let lines: Int
+
+    private var color: Color? { mark.isHighlighted ? MarkColor.all[min(mark.colorIndex, MarkColor.all.count - 1)] : nil }
+
+    var body: some View {
+        let text = Bible.textOrNote(mark.ref, in: translation)
+        Text(text)
+            .font(AppFont.scripture(17))
+            .lineSpacing(17 * 0.13)
+            .foregroundStyle(Palette.ink)
+            .lineLimit(lines)
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background { if let color { MarkerGround(text: text, fontSize: 17, color: color, lines: lines) } }
+    }
+}
+
+/// Zeile eines Eintrags: Stelle, Vers in seiner Farbe, Notiz, Lesezeichen.
 struct MarkEntryRow: View {
     let mark: VerseMark
     let translation: Translation
     var showDate = false
 
+    private var colorName: String { mark.isHighlighted ? T(MarkColor.nameKeys[min(mark.colorIndex, MarkColor.nameKeys.count - 1)]) : "" }
+
     var body: some View {
-        HStack(alignment: .top, spacing: 10) {
-            RoundedRectangle(cornerRadius: 2, style: .continuous)
-                .fill(MarkColor.tab(mark.colorIndex))
-                .frame(width: 4)
-            VStack(alignment: .leading, spacing: 4) {
-                HStack(spacing: 6) {
-                    Text(mark.ref.label).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.accent)
-                    if mark.bookmarked {
-                        Ribbon().fill(Palette.accent).frame(width: 8, height: 15)
-                            .accessibilityElement().accessibilityLabel(T("action.bookmark"))
-                    }
-                    if showDate {
-                        Spacer(minLength: 8)
-                        Text(mark.updated.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).locale(AppLang.locale)))
-                            .font(.footnote).foregroundStyle(Palette.muted)
-                    }
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 6) {
+                Text(mark.ref.label).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.accent)
+                if mark.bookmarked {
+                    Ribbon().fill(Palette.accent).frame(width: 8, height: 15)
+                        .accessibilityElement().accessibilityLabel(T("action.bookmark"))
                 }
-                Text(Bible.textOrNote(mark.ref, in: translation))
-                    .font(AppFont.scripture(17))
-                    .foregroundStyle(Palette.ink)
-                    .lineLimit(6)
-                    .multilineTextAlignment(.leading)
-                if mark.hasNote {
-                    Text(mark.note).font(.callout).foregroundStyle(Palette.muted).multilineTextAlignment(.leading)
+                if showDate {
+                    Spacer(minLength: 8)
+                    Text(mark.updated.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).locale(AppLang.locale)))
+                        .font(.footnote).foregroundStyle(Palette.muted)
                 }
             }
+            MarkedVerse(mark: mark, translation: translation, lines: 6)
+            if mark.hasNote {
+                Text(mark.note).font(.callout).foregroundStyle(Palette.muted).multilineTextAlignment(.leading)
+            }
         }
+        .padding(.bottom, 5)
         .fixedSize(horizontal: false, vertical: true)
         // Volle Breite: Sonst endete jede Trennlinie dort, wo der Text aufhört.
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
+        .accessibilityValue(colorName)
     }
 }
 

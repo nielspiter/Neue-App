@@ -239,6 +239,11 @@ enum DemoData {
         loved.colorIndex = 0
         let sent = VerseMark(ref: VerseRef(book: "JHN", chapter: 3, verse: 17))
         sent.note = T("demo.note")
+        // Die jüngste Markierung steht auf „Ich“.
+        called.updated = daysAgo(9)
+        loved.updated = daysAgo(6)
+        sent.updated = daysAgo(6)
+        shepherd.updated = daysAgo(1)
         [shepherd, called, loved, sent].forEach { context.insert($0) }
 
         let prayer = Prayer(text: T("demo.prayer"))

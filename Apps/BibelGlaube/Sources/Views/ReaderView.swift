@@ -867,28 +867,31 @@ struct ReaderView: View {
 
 /// Markierung hinter den Zeilen eines Verses: eine zusammenhängende Fläche mit runden Ecken statt eines Kastens je Zeile. Der Text wird
 /// unsichtbar mit Farbgrund gezeichnet (so kennt das System die Zeilenbreiten), weichgezeichnet und an der Mitte der Kante abgeschnitten.
-private struct MarkerGround: View {
+struct MarkerGround: View {
     let text: String
     let fontSize: CGFloat
     let color: Color
+    /// So viele Zeilen zeigt der Text davor höchstens.
+    var lines: Int?
     /// Rand der Zeichenfläche um den Text, damit die Fläche nicht abgeschnitten wird.
     private static let rim: CGFloat = 14
 
     var body: some View {
         GeometryReader { geo in
             Canvas { context, _ in
-                guard let lines = context.resolveSymbol(id: 0) else { return }
+                guard let words = context.resolveSymbol(id: 0) else { return }
                 context.addFilter(.alphaThreshold(min: 0.5, color: color))
                 context.addFilter(.blur(radius: 4))
                 context.drawLayer { layer in
                     for shift: CGFloat in [-4, 4] {
-                        layer.draw(lines, at: CGPoint(x: Self.rim + shift, y: Self.rim), anchor: .topLeading)
+                        layer.draw(words, at: CGPoint(x: Self.rim + shift, y: Self.rim), anchor: .topLeading)
                     }
                 }
             } symbols: {
                 Text(filled)
                     .font(AppFont.scripture(fontSize))
                     .lineSpacing(fontSize * 0.13)
+                    .lineLimit(lines)
                     .foregroundStyle(Color.clear)
                     .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
                     .tag(0)

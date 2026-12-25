@@ -116,9 +116,6 @@ X = [
  
  ("plans.doneToday", "Heute schon gelesen", "Already read today"),
  ("plans.dayShort", "Tag %1$d/%2$d", "Day %1$d/%2$d"),
- ("plans.backlog", "Kein Druck: Verschieben rückt den Plan um %d Tage nach hinten, oder du liest die offenen Tage nach.", "No pressure: moving the plan pushes it back by %d days, or you can read the open days."),
- ("plans.shift", "Plan verschieben", "Move plan"),
- ("plans.readMissed", "Nachlesen", "Read missed days"),
  ("plans.new", "Neuer Plan", "New plan"),
  
  ("picker.goto", "Stelle eingeben, z. B. Joh 3,16", "Type a passage, e.g. John 3:16"),
@@ -147,7 +144,6 @@ X = [
  ("me.entries1", "%d Eintrag", "%d entry"),
  ("streak.days1", "%d Tag in Folge", "%d day in a row"),
  ("search.count1", "%d Treffer", "%d result"),
- ("plans.backlog1", "Kein Druck: Verschieben rückt den Plan um %d Tag nach hinten, oder du liest den offenen Tag nach.", "No pressure: moving the plan pushes it back by %d day, or you can read the open day."),
  # Umbau 22.12.2026: Regal, Vorlesen, Vergleichen, Erinnerung, eigene Wortlaute für Kern-Texte (core.*)
 
  ("reader.localRange", "Zählung der Ausgabe „%1$@“: %2$@", "Numbering in “%1$@”: %2$@"),
@@ -346,12 +342,20 @@ X = [
  ("me.of", "%1$d von %2$d", "%1$d of %2$d"),
  ("plans.daysRead", "%1$d von %2$d Tagen gelesen", "%1$d of %2$d days read"),
  ("common.tomorrow", "Morgen", "Tomorrow"),
- ("plans.shiftShort", "Verschieben", "Move"),
  ("plus.exampleThese", "Zum Beispiel diese drei", "For example, these three"),
  ("plus.unlimited", "Dazu Notizen und Gebete ohne Grenze.", "Plus unlimited notes and prayers."),
  ("plus.perYear", "pro Jahr", "per year"),
  ("plus.perMonthShort", "pro Monat", "per month"),
  ("plus.text", "Mit Plus teilst du deine Notizen auch als Text.", "With Plus, you can also share your notes as text."),
+ # Ursachen beheben (Dezember 2026): Rueckstand mit klaren Wegen, Empfehlung fuer den Anfang
+ ("plans.openCount", "%d Tage offen", "%d days open"),
+ ("plans.openCount1", "%d Tag offen", "%d day open"),
+ ("plans.readMissed", "Nachholen", "Catch up"),
+ ("plans.continueToday", "Plan ab heute fortsetzen", "Continue plan from today"),
+ ("plans.continueHint", "Tag %d ist dann heute dran", "Day %d moves to today"),
+ ("plans.backlog", "Der Plan endet %d Tage später. Gelesenes bleibt golden.", "The plan ends %d days later. What you have read stays gold."),
+ ("plans.backlog1", "Der Plan endet %d Tag später. Gelesenes bleibt golden.", "The plan ends %d day later. What you have read stays gold."),
+ ("plans.starter", "Neu in der Bibel? Fang hier an", "New to the Bible? Start here"),
 ]
 
 # Buchnamen (Deutsch/Englisch aus Sources/Bible.swift), Schlüssel book.<Kürzel>
@@ -363,7 +367,7 @@ for code, de, en in re.findall(r'BookInfo\(code: "(\w+)", german: "([^"]+)", eng
 NAMEN = {l: "Lucevia" for l in ("de", "en", "fr", "es", "it", "pt", "nl", "pl")}  # internationaler Name (marke/README.md)
 
 # Zahl und Einheit bleiben zusammen („7 Tage“, „45 Verse“): geschütztes Leerzeichen, nur in reinen Zahl-Texten.
-FEST = {"streak.days", "streak.days1", "me.entries", "me.entries1", "plan.day", "plan.dayOf", "search.count", "search.count1", "reader.verses",
+FEST = {"streak.days", "streak.days1", "me.entries", "me.entries1", "plan.day", "plan.dayOf", "plans.openCount", "plans.openCount1", "search.count", "search.count1", "reader.verses",
         "reader.chapterOf", "done.headline"}
 def fest(k, s): return re.sub(r"(%(?:\d\$)?d) (?=\w)|(?<=\w) (?=%(?:\d\$)?d)", lambda m: (m.group(1) or "") + "\u00a0", s) if k in FEST else s
 

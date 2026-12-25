@@ -5,11 +5,9 @@ import PhotoCore
 /// Entdecken: oben die Suche, darunter das Thema des Tages mit einem Vers und alle weiteren Themen.
 struct DiscoverView: View {
     @Environment(AppNav.self) private var nav
-    @Environment(\.dynamicTypeSize) private var typeSize
     @AppStorage(Prefs.translationKey) private var translationRaw = Translation.standard.rawValue
 
     private var translation: Translation { Translation(rawValue: translationRaw) ?? .standard }
-    private var isLarge: Bool { typeSize.isAccessibilitySize }
 
     var body: some View {
         @Bindable var nav = nav
@@ -79,7 +77,7 @@ struct DiscoverView: View {
         let bible = Bible.text(translation)
         if let ref = DailyTopic.verse(topic, text: { bible?.text($0) }), let text = bible?.text(ref) {
             Text(Bible.quoted(AppRecipe.keepLastWordsTogether(Bible.quote(text))))
-                .font(.title3)
+                .font(AppFont.scripture(20, relativeTo: .title3))
                 .lineSpacing(2)
                 .foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
@@ -103,76 +101,35 @@ struct DiscoverView: View {
 
     private func topicList(without today: VerseTopic) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .lastTextBaseline, spacing: 12) {
-                SectionTitle(T("discover.topics"))
-                if !isLarge {
-                    scale
-                    RowArrow().hidden()
-                }
-            }
+            SectionTitle(T("discover.topics")).padding(.bottom, 4)
             ForEach(VerseTopic.all.filter { $0.id != today.id }) { topic in
                 NavigationLink(value: DiscoverRoute.topic(topic.id)) { row(topic) }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("\(topic.title), \(topic.bookNames())")
+                    .accessibilityElement(children: .combine)
+                    .accessibilityAddTraits(.isButton)
                     .hairlineBelow()
             }
         }
     }
 
-    /// Beschriftet die Linien darunter: links das erste, rechts das letzte Buch der Bibel.
-    private var scale: some View {
-        HStack(spacing: 4) {
-            Text(Bible.books.first?.name ?? "")
-            Spacer(minLength: 0)
-            Text(Bible.books.last?.name ?? "")
-        }
-        .font(.caption)
-        .foregroundStyle(Palette.muted)
-        .lineLimit(1)
-        .minimumScaleFactor(0.7)
-        .frame(width: Self.lineWidth)
-        .accessibilityHidden(true)
-    }
-
-    private static let lineWidth: CGFloat = 136
-
-    /// Name des Themas und zwei seiner Bücher, daneben, wo in der Bibel alle seine Verse stehen.
+    /// Name des Themas und der Anfang seines ersten Verses.
     private func row(_ topic: VerseTopic) -> some View {
-        HStack(spacing: 12) {
+        let bible = Bible.text(translation)
+        let verse = topic.refs.lazy.compactMap { bible?.text($0) }.first ?? ""
+        return HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(topic.title).font(.body).foregroundStyle(Palette.ink)
-                Text(topic.bookNames(most: 2)).font(.footnote).foregroundStyle(Palette.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(Bible.quote(verse)).font(AppFont.scripture(15, relativeTo: .subheadline)).foregroundStyle(Palette.muted)
+                    .lineLimit(1)
             }
             .multilineTextAlignment(.leading)
-            .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
-            if !isLarge { PlaceLine(books: topic.books).frame(width: Self.lineWidth, height: 16) }
             RowArrow()
         }
         .padding(.vertical, 8)
-        .frame(minHeight: 60)
+        .frame(minHeight: 68)
         .contentShape(Rectangle())
-    }
-}
-
-/// Die Bibel als Linie, links 1. Mose, rechts Offenbarung; je Buch des Themas ein Strich an seinem Platz.
-private struct PlaceLine: View {
-    let books: [Int]
-
-    var body: some View {
-        Canvas { context, size in
-            var line = Path()
-            line.move(to: CGPoint(x: 0, y: size.height - 2))
-            line.addLine(to: CGPoint(x: size.width, y: size.height - 2))
-            context.stroke(line, with: .color(Palette.leafLine), lineWidth: 1.5)
-            for book in books {
-                let x = 1.1 + CGFloat(book) * (size.width - 2.2) / 65
-                var mark = Path()
-                mark.move(to: CGPoint(x: x, y: size.height - 2))
-                mark.addLine(to: CGPoint(x: x, y: 2))
-                context.stroke(mark, with: .color(Palette.accent), style: StrokeStyle(lineWidth: 2.2, lineCap: .round))
-            }
-        }
     }
 }
 
@@ -214,11 +171,16 @@ struct TopicDetail: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
+                Text(topic.bookNames())
+                    .font(.subheadline)
+                    .foregroundStyle(Palette.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 8)
                 ForEach(topic.refs, id: \.self) { ref in
                     Button { nav.open(ChapterRef(book: ref.book, chapter: ref.chapter), verse: ref.verse) } label: {
                         VStack(alignment: .leading, spacing: 6) {
                             Text(Bible.quote(Bible.text(translation)?.text(ref) ?? ""))
-                                .font(.title3).foregroundStyle(Palette.ink)
+                                .font(AppFont.scripture(20, relativeTo: .title3)).foregroundStyle(Palette.ink)
                                 .lineSpacing(2)
                                 .multilineTextAlignment(.leading)
                                 .fixedSize(horizontal: false, vertical: true)

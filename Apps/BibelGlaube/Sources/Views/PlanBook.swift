@@ -2,7 +2,8 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// Das Planbuch auf „Pläne“: Jedes stehende Blatt ist ein Tag des Plans, golden = gelesen, blau = als Nächstes dran, weiß = offen.
+/// Das Planbuch auf „Pläne“: Jedes stehende Blatt ist ein Tag des Plans, golden = gelesen, blau = jetzt dran (bei Rückstand jeder
+/// offene Tag bis gestern), weiß = kommt noch.
 /// Je Planlänge liegen vier Dateien bei: `mappe-N-weiss` (ganzes Buch), `-gold` und `-blau` (nur die Blätter) und `-karte.dat`
 /// (Nummer des Blatts je Bildpunkt). Daraus setzt die App jeden Lesestand selbst zusammen.
 enum PlanBook {
@@ -15,13 +16,14 @@ enum PlanBook {
     static let pixelWidth = 1179
     static let pixelHeight = 768
 
-    /// Stand je Blatt für Pläne ab acht Tagen. `done` und `current` 0-basiert; blau geht vor. Bis 40 Tage ist ein Blatt ein Tag,
-    /// bei längeren Plänen stehen 30 Blätter für je 3 bzw. 12 bis 13 Tage und werden golden, wenn alle gelesen sind.
-    static func leaves(length: Int, done: Set<Int>, current: Int?) -> [Leaf] {
+    /// Stand je Blatt für Pläne ab acht Tagen. `done`, `current` und `overdue` (offene Tage vor heute) 0-basiert; blau geht vor.
+    /// Bis 40 Tage ist ein Blatt ein Tag, bei längeren Plänen stehen 30 Blätter für je 3 bzw. 12 bis 13 Tage und werden golden, wenn alle gelesen sind.
+    static func leaves(length: Int, done: Set<Int>, current: Int?, overdue: Set<Int> = []) -> [Leaf] {
         let count = sets.contains(length) ? length : 30
         return (0..<count).map { leaf in
             let days = span(leaf, of: count, length: length)
             if let current, days.contains(current) { return .now }
+            if days.contains(where: overdue.contains) { return .now }
             return !days.isEmpty && days.allSatisfy(done.contains) ? .read : .open
         }
     }
