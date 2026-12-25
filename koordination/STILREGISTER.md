@@ -290,3 +290,24 @@ Der gewählte Stil (nach Antwort des Inhabers) wird mit „GEWÄHLT“ markiert 
 | Pulsbuch (Blutdruck-Tagebuch) | Nachtrag 25.12. (nach Geräteprüfung) | Himbeere nur noch für „nicht unter Ziel“; Knöpfe und Eingabefeld Schieferblau, damit Warnung und Bedienung nicht dieselbe Farbe haben | wie oben | wie oben | wie oben | wie oben | beide Ziellinien maßstäblich | wie oben | GILT |
 | GainPlate (Kalorama) | Kreide und Kobalt (Wahl des Inhabers 13.12., Testversion 143) | Kobaltblau (Akzent, Wahl Inhaber 13.12.) | #FFFFFF / kühles Kreideweiß | SF Pro / SF Pro Rounded | Karten weiß, fein | Woche oben + Sollbereich als Band | Sollbereich-Band, Messstreifen | Vorbild des Projektstandards (mit Cal AI) | gebaut |
 | Pflanzen bestimmen (Sepalio, Ordner Blattkunde) | Standard 23:25, Prüfung 22.12. „Jade“ | #12805C Jadegrün (dunkel #3FBF8F, Tönung #E3F3EC; Gießtropfen #1687C9) – ersetzt Veilchen-Violett #6A4BE0 (Blindprüfung 22.12.: „typischer KI-Ton, passt nicht zu Pflanzen“); Violett wieder frei | #F6FAF8, Karten #FFFFFF | SF Pro | Radius 20, Herbarblatt (Foto 3:4 auf weißem Blatt, Rand #DCE5E0, Radius 4) | eine Frage + ein Knopf, letztes Herbarblatt | Herbarblatt, Wochenpunkte mit Tropfen | Herbarbeleg, leicht | GEBAUT 22.12. |
+
+### Nachtrag 25.12.2026: Leitidee und Farbe der 15 zuletzt umgebauten Apps (Standard 23:25, SF Pro, Entwürfe auf `claude/meisterentwuerfe`)
+| App | Leitidee | Akzent |
+|---|---|---|
+| Entdeckerfuchs | Der Fuchs trägt Funde in seinen Bau, jede Kammer ein Thema | Fuchs-Orange, siehe LEITBILD.md |
+| Farbsaison | Zwölf Stoffstreifen, der passende wird länger und liegt auf dem Foto | die Farben selbst, Knöpfe schwarz |
+| Formwerk | Der blaue Spalt zwischen erster und heutiger Körperlinie | #3D3DF5 |
+| Haarbild | Die Naht zwischen altem und neuem Foto | #00A3E0 (statt #FF5A36, zu nah an Monatsrest) |
+| Pfotencheck | Ring an der Stelle am eigenen, freigestellten Tier | #1467C8 |
+| Stilfaden | Roter Faden durch die Kombi, ein Stich je Tragen | #C81F22 |
+| Habgut | Wohnung als Modell, Gestohlenes hinterlässt rote Lücken | #1F4E8C |
+| Grünteller | Ein Teller mit sechs festen Plätzen je Nährstoff | #74B72B |
+| Ketoblick | Tagesbudget als Brotdose | #5B2350 |
+| Lächelcheck | Weißes Blatt neben jedem Lächeln als Lichtprobe | #8C1232 (dunkel #F0A3B4) |
+| Leichtraum | Geschafftes verschwindet aus dem Foto | #F6EE2B |
+| Menüwahl | Gedeckter Tisch, Tellergröße gleich Hunger | #FFDC14 |
+| Rasenrat | Ein Monat ist eine Mähbahn | #4F9120 |
+| Restlos | Abstand zur roten Kante gleich Tage bis zum Verderben | #DE1B2C |
+| Spurenfrei | Fläche zerbricht zu Krümeln: enthält, Spuren, frei | #99168D (dunkel #A8249B) |
+
+Außerdem: TensiNote jetzt Violett #4A2FD0 (ersetzt Himbeere), Estimaro Blau #1466B8 (ersetzt Orange), Briefklar Gelb #FFE94A nur für Fristen. Gelbtöne sind damit gut belegt (VentoMap, Menüwahl, Leichtraum, Briefklar): keine weitere gelbe App.

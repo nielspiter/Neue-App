@@ -157,3 +157,12 @@ Verlauf bei Paketlotse: drei Baurunden lang 9/9/9/8/8; am Bild in fünf Durchgä
 **Leser an öffentlichen Musterdateien prüfen (25.12., aus Belego):** Bevor echte Unterlagen vom Inhaber verlangt werden, nach öffentlichen anonymisierten Musterdateien quelloffener Programme suchen und den Leser daran laufen lassen. Die fremden Dateien nicht ins Repo legen, für Tests eigene Texte im gleichen Aufbau schreiben. Ganze gelesene Zeilen nie speichern, ohne Namen, Anschrift und Kontonummern zu entfernen.
 
 **Echte App nach Entwurf (25.12., Pakuno bestätigt es):** Auch die fertige App von drei Prüfern blind benoten lassen, der Mittelwert zählt. Der Weg Entwurf am Bild → drei Prüfer → Bau → drei Prüfer hat Pakuno nach drei Runden Stillstand auf 9 in allen Noten gebracht. Nach einem Umbau die Funktionen einzeln gegen den alten Stand vergleichen.
+
+
+## Nachtrag 25.12.2026 (Weg 3 und was wir über Noten gelernt haben)
+- Reihenfolge laut Inhaber: zuerst die zehn wichtigsten auf 9, dann die übrigen auf 8, danach diese auf 9.
+- Entwürfe laufen bei zwei Zeichenrunden auf rund 8,2 auf und steigen durch weiteres Zeichnen nicht mehr: bauen und am Gerät weiterarbeiten.
+- Am Gerät bringt Polieren kaum etwas. Es zählt, die zwei bis vier Ursachen zu nennen, die im Entwurf selbst liegen (zum Beispiel eine Farbe mit zwei Bedeutungen, überladene Seite, reiner Schmuck), sie zu entscheiden und dann erst neu zu bauen.
+- Ungetestete Umbauten auf einen Nebenzweig `<zweig>-neu` legen: wartende TestFlight-Läufe nehmen den neuesten Stand des Hauptzweigs der App.
+- Beide Zugänge messen verschieden streng; Noten nur innerhalb derselben Prüfreihe vergleichen.
+- Entwürfe und Baupläne liegen auf `claude/meisterentwuerfe`.
