@@ -7,7 +7,7 @@ was die App für dich schreibt. Aus dem Foto der Speisekarte wird ein Satz, den 
 
 **Ablauf:** Teller wählen, Karte fotografieren, Gericht bestellen, iPhone hinlegen.
 
-**Farbe:** Zitronengelb `#FFDC14` nur im karierten Tischtuch, und das nur auf „Am Tisch“, Ergebnis und Bestellen. Schrift und Knöpfe Schwarz `#14151A`, dunkel Weiß. Seitengrund Weiß,
+**Farbe:** Zitronengelb `#FFDC14` nur im karierten Tischtuch, auf „Am Tisch“, Zielfrage, Ergebnis, Bestellen, Bilanz, Ich und den leeren Seiten. Schrift und Knöpfe Schwarz `#14151A`, dunkel Weiß. Seitengrund Weiß,
 dunkel `#0B0B0F`. Die Bestellkarte bleibt auch im Dunkeln weiß.
 
 **Schrift:** Systemschrift, halbfett für Titel und Namen. Preise mit gleich breiten Ziffern nach einer Punktlinie wie auf einer Karte.

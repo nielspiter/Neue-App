@@ -64,35 +64,45 @@ struct WaiterCardView: View {
 
     // MARK: Karte mit Falz
 
+    /// Beide Hälften müssen ganz zu lesen sein, vor allem der Allergiesatz: Erst wird die Schrift kleiner und der Falz rückt,
+    /// erst wenn auch die kleinste Stufe nicht passt, rollt die ganze Karte. Abgeschnitten oder ausgeblendet wird nichts.
     private func tent(hoehe: CGFloat) -> some View {
-        let oben = hoehe * (isLarge ? 0.55 : 0.667)
-        return VStack(spacing: 0) {
-            staffText
+        ViewThatFits(in: .vertical) {
+            if !isLarge {
+                karte(40, eigene: .accessibility2, oben: hoehe * 0.667)
+                karte(35, eigene: .accessibility2, oben: hoehe * 0.667)
+                karte(30, eigene: .accessibility2, oben: hoehe * 0.6)
+            }
+            karte(30, eigene: .accessibility2)
+            karte(24, eigene: .accessibility2)
+            karte(24, eigene: .accessibility1)
+            karte(24, eigene: .xxxLarge)
+            karte(22, eigene: .xxLarge)
+            karte(20, eigene: .large)
+            ScrollView { karte(22, eigene: .xxxLarge) }
+                .scrollBounceBehavior(.basedOnSize)
+                .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+        }
+        .frame(maxHeight: hoehe)
+    }
+
+    /// Die gefaltete Karte: `satz` ist die Schriftgröße für die Bedienung, `eigene` die größte Schrift für den Gast,
+    /// `oben` die Mindesthöhe der oberen Hälfte.
+    private func karte(_ satz: CGFloat, eigene: DynamicTypeSize, oben: CGFloat = 0) -> some View {
+        VStack(spacing: 0) {
+            sentence(satz)
+                .frame(maxHeight: .infinity, alignment: .topLeading)
                 .rotationEffect(.degrees(zugedreht ? 180 : 0))
                 .padding(.horizontal, 24)
                 .padding(.vertical, 18)
                 .frame(maxWidth: .infinity)
-                .frame(height: oben)
-                .background {
-                    LinearGradient(
-                        stops: [
-                            .init(color: .white, location: 0.6), .init(color: Color(hex: 0xF1F2F5), location: 0.99),
-                            .init(color: Color(hex: 0xDADDE3), location: 1)
-                        ],
-                        startPoint: .top, endPoint: .bottom
-                    )
-                }
+                .frame(minHeight: oben, maxHeight: .infinity)
+                .background { falz }
                 .rotation3DEffect(.degrees(aufgeklappt || wenigBewegung ? 0 : 80), axis: (x: 1, y: 0, z: 0), anchor: .bottom, perspective: 0.4)
                 .opacity(aufgeklappt || wenigBewegung ? 1 : 0)
                 .accessibilitySortPriority(1)
             ownText
-                // Auch in größter Schrift ohne getrennte Wörter; was nicht passt, läuft weich aus und rollt.
-                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-                .frame(height: hoehe - oben)
-                .overlay(alignment: .bottom) {
-                    LinearGradient(colors: [.white.opacity(0), .white], startPoint: .top, endPoint: .bottom)
-                        .frame(height: 20).allowsHitTesting(false).accessibilityHidden(true)
-                }
+                .dynamicTypeSize(...eigene)
                 .accessibilitySortPriority(2)
         }
         .foregroundStyle(Farbe.schwarz)
@@ -103,16 +113,14 @@ struct WaiterCardView: View {
         .environment(\.colorScheme, .light)
     }
 
-    /// Für die Bedienung: so groß, wie es passt; sehr lange Sätze rollen.
-    private var staffText: some View {
-        ViewThatFits(in: .vertical) {
-            sentence(40)
-            sentence(35)
-            sentence(30)
-            sentence(24)
-            ScrollView { sentence(24) }
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    private var falz: some View {
+        LinearGradient(
+            stops: [
+                .init(color: .white, location: 0.6), .init(color: Color(hex: 0xF1F2F5), location: 0.99),
+                .init(color: Color(hex: 0xDADDE3), location: 1)
+            ],
+            startPoint: .top, endPoint: .bottom
+        )
     }
 
     private func sentence(_ size: CGFloat) -> some View {
@@ -139,30 +147,28 @@ struct WaiterCardView: View {
         return result
     }
 
-    /// Für den Gast: was da steht, in der eigenen Sprache.
+    /// Für den Gast: was da steht, in der eigenen Sprache. Immer in voller Höhe.
     private var ownText: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 8) {
-                if let translation = card.translation {
-                    Text(translation).font(.title3.weight(.semibold))
-                } else if !card.dish.orderTips.isEmpty {
-                    Text(T("dish.tips")).font(.body.weight(.semibold))
-                    ForEach(card.dish.orderTips, id: \.self) { Text($0).font(.body) }
-                }
-                if !card.questionTranslation.isEmpty, card.questionTranslation != card.question {
-                    Text(card.questionTranslation).font(.body).foregroundStyle(Farbe.grauAufWeiss)
-                }
-                if !card.uncovered.isEmpty {
-                    Label(T("waiter.uncovered", Restriction.list(card.uncovered)), systemImage: "exclamationmark.triangle")
-                        .font(.body.weight(.semibold))
-                }
+        VStack(alignment: .leading, spacing: 8) {
+            if let translation = card.translation {
+                Text(translation).font(.title3.weight(.semibold))
+            } else if !card.dish.orderTips.isEmpty {
+                Text(T("dish.tips")).font(.body.weight(.semibold))
+                ForEach(card.dish.orderTips, id: \.self) { Text($0).font(.body) }
             }
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.horizontal, 24)
-            .padding(.vertical, 18)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            if !card.questionTranslation.isEmpty, card.questionTranslation != card.question {
+                Text(card.questionTranslation).font(.body)
+            }
+            if !card.uncovered.isEmpty {
+                Label(T("waiter.uncovered", Restriction.list(card.uncovered)), systemImage: "exclamationmark.triangle")
+                    .font(.body.weight(.semibold))
+            }
         }
-        .scrollBounceBehavior(.basedOnSize)
+        .multilineTextAlignment(.leading)
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.horizontal, 24)
+        .padding(.vertical, 18)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     // MARK: Knöpfe
@@ -170,7 +176,11 @@ struct WaiterCardView: View {
     private var buttons: some View {
         VStack(spacing: 10) {
             if isLarge {
-                VStack(spacing: 10) { speakButton; turnButton }
+                // Der Platz gehört der Karte: „Drehen“ steht hier nur als Zeichen (VoiceOver nennt es).
+                HStack(spacing: 10) {
+                    speakButton
+                    turnButton.frame(width: 84)
+                }
             } else {
                 HStack(spacing: 10) {
                     speakButton
@@ -201,10 +211,11 @@ struct WaiterCardView: View {
         } label: {
             HStack(spacing: 8) {
                 Image(systemName: "arrow.counterclockwise").accessibilityHidden(true)
-                Text(T("waiter.turn")).lineLimit(1).minimumScaleFactor(0.5)
+                if !isLarge { Text(T("waiter.turn")).lineLimit(1).minimumScaleFactor(0.5) }
             }
         }
         .buttonStyle(.secondary)
+        .accessibilityLabel(T("waiter.turn"))
         .accessibilityHint(T("waiter.turn.hint"))
     }
 }

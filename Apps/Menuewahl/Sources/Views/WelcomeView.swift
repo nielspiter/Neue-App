@@ -53,3 +53,120 @@ struct WelcomeView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
+
+/// „Was ist dir beim Essengehen wichtig?“: drei Teller auf dem Tisch, einer davon ist deiner.
+struct GoalWelcomeView: View {
+    @Environment(\.dynamicTypeSize) private var schriftgrad
+    @Environment(\.accessibilityReduceMotion) private var wenigBewegung
+    @State private var goal = OnboardingStore.load()["goal"].flatMap(DinerGoal.init(rawValue:))
+    let onNext: () -> Void
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                Seitentitel(titel: T("q.goal.title"), satz: schriftgrad.isAccessibilitySize ? nil : T("q.goal.sub"))
+                    .padding(.horizontal, 24)
+                    .padding(.top, 20)
+                    .padding(.bottom, 20)
+                if schriftgrad.isAccessibilitySize {
+                    liste.padding(.horizontal, 24)
+                } else {
+                    tisch
+                    Text(goal?.subtitle ?? T("q.goal.pick"))
+                        .font(.body)
+                        .foregroundStyle(goal == nil ? Farbe.neben : Farbe.tinte)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, minHeight: 48, alignment: .topLeading)
+                        .padding(.horizontal, 24)
+                        .padding(.vertical, 20)
+                        .accessibilityHidden(true)
+                }
+            }
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            Button(T("common.next"), action: weiter)
+                .buttonStyle(.primary)
+                .disabled(goal == nil)
+                .padding(.horizontal, 24)
+                .padding(.vertical, 10)
+                .background(Farbe.grund.ignoresSafeArea(edges: .bottom))
+        }
+        .seitengrund()
+    }
+
+    /// Mitte und Größe je Teller auf 393 pt Breite.
+    private func platz(_ ziel: DinerGoal) -> (x: CGFloat, y: CGFloat) {
+        switch ziel {
+        case .lighter: return (108, 100)
+        case .muscle: return (285, 172)
+        case .balanced: return (118, 262)
+        }
+    }
+
+    private var tisch: some View {
+        GeometryReader { geo in
+            let faktor = geo.size.width / 393
+            ZStack {
+                Tischtuch()
+                if let goal {
+                    Besteck(durchmesser: 156).position(x: platz(goal).x * faktor, y: platz(goal).y)
+                }
+                ForEach(DinerGoal.allCases) { ziel in
+                    teller(ziel).position(x: platz(ziel).x * faktor, y: platz(ziel).y)
+                }
+            }
+        }
+        .frame(height: 360)
+        .clipped()
+    }
+
+    private func teller(_ ziel: DinerGoal) -> some View {
+        Button { waehle(ziel) } label: {
+            Teller(durchmesser: 156, gewaehlt: ziel == goal) {
+                Tellertext(text: ziel.title, groesse: 17, breite: 100)
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(ziel.title + ". " + ziel.subtitle)
+        .accessibilityAddTraits(ziel == goal ? .isSelected : [])
+    }
+
+    /// In größter Schrift als Liste, damit jede Erklärung ganz zu lesen ist.
+    private var liste: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(DinerGoal.allCases) { ziel in
+                Haarlinie()
+                Button { waehle(ziel) } label: {
+                    HStack(alignment: .top, spacing: 14) {
+                        Wahlkreis(an: ziel == goal)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(ziel.title).font(.body.weight(.semibold)).foregroundStyle(Farbe.tinte)
+                            Text(ziel.subtitle).font(.body).foregroundStyle(Farbe.neben)
+                        }
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 0)
+                    }
+                    .padding(.vertical, 14)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(ziel == goal ? .isSelected : [])
+            }
+        }
+    }
+
+    private func waehle(_ ziel: DinerGoal) {
+        Haptics.tick()
+        withAnimation(wenigBewegung ? nil : Animation.easeInOut(duration: 0.3)) { goal = ziel }
+    }
+
+    private func weiter() {
+        guard let goal else { return }
+        var answers = OnboardingStore.load()
+        answers["goal"] = goal.rawValue
+        OnboardingStore.save(answers)
+        onNext()
+    }
+}

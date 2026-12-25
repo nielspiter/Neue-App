@@ -33,9 +33,11 @@ struct PlacesView: View {
 
     @ViewBuilder private var empty: some View {
         Seitentitel(titel: T("places.empty.title"), satz: T("places.empty.body"))
-        Speiseteller(bild: nil, durchmesser: 96)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 40)
+        Tischtuch(karo: 25)
+            .frame(height: 220)
+            .overlay { Teller(durchmesser: 150) { EmptyView() }.accessibilityHidden(true) }
+            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .padding(.vertical, 20)
         Button(T("scan.button"), action: onScan).buttonStyle(.primary)
     }
 

@@ -95,6 +95,11 @@ struct MenuResultView: View {
                         Text(T(selectedRank == 1 ? "result.bestToday" : "result.alternative")).font(.body).foregroundStyle(Farbe.neben)
                     }
                     title(selected?.dish ?? "")
+                    // In größter Schrift stünde der Preis sonst erst unter dem Teller.
+                    if isLarge, let selected, let preis = MenuInsights.priceText(selected.price, currency: analysis.currency) {
+                        Text(preis).font(.body.weight(.medium)).monospacedDigit().foregroundStyle(Farbe.tinte)
+                            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                    }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 SchliessenKnopf { onDone(visit?.chosenRank != nil) }
@@ -124,7 +129,7 @@ struct MenuResultView: View {
 
     /// Der Teller mit einem Beispielbild zur Art des Gerichts; ohne passendes Bild mit den Zutaten aus dem Namen.
     private func table(_ dish: TopDish) -> some View {
-        let durchmesser: CGFloat = 236
+        let durchmesser: CGFloat = isLarge ? 200 : 236
         let bild = dish.beispielbild(profile)
         return Tischtuch()
             .frame(height: durchmesser + 28)
@@ -166,7 +171,7 @@ struct MenuResultView: View {
     }
 
     private func printedLine(_ dish: TopDish) -> some View {
-        let price = MenuInsights.priceText(dish.price, currency: analysis.currency)
+        let price = isLarge ? nil : MenuInsights.priceText(dish.price, currency: analysis.currency)
         // Das Lob steht mit der Allergie schon oben, sonst gehört es hierher.
         let satz = profile.allergies.isEmpty ? dish.summary : dish.traits
         return VStack(alignment: .leading, spacing: 2) {
@@ -203,8 +208,8 @@ struct MenuResultView: View {
             }
             Haarlinie()
             Button { path.append(.alleGerichte) } label: { Zeile(titel: T("result.all", max(analysis.dishesRead.count, analysis.top.count))) }
-            // Eigener Absatz: Der Name des Restaurants soll nicht an der Knopfleiste kleben.
-            Haarlinie().padding(.top, 32)
+            // Kein Strich davor: Er läge direkt über dem der Knopfleiste. Der Abstand trennt genug.
+            Spacer().frame(height: 24)
             Button {
                 nameDraft = restaurantName
                 renaming = true

@@ -37,29 +37,64 @@ enum DemoMenu {
     static let askedAllergies: [Restriction] = [.nuts]
 }
 
-/// Einstieg: Begrüßung, zwei Fragen, dann der Hauptbereich.
+/// Einstieg: Begrüßung, Ziel am gedeckten Tisch, worauf achten, dann der Hauptbereich.
 struct AppRoot: View {
     /// Stand des Kerns (0 = Fragen, 2 = fertig); „Einführung noch einmal zeigen“ und Löschen setzen ihn zurück.
     @AppStorage("core.stage") private var stage = 0
     @AppStorage("menuewahl.welcomeSeen") private var welcomeSeen = false
 
-    /// Bildschirmfotos der Fragen (`-shotQuestion 0`) überspringen die Begrüßung.
-    private let showsQuestions = UserDefaults.standard.object(forKey: "shotQuestion") != nil
+    @AppStorage("menuewahl.goalSeen") private var goalSeen = false
+
+    /// Bildschirmfotos: `-shotQuestion 0` zeigt die Zielfrage, `-shotQuestion 1` die Frage „Worauf soll ich achten?“.
+    @State private var shotQuestion = UserDefaults.standard.string(forKey: "shotQuestion").flatMap { Int($0) }
+
+    private var showsWelcome: Bool { stage == 0 && !welcomeSeen && shotQuestion == nil }
+    private var showsGoal: Bool { stage == 0 && (shotQuestion.map { $0 == 0 } ?? !goalSeen) }
 
     var body: some View {
-        if stage == 0 && !welcomeSeen && !showsQuestions {
+        if showsWelcome {
             WelcomeView { withAnimation(.easeInOut) { welcomeSeen = true } }
+        } else if showsGoal {
+            GoalWelcomeView {
+                withAnimation(.easeInOut) {
+                    shotQuestion = nil
+                    welcomeSeen = true
+                    goalSeen = true
+                }
+            }
         } else {
             CoreRoot(
                 questions: AppRecipe.questions,
                 finishTitle: T("q.finish"),
                 // Beim nächsten Einstieg beginnt es wieder mit der Begrüßung.
-                onAnswers: { _ in welcomeSeen = false },
+                onAnswers: { _ in
+                    welcomeSeen = false
+                    goalSeen = false
+                },
                 // Bei diesem Einstieg gibt es keine Plan-Seite: nach dem Fragebogen öffnet sich sofort die Kamera.
                 plan: { _, next in Color.clear.onAppear(perform: next) },
                 main: { RootView() }
             )
+            // Der Fragebogen hat nur noch eine Seite; zurück zum Ziel geht es hier.
+            .overlay(alignment: .topLeading) { if stage == 0 { backToGoal } }
         }
+    }
+
+    private var backToGoal: some View {
+        Button {
+            Haptics.tap()
+            withAnimation(.easeInOut) { goalSeen = false }
+        } label: {
+            Image(systemName: "chevron.left")
+                .font(.headline)
+                .foregroundStyle(Farbe.tinte)
+                .frame(width: 44, height: 44)
+                .background(Farbe.flaeche, in: Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(T("common.back"))
+        .padding(.leading, 20)
+        .padding(.top, 10)
     }
 }
 

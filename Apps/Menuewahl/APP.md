@@ -13,8 +13,8 @@ ausgewogen) oder etwas meiden müssen (vegetarisch, vegan, Allergien), auch im U
 | Proxy-ID | `menu` (`proxy/src/recipes/menu.ts`) |
 | Abos | `menuewahl.premium.yearly` (Vorschlag 29,99 €, 7 Tage gratis), `menuewahl.premium.monthly` (5,99 €) (Wochenabo seit Runde 1 entfernt: Menüwahl braucht man selten, ein günstiges Jahr passt besser) |
 | Gratis | 3 Speisekarten |
-| Aufbau | „Der gedeckte Tisch“ (`LEITBILD.md`): Menüleiste klassisch, eigene Begrüßung, zwei Fragen als Zeilen, direkt zur Kamera, eigene Bezahlseite (`MenuPaywall`), eigene Hauptseite, Ergebnis, Bestellkarte, Restaurants, Bilanz, Ich |
-| Farben | Schwarz `#14151A` für Schrift und Knöpfe (dunkel Weiß), Zitronengelb `#FFDC14` nur im Tischtuch (Am Tisch, Ergebnis, Bestellen) |
+| Aufbau | „Der gedeckte Tisch“ (`LEITBILD.md`): Menüleiste klassisch, eigene Begrüßung, Ziel als Teller auf dem Tisch, eine Frage als Zeilen, direkt zur Kamera, eigene Bezahlseite (`MenuPaywall`), eigene Hauptseite, Ergebnis, Bestellkarte, Restaurants, Bilanz, Ich |
+| Farben | Schwarz `#14151A` für Schrift und Knöpfe (dunkel Weiß), Zitronengelb `#FFDC14` nur im Tischtuch (Am Tisch, Zielfrage, Ergebnis, Bestellen, Bilanz, Ich, leere Seiten) |
 
 ## Eigener Nutzen
 - Hauptseite: Teller nach Hunger wählen (wenig, normal, großer Hunger), dann ein Knopf zur Kamera. Bis zu drei Seiten pro Karte.

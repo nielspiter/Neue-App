@@ -311,3 +311,5 @@
 "demo.friedrice" = "Egg fried rice";
 "demo.cuisine.levant" = "Levantine";
 "demo.cuisine.cafe" = "Café";
+"q.goal.pick" = "Tap your plate.";
+"common.back" = "Back";

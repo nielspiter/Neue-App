@@ -91,15 +91,9 @@ enum AppRecipe {
         Badge(id: "abroad", title: T("badge.abroad"), detail: T("badge.abroad.d"), systemImage: "globe.europe.africa")
     ]
 
-    /// Nach der Begrüßung (`WelcomeView`) und vor dem ersten Foto: Ziel und worauf geachtet werden soll.
+    /// Nach der Begrüßung (`WelcomeView`) und dem Ziel (`GoalWelcomeView`): worauf geachtet werden soll.
     static var questions: [OnboardingQuestion] {
         [
-            OnboardingQuestion(
-                id: "goal", title: T("q.goal.title"), subtitle: T("q.goal.sub"),
-                kind: .choice(DinerGoal.allCases.map {
-                    OnboardingOption($0.rawValue, title: $0.title, subtitle: $0.subtitle, systemImage: $0.symbol)
-                })
-            ),
             OnboardingQuestion(
                 id: "restrictions", title: T("q.restrictions.title"), subtitle: T("q.restrictions.sub"),
                 kind: .multiChoice(Restriction.allCases.map {

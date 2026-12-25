@@ -154,7 +154,11 @@ struct AllDishesView: View {
                     ForEach(groups) { entry in
                         VStack(alignment: .leading, spacing: 8) {
                             Text(entry.group.title).font(.title3.weight(.semibold)).accessibilityAddTraits(.isHeader)
-                            lines(entry.names, leise: entry.group == .clash || entry.group == .poor)
+                            if entry.group == .top {
+                                vorschlaege(entry.names)
+                            } else {
+                                lines(entry.names, leise: entry.group == .clash || entry.group == .poor)
+                            }
                         }
                     }
                 }
@@ -197,6 +201,27 @@ struct AllDishesView: View {
         .navigationTitle(T("result.all.title", analysis.dishesRead.count))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
+    }
+
+    /// Die Vorschläge: Name von der Karte mit Preis, darunter der Name in der eigenen Sprache.
+    private func vorschlaege(_ names: [String]) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            ForEach(names, id: \.self) { name in
+                if let dish = vorschlag(name) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Speisezeile(name: dish.printedName, wert: MenuInsights.priceText(dish.price, currency: analysis.currency), gewicht: .semibold)
+                        if dish.showsOriginal { Text(dish.dish).foregroundStyle(Farbe.neben) }
+                    }
+                    .accessibilityElement(children: .combine)
+                } else {
+                    Text(name)
+                }
+            }
+        }
+    }
+
+    private func vorschlag(_ name: String) -> TopDish? {
+        analysis.top.first { $0.dish.caseInsensitiveCompare(name) == .orderedSame || $0.originalName.caseInsensitiveCompare(name) == .orderedSame }
     }
 
     private func lines(_ names: [String], leise: Bool = false) -> some View {
