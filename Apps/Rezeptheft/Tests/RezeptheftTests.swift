@@ -889,7 +889,7 @@ final class AuslageTests: XCTestCase {
     }
 
     func testDemoFormsAgreeInEveryLanguage() throws {
-        for key in ["risotto", "shakshuka", "veg", "apple"] {
+        for key in ["risotto", "shakshuka", "veg", "apple", "bolognese"] {
             let german = try demo(key, "de").map(\.form)
             for language in AppLanguage.codes {
                 XCTAssertEqual(try demo(key, language).map(\.form), german, key + " " + language)
@@ -973,6 +973,25 @@ final class AuslageTests: XCTestCase {
                 }
             }
         }
+    }
+
+    /// Eine Zeile Fortschritt: nie breiter als der Platz, und die Formen bleiben größer als die Punkte.
+    func testProgressFitsOneLine() {
+        for count in 1..<36 {
+            for done in 0...count {
+                let step = FortschrittZeile.measure(count: count, done: done, width: 353, size: 24)
+                XCTAssertLessThanOrEqual(CGFloat(done) * step.form + CGFloat(count - done) * step.dot, 353.5, "\(done) von \(count)")
+                XCTAssertLessThanOrEqual(step.side, 24)
+                if done > 0 { XCTAssertGreaterThan(step.side, 8, "\(done) von \(count)") }
+            }
+        }
+        XCTAssertEqual(FortschrittZeile.measure(count: 0, done: 0, width: 353, size: 24).side, 0)
+    }
+
+    /// Das Beispielrezept mit Foto bringt sein Bild mit.
+    func testDemoPhotoIsBundled() throws {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "demo-bolognese", withExtension: "jpg"))
+        XCTAssertNotNil(UIImage(data: try Data(contentsOf: url)))
     }
 
     /// Jede Zeichnung lässt sich lesen und bleibt in ihrem Feld.

@@ -469,8 +469,8 @@
 "plan.day.none" = "Niets gepland";
 "plan.day.add" = "Gerecht plannen";
 "detail.amountFor" = "Hoeveelheid voor";
-"cook.included" = "%1$d van %2$d ingrediënten zitten erin";
-"cook.included.one" = "1 van %d ingrediënten zit erin";
+"cook.included" = "%1$d van %2$d ingrediënten gebruikt";
+"cook.included.one" = "1 van %d ingrediënten gebruikt";
 "cook.timer.of" = "van %@";
 "cook.timer.plusOne" = "+1 min";
 "unit.l.long" = "liter";
@@ -494,3 +494,8 @@
 "flow.plan" = "Week plannen";
 "flow.shop" = "Boodschappenlijst klaar";
 "ready.week" = "Je week, nog vrij";
+"demo.bolognese.title" = "Tagliatelle bolognese";
+"demo.bolognese.ing" = "400 g tagliatelle|400 g rundergehakt|1 ui|2 teentjes knoflook|400 g tomatenblokjes uit blik|2 el olijfolie|40 g Parmezaanse kaas, geraspt|zout|verse basilicum";
+"demo.bolognese.steps" = "Snipper de ui en de knoflook fijn en fruit ze glazig in de olijfolie.|Voeg het gehakt toe en bak het goed bruin.|Voeg de tomaten en het zout toe en laat 30 minuten zachtjes pruttelen.|Kook de tagliatelle beetgaar.|Meng met de saus en strooi er Parmezaanse kaas en basilicum over.";
+"settings.people.less" = "Eén persoon minder";
+"settings.people.more" = "Eén persoon meer";

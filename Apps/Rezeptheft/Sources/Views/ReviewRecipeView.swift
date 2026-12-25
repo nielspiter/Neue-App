@@ -329,41 +329,20 @@ struct ReviewRecipeView: View {
     /// Portionen und Minuten mit − und +.
     private var pills: some View {
         Adaptive(spacing: 8) {
-            stepper(value: TN("common.servings", draft.servings), canLess: draft.servings > 1,
-                    less: T("detail.servings.less"), more: T("detail.servings.more"),
-                    onLess: { changeServings(-1) },
-                    onMore: { changeServings(1) })
-            stepper(value: draft.minutes.map { T("common.minutes", $0) } ?? T("review.minutes.ask"), canLess: draft.minutes != nil,
-                    less: T("review.minutes.less"), more: T("review.minutes.more"),
-                    onLess: { if let m = draft.minutes { draft.minutes = m > 5 ? m - 5 : nil; Haptics.tick() } },
-                    onMore: { draft.minutes = min(600, (draft.minutes ?? 0) + 5); Haptics.tick() })
+            MengenWahl(TN("common.servings", draft.servings), less: T("detail.servings.less"), more: T("detail.servings.more"),
+                       canLess: draft.servings > 1, canMore: draft.servings < 50, stretch: true,
+                       onLess: { changeServings(-1) }, onMore: { changeServings(1) })
+            MengenWahl(draft.minutes.map { T("common.minutes", $0) } ?? T("review.minutes.ask"),
+                       less: T("review.minutes.less"), more: T("review.minutes.more"),
+                       canLess: draft.minutes != nil, canMore: (draft.minutes ?? 0) < 600, stretch: true,
+                       onLess: { if let m = draft.minutes { draft.minutes = m > 5 ? m - 5 : nil } },
+                       onMore: { draft.minutes = min(600, (draft.minutes ?? 0) + 5) })
         }
     }
 
     private func changeServings(_ step: Int) {
         draft.servings = min(50, max(1, draft.servings + step))
         draft.servingsKnown = true
-        Haptics.tick()
-    }
-
-    private func stepper(value: String, canLess: Bool, less: String, more: String,
-                         onLess: @escaping () -> Void, onMore: @escaping () -> Void) -> some View {
-        HStack(spacing: 0) {
-            RoundIconButton(symbol: "minus", label: less, size: 44, action: onLess)
-                .disabled(!canLess)
-                .opacity(canLess ? 1 : 0.3)
-            Text(value)
-                .font(Typo.note().monospacedDigit())
-                .foregroundStyle(Palette.ink)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-                .frame(maxWidth: .infinity)
-                .padding(.horizontal, 4)
-            RoundIconButton(symbol: "plus", label: more, size: 44, action: onMore)
-        }
-        .frame(maxWidth: .infinity)
-        .overlay(RoundedRectangle(cornerRadius: Look.smallRadius, style: .continuous).strokeBorder(Palette.line2, lineWidth: Look.line))
-        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 
     /// Zutaten mit Form, Menge und Name; die unsichere Zeile klappt an ihrer Stelle als Rückfrage auf.

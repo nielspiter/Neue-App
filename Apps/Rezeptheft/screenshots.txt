@@ -1,7 +1,7 @@
 # Name und Startargumente je Bildschirmfoto, Namen wie in den Entwurfsbildern ("dark"/"light" schaltet das Aussehen um).
 # -seedDemo YES = Beispielrezepte und Plan rund um heute (ersetzt vorhandene), -seedEmpty YES = leere App,
 # -shotDay = fester Tag. -startTab home|cookbooks|plan|shopping|add,
-# -shotOpen recipe|steps|plain|cook|timer|finished|review|link|profile|toList|planSheet|store|emptyBook|meals = einzelne Seite.
+# -shotOpen recipe|steps|plain|cook|timer|finished|review|link|profile|toList|planSheet|store|emptyBook|meals|photo = einzelne Seite.
 light
 
 # Leer
@@ -16,6 +16,7 @@ light
 01-start -shotStage 2 -seedDemo YES -shotDay 2027-01-15
 02-plan -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -startTab plan
 03-rezept -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -shotOpen recipe
+03-rezept-foto -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -shotOpen photo
 03-rezept-schritte -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -shotOpen steps
 04-kochen -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -shotOpen timer
 05-einkauf -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -startTab shopping

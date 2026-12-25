@@ -392,7 +392,9 @@ struct PlanEntrySheet: View {
                         ForEach(Meal.allCases) { Text($0.title).tag($0) }
                     }
                     if entry.recipeID != nil {
-                        Stepper(value: $servings, in: 1...50) { Text(TN("common.servings", servings)) }
+                        MengenWahl(TN("common.servings", servings), less: T("detail.servings.less"), more: T("detail.servings.more"),
+                                   canLess: servings > 1, canMore: servings < 50, stretch: true,
+                                   onLess: { servings -= 1 }, onMore: { servings += 1 })
                     }
                 }
                 .listRowBackground(Palette.tile)

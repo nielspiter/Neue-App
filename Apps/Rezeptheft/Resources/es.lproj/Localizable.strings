@@ -469,8 +469,8 @@
 "plan.day.none" = "Nada planificado";
 "plan.day.add" = "Planificar un plato";
 "detail.amountFor" = "Cantidades para";
-"cook.included" = "%1$d de %2$d ingredientes ya incluidos";
-"cook.included.one" = "1 de %d ingredientes ya incluido";
+"cook.included" = "%1$d de %2$d ingredientes ya usados";
+"cook.included.one" = "1 de %d ingredientes ya usado";
 "cook.timer.of" = "de %@";
 "cook.timer.plusOne" = "+1 min";
 "unit.l.long" = "litro";
@@ -494,3 +494,8 @@
 "flow.plan" = "Planificar la semana";
 "flow.shop" = "Lista de la compra lista";
 "ready.week" = "Tu semana, todavía libre";
+"demo.bolognese.title" = "Tagliatelle a la boloñesa";
+"demo.bolognese.ing" = "400 g de tagliatelle|400 g de carne picada|1 cebolla|2 dientes de ajo|400 g de tomate en lata|2 cda de aceite de oliva|40 g de parmesano, rallado|sal|albahaca fresca";
+"demo.bolognese.steps" = "Pica fina la cebolla y el ajo y póchalos en el aceite de oliva.|Añade la carne picada y dórala bien.|Añade el tomate y la sal y cuece a fuego suave 30 minutos.|Cuece los tagliatelle al dente.|Mezcla con la salsa y reparte por encima el parmesano y la albahaca.";
+"settings.people.less" = "Una persona menos";
+"settings.people.more" = "Una persona más";

@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Zutatenformen von CookTab. Einzige Quelle: Hier stehen die Zeichnungen (Feld 100 x 100), daraus entstehen
 Sources/Logic/ZutatFormen.swift und auf Wunsch eine Vorschau als HTML (python3 tools/formen.py --vorschau datei.html).
-Alles sind flache Flaechen aus Geraden und Kurven, ohne Verlauf und ohne Kontur."""
+Alles sind flache Flaechen aus Geraden und Kurven, ohne Verlauf und ohne Kontur.
+Eine Regel fuer alle: gerade von vorn gesehen, wo es geht aufgeschnitten. Licht von links oben, die dunklere Flaeche
+liegt rechts und unten. Keine Schraegansicht (keine Quader) und keine Aufsicht (kein Topf von oben)."""
 import math, pathlib, re, sys
 
 K = 0.5522847
@@ -287,33 +289,39 @@ def spinach():
 # ---------------------------------------------------------------- Kuehlregal
 
 def feta():
-    return [P("E6ECF3", "M8 34L34 16L84 20L79 26L86 30L74 40L66 36L56 44L8 40Z"),
-            P("C3CEDC", "M8 38L58 42L55 50L62 56L56 64L61 72L54 78L57 84L12 80C9 80 8 78 8 76Z"),
-            P("A5B3C6", "M58 42L68 36L74 40L86 30L82 40L88 48L80 54L84 62L74 66L70 76L57 84L54 78L61 72L56 64L62 56L55 50Z"),
-            *[E("A5B3C6", x, y, rx, ry) for x, y, rx, ry in [(22, 52, 4.2, 3), (40, 60, 3.4, 2.6), (28, 70, 3, 2.2)]], *[E("C3CEDC", x, y, rx, ry) for x, y, rx, ry in [(42, 25, 4, 1.8), (60, 30, 3, 1.5)]],
-            P("C3CEDC", "M78 80L88 76L94 84L88 90L79 88Z"), P("E6ECF3", "M70 88L76 86L79 92L72 95Z"), P("A5B3C6", "M92 66L97 69L95 74L90 72Z"),
-            # Zwei Oreganoblaetter: so ist der Block auch klein als Feta zu erkennen.
-            P("2F8B46", "M30 27C34 14 50 10 60 18C56 31 42 36 30 27Z"), P("5FA646", "M56 30C60 22 70 21 76 27C72 35 62 37 56 30Z"), S("7CC07A", 2.4, "M35 26C42 24 49 21 54 19")]
+    """Weisser Laib mit Loechern und Bruchkante, vorn ein abgebroecktes Stueck. Oregano darauf unterscheidet ihn klein von Tofu."""
+    block = "M12 34L22 31L36 33L52 30L68 33L84 31L90 36L88 48L91 60L88 72L90 80L84 84H14Q8 84 8 78V40Q8 35 12 34Z"
+    return [P("A9CBEE", block), P("F4F9FF", "M12 34L22 31L36 33L52 30L68 33L76 32L74 44L78 56L74 66L76 76H14Q8 76 8 70V40Q8 35 12 34Z"),
+            *[E("A9CBEE", x, y, rx, ry) for x, y, rx, ry in [(24, 47, 4.6, 3.6), (44, 42, 3, 2.4), (57, 56, 5, 3.8), (33, 63, 3.6, 2.8), (64, 41, 2.4, 2), (17, 63, 2.4, 2)]],
+            P("A9CBEE", "M66 80L74 73L86 74L95 82L92 92L70 93Z"), P("F4F9FF", "M66 80L74 73L83 74L88 80L84 88L70 89Z"), E("A9CBEE", 76, 81, 2.6, 2),
+            P("2F8B46", "M28 32C24 18 36 8 50 10C52 24 42 34 28 32Z"), P("5FA646", "M48 31C50 18 62 13 73 18C71 29 60 35 48 31Z"), S("BFE59A", 2.4, "M33 28C38 24 42 19 46 14"), S("DDF2B8", 2.4, "M53 28C58 25 63 22 68 20")]
 
-def tofu(top="E9EDF1", front="CBD3DC", side="AEBAC7"):
-    return [P(top, "M6 38L38 18H94L66 38Z"), P(front, "M6 38H66V82H12C8 82 6 80 6 76Z"), P(side, "M66 38L94 18V60L66 82Z")]
+def tofu():
+    """Glatter Block, vorn eine Scheibe; Fruehlingszwiebel darauf."""
+    return [R("C5CEDA", 8, 26, 74, 58, 7), R("F1F4F8", 8, 26, 64, 52, 7), R("AEBAC7", 40, 46, 54, 46, 7), R("DDE4EC", 40, 46, 46, 40, 7),
+            *[q for x, y in [(24, 22), (40, 19), (56, 22)] for q in (E("3F9A4A", x, y, 7.5, 6), E("D7EDA6", x, y, 3.4, 2.6))]]
 
 def mozzarella():
     return [E(COOL2, 50, 54, 45, 40), E("E6ECF3", 48, 48, 42, 34), S(COOL2, 3, "M62 72C72 68 80 60 82 50")]
 
 def cheese():
-    return [P("FFD25C", "M5 44L62 14C80 18 92 30 95 44Z"), P("F6B92F", "M5 44H95V80C95 84 93 86 89 86H11C7 86 5 84 5 80Z"),
-            *[E("D98F12", x, y, rx, ry) for x, y, rx, ry in [(28, 60, 8, 7), (56, 72, 6, 5.4), (76, 56, 7, 6.4)]], E("F0AC1F", 62, 31, 7, 3.6)]
+    """Keil von der Seite, Rinde rechts."""
+    return [P("F29A1C", "M4 74L82 16Q92 12 96 22V78Q96 86 88 86H10Q2 86 4 74Z"), P("FFC93A", "M4 74L82 16Q85 15 86 18V78H4Z"),
+            *[E("E08A10", x, y, r) for x, y, r in [(68, 44, 8.5), (44, 64, 7), (71, 67, 5.5), (27, 70, 4)]]]
 
 def parmesan():
-    return [P("FFE08A", "M6 50L58 12C78 18 92 34 95 52L70 50L62 56L50 49L36 55L24 49Z"),
-            P("F6C650", "M6 50L24 49L36 55L50 49L62 56L70 50L95 52V82C95 86 92 88 88 88H12C8 88 6 86 6 82Z"),
-            P("B9771B", "M58 12C78 18 92 34 95 52V82C95 86 92 88 88 88V54C85 36 74 22 54 15Z"),
-            *[E("E0A52E", x, y, 3.2, 2.2, rot=a) for x, y, a in [(22, 68, 20), (40, 76, -10), (58, 68, 15), (72, 78, 0), (48, 36, -20)]]]
+    """Hoher gebrochener Keil mit brauner Rinde und hellen Kristallen; daneben Spaene."""
+    return [P("A9651A", "M30 12Q34 6 40 8L92 26Q97 28 97 34V84Q97 90 90 90H80V30Z"), P("F2B632", "M12 84L20 70L17 58L26 46L24 34L31 24L30 12L84 30V90H16Q10 90 12 84Z"),
+            P("FFDB70", "M12 84L20 70L17 58L26 46L24 34L31 24L30 12L74 27L70 42L75 56L69 70L72 82H12Z"),
+            *[E("FFF3C4", x, y, 3, 2.2, rot=a) for x, y, a in [(40, 34, 20), (56, 44, -10), (36, 58, 15), (54, 66, 0), (30, 74, 10)]],
+            S("E0A024", 3, "M44 48L52 53"), S("E0A024", 3, "M42 74L49 70"), S("FFDB70", 5, "M4 95C8 88 14 90 16 95"), S("F2B632", 5, "M88 96C90 91 95 91 97 95")]
 
 def butter():
-    return [P("FFEB9C", "M4 40L24 24H72L54 40Z"), P("FFDC5E", "M4 40H54V76H10C6 76 4 74 4 70Z"), P("EBBB2C", "M54 40L72 24V58L54 76Z"),
-            P("FFEB9C", "M66 40L82 26H96L82 40Z"), P("FFDC5E", "M66 40H82V76H66Z"), P("EBBB2C", "M82 40L96 26V60L82 76Z")]
+    """Stueck Butter, halb aus dem Papier, davor eine abgeschnittene Scheibe."""
+    return [R("E9B21E", 10, 32, 64, 48, 5), R("FFE062", 10, 32, 60, 42, 5), R("FFF0A8", 10, 32, 60, 9, 4),
+            P("8FB8DE", "M52 28L58 32L64 28L70 32L76 28L82 32L88 28L92 31V78Q92 84 86 84H52L56 76L51 68L56 60L51 52L56 44L51 36Z"),
+            P("C9DDF1", "M52 28L58 32L64 28L70 32L76 28L82 32V78H54L56 76L51 68L56 60L51 52L56 44L51 36Z"),
+            R("E9B21E", 4, 50, 28, 40, 4, rot=-8), R("FFE97F", 4, 50, 24, 36, 4, rot=-8)]
 
 def egg():
     return [P("CBD5E2", "M50 3C70 3 87 34 87 60C87 83 71 97 50 97C29 97 13 83 13 60C13 34 30 3 50 3Z"),
@@ -362,10 +370,14 @@ def chickpeas():
         o.append((("C28E3C"), moved(norm("M0 -20V-4"), rot=a, at=(x, y)), 3))
     return o
 
-def pot(c="F39A2B", spots="FFC061"):
-    return [R(COOL3, 1, 38, 98, 24, 11), E(COOL2, 50, 50, 41), E("8E9AAC", 50, 50, 34.5), E(c, 50, 51, 32.5),
-            *[E(spots, x, y, q) for x, y, q in [(40, 38, 6), (60, 46, 4), (43, 62, 4.5), (62, 65, 6)]],
-            P("5FA646", "M52 30C58 26 65 28 67 33C61 36 55 35 52 30Z"), P("5FA646", "M30 54C31 48 36 46 40 48C39 54 35 57 30 54Z")]
+def pot(c="F7981D", spots="FFC766"):
+    """Topf von vorn, die Wand aufgeschnitten: Man sieht die Bruehe mit Moehre und Kraeutern."""
+    return [S(COOL3, 7, "M12 46H4V58H12"), S(COOL3, 7, "M88 46H96V58H88"),
+            P(COOL2, "M10 34H90V80Q90 95 75 95H25Q10 95 10 80Z"), P(COOL, "M10 34H80V80Q80 91 69 91H25Q10 91 10 80Z"), R(COOL3, 6, 28, 88, 9, 4.5),
+            P(c, "M18 50C27 45 35 55 45 50C55 45 63 55 73 50C77 48 80 48 82 49V77Q82 87 72 87H28Q18 87 18 77Z"), P("E67C0C", "M74 50C77 48 80 48 82 49V77Q82 87 72 87H58C70 80 75 66 74 50Z"),
+            E("FF6A1F", 38, 68, 9), E("FFA94D", 38, 68, 4.4), *[E(spots, x, y, q) for x, y, q in [(58, 62, 4), (27, 58, 3), (56, 78, 3), (68, 72, 2.6)]],
+            P("2F8B46", "M50 50C46 40 52 34 60 34C62 43 58 49 50 50Z"), P("5FA646", "M38 49C30 46 27 40 29 34C37 35 41 41 38 49Z"),
+            S("C6D1DC", 4, "M42 20C38 15 46 11 42 5"), S("C6D1DC", 4, "M58 20C54 15 62 11 58 5")]
 
 def wine(f, g):
     return [R(COOL2, 46, 56, 8, 34, 3), R(COOL2, 28, 88, 44, 7, 3.5), P(COOL, "M25 5H75C79 40 70 63 50 63C30 63 21 40 25 5Z"),
@@ -376,9 +388,10 @@ def bottle(f, g, cap="6B7A2A", glass=COOL):
             P(f, "M32 54H68V85Q68 91 62 91H38Q32 91 32 85Z"), P(g, "M55 54H68V85Q68 91 62 91H55Z")]
 
 def cubes(a, b, c):
+    """Drei Wuerfel gerade von vorn, zwei unten, einer darauf."""
     def one(x, y, s):
-        return [P(a, f"M{x} {y+s*.28}L{x+s*.5} {y}L{x+s} {y+s*.28}L{x+s*.5} {y+s*.56}Z"), P(b, f"M{x} {y+s*.28}L{x+s*.5} {y+s*.56}V{y+s*1.1}L{x} {y+s*.82}Z"), P(c, f"M{x+s} {y+s*.28}L{x+s*.5} {y+s*.56}V{y+s*1.1}L{x+s} {y+s*.82}Z")]
-    return one(27, 2, 46) + one(3, 45, 46) + one(51, 45, 46)
+        return [R(c, x, y, s, s, 6), R(b, x, y, s - 7, s - 7, 6), R(a, x + 5, y + 5, s - 22, 6, 3)]
+    return one(28, 7, 42) + one(4, 51, 42) + one(51, 51, 42)
 
 def heap(a, b, dots=None):
     o = [P(a, "M3 84C20 82 30 28 50 22C62 26 66 40 74 56C80 68 88 82 97 84C98 90 92 92 88 92H12C8 92 2 90 3 84Z"),
@@ -477,7 +490,9 @@ def honey(f="F6A623", g="D98512", lid="8E9AAC"):
             P(f, "M21 42C32 36 42 48 52 42C62 36 70 46 79 42V80C79 85 76 88 71 88H29C24 88 21 85 21 80Z"), P(g, "M66 43C71 44 75 44 79 42V80C79 85 76 88 71 88H60C68 78 68 58 66 43Z")]
 
 def tin():
-    return [P("8E9AAC", "M14 16H86V84C86 91 70 96 50 96C30 96 14 91 14 84Z"), P("6E9FCD", "M14 32C26 40 74 40 86 32V72C74 80 26 80 14 72Z"), E("CDD6E2", 50, 16, 36, 11), E("B4C0D0", 50, 16, 28, 7.4), P("FFFFFF", "M36 52C42 54 58 54 64 52V62C58 64 42 64 36 62Z")]
+    """Dose gerade von vorn. Steht auch fuer unbekannten Vorrat, deshalb nur ein schlichtes Etikett."""
+    return [R("8E9AAC", 14, 6, 72, 90, 7), R("CDD6E2", 14, 6, 62, 90, 7), R("B4C0D0", 11, 6, 78, 9, 4), R("B4C0D0", 11, 88, 78, 9, 4),
+            R("3E7FC1", 14, 24, 72, 54, 0), R("5B9BDB", 14, 24, 62, 54, 0), R("FFFFFF", 25, 38, 40, 8, 4), R("BFD9F2", 25, 54, 26, 6, 3)]
 
 # ---------------------------------------------------------------- Fleisch und Fisch
 
@@ -533,13 +548,13 @@ FORMS = {
     "feta": feta(), "tofu": tofu(), "mozzarella": mozzarella(), "kaese": cheese(), "parmesan": parmesan(), "butter": butter(), "ei": egg(), "milch": milk(),
     # Vorrat
     "reis": rice(), "reisGross": rice(True), "linsen": lentils(), "bohnen": beans(), "kichererbsen": chickpeas(), "bruehe": pot(), "weissweinGlas": wine("CFDD62", "AEBF38"), "rotweinGlas": wine("A02246", "7E1738"),
-    "oel": bottle("E0C62E", "C3A81E"), "sojasosse": bottle("4A2B20", "33190F", "C2352A"), "essig": bottle("D98A5C", "BD6E42", "8E9AAC"), "zucker": cubes("EEF2F7", "CDD6E2", "B4C0D0"), "mehl": flour(),
+    "oel": bottle("E0C62E", "C3A81E"), "sojasosse": bottle("4A2B20", "33190F", "C2352A"), "essig": bottle("D98A5C", "BD6E42", "8E9AAC"), "zucker": cubes("FFFFFF", "DCE6F2", "A9BFDA"), "mehl": flour(),
     "paprikapulver": heap("E8593C", "CB3A1E", "FF9A7E"), "kurkuma": heap("F2AE27", "D88E10", "FFD577"), "gewuerz": heap("C98A4B", "A86C32", "E9B67E"), "zimt": cinnamon(), "backpulver": sachet(), "kreuzkuemmel": seeds("C98232", "8E5718"), "salz": salt(), "pfeffer": pepperc(),
     "spaghetti": noodles(), "nudeln": farfalle(), "brot": bread(), "nuss": nut(), "mandel": almonds(), "schokolade": chocolate(), "honig": honey(), "senf": honey("E3B91F", "C49A0C", "C2352A"), "dose": tin(), "wasser": milk("CFE6F4", "B9C5D5", "A9D0E8"),
     # Fleisch und Fisch
     "fleisch": steak(), "hackfleisch": mince(), "haehnchen": chicken(), "speck": bacon(), "schinken": ham(), "fisch": fish(), "lachs": salmon(), "garnele": shrimp(),
     # Rueckfall ohne Treffer: neutrale Wuerfel
-    "wuerfelGruen": cubes("C4E39A", "93C45A", "74A83F"), "wuerfelGrau": cubes("DCE3EB", "BCC8D6", "9DAABB"),
+    "wuerfelGruen": cubes("DDF2B8", "8CCB4F", "5FA02E"), "wuerfelGrau": cubes("E6ECF3", "BCC8D6", "94A3B6"),
 }
 
 def fitted(parts):

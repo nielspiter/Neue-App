@@ -37,128 +37,38 @@ struct ProfileView: View {
     }
 
     var body: some View {
-        List {
-            Section {
-                NavigationLink {
-                    MealsEditor()
-                } label: {
-                    row(T("settings.meals"), value: T("settings.meals.value", mealCount))
-                }
-                householdRow
-                NavigationLink {
-                    StaplesEditor()
-                } label: {
-                    staplesRow
-                }
-                if core.purchases.hasAccess {
-                    NavigationLink {
-                        AisleOrderView()
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                FittedTitle(T("home.settings"))
+                    .accessibilityAddTraits(.isHeader)
+                if !recipes.isEmpty { signs.padding(.top, 14) }
+                Text(statsLine)
+                    .font(Typo.note())
+                    .foregroundStyle(Palette.sub)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 10)
+                kitchen
+                general
+                subscription
+                legal
+                line {
+                    Button(role: .destructive) {
+                        confirmDelete = true
                     } label: {
-                        row(T("settings.aisles"), value: aisleValue)
-                    }
-                } else {
-                    tapRow(T("settings.aisles"), value: T("settings.withPlus"), symbol: "lock") {
-                        nav.presentPaywall(core)
-                    }
-                }
-            } header: {
-                VStack(alignment: .leading, spacing: 0) {
-                    FittedTitle(T("home.settings"))
-                        .accessibilityAddTraits(.isHeader)
-                    if !recipes.isEmpty { signs.padding(.top, 14) }
-                    Text(statsLine)
-                        .font(Typo.note())
-                        .foregroundStyle(Palette.sub)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, 10)
-                    head(T("profile.kitchen"))
-                        .padding(.top, 24)
-                }
-                .textCase(nil)
-                .padding(.bottom, 4)
-            }
-            .listRowBackground(Palette.bg)
-
-            Section {
-                Picker(selection: $language) {
-                    Text(T("settings.language.system")).tag("")
-                    ForEach(AppLanguage.codes, id: \.self) { Text(AppLanguage.nativeName($0)).tag($0) }
-                } label: {
-                    Text(T("settings.language"))
-                }
-                Picker(selection: $units) {
-                    Text(T("units.metric")).tag(UnitSystem.metric.rawValue)
-                    Text(T("units.us")).tag(UnitSystem.us.rawValue)
-                } label: {
-                    Text(T("settings.units"))
-                }
-            } header: {
-                head(T("profile.general")).textCase(nil)
-            }
-            .listRowBackground(Palette.bg)
-
-            Section {
-                if core.purchases.hasAccess {
-                    plusRow
-                } else {
-                    Button { nav.presentPaywall(core) } label: {
-                        HStack(spacing: 8) {
-                            plusRow.frame(maxWidth: .infinity, alignment: .leading)
-                            rowSymbol("chevron.right")
-                        }
-                        .contentShape(Rectangle())
+                        Text(T("profile.deleteAll"))
+                            .foregroundStyle(Palette.error)
+                            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                 }
-                Button {
-                    guard !restoring else { return }
-                    restoring = true
-                    Task { await restore() }
-                } label: {
-                    HStack {
-                        Text(T("profile.restore")).foregroundStyle(Palette.ink)
-                        if restoring {
-                            Spacer(minLength: 8)
-                            ProgressView()
-                        }
-                    }
-                }
-                .disabled(restoring)
-                if core.purchases.hasAccess {
-                    tapRow(T("profile.manage"), value: nil, symbol: "chevron.right") { showManage = true }
-                }
-            } header: {
-                head(T("profile.subscription")).textCase(nil)
-            } footer: {
-                Text(T("profile.subscription.footer"))
+                .padding(.top, 28)
             }
-            .listRowBackground(Palette.bg)
-
-            Section {
-                if let support = core.config.legal.support {
-                    tapRow(T("profile.support"), value: nil, symbol: "arrow.up.right") { openURL(support) }
-                }
-                tapRow(T("profile.privacy"), value: nil, symbol: "arrow.up.right") { openURL(core.config.legal.privacy) }
-                tapRow(T("profile.terms"), value: nil, symbol: "arrow.up.right") { openURL(core.config.legal.terms) }
-            } header: {
-                head(T("profile.legal")).textCase(nil)
-            } footer: {
-                Text(T("profile.local.strong") + " " + T("profile.local.rest") + " " + T("profile.local.detail"))
-            }
-            .listRowBackground(Palette.bg)
-
-            Section {
-                Button(role: .destructive) {
-                    confirmDelete = true
-                } label: {
-                    Text(T("profile.deleteAll"))
-                        .foregroundStyle(Palette.error)
-                }
-            }
-            .listRowBackground(Palette.bg)
+            .font(Typo.body())
+            .padding(.horizontal, 20)
+            .padding(.top, 4)
+            .padding(.bottom, 32)
         }
-        .listStyle(.grouped)
-        .scrollContentBackground(.hidden)
         .screenBg()
         .navigationBarTitleDisplayMode(.inline)
         .tint(Palette.ink)
@@ -177,6 +87,166 @@ struct ProfileView: View {
         }
     }
 
+    // MARK: Abschnitte
+
+    private var kitchen: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            head(T("profile.kitchen"))
+            line {
+                NavigationLink {
+                    MealsEditor()
+                } label: {
+                    opening { row(T("settings.meals"), value: T("settings.meals.value", mealCount)) }
+                }
+                .buttonStyle(.plain)
+            }
+            line { householdRow }
+            line {
+                NavigationLink {
+                    StaplesEditor()
+                } label: {
+                    opening { staplesRow }
+                }
+                .buttonStyle(.plain)
+            }
+            line {
+                if core.purchases.hasAccess {
+                    NavigationLink {
+                        AisleOrderView()
+                    } label: {
+                        opening { row(T("settings.aisles"), value: aisleValue) }
+                    }
+                    .buttonStyle(.plain)
+                } else {
+                    tapRow(T("settings.aisles"), value: T("settings.withPlus"), symbol: "lock") {
+                        nav.presentPaywall(core)
+                    }
+                }
+            }
+        }
+    }
+
+    private var general: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            head(T("profile.general"))
+            line {
+                choice(T("settings.language")) {
+                    Picker(T("settings.language"), selection: $language) {
+                        Text(T("settings.language.system")).tag("")
+                        ForEach(AppLanguage.codes, id: \.self) { Text(AppLanguage.nativeName($0)).tag($0) }
+                    }
+                }
+            }
+            line {
+                choice(T("settings.units")) {
+                    Picker(T("settings.units"), selection: $units) {
+                        Text(T("units.metric")).tag(UnitSystem.metric.rawValue)
+                        Text(T("units.us")).tag(UnitSystem.us.rawValue)
+                    }
+                }
+            }
+        }
+    }
+
+    private var subscription: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            head(T("profile.subscription"))
+            line {
+                if core.purchases.hasAccess {
+                    plusRow
+                } else {
+                    Button { nav.presentPaywall(core) } label: { opening { plusRow } }
+                        .buttonStyle(.plain)
+                }
+            }
+            line {
+                Button {
+                    guard !restoring else { return }
+                    restoring = true
+                    Task { await restore() }
+                } label: {
+                    HStack {
+                        Text(T("profile.restore"))
+                            .foregroundStyle(Palette.ink)
+                            .multilineTextAlignment(.leading)
+                        Spacer(minLength: 8)
+                        if restoring { ProgressView() }
+                    }
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .disabled(restoring)
+            }
+            if core.purchases.hasAccess {
+                line {
+                    tapRow(T("profile.manage"), value: nil, symbol: "chevron.right") { showManage = true }
+                }
+            }
+            Hairline()
+            small(T("profile.subscription.footer"))
+        }
+    }
+
+    private var legal: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            head(T("profile.legal"))
+            if let support = core.config.legal.support {
+                line { tapRow(T("profile.support"), value: nil, symbol: "arrow.up.right") { openURL(support) } }
+            }
+            line { tapRow(T("profile.privacy"), value: nil, symbol: "arrow.up.right") { openURL(core.config.legal.privacy) } }
+            line { tapRow(T("profile.terms"), value: nil, symbol: "arrow.up.right") { openURL(core.config.legal.terms) } }
+            Hairline()
+            small(T("profile.local.strong") + " " + T("profile.local.rest") + " " + T("profile.local.detail"))
+        }
+    }
+
+    // MARK: Zeilen
+
+    /// Eine Zeile: feine Linie, Inhalt über die ganze Breite.
+    private func line<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Hairline()
+            content()
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .padding(.vertical, 5)
+        }
+    }
+
+    /// Inhalt mit Pfeil nach rechts.
+    private func opening<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        HStack(spacing: 8) {
+            content().frame(maxWidth: .infinity, alignment: .leading)
+            rowSymbol("chevron.right")
+        }
+        .frame(minHeight: 44)
+        .contentShape(Rectangle())
+    }
+
+    /// Auswahl als Menü, der Wert rechts an der Kante.
+    private func choice<Auswahl: View>(_ title: String, @ViewBuilder menu: () -> Auswahl) -> some View {
+        Adaptive(spacing: 4) {
+            Text(title)
+                .foregroundStyle(Palette.ink)
+                .multilineTextAlignment(.leading)
+                .accessibilityHidden(true)
+            if !typeSize.isAccessibilitySize { Spacer(minLength: 12) }
+            menu()
+                .pickerStyle(.menu)
+                .labelsHidden()
+                .tint(Palette.sub)
+                .padding(.horizontal, -12)
+        }
+    }
+
+    private func small(_ text: String) -> some View {
+        Text(text)
+            .font(Typo.small())
+            .foregroundStyle(Palette.sub)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, 10)
+    }
+
     private func rowSymbol(_ symbol: String) -> some View {
         Image(systemName: symbol)
             .font(.system(.footnote, design: .default, weight: .semibold))
@@ -188,6 +258,8 @@ struct ProfileView: View {
         Text(title)
             .titleStyle()
             .accessibilityAddTraits(.isHeader)
+            .padding(.top, 28)
+            .padding(.bottom, 6)
     }
 
     /// Bis zu fünf eigene Rezepte (die neuesten) als Zeichen.
@@ -206,10 +278,12 @@ struct ProfileView: View {
     /// „Haushalt · 4 Personen“ mit − und +.
     private var householdRow: some View {
         Adaptive(spacing: 10) {
-            row(T("settings.household.title"), value: TN("settings.people", household))
-            Stepper(T("settings.household.title"), value: $household, in: 1...12)
-                .labelsHidden()
-                .accessibilityValue(TN("settings.people", household))
+            Text(T("settings.household.title"))
+                .foregroundStyle(Palette.ink)
+            if !typeSize.isAccessibilitySize { Spacer(minLength: 4) }
+            MengenWahl(TN("settings.people", household), less: T("settings.people.less"), more: T("settings.people.more"),
+                       canLess: household > 1, canMore: household < 12, stretch: typeSize.isAccessibilitySize,
+                       onLess: { household -= 1 }, onMore: { household += 1 })
         }
     }
 
@@ -286,6 +360,7 @@ struct ProfileView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 rowSymbol(symbol)
             }
+            .frame(minHeight: 44)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

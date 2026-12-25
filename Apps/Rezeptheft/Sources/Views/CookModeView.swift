@@ -70,7 +70,13 @@ struct CookModeView: View {
     private var cookPage: some View {
         VStack(spacing: 0) {
             topBar
-            slots
+            // Sehr große Schrift: erst die Anweisung mit Bild und Menge, der Stand der Zutaten folgt darunter beim Rollen.
+            if !typeSize.isAccessibilitySize {
+                slots(through: step)
+                    .padding(.horizontal, 20)
+                    .padding(.top, 8)
+                    .padding(.bottom, 4)
+            }
             if showIngredients { ingredientPanel }
             if let resumedAt, resumedAt == step { resumeNote(resumedAt) }
             TabView(selection: $step) {
@@ -120,15 +126,15 @@ struct CookModeView: View {
 
     /// Je Zutat ein Platz: Punkt, solange sie noch nicht vorkam, sonst ihre Form. Ab neun Zutaten zwei Reihen.
     @ViewBuilder
-    private var slots: some View {
+    private func slots(through step: Int) -> some View {
         let list = recipe.zutaten
         if !list.isEmpty {
             let perRow = list.count <= 8 ? list.count : (list.count + 1) / 2
             let size: CGFloat = list.count <= 8 ? 34 : 26
             VStack(alignment: .leading, spacing: 6) {
                 VStack(spacing: 4) {
-                    slotRow(Array(list.prefix(perRow)), perRow: perRow, size: size)
-                    if list.count > perRow { slotRow(Array(list.dropFirst(perRow)), perRow: perRow, size: size) }
+                    slotRow(Array(list.prefix(perRow)), through: step, perRow: perRow, size: size)
+                    if list.count > perRow { slotRow(Array(list.dropFirst(perRow)), through: step, perRow: perRow, size: size) }
                 }
                 .animation(.spring(duration: 0.35), value: step)
                 .accessibilityHidden(true)
@@ -136,15 +142,13 @@ struct CookModeView: View {
                     .font(Typo.small())
                     .foregroundStyle(Palette.sub)
                     .fixedSize(horizontal: false, vertical: true)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 20)
-            .padding(.top, 8)
-            .padding(.bottom, 4)
         }
     }
 
-    private func slotRow(_ list: [RezeptZutat], perRow: Int, size: CGFloat) -> some View {
+    private func slotRow(_ list: [RezeptZutat], through step: Int, perRow: Int, size: CGFloat) -> some View {
         HStack(spacing: 0) {
             ForEach(0..<perRow, id: \.self) { index in
                 if index > 0 { Spacer(minLength: 2) }
@@ -211,9 +215,9 @@ struct CookModeView: View {
         }
         return VStack(alignment: .leading, spacing: 4) {
             Hairline().padding(.trailing, 20)
-            if timers.items.count > 2 {
+            if timers.items.count > (typeSize.isAccessibilitySize ? 1 : 2) {
                 ScrollView { rows }
-                    .frame(height: 150)
+                    .frame(height: typeSize.isAccessibilitySize ? 190 : 150)
             } else {
                 rows
             }
@@ -238,12 +242,12 @@ struct CookModeView: View {
         let finished = item.isFinished(at: timers.now)
         let label = item.recipeID == recipe.id ? T("cook.timer.of", StepTimes.spoken(item.total)) : item.recipeTitle
         let single = timers.items.count == 1
-        return HStack(alignment: .center, spacing: 0) {
+        let large = typeSize.isAccessibilitySize
+        let clock = HStack(alignment: .center, spacing: 12) {
             ring(item.share(at: timers.now), size: single ? 56 : 40, line: single ? 5 : 4)
-                .padding(.trailing, 12)
             VStack(alignment: .leading, spacing: 0) {
                 Text(finished ? T("cook.timer.done") : StepTimes.clock(left))
-                    .font(.system(size: finished ? 22 : (single ? 40 : 30), weight: finished ? .semibold : .light).monospacedDigit())
+                    .font(.system(size: finished ? (large ? 30 : 22) : (single ? 40 : 30), weight: finished ? .semibold : .light).monospacedDigit())
                     .foregroundStyle(Palette.ink)
                 Text(label)
                     .font(Typo.small())
@@ -251,32 +255,42 @@ struct CookModeView: View {
             }
             .lineLimit(1)
             .minimumScaleFactor(0.6)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(finished ? T("cook.timer.done") + ", " + label : T("cook.timer.left", label, StepTimes.clock(left)))
-            Spacer(minLength: 4)
-            if !finished {
-                timerButton(label: item.end == nil ? T("cook.timer.resume") : T("cook.timer.pause")) {
-                    Image(systemName: item.end == nil ? "play.fill" : "pause.fill")
-                } action: {
-                    Haptics.tick()
-                    timers.toggle(item.id)
-                }
-            }
-            timerButton(label: T("cook.timer.plus")) {
-                Text(T("cook.timer.plusOne")).font(Typo.bodyBold()).fixedSize()
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(finished ? T("cook.timer.done") + ", " + label : T("cook.timer.left", label, StepTimes.clock(left)))
+        // Sehr große Schrift: Uhr oben, die Tasten darunter über die ganze Breite.
+        let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6)) : AnyLayout(HStackLayout(alignment: .center, spacing: 4))
+        return layout {
+            clock.frame(maxWidth: .infinity, alignment: .leading)
+            HStack(spacing: large ? 8 : 0) { timerButtons(item, finished: finished) }
+        }
+        .padding(.trailing, large ? 20 : 8)
+        .padding(.vertical, single ? 6 : 2)
+    }
+
+    /// Anhalten oder weiter, „+1 Min“, Beenden.
+    @ViewBuilder
+    private func timerButtons(_ item: CookTimers.Item, finished: Bool) -> some View {
+        if !finished {
+            timerButton(label: item.end == nil ? T("cook.timer.resume") : T("cook.timer.pause")) {
+                Image(systemName: item.end == nil ? "play.fill" : "pause.fill")
             } action: {
                 Haptics.tick()
-                timers.addMinute(item.id)
-            }
-            timerButton(label: T("cook.timer.stop")) {
-                Image(systemName: finished ? "checkmark" : "stop.fill")
-            } action: {
-                Haptics.tick()
-                withAnimation(.easeInOut(duration: 0.2)) { timers.stop(item.id) }
+                timers.toggle(item.id)
             }
         }
-        .padding(.trailing, 8)
-        .padding(.vertical, single ? 6 : 2)
+        timerButton(label: T("cook.timer.plus")) {
+            Text(T("cook.timer.plusOne")).font(Typo.bodyBold()).lineLimit(1).minimumScaleFactor(0.7)
+        } action: {
+            Haptics.tick()
+            timers.addMinute(item.id)
+        }
+        timerButton(label: T("cook.timer.stop")) {
+            Image(systemName: finished ? "checkmark" : "stop.fill")
+        } action: {
+            Haptics.tick()
+            withAnimation(.easeInOut(duration: 0.2)) { timers.stop(item.id) }
+        }
     }
 
     private func ring(_ share: Double, size: CGFloat, line: CGFloat) -> some View {
@@ -293,15 +307,18 @@ struct CookModeView: View {
     }
 
     private func timerButton<Icon: View>(label: String, @ViewBuilder icon: () -> Icon, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
+        let large = typeSize.isAccessibilitySize
+        return Button(action: action) {
             icon()
-                .font(.system(size: 20, weight: .semibold))
+                .font(.system(size: large ? 28 : 20, weight: .semibold))
                 .foregroundStyle(Palette.ink)
-                .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-                .frame(minWidth: 48, minHeight: 56)
+                .frame(minWidth: 48, maxWidth: large ? .infinity : nil, minHeight: 56)
+                .background(RoundedRectangle(cornerRadius: Look.smallRadius, style: .continuous).fill(large ? Palette.soft : Color.clear))
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .fixedSize(horizontal: !large, vertical: false)
+        .dynamicTypeSize(...(large ? DynamicTypeSize.accessibility1 : DynamicTypeSize.xxLarge))
         .accessibilityLabel(label)
     }
 
@@ -351,6 +368,7 @@ struct CookModeView: View {
                     }
                 }
             }
+            if typeSize.isAccessibilitySize { slots(through: index) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -360,14 +378,31 @@ struct CookModeView: View {
         let amount = IngredientFormat.bigAmount(line)
         let picture: CGFloat = count == 1 ? 92 : (count <= 3 ? 64 : 40)
         let number: CGFloat = count == 1 ? 50 : (count <= 3 ? 34 : 24)
-        return Adaptive(spacing: count > 3 ? 12 : 18) {
-            ZutatIcon(line.name.isEmpty ? line.raw : line.name, unit: line.unit, size: picture)
-            VStack(alignment: .leading, spacing: 0) {
-                if !amount.isEmpty { BigNumber(amount, size: number, limit: max(number, 56), weight: .regular) }
-                Text(IngredientFormat.name(line))
-                    .font(amount.isEmpty ? Typo.section() : .system(.title3, design: .default, weight: .regular))
-                    .foregroundStyle(amount.isEmpty ? Palette.ink : Palette.sub)
-                    .fixedSize(horizontal: false, vertical: true)
+        let large = typeSize.isAccessibilitySize
+        let form = ZutatIcon(line.name.isEmpty ? line.raw : line.name, unit: line.unit, size: large ? min(picture, 72) : picture)
+        let big = BigNumber(amount, size: number, limit: max(number, 56), weight: .regular)
+        let name = Text(IngredientFormat.name(line))
+            .font(amount.isEmpty ? Typo.section() : .system(.title3, design: .default, weight: .regular))
+            .foregroundStyle(amount.isEmpty ? Palette.ink : Palette.sub)
+            .fixedSize(horizontal: false, vertical: true)
+        return Group {
+            if large {
+                // Bild und Menge nebeneinander, damit beides ohne Rollen zu sehen ist; der Name darunter.
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(spacing: 14) {
+                        form
+                        if !amount.isEmpty { big }
+                    }
+                    name.dynamicTypeSize(...DynamicTypeSize.accessibility3)
+                }
+            } else {
+                HStack(spacing: count > 3 ? 12 : 18) {
+                    form
+                    VStack(alignment: .leading, spacing: 0) {
+                        if !amount.isEmpty { big }
+                        name
+                    }
+                }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

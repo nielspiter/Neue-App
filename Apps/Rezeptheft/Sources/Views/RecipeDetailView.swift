@@ -41,6 +41,7 @@ struct RecipeDetailView: View {
         _servings = State(initialValue: max(1, servings ?? recipe.servings))
     }
 
+    private var large: Bool { typeSize.isAccessibilitySize }
     private var factor: Double { Double(servings) / Double(max(1, recipe.servings)) }
     private var lines: [IngredientLine] {
         recipe.parsedIngredients.map { IngredientFormat.display($0, factor: factor, units: units) }
@@ -56,26 +57,36 @@ struct RecipeDetailView: View {
     }
 
     var body: some View {
-        ScrollView {
+        let photo = recipe.photo
+        return ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                header
-                // Ohne Foto nur eine ruhige Reihe: Die Zutaten stehen gleich darunter als Liste, groß liegen sie auf der Startseite.
-                RezeptBuehne(recipe: recipe, servings: servings, ratio: recipe.imageData == nil ? 0.26 : 0.66, minColumns: 8, even: true)
-                    .padding(.top, 14)
-                switcher
-                    .padding(.top, 18)
-                if showSteps {
-                    steps.padding(.top, 14)
-                } else {
-                    ingredients.padding(.top, 6)
-                    toListButton
+                if let photo {
+                    RezeptFotoKopf(image: photo, zutaten: recipe.zutaten, shape: large ? 2 : 1.35)
                 }
-                note
-                    .padding(.top, 28)
+                VStack(alignment: .leading, spacing: 0) {
+                    header
+                    // Sehr große Schrift: Die Knöpfe stehen oben und rollen mit, unten bleibt der ganze Platz für den Text.
+                    if large { actionButtons.padding(.top, 16) }
+                    // Ohne Foto nur eine ruhige Reihe: Die Zutaten stehen gleich darunter als Liste, groß liegen sie auf der Startseite.
+                    if photo == nil, !large {
+                        Auslage(recipe.zutaten, factor: factor, ratio: 0.26, minColumns: 8, even: true)
+                            .padding(.top, 14)
+                    }
+                    switcher
+                        .padding(.top, 18)
+                    if showSteps {
+                        steps.padding(.top, 14)
+                    } else {
+                        ingredients.padding(.top, 6)
+                        toListButton
+                    }
+                    note
+                        .padding(.top, 28)
+                }
+                .padding(.horizontal, 20)
+                .padding(.top, photo == nil ? 4 : 18)
+                .padding(.bottom, 32)
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 4)
-            .padding(.bottom, 32)
         }
         .scrollDismissesKeyboard(.interactively)
         .screenBg()
@@ -89,7 +100,9 @@ struct RecipeDetailView: View {
                 menu
             }
         }
-        .safeAreaInset(edge: .bottom) { actionBar }
+        .safeAreaInset(edge: .bottom) {
+            if !large { actionBar }
+        }
         .fotoWahl(for: recipe, isPresented: $pickPhoto)
         .sheet(isPresented: $showToList) {
             AddToShoppingSheet(recipe: recipe, servings: servings, preSkipped: ticked)
@@ -229,6 +242,8 @@ struct RecipeDetailView: View {
                 HStack(spacing: 4) {
                     Text(url.host?.replacingOccurrences(of: "www.", with: "") ?? T("detail.openLink"))
                         .lineLimit(1)
+                        // Die Adresse bleibt lesbar: lieber kleiner als in der Mitte gekürzt.
+                        .minimumScaleFactor(0.45)
                         .truncationMode(.middle)
                     Image(systemName: "arrow.up.right").font(.system(.caption2, design: .default, weight: .semibold))
                 }
@@ -248,21 +263,9 @@ struct RecipeDetailView: View {
 
     /// „Menge für  − 4 Portionen +“ (große Tasten für die Küche).
     private var servingsControl: some View {
-        HStack(spacing: 0) {
-            RoundIconButton(symbol: "minus", label: T("detail.servings.less")) {
-                if servings > 1 { servings -= 1; Haptics.tick() }
-            }
-            Text(TN("common.servings", servings))
-                .font(Typo.bodyBold().monospacedDigit())
-                .foregroundStyle(Palette.ink)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-            RoundIconButton(symbol: "plus", label: T("detail.servings.more")) {
-                if servings < 50 { servings += 1; Haptics.tick() }
-            }
-        }
-        .padding(.trailing, -10)
-        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        MengenWahl(TN("common.servings", servings), less: T("detail.servings.less"), more: T("detail.servings.more"),
+                   canLess: servings > 1, canMore: servings < 50, stretch: large,
+                   onLess: { servings -= 1 }, onMore: { servings += 1 })
     }
 
     private var ingredients: some View {
@@ -377,6 +380,14 @@ struct RecipeDetailView: View {
     /// Unten fest: „Planen“ (hellgraue Kapsel) so breit wie sein Text, höchstens die Hälfte; „Jetzt kochen“ (schwarze Kapsel) füllt den Rest.
     /// Ohne `layoutPriority`: Der schwarze Knopf nimmt jede Breite an und ließe „Planen“ keinen Platz.
     private var actionBar: some View {
+        actionButtons
+            .padding(.horizontal, 20)
+            .padding(.top, 6)
+            .padding(.bottom, 10)
+            .softFooter()
+    }
+
+    private var actionButtons: some View {
         HStack(spacing: 10) {
             Button {
                 showPlan = true
@@ -396,10 +407,6 @@ struct RecipeDetailView: View {
             }
             .buttonStyle(FilledButtonStyle())
         }
-        .padding(.horizontal, 20)
-        .padding(.top, 6)
-        .padding(.bottom, 10)
-        .softFooter()
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
@@ -528,10 +535,9 @@ struct PlanRecipeSheet: View {
                         ForEach(Prefs.meals) { Text($0.title).tag($0) }
                     }
                     .modifier(MealPickerStyle(large: typeSize.isAccessibilitySize))
-                    Stepper(value: $servings, in: 1...50) {
-                        Text(TN("common.servings", servings))
-                            .font(Typo.bodyBold())
-                    }
+                    MengenWahl(TN("common.servings", servings), less: T("detail.servings.less"), more: T("detail.servings.more"),
+                               canLess: servings > 1, canMore: servings < 50, stretch: true,
+                               onLess: { servings -= 1 }, onMore: { servings += 1 })
                     Button {
                         add()
                     } label: {

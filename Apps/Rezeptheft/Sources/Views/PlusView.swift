@@ -59,7 +59,9 @@ struct PlusView: View {
                 if scrollsAll {
                     // Preise zuerst, dann Knopf und Bedingungen: Alles steht in einer Reihe und rollt, nichts wird angeschnitten.
                     headline
-                    offers(plans, selected: selected).padding(.top, 18)
+                    offers(plans, selected: selected)
+                        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                        .padding(.top, 18)
                     buyButton(selected).padding(.top, 16)
                     fine(selected).padding(.top, 12)
                     benefits.padding(.top, 24)
@@ -74,7 +76,7 @@ struct PlusView: View {
             }
             .padding(.horizontal, 20)
             .padding(.top, 52)
-            .padding(.bottom, 20)
+            .padding(.bottom, 32)
         }
         .scrollBounceBehavior(.basedOnSize)
         .clearStatusBar()
@@ -102,7 +104,8 @@ struct PlusView: View {
     }
 
     private var headline: some View {
-        FittedTitle(T("plus.headline"))
+        // Sehr große Schrift: Der Titel wächst nur so weit, dass Preise und Knopf ganz im ersten Bild stehen.
+        FittedTitle(T("plus.headline"), limit: 44)
             .accessibilityAddTraits(.isHeader)
     }
 

@@ -494,3 +494,8 @@
 "flow.plan" = "Pianifica la settimana";
 "flow.shop" = "Lista della spesa pronta";
 "ready.week" = "La tua settimana, ancora libera";
+"demo.bolognese.title" = "Tagliatelle alla bolognese";
+"demo.bolognese.ing" = "400 g di tagliatelle|400 g di carne macinata|1 cipolla|2 spicchi d’aglio|400 g di pomodori pelati|2 cucchiai di olio d’oliva|40 g di parmigiano, grattugiato|sale|basilico fresco";
+"demo.bolognese.steps" = "Trita finemente la cipolla e l’aglio e falli appassire nell’olio d’oliva.|Aggiungi la carne macinata e rosolala bene.|Aggiungi i pomodori e il sale e lascia sobbollire per 30 minuti.|Cuoci le tagliatelle al dente.|Condisci con il sugo e completa con parmigiano e basilico.";
+"settings.people.less" = "Una persona in meno";
+"settings.people.more" = "Una persona in più";

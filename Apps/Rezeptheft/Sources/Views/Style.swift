@@ -426,6 +426,70 @@ struct RoundIcon: View {
     }
 }
 
+/// Menge wählen, überall gleich: Minus, Wert, Plus. Beide Knöpfe sind graue Kreise und wachsen mit der Schrift.
+struct MengenWahl: View {
+    let value: String
+    let less: String
+    let more: String
+    let canLess: Bool
+    let canMore: Bool
+    /// Knöpfe außen, Wert in der Mitte der verfügbaren Breite.
+    let stretch: Bool
+    let spoken: String?
+    let onLess: () -> Void
+    let onMore: () -> Void
+    @ScaledMetric private var scaled: CGFloat
+
+    init(_ value: String, less: String, more: String, canLess: Bool = true, canMore: Bool = true, stretch: Bool = false,
+         spoken: String? = nil, onLess: @escaping () -> Void, onMore: @escaping () -> Void) {
+        self.value = value
+        self.less = less
+        self.more = more
+        self.canLess = canLess
+        self.canMore = canMore
+        self.stretch = stretch
+        self.spoken = spoken
+        self.onLess = onLess
+        self.onMore = onMore
+        _scaled = ScaledMetric(wrappedValue: 38, relativeTo: .title3)
+    }
+
+    var body: some View {
+        HStack(spacing: 6) {
+            knob("minus", label: less, enabled: canLess, action: onLess)
+            Text(value)
+                .font(Typo.bodyBold().monospacedDigit())
+                .foregroundStyle(Palette.ink)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .frame(maxWidth: stretch ? .infinity : nil)
+                .accessibilityLabel(spoken ?? value)
+            knob("plus", label: more, enabled: canMore, action: onMore)
+        }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+    }
+
+    private func knob(_ symbol: String, label: String, enabled: Bool, action: @escaping () -> Void) -> some View {
+        let side = min(max(scaled, 38), 60)
+        return Button {
+            Haptics.tick()
+            action()
+        } label: {
+            Image(systemName: symbol)
+                .font(.system(size: side * 0.42, weight: .semibold))
+                .foregroundStyle(Palette.ink)
+                .frame(width: side, height: side)
+                .background(Circle().fill(Palette.soft))
+                .frame(minWidth: 44, minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(!enabled)
+        .opacity(enabled ? 1 : 0.35)
+        .accessibilityLabel(label)
+    }
+}
+
 /// Zeile einer Rezeptliste: Zeichen (oder Foto), Titel, Herkunft, Minuten.
 struct RecipeRow: View {
     let recipe: SavedRecipe

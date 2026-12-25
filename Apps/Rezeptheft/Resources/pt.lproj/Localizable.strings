@@ -494,3 +494,8 @@
 "flow.plan" = "Planear a semana";
 "flow.shop" = "Lista de compras pronta";
 "ready.week" = "A sua semana, ainda livre";
+"demo.bolognese.title" = "Tagliatelle à bolonhesa";
+"demo.bolognese.ing" = "400 g de tagliatelle|400 g de carne picada|1 cebola|2 dentes de alho|400 g de tomate em lata|2 c. sopa de azeite|40 g de parmesão, ralado|sal|manjericão fresco";
+"demo.bolognese.steps" = "Picar finamente a cebola e o alho e refogá-los no azeite.|Juntar a carne picada e alourar bem.|Juntar o tomate e o sal e deixar apurar 30 minutos em lume brando.|Cozer a tagliatelle al dente.|Envolver no molho e polvilhar com o parmesão e o manjericão.";
+"settings.people.less" = "Menos uma pessoa";
+"settings.people.more" = "Mais uma pessoa";

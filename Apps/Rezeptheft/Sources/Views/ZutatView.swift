@@ -360,7 +360,7 @@ struct StueckBild: View {
 
 // MARK: - Zeichen
 
-/// Kleines Bild eines Rezepts: eine große Hauptzutat, daneben zwei kleine. Ohne Zutaten drei Punkte (freier Platz).
+/// Kleines Bild eines Rezepts: eine große Hauptzutat, daneben zwei kleine. Ohne Zutaten ein leerer Kreis (freier Platz).
 /// Breite `width`, Höhe 70 % davon.
 struct Zeichen: View {
     let forms: [ZutatForm]
@@ -381,15 +381,17 @@ struct Zeichen: View {
         let drawings = forms.map { ZutatCache.drawing($0) }
         Canvas { context, size in
             let w = size.width
+            if drawings.isEmpty {
+                let side = min(w * 0.5, size.height) - 2
+                let ring = CGRect(x: (w - side) / 2, y: (size.height - side) / 2, width: side, height: side)
+                context.stroke(Path(ellipseIn: ring), with: .color(Palette.dot), lineWidth: 1.6)
+                return
+            }
             let slots = [CGRect(x: 0, y: 0, width: w * 0.7, height: w * 0.7),
                          CGRect(x: w * 0.735, y: w * 0.055, width: w * 0.265, height: w * 0.265),
                          CGRect(x: w * 0.735, y: w * 0.38, width: w * 0.265, height: w * 0.265)]
-            for (index, slot) in slots.enumerated() {
-                if index < drawings.count {
-                    ZutatMaler.draw(drawings[index], in: slot, context: context)
-                } else {
-                    ZutatMaler.dot(center: CGPoint(x: slot.midX, y: slot.midY), radius: max(2, w * 0.04), context: context)
-                }
+            for (index, slot) in slots.enumerated() where index < drawings.count {
+                ZutatMaler.draw(drawings[index], in: slot, context: context)
             }
         }
         .frame(width: width, height: width * Self.ratio)
@@ -427,6 +429,55 @@ struct FotoBild: View {
     }
 }
 
+/// Zutatenzeichen auf einem Foto: ruhige Fläche in der Ecke, damit das Gericht und seine Zutaten zusammen zu sehen sind.
+private struct FotoZeichen: View {
+    let zutaten: [RezeptZutat]
+    var width: CGFloat
+
+    var body: some View {
+        if !zutaten.isEmpty {
+            Zeichen(zutaten, width: width)
+                .padding(width * 0.14)
+                .background(RoundedRectangle(cornerRadius: width * 0.26, style: .continuous).fill(Palette.bg))
+        }
+    }
+}
+
+/// Kopf der Rezeptseite mit Foto: das Gericht von Rand zu Rand, die Zutaten klein dazu.
+struct RezeptFotoKopf: View {
+    let image: UIImage
+    let zutaten: [RezeptZutat]
+    /// Breite zu Höhe.
+    var shape: CGFloat = 1.35
+
+    var body: some View {
+        Color.clear
+            .frame(maxWidth: .infinity)
+            .aspectRatio(shape, contentMode: .fit)
+            .overlay { Image(uiImage: image).resizable().scaledToFill() }
+            .clipped()
+            .overlay(alignment: .bottomLeading) {
+                FotoZeichen(zutaten: zutaten, width: 58)
+                    .padding(.leading, 20)
+                    .padding(.bottom, 16)
+            }
+            .accessibilityHidden(true)
+    }
+}
+
+/// Kachel mit Foto (Kochbücher).
+struct FotoKachel: View {
+    let image: UIImage
+    let zutaten: [RezeptZutat]
+
+    var body: some View {
+        FotoBild(image: image)
+            .overlay(alignment: .bottomLeading) {
+                FotoZeichen(zutaten: zutaten, width: 34).padding(8)
+            }
+    }
+}
+
 /// Großes Bild eines Rezepts: eigenes Foto über die ganze Breite, sonst die Auslage.
 struct RezeptBuehne: View {
     let recipe: SavedRecipe
@@ -434,8 +485,6 @@ struct RezeptBuehne: View {
     var ratio: CGFloat = 0.66
     var minColumns = 5
     var entrance = false
-    /// Alle Zutaten gleich groß in einer Reihe (Rezeptseite).
-    var even = false
 
     var body: some View {
         if let photo = recipe.photo {
@@ -444,7 +493,7 @@ struct RezeptBuehne: View {
                 .aspectRatio(1 / max(0.3, min(ratio, 0.75)), contentMode: .fit)
         } else {
             Auslage(recipe.zutaten, factor: Double(servings) / Double(max(1, recipe.servings)), ratio: ratio,
-                    minColumns: minColumns, entrance: entrance, even: even)
+                    minColumns: minColumns, entrance: entrance)
         }
     }
 }
@@ -487,7 +536,7 @@ struct Teller: View {
 
 // MARK: - Die Woche
 
-/// Sieben Zeichen: das Rezept des Tages, der Teller für freie Einträge, Punkte für freie Tage. Heute mit Safranstrich.
+/// Sieben Zeichen: das Rezept des Tages, der Teller für freie Einträge, ein leerer Kreis für freie Tage. Heute mit Safranstrich.
 struct WochenZeile: View {
     struct Entry: Identifiable {
         let id: UUID
@@ -563,37 +612,40 @@ struct WochenZeile: View {
 
 // MARK: - Fortschritt
 
-/// Besorgtes als Form, Offenes als Punkt über die ganze Breite: eine Zeile, mit `perRow` mehrere und damit größere Formen.
+/// Besorgtes als Form, Offenes als Punkt, immer in einer Zeile. Punkte sind schmal, so bleibt den Formen mehr Platz.
 /// Ab 36 Posten sagt es nur noch die Zahl daneben.
 struct FortschrittZeile: View {
     let forms: [ZutatForm]
     let done: Int
     /// Größte Kantenlänge einer Form.
-    var size: CGFloat = 22
-    /// Höchstens so viele nebeneinander; nil = alles in einer Zeile.
-    var perRow: Int?
+    var size: CGFloat = 24
+
+    /// Abstand der Formen, Abstand der Punkte und Kantenlänge einer Form; zusammen nie breiter als `width`.
+    nonisolated static func measure(count: Int, done: Int, width: CGFloat, size: CGFloat) -> (form: CGFloat, dot: CGFloat, side: CGFloat) {
+        guard count > 0 else { return (0, 0, 0) }
+        let dot = min(11, width / CGFloat(count))
+        guard done > 0 else { return (0, dot, 0) }
+        let form = min(size * 1.15, (width - CGFloat(count - done) * dot) / CGFloat(done))
+        return (form, dot, min(size, form * 0.94))
+    }
 
     var body: some View {
         let drawings = forms.prefix(done).map { ZutatCache.drawing($0) }
         let count = forms.count
         if count > 0, count < 36 {
-            let rows = perRow.map { (count + $0 - 1) / $0 } ?? 1
-            let columns = (count + rows - 1) / rows
             Canvas { context, area in
-                let step = min(area.width / CGFloat(columns), size * 1.3)
-                let side = min(size, step * 0.88)
-                let line = area.height / CGFloat(rows)
-                for index in 0..<count {
-                    let x = CGFloat(index % columns) * step
-                    let middle = (CGFloat(index / columns) + 0.5) * line
-                    if index < drawings.count {
-                        ZutatMaler.draw(drawings[index], in: CGRect(x: x, y: middle - side / 2, width: side, height: side), context: context)
-                    } else {
-                        ZutatMaler.dot(center: CGPoint(x: x + side / 2, y: middle), radius: rows > 1 ? 3 : 2.5, context: context)
-                    }
+                let step = Self.measure(count: count, done: drawings.count, width: area.width, size: size)
+                for index in drawings.indices {
+                    let box = CGRect(x: CGFloat(index) * step.form, y: (area.height - step.side) / 2, width: step.side, height: step.side)
+                    ZutatMaler.draw(drawings[index], in: box, context: context)
+                }
+                let start = CGFloat(drawings.count) * step.form
+                for index in 0..<(count - drawings.count) {
+                    let x = start + (CGFloat(index) + 0.5) * step.dot
+                    ZutatMaler.dot(center: CGPoint(x: x, y: area.height / 2), radius: 2.5, context: context)
                 }
             }
-            .frame(height: size * CGFloat(rows) + 6 * CGFloat(rows - 1))
+            .frame(height: size)
             .accessibilityHidden(true)
         }
     }

@@ -469,8 +469,8 @@
 "plan.day.none" = "Nichts geplant";
 "plan.day.add" = "Gericht planen";
 "detail.amountFor" = "Menge für";
-"cook.included" = "%1$d von %2$d Zutaten sind dabei";
-"cook.included.one" = "1 von %d Zutaten ist dabei";
+"cook.included" = "%1$d von %2$d Zutaten verwendet";
+"cook.included.one" = "1 von %d Zutaten verwendet";
 "cook.timer.of" = "von %@";
 "cook.timer.plusOne" = "+1 Min";
 "unit.l.long" = "Liter";
@@ -494,3 +494,8 @@
 "flow.plan" = "Woche planen";
 "flow.shop" = "Einkaufsliste fertig";
 "ready.week" = "Ihre Woche, noch frei";
+"demo.bolognese.title" = "Tagliatelle Bolognese";
+"demo.bolognese.ing" = "400 g Tagliatelle|400 g Rinderhackfleisch|1 Zwiebel|2 Knoblauchzehen|400 g Tomaten aus der Dose|2 EL Olivenöl|40 g Parmesan, gerieben|Salz|frisches Basilikum";
+"demo.bolognese.steps" = "Zwiebel und Knoblauch fein würfeln und im Olivenöl glasig dünsten.|Hackfleisch zugeben und kräftig anbraten.|Tomaten zugeben, salzen und 30 Minuten leise köcheln lassen.|Tagliatelle bissfest kochen.|Mit der Soße mischen, Parmesan und Basilikum darüberstreuen.";
+"settings.people.less" = "Eine Person weniger";
+"settings.people.more" = "Eine Person mehr";

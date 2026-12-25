@@ -164,20 +164,10 @@ struct AddToShoppingSheet: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
             Spacer(minLength: 6)
-            RoundIconButton(symbol: "minus", label: T("detail.servings.less")) {
-                if servings > 1 { servings -= 1; Haptics.tick() }
-            }
-            Text("\(servings)")
-                .font(Typo.section().monospacedDigit())
-                .foregroundStyle(Palette.ink)
-                .lineLimit(1)
-                .frame(minWidth: 36)
-                .accessibilityLabel(TN("common.servings", servings))
-            RoundIconButton(symbol: "plus", label: T("detail.servings.more")) {
-                if servings < 50 { servings += 1; Haptics.tick() }
-            }
+            MengenWahl("\(servings)", less: T("detail.servings.less"), more: T("detail.servings.more"),
+                       canLess: servings > 1, canMore: servings < 50, spoken: TN("common.servings", servings),
+                       onLess: { servings -= 1 }, onMore: { servings += 1 })
         }
-        .padding(.trailing, -10)
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 

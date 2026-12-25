@@ -471,7 +471,7 @@
 "detail.amountFor" = "Ilości dla";
 "cook.included" = "Użyte składniki: %1$d z %2$d";
 "cook.included.one" = "Użyte składniki: 1 z %d";
-"cook.timer.of" = "z: %@";
+"cook.timer.of" = "Łącznie: %@";
 "cook.timer.plusOne" = "+1 min";
 "unit.l.long" = "l";
 "unit.l.long.pl" = "l";
@@ -494,3 +494,8 @@
 "flow.plan" = "Zaplanuj tydzień";
 "flow.shop" = "Lista zakupów gotowa";
 "ready.week" = "Twój tydzień, jeszcze wolny";
+"demo.bolognese.title" = "Tagliatelle bolognese";
+"demo.bolognese.ing" = "400 g tagliatelle|400 g mięsa mielonego|1 cebula|2 ząbki czosnku|400 g pomidorów z puszki|2 łyżki oliwy z oliwek|40 g parmezanu, startego|sól|świeża bazylia";
+"demo.bolognese.steps" = "Drobno posiekaj cebulę i czosnek i zeszklij je na oliwie.|Dodaj mięso mielone i dobrze je podsmaż.|Dodaj pomidory i sól i gotuj na małym ogniu przez 30 minut.|Ugotuj tagliatelle al dente.|Wymieszaj z sosem i posyp parmezanem oraz bazylią.";
+"settings.people.less" = "Jedna osoba mniej";
+"settings.people.more" = "Jedna osoba więcej";

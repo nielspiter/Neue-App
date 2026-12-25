@@ -12,6 +12,7 @@ struct RootView: View {
     @State private var timers = CookTimers.shared
     @State private var shot: ShotScreen?
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.dynamicTypeSize) private var typeSize
     @MainActor private static var didSeed = false
 
     private struct TabItem: Identifiable {
@@ -75,16 +76,19 @@ struct RootView: View {
         (try? context.fetch(FetchDescriptor<SavedRecipe>()))?.first { $0.id == id }
     }
 
-    /// Menüleiste: vier Reiter (aktiv: dunkel und halbfett), rechts „+ Rezept“. Wächst wie die Leiste von iOS nicht mit der
-    /// Schrift; langes Drücken zeigt den Reiter groß. Passt es nicht (lange Wörter), zeigt der Knopf nur das Plus.
+    /// Menüleiste: vier Reiter (aktiv: dunkel und halbfett), rechts „+ Rezept“. Bei sehr großer Schrift wachsen Zeichen und Text,
+    /// soweit vier Reiter nebeneinander passen; langes Drücken zeigt den Reiter ganz groß. Passt es nicht (lange Wörter), zeigt der
+    /// Knopf nur das Plus.
     private var bar: some View {
         VStack(spacing: 0) {
             Hairline()
             ViewThatFits(in: .horizontal) {
-                HStack(alignment: .center, spacing: 0) {
-                    ForEach(items) { tabButton($0, stretch: false) }
-                    Spacer(minLength: 8)
-                    plusButton(compact: false)
+                if !large {
+                    HStack(alignment: .center, spacing: 0) {
+                        ForEach(items) { tabButton($0, stretch: false) }
+                        Spacer(minLength: 8)
+                        plusButton(compact: false)
+                    }
                 }
                 HStack(alignment: .center, spacing: 0) {
                     ForEach(items) { tabButton($0, stretch: true) }
@@ -100,6 +104,8 @@ struct RootView: View {
         .dynamicTypeSize(.large)
     }
 
+    private var large: Bool { typeSize.isAccessibilitySize }
+
     private func tabButton(_ item: TabItem, stretch: Bool) -> some View {
         let on = nav.tab == item.id
         return Button {
@@ -108,16 +114,16 @@ struct RootView: View {
         } label: {
             VStack(spacing: 3) {
                 Image(systemName: on && item.id != .plan ? item.symbol + ".fill" : item.symbol)
-                    .font(.system(size: 20, weight: on ? .semibold : .regular))
-                    .frame(width: 50, height: 28)
+                    .font(.system(size: large ? 30 : 20, weight: on ? .semibold : .regular))
+                    .frame(width: 50, height: large ? 38 : 28)
                 Text(item.title)
-                    .font(Typo.tab(active: on))
+                    .font(large ? .system(size: 14, weight: on ? .semibold : .medium) : Typo.tab(active: on))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
             }
             .foregroundStyle(on ? Palette.ink : Palette.sub)
             .padding(.horizontal, 3)
-            .frame(maxWidth: stretch ? .infinity : nil, minHeight: 54)
+            .frame(maxWidth: stretch ? .infinity : nil, minHeight: large ? 66 : 54)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -134,7 +140,7 @@ struct RootView: View {
         } label: {
             HStack(spacing: 6) {
                 Image(systemName: "plus")
-                    .font(.system(size: 19, weight: .semibold))
+                    .font(.system(size: large ? 28 : 19, weight: .semibold))
                     .foregroundStyle(Palette.ink)
                 if !compact {
                     Text(T("tab.add"))
@@ -144,7 +150,7 @@ struct RootView: View {
                 }
             }
             .padding(.horizontal, compact ? 12 : 16)
-            .frame(minWidth: 44, minHeight: 44)
+            .frame(minWidth: large ? 56 : 44, minHeight: large ? 56 : 44)
             .background(Capsule().fill(Palette.bg))
             .overlay(Capsule().strokeBorder(Palette.line2, lineWidth: Look.line))
             .contentShape(Capsule())
@@ -178,7 +184,7 @@ struct RootView: View {
 
 /// Einzelne Seiten für automatische Bildschirmfotos (`-shotOpen recipe`), siehe `screenshots.txt`.
 enum ShotScreen: String, Identifiable {
-    case recipe, steps, plain, cook, timer, review, link, profile, toList, planSheet, store, emptyBook, meals, finished
+    case recipe, steps, plain, cook, timer, review, link, profile, toList, planSheet, store, emptyBook, meals, finished, photo
 
     var id: String { rawValue }
 }
@@ -201,6 +207,7 @@ struct ShotView: View {
     private func content(_ recipe: SavedRecipe) -> some View {
         switch screen {
         case .recipe: NavigationStack { RecipeDetailView(recipe: recipe) }
+        case .photo: NavigationStack { RecipeDetailView(recipe: recipes.first { $0.imageData != nil } ?? recipe) }
         case .steps: NavigationStack { RecipeDetailView(recipe: recipe, showSteps: true) }
         case .plain: NavigationStack { RecipeDetailView(recipe: recipes.first { $0.origin == "text" } ?? recipe) }
         case .cook: CookModeView(recipe: recipe, servings: 4, startStep: 2)
@@ -228,7 +235,7 @@ struct ShotView: View {
     }
 }
 
-/// Beispieldaten für Bildschirmfotos (fünf Rezepte mit echten Zutaten, Plan dieser Woche, Kochbücher, Vorrat, halb erledigter
+/// Beispieldaten für Bildschirmfotos (sechs Rezepte mit echten Zutaten, Plan dieser Woche, Kochbücher, Vorrat, halb erledigter
 /// Einkauf). Alles hängt am heutigen Tag: gestern gekocht das Ofengemüse, heute Risotto, morgen Shakshuka, übermorgen „Reste“.
 /// Nur in Testbauten; ersetzt dort vorhandene Daten, damit jedes Bild gleich beginnt.
 enum DemoData {
@@ -286,6 +293,9 @@ enum DemoData {
         let apple = recipe("apple", servings: 12, minutes: 60, origin: "photo", source: nil, books: [sunday.id, baking.id], daysAgo: 3)
         let shakshuka = recipe("shakshuka", servings: 2, minutes: 25, origin: "social", source: "instagram.com", books: [quick.id], daysAgo: 1)
         let risotto = recipe("risotto", servings: 4, minutes: 40, origin: "web", source: "kochtagebuch.de", books: [sunday.id, quick.id], daysAgo: 0)
+        // Mit Foto des fertigen Gerichts (gemeinfrei, siehe Resources/DemoPhotos/LIZENZEN.md).
+        let pasta = recipe("bolognese", servings: 4, minutes: 45, origin: "manual", source: nil, books: [sunday.id], daysAgo: 2)
+        pasta.imageData = Bundle.main.url(forResource: "demo-bolognese", withExtension: "jpg").flatMap { try? Data(contentsOf: $0) }
         veg.notes = T("demo.veg.note")
         apple.person = T("demo.apple.person")
         // Eingefügter Text ohne Foto, ohne Quelle, ohne Dauer und ohne Kochbuch.

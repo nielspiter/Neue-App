@@ -261,7 +261,7 @@ struct CookbooksView: View {
         VStack(alignment: .leading, spacing: 0) {
             Group {
                 if let photo = recipe.photo {
-                    FotoBild(image: photo)
+                    FotoKachel(image: photo, zutaten: recipe.zutaten)
                 } else {
                     RoundedRectangle(cornerRadius: Look.radius, style: .continuous)
                         .fill(Palette.tile)

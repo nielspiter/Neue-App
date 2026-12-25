@@ -4,7 +4,7 @@ import PhotoCore
 
 /// Einkaufsliste: aus dem Plan der gewählten Woche berechnet, gleiche Zutaten zusammengezählt, nach Gang oder Rezept.
 /// Oben zeigt eine Reihe, was schon besorgt ist (Form) und was noch fehlt (Punkt); jede Zeile ist ganz tippbar.
-/// Unten am Daumen „Im Laden“: eine Zutat riesig in echter Stückzahl, Knöpfe unten fest.
+/// Oben neben dem Titel „Im Laden“: eine Zutat riesig in echter Stückzahl, Knöpfe unten fest.
 struct ShoppingView: View {
     @Environment(\.modelContext) private var context
     @Environment(AppNav.self) private var nav
@@ -167,7 +167,7 @@ struct ShoppingView: View {
             .clearStatusBar()
             .screenBg()
             .safeAreaInset(edge: .bottom) {
-                if !inStore, undo != nil || !open.isEmpty { thumbBar(open: open, all: all) }
+                if !inStore, let undo { undoFooter(undo, all: all) }
             }
             .navigationTitle(T("tab.shopping"))
             .toolbar(.hidden, for: .navigationBar)
@@ -204,16 +204,19 @@ struct ShoppingView: View {
                     .padding(.trailing, -10)
                 }
             }
-            FittedTitle(T("tab.shopping"))
-                .accessibilityAddTraits(.isHeader)
+            Adaptive(spacing: 12) {
+                FittedTitle(T("tab.shopping"))
+                    .accessibilityAddTraits(.isHeader)
+                if !open.isEmpty { storeButton }
+            }
             if !open.isEmpty || !done.isEmpty {
                 Text(T("shop.progress", open.count, done.count))
                     .font(Typo.note().monospacedDigit())
                     .foregroundStyle(Palette.sub)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 4)
-                FortschrittZeile(forms: (done + open).map { $0.form }, done: done.count, size: 28, perRow: 12)
-                    .padding(.top, 14)
+                FortschrittZeile(forms: (done + open).map { $0.form }, done: done.count)
+                    .padding(.top, 10)
             }
         }
     }
@@ -262,28 +265,26 @@ struct ShoppingView: View {
         .padding(.top, 20)
     }
 
-    /// Am Daumen: „Im Laden“; direkt nach dem Abhaken steht darüber „Rückgängig“.
-    private func thumbBar(open: [Item], all: [Item]) -> some View {
-        VStack(spacing: 8) {
-            if let undo { undoBar(undo, all: all) }
-            if !open.isEmpty {
-                Button {
-                    Haptics.tap()
-                    withAnimation(.easeInOut(duration: 0.2)) { inStore = true }
-                } label: {
-                    Text(T("shop.store"))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                }
-                .buttonStyle(FilledButtonStyle())
-                .accessibilityHint(T("shop.store.hint"))
-            }
+    /// „Im Laden“: kompakt neben dem Titel, damit die Liste den ganzen Platz bis zur Menüleiste hat.
+    private var storeButton: some View {
+        Button {
+            Haptics.tap()
+            withAnimation(.easeInOut(duration: 0.2)) { inStore = true }
+        } label: {
+            Text(T("shop.store")).lineLimit(1)
         }
-        .padding(.horizontal, 20)
-        .padding(.top, 6)
-        .padding(.bottom, 10)
-        .softFooter()
-        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .buttonStyle(FilledButtonStyle(height: typeSize.isAccessibilitySize ? Look.buttonHeight : 44))
+        .fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: false)
+        .accessibilityHint(T("shop.store.hint"))
+    }
+
+    /// Direkt nach dem Abhaken unten: „Rückgängig“.
+    private func undoFooter(_ undo: UndoItem, all: [Item]) -> some View {
+        undoBar(undo, all: all)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 4)
+            .softFooter()
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
     /// „3 erledigte Zeilen ausgeblendet · Wieder zeigen“

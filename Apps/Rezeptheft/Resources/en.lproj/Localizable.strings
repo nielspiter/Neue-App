@@ -469,8 +469,8 @@
 "plan.day.none" = "Nothing planned";
 "plan.day.add" = "Plan a dish";
 "detail.amountFor" = "Amounts for";
-"cook.included" = "%1$d of %2$d ingredients are in";
-"cook.included.one" = "1 of %d ingredients is in";
+"cook.included" = "%1$d of %2$d ingredients used";
+"cook.included.one" = "1 of %d ingredients used";
 "cook.timer.of" = "of %@";
 "cook.timer.plusOne" = "+1 min";
 "unit.l.long" = "litre";
@@ -494,3 +494,8 @@
 "flow.plan" = "Plan your week";
 "flow.shop" = "Shopping list ready";
 "ready.week" = "Your week, still free";
+"demo.bolognese.title" = "Tagliatelle bolognese";
+"demo.bolognese.ing" = "400 g tagliatelle|400 g ground beef|1 onion|2 garlic cloves|400 g canned tomatoes|2 tbsp olive oil|40 g parmesan, grated|salt|fresh basil";
+"demo.bolognese.steps" = "Finely dice the onion and garlic and soften them in the olive oil.|Add the ground beef and brown it well.|Add the tomatoes, season with salt and simmer gently for 30 minutes.|Cook the tagliatelle until al dente.|Toss with the sauce and scatter parmesan and basil on top.";
+"settings.people.less" = "One person less";
+"settings.people.more" = "One person more";
