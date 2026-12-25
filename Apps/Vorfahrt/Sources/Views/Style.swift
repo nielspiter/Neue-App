@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 
 /// Grundstil „Etappe“: Weiß, viel Luft, Haarlinien statt Rahmen, Knöpfe in Tinte als Pille, dazu als Markenzeichen
-/// die Straße (`RoadView`) mit dem gelben Auto. Gelb heißt beantwortet, eigenes Auto oder „hier noch üben“. Dunkel: echtes Dunkel (#0B0B0F), Tinte und Papier tauschen.
+/// die Straße (`RoadView`) mit dem gelben Auto. Gelb heißt beantwortet, eigenes Auto oder „hier fehlt noch etwas“, Schachbrett heißt Ziel. Dunkel: echtes Dunkel (#0B0B0F), Tinte und Papier tauschen.
 /// Alle Farben und Schriften nur hier.
 enum Palette {
     static let bg = Color(light: 0xFFFFFF, dark: 0x0B0B0F)
@@ -24,7 +24,8 @@ enum Palette {
     static let unseen = Color(light: 0xD3D7DC, dark: 0x4A4E57)
     /// Eingeschalteter Schalter: Sein Knopf ist immer weiß, darum im Dunkeln nicht die helle Tinte.
     static let toggle = Color(light: 0x121417, dark: 0x6F757D)
-    static let asphalt = Color(light: 0x41464E, dark: 0x363B43)
+    /// Schmaler heller Streifen neben jeder Fahrbahn.
+    static let shoulder = Color(light: 0xECEEF1, dark: 0x1C1E24)
     /// Neben der Fahrbahn einer gezeichneten Kreuzung.
     static let ground = Color(light: 0xEAEDF1, dark: 0x1C1E24)
     /// Hinter einem Schild in der Frage.
@@ -55,7 +56,7 @@ enum AppFont {
         let name = weight == .heavy || weight == .black || weight == .bold || weight == .semibold ? "NataSans-SemiBold" : "NataSans-Regular"
         return .custom(name, size: size, relativeTo: style)
     }
-    static let pageTitle = head(32, relativeTo: .largeTitle)
+    static let pageTitle = head(36, relativeTo: .largeTitle)
     static let section = head(19, relativeTo: .title3)
     static let body = text(16)
     static let bodyBold = text(16, weight: .bold)
@@ -96,13 +97,18 @@ struct LaneButton: View {
     var filled = true
     let action: () -> Void
     @Environment(\.isEnabled) private var enabled
+    @Environment(\.dynamicTypeSize) private var typeSize
     var body: some View {
         Button(action: { Haptic.tap(); action() }) {
             HStack {
-                Text(title).font(AppFont.text(17, weight: .semibold, relativeTo: .headline)).multilineTextAlignment(.leading)
+                Text(title).font(AppFont.text(17, weight: .semibold, relativeTo: .headline))
+                    .multilineTextAlignment(typeSize.isAccessibilitySize ? .center : .leading)
                     .minimumScaleFactor(0.7)
-                Spacer(minLength: 12)
-                Image(systemName: systemImage).font(.headline.weight(.regular)).accessibilityHidden(true)
+                // Sehr große Schrift: Das Wort braucht den Platz, der Pfeil entfällt.
+                if !typeSize.isAccessibilitySize {
+                    Spacer(minLength: 12)
+                    Image(systemName: systemImage).font(.headline.weight(.regular)).accessibilityHidden(true)
+                }
             }
             .padding(.horizontal, 24).padding(.vertical, 8)
             .frame(maxWidth: .infinity, minHeight: 56)

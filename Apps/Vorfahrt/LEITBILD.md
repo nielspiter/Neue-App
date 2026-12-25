@@ -74,4 +74,4 @@ Prüfungssimulation, Ampel, Bezahlseite). Bis zur Auswertung gilt der Aufbau obe
 ## 6. Aussehen (Stand 25.12.2026)
 
 Leitidee: **Die Etappe ist eine Straße.** Eine Markierung = eine Frage, das gelbe Auto steht hinter der letzten Antwort; dieselbe Zählung auf Heute,
-in der Fragerunde und am Ende. Gelb heißt beantwortet, eigenes Auto oder „hier noch üben“. Weiß, viel Luft, Haarlinien, ein Knopf je Seite.
+in der Fragerunde und am Ende. Gelb heißt beantwortet, eigenes Auto oder „hier fehlt noch etwas“, Schachbrett heißt Ziel (auch in der Prüfung: bestanden liegt dahinter). Weiß, viel Luft, Haarlinien, ein Knopf je Seite.

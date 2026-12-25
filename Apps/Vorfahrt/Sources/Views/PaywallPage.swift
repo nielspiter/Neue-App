@@ -37,10 +37,11 @@ enum FullVersion {
     static var samplePrice: String? { isSample ? 19.99.formatted(.currency(code: "EUR").locale(AppLang.locale)) : nil }
 }
 
-/// Bezahlseite: zwei Straßen (gratis hört an der Haltelinie auf, die Vollversion läuft weiter), was gratis bleibt, ein Preis, ein Knopf.
+/// Bezahlseite: eine Straße. Bis zur Haltelinie reicht es gratis, dahinter geht es mit der Vollversion weiter bis zum Ziel; ein Preis, ein Knopf.
 struct PaywallPage: View {
     let onClose: () -> Void
     @Environment(CoreServices.self) private var core
+    @Environment(LearningStore.self) private var store
     @Environment(\.openURL) private var openURL
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var busy = false
@@ -55,7 +56,7 @@ struct PaywallPage: View {
                 IconButton(symbol: "xmark", label: T("common.close"), action: onClose)
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, 12).padding(.top, 2)
+            .padding(.horizontal, 24).padding(.top, 2)
             if big { StopLine() }
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
@@ -72,26 +73,56 @@ struct PaywallPage: View {
         .notice($notice)
     }
 
+    /// Höhen von Haltelinie und Ziel: Die Texte bestimmen sie, die Straße daneben richtet sich danach.
+    private struct Lines: PreferenceKey {
+        static let defaultValue: [String: Anchor<CGPoint>] = [:]
+        static func reduce(value: inout [String: Anchor<CGPoint>], nextValue: () -> [String: Anchor<CGPoint>]) {
+            value.merge(nextValue()) { _, new in new }
+        }
+    }
+
+    private static let stopLine = "stop"
+    private static let goalLine = "goal"
+
     @ViewBuilder private var content: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            ScreenTitle(text: T("buy.title"))
-            Text(T("paywall.sub")).font(AppFont.body).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
-        }
-        .padding(.horizontal, 24)
-        Text(T("paywall.lane.free", FreeLimits.legQuestions)).font(AppFont.body).foregroundStyle(Palette.ink)
-            .fixedSize(horizontal: false, vertical: true).padding(.horizontal, 24).padding(.top, 14)
-        FreeLane(ends: true).padding(.top, 6)
-        Text(T("paywall.lane.full")).font(AppFont.bodyBold).foregroundStyle(Palette.ink)
-            .fixedSize(horizontal: false, vertical: true).padding(.horizontal, 24).padding(.top, 16)
-        FreeLane(ends: false).padding(.top, 6)
+        ScreenTitle(text: T("buy.title")).padding(.horizontal, 24).padding(.top, 6)
         VStack(alignment: .leading, spacing: 0) {
-            Text(T("paywall.freeOnly")).font(AppFont.text(14, relativeTo: .footnote)).foregroundStyle(Palette.muted)
-                .frame(maxWidth: .infinity, alignment: .trailing).accessibilityHidden(true)
-            benefit(T("paywall.b.exams"), T("paywall.day", FreeLimits.examsPerDay), spoken: T("paywall.free.day", FreeLimits.examsPerDay))
-            benefit(T("paywall.b.photos"), T("paywall.total", FreeLimits.signPhotos), spoken: T("paywall.free.total", FreeLimits.signPhotos))
-            priceLine.padding(.top, 14)
+            section(T("paywall.free.title"), [
+                T("paywall.free.legs", FreeLimits.legQuestions), T("paywall.free.exams", FreeLimits.examsPerDay),
+                T("paywall.free.photos", FreeLimits.signPhotos)
+            ], color: Palette.muted)
+            .padding(.top, 22).frame(minHeight: 170, alignment: .top)
+            StopLine().anchorPreference(key: Lines.self, value: .leading) { [Self.stopLine: $0] }
+            section(T("me.section.full"), [legsLine, T("paywall.b.exams"), T("paywall.b.photos")], color: Palette.ink)
+                .padding(.top, 16).padding(.bottom, 14).frame(minHeight: 166, alignment: .top)
+            StopLine().anchorPreference(key: Lines.self, value: .leading) { [Self.goalLine: $0] }
+            Text(T("paywall.sub")).font(AppFont.text(15)).foregroundStyle(Palette.muted)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 14).frame(minHeight: 117, alignment: .top)
         }
-        .padding(.horizontal, 24).padding(.top, 14)
+        .padding(.leading, 132).padding(.trailing, 24)
+        .backgroundPreferenceValue(Lines.self) { lines in
+            GeometryReader { geo in
+                if let stop = lines[Self.stopLine], let goal = lines[Self.goalLine] {
+                    PaywallRoad(freeMarks: FreeLimits.legQuestions, stop: geo[stop].y, goal: geo[goal].y)
+                }
+            }
+        }
+        .padding(.top, 14)
+    }
+
+    /// „auch Ihre 9 unsicheren Fragen“ steht nur da, wenn es welche gibt.
+    private var legsLine: String {
+        let shaky = store.counts[.shaky] ?? 0
+        return shaky > 0 ? T("paywall.b.shaky", shaky) : T("paywall.b.legs")
+    }
+
+    private func section(_ title: String, _ lines: [String], color: Color) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(title).font(AppFont.text(17, weight: .semibold)).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
+            ForEach(lines, id: \.self) { Text($0).font(AppFont.text(15)).foregroundStyle(color) }
+        }
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     /// Sehr große Schrift: Der Preis steht gleich unter dem Titel, alles untereinander, die Straßen entfallen.
@@ -100,7 +131,7 @@ struct PaywallPage: View {
             ScreenTitle(text: T("buy.title")).dynamicTypeSize(...DynamicTypeSize.accessibility2)
             priceLine.padding(.top, 10)
             VStack(alignment: .leading, spacing: 0) {
-                largeBenefit(T("paywall.b.legs"), T("paywall.free.day", FreeLimits.legQuestions))
+                largeBenefit(legsLine, T("paywall.free.day", FreeLimits.legQuestions))
                 largeBenefit(T("paywall.b.exams"), T("paywall.free.day", FreeLimits.examsPerDay))
                 largeBenefit(T("paywall.b.photos"), T("paywall.free.total", FreeLimits.signPhotos))
             }
@@ -115,9 +146,9 @@ struct PaywallPage: View {
 
     @ViewBuilder private var priceLine: some View {
         if let price {
-            let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 14))
+            let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
             layout {
-                Text(price).font(AppFont.number(58)).tracking(-1.7).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.5)
+                Text(price).font(AppFont.number(48)).tracking(-1.4).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.5)
                     .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 Text(T("buy.terms")).font(AppFont.text(17)).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
             }
@@ -132,20 +163,6 @@ struct PaywallPage: View {
         }
     }
 
-    private func benefit(_ title: String, _ free: String, spoken: String) -> some View {
-        VStack(spacing: 0) {
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
-                Text(title).font(AppFont.body).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                Text(free).font(AppFont.text(14, relativeTo: .footnote)).foregroundStyle(Palette.muted).lineLimit(1).fixedSize()
-            }
-            .padding(.vertical, 8).frame(minHeight: 44)
-            StopLine()
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(title + ", " + spoken)
-    }
-
     private func largeBenefit(_ title: String, _ free: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title).font(AppFont.body).foregroundStyle(Palette.ink)
@@ -157,7 +174,9 @@ struct PaywallPage: View {
     }
 
     private var footer: some View {
-        VStack(spacing: 4) {
+        VStack(alignment: .leading, spacing: 4) {
+            // Preis und Knopf stehen immer zusammen, auch wenn die Seite rollt.
+            if !big { priceLine }
             LaneButton(title: T(big ? "buy.unlockShort" : "buy.unlock")) { buy() }.disabled(busy || price == nil)
             if !big { links }
         }

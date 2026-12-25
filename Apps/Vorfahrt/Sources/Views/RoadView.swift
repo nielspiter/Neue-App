@@ -84,7 +84,7 @@ struct RoadTrack: Equatable, Sendable {
     }
 }
 
-/// Verlauf der Etappe auf einer Fläche von 393 × 430 pt, mit dem Platz für die Zahl. Jeden Tag ein anderer.
+/// Verlauf der Etappe auf einer Fläche von 393 pt Breite, mit dem Platz für die Zahl. Jeden Tag ein anderer.
 struct RoadForm: Equatable, Sendable {
     enum Place: Sendable { case left, right, middle }
     let track: RoadTrack
@@ -110,16 +110,16 @@ struct RoadForm: Equatable, Sendable {
             .curve(CGPoint(x: 236, y: 384), CGPoint(x: 176, y: 128), CGPoint(x: 330, y: 128)),
             .line(CGPoint(x: 460, y: 128))
         ], mirroredIn: mirrored ? designWidth : nil)
-        return RoadForm(track: track, first: 0.19, last: 0.805, height: 430, width: 88, place: mirrored ? .right : .left, numberY: 58)
+        return RoadForm(track: track, first: 0.19, last: 0.805, height: 430, width: 78, place: mirrored ? .right : .left, numberY: 58)
     }
 
     private static func bend(_ mirrored: Bool) -> RoadForm {
-        let track = RoadTrack(start: CGPoint(x: -60, y: 366), [
-            .line(CGPoint(x: 199, y: 366)),
-            .arc(CGPoint(x: 199, y: 225), 141, 90, -90),
+        let track = RoadTrack(start: CGPoint(x: -60, y: 404), [
+            .line(CGPoint(x: 172, y: 404)),
+            .arc(CGPoint(x: 172, y: 244), 160, 90, -90),
             .line(CGPoint(x: -60, y: 84))
         ], mirroredIn: mirrored ? designWidth : nil)
-        return RoadForm(track: track, first: 0.1, last: 0.868, height: 430, width: 88, place: mirrored ? .right : .left, numberY: 174)
+        return RoadForm(track: track, first: 0.095, last: 0.841, height: 452, width: 78, place: mirrored ? .right : .left, numberY: 180)
     }
 
     /// Mulde: Die Ziellinie liegt auf dem geraden Stück, nie in der Kurve.
@@ -133,39 +133,38 @@ struct RoadForm: Equatable, Sendable {
             .arc(CGPoint(x: 389, y: 146), 62, 180, 270),
             .line(CGPoint(x: 460, y: 84))
         ])
-        return RoadForm(track: track, first: 0.085, last: 0.765, height: 430, width: 88, place: .middle, numberY: 112)
+        return RoadForm(track: track, first: 0.1, last: 0.765, height: 430, width: 78, place: .middle, numberY: 112)
     }()
 
-    /// Flach, für sehr große Schrift: Der Zähler steht dort über der Straße, darum braucht sie keinen Platz für die Zahl.
+    /// Flach, für sehr große Schrift: Der Zähler steht dort unter der Straße, darum braucht sie keinen Platz für die Zahl.
     static let large: RoadForm = {
-        let track = RoadTrack(start: CGPoint(x: -60, y: 150), [
-            .line(CGPoint(x: 40, y: 150)),
-            .curve(CGPoint(x: 180, y: 150), CGPoint(x: 190, y: 58), CGPoint(x: 330, y: 58)),
-            .line(CGPoint(x: 460, y: 58))
+        let track = RoadTrack(start: CGPoint(x: -60, y: 122), [
+            .line(CGPoint(x: 60, y: 122)),
+            .curve(CGPoint(x: 190, y: 122), CGPoint(x: 190, y: 46), CGPoint(x: 320, y: 46)),
+            .line(CGPoint(x: 460, y: 46))
         ])
-        return RoadForm(track: track, first: 0.17, last: 0.755, height: 200, width: 84, place: .left, numberY: 0)
+        return RoadForm(track: track, first: 0.165, last: 0.785, height: 166, width: 74, place: .left, numberY: 0)
     }()
 
-    /// Ausschnitt auf der ersten Seite.
-    static let welcome = RoadForm(track: RoadTrack(start: CGPoint(x: -120, y: 318), [.line(CGPoint(x: 520, y: 198))]),
-                                  first: 0.04, last: 0.98, height: 404, width: 206, place: .left, numberY: 0)
-
-    /// Ziellinie am Ende einer Etappe.
-    static let goal = RoadForm(track: RoadTrack(start: CGPoint(x: -120, y: 247), [
-        .curve(CGPoint(x: 60, y: 247), CGPoint(x: 190, y: 145), CGPoint(x: 520, y: 123))
-    ]), first: 0.02, last: 0.52, height: 325, width: 150, place: .left, numberY: 0)
+    /// Ausschnitt auf der ersten Seite: eine weite Kurve.
+    static let welcome = RoadForm(track: RoadTrack(start: CGPoint(x: -200, y: 352), [
+        .curve(CGPoint(x: 0, y: 352), CGPoint(x: 60, y: 312), CGPoint(x: 170, y: 254)),
+        .curve(CGPoint(x: 280, y: 196), CGPoint(x: 400, y: 170), CGPoint(x: 600, y: 182))
+    ]), first: 0.02, last: 1, height: 480, width: 216, place: .left, numberY: 0)
 }
 
 /// Das Markenzeichen: die Etappe als Straße. Eine Markierung = eine Frage, das gelbe Auto fährt rechts und steht hinter der
 /// letzten Antwort; am Ende liegt die Ziellinie. Alles wird aus `done` gezeichnet, darum lässt sich die Fahrt animieren.
 struct RoadView: View, Animatable {
+    static let finishGap: CGFloat = 0.8
+
     let form: RoadForm
     let marks: Int
     /// Beantwortete Fragen.
     var done: Double
     var showsFinish = true
     /// Abstand der Ziellinie hinter der letzten Markierung, in Teilungen.
-    var finishGap: CGFloat = 0.62
+    var finishGap: CGFloat = RoadView.finishGap
     /// Auto an einer festen Stelle (Anteil des Wegs) statt hinter der letzten Antwort.
     var carAt: Double?
     var carScale: CGFloat?
@@ -205,12 +204,17 @@ struct RoadView: View, Animatable {
 
     private var step: CGFloat { form.track.length * (form.last - form.first) / CGFloat(max(1, marks)) }
 
+    /// Abstand der Randlinie von der Kante, ihre Breite und die Fläche dazwischen.
+    private var edge: CGFloat { form.width * 0.075 }
+    private var edgeLine: CGFloat { max(1.5, form.width * 0.022) }
+    private var inner: CGFloat { form.width - 2 * edge - 2 * edgeLine }
+
     private func drawRoad(_ ctx: GraphicsContext) {
-        let w = form.width, edge = w * 0.07, line = max(1.3, w * 0.022)
-        let whole = form.track.whole
-        ctx.stroke(whole, with: .color(Palette.asphalt), lineWidth: w)
-        ctx.stroke(whole, with: .color(.white.opacity(0.85)), lineWidth: w - 2 * edge)
-        ctx.stroke(whole, with: .color(Palette.asphalt), lineWidth: w - 2 * edge - 2 * line)
+        let w = form.width, whole = form.track.whole
+        ctx.stroke(whole, with: .color(Palette.shoulder), lineWidth: w + (w > 100 ? 24 : 12))
+        ctx.stroke(whole, with: Asphalt.shading, lineWidth: w)
+        ctx.stroke(whole, with: .color(.white.opacity(0.9)), lineWidth: w - 2 * edge)
+        ctx.stroke(whole, with: Asphalt.shading, lineWidth: inner)
     }
 
     private func drawMarks(_ ctx: GraphicsContext) {
@@ -219,118 +223,98 @@ struct RoadView: View, Animatable {
             let a = start + step * (CGFloat(i) + 0.22)
             let passed = Double(i) + 0.5 <= done
             ctx.stroke(form.track.path(a, a + step * 0.56), with: .color(passed ? Palette.marker : .white),
-                       lineWidth: form.width * (passed ? 0.075 : 0.055))
+                       lineWidth: form.width * (passed ? 0.082 : 0.06))
         }
     }
 
-    /// Schachbrett quer über die ganze Fahrbahn.
+    /// Schachbrett zwischen den Randlinien: So verschwinden die weißen Felder nie im weißen Papier.
     private func drawFinish(_ base: GraphicsContext) {
         var ctx = base
         let s = form.track.length * form.last + step * finishGap
         let p = form.track.point(s)
         ctx.translateBy(x: p.x, y: p.y)
         ctx.rotate(by: .radians(Double(form.track.angle(s))))
-        let cell = form.width / 10
-        for row in 0..<10 {
-            for column in 0..<3 {
-                let r = CGRect(x: (CGFloat(column) - 1.5) * cell, y: -form.width / 2 + CGFloat(row) * cell, width: cell + 0.2, height: cell + 0.2)
-                ctx.fill(Path(r), with: .color((row + column) % 2 == 0 ? Palette.signInk : .white))
-            }
-        }
+        let cell = inner / 8
+        Checker.draw(ctx, in: CGRect(x: -1.5 * cell, y: -inner / 2, width: 3 * cell, height: inner), rows: 8, columns: 3)
     }
 
     private func drawCar(_ ctx: GraphicsContext) {
         let s = carAt.map { form.track.length * CGFloat($0) } ?? Self.carPosition(form: form, marks: marks, done: done)
         let p = form.track.point(s), a = form.track.angle(s)
         // Mitte der rechten Fahrspur, mit Abstand zur Randlinie.
-        let side = form.width * (form.width > 100 ? 0.222 : 0.216)
+        let side = form.width * (form.width > 100 ? 0.205 : 0.232)
         let at = CGPoint(x: p.x - sin(a) * side, y: p.y + cos(a) * side)
-        CarArt.draw(ctx, at: at, angle: Double(a), scale: carScale ?? form.width / 88 * 0.82)
+        CarArt.draw(ctx, at: at, angle: Double(a), scale: carScale ?? form.width / 78 * 0.89)
     }
 }
 
-/// Ein Auto von oben, 54 × 26 um den Nullpunkt, fährt nach rechts.
-enum CarArt {
-    static let blue = Color(hex: 0x5B9DF5)
-    static let grey = Color(hex: 0xC9CED5)
+/// Fahrbahn mit feinem Korn, eine Kachel von 256 pt.
+enum Asphalt {
+    static var shading: GraphicsContext.Shading { .tiledImage(Image("Asphalt")) }
+}
 
-    static func draw(_ base: GraphicsContext, at p: CGPoint, angle: Double, scale: CGFloat, color: Color = Palette.marker, blinksLeft: Bool = false) {
+/// Schachbrett = Ziel.
+enum Checker {
+    static func draw(_ ctx: GraphicsContext, in r: CGRect, rows: Int, columns: Int) {
+        ctx.fill(Path(r), with: .color(.white))
+        let w = r.width / CGFloat(columns), h = r.height / CGFloat(rows)
+        var dark = Path()
+        for row in 0..<rows {
+            for column in 0..<columns where (row + column) % 2 == 1 {
+                dark.addRect(CGRect(x: r.minX + CGFloat(column) * w, y: r.minY + CGFloat(row) * h, width: w, height: h))
+            }
+        }
+        ctx.fill(dark, with: .color(Palette.signInk))
+    }
+}
+
+/// Ein Auto von oben, 54 lang und 26 breit um den Nullpunkt, fährt nach rechts. Eigene, gerechnete Bilder (kein fremdes Material).
+enum CarArt {
+    enum Paint { case own, blue, grey }
+
+    static let blue = Color(hex: 0x7FB2FF)
+    static let grey = Color(hex: 0xE3E6EA)
+    /// Das Bild ist etwas breiter als das Auto (Spiegel, Rand).
+    private static let picture = CGSize(width: 59.5, height: 29)
+
+    /// `turned` = Drehung in Grad, die `base` schon hat: Der Schatten fällt trotzdem immer nach rechts unten.
+    static func draw(_ base: GraphicsContext, at p: CGPoint, angle: Double, scale: CGFloat, paint: Paint = .own,
+                     blinksLeft: Bool = false, turned: Double = 0) {
+        let back = CGFloat(-turned * .pi / 180)
+        let fall = CGPoint(x: 1.3 * scale, y: 2.3 * scale)
+        var under = base
+        let dx: CGFloat = fall.x * cos(back) - fall.y * sin(back)
+        let dy: CGFloat = fall.x * sin(back) + fall.y * cos(back)
+        under.translateBy(x: p.x + dx, y: p.y + dy)
+        under.rotate(by: .radians(angle))
+        under.addFilter(.blur(radius: 1.6 * scale))
+        under.fill(Path(roundedRect: CGRect(x: -26.5 * scale, y: -12 * scale, width: 53 * scale, height: 24 * scale), cornerRadius: 7.5 * scale),
+                   with: .color(.black.opacity(0.42)))
+
         var ctx = base
         ctx.translateBy(x: p.x, y: p.y)
         ctx.rotate(by: .radians(angle))
         ctx.scaleBy(x: scale, y: scale)
-        ctx.fill(shadow, with: .color(.black.opacity(0.22)))
-        ctx.fill(mirrors, with: .color(color))
-        ctx.fill(shell, with: .color(color))
-        ctx.fill(glass, with: .color(Color(hex: 0x23272D)))
-        ctx.stroke(bonnet, with: .color(.black.opacity(0.16)), lineWidth: 0.9)
-        ctx.fill(lamps, with: .color(.white.opacity(0.95)))
-        ctx.fill(tail, with: .color(Color(hex: 0xD7262B)))
+        ctx.draw(image(paint, large: scale > 1.3),
+                 in: CGRect(x: -picture.width / 2, y: -picture.height / 2, width: picture.width, height: picture.height))
         guard blinksLeft else { return }
-        for x in [22.0, -25.0] {
-            let c = CGPoint(x: x, y: -11)
-            ctx.fill(circle(c, 6), with: .color(Color(hex: 0xFF8A00).opacity(0.28)))
-            ctx.fill(circle(c, 3), with: .color(Color(hex: 0xFF8A00)))
+        for x in [CGFloat(21), CGFloat(-24)] {
+            let c = CGPoint(x: x, y: -10.5)
+            ctx.fill(circle(c, 5.5), with: .color(Color(hex: 0xFF8A00).opacity(0.35)))
+            ctx.fill(circle(c, 2.6), with: .color(Color(hex: 0xFF8A00)))
+        }
+    }
+
+    private static func image(_ paint: Paint, large: Bool) -> Image {
+        switch paint {
+        case .own: Image(large ? "AutoGelb" : "AutoGelbKlein")
+        case .blue: Image("AutoBlau")
+        case .grey: Image("AutoGrau")
         }
     }
 
     private static func circle(_ c: CGPoint, _ r: CGFloat) -> Path {
         Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: 2 * r, height: 2 * r))
-    }
-
-    private static func pt(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: x, y: y) }
-
-    /// Zeichnet eine Hälfte und ihr Spiegelbild.
-    private static func both(_ build: (inout Path, CGFloat) -> Void) -> Path {
-        var p = Path()
-        build(&p, 1)
-        build(&p, -1)
-        return p
-    }
-
-    private static let shadow = Path(roundedRect: CGRect(x: -28.5, y: -11.3, width: 54.5, height: 27), cornerRadius: 8)
-
-    private static let shell = Path { p in
-        p.move(to: pt(-23, -13)); p.addLine(to: pt(17, -13))
-        p.addQuadCurve(to: pt(27, 0), control: pt(26.5, -11.5))
-        p.addQuadCurve(to: pt(17, 13), control: pt(26.5, 11.5))
-        p.addLine(to: pt(-23, 13))
-        p.addQuadCurve(to: pt(-27, 8), control: pt(-27, 12.3))
-        p.addLine(to: pt(-27, -8))
-        p.addQuadCurve(to: pt(-23, -13), control: pt(-27, -12.3))
-        p.closeSubpath()
-    }
-
-    private static let mirrors = both { p, m in
-        p.move(to: pt(6, -13 * m)); p.addLine(to: pt(2.5, -16.3 * m)); p.addLine(to: pt(-0.5, -16.3 * m)); p.addLine(to: pt(1.5, -12.7 * m))
-        p.closeSubpath()
-    }
-
-    private static let glass: Path = {
-        var p = both { p, m in
-            p.move(to: pt(1.5, -10.9 * m)); p.addLine(to: pt(-13, -10.9 * m)); p.addLine(to: pt(-10.5, -9 * m)); p.addLine(to: pt(0, -9 * m))
-            p.closeSubpath()
-        }
-        p.move(to: pt(10.5, -9.8)); p.addQuadCurve(to: pt(10.5, 9.8), control: pt(14.5, 0)); p.addLine(to: pt(3.5, 8))
-        p.addQuadCurve(to: pt(3.5, -8), control: pt(5.8, 0)); p.closeSubpath()
-        p.move(to: pt(-19, -8.6)); p.addQuadCurve(to: pt(-19, 8.6), control: pt(-21.5, 0)); p.addLine(to: pt(-14, 7.2))
-        p.addQuadCurve(to: pt(-14, -7.2), control: pt(-15.5, 0)); p.closeSubpath()
-        return p
-    }()
-
-    private static let bonnet = both { p, m in
-        p.move(to: pt(14.5, -8.5 * m)); p.addQuadCurve(to: pt(23, -7 * m), control: pt(18.5, -7.5 * m))
-    }
-
-    private static let lamps = both { p, m in
-        p.move(to: pt(21.2, -11.2 * m)); p.addQuadCurve(to: pt(25.6, -6 * m), control: pt(24.8, -9.6 * m))
-        p.addLine(to: pt(23.6, -6.2 * m)); p.addQuadCurve(to: pt(20.2, -10.4 * m), control: pt(22.8, -9 * m))
-        p.closeSubpath()
-    }
-
-    private static let tail = both { p, m in
-        p.move(to: pt(-26.9, -10.3 * m)); p.addLine(to: pt(-26.9, -5.8 * m)); p.addLine(to: pt(-25.3, -5.8 * m)); p.addLine(to: pt(-25.3, -11.3 * m))
-        p.closeSubpath()
     }
 }
 
@@ -339,18 +323,17 @@ enum CarArt {
 struct RoadStrip: View {
     let total: Int
     let done: Int
-    @Environment(\.dynamicTypeSize) private var typeSize
 
-    /// Alle Höhen für einen 30 pt hohen Balken.
-    static let height: CGFloat = 30
-    static let markY: CGFloat = 9
-    static let carY: CGFloat = 20
-    static let carScale: CGFloat = 0.34
+    /// Alle Höhen für einen 34 pt hohen Balken.
+    static let height: CGFloat = 34
+    static let markY: CGFloat = 10
+    static let carY: CGFloat = 22.5
+    static let carScale: CGFloat = 0.43
 
     var body: some View {
         Canvas { ctx, size in
-            let k = size.height / Self.height, count = max(1, total), pad: CGFloat = 16
-            ctx.fill(Path(roundedRect: CGRect(origin: .zero, size: size), cornerRadius: size.height / 2), with: .color(Palette.asphalt))
+            let k = size.height / Self.height, count = max(1, total), pad: CGFloat = 18
+            ctx.fill(Path(roundedRect: CGRect(origin: .zero, size: size), cornerRadius: size.height / 2), with: Asphalt.shading)
             let step = (size.width - 2 * pad) / CGFloat(count)
             for i in 0..<count {
                 let mark = CGRect(x: pad + step * (CGFloat(i) + 0.18), y: Self.markY * k - 1.5, width: step * 0.64, height: 3)
@@ -359,12 +342,11 @@ struct RoadStrip: View {
             let x = pad + step * CGFloat(min(max(0, done), count)) + (done == 0 ? 4 : 0)
             CarArt.draw(ctx, at: CGPoint(x: x, y: Self.carY * k), angle: 0, scale: k * Self.carScale)
         }
-        .frame(maxWidth: 249).frame(height: typeSize.isAccessibilitySize ? 34 : Self.height)
-        .accessibilityHidden(true)
+        .frame(maxWidth: .infinity).frame(height: Self.height)
     }
 }
 
-/// Die Etappe von heute: Straße mit der Zahl der beantworteten Fragen darin; bei sehr großer Schrift steht der Zähler darüber.
+/// Die Etappe von heute: Straße mit „7 von 15 Fragen“ darin; bei sehr großer Schrift steht der Zähler darunter.
 struct StageRoad: View {
     /// Aussage statt der Zahl, z. B. „Etappe geschafft“.
     var statement: String?
@@ -379,13 +361,7 @@ struct StageRoad: View {
         let marks = p.total == 0 ? 15 : p.total
         let done = p.total == 0 ? marks : p.done
         let form = big ? RoadForm.large : RoadForm.of(stage: stage)
-        VStack(alignment: .leading, spacing: 12) {
-            if big {
-                Text(statement ?? T("today.count", p.done, p.total)).font(AppFont.text(17)).foregroundStyle(Palette.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-                    .padding(.horizontal, 24).accessibilityHidden(true)
-            }
+        VStack(alignment: .leading, spacing: 8) {
             RoadView(form: form, marks: marks, done: Double(done), label: statement ?? T("road.stage.a11y", stage, p.done, p.total))
                 .overlay {
                     if !big {
@@ -398,6 +374,12 @@ struct StageRoad: View {
                         .accessibilityHidden(true)
                     }
                 }
+            if big {
+                Text(statement ?? T("today.count", p.done, p.total)).font(AppFont.number(28)).tracking(-0.6).foregroundStyle(Palette.ink)
+                    .lineLimit(statement == nil ? 1 : 3).minimumScaleFactor(0.6)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                    .padding(.horizontal, 24).accessibilityHidden(true)
+            }
         }
     }
 
@@ -413,48 +395,137 @@ struct StageRoad: View {
                 Text(statement).font(AppFont.number(30, relativeTo: .title)).tracking(-0.6).foregroundStyle(Palette.ink)
                     .minimumScaleFactor(0.6).lineLimit(3)
             } else {
-                Text(verbatim: "\(done)").font(AppFont.number(80)).tracking(-3.2).foregroundStyle(Palette.ink).lineLimit(1)
-                Text(T("today.of", total)).font(AppFont.text(17)).foregroundStyle(Palette.muted)
-                    .lineLimit(2).minimumScaleFactor(0.7).padding(.top, -12)
+                BigCount(number: done, rest: T("today.of", total))
+                Text(T("today.answered")).font(AppFont.text(17)).foregroundStyle(Palette.muted)
+                    .lineLimit(2).minimumScaleFactor(0.7).padding(.top, -10)
             }
         }
         .multilineTextAlignment(text)
-        .frame(maxWidth: 165, alignment: alignment(form))
+        // In der Mulde ist weniger Platz als neben einer Kurve.
+        .frame(maxWidth: form.place == .middle ? 165 : 190, alignment: alignment(form))
         // Der Platz in der Kurve ist begrenzt; darum wächst die Zahl hier nur bis zu dieser Stufe.
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
     }
 }
 
-/// Gerade Fahrbahn der Bezahlseite: gratis hört sie an der Haltelinie auf, mit der Vollversion läuft sie weiter.
-struct FreeLane: View {
-    let ends: Bool
+/// „7 von 15“: die erste Zahl groß, der Rest kleiner in derselben Zeile. Schrumpft gemeinsam, wenn es eng wird.
+struct BigCount: View {
+    let number: Int
+    let rest: String
 
-    static let height: CGFloat = 52
-    /// Abstand der Randlinie von der Kante.
-    static let edge: CGFloat = 3
-    /// Mitte der rechten Spur, zwischen Mittelstrichen und Randlinie.
-    static let carY: CGFloat = 37.9
-    static let carScale: CGFloat = 0.46
+    var body: some View {
+        let big: Text = Text(verbatim: "\(number)").font(AppFont.number(76)).tracking(-3)
+        let small: Text = Text(verbatim: " " + rest).font(AppFont.number(28)).tracking(-0.5)
+        return (big + small).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.5)
+    }
+}
+
+/// Zielgerade nach einer Etappe: nah und waagerecht, das Karoband quer, das Auto groß dahinter. Kein anderes Bild der App sieht so aus.
+struct FinishStraight: View, Animatable {
+    /// 0 = noch vor dem Band, 1 = dahinter.
+    var drive: Double
+    var showsFinish = true
+
+    static let height: CGFloat = 340
+    static let start: CGFloat = -90
+    static let stop: CGFloat = 262
+    /// Karoband von … bis.
+    static let band: ClosedRange<CGFloat> = 56...128.75
+    static let carScale: CGFloat = 3.05
+
+    var animatableData: Double {
+        get { drive }
+        set { drive = newValue }
+    }
 
     var body: some View {
         Canvas { base, size in
             var ctx = base
             let k = size.width / RoadForm.designWidth
-            ctx.scaleBy(x: k, y: 1)
-            let h = size.height, end: CGFloat = ends ? 292 : 393
-            ctx.fill(Path(CGRect(x: 0, y: 0, width: end, height: h)), with: .color(Palette.asphalt))
-            for y in [Self.edge, h - Self.edge] {
-                ctx.fill(Path(CGRect(x: 0, y: y - 0.9, width: end, height: 1.8)), with: .color(.white.opacity(0.85)))
-            }
-            let step: CGFloat = 254 / 15
-            for i in -1..<(ends ? 14 : 21) {
-                let mark = CGRect(x: 24 + step * (CGFloat(i) + 0.2), y: h / 2 - 1.7, width: step * 0.6, height: 3.4)
-                ctx.fill(Path(mark), with: .color(Palette.marker))
-            }
-            if ends { ctx.fill(Path(CGRect(x: end - 9, y: 5, width: 7, height: h - 10)), with: .color(.white)) }
-            CarArt.draw(ctx, at: CGPoint(x: ends ? 252 : 352, y: Self.carY), angle: 0, scale: Self.carScale)
+            ctx.scaleBy(x: k, y: k)
+            draw(ctx)
         }
-        .frame(height: Self.height)
+        .aspectRatio(RoadForm.designWidth / Self.height, contentMode: .fit)
+        .frame(maxWidth: .infinity)
+        .accessibilityHidden(true)
+    }
+
+    private func draw(_ ctx: GraphicsContext) {
+        let top: CGFloat = 84, high: CGFloat = 236, middle = top + high / 2, wide = RoadForm.designWidth
+        ctx.fill(Path(CGRect(x: 0, y: top - 11, width: wide, height: high + 22)), with: .color(Palette.shoulder))
+        ctx.fill(Path(CGRect(x: 0, y: top, width: wide, height: high)), with: Asphalt.shading)
+        for y in [top + 15, top + high - 20] {
+            ctx.fill(Path(CGRect(x: 0, y: y, width: wide, height: 5)), with: .color(.white.opacity(0.9)))
+        }
+        ctx.fill(Path(CGRect(x: -24, y: middle - 7, width: 58, height: 14)), with: .color(Palette.marker))
+        if !showsFinish { ctx.fill(Path(CGRect(x: 68, y: middle - 7, width: 56, height: 14)), with: .color(Palette.marker)) }
+        for x in [CGFloat(158), 248, 338] {
+            ctx.fill(Path(CGRect(x: x, y: middle - 5, width: 56, height: 10)), with: .color(.white))
+        }
+        if showsFinish {
+            Checker.draw(ctx, in: CGRect(x: Self.band.lowerBound, y: top + 20, width: Self.band.upperBound - Self.band.lowerBound, height: high - 40),
+                         rows: 8, columns: 3)
+        }
+        let x = Self.start + (Self.stop - Self.start) * CGFloat(drive)
+        CarArt.draw(ctx, at: CGPoint(x: x, y: middle + 50), angle: 0, scale: Self.carScale)
+    }
+}
+
+/// Straße der Bezahlseite, links am Rand: 15 gelbe Markierungen bis zur Haltelinie (so viele Fragen sind am Tag gratis),
+/// dahinter geht es weiter bis zum Ziel. Die Texte daneben geben vor, wo die Linien liegen.
+struct PaywallRoad: View {
+    let freeMarks: Int
+    /// Höhe der Haltelinie und der Ziellinie in dieser Ansicht.
+    let stop: CGFloat
+    let goal: CGFloat
+
+    static let width: CGFloat = 72
+    static let top: CGFloat = 45
+    static let radius: CGFloat = 62
+    /// Mitte der Fahrbahn auf dem senkrechten Stück.
+    static let x: CGFloat = 70
+    static let firstMark: CGFloat = 62
+
+    static func track(height: CGFloat) -> RoadTrack {
+        let bottom = max(top + 2 * radius, height - top)
+        return RoadTrack(start: CGPoint(x: -60, y: top), [
+            .line(CGPoint(x: x - radius, y: top)),
+            .arc(CGPoint(x: x - radius, y: top + radius), radius, -90, 0),
+            .line(CGPoint(x: x, y: bottom - radius)),
+            .arc(CGPoint(x: x - radius, y: bottom - radius), radius, 0, 90),
+            .line(CGPoint(x: -60, y: bottom))
+        ])
+    }
+
+    /// Weg bis zu einer Höhe auf dem senkrechten Stück.
+    static func way(to y: CGFloat) -> CGFloat { (x - radius + 60) + radius * .pi / 2 + max(0, y - top - radius) }
+
+    var body: some View {
+        Canvas { ctx, size in
+            let track = Self.track(height: size.height), whole = track.whole, w = Self.width
+            let edge = w * 0.075, line: CGFloat = 1.6
+            ctx.stroke(whole, with: .color(Palette.shoulder), lineWidth: w + 12)
+            ctx.stroke(whole, with: Asphalt.shading, lineWidth: w)
+            ctx.stroke(whole, with: .color(.white.opacity(0.9)), lineWidth: w - 2 * edge)
+            let inner = w - 2 * edge - 2 * line
+            ctx.stroke(whole, with: Asphalt.shading, lineWidth: inner)
+
+            let stopWay = Self.way(to: stop), goalWay = Self.way(to: goal)
+            let step = max(4, (stopWay - 8 - Self.firstMark) / CGFloat(max(1, freeMarks)))
+            var i = 0
+            while Self.firstMark + step * CGFloat(i + 1) < goalWay - 12 {
+                let a = Self.firstMark + step * (CGFloat(i) + 0.22)
+                // Die Markierung unter der Haltelinie fällt weg.
+                if i != freeMarks {
+                    ctx.stroke(track.path(a, a + step * 0.56), with: .color(i < freeMarks ? Palette.marker : .white), lineWidth: 4)
+                }
+                i += 1
+            }
+            ctx.fill(Path(CGRect(x: Self.x - inner / 2, y: stop - 4, width: inner, height: 8)), with: .color(.white))
+            let cell = inner / 8
+            Checker.draw(ctx, in: CGRect(x: Self.x - inner / 2, y: goal - cell, width: inner, height: 2 * cell), rows: 2, columns: 8)
+            CarArt.draw(ctx, at: CGPoint(x: Self.x - w * 0.235, y: stop - 28), angle: .pi / 2, scale: 0.74)
+        }
         .accessibilityHidden(true)
     }
 }
@@ -467,27 +538,22 @@ struct CoverageLane: View {
 
     var body: some View {
         Canvas { ctx, size in
-            let h = size.height, cell = h / 6
+            let h = size.height, cell: CGFloat = 4
             let goal = size.width - 3 * cell
-            let end = max(h, goal * CGFloat(min(1, max(0, share))))
-            ctx.fill(Path(CGRect(x: 0, y: 0, width: goal, height: h)), with: .color(Palette.card))
-            ctx.fill(Path(CGRect(x: 0, y: 0, width: end, height: h)), with: .color(selected ? Palette.asphalt : Palette.outline))
+            let end = max(46, goal * CGFloat(min(1, max(0, share))))
+            ctx.fill(Path(CGRect(x: 0, y: 0, width: goal, height: h)), with: .color(Palette.shoulder))
+            ctx.fill(Path(CGRect(x: 0, y: 0, width: end, height: h)), with: selected ? Asphalt.shading : .color(Palette.outline))
             // Vor dem Auto enden die Markierungen, damit sie nicht unter ihm liegen.
-            let last = selected ? end - 38 : end - 4
-            var x: CGFloat = 6
+            let last = selected ? end - 46 : end - 4
+            var x: CGFloat = 7
             while x + 8 <= last {
-                ctx.fill(Path(CGRect(x: x, y: h / 2 - 1.2, width: 8, height: 2.4)), with: .color(selected ? Palette.marker : .white))
+                ctx.fill(Path(CGRect(x: x, y: h / 2 - 1.3, width: 8, height: 2.6)), with: .color(selected ? Palette.marker : .white))
                 x += 14
             }
-            if selected { CarArt.draw(ctx, at: CGPoint(x: max(16, end - 17), y: h / 2), angle: 0, scale: 0.46) }
-            for row in 0..<6 {
-                for column in 0..<3 {
-                    let r = CGRect(x: goal + CGFloat(column) * cell, y: CGFloat(row) * cell, width: cell, height: cell)
-                    ctx.fill(Path(r), with: .color((row + column) % 2 == 0 ? Palette.ink : Palette.card))
-                }
-            }
+            if selected { CarArt.draw(ctx, at: CGPoint(x: end - 21, y: h / 2), angle: 0, scale: 0.66) }
+            Checker.draw(ctx, in: CGRect(x: goal, y: 1, width: 3 * cell, height: 6 * cell), rows: 6, columns: 3)
         }
-        .frame(height: 22)
+        .frame(height: 26)
         .accessibilityHidden(true)
     }
 }
@@ -509,17 +575,19 @@ struct WelcomeView: View {
         VStack(spacing: 0) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    RoadView(form: .welcome, marks: 4, done: 2, showsFinish: false, carAt: 0.553, carScale: 2)
+                    RoadView(form: .welcome, marks: 8, done: 4, showsFinish: false, carAt: 0.556, carScale: 2.7)
                     VStack(alignment: .leading, spacing: 0) {
-                        Text(T("q.welcome.title")).font(AppFont.number(44)).tracking(-1.3).foregroundStyle(Palette.ink)
-                            .frame(maxWidth: 300, alignment: .leading).dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                        Text(verbatim: "Etavo").font(AppFont.text(17, weight: .semibold)).foregroundStyle(Palette.ink)
+                        Text(T("q.welcome.title")).font(AppFont.number(50)).tracking(-1.7).foregroundStyle(Palette.ink)
+                            .minimumScaleFactor(0.6).padding(.top, 4)
+                            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                             .accessibilityAddTraits(.isHeader)
                         Text(T("q.welcome.b1")).font(AppFont.text(17)).foregroundStyle(Palette.ink).padding(.top, 14)
                         Text(T("q.welcome.sub") + " " + T("q.welcome.own", store.bank.count))
                             .font(AppFont.text(14, relativeTo: .footnote)).foregroundStyle(Palette.muted).padding(.top, 10)
                     }
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, 24).padding(.top, 26).padding(.bottom, 28)
+                    .padding(.horizontal, 24).padding(.top, 14).padding(.bottom, 28)
                 }
             }
             .ignoresSafeArea(edges: .top)

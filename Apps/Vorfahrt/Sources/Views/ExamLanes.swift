@@ -1,142 +1,179 @@
 import SwiftUI
 
-/// Übungsprüfungen als Fahrspuren: Jeder Fehlerpunkt schiebt das Auto weiter, die Haltelinie ist die erlaubte Grenze.
-/// Bestanden = gelbes Auto vor der Linie. Nicht bestanden = graues Auto, auch wenn es vor der Linie steht
-/// (zwei falsche Fragen mit 5 Punkten).
+/// Maßstab eines Prüfungsbilds: überall gleich viele Punkt Weg je Fehlerpunkt. Die Ziellinie liegt zwischen der letzten erlaubten und
+/// der ersten verbotenen Zahl; je weniger Fehlerpunkte, desto weiter dahinter steht das Auto.
+struct LaneScale: Equatable {
+    /// Weg je Fehlerpunkt.
+    let step: CGFloat
+    /// Abstand der Ziellinie vom vorderen Ende der Fahrbahn.
+    let line: CGFloat
+    /// So weit bleibt die Automitte mindestens von der Linie weg: Kein Auto steht darauf (betrifft nur die Zahlen direkt an der Grenze).
+    let gap: CGFloat
+
+    static let fullStep: CGFloat = 15
+
+    /// Alle Prüfungen müssen auf die Fahrbahn passen; sind sie weit auseinander, wird der Maßstab für alle gleich kleiner.
+    static func fit(_ lanes: [ExamLanes.Lane], length: CGFloat, minLine: CGFloat, gap: CGFloat) -> LaneScale {
+        let room = gap + 3
+        let ahead = lanes.filter(\.passed).map { CGFloat($0.limit - $0.points) + 0.5 }.max() ?? 0
+        let behind = lanes.filter { $0.points > $0.limit }.map { CGFloat($0.points - $0.limit) - 0.5 }.max() ?? 0
+        var step = min(fullStep, (length - 2 * room) / max(1, ahead + behind))
+        let line = max(minLine, ahead * step + room)
+        if behind > 0 { step = min(step, (length - line - room) / behind) }
+        return LaneScale(step: step, line: line, gap: gap)
+    }
+
+    /// Automitte: + = hinter der Ziellinie (bestanden), − = davor. Zwei falsche Fragen mit 5 Punkten: immer davor.
+    func distance(_ l: ExamLanes.Lane) -> CGFloat {
+        let way = (CGFloat(l.limit - l.points) + 0.5) * step
+        if l.passed { return max(gap, way) }
+        return l.points > l.limit ? min(-gap, way) : -gap
+    }
+}
+
+/// Die letzten Übungsprüfungen als drei Fahrspuren, von unten nach oben gefahren: Die Ziellinie ist die erlaubte Grenze, bestanden liegt
+/// dahinter. Unter jeder Spur stehen Fehlerpunkte und Tag.
 struct ExamLanes: View {
-    struct Lane: Identifiable {
+    struct Lane: Identifiable, Equatable {
         let id: UUID
-        var date: Date?
+        let date: Date
         let points: Int
         let limit: Int
         let passed: Bool
 
-        init(_ r: ExamRecord, showsDate: Bool = true) {
+        init(_ r: ExamRecord) {
             id = r.id
-            date = showsDate ? r.date : nil
+            date = r.date
             points = r.errorPoints
             limit = r.rules.maxPoints
             passed = r.passed
         }
+
+        /// Für Vorlesehilfen und Tests.
+        var spoken: String {
+            let day = date.formatted(.dateTime.day().month(.wide).locale(AppLang.locale))
+            return day + ": " + (passed ? T("exam.passedShort") : T("exam.failedShort")) + ", " + T("result.ruler.a11y", points, limit)
+        }
     }
 
     let lanes: [Lane]
-    /// Leere Spuren füllen das Bild auf.
-    var slots = 3
-    var laneHeight: CGFloat = 54
-    var onTap: ((UUID) -> Void)?
+    /// nil = die gezeigten Prüfungen haben verschiedene Grenzen, dann steht keine Zahl an der Linie.
+    let limit: Int?
+    let onTap: (UUID) -> Void
 
-    /// Alle Stellen auf einer Breite von 393 pt. Die Linie liegt immer am selben Ort, egal ob 10 oder 6 Punkte erlaubt sind.
-    static let stopLine: CGFloat = 208
-    /// Vordere Kante des Autos bei so vielen Fehlerpunkten.
-    static func nose(points: Int, limit: Int) -> CGFloat {
-        let x = stopLine - 6 + CGFloat(points - limit) * 12.8
-        // Über der Grenze steht das ganze Auto hinter der Linie, nie darauf. Links bleibt Platz für das Datum.
-        return points > limit ? min(324, max(stopLine + 45, x)) : max(130, x)
-    }
+    /// Maße auf einer Breite von 393 pt.
+    static let slots = 3
+    static let height: CGFloat = 232
+    static let left: CGFloat = 105
+    static let laneWidth: CGFloat = 88
+    static let carScale: CGFloat = 0.62
+    static func scale(_ lanes: [Lane]) -> LaneScale { .fit(lanes, length: height, minLine: 62, gap: 22) }
 
     var body: some View {
-        let rows = max(slots, lanes.count)
-        VStack(spacing: 0) {
-            ForEach(0..<rows, id: \.self) { i in
-                if i < lanes.count {
-                    lane(lanes[i])
-                } else {
-                    Color.clear.frame(height: laneHeight).accessibilityHidden(true)
+        let scale = Self.scale(lanes)
+        ZStack(alignment: .top) {
+            road(scale).frame(height: Self.height)
+            GeometryReader { geo in
+                let k = geo.size.width / 393
+                Text(limit.map { T("exam.passLine", $0) } ?? T("exam.passed"))
+                    .font(AppFont.text(13, weight: .semibold, relativeTo: .footnote)).foregroundStyle(Palette.ink)
+                    .multilineTextAlignment(.leading).lineLimit(2).minimumScaleFactor(0.7)
+                    .frame(width: 70 * k, height: 40, alignment: .bottomLeading)
+                    .offset(x: 24 * k, y: scale.line - 45)
+                    .accessibilityHidden(true)
+                HStack(alignment: .top, spacing: 0) {
+                    ForEach(lanes) { l in
+                        Button { onTap(l.id) } label: { column(l) }
+                            .buttonStyle(QuietPress())
+                            .frame(width: Self.laneWidth * k)
+                            .accessibilityElement(children: .ignore)
+                            .accessibilityLabel(l.spoken)
+                            .accessibilityAddTraits(.isButton)
+                    }
                 }
+                .offset(x: Self.left * k)
             }
         }
-        .background { street(rows: rows) }
+        .frame(height: Self.height + (lanes.isEmpty ? 0 : 98), alignment: .top)
         .frame(maxWidth: .infinity)
         .dynamicTypeSize(...DynamicTypeSize.large)
     }
 
-    private func street(rows: Int) -> some View {
+    private func column(_ l: Lane) -> some View {
+        VStack(spacing: 0) {
+            Color.clear.frame(height: Self.height + 8)
+            Text(verbatim: "\(l.points)")
+                .font(l.passed ? AppFont.head(40) : AppFont.number(40)).tracking(-1.2).foregroundStyle(Palette.ink)
+                .lineLimit(1).minimumScaleFactor(0.6).frame(height: 46)
+            Text(T("exam.lanes")).font(AppFont.text(13, relativeTo: .footnote)).foregroundStyle(Palette.ink)
+                .lineLimit(1).minimumScaleFactor(0.7)
+            Text(l.date.formatted(.dateTime.day().month(.abbreviated).locale(AppLang.locale)))
+                .font(AppFont.text(13, relativeTo: .footnote)).foregroundStyle(Palette.muted).lineLimit(1).minimumScaleFactor(0.7)
+        }
+        .padding(.horizontal, 2)
+        .frame(maxWidth: .infinity)
+        .contentShape(Rectangle())
+    }
+
+    private func road(_ scale: LaneScale) -> some View {
         Canvas { base, size in
             var ctx = base
             ctx.scaleBy(x: size.width / 393, y: 1)
-            let h = size.height
-            ctx.fill(Path(CGRect(x: 0, y: 0, width: 393, height: h)), with: .color(Palette.asphalt))
-            for y in [4, h - 4] {
-                ctx.fill(Path(CGRect(x: 0, y: y - 0.9, width: 393, height: 1.8)), with: .color(.white.opacity(0.85)))
-            }
-            for i in 1..<max(2, rows) where i < rows {
-                var p = Path()
-                p.move(to: CGPoint(x: 0, y: laneHeight * CGFloat(i))); p.addLine(to: CGPoint(x: 393, y: laneHeight * CGFloat(i)))
-                ctx.stroke(p, with: .color(.white), style: StrokeStyle(lineWidth: 2.4, dash: [16, 13], dashPhase: 6))
-            }
-            ctx.fill(Path(CGRect(x: Self.stopLine - 4, y: 5, width: 8, height: h - 10)), with: .color(.white))
+            let left = Self.left, wide = 393 - left, high = size.height
+            ctx.fill(Path(CGRect(x: left - 6, y: 0, width: 6, height: high)), with: .color(Palette.shoulder))
+            ctx.fill(Path(CGRect(x: left, y: 0, width: wide, height: high)), with: Asphalt.shading)
+            ctx.fill(Path(CGRect(x: left + 5, y: 0, width: 1.8, height: high)), with: .color(.white.opacity(0.9)))
+            for i in 1..<Self.slots { drawDashes(ctx, x: left + Self.laneWidth * CGFloat(i), line: scale.line, height: high) }
+            Checker.draw(ctx, in: CGRect(x: left + 7, y: scale.line - 5, width: wide - 7, height: 10), rows: 2, columns: 56)
+            ctx.fill(Path(CGRect(x: 24, y: scale.line - 0.5, width: left - 30, height: 1)), with: .color(Palette.outline))
             for (i, l) in lanes.enumerated() {
-                let x = Self.nose(points: l.points, limit: l.limit), y = laneHeight * (CGFloat(i) + 0.5)
-                CarArt.draw(ctx, at: CGPoint(x: x - 19.5, y: y), angle: 0, scale: 0.72, color: l.passed ? Palette.marker : CarArt.grey)
+                let at = CGPoint(x: left + Self.laneWidth * (CGFloat(i) + 0.5), y: scale.line - scale.distance(l))
+                CarArt.draw(ctx, at: at, angle: -.pi / 2, scale: Self.carScale)
             }
         }
         .accessibilityHidden(true)
     }
 
-    @ViewBuilder private func lane(_ l: Lane) -> some View {
-        if let onTap {
-            Button { onTap(l.id) } label: { texts(l) }
-                .buttonStyle(QuietPress())
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(label(l))
-                .accessibilityAddTraits(.isButton)
-        } else {
-            texts(l).accessibilityElement(children: .ignore).accessibilityLabel(label(l))
+    /// Spurstriche in gleichen Abständen von der Ziellinie.
+    private func drawDashes(_ ctx: GraphicsContext, x: CGFloat, line: CGFloat, height: CGFloat) {
+        for n in -10...10 where n != 0 {
+            let middle = line + CGFloat(n) * 28 - (n > 0 ? 14 : -14)
+            guard middle > -7, middle < height + 7 else { continue }
+            ctx.fill(Path(CGRect(x: x - 1.5, y: middle - 7, width: 3, height: 14)), with: .color(.white))
         }
-    }
-
-    private func texts(_ l: Lane) -> some View {
-        GeometryReader { geo in
-            let k = geo.size.width / 393
-            let x = Self.nose(points: l.points, limit: l.limit)
-            // Vor der Linie ist rechts vom Auto nur Platz, wenn es weit genug weg steht.
-            let right = l.points > l.limit || x < Self.stopLine - 34
-            ZStack(alignment: .leading) {
-                if let date = l.date {
-                    Text(date.formatted(.dateTime.day().month(.abbreviated).locale(AppLang.locale)))
-                        .font(AppFont.text(15)).padding(.leading, 24)
-                }
-                Text(verbatim: "\(l.points)").font(AppFont.text(17, weight: .semibold))
-                    .frame(width: 40, alignment: right ? .leading : .trailing)
-                    .offset(x: k * (right ? x + 9 : x - 54) - (right ? 0 : 40))
-                if onTap != nil {
-                    Image(systemName: "chevron.right").font(.footnote.weight(.semibold))
-                        .frame(maxWidth: .infinity, alignment: .trailing).padding(.trailing, 24)
-                }
-            }
-            .foregroundStyle(.white)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-        }
-        .frame(height: laneHeight)
-        .contentShape(Rectangle())
-    }
-
-    private func label(_ l: Lane) -> String {
-        let day = l.date.map { $0.formatted(.dateTime.day().month(.wide).locale(AppLang.locale)) + ": " } ?? ""
-        return day + (l.passed ? T("exam.passedShort") : T("exam.failedShort")) + ", " + T("result.ruler.a11y", l.points, l.limit)
     }
 }
 
-/// Überschrift „Grenze 10“ genau über der Haltelinie.
-struct LimitLabel: View {
-    /// nil = die gezeigten Prüfungen haben verschiedene Grenzen, dann steht keine Zahl da.
-    let limit: Int?
-    var title: String?
+/// Eine einzelne Prüfung auf der Ergebnis-Seite: dieselbe Rechnung, das Auto fährt nach rechts über die Ziellinie.
+struct ResultLane: View {
+    let lane: ExamLanes.Lane
+
+    static let height: CGFloat = 92
+    static let carScale: CGFloat = 0.92
+    static func scale(_ lane: ExamLanes.Lane) -> LaneScale { .fit([lane], length: 393, minLine: 130, gap: 32) }
 
     var body: some View {
-        ZStack(alignment: .bottomLeading) {
-            if let title {
-                Text(title).font(AppFont.section).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader).padding(.leading, 24)
-                    .frame(maxWidth: 176, alignment: .leading).lineLimit(1).minimumScaleFactor(0.7)
+        let scale = Self.scale(lane)
+        VStack(alignment: .trailing, spacing: 6) {
+            Text(T("exam.passLine", lane.limit)).font(AppFont.text(14, weight: .semibold, relativeTo: .footnote)).foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true).padding(.horizontal, 24)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            Canvas { base, size in
+                var ctx = base
+                ctx.scaleBy(x: size.width / 393, y: 1)
+                let h = size.height, x = 393 - scale.line
+                ctx.fill(Path(CGRect(x: 0, y: 0, width: 393, height: h)), with: .color(Palette.shoulder))
+                ctx.fill(Path(CGRect(x: 0, y: 6, width: 393, height: h - 12)), with: Asphalt.shading)
+                for y in [CGFloat(11), h - 13] {
+                    ctx.fill(Path(CGRect(x: 0, y: y, width: 393, height: 2)), with: .color(.white.opacity(0.9)))
+                }
+                Checker.draw(ctx, in: CGRect(x: x - 7, y: 13, width: 14, height: h - 26), rows: 10, columns: 2)
+                CarArt.draw(ctx, at: CGPoint(x: x + scale.distance(lane), y: h / 2), angle: 0, scale: Self.carScale)
             }
-            GeometryReader { geo in
-                Text(limit.map { T("result.limit", $0) } ?? "").font(AppFont.text(14, relativeTo: .footnote)).foregroundStyle(Palette.muted).fixedSize()
-                    .position(x: geo.size.width * ExamLanes.stopLine / 393, y: geo.size.height / 2)
-            }
-            .frame(height: 22)
+            .frame(height: Self.height)
         }
-        .dynamicTypeSize(...DynamicTypeSize.large)
-        .padding(.bottom, 6)
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(lane.spoken)
     }
 }

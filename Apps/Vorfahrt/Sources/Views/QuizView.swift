@@ -2,7 +2,7 @@ import SwiftUI
 import PhotoCore
 
 /// Eine Frage: Kreuzung oder Schild randlos oben (nur wenn die Frage eines hat), Text, Antworten oder Zahlenfeld.
-/// Nach dem Prüfen: die Frage klein, das Urteil groß, bei Kreuzungen die Reihenfolge. Gemeinsam für Übung, Übungsprüfung und Nachlesen.
+/// Vorher die Lage klein, der Fragesatz groß; nach dem Prüfen das Urteil groß, bei Kreuzungen die Reihenfolge. Gemeinsam für Übung, Übungsprüfung und Nachlesen.
 struct QuestionBody: View {
     let question: Question
     @Binding var selected: Set<Int>
@@ -27,10 +27,12 @@ struct QuestionBody: View {
 
     /// Der Fragetext wächst nur bis etwa 27 pt, sonst passt bei größter Schrift keine Antwort mehr auf den Bildschirm.
     private var ask: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(question.text).font(AppFont.head(20, relativeTo: .title3)).foregroundStyle(Palette.ink)
+        let parts = QuizView.parts(question.text)
+        return VStack(alignment: .leading, spacing: 4) {
+            if !parts.lead.isEmpty { Text(parts.lead).font(AppFont.text(15)).foregroundStyle(Palette.muted) }
+            Text(parts.question).font(AppFont.head(19, relativeTo: .title3)).foregroundStyle(Palette.ink)
                 .accessibilityAddTraits(.isHeader)
-            Text(question.isNumber ? T("quiz.enterNumber") : T("quiz.several"))
+            Text(T(question.isNumber ? "quiz.enterNumber" : "quiz.several", question.points))
                 .font(AppFont.text(14, relativeTo: .footnote)).foregroundStyle(Palette.muted)
         }
         .fixedSize(horizontal: false, vertical: true)
@@ -48,12 +50,18 @@ struct QuestionBody: View {
 
     private var verdict: some View {
         VStack(alignment: .leading, spacing: 0) {
-            // Immer ganz: Der eigentliche Fragesatz steht am Ende.
-            Text(question.text).font(AppFont.text(15)).foregroundStyle(Palette.muted)
+            // Über einer Kreuzung bleibt das Bild stehen, es ist die Frage. Sonst steht sie hier ganz, nie abgeschnitten.
+            if question.scene == nil {
+                Text(question.text).font(AppFont.text(15)).foregroundStyle(Palette.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                    .padding(.bottom, 6)
+            }
+            Text(T("quiz.\(Self.verdict(question, selected: selected, number: Self.parse(number)).rawValue)"))
+                .font(AppFont.number(38)).tracking(-1).foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-            Text(T("quiz.\(Self.verdict(question, selected: selected, number: Self.parse(number)).rawValue)")).font(AppFont.head(28)).foregroundStyle(Palette.ink)
-                .accessibilityAddTraits(.isHeader).padding(.top, 6)
+                .accessibilityAddTraits(.isHeader)
             if let scene = question.scene {
                 Text(JunctionView.orderText(scene, sign: question.sign)).font(AppFont.text(17)).foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true).padding(.top, 2)
@@ -155,7 +163,7 @@ struct AnswerRow: View {
         }
     }
 
-    /// Vermerk und Begründung in einem Absatz: „Verpasst: gehört dazu. Beim Linksabbiegen …“
+    /// Vermerk und Begründung in einem Absatz: „Gehört auch dazu. Beim Linksabbiegen …“
     private var reason: Text? {
         let because = why.map { Text($0).font(AppFont.text(14, relativeTo: .footnote)).foregroundColor(Palette.muted) }
         guard let note else { return because }
@@ -234,11 +242,15 @@ struct AnswerBox: View {
     }
 }
 
-/// Kopf einer Frage: Schließen, Straßenbalken, rechts eine Aktion; darunter „8 von 15“, Thema und Punkte.
+/// Kopf einer Frage: Schließen, Straßenbalken, rechts eine Aktion. Der Balken zeigt den Stand (Vorlesehilfen lesen „Frage 8 von 15“ und das
+/// Thema); nur in der Prüfung stehen darunter Nummer und Restzeit.
 struct QuestionHeader<Trailing: View>: View {
     let index: Int
     let total: Int
-    let detail: String
+    /// Für Vorlesehilfen, z. B. das Thema.
+    var spoken = ""
+    /// Zeile unter dem Balken, nur in der Prüfung (Restzeit).
+    var detail: String?
     var detailColor = Palette.muted
     /// Schon beantwortete Fragen (gelbe Markierungen).
     let done: Int
@@ -249,28 +261,32 @@ struct QuestionHeader<Trailing: View>: View {
 
     var body: some View {
         VStack(spacing: 6) {
-            HStack(spacing: 8) {
+            HStack(spacing: 12) {
                 IconButton(symbol: "xmark", label: closeLabel, action: onClose)
-                Spacer(minLength: 0)
                 RoadStrip(total: total, done: done)
-                Spacer(minLength: 0)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(T("exam.question", index + 1, total) + (spoken.isEmpty ? "" : ", " + spoken))
                 trailing()
             }
-            let layout = typeSize.isAccessibilitySize
-                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
-            layout {
-                Text(T("quiz.count", index + 1, total)).font(AppFont.text(15, weight: .semibold)).foregroundStyle(Palette.ink)
-                    .accessibilityLabel(T("exam.question", index + 1, total))
-                if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
-                Text(detail).font(AppFont.text(15)).foregroundStyle(detailColor).lineLimit(1).minimumScaleFactor(0.7)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-            .padding(.horizontal, 12)
+            if let detail { line(detail) }
         }
-        .padding(.horizontal, 12).padding(.bottom, 12)
+        .padding(.horizontal, 24).padding(.top, 2).padding(.bottom, 12)
         // Bei sehr großer Schrift rollt die Seite fast immer: klare Kante statt angeschnittener Zeile im Nichts.
         .overlay(alignment: .bottom) { if typeSize.isAccessibilitySize { StopLine() } }
+    }
+
+    private func line(_ detail: String) -> some View {
+        let big = typeSize.isAccessibilitySize
+        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
+        return layout {
+            Text(T("quiz.count", index + 1, total)).font(AppFont.text(15, weight: .semibold)).foregroundStyle(Palette.ink)
+                .accessibilityHidden(true)
+            if !big { Spacer(minLength: 0) }
+            Text(detail).font(AppFont.text(15)).foregroundStyle(detailColor).lineLimit(1).minimumScaleFactor(0.7)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 }
 
@@ -336,7 +352,7 @@ struct QuizView: View {
     private func header(_ q: Question) -> some View {
         let flagged = store.state(q.id).flagged
         return QuestionHeader(index: offset + index, total: offset + questions.count,
-                              detail: T(q.topic.titleKey) + ", \(q.points)\u{00A0}" + T("quiz.points"),
+                              spoken: T(q.topic.titleKey),
                               done: offset + index + (checked ? 1 : 0), closeLabel: T("quiz.quit.title"), onClose: close) {
             IconButton(symbol: flagged ? "bookmark.fill" : "bookmark", label: flagged ? T("quiz.unflag") : T("quiz.flag")) { store.toggleFlag(q) }
         }
@@ -405,6 +421,13 @@ struct QuizView: View {
         return rest.count >= 24 ? rest : text
     }
 
+    /// Lage („Kreuzung ohne Zeichen …“) und Fragesatz. Ohne eigenen Fragesatz steht alles in der Frage.
+    static func parts(_ text: String) -> (lead: String, question: String) {
+        let question = lastSentence(text)
+        guard question != text, text.hasSuffix(question) else { return ("", text) }
+        return (String(text.dropLast(question.count)).trimmingCharacters(in: .whitespacesAndNewlines), question)
+    }
+
     /// Teilt eine Erklärung in den ersten Satz (Kurz-Tipp) und den Rest.
     static func split(_ text: String) -> (tip: String, rest: String) {
         let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -464,7 +487,7 @@ struct QuestionReview: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 HStack { Spacer(); IconButton(symbol: "xmark", label: T("common.close"), action: onClose) }
-                    .padding(.horizontal, 12).padding(.top, 12)
+                    .padding(.horizontal, 24).padding(.vertical, 12)
                 QuestionFigure(question: question, revealed: true)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(question.text).font(AppFont.head(20, relativeTo: .title3)).foregroundStyle(Palette.ink)
@@ -489,6 +512,7 @@ struct QuestionReview: View {
     }
 }
 
+/// Runder Knopf im Kopf einer Seite, überall gleich.
 struct IconButton: View {
     let symbol: String
     let label: String
@@ -496,7 +520,7 @@ struct IconButton: View {
     var body: some View {
         Button(action: action) {
             Image(systemName: symbol).font(.system(size: 18, weight: .semibold)).foregroundStyle(Palette.ink)
-                .frame(width: 44, height: 44).contentShape(Rectangle())
+                .frame(width: 44, height: 44).background(Palette.card, in: Circle()).contentShape(Circle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)

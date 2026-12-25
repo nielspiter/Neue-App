@@ -228,14 +228,14 @@ struct SessionView: View {
         .onAppear {
             if UserDefaults.standard.string(forKey: "shotOpen") == "legdone" {
                 store.seedLegDone()
-                wrong = ["p35", "v08", "t03"].compactMap { id in store.bank.first { $0.id == id } }
+                wrong = ["p35", "t03"].compactMap { id in store.bank.first { $0.id == id } }
             }
         }
     }
 }
 
-/// Nach einer Übungsrunde. Ist die Etappe geschafft, fährt das Auto über die Ziellinie; darunter groß die Tage in Folge, wie viele
-/// richtig waren und jede falsche Frage in einer Zeile zum Nachlesen.
+/// Nach einer Übungsrunde. Ist die Etappe geschafft, fährt das Auto auf der Zielgeraden über das Karoband; darunter groß, wie viele
+/// richtig waren, die Tage in Folge und jede falsche Frage in einer Zeile zum Nachlesen.
 struct LegDoneView: View {
     let session: Session
     let wrong: [Question]
@@ -243,11 +243,8 @@ struct LegDoneView: View {
     @Environment(LearningStore.self) private var store
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var typeSize
-    @State private var position: Double = Self.start
+    @State private var position: Double = 0
     @State private var review: Question?
-
-    private static let start = 0.36
-    private static let goal = 0.7
 
     private var legDone: Bool { session.kind == .leg && store.isLegDone(now: session.started) }
 
@@ -263,19 +260,21 @@ struct LegDoneView: View {
         VStack(spacing: 0) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    RoadView(form: .goal, marks: 5, done: 5, showsFinish: legDone, finishGap: 0.45, carAt: position, carScale: 1.36)
+                    FinishStraight(drive: position, showsFinish: legDone)
                     VStack(alignment: .leading, spacing: 0) {
                         Text(legDone ? T("done.leg", store.road(now: session.started).stage) : T("done.round"))
                             .font(AppFont.pageTitle).foregroundStyle(Palette.ink)
                             .frame(maxWidth: .infinity, alignment: .leading).fixedSize(horizontal: false, vertical: true)
                             .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                             .accessibilityAddTraits(.isHeader)
-                        if legDone, streak > 1 { streakLine }
-                        Text(scoreLine).font(AppFont.text(17)).foregroundStyle(Palette.ink)
-                            .fixedSize(horizontal: false, vertical: true).padding(.top, 6)
-                        mistakes.padding(.top, 16)
+                        scoreLine.padding(.top, 6)
+                        if legDone, streak > 1 {
+                            Text(T("done.streak", streak)).font(AppFont.text(17)).foregroundStyle(Palette.ink)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        mistakes.padding(.top, 28)
                     }
-                    .padding(.horizontal, 24).padding(.top, 4).padding(.bottom, 20)
+                    .padding(.horizontal, 24).padding(.top, 16).padding(.bottom, 20)
                 }
             }
             .ignoresSafeArea(edges: .top)
@@ -285,32 +284,20 @@ struct LegDoneView: View {
         .sheet(item: $review) { q in QuestionReview(question: q) { review = nil } }
         .onAppear {
             // Auch Bildschirmfotos zeigen sofort das Ende der Fahrt.
-            if reduceMotion || UserDefaults.standard.string(forKey: "shotOpen") == "legdone" { position = Self.goal } else {
-                withAnimation(.easeInOut(duration: 1.6).delay(0.35)) { position = Self.goal }
+            if reduceMotion || UserDefaults.standard.string(forKey: "shotOpen") == "legdone" { position = 1 } else {
+                withAnimation(.easeInOut(duration: 1.6).delay(0.35)) { position = 1 }
             }
         }
     }
 
     private var streak: Int { store.streak(now: session.started) }
 
-    /// Die große Zahl der Seite: Tage in Folge.
-    private var streakLine: some View {
-        let layout = typeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
-        return layout {
-            Text(verbatim: "\(streak)").font(AppFont.number(80)).tracking(-3.2).lineLimit(1)
-                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-            Text(T("done.streakLabel")).font(AppFont.text(19)).fixedSize(horizontal: false, vertical: true)
-                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-        }
-        .foregroundStyle(Palette.ink)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(T("done.streak", streak))
-    }
-
-    private var scoreLine: String {
-        let s = score
-        return T("done.score", s.right, s.count) + "."
+    /// Die große Zahl der Seite: richtige Antworten.
+    private var scoreLine: some View {
+        BigCount(number: score.right, rest: T("done.ofRight", score.count))
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(T("done.score", score.right, score.count))
     }
 
     @ViewBuilder private var mistakes: some View {
@@ -323,16 +310,16 @@ struct LegDoneView: View {
                 Button { review = q } label: {
                     HStack(spacing: 14) {
                         // Eine Zeile je Frage: nur der Fragesatz, ganz steht sie beim Antippen.
-                        Text(QuizView.lastSentence(q.text)).font(AppFont.text(15)).foregroundStyle(Palette.ink).multilineTextAlignment(.leading)
+                        Text(QuizView.lastSentence(q.text)).font(AppFont.text(16)).foregroundStyle(Palette.ink).multilineTextAlignment(.leading)
                             .lineLimit(typeSize.isAccessibilitySize ? nil : 1).minimumScaleFactor(0.85)
                             .frame(maxWidth: .infinity, alignment: .leading)
                         Chevron()
                     }
-                    .padding(.vertical, 8).frame(minHeight: 48).contentShape(Rectangle())
+                    .padding(.vertical, 8).frame(minHeight: 56).contentShape(Rectangle())
                 }
                 .buttonStyle(QuietPress())
                 .accessibilityLabel(q.text)
-                StopLine()
+                if q.id != wrong.last?.id { StopLine() }
             }
         }
     }

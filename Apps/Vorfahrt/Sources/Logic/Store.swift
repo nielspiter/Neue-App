@@ -434,7 +434,8 @@ final class LearningStore {
 
     // MARK: Beispieldaten für Bildschirmfotos (ersetzen immer den ganzen Lernstand)
 
-    /// `-seedDemo YES`: Etappe 12 nach elf Lerntagen, sieben von 15 Fragen beantwortet, noch 38 Tage; dazu drei Übungsprüfungen mit
+    /// `-seedDemo YES`: Etappe 12 nach elf Lerntagen (ein Tag ausgelassen, davor drei, danach acht in Folge),
+    /// sieben von 15 Fragen beantwortet, noch 38 Tage; dazu drei Übungsprüfungen mit
     /// 19, 14 und 9 Fehlerpunkten. Feste Zahlen, damit jedes Foto dasselbe zeigt: 9 unsicher, 118 neu, 84 fast sicher, 42 sicher.
     func seedDemo(days: Int = 11, answered: Int = 7, examIn: Int = 38, now: Date = .now) {
         deleteAll()
@@ -458,7 +459,8 @@ final class LearningStore {
             String(Stage.new.rawValue): HitTally(right: 114, total: 135), String(Stage.shaky.rawValue): HitTally(right: 20, total: 24),
             String(Stage.almost.rawValue): HitTally(right: 60, total: 65), String(Stage.solid.rawValue): HitTally(right: 40, total: 42)
         ]
-        data.doneDays = (1...max(1, days)).reversed().map { day(-$0) }
+        // `days` geschaffte Tage mit einer Lücke: So stehen Etappe 12 und 9 Tage in Folge nicht mit derselben Zahl da.
+        data.doneDays = (1...max(1, days + 1)).filter { $0 != days - 2 }.reversed().map { day(-$0) }
         data.examDate = day(examIn)
         data.legDay = today
         data.legTotal = 15; data.legFull = 15; data.legDone = answered; data.legRight = answered
@@ -510,7 +512,7 @@ final class LearningStore {
 
     /// Nur für Bildschirmfotos (`-shotOpen legdone`): den Rest der heutigen Etappe beantworten.
     func seedLegDone(now: Date = .now) {
-        for (i, q) in todayQuestions(now: now).enumerated() { record(q, correct: i > 2, leg: true, now: now) }
+        for (i, q) in todayQuestions(now: now).enumerated() { record(q, correct: i > 1, leg: true, now: now) }
     }
 
     /// Nur für Bildschirmfotos: Gratis-Fragen des Tages sind verbraucht (`-shotLimit YES`).

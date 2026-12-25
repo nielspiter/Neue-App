@@ -1,8 +1,8 @@
 import SwiftUI
 import PhotoCore
 
-/// Prüfung: ein Satz, was jetzt zu üben ist (oder dass es gut aussieht), die letzten drei Übungsprüfungen als Fahrspuren und genau der
-/// Knopf, den der Satz empfiehlt. Urteil, Bestehens-Chance, Rechenweg, Regeln und deren Stand stehen hinter „So rechnen wir“.
+/// Prüfung: das Urteil mit seinem Grund (Bestehens-Chance und unsicherstes Thema), die letzten drei Übungsprüfungen als Fahrspuren vor und
+/// hinter der Ziellinie und der Knopf, den das Urteil empfiehlt. Rechenweg, Regeln und deren Stand stehen hinter „So rechnen wir“.
 struct ExamHomeView: View {
     @Environment(LearningStore.self) private var store
     @Environment(AppNav.self) private var nav
@@ -24,15 +24,17 @@ struct ExamHomeView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 VStack(alignment: .leading, spacing: 0) {
-                    ScreenTitle(text: T("tab.exam"))
-                    readiness.padding(.top, 12)
-                    UnderlineButton(title: showHow ? T("topics.less") : T("exam.how")) {
-                        withAnimation(.easeOut(duration: 0.2)) { showHow.toggle() }
+                    let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 12))
+                    layout {
+                        ScreenTitle(text: T("tab.exam")).layoutPriority(1)
+                        if !big { Spacer(minLength: 0) }
+                        howButton
                     }
-                    if showHow { how.padding(.bottom, 8) }
+                    readiness.padding(.top, 16)
+                    if showHow { how.padding(.top, 14) }
                 }
                 .padding(.horizontal, 24)
-                results.padding(.top, 22)
+                results.padding(.top, 20)
                 VStack(alignment: .leading, spacing: 12) {
                     if let focus {
                         LaneButton(title: T("exam.practice", T(focus.titleKey))) {
@@ -44,7 +46,7 @@ struct ExamHomeView: View {
                         .font(AppFont.text(14, relativeTo: .footnote)).foregroundStyle(Palette.muted)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                .padding(.horizontal, 24).padding(.top, 28)
+                .padding(.horizontal, 24).padding(.top, 20)
             }
             .padding(.top, ScreenTitle.top).padding(.bottom, 32)
         }
@@ -56,13 +58,22 @@ struct ExamHomeView: View {
         .sheet(isPresented: $showAll) { allExams }
     }
 
+    private var howButton: some View {
+        Button { withAnimation(.easeOut(duration: 0.2)) { showHow.toggle() } } label: {
+            Text(showHow ? T("topics.less") : T("exam.how")).font(AppFont.text(15, weight: .semibold)).foregroundStyle(Palette.ink)
+                .lineLimit(big ? 3 : 1).minimumScaleFactor(0.7)
+                .padding(.horizontal, 16).padding(.vertical, 8).frame(minHeight: 44)
+                .background(Palette.card, in: Capsule()).contentShape(Capsule())
+        }
+        .buttonStyle(QuietPress())
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+    }
+
     private var how: some View {
         let rules = store.examRules
         var lines: [String] = []
         if !store.data.exams.isEmpty {
             let r = store.readiness
-            if focus != nil { lines.append(T("exam.level.\(level.rawValue)") + ".") }
-            lines.append(T("exam.chance", r.low, r.high))
             lines.append(T("exam.basis", r.answers) + " " + T("today.certainty", T("certainty.\(r.confidence)")) + ".")
             lines.append(T("today.estimateNote"))
         }
@@ -93,12 +104,18 @@ struct ExamHomeView: View {
 
     private var readiness: some View {
         let empty = store.data.exams.isEmpty
-        let statement = empty ? T("today.noEstimate")
-            : focus.map { T("exam.first", T($0.titleKey)) } ?? T("exam.level.\(level.rawValue)")
-        return VStack(alignment: .leading, spacing: 0) {
-            Text(statement).font(AppFont.number(30)).tracking(-0.6).foregroundStyle(Palette.ink)
+        let r = store.readiness
+        return VStack(alignment: .leading, spacing: 6) {
+            Text(empty ? T("today.noEstimate") : T("exam.level.\(level.rawValue)"))
+                .font(AppFont.number(28)).tracking(-0.6).foregroundStyle(Palette.ink)
                 .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-            if empty { Text(T("today.noEstimateText")).font(AppFont.text(17)).foregroundStyle(Palette.ink).padding(.top, 10) }
+            // Der Grund ist genau das, woraus das Urteil gerechnet ist; das Thema ist das des Knopfs darunter.
+            VStack(alignment: .leading, spacing: 0) {
+                Text(empty ? T("today.noEstimateText") : T("exam.chance", r.low, r.high) + ".")
+                if let focus { Text(T("exam.shakiest", T(focus.titleKey))) }
+            }
+            .font(AppFont.text(17)).foregroundStyle(Palette.ink)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         }
         .fixedSize(horizontal: false, vertical: true)
     }
@@ -108,7 +125,9 @@ struct ExamHomeView: View {
     private var results: some View {
         let last = Array(store.data.exams.suffix(Self.laneCount))
         return VStack(alignment: .leading, spacing: 0) {
-            if big {
+            if big, last.isEmpty {
+                EmptyView()
+            } else if big {
                 // Sehr große Schrift: Zeilen untereinander, die Spuren wären zu eng.
                 VStack(alignment: .leading, spacing: 0) {
                     Text(T("exam.lanes")).font(AppFont.section).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
@@ -120,19 +139,22 @@ struct ExamHomeView: View {
                 .padding(.horizontal, 24)
             } else {
                 let limits = Set(last.map(\.rules.maxPoints))
-                LimitLabel(limit: last.isEmpty ? store.examRules.maxPoints : limits.count == 1 ? limits.first : nil, title: T("exam.lanes"))
-                ExamLanes(lanes: last.map { ExamLanes.Lane($0) }, slots: Self.laneCount) { id in
+                ExamLanes(lanes: last.map { ExamLanes.Lane($0) },
+                          limit: last.isEmpty ? store.examRules.maxPoints : limits.count == 1 ? limits.first : nil) { id in
                     review = store.data.exams.first { $0.id == id }
                 }
             }
             VStack(alignment: .leading, spacing: 0) {
-                Text(T("exam.laneNote")).font(AppFont.text(14, relativeTo: .footnote)).foregroundStyle(Palette.muted)
-                    .fixedSize(horizontal: false, vertical: true)
+                // Nur wenn es vorkommt: Dieses Auto hält vor der Linie, obwohl seine Punkte gereicht hätten.
+                if !big, last.contains(where: { $0.failedByFives }) {
+                    Text(T("exam.fiveNote")).font(AppFont.text(14, relativeTo: .footnote)).foregroundStyle(Palette.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 if store.data.exams.count > Self.laneCount {
                     UnderlineButton(title: T("exam.all", store.data.exams.count)) { showAll = true }
                 }
             }
-            .padding(.horizontal, 24).padding(.top, 10)
+            .padding(.horizontal, 24)
         }
     }
 
@@ -303,9 +325,8 @@ struct ExamRunView: View {
     private var header: some View {
         TimelineView(.periodic(from: .now, by: 1)) { t in
             let left = draft.secondsLeft(now: t.date)
-            let points = q.map { ", \($0.points)\u{00A0}" + T("quiz.points") } ?? ""
             QuestionHeader(index: draft.index, total: draft.questionIDs.count,
-                           detail: T("quiz.minutesLeft", (left + 59) / 60) + points,
+                           detail: T("quiz.minutesLeft", (left + 59) / 60),
                            detailColor: left <= 300 ? Palette.bad : Palette.muted,
                            done: draft.answeredCount, closeLabel: T("exam.quit.title"), onClose: askQuit) {
                 IconButton(symbol: "square.grid.2x2", label: T("exam.overview")) { typing = false; showOverview = true }
@@ -393,7 +414,7 @@ struct ExamRunView: View {
     }
 }
 
-/// Ergebnis einer Übungsprüfung: bestanden oder nicht, die Fehlerpunkte als Auto vor oder hinter der Haltelinie und jede falsche
+/// Ergebnis einer Übungsprüfung: bestanden oder nicht, die Fehlerpunkte als Auto vor oder hinter der Ziellinie und jede falsche
 /// Frage mit eigener und richtiger Antwort. Dieselbe Seite öffnet sich auch aus dem Verlauf.
 struct ExamResultView: View {
     let record: ExamRecord
@@ -407,7 +428,7 @@ struct ExamResultView: View {
         let isLatest = store.data.exams.last?.id == record.id
         VStack(spacing: 0) {
             HStack { IconButton(symbol: "xmark", label: T("common.close"), action: onDone); Spacer(minLength: 0) }
-                .padding(.horizontal, 12).padding(.top, 2)
+                .padding(.horizontal, 24).padding(.vertical, 2)
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     VStack(alignment: .leading, spacing: 0) {
@@ -425,8 +446,7 @@ struct ExamResultView: View {
                         }
                     }
                     .padding(.horizontal, 24)
-                    LimitLabel(limit: record.rules.maxPoints).padding(.top, 16)
-                    ExamLanes(lanes: [ExamLanes.Lane(record, showsDate: false)], slots: 1, laneHeight: 72)
+                    ResultLane(lane: ExamLanes.Lane(record)).padding(.top, 16)
                     details(wrong, isLatest: isLatest).padding(.horizontal, 24)
                 }
                 .padding(.bottom, 36)

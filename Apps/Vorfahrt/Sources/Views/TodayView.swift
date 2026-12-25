@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Heute: „Etappe 12“, Resttage, die Etappe als Straße mit der Zahl der beantworteten Fragen, der Knopf und das Schild
+/// Heute: „Etappe 12“, Resttage, die Etappe als Straße mit „7 von 15 Fragen“, der Knopf und das Schild
 /// des Tages. Ist die Etappe geschafft oder die Gratis-Grenze erreicht, steht das statt der Zahl in der Straße.
 struct TodayView: View {
     @Environment(LearningStore.self) private var store
@@ -20,7 +20,7 @@ struct TodayView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 header.padding(.horizontal, 24)
-                StageRoad(statement: statement(remaining: remaining, blocked: blocked)).padding(.top, big ? 6 : -6)
+                StageRoad(statement: statement(remaining: remaining, blocked: blocked)).padding(.top, big ? 4 : 2)
                 VStack(alignment: .leading, spacing: 0) {
                     if blocked || remaining == 0 { ending(blocked: blocked).padding(.bottom, 18) }
                     button(remaining: remaining, done: progress.done, blocked: blocked)
@@ -31,7 +31,7 @@ struct TodayView: View {
                     if !hintSeen, !["de", "en"].contains(AppLang.current) { ContentHint { hintSeen = true }.padding(.top, 20) }
                     if let daySign { signOfTheDay(daySign).padding(.top, 12) }
                 }
-                .padding(.horizontal, 24).padding(.top, big ? 12 : 20)
+                .padding(.horizontal, 24).padding(.top, big ? 20 : 18)
             }
             .padding(.top, ScreenTitle.top).padding(.bottom, 24)
         }
@@ -47,15 +47,13 @@ struct TodayView: View {
 
     // MARK: Kopf
 
-    /// Bei sehr großer Schrift ohne Resttage (sie stehen auf „Ich“), sonst rutscht der Knopf aus dem ersten Bild.
     private var header: some View {
         VStack(alignment: .leading, spacing: 0) {
-            ScreenTitle(text: T("tab.today"))
-            Text(T("road.stage", store.road().stage)).font(AppFont.text(17, weight: .semibold)).foregroundStyle(Palette.ink)
-            if !big { Text(RoadText.days(store)).font(AppFont.text(15)).foregroundStyle(Palette.muted) }
+            ScreenTitle(text: T("road.stage", store.road().stage))
+            Text(RoadText.days(store)).font(AppFont.text(17)).foregroundStyle(Palette.muted)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         }
         .fixedSize(horizontal: false, vertical: true)
-        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 
     /// Aussage statt der Zahl in der Straße; nil = es ist noch etwas zu tun.
@@ -79,27 +77,42 @@ struct TodayView: View {
     /// Jeden Tag ein anderes Zeichen: erst raten, dann antippen.
     private func signOfTheDay(_ s: SignInfo) -> some View {
         Button { detail = s } label: {
-            // Sehr große Schrift: Zeichen über dem Text, sonst zerbricht „bedeutet“.
-            let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(spacing: 18))
-            layout {
-                SignView(number: s.number, size: big ? 84 : 64)
-                HStack(spacing: 0) {
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(T("today.sign")).font(AppFont.text(14, relativeTo: .footnote)).foregroundStyle(Palette.muted)
-                        Text(T("today.signAsk")).font(AppFont.text(17, weight: .semibold)).foregroundStyle(Palette.ink)
+            Group {
+                if big {
+                    // Sehr große Schrift: Zeichen und Name nebeneinander, die Frage darunter in ganzer Breite.
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack(spacing: 16) {
+                            SignView(number: s.number, size: 72)
+                            signName
+                            Spacer(minLength: 0)
+                        }
+                        signQuestion
                     }
-                    .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
-                    .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-                    Spacer(minLength: 8)
-                    Chevron()
+                } else {
+                    HStack(spacing: 16) {
+                        SignView(number: s.number, size: 56)
+                        VStack(alignment: .leading, spacing: 0) { signName; signQuestion }
+                        Spacer(minLength: 8)
+                        Chevron()
+                    }
                 }
             }
+            .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             .padding(.vertical, 16).contentShape(Rectangle())
         }
         .buttonStyle(QuietPress())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(T("today.sign") + ". " + T("today.signAsk"))
         .accessibilityAddTraits(.isButton)
+    }
+
+    private var signName: some View {
+        Text(T("today.sign")).font(AppFont.text(14, relativeTo: .footnote)).foregroundStyle(Palette.muted)
+    }
+
+    private var signQuestion: some View {
+        Text(T("today.signAsk")).font(AppFont.text(17, weight: .semibold)).foregroundStyle(Palette.ink)
     }
 
     /// Etappe zu Ende: sagt ehrlich, was noch offen ist. „Nichts fällig“ steht nur da, wenn es stimmt.

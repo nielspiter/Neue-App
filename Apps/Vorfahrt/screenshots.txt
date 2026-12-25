@@ -29,6 +29,9 @@ plan -shotStage 1 -seedPlan YES
 # Dunkel
 dark
 16-heute-dunkel -shotStage 2 -seedDemo YES
+pruefung-dunkel -shotStage 2 -seedDemo YES -startTab exam
+geschafft-dunkel -shotStage 2 -seedDemo YES -shotOpen legdone
+bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
 light
 
 # Größte Schrift
@@ -36,8 +39,11 @@ light
 18-gross-frage -shotStage 2 -seedDemo YES -shotOpen quiz -shotID p35 -shotNumber 8 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 19-gross-frage-antworten -shotStage 2 -seedDemo YES -shotOpen quiz -shotID p35 -shotNumber 8 -shotPick YES -shotScroll bottom -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 20-gross-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-pruefung -shotStage 2 -seedDemo YES -startTab exam -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 21-gross-bezahlseite-unten -shotStage 2 -seedDemo YES -showPaywall YES -shotScroll bottom -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 
 # Engste Seiten in Französisch und Polnisch
 fr-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -app.language fr
+fr-pruefung -shotStage 2 -seedDemo YES -startTab exam -app.language fr
+pl-heute -shotStage 2 -seedDemo YES -app.language pl
 pl-themen -shotStage 2 -seedDemo YES -startTab topics -app.language pl

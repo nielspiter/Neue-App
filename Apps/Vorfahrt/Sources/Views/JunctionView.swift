@@ -14,15 +14,12 @@ struct JunctionView: View {
 
     enum Car: Hashable { case own, fromRight, fromLeft, oncoming }
 
-    var height: CGFloat { switch size { case .normal: 240; case .checked: 180; case .large: 200 } }
-    private var half: CGFloat { switch size { case .normal: 46; case .checked: 42; case .large: 36 } }
-    private var carScale: CGFloat { switch size { case .normal: 1.02; case .checked: 0.92; case .large: 0.78 } }
+    var height: CGFloat { switch size { case .normal: 264; case .checked: 220; case .large: 200 } }
+    private var half: CGFloat { switch size { case .normal: 49; case .checked: 44; case .large: 36 } }
+    private var carScale: CGFloat { switch size { case .normal: 1.12; case .checked: 0.98; case .large: 0.78 } }
     /// Näher an die Kreuzung, damit kein Auto am Rand abgeschnitten ist.
-    private var closer: CGFloat { switch size { case .normal: 0; case .checked: 6; case .large: 7 } }
-    private var middle: CGFloat { switch size { case .normal: 113; case .checked: 100; case .large: 100 } }
-
-    /// Nach dem Prüfen das ganze Bild etwas kleiner: Frage und Antworten sollen darunter ganz zu lesen sein.
-    private var zoom: CGFloat { size == .checked ? 0.88 : 1 }
+    private var closer: CGFloat { switch size { case .normal: 0; case .checked: 3; case .large: 7 } }
+    private var middle: CGFloat { switch size { case .normal: 128; case .checked: 106; case .large: 100 } }
 
     /// Wer steht wo und biegt links ab?
     static func cars(_ s: JunctionScene) -> [(car: Car, turnsLeft: Bool)] {
@@ -62,13 +59,13 @@ struct JunctionView: View {
     }
 
     var body: some View {
-        Canvas { base, full in
-            var ctx = base
-            ctx.scaleBy(x: zoom, y: zoom)
-            let size = CGSize(width: full.width / zoom, height: full.height / zoom)
+        Canvas { ctx, size in
             let c = CGPoint(x: size.width / 2, y: middle)
             ctx.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Palette.ground))
-            ctx.fill(street(c, size), with: .color(Palette.asphalt))
+            // Weißer Bordstein rundum, dann die Fahrbahn.
+            let road = street(c, size)
+            ctx.stroke(road, with: .color(.white.opacity(0.75)), lineWidth: 12)
+            ctx.fill(road, with: Asphalt.shading)
             ctx.stroke(dashes(c, size), with: .color(.white), style: StrokeStyle(lineWidth: 2.6, dash: [15, 11]))
             for item in Self.cars(scene) { draw(item.car, turnsLeft: item.turnsLeft, in: ctx, center: c) }
             if showsOrder {
@@ -83,7 +80,7 @@ struct JunctionView: View {
 
     /// Fahrbahnen mit runden Ecken; an der Einmündung fehlt der obere Arm.
     private func street(_ c: CGPoint, _ size: CGSize) -> Path {
-        let r: CGFloat = 16
+        let r: CGFloat = 20
         let left = c.x - half, right = c.x + half, top = c.y - half, bottom = c.y + half
         return Path { p in
             p.move(to: CGPoint(x: 0, y: top))
@@ -105,7 +102,7 @@ struct JunctionView: View {
     }
 
     private func dashes(_ c: CGPoint, _ size: CGSize) -> Path {
-        let gap = half + 16
+        let gap = half + 22
         return Path { p in
             p.move(to: CGPoint(x: c.x - gap, y: c.y)); p.addLine(to: CGPoint(x: 0, y: c.y))
             p.move(to: CGPoint(x: c.x + gap, y: c.y)); p.addLine(to: CGPoint(x: size.width, y: c.y))
@@ -122,6 +119,13 @@ struct JunctionView: View {
         switch car { case .own: Palette.marker; case .oncoming: CarArt.grey; case .fromRight, .fromLeft: CarArt.blue }
     }
 
+    private static func paint(_ car: Car) -> CarArt.Paint {
+        switch car { case .own: .own; case .oncoming: .grey; case .fromRight, .fromLeft: .blue }
+    }
+
+    /// Biegt das eigene Auto in die Spur ein, in der Blau geradeaus fährt? Dann endet der blaue Pfeil vorher, damit sich beide nicht decken.
+    static func sharesLane(_ s: JunctionScene) -> Bool { s == .tee || s == .rightAndOncoming }
+
     /// Zeichnet jedes Auto so, als käme es von unten, und dreht die Fläche passend.
     private func draw(_ car: Car, turnsLeft: Bool, in base: GraphicsContext, center: CGPoint) {
         var ctx = base
@@ -132,26 +136,28 @@ struct JunctionView: View {
         let tip: CGPoint
         var way = Path()
         if turnsLeft {
-            way.move(to: CGPoint(x: lane, y: half))
+            way.move(to: CGPoint(x: lane, y: half - 4))
             if scene == .bothLeft {
                 // Voreinander: Beide bleiben auf ihrer Seite der Mitte, die Wege kreuzen sich nicht.
                 tip = CGPoint(x: -half - 40, y: -lane + 3)
                 way.addQuadCurve(to: tip, control: CGPoint(x: lane * 0.45, y: lane * 0.2))
             } else {
-                // Weiter innen in der Spur: Sonst liegt die Spitze auf der des Autos, das dieselbe Spur geradeaus fährt.
-                tip = CGPoint(x: -half - 46, y: -lane + 13)
-                way.addQuadCurve(to: tip, control: CGPoint(x: lane - 3, y: -lane + 13))
+                // Der Pfeil endet mitten in der eigenen Spur der Querstraße, nie an der Mittellinie.
+                tip = CGPoint(x: -half - 54, y: -lane)
+                way.addCurve(to: CGPoint(x: -half + 4, y: -lane), control1: CGPoint(x: lane, y: 4), control2: CGPoint(x: 6, y: -lane))
+                way.addLine(to: tip)
             }
         } else {
-            way.move(to: CGPoint(x: lane, y: side ? half + 10 : half - 3))
-            tip = CGPoint(x: lane, y: side ? -half - 6 : -half - 18)
+            way.move(to: CGPoint(x: lane, y: side ? half + 12 : half - 3))
+            tip = CGPoint(x: lane, y: !side ? -half - 18 : Self.sharesLane(scene) ? 6 : -half - 6)
             way.addLine(to: tip)
         }
-        let line = StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round)
+        let line = StrokeStyle(lineWidth: 3.6, lineCap: .round, lineJoin: .round)
         ctx.stroke(way, with: .color(color), style: line)
         ctx.stroke(head(at: tip, left: turnsLeft), with: .color(color), style: line)
-        let y = half + (side ? 46 : car == .own ? 36 : 32) - closer
-        CarArt.draw(ctx, at: CGPoint(x: lane, y: y), angle: -.pi / 2, scale: carScale, color: color, blinksLeft: turnsLeft)
+        let y = half + (side ? 47 : car == .own ? 38 : 35) - closer
+        CarArt.draw(ctx, at: CGPoint(x: lane, y: y), angle: -.pi / 2, scale: carScale, paint: Self.paint(car),
+                    blinksLeft: turnsLeft, turned: Self.turn(car))
     }
 
     /// Pfeilspitze: nach links oder nach oben.
@@ -166,13 +172,13 @@ struct JunctionView: View {
     /// Zahl im Kreis neben der Fahrbahn.
     private func badge(_ n: Int, for car: Car, in ctx: GraphicsContext, center c: CGPoint) {
         let offset: CGPoint = switch car {
-        case .own: CGPoint(x: half + 26, y: half + 38)
-        case .fromRight: CGPoint(x: half + 46, y: -half - 24)
-        case .fromLeft: CGPoint(x: -half - 46, y: half + 24)
-        case .oncoming: CGPoint(x: -half - 26, y: -half - 34)
+        case .own: CGPoint(x: half + 28, y: half + 34)
+        case .fromRight: CGPoint(x: half + 52, y: -half - 24)
+        case .fromLeft: CGPoint(x: -half - 52, y: half + 24)
+        case .oncoming: CGPoint(x: -half - 28, y: -half - 30)
         }
         let p = CGPoint(x: c.x + offset.x, y: c.y + offset.y)
-        ctx.fill(Path(ellipseIn: CGRect(x: p.x - 15, y: p.y - 15, width: 30, height: 30)), with: .color(Palette.bg))
-        ctx.draw(Text(verbatim: "\(n)").font(.custom("NataSans-SemiBold", fixedSize: 17)).foregroundColor(Palette.ink), at: p)
+        ctx.fill(Path(ellipseIn: CGRect(x: p.x - 16, y: p.y - 16, width: 32, height: 32)), with: .color(Palette.bg))
+        ctx.draw(Text(verbatim: "\(n)").font(.custom("NataSans-SemiBold", fixedSize: 18)).foregroundColor(Palette.ink), at: p)
     }
 }

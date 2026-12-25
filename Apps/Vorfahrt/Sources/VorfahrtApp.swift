@@ -68,7 +68,7 @@ struct VorfahrtApp: App {
     }
 }
 
-/// Nach dem Fragebogen: ein Satz, ob das Tagesziel für alle Fragen reicht, und je Tagesziel eine Straße, so lang wie der Anteil der
+/// Nach dem Fragebogen: zuerst das Erreichbare (so viele Fragen lernt man bis zur Prüfung kennen), dann je Tagesziel eine Straße, so lang wie der Anteil der
 /// Fragen, die man damit bis zur Prüfung kennenlernt. Antippen wählt.
 struct FirstPlanView: View {
     let onContinue: () -> Void
@@ -87,7 +87,7 @@ struct FirstPlanView: View {
 
     /// Sagt nur dann „reichen für alle“, wenn der Plan das bis zur Prüfung wirklich schafft.
     static func statement(perDay: Int, seen: Int, total: Int) -> String {
-        seen >= total ? T("plan.enough", perDay, total) : T("plan.short", perDay)
+        seen >= total ? T("plan.enough", perDay, total) : T("plan.seen", seen)
     }
 
     var body: some View {
@@ -95,23 +95,25 @@ struct FirstPlanView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     ScreenTitle(text: T("plan.kicker"))
-                    Text(RoadText.days(store)).font(AppFont.text(15)).foregroundStyle(Palette.muted)
+                    Text(RoadText.days(store)).font(AppFont.text(17)).foregroundStyle(Palette.muted)
                         .fixedSize(horizontal: false, vertical: true)
                     if !choices.isEmpty {
                         Text(Self.statement(perDay: perDay, seen: store.seenAtExam(perDay: perDay), total: store.bank.count))
-                            .font(AppFont.number(30)).tracking(-0.6).foregroundStyle(Palette.ink)
+                            .font(AppFont.number(38)).tracking(-1).foregroundStyle(Palette.ink)
                             .fixedSize(horizontal: false, vertical: true)
                             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                            .padding(.top, 24)
+                            .padding(.top, 40)
+                        Text(T("plan.repeats")).font(AppFont.text(17)).foregroundStyle(Palette.ink)
+                            .fixedSize(horizontal: false, vertical: true).padding(.top, 8)
                         VStack(spacing: 0) {
                             ForEach(Array(choices.enumerated()), id: \.offset) { i, n in choice(n, isDefault: i == 0) }
                         }
-                        .padding(.top, 16)
+                        .padding(.top, 28)
                     }
                     Text(note).font(AppFont.text(14, relativeTo: .footnote)).foregroundStyle(Palette.muted)
                         .fixedSize(horizontal: false, vertical: true).padding(.top, 20)
                 }
-                .padding(.horizontal, 24).padding(.top, 24).padding(.bottom, 28)
+                .padding(.horizontal, 24).padding(.top, ScreenTitle.top).padding(.bottom, 28)
             }
             LaneButton(title: T("plan.go"), action: onContinue).padding(.horizontal, 24).padding(.vertical, 10).fixedFooter()
         }

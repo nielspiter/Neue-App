@@ -193,7 +193,7 @@ final class VorfahrtTests: XCTestCase {
     }
 
     /// FeV Anlage 7 Nr. 1.2.3: Zwei falsche Fragen mit 5 Punkten heißen nicht bestanden, obwohl 10 Punkte sonst erlaubt sind.
-    /// Geprüft auf dem ganzen Weg: abgeben, Verlauf, Satz im Ergebnis, graues Auto vor der Linie.
+    /// Geprüft auf dem ganzen Weg: abgeben, Verlauf, Satz im Ergebnis, Auto vor der Ziellinie.
     @MainActor func testTwoFivesFailWithTenPoints() throws {
         let store = LearningStore(bank: bank("de"), url: nil)
         let sample = store.sampleExam(wrong: ["e01", "p01"], date: noon)
@@ -207,7 +207,8 @@ final class VorfahrtTests: XCTestCase {
         XCTAssertEqual(ExamResultView.summary(rec), T("result.twoFives", 10))
         let lane = ExamLanes.Lane(rec)
         XCTAssertFalse(lane.passed)
-        XCTAssertLessThan(ExamLanes.nose(points: lane.points, limit: lane.limit), ExamLanes.stopLine)
+        XCTAssertLessThan(ExamLanes.scale([lane]).distance(lane), 0)
+        XCTAssertLessThan(ResultLane.scale(lane).distance(lane), 0)
         // Zehn Punkte ohne zwei Fünfer sind bestanden, elf Punkte scheitern an den Punkten.
         XCTAssertTrue(ExamRules().evaluate(wrong: [question(5), question(3), question(2)]).passed)
         let eleven = store.sampleExam(wrong: ["g01", "g02", "t03"], date: noon)
@@ -216,16 +217,61 @@ final class VorfahrtTests: XCTestCase {
         XCTAssertEqual(ExamResultView.summary(eleven), T("result.tooMany", 11, 10))
     }
 
-    /// Über der Grenze steht das ganze Auto hinter der Haltelinie, sonst ganz davor; mehr Punkte nie weiter links.
-    @MainActor func testCarsStandClearOfTheStopLine() {
-        for limit in [10, 6] {
-            for points in 0...40 {
-                let nose = ExamLanes.nose(points: points, limit: limit)
-                if points > limit { XCTAssertGreaterThan(nose - 39, ExamLanes.stopLine) } else { XCTAssertLessThan(nose, ExamLanes.stopLine - 4) }
-                if points > 0 { XCTAssertGreaterThanOrEqual(nose, ExamLanes.nose(points: points - 1, limit: limit)) }
-                XCTAssertLessThanOrEqual(nose, 330)
+    private func lane(_ points: Int, kind: ExamKind = .first, fives: Bool = false) -> ExamLanes.Lane {
+        let limit = ExamRules(kind).maxPoints
+        return ExamLanes.Lane(ExamRecord(date: noon, errorPoints: points, passed: points <= limit && !fives, byTopic: [:], kind: kind))
+    }
+
+    /// Bestanden liegt hinter der Ziellinie, nicht bestanden davor; nie steht ein Auto darauf, und mehr Punkte sind nie weiter vorn.
+    @MainActor func testExamLanesPutPassedBehindTheLine() {
+        for kind in ExamKind.allCases {
+            let limit = ExamRules(kind).maxPoints
+            for other in [0, limit, 19, 60] {
+                var last = CGFloat.infinity
+                for points in 0...60 {
+                    let l = lane(points, kind: kind), pair = [l, lane(other, kind: kind)]
+                    let scale = ExamLanes.scale(pair), d = scale.distance(l)
+                    if points <= limit { XCTAssertGreaterThanOrEqual(d, 22) } else { XCTAssertLessThanOrEqual(d, -22) }
+                    // Halbe Autolänge 17: Alles bleibt auf der Fahrbahn.
+                    XCTAssertGreaterThanOrEqual(scale.line - d, 17, "\(points)/\(other)")
+                    XCTAssertLessThanOrEqual(scale.line - d, ExamLanes.height - 17, "\(points)/\(other)")
+                    let fixed = LaneScale(step: 3, line: 100, gap: 22).distance(l)
+                    XCTAssertLessThanOrEqual(fixed, last)
+                    last = fixed
+                    let single = ResultLane.scale(l), x = 393 - single.line + single.distance(l)
+                    XCTAssertTrue((25...368).contains(x), "\(points): \(x)")
+                }
             }
         }
+    }
+
+    /// Maßstäblich: Von 19 zu 14 und von 14 zu 9 Fehlerpunkten sind es gleich viele Punkte, also gleich viel Weg.
+    @MainActor func testExamLanesAreToScale() {
+        let lanes = [lane(19), lane(14), lane(9)], scale = ExamLanes.scale(lanes), d = lanes.map(scale.distance)
+        XCTAssertEqual(scale.step, LaneScale.fullStep)
+        XCTAssertEqual(d[1] - d[0], 5 * scale.step, accuracy: 0.001)
+        XCTAssertEqual(d[2] - d[1], 5 * scale.step, accuracy: 0.001)
+    }
+
+    /// Der Kauf läuft nie ab (`Purchases`: Einmalkauf ohne Ende). Also darf die Bezahlseite kein Ende nennen und kein Abo.
+    func testPaywallNamesTheRealDuration() {
+        XCTAssertNotNil(AppRecipe.config.subscriptions.oneTime.lifetimeID)
+        XCTAssertNil(AppRecipe.config.subscriptions.oneTime.passID)
+        let before = UserDefaults.standard.string(forKey: AppLang.key)
+        defer { UserDefaults.standard.set(before, forKey: AppLang.key) }
+        UserDefaults.standard.set("de", forKey: AppLang.key)
+        XCTAssertTrue(T("paywall.sub").contains("dauerhaft"))
+        XCTAssertFalse(T("paywall.sub").contains("bis Sie"))
+        XCTAssertTrue(T("paywall.free.exams", FreeLimits.examsPerDay).contains("Übungsprüfung am"))
+    }
+
+    /// Straße der Bezahlseite: 15 Markierungen bis zur Haltelinie, dahinter noch Weg bis zum Ziel, alles auf dem geraden Stück.
+    @MainActor func testPaywallRoadMatchesTheFreeLimit() {
+        let track = PaywallRoad.track(height: 455)
+        let stop = track.point(PaywallRoad.way(to: 170))
+        XCTAssertEqual(stop.x, PaywallRoad.x, accuracy: 0.5)
+        XCTAssertEqual(stop.y, 170, accuracy: 1)
+        XCTAssertEqual(track.point(PaywallRoad.way(to: 337)).y, 337, accuracy: 1)
     }
 
     /// Die App nennt keine Prüfungszeit als amtlich: Vor dem Start steht keine, im Rechenweg heißt sie „unsere Übungszeit“.
@@ -464,11 +510,11 @@ final class VorfahrtTests: XCTestCase {
                     last = s
                 }
                 let step = form.track.length * (form.last - form.first) / CGFloat(marks)
-                XCTAssertLessThan(last, form.track.length * form.last + step * 0.62)
+                XCTAssertLessThan(last, form.track.length * form.last + step * RoadView.finishGap)
                 XCTAssertEqual(RoadView.carPosition(form: form, marks: marks, done: 99), last, "Nie über die letzte Markierung hinaus")
             }
             let start = form.track.point(RoadView.carPosition(form: form, marks: 15, done: 0))
-            let finish = form.track.point(form.track.length * form.last + form.track.length * (form.last - form.first) / 15 * 0.62)
+            let finish = form.track.point(form.track.length * form.last + form.track.length * (form.last - form.first) / 15 * RoadView.finishGap)
             for p in [start, finish] {
                 XCTAssertTrue((12...RoadForm.designWidth - 12).contains(p.x) && (0...form.height).contains(p.y), "Straße \(i): \(p)")
             }
@@ -612,7 +658,7 @@ final class VorfahrtTests: XCTestCase {
         XCTAssertEqual(store.data.exams.map(\.passed), [false, false, true])
         for e in store.data.exams { XCTAssertEqual(Set(e.questionIDs ?? []).count, 30) }
         XCTAssertEqual(store.data.doneDays.count, 11)
-        XCTAssertEqual(store.streak(now: noon), 11)
+        XCTAssertEqual(store.streak(now: noon), 8)
         XCTAssertEqual(store.road(now: noon).stage, 12)
         XCTAssertEqual(store.examDay(now: noon), .ahead(38))
         XCTAssertEqual(store.legProgress(now: noon).done, 7)
@@ -621,8 +667,8 @@ final class VorfahrtTests: XCTestCase {
         XCTAssertEqual(Readiness.level(low: store.readiness.low, high: store.readiness.high), .unsure)
         store.seedLegDone(now: noon)
         XCTAssertTrue(store.isLegDone(now: noon))
-        XCTAssertEqual(store.legScore(now: noon)?.right, 12)
-        XCTAssertEqual(store.streak(now: noon), 12)
+        XCTAssertEqual(store.legScore(now: noon)?.right, 13)
+        XCTAssertEqual(store.streak(now: noon), 9)
         XCTAssertEqual(store.road(now: noon).stage, 12)
     }
 
@@ -849,7 +895,7 @@ final class VorfahrtTests: XCTestCase {
         for n in [15, 25, 40] {
             let seen = store.seenAtExam(perDay: n, now: noon)
             XCTAssertLessThan(seen, total)
-            XCTAssertEqual(FirstPlanView.statement(perDay: n, seen: seen, total: total), T("plan.short", n))
+            XCTAssertEqual(FirstPlanView.statement(perDay: n, seen: seen, total: total), T("plan.seen", seen))
         }
         XCTAssertEqual(FirstPlanView.statement(perDay: 40, seen: total, total: total), T("plan.enough", 40, total))
     }
@@ -884,6 +930,14 @@ final class VorfahrtTests: XCTestCase {
                        "Wen müssen Sie durchfahren lassen?")
         XCTAssertEqual(QuizView.lastSentence("Sie nähern sich diesem Zeichen. Was gilt?"), "Sie nähern sich diesem Zeichen. Was gilt?")
         XCTAssertEqual(QuizView.lastSentence("Was gilt für das Handy am Steuer?"), "Was gilt für das Handy am Steuer?")
+        // Lage und Fragesatz ergeben zusammen immer den ganzen Text, bei jeder Frage.
+        for lang in ["de", "en"] {
+            for q in bank(lang) {
+                let p = QuizView.parts(q.text)
+                XCTAssertFalse(p.question.isEmpty, q.id)
+                XCTAssertEqual((p.lead + p.question).filter { !$0.isWhitespace }, q.text.filter { !$0.isWhitespace }, q.id)
+            }
+        }
     }
 
     /// Das kleine Auto (mit Spiegeln 32,6 hoch) hat Abstand zu Mittelstrichen und Rand.
@@ -891,9 +945,6 @@ final class VorfahrtTests: XCTestCase {
         let strip = 16.3 * RoadStrip.carScale
         XCTAssertGreaterThan(RoadStrip.carY - strip, RoadStrip.markY + 1.5 + 2)
         XCTAssertLessThan(RoadStrip.carY + strip, RoadStrip.height - 3)
-        let lane = 16.3 * FreeLane.carScale
-        XCTAssertGreaterThan(FreeLane.carY - lane, FreeLane.height / 2 + 1.7 + 2)
-        XCTAssertLessThan(FreeLane.carY + lane, FreeLane.height - FreeLane.edge - 0.9 - 2)
     }
 
     /// „Th“ darf in keinem Schnitt zu einem Zeichen verschmelzen (die Originalschrift rückt das h unter das T).
