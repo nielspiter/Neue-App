@@ -322,6 +322,19 @@ enum PageFit {
 }
 
 extension View {
+    /// Sehr große Schrift: Eine durchlaufende Zeile läuft über der festen Leiste weich aus, statt hart abzubrechen.
+    func fadesAbove(_ isOn: Bool = true) -> some View {
+        overlay(alignment: .top) {
+            if isOn {
+                LinearGradient(colors: [FangStyle.paper.opacity(0), FangStyle.paper], startPoint: .top, endPoint: .bottom)
+                    .frame(height: 28)
+                    .offset(y: -28)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
+        }
+    }
+
     /// Merkt sich die Höhe dieser Ansicht, auf Wunsch mit dem Rand unter der Statusleiste.
     func readsHeight(_ height: Binding<CGFloat>, withTopInset: Bool = false) -> some View {
         background {
@@ -401,6 +414,7 @@ struct FangActionPage<Content: View, Actions: View, More: View>: View {
                         buttons.padding(.top, PageFit.gap - 1)
                     }
                     .background(FangStyle.paper.ignoresSafeArea(edges: .bottom))
+                    .fadesAbove(typeSize.isAccessibilitySize)
                 }
             }
         }

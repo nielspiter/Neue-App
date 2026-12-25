@@ -43,6 +43,7 @@ struct FangPaywall: View {
                             buyButton(selected).padding(.horizontal, FangStyle.gutter).padding(.top, 10).padding(.bottom, 4)
                         }
                         .background(FangStyle.paper.ignoresSafeArea(edges: .bottom))
+                        .fadesAbove()
                     }
             } else {
                 // Beide Preise, Knopf und Bedingungen stehen immer ganz da: Wird es eng, wird zuerst das Bild kleiner und fällt dann weg, dann rollt alles.
@@ -296,6 +297,7 @@ private struct PlanRow: View {
                         Text(plan.name).font(FangStyle.font(17, isOn ? .semibold : .regular)).foregroundStyle(FangStyle.ink)
                         if !large { detail }
                     }
+                    .layoutPriority(1)
                     if !large { Spacer(minLength: 0) }
                     Text(plan.title)
                         .font(FangStyle.font(17, isOn ? .semibold : .regular))
