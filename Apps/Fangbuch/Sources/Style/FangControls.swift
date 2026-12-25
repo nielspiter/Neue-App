@@ -30,9 +30,12 @@ struct FangHeader<Trailing: View>: View {
     let label: String
     let action: () -> Void
     let trailing: Trailing
+    /// Hauptseiten einer Gruppe (Rekorde) tragen ihren Titel groß, wie die Seiten der Leiste.
+    let size: CGFloat
 
-    init(title: String, symbol: String, label: String, action: @escaping () -> Void, @ViewBuilder trailing: () -> Trailing) {
+    init(title: String, size: CGFloat = 17, symbol: String, label: String, action: @escaping () -> Void, @ViewBuilder trailing: () -> Trailing) {
         self.title = title
+        self.size = size
         self.symbol = symbol
         self.label = label
         self.action = action
@@ -43,7 +46,7 @@ struct FangHeader<Trailing: View>: View {
         HStack(spacing: 12) {
             FangCircleButton(symbol: symbol, label: label, action: action)
             Text(title)
-                .font(FangStyle.font(17, .semibold))
+                .font(FangStyle.font(size, .semibold))
                 .foregroundStyle(FangStyle.ink)
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
@@ -73,13 +76,14 @@ extension FangHeader where Trailing == EmptyView {
 private struct FangSubpage<Trailing: View>: ViewModifier {
     @Environment(\.dismiss) private var dismiss
     let title: String
+    let size: CGFloat
     let trailing: Trailing
 
     func body(content: Content) -> some View {
         content
             .safeAreaInset(edge: .top, spacing: 0) {
                 VStack(spacing: 0) {
-                    FangHeader(title: title, symbol: "chevron.left", label: T("common.back"), action: { dismiss() }) { trailing }
+                    FangHeader(title: title, size: size, symbol: "chevron.left", label: T("common.back"), action: { dismiss() }) { trailing }
                     Rectangle().fill(FangStyle.hairline).frame(height: FangStyle.hair)
                 }
                 .background(FangStyle.paper.ignoresSafeArea(edges: .top))
@@ -92,11 +96,11 @@ private struct FangSubpage<Trailing: View>: ViewModifier {
 
 extension View {
     func fangSubpage(_ title: String) -> some View {
-        modifier(FangSubpage(title: title, trailing: EmptyView()))
+        modifier(FangSubpage(title: title, size: 17, trailing: EmptyView()))
     }
 
-    func fangSubpage<Trailing: View>(_ title: String, @ViewBuilder trailing: () -> Trailing) -> some View {
-        modifier(FangSubpage(title: title, trailing: trailing()))
+    func fangSubpage<Trailing: View>(_ title: String, size: CGFloat = 17, @ViewBuilder trailing: () -> Trailing) -> some View {
+        modifier(FangSubpage(title: title, size: size, trailing: trailing()))
     }
 }
 

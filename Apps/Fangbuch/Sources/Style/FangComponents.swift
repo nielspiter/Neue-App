@@ -94,8 +94,9 @@ struct FangPrimaryButtonStyle: ButtonStyle {
             .multilineTextAlignment(.center)
             // Gesperrt: graue Fläche mit gut lesbarer Schrift statt eines verblassten Knopfs.
             .foregroundStyle(isEnabled ? FangStyle.onChartreuse : FangStyle.sub)
-            .padding(.horizontal, 20)
-            .padding(.vertical, 8)
+            // Zwei Zeilen in großer Schrift bleiben von der Rundung weg.
+            .padding(.horizontal, typeSize.isAccessibilitySize ? 30 : 20)
+            .padding(.vertical, typeSize.isAccessibilitySize ? 14 : 8)
             .frame(maxWidth: .infinity, minHeight: typeSize.isAccessibilitySize ? 76 : 56)
             .background(Capsule().fill(isEnabled ? FangStyle.chartreuse : FangStyle.shade))
             .opacity(configuration.isPressed ? 0.85 : 1)

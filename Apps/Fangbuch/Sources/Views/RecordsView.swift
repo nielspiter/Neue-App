@@ -51,7 +51,7 @@ struct RecordsView: View {
             }
         }
         .fangBackground()
-        .fangSubpage(T("me.records.short")) {
+        .fangSubpage(T("me.records.short"), size: 28) {
             // Bei großer Schrift steht es im Inhalt, der Kopf hätte dafür keinen Platz.
             if !catches.isEmpty, !typeSize.isAccessibilitySize { only }
         }
@@ -158,7 +158,7 @@ struct RecordShelves: View {
         let scale = max(width - FangStyle.gutter * 2, 1) / CGFloat(end)
         Section {
             ForEach(sorted, id: \.key) { record in
-                row(record, scale: scale)
+                row(record, scale: scale, end: end)
                     .padding(.top, record.key == sorted.first?.key ? 14 : 44)
             }
             if records.contains(where: { !$0.longestMeasured }) {
@@ -170,13 +170,13 @@ struct RecordShelves: View {
                     .padding(.top, 24)
             }
         } header: {
-            LyingScale(top: end, scale: scale, step: 20)
+            LyingScale(top: end, scale: scale, step: 20, ticks: 5)
                 .readsWidth($width)
                 .background(FangStyle.paper)
         }
     }
 
-    private func row(_ record: SpeciesRecord, scale: CGFloat) -> some View {
+    private func row(_ record: SpeciesRecord, scale: CGFloat, end: Double) -> some View {
         let info = Self.shown(record)
         let picture = Self.picture(record)
         let long = max(CGFloat(info.best ?? 0) * scale, 1)
@@ -184,6 +184,7 @@ struct RecordShelves: View {
         return VStack(alignment: .leading, spacing: 6) {
             FishImage(picture: picture)
                 .frame(width: long, height: long * picture.ratio)
+                .background(alignment: .leading) { guides(scale: scale, end: end) }
             FangStack(alignment: .center, spacing: 12) {
                 CatchPhoto(record.photo, width: 46, height: 46)
                 VStack(alignment: .leading, spacing: 0) {
@@ -204,6 +205,18 @@ struct RecordShelves: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityText(record))
+    }
+
+    /// Das Lineal reicht als feine Linien bei 20, 40, 60 … hinter jeden Fisch.
+    private func guides(scale: CGFloat, end: Double) -> some View {
+        ZStack(alignment: .leading) {
+            ForEach(Array(stride(from: 20.0, to: end, by: 20)), id: \.self) { cm in
+                Rectangle().fill(FangStyle.hairline).frame(width: 1).offset(x: CGFloat(cm) * scale - 0.5)
+            }
+        }
+        .frame(width: CGFloat(end) * scale, alignment: .leading)
+        .padding(.vertical, -4)
+        .accessibilityHidden(true)
     }
 
     private func accessibilityText(_ record: SpeciesRecord) -> String {

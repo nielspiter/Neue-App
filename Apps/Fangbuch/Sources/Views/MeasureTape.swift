@@ -225,6 +225,8 @@ struct HangingFish: View {
     var isShort = false
     /// Die Linie am Schonmaß läuft bis zum Seitenrand, sonst endet sie am Fisch.
     var fullMinimum = false
+    /// Aus, wenn auf dieser Höhe schon die große Zahl steht; das Urteil darunter nennt das Maß dann in Worten.
+    var namesMinimum = true
     /// Spanne der Schätzung, die zusätzlich zur eigenen Messung sichtbar bleibt (Nachmessen).
     var guess: ClosedRange<Double>? = nil
 
@@ -242,8 +244,20 @@ struct HangingFish: View {
                     .offset(y: HangMath.zero + CGFloat(known) * scale - 0.5)
             }
             if minSize > 0, minSize <= end {
-                line(below ? FangStyle.bad : FangStyle.ink, 1.5, to: fullMinimum ? nil : max(edge, HangMath.fish + 60))
+                let short = max(edge, HangMath.fish + 60)
+                line(below ? FangStyle.bad : FangStyle.ink, 1.5, to: fullMinimum ? nil : short)
                     .offset(y: HangMath.zero + CGFloat(minSize) * scale - 0.75)
+                // Neben der kurzen Linie steht, was sie bedeutet, außer die Länge liegt fast auf derselben Höhe.
+                if namesMinimum, !fullMinimum, known <= 0 || abs(known - minSize) * Double(scale) > (isShort ? 14 : 60) {
+                    Text(T("board.a11y.min", CatchInsights.cm(minSize).glued))
+                        .font(FangStyle.font(13, .semibold))
+                        .foregroundStyle(below ? FangStyle.bad : FangStyle.ink)
+                        .lineLimit(1).minimumScaleFactor(0.6)
+                        .frame(height: 24)
+                        .padding(.leading, short + 8)
+                        .padding(.trailing, FangStyle.gutter)
+                        .offset(y: HangMath.zero + CGFloat(minSize) * scale - 12)
+                }
             }
             if known > 0 {
                 HungFish(picture: picture, length: CGFloat(known) * scale).offset(x: HangMath.fish, y: HangMath.zero)
@@ -293,7 +307,9 @@ struct HangingHero: View {
         let scale = tall / CGFloat(end)
         let line = CGFloat(info.span?.lowerBound ?? length) * scale
         let left = HangMath.edge(length: length, scale: scale, ratio: picture.ratio) + 10
-        HangingFish(picture: picture, info: info, minSize: minSize, top: end, height: tall)
+        let minimum = CGFloat(minSize) * scale
+        let isFree = minimum + 12 < line - numberSize * 1.3 || minimum - 12 > line
+        HangingFish(picture: picture, info: info, minSize: minSize, top: end, height: tall, namesMinimum: isFree)
             .overlay {
                 GeometryReader { geo in
                     BigNumber(number: label.number, unit: T("table.cm"), size: numberSize)
@@ -494,6 +510,8 @@ struct LyingScale: View {
     let scale: CGFloat
     /// Abstand der Zahlen; `nil` = so eng, wie Platz ist.
     var step: Double? = nil
+    /// Abstand der Striche; `nil` = jeder Zentimeter, wenn Platz ist.
+    var ticks: Double? = nil
     var minSize: Double = 0
     var isBelow = false
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -511,7 +529,7 @@ struct LyingScale: View {
 
     private func draw(_ context: inout GraphicsContext, _ size: CGSize, digits: CGFloat) {
         context.fill(Path(CGRect(x: 0, y: 0, width: size.width, height: 2)), with: .color(FangStyle.ink))
-        let ticks: Double = scale >= 4.5 ? 1 : 5
+        let ticks: Double = self.ticks ?? (scale >= 4.5 ? 1 : 5)
         var cm = 0.0
         while cm <= top + 0.001 {
             let tall: CGFloat = cm.truncatingRemainder(dividingBy: 10) == 0 ? 14 : (cm.truncatingRemainder(dividingBy: 5) == 0 ? 10 : 6)

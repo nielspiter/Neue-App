@@ -177,13 +177,18 @@ struct CatchResultView: View {
     /// Das Schonmaß steht mit Worten am Lineal, dann braucht das Urteil es nicht zu wiederholen. Ein Entnahmefenster steht immer dabei.
     private var showsMinimum: Bool {
         guard minSize > 0, outcome.rule?.maxSizeCm == nil else { return false }
-        return CardLayout(picture: figure, info: lengthInfo, minSize: minSize, height: CardLayout.standard).plan.label != .none
+        return CardLayout(picture: figure, info: lengthInfo, minSize: minSize, height: tapeHeight).plan.label != .none
     }
 
     private var photoHeight: CGFloat {
         if typeSize.isAccessibilitySize { return 156 }
-        return lengthInfo.best == nil ? 264 : 190
+        return lengthInfo.best == nil ? 264 : (isTight ? 158 : 190)
     }
+
+    /// Auf üblichen iPhones Foto und Lineal etwas niedriger, damit „Ins Fangbuch“ ohne Rollen ganz zu sehen ist.
+    private var isTight: Bool { UIScreen.main.bounds.height < 900 }
+    /// Geschätzt stehen zwei Zeilen mehr auf der Karte.
+    private var tapeHeight: CGFloat { isTight && lengthInfo.span != nil ? CardLayout.standard - 34 : CardLayout.standard }
 
     @ViewBuilder private var top: some View {
         Color.clear
@@ -207,7 +212,7 @@ struct CatchResultView: View {
             if typeSize.isAccessibilitySize {
                 HangingHero(picture: figure, info: lengthInfo, minSize: minSize, height: 210, numberSize: lengthInfo.span == nil ? 72 : 44)
             } else {
-                HangingCard(picture: figure, info: lengthInfo, minSize: minSize,
+                HangingCard(picture: figure, info: lengthInfo, minSize: minSize, height: tapeHeight,
                             note: LengthLabel(lengthInfo).word,
                             action: offersMeasure ? { openMeasure() } : nil) { speciesHead }
             }
@@ -230,7 +235,7 @@ struct CatchResultView: View {
         return VStack(alignment: .leading, spacing: 0) {
             if large || lengthInfo.best == nil { speciesAndLength.padding(.top, 10) }
             VerdictBlock(text: text, hidesSize: lengthInfo.best != nil && !large && showsMinimum) { showsRule = true }
-                .padding(.top, 14)
+                .padding(.top, isTight ? 8 : 14)
                 .animation(reduceMotion ? nil : .easeInOut, value: outcome.verdict)
             Rectangle().fill(FangStyle.hairline).frame(height: 1).padding(.top, 12)
             entryRow
