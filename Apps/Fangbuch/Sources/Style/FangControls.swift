@@ -178,15 +178,20 @@ struct FangChevron: View {
     }
 }
 
-/// Rechts in einer Zeile, die etwas ändert: der Pfeil. Bei sehr großer Schrift, wo Pfeile entfallen, steht stattdessen das Wort da.
+/// Rechts in einer Zeile, die etwas ändert: das Wort nennt die Aktion, der Pfeil zeigt, dass sie sich öffnet. Bei sehr großer Schrift
+/// entfällt der Pfeil, dann trägt das Wort die Farbe der Verweise.
 struct FangChange: View {
     let word: String
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        if typeSize.isAccessibilitySize {
-            Text(word).font(FangStyle.font(15, .semibold)).foregroundStyle(FangStyle.chartreuse)
-        } else {
+        let large = typeSize.isAccessibilitySize
+        HStack(spacing: 6) {
+            Text(word)
+                .font(FangStyle.font(15, large ? .semibold : .regular))
+                .foregroundStyle(large ? FangStyle.chartreuse : FangStyle.sub)
+                .lineLimit(large ? nil : 1)
+                .fixedSize(horizontal: !large, vertical: true)
             FangChevron()
         }
     }
@@ -265,6 +270,11 @@ enum PageFit {
     static func rolls(content: CGFloat, actions: CGFloat, page: CGFloat) -> Bool {
         page > 0 && content > 0 && content + actions + gap > page + 0.5
     }
+
+    /// `true`: Die Seite ist gerollt und reicht noch unter die Knöpfe. Oben angekommen und am Ende nicht.
+    static func passes(top: CGFloat, bottom: CGFloat, room: CGFloat) -> Bool {
+        room > 0 && top < -1 && bottom > room + 1
+    }
 }
 
 extension View {
@@ -297,6 +307,9 @@ struct FangActionPage<Content: View, Actions: View, More: View>: View {
     @State private var contentHeight: CGFloat = 0
     @State private var actionsHeight: CGFloat = 0
     @State private var pageHeight: CGFloat = 0
+    /// Läuft gerade Inhalt unter den Knöpfen durch? Nur dann trennt eine Linie.
+    @State private var passes = false
+    private static var space: String { "fangActionPage" }
 
     var body: some View {
         let rolls = typeSize.isAccessibilitySize || PageFit.rolls(content: contentHeight, actions: actionsHeight, page: pageHeight)
@@ -319,14 +332,24 @@ struct FangActionPage<Content: View, Actions: View, More: View>: View {
                         .padding(.bottom, moreTitle == nil ? 0 : 24)
                         .id("more")
                 }
+                .background {
+                    GeometryReader { geo in
+                        let frame = geo.frame(in: .named(Self.space))
+                        let under = PageFit.passes(top: frame.minY, bottom: frame.maxY, room: room)
+                        Color.clear
+                            .onAppear { passes = under }
+                            .onChange(of: under) { _, new in passes = new }
+                    }
+                }
             }
+            .coordinateSpace(.named(Self.space))
             .scrollDismissesKeyboard(.interactively)
             .scrollBounceBehavior(.basedOnSize)
             .ignoresSafeArea(edges: bleeds ? .top : [])
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 if !rolls {
                     VStack(spacing: 0) {
-                        Rectangle().fill(FangStyle.hairline).frame(height: 1)
+                        Rectangle().fill(passes ? FangStyle.hairline : FangStyle.paper).frame(height: 1)
                         buttons.padding(.top, PageFit.gap - 1)
                     }
                     .background(FangStyle.paper.ignoresSafeArea(edges: .bottom))

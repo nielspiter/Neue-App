@@ -450,7 +450,7 @@
 "bite.best" = "%d von deinen %d Fängen.";
 "bite.honest" = "Gezählt aus deinen Fängen, keine Vorhersage.";
 "bite.hour.unit" = "Uhr";
-"bite.legend" = "Jeder Fisch steht zu seiner Uhrzeit. Grau ist Nacht.";
+"bite.legend" = "Der Strich am Fisch ist seine Uhrzeit. Grau ist Nacht.";
 "bite.next" = "Danach %@.";
 "club.delete.ask" = "Eigene Regel für %@ löschen?";
 "common.share" = "Teilen";
@@ -534,7 +534,6 @@
 "today.all.one" = "%d Fang im Fangbuch";
 "today.all.few" = "Alle %d Fänge";
 "today.empty.title" = "Dein erster Fang";
-"today.manual" = "Ohne Foto";
 "today.water" = "Heute: %@";
 "today.water.empty" = "Gewässer und Köder eintragen";
 "verdict.above" = "Über dem Schonmaß";
@@ -551,3 +550,5 @@
 "sun.set" = "Sonnenuntergang";
 "waters.longest" = "Längster: %@";
 "species.search" = "Art suchen";
+"origin.length.measured" = "Länge selbst gemessen.";
+"origin.length.range" = "Länge ≈ %@.";

@@ -157,7 +157,6 @@ struct VerdictBlock: View {
                     details
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                FangChevron().padding(.top, 8)
             }
             .multilineTextAlignment(.leading)
             .contentShape(Rectangle())
@@ -189,10 +188,15 @@ struct VerdictBlock: View {
                 .foregroundStyle(FangStyle.ink)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        (Text(text.checked.map { T("verdict.checked", $0) } ?? T("verdict.noGuarantee")).foregroundColor(FangStyle.sub)
-            + Text(verbatim: " ")
-            + Text(T("verdict.rule").glued).fontWeight(.semibold).foregroundColor(FangStyle.ink))
+        Text(text.checked.map { T("verdict.checked", $0) } ?? T("verdict.noGuarantee"))
             .font(FangStyle.font(13))
+            .foregroundStyle(FangStyle.sub)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, 2)
+        // In der Farbe der Verweise und auf eigener Zeile: Hier geht es zur ganzen Regel mit der amtlichen Stelle.
+        Text(T("verdict.rule"))
+            .font(FangStyle.font(15, .semibold))
+            .foregroundStyle(FangStyle.chartreuse)
             .fixedSize(horizontal: false, vertical: true)
             .padding(.top, 2)
     }

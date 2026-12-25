@@ -62,7 +62,7 @@ private struct WaterRow: View {
         VStack(alignment: .leading, spacing: 0) {
             if let longest {
                 // Der Rand des Lineals ist der Rand der Zeile.
-                FishOnTape(picture: .drawing(.of(longest.fishSpecies)), length: longest.lengthCm, top: top)
+                FishOnTape(picture: .of(longest), length: longest.lengthCm, top: top)
                     .padding(.horizontal, -FangStyle.gutter)
                     .padding(.top, 14)
             }

@@ -450,7 +450,7 @@
 "bite.best" = "%d z Twoich %d połowów.";
 "bite.honest" = "Policzone z Twoich połowów, to nie prognoza.";
 "bite.hour.unit" = "godz.";
-"bite.legend" = "Każda ryba stoi przy swojej godzinie. Szare tło to noc.";
+"bite.legend" = "Kreska przy rybie to jej godzina. Szare tło to noc.";
 "bite.next" = "Potem %@.";
 "club.delete.ask" = "Usunąć Twoją zasadę: %@?";
 "common.share" = "Udostępnij";
@@ -534,7 +534,6 @@
 "today.all.one" = "%d połów w dzienniku";
 "today.all.few" = "Wszystkie %d połowy";
 "today.empty.title" = "Twój pierwszy połów";
-"today.manual" = "Bez zdjęcia";
 "today.water" = "Dziś: %@";
 "today.water.empty" = "Wpisz łowisko i przynętę";
 "verdict.above" = "Powyżej wymiaru ochronnego";
@@ -551,3 +550,5 @@
 "sun.set" = "Zachód słońca";
 "waters.longest" = "Najdłuższa: %@";
 "species.search" = "Szukaj gatunku";
+"origin.length.measured" = "Długość zmierzona przez Ciebie.";
+"origin.length.range" = "Długość ≈ %@.";

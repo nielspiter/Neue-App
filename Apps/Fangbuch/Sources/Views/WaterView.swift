@@ -164,7 +164,7 @@ struct WaterView: View {
             }
         } else {
             FangStack(spacing: 8) {
-                FangLink(title: T("today.manual")) { showManual = true }
+                FangLink(title: T("manual.button")) { showManual = true }
                 Spacer(minLength: 16)
                 if let line {
                     Text(line)
@@ -175,7 +175,8 @@ struct WaterView: View {
                 }
             }
             .padding(.horizontal, FangStyle.gutter)
-            .padding(.bottom, typeSize.isAccessibilitySize ? 10 : 4)
+            // Ab etwas größerer Schrift reicht die Zeile bis zum Kameraknopf, der über die Menüleiste ragt: dann bleibt sie darüber.
+            .padding(.bottom, typeSize.isAccessibilitySize ? 10 : (typeSize > .large ? 34 : 4))
         }
     }
 }
@@ -189,13 +190,11 @@ enum FreePhotos {
     }
 }
 
-/// Bild eines Fangs: freigestellt oder gezeichnet am Lineal. Gibt es nur ein Foto, das sich nicht freistellen ließ, steht das Foto groß da,
-/// auf „Heute“ ohne Lineal: Ein angeschnittener Fisch passte sonst nicht zum Maß. In der Fangansicht steht das Lineal darunter wie auf der Fangkarte.
+/// Bild eines Fangs: freigestellt oder gezeichnet am Lineal. Gibt es nur ein Foto, das sich nicht freistellen ließ, steht das Foto groß da
+/// und überall ohne Lineal: Es sähe sonst aus, als mäße es den angeschnittenen Fisch. Länge und Schonmaß stehen als Zahlen darunter.
 struct CatchPicture: View {
     let item: Catch
     var showsMinimum = false
-    /// Lineal mit Länge und Schonmaß auch unter einem Foto.
-    var tapeUnderPhoto = false
     var photoHeight: CGFloat = 230
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -207,11 +206,6 @@ struct CatchPicture: View {
                 .overlay { Image(uiImage: photo).resizable().scaledToFill() }
                 .clipped()
                 .accessibilityHidden(true)
-            if tapeUnderPhoto, item.lengthCm > 0 {
-                MeasureTape(top: TapeMath.top(length: item.lengthCm, range: range, minSize: minSize), length: item.lengthCm, range: range,
-                            minSize: minSize)
-                    .padding(.top, 8)
-            }
         } else {
             FishAtTape(picture: .of(item), length: item.lengthCm, range: range, minSize: minSize)
         }

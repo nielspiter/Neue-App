@@ -450,7 +450,7 @@
 "bite.best" = "%d van je %d vangsten.";
 "bite.honest" = "Geteld uit je vangsten, geen voorspelling.";
 "bite.hour.unit" = "uur";
-"bite.legend" = "Elke vis staat bij zijn tijd. Grijs is nacht.";
+"bite.legend" = "Het streepje bij de vis is zijn tijd. Grijs is nacht.";
 "bite.next" = "Daarna %@.";
 "club.delete.ask" = "Je eigen regel voor %@ verwijderen?";
 "common.share" = "Delen";
@@ -534,7 +534,6 @@
 "today.all.one" = "%d vangst in je logboek";
 "today.all.few" = "Alle %d vangsten";
 "today.empty.title" = "Je eerste vangst";
-"today.manual" = "Zonder foto";
 "today.water" = "Vandaag: %@";
 "today.water.empty" = "Water en aas invullen";
 "verdict.above" = "Boven de minimummaat";
@@ -551,3 +550,5 @@
 "sun.set" = "Zonsondergang";
 "waters.longest" = "Langste: %@";
 "species.search" = "Soort zoeken";
+"origin.length.measured" = "Lengte zelf gemeten.";
+"origin.length.range" = "Lengte ≈ %@.";

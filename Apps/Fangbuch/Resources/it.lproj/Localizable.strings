@@ -450,7 +450,7 @@
 "bite.best" = "%d delle tue %d catture.";
 "bite.honest" = "Contato dalle tue catture, non è una previsione.";
 "bite.hour.unit" = "h";
-"bite.legend" = "Ogni pesce sta alla sua ora. Il grigio è la notte.";
+"bite.legend" = "La linea accanto al pesce segna la sua ora. Il grigio è la notte.";
 "bite.next" = "Poi: %@.";
 "club.delete.ask" = "Eliminare la tua regola per %@?";
 "common.share" = "Condividi";
@@ -534,7 +534,6 @@
 "today.all.one" = "%d cattura nel tuo diario";
 "today.all.few" = "Tutte le %d catture";
 "today.empty.title" = "La tua prima cattura";
-"today.manual" = "Senza foto";
 "today.water" = "Oggi: %@";
 "today.water.empty" = "Inserisci luogo ed esca";
 "verdict.above" = "Sopra la misura minima";
@@ -551,3 +550,5 @@
 "sun.set" = "Tramonto";
 "waters.longest" = "Il più lungo: %@";
 "species.search" = "Cerca specie";
+"origin.length.measured" = "Lunghezza misurata da te.";
+"origin.length.range" = "Lunghezza ≈ %@.";

@@ -450,7 +450,7 @@
 "bite.best" = "%d das tuas %d capturas.";
 "bite.honest" = "Contado das tuas capturas, não é uma previsão.";
 "bite.hour.unit" = "h";
-"bite.legend" = "Cada peixe está à sua hora. O cinzento é a noite.";
+"bite.legend" = "O traço junto ao peixe marca a sua hora. O cinzento é a noite.";
 "bite.next" = "Depois: %@.";
 "club.delete.ask" = "Apagar a tua regra para %@?";
 "common.share" = "Partilhar";
@@ -534,7 +534,6 @@
 "today.all.one" = "%d captura no teu diário";
 "today.all.few" = "Todas as %d capturas";
 "today.empty.title" = "A tua primeira captura";
-"today.manual" = "Sem foto";
 "today.water" = "Hoje: %@";
 "today.water.empty" = "Indicar local e isco";
 "verdict.above" = "Acima do tamanho mínimo";
@@ -551,3 +550,5 @@
 "sun.set" = "Pôr do sol";
 "waters.longest" = "O maior: %@";
 "species.search" = "Procurar espécie";
+"origin.length.measured" = "Comprimento medido por ti.";
+"origin.length.range" = "Comprimento ≈ %@.";

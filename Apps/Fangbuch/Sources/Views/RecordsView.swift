@@ -139,10 +139,9 @@ struct RecordPanorama: View {
 
     var body: some View {
         let top = TapeMath.shared(longest: records.map { Self.shown($0).cm }.max() ?? 0)
-        let ownPictures = FishPicture.showsOwn(records.filter(\.longestMeasured).map(\.cutout))
         Section {
             VStack(alignment: .leading, spacing: 15) {
-                ForEach(sorted) { row($0, top: top, ownPictures: ownPictures) }
+                ForEach(sorted) { row($0, top: top) }
                 if records.contains(where: { !$0.longestMeasured }) {
                     Text(T("records.outline"))
                         .font(FangStyle.font(15))
@@ -165,11 +164,11 @@ struct RecordPanorama: View {
         }
     }
 
-    private func row(_ record: SpeciesRecord, top: Double, ownPictures: Bool) -> some View {
+    private func row(_ record: SpeciesRecord, top: Double) -> some View {
         let value = Self.shown(record)
-        let own = value.measured && ownPictures ? FangPhoto.image(record.cutout) : nil
-        let drawn: FishPicture = value.measured ? .drawing(.of(record.species)) : .outline(.of(record.species))
-        let fish = FishView(picture: own.map { .cutout($0) } ?? drawn, width: width * CGFloat(TapeMath.position(value.cm, max: top)))
+        // Der eigene freigestellte Fisch, wo es ihn gibt; geschätzte Längen bleiben Umriss.
+        let picture: FishPicture = value.measured ? .of(cutout: record.cutout, species: record.species) : .outline(.of(record.species))
+        let fish = FishView(picture: picture, width: width * CGFloat(TapeMath.position(value.cm, max: top)))
         let words = VStack(alignment: .leading, spacing: 0) {
             Text(CatchTable.lengthText(lengthCm: value.cm, measured: value.measured))
                 .font(FangStyle.font(20))

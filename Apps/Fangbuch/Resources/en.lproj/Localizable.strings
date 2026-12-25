@@ -450,7 +450,7 @@
 "bite.best" = "%d of your %d catches.";
 "bite.honest" = "Counted from your catches, not a forecast.";
 "bite.hour.unit" = "h";
-"bite.legend" = "Each fish sits at its time of day. Grey is night.";
+"bite.legend" = "The line at each fish marks its time. Grey is night.";
 "bite.next" = "Next best: %@.";
 "club.delete.ask" = "Delete your own rule for %@?";
 "common.share" = "Share";
@@ -534,7 +534,6 @@
 "today.all.one" = "%d catch in your logbook";
 "today.all.few" = "All %d catches";
 "today.empty.title" = "Your first catch";
-"today.manual" = "No photo";
 "today.water" = "Today: %@";
 "today.water.empty" = "Enter water and bait";
 "verdict.above" = "Above the minimum size";
@@ -551,3 +550,5 @@
 "sun.set" = "Sunset";
 "waters.longest" = "Longest: %@";
 "species.search" = "Search species";
+"origin.length.measured" = "Length measured by you.";
+"origin.length.range" = "Length ≈ %@.";

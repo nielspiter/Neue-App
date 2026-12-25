@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Ein Fang im Fangbuch: oben das Bild am Lineal und die Länge, direkt daran, ob sie selbst gemessen ist, und „Neu messen“. Darunter
+/// Ein Fang im Fangbuch: oben der Fisch am Lineal oder das Foto und die Länge, direkt daran, ob sie selbst gemessen ist, und „Neu messen“. Darunter
 /// Urteil, Eintrag und Wetter. Antippen des Urteils öffnet die ganze Regel; schwimmt der Fisch wieder, steht kein Urteil mehr da und die
 /// Regel öffnet sich über eine Zeile unten.
 /// Alles lässt sich nachträglich ändern; Löschen steht allein am Ende.
@@ -187,7 +187,7 @@ struct CatchDetailView: View {
     /// Der Fisch am Lineal, die große Zahl, wann und wo. Gibt es ein Foto, öffnet Antippen es ganz.
     private var head: some View {
         VStack(alignment: .leading, spacing: 0) {
-            CatchPicture(item: item, showsMinimum: !item.released, tapeUnderPhoto: true, photoHeight: 280)
+            CatchPicture(item: item, showsMinimum: !item.released, photoHeight: 280)
             CatchHeadline(item: item, now: FangClock.now, isRecord: CatchInsights.isRecord(item, among: catches))
                 .padding(.horizontal, FangStyle.gutter)
                 .padding(.top, 18)

@@ -238,13 +238,12 @@ struct OwnShoal: View {
     var body: some View {
         let shown = Array(catches.prefix(Self.spots.count))
         let longest = shown.map(\.lengthCm).max() ?? 0
-        let ownPictures = FishPicture.showsOwn(shown.map(\.cutout))
         GeometryReader { geo in
             ZStack(alignment: .topLeading) {
                 ForEach(Array(shown.enumerated()), id: \.offset) { index, item in
                     let width = Self.width(item.lengthCm, longest: longest)
                     let left = Self.spots[index].x * geo.size.width / 353
-                    FishView(picture: ownPictures ? .of(item) : .drawing(.of(item.fishSpecies)), width: width)
+                    FishView(picture: .of(item), width: width)
                         .offset(x: min(left, max(geo.size.width - width, 0)), y: Self.spots[index].y)
                 }
             }

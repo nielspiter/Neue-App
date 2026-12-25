@@ -147,8 +147,12 @@ struct CatchResultView: View {
 
     // MARK: Karte
 
+    /// Das Foto reicht bis unter die Uhr, das Kreuz liegt darauf. Bei sehr großer Schrift ist das Foto niedriger, dort verdeckte es den
+    /// Kopf des Fischs: Dann steht es wie beim freigestellten Fisch in der Kopfzeile darüber.
+    private var floats: Bool { fish == nil && !typeSize.isAccessibilitySize }
+
     private var card: some View {
-        FangActionPage(bleeds: fish == nil, moreTitle: T("result.more")) {
+        FangActionPage(bleeds: floats, moreTitle: T("result.more")) {
             VStack(alignment: .leading, spacing: 0) {
                 top
                 facts.padding(.horizontal, FangStyle.gutter)
@@ -160,34 +164,38 @@ struct CatchResultView: View {
                 .padding(.horizontal, FangStyle.gutter)
         }
         .overlay(alignment: .topLeading) {
-            FangCircleButton(symbol: "xmark", label: T("common.close"), onPhoto: fish == nil) { onDone(false) }
-                .padding(.leading, 14)
+            if floats {
+                FangCircleButton(symbol: "xmark", label: T("common.close"), onPhoto: true) { onDone(false) }
+                    .padding(.leading, 14)
+            }
+        }
+        .safeAreaInset(edge: .top, spacing: 0) {
+            if !floats {
+                FangHeader(title: T("result.title"), symbol: "xmark", label: T("common.close")) { onDone(false) }
+                    .background(FangStyle.paper.ignoresSafeArea(edges: .top))
+            }
         }
     }
 
     @ViewBuilder private var top: some View {
         if let fish {
             FishAtTape(picture: fish, length: lengthInfo.best, range: estimatedRange, minSize: outcome.rule?.minSizeCm ?? 0)
-                .padding(.top, 60)
+                .padding(.top, 16)
         } else {
             Color.clear
-                .frame(height: typeSize.isAccessibilitySize ? 156 : 232)
+                .frame(height: typeSize.isAccessibilitySize ? 156 : 264)
                 .frame(maxWidth: .infinity)
                 .overlay { Image(uiImage: image).resizable().scaledToFill() }
                 .clipped()
                 .overlay(alignment: .top) {
                     // Uhr und Netzanzeige bleiben über dem Foto lesbar, hell wie dunkel.
-                    LinearGradient(colors: [FangStyle.paper.opacity(0.85), FangStyle.paper.opacity(0)], startPoint: .top, endPoint: .bottom)
-                        .frame(height: 90)
+                    if floats {
+                        LinearGradient(colors: [FangStyle.paper.opacity(0.85), FangStyle.paper.opacity(0)], startPoint: .top, endPoint: .bottom)
+                            .frame(height: 90)
+                    }
                 }
                 .accessibilityHidden(true)
-            // Das Foto liegt nicht im Maßstab, das Lineal darunter zeigt nur die Zahl gegen das Schonmaß.
-            if let best = lengthInfo.best {
-                let minSize = outcome.rule?.minSizeCm ?? 0
-                MeasureTape(top: TapeMath.top(length: best, range: estimatedRange, minSize: minSize), length: best, range: estimatedRange,
-                            minSize: minSize)
-                    .padding(.top, 8)
-            }
+            // Kein Lineal: Das Foto liegt nicht im Maßstab, es sähe aus, als mäße es das Bild. Länge und Schonmaß stehen als Zahlen darunter.
         }
     }
 
@@ -204,7 +212,16 @@ struct CatchResultView: View {
                     .padding(.top, 10)
             }
             speciesHead.padding(.top, isDemo ? 4 : (large ? 10 : 14))
-            lengthRow(large: large).padding(.top, large ? 4 : 8)
+            lengthRow(large: large).padding(.top, 4)
+            Text(origin)
+                .font(FangStyle.font(13))
+                .foregroundStyle(FangStyle.sub)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 2)
+            if large {
+                FangLink(title: T("result.species.other")) { pickingSpecies = true }
+                measureLink
+            }
             VerdictBlock(text: text) { showsRule = true }
                 .padding(.top, 14)
                 .animation(reduceMotion ? nil : .easeInOut, value: outcome.verdict)
@@ -226,7 +243,7 @@ struct CatchResultView: View {
     }
 
     private func lengthRow(large: Bool) -> some View {
-        FangStack(alignment: .bottom, spacing: 8) {
+        HStack(alignment: .lastTextBaseline, spacing: 8) {
             if let best = lengthInfo.best {
                 BigNumber(number: CatchTable.cmText(lengthCm: best, measured: measure.isMeasured), unit: T("table.cm"),
                           size: large ? 56 : 64)
@@ -234,45 +251,46 @@ struct CatchResultView: View {
             } else {
                 Text(T("length.none")).font(FangStyle.font(28, .semibold)).foregroundStyle(FangStyle.sub)
             }
-            if !large { Spacer(minLength: 0) }
-            VStack(alignment: large ? .leading : .trailing, spacing: 0) {
-                Text(lengthNote)
-                    .font(FangStyle.font(15))
-                    .foregroundStyle(FangStyle.sub)
-                    .multilineTextAlignment(large ? .leading : .trailing)
-                    .fixedSize(horizontal: false, vertical: true)
-                FangLink(title: measure.isMeasured ? T("measure.again") : T("result.measure.action")) { openMeasure() }
-            }
-            .padding(.bottom, large ? 0 : -6)
+            Spacer(minLength: 0)
+            if !large { measureLink }
         }
     }
 
-    /// „selbst gemessen“, „aus dem Foto: 49 bis 55 cm“ oder der Grund, warum es keine Länge gibt.
-    private var lengthNote: String {
-        if measure.isMeasured { return T("length.measured.word") }
-        guard let span = MeasureDraft.estimateText(analysis.lengthInfo) else { return T("length.noReference") }
-        return T("length.fromPhoto", span)
+    /// Ist „Nachmessen“ schon der volle Knopf unten, steht es hier nicht noch einmal.
+    @ViewBuilder private var measureLink: some View {
+        if measure.isMeasured {
+            FangLink(title: T("measure.again")) { openMeasure() }
+        } else if !Self.asksForMeasure(outcome, length: lengthInfo) {
+            FangLink(title: T("result.measure.action")) { openMeasure() }
+        }
     }
 
-    /// Die Art groß unter dem Bild, darunter wie sicher sie ist. Antippen bestätigt oder ändert sie.
+    /// Woher Art und Länge kommen, in einer Zeile: „Aus dem Foto, ziemlich sicher. Länge selbst gemessen.“
+    private var origin: String {
+        let source = chosenSpecies == nil ? T("confidence.\(analysis.species.confidence)") : T("confidence.confirmed")
+        return source + ". " + lengthNote
+    }
+
+    /// „Länge selbst gemessen.“, „Länge ≈ 49 bis 55 cm.“ oder der Grund, warum es keine gibt.
+    private var lengthNote: String {
+        if measure.isMeasured { return T("origin.length.measured") }
+        guard let span = MeasureDraft.estimateText(analysis.lengthInfo) else { return T("length.noReference") }
+        return T("origin.length.range", span)
+    }
+
+    /// Die Art groß unter dem Bild. Antippen bestätigt oder ändert sie; bei sehr großer Schrift steht „Andere Art“ unter der Herkunft.
     private var speciesHead: some View {
         Button { pickingSpecies = true } label: {
-            VStack(alignment: .leading, spacing: 0) {
-                FangStack(alignment: .center, spacing: 10) {
-                    Text(speciesName)
-                        .font(FangStyle.font(28, .semibold))
-                        .foregroundStyle(FangStyle.ink)
-                        .wholeWords(speciesName)
-                        .layoutPriority(1)
-                    Spacer(minLength: 0)
-                    FangChange(word: T("result.species.other"))
-                }
-                Text(chosenSpecies == nil ? T("confidence.\(analysis.species.confidence)") : T("confidence.confirmed"))
-                    .font(FangStyle.font(15))
-                    .foregroundStyle(FangStyle.sub)
-                    .fixedSize(horizontal: false, vertical: true)
+            HStack(alignment: .center, spacing: 10) {
+                Text(speciesName)
+                    .font(FangStyle.font(28, .semibold))
+                    .foregroundStyle(FangStyle.ink)
+                    .wholeWords(speciesName)
+                    .multilineTextAlignment(.leading)
+                    .layoutPriority(1)
+                Spacer(minLength: 0)
+                if !typeSize.isAccessibilitySize { FangChange(word: T("result.species.other")) }
             }
-            .multilineTextAlignment(.leading)
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
         }

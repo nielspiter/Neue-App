@@ -115,20 +115,34 @@ final class LinealTests: XCTestCase {
     // MARK: Beißzeit und Sonne
 
     func testBiteShoalKeepsNeighboursApart() {
-        // Die Fische sind 52 Punkte breit, das sind 3,7 Stunden: Wer näher liegt, bekommt eine eigene Reihe.
-        XCTAssertEqual(BiteShoal.rows([5.35, 5.55, 5.67, 7.2, 9.1, 20.5]), [0, 1, 2, 3, 0, 0])
-        XCTAssertEqual(BiteShoal.rows([]), [])
+        // Die Fische sind 26 Punkte breit, mit Luft 1,84 Stunden: Wer näher liegt, bekommt eine eigene Reihe.
+        XCTAssertEqual(BiteShoal.places([5.35, 5.55, 5.67, 7.2, 9.1, 20.5]).map(\.row), [0, 1, 2, 0, 0, 0])
+        XCTAssertEqual(BiteShoal.places([5.35, 5.55, 6]).map(\.onLeft), [false, false, false])
+        XCTAssertEqual(BiteShoal.places([]), [])
         let fish = BiteShoal.fish([entry(.pike, 78, date: date(hour: 19, minute: 30)), entry(.perch, 31, date: date(hour: 6))], calendar: calendar)
         XCTAssertEqual(fish.map(\.hour), [6, 19.5])
         XCTAssertEqual(fish.map(\.species), [.perch, .pike])
     }
 
-    /// Die Linie „jetzt“ beginnt unter den Fischen, die an ihrer Stelle liegen, und streicht keinen durch.
-    func testNowLineStartsBelowTheFish() {
-        XCTAssertEqual(BiteShoal.firstFreeRow(at: 9.7, hours: [5.35, 9.2, 20.5], rows: [0, 0, 0]), 1)
-        XCTAssertEqual(BiteShoal.firstFreeRow(at: 6, hours: [5.35, 5.55, 9.2], rows: [0, 1, 0]), 2)
-        XCTAssertEqual(BiteShoal.firstFreeRow(at: 14, hours: [5.35, 9.2], rows: [0, 0]), 0)
-        XCTAssertEqual(BiteShoal.firstFreeRow(at: 14, hours: [], rows: []), 0)
+    /// Die Linie „jetzt“ läuft vom Lineal bis unten durch: Kein Fisch liegt darauf, keine zwei Fische einer Reihe überdecken sich.
+    func testFishMakeWayForTheNowLine() {
+        XCTAssertTrue(BiteShoal.onLeft(9.2, now: 9.7), "hinge sonst über der Linie")
+        XCTAssertFalse(BiteShoal.onLeft(9.7, now: 9.2))
+        XCTAssertFalse(BiteShoal.onLeft(5, now: 9.7))
+        XCTAssertTrue(BiteShoal.onLeft(23.9, now: nil), "ragte sonst über den Bildrand")
+        XCTAssertFalse(BiteShoal.onLeft(0.1, now: nil))
+        let hours = [5.35, 5.55, 5.67, 5.8, 6.08, 6.5, 9.2, 14.17, 18.33, 19.25, 20.57, 20.87, 22.5]
+        for step in 12...92 {
+            let now = Double(step) / 4
+            let places = BiteShoal.places(hours, now: now)
+            let starts = zip(hours, places).map { $0.1.onLeft ? $0.0 - BiteShoal.gap : $0.0 }
+            for (index, start) in starts.enumerated() {
+                XCTAssertTrue(now <= start || now >= start + BiteShoal.gap, "\(hours[index]) um \(now)")
+                for other in 0..<index where places[other].row == places[index].row {
+                    XCTAssertGreaterThanOrEqual(abs(start - starts[other]), BiteShoal.gap - 0.001, "\(hours[index]) um \(now)")
+                }
+            }
+        }
     }
 
     func testBestWindowAcrossMidnightHasTwoParts() {
@@ -296,12 +310,12 @@ final class LinealTests: XCTestCase {
         XCTAssertNil(WaterStat.longest([], at: "ammersee"))
     }
 
-    /// Nebeneinander entweder nur eigene Bilder oder nur Zeichnungen.
-    func testFishSideBySideShareOneLook() {
-        XCTAssertFalse(FishPicture.showsOwn([]))
-        XCTAssertTrue(FishPicture.showsOwn([Data([1]), Data([2])]))
-        XCTAssertFalse(FishPicture.showsOwn([Data([1]), nil]))
-        XCTAssertFalse(FishPicture.showsOwn([Data([1]), Data()]))
+    /// Der eigene Fisch zuerst, die Zeichnung nur, wo es kein eigenes Bild gibt; in Listen genauso wie einzeln.
+    func testOwnPictureComesFirst() {
+        XCTAssertTrue(FishPicture.of(cutout: ScreenshotImage.png, species: .perch).isCutout)
+        XCTAssertFalse(FishPicture.of(cutout: nil, species: .perch).isCutout)
+        XCTAssertFalse(FishPicture.of(cutout: Data(), species: .perch).isCutout)
+        XCTAssertFalse(FishPicture.of(cutout: Data("kein Bild".utf8), species: .perch).isCutout)
     }
 
     /// Kleine Fische kommen aus einer fein verkleinerten Fassung, große aus dem ganzen Bild.
@@ -321,6 +335,14 @@ final class LinealTests: XCTestCase {
         XCTAssertFalse(PageFit.rolls(content: 600, actions: 58, page: 759))
         XCTAssertTrue(PageFit.rolls(content: 700, actions: 58, page: 759))
         XCTAssertFalse(PageFit.rolls(content: 688, actions: 58, page: 759), "genau passend")
+    }
+
+    /// Linie über den Knöpfen nur, solange Inhalt darunter durchrollt.
+    func testLineAboveTheButtonsOnlyWhileScrolling() {
+        XCTAssertFalse(PageFit.passes(top: 0, bottom: 1200, room: 688), "noch nicht gerollt")
+        XCTAssertTrue(PageFit.passes(top: -100, bottom: 1100, room: 688))
+        XCTAssertFalse(PageFit.passes(top: -512, bottom: 688, room: 688), "am Ende")
+        XCTAssertFalse(PageFit.passes(top: -100, bottom: 1100, room: 0), "die Knöpfe rollen mit")
     }
 
     /// Größte Schrift: Eine Überschrift ist nie kleiner als der Text darunter.

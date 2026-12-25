@@ -127,8 +127,8 @@ struct MeasureTape: View, Animatable {
             let near = minSize > 0 && abs(x(cm) - x(minSize)) < 18
             if !near {
                 let label = Text(cm.whole).font(.system(size: 13).monospacedDigit()).foregroundColor(FangStyle.sub)
-                let anchor: UnitPoint = cm < 0.001 ? .leading : (cm >= top - 0.001 ? .trailing : .center)
-                context.draw(label, at: CGPoint(x: x(cm), y: y), anchor: anchor)
+                // Jede Zahl steht mittig über ihrem Strich, auch die erste und die letzte: Der Seitenrand gibt ihnen Platz.
+                context.draw(label, at: CGPoint(x: x(cm), y: y))
             }
             cm += step
         }

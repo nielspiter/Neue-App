@@ -16,17 +16,14 @@ enum FishPicture {
         }
     }
 
-    /// Das eigene Bild zuerst, sonst die Zeichnung der Art.
+    /// Das eigene Bild zuerst, sonst die Zeichnung der Art. Gilt überall gleich, auch in Rekorden, Gewässern und im Schwarm.
     @MainActor
-    static func of(_ item: Catch) -> FishPicture {
-        if let image = FangPhoto.image(item.cutout) { return .cutout(image) }
-        return .drawing(.of(item.fishSpecies))
-    }
+    static func of(_ item: Catch) -> FishPicture { of(cutout: item.cutout, species: item.fishSpecies) }
 
-    /// Nebeneinander liegen Fische immer in einer Bildsprache: eigene Bilder nur, wenn es von allen eins gibt, sonst lauter
-    /// Zeichnungen (reine Logik, getestet).
-    static func showsOwn(_ cutouts: [Data?]) -> Bool {
-        !cutouts.isEmpty && cutouts.allSatisfy { !($0 ?? Data()).isEmpty }
+    @MainActor
+    static func of(cutout: Data?, species: FishSpecies) -> FishPicture {
+        if let image = FangPhoto.image(cutout) { return .cutout(image) }
+        return .drawing(.of(species))
     }
 
     var isCutout: Bool {
