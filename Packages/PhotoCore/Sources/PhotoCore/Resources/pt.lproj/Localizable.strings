@@ -213,6 +213,7 @@
 "capture.reference.hide" = "Ocultar modelo";
 "capture.reference.show" = "Mostrar modelo";
 "capture.moreShots" = "Mais fotografias";
+"capture.options" = "Mais opções";
 "paywall.calm.charge" = "%d dias grátis. Primeira cobrança em %@, até lá não custa nada.";
 "paywall.calm.free" = "Sem subscrição, mantém %d análises grátis.";
 "paywall.calm.cancel" = "Pode cancelar a qualquer momento diretamente na Apple, também durante os dias grátis.";

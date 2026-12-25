@@ -213,6 +213,7 @@
 "capture.reference.hide" = "Vorlage ausblenden";
 "capture.reference.show" = "Vorlage einblenden";
 "capture.moreShots" = "Weitere Fotos";
+"capture.options" = "Weitere Optionen";
 "paywall.calm.charge" = "%d Tage gratis. Erste Abbuchung am %@, vorher kostet es nichts.";
 "paywall.calm.free" = "Ohne Abo bleiben dir %d Auswertungen gratis.";
 "paywall.calm.cancel" = "Kündigen geht jederzeit direkt bei Apple, auch während der Gratis-Tage.";

@@ -213,6 +213,7 @@
 "capture.reference.hide" = "Ocultar plantilla";
 "capture.reference.show" = "Mostrar plantilla";
 "capture.moreShots" = "Más fotos";
+"capture.options" = "Más opciones";
 "paywall.calm.charge" = "%d días gratis. Primer cargo el %@, antes no cuesta nada.";
 "paywall.calm.free" = "Sin suscripción te quedan %d análisis gratis.";
 "paywall.calm.cancel" = "Puedes cancelar en cualquier momento directamente con Apple, también durante los días gratuitos.";

@@ -213,6 +213,7 @@
 "capture.reference.hide" = "Hide reference";
 "capture.reference.show" = "Show reference";
 "capture.moreShots" = "More photos";
+"capture.options" = "More options";
 "paywall.calm.charge" = "%d days free. First charge on %@, nothing before that.";
 "paywall.calm.free" = "Without a subscription you keep %d free analyses.";
 "paywall.calm.cancel" = "Cancel anytime directly with Apple, also during the free days.";

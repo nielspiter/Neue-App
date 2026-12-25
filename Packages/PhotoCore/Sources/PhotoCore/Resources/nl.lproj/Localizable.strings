@@ -213,6 +213,7 @@
 "capture.reference.hide" = "Voorbeeld verbergen";
 "capture.reference.show" = "Voorbeeld tonen";
 "capture.moreShots" = "Meer foto's";
+"capture.options" = "Meer opties";
 "paywall.calm.charge" = "%d dagen gratis. Eerste afschrijving op %@, eerder kost het niets.";
 "paywall.calm.free" = "Zonder abonnement houd je %d gratis analyses.";
 "paywall.calm.cancel" = "Opzeggen kan altijd rechtstreeks bij Apple, ook tijdens de gratis dagen.";
