@@ -82,6 +82,8 @@ struct ProfileView: View {
             // Ohne Plus prüft die App nur beim Öffnen; dass Mitteilungen sonst nicht kommen, steht hier dabei.
             Zeile(titel: T("settings.alarms"), zusatz: core.purchases.hasAccess ? nil : T("settings.alarms.plus"), daneben: true) {
                 Toggle(T("settings.alarms"), isOn: $alarms).labelsHidden()
+                    // Der Schalter von iOS ragt sonst über die Linien hinaus.
+                    .padding(.trailing, 2)
             }
             .onChange(of: alarms) { _, on in
                 Task {

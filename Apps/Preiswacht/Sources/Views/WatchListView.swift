@@ -1,8 +1,6 @@
 import SwiftUI
 import SwiftData
 import PhotoCore
-import UIKit
-import UserNotifications
 
 /// „Wache“: oben die Wache, die ihrem Wunschpreis am nächsten ist, darunter alle anderen. Die Liste rollt unter der Leiste durch.
 struct WatchListView: View {
@@ -10,13 +8,15 @@ struct WatchListView: View {
     @Environment(AppNav.self) private var nav
     @Environment(CoreServices.self) private var core
     @Environment(\.openURL) private var openURL
-    @Environment(\.scenePhase) private var scenePhase
     @Environment(\.jetzt) private var now
     @Environment(\.rand) private var rand
     @Environment(\.dynamicTypeSize) private var typeSize
     /// Mitteilungen in den iPhone-Einstellungen abgeschaltet.
     @State private var notificationsOff = false
     @State private var path: [UUID] = []
+    /// Wachen, für die gerade ein Link oder ein Preis eingetragen wird.
+    @State private var linkFuer: Watch?
+    @State private var preisFuer: Watch?
     /// Höhen über und unter dem Bild: Es bekommt, was übrig bleibt.
     @State private var kopfHoch: CGFloat = 0
     @State private var wacheHoch: CGFloat = 0
@@ -39,7 +39,8 @@ struct WatchListView: View {
                 if let w = all.first(where: { $0.uuid == id }) { WatchDetailView(watch: w) }
             }
             .toolbar(.hidden, for: .navigationBar)
-            .task { await refreshNotificationState() }
+            .modifier(Mitteilungsstand(aus: $notificationsOff))
+            .modifier(Behebung(linkFuer: $linkFuer, preisFuer: $preisFuer))
             .task {
                 guard let gesucht = ShotDemo.detail else { return }
                 // Die Beispiele kommen erst kurz nach dem Erscheinen dazu.
@@ -48,19 +49,18 @@ struct WatchListView: View {
                     if path.isEmpty, let w = watches.first(where: { gesucht.isEmpty || $0.title == gesucht }) { path = [w.uuid] }
                 }
             }
-            .onChange(of: scenePhase) { _, phase in
-                if phase == .active { Task { await refreshNotificationState() } }
-            }
         }
     }
 
     // MARK: Liste
 
-    /// Der Titel sagt, was los ist. Gezählt werden nur Wachen mit Link, denn nur sie werden geprüft.
+    /// Der Titel sagt, was los ist. „Bewacht“ heißt nur, was die App selbst prüft; sonst steht dabei, wie viele es insgesamt sind.
     static func titel(_ watches: [Watch]) -> String {
         if let top = watches.first, PriceRules.status(top) == .reached { return T("hit.title") }
-        let zahl = watches.filter(Pruefstand.hatLink).count
-        return zahl == 0 ? T("list.title.none") : zahl == 1 ? T("list.title.one") : T("list.title.many", zahl)
+        guard watches.contains(where: Pruefstand.hatLink) else { return T("list.title.none") }
+        let zahl = watches.filter(Pruefstand.prueftSelbst).count
+        if zahl < watches.count { return T("list.title.some", zahl, watches.count) }
+        return zahl == 1 ? T("list.title.one") : T("list.title.many", zahl)
     }
 
     /// Ohne Plus käme bei geschlossener App ohnehin keine Meldung; dann gibt es auch nichts einzuschalten.
@@ -73,7 +73,7 @@ struct WatchListView: View {
                     VStack(alignment: .leading, spacing: 0) {
                         Titel(Self.titel(watches))
                         Pruefzeile(watches: watches).padding(.top, 4)
-                        if warnt { notificationWarning.padding(.top, 12) }
+                        if warnt { MitteilungenAus(text: T("list.notif.off")).padding(.top, 12) }
                     }
                     .hoehe($kopfHoch)
                     if let top = watches.first {
@@ -102,21 +102,22 @@ struct WatchListView: View {
         open(top) {
             VStack(alignment: .leading, spacing: 0) {
                 VStack(alignment: .leading, spacing: 0) {
-                    PfeilName(top.name).padding(.top, 16)
+                    PfeilName(top.name).padding(.top, big ? 24 : 16)
                     BigPrice(top.priceText)
-                    StatusText(watch: top, nenntLink: watches.contains(where: Pruefstand.hatLink))
+                    StatusText(watch: top)
                     ShippingNote(watch: top, stil: big ? .text : .neben).padding(.top, 2)
                 }
                 .hoehe($wacheHoch)
                 if top.current != nil {
-                    StairLine(steps: top.steps, target: top.targetPrice, now: now, bleed: 20)
+                    StairLine(steps: top.steps, target: top.targetPrice, now: now, bleed: 20, punkte: Pruefstand.stoerung(top) != nil)
                         .frame(height: bild).padding(.horizontal, -20).padding(.top, big ? 16 : 12)
                 }
             }
             .modifier(WacheVorlesen(watch: top))
         }
         VStack(alignment: .leading, spacing: 0) {
-            if watches.count > 1 { zeilen(ersteLinie: top.current == nil).padding(.top, big ? 24 : 16) } else { tipp.padding(.top, 24) }
+            ausweg(top)
+            if watches.count > 1 { zeilen(ersteLinie: top.current == nil || Pruefstand.stoerung(top) != nil).padding(.top, big ? 24 : 16) } else { tipp.padding(.top, 24) }
         }
         .hoehe($zeilenHoch)
     }
@@ -125,9 +126,10 @@ struct WatchListView: View {
     @ViewBuilder private func treffer(_ top: Watch) -> some View {
         open(top) {
             VStack(alignment: .leading, spacing: 0) {
-                PfeilName(top.name).padding(.top, big ? 12 : 16)
+                PfeilName(top.name).padding(.top, big ? 24 : 16)
                 BigPrice(top.priceText)
-                if let unter = top.unterWunsch { Text(unter).schrift(.text, .semibold).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true) }
+                if let unter = top.unterWunsch { satz(unter, .semibold) }
+                if let weniger = top.wenigerAlsAmAnfang { satz(weniger, top.unterWunsch == nil ? .semibold : .regular) }
                 if !big {
                     TrefferOrt(watch: top).padding(.top, 2)
                     trefferBild(top).padding(.top, 12)
@@ -144,7 +146,28 @@ struct WatchListView: View {
             TrefferOrt(watch: top).padding(.top, 16).accessibilityHidden(true)
             trefferBild(top).padding(.top, 16)
         }
-        if watches.count > 1 { zeilen(ersteLinie: true).padding(.top, 16) } else { tipp.padding(.top, 24) }
+        ausweg(top)
+        if watches.count > 1 { zeilen(ersteLinie: true).padding(.top, 24) } else { tipp.padding(.top, 24) }
+    }
+
+    private func satz(_ text: String, _ weight: Font.Weight) -> some View {
+        Text(text).schrift(.text, weight).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// Prüft die App diese Wache nicht selbst: warum, und was hilft.
+    @ViewBuilder private func ausweg(_ w: Watch) -> some View {
+        if let stoerung = Pruefstand.stoerung(w) {
+            StoerungsZeile(stoerung: stoerung, name: w.name) { behebe(w, stoerung) }.padding(.top, big ? 16 : 12)
+        }
+    }
+
+    private func behebe(_ w: Watch, _ stoerung: Stoerung) {
+        switch stoerung {
+        case .link: linkFuer = w
+        case .gesperrt, .keinPreis, .abPreis: preisFuer = w
+        // Die Seite der Wache lädt den Shop noch einmal und stellt die Ausführungen zur Wahl.
+        case .ausfuehrung: path = [w.uuid]
+        }
     }
 
     @ViewBuilder private func trefferBild(_ top: Watch) -> some View {
@@ -162,6 +185,9 @@ struct WatchListView: View {
                 // Vor der ersten Zeile liegt schon die gelbe Linie.
                 if i > 0 || ersteLinie { GaugeRule() }
                 open(w) { WatchRow(watch: w, now: now) }
+                if let stoerung = Pruefstand.stoerung(w) {
+                    StoerungsZeile(stoerung: stoerung, name: w.name) { behebe(w, stoerung) }.padding(.top, big ? 0 : -6).padding(.bottom, big ? 12 : 8)
+                }
             }
             GaugeRule()
         }
@@ -180,29 +206,6 @@ struct WatchListView: View {
             }
     }
 
-    @MainActor private func refreshNotificationState() async {
-        guard !ShotDemo.isShot else { return notificationsOff = ShotDemo.problems }
-        let settings = await UNUserNotificationCenter.current().notificationSettings()
-        notificationsOff = settings.authorizationStatus == .denied
-    }
-
-    /// Mitteilungen sind aus. Ein Tipp öffnet die Mitteilungs-Einstellungen dieser App.
-    private var notificationWarning: some View {
-        FlexRow {
-            Image(systemName: "bell.slash").font(.system(size: 18, weight: .medium)).frame(width: 22).foregroundStyle(Palette.up).accessibilityHidden(true)
-            Text(T("list.notif.off")).schrift(.neben).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            Handlung(title: T("list.notif.open")) {
-                if let url = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(url) }
-            }
-            .accessibilityIdentifier("openNotificationSettings")
-        }
-        .padding(.vertical, 10)
-        .frame(minHeight: 52)
-        .overlay(alignment: .top) { GaugeRule() }
-        .overlay(alignment: .bottom) { GaugeRule() }
-    }
-
     // MARK: Leer
 
     /// Leerer Anfang: die noch ungezeichnete Treppe, eine Frage und zwei Wege. Der Link steht vorn, denn nur er wird geprüft.
@@ -218,15 +221,15 @@ struct WatchListView: View {
             Titel(T("empty.title"))
             Text(T("empty.linkOnly")).schrift(.text).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true).padding(.top, 12)
             EmptyStairs().frame(minHeight: mindest, idealHeight: mindest, maxHeight: .infinity).padding(.horizontal, -20).padding(.vertical, 24)
-            BlockButton(title: T("empty.link")) { open(byLink: true) }.accessibilityIdentifier("emptyLink")
-            TextKnopf(title: T("empty.photo"), symbol: "camera") { open(byLink: false) }.padding(.top, 4)
+            BlockButton(title: T("empty.link")) { open(byPhoto: false) }.accessibilityIdentifier("emptyLink")
+            TextKnopf(title: T("empty.photo"), symbol: "camera") { open(byPhoto: true) }.padding(.top, 4)
         }
         .padding(.top, rand.titel).padding(.horizontal, 20).padding(.bottom, 8)
         .frame(maxWidth: .infinity, alignment: .topLeading)
     }
 
-    private func open(byLink: Bool) {
-        nav.addByLink = byLink
+    private func open(byPhoto: Bool) {
+        nav.addByPhoto = byPhoto
         nav.showAdd = true
     }
 
@@ -257,6 +260,12 @@ extension Watch {
         guard let targetPrice, let total = currentTotal, targetPrice - total > 0.004 else { return nil }
         return T("list.next.below", (targetPrice - total).money(currency))
     }
+
+    /// „18,90 € weniger als am 18. Nov.“: heute gegen die erste Messung, beide mit Versand.
+    var wenigerAlsAmAnfang: String? {
+        guard let anfang = steps.first, let total = currentTotal, anfang.price - total > 0.004 else { return nil }
+        return T("hit.less", (anfang.price - total).money(currency), anfang.date.tag)
+    }
 }
 
 /// Eine Wache als ein Satz für VoiceOver.
@@ -268,7 +277,8 @@ private struct WacheVorlesen: ViewModifier {
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel([watch.name, watch.spokenPrice, StatusText.spoken(watch), watch.unterWunsch, StatusText.note(watch)]
+            .accessibilityLabel([watch.name, watch.spokenPrice, StatusText.spoken(watch), watch.unterWunsch,
+                                 PriceRules.status(watch) == .reached ? watch.wenigerAlsAmAnfang : nil, StatusText.note(watch)]
                 .compactMap { $0 }.joined(separator: ", "))
     }
 }
@@ -296,7 +306,7 @@ struct WatchRow: View {
                 HStack(alignment: .top, spacing: 12) {
                     stairs
                     Spacer(minLength: 0)
-                    status.padding(.top, StatusText.problem(watch) == nil ? 4 : 0)
+                    status.padding(.top, StatusText.meldung(watch) == nil ? 4 : 0)
                 }
                 .padding(.top, 8)
             }
@@ -310,13 +320,16 @@ struct WatchRow: View {
         Text(watch.priceText).schrift(.text, .semibold).foregroundStyle(Palette.ink).lineLimit(1).fixedSize()
     }
 
+    /// Gepunktet wie im leeren Anfang: Diese Preise liest die App nicht selbst nach.
+    private var ungeprueft: Bool { Pruefstand.stoerung(watch) != nil }
+
     @ViewBuilder private var stairs: some View {
         if watch.current == nil {
             Color.clear.frame(width: 120, height: 1)
         } else if let target = watch.targetPrice, target > 0 {
-            ScaleStairs(steps: watch.steps, target: target, now: now)
+            ScaleStairs(steps: watch.steps, target: target, now: now, punkte: ungeprueft)
         } else {
-            StairLine(steps: watch.steps, target: nil, now: now, big: false).frame(width: 120, height: ScaleStairs.height)
+            StairLine(steps: watch.steps, target: nil, now: now, big: false, punkte: ungeprueft).frame(width: 120, height: ScaleStairs.height)
         }
     }
 
@@ -329,34 +342,38 @@ struct WatchRow: View {
     }
 }
 
-/// Die eine Aussage zu einer Wache: was bis zum Ziel fehlt, erreicht oder was nicht stimmt. Darunter, falls nötig, eine Warnung.
+/// Die eine Aussage zu einer Wache: was bis zum Ziel fehlt, erreicht oder was nicht stimmt. Prüft die App nicht selbst, sagt das die Zeile darunter.
 struct StatusText: View {
     let watch: Watch
     /// In den Zeilen der Liste.
     var row = false
-    /// „Ohne Link nicht geprüft“ dazusagen (nicht nötig, wenn es schon oben auf der Seite steht).
-    var nenntLink = true
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let schmal = row && !typeSize.isAccessibilitySize
         VStack(alignment: schmal ? .trailing : .leading, spacing: 2) {
-            if let problem = Self.problem(watch) {
-                warnung(problem, schmal: schmal)
+            if let meldung = Self.meldung(watch) {
+                zeile(meldung, Palette.up, schmal: schmal)
             } else if watch.current != nil {
                 GapLine(current: watch.currentTotal, target: watch.targetPrice, currency: watch.currency, small: row)
             }
-            if let note = Self.note(watch), nenntLink || Pruefstand.hatLink(watch) { warnung(note, schmal: false) }
+            if Pruefstand.stoerung(watch) == nil, let note = Self.note(watch) { zeile(note, Palette.muted, schmal: schmal) }
         }
     }
 
-    private func warnung(_ text: String, schmal: Bool) -> some View {
-        Text(text).schrift(row ? .neben : .text, row ? .regular : .semibold).foregroundStyle(Palette.up)
+    private func zeile(_ text: String, _ color: Color, schmal: Bool) -> some View {
+        Text(text).schrift(row ? .neben : .text, row ? .regular : .semibold).foregroundStyle(color)
             .frame(maxWidth: schmal ? 180 : nil, alignment: .trailing)
             .fixedSize(horizontal: false, vertical: true)
     }
 
-    /// Nicht lieferbar, Fehler oder andere Währung stehen statt des Abstands.
+    /// Was sichtbar statt des Abstands steht: alles außer dem, was schon die Zeile mit dem Ausweg sagt.
+    static func meldung(_ watch: Watch) -> String? {
+        if case .hint = PriceRules.status(watch), Pruefstand.stoerung(watch) != nil { return nil }
+        return problem(watch)
+    }
+
+    /// Nicht lieferbar, Fehler oder andere Währung zählen mehr als der Abstand. Vorgelesen wird der ganze Satz.
     static func problem(_ watch: Watch) -> String? {
         switch PriceRules.status(watch) {
         case .soldOut: return T("status.soldOut")
@@ -395,7 +412,7 @@ struct ShippingNote: View {
     }
 }
 
-/// Unter dem Preis eines Treffers: Den Laden nennt schon der Knopf; ohne Link steht er hier vor dem Versand. Darunter, was nicht stimmt.
+/// Unter dem Preis eines Treffers: Den Laden nennt schon der Knopf; ohne Link steht er hier vor dem Versand. Darunter, wenn das Netz fehlte.
 struct TrefferOrt: View {
     let watch: Watch
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -412,8 +429,8 @@ struct TrefferOrt: View {
             } else if !teile.isEmpty {
                 Text(teile.joined(separator: " · ")).schrift(.neben).fixedSize(horizontal: false, vertical: true)
             }
-            if let note = StatusText.note(watch) {
-                Text(note).schrift(.neben).foregroundStyle(Palette.up).fixedSize(horizontal: false, vertical: true)
+            if Pruefstand.stoerung(watch) == nil, let note = StatusText.note(watch) {
+                Text(note).schrift(.neben).fixedSize(horizontal: false, vertical: true)
             }
         }
         .foregroundStyle(Palette.muted)

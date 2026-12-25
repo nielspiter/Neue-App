@@ -21,6 +21,29 @@ final class Laufend {
     func laeuft(_ watches: [Watch]) -> Bool { !zahl.isEmpty && watches.contains { zahl[$0.uuid] != nil } }
 }
 
+/// Warum die App eine Wache nicht selbst prüft. Dann sieht der Nutzer selbst nach, und die Liste bietet den Ausweg an.
+enum Stoerung: Equatable {
+    case link, gesperrt, keinPreis, abPreis, ausfuehrung
+
+    var grund: String {
+        switch self {
+        case .link: return T("row.self")
+        case .gesperrt: return T("row.blocked")
+        case .keinPreis: return T("row.noPrice")
+        case .abPreis: return T("row.from")
+        case .ausfuehrung: return T("row.variants")
+        }
+    }
+
+    var tat: String {
+        switch self {
+        case .link: return T("add.pasteLink")
+        case .ausfuehrung: return T("variant.choose")
+        case .gesperrt, .keinPreis, .abPreis: return T("detail.manual")
+        }
+    }
+}
+
 /// Wann geprüft wird und wann zuletzt. Jeder Satz gilt wörtlich: ohne Plus nur beim Öffnen, mit Plus auch im Hintergrund, ohne Link nie.
 struct Pruefstand: Equatable {
     let wann: String
@@ -31,6 +54,21 @@ struct Pruefstand: Equatable {
     static let fehlschlaege: Set<String> = ["network", "blocked", "noPrice"]
 
     static func hatLink(_ watch: Watch) -> Bool { watch.url != nil }
+
+    /// Ohne Netz ist keine Störung: Die App versucht es beim nächsten Öffnen von selbst wieder. Geht ein Shop, zählt die Wache als geprüft.
+    static func stoerung(_ watch: Watch) -> Stoerung? {
+        guard hatLink(watch) else { return .link }
+        switch watch.lastError {
+        case "blocked": return .gesperrt
+        case "noPrice": return .keinPreis
+        case "from": return .abPreis
+        case "variants": return .ausfuehrung
+        default: return nil
+        }
+    }
+
+    /// Nur diese Wachen heißen „bewacht“: Die App liest den Preis selbst und kann ihn mit dem Wunschpreis vergleichen.
+    static func prueftSelbst(_ watch: Watch) -> Bool { stoerung(watch) == nil && watch.suggestedCurrency == nil }
 
     /// Wann zuletzt wirklich ein Preis von einer Shop-Seite gelesen wurde. Daten aus älteren Fassungen kennen nur `lastCheck`.
     static func gelesen(_ watch: Watch) -> Date? {

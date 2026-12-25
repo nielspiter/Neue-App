@@ -42,6 +42,8 @@ struct StairLine: View {
     /// So weit läuft die gelbe Linie links und rechts über den Text hinaus.
     var bleed: CGFloat = 0
     var big = true
+    /// Gepunktet: Die App prüft diese Wache nicht selbst.
+    var punkte = false
 
     private static let top: CGFloat = 2, bottom: CGFloat = 2
 
@@ -90,9 +92,9 @@ struct StairLine: View {
             guard let end = points.last else { return }
             var stairs = Path()
             stairs.addLines(points)
-            ctx.stroke(stairs, with: .color(Palette.accent), style: StrokeStyle(lineWidth: big ? 2.5 : 2, lineCap: .round, lineJoin: .round))
+            ctx.stroke(stairs, with: .color(punkte ? Palette.ghost : Palette.accent), style: .treppe(big ? 2.5 : 2, punkte: punkte))
             let r: CGFloat = big ? 4.5 : 3.5
-            ctx.fill(Path(ellipseIn: CGRect(x: end.x - r, y: end.y - r, width: 2 * r, height: 2 * r)), with: .color(Palette.accent))
+            ctx.fill(Path(ellipseIn: CGRect(x: end.x - r, y: end.y - r, width: 2 * r, height: 2 * r)), with: .color(punkte ? Palette.ghost : Palette.accent))
         }
         .accessibilityHidden(true)
     }
@@ -103,6 +105,8 @@ struct ScaleStairs: View {
     let steps: [StairGeometry.Step]
     let target: Double
     let now: Date
+    /// Gepunktet: Die App prüft diese Wache nicht selbst.
+    var punkte = false
 
     /// Bis 25 % über dem Wunschpreis haben alle Zeilen denselben Maßstab; eine höhere Treppe füllt ihre Höhe selbst.
     static let full = 0.25
@@ -152,9 +156,9 @@ struct ScaleStairs: View {
             if points.count > 1 {
                 var stairs = Path()
                 stairs.addLines(points)
-                ctx.stroke(stairs, with: .color(Palette.accent), style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+                ctx.stroke(stairs, with: .color(punkte ? Palette.ghost : Palette.accent), style: .treppe(2, punkte: punkte))
             }
-            ctx.fill(Path(ellipseIn: CGRect(x: dot.x - 3.5, y: dot.y - 3.5, width: 7, height: 7)), with: .color(Palette.accent))
+            ctx.fill(Path(ellipseIn: CGRect(x: dot.x - 3.5, y: dot.y - 3.5, width: 7, height: 7)), with: .color(punkte ? Palette.ghost : Palette.accent))
         }
         .frame(width: 120, height: hit ? Self.height + 6 : Self.height)
         .accessibilityHidden(true)
@@ -166,6 +170,13 @@ struct ScaleStairs: View {
         if hit { p.addDent(x: x, y: Self.base, width: Self.dentWidth, depth: Self.dentDepth) }
         p.addLine(to: CGPoint(x: width, y: Self.base))
         return p
+    }
+}
+
+extension StrokeStyle {
+    /// Strich einer Treppe, durchgezogen oder gepunktet.
+    static func treppe(_ breite: CGFloat, punkte: Bool) -> StrokeStyle {
+        StrokeStyle(lineWidth: breite, lineCap: .round, lineJoin: .round, dash: punkte ? [1, breite + 3] : [])
     }
 }
 
@@ -195,9 +206,9 @@ struct StringGeometry: Equatable {
     /// Stelle, an der der Preis die Linie trifft: heute.
     let hitX: CGFloat
     let line: CGFloat
-    static let dot: CGFloat = 14, thick: CGFloat = 4, depth: CGFloat = 28, reach: CGFloat = 110
+    static let dot: CGFloat = 16, thick: CGFloat = 4, depth: CGFloat = 40, reach: CGFloat = 136
     /// So viel Platz braucht die Mulde unter der Linie.
-    static let below: CGFloat = 34
+    static let below: CGFloat = 48
 
     /// Die Zeitachse endet mit dem Preis, der den Treffer brachte. `top` ist die Höhe des höchsten Preises.
     init(steps: [StairGeometry.Step], target: Double, size: CGSize, start: CGFloat = 20, top: CGFloat = 2) {
@@ -427,6 +438,8 @@ struct PriceTag: View {
     enum Inhalt { case preis, adresse }
     let text: String
     let inhalt: Inhalt
+    /// Klein oben rechts auf dem Schild.
+    var ecke: String? = nil
 
     var body: some View {
         ZStack(alignment: .topLeading) {
@@ -447,6 +460,10 @@ struct PriceTag: View {
             flaeche.fill(Palette.sheet).overlay(flaeche.stroke(Palette.line, lineWidth: 1.5))
                 .frame(width: 225.6, height: 146.4).offset(x: 40.8, y: 26.4)
             Circle().stroke(Palette.ghost, lineWidth: 1.5).frame(width: 14.4, height: 14.4).offset(x: 57.6, y: 45.6)
+            if let ecke {
+                Text(ecke).font(.custom(Typo.face(.regular), fixedSize: 12)).foregroundStyle(Palette.muted).lineLimit(1)
+                    .frame(width: 160, alignment: .trailing).offset(x: 92, y: 45)
+            }
             Text(text)
                 .font(.custom(Typo.face(inhalt == .preis ? .light : .regular), fixedSize: size)).tracking(-0.6)
                 .foregroundStyle(Palette.ink).lineLimit(1).truncationMode(.middle)

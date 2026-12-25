@@ -22,10 +22,11 @@ struct PageFill: Equatable {
     func isPagePrice(_ value: String, link: String) -> Bool { !price.isEmpty && value == price && link == url }
 }
 
-/// Hinzufügen (P1): Foto (Preisschild, Bildschirmfoto) · Link · von Hand. Alle drei Wege enden im selben Formular.
+/// Hinzufügen (P1): Link · Foto (Preisschild, Bildschirmfoto) · von Hand. Alle drei Wege enden im selben Formular.
+/// Der Link steht vorn, denn nur mit ihm prüft die App selbst.
 struct AddWatchView: View {
     enum Way: String, CaseIterable {
-        case photo, link, hand
+        case link, photo, hand
         var label: String {
             switch self {
             case .photo: return T("add.way.photo")
@@ -35,6 +36,22 @@ struct AddWatchView: View {
         }
     }
 
+    /// Wohin der volle Knopf unter dem Formular führt. Ohne brauchbaren Link bewacht die App nichts, also holt er zuerst den Link.
+    enum Abschluss: Equatable {
+        case linkFehlt, holen, anlegen
+
+        /// `geholt`: die Adresse, von der das Formular stammt. Steht jetzt eine andere im Feld, erst deren Preis zeigen.
+        static func von(link: String, geholt: String, hatEntwurf: Bool) -> Abschluss {
+            guard let adresse = PriceRules.normalizedURL(link)?.absoluteString else { return .linkFehlt }
+            return hatEntwurf && !geholt.isEmpty && adresse != geholt ? .holen : .anlegen
+        }
+    }
+
+    /// Text der Foto-Handlung im Formular: im Reiter Foto immer da, in den anderen, sobald es ein Foto gab.
+    static func fotoTitel(_ way: Way, hadPhoto: Bool) -> String? {
+        hadPhoto ? "add.camera.again" : way == .photo ? "add.camera" : nil
+    }
+
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
     @Environment(CoreServices.self) private var core
@@ -42,7 +59,7 @@ struct AddWatchView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.rand) private var rand
     @Environment(\.jetzt) private var now
-    @State private var way: Way = .photo
+    @State private var way: Way = .link
     @State private var title = ""
     @State private var shop = ""
     @State private var link = ""
@@ -72,6 +89,8 @@ struct AddWatchView: View {
     /// Es wurde fotografiert: „Neues Foto“ bleibt in Reichweite, auch wenn darauf kein Preis zu erkennen war.
     @State private var hadPhoto = false
     @State private var variantChoice: VariantChoice?
+    /// Ausführungen der geholten Seite, solange keine gewählt ist: Das Blatt lässt sich damit wieder öffnen.
+    @State private var varianten: [PriceParser.Variant] = []
     @State private var variantKey = ""
     @State private var inStock: Bool?
     /// Was die zuletzt geholte Seite eingetragen hat (vom Nutzer geänderter Preis oder Versand zählt als eigener).
@@ -95,6 +114,10 @@ struct AddWatchView: View {
     @State private var linkBleibt = false
     @FocusState private var linkFocused: Bool
     @FocusState private var priceFocused: Bool
+    /// Linkzeile im Formular.
+    @FocusState private var zeileFocused: Bool
+    /// Auf dem Foto der Zustimmung bleibt alles leer, bis ihr Blatt ganz offen ist.
+    @State private var wartetAufsFoto = ShotDemo.form == "zustimmung"
     /// Höhe von Titel, Reitern und Meldung: Das Schild bekommt den Rest.
     @State private var kopfHoch: CGFloat = 0
 
@@ -104,13 +127,14 @@ struct AddWatchView: View {
     private var zeigtFeld: Bool { way == .link && !hasDraft && !working && (linkOffen || !link.isEmpty) }
     /// Die eingetippte Adresse in der Form, in der sie geholt und gespeichert wird.
     private var adresse: String? { PriceRules.normalizedURL(link)?.absoluteString }
-    /// Im Feld steht eine andere Adresse als die geholte: erst deren Preis zeigen, nicht den der vorigen Seite unter ihr sichern.
-    private var mussHolen: Bool { hasDraft && !filled.url.isEmpty && adresse != nil && adresse != filled.url }
+    private var abschluss: Abschluss { .von(link: link, geholt: filled.url, hatEntwurf: hasDraft) }
+    private var zeigtMeldung: Bool { !message.isEmpty || !varianten.isEmpty }
 
     var body: some View {
         GeometryReader { geo in content(geo.size.height) }
             // Die Knöpfe stehen immer ganz da, auch über der Tastatur; das Formular rollt darunter.
             .safeAreaInset(edge: .bottom, spacing: 0) { foot }
+            .opacity(wartetAufsFoto ? 0 : 1)
             .background(Palette.sheet.ignoresSafeArea())
             .presentationBackground(Palette.sheet)
             .onAppear(perform: start)
@@ -150,7 +174,7 @@ struct AddWatchView: View {
         nav.addSeen = true
         consent = AIConsent.isGiven(for: core.config.aiService)
         if let shot = ShotDemo.paste { UIPasteboard.general.string = shot }
-        if (!ShotDemo.isShot && UIPasteboard.general.hasURLs && !hasDraft) || nav.addByLink { way = .link }
+        if nav.addByPhoto { way = .photo }
         if let form = ShotDemo.form { zeigeFuersFoto(form) }
     }
 
@@ -160,7 +184,7 @@ struct AddWatchView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     BlattKopf(T("add.title"))
                     Reiter(way: $way) { message = "" }.padding(.top, 8)
-                    if !message.isEmpty, !zeigtFeld { notice.padding(.top, 16) }
+                    if zeigtMeldung, !zeigtFeld { notice.padding(.top, 16) }
                 }
                 .hoehe($kopfHoch)
                 if hasForm {
@@ -168,7 +192,7 @@ struct AddWatchView: View {
                 } else if zeigtFeld {
                     linkEingabe.transition(.opacity)
                 } else {
-                    beispiel.frame(height: max(230, height - 20 - kopfHoch)).transition(.opacity)
+                    beispiel.frame(minHeight: max(230, height - 20 - kopfHoch)).transition(.opacity)
                 }
             }
             .padding(.horizontal, 20).padding(.top, 20).padding(.bottom, hasForm ? 12 : 0)
@@ -179,7 +203,10 @@ struct AddWatchView: View {
 
     @ViewBuilder private var notice: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(message).schrift(.neben, .medium).foregroundStyle(messageIsNote ? Palette.ink : Palette.up).fixedSize(horizontal: false, vertical: true)
+            Text(message.isEmpty ? T("status.error.variants") : message).schrift(.neben, .medium).foregroundStyle(messageIsNote ? Palette.ink : Palette.up).fixedSize(horizontal: false, vertical: true)
+            if !varianten.isEmpty {
+                Handlung(title: T("variant.choose")) { variantChoice = VariantChoice(variants: varianten) }.accessibilityIdentifier("chooseVariant")
+            }
             if offline { Handlung(title: T("add.fetch")) { Task { await fetchLink() } }.disabled(working).accessibilityIdentifier("retryLink") }
         }
     }
@@ -192,42 +219,48 @@ struct AddWatchView: View {
 
     // MARK: Anfang
 
-    /// Das Schild am Faden in der Mitte der freien Fläche: ein Preis oder eine Adresse, in beiden Reitern an derselben Stelle.
+    /// Das Schild am Faden, so breit wie der Platz, und direkt darunter, was gebraucht wird und wozu. In beiden Reitern an derselben Stelle.
     private var beispiel: some View {
-        let holt = way == .link && working
+        let holt = way == .link && working, foto = way == .photo
         let host = PriceRules.normalizedURL(link)?.host().map(PriceRules.shortHost)
-        return VStack(spacing: 8) {
-            Spacer(minLength: 8)
-            PriceTag(text: way == .photo ? 84.9.money(Currencies.device) : holt ? host ?? link : "shop.example/…", inhalt: way == .photo ? .preis : .adresse)
-            if !big { Text(T("add.example")).schrift(.bild).foregroundStyle(Palette.muted).opacity(holt ? 0 : 1) }
-            Spacer(minLength: 0)
+        let mal: CGFloat = big ? 0.85 : min(1.18, (Screen.width - 40) / 300)
+        return VStack(spacing: 0) {
+            PriceTag(text: foto ? 84.9.money(Currencies.device) : holt ? host ?? link : "shop.example/…", inhalt: foto ? .preis : .adresse,
+                     ecke: big || holt ? nil : T("add.example"))
+                .scaleEffect(mal).frame(width: 300 * mal, height: 190 * mal)
+                .accessibilityHidden(true)
+            VStack(spacing: 4) {
+                Text(T(foto ? "add.photo.short" : "add.link.short")).schrift(.text, .semibold).foregroundStyle(Palette.ink)
+                Text(T(foto ? "add.photo.needsLink" : "empty.linkOnly")).schrift(.neben).foregroundStyle(Palette.muted)
+            }
+            .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+            .padding(.top, big ? 0 : 8)
+            // Läuft etwas, verschwindet der Text, sein Platz bleibt.
+            .opacity(working ? 0 : 1).accessibilityHidden(working)
         }
         .frame(maxWidth: .infinity)
-        .padding(.bottom, 12)
-        .accessibilityHidden(true)
+        .padding(.bottom, big ? 8 : 84)
     }
 
     /// Fester Fuß: je Reiter genau ein voller Knopf, bei Foto und Link an derselben Stelle.
     @ViewBuilder private var foot: some View {
         if hasForm {
-            FormFuss { formKnopf }
+            FormFuss { formKnoepfe }
         } else if way == .photo {
-            startFuss(T("add.photo.short"), T("add.library"), zweiter: { ask { showLibrary = true } }) {
+            startFuss(T("add.library"), zweiter: { ask { showLibrary = true } }) {
                 BlockButton(title: T(working ? "add.reading" : "add.camera"), symbol: "camera", busy: working) { ask { showCamera = true } }
                     .accessibilityIdentifier("cameraArea")
             }
         } else if !zeigtFeld {
-            startFuss(T("add.link.short"), T("add.link.type"), zweiter: tippeLink) {
+            startFuss(T("add.link.type"), zweiter: tippeLink) {
                 if working { BlockButton(title: T("add.fetching"), busy: true) {} } else { einfuegen }
             }
         }
     }
 
-    /// Satz, voller Knopf, zweite Handlung. Läuft etwas, verschwinden Satz und zweite Handlung, ihr Platz bleibt.
-    private func startFuss<Knopf: View>(_ satz: String, _ zweite: String, zweiter: @escaping () -> Void, @ViewBuilder knopf: () -> Knopf) -> some View {
+    /// Voller Knopf und zweite Handlung. Läuft etwas, verschwindet die zweite Handlung, ihr Platz bleibt.
+    private func startFuss<Knopf: View>(_ zweite: String, zweiter: @escaping () -> Void, @ViewBuilder knopf: () -> Knopf) -> some View {
         VStack(spacing: 0) {
-            Text(satz).schrift(.text).foregroundStyle(Palette.ink).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
-                .opacity(working ? 0 : 1).accessibilityHidden(working).padding(.bottom, 16)
             knopf()
             TextKnopf(title: zweite, action: zweiter).opacity(working ? 0 : 1).disabled(working).padding(.top, 8)
         }
@@ -316,7 +349,7 @@ struct AddWatchView: View {
             FlexRow {
                 Text(T("add.price")).schrift(.neben).foregroundStyle(Palette.muted)
                 FlexGap()
-                if hadPhoto { Handlung(title: T("add.camera.again")) { ask { showCamera = true } }.accessibilityIdentifier("newPhoto") }
+                if let titel = Self.fotoTitel(way, hadPhoto: hadPhoto) { fotoMenue(T(titel)) }
             }
             PreisFeld(titel: T("add.price"), text: $price, currency: $currency, tippt: $priceFocused)
                 .onChange(of: price) { _, _ in suggestTarget() }
@@ -324,6 +357,17 @@ struct AddWatchView: View {
             if let base = totalToday { wunsch(base) }
             zeilen.padding(.top, totalToday == nil ? 12 : 0)
         }
+    }
+
+    /// Preisschild aufnehmen oder ein Bildschirmfoto wählen, auch wenn das Formular schon steht. Ein geholter Link bleibt dabei erhalten.
+    private func fotoMenue(_ titel: String) -> some View {
+        Menu {
+            Button { ask { showCamera = true } } label: { Label(T("add.camera"), systemImage: "camera") }
+            Button { ask { showLibrary = true } } label: { Label(T("add.library"), systemImage: "photo") }
+        } label: {
+            Text(titel).schrift(.neben, .medium).foregroundStyle(Palette.accent).treffbar()
+        }
+        .accessibilityIdentifier("newPhoto")
     }
 
     @ViewBuilder private func wunsch(_ base: Double) -> some View {
@@ -360,19 +404,50 @@ struct AddWatchView: View {
                         .onChange(of: target) { _, new in if new != autoTarget { targetEdited = true } }
                 }
             }
-            LinkZeile(link: $link)
+            Formzeile(T("add.way.link")) {
+                Formfeld(titel: T("add.way.link"), text: $link, art: .link, platz: "https://…").focused($zeileFocused).accessibilityIdentifier("linkField")
+            }
             // Auf dem kleinen iPhone folgt gleich die Linie des Fußes.
             if !Screen.isSmall { GaugeRule() }
         }
     }
 
-    /// „Wache anlegen“; steht eine andere Adresse im Feld als die geholte, erst deren Preis holen. Während des Holens gesperrt.
-    private var formKnopf: some View {
-        BlockButton(title: T(working ? "add.fetching" : mussHolen ? "add.fetch" : "add.save"), busy: working) {
-            if mussHolen { Task { await fetchLink() } } else { save() }
+    /// Mit Link „Wache anlegen“; steht eine andere Adresse im Feld als die geholte, erst deren Preis holen. Während des Holens gesperrt.
+    /// Ohne Link holt der volle Knopf den Link, und darunter steht, was ohne ihn geht: nur merken.
+    @ViewBuilder private var formKnoepfe: some View {
+        if working {
+            BlockButton(title: T("add.fetching"), busy: true) {}
+        } else {
+            switch abschluss {
+            case .holen:
+                BlockButton(title: T("add.fetch")) { Task { await fetchLink() } }.accessibilityIdentifier("saveWatch")
+            case .anlegen:
+                BlockButton(title: T("add.save"), action: save).disabled(!canSave).accessibilityIdentifier("saveWatch")
+            case .linkFehlt:
+                VStack(spacing: big ? 4 : 0) {
+                    if zeileFocused, canPaste {
+                        PasteBar(onText: linkEinsetzen).accessibilityIdentifier("pasteLink")
+                    } else {
+                        BlockButton(title: T("add.linkWatch"), action: linkVerlangen).accessibilityIdentifier("addLinkRow")
+                    }
+                    // Beim Eintippen braucht das Formular den Platz.
+                    if !zeileFocused { TextKnopf(title: T("add.keepOnly"), action: save).disabled(!canSave).accessibilityIdentifier("keepOnly") }
+                }
+            }
         }
-        .disabled(!canSave && !mussHolen)
-        .accessibilityIdentifier("saveWatch")
+    }
+
+    /// Schreibmarke in die Linkzeile. Steht dort etwas, das kein Link ist, sagt die Meldung es.
+    private func linkVerlangen() {
+        if !link.trimmingCharacters(in: .whitespaces).isEmpty { warne(T("add.link.missing")) }
+        Task { await Fokus.halte($zeileFocused) }
+    }
+
+    private func linkEinsetzen(_ text: String) {
+        guard let url = PriceRules.normalizedURL(text) else { return warne(T("add.link.missing")) }
+        link = Self.kurz(url)
+        warne("")
+        zeileFocused = false
     }
 
     /// Preis heute plus Versand (Grundlage für den Vorschlag).
@@ -405,6 +480,7 @@ struct AddWatchView: View {
             hadPhoto = true
             guard r.is_offer, r.price > 0 else {
                 way = .hand
+                hasDraft = vorher.1
                 warne(T("add.notOffer"))
                 return
             }
@@ -439,6 +515,7 @@ struct AddWatchView: View {
         if neueSeite { leavePage() }
         filled.url = url.absoluteString
         fetchedAt = nil
+        varianten = []
         if shop.isEmpty, let host = url.host() {
             shop = PriceRules.shortHost(host)
             filled.shop = shop
@@ -452,6 +529,7 @@ struct AddWatchView: View {
             }
             hasDraft = true
             if found.needsChoice {
+                varianten = found.variants
                 variantChoice = VariantChoice(variants: found.variants)
                 warne(T("status.error.variants"))
             } else {
@@ -526,6 +604,7 @@ struct AddWatchView: View {
 
     private func takeVariant(_ v: PriceParser.Variant) {
         variantKey = v.key
+        varianten = []
         take(price: v.price, currency: v.currency, shipping: v.shipping, stock: v.inStock)
         let name = filled.named(title, variant: v.name)
         if name != title {
@@ -541,7 +620,8 @@ struct AddWatchView: View {
         let samePage = !filled.url.isEmpty && url == filled.url
         // Stellt der Nutzer Preis oder Währung um, ist es seine Angabe und nicht mehr die der Seite.
         let fromPage = !fromOnly && filled.isPagePrice(price, link: url) && (pageCurrency == nil || pageCurrency == currency)
-        let fromPhoto = way == .photo || (!photoPrice.isEmpty && price == photoPrice)
+        // Im Reiter Foto kann jetzt auch ein getippter Preis stehen, ohne dass es ein Foto gab.
+        let fromPhoto = (way == .photo && hadPhoto) || (!photoPrice.isEmpty && price == photoPrice)
         let w = Watch(title: title.trimmingCharacters(in: .whitespaces), shop: shop.trimmingCharacters(in: .whitespaces),
                       urlString: url, currency: currency, price: p,
                       source: fromPage ? .web : fromPhoto ? .photo : .manual,
@@ -593,8 +673,12 @@ struct AddWatchView: View {
             filled = PageFill(url: "https://shop-a.example/p/1", title: title, shop: shop, price: price)
         }
         switch form {
-        case "foto-laedt": working = true
+        case "foto": way = .photo
+        case "foto-laedt":
+            way = .photo
+            working = true
         case "foto-gelesen":
+            way = .photo
             hasDraft = true
             hadPhoto = true
             ausgefuellt()
@@ -602,7 +686,16 @@ struct AddWatchView: View {
             way = .hand
             hadPhoto = true
             message = T("add.notOffer")
-        case "zustimmung": spaeter { showConsent = true }
+        case "zustimmung":
+            way = .photo
+            spaeter {
+                showConsent = true
+                Task {
+                    // Zwei Blätter übereinander: dieses und die Zustimmung.
+                    await ShotDemo.warteAufFenster { $0.count >= 2 }
+                    wartetAufsFoto = false
+                }
+            }
         case "link": way = .link
         case "link-tippen":
             way = .link
@@ -616,8 +709,7 @@ struct AddWatchView: View {
             link = "https://shop-a.example/p/1"
             working = true
             if form == "ausfuehrung" {
-                let demo = [("Schwarz, 128 GB", 299.0, true), ("Schwarz, 256 GB", 349.0, true), ("Weiß, 128 GB", 289.0, false)]
-                spaeter { variantChoice = VariantChoice(variants: demo.map { PriceParser.Variant(key: $0.0, name: $0.0, price: $0.1, currency: "EUR", inStock: $0.2) }) }
+                spaeter { variantChoice = VariantChoice(variants: Self.beispielVarianten) }
             }
         case "link-geholt": geholt(preis: true)
         case "link-anders":
@@ -626,11 +718,22 @@ struct AddWatchView: View {
         case "link-ohne":
             geholt(preis: false)
             message = T("add.linkNoPrice")
+        case "link-dann-foto":
+            geholt(preis: false)
+            way = .photo
+        case "ausfuehrung-offen":
+            geholt(preis: false)
+            varianten = Self.beispielVarianten
         case "hand":
             way = .hand
             ausgefuellt()
         default: break
         }
+    }
+
+    private static var beispielVarianten: [PriceParser.Variant] {
+        let demo = [("Schwarz, 128 GB", 299.0, true), ("Schwarz, 256 GB", 349.0, true), ("Weiß, 128 GB", 289.0, false)]
+        return demo.map { PriceParser.Variant(key: $0.0, name: $0.0, price: $0.1, currency: "EUR", inStock: $0.2) }
     }
 
     private func spaeter(_ tu: @escaping () -> Void) {
@@ -740,7 +843,7 @@ struct ZustimmungSheet: View {
             Text(text).schrift(.neben).foregroundStyle(Palette.muted)
         }
         .fixedSize(horizontal: false, vertical: true)
-        .padding(.top, 16)
+        .padding(.top, typeSize.isAccessibilitySize ? 24 : 16)
         .accessibilityElement(children: .combine)
     }
 

@@ -94,6 +94,8 @@ final class Watch {
     var lowest: Double? { marks.map(\.price).min() }
     /// Aktueller Preis plus Versand: Grundlage für Wunschpreis-Vergleich, Abstand und Pegel.
     var currentTotal: Double? { PriceRules.total(price: current, shipping: shipping) }
+    /// Was zu jeder Messung dazukommt: Der Wunschpreis meint den Preis mit Versand, der bezahlte Preis nach dem Kauf nicht.
+    var aufschlag: Double { isPurchased ? 0 : max(0, shipping ?? 0) }
     /// Kennzahlen aus den Messpunkten (Durchschnitt, Tiefster, Höchster).
     var stats: PriceRules.Stats? { PriceRules.stats(marks) }
     var isPurchased: Bool { purchasedAt != nil }

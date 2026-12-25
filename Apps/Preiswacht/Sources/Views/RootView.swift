@@ -128,7 +128,7 @@ struct RootView: View {
             Kasse.shared.offen = true
             return
         }
-        nav.addByLink = false
+        nav.addByPhoto = false
         nav.showAdd = true
     }
 

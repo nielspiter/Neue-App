@@ -98,8 +98,8 @@ final class AppNav {
     enum Tab: String, CaseIterable { case watch, bought, me }
     var tab: Tab = .watch
     var showAdd = false
-    /// „Preis bewachen“ gleich beim Link öffnen (leerer Anfang).
-    var addByLink = false
+    /// „Preis bewachen“ gleich beim Foto öffnen (leerer Anfang). Sonst steht der Link vorn, denn nur er wird geprüft.
+    var addByPhoto = false
     /// Nur für Bildschirmfotos: Das Blatt ist wirklich aufgegangen.
     var addSeen = false
 }

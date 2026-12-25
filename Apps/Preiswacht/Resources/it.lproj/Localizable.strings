@@ -37,7 +37,7 @@
 "me.datasheet" = "Scheda dati";
 "me.saved" = "Risparmiato";
 "me.settings" = "Impostazioni";
-"paywall.b.unlimited" = "Prezzi sorvegliati insieme";
+"paywall.b.unlimited" = "Prezzi nella lista";
 "paywall.headline" = "LimitBell Plus";
 "paywall.sub" = "Ricevi avvisi anche ad app chiusa. Quando controllare lo decide iOS.";
 "q.finish" = "Iniziamo";
@@ -224,7 +224,7 @@
 "detail.boughtAction" = "L’ho comprato";
 "chart.since" = "Dal %@";
 "chart.range.title" = "Periodo";
-"watch.delete" = "Elimina sorveglianza";
+"watch.delete" = "Elimina dalla lista";
 "bought.delete" = "Elimina acquisto";
 "add.link.short" = "Link della pagina del prodotto";
 "add.link.type" = "Scrivi il link";
@@ -249,3 +249,21 @@
 "consent.body.out" = "Per la lettura, la foto va al nostro servizio di inoltro e a %@, insieme a lingua, paese e un identificativo casuale contro gli abusi.";
 "consent.body.stored" = "Noi non conserviamo la foto. Il servizio di IA la usa solo per la lettura e può tenerla per breve tempo per prevenire gli abusi.";
 "consent.body.stays" = "La tua lista e lo storico dei prezzi restano su questo iPhone.";
+
+/* Runde 10 */
+"list.title.some" = "Sorvegliati: %1$d di %2$d.";
+"row.self" = "Controlli tu";
+"row.blocked" = "Controllo bloccato";
+"row.noPrice" = "Nessun prezzo leggibile";
+"row.from" = "Solo prezzo «da»";
+"row.variants" = "Più versioni";
+"add.linkWatch" = "Incolla il link e sorveglia";
+"add.keepOnly" = "Solo salvare, senza controlli";
+"add.photo.needsLink" = "Per il controllo serve poi il link.";
+"hit.less" = "%1$@ in meno rispetto al %2$@";
+"bought.title.unknown" = "Acquisto salvato.";
+"bought.notif.off" = "Le notifiche sono disattivate: nessun promemoria prima della fine del reso.";
+"detail.disclaimer.bought" = "Dopo l’acquisto conta il prezzo senza spedizione. Prezzi senza garanzia.";
+"empty.paid" = "Pagato";
+"empty.claim" = "Recuperare la differenza";
+"pay.renews" = "Si rinnova automaticamente fino alla disdetta.";
