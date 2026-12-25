@@ -284,7 +284,7 @@ struct CorrectionSheetPage {
             Image(systemName: "checkmark").font(.system(size: 11, weight: .medium)).foregroundStyle(ink)
         case .again:
             Circle().fill(Color.marker)
-                .overlay { Image(systemName: "arrow.counterclockwise").font(.system(size: 9, weight: .semibold)).foregroundStyle(ink) }
+                .overlay { Image(systemName: "eye").font(.system(size: 8, weight: .semibold)).foregroundStyle(ink) }
         case .partly:
             Circle().fill(Color.white)
                 .overlay(alignment: .leading) { Rectangle().fill(Color.marker).frame(width: 9) }

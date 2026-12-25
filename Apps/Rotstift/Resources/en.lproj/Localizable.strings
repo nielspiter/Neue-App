@@ -135,7 +135,6 @@
 "follow.understand.action" = "Look at the mistakes";
 "follow.practice" = "Practise";
 "follow.practice.d" = "%d of %d exercises done.";
-"follow.practice.action" = "Go to exercises";
 "follow.repeat" = "Repeat after a week";
 "follow.repeat.d" = "Solve the exercises again without hints. That makes it stick.";
 "follow.repeat.later" = "from %@";
@@ -503,3 +502,5 @@
 "result.rest" = "See the rest of the work";
 "detail.then" = "Back then: %@";
 "redact.example" = "Example: name and class are blacked out.";
+"hold.points.row" = "Points estimated, check them";
+"collection.sheet.row" = "Choose the tasks yourself and print";

@@ -9,7 +9,8 @@ Künstliche Heftseiten (gezeichnete Handschrift auf Papier), keine echten Schül
 | demo-reihe.jpg | eigene Erzeugung (Siebener-Reihe, 1200 × 1600), selbst gezeichnete Striche, keine Schriftart | Rotstift-Strang | Antworten und Zeichenpositionen passen zur zugehörigen Demo-JSON |
 | demo-addition.jpg | eigene Erzeugung (schriftliche Addition, 1200 × 1600), selbst gezeichnete Striche, keine Schriftart | Rotstift-Strang | Antworten und Zeichenpositionen passen zur zugehörigen Demo-JSON |
 | demo-diktat.jpg | eigene Erzeugung (fünf Sätze mit ie, 1200 × 1600), selbst gezeichnete Striche, keine Schriftart | Rotstift-Strang | Antworten und Zeichenpositionen passen zur zugehörigen Demo-JSON |
+| demo-name.jpg | eigene Erzeugung (Blattkopf mit erfundenem Namen und Klasse, 1200 × 1600), dieselben selbst gezeichneten Striche, keine Schriftart | Rotstift-Strang | mit abgedecktem Kopf und als Beispiel beschriftet auf der Zustimmung und im Profil; Lage der Balken in `RedactedHead` |
 | demo-englisch.jpg | eigene Erzeugung (englischer Text mit Fehlern, 1200 × 1600), selbst gezeichnete Striche, keine Schriftart | Rotstift-Strang | Antworten und Zeichenpositionen passen zur zugehörigen Demo-JSON |
 
-- `qa-schwaerzen.jpg`: frühere Fassung von `demo-rechnen.jpg` mit erfundenem Namen, Klasse und Datum (Schrift Kalam, SIL Open Font License), für das Bildschirmfoto der Schwärz-Vorschau und, mit abgedecktem Namen und als Beispiel beschriftet, auf der Zustimmung und im Profil.
+- `qa-schwaerzen.jpg`: frühere Fassung von `demo-rechnen.jpg` mit erfundenem Namen, Klasse und Datum (Schrift Kalam, SIL Open Font License), nur für das Bildschirmfoto der Schwärz-Vorschau.
 - `demo-rechnen.jpg` nicht über `beispielfotos.yml` neu erzeugen: die Zeichen in `DemoRechnen.json` gehören genau zu diesem Bild.

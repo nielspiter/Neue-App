@@ -294,6 +294,75 @@ final class RandTests: XCTestCase {
         XCTAssertGreaterThan(ink[2], ink[0], "Tintenblau bleibt blau")
     }
 
+    // MARK: Geräteprüfung 2
+
+    func testFinishedSheetIsDrawnStepByStep() {
+        XCTAssertEqual([SolveStep.before] + SolveStep.timeline.map(\.step), SolveStep.allCases, "jeder Augenblick genau einmal")
+        XCTAssertLessThan(SolveStep.timeline.map(\.wait).reduce(0, +), 2000, "der Moment hält nicht auf")
+        XCTAssertLessThan(SolveStep.wiped, .struck)
+    }
+
+    @MainActor
+    func testSolvedSheetLeavesOnlyTheRoomItNeeds() {
+        XCTAssertEqual(SheetCrop.solvedAir([:]), 0.035, accuracy: 0.0001)
+        XCTAssertEqual(SheetCrop.solvedAir([0: ""]), 0.035, accuracy: 0.0001)
+        XCTAssertLessThan(SheetCrop.solvedAir([0: "623"]), 0.2, "größer als vorher")
+        XCTAssertGreaterThan(SheetCrop.solvedAir([0: "623", 1: "12345678"]), SheetCrop.solvedAir([0: "623"]))
+    }
+
+    @MainActor
+    func testFolderPreviewFillsItsFrameAndCutsNothing() {
+        let page = CGSize(width: 1200, height: 1600)
+        let frame = SheetThumb.size.height / SheetThumb.size.width
+        let areas = [CGRect(x: 0.07, y: 0.166, width: 0.9, height: 0.232), CGRect(x: 0.1, y: 0.16, width: 0.5, height: 0.18),
+                     CGRect(x: 0, y: 0, width: 1, height: 0.05), CGRect(x: 0.3, y: 0.95, width: 0.4, height: 0.05)]
+        for area in areas {
+            let shown = SheetThumb.filled(area, imageSize: page)
+            XCTAssertEqual((shown.height * page.height) / (shown.width * page.width), frame, accuracy: 0.001, "keine Fotokante im Rahmen")
+            XCTAssertTrue(CGRect(x: -0.001, y: -0.001, width: 1.002, height: 1.002).contains(shown), "nie über das Blatt hinaus")
+            XCTAssertTrue(shown.insetBy(dx: -0.001, dy: -0.001).contains(area), "der Ausschnitt bleibt ganz zu sehen")
+        }
+    }
+
+    @MainActor
+    func testMarginDigitsGrowWithLargeType() {
+        XCTAssertEqual(MarginGlyph.labelSize(26), 15, accuracy: 0.01)
+        XCTAssertGreaterThanOrEqual(MarginGlyph.labelSize(20), 13)
+        XCTAssertGreaterThan(MarginGlyph.labelSize(38), 30)
+    }
+
+    @MainActor
+    func testWorkPageHasOneNextStepAndPutsDoneOnesLast() throws {
+        var analysis = try load("DemoRechnen")
+        for index in analysis.tasksToCheck { analysis.tasks[index].decide(correct: false) }
+        let work = Correction(analysis: analysis, photo: nil, learner: .hare)
+        work.discussedAt = .now
+        XCTAssertEqual(FollowUp.nextStep(work), .understand)
+        XCTAssertEqual(FollowUp.otherSteps(work), [.practice, .repeatLater, .discuss])
+    }
+
+    func testPractisedComesOnlyAfterPractising() {
+        GoalLog.clear()
+        defer { GoalLog.clear() }
+        var goal = LearningGoal(learner: .hare, subject: .math, text: "Siebener-Reihe", works: 2)
+        XCTAssertFalse(GoalLog.hasStarted(goal))
+        GoalLog.markStarted(goal)
+        XCTAssertTrue(GoalLog.hasStarted(goal))
+        XCTAssertNil(GoalLog.practicedAt(goal), "geöffnet ist noch nicht geübt")
+        goal.latest = Date.now.addingTimeInterval(3600)
+        XCTAssertFalse(GoalLog.hasStarted(goal), "neue Arbeit, neu üben")
+        goal.latest = .distantPast
+        _ = GoalLog.prune(keeping: [])
+        XCTAssertFalse(GoalLog.hasStarted(goal), "beim Löschen verschwindet auch dieser Eintrag")
+    }
+
+    @MainActor
+    func testConsentSheetCoversNameAndClass() {
+        XCTAssertNotNil(ExampleWork.named)
+        for bar in RedactedHead.bars { XCTAssertTrue(RedactedHead.area.contains(bar)) }
+        XCTAssertFalse(Date(timeIntervalSince1970: 1_794_182_400).longDay.contains(" "), "Datum bricht nicht um")
+    }
+
     @MainActor
     func testPaywallExampleShowsAllThreeSteps() throws {
         let example = try XCTUnwrap(PayExample(try load("DemoRechnen")))

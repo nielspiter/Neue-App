@@ -22,7 +22,6 @@ struct AudienceMenu: View {
                 Image(systemName: "chevron.down").font(.system(size: 11, weight: .bold))
             }
             .foregroundStyle(Color.ink)
-            .frame(minHeight: 44)
         }
         .accessibilityLabel(T("audience.label") + ": " + audience.title)
     }
@@ -108,6 +107,9 @@ extension String {
         }
         .joined(separator: " ")
     }
+
+    /// „12. November“ bleibt am Zeilenende zusammen.
+    var unbroken: String { replacingOccurrences(of: " ", with: "\u{00A0}") }
 
     /// Aufgabe ohne das „=“ am Ende („7 · 8“).
     var withoutEquals: String {
@@ -460,9 +462,9 @@ extension Double {
 }
 
 extension Date {
-    var shortDay: String { local(.dateTime.day().month(.abbreviated)) }
+    var shortDay: String { local(.dateTime.day().month(.abbreviated)).unbroken }
     /// „12. November“
-    var longDay: String { local(.dateTime.day().month(.wide)) }
+    var longDay: String { local(.dateTime.day().month(.wide)).unbroken }
 }
 
 /// Sprach- und Textkorrektur: Fehler im Original mit Textmarker, richtige Fassung, bessere Fassung, jede Regel erklärt.

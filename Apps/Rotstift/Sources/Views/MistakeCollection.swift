@@ -1,8 +1,8 @@
 import SwiftUI
 import PhotoCore
 
-/// Fehler-Sammlung über alle Arbeiten, nach Fach gefiltert, dazu ein Übungsblatt als PDF.
-/// Alles wird auf dem Gerät erzeugt; das Blatt enthält keine Namen.
+/// Fehler-Sammlung über alle Arbeiten, nach Fach gefiltert: oben das Lernziel, dann die Fehler in der eigenen Handschrift.
+/// Das Übungsblatt (PDF) stellt man auf einer eigenen Seite zusammen. Alles wird auf dem Gerät erzeugt; das Blatt enthält keine Namen.
 struct MistakeCollectionView: View {
     let corrections: [Correction]
     /// Fach, mit dem die Sammlung öffnet (z. B. vom Lernziel); sonst das Fach der letzten Arbeit.
@@ -12,19 +12,11 @@ struct MistakeCollectionView: View {
     @State private var showSheet = ScreenshotSupport.open == "sheet"
 
     private var sheetItems: [PracticeSheet.Item] { PracticeSheet.items(from: shown.prefix(6).compactMap(\.analysis)) }
-    /// Abgewählte Aufgaben; neu hinzugekommene sind von selbst ausgewählt.
-    @State private var excluded = Set<String>()
-    @State private var showPicker = false
-    private var chosen: [PracticeSheet.Item] { sheetItems.filter { !excluded.contains($0.id) } }
 
     /// Gleiche Reihenfolge wie im Lernstand (`Subject.allCases`, Rotstift-D17).
     private var available: [Subject] {
         SubjectCapsules.order(corrections.map(\.subject))
     }
-
-    /// Das Lernziel ist noch nicht geübt: dann ist „Diese Woche üben“ der eine schwarze Hauptknopf und
-    /// „Übungsblatt erstellen“ ein Nebenknopf; sonst umgekehrt (Rotstift-D18: genau ein schwarzer Knopf).
-    @State private var goalPracticed = false
 
     private var shown: [Correction] {
         corrections
@@ -40,14 +32,22 @@ struct MistakeCollectionView: View {
                 SubjectCapsules(subjects: available, selection: $subject).padding(.vertical, 10)
             }
         } lined: {
-            if let goal { goalCard(goal) }
-            sheetPart(isMain: goal == nil || goalPracticed)
+            if let goal {
+                LearningGoalCard(goal: goal) {
+                    subject = goal.subject
+                    showSheet = true
+                }
+            } else {
+                sheetRow
+            }
             if shown.isEmpty {
                 MarginRow(vertical: 12) { Text(T("collection.empty")).sized(17).foregroundStyle(Color.subtleText).wraps() }
             }
             ForEach(shown) { correction in
                 if let analysis = correction.analysis { workSection(correction, analysis) }
             }
+            // Mit Lernziel führt schon dessen Knopf zum Blatt; hier unten lässt es sich selbst zusammenstellen.
+            if goal != nil { sheetRow.padding(.vertical, 12) }
         }
         .childPage(T("collection.title"))
         .onAppear {
@@ -58,86 +58,23 @@ struct MistakeCollectionView: View {
         }
         .sheet(isPresented: $showSheet) {
             SheetPreview(title: T("collection.sheet.title"),
-                         page: SheetPages(pages: PracticeSheet.pages(items: chosen, date: .now))) {
-                PracticeSheet.makePDF(items: chosen, date: .now)
+                         page: SheetPages(pages: PracticeSheet.pages(items: sheetItems, date: .now))) {
+                PracticeSheet.makePDF(items: sheetItems, date: .now)
             }
         }
     }
 
-    private func goalCard(_ goal: LearningGoal) -> some View {
-        LearningGoalCard(goal: goal, onPracticed: { goalPracticed = $0 }) { practiced in
-            let button = Button(T("goal.practice")) {
-                Haptics.tick()
-                subject = goal.subject
-                showSheet = true
-            }
-            if practiced {
-                button.buttonStyle(OutlineButtonStyle(minHeight: 46))
-            } else {
-                button.buttonStyle(InkButtonStyle(compact: true))
-            }
-        }
-    }
-
-    // MARK: Übungsblatt
-
-    private func sheetPart(isMain: Bool) -> some View {
-        MarginRow(vertical: 14) {
-            VStack(alignment: .leading, spacing: 10) {
-                BlockTitle(T("collection.sheet.title"))
-                Text(T("collection.sheet.body")).sized(15).foregroundStyle(Color.subtleText).wraps()
-                if !sheetItems.isEmpty { picker }
-                let make = Button(chosen.count == 1 ? T("collection.sheet.make.one") : T("collection.sheet.make.n", chosen.count)) {
-                    Haptics.tick()
-                    showSheet = true
+    @ViewBuilder private var sheetRow: some View {
+        if !sheetItems.isEmpty {
+            MarginRow(vertical: 8) {
+                NavigationLink {
+                    PracticeSheetPicker(items: sheetItems)
+                } label: {
+                    MarginLinkLabel(title: T("collection.sheet.title"), detail: T("collection.sheet.row"))
                 }
-                .disabled(chosen.isEmpty)
-                if isMain {
-                    make.buttonStyle(InkButtonStyle(compact: true))
-                } else {
-                    make.buttonStyle(OutlineButtonStyle(minHeight: 46))
-                }
+                .buttonStyle(.plain)
             }
         }
-    }
-
-    private var picker: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Button {
-                withAnimation(.easeOut(duration: 0.2)) { showPicker.toggle() }
-            } label: {
-                HStack(spacing: 10) {
-                    Text(T("collection.pick", chosen.count, sheetItems.count)).sized(17).foregroundStyle(Color.ink).wraps()
-                        .multilineTextAlignment(.leading)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    RowChevron(name: "chevron.down", flipped: showPicker)
-                }
-                .frame(minHeight: 44)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            if showPicker { ForEach(sheetItems) { pickRow($0) } }
-        }
-    }
-
-    private func pickRow(_ item: PracticeSheet.Item) -> some View {
-        let off = excluded.contains(item.id)
-        return Button {
-            Haptics.tick()
-            if off { excluded.remove(item.id) } else { excluded.insert(item.id) }
-        } label: {
-            HStack(alignment: .firstTextBaseline, spacing: 10) {
-                Image(systemName: off ? "circle" : "checkmark.circle.fill").sized(17)
-                    .foregroundStyle(off ? Color.ringOff : Color.ink)
-                Text(item.question).sized(15).foregroundStyle(Color.ink).wraps()
-                    .multilineTextAlignment(.leading)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .frame(minHeight: 44)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(off ? [] : .isSelected)
     }
 
     // MARK: Fehler je Arbeit
@@ -155,6 +92,12 @@ struct MistakeCollectionView: View {
                 }
             }
             .padding(.top, 14)
+            // Freier Text: das eigene Blatt mit den gelben Stellen, darunter die Verbesserungen.
+            if let review = analysis.shownTextReview {
+                SheetPhotoStrip(source: source, review: review) {}
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
             ForEach(wrong, id: \.self) { index in
                 MistakeRow(task: analysis.tasks[index], source: source, index: index)
             }
@@ -198,23 +141,90 @@ struct MistakeRow: View {
         }
     }
 
-    @ViewBuilder private var answer: some View {
-        if open {
-            VStack(alignment: .leading, spacing: 4) {
+    private var answer: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            // Eine leise Zeile statt eines Knopfs unter jeder Heftzeile: Die Handschrift bleibt die Hauptsache.
+            Button {
+                Haptics.tick()
+                withAnimation(.easeOut(duration: 0.2)) { open.toggle() }
+            } label: {
+                HStack(spacing: 10) {
+                    Text(T("child.think.reveal")).sized(15).foregroundStyle(Color.subtleText).wraps()
+                        .multilineTextAlignment(.leading)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    RowChevron(name: "chevron.down", flipped: open)
+                }
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(T("child.think.reveal") + ", " + task.question)
+            .accessibilityHint(open ? T("a11y.collapse") : T("a11y.expand"))
+            if open {
                 ParentsOnly()
                 if !task.correctAnswer.isEmpty {
                     Text(T("task.right.is", task.correctAnswer)).sized(17, .semibold).foregroundStyle(Color.ink).wraps()
                 }
-                if !task.explanationChild.isEmpty { Text(task.explanationChild).sized(17).foregroundStyle(Color.ink).wraps() }
+                if !task.explanationChild.isEmpty { Text(task.explanationChild.keepingSums).sized(17).foregroundStyle(Color.ink).wraps() }
             }
-        } else {
-            Button(T("child.think.reveal")) {
-                Haptics.tick()
-                withAnimation(.easeOut(duration: 0.2)) { open = true }
-            }
-            .buttonStyle(QuietButtonStyle())
-            .accessibilityLabel(T("child.think.reveal") + ", " + task.question)
         }
+    }
+}
+
+/// Eigene Seite fürs Übungsblatt: Aufgaben aus den eigenen Fehlern an- und abwählen, dann ansehen, teilen oder drucken.
+struct PracticeSheetPicker: View {
+    let items: [PracticeSheet.Item]
+    @State private var excluded = Set<String>()
+    @State private var showSheet = false
+
+    private var chosen: [PracticeSheet.Item] { items.filter { !excluded.contains($0.id) } }
+
+    var body: some View {
+        MarginPage(plain: true) {
+            EmptyView()
+        } lined: {
+            MarginRow(vertical: 12) {
+                VStack(alignment: .leading, spacing: 8) {
+                    BlockTitle(T("collection.pick", chosen.count, items.count))
+                    Text(T("collection.sheet.body")).sized(15).foregroundStyle(Color.subtleText).wraps()
+                }
+            }
+            ForEach(items) { item in MarginRow(vertical: 2) { pickRow(item) } }
+        } foot: {
+            Button(chosen.count == 1 ? T("collection.sheet.make.one") : T("collection.sheet.make.n", chosen.count)) {
+                Haptics.tick()
+                showSheet = true
+            }
+            .buttonStyle(InkButtonStyle())
+            .disabled(chosen.isEmpty)
+        }
+        .childPage(T("collection.sheet.title"))
+        .sheet(isPresented: $showSheet) {
+            SheetPreview(title: T("collection.sheet.title"),
+                         page: SheetPages(pages: PracticeSheet.pages(items: chosen, date: .now))) {
+                PracticeSheet.makePDF(items: chosen, date: .now)
+            }
+        }
+    }
+
+    private func pickRow(_ item: PracticeSheet.Item) -> some View {
+        let off = excluded.contains(item.id)
+        return Button {
+            Haptics.tick()
+            if off { excluded.remove(item.id) } else { excluded.insert(item.id) }
+        } label: {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                Image(systemName: off ? "circle" : "checkmark.circle.fill").sized(20)
+                    .foregroundStyle(off ? Color.ringOff : Color.ink)
+                Text(item.question.keepingSums).sized(17).foregroundStyle(Color.ink).wraps()
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(off ? [] : .isSelected)
     }
 }
 

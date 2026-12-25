@@ -592,13 +592,14 @@ struct ScoreHead: View {
             } else {
                 let count = ScoreHead.count(analysis)
                 BigNumber(number: count.number, word: count.word)
-                DotLine(parts: second).sized(15).foregroundStyle(Color.subtleText)
+                if !second.isEmpty { DotLine(parts: second).sized(15).foregroundStyle(Color.subtleText) }
             }
         }
     }
 
     private var second: [String] {
-        let subject = analysis.subjectKind.title
+        // Das Fach steht auf den Unterseiten schon in der Kopfzeile.
+        let subject: String? = showsGrade ? nil : analysis.subjectKind.title
         let topic: String? = analysis.topic.isEmpty ? nil : analysis.topic.keepingSlashTogether
         return [topic, subject, date?.longDay].compactMap { $0 }
     }
@@ -606,7 +607,7 @@ struct ScoreHead: View {
     private var meta: some View {
         let points = pointsText(analysis.pointsAwarded, analysis.pointsMax)
         let parts: [String?] = [points, analysis.percent.percentExact, date?.longDay]
-        return DotLine(parts: parts.compactMap { $0 }).sized(15).foregroundStyle(Color.subtleText).monospacedDigit()
+        return DotLine(parts: parts.compactMap { $0 }).sized(15).foregroundStyle(Color.subtleText)
     }
 }
 

@@ -135,7 +135,6 @@
 "follow.understand.action" = "Fehler ansehen";
 "follow.practice" = "Üben";
 "follow.practice.d" = "%d von %d Übungsaufgaben geschafft.";
-"follow.practice.action" = "Zu den Übungen";
 "follow.repeat" = "Nach einer Woche wiederholen";
 "follow.repeat.d" = "Die Übungen noch einmal ohne Tipp lösen. So bleibt es hängen.";
 "follow.repeat.later" = "ab %@";
@@ -503,3 +502,5 @@
 "result.rest" = "Rest der Arbeit ansehen";
 "detail.then" = "Damals: %@";
 "redact.example" = "Beispiel: Name und Klasse sind geschwärzt.";
+"hold.points.row" = "Punkte geschätzt, prüfen";
+"collection.sheet.row" = "Selbst zusammenstellen und ausdrucken";

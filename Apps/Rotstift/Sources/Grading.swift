@@ -366,6 +366,12 @@ enum FollowUp {
         FollowUpStep.allCases.first { !isDone($0, c) }
     }
 
+    /// Alle Schritte außer dem nächsten: zuerst, was noch kommt, dann, was erledigt ist.
+    static func otherSteps(_ c: Correction) -> [FollowUpStep] {
+        let rest = FollowUpStep.allCases.filter { $0 != nextStep(c) }
+        return rest.filter { !isDone($0, c) } + rest.filter { isDone($0, c) }
+    }
+
     static func isComplete(_ c: Correction) -> Bool { nextStep(c) == nil }
 
     /// Ob der nächste Schritt heute machbar ist (Wiederholen erst nach einer Woche).
@@ -498,38 +504,56 @@ extension Insights {
 /// Wann ein Lernziel zuletzt als geübt markiert wurde. Nur auf dem Gerät; zählt nicht als Lernfortschritt.
 enum GoalLog {
     private static let key = "rotstift.goals.practiced"
+    /// Zu welchen Zielen das Übungsblatt schon geöffnet war: Erst dann lässt sich „Geübt“ abhaken.
+    private static let startedKey = "rotstift.goals.started"
+
+    static func hasStarted(_ goal: LearningGoal) -> Bool {
+        guard let stamp = all(startedKey)[goal.id] else { return false }
+        return Date(timeIntervalSince1970: stamp) >= goal.latest
+    }
+
+    static func markStarted(_ goal: LearningGoal, at date: Date = .now) {
+        var log = all(startedKey)
+        log[goal.id] = date.timeIntervalSince1970
+        save(log, startedKey)
+    }
 
     /// Kam der Punkt nach dem Üben in einer neuen Arbeit wieder vor, ist das Ziel wieder offen.
     static func practicedAt(_ goal: LearningGoal) -> Date? {
-        guard let stamp = all()[goal.id] else { return nil }
+        guard let stamp = all(key)[goal.id] else { return nil }
         let date = Date(timeIntervalSince1970: stamp)
         return date >= goal.latest ? date : nil
     }
 
     /// Entfernt Einträge, deren Lernziel es nicht mehr gibt, und gibt ihre Kennungen zurück.
     static func prune(keeping ids: Set<String>) -> [String] {
-        let log = all()
+        save(all(startedKey).filter { ids.contains($0.key) }, startedKey)
+        let log = all(key)
         let gone = log.keys.filter { !ids.contains($0) }.sorted()
         guard !gone.isEmpty else { return [] }
-        let kept = log.filter { ids.contains($0.key) }
-        if let data = try? JSONEncoder().encode(kept) { UserDefaults.standard.set(data, forKey: key) }
+        save(log.filter { ids.contains($0.key) }, key)
         return gone
     }
 
     static func markPracticed(_ goal: LearningGoal, at date: Date = .now) {
-        var log = all()
+        var log = all(key)
         log[goal.id] = date.timeIntervalSince1970
-        if let data = try? JSONEncoder().encode(log) { UserDefaults.standard.set(data, forKey: key) }
+        save(log, key)
     }
 
     /// Kennungen aller als geübt markierten Ziele (dieselben wie ihre Erinnerungen).
-    static var ids: [String] { Array(all().keys) }
+    static var ids: [String] { Array(all(key).keys) }
 
     static func clear() {
         UserDefaults.standard.removeObject(forKey: key)
+        UserDefaults.standard.removeObject(forKey: startedKey)
     }
 
-    private static func all() -> [String: Double] {
+    private static func save(_ log: [String: Double], _ key: String) {
+        if let data = try? JSONEncoder().encode(log) { UserDefaults.standard.set(data, forKey: key) }
+    }
+
+    private static func all(_ key: String) -> [String: Double] {
         guard let data = UserDefaults.standard.data(forKey: key) else { return [:] }
         return (try? JSONDecoder().decode([String: Double].self, from: data)) ?? [:]
     }

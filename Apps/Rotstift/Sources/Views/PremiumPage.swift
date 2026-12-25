@@ -36,11 +36,24 @@ struct PremiumPage: View {
     var body: some View {
         let plans = PremiumPlan.all(purchases)
         let selected = plans.first { $0.id == selectedID } ?? plans.first
-        VStack(spacing: 0) {
-            topBar
-            if typeSize.isLarge { largeLayout(plans, selected) } else { normalLayout(plans, selected) }
+        // Gleiche Kopfleiste wie auf allen Seiten; bei großer Schrift eine eigene, in der das Kreuz mitwächst.
+        NavigationStack {
+            VStack(spacing: 0) {
+                if typeSize.isLarge {
+                    largeBar
+                    largeLayout(plans, selected)
+                } else {
+                    normalLayout(plans, selected)
+                }
+            }
+            .background(Color.ground.ignoresSafeArea())
+            .navigationTitle(own == nil ? T("example.caption") : T("pay.own"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(Color.ground, for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
+            .toolbar { ToolbarItem(placement: .cancellationAction) { CloseButton(action: onClose) } }
+            .toolbar(typeSize.isLarge ? .hidden : .visible, for: .navigationBar)
         }
-        .background(Color.ground.ignoresSafeArea())
         .task { await purchases.loadProducts() }
         .onChange(of: purchases.hasAccess) { _, hasAccess in if hasAccess { onClose() } }
         .alert(item: $notice) { notice in
@@ -49,20 +62,21 @@ struct PremiumPage: View {
         }
     }
 
-    private var topBar: some View {
-        ZStack {
-            if !typeSize.isLarge {
-                Text(own == nil ? T("example.caption") : T("pay.own")).sized(17, .semibold).foregroundStyle(Color.ink)
-                    .lineLimit(1).minimumScaleFactor(0.7).padding(.horizontal, 56)
-            }
-            HStack {
-                CloseButton(filled: true, action: onClose)
-                Spacer()
-            }
-            .padding(.leading, 12)
+    private var largeBar: some View {
+        Button(action: onClose) {
+            Image(systemName: "xmark")
+                .font(.system(size: 26, weight: .semibold))
+                .foregroundStyle(Color.ink)
+                .frame(width: 60, height: 60)
+                .background(Color.surface, in: Circle())
+                .contentShape(Circle())
         }
-        .frame(minHeight: 52)
-        .overlay(alignment: .bottom) { if typeSize.isLarge { HairLine() } }
+        .buttonStyle(.plain)
+        .accessibilityLabel(T("common.close"))
+        .padding(.leading, 12)
+        .padding(.vertical, 6)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .overlay(alignment: .bottom) { HairLine() }
     }
 
     // MARK: Aufbau
@@ -225,16 +239,19 @@ struct PremiumPage: View {
     }
 
     private func link(_ title: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(title).sized(13).foregroundStyle(Color.subtleText)
-                .lineLimit(typeSize.isLarge ? nil : 1).minimumScaleFactor(0.75)
+        let large = typeSize.isLarge
+        // Bei großer Schrift wächst der Link mit. Ein einziges langes Wort („Nutzungsbedingungen“) bleibt in einer Zeile und
+        // wird nur so weit kleiner, dass es ganz hineinpasst; mehrere Wörter brechen dazwischen um.
+        let oneLine = !large || !title.contains(" ")
+        return Button(action: action) {
+            Text(title).sized(large ? 15 : 13).foregroundStyle(Color.subtleText)
+                .lineLimit(oneLine ? 1 : nil).minimumScaleFactor(oneLine ? 0.7 : 1)
                 .multilineTextAlignment(.leading)
-                .frame(minHeight: 44)
+                .fixedSize(horizontal: false, vertical: !oneLine)
+                .frame(minHeight: large ? 56 : 44)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        // Rechtliches ist oft ein einziges langes Wort („Nutzungsbedingungen“): nur so groß, dass es ganz in eine Zeile passt.
-        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
     // MARK: Kauf

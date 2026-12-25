@@ -135,7 +135,6 @@
 "follow.understand.action" = "Fouten bekijken";
 "follow.practice" = "Oefenen";
 "follow.practice.d" = "%d van %d oefenopdrachten gelukt.";
-"follow.practice.action" = "Naar de oefeningen";
 "follow.repeat" = "Na een week herhalen";
 "follow.repeat.d" = "De oefeningen nog eens zonder tip maken. Zo blijft het hangen.";
 "follow.repeat.later" = "vanaf %@";
@@ -503,3 +502,5 @@
 "result.rest" = "De rest van het werk bekijken";
 "detail.then" = "Toen: %@";
 "redact.example" = "Voorbeeld: naam en klas zijn zwart gemaakt.";
+"hold.points.row" = "Punten geschat, nakijken";
+"collection.sheet.row" = "Zelf samenstellen en printen";

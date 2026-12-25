@@ -135,7 +135,6 @@
 "follow.understand.action" = "Voir les erreurs";
 "follow.practice" = "S'entraîner";
 "follow.practice.d" = "%d exercices réussis sur %d.";
-"follow.practice.action" = "Vers les exercices";
 "follow.repeat" = "Revoir une semaine plus tard";
 "follow.repeat.d" = "Refaire les exercices sans indice. C'est comme ça que ça reste.";
 "follow.repeat.later" = "à partir du %@";
@@ -503,3 +502,5 @@
 "result.rest" = "Voir le reste du travail";
 "detail.then" = "À l’époque : %@";
 "redact.example" = "Exemple : le nom et la classe sont masqués.";
+"hold.points.row" = "Points estimés, à vérifier";
+"collection.sheet.row" = "Choisir les exercices et imprimer";

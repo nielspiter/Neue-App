@@ -4,23 +4,21 @@ import PhotoCore
 
 /// Lernziel bis zur nächsten Arbeit: was wiederkommt, üben, als geübt abhaken, optional Erinnerung in 7 Tagen.
 /// Ob es sitzt, zeigt erst die nächste Arbeit; „Geübt“ ist kein Lernfortschritt.
-struct LearningGoalCard<Practice: View>: View {
+struct LearningGoalCard: View {
     @AppStorage(Learner.countKey) private var learnerCount = 1
     let goal: LearningGoal
-    /// Meldet, ob das Lernziel als geübt abgehakt ist (für die Wahl des einen schwarzen Hauptknopfs, Rotstift-D18).
-    let onPracticed: (Bool) -> Void
-    /// Übungs-Knopf; bekommt, ob schon geübt wurde (dann Nebenknopf statt Hauptknopf).
-    let practice: (Bool) -> Practice
+    /// Übungsblatt zum Lernziel öffnen.
+    let onPractice: () -> Void
+    /// Das Übungsblatt war schon offen: erst dann gibt es „Geübt“.
+    @State private var started = false
     @State private var practicedAt: Date?
     @State private var reminder: ReminderState = .none
 
     private enum ReminderState { case none, set, denied }
 
-    init(goal: LearningGoal, onPracticed: @escaping (Bool) -> Void = { _ in },
-         @ViewBuilder practice: @escaping (Bool) -> Practice) {
+    init(goal: LearningGoal, onPractice: @escaping () -> Void) {
         self.goal = goal
-        self.onPracticed = onPracticed
-        self.practice = practice
+        self.onPractice = onPractice
     }
 
     var body: some View {
@@ -32,11 +30,11 @@ struct LearningGoalCard<Practice: View>: View {
                     Text(meta).sized(15).foregroundStyle(Color.subtleText)
                 }
                 .wraps()
-                practice(practicedAt != nil)
+                practiceButton
                 if let practicedAt {
                     Text(T("goal.practiced", practicedAt.longDay)).sized(17).wraps()
                     reminderPart
-                } else {
+                } else if started {
                     Button(T("goal.done")) {
                         Haptics.tick()
                         GoalLog.markPracticed(goal)
@@ -46,9 +44,28 @@ struct LearningGoalCard<Practice: View>: View {
                 }
             }
         }
-        .onAppear { practicedAt = GoalLog.practicedAt(goal) }
-        .onChange(of: goal) { practicedAt = GoalLog.practicedAt(goal); reminder = .none }
-        .onChange(of: practicedAt != nil, initial: true) { _, practiced in onPracticed(practiced) }
+        .onAppear(perform: load)
+        .onChange(of: goal) { load(); reminder = .none }
+    }
+
+    private func load() {
+        practicedAt = GoalLog.practicedAt(goal)
+        started = GoalLog.hasStarted(goal)
+    }
+
+    /// Der eine schwarze Knopf der Seite, solange noch nicht geübt wurde.
+    @ViewBuilder private var practiceButton: some View {
+        let button = Button(T("goal.practice")) {
+            Haptics.tick()
+            GoalLog.markStarted(goal)
+            withAnimation(.easeOut(duration: 0.2)) { started = true }
+            onPractice()
+        }
+        if practicedAt == nil {
+            button.buttonStyle(InkButtonStyle())
+        } else {
+            button.buttonStyle(OutlineButtonStyle())
+        }
     }
 
     @ViewBuilder private var reminderPart: some View {

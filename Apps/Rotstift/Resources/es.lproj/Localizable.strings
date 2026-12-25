@@ -135,7 +135,6 @@
 "follow.understand.action" = "Ver los errores";
 "follow.practice" = "Practicar";
 "follow.practice.d" = "%d de %d ejercicios hechos.";
-"follow.practice.action" = "Ir a los ejercicios";
 "follow.repeat" = "Repasar al cabo de una semana";
 "follow.repeat.d" = "Resolver otra vez los ejercicios sin pista. Así se queda.";
 "follow.repeat.later" = "a partir del %@";
@@ -503,3 +502,5 @@
 "result.rest" = "Ver el resto del trabajo";
 "detail.then" = "Entonces: %@";
 "redact.example" = "Ejemplo: el nombre y la clase están tachados.";
+"hold.points.row" = "Puntos estimados, revisar";
+"collection.sheet.row" = "Elegir los ejercicios e imprimir";

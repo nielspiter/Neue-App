@@ -146,7 +146,7 @@ public struct TabShell: View {
         .padding(.top, 8)
         .background {
             Rectangle()
-                .fill(Self.barBackground)
+                .fill(Self.barFill(theme))
                 .ignoresSafeArea(edges: .bottom)
                 .overlay(alignment: .top) { Divider() }
         }
@@ -179,7 +179,7 @@ public struct TabShell: View {
         .readableWidth(ReadableLayout.bar)
         .background {
             Rectangle()
-                .fill(Self.barBackground)
+                .fill(Self.barFill(theme))
                 .ignoresSafeArea(edges: .bottom)
                 .overlay(alignment: .top) { Divider() }
         }
@@ -406,7 +406,7 @@ public struct TabShell: View {
             .padding(.horizontal, 8)
             .background {
                 Rectangle()
-                    .fill(Self.barBackground)
+                    .fill(Self.barFill(theme))
                     .ignoresSafeArea(edges: .bottom)
                     .overlay(alignment: .top) { Divider() }
             }
@@ -491,4 +491,7 @@ struct TabTitle: View {
 /// Fläche hinter der Menüleiste: undurchsichtig, damit Reiter-Schrift nie über Inhalt liegt (Kontrast immer gleich).
 extension TabShell {
     static var barBackground: Color { Color(uiColor: .systemBackground) }
+
+    /// Mit eigener Seitenfarbe (`Theme.page`) hat die Leiste dieselbe Farbe, sonst stünde im Dunkeln eine Stufe darüber.
+    static func barFill(_ theme: Theme) -> Color { theme.page ?? barBackground }
 }

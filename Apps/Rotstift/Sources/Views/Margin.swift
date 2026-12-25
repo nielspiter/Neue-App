@@ -206,6 +206,9 @@ struct MarginGlyph: View {
     let sign: MarginSign
     var size: CGFloat = 26
 
+    /// Schriftgröße von Ziffern am Rand: 15 im kleinen Zeichen; im großen (Bedienungshilfe-Größen) fast so hoch wie der Text.
+    static func labelSize(_ size: CGFloat) -> CGFloat { size >= 30 ? size * 0.82 : max(size * 15 / 26, 13) }
+
     var body: some View {
         Group {
             if size <= PhotoMarkLayout.dot { dotShape } else { drawing.frame(width: size, height: size) }
@@ -225,8 +228,9 @@ struct MarginGlyph: View {
         case .right:
             symbol("checkmark", 14, .medium).foregroundStyle(Color.ink)
         case .again:
+            // Auge statt Kreispfeil: „noch einmal ansehen“, nicht „rückgängig“.
             Circle().fill(Color.marker)
-                .overlay { symbol("arrow.counterclockwise", 13, .semibold).foregroundStyle(Color.onMarker) }
+                .overlay { symbol("eye", 12, .semibold).foregroundStyle(Color.onMarker) }
         case .improved:
             // Haken auf einem Strich Textmarker: war gelb, stimmt jetzt.
             symbol("checkmark", 14, .semibold).foregroundStyle(Color.ink)
@@ -246,7 +250,7 @@ struct MarginGlyph: View {
             symbol("minus", 14, .medium).foregroundStyle(Color.subtleText)
         case .label(let text, let current):
             Text(text)
-                .font(.system(size: size * 15 / 26, weight: current ? .semibold : .regular)).monospacedDigit()
+                .font(.system(size: MarginGlyph.labelSize(size), weight: current ? .semibold : .regular)).monospacedDigit()
                 .foregroundStyle(current ? Color.ink : Color.subtleText)
                 .fixedSize()
         }
@@ -274,9 +278,12 @@ struct MarginRow<Content: View>: View {
     let sign: MarginSign?
     let vertical: CGFloat
     let signOffset: CGFloat
+    /// Kleineres Zeichen für Zeilen, die nur nebenbei dastehen (erledigte und spätere Schritte).
+    let quiet: Bool
     let content: Content
 
-    init(_ sign: MarginSign? = nil, vertical: CGFloat = 16, signOffset: CGFloat = 0, @ViewBuilder content: () -> Content) {
+    init(_ sign: MarginSign? = nil, vertical: CGFloat = 16, signOffset: CGFloat = 0, quiet: Bool = false, @ViewBuilder content: () -> Content) {
+        self.quiet = quiet
         self.sign = sign
         self.vertical = vertical
         self.signOffset = signOffset
@@ -289,7 +296,7 @@ struct MarginRow<Content: View>: View {
             if !plain {
                 Group {
                     if let sign {
-                        MarginGlyph(sign: sign, size: large ? 38 : 26).padding(.top, max(0, vertical - (large ? -3 : 2) + signOffset))
+                        MarginGlyph(sign: sign, size: glyph(large)).padding(.top, max(0, vertical - (large ? -3 : 2) + signOffset))
                     } else {
                         Color.clear.frame(height: 1)
                     }
@@ -302,6 +309,11 @@ struct MarginRow<Content: View>: View {
                 .padding(.trailing, Raster.side)
                 .padding(.vertical, vertical)
         }
+    }
+
+    private func glyph(_ large: Bool) -> CGFloat {
+        if large { return quiet ? 32 : 38 }
+        return quiet ? 20 : 26
     }
 }
 
@@ -368,21 +380,35 @@ struct ParentsOnly: View {
     }
 }
 
-/// Große Zahl mit Wort daneben („4 von 6 richtig, 1 offen“); bei großer Schrift läuft das Wort in die nächste Zeile weiter.
+/// Große Zahl mit Wort daneben („4 von 6 richtig, 1 offen“). Bei großer Schrift ist beides ein Satz: Er bricht zwischen den
+/// Wörtern um, die Zahl steht nie allein über dem Rest.
 struct BigNumber: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let number: String
     let word: String
+    // Gleiche Größen und Obergrenzen wie `sized(56)` und `sized(22)`; zusammengesetzter Text braucht sie als Schrift.
+    @ScaledMetric(relativeTo: .largeTitle) private var numberSize: CGFloat = 56
+    @ScaledMetric(relativeTo: .title2) private var wordSize: CGFloat = 22
 
     var body: some View {
-        let layout = typeSize.isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
-            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
-        layout {
-            Text(number).sized(56, .light).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
-            Text(word).sized(22).wraps()
+        Group {
+            if typeSize.isLarge {
+                sentence.wraps()
+            } else {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text(number).sized(56, .light).lineLimit(1).minimumScaleFactor(0.6)
+                    Text(word).sized(22).wraps()
+                }
+            }
         }
         .foregroundStyle(Color.ink)
         .accessibilityElement(children: .combine)
+    }
+
+    private var sentence: Text {
+        let first = Text(number).font(.system(size: min(numberSize, 72), weight: .light)).tracking(-2)
+        let rest = Text(" " + word).font(.system(size: min(wordSize, 40)))
+        return first + rest
     }
 }
 

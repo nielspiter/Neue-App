@@ -132,6 +132,13 @@ enum SheetCrop {
         return CGRect(x: from, y: y0, width: width, height: y1 - y0)
     }
 
+    /// Platz rechts neben der längsten Antwort, damit die richtige Lösung daneben passt: nur so viel wie nötig, dann ist das
+    /// geschaffte Blatt so groß wie möglich.
+    static func solvedAir(_ solved: [Int: String]) -> Double {
+        let longest = solved.values.map(\.count).max() ?? 0
+        return longest == 0 ? 0.035 : 0.05 + 0.03 * Double(longest)
+    }
+
     /// Die ersten `count` Zeilen (Beispiel, Bezahlseite, Vorschau in der Mappe).
     static func rows(_ count: Int, of marks: [PhotoMark]) -> [PhotoMark] {
         Array(marks.sorted { $0.y < $1.y }.prefix(max(count, 1)))
@@ -202,6 +209,13 @@ enum SheetImages {
         cache.countLimit = 48
         return cache
     }()
+    /// Im Foto gefundene Fehlerwörter eines freien Textes, damit die Mappe nicht bei jedem Rollen neu liest.
+    private final class Words { let marks: [PhotoMark]; init(_ marks: [PhotoMark]) { self.marks = marks } }
+    private static let wordCache: NSCache<NSString, Words> = {
+        let cache = NSCache<NSString, Words>()
+        cache.countLimit = 48
+        return cache
+    }()
     private static let context = CIContext()
     /// Ohne Farbverwaltung: `NightPaper` rechnet mit den Farbwerten, wie sie auf dem Bildschirm stehen.
     private static let plainContext = CIContext(options: [.workingColorSpace: NSNull()])
@@ -221,6 +235,13 @@ enum SheetImages {
         brightCache.removeAllObjects()
         nightCache.removeAllObjects()
         edgeCache.removeAllObjects()
+        wordCache.removeAllObjects()
+    }
+
+    static func words(of id: UUID) -> [PhotoMark]? { wordCache.object(forKey: id.uuidString as NSString)?.marks }
+
+    static func keep(words marks: [PhotoMark], of id: UUID) {
+        wordCache.setObject(Words(marks), forKey: id.uuidString as NSString)
     }
 
     /// Aufgehelltes Papier ohne Schatten; gelingt es nicht, das Foto wie es ist.
@@ -356,6 +377,17 @@ enum InkEdge {
 
 // MARK: - Foto mit Randzeichen
 
+/// Der Abschluss einer Arbeit in fünf Augenblicken: noch gelb, Gelb weggewischt, alte Antwort durchgestrichen, richtige Lösung
+/// steht da, zuletzt laufen die Haken den Rand hinunter. Ruhezustand ist `checked`.
+enum SolveStep: Int, CaseIterable, Comparable {
+    case before, wiped, struck, answered, checked
+
+    static func < (lhs: SolveStep, rhs: SolveStep) -> Bool { lhs.rawValue < rhs.rawValue }
+
+    /// Was nach `before` kommt, mit der Wartezeit davor in Millisekunden.
+    static let timeline: [(step: SolveStep, wait: Int)] = [(.wiped, 550), (.struck, 350), (.answered, 320), (.checked, 320)]
+}
+
 /// Ausschnitt einer Heftseite neben der Randspalte: Zeichen links auf Höhe ihrer Zeile, Fehlerstellen gelb hinterlegt,
 /// offene Stellen gestrichelt umrahmt. Im Dunkeln hat das Papier die Farbe der Seite und die Handschrift ist hell.
 struct SheetPage: View {
@@ -370,6 +402,8 @@ struct SheetPage: View {
     var fades = false
     /// Geschafft: frühere Antwort durchgestrichen, richtige Lösung daneben, Zeichen „verbessert“. Leere Lösung = nur das Zeichen.
     var solved: [Int: String] = [:]
+    /// Wie weit der Abschluss schon gezeichnet ist (nur mit `solved`).
+    var solveStep = SolveStep.checked
     var animated = false
     /// Tippen auf eine Zeile mit Zeichen (mindestens 44 hoch): Index der Aufgabe.
     var onMarkTap: ((Int) -> Void)?
@@ -431,16 +465,25 @@ struct SheetPage: View {
             let rect = CGRect(x: (part.minX - area.minX) * page.width, y: (part.minY - area.minY) * page.height,
                               width: part.width * page.width, height: part.height * page.height)
             if let answer = solved[mark.task], !answer.isEmpty {
+                if solveStep < .struck {
+                    MarkerPatch(image: image, area: area, page: page, size: size, rect: rect,
+                                radius: min(rect.height * 0.14, 8), drawn: solveStep < .wiped)
+                        .animation(.easeIn(duration: 0.3), value: solveStep)
+                }
                 Capsule().fill(Color.ink.opacity(0.55))
                     .frame(width: rect.width, height: max(rect.height * 0.045, 1.5))
+                    .scaleEffect(x: solveStep >= .struck ? 1 : 0, anchor: .leading)
                     .rotationEffect(.degrees(-5))
                     .offset(x: rect.minX, y: rect.midY)
+                    .animation(.easeOut(duration: 0.28), value: solveStep)
                 Text(answer)
-                    .font(.system(size: rect.height * 0.62, weight: .semibold)).monospacedDigit()
+                    .font(.system(size: rect.height * 0.62, weight: .semibold))
                     .foregroundStyle(Color.ink)
                     .fixedSize()
                     .frame(height: rect.height)
                     .offset(x: rect.maxX + 8, y: rect.minY)
+                    .opacity(solveStep >= .answered ? 1 : 0)
+                    .animation(.easeOut(duration: 0.25), value: solveStep)
             } else if mark.kind == .question {
                 RoundedRectangle(cornerRadius: 9, style: .continuous)
                     .strokeBorder(Color.ink, style: StrokeStyle(lineWidth: 1.6, dash: [4, 3.4]))
@@ -479,6 +522,8 @@ struct SheetPage: View {
         MarginGlyph(sign: solved[mark.task] == nil ? MarginSign(mark.kind) : .improved, size: glyph)
             .opacity(ready ? 1 : 0)
             .animation(.easeOut(duration: 0.18).delay(reduceMotion ? 0 : 0.06 * Double(mark.order)), value: ready)
+            .opacity(solved.isEmpty || solveStep == .checked ? 1 : 0)
+            .animation(.easeOut(duration: 0.2).delay(solveStep == .checked ? 0.12 * Double(mark.order) : 0), value: solveStep)
             .accessibilityHidden(true)
     }
 }
@@ -578,6 +623,7 @@ struct SheetPhotoStrip: View {
     var signSize: CGFloat = 26
     var air: Double = 0.035
     var solved: [Int: String] = [:]
+    var solveStep = SolveStep.checked
     var animated = false
     /// Freier Text: Die Fehlerwörter werden auf dem Gerät im Foto gesucht und gelb hinterlegt.
     var review: TextReview?
@@ -650,7 +696,7 @@ struct SheetPhotoStrip: View {
         let words = found[index] ?? []
         return SheetPage(image: source.images[index], marks: words.isEmpty ? source.marks(onPage: index) : words, area: area(index),
                          signMarks: words.isEmpty ? nil : WordFinder.onePerLine(words), signSize: signSize,
-                         solved: solved, animated: animated, onMarkTap: review == nil ? onMarkTap : nil)
+                         solved: solved, solveStep: solveStep, animated: animated, onMarkTap: review == nil ? onMarkTap : nil)
     }
 }
 
@@ -740,13 +786,14 @@ enum WordFinder {
 
 // MARK: - Vorschau in der Mappe
 
-/// Kleiner Ausschnitt mit den ersten drei Zeilen: 146 × 60, ganze Zeilen, seitlich nichts angeschnitten.
+/// Kleiner Ausschnitt mit den ersten drei Zeilen: Das Blatt füllt den Rahmen (146 × 60) ganz, seine Kanten sind nie zu sehen.
+/// Bei freien Texten sucht das iPhone die Fehlerwörter im Foto, damit sie hier genauso gelb sind wie in der Arbeit.
 struct SheetThumb: View {
     @Environment(\.colorScheme) private var scheme
     let correction: Correction
+    @State private var words: [PhotoMark] = []
 
     static let size = CGSize(width: 146, height: 60)
-    static let inner = CGSize(width: 134, height: 48)
 
     /// Ausschnitt: drei ganze Zeilen; ist die Schrift breiter, wird sie kleiner statt abgeschnitten.
     static func area(marks: [PhotoMark], left: Double) -> CGRect {
@@ -757,46 +804,86 @@ struct SheetThumb: View {
         return CGRect(x: all.minX, y: part.minY, width: all.width, height: part.height)
     }
 
+    /// Derselbe Ausschnitt, erweitert auf das Seitenverhältnis des Rahmens: mehr Papier rechts oder oben und unten.
+    static func filled(_ area: CGRect, imageSize: CGSize) -> CGRect {
+        guard imageSize.width > 0, imageSize.height > 0, area.width > 0, area.height > 0 else { return area }
+        // Höhe des Rahmens je Breite, umgerechnet in Anteile der Seite.
+        let ratio = size.height / size.width * imageSize.width / imageSize.height
+        // Links etwas Luft, damit die Schrift nicht am Rahmen klebt.
+        let left = max(area.minX - area.width * 0.04, 0)
+        var width = min(max(area.maxX - left, area.height / ratio), 1)
+        var height = width * ratio
+        if height > 1 {
+            height = 1
+            width = min(1 / ratio, 1)
+        }
+        let y = area.height > height ? area.minY : area.midY - height / 2
+        return CGRect(x: min(left, 1 - width), y: min(max(y, 0), 1 - height), width: width, height: height)
+    }
+
     var body: some View {
         if let image = SheetImages.cover(of: correction) {
-            let marks = PhotoMark.from(correction.analysis?.tasks ?? [], pageCount: 1)
-            let area = SheetThumb.area(marks: marks, left: SheetImages.leftEdge(image, marks: marks))
-            let paper = scheme == .dark ? Color.ground : Color(hex: 0xFBFCFD)
-            paper
-                .frame(width: SheetThumb.size.width, height: SheetThumb.size.height)
-                .overlay { content(image, marks: marks, area: area) }
+            let own = PhotoMark.from(correction.analysis?.tasks ?? [], pageCount: 1)
+            let rows = SheetThumb.area(marks: own, left: SheetImages.leftEdge(image, marks: own))
+            content(image, marks: own.isEmpty ? words : own, rows: rows)
                 .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                 .overlay { RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Color.hairline, lineWidth: 1) }
                 .accessibilityHidden(true)
+                .task(id: correction.id) { if own.isEmpty { await findWords() } }
         }
     }
 
-    private func content(_ image: UIImage, marks: [PhotoMark], area: CGRect) -> some View {
-        let ratio = SheetPage.ratio(area: area, imageSize: image.size)
-        let width = min(SheetThumb.inner.width, SheetThumb.inner.height / ratio)
-        let page = CGSize(width: width / area.width, height: width * ratio / area.height)
-        let size = CGSize(width: width, height: width * ratio)
-        let shown = marks.filter { $0.y >= Double(area.minY) && $0.y <= Double(area.maxY) }
+    @MainActor private func findWords() async {
+        if let known = SheetImages.words(of: correction.id) {
+            words = known
+            return
+        }
+        guard let review = correction.analysis?.shownTextReview, let sheet = SheetImages.all(of: correction).first else { return }
+        let found = await WordFinder.marks(in: sheet, review: review, page: 0)
+        guard !Task.isCancelled else { return }
+        SheetImages.keep(words: found, of: correction.id)
+        words = found
+    }
+
+    private func content(_ image: UIImage, marks: [PhotoMark], rows: CGRect) -> some View {
+        let size = SheetThumb.size
+        let area = SheetThumb.filled(rows, imageSize: image.size)
+        let page = CGSize(width: size.width / area.width, height: size.height / area.height)
+        let shown = marks.filter { $0.y >= Double(rows.minY) && $0.y <= Double(rows.maxY) }
         return ZStack(alignment: .topLeading) {
             SheetPicture(image: image, area: area, page: page)
-            ForEach(shown) { mark in
-                if let part = SheetCrop.marker(for: mark, among: marks) {
-                    let rect = CGRect(x: (part.minX - area.minX) * page.width, y: (part.minY - area.minY) * page.height,
-                                      width: part.width * page.width, height: part.height * page.height)
-                    if mark.kind == .question {
-                        RoundedRectangle(cornerRadius: 3, style: .continuous)
-                            .strokeBorder(Color.ink, style: StrokeStyle(lineWidth: 1, dash: [2, 2]))
-                            .frame(width: rect.width, height: rect.height)
-                            .offset(x: rect.minX, y: rect.minY)
-                    } else {
-                        MarkerPatch(image: image, area: area, page: page, size: size, rect: rect, radius: 3)
-                    }
-                }
-            }
+            fade(top: (rows.minY - area.minY) * page.height, bottom: (area.maxY - rows.maxY) * page.height)
+            ForEach(shown) { mark in marker(mark, among: marks, image: image, area: area, page: page) }
         }
         .frame(width: size.width, height: size.height, alignment: .topLeading)
         .compositingGroup()
         .clipped()
+    }
+
+    /// Reste der Nachbarzeilen im Papier verschwinden lassen.
+    private func fade(top: CGFloat, bottom: CGFloat) -> some View {
+        let paper = scheme == .dark ? Color.ground : Color(hex: 0xFBFCFD)
+        return VStack(spacing: 0) {
+            LinearGradient(colors: [paper, paper.opacity(0)], startPoint: .top, endPoint: .bottom).frame(height: max(top, 0))
+            Spacer(minLength: 0)
+            LinearGradient(colors: [paper.opacity(0), paper], startPoint: .top, endPoint: .bottom).frame(height: max(bottom, 0))
+        }
+        .frame(width: SheetThumb.size.width, height: SheetThumb.size.height)
+    }
+
+    @ViewBuilder private func marker(_ mark: PhotoMark, among marks: [PhotoMark], image: UIImage, area: CGRect, page: CGSize) -> some View {
+        if let part = SheetCrop.marker(for: mark, among: marks) {
+            let rect = CGRect(x: (part.minX - area.minX) * page.width, y: (part.minY - area.minY) * page.height,
+                              width: part.width * page.width, height: part.height * page.height)
+            if mark.kind == .question {
+                RoundedRectangle(cornerRadius: 3, style: .continuous)
+                    .strokeBorder(Color.ink, style: StrokeStyle(lineWidth: 1, dash: [2, 2]))
+                    .frame(width: rect.width, height: rect.height)
+                    .offset(x: rect.minX, y: rect.minY)
+            } else {
+                MarkerPatch(image: image, area: area, page: page, size: SheetThumb.size, rect: rect, radius: 3)
+            }
+        }
     }
 }
 
@@ -852,7 +939,7 @@ enum ExampleWork {
         .flatMap { try? Data(contentsOf: $0) }.flatMap(UIImage.init(data:))
     static let marks: [PhotoMark] = PhotoMark.from(ScreenshotSupport.demo()?.tasks ?? [], pageCount: 1)
     /// Beispielblatt mit erfundenem Namen im Kopf, für die Vorschau des Schwärzens.
-    static let named: UIImage? = Bundle.main.url(forResource: "qa-schwaerzen", withExtension: "jpg")
+    static let named: UIImage? = Bundle.main.url(forResource: "demo-name", withExtension: "jpg")
         .flatMap { try? Data(contentsOf: $0) }.flatMap(UIImage.init(data:))
 }
 
@@ -897,14 +984,14 @@ struct ExampleWithNote: View {
     }
 }
 
-/// Wie ein Blatt vor dem Senden aussieht: Kopf des Beispielblatts, Name und Klasse schwarz abgedeckt. Als Beispiel beschriftet.
+/// Wie ein Blatt vor dem Senden aussieht: Kopf eines Beispielblatts in derselben Handschrift, Name und Klasse schwarz abgedeckt. Als Beispiel beschriftet.
 struct RedactedHead: View {
     @Environment(\.plainMargin) private var plain
 
-    static let area = CGRect(x: 0.05, y: 0.024, width: 0.95, height: 0.148)
-    /// Zeile mit dem Namen, Zeile mit Klasse und Datum (Anteil der Seite).
-    static let bars = [CGRect(x: 0.552, y: 0.036, width: 0.276, height: 0.027),
-                       CGRect(x: 0.552, y: 0.0675, width: 0.25, height: 0.027)]
+    static let area = CGRect(x: 0.078, y: 0.152, width: 0.56, height: 0.186)
+    /// Zeile mit dem Namen, Zeile mit der Klasse (Anteil der Seite).
+    static let bars = [CGRect(x: 0.0893, y: 0.167, width: 0.486, height: 0.0515),
+                       CGRect(x: 0.0893, y: 0.2218, width: 0.284, height: 0.0545)]
 
     var body: some View {
         if let image = ExampleWork.named {

@@ -154,14 +154,13 @@ struct ThinkPage: View {
             : AnyLayout(HStackLayout(alignment: .center, spacing: 12))
         let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
         return layout {
-            Text(task.question.keepingSums).sized(26).monospacedDigit().wraps()
+            Text(task.question.keepingSums).sized(26).wraps()
             TextField("", text: $input)
                 .keyboardType(keyboard)
                 .focused($focused)
                 .submitLabel(.done)
                 .onSubmit(check)
                 .sized(26)
-                .monospacedDigit()
                 .padding(.horizontal, 16)
                 .frame(minWidth: 124, maxWidth: typeSize.isLarge ? 200 : 124, minHeight: 56)
                 .overlay { shape.strokeBorder(Color.ink, lineWidth: 1.5) }
@@ -198,7 +197,7 @@ struct ThinkPage: View {
             if state.solved {
                 MarginRow(.right, vertical: 10, signOffset: 4) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text((task.question + " " + task.correctAnswer).keepingSums).sized(26).monospacedDigit().wraps()
+                        Text((task.question + " " + task.correctAnswer).keepingSums).sized(26).wraps()
                         Text(T("think.found")).sized(15).foregroundStyle(Color.subtleText).wraps()
                     }
                 }
@@ -214,7 +213,7 @@ struct ThinkPage: View {
     // MARK: Knöpfe
 
     private var buttons: some View {
-        VStack(spacing: 4) {
+        VStack(spacing: typeSize.isLarge ? 16 : 4) {
             Button(title(state.main)) { act(state.main) }.buttonStyle(InkButtonStyle())
             if let side = state.side {
                 Button(title(side)) { act(side) }.buttonStyle(QuietButtonStyle(wide: true))
@@ -310,10 +309,9 @@ struct ThinkFlow: View {
     }
 }
 
-/// Kreuz zum Schließen – das einzige Kreuz der App.
+/// Kreuz zum Schließen: das einzige Kreuz der App. In der Kopfleiste zeichnet iOS den runden Grund selbst, genau wie beim
+/// Zurück-Pfeil; ein eigener 44er-Rahmen machte daraus ab iOS 26 ein breites Oval.
 struct CloseButton: View {
-    /// Runde Fläche, wenn der Knopf nicht in einer Kopfleiste steht (Bezahlseite).
-    var filled = false
     let action: () -> Void
 
     var body: some View {
@@ -321,9 +319,6 @@ struct CloseButton: View {
             Image(systemName: "xmark")
                 .font(.system(size: 16, weight: .semibold))
                 .foregroundStyle(Color.ink)
-                .frame(width: 44, height: 44)
-                .background { if filled { Circle().fill(Color.surface) } }
-                .contentShape(Rectangle())
         }
         .accessibilityLabel(T("common.close"))
     }

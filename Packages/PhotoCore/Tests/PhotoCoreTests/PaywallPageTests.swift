@@ -15,6 +15,14 @@ final class PaywallPageTests: XCTestCase {
         XCTAssertNotNil(values.consentHero)
     }
 
+    @MainActor
+    func testTabBarFollowsThePageColour() {
+        var theme = Theme(accent: .black, accentSecondary: .gray)
+        XCTAssertEqual(TabShell.barFill(theme), TabShell.barBackground, "ohne Seitenfarbe wie bisher")
+        theme.page = Color.red
+        XCTAssertEqual(TabShell.barFill(theme), Color.red)
+    }
+
     func testOwnPageReceivesTheCloseAction() {
         var values = EnvironmentValues()
         var closed = 0
