@@ -108,7 +108,9 @@ struct MeasurePage: View {
                 .padding(.top, 8)
             Group {
                 let guess = LengthLabel(estimate)
-                Text(guess.origin == .none ? T("result.length.noReference") : guess.word + ": " + guess.text)
+                // Die Spanne „49–55 cm“ bricht am Strich nicht um.
+                Text(guess.origin == .none ? T("result.length.noReference")
+                    : guess.word + ": " + guess.text.replacingOccurrences(of: "–", with: "\u{2060}–\u{2060}"))
                     .font(FangStyle.font(15))
                     .foregroundStyle(FangStyle.sub)
                     .padding(.top, 8)

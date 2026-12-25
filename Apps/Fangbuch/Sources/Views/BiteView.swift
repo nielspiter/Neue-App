@@ -274,8 +274,14 @@ struct BiteClock: View {
     private func drawDots(_ context: inout GraphicsContext, width: CGFloat, _ frame: Frame) {
         for (index, lane) in lanes.enumerated() {
             let y = Self.scale + Self.air + CGFloat(index) * frame.row + frame.middle
+            var last: (x: CGFloat, lift: CGFloat)?
             for hour in lane.hours {
                 let x = frame.x(hour, width)
+                // Fast gleichzeitige Fänge rücken in der Höhe auseinander, die Uhrzeit bleibt genau.
+                var lift: CGFloat = 0
+                if let near = last, x - near.x < Self.dot * 1.6 { lift = near.lift < 0 ? Self.dot * 1.2 : -Self.dot * 1.2 }
+                last = (x, lift)
+                let y = y + lift
                 for (radius, color) in [(Self.dot + 1.5, FangStyle.paper), (Self.dot, FangStyle.ink)] {
                     context.fill(Path(ellipseIn: CGRect(x: x - radius, y: y - radius, width: radius * 2, height: radius * 2)), with: .color(color))
                 }
