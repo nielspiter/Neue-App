@@ -367,8 +367,8 @@ struct SerieView: View {
             meldung
             if !ansehen.isEmpty {
                 kopf(TZahl("serie.g.ansehen", ansehen.count)) {
-                    // Ist nichts zu sichern, steht „Ansehen“ schon als Hauptknopf unten.
-                    if !gerichtet.isEmpty { Verweis(titel: T("serie.ansehen"), stark: true) { oeffnen(ansehen) }.fixedSize() }
+                    // Ist nichts zu sichern, steht „Ansehen“ schon als Hauptknopf unten. Bei sehr großer Schrift genügen die Zeilen mit Pfeil.
+                    if !gerichtet.isEmpty && !gross { Verweis(titel: T("serie.ansehen"), stark: true) { oeffnen(ansehen) }.fixedSize() }
                 }
                 .padding(.top, 14)
                 grosse(ansehen).padding(.top, 10)

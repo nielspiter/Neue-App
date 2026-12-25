@@ -3,7 +3,7 @@ import SwiftData
 import StoreKit
 import PhotoCore
 
-/// Profil: oben die Gratis-Fotos der Woche als fünf Felder, dann Daten und App. Eigene Seite statt `CoreSettingsView`, weil dessen Datenschutz-Teil
+/// Profil: oben die Gratis-Fotos der Woche als fünf Streifen des eigenen Fotos, dann Daten und App. Eigene Seite statt `CoreSettingsView`, weil dessen Datenschutz-Teil
 /// eine Foto-Übertragung an einen KI-Dienst beschreibt, die es in Gradino nicht gibt.
 struct ProfileScreen: View {
     @Environment(CoreServices.self) private var core
@@ -15,6 +15,11 @@ struct ProfileScreen: View {
     @State private var showManage = false
     @State private var confirmDelete = false
     @State private var restoreMessage: String?
+    /// Das zuletzt gerichtete eigene Foto; ohne eines steht das Beispiel da.
+    @State private var eigenes: UIImage?
+    private static let beispiel = Bildwerk.fertigesPaar("kueste")?.nachher
+
+    private var neuestes: Abzug? { abzuege.max { $0.datum < $1.datum } }
 
     var body: some View {
         ScrollViewReader { rolle in
@@ -42,6 +47,7 @@ struct ProfileScreen: View {
                 if d.bool(forKey: "shotLoeschfrage") { confirmDelete = true }
             }
         }
+        .task(id: neuestes?.datum) { eigenes = neuestes.flatMap { UIImage(data: $0.nachher) } }
         .grund()
         .manageSubscriptionsSheet(isPresented: $showManage)
         .alert(T("profil.archivLoeschen.titel"), isPresented: $confirmDelete) {
@@ -60,12 +66,13 @@ struct ProfileScreen: View {
     private var voll: some View {
         VStack(alignment: .leading, spacing: 0) {
             if core.purchases.hasAccess {
-                kopf(T("profil.voll.aktiv"))
+                streifen(AppRecipe.gratisProWoche)
+                kopf(T("profil.voll.aktiv")).padding(.top, 16)
                 Beitext(T("profil.voll.text"))
                 zeile("profil.abo.verwalten") { showManage = true }
             } else {
                 let rest = WochenKontingent(defaults: .standard).uebrig()
-                felder(rest)
+                streifen(rest)
                 kopf(TZahl("profil.rest", rest)).padding(.top, 16)
                 Beitext(T(rest == AppRecipe.gratisProWoche ? "profil.woche.neu" : "profil.montag", AppRecipe.gratisProWoche))
                 zeile("profil.voll.ansehen", Farbe.akzent) { core.isPaywallPresented = true }
@@ -78,22 +85,11 @@ struct ProfileScreen: View {
         }
     }
 
-    /// Fünf Felder für fünf Gratis-Fotos der Woche, offene gefüllt, verbrauchte leer.
-    private func felder(_ rest: Int) -> some View {
-        HStack(spacing: 4) {
-            ForEach(0..<AppRecipe.gratisProWoche, id: \.self) { i in
-                let form = RoundedRectangle(cornerRadius: 8, style: .continuous)
-                Group {
-                    if i < rest {
-                        form.fill(Farbe.akzent)
-                    } else {
-                        form.strokeBorder(Farbe.feld, lineWidth: 1.5)
-                    }
-                }
-                .frame(height: 40)
-            }
-        }
-        .accessibilityHidden(true)
+    /// Fünf Streifen für fünf Gratis-Fotos der Woche: übrige in voller Farbe, verbrauchte blass. Mit Voll ist das ganze Foto da.
+    private func streifen(_ offen: Int) -> some View {
+        WochenStreifen(bild: eigenes ?? Self.beispiel, offen: offen, ausschnitt: eigenes == nil ? 0.85 : 0.5)
+            .frame(height: 112)
+            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 
     private var daten: some View {

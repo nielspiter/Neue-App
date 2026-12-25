@@ -192,8 +192,9 @@ struct ArchivAnsicht: View {
                     WortPaar(links: T("ergebnis.vorher"), rechts: T("ergebnis.nachher")).padding(.top, -8).padding(.bottom, 10)
                 }
                 Satz(BefundText.archivTitel(abzug.arten))
-                Beitext(abzug.datum.local(date: .long, time: .shortened)).padding(.top, 6)
-                Text(T("archiv.klein")).schrift(.neben).foregroundStyle(Farbe.leise)
+                // Wie in der Liste: was an diesem Foto wirklich geändert wurde.
+                if let mass = abzug.korrektur.flatMap(BefundText.mass) { Beitext(mass).padding(.top, 6) }
+                Text(abzug.datum.local(date: .long, time: .shortened) + "\n" + T("archiv.klein")).schrift(.neben).foregroundStyle(Farbe.leise)
                     .fixedSize(horizontal: false, vertical: true).padding(.top, 10)
             }
         } fuss: {

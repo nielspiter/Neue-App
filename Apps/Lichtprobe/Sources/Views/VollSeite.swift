@@ -223,7 +223,7 @@ struct VollSeite: View {
                 .padding(.trailing, gross ? 52 : 0)
             if !gross { Beitext(T("voll.text")).padding(.top, 6) }
             auswahl.padding(.top, gross ? 4 : 12)
-            if allesRollt { fein.padding(.top, 12) }
+            if allesRollt { fein.padding(.top, gross ? 8 : 12) }
             if gross { Beitext(T("voll.text")).padding(.top, 16) }
         }
     }
@@ -360,7 +360,7 @@ struct PreisZeile: View {
                     preis
                 }
             }
-            .padding(.vertical, gross ? 10 : 8)
+            .padding(.vertical, gross ? 6 : 8)
             .frame(maxWidth: .infinity, minHeight: 62, alignment: .leading)
             .contentShape(Rectangle())
         }

@@ -50,6 +50,40 @@ struct FotoStreifen: View {
     }
 }
 
+/// Ein Foto als Zähler: Von den fünf Streifen sind die übrigen rechts farbig, die verbrauchten links blass.
+struct WochenStreifen: View {
+    let bild: UIImage?
+    /// Wie viele Streifen noch frei sind (0 bis 5).
+    let offen: Int
+    /// Senkrechte Lage des Ausschnitts, 0.5 = Mitte, 1 = unten.
+    var ausschnitt: CGFloat = 0.5
+
+    var body: some View {
+        GeometryReader { geo in
+            let g = geo.size
+            ZStack(alignment: .topLeading) {
+                Farbe.flaeche
+                if let bild {
+                    foto(bild, g).opacity(0.22)
+                    foto(bild, g).mask(alignment: .trailing) { Rectangle().frame(width: g.width * CGFloat(min(5, max(0, offen))) / 5) }
+                }
+                StreifenLinien().fill(Farbe.grund)
+            }
+            .frame(width: g.width, height: g.height, alignment: .topLeading)
+            .clipped()
+        }
+        .accessibilityHidden(true)
+    }
+
+    private func foto(_ b: UIImage, _ g: CGSize) -> some View {
+        let r = FotoMass.gefuellt(b.size, in: g)
+        return Image(uiImage: b).resizable()
+            .frame(width: r.width, height: r.height)
+            .offset(x: r.minX, y: (g.height - r.height) * ausschnitt)
+            .frame(width: g.width, height: g.height, alignment: .topLeading)
+    }
+}
+
 /// Während geprüft wird: Das Foto steht schon da und wird Streifen für Streifen hell. Mit „Bewegung reduzieren“ stehen nur die Linien.
 struct StreifenLauf: View {
     var linienAb: CGFloat = 58
