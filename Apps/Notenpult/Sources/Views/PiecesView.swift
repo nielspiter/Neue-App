@@ -117,7 +117,7 @@ struct PieceDetailView: View {
     @State private var pages: [SheetPicture] = []
 
     var body: some View {
-        PultPage(anchor: UserDefaults.standard.bool(forKey: "shotScroll") ? .bottom : nil) {
+        PultPage(showsEnd: UserDefaults.standard.bool(forKey: "shotScroll")) {
             SheetHead(action: T("piece.edit"), onClose: { dismiss() }) {
                 if let piece = store.piece(pieceID) { nav.edit(piece) }
             }

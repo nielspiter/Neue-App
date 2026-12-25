@@ -26,7 +26,7 @@ struct ProfileScreen: View {
     @State private var versionTaps = 0
 
     var body: some View {
-        PultPage(anchor: UserDefaults.standard.bool(forKey: "shotScroll") ? .bottom : nil) {
+        PultPage(showsEnd: UserDefaults.standard.bool(forKey: "shotScroll")) {
             SheetHead(onClose: { dismiss() })
         } content: {
             VStack(alignment: .leading, spacing: 0) {

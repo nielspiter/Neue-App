@@ -87,11 +87,12 @@ struct BeatLine: View {
 
     var body: some View {
         let count = metronome.beatsPerBar
+        let runs = metronome.isRunning
         let leap = reduceMotion ? 0 : BeatLineGeometry.leap(bpm: metronome.bpm)
         GeometryReader { geo in
             let g = BeatLineGeometry(count: count, size: geo.size, thickness: thickness, digits: digits, tallest: tallest, air: air)
-            TimelineView(.animation(paused: !metronome.isRunning)) { _ in
-                let moment = metronome.moment
+            TimelineView(.animation(paused: !runs)) { _ in
+                let moment = runs ? metronome.moment : nil
                 ZStack(alignment: .topLeading) {
                     BeatMarks(g: g, now: moment?.beat ?? 0)
                     NoteHead(height: g.noteHeight).position(NoteHead.center(foot: g.foot(moment, leap: leap), height: g.noteHeight))

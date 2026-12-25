@@ -105,7 +105,7 @@ struct MetronomePanel: View {
             } else {
                 VStack(spacing: 0) {
                     number(small ? 96 : 128).padding(.top, small ? 8 : 22)
-                    BeatLine(thickness: 6, tallest: small ? 141 : 150)
+                    BeatLine(thickness: 6, tallest: 150, air: 34)
                         .frame(maxHeight: .infinity)
                         .overlay(alignment: .top) { failure }
                         .padding(.top, small ? 8 : 24)

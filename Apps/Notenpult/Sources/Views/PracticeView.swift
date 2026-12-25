@@ -255,7 +255,7 @@ struct PracticeView: View {
                         largeTop(piece, section, size, limit: isWhole ? size.height * 0.6 : 180)
                         Group {
                             if let line = message(section) { Text(line).stil(.subheadline).padding(.top, 8) }
-                            recordButton(piece, section).padding(.top, 12)
+                            recordButton(piece, section).pultLargeLabel().padding(.top, 12)
                             toolRows(piece, section).padding(.top, 8)
                         }
                         .pultMargins()
@@ -540,7 +540,7 @@ struct PracticeView: View {
         } else if mine.isEmpty {
             Text(T("practice.intro")).stil(.subheadline, .regular, Stil.muted)
                 .multilineTextAlignment(.center)
-                .padding(.horizontal, 12)
+                .padding(.horizontal, small ? 12 : 20)
                 .padding(.top, small ? 0 : 12)
                 .accessibilityIdentifier("practiceLine")
         } else {

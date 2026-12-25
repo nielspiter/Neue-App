@@ -571,7 +571,7 @@ private struct ScrollTop: PreferenceKey {
     static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = nextValue() }
 }
 
-/// Ab iOS 18 meldet die Rollansicht ihre Lage selbst, auch wenn sie nicht oben beginnt.
+/// Merkt, ob etwas unter die Kopfzeile gerollt ist. Ab iOS 18 meldet die Rollansicht ihre Lage selbst.
 private struct ScrollWatch: ViewModifier {
     @Binding var isScrolled: Bool
 
@@ -579,14 +579,15 @@ private struct ScrollWatch: ViewModifier {
         if #available(iOS 18, *) {
             content.onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top > 4 } action: { _, now in isScrolled = now }
         } else {
-            content
+            content.onPreferenceChange(ScrollTop.self) { isScrolled = $0 < -4 }
         }
     }
 }
 
 /// Seite mit fester Kopfzeile. Rollt etwas darunter, bekommt sie unten eine Linie.
 struct PultPage<Head: View, Content: View>: View {
-    var anchor: UnitPoint?
+    /// Bildschirmfotos: rollt nach dem Aufbau ans Ende.
+    var showsEnd = false
     @ViewBuilder var head: Head
     @ViewBuilder var content: Content
     @State private var isScrolled = false
@@ -594,19 +595,25 @@ struct PultPage<Head: View, Content: View>: View {
     var body: some View {
         VStack(spacing: 0) {
             head.overlay(alignment: .bottom) { Hairline().opacity(isScrolled ? 1 : 0) }
-            ScrollView {
-                content
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(GeometryReader { geo in
-                        Color.clear.preference(key: ScrollTop.self, value: geo.frame(in: .named("pultPage")).minY)
-                    })
+            ScrollViewReader { proxy in
+                ScrollView {
+                    content
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(GeometryReader { geo in
+                            Color.clear.preference(key: ScrollTop.self, value: geo.frame(in: .named("pultPage")).minY)
+                        })
+                        .id("content")
+                }
+                .coordinateSpace(name: "pultPage")
+                .scrollBounceBehavior(.basedOnSize)
+                .scrollDismissesKeyboard(.interactively)
+                .modifier(ScrollWatch(isScrolled: $isScrolled))
+                .task {
+                    guard showsEnd else { return }
+                    try? await Task.sleep(nanoseconds: 700_000_000)
+                    proxy.scrollTo("content", anchor: .bottom)
+                }
             }
-            .coordinateSpace(name: "pultPage")
-            .defaultScrollAnchor(anchor)
-            .scrollBounceBehavior(.basedOnSize)
-            .scrollDismissesKeyboard(.interactively)
-            .onPreferenceChange(ScrollTop.self) { isScrolled = $0 < -4 }
-            .modifier(ScrollWatch(isScrolled: $isScrolled))
         }
     }
 }

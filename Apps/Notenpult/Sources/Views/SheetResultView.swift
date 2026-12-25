@@ -35,7 +35,7 @@ struct SheetResultView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            PultPage(anchor: UserDefaults.standard.bool(forKey: "shotScroll") ? .bottom : nil) {
+            PultPage(showsEnd: UserDefaults.standard.bool(forKey: "shotScroll")) {
                 SheetHead(action: T("result.edit"), onClose: { scan.close() }) { editing = true }
             } content: {
                 VStack(alignment: .leading, spacing: 0) {
