@@ -216,7 +216,8 @@ struct SendView: View {
         }
     }
 
-    private static let sheetSize = CGSize(width: 150, height: 212)
+    /// So hoch, dass in jeder Sprache der Schalter für die XRechnung ganz über dem festen Knopf steht.
+    private static let sheetSize = CGSize(width: 124, height: 175)
 
     private static func firstPage(_ url: URL) -> UIImage? {
         PDFDocument(url: url)?.page(at: 0)?.thumbnail(of: CGSize(width: sheetSize.width * 3, height: sheetSize.height * 3), for: .mediaBox)

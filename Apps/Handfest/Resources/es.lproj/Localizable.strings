@@ -611,7 +611,7 @@
 "welcome.wall" = "4,80 × 2,50 m, sin la puerta";
 "invoices.remind.short" = "Recordar";
 "send.more" = "y %d partidas más";
-"send.payBy" = "Pagar antes del %@";
+"send.payBy" = "Pagar hasta el %@";
 "customers.settled" = "Sin facturas pendientes";
 "tape.bundle" = "%d facturas";
 "send.items.one" = "1 partida, %@ neto";

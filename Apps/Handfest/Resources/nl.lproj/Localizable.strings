@@ -611,7 +611,7 @@
 "welcome.wall" = "4,80 × 2,50 m, zonder deur";
 "invoices.remind.short" = "Herinneren";
 "send.more" = "en nog %d posten";
-"send.payBy" = "Te betalen tot %@";
+"send.payBy" = "Uiterlijk te betalen %@";
 "customers.settled" = "Geen open factuur";
 "tape.bundle" = "%d facturen";
 "send.items.one" = "1 post, %@ netto";

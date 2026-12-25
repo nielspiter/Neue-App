@@ -611,7 +611,7 @@
 "welcome.wall" = "4,80 × 2,50 m, sans la porte";
 "invoices.remind.short" = "Relancer";
 "send.more" = "et %d autres lignes";
-"send.payBy" = "À payer avant le %@";
+"send.payBy" = "À payer d’ici au %@";
 "customers.settled" = "Aucune facture en attente";
 "tape.bundle" = "%d factures";
 "send.items.one" = "1 ligne, %@ HT";
