@@ -20,6 +20,7 @@ struct LichtView: View {
     @State private var startBilder: [UIImage] = []
     @State private var startStufe = 2
     @State private var startGefuellt = false
+    @Environment(\.dynamicTypeSize) private var schriftgroesse
 
     var body: some View {
         VStack(spacing: 0) {
@@ -226,6 +227,14 @@ struct LichtView: View {
                     Text(BefundText.titel(b.art))
                         .font(Schrift.text)
                         .foregroundStyle(Farbe.tinte)
+                        .fixedSize(horizontal: false, vertical: true)
+                    // Sehr große Schrift: Der Wert steht unter dem Befund, sonst bleibt von beiden nur das erste Wort.
+                    if b.reparierbar && schriftgroesse.isAccessibilitySize {
+                        Text(BefundText.wert(b))
+                            .font(Schrift.wert)
+                            .foregroundStyle(Farbe.tinte)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                     if !b.reparierbar {
                         Text(T("befund.nichtReparierbar"))
                             .font(Schrift.klein)
@@ -234,9 +243,11 @@ struct LichtView: View {
                 }
                 Spacer(minLength: 8)
                 if b.reparierbar {
-                    Text(BefundText.wert(b))
-                        .font(Schrift.wert)
-                        .foregroundStyle(Farbe.tinte)
+                    if !schriftgroesse.isAccessibilitySize {
+                        Text(BefundText.wert(b))
+                            .font(Schrift.wert)
+                            .foregroundStyle(Farbe.tinte)
+                    }
                     Image(systemName: "chevron.right").font(.system(size: 13, weight: .medium)).foregroundStyle(Farbe.leise)
                 }
             }

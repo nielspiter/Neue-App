@@ -51,6 +51,8 @@ struct FotoFlaeche: View {
                     .resizable()
                     .scaledToFit()
                     .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    // Feine Kante, damit helle Fotos auf Weiß nicht ausfransen.
+                    .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Color.primary.opacity(0.1), lineWidth: 0.5))
             }
             .contentShape(Rectangle())
     }
