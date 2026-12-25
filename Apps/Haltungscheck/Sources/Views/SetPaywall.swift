@@ -418,7 +418,7 @@ struct RoutineBar: View {
 
     private func caption(_ text: String, isStrong: Bool) -> some View {
         Text(text.softHyphens)
-            .font(Brand.font(.title3, weight: isStrong ? .medium : .regular))
+            .font(Brand.font(.body, weight: isStrong ? .medium : .regular))
             .foregroundStyle(Brand.ink)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)

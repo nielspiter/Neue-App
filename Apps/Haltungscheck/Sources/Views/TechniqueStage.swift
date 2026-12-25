@@ -167,12 +167,14 @@ struct TechniqueStage: View {
             func spot(_ p: PosePoint) -> CGPoint { CGPoint(x: p.x * size.width, y: p.y * size.height) }
             let pivot = spot(goal.pivot)
             let end = spot(goal.end)
-            // Das Stück Winkel, das noch fehlt, blassrot zwischen beiden Linien.
-            let radius = hypot(end.x - pivot.x, end.y - pivot.y)
-            var wedge = Path()
-            wedge.addLines([pivot] + TargetLimb.arc(center: pivot, from: spot(goal.now), to: end, radius: radius))
-            wedge.closeSubpath()
-            context.fill(wedge, with: .color(Brand.miss.opacity(0.22)))
+            // Auf dem Foto das Stück Winkel, das noch fehlt, blassrot. Auf der gezeichneten Figur bliebe davon nur ein blasser Rest.
+            if !drawn {
+                let radius = hypot(end.x - pivot.x, end.y - pivot.y)
+                var wedge = Path()
+                wedge.addLines([pivot] + TargetLimb.arc(center: pivot, from: spot(goal.now), to: end, radius: radius))
+                wedge.closeSubpath()
+                context.fill(wedge, with: .color(Brand.miss.opacity(0.22)))
+            }
             var line = Path()
             line.move(to: pivot)
             line.addLine(to: spot(TargetLimb.beyond(goal.end, from: goal.pivot)))
