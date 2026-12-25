@@ -1,24 +1,24 @@
 import SwiftUI
 import PhotoCore
 
-/// Bausteine der Schlussfassung v2 (entwuerfe/v2/metriva-v2.html): Listen ohne Karten mit feinen Linien,
-/// große leichte Zahl, Umriss-Knopf, Zustand als Punkt + Wort.
+/// Bausteine der Fassung „Tagesskala“: viel Weiß, Listen ohne Karten mit feinen Linien, eine große leichte Zahl je Seite.
 typealias Palette = AppRecipe.Palette
 
-/// Große, leichte Zahl (offene Summe auf der Startseite).
+/// Die große, leichte Zahl einer Seite (höchstens eine je Seite).
 struct BigAmount: View {
     let text: String
-    var size: CGFloat = 52
-    /// Wächst mit der eingestellten Textgröße (Dynamic Type), Grundwert 1 = Entwurfsgröße.
     @ScaledMetric(relativeTo: .largeTitle) private var scale: CGFloat = 1
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         Text(text)
-            .font(.appFixed(size * scale, .light))
+            .font(.appFixed(typeSize.isAccessibilitySize ? 72 : 62 * min(max(scale, 1), 1.15), .light))
+            .tracking(-1.6)
             .monospacedDigit()
             .foregroundStyle(Palette.ink)
             .lineLimit(1)
             .minimumScaleFactor(0.5)
+            .padding(.leading, -3)
             .accessibilityAddTraits(.isHeader)
     }
 }
@@ -33,22 +33,39 @@ struct SideBySide<Leading: View, Trailing: View>: View {
 
     var body: some View {
         if typeSize.isAccessibilitySize {
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: 4) {
                 leading()
                 trailing()
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         } else {
-            HStack(alignment: alignment, spacing: 12) {
+            HStack(alignment: alignment, spacing: 14) {
                 leading()
-                Spacer(minLength: 8)
+                Spacer(minLength: 0)
                 trailing()
             }
         }
     }
 }
 
-/// Überschrift einer Gruppe: Titel links, leiser Betrag/Hinweis rechts.
+/// Trennlinie zwischen Zeilen.
+struct Hairline: View {
+    var body: some View { Rectangle().fill(Palette.line).frame(height: 1).accessibilityHidden(true) }
+}
+
+/// Pfeil am Ende einer Zeile, die etwas öffnet.
+struct RowArrow: View {
+    var symbol = "chevron.right"
+
+    var body: some View {
+        Image(systemName: symbol)
+            .font(.app(.footnote, .semibold))
+            .foregroundStyle(Palette.muted)
+            .accessibilityHidden(true)
+    }
+}
+
+/// Überschrift einer Gruppe: Titel links, leiser Hinweis rechts.
 struct GroupTitle: View {
     let title: String
     var trailing: String = ""
@@ -67,14 +84,14 @@ struct GroupTitle: View {
                     .foregroundStyle(Palette.muted)
             }
         }
-        .padding(.top, 28)
-        .padding(.bottom, 6)
+        .padding(.top, 20)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
     }
 }
 
-/// Eine Zeile einer Liste ohne Karte: Titel und Unterzeile links, Betrag (und Zusatz) rechts, Linie darunter.
+/// Eine Zeile einer Liste ohne Karte: Titel und Unterzeile links, Betrag (und Zusatz) rechts auf der Höhe des Titels,
+/// Linie darunter. Mindestens 64 pt hoch.
 struct LedgerRow<Trailing: View>: View {
     let title: String
     var subtitle: String = ""
@@ -86,39 +103,46 @@ struct LedgerRow<Trailing: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let isLarge = typeSize.isAccessibilitySize
         VStack(spacing: 0) {
-            SideBySide {
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(title)
-                        .font(.app(.body, .medium))
-                        .foregroundStyle(Palette.ink)
-                        .lineLimit(isLarge ? nil : 2)
-                    if !subtitle.isEmpty {
-                        Text(subtitle)
-                            .font(.app(.subheadline))
-                            .foregroundStyle(subtitleColor)
-                            .lineLimit(isLarge ? nil : 2)
-                    }
-                }
-            } trailing: {
-                VStack(alignment: isLarge ? .leading : .trailing, spacing: 6) {
-                    if !amount.isEmpty {
-                        Text(amount)
-                            .font(.app(.body, .medium))
-                            .monospacedDigit()
-                            .foregroundStyle(amountColor)
-                    }
-                    trailing()
-                }
-            }
-            .padding(.vertical, 14)
-            if showsDivider {
-                Rectangle().fill(Palette.line).frame(height: 1)
-            }
+            if typeSize.isAccessibilitySize { stacked } else { sideBySide }
+            if showsDivider { Hairline() }
         }
         .contentShape(Rectangle())
     }
+
+    private var sideBySide: some View {
+        // Ohne Betrag steht rechts ein Knopf oder Pfeil: der sitzt in der Mitte der Zeile.
+        HStack(alignment: amount.isEmpty ? .center : .firstTextBaseline, spacing: 14) {
+            VStack(alignment: .leading, spacing: 1) {
+                titleText.lineLimit(2)
+                if !subtitle.isEmpty { subtitleText.lineLimit(2) }
+            }
+            Spacer(minLength: 0)
+            VStack(alignment: .trailing, spacing: 1) {
+                if !amount.isEmpty { amountText.lineLimit(1) }
+                trailing()
+            }
+        }
+        .multilineTextAlignment(.leading)
+        .padding(.vertical, 11)
+        .frame(minHeight: 63, alignment: subtitle.isEmpty ? .center : .top)
+    }
+
+    private var stacked: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            titleText
+            if !amount.isEmpty { amountText.lineLimit(1).minimumScaleFactor(0.6) }
+            if !subtitle.isEmpty { subtitleText }
+            trailing()
+        }
+        .multilineTextAlignment(.leading)
+        .padding(.vertical, 16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var titleText: some View { Text(title).font(.app(.body, .medium)).foregroundStyle(Palette.ink) }
+    private var subtitleText: some View { Text(subtitle).font(.app(.subheadline)).monospacedDigit().foregroundStyle(subtitleColor) }
+    private var amountText: some View { Text(amount).font(.app(.body)).monospacedDigit().foregroundStyle(amountColor) }
 }
 
 extension LedgerRow where Trailing == EmptyView {
@@ -129,39 +153,79 @@ extension LedgerRow where Trailing == EmptyView {
     }
 }
 
-/// Kleiner Umriss-Knopf als Pille (z. B. „Erinnern“).
+/// Knopf in einer Zeile: 44 pt hohe Kapsel mit feinem Rand (z. B. „Erinnern“).
 struct OutlinePillStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.app(.subheadline, .semibold))
             .foregroundStyle(Palette.ink)
-            .padding(.horizontal, 16)
-            .padding(.vertical, 7)
-            .overlay(Capsule().stroke(Palette.line, lineWidth: 1.5))
-            // Tippfläche mindestens 44 pt hoch, ohne das Aussehen oder den Abstand zu ändern.
-            .padding(.vertical, 5)
-            .contentShape(Rectangle())
-            .padding(.vertical, -5)
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 18)
+            .padding(.vertical, 6)
+            .frame(minHeight: 44)
+            .overlay(Capsule().strokeBorder(Palette.tick, lineWidth: 1.2))
+            .contentShape(Capsule())
             .opacity(configuration.isPressed ? 0.6 : 1)
     }
 }
 
-/// Großer schwarzer Hauptknopf über die ganze Breite (Pille).
+/// Der Hauptknopf: schwarze Kapsel, 54 pt hoch, über die ganze Breite.
 struct InkPillStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.app(.headline))
+            .font(.appSize(18, .semibold, relativeTo: .headline))
             .lineLimit(2)
-            .minimumScaleFactor(0.8)
+            .minimumScaleFactor(0.75)
             .multilineTextAlignment(.center)
             // Gesperrt: graue Fläche mit gut lesbarer Schrift statt eines halb durchsichtigen Knopfes.
-            .foregroundStyle(isEnabled ? AppRecipe.onInk : Palette.muted)
+            .foregroundStyle(isEnabled ? Palette.onButton : Palette.muted)
             .padding(.horizontal, 18)
-            .frame(maxWidth: .infinity, minHeight: 56)
-            .background(isEnabled ? AppRecipe.ink : Palette.field, in: Capsule())
+            .padding(.vertical, 6)
+            .frame(maxWidth: .infinity, minHeight: 54)
+            .background(isEnabled ? Palette.button : Palette.line, in: Capsule())
             .opacity(configuration.isPressed ? 0.8 : 1)
+    }
+}
+
+/// Zweiter Weg unter dem Hauptknopf: nur Text, 48 pt hoch.
+struct QuietButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.app(.subheadline, .semibold))
+            .foregroundStyle(Palette.ink)
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity, minHeight: 48)
+            .contentShape(Rectangle())
+            .opacity(configuration.isPressed ? 0.6 : 1)
+    }
+}
+
+/// Schalter in Schwarz (dunkel: hell mit schwarzem Knopf).
+struct InkSwitchStyle: ToggleStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        Button {
+            Haptics.tick()
+            withAnimation(.snappy(duration: 0.2)) { configuration.isOn.toggle() }
+        } label: {
+            HStack(spacing: 14) {
+                configuration.label.multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+                Capsule()
+                    .fill(configuration.isOn ? Palette.button : Palette.tick)
+                    .frame(width: 51, height: 31)
+                    .overlay(alignment: configuration.isOn ? .trailing : .leading) {
+                        Circle().fill(configuration.isOn ? Palette.onButton : Color.white).frame(width: 27, height: 27).padding(2)
+                    }
+            }
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityRepresentation {
+            Toggle(isOn: configuration.$isOn) { configuration.label }.toggleStyle(.switch)
+        }
     }
 }
 
@@ -174,9 +238,81 @@ extension View {
     }
 }
 
-/// Zustand als Punkt + Wort (Angebote): angenommen = Limette, gesendet = Schwarz, Entwurf = Grau,
-/// abgelehnt = Rot, abgelaufen = Grau, abgerechnet = Haken.
-struct StatusDotLabel: View {
+/// Rollende Seite mit festem Fuß. Bei sehr großer Schrift rollt der Fuß am Ende mit, damit der Inhalt Platz hat.
+struct FooterPage<Content: View, Footer: View>: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    var showsFooter = true
+    var showsLine = true
+    @ViewBuilder let content: () -> Content
+    @ViewBuilder let footer: () -> Footer
+
+    var body: some View {
+        let isLarge = typeSize.isAccessibilitySize
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                content()
+                if isLarge, showsFooter { footer().padding(20) }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.bottom, 24)
+        }
+        .background(Palette.canvas.ignoresSafeArea())
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if !isLarge, showsFooter { fixedFooter }
+        }
+    }
+
+    private var fixedFooter: some View {
+        footer()
+            .padding(.horizontal, 20)
+            .padding(.top, 12)
+            .padding(.bottom, 8)
+            .frame(maxWidth: .infinity)
+            .background {
+                Palette.canvas
+                    .ignoresSafeArea(edges: .bottom)
+                    .overlay(alignment: .top) { if showsLine { Hairline() } }
+            }
+    }
+}
+
+/// Links die Summe (32 pt), rechts der Hauptknopf. Reicht der Platz nicht, steht der Knopf darunter.
+struct SumAndButton<Label: View>: View {
+    let title: String
+    let amount: String
+    @ViewBuilder let button: () -> Label
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 16) {
+                sum.fixedSize()
+                Spacer(minLength: 0)
+                button().frame(width: 158)
+            }
+            VStack(alignment: .leading, spacing: 10) {
+                sum
+                button()
+            }
+        }
+    }
+
+    private var sum: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(title).font(.app(.subheadline)).monospacedDigit().foregroundStyle(Palette.muted)
+            Text(amount)
+                .font(.appSize(32, .regular, relativeTo: .title))
+                .tracking(-0.6)
+                .monospacedDigit()
+                .foregroundStyle(Palette.ink)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Zustand als Wort (Angebote beim Suchen): abgelehnt Rot, abgerechnet mit Haken.
+struct StatusWord: View {
     let doc: BillingDocument
     let isBilled: Bool
     var isExpired = false
@@ -188,30 +324,16 @@ struct StatusDotLabel: View {
                 Image(systemName: "checkmark").font(.app(.caption, .semibold)).accessibilityHidden(true)
                 Text(T("offer.state.billed"))
             } else {
-                Circle().fill(isExpired ? Palette.faint : dotColor(status)).frame(width: 8, height: 8)
                 Text(isExpired ? T("offer.state.expired") : status.title)
             }
         }
         .font(.app(.subheadline))
-        .foregroundStyle(textColor(status))
+        .foregroundStyle(!isBilled && status == .declined ? Palette.alert : Palette.muted)
         .accessibilityElement(children: .combine)
     }
+}
 
-    private func dotColor(_ status: DocumentStatus) -> Color {
-        switch status {
-        case .accepted: AppRecipe.lime
-        case .sent: Palette.ink
-        case .declined: Palette.alert
-        default: Palette.faint
-        }
-    }
-
-    private func textColor(_ status: DocumentStatus) -> Color {
-        if isBilled { return Palette.muted }
-        switch status {
-        case .accepted: return Palette.limeInk
-        case .declined: return Palette.alert
-        default: return Palette.muted
-        }
-    }
+extension String {
+    /// Datum, Zahl und Einheit bleiben in einer Zeile.
+    var unbroken: String { replacingOccurrences(of: " ", with: "\u{00A0}") }
 }

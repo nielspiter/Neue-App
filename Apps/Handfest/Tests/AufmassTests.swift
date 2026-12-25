@@ -1,7 +1,7 @@
 import XCTest
 @testable import Handfest
 
-/// Aufmaß und Maßband: Menge aus Länge × Höhe mit Abzügen, Rechenweg für den Kunden, lesbare Zahlen auf dem Band.
+/// Aufmaß: Menge aus Länge × Höhe mit Abzügen, Rechenweg für den Kunden, zählbare Striche an der Skizze.
 @MainActor
 final class AufmassTests: XCTestCase {
     private typealias Part = SiteMeasurement.Part
@@ -41,20 +41,34 @@ final class AufmassTests: XCTestCase {
         XCTAssertEqual(strip.text.unbrokenRemoved, "4,80 m + 2,50 m − 0,90 m")
     }
 
-    func testTapeNumbersHaveRoom() {
-        for total in [1_250, 38_650, 247_310, 1_996_425, 912_345_678] {
-            let step = TapeScale.step(total: total, width: 360, minGap: 60)
-            XCTAssertGreaterThanOrEqual(360 * CGFloat(step) / CGFloat(total), 59.9, "\(total)")
-        }
-        XCTAssertEqual(TapeScale.step(total: 0, width: 360, minGap: 60), 100)
-        XCTAssertTrue(TapeScale.hasRoom(at: 100, textWidth: 30, edges: [0, 160]))
-        XCTAssertFalse(TapeScale.hasRoom(at: 150, textWidth: 30, edges: [0, 160]), "keine Zahl quer über zwei Farben")
+    func testFloorCountsLikeAWall() {
+        var floor = SiteMeasurement.example
+        floor.mode = .floor
+        XCTAssertEqual(floor.quantityMilli, 10_110)
+        XCTAssertEqual(floor.mode.unit, .squareMetre)
+        XCTAssertEqual(floor.sizes(floor.deductions).count, 1)
     }
 
-    func testCountTapeChangesColourAfterLastFreeDocument() {
-        let boundary = CountTape.boundary(free: NewDocument.freeDocuments)
-        XCTAssertGreaterThan(boundary, CountTape.start + 3 * CountTape.unit)
-        XCTAssertLessThan(boundary, CountTape.start + 4 * CountTape.unit)
+    func testSketchTicksStayCountable() {
+        XCTAssertEqual(WallSketch.tickStep(6), 1, "ein Strich je 10 cm")
+        for tenth in [0.05, 0.2, 0.5, 1, 2, 3.4, 8] as [CGFloat] {
+            XCTAssertGreaterThanOrEqual(tenth * CGFloat(WallSketch.tickStep(tenth)), 3.5, "\(tenth)")
+        }
+    }
+
+    /// Ältere Dateien kennen kein Aufmaß an der Position; mit Aufmaß kommt es unverändert zurück.
+    func testLineItemKeepsItsMeasurementAndReadsOldData() throws {
+        var item = LineItem(title: "Fliesen", quantityMilli: 10_110, unit: .squareMetre, unitPriceCents: 7_800, measurement: .example)
+        let data = try JSONEncoder().encode(item)
+        XCTAssertEqual(try JSONDecoder().decode(LineItem.self, from: data), item)
+        var object = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        object.removeValue(forKey: "measurement")
+        let old = try JSONDecoder().decode(LineItem.self, from: JSONSerialization.data(withJSONObject: object))
+        XCTAssertNil(old.measurement)
+        XCTAssertEqual(old.netCents, item.netCents, "das Aufmaß ändert keinen Betrag")
+        XCTAssertNotNil(item.sketch)
+        item.quantityMilli = 5_000
+        XCTAssertNil(item.sketch, "von Hand geänderte Menge: keine Skizze, die nicht mehr stimmt")
     }
 
     func testOffersAreGroupedByWhoseTurnItIs() {
@@ -76,9 +90,12 @@ final class AufmassTests: XCTestCase {
     }
 
     func testSampleOfferShowsItsMeasurement() throws {
-        XCTAssertEqual(SampleData.wall.quantityMilli, 12_000)
-        let tiles = try XCTUnwrap(SampleData.make().documents.flatMap(\.items).first { $0.unit == .squareMetre })
-        XCTAssertEqual(tiles.detail, T("measure.detail", SampleData.wall.text))
+        let items = SampleData.make().documents.filter { $0.kind != .partialInvoice }.flatMap(\.items).filter { $0.unit == .squareMetre }
+        XCTAssertFalse(items.isEmpty)
+        for item in items {
+            let sketch = try XCTUnwrap(item.sketch)
+            XCTAssertEqual(item.detail, T("measure.detail", sketch.text))
+        }
     }
 }
 

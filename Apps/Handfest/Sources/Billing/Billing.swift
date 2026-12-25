@@ -52,6 +52,14 @@ struct LineItem: Codable, Hashable, Identifiable, Sendable {
     var regularTax: TaxRate?
     /// Arbeits-, Fahrt- oder Maschinenkosten (für den Steuerbonus privater Kunden, § 35a EStG). `nil` = nach der Einheit: Stunden ja.
     var isLabour: Bool?
+    /// Aufmaß, aus dem die Menge stammt (nur für die Skizze in der App; steht nicht in PDF und E-Rechnung).
+    var measurement: SiteMeasurement?
+
+    /// Das Aufmaß, solange es noch zur Menge passt (jemand kann die Menge danach von Hand ändern).
+    var sketch: SiteMeasurement? {
+        guard let measurement, measurement.mode.isArea, measurement.quantityMilli == quantityMilli else { return nil }
+        return measurement
+    }
 
     var countsAsLabour: Bool { isLabour ?? (unit == .hour) }
 

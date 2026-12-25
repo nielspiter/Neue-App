@@ -149,6 +149,73 @@ final class BillingStoreTests: XCTestCase {
         XCTAssertNil(store.timeline(forOffer: final.id), "Nur Angebote haben einen Verlauf")
     }
 
+    /// „Alles bezahlt“ erst, wenn auch alles berechnet ist: Abschlag bezahlt, Schlussrechnung fehlt oder ist noch Entwurf.
+    func testJobIsNotAllPaidWhileTheFinalInvoiceIsMissing() throws {
+        let store = BillingStore(fileURL: nil)
+        let source = offer(in: store)
+        store.markSent(source.id, date: date(2026, 12, 1))
+        let today = date(2026, 12, 20)
+        func headline() throws -> JobTimeline.Headline { try XCTUnwrap(store.timeline(forOffer: source.id, today: today)).headline }
+        XCTAssertEqual(try headline(), .order(21_420))
+
+        let partial = try XCTUnwrap(store.partialInvoice(from: source.id, basisPoints: 3000, date: date(2026, 12, 2)))
+        XCTAssertEqual(try headline(), .unbilled(21_420, paid: 0, of: 21_420), "ein Entwurf ist noch nicht berechnet")
+        store.markSent(partial.id, date: date(2026, 12, 2))
+        XCTAssertEqual(try headline(), .open(6_426, of: 6_426))
+        store.markPaid(partial.id, date: date(2026, 12, 5))
+        XCTAssertEqual(try headline(), .unbilled(14_994, paid: 6_426, of: 21_420), "die Schlussrechnung fehlt")
+
+        let final = try XCTUnwrap(store.convertToInvoice(source.id, date: date(2026, 12, 10)))
+        XCTAssertEqual(try headline(), .unbilled(14_994, paid: 6_426, of: 21_420), "die Schlussrechnung ist noch Entwurf")
+        store.markSent(final.id, date: date(2026, 12, 10))
+        XCTAssertEqual(try headline(), .open(14_994, of: 21_420))
+        store.markPaid(final.id, date: date(2026, 12, 12))
+        XCTAssertEqual(try headline(), .allPaid(21_420))
+    }
+
+    func testJobStepsNameWhatIsMissingToday() throws {
+        let store = BillingStore(fileURL: nil)
+        let source = offer(in: store)
+        store.markSent(source.id, date: date(2026, 12, 1))
+        let partial = try XCTUnwrap(store.partialInvoice(from: source.id, basisPoints: 3000, date: date(2026, 12, 2)))
+        store.markSent(partial.id, date: date(2026, 12, 2))
+        store.markPaid(partial.id, date: date(2026, 12, 9))
+        let today = date(2026, 12, 20)
+        let line = try XCTUnwrap(store.timeline(forOffer: source.id, today: today))
+        let steps = JobSteps(offer: try XCTUnwrap(store.document(source.id)), invoices: store.invoices, line: line, today: today)
+        XCTAssertEqual(steps.steps.map(\.title), [T("job.accepted"), T("job.step.partialSent", 30), T("job.step.partialPaid"), T("job.missing.final")])
+        XCTAssertEqual(steps.steps.map(\.isToday), [false, false, false, true])
+        XCTAssertEqual(steps.steps[2].detail, T("job.after.days", 7))
+        XCTAssertNotNil(steps.term(from: date(2026, 12, 2), to: date(2026, 12, 9)), "im Zahlungsziel")
+        XCTAssertNil(steps.term(from: date(2026, 12, 9), to: today), "danach lief keine Rechnung")
+    }
+
+    /// Große Zahl, Säulen und die Zeilen unter „Überfällig“ und „Offen“ sind dieselben Rechnungen; Entwürfe stehen für sich.
+    func testOpenListAndSumContainTheSameInvoices() throws {
+        let store = BillingStore(fileURL: nil)
+        store.replaceAll(with: SampleData.make())
+        let listed = store.invoices(in: .overdue) + store.invoices(in: .open)
+        XCTAssertFalse(listed.isEmpty)
+        XCTAssertEqual(listed.reduce(0) { $0 + $1.totals.dueCents }, store.openSummary().open)
+        XCTAssertEqual(DayScaleModel(store.outstandingEntries, today: store.today).totalCents, store.openSummary().open)
+        XCTAssertEqual(store.invoices(in: .overdue).reduce(0) { $0 + $1.totals.dueCents }, store.openSummary().overdue)
+        XCTAssertFalse(store.invoices(in: .drafts).isEmpty)
+        XCTAssertTrue(store.invoices(in: .drafts).allSatisfy { $0.sentAt == nil })
+        XCTAssertTrue(listed.allSatisfy { $0.sentAt != nil })
+        XCTAssertEqual(InvoiceGroup.allCases.reduce(0) { $0 + store.invoices(in: $1).count }, store.invoices.count, "keine Rechnung fehlt oder steht doppelt")
+    }
+
+    func testWorkTitleNamesTheWork() {
+        var doc = BillingDocument(kind: .offer, number: "AN-1", issueDate: date(2026, 12, 1))
+        doc.items = [LineItem(title: "Arbeitsstunde", quantityMilli: 9_000, unit: .hour, unitPriceCents: 6_500),
+                     LineItem(title: "Anfahrt", unit: .lumpSum, unitPriceCents: 90_000), LineItem(title: "Armatur", unitPriceCents: 18_900)]
+        XCTAssertEqual(doc.workTitle, "Armatur")
+        doc.note = "Danke für den Auftrag."
+        XCTAssertEqual(doc.workTitle, "Armatur", "ein Satz ist kein Titel")
+        doc.note = "Bad im ersten Stock\nZufahrt über den Hof."
+        XCTAssertEqual(doc.workTitle, "Bad im ersten Stock")
+    }
+
     func testPersistsToFileAndReloads() throws {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("handfest-test-\(UUID().uuidString).json")
         defer { try? FileManager.default.removeItem(at: url) }
@@ -173,7 +240,7 @@ final class BillingStoreTests: XCTestCase {
         let numbers = data.documents.map(\.number)
         XCTAssertEqual(Set(numbers).count, numbers.count)
         let statuses = Set(data.documents.map { DocumentStatus.of($0, today: date(2026, 12, 14)) })
-        XCTAssertTrue(statuses.isSuperset(of: [.draft, .sent, .overdue, .paid, .partlyPaid, .accepted, .declined]))
+        XCTAssertTrue(statuses.isSuperset(of: [.draft, .sent, .overdue, .paid, .accepted, .declined]))
     }
 
     func testInputParsing() {

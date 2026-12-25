@@ -4,45 +4,26 @@ import PhotoCore
 /// Das "Rezept" dieser App: alles, was sie vom Kern unterscheidet.
 /// Metriva (intern Handfest): Angebote und Rechnungen für Handwerker, mit E-Rechnung (XRechnung) und Positionen „Aus Foto“.
 enum AppRecipe {
-    /// Projektstandard Design 23:25 („leicht“): Hauptknopf und Text-Akzent Schwarz (hell) bzw. Limette (dunkel);
-    /// Limette #A3E635 nur als Fläche/Markierung, nie als Schrift auf Weiß. Stilregister: „Metriva leicht“.
-    static let ink = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
-        ? UIColor(red: 0.639, green: 0.902, blue: 0.208, alpha: 1) : UIColor(red: 0.067, green: 0.071, blue: 0.078, alpha: 1) })
-    /// Schrift auf der Hauptfarbe: hell = Weiß auf Schwarz, dunkel = Schwarz auf Limette.
-    static let onInk = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
-        ? UIColor(red: 0.067, green: 0.071, blue: 0.078, alpha: 1) : .white })
-    static let lime = Color(hex: 0xA3E635)
-
-    /// Farben der Schlussfassung v2 (entwuerfe/v2/metriva-v2.html), hell/dunkel. Nur hier ändern.
+    /// Farben der Fassung „Tagesskala“ (hell/dunkel). Nur hier ändern. Limette heißt überall dasselbe: von der Skala
+    /// gemessen. Sie steht nie auf Knöpfen, Schaltern, Haken oder als Schrift.
     enum Palette {
-        static let canvas = dyn(0xF4F5F1, 0x0B0C0E)
-        /// Unterlage, auf der ein Blatt liegt (Schreiben, Senden).
-        static let desk = dyn(0xE9EBE4, 0x0B0C0E)
-        static let card = dyn(0xFFFFFF, 0x1A1B1F)
-        static let line = dyn(0xE1E4DB, 0x2B2D32)
+        static let canvas = dyn(0xFFFFFF, 0x0B0B0F)
+        /// Grund der Skizze, hinter dem A4-Blatt, des Briefkopfs und des Umschalters.
+        static let soft = dyn(0xF6F7F9, 0x17181D)
+        static let ink = dyn(0x0B0B0F, 0xF3F4F6)
         static let muted = dyn(0x5F6672, 0x9CA3AF)
         static let faint = dyn(0xA1A7B0, 0x6B7280)
-        static let alert = dyn(0xC9302B, 0xF87171)
-        /// Obere Linie fester Bereiche (Menüleiste, Summenleiste).
-        static let edge = dyn(0xDDE0D6, 0x2B2D32)
-        /// Fläche des Suchfelds.
-        static let field = dyn(0xE6E9E0, 0x1F2125)
-        /// Zollstock-Grün (Strich unter der Summe) und „noch im Zahlungsziel“ auf der Mengenleiste.
-        static let ruler = dyn(0x8FD400, 0x8FD400)
-        /// Maßband: Limette mit schwarzem Druck; überfällig Rot mit weißem, bezahlt Dunkel mit hellem Druck; Haken aus Metall.
-        static let tape = dyn(0xA3E635, 0xA3E635)
-        static let tapeInk = dyn(0x101418, 0x101418)
-        static let tapeOverdue = dyn(0xC9302B, 0xC9302B)
-        static let tapePaid = dyn(0x101418, 0x3A3F37)
-        static let hook = dyn(0x5F6672, 0x9CA3AF)
-        /// Erledigt (Pflichtangaben vollständig, bezahlt).
-        static let ok = dyn(0x376F00, 0xA3E635)
-        static let stamp = dyn(0x4B5563, 0xB4BAC4)
+        static let line = dyn(0xE8EAEE, 0x26282E)
+        /// Teilstriche, Rand kleiner Knöpfe, Linie unter Feldern.
+        static let tick = dyn(0xB9BEC7, 0x4B4F58)
+        static let lime = dyn(0xA3E635, 0xA3E635)
+        static let tickOnLime = dyn(0x5E8A12, 0x5E8A12)
+        static let onLime = dyn(0x0B0B0F, 0x0B0B0F)
+        static let alert = dyn(0xC9302B, 0xFF7A73)
         static let alertSoft = dyn(0xFCEDED, 0x3A1C1D)
-        static let limeSoft = dyn(0xEFF9DD, 0x22301A)
-        static let limeInk = dyn(0x3F6212, 0xBEF264)
-        /// Schwarz der Zahlen und Mengenleiste (dunkel: fast Weiß).
-        static let ink = dyn(0x0B0B0F, 0xF3F4F6)
+        /// Hauptknopf, „Neu“ und „Heute“ mit ihrer Schrift.
+        static let button = dyn(0x0B0B0F, 0xF3F4F6)
+        static let onButton = dyn(0xFFFFFF, 0x0B0B0F)
 
         private static func dyn(_ light: UInt32, _ dark: UInt32) -> Color {
             func ui(_ v: UInt32) -> UIColor {
@@ -63,9 +44,9 @@ enum AppRecipe {
     }()
 
     private static let base = Theme(
-        accent: ink,  // Projektstandard 23:25: weiß/kühles Grau, feine Karten, schwarze Pillenknöpfe, Akzent Limette
-        accentSecondary: ink,  // kein Farbverlauf im Symbol von Bezahlseite und Fragebogen
-        onAccent: onInk,
+        accent: Palette.button,  // weiß, schwarze Kapseln; Limette nur auf der Skala
+        accentSecondary: Palette.button,  // kein Farbverlauf im Symbol von Bezahlseite und Fragebogen
+        onAccent: Palette.onButton,
         fontDesign: .default,
         cornerRadius: 20,
         scanSymbol: "plus",

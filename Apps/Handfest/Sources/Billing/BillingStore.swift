@@ -236,11 +236,12 @@ final class BillingStore {
         data.documents.filter { $0.kind == .offer }.sorted { ($0.issueDate, $0.number) > ($1.issueDate, $1.number) }
     }
 
-    /// Das zuletzt geschriebene Dokument mit Kunde; am selben Tag zählt das später angelegte.
-    var latestDocument: BillingDocument? {
-        data.documents.enumerated()
-            .filter { !$0.element.customer.name.isEmpty }
-            .max { ($0.element.issueDate, $0.offset) < ($1.element.issueDate, $1.offset) }?.element
+    /// Die ersten geschriebenen Dokumente mit Kunde und Positionen (Bezahlseite); Stornorechnungen zählen nicht.
+    func firstDocuments(_ count: Int) -> [BillingDocument] {
+        Array(data.documents
+            .filter { $0.cancelsNumber == nil && !$0.items.isEmpty && !$0.customer.name.isEmpty }
+            .sorted { ($0.issueDate, $0.number) < ($1.issueDate, $1.number) }
+            .prefix(count))
     }
 
     func document(_ id: UUID) -> BillingDocument? { data.documents.first { $0.id == id } }

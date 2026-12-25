@@ -16,11 +16,18 @@ struct RootView: View {
     }
 
     var body: some View {
+        @Bindable var navigator = navigator
         VStack(spacing: 0) {
             StorageNotice()
             shell
         }
         .background(Palette.canvas.ignoresSafeArea())
+        .fullScreenCover(item: $navigator.paid) { moment in
+            PaidView(moment: moment)
+                .environment(navigator)
+                .environment(store)
+                .environment(\.locale, LanguageSettings.shared.locale)
+        }
         // Sind die Daten gerade nicht lesbar, wird nichts eingegeben und nichts überschrieben.
         .overlay { if store.loadProblem == .unavailable { StorageUnavailableView() } }
         .onChange(of: scenePhase) { _, phase in
@@ -54,7 +61,7 @@ struct RootView: View {
             ScreenshotSupport.openIfRequested(store: store, navigator: navigator)
             if ScreenshotSupport.shotOpen == "new" { showNew = true }
         }
-        .task { await ScreenshotSupport.scrollToEndIfRequested() }
+        .task { await ScreenshotSupport.scrollIfRequested() }
         .sheet(isPresented: $showNew) {
             NewDocumentSheet { choice in create(choice == .invoice ? .invoice : .offer, measuring: choice == .measure) }
         }
@@ -84,7 +91,7 @@ struct RootView: View {
                 )
             }
         }
-        .reviewPrompt(core: core, isBusy: showScan || showNew)
+        .reviewPrompt(core: core, isBusy: showScan || showNew || navigator.paid != nil)
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
             // Bei `.planThenMain` setzt der Kern das nur für Bildschirmfotos und Kamera-Tests (`-shotScan YES`):
             // dann „Aus Foto“ öffnen. Sonst sind die Rechnungen der Einstieg.
@@ -121,13 +128,7 @@ enum ScreenshotSupport {
 
     /// `-shotOpen measure`: das Aufmaß mit den Maßen vom Bild; sonst leer.
     static var measurement: SiteMeasurement {
-        guard shotOpen == "measure" else { return SiteMeasurement() }
-        var measurement = SiteMeasurement()
-        measurement.parts = [
-            SiteMeasurement.Part(length: SiteMeasurement.metres(4_800), height: SiteMeasurement.metres(2_500)),
-            SiteMeasurement.Part(length: SiteMeasurement.metres(900), height: SiteMeasurement.metres(2_100), isDeduction: true)
-        ]
-        return measurement
+        shotOpen == "measure" ? .example : SiteMeasurement()
     }
 
     /// Freies Beispielfoto des tropfenden Hahns (Resources/Samples/LIZENZEN.md).
@@ -140,9 +141,10 @@ enum ScreenshotSupport {
         UserDefaults.standard.bool(forKey: "shotScan") ? sampleTap : nil
     }
 
-    /// `-shotScrollTo end`: rollt die sichtbare Seite für das Foto ganz nach unten (Mehr, langes Blatt, Bezahlseite).
-    static func scrollToEndIfRequested() async {
-        guard UserDefaults.standard.string(forKey: "shotScrollTo") == "end" else { return }
+    /// `-shotScrollTo end` rollt die sichtbare Seite für das Foto ganz nach unten, `middle` eine halbe Seite weit.
+    static func scrollIfRequested() async {
+        let target = UserDefaults.standard.string(forKey: "shotScrollTo")
+        guard target == "end" || target == "middle" else { return }
         func scrollViews(in view: UIView) -> [UIScrollView] {
             let own = (view as? UIScrollView).map { [$0] } ?? []
             return own + view.subviews.flatMap { scrollViews(in: $0) }
@@ -155,7 +157,8 @@ enum ScreenshotSupport {
                 $0.window != nil && !$0.isHidden && $0.bounds.height > 300 && $0.contentSize.height > $0.bounds.height
             }
             guard let view = long.last else { continue }
-            let bottom = view.contentSize.height - view.bounds.height + view.adjustedContentInset.bottom
+            let end = view.contentSize.height - view.bounds.height + view.adjustedContentInset.bottom
+            let bottom = target == "middle" ? end / 2 : end
             view.setContentOffset(CGPoint(x: view.contentOffset.x, y: max(-view.adjustedContentInset.top, bottom)), animated: false)
         }
     }
@@ -170,21 +173,35 @@ enum ScreenshotSupport {
         // Bei jedem Bildschirmfoto neu anlegen, damit die Beispiel-Positionen in der Sprache des Fotos erscheinen
         // (sonst bleiben die Daten aus dem ersten Foto, z. B. englisch, für alle Sprachen gespeichert).
         guard UserDefaults.standard.bool(forKey: "seedDemo") else { return }
-        store.replaceAll(with: SampleData.make())
+        // `-seedSet empty`: Betrieb ohne Dokumente (Leer-Zustände), `paywall`: der Betrieb mit seinen ersten drei Dokumenten.
+        switch UserDefaults.standard.string(forKey: "seedSet") {
+        case "empty":
+            var data = BillingData()
+            data.company = SampleData.company
+            store.replaceAll(with: data)
+        case "paywall": store.replaceAll(with: SampleData.starter())
+        default: store.replaceAll(with: SampleData.make())
+        }
     }
 
-    /// `-shotOpen`: editor (Entwurf), measure (Aufmaß über dem Entwurf), paid (gerade bezahlt), send (E-Rechnung vollständig), sendMissing (E-Mail des Kunden fehlt), locked (gesendet),
-    /// final (Schlussrechnung mit Abschlag), storno, offer (gesendet), offerAccepted, converted (Stempel umgeklappt),
-    /// customer, job (Auftrag im Verlauf), pdf, pdfFinal, pdfStorno, damaged (gespeicherte Datei unlesbar).
+    /// `-shotOpen`: editor (Entwurf), measure (Aufmaß über dem Entwurf), paid („… hat bezahlt.“), send (E-Rechnung vollständig),
+    /// sendMissing (E-Mail des Kunden fehlt), locked (gesendet), final (Schlussrechnung mit Abschlag), storno, offer (gesendet),
+    /// offerAccepted, converted (Rechnung aus dem Angebot), customer, job (Auftrag im Verlauf), pdf, pdfFinal, pdfStorno,
+    /// damaged (gespeicherte Datei unlesbar).
     static func openIfRequested(store: BillingStore, navigator: Navigator) {
         func invoice(_ match: (BillingDocument) -> Bool) { if let doc = store.invoices.first(where: match) { navigator.open(doc) } }
         switch shotOpen {
         case "editor", "send", "pdf", "measure": invoice { $0.customer.name == SampleData.draftCustomer && $0.sentAt == nil }
-        case "sendMissing": invoice { !$0.buyerReference.isEmpty && $0.customer.email.isEmpty }
+        case "sendMissing":
+            if var doc = store.invoices.first(where: { $0.customer.name == SampleData.draftCustomer && $0.sentAt == nil }) {
+                doc.customer.email = ""
+                store.save(doc)
+                navigator.open(doc)
+            }
         case "paid":
             if let doc = store.invoices.first(where: { DocumentStatus.of($0) == .overdue }) {
                 store.markPaid(doc.id)
-                navigator.open(doc)
+                navigator.celebrate(doc.id, in: store)
             }
         case "locked": invoice { DocumentStatus.of($0) == .overdue }
         case "final", "pdfFinal": invoice { $0.kind == .finalInvoice }
@@ -198,14 +215,13 @@ enum ScreenshotSupport {
         case "customer":
             if let customer = store.customers.first(where: { $0.party.name == SampleData.finalCustomer }) {
                 navigator.tab = "customers"
-                navigator.customerPath = [customer.id]
+                navigator.customerPath = [.customer(customer.id)]
             }
         case "job":
             if let customer = store.customers.first(where: { $0.party.name == SampleData.finalCustomer }),
                let offer = store.documents(for: customer).first(where: { $0.kind == .offer }) {
                 navigator.tab = "customers"
-                navigator.shotJob = offer.id
-                navigator.customerPath = [customer.id]
+                navigator.customerPath = [.customer(customer.id), .job(offer.id)]
             }
         case "damaged":
             if let url = BillingStore.defaultURL { try? Data("{".utf8).write(to: url) }
@@ -215,24 +231,12 @@ enum ScreenshotSupport {
     }
 }
 
-/// Beispieldaten für Bildschirmfotos (alle Namen erfunden).
+/// Beispieldaten für Bildschirmfotos und die Beispiele der Bezahlseite (alle Namen erfunden). Alle Tage zählen ab heute.
 enum SampleData {
-    static let draftCustomer = "Malerei Brandt"
+    static let draftCustomer = "Bäckerei Krüger GmbH"
     static let finalCustomer = "Familie Öztürk"
 
-    /// Dieselbe Wand wie auf der ersten Seite: 4,80 × 2,50 m, 12 m².
-    static var wall: SiteMeasurement {
-        var wall = SiteMeasurement()
-        wall.parts = [SiteMeasurement.Part(length: SiteMeasurement.metres(4_800), height: SiteMeasurement.metres(2_500))]
-        return wall
-    }
-
-    static func make(today: Date = .now) -> BillingData {
-        let cal = Calendar.current
-        func day(_ offset: Int) -> Date { cal.date(byAdding: .day, value: offset, to: today) ?? today }
-        func party(_ name: String, _ street: String, _ postcode: String, _ city: String, email: String = "") -> Party {
-            Party(name: name, street: street, postcode: postcode, city: city, email: email)
-        }
+    static var company: Company {
         var company = Company()
         company.party = Party(name: "Sanitär Becker", contactPerson: "Jonas Becker", street: "Werkstraße 12", postcode: "34117",
                               city: "Kassel", email: "info@sanitaer-becker.example", phone: "0561 123456", vatID: "DE123456789",
@@ -240,85 +244,157 @@ enum SampleData {
         company.iban = "DE02120300000000202051"
         company.bic = "BYLADEM1001"
         company.bankName = "Beispielbank"
+        return company
+    }
 
-        let hour = LineItem(title: T("sample.labour"), quantityMilli: 2500, unit: .hour, unitPriceCents: 6_500)
-        let travel = LineItem(title: T("sample.travel"), quantityMilli: 1000, unit: .lumpSum, unitPriceCents: 3_500, isLabour: true)
-        let tap = LineItem(title: T("sample.tap"), quantityMilli: 1000, unit: .piece, unitPriceCents: 18_900)
-        let tiles = LineItem(title: T("sample.tiles"), detail: T("measure.detail", SampleData.wall.text), quantityMilli: 12_000, unit: .squareMetre, unitPriceCents: 7_800, isLabour: true)
+    // MARK: Positionen
 
-        func doc(_ kind: DocumentKind, _ number: String, _ customer: Party, _ items: [LineItem], issued: Int,
-                 sent: Bool = true, paid: Bool = false, partly: Int = 0) -> BillingDocument {
-            var d = BillingDocument(kind: kind, number: number, issueDate: day(issued))
-            d.customer = customer
-            d.items = items
-            d.serviceDate = kind.isInvoice ? day(issued - 1) : nil
-            d.dueDate = day(issued + (kind.isInvoice ? 14 : 30))
-            d.sentAt = sent ? day(issued) : nil
-            if paid { d.payments = [Payment(date: day(issued + 6), amountCents: d.totals.grossCents)] }
-            if partly > 0 { d.payments = [Payment(date: day(issued + 3), amountCents: partly)] }
-            return d
+    private static func labour(_ milli: Int) -> LineItem {
+        LineItem(title: T("sample.labour"), quantityMilli: milli, unit: .hour, unitPriceCents: 6_500)
+    }
+
+    private static var travel: LineItem {
+        LineItem(title: T("sample.travel"), quantityMilli: 1000, unit: .lumpSum, unitPriceCents: 3_500, isLabour: true)
+    }
+
+    private static func tap(_ count: Int = 1) -> LineItem {
+        LineItem(title: T("sample.tap"), quantityMilli: count * 1000, unit: .piece, unitPriceCents: 18_900)
+    }
+
+    /// Fliesen mit ihrem Aufmaß: Menge, Rechenweg und Skizze stammen aus denselben Maßen.
+    private static func tiles(_ measurement: SiteMeasurement) -> LineItem {
+        LineItem(title: T("sample.tiles"), detail: T("measure.detail", measurement.text), quantityMilli: measurement.quantityMilli ?? 0,
+                 unit: .squareMetre, unitPriceCents: 7_800, isLabour: true, measurement: measurement)
+    }
+
+    /// Eine Wand in Millimetern.
+    private static func wall(_ length: Int, _ height: Int) -> SiteMeasurement {
+        SiteMeasurement(parts: [SiteMeasurement.Part(length: SiteMeasurement.metres(length), height: SiteMeasurement.metres(height))])
+    }
+
+    // MARK: Dokumente
+
+    /// Baut Dokumente um einen Tag herum.
+    private struct Maker {
+        let today: Date
+
+        func day(_ offset: Int) -> Date { Calendar.current.date(byAdding: .day, value: offset, to: today) ?? today }
+
+        func number(_ prefix: String, _ value: Int) -> String {
+            prefix + "-\(Calendar.current.component(.year, from: today))-" + String(format: "%03d", value)
         }
-        let kruger = party("Bäckerei Krüger GmbH", "Marktplatz 3", "34117", "Kassel", email: "buchhaltung@krueger.example")
-        let lenz = party("Hausverwaltung Lenz", "Lindenallee 40", "34119", "Kassel")
-        let ozturk = party(finalCustomer, "Gartenweg 7", "34131", "Kassel")
-        let stadt = party("Stadtwerke Beispielstadt", "Am Rathaus 1", "34121", "Kassel", email: "rechnung@stadtwerke.example")
-        let wagner = party("Petra Wagner", "Bergstraße 22", "34128", "Kassel")
-        let brandt = party(draftCustomer, "Hafenstraße 5", "34125", "Kassel", email: "buero@malerei-brandt.example")
 
-        let year = cal.component(.year, from: today)
-        func number(_ prefix: String, _ value: Int) -> String { prefix + "-\(year)-" + String(format: "%03d", value) }
+        func offer(_ number: Int, _ customer: Party, _ items: [LineItem], issued: Int, note: String = "", decision: OfferDecision? = nil) -> BillingDocument {
+            var doc = BillingDocument(kind: .offer, number: self.number("AN", number), issueDate: day(issued))
+            doc.customer = customer
+            doc.items = items
+            doc.note = note
+            doc.dueDate = day(issued + 30)
+            doc.sentAt = day(issued)
+            doc.decision = decision
+            return doc
+        }
 
-        // Angebote; Lenz ist angenommen und noch nicht abgerechnet, Öztürk hat Abschlag und Schlussrechnung.
-        var offerLenz = doc(.offer, number("AN", 3), lenz, [hour, tap, travel], issued: -9)
-        offerLenz.decision = .accepted
-        var offerOzturk = doc(.offer, number("AN", 2), ozturk, [hour, tap, tiles], issued: -22)
-        offerOzturk.decision = .accepted
-        var offerBrandt = doc(.offer, number("AN", 1), brandt, [hour, travel], issued: -30)
-        offerBrandt.decision = .declined
-        let offerKruger = doc(.offer, number("AN", 4), kruger, [hour, tiles, travel], issued: -2)
+        func invoice(_ number: Int, _ customer: Party, _ items: [LineItem], issued: Int, sent: Bool = true, paid: Int? = nil) -> BillingDocument {
+            var doc = BillingDocument(kind: .invoice, number: self.number("RE", number), issueDate: day(issued))
+            doc.customer = customer
+            doc.items = items
+            doc.serviceDate = day(issued - 1)
+            doc.dueDate = day(issued + 14)
+            doc.sentAt = sent ? day(issued) : nil
+            if let paid { doc.payments = [Payment(date: day(paid), amountCents: doc.totals.grossCents)] }
+            return doc
+        }
 
+        func partial(_ number: Int, of offer: BillingDocument, issued: Int, paid: Int) -> BillingDocument {
+            var doc = Conversion.partial(from: offer, basisPoints: 3_000, number: self.number("RE", number), date: day(issued), paymentDays: 14)
+            doc.sentAt = day(issued)
+            doc.payments = [Payment(date: day(paid), amountCents: doc.totals.grossCents)]
+            return doc
+        }
+    }
+
+    private static func party(_ name: String, _ street: String, _ postcode: String, email: String = "") -> Party {
+        Party(name: name, street: street, postcode: postcode, city: "Kassel", email: email)
+    }
+
+    /// Offen sind 2.823,52 € (überfällig 1.348,87 €), auf Antwort warten 5.074,16 €.
+    static func make(today: Date = .now) -> BillingData {
+        let make = Maker(today: today)
+        let lenz = party("Lenz Immobilien", "Lindenallee 40", "34119", email: "post@lenz-immobilien.example")
+        let kita = party("Kita Sonnenhang", "Am Hang 8", "34121", email: "leitung@kita-sonnenhang.example")
+        let wagner = party("Petra Wagner", "Bergstraße 22", "34128")
+        let kruger = party(draftCustomer, "Marktplatz 3", "34117", email: "info@baeckerei-krueger.example")
+        let ozturk = party(finalCustomer, "Gartenweg 7", "34131")
+        let drusel = party("Hotel Drusel", "Druseltalstraße 90", "34131", email: "technik@hotel-drusel.example")
+        let seidel = party("Zahnarztpraxis Seidel", "Königstor 15", "34117", email: "praxis@seidel.example")
+        let brenner = party("Autohaus Brenner", "Leipziger Straße 210", "34123", email: "buero@autohaus-brenner.example")
+        // Einzeln benannt, damit die lange Liste unten schnell übersetzt.
+        let visit: [LineItem] = [labour(2500), travel]
+        let withTap: [LineItem] = visit + [tap()]
+        let largeWall: [LineItem] = visit + [tiles(wall(4_800, 2_500))]
+        let smallWall: [LineItem] = visit + [tiles(wall(4_200, 2_000))]
+
+        // Auftrag Öztürk: Abschlag bezahlt, die Schlussrechnung fehlt noch.
+        let kitchen = make.offer(17, ozturk, [tiles(wall(4_200, 2_750)), labour(2500), tap(), travel], issued: -28,
+                                 note: T("sample.work.backsplash"), decision: .accepted)
+        // Auftrag Brenner: ganz abgerechnet und bezahlt.
+        let washroom = make.offer(9, brenner, [labour(8000), tap(2), travel], issued: -70, note: T("sample.work.tap"), decision: .accepted)
+        let washroomPartial = make.partial(31, of: washroom, issued: -64, paid: -57)
+        var washroomFinal = Conversion.invoice(from: washroom, number: make.number("RE", 34), date: make.day(-50), paymentDays: 14)
+        washroomFinal.serviceDate = make.day(-51)
+        washroomFinal.deduct([washroomPartial])
+        washroomFinal.sentAt = make.day(-50)
+        washroomFinal.payments = [Payment(date: make.day(-44), amountCents: washroomFinal.totals.dueCents)]
         // Storniert: falscher Empfänger, danach neu geschrieben.
-        var cancelled = doc(.invoice, number("RE", 1), wagner, [hour, travel], issued: -28)
-        var storno = doc(.invoice, number("RE", 3), wagner, [hour, travel], issued: -20)
+        var cancelled = make.invoice(32, wagner, visit, issued: -60)
+        var storno = make.invoice(33, wagner, visit, issued: -58)
         cancelled.cancelledByNumber = storno.number
         storno.cancelsNumber = cancelled.number
         storno.dueDate = storno.issueDate
-
-        var partial = Conversion.partial(from: offerOzturk, basisPoints: 3_000, number: number("RE", 4), date: day(-16), paymentDays: 14)
-        partial.sentAt = day(-16)
-        partial.payments = [Payment(date: day(-9), amountCents: partial.totals.grossCents)]
-        var final = Conversion.invoice(from: offerOzturk, number: number("RE", 9), date: today, paymentDays: 14)
-        final.serviceDate = day(-1)
-        final.deduct([partial])
-
-        // Stadtwerke: E-Rechnung mit Leitweg-ID vollständig; Krüger: E-Mail fehlt noch.
-        var eInvoice = doc(.invoice, number("RE", 5), stadt, [hour, travel, tap], issued: -8)
-        eInvoice.buyerReference = "04011000-12345-67"
-        var gap = doc(.invoice, number("RE", 7), kruger, [hour, travel, tap], issued: 0, sent: false)
-        gap.buyerReference = "Best. 4711"
-        gap.customer.email = ""
-
         // Entwurf für eine Firma, alles vollständig: gleich mit XRechnung sendebereit.
-        var draft = doc(.invoice, number("RE", 8), brandt, [hour, travel, tap], issued: 0, sent: false)
+        var draft = make.invoice(47, kruger, [tiles(.example), tap(), travel], issued: 0, sent: false)
         draft.buyerReference = T("sample.reference")
-        draft.note = T("sample.note")
-
-        let docs: [BillingDocument] = [
-            offerBrandt, offerOzturk, offerLenz, offerKruger,
-            cancelled, storno, partial, final, eInvoice, gap,
-            doc(.invoice, number("RE", 2), lenz, [hour, travel, tiles], issued: -23),
-            doc(.invoice, number("RE", 6), wagner, [hour, travel, tiles], issued: -6, partly: 30_000),
-            draft
-        ]
 
         var data = BillingData()
         data.company = company
-        data.documents = docs
-        data.customers = [kruger, lenz, ozturk, stadt, wagner, brandt].map { Customer(party: $0) }
-        var tileArticle = tiles
+        let finished: [BillingDocument] = [washroom, washroomPartial, cancelled, storno, washroomFinal]
+        data.documents = finished
+        data.documents += [
+            make.offer(12, kita, visit, issued: -45, decision: .declined),
+            kitchen, make.partial(42, of: kitchen, issued: -22, paid: -15),
+            make.offer(18, drusel, [labour(18_000), tap(3), travel], issued: -25, note: T("sample.work.showers")),
+            make.offer(19, lenz, [labour(4000), travel, tap()], issued: -9, note: T("sample.work.tap"), decision: .accepted),
+            make.offer(20, seidel, [tiles(wall(12_600, 2_500)), travel], issued: -7, note: T("sample.work.waitingRoom")),
+            make.invoice(41, lenz, largeWall, issued: -23),
+            make.invoice(43, kita, withTap, issued: -10),
+            make.invoice(44, wagner, smallWall, issued: -6),
+            make.invoice(45, brenner, [labour(4000), travel], issued: -5, paid: -2),
+            draft
+        ]
+        data.customers = [lenz, kita, wagner, kruger, ozturk, drusel, seidel, brenner].map { Customer(party: $0) }
+        var tileArticle = tiles(.example)
         tileArticle.detail = ""
+        tileArticle.measurement = nil
         tileArticle.quantityMilli = 1000
-        data.articles = [hour, travel, tap, tileArticle].map { Article(item: $0) }
+        data.articles = [tileArticle, labour(1000), travel, tap()].map { Article(item: $0) }
+        return data
+    }
+
+    /// Die ersten drei Dokumente eines Betriebs (Bezahlseite).
+    static func starter(today: Date = .now) -> BillingData {
+        let make = Maker(today: today)
+        let lenz = party("Lenz Immobilien", "Lindenallee 40", "34119", email: "post@lenz-immobilien.example")
+        let wagner = party("Petra Wagner", "Bergstraße 22", "34128")
+        let job = [labour(4000), travel, tap()]
+        var data = BillingData()
+        data.company = company
+        data.documents = [
+            make.offer(1, lenz, job, issued: -5, note: T("sample.work.tap"), decision: .accepted),
+            make.invoice(1, lenz, job, issued: -3),
+            make.invoice(2, wagner, [labour(2500), travel], issued: 0)
+        ]
+        data.customers = [lenz, wagner].map { Customer(party: $0) }
         return data
     }
 }

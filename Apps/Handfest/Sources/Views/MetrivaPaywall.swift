@@ -2,13 +2,15 @@ import SwiftUI
 import StoreKit
 import PhotoCore
 
-/// Bezahlseite: das zuletzt geschriebene Blatt, darauf das Maßband, das die Dokumente zählt (1, 2, 3 ohne Abo, dann ohne
-/// Ende). Darunter ein Satz, zwei Preiszeilen, ein Knopf. Preise kommen immer von Apple; ohne Antwort steht keiner da.
+/// Bezahlseite: die eigenen Dokumente auf der Skala (1, 2, 3 ohne Abo, dann ohne Ende). Darunter ein Satz, zwei
+/// Preiszeilen, ein Knopf. Preise und Testzeit kommen immer von Apple; ohne Antwort steht keiner da.
+/// Bei sehr großer Schrift stehen die Preise zuerst, und über dem festen Knopf steht, was er kostet.
 struct MetrivaPaywall: View {
     @Environment(CoreServices.self) private var core
     @Environment(BillingStore.self) private var store
     @Environment(\.openURL) private var openURL
     @Environment(\.dynamicTypeSize) private var typeSize
+    @ScaledMetric(relativeTo: .body) private var bodySize: CGFloat = 17
     let onClose: () -> Void
 
     struct Offer: Identifiable, Equatable {
@@ -71,36 +73,22 @@ struct MetrivaPaywall: View {
 
     private var selected: Offer? { offers.first { $0.id == selectedID } ?? offers.first }
 
+    private var isLarge: Bool { typeSize.isAccessibilitySize }
+    /// Sehr große Schrift: groß, aber so, dass beide Preise ohne Rollen zu sehen sind.
+    private var planFont: CGFloat { min(bodySize, 40) }
+
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                hero
+        VStack(spacing: 0) {
+            titleBar
+            ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(T("paywall.title"))
-                        .font(.app(.largeTitle, .bold))
-                        .foregroundStyle(Palette.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityAddTraits(.isHeader)
-                    Text(T("paywall.line"))
-                        .font(.app(.body))
-                        .foregroundStyle(Palette.muted)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, 8)
-                    plans.padding(.top, 16)
+                    if isLarge { largeContent } else { content }
                 }
-                .padding(.horizontal, 20)
-                .padding(.top, 20)
-                if typeSize >= .xxLarge {
-                    smallPrint.padding(.horizontal, 20).padding(.top, 16)
-                }
+                .padding(.bottom, 20)
             }
-            .padding(.top, 52)
-            .padding(.bottom, 20)
+            .scrollBounceBehavior(.basedOnSize)
         }
-        .scrollBounceBehavior(.basedOnSize)
-        .coversStatusBar()
         .background(Palette.canvas.ignoresSafeArea())
-        .overlay(alignment: .topTrailing) { closeButton }
         .safeAreaInset(edge: .bottom, spacing: 0) { footer }
         .task {
             await core.purchases.loadProducts()
@@ -114,66 +102,101 @@ struct MetrivaPaywall: View {
         } message: { Text($0.message) }
     }
 
-    private var closeButton: some View {
-        Button {
-            Haptics.tap()
-            onClose()
-        } label: {
-            Image(systemName: "xmark")
-                .font(.system(size: 18, weight: .semibold))
-                .foregroundStyle(Palette.ink)
-                .frame(width: 44, height: 44)
-                .background(Palette.canvas.opacity(0.9), in: Circle())
-        }
-        .buttonStyle(.plain)
-        .padding(.trailing, 10)
-        .padding(.top, 4)
-        .accessibilityLabel(T("common.close"))
-    }
-
-    // MARK: Bild
-
-    /// Das eigene letzte Blatt; wer noch keins hat, sieht ein Beispiel (so benannt).
-    private var paper: (doc: BillingDocument, company: Company, isExample: Bool)? {
-        if let own = store.latestDocument, !own.items.isEmpty, !own.customer.name.isEmpty { return (own, store.issuer(for: own), false) }
-        let sample = SampleData.make()
-        guard let offer = sample.documents.first(where: { $0.kind == .offer && $0.decision == nil }) else { return nil }
-        return (offer, sample.company, true)
-    }
-
-    private var hero: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            ZStack(alignment: .bottom) {
-                if let paper {
-                    PaywallPaper(doc: paper.doc, company: paper.company, isExample: paper.isExample)
-                        .rotationEffect(.degrees(-1.6))
-                        .padding(.horizontal, 44)
-                        .padding(.bottom, 14)
+    private var titleBar: some View {
+        ZStack {
+            if !isLarge { Text(T("more.plus")).font(.app(.headline)).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader) }
+            HStack {
+                Spacer()
+                Button {
+                    Haptics.tap()
+                    onClose()
+                } label: {
+                    Image(systemName: "xmark")
+                        .font(.system(size: isLarge ? 24 : 18, weight: .medium))
+                        .foregroundStyle(Palette.ink)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
                 }
-                CountTape(free: NewDocument.freeDocuments)
+                .buttonStyle(.plain)
+                .accessibilityLabel(T("common.close"))
             }
-            .accessibilityHidden(true)
-            if typeSize >= .xxLarge {
-                VStack(alignment: .leading, spacing: 2) { captions }.padding(.horizontal, 20)
-            } else {
-                HStack(spacing: 0) {
-                    captions
-                }
-                .padding(.leading, 20)
-            }
+            .padding(.trailing, 10)
         }
-        .font(.app(.subheadline))
+        .frame(height: 48)
     }
 
     @ViewBuilder
-    private var captions: some View {
-        let width = CountTape.boundary(free: NewDocument.freeDocuments) - 20
-        Text(T("paywall.without"))
-            .foregroundStyle(Palette.muted)
-            .frame(width: typeSize >= .xxLarge ? nil : width, alignment: .leading)
-        Text(T("paywall.with"))
-            .font(.app(.subheadline, .semibold))
+    private var content: some View {
+        DocumentCount(papers: papers).padding(.top, 8)
+        VStack(alignment: .leading, spacing: 0) {
+            headline(.app(.largeTitle, .semibold))
+            sentence.padding(.top, 8)
+            plans.padding(.top, 14)
+            if typeSize >= .xxLarge { smallPrint.padding(.top, 16) }
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 26)
+    }
+
+    /// Zuerst Titel und beide Preise, dann die Skala, der Satz, die Bedingungen und die Verweise als Zeilen.
+    @ViewBuilder
+    private var largeContent: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            headline(.appFixed(max(34, planFont + 2), .semibold))
+            plans.padding(.top, 14)
+        }
+        .padding(.horizontal, 20)
+        DocumentCount(papers: papers).padding(.top, 28)
+        VStack(alignment: .leading, spacing: 20) {
+            sentence
+            if let offer = selected {
+                Text(terms(offer)).font(.app(.body)).foregroundStyle(Palette.muted)
+            }
+            if isSample { Text(coreText("paywall.fine.sample")).font(.app(.footnote)).foregroundStyle(Palette.muted) }
+            VStack(alignment: .leading, spacing: 0) {
+                largeLink(T("paywall.link.restore")) { restore() }.disabled(isRestoring)
+                largeLink(T("paywall.link.terms")) { openURL(core.config.legal.terms) }
+                largeLink(coreText("paywall.privacy")) { openURL(core.config.legal.privacy) }
+            }
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 24)
+    }
+
+    private func headline(_ font: Font) -> some View {
+        Text(T("paywall.title"))
+            .font(font)
             .foregroundStyle(Palette.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    private var sentence: some View {
+        Text(T("paywall.line"))
+            .font(.app(isLarge ? .body : .subheadline))
+            .foregroundStyle(Palette.muted)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func largeLink(_ title: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(title).font(.app(.body)).foregroundStyle(Palette.ink).padding(.vertical, 12).frame(minHeight: 44)
+                Hairline()
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    /// Die ersten drei eigenen Dokumente; wer weniger hat, sieht Beispiele (so benannt).
+    private var papers: [DocumentCount.Paper] {
+        let own = store.firstDocuments(NewDocument.freeDocuments)
+        if own.count == NewDocument.freeDocuments {
+            return own.map { DocumentCount.Paper(doc: $0, company: store.issuer(for: $0), isExample: false) }
+        }
+        let sample = SampleData.starter()
+        return sample.documents.map { DocumentCount.Paper(doc: $0, company: sample.company, isExample: true) }
     }
 
     // MARK: Preise
@@ -198,7 +221,7 @@ struct MetrivaPaywall: View {
             }
         } else {
             VStack(spacing: 0) {
-                Rectangle().fill(Palette.line).frame(height: 1)
+                Hairline()
                 ForEach(offers) { planRow($0) }
             }
         }
@@ -211,31 +234,18 @@ struct MetrivaPaywall: View {
             selectedID = offer.id
         } label: {
             VStack(spacing: 0) {
-                HStack(alignment: typeSize.isAccessibilitySize ? .top : .center, spacing: 14) {
+                HStack(alignment: isLarge ? .top : .center, spacing: 14) {
                     Circle()
-                        .strokeBorder(isOn ? AppRecipe.ink : Palette.faint, lineWidth: isOn ? 7 : 1.5)
+                        .strokeBorder(isOn ? Palette.button : Palette.faint, lineWidth: isOn ? 7 : 1.5)
                         .frame(width: 22, height: 22)
-                        .padding(.top, typeSize.isAccessibilitySize ? 8 : 0)
+                        .padding(.top, isLarge ? planFont * 0.4 : 0)
                         .accessibilityHidden(true)
-                    SideBySide {
-                        VStack(alignment: .leading, spacing: 1) {
-                            Text(coreText(offer.isYearly ? "plan.yearly" : "plan.monthly"))
-                                .font(.app(.body, isOn ? .semibold : .medium))
-                            if let perMonth = offer.perMonth {
-                                Text(T("paywall.perMonth", perMonth.unbroken)).font(.app(.subheadline)).foregroundStyle(Palette.muted)
-                            }
-                        }
-                    } trailing: {
-                        Text(offer.price)
-                            .font(.app(.title3, isOn ? .semibold : .regular))
-                            .monospacedDigit()
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.6)
-                    }
+                    if isLarge { largePlan(offer) } else { plan(offer, isOn: isOn) }
                 }
                 .foregroundStyle(Palette.ink)
-                .padding(.vertical, 12)
-                Rectangle().fill(Palette.line).frame(height: 1)
+                .padding(.vertical, 11)
+                .frame(minHeight: 67)
+                Hairline()
             }
             .contentShape(Rectangle())
         }
@@ -244,18 +254,53 @@ struct MetrivaPaywall: View {
         .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
     }
 
+    private func plan(_ offer: Offer, isOn: Bool) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            VStack(alignment: .leading, spacing: 1) {
+                Text(coreText(offer.isYearly ? "plan.yearly" : "plan.monthly")).font(.app(.body, .medium))
+                if let perMonth = offer.perMonth {
+                    Text(T("paywall.perMonth", perMonth.unbroken)).font(.app(.subheadline)).foregroundStyle(Palette.muted)
+                }
+            }
+            Spacer(minLength: 0)
+            VStack(alignment: .trailing, spacing: 1) {
+                Text(offer.price).font(.app(.body, isOn ? .semibold : .regular)).monospacedDigit().lineLimit(1)
+                Text(T("paywall.per", offer.period)).font(.app(.subheadline)).foregroundStyle(Palette.muted)
+            }
+        }
+    }
+
+    private func largePlan(_ offer: Offer) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(coreText(offer.isYearly ? "plan.yearly" : "plan.monthly")).font(.appFixed(planFont, .semibold))
+            Text(offer.price).font(.appFixed(planFont)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
+            Text(T("paywall.per", offer.period)).font(.appFixed(max(17, planFont * 0.7))).foregroundStyle(Palette.muted)
+            if let perMonth = offer.perMonth {
+                Text(T("paywall.perMonth", perMonth.unbroken)).font(.appFixed(max(17, planFont * 0.7))).foregroundStyle(Palette.muted)
+            }
+        }
+        .multilineTextAlignment(.leading)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
     // MARK: Kauf
 
     /// Fest unten: der Knopf und, solange die Schrift es zulässt, das Kleingedruckte. Sonst rollt es mit.
     private var footer: some View {
         VStack(spacing: 10) {
             if let offer = selected {
+                if isLarge {
+                    Text(offer.trialDays > 0
+                         ? T("paywall.short.trial", offer.trialDays, offer.price.unbroken, offer.period)
+                         : T("paywall.short.plain", offer.price.unbroken, offer.period))
+                        .font(.appFixed(min(bodySize, 24)))
+                        .foregroundStyle(Palette.ink)
+                        .multilineTextAlignment(.center)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.75)
+                }
                 Button { buy(offer) } label: {
-                    if isBuying {
-                        ProgressView().tint(AppRecipe.onInk)
-                    } else {
-                        Text(offer.trialDays > 0 ? coreText("paywall.cta.trial", offer.trialDays) : coreText("paywall.cta.start"))
-                    }
+                    if isBuying { ProgressView().tint(Palette.onButton) } else { Text(buttonTitle(offer)) }
                 }
                 .buttonStyle(InkPillStyle())
                 .disabled(isBuying)
@@ -268,6 +313,13 @@ struct MetrivaPaywall: View {
         .padding(.bottom, 4)
         .frame(maxWidth: .infinity)
         .background(Palette.canvas.ignoresSafeArea(edges: .bottom))
+        .overlay(alignment: .top) { if isLarge { Hairline() } }
+    }
+
+    /// „Kostenlos testen“ steht nur da, wenn Apple für dieses Abo die Testzeit meldet.
+    private func buttonTitle(_ offer: Offer) -> String {
+        guard offer.trialDays > 0 else { return T("paywall.buy") }
+        return isLarge ? T("paywall.cta.short") : coreText("paywall.cta.trial", offer.trialDays)
     }
 
     private var smallPrint: some View {
@@ -362,44 +414,110 @@ struct MetrivaPaywall: View {
     }
 }
 
-/// Oberer Teil eines Blatts, das unter dem Maßband liegt.
-private struct PaywallPaper: View {
-    let doc: BillingDocument
-    let company: Company
-    let isExample: Bool
+/// Die Dokumente auf der Skala: acht Teilstriche je Dokument, Limette ab dem vierten (mit Plus). Blatt 4 und 5 zeigen,
+/// was noch dazugehört: Aufmaß und E-Rechnung.
+private struct DocumentCount: View {
+    struct Paper: Identifiable {
+        let doc: BillingDocument
+        let company: Company
+        let isExample: Bool
+        var id: UUID { doc.id }
+    }
+
+    let papers: [Paper]
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private static let step: CGFloat = 81
+    private static let sheet = CGSize(width: 68, height: 96)
+    private var free: Int { NewDocument.freeDocuments }
 
     var body: some View {
-        let items = doc.items.filter { !$0.isSuggestion }.prefix(2)
         VStack(alignment: .leading, spacing: 0) {
-            HStack {
-                Text(company.party.name.isEmpty ? doc.customer.name : company.party.name).font(.appFixed(16, .bold)).lineLimit(1)
-                Spacer(minLength: 8)
-                if isExample { Text(T("paper.example")).font(.appFixed(12)).foregroundStyle(Palette.muted) }
-            }
-            Text(doc.customer.name).font(.appFixed(12, .medium)).lineLimit(1).padding(.top, 14)
-            HStack(alignment: .firstTextBaseline) {
-                Text(DocumentPDF.title(doc)).font(.appFixed(20, .semibold)).lineLimit(1).minimumScaleFactor(0.7)
-                Spacer(minLength: 8)
-                Text(doc.number).font(.appFixed(13)).foregroundStyle(Palette.muted).lineLimit(1)
-            }
-            .padding(.top, 10)
-            Rectangle().fill(Palette.ink).frame(height: 1.2).padding(.top, 8)
-            ForEach(Array(items)) { item in
-                HStack(alignment: .firstTextBaseline) {
-                    Text(item.title).lineLimit(1)
-                    Spacer(minLength: 8)
-                    Text(Money.germanText(item.netCents)).monospacedDigit()
+            Color.clear
+                .frame(height: Self.sheet.height)
+                .overlay(alignment: .topLeading) {
+                    HStack(spacing: Self.step - Self.sheet.width) {
+                        ForEach(papers) { paper($0) }
+                        measured
+                        electronic
+                        ForEach(0..<3, id: \.self) { _ in blank { EmptyView() } }
+                    }
+                    .padding(.leading, 20)
+                    .fixedSize()
                 }
-                .font(.appFixed(12))
-                .padding(.top, 7)
-            }
-            Spacer(minLength: 0)
+                .clipped()
+            scale.frame(height: 48).padding(.top, 10)
+            captions.padding(.horizontal, 20)
         }
-        .foregroundStyle(Palette.ink)
-        .padding(.horizontal, 20)
-        .padding(.top, 18)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .frame(height: 226)
-        .paperSurface(marks: false)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(free) " + T("paywall.without") + ", " + T("paywall.with"))
+    }
+
+    private func paper(_ paper: Paper) -> some View {
+        PDFSheetImage(key: paper.id, size: Self.sheet) { DocumentPDF.data(for: paper.doc.asIssued, company: paper.company) }
+            .overlay(alignment: .bottom) {
+                if paper.isExample {
+                    Text(T("paper.example"))
+                        .font(.appFixed(11, .medium))
+                        .foregroundStyle(Palette.onLime)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 2)
+                        .background(Color.white)
+                }
+            }
+            .border(Palette.line, width: 1)
+    }
+
+    private var measured: some View {
+        blank {
+            WallMini(measurement: .example, background: .white)
+            Text(T("measure.title"))
+        }
+    }
+
+    private var electronic: some View {
+        blank {
+            Text(verbatim: "</>").font(.appFixed(20, .light))
+            Text(verbatim: "XRechnung").font(.appFixed(10, .medium))
+        }
+    }
+
+    private func blank<Content: View>(@ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 6) { content() }
+            .font(.appFixed(11, .medium))
+            .foregroundStyle(Palette.onLime)
+            .padding(8)
+            .frame(width: Self.sheet.width, height: Self.sheet.height, alignment: .leading)
+            .background(Color.white)
+            .border(Palette.line, width: 1)
+    }
+
+    private var scale: some View {
+        Canvas { context, size in
+            let boundary = 20 + CGFloat(free) * Self.step
+            let strip = CGRect(x: boundary, y: 0, width: max(0, size.width - boundary), height: 10)
+            context.fill(Path(strip), with: .color(Palette.lime))
+            var index = 0
+            while 20 + CGFloat(index) * Self.step / 8 <= size.width {
+                let x = 20 + CGFloat(index) * Self.step / 8
+                let length: CGFloat = index % 8 == 0 ? 16 : 10
+                ScalePen.tick(context, x: x, y: 0, length: length, color: index >= free * 8 ? Palette.tickOnLime : Palette.tick)
+                index += 1
+            }
+            for number in 1...(free + 1) {
+                let x = 20 + (CGFloat(number) - 1) * Self.step + Self.sheet.width / 2
+                let label = Text("\(number)").font(.appFixed(17, number > free ? .semibold : .regular)).foregroundColor(Palette.ink)
+                context.draw(label, at: CGPoint(x: x, y: 32), anchor: .center)
+            }
+        }
+    }
+
+    private var captions: some View {
+        SideBySide(alignment: .firstTextBaseline) {
+            Text(T("paywall.without")).foregroundStyle(Palette.muted)
+        } trailing: {
+            Text(T("paywall.with")).font(.app(.subheadline, .semibold)).foregroundStyle(Palette.ink)
+        }
+        .font(.app(.subheadline))
     }
 }

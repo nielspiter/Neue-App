@@ -1,73 +1,59 @@
 import SwiftUI
 import PhotoCore
 
-/// Nach dem Fragebogen: die Angaben zum Betrieb wie auf einem Blatt, darunter, was als Nächstes zu tun ist.
+/// Nach dem Fragebogen: die Angaben zum Betrieb als Zeilen, darunter, was als Nächstes zu tun ist.
 struct BusinessPlanView: View {
     let answers: OnboardingAnswers
     let onContinue: () -> Void
 
     var body: some View {
-        ScrollView {
+        FooterPage {
             VStack(alignment: .leading, spacing: 0) {
                 Text(T("plan.title"))
-                    .font(.app(.largeTitle, .bold))
+                    .font(.app(.largeTitle, .semibold))
                     .foregroundStyle(Palette.ink)
                     .accessibilityAddTraits(.isHeader)
-                sheet.padding(.top, 20)
-                Text(T("plan.steps"))
-                    .font(.app(.title3, .semibold))
-                    .foregroundStyle(Palette.ink)
-                    .padding(.top, 34)
-                    .padding(.bottom, 12)
-                    .accessibilityAddTraits(.isHeader)
-                VStack(alignment: .leading, spacing: 0) {
-                    step(T("plan.step.1"), T("plan.step.1.sub"))
-                    step(T("plan.step.2"), T("plan.step.2.sub"))
-                    step(T("plan.step.3"), T("plan.step.3.sub"))
-                }
-                .background(alignment: .leading) { TapeColumn() }
+                    .padding(.bottom, 10)
+                row(T("plan.row.trade"), Self.tradeText(answers))
+                row(T("plan.row.clients"), Self.clientsText(answers))
+                row(T("plan.row.tax"), Self.taxText(answers))
+                GroupTitle(title: T("plan.steps")).padding(.top, 10).padding(.bottom, 6)
+                step(1, T("plan.step.1"), T("plan.step.1.sub"))
+                step(2, T("plan.step.2"), T("plan.step.2.sub"))
+                step(3, T("plan.step.3"), T("plan.step.3.sub"))
             }
             .padding(20)
+        } footer: {
+            Button(T("plan.start"), action: onContinue).buttonStyle(InkPillStyle())
         }
         .coversStatusBar()
-        .background(Palette.canvas.ignoresSafeArea())
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            ActionBar { Button(T("plan.start"), action: onContinue).buttonStyle(InkPillStyle()) }
-        }
-    }
-
-    private var sheet: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            row(T("plan.row.trade"), Self.tradeText(answers))
-            row(T("plan.row.clients"), Self.clientsText(answers))
-            row(T("plan.row.tax"), Self.taxText(answers))
-            RulerLine().padding(.top, 6)
-        }
-        .padding(20)
-        .paperSurface(marks: false)
     }
 
     private func row(_ title: String, _ value: String) -> some View {
-        SideBySide(alignment: .firstTextBaseline) {
-            Text(title).foregroundStyle(Palette.muted)
-        } trailing: {
-            Text(value).foregroundStyle(Palette.ink)
+        VStack(spacing: 0) {
+            SideBySide(alignment: .firstTextBaseline) {
+                Text(title).foregroundStyle(Palette.muted)
+            } trailing: {
+                Text(value).foregroundStyle(Palette.ink)
+            }
+            .font(.app(.body))
+            .padding(.vertical, 11)
+            .frame(minHeight: 53)
+            Hairline()
         }
-        .font(.app(.body))
-        .padding(.vertical, 8)
         .accessibilityElement(children: .combine)
     }
 
-    private func step(_ title: String, _ detail: String) -> some View {
-        HStack(alignment: .top, spacing: 16) {
-            Rectangle().fill(Palette.tapeInk).frame(width: TapeColumn.width, height: 4).padding(.top, 8).accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(title).font(.app(.body, .semibold)).foregroundStyle(Palette.ink)
+    private func step(_ number: Int, _ title: String, _ detail: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 16) {
+            Text("\(number)").font(.app(.body)).monospacedDigit().foregroundStyle(Palette.muted).accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(title).font(.app(.body, .medium)).foregroundStyle(Palette.ink)
                 Text(detail).font(.app(.subheadline)).foregroundStyle(Palette.muted)
             }
             Spacer(minLength: 0)
         }
-        .padding(.vertical, 13)
+        .padding(.vertical, 11)
         .accessibilityElement(children: .combine)
     }
 
@@ -90,48 +76,40 @@ struct BusinessPlanView: View {
     }
 }
 
-/// Bild auf der ersten Seite: die gemessene Wand und darunter das Angebot, das daraus geworden ist. 4,80 × 2,50 m sind
-/// 12 m², mal 78 € sind 936 € netto. Alles auf dem Bild ist ein Beispiel.
+/// Bild auf der ersten Seite: die gemessene Wand und darunter, was daraus wird. 4,80 × 2,50 m sind 12 m², mal 78 € sind
+/// 936 € netto. Alles auf dem Bild ist ein Beispiel.
 struct WelcomeSheet: View {
     private static let net = 93_600
     private static let gross = 111_384
 
     var body: some View {
-        VStack(spacing: 14) {
-            WallSketch(walls: [CGSize(width: 4.8, height: 2.5)])
-                .frame(width: 286, height: 176)
-            paper
+        VStack(alignment: .leading, spacing: 0) {
+            WallSketch(walls: [CGSize(width: 4.8, height: 2.5)], quantityMilli: 12_000, background: Palette.canvas)
+                .frame(height: 210)
+            VStack(alignment: .leading, spacing: 0) {
+                line(T("sample.tiles"), Self.net, detail: ("12 " + DocumentPDF.unitText(.squareMetre) + " × " + 7_800.euro).unbroken)
+                Rectangle().fill(Palette.line).frame(height: 1).padding(.vertical, 10)
+                HStack(alignment: .firstTextBaseline) {
+                    Text(T("sum.offerTotal")).font(.appFixed(15)).foregroundStyle(Palette.muted)
+                    Spacer(minLength: 8)
+                    Text(Self.gross.euro).font(.appFixed(30, .light)).monospacedDigit()
+                }
+            }
+            .foregroundStyle(Palette.ink)
+            .padding(.horizontal, 20)
         }
+        .frame(maxWidth: 340)
         .accessibilityHidden(true)
     }
 
-    private var paper: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(T("pdf.title.offer")).font(.appFixed(17, .semibold))
-            Rectangle().fill(Palette.ink).frame(height: 1).padding(.top, 8)
-            HStack(alignment: .firstTextBaseline) {
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(T("sample.tiles")).font(.appFixed(13, .medium)).lineLimit(1)
-                    Text(("12 " + DocumentPDF.unitText(.squareMetre) + " × " + 7_800.euro).unbroken)
-                        .font(.appFixed(12))
-                        .foregroundStyle(Palette.muted)
-                }
-                Spacer(minLength: 8)
-                Text(Self.net.euro).font(.appFixed(13)).monospacedDigit()
+    private func line(_ title: String, _ cents: Int, detail: String) -> some View {
+        HStack(alignment: .firstTextBaseline) {
+            VStack(alignment: .leading, spacing: 1) {
+                Text(title).font(.appFixed(16, .medium)).lineLimit(1).minimumScaleFactor(0.8)
+                Text(detail).font(.appFixed(14)).foregroundStyle(Palette.muted)
             }
-            .padding(.top, 9)
-            HStack(alignment: .firstTextBaseline) {
-                Text(T("sum.offerTotal")).font(.appFixed(12)).foregroundStyle(Palette.muted)
-                Spacer(minLength: 8)
-                Text(Self.gross.euro).font(.appFixed(22, .semibold)).monospacedDigit()
-            }
-            .padding(.top, 14)
-            RulerLine(height: 3).padding(.top, 4)
+            Spacer(minLength: 8)
+            Text(cents.euro).font(.appFixed(16)).monospacedDigit()
         }
-        .foregroundStyle(Palette.ink)
-        .padding(18)
-        .frame(width: 286)
-        .paperSurface(marks: false)
-        .rotationEffect(.degrees(-1.5))
     }
 }

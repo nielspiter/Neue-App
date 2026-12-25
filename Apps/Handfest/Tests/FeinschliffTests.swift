@@ -105,11 +105,11 @@ final class FeinschliffTests: XCTestCase {
         XCTAssertNotEqual(before, InvoiceReminders.signature([doc], language: "de"))
     }
 
-    func testLatestDocumentOfTheSameDayIsTheNewerOne() {
+    func testFirstDocumentsComeInTheOrderTheyWereWritten() {
         let store = BillingStore(fileURL: nil)
         _ = invoice(store, customer: Party(name: "Erster"), on: date(2026, 12, 1, hour: 8))
         _ = invoice(store, customer: Party(name: "Zweiter"), on: date(2026, 12, 1, hour: 9))
-        XCTAssertEqual(store.latestDocument?.customer.name, "Zweiter")
+        XCTAssertEqual(store.firstDocuments(3).map(\.customer.name), ["Erster", "Zweiter"])
     }
 
     // MARK: Gratis-Grenze

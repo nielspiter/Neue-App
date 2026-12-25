@@ -1,29 +1,31 @@
-# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). Stand 25.12.2026: Maßband, höchstens 26 Fotos.
-1-fragebogen -shotStage 0
-2-betrieb -shotStage 1 -seedDemo YES
-3-rechnungen -shotStage 2 -seedDemo YES -startTab invoices
-3-neu -shotStage 2 -seedDemo YES -startTab invoices -shotOpen new
-4-aufmass -shotStage 2 -seedDemo YES -startTab invoices -shotOpen measure
-4-rechnung-schreiben -shotStage 2 -seedDemo YES -startTab invoices -shotOpen editor
-4-bezahlt -shotStage 2 -seedDemo YES -startTab invoices -shotOpen paid
-5-senden -shotStage 2 -seedDemo YES -startTab invoices -shotOpen send
-6-angebote -shotStage 2 -seedDemo YES -startTab offers
-7-kunden -shotStage 2 -seedDemo YES -startTab customers
-7-kunde -shotStage 2 -seedDemo YES -startTab customers -shotOpen customer
-7-auftrag-verlauf -shotStage 2 -seedDemo YES -startTab customers -shotOpen job
-8-mehr -shotStage 2 -seedDemo YES -startTab more
-9-aus-foto -shotStage 2 -seedDemo YES -shotScan YES
-10-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
-3-rechnungen-gross -shotStage 2 -seedDemo YES -startTab invoices -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-4-aufmass-gross -shotStage 2 -seedDemo YES -startTab invoices -shotOpen measure -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-5-senden-gross -shotStage 2 -seedDemo YES -startTab invoices -shotOpen send -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-10-bezahlseite-gross -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). Stand 25.12.2026: Tagesskala, höchstens 26 Fotos.
+# Die Nummern 01 bis 19 sind die der Entwurfsbilder. Leer-Zustand zuerst, jedes Foto legt seine Beispieldaten neu an.
+light
+08-leer -shotStage 2 -seedDemo YES -seedSet empty -startTab invoices
+01-rechnungen -shotStage 2 -seedDemo YES -startTab invoices
+02-aufmass -shotStage 2 -seedDemo YES -startTab invoices -shotOpen measure
+03-rechnung-schreiben -shotStage 2 -seedDemo YES -startTab invoices -shotOpen editor
+04-senden -shotStage 2 -seedDemo YES -startTab invoices -shotOpen send
+05-bezahlt -shotStage 2 -seedDemo YES -startTab invoices -shotOpen paid
+06-auftrag-verlauf -shotStage 2 -seedDemo YES -startTab customers -shotOpen job
+07-angebote -shotStage 2 -seedDemo YES -startTab offers
+09-mehr -shotStage 2 -seedDemo YES -startTab more
+10-bezahlseite -shotStage 2 -seedDemo YES -seedSet paywall -showPaywall YES
+12-rechnungen-grosse-schrift -shotStage 2 -seedDemo YES -startTab invoices -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+13-rechnungen-grosse-schrift-gerollt -shotStage 2 -seedDemo YES -startTab invoices -shotScrollTo end -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+14-aufmass-grosse-schrift -shotStage 2 -seedDemo YES -startTab invoices -shotOpen measure -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+15-aufmass-grosse-schrift-gerollt -shotStage 2 -seedDemo YES -startTab invoices -shotOpen measure -shotScrollTo middle -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+16-aufmass-grosse-schrift-ende -shotStage 2 -seedDemo YES -startTab invoices -shotOpen measure -shotScrollTo end -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+17-bezahlseite-grosse-schrift -shotStage 2 -seedDemo YES -seedSet paywall -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+18-bezahlseite-grosse-schrift-gerollt -shotStage 2 -seedDemo YES -seedSet paywall -showPaywall YES -shotScrollTo middle -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+19-bezahlseite-grosse-schrift-ende -shotStage 2 -seedDemo YES -seedSet paywall -showPaywall YES -shotScrollTo end -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+20-fragebogen -shotStage 0
+22-kunde -shotStage 2 -seedDemo YES -startTab customers -shotOpen customer
+23-aus-foto -shotStage 2 -seedDemo YES -shotScan YES
+25-pl-bezahlseite -shotStage 2 -seedDemo YES -seedSet paywall -showPaywall YES -AppleLanguages (pl) -AppleLocale pl_PL
+26-fr-rechnungen -shotStage 2 -seedDemo YES -startTab invoices -AppleLanguages (fr) -AppleLocale fr_FR
 dark
 11-rechnungen-dunkel -shotStage 2 -seedDemo YES -startTab invoices
-11-schreiben-dunkel -shotStage 2 -seedDemo YES -startTab invoices -shotOpen editor
-11-auftrag-dunkel -shotStage 2 -seedDemo YES -startTab customers -shotOpen job
-11-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
+27-aufmass-dunkel -shotStage 2 -seedDemo YES -startTab invoices -shotOpen measure
+28-bezahlseite-dunkel -shotStage 2 -seedDemo YES -seedSet paywall -showPaywall YES
 light
-12-pl-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -AppleLanguages (pl) -AppleLocale pl_PL
-12-fr-rechnungen -shotStage 2 -seedDemo YES -startTab invoices -AppleLanguages (fr) -AppleLocale fr_FR
-12-en-aufmass -shotStage 2 -seedDemo YES -startTab invoices -shotOpen measure -AppleLanguages (en) -AppleLocale en_GB

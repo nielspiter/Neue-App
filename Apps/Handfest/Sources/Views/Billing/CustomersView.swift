@@ -35,8 +35,11 @@ struct CustomersView: View {
             .safeAreaInset(edge: .top, spacing: 0) { header }
             .navigationTitle(T("tab.customers"))
             .toolbar(.hidden, for: .navigationBar)
-            .navigationDestination(for: UUID.self) { id in
-                CustomerDetailView(customerID: id)
+            .navigationDestination(for: CustomerRoute.self) { route in
+                switch route {
+                case .customer(let id): CustomerDetailView(customerID: id)
+                case .job(let id): JobTimelineView(offerID: id)
+                }
             }
             .sheet(item: $newCustomer) { customer in
                 NavigationStack {
@@ -55,14 +58,14 @@ struct CustomersView: View {
 
     private var rows: some View {
         ForEach(list) { customer in
-            NavigationLink(value: customer.id) {
+            NavigationLink(value: CustomerRoute.customer(customer.id)) {
                 CustomerRow(customer: customer, docs: store.documents(for: customer))
             }
             .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20))
             .listRowBackground(Color.clear)
             .listRowSeparatorTint(Palette.line)
             .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                Button(T("editor.delete")) { deleting = customer }.tint(Palette.tapeOverdue)
+                Button(T("editor.delete")) { deleting = customer }.tint(Palette.alert)
             }
         }
     }
@@ -91,7 +94,6 @@ struct CustomersView: View {
     private var emptyState: some View {
         VStack(alignment: .leading, spacing: 10) {
             if store.customers.isEmpty {
-                TapeStub().padding(.leading, -20).padding(.bottom, 18)
                 Text(T("customers.empty.title")).font(.app(.title2, .semibold)).foregroundStyle(Palette.ink)
                 Text(T("customers.empty.message")).font(.app(.body)).foregroundStyle(Palette.muted)
                 Button(T("customer.new")) { newCustomer = Customer() }
@@ -146,7 +148,6 @@ struct CustomerDetailView: View {
     @Environment(CoreServices.self) private var core
     let customerID: UUID
     @State private var editing = false
-    @State private var showsShotJob = false
 
     var body: some View {
         if let customer = store.data.customers.first(where: { $0.id == customerID }) {
@@ -154,10 +155,7 @@ struct CustomerDetailView: View {
                 .background(Palette.canvas.ignoresSafeArea())
                 .navigationTitle("")
                 .navigationBarTitleDisplayMode(.inline)
-                .navigationDestination(isPresented: $showsShotJob) {
-                    if let offerID = navigator.shotJob { JobTimelineView(offerID: offerID) }
-                }
-                .task { showsShotJob = navigator.shotJob != nil }
+                .toolbar(.visible, for: .navigationBar)
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {
                         Button(T("common.edit")) { editing = true }
@@ -175,31 +173,30 @@ struct CustomerDetailView: View {
         let docs = store.documents(for: customer)
         return ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                contact(customer.party)
+                contact(customer.party).padding(.horizontal, 20)
                 owed(docs)
-                VStack(spacing: 4) {
-                    Button(T("customer.newInvoice")) { start(.invoice, for: customer) }
-                        .buttonStyle(InkPillStyle())
-                    Button(T("customer.newOffer")) { start(.offer, for: customer) }
-                        .buttonStyle(.plain)
-                        .font(.app(.body, .semibold))
-                        .foregroundStyle(Palette.ink)
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                }
-                .padding(.top, 26)
-                // s7: Aufträge (Angebot mit seinen Rechnungen) mit Verlauf.
-                CustomerJobsSection(customer: customer)
-                if !docs.isEmpty {
-                    GroupTitle(title: T("customer.documents"))
-                    ForEach(docs) { doc in
-                        Button { navigator.open(doc) } label: {
-                            DocumentRow(doc: doc, today: store.today, isLast: doc.id == docs.last?.id)
+                VStack(alignment: .leading, spacing: 0) {
+                    VStack(spacing: 2) {
+                        Button(T("customer.newInvoice")) { start(.invoice, for: customer) }
+                            .buttonStyle(InkPillStyle())
+                        Button(T("customer.newOffer")) { start(.offer, for: customer) }
+                            .buttonStyle(QuietButtonStyle())
+                    }
+                    .padding(.top, 24)
+                    // s7: Aufträge (Angebot mit seinen Rechnungen) mit Verlauf.
+                    CustomerJobsSection(customer: customer)
+                    if !docs.isEmpty {
+                        GroupTitle(title: T("customer.documents"))
+                        ForEach(docs) { doc in
+                            Button { navigator.open(doc) } label: {
+                                DocumentRow(doc: doc, today: store.today, isLast: doc.id == docs.last?.id)
+                            }
+                            .buttonStyle(.plain)
                         }
-                        .buttonStyle(.plain)
                     }
                 }
+                .padding(.horizontal, 20)
             }
-            .padding(.horizontal, 20)
             .padding(.bottom, 32)
         }
     }
@@ -209,34 +206,38 @@ struct CustomerDetailView: View {
         let lines = Array(address) + [party.phone, party.email].filter { !$0.isEmpty }
         return VStack(alignment: .leading, spacing: 4) {
             Text(party.name)
-                .font(.app(.largeTitle, .bold))
+                .font(.appSize(30, .semibold, relativeTo: .title))
                 .foregroundStyle(Palette.ink)
                 .accessibilityAddTraits(.isHeader)
             Text(lines.joined(separator: "\n"))
-                .font(.app(.body))
+                .font(.app(.subheadline))
                 .foregroundStyle(Palette.muted)
                 .textSelection(.enabled)
         }
     }
 
+    /// Was dieser Kunde schuldet, als Zahl und auf derselben Tagesskala wie auf der Startseite.
     @ViewBuilder
     private func owed(_ docs: [BillingDocument]) -> some View {
+        let outstanding = docs.filter { $0.kind != .offer && store.invoiceGroup(of: $0).countsAsOpen }
         let sums = CustomerSums(docs, store: store)
         if sums.open > 0 {
             VStack(alignment: .leading, spacing: 0) {
-                BigAmount(text: sums.open.euro, size: 40)
-                Text(sums.overdue == 0 ? T("start.outstanding")
-                     : (sums.overdue == sums.open ? T("start.overdue") : T("start.overdueSum", sums.overdue.euro.unbroken)))
-                    .font(.app(.body))
-                    .foregroundStyle(sums.overdue > 0 ? Palette.alert : Palette.muted)
-                MoneyTape(segments: [
-                    MoneyTape.Segment(id: "overdue", cents: sums.overdue, color: Palette.tapeOverdue, ink: .white),
-                    MoneyTape.Segment(id: "target", cents: sums.open - sums.overdue, color: Palette.tape, ink: Palette.tapeInk)
-                ])
-                .padding(.leading, -20)
-                .padding(.top, 14)
+                VStack(alignment: .leading, spacing: 0) {
+                    BigAmount(text: sums.open.euro)
+                    Text(sums.overdue == 0 ? T("start.outstanding")
+                         : (sums.overdue == sums.open ? T("start.overdue") : T("start.overdueSum", sums.overdue.euro.unbroken)))
+                        .font(.app(.subheadline))
+                        .foregroundStyle(sums.overdue > 0 ? Palette.alert : Palette.muted)
+                }
+                .padding(.horizontal, 20)
+                .accessibilityElement(children: .combine)
+                DayScale(entries: outstanding.map { DayScaleModel.Entry(id: $0.id, due: $0.dueDate, cents: $0.totals.dueCents) }, today: store.today) { ids in
+                    if let id = ids.first, let doc = store.document(id) { navigator.open(doc) }
+                }
+                .padding(.top, 16)
             }
-            .padding(.top, 24)
+            .padding(.top, 14)
         }
     }
 

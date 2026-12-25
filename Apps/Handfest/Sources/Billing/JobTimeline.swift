@@ -32,9 +32,31 @@ struct JobTimeline: Equatable, Sendable {
     var paidCents: Int
     var openCents: Int
     var overdueCents: Int
+    /// Vom Angebot noch nicht berechnet: Angebotssumme minus alle gesendeten, nicht stornierten Rechnungen. Entwürfe zählen
+    /// als nicht berechnet; mit der gesendeten (Schluss-)Rechnung ist der Auftrag ganz berechnet.
+    var unbilledCents: Int
     var events: [Event]
     /// Die überfällige Rechnung, an die erinnert werden kann.
     var overdueInvoiceID: UUID?
+
+    /// Die eine große Zahl des Auftrags: zuerst, was der Kunde noch zahlen muss, dann, was noch zu berechnen ist.
+    enum Headline: Equatable, Sendable {
+        /// Noch keine Rechnung unterwegs und nichts zugesagt: der Betrag des Angebots.
+        case order(Int)
+        case open(Int, of: Int)
+        case unbilled(Int, paid: Int, of: Int)
+        case allPaid(Int)
+    }
+
+    var headline: Headline {
+        if openCents > 0 { return .open(openCents, of: paidCents + openCents) }
+        if unbilledCents > 0 {
+            return paidCents > 0 || isAccepted ? .unbilled(unbilledCents, paid: paidCents, of: offerCents) : .order(offerCents)
+        }
+        return paidCents > 0 ? .allPaid(paidCents) : .order(offerCents)
+    }
+
+    private var isAccepted: Bool { events.contains { $0.kind == .accepted } }
 
     static func build(offer: BillingDocument, invoices: [BillingDocument], today: Date = .now) -> JobTimeline {
         let cal = Calendar.current
@@ -55,13 +77,18 @@ struct JobTimeline: Equatable, Sendable {
         case nil:
             break
         }
-        var paid = 0, open = 0, overdue = 0
+        var paid = 0, open = 0, overdue = 0, billed = 0
+        var isFullyBilled = false
         var overdueID: UUID?
         for doc in sorted {
             let status = DocumentStatus.of(doc, today: today)
             let totals = doc.totals
             let ownPaid = doc.payments.reduce(0) { $0 + $1.amountCents }
             paid += ownPaid
+            if status != .cancelled, doc.sentAt != nil {
+                billed += doc.claimCents
+                if doc.kind != .partialInvoice { isFullyBilled = true }
+            }
             let state: State
             var marker = Marker.done
             switch status {
@@ -102,8 +129,12 @@ struct JobTimeline: Equatable, Sendable {
         if overdueID != nil {
             events.append(Event(id: "reminder", date: nil, kind: .reminderPending, marker: .pending))
         }
+        // Mit einer gesendeten Rechnung oder Schlussrechnung ist alles berechnet, auch wenn sie vom Angebot abweicht.
+        let isClosed = isFullyBilled || offer.decision == .declined
+        // Geld auf einem noch nicht gesendeten Entwurf ist schon da und muss nicht mehr verlangt werden.
+        let covered = max(billed, paid)
         return JobTimeline(offerCents: offer.totals.grossCents, paidCents: paid, openCents: open, overdueCents: overdue,
-                           events: events, overdueInvoiceID: overdueID)
+                           unbilledCents: isClosed ? 0 : max(0, offer.totals.grossCents - covered), events: events, overdueInvoiceID: overdueID)
     }
 }
 

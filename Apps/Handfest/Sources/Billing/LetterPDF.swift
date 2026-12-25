@@ -17,7 +17,6 @@ struct LetterPDF {
     private static let ink = UIColor(red: 0.063, green: 0.078, blue: 0.094, alpha: 1)
     private static let muted = UIColor(red: 0.36, green: 0.39, blue: 0.44, alpha: 1)
     private static let line = UIColor(red: 0.85, green: 0.87, blue: 0.89, alpha: 1)
-    private static let green = UIColor(red: 0.561, green: 0.831, blue: 0, alpha: 1)
 
     private struct Style {
         var size: CGFloat
@@ -271,20 +270,12 @@ struct LetterPDF {
         return y + max(18, height(row.title, Style(size: 10, weight: weight), width: 160) + 5)
     }
 
-    /// Große Zahl mit grünem Zollstock-Strich (4 pt, Teilstriche alle 8 pt) wie auf dem Blatt in der App.
+    /// Die Summe: 1 pt schwarze Linie darüber, dann Titel und große Zahl.
     private func totalRow(_ row: DocumentSums.Row, at y: CGFloat) -> CGFloat {
-        text(row.title, Style(size: 11, weight: .semibold), x: Self.sumX, y: y + 4, width: 130)
-        text(DocumentPDF.euro(row.cents), Style(size: 16, weight: .semibold, alignment: .right), x: Self.sumX + 100, y: y, width: Self.right - Self.sumX - 100)
-        let top = y + 25
-        fill(Self.green, CGRect(x: Self.sumX, y: top, width: Self.right - Self.sumX, height: 3))
-        var x = Self.sumX
-        var index = 0
-        while x <= Self.right - 1 {
-            fill(Self.green, CGRect(x: x, y: top, width: 1, height: index % 5 == 0 ? 9 : 6))
-            x += 8
-            index += 1
-        }
-        return top + 26
+        fill(Self.ink, CGRect(x: Self.sumX, y: y, width: Self.right - Self.sumX, height: 1))
+        text(row.title, Style(size: 11, weight: .semibold), x: Self.sumX, y: y + 11, width: 130)
+        text(DocumentPDF.euro(row.cents), Style(size: 17, weight: .semibold, alignment: .right), x: Self.sumX + 100, y: y + 6, width: Self.right - Self.sumX - 100)
+        return y + 51
     }
 
     // MARK: Fuß

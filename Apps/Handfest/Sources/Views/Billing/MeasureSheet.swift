@@ -1,8 +1,8 @@
 import SwiftUI
 import PhotoCore
 
-/// Aufmaß nehmen: Länge und Höhe eintragen, die Skizze wächst mit, Leistung antippen – fertig ist die Position.
-/// Menge und Rechenweg stehen danach auf dem Blatt; Preis und Steuer kommen aus dem Artikel oder werden hier eingegeben.
+/// Aufmaß nehmen: Wand, Boden oder Strecke wählen, Maße eintragen, die Skizze wächst maßstäblich mit – fertig ist die
+/// Position. Preis und Steuer kommen aus dem Artikel oder aus der eigenen Leistung. Die Position merkt sich ihr Aufmaß.
 struct MeasureSheet: View {
     @Environment(BillingStore.self) private var store
     @Environment(\.dismiss) private var dismiss
@@ -22,7 +22,6 @@ struct MeasureSheet: View {
     @State private var price = ""
     @State private var remember = true
     @FocusState private var focused: FieldID?
-    @FocusState private var typesText: Bool
 
     init(start: SiteMeasurement = SiteMeasurement(), onAdd: @escaping (LineItem, Bool) -> Void) {
         self.onAdd = onAdd
@@ -47,6 +46,7 @@ struct MeasureSheet: View {
             item = LineItem(title: name, unit: measurement.mode.unit, unitPriceCents: cents)
         }
         item.quantityMilli = quantity
+        item.measurement = measurement
         item.isSuggestion = false
         if store.company.isSmallBusiness { item.tax = .smallBusiness }
         guard abs(item.netCents) <= Input.maxLineCents else { return nil }
@@ -54,80 +54,149 @@ struct MeasureSheet: View {
         return item
     }
 
+    private var isLarge: Bool { typeSize.isAccessibilitySize }
+
     var body: some View {
         NavigationStack {
-            ScrollView {
+            FooterPage {
                 VStack(alignment: .leading, spacing: 0) {
-                    WallSketch(walls: sizes(measurement.walls), openings: sizes(measurement.deductions), isLength: measurement.mode == .length)
-                        .frame(height: typeSize.isAccessibilitySize ? 150 : 220)
+                    WallSketch(measurement)
+                        .frame(height: isLarge ? 226 : 240)
                         .animation(.easeOut(duration: 0.2), value: measurement)
-                    Picker(T("item.unit"), selection: $measurement.mode) {
-                        Text(T("measure.area")).tag(SiteMeasurement.Mode.area)
-                        Text(T("measure.length")).tag(SiteMeasurement.Mode.length)
+                    VStack(alignment: .leading, spacing: 0) {
+                        modePicker.padding(.top, 14)
+                        ForEach(measurement.walls + measurement.deductions) { partRow($0).padding(.top, 16) }
+                        addButtons.padding(.top, 4)
+                        work
                     }
-                    .pickerStyle(.segmented)
-                    .padding(.top, 14)
-                    ForEach(measurement.walls + measurement.deductions) { part in
-                        partRow(part).padding(.top, 18)
-                    }
-                    addButtons.padding(.top, 8)
-                    work.padding(.top, 20)
+                    .padding(.horizontal, 20)
                 }
-                .padding(.horizontal, 20)
-                .padding(.bottom, 24)
+            } footer: {
+                result
             }
             .scrollDismissesKeyboard(.interactively)
-            .background(Palette.canvas.ignoresSafeArea())
-            .safeAreaInset(edge: .bottom, spacing: 0) { bottomBar }
             .navigationTitle(T("measure.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(T("common.cancel")) { dismiss() }
+                    if isLarge {
+                        Button { dismiss() } label: { Image(systemName: "xmark") }.accessibilityLabel(T("common.cancel"))
+                    } else {
+                        Button(T("common.cancel")) { dismiss() }
+                    }
                 }
                 ToolbarItemGroup(placement: .keyboard) {
                     Spacer()
-                    Button(T("common.done")) {
-                        focused = nil
-                        typesText = false
-                    }
+                    Button(T("common.done")) { focused = nil }
                 }
             }
         }
     }
 
-    private func sizes(_ parts: [SiteMeasurement.Part]) -> [CGSize] {
-        parts.compactMap { part in
-            measurement.size(of: part).map { CGSize(width: CGFloat($0.length) / 1000, height: CGFloat($0.height) / 1000) }
+    // MARK: Wand, Boden oder Strecke
+
+    private static func title(_ mode: SiteMeasurement.Mode) -> String {
+        switch mode {
+        case .wall: T("measure.wall")
+        case .floor: T("measure.floor")
+        case .length: T("measure.strip")
         }
+    }
+
+    /// Umschalter; bei sehr großer Schrift eine Auswahlzeile, damit kein Wort gequetscht wird.
+    @ViewBuilder
+    private var modePicker: some View {
+        if isLarge {
+            Menu {
+                Picker(T("measure.title"), selection: $measurement.mode) {
+                    ForEach(SiteMeasurement.Mode.allCases, id: \.self) { Text(Self.title($0)).tag($0) }
+                }
+            } label: {
+                VStack(spacing: 6) {
+                    HStack {
+                        Text(Self.title(measurement.mode)).font(.app(.body, .semibold)).foregroundStyle(Palette.ink)
+                        Spacer(minLength: 8)
+                        RowArrow(symbol: "chevron.down")
+                    }
+                    Hairline()
+                }
+                .contentShape(Rectangle())
+            }
+        } else {
+            HStack(spacing: 0) {
+                ForEach(SiteMeasurement.Mode.allCases, id: \.self) { segment($0) }
+            }
+            .padding(3)
+            .background(Palette.soft, in: Capsule())
+        }
+    }
+
+    private func segment(_ mode: SiteMeasurement.Mode) -> some View {
+        let isOn = measurement.mode == mode
+        return Button {
+            Haptics.tick()
+            withAnimation(.snappy(duration: 0.2)) { measurement.mode = mode }
+        } label: {
+            Text(Self.title(mode))
+                .font(.app(.subheadline, isOn ? .semibold : .regular))
+                .foregroundStyle(isOn ? Palette.ink : Palette.muted)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .frame(maxWidth: .infinity, minHeight: 38)
+                .background {
+                    if isOn { Capsule().fill(Palette.canvas).shadow(color: .black.opacity(0.10), radius: 3, y: 1) }
+                }
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 
     // MARK: Maße
 
+    private func partTitle(_ part: SiteMeasurement.Part) -> String {
+        guard part.isDeduction else { return Self.title(measurement.mode) }
+        return measurement.mode == .wall ? T("measure.deduction") : T("measure.cutout")
+    }
+
     private func partRow(_ part: SiteMeasurement.Part) -> some View {
-        let isArea = measurement.mode == .area
         let isOnlyWall = !part.isDeduction && measurement.walls.count == 1
         return VStack(alignment: .leading, spacing: 4) {
-            HStack {
-                Text(part.isDeduction ? T("measure.deduction") : (isArea ? T("measure.wall") : T("measure.length")))
-                    .font(.app(.subheadline, .semibold))
-                    .foregroundStyle(Palette.ink)
-                Spacer(minLength: 8)
-                if !isOnlyWall {
-                    Button(T("editor.delete")) {
+            // Die erste Wand braucht keine Überschrift, der Umschalter darüber sagt es schon.
+            if !isOnlyWall {
+                SideBySide {
+                    Text(partTitle(part)).font(.app(.subheadline, .semibold)).foregroundStyle(Palette.ink)
+                } trailing: {
+                    Button(T("measure.remove")) {
                         withAnimation { measurement.parts.removeAll { $0.id == part.id } }
                     }
                     .font(.app(.subheadline))
-                    .foregroundStyle(Palette.alert)
+                    .foregroundStyle(Palette.muted)
                     .buttonStyle(.plain)
-                    .frame(minHeight: 32)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+                    .accessibilityHint(partTitle(part))
                 }
             }
-            HStack(alignment: .bottom, spacing: 14) {
-                field(part, isHeight: false, label: isArea ? T("measure.width") : T("measure.length"))
-                if isArea {
-                    Text(verbatim: "×").font(.app(.title2)).foregroundStyle(Palette.muted).padding(.bottom, 8).accessibilityHidden(true)
-                    field(part, isHeight: true, label: T("measure.height"))
+            fields(part)
+        }
+    }
+
+    @ViewBuilder
+    private func fields(_ part: SiteMeasurement.Part) -> some View {
+        let first = part.isDeduction && measurement.mode == .wall ? T("measure.breadth") : T("measure.length")
+        let second = measurement.mode == .wall ? T("measure.height") : T("measure.breadth")
+        if isLarge {
+            VStack(alignment: .leading, spacing: 12) {
+                field(part, isHeight: false, label: first)
+                if measurement.mode.isArea { field(part, isHeight: true, label: second) }
+            }
+        } else {
+            HStack(alignment: .bottom, spacing: 16) {
+                field(part, isHeight: false, label: first)
+                if measurement.mode.isArea {
+                    Text(verbatim: "×").font(.app(.body)).foregroundStyle(Palette.muted).padding(.bottom, 10).accessibilityHidden(true)
+                    field(part, isHeight: true, label: second)
                 }
             }
         }
@@ -136,20 +205,42 @@ struct MeasureSheet: View {
     private func field(_ part: SiteMeasurement.Part, isHeight: Bool, label: String) -> some View {
         let id = FieldID(part: part.id, isHeight: isHeight)
         return VStack(alignment: .leading, spacing: 2) {
-            Text(label).font(.app(.footnote)).foregroundStyle(Palette.muted).accessibilityHidden(true)
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                TextField("0,00", text: text(part.id, isHeight: isHeight))
-                    .font(.app(.title, .medium))
-                    .monospacedDigit()
-                    .keyboardType(.decimalPad)
-                    .focused($focused, equals: id)
-                    .accessibilityLabel(label)
-                Text(verbatim: "m").font(.app(.body)).foregroundStyle(Palette.muted)
+            if isLarge {
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: 12) {
+                        fieldLabel(label).fixedSize()
+                        input(part, isHeight: isHeight, id: id, label: label).frame(minWidth: 150)
+                    }
+                    VStack(alignment: .leading, spacing: 0) {
+                        fieldLabel(label)
+                        input(part, isHeight: isHeight, id: id, label: label)
+                    }
+                }
+            } else {
+                fieldLabel(label)
+                input(part, isHeight: isHeight, id: id, label: label)
             }
-            Rectangle().fill(focused == id ? Palette.ink : Palette.faint).frame(height: focused == id ? 2 : 1)
+            Rectangle().fill(focused == id ? Palette.ink : Palette.tick).frame(height: focused == id ? 2 : 1)
         }
         .contentShape(Rectangle())
         .onTapGesture { focused = id }
+    }
+
+    private func fieldLabel(_ label: String) -> some View {
+        Text(label).font(.app(isLarge ? .body : .subheadline)).foregroundStyle(Palette.muted).accessibilityHidden(true)
+    }
+
+    private func input(_ part: SiteMeasurement.Part, isHeight: Bool, id: FieldID, label: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            TextField("0,00", text: text(part.id, isHeight: isHeight))
+                .font(isLarge ? .app(.body) : .appSize(28, .regular, relativeTo: .title))
+                .monospacedDigit()
+                .multilineTextAlignment(isLarge ? .trailing : .leading)
+                .keyboardType(.decimalPad)
+                .focused($focused, equals: id)
+                .accessibilityLabel(label)
+            Text(verbatim: "m").font(.app(.body)).foregroundStyle(Palette.muted)
+        }
     }
 
     private func text(_ id: UUID, isHeight: Bool) -> Binding<String> {
@@ -172,45 +263,117 @@ struct MeasureSheet: View {
         }
     }
 
+    private var addTitle: String {
+        switch measurement.mode {
+        case .wall: T("measure.addWall")
+        case .floor: T("measure.addFloor")
+        case .length: T("measure.addLength")
+        }
+    }
+
     private func addButton(isDeduction: Bool) -> some View {
-        let wall = measurement.mode == .area ? T("measure.addWall") : T("measure.addLength")
-        return Button(isDeduction ? T("measure.addDeduction") : wall) {
+        Button(isDeduction ? T("measure.addDeduction") : addTitle) {
             let part = SiteMeasurement.Part(isDeduction: isDeduction)
             withAnimation { measurement.parts.append(part) }
             focused = FieldID(part: part.id, isHeight: false)
         }
         .font(.app(.subheadline, .semibold))
-        .foregroundStyle(Palette.ok)
+        .foregroundStyle(Palette.ink)
         .buttonStyle(.plain)
-        .lineLimit(1)
         .frame(minHeight: 44)
         .contentShape(Rectangle())
     }
 
     // MARK: Leistung
 
+    /// Eine Zeile mit der gewählten Leistung; dahinter die eigenen Artikel und „Andere Leistung“.
     private var work: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(T("measure.work"))
-                .font(.app(.title3, .semibold))
-                .foregroundStyle(Palette.ink)
-                .accessibilityAddTraits(.isHeader)
-                .padding(.bottom, 4)
-            ForEach(articles) { entry in
-                choice(entry.item.title, detail: T("measure.perUnit", entry.item.unitPriceCents.euro, DocumentPDF.unitText(entry.item.unit)),
-                       isOn: entry.id == article?.id) {
-                    isOwn = false
-                    articleID = entry.id
+        let own = title.trimmingCharacters(in: .whitespaces)
+        let name = article?.item.title ?? own
+        return VStack(alignment: .leading, spacing: 0) {
+            Hairline().padding(.top, 8)
+            NavigationLink {
+                MeasureWorkPage(articles: articles, selectedID: article?.id, articleID: $articleID, isOwn: $isOwn,
+                                title: $title, price: $price, remember: $remember)
+            } label: {
+                HStack(spacing: 14) {
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(name.isEmpty ? T("measure.choose") : name).font(.app(.body, .medium)).foregroundStyle(Palette.ink)
+                        if let unitPrice, !name.isEmpty {
+                            Text(T("measure.perUnit", unitPrice.euro.unbroken, DocumentPDF.unitText(measurement.mode.unit)))
+                                .font(.app(.subheadline))
+                                .foregroundStyle(Palette.muted)
+                        }
+                    }
+                    .multilineTextAlignment(.leading)
+                    Spacer(minLength: 0)
+                    RowArrow()
                 }
+                .padding(.vertical, 11)
+                .frame(minHeight: 63)
+                .contentShape(Rectangle())
             }
-            if !articles.isEmpty {
-                choice(T("measure.other"), detail: "", isOn: isOwn) {
-                    isOwn = true
-                    typesText = true
-                }
-            }
-            if asksForPrice { ownWork.padding(.top, 12) }
+            .buttonStyle(.plain)
         }
+    }
+
+    // MARK: Ergebnis
+
+    private var result: some View {
+        let quantity = measurement.quantityMilli.map { (Input.text(milli: $0) + " " + DocumentPDF.unitText(measurement.mode.unit)).unbroken }
+        let line = [quantity, unitPrice.map { $0.euro.unbroken }].compactMap { $0 }.joined(separator: " × ")
+        return SumAndButton(title: quantity == nil ? T("measure.hint") : line, amount: (item?.netCents ?? 0).euro) {
+            Button(T("measure.add")) {
+                guard let item else { return }
+                Haptics.success()
+                onAdd(item, asksForPrice && remember)
+                dismiss()
+            }
+            .buttonStyle(InkPillStyle())
+            .disabled(item == nil)
+        }
+    }
+}
+
+/// Leistung zum Aufmaß wählen: eigene Artikel mit Preis oder eine andere Leistung selbst eintragen.
+private struct MeasureWorkPage: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let articles: [Article]
+    let selectedID: UUID?
+    @Binding var articleID: UUID?
+    @Binding var isOwn: Bool
+    @Binding var title: String
+    @Binding var price: String
+    @Binding var remember: Bool
+    @FocusState private var typesText: Bool
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(articles) { entry in
+                    choice(entry.item.title, detail: T("measure.perUnit", entry.item.unitPriceCents.euro.unbroken, DocumentPDF.unitText(entry.item.unit)),
+                           isOn: !isOwn && entry.id == selectedID) {
+                        isOwn = false
+                        articleID = entry.id
+                        dismiss()
+                    }
+                }
+                if !articles.isEmpty {
+                    choice(T("measure.other"), detail: "", isOn: isOwn) {
+                        isOwn = true
+                        typesText = true
+                    }
+                }
+                if isOwn || articles.isEmpty { ownWork.padding(.top, 16) }
+            }
+            .padding(.horizontal, 20)
+            .padding(.bottom, 24)
+        }
+        .scrollDismissesKeyboard(.interactively)
+        .background(Palette.canvas.ignoresSafeArea())
+        .navigationTitle(T("measure.choose"))
+        .navigationBarTitleDisplayMode(.inline)
     }
 
     private func choice(_ title: String, detail: String, isOn: Bool, action: @escaping () -> Void) -> some View {
@@ -220,16 +383,17 @@ struct MeasureSheet: View {
         } label: {
             VStack(spacing: 0) {
                 HStack(spacing: 12) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(title).font(.app(.body, isOn ? .semibold : .regular)).foregroundStyle(Palette.ink)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(title).font(.app(.body, .medium)).foregroundStyle(Palette.ink)
                         if !detail.isEmpty { Text(detail).font(.app(.subheadline)).foregroundStyle(Palette.muted) }
                     }
                     .multilineTextAlignment(.leading)
                     Spacer(minLength: 0)
                     if isOn { Image(systemName: "checkmark").font(.app(.body, .semibold)).foregroundStyle(Palette.ink).accessibilityHidden(true) }
                 }
-                .padding(.vertical, 13)
-                Rectangle().fill(Palette.line).frame(height: 1)
+                .padding(.vertical, 11)
+                .frame(minHeight: 63)
+                Hairline()
             }
             .contentShape(Rectangle())
         }
@@ -238,47 +402,33 @@ struct MeasureSheet: View {
     }
 
     private var ownWork: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: 6) {
                 TextField(T("item.title"), text: $title).font(.app(.body, .medium)).focused($typesText)
-                Rectangle().fill(Palette.faint).frame(height: 1)
+                Rectangle().fill(Palette.tick).frame(height: 1)
             }
-            SideBySide(alignment: .firstTextBaseline) {
-                Text(T("item.price")).foregroundStyle(Palette.muted)
-            } trailing: {
-                HStack(spacing: 4) {
-                    TextField("0,00", text: $price)
-                        .keyboardType(.decimalPad)
-                        .multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .trailing)
-                        .accessibilityLabel(T("item.price"))
-                    Text(verbatim: "€")
+            VStack(alignment: .leading, spacing: 6) {
+                SideBySide(alignment: .firstTextBaseline) {
+                    Text(T("item.price")).foregroundStyle(Palette.muted)
+                } trailing: {
+                    HStack(spacing: 4) {
+                        TextField("0,00", text: $price)
+                            .keyboardType(.decimalPad)
+                            .multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .trailing)
+                            .accessibilityLabel(T("item.price"))
+                        Text(verbatim: "€")
+                    }
+                    .frame(maxWidth: 140)
                 }
-                .frame(maxWidth: 140)
+                Rectangle().fill(Palette.tick).frame(height: 1)
             }
-            Rectangle().fill(Palette.faint).frame(height: 1).padding(.top, -10)
-            Toggle(T("item.remember"), isOn: $remember).tint(Palette.ok)
+            Toggle(T("item.remember"), isOn: $remember).toggleStyle(InkSwitchStyle())
+            Button(T("common.done")) { dismiss() }
+                .buttonStyle(InkPillStyle())
+                .disabled(title.trimmingCharacters(in: .whitespaces).isEmpty || Input.cents(price) == nil)
         }
         .font(.app(.body))
         .foregroundStyle(Palette.ink)
-    }
-
-    // MARK: Ergebnis
-
-    private var bottomBar: some View {
-        let quantity = measurement.quantityMilli.map { (Input.text(milli: $0) + " " + DocumentPDF.unitText(measurement.mode.unit)).unbroken }
-        let priceText = unitPrice.map { $0.euro }
-        let line = [quantity, priceText].compactMap { $0 }.joined(separator: " × ")
-        return ActionBar {
-            SumAndButton(title: quantity == nil ? T("measure.hint") : line, amount: (item?.netCents ?? 0).euro) {
-                Button(T("measure.add")) {
-                    guard let item else { return }
-                    Haptics.success()
-                    onAdd(item, asksForPrice && remember)
-                    dismiss()
-                }
-                .buttonStyle(InkPillStyle())
-                .disabled(item == nil)
-            }
-        }
+        .onAppear { if articles.isEmpty { typesText = true } }
     }
 }

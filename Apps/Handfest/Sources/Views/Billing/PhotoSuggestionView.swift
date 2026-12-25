@@ -27,7 +27,7 @@ enum PhotoItems {
     }
 }
 
-/// Ergebnis „Aus Foto“: das Foto groß, darunter die erkannte Arbeit und die Vorschläge als Zeilen wie auf dem Blatt.
+/// Ergebnis „Aus Foto“: das Foto groß, darunter die erkannte Arbeit und die Vorschläge als Zeilen.
 /// Unten fest die Summe der Vorschläge und EIN Hauptknopf; „Neues Foto“ steht oben.
 struct PhotoSuggestionView: View {
     let image: UIImage
@@ -41,32 +41,16 @@ struct PhotoSuggestionView: View {
     var body: some View {
         let items = PhotoItems.lineItems(from: analysis)
         NavigationStack {
-            ScrollView {
+            FooterPage {
                 VStack(alignment: .leading, spacing: 0) {
                     photo
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(analysis.issue.title)
-                            .font(.app(.title2, .bold))
-                            .foregroundStyle(Palette.ink)
-                            .accessibilityAddTraits(.isHeader)
-                        if !analysis.trade.isEmpty {
-                            Text(analysis.trade).font(.app(.body)).foregroundStyle(Palette.muted).padding(.top, 2)
-                        }
-                        if isDemo { small(T("photo.demo")).padding(.top, 8) }
-                        safety
-                        if items.isEmpty {
-                            Text(T("photo.none")).font(.app(.body)).foregroundStyle(Palette.ink).padding(.top, 20)
-                        } else {
-                            suggestions(items)
-                        }
-                    }
-                    .padding(.horizontal, 20)
-                    .padding(.top, 18)
+                    VStack(alignment: .leading, spacing: 0) { result(items) }
+                        .padding(.horizontal, 20)
+                        .padding(.top, 18)
                 }
-                .padding(.bottom, 32)
+            } footer: {
+                bottomBar(items)
             }
-            .background(Palette.canvas.ignoresSafeArea())
-            .safeAreaInset(edge: .bottom, spacing: 0) { bottomBar(items) }
             .navigationTitle(T("photo.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -76,6 +60,24 @@ struct PhotoSuggestionView: View {
                     }
                 }
             }
+        }
+    }
+
+    @ViewBuilder
+    private func result(_ items: [LineItem]) -> some View {
+        Text(analysis.issue.title)
+            .font(.app(.title2, .semibold))
+            .foregroundStyle(Palette.ink)
+            .accessibilityAddTraits(.isHeader)
+        if !analysis.trade.isEmpty {
+            Text(analysis.trade).font(.app(.body)).foregroundStyle(Palette.muted).padding(.top, 2)
+        }
+        if isDemo { small(T("photo.demo")).padding(.top, 8) }
+        safety
+        if items.isEmpty {
+            Text(T("photo.none")).font(.app(.body)).foregroundStyle(Palette.ink).padding(.top, 20)
+        } else {
+            suggestions(items)
         }
     }
 
@@ -111,10 +113,9 @@ struct PhotoSuggestionView: View {
     private func suggestions(_ items: [LineItem]) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             GroupTitle(title: T("photo.items"))
-            Rectangle().fill(Palette.ink).frame(height: 1.2)
             ForEach(items) { item in
                 LineItemRow(item: item, isSmallBusiness: isSmallBusiness, showsBadge: false).padding(.vertical, 13)
-                Rectangle().fill(Palette.line).frame(height: 1)
+                Hairline()
             }
             small(T("photo.footer")).padding(.top, 12)
         }
@@ -124,14 +125,13 @@ struct PhotoSuggestionView: View {
         Text(text).font(.app(.footnote)).foregroundStyle(Palette.muted)
     }
 
+    @ViewBuilder
     private func bottomBar(_ items: [LineItem]) -> some View {
-        ActionBar {
-            if items.isEmpty {
-                Button(T("photo.retake"), action: onRetake).buttonStyle(InkPillStyle())
-            } else {
-                SumAndButton(title: T("photo.sum"), amount: items.reduce(0) { $0 + $1.netCents }.euro) {
-                    Button(T("photo.add")) { onAdd(items) }.buttonStyle(InkPillStyle())
-                }
+        if items.isEmpty {
+            Button(T("photo.retake"), action: onRetake).buttonStyle(InkPillStyle())
+        } else {
+            SumAndButton(title: T("photo.sum"), amount: items.reduce(0) { $0 + $1.netCents }.euro) {
+                Button(T("photo.add")) { onAdd(items) }.buttonStyle(InkPillStyle())
             }
         }
     }

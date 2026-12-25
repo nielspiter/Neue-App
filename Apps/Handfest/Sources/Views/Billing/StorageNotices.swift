@@ -38,8 +38,8 @@ struct StorageNotice: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 20)
         .padding(.vertical, 12)
-        .background(Palette.card.ignoresSafeArea(edges: .top))
-        .overlay(alignment: .bottom) { Rectangle().fill(Palette.edge).frame(height: 1) }
+        .background(Palette.canvas.ignoresSafeArea(edges: .top))
+        .overlay(alignment: .bottom) { Rectangle().fill(Palette.line).frame(height: 1) }
         .accessibilityElement(children: .contain)
     }
 }
@@ -51,7 +51,6 @@ struct StorageUnavailableView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                TapeStub().padding(.leading, -24).padding(.bottom, 14)
                 Text(T("storage.unavailable.title")).font(.app(.title2, .semibold)).accessibilityAddTraits(.isHeader)
                 Text(T("storage.unavailable.message")).font(.app(.body)).foregroundStyle(Palette.muted)
                 Button(T("storage.retry")) { store.retryLoading() }

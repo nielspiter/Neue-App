@@ -3,7 +3,7 @@ import PhotoCore
 import XCTest
 @testable import Handfest
 
-/// Prüfbericht P3, D3 und D5: Was wirklich im PDF steht, wie der Zollstock teilt und was „Alle Daten löschen“ entfernt.
+/// Prüfbericht P3, D3 und D5: Was wirklich im PDF steht, wie die Tagesskala rechnet und was „Alle Daten löschen“ entfernt.
 @MainActor
 final class BlattTests: XCTestCase {
     private typealias Cases = EInvoiceCases
@@ -69,23 +69,63 @@ final class BlattTests: XCTestCase {
         XCTAssertTrue(text.contains("1 / \(pdf.pageCount)"))
     }
 
-    // MARK: Zollstock
+    // MARK: Tagesskala
 
-    func testRulerSharesMatchTheAmounts() {
-        let widths = RulerBar.widths([75_000, 25_000], width: 360)
-        XCTAssertEqual(widths[0], 270, accuracy: 0.001)
-        XCTAssertEqual(widths[1], 90, accuracy: 0.001)
-        XCTAssertEqual(RulerBar.widths([0, 0], width: 360), [0, 0])
+    private func entry(_ day: Int?, _ cents: Int, today: Date) -> DayScaleModel.Entry {
+        DayScaleModel.Entry(id: UUID(), due: day.flatMap { Calendar.current.date(byAdding: .day, value: $0, to: today) }, cents: cents)
     }
 
-    func testRulerTicksAreFiveHundredEurosUntilTheyGetTooDense() {
-        XCTAssertEqual(RulerBar.step(for: 0), 50_000)
-        XCTAssertEqual(RulerBar.step(for: 700_000), 50_000)
-        XCTAssertEqual(RulerBar.step(for: 2_000_000), 50_000)       // 40 Striche
-        XCTAssertGreaterThan(RulerBar.step(for: 9_000_000), 50_000)
-        for total in [100, 5_000_000, 90_000_000, 5_000_000_000] {
-            XCTAssertLessThanOrEqual(total / RulerBar.step(for: total), 41, "\(total)")
-        }
+    func testDayScaleAddsUpToTheBigNumber() {
+        let today = Cases.date(2026, 12, 10)
+        let model = DayScaleModel([entry(-9, 134_887, today: today), entry(4, 45_994, today: today), entry(4, 1_000, today: today),
+                                   entry(8, 101_471, today: today), entry(-40, 5_000, today: today), entry(nil, 700, today: today)], today: today)
+        XCTAssertEqual(model.totalCents, 289_052)
+        XCTAssertEqual(model.bars.map(\.day), [-14, -9, 0, 4, 8], "älter als die Skala: ganz links")
+        XCTAssertTrue(model.bars[0].isOlder)
+        XCTAssertEqual(model.bars[3].cents, 46_994, "am selben Tag: eine Säule")
+        XCTAssertEqual(model.bars.filter(\.isOverdue).count, 2)
+        XCTAssertEqual(model.lastDueDay, 8, "Limette endet mit der letzten Fälligkeit")
+        XCTAssertEqual(model.height(of: model.bars[1], tallest: 72), 72)
+        XCTAssertEqual(model.height(of: model.bars[0], tallest: 72), 10, "kleine Beträge bleiben sichtbar")
+        XCTAssertEqual(DayScaleModel([], today: today).lastDueDay, 0)
+    }
+
+    func testTouchingLabelsKeepTheLargerAmount() {
+        let near = [CGRect(x: 100, y: 50, width: 40, height: 17), CGRect(x: 120, y: 55, width: 40, height: 17)]
+        let labels = DayScaleModel.labels(near, cents: [100, 200], fixed: .zero, raises: false)
+        XCTAssertNil(labels[0])
+        XCTAssertNotNil(labels[1])
+        let raised = DayScaleModel.labels(near, cents: [100, 200], fixed: .zero, raises: true)
+        XCTAssertEqual(raised.compactMap { $0 }.count, 2, "große Schrift: beide Beträge bleiben")
+    }
+
+    func testPaidHopCountsFromTheDueDate() {
+        let due = Cases.date(2026, 12, 1)
+        XCTAssertEqual(PaidHopModel(due: due, paid: Cases.date(2026, 12, 10)).late, 9)
+        XCTAssertEqual(PaidHopModel(due: due, paid: Cases.date(2026, 12, 10)).originDay, -9)
+        XCTAssertFalse(PaidHopModel(due: due, paid: Cases.date(2026, 12, 10)).isSqueezed)
+        XCTAssertTrue(PaidHopModel(due: due, paid: Cases.date(2027, 1, 30)).isSqueezed)
+        XCTAssertEqual(PaidHopModel(due: due, paid: Cases.date(2026, 11, 28)).originDay, 3, "früher bezahlt: der Fälligkeitstag liegt rechts")
+        XCTAssertEqual(PaidHopModel(due: due, paid: Cases.date(2026, 11, 28)).text, T("paid.early.days", 3))
+        XCTAssertEqual(PaidHopModel(due: due, paid: Cases.date(2026, 12, 2)).text, T("paid.late.one"))
+        XCTAssertEqual(PaidHopModel(due: due, paid: due).text, T("paid.onTime"))
+        XCTAssertEqual(PaidView.countText(2, late: 0), T("paid.open.both"))
+        XCTAssertEqual(PaidView.countText(1, late: 1), T("paid.open.oneLate"))
+        XCTAssertEqual(PaidView.countText(3, late: 1), T("paid.open.some", 3, 1))
+    }
+
+    func testOfferValidityCountsTheDaysLeft() {
+        var offer = BillingDocument(kind: .offer, number: "AN-1", issueDate: Cases.date(2026, 11, 15))
+        offer.dueDate = Cases.date(2026, 12, 15)
+        let end = Cases.date(2026, 12, 15)
+        let five = OfferValidity(offer: offer, end: end, today: Cases.date(2026, 12, 10))
+        XCTAssertEqual(five.daysLeft, 5)
+        XCTAssertEqual(five.ticksLeft, 5)
+        XCTAssertEqual(OfferValidity(offer: offer, end: end, today: Cases.date(2026, 12, 14)).text, T("offer.valid.one"))
+        XCTAssertEqual(OfferValidity(offer: offer, end: end, today: end).text, T("offer.valid.today"))
+        let expired = OfferValidity(offer: offer, end: end, today: Cases.date(2026, 12, 16))
+        XCTAssertTrue(expired.isExpired)
+        XCTAssertEqual(expired.ticksLeft, 0)
     }
 
     // MARK: Menüleiste
@@ -192,7 +232,22 @@ final class BlattTests: XCTestCase {
         XCTAssertTrue(data.documents.contains { $0.cancelledByNumber != nil })
         let draft = try XCTUnwrap(data.documents.first { $0.customer.name == SampleData.draftCustomer && $0.kind.isInvoice })
         XCTAssertTrue(Checklist.readyForEInvoice(draft, company: data.company))
-        let gap = try XCTUnwrap(data.documents.first { $0.kind.isInvoice && !$0.buyerReference.isEmpty && $0.customer.email.isEmpty })
+        var gap = draft
+        gap.customer.email = ""
         XCTAssertFalse(Checklist.readyForEInvoice(gap, company: data.company))
+    }
+
+    /// Die Beträge der Bilder: offen 2.823,52 €, davon 1.348,87 € überfällig; Auftrag Öztürk 1.072,41 € noch abzurechnen.
+    func testSampleAmountsMatchTheDesign() throws {
+        let store = BillingStore(fileURL: nil)
+        store.replaceAll(with: SampleData.make())
+        XCTAssertEqual(store.openSummary().open, 282_352)
+        XCTAssertEqual(store.openSummary().overdue, 134_887)
+        XCTAssertEqual(store.invoices(in: .drafts).map(\.totals.grossCents), [120_497])
+        XCTAssertEqual(store.offers.filter { store.status(of: $0) == .sent }.reduce(0) { $0 + $1.totals.grossCents }, 507_416)
+        let offer = try XCTUnwrap(store.offers.first { $0.customer.name == SampleData.finalCustomer })
+        XCTAssertEqual(store.timeline(forOffer: offer.id)?.headline, .unbilled(107_241, paid: 45_960, of: 153_201))
+        XCTAssertEqual(offer.workTitle, T("sample.work.backsplash"))
+        XCTAssertEqual(SampleData.starter().documents.count, NewDocument.freeDocuments)
     }
 }

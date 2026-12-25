@@ -3,8 +3,8 @@ import PhotoCore
 
 /// Menüleiste der App: Rechnungen · Angebote · [+ Neu] · Kunden · Mehr.
 /// Eigene Leiste statt der des Kerns, weil sie auf Unterseiten ganz verschwindet: Beim Schreiben und Senden gehört der
-/// untere Rand allein der Summe und dem Hauptknopf (Prüfbericht D1). Das Plus ist nur umrandet, damit je Bildschirm
-/// höchstens eine gefüllte Fläche steht; über dem gewählten Bereich liegt ein Stück Maßband.
+/// untere Rand allein der Summe und dem Hauptknopf (Prüfbericht D1). „Neu“ ist die schwarze Kapsel in der Mitte; der
+/// gewählte Bereich ist schwarz und fett, sonst nichts.
 struct MetrivaShell<Invoices: View, Offers: View, Customers: View, More: View>: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -52,65 +52,69 @@ struct MetrivaShell<Invoices: View, Offers: View, Customers: View, More: View>: 
     private var bar: some View {
         HStack(alignment: .top, spacing: 0) {
             tab("invoices", T("tab.invoices"), "doc.text")
-            tab("offers", T("tab.offers"), "doc.badge.clock")
-            Button {
-                onNew()
-            } label: {
-                VStack(spacing: 4) {
-                    Image(systemName: "plus")
-                        .font(.system(size: 15, weight: .semibold))
-                        .frame(width: 30, height: 24)
-                        .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous).stroke(Palette.ink, lineWidth: 1.8))
-                    if !typeSize.isAccessibilitySize {
-                        Text(T("tab.new")).font(.app(.caption2, .semibold)).lineLimit(1).minimumScaleFactor(0.8)
-                    }
-                }
-                .foregroundStyle(Palette.ink)
-                .frame(maxWidth: .infinity, minHeight: 48)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(T("new.a11y"))
+            tab("offers", T("tab.offers"), "text.bubble")
+            newButton
             tab("customers", T("tab.customers"), "person.2")
             tab("more", T("tab.more"), "ellipsis")
         }
-        .padding(.horizontal, 8)
-        .padding(.top, 14)
+        .padding(.horizontal, 6)
+        .padding(.top, 5)
         .background {
-            Palette.card
+            Palette.canvas
                 .ignoresSafeArea(edges: .bottom)
-                .overlay(alignment: .top) { Rectangle().fill(Palette.edge).frame(height: 1) }
+                .overlay(alignment: .top) { Hairline() }
         }
     }
 
+    private var newButton: some View {
+        let isLarge = typeSize.isAccessibilitySize
+        return Button {
+            onNew()
+        } label: {
+            VStack(spacing: 2) {
+                Image(systemName: "plus")
+                    .font(.system(size: isLarge ? 24 : 18, weight: .semibold))
+                    .foregroundStyle(Palette.onButton)
+                    .frame(width: isLarge ? 60 : 46, height: isLarge ? 42 : 31)
+                    .background(Palette.button, in: Capsule())
+                if !isLarge { word(T("tab.new"), isSelected: true) }
+            }
+            .frame(maxWidth: .infinity, minHeight: 49)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(T("new.a11y"))
+        .accessibilityShowsLargeContentViewer { Label(T("tab.new"), systemImage: "plus") }
+    }
+
+    private func word(_ text: String, isSelected: Bool) -> some View {
+        Text(text)
+            .font(.appSize(11.5, isSelected ? .semibold : .medium, relativeTo: .caption2))
+            .foregroundStyle(isSelected ? Palette.ink : Palette.muted)
+            .lineLimit(1)
+            .minimumScaleFactor(0.75)
+    }
+
     private func tab(_ id: String, _ title: String, _ symbol: String) -> some View {
-        let selected = selection == id
+        let isSelected = selection == id
+        let isLarge = typeSize.isAccessibilitySize
         return Button {
             selection = id
         } label: {
-            VStack(spacing: 4) {
+            VStack(spacing: 2) {
                 Image(systemName: symbol)
-                    .font(.system(size: 20, weight: selected ? .semibold : .regular))
-                    .symbolVariant(selected ? .fill : .none)
-                    .frame(height: 24)
-                if !typeSize.isAccessibilitySize {
-                    Text(title)
-                        .font(.app(.caption2, selected ? .semibold : .medium))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                }
+                    .font(.system(size: isLarge ? 28 : 20, weight: isSelected ? .semibold : .regular))
+                    .foregroundStyle(isSelected ? Palette.ink : Palette.muted)
+                    .frame(height: isLarge ? 42 : 31)
+                if !isLarge { word(title, isSelected: isSelected) }
             }
-            .foregroundStyle(selected ? Palette.ink : Palette.muted)
-            .frame(maxWidth: .infinity, minHeight: 48)
+            .frame(maxWidth: .infinity, minHeight: 49)
             .contentShape(Rectangle())
-            .overlay(alignment: .top) {
-                if selected { TapeTab().offset(y: -14) }
-            }
         }
         .buttonStyle(.plain)
         .accessibilityLabel(title)
         .accessibilityShowsLargeContentViewer { Label(title, systemImage: symbol) }
-        .accessibilityAddTraits(selected ? .isSelected : [])
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
 
@@ -127,7 +131,7 @@ struct PageHeader<Trailing: View>: View {
     var body: some View {
         HStack(alignment: .center) {
             Text(title)
-                .font(.app(.largeTitle, .bold))
+                .font(.app(.largeTitle, .semibold))
                 .foregroundStyle(Palette.ink)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
@@ -195,6 +199,6 @@ struct SearchBox: View {
         .onAppear { focused = true }
         .padding(.horizontal, 12)
         .frame(minHeight: 44)
-        .background(Palette.field, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .background(Palette.soft, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 }

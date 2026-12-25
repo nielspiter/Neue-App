@@ -1,9 +1,9 @@
 import SwiftUI
 import PhotoCore
 
-/// Senden (Prüfbericht D5): das ganze A4-Blatt, wie es beim Kunden ankommt, darunter die Pflichtangaben als grüne Zeile
-/// (oder rot die Lücke mit dem Weg dorthin) und der Schalter für die XRechnung, als schlichte Zeilen mit feinen Linien. Unten fest EIN Hauptknopf: fehlende Angabe ergänzen, senden
-/// oder erinnern. „Nur PDF teilen“ und die Vorschau liegen im „…“-Menü.
+/// Senden (Prüfbericht D5): oben das echte PDF, wie es beim Kunden ankommt, darunter Empfänger, Pflichtangaben (oder rot
+/// die Lücke mit dem Weg dorthin) und der Schalter für die XRechnung als schlichte Zeilen. Unten EIN Hauptknopf: fehlende
+/// Angabe ergänzen, senden oder erinnern. „Nur PDF teilen“ und die Vorschau liegen im „…“-Menü.
 struct SendView: View {
     @Environment(BillingStore.self) private var store
     @Environment(Navigator.self) private var navigator
@@ -46,49 +46,17 @@ struct SendView: View {
     private func content(_ doc: BillingDocument) -> some View {
         let company = store.issuer(for: doc)
         let now = SendSituation(doc: doc, checks: store.checks(for: doc), hasSentXML: SentArchive.file("xml", for: doc.id) != nil, today: store.today)
-        return ScrollView {
-            VStack(spacing: 0) {
-                Button { showPreview = true } label: {
-                    MiniSheet(doc: doc.asIssued, company: company, showsXML: now.shareXML)
+        return FooterPage(showsLine: false) {
+            VStack(alignment: .leading, spacing: 0) {
+                sheet(doc, company: company, now)
+                VStack(alignment: .leading, spacing: 0) {
+                    recipientRow(doc)
+                    if now.isInvoice { checkLines(doc, now) }
                 }
-                .buttonStyle(.plain)
-                .accessibilityHint(T("send.preview.hint"))
-                .padding(.top, 12)
-
-                if now.isInvoice {
-                    checkLines(doc, now).padding(.top, 26)
-                }
-
-                Text(T("send.advice.short"))
-                    .font(.app(.footnote))
-                    .foregroundStyle(Palette.muted)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.top, 14)
+                .padding(.horizontal, 20)
             }
-            .padding(.horizontal, 20)
-            .padding(.bottom, 32)
-        }
-        .background(Palette.desk.ignoresSafeArea())
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            ActionBar {
-                VStack(spacing: 2) {
-                    mainButton(doc, company: company, now)
-                    if let sent = doc.sentAt {
-                        Text(T("send.sentOn", sent.formatted(.dateTime.day().month(.abbreviated).year().locale(LanguageSettings.shared.locale))))
-                            .font(.app(.subheadline))
-                            .foregroundStyle(Palette.ok)
-                            .frame(minHeight: 44)
-                    } else if !now.isBlocked {
-                        Button(T("send.markSentLong")) {
-                            if doc.kind == .offer { store.markSent(doc.id) } else { confirmMark = true }
-                        }
-                        .font(.app(.subheadline, .semibold))
-                        .foregroundStyle(Palette.ink)
-                        .buttonStyle(.plain)
-                        .frame(minHeight: 44)
-                    }
-                }
-            }
+        } footer: {
+            footer(doc, company: company, now)
         }
         .navigationTitle(T("send.title"))
         .navigationBarTitleDisplayMode(.inline)
@@ -155,6 +123,70 @@ struct SendView: View {
         }
     }
 
+    // MARK: Blatt und Empfänger
+
+    private func sheet(_ doc: BillingDocument, company: Company, _ now: SendSituation) -> some View {
+        let sums = DocumentSums(doc.asIssued)
+        return Button { showPreview = true } label: {
+            PDFSheetImage(key: FileKey(doc: doc, company: company, xml: false), size: CGSize(width: 243, height: 344)) {
+                SendFiles.pdf(doc: doc, company: company).data
+            }
+            .shadow(color: .black.opacity(0.10), radius: 12, y: 4)
+            .frame(maxWidth: .infinity, minHeight: 380)
+            .background(Palette.soft)
+            .overlay(alignment: .bottomTrailing) {
+                Image(systemName: "arrow.up.left.and.arrow.down.right")
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(Palette.ink)
+                    .frame(width: 44, height: 44)
+                    .background(Palette.canvas, in: Circle())
+                    .overlay(Circle().strokeBorder(Palette.line, lineWidth: 1))
+                    .padding(20)
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityLabel(T("send.headline", sums.total.cents.euro, doc.customer.name) + ", " + DocumentPDF.title(doc) + " " + doc.number
+            + ", " + (now.shareXML ? T("send.format.both") : T("send.format.pdf")))
+        .accessibilityHint(T("send.preview.hint"))
+    }
+
+    /// An wen: Ein Tipp ändert oder ergänzt die E-Mail. Auf einer ausgestellten Rechnung steht sie fest.
+    private func recipientRow(_ doc: BillingDocument) -> some View {
+        let email = doc.customer.email
+        let isFixed = doc.isLocked && !email.isEmpty
+        let edit: () -> Void = { fixing = FixTarget(key: .buyerEmail) }
+        return FormRow(action: isFixed ? nil : edit, minHeight: 53) {
+            SideBySide(alignment: .firstTextBaseline) {
+                Text(T("send.to")).font(.app(.body)).foregroundStyle(Palette.muted)
+            } trailing: {
+                Text(email.isEmpty ? T("send.addEmail") : email)
+                    .font(.app(.body))
+                    .foregroundStyle(Palette.ink)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.8)
+            }
+        }
+    }
+
+    private func footer(_ doc: BillingDocument, company: Company, _ now: SendSituation) -> some View {
+        VStack(spacing: 2) {
+            mainButton(doc, company: company, now)
+            if let sent = doc.sentAt {
+                Text(T("send.sentOn", sent.formatted(.dateTime.day().month(.abbreviated).year().locale(LanguageSettings.shared.locale))))
+                    .font(.app(.subheadline))
+                    .foregroundStyle(Palette.muted)
+                    .frame(minHeight: 44)
+            } else if !now.isBlocked {
+                Button(T("send.markSentLong")) {
+                    if doc.kind == .offer { store.markSent(doc.id) } else { confirmMark = true }
+                }
+                .buttonStyle(QuietButtonStyle())
+            }
+        }
+    }
+
     private func naming(_ doc: BillingDocument) -> String {
         doc.number + " · " + (doc.customer.name.isEmpty ? T("doc.noCustomer") : doc.customer.name)
     }
@@ -169,28 +201,25 @@ struct SendView: View {
     private func checkLines(_ doc: BillingDocument, _ now: SendSituation) -> some View {
         let missing = now.checks.filter { !$0.ok }
         let done = now.checks.count - missing.count
-        return VStack(spacing: 0) {
-            divider
+        return VStack(alignment: .leading, spacing: 0) {
             Button {
                 withAnimation(.snappy) { showAllChecks.toggle() }
             } label: {
-                HStack(spacing: 10) {
+                HStack(spacing: 12) {
                     Image(systemName: missing.isEmpty ? "checkmark" : "exclamationmark")
-                        .font(.app(.body, .bold))
-                        .frame(width: 20)
+                        .font(.app(.body, .semibold))
+                        .frame(minWidth: 18)
                         .accessibilityHidden(true)
                     Text(T("send.checks.line", done, now.checks.count))
-                        .font(.app(.body, .semibold))
+                        .font(.app(.body))
                         .monospacedDigit()
                         .multilineTextAlignment(.leading)
                     Spacer(minLength: 8)
-                    Image(systemName: showAllChecks ? "chevron.up" : "chevron.down")
-                        .font(.app(.footnote, .semibold))
-                        .foregroundStyle(Palette.faint)
-                        .accessibilityHidden(true)
+                    RowArrow(symbol: showAllChecks ? "chevron.up" : "chevron.down")
                 }
-                .foregroundStyle(missing.isEmpty ? Palette.ok : Palette.alert)
-                .padding(.vertical, 16)
+                .foregroundStyle(missing.isEmpty ? Palette.ink : Palette.alert)
+                .padding(.vertical, 11)
+                .frame(minHeight: 53)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -198,39 +227,45 @@ struct SendView: View {
 
             if showAllChecks {
                 ForEach(missing + now.checks.filter(\.ok), id: \.key) { item in
-                    divider
-                    if item.ok {
-                        checkLine(item)
-                    } else {
-                        gapLine(item, more: 0, doc)
-                    }
+                    if item.ok { checkLine(item) } else { gapLine(item, more: 0, doc) }
                 }
+                Text(T("send.advice.short"))
+                    .font(.app(.footnote))
+                    .foregroundStyle(Palette.muted)
+                    .padding(.top, 6)
+                    .padding(.bottom, 14)
             } else if let first = missing.first {
-                divider
                 gapLine(first, more: missing.count - 1, doc)
             }
+            Hairline()
+            attachRow(doc, now)
+        }
+    }
 
-            if now.isInvoice {
-                divider
-                Toggle(T("send.xrechnung.attach"), isOn: Binding(get: { now.withXML }, set: { on in
-                    var updated = doc
-                    updated.wantsEInvoice = on
-                    store.save(updated)
-                }))
-                .tint(Palette.ok)
-                .foregroundStyle(Palette.ink)
-                .padding(.vertical, 12)
-                divider
+    private func attachRow(_ doc: BillingDocument, _ now: SendSituation) -> some View {
+        VStack(spacing: 0) {
+            Toggle(isOn: Binding(get: { now.withXML }, set: { on in
+                var updated = doc
+                updated.wantsEInvoice = on
+                store.save(updated)
+            })) {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(T("send.xrechnung.attach")).font(.app(.body)).foregroundStyle(Palette.ink)
+                    Text(T("send.xrechnung.sub")).font(.app(.subheadline)).foregroundStyle(Palette.muted)
+                }
             }
+            .toggleStyle(InkSwitchStyle())
+            .padding(.vertical, 11)
+            Hairline()
         }
     }
 
     private func checkLine(_ item: ChecklistItem) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 10) {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
             Image(systemName: "checkmark")
-                .font(.app(.footnote, .bold))
-                .foregroundStyle(Palette.ok)
-                .frame(width: 20)
+                .font(.app(.footnote, .semibold))
+                .foregroundStyle(Palette.ink)
+                .frame(minWidth: 18)
                 .accessibilityHidden(true)
             Text(T("check.\(item.key.rawValue)")).font(.app(.subheadline)).foregroundStyle(Palette.muted)
             Spacer(minLength: 0)
@@ -260,7 +295,7 @@ struct SendView: View {
                 }
                 .multilineTextAlignment(.leading)
                 Spacer(minLength: 8)
-                if !isFixed { Image(systemName: "chevron.right").foregroundStyle(Palette.faint).accessibilityHidden(true) }
+                if !isFixed { RowArrow() }
             }
             .padding(.vertical, 12)
             .contentShape(Rectangle())
@@ -274,16 +309,12 @@ struct SendView: View {
         return T("check.\(key.rawValue).fix")
     }
 
-    private var divider: some View {
-        Rectangle().fill(Palette.edge).frame(height: 1)
-    }
-
     // MARK: Hauptknopf
 
     @ViewBuilder
     private func mainButton(_ doc: BillingDocument, company: Company, _ now: SendSituation) -> some View {
         if files.isEmpty {
-            ProgressView().frame(maxWidth: .infinity, minHeight: 56)
+            ProgressView().frame(maxWidth: .infinity, minHeight: 54)
         } else if case .fix(let key) = now.step {
             // Die gewählte E-Rechnung bleibt gewählt; der Hauptknopf führt zur fehlenden Angabe.
             Button(fixTitle(key, doc)) { fix(key) }
@@ -329,9 +360,9 @@ struct SendView: View {
         return Self.companyKeys.contains(key) ? T("send.fixCompany") : T("send.fixMissing")
     }
 
-    /// Führt genau dorthin, wo die Angabe fehlt: Kunde, Betrieb, Angaben oder Hinweis; nur Positionen gehen zurück aufs Blatt.
+    /// Führt genau dorthin, wo die Angabe fehlt: Kunde, Betrieb, Angaben oder Hinweis; nur Positionen gehen zurück ins Formular.
     private func fix(_ key: ChecklistItem.Key) {
-        // Schon bezahlt, aber nie gesendet: Das Blatt erklärt, dass zuerst die Zahlung weg muss.
+        // Schon bezahlt, aber nie gesendet: Das Formular erklärt, dass zuerst die Zahlung weg muss.
         if isHeldByPayment(store.document(documentID)), !Self.companyKeys.contains(key), key != .buyerEmail, key != .partialTooLate {
             dismiss()
             return
@@ -368,7 +399,7 @@ struct SendView: View {
         return T("reminder.text", doc.number, date, doc.totals.dueCents.euro, company.party.name)
     }
 
-    private struct FileKey: Equatable {
+    private struct FileKey: Hashable {
         let doc: BillingDocument
         let company: Company
         let xml: Bool
@@ -421,83 +452,6 @@ struct CustomerFixSheet: View {
             .onAppear { focused = true }
             .onDisappear { if party != doc.customer { doc.customer = party } }
         }
-    }
-}
-
-/// Das Blatt in klein im Maß eines A4-Blatts (immer hell wie Papier): Kunde, Positionen und Summe bleiben lesbar.
-struct MiniSheet: View {
-    let doc: BillingDocument
-    let company: Company
-    let showsXML: Bool
-
-    private var items: [LineItem] { doc.items.filter { !$0.isSuggestion } }
-    private static let shown = 4
-    private static let width: CGFloat = 268
-
-    var body: some View {
-        let sums = DocumentSums(doc)
-        VStack(alignment: .leading, spacing: 0) {
-            Text(company.party.name.isEmpty ? " " : company.party.name)
-                .font(.appFixed(15, .bold))
-                .lineLimit(1)
-                .padding(.bottom, 20)
-            Text(doc.customer.name.isEmpty ? T("doc.noCustomer") : doc.customer.name)
-                .font(.appFixed(14, .semibold))
-                .lineLimit(2)
-            Text(address)
-                .font(.appFixed(11))
-                .foregroundStyle(Palette.muted)
-                .lineLimit(2)
-                .padding(.top, 2)
-            Text(DocumentPDF.title(doc) + " " + doc.number)
-                .font(.appFixed(12, .semibold))
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-                .padding(.top, 18)
-            Rectangle().fill(Palette.ink).frame(height: 1).padding(.top, 6)
-            ForEach(items.prefix(Self.shown)) { item in itemRow(item) }
-            if items.count > Self.shown {
-                Text("+ \(items.count - Self.shown)").font(.appFixed(11)).foregroundStyle(Palette.muted).padding(.top, 5)
-            }
-            Spacer(minLength: 16)
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(sums.total.title).font(.appFixed(11)).foregroundStyle(Palette.muted).lineLimit(2)
-                Spacer(minLength: 0)
-                Text(sums.total.cents.euro)
-                    .font(.appFixed(20, .semibold))
-                    .monospacedDigit()
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                    .layoutPriority(1)
-            }
-            RulerLine(height: 3).padding(.top, 4)
-            Text(showsXML ? T("send.format.both") : T("send.format.pdf"))
-                .font(.appFixed(10.5))
-                .foregroundStyle(Palette.muted)
-                .padding(.top, 8)
-        }
-        .foregroundStyle(Palette.ink)
-        .padding(20)
-        .frame(width: Self.width, alignment: .topLeading)
-        .frame(minHeight: Self.width * 297 / 210)
-        .paperSurface()
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(T("send.headline", sums.total.cents.euro, doc.customer.name) + ", " + DocumentPDF.title(doc) + " " + doc.number))
-    }
-
-    private var address: String {
-        [doc.customer.street, [doc.customer.postcode, doc.customer.city].filter { !$0.isEmpty }.joined(separator: " ")]
-            .filter { !$0.isEmpty }.joined(separator: "\n")
-    }
-
-    private func itemRow(_ item: LineItem) -> some View {
-        HStack(alignment: .firstTextBaseline) {
-            Text(item.title).lineLimit(1)
-            Spacer(minLength: 6)
-            Text(Money.germanText(item.netCents)).monospacedDigit()
-        }
-        .font(.appFixed(11))
-        .padding(.top, 6)
     }
 }
 

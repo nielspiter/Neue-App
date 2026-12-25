@@ -1,9 +1,25 @@
 import SwiftUI
 import PhotoCore
 
-/// Ziel in einem Navigationsstapel: ein Dokument öffnen.
+/// Ziel in einem Navigationsstapel: ein Dokument öffnen, oder bei einem Angebot den ganzen Auftrag im Verlauf.
 struct DocRoute: Hashable {
     let id: UUID
+    var isJob = false
+}
+
+/// Ziel im Bereich „Kunden“.
+enum CustomerRoute: Hashable {
+    case customer(UUID)
+    case job(UUID)
+}
+
+/// Öffnet, was hinter einem Eintrag steckt.
+struct DocDestination: View {
+    let route: DocRoute
+
+    var body: some View {
+        if route.isJob { JobTimelineView(offerID: route.id) } else { DocumentEditorView(documentID: route.id) }
+    }
 }
 
 /// Wer gerade welchen Bereich zeigt (Menü und geöffnete Dokumente), damit z. B. „In Rechnung umwandeln“
@@ -14,10 +30,10 @@ final class Navigator {
     var tab = "invoices"
     var invoicePath: [DocRoute] = []
     var offerPath: [DocRoute] = []
-    var customerPath: [UUID] = []
-    /// Nur für Bildschirmfotos: Auftrag, dessen Verlauf gleich offen sein soll.
-    var shotJob: UUID?
-    /// Neues Blatt, das gleich mit dem Aufmaß beginnen soll.
+    var customerPath: [CustomerRoute] = []
+    /// Gerade bezahlte Rechnung: Die Seite „… hat bezahlt.“ liegt über allem.
+    var paid: PaidMoment?
+    /// Neues Dokument, das gleich mit dem Aufmaß beginnen soll.
     var measureFor: UUID?
 
     /// Auf Unterseiten (Schreiben, Senden, Kunde) gibt es keine Menüleiste und kein Plus (Prüfbericht D1).
@@ -34,6 +50,13 @@ final class Navigator {
         invoicePath = []
         offerPath = []
         customerPath = []
+        paid = nil
+    }
+
+    /// Nach „Als bezahlt markieren“: zeigt die Seite dazu, sobald wirklich nichts mehr offen ist.
+    func celebrate(_ id: UUID, in store: BillingStore) {
+        guard let doc = store.document(id), store.status(of: doc) == .paid, let last = doc.payments.last else { return }
+        paid = PaidMoment(id: id, cents: last.amountCents, date: last.date)
     }
 
     func open(_ doc: BillingDocument) {
@@ -45,6 +68,13 @@ final class Navigator {
             invoicePath = [DocRoute(id: doc.id)]
         }
     }
+}
+
+/// Eine Rechnung ist eben bezahlt worden.
+struct PaidMoment: Identifiable, Hashable {
+    let id: UUID
+    let cents: Int
+    let date: Date
 }
 
 extension Int {
@@ -63,9 +93,8 @@ extension DocumentStatus {
     var tint: Color {
         switch self {
         case .draft, .declined, .cancelled: Palette.muted
-        case .sent, .partlyPaid: Palette.ink
+        case .sent, .partlyPaid, .paid, .accepted: Palette.ink
         case .overdue: Palette.alert
-        case .paid, .accepted: Palette.limeInk
         }
     }
 }

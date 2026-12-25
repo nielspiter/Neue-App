@@ -2,7 +2,7 @@ import UIKit
 import PhotoCore
 
 /// PDF eines Angebots oder einer Rechnung als Geschäftsbrief (A4, Anschriftfeld wie im Fensterumschlag), im selben Aufbau
-/// wie das Blatt beim Schreiben: Briefkopf, Kunde, Angaben, Positionen, Summen mit grünem Zollstock-Strich.
+/// wie das Blatt beim Schreiben: Briefkopf, Kunde, Angaben, Positionen, Summen mit einer schwarzen Linie darüber.
 /// Die Angaben folgen § 14 Abs. 4 und 5 UStG; ob alles vollständig ist, zeigt die Prüfliste vor dem Senden.
 enum DocumentPDF {
     static func data(for doc: BillingDocument, company: Company) -> Data {

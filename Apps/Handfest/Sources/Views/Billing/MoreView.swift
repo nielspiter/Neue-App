@@ -1,110 +1,121 @@
 import SwiftUI
 import PhotosUI
+import StoreKit
 import PhotoCore
 
-/// Bereich „Mehr“: oben der eigene Briefkopf als Papier, darunter zwei Gruppen mit Zeilen (Wert rechts, Pfeil). Was man
-/// selten ändert, liegt eine Seite tiefer: Vorgaben für Rechnungen und alles rund um Abo, Datenschutz und Hilfe.
+/// Bereich „Mehr“: oben der eigene Briefkopf wie auf jeder Rechnung, darunter schlichte Zeilen (Wert rechts, Pfeil). Was
+/// man selten ändert, liegt eine Seite tiefer.
 struct MoreView: View {
     @Environment(BillingStore.self) private var store
     @Environment(Navigator.self) private var navigator
     @Environment(CoreServices.self) private var core
+    @State private var managesPlus = false
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    PageHeader(title: T("tab.more")).padding(.top, 8)
-                    letterhead.padding(.top, 16)
-                    GroupTitle(title: T("more.work"))
-                    link(T("articles.title"), value: store.articles.isEmpty ? "" : "\(store.articles.count)") { ArticlesView() }
-                    link(T("more.defaults"), value: T("more.grid.days", store.company.paymentDays).unbroken) { InvoiceDefaultsView() }
-                    link(T("overview.andTax"), isLast: true) { OverviewView() }
-                    GroupTitle(title: T("more.app"))
-                    if core.purchases.hasAccess {
-                        link(T("more.plus"), value: T("more.plus.active")) { corePage }
-                    } else {
-                        Button { core.isPaywallPresented = true } label: { MoreRow(title: T("more.plus"), value: T("more.plus.free")) }
-                            .buttonStyle(.plain)
+                    PageHeader(title: T("tab.more")).padding(.top, 8).padding(.horizontal, 20)
+                    LetterheadCard(company: store.company).padding(.top, 10)
+                    VStack(alignment: .leading, spacing: 0) {
+                        business
+                        appGroup
+                        Text(T("more.local"))
+                            .font(.app(.footnote))
+                            .foregroundStyle(Palette.muted)
+                            .padding(.top, 22)
                     }
-                    link(T("language.title"), value: LanguageSettings.shared.choice.nativeName) { LanguageView() }
-                    link(T("more.core"), isLast: true) { corePage }
-                    Text(T("more.local"))
-                        .font(.app(.footnote))
-                        .foregroundStyle(Palette.muted)
-                        .padding(.top, 22)
+                    .padding(.horizontal, 20)
                 }
-                .padding(.horizontal, 20)
                 .padding(.bottom, 32)
             }
             .coversStatusBar()
             .background(Palette.canvas.ignoresSafeArea())
             .navigationTitle(T("tab.more"))
             .toolbar(.hidden, for: .navigationBar)
+            .manageSubscriptionsSheet(isPresented: $managesPlus)
         }
     }
 
-    private func link<Destination: View>(_ title: String, value: String = "", isLast: Bool = false,
+    @ViewBuilder
+    private var business: some View {
+        link(T("more.letterhead.edit"), isStrong: true) { CompanyForm() }
+        link(T("articles.title"), value: store.articles.isEmpty ? "" : "\(store.articles.count)") { ArticlesView() }
+        NavigationLink { InvoiceDefaultsView() } label: {
+            MoreRow(title: T("more.defaults"), value: T("more.grid.days", store.company.paymentDays).unbroken, termDays: store.company.paymentDays)
+        }
+        .buttonStyle(.plain)
+        link(T("overview.andTax"), value: String(Calendar.current.component(.year, from: store.today)), isLast: true) { OverviewView() }
+    }
+
+    @ViewBuilder
+    private var appGroup: some View {
+        GroupTitle(title: T("more.app"))
+        // Mit Abo führt die Zeile dorthin, wo man es verwaltet und kündigt (Apple), sonst zur Bezahlseite.
+        Button {
+            if core.purchases.hasAccess { managesPlus = true } else { core.isPaywallPresented = true }
+        } label: {
+            MoreRow(title: T("more.plus"), value: core.purchases.hasAccess ? T("more.plus.active") : T("more.plus.free"))
+        }
+        .buttonStyle(.plain)
+        link(T("language.title"), value: LanguageSettings.shared.choice.nativeName) { LanguageView() }
+        link(T("more.core"), isLast: true) { corePage }
+    }
+
+    private func link<Destination: View>(_ title: String, value: String = "", isLast: Bool = false, isStrong: Bool = false,
                                          @ViewBuilder destination: () -> Destination) -> some View {
-        NavigationLink(destination: destination) { MoreRow(title: title, value: value, isLast: isLast) }
+        NavigationLink(destination: destination) { MoreRow(title: title, value: value, isLast: isLast, isStrong: isStrong) }
             .buttonStyle(.plain)
     }
 
-    /// Abo, Datenschutz, Hilfe und „Alle Daten löschen“ aus dem Kern.
+    /// Datenschutz, Hilfe und „Alle Daten löschen“ aus dem Kern; dessen Abo-Block steht am Ende.
     private var corePage: some View {
         CoreSettingsView(
-            layout: CoreSettingsLayout(order: [.subscription, .privacy, .help, .legal, .app], titles: [.subscription: T("more.plus")]),
+            layout: CoreSettingsLayout(order: [.privacy, .help, .legal, .app, .subscription], titles: [.subscription: T("more.plus")]),
             onDeleteAllData: { AppReset.deleteAll(store: store, navigator: navigator) }
         ) { EmptyView() }
             .scrollContentBackground(.hidden)
-            .background(Palette.canvas.ignoresSafeArea())
+            .background(Palette.soft.ignoresSafeArea())
             .navigationTitle(T("more.core"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar(.visible, for: .navigationBar)
     }
 
-    // MARK: Briefkopf
+}
 
-    /// So steht der Betrieb auf jeder Rechnung: Name, Anschrift, Steuernummern und Konto. Ein Tipp öffnet alle Felder.
-    private var letterhead: some View {
-        let c = store.company
-        let p = c.party
-        let address = [p.contactPerson, p.street, [p.postcode, p.city].filter { !$0.isEmpty }.joined(separator: " ")]
-            .filter { !$0.isEmpty }.joined(separator: "\n")
-        return NavigationLink { CompanyForm() } label: {
-            VStack(alignment: .leading, spacing: 0) {
-                HStack(alignment: .top, spacing: 12) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(p.name.isEmpty ? T("more.company.missing") : p.name)
-                            .font(.app(.title2, .bold))
-                            .foregroundStyle(p.name.isEmpty ? Palette.alert : Palette.ink)
-                        if !address.isEmpty { Text(address).font(.app(.subheadline)).foregroundStyle(Palette.muted) }
-                    }
-                    Spacer(minLength: 8)
-                    if let logo = ImageStore.load(c.logoFileName) {
-                        Image(uiImage: logo).resizable().scaledToFit().frame(width: 56, height: 44)
-                            .accessibilityHidden(true)
-                    }
+/// So steht der Betrieb auf jeder Rechnung: Name, Anschrift, Steuernummern und Konto, flach auf hellem Grund.
+private struct LetterheadCard: View {
+    let company: Company
+
+    var body: some View {
+        let party = company.party
+        let address = [party.street, [party.postcode, party.city].filter { !$0.isEmpty }.joined(separator: " ")]
+            .filter { !$0.isEmpty }.joined(separator: ", ")
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .top, spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(party.name.isEmpty ? T("more.company.missing") : party.name)
+                        .font(.app(.title2, .semibold))
+                        .foregroundStyle(party.name.isEmpty ? Palette.alert : Palette.ink)
+                    if !address.isEmpty { Text(address).font(.app(.subheadline)).foregroundStyle(Palette.muted) }
                 }
-                Rectangle().fill(Palette.ink).frame(height: 1.2).padding(.vertical, 14)
-                VStack(spacing: 7) {
-                    fact(T("more.grid.taxNumber"), p.taxNumber)
-                    fact(T("more.grid.vatID"), p.vatID)
-                    fact("IBAN", c.iban)
+                Spacer(minLength: 0)
+                if let logo = ImageStore.load(company.logoFileName) {
+                    Image(uiImage: logo).resizable().scaledToFit().frame(maxWidth: 88, maxHeight: 44, alignment: .topTrailing)
+                        .accessibilityHidden(true)
                 }
-                Text(T("more.letterhead.edit"))
-                    .font(.app(.subheadline, .semibold))
-                    .foregroundStyle(Palette.ok)
-                    .padding(.top, 16)
             }
-            .multilineTextAlignment(.leading)
-            .padding(20)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .paperSurface(marks: false)
-            .contentShape(Rectangle())
+            Rectangle().fill(Palette.ink).frame(height: 1).padding(.vertical, 14)
+            VStack(alignment: .leading, spacing: 7) {
+                fact(T("more.grid.taxNumber"), party.taxNumber)
+                fact(T("more.grid.vatID"), party.vatID)
+                fact("IBAN", company.iban)
+            }
         }
-        .buttonStyle(.plain)
+        .padding(20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Palette.soft)
         .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isButton)
     }
 
     private func fact(_ title: String, _ value: String) -> some View {
@@ -119,28 +130,31 @@ struct MoreView: View {
     }
 }
 
-/// Eine Zeile in „Mehr“: Titel, rechts leise der heutige Wert, Pfeil.
+/// Eine Zeile in „Mehr“: Titel, rechts leise der heutige Wert, Pfeil. Vor einem Zahlungsziel steht es als kleine Skala.
 struct MoreRow: View {
     let title: String
     var value = ""
     var isLast = false
+    var isStrong = false
+    var termDays = 0
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack(spacing: 10) {
-                SideBySide(alignment: .firstTextBaseline) {
-                    Text(title).font(.app(.body, .medium)).foregroundStyle(Palette.ink)
+            HStack(spacing: 12) {
+                SideBySide {
+                    Text(title).font(.app(.body, isStrong ? .semibold : .regular)).foregroundStyle(Palette.ink)
                 } trailing: {
-                    if !value.isEmpty { Text(value).font(.app(.body)).foregroundStyle(Palette.muted) }
+                    HStack(spacing: 10) {
+                        if termDays > 0 { TermScale(days: termDays) }
+                        if !value.isEmpty { Text(value).font(.app(.body)).monospacedDigit().foregroundStyle(Palette.muted) }
+                    }
                 }
                 .multilineTextAlignment(.leading)
-                Image(systemName: "chevron.right")
-                    .font(.app(.footnote, .semibold))
-                    .foregroundStyle(Palette.faint)
-                    .accessibilityHidden(true)
+                RowArrow()
             }
-            .padding(.vertical, 15)
-            if !isLast { Rectangle().fill(Palette.line).frame(height: 1) }
+            .padding(.vertical, 11)
+            .frame(minHeight: 53)
+            if !isLast { Hairline() }
         }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
@@ -158,10 +172,10 @@ struct InvoiceDefaultsView: View {
                     Text(T("more.paymentDays", store.company.paymentDays))
                 }
                 DepositStepper()
-                Toggle(T("more.prefersEInvoice"), isOn: binding(\.prefersEInvoice)).tint(Palette.ok)
+                Toggle(T("more.prefersEInvoice"), isOn: binding(\.prefersEInvoice)).toggleStyle(InkSwitchStyle())
             }
             Section {
-                Toggle(T("more.smallBusiness"), isOn: binding(\.isSmallBusiness)).tint(Palette.ok)
+                Toggle(T("more.smallBusiness"), isOn: binding(\.isSmallBusiness)).toggleStyle(InkSwitchStyle())
             } footer: {
                 Text(T("more.smallBusiness.footer"))
             }
@@ -170,7 +184,7 @@ struct InvoiceDefaultsView: View {
             }
         }
         .scrollContentBackground(.hidden)
-        .background(Palette.canvas.ignoresSafeArea())
+        .background(Palette.soft.ignoresSafeArea())
         .navigationTitle(T("more.defaults"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
@@ -238,7 +252,7 @@ struct CompanyForm: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
         .scrollContentBackground(.hidden)
-        .background(Palette.canvas.ignoresSafeArea())
+        .background(Palette.soft.ignoresSafeArea())
         .onAppear {
             if !loaded { company = store.company; loaded = true }
         }
@@ -286,7 +300,7 @@ struct ArticlesView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
         .scrollContentBackground(.hidden)
-        .background(Palette.canvas.ignoresSafeArea())
+        .background(Palette.soft.ignoresSafeArea())
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
@@ -338,7 +352,7 @@ struct OverviewView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
         .scrollContentBackground(.hidden)
-        .background(Palette.canvas.ignoresSafeArea())
+        .background(Palette.soft.ignoresSafeArea())
     }
 }
 
@@ -371,7 +385,7 @@ struct LanguageView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
         .scrollContentBackground(.hidden)
-        .background(Palette.canvas.ignoresSafeArea())
+        .background(Palette.soft.ignoresSafeArea())
     }
 }
 
@@ -444,7 +458,7 @@ struct DueReminderToggle: View {
         })) {
             Text(T("due.toggle"))
         }
-        .tint(Palette.ok)
+        .toggleStyle(InkSwitchStyle())
         .task(id: scenePhase) {
             // In den iPhone-Einstellungen kann sich die Erlaubnis geändert haben.
             if isOn { isDenied = await !Reminders.isAuthorized() }

@@ -57,7 +57,7 @@ enum AppFont {
     @MainActor static func applyToNavigationBar() {
         let bar = UINavigationBar.appearance()
         bar.titleTextAttributes = [.font: ui(semibold, size: 17)]
-        bar.largeTitleTextAttributes = [.font: ui(bold, size: 34)]
+        bar.largeTitleTextAttributes = [.font: ui(semibold, size: 34)]
     }
 }
 
@@ -67,7 +67,12 @@ extension Font {
         return .custom(AppFont.name(chosen), size: AppFont.size(style), relativeTo: style)
     }
 
-    /// Feste Größe (Miniatur-Blatt, Stempel) oder eine schon mitgewachsene Größe.
+    /// Eigene Grundgröße, die mit der Textgröße des iPhones wächst.
+    static func appSize(_ size: CGFloat, _ weight: Font.Weight = .regular, relativeTo style: Font.TextStyle) -> Font {
+        .custom(AppFont.name(weight), size: size, relativeTo: style)
+    }
+
+    /// Feste Größe (Skalen, Blatt-Vorschau) oder eine schon mitgewachsene Größe.
     static func appFixed(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font {
         .custom(AppFont.name(weight), fixedSize: size)
     }
