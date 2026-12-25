@@ -1,29 +1,30 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). Höchstens 26.
-1-begruessung -shotStage 0
-1b-rolle -shotStage 0 -shotQuestion 1
-3-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
-3-heute -shotStage 2 -seedDemo YES
-3b-heute-leer -shotStage 2
-4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
-4h-note -shotStage 2 -seedDemo YES -shotScan YES -shotDecide wrong
-4f-fuerskind -shotStage 2 -seedDemo YES -shotScan YES -shotAudience child -shotHint YES
-4c-text -shotStage 2 -seedDemo YES -shotScan YES -shotDemo text
-5-mappe -shotStage 2 -seedDemo YES -startTab folder
-5b-arbeit -shotStage 2 -seedDemo YES -startTab folder -shotDetail YES
-5c-geschafft -shotStage 2 -seedDemo YES -startTab folder -shotDetail YES -shotWork done
-6-lernstand -shotStage 2 -seedDemo YES -startTab progress
-6b-fehlersammlung -shotStage 2 -seedDemo YES -startTab progress -shotOpen collection
-7-profil -shotStage 2 -seedDemo YES -startTab profile
-8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
-gross-3-heute -shotStage 2 -seedDemo YES -startTab home -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-gross-4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -shotFocus tasks -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-gross-5-mappe -shotStage 2 -seedDemo YES -startTab folder -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-gross-8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-pl-1-begruessung -shotStage 0 -AppleLanguages (pl) -AppleLocale pl_PL
-pl-4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -AppleLanguages (pl) -AppleLocale pl_PL
-fr-8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -AppleLanguages (fr) -AppleLocale fr_FR
+light
+begruessung -shotStage 0
+09-heute-leer -shotStage 2
+zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
+01-heute -shotStage 2 -seedDemo YES
+02-lesung-pruefen -shotStage 2 -seedDemo YES -shotScan YES -shotAudience adult
+03-denkfrage -shotStage 2 -seedDemo YES -shotScan YES -shotAudience child
+04-weg -shotStage 2 -seedDemo YES -shotScan YES -shotAudience child -shotSolved YES
+05-arbeit -shotStage 2 -seedDemo YES -shotDecided YES -startTab folder -shotDetail YES
+06-geschafft -shotStage 2 -seedDemo YES -startTab folder -shotDetail YES -shotWork done
+07-mappe -shotStage 2 -seedDemo YES -shotDecided YES -startTab folder
+08-lernstand -shotStage 2 -seedDemo YES -shotDecided YES -startTab progress
+08b-sammlung -shotStage 2 -seedDemo YES -shotDecided YES -startTab progress -shotOpen collection
+10-profil -shotStage 2 -seedDemo YES -startTab profile -shotPremium YES
+11-premium -shotStage 2 -seedDemo YES -showPaywall YES
+note -shotStage 2 -seedDemo YES -shotScan YES -shotDecide wrong -shotAudience adult
+text -shotStage 2 -seedDemo YES -shotScan YES -shotDemo text -shotAudience adult
+13-heute-grosse-schrift -shotStage 2 -seedDemo YES -startTab home -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+14-heute-grosse-schrift-unten -shotStage 2 -seedDemo YES -startTab home -shotEnd YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+15-denkfrage-grosse-schrift -shotStage 2 -seedDemo YES -shotScan YES -shotAudience child -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+16-tipp-grosse-schrift -shotStage 2 -seedDemo YES -shotScan YES -shotAudience child -shotHint YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+17-premium-grosse-schrift -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+18-premium-grosse-schrift-unten -shotStage 2 -seedDemo YES -showPaywall YES -shotEnd YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+fr-11-premium -shotStage 2 -seedDemo YES -showPaywall YES -AppleLanguages (fr) -AppleLocale fr_FR
+pl-10-profil -shotStage 2 -seedDemo YES -startTab profile -shotPremium YES -AppleLanguages (pl) -AppleLocale pl_PL
 dark
-9-heute-dunkel -shotStage 2 -seedDemo YES -startTab home
-9b-kind-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotAudience child
-9g-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
+12-heute-dunkel -shotStage 2 -seedDemo YES -startTab home
+12b-denkfrage-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotAudience child
 light

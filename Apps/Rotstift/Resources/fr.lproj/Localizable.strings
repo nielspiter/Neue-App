@@ -49,15 +49,11 @@
 "result.none.free" = "Cela n'a pas utilisé de correction gratuite.";
 "result.none.retake" = "Nouvelle photo";
 "audience.label" = "Affichage";
-"audience.adult" = "Pour moi";
-"audience.child" = "Pour l'enfant";
-"result.grade.caption" = "Note proposée";
-"result.of.points" = "sur %@ points";
-"result.percent" = "%@ juste · %@";
+"audience.adult" = "Parents";
+"audience.child" = "Enfant";
 "result.points.estimated" = "Les points n'étaient pas indiqués sur la feuille et ont été estimés.";
 "result.mainError" = "Erreur la plus fréquente : %@";
 "result.legibility" = "Certains passages étaient difficiles à lire. Vérifiez vous-même les exercices signalés.";
-"result.tasks" = "Exercices";
 "result.strengths" = "Déjà acquis";
 "result.focus" = "À travailler";
 "result.practice.title" = "%d exercices vous attendent";
@@ -69,14 +65,11 @@
 
 /* Aufgaben */
 "task.number" = "Exercice %@";
-"task.points" = "%@/%@ pts";
+"task.points" = "%@ sur %@ points";
 "task.answer" = "Réponse";
 "task.noAnswer" = "Non traité";
-"task.correct" = "Réponse juste";
 "verdict.correct" = "Juste";
 "verdict.partly" = "En partie juste";
-"verdict.wrong" = "Faux";
-"verdict.unanswered" = "Non traité";
 "a11y.grade" = "Note %@, %@";
 "a11y.expand" = "Affiche l'explication";
 "a11y.collapse" = "Masque l'explication";
@@ -132,7 +125,6 @@
 "key.footer" = "Proposition courante, état novembre 2026. Les barèmes varient selon le pays, la région, l'établissement et l'enseignant ; avec « Barème de mon établissement », Margino utilise vos seuils.";
 
 /* Nachbereitung */
-"follow.title" = "Suivi";
 "follow.discuss" = "Regarder ensemble";
 "follow.discuss.d" = "D'abord féliciter ce qui est réussi. Puis parler des erreurs au calme.";
 "follow.discuss.action" = "On en a parlé";
@@ -140,17 +132,16 @@
 "follow.understand.d" = "%d exercices avec erreurs : lisez ensemble l'explication pour l'enfant.";
 "follow.understand.d.one" = "1 exercice avec erreurs : lisez ensemble l'explication pour l'enfant.";
 "follow.understand.none" = "Aucune erreur, que des félicitations !";
-"follow.understand.action" = "Compris";
+"follow.understand.action" = "Voir les erreurs";
 "follow.practice" = "S'entraîner";
 "follow.practice.d" = "%d exercices réussis sur %d.";
 "follow.practice.action" = "Vers les exercices";
 "follow.repeat" = "Revoir une semaine plus tard";
 "follow.repeat.d" = "Refaire les exercices sans indice. C'est comme ça que ça reste.";
-"follow.repeat.later" = "À faire dès le %@.";
+"follow.repeat.later" = "à partir du %@";
 "follow.repeat.action" = "Revu";
 "detail.practice" = "Exercices";
 "detail.practice.body" = "D'abord essayer seul, puis regarder l'indice ou la solution.";
-"detail.meta" = "%@ · %@ sur %@ points";
 "detail.delete" = "Supprimer le devoir";
 "detail.more" = "Plus";
 "detail.broken.title" = "Devoir illisible";
@@ -158,14 +149,12 @@
 
 /* Start */
 "home.free" = "Encore %d gratuites";
-"home.first.body" = "Photographiez des devoirs ou un contrôle. Une minute plus tard, vous voyez ce qui est juste et recevez des explications pour l'enfant.";
-"home.privacy" = "Pas de compte, aucun nom nécessaire. Les photos sont envoyées au service d'IA uniquement pour la correction ; Margino ne les enregistre nulle part ailleurs que sur votre iPhone. Cachez d'abord les noms sur la feuille.";
+"home.first.body" = "Photographie un devoir. Margino met des signes dans la marge et explique le chemin.";
+"home.privacy" = "Pour l’analyse, la photo part chez %@. Avant, ton iPhone cherche le nom et la classe en haut de la feuille et les masque. Vérifie dans l’aperçu que tout est bien caché.";
 "next.discuss" = "Regarder le devoir ensemble";
 "next.understand" = "Comprendre les erreurs";
 "next.practice" = "Faire les exercices";
 "next.repeat" = "Revoir les exercices";
-"home.recent" = "Corrigés récemment";
-"home.all" = "Tous";
 
 /* Mappe */
 "folder.empty.title" = "Aucun devoir pour l'instant";
@@ -183,13 +172,8 @@
 "learner.all" = "Tous";
 
 /* Lernstand */
-"progress.empty.title" = "Il faut deux devoirs pour voir les progrès";
-"progress.empty.body" = "Dès que deux devoirs avec des points sont vérifiés, vous verrez ici l'évolution. Les rédactions et textes libres ne comptent pas.";
-"progress.chart" = "Résultats dans le temps";
-"progress.date" = "Date";
-"progress.percent" = "Pourcentage";
-"progress.pass" = "Seuil de réussite";
-"progress.pass.caption" = "En pointillés : seuil de réussite (%@ %%)";
+"progress.empty.title" = "Pas encore de progrès";
+"progress.empty.body" = "Dès qu’un devoir avec des exercices est vérifié, il apparaît ici sous forme de cases. Les textes libres ne comptent pas.";
 "progress.subjects" = "Matières";
 "progress.count" = "%d devoirs";
 "progress.count.one" = "1 devoir";
@@ -235,8 +219,6 @@
 "badge.perfect.d" = "Un devoir sans erreur.";
 
 /* Runde 1 Schleife */
-"task.check.badge" = "À vérifier vous-même";
-"task.reading" = "Difficile à lire. Lu comme : « %@ »";
 "task.edit.points" = "Points : %@";
 "task.edit.max" = "Maximum : %@";
 "hold.open.title" = "Des conseils plutôt qu'une note";
@@ -247,7 +229,6 @@
 "hold.points.title" = "Points estimés";
 "hold.points.body" = "Aucun point n'était indiqué sur la feuille. Vérifiez les points de chaque exercice, puis Margino calcule une note proposée.";
 "hold.points.confirm" = "Les points sont bons";
-"result.points.caption" = "Points";
 "result.tasks.edit" = "Touchez un exercice pour modifier ses points. La note se recalcule aussitôt.";
 "result.teacher.hint" = "En classe : l'établissement et l'académie décident si vous pouvez utiliser des outils d'IA à titre professionnel. Renseignez-vous en cas de doute. Ne photographiez pas de noms.";
 "reminder.repeat.title" = "C'est l'heure de revoir";
@@ -314,14 +295,11 @@
 "task.origin.pointsPrinted" = "Points maximum repris de la feuille.";
 "task.origin.pointsEstimated" = "Points maximum estimés, car aucun n'était indiqué sur la feuille.";
 "state.open" = "en attente";
-"state.open.read" = "Lecture à vérifier";
 "state.notGraded" = "Pas encore noté";
 "state.notGraded.short" = "en attente";
 "child.open" = "On regarde encore";
 "child.open.detail" = "Ici, Margino n'a pas pu lire avec certitude ce que tu as écrit. On va regarder ça ensemble sur la feuille.";
-"task.unreadable.badge" = "Marqué illisible";
 "task.answer.read" = "Lu comme";
-"task.decide.title" = "Vérifiez sur la feuille : qu'est-ce qui est écrit ?";
 "task.decide.correct" = "C'est juste";
 "task.decide.wrong" = "C'est faux";
 "task.decide.unreadable" = "Illisible";
@@ -338,13 +316,13 @@
 "result.counts" = "%d justes · %d faux · %d en attente";
 "result.save.child" = "S'entraîner ensemble";
 "sheet.title.draft" = "Fiche de correction (brouillon)";
-"sheet.open" = "Lecture à vérifier – pas encore noté";
+"sheet.open" = "À vérifier, pas encore évalué";
 "ask.resend" = "Pour cela, les photos masquées de ce devoir sont renvoyées au service d'IA.";
 "consent.note" = "Objectif : uniquement la correction de ce devoir. La photo masquée est envoyée sans données de localisation. OpenAI peut conserver les requêtes jusqu'à 30 jours pour détecter les abus et ne les utilise pas pour l'entraînement. Avec « Poser une question », les mêmes photos masquées sont renvoyées. Votre rôle, le niveau scolaire, la langue, le pays, votre remarque et un identifiant d'appareil aléatoire sont aussi envoyés. Un adulte doit donner son accord.";
 
 /* Runde 5: Wiederkehr */
 "home.scan" = "Photographier un nouveau devoir";
-"home.open.task" = "Vérifier la lecture de l'exercice %@";
+"home.open.task" = "Exercice %@ : %@";
 "collection.fix.sentence" = "Trouve l'erreur et réécris la phrase correctement : « %@ »";
 "collection.solutions.next" = "Les solutions sont à la page suivante.";
 "collection.pick" = "%d exercices sélectionnés sur %d";
@@ -373,12 +351,11 @@
 "collection.sheet.date" = "Date :";
 "task.decide.exclude" = "Noter sans cet exercice";
 "task.excluded.body" = "Non noté : la note vient des autres exercices. Vous pouvez toujours trancher plus tard.";
-"child.excluded.detail" = "Cet exercice ne compte pas cette fois.";
 "excluded.one" = "1 exercice non noté";
 "excluded.many" = "%d exercices non notés";
 "excluded.short" = "non noté";
 "progress.excluded" = "Pour les devoirs avec des exercices non notés, seul le reste compte.";
-"folder.open" = "Vérifier la lecture (%d)";
+"folder.open" = "%d devoirs à vérifier";
 "result.next" = "Photographier le devoir suivant";
 "result.summary.decided" = "Noté : %d exercices justes sur %d.";
 "result.summary.excluded" = "L'exercice %@ n'est pas noté, car il était illisible.";
@@ -399,14 +376,12 @@
 "close.save" = "Enregistrer";
 "close.discard" = "Supprimer";
 "close.keep" = "Continuer à regarder";
-"task.decide.exclude.short" = "Sans note";
 "ask.busy" = "Margino lit votre question …";
 "folder.ask.intro" = "Quelque chose n'est pas clair ? Interrogez Margino sur ce devoir. Vos décisions et vos points restent inchangés ; la réponse s'affiche en haut.";
 "profile.pass.custom" = "Avec le barème de votre école, ses seuils s'appliquent et incluent déjà le seuil de réussite. Modifiez-les dans « Barème ».";
 "home.todo.goal" = "S'entraîner : %@";
 
 /* Lauf 6: Notensysteme je Land, Hinweise statt Note, Speichern */
-"row.hints" = "Conseils";
 "hold.none.title" = "Rien n'est noté";
 "hold.none.body" = "Tous les exercices sont exclus de la notation. Tranchez-en au moins un pour retrouver un résultat.";
 "follow.practice.none" = "Il n'y a pas d'exercices pour ce devoir.";
@@ -445,8 +420,7 @@
 "follow.complete.body" = "Regardez encore une fois la page. Vous l'avez fait ensemble.";
 "open.you" = "à vous de décider";
 "paywall.b.ladder" = "D'abord une question, puis un indice, puis le chemin";
-"paywall.free" = "Sans abonnement : 3 corrections complètes. Classeur, progrès et fiches restent gratuits.";
-"paywall.own" = "Votre dernier devoir : %@";
+"paywall.free" = "Le classeur, les progrès et les fiches d’exercices restent gratuits.";
 "paywall.permonth" = "%@ par mois";
 "practice.did" = "Réussi";
 "progress.badges.count" = "%d sur %d obtenus";
@@ -457,3 +431,69 @@
 "tasks.right.one" = "L'exercice %@ est juste";
 "tasks.right.unnamed" = "Réussis : %d";
 "text.copied" = "Copié";
+
+/* Textmarker statt Rotstift: Randspalte, Denkfragen, Lernstand, Premium */
+"pay.year" = "Par an";
+"pay.month" = "Par mois";
+"pay.trial" = "Essayer %d jours gratuitement";
+"pay.trial.one" = "Essayer 1 jour gratuitement";
+"pay.start.year" = "Démarrer l’abonnement annuel";
+"pay.start.month" = "Démarrer l’abonnement mensuel";
+"pay.charge.year" = "Débit aujourd’hui : %@. Puis chaque année, résiliable à tout moment chez Apple.";
+"pay.charge.month" = "Débit aujourd’hui : %@. Puis chaque mois, résiliable à tout moment chez Apple.";
+"pay.charge.year.trial" = "Premier débit le %@ : %@. Puis chaque année, résiliable à tout moment chez Apple.";
+"pay.charge.month.trial" = "Premier débit le %@ : %@. Puis chaque mois, résiliable à tout moment chez Apple.";
+"pay.own" = "Votre dernier devoir";
+"pay.step.1" = "D’abord une question pour réfléchir";
+"pay.step.2" = "Puis un indice";
+"pay.step.3" = "Puis le chemin vers la solution";
+"pay.restore" = "Restaurer";
+"premium.title" = "Premium";
+"premium.manage" = "Gérer ou résilier";
+"premium.trial.year" = "Gratuit jusqu’au %@, puis %@ par an";
+"premium.trial.month" = "Gratuit jusqu’au %@, puis %@ par mois";
+"premium.trial.short" = "Gratuit jusqu’au %@, puis renouvellement";
+"premium.renews.year" = "Se renouvelle le %@ pour %@ par an";
+"premium.renews.month" = "Se renouvelle le %@ pour %@ par mois";
+"premium.renews.short" = "Se renouvelle le %@";
+"premium.ends" = "Résilié, actif jusqu’au %@";
+"privacy.leaves" = "Ce qui quitte ton iPhone";
+"privacy.withdraw" = "Retirer mon accord";
+"profile.help" = "Aide, mentions légales, effacer les données";
+"key.caption" = "%@ : à partir de ce pourcentage";
+"key.rounding" = "Rien n’est arrondi vers le haut : %@ est en dessous de %@.";
+"sign.again" = "À regarder encore";
+"parents.only" = "Réservé aux parents";
+"open.what" = "Qu’est-ce qui est écrit ?";
+"task.points.one" = "%@ sur %@ point";
+"task.reading.title" = "Difficile à lire";
+"think.sheet.a11y" = "%@ : %@ Réponse écrite : %@";
+"think.field.a11y" = "Ta réponse à %@";
+"think.notyet" = "Pas encore. Regarde l’indice.";
+"think.notyet.plain" = "Pas encore. Essaie encore une fois.";
+"think.found" = "Tu l’as trouvé toi-même.";
+"think.check" = "Vérifier la réponse";
+"think.next" = "Exercice suivant";
+"think.done" = "Terminé";
+"think.position" = "%d sur %d";
+"result.save.later" = "Enregistrer, décider plus tard";
+"score.of" = "sur %d justes";
+"score.of.open" = "sur %d justes, %d à vérifier";
+"score.mistakes" = "erreurs";
+"score.mistakes.one" = "erreur";
+"row.score" = "%d sur %d";
+"detail.practice.yours" = "Vos exercices";
+"detail.practice.reopen" = "Rouvrir les exercices";
+"detail.tasks" = "Exercices, solutions et points";
+"follow.understand.manual" = "Les erreurs sont comprises";
+"follow.understand.task" = "Exercice %@, pas à pas";
+"follow.understand.tasks" = "Exercices %@, pas à pas";
+"follow.practice.count" = "%d exercices";
+"follow.practice.count.one" = "1 exercice";
+"folder.open.one" = "1 devoir à vérifier";
+"home.work.a11y" = "Ouvre ce devoir";
+"home.clarify" = "Revoir ensemble l’exercice %@";
+"progress.legend" = "Jaune : à regarder une deuxième fois.";
+"progress.texts" = "%d textes libres ne sont pas comptés ici.";
+"progress.texts.one" = "1 texte libre n’est pas compté ici.";
+"progress.column.wrong" = "faux : %@";

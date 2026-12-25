@@ -4,7 +4,6 @@ import PhotoCore
 /// Fehler-Sammlung über alle Arbeiten, nach Fach gefiltert, dazu ein Übungsblatt als PDF.
 /// Alles wird auf dem Gerät erzeugt; das Blatt enthält keine Namen.
 struct MistakeCollectionView: View {
-    @Environment(\.theme) private var theme
     let corrections: [Correction]
     /// Fach, mit dem die Sammlung öffnet (z. B. vom Lernziel); sonst das Fach der letzten Arbeit.
     var initialSubject: Subject? = nil
@@ -35,97 +34,28 @@ struct MistakeCollectionView: View {
     }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
-                if available.count > 1 {
-                    SubjectCapsules(subjects: available, selection: $subject)
-                }
-                let goal = Insights.goals(corrections).first(where: { subject == nil || $0.subject == subject })
-                if let goal {
-                    LearningGoalCard(goal: goal, onPracticed: { goalPracticed = $0 }) { practiced in
-                        let button = Button {
-                            Haptics.tick()
-                            subject = goal.subject
-                            showSheet = true
-                        } label: {
-                            Text(T("goal.practice"))
-                        }
-                        if practiced {
-                            button.buttonStyle(OutlineButtonStyle())
-                        } else {
-                            button.buttonStyle(.primary)
-                        }
-                    }
-                }
-                FlatBlock {
-                    VStack(alignment: .leading, spacing: 12) {
-                        SectionHeader(T("collection.sheet.title"))
-                        Text(T("collection.sheet.body")).font(.system(.subheadline)).foregroundStyle(Color.subtleText)
-                            .fixedSize(horizontal: false, vertical: true)
-                        if !sheetItems.isEmpty {
-                            DisclosureGroup(isExpanded: $showPicker) {
-                                VStack(alignment: .leading, spacing: 0) {
-                                    ForEach(sheetItems) { item in
-                                        Button {
-                                            Haptics.tick()
-                                            if excluded.contains(item.id) { excluded.remove(item.id) } else { excluded.insert(item.id) }
-                                        } label: {
-                                            HStack(alignment: .firstTextBaseline, spacing: 10) {
-                                                Image(systemName: excluded.contains(item.id) ? "square" : "checkmark.square.fill")
-                                                    .foregroundStyle(excluded.contains(item.id) ? Color.subtleText : theme.accent)
-                                                Text(item.question).font(.subheadline).foregroundStyle(.primary)
-                                                    .multilineTextAlignment(.leading)
-                                                    .fixedSize(horizontal: false, vertical: true)
-                                                Spacer(minLength: 0)
-                                            }
-                                            .padding(.vertical, 8)
-                                            .contentShape(Rectangle())
-                                        }
-                                        .buttonStyle(.plain)
-                                        .accessibilityAddTraits(excluded.contains(item.id) ? [] : .isSelected)
-                                    }
-                                }
-                                .padding(.top, 4)
-                            } label: {
-                                Text(T("collection.pick", chosen.count, sheetItems.count)).font(.subheadline.weight(.semibold))
-                            }
-                        }
-                        let makeButton = Button {
-                            Haptics.tick()
-                            showSheet = true
-                        } label: {
-                            Text(chosen.count == 1 ? T("collection.sheet.make.one") : T("collection.sheet.make.n", chosen.count))
-                        }
-                        .disabled(chosen.isEmpty)
-                        if goal != nil && !goalPracticed {
-                            makeButton.buttonStyle(OutlineButtonStyle())
-                        } else {
-                            makeButton.buttonStyle(.primary)
-                        }
-                    }
-                }
-                if shown.isEmpty {
-                    Text(T("collection.empty")).font(.system(.subheadline)).foregroundStyle(Color.subtleText)
-                }
-                ForEach(shown) { correction in
-                    if let analysis = correction.analysis {
-                        workSection(correction, analysis)
-                    }
-                }
+        let goal = Insights.goals(corrections).first { subject == nil || $0.subject == subject }
+        MarginPage {
+            if available.count > 1 {
+                SubjectCapsules(subjects: available, selection: $subject).padding(.vertical, 10)
             }
-            .padding(.horizontal, 20)
-            .padding(.bottom, 24)
+        } lined: {
+            if let goal { goalCard(goal) }
+            sheetPart(isMain: goal == nil || goalPracticed)
+            if shown.isEmpty {
+                MarginRow(vertical: 12) { Text(T("collection.empty")).sized(17).foregroundStyle(Color.subtleText).wraps() }
+            }
+            ForEach(shown) { correction in
+                if let analysis = correction.analysis { workSection(correction, analysis) }
+            }
         }
-        .screenBackground()
-        .navigationTitle(T("collection.title"))
+        .childPage(T("collection.title"))
         .onAppear {
             // Aktuelles Fach übernehmen; Fächer mischen nur auf ausdrückliche Wahl („Alle“).
             guard !didSetSubject else { return }
             didSetSubject = true
             subject = initialSubject ?? (available.count > 1 ? corrections.max(by: { $0.createdAt < $1.createdAt })?.subject : nil)
         }
-        // Die Seite hat ihre eigene Aktion (Übungsblatt); der schwebende Foto-Knopf würde nur die Liste verdecken.
-        .hidesShellScanButton()
         .sheet(isPresented: $showSheet) {
             SheetPreview(title: T("collection.sheet.title"),
                          page: SheetPages(pages: PracticeSheet.pages(items: chosen, date: .now))) {
@@ -134,36 +64,105 @@ struct MistakeCollectionView: View {
         }
     }
 
-    /// Eine Arbeit mit ihren Fehlern: jede als eigene Heftzeile, der Weg zur Lösung erst auf Tippen (für Kinder wie Eltern).
-    private func workSection(_ correction: Correction, _ analysis: CorrectionAnalysis) -> some View {
-        let images = SheetImages.all(of: correction)
-        let source = SheetSource(images: images, marks: PhotoMark.from(analysis.tasks, pageCount: images.count))
-        let wrong = analysis.tasks.indices.filter { index in
-            let task = analysis.tasks[index]
-            return !task.needsCheck && !task.excluded && task.verdict != .correct && !analysis.isOpenWork
+    private func goalCard(_ goal: LearningGoal) -> some View {
+        LearningGoalCard(goal: goal, onPracticed: { goalPracticed = $0 }) { practiced in
+            let button = Button(T("goal.practice")) {
+                Haptics.tick()
+                subject = goal.subject
+                showSheet = true
+            }
+            if practiced {
+                button.buttonStyle(OutlineButtonStyle(minHeight: 46))
+            } else {
+                button.buttonStyle(InkButtonStyle(compact: true))
+            }
         }
-        let texts = analysis.shownTextReview?.corrections ?? []
-        return VStack(alignment: .leading, spacing: 4) {
-            SectionHeader(analysis.topic.isEmpty ? correction.subject.title : analysis.topic.keepingSlashTogether,
-                          trailing: correction.createdAt.shortDay)
-            VStack(alignment: .leading, spacing: 0) {
-                ForEach(wrong, id: \.self) { index in
-                    MistakeRow(task: analysis.tasks[index], source: source, index: index,
-                               divider: index != wrong.last || !texts.isEmpty)
+    }
+
+    // MARK: Übungsblatt
+
+    private func sheetPart(isMain: Bool) -> some View {
+        MarginRow(vertical: 14) {
+            VStack(alignment: .leading, spacing: 10) {
+                BlockTitle(T("collection.sheet.title"))
+                Text(T("collection.sheet.body")).sized(15).foregroundStyle(Color.subtleText).wraps()
+                if !sheetItems.isEmpty { picker }
+                let make = Button(chosen.count == 1 ? T("collection.sheet.make.one") : T("collection.sheet.make.n", chosen.count)) {
+                    Haptics.tick()
+                    showSheet = true
                 }
-                ForEach(Array(texts.enumerated()), id: \.offset) { offset, item in
-                    MarginRow(divider: offset < texts.count - 1) {
-                        MarkGlyph(kind: .cross, variant: offset % 3, size: 18, gentle: true).accessibilityHidden(true)
-                    } content: {
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text(item.original + " → " + item.corrected)
-                                .font(.system(.body, weight: .semibold))
-                                .fixedSize(horizontal: false, vertical: true)
-                            if !item.rule.isEmpty {
-                                Text(item.rule).font(.note(.subheadline))
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-                        }
+                .disabled(chosen.isEmpty)
+                if isMain {
+                    make.buttonStyle(InkButtonStyle(compact: true))
+                } else {
+                    make.buttonStyle(OutlineButtonStyle(minHeight: 46))
+                }
+            }
+        }
+    }
+
+    private var picker: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Button {
+                withAnimation(.easeOut(duration: 0.2)) { showPicker.toggle() }
+            } label: {
+                HStack(spacing: 10) {
+                    Text(T("collection.pick", chosen.count, sheetItems.count)).sized(17).foregroundStyle(Color.ink).wraps()
+                        .multilineTextAlignment(.leading)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    RowChevron(name: "chevron.down", flipped: showPicker)
+                }
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            if showPicker { ForEach(sheetItems) { pickRow($0) } }
+        }
+    }
+
+    private func pickRow(_ item: PracticeSheet.Item) -> some View {
+        let off = excluded.contains(item.id)
+        return Button {
+            Haptics.tick()
+            if off { excluded.remove(item.id) } else { excluded.insert(item.id) }
+        } label: {
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                Image(systemName: off ? "circle" : "checkmark.circle.fill").sized(17)
+                    .foregroundStyle(off ? Color.ringOff : Color.ink)
+                Text(item.question).sized(15).foregroundStyle(Color.ink).wraps()
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(off ? [] : .isSelected)
+    }
+
+    // MARK: Fehler je Arbeit
+
+    /// Eine Arbeit mit ihren Fehlern: jede als eigene Heftzeile, die Lösung erst auf Tippen.
+    private func workSection(_ correction: Correction, _ analysis: CorrectionAnalysis) -> some View {
+        let source = HomeView.source(of: correction, analysis)
+        let wrong = analysis.isOpenWork ? [] : ThinkFlow.order(analysis.tasks)
+        let texts = analysis.shownTextReview?.corrections ?? []
+        return VStack(alignment: .leading, spacing: 0) {
+            MarginRow(vertical: 6) {
+                VStack(alignment: .leading, spacing: 2) {
+                    BlockTitle(correction.displayTitle)
+                    Text(correction.createdAt.longDay).sized(15).foregroundStyle(Color.subtleText)
+                }
+            }
+            .padding(.top, 14)
+            ForEach(wrong, id: \.self) { index in
+                MistakeRow(task: analysis.tasks[index], source: source, index: index)
+            }
+            ForEach(Array(texts.enumerated()), id: \.offset) { _, item in
+                MarginRow(.again, vertical: 10) {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(item.original + " → " + item.corrected).sized(17, .semibold).foregroundStyle(Color.ink).wraps()
+                        if !item.rule.isEmpty { Text(item.rule).sized(15).foregroundStyle(Color.subtleText).wraps() }
                     }
                 }
             }
@@ -176,48 +175,45 @@ struct MistakeRow: View {
     let task: TaskResult
     let source: SheetSource
     let index: Int
-    let divider: Bool
     @State private var open = false
 
     var body: some View {
-        MarginRow(divider: divider) {
-            MarkGlyph(kind: .cross, variant: index % 3, size: 22, gentle: true).accessibilityHidden(true)
-        } content: {
-            VStack(alignment: .leading, spacing: 10) {
-                if let mark = source.mark(for: index) {
-                    SheetLine(source: source, mark: mark)
-                } else {
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(task.question).font(.system(.body, weight: .semibold))
-                            .fixedSize(horizontal: false, vertical: true)
-                        if !task.studentAnswer.isEmpty {
-                            Text(T("collection.wrote", task.studentAnswer)).font(.system(.subheadline))
-                                .foregroundStyle(Color.subtleText)
-                                .fixedSize(horizontal: false, vertical: true)
+        VStack(alignment: .leading, spacing: 0) {
+            if let mark = source.mark(for: index) {
+                SheetLine(source: source, mark: mark)
+                MarginRow(vertical: 10) { answer }
+            } else {
+                MarginRow(MarginSign.of(task), vertical: 10) {
+                    VStack(alignment: .leading, spacing: 10) {
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(task.question).sized(17, .semibold).foregroundStyle(Color.ink).wraps()
+                            if !task.studentAnswer.isEmpty {
+                                Text(T("collection.wrote", task.studentAnswer)).sized(15).foregroundStyle(Color.subtleText).wraps()
+                            }
                         }
+                        answer
                     }
-                }
-                if open {
-                    VStack(alignment: .leading, spacing: 4) {
-                        if !task.correctAnswer.isEmpty {
-                            Text(T("task.right.is", task.correctAnswer)).font(.system(.body, weight: .semibold))
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                        if !task.explanationChild.isEmpty {
-                            Text(task.explanationChild).font(.note(.body))
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                    }
-                } else {
-                    Button(T("child.think.reveal")) {
-                        Haptics.tick()
-                        withAnimation(.easeOut(duration: 0.2)) { open = true }
-                    }
-                    .font(.system(.subheadline, weight: .semibold))
-                    .buttonStyle(DecisionChipStyle())
-                    .accessibilityLabel(T("child.think.reveal") + ", " + task.question)
                 }
             }
+        }
+    }
+
+    @ViewBuilder private var answer: some View {
+        if open {
+            VStack(alignment: .leading, spacing: 4) {
+                ParentsOnly()
+                if !task.correctAnswer.isEmpty {
+                    Text(T("task.right.is", task.correctAnswer)).sized(17, .semibold).foregroundStyle(Color.ink).wraps()
+                }
+                if !task.explanationChild.isEmpty { Text(task.explanationChild).sized(17).foregroundStyle(Color.ink).wraps() }
+            }
+        } else {
+            Button(T("child.think.reveal")) {
+                Haptics.tick()
+                withAnimation(.easeOut(duration: 0.2)) { open = true }
+            }
+            .buttonStyle(QuietButtonStyle())
+            .accessibilityLabel(T("child.think.reveal") + ", " + task.question)
         }
     }
 }

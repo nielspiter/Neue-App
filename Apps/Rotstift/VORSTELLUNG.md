@@ -9,11 +9,11 @@ Entscheidungsweg: `koordination/entscheidungen/hausaufgaben.md` (Zweig `claude/p
 - **Notenvorschlag mit sichtbarem Schlüssel:** Deutschland 1–6 mit Tendenz, Österreich 1–5, Oberstufe 0–15 Punkte; Bestehensgrenze einstellbar.
   Immer mit dem Hinweis: Vorschlag, es gilt die Bewertung der Lehrkraft.
 - **Ehrlich bei Unsicherheit:** schlecht lesbare Stellen werden nicht gewertet, bis Sie am Blatt entscheiden; Punkte sind änderbar.
-- **Zwei Ansichten:** „Für mich“ (Note, Punkte, Fehlerart, Rat) und „Fürs Kind“ (keine Note, was schon stimmt, je Fehler erst eine Denkfrage, dann die Erklärung).
+- **Zwei Ansichten:** Umschalter „Eltern / Kind“. Eltern sehen Note, Punkte, Fehlerart und Lösung, das Kind je Fehler eine Denkfrage und einen Tipp, keine Note und keine Lösung.
 - **Nachbereitung:** Fehlersammlung, Übungsblatt mit drei ähnlichen Aufgaben, Erinnerung zum Wiederholen nach einer Woche.
 - **Mappe und Lernstand:** Arbeiten nach Fach, mehrere Kinder als Tier-Symbole ohne Namen, Fehler-Strichliste („7 von 12 Aufgaben“), Notenverlauf.
 - **Korrekturbogen als PDF** (frei, ohne Namen), „Frag nach“ zu einer einzelnen Aufgabe.
-- **Datenschutz:** Namen auf dem Blatt werden vor dem Senden auf dem iPhone geschwärzt; nur das geschwärzte Foto geht zur Auswertung, nichts wird dort gespeichert;
+- **Datenschutz:** Das iPhone sucht vor dem Senden oben auf dem Blatt nach Name und Klasse und schwärzt sie, Sie prüfen die Vorschau. Das Foto geht zur Auswertung an den KI-Dienst, der Anfragen bis zu 30 Tage aufbewahren kann;
   alles andere bleibt auf dem iPhone. Kein Konto.
 - **8 Sprachen** (DE, EN, FR, ES, IT, PT, NL, PL) mit Sprachwahl im Profil.
 

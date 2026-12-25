@@ -13,14 +13,16 @@ Erwachsene; die Inhalte sind Arbeiten von Kindern.
 | Proxy-ID | `correction` (`proxy/src/recipes/correction.ts`) |
 | Abos | `rotstift.premium.yearly` (Vorschlag 29,99 €, 7 Tage gratis), `rotstift.premium.monthly` (5,99 €) (kein Wochenabo, Messlatte A4) |
 | Gratis | 3 Korrekturen (unlesbare Fotos zählen nicht) |
-| Aufbau | Menü klassisch, Fragebogen mit Abschnitten, Antworten als Zeilen, linksbündig, direkt zur Kamera, Bezahlseite „Vergleich“, Analyse als Liste zum Abhaken, Hochformat-Rahmen, Fahrplan als nummerierte Karten |
-| Aussehen | Grundstil „Graphit + Marker“: Weiß, Graphit `#14151A` als Hauptknopf und Zeichen, Textmarker-Gelb `#FFE45C` nur unter Fehlern, Systemschrift, Radius 20 (Projektstandard Design 14.12.) |
+| Aufbau | Menü klassisch, Fragebogen mit Abschnitten, Antworten als Zeilen, linksbündig, direkt zur Kamera, eigene Bezahlseite (`PremiumPage`), Analyse als Liste zum Abhaken, Hochformat-Rahmen, Nachbereitung als „Der Weg zur Aufgabe“ |
+| Aussehen | „Textmarker statt Rotstift“: das fotografierte Blatt im Mittelpunkt, durchgehende Randlinie mit Zeichen (Haken, Kreuz, Fragezeichen) in Tinte, Textmarker-Gelb nur an der Stelle des Fehlers und am Hauptknopf, kein Rot, Systemschrift |
 
 ## Eigener Nutzen
 - Bis zu vier Seiten pro Arbeit.
-- Aufgabe für Aufgabe: Randzeichen wie mit dem Rotstift (Haken, halber Haken, Kreuz), Punkte, Antwort und richtige Lösung.
-- Zwei Ansichten: **„Für mich“** (Notenvorschlag mit Notenschlüssel daneben, Punkte, Fehlerart, Rat für Erwachsene) und
-  **„Fürs Kind“** (keine Note, „stimmt schon“ mit Haken je richtiger Aufgabe, ermutigende Erklärung je Aufgabe; Astra 2-b, 18.12.).
+- Aufgabe für Aufgabe: Randzeichen neben dem Blatt (Haken, halber Haken, Kreuz, Fragezeichen), Fehlerstelle mit dem Textmarker, Punkte und Antwort.
+- Umschalter **„Eltern / Kind“**. Eltern: Notenvorschlag mit Schlüssel, Punkte, Fehlerart, Lösung mit dem Zusatz „Nur für Eltern“.
+  Kind: eine Denkfrage, danach ein Tipp, keine Note und keine Lösung.
+- Eindeutig rechenbare Aufgaben kann das Kind neu beantworten; geprüft wird nur auf dem iPhone (`AnswerCheck`), nichts wird gesendet.
+  Alle anderen Aufgaben haben kein Eingabefeld.
 - Note wird auf dem Gerät berechnet, passend zum Land des iPhones: Deutschland 1 bis 6 mit Tendenz und Oberstufe 0 bis 15 Punkte,
   Österreich 1 bis 5, Schweiz 1 bis 6, Frankreich 0 bis 20 (Grundschule 0 bis 10), Spanien und Italien 0 bis 10, Niederlande 1 bis 10,
   Portugal 1 bis 5 und ab Klasse 10 0 bis 20. Andere Länder: nur Prozent, keine erfundene Note. Im Profil jederzeit umstellbar.

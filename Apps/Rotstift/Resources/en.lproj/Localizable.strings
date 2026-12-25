@@ -49,15 +49,11 @@
 "result.none.free" = "This didn't use a free correction.";
 "result.none.retake" = "New photo";
 "audience.label" = "View";
-"audience.adult" = "For me";
-"audience.child" = "For the child";
-"result.grade.caption" = "Suggested grade";
-"result.of.points" = "of %@ points";
-"result.percent" = "%@ correct · %@";
+"audience.adult" = "Parents";
+"audience.child" = "Child";
 "result.points.estimated" = "Points weren't printed on the sheet and were estimated.";
 "result.mainError" = "Most common mistake: %@";
 "result.legibility" = "Some parts were hard to read. Please check the marked tasks yourself.";
-"result.tasks" = "Tasks";
 "result.strengths" = "Already good at";
 "result.focus" = "Still to practise";
 "result.practice.title" = "%d exercises are waiting";
@@ -69,14 +65,11 @@
 
 /* Aufgaben */
 "task.number" = "Task %@";
-"task.points" = "%@/%@ pts";
+"task.points" = "%@ of %@ points";
 "task.answer" = "Answer";
 "task.noAnswer" = "Not answered";
-"task.correct" = "Correct answer";
 "verdict.correct" = "Correct";
 "verdict.partly" = "Partly correct";
-"verdict.wrong" = "Wrong";
-"verdict.unanswered" = "Not answered";
 "a11y.grade" = "Grade %@, %@";
 "a11y.expand" = "Shows the explanation";
 "a11y.collapse" = "Hides the explanation";
@@ -132,7 +125,6 @@
 "key.footer" = "Common suggestion, as of November 2026. Grading keys differ by country, state, school and teacher; with “My school's own scale” Margino uses your limits.";
 
 /* Nachbereitung */
-"follow.title" = "Follow-up";
 "follow.discuss" = "Look at it together";
 "follow.discuss.d" = "First praise what went well. Then talk calmly about the mistakes.";
 "follow.discuss.action" = "We talked about it";
@@ -140,17 +132,16 @@
 "follow.understand.d" = "%d tasks with mistakes: read the explanation for the child together.";
 "follow.understand.d.one" = "1 task with mistakes: read the explanation for the child together.";
 "follow.understand.none" = "No mistakes, just praise!";
-"follow.understand.action" = "Understood";
+"follow.understand.action" = "Look at the mistakes";
 "follow.practice" = "Practise";
 "follow.practice.d" = "%d of %d exercises done.";
 "follow.practice.action" = "Go to exercises";
 "follow.repeat" = "Repeat after a week";
 "follow.repeat.d" = "Solve the exercises again without hints. That makes it stick.";
-"follow.repeat.later" = "Due from %@.";
+"follow.repeat.later" = "from %@";
 "follow.repeat.action" = "Repeated";
 "detail.practice" = "Exercises";
 "detail.practice.body" = "Try first, then look at the hint or answer.";
-"detail.meta" = "%@ · %@ of %@ points";
 "detail.delete" = "Delete work";
 "detail.more" = "More";
 "detail.broken.title" = "Work can't be read";
@@ -158,14 +149,12 @@
 
 /* Start */
 "home.free" = "%d free left";
-"home.first.body" = "Photograph homework or a quiz. A minute later you'll see what's right and get explanations for the child.";
-"home.privacy" = "No account, no names needed. Photos go to the AI service only for the check; Margino keeps them nowhere but on your iPhone. Cover any names on the sheet first.";
+"home.first.body" = "Photograph some homework. Margino puts marks in the margin and explains the way.";
+"home.privacy" = "For the check, the photo goes to %@. Before that, your iPhone looks for name and class at the top of the sheet and blacks them out. Check the preview to make sure everything is covered.";
 "next.discuss" = "Look at the work together";
 "next.understand" = "Understand the mistakes";
 "next.practice" = "Solve the exercises";
 "next.repeat" = "Repeat the exercises";
-"home.recent" = "Recently corrected";
-"home.all" = "All";
 
 /* Mappe */
 "folder.empty.title" = "No work yet";
@@ -183,13 +172,8 @@
 "learner.all" = "All";
 
 /* Lernstand */
-"progress.empty.title" = "Progress needs two graded works";
-"progress.empty.body" = "Once two works with points are fully checked, you will see the trend here. Essays and free texts are not counted.";
-"progress.chart" = "Results over time";
-"progress.date" = "Date";
-"progress.percent" = "Percent";
-"progress.pass" = "Pass mark";
-"progress.pass.caption" = "Dashed: pass mark (%@ %%)";
+"progress.empty.title" = "No progress yet";
+"progress.empty.body" = "As soon as a work with tasks is fully checked, you see it here as boxes. Free texts are not counted.";
 "progress.subjects" = "Subjects";
 "progress.count" = "%d pieces of work";
 "progress.count.one" = "1 piece of work";
@@ -235,8 +219,6 @@
 "badge.perfect.d" = "A piece of work without mistakes.";
 
 /* Runde 1 Schleife */
-"task.check.badge" = "Please check this yourself";
-"task.reading" = "Hard to read. Read as: “%@”";
 "task.edit.points" = "Points: %@";
 "task.edit.max" = "Maximum: %@";
 "hold.open.title" = "Feedback instead of a grade";
@@ -247,7 +229,6 @@
 "hold.points.title" = "Points are estimated";
 "hold.points.body" = "No points were printed on the sheet. Check the points for each task, then Margino calculates a suggested grade.";
 "hold.points.confirm" = "Points are right";
-"result.points.caption" = "Points";
 "result.tasks.edit" = "Tap a task to change its points. The grade updates right away.";
 "result.teacher.hint" = "For school use: your school and state decide whether you may use AI tools for marking. Ask if unsure. Don't photograph names.";
 "reminder.repeat.title" = "Time to review";
@@ -314,17 +295,14 @@
 "task.origin.pointsPrinted" = "Maximum points taken from the sheet.";
 "task.origin.pointsEstimated" = "Maximum points estimated, none were printed on the sheet.";
 "state.open" = "open";
-"state.open.read" = "Reading open";
 "state.notGraded" = "Not graded yet";
 "state.notGraded.short" = "open";
 "child.open" = "Let's look again";
 "child.open.detail" = "Margino could not read for sure what you wrote here. We'll look at it together on the sheet.";
-"task.unreadable.badge" = "Marked unreadable";
 "task.answer.read" = "Read as";
-"task.decide.title" = "Check on the sheet: what does it say?";
 "task.decide.correct" = "Is correct";
 "task.decide.wrong" = "Is wrong";
-"task.decide.unreadable" = "Unreadable";
+"task.decide.unreadable" = "Not readable";
 "task.unreadable.body" = "Marked unreadable. The task stays open, so there is no grade. You can still decide it at any time.";
 "open.title.many" = "Check %d spots first";
 "open.read" = "Read as: %@";
@@ -338,13 +316,13 @@
 "result.counts" = "%d correct · %d wrong · %d open";
 "result.save.child" = "Practise together";
 "sheet.title.draft" = "Marking sheet (draft)";
-"sheet.open" = "Reading open – not graded yet";
+"sheet.open" = "Still to check, not graded";
 "ask.resend" = "For this, the blacked-out photos of this work are sent to the AI service again.";
 "consent.note" = "Purpose: only correcting this work. The blacked-out photo is sent without location data. OpenAI may keep requests for up to 30 days to detect abuse and does not use them for training. With “Ask” the same blacked-out photos are sent again. Your role, school level, language, country, your note and a random device ID are sent along. An adult should give consent.";
 
 /* Round 5: return visit */
 "home.scan" = "Photograph new work";
-"home.open.task" = "Check the reading in task %@";
+"home.open.task" = "Task %@: %@";
 "collection.fix.sentence" = "Find the mistake and write the sentence correctly: “%@”";
 "collection.solutions.next" = "The answers are on the next page.";
 "collection.pick" = "%d of %d tasks selected";
@@ -373,12 +351,11 @@
 "collection.sheet.date" = "Date:";
 "task.decide.exclude" = "Grade without this task";
 "task.excluded.body" = "Not graded: the grade comes from the other tasks. You can still decide this task at any time.";
-"child.excluded.detail" = "This task doesn't count this time.";
 "excluded.one" = "1 task not graded";
 "excluded.many" = "%d tasks not graded";
 "excluded.short" = "not graded";
 "progress.excluded" = "For work with ungraded tasks, only the rest counts.";
-"folder.open" = "Check reading (%d)";
+"folder.open" = "%d works to check";
 "result.next" = "Photograph next piece of work";
 "result.summary.decided" = "Graded: %d of %d tasks correct.";
 "result.summary.excluded" = "Task %@ is not graded because it could not be read.";
@@ -399,14 +376,12 @@
 "close.save" = "Save";
 "close.discard" = "Discard";
 "close.keep" = "Keep looking";
-"task.decide.exclude.short" = "Leave out";
 "ask.busy" = "Margino is reading your question …";
 "folder.ask.intro" = "Something unclear? Ask Margino about this work. Your decisions and points stay as they are; the answer appears at the top.";
 "profile.pass.custom" = "With your school's key, its limits apply and already include the pass mark. Change them under “Grading key”.";
 "home.todo.goal" = "Practise: %@";
 
 /* Lauf 6: Notensysteme je Land, Hinweise statt Note, Speichern */
-"row.hints" = "Feedback";
 "hold.none.title" = "Nothing graded";
 "hold.none.body" = "All tasks have been left out of the grading. Decide at least one and you will see a result again.";
 "follow.practice.none" = "There are no exercises for this work.";
@@ -445,8 +420,7 @@
 "follow.complete.body" = "Take one more look at the page. You did this together.";
 "open.you" = "your decision, please";
 "paywall.b.ladder" = "First a question to think about, then a tip, then the way to the answer";
-"paywall.free" = "Without a subscription: 3 corrections with everything. Folder, progress and worksheets stay free.";
-"paywall.own" = "Your last work: %@";
+"paywall.free" = "Folder, progress and worksheets stay free.";
 "paywall.permonth" = "%@ per month";
 "practice.did" = "Done it";
 "progress.badges.count" = "%d of %d reached";
@@ -457,3 +431,69 @@
 "tasks.right.one" = "Task %@ is right";
 "tasks.right.unnamed" = "Solved correctly: %d";
 "text.copied" = "Copied";
+
+/* Textmarker statt Rotstift: Randspalte, Denkfragen, Lernstand, Premium */
+"pay.year" = "Yearly";
+"pay.month" = "Monthly";
+"pay.trial" = "Try %d days free";
+"pay.trial.one" = "Try 1 day free";
+"pay.start.year" = "Start yearly plan";
+"pay.start.month" = "Start monthly plan";
+"pay.charge.year" = "Charged today: %@. Then yearly, cancel any time with Apple.";
+"pay.charge.month" = "Charged today: %@. Then monthly, cancel any time with Apple.";
+"pay.charge.year.trial" = "First charge on %@: %@. Then yearly, cancel any time with Apple.";
+"pay.charge.month.trial" = "First charge on %@: %@. Then monthly, cancel any time with Apple.";
+"pay.own" = "Your latest work";
+"pay.step.1" = "First a question to think about";
+"pay.step.2" = "Then a tip";
+"pay.step.3" = "Then the way to the answer";
+"pay.restore" = "Restore";
+"premium.title" = "Premium";
+"premium.manage" = "Manage or cancel";
+"premium.trial.year" = "Free until %@, then %@ per year";
+"premium.trial.month" = "Free until %@, then %@ per month";
+"premium.trial.short" = "Free until %@, then it renews";
+"premium.renews.year" = "Renews on %@ for %@ per year";
+"premium.renews.month" = "Renews on %@ for %@ per month";
+"premium.renews.short" = "Renews on %@";
+"premium.ends" = "Cancelled, still active until %@";
+"privacy.leaves" = "What leaves your iPhone";
+"privacy.withdraw" = "Withdraw consent";
+"profile.help" = "Help, legal, delete data";
+"key.caption" = "%@: from this percentage";
+"key.rounding" = "Nothing is rounded up: %@ is below %@.";
+"sign.again" = "Look at this again";
+"parents.only" = "For parents only";
+"open.what" = "What does it say?";
+"task.points.one" = "%@ of %@ point";
+"task.reading.title" = "Hard to read";
+"think.sheet.a11y" = "%@: %@ Written answer: %@";
+"think.field.a11y" = "Your answer to %@";
+"think.notyet" = "Not yet. Look at the tip.";
+"think.notyet.plain" = "Not yet. Try again.";
+"think.found" = "You worked that out.";
+"think.check" = "Check answer";
+"think.next" = "Next task";
+"think.done" = "Done";
+"think.position" = "%d of %d";
+"result.save.later" = "Save, decide later";
+"score.of" = "of %d correct";
+"score.of.open" = "of %d correct, %d open";
+"score.mistakes" = "mistakes";
+"score.mistakes.one" = "mistake";
+"row.score" = "%d of %d";
+"detail.practice.yours" = "Your exercises";
+"detail.practice.reopen" = "Open exercises again";
+"detail.tasks" = "Tasks, answers and points";
+"follow.understand.manual" = "Mistakes are understood";
+"follow.understand.task" = "Task %@, step by step";
+"follow.understand.tasks" = "Tasks %@, step by step";
+"follow.practice.count" = "%d exercises";
+"follow.practice.count.one" = "1 exercise";
+"folder.open.one" = "1 work to check";
+"home.work.a11y" = "Opens this work";
+"home.clarify" = "Work out task %@ together";
+"progress.legend" = "Yellow: worth a second look.";
+"progress.texts" = "%d free texts are not counted here.";
+"progress.texts.one" = "1 free text is not counted here.";
+"progress.column.wrong" = "wrong: %@";

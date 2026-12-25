@@ -467,14 +467,6 @@ final class Correction {
         return !(analysis?.isOpenWork ?? false)
     }
 
-    /// „12. Dez. · 14 von 20 Punkten“; ohne feste Punkte steht statt der Zahlen, woran es liegt.
-    var metaLine: String {
-        let day = createdAt.shortDay
-        if !isSettled { return day + " · " + T("state.open.read") }
-        if !countsForProgress { return day + " · " + T("row.hints") }
-        return T("detail.meta", day, pointsAwarded.points, pointsMax.points)
-    }
-
     /// Notenvorschlag, wenn einer gezeigt werden darf.
     var grade: Grade? {
         guard analysis?.gradeHold == nil else { return nil }

@@ -24,46 +24,39 @@ struct LearningGoalCard<Practice: View>: View {
     }
 
     var body: some View {
-        MarginRow(divider: false) {
-            MarkGlyph(kind: practicedAt == nil ? .cross : .check, size: 22, gentle: true).accessibilityHidden(true)
-        } content: {
-            VStack(alignment: .leading, spacing: 10) {
-                Text(T("goal.title"))
-                    .font(.system(.footnote)).foregroundStyle(Color.subtleText)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(goal.text).font(.system(.title2, weight: .semibold)).fixedSize(horizontal: false, vertical: true)
-                Text(meta).font(.subheadline).foregroundStyle(Color.subtleText)
-                    .fixedSize(horizontal: false, vertical: true)
+        MarginRow(practicedAt == nil ? .practise : .stepDone, vertical: 14) {
+            VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(T("goal.title")).sized(15).foregroundStyle(Color.subtleText)
+                    Text(goal.text).sized(20, .semibold).foregroundStyle(Color.ink)
+                    Text(meta).sized(15).foregroundStyle(Color.subtleText)
+                }
+                .wraps()
                 practice(practicedAt != nil)
                 if let practicedAt {
-                    Text(T("goal.practiced", practicedAt.local(date: .abbreviated, time: .omitted)))
-                        .font(.note(.body))
-                        .fixedSize(horizontal: false, vertical: true)
-                    switch reminder {
-                    case .none:
-                        Button(T("goal.remind")) { remind() }
-                            .buttonStyle(OutlineButtonStyle())
-                    case .set:
-                        Text(T("goal.remind.set")).font(.footnote).foregroundStyle(Color.subtleText)
-                    case .denied:
-                        Text(T("goal.remind.denied")).font(.footnote).foregroundStyle(Color.subtleText)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
+                    Text(T("goal.practiced", practicedAt.longDay)).sized(17).wraps()
+                    reminderPart
                 } else {
-                    Button {
+                    Button(T("goal.done")) {
                         Haptics.tick()
                         GoalLog.markPracticed(goal)
-                        practicedAt = GoalLog.practicedAt(goal)
-                    } label: {
-                        Text(T("goal.done"))
+                        self.practicedAt = GoalLog.practicedAt(goal)
                     }
-                    .buttonStyle(OutlineButtonStyle())
+                    .buttonStyle(QuietButtonStyle())
                 }
             }
         }
         .onAppear { practicedAt = GoalLog.practicedAt(goal) }
         .onChange(of: goal) { practicedAt = GoalLog.practicedAt(goal); reminder = .none }
         .onChange(of: practicedAt != nil, initial: true) { _, practiced in onPracticed(practiced) }
+    }
+
+    @ViewBuilder private var reminderPart: some View {
+        switch reminder {
+        case .none: Button(T("goal.remind")) { remind() }.buttonStyle(QuietButtonStyle())
+        case .set: Text(T("goal.remind.set")).sized(15).foregroundStyle(Color.subtleText).wraps()
+        case .denied: Text(T("goal.remind.denied")).sized(15).foregroundStyle(Color.subtleText).wraps()
+        }
     }
 
     private var meta: String {

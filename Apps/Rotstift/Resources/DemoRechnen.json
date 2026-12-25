@@ -15,15 +15,15 @@
       "error_type": "calculation",
       "explanation_child": "8 · 8 ist 64. Einmal 8 weniger ist 56, also ist 7 · 8 = 56.",
       "think_question_child": "Wie viel ist 8 · 8? Und was passiert, wenn du davon einmal 8 wegnimmst?",
-      "hint_child": "7 · 8 ist dasselbe wie 8 · 8 minus einmal 8.",
+      "hint_child": "8 · 8 = 64. Wie viele Achter hat 7 · 8 weniger?",
       "note_adult": "Die Siebener-Reihe ist noch nicht sicher.",
       "certainty": "sure",
       "reading_note": "",
       "mark": {
         "page": 1,
-        "x": 0.325,
-        "x_end": 0.35,
-        "y": 0.198
+        "x": 0.4005,
+        "x_end": 0.4366,
+        "y": 0.1948
       }
     },
     {
@@ -41,9 +41,9 @@
       "reading_note": "",
       "mark": {
         "page": 1,
-        "x": 0.423,
-        "x_end": 0.459,
-        "y": 0.254
+        "x": 0.5367,
+        "x_end": 0.5873,
+        "y": 0.2507
       }
     },
     {
@@ -61,9 +61,9 @@
       "reading_note": "",
       "mark": {
         "page": 1,
-        "x": 0.334,
-        "x_end": 0.347,
-        "y": 0.312
+        "x": 0.4214,
+        "x_end": 0.4392,
+        "y": 0.3086
       }
     },
     {
@@ -81,9 +81,9 @@
       "reading_note": "",
       "mark": {
         "page": 1,
-        "x": 0.442,
-        "x_end": 0.478,
-        "y": 0.367
+        "x": 0.5766,
+        "x_end": 0.6271,
+        "y": 0.3646
       }
     },
     {
@@ -101,9 +101,9 @@
       "reading_note": "124 oder 144? Die 2 könnte auch eine 4 sein.",
       "mark": {
         "page": 1,
-        "x": 0.391,
-        "x_end": 0.427,
-        "y": 0.425
+        "x": 0.4879,
+        "x_end": 0.5438,
+        "y": 0.4222
       },
       "think_question_child": "Wie viel ist 10 · 12? Und wie viel ist 2 · 12?",
       "hint_child": "Rechne in zwei Schritten und zähle beide Ergebnisse zusammen."
@@ -123,9 +123,9 @@
       "reading_note": "",
       "mark": {
         "page": 1,
-        "x": 0.33,
-        "x_end": 0.355,
-        "y": 0.482
+        "x": 0.4192,
+        "x_end": 0.4583,
+        "y": 0.4794
       }
     }
   ],

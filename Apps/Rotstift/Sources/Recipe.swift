@@ -5,27 +5,18 @@ import PhotoCore
 enum AppRecipe {
     static let appID = "correction"
 
-    /// Grundstil „Graphit + Marker“ (Entwürfe v2 nach Projektstandard Design 14.12. 23:25, entwuerfe/bewertung.md):
-    /// Weiß, kühlgraue Flächen, Graphit-Schwarz als Akzent (schwarzer Pillenknopf), Textmarker-Gelb nur unter Fehlern und Wichtigem,
-    /// Systemschrift, große Zahlen leicht, Radius 16. Andere Grundstile (Lila Stift, Leuchtorange) siehe entwuerfe/auswahl.html;
-    /// alter Stil „Heftrand“ in entwuerfe/alt/.
-    static let marker = Color(hex: 0xFFE45C)
-    /// Graphit im hellen, fast Weiß im dunklen Modus (sonst verschwände der schwarze Knopf auf dunklem Grund).
-    static let graphite = Color(UIColor { $0.userInterfaceStyle == .dark
-        ? UIColor(red: 0.96, green: 0.96, blue: 0.97, alpha: 1)
-        : UIColor(red: 0x11 / 255, green: 0x13 / 255, blue: 0x17 / 255, alpha: 1) })
-    static let onGraphite = Color(UIColor { $0.userInterfaceStyle == .dark ? .black : .white })
-    /// Markenzeichen „Rotstift auf dem Blatt“ (Design-Prüfung 22.12., Rotstift-D1): Koralle #FF5A4E, im Dunkelmodus heller
-    /// (#FF7A6E), damit die feinen Striche auf dunklem Grund gut lesbar bleiben. Nur für Korrekturzeichen auf dem Foto,
-    /// den Punkt „offen“ und kleine Zeichen – nie als Fläche, Hintergrund oder Textfarbe für Fließtext. Graphit bleibt für Hauptknöpfe.
-    static let coral = Color(UIColor { $0.userInterfaceStyle == .dark
-        ? UIColor(red: 0xFF / 255, green: 0x7A / 255, blue: 0x6E / 255, alpha: 1)
-        : UIColor(red: 0xFF / 255, green: 0x5A / 255, blue: 0x4E / 255, alpha: 1) })
+    /// „Textmarker statt Rotstift“: weiße Seite, eine Randlinie, Zeichen in Tinte, Textmarker-Gelb nur an der Fehlerstelle.
+    /// Farben, Schrift und Randraster stehen in `Views/Margin.swift`.
+    static let theme: Theme = {
+        var theme = baseTheme
+        theme.page = Color.ground
+        return theme
+    }()
 
-    static let theme = Theme(
-        accent: graphite,
-        accentSecondary: Color(hex: 0x6B7280),
-        onAccent: onGraphite,
+    private static let baseTheme = Theme(
+        accent: Color.ink,
+        accentSecondary: Color.subtleText,
+        onAccent: Color.onInk,
         fontDesign: .default,
         cornerRadius: 20,
         scanSymbol: "checkmark",
@@ -40,7 +31,7 @@ enum AppRecipe {
             onboardingOptions: .rows,
             onboardingCentered: false,
             entry: .straightToScan,
-            // „Der Rand“: das eigene Blatt oben, ruhige Zeilen darunter (Bild siehe `PaywallSheetHero`).
+            // Die App zeigt ihre eigene Seite (`PremiumPage`, gesetzt als `paywallPage` in RotstiftApp).
             paywall: .calm,
             // Rotstift-D6: ruhig (großes Blatt, ein Satz, schmaler Balken) statt Liste mit Kreisformen. Hell ist keine
             // Variante des Kerns: DiscoveryView legt immer Schwarz unter das Foto.

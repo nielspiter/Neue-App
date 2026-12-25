@@ -70,14 +70,14 @@ Brauchbar mit echter App-Oberfläche: Videos 4, 6, 7, 9, 14 (Gauth iPhone/Androi
 | Fächer-Karussell über dem Auslöser | **besser:** Fach wird erkannt, nur bei Unsicherheit gefragt (kein Tipp nötig) |
 | Zuschnitt auf eine Aufgabe | bewusst nicht: ganze Seite, Aufgaben werden einzeln erkannt |
 | Mehrere Seiten (nur Study, 10) | haben: bis 4 Seiten je Arbeit in jedem Modus |
-| Lösung mit Schritten | bewusst nicht als Standard: **Wertung je Aufgabe** (Haken/halb/Kreuz), Lösung nur auf Tippen |
+| Lösung mit Schritten | bewusst nicht als Standard: **Wertung je Aufgabe** (Haken/halb/Kreuz), Lösung nur in der Elternansicht |
 | Modellwahl (AI / Pro / GPT) | bewusst nicht (verwirrt Eltern) |
 | Chat „Ask Gauth…“ | haben: „Frag nach“ je Aufgabe |
 | Experte/Live Tutor gegen Aufpreis | bewusst nicht (kein Personal, keine Videochats mit Kindern) |
 | Study Guide, Flashcards, Quiz | **besser:** 3 Übungsaufgaben genau zu den eigenen Fehlern, Übungsblatt zum Ausdrucken |
 | Verlauf/Library, Lesezeichen | **besser:** Mappe nach Fächern + Lernstand mit typischen Fehlern |
 | Note / Punkte | nur Rotstift: Notenvorschlag nach Landesschlüssel (DE/AT/Oberstufe) |
-| Ansicht fürs Kind | nur Rotstift: „Fürs Kind“ ohne Note, ermutigend |
+| Ansicht fürs Kind | nur Rotstift: Umschalter „Eltern / Kind“; das Kind sieht Denkfrage und Tipp, keine Note und keine Lösung |
 | Konto/Anmeldung, Web | bewusst nicht zum Start (alles auf dem iPhone); 2. Schritt: iCloud-Abgleich, „Mit Apple anmelden“ |
 | Gratis-Grenze unklar, Probezeit-Abbuchung | **besser:** „3 Korrekturen gratis“ sichtbar, Erinnerung vor Ende der Probezeit |
 | „Gift“-Werbeknopf in der Kamera | bewusst nicht |
@@ -90,7 +90,7 @@ Astra soll diese Liste gegenlesen (fehlt etwas?) – mit dem Entwurfsauftrag.
 |---|---|
 | Start direkt in der Kamera | gleich (schon so: „direkt zur Kamera“) |
 | ein Foto je Frage | bis zu vier Seiten je Arbeit (eigener Vorteil, Wunsch aus Gauth-Bewertungen) |
-| Lösung liefern | **prüfen**: Haken/Kreuz je Aufgabe, Fehler erklären, Übungen; Lösung nur auf Wunsch |
+| Lösung liefern | **prüfen**: Haken/Kreuz je Aufgabe, Denkfrage und Tipp fürs Kind, Übungen; Lösung nur in der Elternansicht |
 | Chat-Rückfrage | „Frag nach“ je Aufgabe, kindgerecht |
 | unklare Gratis-Grenze | klar: 3 Korrekturen gratis, ehrliche Bezahlseite |
 | Konto Pflicht | kein Konto, alles auf dem iPhone, Namen schwärzen |

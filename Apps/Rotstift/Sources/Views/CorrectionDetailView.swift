@@ -4,7 +4,6 @@ import PhotoCore
 
 /// Eine gespeicherte Arbeit mit Nachbereitung: besprechen → Fehler verstehen → üben → nach einer Woche wiederholen.
 struct CorrectionDetailView: View {
-    @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @Environment(BadgeStore.self) private var badges
@@ -13,102 +12,44 @@ struct CorrectionDetailView: View {
     @AppStorage(GradingScale.passMarkKey) private var passMark = 0.0
     @AppStorage(GradingScale.changeKey) private var scaleChange = 0
     @AppStorage(Learner.countKey) private var learnerCount = 1
-    @Environment(\.dynamicTypeSize) private var typeSize
+    @Query(sort: \Correction.createdAt, order: .reverse) private var all: [Correction]
     @Bindable var correction: Correction
 
-    @State private var audience: Audience = OnboardingStore.load()["role"] == "parent" ? .child : .adult
     @State private var confirmDelete = false
     @State private var showSheet = false
+    /// Denkfragen zu den Fehlern dieser Arbeit.
+    @State private var showThink = false
     /// „Frag nach“ aus der Mappe läuft (Rotstift-P3).
     @State private var asking = false
     @State private var askError: String?
-    @State private var showRight = false
+    /// Aufgaben mit Lösungen und Punkten, nur für Eltern: erst auf Tippen.
+    @State private var showTasks = false
 
     var body: some View {
         Group {
             if let analysis = correction.analysis {
                 ScrollViewReader { proxy in
-                    ScrollView {
-                        VStack(alignment: .leading, spacing: 0) {
-                            paper(analysis)
-                            VStack(alignment: .leading, spacing: 24) {
-                                header(analysis)
-                                if !correction.lastQuestion.isEmpty && !analysis.answer.isEmpty {
-                                    AnswerCard(question: correction.lastQuestion, answer: analysis.answer)
-                                }
-                                followUp(analysis, proxy: proxy)
-                                if let review = analysis.shownTextReview { TextReviewCard(review: review) }
-                                if !analysis.practice.isEmpty { practice(analysis).id("practice") }
-                                tasks(analysis).id("tasks")
-                                if !analysis.strengths.isEmpty || !analysis.practiceFocus.isEmpty {
-                                    StrengthsCard(strengths: analysis.strengths, focus: analysis.practiceFocus)
-                                }
-                                // Frag nach wie im Ergebnis, mit den hier gespeicherten geschwärzten Seiten (ältere Arbeiten haben nur die Vorschau).
-                                if FolderAsk.enabled && !correction.pages.isEmpty {
-                                    AskCard(asksLeft: correction.asksLeft, suggestions: askSuggestions(analysis), onAsk: ask,
-                                            intro: T("folder.ask.intro"), busy: asking)
-                                    if let askError {
-                                        Text(askError)
-                                            .font(.system(.footnote)).foregroundStyle(Color.subtleText)
-                                            .fixedSize(horizontal: false, vertical: true)
-                                    }
-                                }
-                                VStack(alignment: .leading, spacing: 0) {
-                                    Rectangle().fill(Color.hairline).frame(height: 1)
-                                    SheetShareButton(analysis: analysis, date: correction.createdAt)
-                                        .labelStyle(.titleOnly)
-                                        .buttonStyle(.plain)
-                                        .font(.system(.body, weight: .semibold))
-                                        .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
-                                    Rectangle().fill(Color.hairline).frame(height: 1)
-                                }
-                                Text(T("result.disclaimer")).font(.system(.footnote)).foregroundStyle(Color.subtleText)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-                            .padding(.horizontal, 20)
-                            .padding(.top, 18)
-                        }
-                        .padding(.bottom, 24)
-                    }
-                    // Platz unter dem letzten Inhalt (Rotstift-D3): Nichts Schwebendes verdeckt die Schritte der Nachbereitung.
-                    .safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: 72) }
+                    MarginPage { content(analysis, proxy: proxy) }
                 }
             } else {
                 broken
             }
         }
-        .screenBackground()
-        // Der schwebende Foto-Knopf der Menüleiste lag über „Fehler verstehen“ (Bild 5e); hier gibt es oben schon genug Wege.
-        .hidesShellScanButton()
-        .navigationTitle(correction.subject.title)
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbarBackground(Color(uiColor: .systemBackground), for: .navigationBar)
-        .toolbarBackground(.visible, for: .navigationBar)
+        .childPage(correction.subject.title)
         .sheet(isPresented: $showSheet) {
             SourceCompareSheet(images: correction.sheetPages.compactMap { UIImage(data: $0) },
                                lines: sourceLines,
                                text: correction.analysis?.shownTextReview?.originalText ?? "",
                                hint: correction.hasStoredPages ? T("source.hint") : T("source.hint.preview"))
         }
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Menu {
-                    // Falsches Lernprofil beim Speichern? Hier umhängen statt löschen und neu fotografieren.
-                    if learnerCount > 1 {
-                        Picker(T("learner.filter"), selection: learnerBinding) {
-                            ForEach(Learner.active) { Label($0.title, systemImage: $0.symbol).tag($0) }
-                        }
-                        Divider()
-                    }
-                    Button(role: .destructive) { confirmDelete = true } label: {
-                        Label(T("detail.delete"), systemImage: "trash")
-                    }
-                } label: {
-                    // Beschriftet statt nur drei Punkte.
-                    Text(T("detail.more")).font(.system(.body, weight: .semibold)).foregroundStyle(Color.primary)
+        .fullScreenCover(isPresented: $showThink) {
+            if let analysis = correction.analysis {
+                ThinkFlow(analysis: analysis, source: source(analysis)) {
+                    if correction.understoodAt == nil { mark { correction.understoodAt = .now } }
                 }
             }
         }
+        .toolbar { ToolbarItem(placement: .topBarTrailing) { moreMenu } }
         // Mittig auf deckendem Grund und mit dem Namen der Arbeit: klar, was gelöscht wird.
         .alert(T("detail.delete.named", title), isPresented: $confirmDelete) {
             Button(T("detail.delete"), role: .destructive) {
@@ -121,16 +62,47 @@ struct CorrectionDetailView: View {
         }
     }
 
-    private var title: String { correction.topic.isEmpty ? correction.subject.title : correction.topic }
+    private var title: String { correction.displayTitle }
+
+    /// Beschriftet statt nur drei Punkte.
+    private var moreMenu: some View {
+        Menu {
+            // Falsches Lernprofil beim Speichern? Hier umhängen statt löschen und neu fotografieren.
+            if learnerCount > 1 {
+                Picker(T("learner.filter"), selection: learnerBinding) {
+                    ForEach(Learner.active) { Label($0.title, systemImage: $0.symbol).tag($0) }
+                }
+                Divider()
+            }
+            if correction.understoodAt == nil && correction.analysis != nil {
+                Button(T("follow.understand.manual")) { mark { correction.understoodAt = .now } }
+            }
+            if FollowUp.isComplete(correction) && correction.practiceCount > 0 {
+                // Doch noch einmal üben: Haken weg, die Übungen stehen wieder offen da.
+                Button(T("detail.practice.reopen")) {
+                    mark {
+                        correction.practiceDone = []
+                        correction.repeatedAt = nil
+                    }
+                }
+            }
+            Button(role: .destructive) { confirmDelete = true } label: {
+                Label(T("detail.delete"), systemImage: "trash")
+            }
+        } label: {
+            Text(T("detail.more")).font(.system(size: 16, weight: .semibold)).foregroundStyle(Color.ink)
+        }
+    }
 
     private var broken: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            LinedPaper().padding(.horizontal, -20)
-            Text(T("detail.broken.title")).font(.system(.title2, weight: .semibold)).padding(.top, 8)
-            Text(T("detail.broken.body")).font(theme.font(.body)).foregroundStyle(Color.subtleText)
-            Spacer()
+        MarginPage {
+            MarginRow {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(T("detail.broken.title")).sized(27, .semibold).wraps()
+                    Text(T("detail.broken.body")).sized(17).foregroundStyle(Color.subtleText).wraps()
+                }
+            }
         }
-        .padding(.horizontal, 20)
     }
 
     /// Lernprofil dieser Arbeit; ein Wechsel wird gleich gespeichert, Lernziele des alten Profils verschwinden mit.
@@ -143,15 +115,33 @@ struct CorrectionDetailView: View {
         })
     }
 
-    /// Das eigene Blatt über die volle Breite; ältere Arbeiten ohne Foto zeigen ein leeres Heftblatt.
-    @ViewBuilder private func paper(_ analysis: CorrectionAnalysis) -> some View {
+    // MARK: Inhalt
+
+    @ViewBuilder private func content(_ analysis: CorrectionAnalysis, proxy: ScrollViewProxy) -> some View {
         let source = self.source(analysis)
-        if source.images.isEmpty {
-            LinedPaper(ratio: 0.3, lines: 4)
-        } else {
-            SheetPhotoStrip(images: source.images, marks: source.marks, gentle: audience == .child, animated: false,
-                            onMarkTap: { _ in showSheet = true }) { showSheet = true }
+        let done = FollowUp.isComplete(correction)
+        SheetPhotoStrip(source: source, signSize: 22, air: done ? 0.2 : 0.17, solved: done ? solved(analysis) : [:],
+                        onMarkTap: { jump($0, analysis: analysis, proxy: proxy) }) { showSheet = true }
+        Group {
+            if done { finished(analysis) } else { score(analysis) }
+            if let open = analysis.tasksToCheck.first {
+                OpenCheckCard(task: taskBinding(analysis, open), images: source.images, remaining: analysis.openCount,
+                              onChange: {}, source: source, index: open)
+            }
+            if !correction.lastQuestion.isEmpty && !analysis.answer.isEmpty {
+                AnswerCard(question: correction.lastQuestion, answer: analysis.answer)
+            }
+            if !done { steps(analysis, proxy: proxy) }
+            goalRow
         }
+        if let review = analysis.shownTextReview { TextReviewCard(review: review).id("text") }
+        if !analysis.practice.isEmpty && !done { practice(analysis).id("practice") }
+        if !analysis.isOpenWork { tasks(analysis, source: source).id("tasks") }
+        if !analysis.strengths.isEmpty || !analysis.practiceFocus.isEmpty {
+            StrengthsCard(strengths: analysis.strengths, focus: analysis.practiceFocus)
+        }
+        ask(analysis)
+        closing(analysis)
     }
 
     private func source(_ analysis: CorrectionAnalysis) -> SheetSource {
@@ -159,36 +149,93 @@ struct CorrectionDetailView: View {
         return SheetSource(images: images, marks: PhotoMark.from(analysis.tasks, pageCount: images.count))
     }
 
-    private func header(_ analysis: CorrectionAnalysis) -> some View {
-        VStack(alignment: .leading, spacing: 14) {
-            let layout = typeSize >= .accessibility1
-                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(alignment: .top, spacing: 16))
-            layout {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(title.keepingSlashTogether)
-                        .font(.system(.title2, weight: .semibold))
-                        .fixedSize(horizontal: false, vertical: true)
-                    Text(correction.metaLine)
-                        .font(.system(.subheadline)).foregroundStyle(Color.subtleText)
-                        .fixedSize(horizontal: false, vertical: true)
-                    if Learner.active.count > 1 {
-                        Label(correction.learner.title, systemImage: correction.learner.symbol)
-                            .font(.system(.subheadline)).foregroundStyle(Color.subtleText)
+    /// Geschafft: neben der früheren Fehlerstelle steht die richtige Lösung (nur kurze Antworten haben dort Platz).
+    private func solved(_ analysis: CorrectionAnalysis) -> [Int: String] {
+        var result: [Int: String] = [:]
+        for index in ThinkFlow.order(analysis.tasks) where analysis.tasks[index].correctAnswer.count <= 8 {
+            result[index] = analysis.tasks[index].correctAnswer
+        }
+        return result
+    }
+
+    private func jump(_ index: Int, analysis: CorrectionAnalysis, proxy: ScrollViewProxy) {
+        guard let task = analysis.tasks[safe: index] else { return }
+        // Zu einem Fehler führt immer zuerst die Denkfrage; die Lösung steht unten bei den Eltern.
+        if !task.needsCheck && task.verdict != .correct && !analysis.isOpenWork {
+            showThink = true
+        } else {
+            showSheet = true
+        }
+    }
+
+    private func score(_ analysis: CorrectionAnalysis) -> some View {
+        MarginRow(vertical: 14) {
+            VStack(alignment: .leading, spacing: 12) {
+                ScoreHead(analysis: analysis, date: correction.createdAt)
+                if let trend = HomeView.trend(of: correction, in: all), abs(trend.rounded()) >= 1 {
+                    let amount = abs(trend.rounded()).points
+                    Text(trend > 0 ? T("progress.trend.up", amount) : T("progress.trend.down", amount))
+                        .sized(15).foregroundStyle(Color.subtleText).wraps()
+                }
+                learnerLine
+                if let note = analysis.excludedNote { Text(note).sized(15).foregroundStyle(Color.subtleText).wraps() }
+                // Warum (noch) keine Note; die offene Stelle selbst steht gleich darunter.
+                if let hold = analysis.gradeHold, !hold.isReadingCheck {
+                    GradeHoldCard(hold: hold) {
+                        var changed = analysis
+                        changed.pointsConfirmed = true
+                        correction.update(changed)
+                        try? context.save()
                     }
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                if let grade = correction.grade {
-                    GradeStamp(grade: grade, size: 76)
+            }
+        }
+    }
+
+    @ViewBuilder private var learnerLine: some View {
+        if Learner.active.count > 1 {
+            Label(correction.learner.title, systemImage: correction.learner.symbol)
+                .sized(15).foregroundStyle(Color.subtleText)
+        }
+    }
+
+    private func finished(_ analysis: CorrectionAnalysis) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            MarginRow(.stepDone, vertical: 20, signOffset: 6) {
+                VStack(alignment: .leading, spacing: 10) {
+                    Text(T("follow.complete")).sized(32, .semibold).wraps().accessibilityAddTraits(.isHeader)
+                    Text(T("follow.complete.body")).sized(17).foregroundStyle(Color.subtleText).wraps()
+                    learnerLine
                 }
             }
-            // Warum (noch) keine Note; die offene Stelle selbst steht unten bei den Aufgaben.
-            if let hold = analysis.gradeHold {
-                GradeHoldCard(hold: hold) {
-                    var changed = analysis
-                    changed.pointsConfirmed = true
-                    correction.update(changed)
-                    try? context.save()
+            if !analysis.practice.isEmpty {
+                MarginRow(vertical: 6) { Text(T("detail.practice.yours")).sized(15).foregroundStyle(Color.subtleText) }
+                ForEach(Array(analysis.practice.enumerated()), id: \.offset) { _, item in
+                    MarginRow(.right, vertical: 12) { doneLine(item) }.accessibilityElement(children: .combine)
                 }
+            }
+            MarginRow { ScoreHead(analysis: analysis, date: correction.createdAt) }
+        }
+    }
+
+    /// „436 + 278 = 714“, die Lösung kräftig.
+    private func doneLine(_ item: PracticeItem) -> some View {
+        var answer = AttributedString(item.answer)
+        answer.inlinePresentationIntent = .stronglyEmphasized
+        return Text(AttributedString(PracticeSheet.normalized(item.question) + " ") + answer).monospacedDigit().sized(20).wraps()
+    }
+
+    /// Was in mehreren Arbeiten wiederkommt und zu dieser gehört: gezielt üben.
+    @ViewBuilder private var goalRow: some View {
+        if let goal = Insights.goals(all).first(where: { $0.learner == correction.learner && $0.subject == correction.subject }) {
+            MarginRow(.practise, vertical: 12, signOffset: 4) {
+                NavigationLink {
+                    MistakeCollectionView(corrections: all.filter { $0.learner == goal.learner }, initialSubject: goal.subject)
+                } label: {
+                    MarginLinkLabel(title: T("home.todo.goal", goal.text),
+                                    detail: goal.works == 1 ? T("goal.works.one") : T("goal.works", goal.works))
+                }
+                .buttonStyle(.plain)
             }
         }
     }
@@ -199,19 +246,22 @@ struct CorrectionDetailView: View {
         return analysis.tasks.map { ($0.number, $0.question, $0.studentAnswer) }
     }
 
-    /// Vorschläge wie im Ergebnis.
-    private func askSuggestions(_ analysis: CorrectionAnalysis) -> [String] {
-        var list: [String] = []
-        if let wrong = analysis.mistakes.first { list.append(T("ask.suggest.why", wrong.number).replacingOccurrences(of: "  ", with: " ")) }
-        if let first = analysis.shownTextReview?.corrections.first { list.append(T("ask.suggest.rule", first.original)) }
-        list.append(T("ask.suggest.simpler"))
-        list.append(T("ask.suggest.similar"))
-        return Array(list.prefix(3))
+    // MARK: Frag nach
+
+    /// Wie im Ergebnis, mit den hier gespeicherten geschwärzten Seiten (ältere Arbeiten haben nur die Vorschau).
+    @ViewBuilder private func ask(_ analysis: CorrectionAnalysis) -> some View {
+        if FolderAsk.enabled && !correction.pages.isEmpty {
+            AskCard(asksLeft: correction.asksLeft, suggestions: AskIdeas.list(for: analysis), onAsk: send,
+                    intro: T("folder.ask.intro"), busy: asking)
+            if let askError {
+                MarginRow(vertical: 4) { Text(askError).sized(13).foregroundStyle(Color.subtleText).wraps() }
+            }
+        }
     }
 
     /// Rückfrage aus der Mappe: dieselben Felder wie im Ergebnis (geschwärzte Seiten, Rolle, Stufe, Frage).
     /// Die Antwort kommt dazu, Entscheidungen und Punkte bleiben (Rotstift-P3).
-    private func ask(_ question: String) {
+    private func send(_ question: String) {
         let trimmed = question.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !asking, correction.asksLeft > 0, !trimmed.isEmpty else { return }
         let pages = correction.pages
@@ -240,65 +290,30 @@ struct CorrectionDetailView: View {
 
     // MARK: Nachbereitung
 
-    /// Nachbereitung am Rand: erledigte Schritte mit Haken, der nächste mit Knopf, spätere still.
-    /// Ist alles geschafft, steht statt der Liste ein großer Haken und ein Satz.
-    @ViewBuilder
-    private func followUp(_ analysis: CorrectionAnalysis, proxy: ScrollViewProxy) -> some View {
-        if FollowUp.isComplete(correction) {
-            VStack(alignment: .leading, spacing: 12) {
-                MarkGlyph(kind: .check, size: 72, lineWidth: 5).accessibilityHidden(true)
-                Text(T("follow.complete")).font(.system(.title, weight: .semibold))
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(T("follow.complete.body")).font(.note())
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .padding(.vertical, 8)
-            .transition(.opacity)
-            .accessibilityElement(children: .combine)
-        } else {
-            VStack(alignment: .leading, spacing: 4) {
-                SectionHeader(T("follow.title"))
-                VStack(alignment: .leading, spacing: 0) {
-                    ForEach(FollowUpStep.allCases, id: \.self) { step in
-                        stepRow(step, analysis: analysis, proxy: proxy)
-                    }
-                }
-            }
+    /// Vier Schritte am Rand: erledigte mit Haken, der nächste mit dem einen schwarzen Knopf, spätere still.
+    private func steps(_ analysis: CorrectionAnalysis, proxy: ScrollViewProxy) -> some View {
+        ForEach(FollowUpStep.allCases, id: \.self) { step in
+            stepRow(step, analysis: analysis, proxy: proxy)
         }
     }
 
     private func stepRow(_ step: FollowUpStep, analysis: CorrectionAnalysis, proxy: ScrollViewProxy) -> some View {
         let done = FollowUp.isDone(step, correction)
         let current = !done && step == FollowUp.nextStep(correction)
-        return MarginRow(divider: step != .repeatLater) {
-            Group {
-                if done {
-                    MarkGlyph(kind: .check, variant: step.rawValue % 3, size: 20)
-                } else {
-                    Text("\(step.rawValue + 1)").font(.system(.body, weight: current ? .semibold : .regular)).monospacedDigit()
-                        .foregroundStyle(current ? Color.primary : Color.subtleText)
-                }
-            }
-            .accessibilityHidden(true)
-        } content: {
-            VStack(alignment: .leading, spacing: 6) {
-                Text(stepTitle(step)).font(.system(.body, weight: done ? .regular : .semibold))
-                    .foregroundStyle(done ? Color.subtleText : Color.primary)
-                    .fixedSize(horizontal: false, vertical: true)
-                if !done {
-                    Text(stepDetail(step, analysis)).font(.system(.subheadline)).foregroundStyle(Color.subtleText)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+        return MarginRow(done ? .stepDone : .label("\(step.rawValue + 1)", current: current), vertical: 11) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(stepTitle(step)).sized(17, current ? .semibold : .regular)
+                    .foregroundStyle(done ? Color.subtleText : Color.ink).wraps()
+                if !done { Text(stepDetail(step, analysis)).sized(15).foregroundStyle(Color.subtleText).wraps() }
                 if current, let label = stepButton(step) {
-                    Button(label) { act(step, proxy: proxy) }
-                        .font(.system(.subheadline, weight: .semibold))
-                        .buttonStyle(DecisionChipStyle())
-                        .padding(.top, 4)
+                    Button(label) { act(step, analysis: analysis, proxy: proxy) }
+                        .buttonStyle(InkButtonStyle(compact: true))
+                        .padding(.top, 10)
+                        .padding(.bottom, 6)
                 }
             }
         }
         .accessibilityElement(children: .contain)
-        .accessibilityValue(done ? T("a11y.done") : "")
     }
 
     private var repeatDue: Bool { Date.now >= FollowUp.repeatDate(for: correction) }
@@ -312,19 +327,33 @@ struct CorrectionDetailView: View {
         }
     }
 
+    /// „Aufgaben a und e, Schritt für Schritt“; ohne lesbare Nummern die Anzahl.
+    static func understandDetail(_ analysis: CorrectionAnalysis) -> String {
+        if analysis.isOpenWork {
+            let count = analysis.shownTextReview?.corrections.count ?? 0
+            return count == 1 ? T("text.count.one") : T("text.count", count)
+        }
+        if analysis.mistakes.isEmpty { return T("follow.understand.none") }
+        let numbers = analysis.mistakes.map { $0.number.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        if numbers.count == 1 && analysis.mistakes.count == 1 { return T("follow.understand.task", numbers[0]) }
+        if numbers.count == analysis.mistakes.count && numbers.count <= 6 {
+            return T("follow.understand.tasks", RightTasks.list(numbers))
+        }
+        return analysis.mistakes.count == 1 ? T("follow.understand.d.one") : T("follow.understand.d", analysis.mistakes.count)
+    }
+
     private func stepDetail(_ step: FollowUpStep, _ analysis: CorrectionAnalysis) -> String {
         switch step {
-        case .discuss:
-            return T("follow.discuss.d")
-        case .understand:
-            if analysis.mistakes.isEmpty { return T("follow.understand.none") }
-            return analysis.mistakes.count == 1 ? T("follow.understand.d.one") : T("follow.understand.d", analysis.mistakes.count)
+        case .discuss: return T("follow.discuss.d")
+        case .understand: return CorrectionDetailView.understandDetail(analysis)
         case .practice:
-            return correction.practiceCount == 0 ? T("follow.practice.none")
-                : T("follow.practice.d", correction.practiceDone.count, correction.practiceCount)
+            let count = correction.practiceCount
+            if count == 0 { return T("follow.practice.none") }
+            if !correction.practiceDone.isEmpty { return T("follow.practice.d", correction.practiceDone.count, count) }
+            return count == 1 ? T("follow.practice.count.one") : T("follow.practice.count", count)
         case .repeatLater:
             if correction.practiceCount == 0 { return T("follow.practice.none") }
-            return repeatDue ? T("follow.repeat.d") : T("follow.repeat.later", FollowUp.repeatDate(for: correction).shortDay)
+            return repeatDue ? T("follow.repeat.d") : T("follow.repeat.later", FollowUp.repeatDate(for: correction).longDay)
         }
     }
 
@@ -332,19 +361,26 @@ struct CorrectionDetailView: View {
     private func stepButton(_ step: FollowUpStep) -> String? {
         switch step {
         case .discuss: return T("follow.discuss.action")
-        case .understand: return T("follow.understand.action")
+        case .understand:
+            guard let analysis = correction.analysis else { return nil }
+            let hasPages = !analysis.isOpenWork && !analysis.mistakes.isEmpty
+            return hasPages || analysis.shownTextReview != nil ? T("follow.understand.action") : T("follow.discuss.action")
         case .practice: return T("follow.practice.action")
         case .repeatLater: return repeatDue ? T("follow.repeat.action") : nil
         }
     }
 
-    private func act(_ step: FollowUpStep, proxy: ScrollViewProxy) {
+    private func act(_ step: FollowUpStep, analysis: CorrectionAnalysis, proxy: ScrollViewProxy) {
         switch step {
         case .discuss:
             mark { correction.discussedAt = .now }
         case .understand:
-            withAnimation { proxy.scrollTo("tasks", anchor: .top) }
-            mark { correction.understoodAt = .now }
+            if !analysis.isOpenWork && !analysis.mistakes.isEmpty {
+                showThink = true
+            } else {
+                withAnimation { proxy.scrollTo("text", anchor: .top) }
+                mark { correction.understoodAt = .now }
+            }
         case .practice:
             withAnimation { proxy.scrollTo("practice", anchor: .top) }
         case .repeatLater:
@@ -354,10 +390,12 @@ struct CorrectionDetailView: View {
 
     private func practice(_ analysis: CorrectionAnalysis) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            SectionHeader(T("detail.practice"), trailing: "\(correction.practiceDone.count)/\(analysis.practice.count)")
-            Text(T("detail.practice.body")).font(.system(.subheadline)).foregroundStyle(Color.subtleText)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.vertical, 6)
+            MarginRow {
+                VStack(alignment: .leading, spacing: 4) {
+                    BlockTitle(T("detail.practice"))
+                    Text(T("detail.practice.body")).sized(15).foregroundStyle(Color.subtleText).wraps()
+                }
+            }
             ForEach(Array(analysis.practice.enumerated()), id: \.offset) { index, item in
                 PracticeCard(index: index, item: item, isDone: correction.practiceDone.contains(index)) {
                     mark {
@@ -370,61 +408,52 @@ struct CorrectionDetailView: View {
         }
     }
 
-    private func tasks(_ analysis: CorrectionAnalysis) -> some View {
-        let order = mistakesFirst(analysis.tasks)
-        let right = order.filter { RightTasks.isRight(analysis.tasks[$0]) }
-        let rest = order.filter { !RightTasks.isRight(analysis.tasks[$0]) }
-        let sheet = source(analysis)
-        return VStack(alignment: .leading, spacing: 12) {
-            SectionHeader(T("result.tasks"))
-            Picker(T("audience.label"), selection: $audience.animation()) {
-                ForEach(Audience.allCases, id: \.self) { Text($0.title).tag($0) }
-            }
-            .pickerStyle(.segmented)
-            VStack(alignment: .leading, spacing: 0) {
-                ForEach(rest, id: \.self) { index in
-                    taskRow(analysis, index, sheet: sheet, divider: index != rest.last || !right.isEmpty)
-                }
-                if !right.isEmpty {
-                    MarginRow(divider: showRight) {
-                        MarkGlyph(kind: .check, size: 22).accessibilityHidden(true)
-                    } content: {
-                        Button {
-                            withAnimation(.easeOut(duration: 0.22)) { showRight.toggle() }
-                        } label: {
-                            HStack(alignment: .firstTextBaseline, spacing: 10) {
-                                Text(RightTasks.line(analysis.tasks))
-                                    .font(.system(.body, weight: .semibold))
-                                    .multilineTextAlignment(.leading)
-                                    .fixedSize(horizontal: false, vertical: true)
-                                    .frame(maxWidth: .infinity, alignment: .leading)
-                                Image(systemName: "chevron.down")
-                                    .font(.footnote.weight(.semibold)).foregroundStyle(Color.subtleText)
-                                    .rotationEffect(.degrees(showRight ? 180 : 0))
-                                    .accessibilityHidden(true)
-                            }
-                            .contentShape(Rectangle())
+    // MARK: Aufgaben und Punkte (nur für Eltern)
+
+    private func tasks(_ analysis: CorrectionAnalysis, source: SheetSource) -> some View {
+        let order = mistakesFirst(analysis.tasks).filter { $0 != analysis.tasksToCheck.first }
+        let fitting = source.marks.filter { $0.kind != .check }
+        return VStack(alignment: .leading, spacing: 0) {
+            MarginRow(vertical: 10) {
+                Button {
+                    withAnimation(.easeOut(duration: 0.22)) { showTasks.toggle() }
+                } label: {
+                    HStack(spacing: 10) {
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(T("detail.tasks")).sized(17, .semibold).foregroundStyle(Color.ink).wraps()
+                            Text(T("parents.only")).sized(15).foregroundStyle(Color.subtleText).wraps()
                         }
-                        .buttonStyle(.plain)
-                        .accessibilityHint(showRight ? T("a11y.collapse") : T("a11y.expand"))
+                        .multilineTextAlignment(.leading)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        RowChevron(name: "chevron.down", flipped: showTasks)
                     }
-                    if showRight {
-                        ForEach(right, id: \.self) { index in
-                            taskRow(analysis, index, sheet: sheet, divider: index != right.last)
-                        }
-                    }
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
+                .accessibilityHint(showTasks ? T("a11y.collapse") : T("a11y.expand"))
             }
-            if audience == .adult && !analysis.isOpenWork {
-                Text(T("result.tasks.edit")).font(.system(.footnote)).foregroundStyle(Color.subtleText)
-                    .fixedSize(horizontal: false, vertical: true)
+            if showTasks {
+                ForEach(order, id: \.self) { index in
+                    TaskCard(task: taskBinding(analysis, index), maxEditable: !analysis.pointsPrinted,
+                             source: source, index: index, fitting: fitting)
+                }
+                MarginRow(vertical: 6) {
+                    Text(T("result.tasks.edit")).sized(13).foregroundStyle(Color.subtleText).wraps()
+                }
             }
         }
     }
 
-    private func taskRow(_ analysis: CorrectionAnalysis, _ index: Int, sheet: SheetSource, divider: Bool) -> some View {
-        TaskCard(task: taskBinding(analysis, index), audience: audience, maxEditable: !analysis.pointsPrinted,
-                 markVariant: index % 3, showsPoints: !analysis.isOpenWork, source: sheet, index: index, divider: divider)
+    private func closing(_ analysis: CorrectionAnalysis) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            MarginRow(vertical: 6) {
+                Button { showSheet = true } label: { MarginLinkLabel(title: T("source.compare")) }.buttonStyle(.plain)
+            }
+            MarginRow(vertical: 6) { SheetShareButton(analysis: analysis, date: correction.createdAt) }
+            MarginRow { Text(T("result.disclaimer")).sized(13).foregroundStyle(Color.subtleText).wraps() }
+        }
+        .padding(.bottom, 24)
     }
 
     /// Punkte einer Aufgabe ändern und gleich speichern.
@@ -440,16 +469,14 @@ struct CorrectionDetailView: View {
         )
     }
 
-    /// Änderung speichern, Abzeichen prüfen; ist alles nachbereitet, erscheint der große Haken (`followUp`).
+    /// Änderung speichern, Abzeichen prüfen; ist alles nachbereitet, erscheint „Alles besprochen und geübt“.
     private func mark(_ change: () -> Void) {
         let wasComplete = FollowUp.isComplete(correction)
-        withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) { change() }
+        withAnimation(.easeOut(duration: 0.25)) { change() }
         try? context.save()
         let all = (try? context.fetch(FetchDescriptor<Correction>())) ?? []
         Achievements.evaluate(corrections: all, badges: badges)
-        if !wasComplete && FollowUp.isComplete(correction) {
-            Haptics.success()
-        }
+        if !wasComplete && FollowUp.isComplete(correction) { Haptics.success() }
     }
 }
 

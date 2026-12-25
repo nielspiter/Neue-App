@@ -42,11 +42,40 @@ final class RandTests: XCTestCase {
     }
 
     @MainActor
-    func testOnlyWrongAnswersAreUnderlined() {
-        XCTAssertNotNil(SheetCrop.underline(for: mark(0, y: 0.2)))
-        XCTAssertNil(SheetCrop.underline(for: mark(0, y: 0.2, kind: .check)))
-        XCTAssertNil(SheetCrop.underline(for: mark(0, y: 0.2, kind: .question)), "offen ist nicht falsch")
-        XCTAssertNil(SheetCrop.underline(for: mark(0, y: 0.2, x: 0.4, end: 0.4)), "ohne rechten Rand keine Linie")
+    func testMarkerCoversTheAnswerAndSkipsRightOnes() throws {
+        let marks = [mark(0, y: 0.2), mark(1, y: 0.257, kind: .check), mark(2, y: 0.315, kind: .question)]
+        let marker = try XCTUnwrap(SheetCrop.marker(for: marks[0], among: marks))
+        XCTAssertLessThan(marker.minX, 0.35, "ab dem linken Rand der Antwort (2 · 0,40 − 0,45)")
+        XCTAssertGreaterThan(marker.maxX, 0.45)
+        XCTAssertLessThan(marker.height, 0.057, "höchstens eine Zeile")
+        XCTAssertNil(SheetCrop.marker(for: marks[1], among: marks), "richtig bleibt ohne Farbe")
+        XCTAssertNotNil(SheetCrop.marker(for: marks[2], among: marks), "offen bekommt den gestrichelten Rahmen")
+        XCTAssertNil(SheetCrop.marker(for: mark(0, y: 0.2, x: 0.4, end: 0.4), among: marks), "ohne rechten Rand keine Fläche")
+    }
+
+    @MainActor
+    func testCropStartsAtTheHandwriting() {
+        let marks = [mark(0, y: 0.2), mark(1, y: 0.257)]
+        XCTAssertEqual(Double(SheetCrop.area(of: marks, left: 0.095).minX), 0.095, accuracy: 0.0001)
+        XCTAssertEqual(Double(SheetCrop.line(of: marks[0], among: marks, left: 0.095).minX), 0.095, accuracy: 0.0001)
+        XCTAssertLessThanOrEqual(SheetCrop.area(of: marks, left: 0.9).minX, 0.4, "ein falscher Fund schneidet nie die halbe Zeile ab")
+        XCTAssertEqual(SheetCrop.rows(2, of: [mark(2, y: 0.5), mark(1, y: 0.3), mark(0, y: 0.1)]).map(\.task), [0, 1])
+    }
+
+    func testInkEdgeFindsTheFirstWrittenColumn() {
+        let width = InkEdge.width
+        var pixels = [UInt8](repeating: 240, count: width * 10)
+        for row in 2..<6 { pixels[row * width + 30] = 40 }
+        pixels[8 * width + 5] = 40 // ein einzelner Fleck zählt nicht
+        XCTAssertEqual(InkEdge.column(pixels: pixels, rows: 0..<10), 30)
+        XCTAssertNil(InkEdge.column(pixels: [UInt8](repeating: 240, count: width * 10), rows: 0..<10), "leeres Papier")
+    }
+
+    @MainActor
+    func testMiniBarsFollowTheWork() throws {
+        XCTAssertEqual(MiniBars.kinds(of: try load("DemoRechnen")), [.cross, .check, .check, .check, .question, .check])
+        XCTAssertEqual(MiniBars.kinds(of: try load("DemoText")), [.cross, .cross, .cross, .check], "freier Text: ein Strich je Zeile")
+        XCTAssertTrue(MiniBars.kinds(of: nil).isEmpty)
     }
 
     @MainActor
@@ -88,9 +117,45 @@ final class RandTests: XCTestCase {
                 XCTAssertFalse(PracticeSheet.safeHint(task.hintChild, answer: task.correctAnswer).isEmpty, "\(name) \(task.number)")
             }
         }
-        for sample in ScreenshotSupport.samples(language: "de") {
+    }
+
+    /// Die Beispielarbeiten erzählen eine Geschichte: 15 von 22, sieben Fehler, davon fünf beim Rechnen.
+    @MainActor
+    func testSampleStoryAddsUp() throws {
+        var right = 0, all = 0, calculation = 0, spelling = 0
+        for sample in ScreenshotSupport.samples {
             XCTAssertNotNil(Bundle.main.url(forResource: sample.photo, withExtension: "jpg"), sample.photo)
-            XCTAssertNotNil(Bundle.main.url(forResource: sample.analysis, withExtension: "json"), sample.analysis)
+            var analysis = try load(sample.analysis)
+            for index in analysis.tasksToCheck { analysis.tasks[index].decide(correct: false) }
+            guard !analysis.isOpenWork else { continue }
+            right += analysis.correctCount
+            all += analysis.gradedCount
+            calculation += analysis.mistakes.filter { $0.errorKind == .calculation }.count
+            spelling += analysis.mistakes.filter { $0.errorKind == .spelling }.count
+        }
+        XCTAssertEqual([right, all, calculation, spelling], [15, 22, 5, 2])
+        let days = ScreenshotSupport.samples.map(\.daysAgo)
+        XCTAssertEqual(days, days.sorted())
+        XCTAssertEqual(Set(days).count, 5)
+    }
+
+    /// Jede Sprache hat alle Erklärungen der Beispielarbeiten.
+    func testSampleTextsAreTranslatedInEveryLanguage() throws {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "DemoSprachen", withExtension: "json"))
+        let tables = try JSONDecoder().decode([String: [String: String]].self, from: Data(contentsOf: url))
+        XCTAssertEqual(Set(tables.keys), Set(AppSprache.supported).subtracting(["de"]))
+        let german = Set(try XCTUnwrap(tables["en"]).keys)
+        for (language, table) in tables { XCTAssertEqual(Set(table.keys), german, language) }
+        for name in ["DemoRechnen", "DemoReihe", "DemoAddition", "DemoDiktat"] {
+            for task in try load(name).mistakes {
+                for text in [task.thinkQuestion, task.hintChild, task.explanationChild] {
+                    XCTAssertTrue(german.contains(text), text)
+                    for (language, table) in tables {
+                        let hint = table[task.hintChild] ?? ""
+                        XCTAssertFalse(PracticeSheet.safeHint(hint, answer: task.correctAnswer).isEmpty, "\(language) \(task.number)")
+                    }
+                }
+            }
         }
     }
 
@@ -101,6 +166,101 @@ final class RandTests: XCTestCase {
         XCTAssertFalse(content.repeatsTerms, "Abbuchung und Kündigung nur im Kleingedruckten")
         XCTAssertTrue(content.monthlyPriceFormat?.contains("%@") ?? false)
         XCTAssertNotNil(content.freeNote)
+    }
+
+    // MARK: Antwort prüfen (nur eindeutig rechenbare Aufgaben)
+
+    private func task(_ question: String, right: String, read: String = "", note: String = "") throws -> TaskResult {
+        var task = try XCTUnwrap(try load("DemoRechnen").tasks.first)
+        task.question = question
+        task.correctAnswer = right
+        task.studentAnswer = read
+        task.readingNote = note
+        return task
+    }
+
+    func testAnswerFieldOnlyForSumsTheAppCanWorkOutItself() throws {
+        XCTAssertEqual(AnswerCheck.expected(for: try task("7 · 8 =", right: "56")), 56)
+        XCTAssertEqual(AnswerCheck.expected(for: try task("300 − 145 =", right: "155")), 155)
+        XCTAssertEqual(AnswerCheck.expected(for: try task("2 + 3 · 4 =", right: "14")), 14, "Punkt vor Strich")
+        XCTAssertEqual(AnswerCheck.expected(for: try task("81 : 9 =", right: "9")), 9)
+        XCTAssertNil(AnswerCheck.expected(for: try task("7 · 8 =", right: "57")), "Antwort des Dienstes passt nicht zur Rechnung")
+        XCTAssertNil(AnswerCheck.expected(for: try task("7 : 2 =", right: "3 Rest 1")))
+        XCTAssertNil(AnswerCheck.expected(for: try task("x + 3 =", right: "7")))
+        XCTAssertNil(AnswerCheck.expected(for: try task("Dort liegt ein Stein.", right: "Dort liegt ein Stein.")))
+        XCTAssertNil(AnswerCheck.expected(for: try task("Rechne 7 · 8.", right: "56")))
+    }
+
+    func testAnswerIsReadTolerantly() throws {
+        let sum = try task("7 · 8 =", right: "56")
+        XCTAssertTrue(AnswerCheck.isRight(" 56 ", for: sum))
+        XCTAssertFalse(AnswerCheck.isRight("54", for: sum))
+        XCTAssertFalse(AnswerCheck.isRight("", for: sum))
+        XCTAssertTrue(AnswerCheck.isRight("1.200", for: try task("600 · 2 =", right: "1200")), "Tausenderpunkt")
+        XCTAssertTrue(AnswerCheck.isRight("0,5", for: try task("1 : 2 =", right: "0.5")))
+        XCTAssertTrue(AnswerCheck.isPlainNumber(56))
+        XCTAssertFalse(AnswerCheck.isPlainNumber(0.5))
+    }
+
+    func testReadingChoiceShowsTwoEqualOptions() throws {
+        let open = try task("12 · 12 =", right: "144", read: "124", note: "124 oder 144? Die 2 könnte auch eine 4 sein.")
+        XCTAssertEqual(ReadingChoice.options(for: open), ["124", "144"])
+        XCTAssertTrue(ReadingChoice.isRight("144", for: open))
+        XCTAssertFalse(ReadingChoice.isRight("124", for: open))
+        XCTAssertNil(ReadingChoice.options(for: try task("12 · 12 =", right: "144", read: "124", note: "Undeutlich.")))
+    }
+
+    func testThinkPageNeverOpensTheSolutionByItself() {
+        var sum = ThinkState(hasField: true, hasHint: true)
+        XCTAssertEqual(sum.main, .check)
+        XCTAssertEqual(sum.side, .hint)
+        sum.answered(right: false)
+        XCTAssertTrue(sum.hintShown)
+        XCTAssertFalse(sum.isFinished)
+        XCTAssertEqual(sum.side, .way)
+        sum.answered(right: true)
+        XCTAssertTrue(sum.solved)
+        XCTAssertEqual(sum.main, .next)
+
+        var words = ThinkState(hasField: false, hasHint: true)
+        XCTAssertEqual(words.main, .hint, "ohne Rechnung kein Feld, der Tipp ist der Hauptknopf")
+        words.hintShown = true
+        XCTAssertEqual(words.main, .way)
+        XCTAssertNil(ThinkState(hasField: true, hasHint: false).side, "ohne Tipp erst selbst versuchen")
+    }
+
+    // MARK: Profil und Bezahlseite
+
+    @MainActor
+    func testGradeFieldsFollowTheScale() throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "RandTests"))
+        defaults.removePersistentDomain(forName: "RandTests")
+        let germany = GradeFields.fields(.germany, passMark: 50, defaults: defaults)
+        XCTAssertEqual(germany.map(\.value), ["1", "2", "3", "4", "5", "6"])
+        XCTAssertEqual(germany.map { Int($0.from.rounded()) }, [92, 81, 67, 50, 30, 0])
+        XCTAssertEqual(GradeFields.fields(.portugal, passMark: 50, defaults: defaults).map(\.value), ["5", "4", "3", "2", "1"])
+        XCTAssertTrue(GradeFields.fields(.swiss, passMark: 50, defaults: defaults).isEmpty)
+        XCTAssertTrue(GradeFields.fields(.points, passMark: 50, defaults: defaults).isEmpty, "16 Felder wären unlesbar")
+    }
+
+    @MainActor
+    func testChargeNamesDayPriceAndPeriod() {
+        let plans = PremiumPlan.samples(AppRecipe.config.subscriptions)
+        XCTAssertEqual(plans.map(\.isYearly), [true, false])
+        let start = Date(timeIntervalSince1970: 1_794_182_400)
+        let trial = plans[0].charge(now: start)
+        XCTAssertTrue(trial.contains(plans[0].price))
+        XCTAssertTrue(trial.contains(start.addingTimeInterval(7 * 86_400).longDay))
+        XCTAssertEqual(plans[0].button, T("pay.trial", 7))
+        XCTAssertEqual(plans[1].charge(now: start), T("pay.charge.month", plans[1].price), "Monat ohne Probezeit: Abbuchung heute")
+        XCTAssertEqual(plans[1].button, T("pay.start.month"))
+    }
+
+    func testPremiumLineNamesPriceAndPeriod() throws {
+        let day = Date(timeIntervalSince1970: 1_794_182_400)
+        let line = try XCTUnwrap(PremiumStatus.trial(until: day, price: "29,99 €", yearly: true).line)
+        XCTAssertEqual(line, T("premium.trial.year", day.longDay, "29,99 €"))
+        XCTAssertNil(PremiumStatus.none.line)
     }
 
     private func load(_ name: String) throws -> CorrectionAnalysis {

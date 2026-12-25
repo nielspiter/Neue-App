@@ -66,7 +66,7 @@ final class Lauf6Tests: XCTestCase {
         XCTAssertTrue(math.countsForProgress)
         XCTAssertEqual(Insights.subjects([essay, math]).map(\.subject), [.math])
         XCTAssertNil(HomeView.trend(of: essay, in: [essay, math]))
-        XCTAssertTrue(essay.metaLine.contains(T("row.hints")))
+        XCTAssertTrue(WorkRow.caption(essay, essay.analysis).contains(T("text.count", 6)), "Fehlerzahl statt Punkten")
     }
 
     // MARK: Noten je Land

@@ -54,8 +54,8 @@
   "text_review": {
     "present": true,
     "language": "English",
-    "original_text": "English homework – My weekend\n\nYesterday I go to the cinema with my freinds.\nWe was very happy and eated popcorn.\nThe film were very good but to long.\nAfter the film we walked home together.",
-    "corrected_text": "English homework – My weekend\n\nYesterday I went to the cinema with my friends.\nWe were very happy and ate popcorn.\nThe film was very good but too long.\nAfter the film we walked home together.",
+    "original_text": "Yesterday I go to the cinema with my freinds.\nWe was very happy and eated popcorn.\nThe film were very good but to long.\nAfter the film we walked home together.",
+    "corrected_text": "Yesterday I went to the cinema with my friends.\nWe were very happy and ate popcorn.\nThe film was very good but too long.\nAfter the film we walked home together.",
     "improved_text": "Last weekend I went to the cinema with my friends. We were really happy and shared a big bowl of popcorn. The film was great, but a bit too long. Afterwards we walked home together.",
     "corrections": [
       {

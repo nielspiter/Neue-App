@@ -40,7 +40,8 @@ struct RotstiftApp: App {
             .environment(\.theme, AppRecipe.theme)
             .environment(\.locale, AppSprache.locale)
             .environment(\.onboardingHero, AnyView(WelcomeHero()))
-            .environment(\.paywallHero, AnyView(PaywallSheetHero()))
+            // Eigene Bezahlseite; Kauf, Wiederherstellen und Erinnerung laufen über den Kern.
+            .environment(\.paywallPage, { close in AnyView(PremiumPage(onClose: close)) })
             .id(language)
             // Schrift wächst bis gut zur doppelten Größe mit; darüber zerfielen auch kurze Wörter in Bruchstücke.
             .dynamicTypeSize(...DynamicTypeSize.accessibility3)

@@ -15,7 +15,7 @@ struct RootView: View {
         TabShell(
             tabs: [
                 ShellTab(id: "home", title: T("tab.home"), systemImage: "doc.text") {
-                    HomeView(onScan: { showScan = true }, onShowAll: { tab = "folder" })
+                    HomeView(onScan: { showScan = true })
                 },
                 ShellTab(id: "folder", title: T("tab.folder"), systemImage: "folder") {
                     FolderView(onScan: { showScan = true })
@@ -145,7 +145,7 @@ enum ScreenshotSupport {
         return (try? JSONEncoder().encode(analysis)) ?? data
     }
 
-    private static var isShotScan: Bool { UserDefaults.standard.bool(forKey: "shotScan") }
+    static var isShotScan: Bool { UserDefaults.standard.bool(forKey: "shotScan") }
 
     /// Bei `-shotScan` das passende Heftfoto statt der Farbfläche des Kerns zeigen.
     static var shotImage: UIImage? {
@@ -182,6 +182,9 @@ enum ScreenshotSupport {
     static var showsAsk: Bool { isShotScan && UserDefaults.standard.bool(forKey: "shotAsk") }
     static var shotQuestion: String? { showsAsk ? T("shot.ask.question") : nil }
 
+    /// `-shotEnd YES`: Seite am unteren Ende zeigen (zweites Bild bei großer Schrift).
+    static var showsEnd: Bool { UserDefaults.standard.bool(forKey: "shotEnd") }
+
     /// `-shotFocus tasks|text|ask|answer`: im Ergebnis zu diesem Teil rollen.
     static var focus: String? { UserDefaults.standard.string(forKey: "shotFocus") }
 
@@ -197,19 +200,15 @@ enum ScreenshotSupport {
         let steps: Int
     }
 
-    /// Das deutsche Diktat und der englische Text sind auf Deutsch erklärt und stehen deshalb nur in der deutschen App.
-    static func samples(language: String) -> [Sample] {
-        let math = [
-            Sample(analysis: "DemoRechnen", photo: "demo-rechnen", daysAgo: 0, steps: 0),
-            Sample(analysis: "DemoReihe", photo: "demo-reihe", daysAgo: 6, steps: 2),
-            Sample(analysis: "DemoAddition", photo: "demo-addition", daysAgo: 12, steps: 4)
-        ]
-        guard language == "de" else { return math }
-        return math + [
-            Sample(analysis: "DemoDiktat", photo: "demo-diktat", daysAgo: 3, steps: 2),
-            Sample(analysis: "DemoText", photo: "demo-englisch", daysAgo: 17, steps: 4)
-        ]
-    }
+    /// Eine Geschichte über 17 Tage, in allen Sprachen gleich (Erklärungen übersetzt `DemoSprachen.json`):
+    /// ohne den freien Text 15 von 22 richtig, sieben Fehler.
+    static let samples: [Sample] = [
+        Sample(analysis: "DemoRechnen", photo: "demo-rechnen", daysAgo: 0, steps: 0),
+        Sample(analysis: "DemoDiktat", photo: "demo-diktat", daysAgo: 3, steps: 2),
+        Sample(analysis: "DemoReihe", photo: "demo-reihe", daysAgo: 6, steps: 2),
+        Sample(analysis: "DemoAddition", photo: "demo-addition", daysAgo: 13, steps: 4),
+        Sample(analysis: "DemoText", photo: "demo-englisch", daysAgo: 17, steps: 4)
+    ]
 
     /// Schon einmal gesät in diesem Programmlauf (die Saat darf eine laufende Sitzung nie zurücksetzen).
     private static var didSeed = false
@@ -222,8 +221,12 @@ enum ScreenshotSupport {
         didSeed = true
         try? context.delete(model: Correction.self)
         try? context.save()
-        for sample in samples(language: AppSprache.code) {
+        for sample in samples {
             guard var analysis = load(sample.analysis) else { continue }
+            // `-shotDecided YES`: Die offene Stelle der heutigen Arbeit ist entschieden (124 gelesen, also falsch) und die
+            // Arbeit gemeinsam angesehen.
+            let decided = sample.daysAgo == 0 && UserDefaults.standard.bool(forKey: "shotDecided")
+            if decided { for index in analysis.tasksToCheck { analysis.tasks[index].decide(correct: false) } }
             // Beleg für „nicht gewertet“ in der Mappe: die heutige Arbeit ohne die unlesbare Aufgabe werten.
             if sample.daysAgo == 0, UserDefaults.standard.string(forKey: "shotDecide") == "exclude" {
                 for index in analysis.tasksToCheck { analysis.tasks[index].exclude() }
@@ -231,7 +234,7 @@ enum ScreenshotSupport {
             let photo = Bundle.main.url(forResource: sample.photo, withExtension: "jpg").flatMap { try? Data(contentsOf: $0) }
             let correction = Correction(analysis: analysis, photo: photo, learner: .hare, pages: photo.map { [$0] } ?? [])
             correction.createdAt = Calendar.current.date(byAdding: .day, value: -sample.daysAgo, to: .now) ?? .now
-            if sample.steps >= 1 { correction.discussedAt = correction.createdAt }
+            if sample.steps >= 1 || decided { correction.discussedAt = correction.createdAt }
             if sample.steps >= 2 { correction.understoodAt = correction.createdAt }
             if sample.steps >= 3 { correction.practiceDone = Set(0..<analysis.practice.count) }
             if sample.steps >= 4 { correction.repeatedAt = correction.createdAt }

@@ -20,6 +20,6 @@ Offen: Beschreibung (lang) je Sprache, Store-Bilder im Stil Graphit + Marker, Ge
 
 ## Angaben im Store, gegen den Code geprüft (24.12.2026)
 - **Datenschutz-Angaben:** Fotos, andere Nutzerinhalte (freiwilliger Hinweis, Rückfrage, Rolle, Schulstufe) und Geräte-ID (zufällige Kennung). Alles nur für die App-Funktion, nicht mit der Person verknüpft, kein Tracking. Gleich wie `Resources/PrivacyInfo.xcprivacy`.
-- **Alter:** Einstufung 4+, Kategorie Bildung, **nicht** Kinder-Kategorie. Nutzer sind Erwachsene; Kinder schauen gemeinsam mit ihnen in die Ansicht „Fürs Kind“. Keine freie Unterhaltung mit der KI: höchstens drei Rückfragen je Arbeit. Den Fragebogen zur Altersfreigabe füllt der Inhaber aus.
+- **Alter:** Einstufung 4+, Kategorie Bildung, **nicht** Kinder-Kategorie. Nutzer sind Erwachsene; Kinder schauen gemeinsam mit ihnen in die Ansicht „Kind“. Keine freie Unterhaltung mit der KI: höchstens drei Rückfragen je Arbeit. Den Fragebogen zur Altersfreigabe füllt der Inhaber aus.
 - **Vor dem Einreichen zu klären (Recht, Inhaber):** OpenAI verlangt für personenbezogene Daten von Kindern unter 13, dass die Speicherung beim Dienst vorher ganz abgeschaltet ist („Zero Data Retention“, Seite „Under 18 API Guidance“), und dass Minderjährige den Dienst nur mit Zustimmung der Eltern nutzen (Services Agreement 3.3). Handschriftliche Schularbeiten können darunter fallen, auch mit geschwärztem Namen.
 - **Keine Zusage in den Texten:** dass Namen immer erkannt werden, dass die Note stimmt oder dass Fotos das iPhone nie verlassen.

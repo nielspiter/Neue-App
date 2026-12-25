@@ -261,108 +261,31 @@ final class AbnahmeTests: XCTestCase {
         XCTAssertTrue(PhotoMark.from(analysis.tasks, pageCount: 0).isEmpty)
     }
 
-    // MARK: D7: Zeichen in eigener Spalte rechts neben den Antworten, nie auf einer Antwort, nie aufeinander
+    // MARK: Zeichen in der Randspalte: auf Höhe ihrer Zeile, keins überlappt, keins fällt weg
 
-    /// Eine Antwort als waagerechte Strecke in der Ansicht (Bild füllend, oben bündig, waagerecht mittig).
-    private struct AnswerSpan {
-        let from: CGFloat
-        let to: CGFloat
-        let y: CGFloat
-    }
-
-    private func spans(_ marks: [PhotoMark], imageSize: CGSize, view: CGSize) -> [AnswerSpan] {
-        let scale = max(view.width / imageSize.width, view.height / imageSize.height)
-        let shownWidth = imageSize.width * scale
-        let shownHeight = imageSize.height * scale
-        let left = (view.width - shownWidth) / 2
-        return marks.map {
-            AnswerSpan(from: left + CGFloat($0.x) * shownWidth, to: left + CGFloat($0.xEnd) * shownWidth, y: CGFloat($0.y) * shownHeight)
-        }
-    }
-
-    /// Prüft die drei Regeln: alle Zeichen da und im Bild, kein Zeichenrahmen schneidet eine Antwort-Strecke
-    /// (nur wenn `answersFree`), alle Paare mindestens `minGap` senkrecht auseinander.
-    private func assertLayout(_ marks: [PhotoMark], imageSize: CGSize, view: CGSize, answersFree: Bool = true,
-                              file: StaticString = #filePath, line: UInt = #line) {
-        let placed = PhotoMarkLayout.positions(marks, imageSize: imageSize, view: view)
-        XCTAssertEqual(placed.count, marks.count, "kein Zeichen fällt weg", file: file, line: line)
-        XCTAssertEqual(Set(placed.map { $0.mark.task }), Set(marks.map { $0.task }), file: file, line: line)
-        let half = PhotoMarkLayout.size / 2
+    func testMarksStandOnTheHeightOfTheirRowAndNeverOverlap() throws {
+        let marks = PhotoMark.from(try rechnen().tasks, pageCount: 1)
+        XCTAssertTrue(marks.allSatisfy { $0.xEnd > $0.x }, "Demo-Arbeit hat x_end")
+        let area = SheetCrop.area(of: marks)
+        let height: CGFloat = 330
+        let placed = PhotoMarkLayout.positions(marks, in: area, height: height)
+        XCTAssertEqual(placed.count, 6, "kein Zeichen fällt weg")
+        XCTAssertEqual(placed.map(\.y), placed.map(\.y).sorted())
         for item in placed {
-            XCTAssertGreaterThanOrEqual(item.point.x - half, -0.001, "nie über den linken Rand", file: file, line: line)
-            XCTAssertLessThanOrEqual(item.point.x + half, view.width + 0.001, "nie über den rechten Rand", file: file, line: line)
-            XCTAssertGreaterThanOrEqual(item.point.y - half, -0.001, "nie über den oberen Rand", file: file, line: line)
-            XCTAssertLessThanOrEqual(item.point.y + half, view.height + 0.001, "nie unter den sichtbaren Ausschnitt", file: file, line: line)
-            if answersFree {
-                let frame = CGRect(x: item.point.x - half, y: item.point.y - half, width: PhotoMarkLayout.size, height: PhotoMarkLayout.size)
-                for span in spans(marks, imageSize: imageSize, view: view) {
-                    let crosses = span.y >= frame.minY && span.y <= frame.maxY && span.to >= frame.minX && span.from <= frame.maxX
-                    XCTAssertFalse(crosses, "Zeichen \(item.mark.task) liegt auf einer Antwort", file: file, line: line)
-                }
-            }
+            let expected = (item.mark.y) * Double(height)
+            XCTAssertEqual(Double(item.y), expected, accuracy: 0.001, "genau auf der Zeile")
         }
-        for (i, a) in placed.enumerated() {
-            for b in placed[(i + 1)...] {
-                XCTAssertGreaterThanOrEqual(abs(a.point.y - b.point.y), PhotoMarkLayout.minGap - 0.001,
-                                            "Zeichen \(a.mark.task) und \(b.mark.task) zu nah", file: file, line: line)
-            }
-        }
+        let spacing = PhotoMarkLayout.spacing(placed.map(\.y))
+        XCTAssertLessThanOrEqual(PhotoMarkLayout.size(spacing: spacing, wanted: 26), spacing)
+        XCTAssertTrue(PhotoMarkLayout.positions([], in: area, height: height).isEmpty)
     }
 
-    func testPhotoMarksSitInAMarginColumnAndNeverTouch() throws {
-        let view = CGSize(width: 350, height: 300)
-        let image = CGSize(width: 1000, height: 1400)   // gezeigt 350 × 490, oben bündig
-        // Antworten als Strecken; zwei Paare fast auf gleicher Höhe (wie b/d und d/e auf dem Bild 4-ergebnis),
-        // eine Antwort unterhalb des sichtbaren Ausschnitts (y 0,9 → 441 pt bei 300 pt Höhe).
-        let spots: [(Double, Double, Double)] = [(0.20, 0.60, 0.20), (0.25, 0.55, 0.21), (0.10, 0.40, 0.40), (0.30, 0.62, 0.41), (0.2, 0.5, 0.9)]
-        let marks = spots.enumerated().map { index, spot in
-            PhotoMark(task: index, page: 0, x: spot.0, xEnd: spot.1, y: spot.2, kind: .check, order: index)
-        }
-        assertLayout(marks, imageSize: image, view: view)
-        // Spalte rechts neben dem rechten Rand der breitesten Antwort (0,62 · 350 pt), alle in derselben Spalte.
-        let placed = PhotoMarkLayout.positions(marks, imageSize: image, view: view)
-        for item in placed {
-            XCTAssertGreaterThan(item.point.x - PhotoMarkLayout.size / 2, 0.62 * view.width, "rechts neben den Antworten")
-        }
-        XCTAssertEqual(Set(placed.map { $0.point.x }).count, 1, "eine Spalte")
-        XCTAssertTrue(placed.contains { $0.mark.task == 4 }, "Zeichen unterhalb des Ausschnitts wird hineingeklemmt, nicht verworfen")
-
-        // Echte Demo-Arbeit mit x_end: dieselben Regeln, Bild wie in der App (960 × 1280).
-        let demo = PhotoMark.from(try rechnen().tasks, pageCount: 1)
-        XCTAssertEqual(demo.count, 6)
-        XCTAssertTrue(demo.allSatisfy { $0.xEnd > $0.x }, "Demo-Arbeit hat x_end")
-        assertLayout(demo, imageSize: CGSize(width: 960, height: 1280), view: CGSize(width: 350, height: 300))
-        assertLayout(demo, imageSize: image, view: CGSize(width: 350, height: 700))
-        XCTAssertTrue(PhotoMarkLayout.positions([], imageSize: image, view: view).isEmpty)
-    }
-
-    func testPhotoMarksWithoutRoomStayAtTheOuterEdgeAndAreNeverDropped() {
-        let view = CGSize(width: 350, height: 300)
-        let image = CGSize(width: 1000, height: 1400)
-        // Antwort reicht fast bis an den Rand: Spalte am äußeren rechten Rand, nie nach innen auf den Text.
-        let wide = [
-            PhotoMark(task: 0, page: 0, x: 0.2, xEnd: 0.4, y: 0.1, kind: .check, order: 0),
-            PhotoMark(task: 1, page: 0, x: 0.5, xEnd: 0.99, y: 0.2, kind: .cross, order: 1),
-        ]
-        let edge = view.width - PhotoMarkLayout.size / 2 - PhotoMarkLayout.edge
-        let placed = PhotoMarkLayout.positions(wide, imageSize: image, view: view)
-        XCTAssertEqual(placed.count, 2)
-        for item in placed {
-            XCTAssertEqual(item.point.x, edge, accuracy: 0.001, "am äußeren Rand geklemmt")
-        }
-        assertLayout(wide, imageSize: image, view: view, answersFree: false)
-        // Viele Zeichen dicht untereinander und weit unten: alle da, alle im Ausschnitt, alle mit Abstand.
-        let many = (0..<12).map { index in
-            PhotoMark(task: index, page: 0, x: 0.2, xEnd: 0.45, y: 0.5 + Double(index) * 0.01, kind: .check, order: index)
-        }
-        assertLayout(many, imageSize: image, view: view)
-        // Mehr Zeichen, als mit vollem Abstand in den Ausschnitt passen: keins fällt weg, alle im Bild.
-        let tooMany = (0..<30).map { index in
-            PhotoMark(task: index, page: 0, x: 0.2, xEnd: 0.45, y: Double(index) / 30, kind: .check, order: index)
-        }
-        let crowded = PhotoMarkLayout.positions(tooMany, imageSize: image, view: view)
-        XCTAssertEqual(crowded.count, 30)
-        XCTAssertTrue(crowded.allSatisfy { $0.point.y >= PhotoMarkLayout.size / 2 - 0.001 && $0.point.y <= view.height - PhotoMarkLayout.size / 2 + 0.001 })
+    func testCrowdedRowsGetSmallerSignsInsteadOfOverlapping() {
+        XCTAssertEqual(PhotoMarkLayout.size(spacing: 40, wanted: 26), 26)
+        XCTAssertEqual(PhotoMarkLayout.size(spacing: .infinity, wanted: 38), 38, "ein einzelnes Zeichen")
+        XCTAssertEqual(PhotoMarkLayout.size(spacing: 22, wanted: 26), PhotoMarkLayout.small)
+        XCTAssertEqual(PhotoMarkLayout.size(spacing: 12, wanted: 26), PhotoMarkLayout.dot, "sehr eng: nur noch Punkte")
+        XCTAssertEqual(PhotoMarkLayout.spacing([30, 10, 17]), 7)
     }
 
     func testMarkRightEdgeIsReadTolerantly() throws {
@@ -382,38 +305,35 @@ final class AbnahmeTests: XCTestCase {
         XCTAssertEqual(PhotoMark(task: 0, page: 0, x: 0.3, y: 0.2, kind: .check, order: 0).xEnd, 0.3, accuracy: 0.0001)
     }
 
-    // MARK: Leseprüfung zeigt die Seite der offenen Aufgabe; Blatt-Höhe je Seite
+    // MARK: Leseprüfung zeigt die Seite der offenen Aufgabe; Ausschnitt je Seite
 
     @MainActor
-    func testOpenCheckPreviewShowsThePageOfTheOpenTask() throws {
-        var task = try XCTUnwrap(try rechnen().tasks.first)
-        task.mark = TaskMark(page: 3, x: 0.2, y: 0.4)
-        XCTAssertEqual(OpenCheckCard.previewIndex(for: task, pageCount: 4), 2)
-        XCTAssertEqual(OpenCheckCard.previewIndex(for: task, pageCount: 2), 0, "Seite fehlt: erste Seite")
-        task.mark = nil
-        XCTAssertEqual(OpenCheckCard.previewIndex(for: task, pageCount: 4), 0, "ohne Position: erste Seite")
-        task.mark = TaskMark(page: 0, x: 0.2, y: 0.4)
-        XCTAssertEqual(OpenCheckCard.previewIndex(for: task, pageCount: 4), 0, "ungültige Position: erste Seite")
+    func testOpenTaskShowsItsOwnPageOrNoLineAtAll() {
+        let images = [UIImage(), UIImage()]
+        let marks = [
+            PhotoMark(task: 0, page: 1, x: 0.2, xEnd: 0.4, y: 0.4, kind: .question, order: 0),
+            PhotoMark(task: 1, page: 4, x: 0.2, xEnd: 0.4, y: 0.4, kind: .question, order: 1),
+        ]
+        let source = SheetSource(images: images, marks: marks)
+        XCTAssertEqual(source.mark(for: 0)?.page, 1)
+        XCTAssertNil(source.mark(for: 1), "Seite fehlt: keine fremde Zeile zeigen")
+        XCTAssertNil(source.mark(for: 2), "ohne Position keine Zeile")
+        XCTAssertEqual(source.marks(onPage: 1).map(\.task), [0])
     }
 
     @MainActor
-    func testStripHeightFollowsTheShownPage() {
-        // Seite 1 hoch (Zeichen weit unten), Seite 2 quer (Zeichen oben): jede Seite bekommt ihre eigene Höhe.
-        let sizes = [CGSize(width: 1000, height: 1400), CGSize(width: 1400, height: 1000)]
-        let marks = [
+    func testCropFollowsTheShownPage() {
+        // Seite 1: Antworten weit unten, Seite 2: eine Antwort oben. Jede Seite bekommt ihren eigenen Ausschnitt.
+        let first = SheetCrop.area(of: [
             PhotoMark(task: 0, page: 0, x: 0.2, xEnd: 0.4, y: 0.5, kind: .check, order: 0),
-            PhotoMark(task: 1, page: 1, x: 0.2, xEnd: 0.4, y: 0.1, kind: .cross, order: 1),
-        ]
-        let first = SheetPhotoStrip.pageHeight(forPage: 0, images: sizes, marks: marks, width: 350, height: 300, minHeight: 120)
-        let second = SheetPhotoStrip.pageHeight(forPage: 1, images: sizes, marks: marks, width: 350, height: 300, minHeight: 120)
-        // Seite 1: 0,5 · 490 pt = 245 pt, darunter Platz für das Zeichen → 279 pt.
-        XCTAssertEqual(first, 0.5 * 490 + PhotoMarkLayout.size + 16, accuracy: 0.5)
-        // Seite 2: Zeichen bei 0,1 · 250 pt = 25 pt → Mindesthöhe 120 pt, nicht die Höhe von Seite 1.
-        XCTAssertEqual(second, 120, accuracy: 0.001)
-        // Ohne Zeichen auf der Seite: Mindesthöhe; ohne minHeight: feste Höhe; Seite fehlt: Mindesthöhe.
-        XCTAssertEqual(SheetPhotoStrip.pageHeight(forPage: 1, images: sizes, marks: [marks[0]], width: 350, height: 300, minHeight: 120), 120, accuracy: 0.001)
-        XCTAssertEqual(SheetPhotoStrip.pageHeight(forPage: 0, images: sizes, marks: marks, width: 350, height: 300, minHeight: nil), 300, accuracy: 0.001)
-        XCTAssertEqual(SheetPhotoStrip.pageHeight(forPage: 5, images: sizes, marks: marks, width: 350, height: 300, minHeight: 120), 120, accuracy: 0.001)
+            PhotoMark(task: 1, page: 0, x: 0.2, xEnd: 0.4, y: 0.8, kind: .check, order: 1),
+        ])
+        let second = SheetCrop.area(of: [PhotoMark(task: 2, page: 1, x: 0.2, xEnd: 0.4, y: 0.1, kind: .cross, order: 2)])
+        XCTAssertGreaterThan(first.minY, second.maxY)
+        XCTAssertGreaterThan(first.height, second.height)
+        // Seitenverhältnis des Ausschnitts: halbe Höhe einer Seite 1000 × 1400 ist 0,7 der Breite.
+        let half = SheetPage.ratio(area: CGRect(x: 0, y: 0, width: 1, height: 0.5), imageSize: CGSize(width: 1000, height: 1400))
+        XCTAssertEqual(half, 0.7, accuracy: 0.001)
     }
 
     func testInvalidMarkIsIgnored() throws {

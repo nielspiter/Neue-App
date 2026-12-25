@@ -133,9 +133,9 @@ struct SheetShareButton: View {
 
     var body: some View {
         Button { showPreview = true } label: {
-            Label(T("sheet.share"), systemImage: "doc.richtext")
+            MarginLinkLabel(title: T("sheet.share"))
         }
-        .accessibilityLabel(T("sheet.share"))
+        .buttonStyle(.plain)
         .sheet(isPresented: $showPreview) {
             SheetPreview(title: T("sheet.preview.title"), page: SheetPages(pages: CorrectionSheet.pages(analysis: analysis, date: date))) {
                 CorrectionSheet.makePDF(analysis: analysis, date: date)
@@ -150,10 +150,8 @@ struct CorrectionSheetPage {
     let analysis: CorrectionAnalysis
     let date: Date
 
-    /// Koralle in Schriftstärke (Rotstift-D9), fest hell wie Papier.
-    private let red = Color(hex: 0xC8372D)
-    /// Graphit für Haken (richtig, teilweise), fest dunkel wie auf Papier – unabhängig vom Dunkelmodus.
-    private let graphite = Color(hex: 0x1C1C1E)
+    /// Tinte und Textmarker, fest hell wie Papier – unabhängig vom Dunkelmodus.
+    private let ink = Color.onMarker
 
     /// Abschnitte von oben nach unten; zwischen ihnen darf eine neue Seite beginnen.
     var blocks: [AnyView] {
@@ -180,14 +178,14 @@ struct CorrectionSheetPage {
                     if analysis.gradeHold != .openWork && analysis.gradeHold != .nothingGraded {
                         Text(headline).font(.system(size: 16, weight: .semibold))
                     }
-                    Text(gradeLine).font(.system(size: 12, weight: .semibold)).foregroundStyle(red)
+                    Text(gradeLine).font(.system(size: 12, weight: .semibold)).foregroundStyle(ink)
                         .multilineTextAlignment(.trailing)
                     if let note = analysis.excludedNote {
                         Text(note).font(.system(size: 11)).foregroundStyle(gray)
                     }
                 }
             }
-            Rectangle().fill(red).frame(height: 1.5)
+            Rectangle().fill(ink).frame(height: 1.5)
         }
     }
 
@@ -200,13 +198,12 @@ struct CorrectionSheetPage {
     private var headline: String {
         analysis.openCount > 0
             ? T("result.counts", analysis.correctCount, analysis.mistakes.count, analysis.openCount)
-            : T("task.points", analysis.pointsAwarded.points, analysis.pointsMax.points)
+            : pointsText(analysis.pointsAwarded, analysis.pointsMax)
     }
 
     private func row(_ task: TaskResult) -> some View {
         HStack(alignment: .top, spacing: 10) {
-            Text(task.excluded ? "–" : task.needsCheck ? "?" : mark(task.verdict)).font(.system(size: 14, weight: .bold))
-                .foregroundStyle(markColor(task)).frame(width: 18)
+            sign(task).frame(width: 18, height: 18)
             VStack(alignment: .leading, spacing: 3) {
                 Text("\(task.number)  \(task.question)").font(.system(size: 12, weight: .semibold))
                 Text(T("sheet.answer", task.studentAnswer.isEmpty ? T("task.noAnswer") : task.studentAnswer)).font(.system(size: 11))
@@ -214,7 +211,7 @@ struct CorrectionSheetPage {
                     Text(T("excluded.short")).font(.system(size: 11, weight: .semibold)).foregroundStyle(gray)
                 } else if task.needsCheck {
                     // Offen: weder Kreuz noch Punkte noch Fehlerursache.
-                    Text(T("sheet.open")).font(.system(size: 11, weight: .semibold)).foregroundStyle(red)
+                    Text(T("sheet.open")).font(.system(size: 11, weight: .semibold)).foregroundStyle(ink)
                 } else {
                     if task.verdict != .correct && !task.correctAnswer.isEmpty {
                         Text(T("sheet.correct", task.correctAnswer)).font(.system(size: 11))
@@ -223,19 +220,19 @@ struct CorrectionSheetPage {
                         Text(task.noteAdult).font(.system(size: 11)).foregroundStyle(gray)
                     }
                     if task.errorKind != .none {
-                        Text(task.errorKind.title).font(.system(size: 10, weight: .semibold)).foregroundStyle(red)
+                        Text(task.errorKind.title).font(.system(size: 10, weight: .semibold)).foregroundStyle(ink)
                     }
                 }
             }
             Spacer(minLength: 0)
-            Text(pointsText(task)).font(.system(size: 11, weight: .semibold)).monospacedDigit()
+            Text(taskPoints(task)).font(.system(size: 11, weight: .semibold)).monospacedDigit()
         }
         .fixedSize(horizontal: false, vertical: true)
     }
 
-    private func pointsText(_ task: TaskResult) -> String {
+    private func taskPoints(_ task: TaskResult) -> String {
         if task.needsCheck || task.excluded || analysis.isOpenWork { return "–" }
-        return T("task.points", task.pointsAwarded.points, task.pointsMax.points)
+        return pointsText(task.pointsAwarded, task.pointsMax)
     }
 
     private func bullets(_ title: String, _ items: [String]) -> some View {
@@ -280,23 +277,25 @@ struct CorrectionSheetPage {
         }
     }
 
-    /// Rotstift-D9 auf dem Bogen: Haken (richtig, teilweise) in Graphit, Kreuz und „?“ in Koralle, „–“ in Grau.
-    private func markColor(_ task: TaskResult) -> Color {
-        if task.excluded { return Color(white: 0.35) }
-        if task.needsCheck { return red }
-        switch task.verdict {
-        case .correct, .partly: return graphite
-        case .wrong: return red
-        case .unanswered: return Color(white: 0.35)
-        }
-    }
-
-    private func mark(_ verdict: Verdict) -> String {
-        switch verdict {
-        case .correct: return "✓"
-        case .partly: return "½"
-        case .wrong: return "✗"
-        case .unanswered: return "–"
+    /// Dieselben Zeichen wie am Rand der App, in festen Papierfarben.
+    @ViewBuilder private func sign(_ task: TaskResult) -> some View {
+        switch MarginSign.of(task) {
+        case .right:
+            Image(systemName: "checkmark").font(.system(size: 11, weight: .medium)).foregroundStyle(ink)
+        case .again:
+            Circle().fill(Color.marker)
+                .overlay { Image(systemName: "arrow.counterclockwise").font(.system(size: 9, weight: .semibold)).foregroundStyle(ink) }
+        case .partly:
+            Circle().fill(Color.white)
+                .overlay(alignment: .leading) { Rectangle().fill(Color.marker).frame(width: 9) }
+                .clipShape(Circle())
+                .overlay { Circle().strokeBorder(ink, lineWidth: 1) }
+                .overlay { Image(systemName: "checkmark").font(.system(size: 8, weight: .semibold)).foregroundStyle(ink) }
+        case .open:
+            Circle().strokeBorder(ink, style: StrokeStyle(lineWidth: 1, dash: [2.4, 2.2]))
+                .overlay { Image(systemName: "questionmark").font(.system(size: 9, weight: .medium)).foregroundStyle(ink) }
+        default:
+            Image(systemName: "minus").font(.system(size: 10, weight: .medium)).foregroundStyle(gray)
         }
     }
 }
@@ -337,7 +336,7 @@ struct SheetPreview<Page: View>: View {
                         .frame(maxWidth: .infinity)
                 }
             }
-            .background(Color(uiColor: .systemBackground))
+            .background(Color.ground)
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -353,7 +352,7 @@ struct SheetPreview<Page: View>: View {
             .task { @MainActor in url = makePDF() }
         }
         // Gleicher Untergrund wie die übrigen Fenster der App (Rotstift-D28).
-        .presentationBackground(Color(uiColor: .systemBackground))
+        .presentationBackground(Color.ground)
     }
 
     /// Verkleinerung, mit der ein A4-Blatt die verfügbare Breite bis auf 16 pt Rand je Seite füllt (nie vergrößert).

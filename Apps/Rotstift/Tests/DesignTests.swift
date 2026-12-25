@@ -86,26 +86,48 @@ final class DesignTests: XCTestCase {
         XCTAssertTrue(DecisionRowLayout.fitsInRow(naturalWidths: [], spacing: 8, width: 0))
     }
 
-    // MARK: D13: Datumsmarken am Rand nach innen
+    // MARK: Lernstand: eine Spalte je Arbeit, ein Kästchen je Aufgabe
 
     @MainActor
-    func testOuterDateLabelsHangInwards() {
-        XCTAssertEqual(ProgressScreen.dateLabelAnchor(index: 0, count: 3), .topLeading)
-        XCTAssertEqual(ProgressScreen.dateLabelAnchor(index: 1, count: 3), .top)
-        XCTAssertEqual(ProgressScreen.dateLabelAnchor(index: 2, count: 3), .topTrailing)
-        XCTAssertEqual(ProgressScreen.dateLabelAnchor(index: 0, count: 1), .top)
+    func testColumnsShowOneBoxPerGradedTask() throws {
+        var analysis = try rechnen()
+        for index in analysis.tasksToCheck { analysis.tasks[index].decide(correct: false) }
+        let work = Correction(analysis: analysis, photo: nil, learner: .hare)
+        let column = WorkColumn(work)
+        XCTAssertEqual(column.kinds.count, 6)
+        XCTAssertEqual(column.right, 4)
+        XCTAssertEqual(column.wrongNumbers, ["a", "e"])
+        XCTAssertTrue(column.spoken.contains(T("result.score", 4, 6)))
+        analysis.tasks[4].exclude()
+        XCTAssertEqual(WorkColumn(Correction(analysis: analysis, photo: nil, learner: .hare)).kinds.count, 5, "nicht gewertet: kein Kästchen")
     }
 
-    // MARK: D16: große Zählung im Kopf nur, solange sie nicht doppelt ist
+    @MainActor
+    func testBoxesGetFlatterForLongWorks() {
+        XCTAssertEqual(WorkColumn.boxHeight(largest: 6), 21)
+        XCTAssertEqual(WorkColumn.boxHeight(largest: 0), 21)
+        for count in 1...20 {
+            let height = WorkColumn.boxHeight(largest: count)
+            XCTAssertLessThanOrEqual((height + 3) * CGFloat(count), 171, "Spalte bleibt niedrig")
+        }
+    }
+
+    // MARK: Ergebnis: Eltern sehen zuerst die Kinderansicht, außer es ist noch etwas zu entscheiden
 
     @MainActor
-    func testHeaderScoreIsNotRepeatedForSettledAdultResults() {
-        XCTAssertFalse(CorrectionResultView.headerScoreVisible(audience: .adult, openCount: 0, gradeHold: nil),
-                       "Note und Punkte stehen in der Karte darunter")
-        XCTAssertTrue(CorrectionResultView.headerScoreVisible(audience: .adult, openCount: 1, gradeHold: .needsCheck(1)))
-        XCTAssertTrue(CorrectionResultView.headerScoreVisible(audience: .adult, openCount: 0, gradeHold: .estimatedPoints))
-        XCTAssertTrue(CorrectionResultView.headerScoreVisible(audience: .child, openCount: 0, gradeHold: nil),
-                      "fürs Kind gibt es keine Note, also bleibt der Stand")
+    func testStartViewDependsOnRoleAndOpenReadings() {
+        XCTAssertEqual(CorrectionResultView.startAudience(role: "parent", openCount: 0), .child)
+        XCTAssertEqual(CorrectionResultView.startAudience(role: "parent", openCount: 1), .adult, "erst entscheiden die Eltern")
+        XCTAssertEqual(CorrectionResultView.startAudience(role: "teacher", openCount: 0), .adult)
+        XCTAssertEqual(CorrectionResultView.startAudience(role: nil, openCount: 0), .adult)
+    }
+
+    @MainActor
+    func testScoreCountsAllGradedTasks() throws {
+        let analysis = try rechnen()
+        let count = ScoreHead.count(analysis)
+        XCTAssertEqual(count.number, "4")
+        XCTAssertEqual(count.word, T("score.of.open", analysis.gradedCount, 1))
     }
 
     // MARK: D29: Vorschau füllt die Breite, nie vergrößert
