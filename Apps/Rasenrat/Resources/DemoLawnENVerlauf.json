@@ -1,0 +1,109 @@
+[
+  {
+    "is_lawn": true,
+    "view": "overview",
+    "photo_quality": "good",
+    "reject_reason": "none",
+    "headline": "Patchy and pale after winter",
+    "traits": {
+      "density": {
+        "level": "weak",
+        "reason": "Soil shows in several places."
+      },
+      "color": {
+        "level": "fair",
+        "reason": "Green and straw-coloured areas alternate."
+      },
+      "moss": {
+        "level": "fair",
+        "reason": "A few yellow-green moss patches."
+      },
+      "weeds": {
+        "level": "fair",
+        "reason": "A few dandelion flowers and rosettes."
+      }
+    },
+    "share_affected": "quarter",
+    "problems": [
+      {
+        "kind": "moss",
+        "severity": "low",
+        "title": "Moss patches",
+        "causes": [
+          {
+            "name": "compacted, damp soil",
+            "likelihood": "possible",
+            "seen": "Moss and open soil sit side by side.",
+            "check": "Push a spade in: if it goes in hard and water stands after rain, the soil is compacted.",
+            "kind": "compaction"
+          }
+        ]
+      }
+    ],
+    "weeds": [],
+    "not_from_photo": [
+      "Only a soil test shows whether the soil is acid."
+    ],
+    "note": ""
+  },
+  {
+    "is_lawn": true,
+    "view": "overview",
+    "photo_quality": "good",
+    "reject_reason": "none",
+    "headline": "Denser, some areas still pale",
+    "traits": {
+      "density": {
+        "level": "good",
+        "reason": "Hardly any soil to see."
+      },
+      "color": {
+        "level": "fair",
+        "reason": "Deep green with paler patches."
+      },
+      "moss": {
+        "level": "good",
+        "reason": "No moss to see."
+      },
+      "weeds": {
+        "level": "good",
+        "reason": "No weeds to see."
+      }
+    },
+    "share_affected": "small",
+    "problems": [],
+    "weeds": [],
+    "not_from_photo": [],
+    "note": ""
+  },
+  {
+    "is_lawn": true,
+    "view": "overview",
+    "photo_quality": "good",
+    "reject_reason": "none",
+    "headline": "Dense and evenly green",
+    "traits": {
+      "density": {
+        "level": "good",
+        "reason": "The grass cover is closed."
+      },
+      "color": {
+        "level": "good",
+        "reason": "Evenly green."
+      },
+      "moss": {
+        "level": "good",
+        "reason": "No moss to see."
+      },
+      "weeds": {
+        "level": "good",
+        "reason": "No weeds to see."
+      }
+    },
+    "share_affected": "none",
+    "problems": [],
+    "weeds": [],
+    "not_from_photo": [],
+    "note": ""
+  }
+]

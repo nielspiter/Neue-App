@@ -34,11 +34,12 @@ struct LawnHomeView: View {
         .onAppear(perform: openForShots)
     }
 
-    /// Nur für Bildschirmfotos (`-shotSpot YES`, `-shotStep overseed`).
+    /// Nur für Bildschirmfotos (`-shotSpot YES`, `-shotCourse YES`, `-shotStep overseed`).
     private func openForShots() {
         let defaults = UserDefaults.standard
         guard path.isEmpty else { return }
         if defaults.bool(forKey: "shotSpot") { path = [.spot(T("demo.spot"))] }
+        if defaults.bool(forKey: "shotCourse") { path = [.spot(T("demo.spot.back"))] }
         if let step = defaults.string(forKey: "shotStep") { path = [.step(step, month: Heute.month, year: Heute.year)] }
     }
 

@@ -245,6 +245,7 @@
 "badge.all_good" = "Rundum gut";
 "badge.all_good.d" = "Dichte, Farbe, Moos und Unkraut alle gut";
 "demo.spot" = "Am Zaun";
+"demo.spot.back" = "Hinten im Garten";
 "home.diary" = "Tagebuch";
 "step.rest" = "Jetzt nichts tun: Dichte, Farbe, Moos und Unkraut sind gut. Weiter nach Kalender pflegen.";
 "diary.add" = "Eintrag";

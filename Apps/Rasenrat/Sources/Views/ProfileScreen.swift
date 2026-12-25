@@ -243,11 +243,23 @@ enum DemoYear {
         (id: "feed_summer", month: 6, day: 12), (id: "water", month: 7, day: 10), (id: "aerate", month: 9, day: 4)
     ]
 
+    /// Aufnahmetage der Verlaufsfotos (`demo-verlauf-1` bis `-3`), passend zur Jahreszeit im Bild.
+    static let courseDays: [(month: Int, day: Int)] = [(month: 4, day: 10), (month: 5, day: 15), (month: 6, day: 19)]
+
+    static func course() -> [LawnAnalysis] {
+        DemoPhoto.courseJSON.flatMap { try? JSONDecoder().decode([LawnAnalysis].self, from: $0) } ?? []
+    }
+
     static func insert(_ demo: LawnAnalysis, into context: ModelContext) {
         let year = Heute.year
         // Das Beispieljahr läuft seit Januar.
         FirstUse.set(day(year, 1, 1))
         add(demo, spot: T("demo.spot"), photo: "demo-scan", date: day(year, 9, 9), mode: .lawn, to: context)
+        // Derselbe Garten im April, fünf und zehn Wochen später.
+        for (index, analysis) in course().enumerated() where index < courseDays.count {
+            let item = courseDays[index]
+            add(analysis, spot: T("demo.spot.back"), photo: "demo-verlauf-\(index + 1)", date: day(year, item.month, item.day), mode: .lawn, to: context)
+        }
         for (index, sample) in [(photo: "demo-klee", month: 8, day: 21), (photo: "demo-loewenzahn", month: 9, day: 4)].enumerated()
         // Ohne echtes Foto kein Beispiel.
         where demo.weeds.indices.contains(index) && DemoPhoto.data(sample.photo) != nil {

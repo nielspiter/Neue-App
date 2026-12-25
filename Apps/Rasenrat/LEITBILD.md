@@ -16,4 +16,4 @@ Alles andere ist Text, feine Linie oder heller Pillenknopf.
 - Ampelfarben für den Zustand des Rasens und jede Gesamtnote. Stufen stehen als Wort mit Balken.
 - Das Gras zeigt nie etwas Erfundenes: kein Mäher ohne offenen Schritt, keine Saatkörner ohne Menge.
 - Unkrautvernichter, Hausmittel wie Essig und Salz, Markennamen, Produktwerbung.
-- Erfundene Kundenstimmen, erfundene Vorher-Nachher-Bilder. Mitgelieferte Bilder tragen das Schild „Beispiel“.
+- Erfundene Kundenstimmen, erfundene Vorher-Nachher-Bilder als Beleg oder Werbung. Mitgelieferte Bilder tragen das Schild „Beispiel“; der Beispiel-Verlauf (KI-Bilder) steht nur in den Beispieldaten.

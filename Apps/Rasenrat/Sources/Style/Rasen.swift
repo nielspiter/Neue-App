@@ -187,6 +187,11 @@ enum DemoPhoto {
         Bundle.main.url(forResource: T("demo.file"), withExtension: "json").flatMap { try? Data(contentsOf: $0) }
     }
 
+    /// Dieselbe Stelle dreimal, als Beispiel für den Verlauf.
+    static var courseJSON: Data? {
+        Bundle.main.url(forResource: T("demo.file") + "Verlauf", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
+    }
+
     static let moss: UIImage? = data("demo-scan").flatMap(UIImage.init(data:))
 
     /// Beispieldaten sind geladen (nur Bildschirmfotos): Dann tragen die Bilder das Schild „Beispiel“.

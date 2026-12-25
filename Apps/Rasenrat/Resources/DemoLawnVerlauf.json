@@ -1,0 +1,109 @@
+[
+  {
+    "is_lawn": true,
+    "view": "overview",
+    "photo_quality": "good",
+    "reject_reason": "none",
+    "headline": "Lückig und blass nach dem Winter",
+    "traits": {
+      "density": {
+        "level": "weak",
+        "reason": "An mehreren Stellen ist Erde zu sehen."
+      },
+      "color": {
+        "level": "fair",
+        "reason": "Grün und strohige Stellen wechseln sich ab."
+      },
+      "moss": {
+        "level": "fair",
+        "reason": "Einzelne gelbgrüne Moosflecken."
+      },
+      "weeds": {
+        "level": "fair",
+        "reason": "Ein paar Löwenzahn-Blüten und Rosetten."
+      }
+    },
+    "share_affected": "quarter",
+    "problems": [
+      {
+        "kind": "moss",
+        "severity": "low",
+        "title": "Moosflecken",
+        "causes": [
+          {
+            "name": "verdichteter, feuchter Boden",
+            "likelihood": "possible",
+            "seen": "Moos und offene Erde liegen nebeneinander.",
+            "check": "Stich mit dem Spaten hinein: Geht es schwer und steht nach Regen Wasser, ist der Boden verdichtet.",
+            "kind": "compaction"
+          }
+        ]
+      }
+    ],
+    "weeds": [],
+    "not_from_photo": [
+      "Ob der Boden sauer ist, zeigt nur ein Bodentest."
+    ],
+    "note": ""
+  },
+  {
+    "is_lawn": true,
+    "view": "overview",
+    "photo_quality": "good",
+    "reject_reason": "none",
+    "headline": "Dichter, einige Stellen noch hell",
+    "traits": {
+      "density": {
+        "level": "good",
+        "reason": "Kaum noch Erde zu sehen."
+      },
+      "color": {
+        "level": "fair",
+        "reason": "Sattgrün, dazwischen hellere Flecken."
+      },
+      "moss": {
+        "level": "good",
+        "reason": "Kein Moos zu sehen."
+      },
+      "weeds": {
+        "level": "good",
+        "reason": "Kein Unkraut zu sehen."
+      }
+    },
+    "share_affected": "small",
+    "problems": [],
+    "weeds": [],
+    "not_from_photo": [],
+    "note": ""
+  },
+  {
+    "is_lawn": true,
+    "view": "overview",
+    "photo_quality": "good",
+    "reject_reason": "none",
+    "headline": "Dicht und gleichmäßig grün",
+    "traits": {
+      "density": {
+        "level": "good",
+        "reason": "Die Grasnarbe ist geschlossen."
+      },
+      "color": {
+        "level": "good",
+        "reason": "Gleichmäßig grün."
+      },
+      "moss": {
+        "level": "good",
+        "reason": "Kein Moos zu sehen."
+      },
+      "weeds": {
+        "level": "good",
+        "reason": "Kein Unkraut zu sehen."
+      }
+    },
+    "share_affected": "none",
+    "problems": [],
+    "weeds": [],
+    "not_from_photo": [],
+    "note": ""
+  }
+]

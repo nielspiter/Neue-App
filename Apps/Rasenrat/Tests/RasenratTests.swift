@@ -34,6 +34,22 @@ final class RasenratTests: XCTestCase {
         XCTAssertEqual(english.weeds.map(\.botanical), german.weeds.map(\.botanical))
     }
 
+    /// Beispiel-Verlauf: drei Fotos derselben Stelle im Frühjahr, etwa fünf Wochen auseinander, in beiden Sprachen gleich eingestuft.
+    @MainActor
+    func testDemoCourseMatchesPhotosAndSeason() throws {
+        func course(_ name: String) throws -> [LawnAnalysis] {
+            let url = try XCTUnwrap(Bundle.main.url(forResource: name, withExtension: "json"), name)
+            return try JSONDecoder().decode([LawnAnalysis].self, from: Data(contentsOf: url))
+        }
+        let german = try course("DemoLawnVerlauf"), english = try course("DemoLawnENVerlauf")
+        XCTAssertEqual(german.count, DemoYear.courseDays.count)
+        XCTAssertEqual(german.map { $0.traits.all.map(\.trait.level) }, english.map { $0.traits.all.map(\.trait.level) })
+        XCTAssertFalse(german[0].traits.allGood)
+        XCTAssertTrue(german[2].traits.allGood)
+        XCTAssertEqual(DemoYear.courseDays.map(\.month), [4, 5, 6])
+        for index in 1...3 { XCTAssertNotNil(DemoPhoto.data("demo-verlauf-\(index)"), "\(index)") }
+    }
+
     func testUnknownLevelIsNotVisible() throws {
         let json = #"{"level":"excellent","reason":""}"#
         let trait = try JSONDecoder().decode(Trait.self, from: Data(json.utf8))

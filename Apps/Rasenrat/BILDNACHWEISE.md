@@ -5,7 +5,9 @@
 | `DemoPhotos/demo-scan.jpg` | Moos und kahle Erde, von oben | Poly Haven, „aerial_grass_rock“ (https://polyhaven.com/a/aerial_grass_rock), Ausschnitt, Farbe angepasst | CC0 |
 | `DemoPhotos/demo-loewenzahn.jpg` | Blühender Löwenzahn im Rasen, Ausschnitt | Jay Brand, Pexels (Foto 37276002) | Pexels-Lizenz (kostenlos, auch in Apps, ohne Pflicht zur Nennung) |
 | `DemoPhotos/demo-klee.jpg` | Blühender Weißklee im Rasen, Ausschnitt | daneil ren ren, Pexels (Foto 17110305) | Pexels-Lizenz |
+| `DemoPhotos/demo-verlauf-1.jpg` bis `-3.jpg` | Derselbe Garten im Frühjahr, etwa fünf und zehn Wochen später | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026; oben beschnitten, verkleinert | eigen |
 | `Assets.xcassets/Maeher`, `MaeherQuer`, `Korn` | Rasenmäher, Saatkorn | selbst gezeichnet | eigen |
 | Rasen auf allen Seiten | Halme | rechnet die App (`Sources/Style/Bahn.swift`) | eigen |
 
-Alle drei Bilder in `DemoPhotos` tragen in der App das Schild „Beispiel“.
+Alle Bilder in `DemoPhotos` tragen in der App das Schild „Beispiel“. Die drei Verlaufsbilder zeigen keinen echten Garten und keinen echten Erfolg;
+sie stehen nur in den Beispieldaten und dürfen nirgends als Vorher und Nachher eines Kunden erscheinen.
