@@ -21,11 +21,14 @@ struct PlanLine: Identifiable, Equatable {
     }
 
     /// Erster Abbuchungstag, Betrag, Verlängerung, Kündigung. Ohne Gratis-Tage gilt der Betrag ab heute.
-    func terms(now: Date) -> String {
-        guard trialDays > 0 else { return T("paywall.terms.today", priceText) + " " + T("paywall.renew") }
-        let charge = Calendar.current.date(byAdding: .day, value: trialDays, to: now) ?? now
-        let day = charge.formatted(.dateTime.day().month(.wide).year().locale(AppLang.locale))
-        return T("paywall.terms.trial", day, priceText) + " " + T("paywall.renew")
+    func terms(now: Date) -> String { charge(now: now) + " " + T("paywall.renew") }
+
+    /// Nur Tag und Betrag der ersten Abbuchung.
+    func charge(now: Date) -> String {
+        guard trialDays > 0 else { return T("paywall.terms.today", priceText) }
+        let first = Calendar.current.date(byAdding: .day, value: trialDays, to: now) ?? now
+        let day = first.formatted(.dateTime.day().month(.wide).year().locale(AppLang.locale))
+        return T("paywall.terms.trial", day, priceText)
     }
 }
 
@@ -92,9 +95,15 @@ struct StilPaywall: View {
         }
         .scrollBounceBehavior(.basedOnSize)
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if big, selected != nil {
+            if big, let offer = selected {
+                // Tag und Betrag der ersten Abbuchung stehen mit fest unten, nie unter dem Knopf versteckt.
                 // Etwas kleiner als die Seite, damit Satz und Preis darüber stehen bleiben.
-                buyButton.dynamicTypeSize(...DynamicTypeSize.accessibility3)
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(offer.charge(now: CoreClock.now)).font(.footnote).foregroundStyle(Tone.ink)
+                        .fixedSize(horizontal: false, vertical: true).dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                    buyButton.dynamicTypeSize(...DynamicTypeSize.accessibility3)
+                }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 8)
                     .background(Tone.page).softEdge()
             }
@@ -267,7 +276,7 @@ struct StilPaywall: View {
     @ViewBuilder
     private var finePrint: some View {
         if let offer = selected {
-            Text([offer.terms(now: CoreClock.now), reminderNote(offer), T("paywall.free")].compactMap { $0 }.joined(separator: " "))
+            Text([big ? T("paywall.renew") : offer.terms(now: CoreClock.now), reminderNote(offer), T("paywall.free")].compactMap { $0 }.joined(separator: " "))
                 .font(big ? .body : .footnote).foregroundStyle(Tone.muted)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -369,11 +378,12 @@ private struct ShopAndHome: View {
                 let w = geo.size.width
                 ZStack(alignment: .topLeading) {
                     Twine(line: ThreadPath(line: Self.thread(in: w)), width: 3.4)
-                    picture("teil-tasche").frame(width: 131, height: 180).offset(x: 0, y: 18)
-                    picture("teil-kleid").frame(width: 98, height: 198).offset(x: w * 0.66, y: 0)
+                    picture("teil-tasche").frame(width: 114, height: 156).offset(x: 0, y: 16)
+                    picture("teil-kleid").frame(width: 85, height: 172).offset(x: w * 0.68, y: 0)
                 }
             }
-            .frame(height: 214)
+            // So klein, dass Preis, Knopf und Bedingungen ohne Rollen darunter passen.
+            .frame(height: 184)
             if typeSize.isAccessibilitySize {
                 VStack(alignment: .leading, spacing: 12) { shop; home }
             } else {
@@ -405,8 +415,8 @@ private struct ShopAndHome: View {
     /// Von der Tasche unten herum zum Saum des Kleids.
     private static func thread(in width: CGFloat) -> Path {
         var path = Path()
-        path.move(to: CGPoint(x: 116, y: 172))
-        path.addCurve(to: CGPoint(x: width * 0.76, y: 142), control1: CGPoint(x: 156, y: 234), control2: CGPoint(x: width * 0.64, y: 222))
+        path.move(to: CGPoint(x: 101, y: 150))
+        path.addCurve(to: CGPoint(x: width * 0.77, y: 124), control1: CGPoint(x: 138, y: 202), control2: CGPoint(x: width * 0.65, y: 192))
         return path
     }
 }

@@ -12,10 +12,10 @@ Fehlkäufe machen wollen.
 | Proxy-ID | `outfit` (`proxy/src/recipes/outfit.ts`) |
 | Abos | `stilfaden.premium.yearly` (Vorschlag 29,99 €, 7 Tage gratis), `stilfaden.premium.monthly` (5,99 €); kein Wochenabo |
 | Gratis | 3 Checks (Outfit oder Einzelteil) |
-| Aufbau | iPhone-Leiste mit vier Seiten (Heute, Schrank, Bilanz, Ich), Aufnahme über das Plus oben, Begrüßung mit Kombi am Faden, Fragebogen mit Balken und Zeilen-Antworten, eigene Bezahlseite erst nach den Gratis-Checks |
+| Aufbau | iPhone-Leiste mit vier Seiten (Heute, Schrank, Bilanz, Ich), Aufnahme über das Plus oben, Begrüßung mit Kombi am Faden, eigener Fragebogen mit kleinen Outfits und Faden (`StyleQuestions`), eigene Bezahlseite erst nach den Gratis-Checks |
 | Farben | Weiß, Tinte `#1A1A1A` für Knöpfe und Text; Rot `#C81F22` nur für Faden und Stich (`LEITBILD.md`) |
 | Schrift | Systemschrift, keine Serifen |
-| Bildsprache | Die eigenen Kleidungsstücke, freigestellt auf Weiß und angeordnet wie am Körper; ohne Foto nur ein feiner Umriss. Jedes Tragen ist ein roter Stich |
+| Bildsprache | Die eigenen Kleidungsstücke, freigestellt auf Weiß und angeordnet wie am Körper; ohne Foto das passende Teil aus dem Stoff-Satz in seiner Farbe. Jedes Tragen ist ein roter Stich |
 | Sprachen | DE, EN, FR, ES, IT, PT, NL, PL; umschaltbar unter Ich |
 
 Werkzeuge: `tools/texte.txt` (alle Texte) und `tools/beispiel.json` (Beispiel-Ergebnis) von Hand ändern, dann
@@ -71,10 +71,14 @@ Diese Bilder sind gerechnet und sollen echten Fotos weichen (ausgebreitet, von v
 Besser neu fotografieren: Jeans, sie ist aus einem getragenen Foto ergänzt. Neue Bilder mit `python3 tools/bilder.py <Bild> <Name>` in dieselbe Form
 bringen (freistellen, Licht, Zuschnitt), Herkunft in `BILDNACHWEISE.md`. Kommen Schuhe dazu, `Wardrobe.seedDemo`, `WelcomeView` und den Test ergänzen.
 
+Teile ohne eigenes Foto, Fragebogen und leerer Schrank zeigen den neutralen Satz `stoff-<Schnitt>.png` (weißer Stoff, die App färbt ihn). Auch
+dafür reicht ein Foto: `python3 tools/bilder.py <Bild> stoff-knit` entfärbt und ersetzt genau dieses Teil, am Code ändert sich nichts. Am besten den
+ganzen Satz auf einmal tauschen, damit alle Teile gleich beleuchtet sind. Gerechnet wird der jetzige Satz mit `python3 tools/stoff.py`.
+
 ## Startargumente für Bildschirmfotos
 `-seedDemo YES` legt den Beispiel-Schrank neu an und ersetzt alles Vorhandene; `-seedWorn YES` trägt dazu die Kombi von heute ein.
 `-shotOpen` kennt `worn`, `swap`, `day`, `week`, `trip`, `piece`, `manual`, `build`, `series` und unter „Ich“ `reminder`, `premium`, `backup`,
-`privacy`, `help`. `-shotStage 0` zeigt die Begrüßung, mit `-shotQuestion 0` die erste Frage. `-showPaywall YES` zeigt ohne Preise von Apple Beispielpreise.
+`privacy`, `help`, im leeren Schrank `starter`. `-shotStage 0` zeigt die Begrüßung, mit `-shotQuestion 0` die erste Frage. `-showPaywall YES` zeigt ohne Preise von Apple Beispielpreise.
 
 ## Haken im Kern
 `paywallPage` (`Theme.swift`): Eine App kann ihre eigene Bezahlseite liefern; ohne Angabe bleibt die des Kerns. Test: `PaywallPageTests`.

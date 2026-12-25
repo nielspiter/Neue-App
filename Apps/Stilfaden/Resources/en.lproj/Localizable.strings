@@ -66,8 +66,6 @@
 "build.saved" = "Your outfits";
 "build.title" = "Build an outfit";
 "buy.combines" = "This goes with it";
-"buy.compared" = "Compared with your %d items.";
-"buy.compared.one" = "Compared with your %d item.";
 "buy.few" = "Only %d new outfits possible";
 "buy.few.one" = "Only %d new outfit possible";
 "buy.few.sub" = "Colour or style do not go well with most of what you own.";
@@ -410,6 +408,9 @@
 "starter.jeans" = "Dark jeans";
 "starter.knit" = "Grey jumper";
 "starter.leather.shoes" = "Brown leather shoes";
+"starter.outfits" = "That makes %d outfits";
+"starter.outfits.none" = "A top and trousers make your first outfit";
+"starter.outfits.one" = "That makes %d outfit";
 "starter.shirt" = "Blue shirt";
 "starter.sneakers" = "White trainers";
 "starter.title" = "What do you wear often?";

@@ -3,8 +3,13 @@
 light
 01-einstieg -shotStage 0 -app.language de
 11-fragebogen -shotStage 0 -shotQuestion 0 -app.language de
+11b-fragebogen-anlass -shotStage 0 -shotQuestion 1 -app.language de
+11c-fragebogen-farben -shotStage 0 -shotQuestion 2 -app.language de
+11d-fragebogen-ziel -shotStage 0 -shotQuestion 3 -app.language de
+11e-fragebogen-schrank -shotStage 0 -shotQuestion 4 -app.language de
 12-heute-leer -shotStage 2 -app.language de
 13-schrank-leer -shotStage 2 -startTab closet -app.language de
+13b-schrank-fuellen -shotStage 2 -startTab closet -shotOpen starter -app.language de
 14-bilanz-leer -shotStage 2 -startTab balance -app.language de
 15-dein-faden -shotStage 1 -app.language de
 02-heute -shotStage 2 -seedDemo YES -app.language de
@@ -37,6 +42,7 @@ light
 35-ich-hilfe -shotStage 2 -seedDemo YES -startTab profile -shotOpen help
 dark
 40-dunkel-einstieg -shotStage 0
+40b-dunkel-fragebogen -shotStage 0 -shotQuestion 0
 41-dunkel-schrank -shotStage 2 -seedDemo YES -startTab closet
 42-dunkel-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
 43-dunkel-vor-dem-kauf -shotStage 2 -seedDemo YES -shotScan YES -shotMode buy
@@ -47,6 +53,7 @@ dark
 light
 # Größte Schrift
 50-gross-einstieg -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+50b-gross-fragebogen -shotStage 0 -shotQuestion 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 51-gross-schrank -shotStage 2 -seedDemo YES -startTab closet -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 52-gross-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 53-gross-vor-dem-kauf -shotStage 2 -seedDemo YES -shotScan YES -shotMode buy -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL

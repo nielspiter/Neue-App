@@ -1,7 +1,7 @@
 # Bildnachweise Stilfaden
 
-Die Bilder liegen in `Resources/Demo`. Einstieg und Bezahlseite zeigen sie mit dem Wort „Beispiel“; sonst stehen sie nur im Beispiel-Schrank
-der Testfassung. Keine Personen, keine lesbaren Marken. Die Fotos der Wiederwert-Sammlung aus dem Entwurf sind nicht in der App: Ihre Lizenz ist ungeprüft.
+Die Bilder liegen in `Resources/Demo`. Einstieg und Bezahlseite zeigen `teil-…` mit dem Wort „Beispiel“; sonst stehen diese nur im Beispiel-Schrank
+der Testfassung. `stoff-…` steht für Teile ohne eigenes Foto und im Fragebogen. Keine Personen, keine lesbaren Marken. Die Fotos der Wiederwert-Sammlung aus dem Entwurf sind nicht in der App: Ihre Lizenz ist ungeprüft.
 
 | Datei | Was es zeigt | Quelle, Lizenz |
 |---|---|---|
@@ -11,8 +11,10 @@ der Testfassung. Keine Personen, keine lesbaren Marken. Die Fotos der Wiederwert
 | `teil-kleid.png` | Gelbes Kleid | selbst gerechnet, kein Foto |
 | `teil-muetze.png` | Dunkle Mütze | selbst gerechnet, kein Foto |
 | `teil-tasche.png` | Schwarze Tasche | selbst gerechnet, kein Foto |
+| `stoff-trousers.png` | Hose ohne Farbe | aus derselben Jeans (Pete Bellis, CC0), entfärbt und geglättet |
+| alle anderen `stoff-….png` | ein Teil je Schnitt, weißer Stoff | selbst gerechnet mit `tools/stoff.py`, kein Foto |
 
-Alle Teile sind ein Satz: gerade von oben, gleiches flaches Licht, ohne Rand freigestellt, längste Seite 700. `tools/bilder.py` bringt neue Bilder
+Alle Teile sind ein Satz: gerade von oben, gleiches flaches Licht, ohne Rand freigestellt, längste Seite 700 (`stoff-…` 560). `tools/bilder.py` bringt neue Bilder
 in dieselbe Form. Weiße Sneaker und braune Lederschuhe sind seit 25.12.2026 nicht mehr dabei: andere Blickrichtung, unsaubere Kanten.
 
 Vor dem Store sollen echte Fotos die gerechneten Bilder ersetzen: siehe `APP.md`, „Fotos vor dem Store“.

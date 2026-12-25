@@ -66,8 +66,6 @@
 "build.saved" = "Vos tenues";
 "build.title" = "Composer une tenue";
 "buy.combines" = "Ce qui va avec";
-"buy.compared" = "Comparé à vos %d vêtements.";
-"buy.compared.one" = "Comparé à votre %d vêtement.";
 "buy.few" = "Seulement %d nouvelles tenues possibles";
 "buy.few.one" = "Seulement %d nouvelle tenue possible";
 "buy.few.sub" = "La couleur ou le style va mal avec la plupart de vos vêtements.";
@@ -410,6 +408,9 @@
 "starter.jeans" = "Jean foncé";
 "starter.knit" = "Pull gris";
 "starter.leather.shoes" = "Chaussures en cuir marron";
+"starter.outfits" = "Cela donne %d tenues";
+"starter.outfits.none" = "Un haut et un pantalon font la première tenue";
+"starter.outfits.one" = "Cela donne %d tenue";
 "starter.shirt" = "Chemise bleue";
 "starter.sneakers" = "Baskets blanches";
 "starter.title" = "Que portez-vous souvent ?";

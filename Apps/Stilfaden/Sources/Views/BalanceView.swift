@@ -265,7 +265,9 @@ struct MonthCalendar: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top).contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .disabled(ids == nil)
+        // Nicht `disabled`: Das würde die Zahl im dunklen Kreis von heute grau auf grau zeigen.
+        .allowsHitTesting(ids != nil)
+        .accessibilityRemoveTraits(ids == nil ? .isButton : [])
         .accessibilityLabel(ids == nil ? "\(day)" : T("month.day.worn", day))
         .accessibilityAddTraits(on ? .isSelected : [])
     }

@@ -66,8 +66,6 @@
 "build.saved" = "As suas combinações";
 "build.title" = "Criar uma combinação";
 "buy.combines" = "Combina com";
-"buy.compared" = "Comparado com as suas %d peças.";
-"buy.compared.one" = "Comparado com a sua %d peça.";
 "buy.few" = "Só %d combinações novas";
 "buy.few.one" = "Só %d combinação nova";
 "buy.few.sub" = "A cor ou o estilo não combinam bem com a maioria das suas peças.";
@@ -410,6 +408,9 @@
 "starter.jeans" = "Calças de ganga escuras";
 "starter.knit" = "Camisola cinzenta";
 "starter.leather.shoes" = "Sapatos de pele castanhos";
+"starter.outfits" = "Dá %d combinações";
+"starter.outfits.none" = "Uma peça de cima e calças fazem a primeira combinação";
+"starter.outfits.one" = "Dá %d combinação";
 "starter.shirt" = "Camisa azul";
 "starter.sneakers" = "Ténis brancos";
 "starter.title" = "O que usa com frequência?";

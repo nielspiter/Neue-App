@@ -64,28 +64,9 @@ struct ClosetView: View {
 
     var body: some View {
         NavigationStack(path: $path) {
-            ScrollView {
-                if garments.isEmpty {
-                    StarterPicker(start: start)
-                } else {
-                    VStack(alignment: .leading, spacing: 0) {
-                        PageHead(title: T("closet.count", garments.count)) {
-                            HStack(spacing: 8) {
-                                tools
-                                PlusMenu(start: start)
-                            }
-                        }
-                        .padding(.horizontal, 24)
-                        filterLine
-                        grid.padding(.horizontal, 24).padding(.top, 8)
-                        Text(footer).font(Face.small).foregroundStyle(Tone.muted)
-                            .fixedSize(horizontal: false, vertical: true).padding(.horizontal, 24).padding(.top, 20)
-                    }
-                    .padding(.top, 3).padding(.bottom, 24)
-                }
+            Group {
+                if garments.isEmpty { StarterPicker(start: start) } else { filled }
             }
-            // Nur für automatische Bildschirmfotos (`-shotScroll bottom`): Ende der Liste zeigen.
-            .defaultScrollAnchor(UserDefaults.standard.string(forKey: "shotScroll") == "bottom" ? .bottom : nil)
             .pageGround()
             .underClock()
             .toolbar(.hidden, for: .navigationBar)
@@ -100,6 +81,27 @@ struct ClosetView: View {
                 if let first = garments.first(where: { $0.photo != nil }) { path = [first.uid] }
             }
         }
+    }
+
+    private var filled: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                PageHead(title: T("closet.count", garments.count)) {
+                    HStack(spacing: 8) {
+                        tools
+                        PlusMenu(start: start)
+                    }
+                }
+                .padding(.horizontal, 24)
+                filterLine
+                grid.padding(.horizontal, 24).padding(.top, 8)
+                Text(footer).font(Face.small).foregroundStyle(Tone.muted)
+                    .fixedSize(horizontal: false, vertical: true).padding(.horizontal, 24).padding(.top, 20)
+            }
+            .padding(.top, 3).padding(.bottom, 24)
+        }
+        // Nur für automatische Bildschirmfotos (`-shotScroll bottom`): Ende der Liste zeigen.
+        .defaultScrollAnchor(UserDefaults.standard.string(forKey: "shotScroll") == "bottom" ? .bottom : nil)
     }
 
     /// Bis sechs Teile alle gleich groß zu zweit; sonst die ersten vier zu zweit, alle weiteren zu dritt; bei großer Schrift gleich breit.
@@ -667,7 +669,34 @@ struct StarterPicker: View {
     let start: (StartAction) -> Void
     @State private var chosen: Set<StarterPiece> = []
 
+    private var picked: [StarterPiece] { StarterPiece.all.filter(chosen.contains) }
+
     var body: some View {
+        ScrollView { list }
+            .safeAreaInset(edge: .bottom, spacing: 0) { tray }
+            .onAppear {
+                // Nur für automatische Bildschirmfotos (`-shotOpen starter`): eine Auswahl zeigen.
+                guard UserDefaults.standard.string(forKey: "shotOpen") == "starter", chosen.isEmpty else { return }
+                chosen = Set(StarterPiece.all.filter { ["starter.jeans", "starter.white.tee", "starter.knit", "starter.sneakers"].contains($0.key) })
+            }
+    }
+
+    /// Was angetippt ist, reiht sich auf den Faden, und darunter steht, was schon daraus wird.
+    private var tray: some View {
+        let count = StarterPiece.outfits(picked)
+        return VStack(alignment: .leading, spacing: 8) {
+            if !typeSize.isAccessibilitySize { ThreadedPieces(pieces: picked) }
+            Text(count == 0 ? T("starter.outfits.none") : T("starter.outfits", count)).font(.subheadline.weight(.semibold)).foregroundStyle(Tone.ink)
+                .fixedSize(horizontal: false, vertical: true).padding(.horizontal, 24)
+            Button(T("starter.add", chosen.count), action: add).buttonStyle(.ink).disabled(chosen.isEmpty).padding(.horizontal, 24)
+        }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.top, 8).padding(.bottom, 12)
+        .background(Tone.page).softEdge()
+    }
+
+    private var list: some View {
         VStack(alignment: .leading, spacing: 0) {
             PageHead(title: T("starter.title")) { PlusMenu(start: start) }
             Text(T("starter.body")).font(Face.body).foregroundStyle(Tone.muted)
@@ -675,24 +704,22 @@ struct StarterPicker: View {
             LazyVGrid(columns: ClosetGrid.columns(typeSize), spacing: 14) {
                 ForEach(StarterPiece.all) { piece in tile(piece) }
             }
-            Button(T("starter.add", chosen.count), action: add).buttonStyle(.ink).disabled(chosen.isEmpty).padding(.top, 24)
-            Button(T("add.photo")) { start(.addPiece) }.buttonStyle(.quietInk).padding(.top, 10)
+            Button(T("add.photo")) { start(.addPiece) }.buttonStyle(.quietInk).padding(.top, 20)
         }
         .padding(.horizontal, 24).padding(.top, 6).padding(.bottom, 28)
     }
 
     private func tile(_ piece: StarterPiece) -> some View {
         let on = chosen.contains(piece)
-        let cut = GarmentCut.best(category: piece.category, name: T(piece.key), warmth: piece.warmth, formality: piece.formality)
         return Button {
             Haptics.tick()
-            if on { chosen.remove(piece) } else { chosen.insert(piece) }
+            withAnimation(.snappy) { chosen.formSymmetricDifference([piece]) }
         } label: {
             VStack(alignment: .leading, spacing: 6) {
-                GarmentFigure(cut: cut, hex: piece.hex).padding(14)
+                GarmentFigure(cut: piece.cut, hex: piece.hex).padding(12)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .contentShape(Rectangle())
-                    .overlay { RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(on ? Tone.ink : Tone.line, lineWidth: on ? 2.5 : 1) }
+                    .overlay { RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Tone.ink, lineWidth: on ? 2.5 : 0) }
                     .overlay(alignment: .topTrailing) {
                         if on {
                             Image(systemName: "checkmark.circle.fill").font(.title3).foregroundStyle(Tone.onInk, Tone.ink).padding(7)
@@ -716,5 +743,35 @@ struct StarterPicker: View {
         Wardrobe.evaluate(context: context, badges: badges)
         Haptics.success()
         chosen = []
+    }
+}
+
+/// Die angetippten Teile auf dem Faden, dahinter wartet die Nadel auf das nächste.
+struct ThreadedPieces: View {
+    let pieces: [StarterPiece]
+    static let height: CGFloat = 60
+
+    var body: some View {
+        GeometryReader { geo in
+            let count = CGFloat(pieces.count), wide = geo.size.width
+            let step = pieces.isEmpty ? 0 : min(56, (wide - 24 - 100) / count)
+            let end = pieces.isEmpty ? wide * 0.3 : 24 + step * count + 8
+            ZStack(alignment: .topLeading) {
+                ThreadLine(points: Self.points(end: end / max(wide, 1)), endsUpright: false, width: 3)
+                ForEach(Array(pieces.enumerated()), id: \.element.id) { index, piece in
+                    GarmentFigure(cut: piece.cut, hex: piece.hex).frame(width: 50, height: 54)
+                        .offset(x: 21 + step * CGFloat(index), y: 3)
+                        .transition(.opacity)
+                }
+                Needle(x: end, y: Self.height * 0.5, angle: -8, length: 66, width: 4.4)
+            }
+        }
+        .frame(height: Self.height)
+        .accessibilityHidden(true)
+    }
+
+    /// Von links herein, leicht geschwungen, bis ins Öhr.
+    private static func points(end: CGFloat) -> [CGPoint] {
+        [CGPoint(x: -0.03, y: 0.62), CGPoint(x: end * 0.3, y: 0.42), CGPoint(x: end * 0.65, y: 0.6), CGPoint(x: end, y: 0.5)]
     }
 }

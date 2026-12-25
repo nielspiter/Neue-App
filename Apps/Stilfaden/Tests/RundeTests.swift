@@ -352,6 +352,39 @@ final class RundeTests: XCTestCase {
         XCTAssertTrue(GarmentCut.parse("").isEmpty)
     }
 
+    func testEveryCutHasClothInItsColour() {
+        for cut in GarmentCut.allCases { XCTAssertNotNil(Cloth.image(cut), "stoff-\(cut.rawValue).png fehlt") }
+        let light = Cloth.tint("#8EAACB")
+        XCTAssertEqual(light.blue, Double(0xCB) / 255, accuracy: 0.001, "helle Jeans bleibt hell")
+        let black = Cloth.tint("#000000")
+        XCTAssertEqual(black.red, 0.24, accuracy: 0.001, "Schwarz bleibt auf dunklem Grund sichtbar")
+    }
+
+    func testDrawnAnswersHaveOutfits() {
+        for question in AppRecipe.questions where StyleOutfit.isDrawn(question.id) {
+            switch question.kind {
+            case .choice(let options), .multiChoice(let options):
+                for option in options { XCTAssertGreaterThanOrEqual(StyleOutfit.pieces(question.id, option.id).count, 2, "\(question.id).\(option.id)") }
+            default: XCTFail(question.id)
+            }
+        }
+    }
+
+    func testStarterCountsOutfits() {
+        func pick(_ keys: [String]) -> [StarterPiece] { StarterPiece.all.filter { keys.contains($0.key) } }
+        XCTAssertEqual(StarterPiece.outfits(pick(["starter.jeans"])), 0)
+        XCTAssertEqual(StarterPiece.outfits(pick(["starter.jeans", "starter.white.tee", "starter.knit"])), 2)
+        XCTAssertEqual(StarterPiece.outfits(pick(["starter.dress", "starter.sneakers"])), 1)
+    }
+
+    func testTuckCutsHemButKeepsSleeves() {
+        let shape = TuckShape(frame: CGRect(x: 0, y: 0, width: 207, height: 234), scale: 1)
+        let path = shape.path(in: CGRect(x: 0, y: 0, width: 207, height: 234))
+        XCTAssertFalse(path.contains(CGPoint(x: 47, y: 225), eoFill: true), "Zipfel neben dem Bund")
+        XCTAssertTrue(path.contains(CGPoint(x: 103, y: 225), eoFill: true))
+        XCTAssertTrue(path.contains(CGPoint(x: 15, y: 225), eoFill: true), "Ärmel bleibt")
+    }
+
     func testStageKeepsPiecesAndLabelsInside() {
         let field = CGRect(x: -10, y: 0, width: 227, height: StagePlan.size.height)
         for category in GarmentCategory.allCases {

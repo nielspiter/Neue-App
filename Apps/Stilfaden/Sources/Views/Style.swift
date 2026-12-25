@@ -232,16 +232,45 @@ struct PageHead<Trailing: View>: View {
 
 // MARK: - Kleidungsteile
 
-/// Teil ohne Foto: nur ein feiner Umriss, nie eine bunte Zeichnung als Ersatz neben echten Fotos. Wo die Farbe
-/// gebraucht wird (Eintragen, Korrigieren), steht sie als kleiner Punkt daneben.
+/// Der neutrale Satz `stoff-<Schnitt>.png`: weißer Stoff, gerade von oben, gleiches flaches Licht wie die Beispiel-Teile.
+/// Die Farbe des Teils liegt darüber. Echte Fotos ersetzen nur die Dateien (`tools/bilder.py`), nicht diesen Code.
+enum Cloth {
+    static func image(_ cut: GarmentCut) -> UIImage? { UIImage(named: "stoff-" + cut.rawValue) }
+
+    /// Farbe zum Darüberlegen. Fast Schwarzes wird etwas angehoben, sonst verschwänden Nähte und auf dunklem Grund das ganze Teil.
+    static func tint(_ hex: String?) -> (red: Double, green: Double, blue: Double) {
+        var text = (hex ?? "").trimmingCharacters(in: .whitespaces)
+        if text.hasPrefix("#") { text.removeFirst() }
+        let value = UInt32(text, radix: 16) ?? 0xD9DCE1
+        let red = Double((value >> 16) & 0xFF) / 255, green = Double((value >> 8) & 0xFF) / 255, blue = Double(value & 0xFF) / 255
+        let lift = max(0.24 - (red + green + blue) / 3, 0)
+        return (min(red + lift, 1), min(green + lift, 1), min(blue + lift, 1))
+    }
+
+    static func color(_ hex: String?) -> Color {
+        let tint = tint(hex)
+        return Color(.sRGB, red: tint.red, green: tint.green, blue: tint.blue, opacity: 1)
+    }
+}
+
+/// Teil ohne eigenes Foto: derselbe Stoff-Satz wie überall, in der Farbe des Teils.
 struct GarmentFigure: View {
     let cut: GarmentCut
     var hex: String?
 
     var body: some View {
+        if let cloth = Cloth.image(cut) {
+            Image(uiImage: cloth).resizable().scaledToFit().colorMultiply(Cloth.color(hex)).accessibilityHidden(true)
+        } else {
+            outline
+        }
+    }
+
+    /// Nur falls ein Bild fehlt: feiner Umriss mit der Farbe als Punkt.
+    private var outline: some View {
         let pattern = cut.pattern
         let fine = StrokeStyle(lineWidth: 1.2, lineCap: .round, lineJoin: .round)
-        ZStack {
+        return ZStack {
             CutShape(outline: pattern.handles, size: pattern.size).stroke(Tone.muted, style: fine)
             CutShape(outline: pattern.body, size: pattern.size).fill(Tone.page)
             CutShape(outline: pattern.body, size: pattern.size).stroke(Tone.muted, style: fine)
@@ -313,12 +342,12 @@ enum PhotoCache {
     }
 }
 
-/// Bild eines Teils ohne Kasten: freigestelltes Foto, sonst der feine Umriss. Ein Foto mit Hintergrund bekommt
+/// Bild eines Teils ohne Kasten: freigestelltes Foto, sonst der Stoff-Satz in der Farbe des Teils. Ein Foto mit Hintergrund bekommt
 /// runde Ecken.
 struct GarmentPiece: View {
     let garment: Garment
 
-    var body: some View { PieceImage(image: PhotoCache.image(garment.photo, id: garment.uid), cut: garment.cut) }
+    var body: some View { PieceImage(image: PhotoCache.image(garment.photo, id: garment.uid), cut: garment.cut, hex: garment.colorHex) }
 }
 
 /// Teil in einem festen Feld ohne Fläche dahinter, für Auswahl und Listen.

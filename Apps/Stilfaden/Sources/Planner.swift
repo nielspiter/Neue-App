@@ -356,6 +356,14 @@ struct StarterPiece: Hashable, Identifiable {
     let occasions: [Occasion]
     var id: String { key }
 
+    var cut: GarmentCut { GarmentCut.best(category: category, name: T(key), warmth: warmth, formality: formality) }
+
+    /// Wie viele Kombis aus einer Auswahl werden: jedes Oberteil mit jeder Hose, dazu jedes Kleid für sich.
+    static func outfits(_ pieces: [StarterPiece]) -> Int {
+        func count(_ category: GarmentCategory) -> Int { pieces.filter { $0.category == category }.count }
+        return count(.top) * count(.bottom) + count(.dress)
+    }
+
     static let all: [StarterPiece] = [
         StarterPiece(key: "starter.jeans", category: .bottom, colorKey: "shade.navy", hex: "#1F2A44", formality: 2, warmth: .medium, occasions: [.casual, .date, .outdoor]),
         StarterPiece(key: "starter.chinos", category: .bottom, colorKey: "shade.beige", hex: "#D8C3A5", formality: 3, warmth: .medium, occasions: [.casual, .work, .date]),

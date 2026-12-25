@@ -1,15 +1,16 @@
 import SwiftUI
 import PhotoCore
 
-/// Zeigt vor dem Fragebogen einmal die Begrüßung der App. „Alles löschen“ setzt sie zurück.
+/// Zeigt einmal die Begrüßung, danach den eigenen Fragebogen mit Outfits; Plan und Hauptbereich kommen aus dem Kern.
+/// „Alles löschen“ setzt beides zurück.
 struct WelcomeGate<Content: View>: View {
     /// Stand des Kerns: 0 = Fragebogen, danach Plan und Hauptbereich (`CoreRootStage`, im Kern nicht öffentlich).
     @AppStorage("core.stage") private var stage = 0
     @AppStorage("stilfaden.welcomed") private var welcomed = false
     @ViewBuilder var content: () -> Content
 
-    private var shows: Bool {
-        guard stage == 0, !welcomed else { return false }
+    private var welcomes: Bool {
+        guard !welcomed else { return false }
         // Automatische Bildschirmfotos (`-shotStage 0`): Begrüßung, mit `-shotQuestion` gleich der Fragebogen.
         let defaults = UserDefaults.standard
         return defaults.object(forKey: "shotStage") == nil || defaults.object(forKey: "shotQuestion") == nil
@@ -17,7 +18,14 @@ struct WelcomeGate<Content: View>: View {
 
     var body: some View {
         Group {
-            if shows { WelcomeView { withAnimation(.easeInOut) { welcomed = true } } } else { content() }
+            if stage != 0 {
+                content()
+            } else if welcomes {
+                WelcomeView { withAnimation(.easeInOut) { welcomed = true } }
+            } else {
+                // Der Kern lädt die gespeicherten Antworten selbst und macht mit der Plan-Seite weiter (Stand 1).
+                StyleQuestions { withAnimation(.easeInOut) { stage = 1 } }
+            }
         }
         .transition(.opacity)
     }

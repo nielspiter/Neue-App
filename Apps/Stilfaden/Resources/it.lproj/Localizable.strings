@@ -66,8 +66,6 @@
 "build.saved" = "I tuoi outfit";
 "build.title" = "Crea un outfit";
 "buy.combines" = "Si abbina a";
-"buy.compared" = "Confrontato con i tuoi %d capi.";
-"buy.compared.one" = "Confrontato con il tuo %d capo.";
 "buy.few" = "Solo %d nuovi outfit possibili";
 "buy.few.one" = "Solo %d nuovo outfit possibile";
 "buy.few.sub" = "Il colore o lo stile non si abbinano a gran parte dei tuoi capi.";
@@ -410,6 +408,9 @@
 "starter.jeans" = "Jeans scuri";
 "starter.knit" = "Maglione grigio";
 "starter.leather.shoes" = "Scarpe di pelle marroni";
+"starter.outfits" = "Ne nascono %d outfit";
+"starter.outfits.none" = "Un sopra e un pantalone fanno il primo outfit";
+"starter.outfits.one" = "Ne nasce %d outfit";
 "starter.shirt" = "Camicia blu";
 "starter.sneakers" = "Sneaker bianche";
 "starter.title" = "Che cosa metti spesso?";

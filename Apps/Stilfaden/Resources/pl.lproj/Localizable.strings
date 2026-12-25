@@ -66,8 +66,6 @@
 "build.saved" = "Twoje zestawy";
 "build.title" = "Ułóż zestaw";
 "buy.combines" = "Pasuje do tego";
-"buy.compared" = "Porównano z Twoimi rzeczami: %d.";
-"buy.compared.one" = "Porównano z Twoimi rzeczami: %d.";
 "buy.few" = "Tylko tyle nowych zestawów: %d";
 "buy.few.one" = "Tylko %d nowy zestaw";
 "buy.few.sub" = "Kolor lub styl słabo pasuje do większości Twoich rzeczy.";
@@ -410,6 +408,9 @@
 "starter.jeans" = "Ciemne dżinsy";
 "starter.knit" = "Szary sweter";
 "starter.leather.shoes" = "Brązowe skórzane buty";
+"starter.outfits" = "Zestawy z tych rzeczy: %d";
+"starter.outfits.none" = "Góra i spodnie tworzą pierwszy zestaw";
+"starter.outfits.one" = "Zestawy z tych rzeczy: %d";
 "starter.shirt" = "Niebieska koszula";
 "starter.sneakers" = "Białe sneakersy";
 "starter.title" = "Co często nosisz?";

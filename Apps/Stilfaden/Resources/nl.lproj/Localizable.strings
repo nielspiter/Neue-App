@@ -66,8 +66,6 @@
 "build.saved" = "Jouw outfits";
 "build.title" = "Outfit samenstellen";
 "buy.combines" = "Dit past erbij";
-"buy.compared" = "Vergeleken met je %d kledingstukken.";
-"buy.compared.one" = "Vergeleken met je %d kledingstuk.";
 "buy.few" = "Maar %d nieuwe outfits mogelijk";
 "buy.few.one" = "Maar %d nieuwe outfit mogelijk";
 "buy.few.sub" = "Kleur of stijl past niet goed bij het meeste wat je hebt.";
@@ -410,6 +408,9 @@
 "starter.jeans" = "Donkere jeans";
 "starter.knit" = "Grijze trui";
 "starter.leather.shoes" = "Bruine leren schoenen";
+"starter.outfits" = "Daar worden %d outfits van";
+"starter.outfits.none" = "Een bovenstuk en een broek vormen je eerste outfit";
+"starter.outfits.one" = "Daar wordt %d outfit van";
 "starter.shirt" = "Blauw overhemd";
 "starter.sneakers" = "Witte sneakers";
 "starter.title" = "Wat draag je vaak?";

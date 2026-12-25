@@ -66,8 +66,6 @@
 "build.saved" = "Deine Kombis";
 "build.title" = "Kombi bauen";
 "buy.combines" = "Das passt dazu";
-"buy.compared" = "Verglichen mit deinen %d Teilen.";
-"buy.compared.one" = "Verglichen mit deinem %d Teil.";
 "buy.few" = "Nur %d neue Kombis möglich";
 "buy.few.one" = "Nur %d neue Kombi möglich";
 "buy.few.sub" = "Zu den meisten deiner Teile passen Farbe oder Stil nicht gut.";
@@ -410,6 +408,9 @@
 "starter.jeans" = "Dunkle Jeans";
 "starter.knit" = "Grauer Pullover";
 "starter.leather.shoes" = "Braune Lederschuhe";
+"starter.outfits" = "Daraus werden %d Kombis";
+"starter.outfits.none" = "Oberteil und Hose ergeben die erste Kombi";
+"starter.outfits.one" = "Daraus wird %d Kombi";
 "starter.shirt" = "Blaues Hemd";
 "starter.sneakers" = "Weiße Sneaker";
 "starter.title" = "Was trägst du oft?";

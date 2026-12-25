@@ -5,6 +5,7 @@ import PhotoCore
 /// Ergebnis nach dem Foto: das Bild groß, darunter zuerst der eine Rat, dann warum, dann die Teile für den Schrank.
 struct OutfitResultView: View {
     @Environment(\.modelContext) private var context
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(CoreServices.self) private var core
     @Environment(BadgeStore.self) private var badges
     @Query private var garments: [Garment]
@@ -33,6 +34,7 @@ struct OutfitResultView: View {
     @State private var questions = 0
     @State private var showCorrect = false
     @State private var leaving: Leave?
+    @State private var wholePhoto = false
     /// Teile, die dieses Ergebnis gerade in den Schrank gelegt hat.
     @State private var added: Set<UUID> = []
 
@@ -97,9 +99,16 @@ struct OutfitResultView: View {
     // MARK: Ergebnis
 
     private var content: some View {
+        GeometryReader { geo in page(screen: geo.size.height + geo.safeAreaInsets.top + geo.safeAreaInsets.bottom, width: geo.size.width) }
+            .overlay(alignment: .top) { topBar }
+            .safeAreaInset(edge: .bottom) { actions }
+    }
+
+    /// Das Foto nimmt ein Drittel der Höhe, damit Rat und Tausch im ersten Bild stehen. Antippen zeigt es ganz.
+    private func page(screen: CGFloat, width: CGFloat) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                photo
+                photo(height: wholePhoto ? wholeHeight(width: width) : (screen / (typeSize.isAccessibilitySize ? 4 : 3)).rounded())
                 VStack(alignment: .leading, spacing: 0) {
                     if isDemo { Text(T("result.demo")).font(Face.smallStrong).foregroundStyle(Tone.warn).padding(.bottom, 10) }
                     LookReport(analysis: shown, isPiece: isPiece, garments: garments)
@@ -109,8 +118,11 @@ struct OutfitResultView: View {
             }
         }
         .ignoresSafeArea(edges: .top)
-        .overlay(alignment: .top) { topBar }
-        .safeAreaInset(edge: .bottom) { actions }
+    }
+
+    private func wholeHeight(width: CGFloat) -> CGFloat {
+        guard image.size.width > 0 else { return width }
+        return width * image.size.height / image.size.width
     }
 
     /// Vor dem Kauf: kein randloses Foto, sondern das Teil selbst am Faden mit den Kombis von zu Hause.
@@ -150,10 +162,12 @@ struct OutfitResultView: View {
             .fixedSize(horizontal: false, vertical: true).padding(.top, mode == .buy ? 12 : 28)
     }
 
-    private var photo: some View {
-        Color.clear.frame(height: 430)
+    private func photo(height: CGFloat) -> some View {
+        Color.clear.frame(height: height)
             .overlay { Image(uiImage: image).resizable().scaledToFill() }
             .clipped()
+            .contentShape(Rectangle())
+            .onTapGesture { withAnimation(.snappy) { wholePhoto.toggle() } }
             .accessibilityLabel(isPiece ? T("result.photo.piece") : T("result.photo"))
     }
 
@@ -255,11 +269,6 @@ struct OutfitResultView: View {
                 }
                 .buttonStyle(.ink)
                 .disabled(saving || (isPiece && selected.isEmpty))
-            }
-            if mode == .buy {
-                Text(T("buy.compared", before.count)).font(Face.small).foregroundStyle(Tone.muted)
-                    .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true).padding(.top, 8)
-                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             }
         }
         .padding(.horizontal, 24).padding(.vertical, 10)
@@ -392,9 +401,10 @@ struct LookReport: View {
         VStack(alignment: .leading, spacing: 0) {
             Text(lead?.tip ?? analysis.rating.verdict).font(Face.title).tracking(-0.4).foregroundStyle(Tone.ink)
                 .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
-            Text(analysis.rating.summary).font(Face.body).foregroundStyle(Tone.muted)
-                .fixedSize(horizontal: false, vertical: true).padding(.top, 10)
+            // Erst der Rat, dann sein Bild, dann die Begründung.
             if let lead { swap(lead) }
+            Text(analysis.rating.summary).font(Face.body).foregroundStyle(Tone.muted)
+                .fixedSize(horizontal: false, vertical: true).padding(.top, lead == nil ? 10 : 16)
             SectionTitle(T("result.why")).padding(.top, 32).padding(.bottom, 4)
             aspect(T("result.colors"), analysis.rating.colors, analysis.rating.colorsWhy)
             aspect(T("result.coherence"), analysis.rating.coherence, analysis.rating.coherenceWhy)
@@ -441,7 +451,7 @@ struct LookReport: View {
                     : [CGPoint(x: -0.1, y: 0.55), CGPoint(x: 0.25, y: 0.35), CGPoint(x: 0.5, y: 0.6), CGPoint(x: 0.75, y: 0.35), CGPoint(x: 1.1, y: 0.4)],
                            endsUpright: false)
             }
-            .padding(.top, 24)
+            .padding(.top, 18)
         }
     }
 
@@ -531,9 +541,9 @@ struct BuyReport: View {
             if match.verdict != .worthIt {
                 Text(detail).font(Face.body).foregroundStyle(Tone.muted).fixedSize(horizontal: false, vertical: true).padding(.top, 8)
             }
-            newPiece.padding(.top, 18)
+            newPiece.padding(.top, 14)
             if !branches.isEmpty {
-                BuyThreads(count: big ? 1 : branches.count).frame(height: 92).padding(.top, -10).padding(.bottom, -8)
+                BuyThreads(count: big ? 1 : branches.count).frame(height: 84).padding(.top, -10).padding(.bottom, -6)
                 let layout = big ? AnyLayout(VStackLayout(spacing: 24)) : AnyLayout(HStackLayout(alignment: .top, spacing: 8))
                 layout { ForEach(branches) { branch($0) } }
                 if more > 0 {
@@ -563,7 +573,7 @@ struct BuyReport: View {
         let picture = cutout ?? photo
         return Image(uiImage: picture).resizable().scaledToFit()
             .clipShape(RoundedRectangle(cornerRadius: PhotoCache.isCutout(picture) ? 0 : 16, style: .continuous))
-            .frame(maxWidth: .infinity).frame(height: picture.size.width > picture.size.height ? 136 : 174)
+            .frame(maxWidth: .infinity).frame(height: picture.size.width > picture.size.height ? 130 : 162)
             .accessibilityLabel(item.name)
     }
 
@@ -634,10 +644,11 @@ struct BuyThreads: View {
         var path = Path()
         let start = CGPoint(x: size.width / 2, y: 0), h = size.height
         for index in 0..<max(count, 0) {
-            let end = CGPoint(x: size.width * (CGFloat(index) + 0.5) / CGFloat(count), y: h)
+            // Der Faden endet links neben dem Hals auf der Schulter: In der Mitte wäre sein Ende im offenen Kragen zu sehen.
+            let end = CGPoint(x: size.width * (CGFloat(index) + 0.5) / CGFloat(count) - 13, y: h)
             let side = end.x - start.x
             path.move(to: start)
-            if abs(side) < 1 {
+            if abs(side) < 20 {
                 path.addCurve(to: end, control1: CGPoint(x: start.x + 6, y: h * 0.38), control2: CGPoint(x: end.x, y: h * 0.6))
             } else {
                 path.addCurve(to: end, control1: CGPoint(x: start.x - side * 0.05, y: h * 0.72), control2: CGPoint(x: end.x, y: h * 0.28))

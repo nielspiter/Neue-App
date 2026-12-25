@@ -226,7 +226,9 @@ struct TodayView: View {
             }
             if list.indices.contains(page) { wearButton(list[page]) }
         }
-        .padding(.horizontal, big ? 16 : 24).padding(.top, 8).padding(.bottom, 16)
+        // Eine Stufe unter der größten Schrift: Der Knopf bleibt einzeilig, darüber passt „Tauschen“ ganz ins Bild.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+        .padding(.horizontal, big ? 16 : 24).padding(.top, 8).padding(.bottom, big ? 8 : 16)
         .background(Tone.page)
         .softEdge()
     }
@@ -467,8 +469,8 @@ struct OutfitStage: View {
                 Twine(line: ThreadPath(line: StagePlan.arcs(kinds).fitted(scale.factor, x: scale.x)), width: 3.4, drawn: drawn)
                 ForEach(items, id: \.uid) { garment in
                     if let frame = StagePlan.frame(garment.category, among: kinds)?.scaled(scale.factor) {
-                        figure(garment, frame: frame, x: scale.x)
-                            .zIndex(Double(1 + StagePlan.depth(garment.category)))
+                        figure(garment, frame: frame, x: scale.x, tucks: kinds.contains(.bottom), scale: scale.factor)
+                            .zIndex(Double(1 + StagePlan.layer(garment.category, drawn: garment.photo == nil)))
                     }
                 }
                 Twine(line: ThreadPath(line: StagePlan.tail(kinds).fitted(scale.factor, x: scale.x)), width: 3.4, drawn: drawn).zIndex(20)
@@ -487,11 +489,16 @@ struct OutfitStage: View {
         .onChange(of: active) { _, now in if now { sew() } }
     }
 
-    private func figure(_ garment: Garment, frame: CGRect, x: CGFloat) -> some View {
+    private func figure(_ garment: Garment, frame: CGRect, x: CGFloat, tucks: Bool, scale: CGFloat) -> some View {
         Button { onTap(garment) } label: {
-            GarmentPiece(garment: garment).frame(width: frame.width, height: frame.height).contentShape(Rectangle())
+            GarmentPiece(garment: garment)
+                .frame(width: frame.width, height: frame.height, alignment: StagePlan.anchor(garment.category))
+                .tucked(garment.category == .top && tucks, frame: frame, scale: scale)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        // Der offene Mantel liegt über allem; Tippen trifft das Teil darunter, getauscht wird er an seinem Namen.
+        .allowsHitTesting(garment.category != .outerwear || garment.photo != nil)
         .offset(x: x + frame.minX, y: frame.minY)
         .transition(.opacity)
         // Der Name rechts trägt dieselbe Handlung, darum liest VoiceOver das Bild nicht noch einmal vor.
@@ -589,7 +596,7 @@ struct OutfitRow: View {
     private var shown: [Garment] { BodyOrder.sorted(pieces) { $0.category } }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 20) {
+        VStack(alignment: .leading, spacing: 14) {
             // Dieselben Verhältnisse wie an der Figur, damit die Hose nicht doppelt so groß wirkt wie das Oberteil.
             GeometryReader { geo in
                 let items = Array(shown.prefix(StagePlan.maxPieces))
@@ -602,7 +609,7 @@ struct OutfitRow: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
-            .frame(height: 204)
+            .frame(height: 190)
             .padding(.horizontal, 12)
             .background {
                 ThreadLine(points: [CGPoint(x: -0.03, y: 0.35), CGPoint(x: 0.35, y: 0.3), CGPoint(x: 0.6, y: 0.62), CGPoint(x: 1.03, y: 0.78)],

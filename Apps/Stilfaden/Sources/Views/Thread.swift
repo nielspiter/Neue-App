@@ -227,22 +227,33 @@ struct StitchLayout: Layout {
 
 // MARK: - Kombi als Figur
 
-/// Ein Teil in einer Figur: eigenes Foto, Beispielbild oder nur der Umriss.
+/// Ein Teil in einer Figur: eigenes Foto, Beispielbild oder der Stoff-Satz in seiner Farbe.
 struct FigurePiece {
     let category: GarmentCategory
     let image: UIImage?
     let cut: GarmentCut
+    let hex: String?
+
+    /// Teil aus dem Stoff-Satz (Fragebogen).
+    init(_ category: GarmentCategory, _ cut: GarmentCut, _ hex: String) {
+        self.category = category
+        self.cut = cut
+        self.hex = hex
+        image = nil
+    }
 
     /// Beispielbild der App (Begrüßung und Bezahlseite, dort immer mit „Beispiel“ beschriftet).
     init(sample: String, category: GarmentCategory) {
         self.category = category
         image = UIImage(named: sample)
         cut = GarmentCut.best(category: category, name: "", warmth: .medium, formality: 3)
+        hex = nil
     }
 
     init(_ garment: Garment, side: CGFloat? = nil) {
         category = garment.category
         cut = garment.cut
+        hex = garment.colorHex
         if let side {
             image = PhotoCache.thumb(garment.photo, id: garment.uid, side: side)
         } else {
@@ -254,6 +265,7 @@ struct FigurePiece {
 struct PieceImage: View {
     let image: UIImage?
     let cut: GarmentCut
+    let hex: String?
 
     var body: some View {
         if let image {
@@ -261,7 +273,7 @@ struct PieceImage: View {
                 .clipShape(RoundedRectangle(cornerRadius: PhotoCache.isCutout(image) ? 0 : 12, style: .continuous))
                 .accessibilityHidden(true)
         } else {
-            GarmentFigure(cut: cut)
+            GarmentFigure(cut: cut, hex: hex)
         }
     }
 }
@@ -288,20 +300,22 @@ struct OutfitFigure: View {
             guard let frame = StagePlan.frame(piece.category, among: kinds) else { return nil }
             return Placed(id: index, piece: piece, frame: frame.scaled(scale))
         }
-        return main.sorted { StagePlan.depth($0.piece.category) < StagePlan.depth($1.piece.category) }
+        return main.sorted { StagePlan.layer($0.piece.category, drawn: $0.piece.image == nil) < StagePlan.layer($1.piece.category, drawn: $1.piece.image == nil) }
     }
 
     var body: some View {
         let scale = height / StagePlan.size.height
         let items = placed
+        let tucks = pieces.contains { $0.category == .bottom }
         Group {
             if items.isEmpty, let single = pieces.first {
-                PieceImage(image: single.image, cut: single.cut).frame(width: StagePlan.size.width * scale, height: height * 0.5)
+                PieceImage(image: single.image, cut: single.cut, hex: single.hex).frame(width: StagePlan.size.width * scale, height: height * 0.5)
             } else {
                 ZStack(alignment: .topLeading) {
                     ForEach(items) { item in
-                        PieceImage(image: item.piece.image, cut: item.piece.cut)
-                            .frame(width: item.frame.width, height: item.frame.height)
+                        PieceImage(image: item.piece.image, cut: item.piece.cut, hex: item.piece.hex)
+                            .frame(width: item.frame.width, height: item.frame.height, alignment: StagePlan.anchor(item.piece.category))
+                            .tucked(item.piece.category == .top && tucks, frame: item.frame, scale: scale)
                             .offset(x: item.frame.minX, y: item.frame.minY)
                     }
                 }
@@ -326,7 +340,7 @@ enum StagePlan {
     static func frame(_ category: GarmentCategory, among kinds: [GarmentCategory]) -> CGRect? {
         let hasCoat = kinds.contains(.outerwear)
         switch category {
-        case .outerwear: return CGRect(x: -8, y: 0, width: 223, height: 262)
+        case .outerwear: return CGRect(x: -8, y: 0, width: 223, height: 348)
         case .top: return CGRect(x: 0, y: hasCoat ? 14 : 0, width: 207, height: hasCoat ? 222 : 234)
         case .dress: return CGRect(x: 0, y: hasCoat ? 14 : 0, width: 207, height: 440)
         case .bottom: return CGRect(x: 20, y: 205, width: 167, height: 298)
@@ -339,6 +353,17 @@ enum StagePlan {
     static func depth(_ category: GarmentCategory) -> Int {
         [GarmentCategory.outerwear, .top, .dress, .bottom, .shoes, .bag, .accessory].firstIndex(of: category) ?? 9
     }
+
+    /// Reihenfolge im Bild. Aus dem Stoff-Satz liegt der offene Mantel über allem und die Schuhe stehen unter dem Saum;
+    /// eigene Fotos bleiben, wie `depth` sie legt, denn eine geschlossene Jacke würde das Oberteil verdecken.
+    static func layer(_ category: GarmentCategory, drawn: Bool) -> Int {
+        if drawn && category == .outerwear { return 5 }
+        if drawn && category == .shoes { return 0 }
+        return depth(category)
+    }
+
+    /// Hose, Rock und Shorts hängen am Bund, Jacken an der Schulter; alles andere steht mittig in seiner Fläche.
+    static func anchor(_ category: GarmentCategory) -> Alignment { category == .bottom || category == .outerwear ? .top : .center }
 
     static func isBeside(_ category: GarmentCategory) -> Bool { category == .bag || category == .accessory }
 
@@ -416,6 +441,36 @@ enum StagePlan {
     static func needle(_ kinds: [GarmentCategory]) -> CGPoint {
         if kinds.contains(.shoes) { return CGPoint(x: 261, y: 532) }
         return CGPoint(x: 261, y: isDressOnly(kinds) ? 444 : 506)
+    }
+}
+
+/// Lässt am Bund weg, was vom Oberteil seitlich neben der Hose hervorstünde. Ärmel bleiben.
+struct TuckShape: Shape {
+    /// Lage des Oberteils an der Figur, schon umgerechnet.
+    let frame: CGRect
+    let scale: CGFloat
+
+    func path(in rect: CGRect) -> Path {
+        func at(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: x * scale - frame.minX, y: y * scale - frame.minY) }
+        var path = Path()
+        path.addRect(rect)
+        for side in [CGFloat(-1), CGFloat(1)] {
+            let middle = StagePlan.size.width / 2
+            path.move(to: at(middle + side * 50, 240))
+            path.addLine(to: at(middle + side * 50, 208))
+            path.addCurve(to: at(middle + side * 58, 178), control1: at(middle + side * 50, 198), control2: at(middle + side * 56, 190))
+            path.addLine(to: at(middle + side * 62, 178))
+            path.addLine(to: at(middle + side * 62, 240))
+            path.closeSubpath()
+        }
+        return path
+    }
+}
+
+extension View {
+    @ViewBuilder
+    func tucked(_ on: Bool, frame: CGRect, scale: CGFloat) -> some View {
+        if on { mask { TuckShape(frame: frame, scale: scale).fill(style: FillStyle(eoFill: true)) } } else { self }
     }
 }
 
