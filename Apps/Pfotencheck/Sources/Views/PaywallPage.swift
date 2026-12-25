@@ -107,7 +107,7 @@ struct PaywallPage: View {
         HStack(alignment: .top, spacing: 12) {
             headline
             Spacer(minLength: 0)
-            closeButton.padding(.trailing, -8)
+            closeButton
         }
         .padding(.top, 4)
         PaywallExamples().padding(.top, 24)

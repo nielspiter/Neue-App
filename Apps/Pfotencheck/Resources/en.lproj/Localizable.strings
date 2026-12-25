@@ -21,7 +21,6 @@
 "q.checkup.lt12" = "6 to 12 months ago";
 "q.checkup.gt12" = "More than a year ago";
 "q.checkup.unknown" = "I don’t know";
-"q.finish" = "Continue";
 "species.dog" = "Dog";
 "species.cat" = "Cat";
 "species.rabbit" = "Rabbit";
@@ -43,8 +42,6 @@
 "area.figure" = "Body shape";
 "area.paw" = "Paw and claws";
 "area.paw.bird" = "Foot and claws";
-"area.paw.short" = "Paw";
-"area.paw.bird.short" = "Foot";
 "area.other" = "Something else";
 "area.skin.hint" = "Redness, lump, wound, rash. Tap the spot.";
 "area.eye.hint" = "Tears, redness, cloudiness";
@@ -416,7 +413,11 @@
 "pet.photo.again" = "Different photo";
 "pet.photo.whole" = "Keep the background";
 "pet.photo.failed" = "The photo couldn’t be opened. Please try another one.";
-"setup.what.tap" = "Or tap directly on %@.";
+"setup.what.tap" = "Somewhere else? Just tap there.";
+"setup.what.words" = "As a list";
+"q.species.photos" = "Example photos";
+"history.doneSpots" = "Spots that are done";
+"history.care" = "Check-up and body shape";
 "setup.what.point" = "Now tap the spot.";
 "setup.what.zoomOut" = "Whole pet";
 "setup.region" = "Where on the body? (optional)";

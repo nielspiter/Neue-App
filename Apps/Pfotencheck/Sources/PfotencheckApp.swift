@@ -18,8 +18,8 @@ struct PfotencheckApp: App {
         WindowGroup {
             WelcomeGate {
                 CoreRoot(
-                    questions: AppRecipe.questions,
-                    finishTitle: T("q.finish"),
+                    // Die Fragen stellt `PetQuestions` im Vorraum; der Kern beginnt beim Anlegen des Tiers.
+                    questions: [],
                     onAnswers: { _ in },
                     plan: { answers, next in
                         PetSetupView(answers: answers, onContinue: next)

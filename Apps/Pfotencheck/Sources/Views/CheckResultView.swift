@@ -41,7 +41,7 @@ struct CheckResultView: View {
         }
         .paper()
         .overlay(alignment: .topLeading) {
-            CloseButton { onDone(false) }.padding(.leading, 16).padding(.top, 8)
+            CloseButton { onDone(false) }.padding(.leading, 24).padding(.top, 8)
         }
         .fullScreenCover(isPresented: $showPhoto) { WholePhoto(image: images[0]) { showPhoto = false } }
         // Ein unklares Foto landet nur auf Wunsch in der Akte, sonst sofort, damit nichts verloren geht.

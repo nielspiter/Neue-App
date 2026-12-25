@@ -21,7 +21,6 @@
 "q.checkup.lt12" = "Od 6 do 12 miesięcy temu";
 "q.checkup.gt12" = "Ponad rok temu";
 "q.checkup.unknown" = "Nie wiem";
-"q.finish" = "Dalej";
 "species.dog" = "Pies";
 "species.cat" = "Kot";
 "species.rabbit" = "Królik";
@@ -43,8 +42,6 @@
 "area.figure" = "Sylwetka";
 "area.paw" = "Łapa i pazury";
 "area.paw.bird" = "Noga i pazury";
-"area.paw.short" = "Łapa";
-"area.paw.bird.short" = "Noga";
 "area.other" = "Coś innego";
 "area.skin.hint" = "Zaczerwienienie, guz, rana, wysypka. Dotknij miejsca.";
 "area.eye.hint" = "Łzawienie, zaczerwienienie, zmętnienie";
@@ -416,7 +413,11 @@
 "pet.photo.again" = "Inne zdjęcie";
 "pet.photo.whole" = "Zostaw tło";
 "pet.photo.failed" = "Nie udało się otworzyć zdjęcia. Wybierz inne.";
-"setup.what.tap" = "Albo dotknij zdjęcia: %@.";
+"setup.what.tap" = "Jest gdzie indziej? Po prostu tam dotknij.";
+"setup.what.words" = "Jako lista";
+"q.species.photos" = "Przykładowe zdjęcia";
+"history.doneSpots" = "Załatwione miejsca";
+"history.care" = "Kontrola i sylwetka";
 "setup.what.point" = "Teraz dotknij miejsca.";
 "setup.what.zoomOut" = "Całe zwierzę";
 "setup.region" = "Gdzie na ciele? (opcjonalnie)";

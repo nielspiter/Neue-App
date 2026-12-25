@@ -411,6 +411,26 @@ final class PfotencheckTests: XCTestCase {
         }
     }
 
+    func testOnlyOpenSpotsSpeakInTheRecord() throws {
+        let pet = try bello()
+        let entries = [try check(.eye, .watch), try check(.ear, .watch, daysAgo: 1), try check(.mouth, .soon, daysAgo: 3)]
+        entries.prefix(2).forEach { $0.followUpDone = true }
+        XCTAssertEqual(SpotGroup.speaking(SpotGroup.make(entries), pet: pet).map { $0.latest.area }, [.mouth])
+        entries[2].vetVisited = true
+        entries[2].followUpDone = true
+        XCTAssertEqual(SpotGroup.speaking(SpotGroup.make(entries), pet: pet).map { $0.latest.area }, [.eye], "nichts offen: die neueste")
+    }
+
+    func testConcernQuestion() throws {
+        XCTAssertEqual(PetQuestions.toggled("eye", in: ["none"]), "eye")
+        XCTAssertEqual(PetQuestions.toggled("none", in: ["eye", "ear"]), "none")
+        XCTAssertEqual(PetQuestions.toggled("ear", in: ["eye"]), "eye,ear")
+        XCTAssertNil(PetQuestions.toggled("eye", in: ["eye"]))
+        let dog = try XCTUnwrap(DemoPet.dogLook()), cat = try XCTUnwrap(DemoPet.catLook())
+        XCTAssertEqual(ConcernMap.areas(dog.anchors), [.eye, .ear, .mouth, .paw])
+        XCTAssertEqual(ConcernMap.areas(cat.anchors), [.eye, .ear, .mouth])
+    }
+
     func testRecognisedPointsBecomeAnchors() throws {
         let joints: [VNAnimalBodyPoseObservation.JointName: PhotoPoint] = [
             .leftEye: PhotoPoint(x: 0.55, y: 0.2), .rightEye: PhotoPoint(x: 0.45, y: 0.2), .nose: PhotoPoint(x: 0.5, y: 0.28),

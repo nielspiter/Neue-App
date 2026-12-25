@@ -21,7 +21,6 @@
 "q.checkup.lt12" = "Hace entre 6 y 12 meses";
 "q.checkup.gt12" = "Hace más de un año";
 "q.checkup.unknown" = "No lo sé";
-"q.finish" = "Continuar";
 "species.dog" = "Perro";
 "species.cat" = "Gato";
 "species.rabbit" = "Conejo";
@@ -43,8 +42,6 @@
 "area.figure" = "Figura";
 "area.paw" = "Pata y uñas";
 "area.paw.bird" = "Pata y uñas";
-"area.paw.short" = "Pata";
-"area.paw.bird.short" = "Pata";
 "area.other" = "Otra cosa";
 "area.skin.hint" = "Rojez, bulto, herida, sarpullido. Toca el lugar.";
 "area.eye.hint" = "Lágrimas, rojez, opacidad";
@@ -416,7 +413,11 @@
 "pet.photo.again" = "Otra foto";
 "pet.photo.whole" = "Conservar el fondo";
 "pet.photo.failed" = "No se ha podido abrir la foto. Prueba con otra.";
-"setup.what.tap" = "O toca directamente la foto de %@.";
+"setup.what.tap" = "¿Está en otro sitio? Toca ahí.";
+"setup.what.words" = "En lista";
+"q.species.photos" = "Fotos de ejemplo";
+"history.doneSpots" = "Zonas resueltas";
+"history.care" = "Revisión y figura";
 "setup.what.point" = "Ahora toca el lugar.";
 "setup.what.zoomOut" = "Animal entero";
 "setup.region" = "¿En qué parte del cuerpo? (opcional)";

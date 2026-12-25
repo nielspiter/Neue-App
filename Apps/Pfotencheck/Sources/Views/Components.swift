@@ -109,8 +109,7 @@ struct PetHeader: View {
             Spacer(minLength: 0)
             PetSwitch(pets: pets, selected: pet.id, onSelect: onSelect, onAdd: onAdd, tint: tint)
         }
-        .padding(.leading, 24)
-        .padding(.trailing, 14)
+        .padding(.horizontal, 24)
     }
 }
 

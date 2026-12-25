@@ -15,7 +15,7 @@ ob etwas harmlos ist oder in die Praxis gehört.
 | Gratis | 3 Foto-Checks. Immer frei: Kontrollfotos, Fotos bei angekreuztem Warnzeichen, Notfall-Bereich, Gift-Liste zum Eintippen, Akte, Monatsblick, Praxis-Bericht |
 | Sprachen | DE EN FR ES IT PT NL PL, Umschalter im Profil (`Sources/L10n.swift`); Texte nur über `tools/texte.py`, Beispielantworten über `tools/beispiele.py` ändern |
 | Motiv | Das eigene Tier, freigestellt vom Hintergrund. Ein Ring sitzt an der Stelle, seine Farbe ist die Dringlichkeit; das Wort steht immer dabei. Antippen wählt die Stelle. Regeln: `LEITBILD.md` |
-| Aufbau | Vier Bereiche in der Systemleiste (Start, Akte, Notfall rot, Profil). Start: das Tier groß und genau ein nächster Schritt. Ergebnis: rundes Foto, Dringlichkeit, „Sofort zum Tierarzt, wenn …“ ohne Rollen. Akte: bis zu drei Stellen am Tier, der Rest als Zeilen. Keine Karten |
+| Aufbau | Vier Bereiche in der Systemleiste (Start, Akte, Notfall rot, Profil). Start: das Tier groß und genau ein nächster Schritt. Ergebnis: rundes Foto, Dringlichkeit, „Sofort zum Tierarzt, wenn …“ ohne Rollen. Akte: offene Stellen mit Foto am Tier, Erledigtes als grauer Ring, zwei Zeilen („Erledigte Stellen“, „Vorsorge und Figur“). „Wo ist es?“: das Tier füllt die Seite, „Als Liste“ ist der Ausweg. Fragebogen: Tierart am Gesicht, Stellen am Beispieltier (`PetQuestions`). Keine Karten |
 | Farben | Weiß, kühles Hellgrau `#F1F5F9` hinter dem Tier, Tinte `#10233A`, Blau `#1467C8` (dunkel `#7DB8FF`) für Aktionen; Rot, Orange, Gelb, Grün nur für die Dringlichkeit, Grau = erledigt |
 | Datenschutz | `docs/pfotencheck/privacy.html`, `docs/pfotencheck/support.html` |
 

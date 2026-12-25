@@ -2,8 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Akte eines Tiers: links die Stellen als runde Fotos, rechts das Tier, Linien zeigen, wo sie sitzen. Darunter Figur, Vorsorge,
-/// Monatsblick und der Bericht für die Praxis.
+/// Akte eines Tiers: Offenes spricht (Foto, Name, wie dringend), Erledigtes ist ein grauer Ring am Tier. Alles Weitere liegt hinter zwei Zeilen.
 struct HistoryView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Query(sort: \Pet.createdAt) private var pets: [Pet]
@@ -18,7 +17,7 @@ struct HistoryView: View {
     let onCheck: (SetupRequest) -> Void
 
     enum HistorySheet: String, Identifiable {
-        case figure, monthly, report
+        case done, care, monthly, report
         var id: String { rawValue }
     }
 
@@ -28,7 +27,7 @@ struct HistoryView: View {
     var body: some View {
         NavigationStack(path: $path) {
             ScrollView {
-                if let pet { page(pet) } else { empty(nil).padding(.top, 60) }
+                if let pet { page(pet) } else { empty(nil).padding(.top, 12) }
             }
             .paper()
             .toolbar(.hidden, for: .navigationBar)
@@ -50,45 +49,38 @@ struct HistoryView: View {
 
     private func page(_ pet: Pet) -> some View {
         let mine = checks.filter { $0.petID == pet.id }
-        let groups = SpotGroup.make(mine)
-        let spots = groups.filter { $0.latest.area != .figure }
-        let shape = mine.filter { $0.bodyScore > 0 && $0.area == .figure }
+        let spots = SpotGroup.make(mine).filter { $0.latest.area != .figure }
         let look = isLarge ? nil : PetLook(pet)
-        let shown = look == nil ? [] : SpotGroup.onPicture(spots, pet: pet)
-        let rest = spots.filter { group in !shown.contains { $0.id == group.id } }
+        let shown = look == nil ? [] : SpotGroup.speaking(spots, pet: pet)
+        let shownIDs = Set(shown.map(\.id))
+        // Offenes ohne Platz im Bild steht als Zeile da und nie hinter einem Tippen.
+        let open = listed(mine).filter { $0.isOpen && !shownIDs.contains($0.id) }
+        let done = listed(mine).filter { !$0.isOpen }
         return VStack(alignment: .leading, spacing: 0) {
             PetHeader(pet: pet, pets: pets, detail: spots.isEmpty ? "" : SpotGroup.summary(spots), onSelect: { selectedRaw = $0.id.uuidString },
                       tint: Palette.field)
                 .padding(.top, 8)
                 .zIndex(1)
             if let look, !mine.isEmpty {
-                SpotMap(pet: pet, look: look, groups: shown) { path.append($0) }
-                    .frame(height: 478)
+                SpotMap(pet: pet, look: look, groups: shown, quiet: spots.filter { !$0.isOpen && !shownIDs.contains($0.id) }) { path.append($0) }
+                    .frame(height: 470)
                     .padding(.top, -8)
             }
             VStack(alignment: .leading, spacing: 22) {
-                if mine.isEmpty { empty(pet).padding(.top, 24) }
+                if mine.isEmpty { empty(pet) }
                 VStack(spacing: 0) {
-                    ForEach(rest) { group in
+                    ForEach(open) { group in
                         Button { path.append(group.relevant) } label: { SpotRow(group: group, species: pet.species) }
                             .buttonStyle(.plain)
                     }
-                    // Figur ohne Skalenwert (andere Tierarten) steht als normale Zeile da.
-                    ForEach(groups.filter { $0.latest.area == .figure && shape.isEmpty }) { group in
-                        Button { path.append(group.relevant) } label: { SpotRow(group: group, species: pet.species) }
+                    if !done.isEmpty {
+                        Button { sheet = .done } label: { LinkRow(title: T("history.doneSpots"), value: done.count.formatted()) }
                             .buttonStyle(.plain)
                     }
-                    if let last = shape.first {
-                        Button { sheet = .figure } label: {
-                            LinkRow(title: T("area.figure"), value: BodyScore.short(last.bodyScore) + ", " + T("history.body.of", last.bodyScore))
-                        }
-                        .buttonStyle(.plain)
+                    Button { sheet = .care } label: {
+                        LinkRow(title: T(shape(mine).isEmpty ? "history.checkup" : "history.care"), value: checkupText(pet), detail: finding(pet))
                     }
-                    Button { askCheckup = true } label: { LinkRow(title: T("history.checkup"), value: checkupText(pet)) }
-                        .buttonStyle(.plain)
-                        .checkupDialog(pet, isPresented: $askCheckup)
-                    Button { sheet = .monthly } label: { LinkRow(title: T("checkin.row"), detail: monthlyText(pet)) }
-                        .buttonStyle(.plain)
+                    .buttonStyle(.plain)
                     Hairline()
                 }
                 if !mine.isEmpty || !pet.checkIns.isEmpty {
@@ -101,22 +93,65 @@ struct HistoryView: View {
         }
     }
 
+    /// Figur mit Skalenwert, neueste zuerst.
+    private func shape(_ mine: [HealthCheck]) -> [HealthCheck] { mine.filter { $0.bodyScore > 0 && $0.area == .figure } }
+
+    /// Stellen als Zeilen; Figur ohne Skalenwert (andere Tierarten) zählt dazu, sonst hat sie ihren eigenen Verlauf.
+    private func listed(_ mine: [HealthCheck]) -> [SpotGroup] {
+        let hasShape = !shape(mine).isEmpty
+        return SpotGroup.make(mine).filter { $0.latest.area != .figure || !hasShape }
+    }
+
+    /// Auffälliges aus dem Monatsblick steht schon in der Akte, nicht erst im Blatt.
+    private func finding(_ pet: Pet) -> String {
+        MonthlyCheck.findings(pet.checkIns, fragile: pet.species.isFragile).first.map { T($0) } ?? ""
+    }
+
     @ViewBuilder
     private func sheetPage(_ item: HistorySheet, pet: Pet) -> some View {
         let mine = checks.filter { $0.petID == pet.id }
         switch item {
         case .monthly:
             MonthlyCheckView(pet: pet)
-        case .figure:
+        case .done:
             HistorySheetPage {
-                BodyTrend(checks: mine.filter { $0.bodyScore > 0 && $0.area == .figure }) { check in
-                    openNext = check
-                    sheet = nil
+                Text(T("history.doneSpots")).font(AppFont.title).foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                VStack(spacing: 0) {
+                    ForEach(listed(mine).filter { !$0.isOpen }) { group in
+                        Button { leave(to: group.relevant) } label: { SpotRow(group: group, species: pet.species) }
+                            .buttonStyle(.plain)
+                    }
+                    Hairline()
                 }
             } onClose: { sheet = nil }
+        case .care:
+            HistorySheetPage { care(pet, shape: shape(mine)) } onClose: { sheet = nil }
         case .report:
             HistorySheetPage { ReportButtons(pet: pet, checks: mine) } onClose: { sheet = nil }
         }
+    }
+
+    /// Vorsorge, Monatsblick und die Figur im Verlauf.
+    private func care(_ pet: Pet, shape: [HealthCheck]) -> some View {
+        VStack(alignment: .leading, spacing: 28) {
+            VStack(spacing: 0) {
+                Button { askCheckup = true } label: { LinkRow(title: T("history.checkup"), value: checkupText(pet)) }
+                    .buttonStyle(.plain)
+                    .checkupDialog(pet, isPresented: $askCheckup)
+                Button { sheet = .monthly } label: { LinkRow(title: T("checkin.row"), detail: monthlyText(pet)) }
+                    .buttonStyle(.plain)
+                Hairline()
+            }
+            if !shape.isEmpty { BodyTrend(checks: shape) { leave(to: $0) } }
+        }
+    }
+
+    /// Erst das Blatt schließen, dann den Eintrag öffnen.
+    private func leave(to check: HealthCheck) {
+        openNext = check
+        sheet = nil
     }
 
     private func checkupText(_ pet: Pet) -> String {
@@ -132,14 +167,45 @@ struct HistoryView: View {
         return T("checkin.last", Dates.medium(last.date))
     }
 
+    /// Noch nichts in der Akte: das eigene Tier mit den Stellen zum Antippen, ohne Foto ein Beispiel, wie ein Eintrag aussieht.
     private func empty(_ pet: Pet?) -> some View {
         VStack(alignment: .leading, spacing: 14) {
+            if pet == nil {
+                Text(T("tab.history")).font(AppFont.title).foregroundStyle(Palette.ink)
+                    .frame(minHeight: 44)
+                    .accessibilityAddTraits(.isHeader)
+            }
+            if !isLarge {
+                EmptyRecordPicture(look: PetLook(pet)).frame(height: 350).padding(.horizontal, -24)
+            }
             Text(T("history.empty.title")).font(AppFont.section).foregroundStyle(Palette.ink)
             Text(T("history.empty.body")).font(AppFont.body).foregroundStyle(Palette.muted)
             Button(T("history.empty.action")) { onCheck(SetupRequest(petID: pet?.id)) }.buttonStyle(.primary)
         }
         .fixedSize(horizontal: false, vertical: true)
         .padding(.horizontal, pet == nil ? 24 : 0)
+    }
+}
+
+private struct EmptyRecordPicture: View {
+    let look: PetLook?
+    @State private var example = DemoPet.dogLook()
+    @State private var spot = DemoPet.image("demo-lefze")
+
+    var body: some View {
+        if let look {
+            GeometryReader { geo in
+                let box = CGRect(x: 24, y: 8, width: geo.size.width - 48, height: geo.size.height - 16)
+                let stage = PhotoStage.whole(look.anchors, isCutout: look.isCutout, in: box, alignment: .center)
+                ZStack(alignment: .topLeading) {
+                    PetPhoto(look: look, stage: stage)
+                    AnchorDots(anchors: look.anchors, stage: stage)
+                }
+            }
+        } else {
+            WelcomePicture(look: example, spot: spot, showsLabel: true)
+                .dynamicTypeSize(...DynamicTypeSize.xLarge)
+        }
     }
 }
 
@@ -151,7 +217,7 @@ private struct HistorySheetPage<Content: View>: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                RoundButton(symbol: "xmark", label: T("common.close"), action: onClose).padding(.leading, -8)
+                RoundButton(symbol: "xmark", label: T("common.close"), action: onClose)
                 content()
             }
             .padding(24)
@@ -169,6 +235,13 @@ extension SpotGroup {
         return open == spots.count ? T("history.allOpen", open) : T("history.count", open, spots.count - open)
     }
 
+    /// Welche Stellen neben dem Tier sprechen: alles Offene, sonst nur die neueste erledigte.
+    static func speaking(_ spots: [SpotGroup], pet: Pet) -> [SpotGroup] {
+        let open = onPicture(spots.filter(\.isOpen), pet: pet)
+        if !open.isEmpty { return open }
+        return spots.first { pet.photoPoint($0.relevant) != nil }.map { [$0] } ?? []
+    }
+
     /// Bis zu drei Stellen für das Bild: offene zuerst, dann die neuesten; angeordnet nach der Höhe am Tier, damit sich keine Linien kreuzen.
     static func onPicture(_ spots: [SpotGroup], pet: Pet) -> [SpotGroup] {
         let placed = spots.compactMap { group in pet.photoPoint(group.relevant).map { (group: group, y: $0.y) } }
@@ -177,38 +250,49 @@ extension SpotGroup {
     }
 }
 
-/// Das Tier mit bis zu drei Stellen, jede als rundes Foto mit einer Linie zu ihrem Ring.
+/// Das Tier mit bis zu drei sprechenden Stellen, jede als rundes Foto mit einer Linie zu ihrem Ring. Je weniger, desto größer.
 private struct SpotMap: View {
     let pet: Pet
     let look: PetLook
     let groups: [SpotGroup]
+    /// Erledigte Stellen: nur ein grauer Ring zum Antippen.
+    let quiet: [SpotGroup]
     let onOpen: (HealthCheck) -> Void
 
-    private static let photo: CGFloat = 70
+    private var photo: CGFloat {
+        switch groups.count {
+        case 1: return 116
+        case 2: return 88
+        default: return 70
+        }
+    }
 
     /// Oberkante der Fotokreise je nach Anzahl.
     private var tops: [CGFloat] {
         switch groups.count {
-        case 1: return [120]
-        case 2: return [50, 270]
-        default: return [20, 168, 322]
+        case 1: return [70]
+        case 2: return [28, 250]
+        default: return [12, 162, 314]
         }
     }
 
     var body: some View {
         GeometryReader { geo in
             let size = geo.size
-            let box = CGRect(x: size.width * 0.42, y: 0, width: size.width * 0.58, height: size.height - 8)
+            let box = CGRect(x: size.width * 0.42, y: 0, width: size.width * 0.58 - 10, height: size.height - 8)
             let stage = PhotoStage.whole(look.anchors, isCutout: look.isCutout, in: box)
             ZStack(alignment: .topLeading) {
                 PetPhoto(look: look, stage: stage)
+                ForEach(quiet) { group in
+                    if let point = pet.photoPoint(group.relevant) { quietRing(group).position(stage.place(point)) }
+                }
                 ForEach(Array(groups.enumerated()), id: \.element.id) { index, group in
                     if let point = pet.photoPoint(group.relevant) {
                         let ring = stage.place(point)
                         let radius: CGFloat = group.isOpen ? 16 : 14
-                        LinkLine(from: CGPoint(x: 24 + Self.photo / 2, y: tops[index] + Self.photo / 2), to: ring,
-                                 startGap: Self.photo / 2 + 3, endGap: radius + 2, color: group.ringColor, delay: Double(index) * 0.08)
-                        SpotRing(color: group.ringColor, diameter: radius * 2, width: 4).position(ring)
+                        LinkLine(from: CGPoint(x: 24 + photo / 2, y: tops[index] + photo / 2), to: ring,
+                                 startGap: photo / 2 + 3, endGap: radius + 2, color: group.ringColor, delay: Double(index) * 0.08)
+                        SpotRing(color: group.ringColor, diameter: radius * 2, width: 4).position(ring).allowsHitTesting(false)
                         entry(group).offset(x: 24, y: tops[index])
                     }
                 }
@@ -216,20 +300,32 @@ private struct SpotMap: View {
         }
     }
 
+    private func quietRing(_ group: SpotGroup) -> some View {
+        Button { onOpen(group.relevant) } label: {
+            SpotRing(color: Palette.done, diameter: 24, width: 3.5)
+                .frame(width: 44, height: 44)
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("\(Spots.name(group.latest, species: pet.species)), \(group.state)")
+        .accessibilityHint(T("home.open.hint"))
+    }
+
     private func entry(_ group: SpotGroup) -> some View {
         Button { onOpen(group.relevant) } label: {
-            VStack(alignment: .leading, spacing: 1) {
-                SpotPhoto(image: PictureCache.photo(group.latest), color: group.ringColor, diameter: Self.photo, width: 3.5).padding(.bottom, 4)
+            VStack(alignment: .leading, spacing: 2) {
+                SpotPhoto(image: PictureCache.photo(group.latest), color: group.ringColor, diameter: photo, width: 4).padding(.bottom, 6)
                 Text(Spots.shortName(group.latest, species: pet.species)).font(AppFont.text(.subheadline, .semibold)).foregroundStyle(Palette.ink)
-                    .lineLimit(1)
-                Text(group.state).font(AppFont.text(.footnote, group.isOpen ? .semibold : .regular)).foregroundStyle(Palette.ink)
                     .lineLimit(2)
+                Text(group.state).font(AppFont.text(.subheadline)).foregroundStyle(Palette.ink)
+                    .lineLimit(3)
                 Text(Dates.day(group.latest.date)).font(AppFont.text(.footnote)).foregroundStyle(Palette.muted)
                     .lineLimit(1)
             }
-            .minimumScaleFactor(0.75)
+            .minimumScaleFactor(0.85)
             .multilineTextAlignment(.leading)
-            .frame(width: 146, alignment: .leading)
+            .frame(width: 142, alignment: .leading)
+            .fixedSize(horizontal: false, vertical: true)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -565,7 +661,7 @@ private struct SpotPicker: View {
         }
         .background(Palette.page.ignoresSafeArea())
         .overlay(alignment: .topLeading) {
-            RoundButton(symbol: "xmark", label: T("common.cancel")) { dismiss() }.padding(16)
+            RoundButton(symbol: "xmark", label: T("common.cancel")) { dismiss() }.padding(.leading, 24).padding(.top, 16)
         }
         .bottomAction {
             Button(T("common.save")) {

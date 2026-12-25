@@ -1,9 +1,9 @@
 import SwiftUI
 import PhotoCore
 
-/// Vor den Fragen steht einmal die eigene Begrüßung; danach übernimmt der Ablauf des Kerns.
+/// Begrüßung und Fragen zeigt die App selbst; danach übernimmt der Ablauf des Kerns mit dem Anlegen des Tiers.
 struct WelcomeGate<Content: View>: View {
-    /// Gleicher Schlüssel wie im Kern: 0 = noch im Fragebogen.
+    /// Gleicher Schlüssel wie im Kern: 0 = noch im Fragebogen, 1 = Tier anlegen.
     @AppStorage("core.stage") private var stage = 0
     @State private var passed = UserDefaults.standard.object(forKey: "shotQuestion") != nil
     @ViewBuilder let content: () -> Content
@@ -11,13 +11,19 @@ struct WelcomeGate<Content: View>: View {
     var body: some View {
         Group {
             if stage == 0, !passed {
-                WelcomeView { withAnimation(.easeOut(duration: 0.2)) { passed = true } }
+                WelcomeView { show(true) }
+            } else if stage == 0 {
+                PetQuestions(onBack: { show(false) }, onFinish: { withAnimation(.easeOut(duration: 0.2)) { stage = 1 } })
             } else {
                 content()
             }
         }
         // „Begrüßung noch einmal ansehen“ und „Alle Daten löschen“ beginnen wieder hier.
         .onChange(of: stage) { _, new in if new == 0 { passed = false } }
+    }
+
+    private func show(_ questions: Bool) {
+        withAnimation(.easeOut(duration: 0.2)) { passed = questions }
     }
 }
 
@@ -70,7 +76,8 @@ struct WelcomeView: View {
     }
 }
 
-private struct WelcomePicture: View {
+/// Beispiel, wie ein Check aussieht: auf der Begrüßung und in der leeren Akte.
+struct WelcomePicture: View {
     let look: PetLook?
     let spot: UIImage?
     let showsLabel: Bool

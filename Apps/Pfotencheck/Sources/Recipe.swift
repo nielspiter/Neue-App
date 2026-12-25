@@ -177,39 +177,4 @@ enum AppRecipe {
         Badge(id: "checks_10", title: T("badge.checks_10"), detail: T("badge.checks_10.d"), systemImage: "folder.fill"),
         Badge(id: "family", title: T("badge.family"), detail: T("badge.family.d"), systemImage: "pawprint.fill")
     ] }
-
-    /// Die Begrüßung zeigt die App selbst (`WelcomeView`), danach kommen diese Fragen.
-    static var questions: [OnboardingQuestion] {
-        [
-            OnboardingQuestion(
-                id: "species", title: T("q.species.title"),
-                kind: .choice(Species.allCases.map { OnboardingOption($0.rawValue, title: T("species.\($0.rawValue)")) })
-            ),
-            OnboardingQuestion(
-                id: "age", title: T("q.age.title"),
-                kind: .choice([
-                    OnboardingOption("young", title: T("age.young"), subtitle: T("age.young.sub")),
-                    OnboardingOption("adult", title: T("age.adult")),
-                    OnboardingOption("senior", title: T("age.senior"), subtitle: T("age.senior.sub"))
-                ])
-            ),
-            OnboardingQuestion(
-                id: "concerns", title: T("q.concerns.title"),
-                kind: .multiChoice(
-                    [BodyArea.skin, .eye, .ear, .mouth, .coat, .figure, .paw].map {
-                        OnboardingOption($0.rawValue, title: T("area.\($0.rawValue)"))
-                    } + [OnboardingOption("none", title: T("q.concerns.none"))]
-                )
-            ),
-            OnboardingQuestion(
-                id: "checkup", title: T("q.checkup.title"), subtitle: T("q.checkup.sub"),
-                kind: .choice([
-                    OnboardingOption("lt6", title: T("q.checkup.lt6")),
-                    OnboardingOption("lt12", title: T("q.checkup.lt12")),
-                    OnboardingOption("gt12", title: T("q.checkup.gt12")),
-                    OnboardingOption("unknown", title: T("q.checkup.unknown"))
-                ])
-            )
-        ]
-    }
 }

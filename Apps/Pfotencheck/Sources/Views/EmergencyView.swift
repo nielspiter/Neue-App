@@ -8,6 +8,7 @@ struct EmergencyView: View {
     @AppStorage("pfote.selectedPet") private var selectedRaw = ""
     @State private var species: Species?
     @State private var showFood = false
+    @State private var example = DemoPet.dogLook()
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -15,6 +16,16 @@ struct EmergencyView: View {
     private var pictured: Pet? {
         let own = pets.first { $0.id.uuidString == selectedRaw } ?? pets.first
         return own?.species == shown ? own : pets.first { $0.species == shown }
+    }
+
+    /// Eigenes Tier, sonst beim Hund der Beispielhund: Wo man hinsehen muss, zeigt auch er.
+    private var signsLook: (look: PetLook, isExample: Bool)? {
+        if let own = PetLook(pictured) {
+            if SignMap.signs(own.anchors, shown).isEmpty { return nil }
+            return (look: own, isExample: false)
+        }
+        guard shown == .dog, let example else { return nil }
+        return (look: example, isExample: true)
     }
 
     private var shown: Species {
@@ -38,10 +49,14 @@ struct EmergencyView: View {
                             EmergencyActions()
                             VetContactHint()
                         }
-                        if !typeSize.isAccessibilitySize, let pet = pictured, let look = PetLook(pet), !SignMap.signs(look.anchors, pet.species).isEmpty {
+                        if !typeSize.isAccessibilitySize, let map = signsLook {
                             VStack(alignment: .leading, spacing: 6) {
                                 signsTitle
-                                SignMap(look: look, signs: SignMap.signs(look.anchors, pet.species)).frame(height: 380)
+                                SignMap(look: map.look, signs: SignMap.signs(map.look.anchors, shown)).frame(height: 380)
+                                if map.isExample {
+                                    Text(T("welcome.example")).font(AppFont.text(.footnote)).foregroundStyle(Palette.muted)
+                                        .frame(maxWidth: .infinity)
+                                }
                                 quickLinks(proxy)
                             }
                         } else {

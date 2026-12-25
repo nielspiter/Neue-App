@@ -21,7 +21,6 @@
 "q.checkup.lt12" = "6 tot 12 maanden geleden";
 "q.checkup.gt12" = "Meer dan een jaar geleden";
 "q.checkup.unknown" = "Weet ik niet";
-"q.finish" = "Verder";
 "species.dog" = "Hond";
 "species.cat" = "Kat";
 "species.rabbit" = "Konijn";
@@ -43,8 +42,6 @@
 "area.figure" = "Lichaamsvorm";
 "area.paw" = "Poot en nagels";
 "area.paw.bird" = "Poot en nagels";
-"area.paw.short" = "Poot";
-"area.paw.bird.short" = "Poot";
 "area.other" = "Iets anders";
 "area.skin.hint" = "Roodheid, bult, wond, uitslag. Tik op de plek.";
 "area.eye.hint" = "Tranen, roodheid, troebel oog";
@@ -416,7 +413,11 @@
 "pet.photo.again" = "Andere foto";
 "pet.photo.whole" = "Achtergrond behouden";
 "pet.photo.failed" = "De foto kon niet worden geopend. Kies een andere.";
-"setup.what.tap" = "Of tik direct op %@.";
+"setup.what.tap" = "Zit het ergens anders? Tik daar gewoon.";
+"setup.what.words" = "Als lijst";
+"q.species.photos" = "Voorbeeldfoto’s";
+"history.doneSpots" = "Afgeronde plekken";
+"history.care" = "Controle en lichaamsvorm";
 "setup.what.point" = "Tik nu op de plek.";
 "setup.what.zoomOut" = "Hele dier";
 "setup.region" = "Waar op het lichaam? (vrijwillig)";

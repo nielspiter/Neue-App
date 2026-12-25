@@ -183,6 +183,7 @@ struct WordChip: View {
 struct WordOption: Identifiable {
     let id: String
     let title: String
+    var detail = ""
 }
 
 /// Eine Frage mit wenigen Antworten zum Antippen.

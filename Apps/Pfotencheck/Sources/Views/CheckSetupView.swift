@@ -26,6 +26,8 @@ struct CheckSetupView: View {
     /// Der Kopf ist auf dem ganzen Tier klein; antippen vergrößert ihn erst.
     @State private var isZoomed = false
     @State private var showPhoto = false
+    /// Ausweg: alle Bereiche als Wörter.
+    @State private var showWords = false
     @Environment(\.dynamicTypeSize) private var typeSize
 
     private var selectedPet: Pet? { pets.first { $0.id == session.petID } }
@@ -36,7 +38,7 @@ struct CheckSetupView: View {
     var body: some View {
         VStack(spacing: 0) {
             topBar
-            if step == .what, let pet = selectedPet, let look = PetLook(pet), !typeSize.isAccessibilitySize {
+            if isPointing, let pet = selectedPet, let look = PetLook(pet) {
                 pointing(pet, look)
             } else {
                 ScrollView {
@@ -60,8 +62,12 @@ struct CheckSetupView: View {
         .background(Palette.page.ignoresSafeArea())
         .bottomAction { bottomButton }
         .sheet(isPresented: $showPhoto) { if let pet = selectedPet { PetPhotoSheet(pet: pet) } }
+        .sheet(isPresented: $showWords) { wordsSheet }
         .onAppear(perform: load)
     }
+
+    /// Mit einem Foto des Tiers wird gezeigt statt gelesen; bei sehr großer Schrift stehen die Wörter da.
+    private var isPointing: Bool { step == .what && !typeSize.isAccessibilitySize && PetLook(selectedPet) != nil }
 
     private var topBar: some View {
         HStack {
@@ -70,7 +76,14 @@ struct CheckSetupView: View {
             } else {
                 RoundButton(symbol: "chevron.left", label: T("common.back"), action: back)
             }
-            Spacer()
+            if isPointing {
+                Text(T("setup.what.title")).font(AppFont.title).foregroundStyle(Palette.ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .accessibilityAddTraits(.isHeader)
+                    .padding(.leading, 6)
+            }
+            Spacer(minLength: 8)
             if step == .what, pets.count > 1 {
                 PetSwitch(pets: pets, selected: session.petID, onSelect: { pet in
                     session.petID = pet.id
@@ -78,7 +91,7 @@ struct CheckSetupView: View {
                 }, tint: Palette.field)
             }
         }
-        .padding(.horizontal, 16)
+        .padding(.horizontal, 24)
         .padding(.top, 6)
         .padding(.bottom, 2)
     }
@@ -114,20 +127,17 @@ struct CheckSetupView: View {
 
     // MARK: Seite 1, wo?
 
-    private static let wordHeight: CGFloat = 44
-    private static let wordGap: CGFloat = 4
-
-    /// Das Tier rechts, die Wörter links; Linien verbinden beides.
+    /// Das Tier füllt die Seite, darauf die erkannten Punkte und der blaue Ring. Darunter steht in Worten, was gewählt ist.
     private func pointing(_ pet: Pet, _ look: PetLook) -> some View {
         GeometryReader { geo in
             ScrollView {
-                VStack(spacing: 8) {
+                VStack(spacing: 14) {
                     GeometryReader { area in
                         figure(pet, look, size: area.size)
                     }
-                    .frame(minHeight: 460)
-                    below(pet)
-                        .frame(maxWidth: .infinity, minHeight: 76, alignment: .top)
+                    .frame(minHeight: 340)
+                    chosenSpot(pet)
+                        .frame(maxWidth: .infinity, minHeight: 104, alignment: .top)
                         .padding(.horizontal, 24)
                 }
                 .frame(minHeight: geo.size.height)
@@ -137,8 +147,10 @@ struct CheckSetupView: View {
     }
 
     private func stage(_ look: PetLook, size: CGSize) -> PhotoStage {
-        let box = CGRect(x: size.width * 0.415, y: 4, width: size.width * 0.585 - 2, height: size.height - 12)
-        guard isZoomed, let head = look.anchors.head else { return PhotoStage.whole(look.anchors, isCutout: look.isCutout, in: box) }
+        let box = CGRect(x: 24, y: 10, width: size.width - 48, height: size.height - 18)
+        guard isZoomed, let head = look.anchors.head else {
+            return PhotoStage.whole(look.anchors, isCutout: look.isCutout, in: box, alignment: .center)
+        }
         return PhotoStage.cover(box, box: head, aspect: look.anchors.aspect)
     }
 
@@ -148,118 +160,135 @@ struct CheckSetupView: View {
         let headIsSmall = !isZoomed && stage.frame.width * (look.anchors.head?.rect.width ?? 1) < 200
         return ZStack(alignment: .topLeading) {
             PetPhoto(look: look, stage: stage) { tap($0, look: look, zoomsFirst: headIsSmall) }
-            VStack(alignment: .leading, spacing: Self.wordGap) {
-                Text(T("setup.what.title")).font(AppFont.title).foregroundStyle(Palette.ink)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                    .accessibilityAddTraits(.isHeader)
-                    // Auf einer Kante mit den Wörtern, mit Abstand zum Schließen-Knopf.
-                    .padding(.leading, 12)
-                    .padding(.top, 8)
-                    .padding(.bottom, 12)
-                ForEach(BodyArea.choices) { area in word(area) }
+            AnchorDots(anchors: look.anchors, stage: stage, except: chosen)
+            if let chosen, !isHidden(chosen, stage) {
+                SpotRing(color: Palette.action, diameter: 38, width: 4.5).position(stage.place(chosen)).allowsHitTesting(false)
             }
-            .padding(.leading, 12)
-            .frame(maxWidth: size.width * 0.5, alignment: .leading)
+        }
+        // VoiceOver kann nicht auf das Bild zeigen und bekommt dieselben Bereiche als Knöpfe.
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(pet.displayName)
+        .accessibilityChildren {
+            VStack {
+                ForEach(BodyArea.choices) { area in
+                    Button(Spots.areaName(area, species)) { choose(area) }
+                        .accessibilityAddTraits(session.area == area ? .isSelected : [])
+                }
+            }
+        }
+        .overlay(alignment: .bottom) {
             if isZoomed {
                 Button(T("setup.what.zoomOut")) { zoom(false) }
                     .buttonStyle(QuietButtonStyle())
-                    .padding(.horizontal, 14)
-                    .background(Palette.page.opacity(0.92), in: Capsule())
-                    .position(x: size.width * 0.71, y: size.height - 40)
+                    .padding(.horizontal, 16)
+                    .background(Palette.page, in: Capsule())
+                    .padding(.bottom, 20)
             }
-        }
-        .overlayPreferenceValue(WordBounds.self) { bounds in
-            GeometryReader { proxy in
-                ZStack(alignment: .topLeading) {
-                    ForEach(Self.pointed) { area in
-                        if area != session.area, let point = look.anchors.point(area, side: nil), let anchor = bounds[area], !isHidden(point, stage) {
-                            link(from: proxy[anchor], to: stage.place(point), gap: 6, color: Palette.done, width: 1.2)
-                            Circle().fill(Palette.page).overlay(Circle().strokeBorder(Palette.done, lineWidth: 1.5))
-                                .frame(width: 11, height: 11)
-                                .position(stage.place(point))
-                        }
-                    }
-                    if let chosen, !isHidden(chosen, stage) {
-                        if let anchor = bounds[session.area] {
-                            link(from: proxy[anchor], to: stage.place(chosen), gap: 18, color: Palette.action, width: 2)
-                        }
-                        SpotRing(color: Palette.action, diameter: 32, width: 4).position(stage.place(chosen))
-                    }
-                }
-            }
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
         }
     }
-
-    /// Bereiche mit einem festen Punkt am Tier.
-    private static let pointed: [BodyArea] = [.eye, .ear, .mouth, .paw]
 
     private func isHidden(_ point: PhotoPoint, _ stage: PhotoStage) -> Bool {
         guard isZoomed, let clip = stage.clip else { return false }
         return !clip.contains(stage.place(point))
     }
 
-    private func link(from word: CGRect, to point: CGPoint, gap: CGFloat, color: Color, width: CGFloat) -> some View {
-        LinkLine(from: CGPoint(x: word.maxX + 2, y: word.midY), to: point, endGap: gap, color: color, width: width)
-    }
+    private var hasPoint: Bool { !Spots.isFree(session.area) || session.photoSpot != nil }
 
-    private func word(_ area: BodyArea) -> some View {
-        let isOn = session.area == area
-        return Button {
-            Haptics.tick()
-            choose(area)
-        } label: {
-            Text(Spots.areaName(area, species))
-                .font(AppFont.text(.body, isOn ? .semibold : .medium))
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
-                .foregroundStyle(isOn ? Palette.onAction : Palette.ink)
-                .padding(.horizontal, 12)
-                .frame(minHeight: Self.wordHeight)
-                .background(isOn ? Palette.action : Color.clear, in: Capsule())
-                .anchorPreference(key: WordBounds.self, value: .bounds) { [area: $0] }
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(isOn ? .isSelected : [])
-    }
-
-    /// Unter dem Tier: die Frage nach der Seite, sonst ein Hinweis.
-    @ViewBuilder
-    private func below(_ pet: Pet) -> some View {
-        if Spots.isFree(session.area), session.photoSpot == nil {
-            hint(T("setup.what.point"), strong: true)
-        } else if Spots.hasSide(session.area) {
-            sides
-        } else {
-            hint(session.area == .figure ? T("area.figure.hint") : T("setup.what.tap", pet.displayName), strong: false)
+    /// Name der gewählten Stelle, rechts der Weg zu den Wörtern, darunter höchstens eine Nachfrage.
+    private func chosenSpot(_ pet: Pet) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                Text(hasPoint ? chosenName : T("setup.what.point")).font(AppFont.section).foregroundStyle(Palette.ink)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                Button(T("setup.what.words")) { showWords = true }
+                    .buttonStyle(QuietButtonStyle())
+                    .fixedSize()
+            }
+            if !hasPoint {
+                if session.area != .skin { hint(Spots.areaName(session.area, species)) }
+            } else if Spots.isFree(session.area) {
+                kinds
+            } else if Spots.hasSide(session.area) {
+                sideChips
+            } else {
+                hint(session.area == .figure ? T("area.figure.hint") : T("setup.what.tap"))
+            }
         }
     }
 
-    private func hint(_ text: String, strong: Bool) -> some View {
-        Text(text).font(strong ? AppFont.strong : AppFont.small).foregroundStyle(strong ? Palette.ink : Palette.muted)
-            .multilineTextAlignment(.center)
+    private var chosenName: String {
+        Spots.name(area: session.area, side: session.side, point: session.spot, photo: session.photoSpot, species: species)
+    }
+
+    private func hint(_ text: String) -> some View {
+        Text(text).font(AppFont.small).foregroundStyle(Palette.muted)
             .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity)
+    }
+
+    /// Freie Stelle: Haut, Fell oder etwas anderes. Der Punkt bleibt, wo er ist.
+    private var kinds: some View {
+        FlowLayout(spacing: 8) {
+            ForEach([BodyArea.skin, .coat, .other]) { area in
+                WordChip(title: Spots.areaName(area, species), selected: session.area == area) {
+                    session.area = area
+                    if !Spots.hasSide(area) { session.side = nil }
+                }
+            }
+        }
+    }
+
+    private func areaWords(_ pick: @escaping (BodyArea) -> Void) -> some View {
+        FlowLayout(spacing: 8) {
+            ForEach(BodyArea.choices) { area in
+                WordChip(title: Spots.areaName(area, species), selected: session.area == area) { pick(area) }
+            }
+        }
+    }
+
+    private var wordsSheet: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                HStack(spacing: 12) {
+                    Text(T("setup.what.title")).font(AppFont.title).foregroundStyle(Palette.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityAddTraits(.isHeader)
+                    Spacer(minLength: 0)
+                    RoundButton(symbol: "xmark", label: T("common.close")) { showWords = false }
+                }
+                areaWords { area in
+                    choose(area)
+                    // Freie Stellen zeigt man danach am Tier; nur bei einer Frage nach der Seite bleibt das Blatt offen.
+                    if Spots.isFree(area) || !Spots.hasSide(area) { showWords = false }
+                }
+                if Spots.hasSide(session.area) { sides }
+            }
+            .padding(24)
+        }
+        .background(Palette.page.ignoresSafeArea())
+        .presentationDetents([.medium, .large])
     }
 
     private var sides: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(T("side.title")).font(AppFont.small).foregroundStyle(Palette.muted)
                 .fixedSize(horizontal: false, vertical: true)
-            FlowLayout(spacing: 8) {
-                ForEach(BodySide.allCases) { side in
-                    WordChip(title: side.title, selected: session.side == side) {
-                        session.side = session.side == side ? nil : side
-                        // Der getippte Punkt lag vielleicht auf der anderen Seite; bei Haut bleibt er.
-                        if !Spots.isFree(session.area) { session.photoSpot = nil }
-                    }
+            sideChips
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var sideChips: some View {
+        FlowLayout(spacing: 8) {
+            ForEach(BodySide.allCases) { side in
+                WordChip(title: side.title, selected: session.side == side) {
+                    session.side = session.side == side ? nil : side
+                    // Der getippte Punkt lag vielleicht auf der anderen Seite; bei Haut bleibt er.
+                    if !Spots.isFree(session.area) { session.photoSpot = nil }
                 }
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func choose(_ area: BodyArea) {
@@ -319,11 +348,7 @@ struct CheckSetupView: View {
             .frame(height: 320)
         }
         VStack(alignment: .leading, spacing: 12) {
-            FlowLayout(spacing: 8) {
-                ForEach(BodyArea.choices) { area in
-                    WordChip(title: Spots.areaName(area, species), selected: session.area == area) { choose(area) }
-                }
-            }
+            areaWords { choose($0) }
             Text(areaHint).font(AppFont.small).foregroundStyle(Palette.muted)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -476,13 +501,5 @@ struct CheckSetupView: View {
         selectedRaw = pet.id.uuidString
         session.petID = pet.id
         Achievements.evaluate(context: context, badges: badges)
-    }
-}
-
-/// Wo jedes Wort steht, damit die Linie dort beginnt.
-private struct WordBounds: PreferenceKey {
-    static let defaultValue: [BodyArea: Anchor<CGRect>] = [:]
-    static func reduce(value: inout [BodyArea: Anchor<CGRect>], nextValue: () -> [BodyArea: Anchor<CGRect>]) {
-        value.merge(nextValue()) { _, new in new }
     }
 }

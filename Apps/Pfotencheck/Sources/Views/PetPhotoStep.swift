@@ -165,7 +165,7 @@ struct PetPhotoSheet: View {
             dismiss()
         }
         .overlay(alignment: .topLeading) {
-            CloseButton { dismiss() }.padding(.leading, 16).padding(.top, 12)
+            CloseButton { dismiss() }.padding(.leading, 24).padding(.top, 12)
         }
     }
 }

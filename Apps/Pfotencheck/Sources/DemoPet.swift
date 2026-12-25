@@ -32,5 +32,16 @@ enum DemoPet {
         return data("demo-hund").map { Portrait(photo: $0, cutout: data("demo-hund-frei", "webp"), anchors: dogAnchors) }
     }
 
+    /// Nur für die Frage „Worauf achten?“: Punkte von Hand auf dem Katzenfoto. Sie schaut in die Kamera, ihre linke Seite ist rechts im Bild.
+    static func catLook() -> PetLook? {
+        guard let photo = image("demo-katze") else { return nil }
+        var anchors = catAnchors
+        anchors.points = [
+            "eye.left": PhotoPoint(x: 492.0 / 799.0, y: 462.0 / 960.0), "ear.right": PhotoPoint(x: 245.0 / 799.0, y: 170.0 / 960.0),
+            "mouth": PhotoPoint(x: 352.0 / 799.0, y: 645.0 / 960.0)
+        ]
+        return PetLook(image: photo, isCutout: false, anchors: anchors)
+    }
+
     static func dogLook() -> PetLook? { portrait(.dog).flatMap { PetLook($0) } }
 }

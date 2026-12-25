@@ -53,7 +53,7 @@ struct HomeView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
                 Button { sheet = .addPet } label: {
-                    PhotoCircle(symbol: "pawprint").frame(maxWidth: .infinity).padding(.vertical, 60).background(Palette.stage)
+                    ExamplePet().frame(height: isLarge ? 249 : 400).background(StageBackdrop()).clipped()
                 }
                 .buttonStyle(.plain)
                 .accessibilityHidden(true)
@@ -363,6 +363,27 @@ struct HomeView: View {
         Haptics.success()
         CareReminders.refresh(context)
         Achievements.evaluate(context: context, badges: badges)
+    }
+}
+
+/// Leere Seite: So groß steht hier später das eigene Tier, die Punkte sind die Stellen zum Antippen.
+private struct ExamplePet: View {
+    @State private var look = DemoPet.dogLook()
+
+    var body: some View {
+        GeometryReader { geo in
+            if let look {
+                let stage = PhotoStage.head(look.anchors, isCutout: look.isCutout, in: geo.size)
+                ZStack(alignment: .topLeading) {
+                    PetPhoto(look: look, stage: stage)
+                    AnchorDots(anchors: look.anchors, stage: stage)
+                    Text(T("welcome.example")).font(AppFont.text(.subheadline, .semibold)).foregroundStyle(Palette.muted)
+                        .padding(.leading, 24)
+                        .padding(.top, 16)
+                }
+            }
+        }
+        .contentShape(Rectangle())
     }
 }
 

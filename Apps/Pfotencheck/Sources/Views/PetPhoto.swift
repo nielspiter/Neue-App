@@ -172,6 +172,43 @@ struct SpotRing: View {
     }
 }
 
+/// Kleiner weißer Punkt: hier kann man hintippen.
+struct SpotDot: View {
+    var body: some View {
+        Circle().fill(Color.white).overlay(Circle().strokeBorder(Palette.done, lineWidth: 1.5))
+            .frame(width: 13, height: 13)
+            .accessibilityHidden(true)
+    }
+}
+
+/// Alle erkannten Punkte des Tiers, ohne die gerade gewählte Stelle.
+struct AnchorDots: View {
+    let anchors: PetAnchors
+    let stage: PhotoStage
+    var except: PhotoPoint?
+
+    private var keys: [String] {
+        anchors.points.keys.filter { key in ["eye", "ear", "mouth", "paw"].contains { key.hasPrefix($0) } }.sorted()
+    }
+
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            Color.clear
+            ForEach(keys, id: \.self) { key in
+                if let point = anchors.points[key], isShown(point) { SpotDot().position(stage.place(point)) }
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    private func isShown(_ point: PhotoPoint) -> Bool {
+        if let except, anchors.distance(except, point) < 0.03 { return false }
+        guard let clip = stage.clip else { return true }
+        return clip.contains(stage.place(point))
+    }
+}
+
 /// Runder Fotoausschnitt mit Ring: das Foto dieser Stelle.
 struct SpotPhoto: View {
     let image: UIImage?

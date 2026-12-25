@@ -31,7 +31,6 @@ q.checkup.lt6 | In den letzten 6 Monaten | In the last 6 months | Au cours des 6
 q.checkup.lt12 | Vor 6 bis 12 Monaten | 6 to 12 months ago | Il y a 6 à 12 mois | Hace entre 6 y 12 meses | Da 6 a 12 mesi fa | Há 6 a 12 meses | 6 tot 12 maanden geleden | Od 6 do 12 miesięcy temu
 q.checkup.gt12 | Vor mehr als einem Jahr | More than a year ago | Il y a plus d’un an | Hace más de un año | Più di un anno fa | Há mais de um ano | Meer dan een jaar geleden | Ponad rok temu
 q.checkup.unknown | Weiß ich nicht | I don’t know | Je ne sais pas | No lo sé | Non lo so | Não sei | Weet ik niet | Nie wiem
-q.finish | Weiter | Continue | Continuer | Continuar | Continua | Continuar | Verder | Dalej
 
 species.dog | Hund | Dog | Chien | Perro | Cane | Cão | Hond | Pies
 species.cat | Katze | Cat | Chat | Gato | Gatto | Gato | Kat | Kot
@@ -446,7 +445,11 @@ pet.photo.again | Anderes Foto | Different photo | Autre photo | Otra foto | Un�
 pet.photo.whole | Hintergrund behalten | Keep the background | Garder l’arrière-plan | Conservar el fondo | Mantieni lo sfondo | Manter o fundo | Achtergrond behouden | Zostaw tło
 pet.photo.failed | Das Foto ließ sich nicht öffnen. Nimm bitte ein anderes. | The photo couldn’t be opened. Please try another one. | Impossible d’ouvrir la photo. Essayez-en une autre. | No se ha podido abrir la foto. Prueba con otra. | Impossibile aprire la foto. Provane un’altra. | Não foi possível abrir a fotografia. Experimente outra. | De foto kon niet worden geopend. Kies een andere. | Nie udało się otworzyć zdjęcia. Wybierz inne.
 
-setup.what.tap | Oder tippe direkt auf %@. | Or tap directly on %@. | Ou touchez directement l’image de %@. | O toca directamente la foto de %@. | Oppure tocca direttamente la foto: %@. | Ou toque diretamente na imagem: %@. | Of tik direct op %@. | Albo dotknij zdjęcia: %@.
+setup.what.tap | Sitzt es woanders? Tippe einfach dorthin. | Somewhere else? Just tap there. | C’est ailleurs ? Touchez simplement l’endroit. | ¿Está en otro sitio? Toca ahí. | È altrove? Tocca semplicemente lì. | É noutro sítio? Basta tocar lá. | Zit het ergens anders? Tik daar gewoon. | Jest gdzie indziej? Po prostu tam dotknij.
+setup.what.words | Als Liste | As a list | En liste | En lista | Come lista | Em lista | Als lijst | Jako lista
+q.species.photos | Beispielfotos | Example photos | Photos d’exemple | Fotos de ejemplo | Foto di esempio | Fotografias de exemplo | Voorbeeldfoto’s | Przykładowe zdjęcia
+history.doneSpots | Erledigte Stellen | Spots that are done | Endroits réglés | Zonas resueltas | Punti a posto | Zonas resolvidas | Afgeronde plekken | Załatwione miejsca
+history.care | Vorsorge und Figur | Check-up and body shape | Contrôle et silhouette | Revisión y figura | Controllo e forma fisica | Consulta e forma física | Controle en lichaamsvorm | Kontrola i sylwetka
 setup.what.point | Tippe jetzt auf die Stelle. | Now tap the spot. | Touchez maintenant l’endroit. | Ahora toca el lugar. | Ora tocca il punto. | Agora toque no local. | Tik nu op de plek. | Teraz dotknij miejsca.
 setup.what.zoomOut | Ganzes Tier | Whole pet | Animal entier | Animal entero | Animale intero | Animal inteiro | Hele dier | Całe zwierzę
 setup.region | Wo am Körper? (freiwillig) | Where on the body? (optional) | Où sur le corps ? (facultatif) | ¿En qué parte del cuerpo? (opcional) | In quale parte del corpo? (facoltativo) | Em que parte do corpo? (opcional) | Waar op het lichaam? (vrijwillig) | Gdzie na ciele? (opcjonalnie)
