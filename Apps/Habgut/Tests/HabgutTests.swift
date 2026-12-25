@@ -776,6 +776,29 @@ final class HabgutTests: XCTestCase {
         XCTAssertTrue(RoomPiece.list([], in: .living).isEmpty)
     }
 
+    /// Auf der Seite einer Sache steht sie immer in ihrem Raum, auch wenn der voll ist, und nie als rote Lücke.
+    func testItemPageAlwaysShowsItsPlace() throws {
+        let shapes: [Furniture] = [.sofa, .armchair, .shelf, .wardrobe, .dresser, .desk, .diningTable, .table]
+        var items: [Item] = []
+        for (index, shape) in shapes.enumerated() {
+            let item = Item(name: shape.rawValue, category: .furniture)
+            item.shapeRaw = shape.rawValue
+            item.ownNewValue = Double(1_000 - index)
+            items.append(item)
+        }
+        let lamp = Item(name: "Lampe", category: .decor); lamp.ownNewValue = 5
+        lamp.shapeRaw = "lamp"
+        let pieces = RoomPiece.list(around: lamp, among: items + [lamp], in: .living)
+        XCTAssertTrue(pieces.allSatisfy { !$0.isHit })
+        let placed = RoomPlacement.place(pieces, width: 6.4)
+        let mine = try XCTUnwrap(placed.first { $0.piece.belongs(to: lamp) })
+        XCTAssertEqual(placed.filter { $0.piece.belongs(to: lamp) }.count, 1)
+        // Antippen trifft das Stück an seinem Platz, die leere Ecke vorn links trifft nichts.
+        let foot = CGPoint(x: mine.x, y: Projection.frameWall * Projection.height + mine.depth * Projection.depth - 0.1)
+        XCTAssertEqual(RoomPlacement.piece(at: foot, in: [mine], wallHeight: Projection.frameWall)?.id, mine.id)
+        XCTAssertNil(RoomPlacement.piece(at: CGPoint(x: 0, y: 3.5), in: [mine], wallHeight: Projection.frameWall))
+    }
+
     /// Im Schadensfall fehlt keine Lücke: Betroffenes ist auch im vollen Raum zu sehen, auch Bücher neben einem Regal.
     func testMissingThingsAreAlwaysVisible() {
         var items: [Item] = []

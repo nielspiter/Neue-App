@@ -87,7 +87,7 @@ struct RoomDoneView: View {
 
     private func picture(top: CGFloat, height: CGFloat) -> some View {
         VStack(spacing: 0) {
-            Rectangle().fill(Tone.wall).frame(height: max(top, 20) + 32)
+            Rectangle().fill(Tone.wall).frame(height: max(top, 20) + 48)
             RoomStage(pieces: pieces, metres: PlanLayout.width(room.kind), wallHeight: 2.1, arrived: arrived)
         }
         .fixedSize(horizontal: false, vertical: true)

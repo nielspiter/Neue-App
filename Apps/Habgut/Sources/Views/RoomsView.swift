@@ -8,6 +8,7 @@ struct RoomsView: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \Room.createdAt) private var rooms: [Room]
     @Binding var filter: ItemFilter
+    let onScan: (Room?) -> Void
     let onOpen: (Room) -> Void
 
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -23,6 +24,7 @@ struct RoomsView: View {
 
     var body: some View {
         let found = results
+        let nothingYet = rooms.allSatisfy { $0.items.isEmpty }
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .top, spacing: 12) {
@@ -31,15 +33,21 @@ struct RoomsView: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .accessibilityAddTraits(.isHeader)
-                    RoundButton(symbol: showsSearch ? "xmark" : "magnifyingglass", label: showsSearch ? T("search.close") : T("search.open"), action: toggleSearch)
-                        .accessibilityIdentifier("list.search.open")
+                    if !nothingYet {
+                        RoundButton(symbol: showsSearch ? "xmark" : "magnifyingglass", label: showsSearch ? T("search.close") : T("search.open"), action: toggleSearch)
+                            .accessibilityIdentifier("list.search.open")
+                    }
                 }
-                if showsSearch {
+                if showsSearch, !nothingYet {
                     search.padding(.top, 14)
                     filterMenu
                 }
-                if found.isEmpty {
-                    empty.padding(.top, 24)
+                if nothingYet {
+                    blank
+                } else if found.isEmpty {
+                    Text(T("search.none")).font(.body).foregroundStyle(Tone.mute)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 24)
                 } else {
                     ForEach(rooms) { room in
                         let mine = found.filter { $0.room?.id == room.id }
@@ -54,6 +62,7 @@ struct RoomsView: View {
             .padding(.bottom, 24)
         }
         .scrollDismissesKeyboard(.immediately)
+        .bottomAction(isShown: nothingYet && !typeSize.isAccessibilitySize) { scanButton }
         .planPage()
         .toolbar(.hidden, for: .navigationBar)
         .sheet(item: $editing) { item in ItemPager(items: results, start: item) }
@@ -142,11 +151,30 @@ struct RoomsView: View {
             .overlay(alignment: .top) { Rule() }
     }
 
-    private var empty: some View {
-        let nothingYet = query.isEmpty && filter == .all
-        return Text(nothingYet ? T("list.empty") : T("search.none"))
-            .font(.body).foregroundStyle(Tone.mute)
+    /// Noch keine Sache: ein Raum, in dem die Möbel erst blass zu sehen sind, ein Satz, ein Knopf.
+    @ViewBuilder private var blank: some View {
+        let big = typeSize.isAccessibilitySize
+        let sketch = PlanRoom(kind: .living, pieces: [.sofa, .tv, .shelf, .table, .lamp, .rug])
+        if big { blankText.padding(.top, 12) }
+        if big { scanButton.padding(.top, 20) }
+        RoomFrame(pieces: sketch.pieces, focus: []).padding(.top, big ? 24 : 18)
+        if !big { blankText.padding(.top, 20) }
+    }
+
+    private var blankText: some View {
+        Text(T("list.empty")).font(.body).foregroundStyle(Tone.ink)
             .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// Nennt wie Zuhause den ersten Raum, der noch fehlt.
+    private var scanButton: some View {
+        let next = RoomSetup.firstEmpty(rooms)
+        return Button { onScan(next) } label: {
+            ActionLabel(text: next.map { T("home.scan.room", $0.name) } ?? T("scan.button"), symbol: "camera")
+        }
+        .buttonStyle(MainButton())
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        .accessibilityIdentifier("list.scan")
     }
 }
 
@@ -183,11 +211,13 @@ struct RoomDetailView: View {
         let big = typeSize.isAccessibilitySize
         return List {
             VStack(alignment: .leading, spacing: 0) {
+                if big { bigName }
                 head(totals)
                 if big { scanButton(items.isEmpty).padding(.top, 16) }
-                if !room.photos.isEmpty { photos.padding(.top, 18) }
+                RoomFrame(pieces: RoomPiece.list(items, in: room.kind), isEmpty: items.isEmpty, onTap: tapped)
+                    .padding(.top, items.isEmpty && !big ? 4 : 16)
             }
-            .padding(.bottom, 10)
+            .padding(.bottom, 14)
             .plainRow()
             ForEach(items) { item in
                 Button { editing = item } label: { ItemRow(item: item) }
@@ -199,7 +229,7 @@ struct RoomDetailView: View {
                     }
             }
             if items.isEmpty {
-                Text(T("room.empty.body")).font(.body).foregroundStyle(Tone.mute).plainRow()
+                Text(T("room.empty.body")).font(.body).foregroundStyle(Tone.ink).padding(.bottom, 14).plainRow()
             }
             Button(T("roomdetail.manual"), action: addManually)
                 .font(.body).foregroundStyle(Tone.line)
@@ -207,14 +237,15 @@ struct RoomDetailView: View {
                 .overlay(alignment: .top) { Rule() }
                 .plainRow()
                 .accessibilityIdentifier("room.manual")
+            if !room.photos.isEmpty { photos.padding(.vertical, 14).plainRow() }
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .environment(\.defaultMinListRowHeight, 0)
         .bottomAction(isShown: !big) { scanButton(items.isEmpty) }
         .background(Tone.page.ignoresSafeArea())
-        .navigationTitle(room.name)
-        .navigationBarTitleDisplayMode(.large)
+        .navigationTitle(big ? "" : room.name)
+        .navigationBarTitleDisplayMode(big ? .inline : .large)
         .toolbar { ToolbarItem(placement: .topBarTrailing) { moreMenu } }
         .photosPicker(isPresented: $showPicks, selection: $quickPicks, maxSelectionCount: 20, matching: .images)
         .onChange(of: quickPicks) { _, picks in addPhotos(picks) }
@@ -230,6 +261,24 @@ struct RoomDetailView: View {
             }
         } message: {
             Text(T("roomdetail.delete.message", items.count))
+        }
+    }
+
+    /// Bei sehr großer Schrift passt ein Name wie „Arbeitszimmer“ nicht in die Kopfzeile des Systems.
+    private var bigName: some View {
+        Text(room.name).font(.title.weight(.semibold)).foregroundStyle(Tone.ink)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.bottom, 8)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    /// Ein Möbel antippen öffnet seinen Eintrag, ein leerer Raum die Kamera.
+    private func tapped(_ piece: RoomPiece?) {
+        if room.items.isEmpty {
+            onScan()
+        } else if let piece, let item = room.items.first(where: { piece.belongs(to: $0) }) {
+            editing = item
         }
     }
 

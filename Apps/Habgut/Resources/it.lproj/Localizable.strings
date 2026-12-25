@@ -393,7 +393,7 @@
 "sum.exact" = "%@, a nuovo";
 "item.unsure" = "incerto";
 "item.receipt" = "Scontrino";
-"result.sub" = "Spunta ciò che è giusto. Senza spunta non entra nell’elenco.";
+"result.sub" = "Solo ciò che spunti va nell’elenco.";
 "result.all" = "Tutti (%d)";
 "result.none" = "Nessuno";
 "result.unsure" = "%@, incerto";

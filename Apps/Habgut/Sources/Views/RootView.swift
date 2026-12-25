@@ -66,7 +66,7 @@ struct RootView: View {
             },
             ShellTab(id: "rooms", title: T("tab.rooms"), systemImage: "list.bullet") {
                 NavigationStack {
-                    RoomsView(filter: $filter, onOpen: { listRoom = $0 })
+                    RoomsView(filter: $filter, onScan: { startScan($0) }, onOpen: { listRoom = $0 })
                         .navigationDestination(item: $listRoom) { room in
                             RoomDetailView(room: room, onScan: { startScan(room) })
                         }

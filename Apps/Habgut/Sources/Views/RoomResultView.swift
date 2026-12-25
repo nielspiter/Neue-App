@@ -77,8 +77,7 @@ struct RoomResultView: View {
                 if big { retakeButton.padding(.horizontal, 20) }
             }
         }
-        .ignoresSafeArea(edges: .top)
-        .overlay(alignment: .topTrailing) { closeButton { onDone(nil) } }
+        .safeAreaInset(edge: .top, spacing: 0) { topBar(showsRoom: false) { onDone(nil) } }
         .bottomAction(isShown: !big) { retakeButton }
     }
 
@@ -93,7 +92,7 @@ struct RoomResultView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     if isDemo { Text(T("result.demo")).font(.footnote.weight(.semibold)).foregroundStyle(Tone.ink).padding(.bottom, 4) }
                     head
-                    hint
+                    Text(T("result.sub")).font(.subheadline).foregroundStyle(Tone.mute).padding(.bottom, 12)
                     ForEach(analysis.items.indices, id: \.self) { index in row(index) }
                     Rule()
                     if big { saveButton.padding(.top, 18) }
@@ -113,8 +112,7 @@ struct RoomResultView: View {
                 .padding(.bottom, 20)
             }
         }
-        .ignoresSafeArea(edges: .top)
-        .overlay(alignment: .topTrailing) { closeButton { leaving = .close } }
+        .safeAreaInset(edge: .top, spacing: 0) { topBar(showsRoom: true) { leaving = .close } }
         .bottomAction(isShown: !big, line: true) { saveButton }
     }
 
@@ -128,44 +126,43 @@ struct RoomResultView: View {
             .accessibilityIdentifier("result.save")
     }
 
-    /// Titel links, der Raum rechts; bei sehr großer Schrift untereinander.
+    /// Titel links, „Alle“ rechts; bei sehr großer Schrift untereinander.
     private var head: some View {
-        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 8))
+        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 12))
         return layout {
             Text(T("result.title", analysis.items.count)).font(.title2.weight(.semibold)).foregroundStyle(Tone.ink)
-                .accessibilityAddTraits(.isHeader)
-                .layoutPriority(1)
-            if !big { Spacer(minLength: 0) }
-            roomPicker
-        }
-    }
-
-    private var hint: some View {
-        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(alignment: .center, spacing: 16))
-        return layout {
-            Text(T("result.sub")).font(.subheadline).foregroundStyle(Tone.mute)
                 .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            if analysis.items.count > 1 {
-                Button(allSelected ? T("result.none") : T("result.all", analysis.items.count)) {
-                    Haptics.tick()
-                    selected = allSelected ? [] : Set(analysis.items.indices)
-                }
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(Tone.line)
-                .frame(minWidth: 44, minHeight: 44)
-                .fixedSize()
-                .accessibilityIdentifier("result.all")
-            }
+                .accessibilityAddTraits(.isHeader)
+            if !big { Spacer(minLength: 0) }
+            if analysis.items.count > 1 { allButton }
         }
-        .padding(.bottom, 8)
+        .frame(minHeight: 44)
     }
 
-    private func closeButton(_ action: @escaping () -> Void) -> some View {
-        RoundButton(symbol: "xmark", label: T("common.close"), fill: Tone.page, action: action)
-            .padding(.trailing, 20)
-            .padding(.top, 4)
-            .accessibilityIdentifier("result.close")
+    private var allButton: some View {
+        Button(allSelected ? T("result.none") : T("result.all", analysis.items.count)) {
+            Haptics.tick()
+            selected = allSelected ? [] : Set(analysis.items.indices)
+        }
+        .font(.subheadline.weight(.semibold))
+        .foregroundStyle(Tone.line)
+        .frame(minWidth: 44, minHeight: 44, alignment: big ? .leading : .trailing)
+        .fixedSize()
+        .accessibilityIdentifier("result.all")
+    }
+
+    /// Über dem Foto: der Raum links, Schließen rechts. Auf dem Foto selbst liegen nur die Nummern.
+    private func topBar(showsRoom: Bool, close: @escaping () -> Void) -> some View {
+        HStack(spacing: 12) {
+            if showsRoom { roomPicker }
+            Spacer(minLength: 0)
+            RoundButton(symbol: "xmark", label: T("common.close"), action: close)
+                .accessibilityIdentifier("result.close")
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 4)
+        .padding(.bottom, 8)
+        .background(Tone.page)
     }
 
     /// Foto über die ganze Breite; die Nummern sitzen auf den Gegenständen.
@@ -192,7 +189,7 @@ struct RoomResultView: View {
                     }
                 }
             }
-            .frame(height: big ? 220 : 278)
+            .frame(height: big ? 200 : 232)
         }
     }
 
@@ -200,11 +197,8 @@ struct RoomResultView: View {
         let entry = analysis.items[index]
         guard let x = entry.spotX, let y = entry.spotY,
               let point = Photo.place(spotX: x, spotY: y, image: image, in: area) else { return nil }
-        // Unter Uhr und Akku ist eine Nummer nicht zu lesen.
-        let down = min(max(point.y, 70), area.height - 20)
-        // Rechts oben liegt der Knopf zum Schließen: Die Nummer weicht zur Seite aus, damit sie auf ihrem Gegenstand bleibt.
-        let right: CGFloat = down < 116 ? 86 : 20
-        return CGPoint(x: min(max(point.x, 20), area.width - right), y: down)
+        // Am Rand bleibt die Nummer ganz im Bild.
+        return CGPoint(x: min(max(point.x, 20), area.width - 20), y: min(max(point.y, 20), area.height - 20))
     }
 
     private var roomPicker: some View {
@@ -217,13 +211,16 @@ struct RoomResultView: View {
             }
         } label: {
             HStack(spacing: 5) {
-                Text(roomName).lineLimit(big ? nil : 1).minimumScaleFactor(0.8)
+                Text(roomName).lineLimit(1).minimumScaleFactor(0.7)
                 Image(systemName: "chevron.up.chevron.down").font(.caption.weight(.semibold)).accessibilityHidden(true)
             }
-            .font(.subheadline.weight(.semibold))
+            .font(.body.weight(.semibold))
             .foregroundStyle(Tone.line)
             .frame(minHeight: 44)
+            .contentShape(Rectangle())
         }
+        // Ein langer Raumname bleibt so auch bei größter Schrift neben dem Knopf zum Schließen lesbar.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .accessibilityLabel(choice.isNew ? T("result.room.new", roomName) : T("result.room", roomName))
         .accessibilityIdentifier("result.room")
     }

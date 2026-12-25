@@ -393,7 +393,7 @@
 "sum.exact" = "%@, jako nowe";
 "item.unsure" = "niepewne";
 "item.receipt" = "Paragon";
-"result.sub" = "Zaznacz, co się zgadza. Bez zaznaczenia nie trafi na listę.";
+"result.sub" = "Na listę trafi tylko to, co zaznaczysz.";
 "result.all" = "Wszystkie (%d)";
 "result.none" = "Żadne";
 "result.unsure" = "%@, niepewne";

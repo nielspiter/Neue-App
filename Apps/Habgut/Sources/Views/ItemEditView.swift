@@ -46,16 +46,17 @@ struct ItemEditView: View {
         Form {
             Group {
                 photoSection
+                placeSection
                 valueSection
                 receiptSection
                 detailSection
+                morePhotosSection
                 warrantySection
                 moreSection
             }
-            .listRowBackground(Tone.page)
+            .formRow()
         }
-        .scrollContentBackground(.hidden)
-        .background(Tone.page.ignoresSafeArea())
+        .flushForm()
         .scrollDismissesKeyboard(.interactively)
         // Der Name steht schon unter dem Foto.
         .navigationTitle(item.name.isEmpty ? T("item.new") : "")
@@ -89,19 +90,42 @@ struct ItemEditView: View {
     private var photoSection: some View {
         Section {
             if let data = item.photo, let image = UIImage(data: data) {
-                Color.clear.frame(height: 220)
+                Color.clear.frame(height: typeSize.isAccessibilitySize ? 160 : 190)
                     .overlay { Image(uiImage: image).resizable().scaledToFill() }
                     .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                    .listRowInsets(EdgeInsets(top: 8, leading: 20, bottom: 12, trailing: 20))
                     .listRowSeparator(.hidden)
                     .accessibilityLabel(T("edit.photo.a11y"))
             }
             TextField(T("edit.name"), text: $item.name, axis: .vertical)
                 .font(.title3.weight(.semibold))
                 .accessibilityIdentifier("item.name")
-            PhotosPicker(item.photo == nil ? T("edit.photo.add") : T("edit.photo.change"), selection: $photoPick, matching: .images)
+            // Ohne Bild steht der Knopf gleich hier, sonst weiter unten bei den übrigen Fotos.
+            if item.photo == nil { PhotosPicker(T("edit.photo.add"), selection: $photoPick, matching: .images) }
+        }
+    }
+
+    private var morePhotosSection: some View {
+        Section {
+            if item.photo != nil { PhotosPicker(T("edit.photo.change"), selection: $photoPick, matching: .images) }
             if !item.extraPhotos.isEmpty { extraPhotos }
             PhotosPicker(T("edit.photos.more"), selection: $morePicks, maxSelectionCount: 6, matching: .images)
+        }
+    }
+
+    // MARK: Platz in der Wohnung
+
+    /// Wo das Stück steht: sein Raum im Modell, die übrigen Sachen blass.
+    private var placeSection: some View {
+        Section {
+            if let room = item.room {
+                let pieces = RoomPiece.list(around: item, among: room.items, in: room.kind)
+                RoomFrame(pieces: pieces, metres: 6.4, focus: Set(pieces.filter { $0.belongs(to: item) }.map(\.id)))
+                    .listRowSeparator(.hidden)
+            }
+            Picker(T("edit.room"), selection: Binding(get: { item.room?.id }, set: { id in item.room = rooms.first { $0.id == id } })) {
+                ForEach(rooms) { Text($0.name).tag(Optional($0.id)) }
+            }
+            .accessibilityIdentifier("item.room")
         }
     }
 
@@ -251,9 +275,6 @@ struct ItemEditView: View {
             Picker(T("edit.condition"), selection: $item.condition) {
                 ForEach(ItemCondition.allCases) { Text($0.title).tag($0) }
             }
-            Picker(T("edit.room"), selection: Binding(get: { item.room?.id }, set: { id in item.room = rooms.first { $0.id == id } })) {
-                ForEach(rooms) { Text($0.name).tag(Optional($0.id)) }
-            }
             TextField(T("edit.note.placeholder"), text: $item.note, axis: .vertical).lineLimit(1...6)
         } header: {
             header(T("edit.details"))
@@ -322,10 +343,12 @@ struct ItemEditView: View {
 
     private func header(_ text: String) -> some View {
         Text(text).font(.subheadline.weight(.semibold)).foregroundStyle(Tone.ink).textCase(nil)
+            .listRowInsets(EdgeInsets(top: 4, leading: 20, bottom: 4, trailing: 20))
     }
 
     private func footer(_ text: String) -> some View {
         Text(text).font(.footnote).foregroundStyle(Tone.mute)
+            .listRowInsets(EdgeInsets(top: 6, leading: 20, bottom: 4, trailing: 20))
     }
 
     @ViewBuilder private func euroField(_ title: String, text: Binding<String>) -> some View {

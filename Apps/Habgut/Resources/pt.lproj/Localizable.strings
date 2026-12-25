@@ -393,7 +393,7 @@
 "sum.exact" = "%@, em novo";
 "item.unsure" = "incerto";
 "item.receipt" = "Recibo";
-"result.sub" = "Marque o que está certo. Sem marca não entra na lista.";
+"result.sub" = "Só o que marcar entra na lista.";
 "result.all" = "Tudo (%d)";
 "result.none" = "Nenhum";
 "result.unsure" = "%@, incerto";

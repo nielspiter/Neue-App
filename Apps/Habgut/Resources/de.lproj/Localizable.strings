@@ -63,7 +63,7 @@
 "q.rooms.title" = "Welche Räume hast du?";
 "q.rooms.sub" = "Daraus zeichnen wir deinen Grundriss. Du kannst ihn später ändern.";
 "q.finish" = "Grundriss zeichnen";
-"plan.title" = "Dein Zuhause, noch\U00A0leer";
+"plan.title" = "Dein Zuhause, noch leer";
 "plan.sub" = "Mit jedem Foto kommen die Möbel an ihren Platz.";
 "plan.free" = "5 Raumfotos sind gratis. Eintragen von Hand, Liste, Schadensakte und Sicherung kosten nie etwas.";
 "plan.start" = "Ersten Raum fotografieren";
@@ -105,7 +105,7 @@
 "result.none.body" = "Fotografiere einen Raum oder eine Sache, hell und ohne Personen.";
 "result.none.free" = "Dieses Foto zählt nicht mit.";
 "result.none.retake" = "Noch einmal fotografieren";
-"home.empty.title" = "Dein Zuhause, noch\U00A0leer";
+"home.empty.title" = "Dein Zuhause, noch leer";
 "home.empty.body" = "Fang mit dem Raum an, in dem du gerade bist.";
 "home.value" = "Deine Sachen kosten neu";
 "home.value.about" = "Deine Sachen kosten neu etwa";
@@ -393,7 +393,7 @@
 "sum.exact" = "%@, neu";
 "item.unsure" = "unsicher";
 "item.receipt" = "Beleg";
-"result.sub" = "Hake ab, was stimmt. Ohne Haken kommt es nicht in die Liste.";
+"result.sub" = "Nur Angehaktes kommt in die Liste.";
 "result.all" = "Alle %d";
 "result.none" = "Keine";
 "result.unsure" = "%@, unsicher";

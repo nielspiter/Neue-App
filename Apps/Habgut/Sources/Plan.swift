@@ -36,6 +36,9 @@ enum Projection {
     static let height: CGFloat = 0.669
     static let wallHeight: CGFloat = 2
     static let roomDepth: CGFloat = 3.4
+    /// Einzelner Raum mit Mauer (`RoomFrame`): etwas flacher, damit darunter Platz bleibt.
+    static let frameWall: CGFloat = 1.9
+    static let frameDepth: CGFloat = 3.15
 
     /// Höhe eines Raums im Bild, in Metern der Breite.
     static func pictureHeight(wall: CGFloat = wallHeight, depth: CGFloat = roomDepth) -> CGFloat {
@@ -236,6 +239,8 @@ struct RoomModel: View {
     var wallHeight = Projection.wallHeight
     /// Wie viele Stücke schon da sind (für das Hereinkommen nach dem Foto); nil = alle.
     var arrived: Set<String>?
+    /// Nur diese Stücke stehen kräftig da, alle anderen blass; nil = alle kräftig.
+    var focus: Set<String>?
 
     var body: some View {
         let floorLine = wallHeight * Projection.height * scale
@@ -249,8 +254,75 @@ struct RoomModel: View {
                 let isHere = arrived?.contains(placed.id) ?? true
                 PieceView(placed: placed, scale: scale, floorLine: floorLine)
                     .offset(y: isHere ? 0 : -16)
-                    .opacity(isHere ? 1 : 0)
+                    .opacity(isHere ? strength(placed) : 0)
             }
+        }
+        .accessibilityHidden(true)
+    }
+
+    private func strength(_ placed: PlacedPiece) -> Double {
+        guard let focus else { return 1 }
+        return focus.contains(placed.id) ? 1 : 0.24
+    }
+}
+
+/// Plus in einem leeren Raum: hier fehlt noch ein Foto.
+struct PlusMark: View {
+    var body: some View {
+        Image(systemName: "plus")
+            .font(.system(size: 18, weight: .medium))
+            .foregroundStyle(Tone.line)
+            .frame(width: 42, height: 42)
+            .background(Tone.page, in: Circle())
+            .overlay(Circle().stroke(Tone.line, lineWidth: 1.6))
+    }
+}
+
+/// Ein einzelner Raum mit seiner Mauer, so breit wie die Seite: Raumseite, Gegenstand und leere Liste.
+struct RoomFrame: View {
+    let pieces: [RoomPiece]
+    /// Breite des Raums in Metern; mehr Meter = kleinere Möbel und ein flacheres Bild.
+    var metres: CGFloat = 5.2
+    var focus: Set<String>?
+    var isEmpty = false
+    /// Antippen: das getroffene Stück oder nil.
+    var onTap: ((RoomPiece?) -> Void)?
+
+    var body: some View {
+        if let onTap {
+            picture.overlay { tapArea(onTap) }
+        } else {
+            picture
+        }
+    }
+
+    private var placed: [PlacedPiece] { RoomPlacement.place(pieces, width: metres) }
+
+    private var picture: some View {
+        Color.clear
+            .aspectRatio(metres / Projection.pictureHeight(wall: Projection.frameWall, depth: Projection.frameDepth), contentMode: .fit)
+            .overlay {
+                GeometryReader { proxy in
+                    RoomModel(pieces: placed, scale: proxy.size.width / metres, isEmpty: isEmpty, wallHeight: Projection.frameWall, focus: focus)
+                }
+            }
+            .overlay { if isEmpty { PlusMark() } }
+            .clipped()
+            .padding(.top, PlanLayout.wall)
+            .padding(.horizontal, PlanLayout.wall)
+            // Der Rand ist die Mauer: oben und seitlich, vorn offen wie im Grundriss.
+            .background(Tone.line)
+            .accessibilityHidden(true)
+    }
+
+    private func tapArea(_ action: @escaping (RoomPiece?) -> Void) -> some View {
+        GeometryReader { proxy in
+            Color.clear.contentShape(Rectangle())
+                .onTapGesture { location in
+                    let scale = max((proxy.size.width - PlanLayout.wall * 2) / metres, 1)
+                    let point = CGPoint(x: (location.x - PlanLayout.wall) / scale, y: (location.y - PlanLayout.wall) / scale)
+                    action(RoomPlacement.piece(at: point, in: placed, wallHeight: Projection.frameWall)?.piece)
+                }
         }
         .accessibilityHidden(true)
     }
@@ -298,14 +370,7 @@ struct FloorPlanView: View {
         let scale = max(size.height / Projection.pictureHeight(), 1)
         return ZStack {
             RoomModel(pieces: RoomPlacement.place(room.pieces, width: size.width / scale), scale: scale, isEmpty: room.isEmpty)
-            if room.isEmpty, showsPlus {
-                Image(systemName: "plus")
-                    .font(.system(size: 18, weight: .medium))
-                    .foregroundStyle(Tone.line)
-                    .frame(width: 42, height: 42)
-                    .background(Tone.page, in: Circle())
-                    .overlay(Circle().stroke(Tone.line, lineWidth: 1.6))
-            }
+            if room.isEmpty, showsPlus { PlusMark() }
         }
     }
 

@@ -393,7 +393,7 @@
 "sum.exact" = "%@, new";
 "item.unsure" = "uncertain";
 "item.receipt" = "Receipt";
-"result.sub" = "Tick what’s right. Without a tick it won’t go on the list.";
+"result.sub" = "Only ticked items go on the list.";
 "result.all" = "All %d";
 "result.none" = "None";
 "result.unsure" = "%@, uncertain";

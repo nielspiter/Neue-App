@@ -235,10 +235,9 @@ struct ReportSheet: View {
                     Toggle(T("report.all"), isOn: $options.allPhotos)
                     Toggle(T("report.receipts"), isOn: $options.receipts)
                 }
-                .listRowBackground(Tone.page)
+                .formRow()
             }
-            .scrollContentBackground(.hidden)
-            .background(Tone.page.ignoresSafeArea())
+            .flushForm()
             .bottomAction {
                 Button(T("report.create")) {
                     onCreate(options)

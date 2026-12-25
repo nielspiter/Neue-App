@@ -237,6 +237,18 @@ struct RoomPiece: Identifiable, Equatable {
         }
         return out
     }
+
+    /// Die Stücke eines Raums mit einem bestimmten Eintrag, der immer dabei ist, auch im vollen Raum.
+    static func list(around item: Item, among items: [Item], in room: RoomKind) -> [RoomPiece] {
+        list(items, in: room, hit: [item.id]).map { piece in
+            var piece = piece
+            piece.isHit = false
+            return piece
+        }
+    }
+
+    /// Gehört das Stück zu diesem Eintrag?
+    func belongs(to item: Item) -> Bool { id.hasPrefix(item.id.uuidString) }
 }
 
 /// Ein Stück an seinem Platz. Alle Maße in Metern.
@@ -306,6 +318,16 @@ enum RoomPlacement {
         var standing = (backRow + frontRow).sorted { $0.depth < $1.depth }
         for piece in carried { put(piece, on: &standing) }
         return out + standing
+    }
+
+    /// Das vorderste Stück an einem Punkt des Bildes (in Metern der Breite, von links oben); Kleines trifft man auch knapp daneben.
+    static func piece(at point: CGPoint, in placed: [PlacedPiece], wallHeight: CGFloat) -> PlacedPiece? {
+        placed.last { piece in
+            let box = piece.piece.kind.body
+            let top = (wallHeight - piece.height) * Projection.height + piece.depth * Projection.depth + box.top * piece.scale
+            let area = CGRect(x: piece.left, y: top, width: box.width * piece.scale, height: box.height * piece.scale)
+            return area.insetBy(dx: min(0, (area.width - 0.6) / 2), dy: min(0, (area.height - 0.6) / 2)).contains(point)
+        }
     }
 
     private static func target(_ piece: RoomPiece, width: CGFloat) -> CGFloat {

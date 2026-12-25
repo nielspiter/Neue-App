@@ -393,7 +393,7 @@
 "sum.exact" = "%@, à neuf";
 "item.unsure" = "incertain";
 "item.receipt" = "Facture";
-"result.sub" = "Cochez ce qui est juste. Sans coche, rien n’entre dans la liste.";
+"result.sub" = "Seuls les objets cochés vont dans la liste.";
 "result.all" = "Tout (%d)";
 "result.none" = "Aucun";
 "result.unsure" = "%@, incertain";

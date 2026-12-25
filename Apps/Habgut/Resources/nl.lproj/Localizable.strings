@@ -393,7 +393,7 @@
 "sum.exact" = "%@, nieuw";
 "item.unsure" = "onzeker";
 "item.receipt" = "Bon";
-"result.sub" = "Vink aan wat klopt. Zonder vinkje komt het niet op de lijst.";
+"result.sub" = "Alleen wat je aanvinkt komt op de lijst.";
 "result.all" = "Alle %d";
 "result.none" = "Geen";
 "result.unsure" = "%@, onzeker";

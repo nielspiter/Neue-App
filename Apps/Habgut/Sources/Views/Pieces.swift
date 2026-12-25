@@ -41,6 +41,19 @@ struct ActivitySheet: UIViewControllerRepresentable {
 }
 
 extension View {
+    /// Formular bündig mit den übrigen Seiten: Text und Bilder beginnen am Seitenrand von 20, ohne Einzug der Gruppen.
+    func flushForm() -> some View {
+        contentMargins(.horizontal, 0, for: .scrollContent)
+            .scrollContentBackground(.hidden)
+            .background(Tone.page.ignoresSafeArea())
+    }
+
+    /// Zeile eines solchen Formulars.
+    func formRow() -> some View {
+        listRowBackground(Tone.page)
+            .listRowInsets(EdgeInsets(top: 8, leading: 20, bottom: 8, trailing: 20))
+    }
+
     /// PDF erst ansehen, dann teilen: zeigt, was der Versicherer bekommt.
     func pdfPreview(_ file: Binding<SharedFile?>) -> some View {
         sheet(item: file) { shared in
