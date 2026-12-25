@@ -188,12 +188,11 @@ struct Tunnel: View {
     }
 }
 
-/// Wiese im Querschnitt: Graslinie, Halme, darunter Erde, auf Wunsch mit Steinen. Der Himmel bleibt durchsichtig.
+/// Wiese im Querschnitt: Graslinie, Halme, darunter Erde. Der Himmel bleibt durchsichtig.
 struct Meadow: View {
     let hill: Hill
     /// Halme an diesen Stellen (0 bis 1).
     var tufts: [CGFloat] = [0.06, 0.12, 0.86, 0.93]
-    var stones = 0
     /// Erde unter der Linie, Himmel darüber (als feste Kante, unter der eine Seite durchrollt) oder nur das Gras.
     enum Fill { case earth, sky, none }
     var fill = Fill.earth
@@ -208,7 +207,6 @@ struct Meadow: View {
                 context.fill(hill.sky(in: size), with: .color(.burrowSky))
             case .earth:
                 context.fill(hill.ground(in: size), with: .color(.earth))
-                drawStones(context, size)
             case .none:
                 break
             }
@@ -233,19 +231,6 @@ struct Meadow: View {
             path.addQuadCurve(to: CGPoint(x: x + dx + 1.6, y: y + 2), control: CGPoint(x: x + dx + lean * 0.4 + 1.5, y: y - height * 0.4))
             path.closeSubpath()
             context.fill(path, with: .color(blade.isMultiple(of: 2) ? .grass : .grassDark))
-        }
-    }
-
-    private func drawStones(_ context: GraphicsContext, _ size: CGSize) {
-        guard stones > 0 else { return }
-        let top = max(hill.left, hill.right) + 14
-        guard size.height > top + 20 else { return }
-        var random = DrawingRandom(5)
-        for _ in 0..<stones {
-            let x = random.next() * size.width
-            let y = top + random.next() * (size.height - top - 10)
-            let a = 3 + random.next() * 6
-            context.fill(Path(ellipseIn: CGRect(x: x - a, y: y - a * 0.66, width: 2 * a, height: 1.32 * a)), with: .color(.stone))
         }
     }
 }

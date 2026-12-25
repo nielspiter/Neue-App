@@ -59,7 +59,8 @@ struct FindResultView: View {
         let big = typeSize.isAccessibilitySize
         return ScrollView {
             VStack(spacing: 0) {
-                stage(height: big ? 190 : 300)
+                // Große Schrift: niedrige Bühne, damit der Schutzsatz ohne Scrollen ganz zu lesen ist.
+                stage(height: big ? 140 : 300)
                 VStack(alignment: .leading, spacing: 16) {
                     title
                     if let note = analysis.safetyText { SafetyLine(level: analysis.effectiveSafety, text: note) }
@@ -143,8 +144,10 @@ struct FindResultView: View {
 
     /// Links schnuppert der Fuchs, rechts steht der Fund auf dem Gras.
     private func stage(height: CGFloat) -> some View {
-        let fox = height * 0.87
-        let find = height * 0.67
+        // Auf der niedrigen Bühne kleiner, damit er unter den Knöpfen am oberen Rand steht.
+        let fox = height * (typeSize.isAccessibilitySize ? 0.62 : 0.87)
+        // So breit, dass Fuchs und Fund zusammen auch auf ein schmales iPhone passen.
+        let find = fox * 0.6
         return HillStage(height: height, tufts: [0.05, 0.93]) {
             HStack(alignment: .bottom, spacing: -fox * 0.16) {
                 // Er staunt über den Fund; rät er nur, sieht man es ihm an.
@@ -423,6 +426,7 @@ struct SafetyLine: View {
             Image(systemName: level.symbol)
                 .font(.fox(.title3, .bold))
                 .foregroundStyle(Color.foxAccentText)
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .frame(minWidth: 28)
             Text(text)
                 .font(.fox(.headline, .heavy))

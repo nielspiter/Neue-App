@@ -135,7 +135,7 @@ struct BurrowScene: View {
 
     var body: some View {
         ZStack(alignment: .topLeading) {
-            Meadow(hill: hill, tufts: [0.036, 0.107, 0.234, 0.916, 0.967], stones: 12)
+            Meadow(hill: hill, tufts: [0.036, 0.107, 0.234, 0.916, 0.967])
             ChamberBackground(seed: 4)
                 .frame(width: width - 24, height: 192 * k)
                 .offset(x: 12, y: 208 * k)
