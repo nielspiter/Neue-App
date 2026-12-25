@@ -99,11 +99,11 @@ struct PlusScreen: View {
                 scrolling
             } else {
                 ViewThatFits(in: .vertical) {
+                    still(sun: 80)
+                    still(sun: 70)
                     still(sun: 60)
-                    still(sun: 52)
-                    still(sun: 46)
-                    still(sun: 40)
-                    still(sun: 34)
+                    still(sun: 50)
+                    still(sun: 42)
                     scrolling
                 }
             }
@@ -130,7 +130,7 @@ struct PlusScreen: View {
             picture(radius: sun)
             Spacer(minLength: 18)
             plans
-            buyButton.padding(.top, 14)
+            buyButton(showsPrice: false).padding(.top, 14)
             finePrint.padding(.top, 10)
         }
         .padding(.horizontal, Metrics.side)
@@ -142,9 +142,9 @@ struct PlusScreen: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 offerHead
-                picture(radius: 42).padding(.top, 24)
+                picture(radius: isBig ? 78 : 50).padding(.top, 24)
                 plans.padding(.top, 24)
-                InlineAction { buyButton.padding(.top, 16) }
+                InlineAction { buyButton(showsPrice: true).padding(.top, 16) }
                 finePrint.padding(.top, isBig ? 20 : 16)
             }
             .padding(.horizontal, Metrics.side)
@@ -152,33 +152,25 @@ struct PlusScreen: View {
         }
         .shotScroll()
         .scrollBounceBehavior(.basedOnSize)
-        .bottomAction { buyButton }
+        .bottomAction { buyButton(showsPrice: true) }
     }
 
     private var offerHead: some View {
         VStack(alignment: .leading, spacing: 6) {
-            PageTitle(T("plus.title"), size: 26)
-            Text(T("plus.free")).font(Typo.text(17)).foregroundStyle(Palette.muted)
-                .fixedSize(horizontal: false, vertical: true)
+            PageTitle(T("plus.title"), size: 28)
         }
-        .padding(.top, 4)
+        .padding(.top, 14)
     }
 
     // MARK: Teile
 
     private var topBar: some View {
         ZStack {
-            Text(T("paywall.headline")).font(Typo.scaled(15, weight: .regular, limit: 24)).foregroundStyle(Palette.muted)
+            Text(T("paywall.headline")).font(Typo.scaled(17, weight: .regular, limit: 24)).foregroundStyle(Palette.muted)
                 .lineLimit(1).minimumScaleFactor(0.7)
-                .padding(.horizontal, 48)
+                .padding(.horizontal, 52)
             HStack {
-                Button(action: onClose) {
-                    Image(systemName: "xmark").font(.system(size: 18, weight: .semibold)).foregroundStyle(Palette.ink)
-                        .frame(width: 44, height: 44, alignment: .leading)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(kern("common.close"))
+                RoundHeadButton(label: kern("common.close"), action: onClose)
                 Spacer()
             }
         }
@@ -189,28 +181,23 @@ struct PlusScreen: View {
     }
 
     /// Das eine Bild der Seite: ein Vergleich, wie ihn der Verlauf mit Plus aus den eigenen Einträgen rechnet und zeichnet.
-    /// Immer erfunden und direkt am Titel so benannt.
+    /// Immer erfunden und direkt darunter so benannt.
     private func picture(radius: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             if let item = PlusPreview.paywallExample() {
-                let title = Text(item.note.title).font(Typo.title(21)).foregroundStyle(Palette.ink)
-                let example = Text(T("preview.example")).font(Typo.text(13)).foregroundStyle(Palette.muted)
-                ViewThatFits(in: .horizontal) {
-                    HStack(alignment: .firstTextBaseline, spacing: 12) {
-                        title.fixedSize()
-                        Spacer(minLength: 0)
-                        example.fixedSize()
-                    }
-                    VStack(alignment: .leading, spacing: 2) {
-                        title
-                        example.fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-                CompareSuns(item: item, radius: radius).padding(.top, 14)
+                PaywallSuns(item: item, radius: radius)
+                Text(T("preview.example")).font(Typo.text(13)).foregroundStyle(Palette.muted)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, 6)
             }
-            Text(T("plus.includes")).font(Typo.text(17)).foregroundStyle(Palette.ink)
+            Text(T("plus.includes")).font(Typo.text(15)).foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 16)
+                .padding(.top, 18)
+            Text(T("plus.free")).font(Typo.text(15)).foregroundStyle(Palette.muted)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 2)
         }
     }
 
@@ -232,7 +219,7 @@ struct PlusScreen: View {
             }
             .padding(.top, 8)
         } else {
-            VStack(spacing: 10) {
+            VStack(spacing: 0) {
                 ForEach(offers) { offer in planRow(offer) }
             }
         }
@@ -251,8 +238,8 @@ struct PlusScreen: View {
     private func planRow(_ offer: PlusOffer) -> some View {
         let on = offer.id == selected?.id
         let circle = StateCircle(on: on, size: isBig ? 32 : 24, fill: Palette.pick, mark: Palette.onPick, ring: Palette.horizon, ringWidth: 1.7)
-        let title = Text(kern(offer.titleKey)).font(Typo.text(17, bold: true))
-        let price = Text(offer.price).font(Typo.text(17, bold: true))
+        let title = Text(kern(offer.titleKey)).font(Typo.text(17, bold: on))
+        let price = Text(offer.price).font(Typo.text(17, bold: on))
         return Button {
             Haptics.tick()
             selectedID = offer.id
@@ -290,13 +277,10 @@ struct PlusScreen: View {
             }
             .multilineTextAlignment(.leading)
             .foregroundStyle(Palette.ink)
-            .padding(.horizontal, 16)
             .padding(.vertical, 8)
-            .frame(maxWidth: .infinity, minHeight: 70, alignment: .leading)
-            .overlay {
-                RoundedRectangle(cornerRadius: 20, style: .continuous)
-                    .strokeBorder(on ? Palette.ink : Palette.line, lineWidth: on ? 2 : 1)
-            }
+            .frame(maxWidth: .infinity, minHeight: 62, alignment: .leading)
+            // Ruhige Zeilen mit Trennlinie; gewählt heißt Haken und fett.
+            .overlay(alignment: .top) { if offer.id != offers.first?.id { Hairline() } }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -310,22 +294,24 @@ struct PlusScreen: View {
         }
     }
 
-    private var buyButton: some View {
+    /// Steht die Preiszeile direkt darüber, genügt ein Satz; rollt die Seite, steht der Preis auch auf dem Knopf.
+    private func buyButton(showsPrice: Bool) -> some View {
         Button { Task { await buy() } } label: {
             if isBuying {
-                ProgressView().tint(Palette.onAccent)
+                ProgressView().tint(Palette.onPick)
             } else if let selected {
-                // Der Preis steht bei jeder Schriftgröße auf dem Knopf.
-                if selected.trialDays > 0 {
-                    TwoLineLabel(title: T("plus.cta.trial", selected.trialDays), detail: T("plus.cta.then", selected.price))
+                let isTrial = selected.trialDays > 0
+                let title = isTrial ? T("plus.cta.trial", selected.trialDays) : T("plus.cta.start")
+                if showsPrice {
+                    TwoLineLabel(title: title, detail: isTrial ? T("plus.cta.then", selected.price) : selected.price)
                 } else {
-                    TwoLineLabel(title: T("plus.cta.start"), detail: selected.price)
+                    Text(title)
                 }
             } else {
                 Text(T("plus.cta.start"))
             }
         }
-        .buttonStyle(MainButtonStyle(height: isBig ? 96 : 60))
+        .buttonStyle(MainButtonStyle(height: isBig ? 96 : 58))
         .disabled(selected == nil || isBuying)
     }
 
@@ -419,5 +405,44 @@ struct PlusScreen: View {
         case .unreachable: message = Message(title: kern("paywall.error.title"), text: T("profile.restore.unreachable"))
         case .notFound: message = Message(title: kern("paywall.restore.none.title"), text: kern("paywall.restore.none.message"))
         }
+    }
+}
+
+/// Der Vergleich der Bezahlseite: zwei Sonnen auf einem Horizont von Rand zu Rand, das Wort steht darin, darunter, wofür sie stehen.
+struct PaywallSuns: View {
+    let item: SleepMath.NoteComparison
+    let radius: CGFloat
+
+    var body: some View {
+        let words = Feeling.contrast(item.withNote, item.withoutNote)
+        VStack(spacing: 10) {
+            HStack(alignment: .bottom, spacing: 0) {
+                sun(item.withNote, words.0)
+                sun(item.withoutNote, words.1)
+            }
+            .overlay(alignment: .bottom) { Rectangle().fill(Palette.skyline).frame(height: 2).padding(.horizontal, -Metrics.side) }
+            HStack(alignment: .top, spacing: 12) {
+                caption(T("plus.with"))
+                caption(T("plus.without"))
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("plus.with") + ": " + words.0 + ". " + T("plus.without") + ": " + words.1)
+    }
+
+    private func sun(_ average: Double, _ word: String) -> some View {
+        let visible = SunShape.visible(average)
+        return SunDisc(visible: visible, radius: radius)
+            .overlay(alignment: .bottom) { SunWord(text: word, visible: visible, radius: radius, size: radius > 54 ? 30 : 22)
+                    .offset(y: visible > 0.995 ? -radius * 0.16 : 0) }
+            .frame(height: radius * 2 * CGFloat(visible), alignment: .bottom)
+            .frame(maxWidth: .infinity)
+    }
+
+    private func caption(_ text: String) -> some View {
+        Text(text).font(Typo.text(17)).foregroundStyle(Palette.ink)
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity)
     }
 }

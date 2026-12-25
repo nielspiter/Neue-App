@@ -141,8 +141,8 @@ struct SnoozeIntent: LiveActivityIntent {
 
     func perform() async throws -> some IntentResult {
         await AlarmEngine.shared.systemSnooze()
-        // Der Planung kurz Zeit geben, bevor iOS die App wieder schlafen legt.
-        try? await Task.sleep(nanoseconds: 1_500_000_000)
+        // Erst fertig, wenn der neue Ersatzwecker steht: Danach darf iOS die App wieder schlafen legen.
+        await AlarmEngine.shared.planningDone()
         return .result()
     }
 }

@@ -6,6 +6,10 @@ import PhotoCore
 /// „Ich“: oben der Schlafplan als Nachtlinie, dann das Protokoll als Ausschnitt, darunter Zeilen zu Unterseiten.
 /// Eigene Seite statt `CoreSettingsView`, weil dessen Datenschutz-Teil eine Foto- und KI-Übertragung beschreibt, die es hier nicht gibt.
 struct ProfileScreen: View {
+    /// Wecker von hier aus stellen (`NightHomeView`).
+    let onBegin: () -> Void
+    let onShow: () -> Void
+
     @Environment(CoreServices.self) private var core
     @Environment(\.modelContext) private var context
     @Environment(\.openURL) private var openURL
@@ -20,6 +24,7 @@ struct ProfileScreen: View {
     @AppStorage(AlarmSettings.reminderKey) private var reminderOn = false
     @AppStorage(AlarmSettings.reminderHourKey) private var reminderHour = 23
     @AppStorage(AlarmSettings.reminderMinuteKey) private var reminderMinute = 0
+    @AppStorage(AlarmSettings.autoDarkKey) private var autoDark = true
     @AppStorage(AppSprache.key) private var language = ""
     @State private var path: [Page] = []
     @State private var showAlarm = false
@@ -59,7 +64,7 @@ struct ProfileScreen: View {
         .alert(restoreMessage ?? "", isPresented: Binding(get: { restoreMessage != nil }, set: { if !$0 { restoreMessage = nil } })) {
             Button(T("common.done")) { restoreMessage = nil }
         }
-        .sheet(isPresented: $showAlarm) { AlarmSettingsSheet() }
+        .fullScreenCover(isPresented: $showAlarm, onDismiss: onShow) { AlarmPage { _ in onBegin() } }
         .sheet(isPresented: $showFacts, onDismiss: refresh) { AlarmFactsSheet() }
         .onAppear {
             prepareFiles()
@@ -87,8 +92,11 @@ struct ProfileScreen: View {
                     link(.reminder) { ListRow(T("plan.short.reminder"), reminderText) }
                     link(.need) { ListRow(T("profile.need"), IntroView.needTitle(need)) }
                     Button { showFacts = true } label: { ListRow(T("facts.title"), safetyValue) }
+                    darkToggle
                 }
                 .padding(.top, 20)
+                // Neue Weckzeit oder neuer Schlafbedarf: Die Erinnerung passt nicht mehr dazu.
+                ReminderOffer().padding(.top, 12)
                 protocolRow.padding(.top, 8)
                 VStack(spacing: 0) {
                     link(.plus) { ListRow(T("paywall.headline"), core.purchases.hasAccess ? T("profile.plus.on") : nil, line: false) }
@@ -106,6 +114,23 @@ struct ProfileScreen: View {
         }
         .shotScroll()
         .nachtBackground()
+    }
+
+    private var darkToggle: some View {
+        Toggle(isOn: $autoDark) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(T("profile.autodark")).font(Typo.text(17)).foregroundStyle(Palette.ink)
+                Text(T("profile.autodark.sub", SleepMath.clockLabel(minutesOfDay: EveningLook.from * 60),
+                       SleepMath.clockLabel(minutesOfDay: EveningLook.until * 60)))
+                    .font(Typo.text(14)).foregroundStyle(Palette.muted)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        .tint(Palette.toggle)
+        .toggleFlush()
+        .padding(.vertical, 8)
+        .frame(minHeight: 62)
+        .overlay(alignment: .top) { Hairline() }
     }
 
     private func link<Label: View>(_ page: Page, @ViewBuilder label: () -> Label) -> some View {
@@ -268,6 +293,7 @@ struct ProfileScreen: View {
         sound = AlarmSound.bells.rawValue
         need = 450
         reminderOn = false
+        autoDark = true
         DataEraser.eraseAll(in: context)
         protocolURL = nil
         tableURL = nil

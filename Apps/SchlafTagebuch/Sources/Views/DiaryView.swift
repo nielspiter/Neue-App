@@ -137,13 +137,14 @@ struct DiaryView: View {
     private func lineRow(_ night: Night, axis: ClosedRange<Double>) -> some View {
         let day = night.wakeTime ?? night.bedtime
         let span = BedSpan.nights([night.facts], short: true).first
-        return HStack(spacing: 14) {
+        return HStack(spacing: 10) {
             VStack(alignment: .leading, spacing: 0) {
-                Text(day.local(.dateTime.weekday(.abbreviated))).font(Typo.scaled(15, weight: .regular, limit: 20)).foregroundStyle(Palette.muted)
+                // „Fr/Sa“ wie im Verlauf: Abend und Morgen dieser Nacht. Die Zahl ist der Tag des Aufstehens.
+                Text(BedSpan.nightDays(night.facts)).font(Typo.scaled(14, weight: .regular, limit: 18)).foregroundStyle(Palette.muted)
                 Text(day.local(.dateTime.day(.defaultDigits))).font(Typo.scaled(24, weight: .regular, limit: 30)).monospacedDigit()
             }
             .lineLimit(1).minimumScaleFactor(0.6)
-            .frame(width: 34, alignment: .leading)
+            .frame(width: 48, alignment: .leading)
             VStack(alignment: .leading, spacing: 6) {
                 if let span {
                     NightLine(start: span.start, end: span.end, feeling: night.feeling, axis: axis, grows: night.id == fresh)
@@ -163,7 +164,7 @@ struct DiaryView: View {
         let day = night.wakeTime ?? night.bedtime
         return HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(day.local(.dateTime.weekday(.wide).day())).font(Typo.text(17, bold: true)).foregroundStyle(Palette.ink)
+                Text(BedSpan.nightDays(night.facts) + ", " + day.local(.dateTime.day().month(.abbreviated))).font(Typo.text(17, bold: true)).foregroundStyle(Palette.ink)
                 Text(duration(night) + ", " + Feeling.title(night.feeling)).font(Typo.text(16)).foregroundStyle(Palette.ink)
                 Text(detail(night)).font(Typo.text(15)).foregroundStyle(Palette.muted)
             }

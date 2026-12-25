@@ -157,6 +157,13 @@ enum AlarmPlan {
         return time(on: tomorrow) ?? tomorrow
     }
 
+    /// Ende des Schlummerns: jetzt plus Schlummerzeit, aber nie vor der gestellten Weckzeit. Wer um 6:42 im leisen Vorlauf
+    /// tippt, wird also um 7:00 voll geweckt und nicht schon um 6:51.
+    static func snoozeEnd(now: Date, minutes: Int, alarm: Date?) -> Date {
+        let next = now.addingTimeInterval(Double(minutes) * 60)
+        return alarm.map { max(next, $0) } ?? next
+    }
+
     /// Anlauf nach dem Schlummern: höchstens zwei Minuten; ohne sanftes Fenster gar keiner, dann klingelt es genau zur neuen Zeit.
     static func snoozeWindow(minutes: Int, window: Int) -> Int { window > 0 ? min(2, max(0, minutes)) : 0 }
 
@@ -172,7 +179,7 @@ enum AlarmPlan {
         return max(0, min(window, left / 2))
     }
 
-    /// Anteil der Rampe, der schon erklungen ist (0…1).
+    /// Anteil des Anstiegs, der schon erklungen ist (0…1).
     static func progress(at now: Date, alarm: Date, windowMinutes: Int) -> Double {
         let start = windowStart(alarm: alarm, windowMinutes: windowMinutes)
         if now >= alarm { return 1 }
@@ -211,24 +218,14 @@ extension AlarmPlan {
     }
 }
 
-/// Rechnung der Weckrampe: 20 Striche zu je zwei Minuten vor der Weckzeit. Nur die Striche im sanften Fenster steigen an.
-enum RampScale {
-    static let bars = 20
-    static let minutesPerBar = AlarmSettings.maxWindow / bars
+/// Rechnung des sanften Anstiegs am Griff: gerade Minuten von 0 bis 40.
+enum WindowScale {
+    static let step = 2
 
-    static func activeBars(window: Int) -> Int { min(bars, max(0, Int((Double(window) / Double(minutesPerBar)).rounded()))) }
-
-    /// Höhe 0…1 des Strichs; 0 = noch still.
-    static func level(bar: Int, window: Int) -> Double {
-        let active = activeBars(window: window)
-        guard active > 0, bar >= bars - active, bar < bars else { return 0 }
-        return Double(bar - (bars - active) + 1) / Double(active)
-    }
-
-    /// Fenster (gerade Minuten, 0…40), wenn der linke Griff bei `share` (0 = ganz links, 1 = Weckzeit) steht.
+    /// Fenster, wenn der Griff bei `share` steht (0 = ganz links, 1 = Weckzeit).
     static func window(atShare share: Double) -> Int {
-        let bar = ((1 - min(1, max(0, share))) * Double(bars)).rounded()
-        return Int(bar) * minutesPerBar
+        let steps = Double(AlarmSettings.maxWindow / step)
+        return Int(((1 - min(1, max(0, share))) * steps).rounded()) * step
     }
 }
 

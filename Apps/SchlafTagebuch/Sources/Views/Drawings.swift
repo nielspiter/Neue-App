@@ -1,8 +1,8 @@
 import SwiftUI
 import PhotoCore
 
-// Hauptzeichen ist die Sonne: Morgens steigt sie mit dem Ton, danach zeigt sie das Gefühl, je voller, desto besser. Striche = nur
-// der Weckton: grauer Umriss = geplant, orange gefüllt = gestellt. Voller Punkt = ins Bett, auf allen Seiten.
+// Ein Zeichen in der ganzen App: eine Sonne auf einem Horizont. Abends sinkt sie beim Stellen, morgens steigt sie mit dem Ton, danach
+// zeigt ihre Höhe das Gefühl. Ringe = der Ton klingt. Voller Punkt = ins Bett.
 
 /// Sonne über dem Horizont: ein Kreis, unten waagrecht abgeschnitten. `visible` = sichtbarer Anteil der Höhe, 0…1.
 struct SunShape: Shape {
@@ -45,33 +45,149 @@ struct SunShape: Shape {
     }
 }
 
-/// Gefühl am Morgen als Sonne: je voller, desto besser. Ohne Angabe bleibt nur der Horizont.
+/// Die gezeichnete Sonne: `SunShape` mit senkrechtem Verlauf, der mit ihr sinkt und steigt. Ganz oben schwebt sie leicht über dem Horizont.
+struct SunDisc: View {
+    var visible: Double
+    let radius: CGFloat
+    /// `nil` = Sonnenfarbe; sonst eine ruhige Farbe (Beispiel, gesperrt).
+    var tint: Color?
+    var top: Color = Palette.sunTop
+
+    private var gradient: LinearGradient {
+        let hidden = CGFloat(1 - min(1, max(0, visible)))
+        return LinearGradient(stops: [.init(color: top, location: 0), .init(color: Palette.accent, location: 0.55),
+                                      .init(color: Palette.sunBottom, location: 1)],
+                              startPoint: UnitPoint(x: 0.5, y: hidden), endPoint: UnitPoint(x: 0.5, y: hidden + 1))
+    }
+
+    var body: some View {
+        Group {
+            if let tint { SunShape(visible: visible).fill(tint) } else { SunShape(visible: visible).fill(gradient) }
+        }
+        .frame(width: radius * 2, height: radius * 2)
+        .offset(y: visible > 0.995 ? -radius * 0.16 : 0)
+    }
+}
+
+/// Ein Wort mittig im sichtbaren Teil einer Sonne, so breit, wie sie dort ist.
+struct SunWord: View {
+    let text: String
+    let visible: Double
+    let radius: CGFloat
+    let size: CGFloat
+
+    static func width(visible: Double, radius: CGFloat) -> CGFloat {
+        let hidden = CGFloat(1 - min(1, max(0, visible)))
+        return 2 * radius * (1 - hidden * hidden).squareRoot() * 0.86
+    }
+
+    var body: some View {
+        Text(text).font(.system(size: size, weight: .semibold)).foregroundStyle(Palette.onAccent)
+            .lineLimit(1).minimumScaleFactor(0.4)
+            .frame(width: Self.width(visible: visible, radius: radius), height: 2 * radius * CGFloat(visible))
+    }
+}
+
+/// Ein Tonring um die Sonne; `lift` = Höhe ihrer Mitte über dem unteren Rand.
+struct ToneRing: Shape {
+    let radius: CGFloat
+    var lift: CGFloat
+
+    var animatableData: CGFloat {
+        get { lift }
+        set { lift = newValue }
+    }
+
+    func path(in rect: CGRect) -> Path {
+        let center = CGPoint(x: rect.midX, y: rect.maxY - lift)
+        return Path(ellipseIn: CGRect(x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2))
+    }
+}
+
+/// Das große Bild: Sonne, Tonringe und Schein auf einem Horizont von Rand zu Rand. Unten schließt die Fläche mit dem Horizont ab.
+struct SunScene: View {
+    /// Sichtbarer Anteil der Sonne, 0…1.
+    var visible: Double
+    let radius: CGFloat
+    /// Zahl der klingenden Ringe, 0…5.
+    var rings = 0
+    /// Schein hinter der Sonne, 0…1 (nur auf Schwarz).
+    var glow = 0.0
+    var top: Color = Palette.sunTop
+    var line: Color = Palette.skyline
+    var height: CGFloat
+
+    /// Abstand vom Sonnenrand und Dicke je Ring, bei Radius 84.
+    static let ringSteps: [(gap: CGFloat, width: CGFloat)] = [(22, 13), (48, 10), (71.5, 7), (91.5, 4.5), (107.5, 2.5)]
+
+    /// Klingende Ringe: je lauter, desto mehr, beim ersten leisen Ton schon einer.
+    static func rings(share: Double) -> Int { min(5, max(1, Int((5 * share).rounded(.up)))) }
+
+    /// Sichtbarer Anteil beim Klingeln; beim ersten leisen Ton schon ein schmaler Rand.
+    static func risen(share: Double) -> Double { min(1, max(0.12, share)) }
+
+    var body: some View {
+        let lift = 2 * radius * CGFloat(visible) - radius
+        let scale = min(1, radius / 74)
+        // Alles als Überlagerung: Die Fläche bleibt genau so groß wie gewünscht, auch wenn Sonne oder Schein größer sind.
+        Color.clear
+            .frame(maxWidth: .infinity)
+            .frame(height: height)
+            .overlay(alignment: .bottom) { if glow > 0 { shine } }
+            .overlay {
+                ForEach(0..<Self.ringSteps.count, id: \.self) { index in
+                    let step = Self.ringSteps[index]
+                    ToneRing(radius: radius + step.gap * scale, lift: lift)
+                        .stroke(Palette.accent, lineWidth: step.width * scale)
+                        .opacity(index < rings ? 1 : 0)
+                }
+            }
+            .overlay(alignment: .bottom) { SunDisc(visible: visible, radius: radius, top: top) }
+            .clipped()
+        .overlay(alignment: .bottom) { Rectangle().fill(line).frame(height: 2) }
+        .environment(\.layoutDirection, .leftToRight)
+        .accessibilityHidden(true)
+    }
+
+    private var shine: some View {
+        EllipticalGradient(stops: [.init(color: Palette.accent.opacity(glow), location: 0),
+                                   .init(color: Palette.accent.opacity(glow * 0.3), location: 0.45),
+                                   .init(color: Palette.accent.opacity(glow * 0.07), location: 0.75),
+                                   .init(color: Palette.accent.opacity(0), location: 1)],
+                           center: .center, startRadiusFraction: 0, endRadiusFraction: 0.5)
+            .frame(width: radius * 3.4, height: radius * 2.5)
+            .offset(y: radius * 1.35)
+    }
+}
+
+/// Gefühl am Morgen als Sonne: je höher, desto besser. Ohne Angabe bleibt nur der Horizont.
 struct SunMark: View {
     let feeling: Double
     var radius: CGFloat = 11
-    var color: Color = Palette.accent
+    /// `nil` = Sonnenfarbe.
+    var tint: Color?
     /// `nil` = der Horizont wird außerhalb gezeichnet.
     var horizon: Color? = Palette.horizon
     var width: CGFloat?
 
-    init(_ feeling: Int, radius: CGFloat = 11, color: Color = Palette.accent, horizon: Color? = Palette.horizon, width: CGFloat? = nil) {
-        self.init(average: Double(feeling), radius: radius, color: color, horizon: horizon, width: width)
+    init(_ feeling: Int, radius: CGFloat = 11, tint: Color? = nil, horizon: Color? = Palette.horizon, width: CGFloat? = nil) {
+        self.init(average: Double(feeling), radius: radius, tint: tint, horizon: horizon, width: width)
     }
 
-    init(average: Double, radius: CGFloat = 11, color: Color = Palette.accent, horizon: Color? = Palette.horizon, width: CGFloat? = nil) {
+    init(average: Double, radius: CGFloat = 11, tint: Color? = nil, horizon: Color? = Palette.horizon, width: CGFloat? = nil) {
         feeling = average
         self.radius = radius
-        self.color = color
+        self.tint = tint
         self.horizon = horizon
         self.width = width
     }
 
-    private var gap: CGFloat { max(1.5, radius * 0.12) }
+    /// Kleine Sonnen brauchen eine Lücke zum Horizont, große stehen auf ihm.
+    private var gap: CGFloat { radius >= 30 ? 0 : 1.5 }
 
     var body: some View {
         VStack(spacing: 0) {
-            SunShape(visible: SunShape.visible(feeling)).fill(color)
-                .frame(width: radius * 2, height: radius * 2)
+            SunDisc(visible: SunShape.visible(feeling), radius: radius, tint: tint)
                 .padding(.bottom, gap)
             if let horizon { Capsule().fill(horizon).frame(width: width ?? radius * 2.8, height: 1.5) }
         }
@@ -112,7 +228,8 @@ struct NightLine: View {
             let hours = axis.upperBound - axis.lowerBound
             let from = 5 + room * CGFloat((start - axis.lowerBound) / hours)
             let to = max(from + 4, 5 + room * CGFloat((end - axis.lowerBound) / hours))
-            let length = isDrawn ? to + radius + 5 - from : 1
+            // Die Linie endet mit der Nacht; die Sonne steht genau auf der Aufstehzeit.
+            let length = isDrawn ? to - from : 1
             let ink = isExample ? Palette.quiet : Palette.ink
             Capsule().fill(ink)
                 .frame(width: length, height: 2.5)
@@ -120,8 +237,7 @@ struct NightLine: View {
             Circle().fill(ink)
                 .frame(width: 9, height: 9)
                 .offset(x: from - 4.5, y: base - 4.5)
-            SunShape(visible: isDrawn ? SunShape.visible(Double(feeling)) : 0).fill(isExample ? Palette.quiet : Palette.accent)
-                .frame(width: radius * 2, height: radius * 2)
+            SunDisc(visible: isDrawn ? SunShape.visible(Double(feeling)) : 0, radius: radius, tint: isExample ? Palette.quiet : nil)
                 .offset(x: to - radius, y: base - 3 - radius * 2)
         }
         .frame(height: radius * 2 + 10)
@@ -134,184 +250,80 @@ struct NightLine: View {
     }
 }
 
-/// Nächte senkrecht nebeneinander: unten ins Bett, oben aufgestanden. Die Sonnen stehen in einer festen Reihe auf einem Horizont
-/// darüber, damit ihre Lage nichts mit der Uhrzeit zu tun hat. Drei Hilfslinien: 0, 6 und 8 Uhr.
-struct NightColumns: View {
-    let spans: [BedSpan]
-    /// Ältere Nächte nur als Umriss-Grau (Vorschau von Tintono Plus).
-    var paleBefore: Date?
-    /// Blasses Beispiel auf leeren Seiten.
-    var isExample = false
-
-    static let axisWidth: CGFloat = 54
-    private let plot: CGFloat = 212
-    /// Reihe der Sonnen samt Abstand zum Diagramm.
-    private let head: CGFloat = 50
-    private let sun: CGFloat = 16
-    private let minStep: CGFloat = 43
-
-    /// 22:10 bis 9:05, bei anderen Zeiten so weit wie nötig.
-    static func axis(_ spans: [BedSpan]) -> ClosedRange<Double> {
-        let low = min(4.17, (spans.map(\.start).min() ?? 4.17) - 0.2)
-        let high = max(15.08, (spans.map(\.end).max() ?? 15.08) + 0.1)
-        return low...high
-    }
-
-    var body: some View {
-        let axis = Self.axis(spans)
-        let content = HStack(spacing: 0) {
-            ForEach(spans) { span in column(span, axis: axis) }
-        }
-        ZStack(alignment: .topLeading) {
-            grid(axis)
-            Group {
-                if spans.count > 7 {
-                    ScrollView(.horizontal, showsIndicators: false) { content }
-                        .defaultScrollAnchor(.trailing)
-                } else {
-                    content.frame(maxWidth: .infinity)
-                }
-            }
-            .padding(.leading, Self.axisWidth)
-        }
-        .frame(height: head + plot + 34)
-        .environment(\.layoutDirection, .leftToRight)
-    }
-
-    private func y(_ hour: Double, _ axis: ClosedRange<Double>) -> CGFloat {
-        head + plot * CGFloat(1 - (hour - axis.lowerBound) / (axis.upperBound - axis.lowerBound))
-    }
-
-    private func grid(_ axis: ClosedRange<Double>) -> some View {
-        GeometryReader { proxy in
-            ForEach([6.0, 12.0, 14.0], id: \.self) { hour in
-                let level = y(hour, axis)
-                let isMidnight = hour == 6
-                let dash: [CGFloat] = isMidnight ? [0.5, 5] : []
-                Path { path in
-                    path.move(to: CGPoint(x: Self.axisWidth, y: level))
-                    path.addLine(to: CGPoint(x: proxy.size.width, y: level))
-                }
-                .stroke(isMidnight ? Palette.horizon : Palette.line,
-                        style: StrokeStyle(lineWidth: isMidnight ? 1.5 : 1, lineCap: .round, dash: dash))
-                Text(SleepMath.clockLabel(minutesOfDay: (Int(hour) + 18) * 60))
-                    .font(Typo.scaled(14, weight: .regular, limit: 16)).foregroundStyle(Palette.muted)
-                    .lineLimit(1).minimumScaleFactor(0.7)
-                    .frame(width: Self.axisWidth - 6, alignment: .leading)
-                    .position(x: (Self.axisWidth - 6) / 2, y: level)
-            }
-        }
-        .accessibilityHidden(true)
-    }
-
-    private func column(_ span: BedSpan, axis: ClosedRange<Double>) -> some View {
-        let pale = paleBefore.map { span.id < $0 } ?? false
-        let color = isExample ? Palette.quiet : (pale ? Palette.horizon : Palette.ink)
-        let top = y(span.end, axis)
-        let bottom = max(top + 8, y(span.start, axis))
-        return ZStack(alignment: .top) {
-            Color.clear
-            // Der Horizont läuft über alle Spalten durch, wie beim Morgen-Eintrag.
-            SunMark(average: span.feeling, radius: sun, color: isExample ? Palette.quiet : Palette.accent, horizon: nil, width: sun * 2)
-            Rectangle().fill(Palette.horizon).frame(height: 1.5).offset(y: sun * 2 + 2)
-            Rectangle().fill(color).frame(width: 2, height: bottom - top).offset(y: top)
-            Capsule().fill(color).frame(width: 14, height: 2).offset(y: top - 1)
-            Circle().fill(color).frame(width: 10, height: 10).offset(y: bottom - 5)
-            Text(span.label)
-                .font(Typo.scaled(14, weight: span.isLast ? .semibold : .regular, limit: 17))
-                .foregroundStyle(span.isLast ? Palette.ink : Palette.muted)
-                .lineLimit(1).minimumScaleFactor(0.6)
-                .offset(y: head + plot + 14)
-        }
-        .frame(minWidth: spans.count > 7 ? minStep : 0, maxWidth: spans.count > 7 ? minStep : .infinity)
-        .frame(height: head + plot + 34)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(span.label)
-        .accessibilityValue(span.spoken)
-    }
+/// Eine Sonne im Verlauf: eine Nacht oder der Schnitt eines Monats.
+struct SunItem: Identifiable, Equatable {
+    let id: Date
+    let feeling: Double
+    /// „Fr/Sa“ oder der Monat.
+    let label: String
+    /// „23:12“ oder leer.
+    let detail: String
+    let spoken: String
+    var isPale = false
 }
 
-/// 30 Tage als kleine Nachtlinien, die Sonnen in einer festen Reihe darüber. Die letzten sieben sind dunkel, weil sie gratis sind; mit Plus sind es alle.
-struct MonthOfNights: View {
-    let facts: [NightFacts]
-    var showsFree = true
-    var now: Date = .now
-    var height: CGFloat = 126
+/// Sonnen mehrerer Nächte auf Horizonten von Rand zu Rand. Wenige Nächte stehen groß mit Wort und Uhrzeit, ein ganzer Monat klein ohne.
+struct SunRows: View {
+    let items: [SunItem]
+    /// 30 Tage: kleine Sonnen, 15 in einer Reihe.
+    var isDense = false
+    var isExample = false
+    @Environment(\.dynamicTypeSize) private var typeSize
 
-    static let days = 30
-    /// Platz links für die Uhrzeiten.
-    private static let axisWidth: CGFloat = 44
-    /// Reihe der Sonnen samt Abstand zum Diagramm.
-    private static let head: CGFloat = 26
-
-    private struct Slot {
-        let feeling: Int
-        let start: Double
-        let end: Double
+    static func rows(_ items: [SunItem], columns: Int) -> [[SunItem]] {
+        stride(from: 0, to: items.count, by: max(1, columns)).map { Array(items[$0..<min($0 + max(1, columns), items.count)]) }
     }
 
-    /// Je Tag die Nacht, die an diesem Morgen endete (`nil` = kein Eintrag). Der letzte Platz ist heute.
-    private var slots: [Slot?] {
-        let calendar = Calendar.current
-        let today = calendar.startOfDay(for: now)
-        var result = [Slot?](repeating: nil, count: Self.days)
-        for night in facts.sorted(by: { $0.bedtime < $1.bedtime }) {
-            guard let wake = night.wakeTime else { continue }
-            let back = calendar.dateComponents([.day], from: calendar.startOfDay(for: wake), to: today).day ?? -1
-            guard (0..<Self.days).contains(back) else { continue }
-            let evening = BedSpan.evening(for: night.bedtime, calendar: calendar)
-            result[Self.days - 1 - back] = Slot(feeling: night.feeling, start: night.bedtime.timeIntervalSince(evening) / 3600,
-                                                end: wake.timeIntervalSince(evening) / 3600)
-        }
-        return result
-    }
+    private var columns: Int { isDense ? 15 : (typeSize.isAccessibilitySize ? 2 : 4) }
+    private var radius: CGFloat { isDense ? 9 : 36 }
 
     var body: some View {
-        let places: [Slot?] = slots
-        let low: Double = min(4.17, places.compactMap { $0?.start }.min() ?? 4.17)
-        let high: Double = max(14.83, places.compactMap { $0?.end }.max() ?? 14.83)
-        GeometryReader { proxy in
-            let lead = Self.axisWidth
-            let step = (proxy.size.width - lead) / CGFloat(Self.days)
-            let sun = min(10, step * 0.94)
-            let head = Self.head
-            Capsule().fill(Palette.horizon).frame(width: proxy.size.width - lead, height: 1)
-                .position(x: (lead + proxy.size.width) / 2, y: sun + 2)
-            // Mitternacht und 6 Uhr, beschriftet wie in der Wochenansicht.
-            ForEach([6.0, 12.0], id: \.self) { hour in
-                let level = head + height * CGFloat(1 - (hour - low) / (high - low))
-                Rectangle().fill(Palette.line).frame(width: proxy.size.width - lead, height: 1)
-                    .position(x: (lead + proxy.size.width) / 2, y: level)
-                Text(SleepMath.clockLabel(minutesOfDay: (Int(hour) + 18) * 60))
-                    .font(Typo.scaled(13, weight: .regular, limit: 15)).foregroundStyle(Palette.muted)
-                    .lineLimit(1).minimumScaleFactor(0.6)
-                    .frame(width: lead - 6, alignment: .leading)
-                    .position(x: (lead - 6) / 2, y: level)
+        let rows = Self.rows(items, columns: columns)
+        VStack(alignment: .leading, spacing: isDense ? 16 : 18) {
+            ForEach(rows.indices, id: \.self) { index in row(rows[index]) }
+        }
+        .environment(\.layoutDirection, .leftToRight)
+    }
+
+    private func row(_ items: [SunItem]) -> some View {
+        VStack(spacing: 8) {
+            HStack(alignment: .bottom, spacing: 0) {
+                ForEach(items) { item in
+                    SunMark(average: item.feeling, radius: radius, tint: isExample || item.isPale ? Palette.quiet : nil, horizon: nil, width: radius * 2)
+                        .accessibilityLabel(item.label + ", " + item.spoken)
+                        .frame(maxWidth: .infinity)
+                }
+                gaps(items.count)
             }
-            ForEach(0..<Self.days, id: \.self) { index in
-                if let slot = places[index] {
-                    let free = !showsFree || index >= Self.days - 7
-                    let color = free ? Palette.ink : Palette.horizon
-                    let top = head + height * CGFloat(1 - (slot.end - low) / (high - low))
-                    let bottom = head + height * CGFloat(1 - (slot.start - low) / (high - low))
-                    let x = lead + step * (CGFloat(index) + 0.5)
-                    Capsule().fill(color).frame(width: 2, height: max(4, bottom - top)).position(x: x, y: (top + bottom) / 2)
-                    Capsule().fill(color).frame(width: 6, height: 1.8).position(x: x, y: top)
-                    SunShape(visible: SunShape.visible(Double(slot.feeling))).fill(Palette.accent)
-                        .frame(width: sun, height: sun).position(x: x, y: sun / 2)
+            .overlay(alignment: .bottom) { Capsule().fill(Palette.skyline).frame(height: 2).offset(y: 1) }
+            .accessibilityHidden(!isDense)
+            if !isDense {
+                HStack(alignment: .top, spacing: 0) {
+                    ForEach(items) { item in words(item).frame(maxWidth: .infinity) }
+                    gaps(items.count)
                 }
             }
-            if showsFree {
-                let edge = lead + step * CGFloat(Self.days - 7)
-                Capsule().fill(Palette.horizon).frame(width: edge - 5 - lead, height: 1.5)
-                    .position(x: (lead + edge - 5) / 2, y: head + height + 14)
-                Capsule().fill(Palette.ink).frame(width: proxy.size.width - edge, height: 1.5)
-                    .position(x: (edge + proxy.size.width) / 2, y: head + height + 14)
-            }
         }
-        .frame(height: height + Self.head + (showsFree ? 16 : 2))
-        .environment(\.layoutDirection, .leftToRight)
-        .accessibilityHidden(true)
+    }
+
+    /// Leere Plätze, damit jede Reihe dieselben Spalten hat.
+    private func gaps(_ used: Int) -> some View {
+        ForEach(0..<max(0, columns - used), id: \.self) { _ in Color.clear.frame(maxWidth: .infinity).frame(height: 1) }
+    }
+
+    private func words(_ item: SunItem) -> some View {
+        VStack(spacing: 1) {
+            Text(Feeling.title(Int(item.feeling.rounded()))).font(Typo.scaled(16, weight: .semibold, limit: 26)).foregroundStyle(Palette.ink)
+                .padding(.bottom, 1)
+            Text(item.label)
+            if !item.detail.isEmpty { Text(item.detail).monospacedDigit() }
+        }
+        .font(Typo.scaled(13, weight: .regular, limit: 24)).foregroundStyle(Palette.muted)
+        .lineLimit(1).minimumScaleFactor(0.6)
+        .padding(.horizontal, 2)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(item.label)
+        .accessibilityValue(item.spoken)
     }
 }
 
@@ -353,25 +365,27 @@ struct ExampleNights: View {
     }
 }
 
-/// Der Schlafplan als Nachtlinie: Punkt = ins Bett, Linie = die Nacht, am Ende die geplante Weckrampe. Die Erinnerung steht nicht
-/// auf der Linie: 15 Minuten wären hier kaum einen Fingerbreit lang.
+/// Der Schlafplan als Nachtlinie: Punkt = ins Bett, Linie = die Nacht, am Ende geht die Sonne mit dem Ton auf. Die Erinnerung steht
+/// nicht auf der Linie: 15 Minuten wären hier kaum einen Fingerbreit lang.
 struct PlanLine: View {
-    private static let strokes = 5
-    private static let stroke: CGFloat = 4.5
-    private static let pitch: CGFloat = 8
+    private static let sun: CGFloat = 16
 
     var body: some View {
         GeometryReader { proxy in
             let width = proxy.size.width
             let base = proxy.size.height - 6
+            let x = width - Self.sun
+            ForEach(0..<2, id: \.self) { index in
+                let radius = Self.sun + CGFloat(8 + index * 9)
+                // Nach rechts ist die Seite zu Ende: nur der linke Bogen.
+                Path { path in
+                    path.addRelativeArc(center: CGPoint(x: x, y: base), radius: radius, startAngle: .degrees(180), delta: .degrees(74 - Double(index) * 16))
+                }
+                .stroke(Palette.accent, style: StrokeStyle(lineWidth: 5 - CGFloat(index) * 2, lineCap: .round))
+            }
+            SunDisc(visible: 0.5, radius: Self.sun).position(x: x, y: base - Self.sun)
             Capsule().fill(Palette.ink).frame(width: width, height: 2.5).position(x: width / 2, y: base)
             Circle().fill(Palette.ink).frame(width: 12, height: 12).position(x: 6, y: base)
-            ForEach(0..<Self.strokes, id: \.self) { index in
-                let tall = 8 + CGFloat(index) * 8
-                Capsule().strokeBorder(Palette.horizon, lineWidth: 1.4)
-                    .frame(width: Self.stroke, height: tall)
-                    .position(x: width - Self.stroke / 2 - CGFloat(Self.strokes - 1 - index) * Self.pitch, y: base - 5 - tall / 2)
-            }
         }
         .frame(height: 54)
         .environment(\.layoutDirection, .leftToRight)
@@ -457,7 +471,7 @@ struct SunPair: View {
 
     private func half(_ side: Side, _ word: String) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            SunMark(average: side.average, radius: radius, color: locked ? Palette.quiet : Palette.accent, width: radius * 3)
+            SunMark(average: side.average, radius: radius, tint: locked ? Palette.quiet : nil, width: radius * 3)
                 .padding(.bottom, 8)
             if !locked {
                 Text(word).font(Typo.text(radius > 30 ? 26 : 17, bold: true)).foregroundStyle(Palette.ink)

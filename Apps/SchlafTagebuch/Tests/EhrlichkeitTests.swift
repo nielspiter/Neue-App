@@ -34,8 +34,14 @@ final class EhrlichkeitTests: XCTestCase {
         for code in AppSprache.supported {
             let table = try texts(code)
             let button = try XCTUnwrap(table["sleep.button"])
-            for key in ["plan.promise", "facts.start.title", "diary.empty.body"] {
+            for key in ["plan.promise", "diary.empty.body"] {
                 XCTAssertTrue(table[key]?.contains(button) == true, "\(code): \(key)")
+            }
+            // „Der Wecker ist nicht gestellt“ nennt genau die Worte, an denen man ihn erkennt.
+            let set = try XCTUnwrap(table["night.set"])
+            XCTAssertTrue(table["facts.start.body"]?.contains(set) == true, code)
+            for key in ["alarm.set", "night.backup.system", "night.backup.notification", "night.snooze.backup"] {
+                XCTAssertTrue(table[key]?.contains("%@") == true, "\(code): \(key) nennt die Uhrzeit")
             }
             let awake = try XCTUnwrap(table["night.awake"])
             XCTAssertTrue(table["night.free.detail"]?.contains(awake) == true, code)
@@ -242,7 +248,7 @@ final class EhrlichkeitTests: XCTestCase {
         XCTAssertEqual(few.facts.count, DemoNights.month.compactMap { $0 }.count, "Tage ohne Eintrag bleiben leer")
         XCTAssertNotNil(few.comparison)
         // Beispielmonat: 30 Tage, und der Vergleich in der Vorschau zeigt wirklich einen Unterschied.
-        let example = PlusPreview.example(days: MonthOfNights.days, step: 1, now: now, calendar: calendar())
+        let example = PlusPreview.example(days: 30, step: 1, now: now, calendar: calendar())
         XCTAssertGreaterThanOrEqual(example.count, 28)
         let sport = SleepMath.compare(example, note: .sport)
         XCTAssertGreaterThan(sport?.withNote ?? 0, (sport?.withoutNote ?? 5) + TrendStatement.minimumDifference)
@@ -297,7 +303,7 @@ final class EhrlichkeitTests: XCTestCase {
         let few = [night(1, 23, 0, 5), night(2, 23, 30, 5), night(4, 0, 0, 1)]
         XCTAssertEqual(TrendStatement.make(few, calendar: calendar()), .typical(23 * 60 + 30))
         XCTAssertNil(TrendStatement.make(few, calendar: calendar()).compared)
-        XCTAssertNil(TrendStatement.halves(few, calendar: calendar()), "Ohne Vergleich auch keine zwei Sonnen")
+        XCTAssertNil(TrendStatement.halves(few, calendar: calendar()), "Ohne Vergleich auch keine zwei Gruppen")
         XCTAssertEqual(TrendStatement.halves(early + late, calendar: calendar())?.early, 4.5)
         XCTAssertEqual(TrendStatement.halves(early + late, calendar: calendar())?.late, 2.5)
         XCTAssertEqual(TrendStatement.make(early, calendar: calendar()), .tooFew)

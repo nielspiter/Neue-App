@@ -4,6 +4,12 @@ Auftrag: Leitbild-Verfahren (`docs/LEITBILD_VERFAHREN.md` auf `claude/project-th
 Rahmen: Schlaf-Tagebuch, sanfter Wecker, Verlauf; keine Meditations-Inhalte, keine Diagnose (kein Medizinprodukt),
 Daten bleiben auf dem Gerät. Zweig `claude/schlaf-leitbild` (vom Sammelzweig `claude/project-thread-hebc7k`), Commits nur `[skip ci]`.
 
+## Stand 25.12.2026: Meisterentwurf gebaut (gilt vor allem Älteren unten)
+- Sonne auf der Startseite stellt den Wecker (`NightStart`, `AlarmDraft`), Weckzeit-Seite `AlarmPage` mit Rad (`TimeWheel`) und Griff (`LouderEditor`),
+  „Ändern“ nach dem Stellen. Schlummern endet nie vor der Weckzeit (`AlarmPlan.snoozeEnd`), der Ersatzwecker zieht mit um (`AlarmBackup`).
+- Abends von selbst dunkel (`EveningLook`). Ein Zeichen: Sonne auf dem Horizont (`Drawings.swift`); Weckrampe aus Strichen und `RampViews.swift` sind weg.
+- Tests: `Tests/WeckerTests.swift`.
+
 ## Stand 22.12.2026: Umbau „Funktion und Aussehen“ (gilt vor allem Älteren unten)
 - Wecker: `AlarmEngine` (eine Instanz `shared`, stiller Ton hält wach, erholt sich nach Anruf/Siri/Kopfhörer-Wechsel, Fenster kürzt sich
   bei naher Weckzeit), `SystemAlarm.swift` (iOS 26: System-Wecker 1 Min nach der Weckzeit mit Aufstehen/Schlummern), sechs Mitteilungen.

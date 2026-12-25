@@ -37,6 +37,19 @@ struct BedSpan: Identifiable, Equatable {
         }
     }
 
+    /// „Fr/Sa“: der Abend und der Morgen einer Nacht. Wer nach Mitternacht ins Bett geht, meint trotzdem die Nacht von Freitag auf Samstag.
+    static func nightDays(_ night: NightFacts, calendar: Calendar = .current) -> String {
+        let wake = night.wakeTime ?? night.bedtime
+        let before = calendar.date(byAdding: .day, value: -1, to: calendar.startOfDay(for: wake)) ?? wake
+        // „Sa.“ und „sam.“ ohne Punkt, sonst stehen drei Zeichen zwischen zwei Buchstaben.
+        func short(_ date: Date) -> String {
+            var style = Date.FormatStyle.dateTime.weekday(.abbreviated)
+            style.timeZone = calendar.timeZone
+            return date.local(style).replacingOccurrences(of: ".", with: "")
+        }
+        return short(before) + "/" + short(wake)
+    }
+
     /// Je Monat die mittlere Zubettgeh- und Aufstehzeit.
     static func months(_ facts: [NightFacts], calendar: Calendar = .current) -> [BedSpan] {
         let groups = Dictionary(grouping: facts.filter { $0.wakeTime != nil }) { night in
@@ -53,6 +66,9 @@ struct BedSpan: Identifiable, Equatable {
                            feeling: SleepMath.averageFeeling(groups[key] ?? []) ?? 0)
         }
     }
+
+    /// Als Sonne im Verlauf (Monat).
+    var item: SunItem { SunItem(id: id, feeling: feeling, label: label, detail: "", spoken: spoken) }
 
     /// Für VoiceOver: Gefühl, Dauer, von und bis.
     var spoken: String {
@@ -74,14 +90,16 @@ enum TrendStatement: Equatable {
     /// Unterschied im Gefühl, ab dem der Vergleich etwas sagt.
     static let minimumDifference = 0.5
 
+    /// Vor Mitternacht ins Bett gegangen.
+    static func isEarly(_ night: NightFacts, calendar: Calendar = .current) -> Bool {
+        night.bedtime.timeIntervalSince(BedSpan.evening(for: night.bedtime, calendar: calendar)) < 6 * 3600
+    }
+
     /// Mittleres Gefühl nach Nächten vor und ab Mitternacht; `nil`, wenn der Unterschied nichts sagt.
     static func halves(_ nights: [NightFacts], calendar: Calendar = .current) -> (early: Double, late: Double)? {
-        func isEarly(_ night: NightFacts) -> Bool {
-            night.bedtime.timeIntervalSince(BedSpan.evening(for: night.bedtime, calendar: calendar)) < 6 * 3600
-        }
         let rated = nights.filter { Feeling.range.contains($0.feeling) }
-        let early = rated.filter(isEarly)
-        let late = rated.filter { !isEarly($0) }
+        let early = rated.filter { isEarly($0, calendar: calendar) }
+        let late = rated.filter { !isEarly($0, calendar: calendar) }
         guard early.count >= 2, late.count >= 2,
               let a = SleepMath.averageFeeling(early), let b = SleepMath.averageFeeling(late),
               abs(a - b) >= minimumDifference else { return nil }

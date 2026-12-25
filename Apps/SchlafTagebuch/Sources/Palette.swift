@@ -4,7 +4,7 @@ import PhotoCore
 
 /// Farben nach dem Projektstandard Design (koordination/DESIGN_STANDARD.md): ein Grund auf allen Seiten, auch auf denen des
 /// Kerns (Weiß, dunkel fast Schwarz), Flächen in kühlem Hellgrau ohne Rahmen und Schatten, eine Akzentfarbe: frisches Bernstein.
-/// Bernstein nur für den Hauptknopf, die Sonnen, die gestellte Weckrampe und den Strich im Menü, nie als Schrift.
+/// Bernstein nur für Sonne, Ringe und den Haken „gestellt“, nie als Schrift. Hauptknöpfe sind Tinte (nachts hell).
 enum Palette {
     static func dynamic(_ light: UInt32, _ dark: UInt32) -> Color {
         Color(uiColor: UIColor { traits in
@@ -15,16 +15,21 @@ enum Palette {
     }
 
     static let accent = dynamic(0xF59E1B, 0xF59E1B)
+    /// Verlauf der Sonne von oben nach unten.
+    static let sunTop = Color(hex: 0xFFB234)
+    static let sunBottom = Color(hex: 0xEC860C)
     static let onAccent = dynamic(0x191C23, 0x191C23)
     static let ground = dynamic(0xFFFFFF, 0x0B0B0F)
     /// Blätter, die über einer Seite liegen: im Dunkeln eine Stufe heller, damit ihre Kante zu sehen ist.
     static let sheet = dynamic(0xFFFFFF, 0x16171C)
-    static let card = dynamic(0xF5F6F8, 0x23242B)
+    static let card = dynamic(0xF3F5F8, 0x1D1E25)
     static let line = dynamic(0xE6E8EC, 0x303139)
     /// Nicht gewählte Sonnen.
     static let quiet = dynamic(0xC9D1DB, 0x4A4F59)
-    /// Horizont, Pfeile, geplante Rampe, ältere Nächte in der Vorschau.
-    static let horizon = dynamic(0x8C95A3, 0x7A818E)
+    /// Pfeile, leere Kreise, Uhrzeit, solange der Wecker nicht gestellt ist.
+    static let horizon = dynamic(0x6E7785, 0x7A818E)
+    /// Horizont unter den Sonnen; im Dunkeln gedämpft.
+    static let skyline = dynamic(0x191C23, 0x9A9CA3)
     static let ink = dynamic(0x191C23, 0xF3F4F6)
     static let muted = dynamic(0x5F6672, 0xA2A9B4)
     /// Auswahl: dunkel gefüllt, im Dunkelmodus hell.
@@ -39,21 +44,33 @@ enum Palette {
     static let nightInk = Color(hex: 0xF3F4F6)
     static let nightMuted = Color(hex: 0xA2A9B4)
     static let nightCard = Color(hex: 0x1A1B21)
-    static let nightDot = Color(hex: 0x7A818E)
+    /// Nach 20 Sekunden ohne Berührung: nur noch so hell wie nötig.
+    static let nightDim = Color(hex: 0x7A818E)
+    static let nightDimLine = Color(hex: 0x4A4F59)
+    static let nightDimAccent = Color(hex: 0xB87414)
     static let nightAccent = Color(hex: 0xF59E1B)
 
     /// Helle Startseite als feste Werte, nur für den Übergang in die Nacht.
     static let dayGround = Color(hex: 0xFFFFFF)
     static let dayInk = Color(hex: 0x191C23)
     static let dayMuted = Color(hex: 0x5F6672)
-    static let dayHorizon = Color(hex: 0x8C95A3)
-    static let dayCard = Color(hex: 0xF5F6F8)
+    static let dayHorizon = Color(hex: 0x6E7785)
+    static let dayCard = Color(hex: 0xF3F5F8)
 }
 
 /// Seitenrand aller Seiten.
 enum Metrics {
     static let side: CGFloat = 20
-    static let button: CGFloat = 56
+    static let button: CGFloat = 58
+    /// Platz unter dem Horizont auf dem Nachtbildschirm: so hoch wie Knöpfe und Menüleiste der Startseite. So bleibt der Horizont
+    /// beim Übergang stehen.
+    static let belowHorizon: CGFloat = 162
+    static let tabBar: CGFloat = 50
+
+    /// Radius der großen Sonne; `above` = Höhe von oben bis zum Horizont.
+    static func sunRadius(width: CGFloat, above: CGFloat) -> CGFloat {
+        min(138, width * 0.36, max(80, (above - 230) / 1.76))
+    }
 }
 
 /// Systemschrift SF Pro, überall dieselbe. Wächst mit der eingestellten Schriftgröße (gedeckelt, damit große Uhrzeiten und
@@ -68,23 +85,6 @@ enum Typo {
         let font = UIFont.systemFont(ofSize: size, weight: weight)
         let largest = limit ?? (size >= 28 ? max(36, size * 1.1) : (size >= 18 ? 34 : size * 2))
         return Font(UIFontMetrics(forTextStyle: .body).scaledFont(for: font, maximumPointSize: largest))
-    }
-
-    /// Größte Schrift bis `size`, bei der jedes Wort aller Texte in `width` passt. So bleibt eine Reihe gleich groß,
-    /// statt dass nur das längste Wort schrumpft.
-    static func uniformSize(_ texts: [String], width: CGFloat, size: CGFloat) -> CGFloat {
-        let font = UIFontMetrics(forTextStyle: .body).scaledFont(for: UIFont.systemFont(ofSize: size, weight: .semibold))
-        let words = texts.flatMap { $0.split(separator: " ").map { String($0) } }
-        let widest = words.map { ($0 as NSString).size(withAttributes: [.font: font]).width }.max() ?? 0
-        guard widest > width, width > 0 else { return size }
-        return max(9, size * width / widest)
-    }
-
-    /// Wie `uniformSize`, aber möglichst ohne Umbruch: Solange dafür mindestens `minimum` bleibt, passt jeder Text in eine Zeile.
-    /// Sonst darf er zwischen Wörtern umbrechen.
-    static func uniformLine(_ texts: [String], width: CGFloat, size: CGFloat, minimum: CGFloat) -> CGFloat {
-        let unbroken = uniformSize(texts.map { $0.replacingOccurrences(of: " ", with: "\u{00A0}") }, width: width, size: size)
-        return unbroken >= minimum ? unbroken : uniformSize(texts, width: width, size: size)
     }
 }
 
@@ -105,25 +105,27 @@ struct BigClock: View {
             .lineLimit(1)
             .minimumScaleFactor(0.4)
             .padding(.vertical, -size * 0.125)
-            .padding(.leading, -size * 0.055)
+            .padding(.leading, -size * (text.hasPrefix("7") ? 0.065 : 0.055))
     }
 }
 
-/// Der eine Hauptknopf der App: Pille, 56 Punkt, Bernstein.
+/// Der eine Hauptknopf der App: Pille, 58 Punkt, Tinte.
 struct MainButtonStyle: ButtonStyle {
     var height: CGFloat = Metrics.button
     var size: CGFloat = 17
+    var fill: Color = Palette.pick
+    var ink: Color = Palette.onPick
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(Typo.text(size, bold: true))
             .multilineTextAlignment(.center)
-            .foregroundStyle(isEnabled ? Palette.onAccent : Palette.muted)
+            .foregroundStyle(isEnabled ? ink : Palette.muted)
             .padding(.horizontal, 20)
             .padding(.vertical, 8)
             .frame(maxWidth: .infinity, minHeight: height)
-            .background(isEnabled ? Palette.accent : Palette.card, in: Capsule())
+            .background(isEnabled ? fill : Palette.card, in: Capsule())
             .opacity(configuration.isPressed ? 0.8 : 1)
     }
 }
@@ -140,9 +142,44 @@ struct QuietButtonStyle: ButtonStyle {
             .foregroundStyle(ink)
             .padding(.horizontal, 20)
             .padding(.vertical, 8)
-            .frame(maxWidth: .infinity, minHeight: Metrics.button)
+            .frame(maxWidth: .infinity, minHeight: 56)
             .background(fill, in: Capsule())
             .opacity(configuration.isPressed ? 0.7 : 1)
+    }
+}
+
+/// Runder Knopf im Kopf einer Seite (Schließen, Zurück): 44 Punkt.
+struct RoundHeadButton: View {
+    var symbol = "xmark"
+    let label: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: symbol).font(.system(size: 16, weight: .semibold)).foregroundStyle(Palette.ink)
+                .frame(width: 44, height: 44)
+                .background(Palette.card, in: Circle())
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
+    }
+}
+
+/// Kleine Pille für Nebenwege („Ändern“, „Abend notieren“).
+struct PillLabel: View {
+    let text: String
+    var wide = false
+    var fill: Color = Palette.card
+    var ink: Color = Palette.ink
+
+    var body: some View {
+        Text(text).font(Typo.scaled(16, weight: .semibold, limit: 24)).foregroundStyle(ink)
+            .lineLimit(1)
+            .padding(.horizontal, wide ? 12 : 18)
+            .frame(maxWidth: wide ? .infinity : nil, minHeight: wide ? 52 : 44)
+            .background(fill, in: Capsule())
+            .contentShape(Capsule())
     }
 }
 
@@ -274,55 +311,6 @@ struct FittedSheet<Content: View>: View {
         .nachtBackground()
         .presentationDetents([.height(max(180, height))])
         .nachtSheet()
-    }
-}
-
-/// Reihe von Pillen über die ganze Breite: Jede bekommt ihre natürliche Breite, der Rest wird gleich verteilt. Passen sie nicht
-/// nebeneinander, stehen sie in zwei Spalten. Keine Schrift wird kleiner als die der Nachbarn.
-struct EvenRow: Layout {
-    var spacing: CGFloat = 6
-
-    /// Breiten in einer Reihe; `nil` = passt nicht.
-    static func widths(_ natural: [CGFloat], total: CGFloat, spacing: CGFloat) -> [CGFloat]? {
-        guard !natural.isEmpty else { return [] }
-        let need = natural.reduce(0, +) + spacing * CGFloat(natural.count - 1)
-        guard need <= total else { return nil }
-        let extra = (total - need) / CGFloat(natural.count)
-        return natural.map { $0 + extra }
-    }
-
-    private func width(_ proposal: ProposedViewSize) -> CGFloat {
-        guard let width = proposal.width, width.isFinite else { return 353 }
-        return width
-    }
-
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let total = width(proposal)
-        let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
-        let line = sizes.map(\.height).max() ?? 0
-        if Self.widths(sizes.map(\.width), total: total, spacing: spacing) != nil { return CGSize(width: total, height: line) }
-        let rows = CGFloat((subviews.count + 1) / 2)
-        return CGSize(width: total, height: rows * line + max(0, rows - 1) * spacing)
-    }
-
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
-        let line = sizes.map(\.height).max() ?? 0
-        if let widths = Self.widths(sizes.map(\.width), total: bounds.width, spacing: spacing) {
-            var x = bounds.minX
-            for (index, view) in subviews.enumerated() {
-                view.place(at: CGPoint(x: x, y: bounds.minY), anchor: .topLeading,
-                           proposal: ProposedViewSize(width: widths[index], height: line))
-                x += widths[index] + spacing
-            }
-            return
-        }
-        let half = (bounds.width - spacing) / 2
-        for (index, view) in subviews.enumerated() {
-            let x = bounds.minX + CGFloat(index % 2) * (half + spacing)
-            let y = bounds.minY + CGFloat(index / 2) * (line + spacing)
-            view.place(at: CGPoint(x: x, y: y), anchor: .topLeading, proposal: ProposedViewSize(width: half, height: line))
-        }
     }
 }
 

@@ -15,20 +15,22 @@ Schlafprotokoll als PDF für den Arzttermin.
 | Gratis | Wecker, Tagebuch, Morgen-Eintrag, Verlauf der letzten 7 Tage, alle Nächte als Tabelle (CSV) |
 | Plus | Verlauf 30 Tage und alle Monate, Abend-Notizen im Vergleich, Schlafprotokoll als PDF |
 | Leitbild | Sleep Cycle (`LEITBILD.md`), Menü Nacht · Tagebuch · Verlauf · Ich |
-| Aussehen | Projektstandard: Weiß/Schwarz als einheitlicher Grund, Flächen `#F5F6F8`, ein Akzent: frisches Bernstein `#F59E1B`, nur als Fläche und Strich, nie als Schrift; Text neutral `#191C23`, überall SF Pro. Zwei Zeichen mit je einer Bedeutung: **Striche** = nur der Weckton (Umriss = geplant, gefüllt = gestellt), **Nachtlinie mit Sonne** = nur Nächte (Punkt = ins Bett, Sonne = Gefühl am Morgen, je höher, desto besser) |
+| Aussehen | Projektstandard: Weiß/Schwarz als einheitlicher Grund, Flächen `#F3F5F8`, ein Akzent: frisches Bernstein `#F59E1B`, nur für Sonne, Ringe und den Haken „gestellt“, nie als Schrift; Hauptknöpfe Tinte `#191C23`, überall SF Pro. Ein Zeichen: **die Sonne auf dem Horizont**. Abends ist sie der Knopf und sinkt beim Stellen, morgens steigt sie mit dem Ton (Ringe = es klingt), danach zeigt ihre Höhe das Gefühl. Von 20 bis 6 Uhr von selbst dunkel (Schalter unter „Ich“) |
 | Aufbau | Eigener Einstieg (Begrüßung → Weckzeit → Schlafbedarf → Plan → App), eigene Text-Menüleiste, eigene Bezahlseite (`PlusScreen`) mit echter Vorschau, Pillenknöpfe |
 
 ## Eigener Nutzen (Apple 4.3)
-- Sanfter Wecker ohne Messung: Ton beginnt im Fenster (0 bis 40 Min, am Griff der Weckrampe einstellbar) leise und wird bis zur Weckzeit voll laut; Schlummern;
-  Sicherung, falls die App beendet wurde: ab iOS 26 System-Wecker (AlarmKit, 1 Min nach der Weckzeit), dazu sechs Mitteilungen mit Ton.
+- Sanfter Wecker ohne Messung: Ton beginnt im Fenster (0 bis 40 Min, am Griff unter der Uhrzeit einstellbar) leise und wird bis zur Weckzeit voll laut; Schlummern endet nie vor der gestellten Weckzeit;
+  Sicherung, falls die App beendet wurde: ab iOS 26 ein Ersatzwecker des iPhones (AlarmKit, 1 Min nach der Weckzeit), dazu sechs Mitteilungen mit Ton.
+  Beide ziehen beim Schlummern und Ändern mit um und sind nach „Ton aus“ weg.
 - Abend-Notizen (Kaffee, Alkohol, Sport, Stress, spät gegessen, Bildschirm) und Morgen-Eintrag wie im Papier-Schlaftagebuch.
-- Vergleich „Nächte mit Kaffee: Gefühl 2,9 statt 3,8“ mit dem Satz „Zusammenhang, keine Ursache“.
+- Vergleich der Abende als zwei Sonnen („mit Sport: Gut, ohne: Okay“) mit dem Satz „Das kann auch Zufall sein“.
 - Schlafprotokoll der letzten 14 Nächte als PDF zum Teilen (Arzttermin).
 
 ## Besonderheiten und Restrisiko
-- Der Wecker wird jeden Abend mit „Gute Nacht“ gestellt; Startseite, Plan und Weckerblatt sagen das. Eine Auswahl von
+- Der Wecker wird jeden Abend gestellt: Sonne antippen oder „Wecker auf 7:00 stellen“ auf der Weckzeit-Seite. „Nur Zeit speichern“ sagt dazu, dass er
+  aus bleibt. Nach dem Stellen lässt sich die Zeit mit „Ändern“ ändern, die Nacht läuft weiter. Eine Auswahl von
   Wochentagen gibt es bewusst nicht, solange die App nicht verlässlich von selbst klingeln kann.
-- „Heute ohne Wecker“ gilt nur für die eine Nacht. Im Morgen-Eintrag ist nichts vorausgewählt.
+- „Ohne Wecker schlafen“ gilt nur für die eine Nacht. Im Morgen-Eintrag ist nichts vorausgewählt.
 - Kein Medizinprodukt: misst nichts, keine Schlafphasen, kein Wert, keine Diagnose. Hinweis „bei anhaltenden Schlafproblemen
   ärztlich abklären“ im Profil und im PDF. Restrisiko ohne Prüfung: gering; Aussagen über Gesundheit werden nicht gemacht.
 - Keine Meditation, keine Geräusche oder Geschichten (keine Inhalte).
@@ -36,7 +38,7 @@ Schlafprotokoll als PDF für den Arzttermin.
   damit der Wecker sanft starten kann; Apple prüft diesen Grund, er steht in `APPREVIEW.md`.
 
 ## Datenblatt
-Nichts verlässt das iPhone. Mitteilungen und System-Wecker werden nur lokal geplant. PDF und Tabelle verlassen das iPhone nur, wenn der Nutzer sie teilt.
+Nichts verlässt das iPhone. Mitteilungen und Ersatzwecker werden nur lokal geplant. PDF und Tabelle verlassen das iPhone nur, wenn der Nutzer sie teilt.
 
 ## Wünsche an den Kern
 - `CoreRoot`/Bezahlseite sind auf Foto-Analysen ausgelegt (`freeScans`); für Apps ohne Foto wäre ein Schalter „ohne Analyse“ sauberer.
@@ -47,4 +49,4 @@ Nichts verlässt das iPhone. Mitteilungen und System-Wecker werden nur lokal gep
 
 ## Offene Punkte
 - Name im App Store und Marke prüfen (Inhaber).
-- Wecker am echten iPhone prüfen: über Nacht gesperrt, beendet, stumm, Anruf in der Nacht, System-Wecker mit Schlummern.
+- Wecker am echten iPhone prüfen: über Nacht gesperrt, beendet, stumm, Anruf in der Nacht, Schlummern im leisen Vorlauf (6:42) und am Ersatzwecker, „Ändern“ nach dem Stellen.

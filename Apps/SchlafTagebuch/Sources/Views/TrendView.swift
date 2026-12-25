@@ -3,7 +3,7 @@ import SwiftData
 import Combine
 import PhotoCore
 
-/// Verlauf: ein Satz aus den eigenen Einträgen, darunter die Nächte als stehende Linien unter der Reihe der Morgensonnen, dann
+/// Verlauf: ein Satz aus den eigenen Einträgen, darunter als Beleg die Sonnen der Nächte, getrennt nach vor und nach Mitternacht, dann
 /// Mittelwerte und der Vergleich der Abende.
 struct TrendView: View {
     var onNight: () -> Void = {}
@@ -94,49 +94,80 @@ struct TrendView: View {
 
     private var rangeTabs: some View {
         // Sehr große Schrift: untereinander, damit kein Wort gequetscht wird.
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
+        let isBig = typeSize.isAccessibilitySize
+        let layout = isBig ? AnyLayout(VStackLayout(spacing: 0)) : AnyLayout(HStackLayout(spacing: 0))
         return layout {
             ForEach(Range.allCases) { item in
                 let on = range == item
                 let locked = item != .week && !hasAccess
-                Button { range = item } label: {
-                    ChipLabel(text: item.title, on: on, wide: true, locked: locked)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(locked ? item.title + ", " + T("paywall.headline") : item.title)
-                .accessibilityAddTraits(on ? [.isSelected, .isButton] : .isButton)
+                Button { range = item } label: { tabLabel(item.title, on: on, locked: locked) }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(locked ? item.title + ", " + T("paywall.headline") : item.title)
+                    .accessibilityAddTraits(on ? [.isSelected, .isButton] : .isButton)
             }
         }
+        .background(Palette.card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+    }
+
+    private func tabLabel(_ title: String, on: Bool, locked: Bool) -> some View {
+        HStack(spacing: 7) {
+            if locked { Image(systemName: "lock.fill").font(.system(size: 12)).foregroundStyle(on ? Palette.onPick : Palette.muted) }
+            Text(title).font(Typo.text(16, bold: on)).lineLimit(1).minimumScaleFactor(0.65)
+        }
+        .foregroundStyle(on ? Palette.onPick : Palette.ink)
+        .padding(.horizontal, 6)
+        .frame(maxWidth: .infinity, minHeight: 44)
+        .background(on ? Palette.pick : .clear, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .contentShape(Rectangle())
     }
 
     @ViewBuilder private var content: some View {
         let facts = self.facts
         let statement = TrendStatement.make(facts)
         VStack(alignment: .leading, spacing: 0) {
-            PageTitle(statement.text, size: 25)
-            if let count = statement.compared { footnote(T("trend.say.note", count)).padding(.top, 6) }
-            if let halves = TrendStatement.halves(facts) { proof(halves).padding(.top, 18) }
-            // Erklärt die Sonnen darüber und darunter.
-            footnote(T("diary.legend")).padding(.top, 18)
-            chart(facts).padding(.top, 10)
-            // Viel Luft: Auf dem ersten Bildschirm steht eine Aussage, die Werte beginnen erst darunter.
-            values(facts).padding(.top, 44)
+            PageTitle(statement.text, size: 28)
+            footnote(T("diary.legend")).padding(.top, 8)
+            suns(facts).padding(.top, 20)
+            if let count = statement.compared { footnote(T("trend.say.note", count)).padding(.top, 20) }
+            values(facts).padding(.top, 18)
             comparison.padding(.top, 34)
         }
     }
 
-    @ViewBuilder private func chart(_ facts: [NightFacts]) -> some View {
-        switch range {
-        case .week: NightColumns(spans: BedSpan.nights(facts, short: true))
-        case .month: MonthOfNights(facts: facts, showsFree: false, now: today, height: 190)
-        case .all: NightColumns(spans: BedSpan.months(facts))
+    /// Der Beleg zum Satz: Nächte vor und nach Mitternacht in eigenen Reihen, die bessere Gruppe oben. Ohne Unterschied eine Gruppe.
+    @ViewBuilder private func suns(_ facts: [NightFacts], paleBefore: Date? = nil) -> some View {
+        if range == .all {
+            SunRows(items: Self.monthItems(facts, paleBefore: paleBefore))
+        } else {
+            let isDense = range == .month
+            VStack(alignment: .leading, spacing: 32) {
+                ForEach(SunGroup.make(facts, paleBefore: paleBefore)) { group in
+                    VStack(alignment: .leading, spacing: isDense ? 14 : 10) {
+                        if let title = group.title { groupTitle(title, group: group, isDense: isDense) }
+                        SunRows(items: group.items, isDense: isDense)
+                    }
+                }
+            }
         }
     }
 
-    /// Der Satz darüber als Bild: die mittlere Sonne beider Gruppen. Welche Nacht wohin gehört, zeigt die Linie bei 0 Uhr.
-    private func proof(_ halves: (early: Double, late: Double)) -> some View {
-        SunPair(left: .init(title: T("trend.average", T("trend.legend.early")), average: halves.early),
-                right: .init(title: T("trend.average", T("trend.legend.late")), average: halves.late))
+    /// Bei 30 Tagen steht unter den kleinen Sonnen kein Wort; dafür nennt die Überschrift den Schnitt.
+    private func groupTitle(_ title: String, group: SunGroup, isDense: Bool) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Text(title).font(Typo.text(17, bold: true)).foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            Spacer(minLength: 0)
+            if isDense, let word = group.average { Text(word).font(Typo.text(16)).foregroundStyle(Palette.muted).fixedSize() }
+        }
+    }
+
+    static func monthItems(_ facts: [NightFacts], paleBefore: Date?) -> [SunItem] {
+        BedSpan.months(facts).map { month in
+            var item = month.item
+            item.isPale = paleBefore != nil && !month.isLast
+            return item
+        }
     }
 
     private func values(_ facts: [NightFacts]) -> some View {
@@ -180,12 +211,12 @@ struct TrendView: View {
     private var empty: some View {
         let example = PlusPreview.example(days: 7, step: 1, now: today)
         return VStack(alignment: .leading, spacing: 0) {
-            PageTitle(T("trend.empty"), size: 25)
+            PageTitle(T("trend.empty"), size: 28)
             footnote(T("trend.empty.sub")).padding(.top, 6)
-            NightColumns(spans: BedSpan.nights(example, short: true), isExample: true)
+            SunRows(items: SunGroup.items(example), isExample: true)
                 .accessibilityHidden(true)
                 .padding(.top, 20)
-            footnote(T("preview.example")).padding(.top, 8)
+            footnote(T("preview.example")).padding(.top, 16)
             InlineAction { nightButton.padding(.top, 24) }
         }
     }
@@ -233,24 +264,48 @@ struct TrendView: View {
 
     // MARK: Gesperrter Zeitraum
 
-    /// Dieselbe Zeichnung wie später: freie Nächte dunkel, ältere hell. Eigene Nächte, sonst ein Beispiel.
+    /// Dieselbe Zeichnung wie später: freie Nächte in Sonnenfarbe, ältere grau. Eigene Nächte, sonst ein Beispiel.
     private var lockedPreview: some View {
         let preview = PlusPreview.make(nights.map(\.facts), days: range.days, now: today)
         let edge = preview.freeFrom.addingTimeInterval(-12 * 3600)
         let older = preview.facts.filter { $0.bedtime < edge }.count
         return VStack(alignment: .leading, spacing: 0) {
-            PageTitle(range == .month ? T("trend.locked.title") : T("trend.locked.title.all"), size: 25)
+            PageTitle(range == .month ? T("trend.locked.title") : T("trend.locked.title.all"), size: 28)
             footnote(preview.isExample ? T("preview.example") : T("trend.locked.yours", older)).padding(.top, 6)
-            Group {
-                if range == .month {
-                    MonthOfNights(facts: preview.facts, now: today, height: 190)
-                } else {
-                    let spans = BedSpan.months(preview.facts)
-                    NightColumns(spans: spans, paleBefore: spans.last?.id)
-                }
-            }
-            .padding(.top, 22)
+            suns(preview.facts, paleBefore: edge).padding(.top, 22)
             InlineAction { plusButton.padding(.top, 24) }
         }
+    }
+}
+
+/// Nächte im Verlauf, die zusammen stehen.
+struct SunGroup: Identifiable {
+    let id: Int
+    /// `nil` = keine Aufteilung.
+    let title: String?
+    let items: [SunItem]
+    /// Mittleres Gefühl als Wort (bei gleichen Wörtern als Zahl).
+    var average: String?
+
+    static func items(_ nights: [NightFacts], paleBefore: Date? = nil, calendar: Calendar = .current) -> [SunItem] {
+        nights.filter { $0.wakeTime != nil }.sorted { $0.bedtime < $1.bedtime }.map { night in
+            let bed = night.bedtime.local(date: .omitted, time: .shortened)
+            return SunItem(id: night.bedtime, feeling: Double(night.feeling), label: BedSpan.nightDays(night, calendar: calendar), detail: bed,
+                           spoken: Feeling.title(night.feeling) + ", " + bed, isPale: paleBefore.map { night.bedtime < $0 } ?? false)
+        }
+    }
+
+    /// Zwei Gruppen nur, wenn der Vergleich etwas sagt (`TrendStatement.halves`), die bessere zuerst.
+    static func make(_ nights: [NightFacts], paleBefore: Date? = nil, calendar: Calendar = .current) -> [SunGroup] {
+        guard let halves = TrendStatement.halves(nights, calendar: calendar) else {
+            return [SunGroup(id: 0, title: nil, items: items(nights, paleBefore: paleBefore, calendar: calendar))]
+        }
+        let words = Feeling.contrast(halves.early, halves.late)
+        func side(_ isEarly: Bool) -> SunGroup {
+            let own = nights.filter { TrendStatement.isEarly($0, calendar: calendar) == isEarly }
+            return SunGroup(id: isEarly ? 1 : 2, title: T(isEarly ? "trend.group.early" : "trend.group.late"),
+                            items: items(own, paleBefore: paleBefore, calendar: calendar), average: isEarly ? words.0 : words.1)
+        }
+        return halves.early > halves.late ? [side(true), side(false)] : [side(false), side(true)]
     }
 }

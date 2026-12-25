@@ -44,47 +44,6 @@ final class WakeTests: XCTestCase {
         XCTAssertEqual(AlarmPlan.silentAfter(alarm: alarm), date(14, 7, 30))
     }
 
-    func testRampHandlesSetWindowAndTime() {
-        XCTAssertEqual(RampScale.window(atShare: 0), 40)
-        XCTAssertEqual(RampScale.window(atShare: 0.5), 20)
-        XCTAssertEqual(RampScale.window(atShare: 1), 0)
-        XCTAssertEqual(RampScale.window(atShare: -3), 40)
-        XCTAssertEqual(RampScale.level(bar: 9, window: 20), 0)
-        XCTAssertEqual(RampScale.level(bar: 10, window: 20), 0.1, accuracy: 0.001)
-        XCTAssertEqual(RampScale.level(bar: 19, window: 20), 1)
-        XCTAssertEqual(RampScale.level(bar: 19, window: 0), 0)
-    }
-
-    func testRampDrawingMatchesTheSound() {
-        let none = StepRamp.levels(window: 0)
-        XCTAssertEqual(none.count, RampScale.bars)
-        XCTAssertEqual(none.last, 1, "Ohne Anlauf klingt nur der letzte Strich")
-        XCTAssertEqual(none.dropLast().max(), 0)
-        for window in stride(from: 0, through: AlarmSettings.maxWindow, by: 2) {
-            let covered = RampGeometry.covered(window: window, width: 353)
-            XCTAssertFalse(covered.contains(RampScale.bars - 1), "Der letzte Strich bleibt sichtbar: \(window)")
-            XCTAssertLessThanOrEqual(covered.count, 3)
-            XCTAssertGreaterThanOrEqual(RampGeometry.handleX(window: window, width: 353), 15)
-        }
-        // Die Sonne beim Klingeln steigt mit der Lautstärke und steht erst bei vollem Ton ganz oben.
-        XCTAssertEqual(ToneSun.visible(share: 0), 0.12, "Der erste leise Ton ist schon zu sehen")
-        XCTAssertEqual(ToneSun.visible(share: 0.75), 0.75)
-        XCTAssertEqual(ToneSun.visible(share: 1), 1)
-        XCTAssertLessThan(ToneSun.visible(share: 0.99), 1)
-    }
-
-    func testRowsKeepOneTextSize() {
-        XCTAssertEqual(EvenRow.widths([60, 40], total: 146, spacing: 6), [80, 60])
-        XCTAssertNil(EvenRow.widths([100, 100], total: 150, spacing: 6), "Passt nicht: zwei Spalten statt kleiner Schrift")
-        XCTAssertEqual(Typo.uniformSize(["Gut"], width: 300, size: 15), 15)
-        XCTAssertLessThan(Typo.uniformSize(["Gut", "Benissimobenissimo"], width: 60, size: 15), 15)
-        // Zwei kurze Wörter bleiben in einer Zeile, lange dürfen umbrechen statt winzig zu werden.
-        let line = Typo.uniformLine(["Bien", "Très bien"], width: 60, size: 15, minimum: 12)
-        XCTAssertGreaterThanOrEqual(line, 12)
-        XCTAssertLessThan(line, 15)
-        XCTAssertGreaterThan(Typo.uniformLine(["Mais ou menos"], width: 60, size: 15, minimum: 12), 12)
-    }
-
     func testDayStaysWithItsMonth() {
         XCTAssertEqual("2. Januar 2027".keepingDayAndMonth, "2.\u{00A0}Januar 2027")
         XCTAssertEqual("Saturday, December 26".keepingDayAndMonth, "Saturday, December\u{00A0}26")
@@ -103,8 +62,8 @@ final class WakeTests: XCTestCase {
         func clock(_ date: Date) -> String { date.local(date: .omitted, time: .shortened) }
         XCTAssertNil(NightScreen.backup(AlarmEngine.Safety()), "Vor der Antwort von iOS steht nichts da")
         XCTAssertNil(NightScreen.backup(AlarmEngine.Safety(checked: true)), "Nichts gestellt, nichts behauptet")
-        XCTAssertEqual(NightScreen.backup(AlarmEngine.Safety(checked: true, system: system)), T("safety.system", clock(system)))
-        XCTAssertEqual(NightScreen.backup(AlarmEngine.Safety(checked: true, notification: alarm)), T("night.safety.notification", clock(alarm)))
+        XCTAssertEqual(NightScreen.backup(AlarmEngine.Safety(checked: true, system: system)), T("night.backup.system", clock(system)))
+        XCTAssertEqual(NightScreen.backup(AlarmEngine.Safety(checked: true, notification: alarm)), T("night.backup.notification", clock(alarm)))
     }
 
     func testSunRisesWithTheFeeling() {
@@ -322,9 +281,6 @@ final class WakeTests: XCTestCase {
         XCTAssertEqual(spans.map(\.isEarly), [true, false])
         XCTAssertEqual(NightLine.axis(spans), 4...15)
         XCTAssertEqual(NightLine.axis([]), 4...15)
-        let axis = NightColumns.axis(spans)
-        XCTAssertLessThan(axis.lowerBound, 4)
-        XCTAssertGreaterThan(axis.upperBound, 13)
         XCTAssertEqual(BedSpan.months([late, early], calendar: calendar).first?.start, 5.25)
     }
 

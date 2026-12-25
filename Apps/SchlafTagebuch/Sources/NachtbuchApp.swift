@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import Combine
 import PhotoCore
 
 @main
@@ -26,6 +27,7 @@ struct NachtbuchApp: App {
             .environment(\.locale, AppSprache.locale)
             .tint(Palette.ink)
             .id(language)
+            .modifier(EveningDarkness())
             .task { await core.purchases.loadProducts() }
             .onChange(of: language) { _, code in
                 AppSprache.applyToSystem(code)
@@ -35,5 +37,20 @@ struct NachtbuchApp: App {
             }
         }
         .modelContainer(for: [Night.self])
+    }
+}
+
+/// Abends von selbst dunkel (`EveningLook`), sonst wie das iPhone. Prüft jede halbe Minute und beim Zurückkehren in die App.
+struct EveningDarkness: ViewModifier {
+    @AppStorage(AlarmSettings.autoDarkKey) private var isOn = true
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var now = Date.now
+    private let clock = Timer.publish(every: 30, on: .main, in: .common).autoconnect()
+
+    func body(content: Content) -> some View {
+        content
+            .preferredColorScheme(EveningLook.isDark(isOn: isOn, now: now) ? .dark : nil)
+            .onReceive(clock) { now = $0 }
+            .onChange(of: scenePhase) { _, phase in if phase == .active { now = .now } }
     }
 }

@@ -39,7 +39,7 @@ targets:
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UIBackgroundModes: [audio]
-        NSAlarmKitUsageDescription: Tintono stellt Ihren Wecker zusätzlich als System-Wecker, damit er auch klingelt, wenn die App geschlossen ist.
+        NSAlarmKitUsageDescription: Tintono stellt zusätzlich einen Ersatzwecker des iPhones, eine Minute nach Ihrer Weckzeit. Er klingelt auch, wenn die App geschlossen ist.
         ITSAppUsesNonExemptEncryption: false
         ProxyBaseURL: $(PROXY_BASE_URL)
         AppSharedSecret: $(APP_SHARED_SECRET)

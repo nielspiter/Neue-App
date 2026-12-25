@@ -9,6 +9,8 @@ struct RootView: View {
     @Environment(CoreServices.self) private var core
     @State private var tab = RootView.lastTab
     @State private var evening: NightEntry?
+    /// Begonnene Nacht: Der Wecker läuft schon, der Nachtbildschirm folgt, sobald die Weckzeit-Seite geschlossen ist.
+    @State private var started: Night?
     @State private var morning: MorningDraft?
     /// Gerade eingetragene Nacht: Ihre Linie wächst im Tagebuch einmal.
     @State private var fresh: UUID?
@@ -16,11 +18,12 @@ struct RootView: View {
     /// Ein Sprachwechsel zeichnet alles neu; man bleibt trotzdem auf seinem Reiter.
     @MainActor private static var lastTab = "night"
 
-    /// Einstieg in den Nachtablauf: neu oder eine Nacht, die nach einem Neustart weiterläuft.
+    /// Eine laufende Nacht auf dem Nachtbildschirm.
     struct NightEntry: Identifiable {
         let id = UUID()
-        var running: Night?
-        var withAlarm = true
+        let night: Night
+        /// Gerade begonnen; sonst läuft sie nach einem Neustart weiter.
+        var isNew = false
     }
 
     var body: some View {
@@ -31,12 +34,12 @@ struct RootView: View {
             switch id {
             case "diary": DiaryView(fresh: fresh, onEdit: { morning = $0 }, onNight: { tab = "night" })
             case "trend": TrendView(onNight: { tab = "night" })
-            case "me": ProfileScreen()
-            default: NightHomeView(onSleep: { startNight(withAlarm: $0) }, onOpenNight: { morning = MorningDraft(night: $0) })
+            case "me": ProfileScreen(onBegin: { begin(withAlarm: true) }, onShow: showNight)
+            default: NightHomeView(onBegin: { begin(withAlarm: $0) }, onShow: showNight, onOpenNight: { morning = MorningDraft(night: $0) })
             }
         }
         .fullScreenCover(item: $evening) { entry in
-            NightFlowView(running: entry.running, withAlarm: entry.withAlarm) { night in
+            NightFlowView(night: entry.night, isNew: entry.isNew) { night in
                 evening = nil
                 if let night { morning = MorningDraft(night: night, isFresh: true) }
             }
@@ -68,15 +71,27 @@ struct RootView: View {
         .task { await BedtimeReminder.refresh() }
     }
 
+    private func begin(withAlarm: Bool) {
+        guard let night = NightStart.begin(in: context, engine: .shared, withAlarm: withAlarm) else { return }
+        started = night
+    }
+
     /// Ohne Hereinfahren: Der Nachtbildschirm liegt auf der Startseite und wird dort dunkel.
-    private func startNight(withAlarm: Bool) {
+    private func showNight() {
+        guard evening == nil, let night = started else { return }
+        started = nil
         var still = Transaction()
         still.disablesAnimations = true
-        withTransaction(still) { evening = NightEntry(withAlarm: withAlarm) }
+        withTransaction(still) { evening = NightEntry(night: night, isNew: true) }
     }
 
     /// Wurde die App nachts beendet, ist noch eine Nacht ohne Aufstehzeit da: weitermachen oder abschließen, nie verlieren.
     private func continueOpenNight() {
+        // Gestellt, aber der Nachtbildschirm kam nicht mehr: iPhone gleich nach dem Tippen gesperrt.
+        if started != nil {
+            showNight()
+            return
+        }
         guard evening == nil, morning == nil, !AlarmEngine.shared.isRunning else { return }
         let open = FetchDescriptor<Night>(predicate: #Predicate { $0.wakeTime == nil }, sortBy: [SortDescriptor(\.bedtime, order: .reverse)])
         guard let nights = try? context.fetch(open), let latest = nights.first else {
@@ -87,7 +102,7 @@ struct RootView: View {
         for old in nights.dropFirst() { old.wakeTime = old.alarmTime ?? old.bedtime.addingTimeInterval(8 * 3600) }
         switch NightRecovery.decide(bedtime: latest.bedtime, storedAlarm: latest.alarmTime, state: NightState.load()) {
         case .resume:
-            evening = NightEntry(running: latest)
+            evening = NightEntry(night: latest)
         case let .finish(wake):
             latest.wakeTime = wake
             // Räumt auch übrig gebliebene Mitteilungen und den System-Wecker weg.
@@ -97,7 +112,7 @@ struct RootView: View {
         try? context.save()
     }
 
-    /// Nur für automatische Bildschirmfotos in der CI (`-seedDemo YES -startTab diary`, `-shotOpen morning|night|ringing`).
+    /// Nur für automatische Bildschirmfotos in der CI (`-seedDemo YES -startTab diary`, `-shotOpen morning|night|nightDim|ringing`).
     private func prepareForScreenshots() {
         let defaults = UserDefaults.standard
         guard !Self.didSeed else { return }
@@ -121,10 +136,16 @@ struct RootView: View {
         }
         let latest = try? context.fetch(FetchDescriptor<Night>(sortBy: [SortDescriptor(\.bedtime, order: .reverse)])).first
         switch shot {
-        case "night", "ringing":
-            evening = NightEntry()
-        case "nightFree":
-            evening = NightEntry(withAlarm: false)
+        case "night", "nightDim", "nightFree":
+            begin(withAlarm: shot != "nightFree")
+            showNight()
+        case "ringing":
+            begin(withAlarm: true)
+            // Fünf Minuten vor der Weckzeit, der Ton ist zu drei Vierteln laut.
+            let alarm = ShotClock.now().addingTimeInterval(300)
+            started?.alarmTime = alarm
+            AlarmEngine.shared.resume(NightState(startedAt: .now, alarm: alarm, window: 20))
+            showNight()
         case "morning", "morningOpen":
             guard let latest else { break }
             // Eintrag direkt nach dem Aufstehen: In der Nacht steht noch nichts, der Entwurf zeigt die Auswahl (oder nichts).
@@ -210,7 +231,7 @@ struct NachtShell<Content: View>: View {
                     .foregroundStyle(on ? Palette.ink : Palette.muted)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
-                Capsule().fill(on ? Palette.accent : .clear).frame(width: 24, height: 3)
+                Capsule().fill(on ? Palette.ink : .clear).frame(width: 24, height: 3)
             }
             .frame(maxWidth: .infinity, minHeight: 44)
             .contentShape(Rectangle())

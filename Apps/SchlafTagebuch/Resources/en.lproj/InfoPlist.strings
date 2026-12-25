@@ -1,3 +1,3 @@
 "CFBundleDisplayName" = "Tintono";
-"NSAlarmKitUsageDescription" = "Tintono sets your alarm as a system alarm so it rings even when the app is closed.";
+"NSAlarmKitUsageDescription" = "Tintono also sets a backup alarm on your iPhone, one minute after your wake-up time. It rings even when the app is closed.";
 "NSCameraUsageDescription" = "The camera is used only for photos taken in the app.";

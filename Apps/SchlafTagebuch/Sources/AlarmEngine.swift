@@ -22,12 +22,14 @@ enum AlarmSettings {
     static let reminderBasisKey = "nacht.reminder.basis"
     /// Abend-Notizen für die kommende Nacht (`EveningDraft`).
     static let eveningKey = "nacht.evening.draft"
+    /// Schalter „Abends dunkel“ (`EveningLook`); ohne Eintrag an.
+    static let autoDarkKey = "nacht.autoDark"
 
     /// Längstes sanftes Fenster in Minuten. 0 = ohne sanften Anlauf, klingelt genau zur Weckzeit.
     static let maxWindow = 40
 
     static let all = [hourKey, minuteKey, windowKey, legacyEnabledKey, snoozeKey, soundKey, vibrateKey,
-                      reminderKey, reminderHourKey, reminderMinuteKey, reminderBasisKey, eveningKey]
+                      reminderKey, reminderHourKey, reminderMinuteKey, reminderBasisKey, eveningKey, autoDarkKey]
 }
 
 /// Die Wecktöne, alle selbst erzeugt und unter 30 Sekunden (sonst spielt iOS bei Mitteilungen den Standardton).
@@ -72,6 +74,31 @@ struct NightState: Codable, Equatable {
     static func clear(_ defaults: UserDefaults = .standard) { defaults.removeObject(forKey: key) }
 }
 
+/// Sicherung, falls iOS die App beendet: stellen und abbestellen. Austauschbar, damit Tests sehen, was wirklich geplant wird.
+struct AlarmBackup {
+    /// Stellt die Sicherung zur Weckzeit und liefert, was iOS angenommen hat. `isCurrent` = `false`: Die Planung ist überholt.
+    var schedule: @MainActor (_ alarm: Date, _ isCurrent: @escaping @MainActor () -> Bool) async -> AlarmEngine.Safety
+    var cancel: @MainActor () -> Void
+
+    static let live = AlarmBackup(
+        schedule: { alarm, isCurrent in
+            // Erst fragen, dann planen: Ohne Erlaubnis verwirft iOS die Mitteilung.
+            var result = AlarmEngine.Safety()
+            result.system = await SystemWake.schedule(at: alarm)
+            if isCurrent(), await Reminders.requestPermission(), isCurrent() {
+                result.notification = await AlarmEngine.scheduleNotifications(at: alarm)
+            }
+            return result
+        },
+        cancel: {
+            let center = UNUserNotificationCenter.current()
+            center.removePendingNotificationRequests(withIdentifiers: AlarmEngine.backupIDs)
+            center.removeDeliveredNotifications(withIdentifiers: AlarmEngine.backupIDs)
+            SystemWake.cancel()
+        }
+    )
+}
+
 /// Der Wecker. Solange die Nacht läuft, bleibt die App mit einem stillen Ton wach (Hintergrund-Audio); im Fenster
 /// beginnt der Weckton leise und wird bis zur Weckzeit voll laut. Falls iOS die App beendet, sichern zwei Wege ab:
 /// ab iOS 26 der System-Wecker (SystemAlarm, eine Minute nach der Weckzeit), sonst Mitteilungen mit Ton.
@@ -80,10 +107,12 @@ struct NightState: Codable, Equatable {
 final class AlarmEngine {
     static let shared = AlarmEngine()
 
-    /// Nur Tests stellen auf `false`: dann ohne Systemabfragen und ohne echte Planung.
-    private let plansBackups: Bool
+    /// Nur in Tests `nil`: dann ohne Systemabfragen und ohne echte Planung.
+    private let backup: AlarmBackup?
 
-    init(plansBackups: Bool = true) { self.plansBackups = plansBackups }
+    init(plansBackups: Bool = true) { backup = plansBackups ? AlarmBackup.live : nil }
+
+    init(backup: AlarmBackup) { self.backup = backup }
 
     enum State: Equatable {
         case idle
@@ -113,6 +142,8 @@ final class AlarmEngine {
     private var observers: [NSObjectProtocol] = []
     /// Zählt bei jedem Stellen, Schlummern und Beenden hoch: Ein überholtes Planen räumt hinter sich auf.
     private var plan = 0
+    /// Planungen laufen nacheinander: Sonst könnte eine überholte nach der neuen fertig werden und einen falschen Wecker stehen lassen.
+    @ObservationIgnored private var arming: Task<Void, Never>?
 
     static let backupIDs = (0..<6).map { "nacht.alarm.backup.\($0)" }
     /// Minuten nach der Weckzeit, zu denen Mitteilungen mit Ton kommen.
@@ -163,12 +194,22 @@ final class AlarmEngine {
         arm(at: alarm)
     }
 
-    /// Schlummern: Ton aus, in `minutes` Minuten wieder (Anlauf siehe `AlarmPlan.snoozeWindow`).
+    /// Weckzeit der laufenden Nacht ändern. Der Beginn der Nacht bleibt; Ton und Sicherung werden neu gestellt.
+    func change(alarm: Date, windowMinutes: Int, now: Date = .now) {
+        guard isRunning, var night = NightState.load() else { return }
+        cancelBackups()
+        night.alarm = alarm
+        night.window = AlarmPlan.effectiveWindow(windowMinutes, alarm: alarm, now: now)
+        run(night)
+    }
+
+    /// Schlummern: Ton aus, in `minutes` Minuten wieder, aber nie vor der gestellten Weckzeit (`AlarmPlan.snoozeEnd`).
+    /// Der Ersatzwecker zieht mit um.
     func snooze(minutes: Int, now: Date = .now) {
         guard var night = NightState.load() else { return }
         chime?.stop()
         chime = nil
-        let next = now.addingTimeInterval(Double(minutes) * 60)
+        let next = AlarmPlan.snoozeEnd(now: now, minutes: minutes, alarm: night.alarm)
         night.alarm = next
         night.window = AlarmPlan.snoozeWindow(minutes: minutes, window: night.window)
         night.save()
@@ -344,29 +385,30 @@ final class AlarmEngine {
     // MARK: Sicherung, falls iOS die App beendet
 
     private func arm(at alarm: Date) {
-        guard plansBackups else { return }
+        guard let backup else { return }
         // Bei automatischen Bildschirmfotos keine Systemabfrage (bliebe auf allen Fotos stehen); gezeigt wird der Normalfall.
         if UserDefaults.standard.bool(forKey: "seedDemo") {
             safety = Safety(checked: true, system: SystemWake.time(for: alarm), notification: nil)
             return
         }
         let mine = plan
-        Task {
-            // Erst fragen, dann planen: Ohne Erlaubnis verwirft iOS die Mitteilung.
-            var result = Safety()
-            result.system = await SystemWake.schedule(at: alarm)
-            if mine == plan, await Reminders.requestPermission(), mine == plan {
-                result.notification = await Self.scheduleNotifications(at: alarm)
-            }
+        let previous = arming
+        arming = Task {
+            await previous?.value
+            guard mine == plan else { return }
+            var result = await backup.schedule(alarm, { [weak self] in self?.plan == mine })
             guard mine == plan else {
-                // Inzwischen aufgestanden: Diese Planung gehört niemandem mehr. Nach dem Schlummern räumt die neue selbst auf.
-                if !isRunning { cancelBackups() }
+                // Inzwischen aufgestanden, geschlummert oder geändert: alles weg. Die nächste Planung wartet auf diese und stellt neu.
+                cancelBackups()
                 return
             }
             result.checked = true
             safety = result
         }
     }
+
+    /// Wartet, bis die laufende Planung der Sicherung fertig ist.
+    func planningDone() async { await arming?.value }
 
     /// Plant die Mitteilungen und fragt nach, ob iOS sie angenommen hat.
     static func scheduleNotifications(at alarm: Date, now: Date = .now) async -> Date? {
@@ -391,12 +433,7 @@ final class AlarmEngine {
                                      trigger: UNCalendarNotificationTrigger(dateMatching: parts, repeats: false))
     }
 
-    private func cancelBackups() {
-        let center = UNUserNotificationCenter.current()
-        center.removePendingNotificationRequests(withIdentifiers: Self.backupIDs)
-        center.removeDeliveredNotifications(withIdentifiers: Self.backupIDs)
-        SystemWake.cancel()
-    }
+    private func cancelBackups() { backup?.cancel() }
 
     /// Probe der Sicherung: klingelt in zehn Sekunden, ohne dass die App offen sein muss.
     /// Liefert `false`, wenn weder System-Wecker noch Mitteilung erlaubt sind.

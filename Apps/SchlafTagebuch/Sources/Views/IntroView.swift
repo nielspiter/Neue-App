@@ -2,7 +2,7 @@ import SwiftUI
 import StoreKit
 import PhotoCore
 
-/// Einstieg in drei Seiten: Begrüßung mit der Weckrampe, Weckzeit, Schlafbedarf. Jede Antwort stellt etwas in der App ein.
+/// Einstieg in drei Seiten: Begrüßung mit Sonne und Tonringen, Weckzeit, Schlafbedarf. Jede Antwort stellt etwas in der App ein.
 struct IntroView: View {
     let onDone: () -> Void
 
@@ -66,12 +66,9 @@ struct IntroView: View {
 
     private var topBar: some View {
         HStack {
-            Button { withAnimation(.easeInOut(duration: 0.2)) { page -= 1 } } label: {
-                Image(systemName: "chevron.left").font(.body.weight(.semibold)).foregroundStyle(Palette.ink)
-                    .frame(width: 44, height: 44, alignment: .leading)
-                    .contentShape(Rectangle())
+            RoundHeadButton(symbol: "chevron.left", label: T("intro.back")) {
+                withAnimation(.easeInOut(duration: 0.2)) { page -= 1 }
             }
-            .accessibilityLabel(T("intro.back"))
             Spacer()
             Text("\(page) / \(Self.pages - 1)").font(Typo.text(15)).monospacedDigit().foregroundStyle(Palette.muted)
         }
@@ -79,33 +76,34 @@ struct IntroView: View {
         .background(Palette.ground)
     }
 
-    /// Ein Bild auf einer Linie: Der Ton wird lauter, dann steht die Sonne auf.
+    /// Das eine Bild der App: Die Sonne geht auf, dann klingt der Ton in Ringen.
     private var welcome: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text("Tintono").font(Typo.title(24)).foregroundStyle(Palette.ink)
                 .accessibilityAddTraits(.isHeader)
-                .padding(.top, 12)
-            RisingSun().padding(.top, 116)
+                .padding(.top, 8)
+            RisingSun()
+                .padding(.horizontal, -Metrics.side)
+                .padding(.top, UIScreen.main.bounds.height < 700 ? 24 : 130)
             Text(T("intro.welcome"))
-                .font(Typo.scaled(36, weight: .semibold, limit: 42)).foregroundStyle(Palette.ink)
+                .font(Typo.scaled(39, weight: .semibold, limit: 46)).foregroundStyle(Palette.ink)
+                .minimumScaleFactor(0.7)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 56)
-            Text(T("intro.welcome.sub")).font(Typo.text(17)).foregroundStyle(Palette.muted)
+                .padding(.top, 52)
+            Text(T("intro.welcome.sub")).font(Typo.text(18)).foregroundStyle(Palette.muted)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 12)
+                .padding(.top, 14)
         }
     }
 
     private var wakeTime: some View {
         VStack(alignment: .leading, spacing: 0) {
-            PageTitle(T("q.wake.title")).padding(.top, 8)
-            TimeWheel(hour: $hour, minute: $minute).padding(.top, 8)
-            PageTitle(T("q.window.title"), size: 21).padding(.top, 16)
+            PageTitle(T("q.wake.title"), size: 27).padding(.top, 10)
+            TimeWheel(hour: $hour, minute: $minute).padding(.top, 10)
+            LouderEditor(alarmMinutes: hour * 60 + minute, window: $window).padding(.top, 14)
             Text(T("intro.window.sub")).font(Typo.text(15)).foregroundStyle(Palette.muted)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 4)
-            RampEditor(alarmMinutes: hour * 60 + minute, window: $window)
-                .padding(.top, 20)
+                .padding(.top, 14)
         }
     }
 
@@ -148,47 +146,27 @@ struct IntroView: View {
     }
 }
 
-/// Begrüßungsbild: 13 Striche wachsen nacheinander, dann steigt die Sonne bis zur Höhe des letzten Strichs.
+/// Begrüßungsbild: Die Sonne steigt, dann erscheinen die Ringe von innen nach außen.
 struct RisingSun: View {
-    @State private var shown = 0
     @State private var sun = 0.0
-    private static let strokes = 13
+    @State private var rings = 0
+    /// Die Mitte der Sonne steht knapp über dem Horizont.
+    private static let risen = 0.61
 
     var body: some View {
-        GeometryReader { proxy in
-            let scale = min(1.2, proxy.size.width / 353)
-            ZStack(alignment: .bottomLeading) {
-                Color.clear
-                HStack(alignment: .bottom, spacing: 7.5 * scale) {
-                    ForEach(0..<Self.strokes, id: \.self) { index in
-                        let tall = 12 + 142 * pow(Double(index) / 12, 1.15)
-                        Capsule().fill(Palette.accent)
-                            .frame(width: 6 * scale, height: index < shown ? CGFloat(tall) * scale : 0)
-                    }
+        SunScene(visible: sun, radius: 74, rings: rings, height: 206)
+            .task {
+                guard !UIAccessibility.isReduceMotionEnabled else {
+                    sun = Self.risen
+                    rings = SunScene.ringSteps.count
+                    return
                 }
-                .padding(.bottom, 7.5)
-                HStack {
-                    Spacer(minLength: 0)
-                    SunShape(visible: sun).fill(Palette.accent).frame(width: 166 * scale, height: 166 * scale)
+                withAnimation(.easeOut(duration: 0.6)) { sun = Self.risen }
+                try? await Task.sleep(nanoseconds: 500_000_000)
+                while rings < SunScene.ringSteps.count, !Task.isCancelled {
+                    withAnimation(.easeOut(duration: 0.2)) { rings += 1 }
+                    try? await Task.sleep(nanoseconds: 120_000_000)
                 }
-                .padding(.bottom, 7.5)
-                Capsule().fill(Palette.ink).frame(height: 2.5)
             }
-        }
-        .frame(height: 176)
-        .environment(\.layoutDirection, .leftToRight)
-        .accessibilityHidden(true)
-        .task {
-            guard !UIAccessibility.isReduceMotionEnabled else {
-                shown = Self.strokes
-                sun = 0.86
-                return
-            }
-            while shown < Self.strokes, !Task.isCancelled {
-                withAnimation(.easeOut(duration: 0.15)) { shown += 1 }
-                try? await Task.sleep(nanoseconds: 55_000_000)
-            }
-            withAnimation(.easeOut(duration: 0.5)) { sun = 0.86 }
-        }
     }
 }
