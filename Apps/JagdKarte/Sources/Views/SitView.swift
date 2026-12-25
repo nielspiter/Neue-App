@@ -61,7 +61,7 @@ struct SitView: View {
                     footer
                 }
                 .padding(.horizontal, 20)
-                .padding(.bottom, FloatingBar.reserve)
+                .padding(.bottom, TabStrip.reserve)
             }
             .jkCoversStatusBar()
             .background(AppRecipe.page.ignoresSafeArea())

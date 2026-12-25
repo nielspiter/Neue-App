@@ -3,7 +3,7 @@ import SwiftData
 import PhotoCore
 
 /// Ein Sitz (oder eine andere Einrichtung) allein auf der Karte: Rose mit den guten Winden, seine Geruchsfahne und darunter das Blatt mit
-/// Zustand, nächster passender Stunde und den Knöpfen. Nachbarn bleiben ausgeblendet, damit nichts verwechselt wird.
+/// Urteil, Lichtende, Winddrehung und den Knöpfen. Nachbarn und Grenze bleiben ausgeblendet, damit nichts verwechselt wird.
 struct SeatScreen: View {
     let seat: Facility
     let timeline: WindTimeline
@@ -23,9 +23,9 @@ struct SeatScreen: View {
     @Query(sort: \Sighting.date, order: .reverse) private var sightings: [Sighting]
     @AppStorage("map.kind") private var kindRaw = MapKind.standard.rawValue
     @AppStorage("map.revier") private var revierRaw = ""
-    @AppStorage("map.rings") private var showRings = true
+    @AppStorage("map.rings") private var showRings = false
     /// Gemessene Höhe des Blatts: Die Rose steht mittig zwischen Kopf und Blatt.
-    @State private var sheetHeight: CGFloat = 308
+    @State private var sheetHeight: CGFloat = 326
 
     private var kind: MapKind { MapKind(rawValue: kindRaw) ?? .standard }
     private var lineColor: Color { kind == .standard ? AppRecipe.ink : .white }
@@ -35,6 +35,8 @@ struct SeatScreen: View {
     private var slot: WindSlot? { day.now }
     private var outlook: SeatOutlook { day.outlook(good: seat.goodWinds) }
     private var revier: Revier? { reviere.first { $0.id.uuidString == revierRaw } ?? reviere.first }
+    /// Erste Stunde mit einer anderen Windrichtung: der weiße Zeiger an der Rose.
+    private var turn: WindSlot? { isSeat ? day.turn : nil }
     /// Der Sitz, zu dem „Passenden Sitz zeigen“ springt.
     private var better: Facility? {
         guard isSeat, outlook.fit == .borderline || outlook.fit == .bad else { return nil }
@@ -52,21 +54,22 @@ struct SeatScreen: View {
                         VStack(spacing: 0) {
                             picture(SeatFrame(width: g.size.width, height: 540, mid: 374, ring: SeatFrame.maxRing), fade: top + 150)
                                 .overlay(alignment: .top) { head.padding(.top, top) }
-                            sheet.padding(.bottom, 40)
+                                .overlay(alignment: .bottom) { credits.padding(.horizontal, 20).padding(.bottom, SeatFrame.overlap + 10) }
+                            sheet.padding(.bottom, 40).jkSheet().padding(.top, -SeatFrame.overlap)
                         }
                     }
                     .background(AppRecipe.page)
                 } else {
-                    let frame = SeatFrame(width: g.size.width, screen: height, headBottom: top + 88, sheet: sheetHeight)
+                    let frame = SeatFrame(width: g.size.width, screen: height, headBottom: top + 88, sheet: sheetHeight, foot: 30)
                     ZStack(alignment: .bottom) {
                         VStack(spacing: 0) {
                             picture(frame, fade: top + 112)
                             Spacer(minLength: 0)
                         }
+                        credits.padding(.horizontal, 20).padding(.bottom, sheetHeight + 10)
                         sheet
                             .padding(.bottom, max(g.safeAreaInsets.bottom, 16))
-                            .frame(minHeight: 308, alignment: .top)
-                            .background(AppRecipe.page, in: UnevenRoundedRectangle(topLeadingRadius: 30, topTrailingRadius: 30, style: .continuous))
+                            .jkSheet()
                             .onGeometryChange(for: CGFloat.self) { $0.size.height.rounded() } action: { sheetHeight = $0 }
                     }
                     .background(AppRecipe.page)
@@ -83,20 +86,13 @@ struct SeatScreen: View {
 
     // MARK: Karte
 
-    /// Kartenbild, Grenze, Kreise, Fahne, Rose und Sitz rechnen alle mit derselben Abbildung (`SeatFrame.map`). Früher lag die Rose über einer
+    /// Kartenbild, Kreise, Fahne, Rose und Sitz rechnen alle mit derselben Abbildung (`SeatFrame.map`). Früher lag die Rose über einer
     /// laufenden Karte und fragte sie, wo der Sitz gerade steht; auf zwei Geräten stand er dadurch am falschen Ort.
     private func picture(_ frame: SeatFrame, fade: CGFloat) -> some View {
         let map = frame.map(around: seat.coord)
         return ZStack(alignment: .topLeading) {
             MapImage(fit: map, size: frame.size, kind: kind)
-            Canvas { ctx, size in
-                let grounds = reviere.map(\.boundary).filter { $0.count >= 3 }.map { map.path($0) }
-                if !grounds.isEmpty {
-                    var veil = Path(CGRect(origin: .zero, size: size))
-                    grounds.forEach { veil.addPath($0) }
-                    ctx.fill(veil, with: .color(kind == .standard ? AppRecipe.veil : .black.opacity(0.42)), style: FillStyle(eoFill: true))
-                }
-                for ground in grounds { ctx.stroke(ground, with: .color(lineColor), style: StrokeStyle(lineWidth: 2.5, lineJoin: .round)) }
+            Canvas { ctx, _ in
                 guard isSeat else { return }
                 if showRings {
                     for meters in SeatFrame.circles {
@@ -112,15 +108,6 @@ struct SeatScreen: View {
                     WindArt.plume(ctx, at: frame.mid, length: length, bearing: slot.direction.scentDegrees, color: color, lineWidth: 1.6)
                 }
             }
-            // Zum Blatt hin läuft die Karte aus, sonst steht dort ein loses Stück der Grenze.
-            VStack(spacing: 0) {
-                Spacer(minLength: 0)
-                LinearGradient(stops: [.init(color: AppRecipe.page.opacity(0), location: 0), .init(color: AppRecipe.page.opacity(0.88), location: 0.7),
-                                       .init(color: AppRecipe.page, location: 1)], startPoint: .top, endPoint: .bottom)
-                    .frame(height: 64)
-                AppRecipe.page.frame(height: SeatFrame.overlap)
-            }
-            .allowsHitTesting(false)
             marks(frame, map).position(frame.mid)
         }
         .frame(width: frame.size.width, height: frame.size.height)
@@ -134,13 +121,13 @@ struct SeatScreen: View {
         .accessibilityLabel(slot.map { WindText.spoken($0.direction, $0.strength) + ", " + outlook.fit.title } ?? seat.kind.title)
     }
 
-    /// Quellen von Wind und Karte in einer Zeile, in langen Sprachen untereinander. Sie stehen im Blatt: Auf der Karte lief die Grenze hindurch.
+    /// Quellen von Karte und Wind auf der Karte, knapp über dem Blatt; in langen Sprachen untereinander.
     private var credits: some View {
         ViewThatFits(in: .horizontal) {
             HStack(alignment: .firstTextBaseline, spacing: 12) {
-                weatherCredit
-                Spacer(minLength: 0)
                 MapCredit()
+                Spacer(minLength: 0)
+                weatherCredit
             }
             VStack(alignment: .leading, spacing: 4) {
                 weatherCredit
@@ -148,6 +135,7 @@ struct SeatScreen: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .modifier(Halo())
     }
 
     @ViewBuilder private var weatherCredit: some View {
@@ -167,7 +155,7 @@ struct SeatScreen: View {
                             .offset(x: p.x, y: p.y)
                     }
                 }
-                WindRing(good: seat.goodWinds, wind: slot?.direction, radius: frame.ring, labelSize: big ? 20 : 15)
+                WindRing(good: seat.goodWinds, wind: slot?.direction, radius: frame.ring, labelSize: big ? 20 : 15, later: turn?.direction, notes: notes)
                     .modifier(Halo())
                 SeatPin(fit: outlook.fit, radius: 19, markLeads: SeatPin.markLeads(slot?.direction))
             } else {
@@ -178,6 +166,12 @@ struct SeatScreen: View {
         .allowsHitTesting(false)
     }
 
+    /// „jetzt“ und „16 Uhr“ an den beiden Zeigern. Dreht der Wind nicht, gibt es nur einen und nichts zu erklären.
+    private var notes: [WindDir: String] {
+        guard let slot, let turn else { return [:] }
+        return [slot.direction: slot.isNow ? T("sit.now") : SeatText.hour(slot.date), turn.direction: SeatText.hour(turn.date)]
+    }
+
     private var head: some View {
         HStack(alignment: .top, spacing: 10) {
             VStack(alignment: .leading, spacing: 0) {
@@ -185,11 +179,12 @@ struct SeatScreen: View {
                     .lineLimit(big ? 2 : 1).minimumScaleFactor(0.7)
                     .frame(minHeight: 44)
                     .accessibilityAddTraits(.isHeader)
-                Text(isSeat ? windLine : seat.kind.title).jk(15).foregroundStyle(AppRecipe.muted)
+                Text(isSeat ? windLine : seat.kind.title).jk(17).foregroundStyle(AppRecipe.ink)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
-            Button(action: close) { RoundIcon(symbol: "xmark", floats: true) }
+            moreMenu
+            Button(action: close) { RoundIcon(symbol: "xmark") }
                 .buttonStyle(.plain)
                 .accessibilityLabel(T("common.close"))
         }
@@ -207,32 +202,45 @@ struct SeatScreen: View {
 
     private var sheet: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .center, spacing: 10) {
-                if isSeat {
-                    FitLabel(fit: outlook.fit, text: outlook.fit == .unknown ? seat.kind.title : SeatText.state(outlook), size: 24)
-                } else {
-                    Text(seat.kind.title).jk(24, .semibold).foregroundStyle(AppRecipe.ink)
-                }
-                Spacer(minLength: 0)
-                moreMenu
+            if isSeat {
+                FitLabel(fit: outlook.fit, text: outlook.fit == .unknown ? seat.kind.title : SeatText.headline(outlook), size: 24)
+                    .accessibilityAddTraits(.isHeader)
+            } else {
+                Text(seat.kind.title).jk(24, .semibold).foregroundStyle(AppRecipe.ink)
             }
-            .frame(minHeight: 44)
             Group {
-                if let line { Text(line).jk(16).foregroundStyle(AppRecipe.ink).padding(.top, 4) }
-                if let last { Text(last).jk(15).foregroundStyle(AppRecipe.muted).padding(.top, 3) }
+                if let lightLine { lightLine.jk(17).padding(.top, 5) }
+                if let line { Text(line).jk(17).foregroundStyle(AppRecipe.ink).padding(.top, 8) }
+                if isSeat, !seat.goodWinds.isEmpty { legend.padding(.top, 10) }
+                if let last { Text(last).jk(15).foregroundStyle(AppRecipe.muted).padding(.top, 8) }
             }
             .fixedSize(horizontal: false, vertical: true)
             buttons.padding(.top, 18)
-            credits.padding(.top, 14)
         }
         .padding(.horizontal, 20)
         .padding(.top, 20)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
+    /// „16:59, noch 2 Std. 53 Min.“, nur wenn der Sitz bis dahin passt.
+    private var lightLine: Text? {
+        guard isSeat, outlook.fitsToTheEnd, let end = outlook.goodUntil else { return nil }
+        let left = T("sit.remaining", end.timeIntervalSince(ScreenshotSupport.now).hoursMinutes)
+        return Text(end.clock).fontWeight(.semibold).foregroundStyle(AppRecipe.ink) + Text(", " + left).foregroundStyle(AppRecipe.muted)
+    }
+
+    /// Kleiner Kranz wie oben: Was dort grün ist, passt.
+    private var legend: some View {
+        HStack(alignment: .center, spacing: 12) {
+            WindRing(good: seat.goodWinds, wind: nil, radius: 10, width: 5, labels: .none)
+            Text(T("seat.legend", orList(seat.goodWinds.map(\.title)))).jk(15).foregroundStyle(AppRecipe.ink)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
     private var line: String? {
         guard isSeat else { return seat.lastCheck.map { T("seat.checkedOn", $0.shortDay) } }
-        return SeatText.advice(outlook, good: seat.goodWinds, wind: slot?.direction)
+        return SeatText.advice(outlook, good: seat.goodWinds, wind: slot?.direction, turn: turn)
     }
 
     /// Der jüngste Eintrag von hier.
@@ -248,20 +256,26 @@ struct SeatScreen: View {
         let pair = big ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
         if !isSeat {
             Button(T("seat.sighting")) { onEntry(.sighting, seat.coord, nil) }.buttonStyle(.jkPrimary)
-        } else if let better {
-            VStack(spacing: 10) {
-                betterRow(better)
+        } else {
+            VStack(alignment: .leading, spacing: 10) {
+                if let better { betterRow(better) }
+                Text(T("map.press.title")).jk(15).foregroundStyle(AppRecipe.muted).accessibilityAddTraits(.isHeader)
                 pair {
-                    Button(T("seat.harvest")) { onEntry(.harvest, seat.coord, seat.id) }.buttonStyle(.jkQuiet)
-                    Button(T("seat.sighting")) { onEntry(.sighting, seat.coord, seat.id) }.buttonStyle(.jkQuiet)
+                    entryButton(.harvest, "scope")
+                    entryButton(.sighting, "eye")
                 }
             }
-        } else {
-            pair {
-                Button(T("seat.harvest")) { onEntry(.harvest, seat.coord, seat.id) }.buttonStyle(.jkPrimary)
-                Button(T("seat.sighting")) { onEntry(.sighting, seat.coord, seat.id) }.buttonStyle(.jkQuiet)
+        }
+    }
+
+    private func entryButton(_ kind: EntryKind, _ symbol: String) -> some View {
+        Button { onEntry(kind, seat.coord, seat.id) } label: {
+            HStack(spacing: 9) {
+                Image(systemName: symbol).accessibilityHidden(true)
+                Text(kind.title)
             }
         }
+        .buttonStyle(.jkQuiet)
     }
 
     /// Der bessere Sitz mit Rose, Name und Urteil statt eines schwarzen Knopfs: Man sieht vor dem Tippen, wohin es geht.
@@ -310,7 +324,7 @@ struct SeatScreen: View {
 
 /// Maße der Sitzansicht: wo der Sitz im Bild steht und wie groß die Rose ist. Der Maßstab hängt nur daran, nie an einer laufenden Karte.
 struct SeatFrame: Equatable {
-    static let maxRing: CGFloat = 108
+    static let maxRing: CGFloat = 112
     /// So weit reicht das Bild unter die runden Ecken des Blatts.
     static let overlap: CGFloat = 30
     /// Entfernungskreise in Metern.
@@ -328,8 +342,9 @@ struct SeatFrame: Equatable {
     }
 
     /// Mittig zwischen Kopf und Blatt; auf kleinen iPhones schrumpft die Rose, statt unter das Blatt zu geraten.
-    init(width: CGFloat, screen: CGFloat, headBottom: CGFloat, sheet: CGFloat) {
-        let free = max(screen - sheet - headBottom, 0)
+    /// `foot`: Platz für die Quellenzeile knapp über dem Blatt.
+    init(width: CGFloat, screen: CGFloat, headBottom: CGFloat, sheet: CGFloat, foot: CGFloat = 0) {
+        let free = max(screen - sheet - headBottom - foot, 0)
         // 30 für die Buchstaben außen am Kranz.
         let ring = min(max(free / 2 - 30, 72), Self.maxRing)
         self.init(width: width, height: max(screen - sheet + Self.overlap, headBottom + 2 * ring), mid: headBottom + max(free / 2, ring + 30), ring: ring)

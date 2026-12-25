@@ -11,6 +11,8 @@ final class MapFocus {
     var center: Coord?
     /// Offenes Sitzblatt auf der Karte.
     var seatID: UUID?
+    /// Die Strecke zeigt Sichtungen statt Abschüsse.
+    var showsSightings = false
     /// Zeichnen oder Verschieben auf der Karte.
     var isEditingMap = false
     /// Öffnet die eigene Bezahlseite `PremiumView` (nicht die des Kerns). `-showPaywall YES` öffnet sie für Bildschirmfotos sofort.

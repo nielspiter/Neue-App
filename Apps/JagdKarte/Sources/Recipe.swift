@@ -6,8 +6,8 @@ import PhotoCore
 enum AppRecipe {
     static let appID = "jagdkarte"
 
-    /// Grundstil „Dein Geruch auf der Karte“ (Entwurf 25.12.2026): Weiß, fast schwarze Schrift, Gelb nur für Plus, Büchsenlicht, Premium-Marke und
-    /// Fuchs-Punkt. Farbe trägt sonst allein der Wind (passt, knapp, passt nicht). Kein Grün als Grund.
+    /// Grundstil „Dein Geruch auf der Karte“ (Meisterentwurf 25.12.2026): Weiß, fast schwarze Schrift, Gelb heißt Büchsenlicht und sonst nichts.
+    /// Farbe trägt sonst allein der Wind (passt, knapp, passt nicht), immer mit Zeichen oder Wort. Kein Grün als Grund.
     private static func tone(_ light: UInt32, _ dark: UInt32) -> Color {
         func color(_ hex: UInt32) -> UIColor {
             UIColor(red: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255, blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
@@ -20,6 +20,10 @@ enum AppRecipe {
     static let ink = tone(0x111214, 0xF2F4F5)
     /// Schrift auf `ink`-Flächen (Hauptknopf).
     static let onInk = tone(0xFFFFFF, 0x111214)
+    /// Fläche von Hauptknopf und Plus. Nachts etwas gedämpft, damit sie auf dem Ansitz nicht blendet.
+    static let action = tone(0x111214, 0xD2D6DB)
+    /// Schrift auf `action`.
+    static let onAction = tone(0xFFFFFF, 0x0B0B0F)
     /// Nebentext.
     static let muted = tone(0x5C6370, 0xA6ABB5)
     /// Feine Trennlinie.
@@ -32,25 +36,24 @@ enum AppRecipe {
     static let soft = tone(0xF3F5F7, 0x1B1D23)
     /// Kranz der Windrose, Rest des Lichtbands.
     static let ring = tone(0xDDE1E5, 0x33363E)
-    /// Ab der vierten Wildart im Bild der Strecke.
+    /// Blasser Umriss und nicht gewählter Kreis.
     static let other = tone(0x9AA1AD, 0x7C8390)
-    /// Gelb nur als Fläche, nie als Schrift.
-    static let yellow = tone(0xFFC700, 0xFFC700)
-    /// Schrift auf Gelb, hell und dunkel gleich.
+    /// Büchsenlicht. Gelb nur als Fläche, nie als Schrift; nachts gedämpft.
+    static let yellow = tone(0xFFC700, 0xD9A900)
+    /// Marken auf Gelb, hell und dunkel gleich.
     static let onYellow = tone(0x111214, 0x111214)
-    /// Schleier außerhalb des Reviers.
-    static let veil = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
-        ? UIColor(red: 0x0B / 255, green: 0x0B / 255, blue: 0x0F / 255, alpha: 0.60) : UIColor(white: 1, alpha: 0.56) })
+    /// Nach dem Büchsenlicht.
+    static let night = tone(0x3A3E49, 0x3A3E49)
     static let cardRadius: CGFloat = 24
 
-    /// Zustand als Schrift.
-    static let good = tone(0x0B7A50, 0x4FD69A)
-    static let borderline = tone(0xB34700, 0xFFAA55)
-    static let bad = tone(0xCB1F3B, 0xFF7083)
-    /// Zustand als Fläche und Fahne.
-    static let flagGood = tone(0x12935F, 0x3CCB8C)
-    static let flagBorderline = tone(0xEA7A0B, 0xFF9838)
-    static let flagBad = tone(0xD62843, 0xFF6176)
+    /// Zustand als Schrift und Zeichen, auch auf der Karte lesbar (mindestens 4,5:1).
+    static let good = tone(0x086A44, 0x4FD69A)
+    static let borderline = tone(0x8F3A00, 0xFFAA55)
+    static let bad = tone(0xA81330, 0xFF7083)
+    /// Zustand als Fläche und Fahne, mit weißem Zeichen darauf.
+    static let flagGood = tone(0x0F8655, 0x2FB579)
+    static let flagBorderline = tone(0xBE5800, 0xE88A2E)
+    static let flagBad = tone(0xCF2440, 0xF0586D)
 
     /// Gesperrter Knopf: graue Fläche, dunkle Schrift (Kontrast über 4,5:1, siehe Tests).
     static let disabledFill = tone(0xDDDFE3, 0x2C2D31)
@@ -74,7 +77,7 @@ enum AppRecipe {
         }
     }
 
-    /// Aufbau: eigene schwebende Leiste mit Plus (`FloatingBar`), eigene Begrüßung und eigene Bezahlseite. Der Kern zeichnet davon nichts mehr,
+    /// Aufbau: eigene feste Leiste mit Plus (`TabStrip`), eigene Begrüßung und eigene Bezahlseite. Der Kern zeichnet davon nichts mehr,
     /// liefert aber Kauf, Fragebogen-Stand und Texte. `system = .premium` wie alle neuen Apps (Handbuch Schritt 6).
     static let theme: Theme = {
         var theme = Theme(

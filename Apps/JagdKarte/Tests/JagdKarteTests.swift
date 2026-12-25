@@ -601,29 +601,28 @@ final class JagdKarteTests: XCTestCase {
         XCTAssertTrue(range.contains(date(1980, 1, 1)))
     }
 
-    /// Jede Wahl im Formular ist eindeutig beschriftet.
-    func testChoicesAreDistinct() {
+    /// Alter und Geschlecht werden getrennt gewählt. Jede Kombination eines Schalenwilds ist eindeutig beschriftet und nennt das Geschlecht,
+    /// auch bei Frischling, Überläufer und Kitz, deren Name es verschweigt.
+    func testEveryHoofedChoiceSaysItsSex() {
         for s in Species.allCases {
-            let choices = GameName.choices(for: s)
-            XCTAssertFalse(choices.isEmpty, s.rawValue)
-            XCTAssertEqual(Set(choices.map(\.title)).count, choices.count, s.rawValue)
-            XCTAssertEqual(Set(choices.map(\.id)).count, choices.count, s.rawValue)
-        }
-    }
-
-    /// Reihen im Formular: alle Wahlfelder, höchstens zwei nebeneinander, links männlich und rechts weiblich.
-    func testChoiceRows() {
-        for s in Species.allCases where s.isHoofed {
-            let rows = GameName.rows(for: s)
-            XCTAssertEqual(rows.flatMap { $0 }, GameName.choices(for: s), s.rawValue)
-            for row in rows {
-                XCTAssertLessThanOrEqual(row.count, 2)
-                if row.count == 2, row[0].sex != .unknown {
-                    XCTAssertEqual(row.map(\.sex), [.male, .female], s.rawValue)
-                    XCTAssertEqual(row[0].age, row[1].age, s.rawValue)
-                }
+            guard s.isHoofed else {
+                XCTAssertTrue(GameName.ages(for: s).isEmpty, s.rawValue)
+                continue
             }
+            let ages = GameName.ages(for: s)
+            XCTAssertEqual(ages, [.young, .yearling, .adult], s.rawValue)
+            XCTAssertEqual(Set(ages.map { GameName.ageTitle(s, $0) }).count, 3, s.rawValue)
+            let labels = ages.flatMap { a in [Sex.male, .female].map { GameName.label(s, $0, a) } }
+            XCTAssertEqual(Set(labels).count, 6, "\(s.rawValue): \(labels)")
         }
+        for (species, age) in [(Species.schwarzwild, AgeClass.young), (.schwarzwild, .yearling), (.reh, .young)] {
+            XCTAssertTrue(GameName.hidesSex(species, age))
+            for sex in [Sex.male, .female] { XCTAssertTrue(GameName.label(species, sex, age).hasSuffix(sex.title)) }
+            XCTAssertFalse(GameName.label(species, .unknown, age).contains(Sex.unknown.title), "ohne Angabe steht nur der Name")
+        }
+        XCTAssertFalse(GameName.hidesSex(.schwarzwild, .adult), "Keiler und Bache sagen es selbst")
+        XCTAssertFalse(GameName.label(.schwarzwild, .male, .adult).contains(Sex.male.title))
+        XCTAssertEqual(GameName.label(.fuchs, .female, .unknown), Sex.female.title)
     }
 
     func testLogFilter() {
@@ -778,21 +777,27 @@ final class JagdKarteTests: XCTestCase {
         XCTAssertFalse(WindText.from(.sw).contains("wind."))
         XCTAssertTrue(WindText.from(.w, language: "fr").hasPrefix("d’"))
         XCTAssertFalse(WindText.from(.sw, language: "fr").hasPrefix("d’"))
-        XCTAssertEqual(SeatText.wind(.sw, 3), WindText.from(.sw, 3) + "\u{00A0}Bft")
-        XCTAssertEqual(SeatText.wind(.sw, nil), WindText.from(.sw))
+        XCTAssertEqual(SeatText.wind(.sw, 3), WindText.short(.sw, 3) + "\u{00A0}Bft")
+        XCTAssertEqual(SeatText.wind(.sw, nil), WindDir.sw.title)
     }
 
-    /// Jede Wildart außer „Sonstige“ hat ein Zeichen, und alle Punkte liegen im Raster.
-    func testGameGlyphs() {
-        for s in Species.allCases { XCTAssertEqual(s.glyph == nil, s == .sonstige, s.rawValue) }
-        let grid = CGRect(origin: .zero, size: GameGlyph.grid)
-        for g in GameGlyph.allCases {
-            XCTAssertGreaterThanOrEqual(g.parts.count, 2, g.rawValue)
-            for part in g.parts {
-                XCTAssertGreaterThanOrEqual(part.points.count, part.line == nil ? 3 : 2, g.rawValue)
-                XCTAssertTrue(part.points.allSatisfy { grid.contains($0) }, g.rawValue)
-            }
+    /// Trittsiegel nur für Arten mit bestätigter Form, keines doppelt vergeben, alle im Raster und zweiseitig gezeichnet.
+    func testTracks() {
+        let tracks = Species.allCases.compactMap(\.track)
+        XCTAssertEqual(Set(tracks).count, tracks.count)
+        XCTAssertEqual(Set(tracks), Set(TrackGlyph.allCases))
+        XCTAssertNil(Species.rotwild.track, "Rotwild trägt nicht das Siegel des Rehs")
+        XCTAssertNil(Species.sonstige.track)
+        for track in TrackGlyph.allCases {
+            let box = track.path.boundingRect
+            XCTAssertFalse(track.path.isEmpty, track.rawValue)
+            XCTAssertTrue(CGRect(x: 0, y: 0, width: TrackGlyph.grid, height: TrackGlyph.grid).contains(box), "\(track.rawValue): \(box)")
+            XCTAssertGreaterThan(box.height, 30, track.rawValue)
+            XCTAssertEqual(box.midX, TrackGlyph.grid / 2, accuracy: 0.6, track.rawValue)
         }
+        let square = TrackGlyph.read("M2 3L10 3L10 9Z")
+        XCTAssertEqual(square.boundingRect, CGRect(x: 2, y: 3, width: 8, height: 6))
+        XCTAssertTrue(TrackGlyph.read("").isEmpty)
     }
 
     func testSpeciesTiles() {
@@ -815,7 +820,7 @@ final class JagdKarteTests: XCTestCase {
 
     /// Jede Schriftgröße wächst, aber nur bis zu ihrer Obergrenze.
     func testTypeCaps() {
-        for size in [11, 13, 15, 16, 17, 20, 22, 26, 30, 34, 40, 52, 68] as [CGFloat] {
+        for size in [11, 13, 15, 16, 17, 20, 22, 26, 30, 34, 40, 52, 76, 92] as [CGFloat] {
             XCTAssertGreaterThan(JKType.cap(size), size)
             XCTAssertLessThanOrEqual(JKType.cap(size), size * 2.1)
         }
@@ -854,7 +859,7 @@ final class JagdKarteTests: XCTestCase {
     /// Auf der Karte zeigt die Spitze in die Richtung, in die der Geruch zieht: Südwestwind → Nordosten.
     func testScentPlumeOnMap() {
         let seat = Coord(lat: 50.5, lon: 9.24)
-        let tip = ScentPlume.coords([CGPoint(x: 1, y: 0)], from: seat, bearing: WindDir.sw.scentDegrees, meters: 300)[0]
+        let tip = seat.offset(meters: 300, bearing: WindDir.sw.scentDegrees)
         XCTAssertEqual(seat.distance(to: tip), 300, accuracy: 6)
         XCTAssertGreaterThan(tip.lat, seat.lat)
         XCTAssertGreaterThan(tip.lon, seat.lon)
@@ -1028,16 +1033,103 @@ final class JagdKarteTests: XCTestCase {
         XCTAssertEqual(result.lon, finger.lon, accuracy: 0.0000001)
     }
 
-    /// Die Lagen auf der Karte ergeben denselben Verlauf wie die gezeichnete Fahne, ohne sichtbare Stufen.
-    func testScentLayersFadeSmoothly() {
-        var below = 0.0
-        for layer in ScentPlume.layers {
-            let sum = 1 - (1 - below) * (1 - layer.opacity)
-            XCTAssertEqual(sum, ScentPlume.density(layer.scale), accuracy: 0.0001)
-            XCTAssertLessThan(sum - below, 0.08)
-            XCTAssertGreaterThan(sum, below)
-            below = sum
+    /// Die Fahne auf der laufenden Karte: sehr klein entfällt sie, sehr nah wird sie gekürzt und zeigt weiter in dieselbe Richtung.
+    @MainActor
+    func testPlumeOnTheLiveMapStaysReasonable() throws {
+        XCTAssertNil(ScentPlumeView.capped(CGVector(dx: 2, dy: 2)))
+        XCTAssertNil(ScentPlumeView.capped(CGVector(dx: CGFloat.nan, dy: 2)))
+        XCTAssertEqual(ScentPlumeView.capped(CGVector(dx: 30, dy: -40)), CGVector(dx: 30, dy: -40))
+        let long = try XCTUnwrap(ScentPlumeView.capped(CGVector(dx: 3000, dy: -4000)))
+        XCTAssertEqual(hypot(long.dx, long.dy), ScentPlumeView.longest, accuracy: 0.01)
+        XCTAssertEqual(long.dx / long.dy, -0.75, accuracy: 0.0001)
+    }
+
+    /// Das Lichtband ist maßstäblich: gleich viele Minuten sind gleich lang, und jede Beschriftung steht unter ihrer Stelle.
+    func testLightScaleIsProportional() {
+        let start = at(2026, 12, 20, 14, 5), end = at(2026, 12, 20, 16, 59)
+        let scale = LightScale(start: start, end: end, width: 353)
+        XCTAssertEqual(scale.x(start), LightScale.knob)
+        XCTAssertEqual(scale.x(end), scale.dusk)
+        let hours = [15, 16].map { scale.x(at(2026, 12, 20, $0, 0)) }
+        let perMinute = (scale.dusk - LightScale.knob) / 174
+        XCTAssertEqual(hours[0] - scale.x(start), 55 * perMinute, accuracy: 0.01)
+        XCTAssertEqual(hours[1] - hours[0], 60 * perMinute, accuracy: 0.01)
+        XCTAssertEqual(scale.dusk - hours[1], 59 * perMinute, accuracy: 0.01)
+        XCTAssertEqual(scale.x(end.addingTimeInterval(9999)), scale.dusk)
+        let slots = [WindSlot(date: start, isNow: true, direction: .sw, strength: 3), WindSlot(date: at(2026, 12, 20, 15, 0), isNow: false, direction: .sw, strength: 4)]
+        XCTAssertEqual(scale.nearest(hours[0] + 20, in: slots), slots[1])
+        XCTAssertEqual(scale.nearest(-50, in: slots), slots[0])
+    }
+
+    /// Beschriftungen überdecken sich nie, bleiben im Bild und die erste gewinnt.
+    func testLightLabelsHaveRoom() {
+        let dates = (0..<4).map { at(2026, 12, 20, 12 + $0, 0) }
+        let places = LightScale.labels([(id: dates[0], x: 100, width: 60), (id: dates[1], x: 130, width: 60), (id: dates[2], x: 4, width: 50),
+                                        (id: dates[3], x: 340, width: 60)], in: 353)
+        XCTAssertEqual(places[dates[0]], 100)
+        XCTAssertNil(places[dates[1]], "kein Platz neben der wichtigeren")
+        XCTAssertEqual(places[dates[2]], 25)
+        XCTAssertEqual(places[dates[3]], 323)
+    }
+
+    /// Bei „knapp“ und „passt nicht“ steht der Grund dabei, sonst nichts.
+    func testNeedsNamesTheReason() throws {
+        XCTAssertNil(SeatText.needs(good: [.sw], wind: .sw))
+        XCTAssertNil(SeatText.needs(good: [], wind: .sw))
+        XCTAssertNil(SeatText.needs(good: [.n], wind: nil))
+        let bad = try XCTUnwrap(SeatText.needs(good: [.n, .ne], wind: .sw))
+        XCTAssertTrue(bad.contains(WindDir.n.title + "/" + WindDir.ne.title), bad)
+        let tight = try XCTUnwrap(SeatText.needs(good: [.w, .nw], wind: .sw))
+        XCTAssertTrue(tight.contains(WindDir.w.title + "/" + WindDir.nw.title), tight)
+        let many = try XCTUnwrap(SeatText.needs(good: [.n, .ne, .e, .nw], wind: .s))
+        XCTAssertTrue(many.hasSuffix("…"))
+    }
+
+    /// Dreht der Wind und der Sitz passt trotzdem, sagt das Blatt beides; das Urteil heißt „bis zum letzten Licht“.
+    func testTurnThatStillFits() throws {
+        let dusk = at(2026, 12, 20, 16, 59)
+        let timeline = WindTimeline(slots: [WindSlot(date: at(2026, 12, 20, 14, 5), isNow: true, direction: .sw, strength: 3),
+                                            WindSlot(date: at(2026, 12, 20, 15, 0), isNow: false, direction: .sw, strength: 4),
+                                            WindSlot(date: at(2026, 12, 20, 16, 0), isNow: false, direction: .w, strength: 4)], lightEnd: dusk)
+        let good: [WindDir] = [.sw, .w, .s]
+        let outlook = timeline.outlook(good: good), turn = try XCTUnwrap(timeline.turn)
+        XCTAssertTrue(outlook.fitsToTheEnd)
+        XCTAssertEqual(SeatText.state(outlook), T("fit.toLastLight"))
+        XCTAssertTrue(SeatText.headline(outlook).first?.isUppercase == true)
+        XCTAssertTrue(SeatText.advice(outlook, good: good, wind: .sw, turn: turn).contains(WindDir.w.title))
+    }
+
+    /// Ohne Netz sagt die Karte, von wann der Wind ist; mit Netz nichts.
+    func testOfflineLine() throws {
+        let time = at(2026, 12, 20, 9, 41)
+        XCTAssertNil(NetText.line(isOnline: true, fromForecast: true, updatedAt: time))
+        XCTAssertTrue(try XCTUnwrap(NetText.line(isOnline: false, fromForecast: true, updatedAt: time)).contains(time.clock))
+        XCTAssertEqual(NetText.line(isOnline: false, fromForecast: false, updatedAt: time), T("net.off"))
+    }
+
+    /// Die kleine Tabelle der Bezahlseite: heute, Erinnerung, erste Abbuchung mit dem vollen Betrag. Nichts wird zugesagt, was nicht kommen kann.
+    func testPremiumSteps() {
+        let yearly = PremiumPlan(id: "y", isYearly: true, price: "22,99 €", perMonth: nil, trialDays: 7, product: nil)
+        let steps = yearly.steps(.sure, today: date(2026, 12, 20), calendar: berlin)
+        XCTAssertEqual(steps.count, 3)
+        XCTAssertTrue(steps[0].text.contains("7"))
+        XCTAssertTrue(steps[2].day.contains("27"))
+        XCTAssertTrue(steps[2].text.contains("22,99 €"))
+        XCTAssertEqual(yearly.steps(.none, today: date(2026, 12, 20), calendar: berlin).count, 2)
+        let monthly = PremiumPlan(id: "m", isYearly: false, price: "2,99 €", perMonth: nil, trialDays: 0, product: nil)
+        XCTAssertTrue(monthly.steps(.sure).isEmpty)
+    }
+
+    /// Wo Urteil und Grund keinen Platz haben, bleibt der Name.
+    func testCaptionShrinksToTheName() {
+        let bounds = CGRect(x: 0, y: 0, width: 390, height: 800)
+        let items = [(100, 200), (150, 245), (100, 290)].map { p in
+            NameLayout.Item(id: UUID(), isSeat: true, point: CGPoint(x: CGFloat(p.0), y: CGFloat(p.1)), radius: 17, size: CGSize(width: 150, height: 90))
         }
+        let short = Dictionary(uniqueKeysWithValues: items.map { ($0.id, CGSize(width: 60, height: 17)) })
+        let full = NameLayout.place(items, in: bounds), spots = NameLayout.spots(items, short: short, in: bounds)
+        XCTAssertGreaterThanOrEqual(spots.count, full.count)
+        for (id, spot) in spots { XCTAssertEqual(spot.isShort, full[id] == nil) }
     }
 
     func testRevierFitRoundTrip() throws {

@@ -137,9 +137,23 @@ enum SeatText {
         outlook.goodUntil.map { outlook.fitsToTheEnd ? $0.clock : hour($0) }
     }
 
-    /// „passt bis 16:59“, „passt bis 16 Uhr“, ohne Vorhersage nur das Urteil.
+    /// „passt bis zum letzten Licht“, „passt bis 16 Uhr“, ohne Vorhersage nur das Urteil.
     static func state(_ outlook: SeatOutlook) -> String {
-        until(outlook).map { T("fit.goodUntil", $0) } ?? outlook.fit.title
+        if outlook.fitsToTheEnd { return T("fit.toLastLight") }
+        return until(outlook).map { T("fit.goodUntil", $0) } ?? outlook.fit.title
+    }
+
+    /// Dasselbe als Überschrift: großer Anfangsbuchstabe.
+    static func headline(_ outlook: SeatOutlook) -> String {
+        let text = state(outlook)
+        return text.prefix(1).uppercased(with: LanguageChoice.locale) + text.dropFirst()
+    }
+
+    /// Der Grund für „knapp“ und „passt nicht“ auf der Karte: „braucht N/NO“. Höchstens drei Winde, die nächsten zum jetzigen zuerst.
+    static func needs(good: [WindDir], wind: WindDir?) -> String? {
+        guard let wind, [.borderline, .bad].contains(WindFit.rate(wind: wind, good: good)) else { return nil }
+        let near = good.enumerated().sorted { ($0.element.steps(to: wind), $0.offset) < ($1.element.steps(to: wind), $1.offset) }.map(\.element.title)
+        return T("fit.needs", near.prefix(3).joined(separator: "/") + (near.count > 3 ? " …" : ""))
     }
 
     /// Eine graue Zeile je Sitz: was sich heute noch ändert, sonst bei welchem Wind er gut ist.
@@ -152,12 +166,13 @@ enum SeatText {
         return T("seat.goodWith", andList(good.map(\.title)))
     }
 
-    /// Der eine Satz im Sitzblatt.
-    static func advice(_ outlook: SeatOutlook, good: [WindDir], wind: WindDir?) -> String {
+    /// Der eine Satz im Sitzblatt. `turn`: erste Stunde mit einer anderen Windrichtung; passt sie auch, steht das dabei.
+    static func advice(_ outlook: SeatOutlook, good: [WindDir], wind: WindDir?, turn: WindSlot? = nil) -> String {
         guard !good.isEmpty else { return T("seat.noWinds") }
         guard let wind, outlook.fit != .unknown else { return T("seat.goodWinds", orList(good.map(\.title))) }
         if outlook.fit == .good {
             if outlook.change != nil { return note(outlook, good: good) + "." }
+            if let turn { return T("seat.turn.ok", hour(turn.date), turn.direction.title) }
             return T("wind.scentTo", WindDir.nearest(wind.scentDegrees).longTitle) + "."
         }
         // Erst warum, dann ab wann.
@@ -165,9 +180,9 @@ enum SeatText {
         return outlook.nextGood.map { why + " " + T("seat.fitsFrom", hour($0.date)) + "." } ?? why
     }
 
-    /// „aus SW 3 Bft“, ohne Stärke nur „aus SW“.
+    /// „SW 3 Bft“, ohne Stärke nur „SW“. Davor steht überall „Wind“; vorgelesen wird „Wind aus Südwesten“.
     static func wind(_ dir: WindDir, _ strength: Int?) -> String {
-        WindText.from(dir, strength) + (strength == nil ? "" : "\u{00A0}Bft")
+        WindText.short(dir, strength) + (strength == nil ? "" : "\u{00A0}Bft")
     }
 }
 
@@ -180,4 +195,43 @@ func andList(_ items: [String]) -> String { wordList(items, last: T("list.and"))
 private func wordList(_ items: [String], last: String) -> String {
     guard items.count > 1 else { return items.first ?? "" }
     return items.dropLast().joined(separator: ", ") + " " + last + " " + items[items.count - 1]
+}
+
+/// Maßstab des Lichtbands: jede Minute ist gleich lang, von „jetzt“ (Mitte des Griffs) bis zum Ende des Büchsenlichts. Dahinter ein dunkles Stück.
+struct LightScale: Equatable {
+    static let knob: CGFloat = 13
+    static let night: CGFloat = 22
+
+    let start: Date
+    let end: Date
+    let width: CGFloat
+
+    var dusk: CGFloat { max(width - Self.night, Self.knob) }
+
+    func x(_ date: Date) -> CGFloat {
+        let whole = end.timeIntervalSince(start)
+        guard whole > 0 else { return Self.knob }
+        let part = min(max(date.timeIntervalSince(start) / whole, 0), 1)
+        return Self.knob + CGFloat(part) * (dusk - Self.knob)
+    }
+
+    /// Die Stunde, die dem Finger am nächsten liegt.
+    func nearest(_ x: CGFloat, in slots: [WindSlot]) -> WindSlot? {
+        slots.min { abs(self.x($0.date) - x) < abs(self.x($1.date) - x) }
+    }
+
+    /// Welche Beschriftungen nebeneinander Platz haben. Wer vorn in der Liste steht, hat Vorrang; das Ergebnis ist die Mitte je Kennung.
+    /// Eine Beschriftung steht mittig unter ihrer Stelle und wird nur am Rand ins Bild geschoben.
+    static func labels(_ wanted: [(id: Date, x: CGFloat, width: CGFloat)], in width: CGFloat, gap: CGFloat = 8) -> [Date: CGFloat] {
+        var taken: [ClosedRange<CGFloat>] = []
+        var result: [Date: CGFloat] = [:]
+        for label in wanted where result[label.id] == nil && label.width <= width {
+            let mid = min(max(label.x, label.width / 2), width - label.width / 2)
+            let from = mid - label.width / 2, to = mid + label.width / 2
+            guard !taken.contains(where: { from < $0.upperBound + gap && to > $0.lowerBound - gap }) else { continue }
+            taken.append(from...to)
+            result[label.id] = mid
+        }
+        return result
+    }
 }

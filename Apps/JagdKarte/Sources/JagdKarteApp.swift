@@ -7,6 +7,7 @@ struct JagdKarteApp: App {
     @State private var core = JagdKarteApp.services()
     @State private var wind = WindStore()
     @State private var location = LocationProvider()
+    @State private var net = NetState()
     @AppStorage(LanguageChoice.storageKey) private var language = ""
     @Environment(\.scenePhase) private var scenePhase
 
@@ -28,6 +29,7 @@ struct JagdKarteApp: App {
                 .environment(core)
                 .environment(wind)
                 .environment(location)
+                .environment(net)
                 .environment(\.theme, AppRecipe.theme)
                 // Schrift wächst bis gut zur doppelten Größe mit; darüber zerfallen auch kurze Wörter in Bruchstücke.
                 .dynamicTypeSize(...DynamicTypeSize.accessibility3)
@@ -37,6 +39,10 @@ struct JagdKarteApp: App {
                 // Prüfung 22.12. (P1): beim Zurückkehren und alle 10 Minuten alten Wind verwerfen und Apple Wetter neu fragen.
                 .onChange(of: scenePhase) { _, phase in
                     if phase == .active { Task { await refreshWind() } }
+                }
+                // Netz wieder da: den Wind nicht erst nach zehn Minuten holen.
+                .onChange(of: net.isOnline) { _, online in
+                    if online { Task { await refreshWind() } }
                 }
                 .task {
                     while !Task.isCancelled {

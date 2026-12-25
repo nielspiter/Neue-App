@@ -57,7 +57,7 @@ S = {
  "map.layer.sightings": ("Sichtungen", "Sightings"),
  "map.empty": ("Erstes Revier zeichnen", "Draw your first hunting ground"),
  "map.press.title": ("Hier eintragen", "Add here"),
- "seat.rings": ("Ringe 100–300 m", "Rings 100–300 m"), "seat.harvest": ("Abschuss hier", "Harvest here"),
+ "seat.rings": ("Ringe 100–300 m", "Rings 100–300 m"),
  "seat.noWinds": ("Noch keine guten Windrichtungen eingetragen.", "No good wind directions yet."),
  "seat.goodWinds": ("Gute Windrichtungen: %@", "Good wind directions: %@"),
  "seat.lastHarvest": ("Zuletzt: %1$@ am %2$@", "Last: %1$@ on %2$@"), "seat.lastSighting": ("%1$d × %2$@ gesehen am %3$@", "%1$d × %2$@ seen on %3$@"),
@@ -67,7 +67,7 @@ S = {
  "draw.undo": ("Zurück", "Undo"), "draw.done": ("Fertig", "Done"), "draw.name.title": ("Name des Reviers", "Name of the hunting ground"),
  "draw.name.placeholder": ("z. B. Hirschberg", "e.g. Deer Hill"), "draw.name.message": ("Etwa %@ ha", "About %@ ha"), "draw.defaultName": ("Revier %d", "Ground %d"),
  # Formulare
- "form.species": ("Wildart", "Species"), "form.more": ("Mehr …", "More …"), "form.sexAge": ("Geschlecht und Alter", "Sex and age"),
+ "form.species": ("Wildart", "Species"), "form.more": ("Mehr", "More"),
  "form.weight": ("Gewicht, aufgebrochen", "Weight, dressed"),
  "form.kg": ("%@ kg", "%@ kg"), "form.date": ("Datum, Uhrzeit", "Date, time"), "form.seat": ("Sitz", "Stand"),
  "form.none": ("keiner", "none"), "form.hunt": ("Jagdart", "Hunt type"), "form.place": ("Ort", "Place"),
@@ -111,7 +111,7 @@ S = {
  "me.deleteAll": ("Alle Daten löschen", "Delete all data"), "me.deleteAll.q": ("Alle Reviere, Einrichtungen und Einträge löschen?", "Delete all grounds, facilities and entries?"),
  # Bezahlseite
  "paywall.headline": ("Mehr als ein Revier", "More than one ground"),
- "paywall.sub": ("Beliebig viele Reviere und Einrichtungen, dazu Strecke je Sitz und Streckenliste als Tabelle.", "As many grounds and facilities as you like, plus harvest per stand and the harvest list as a table."),
+ "paywall.sub": ("Gratis bleiben ein Revier, acht Einrichtungen und alle Einträge. Premium öffnet beliebig viele, dazu Strecke je Sitz und als Tabelle.", "One ground, eight facilities and all entries stay free. Premium opens as many as you like, plus harvest per stand and as a table."),
  "paywall.b.wind": ("Strecke je Sitz", "Harvest per stand"), "paywall.b.export": ("Streckenliste als Tabelle", "Harvest list as table"),
  "paywall.free": ("Gratis bleiben ein Revier, acht Einrichtungen, Strecke, Sichtungen und „Welcher Sitz passt heute?“. Das Kartenbild kommt von Apple-Karten und braucht Netz; deine Einträge gehen immer auch ohne Netz.", "Free forever: one ground, eight facilities, harvests, sightings and “Which stand fits today?”. Map imagery comes from Apple Maps and needs a connection; your entries always work offline."),
  # Fragebogen
@@ -276,7 +276,7 @@ S = {
  "seat.badFrom": ("Ab %@ passt nicht", "No fit from %@"),
  "seat.goodWith": ("Gut bei %@", "Good with %@"),
  "seat.nearMiss": ("Knapp daneben: Gut ist hier Wind aus %@", "Just off: this stand needs wind from %@"),
- "light.asLong": ("So lange ist Büchsenlicht", "That is when shooting light ends"),
+
  "seat.showBetter": ("Passenden Sitz zeigen", "Show a stand that fits"),
  "seat.checkedOn": ("Zuletzt kontrolliert am %@", "Last checked on %@"),
  "wind.spoken": ("Wind aus %@", "Wind from the %@"),
@@ -288,11 +288,11 @@ S = {
  "form.weight.more": ("1 kg mehr", "1 kg more"),
  "wind.now.hand": ("Wind jetzt, von Hand", "Wind now, set by hand"),
  "wind.at.hand": ("Wind um %@, von Hand", "Wind at %@, set by hand"),
- "map.fit.now": ("%d Sitze passen jetzt", "%d stands fit now"),
- "map.fit.now.one": ("1 Sitz passt jetzt", "1 stand fits now"),
+ "map.fit.now": ("%d Sitze passen", "%d stands fit"),
+ "map.fit.now.one": ("1 Sitz passt", "1 stand fits"),
  "map.fit.now.none": ("Jetzt passt kein Sitz", "No stand fits now"),
- "map.fit.at": ("%1$d Sitze passen um %2$@", "%1$d stands fit at %2$@"),
- "map.fit.at.one": ("1 Sitz passt um %@", "1 stand fits at %@"),
+
+
  "map.fit.at.none": ("Um %@ passt kein Sitz", "No stand fits at %@"),
  "map.credit": ("Kartenbild: Apple Karten", "Map image: Apple Maps"),
  "map.example": ("Beispiel", "Example"),
@@ -339,6 +339,25 @@ S = {
  "demo.wallow": ("Suhle", "Wallow"),
  "demo.new": ("Buchenleiter", "Beech Ladder"),
  "demo.revier2": ("Erlengrund", "Alder Hollow"),
+ # Meisterentwurf 25.12.2026: Lichtband, Gründe, Rose, ohne Netz, Bezahlseite
+ "fit.toLastLight": ("passt bis zum letzten Licht", "good until last light"),
+ "fit.needs": ("braucht %@", "needs %@"),
+ "seat.turn.ok": ("Um %1$@ dreht der Wind auf %2$@. Das passt hier auch.", "At %1$@ the wind turns to %2$@. That works here too."),
+ "seat.legend": ("Grün im Ring: Wind aus %@ passt", "Green on the ring: wind from %@ is good"),
+ "light.dark": ("dunkel", "dark"),
+ "net.off": ("Kein Netz, Sitze und Einträge sind da", "No connection, stands and entries still work"),
+ "net.off.wind": ("Kein Netz, Wind von %@", "No connection, wind from %@"),
+ "welcome.track": ("Rehfährte", "Deer trail"),
+ "welcome.scent": ("Dein Geruch", "Your scent"),
+ "form.dressed": ("aufgebrochen", "dressed"),
+ "pay.example": ("%@ ist ein Beispiel", "%@ is an example"),
+ "pay.step.today": ("%d Tage gratis testen", "Try it free for %d days"),
+ "pay.step.remind": ("Erinnerung, dass der Test endet", "Reminder that the trial ends"),
+ "pay.step.remind.ask": ("Erinnerung, wenn du sie erlaubst", "Reminder, if you allow it"),
+ "pay.step.year": ("%@ für das erste Jahr", "%@ for the first year"),
+ "pay.step.month": ("%@ für den ersten Monat", "%@ for the first month"),
+ "pay.renews.year": ("Verlängert sich jährlich, kündbar bis 24 Stunden vorher.", "Renews yearly, cancel up to 24 hours before."),
+ "pay.renews.month": ("Verlängert sich monatlich, kündbar bis 24 Stunden vorher.", "Renews monthly, cancel up to 24 hours before."),
 }
 
 PLIST = {

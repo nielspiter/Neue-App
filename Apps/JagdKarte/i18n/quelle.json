@@ -451,10 +451,6 @@
   "de": "Ringe 100–300 m",
   "en": "Rings 100–300 m"
  },
- "seat.harvest": {
-  "de": "Abschuss hier",
-  "en": "Harvest here"
- },
  "seat.noWinds": {
   "de": "Noch keine guten Windrichtungen eingetragen.",
   "en": "No good wind directions yet."
@@ -508,12 +504,8 @@
   "en": "Species"
  },
  "form.more": {
-  "de": "Mehr …",
-  "en": "More …"
- },
- "form.sexAge": {
-  "de": "Geschlecht und Alter",
-  "en": "Sex and age"
+  "de": "Mehr",
+  "en": "More"
  },
  "form.weight": {
   "de": "Gewicht, aufgebrochen",
@@ -796,8 +788,8 @@
   "en": "More than one ground"
  },
  "paywall.sub": {
-  "de": "Beliebig viele Reviere und Einrichtungen, dazu Strecke je Sitz und Streckenliste als Tabelle.",
-  "en": "As many grounds and facilities as you like, plus harvest per stand and the harvest list as a table."
+  "de": "Gratis bleiben ein Revier, acht Einrichtungen und alle Einträge. Premium öffnet beliebig viele, dazu Strecke je Sitz und als Tabelle.",
+  "en": "One ground, eight facilities and all entries stay free. Premium opens as many as you like, plus harvest per stand and as a table."
  },
  "paywall.b.wind": {
   "de": "Strecke je Sitz",
@@ -1435,10 +1427,6 @@
   "de": "Knapp daneben: Gut ist hier Wind aus %@",
   "en": "Just off: this stand needs wind from %@"
  },
- "light.asLong": {
-  "de": "So lange ist Büchsenlicht",
-  "en": "That is when shooting light ends"
- },
  "seat.showBetter": {
   "de": "Passenden Sitz zeigen",
   "en": "Show a stand that fits"
@@ -1484,24 +1472,16 @@
   "en": "Wind at %@, set by hand"
  },
  "map.fit.now": {
-  "de": "%d Sitze passen jetzt",
-  "en": "%d stands fit now"
+  "de": "%d Sitze passen",
+  "en": "%d stands fit"
  },
  "map.fit.now.one": {
-  "de": "1 Sitz passt jetzt",
-  "en": "1 stand fits now"
+  "de": "1 Sitz passt",
+  "en": "1 stand fits"
  },
  "map.fit.now.none": {
   "de": "Jetzt passt kein Sitz",
   "en": "No stand fits now"
- },
- "map.fit.at": {
-  "de": "%1$d Sitze passen um %2$@",
-  "en": "%1$d stands fit at %2$@"
- },
- "map.fit.at.one": {
-  "de": "1 Sitz passt um %@",
-  "en": "1 stand fits at %@"
  },
  "map.fit.at.none": {
   "de": "Um %@ passt kein Sitz",
@@ -1686,6 +1666,78 @@
  "demo.revier2": {
   "de": "Erlengrund",
   "en": "Alder Hollow"
+ },
+ "fit.toLastLight": {
+  "de": "passt bis zum letzten Licht",
+  "en": "good until last light"
+ },
+ "fit.needs": {
+  "de": "braucht %@",
+  "en": "needs %@"
+ },
+ "seat.turn.ok": {
+  "de": "Um %1$@ dreht der Wind auf %2$@. Das passt hier auch.",
+  "en": "At %1$@ the wind turns to %2$@. That works here too."
+ },
+ "seat.legend": {
+  "de": "Grün im Ring: Wind aus %@ passt",
+  "en": "Green on the ring: wind from %@ is good"
+ },
+ "light.dark": {
+  "de": "dunkel",
+  "en": "dark"
+ },
+ "net.off": {
+  "de": "Kein Netz, Sitze und Einträge sind da",
+  "en": "No connection, stands and entries still work"
+ },
+ "net.off.wind": {
+  "de": "Kein Netz, Wind von %@",
+  "en": "No connection, wind from %@"
+ },
+ "welcome.track": {
+  "de": "Rehfährte",
+  "en": "Deer trail"
+ },
+ "welcome.scent": {
+  "de": "Dein Geruch",
+  "en": "Your scent"
+ },
+ "form.dressed": {
+  "de": "aufgebrochen",
+  "en": "dressed"
+ },
+ "pay.example": {
+  "de": "%@ ist ein Beispiel",
+  "en": "%@ is an example"
+ },
+ "pay.step.today": {
+  "de": "%d Tage gratis testen",
+  "en": "Try it free for %d days"
+ },
+ "pay.step.remind": {
+  "de": "Erinnerung, dass der Test endet",
+  "en": "Reminder that the trial ends"
+ },
+ "pay.step.remind.ask": {
+  "de": "Erinnerung, wenn du sie erlaubst",
+  "en": "Reminder, if you allow it"
+ },
+ "pay.step.year": {
+  "de": "%@ für das erste Jahr",
+  "en": "%@ for the first year"
+ },
+ "pay.step.month": {
+  "de": "%@ für den ersten Monat",
+  "en": "%@ for the first month"
+ },
+ "pay.renews.year": {
+  "de": "Verlängert sich jährlich, kündbar bis 24 Stunden vorher.",
+  "en": "Renews yearly, cancel up to 24 hours before."
+ },
+ "pay.renews.month": {
+  "de": "Verlängert sich monatlich, kündbar bis 24 Stunden vorher.",
+  "en": "Renews monthly, cancel up to 24 hours before."
  },
  "plist.NSLocationWhenInUseUsageDescription": {
   "de": "VentoMap zeigt deinen Standort auf der Karte und übernimmt ihn für neue Einträge. Er wird nur auf deinem iPhone gespeichert.",

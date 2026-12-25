@@ -48,6 +48,26 @@ struct PremiumPlan: Identifiable {
         return T("pay.fine.trial", day, price, period)
     }
 
+    /// Was wann geschieht, für die kleine Tabelle über dem Knopf. Leer ohne Gratis-Test.
+    func steps(_ reminder: Reminders.Promise, today: Date = ScreenshotSupport.isShot ? ScreenshotSupport.now : CoreClock.now, calendar: Calendar = .current) -> [(day: String, text: String)] {
+        guard trialDays > 0 else { return [] }
+        func day(_ offset: Int) -> String {
+            let date = calendar.date(byAdding: .day, value: offset, to: today) ?? today
+            return date.formatted(.dateTime.day().month(.wide).locale(LanguageChoice.locale)).replacingOccurrences(of: " ", with: "\u{00A0}")
+        }
+        var result = [(day: T("sit.day.today"), text: T("pay.step.today", trialDays))]
+        // Zugesagt wird die Erinnerung nur, wenn sie auch kommen kann.
+        if trialDays > 1 {
+            switch reminder {
+            case .sure: result.append((day: day(Reminders.trialReminderDay(trialDays: trialDays)), text: T("pay.step.remind")))
+            case .ifAllowed: result.append((day: day(Reminders.trialReminderDay(trialDays: trialDays)), text: T("pay.step.remind.ask")))
+            case .none: break
+            }
+        }
+        result.append((day: day(trialDays), text: T(isYearly ? "pay.step.year" : "pay.step.month", price)))
+        return result
+    }
+
     /// Nur für automatische Bildschirmfotos: Der Simulator bekommt von Apple keine Preise. Nie in der App aus dem App Store.
     static var showsSamples: Bool {
         #if DEBUG
@@ -124,33 +144,36 @@ struct PremiumView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack {
-                Spacer(minLength: 0)
-                Button { Haptics.tap(); onClose() } label: { RoundIcon(symbol: "xmark") }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(T("common.close"))
+            if big {
+                HStack {
+                    Spacer(minLength: 0)
+                    closeButton
+                }
+                .padding(.top, 2)
+                .padding(.horizontal, 20)
+                .padding(.bottom, 8)
+                // Hier endet der rollende Teil: eine klare Kante statt einer halben Zeile mitten im Weiß.
+                JKLine()
             }
-            .padding(.top, 2)
-            .padding(.horizontal, 20)
-            .padding(.bottom, big ? 8 : 0)
-            // Hier endet der rollende Teil: eine klare Kante statt einer halben Zeile mitten im Weiß.
-            if big { JKLine() }
             Group {
                 if big {
                     scrolling { largeContent }
                 } else {
-                    // Die Bilder geben nach, damit Preise und Bedingungen in jeder Sprache ganz zu sehen sind. Reicht auch das nicht, rollt alles.
+                    // Die Karte gibt nach, damit Preise und Bedingungen in jeder Sprache ganz zu sehen sind. Reicht auch das nicht, rollt alles.
                     ViewThatFits(in: .vertical) {
-                        page { content(165, showsTally: true) }
-                        page { content(120, showsTally: true) }
-                        page { content(120, showsTally: false) }
-                        page { content(84, showsTally: false) }
-                        scrolling { content(120, showsTally: true) }
+                        page { content(276) }
+                        page { content(236) }
+                        page { content(200) }
+                        page { content(164) }
+                        scrolling { content(200) }
                     }
                 }
             }
             .frame(maxHeight: .infinity, alignment: .top)
             .safeAreaInset(edge: .bottom, spacing: 0) { if big { largeFoot } else { foot } }
+        }
+        .overlay(alignment: .topTrailing) {
+            if !big { closeButton.padding(.top, 2).padding(.trailing, 20) }
         }
         .background(AppRecipe.page.ignoresSafeArea())
         .tint(AppRecipe.ink)
@@ -162,13 +185,19 @@ struct PremiumView: View {
         }
     }
 
+    private var closeButton: some View {
+        Button { Haptics.tap(); onClose() } label: { RoundIcon(symbol: "xmark", floats: !big) }
+            .buttonStyle(.plain)
+            .accessibilityLabel(T("common.close"))
+    }
+
     private func page(@ViewBuilder _ content: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: 0, content: content)
             .jkEnds(edge)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 20)
-            .padding(.top, 14)
-            .padding(.bottom, 16)
+            .padding(.top, big ? 14 : 0)
+            .padding(.bottom, 12)
     }
 
     private func scrolling(@ViewBuilder _ content: () -> some View) -> some View {
@@ -179,48 +208,27 @@ struct PremiumView: View {
 
     // MARK: Übliche Schrift
 
-    @ViewBuilder private func content(_ height: CGFloat, showsTally: Bool) -> some View {
-        pictures(height)
+    @ViewBuilder private func content(_ height: CGFloat) -> some View {
+        picture(height).padding(.horizontal, -20)
         Text(T("paywall.headline")).jk(30, .semibold).foregroundStyle(AppRecipe.ink)
-            .fixedSize(horizontal: false, vertical: true).padding(.top, 18).accessibilityAddTraits(.isHeader)
-        Text(T("paywall.sub")).jk(16).lineSpacing(3).foregroundStyle(AppRecipe.ink)
+            .fixedSize(horizontal: false, vertical: true).padding(.top, 12).accessibilityAddTraits(.isHeader)
+        Text(T("paywall.sub")).jk(17).lineSpacing(3).foregroundStyle(AppRecipe.ink)
             .fixedSize(horizontal: false, vertical: true).padding(.top, 4)
-        if showsTally { SeatTallySample().padding(.top, 12) }
-        planList.padding(.top, 16)
-        Text(T("pay.free")).jk(15).foregroundStyle(AppRecipe.ink).fixedSize(horizontal: false, vertical: true).padding(.top, 14)
-        if let reminderText { Text(reminderText).jk(13).foregroundStyle(AppRecipe.muted).fixedSize(horizontal: false, vertical: true).padding(.top, 4) }
+        planList.padding(.top, 10)
     }
 
-    /// Zwei Reviere nebeneinander; Beispiele tragen das Wort „Beispiel“.
-    private func pictures(_ height: CGFloat) -> some View {
+    private func picture(_ height: CGFloat) -> some View {
         let own = revier.map { r in facilities.filter { $0.kind.isSeat && $0.belongs(to: r, known: reviere) }.map { SeatMark($0) } }
-        let sampleWind = wind.direction ?? .sw
-        return VStack(alignment: .leading, spacing: 2) {
-            HStack(alignment: .top, spacing: 33) {
-                ground(revier?.boundary ?? SampleGround.boundary, own ?? SampleGround.seats, revier == nil ? sampleWind : wind.direction,
-                       name: revier?.name ?? T("demo.revier"), isExample: revier == nil, height: height)
-                ground(SampleGround.neighbour, SampleGround.neighbourSeats, sampleWind, name: T("demo.revier2"), isExample: true, height: height)
-            }
-            MapCredit()
-        }
-        .accessibilityHidden(true)
-    }
-
-    private func ground(_ boundary: [Coord], _ seats: [SeatMark], _ wind: WindDir?, name: String, isExample: Bool, height: CGFloat) -> some View {
-        let label = Text(name).fontWeight(.semibold).foregroundColor(AppRecipe.ink)
-            + Text(isExample ? " " + T("map.example") : "").foregroundColor(AppRecipe.muted)
-        return VStack(spacing: 8) {
-            RevierCutout(boundary: boundary, seats: seats, wind: wind, strength: self.wind.strength, markRadius: 8.5)
-                .frame(height: height)
-            label.jk(15).lineLimit(1).minimumScaleFactor(0.7)
-        }
-        .frame(maxWidth: .infinity)
+        return TwoGrounds(boundary: revier?.boundary ?? SampleGround.boundary, seats: own ?? SampleGround.seats, name: revier?.name ?? T("demo.revier"),
+                          isExample: revier == nil, wind: revier == nil ? wind.direction ?? .sw : wind.direction, strength: wind.strength)
+            .frame(height: height)
+            .accessibilityHidden(true)
     }
 
     private var foot: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: 0) {
+            terms.padding(.bottom, 16)
             buyButton
-            finePrint(center: true)
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 0) { linkButtons(spread: true) }
                 VStack(spacing: 0) { linkButtons(spread: false) }
@@ -231,6 +239,34 @@ struct PremiumView: View {
         .padding(.horizontal, 20)
         .padding(.top, 8)
         .jkFooter(edge)
+    }
+
+    /// Was heute, zur Erinnerung und bei der ersten Abbuchung geschieht, darunter Verlängerung und Kündigung.
+    @ViewBuilder private var terms: some View {
+        if let selected {
+            let steps = selected.steps(reminder)
+            if steps.isEmpty {
+                finePrint(center: false)
+            } else {
+                VStack(alignment: .leading, spacing: 6) {
+                    Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 14, verticalSpacing: 4) {
+                        ForEach(Array(steps.enumerated()), id: \.offset) { item in
+                            GridRow {
+                                Text(item.element.day).fontWeight(.semibold).lineLimit(1).fixedSize()
+                                Text(item.element.text).fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                    }
+                    .jk(15).foregroundStyle(AppRecipe.ink)
+                    Group {
+                        Text(T(selected.isYearly ? "pay.renews.year" : "pay.renews.month"))
+                        if PremiumPlan.showsSamples { Text(coreText("paywall.fine.sample")) }
+                    }
+                    .jk(13).foregroundStyle(AppRecipe.muted).fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
     }
 
     // MARK: Sehr große Schrift
@@ -291,7 +327,12 @@ struct PremiumView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         } else {
-            VStack(spacing: 10) { ForEach(plans) { planRow($0) } }
+            VStack(spacing: big ? 10 : 0) {
+                ForEach(plans) { plan in
+                    if !big, plan.id != plans.first?.id { JKLine().padding(.leading, 38) }
+                    planRow(plan)
+                }
+            }
         }
     }
 
@@ -303,12 +344,14 @@ struct PremiumView: View {
             }
             .foregroundStyle(AppRecipe.ink)
             .fixedSize(horizontal: false, vertical: true)
-            .padding(.horizontal, 16)
-            .padding(.vertical, 10)
-            .frame(maxWidth: .infinity, minHeight: 72, alignment: .leading)
+            .padding(.horizontal, big ? 16 : 0)
+            .padding(.vertical, big ? 10 : 6)
+            .frame(maxWidth: .infinity, minHeight: big ? 72 : 60, alignment: .leading)
             .overlay {
-                RoundedRectangle(cornerRadius: 20, style: .continuous)
-                    .strokeBorder(isSelected ? AppRecipe.ink : AppRecipe.hairline, lineWidth: isSelected ? 2 : 1.5)
+                if big {
+                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        .strokeBorder(isSelected ? AppRecipe.ink : AppRecipe.hairline, lineWidth: isSelected ? 2 : 1.5)
+                }
             }
             .contentShape(Rectangle())
         }
@@ -321,14 +364,12 @@ struct PremiumView: View {
         HStack(spacing: 14) {
             radio(isSelected, 24)
             VStack(alignment: .leading, spacing: 1) {
-                Text(plan.title).jk(16, .semibold)
+                Text(plan.title).jk(17, isSelected ? .semibold : .regular)
                 Text(plan.perMonth.map { T("pay.perMonth", $0) } ?? T("pay.cancel")).jk(13).foregroundStyle(AppRecipe.muted)
             }
             Spacer(minLength: 0)
-            VStack(alignment: .trailing, spacing: 0) {
-                Text(plan.price).jk(22)
-                Text(plan.perPeriod).jk(13).foregroundStyle(AppRecipe.muted)
-            }
+            Text(plan.price).jk(22)
+                .accessibilityLabel(plan.price + " " + plan.perPeriod)
         }
     }
 
@@ -353,7 +394,7 @@ struct PremiumView: View {
     private var buyButton: some View {
         Button { Task { await buy() } } label: {
             if isBuying {
-                ProgressView().tint(AppRecipe.onInk)
+                ProgressView().tint(AppRecipe.onAction)
             } else {
                 Text(selected?.button(short: big) ?? coreText("paywall.cta.start"))
             }
@@ -434,27 +475,102 @@ struct PremiumView: View {
     }
 }
 
-/// „Strecke je Sitz“ als kleines Bild: ein Balken je Sitz, darunter der Hochsitz. Beispielzahlen, darum steht „Beispiel“ dabei.
-private struct SeatTallySample: View {
+/// Zwei Reviere auf einer Karte: links das eigene, rechts daneben ein zweites als Beispiel, beide im selben Maßstab. Genau das öffnet Premium.
+private struct TwoGrounds: View {
+    let boundary: [Coord]
+    let seats: [SeatMark]
+    let name: String
+    /// Noch kein eigenes Revier: Auch das linke ist ein Beispiel.
+    let isExample: Bool
+    let wind: WindDir?
+    let strength: Int?
+
+    /// So weit reicht die Karte unter die Statusleiste.
+    private static let above: CGFloat = 64
+    /// Platz für Namen, Zahl der passenden Sitze und Herkunft.
+    private static let below: CGFloat = 66
+
     var body: some View {
-        HStack(alignment: .center, spacing: 12) {
-            VStack(alignment: .leading, spacing: 1) {
-                Text(T("paywall.b.wind")).jk(15, .semibold).foregroundStyle(AppRecipe.ink)
-                Text(T("map.example")).jk(13).foregroundStyle(AppRecipe.muted)
-            }
-            .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 0)
-            HStack(alignment: .bottom, spacing: 16) {
-                ForEach([6, 4, 3, 1], id: \.self) { count in
-                    VStack(spacing: 3) {
-                        Capsule().fill(AppRecipe.ink).frame(width: 6, height: CGFloat(count) * 4)
-                        SeatIcon(size: 19).foregroundStyle(AppRecipe.ink)
+        GeometryReader { g in
+            if let plan = Placement(boundary, size: CGSize(width: g.size.width, height: g.size.height + Self.above)) {
+                let size = plan.size
+                ZStack(alignment: .topLeading) {
+                    MapImage(fit: plan.fit, size: size)
+                    LinearGradient(stops: [.init(color: AppRecipe.page, location: 0), .init(color: AppRecipe.page.opacity(0), location: 0.3),
+                                           .init(color: AppRecipe.page.opacity(0), location: 0.72), .init(color: AppRecipe.page, location: 1)],
+                                   startPoint: .top, endPoint: .bottom)
+                    Canvas { ctx, _ in
+                        draw(ctx, plan.fit, boundary, seats, wind)
+                        draw(ctx, plan.fit, plan.neighbour.boundary, plan.neighbour.seats, wind ?? .sw)
                     }
+                    label(name, seats, wind, at: plan.ownX, size)
+                    label(T("demo.revier2"), plan.neighbour.seats, wind ?? .sw, at: plan.neighbourX, size)
+                    HStack(spacing: 8) {
+                        MapCredit()
+                        Spacer(minLength: 0)
+                        Text(isExample ? T("map.example") : T("pay.example", T("demo.revier2"))).jk(11).foregroundStyle(AppRecipe.muted).lineLimit(1).minimumScaleFactor(0.7)
+                    }
+                    .padding(.horizontal, 20)
+                    .frame(width: size.width, height: size.height, alignment: .bottom)
                 }
+                .frame(width: size.width, height: size.height)
+                .offset(y: -Self.above)
             }
-            .accessibilityHidden(true)
         }
-        .frame(minHeight: 48)
-        .accessibilityElement(children: .combine)
+    }
+
+    private func draw(_ ctx: GraphicsContext, _ fit: RevierFit, _ boundary: [Coord], _ seats: [SeatMark], _ wind: WindDir?) {
+        ctx.stroke(fit.path(boundary), with: .color(AppRecipe.ink), style: StrokeStyle(lineWidth: 2.2, lineJoin: .round))
+        if let wind {
+            for s in seats {
+                WindArt.plume(ctx, at: fit.point(s.coord), length: fit.length(meters: ScentFlag.length(strength)), bearing: wind.scentDegrees,
+                              color: AppRecipe.flagColor(WindFit.rate(wind: wind, good: s.goodWinds)))
+            }
+        }
+        for s in seats { WindArt.seat(ctx, at: fit.point(s.coord), radius: 9, fit: WindFit.rate(wind: wind, good: s.goodWinds)) }
+    }
+
+    private func label(_ name: String, _ seats: [SeatMark], _ wind: WindDir?, at x: CGFloat, _ size: CGSize) -> some View {
+        let count = seats.filter { WindFit.rate(wind: wind, good: $0.goodWinds) == .good }.count
+        return VStack(spacing: 1) {
+            Text(name).jk(16, .semibold).foregroundStyle(AppRecipe.ink)
+            if count > 0 { FitLabel(fit: .good, text: count == 1 ? T("map.fit.now.one") : T("map.fit.now", count), size: 15) }
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+        .modifier(Halo())
+        .frame(width: size.width * 0.46, height: 44, alignment: .top)
+        .position(x: x, y: size.height - 40)
+    }
+
+    /// Maßstab und Lage: Beide Reviere füllen zusammen die Breite, soweit die Höhe es zulässt.
+    struct Placement {
+        let size: CGSize
+        let fit: RevierFit
+        let neighbour: (boundary: [Coord], seats: [SeatMark])
+        let ownX: CGFloat
+        let neighbourX: CGFloat
+
+        init?(_ boundary: [Coord], size: CGSize) {
+            guard boundary.count >= 3, let south = boundary.map(\.lat).min(), let north = boundary.map(\.lat).max(),
+                  let west = boundary.map(\.lon).min(), let east = boundary.map(\.lon).max() else { return nil }
+            self.size = size
+            let middle = Coord(lat: (south + north) / 2, lon: (west + east) / 2)
+            let narrow = cos(middle.lat * .pi / 180)
+            let tall = max((north - south) * 111_320, 50), wide = max((east - west) * 111_320 * narrow, 50)
+            let next = SampleGround.neighbourSize
+            // Etwas kleiner als das eigene und nie breiter: Das eigene Revier bleibt die Hauptsache.
+            let scale = min(tall * 0.8 / Double(next.height), wide * 0.9 / Double(next.width))
+            let nextWide = Double(next.width) * scale, gap = wide * 0.1
+            let whole = wide + gap + nextWide
+            let top = TwoGrounds.above + 8, room = max(size.height - top - TwoGrounds.below, 40)
+            let perMeter = min(Double(size.width - 40) / whole, Double(room) / tall)
+            let left = (Double(size.width) - whole * perMeter) / 2
+            let x = left + wide / 2 * perMeter
+            ownX = CGFloat(x)
+            neighbourX = CGFloat(left + (wide + gap + nextWide / 2) * perMeter)
+            fit = RevierFit(around: middle, meters: 1000, radius: CGFloat(1000 * perMeter), mid: CGPoint(x: CGFloat(x), y: top + room / 2))
+            neighbour = SampleGround.neighbour(around: middle.offset(meters: wide / 2 + gap + nextWide / 2, bearing: 90), scale: scale)
+        }
     }
 }

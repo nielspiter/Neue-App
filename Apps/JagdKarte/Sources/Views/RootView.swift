@@ -18,7 +18,7 @@ struct EntryRequest: Identifiable {
     var facilityID: UUID?
 }
 
-/// Karte · Strecke · [+] · Ansitz · Ich, unten die schwebende Leiste.
+/// Karte · Strecke · [+] · Ansitz · Ich, unten die feste Leiste.
 struct RootView: View {
     @Environment(CoreServices.self) private var core
     @Environment(LocationProvider.self) private var location
@@ -41,7 +41,7 @@ struct RootView: View {
         }
         .overlay(alignment: .bottom) {
             if !focus.hidesBar {
-                FloatingBar(tab: $focus.tab, fades: focus.tab != "map") { showMenu = true }
+                TabStrip(tab: $focus.tab, showsLine: focus.tab != "map") { showMenu = true }
             }
         }
         // Die Leiste bleibt unten stehen, wenn die Tastatur kommt.
@@ -108,15 +108,18 @@ struct RootView: View {
     }
 }
 
-/// Schwebende Leiste: fünf gleiche Spalten, das gelbe Plus ganz innerhalb. Wächst nicht mit der Schrift; langes Drücken zeigt jedes Feld groß.
-struct FloatingBar: View {
+/// Feste Leiste: fünf gleiche Spalten auf dem Grund der Seite, das Plus in der Farbe des Hauptknopfs. Wächst nicht mit der Schrift;
+/// langes Drücken zeigt jedes Feld groß.
+struct TabStrip: View {
     @Binding var tab: String
-    /// Seiten laufen vor der Leiste weich aus; auf der Karte nicht.
-    let fades: Bool
+    /// Auf rollenden Seiten eine feine Oberkante; auf der Karte setzt die Leiste das Blatt fort.
+    let showsLine: Bool
     let onPlus: () -> Void
 
+    /// Höhe ab dem unteren Bildschirmrand.
+    static let height: CGFloat = 84
     /// Platz, den rollende Seiten unten freihalten.
-    static let reserve: CGFloat = 92
+    static let reserve: CGFloat = 76
 
     var body: some View {
         VStack(spacing: 0) {
@@ -131,9 +134,9 @@ struct FloatingBar: View {
             item("map", "tab.map") { Image(systemName: "map") }
             item("log", "tab.log") { Image(systemName: "list.bullet") }
             Button { Haptics.tap(); onPlus() } label: {
-                Image(systemName: "plus").font(.system(size: 21, weight: .medium)).foregroundStyle(AppRecipe.onYellow)
+                Image(systemName: "plus").font(.system(size: 21, weight: .medium)).foregroundStyle(AppRecipe.onAction)
                     .frame(width: 48, height: 48)
-                    .background(AppRecipe.yellow, in: Circle())
+                    .background(AppRecipe.action, in: Circle())
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .contentShape(Rectangle())
             }
@@ -144,19 +147,11 @@ struct FloatingBar: View {
             item("me", "tab.me") { Image(systemName: "person") }
         }
         .padding(.horizontal, 8)
-        .frame(height: 66)
-        .jkFloat(RoundedRectangle(cornerRadius: 33, style: .continuous))
-        .padding(.horizontal, 16)
-        .padding(.bottom, 28)
-        .background(alignment: .bottom) {
-            if fades {
-                VStack(spacing: 0) {
-                    LinearGradient(colors: [AppRecipe.page.opacity(0), AppRecipe.page], startPoint: .top, endPoint: .bottom).frame(height: 18)
-                    AppRecipe.page.frame(height: 108)
-                }
-                .allowsHitTesting(false)
-            }
-        }
+        .frame(height: 56)
+        .frame(height: Self.height, alignment: .top)
+        .frame(maxWidth: .infinity)
+        .background(AppRecipe.page)
+        .overlay(alignment: .top) { if showsLine { JKLine() } }
         .accessibilityElement(children: .contain)
     }
 

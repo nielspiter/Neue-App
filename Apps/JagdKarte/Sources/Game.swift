@@ -155,41 +155,28 @@ enum GameName {
         return species.title
     }
 
-    /// Wahlfelder „Stück“ für das Abschuss-Formular (Runde 4): Geschlecht und Alter in EINEM Schritt, beschriftet mit dem weidmännischen Namen.
-    /// Gleiche Namen über Geschlechter (Kitz) werden zusammengelegt (Geschlecht offen); gleiche Namen über Alter bekommen die Altersklasse dazu.
-    struct Choice: Identifiable, Hashable {
-        let sex: Sex
-        let age: AgeClass
-        let title: String
-        var id: String { "\(sex.rawValue)-\(age.rawValue)" }
+    /// Altersklassen zur Wahl; nur beim Schalenwild.
+    static func ages(for species: Species) -> [AgeClass] { species.isHoofed ? [.young, .yearling, .adult] : [] }
+
+    /// Beschriftung des Alters im Formular: „Rehkitz“, „Frischling“, sonst die Altersklasse.
+    static func ageTitle(_ species: Species, _ age: AgeClass) -> String {
+        species == .reh && age == .young ? T("name.rehkitz") : age.title(for: species)
     }
 
-    static func choices(for species: Species) -> [Choice] {
-        guard species.isHoofed else {
-            return [Sex.male, .female, .unknown].map { Choice(sex: $0, age: .unknown, title: $0.title) }
-        }
-        var raw: [(Sex, AgeClass, String)] = []
-        for age in [AgeClass.young, .yearling, .adult] {
-            for sex in [Sex.male, .female] {
-                let n = name(species, sex, age)
-                if let i = raw.firstIndex(where: { $0.1 == age && $0.2 == n }) { raw[i].0 = .unknown } else { raw.append((sex, age, n)) }
-            }
-        }
-        return raw.map { sex, age, n in
-            let clash = raw.contains { $0.2 == n && $0.1 != age }
-            return Choice(sex: sex, age: age, title: clash ? "\(n), \(age.title(for: species))" : n)
-        }
-    }
-}
+    /// Sagt der Name das Geschlecht nicht („Rehkitz“, „Überläufer“, „Muffelwild“), muss es daneben stehen.
+    static func hidesSex(_ species: Species, _ age: AgeClass) -> Bool { name(species, .male, age) == name(species, .female, age) }
 
-extension GameName {
-    /// Die Wahlfelder in Zweierreihen: je Alter links männlich, rechts weiblich; Felder ohne Geschlecht teilen sich eine Reihe.
-    static func rows(for species: Species) -> [[Choice]] {
-        var rows: [[Choice]] = []
-        for c in choices(for: species) {
-            if let last = rows.last, last.count == 1, (last[0].sex == .unknown) == (c.sex == .unknown) { rows[rows.count - 1].append(c) } else { rows.append([c]) }
-        }
-        return rows
+    /// Eindeutig für die Aufschlüsselung: „Rehbock, Jährling“, „Überläufer, weiblich“, „Rehkitz“ (Geschlecht offen).
+    static func label(_ species: Species, _ sex: Sex, _ age: AgeClass) -> String {
+        guard species.isHoofed else { return sex.title }
+        var parts = [name(species, sex, age)]
+        let title = age.title(for: species)
+        // Nur Jährling und mehrjährig ergänzen; Jungwild hat eigene Namen, sonst stünde es doppelt.
+        if [.yearling, .adult].contains(age), !parts[0].localizedCaseInsensitiveContains(title) { parts.append(title) }
+        // „Muffelwild“ sagt weder Alter noch Geschlecht.
+        if age == .young, parts[0] == species.title { parts.append(title) }
+        if sex != .unknown, hidesSex(species, age) { parts.append(sex.title) }
+        return parts.joined(separator: ", ")
     }
 }
 
@@ -313,29 +300,6 @@ enum ScentPlume {
             let x = from + (to - from) * Double(i) / 32
             let y = slope * x + sin((x - from) * 13) * 0.022
             return CGPoint(x: x, y: y)
-        }
-    }
-
-    /// Deckkraft der Fahne vom Sitz (0) bis zur Spitze (1), dieselbe wie im gezeichneten Verlauf.
-    static func density(_ t: Double) -> Double { t < 0.5 ? 0.72 - 0.72 * t : 0.36 - 0.58 * (t - 0.5) }
-
-    /// Auf der Karte gibt es keinen Verlauf: viele dünne Lagen übereinander ergeben das Auslaufen, ohne dass man ihre Ränder sieht.
-    static let layers: [(scale: Double, opacity: Double)] = {
-        let count = 14
-        var below = 0.0
-        return (0..<count).map { i -> (scale: Double, opacity: Double) in
-            let scale = 1 - Double(i) / Double(count)
-            let target = density(scale)
-            let opacity = 1 - (1 - target) / (1 - below)
-            below = target
-            return (scale: scale, opacity: opacity)
-        }
-    }()
-
-    static func coords(_ shape: [CGPoint], from c: Coord, bearing: Double, meters: Double) -> [Coord] {
-        shape.map { p in
-            let x = Double(p.x), y = Double(p.y)
-            return c.offset(meters: hypot(x, y) * meters, bearing: bearing + atan2(y, x) * 180 / .pi)
         }
     }
 }

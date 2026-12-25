@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// Begrüßung: ein Sitz und eine große Geruchsfahne. Man sieht, was die App zeigt, bevor man etwas tut.
+/// Begrüßung: ein Sitz, eine große Geruchsfahne und daneben eine Rehfährte. Man sieht, was die App zeigt, bevor man etwas tut.
 struct WelcomeView: View {
     let onContinue: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -44,7 +44,8 @@ struct WelcomeView: View {
     }
 }
 
-/// Gezeichneter Ausschnitt eines Reviers (Beispiel, kein Kartenbild): Waldkante, Wege, der Sitz und seine Fahne bei Wind aus Südwesten.
+/// Gezeichneter Ausschnitt eines Reviers (Beispiel, kein Kartenbild): Waldkante, Wege, eine Rehfährte und der Sitz mit seiner Fahne
+/// bei Wind aus Südwesten. Die Fährte läuft an der Fahne vorbei: Dort bekommt das Reh keinen Wind.
 private struct WelcomePicture: View {
     let large: Bool
     @Environment(\.colorScheme) private var scheme
@@ -75,11 +76,16 @@ private struct WelcomePicture: View {
                                style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: [7, 6]))
                 }
                 WindArt.plume(ctx, at: seat, length: large ? 232 : 270, bearing: WindDir.sw.scentDegrees, color: AppRecipe.flagGood, lineWidth: 2)
+                trail(ctx, from: seat)
             }
             SeatPin(fit: .good, radius: large ? 32 : 27).position(seat)
-            Text(T("demo.thicket")).font(.system(size: large ? 27 : 17, weight: .semibold)).foregroundStyle(AppRecipe.ink)
+            Text(T("welcome.track")).font(.system(size: large ? 24 : 17, weight: .semibold)).foregroundStyle(AppRecipe.ink)
                 .lineLimit(1).fixedSize().modifier(Halo())
-                .position(x: max(seat.x, large ? 124 : 80), y: seat.y + (large ? 55 : 43))
+                .offset(x: 20, y: seat.y + (large ? -98 : -117))
+            Text(T("welcome.scent")).font(.system(size: large ? 24 : 17, weight: .semibold)).foregroundStyle(AppRecipe.good)
+                .lineLimit(1).fixedSize().modifier(Halo())
+                .frame(width: max(g.size.width - 24, 0), alignment: .trailing)
+                .offset(y: seat.y + (large ? -262 : -274))
         }
         .overlay(alignment: .top) { fade(.top, 60) }
         .overlay(alignment: .bottom) { fade(.bottom, 90) }
@@ -87,6 +93,17 @@ private struct WelcomePicture: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(T("q.hero"))
         .accessibilityAddTraits(.isImage)
+    }
+
+    /// Acht Tritte, abwechselnd links und rechts der Mitte.
+    private func trail(_ ctx: GraphicsContext, from seat: CGPoint) {
+        let k: CGFloat = large ? 0.86 : 1
+        for i in 0..<8 {
+            let t = CGFloat(i) / 7
+            let side: CGFloat = i % 2 == 0 ? 6 : -6
+            let p = CGPoint(x: seat.x + (-50 + 158 * t + side * 0.7) * k, y: seat.y + (-140 - 160 * t - 12 * sin(t * .pi) + side * 0.7) * k)
+            TrackArt.mark(ctx, .reh, at: p, size: 22, color: AppRecipe.ink, turn: 45)
+        }
     }
 
     private func fade(_ edge: UnitPoint, _ height: CGFloat) -> some View {

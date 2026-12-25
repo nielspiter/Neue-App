@@ -1,34 +1,46 @@
-# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). Nummern 01 bis 18 wie die Entwurfsbilder, leere Seiten zuerst.
-# 21 ohne Beispiel-Revier: Ein zweites Revier kostet, dort stünde sonst die Bezahlseite. 22 mit eingeschaltetem Apple Wetter, passend zum Wert.
+# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). 01 bis 09 heißen wie die Bilder im Meisterentwurf, leere Seiten zuerst.
+# 19 ohne Beispiel-Revier: Ein zweites Revier kostet, dort stünde sonst die Bezahlseite. 20 mit eingeschaltetem Apple Wetter, passend zum Wert.
+# 23: Die laufende Karte kommt von Apple; hat der Rechner Netz, ist sie trotzdem zu sehen. Geprüft wird dort die Zeile „Kein Netz“.
 # „-jk.dusk system“ in jeder Zeile: Sonst würde die App nach Sonnenuntergang von selbst dunkel und helle Fotos kämen dunkel heraus.
 light
-09-karte-leer -shotStage 2 -jk.dusk system
-19-strecke-leer -shotStage 2 -startTab log -jk.dusk system
-12-begruessung -shotStage 0 -jk.dusk system
-20-einstieg -shotStage 1 -jk.dusk system
-01-karte -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -jk.dusk system
-02-karte-16-uhr -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -shotHour last -jk.dusk system
-03-sitz-knapp -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -shotOpen seat -jk.dusk system
-04-eintragen -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -shotOpen menu -jk.dusk system
-05-abschuss -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -shotOpen harvestFilled -jk.dusk system
-06-einrichtung -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -shotOpen facilityFilled -jk.dusk system
-07-ansitz -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -startTab sit -jk.dusk system
-08-strecke -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -startTab log -jk.dusk system
-10-ich -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -startTab me -jk.dusk system
-11-bezahlseite -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -showPaywall YES -jk.dusk system
-21-revier-zeichnen -shotStage 2 -shotOpen draw -jk.dusk system
-22-wind -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -shotOpen wind -wind.forecast YES -jk.dusk system
-14-karte-groesste-schrift -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -jk.dusk system
-15-ansitz-groesste-schrift -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -startTab sit -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -jk.dusk system
-16-bezahlseite-groesste-schrift -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -jk.dusk system
-17-bezahlseite-gross-gerollt -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -showPaywall YES -shotScroll YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -jk.dusk system
-18-begruessung-groesste-schrift -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -jk.dusk system
+10-karte-leer -shotStage 2 -jk.dusk system
+11-strecke-leer -shotStage 2 -startTab log -jk.dusk system
+01-einstieg -shotStage 0 -jk.dusk system
+02-karte -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -jk.dusk system
+03-sitz -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -shotOpen seatBest -jk.dusk system
+04-abschuss -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -shotOpen harvestFilled -jk.dusk system
+05-strecke -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -startTab log -jk.dusk system
+06-bezahlseite -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -showPaywall YES -jk.dusk system
+07-karte-groesste-schrift -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -jk.dusk system
+12-einstieg-ausprobieren -shotStage 1 -jk.dusk system
+13-karte-16-uhr -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -shotHour last -jk.dusk system
+14-sitz-knapp -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -shotOpen seat -jk.dusk system
+15-eintragen -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -shotOpen menu -jk.dusk system
+16-einrichtung -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -shotOpen facilityFilled -jk.dusk system
+17-ansitz -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -startTab sit -jk.dusk system
+18-ich -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -startTab me -jk.dusk system
+19-revier-zeichnen -shotStage 2 -shotOpen draw -jk.dusk system
+20-wind -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -shotOpen wind -wind.forecast YES -jk.dusk system
+21-sichtungen -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -startTab log -shotOpen logSightings -jk.dusk system
+22-sichtung -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -shotOpen sighting -jk.dusk system
+23-karte-ohne-netz -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -shotOffline YES -jk.dusk system
+24-sitz-ohne-netz -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -shotOpen seatBest -shotOffline YES -jk.dusk system
+25-sitz-groesste-schrift -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -shotOpen seatBest -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -jk.dusk system
+26-abschuss-groesste-schrift -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -shotOpen harvestFilled -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -jk.dusk system
+27-ansitz-groesste-schrift -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -startTab sit -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -jk.dusk system
+28-bezahlseite-groesste-schrift -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -jk.dusk system
+29-bezahlseite-gross-gerollt -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -showPaywall YES -shotScroll YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -jk.dusk system
+30-einstieg-groesste-schrift -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -jk.dusk system
 # Fremdsprachen: die engsten Seiten (Auswahl „L-“)
-L-fr-01-karte -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -jk.language fr -AppleLanguages (fr) -AppleLocale fr_FR -jk.dusk system
-L-pl-07-ansitz -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -startTab sit -jk.language pl -AppleLanguages (pl) -AppleLocale pl_PL -jk.dusk system
-L-pl-11-bezahlseite -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -showPaywall YES -jk.language pl -AppleLanguages (pl) -AppleLocale pl_PL -jk.dusk system
+L-fr-02-karte -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -jk.language fr -AppleLanguages (fr) -AppleLocale fr_FR -jk.dusk system
+L-fr-06-bezahlseite -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -showPaywall YES -jk.language fr -AppleLanguages (fr) -AppleLocale fr_FR -jk.dusk system
+L-pl-02-karte -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -jk.language pl -AppleLanguages (pl) -AppleLocale pl_PL -jk.dusk system
+L-pl-04-abschuss -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -shotOpen harvestFilled -jk.language pl -AppleLanguages (pl) -AppleLocale pl_PL -jk.dusk system
 dark
-13-karte-dunkel -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -jk.dusk system
-23-ansitz-dunkel -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -startTab sit -jk.dusk system
-24-bezahlseite-dunkel -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -showPaywall YES -jk.dusk system
+08-karte-dunkel -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -jk.dusk system
+09-sitz-dunkel -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -shotOpen seatBest -jk.dusk system
+31-abschuss-dunkel -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -shotOpen harvestFilled -jk.dusk system
+32-strecke-dunkel -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -startTab log -jk.dusk system
+33-ansitz-dunkel -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -startTab sit -jk.dusk system
+34-bezahlseite-dunkel -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -showPaywall YES -jk.dusk system
 light

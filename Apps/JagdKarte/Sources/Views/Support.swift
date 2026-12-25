@@ -13,10 +13,12 @@ enum ScreenshotSupport {
     }
     /// `-seedDemo YES` legt das Beispiel-Revier an und ersetzt dabei alte Beispieldaten.
     static var seedDemo: Bool { UserDefaults.standard.bool(forKey: "seedDemo") }
-    /// `-shotOpen menu|harvest|harvestFilled|sighting|facility|facilityFilled|seat|draw|wind|about|data|editHarvest|logSightings`
+    /// `-shotOpen menu|harvest|harvestFilled|sighting|facility|facilityFilled|seat|seatBest|draw|wind|about|data|editHarvest|logSightings`
     static var open: String? { UserDefaults.standard.string(forKey: "shotOpen") }
     /// `-shotHour last`: letzte volle Stunde vor dem Lichtende gewählt.
     static var lastHour: Bool { UserDefaults.standard.string(forKey: "shotHour") == "last" }
+    /// `-shotOffline YES`: zeigt die App wie ohne Netz.
+    static var offline: Bool { UserDefaults.standard.bool(forKey: "shotOffline") }
     /// `-shotScroll YES`: Bezahlseite bis zum Ende gerollt.
     static var scrolled: Bool { UserDefaults.standard.bool(forKey: "shotScroll") }
 
@@ -60,7 +62,7 @@ enum DemoData {
         var name: String { T("demo.\(key)") }
     }
 
-    /// Der Sitz auf dem Foto des Sitzblatts (Wind knapp) und der auf dem Foto des Abschusses (Wind passt).
+    /// `seat` zeigt den Sitz mit knappem Wind, `seatBest` und der Abschuss den passenden.
     static var photoSeat: String { T("demo.stream") }
     static var bestSeat: String { T("demo.oak") }
 
@@ -106,8 +108,9 @@ enum DemoData {
         }
         // Das Kitz immer vor der Ricke: Führende Muttertiere sind geschützt.
         let harvests: [(Species, Sex, AgeClass, Double?, Date, String, Coord, WindDir)] = [
-            (.reh, .female, .yearling, 14, day(12, 2, 16, 31), "oak", p(0.0061, -0.0047), .w),
-            (.schwarzwild, .male, .yearling, 38, day(11, 28, 17, 5), "stream", p(-0.0002, 0.0056), .nw),
+            (.schwarzwild, .female, .yearling, 42, day(12, 19, 16, 34), "oak", p(0.0045, -0.0060), .w),
+            (.reh, .female, .yearling, 14, day(12, 2, 16, 31), "oak", p(0.0065, -0.0024), .w),
+            (.schwarzwild, .male, .yearling, 38, day(11, 28, 16, 48), "stream", p(-0.0002, 0.0056), .nw),
             (.fuchs, .male, .adult, nil, day(11, 21, 7, 40), "thicket", p(-0.0039, -0.0056), .sw),
             (.reh, .female, .adult, 16, day(11, 9, 16, 58), "meadow", p(0.0072, 0.0088), .n),
             (.reh, .female, .young, 9, day(11, 9, 16, 50), "meadow", p(0.0078, 0.0058), .n),
@@ -139,7 +142,7 @@ enum DemoData {
     }
 }
 
-/// Auswahlpille (Wildart, Geschlecht und Alter …): gewählt in Tinte, sonst ruhig grau.
+/// Auswahlpille (Geschlecht, Alter, Windrichtung): gewählt mit schwarzem Rand, sonst ruhig grau.
 struct SelectChip: View {
     let title: String
     let selected: Bool
@@ -149,13 +152,14 @@ struct SelectChip: View {
 
     var body: some View {
         Button { Haptics.tick(); action() } label: {
-            Text(title).jk(15, .medium)
+            Text(title).jk(15, selected ? .semibold : .medium)
+                .minimumScaleFactor(0.8)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 11)
                 .padding(.vertical, 8)
                 .frame(maxWidth: fills ? .infinity : nil, minHeight: 44)
-                .foregroundStyle(selected ? AppRecipe.onInk : AppRecipe.ink)
-                .background(selected ? AppRecipe.ink : AppRecipe.soft, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .foregroundStyle(AppRecipe.ink)
+                .jkChoice(selected, radius: 22)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -256,60 +260,111 @@ struct MapCredit: View {
     }
 }
 
-/// Zeichen einer Einrichtung auf der Karte: Sitze gefüllt in der Windfarbe mit Zustandsmarke (auch ohne Farben lesbar), andere als kleiner Ring.
-/// Die Tippfläche ist größer als das Zeichen, damit sie mit Handschuhen zu treffen ist.
+/// Zeichen einer Einrichtung auf der Karte: Sitze gefüllt in der Windfarbe mit Zustandsmarke, darunter Name, Urteil und der Grund; andere als kleiner
+/// Ring. Der empfohlene Sitz ist größer und trägt einen schwarzen Ring. Die Tippfläche ist größer als das Zeichen (Handschuhe).
 struct FacilityPin: View {
     let facility: Facility
     let wind: WindDir?
-    /// Lage des Namens unter dem Zeichen, `nil` = kein Platz.
-    var nameOffset: CGPoint?
-    /// Windfäden der Geruchsfahne in Bildpunkten, `nil` = keine.
-    var threads: ScentThreads?
-
-    static let seatRadius: CGFloat = 16
-    static let ringRadius: CGFloat = 6.5
-    static func radius(isSeat: Bool) -> CGFloat { isSeat ? seatRadius : ringRadius }
-    static func nameSize(isSeat: Bool, large: Bool) -> CGFloat { isSeat ? (large ? 18.5 : 14) : (large ? 15 : 11.5) }
+    /// Der Sitz, von dem unten die Rede ist.
+    var isChosen = false
+    /// Lage der Beschriftung unter dem Zeichen, `nil` = kein Platz.
+    var name: NameLayout.Spot?
+    /// Geruchsfahne in Bildpunkten, `nil` = keine.
+    var plume: ScentPlumeView?
     @Environment(\.dynamicTypeSize) private var typeSize
 
+    /// Halber Durchmesser mit Ring.
+    static func radius(isSeat: Bool, isChosen: Bool, large: Bool) -> CGFloat {
+        guard isSeat else { return 6.5 }
+        return isChosen ? (large ? 35 : 25.5) : (large ? 19 : 17)
+    }
+
+    /// Eine Zeile der Beschriftung.
+    struct Line: Equatable {
+        enum Tone { case name, state, reason }
+        let text: String
+        let size: CGFloat
+        let tone: Tone
+
+        var weight: UIFont.Weight { tone == .reason ? .medium : .semibold }
+        var box: CGSize { (text as NSString).size(withAttributes: [.font: UIFont.systemFont(ofSize: size, weight: weight)]) }
+    }
+
+    /// Name, darunter „passt nicht“ und „braucht N/NO“. Bei sehr großer Schrift nur der Name, das Zeichen am Sitz sagt das Urteil.
+    static func lines(_ f: Facility, wind: WindDir?, isChosen: Bool, large: Bool) -> [Line] {
+        guard f.kind.isSeat else { return [Line(text: f.name, size: large ? 17 : 11.5, tone: .name)] }
+        var result = [Line(text: f.name, size: large ? 24 : isChosen ? 17 : 14, tone: .name)]
+        let fit = f.fit(wind)
+        guard !large, fit != .unknown else { return result }
+        result.append(Line(text: fit.title, size: 13, tone: .state))
+        if let needs = SeatText.needs(good: f.goodWinds, wind: wind) { result.append(Line(text: needs, size: 13, tone: .reason)) }
+        return result
+    }
+
+    static func size(_ lines: [Line]) -> CGSize {
+        let boxes = lines.map(\.box)
+        return CGSize(width: boxes.map(\.width).max() ?? 0, height: boxes.map(\.height).reduce(0, +))
+    }
+
     var body: some View {
-        let isSeat = facility.kind.isSeat
+        let isSeat = facility.kind.isSeat, large = typeSize.isAccessibilitySize
         let fit = isSeat ? facility.fit(wind) : .unknown
         Group {
             if isSeat {
-                SeatPin(fit: fit, radius: Self.seatRadius, markLeads: SeatPin.markLeads(wind))
+                SeatPin(fit: fit, radius: isChosen ? (large ? 28 : 21) : (large ? 19 : 17), markLeads: SeatPin.markLeads(wind), isChosen: isChosen)
             } else {
                 Circle().fill(AppRecipe.page).overlay(Circle().strokeBorder(AppRecipe.ink, lineWidth: 2)).frame(width: 13, height: 13)
             }
         }
-        .frame(width: 48, height: 48)
+        .frame(width: isChosen && large ? 70 : 52, height: isChosen && large ? 70 : 52)
         .contentShape(Circle())
-        .background { threads }
-        .overlay {
-            if let nameOffset {
-                Text(facility.name)
-                    .font(.system(size: Self.nameSize(isSeat: isSeat, large: typeSize.isAccessibilitySize), weight: isSeat ? .semibold : .medium))
-                    .foregroundStyle(AppRecipe.ink)
-                    .lineLimit(1)
-                    .fixedSize()
-                    .modifier(Halo())
-                    .offset(x: nameOffset.x, y: nameOffset.y)
-                    .allowsHitTesting(false)
+        .background { plume }
+        .overlay { if let name { caption(name, fit, large) } }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(spoken(isSeat, fit))
+    }
+
+    private func caption(_ spot: NameLayout.Spot, _ fit: WindFit, _ large: Bool) -> some View {
+        let lines = Self.lines(facility, wind: wind, isChosen: isChosen, large: large)
+        return VStack(spacing: 0) {
+            ForEach(Array(lines.prefix(spot.isShort ? 1 : lines.count).enumerated()), id: \.offset) { item in
+                Text(item.element.text)
+                    .font(.system(size: item.element.size, weight: item.element.tone == .reason ? .medium : .semibold))
+                    .foregroundStyle(item.element.tone == .state ? AppRecipe.color(fit) : AppRecipe.ink)
             }
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(facility.name), \(facility.kind.title)\(isSeat ? ", " + fit.title : "")")
+        .lineLimit(1)
+        .fixedSize()
+        .modifier(Halo())
+        .offset(x: spot.offset.x, y: spot.offset.y)
+        .allowsHitTesting(false)
+    }
+
+    private func spoken(_ isSeat: Bool, _ fit: WindFit) -> String {
+        let needs = SeatText.needs(good: facility.goodWinds, wind: wind)
+        let parts: [String?] = [isChosen ? T("sit.best") : nil, facility.name, facility.kind.title, isSeat ? fit.title : nil, isSeat ? needs : nil]
+        return parts.compactMap { $0 }.joined(separator: ", ")
     }
 }
 
-/// Windfäden in der Fahne auf der Karte. Als Kartenlinie macht Apple sie eckig, darum werden sie hier selbst gezeichnet, wie in allen Bildern der App.
-struct ScentThreads: View {
+/// Die ganze Geruchsfahne eines Sitzes auf der Karte: ein weicher Verlauf und drei Windfäden, wie in allen Bildern der App. Als Kartenflächen
+/// übereinander waren auf dem Gerät Stufen zu sehen, darum hängt sie als eine Zeichnung am Sitz.
+struct ScentPlumeView: View {
     /// Vom Sitz bis zur Spitze der Fahne auf dem Bildschirm; enthält Maßstab und Drehung der Karte.
     let reach: CGVector
     let color: Color
+    let threadColor: Color
 
-    /// Kürzer verschwimmen die Fäden; länger ist die Karte so nah, dass Apples Linien glatt genug sind.
-    static let lengths: ClosedRange<CGFloat> = 40...300
+    /// Kürzer ist nichts zu erkennen. Ganz nah wäre die Zeichnung größer als nötig, dann zeigt sie nur die ersten 900 Punkte.
+    static let shortest: CGFloat = 6
+    static let longest: CGFloat = 900
+
+    static func capped(_ reach: CGVector) -> CGVector? {
+        let length = hypot(reach.dx, reach.dy)
+        guard length.isFinite, length >= shortest else { return nil }
+        guard length > longest else { return reach }
+        return CGVector(dx: reach.dx / length * longest, dy: reach.dy / length * longest)
+    }
 
     var body: some View {
         let length = hypot(reach.dx, reach.dy)
@@ -318,7 +373,9 @@ struct ScentThreads: View {
         Canvas { ctx, size in
             let seat = CGPoint(x: (size.width - reach.dx) / 2, y: (size.height - reach.dy) / 2)
             let bearing = atan2(Double(reach.dy), Double(reach.dx)) * 180 / .pi + 90
-            WindArt.threads(ctx, at: seat, length: length, bearing: bearing, color: color)
+            let tip = CGPoint(x: seat.x + reach.dx, y: seat.y + reach.dy)
+            ctx.fill(WindArt.shape(at: seat, length: length, bearing: bearing), with: .linearGradient(WindArt.fade(color), startPoint: seat, endPoint: tip))
+            if length > 40 { WindArt.threads(ctx, at: seat, length: length, bearing: bearing, color: threadColor) }
         }
         .frame(width: abs(reach.dx) + 2 * side, height: abs(reach.dy) + 2 * side)
         .offset(x: reach.dx / 2, y: reach.dy / 2)
@@ -328,13 +385,14 @@ struct ScentThreads: View {
     }
 }
 
-/// Runder Sitz mit Hochsitz-Zeichen und Zustandsmarke.
+/// Runder Sitz mit Hochsitz-Zeichen und Zustandsmarke; der gewählte mit schwarzem Ring.
 struct SeatPin: View {
     let fit: WindFit
     var radius: CGFloat = 16
     /// Marke oben links; zieht die Fahne dorthin, steht sie oben rechts.
     var markLeads = true
     var showsMark = true
+    var isChosen = false
 
     /// Wind aus Südost, Ost oder Süd: Die Fahne zieht nach Nordwest, West oder Nord.
     static func markLeads(_ wind: WindDir?) -> Bool { wind.map { ![.se, .e, .s].contains($0) } ?? true }
@@ -344,6 +402,12 @@ struct SeatPin: View {
             .overlay(Circle().strokeBorder(AppRecipe.page, lineWidth: radius * 0.156))
             .overlay { SeatIcon(size: radius * 1.375, line: 2.1).foregroundStyle(AppRecipe.page) }
             .frame(width: 2 * radius, height: 2 * radius)
+            .background {
+                if isChosen {
+                    let wide = radius > 24
+                    Circle().fill(AppRecipe.page).overlay(Circle().strokeBorder(AppRecipe.ink, lineWidth: wide ? 4 : 3)).padding(wide ? -7 : -4.5)
+                }
+            }
             .overlay(alignment: markLeads ? .topLeading : .topTrailing) {
                 if showsMark, let symbol = fit.symbol {
                     let size = max(14, radius * 0.66)
@@ -380,6 +444,25 @@ enum NameLayout {
         var radius: CGFloat
         /// Größe des Namens.
         var size: CGSize
+    }
+
+    /// Wo eine Beschriftung steht und ob nur der Name Platz hat.
+    struct Spot: Equatable {
+        var offset: CGPoint
+        var isShort = false
+    }
+
+    /// Erst mit Urteil und Grund; wo das nicht passt, nur der Name (`short`).
+    static func spots(_ items: [Item], short: [UUID: CGSize], in bounds: CGRect, avoiding borders: [[CGPoint]] = [], keepsSeats: Bool = false) -> [UUID: Spot] {
+        let full = place(items, in: bounds, avoiding: borders)
+        guard full.count < items.count || keepsSeats else { return full.mapValues { Spot(offset: $0) } }
+        let second = items.map { item -> Item in
+            var item = item
+            if full[item.id] == nil { item.size = short[item.id] ?? item.size }
+            return item
+        }
+        let placed = place(second, in: bounds, avoiding: borders, keepsSeats: keepsSeats)
+        return Dictionary(uniqueKeysWithValues: placed.map { ($0.key, Spot(offset: $0.value, isShort: full[$0.key] == nil)) })
     }
 
     /// Versatz der Namensmitte gegenüber dem Zeichen; fehlt der Eintrag, hat der Name keinen Platz.
@@ -451,6 +534,18 @@ struct EntryDot: View {
             .frame(width: size, height: size)
             .background(color, in: Circle())
             .overlay(Circle().stroke(AppRecipe.page, lineWidth: 2))
+    }
+}
+
+/// Abschuss auf der laufenden Karte: weißer Punkt mit dem Trittsiegel der Art, wie in der Strecke.
+struct TrackDot: View {
+    let species: Species
+
+    var body: some View {
+        TrackIcon(species: species, size: 17)
+            .frame(width: 24, height: 24)
+            .background(AppRecipe.card, in: Circle())
+            .overlay(Circle().strokeBorder(AppRecipe.ink, lineWidth: 1))
     }
 }
 

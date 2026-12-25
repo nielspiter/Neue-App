@@ -63,11 +63,37 @@ private struct JKFloat<Outline: InsettableShape>: ViewModifier {
     }
 }
 
+private struct JKSheet: ViewModifier {
+    @Environment(\.colorScheme) private var scheme
+
+    func body(content: Content) -> some View {
+        let shape = UnevenRoundedRectangle(topLeadingRadius: 28, topTrailingRadius: 28, style: .continuous)
+        content.background {
+            shape.fill(AppRecipe.page)
+                .overlay { if scheme == .dark { shape.strokeBorder(AppRecipe.hairline, lineWidth: 1) } }
+                // Reicht unter die Leiste und einen Punkt über die Seiten: Nur die obere Kante ist zu sehen.
+                .padding(.bottom, -40)
+                .padding(.horizontal, -1)
+                .shadow(color: .black.opacity(scheme == .dark ? 0 : 0.09), radius: 10, y: -4)
+        }
+    }
+}
+
 extension View {
     /// Schrift der App in Punkt, z. B. `.jk(30, .semibold)`.
     func jk(_ size: CGFloat, _ weight: Font.Weight = .regular) -> some View { modifier(JKTextModifier(size: size, weight: weight)) }
 
     func jkFloat(_ shape: some InsettableShape) -> some View { modifier(JKFloat(shape: shape)) }
+
+    /// Blatt am unteren Rand über der Karte: volle Breite, oben Radius 28. Dunkel trennt eine feine Linie statt des Schattens.
+    func jkSheet() -> some View { modifier(JKSheet()) }
+
+    /// Gewählt heißt überall: schwarzer Rand auf Weiß. Sonst eine ruhige graue Fläche.
+    func jkChoice(_ isOn: Bool, radius: CGFloat) -> some View {
+        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+        return background(isOn ? AppRecipe.page : AppRecipe.soft, in: shape)
+            .overlay { if isOn { shape.strokeBorder(AppRecipe.ink, lineWidth: 2) } }
+    }
 
     /// Karte über der Karte, Radius 24.
     func jkCard() -> some View { jkFloat(RoundedRectangle(cornerRadius: AppRecipe.cardRadius, style: .continuous)) }
@@ -161,7 +187,7 @@ struct RoundIcon: View {
     }
 }
 
-/// Gelbe Marke „Premium“ mit Schloss.
+/// Ruhige Marke „Premium“ mit Schloss.
 struct PremiumTag: View {
     var body: some View {
         HStack(spacing: 5) {
@@ -169,10 +195,10 @@ struct PremiumTag: View {
             Text(T("me.premium.name")).lineLimit(1).fixedSize()
         }
         .jk(14, .semibold)
-        .foregroundStyle(AppRecipe.onYellow)
+        .foregroundStyle(AppRecipe.ink)
         .padding(.leading, 9).padding(.trailing, 12)
         .frame(minHeight: 30)
-        .background(AppRecipe.yellow, in: Capsule())
+        .background(AppRecipe.soft, in: Capsule())
     }
 }
 
@@ -213,11 +239,11 @@ struct JKPrimaryStyle: ButtonStyle {
         configuration.label
             .jk(17, .semibold)
             .multilineTextAlignment(.center)
-            .foregroundStyle(isEnabled ? AppRecipe.onInk : AppRecipe.disabledText)
+            .foregroundStyle(isEnabled ? AppRecipe.onAction : AppRecipe.disabledText)
             .padding(.horizontal, PremiumMetrics.outer)
             .padding(.vertical, 8)
             .frame(maxWidth: .infinity, minHeight: typeSize.isAccessibilitySize ? 76 : 54)
-            .background(isEnabled ? AppRecipe.ink : AppRecipe.disabledFill, in: RoundedRectangle(cornerRadius: typeSize.isAccessibilitySize ? 38 : 27, style: .continuous))
+            .background(isEnabled ? AppRecipe.action : AppRecipe.disabledFill, in: RoundedRectangle(cornerRadius: typeSize.isAccessibilitySize ? 38 : 27, style: .continuous))
             .contentShape(Rectangle())
             .opacity(configuration.isPressed ? 0.82 : 1)
     }

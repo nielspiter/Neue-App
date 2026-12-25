@@ -29,7 +29,7 @@ func entryDates(calendar: Calendar = .current, now: Date = ScreenshotSupport.now
     return start...end.addingTimeInterval(-1)
 }
 
-/// Wildart wählen: Kacheln mit Tierzeichen für die drei zuletzt genutzten Arten, „Mehr …“ öffnet die ganze Liste.
+/// Wildart wählen: Kacheln mit Trittsiegel für die drei zuletzt genutzten Arten, „Mehr“ öffnet die ganze Liste.
 struct SpeciesTiles: View {
     let quick: [Species]
     let picked: Species?
@@ -49,14 +49,14 @@ struct SpeciesTiles: View {
 
     private func tile(_ species: Species?, title: String, isOn: Bool, action: @escaping () -> Void) -> some View {
         Button { Haptics.tick(); action() } label: {
-            VStack(spacing: 5) {
-                GameIcon(species: species)
-                Text(title).jk(13, isOn ? .semibold : .medium).lineLimit(1).minimumScaleFactor(0.7)
+            VStack(spacing: 8) {
+                TrackIcon(species: species, size: 42)
+                Text(title).jk(14, isOn ? .semibold : .medium).lineLimit(1).minimumScaleFactor(0.7)
             }
-            .foregroundStyle(isOn ? AppRecipe.onInk : AppRecipe.ink)
+            .foregroundStyle(AppRecipe.ink)
             .padding(.horizontal, 5)
-            .frame(maxWidth: .infinity, minHeight: 74)
-            .background(isOn ? AppRecipe.ink : AppRecipe.soft, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .frame(maxWidth: .infinity, minHeight: 96)
+            .jkChoice(isOn, radius: 18)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -145,6 +145,33 @@ private struct QuietSymbolStyle: ButtonStyle {
         configuration.label
             .foregroundStyle(isEnabled ? AppRecipe.ink : AppRecipe.muted.opacity(0.5))
             .opacity(configuration.isPressed ? 0.5 : 1)
+    }
+}
+
+/// Große Zahl zwischen zwei runden Knöpfen 56, auch mit Handschuhen zu treffen.
+private struct StepRow<Middle: View>: View {
+    let canLess: Bool
+    let canMore: Bool
+    let less: String
+    let more: String
+    let onStep: (Int) -> Void
+    @ViewBuilder var middle: Middle
+
+    var body: some View {
+        HStack(spacing: 8) {
+            button("minus", -1, less).disabled(!canLess)
+            middle.frame(maxWidth: .infinity)
+            button("plus", 1, more).disabled(!canMore)
+        }
+    }
+
+    private func button(_ symbol: String, _ step: Int, _ label: String) -> some View {
+        Button { Haptics.tick(); onStep(step) } label: {
+            Image(systemName: symbol).font(.system(size: 20, weight: .medium)).frame(width: 56, height: 56)
+                .background(AppRecipe.soft, in: Circle()).contentShape(Circle())
+        }
+        .buttonStyle(QuietSymbolStyle())
+        .accessibilityLabel(label)
     }
 }
 
@@ -263,39 +290,43 @@ private struct NoteSheet: View {
     }
 }
 
-/// Kartenstück am Ort des Eintrags mit der Fahne des Sitzes.
+/// Kartenstück am Ort des Eintrags: das Trittsiegel der gewählten Art und die Fahne, mit der man dort saß.
 private struct PlaceCard: View {
     let coord: Coord?
+    let species: Species?
     let isSeat: Bool
     let fit: WindFit
     let wind: WindDir?
     let strength: Int?
-    let boundary: [Coord]
 
     var body: some View {
         GeometryReader { g in
-            let mid = CGPoint(x: g.size.width * 0.445, y: g.size.height * 0.59)
             if let coord {
-                let map = RevierFit(around: coord, meters: 500, radius: 87, mid: mid)
+                // Weht die Fahne nach Westen, steht der Punkt rechts, damit sie ins Bild passt.
+                let west = wind.map { [WindDir.ne, .e, .se].contains($0) } ?? false
+                let mid = CGPoint(x: g.size.width * (west ? 0.75 : 0.25), y: g.size.height * 0.4)
+                let map = RevierFit(around: coord, meters: 500, radius: 100, mid: mid)
                 MapImage(fit: map, size: g.size)
                 Canvas { ctx, _ in
-                    if boundary.count >= 3 {
-                        ctx.stroke(map.path(boundary), with: .color(AppRecipe.ink), style: StrokeStyle(lineWidth: 2.2, lineJoin: .round))
-                    }
                     if isSeat, let wind {
                         WindArt.plume(ctx, at: mid, length: map.length(meters: ScentFlag.length(strength)), bearing: wind.scentDegrees,
                                       color: fit == .unknown ? AppRecipe.ink : AppRecipe.flagColor(fit))
                     }
+                    if let species { TrackArt.disc(ctx, species, at: mid, radius: 24, isLatest: true) }
                 }
-                Group {
-                    if isSeat { SeatPin(fit: fit, radius: 18, showsMark: false) } else { SpotDot(rank: 0) }
+                if species == nil {
+                    Group {
+                        if isSeat { SeatPin(fit: fit, radius: 20) } else { Circle().fill(AppRecipe.ink).overlay(Circle().strokeBorder(AppRecipe.page, lineWidth: 3)).frame(width: 24, height: 24) }
+                    }
+                    .position(mid)
                 }
-                .position(mid)
+                MapCredit().modifier(Halo()).padding(.leading, 14).padding(.bottom, 8)
+                    .frame(width: g.size.width, height: g.size.height, alignment: .bottomLeading)
             } else {
                 AppRecipe.soft
             }
         }
-        .frame(height: 116)
+        .frame(height: 110)
         .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
         .accessibilityHidden(true)
     }
@@ -311,6 +342,7 @@ struct HarvestForm: View {
     @Environment(\.modelContext) private var context
     @Environment(WindStore.self) private var wind
     @Environment(LocationProvider.self) private var location
+    @Environment(MapFocus.self) private var focus
     @Query(sort: \Facility.name) private var facilities: [Facility]
     @Query(sort: \Revier.created) private var reviere: [Revier]
     @Query(sort: \Harvest.date, order: .reverse) private var harvests: [Harvest]
@@ -390,8 +422,7 @@ struct HarvestForm: View {
     private var titleText: String {
         guard let species else { return T("entry.harvest") }
         guard species.isHoofed, sex != .unknown || age != .unknown else { return species.title }
-        let choice = GameName.choices(for: species).first { isSelected($0, species) }
-        return choice?.title ?? GameName.name(species, sex, age)
+        return GameName.label(species, sex, age)
     }
 
     /// Wind, der zu diesem Eintrag gehört: beim Bearbeiten der von damals, sonst der von jetzt.
@@ -403,11 +434,9 @@ struct HarvestForm: View {
     private var placeSection: some View {
         VStack(alignment: .leading, spacing: 0) {
             let f = facilities.first { $0.id == seat }
-            PlaceCard(coord: coord, isSeat: seatName != nil, fit: seatName == nil ? .unknown : f?.fit(entryWind) ?? .unknown,
-                      wind: entryWind, strength: entryStrength, boundary: reviere.first { r in coord.map { Geo.contains(r.boundary, $0) } ?? false }?.boundary ?? [])
-            if coord != nil { MapCredit().padding(.top, 5) }
+            PlaceCard(coord: coord, species: species, isSeat: seatName != nil, fit: seatName == nil ? .unknown : f?.fit(entryWind) ?? .unknown,
+                      wind: entryWind, strength: entryStrength)
             WhereWhenRow(title: f?.name ?? placeText ?? T("place.pick"), detail: summary, isMissing: coord == nil) { showDetails = true }
-            JKLine()
         }
     }
 
@@ -417,97 +446,72 @@ struct HarvestForm: View {
         return [date.entryTime, hunt.title, wind].compactMap { $0 }.joined(separator: ", ")
     }
 
+    /// Wildart als Kacheln, dann das Alter, dann das Geschlecht. Beides steht bei jedem Schalenwild, auch bei Frischling, Überläufer und Kitz.
     private var speciesSection: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            FormLabel(text: T("form.species")).padding(.top, 14).padding(.bottom, 8)
+        VStack(alignment: .leading, spacing: 10) {
             SpeciesTiles(quick: Species.quick(recent: harvests.map(\.species)), picked: species, onPick: pick) { showAll = true }
             if let species {
-                FormLabel(text: T(species.isHoofed ? "form.sexAge" : "csv.sex")).padding(.top, 16).padding(.bottom, 8)
+                // Zweiter Tipp nimmt die Wahl zurück.
                 if species.isHoofed {
-                    // Je Alter eine Reihe, links männlich, rechts weiblich; ein Feld ohne Geschlecht („Rehkitz“) füllt sie ganz.
-                    let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 6)) : AnyLayout(HStackLayout(spacing: 6))
-                    VStack(spacing: 6) {
-                        ForEach(GameName.rows(for: species), id: \.self) { row in
-                            layout {
-                                ForEach(row) { choiceChip($0, species, fills: true) }
-                            }
+                    chipRow {
+                        ForEach(GameName.ages(for: species)) { a in
+                            SelectChip(title: GameName.ageTitle(species, a), selected: age == a, fills: true) { age = age == a ? .unknown : a }
                         }
                     }
-                } else {
-                    FlowLayout(spacing: 6) { ForEach(GameName.choices(for: species)) { choiceChip($0, species, fills: false) } }
+                }
+                chipRow {
+                    ForEach([Sex.male, .female]) { s in
+                        SelectChip(title: s.title, selected: sex == s, fills: true) { sex = sex == s ? .unknown : s }
+                    }
                 }
             }
         }
+        .padding(.top, 4)
     }
 
-    private func choiceChip(_ c: GameName.Choice, _ species: Species, fills: Bool) -> some View {
-        SelectChip(title: c.title, selected: isSelected(c, species), fills: fills) {
-            // Zweiter Tipp nimmt die Wahl zurück.
-            if species.isHoofed, isSelected(c, species) {
-                sex = .unknown
-                age = .unknown
-            } else {
-                sex = c.sex
-                age = c.age
-            }
-        }
+    private func chipRow(@ViewBuilder _ chips: () -> some View) -> some View {
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 6)) : AnyLayout(HStackLayout(spacing: 6))
+        return layout { chips() }
     }
 
-    private func isSelected(_ c: GameName.Choice, _ species: Species) -> Bool {
-        sex == c.sex && (age == c.age || !species.isHoofed)
-    }
-
+    /// Gewicht als große Zahl. Tipp auf die Zahl öffnet die Tasten.
     private var weightSection: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            JKLine().padding(.top, 18)
-            let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: 12))
-            layout {
-                Text(T("form.weight")).jk(16).foregroundStyle(AppRecipe.ink).fixedSize(horizontal: false, vertical: true)
-                if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
-                weightField
+        VStack(spacing: 4) {
+            let kg = WeightInput.parse(weight) ?? 0
+            StepRow(canLess: kg > 1, canMore: kg < 400, less: T("form.weight.less"), more: T("form.weight.more")) {
+                weight = WeightInput.step(weight, by: Double($0))
+            } middle: {
+                VStack(spacing: 2) {
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        TextField("–", text: $weight)
+                            .keyboardType(.decimalPad)
+                            .multilineTextAlignment(.center)
+                            .focused($weightFocused)
+                            .jk(typeSize.isAccessibilitySize ? 52 : 76, .light)
+                            .monospacedDigit()
+                            .foregroundStyle(weightInvalid ? AppRecipe.bad : AppRecipe.ink)
+                            .fixedSize()
+                            // Die Linie zeigt, dass man hier tippen kann.
+                            .overlay(alignment: .bottom) { Rectangle().fill(AppRecipe.other).frame(height: 1) }
+                            .accessibilityLabel(T("form.weight"))
+                        Text("kg").jk(22).foregroundStyle(AppRecipe.muted).accessibilityHidden(true)
+                    }
+                    .lineLimit(1)
+                    Text(T("form.dressed")).jk(15).foregroundStyle(AppRecipe.muted).accessibilityHidden(true)
+                }
+                .contentShape(Rectangle())
+                .onTapGesture { weightFocused = true }
             }
-            .padding(.vertical, 10)
-            if weightInvalid { Text(T("form.weight.invalid")).jk(13).foregroundStyle(AppRecipe.bad).padding(.bottom, 8) }
+            if weightInvalid { Text(T("form.weight.invalid")).jk(13).foregroundStyle(AppRecipe.bad) }
         }
+        .padding(.top, 22)
+        .padding(.bottom, 14)
     }
 
-    /// Ein Feld mit Minus und Plus: Man sieht, dass es zu bedienen ist. Tipp auf die Zahl öffnet die Tasten.
-    private var weightField: some View {
-        HStack(spacing: 0) {
-            weightButton("minus", -1, "form.weight.less").disabled((WeightInput.parse(weight) ?? 0) <= 1)
-            HStack(alignment: .firstTextBaseline, spacing: 5) {
-                TextField("–", text: $weight)
-                    .keyboardType(.decimalPad)
-                    .multilineTextAlignment(.trailing)
-                    .focused($weightFocused)
-                    .jk(26)
-                    .foregroundStyle(weightInvalid ? AppRecipe.bad : AppRecipe.ink)
-                    .fixedSize()
-                    .accessibilityLabel(T("form.weight"))
-                Text("kg").jk(15).foregroundStyle(AppRecipe.muted).accessibilityHidden(true)
-            }
-            .lineLimit(1)
-            .frame(minWidth: 74, minHeight: 48)
-            .contentShape(Rectangle())
-            .onTapGesture { weightFocused = true }
-            weightButton("plus", 1, "form.weight.more").disabled((WeightInput.parse(weight) ?? 0) >= 400)
-        }
-        .fixedSize()
-        .background(AppRecipe.soft, in: Capsule())
-    }
-
-    private func weightButton(_ symbol: String, _ delta: Double, _ label: String) -> some View {
-        Button { Haptics.tick(); weight = WeightInput.step(weight, by: delta) } label: {
-            Image(systemName: symbol).font(.system(size: 17, weight: .medium)).frame(width: 48, height: 48).contentShape(Rectangle())
-        }
-        .buttonStyle(QuietSymbolStyle())
-        .accessibilityLabel(T(label))
-    }
-
-    /// Foto und Notiz: zwei ruhige Knöpfe, mit Inhalt zeigen sie ihn.
+    /// Foto und Notiz: zwei Textknöpfe, mit Inhalt zeigen sie ihn.
     private var extras: some View {
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
-        return VStack(alignment: .leading, spacing: 8) {
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 4)) : AnyLayout(HStackLayout(spacing: 34))
+        return VStack(spacing: 4) {
             layout {
                 Button { if photo == nil { pickPhoto = true } else { showPhoto = true } } label: {
                     HStack(spacing: 10) {
@@ -521,6 +525,7 @@ struct HarvestForm: View {
                         }
                         Text(T("form.photo.short"))
                     }
+                    .frame(minHeight: 48).contentShape(Rectangle())
                 }
                 .accessibilityLabel(T(photo == nil ? "form.photo" : "form.photo.change"))
                 Button { showNote = true } label: {
@@ -528,12 +533,14 @@ struct HarvestForm: View {
                         Image(systemName: "pencil").imageScale(.medium)
                         Text(note.isEmpty ? T("form.note") : note).lineLimit(1)
                     }
+                    .frame(minHeight: 48).contentShape(Rectangle())
                 }
             }
-            .buttonStyle(JKQuietStyle(minHeight: 48))
+            .jk(17, .medium)
+            .buttonStyle(QuietSymbolStyle())
             if photoFailed { Text(T("form.photo.failed")).jk(13).foregroundStyle(AppRecipe.bad).fixedSize(horizontal: false, vertical: true) }
         }
-        .padding(.top, 4)
+        .frame(maxWidth: .infinity)
     }
 
     private var photoSheet: some View {
@@ -583,10 +590,10 @@ struct HarvestForm: View {
             seat = facilityID ?? nearestSeat()?.id
             autoSeat = facilityID == nil ? seat : nil
             if ScreenshotSupport.open == "harvestFilled" {
-                species = .reh
+                species = .schwarzwild
                 sex = .female
-                age = .adult
-                weight = "16"
+                age = .yearling
+                weight = "42"
             }
             return
         }
@@ -652,7 +659,13 @@ struct HarvestForm: View {
         if editing == nil { h.wind = entryWind }
         h.note = note
         h.photo = photo
-        if editing == nil { context.insert(h) }
+        if editing == nil {
+            context.insert(h)
+            // Gleich zur Strecke: Dort steht das neue Stück obenan und als schwarzer Punkt im Revier.
+            focus.seatID = nil
+            focus.showsSightings = false
+            focus.tab = "log"
+        }
         try? context.save()
         dismiss()
     }
@@ -716,18 +729,14 @@ struct SightingForm: View {
             WhereWhenRow(title: facilities.first { $0.id == seat }?.name ?? placeText ?? T("place.pick"), detail: date.entryTime, isMissing: coord == nil) {
                 showDetails = true
             }
-            JKLine()
-            FormLabel(text: T("form.species")).padding(.top, 14).padding(.bottom, 8)
             SpeciesTiles(quick: Species.quick(recent: sightings.map(\.species)), picked: species, onPick: { species = $0 }) { showAll = true }
-            JKLine().padding(.top, 18)
-            HStack(spacing: 14) {
-                Text(T("form.number")).jk(16).foregroundStyle(AppRecipe.ink)
-                Spacer(minLength: 0)
-                countButton("minus", -1).disabled(count <= 1)
-                Text("\(count)").jk(36, .light).foregroundStyle(AppRecipe.ink).frame(minWidth: 44)
-                countButton("plus", 1).disabled(count >= 99)
+            StepRow(canLess: count > 1, canMore: count < 99, less: T("form.number"), more: T("form.number")) { count += $0 } middle: {
+                VStack(spacing: 2) {
+                    Text("\(count)").jk(76, .light).monospacedDigit().foregroundStyle(AppRecipe.ink).lineLimit(1).minimumScaleFactor(0.6)
+                    Text(T("form.number")).jk(15).foregroundStyle(AppRecipe.muted)
+                }
             }
-            .padding(.vertical, 8)
+            .padding(.vertical, 22)
             // Vorgelesen ein Regler: nach oben und unten wischen ändert die Zahl.
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(T("form.number"))
@@ -757,10 +766,6 @@ struct SightingForm: View {
             Button(T("common.cancel"), role: .cancel) {}
         }
         .onAppear(perform: load)
-    }
-
-    private func countButton(_ symbol: String, _ step: Int) -> some View {
-        Button { Haptics.tick(); count += step } label: { RoundIcon(symbol: symbol) }.buttonStyle(.plain)
     }
 
     private func load() {
@@ -1035,7 +1040,7 @@ struct SpeciesPicker: View {
                     dismiss()
                 } label: {
                     HStack(spacing: 12) {
-                        GameIcon(species: s, height: 24).foregroundStyle(AppRecipe.ink)
+                        TrackIcon(species: s, size: 26)
                         Text(s.title).jk(16).foregroundStyle(AppRecipe.ink)
                         Spacer()
                         if s == selection { Image(systemName: "checkmark").foregroundStyle(AppRecipe.ink) }

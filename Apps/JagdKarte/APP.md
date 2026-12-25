@@ -14,19 +14,21 @@ zeigt die App, welcher Sitz zum Wind passt, dazu Büchsenlicht und Mond. Kein Ko
 | Preis-Grund | Preis-Regel: Leitbild Jagdgefährte PLUS 24,99 €/Jahr (hunterco.de/pricing, 14.12.2026), bis 10 % darunter; Umfeld Waidly einmalig 12,99 €, onX 34,99 $/Jahr |
 | Gratis | 1 Revier, 8 Einrichtungen, Strecke und Sichtungen unbegrenzt, „Welcher Sitz passt heute?“, Streckenliste als Text |
 | Premium | unbegrenzt Reviere und Einrichtungen, Strecke je Sitz, Streckenliste als Tabelle (CSV); Wind aus Apple Wetter ist gratis |
-| Aufbau (Vorschlag für `docs/VARIANTEN.md`) | eigene schwebende Leiste mit gelbem Plus (statt der Kern-Leiste), eigene Begrüßung und Bezahlseite; Kern-Werte: dock · segments · tiles · mittig · planThenMain · comparison · calm · none · cards · outlined · capsule, solid · grouped · default, bold (Abstand zu den vergebenen Zeilen neu prüfen); strenge Gestaltung `system = .premium` |
+| Aufbau (Vorschlag für `docs/VARIANTEN.md`) | eigene feste Leiste mit schwarzem Plus (statt der Kern-Leiste), Blätter mit runden Ecken über der Karte, eigene Begrüßung und Bezahlseite; Kern-Werte: dock · segments · tiles · mittig · planThenMain · comparison · calm · none · cards · outlined · capsule, solid · grouped · default, bold (Abstand zu den vergebenen Zeilen neu prüfen); strenge Gestaltung `system = .premium` |
 | Schrift | San Francisco (Systemschrift), wächst mit der iPhone-Schriftgröße bis zu festen Obergrenzen (`Sources/Fonts.swift`) |
-| Farben | Weiß, fast schwarze Tinte `#111214` für Knöpfe, Gelb `#FFC700` nur für Plus, Büchsenlicht, Premium-Marke und dritte Wildart; Wind als Schrift `#0B7A50` · `#B34700` · `#CB1F3B`, als Fahne `#12935F` · `#EA7A0B` · `#D62843` |
+| Farben | Weiß, fast schwarze Tinte `#111214` für Knöpfe, Gelb nur für Büchsenlicht; Wind als Schrift `#086A44` · `#8F3A00` · `#A81330`, als Fahne `#0F8655` · `#BE5800` · `#CF2440`, immer mit Zeichen (Haken, Halbkreis, Kreuz); Werte für Dunkel in `Sources/Recipe.swift` |
 | Leitbild | Jagdgefährte (DACH), Abgleich onX Hunt, Gegner Waidly (`LEITBILD.md`); Entwürfe `entwuerfe/`, Seite https://claude.ai/artifact/EC5T4SgGJZWNZYGr4n7igT |
 
 ## Eigener Nutzen (Apple 4.3)
-- **„Beste Wahl heute“:** Karte mit der Geruchsfahne an jedem Sitz, darunter genau eine Empfehlung und die Stunden bis zum Ende des Büchsenlichts.
+- **„Beste Wahl heute“:** Karte mit der Geruchsfahne an jedem Sitz, darunter genau eine Empfehlung und das maßstäbliche Band des
+  Büchsenlichts. Der empfohlene Sitz trägt den schwarzen Ring, „knapp“ und „passt nicht“ nennen den Grund („braucht N/NO“).
   Regel (`SeatOutlook.swift`, getestet): Der Sitz muss jetzt passen („knapp“ zählt nicht), dann gewinnt der, der am längsten passt, dann der nähere
   (nur bis 20 km), dann der Name. Aussagen über später nur mit lückenloser Apple-Vorhersage bis zum Lichtende; bei Handwind, ohne Netz oder mit
   Lücke heißt es „Beste Wahl jetzt“ ohne „bis“. Passt keiner, nennt die App den nächsten passenden Sitz mit Uhrzeit oder sagt, dass keiner passt.
 - **Büchsenlicht, Nachtzeit (§ 19 BJagdG), Mondphase, Mondauf- und -untergang auf dem Gerät gerechnet**, ohne Netz.
-- **Sitz-Karte:** Entfernungsringe 100/200/300 m, letzte Erlegung und Sichtung am Sitz, „Abschuss hier“.
-- **Strecke nach Jagdjahr** mit weidmännischen Namen (Rehbock, Ricke, Überläufer …), Punkte am Ort im Revierbild, Streckenliste als Vorlage.
+- **Sitz-Karte:** Windrose mit Zeiger für jetzt und nach dem Drehen, Entfernungsringe 100/200/300 m (Menü, Vorgabe aus), letzte Erlegung und Sichtung am Sitz, „Abschuss hier“.
+- **Strecke nach Jagdjahr** mit weidmännischen Namen (Rehbock, Ricke, Überläufer …), Trittsiegel am Ort im Revierbild (nur Reh, Schwarzwild,
+  Fuchs, Dachs, Feldhase; alle anderen ein neutraler Punkt, bis eine Jägerin oder ein Jäger die Form bestätigt), Streckenliste als Vorlage.
 - **Strecke je Sitz** (Premium) aus eigenen Einträgen.
 
 ## Datenblatt
@@ -37,6 +39,7 @@ Apple-Wetter-Hinweis (Logo + „Datenquellen“) steht auf Karte, Sitzseite, Ans
 
 ## Besonderheiten
 - Keine Flurstücke, Eigentümer oder Katasterdaten (Rahmen der Steuerung 14.12.2026).
+- Ohne Netz: Zeile „Kein Netz, Wind von 9:41“ auf der Karte (`NetState.swift`), fehlende Kartenbilder kommen nach.
 - Keine Offline-Kartenpakete (MapKit bietet das nicht); ehrlich auf Bezahlseite und Hilfe.
 - Jagdzeiten erst mit geprüfter Tabelle (Quelle, Fassung, Prüfdatum je Land), bis dahin nicht angezeigt.
 - Streckenliste ist eine Vorlage, keine Meldung an Behörden.

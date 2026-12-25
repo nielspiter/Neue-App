@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Strecke: das Revier als Ausschnitt mit einem Punkt je Eintrag, daneben Zahl und Wildarten, dann die Liste und die Aufschlüsselung für die Meldung.
+/// Strecke: das Revier als Ausschnitt mit einem Trittsiegel je Eintrag, das jüngste schwarz, daneben Zahl und Wildarten, dann die Liste und die Aufschlüsselung für die Meldung.
 /// Streckenliste teilen (Text gratis, Tabelle mit Premium). Vorlage für die amtliche Meldung, keine Meldung an Behörden.
 struct LogView: View {
     let onEntry: (EntryKind) -> Void
@@ -14,7 +14,6 @@ struct LogView: View {
     @Query(sort: \Sighting.date, order: .reverse) private var sightings: [Sighting]
     @Query(sort: \Facility.name) private var facilities: [Facility]
     @Query(sort: \Revier.created) private var reviere: [Revier]
-    @State private var showSightings = false
     /// Nur gesetzt, wenn jemand ein Jahr gewählt hat; sonst gilt immer das laufende Jagdjahr (auch nach dem 1. April bei offener App).
     @State private var pickedYear: Int?
     @State private var filter: Species?
@@ -23,6 +22,7 @@ struct LogView: View {
     @State private var editingSighting: Sighting?
     @Environment(\.dynamicTypeSize) private var typeSize
 
+    private var showSightings: Bool { focus.showsSightings }
     private var currentYear: Int { HuntingYear.startYear(of: ScreenshotSupport.now) }
     private var year: Int { pickedYear ?? currentYear }
     private var logFilter: LogFilter { LogFilter(year: year, species: filter, revierID: activeRevier?.id) }
@@ -66,7 +66,7 @@ struct LogView: View {
                     harvestRows
                     summary
                 }
-                Color.clear.frame(height: FloatingBar.reserve - 20).logRow()
+                Color.clear.frame(height: TabStrip.reserve).logRow()
             }
             .listStyle(.plain)
             .environment(\.defaultMinListRowHeight, 1)
@@ -79,33 +79,27 @@ struct LogView: View {
             // Beispieldaten kommen erst nach dem ersten Zeichnen an.
             .onChange(of: harvests.count, initial: true) { _, _ in
                 if ScreenshotSupport.open == "editHarvest", editingHarvest == nil { editingHarvest = yearHarvests.first }
-                if ScreenshotSupport.open == "logSightings" { showSightings = true }
+                if ScreenshotSupport.open == "logSightings" { focus.showsSightings = true }
             }
         }
     }
 
-    /// Zwei Felder in einer ruhigen Kapsel; bei sehr großer Schrift untereinander.
+    /// Zwei Wörter: Das gewählte ist schwarz und fett. Bei sehr großer Schrift untereinander.
     private var switcher: some View {
-        let layout = big ? AnyLayout(VStackLayout(spacing: 0)) : AnyLayout(HStackLayout(spacing: 0))
+        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: 26))
         return layout {
             switchField(T("map.layer.harvests"), false)
             switchField(T("map.layer.sightings"), true)
         }
-        .padding(3)
-        .background(AppRecipe.soft, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-        .padding(.top, 6)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func switchField(_ title: String, _ sightings: Bool) -> some View {
         let isOn = showSightings == sightings
-        return Button { Haptics.tick(); showSightings = sightings } label: {
-            Text(title).jk(15, isOn ? .semibold : .regular).foregroundStyle(isOn ? AppRecipe.ink : AppRecipe.muted)
-                .lineLimit(1).minimumScaleFactor(0.7)
-                .padding(.horizontal, 8)
-                .frame(maxWidth: .infinity, minHeight: 38)
-                .background {
-                    if isOn { Capsule().fill(AppRecipe.card).shadow(color: .black.opacity(0.10), radius: 3, y: 1) }
-                }
+        return Button { Haptics.tick(); focus.showsSightings = sightings } label: {
+            Text(title).jk(17, isOn ? .semibold : .regular).foregroundStyle(isOn ? AppRecipe.ink : AppRecipe.muted)
+                .lineLimit(1)
+                .frame(minHeight: 44)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -172,7 +166,7 @@ struct LogView: View {
         showSightings ? yearSightings.map { ($0.species, $0.count, $0.coord) } : yearHarvests.map { ($0.species, 1, $0.coord) }
     }
 
-    /// Rang der Wildarten im ganzen Jahr (nicht im gefilterten), damit eine Art beim Filtern ihre Farbe behält.
+    /// Rang der Wildarten im ganzen Jahr (nicht im gefilterten), damit beim Filtern alle zur Wahl stehen.
     private var ranks: [SpeciesCount] {
         var rule = logFilter
         rule.species = nil
@@ -189,22 +183,24 @@ struct LogView: View {
         let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14)) : AnyLayout(HStackLayout(alignment: .top, spacing: 20))
         layout {
             if let pictured {
-                let rank = Dictionary(uniqueKeysWithValues: order.enumerated().map { ($0.element.species, $0.offset) })
+                let inside = places.filter { Geo.contains(pictured.boundary, $0.coord) }
                 VStack(alignment: .leading, spacing: 4) {
-                    RevierCutout(boundary: pictured.boundary, spots: places.filter { Geo.contains(pictured.boundary, $0.coord) }
-                        .map { SpotMark(coord: $0.coord, rank: rank[$0.species] ?? 3) })
-                        .frame(width: 200, height: 204)
+                    // Die Liste beginnt mit dem Neuesten: Das jüngste Stück ist der schwarze Punkt.
+                    RevierCutout(boundary: pictured.boundary, spots: inside.enumerated().map {
+                        SpotMark(coord: $0.element.coord, species: $0.element.species, isLatest: $0.offset == 0)
+                    })
+                        .frame(width: 196, height: 204)
                     MapCredit()
                 }
             }
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text("\(total)").jk(68, .light).foregroundStyle(AppRecipe.ink)
-                    Text(T(showSightings ? "log.seen" : "log.pieces")).jk(15).foregroundStyle(AppRecipe.muted)
+                    Text("\(total)").jk(92, .light).foregroundStyle(AppRecipe.ink)
+                    Text(T(showSightings ? "log.seen" : "log.pieces")).jk(18).foregroundStyle(AppRecipe.ink)
                 }
                 .lineLimit(1).minimumScaleFactor(0.6)
                 .accessibilityElement(children: .combine)
-                Text(T("log.year") + " " + HuntingYear.title(startYear: year)).jk(13).foregroundStyle(AppRecipe.muted)
+                Text(T("log.year") + " " + HuntingYear.title(startYear: year)).jk(15).foregroundStyle(AppRecipe.muted)
                     .fixedSize(horizontal: false, vertical: true)
                 if let name = activeRevier?.name { Text(name).jk(13).foregroundStyle(AppRecipe.muted) }
                 VStack(alignment: .leading, spacing: 0) { legend(order) }.padding(.top, 8)
@@ -217,22 +213,22 @@ struct LogView: View {
 
     /// Drei häufigste Arten einzeln, der Rest als „Andere“. Tipp filtert, zweiter Tipp zeigt wieder alles.
     @ViewBuilder private func legend(_ ranks: [SpeciesCount]) -> some View {
-        ForEach(Array(ranks.prefix(3).enumerated()), id: \.element.id) { item in
-            let isOn = filter == item.element.species
-            Button { Haptics.tick(); filter = isOn ? nil : item.element.species } label: {
-                legendRow(rank: item.offset, title: item.element.species.title, count: item.element.count)
+        ForEach(ranks.prefix(3)) { item in
+            let isOn = filter == item.species
+            Button { Haptics.tick(); filter = isOn ? nil : item.species } label: {
+                legendRow(item.species, title: item.species.title, count: item.count)
                     .opacity(filter == nil || isOn ? 1 : 0.45)
             }
             .buttonStyle(.plain)
             .accessibilityAddTraits(isOn ? .isSelected : [])
         }
         let rest = ranks.dropFirst(3).reduce(0) { $0 + $1.count }
-        if rest > 0 { legendRow(rank: 3, title: T("log.others"), count: rest) }
+        if rest > 0 { legendRow(.sonstige, title: T("log.others"), count: rest) }
     }
 
-    private func legendRow(rank: Int, title: String, count: Int) -> some View {
+    private func legendRow(_ species: Species, title: String, count: Int) -> some View {
         HStack(spacing: 7) {
-            SpotDot(rank: rank)
+            TrackIcon(species: species, size: 22)
             Text(title).jk(15).lineLimit(1).minimumScaleFactor(0.75)
             Spacer(minLength: 4)
             Text("\(count)").jk(15, .semibold)
@@ -306,7 +302,7 @@ struct LogView: View {
         return VStack(alignment: .leading, spacing: 3) {
             countRow(item.species.title, item.count).jk(16, .semibold).foregroundStyle(AppRecipe.ink)
             if showsLines {
-                ForEach(lines) { line in countRow(countLabel(line), line.count).jk(15).foregroundStyle(AppRecipe.muted) }
+                ForEach(lines) { line in countRow(GameName.label(line.species, line.sex, line.age), line.count).jk(15).foregroundStyle(AppRecipe.muted) }
             }
         }
         .accessibilityElement(children: .combine)
@@ -320,25 +316,12 @@ struct LogView: View {
         }
     }
 
-    /// Weidmännischer Name, dazu die Altersklasse, wenn der Name sie nicht schon enthält („Rehbock, Jährling“).
-    private func countLabel(_ line: Tally.Line) -> String {
-        guard line.species.isHoofed else { return line.sex.title }
-        let name = GameName.name(line.species, line.sex, line.age)
-        let age = line.age.title(for: line.species)
-        // Nur Jährling/mehrjährig ergänzen; Jungwild hat eigene Namen („Rehkitz“, „Frischling“) – sonst stünde es doppelt.
-        guard [.yearling, .adult].contains(line.age), !name.localizedCaseInsensitiveContains(age) else { return name }
-        return "\(name), \(age)"
-    }
-
     // MARK: Listen
 
     private var harvestRows: some View {
-        let items = yearHarvests
-        return ForEach(Array(items.enumerated()), id: \.element.id) { item in
-            let h = item.element
+        ForEach(yearHarvests) { h in
             Button { editingHarvest = h } label: {
-                LogRow(date: h.date, showsDate: item.offset == 0 || !Calendar.current.isDate(items[item.offset - 1].date, inSameDayAs: h.date),
-                       title: h.displayName, detail: detail(h.facilityID, h.date), weight: h.weightKg.map { T("form.kg", WeightInput.text($0)) },
+                LogRow(date: h.date, title: h.displayName, detail: detail(h.facilityID, h.date), weight: h.weightKg.map { T("form.kg", WeightInput.text($0)) },
                        wind: h.wind, hasPhoto: h.photo != nil)
             }
             .buttonStyle(.plain)
@@ -349,12 +332,9 @@ struct LogView: View {
     }
 
     private var sightingRows: some View {
-        let items = yearSightings
-        return ForEach(Array(items.enumerated()), id: \.element.id) { item in
-            let s = item.element
+        ForEach(yearSightings) { s in
             Button { editingSighting = s } label: {
-                LogRow(date: s.date, showsDate: item.offset == 0 || !Calendar.current.isDate(items[item.offset - 1].date, inSameDayAs: s.date),
-                       title: T("log.sighting.title", s.count, s.species.title), detail: detail(s.facilityID, s.date))
+                LogRow(date: s.date, title: T("log.sighting.title", s.count, s.species.title), detail: detail(s.facilityID, s.date))
             }
             .buttonStyle(.plain)
             .ruled()
@@ -420,8 +400,6 @@ private extension View {
 /// Zeile der Strecke: Tag, Name mit Sitz und Uhrzeit, rechts Gewicht und der Wind von damals. Bei sehr großer Schrift untereinander.
 private struct LogRow: View {
     let date: Date
-    /// Mehrere Einträge vom selben Tag: Das Datum steht nur beim ersten.
-    let showsDate: Bool
     let title: String
     let detail: String
     var weight: String?
@@ -433,26 +411,26 @@ private struct LogRow: View {
         let big = typeSize.isAccessibilitySize
         let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(alignment: .center, spacing: 10))
         layout {
-            if showsDate || !big {
-                Text(showsDate ? date.shortDay : "").jk(21, .light).foregroundStyle(AppRecipe.ink)
-                    .lineLimit(1).minimumScaleFactor(0.7)
-                    .frame(width: big ? nil : 80, alignment: .leading)
-            }
+            let isToday = Calendar.current.isDate(date, inSameDayAs: ScreenshotSupport.now)
+            Text(isToday ? T("sit.day.today") : date.shortDay).jk(17, isToday ? .semibold : .regular)
+                .foregroundStyle(isToday ? AppRecipe.ink : AppRecipe.muted)
+                .lineLimit(1).minimumScaleFactor(0.7)
+                .frame(width: big ? nil : 76, alignment: .leading)
             VStack(alignment: .leading, spacing: 1) {
                 HStack(spacing: 6) {
-                    Text(title).jk(16, .semibold).foregroundStyle(AppRecipe.ink)
+                    Text(title).jk(17, .semibold).foregroundStyle(AppRecipe.ink)
                     if hasPhoto {
                         Image(systemName: "photo").jk(12).foregroundStyle(AppRecipe.muted).accessibilityLabel(T("form.photo.label"))
                     }
                 }
-                Text(detail).jk(13).foregroundStyle(AppRecipe.muted)
+                Text(detail).jk(15).foregroundStyle(AppRecipe.muted)
             }
             .fixedSize(horizontal: false, vertical: true)
             if !big { Spacer(minLength: 0) }
             VStack(alignment: big ? .leading : .trailing, spacing: 1) {
-                if let weight { Text(weight).jk(16).monospacedDigit().foregroundStyle(AppRecipe.ink) }
+                if let weight { Text(weight).jk(17).monospacedDigit().foregroundStyle(AppRecipe.ink) }
                 if let wind {
-                    Text(big ? T("map.wind", WindText.from(wind)) : WindText.from(wind)).jk(13).foregroundStyle(AppRecipe.muted)
+                    Text(T("map.wind", wind.title)).jk(15).foregroundStyle(AppRecipe.muted)
                         .accessibilityLabel(WindText.spoken(wind, nil))
                 }
             }
@@ -462,7 +440,6 @@ private struct LogRow: View {
         .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
-        .accessibilityHint(showsDate ? "" : date.shortDay)
     }
 }
 

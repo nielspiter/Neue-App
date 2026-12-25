@@ -47,7 +47,7 @@ struct ProfileScreen: View {
                     .padding(.horizontal, 20)
                     .padding(.top, 16)
                 }
-                .padding(.bottom, FloatingBar.reserve)
+                .padding(.bottom, TabStrip.reserve)
             }
             .jkCoversStatusBar()
             .background(AppRecipe.page.ignoresSafeArea())
@@ -229,7 +229,7 @@ private struct LookView: View {
                 Text(T("look.footer")).jk(13).foregroundStyle(AppRecipe.muted).fixedSize(horizontal: false, vertical: true).padding(.top, 14)
             }
             .padding(.horizontal, 20)
-            .padding(.bottom, FloatingBar.reserve)
+            .padding(.bottom, TabStrip.reserve)
         }
         .jkSubpage(T("look.title"))
     }
@@ -249,7 +249,7 @@ private struct LanguageView: View {
                 }
             }
             .padding(.horizontal, 20)
-            .padding(.bottom, FloatingBar.reserve)
+            .padding(.bottom, TabStrip.reserve)
         }
         .jkSubpage(T("me.language"))
     }
@@ -272,7 +272,7 @@ private struct HelpView: View {
                 Text(T("plan.privacy")).jk(13).foregroundStyle(AppRecipe.muted).fixedSize(horizontal: false, vertical: true).padding(.top, 14)
             }
             .padding(.horizontal, 20)
-            .padding(.bottom, FloatingBar.reserve)
+            .padding(.bottom, TabStrip.reserve)
         }
         .jkSubpage(T("me.help"))
         .alert(message ?? "", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
@@ -331,7 +331,7 @@ private struct DataView: View {
                 }
             }
             .padding(.horizontal, 20)
-            .padding(.bottom, FloatingBar.reserve)
+            .padding(.bottom, TabStrip.reserve)
         }
         .jkSubpage(T("me.data"))
         .fileImporter(isPresented: $importing, allowedContentTypes: [.json, .plainText, .text], onCompletion: importBackup)
@@ -402,7 +402,7 @@ struct AboutView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(20)
-            .padding(.bottom, FloatingBar.reserve - 20)
+            .padding(.bottom, TabStrip.reserve)
         }
         .jkSubpage(T("about.title"))
     }
