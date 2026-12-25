@@ -30,6 +30,8 @@ struct RootView: View {
             scanLabel: T("scan.button"),
             // Jede Seite hat ihren eigenen Hauptknopf; ein schwebender dazu wäre doppelt.
             hidesScanButtonOn: ["home", "rooms", "check", "profile"],
+            // Die Hauptknöpfe stehen in den Seiten fest unten, also über der Leiste.
+            reservesBarInStacks: true,
             onScan: { startScan(nil) }
         )
         .onAppear(perform: start)
