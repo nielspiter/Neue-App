@@ -64,7 +64,7 @@ struct Z2IntakeCard: View {
     // MARK: Zielbereich neben dem Teller
 
     /// „Zielbereich“ links oben, daneben die Linie bis an den Bogen. Ist das Wort in einer Sprache zu breit
-    /// für ein sichtbares Stück Linie, entfällt sie.
+    /// für ein sichtbares Stück Linie, steht es in zwei Zeilen.
     @ViewBuilder private func rangeLabel(_ plate: Z2PlateDay) -> some View {
         let side: CGFloat = Z2PlateDayView.side(isAccessibilitySize: false)
         if let point = Z2PlateDayView.bandPoint(plate: plate, side: side) {
@@ -73,13 +73,17 @@ struct Z2IntakeCard: View {
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: style.spacing.s) {
                         rangeWord.fixedSize()
-                        Rectangle().fill(Z2PlateTone.range.color).frame(minWidth: 12, maxWidth: .infinity).frame(height: 1.2)
+                        Rectangle().fill(Z2PlateTone.range.color).frame(minWidth: 24, maxWidth: .infinity).frame(height: 1.2)
                     }
-                    rangeWord.fixedSize()
+                    // Die Linie trifft den Bogen: halbe Zeilenhöhe des Worts über dem Punkt beginnen.
+                    .offset(y: point.y - 10)
+                    HStack(spacing: style.spacing.s) {
+                        rangeWordStacked.fixedSize()
+                        Rectangle().fill(Z2PlateTone.range.color).frame(minWidth: 0, maxWidth: .infinity).frame(height: 1.2)
+                    }
+                    .offset(y: point.y - 19)
                 }
                 .frame(width: max(left + point.x, 0), alignment: .leading)
-                // Die Linie trifft den Bogen: halbe Zeilenhöhe des Worts über dem Punkt beginnen.
-                .offset(y: point.y - 10)
             }
             .dynamicTypeSize(.large) // feste Größe neben dem Teller, der ebenfalls nicht mitwächst
             .allowsHitTesting(false)
@@ -92,6 +96,14 @@ struct Z2IntakeCard: View {
             .foregroundColor(style.balanceGood.color)
             .lineLimit(1)
             .minimumScaleFactor(0.8)
+    }
+
+    /// „Zakres“ über „docelowy“.
+    private var rangeWordStacked: some View {
+        Text(T("gp376.range.title").replacingOccurrences(of: " ", with: "\n"))
+            .font(.subheadline.weight(.semibold))
+            .foregroundColor(style.balanceGood.color)
+            .multilineTextAlignment(.leading)
     }
 
     /// Größte Schrift: dieselbe Angabe als eigene Zeilen.

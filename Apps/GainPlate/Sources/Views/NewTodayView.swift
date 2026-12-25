@@ -305,6 +305,13 @@ struct NewTodayView: View {
             .scrollContentBackground(.hidden)
             .background(style.background.color)
             .z2BottomFade()
+            // Beim Rollen läuft der Teller unter der Uhrzeit weich aus, statt hart abzubrechen.
+            .overlay(alignment: .top) {
+                LinearGradient(colors: [style.background.color, style.background.color.opacity(0)], startPoint: .top, endPoint: .bottom)
+                    .frame(height: 20)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
             .surfaceStatusBarCover()
             .z2OnHeight { pageHeight = $0 }
             .toolbar(.hidden, for: .navigationBar)
@@ -824,6 +831,7 @@ struct NewTodayView: View {
                 .font(.body.weight(.semibold))
                 .foregroundColor(style.accentTint.color)
                 .lineLimit(1)
+                .minimumScaleFactor(0.8)
                 // In den größten Schriften braucht der Monat den Platz.
                 .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .fixedSize()
