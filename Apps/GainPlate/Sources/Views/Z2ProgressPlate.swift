@@ -63,8 +63,13 @@ struct Z2WeightHeadline: View {
                     .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round))
                     .interpolationMethod(.monotone)
             }
-            if let first = points.first { endMark(first, alignment: .leading) }
-            if let last = points.last { endMark(last, alignment: .trailing) }
+            if let first = points.first, let last = points.last {
+                // Jede Zahl steht auf der Seite, auf der die Kurve nicht verläuft: steigt sie, der Anfang darunter und das Ende
+                // darüber; fällt sie, umgekehrt.
+                let rises: Bool = last.kg >= first.kg
+                endMark(first, alignment: .leading, above: !rises)
+                endMark(last, alignment: .trailing, above: rises)
+            }
         }
         .chartYScale(domain: domain)
         .chartYAxis(.hidden)
@@ -89,11 +94,11 @@ struct Z2WeightHeadline: View {
         return max(1, (months + labels - 1) / max(labels, 1))
     }
 
-    private func endMark(_ point: Z2ProgressTen.Point, alignment: Alignment) -> some ChartContent {
+    private func endMark(_ point: Z2ProgressTen.Point, alignment: Alignment, above: Bool) -> some ChartContent {
         PointMark(x: .value("Tag", point.date), y: .value("kg", Units.displayMass(point.kg)))
             .foregroundStyle(style.kcalAccent.color)
             .symbolSize(alignment == .trailing ? 90 : 30)
-            .annotation(position: .top, alignment: alignment, spacing: style.spacing.s) {
+            .annotation(position: above ? .top : .bottom, alignment: alignment, spacing: style.spacing.s) {
                 Text(Units.massText(point.kg))
                     .font(.subheadline.weight(.medium))
                     .foregroundColor(style.primaryText.color)
@@ -101,12 +106,12 @@ struct Z2WeightHeadline: View {
             }
     }
 
-    /// Oben Platz für die Beschriftung, unten etwas Luft; bei gleichen Werten mindestens 1.
+    /// Oben und unten Platz für eine Beschriftung; bei gleichen Werten mindestens 1.
     static func domain(_ kilos: [Double]) -> ClosedRange<Double> {
         let values: [Double] = kilos.map { Units.displayMass($0) }
         guard let low = values.min(), let high = values.max() else { return 0...1 }
         let span: Double = max(high - low, 1)
-        return (low - span * 0.15)...(high + span * 0.35)
+        return (low - span * 0.35)...(high + span * 0.35)
     }
 }
 

@@ -368,6 +368,7 @@ struct NewProgressView: View {
                                     balance: stripBalance(data), bmi: data.bmi,
                                     onExplainBmi: Z2BmiExplain.isAvailable(gate: gate) ? { showBmiExplain = true } : nil,
                                     auswahl: true)
+                    .id(Z2StoreShots.stripsScrollID)
             }
         } else {
             // Schutzfall und zahlenarm: die ruhige Karte der alten Seite, ohne Zahl und ohne Kurve.

@@ -54,6 +54,28 @@ final class Z2Gp0374EntwurfTests: XCTestCase {
         XCTAssertNil(unrated.level, "Schutzfall und unvollständige Tage werden nicht gewertet")
     }
 
+    /// Über dem Zielbereich endet das Gegessene am Bereich; der Überschuss ist ein eigenes Stück mit derselben Zahl wie der Satz.
+    func testWhatIsOverTheBandIsItsOwnPiece() throws {
+        let day = try XCTUnwrap(Z2PlateDay.make(portions: [portion(1_500), portion(1_300), portion(600)], shownEaten: 3_400,
+                                                goal: 2_840, low: 2_740, high: 3_000))
+        let bandEnd = try XCTUnwrap(day.bandEnd)
+        let excess = try XCTUnwrap(day.excess)
+        XCTAssertEqual(day.level, .over)
+        XCTAssertEqual(try XCTUnwrap(day.overKcal), 400, accuracy: 0.001)
+        XCTAssertEqual(excess.start, bandEnd, accuracy: 0.0001)
+        XCTAssertEqual(excess.end, day.eatenEnd, accuracy: 0.0001)
+        XCTAssertEqual(try XCTUnwrap(day.drawnSegments.last).end, bandEnd, accuracy: 0.0001)
+        XCTAssertEqual(day.segments.count, 3, "antippen und vorlesen: weiter alle Mahlzeiten")
+
+        let inside = try XCTUnwrap(Z2PlateDay.make(portions: [portion(2_900)], shownEaten: 2_900, goal: 2_840, low: 2_740, high: 3_000))
+        XCTAssertNil(inside.excess)
+        XCTAssertNil(inside.overKcal)
+        XCTAssertEqual(inside.drawnSegments, inside.segments)
+        var unrated: Z2PlateDay = day
+        unrated.isRated = false
+        XCTAssertNil(unrated.excess, "nicht gewertete Tage zeigen keinen Überschuss")
+    }
+
     // MARK: Der eine Satz
 
     func testSentenceOnlyPromisesWhatThePlanReaches() {
@@ -157,6 +179,19 @@ final class Z2Gp0374EntwurfTests: XCTestCase {
         }
     }
 
+    /// Teller, Titel und Satz passen immer über den Fuß; der Teller gibt nach, nie der Text.
+    func testWelcomePlateLeavesRoomForTheSentence() {
+        let large = Z2WelcomeFit.make(room: 640, texts: 220, details: 120, width: 353)
+        XCTAssertTrue(large.showsAll)
+        XCTAssertEqual(large.side, 300, accuracy: 0.001)
+        // Lange Sprache: der Datenschutz-Satz rollt, der Titel mit Erklärung bleibt ganz auf der ersten Seite.
+        let long = Z2WelcomeFit.make(room: 560, texts: 290, details: 140, width: 353)
+        XCTAssertFalse(long.showsAll)
+        XCTAssertEqual(long.side + 290, 560, accuracy: 0.001)
+        XCTAssertEqual(Z2WelcomeFit.make(room: 200, texts: 290, details: 140, width: 353).side, Z2WelcomeFit.smallest)
+        XCTAssertEqual(Z2WelcomeFit.make(room: 1_200, texts: 200, details: 120, width: 980).side, Z2WelcomeFit.largest)
+    }
+
     // MARK: Farben
 
     /// Bogen und Rand (Bedeutung) sind auf jedem Grund erkennbar; „darüber“ steht nie nur als Farbe da (Strich und Zahl).
@@ -167,6 +202,8 @@ final class Z2Gp0374EntwurfTests: XCTestCase {
             XCTAssertGreaterThanOrEqual(Theme.contrast(Z2PlateTone.range.color, Z2PlateTone.porcelain.color, style: style), 3)
             XCTAssertGreaterThanOrEqual(Theme.contrast(SurfaceStyle.stage2Chalk.primaryText.color, Z2PlateTone.piece.color, style: style), 4.5,
                                         "Name auf einem Stück ohne Foto")
+            XCTAssertGreaterThanOrEqual(Theme.contrast(Z2PlateTone.onOver.color, Z2PlateTone.over.color, style: style), 4.5,
+                                        "Zahl auf dem Überschuss")
         }
     }
 
@@ -182,6 +219,11 @@ final class Z2Gp0374EntwurfTests: XCTestCase {
         for part in ScreenshotSupport.platePast.joined() { XCTAssertNotNil(ScreenshotSupport.plateDishes[part.0], part.0) }
         let today = try ["oats", "toast", "tofu", "skyr"].map { try XCTUnwrap(ScreenshotSupport.plateDishes[$0]).kcal }.reduce(0, +)
         XCTAssertEqual(today, 1_850)
+        // Dasselbe Gericht hat auf jeder Seite dieselben kcal, auch das Ergebnis des Beispielfotos.
+        for part in ScreenshotSupport.platePast.joined() { XCTAssertEqual(part.1, ScreenshotSupport.plateDishes[part.0]?.kcal, part.0) }
+        let demo = try XCTUnwrap(Bundle.main.url(forResource: "DemoMeal", withExtension: "json"))
+        let result = try JSONDecoder().decode(MealAnalysis.self, from: Data(contentsOf: demo))
+        XCTAssertEqual(result.total.kcal, ScreenshotSupport.plateDishes["tofu"]?.kcal)
         XCTAssertEqual(ScreenshotSupport.plateWeights.count, ScreenshotSupport.plateWeeks + 1)
         XCTAssertEqual(ScreenshotSupport.plateWeights.first, ScreenshotSupport.plateStartKg)
         XCTAssertEqual(ScreenshotSupport.plateWeights.last, ScreenshotSupport.plateNowKg)
@@ -204,6 +246,25 @@ final class Z2Gp0374EntwurfTests: XCTestCase {
     }
 
     // MARK: Startargumente
+
+    /// Der Kamera-Schalter wirkt nur in einem Fotolauf; für Nutzer bleiben Premium-Prüfung und Tagesgrenze.
+    func testCameraPreviewNeedsAScreenshotRun() throws {
+        let name = "gp374.camera"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        XCTAssertFalse(ScreenshotSupport.showsCameraPreview(defaults: defaults))
+        defaults.set(true, forKey: "shotCameraPreview")
+        XCTAssertFalse(ScreenshotSupport.showsCameraPreview(defaults: defaults))
+        defaults.set(2, forKey: "shotStage")
+        XCTAssertTrue(ScreenshotSupport.showsCameraPreview(defaults: defaults))
+    }
+
+    /// Die Lage des Blatts meldet nur ein Teil der Seite; die übrigen dürfen sie nicht überschreiben.
+    func testSheetTopKeepsTheMeasuredValue() {
+        var value: CGFloat = 120
+        Z2SheetTop.reduce(value: &value) { Z2SheetTop.defaultValue }
+        XCTAssertEqual(value, 120)
+    }
 
     func testScrollTargetsAreKnown() {
         XCTAssertEqual(Z2StoreShots.todayScroll("eaten")?.id, Z2StoreShots.eatenScrollID)

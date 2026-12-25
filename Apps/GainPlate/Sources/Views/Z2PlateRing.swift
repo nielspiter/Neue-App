@@ -3,7 +3,8 @@ import UIKit
 
 /// GP-0374 („Dein Tag auf einem Teller“): ein weißer Teller von oben, überall gleich. Jede Mahlzeit ist ein Stück bis zur Mitte,
 /// so groß wie ihr Anteil am Ende des Zielbereichs, gefüllt mit dem eigenen Foto; ohne Foto eine glatte hellblaue Fläche.
-/// Der grüne Bogen am Rand ist der Zielbereich; liegt der Tag darin, ist der ganze Rand grün. Geplantes ist nur eine
+/// Der grüne Bogen am Rand ist der Zielbereich; liegt der Tag darin, ist der ganze Rand grün; darüber ist er
+/// bernsteinfarben und der Überschuss ein eigenes Stück. Geplantes ist nur eine
 /// Strichlinie. Alles gezeichnet, kein Tellerbild. Unter 90 pt gibt es die kleine Fassung mit durchgehendem Rand.
 struct Z2PlateRing: View {
     let plate: Z2PlateDay
@@ -35,7 +36,8 @@ struct Z2PlateRing: View {
         ZStack {
             ground
             if !isFuture {
-                ForEach(plate.segments) { piece($0) }
+                ForEach(isSmall ? plate.segments : plate.drawnSegments) { piece($0) }
+                if !isSmall, let excess = plate.excess { excessPiece(excess) }
                 ForEach(plate.planned) { plannedPiece($0) }
             }
             band
@@ -93,6 +95,25 @@ struct Z2PlateRing: View {
         .allowsHitTesting(false)
     }
 
+    /// Was über dem Zielbereich liegt: ein eigenes Stück in der Farbe des Rands, darauf „+300“.
+    private func excessPiece(_ segment: Z2PlateDay.Segment) -> some View {
+        var named: Z2PlateDay.Segment = segment
+        named.name = plate.overKcal.map { "+" + Z2Units.energyNumber($0) } ?? ""
+        return ZStack {
+            shape(segment).fill(Z2PlateTone.over.color)
+            if showsWords, let word = Self.word(for: named, side: side) {
+                Text(verbatim: word.text)
+                    .font(.footnote.weight(.semibold))
+                    .dynamicTypeSize(.large) // 13 pt, passend zu `width(of:)`
+                    .foregroundColor(Z2PlateTone.onOver.color)
+                    .fixedSize()
+                    .position(word.center)
+            }
+        }
+        .frame(width: food * 2, height: food * 2)
+        .allowsHitTesting(false)
+    }
+
     /// Quadratischer Ausschnitt, nicht gedreht, Mitte auf der Winkelhalbierenden des Stücks (`Z2PlateDay.fit`).
     private func picture(_ image: UIImage, of segment: Z2PlateDay.Segment) -> some View {
         let fit = Z2PlateDay.fit(degrees: segment.length * 360)
@@ -147,6 +168,9 @@ struct Z2PlateRing: View {
             }
         } else if plate.level == .inside {
             Circle().inset(by: edge).stroke(Z2PlateTone.range.color, lineWidth: width)
+        } else if plate.level == .over {
+            // Derselbe Rand wie auf dem kleinen Teller dieses Tages; ein verschobener grüner Bogen hieße „noch nicht da“.
+            Circle().inset(by: edge).stroke(Z2PlateTone.over.color, lineWidth: width)
         } else {
             arc(width: width, edge: edge, cap: .round)
         }
@@ -175,7 +199,7 @@ struct Z2PlateRing: View {
 
     /// „Ziel“ neben dem Anfang des grünen Bogens, auf dem Porzellan.
     @ViewBuilder private var goalWord: some View {
-        if let start = plate.bandStart, plate.level != .inside, side >= 250 {
+        if let start = plate.bandStart, plate.level != .inside, plate.level != .over, side >= 250 {
             let word: String = T("gp374.plate.goal")
             let half: Double = Double(Self.width(of: word)) / 2 + 9
             let turn: Double = start - half / (2 * .pi * Double(side / 2 * 0.91))

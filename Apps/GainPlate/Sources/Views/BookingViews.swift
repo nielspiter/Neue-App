@@ -162,6 +162,7 @@ struct BookingTargetSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
+        .presentationBackground(Color(uiColor: .systemGroupedBackground))
     }
 }
 
@@ -261,6 +262,7 @@ struct CameraOffSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
+        .presentationBackground(Color(uiColor: .systemGroupedBackground))
         // Paket P7 (Nr. 37): auf dem iPad ein kompaktes Formular in der Mitte statt einer großen Seite.
         .gpFormSheet()
     }
@@ -316,6 +318,7 @@ struct PhotoLimitSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
+        .presentationBackground(Color(uiColor: .systemGroupedBackground))
         // Paket P7 (Nr. 37): auf dem iPad ein kompaktes Formular in der Mitte statt einer großen Seite.
         .gpFormSheet()
     }
@@ -390,6 +393,7 @@ struct DayStatusSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
+        .presentationBackground(Color(uiColor: .systemGroupedBackground))
     }
 
     private func choice(_ value: DayStatus, current: DayStatus) -> some View {

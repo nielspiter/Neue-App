@@ -34,6 +34,8 @@ enum WelcomeDemo {
 /// GP-0374: die Vorführung ist der Teller selbst: erst eine Mahlzeit, dann drei, dann der ganze Tag mit grünem Rand. Genau so
 /// sieht es später auf „Heute“ aus. Beispielfotos, keine Zahlen und keine Daten der Person.
 struct WelcomeDemoView: View {
+    /// Größe, die neben den Texten noch Platz hat (`Z2WelcomeFit`); `nil` = nur nach dem Bildschirm.
+    var fittedSide: CGFloat? = nil
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var step: WelcomeDemo.Step?
@@ -47,7 +49,8 @@ struct WelcomeDemoView: View {
     }
 
     var body: some View {
-        let side: CGFloat = Self.side(screen: UIScreen.main.bounds.size, isAccessibilitySize: typeSize.isAccessibilitySize)
+        let side: CGFloat = fittedSide
+            ?? Self.side(screen: UIScreen.main.bounds.size, isAccessibilitySize: typeSize.isAccessibilitySize)
         Group {
             if let example = Z2PaywallHero.example {
                 Z2PlateRing(plate: Self.shown(example.plate, at: current), side: side, photos: example.photos)
@@ -83,5 +86,27 @@ struct WelcomeDemoView: View {
             // Bewegung nur über Z2Motion (D283): ohne „Bewegung reduzieren“ kurz weich, sonst ohne Bewegung.
             Z2Motion.change(reduceMotion: reduceMotion) { step = item.step }
         }
+    }
+}
+
+/// Teilt die erste Seite auf: Der Teller nimmt, was die Texte übrig lassen, damit der Satz darunter nie hinter dem festen Fuß
+/// verschwindet, auch nicht in der längsten Sprache.
+struct Z2WelcomeFit: Equatable {
+    var side: CGFloat
+    /// Alles ist ohne Rollen zu sehen. Sonst füllen Teller, Titel und Satz genau die Seite, und der Rest beginnt darunter.
+    var showsAll: Bool
+
+    static let largest: CGFloat = 349
+    static let smallest: CGFloat = 140
+    /// Lieber ein großer Teller und unten etwas zum Rollen als ein kleiner Teller mit allem.
+    static let stillLarge: CGFloat = 240
+
+    /// `room`: Höhe zwischen Uhrzeit und Fuß ohne Ränder; `texts`: Kopf, Titel, Satz und ihre Abstände; `details`: was darunter
+    /// folgt, mit Abstand; `width`: nutzbare Breite.
+    static func make(room: CGFloat, texts: CGFloat, details: CGFloat, width: CGFloat) -> Z2WelcomeFit {
+        let limit: CGFloat = max(min(largest, width), smallest)
+        let withAll: CGFloat = room - texts - details
+        if withAll >= min(stillLarge, limit) { return Z2WelcomeFit(side: min(withAll, limit), showsAll: true) }
+        return Z2WelcomeFit(side: max(min(room - texts, limit), smallest), showsAll: false)
     }
 }

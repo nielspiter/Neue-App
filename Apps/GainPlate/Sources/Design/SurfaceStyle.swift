@@ -415,6 +415,8 @@ enum Z2PlateTone {
     static let ring = SurfaceColor(light: 0xD5DBE6, dark: 0x414C67)
     static let range = SurfaceColor(light: 0x22A05A, dark: 0x4CC47F)
     static let over = SurfaceColor(light: 0xE8A020, dark: 0xF0B24A)
+    /// Schrift auf `over` (dunkel auf Bernstein, in beiden Darstellungen).
+    static let onOver = SurfaceColor(light: 0x111A33, dark: 0x0C101B)
     static let piece = SurfaceColor(light: 0xCBD6FA, dark: 0x43579F)
     static let pieceSmall = SurfaceColor(light: 0xAFC0F7, dark: 0x5A72C8)
     static let dash = SurfaceColor(light: 0x8D98B0, dark: 0x7C88A5)

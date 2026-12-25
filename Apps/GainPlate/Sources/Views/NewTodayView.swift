@@ -735,7 +735,9 @@ struct NewTodayView: View {
     @ViewBuilder private var calendarActions: some View {
         let state: Z2TodayCalendar.State = calendarState
         let cal: Calendar = Z2CalendarZoom.calendar()
-        let showsToday: Bool = Z2TodayCalendar.showsTodayButton(state, today: .now, calendar: cal)
+        // „Heute“ steht schon als Titel da, wenn der heutige Tag gewählt und sein Monat zu sehen ist: dann kein Knopf dazu.
+        let isAlreadyThere: Bool = isToday && cal.isDate(calendarAnchor, equalTo: .now, toGranularity: .month)
+        let showsToday: Bool = !isAlreadyThere && Z2TodayCalendar.showsTodayButton(state, today: .now, calendar: cal)
         if showsToday || state.isOpen {
             HStack(spacing: style.spacing.s) {
                 if showsToday {

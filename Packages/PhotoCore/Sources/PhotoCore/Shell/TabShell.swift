@@ -26,6 +26,7 @@ public struct TabShell: View {
     let hidesDockScan: Bool
     let scanTitle: String?
     let labelsAllTabs: Bool
+    let rimsScanButton: Bool
     @Binding var selection: String
 
     /// `tabs`: zwei bis vier Einträge. Bei der Leiste mit Mittelknopf am besten vier (zwei links, zwei rechts).
@@ -37,7 +38,10 @@ public struct TabShell: View {
     /// `scanTitle`: kurzes Wort unter dem Mittelknopf der Leiste `.dock` (z. B. „Erfassen"). `nil` = nur das Symbol.
     /// `labelsAllTabs`: Die schwebende Pille zeigt unter jedem Zeichen ein kurzes Wort, nicht nur beim aktiven Reiter
     /// (Zeichen allein sind nicht für alle verständlich). Die anderen Leisten beschriften ohnehin alle Reiter.
-    public init(tabs: [ShellTab], selection: Binding<String>, scanLabel: String, scanTitle: String? = nil, hidesScanButtonOn: Set<String> = [], hidesDockScan: Bool = false, labelsAllTabs: Bool = false, onScan: @escaping () -> Void) {
+    /// `rimsScanButton`: Der Mittelknopf der Leiste `.dock` (ohne Wort) trägt einen schmalen Rand in der Farbe der Leiste, damit er
+    /// sich von gleichfarbigem Inhalt abhebt, der hinter ihm durchrollt. Standard: `false`, wie bisher.
+    public init(tabs: [ShellTab], selection: Binding<String>, scanLabel: String, scanTitle: String? = nil, hidesScanButtonOn: Set<String> = [], hidesDockScan: Bool = false, labelsAllTabs: Bool = false, rimsScanButton: Bool = false, onScan: @escaping () -> Void) {
+        self.rimsScanButton = rimsScanButton
         self.scanTitle = scanTitle
         self.labelsAllTabs = labelsAllTabs
         self.hidesScanButtonOn = hidesScanButtonOn
@@ -131,6 +135,7 @@ public struct TabShell: View {
                     .frame(width: 64, height: 64)
                     .background(theme.actionFill, in: Circle())
                     .accentGlow(theme, opacity: 0.4, radius: 12, y: 5)
+                    .background { if rimsScanButton { Circle().fill(Self.barBackground).padding(-5) } }
                     .offset(y: -14)
                 }
             }

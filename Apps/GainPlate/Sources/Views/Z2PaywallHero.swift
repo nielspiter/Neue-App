@@ -41,8 +41,13 @@ struct Z2PaywallHero: View {
 
     var body: some View {
         if !typeSize.isAccessibilitySize, let example = Self.example {
-            Z2PlateRing(plate: example.plate, side: Self.side, photos: example.photos)
-                .accessibilityHidden(true)
+            // So groß, wie der Kern Platz gibt (`PaywallView.briefFit`), höchstens 171.
+            GeometryReader { area in
+                Z2PlateRing(plate: example.plate, side: min(Self.side, area.size.width, area.size.height), photos: example.photos)
+                    .frame(width: area.size.width, height: area.size.height)
+            }
+            .frame(idealHeight: Self.side, maxHeight: Self.side)
+            .accessibilityHidden(true)
         }
     }
 }

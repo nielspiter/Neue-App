@@ -14,6 +14,9 @@ struct Z2GramField: View {
     private var style: SurfaceStyle { SurfaceStyle.current }
     @State private var text = ""
     @FocusState private var focused: Bool
+    @Environment(\.dynamicTypeSize) private var typeSize
+    /// Platz für vier Ziffern; wächst mit der Schrift, damit die Zahl nie als „…“ dasteht.
+    @ScaledMetric(relativeTo: .body) private var largeWidth: CGFloat = 64
 
     var body: some View {
         HStack(spacing: style.spacing.xs) {
@@ -24,7 +27,7 @@ struct Z2GramField: View {
                 .multilineTextAlignment(.trailing)
                 .font(GPText.body.font.monospacedDigit())
                 .focused($focused)
-                .frame(minWidth: 56, maxWidth: 96)
+                .frame(minWidth: 56, maxWidth: typeSize.isAccessibilitySize ? min(largeWidth, 220) : 96)
             Text("g").font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
         }
         .padding(.horizontal, style.spacing.s)
@@ -54,7 +57,8 @@ struct Z2NudgeRow: View {
     let onPick: (Z2ItemAmounts.Nudge) -> Void
 
     var body: some View {
-        HStack(spacing: Z2PhotoContrast.chipSpacing(stage2: true)) {
+        // Drei Wörter nebeneinander zerbrechen bei Bedienungshilfen-Größen; dann stehen sie untereinander.
+        Z2XxlStack(spacing: Z2PhotoContrast.chipSpacing(stage2: true)) {
             ForEach(Z2ItemAmounts.Nudge.allCases) { option in
                 let on = selected == option
                 Button {
@@ -91,12 +95,12 @@ struct Z2ItemSumRow: View {
     }
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline) {
+        Z2TwoPart(alignment: .firstTextBaseline) {
             Text(T("s2.items.sum")).font(GPText.section.font)
-            Spacer(minLength: 8)
+        } trailing: {
             Text(valueText)
                 .font(GPText.body.font.monospacedDigit())
-                .multilineTextAlignment(.trailing)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .frame(minHeight: 44)
         .accessibilityElement(children: .combine)

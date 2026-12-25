@@ -122,6 +122,7 @@ struct RootView: View {
             selection: $tab,
             scanLabel: showsPremiumMark ? T("pay5.scan.a11y") : T("scan.title"),
             scanTitle: NewSurface.isOn ? nil : (showsPremiumMark ? T("pay5.scan.short") : T("scan.short")),
+            rimsScanButton: NewSurface.isOn,
             onScan: { middleTapped() }
         )
         .badgeCelebration(store: badges)
@@ -419,6 +420,8 @@ struct RootView: View {
                 showScan = false
             }
         }
+        // Nur Bildschirmfotos der Kamera: im Fotolauf gibt es kein Abo, der Kern zeigte sonst die Bezahlseite.
+        if ScreenshotSupport.showsCameraPreview { config.isFreeOfCharge = true }
         let base = config.context
         config.context = {
             ScanRescue.shared.draft.analysisStarted()
@@ -544,7 +547,7 @@ struct RootView: View {
     /// Mittel-Knopf und jeder Foto-Weg (V1): Kamera aus und Zustand K zuerst als eigene, ruhige Zustände.
     /// Zustimmung zur KI fragt der Foto-Ablauf des Kerns wie bisher vor dem ersten Senden.
     private func openScan() {
-        if UserDefaults.standard.bool(forKey: "shotScan") {
+        if UserDefaults.standard.bool(forKey: "shotScan") || ScreenshotSupport.showsCameraPreview {
             showScan = true
             return
         }

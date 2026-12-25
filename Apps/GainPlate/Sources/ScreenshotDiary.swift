@@ -21,6 +21,12 @@ extension ScreenshotSupport {
     nonisolated static var showsBoost: Bool { UserDefaults.standard.bool(forKey: "shotBoost") }
     /// `-shotCamOff YES` / `-shotLimit YES`: Sonderzustand „Kamera ist aus“ bzw. Zustand K gleich offen.
     nonisolated static var showsCameraOff: Bool { UserDefaults.standard.bool(forKey: "shotCamOff") }
+    /// `-shotCameraPreview YES` (Schalter des Kerns): Kamera gleich offen, mit Beispielfoto. Zählt nur zusammen mit `-shotStage`,
+    /// also nie im normalen Betrieb; Premium-Prüfung und Tagesgrenze der Nutzer bleiben unberührt.
+    nonisolated static var showsCameraPreview: Bool { showsCameraPreview(defaults: .standard) }
+    nonisolated static func showsCameraPreview(defaults: UserDefaults) -> Bool {
+        defaults.bool(forKey: "shotCameraPreview") && defaults.object(forKey: "shotStage") != nil
+    }
     nonisolated static var showsPhotoLimit: Bool { UserDefaults.standard.bool(forKey: "shotLimit") }
 
     /// GP-0370: `-shotPlannedToday YES` plant ein Abendessen für heute („Geplant“ auf der neuen Seite „Heute“).

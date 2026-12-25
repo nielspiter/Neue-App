@@ -45,14 +45,16 @@ private struct GPReadableWidthModifier: ViewModifier {
 }
 
 /// Kleine Blätter (z. B. Gewicht eintragen) auf dem iPad als kompaktes Formular in der Mitte statt als große Seite.
-/// Auf dem iPhone ohne Wirkung; vor iOS 18 bleibt die Größe des Systems.
+/// Auf dem iPhone zählt nur der deckende Grund; vor iOS 18 bleibt die Größe des Systems.
 private struct GPFormSheetModifier: ViewModifier {
     @ViewBuilder
     func body(content: Content) -> some View {
+        // Deckender Grund: halbhohe Blätter sind sonst ab iOS 26 durchscheinend, Teller und Fotoknopf lägen hinter dem Text.
+        let ground: Color = NewSurface.isOn ? SurfaceStyle.current.background.color : Color(uiColor: .systemBackground)
         if #available(iOS 18.0, *) {
-            content.presentationSizing(.form)
+            content.presentationSizing(.form).presentationBackground(ground)
         } else {
-            content
+            content.presentationBackground(ground)
         }
     }
 }

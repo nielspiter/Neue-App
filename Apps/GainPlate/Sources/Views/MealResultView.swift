@@ -239,8 +239,12 @@ struct MealResultView: View {
             }
         }
         .coordinateSpace(name: Z2SheetTop.space)
-        .ignoresSafeArea(edges: usesSheet ? .top : [])
-        if usesSheet { floatingBar }
+        .ignoresSafeArea(edges: usesSheet && !typeSize.isAccessibilitySize ? .top : [])
+        // Bedienungshilfen-Größen: eine deckende Kopfleiste, unter der alles durchrollt; nichts steht je unter der Uhrzeit.
+        .safeAreaInset(edge: .top, spacing: 0) {
+            if usesSheet, typeSize.isAccessibilitySize { solidBar }
+        }
+        if usesSheet, !typeSize.isAccessibilitySize { floatingBar }
         }
         .safeAreaInset(edge: .bottom) { actions }
         .onChange(of: itemsFocus) { _, _ in
@@ -310,6 +314,14 @@ struct MealResultView: View {
                         }
                 }
             }
+    }
+
+    /// Dieselben zwei Knöpfe auf deckendem Grund (Bedienungshilfen-Größen).
+    private var solidBar: some View {
+        topBar
+            .padding(.horizontal, 20)
+            .padding(.bottom, 8)
+            .background { SurfaceStyle.current.background.color.ignoresSafeArea(edges: .top) }
     }
 
     private var sheetBody: some View {
@@ -701,7 +713,7 @@ struct MealResultView: View {
                     Image(systemName: "fork.knife").foregroundStyle(Color.surfaceSecondary)
                     Text(T("q.portion.title")).font(GPText.section.font)
                 }
-                HStack(spacing: 8) {
+                Z2XxlStack(spacing: 8) {
                     ForEach(PortionAnswer.allCases) { option in
                         let on = questionState == .answered && portionAnswer == option
                         Button {
@@ -780,7 +792,7 @@ struct MealResultView: View {
                 Text(T("est6.plate.hint"))
                     .font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
-                HStack(spacing: 8) {
+                Z2XxlStack(spacing: 8) {
                     ForEach(PlateSizeAnswer.allCases) { option in
                         plateOptionButton(option)
                     }
@@ -958,7 +970,7 @@ struct MealResultView: View {
                 Text(analysis.hiddenFat == "likely" ? T("fat.hint.likely") : T("fat.hint"))
                     .font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
-                HStack(spacing: 8) {
+                Z2XxlStack(spacing: 8) {
                     ForEach(HiddenFat.allCases) { option in
                         let on = questionState == .answered && fat == option
                         Button {
@@ -1122,15 +1134,17 @@ struct MealResultView: View {
     private var itemsCard: some View {
         SurfaceOrCard(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 10) {
-                HStack {
+                Z2TwoPart {
                     Text(T("result.items")).font(GPText.section.font)
-                    Spacer()
+                        .fixedSize(horizontal: false, vertical: true)
+                } trailing: {
                     Text(T("result.items.hint")).font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                 }
                 ForEach(Array(analysis.items.enumerated()), id: \.offset) { index, original in
                     let on = !excluded.contains(index)
                     let item: MealItem = gramEdits[index].map { ItemGrams.scaled(original, toGrams: $0) } ?? original
-                    HStack(alignment: .top, spacing: 10) {
+                    // Bedienungshilfen-Größen: Name, Gramm und kcal untereinander, jedes über die ganze Breite.
+                    Z2XxlStack(alignment: .top, spacing: 10) {
                         Button {
                             Haptics.tick()
                             if on { excluded.insert(index) } else { excluded.remove(index) }
@@ -1178,7 +1192,8 @@ struct MealResultView: View {
                                 .foregroundStyle(on ? .primary : .secondary)
                         }
                     }
-                    if stage2Amounts {
+                    // Bei Bedienungshilfen-Größen genügt das Gramm-Feld; drei weitere Knöpfe je Zutat machten die Liste endlos.
+                    if stage2Amounts, !typeSize.isAccessibilitySize {
                         Z2NudgeRow(itemName: item.name,
                                    selected: Z2ItemAmounts.selection(original: original.grams, edit: gramEdits[index]),
                                    enabled: on && original.grams > 0) { pick in

@@ -245,8 +245,20 @@ extension View {
         modifier(SurfaceListSegment(isFirst: isFirst, isLast: isLast))
     }
 
+    /// Meldet die Höhe dieser Ansicht, anfangs und bei jeder Änderung.
+    func z2OnHeight(_ report: @escaping (CGFloat) -> Void) -> some View {
+        background {
+            GeometryReader { geo in
+                Color.clear
+                    .onAppear { report(geo.size.height) }
+                    .onChange(of: geo.size.height) { _, new in report(new) }
+            }
+        }
+    }
+
     /// Fester Fuß einer Seite: deckender Grund mit klarer Oberkante, nie ein Verlauf über Text.
-    func surfaceFooter() -> some View {
+    /// `showsLine`: nur, solange Inhalt darunter durchrollt.
+    func surfaceFooter(showsLine: Bool = true) -> some View {
         padding(.horizontal, SurfaceStyle.current.pageMargin)
             .padding(.vertical, SurfaceStyle.current.footerPadding)
             .frame(maxWidth: .infinity)
@@ -254,7 +266,7 @@ extension View {
                 SurfaceStyle.current.background.color
                     .ignoresSafeArea(edges: .bottom)
                     .overlay(alignment: .top) {
-                        Rectangle().fill(SurfaceStyle.current.cardBorder.color).frame(height: 1)
+                        if showsLine { Rectangle().fill(SurfaceStyle.current.cardBorder.color).frame(height: 1) }
                     }
             }
     }

@@ -5,9 +5,9 @@ import PhotoCore
 /// GP-0374: Beispielbestand der Bildschirmfotos „Dein Tag auf einem Teller“. Nur mit `-seedDemo YES -shotPlateDay …`, im
 /// normalen Betrieb ohne Wirkung. Jeder Start ersetzt den vorigen Bestand ganz, damit die Reihenfolge der Bilder egal ist.
 ///
-/// Werte: Haferbrei 640, Toast 390, Tofu-Pfanne ca. 620, Skyr 200 (ohne Foto), geplant Bolognese ca. 940; Gewicht 64,6 auf
-/// 67,8 kg, Ziel 74 kg; daraus Bedarf 2.610 und Zielbereich 2.740 bis 3.000 kcal. Die 21 Tage davor: 15 im Bereich,
-/// 4 darunter, 2 darüber.
+/// Werte: Haferbrei 640, Toast 410, Tofu-Pfanne ca. 600, Skyr 200 (ohne Foto), zusammen 1.850 wie gezeigt; geplant
+/// Bolognese ca. 940; Gewicht 64,6 auf 67,8 kg, Ziel 74 kg; daraus Bedarf 2.610 und Zielbereich 2.740 bis 3.000 kcal.
+/// Die 21 Tage davor: 15 im Bereich, 4 darunter, 2 darüber.
 extension ScreenshotSupport {
     enum PlateDay: String {
         /// Vor dem Mittag (Haferbrei und Toast), nach dem Mittag, mit geplantem Abendessen, im Zielbereich, darüber.
@@ -47,39 +47,44 @@ extension ScreenshotSupport {
 
     nonisolated static let plateDishes: [String: PlateDish] = [
         "oats": PlateDish(nameKey: "gp374.shot.oats", photo: "demo-oats", kcal: 640, protein: 24, carbs: 92, fat: 18),
-        "toast": PlateDish(nameKey: "gp374.shot.toast", photo: "demo-toast", kcal: 390, protein: 17, carbs: 28, fat: 23),
-        "tofu": PlateDish(nameKey: "gp374.shot.tofu", photo: "demo-tofu", kcal: 620, protein: 38, carbs: 34, fat: 37, estimated: true),
+        "toast": PlateDish(nameKey: "gp374.shot.toast", photo: "demo-toast", kcal: 410, protein: 18, carbs: 29, fat: 24),
+        "tofu": PlateDish(nameKey: "gp374.shot.tofu", photo: "demo-tofu", kcal: 600, protein: 38, carbs: 30, fat: 35, estimated: true),
         "skyr": PlateDish(nameKey: "gp374.shot.skyr", photo: "", kcal: 200, protein: 24, carbs: 22, fat: 2),
         "pasta": PlateDish(nameKey: "gp374.shot.pasta", photo: "demo-pasta", kcal: 940, protein: 46, carbs: 108, fat: 36, estimated: true),
         "salad": PlateDish(nameKey: "gp374.shot.salad", photo: "demo-salad", kcal: 765, protein: 30, carbs: 58, fat: 45, estimated: true),
         "bowl": PlateDish(nameKey: "gp374.shot.bowl", photo: "demo-bowl", kcal: 905, protein: 40, carbs: 112, fat: 32, estimated: true),
         "curry": PlateDish(nameKey: "gp374.shot.curry", photo: "demo-curry", kcal: 980, protein: 42, carbs: 118, fat: 36, estimated: true),
-        "soup": PlateDish(nameKey: "gp374.shot.soup", photo: "", kcal: 620, protein: 28, carbs: 88, fat: 16)
+        "soup": PlateDish(nameKey: "gp374.shot.soup", photo: "", kcal: 600, protein: 27, carbs: 85, fat: 15)
     ]
 
-    /// Die 21 Tage vor heute, der älteste zuerst: Gericht und kcal, bis zu vier je Tag.
-    nonisolated static let platePast: [[(String, Double)]] = [
-        [("oats", 820), ("pasta", 1_010), ("toast", 560), ("soup", 420)],
-        [("toast", 760), ("bowl", 980), ("curry", 760), ("skyr", 90)],
-        [("oats", 640), ("pasta", 1_040), ("salad", 1_120)],
-        [("soup", 620), ("pasta", 930), ("toast", 620)],
-        [("toast", 880), ("curry", 1_050), ("bowl", 950)],
-        [("oats", 900), ("salad", 1_080), ("tofu", 980)],
-        [("oats", 850), ("bowl", 990), ("pasta", 930)],
-        [("oats", 690), ("curry", 980), ("toast", 820)],
-        [("soup", 700), ("pasta", 1_080), ("tofu", 1_040)],
-        [("oats", 850), ("bowl", 960), ("toast", 540), ("soup", 430)],
-        [("toast", 820), ("pasta", 1_100), ("curry", 900)],
-        [("oats", 900), ("tofu", 1_240), ("bowl", 1_050)],
-        [("oats", 920), ("curry", 1_020), ("pasta", 960)],
-        [("toast", 680), ("bowl", 1_010), ("salad", 1_100)],
-        [("oats", 850), ("tofu", 990), ("toast", 940)],
-        [("oats", 700), ("pasta", 1_060), ("bowl", 1_000)],
-        [("toast", 790), ("curry", 990), ("soup", 620)],
-        [("oats", 850), ("salad", 1_080), ("bowl", 960)],
-        [("soup", 760), ("tofu", 1_210), ("pasta", 1_130)],
-        [("oats", 860), ("curry", 1_070), ("bowl", 930)],
-        [("toast", 760), ("pasta", 1_010), ("salad", 1_040)]
+    /// Die 21 Tage vor heute, der älteste zuerst, bis zu vier Gerichte je Tag. Jedes Gericht hat überall dieselben kcal, damit
+    /// Vorschläge, Listen und Tage einander nicht widersprechen.
+    nonisolated static let platePast: [[(String, Double)]] = platePastNames.map { day in
+        day.map { name in (name, plateDishes[name]?.kcal ?? 0) }
+    }
+
+    private nonisolated static let platePastNames: [[String]] = [
+        ["oats", "toast", "salad", "pasta"],
+        ["oats", "soup", "pasta", "skyr"],
+        ["oats", "soup", "tofu", "curry"],
+        ["oats", "toast", "salad", "bowl"],
+        ["toast", "soup", "salad", "curry"],
+        ["oats", "soup", "salad", "pasta"],
+        ["oats", "toast", "salad", "curry"],
+        ["oats", "toast", "tofu", "curry"],
+        ["toast", "salad", "tofu", "curry"],
+        ["oats", "curry", "pasta", "skyr"],
+        ["oats", "soup", "bowl", "tofu"],
+        ["oats", "tofu", "curry", "pasta"],
+        ["oats", "soup", "salad", "pasta"],
+        ["oats", "toast", "curry", "pasta"],
+        ["oats", "curry", "pasta", "skyr"],
+        ["oats", "soup", "bowl", "tofu"],
+        ["oats", "soup", "salad", "tofu"],
+        ["toast", "salad", "tofu", "curry"],
+        ["oats", "bowl", "tofu", "pasta"],
+        ["toast", "soup", "salad", "curry"],
+        ["toast", "soup", "bowl", "curry"]
     ]
 
     /// Beginn des Beispiels: 112 Tage (16 Wochen) vor heute, erste Wiegung 64,6 kg.
@@ -184,9 +189,9 @@ extension ScreenshotSupport {
             guard let dish = plateDishes[name] else { continue }
             context.insert(plateMeal(dish, at: time, day: now, photo: platePhoto(dish.photo), calendar: calendar))
         }
-        // Darüber: noch ein Toast am Abend, zusammen 3.300 kcal (300 über dem Zielbereich).
-        if kind == .over, let toast = plateDishes["toast"] {
-            context.insert(plateMeal(toast.scaled(to: 510), at: (21, 0), day: now, photo: platePhoto(toast.photo), calendar: calendar))
+        // Darüber: noch eine Suppe am Abend, zusammen ca. 3.400 kcal (400 über dem Zielbereich).
+        if kind == .over, let soup = plateDishes["soup"] {
+            context.insert(plateMeal(soup, at: (21, 0), day: now, photo: nil, calendar: calendar))
         }
         if kind == .planned, let pasta = plateDishes["pasta"] {
             let meal: Meal = plateMeal(pasta, at: (19, 20), day: now, photo: platePhoto(pasta.photo), calendar: calendar)

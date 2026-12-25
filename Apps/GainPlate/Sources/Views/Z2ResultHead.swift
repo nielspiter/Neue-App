@@ -47,7 +47,8 @@ enum Z2FigureParts {
 struct Z2SheetTop: PreferenceKey {
     static let space = "gp374.result"
     static var defaultValue: CGFloat { 1_000 }
-    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = nextValue() }
+    /// Der kleinste Wert gilt: Teile der Seite ohne Messung melden nur den Ausgangswert und dürfen ihn nicht überschreiben.
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = min(value, nextValue()) }
 }
 
 /// Nährwerte als ein geteilter Balken mit einer Zeile darunter („● Eiweiß 32 g ● Kohlenhydrate 70 g ● Fett 20 g“).

@@ -42,6 +42,28 @@ struct Z2PlateDay: Equatable {
     var countedLevel: Level? = nil
     /// `false`: der Tag wird nicht gewertet (Schutz, unvollständig); dann nur ein grauer Rand.
     var isRated: Bool = true
+    /// kcal über dem Ende des Zielbereichs, aus derselben gezeigten Summe wie die Zahl über dem Teller; `nil` = nichts darüber.
+    var overKcal: Double? = nil
+
+    /// Was der große Teller zeichnet: über dem Zielbereich enden die Mahlzeiten an dessen Ende, der Überschuss dahinter ist ein
+    /// eigenes Stück (`excess`). Antippen und Vorlesen gehen weiter über alle `segments`.
+    var drawnSegments: [Segment] {
+        guard let cut = excess?.start else { return segments }
+        return segments.filter { $0.start < cut }.map { segment in
+            var out: Segment = segment
+            out.end = min(segment.end, cut)
+            out.proteinEnd = min(segment.proteinEnd, out.end)
+            return out
+        }
+    }
+
+    /// Das Stück hinter dem Zielbereich.
+    var excess: Segment? {
+        guard level == .over, overKcal != nil, let bandEnd, eatenEnd > bandEnd else { return nil }
+        return Segment(id: Self.excessID, name: "", start: bandEnd, end: eatenEnd, proteinEnd: bandEnd)
+    }
+
+    private static let excessID = UUID()
 
     var level: Level? {
         guard isRated else { return nil }
@@ -93,7 +115,9 @@ struct Z2PlateDay: Equatable {
             later.append(Segment(id: portion.id, name: portion.name, start: from, end: end, proteinEnd: from))
             from = end
         }
-        return Z2PlateDay(segments: segments, bandStart: bandStart, bandEnd: bandEnd, planned: later)
+        var out = Z2PlateDay(segments: segments, bandStart: bandStart, bandEnd: bandEnd, planned: later)
+        if let high, bandEnd != nil, shownEaten > high { out.overKcal = shownEaten - high }
+        return out
     }
 
     /// Welche Mahlzeit liegt unter dem Finger? Mitte und leerer Rand gehören zu keiner (dann öffnet die Tagesübersicht).

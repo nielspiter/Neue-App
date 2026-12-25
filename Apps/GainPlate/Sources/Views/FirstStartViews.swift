@@ -49,55 +49,54 @@ struct WelcomeStartView: View {
     @State private var showDataSheet = false
     @Environment(\.dynamicTypeSize) private var typeSize
 
+    /// Gemessene Höhen der Texte über und unter dem Teller (`Z2WelcomeFit`).
+    @State private var headHeight: CGFloat = 34
+    @State private var titleHeight: CGFloat = 148
+    @State private var detailsHeight: CGFloat = 120
+    /// Alles passt auf die Seite: dann rollt nichts unter dem Fuß durch und er braucht keine Linie.
+    @State private var showsAll = true
+    private static let gap: CGFloat = 16
+    private static let edge: CGFloat = 12
+
+    private func fit(_ area: CGSize) -> Z2WelcomeFit {
+        Z2WelcomeFit.make(room: area.height - 2 * Self.edge, texts: headHeight + titleHeight + 2 * Self.gap,
+                          details: detailsHeight + Self.gap, width: area.width - 40)
+    }
+
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                HStack(spacing: 10) {
-                    Z2AppMark(side: 34)
-                    Text(AppName.display)
-                        .font(.title3.weight(.semibold))
-                        .foregroundColor(SurfaceStyle.current.primaryText.color)
+        GeometryReader { area in
+            let page: Z2WelcomeFit = fit(area.size)
+            ScrollView {
+                if typeSize.isAccessibilitySize {
+                    VStack(alignment: .leading, spacing: Self.gap) {
+                        brandRow
+                        demo(side: nil)
+                        titleTexts
+                        // Bei Bedienungshilfen-Größen rollen die Knöpfe mit; eine feste Leiste nähme dem Text den Platz.
+                        startButtons.padding(.horizontal, 20)
+                        details
+                    }
+                    .padding(.vertical, Self.edge)
+                } else {
+                    VStack(alignment: .leading, spacing: Self.gap) {
+                        VStack(alignment: .leading, spacing: Self.gap) {
+                            brandRow.z2OnHeight { headHeight = $0 }
+                            demo(side: page.side)
+                            titleTexts.z2OnHeight { titleHeight = $0 }
+                        }
+                        // Passt nicht alles, endet die erste Seite mit Abstand unter dem Satz, nie mitten in einer Zeile.
+                        .frame(minHeight: page.showsAll ? nil : area.size.height - Self.edge, alignment: .top)
+                        details.z2OnHeight { detailsHeight = $0 }
+                    }
+                    .padding(.vertical, Self.edge)
                 }
-                .accessibilityElement(children: .combine)
-                // D234: ruhige Vorführung, nur neue Oberfläche und Stufe 2.
-                if WelcomeDemo.isOn(defaults: .standard) {
-                    WelcomeDemoView()
-                        .padding(.vertical, 12)
-                }
-                Text(T("own4.start.title"))
-                    .font(.largeTitle.weight(.semibold))
-                    .foregroundColor(SurfaceStyle.current.primaryText.color)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
-                Text(T("own4.start.purpose"))
-                    .font(.body)
-                    .foregroundStyle(Color.surfaceSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                // Bei Bedienungshilfen-Größen rollen die Knöpfe mit; eine feste Leiste nähme dem Text den Platz.
-                if typeSize.isAccessibilitySize { startButtons }
-                Text(GainPrivacy.sentence)
-                    .font(.footnote)
-                    .foregroundStyle(Color.surfaceSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 8)
-                Button {
-                    showDataSheet = true
-                } label: {
-                    Text(T("own4.page.dataSheet"))
-                        .font(.footnote.weight(.semibold))
-                        .frame(minHeight: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.borderless)
-                .tint(theme.accent)
             }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 12)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .scrollIndicatorsFlash(onAppear: true)
+            .onChange(of: page.showsAll, initial: true) { _, new in showsAll = new }
         }
         .surfaceStatusBarCover()
-        .safeAreaInset(edge: .bottom) {
-            if !typeSize.isAccessibilitySize { startButtons.surfaceFooter() }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if !typeSize.isAccessibilitySize { startButtons.surfaceFooter(showsLine: !showsAll) }
         }
         .screenBackground()
         .sheet(isPresented: $showRestore) {
@@ -119,6 +118,59 @@ struct WelcomeStartView: View {
             // Nur Bildschirmfotos: `-shotRestore pick|preview` öffnet gleich den Import.
             if ScreenshotSupport.restoreShot != nil { showRestore = true }
         }
+    }
+
+    private var brandRow: some View {
+        HStack(spacing: 10) {
+            Z2AppMark(side: 34)
+            Text(AppName.display)
+                .font(.title3.weight(.semibold))
+                .foregroundColor(SurfaceStyle.current.primaryText.color)
+        }
+        .padding(.horizontal, 20)
+        .accessibilityElement(children: .combine)
+    }
+
+    /// D234: ruhige Vorführung, nur neue Oberfläche und Stufe 2.
+    @ViewBuilder private func demo(side: CGFloat?) -> some View {
+        if WelcomeDemo.isOn(defaults: .standard) { WelcomeDemoView(fittedSide: side) }
+    }
+
+    private var titleTexts: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(T("own4.start.title"))
+                .font(.largeTitle.weight(.semibold))
+                .foregroundColor(SurfaceStyle.current.primaryText.color)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            Text(T("own4.start.purpose"))
+                .font(.body)
+                .foregroundStyle(Color.surfaceSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.horizontal, 20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var details: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(GainPrivacy.sentence)
+                .font(.footnote)
+                .foregroundStyle(Color.surfaceSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+            Button {
+                showDataSheet = true
+            } label: {
+                Text(T("own4.page.dataSheet"))
+                    .font(.footnote.weight(.semibold))
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.borderless)
+            .tint(theme.accent)
+        }
+        .padding(.horizontal, 20)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     /// Hauptknopf, Sicherung und ein Satz zu dem, was kostet und was nicht.

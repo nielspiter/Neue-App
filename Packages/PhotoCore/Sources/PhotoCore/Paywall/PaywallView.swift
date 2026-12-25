@@ -91,6 +91,12 @@ public struct PaywallView: View {
     /// Die Erinnerung vor Testende wird nur zugesagt, wenn sie auch kommen kann (Mitteilungen erlaubt oder noch offen).
     @State private var reminderPromise: Reminders.Promise = .ifAllowed
     @Environment(\.paywallHero) private var paywallHero
+    /// Nur Kurzfassung: gemessene Höhen für `briefFit`.
+    @State private var briefRoom: CGFloat = 0
+    @State private var briefHeadHeight: CGFloat = 0
+    @State private var briefBenefitsHeight: CGFloat = 0
+    @State private var briefOfferHeight: CGFloat = 0
+    @State private var briefNotesHeight: CGFloat = 0
 
     struct AlertInfo: Identifiable {
         let id = UUID()
@@ -164,6 +170,12 @@ public struct PaywallView: View {
     public var body: some View {
         ZStack(alignment: .topLeading) {
             ScrollView {
+                if isBriefPage {
+                    briefPage
+                        .padding(.horizontal, 22)
+                        .padding(.bottom, Self.briefGap)
+                        .readableWidth()
+                } else {
                 VStack(spacing: 24) {
                     switch theme.layout.paywall {
                     // In allen Ausführungen stehen die Abos mit Preis direkt unter dem Kopf, also ohne Scrollen
@@ -207,6 +219,7 @@ public struct PaywallView: View {
                 .padding(.bottom, 24)
                 // iPad: Tarife und Text in einer lesbaren Spalte, nicht über die ganze Breite.
                 .readableWidth()
+                }
                 // Bei sehr großer Schrift scrollt der Kaufbereich mit, statt die halbe Seite zu verdecken.
                 if scrollsPurchaseArea {
                     VStack(spacing: 12) {
@@ -216,6 +229,12 @@ public struct PaywallView: View {
                         .padding(.horizontal, 22)
                         .padding(.bottom, 16)
                         .readableWidth()
+                }
+            }
+            .background {
+                // Höhe zwischen Uhrzeit und Kaufleiste.
+                GeometryReader { area in
+                    Color.clear.onChange(of: area.size.height, initial: true) { _, new in briefRoom = new }
                 }
             }
             .defaultScrollAnchor(Self.shotAnchor(UserDefaults.standard.string(forKey: "shotPaywallScroll")))
@@ -355,6 +374,76 @@ public struct PaywallView: View {
         .padding(.vertical, 4)
         .cardSurface()
     }
+
+    // MARK: Kurzfassung auf einer Seite
+
+    /// Kurzfassung mit eigenem Bild in üblicher Schrift; sonst rollt alles in der Reihenfolge von `briefParts`.
+    private var isBriefPage: Bool { isBrief && !scrollsPurchaseArea && paywallHero != nil && content.bars.isEmpty }
+
+    static let briefGap: CGFloat = 14
+    /// Kleinstes und größtes Bild über der Überschrift.
+    static let briefHeroRange: ClosedRange<CGFloat> = 88...171
+
+    /// Aufteilung der ersten Seite: Preise und Bedingungen sind ohne Rollen ganz zu lesen, das Bild nimmt den Rest.
+    struct BriefFit: Equatable {
+        /// Höhe des Bildes; 0 = kein Bild.
+        var hero: CGFloat
+        /// Für die Vorteile ist vor den Preisen kein Platz: sie folgen darunter.
+        var priceFirst: Bool
+        /// Auch die Hinweise am Ende passen; nichts rollt unter der Kaufleiste durch.
+        var showsAll: Bool
+        /// Abstand über dem ersten Teil (ohne Bild unter dem Schließen-Knopf).
+        var top: CGFloat { hero > 0 ? 8 : 56 }
+    }
+
+    static func briefFit(room: CGFloat, head: CGFloat, benefits: CGFloat, offer: CGFloat, notes: CGFloat) -> BriefFit {
+        guard room > 0, offer > 0 else { return BriefFit(hero: 0, priceFirst: false, showsAll: true) }
+        let gap: CGFloat = briefGap
+        let main: CGFloat = head + gap + benefits + gap + offer
+        /// Was für das Bild samt Abstand bleibt, wenn darunter `content` und ein Abstand zur Leiste stehen.
+        func hero(_ content: CGFloat) -> CGFloat {
+            let free: CGFloat = room - 8 - gap - content - gap
+            return free >= briefHeroRange.lowerBound ? min(free, briefHeroRange.upperBound) : 0
+        }
+        let whole: CGFloat = hero(main + gap + notes)
+        if whole > 0 { return BriefFit(hero: whole, priceFirst: false, showsAll: true) }
+        let first: CGFloat = hero(main)
+        if first > 0 { return BriefFit(hero: first, priceFirst: false, showsAll: false) }
+        if 56 + main + gap <= room {
+            return BriefFit(hero: 0, priceFirst: false, showsAll: 56 + main + gap + notes + gap <= room)
+        }
+        return BriefFit(hero: hero(head + gap + offer), priceFirst: true, showsAll: false)
+    }
+
+    private var currentBriefFit: BriefFit {
+        Self.briefFit(room: briefRoom, head: briefHeadHeight, benefits: briefBenefitsHeight, offer: briefOfferHeight,
+                      notes: briefNotesHeight)
+    }
+
+    private var briefPage: some View {
+        let fit: BriefFit = currentBriefFit
+        return VStack(spacing: Self.briefGap) {
+            VStack(spacing: Self.briefGap) {
+                if fit.hero > 0, let hero = paywallHero {
+                    hero.frame(height: fit.hero).accessibilityHidden(true)
+                }
+                headlineTexts.onHeight { briefHeadHeight = $0 }
+                if !fit.priceFirst { measuredBriefBenefits }
+                VStack(spacing: Self.briefGap) {
+                    plans(sideBySide: false)
+                    finePrintText
+                }
+                .onHeight { briefOfferHeight = $0 }
+            }
+            // Was nicht mehr passt, beginnt erst unter der Kaufleiste: keine Zeile wird durchgeschnitten.
+            .frame(minHeight: fit.showsAll ? nil : max(briefRoom - fit.top, 0), alignment: .top)
+            if fit.priceFirst { measuredBriefBenefits }
+            briefNotes.onHeight { briefNotesHeight = $0 }
+        }
+        .padding(.top, fit.top)
+    }
+
+    private var measuredBriefBenefits: some View { briefBenefits.onHeight { briefBenefitsHeight = $0 } }
 
     /// Teile der Kurzfassung unter dem Kopf.
     enum BriefPart: Hashable { case benefits, plans, terms, notes }
@@ -683,7 +772,8 @@ public struct PaywallView: View {
         .readableWidth()
         // Undurchsichtig: Schrift auf der Leiste liegt nie über durchscheinendem Inhalt (Kontrast immer gleich).
         .background(theme.page ?? Self.barBackground)
-        .overlay(alignment: .top) { Divider() }
+        // Kurzfassung: Linie nur, solange darunter Inhalt durchrollt.
+        .overlay(alignment: .top) { if !isBriefPage || !currentBriefFit.showsAll { Divider() } }
     }
 
     /// Kaufbereich bei großer Schrift: Nur der Knopf bleibt fest und sichtbar, in begrenzter Größe, damit er die Tarife
@@ -1163,6 +1253,17 @@ struct TrialTimeline: View {
             }
             .padding(.bottom, isLast ? 0 : 12)
             Spacer(minLength: 0)
+        }
+    }
+}
+
+private extension View {
+    /// Meldet die Höhe dieser Ansicht, anfangs und bei jeder Änderung.
+    func onHeight(_ report: @escaping (CGFloat) -> Void) -> some View {
+        background {
+            GeometryReader { area in
+                Color.clear.onChange(of: area.size.height, initial: true) { _, new in report(new) }
+            }
         }
     }
 }
