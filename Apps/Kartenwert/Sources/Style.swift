@@ -189,7 +189,8 @@ extension View {
     func kwRollSpace() -> some View { coordinateSpace(.named("kwRoll")) }
 
     /// Über der Menüleiste blendet der Inhalt weich aus, statt mitten in einer Zeile abzureißen.
-    func kwFade() -> some View { modifier(KWFade()) }
+    /// `largeOnly`: für Seiten, die bei normaler Schrift ohne Rollen passen.
+    func kwFade(largeOnly: Bool = false) -> some View { modifier(KWFade(largeOnly: largeOnly)) }
 
     /// Das Bild steht zwischen den Knöpfen der Kopfleiste: iOS 26 soll es dort nicht weichzeichnen.
     @ViewBuilder
@@ -233,15 +234,17 @@ extension View {
 
 private struct KWFade: ViewModifier {
     @Environment(\.dynamicTypeSize) private var typeSize
+    let largeOnly: Bool
 
     func body(content: Content) -> some View {
         let isLarge = typeSize.isAccessibilitySize
+        let isShown = isLarge || !largeOnly
         content
             // Am Ende der Seite steht die letzte Zeile über dem Verlauf.
-            .contentMargins(.bottom, isLarge ? 44 : 4, for: .scrollContent)
+            .contentMargins(.bottom, isLarge ? 44 : (isShown ? 4 : 0), for: .scrollContent)
             .overlay(alignment: .bottom) {
                 LinearGradient(colors: [KWStyle.bg.opacity(0), KWStyle.bg], startPoint: .top, endPoint: .bottom)
-                    .frame(height: isLarge ? 64 : 24)
+                    .frame(height: isLarge ? 64 : (isShown ? 24 : 0))
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
             }

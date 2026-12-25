@@ -474,7 +474,8 @@ struct ValueHistoryChart: View {
         return HStack(alignment: .bottom, spacing: 7) {
             ForEach(others.prefix(3)) { piece in
                 let share = CGFloat((piece.value / max(highest, 0.01)).squareRoot())
-                let width = max(30 * share, 9)
+                // Darunter wäre ein billiges Stück nur noch ein grauer Fleck.
+                let width = max(30 * share, 16)
                 if piece.isCoin {
                     CoinPicture(data: piece.photo, size: width * ValueSize.coinFactor)
                 } else {

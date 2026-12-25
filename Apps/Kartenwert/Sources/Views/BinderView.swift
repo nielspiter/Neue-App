@@ -319,6 +319,7 @@ struct BinderBook: View {
                         book(sheets, byID: byID, pocket: pocket, gap: Self.columnGap(proxy.size.width, pocket: pocket))
                     }
                 }
+                .kwFade(largeOnly: true)
                 if sheets.indices.contains(index) {
                     foot(sheets, index: index).padding(.top, Self.stripTop).padding(.bottom, Self.stripBottom)
                 }

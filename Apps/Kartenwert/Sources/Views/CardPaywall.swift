@@ -275,19 +275,22 @@ struct CardPaywall: View {
 
     private func largePlan(_ offer: Offer, isOn: Bool) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            pickMark(isOn).padding(.bottom, 4)
             ViewThatFits(in: .horizontal) {
-                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                HStack(spacing: 12) {
+                    pickMark(isOn)
                     Text(offer.title).fontWeight(.semibold).fixedSize()
                     Spacer(minLength: 0)
                     Text(offer.price).monospacedDigit().fixedSize()
                 }
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(offer.title).fontWeight(.semibold)
+                    HStack(spacing: 12) {
+                        pickMark(isOn)
+                        Text(offer.title).fontWeight(.semibold)
+                    }
                     Text(offer.price).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
                 }
             }
-            .font(KWStyle.body(17, fitting: offer.title, width: KWStyle.narrowest - 36))
+            .font(KWStyle.body(17, fitting: offer.title, width: KWStyle.narrowest - 72))
             let detail = [periodLine(offer), trialLine(offer) ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")
             Text(detail)
                 .font(KWStyle.body(15, relativeTo: .subheadline, fitting: detail, width: KWStyle.narrowest - 36))
