@@ -5,9 +5,12 @@ import PhotoCore
 /// Neutraler Hinweis bei sehr hohen Werten: was jetzt zu tun ist, keine Deutung.
 /// Inhalt nach dem Patientenblatt der Nationalen VersorgungsLeitlinie Hypertonie (leitlinien.de).
 struct VeryHighNotice: View {
+    /// Die Messung, um die es geht („184/100“), wenn auf der Seite groß ein Mittel steht.
+    var value: String?
+
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(T("veryhigh.title")).font(Praxis.text(17, .semibold))
+            Text(value.map { "\(T("veryhigh.title")): \($0)" } ?? T("veryhigh.title")).font(Praxis.text(17, .semibold))
             Text(T("veryhigh.text")).font(Praxis.text(17))
             Text(T("veryhigh.emergency")).font(Praxis.text(17, .semibold))
         }

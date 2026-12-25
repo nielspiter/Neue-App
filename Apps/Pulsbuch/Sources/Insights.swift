@@ -24,28 +24,26 @@ struct Average: Equatable, Sendable {
     var diastolic: Int { Int(exactDiastolic.rounded()) }
     var text: String { shown(nil).text }
 
-    /// So steht das Mittel überall, wo es ein Ziel gibt: ganze mmHg, außer die Rundung träfe das Ziel, obwohl das Mittel darunter
-    /// liegt. Dann mit einer Stelle: 134,5 bei „unter 135“. So widersprechen sich Zahl und Urteil nie.
+    /// So steht das Mittel überall, auf dem Bildschirm und im PDF: in ganzen mmHg. Rundete es auf das Ziel, obwohl es darunter liegt,
+    /// steht die Zahl eins tiefer: 134,6 bei „unter 135“ ist 134, nie 135. So widersprechen sich Zahl und Urteil nie.
     func shown(_ target: TargetRange?) -> ShownMean {
         ShownMean(systolic: Self.shown(exactSystolic, below: target?.systolicBelow),
                   diastolic: Self.shown(exactDiastolic, below: target?.diastolicBelow))
     }
 
-    private static func shown(_ exact: Double, below goal: Int?) -> Double {
-        let whole = exact.rounded()
-        guard let goal, exact < Double(goal), whole >= Double(goal) else { return whole }
-        // Abgeschnitten, damit auch 134,97 nicht als 135,0 dasteht. Der kleine Zuschlag gleicht nur Rechenreste aus.
-        return (exact * 10 + 0.000_001).rounded(.down) / 10
+    private static func shown(_ exact: Double, below goal: Int?) -> Int {
+        let whole = Int(exact.rounded())
+        guard let goal, exact < Double(goal) else { return whole }
+        return min(whole, goal - 1)
     }
 }
 
 /// Die beiden Zahlen eines Mittels genau so, wie sie auf dem Bildschirm und im PDF stehen.
 struct ShownMean: Equatable, Sendable {
-    let systolic: Double
-    let diastolic: Double
+    let systolic: Int
+    let diastolic: Int
 
-    var text: String { "\(Insights.number(systolic))/\(Insights.number(diastolic))" }
-    var hasFraction: Bool { systolic != systolic.rounded() || diastolic != diastolic.rounded() }
+    var text: String { "\(systolic)/\(diastolic)" }
 }
 
 /// Ergebnis des Vergleichs mit dem eigenen Ziel, je Wert.
@@ -56,7 +54,7 @@ struct TargetCheck: Equatable, Sendable {
     var isUnder: Bool { !isUpperOver && !isLowerOver }
 }
 
-/// Eigener Zielbereich, den der Arzt genannt hat (z. B. „unter 135/85“). Ab Werk leer. Gespeichert je Person (`People`).
+/// Eigenes Ziel, das der Arzt genannt hat: zwei Obergrenzen (z. B. „unter 135/85“), kein Bereich. Ab Werk leer. Gespeichert je Person (`People`).
 struct TargetRange: Equatable, Codable, Sendable {
     var systolicBelow: Int
     var diastolicBelow: Int
@@ -137,8 +135,8 @@ struct PeriodComparison: Equatable, Sendable {
     /// Damit die Zahlen hier dieselben sind wie im Bericht darüber.
     var target: TargetRange?
     /// Unterschied der gezeigten Zahlen, damit man ihn nachrechnen kann.
-    var systolicChange: Double { current.shown(target).systolic - previous.shown(target).systolic }
-    var diastolicChange: Double { current.shown(target).diastolic - previous.shown(target).diastolic }
+    var systolicChange: Int { current.shown(target).systolic - previous.shown(target).systolic }
+    var diastolicChange: Int { current.shown(target).diastolic - previous.shown(target).diastolic }
 }
 
 enum Insights {
@@ -219,16 +217,43 @@ enum Insights {
         return PeriodComparison(current: current, previous: previous, target: target)
     }
 
-    /// „134“, und nur wenn nötig mit einer Stelle: „134,5“.
-    static func number(_ value: Double) -> String {
-        let tenths = Int((value * 10).rounded())
-        return tenths % 10 == 0 ? "\(tenths / 10)" : (Double(tenths) / 10).oneDecimal
+    /// „+4“, „−3“ (echtes Minuszeichen) oder „±0“.
+    static func signed(_ value: Int) -> String {
+        if value == 0 { return "±0" }
+        return value > 0 ? "+\(value)" : "−\(-value)"
     }
 
-    /// „+4“, „−3“ (echtes Minuszeichen) oder „±0“.
-    static func signed(_ value: Double) -> String {
-        if abs(value) < 0.05 { return "±0" }
-        return value > 0 ? "+\(number(value))" : "−\(number(-value))"
+    /// Die neueste Tageszeit, in der gemessen wurde, mit allen ihren Messungen.
+    struct Sitting: Equatable, Sendable {
+        let part: Daypart
+        let readings: [ReadingValue]
+        let mean: Average
+        /// Zeitpunkt der letzten Messung.
+        let date: Date
+    }
+
+    static func newestSitting(_ readings: [ReadingValue], calendar: Calendar = .current) -> Sitting? {
+        guard let last = readings.max(by: { $0.date < $1.date }) else { return nil }
+        let same = readings.filter { $0.daypart == last.daypart && calendar.isDate($0.date, inSameDayAs: last.date) }
+        guard let mean = average(same) else { return nil }
+        return Sitting(part: last.daypart, readings: same.sorted { $0.date < $1.date }, mean: mean, date: last.date)
+    }
+
+    /// So lange nach einem sehr hohen Wert gilt eine weitere Messung noch nicht als die Wiederholung nach etwa 30 Minuten.
+    static let repeatAfter: TimeInterval = 20 * 60
+
+    /// Der Hinweis bei sehr hohem Wert prüft jede einzelne Messung, nie das Mittel. Er bleibt, bis nach der Ruhezeit ein Wert darunter
+    /// eingetragen ist: Eine zweite Messung gleich danach nimmt ihn nicht weg. Das Ergebnis ist die Messung, um die es geht.
+    static func veryHigh(_ readings: [ReadingValue], now: Date = AppClock.now) -> ReadingValue? {
+        guard let last = readings.map(\.date).max(), now.timeIntervalSince(last) < 24 * 3600 else { return nil }
+        return readings.filter { last.timeIntervalSince($0.date) < repeatAfter && isVeryHigh(systolic: $0.systolic, diastolic: $0.diastolic) }
+            .max { $0.date < $1.date }
+    }
+
+    /// Fehlt hier eine Messung, die noch kommen kann? Sonst wurde sie ausgelassen.
+    static func isOpen(_ part: Daypart, on day: Date, now: Date, calendar: Calendar = .current) -> Bool {
+        if calendar.isDate(day, inSameDayAs: now) { return part != .morning || calendar.component(.hour, from: now) < 12 }
+        return day > now
     }
 
     /// Die letzten sieben Tage, ältester zuerst.
@@ -330,7 +355,7 @@ enum Insights {
         return last.addingTimeInterval(secondReadingPause)
     }
 
-    /// Anteil der Messungen im eigenen Zielbereich (0…1), `nil` ohne Zielbereich oder ohne Messungen.
+    /// Anteil der Messungen im eigenen Ziel (0…1), `nil` ohne Ziel oder ohne Messungen.
     static func shareInTarget(_ readings: [ReadingValue], target: TargetRange?) -> Double? {
         guard let target, !readings.isEmpty else { return nil }
         return Double(countInTarget(readings, target: target)) / Double(readings.count)

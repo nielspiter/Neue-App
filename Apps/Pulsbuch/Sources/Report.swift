@@ -39,7 +39,7 @@ enum DoctorReport {
         return (min(first, last)..<max(first, last)).formatted(style)
     }
 
-    /// Mittel gesamt und je Tageszeit, Pulsdruck, Zielbereich und Anteil darin.
+    /// Mittel gesamt und je Tageszeit, Pulsdruck, Ziel und Anteil im Ziel.
     static func summary(_ readings: [ReadingValue], target: TargetRange?) -> [(String, String)] {
         guard let all = Insights.average(readings) else { return [(T("report.avg.all"), T("report.empty"))] }
         var rows = [(T("report.avg.all"), line(all, target: target))]
@@ -48,7 +48,7 @@ enum DoctorReport {
         }
         // Aus den gezeigten Zahlen, damit „oben minus unten“ nachzurechnen ist.
         let shown = all.shown(target)
-        rows.append((T("report.pp"), "\(Insights.number(shown.systolic - shown.diastolic)) mmHg"))
+        rows.append((T("report.pp"), "\(shown.systolic - shown.diastolic) mmHg"))
         rows.append((T("report.target"), target.map { "\($0.text) mmHg" } ?? T("report.target.none")))
         if let share = Insights.shareInTarget(readings, target: target) {
             rows.append((T("report.inTarget"), "\(Int((share * 100).rounded())) %"))
@@ -91,39 +91,41 @@ enum DoctorReport {
     }
 }
 
-/// Das Bild im PDF: jede Messung ein Strich vom unteren bis zum oberen Wert, morgens dunkel, sonst grau, fehlende als Ring, das Ziel gepunktet.
-/// Nur Grautöne, damit es auch ausgedruckt oder gefaxt lesbar bleibt.
+/// Das Bild im PDF: jede Messung ein Strich vom unteren bis zum oberen Wert, morgens dunkel, sonst grau, das Ziel gepunktet. Die Länge ist
+/// immer der echte Wert, kein Ende wird gedehnt oder gekürzt. Nicht im Ziel: ein Pfeil über dem Strich. Noch offen: leerer Umriss, ausgelassen:
+/// kurzer Strich. Nur Grautöne, damit es auch ausgedruckt oder gefaxt lesbar bleibt.
 struct ReportChart {
     let readings: [ReadingValue]
     let first: Date
     let last: Date
     let target: TargetRange?
 
+    /// Skala: alle Messungen und das Ziel, mit Luft für die Pfeile.
     func draw(in rect: CGRect) {
         guard !readings.isEmpty else { return }
         let goals = target.map { [$0.systolicBelow, $0.diastolicBelow] } ?? []
-        let high = ((readings.map(\.systolic) + goals).max() ?? 160) + 6
+        let high = ((readings.map(\.systolic) + goals).max() ?? 160) + 8
         let low = ((readings.map(\.diastolic) + goals).min() ?? 60) - 6
-        let plot = CGRect(x: rect.minX + 28, y: rect.minY + 20, width: rect.width - 60, height: rect.height - 40)
-        func y(_ value: Int) -> CGFloat { plot.maxY - plot.height * CGFloat(value - low) / CGFloat(max(high - low, 1)) }
+        let plot = CGRect(x: rect.minX + 28, y: rect.minY + 20, width: rect.width - 90, height: rect.height - 40)
+        func y(_ value: Double) -> CGFloat { plot.maxY - plot.height * CGFloat(value - Double(low)) / CGFloat(max(high - low, 1)) }
 
         legend(at: CGPoint(x: plot.minX, y: rect.minY))
         if goals.isEmpty {
             let step = 20
             for value in stride(from: (low + step - 1) / step * step, through: high, by: step) {
-                line(from: CGPoint(x: plot.minX, y: y(value)), to: CGPoint(x: plot.maxX, y: y(value)), gray: 0.88, width: 0.5, dash: [])
-                text("\(value)", in: CGRect(x: rect.minX, y: y(value) - 6, width: 22, height: 12), size: 9, alignment: .right)
+                line(from: CGPoint(x: plot.minX, y: y(Double(value))), to: CGPoint(x: plot.maxX, y: y(Double(value))), gray: 0.88, width: 0.5, dash: [])
+                text("\(value)", in: CGRect(x: rect.minX, y: y(Double(value)) - 6, width: 22, height: 12), size: 9, alignment: .right)
             }
         }
-        let ringY = target.map { y($0.diastolicBelow) - 5 } ?? plot.maxY - 8
-        strokes(in: plot, ringY: ringY, y: y)
+        strokes(in: plot, y: y)
         for goal in goals {
-            line(from: CGPoint(x: plot.minX, y: y(goal)), to: CGPoint(x: plot.maxX, y: y(goal)), gray: 0, width: 1, dash: [0.1, 3])
-            text("\(goal)", in: CGRect(x: plot.maxX + 5, y: y(goal) - 7, width: 26, height: 14), size: 10, alignment: .left, bold: true)
+            line(from: CGPoint(x: plot.minX, y: y(Double(goal))), to: CGPoint(x: plot.maxX, y: y(Double(goal))), gray: 0.35, width: 1, dash: [0.1, 3])
+            // Unter der Linie, wo die Messung liegen soll.
+            text(T("goal.short", goal), in: CGRect(x: plot.maxX + 5, y: y(Double(goal)) + 1, width: 58, height: 13), size: 9, alignment: .left, bold: true)
         }
     }
 
-    private func strokes(in plot: CGRect, ringY: CGFloat, y: (Int) -> CGFloat) {
+    private func strokes(in plot: CGRect, y: (Double) -> CGFloat) {
         let calendar = Calendar.current
         let start = calendar.startOfDay(for: first)
         let newest = readings.map(\.date).max() ?? last
@@ -138,6 +140,7 @@ struct ReportChart {
             guard let day = calendar.date(byAdding: .day, value: index, to: start) else { continue }
             let left = plot.minX + CGFloat(index) * width
             let slots = Self.slots(grouped[calendar.startOfDay(for: day)] ?? [], fillsGaps: isWeek)
+            let nights = slots.compactMap { $0 }.filter { $0.daypart == .night }.count
             let pitch = min(11, width * 0.9 / CGFloat(max(slots.count, 4)))
             let bar = max(pitch * 0.5, 0.4)
             if isWeek {
@@ -149,13 +152,14 @@ struct ReportChart {
             for (position, slot) in slots.enumerated() {
                 let x = left + CGFloat(position) * pitch
                 guard let item = slot else {
-                    ring(CGRect(x: x + 0.5, y: ringY - bar / 2, width: bar - 1, height: bar - 1))
+                    // Leere Plätze morgens liegen immer unter den ersten zwei nach den Messungen nachts.
+                    gap(isOpen: Insights.isOpen(position - nights < 2 ? .morning : .evening, on: day, now: last), x: x, width: bar, in: plot)
                     continue
                 }
-                // Dieselbe Seite der Ziel-Linie wie in der App, auch wenn nur 1 mmHg dazwischenliegt.
                 let span = BarSpan(systolic: item.systolic, diastolic: item.diastolic, width: bar, target: target, y: y)
                 UIColor(white: item.daypart == .morning ? 0.15 : 0.6, alpha: 1).setFill()
-                UIBezierPath(roundedRect: CGRect(x: x, y: span.top, width: bar, height: max(span.height, 1)), cornerRadius: bar / 2).fill()
+                UIBezierPath(roundedRect: CGRect(x: x, y: span.top, width: bar, height: span.height), cornerRadius: bar / 2).fill()
+                if span.isOver { arrow(x: x + bar / 2, bottom: span.top - 2, size: max(min(pitch * 0.9, 6), 2.2)) }
             }
         }
     }
@@ -171,10 +175,33 @@ struct ReportChart {
         return part(.night, wanted: 0) + part(.morning, wanted: 2) + part(.daytime, wanted: 0) + part(.evening, wanted: 2)
     }
 
-    private func ring(_ rect: CGRect) {
-        let path = UIBezierPath(ovalIn: rect)
+    private func gap(isOpen: Bool, x: CGFloat, width: CGFloat, in plot: CGRect) {
+        let path: UIBezierPath
+        if isOpen {
+            path = UIBezierPath(roundedRect: CGRect(x: x + 0.4, y: plot.minY + plot.height * 0.15, width: width - 0.8, height: plot.height * 0.7),
+                                cornerRadius: (width - 0.8) / 2)
+        } else {
+            path = UIBezierPath()
+            path.move(to: CGPoint(x: x, y: plot.midY))
+            path.addLine(to: CGPoint(x: x + width, y: plot.midY))
+        }
         path.lineWidth = 0.8
-        UIColor(white: 0.6, alpha: 1).setStroke()
+        UIColor(white: 0.5, alpha: 1).setStroke()
+        path.stroke()
+    }
+
+    /// Pfeil nach oben: nicht im Ziel.
+    private func arrow(x: CGFloat, bottom: CGFloat, size: CGFloat) {
+        let path = UIBezierPath()
+        path.move(to: CGPoint(x: x, y: bottom))
+        path.addLine(to: CGPoint(x: x, y: bottom - size))
+        path.move(to: CGPoint(x: x - size / 2, y: bottom - size * 0.55))
+        path.addLine(to: CGPoint(x: x, y: bottom - size))
+        path.addLine(to: CGPoint(x: x + size / 2, y: bottom - size * 0.55))
+        path.lineWidth = max(size * 0.17, 0.4)
+        path.lineCapStyle = .round
+        path.lineJoinStyle = .round
+        UIColor.black.setStroke()
         path.stroke()
     }
 
@@ -183,12 +210,16 @@ struct ReportChart {
         let light = hasOther ? "\(Daypart.evening.title), \(T("daypart.other"))" : Daypart.evening.title
         swatch(0.15, Daypart.morning.title, at: point)
         swatch(0.6, light, at: CGPoint(x: point.x + 90, y: point.y))
+        guard target != nil else { return }
+        // Auf der Breite eines A4-Blatts ist rechts Platz, auch neben „Abends, Andere Zeit“.
+        arrow(x: point.x + 263, bottom: point.y + 10, size: 7)
+        text(T("today.notunder"), in: CGRect(x: point.x + 272, y: point.y - 1, width: 180, height: 13), size: 9, alignment: .left)
     }
 
     private func swatch(_ white: CGFloat, _ title: String, at point: CGPoint) {
         UIColor(white: white, alpha: 1).setFill()
         UIBezierPath(roundedRect: CGRect(x: point.x, y: point.y, width: 4, height: 10), cornerRadius: 2).fill()
-        text(title, in: CGRect(x: point.x + 9, y: point.y - 1, width: 220, height: 13), size: 9, alignment: .left)
+        text(title, in: CGRect(x: point.x + 9, y: point.y - 1, width: 160, height: 13), size: 9, alignment: .left)
     }
 
     private func line(from: CGPoint, to: CGPoint, gray: CGFloat, width: CGFloat, dash: [CGFloat]) {

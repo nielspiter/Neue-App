@@ -16,8 +16,9 @@ extension View {
     }
 }
 
-/// Premium: das Bild ist das Angebot. Neunzig Tage als Striche, die letzten dreißig hell (gratis), die davor dunkel (neu mit Premium),
-/// mit eigenen Werten, sobald sie so weit zurückreichen. Darunter zwei Preise, die Bedingungen und ein Knopf. Preise kommen immer von Apple.
+/// Premium: das Bild ist das Angebot. Die letzten neunzig Tage neben den neunzig davor, dasselbe Bild wie im Vergleich (`ComparisonSheet`),
+/// mit eigenen Werten, sobald beide Zeiträume Messungen haben, gleich ob besser oder schlechter; sonst ein benanntes Beispiel.
+/// Darunter zwei Preise, die Bedingungen und ein Knopf. Preise kommen immer von Apple.
 struct OfferView: View {
     @Environment(CoreServices.self) private var core
     @Environment(People.self) private var people
@@ -91,11 +92,11 @@ struct OfferView: View {
             head
             ScrollViewReader { proxy in
                 // Preise, Bedingungen und Knopf stehen immer ganz da: Wird es eng, wird das Bild flacher, danach rollt alles mit.
-                FittingPage(sizes: [226, 204, 130], isPinned: isLarge) { height in
+                FittingPage(sizes: [176, 152, 128], isPinned: isLarge) { height in
                     VStack(alignment: .leading, spacing: isLarge ? 28 : 14) {
                         if isLarge {
                             // Größte Schrift: erst Preis und Bedingungen, dann Bild und Umfang. Unten bleibt nur der Knopf fest.
-                            title; plans; terms; picture(150); benefits
+                            title; plans; terms; picture(176); benefits
                             linkRows.id("end")
                         } else {
                             picture(height); benefits; plans; terms
@@ -148,45 +149,53 @@ struct OfferView: View {
 
     // MARK: Das Bild
 
-    private func picture(_ height: CGFloat) -> some View {
-        let own = LongView.own(everyone.filter { $0.person == people.activeID }.map(\.value))
-        let share = CGFloat(LongView.total - LongView.free) / CGFloat(LongView.total)
-        let name = own == nil ? T("paywall.example") : T("paywall.own")
-        return VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 12) {
-                Text(name).foregroundStyle(Praxis.mute)
-                Spacer(minLength: 0)
-                if let target = people.active.target { Text(T("goal.below", target.systolicBelow)).foregroundStyle(Praxis.ink) }
-            }
-            .font(Praxis.text(15, relativeTo: .footnote, max: 28))
-            .lineLimit(1).minimumScaleFactor(0.7)
-            LongView(days: own ?? LongView.example, target: people.active.target)
-                .frame(height: height)
-            VStack(alignment: .leading, spacing: 6) {
-                GeometryReader { geo in
-                    HStack(spacing: 2) {
-                        Rectangle().fill(Praxis.data).frame(width: max(geo.size.width * share - 2, 0))
-                        Rectangle().fill(Praxis.rest)
-                    }
-                }
-                .frame(height: 2)
-                HStack(spacing: 12) {
-                    Text(isLarge ? T("premium.name") : T("paywall.span.premium"))
-                        .font(Praxis.text(15, .semibold, relativeTo: .footnote, max: 27)).foregroundStyle(Praxis.ink)
-                    Spacer(minLength: 0)
-                    Text(T("paywall.span.free")).font(Praxis.text(15, relativeTo: .footnote, max: 27)).foregroundStyle(Praxis.mute)
-                }
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
+    /// Erfundene Werte mit einem üblichen Ziel, immer als Beispiel benannt.
+    static let example = PeriodComparison(current: Average(systolic: 133, diastolic: 84), previous: Average(systolic: 139, diastolic: 87),
+                                          target: TargetRange(systolicBelow: 135, diastolicBelow: 85))
+
+    /// Der eigene Vergleich, morgens, sonst abends. `nil`, solange einer der beiden Zeiträume leer ist.
+    static func own(_ readings: [ReadingValue], target: TargetRange?, now: Date = AppClock.now,
+                    calendar: Calendar = .current) -> (part: Daypart, result: PeriodComparison)? {
+        for part in [Daypart.morning, .evening] {
+            if let result = Insights.comparison(readings, days: Period.quarter.days, daypart: part, target: target, now: now, calendar: calendar) {
+                return (part, result)
             }
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(T("paywall.b.long"))
+        return nil
+    }
+
+    private func picture(_ height: CGFloat) -> some View {
+        let own = Self.own(everyone.filter { $0.person == people.activeID }.map(\.value), target: people.active.target)
+        let shown = own?.result ?? Self.example
+        let part = own?.part ?? .morning
+        let name = own == nil ? T("paywall.example") : T(part == .morning ? "paywall.own.morning" : "paywall.own.evening")
+        return VStack(alignment: .leading, spacing: 14) {
+            CompareFigure(comparison: shown, part: part, beforeTitle: Period.quarter.beforeTitle, nowTitle: Period.quarter.nowTitle, height: height)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 12) {
+                    pictureName(name).lineLimit(1)
+                    Spacer(minLength: 0)
+                    if let target = shown.target { GoalKey(target: target).lineLimit(1) }
+                }
+                VStack(alignment: .leading, spacing: 4) {
+                    pictureName(name)
+                    if let target = shown.target { GoalKey(target: target) }
+                }
+            }
+        }
+    }
+
+    private func pictureName(_ text: String) -> some View {
+        Text(text).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
     }
 
     private var benefits: some View {
-        VStack(alignment: .leading, spacing: isLarge ? 16 : 4) {
-            Text(T("paywall.also")).font(isLarge ? Praxis.text(17) : Praxis.text(15, relativeTo: .subheadline)).foregroundStyle(Praxis.ink)
+        VStack(alignment: .leading, spacing: isLarge ? 16 : 6) {
+            VStack(alignment: .leading, spacing: isLarge ? 16 : 0) {
+                Text(T("paywall.b.long"))
+                Text(T("paywall.b.people"))
+            }
+            .font(Praxis.text(17)).foregroundStyle(Praxis.ink)
             Text(T("paywall.free")).font(Praxis.text(15, relativeTo: .subheadline)).foregroundStyle(Praxis.mute)
         }
         .fixedSize(horizontal: false, vertical: true)

@@ -4,8 +4,8 @@ import StoreKit
 import UIKit
 import PhotoCore
 
-/// Einstellungen: oben das eigene Ziel als Strich zwischen zwei Linien, darunter Zeilen mit Thema und Stand (gefüllter Strich = an,
-/// gepunkteter = aus), dahinter je eine kurze Seite. Eigene Ansicht statt `CoreSettingsView`,
+/// Einstellungen: oben das eigene Ziel als zwei Obergrenzen, darunter Zeilen mit Thema und Stand (gefüllter Strich = an,
+/// leerer Umriss = aus), dahinter je eine kurze Seite. Eigene Ansicht statt `CoreSettingsView`,
 /// weil dort von Fotos und KI die Rede ist; TensiNote überträgt nichts.
 struct MeView: View {
     @Environment(\.dismiss) private var dismiss
@@ -121,7 +121,7 @@ struct MeView: View {
 
     private func state(_ text: String) -> some View { Text(text).font(Praxis.text(17)).foregroundStyle(Praxis.mute) }
 
-    /// Gefüllter Strich = an, gepunkteter Umriss = aus. Dasselbe Zeichen wie bei gemessen und noch leer.
+    /// Gefüllter Strich = an, leerer Umriss = aus. Dasselbe Zeichen wie bei gemessen und noch leer.
     private func status(_ isOn: Bool, on: String, off: String) -> some View {
         HStack(spacing: 8) {
             StrokeGlyph(kind: isOn ? .single : .empty, color: isOn ? Praxis.data : Praxis.dusk)
@@ -370,7 +370,7 @@ struct MeView: View {
                 }
             }
             .padding(20)
-            // Gepunkteter Umriss heißt überall: noch leer.
+            // Leerer Umriss heißt überall: noch leer.
             .overlay { RoundedRectangle(cornerRadius: Praxis.radius).inset(by: 1).stroke(Praxis.dusk, style: Praxis.ghost) }
             .contentShape(Rectangle())
         }
@@ -563,36 +563,19 @@ private struct SettingRow<Value: View>: View {
     }
 }
 
-/// Das eigene Ziel: ein heller Strich, der genau von der oberen bis zur unteren Ziel-Linie reicht.
+/// Das eigene Ziel als zwei Obergrenzen: unter jeder gepunkteten Linie ihre Zahl.
 private struct GoalFigure: View {
     let target: TargetRange
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            row(target.systolicBelow, T("value.top"))
-            Spacer(minLength: 0)
-            row(target.diastolicBelow, T("value.bottom"))
+        let isLarge = dynamicTypeSize.isAccessibilitySize
+        VStack(alignment: .leading, spacing: 20) {
+            GoalLimit(value: target.systolicBelow, size: 50, name: isLarge ? nil : T("value.top"))
+            GoalLimit(value: target.diastolicBelow, size: 50, name: isLarge ? nil : T("value.bottom"))
         }
-        .padding(.vertical, 14)
-        .padding(.leading, 46)
-        .frame(height: 132)
-        .background(alignment: .leading) { Capsule().fill(Praxis.faint).frame(width: 22) }
-        .overlay(alignment: .top) { GoalLine() }
-        .overlay(alignment: .bottom) { GoalLine() }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(target.text)
-    }
-
-    private func row(_ value: Int, _ name: String) -> some View {
-        HStack(alignment: .bottom, spacing: 12) {
-            InkNumber(value, size: 50)
-            Spacer(minLength: 0)
-            if !dynamicTypeSize.isAccessibilitySize {
-                Text(name).font(Praxis.text(17, max: 26)).foregroundStyle(Praxis.mute)
-                    .alignmentGuide(.bottom) { $0[.lastTextBaseline] }
-            }
-        }
     }
 }
 
@@ -661,8 +644,8 @@ private struct PersonCard: View {
     @ViewBuilder
     private var figure: some View {
         if let last {
-            SpanNumbers(systolic: last.systolic, diastolic: last.diastolic, size: 60, height: Self.height, width: 16, gap: 18,
-                        unit: unit, color: last.daypart.color, target: person.target)
+            SpanNumbers(mean: Average(systolic: last.systolic, diastolic: last.diastolic), size: 60, height: Self.height, width: 16, gap: 18,
+                        unit: unit, part: last.daypart, target: person.target)
         } else {
             GhostBar(width: 16, height: Self.height)
         }
@@ -678,7 +661,7 @@ private struct PersonCard: View {
     }
 }
 
-/// Eigenen Zielbereich eintragen (vom Arzt genannt). Ab Werk leer; keine Vorgabe der App.
+/// Eigenes Ziel eintragen (vom Arzt genannt). Ab Werk leer; keine Vorgabe der App.
 struct TargetEditor: View {
     let person: Person
     /// Eigener Umgang mit dem Ergebnis (Frage am Anfang); sonst wird das Ziel der Person gesetzt.

@@ -117,9 +117,6 @@ extension Date {
         formatted(.dateTime.month(.abbreviated).locale(LanguageChoice.locale)).replacingOccurrences(of: ".", with: "")
     }
 
-    /// „Mi.“
-    var weekday: String { formatted(.dateTime.weekday(.abbreviated).locale(LanguageChoice.locale)) }
-
     /// „9.12.“, bei einem anderen Jahr mit Jahreszahl.
     func dayMonth(now: Date = AppClock.now, calendar: Calendar = .current) -> String {
         let isThisYear = calendar.component(.year, from: self) == calendar.component(.year, from: now)

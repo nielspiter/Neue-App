@@ -35,6 +35,13 @@ struct ReminderPlan: Codable, Equatable {
         }
     }
 
+    /// Ist die Uhrzeit dieser Erinnerung heute schon vorbei?
+    func isPast(_ part: Daypart, now: Date, calendar: Calendar = .current) -> Bool {
+        let time = part == .morning ? morningHour * 60 + morningMinute : eveningHour * 60 + eveningMinute
+        let clock = calendar.dateComponents([.hour, .minute], from: now)
+        return (clock.hour ?? 0) * 60 + (clock.minute ?? 0) >= time
+    }
+
     private static func text(_ hour: Int, _ minute: Int) -> String {
         let date = Calendar.current.date(bySettingHour: hour, minute: minute, second: 0, of: AppClock.now) ?? AppClock.now
         return date.shown(date: .omitted, time: .shortened)

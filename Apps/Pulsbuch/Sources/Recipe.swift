@@ -7,7 +7,7 @@ enum AppRecipe {
     static let appID = "pulsbuch"
 
     /// Projektstandard Design 23:25, Knöpfe in Tintenviolett (#4A2FD0); „Himbeere“ (Abstimmung mit Astra Runde 3,
-    /// `entwuerfe/abstimmung.md`) heißt nur noch „nicht unter dem Ziel“. Gilt für die Kern-Bausteine (Fragebogen, Bezahlseite, Abzeichen). Die eigenen Bildschirme nutzen `Praxis` in `Views/Style.swift`.
+    /// `entwuerfe/abstimmung.md`) heißt nur noch „nicht im Ziel“. Gilt für die Kern-Bausteine (Fragebogen, Bezahlseite, Abzeichen). Die eigenen Bildschirme nutzen `Praxis` in `Views/Style.swift`.
     /// Aufbau-Variante: SOLL.md Nr. 10. Die Bezahlseite steht auf `.calm`.
     static let theme: Theme = {
         var theme = Theme(
@@ -106,11 +106,12 @@ enum AppRecipe {
         Badge(id: "report", title: T("badge.report"), detail: T("badge.report.d"), systemImage: "doc.text.fill")
     ] }
 
-    /// Fragebogen kurz: Begrüßung mit Hinweis, wann gemessen wird (Erinnerungen). Den Zielbereich fragt `GoalQuestionView`.
+    /// Fragebogen kurz: Begrüßung mit Hinweis, wann gemessen wird (Erinnerungen). Das Ziel fragt `GoalQuestionView`.
     static var questions: [OnboardingQuestion] {
         [
             OnboardingQuestion(
-                id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
+                // Titel und Text stehen unter dem gezeichneten Messgerät (`WelcomeHero`), nicht darüber.
+                id: "welcome", title: "", subtitle: nil,
                 kind: .info(systemImage: "", bullets: [])
             ),
             OnboardingQuestion(

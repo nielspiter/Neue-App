@@ -29,7 +29,7 @@ struct StartView: View {
     }
 }
 
-/// „Hat Ihr Arzt einen Zielbereich genannt?“ Drei übliche Ziele als Striche auf einer Skala, dazu ein eigener Wert oder später.
+/// „Hat Ihr Arzt ein Ziel genannt?“ Drei übliche Ziele, jedes als zwei Obergrenzen, dazu ein eigener Wert oder später.
 /// Nichts ist vorgewählt: Das Ziel kommt aus der Praxis, nicht von der App.
 struct GoalQuestionView: View {
     static let askedKey = "pulsbuch.goalAsked"
@@ -49,8 +49,6 @@ struct GoalQuestionView: View {
 
     static let presets = [TargetRange(systolicBelow: 130, diastolicBelow: 80), TargetRange(systolicBelow: 135, diastolicBelow: 85),
                           TargetRange(systolicBelow: 140, diastolicBelow: 90)]
-    /// Punkte je mmHg auf allen Karten.
-    static let unit: CGFloat = 2.5
 
     let onBack: () -> Void
     let onContinue: () -> Void
@@ -114,18 +112,13 @@ struct GoalQuestionView: View {
         .padding(.horizontal, Praxis.gutter)
     }
 
-    /// Karte mit Strich vom oberen bis zum unteren Ziel. Höhere Ziele stehen höher.
+    /// Karte mit zwei Obergrenzen: Unter jeder gepunkteten Linie steht ihre Zahl. Kein Strich dazwischen, das sähe aus wie ein Bereich.
     private func card(_ target: TargetRange) -> some View {
         let isOn = choice == .preset(target)
-        let highest = Self.presets.map(\.systolicBelow).max() ?? 140
-        let lowest = Self.presets.map(\.diastolicBelow).min() ?? 80
-        let height = CGFloat(target.systolicBelow - target.diastolicBelow) * Self.unit
         return Button { pick(.preset(target)) } label: {
-            VStack(alignment: .leading, spacing: 24) {
-                SpanNumbers(systolic: target.systolicBelow, diastolic: target.diastolicBelow, size: 32, height: height, width: 12, gap: 11,
-                            unit: Self.unit, color: Praxis.data)
-                    .padding(.top, CGFloat(highest - target.systolicBelow) * Self.unit)
-                    .frame(height: CGFloat(highest - lowest) * Self.unit, alignment: .top)
+            VStack(alignment: .leading, spacing: 26) {
+                GoalLimit(value: target.systolicBelow, size: 40)
+                GoalLimit(value: target.diastolicBelow, size: 40)
                 RadioMark(isOn: isOn)
             }
             .padding(.horizontal, 13)

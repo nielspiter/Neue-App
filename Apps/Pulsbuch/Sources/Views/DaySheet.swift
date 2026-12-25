@@ -28,6 +28,7 @@ struct DaySheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     if isLarge { stacked(shown) } else { chart(shown) }
+                    means(shown)
                     remarks(shown)
                     Text(target.map { T("day.hint.goal", "\($0.systolicBelow)/\($0.diastolicBelow)") } ?? T("day.hint"))
                         .font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
@@ -43,7 +44,7 @@ struct DaySheet: View {
         }
         .background(Praxis.paper.ignoresSafeArea())
         .tint(Praxis.ink)
-        .presentationDetents(isLarge ? [.large] : [.fraction(0.62), .large])
+        .presentationDetents(isLarge ? [.large] : [.fraction(0.72), .large])
         .presentationDragIndicator(.visible)
         .presentationCornerRadius(32)
         .fullScreenCover(item: $editing) { EntryView(existing: $0) }
@@ -88,7 +89,7 @@ struct DaySheet: View {
             self.height = height
         }
 
-        func y(_ value: Int) -> CGFloat { CGFloat(top - value) * unit }
+        func y(_ value: Double) -> CGFloat { CGFloat(Double(top) - value) * unit }
     }
 
     private struct PartColumns: Identifiable {
@@ -153,22 +154,21 @@ struct DaySheet: View {
         }
         .background(alignment: .top) {
             ZStack(alignment: .top) {
-                ForEach(scale.goals, id: \.self) { goal in GoalLine().offset(y: scale.y(goal) - 1) }
+                ForEach(scale.goals, id: \.self) { goal in GoalLine().offset(y: scale.y(Double(goal)) - 1) }
             }
         }
     }
 
     private func figure(_ item: ReadingValue, scale: Scale) -> some View {
-        let check = target?.check(systolic: item.systolic, diastolic: item.diastolic) ?? TargetCheck()
         let span = BarSpan(systolic: item.systolic, diastolic: item.diastolic, width: 12, target: target, y: scale.y)
         let places = Self.places(span, digit: InkMetrics("0", size: numberSize).height, height: scale.height)
         let time = item.date.shown(date: .omitted, time: .shortened)
         let pulse = item.hasPulse ? T("today.pulse", item.pulse) : ""
         return VStack(alignment: .leading, spacing: 2) {
             ZStack(alignment: .topLeading) {
-                StrokeBar(span, width: 12, color: item.daypart.color).offset(y: span.top)
-                number(item.systolic, isOver: check.isUpperOver).offset(x: 17, y: places.upper)
-                number(item.diastolic, isOver: check.isLowerOver).offset(x: 17, y: places.lower)
+                StrokeBar(span: span, width: 12, part: item.daypart).offset(y: span.top)
+                number(item.systolic, isOver: span.isOver, hasArrow: span.isOver).offset(x: 17, y: places.upper)
+                number(item.diastolic, isOver: span.isOver, hasArrow: false).offset(x: 17, y: places.lower)
             }
             .frame(height: scale.height, alignment: .topLeading)
             .padding(.bottom, 10)
@@ -185,10 +185,10 @@ struct DaySheet: View {
         .accessibilityAddTraits(.isButton)
     }
 
-    private func number(_ value: Int, isOver: Bool) -> some View {
+    private func number(_ value: Int, isOver: Bool, hasArrow: Bool) -> some View {
         HStack(alignment: .top, spacing: 6) {
             InkNumber(value, size: numberSize, isOver: isOver)
-            if isOver { OverArrow(size: isLarge ? 16 : 9) }
+            if hasArrow { OverArrow(size: isLarge ? 16 : 9) }
         }
         // Die Ziel-Linie macht vor der Zahl Pause, statt sie durchzustreichen.
         .padding(.horizontal, 3)
@@ -203,6 +203,37 @@ struct DaySheet: View {
         let lower = max(span.top + span.height - digit, upper + digit + 8)
         let excess = max(lower + digit - height, 0)
         return (upper - excess, lower - excess)
+    }
+
+    // MARK: Mittel
+
+    /// Das Mittel je Tageszeit, so wie es im Verlauf steht, und wie viele der einzelnen Messungen das Ziel verfehlen.
+    private func means(_ shown: [Reading]) -> some View {
+        let found = groups(shown).filter { $0.columns.count > 1 }
+        return VStack(alignment: .leading, spacing: 0) {
+            ForEach(found) { group in
+                let values = group.columns.map(\.value)
+                if let mean = Insights.average(values) {
+                    LedgerRow(label: "\(group.part.title), \(T("history.meanof", mean.count))") { meanValue(mean, values) }
+                }
+            }
+        }
+        .padding(.top, found.isEmpty ? 0 : 18)
+    }
+
+    private func meanValue(_ mean: Average, _ values: [ReadingValue]) -> some View {
+        let isOver = target.map { !$0.check(mean).isUnder } ?? false
+        let missed = target.map { Insights.hiddenByMean(values, mean: mean, target: $0) } ?? 0
+        return VStack(alignment: .trailing, spacing: 2) {
+            HStack(spacing: 6) {
+                if isOver { OverArrow(size: 12) }
+                Text(mean.shown(target).text).font(Praxis.text(20, max: 40)).foregroundStyle(isOver ? Praxis.over : Praxis.ink)
+            }
+            if missed > 0 {
+                Text(T("history.single", missed, values.count)).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
+            }
+        }
+        .padding(.vertical, 6)
     }
 
     // MARK: Notizen

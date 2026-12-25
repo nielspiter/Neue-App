@@ -3,7 +3,7 @@ import UIKit
 import PhotoCore
 
 /// Zentrale Stil-Werte nach Projektstandard Design: kühl-heller Grund, SF Pro, Pillen-Knopf, EIN Akzent „Himbeere“.
-/// Himbeere heißt nur eins: „nicht unter dem Ziel“. Hauptknopf und Eingabemarke sind Tintenviolett, Verweise, Auswahl und Leiste `ink`.
+/// Himbeere heißt nur eins: „nicht im Ziel“. Hauptknopf und Eingabemarke sind Tintenviolett, Verweise, Auswahl und Leiste `ink`.
 /// Alle Bildschirme holen Farben, Schriften und Linien nur von hier.
 enum Praxis {
     // MARK: Farben (hell / dunkel)
@@ -13,12 +13,16 @@ enum Praxis {
     static let onAction = dyn(0xFFFFFF, 0xFFFFFF)
     static let accent = dyn(0x4A2FD0, 0xB1A6FF)       // Eingabemarke, aktiver Feldname
     static let onAccent = dyn(0xFFFFFF, 0x0B1420)     // Schrift auf `accent` (Kern-Seiten)
-    static let over = dyn(0xC2255C, 0xF0668F)         // Zahl, Pfeil und Ende des Strichs: „nicht unter dem Ziel“
+    static let over = dyn(0xC2255C, 0xF0668F)         // Zahl und Pfeil: „nicht im Ziel“
+    static let overMorning = dyn(0xA81B4C, 0xF58AAA)  // Strich nicht im Ziel, morgens (dunkel wie `data`)
+    static let overEvening = dyn(0xDB6C95, 0xC2406F)  // Strich nicht im Ziel, abends (heller wie `dusk`)
+    static let goal = dyn(0x7E8898, 0x8A93A3)         // gepunktete Ziel-Linie
+    static let tick = dyn(0xC3CAD5, 0x4A505E)         // Teilstriche der Skala
     static let data = dyn(0x374151, 0xD5D9E0)         // morgens
     static let dusk = dyn(0x7489A8, 0x6F8098)         // abends
     static let faint = dyn(0xC3CAD5, 0x565D6B)        // andere Zeiten, nicht gewählt, Pfeile rechts
-    static let rest = dyn(0xAEB7C5, 0x5A6170)         // die 30 Gratis-Tage auf der Premium-Seite
-    static let track = dyn(0xDDE2EA, 0x2B2E37)        // leere Spur beim Eintragen
+    static let rest = dyn(0xAEB7C5, 0x5A6170)         // Hilfslinien der Begrüßung
+    static let screen = dyn(0xE6EAF0, 0x24262D)       // Anzeige des gezeichneten Messgeräts
     static let line = dyn(0xE3E6EB, 0x282A31)         // feine Linien
     static let soft = dyn(0xE9ECF1, 0x24262D)         // gesperrter Knopf, Auswahlreihe
     static let paper = dyn(0xF6F7F9, 0x0B0B0F)        // Grund
@@ -58,10 +62,10 @@ enum Praxis {
     // MARK: Maße
     static let radius: CGFloat = 20
     static let gutter: CGFloat = 20
-    /// Gepunktete Linie = das eigene Ziel.
-    static let dots = StrokeStyle(lineWidth: 1.2, lineCap: .round, dash: [1, 4])
-    /// Gepunkteter Umriss = noch leer.
-    static let ghost = StrokeStyle(lineWidth: 2, lineCap: .round, dash: [1, 7])
+    /// Gepunktet heißt nur eins: das eigene Ziel.
+    static let dots = StrokeStyle(lineWidth: 2, lineCap: .round, dash: [0.1, 5])
+    /// Leerer Umriss = noch offen.
+    static let ghost = StrokeStyle(lineWidth: 1.5)
 
     private static func scaled(_ size: CGFloat, _ style: Font.TextStyle) -> CGFloat {
         UIFontMetrics(forTextStyle: style.uiKit).scaledValue(for: size)
@@ -121,7 +125,7 @@ struct PageHead<Action: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 12) {
-                Text(title).font(Praxis.title()).foregroundStyle(Praxis.ink)
+                Text(title).font(Praxis.text(32, .semibold, relativeTo: .largeTitle, max: 56)).foregroundStyle(Praxis.ink)
                     .lineLimit(1).minimumScaleFactor(0.6)
                     .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 0)
@@ -158,15 +162,23 @@ struct PageHead<Action: View>: View {
 /// Kopf einer Seite, die darüber liegt: links und rechts je eine Nebenaktion, der Titel in der Mitte. Wird es eng, rückt er zur Seite.
 struct SheetHead<Leading: View, Trailing: View>: View {
     let title: String
+    /// Zweite Zeile unter dem Titel, z. B. „Abends, 1. von 2“.
+    var subtitle: String?
     @ViewBuilder var leading: Leading
     @ViewBuilder var trailing: Trailing
 
     var body: some View {
         HeadLayout {
             ZStack { leading }
-            Text(title).font(Praxis.text(17, .semibold, max: 29)).foregroundStyle(Praxis.ink)
-                .lineLimit(1).minimumScaleFactor(0.6)
-                .accessibilityAddTraits(.isHeader)
+            VStack(spacing: 0) {
+                Text(title).font(Praxis.text(17, .semibold, max: 29)).foregroundStyle(Praxis.ink)
+                    .lineLimit(1).minimumScaleFactor(0.6)
+                    .accessibilityAddTraits(.isHeader)
+                if let subtitle {
+                    Text(subtitle).font(Praxis.text(15, relativeTo: .footnote, max: 24)).foregroundStyle(Praxis.mute)
+                        .lineLimit(1).minimumScaleFactor(0.6)
+                }
+            }
             ZStack { trailing }
         }
         .padding(.horizontal, Praxis.gutter)
@@ -250,21 +262,24 @@ struct BackButton: View {
 /// `isPrimary: false`: weiße Pille, solange etwas anderes dran ist (Pause vor der zweiten Messung).
 struct ActionButtonStyle: ButtonStyle {
     var isPrimary = true
+    /// Nur ein Wort: Bei größter Schrift wächst es ganz mit.
+    var isShort = false
     @Environment(\.isEnabled) private var isEnabled
 
     private var fill: Color { isEnabled ? (isPrimary ? Praxis.action : Praxis.card) : Praxis.soft }
     private var ink: Color { isEnabled ? (isPrimary ? Praxis.onAction : Praxis.ink) : Praxis.mute }
 
     func makeBody(configuration: Configuration) -> some View {
-        let size = Praxis.size(18, relativeTo: .headline, max: 30)
+        let size = Praxis.size(18, relativeTo: .headline, max: isShort ? 53 : 30)
         configuration.label
             .font(.system(size: size, weight: .semibold))
             .multilineTextAlignment(.center)
-            .minimumScaleFactor(0.8)
+            .lineLimit(isShort ? 1 : nil)
+            .minimumScaleFactor(isShort ? 0.5 : 0.8)
             .foregroundStyle(ink)
             .padding(.horizontal, 20)
             .padding(.vertical, 8)
-            .frame(maxWidth: .infinity, minHeight: size > 25 ? 68 : 56)
+            .frame(maxWidth: .infinity, minHeight: size > 40 ? 84 : (size > 25 ? 68 : 56))
             .background(fill, in: Capsule())
             .contentShape(Capsule())
             .opacity(configuration.isPressed ? 0.8 : 1)

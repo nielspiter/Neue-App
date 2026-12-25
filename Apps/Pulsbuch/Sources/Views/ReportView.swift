@@ -57,14 +57,21 @@ struct ReportView: View {
         .sheet(isPresented: $showsComparison) { ComparisonSheet(readings: everything, period: period, target: target) }
         .onAppear {
             #if DEBUG
-            if UserDefaults.standard.string(forKey: "shotOpen") == "pdf", !readings.isEmpty { showsPreview = true }
+            // Nur für automatische Bildschirmfotos: das PDF oder der Vergleich über 90 Tage, ohne Kauf.
+            switch UserDefaults.standard.string(forKey: "shotOpen") {
+            case "pdf": showsPreview = !readings.isEmpty
+            case "compare":
+                period = .quarter
+                showsComparison = true
+            default: break
+            }
             #endif
         }
     }
 
     private func empty(isFirst: Bool) -> some View {
         VStack(alignment: .leading, spacing: 20) {
-            if isFirst { WeekStrokes(days: Insights.firstWeek(), height: 8, today: AppClock.now).accessibilityHidden(true) }
+            if isFirst { WeekStrokes(days: Insights.firstWeek(), height: 48).accessibilityHidden(true) }
             Text(isFirst ? T("report.none") : T("history.empty.message"))
                 .font(Praxis.text(17)).foregroundStyle(Praxis.mute)
                 .fixedSize(horizontal: false, vertical: true)
@@ -113,7 +120,7 @@ struct ReportView: View {
                 .fixedSize(horizontal: false, vertical: true)
             if let average {
                 SpanNumbers(mean: average, size: 58, height: height,
-                            width: 12, gap: 16, unit: unit, color: part.color, target: target)
+                            width: 12, gap: 16, unit: unit, part: part, target: target)
             } else {
                 GhostBar(width: 12, height: height)
             }
@@ -156,17 +163,19 @@ struct ReportView: View {
     /// Eine Woche in derselben Zeichnung wie auf „Heute“, nur größer; längere Zeiträume als Diagramm auf der Zeitachse.
     @ViewBuilder
     private func chart(_ values: [ReadingValue], isTall: Bool) -> some View {
-        Group {
-            if period == .week {
-                WeekStrokes(days: Insights.weekColumns(values), height: 112, target: target, showsNumbers: true, today: AppClock.now)
-                    .padding(.top, 8)
-            } else {
-                timeline(values, height: isTall ? 220 : 172)
+        VStack(alignment: .leading, spacing: 8) {
+            Group {
+                if period == .week {
+                    WeekStrokes(days: Insights.weekColumns(values), height: 104, target: target, showsGoals: true)
+                } else {
+                    timeline(values, height: isTall ? 210 : 164)
+                }
             }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(T("report.chart.title"))
+            .accessibilityValue(spokenAverages(values))
+            if let target { GoalLegend(target: target, hasArrow: period == .week) }
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(T("report.chart.title"))
-        .accessibilityValue(spokenAverages(values))
     }
 
     private func timeline(_ values: [ReadingValue], height: CGFloat) -> some View {
@@ -178,7 +187,7 @@ struct ReportView: View {
                 BarMark(x: .value(T("report.col.date"), item.date),
                         yStart: .value("mmHg", item.from), yEnd: .value("mmHg", item.to),
                         width: .fixed(barWidth))
-                    .foregroundStyle(item.isOver ? Praxis.over : item.color)
+                    .foregroundStyle(item.color)
                     .cornerRadius(barWidth / 2)
             }
             ForEach(goals, id: \.self) { goal in
@@ -216,7 +225,7 @@ struct ReportView: View {
         }.joined(separator: ", ")
     }
 
-    /// „17 von 23 Messungen unter Ihrem Ziel“: nur gezählt, keine Wertung. Ohne Treffer auch kein Haken.
+    /// „17 von 24 Messungen im Ziel“: nur gezählt, keine Wertung. Ohne Treffer auch kein Haken.
     private func count(_ values: [ReadingValue], target: TargetRange) -> some View {
         let hits = Insights.countInTarget(values, target: target)
         return HStack(alignment: .firstTextBaseline, spacing: 9) {
@@ -261,8 +270,7 @@ struct ReportView: View {
     }
 }
 
-/// Ein Stück eines Strichs im Diagramm über 30 Tage und länger: der ganze Strich, sein Teil über dem oberen Ziel und sein
-/// unteres Ende, wenn es das untere Ziel verfehlt.
+/// Eine Messung im Diagramm über 30 Tage und länger, genau so lang wie ihr Wert. Nicht im Ziel ist der ganze Strich.
 struct ChartPiece: Identifiable {
     let id: Int
     let date: Date
@@ -271,39 +279,24 @@ struct ChartPiece: Identifiable {
     let color: Color
     let isOver: Bool
 
-    /// Mindestlänge eines gefärbten Teils in mmHg, damit er zu sehen ist.
-    private static let tip = 3
-
     static func pieces(_ values: [ReadingValue], target: TargetRange?) -> [ChartPiece] {
-        var result: [ChartPiece] = []
-        func add(_ item: ReadingValue, _ from: Int, _ to: Int, isOver: Bool) {
-            result.append(ChartPiece(id: result.count, date: item.date, from: from, to: to, color: item.daypart.color, isOver: isOver))
+        values.enumerated().map { index, item in
+            let isOver = target.map { !$0.contains(item) } ?? false
+            return ChartPiece(id: index, date: item.date, from: item.diastolic, to: item.systolic, color: item.daypart.color(isOver: isOver),
+                              isOver: isOver)
         }
-        for item in values {
-            guard let target else { add(item, item.diastolic, item.systolic, isOver: false); continue }
-            let check = target.check(systolic: item.systolic, diastolic: item.diastolic)
-            // Nicht unter dem unteren Ziel: Der Strich endet erkennbar darüber.
-            let end = check.isLowerOver ? max(item.diastolic, target.diastolicBelow + tip) : item.diastolic
-            add(item, min(end, item.systolic), max(end, item.systolic), isOver: false)
-            if check.isUpperOver {
-                add(item, max(min(target.systolicBelow, item.systolic - tip), item.diastolic), item.systolic, isOver: true)
-            }
-            if check.isLowerOver {
-                // Vom unteren Ende nach oben, so lang wie der Abstand zum Ziel, höchstens bis zur Mitte des Strichs.
-                let cap = min(max(end - target.diastolicBelow, tip), (item.systolic - end) / 2)
-                add(item, end, end + max(cap, 1), isOver: true)
-            }
-        }
-        return result
     }
 }
 
 extension Period {
     /// „Vergleich zur Vorwoche“, „Vergleich zu den 30 Tagen davor“
     var comparisonTitle: String { self == .week ? T("compare.week") : T("compare.days", days ?? 0) }
+    /// Unter den zwei Strichen: „90 Tage davor“ und „Letzte 90 Tage“.
+    var beforeTitle: String { T("compare.before", days ?? 0) }
+    var nowTitle: String { T("compare.now", days ?? 0) }
 }
 
-/// Mittel dieses Zeitraums neben dem gleich langen davor, getrennt nach morgens und abends (Premium).
+/// Mittel dieses Zeitraums neben dem gleich langen davor, morgens und abends (Premium): genau das Bild, mit dem die Bezahlseite wirbt.
 struct ComparisonSheet: View {
     let readings: [ReadingValue]
     let period: Period
@@ -332,7 +325,7 @@ struct ComparisonSheet: View {
             SheetHead(title: T("compare.title")) { CloseButton { dismiss() } } trailing: { EmptyView() }
                 .padding(.top, 8)
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: 24) {
                     Text(period.comparisonTitle).font(Praxis.text(22, .semibold, relativeTo: .title2)).foregroundStyle(Praxis.ink)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityAddTraits(.isHeader)
@@ -341,6 +334,7 @@ struct ComparisonSheet: View {
                             .fixedSize(horizontal: false, vertical: true)
                     } else {
                         ForEach(rows) { row($0) }
+                        if let target { GoalKey(target: target) }
                         Text(T("compare.note")).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -351,17 +345,15 @@ struct ComparisonSheet: View {
             }
         }
         .background(Praxis.paper.ignoresSafeArea())
-        .presentationDetents([.medium, .large])
+        .presentationDetents([.large])
     }
 
     private func row(_ row: Row) -> some View {
-        LedgerRow(label: row.part.title) {
-            VStack(alignment: .trailing, spacing: 2) {
-                Text(Self.text(row.result) + "\u{00A0}mmHg").font(Praxis.text(20, max: 36)).foregroundStyle(Praxis.ink)
-                Text(T("compare.values", row.result.previous.shown(target).text, row.result.current.shown(target).text))
-                    .font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
+        VStack(alignment: .leading, spacing: 16) {
+            LedgerRow(label: T(row.part == .morning ? "report.avg.morning" : "report.avg.evening")) {
+                Text(Self.text(row.result) + "\u{00A0}mmHg").font(Praxis.text(17)).foregroundStyle(Praxis.ink)
             }
-            .padding(.vertical, 6)
+            CompareFigure(comparison: row.result, part: row.part, beforeTitle: period.beforeTitle, nowTitle: period.nowTitle)
         }
     }
 }

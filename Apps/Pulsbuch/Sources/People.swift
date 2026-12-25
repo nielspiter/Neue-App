@@ -5,7 +5,7 @@ import Observation
 struct Person: Codable, Equatable, Identifiable, Sendable {
     var id: String
     var name: String
-    /// Zielbereich gilt je Person: Was für die Mutter vereinbart ist, gilt nicht für die Tochter.
+    /// Das Ziel gilt je Person: Was für die Mutter vereinbart ist, gilt nicht für die Tochter.
     var target: TargetRange?
 
     static let mainID = ""

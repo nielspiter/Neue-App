@@ -2,8 +2,9 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Kernablauf „Wert eintragen“ auf einer ruhigen Seite: derselbe Strich wie auf Heute, er wächst mit den Zahlen. Nach jeder Zahl geht
-/// es von selbst weiter. Zeit, Arm und Haltung stehen als eine Zeile da; alles Weitere hinter „Ändern“.
+/// Kernablauf „Wert eintragen“ auf einer ruhigen Seite: drei Zahlen untereinander, rechts derselbe Strich auf derselben Skala wie auf
+/// Heute; er erscheint, sobald oberer und unterer Wert stehen. Nach jeder Zahl geht es von selbst weiter.
+/// Zeit, Arm und Haltung stehen als eine Zeile da; alles Weitere hinter „Ändern“.
 /// Ziel: 3 Zahlen + 1 Tipp bis gespeichert.
 struct EntryView: View {
     let existing: Reading?
@@ -36,6 +37,8 @@ struct EntryView: View {
     @State private var confirmDiscard = false
     @State private var saveFailed = false
     @State private var isDone = false
+    /// Schon eingetragene Messungen dieser Tageszeit.
+    @State private var earlier = 0
 
     private var numbersCheck: EntryCheck {
         Insights.check(systolic: Int(systolic), diastolic: Int(diastolic), pulse: Int(pulse))
@@ -57,27 +60,33 @@ struct EntryView: View {
 
     /// Maße der Seite: Auf kleinen iPhones etwas flacher, damit alles ohne Rollen passt.
     private struct Sizes {
-        let field: CGFloat
         let digits: CGFloat
         let pulse: CGFloat
         let key: CGFloat
         let keyText: CGFloat
+        /// Abstand zwischen den Zahlen.
+        let gap: CGFloat
 
         init(height: CGFloat, isLarge: Bool) {
             let isRoomy = height > 700
-            field = isLarge ? (isRoomy ? 206 : 176) : (isRoomy ? 250 : 196)
-            digits = isLarge ? (isRoomy ? 100 : 84) : (isRoomy ? 112 : 92)
-            pulse = isLarge ? 60 : 56
-            key = isLarge ? (isRoomy ? 59 : 46) : (isRoomy ? 58 : 48)
-            keyText = isLarge ? 38 : 29
+            digits = isLarge ? (isRoomy ? 92 : 76) : (isRoomy ? 104 : 84)
+            pulse = isRoomy ? 60 : 50
+            key = isLarge ? (isRoomy ? 59 : 46) : (isRoomy ? 56 : 48)
+            keyText = isLarge ? 38 : 28
+            gap = isRoomy ? 28 : 20
         }
+
+        var digit: CGFloat { InkMetrics("0", size: digits).height }
+        /// Oberer und unterer Wert zusammen, zugleich das Feld des Strichs.
+        var field: CGFloat { 2 * digit + gap }
+        var full: CGFloat { field + gap + InkMetrics("0", size: pulse).height + 12 }
     }
 
     private var isLarge: Bool { dynamicTypeSize.isAccessibilitySize }
 
     var body: some View {
         VStack(spacing: 0) {
-            SheetHead(title: title) {
+            SheetHead(title: title, subtitle: sittingTitle) {
                 CloseButton { if hasInput { confirmDiscard = true } else { dismiss() } }
                     .accessibilityLabel(T("common.cancel"))
                     .accessibilityIdentifier("entry.close")
@@ -135,7 +144,7 @@ struct EntryView: View {
                 detailsRow
                 Keypad(height: sizes.key, textSize: sizes.keyText, onDigit: enter, onDelete: deleteDigit)
                     .padding(.top, 4)
-                Button { save() } label: { Text(T("entry.save")) }
+                Button { save() } label: { Text(isFirstOfTwo ? T("entry.save.next") : T("entry.save")) }
                     .buttonStyle(ActionButtonStyle())
                     .disabled(!canSave)
                     .accessibilityIdentifier("entry.save")
@@ -149,6 +158,28 @@ struct EntryView: View {
     private var title: String {
         if people.hasSeveral { return T("entry.for", people.active.title) }
         return existing == nil ? T("entry.add") : T("entry.title.edit")
+    }
+
+    /// Die wievielte Messung dieser Tageszeit es wird. `nil` bei einer älteren Messung und außerhalb von morgens und abends.
+    private var place: Int? {
+        let part = Daypart(date: date)
+        guard existing == nil, !dateChosen, part == .morning || part == .evening else { return nil }
+        return earlier + 1
+    }
+
+    /// „Abends, 1. von 2“
+    private var sittingTitle: String? {
+        guard existing == nil else { return nil }
+        let part = Daypart(date: date).title
+        guard let place, place <= Insights.readingsPerSitting else { return part }
+        return T("entry.sitting", part, place, Insights.readingsPerSitting)
+    }
+
+    /// Nach dieser folgt noch eine: Der Knopf sagt es, und „Heute“ zählt danach die Pause herunter. Nicht nach einem sehr hohen Wert,
+    /// dann gelten die 30 Minuten Ruhe aus dem Hinweis.
+    private var isFirstOfTwo: Bool {
+        guard let s = Int(systolic), let d = Int(diastolic) else { return place == 1 }
+        return place == 1 && !Insights.isVeryHigh(systolic: s, diastolic: d)
     }
 
     /// „Messung 132/84 von Mi. 24. Dez., 7:42 löschen?“
@@ -175,40 +206,30 @@ struct EntryView: View {
         }
     }
 
-    /// Zahlen an denselben Plätzen wie auf Heute, rechts unten der freiwillige Puls.
+    /// Zahlen an denselben Plätzen wie auf Heute, darunter der freiwillige Puls, rechts der Strich.
     private func numbers(_ sizes: Sizes) -> some View {
         GeometryReader { geo in
-            let x: CGFloat = 46
-            let label = Praxis.size(17, max: 26)
-            let digits = InkMetrics("0", size: sizes.digits).height
-            let pulseSize = pulse.count > 2 ? sizes.pulse * 0.78 : sizes.pulse
-            let pulseWidth = max(sizes.pulse * 1.2, InkMetrics(pulse, size: pulseSize).width) + 8
-            let pulseX = geo.size.width - pulseWidth
+            let room = geo.size.width - ScaleStroke.width - 8
             ZStack(alignment: .topLeading) {
-                gauge(height: sizes.field)
-                numberField(.systolic, size: sizes.digits, label: label, width: geo.size.width - x)
-                    .offset(x: x)
-                numberField(.diastolic, size: sizes.digits, label: label, width: max(pulseX - x - 10, 0))
-                    .offset(x: x, y: sizes.field - digits)
-                pulseField(size: pulseSize, label: label, width: pulseWidth)
-                    .offset(x: pulseX, y: sizes.field - Self.pulseHeight(pulseSize, label: label))
+                ScaleStroke(mean: entered, part: Daypart(date: date), target: people.active.target, height: sizes.field,
+                            progress: entered == nil ? 0 : 1)
+                    .animation(.easeOut(duration: 0.3), value: entered)
+                    .offset(x: geo.size.width - ScaleStroke.width, y: -ScaleStroke.headroom)
+                numberField(.systolic, sample: "000", size: sizes.digits, width: room)
+                numberField(.diastolic, sample: "00", size: sizes.digits, width: room)
+                    .offset(y: sizes.digit + sizes.gap)
+                numberField(.pulse, sample: "00", size: sizes.pulse, width: geo.size.width)
+                    .offset(y: sizes.field + sizes.gap)
             }
         }
-        .frame(height: sizes.field)
+        .frame(height: sizes.full)
     }
 
-    /// Der Strich wächst mit: ein Punkt am oberen Ende, sobald der obere Wert steht, nach dem unteren ganz. Farbe nach Tageszeit.
-    private func gauge(height: CGFloat) -> some View {
-        let top = Self.isComplete(systolic, field: .systolic)
-        let bottom = Self.isComplete(diastolic, field: .diastolic)
-        let filled: CGFloat = top && bottom ? height : (top || bottom ? 22 : 0)
-        return Capsule().fill(Praxis.track)
-            .overlay(alignment: bottom && !top ? .bottom : .top) {
-                Capsule().fill(Daypart(date: date).color).frame(height: filled)
-            }
-            .frame(width: 22, height: height)
-            .animation(.easeOut(duration: 0.3), value: filled)
-            .accessibilityHidden(true)
+    /// Diese eine Messung, sobald oberer und unterer Wert stehen und möglich sind.
+    private var entered: Average? {
+        guard Self.isComplete(systolic, field: .systolic), Self.isComplete(diastolic, field: .diastolic),
+              let s = Int(systolic), let d = Int(diastolic), Insights.check(systolic: s, diastolic: d, pulse: nil) == .ok else { return nil }
+        return Average(systolic: s, diastolic: d)
     }
 
     private func name(_ field: Field) -> String {
@@ -219,67 +240,42 @@ struct EntryView: View {
         }
     }
 
-    private func color(_ field: Field) -> Color { active == field && replaces ? Praxis.mute : Praxis.ink }
-
-    private func numberField(_ field: Field, size: CGFloat, label: CGFloat, width: CGFloat) -> some View {
-        let value = text(of: field)
-        let isActive = active == field
-        let ink = InkMetrics(value, size: size)
-        let caret: CGFloat = value.isEmpty ? 0 : ink.width + 6
-        // Noch leer: eine Linie, auf der die Zahl stehen wird, wie beim Puls. Der Name steht schon dort, wo er bleibt.
-        let line = InkMetrics(field == .systolic ? "000" : "00", size: size).width
-        let fits = line + 18 + Praxis.width(name(field), label) * 1.06 <= width
-        let labelX = value.isEmpty ? (fits ? line + 18 : 16) : ink.width + (isActive ? 18 : 12)
-        return Button { select(field) } label: {
-            ZStack(alignment: .topLeading) {
-                InkNumber(value, size: size, color: color(field))
-                if value.isEmpty {
-                    Capsule().fill(isActive ? Praxis.accent : Praxis.dusk).frame(width: min(line, width), height: 2)
-                        .offset(y: fits ? ink.height - 2 : ink.height + 6)
-                }
-                if isActive { Caret(height: ink.height).offset(x: caret) }
-                if labelX + Praxis.width(name(field), label) <= width {
-                    BaseText(text: name(field), size: label, weight: isActive ? .semibold : .regular,
-                             color: isActive ? Praxis.accent : Praxis.mute, x: labelX, baseline: ink.height)
-                }
-                if field == .systolic, !isLarge {
-                    BaseText(text: "mmHg", size: 15, x: labelX, baseline: ink.height - label * 1.3)
-                }
-            }
-            .frame(width: width, height: ink.height, alignment: .topLeading)
-            .contentShape(Rectangle())
-        }
-        .modifier(FieldButton(name: "\(name(field)), mmHg", value: value, isActive: isActive, id: "entry.\(field)") { select(field) })
+    private func unit(_ field: Field) -> String {
+        guard field == .pulse else { return "mmHg" }
+        return pulse.isEmpty ? T("entry.optional") : T("value.pulse.unit")
     }
 
-    private static func pulseHeight(_ size: CGFloat, label: CGFloat) -> CGFloat { InkMetrics("0", size: size).height + 14 + label }
+    private func color(_ field: Field) -> Color { active == field && replaces ? Praxis.mute : Praxis.ink }
 
-    private func pulseField(size: CGFloat, label: CGFloat, width: CGFloat) -> some View {
-        let isActive = active == .pulse
-        let ink = InkMetrics(pulse, size: size)
-        let height = Self.pulseHeight(size, label: label)
-        let small = Praxis.size(15, max: 18)
-        return Button { select(.pulse) } label: {
+    /// Eine Zahl, dahinter Name und Einheit. Aktiv: Marke hinter der Zahl, Linie darunter und Name in Violett. Noch leer: eine Linie, auf
+    /// der die Zahl stehen wird.
+    private func numberField(_ field: Field, sample: String, size full: CGFloat, width: CGFloat) -> some View {
+        let value = text(of: field)
+        let isActive = active == field
+        let label = Praxis.size(17, max: 26)
+        let small = Praxis.size(15, relativeTo: .footnote, max: 22)
+        let names = max(Praxis.width(name(field), label) * 1.06, Praxis.width(unit(field), small))
+        // Zahl und Name passen immer nebeneinander: Drei breite Ziffern werden dafür etwas kleiner.
+        let size = InkMetrics.fitting([value.isEmpty ? sample : value], size: full, width: width - names - 24)
+        let height = InkMetrics("0", size: full).height
+        let ink = InkMetrics(value, size: size)
+        let line = value.isEmpty ? InkMetrics(sample, size: size).width : ink.width
+        let tint = isActive ? Praxis.accent : Praxis.mute
+        return Button { select(field) } label: {
             ZStack(alignment: .topLeading) {
-                BaseText(text: name(.pulse), size: label, weight: isActive ? .semibold : .regular,
-                         color: isActive ? Praxis.accent : Praxis.mute, x: 0, baseline: label)
-                if pulse.isEmpty {
-                    Text(T("entry.optional")).font(.system(size: small)).foregroundStyle(Praxis.mute)
-                        .lineLimit(1).minimumScaleFactor(0.7)
-                        .frame(width: width, height: 24, alignment: .leading)
-                        .offset(x: isActive ? 8 : 0, y: height - 30)
-                    Capsule().fill(isActive ? Praxis.accent : Praxis.dusk).frame(width: width, height: 2).offset(y: height - 2)
+                InkNumber(value, size: size, color: color(field)).offset(y: height - ink.height)
+                if value.isEmpty || isActive {
+                    Capsule().fill(isActive ? Praxis.accent : Praxis.dusk).frame(width: line + 4, height: isActive ? 2.5 : 1.5).offset(y: height + 7)
                 }
-                InkNumber(pulse, size: size, color: color(.pulse)).offset(y: height - ink.height)
-                if isActive {
-                    let caret = pulse.isEmpty ? 26 : ink.height
-                    Caret(height: caret).offset(x: pulse.isEmpty ? 0 : ink.width + 5, y: height - caret - (pulse.isEmpty ? 6 : 0))
-                }
+                if isActive { Caret(height: ink.height).offset(x: value.isEmpty ? 0 : ink.width + 6, y: height - ink.height) }
+                BaseText(text: name(field), size: label, weight: isActive ? .semibold : .regular, color: tint, x: line + 18,
+                         baseline: height - small * 1.35)
+                BaseText(text: unit(field), size: small, color: tint, x: line + 18, baseline: height)
             }
-            .frame(width: width, height: height, alignment: .topLeading)
+            .frame(width: width, height: height + 12, alignment: .topLeading)
             .contentShape(Rectangle())
         }
-        .modifier(FieldButton(name: "\(name(.pulse)), \(T("entry.optional"))", value: pulse, isActive: isActive, id: "entry.pulse") { select(.pulse) })
+        .modifier(FieldButton(name: "\(name(field)), \(unit(field))", value: value, isActive: isActive, id: "entry.\(field)") { select(field) })
     }
 
     @ViewBuilder
@@ -435,6 +431,9 @@ struct EntryView: View {
             request.fetchLimit = 1
             let last = (try? context.fetch(request))?.first
             tags = (last?.tags ?? [.sitting]).filter { $0.group != nil }
+            let part = Daypart(date: date)
+            let all = (try? context.fetch(FetchDescriptor<Reading>(predicate: #Predicate { $0.person == person }))) ?? []
+            earlier = all.filter { Calendar.current.isDate($0.wallDate, inSameDayAs: date) && $0.value.daypart == part }.count
             isFirstEver = last == nil
             #if DEBUG
             // Nur für automatische Bildschirmfotos: `-shotEntry 129/82/67` zeigt die Seite mit diesen Zahlen, das letzte Feld ist aktiv.
