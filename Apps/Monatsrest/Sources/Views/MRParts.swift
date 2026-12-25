@@ -657,6 +657,9 @@ struct AfterLine: View {
     /// Noch kein Betrag: nur der heutige Tagesbetrag.
     let isEmpty: Bool
     let currency: String
+    /// Bei großer Schrift nur Name und Betrag, wenn es passt in einer Zeile: Beim Tippen zählt jede Zeile.
+    var isShort = false
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private var isOver: Bool { then.rest < 0 }
     private var title: String { T(isOver ? "pad.afterMinus" : isEmpty ? "pad.now" : "pad.after") }
@@ -672,22 +675,48 @@ struct AfterLine: View {
     }
 
     var body: some View {
+        Group { if isShort && typeSize.isAccessibilitySize { short } else { full } }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(spoken)
+    }
+
+    private var short: some View {
+        ViewThatFits(in: .horizontal) {
+            line(.link)
+            line(.note)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(title).mr(.text).foregroundStyle(MR.ink).mrWrap()
+                value
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    private func line(_ type: MRType) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 0) {
+            Text(title).mr(type).foregroundStyle(MR.ink).lineLimit(1).fixedSize()
+            Spacer(minLength: 8)
+            value
+        }
+    }
+
+    private var value: some View {
+        Text(isOver ? then.rest.balancePlain(currency) : then.perDay.money(currency)).mr(.amountLarge)
+            .foregroundStyle(isOver ? MR.over : MR.ac)
+            .lineLimit(1)
+            .fixedSize()
+    }
+
+    private var full: some View {
         MRRow(padding: 0, largePadding: 0, gap: 8) {
             VStack(alignment: .leading, spacing: 0) {
                 Text(title).mr(.text).foregroundStyle(MR.ink)
                 if let change = Self.change(now, then, currency) { Text(change).mr(.note).foregroundStyle(MR.sub) }
             }
             .mrWrap()
-        } value: {
-            Text(isOver ? then.rest.balancePlain(currency) : then.perDay.money(currency)).mr(.amountLarge)
-                .foregroundStyle(isOver ? MR.over : MR.ac)
-                .lineLimit(1)
-                .fixedSize()
-        }
+        } value: { value }
         // Platz für zwei Zeilen: Bei der ersten Ziffer rückt darunter nichts.
         .frame(minHeight: 40)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(spoken)
     }
 
     /// „Danach pro Tag 106,36 €, 8 Tage je 2,93 € weniger“

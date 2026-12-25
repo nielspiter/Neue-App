@@ -137,10 +137,7 @@ struct Bezahlseite: View {
 
     private var head: some View {
         MRHead {
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
-                MRTitle(core.paywall.headline, icons: 1)
-                if Tarif.showsSamples(core.purchases), !large { Text(T("pay.sample")).mr(.note).foregroundStyle(MR.sub).lineLimit(1) }
-            }
+            MRTitle(core.paywall.headline, icons: 1)
         } icons: {
             MRHeadButton(glyph: .close, label: T("common.close"), id: "closePaywall", action: onClose)
         }
@@ -159,7 +156,7 @@ struct Bezahlseite: View {
     /// Größte Schrift: Preise zuerst, der Abbuchungssatz gleich darunter; fest bleibt nur der Knopf.
     private func largeContent(_ list: [Tarif], _ choice: Tarif?) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            tariffs(list, choice: choice).padding(.top, 8)
+            tariffs(list, choice: choice).padding(.top, 16)
             if let choice { small(choice.terms()).padding(.top, 16) }
             reminder(choice).padding(.top, 12)
             comparison.padding(.top, 16)
@@ -230,6 +227,7 @@ struct Bezahlseite: View {
         }
     }
 
+    @ViewBuilder
     private var links: some View {
         FlowLayout(spacing: 20) {
             Button { Task { await restore() } } label: { MRLink(T("pay.restore"), type: .note) }.disabled(isRestoring)
@@ -237,6 +235,8 @@ struct Bezahlseite: View {
             Button { openURL(core.config.legal.privacy) } label: { MRLink(T("legal.privacy"), type: .note) }
         }
         .buttonStyle(.plain)
+        // Nur auf Bildschirmfotos, nie in der App aus dem App Store.
+        if Tarif.showsSamples(core.purchases) { small(T("pay.sample")) }
     }
 
     // MARK: Knopf und was beim Kauf gilt

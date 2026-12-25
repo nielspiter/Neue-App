@@ -167,6 +167,8 @@ extension Date {
 
     /// Tag im Monat als Zahl.
     var dayNumber: Int { Calendar.current.component(.day, from: self) }
+    /// „31.“, wo für „31. Dez.“ kein Platz ist.
+    var dayOnly: String { "\(dayNumber)" + (MRLanguage.locale.language.languageCode?.identifier == "de" ? "." : "") }
 }
 
 /// Setzt Tage von Hand zusammen: Die Muster von iOS mischen je Sprache Kommas und reine Zahlen hinein. Nie ein Umbruch darin.

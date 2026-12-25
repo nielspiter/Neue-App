@@ -1,8 +1,9 @@
 import SwiftUI
 import PhotoCore
 
-/// „Ausgabe tippen“: der Betrag, die Kurve antwortet auf jede Ziffer, darunter was danach pro Tag bleibt. Ein Tipp auf die
-/// Kategorie speichert. Danach zeigt der Hauptbereich „… gebucht · Rückgängig“.
+/// „Ausgabe tippen“: der Betrag, die Kurve antwortet auf jede Ziffer, darunter was danach pro Tag bleibt. Sobald ein Betrag steht,
+/// sagt die Zeile über den Kategorien „Antippen bucht 23,40 €“, und die Felder werden violett wie alles zum Antippen. Der Tipp
+/// speichert sofort, das Feld zeigt kurz einen Haken. Danach zeigt der Hauptbereich „… gebucht · Rückgängig“.
 struct EntryPadView: View {
     @Environment(BudgetStore.self) private var store
     @Environment(\.dismiss) private var dismiss
@@ -16,8 +17,17 @@ struct EntryPadView: View {
     @State private var pickingDate = false
     /// Kategorie ohne Betrag angetippt: Der Hinweis steht kurz in Rot.
     @State private var missingAmount = false
+    /// Gesetzt, sobald gebucht ist: Alles bleibt so stehen, bis die Seite zugeht.
+    @State private var done: Done?
     @FocusState private var noteFocused: Bool
     let onSaved: (Entry) -> Void
+
+    private struct Done {
+        let category: Category
+        let now: MonthSummary
+        let then: MonthSummary
+        let categories: [Category]
+    }
 
     init(income: Bool = false, onSaved: @escaping (Entry) -> Void) {
         _income = State(initialValue: income)
@@ -40,23 +50,23 @@ struct EntryPadView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             if large {
+                // Betrag und Wirkung rollen, wenn es eng wird; wohin gebucht wird, bleibt immer zu sehen.
                 ScrollView { top }.scrollBounceBehavior(.basedOnSize)
-                categoryRow.padding(.bottom, 33)
+                MRRule().padding(.horizontal, MRGrid.margin)
+                headline.padding(.horizontal, MRGrid.margin).padding(.top, 8)
+                tiles.padding(.bottom, 24)
             } else {
                 top
-                categoryRow
+                tiles
                 Spacer(minLength: 6).layoutPriority(-1)
             }
             if !writesNote { keypad }
         }
         .mrScreen()
+        // Gebucht ist gebucht: Bis die Seite zu ist, zählt kein weiterer Tipp.
+        .allowsHitTesting(done == nil)
         #if DEBUG
-        .task {
-            // Bildschirmfotos: Notiz öffnen, sobald die Seite steht, wie beim Antippen.
-            guard UserDefaults.standard.string(forKey: "shotNote") != nil else { return }
-            try? await Task.sleep(nanoseconds: 1_200_000_000)
-            writesNote = true
-        }
+        .task { await shot() }
         #endif
         .sheet(isPresented: $pickingDate) {
             DayPicker(title: T("pad.date"), date: $date, through: store.today)
@@ -64,9 +74,24 @@ struct EntryPadView: View {
         .onChange(of: noteFocused) { _, focused in if !focused { writesNote = false } }
     }
 
+    #if DEBUG
+    /// Bildschirmfotos: Notiz öffnen oder gebucht zeigen, sobald die Seite steht, wie beim Antippen.
+    private func shot() async {
+        let values = UserDefaults.standard
+        guard values.string(forKey: "shotNote") != nil || values.bool(forKey: "shotSaved") else { return }
+        try? await Task.sleep(nanoseconds: 1_200_000_000)
+        if values.bool(forKey: "shotSaved") { done = state(.groceries) } else { writesNote = true }
+    }
+    #endif
+
+    /// Alle Zahlen und Felder, wie sie vor dem Buchen dastehen.
+    private func state(_ category: Category) -> Done {
+        Done(category: category, now: store.summary(), then: store.summary(adding: amount ?? 0, income: income, on: date), categories: categories)
+    }
+
     private var top: some View {
-        let now = store.summary()
-        let then = store.summary(adding: amount ?? 0, income: income, on: date)
+        let now = done?.now ?? store.summary()
+        let then = done?.then ?? store.summary(adding: amount ?? 0, income: income, on: date)
         return VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 0) {
                 MRHead {
@@ -81,21 +106,31 @@ struct EntryPadView: View {
                 noteLine.padding(.horizontal, MRGrid.margin).padding(.top, 16)
             } else if now.income > 0 {
                 if !large {
-                    SpendCurveView(preview: SpendPreview(before: now, after: then), height: MRGrid.isSmall ? 106 : 172,
+                    SpendCurveView(preview: SpendPreview(before: now, after: then), height: curveHeight,
                                    lastDay: store.currentMonth.lastDay, currency: store.currency)
                         .padding(.top, 4)
                 }
-                AfterLine(now: now, then: then, isEmpty: !ready, currency: store.currency)
+                AfterLine(now: now, then: then, isEmpty: !ready, currency: store.currency, isShort: true)
                     .padding(.horizontal, MRGrid.margin)
                     .padding(.top, 8)
             }
             VStack(alignment: .leading, spacing: 0) {
-                if !writesNote { MRRule().padding(.top, 12) }
-                question.padding(.top, writesNote ? 16 : 12)
+                if large {
+                    if !writesNote { noteButton.padding(.vertical, 8) }
+                } else {
+                    if !writesNote { MRRule().padding(.top, 12) }
+                    question.padding(.top, writesNote ? 16 : 12)
+                }
             }
             .padding(.horizontal, MRGrid.margin)
         }
         .padding(.top, MRGrid.top)
+    }
+
+    /// Eine Einnahme hat nur eine Reihe Felder: Der Platz der zweiten gehört dann der Kurve.
+    private var curveHeight: CGFloat {
+        if income { return MRGrid.isSmall ? 106 : 172 }
+        return MRGrid.isSmall ? 66 : 112
     }
 
     // MARK: Betrag und Tag
@@ -127,31 +162,43 @@ struct EntryPadView: View {
 
     // MARK: Wofür und Notiz
 
-    /// „Wofür?  Tippen speichert“, rechts die Notiz; bei großer Schrift darunter.
+    /// „Antippen bucht 23,40 €“, rechts die Notiz.
     private var question: some View {
-        let hint = Text(T(ready ? "pad.tapToSave" : "pad.amountFirst")).mr(.note).foregroundStyle(missingAmount ? MR.over : MR.sub)
-        return MRRow(padding: 0, largePadding: 0) {
+        HStack(alignment: .firstTextBaseline, spacing: 0) {
+            headline
+            Spacer(minLength: 12)
+            if !writesNote { noteButton }
+        }
+    }
+
+    /// Ohne Betrag „Wofür?  erst Betrag eingeben“. Mit Betrag sagt die Zeile, was der Tipp auf ein Feld tut, danach, dass es geschehen ist.
+    @ViewBuilder
+    private var headline: some View {
+        if let amount, amount > 0 {
+            Text(T(done == nil ? "pad.tapToSave" : "undo.booked", amount.money(store.currency))).mr(large ? .noteStrong : .strong)
+                .foregroundStyle(MR.ink).mrWrap()
+        } else {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(T("pad.what")).mr(.strong).foregroundStyle(MR.ink).lineLimit(1).fixedSize()
-                hint
-            }
-        } value: {
-            if !writesNote {
-                Button {
-                    writesNote = true
-                } label: {
-                    if note.trimmed.isEmpty {
-                        MRInlineLink(T("edit.note"))
-                    } else {
-                        Text(note).mr(.link).foregroundStyle(MR.ink).lineLimit(1).frame(maxWidth: 150, alignment: .trailing)
-                            .fixedSize(horizontal: false, vertical: true).mrTap(12, 8)
-                    }
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(note.trimmed.isEmpty ? T("edit.note") : T("edit.note") + ": " + note)
-                .accessibilityIdentifier("note")
+                Text(T("pad.amountFirst")).mr(.note).foregroundStyle(missingAmount ? MR.over : MR.sub).mrWrap()
             }
         }
+    }
+
+    private var noteButton: some View {
+        Button {
+            writesNote = true
+        } label: {
+            if note.trimmed.isEmpty {
+                MRInlineLink(T("edit.note"))
+            } else {
+                Text(note).mr(.link).foregroundStyle(MR.ink).lineLimit(1).frame(maxWidth: large ? CGFloat.infinity : 110, alignment: large ? .leading : .trailing)
+                    .fixedSize(horizontal: false, vertical: true).mrTap(12, 8)
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(note.trimmed.isEmpty ? T("edit.note") : T("edit.note") + ": " + note)
+        .accessibilityIdentifier("note")
     }
 
     private var noteLine: some View {
@@ -166,11 +213,23 @@ struct EntryPadView: View {
                     .multilineTextAlignment(large ? .leading : .trailing)
                     .focused($noteFocused)
                     .submitLabel(.done)
-                    .task { noteFocused = true }
+                    .task { await openNoteKeyboard() }
                     .frame(maxWidth: large ? CGFloat.infinity : MRGrid.inner * 0.66)
                     .frame(height: MRType.text.metrics(typeSize).line)
             }
+            // Ein Tipp irgendwo in die Zeile holt die Tastatur, falls sie einmal ausbleibt.
+            .onTapGesture { noteFocused = true }
             MRRule()
+        }
+    }
+
+    /// Erst wenn die Zifferntastatur weg ist und die Zeile steht: Vorher blieb die Tastatur aus (N3). Hat das Feld sie dann noch nicht,
+    /// wird einmal nachgefasst.
+    private func openNoteKeyboard() async {
+        for _ in 0..<2 where !noteFocused {
+            await MRKeyboard.settle()
+            if Task.isCancelled { return }
+            noteFocused = true
         }
     }
 
@@ -183,39 +242,71 @@ struct EntryPadView: View {
         return (store.recentCategories + pots + Category.spending).uniqued()
     }
 
-    /// Eine rollende Reihe; die letzte sichtbare ist angeschnitten und zeigt so, dass es weitergeht. Keine ist vorausgewählt.
-    private var categoryRow: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                ForEach(categories, id: \.self) { tile($0) }
-            }
-            .padding(.horizontal, MRGrid.margin)
+    private static let gap: CGFloat = 8
+    private var tileHeight: CGFloat { large ? 60 : MRGrid.isSmall ? 46 : 56 }
+
+    /// Zwei Reihen gleich breiter Felder, alle ganz zu sehen; was nicht hineinpasst, steht hinter „Mehr“. Keines ist vorausgewählt.
+    private var tiles: some View {
+        let all = done?.categories ?? categories
+        let columns = min(large ? 2 : 3, all.count)
+        let (shown, more) = PadTiles.split(all, columns: columns)
+        let width = PadTiles.width(columns: columns, inner: MRGrid.inner, gap: Self.gap)
+        return LazyVGrid(columns: Array(repeating: GridItem(.fixed(width), spacing: Self.gap), count: columns), alignment: .leading, spacing: Self.gap) {
+            ForEach(shown, id: \.self) { tile($0, width) }
+            if !more.isEmpty { moreTile(more, width) }
         }
-        .frame(height: large ? 76 : 56)
-        .padding(.top, 8)
+        .padding(.horizontal, MRGrid.margin)
+        .padding(.top, Self.gap)
     }
 
-    private func tile(_ category: Category) -> some View {
-        let shape = RoundedRectangle(cornerRadius: 14, style: .circular)
+    private func tile(_ category: Category, _ width: CGFloat) -> some View {
+        let pot = income || large ? nil : store.pot(for: category)
         return Button { save(category) } label: {
-            VStack(alignment: .leading, spacing: 0) {
-                Text(category.title).mr(.text).foregroundStyle(MR.ink)
-                if !large, !income, let pot = store.pot(for: category) {
-                    Text(T("pad.left", store.remaining(pot).balance(store.currency))).mr(.note).foregroundStyle(MR.sub)
-                }
-            }
-            .lineLimit(1)
-            .fixedSize()
-            .padding(.horizontal, 13)
-            .frame(minWidth: 44)
-            .frame(height: large ? 76 : 56)
-            // Ohne Betrag nur ein Rand: Der Rest im Topf ist gerade vor dem Kauf die nützlichste Auskunft und bleibt voll lesbar.
-            .background(ready ? MR.surf : MR.bg, in: shape)
-            .overlay { shape.strokeBorder(ready ? Color.clear : MR.line, lineWidth: 1) }
-            .contentShape(Rectangle())
+            face(category.title, detail: pot.map { T("pad.left", store.remaining($0).balance(store.currency)) }, isDone: done?.category == category, width)
         }
         .buttonStyle(.plain)
         .accessibilityHint(T(ready ? "pad.saveHint" : "pad.amountFirst"))
+    }
+
+    /// Die übrigen Kategorien als Liste; ein Tipp darin bucht genauso.
+    private func moreTile(_ more: [Category], _ width: CGFloat) -> some View {
+        let hit = done.flatMap { more.contains($0.category) ? $0.category : nil }
+        return Menu {
+            ForEach(more, id: \.self) { category in Button(category.title) { save(category) } }
+        } label: {
+            face(hit?.title ?? T("pad.more"), detail: nil, isDone: hit != nil, opens: hit == nil, width)
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint(T(ready ? "pad.saveHint" : "pad.amountFirst"))
+        .accessibilityIdentifier("moreCategories")
+    }
+
+    /// Ein Feld: Name und Rest im Topf. Ohne Betrag nur ein Rand, denn der Rest ist gerade vor dem Kauf die nützlichste Auskunft; mit
+    /// Betrag violett wie jeder Verweis; gebucht voll mit Haken.
+    private func face(_ name: String, detail: String?, isDone: Bool, opens: Bool = false, _ width: CGFloat) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 14, style: .circular)
+        let color = isDone ? MR.onBtn : ready ? MR.ac : MR.ink
+        return VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 4) {
+                Text(name).mr(large ? .note : .link)
+                    // Zwei Wörter dürfen umbrechen, wenn darunter nichts steht; ein langes Wort wird kleiner, nie getrennt.
+                    .lineLimit(detail == nil && !isDone && !large && name.contains(" ") ? 2 : 1)
+                    .minimumScaleFactor(0.55)
+                if opens { MRIcon(glyph: .chevronDown, size: 16, large: 24, lineWidth: 1.9) }
+            }
+            if isDone {
+                MRIcon(glyph: .check, size: 18, large: 24, lineWidth: 2.4)
+            } else if let detail {
+                Text(detail).mr(.note).foregroundStyle(MR.sub).lineLimit(1).minimumScaleFactor(0.7)
+            }
+        }
+        .foregroundStyle(color)
+        .multilineTextAlignment(.leading)
+        .frame(width: width - 16, height: tileHeight, alignment: .leading)
+        .padding(.horizontal, 8)
+        .background(isDone ? MR.btn : ready ? MR.tint : MR.bg, in: shape)
+        .overlay { shape.strokeBorder(ready ? Color.clear : MR.line, lineWidth: 1) }
+        .contentShape(Rectangle())
     }
 
     private func save(_ category: Category) {
@@ -234,9 +325,15 @@ struct EntryPadView: View {
         let time = cal.dateComponents([.hour, .minute], from: store.today)
         let when = cal.date(bySettingHour: time.hour ?? 12, minute: time.minute ?? 0, second: 0, of: date) ?? date
         let entry = Entry(amount: value, isIncome: income, category: category, date: when, note: note.trimmed, source: .hand)
+        let before = state(category)
+        // Gebucht wird sofort, nur das Schließen wartet einen Augenblick auf den Haken.
         store.add(entry)
+        done = before
         Haptics.success()
-        onSaved(entry)
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 350_000_000)
+            onSaved(entry)
+        }
     }
 
     // MARK: Zifferntastatur
@@ -264,7 +361,7 @@ struct EntryPadView: View {
             }
             .foregroundStyle(MR.ink)
             .frame(maxWidth: .infinity)
-            .frame(height: MRGrid.isSmall || large ? 46 : 54)
+            .frame(height: MRGrid.isSmall ? 44 : large ? 52 : 54)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -290,6 +387,20 @@ struct EntryPadView: View {
             if text == "0" { text = "" }
         }
         text += key
+    }
+}
+
+/// Aufteilung der Kategorien auf zwei Reihen Felder, ohne Ansicht, damit sie prüfbar ist.
+enum PadTiles {
+    /// Passt alles, steht alles da; sonst gehört das letzte Feld „Mehr“ mit dem ganzen Rest.
+    static func split(_ all: [Category], columns: Int) -> (shown: [Category], more: [Category]) {
+        let places = columns * 2
+        guard all.count > places else { return (all, []) }
+        return (Array(all.prefix(places - 1)), Array(all.dropFirst(places - 1)))
+    }
+
+    static func width(columns: Int, inner: CGFloat, gap: CGFloat) -> CGFloat {
+        ((inner - CGFloat(columns - 1) * gap) / CGFloat(max(columns, 1))).rounded(.down)
     }
 }
 

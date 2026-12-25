@@ -17,7 +17,7 @@ struct MonthView: View {
     init(recentFirst: Bool = false) {
         self.recentFirst = recentFirst
         #if DEBUG
-        // Bildschirmfotos: Rechnung aufgeklappt, früherer Tag gewählt.
+        // Bildschirmfotos: Rechnung aufgeklappt, anderer Tag gewählt.
         let values = UserDefaults.standard
         _showCalc = State(initialValue: values.bool(forKey: "shotCalc"))
         _picked = State(initialValue: values.object(forKey: "shotPick") == nil ? nil : values.integer(forKey: "shotPick"))
@@ -64,16 +64,17 @@ struct MonthView: View {
     // MARK: Was übrig ist
 
     private func rest(_ s: MonthSummary, _ ramp: MonthRamp, _ month: BudgetMonth) -> some View {
-        let index = picked.flatMap { ramp.rest.indices.contains($0) ? $0 : nil }
-        let value = index.map { ramp.rest[$0] } ?? s.rest
+        let index = picked.flatMap { ramp.value($0) == nil ? nil : $0 }
+        let value = index.flatMap { ramp.value($0) } ?? s.rest
+        let comings = upcoming(ramp, month)
         return VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 0) {
                 caption(s, ramp, month, index)
                 BigAmount(value, currency: store.currency)
                     .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(label(s, month, index.map { ramp.days[$0] }, spoken: true) + ": " + value.balance(store.currency))
+                    .accessibilityLabel(label(s, ramp, month, index, spoken: true) + ": " + value.balance(store.currency))
                 if let index {
-                    daySpent(index, ramp).mrSentenceLine().padding(.top, 2)
+                    dayLine(index, s, ramp, comings).mrSentenceLine().padding(.top, 2)
                 } else if s.rest < 0 {
                     negative(s)
                 } else {
@@ -85,7 +86,8 @@ struct MonthView: View {
             // Die Tippfläche von „Töpfe ansehen“ liegt über dem Rand der Linie.
             .zIndex(1)
             // Die Linie läuft über die ganze Breite.
-            RampView(ramp: ramp, picked: $picked, zeroText: Decimal(0).shown(store.currency), valueText: { dayText($0, ramp) })
+            RampView(ramp: ramp, picked: $picked, marks: Set(comings.keys), zeroText: Decimal(0).shown(store.currency),
+                     valueText: { dayText($0, ramp, comings) })
                 .frame(height: chartHeight)
                 .padding(.top, s.rest < 0 && index == nil ? 0 : 8)
             RampAxis(ramp: ramp, picked: index).padding(.top, 6)
@@ -97,15 +99,17 @@ struct MonthView: View {
         }
     }
 
-    private func label(_ s: MonthSummary, _ month: BudgetMonth, _ day: Date?, spoken: Bool = false) -> String {
-        if let day { return T("month.restOn", spoken ? day.dayAndMonthName : day.dayShort) }
+    private func label(_ s: MonthSummary, _ ramp: MonthRamp, _ month: BudgetMonth, _ index: Int?, spoken: Bool = false) -> String {
+        if let index, let day = ramp.day(index) {
+            return T(index > ramp.todayIndex ? "month.planOn" : "month.restOn", spoken ? day.dayAndMonthName : day.dayShort)
+        }
         if s.rest < 0 { return T("month.minus") }
         return T("month.until", spoken ? month.lastDay.dayAndMonthName : month.lastDay.dayShort)
     }
 
     /// „Übrig bis 31. Dez.“ und rechts „So gerechnet“; bei großer Schrift darunter.
     private func caption(_ s: MonthSummary, _ ramp: MonthRamp, _ month: BudgetMonth, _ index: Int?) -> some View {
-        let text = Text(label(s, month, index.map { ramp.days[$0] })).mr(.text).foregroundStyle(MR.sub).accessibilityHidden(true)
+        let text = Text(label(s, ramp, month, index)).mr(.text).foregroundStyle(MR.sub).accessibilityHidden(true)
         return ViewThatFits(in: .horizontal) {
             HStack(spacing: 0) {
                 text.lineLimit(1).fixedSize()
@@ -146,12 +150,32 @@ struct MonthView: View {
         return line.lineSpacing(large ? 5 : 0).mrWrap().mrSentenceLine()
     }
 
-    private func daySpent(_ index: Int, _ ramp: MonthRamp) -> some View {
-        let before = index == 0 ? ramp.start : ramp.rest[index - 1]
-        let change = ramp.rest[index] - before
-        let text = change == 0 ? T("month.dayNothing")
-            : T(change < 0 ? "month.daySpent" : "month.dayEarned", abs(change).shown(store.currency))
+    /// Unter dem Stand eines gewählten Tages: was an ihm war. Bei einem kommenden, was noch abgebucht wird, sonst womit gerechnet ist.
+    private func dayLine(_ index: Int, _ s: MonthSummary, _ ramp: MonthRamp, _ comings: [Int: [FixedDue]]) -> some View {
+        let text: String
+        if index > ramp.todayIndex {
+            text = comings[index - ramp.todayIndex - 1].map(comingText) ?? T("month.atPerDay", s.perDay.shown(store.currency))
+        } else {
+            let before = index == 0 ? ramp.start : ramp.rest[index - 1]
+            let change = ramp.rest[index] - before
+            text = change == 0 ? T("month.dayNothing")
+                : T(change < 0 ? "month.daySpent" : "month.dayEarned", abs(change).shown(store.currency))
+        }
         return Text(text).mr(.text).foregroundStyle(MR.ink).mrWrap()
+    }
+
+    /// „Handyvertrag 15,00 €, schon abgezogen“
+    private func comingText(_ dues: [FixedDue]) -> String {
+        dues.map { $0.cost.name + " " + $0.amount.shown(store.currency) }.joined(separator: ", ") + ", " + T("month.deducted")
+    }
+
+    /// Was noch abgebucht wird, nach offenem Punkt der Linie; Punkt 0 ist heute.
+    private func upcoming(_ ramp: MonthRamp, _ month: BudgetMonth) -> [Int: [FixedDue]] {
+        let calendar = Calendar.current
+        return Dictionary(grouping: store.fixedDues(month).filter { !$0.booked }) { due in
+            (ramp.days.firstIndex { calendar.isDate($0, inSameDayAs: due.due) } ?? -1) - ramp.todayIndex
+        }
+        .filter { $0.key >= 0 && $0.key < ramp.stepsAhead }
     }
 
     /// Im Minus: wie lange noch, was bis null fehlt, und der nächste Schritt.
@@ -214,9 +238,12 @@ struct MonthView: View {
         }
     }
 
-    private func dayText(_ index: Int, _ ramp: MonthRamp) -> String {
-        guard ramp.days.indices.contains(index), ramp.rest.indices.contains(index) else { return "" }
-        return ramp.days[index].dayAndMonthName + ": " + ramp.rest[index].balance(store.currency)
+    private func dayText(_ index: Int, _ ramp: MonthRamp, _ comings: [Int: [FixedDue]]) -> String {
+        guard let day = ramp.day(index), let value = ramp.value(index) else { return "" }
+        let amount = value.balance(store.currency)
+        guard index > ramp.todayIndex else { return day.dayAndMonthName + ": " + amount }
+        return [T("month.planOn", day.dayAndMonthName) + ": " + amount, comings[index - ramp.todayIndex - 1].map(comingText)]
+            .compactMap { $0 }.joined(separator: ", ")
     }
 
     // MARK: Demnächst und Zuletzt

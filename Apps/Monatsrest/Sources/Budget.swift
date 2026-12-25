@@ -347,6 +347,27 @@ struct MonthRamp: Equatable, Sendable {
 
     var todayIndex: Int { max(0, rest.count - 1) }
 
+    /// Offene Punkte nach heute: je Tag, der noch bleibt, einer an seinem Ende. Keiner im Minus und am letzten Tag.
+    var stepsAhead: Int {
+        guard let today = rest.last, today > 0, todayIndex < days.count - 1 else { return 0 }
+        return days.count - todayIndex
+    }
+
+    /// Stand an der Stelle `pick`: bis heute der Rest am Ende des Tages, danach der geplante am Ende jedes Tages, der noch bleibt.
+    func value(_ pick: Int) -> Decimal? {
+        if rest.indices.contains(pick) { return rest[pick] }
+        let step = pick - todayIndex
+        guard let today = rest.last, step >= 1, step <= stepsAhead else { return nil }
+        return today * Decimal(stepsAhead - step) / Decimal(stepsAhead)
+    }
+
+    /// Der Tag zu `value(_:)`. Der erste Punkt nach heute ist das Ende von heute.
+    func day(_ pick: Int) -> Date? {
+        guard value(pick) != nil else { return nil }
+        let index = pick > todayIndex ? pick - 1 : pick
+        return days.indices.contains(index) ? days[index] : nil
+    }
+
     /// Gleichmäßiger Verbrauch: Rest, der am Ende von Tag `index` noch da wäre.
     func planned(_ index: Int) -> Double {
         guard !days.isEmpty else { return 0 }

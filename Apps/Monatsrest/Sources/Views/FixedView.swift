@@ -88,12 +88,13 @@ struct FixedView: View {
         let state = open > 0 ? T("fix.monthOpen", open.shown(store.currency)) : T("fix.monthPaid")
         let year = T("fix.perYear", store.fixedPerYear.shown(store.currency))
         return VStack(alignment: .leading, spacing: 0) {
+            Text(T("fix.thisMonth")).mr(.text).foregroundStyle(MR.sub).mrWrap()
             BigAmount(sum, currency: store.currency, type: .figure)
             Text(state).mr(.text).foregroundStyle(MR.ink).mrWrap()
             Text(year).mr(.note).foregroundStyle(MR.sub).mrWrap()
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel([sum.balance(store.currency), state, year].joined(separator: ", "))
+        .accessibilityLabel([T("fix.thisMonth") + ": " + sum.balance(store.currency), state, year].joined(separator: ", "))
     }
 
     // MARK: Nächste Kündigungsfrist

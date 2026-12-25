@@ -42,12 +42,14 @@ struct PotsView: View {
     private func list(_ pots: [Pot]) -> some View {
         let limit = pots.reduce(Decimal(0)) { $0 + $1.limit }
         let left = pots.reduce(Decimal(0)) { $0 + store.remaining($1) }
+        let meaning = T(left < 0 ? "pots.overOf" : "pots.leftOf", limit.shown(store.currency))
+        // Wie auf „Monat“: Was die Zahl bedeutet, steht direkt über ihr.
         VStack(alignment: .leading, spacing: 0) {
+            Text(meaning).mr(.text).foregroundStyle(MR.sub).mrWrap()
             BigAmount(left, currency: store.currency, type: .figure)
-            Text(T("pots.leftOf", limit.shown(store.currency))).mr(.text).foregroundStyle(MR.sub).mrWrap()
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(left.balance(store.currency) + " " + T("pots.leftOf", limit.shown(store.currency)))
+        .accessibilityLabel(meaning + ": " + left.balance(store.currency))
         VStack(alignment: .leading, spacing: MRGrid.isSmall ? 20 : 28) {
             ForEach(pots) { pot in
                 Button { editing = PotDraft(pot: pot) } label: {
@@ -111,8 +113,6 @@ struct PotLevel: Equatable {
     var isOver: Bool { remaining < 0 }
     /// Gefüllter Anteil des Balkens = was noch da ist. Aufgebraucht und überzogen: leer.
     var filled: Double { limit > 0 && remaining > 0 ? min(1, (remaining / limit).double) : 0 }
-    /// Überzogen steht die ganze Breite für das Ausgegebene: So weit reicht der Topf, dahinter ist es zu viel.
-    var limitShare: Double { isOver && spent > 0 ? max(0, (limit / spent).double) : 1 }
     var perDay: Decimal { remaining > 0 ? remaining / Decimal(max(1, daysLeft)) : 0 }
     /// Wird knapp: Je Tag bleiben weniger als drei Viertel dessen, was der Topf für jeden Tag des Monats vorsieht.
     /// Mal genommen statt geteilt, damit die Grenze auf den Cent stimmt.
@@ -120,9 +120,12 @@ struct PotLevel: Equatable {
         remaining > 0 && remaining * Decimal(monthDays) * 4 < limit * Decimal(max(1, daysLeft)) * 3
     }
 
-    /// Unter dem Balken: „22,03 € pro Tag“, „aufgebraucht“ oder „40,75 € über dem Topf“.
+    /// Muster für den Betrag rechts oben, immer ein Wort und die Zahl: „noch 176,25 €“ oder „zu viel 29,00 €“.
+    var meaning: String { T(isOver ? "pots.overBy" : "pad.left") }
+
+    /// Unter dem Balken: „22,03 € pro Tag“, „aufgebraucht“ oder „89,00 € ausgegeben“.
     func status(_ currency: String) -> String {
-        if isOver { return T("pots.overBy", (-remaining).shown(currency)) }
+        if isOver { return T("pots.spent", spent.shown(currency)) }
         return remaining == 0 ? T("pots.used") : T("pots.perDay", perDay.shown(currency))
     }
 
@@ -145,7 +148,7 @@ struct PotRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             pair { Text(title).mr(.text).foregroundStyle(MR.ink).mrWrap() } right: { rest }
-            PotBar(filled: level.filled, limitShare: level.isOver ? level.limitShare : nil)
+            PotBar(filled: level.filled, isOver: level.isOver)
                 // Nur der Balken tritt zurück, die Worte bleiben voll lesbar.
                 .opacity(isSample ? 0.5 : 1)
             pair { status.mr(.note).mrWrap() } right: {
@@ -168,59 +171,48 @@ struct PotRow: View {
         }
     }
 
-    /// „noch 176,25 €“, das Wort klein; überzogen das Ausgegebene in Rot, darunter „von 20,00 €“.
+    /// „noch 176,25 €“, überzogen „zu viel 29,00 €“ in Rot: das Wort klein, die Zahl groß, in jeder Zeile gleich gebaut.
     private var rest: some View {
-        let words = level.isOver ? ["", ""] : T("pad.left").components(separatedBy: "%@")
+        let words = level.meaning.components(separatedBy: "%@")
+        let small = level.isOver ? MR.over : MR.sub
         return HStack(alignment: .firstTextBaseline, spacing: 0) {
-            if let before = words.first, !before.isEmpty { Text(verbatim: before).mr(.note).foregroundStyle(MR.sub) }
-            Text((level.isOver ? level.spent : level.remaining).shown(currency)).mr(.amountLarge).foregroundStyle(level.isOver ? MR.over : MR.ink)
-            if let after = words.last, !after.isEmpty { Text(verbatim: after).mr(.note).foregroundStyle(MR.sub) }
+            if let before = words.first, !before.isEmpty { Text(verbatim: before).mr(.note).foregroundStyle(small) }
+            Text(abs(level.remaining).shown(currency)).mr(.amountLarge).foregroundStyle(level.isOver ? MR.over : MR.ink)
+            if let after = words.last, !after.isEmpty { Text(verbatim: after).mr(.note).foregroundStyle(small) }
         }
         .lineLimit(1)
         .fixedSize()
     }
 
     private var status: Text {
-        let first = Text(level.status(currency)).foregroundStyle(level.isOver ? MR.over : MR.sub)
+        let first = Text(level.status(currency)).foregroundStyle(MR.sub)
         guard level.isTight else { return first }
         return first + Text(verbatim: ", ").foregroundStyle(MR.sub) + Text(T("pots.tight")).font(MRType.noteStrong.font(typeSize)).foregroundStyle(MR.ink)
     }
 }
 
-/// Balken 10 pt: von links gefüllt mit dem, was noch da ist. Überzogen: bis zur Topfgrenze die Schiene, dahinter rot, was zu viel
-/// ist; ein Strich steht auf der Grenze.
+/// Balken 10 pt: von links gefüllt mit dem, was noch da ist. Überzogen ist er leer, ein roter Strich steht am Anfang.
 struct PotBar: View {
     let filled: Double
-    /// Gesetzt = überzogen: Anteil des Ausgegebenen, der noch in den Topf passte.
-    let limitShare: Double?
+    let isOver: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         GeometryReader { geo in
             ZStack(alignment: .leading) {
                 Capsule().fill(MR.track)
-                if let limitShare {
-                    MR.over.padding(.leading, Self.edge(limitShare, width: geo.size.width)).clipShape(Capsule())
-                } else {
-                    Capsule().fill(MR.ac).frame(width: filled > 0 ? max(10, geo.size.width * CGFloat(filled)) : 0)
-                }
+                Capsule().fill(MR.ac).frame(width: filled > 0 ? max(10, geo.size.width * CGFloat(filled)) : 0)
             }
             .frame(height: 10)
             // Der Strich ragt über den Balken hinaus, ohne ihn dicker zu machen.
             .overlay(alignment: .leading) {
-                if let limitShare {
-                    RoundedRectangle(cornerRadius: 1).fill(MR.ink).frame(width: 2, height: 16)
-                        .offset(x: Self.edge(limitShare, width: geo.size.width) - 1)
-                }
+                if isOver { RoundedRectangle(cornerRadius: 1.5).fill(MR.over).frame(width: 3, height: 16) }
             }
             .animation(reduceMotion ? nil : .easeOut(duration: 0.25), value: filled)
         }
         .frame(height: 10)
         .accessibilityHidden(true)
     }
-
-    /// Lage der Grenze; auch ein kleiner Überzug bleibt zu sehen.
-    static func edge(_ share: Double, width: CGFloat) -> CGFloat { min(max(1, width * CGFloat(share)), max(1, width - 8)) }
 }
 
 /// Ein Topf zum Bearbeiten (neu oder vorhanden).

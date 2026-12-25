@@ -1,6 +1,6 @@
 import UIKit
 
-/// Beispieldaten nur für Bildschirmfotos (`-seedDemo YES`), ohne fremde Marken. `-demo minus|gehaltstag|verlaengert|allein|zwei|lang`
+/// Beispieldaten nur für Bildschirmfotos (`-seedDemo YES`), ohne fremde Marken. `-demo minus|erholt|gehaltstag|verlaengert|allein|zwei|lang`
 /// für andere Lagen, `-shotPots normal|schnell` für andere Töpfe.
 enum DemoData {
     @MainActor
@@ -15,7 +15,7 @@ enum DemoData {
             return cal.date(byAdding: .month, value: -monthsBack, to: day) ?? day
         }
         let values = UserDefaults.standard
-        store.setMonthlyIncome(kind == "minus" ? 1180 : kind == "lang" ? 22340 : 2340)
+        store.setMonthlyIncome(kind == "minus" || kind == "erholt" ? 1180 : kind == "lang" ? 22340 : 2340)
         // Gehalt schon im Vormonat, damit auch der Vergleich stimmt.
         if var salary = store.fixed.first(where: \.isIncome) {
             salary.firstDue = dueDay(1, monthsBack: 3)
@@ -95,6 +95,8 @@ enum DemoData {
         if isLong, values.string(forKey: "shotAmount") == nil {
             list.append(Entry(amount: 10340, category: .electronics, date: store.today, merchant: "Schreibwaren und Bücher Großfeldner & Söhne", source: .hand))
         }
+        // Zwischendurch im Minus, durch eine Einnahme von heute wieder im Plus.
+        if kind == "erholt" { list.append(Entry(amount: 620, isIncome: true, category: .income, date: today, merchant: "Lena Vogt", source: .hand)) }
         // Der letzte Bon hat Posten und ein Foto.
         if let i = list.lastIndex(where: { $0.source == .receipt && $0.amount == Decimal(2735).hundredth }) {
             list[i].items = [("Vollmilch 1,5 %", 119), ("Bio-Eier 10 St.", 349), ("Käse am Stück", 872), ("Kaffee, ganze Bohne", 1395)]

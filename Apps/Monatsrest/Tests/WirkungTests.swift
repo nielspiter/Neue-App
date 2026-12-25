@@ -548,6 +548,9 @@ final class WirkungTests: XCTestCase {
                     XCTAssertEqual(Double(g.nowEnd.y - g.beforeEnd.y), (c.now - c.before).double * euro, accuracy: 0.001)
                     XCTAssertEqual(g.now[1], g.before[1])
                     XCTAssertEqual(g.now.last, g.nowEnd)
+                    // Beide steigen: Weiter oben heißt immer mehr ausgegeben.
+                    for line in [g.now, g.before] { for (a, b) in zip(line, line.dropFirst()) { XCTAssertGreaterThanOrEqual(a.y, b.y) } }
+                    if c.now > c.before { XCTAssertLessThan(g.nowEnd.y, g.beforeEnd.y) }
                 }
             }
         }
@@ -676,6 +679,125 @@ final class WirkungTests: XCTestCase {
         if let top = up.bracketLabelTop(label, gap: 12) { XCTAssertGreaterThan(top, up.point(29).y) }
     }
 
+    /// Zwischendurch im Minus, durch eine Einnahme am letzten Tag wieder im Plus: Die Klammer zeigt null, „0,00 €“ steht nicht mehr
+    /// auf „bleibt übrig“ (N2).
+    func testRecoveredLastDayHasOneTextAtTheZeroLine() throws {
+        let s = store(d(2026, 12, 31))
+        s.setMonthlyIncome(900)
+        s.add(Entry(amount: 1000, category: .other, date: d(2026, 12, 5)))
+        XCTAssertTrue(geometry(s).showsZero, "Im Minus steht die Beschriftung da")
+        s.add(Entry(amount: 400, isIncome: true, category: .income, date: d(2026, 12, 31)))
+        let g = geometry(s)
+        XCTAssertEqual(s.summary().rest, 300)
+        XCTAssertTrue(g.isNegative)
+        XCTAssertNotNil(g.bracket)
+        XCTAssertNotNil(g.bracketLabelTop(CGSize(width: 80, height: 20), gap: 12))
+        XCTAssertFalse(g.showsZero)
+        // Vor dem letzten Tag bleibt sie stehen.
+        let early = store(d(2026, 12, 20))
+        early.setMonthlyIncome(900)
+        early.add([Entry(amount: 1000, category: .other, date: d(2026, 12, 5)), Entry(amount: 400, isIncome: true, category: .income, date: d(2026, 12, 9))])
+        XCTAssertTrue(geometry(early).showsZero)
+    }
+
+    /// Jeder offene Punkt lässt sich antippen und nennt seinen Tag und den geplanten Rest, gerechnet mit „pro Tag“.
+    func testFingerPicksTheDaysToCome() throws {
+        let s = store(d(2026, 12, 24))
+        s.setMonthlyIncome(800)
+        let g = geometry(s), ramp = g.ramp
+        XCTAssertEqual(ramp.stepsAhead, 8)
+        XCTAssertEqual(ramp.stepsAhead, g.ahead.count)
+        for (i, point) in g.ahead.enumerated() {
+            let pick = g.pick(at: point.x)
+            XCTAssertEqual(pick, 24 + i)
+            XCTAssertEqual(g.point(pick), point)
+            XCTAssertEqual(ramp.value(pick), 800 - s.summary().perDay * Decimal(i + 1))
+            let day = try XCTUnwrap(ramp.day(pick))
+            XCTAssertEqual(cal.component(.day, from: day), 24 + i)
+        }
+        XCTAssertEqual(ramp.value(31), 0)
+        XCTAssertNil(ramp.value(32))
+        XCTAssertNil(ramp.day(32))
+        XCTAssertNil(ramp.value(-1))
+        // Ganz rechts und darüber hinaus der letzte Tag, bis heute alles wie bisher.
+        XCTAssertEqual(g.pick(at: 393), 31)
+        XCTAssertEqual(g.pick(at: g.now.x + 1), 23)
+        for day in 0..<23 {
+            XCTAssertEqual(g.pick(at: g.point(day).x), day)
+            XCTAssertEqual(ramp.value(day), ramp.rest[day])
+        }
+        // Im Minus und am letzten Tag gibt es keine offenen Punkte.
+        s.add(Entry(amount: 900, category: .other, date: d(2026, 12, 23)))
+        XCTAssertEqual(geometry(s).ramp.stepsAhead, 0)
+        XCTAssertEqual(geometry(s).pick(at: 380), 23)
+        let end = store(d(2026, 12, 31))
+        end.setMonthlyIncome(800)
+        XCTAssertEqual(geometry(end).ramp.stepsAhead, 0)
+        XCTAssertEqual(geometry(end).pick(at: 390), 30)
+    }
+
+    // MARK: Tippen und fertig
+
+    /// Zwei Reihen Felder, der Rest hinter „Mehr“: Jede Kategorie ist erreichbar, keine doppelt, die häufigsten zuerst.
+    func testEveryCategoryHasAPlaceOnThePad() {
+        let all = Category.spending
+        for columns in [2, 3] {
+            let (shown, more) = PadTiles.split(all, columns: columns)
+            XCTAssertEqual(shown + more, all)
+            XCTAssertEqual(shown.count, columns * 2 - 1)
+        }
+        let few = PadTiles.split([.income, .other], columns: 2)
+        XCTAssertEqual(few.shown, [.income, .other])
+        XCTAssertTrue(few.more.isEmpty)
+        XCTAssertTrue(PadTiles.split(Array(all.prefix(6)), columns: 3).more.isEmpty)
+        for inner in [CGFloat(272), 327, 345, 392] {
+            let width = PadTiles.width(columns: 3, inner: inner, gap: 8)
+            XCTAssertLessThanOrEqual(width * 3 + 16, inner)
+            XCTAssertGreaterThanOrEqual(width, 80)
+        }
+    }
+
+    /// Jeder Name passt ohne Trennung in sein Feld, auf dem kleinen iPhone und bei größter Schrift auf mindestens 70 %.
+    func testCategoryNamesFitTheirTiles() {
+        for code in MRLanguage.codes where !code.isEmpty {
+            UserDefaults.standard.set(code, forKey: MRLanguage.key)
+            for category in Category.spending + [.income] {
+                for word in category.title.split(separator: " ") {
+                    let small = (String(word) as NSString).size(withAttributes: [.font: MRFace.text.ui(15)]).width
+                    XCTAssertLessThanOrEqual(small * 0.7, PadTiles.width(columns: 3, inner: 327, gap: 8) - 16, "\(code): \(word)")
+                }
+                let large = (category.title as NSString).size(withAttributes: [.font: MRFace.text.ui(26)]).width
+                if !category.title.contains(" ") {
+                    XCTAssertLessThanOrEqual(large * 0.7, PadTiles.width(columns: 2, inner: 327, gap: 8) - 16, "\(code): \(category.title)")
+                }
+            }
+            XCTAssertTrue(T("pad.tapToSave", "7").contains("7"), code)
+            XCTAssertNotEqual(T("pad.more"), Category.other.title, code)
+        }
+    }
+
+    /// „Notiz“ antippen: Die Buchstaben-Tastatur kommt von selbst und bleibt (N3).
+    func testNoteOpensItsKeyboard() async throws {
+        let values = UserDefaults.standard
+        values.set("Geburtstag", forKey: "shotNote")
+        defer { values.removeObject(forKey: "shotNote") }
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        window.rootViewController = UIHostingController(rootView: EntryPadView(onSaved: { _ in }).environment(store(d(2026, 12, 24))))
+        window.makeKeyAndVisible()
+        defer { window.isHidden = true }
+        func isTyping(_ view: UIView) -> Bool { (view is UITextField && view.isFirstResponder) || view.subviews.contains { isTyping($0) } }
+        var found = false
+        for _ in 0..<60 where !found {
+            try await Task.sleep(nanoseconds: 250_000_000)
+            found = isTyping(window)
+        }
+        XCTAssertTrue(found, "Das Notizfeld hat die Tastatur nicht bekommen")
+        try await Task.sleep(nanoseconds: 1_000_000_000)
+        XCTAssertTrue(isTyping(window), "Das Notizfeld hat die Tastatur wieder verloren")
+        window.endEditing(true)
+    }
+
     func testComparisonDrawsBothMonthsAtOnce() throws {
         let s = store(d(2026, 12, 14))
         s.add([Entry(amount: 100, category: .groceries, date: d(2026, 11, 10)), Entry(amount: 60, category: .groceries, date: d(2026, 11, 25)),
@@ -685,14 +807,15 @@ final class WirkungTests: XCTestCase {
         let both = try picture(ComparisonChart(comparison: c, currency: "EUR"), size)
         let mark = Int(CompareGeometry(curve: c.curve, size: size, label: .zero).x(14))
         for x in 1..<mark { XCTAssertFalse(both.rows(x, [violet]).isEmpty, "Spalte \(x)") }
-        for x in (mark + 80)..<350 { XCTAssertFalse(both.rows(x, [grey]).isEmpty, "Spalte \(x)") }
+        // Weit über der Nulllinie, die fast dieselbe Farbe hat.
+        for x in (mark + 80)..<350 { XCTAssertTrue(both.rows(x, [grey]).contains { $0 < 120 }, "Spalte \(x)") }
         // Ohne Vormonat nur eine Linie.
         let alone = s.comparison(s.currentMonth.shifted(by: -1))
         XCTAssertFalse(alone.hasBefore)
         let one = try picture(ComparisonChart(comparison: alone, currency: "EUR"), size)
         for x in 1..<350 { XCTAssertFalse(one.rows(x, [violet]).isEmpty, "Spalte \(x)") }
-        // Über der fallenden Linie, wo der Vormonat läge, ist nichts gezeichnet.
-        for x in 250..<350 { XCTAssertTrue(one.rows(x, [grey, 0x20232E]).allSatisfy { $0 > 80 }, "Spalte \(x)") }
+        // Unter der steigenden Linie, wo der Vormonat läge, ist bis zur Nulllinie nichts gezeichnet.
+        for x in 250..<350 { XCTAssertTrue(one.rows(x, [grey, 0x20232E]).filter { $0 > 100 }.allSatisfy { $0 > 142 }, "Spalte \(x)") }
     }
 
     /// Die Einrichtung zeigt schon Gespeichertes von Anfang an und bietet Eingetragenes nicht noch einmal an.
@@ -783,6 +906,8 @@ final class WirkungTests: XCTestCase {
                 XCTAssertEqual(y(774.32) - y(874.32), y(0) - y(100), accuracy: 0.001)
             }
         }
+        // Kleines iPhone: Die Kurve ist niedriger, unter null bleibt Platz für die Beschriftung.
+        XCTAssertGreaterThanOrEqual(SpendPreview.y(-0.5, before: 874.32, after: -0.5, height: 46) - SpendPreview.y(0, before: 874.32, after: -0.5, height: 46), 20)
         // Großes Minus: wahrer Maßstab auf beiden Seiten.
         XCTAssertEqual(SpendPreview.y(0, before: 100, after: -100, height: 152), 76, accuracy: 0.001)
         // Schon vorher im Minus.
@@ -791,32 +916,38 @@ final class WirkungTests: XCTestCase {
 
     // MARK: Töpfe
 
-    /// Überzogen: Die Grenze steht da, wo der Topf im Ausgegebenen endet, und auch ein kleiner Überzug bleibt zu sehen.
-    func testOverspentBarShowsHowFarOver() {
-        XCTAssertEqual(pot(20, dec("60.75")).limitShare, 20 / 60.75, accuracy: 0.0001)
-        XCTAssertEqual(pot(60, 89).limitShare, 60.0 / 89, accuracy: 0.0001)
-        XCTAssertEqual(pot(60, 60).limitShare, 1)
-        XCTAssertEqual(pot(0, 5).limitShare, 0)
-        XCTAssertEqual(PotBar.edge(20 / 60.75, width: 345), 345 * 20 / 60.75, accuracy: 0.01)
-        XCTAssertEqual(PotBar.edge(0.999, width: 345), 337)
-        XCTAssertEqual(PotBar.edge(0, width: 345), 1)
+    /// Rechts steht in jeder Zeile dasselbe: ein Wort und wie weit der Topf vom Leersein weg ist. Überzogen ist das der Überzug,
+    /// nie die Summe der Ausgaben; die steht klein darunter.
+    func testOverspentPotShowsHowFarOver() {
+        for code in MRLanguage.codes where !code.isEmpty {
+            UserDefaults.standard.set(code, forKey: MRLanguage.key)
+            let over = pot(20, dec("60.75")), fine = pot(60, 20)
+            XCTAssertEqual(over.meaning.components(separatedBy: "%@").count, 2, code)
+            XCTAssertEqual(fine.meaning.components(separatedBy: "%@").count, 2, code)
+            XCTAssertNotEqual(over.meaning, fine.meaning, code)
+            XCTAssertNotEqual(over.meaning.replacingOccurrences(of: "%@", with: "").trimmed, "", code)
+            XCTAssertTrue(over.status("EUR").contains(dec("60.75").money("EUR")), code)
+        }
+        UserDefaults.standard.set("de", forKey: MRLanguage.key)
+        XCTAssertEqual(T("pots.overBy", Decimal(29).money("EUR")), "zu viel " + Decimal(29).money("EUR"))
+        XCTAssertEqual(pot(60, 89).status("EUR"), Decimal(89).money("EUR") + " ausgegeben")
     }
 
+    /// Kein Balken füllt sich von rechts: Überzogen ist er leer, ein roter Strich steht am Anfang.
     func testOverspentBarIsDrawn() throws {
-        let p = try picture(PotBar(filled: 0, limitShare: 0.33), CGSize(width: 300, height: 10))
-        for x in 105..<290 { XCTAssertGreaterThanOrEqual(p.rows(x, [red]).count, 6, "Spalte \(x)") }
-        for x in 10..<95 { XCTAssertTrue(p.rows(x, [red]).isEmpty, "Spalte \(x)") }
-        // So hoch wie jeder andere Balken, nur der Strich auf der Grenze ragt heraus.
-        let tall = try picture(PotBar(filled: 0, limitShare: 0.33), CGSize(width: 300, height: 24))
-        for x in 110..<285 { XCTAssertTrue((9...11).contains(tall.rows(x, [red]).count), "Spalte \(x)") }
-        XCTAssertGreaterThanOrEqual(tall.rows(98, [0x20232E]).count, 14)
+        let p = try picture(PotBar(filled: 0, isOver: true), CGSize(width: 300, height: 24))
+        XCTAssertGreaterThanOrEqual(p.rows(1, [red]).count, 14)
+        for x in 5..<300 { XCTAssertTrue(p.rows(x, [red, violet]).isEmpty, "Spalte \(x)") }
+        let half = try picture(PotBar(filled: 0.5, isOver: false), CGSize(width: 300, height: 24))
+        for x in 6..<144 { XCTAssertTrue((9...11).contains(half.rows(x, [violet]).count), "Spalte \(x)") }
+        for x in 156..<300 { XCTAssertTrue(half.rows(x, [red, violet]).isEmpty, "Spalte \(x)") }
     }
 
     private func pot(_ limit: Decimal, _ spent: Decimal, left: Int = 16, of days: Int = 31) -> PotLevel {
         PotLevel(limit: limit, spent: spent, daysLeft: left, monthDays: days)
     }
 
-    /// Der Balken zeigt den Rest: voll am Anfang, leer, wenn nichts mehr da ist; überzogen siehe `testOverspentBarShowsHowFarOver`.
+    /// Der Balken zeigt den Rest: voll am Anfang, leer, wenn nichts mehr da ist; überzogen siehe `testOverspentBarIsDrawn`.
     /// Gewarnt wird erst, wenn je Tag weniger als drei Viertel des geplanten Tagesbetrags bleiben.
     func testPotWarnsOnlyWhenFasterThanTheMonth() {
         let calm = pot(310, 100)
@@ -884,7 +1015,7 @@ final class WirkungTests: XCTestCase {
         XCTAssertEqual(over.filled, 0)
         UserDefaults.standard.set("de", forKey: MRLanguage.key)
         XCTAssertEqual(pot(100, 100).status("EUR"), "aufgebraucht")
-        XCTAssertEqual(pot(100, 101).status("EUR"), Decimal(1).money("EUR") + " über dem Topf")
+        XCTAssertEqual(pot(100, 101).status("EUR"), Decimal(101).money("EUR") + " ausgegeben")
         XCTAssertTrue(pot(25, 22, left: 8).spoken("Freizeit", "EUR").contains("wird knapp"))
         XCTAssertFalse(pot(25, 2, left: 8).spoken("Freizeit", "EUR").contains("wird knapp"))
     }
@@ -920,7 +1051,7 @@ final class WirkungTests: XCTestCase {
             let spoken = over.spoken("X", "EUR")
             XCTAssertTrue(spoken.contains(Decimal(29).money("EUR")), spoken)
             XCTAssertNotEqual(T("pots.overBy"), "pots.overBy")
-            XCTAssertTrue(over.status("EUR").contains(Decimal(29).money("EUR")), code)
+            XCTAssertTrue(T("pots.overBy", Decimal(29).money("EUR")).contains(Decimal(29).money("EUR")), code)
             XCTAssertNotEqual(T("pots.a11y.over"), T("pots.a11y"))
         }
         UserDefaults.standard.set("de", forKey: MRLanguage.key)

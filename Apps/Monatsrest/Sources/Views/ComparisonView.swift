@@ -1,10 +1,12 @@
 import SwiftUI
 import PhotoCore
 
-/// Vergleich mit dem Vormonat: Summe, Unterschied, beide Monate als Restlinie und je Kategorie ein Balken. Fixkosten bleiben draußen.
+/// Vergleich mit dem Vormonat: Summe, Unterschied, beide Monate als steigende Linie und je Kategorie ein Balken. Fixkosten bleiben
+/// draußen. Gebaut wie „Monat“: über der großen Zahl, was sie bedeutet, darunter die zweite Zahl in Violett.
 struct ComparisonView: View {
     @Environment(BudgetStore.self) private var store
     @Environment(\.mrActions) private var actions
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var offset = 0
 
     var body: some View {
@@ -12,9 +14,9 @@ struct ComparisonView: View {
         let c = store.comparison(month)
         VStack(alignment: .leading, spacing: 0) {
             MonthStepper(offset: $offset, month: month, startDay: store.monthStartDay)
-            BigAmount(c.now, currency: store.currency, type: .figure)
             Text(T("compare.meaning")).mr(.text).foregroundStyle(MR.sub).mrWrap()
-            Text(Self.sentence(c, store.currency)).mr(.link).foregroundStyle(MR.sub).mrWrap()
+            BigAmount(c.now, currency: store.currency, type: .figure)
+            difference(c)
             if !c.rows.isEmpty {
                 chart(c, month)
                 rows(c)
@@ -24,6 +26,22 @@ struct ComparisonView: View {
 
     private func name(_ month: BudgetMonth) -> String {
         store.monthStartDay == 1 ? month.start.monthName.capitalizedFirst : month.rangeText
+    }
+
+    /// Der Satz mit dem Betrag groß und violett, wie „109,29 € pro Tag“ auf „Monat“.
+    @ViewBuilder
+    private func difference(_ c: MonthComparison) -> some View {
+        let text = Self.sentence(c, store.currency)
+        let amount = abs(c.now - c.before).shown(store.currency)
+        let words = MRType.text.font(typeSize)
+        if c.hasBefore, c.now != c.before, let range = text.range(of: amount) {
+            let first = Text(verbatim: String(text[..<range.lowerBound])).font(words).foregroundStyle(MR.ink)
+            let number = Text(verbatim: amount).font(MRType.perDay.font(typeSize)).tracking(-0.25).foregroundStyle(MR.ac)
+            let last = Text(verbatim: String(text[range.upperBound...])).font(words).foregroundStyle(MR.ink)
+            (first + number + last).lineSpacing(typeSize.isAccessibilitySize ? 5 : 0).mrWrap().mrSentenceLine()
+        } else {
+            Text(text).mr(.text).foregroundStyle(MR.ink).mrWrap()
+        }
     }
 
     /// „12,40 € weniger als im Vormonat bis zum gleichen Tag“
@@ -37,7 +55,7 @@ struct ComparisonView: View {
         return T(running ? "compare.more.running" : "compare.more", amount)
     }
 
-    /// Randlos wie die Restlinie auf „Monat“. Alles, was das Bild sagt, steht darüber in Worten.
+    /// Randlos wie die Linie auf „Monat“. Alles, was das Bild sagt, steht darüber in Worten.
     private func chart(_ c: MonthComparison, _ month: BudgetMonth) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             if c.hasBefore {
@@ -50,7 +68,8 @@ struct ComparisonView: View {
             ComparisonChart(comparison: c, currency: store.currency)
                 .padding(.horizontal, -MRGrid.margin)
                 .padding(.top, 8)
-            RampAxis(first: month.start.dayShort, today: c.through == nil ? "" : T("month.today"), last: month.lastDay.dayShort) { width in
+            RampAxis(first: month.start.dayShort, today: c.through == nil ? "" : T("month.today"), last: month.lastDay.dayShort,
+                     lastShort: month.lastDay.dayOnly) { width in
                 CompareGeometry(curve: c.curve, size: CGSize(width: width, height: 100), label: .zero).x(c.curve.mark)
             }
             .padding(.horizontal, -MRGrid.margin)
@@ -61,15 +80,20 @@ struct ComparisonView: View {
 
     private func rows(_ c: MonthComparison) -> some View {
         let top = c.rows.map(\.now.double).max() ?? 1
-        return VStack(alignment: .leading, spacing: 24) {
-            ForEach(c.rows) { row in
-                Button { actions.showCategory(row.category, offset) } label: {
-                    ComparisonRow(row: row, top: top, currency: store.currency, hasBefore: c.hasBefore, isRunning: c.through != nil)
+        return VStack(alignment: .leading, spacing: 0) {
+            // „Nach Kategorie  ausgegeben“: Auch hier steht bei den Zahlen, was sie bedeuten.
+            MRSectionHead(title: T("compare.byCategory"), note: T("compare.spent")) { EmptyView() }
+            VStack(alignment: .leading, spacing: 24) {
+                ForEach(c.rows) { row in
+                    Button { actions.showCategory(row.category, offset) } label: {
+                        ComparisonRow(row: row, top: top, currency: store.currency, hasBefore: c.hasBefore, isRunning: c.through != nil)
+                    }
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
             }
+            .padding(.top, 12)
         }
-        .padding(.top, 20)
+        .padding(.top, 24)
     }
 
     private func legend(_ color: Color, _ text: String) -> some View {
@@ -80,8 +104,8 @@ struct ComparisonView: View {
     }
 }
 
-/// Lage der beiden Linien, ohne Ansicht, damit sie prüfbar ist. Beide beginnen auf derselben Höhe und fallen mit jeder Ausgabe,
-/// ein Euro ist für beide gleich hoch: Der Abstand am verglichenen Tag ist der Unterschied im Satz darüber.
+/// Lage der beiden Linien, ohne Ansicht, damit sie prüfbar ist. Beide beginnen unten bei null und steigen mit jeder Ausgabe, ein
+/// Euro ist für beide gleich hoch: Die höhere ist der teurere Monat, der Abstand am verglichenen Tag der Unterschied im Satz darüber.
 struct CompareGeometry {
     let curve: MonthComparison.Curve
     let size: CGSize
@@ -95,17 +119,25 @@ struct CompareGeometry {
         max(MonthComparison.Curve.spent(curve.now, after: curve.mark).double, (curve.before.last ?? 0).double, 1)
     }
 
-    /// Rechts oben ist über fallenden Linien immer frei, links unten darunter ebenso.
-    var isLabelAbove: Bool { x(curve.mark) + 2 + label.width <= size.width - RampGeometry.margin }
-    private var top: CGFloat { isLabelAbove ? max(RampGeometry.inset, label.height + Self.clear) : RampGeometry.inset }
-    private var bottom: CGFloat { isLabelAbove ? RampGeometry.inset : max(RampGeometry.inset, label.height + Self.clear) }
+    /// Rechts unter steigenden Linien ist immer frei, links über ihnen ebenso.
+    var isLabelBelow: Bool { x(curve.mark) + 2 + label.width <= size.width - RampGeometry.margin }
+    private var room: CGFloat { max(RampGeometry.inset, label.height + Self.clear) }
+    private var top: CGFloat { isLabelBelow ? RampGeometry.inset : room }
+
+    /// Unter der tieferen Linie muss der Betrag noch ins Bild passen. Liegt sie hoch genug, bleibt es beim üblichen Rand.
+    private var bottom: CGFloat {
+        guard isLabelBelow, label.height > 0 else { return RampGeometry.inset }
+        let spent = min(MonthComparison.Curve.spent(curve.now, after: curve.mark), MonthComparison.Curve.spent(curve.before, after: curve.mark))
+        let share = min(CGFloat(spent.double / most), 0.99)
+        return max(RampGeometry.inset, (room - share * (size.height - top)) / (1 - share))
+    }
 
     /// Ende des Tages `day`; 0 = Monatsbeginn.
     func x(_ day: Int) -> CGFloat {
         RampGeometry.margin + (size.width - 2 * RampGeometry.margin) * CGFloat(day) / CGFloat(max(curve.days, 1))
     }
 
-    func y(_ spent: Decimal) -> CGFloat { top + CGFloat(spent.double / most) * (size.height - top - bottom) }
+    func y(_ spent: Decimal) -> CGFloat { size.height - bottom - CGFloat(spent.double / most) * (size.height - top - bottom) }
 
     private func line(_ list: [Decimal], to last: Int) -> [CGPoint] {
         let start = [CGPoint(x: 0, y: y(0)), CGPoint(x: x(0), y: y(0))]
@@ -120,14 +152,14 @@ struct CompareGeometry {
 
     /// Mitte des Betrags am Abstand.
     var labelCenter: CGPoint {
-        if isLabelAbove {
-            return CGPoint(x: x(curve.mark) + 2 + label.width / 2, y: min(nowEnd.y, beforeEnd.y) - Self.clear - label.height / 2)
+        if isLabelBelow {
+            return CGPoint(x: x(curve.mark) + 2 + label.width / 2, y: max(nowEnd.y, beforeEnd.y) + Self.clear + label.height / 2)
         }
-        return CGPoint(x: x(curve.mark) - label.width / 2, y: max(nowEnd.y, beforeEnd.y) + Self.clear + label.height / 2)
+        return CGPoint(x: x(curve.mark) - label.width / 2, y: min(nowEnd.y, beforeEnd.y) - Self.clear - label.height / 2)
     }
 }
 
-/// Zwei Monate, zwei Restlinien: dieser violett bis heute, der Vormonat grau bis zu seinem Ende, dazwischen der Unterschied.
+/// Zwei Monate, zwei Linien: dieser violett bis heute, der Vormonat grau bis zu seinem Ende, dazwischen der Unterschied.
 struct ComparisonChart: View {
     let comparison: MonthComparison
     let currency: String
@@ -154,6 +186,7 @@ struct ComparisonChart: View {
 
     private func drawing(_ g: CompareGeometry) -> some View {
         ZStack(alignment: .topLeading) {
+            MR.hair.frame(height: 1).offset(y: g.y(0) - 0.5)
             if comparison.hasBefore {
                 RampLine(points: g.before).stroke(MR.bar, style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
             }
@@ -161,7 +194,8 @@ struct ComparisonChart: View {
             if let gapText {
                 RampLine(points: [g.nowEnd, g.beforeEnd]).stroke(MR.ink, lineWidth: 1)
                 Circle().fill(MR.bar).frame(width: 8, height: 8).position(g.beforeEnd)
-                Text(verbatim: gapText).mr(.link).foregroundStyle(MR.ink).lineLimit(1).fixedSize().position(g.labelCenter)
+                Text(verbatim: gapText).mr(.link).foregroundStyle(MR.ink).lineLimit(1).fixedSize()
+                    .background(MR.bg).position(g.labelCenter)
             }
             RampDot().position(g.nowEnd)
         }

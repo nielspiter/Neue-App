@@ -530,7 +530,8 @@ struct FixedPlan {
             guard slot.cost.isIncome == (rows[i].amount > 0), inReach(slot, i) else { return false }
             let paid = abs(rows[i].amount)
             if slot.cost.isIncome { return Self.isClose(paid, slot.paid ?? slot.cost.amount) }
-            return paid == slot.cost.amount || paid == slot.paid
+            // Schon abgehakt gilt der gebuchte Betrag: Bucht die Bank einen anderen, wird gefragt, auch wenn er zum geänderten Vertrag passt.
+            return paid == (slot.paid ?? slot.cost.amount)
         }
         // Größte mögliche Zuordnung: Eine Zahlung weicht auf den Nachbartermin aus, wenn dadurch beide einen haben.
         let order = rows.indices.sorted { days[$0] < days[$1] }

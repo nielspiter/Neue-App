@@ -494,6 +494,39 @@ final class StatementTests: XCTestCase {
         XCTAssertEqual(s.remaining(s.pots[0]), 36)
     }
 
+    /// Abgehakt mit 64,00 €, danach der Vertrag auf 72,10 € geändert, die Bank bucht 72,10 €: Das passt zum Vertrag, aber nicht zur
+    /// Buchung. Es wird gefragt, und „Ja“ übernimmt den Betrag der Bank (N1).
+    @MainActor
+    func testChangedContractAsksWhenTheBookingDiffers() throws {
+        let s = store(d(2026, 12, 23))
+        s.setMonthlyIncome(2000)
+        s.upsertFixed(FixedCost(name: "Strom", amount: 64, category: .energy, firstDue: d(2026, 12, 15)))
+        s.bookFixed(s.fixedDues()[0])
+        var contract = try XCTUnwrap(s.fixed.first { !$0.isIncome })
+        contract.amount = dec("72.10")
+        s.upsertFixed(contract)
+        XCTAssertEqual(s.summary().rest, 1936, "Gebucht bleibt, was abgehakt wurde")
+        let before = s.data
+        let rows = [row(d(2026, 12, 16), "-72.10", "Nordlicht", "Strom Dezember")]
+        var draft = StatementDraft(fileName: "a.csv", suggestions: suggest(rows, s))
+        let option = try XCTUnwrap(draft.suggestions[0].question?.options.first)
+        XCTAssertTrue(option.isPaid)
+        XCTAssertEqual(option.amount, 64)
+        XCTAssertEqual(draft.open, 1)
+        draft.reply(.belongs(option, movesDay: false), to: draft.suggestions[0].id)
+        let back = s.take(draft)
+        XCTAssertEqual(s.entries.count, 1)
+        XCTAssertEqual(s.summary().rest, dec("1927.90"))
+        XCTAssertEqual(suggest(rows, s)[0].match, .imported)
+        back()
+        XCTAssertEqual(s.data, before)
+        // Bucht die Bank, was abgehakt ist, bleibt es ohne Frage erkannt.
+        XCTAssertEqual(suggest([row(d(2026, 12, 16), "-64", "Nordlicht", "Strom Dezember")], s)[0].match, .booked("Strom"))
+        // Noch offen gilt weiter der Betrag des Vertrags.
+        s.unbookFixed(s.fixedDues()[0])
+        guard case .fixed = suggest(rows, s)[0].match else { return XCTFail() }
+    }
+
     /// Dasselbe mit neuem Abbuchungstag: Betrag, Tag und Kennung gehen zusammen hin und zurück.
     @MainActor
     func testYesWithANewDayTakesTheAmountToo() throws {

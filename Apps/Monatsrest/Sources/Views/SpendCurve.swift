@@ -30,7 +30,7 @@ struct SpendPreview: Equatable {
     /// kleines Minus rückt so weit herunter, dass es klar unter der Nulllinie liegt.
     static func y(_ value: Double, before: Double, after: Double, height: Double) -> Double {
         let r = range(before, after)
-        let depth = r.bottom < 0 ? max(-r.bottom / (r.top - r.bottom) * height, min(minusDepth, height * 0.4)) : 0
+        let depth = r.bottom < 0 ? max(-r.bottom / (r.top - r.bottom) * height, min(minusDepth, height * 0.5)) : 0
         if value >= 0 || r.bottom >= 0 { return (r.top - value) / r.top * (height - depth) }
         return height - depth + value / r.bottom * depth
     }

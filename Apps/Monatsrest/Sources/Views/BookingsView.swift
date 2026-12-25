@@ -46,10 +46,10 @@ struct BookingsView: View {
             LazyVStack(alignment: .leading, spacing: 0) {
                 MRTitle(T("tab.bookings"))
                 search.padding(.top, 12)
-                controls(month).padding(.top, 8)
+                controls(month).padding(.top, typeSize.isAccessibilitySize ? 24 : 8)
                 if days.isEmpty { empty }
                 ForEach(days, id: \.day) { block in
-                    dayBlock(block.day, block.entries).padding(.top, block.day == days.first?.day ? 4 : 12)
+                    dayBlock(block.day, block.entries).padding(.top, typeSize.isAccessibilitySize ? 24 : block.day == days.first?.day ? 4 : 12)
                 }
             }
             .padding(.horizontal, MRGrid.margin)

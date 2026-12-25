@@ -101,7 +101,7 @@ struct ReceiptResultView: View {
             }
             // Bei großer Schrift und langem Betrag steht der Verweis darunter.
             ViewThatFits(in: .horizontal) {
-                HStack(alignment: .center, spacing: 0) {
+                HStack(alignment: .center, spacing: 12) {
                     sum
                     changeAmount
                 }

@@ -121,7 +121,7 @@ enum MRType {
         case .note, .noteStrong: return (13, 18, 26, 33)
         case .axis, .axisStrong: return (13, 18, 22, 28)
         case .tab: return (11, 14, 13, 16)
-        case .digit: return (26, 32, 26, 32)
+        case .digit: return (26, 32, 34, 42)
         case .button: return (16, 22, 32, 40)
         }
     }
