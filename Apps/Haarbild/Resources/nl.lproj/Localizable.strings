@@ -141,8 +141,8 @@
 "today.strips.top" = "Elke strook toont dezelfde plek bovenop.";
 "today.strips.crown" = "Elke strook toont dezelfde plek op de kruin.";
 "today.range" = "%@ tot %@";
-"today.slot" = "nog %d dagen";
-"today.slot.one" = "nog %d dag";
+"today.slot" = "nog %d\U00A0dagen";
+"today.slot.one" = "nog %d\U00A0dag";
 "today.slot.now" = "vandaag";
 "today.new" = "Nieuwe check over %d dagen";
 "today.new.one" = "Nieuwe check over %d dag";
@@ -391,8 +391,6 @@
 "profile.sub" = "%d van %d checks, tot %@";
 "profile.sub.one" = "%d van %d checks, tot %@";
 "profile.plan.active" = "actief";
-"profile.plan.free" = "%d van %d gratis checks gedaan";
-"profile.plan.free.one" = "%d van %d gratis checks gedaan";
 "profile.care" = "Verzorging";
 "profile.care.steps" = "%d stappen";
 "profile.care.steps.one" = "%d stap";

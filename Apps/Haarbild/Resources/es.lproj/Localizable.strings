@@ -141,8 +141,8 @@
 "today.strips.top" = "Cada franja muestra el mismo punto de la parte alta.";
 "today.strips.crown" = "Cada franja muestra el mismo punto de la coronilla.";
 "today.range" = "Del %@ al %@";
-"today.slot" = "faltan %d días";
-"today.slot.one" = "falta %d día";
+"today.slot" = "faltan %d\U00A0días";
+"today.slot.one" = "falta %d\U00A0día";
 "today.slot.now" = "hoy";
 "today.new" = "Nueva revisión en %d días";
 "today.new.one" = "Nueva revisión en %d día";
@@ -391,8 +391,6 @@
 "profile.sub" = "%d de %d revisiones, hasta el %@";
 "profile.sub.one" = "%d de %d revisiones, hasta el %@";
 "profile.plan.active" = "activa";
-"profile.plan.free" = "%d de %d revisiones gratis hechas";
-"profile.plan.free.one" = "%d de %d revisiones gratis hecha";
 "profile.care" = "Cuidados";
 "profile.care.steps" = "%d pasos";
 "profile.care.steps.one" = "%d paso";

@@ -141,7 +141,7 @@ struct HairResultView: View {
                     ScrollView {
                         VStack(alignment: .leading, spacing: 0) {
                             picture(story, zone: zone, top: top)
-                                .frame(height: min(380, total * (isLarge ? 0.38 : 0.446)))
+                                .frame(height: min(352, total * (isLarge ? 0.38 : 0.415)))
                             VStack(alignment: .leading, spacing: 0) {
                                 answer(story)
                                 if analysis.hasZones {
@@ -173,6 +173,7 @@ struct HairResultView: View {
                         .padding(.horizontal, Ink.margin)
                         .padding(.top, 10)
                         .background(Ink.page.ignoresSafeArea(edges: .bottom))
+                        .softEdge()
                 }
             }
             .overlay(alignment: .topTrailing) {

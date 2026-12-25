@@ -141,8 +141,8 @@
 "today.strips.top" = "Chaque bande montre le même endroit du dessus de la tête.";
 "today.strips.crown" = "Chaque bande montre le même endroit du vertex.";
 "today.range" = "Du %@ au %@";
-"today.slot" = "encore %d jours";
-"today.slot.one" = "encore %d jour";
+"today.slot" = "encore %d\U00A0jours";
+"today.slot.one" = "encore %d\U00A0jour";
 "today.slot.now" = "aujourd’hui";
 "today.new" = "Nouveau bilan dans %d jours";
 "today.new.one" = "Nouveau bilan dans %d jour";
@@ -391,8 +391,6 @@
 "profile.sub" = "%d bilans sur %d, jusqu’au %@";
 "profile.sub.one" = "%d bilan sur %d, jusqu’au %@";
 "profile.plan.active" = "actif";
-"profile.plan.free" = "%d bilans gratuits sur %d faits";
-"profile.plan.free.one" = "%d bilan gratuit sur %d fait";
 "profile.care" = "Soins";
 "profile.care.steps" = "%d étapes";
 "profile.care.steps.one" = "%d étape";

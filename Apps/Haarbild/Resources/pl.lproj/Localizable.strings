@@ -141,8 +141,8 @@
 "today.strips.top" = "Każdy pasek pokazuje to samo miejsce na czubku głowy.";
 "today.strips.crown" = "Każdy pasek pokazuje to samo miejsce przy wirze.";
 "today.range" = "%@ – %@";
-"today.slot" = "jeszcze %d dni";
-"today.slot.one" = "jeszcze %d dzień";
+"today.slot" = "jeszcze %d\U00A0dni";
+"today.slot.one" = "jeszcze %d\U00A0dzień";
 "today.slot.now" = "dziś";
 "today.new" = "Nowa kontrola za %d dni";
 "today.new.one" = "Nowa kontrola za %d dzień";
@@ -391,8 +391,6 @@
 "profile.sub" = "Kontrole: %d z %d, do %@";
 "profile.sub.one" = "Kontrole: %d z %d, do %@";
 "profile.plan.active" = "aktywna";
-"profile.plan.free" = "Darmowe kontrole: %d z %d";
-"profile.plan.free.one" = "Darmowe kontrole: %d z %d";
 "profile.care" = "Pielęgnacja";
 "profile.care.steps" = "kroki: %d";
 "profile.care.steps.one" = "kroki: %d";

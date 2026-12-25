@@ -58,6 +58,7 @@ struct TimelineScreen: View {
                         .padding(.top, 10)
                         .padding(.bottom, 14)
                         .background(Ink.page)
+                        .softEdge()
                 }
             }
             .inkPage()

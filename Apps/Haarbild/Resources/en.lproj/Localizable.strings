@@ -141,8 +141,8 @@
 "today.strips.top" = "Each strip shows the same spot on top.";
 "today.strips.crown" = "Each strip shows the same spot at the crown.";
 "today.range" = "%@ to %@";
-"today.slot" = "%d days left";
-"today.slot.one" = "%d day left";
+"today.slot" = "%d\U00A0days left";
+"today.slot.one" = "%d\U00A0day left";
 "today.slot.now" = "today";
 "today.new" = "New check in %d days";
 "today.new.one" = "New check in %d day";
@@ -391,8 +391,6 @@
 "profile.sub" = "%d of %d checks, until %@";
 "profile.sub.one" = "%d of %d checks, until %@";
 "profile.plan.active" = "active";
-"profile.plan.free" = "%d of %d free checks done";
-"profile.plan.free.one" = "%d of %d free checks done";
 "profile.care" = "Care";
 "profile.care.steps" = "%d steps";
 "profile.care.steps.one" = "%d step";

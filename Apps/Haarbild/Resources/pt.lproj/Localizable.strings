@@ -141,8 +141,8 @@
 "today.strips.top" = "Cada faixa mostra o mesmo ponto do topo.";
 "today.strips.crown" = "Cada faixa mostra o mesmo ponto da coroa.";
 "today.range" = "De %@ a %@";
-"today.slot" = "faltam %d dias";
-"today.slot.one" = "falta %d dia";
+"today.slot" = "faltam %d\U00A0dias";
+"today.slot.one" = "falta %d\U00A0dia";
 "today.slot.now" = "hoje";
 "today.new" = "Novo registo daqui a %d dias";
 "today.new.one" = "Novo registo daqui a %d dia";
@@ -391,8 +391,6 @@
 "profile.sub" = "%d de %d registos, até %@";
 "profile.sub.one" = "%d de %d registos, até %@";
 "profile.plan.active" = "ativa";
-"profile.plan.free" = "%d de %d registos grátis feitos";
-"profile.plan.free.one" = "%d de %d registos grátis feito";
 "profile.care" = "Cuidados";
 "profile.care.steps" = "%d passos";
 "profile.care.steps.one" = "%d passo";

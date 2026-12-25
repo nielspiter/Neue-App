@@ -141,8 +141,8 @@
 "today.strips.top" = "Ogni striscia mostra lo stesso punto della sommità.";
 "today.strips.crown" = "Ogni striscia mostra lo stesso punto del vertice.";
 "today.range" = "Dal %@ al %@";
-"today.slot" = "ancora %d giorni";
-"today.slot.one" = "ancora %d giorno";
+"today.slot" = "ancora %d\U00A0giorni";
+"today.slot.one" = "ancora %d\U00A0giorno";
 "today.slot.now" = "oggi";
 "today.new" = "Nuovo controllo tra %d giorni";
 "today.new.one" = "Nuovo controllo tra %d giorno";
@@ -391,8 +391,6 @@
 "profile.sub" = "%d di %d controlli, fino al %@";
 "profile.sub.one" = "%d di %d controlli, fino al %@";
 "profile.plan.active" = "attivo";
-"profile.plan.free" = "%d di %d controlli gratis fatti";
-"profile.plan.free.one" = "%d di %d controlli gratis fatto";
 "profile.care" = "Cura";
 "profile.care.steps" = "%d passaggi";
 "profile.care.steps.one" = "%d passaggio";

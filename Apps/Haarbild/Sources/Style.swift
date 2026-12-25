@@ -74,6 +74,19 @@ extension View {
     }
 }
 
+extension View {
+    /// Über festen Knöpfen läuft der Inhalt weich aus, statt mitten in einer Zeile zu enden.
+    func softEdge() -> some View {
+        overlay(alignment: .top) {
+            LinearGradient(colors: [Ink.page.opacity(0), Ink.page], startPoint: .top, endPoint: .bottom)
+                .frame(height: 24)
+                .offset(y: -24)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
+    }
+}
+
 /// Großer Knopf, einer je Seite.
 struct InkButton: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled

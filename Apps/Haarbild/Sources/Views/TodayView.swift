@@ -79,7 +79,7 @@ struct TodayView: View {
                         if !core.purchases.hasAccess {
                             Text(T("today.free", core.gate.freeScansLeft)).font(.subheadline).foregroundStyle(Ink.muted)
                                 .fixedSize(horizontal: false, vertical: true)
-                                .padding(.top, 20)
+                                .padding(.top, 72)
                         }
                         Text(T("disclaimer")).font(.footnote).foregroundStyle(Ink.muted)
                             .fixedSize(horizontal: false, vertical: true)
@@ -103,6 +103,7 @@ struct TodayView: View {
                     .padding(.top, 10)
                     .padding(.bottom, 14)
                     .background(Ink.page)
+                    .softEdge()
             }
         }
         .inkPage()

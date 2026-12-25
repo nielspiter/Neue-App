@@ -131,8 +131,8 @@ struct ProfileScreen: View {
 
     private var planValue: String {
         if core.purchases.hasAccess { return T("profile.plan.active") }
-        let used = core.gate.freeScans - core.gate.freeScansLeft
-        return T("profile.plan.free", min(max(used, 0), core.gate.freeScans), core.gate.freeScans)
+        // Wie viele noch frei sind, nicht wie viele gemacht: Oben steht schon, wie viele Checks es insgesamt gibt.
+        return T("today.free", core.gate.freeScansLeft)
     }
 
     @ViewBuilder private var reminders: some View {
@@ -249,7 +249,7 @@ struct CarePage: View {
                 } header: {
                     Text(T("profile.routine"))
                 } footer: {
-                    Text(T("profile.routine.footer"))
+                    Text(T("profile.routine.footer")).font(.footnote).foregroundStyle(Ink.muted)
                 }
                 .listRowBackground(Ink.page)
             }

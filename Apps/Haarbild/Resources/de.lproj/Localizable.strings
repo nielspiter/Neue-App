@@ -141,8 +141,8 @@
 "today.strips.top" = "Jeder Streifen zeigt dieselbe Stelle am Oberkopf.";
 "today.strips.crown" = "Jeder Streifen zeigt dieselbe Stelle am Wirbel.";
 "today.range" = "%@ bis %@";
-"today.slot" = "noch %d Tage";
-"today.slot.one" = "noch %d Tag";
+"today.slot" = "noch %d\U00A0Tage";
+"today.slot.one" = "noch %d\U00A0Tag";
 "today.slot.now" = "heute";
 "today.new" = "Neuer Check in %d Tagen";
 "today.new.one" = "Neuer Check in %d Tag";
@@ -391,8 +391,6 @@
 "profile.sub" = "%d von %d Checks, bis %@";
 "profile.sub.one" = "%d von %d Checks, bis %@";
 "profile.plan.active" = "aktiv";
-"profile.plan.free" = "%d von %d Gratis-Checks gemacht";
-"profile.plan.free.one" = "%d von %d Gratis-Checks gemacht";
 "profile.care" = "Pflege";
 "profile.care.steps" = "%d Schritte";
 "profile.care.steps.one" = "%d Schritt";
