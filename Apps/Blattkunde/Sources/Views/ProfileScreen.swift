@@ -94,6 +94,7 @@ struct ProfileScreen: View {
             // Ein Grund wie in den Reitern (Blattkunde-D9); unten Platz für die Menüleiste, nichts darunter abgeschnitten (D8).
             .scrollContentBackground(.hidden)
             .background(Herb.sheet.ignoresSafeArea())
+            .contentMargins(.top, 0, for: .scrollContent)
             .contentMargins(.bottom, 110, for: .scrollContent)
             .toolbar(.hidden, for: .navigationBar)
             .task { await checkNotifications() }

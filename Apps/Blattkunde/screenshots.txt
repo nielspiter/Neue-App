@@ -15,8 +15,8 @@ light
 02-start -shotStage 2 -seedDemo YES
 03-kamera -shotStage 2 -seedDemo YES -shotCameraPreview YES
 03b-kamera-verweigert -shotStage 2 -seedDemo YES -shotCamera denied
-03c-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
-04-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
+03c-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotCameraPreview YES -shotConsent YES
+04-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -shotCameraPreview YES
 05-herbar -shotStage 2 -seedDemo YES -startTab garden -gardenRegister herbar
 06-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 z1-gegossen -shotStage 2 -seedDemo YES -shotWatered YES
@@ -26,17 +26,17 @@ z3-profil -shotStage 2 -seedDemo YES -startTab profile
 z3b-abo -shotStage 2 -seedDemo YES -startTab profile -shotScrollTo subscription
 d1-doktor -shotStage 2 -seedDemo YES -startTab doctor
 d2-fall -shotStage 2 -seedDemo YES -startTab doctor -shotCase YES
-d3-doktor-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -doctorShot YES
+d3-doktor-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -shotCameraPreview YES -doctorShot YES
 # Größte Schrift (die App deckelt bei accessibility3).
 07-start-gross -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 z4-bezahlseite-gross -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-einstieg -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-haushalt -shotStage 0 -shotHousehold YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-kamera -shotStage 2 -seedDemo YES -shotCameraPreview YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-gross-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -shotCameraPreview YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-garten -shotStage 2 -seedDemo YES -startTab garden -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-herbar -shotStage 2 -seedDemo YES -startTab garden -gardenRegister herbar -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-gross-doktor-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -doctorShot YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-doktor-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -shotCameraPreview YES -doctorShot YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-fall -shotStage 2 -seedDemo YES -startTab doctor -shotCase YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-profil -shotStage 2 -seedDemo YES -startTab profile -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 # Fremdsprachen auf den engsten Seiten: Polnisch (lange Wörter, eigene Mehrzahl) und Französisch.
@@ -46,14 +46,14 @@ pl-garten -shotStage 2 -seedDemo YES -startTab garden -AppleLanguages (pl) -Appl
 pl-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -AppleLanguages (pl) -AppleLocale pl_PL
 fr-start -shotStage 2 -seedDemo YES -AppleLanguages (fr) -AppleLocale fr_FR
 fr-kamera -shotStage 2 -seedDemo YES -shotCameraPreview YES -AppleLanguages (fr) -AppleLocale fr_FR
-fr-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -AppleLanguages (fr) -AppleLocale fr_FR
+fr-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -shotCameraPreview YES -AppleLanguages (fr) -AppleLocale fr_FR
 fr-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -AppleLanguages (fr) -AppleLocale fr_FR
 # Dunkel.
 dark
 08-start-dunkel -shotStage 2 -seedDemo YES
 dunkel-einstieg -shotStage 0
 dunkel-garten -shotStage 2 -seedDemo YES -startTab garden
-dunkel-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
+dunkel-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -shotCameraPreview YES
 dunkel-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 dunkel-profil -shotStage 2 -seedDemo YES -startTab profile
 light

@@ -38,7 +38,7 @@ struct PlantResultView: View {
 
     var body: some View {
         ScrollViewReader { reader in
-            PhotoPage(headerHeight: 404) { top in
+            PhotoPage(headerHeight: 404, isClear: true) { top in
                 photo(top: top)
             } content: {
                 VStack(alignment: .leading, spacing: 0) {
@@ -87,19 +87,21 @@ struct PlantResultView: View {
         WaterPhoto(image: image, level: nil)
             .overlay(alignment: .bottomLeading) {
                 VStack(alignment: .leading, spacing: 3) {
-                    if isDemo { ExamplePill().padding(.bottom, 6) }
+                    if isDemo { ExamplePill().dynamicTypeSize(...DynamicTypeSize.accessibility1).padding(.bottom, 6) }
                     Text(analysis.commonName)
                         .herbFont(44, cap: 52)
                         .tracking(-1)
                         .lineLimit(3)
                         .minimumScaleFactor(0.5)
                         .accessibilityAddTraits(.isHeader)
-                    if !analysis.botanicalName.isEmpty { Text(analysis.botanicalName).italic() }
+                    if !analysis.botanicalName.isEmpty { Text(analysis.botanicalName).italic().lineLimit(2).minimumScaleFactor(0.6) }
                     Text(Certainty.label(analysis.confidenceLevel))
                         .accessibilityLabel(T("conf.a11y", Certainty.label(analysis.confidenceLevel)))
                 }
                 .font(HerbFont.scaled(17))
                 .foregroundStyle(.white)
+                // Größer reichte der Name bis in die hellen Blätter oben, wo Weiß schlecht zu lesen ist.
+                .dynamicTypeSize(...DynamicTypeSize.accessibility3)
                 .padding(.horizontal, 20)
                 .padding(.bottom, 16)
             }

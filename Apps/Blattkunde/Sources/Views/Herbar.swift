@@ -315,14 +315,23 @@ struct ToxicShield: View {
     }
 
     var body: some View {
+        // Ein kurzes Wort wie „unbekannt“ rückt lieber enger zusammen, als sich zu trennen.
+        ViewThatFits(in: .horizontal) {
+            shield(size: 15, side: 11).fixedSize()
+            shield(size: 14, side: 7).fixedSize()
+            shield(size: 15, side: 11)
+        }
+    }
+
+    private func shield(size: CGFloat, side: CGFloat) -> some View {
         HStack(spacing: 5) {
             if level != .safe { Image(systemName: "exclamationmark.triangle").accessibilityHidden(true) }
             Text(text).fixedSize(horizontal: false, vertical: true)
         }
-        .font(HerbFont.scaled(15, weight: .semibold))
+        .font(HerbFont.scaled(size, weight: .semibold))
         .foregroundStyle(level == .toxic ? Color.white : (level == .mild ? Herb.onMild : Herb.shieldInk))
         .multilineTextAlignment(.leading)
-        .padding(.horizontal, 11)
+        .padding(.horizontal, side)
         .padding(.vertical, 4)
         .background(RoundedRectangle(cornerRadius: 14, style: .continuous)
             .fill(level == .toxic ? Herb.toxic : (level == .mild ? Herb.mild : Color.white)))
@@ -534,6 +543,9 @@ struct TopVeil: View {
 struct PhotoPage<Header: View, Content: View>: View {
     let headerHeight: CGFloat
     var showsVeil = true
+    /// Ganzes Foto ohne Schleier und ohne Uhr, solange nichts gerollt ist (Ergebnis, wie an der Kamera).
+    var isClear = false
+    @State private var isScrolled = false
     @ViewBuilder let header: (_ top: CGFloat) -> Header
     @ViewBuilder let content: Content
 
@@ -544,10 +556,31 @@ struct PhotoPage<Header: View, Content: View>: View {
                     header(proxy.safeAreaInsets.top).frame(height: headerHeight)
                     content
                 }
+                .background {
+                    if isClear {
+                        GeometryReader { box in
+                            let gone = box.frame(in: .global).minY < -24
+                            Color.clear.onChange(of: gone, initial: true) { _, now in isScrolled = now }
+                        }
+                    }
+                }
             }
+            .modifier(ClearEdge(isOn: isClear && !isScrolled))
             .ignoresSafeArea(edges: .top)
-            .overlay(alignment: .top) { if showsVeil { TopVeil(height: proxy.safeAreaInsets.top + 12) } }
+            .overlay(alignment: .top) {
+                if showsVeil, !isClear || isScrolled { TopVeil(height: proxy.safeAreaInsets.top + 12) }
+            }
         }
         .herbSheet()
+        .statusBarHidden(isClear && !isScrolled)
+    }
+}
+
+/// Schaltet den weichen Rand des Systems oben ab; er verwischte sonst das Foto.
+private struct ClearEdge: ViewModifier {
+    let isOn: Bool
+
+    func body(content: Content) -> some View {
+        if #available(iOS 26, *) { content.scrollEdgeEffectHidden(isOn, for: .top) } else { content }
     }
 }
