@@ -494,9 +494,8 @@ private struct SpanFrame: View {
     }
 }
 
-/// Kleine Farbleiste einer Zeile im Verlauf: Rahmen um die mögliche Spanne, Strich an der geschätzten Stufe.
+/// Kleine Farbleiste einer Zeile im Verlauf: Rahmen um die geschätzte Stufe. Die Spanne steht auf der Seite des Fotos.
 struct MiniLadder: View {
-    let range: ClosedRange<Int>
     let stage: Int
     let width: CGFloat
     /// Das neueste Foto trägt die Akzentfarbe, wie „heute“ auf der großen Leiste.
@@ -513,12 +512,9 @@ struct MiniLadder: View {
             .clipShape(RoundedRectangle(cornerRadius: 3, style: .continuous))
             .overlay { RoundedRectangle(cornerRadius: 3, style: .continuous).strokeBorder(Color.black.opacity(0.15), lineWidth: 1) }
             .offset(y: 4)
-            SpanFrame(color: isNewest ? Smile.accent : Smile.mute, line: 1.5, gap: 1)
-                .frame(width: CGFloat(range.count) * cell + 5, height: 18)
-                .offset(x: CGFloat(range.lowerBound - 1) * cell - 2.5)
-            Capsule().fill(Smile.paperInk)
-                .frame(width: 3, height: 10)
-                .offset(x: (CGFloat(stage) - 0.5) * cell - 1.5, y: 4)
+            SpanFrame(color: isNewest ? Smile.accent : Smile.mute, line: 2, gap: 1)
+                .frame(width: 11, height: 18)
+                .offset(x: min(max((CGFloat(stage) - 0.5) * cell - 5.5, 0), width - 11))
         }
         .frame(width: width, height: 18, alignment: .topLeading)
         .accessibilityHidden(true)

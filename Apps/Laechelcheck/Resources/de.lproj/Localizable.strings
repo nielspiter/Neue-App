@@ -117,7 +117,7 @@
 "history.balance" = "Bilanz der Aufhellung";
 "history.balance.since" = "%@ seit %@";
 "history.delete" = "Foto löschen";
-"history.delete.hint" = "Tippe auf ein Foto für Einzelheiten.";
+"history.delete.hint" = "Tippe auf ein Foto für Spanne und Licht.";
 "result.range" = "Wahrscheinlich Stufe %d bis %d von 16";
 "result.dentist" = "Lieber anschauen lassen";
 "result.dentist.body" = "Das ist keine Diagnose. Eine Zahnärztin oder ein Zahnarzt kann sagen, ob es etwas bedeutet.";
@@ -302,10 +302,8 @@
 "ladder.today" = "heute";
 "strip.a11y.range" = "Stufe %d bis %d";
 "history.notCounted" = "zählt nicht";
-"history.counts.one" = "1 von %d Fotos zählt";
 "history.counts.many" = "%d von %d Fotos zählen";
 "history.scale" = "Stufe 1 ist am hellsten, 16 am dunkelsten.";
-"history.range" = "%d bis %d möglich";
 "history.take" = "Foto machen";
 "history.delete.confirm" = "Dieses Foto löschen?";
 "stain.count.coffee" = "%d Kaffee";
@@ -373,7 +371,7 @@
 /* Verlauf mit kleiner Leiste, Fototage im Tagebuch, Ziel-Seite */
 "capture.light" = "Gesicht zum Fenster, Lampen aus";
 "history.step" = "Stufe %d";
-"history.fromTo" = "Von Stufe %d auf Stufe %d. 1 ist am hellsten.";
+"history.fromTo" = "Von %d auf %d. Stufe 1 ist am hellsten.";
 "diary.since" = "seit dem Foto am %@";
 "diary.photo" = "Foto";
 "diary.photo.a11y" = "Foto: %@";
@@ -386,3 +384,8 @@
 "goal.care.detail" = "Erinnerung ans Putzen und an die Kontrolle";
 "goal.curious.sheet" = "Stufe 1 bis 16";
 "goal.curious.detail" = "Deine Zahnfarbe, aus einem Foto geschätzt";
+
+/* Ein Satz unter der Leiste, Aufhellung mit Fotopaar */
+"trend.real.short" = "Mehr, als Licht allein erklärt.";
+"whitening.method" = "Methode";
+"whitening.more" = "Mehr dazu";

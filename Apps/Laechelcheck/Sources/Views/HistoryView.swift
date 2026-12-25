@@ -7,7 +7,7 @@ enum HistoryRoute: Hashable {
     case photo(UUID)
 }
 
-/// Verlauf: alle Fotos als Streifen untereinander, das früheste oben (wie überall in der App), daneben die geschätzte Spanne.
+/// Verlauf: alle Fotos als Streifen untereinander, das früheste oben (wie überall in der App), daneben die geschätzte Stufe. Die Spanne steht beim Foto.
 struct HistoryView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.modelContext) private var context
@@ -44,11 +44,14 @@ struct HistoryView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     VStack(alignment: .leading, spacing: 14) {
-                        TitleBlock(title: title, detail: subtitle)
-                        if isLarge { buttons }
-                        if !comparable.isEmpty {
-                            Text(scale).font(.subheadline).foregroundStyle(Smile.mute)
-                                .fixedSize(horizontal: false, vertical: true)
+                        TitleBlock(title: title, detail: isLarge && !checks.isEmpty ? nil : subtitle)
+                        if isLarge {
+                            if comparable.count >= 2 { largePair }
+                            buttons
+                            if !checks.isEmpty {
+                                Text(subtitle).font(.subheadline).foregroundStyle(Smile.mute)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
                         }
                     }
                     .padding(.horizontal, Smile.margin)
@@ -76,6 +79,15 @@ struct HistoryView: View {
         .bottomActions(isShown: !isLarge) { buttons }
     }
 
+    /// Größte Schrift: erstes und neuestes Foto stehen vor den Knöpfen, damit der Vergleich im ersten Bild liegt.
+    private var largePair: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if let first = comparable.last { CheckStrip(check: first, height: 84) }
+            if let newest = comparable.first { CheckStrip(check: newest, height: 84) }
+        }
+        .padding(.horizontal, -Smile.margin)
+    }
+
     /// Noch leer: die Plätze für die ersten beiden Fotos mit ihrem Datum.
     private var emptyStrips: some View {
         VStack(spacing: 0) {
@@ -101,11 +113,10 @@ struct HistoryView: View {
         return SmileStory.overall(comparable)?.title ?? T("today.nonePoor.title")
     }
 
-    /// Wie viele Fotos zählen, steht nur da, wenn welche ausfallen.
+    /// Die eine graue Zeile. Welches Foto nicht zählt, steht in seiner Reihe.
     private var subtitle: String {
         if checks.isEmpty { return T("history.empty.body") }
-        guard comparable.count < checks.count else { return SmileStory.overall(comparable)?.detail ?? "" }
-        return comparable.count == 1 ? T("history.counts.one", checks.count) : T("history.counts.many", comparable.count, checks.count)
+        return comparable.isEmpty ? T("history.counts.many", 0, checks.count) : scale
     }
 
     /// Bei einer echten Veränderung stehen die beiden Stufen da, aus denen sich der Titel ergibt.
@@ -161,9 +172,7 @@ struct HistoryView: View {
         if check.countsInTrend {
             VStack(alignment: .leading, spacing: 3) {
                 Text(T("history.step", check.stage)).font(.title3.weight(.semibold)).foregroundStyle(Smile.ink)
-                MiniLadder(range: check.lowStage...max(check.lowStage, check.highStage), stage: check.stage,
-                           width: isLarge ? 240 : 96, isNewest: check.id == comparable.first?.id)
-                Text(T("history.range", check.lowStage, check.highStage)).font(.footnote).foregroundStyle(Smile.mute)
+                MiniLadder(stage: check.stage, width: isLarge ? 240 : 96, isNewest: check.id == comparable.first?.id)
             }
             .lineLimit(1)
             .minimumScaleFactor(0.6)

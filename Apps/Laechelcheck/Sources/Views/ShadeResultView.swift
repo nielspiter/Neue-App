@@ -114,13 +114,13 @@ struct ShadeResultView: View {
     private var photos: some View {
         let before = isMisleading ? last : first
         return VStack(alignment: .leading, spacing: isLarge ? 18 : 0) {
-            if let before { CheckStrip(check: before, height: 150) }
+            if let before { CheckStrip(check: before, height: 176) }
             VStack(alignment: .leading, spacing: 6) {
                 if isLarge {
                     Text(T("result.today")).font(.title3.weight(.semibold)).foregroundStyle(Smile.ink)
                         .padding(.horizontal, Smile.margin)
                 }
-                SmileStrip(picture: picture, height: before == nil ? 240 : 150, label: isLarge ? nil : T("result.today"))
+                SmileStrip(picture: picture, height: before == nil ? 240 : 176, label: isLarge ? nil : T("result.today"))
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(T("result.photo.a11y"))
@@ -138,13 +138,14 @@ struct ShadeResultView: View {
         } else {
             ShadeLadder(range: range, label: T("ladder.today"), earlier: first.map { $0.lowStage...max($0.lowStage, $0.highStage) },
                         earlierLabel: first.map { Day.short($0.date) })
-            if let sinceLast {
-                Fact(title: sinceLast.title, detail: sinceLast.detail)
-                Rule()
-            }
-            Fact(title: T("result.comparability.\(comparability.rawValue)"), detail: SmileStory.conditions(conditions, light: light))
+            Text(verdict).font(.body.weight(.semibold)).foregroundStyle(Smile.ink).fixedSize(horizontal: false, vertical: true)
         }
-        Text(T("result.short")).font(.footnote).foregroundStyle(Smile.mute).fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// Der eine Satz unter der Leiste. Alles Weitere (letztes Foto, Licht, Sicherheit) steht unter „Mehr zu diesem Foto“.
+    private var verdict: String {
+        guard let first else { return SmileStory.conditions(conditions, light: light) }
+        return trend(against: first).verdict
     }
 
     private var dentist: some View {
@@ -161,6 +162,12 @@ struct ShadeResultView: View {
 
     @ViewBuilder
     private var more: some View {
+        DisclosureGroup {
+            details.padding(.top, 8)
+        } label: {
+            Text(T("result.more")).font(.body).foregroundStyle(Smile.ink).frame(minHeight: 44)
+        }
+        .tint(Smile.mute)
         if !analysis.visibleStains.isEmpty || !analysis.shade.even { observations }
         if !tips.isEmpty {
             PageSection(T("result.tips")) {
@@ -168,12 +175,6 @@ struct ShadeResultView: View {
             }
         }
         ConfidenceBadge(analysis.trustLevel, style: .dots)
-        DisclosureGroup {
-            details.padding(.top, 8)
-        } label: {
-            Text(T("result.more")).font(.body.weight(.semibold)).foregroundStyle(Smile.ink).frame(minHeight: 44)
-        }
-        .tint(Smile.mute)
         if scan.canReanalyze {
             Button(T("result.correct")) { showCorrection = true }.buttonStyle(PillStyle(.soft))
         }
@@ -181,10 +182,13 @@ struct ShadeResultView: View {
         MedicalDisclaimer(text: T("result.disclaimer"))
     }
 
-    /// Einen Tipp tiefer: Messung am Blatt, Tipp zur Aufnahme und die Erwartung an die laufende Aufhellung.
+    /// Einen Tipp tiefer: Vergleich mit dem letzten Foto, Vergleichbarkeit, Messung am Blatt, Tipp zur Aufnahme und die Erwartung an die laufende Aufhellung.
     private var details: some View {
         VStack(alignment: .leading, spacing: 12) {
-            if isMisleading { paragraph(T("poor.range", range.lowerBound, range.upperBound)) }
+            if isMisleading { paragraph(T("poor.range", range.lowerBound, range.upperBound)) } else {
+                if let sinceLast { Fact(title: sinceLast.title, detail: sinceLast.detail) }
+                Fact(title: T("result.comparability.\(comparability.rawValue)"), detail: SmileStory.conditions(conditions, light: light))
+            }
             if conditions.paper, let light {
                 Fact(title: T("cond.cast.\(light.cast.rawValue)"), detail: T("cond.cast.d"))
             }

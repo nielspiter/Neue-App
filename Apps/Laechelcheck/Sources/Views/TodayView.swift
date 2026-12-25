@@ -44,17 +44,18 @@ private struct ComparisonToday: View {
         ZStack(alignment: .top) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    TitleBlock(title: story.title, detail: story.detail)
+                    TitleBlock(title: story.title, detail: isLarge && shown.count == 2 ? nil : story.detail)
                         .padding(.horizontal, Smile.margin)
                         .padding(.top, 14)
-                    if isLarge { photoButton.padding(.horizontal, Smile.margin).padding(.top, 18) }
-                    VStack(spacing: isLarge ? 18 : 0) {
+                    VStack(spacing: isLarge ? 10 : 0) {
                         ForEach(shown) { check in
-                            CheckStrip(check: check, height: 182, note: check.countsInTrend ? nil : T("history.notCounted"))
+                            CheckStrip(check: check, height: isLarge ? 112 : 182, note: check.countsInTrend ? nil : T("history.notCounted"))
                         }
                         if let waiting { waiting }
                     }
                     .padding(.top, 16)
+                    // Größte Schrift: Titel, beide Fotos (mit Datum) und der Knopf stehen im ersten Bild.
+                    if isLarge { photoButton.padding(.horizontal, Smile.margin).padding(.top, 16) }
                     VStack(alignment: .leading, spacing: 14) {
                         if let newest = checks.first, !newest.countsInTrend {
                             Text(T("today.newestPoor", Day.long(newest.date), SmileStory.poorReason(newest.analysis?.conditions)))
@@ -92,7 +93,7 @@ private struct ComparisonToday: View {
                 CameraLabel(isLarge ? T("history.take") : T("today.take"))
             }
             .buttonStyle(PillStyle(isPhotoDue ? .main : .soft))
-            // Größte Schrift: Der Knopf steht direkt unter dem Titel.
+            // Größte Schrift: Der Knopf steht direkt unter den Fotos, der Hinweis darunter.
             if isLarge { due }
         }
         .frame(maxWidth: .infinity)

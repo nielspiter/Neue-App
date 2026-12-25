@@ -91,6 +91,16 @@ extension ShadeTrend {
         }
     }
 
+    /// Ein Satz unter der Farbleiste: Kann es am Licht liegen?
+    var verdict: String {
+        switch self {
+        case .brighter, .darker: return T("trend.real.short")
+        case .withinNoise(0): return T("since.same.detail")
+        case .withinNoise: return T("since.atMost.detail")
+        case .notComparable: return T("trend.notComparable.detail")
+        }
+    }
+
     var detail: String {
         switch self {
         case .brighter, .darker: return T("trend.real.detail")

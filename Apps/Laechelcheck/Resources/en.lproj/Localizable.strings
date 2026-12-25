@@ -117,7 +117,7 @@
 "history.balance" = "Whitening balance";
 "history.balance.since" = "%@ since %@";
 "history.delete" = "Delete photo";
-"history.delete.hint" = "Tap a photo for details.";
+"history.delete.hint" = "Tap a photo for its range and light.";
 "result.range" = "Probably level %d to %d of 16";
 "result.dentist" = "Better have it checked";
 "result.dentist.body" = "This is not a diagnosis. A dentist can tell whether it means anything.";
@@ -302,10 +302,8 @@
 "ladder.today" = "today";
 "strip.a11y.range" = "Level %d to %d";
 "history.notCounted" = "not counted";
-"history.counts.one" = "1 of %d photos counts";
 "history.counts.many" = "%d of %d photos count";
 "history.scale" = "Level 1 is the lightest, 16 the darkest.";
-"history.range" = "%d to %d possible";
 "history.take" = "Take photo";
 "history.delete.confirm" = "Delete this photo?";
 "stain.count.coffee" = "%d coffee";
@@ -373,7 +371,7 @@
 /* Verlauf mit kleiner Leiste, Fototage im Tagebuch, Ziel-Seite */
 "capture.light" = "Face the window, lamps off";
 "history.step" = "Level %d";
-"history.fromTo" = "From level %d to level %d. 1 is the lightest.";
+"history.fromTo" = "From %d to %d. Level 1 is the lightest.";
 "diary.since" = "since the photo on %@";
 "diary.photo" = "Photo";
 "diary.photo.a11y" = "Photo: %@";
@@ -386,3 +384,8 @@
 "goal.care.detail" = "Reminders to brush and for your check-up";
 "goal.curious.sheet" = "Level 1 to 16";
 "goal.curious.detail" = "Your tooth colour, estimated from a photo";
+
+/* Ein Satz unter der Leiste, Aufhellung mit Fotopaar */
+"trend.real.short" = "More than light alone explains.";
+"whitening.method" = "Method";
+"whitening.more" = "More about this";

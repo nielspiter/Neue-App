@@ -80,6 +80,9 @@ struct CapturePage: View {
         .dynamicTypeSize(...DynamicTypeSize.accessibility3)
     }
 
+    /// Neben dem Auslöser ist Platz: Bei großer Schrift wächst „3 gratis“ mit.
+    private var sideWidth: CGFloat { typeSize.isAccessibilitySize ? 104 : 44 }
+
     private var shutterRow: some View {
         HStack {
             PhotosPicker(selection: context.libraryItem, matching: .images) {
@@ -89,6 +92,7 @@ struct CapturePage: View {
                     .frame(width: 44, height: 44)
                     .background(Smile.soft, in: Circle())
             }
+            .frame(width: sideWidth, alignment: .leading)
             .accessibilityLabel(T("capture.library"))
             Spacer()
             Button(action: context.shoot) {
@@ -113,8 +117,8 @@ struct CapturePage: View {
                     Text(T("capture.free")).font(.caption).foregroundStyle(Smile.mute)
                 }
             }
-            .frame(width: 44)
-            .dynamicTypeSize(...DynamicTypeSize.xLarge)
+            .frame(width: sideWidth)
+            .dynamicTypeSize(...(typeSize.isAccessibilitySize ? DynamicTypeSize.accessibility2 : .xLarge))
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(context.freeScansLeft.map { T("capture.free.a11y", $0) } ?? "")
             .accessibilityHidden(context.freeScansLeft == nil)

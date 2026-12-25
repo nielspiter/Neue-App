@@ -259,12 +259,18 @@ enum WhiteningPlan {
 
     /// Bilanz seit Beginn der Aufhellung: erstes Foto ab Beginn gegen das neueste.
     static func balance(checks: [SmileCheck], since start: Date?) -> ShadeTrend? {
+        guard let pair = Self.pair(checks: checks, since: start) else { return nil }
+        return ShadeTrend.between(previous: pair.first.stage, previousQuality: pair.first.comparability,
+                                  current: pair.last.stage, currentQuality: pair.last.comparability)
+    }
+
+    /// Die beiden Fotos der Bilanz. `nil`, solange seit Beginn keine zwei Fotos zählen.
+    static func pair(checks: [SmileCheck], since start: Date?) -> (first: SmileCheck, last: SmileCheck)? {
         guard let start else { return nil }
         let sorted = TrendSet.comparable(checks)
             .filter { $0.date >= Calendar.current.startOfDay(for: start) }.sorted { $0.date < $1.date }
         guard let first = sorted.first, let last = sorted.last, first.id != last.id else { return nil }
-        return ShadeTrend.between(previous: first.stage, previousQuality: first.comparability,
-                                  current: last.stage, currentQuality: last.comparability)
+        return (first, last)
     }
 
     static func reset() {

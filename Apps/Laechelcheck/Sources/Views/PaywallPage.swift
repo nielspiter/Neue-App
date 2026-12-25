@@ -138,7 +138,8 @@ struct PaywallPage: View {
     private var largePage: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .top, spacing: 12) {
-                Text(T("paywall.headline")).font(.system(size: 34, weight: .semibold))
+                Text(T("paywall.headline")).font(.system(size: 44, weight: .semibold)).tracking(-0.8)
+                    .minimumScaleFactor(0.7)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 0)
@@ -146,8 +147,9 @@ struct PaywallPage: View {
             }
             // Zwei Abos mit vollem Preis und der Knopf müssen zusammen auf eine Seite passen.
             plans.padding(.top, 6).dynamicTypeSize(...DynamicTypeSize.accessibility2)
-            buyButton.padding(.top, 14)
-            finePrint.padding(.top, 14)
+            // Der Titel bleibt das Größte: Knopf und Abbuchung wachsen nur bis zur Größe der Preise.
+            buyButton.padding(.top, 14).dynamicTypeSize(...DynamicTypeSize.accessibility2)
+            finePrint.padding(.top, 12).dynamicTypeSize(...DynamicTypeSize.accessibility2)
             offerText(isLarge: true).padding(.top, 24)
         }
         .padding(.horizontal, Smile.margin)

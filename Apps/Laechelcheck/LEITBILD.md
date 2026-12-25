@@ -27,7 +27,7 @@ Die Farben der Getränke im Tagebuch stehen in `Sources/Look.swift` und kommen s
 ## Schrift und Maße
 Systemschrift. Titel 36 halbfett, Zwischentitel 20 halbfett, Text 17, klein 15 und 13. Rand 20. Knopf 54 hoch als Pille.
 Fotostreifen randlos, ohne Ecken, ohne Abstand; der Mund füllt in jedem Streifen gut die halbe Breite (0,56). Höhen: Heute 182,
-Ergebnis zweimal 150, Verlauf 96, Bezahlseite 104.
+Ergebnis zweimal 176, Verlauf 96, Bezahlseite 104.
 
 ## Verbote
 - Kein farbiger oder getönter Grund: Er verfälscht den Blick auf Zahnfarben. Fotos im Dunkeln nicht abdunkeln.
