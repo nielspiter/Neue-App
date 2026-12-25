@@ -485,6 +485,7 @@
 "me.count.unit" = "catture";
 "me.count.unit.one" = "cattura";
 "me.count.unit.few" = "catture";
+"me.place" = "Regione e lingua";
 "me.plus" = "Finmetra Plus";
 "me.since" = "da %@";
 "measure.apply.empty" = "Inserisci la lunghezza";

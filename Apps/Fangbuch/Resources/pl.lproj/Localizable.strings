@@ -485,6 +485,7 @@
 "me.count.unit" = "połowów";
 "me.count.unit.one" = "połów";
 "me.count.unit.few" = "połowy";
+"me.place" = "Region i język";
 "me.plus" = "Finmetra Plus";
 "me.since" = "od: %@";
 "measure.apply.empty" = "Wpisz długość";

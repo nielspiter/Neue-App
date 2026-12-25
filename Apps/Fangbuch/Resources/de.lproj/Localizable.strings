@@ -485,6 +485,7 @@
 "me.count.unit" = "Fänge";
 "me.count.unit.one" = "Fang";
 "me.count.unit.few" = "Fänge";
+"me.place" = "Bundesland und Sprache";
 "me.plus" = "Finmetra Plus";
 "me.since" = "seit %@";
 "measure.apply.empty" = "Länge eintragen";

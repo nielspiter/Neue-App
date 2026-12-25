@@ -3,7 +3,7 @@ import SwiftData
 import MapKit
 import PhotoCore
 
-/// Reiter „Gewässer“: Groß steht der Name da, darunter hängt der längste selbst gemessene Fisch von dort am Lineal. Jedes
+/// Reiter „Gewässer“: Je Gewässer hängt der längste selbst gemessene Fisch am Lineal, darunter Name, Art und Zahl der Fänge. Jedes
 /// Gewässer steht nur einmal da: Als Zeile folgen nur die ohne gemessenen Fisch. Ohne Karte und ohne Standort. Antippen zeigt die Fänge dort.
 struct WatersView: View {
     @Query(sort: \Catch.date, order: .reverse) private var catches: [Catch]
@@ -53,12 +53,11 @@ struct WatersView: View {
         }
     }
 
-    /// Über dem Fisch steht das Gewässer, darunter die Zahl der Fänge und „Längster: Hecht, 78 cm“.
+    /// Unter dem Fisch steht das Gewässer, darunter die Art und die Zahl der Fänge.
     private func shelfItem(_ stat: WaterStat, _ item: Catch) -> ShelfItem {
         let count = T("records.bait.count", stat.count)
         return ShelfItem(id: stat.id, picture: .of(item), info: item.shownLength, name: stat.name,
-                         count: count,
-                         detail: T("waters.longest", CatchTable.list(item.displaySpecies, item.lengthLabel.text)),
+                         detail: item.displaySpecies + "\n" + count,
                          spoken: CatchTable.list(stat.name, T("waters.longest", item.displaySpecies), item.lengthLabel.text, count))
     }
 }

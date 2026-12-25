@@ -485,6 +485,7 @@
 "me.count.unit" = "prises";
 "me.count.unit.one" = "prise";
 "me.count.unit.few" = "prises";
+"me.place" = "Région et langue";
 "me.plus" = "Finmetra Plus";
 "me.since" = "depuis %@";
 "measure.apply.empty" = "Saisir la longueur";

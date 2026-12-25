@@ -33,6 +33,7 @@ Fischereischein bis zum Vereinsangler, der Fänge melden muss.
 - „Am Wasser“: Gewässer und Köder für heute einmal einstellen, jeder Fang übernimmt sie; Saisonziele als Zeitleiste.
 
 - **Motiv „Der Fisch am Lineal“ (`Style/FishPicture.swift`, `FishFigure.swift`, `Views/MeasureTape.swift`):**
+  Alle elf Zeichnungen stammen aus einer Quelle (`marke/fische/arten.py`, `natur.py`), ihr Verhältnis Höhe zu Länge ist dort fest.
   Am Lineal ist immer die Zeichnung der Art zu sehen, maßstäblich; Geschätztes in den Rekorden und der erste Fisch auf leeren Seiten sind ein grauer Schatten. Das eigene Foto bleibt ein
   rechteckiges Foto: groß im Detail, auf dem Blatt zur Art und beim Teilen, über die volle Breite auf der Fangkarte, klein (46 bis 60 pt) auf Heute, in den Rekorden und
   in Listen; einfarbiger leerer Rand fällt im kleinen Bild weg (`PhotoTrim`). Fänge ohne Foto zeigen die Zeichnung. Ausgeschnitten wird nichts mehr; früher gespeicherte Ausschnitte bleiben erhalten, werden aber nicht gezeigt. Beißzeit: je Art eine Zeile über den Tag, ein Punkt je Fang genau auf seiner Uhrzeit (`BiteLanes`, `SunTimes.swift`).
@@ -89,8 +90,6 @@ nicht schafft. `onDeleteAllData` sollte einen Fehler zurückgeben und den Kern d
 - Hecht, Zander und Karpfen je einmal ganz, am Wasser, eigene Aufnahme oder nachweislich frei (Heute, Fangbuch, Rekorde).
 
 ## Offene Punkte
-- Neu gezeichnet sind Barsch, Karpfen und Forelle (Quelle: `marke/fische`). Hecht, Zander, Rotauge, Brachse, Wels, Aal, Rutte und Stör sind noch
-  die älteren Zeichnungen und sollten in derselben Art folgen.
 - Regel-Tabellen am Volltext der amtlichen Seiten vergleichen (Liste oben), dann `proofs` ergänzen.
 - Name im App Store und Marke prüfen (Niels).
 - Name und Anschrift in `docs/fangbuch/privacy.html` und Support-Adresse in `support.html` eintragen (Niels).

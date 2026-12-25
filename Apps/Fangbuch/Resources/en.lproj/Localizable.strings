@@ -485,6 +485,7 @@
 "me.count.unit" = "catches";
 "me.count.unit.one" = "catch";
 "me.count.unit.few" = "catches";
+"me.place" = "Region and language";
 "me.plus" = "Finmetra Plus";
 "me.since" = "since %@";
 "measure.apply.empty" = "Enter the length";

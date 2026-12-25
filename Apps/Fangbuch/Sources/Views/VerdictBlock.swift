@@ -296,16 +296,22 @@ struct VerdictBlock: View {
                     .padding(.top, 3)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(text.headline)
-                        .font(FangStyle.font(26, .semibold))
-                        .foregroundStyle(text.color)
-                        .wholeWords(text.headline, lines: 3)
-                        .fixedSize(horizontal: false, vertical: true)
+                    // Eine Zeile, wo es geht: „Powyżej wymiaru ochronnego“ wird etwas kleiner, statt umzubrechen.
+                    ViewThatFits(in: .horizontal) {
+                        headline(26).lineLimit(1)
+                        headline(24).lineLimit(1)
+                        headline(22).lineLimit(1)
+                        headline(22).fixedSize(horizontal: false, vertical: true)
+                    }
                     signalLines
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
+    }
+
+    private func headline(_ size: CGFloat) -> some View {
+        Text(text.headline).font(FangStyle.font(size, .semibold)).foregroundStyle(text.color)
     }
 
     @ViewBuilder private var signalLines: some View {
@@ -340,19 +346,36 @@ struct VerdictBlock: View {
 
     private var foldRow: some View {
         HStack(alignment: .center, spacing: 10) {
-            VStack(alignment: .leading, spacing: 0) {
-                line(T("verdict.fold"), 17)
-                source
-            }
-            .multilineTextAlignment(.leading)
-            Spacer(minLength: 0)
+            foldWords
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
             Image(systemName: foldSymbol)
                 .font(.system(size: typeSize.isAccessibilitySize ? 24 : 13, weight: .semibold))
                 .foregroundStyle(FangStyle.tick)
         }
         .padding(.vertical, 4)
-        .frame(maxWidth: .infinity, minHeight: 50, alignment: .leading)
+        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
         .contentShape(Rectangle())
+    }
+
+    /// „Schonzeit“ und rechts die Quelle in einer Zeile. Passt beides nicht, bleibt der Vorbehalt: Er darf nie fehlen.
+    @ViewBuilder private var foldWords: some View {
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 0) {
+                line(T("verdict.fold"), 17)
+                source
+            }
+        } else {
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    line(T("result.rules.season"), 17).lineLimit(1)
+                    Spacer(minLength: 0)
+                    source.lineLimit(1)
+                }
+                line(text.source, 15).lineLimit(1)
+                line(text.source, 15)
+            }
+        }
     }
 
     /// Ohne Schonzeit gibt es nichts aufzuklappen, die Zeile öffnet dann gleich die ganze Regel.

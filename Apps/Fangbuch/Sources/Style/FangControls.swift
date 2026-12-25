@@ -317,18 +317,23 @@ enum PageFit {
 
     /// `true`: Die Seite ist gerollt und reicht noch unter die Knöpfe. Oben angekommen und am Ende nicht.
     static func passes(top: CGFloat, bottom: CGFloat, room: CGFloat) -> Bool {
-        room > 0 && top < -1 && bottom > room + 1
+        top < -1 && cuts(bottom: bottom, room: room)
+    }
+
+    /// `true`: Unter den Knöpfen geht der Inhalt noch weiter, eine Zeile kann dort angeschnitten sein.
+    static func cuts(bottom: CGFloat, room: CGFloat) -> Bool {
+        room > 0 && bottom > room + 1
     }
 }
 
 extension View {
-    /// Sehr große Schrift: Eine durchlaufende Zeile läuft über der festen Leiste weich aus, statt hart abzubrechen.
+    /// Sehr große Schrift: Eine durchlaufende Zeile läuft über der festen Leiste weich aus, statt hart abzubrechen. Eine Zeile hoch.
     func fadesAbove(_ isOn: Bool = true) -> some View {
         overlay(alignment: .top) {
             if isOn {
                 LinearGradient(colors: [FangStyle.paper.opacity(0), FangStyle.paper], startPoint: .top, endPoint: .bottom)
-                    .frame(height: 28)
-                    .offset(y: -28)
+                    .frame(height: 60)
+                    .offset(y: -60)
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
             }
@@ -368,6 +373,8 @@ struct FangActionPage<Content: View, Actions: View, More: View>: View {
     @State private var pageHeight: CGFloat = 0
     /// Läuft gerade Inhalt unter den Knöpfen durch? Nur dann trennt eine Linie.
     @State private var passes = false
+    /// Geht der Inhalt unter den Knöpfen weiter? Nur dann läuft die letzte Zeile bei großer Schrift aus.
+    @State private var cuts = false
     private static var space: String { "fangActionPage" }
 
     var body: some View {
@@ -400,6 +407,10 @@ struct FangActionPage<Content: View, Actions: View, More: View>: View {
                         Color.clear
                             .onAppear { passes = under }
                             .onChange(of: under) { _, new in passes = new }
+                        let goesOn = PageFit.cuts(bottom: frame.maxY, room: room)
+                        Color.clear
+                            .onAppear { cuts = goesOn }
+                            .onChange(of: goesOn) { _, new in cuts = new }
                     }
                 }
             }
@@ -414,7 +425,7 @@ struct FangActionPage<Content: View, Actions: View, More: View>: View {
                         buttons.padding(.top, PageFit.gap - 1)
                     }
                     .background(FangStyle.paper.ignoresSafeArea(edges: .bottom))
-                    .fadesAbove(typeSize.isAccessibilitySize)
+                    .fadesAbove(typeSize.isAccessibilitySize && cuts)
                 }
             }
         }

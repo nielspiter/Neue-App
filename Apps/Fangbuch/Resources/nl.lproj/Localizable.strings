@@ -485,6 +485,7 @@
 "me.count.unit" = "vangsten";
 "me.count.unit.one" = "vangst";
 "me.count.unit.few" = "vangsten";
+"me.place" = "Regio en taal";
 "me.plus" = "Finmetra Plus";
 "me.since" = "sinds %@";
 "measure.apply.empty" = "Vul de lengte in";

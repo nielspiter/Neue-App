@@ -485,6 +485,7 @@
 "me.count.unit" = "capturas";
 "me.count.unit.one" = "captura";
 "me.count.unit.few" = "capturas";
+"me.place" = "Região e idioma";
 "me.plus" = "Finmetra Plus";
 "me.since" = "desde %@";
 "measure.apply.empty" = "Introduz o comprimento";

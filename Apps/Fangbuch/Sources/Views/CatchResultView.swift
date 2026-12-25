@@ -4,7 +4,7 @@ import PhotoCore
 
 /// Ergebnis „Fangkarte“: oben das eigene Foto, darunter gleich die Antwort. Der Fisch am Lineal ist der Beleg dazu, neben ihm Art und Länge.
 /// Danach Schonzeit und Quelle in einer Zeile zum Aufklappen, Gewässer und Köder und der Verbleib, direkt umschaltbar.
-/// Antippen der Zahl führt zum Nachmessen, Antippen der Art öffnet alles, was die Art betrifft (`SpeciesSheet`).
+/// Jede Aktion heißt beim Namen: „Nachmessen“ an der Zahl, bei einer Schätzung direkt unter der Warnung, „Art ändern“ unter der Art (`SpeciesSheet`).
 /// „Nachmessen“ ist eine eigene Seite, nach dem Speichern gehört der ganze Bildschirm dem Fang (`SavedMoment`).
 /// Die Einordnung rechnet das Gerät aus Tabelle, Datum und Länge. Die KI liefert nur Art und Länge.
 struct CatchResultView: View {
@@ -173,16 +173,18 @@ struct CatchResultView: View {
     /// Unter dem Schonmaß steht die Zahl unter dem Lineal: Foto und Lineal sind dann etwas niedriger, damit „Ins Fangbuch“ ohne Rollen
     /// ganz zu sehen ist.
     private var isBelow: Bool { TapeMath.isBelow(lengthInfo, minSize: minSize) }
-    private var tapeHeight: CGFloat { isBelow ? 200 : 240 }
+    private var tapeHeight: CGFloat { isBelow || UIScreen.main.bounds.height < 700 ? 200 : 240 }
 
     private var photoHeight: CGFloat {
         if large { return 150 }
         // Ohne Länge gibt es nichts zu messen, dann ist das Foto das Bild.
         if lengthInfo.best == nil { return 300 }
-        // Zwei Knöpfe unten brauchen Platz, dort bleibt es bei der kleineren Höhe.
-        let guessed: CGFloat = offersMeasure ? 212 : 176
-        let usual: CGFloat = isBelow ? 208 : (lengthInfo.span == nil ? 232 : guessed)
-        return UIScreen.main.bounds.height >= 900 ? usual + 44 : usual
+        // Bei einer Schätzung steht „Nachmessen“ dabei, dort bleibt es bei der kleineren Höhe.
+        let usual: CGFloat = isBelow ? 208 : (lengthInfo.span == nil ? 232 : 164)
+        let screen = UIScreen.main.bounds.height
+        if screen >= 900 { return usual + 44 }
+        // Auf kleinen iPhones gibt das Foto nach, damit „Ins Fangbuch“ seinen festen Platz behält.
+        return max(usual - max(852 - screen, 0), 110)
     }
 
     private var photo: some View {
@@ -220,7 +222,7 @@ struct CatchResultView: View {
             .padding(.bottom, 8)
         } else {
             HangingCard(picture: figure, info: lengthInfo, minSize: minSize, height: tapeHeight, note: lengthNote,
-                        action: offersMeasure ? { openMeasure() } : nil, tapsNumber: true) { speciesHead }
+                        action: offersMeasure && !warnsOfGuess ? { openMeasure() } : nil, tapsNumber: true) { speciesHead }
         }
     }
 
@@ -244,7 +246,7 @@ struct CatchResultView: View {
         VStack(alignment: .leading, spacing: 0) {
             if lengthInfo.best == nil { noLength } else {
                 quiet(LengthLabel(lengthInfo).word, 15)
-                if offersMeasure { FangLink(title: T("result.measure.action")) { openMeasure() } }
+                if offersMeasure, !warnsOfGuess { FangLink(title: T("result.measure.action")) { openMeasure() } }
             }
             quiet(speciesOrigin, 15).padding(.top, 10)
             FangLink(title: T("result.species.other")) { checksSpecies = true }
@@ -255,9 +257,29 @@ struct CatchResultView: View {
     }
 
     private var answer: some View {
-        VerdictBlock(text: verdictText, part: .answer) { showsRule = true }
-            .padding(.horizontal, FangStyle.gutter)
-            .animation(reduceMotion ? nil : .easeInOut, value: outcome.verdict)
+        VStack(alignment: .leading, spacing: 6) {
+            VerdictBlock(text: verdictText, part: .answer) { showsRule = true }
+            // Unter „Vor dem Mitnehmen nachmessen“ gleich der Weg dorthin, eingerückt wie die Worte darüber.
+            if warnsOfGuess { measurePill.padding(.leading, large ? 0 : 37) }
+        }
+        .padding(.horizontal, FangStyle.gutter)
+        .animation(reduceMotion ? nil : .easeInOut, value: outcome.verdict)
+    }
+
+    /// Steht die Warnung „nachmessen“ in der Antwort und ist es nicht schon der volle Knopf unten?
+    private var warnsOfGuess: Bool { verdictText.caveat != nil && offersMeasure }
+
+    private var measurePill: some View {
+        Button(action: openMeasure) {
+            Text(T("result.measure.action"))
+                .font(FangStyle.font(15, .semibold))
+                .foregroundStyle(FangStyle.chartreuse)
+                .padding(.horizontal, 16)
+                .frame(minHeight: 44)
+                .background(Capsule().fill(FangStyle.petrolSoft))
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
     }
 
     @ViewBuilder private var noLength: some View {
@@ -308,21 +330,21 @@ struct CatchResultView: View {
         }
     }
 
-    /// Art und woher sie kommt, der Stift zeigt: Antippen öffnet alles zur Art, auch eine andere.
+    /// Die Art, darunter „Art ändern“: öffnet alles zur Art. Woher sie kommt, steht nur da, solange die Bestimmung nicht sicher ist; sonst auf dem Blatt.
     private var speciesHead: some View {
         Button { checksSpecies = true } label: {
             VStack(alignment: .leading, spacing: 0) {
-                HStack(alignment: .firstTextBaseline, spacing: 7) {
-                    Text(speciesName)
-                        .font(FangStyle.font(24, .semibold))
-                        .foregroundStyle(FangStyle.ink)
-                        // Neben dem Fisch ist nur eine Zeile Platz, dort wird ein langer Name kleiner.
-                        .wholeWords(speciesName, lines: lengthInfo.best == nil ? 2 : 1)
-                    Image(systemName: "pencil")
-                        .font(.system(size: 17, weight: .semibold))
-                        .foregroundStyle(FangStyle.chartreuse)
-                }
-                quiet(speciesOrigin, 13)
+                Text(speciesName)
+                    .font(FangStyle.font(24, .semibold))
+                    .foregroundStyle(FangStyle.ink)
+                    // Neben dem Fisch ist nur eine Zeile Platz, dort wird ein langer Name kleiner.
+                    .wholeWords(speciesName, lines: lengthInfo.best == nil ? 2 : 1)
+                if chosenSpecies == nil, analysis.species.confidence != "high" { quiet(speciesOrigin, 13) }
+                Text(T("result.species.change"))
+                    .font(FangStyle.font(15, .semibold))
+                    .foregroundStyle(FangStyle.chartreuse)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
             }
             .multilineTextAlignment(.leading)
             .frame(maxWidth: .infinity, minHeight: 52, alignment: .topLeading)
@@ -345,7 +367,7 @@ struct CatchResultView: View {
     private var entryRow: some View {
         let place = CatchTable.list(water, bait == .other ? "" : bait.title)
         return Button { editingEntry = true } label: {
-            FangRow(title: place.isEmpty ? T("entry.empty") : place, minHeight: 48, ruled: false) {
+            FangRow(title: place.isEmpty ? T("entry.empty") : place, minHeight: 44, ruled: false) {
                 // Ein leiser Pfeil wie in der Zeile darüber; bei großer Schrift, wo es keinen Pfeil gibt, das Wort.
                 if large { FangChange(word: T("water.at.change")) } else { FangChevron() }
             }
@@ -544,6 +566,10 @@ struct SpeciesSheet: View {
 
     /// Woran die Art erkannt ist und womit sie zu verwechseln wäre.
     @ViewBuilder private var suggestion: some View {
+        Text(T("confidence.\(analysis.species.confidence)"))
+            .font(FangStyle.font(15))
+            .foregroundStyle(FangStyle.sub)
+            .fixedSize(horizontal: false, vertical: true)
         if !analysis.alternatives.isEmpty {
             VStack(alignment: .leading, spacing: 0) {
                 FangLabel(T("result.alternatives.title"), ruled: true)

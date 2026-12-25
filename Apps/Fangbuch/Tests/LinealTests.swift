@@ -551,12 +551,23 @@ final class LinealTests: XCTestCase {
         XCTAssertTrue(try XCTUnwrap(ProfileScreen.since(catches)).contains("2026"))
     }
 
-    /// Schwarm auf „Ich“: im wahren Verhältnis, auch ein Wels bleibt im Bild.
+    /// Eigene Fische auf „Ich“: ein Maßstab für alle, auch ein Wels bleibt im Bild, und keiner ragt über den Rand.
     func testOwnShoalKeepsProportions() {
-        XCTAssertEqual(OwnShoal.width(50, longest: 78), 80, accuracy: 0.001)
-        XCTAssertEqual(OwnShoal.width(220, longest: 220), 125, accuracy: 0.001)
-        XCTAssertEqual(OwnShoal.width(0, longest: 78), OwnShoal.width(24, longest: 78))
-        XCTAssertEqual(OwnShoal.spots.count, 12)
+        XCTAssertEqual(ShoalMath.scale(longest: 78) * 78, 170, accuracy: 0.001)
+        XCTAssertEqual(ShoalMath.scale(longest: 220) * 220, 170, accuracy: 0.001)
+        XCTAssertEqual(ShoalMath.scale(longest: 20), 3, "ein kleiner Fisch wird nicht aufgeblasen")
+        XCTAssertEqual(ShoalMath.most, 12)
+        let wide: [CGFloat] = [90, 80, 60, 50, 40, 40, 30]
+        let tight = ShoalMath.starts(wide, room: 313)
+        XCTAssertEqual(tight[6] + 30, 313, accuracy: 0.001, "der letzte endet am Rand")
+        XCTAssertEqual(tight, tight.sorted())
+        let loose = ShoalMath.starts([60, 50], room: 313)
+        XCTAssertEqual(loose, [0, 74], "Platz genug: Sie stehen nebeneinander mit 14 Punkten Luft")
+        XCTAssertEqual(ShoalMath.starts([60], room: 313), [0])
+        XCTAssertTrue(ShoalMath.starts([], room: 313).isEmpty)
+        // Fänge ohne Länge haben an der Latte keinen Platz, der längste hängt links.
+        let shown = OwnShoal(catches: [entry(.perch, 31), entry(.roach, 0), entry(.pike, 78)]).fish
+        XCTAssertEqual(shown.map(\.lengthCm), [78, 31])
     }
 
     /// Je Gewässer zählt der längste selbst gemessene Fisch von dort, nie einer ohne Maß oder aus einem anderen Gewässer.

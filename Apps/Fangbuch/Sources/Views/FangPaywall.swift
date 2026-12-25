@@ -36,7 +36,8 @@ struct FangPaywall: View {
         let selected = plans.first { $0.id == selectedID } ?? plans.first
         Group {
             if large {
-                ScrollView { largePage(plans, selected) }
+                // Am Ende steht die letzte Zeile frei über dem weichen Auslauf.
+                ScrollView { largePage(plans, selected).padding(.bottom, 44) }
                     .safeAreaInset(edge: .bottom, spacing: 0) {
                         VStack(spacing: 0) {
                             Rectangle().fill(FangStyle.hairline).frame(height: 1)

@@ -2,10 +2,10 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Reiter „Ich“: die Zahl der eigenen Fänge, darunter der Schwarm der letzten zwölf, dann ruhige Zeilen. Zielfische und Lieblingsköder
-/// haben eigene Seiten. Danach Abo, Datenschutz und Löschen aus dem Kern. Keine Zeichen, Werte rechts in einer Farbe.
+/// Reiter „Ich“: die Zahl der eigenen Fänge, darunter die letzten zwölf Fische nach Länge an einer Latte, dann ruhige Zeilen. Zielfische, Lieblingsköder,
+/// Bundesland und Sprache haben eigene Seiten. Danach Abo, Datenschutz und Löschen aus dem Kern. Keine Zeichen, Werte rechts in einer Farbe.
 struct ProfileScreen: View {
-    enum MeLink: Hashable { case log, records, backup, targets, baits, calendar }
+    enum MeLink: Hashable { case log, records, backup, targets, baits, calendar, place }
 
     @Environment(\.modelContext) private var context
     @Environment(CoreServices.self) private var core
@@ -21,7 +21,7 @@ struct ProfileScreen: View {
         FishSpecies.selectable.compactMap { species in ClubRules.rule(for: species).map { (species, $0) } }
     }
 
-    /// Kopf: „12 Fänge“, rechts „7 Arten“ und „seit April 2026“, darunter der eigene Schwarm. Ohne Fänge ein Satz zum Anfangen.
+    /// Kopf: „12 Fänge“, rechts „7 Arten“ und „seit April 2026“, darunter die eigenen Fische. Ohne Fänge ein Satz zum Anfangen.
     private var summaryHeader: some View {
         let large = typeSize.isAccessibilitySize
         let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(alignment: .bottom))
@@ -95,6 +95,7 @@ struct ProfileScreen: View {
                 case .records: RecordsView(onScan: onScan)
                 case .backup: BackupView()
                 case .calendar: SeasonCalendarView(region: profile.region, targets: profile.targets)
+                case .place: placePage
                 case .targets:
                     ChoicePage(title: T("profile.section.targets"), footer: profile.region.hasProvenRules ? T("profile.targets.footer") : nil,
                                items: FishSpecies.targets, selection: $profile.targets, species: { $0 }, name: \.title)
@@ -118,24 +119,38 @@ struct ProfileScreen: View {
     @ViewBuilder private var mainRows: some View {
         link(T("me.log"), String(catches.count), .log)
         link(T("me.records.short"), Self.longest(catches), .records)
-        link(T("backup.title"), "", .backup)
-        choice(T("profile.region"), profile.region.title) {
-            Picker(T("profile.region"), selection: $profile.region) {
-                ForEach(FishingRegion.allCases) { Text($0.title).tag($0) }
-            }
-        }
         link(T("profile.section.targets"), String(profile.targets.count), .targets)
         // Der Stand der Gratis-Fotos steht dabei; wer das Abo hat, braucht die Zeile nicht.
         if !core.purchases.hasAccess {
             Button { core.isPaywallPresented = true } label: { valueRow(T("me.plus"), FreePhotos.text(core), symbol: "chevron.right") }
                 .meRow()
         }
-        choice(T("settings.language"), language.isEmpty ? T("settings.language.system") : FangLanguage.nativeName(language)) {
-            Picker(T("settings.language"), selection: $language) {
-                Text(T("settings.language.system")).tag("")
-                ForEach(FangLanguage.codes, id: \.self) { Text(FangLanguage.nativeName($0)).tag($0) }
+        link(T("backup.title"), "", .backup)
+        link(T("me.place"), profile.region.title, .place)
+    }
+
+    /// Bundesland und Sprache stellt man einmal ein, darum liegen sie auf einer eigenen Seite.
+    private var placePage: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                choice(T("profile.region"), profile.region.title) {
+                    Picker(T("profile.region"), selection: $profile.region) {
+                        ForEach(FishingRegion.allCases) { Text($0.title).tag($0) }
+                    }
+                }
+                choice(T("settings.language"), language.isEmpty ? T("settings.language.system") : FangLanguage.nativeName(language)) {
+                    Picker(T("settings.language"), selection: $language) {
+                        Text(T("settings.language.system")).tag("")
+                        ForEach(FangLanguage.codes, id: \.self) { Text(FangLanguage.nativeName($0)).tag($0) }
+                    }
+                }
             }
+            .buttonStyle(.plain)
+            .padding(.horizontal, FangStyle.gutter)
+            .padding(.top, 6)
         }
+        .fangBackground()
+        .fangSubpage(T("me.place"))
     }
 
     /// Zeile, die eine Seite öffnet. Eigener Pfeil statt dem der Liste, damit alle Zeilen am selben Rand enden.
@@ -218,38 +233,88 @@ struct ProfileScreen: View {
     }
 }
 
-/// Die letzten zwölf Fänge als Schwarm, im wahren Verhältnis zueinander, der neueste ganz rechts vorn.
+/// Lage der eigenen Fische auf „Ich“: alle hängen am selben Anschlag, der längste links. Reine Logik, getestet.
+enum ShoalMath {
+    /// So viele der letzten Fänge hängen dort.
+    static let most = 12
+    /// Platz für Zahlen und Latte links.
+    static let left: CGFloat = 40
+
+    /// Punkte je Zentimeter: Der längste Fisch ist 170 Punkte lang, ein einzelner kleiner nicht größer als 3 Punkte je Zentimeter.
+    static func scale(longest: Double) -> CGFloat { min(170 / CGFloat(max(longest, 1)), 3) }
+
+    /// Linke Kante je Fisch. Reicht der Platz nicht, überdecken sie sich gleichmäßig, der letzte endet am Rand. Sonst stehen sie mit
+    /// höchstens 14 Punkten Luft.
+    static func starts(_ widths: [CGFloat], room: CGFloat) -> [CGFloat] {
+        guard let last = widths.last, widths.count > 1 else { return widths.map { _ in 0 } }
+        let before = widths.dropLast().reduce(0, +)
+        let free = room - before - last
+        let gap = min(max(free, 0) / CGFloat(widths.count - 1), 14)
+        let share = free < 0 ? max(room - last, 0) / max(before, 1) : 1
+        var x: CGFloat = 0
+        return widths.map { width in
+            defer { x += width * share + gap }
+            return x
+        }
+    }
+}
+
+/// Die letzten zwölf Fänge mit Länge hängen nach Größe an einer Latte, alle im selben Maßstab. Vorgelesen werden Zahl und Rekord darüber
+/// und darunter.
 struct OwnShoal: View {
-    let catches: [Catch]
+    let fish: [Catch]
+    @State private var width: CGFloat = 353
 
-    /// Platz je Fang (links, oben) auf 353×170 Punkten, der neueste zuerst.
-    nonisolated static let spots: [CGPoint] = [
-        CGPoint(x: 290, y: 98), CGPoint(x: 160, y: 68), CGPoint(x: 250, y: 52), CGPoint(x: 0, y: 10),
-        CGPoint(x: 16, y: 116), CGPoint(x: 254, y: 142), CGPoint(x: 304, y: 12), CGPoint(x: 44, y: 62),
-        CGPoint(x: 150, y: 0), CGPoint(x: 192, y: 120), CGPoint(x: 88, y: 108), CGPoint(x: 0, y: 52)
-    ]
-
-    /// Breite in Punkten: 1,6 je Zentimeter, höchstens 125 Punkte für den größten; ohne Maß wie ein kleiner Fisch (getestet).
-    nonisolated static func width(_ cm: Double, longest: Double) -> CGFloat {
-        let scale = min(1.6, 125 / max(longest, 1))
-        return max(CGFloat((cm > 0 ? cm : 24) * scale), 14)
+    init(catches: [Catch]) {
+        let measured = catches.filter { $0.lengthCm > 0 }.prefix(ShoalMath.most)
+        fish = measured.sorted { $0.lengthCm > $1.lengthCm }
     }
 
     var body: some View {
-        let shown = Array(catches.prefix(Self.spots.count))
-        let longest = shown.map(\.lengthCm).max() ?? 0
-        GeometryReader { geo in
+        if let longest = fish.first?.lengthCm {
+            let scale = ShoalMath.scale(longest: longest)
+            let top = HangMath.shelfTop(longest)
+            let widths = fish.map { CGFloat($0.lengthCm) * scale * FishPicture.of($0).ratio }
+            let starts = ShoalMath.starts(widths, room: width - ShoalMath.left)
             ZStack(alignment: .topLeading) {
-                ForEach(Array(shown.enumerated()), id: \.offset) { index, item in
-                    let width = Self.width(item.lengthCm, longest: longest)
-                    let left = Self.spots[index].x * geo.size.width / 353
-                    FishView(picture: .of(item), width: width)
-                        .offset(x: min(left, max(geo.size.width - width, 0)), y: Self.spots[index].y)
+                ShoalScale(top: top, scale: scale)
+                ForEach(Array(fish.enumerated()), id: \.offset) { index, item in
+                    HungFish(picture: .of(item), length: CGFloat(item.lengthCm) * scale)
+                        .offset(x: ShoalMath.left + starts[index], y: HangMath.zero)
                 }
             }
+            .frame(maxWidth: .infinity, alignment: .topLeading)
+            .readsWidth($width)
+            .accessibilityHidden(true)
         }
-        .frame(height: 170)
-        .accessibilityHidden(true)
+    }
+}
+
+/// Die Latte neben den eigenen Fischen, im Seitenrand der Liste: Anschlag oben, Striche alle fünf, Zahlen alle zwanzig Zentimeter.
+private struct ShoalScale: View {
+    let top: Double
+    let scale: CGFloat
+
+    var body: some View {
+        let copy = self
+        Canvas { context, size in copy.draw(&context, size) }
+            .frame(height: HangMath.zero + CGFloat(top) * scale + HangingScale.foot)
+            .frame(maxWidth: .infinity)
+    }
+
+    private func draw(_ context: inout GraphicsContext, _ size: CGSize) {
+        let line: CGFloat = 24
+        context.fill(Path(CGRect(x: line, y: 0, width: 1, height: HangMath.zero + CGFloat(top) * scale)), with: .color(FangStyle.tick))
+        for cm in stride(from: 5, through: Int(top), by: 5) {
+            let y = HangMath.zero + CGFloat(cm) * scale
+            let major = cm % 20 == 0
+            context.fill(Path(CGRect(x: line, y: y - 0.5, width: major ? 12 : 6, height: 1)), with: .color(FangStyle.tick))
+            if major {
+                let number = Text(String(cm)).font(.system(size: 13).monospacedDigit()).foregroundColor(FangStyle.sub)
+                context.draw(number, at: CGPoint(x: line - 7, y: y), anchor: .trailing)
+            }
+        }
+        context.fill(Path(CGRect(x: 0, y: 0, width: size.width, height: 2)), with: .color(FangStyle.ink))
     }
 }
 
