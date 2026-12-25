@@ -51,5 +51,750 @@
   "name": "rondaro-kratzer",
   "size": "1536x1024",
   "prompt": "Realistic smartphone photograph of a real scratch and a shallow dent on the rear door of a parked silver-grey compact car, seen from about one metre at a slight angle, daylight, overcast sky reflections in the paint, some road dust. No licence plate, no brand logo, no people, no text."
+ },
+ {
+  "name": "fig-barbell_row-0",
+  "prompt": "The first image is a crude 3D figure. Redraw it as a believable photograph of the athlete shown in the second image (same man, same face, same white t-shirt without logo, dark navy shorts, slate-blue shoes with white sole). Keep EXACTLY the pose, joint positions, camera view, scale, cropping and position in the frame of the first image, and the same equipment (barbell with one matte black rubber plate, dumbbells, bench, cable bar only where shown). Natural proportions, visible effort and muscle definition, soft even studio light from the upper left. Isolated on a transparent background, no floor, no shadow, no text, no logos. The blue area in the first image marks the trained muscle: show exactly this anatomical muscle with a clean, crisp-edged translucent cobalt-blue tint that follows the real muscle shape, also through clothing; nothing else is tinted.",
+  "size": "1024x1024",
+  "images": [
+   "quelle/fig-barbell_row-0.png",
+   "erzeugt/setfolio-kniebeuge.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "fig-barbell_row-1",
+  "prompt": "The first image is a crude 3D figure. Redraw it as a believable photograph of the athlete shown in the second image (same man, same face, same white t-shirt without logo, dark navy shorts, slate-blue shoes with white sole). Keep EXACTLY the pose, joint positions, camera view, scale, cropping and position in the frame of the first image, and the same equipment (barbell with one matte black rubber plate, dumbbells, bench, cable bar only where shown). Natural proportions, visible effort and muscle definition, soft even studio light from the upper left. Isolated on a transparent background, no floor, no shadow, no text, no logos. The blue area in the first image marks the trained muscle: show exactly this anatomical muscle with a clean, crisp-edged translucent cobalt-blue tint that follows the real muscle shape, also through clothing; nothing else is tinted.",
+  "size": "1024x1024",
+  "images": [
+   "quelle/fig-barbell_row-1.png",
+   "erzeugt/setfolio-kniebeuge.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "fig-bench_press-0",
+  "prompt": "The first image is a crude 3D figure. Redraw it as a believable photograph of the athlete shown in the second image (same man, same face, same white t-shirt without logo, dark navy shorts, slate-blue shoes with white sole). Keep EXACTLY the pose, joint positions, camera view, scale, cropping and position in the frame of the first image, and the same equipment (barbell with one matte black rubber plate, dumbbells, bench, cable bar only where shown). Natural proportions, visible effort and muscle definition, soft even studio light from the upper left. Isolated on a transparent background, no floor, no shadow, no text, no logos. The blue area in the first image marks the trained muscle: show exactly this anatomical muscle with a clean, crisp-edged translucent cobalt-blue tint that follows the real muscle shape, also through clothing; nothing else is tinted.",
+  "size": "1024x1024",
+  "images": [
+   "quelle/fig-bench_press-0.png",
+   "erzeugt/setfolio-kniebeuge.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "fig-bench_press-1",
+  "prompt": "The first image is a crude 3D figure. Redraw it as a believable photograph of the athlete shown in the second image (same man, same face, same white t-shirt without logo, dark navy shorts, slate-blue shoes with white sole). Keep EXACTLY the pose, joint positions, camera view, scale, cropping and position in the frame of the first image, and the same equipment (barbell with one matte black rubber plate, dumbbells, bench, cable bar only where shown). Natural proportions, visible effort and muscle definition, soft even studio light from the upper left. Isolated on a transparent background, no floor, no shadow, no text, no logos. The blue area in the first image marks the trained muscle: show exactly this anatomical muscle with a clean, crisp-edged translucent cobalt-blue tint that follows the real muscle shape, also through clothing; nothing else is tinted.",
+  "size": "1536x1024",
+  "images": [
+   "quelle/fig-bench_press-1.png",
+   "erzeugt/setfolio-kniebeuge.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "fig-check-deadlift",
+  "prompt": "The first image is a crude 3D figure. Redraw it as a believable photograph of the athlete shown in the second image (same man, same face, same white t-shirt without logo, dark navy shorts, slate-blue shoes with white sole). Keep EXACTLY the pose, joint positions, camera view, scale, cropping and position in the frame of the first image, and the same equipment (barbell with one matte black rubber plate, dumbbells, bench, cable bar only where shown). Natural proportions, visible effort and muscle definition, soft even studio light from the upper left. Isolated on a transparent background, no floor, no shadow, no text, no logos. No coloured muscles.",
+  "size": "1024x1024",
+  "images": [
+   "quelle/fig-check-deadlift.png",
+   "erzeugt/setfolio-kniebeuge.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "fig-check-lunge",
+  "prompt": "The first image is a crude 3D figure. Redraw it as a believable photograph of the athlete shown in the second image (same man, same face, same white t-shirt without logo, dark navy shorts, slate-blue shoes with white sole). Keep EXACTLY the pose, joint positions, camera view, scale, cropping and position in the frame of the first image, and the same equipment (barbell with one matte black rubber plate, dumbbells, bench, cable bar only where shown). Natural proportions, visible effort and muscle definition, soft even studio light from the upper left. Isolated on a transparent background, no floor, no shadow, no text, no logos. No coloured muscles.",
+  "size": "1024x1024",
+  "images": [
+   "quelle/fig-check-lunge.png",
+   "erzeugt/setfolio-kniebeuge.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "fig-check-overhead_press",
+  "prompt": "The first image is a crude 3D figure. Redraw it as a believable photograph of the athlete shown in the second image (same man, same face, same white t-shirt without logo, dark navy shorts, slate-blue shoes with white sole). Keep EXACTLY the pose, joint positions, camera view, scale, cropping and position in the frame of the first image, and the same equipment (barbell with one matte black rubber plate, dumbbells, bench, cable bar only where shown). Natural proportions, visible effort and muscle definition, soft even studio light from the upper left. Isolated on a transparent background, no floor, no shadow, no text, no logos. No coloured muscles.",
+  "size": "1024x1536",
+  "images": [
+   "quelle/fig-check-overhead_press.png",
+   "erzeugt/setfolio-kniebeuge.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "fig-check-plank",
+  "prompt": "The first image is a crude 3D figure. Redraw it as a believable photograph of the athlete shown in the second image (same man, same face, same white t-shirt without logo, dark navy shorts, slate-blue shoes with white sole). Keep EXACTLY the pose, joint positions, camera view, scale, cropping and position in the frame of the first image, and the same equipment (barbell with one matte black rubber plate, dumbbells, bench, cable bar only where shown). Natural proportions, visible effort and muscle definition, soft even studio light from the upper left. Isolated on a transparent background, no floor, no shadow, no text, no logos. No coloured muscles.",
+  "size": "1536x1024",
+  "images": [
+   "quelle/fig-check-plank.png",
+   "erzeugt/setfolio-kniebeuge.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "fig-check-pushup",
+  "prompt": "The first image is a crude 3D figure. Redraw it as a believable photograph of the athlete shown in the second image (same man, same face, same white t-shirt without logo, dark navy shorts, slate-blue shoes with white sole). Keep EXACTLY the pose, joint positions, camera view, scale, cropping and position in the frame of the first image, and the same equipment (barbell with one matte black rubber plate, dumbbells, bench, cable bar only where shown). Natural proportions, visible effort and muscle definition, soft even studio light from the upper left. Isolated on a transparent background, no floor, no shadow, no text, no logos. No coloured muscles.",
+  "size": "1536x1024",
+  "images": [
+   "quelle/fig-check-pushup.png",
+   "erzeugt/setfolio-kniebeuge.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "fig-check-squat",
+  "prompt": "The first image is a crude 3D figure. Redraw it as a believable photograph of the athlete shown in the second image (same man, same face, same white t-shirt without logo, dark navy shorts, slate-blue shoes with white sole). Keep EXACTLY the pose, joint positions, camera view, scale, cropping and position in the frame of the first image, and the same equipment (barbell with one matte black rubber plate, dumbbells, bench, cable bar only where shown). Natural proportions, visible effort and muscle definition, soft even studio light from the upper left. Isolated on a transparent background, no floor, no shadow, no text, no logos. No coloured muscles.",
+  "size": "1024x1536",
+  "images": [
+   "quelle/fig-check-squat.png",
+   "erzeugt/setfolio-kniebeuge.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "fig-deadlift-0",
+  "prompt": "The first image is a crude 3D figure. Redraw it as a believable photograph of the athlete shown in the second image (same man, same face, same white t-shirt without logo, dark navy shorts, slate-blue shoes with white sole). Keep EXACTLY the pose, joint positions, camera view, scale, cropping and position in the frame of the first image, and the same equipment (barbell with one matte black rubber plate, dumbbells, bench, cable bar only where shown). Natural proportions, visible effort and muscle definition, soft even studio light from the upper left. Isolated on a transparent background, no floor, no shadow, no text, no logos. The blue area in the first image marks the trained muscle: show exactly this anatomical muscle with a clean, crisp-edged translucent cobalt-blue tint that follows the real muscle shape, also through clothing; nothing else is tinted.",
+  "size": "1024x1024",
+  "images": [
+   "quelle/fig-deadlift-0.png",
+   "erzeugt/setfolio-kniebeuge.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "fig-deadlift-1",
+  "prompt": "The first image is a crude 3D figure. Redraw it as a believable photograph of the athlete shown in the second image (same man, same face, same white t-shirt without logo, dark navy shorts, slate-blue shoes with white sole). Keep EXACTLY the pose, joint positions, camera view, scale, cropping and position in the frame of the first image, and the same equipment (barbell with one matte black rubber plate, dumbbells, bench, cable bar only where shown). Natural proportions, visible effort and muscle definition, soft even studio light from the upper left. Isolated on a transparent background, no floor, no shadow, no text, no logos. The blue area in the first image marks the trained muscle: show exactly this anatomical muscle with a clean, crisp-edged translucent cobalt-blue tint that follows the real muscle shape, also through clothing; nothing else is tinted.",
+  "size": "1024x1536",
+  "images": [
+   "quelle/fig-deadlift-1.png",
+   "erzeugt/setfolio-kniebeuge.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "fig-example-squat-start",
+  "prompt": "The first image is a crude 3D figure. Redraw it as a believable photograph of the athlete shown in the second image (same man, same face, same white t-shirt without logo, dark navy shorts, slate-blue shoes with white sole). Keep EXACTLY the pose, joint positions, camera view, scale, cropping and position in the frame of the first image, and the same equipment (barbell with one matte black rubber plate, dumbbells, bench, cable bar only where shown). Natural proportions, visible effort and muscle definition, soft even studio light from the upper left. Isolated on a transparent background, no floor, no shadow, no text, no logos. No coloured muscles.",
+  "size": "1024x1536",
+  "images": [
+   "quelle/fig-example-squat-start.png",
+   "erzeugt/setfolio-kniebeuge.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "fig-example-squat",
+  "prompt": "The first image is a crude 3D figure. Redraw it as a believable photograph of the athlete shown in the second image (same man, same face, same white t-shirt without logo, dark navy shorts, slate-blue shoes with white sole). Keep EXACTLY the pose, joint positions, camera view, scale, cropping and position in the frame of the first image, and the same equipment (barbell with one matte black rubber plate, dumbbells, bench, cable bar only where shown). Natural proportions, visible effort and muscle definition, soft even studio light from the upper left. Isolated on a transparent background, no floor, no shadow, no text, no logos. No coloured muscles.",
+  "size": "1024x1536",
+  "images": [
+   "quelle/fig-example-squat.png",
+   "erzeugt/setfolio-kniebeuge.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "fig-lat_pulldown-0",
+  "prompt": "The first image is a crude 3D figure. Redraw it as a believable photograph of the athlete shown in the second image (same man, same face, same white t-shirt without logo, dark navy shorts, slate-blue shoes with white sole). Keep EXACTLY the pose, joint positions, camera view, scale, cropping and position in the frame of the first image, and the same equipment (barbell with one matte black rubber plate, dumbbells, bench, cable bar only where shown). Natural proportions, visible effort and muscle definition, soft even studio light from the upper left. Isolated on a transparent background, no floor, no shadow, no text, no logos. The blue area in the first image marks the trained muscle: show exactly this anatomical muscle with a clean, crisp-edged translucent cobalt-blue tint that follows the real muscle shape, also through clothing; nothing else is tinted.",
+  "size": "1024x1536",
+  "images": [
+   "quelle/fig-lat_pulldown-0.png",
+   "erzeugt/setfolio-kniebeuge.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "fig-lat_pulldown-1",
+  "prompt": "The first image is a crude 3D figure. Redraw it as a believable photograph of the athlete shown in the second image (same man, same face, same white t-shirt without logo, dark navy shorts, slate-blue shoes with white sole). Keep EXACTLY the pose, joint positions, camera view, scale, cropping and position in the frame of the first image, and the same equipment (barbell with one matte black rubber plate, dumbbells, bench, cable bar only where shown). Natural proportions, visible effort and muscle definition, soft even studio light from the upper left. Isolated on a transparent background, no floor, no shadow, no text, no logos. The blue area in the first image marks the trained muscle: show exactly this anatomical muscle with a clean, crisp-edged translucent cobalt-blue tint that follows the real muscle shape, also through clothing; nothing else is tinted.",
+  "size": "1024x1536",
+  "images": [
+   "quelle/fig-lat_pulldown-1.png",
+   "erzeugt/setfolio-kniebeuge.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "fig-lunge-0",
+  "prompt": "The first image is a crude 3D figure. Redraw it as a believable photograph of the athlete shown in the second image (same man, same face, same white t-shirt without logo, dark navy shorts, slate-blue shoes with white sole). Keep EXACTLY the pose, joint positions, camera view, scale, cropping and position in the frame of the first image, and the same equipment (barbell with one matte black rubber plate, dumbbells, bench, cable bar only where shown). Natural proportions, visible effort and muscle definition, soft even studio light from the upper left. Isolated on a transparent background, no floor, no shadow, no text, no logos. The blue area in the first image marks the trained muscle: show exactly this anatomical muscle with a clean, crisp-edged translucent cobalt-blue tint that follows the real muscle shape, also through clothing; nothing else is tinted.",
+  "size": "1024x1536",
+  "images": [
+   "quelle/fig-lunge-0.png",
+   "erzeugt/setfolio-kniebeuge.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "fig-lunge-1",
+  "prompt": "The first image is a crude 3D figure. Redraw it as a believable photograph of the athlete shown in the second image (same man, same face, same white t-shirt without logo, dark navy shorts, slate-blue shoes with white sole). Keep EXACTLY the pose, joint positions, camera view, scale, cropping and position in the frame of the first image, and the same equipment (barbell with one matte black rubber plate, dumbbells, bench, cable bar only where shown). Natural proportions, visible effort and muscle definition, soft even studio light from the upper left. Isolated on a transparent background, no floor, no shadow, no text, no logos. The blue area in the first image marks the trained muscle: show exactly this anatomical muscle with a clean, crisp-edged translucent cobalt-blue tint that follows the real muscle shape, also through clothing; nothing else is tinted.",
+  "size": "1024x1024",
+  "images": [
+   "quelle/fig-lunge-1.png",
+   "erzeugt/setfolio-kniebeuge.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "fig-muscle-abs",
+  "prompt": "The first image is a crude 3D figure. Redraw it as a believable photograph of the athlete shown in the second image (same man, same face, same white t-shirt without logo, dark navy shorts, slate-blue shoes with white sole). Keep EXACTLY the pose, joint positions, camera view, scale, cropping and position in the frame of the first image, and the same equipment (barbell with one matte black rubber plate, dumbbells, bench, cable bar only where shown). Natural proportions, visible effort and muscle definition, soft even studio light from the upper left. Isolated on a transparent background, no floor, no shadow, no text, no logos. The blue area in the first image marks the trained muscle: show exactly this anatomical muscle with a clean, crisp-edged translucent cobalt-blue tint that follows the real muscle shape, also through clothing; nothing else is tinted. The body is cut off by the picture edges exactly as in the first image; the figure fills the frame.",
+  "size": "1024x1024",
+  "images": [
+   "quelle/fig-muscle-abs.png",
+   "erzeugt/setfolio-kniebeuge.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "fig-muscle-back",
+  "prompt": "The first image is a crude 3D figure. Redraw it as a believable photograph of the athlete shown in the second image (same man, same face, same white t-shirt without logo, dark navy shorts, slate-blue shoes with white sole). Keep EXACTLY the pose, joint positions, camera view, scale, cropping and position in the frame of the first image, and the same equipment (barbell with one matte black rubber plate, dumbbells, bench, cable bar only where shown). Natural proportions, visible effort and muscle definition, soft even studio light from the upper left. Isolated on a transparent background, no floor, no shadow, no text, no logos. The blue area in the first image marks the trained muscle: show exactly this anatomical muscle with a clean, crisp-edged translucent cobalt-blue tint that follows the real muscle shape, also through clothing; nothing else is tinted. The body is cut off by the picture edges exactly as in the first image; the figure fills the frame.",
+  "size": "1024x1024",
+  "images": [
+   "quelle/fig-muscle-back.png",
+   "erzeugt/setfolio-kniebeuge.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "fig-muscle-biceps",
+  "prompt": "The first image is a crude 3D figure. Redraw it as a believable photograph of the athlete shown in the second image (same man, same face, same white t-shirt without logo, dark navy shorts, slate-blue shoes with white sole). Keep EXACTLY the pose, joint positions, camera view, scale, cropping and position in the frame of the first image, and the same equipment (barbell with one matte black rubber plate, dumbbells, bench, cable bar only where shown). Natural proportions, visible effort and muscle definition, soft even studio light from the upper left. Isolated on a transparent background, no floor, no shadow, no text, no logos. The blue area in the first image marks the trained muscle: show exactly this anatomical muscle with a clean, crisp-edged translucent cobalt-blue tint that follows the real muscle shape, also through clothing; nothing else is tinted. The body is cut off by the picture edges exactly as in the first image; the figure fills the frame.",
+  "size": "1024x1024",
+  "images": [
+   "quelle/fig-muscle-biceps.png",
+   "erzeugt/setfolio-kniebeuge.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "fig-muscle-calves",
+  "prompt": "The first image is a crude 3D figure. Redraw it as a believable photograph of the athlete shown in the second image (same man, same face, same white t-shirt without logo, dark navy shorts, slate-blue shoes with white sole). Keep EXACTLY the pose, joint positions, camera view, scale, cropping and position in the frame of the first image, and the same equipment (barbell with one matte black rubber plate, dumbbells, bench, cable bar only where shown). Natural proportions, visible effort and muscle definition, soft even studio light from the upper left. Isolated on a transparent background, no floor, no shadow, no text, no logos. The blue area in the first image marks the trained muscle: show exactly this anatomical muscle with a clean, crisp-edged translucent cobalt-blue tint that follows the real muscle shape, also through clothing; nothing else is tinted. The body is cut off by the picture edges exactly as in the first image; the figure fills the frame.",
+  "size": "1024x1024",
+  "images": [
+   "quelle/fig-muscle-calves.png",
+   "erzeugt/setfolio-kniebeuge.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "fig-muscle-chest",
+  "prompt": "The first image is a crude 3D figure. Redraw it as a believable photograph of the athlete shown in the second image (same man, same face, same white t-shirt without logo, dark navy shorts, slate-blue shoes with white sole). Keep EXACTLY the pose, joint positions, camera view, scale, cropping and position in the frame of the first image, and the same equipment (barbell with one matte black rubber plate, dumbbells, bench, cable bar only where shown). Natural proportions, visible effort and muscle definition, soft even studio light from the upper left. Isolated on a transparent background, no floor, no shadow, no text, no logos. The blue area in the first image marks the trained muscle: show exactly this anatomical muscle with a clean, crisp-edged translucent cobalt-blue tint that follows the real muscle shape, also through clothing; nothing else is tinted. The body is cut off by the picture edges exactly as in the first image; the figure fills the frame.",
+  "size": "1024x1024",
+  "images": [
+   "quelle/fig-muscle-chest.png",
+   "erzeugt/setfolio-kniebeuge.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "fig-muscle-forearms",
+  "prompt": "The first image is a crude 3D figure. Redraw it as a believable photograph of the athlete shown in the second image (same man, same face, same white t-shirt without logo, dark navy shorts, slate-blue shoes with white sole). Keep EXACTLY the pose, joint positions, camera view, scale, cropping and position in the frame of the first image, and the same equipment (barbell with one matte black rubber plate, dumbbells, bench, cable bar only where shown). Natural proportions, visible effort and muscle definition, soft even studio light from the upper left. Isolated on a transparent background, no floor, no shadow, no text, no logos. The blue area in the first image marks the trained muscle: show exactly this anatomical muscle with a clean, crisp-edged translucent cobalt-blue tint that follows the real muscle shape, also through clothing; nothing else is tinted. The body is cut off by the picture edges exactly as in the first image; the figure fills the frame.",
+  "size": "1024x1024",
+  "images": [
+   "quelle/fig-muscle-forearms.png",
+   "erzeugt/setfolio-kniebeuge.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "fig-muscle-fullBody",
+  "prompt": "The first image is a crude 3D figure. Redraw it as a believable photograph of the athlete shown in the second image (same man, same face, same white t-shirt without logo, dark navy shorts, slate-blue shoes with white sole). Keep EXACTLY the pose, joint positions, camera view, scale, cropping and position in the frame of the first image, and the same equipment (barbell with one matte black rubber plate, dumbbells, bench, cable bar only where shown). Natural proportions, visible effort and muscle definition, soft even studio light from the upper left. Isolated on a transparent background, no floor, no shadow, no text, no logos. The blue area in the first image marks the trained muscle: show exactly this anatomical muscle with a clean, crisp-edged translucent cobalt-blue tint that follows the real muscle shape, also through clothing; nothing else is tinted.",
+  "size": "1024x1024",
+  "images": [
+   "quelle/fig-muscle-fullBody.png",
+   "erzeugt/setfolio-kniebeuge.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "fig-muscle-glutes",
+  "prompt": "The first image is a crude 3D figure. Redraw it as a believable photograph of the athlete shown in the second image (same man, same face, same white t-shirt without logo, dark navy shorts, slate-blue shoes with white sole). Keep EXACTLY the pose, joint positions, camera view, scale, cropping and position in the frame of the first image, and the same equipment (barbell with one matte black rubber plate, dumbbells, bench, cable bar only where shown). Natural proportions, visible effort and muscle definition, soft even studio light from the upper left. Isolated on a transparent background, no floor, no shadow, no text, no logos. The blue area in the first image marks the trained muscle: show exactly this anatomical muscle with a clean, crisp-edged translucent cobalt-blue tint that follows the real muscle shape, also through clothing; nothing else is tinted. The body is cut off by the picture edges exactly as in the first image; the figure fills the frame.",
+  "size": "1024x1024",
+  "images": [
+   "quelle/fig-muscle-glutes.png",
+   "erzeugt/setfolio-kniebeuge.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "fig-muscle-hamstrings",
+  "prompt": "The first image is a crude 3D figure. Redraw it as a believable photograph of the athlete shown in the second image (same man, same face, same white t-shirt without logo, dark navy shorts, slate-blue shoes with white sole). Keep EXACTLY the pose, joint positions, camera view, scale, cropping and position in the frame of the first image, and the same equipment (barbell with one matte black rubber plate, dumbbells, bench, cable bar only where shown). Natural proportions, visible effort and muscle definition, soft even studio light from the upper left. Isolated on a transparent background, no floor, no shadow, no text, no logos. The blue area in the first image marks the trained muscle: show exactly this anatomical muscle with a clean, crisp-edged translucent cobalt-blue tint that follows the real muscle shape, also through clothing; nothing else is tinted. The body is cut off by the picture edges exactly as in the first image; the figure fills the frame.",
+  "size": "1024x1024",
+  "images": [
+   "quelle/fig-muscle-hamstrings.png",
+   "erzeugt/setfolio-kniebeuge.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "fig-muscle-lowerBack",
+  "prompt": "The first image is a crude 3D figure. Redraw it as a believable photograph of the athlete shown in the second image (same man, same face, same white t-shirt without logo, dark navy shorts, slate-blue shoes with white sole). Keep EXACTLY the pose, joint positions, camera view, scale, cropping and position in the frame of the first image, and the same equipment (barbell with one matte black rubber plate, dumbbells, bench, cable bar only where shown). Natural proportions, visible effort and muscle definition, soft even studio light from the upper left. Isolated on a transparent background, no floor, no shadow, no text, no logos. The blue area in the first image marks the trained muscle: show exactly this anatomical muscle with a clean, crisp-edged translucent cobalt-blue tint that follows the real muscle shape, also through clothing; nothing else is tinted. The body is cut off by the picture edges exactly as in the first image; the figure fills the frame.",
+  "size": "1024x1024",
+  "images": [
+   "quelle/fig-muscle-lowerBack.png",
+   "erzeugt/setfolio-kniebeuge.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "fig-muscle-quadriceps",
+  "prompt": "The first image is a crude 3D figure. Redraw it as a believable photograph of the athlete shown in the second image (same man, same face, same white t-shirt without logo, dark navy shorts, slate-blue shoes with white sole). Keep EXACTLY the pose, joint positions, camera view, scale, cropping and position in the frame of the first image, and the same equipment (barbell with one matte black rubber plate, dumbbells, bench, cable bar only where shown). Natural proportions, visible effort and muscle definition, soft even studio light from the upper left. Isolated on a transparent background, no floor, no shadow, no text, no logos. The blue area in the first image marks the trained muscle: show exactly this anatomical muscle with a clean, crisp-edged translucent cobalt-blue tint that follows the real muscle shape, also through clothing; nothing else is tinted. The body is cut off by the picture edges exactly as in the first image; the figure fills the frame.",
+  "size": "1024x1024",
+  "images": [
+   "quelle/fig-muscle-quadriceps.png",
+   "erzeugt/setfolio-kniebeuge.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "fig-muscle-shoulders",
+  "prompt": "The first image is a crude 3D figure. Redraw it as a believable photograph of the athlete shown in the second image (same man, same face, same white t-shirt without logo, dark navy shorts, slate-blue shoes with white sole). Keep EXACTLY the pose, joint positions, camera view, scale, cropping and position in the frame of the first image, and the same equipment (barbell with one matte black rubber plate, dumbbells, bench, cable bar only where shown). Natural proportions, visible effort and muscle definition, soft even studio light from the upper left. Isolated on a transparent background, no floor, no shadow, no text, no logos. The blue area in the first image marks the trained muscle: show exactly this anatomical muscle with a clean, crisp-edged translucent cobalt-blue tint that follows the real muscle shape, also through clothing; nothing else is tinted. The body is cut off by the picture edges exactly as in the first image; the figure fills the frame.",
+  "size": "1024x1024",
+  "images": [
+   "quelle/fig-muscle-shoulders.png",
+   "erzeugt/setfolio-kniebeuge.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "fig-muscle-traps",
+  "prompt": "The first image is a crude 3D figure. Redraw it as a believable photograph of the athlete shown in the second image (same man, same face, same white t-shirt without logo, dark navy shorts, slate-blue shoes with white sole). Keep EXACTLY the pose, joint positions, camera view, scale, cropping and position in the frame of the first image, and the same equipment (barbell with one matte black rubber plate, dumbbells, bench, cable bar only where shown). Natural proportions, visible effort and muscle definition, soft even studio light from the upper left. Isolated on a transparent background, no floor, no shadow, no text, no logos. The blue area in the first image marks the trained muscle: show exactly this anatomical muscle with a clean, crisp-edged translucent cobalt-blue tint that follows the real muscle shape, also through clothing; nothing else is tinted. The body is cut off by the picture edges exactly as in the first image; the figure fills the frame.",
+  "size": "1024x1024",
+  "images": [
+   "quelle/fig-muscle-traps.png",
+   "erzeugt/setfolio-kniebeuge.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "fig-muscle-triceps",
+  "prompt": "The first image is a crude 3D figure. Redraw it as a believable photograph of the athlete shown in the second image (same man, same face, same white t-shirt without logo, dark navy shorts, slate-blue shoes with white sole). Keep EXACTLY the pose, joint positions, camera view, scale, cropping and position in the frame of the first image, and the same equipment (barbell with one matte black rubber plate, dumbbells, bench, cable bar only where shown). Natural proportions, visible effort and muscle definition, soft even studio light from the upper left. Isolated on a transparent background, no floor, no shadow, no text, no logos. The blue area in the first image marks the trained muscle: show exactly this anatomical muscle with a clean, crisp-edged translucent cobalt-blue tint that follows the real muscle shape, also through clothing; nothing else is tinted. The body is cut off by the picture edges exactly as in the first image; the figure fills the frame.",
+  "size": "1024x1024",
+  "images": [
+   "quelle/fig-muscle-triceps.png",
+   "erzeugt/setfolio-kniebeuge.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "fig-overhead_press-0",
+  "prompt": "The first image is a crude 3D figure. Redraw it as a believable photograph of the athlete shown in the second image (same man, same face, same white t-shirt without logo, dark navy shorts, slate-blue shoes with white sole). Keep EXACTLY the pose, joint positions, camera view, scale, cropping and position in the frame of the first image, and the same equipment (barbell with one matte black rubber plate, dumbbells, bench, cable bar only where shown). Natural proportions, visible effort and muscle definition, soft even studio light from the upper left. Isolated on a transparent background, no floor, no shadow, no text, no logos. The blue area in the first image marks the trained muscle: show exactly this anatomical muscle with a clean, crisp-edged translucent cobalt-blue tint that follows the real muscle shape, also through clothing; nothing else is tinted.",
+  "size": "1024x1536",
+  "images": [
+   "quelle/fig-overhead_press-0.png",
+   "erzeugt/setfolio-kniebeuge.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "fig-overhead_press-1",
+  "prompt": "The first image is a crude 3D figure. Redraw it as a believable photograph of the athlete shown in the second image (same man, same face, same white t-shirt without logo, dark navy shorts, slate-blue shoes with white sole). Keep EXACTLY the pose, joint positions, camera view, scale, cropping and position in the frame of the first image, and the same equipment (barbell with one matte black rubber plate, dumbbells, bench, cable bar only where shown). Natural proportions, visible effort and muscle definition, soft even studio light from the upper left. Isolated on a transparent background, no floor, no shadow, no text, no logos. The blue area in the first image marks the trained muscle: show exactly this anatomical muscle with a clean, crisp-edged translucent cobalt-blue tint that follows the real muscle shape, also through clothing; nothing else is tinted.",
+  "size": "1024x1536",
+  "images": [
+   "quelle/fig-overhead_press-1.png",
+   "erzeugt/setfolio-kniebeuge.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "fig-plank-0",
+  "prompt": "The first image is a crude 3D figure. Redraw it as a believable photograph of the athlete shown in the second image (same man, same face, same white t-shirt without logo, dark navy shorts, slate-blue shoes with white sole). Keep EXACTLY the pose, joint positions, camera view, scale, cropping and position in the frame of the first image, and the same equipment (barbell with one matte black rubber plate, dumbbells, bench, cable bar only where shown). Natural proportions, visible effort and muscle definition, soft even studio light from the upper left. Isolated on a transparent background, no floor, no shadow, no text, no logos. The blue area in the first image marks the trained muscle: show exactly this anatomical muscle with a clean, crisp-edged translucent cobalt-blue tint that follows the real muscle shape, also through clothing; nothing else is tinted.",
+  "size": "1536x1024",
+  "images": [
+   "quelle/fig-plank-0.png",
+   "erzeugt/setfolio-kniebeuge.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "fig-push_up-0",
+  "prompt": "The first image is a crude 3D figure. Redraw it as a believable photograph of the athlete shown in the second image (same man, same face, same white t-shirt without logo, dark navy shorts, slate-blue shoes with white sole). Keep EXACTLY the pose, joint positions, camera view, scale, cropping and position in the frame of the first image, and the same equipment (barbell with one matte black rubber plate, dumbbells, bench, cable bar only where shown). Natural proportions, visible effort and muscle definition, soft even studio light from the upper left. Isolated on a transparent background, no floor, no shadow, no text, no logos. The blue area in the first image marks the trained muscle: show exactly this anatomical muscle with a clean, crisp-edged translucent cobalt-blue tint that follows the real muscle shape, also through clothing; nothing else is tinted.",
+  "size": "1536x1024",
+  "images": [
+   "quelle/fig-push_up-0.png",
+   "erzeugt/setfolio-kniebeuge.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "fig-push_up-1",
+  "prompt": "The first image is a crude 3D figure. Redraw it as a believable photograph of the athlete shown in the second image (same man, same face, same white t-shirt without logo, dark navy shorts, slate-blue shoes with white sole). Keep EXACTLY the pose, joint positions, camera view, scale, cropping and position in the frame of the first image, and the same equipment (barbell with one matte black rubber plate, dumbbells, bench, cable bar only where shown). Natural proportions, visible effort and muscle definition, soft even studio light from the upper left. Isolated on a transparent background, no floor, no shadow, no text, no logos. The blue area in the first image marks the trained muscle: show exactly this anatomical muscle with a clean, crisp-edged translucent cobalt-blue tint that follows the real muscle shape, also through clothing; nothing else is tinted.",
+  "size": "1536x1024",
+  "images": [
+   "quelle/fig-push_up-1.png",
+   "erzeugt/setfolio-kniebeuge.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "fig-squat-0",
+  "prompt": "The first image is a crude 3D figure. Redraw it as a believable photograph of the athlete shown in the second image (same man, same face, same white t-shirt without logo, dark navy shorts, slate-blue shoes with white sole). Keep EXACTLY the pose, joint positions, camera view, scale, cropping and position in the frame of the first image, and the same equipment (barbell with one matte black rubber plate, dumbbells, bench, cable bar only where shown). Natural proportions, visible effort and muscle definition, soft even studio light from the upper left. Isolated on a transparent background, no floor, no shadow, no text, no logos. The blue area in the first image marks the trained muscle: show exactly this anatomical muscle with a clean, crisp-edged translucent cobalt-blue tint that follows the real muscle shape, also through clothing; nothing else is tinted.",
+  "size": "1024x1536",
+  "images": [
+   "quelle/fig-squat-0.png",
+   "erzeugt/setfolio-kniebeuge.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "fig-squat-1",
+  "prompt": "The first image is a crude 3D figure. Redraw it as a believable photograph of the athlete shown in the second image (same man, same face, same white t-shirt without logo, dark navy shorts, slate-blue shoes with white sole). Keep EXACTLY the pose, joint positions, camera view, scale, cropping and position in the frame of the first image, and the same equipment (barbell with one matte black rubber plate, dumbbells, bench, cable bar only where shown). Natural proportions, visible effort and muscle definition, soft even studio light from the upper left. Isolated on a transparent background, no floor, no shadow, no text, no logos. The blue area in the first image marks the trained muscle: show exactly this anatomical muscle with a clean, crisp-edged translucent cobalt-blue tint that follows the real muscle shape, also through clothing; nothing else is tinted.",
+  "size": "1024x1536",
+  "images": [
+   "quelle/fig-squat-1.png",
+   "erzeugt/setfolio-kniebeuge.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "fig-stand",
+  "prompt": "The first image is a crude 3D figure. Redraw it as a believable photograph of the athlete shown in the second image (same man, same face, same white t-shirt without logo, dark navy shorts, slate-blue shoes with white sole). Keep EXACTLY the pose, joint positions, camera view, scale, cropping and position in the frame of the first image, and the same equipment (barbell with one matte black rubber plate, dumbbells, bench, cable bar only where shown). Natural proportions, visible effort and muscle definition, soft even studio light from the upper left. Isolated on a transparent background, no floor, no shadow, no text, no logos. No coloured muscles.",
+  "size": "1024x1024",
+  "images": [
+   "quelle/fig-stand.png",
+   "erzeugt/setfolio-kniebeuge.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "kleid-bag",
+  "prompt": "Redraw this template as a real product photograph of one leather handbag, front view, no person, no hanger, no label, no logo. Keep the outline, position and scale of the template. Real fabric or leather texture, natural slight folds, real seams. The garment is plain neutral very light grey, almost white, so it can be tinted later. Soft even light, isolated on transparent background, no shadow, no text.",
+  "size": "1024x1536",
+  "images": [
+   "quelle/stoff-bag.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "kleid-chino",
+  "prompt": "Redraw this template as a real product photograph of one cotton chinos, front view, no person, no hanger, no label, no logo. Keep the outline, position and scale of the template. Real fabric or leather texture, natural slight folds, real seams. The garment is plain neutral very light grey, almost white, so it can be tinted later. Soft even light, isolated on transparent background, no shadow, no text.",
+  "size": "1024x1536",
+  "images": [
+   "quelle/stoff-chino.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "kleid-coat",
+  "prompt": "Redraw this template as a real product photograph of one wool coat, front view, no person, no hanger, no label, no logo. Keep the outline, position and scale of the template. Real fabric or leather texture, natural slight folds, real seams. The garment is plain neutral very light grey, almost white, so it can be tinted later. Soft even light, isolated on transparent background, no shadow, no text.",
+  "size": "1024x1536",
+  "images": [
+   "quelle/stoff-coat.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "kleid-dress",
+  "prompt": "Redraw this template as a real product photograph of one simple dress, front view, no person, no hanger, no label, no logo. Keep the outline, position and scale of the template. Real fabric or leather texture, natural slight folds, real seams. The garment is plain neutral very light grey, almost white, so it can be tinted later. Soft even light, isolated on transparent background, no shadow, no text.",
+  "size": "1024x1536",
+  "images": [
+   "quelle/stoff-dress.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "kleid-jeans",
+  "prompt": "Redraw this template as a real product photograph of one jeans with visible denim seams, front view, no person, no hanger, no label, no logo. Keep the outline, position and scale of the template. Real fabric or leather texture, natural slight folds, real seams. The garment is plain neutral very light grey, almost white, so it can be tinted later. Soft even light, isolated on transparent background, no shadow, no text.",
+  "size": "1024x1536",
+  "images": [
+   "quelle/stoff-jeans.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "kleid-knit",
+  "prompt": "Redraw this template as a real product photograph of one knitted jumper, front view, no person, no hanger, no label, no logo. Keep the outline, position and scale of the template. Real fabric or leather texture, natural slight folds, real seams. The garment is plain neutral very light grey, almost white, so it can be tinted later. Soft even light, isolated on transparent background, no shadow, no text.",
+  "size": "1024x1024",
+  "images": [
+   "quelle/stoff-knit.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "kleid-loafer",
+  "prompt": "Redraw this template as a real product photograph of one pair of leather loafers, front view, no person, no hanger, no label, no logo. Keep the outline, position and scale of the template. Real fabric or leather texture, natural slight folds, real seams. The garment is plain neutral very light grey, almost white, so it can be tinted later. Soft even light, isolated on transparent background, no shadow, no text.",
+  "size": "1024x1536",
+  "images": [
+   "quelle/stoff-loafer.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "kleid-ring",
+  "prompt": "Redraw this template as a real product photograph of one plain ring, front view, no person, no hanger, no label, no logo. Keep the outline, position and scale of the template. Real fabric or leather texture, natural slight folds, real seams. The garment is plain neutral very light grey, almost white, so it can be tinted later. Soft even light, isolated on transparent background, no shadow, no text.",
+  "size": "1024x1024",
+  "images": [
+   "quelle/stoff-ring.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "kleid-scarf",
+  "prompt": "Redraw this template as a real product photograph of one scarf, front view, no person, no hanger, no label, no logo. Keep the outline, position and scale of the template. Real fabric or leather texture, natural slight folds, real seams. The garment is plain neutral very light grey, almost white, so it can be tinted later. Soft even light, isolated on transparent background, no shadow, no text.",
+  "size": "1024x1536",
+  "images": [
+   "quelle/stoff-scarf.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "kleid-shirt",
+  "prompt": "Redraw this template as a real product photograph of one button shirt, front view, no person, no hanger, no label, no logo. Keep the outline, position and scale of the template. Real fabric or leather texture, natural slight folds, real seams. The garment is plain neutral very light grey, almost white, so it can be tinted later. Soft even light, isolated on transparent background, no shadow, no text.",
+  "size": "1024x1024",
+  "images": [
+   "quelle/stoff-shirt.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "kleid-shorts",
+  "prompt": "Redraw this template as a real product photograph of one shorts, front view, no person, no hanger, no label, no logo. Keep the outline, position and scale of the template. Real fabric or leather texture, natural slight folds, real seams. The garment is plain neutral very light grey, almost white, so it can be tinted later. Soft even light, isolated on transparent background, no shadow, no text.",
+  "size": "1024x1024",
+  "images": [
+   "quelle/stoff-shorts.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "kleid-skirt",
+  "prompt": "Redraw this template as a real product photograph of one skirt, front view, no person, no hanger, no label, no logo. Keep the outline, position and scale of the template. Real fabric or leather texture, natural slight folds, real seams. The garment is plain neutral very light grey, almost white, so it can be tinted later. Soft even light, isolated on transparent background, no shadow, no text.",
+  "size": "1024x1536",
+  "images": [
+   "quelle/stoff-skirt.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "kleid-sneaker",
+  "prompt": "Redraw this template as a real product photograph of one pair of clean plain sneakers, front view, no person, no hanger, no label, no logo. Keep the outline, position and scale of the template. Real fabric or leather texture, natural slight folds, real seams. The garment is plain neutral very light grey, almost white, so it can be tinted later. Soft even light, isolated on transparent background, no shadow, no text.",
+  "size": "1024x1536",
+  "images": [
+   "quelle/stoff-sneaker.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "kleid-tee",
+  "prompt": "Redraw this template as a real product photograph of one t-shirt, front view, no person, no hanger, no label, no logo. Keep the outline, position and scale of the template. Real fabric or leather texture, natural slight folds, real seams. The garment is plain neutral very light grey, almost white, so it can be tinted later. Soft even light, isolated on transparent background, no shadow, no text.",
+  "size": "1024x1024",
+  "images": [
+   "quelle/stoff-tee.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "kleid-trousers",
+  "prompt": "Redraw this template as a real product photograph of one tailored trousers with pressed crease, front view, no person, no hanger, no label, no logo. Keep the outline, position and scale of the template. Real fabric or leather texture, natural slight folds, real seams. The garment is plain neutral very light grey, almost white, so it can be tinted later. Soft even light, isolated on transparent background, no shadow, no text.",
+  "size": "1024x1536",
+  "images": [
+   "quelle/stoff-trousers.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "essen-bowl",
+  "prompt": "Photograph the same dish with the same ingredients in the same amounts as in this picture, but seen exactly from above, served on one round plain white plate or, for liquid or mixed dishes, in one round plain white bowl; the whole round rim is visible and centred and fills about 90 percent of the square. Appetising, clearly separated ingredients, natural imperfections, soft neutral daylight from the upper left, true colours. Isolated on transparent background, no cutlery, no table, no text.",
+  "size": "1024x1024",
+  "images": [
+   "quelle/demo-bowl.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "essen-chicken",
+  "prompt": "Photograph the same dish with the same ingredients in the same amounts as in this picture, but seen exactly from above, served on one round plain white plate or, for liquid or mixed dishes, in one round plain white bowl; the whole round rim is visible and centred and fills about 90 percent of the square. Appetising, clearly separated ingredients, natural imperfections, soft neutral daylight from the upper left, true colours. Isolated on transparent background, no cutlery, no table, no text.",
+  "size": "1024x1024",
+  "images": [
+   "quelle/demo-chicken.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "essen-curry",
+  "prompt": "Photograph the same dish with the same ingredients in the same amounts as in this picture, but seen exactly from above, served on one round plain white plate or, for liquid or mixed dishes, in one round plain white bowl; the whole round rim is visible and centred and fills about 90 percent of the square. Appetising, clearly separated ingredients, natural imperfections, soft neutral daylight from the upper left, true colours. Isolated on transparent background, no cutlery, no table, no text.",
+  "size": "1024x1024",
+  "images": [
+   "quelle/demo-curry.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "essen-oats",
+  "prompt": "Photograph the same dish with the same ingredients in the same amounts as in this picture, but seen exactly from above, served on one round plain white plate or, for liquid or mixed dishes, in one round plain white bowl; the whole round rim is visible and centred and fills about 90 percent of the square. Appetising, clearly separated ingredients, natural imperfections, soft neutral daylight from the upper left, true colours. Isolated on transparent background, no cutlery, no table, no text.",
+  "size": "1024x1024",
+  "images": [
+   "quelle/demo-oats.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "essen-pasta",
+  "prompt": "Photograph the same dish with the same ingredients in the same amounts as in this picture, but seen exactly from above, served on one round plain white plate or, for liquid or mixed dishes, in one round plain white bowl; the whole round rim is visible and centred and fills about 90 percent of the square. Appetising, clearly separated ingredients, natural imperfections, soft neutral daylight from the upper left, true colours. Isolated on transparent background, no cutlery, no table, no text.",
+  "size": "1024x1024",
+  "images": [
+   "quelle/demo-pasta.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "essen-salad",
+  "prompt": "Photograph the same dish with the same ingredients in the same amounts as in this picture, but seen exactly from above, served on one round plain white plate or, for liquid or mixed dishes, in one round plain white bowl; the whole round rim is visible and centred and fills about 90 percent of the square. Appetising, clearly separated ingredients, natural imperfections, soft neutral daylight from the upper left, true colours. Isolated on transparent background, no cutlery, no table, no text.",
+  "size": "1024x1024",
+  "images": [
+   "quelle/demo-salad.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "essen-toast",
+  "prompt": "Photograph the same dish with the same ingredients in the same amounts as in this picture, but seen exactly from above, served on one round plain white plate or, for liquid or mixed dishes, in one round plain white bowl; the whole round rim is visible and centred and fills about 90 percent of the square. Appetising, clearly separated ingredients, natural imperfections, soft neutral daylight from the upper left, true colours. Isolated on transparent background, no cutlery, no table, no text.",
+  "size": "1024x1024",
+  "images": [
+   "quelle/demo-toast.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "essen-tofu",
+  "prompt": "Photograph the same dish with the same ingredients in the same amounts as in this picture, but seen exactly from above, served on one round plain white plate or, for liquid or mixed dishes, in one round plain white bowl; the whole round rim is visible and centred and fills about 90 percent of the square. Appetising, clearly separated ingredients, natural imperfections, soft neutral daylight from the upper left, true colours. Isolated on transparent background, no cutlery, no table, no text.",
+  "size": "1024x1024",
+  "images": [
+   "quelle/demo-tofu.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "farbsaison-portraet-2",
+  "prompt": "Natural daylight portrait photograph of a fictional man around forty with deep brown skin, short black hair and a short trimmed beard, dark brown eyes, frontal, eyes to camera, neutral relaxed expression, no make-up, unretouched natural skin texture. Head, neck, bare collarbones and shoulders visible, plain white tank top at the lower edge. Soft window light from the front, plain light cool grey wall, true colours, 85 mm lens. No jewellery, no text.",
+  "size": "1024x1536"
+ },
+ {
+  "name": "farbsaison-portraet-3",
+  "prompt": "Natural daylight portrait photograph of a fictional East Asian woman around thirty with straight black hair tied back, dark brown eyes, light neutral skin, frontal, eyes to camera, neutral relaxed expression, no make-up, unretouched natural skin texture. Head, neck, bare collarbones and shoulders visible, plain white tank top at the lower edge. Soft window light from the front, plain light cool grey wall, true colours, 85 mm lens. No jewellery, no text.",
+  "size": "1024x1536"
+ },
+ {
+  "name": "farbsaison-portraet-4",
+  "prompt": "Natural daylight portrait photograph of a fictional man around fifty-five with blond-grey short hair, blue eyes, fair pinkish skin, frontal, eyes to camera, neutral relaxed expression, no make-up, unretouched natural skin texture. Head, neck, bare collarbones and shoulders visible, plain white tank top at the lower edge. Soft window light from the front, plain light cool grey wall, true colours, 85 mm lens. No jewellery, no text.",
+  "size": "1024x1536"
+ },
+ {
+  "name": "farbsaison-tuch-1",
+  "prompt": "Same photograph of the same person, unchanged face, hair, light and framing. Only change: a plain matt white cotton cloth is draped smoothly around the neck and shoulders directly below the chin, as in a professional colour consultation, covering the collarbones and the whole lower part of the picture. Pure neutral white fabric with soft folds, no pattern.",
+  "size": "1024x1536",
+  "images": [
+   "erzeugt/farbsaison-portraet-1.png"
+  ]
+ },
+ {
+  "name": "leichtraum-nachher",
+  "prompt": "Same room, same camera position, same light, same furniture. The corner is now realistically tidied: clothes gone from the chair, floor clear, cardboard box gone, the same shelf sorted with the same books and boxes neatly arranged. Still an ordinary lived-in home, nothing new bought.",
+  "size": "1024x1536",
+  "images": [
+   "erzeugt/leichtraum-vorher.png"
+  ]
+ },
+ {
+  "name": "leichtraum-kueche-vorher",
+  "prompt": "Realistic smartphone photograph from above at a slight angle of an untidy open kitchen drawer: mixed utensils, batteries, tape, pens, rubber bands, keys, a small screwdriver. White ordinary kitchen, cool daylight. No readable text, no logos, no people.",
+  "size": "1024x1024"
+ },
+ {
+  "name": "laechel-1",
+  "prompt": "Realistic close-up photograph of the mouth of a fictional adult smiling naturally, from the nose tip to the chin, healthy ordinary natural teeth with a slightly yellowish ivory shade and small natural irregularities, no lipstick, natural lips and skin texture, sharp focus on the front teeth, neutral daylight. No text.",
+  "size": "1536x1024"
+ },
+ {
+  "name": "wand-ecke-1",
+  "prompt": "Realistic smartphone photograph of the upper corner of an outside wall and ceiling in an ordinary bedroom, white painted wall, with a small patch of scattered grey-black mould spots about the size of a hand in the corner. Cool daylight, edge of a window frame at the side for scale. No people, no text.",
+  "size": "1024x1536"
+ },
+ {
+  "name": "wand-fenster",
+  "prompt": "Realistic smartphone photograph of a window reveal in an ordinary kitchen: condensation on the lower edge of the glass and a few dark mould spots along the silicone joint and in the lower corner of the plaster. Cool daylight. No people, no text.",
+  "size": "1024x1536"
+ },
+ {
+  "name": "rondaro-stossfaenger",
+  "prompt": "Realistic smartphone photograph of parking damage on the front bumper corner of a white compact car: scuffed paint, a crack and grey plastic showing through. Daylight, overcast. No licence plate, no brand logo, no text, no people.",
+  "size": "1536x1024"
+ },
+ {
+  "name": "rondaro-steinschlag",
+  "prompt": "Realistic smartphone close-up of a small star-shaped stone chip in a car windscreen, seen from outside, dashboard blurred behind, daylight. No text, no logo.",
+  "size": "1536x1024"
+ },
+ {
+  "name": "fund-stuhl",
+  "prompt": "Realistic product photograph taken at home in soft neutral daylight of one old dark brown bentwood cafe chair with a woven cane seat and small scratches. Whole object visible, slightly from the front, razor sharp, true colours, honest signs of age. Isolated on transparent background, no shadow, no text.",
+  "size": "1024x1536",
+  "transparent": true
+ },
+ {
+  "name": "fund-uhr",
+  "prompt": "Realistic product photograph taken at home in soft neutral daylight of one old silver open-face pocket watch with white enamel dial, clean black roman numerals I to XII correctly arranged, small seconds dial and light wear on the case, no brand name. Whole object visible, slightly from the front, razor sharp, true colours, honest signs of age. Isolated on transparent background, no shadow, no text.",
+  "size": "1024x1024",
+  "transparent": true
+ },
+ {
+  "name": "fund-vase",
+  "prompt": "Realistic product photograph taken at home in soft neutral daylight of one mid-century ceramic vase with a matt blue-grey glaze and a tiny chip at the rim. Whole object visible, slightly from the front, razor sharp, true colours, honest signs of age. Isolated on transparent background, no shadow, no text.",
+  "size": "1024x1536",
+  "transparent": true
+ },
+ {
+  "name": "tensinote-haltung-frei",
+  "prompt": "Same person, same pose, same photograph. Remove the background: isolated on transparent background. Keep the chair, the arm, the cuff and only the front part of the table with the monitor. The bare feet or shoes stand flat side by side.",
+  "size": "1536x1024",
+  "images": [
+   "erzeugt/tensinote-haltung.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "tensinote-arm",
+  "prompt": "Clean studio photograph, close-up of a bare left upper arm and forearm resting palm up on a white table, plain grey-blue blood pressure cuff snug around the upper arm about two fingers above the crook of the elbow, tube running along the inside of the arm. Older adult, natural skin, very light cool grey background, soft daylight, no text, no logo.",
+  "size": "1536x1024"
+ },
+ {
+  "name": "formwerk-mann",
+  "prompt": "Neutral full-body studio photograph of a fictional ordinary man around forty with a slight belly, standing upright, frontal, arms slightly away from the body, plain grey t-shirt and black sports shorts, barefoot, relaxed friendly face. Even light, plain very light grey background. No text.",
+  "size": "1024x1536"
+ },
+ {
+  "name": "formwerk-frau",
+  "prompt": "Neutral full-body studio photograph of a fictional ordinary woman around forty with an average figure, standing upright, frontal, arms slightly away from the body, plain grey t-shirt and black knee-length sports leggings, barefoot, relaxed friendly face. Even light, plain very light grey background. No text.",
+  "size": "1024x1536"
+ },
+ {
+  "name": "metriva-fliesen",
+  "prompt": "Realistic smartphone photograph taken by a craftsman on site: a bathroom wall half covered with large light grey tiles, tile spacers, adhesive on the bare half, bucket and trowel on the floor. Ordinary building site light, honest details, slight disorder, no people, no readable text, no logos.",
+  "size": "1024x1024"
+ },
+ {
+  "name": "metriva-maler",
+  "prompt": "Realistic smartphone photograph taken by a craftsman on site: a living room being painted, half of the wall freshly white, masking tape and film on the skirting board, ladder and roller. Ordinary building site light, honest details, slight disorder, no people, no readable text, no logos.",
+  "size": "1024x1024"
+ },
+ {
+  "name": "metriva-terrasse",
+  "prompt": "Realistic smartphone photograph taken by a craftsman on site: a wooden terrace under construction, larch boards laid on the substructure, half finished, cordless screwdriver on the boards. Ordinary building site light, honest details, slight disorder, no people, no readable text, no logos.",
+  "size": "1024x1024"
+ },
+ {
+  "name": "metriva-trockenbau",
+  "prompt": "Realistic smartphone photograph taken by a craftsman on site: a drywall partition with visible metal studs and mineral wool, one side already boarded, filled joints. Ordinary building site light, honest details, slight disorder, no people, no readable text, no logos.",
+  "size": "1024x1024"
+ },
+ {
+  "name": "finmetra-forelle",
+  "prompt": "Realistic smartphone photograph of one whole freshly caught brown trout lying flat on its side on wet green grass, seen exactly from above, head to the left, complete from mouth to tail fin with free space around it, natural colours with red and black spots, alive and shiny. No people, no text, no tools.",
+  "size": "1536x1024"
+ },
+ {
+  "name": "finmetra-hecht",
+  "prompt": "Realistic smartphone photograph of one whole freshly caught northern pike lying flat on its side on a wet dark green unhooking mat, seen exactly from above, head to the left, complete from mouth to tail fin with free space around it. No people, no text, no tools.",
+  "size": "1536x1024"
+ },
+ {
+  "name": "rasen-1",
+  "prompt": "Realistic smartphone photograph of a small home garden lawn seen from standing height, patchy and pale after winter with thin spots, some moss and a few dandelions, wooden fence and shrubs behind, overcast daylight. No people, no text.",
+  "size": "1024x1536"
  }
 ]

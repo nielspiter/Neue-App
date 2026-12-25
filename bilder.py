@@ -4,7 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 KEY = os.environ["OPENAI_API_KEY"]
 JOBS = json.load(open("bilder.json"))
-LIMIT = 45  # Kostenbremse je Lauf
+LIMIT = 110  # Kostenbremse je Lauf
 os.makedirs("erzeugt", exist_ok=True)
 
 
@@ -45,7 +45,7 @@ def run(job):
 
 
 todo = [j for j in JOBS if not os.path.exists(f"erzeugt/{j['name']}.png")][:LIMIT]
-with ThreadPoolExecutor(4) as pool:
+with ThreadPoolExecutor(8) as pool:
     result = dict(pool.map(run, todo))
 log = "erzeugt/verbrauch.json"
 old = json.load(open(log)) if os.path.exists(log) else {}
