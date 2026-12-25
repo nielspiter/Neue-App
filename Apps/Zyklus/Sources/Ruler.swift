@@ -1,6 +1,6 @@
 import Foundation
 
-/// Reine Rechnungen für Blüte, Kalender und Verlauf und für die
+/// Reine Rechnungen für Kalender und Verlauf und für die
 /// Hervorhebung von „Periode hat begonnen“. Ohne Oberfläche, damit sie getestet werden können.
 
 /// Ein Zyklus auf dem Lineal: Tage 1-basiert ab dem ersten Periodentag, exakt skaliert (ein Tag = gleiche Breite).
@@ -395,58 +395,6 @@ extension CalendarLegend {
             }
         }
         return result
-    }
-}
-
-/// Die Blüte auf „Heute“: ein Blatt je Zyklustag, Tag 1 oben, dann im Uhrzeigersinn.
-struct FlowerModel: Equatable, Sendable {
-    enum Tone: Equatable, Sendable { case period, fertile, plain }
-
-    struct Petal: Equatable, Identifiable, Sendable {
-        /// Zyklustag (1 = erster Periodentag).
-        var day: Int
-        var tone: Tone
-        /// Kommende Tage sind nur umrandet.
-        var isComing: Bool
-        var isToday: Bool
-        var id: Int { day }
-    }
-
-    /// Mehr Blätter lassen sich nicht mehr zählen; ein so langer Zyklus endet beim letzten Blatt.
-    static let maxPetals = 60
-
-    var petals: [Petal]
-
-    static func make(_ arc: ArcDays) -> FlowerModel {
-        let count = min(max(arc.days, 1), maxPetals)
-        let today = min(arc.today, count)
-        let petals = (1...count).map { day -> Petal in
-            let tone: Tone
-            if day <= arc.periodDays {
-                tone = .period
-            } else if arc.fertile?.contains(day) == true {
-                tone = .fertile
-            } else {
-                tone = .plain
-            }
-            return Petal(day: day, tone: tone, isComing: day > today, isToday: day == today)
-        }
-        return FlowerModel(petals: petals)
-    }
-
-    /// Leere Blüte vor der ersten Periode.
-    static func empty(days: Int) -> FlowerModel {
-        let count = min(max(days, 1), maxPetals)
-        return FlowerModel(petals: (1...count).map { Petal(day: $0, tone: .plain, isComing: true, isToday: false) })
-    }
-
-    /// Blatt unter dem Finger: der Winkel ab oben im Uhrzeigersinn. In der Mitte (innerhalb von `hole`) keines.
-    static func day(at point: CGPoint, center: CGPoint, hole: CGFloat, count: Int) -> Int? {
-        let dx = Double(point.x - center.x), dy = Double(point.y - center.y)
-        guard count > 0, (dx * dx + dy * dy).squareRoot() > Double(hole) else { return nil }
-        var turn = atan2(dx, -dy) / (2 * Double.pi)
-        if turn < 0 { turn += 1 }
-        return Int((turn * Double(count)).rounded()) % count + 1
     }
 }
 

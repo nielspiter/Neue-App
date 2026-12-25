@@ -167,7 +167,8 @@ enum AppRecipe {
     static let sampleYearly = 35.99
     static let sampleMonthly = 6.99
 
-    /// Berechnet wie `config`, damit die Bezahlseite nach dem Umschalten der Sprache in der neuen Sprache steht.
+    /// Inhalt für die Bezahlseite des Kerns. Calendula zeigt ihre eigene (`CyclePaywall`); der Kern verlangt den Inhalt
+    /// trotzdem. Berechnet wie `config`, damit er nach dem Umschalten der Sprache stimmt.
     static var paywall: PaywallContent { PaywallContent(
         headline: T("paywall.headline"),
         subheadline: T("paywall.sub"),
@@ -178,12 +179,6 @@ enum AppRecipe {
             PaywallBenefit(systemImage: "chart.bar", text: T("paywall.b.patterns"), premiumValue: "✓"),
             PaywallBenefit(systemImage: "doc.richtext", text: T("paywall.b.reportAll"), premiumValue: "✓")
         ],
-        // Rosette statt Blatt (Blindtest v13: `leaf` ist fast das Bezahlseiten-Symbol von Ketoblick, `leaf.circle.fill`).
-        // Die Rosette ist rund mit gewelltem Rand wie eine Blüte von vorn und steht zugleich für „Auszeichnung/Premium“.
-        // Der Kern nimmt hier nur ein SF-Symbol, kein Bild. Geprüft: Ringelblume/Korbblüte gibt es in den SF Symbols
-        // nicht; `camera.macro` ist eine Tulpe (Blindtest v11), `sun.max` ist Ketoblicks Heute-Reiter, `rays` sieht aus
-        // wie ein Lade-Kreisel, `sparkles` steht für KI. Die eigene Ringelblume (CalendulaMark) braucht eine
-        // Kern-Änderung (offen, BEGRUENDUNG.md).
         symbol: "rosette",
         freeNote: T("paywall.free")
     ) }
@@ -199,16 +194,11 @@ enum AppRecipe {
     /// Fragebogen: Begrüßung mit Grenzen, Ziel, übliche Längen, Geburtsjahr (ab 16).
     static var questions: [OnboardingQuestion] {
         [
-            // Begrüßung mit App-Namen, drei Zeilen mit eigenen Symbolen statt Haken-Liste und dem Hinweis „nicht zur
-            // Verhütung“ als kleiner Fußtext über dem Knopf (Blindtest 15.12.). Bild „Begruessung“ = Blüte der
-            // Startseite (Assets, hell/dunkel, erzeugt von bild/begruessung.py; Blindtest 17.12.).
+            // Begrüßung: eine Frage, ein Satz und das echte Ergebnis als Bild (`WelcomePicture`, als `onboardingHero`
+            // in ZyklusApp gesetzt). Darunter klein, was die App nicht ist.
             OnboardingQuestion(
                 id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .showcase(imageName: "Begruessung", lines: [
-                    ShowcaseLine(T("q.welcome.b1"), systemImage: "lock"),
-                    ShowcaseLine(T("q.welcome.b2"), systemImage: "calendar"),
-                    ShowcaseLine(T("q.welcome.b3"), systemImage: "doc.text")
-                ], footnote: T("q.welcome.b4"))
+                kind: .info(systemImage: "calendar", bullets: [])
             ),
             OnboardingQuestion(
                 id: "goal", title: T("q.goal.title"), subtitle: T("q.goal.sub"),
@@ -263,7 +253,7 @@ enum AppRecipe {
 ///   6,4:1. Auf dem Grund steht er nur als Zeichen (Kern-Grund #F2F2F7 4,05:1, App-Grund #F6F7F9 4,21:1, Grenze für
 ///   Zeichen 3:1): Text auf dem Grund schreibt die App in `coralText`, auch über `tint` (RootView). Der Kern schreibt
 ///   Akzent-Text in Calendula nur auf weiße Karten (Tarif-Zeilen, Abzeichen-Banner).
-/// - Auswahl `coralSelect` hell #FBD9D5 mit Schrift #A8322A 5,1:1; dunkel #4A2220 mit Schrift #FF9A90 6,7:1.
+/// - Auswahl `coralSelect` hell #FFE4D3 mit Schrift #A8322A 5,4:1; dunkel #46291C mit Schrift #FFB08F 7,5:1.
 /// Abstand zu anderen Apps: Koralle ist im STILREGISTER nur für Calendula gewählt (Wohnidee „Terrazzo“ #E2553F und
 /// Pulsbuch „Wochendose“ #FF6F59 sind nur verworfene Vorschläge). Himmelblau bleibt nur für fruchtbare Tage.
 enum Palette {
@@ -294,13 +284,12 @@ enum Palette {
     static let mute = dyn(0x6B7280, 0x9298A3)
     /// Feine Linien und Ränder.
     static let line = dyn(0xECEDF0, 0x26272E)
-    /// Leere Spur im Zyklus-Band. Dunkel #3A3C45 statt #2C2D34 (Blindtest v10: Spur auf der fast schwarzen Karte kaum zu
-    /// sehen; jetzt 1,6:1 zur Karte statt 1,3:1, bleibt ruhiger als Periode und fruchtbar).
-    static let track = dyn(0xE6E7EB, 0x3A3C45)
-    /// Blätter der Blüte ohne besondere Bedeutung.
-    static let petal = dyn(0xDDE1E8, 0x454853)
-    /// Umriss der kommenden Tage und gesperrte Ziffern: heller als Text, auf Weiß noch gut zu sehen.
-    static let petalLine = dyn(0x9AA3B0, 0x6A6E7A)
+    /// Leere Spur der Achse im Verlauf.
+    static let track = dyn(0xE6E7EB, 0x2C2D34)
+    /// Gewähltes Feld eines Umschalters auf der Spur `track`.
+    static let segment = dyn(0xFFFFFF, 0x50535E)
+    /// Die Linie des Zyklus: was geschehen ist (auch ohne Farbe von den dünnen Linien der Schätzung zu unterscheiden).
+    static let trunk = dyn(0xC3C8D0, 0x50535E)
     /// Koralle als Fläche und Strich: Periode, Bogen, Streifen, Punkte, Ränder (auf Hell nie Text, siehe oben).
     static let coral = dyn(0xF2655A, 0xF2655A)
     /// Dunkle Koralle für Text und Links (mindestens 4,5:1 auf Weiß, Grund und Tönung, siehe oben).
@@ -316,14 +305,12 @@ enum Palette {
     static let coreAccent = action
     /// Schrift auf `coreAccent`: hell Weiß (4,52:1), dunkel fast Schwarz (6,4:1).
     static let onCoreAccent = onAction
-    /// Helle Koralle-Tönung #FDEDEB (STILREGISTER): gewählter Kalendertag (Schrift `coralText` 5,1:1). Dunkel neutral
-    /// #1E1F25 statt einer bräunlichen Tönung (Blindtest v13): eine Stufe heller als die Karte, Farbe trägt der Rand.
-    static let coralTint = dyn(0xFDEDEB, 0x1E1F25)
-    /// Gewähltes Auswahlfeld im Eintragen-Blatt und bei „Mein Ziel“ (Blindtest v11: die blasse Tönung war kaum von
-    /// ungewählt zu unterscheiden). Fläche hell #FBD9D5 (Rand `coral`), dunkel #4A2220.
-    static let coralSelect = dyn(0xFBD9D5, 0x4A2220)
-    /// Schrift auf `coralSelect`: hell #A8322A 5,1:1, dunkel #FF9A90 6,7:1.
-    static let coralSelectText = dyn(0xA8322A, 0xFF9A90)
+    /// Gewählter Kalendertag: neutrale Fläche mit Tinten-Rand, damit Koralle im Kalender nur Periode heißt.
+    static let coralTint = dyn(0xECEEF1, 0x1E1F25)
+    /// Gewähltes Auswahlfeld im Eintragen-Blatt: Apricot statt Rosa.
+    static let coralSelect = dyn(0xFFE4D3, 0x46291C)
+    /// Schrift auf `coralSelect` (mindestens 4,5:1, geprüft in ZyklusTests).
+    static let coralSelectText = dyn(0xA8322A, 0xFFB08F)
     /// Ungewähltes Auswahlfeld ohne Rand (Blindtest v22, Maßnahme 2: graue Ränder wirkten wie ein Web-Formular): ruhige
     /// helle Fläche auf dem weißen Blatt, hell #F0F1F4, dunkel #24252B (Blatt #16171C). Schrift Tinte (hell 17:1, dunkel
     /// 13:1).
@@ -331,28 +318,18 @@ enum Palette {
     /// Gewähltes Auswahlfeld in Himmelblau (Ausfluss, Kinderwunsch): hell #D6E7FB, Schrift `fertileText` 5,0:1; dunkel
     /// #1A3A5C, Schrift 6,3:1.
     static let fertileSelect = dyn(0xD6E7FB, 0x1A3A5C)
-    /// Rest des Zyklus im Verlauf-Balken (deutlich sichtbar neben dem Endpunkt in `coral`).
-    static let barRest = dyn(0xF9CFCA, 0x4A2522)
     /// Fruchtbare Tage (geschätzt): eigene kühle Farbe Himmelblau (18.12.: statt Türkis, Abstand zu Flo), nur Fläche und Strich.
     static let fertile = dyn(0x3B8FE8, 0x5AA8F5)
-    /// Helle Himmelblau-Fläche (fruchtbare Tage im Kalender, Symbol-Grund).
-    static let fertileTint = dyn(0xE3F0FD, 0x142A40)
     /// Himmelblau für Schrift und gefüllte Auswahl (#1D5FAF auf Weiß ca. 6:1; dunkel hell auf dunkel).
     static let fertileText = dyn(0x1D5FAF, 0x8CC4FA)
     /// Eisprung (geschätzt, überall eine Raute): kräftiges, dunkles Himmelblau im Ton der fruchtbaren Tage; dunkel ein
     /// klares Hellblau (#8CC4FA, nicht fast Weiß wie vorher #CFE6FD), damit es sich vom weißen Heute-Marker unterscheidet
     /// (Blindtest v9: zwei weiße Punkte auf dem Bogen).
     static let ovulation = dyn(0x1D5FAF, 0x8CC4FA)
-    /// Schrift auf `fertileText`.
-    static let onFertile = dyn(0xFFFFFF, 0x0B0B0F)
     /// Sehr leichter Schatten der Karten (nur hell; dunkel zeichnet `cardEdge` die Kante).
     static let shadow = dyn(0x000000, 0x000000, alpha: 0.05, darkAlpha: 0)
     /// Feine Kante der Karten (nur dunkel; Blindtest v10: #1F2026 war fast unsichtbar).
     static let cardEdge = dyn(0x2A2B33, 0x2A2B33, alpha: 0, darkAlpha: 1)
-    /// Innerer Blätterkranz der Ringelblume (Markenzeichen, nur Fläche): helle Koralle, zweite Farbe der Blüte.
-    static let bloomInner = dyn(0xFAB4AC, 0xF59A90)
-    /// Kleiner Punkt in der Mitte der Ringelblume: dunkle Koralle (hell #B8392F, dunkel #C24036), keine braune Mitte mehr.
-    static let bloomCore = dyn(0xB8392F, 0xC24036)
 }
 
 /// Schrift-Rangordnung „Calendula hell“: überall SF Pro (Systemschrift, `design: .default`). Prüfung Zugang 2 (19.12.):
@@ -361,29 +338,16 @@ enum Palette {
 /// und Flo. Titel halbfett, große Zahlen leicht, Fließtext normal. Keine eingebettete Schrift: kostet nichts, wächst mit
 /// der Schriftgröße. Alle Stufen wachsen mit der eingestellten Schriftgröße.
 enum Typo {
-    /// Feste Größe, die mit der eingestellten Schriftgröße mitwächst.
-    private static func scaled(_ size: CGFloat, _ style: UIFont.TextStyle) -> CGFloat {
-        UIFontMetrics(forTextStyle: style).scaledValue(for: size)
-    }
-
     /// Titel eines Bildschirms („Heute“, „Verlauf“, „Ich“).
     static let title = Font.system(.largeTitle, design: .default, weight: .semibold)
     /// Titel im Eintragen-Blatt (Tag) und Kartentitel.
     static let sheetTitle = Font.system(.title3, design: .default, weight: .semibold)
-    /// Große Kennzahl („Ø 28“), groß und leicht.
-    static var stampNumber: Font { .system(size: scaled(56, .largeTitle), weight: .light, design: .default) }
     /// Kennzahl in Zeilen (Temperatur).
     static let figure = Font.system(.title, design: .default, weight: .regular)
-    /// Wort neben einer großen Zahl („Ø 29 Tage“): dieselbe Schrift wie die Zahl, normal.
-    static let figureUnit = Font.system(.title3, design: .default, weight: .regular)
     /// Ziffern im Kalender.
     static let calendarDay = Font.system(.title3, design: .default, weight: .regular)
-    /// Hervorgehobene Zeile in Karten („Beginn etwa 18.–20. Dez.“) und Text neben großen Zahlen.
-    static let emphasis = Font.system(.title3, design: .default, weight: .medium)
     /// Fließtext.
     static let body = Font.system(.body, design: .default, weight: .regular)
-    /// Satz in Karten (etwas größer als Fließtext, z. B. „Periode voraussichtlich“).
-    static let lead = Font.system(.title3, design: .default, weight: .regular)
     /// Betonter Text, Knöpfe.
     static let bodyStrong = Font.system(.body, design: .default, weight: .semibold)
     /// Beschriftung in Zeilen.

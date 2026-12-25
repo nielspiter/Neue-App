@@ -16,12 +16,12 @@ geschätzt sehen und der Frauenärztin einen Bericht (PDF/CSV) mitgeben. Nur Tag
 | Abo | Muster rund um die Periode, Bericht über alle Zyklen |
 | Sprachen | DE, EN, FR, ES, IT, PT, NL, PL; Auswahl unter Ich → Sprache (sofort) |
 | Aufbau | classic (ohne Mittelknopf) · counter · tiles · mittig · planThenMain · calm · calm · none · cards · filled · capsule, solid · grouped · default, semibold |
-| Farben | hell (Weiß/kühles Grau), Koralle #F2655A (Periode, Fläche, Blume; STILREGISTER „Calendula … GEWÄHLT“), Knöpfe und Kern-Akzent #D0473C mit weißer Schrift 4,52:1 (seit Blindtest v19 statt #C24036, das wie Rotstift #C62E3A wirkte; ΔE2000 zu Rotstift 6,7, zu #F2655A 10,4; dunkel #F2655A mit dunkler Schrift 6,4:1), Text-Koralle #B8392F (dunkel #FF8A80) auch als System-Akzent (`tint`, AccentColor), Tönung #FDEDEB, Grund #F6F7F9 (Kern-Grund #F2F2F7, über das Rezept nicht einstellbar); seit 19.12. zurück von Ringelblumen-Orange auf Koralle (Prüfung Zugang 2: Orange ist an Setfolio und Estimaro vergeben); Himmelblau #3B8FE8 (fruchtbar), Eisprung #1D5FAF (Raute) – gültig: Sources/Recipe.swift (Palette) |
+| Farben | hell (Weiß/kühles Grau), Koralle #F2655A (Periode, Fläche; STILREGISTER „Calendula … GEWÄHLT“), Knöpfe und Kern-Akzent #D0473C mit weißer Schrift 4,52:1 (seit Blindtest v19 statt #C24036, das wie Rotstift #C62E3A wirkte; ΔE2000 zu Rotstift 6,7, zu #F2655A 10,4; dunkel #F2655A mit dunkler Schrift 6,4:1), Text-Koralle #B8392F (dunkel #FF8A80) auch als System-Akzent (`tint`, AccentColor), Tönung #FDEDEB, Grund #F6F7F9 (Kern-Grund #F2F2F7, über das Rezept nicht einstellbar); seit 19.12. zurück von Ringelblumen-Orange auf Koralle (Prüfung Zugang 2: Orange ist an Setfolio und Estimaro vergeben); Himmelblau #3B8FE8 (fruchtbar), Eisprung #1D5FAF (Raute) – gültig: Sources/Recipe.swift (Palette) |
 | Schrift | SF Pro (Systemschrift) überall: Titel halbfett, große Zahlen leicht, Text normal; keine Serife, kein Rounded (seit 19.12., DESIGN_STANDARD §1 „Keine Serifen-Titel“) – gültig: Sources/Recipe.swift (Typo) |
 
 ## Stand der Bildschirme (24.12.2026)
 - Fragebogen, dann eine einzige Frage: Wann begann die letzte Periode? („Weiß ich nicht“ geht auch).
-- Heute: Blüte mit einem Blatt je Zyklustag (Markenzeichen, antippbar), Tage bis zur Periode, Eintragen, Beginn/Ende mit Rückgängig.
+- Heute: Spanne bis zur Periode („in 5–7 Tagen“), darunter die Linie, die sich ab heute teilt (ein Arm je Länge der letzten Zyklen, antippbar; `Sources/Branch.swift`, `Views/BranchView.swift`), Eintragen, Beginn/Ende mit Rückgängig.
 - Kalender mit Bändern und einzeiliger Legende, Karte des gewählten Tages. Verlauf mit Balken je Zyklus und Bericht.
 - Ich: Ziel, Werte, Erinnerungen (anfangs aus, neutraler Text), sichern und einlesen, alles löschen, Quellen.
 - Mit Pille und bei überfälliger Periode keine fruchtbaren Tage.

@@ -142,6 +142,12 @@ enum NoBreak {
         s.replacingOccurrences(of: " ", with: space)
     }
 
+    /// Nur das letzte Wort hängt am vorletzten („Periode, Tag 3“): Die Zahl steht nie allein in einer Zeile.
+    static func lastWord(_ s: String) -> String {
+        guard let i = s.lastIndex(of: " ") else { return s }
+        return s.replacingCharacters(in: i...i, with: space)
+    }
+
     /// Nur Zahl und folgendes Wort („5 Tage“, „5 dagen“) sowie „Ø“ und Zahl („Ø 5“) zusammen; sonst darf die Zeile
     /// an jedem Leerzeichen umbrechen.
     static func numbers(_ s: String) -> String {

@@ -24,11 +24,11 @@ REGISTRAR EN SEGUNDOS
 • Casi 40 síntomas agrupados: estado de ánimo, cuerpo y dolor, flujo, sueño y energía, digestión y apetito, sexo y deseo, píldora. Además, una nota.
 • Añade o corrige reglas anteriores en el calendario.
 
-TU CICLO COMO FLOR
-El inicio muestra tu ciclo como una flor: un pétalo por día, y el pétalo largo es hoy. Toca un pétalo para ver ese día. En el historial, cada ciclo es una barra en la misma escala.
+TU CICLO COMO LÍNEA
+Hasta hoy tu ciclo es una línea; desde hoy se divide: un brazo por cada duración de tus últimos ciclos. Ves un margen en vez de un día fijo. En el historial, cada ciclo está en la misma escala.
 
 PREVISIÓN HONESTA
-• El día esperado de tu próxima regla y el inicio más temprano posible, por ejemplo «aprox. 25 dic.» y «Posible desde el 24 dic.», siempre marcados como estimación.
+• La próxima regla como margen, p. ej. «en 5–7 días» y «24–26 dic, estimación», nunca como día fijo.
 • Calculada con la media de tus últimos seis ciclos como máximo. Si tus ciclos varían mucho, el inicio posible se adelanta y la app te lo indica.
 • Días fértiles y ovulación, siempre marcados como «estimados». Con la píldora no se muestran.
 • Calendario con la regla, la previsión, los días fértiles y tus registros.
@@ -71,7 +71,7 @@ periodo,ciclo,menstrual,calendario,ovulación,fértiles,temperatura,basal,píldo
 
 ## Neu in dieser Version
 
-Primera versión de Calendula: registra tu regla con un toque, tu ciclo como flor, una previsión estimada con honestidad, un informe en PDF para tu ginecóloga y ocho idiomas. Todo se queda en tu iPhone.
+Primera versión de Calendula: registra tu regla con un toque, tu ciclo como línea, una previsión estimada con honestidad, un informe en PDF para tu ginecóloga y ocho idiomas. Todo se queda en tu iPhone.
 
 ## Datenschutz-Etiketten
 

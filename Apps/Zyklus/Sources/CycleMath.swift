@@ -44,6 +44,8 @@ struct Forecast: Equatable, Sendable {
     var periodLength: Int
     /// Beruht auf echten Zyklen (mindestens einer) oder nur auf den Angaben im Fragebogen.
     var basedOnHistory: Bool
+    /// Längen der letzten abgeschlossenen Zyklen, auf denen die Vorausschau beruht (älteste zuerst, höchstens sechs).
+    var recentCycles: [Int] = []
 
     /// Ab hier fehlt eher ein Eintrag, als dass der Zyklus so lang ist.
     static let missingEntryAfterLateDays = 14
@@ -233,7 +235,8 @@ enum CycleMath {
             : Int((Double(lengths.reduce(0, +)) / Double(lengths.count)).rounded())
         // Nur eine Periode, und sie läuft noch: mindestens so lang wie im Fragebogen angegeben.
         if sorted.count == 1, sorted[0].contains(today) { periodLength = max(periodLength, usualPeriod) }
-        var f = Forecast(cycleLength: cycle, periodLength: periodLength, basedOnHistory: !recent.isEmpty)
+        var f = Forecast(cycleLength: cycle, periodLength: periodLength, basedOnHistory: !recent.isEmpty,
+                         recentCycles: recent)
         guard let last = sorted.last else { return f }
 
         let cycleDay = days(from: last.start, to: today) + 1

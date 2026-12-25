@@ -2,9 +2,9 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Kalender: Monatskopf mit zwei runden Pfeilen und Wischen, ein ruhiges Raster ohne Linien, darunter Bänder (gefüllt =
-/// eingetragen, gestreift = erwartet, schmal blau = fruchtbar) und eine Legende in einer Zeile. Die Karte des gewählten
-/// Tages nennt alles zu diesem Tag, auch „früher möglich“ und den Eisprung, und trägt den Knopf zum Eintragen.
+/// Kalender: Monatskopf mit zwei Pfeilen und Wischen, ein Raster ohne Kästchen. Eingetragenes ist eine dicke Linie unter
+/// den Tagen, Geschätztes sind dünne Linien: drei für die erwartete Periode, eine für die Tage, an denen sie schon beginnen
+/// könnte, zwei blaue für fruchtbare Tage. Darunter der gewählte Tag mit dem Knopf zum Eintragen.
 struct CalendarView: View {
     @Environment(\.modelContext) private var context
     @Environment(CycleStore.self) private var store
@@ -43,7 +43,6 @@ struct CalendarView: View {
                     } else {
                         if let selected { dayBlock(selected) }
                         upcoming
-                        EstimateNote()
                     }
                 }
                 .padding(.horizontal, 16)
@@ -159,7 +158,7 @@ struct CalendarView: View {
         let showFertile = store.showsFertile(logs)
         let forecast = p.period
         let f = store.forecast(spans)
-        let possible = NextPeriod.possibleEarly(f, today: today).subtracting(period).subtracting(forecast)
+        let possible = StartSpan.earlyDays(f, today: today).subtracting(period).subtracting(forecast)
         return (period, possible, forecast.subtracting(period), showFertile ? p.fertile : [], showFertile ? p.ovulation : [],
                 entries)
     }
@@ -215,6 +214,9 @@ struct CalendarView: View {
         let nextEstimate = !editing && CalendarBands.visible(.estimate, inMonth: isInMonth(next), editing: editing)
         let forecastBefore = prevEstimate && m.forecast.contains(prev)
         let forecastAfter = nextEstimate && m.forecast.contains(next)
+        let possibleBefore = prevEstimate && m.possible.contains(prev)
+        // Die eine dünne Linie mündet in die drei der erwarteten Periode.
+        let possibleAfter = nextEstimate && (m.possible.contains(next) || m.forecast.contains(next))
         let fertileBefore = prevEstimate && m.fertile.contains(prev)
         let fertileAfter = nextEstimate && m.fertile.contains(next)
         return Button {
@@ -229,9 +231,12 @@ struct CalendarView: View {
             DayCell(day: CycleMath.calendar.component(.day, from: d),
                     isPeriod: showsLogged && isPeriod,
                     isForecast: showsEstimate && !isPeriod && m.forecast.contains(d),
+                    isPossible: showsEstimate && !isPeriod && m.possible.contains(d),
                     isFertile: showsEstimate && m.fertile.contains(d),
                     joinsBefore: CalendarBands.joinsBefore(column: column, previousMarked: isPeriod ? periodBefore : forecastBefore),
                     joinsAfter: CalendarBands.joinsAfter(column: column, nextMarked: isPeriod ? periodAfter : forecastAfter),
+                    possibleJoinsBefore: CalendarBands.joinsBefore(column: column, previousMarked: possibleBefore),
+                    possibleJoinsAfter: CalendarBands.joinsAfter(column: column, nextMarked: possibleAfter),
                     fertileJoinsBefore: CalendarBands.joinsBefore(column: column, previousMarked: fertileBefore),
                     fertileJoinsAfter: CalendarBands.joinsAfter(column: column, nextMarked: fertileAfter),
                     hasEntry: showsLogged && !editing && m.entries.contains(d),
@@ -334,11 +339,11 @@ struct CalendarView: View {
         return n <= 60 ? n : nil
     }
 
-    /// Karte des gewählten Tages: Datum, Zyklustag, Schätzung, Angaben und der Knopf zum Eintragen.
+    /// Der gewählte Tag: Datum, Zyklustag, Schätzung, Angaben und der Knopf zum Eintragen.
     private func dayBlock(_ d: Date) -> some View {
         let log = logs.first { $0.day == d }
         let hasLog = log.map { !$0.isEmpty } ?? false
-        return Card {
+        return VStack(alignment: .leading, spacing: 0) {
             dayHeader(d)
                 .padding(.bottom, 6)
             estimateRow(d)
@@ -360,7 +365,7 @@ struct CalendarView: View {
         }
     }
 
-    /// Kopf der Tageskarte: Datum und „Zyklustag 24“ in einer Zeile, wenn beides ungekürzt passt, sonst der Zyklustag
+    /// Kopf des gewählten Tages: Datum und „Zyklustag 24“ in einer Zeile, wenn beides ungekürzt passt, sonst der Zyklustag
     /// unter dem Datum (Blindtest v19, Portugiesisch: „sábado, 19 de / dezembro“ brach neben „Dia do ciclo 24“ um).
     /// Ohne Verkleinern der Schrift: In `ViewThatFits` kein `minimumScaleFactor` (Fotolauf 26: leere Seiten).
     @ViewBuilder private func dayHeader(_ d: Date) -> some View {
@@ -468,9 +473,11 @@ struct CalendarView: View {
         let f = store.forecast(spans)
         guard let next = f.nextStart else { return [] }
         var items: [Upcoming] = []
-        // Derselbe Tag wie auf „Heute“ und am Ende der Zeitleiste (ein Datum statt der Spanne).
+        // Dieselbe Spanne wie auf „Heute“; ab ihrem ersten Tag kann die Periode jeden Tag beginnen.
+        let span = StartSpan.dates(f) ?? next...next
         items.append(Upcoming(id: "period", kind: .forecast, title: T("cal.upcoming.start"),
-                              when: f.lateDays > 0 ? T("cal.upcoming.anyDay") : next.dayMonth, date: max(next, today)))
+                              when: span.lowerBound <= today ? T("cal.upcoming.anyDay") : NoBreak.all(DayRange.text(span)),
+                              date: max(span.lowerBound, today)))
         if store.showsFertile(logs), let upcoming = CycleMath.upcomingFertile(f, today: today) {
             items.append(Upcoming(id: "fertile", kind: .fertile, title: T("cal.upcoming.fertile"),
                                   when: DayRange.text(upcoming.window), date: upcoming.window.lowerBound))
@@ -539,16 +546,19 @@ struct CalendarView: View {
     }
 }
 
-/// Ein Tag im Monatsraster: Ziffer mittig (heute dunkler Kreis, gewählt helle Tönung), Eintrag als Punkt im Kreis, alle
-/// Zeiträume als Bänder darunter: gefüllt = Periode, gestreift = erwartet, schmal blau = fruchtbar. Die Bänder laufen
-/// über benachbarte Tage durch und enden an jedem Wochenrand rund.
+/// Ein Tag im Monatsraster: Ziffer mittig (heute dunkler Kreis, gewählt neutrale Fläche mit Rand), Eintrag als Punkt im
+/// Kreis, darunter die Linien: eine dicke = eingetragene Periode, drei dünne = erwartet, eine dünne = könnte schon
+/// beginnen, zwei blaue = fruchtbar. Sie laufen über benachbarte Tage durch und enden an jedem Wochenrand rund.
 struct DayCell: View {
     let day: Int
     let isPeriod: Bool
     let isForecast: Bool
+    var isPossible: Bool = false
     let isFertile: Bool
     var joinsBefore: Bool = false
     var joinsAfter: Bool = false
+    var possibleJoinsBefore: Bool = false
+    var possibleJoinsAfter: Bool = false
     var fertileJoinsBefore: Bool = false
     var fertileJoinsAfter: Bool = false
     let hasEntry: Bool
@@ -568,7 +578,7 @@ struct DayCell: View {
             // Kalender des iPhones, wo Termine im Nachbarmonat ihre Farbe behalten. Im Nachbarmonat stehen nur eingetragene
             // Bänder (`CalendarBands.visible`), keine Vorausberechnung; beim Bearbeiten sind künftige Tage leer.
             bands
-                .frame(height: 10)
+                .frame(height: 11)
                 .padding(.top, 2)
             Spacer(minLength: 0)
         }
@@ -593,7 +603,7 @@ struct DayCell: View {
                 }
             }
             .overlay {
-                if isSelected, !isToday { Circle().strokeBorder(Palette.coral, lineWidth: 1.5) }
+                if isSelected, !isToday { Circle().strokeBorder(Palette.ink, lineWidth: 1.5) }
             }
             .overlay(alignment: .bottom) {
                 // Eintrag: Punkt unter der Ziffer im Kreis (wie im Kalender des iPhones), am heutigen Tag hell.
@@ -607,49 +617,24 @@ struct DayCell: View {
             }
     }
 
-    private var shape: UnevenRoundedRectangle {
-        UnevenRoundedRectangle(topLeadingRadius: joinsBefore ? 0 : 5, bottomLeadingRadius: joinsBefore ? 0 : 5,
-                               bottomTrailingRadius: joinsAfter ? 0 : 5, topTrailingRadius: joinsAfter ? 0 : 5,
-                               style: .continuous)
-    }
-
-    private var fertileShape: UnevenRoundedRectangle {
-        UnevenRoundedRectangle(topLeadingRadius: fertileJoinsBefore ? 0 : 3, bottomLeadingRadius: fertileJoinsBefore ? 0 : 3,
-                               bottomTrailingRadius: fertileJoinsAfter ? 0 : 3, topTrailingRadius: fertileJoinsAfter ? 0 : 3,
-                               style: .continuous)
-    }
-
     @ViewBuilder private var bands: some View {
         ZStack {
-            if isFertile, !isPeriod, !isForecast {
-                fertileShape.fill(Palette.fertile)
-                    .frame(height: 5)
-                    .padding(.leading, fertileJoinsBefore ? 0 : 4)
-                    .padding(.trailing, fertileJoinsAfter ? 0 : 4)
-            }
             if isPeriod {
-                shape.fill(Palette.coral)
-                    .frame(height: 8)
-                    .padding(.leading, joinsBefore ? 0 : 4)
-                    .padding(.trailing, joinsAfter ? 0 : 4)
-            } else if isForecast {
-                Stripes(color: Palette.coral, spacing: 4, lineWidth: 1.2)
-                    .clipShape(shape)
-                    .overlay(alignment: .top) { Rectangle().fill(Palette.coral).frame(height: 1.2) }
-                    .overlay(alignment: .bottom) { Rectangle().fill(Palette.coral).frame(height: 1.2) }
-                    .overlay(alignment: .leading) {
-                        if !joinsBefore { Rectangle().fill(Palette.coral).frame(width: 1.2) }
-                    }
-                    .overlay(alignment: .trailing) {
-                        if !joinsAfter { Rectangle().fill(Palette.coral).frame(width: 1.2) }
-                    }
-                    .clipShape(shape)
+                BandShape(joinsBefore: joinsBefore, joinsAfter: joinsAfter)
+                    .fill(Palette.coral)
                     .frame(height: 9)
-                    .padding(.leading, joinsBefore ? 0 : 4)
-                    .padding(.trailing, joinsAfter ? 0 : 4)
+                    .padding(.leading, joinsBefore ? 0 : 5)
+                    .padding(.trailing, joinsAfter ? 0 : 5)
+            } else if isForecast {
+                ThinLines(count: 3, color: Palette.coral, joinsBefore: joinsBefore, joinsAfter: joinsAfter, inset: 5)
+            } else if isPossible {
+                ThinLines(count: 1, color: Palette.coral, joinsBefore: possibleJoinsBefore, joinsAfter: possibleJoinsAfter,
+                          inset: 5)
+            } else if isFertile {
+                ThinLines(count: 2, color: Palette.fertile, joinsBefore: fertileJoinsBefore, joinsAfter: fertileJoinsAfter,
+                          inset: 5)
             }
         }
         .frame(maxWidth: .infinity)
     }
-
 }

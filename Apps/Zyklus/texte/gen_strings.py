@@ -43,5 +43,7 @@ for lang in LANGS:
     lines = [f'/* Calendula – {lang} (erzeugt von texte/gen_strings.py, nicht von Hand ändern) */']
     lines += [f'"{k}" = "{esc(tables[lang][k])}";' for k in S]
     (d / "Localizable.strings").write_text("\n".join(lines) + "\n", encoding="utf-8")
-    (d / "InfoPlist.strings").write_text('"CFBundleDisplayName" = "Calendula";\n', encoding="utf-8")
+    # InfoPlist.strings enthält auch den von Apple verlangten Kameratext: nur anlegen, nie überschreiben.
+    if not (d / "InfoPlist.strings").exists():
+        (d / "InfoPlist.strings").write_text('"CFBundleDisplayName" = "Calendula";\n', encoding="utf-8")
 print("geschrieben:", ", ".join(LANGS), f"je {len(S)} Texte")

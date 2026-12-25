@@ -2,9 +2,9 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Startseite „Heute“: Datum, eine Karte mit der Blüte des laufenden Zyklus (ein Blatt je Tag), darunter „Periode in
-/// 6 Tagen“ mit Datum und der breite Knopf „Eintragen“. Dann eine Zeile für Beginn oder Ende der Periode, der letzte
-/// Eintrag, Phase und Erinnerung. Alles Geschätzte ist so benannt und nie zur Verhütung gedacht.
+/// Startseite „Heute“: groß, in wie vielen Tagen die Periode zu erwarten ist (immer eine Spanne), darunter die Linie, die
+/// sich ab heute teilt, und der breite Knopf „Eintragen“. Dann ruhige Zeilen: Beginn oder Ende der Periode, der letzte
+/// Eintrag, die nächste Erinnerung, worauf die Schätzung beruht. Alles Geschätzte ist so benannt und nie zur Verhütung.
 struct TodayView: View {
     @Environment(CoreServices.self) private var core
     @Environment(BadgeStore.self) private var badges
@@ -14,9 +14,10 @@ struct TodayView: View {
     @State private var pickFirst = false
     @State private var showReason = false
     @State private var askLastDay = false
-    /// Tag, den die Blüte statt heute zeigt.
-    @State private var flowerDay: Int?
-    @State private var isTurning = false
+    /// Angetippter Tag der Linie, nil = heute.
+    @State private var chosenDay: Int?
+    /// Länge des Zyklus, den „Periode hat heute begonnen“ gerade abgeschlossen hat.
+    @State private var closedCycle: Int?
     /// Was sich nach einem Tipp noch zurücknehmen lässt.
     @State private var undo: UndoStep?
     let onAdd: (Date) -> Void
@@ -35,233 +36,184 @@ struct TodayView: View {
         let forecast = store.forecast(spans)
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    header
-                        .padding(.horizontal, 4)
-                        .padding(.bottom, 4)
+                VStack(alignment: .leading, spacing: 0) {
+                    dateLine
                     if settings.paused {
                         pausedBlock
-                        addButton
                     } else if spans.isEmpty {
                         firstPeriodBlock
-                        addButton
                     } else {
-                        forecastCard(forecast, spans: spans)
-                        periodRow(forecast, spans: spans)
+                        cycleBlock(forecast, spans: spans)
                     }
+                    addButton
+                        .padding(.bottom, 8)
                     if undo != nil { undoRow }
+                    if !settings.paused, !spans.isEmpty { periodRow(forecast, spans: spans) }
                     lastEntry
-                    notesBlock(forecast)
+                    reminderRow(forecast)
+                    if !settings.paused, !spans.isEmpty { reasonToggle(forecast, spans: spans) }
                     EstimateNote()
-                        .padding(.horizontal, 4)
+                        .padding(.top, 16)
                 }
                 .padding(.horizontal, 16)
                 .padding(.bottom, Leicht.pageBottom)
             }
-            .scrollDisabled(isTurning)
             .appBackground()
             .coversStatusBar()
             .toolbar(.hidden, for: .navigationBar)
         }
-        .onChange(of: store.today) { _, _ in flowerDay = nil }
+        .onChange(of: store.today) { _, _ in chosenDay = nil }
         .sheet(isPresented: $pickFirst) { FirstPeriodPicker() }
     }
 
     // MARK: Kopf
 
-    /// Datum und Titel, davor klein die Ringelblume.
-    private var header: some View {
-        titleBlock
-            .frame(maxWidth: .infinity, alignment: .leading)
+    private var dateLine: some View {
+        Text(today.longDay)
+            .font(Typo.body)
+            .foregroundStyle(Palette.mute)
+            .fixedSize(horizontal: false, vertical: true)
             .padding(.top, PremiumMetrics.tight)
+            .padding(.bottom, 4)
     }
 
-    private var titleBlock: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            HStack(spacing: 6) {
-                CalendulaMark(size: 16)
-                Text(today.longDay)
-                    .font(Typo.body)
-                    .foregroundStyle(Palette.mute)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            Text(T("today.title"))
+    private func headline(_ title: String, _ detail: String?) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(title)
                 .font(Typo.title)
                 .foregroundStyle(Palette.ink)
                 .accessibilityAddTraits(.isHeader)
+            if let detail {
+                Text(detail)
+                    .font(Typo.body)
+                    .foregroundStyle(Palette.mute)
+            }
         }
-        .accessibilityElement(children: .combine)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    // MARK: Blüte und Vorausschau (eine Quelle: `Forecast`)
+    // MARK: Vorausschau und Linie (eine Quelle: `Forecast`)
 
-    private func forecastCard(_ f: Forecast, spans: [PeriodSpan]) -> some View {
+    @ViewBuilder private func cycleBlock(_ f: Forecast, spans: [PeriodSpan]) -> some View {
         let showFertile = store.showsFertile(logs)
         let text = ForecastText(f, today: today, showFertile: showFertile, conceive: settings.goal == .conceive)
-        return Card(spacing: 0) {
-            flower(f, spans: spans, showFertile: showFertile)
-                .padding(.bottom, 8)
-            VStack(spacing: 4) {
-                mainLine(text.main)
-                ForEach([text.detail, text.fertile].compactMap { $0 }.prefix(1), id: \.self) { line in
-                    Text(line)
-                        .font(Typo.label)
-                        .foregroundStyle(Palette.mute)
+        if let head = TodayHeadline.make(f) {
+            VStack(alignment: .leading, spacing: 6) {
+                headline(head.title, head.detail)
+                if let fertile = text.fertile {
+                    Text(fertile)
+                        .font(Typo.body)
+                        .foregroundStyle(Palette.fertileText)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 // Überfällig: mögliche Gründe, ein vergessener Eintrag oder der Rat zum Arzt stehen offen da.
-                if f.lateDays > 0 {
+                if head.isLate {
                     ForEach(text.more, id: \.self) { line in
                         Text(line)
-                            .font(Typo.label)
+                            .font(Typo.body)
                             .foregroundStyle(Palette.ink)
-                            .padding(.top, 4)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
             }
-            .multilineTextAlignment(.center)
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity)
-            .accessibilityElement(children: .combine)
-            reasonToggle(f, spans: spans, more: f.lateDays > 0 ? [] : text.more)
-                .padding(.top, 2)
-            addButton
-                .padding(.top, 8)
+        }
+        if let model = BranchModel.make(spans: spans, forecast: f, showFertile: showFertile) {
+            branch(model)
         }
     }
 
-    /// „Periode in 6 Tagen“ / „ca. 25. Dez.“: die Teile untereinander, ohne Trennpunkt.
-    private func mainLine(_ main: String) -> some View {
-        VStack(spacing: 2) {
-            ForEach(Array(NoBreak.parts(main).enumerated()), id: \.offset) { _, part in
-                Text(part)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-        .font(Typo.emphasis)
-        .foregroundStyle(Palette.ink)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(main)
-    }
-
-    @ViewBuilder private func flower(_ f: Forecast, spans: [PeriodSpan], showFertile: Bool) -> some View {
-        if let model = RulerModel.current(spans: spans, forecast: f, showFertile: showFertile) {
-            let arc = ArcDays.make(model: model, forecast: f)
-            let petals = FlowerModel.make(arc)
-            let cycleDay = f.cycleDay ?? arc.today
-            VStack(spacing: 10) {
-                CycleFlower(model: petals, number: flowerDay ?? cycleDay, selected: $flowerDay, isTurning: $isTurning)
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(T("flower.a11y", cycleDay, f.cycleLength))
-                    .accessibilityValue(flowerDay.map { dayText($0, start: model.start, petals: petals) } ?? "")
-                    .accessibilityAdjustableAction { direction in
-                        step(direction, count: petals.petals.count, today: arc.today)
+    private func branch(_ model: BranchModel) -> some View {
+        let when = DayRange.text(model.date(model.span.first)...model.date(model.span.last))
+        return VStack(alignment: .leading, spacing: 4) {
+            BranchPicture(model: model, selected: $chosenDay)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(T("branch.a11y", model.today, when))
+                .accessibilityValue(chosenDay.map { BranchWords.day($0, model) } ?? "")
+                .accessibilityAdjustableAction { step($0, model) }
+            if let chosenDay {
+                Button { self.chosenDay = nil } label: {
+                    HStack(spacing: 12) {
+                        Text(BranchWords.day(chosenDay, model))
+                            .font(Typo.bodyStrong)
+                            .foregroundStyle(Palette.ink)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        Text(T("cal.backToday"))
+                            .font(Typo.body)
+                            .foregroundStyle(Palette.coralText)
                     }
-                if let flowerDay {
-                    Button { self.flowerDay = nil } label: {
-                        VStack(spacing: 2) {
-                            Text(dayText(flowerDay, start: model.start, petals: petals))
-                                .font(Typo.bodyStrong)
-                                .foregroundStyle(Palette.ink)
-                                .multilineTextAlignment(.center)
-                            Text(T("cal.backToday"))
-                                .font(Typo.label)
-                                .foregroundStyle(Palette.coralText)
-                        }
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                } else {
-                    flowerLegend(hasFertile: petals.petals.contains { $0.tone == .fertile })
+                    .multilineTextAlignment(.leading)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
             }
         }
+        .padding(.top, 16)
+        .padding(.bottom, 14)
     }
 
-    /// Farben der Blüte mit Worten: fruchtbare Tage sind nie nur an der Farbe zu erkennen.
-    private func flowerLegend(hasFertile: Bool) -> some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 20) { legendItems(hasFertile) }
-            VStack(alignment: .leading, spacing: 6) { legendItems(hasFertile) }
-        }
-        .frame(maxWidth: .infinity, minHeight: 44)
-        .accessibilityHidden(true)
-    }
-
-    @ViewBuilder private func legendItems(_ hasFertile: Bool) -> some View {
-        legendItem(T("legend.period"), color: Palette.coral)
-        if hasFertile { legendItem(T("flower.fertile"), color: Palette.fertile) }
-    }
-
-    private func legendItem(_ title: String, color: Color) -> some View {
-        HStack(spacing: 8) {
-            Capsule().fill(color).frame(width: 6, height: 18)
-            Text(title).font(Typo.label).foregroundStyle(Palette.mute)
-        }
-    }
-
-    /// „12. Dez.: fruchtbar, geschätzt“ zu einem Blatt.
-    private func dayText(_ day: Int, start: Date, petals: FlowerModel) -> String {
-        let date = CycleMath.add(day - 1, to: start).shortDay
-        switch petals.petals.first(where: { $0.day == day })?.tone {
-        case .period: return date + ": " + T("legend.period")
-        case .fertile: return date + ": " + T("flower.fertile")
-        default: return date
-        }
-    }
-
-    private func step(_ direction: AccessibilityAdjustmentDirection, count: Int, today: Int) {
-        let current = flowerDay ?? today
+    private func step(_ direction: AccessibilityAdjustmentDirection, _ model: BranchModel) {
+        let current = chosenDay ?? model.today
         let next: Int
         switch direction {
-        case .increment: next = min(count, current + 1)
+        case .increment: next = min(model.lastDay, current + 1)
         case .decrement: next = max(1, current - 1)
         @unknown default: return
         }
-        flowerDay = next == today ? nil : next
+        chosenDay = next == model.today ? nil : next
     }
 
-    /// „Wie berechnet?“ klappt auf, worauf die Schätzung beruht, dazu frühester Beginn und Dauer.
-    private func reasonToggle(_ f: Forecast, spans: [PeriodSpan], more: [String]) -> some View {
-        VStack(spacing: 4) {
+    /// „Wie berechnet?“ klappt auf, was die Arme bedeuten und worauf die Schätzung beruht.
+    private func reasonToggle(_ f: Forecast, spans: [PeriodSpan]) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
             Button {
                 withAnimation(Motion.selectAnimation) { showReason.toggle() }
             } label: {
-                HStack(spacing: 6) {
+                HStack(spacing: 12) {
                     Text(T("today.how"))
-                        .font(Typo.label)
+                        .font(Typo.body)
+                        .foregroundStyle(Palette.ink)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     Image(systemName: showReason ? "chevron.up" : "chevron.down")
-                        .font(.system(size: 12, weight: .regular))
+                        .font(.system(size: 14, weight: .regular))
+                        .foregroundStyle(Palette.mute)
                         .accessibilityHidden(true)
                 }
-                .foregroundStyle(Palette.mute)
-                .frame(minHeight: 44)
+                .frame(minHeight: 48)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityValue(showReason ? T("hist.tally.open") : T("hist.tally.closed"))
             if showReason {
-                VStack(spacing: 4) {
-                    ForEach(more, id: \.self) { line in
+                VStack(alignment: .leading, spacing: 8) {
+                    ForEach(reasonLines(f, spans: spans), id: \.self) { line in
                         Text(line)
                     }
-                    Text(reasonLine(f, spans: spans))
-                        .padding(.top, more.isEmpty ? 0 : 4)
-                    if store.hidesFertileForPill(logs) { Text(T("fertile.pill")) }
                 }
                 .font(Typo.label)
                 .foregroundStyle(Palette.mute)
-                .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
+                .padding(.bottom, 12)
                 .transition(.opacity)
             }
         }
-        .frame(maxWidth: .infinity)
+        .overlay(alignment: .bottom) { Hairline() }
+    }
+
+    private func reasonLines(_ f: Forecast, spans: [PeriodSpan]) -> [String] {
+        var lines = [reasonLine(f, spans: spans)]
+        lines.append(f.recentCycles.count >= 2 ? T("branch.hint") : T("branch.margin"))
+        lines.append(NoBreak.numbers(T("today.duration", f.periodLength)))
+        let byPill = store.hidesFertileForPill(logs)
+        if !byPill, f.lateDays == 0, let phase = f.phase { lines.append(phaseText(phase)) }
+        if byPill { lines.append(T("fertile.pill")) }
+        return lines
     }
 
     /// Worauf die Schätzung beruht, ehrlich für 0, 1 und wenige Zyklen und bei großen Schwankungen.
     private func reasonLine(_ f: Forecast, spans: [PeriodSpan]) -> String {
-        let lengths = Array(CycleMath.cycleLengths(spans).suffix(CycleMath.maxCyclesForAverage))
+        let lengths = f.recentCycles
         guard let lo = lengths.min(), let hi = lengths.max() else {
             return T("today.reason.usual", f.cycleLength) + " " + T("today.reason.none")
         }
@@ -277,15 +229,12 @@ struct TodayView: View {
     @ViewBuilder private func periodRow(_ f: Forecast, spans: [PeriodSpan]) -> some View {
         if let last = spans.last, let day = f.periodDay {
             if Diary.endedFlag(last.start) {
-                HStack(spacing: 8) {
-                    Image(systemName: "checkmark").font(.system(size: 15, weight: .regular)).accessibilityHidden(true)
-                    Text(T("today.end.lastDay"))
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .font(Typo.body)
-                .foregroundStyle(Palette.mute)
-                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                .padding(.horizontal, 4)
+                Text(T("today.end.lastDay"))
+                    .font(Typo.body)
+                    .foregroundStyle(Palette.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+                    .overlay(alignment: .bottom) { Hairline() }
             } else {
                 VStack(alignment: .leading, spacing: 0) {
                     Button {
@@ -299,7 +248,7 @@ struct TodayView: View {
                             .font(Typo.note)
                             .foregroundStyle(Palette.mute)
                             .fixedSize(horizontal: false, vertical: true)
-                            .padding(.horizontal, 4)
+                            .padding(.vertical, 8)
                     }
                 }
                 .confirmationDialog(T("today.end.ask"), isPresented: $askLastDay, titleVisibility: .visible) {
@@ -312,8 +261,9 @@ struct TodayView: View {
             Button { startPeriodTapped() } label: { quietRowLabel(T("today.start.again")) }
                 .buttonStyle(.plain)
         } else if PeriodStartEmphasis.isEmphasized(f, today: today) || f.lateDays > 0 {
-            Button { startPeriodTapped() } label: { dropLabel(T("today.start")) }
+            Button { startPeriodTapped() } label: { Text(T("today.start")) }
                 .buttonStyle(PillButtonStyle(kind: .quiet))
+                .padding(.bottom, 8)
         } else {
             Button { startPeriodTapped() } label: { quietRowLabel(T("today.start")) }
                 .buttonStyle(.plain)
@@ -322,13 +272,13 @@ struct TodayView: View {
 
     private func finish(_ span: PeriodSpan, on day: Date) {
         Diary.finishPeriod(span, lastDay: day, in: context)
+        closedCycle = nil
         Haptics.success()
         offerUndo(.end(span))
     }
 
     private func quietRowLabel(_ title: String) -> some View {
         HStack(spacing: 12) {
-            LineIcon(systemImage: "drop", color: Palette.coralText)
             Text(title)
                 .font(Typo.body)
                 .foregroundStyle(Palette.ink)
@@ -336,24 +286,19 @@ struct TodayView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             Chevron()
         }
-        .padding(.horizontal, 4)
-        .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+        .padding(.vertical, 8)
+        .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
+        .overlay(alignment: .bottom) { Hairline() }
         .contentShape(Rectangle())
     }
 
-    /// Knopftext mit feinem Tropfen davor.
-    private func dropLabel(_ title: String) -> some View {
-        HStack(spacing: 10) {
-            Image(systemName: "drop")
-                .font(.system(size: 17, weight: .light))
-                .foregroundStyle(Palette.coralText)
-                .accessibilityHidden(true)
-            Text(title)
-        }
-    }
-
     private func startPeriodTapped() {
+        let before = CycleMath.cycleLengths(spans).count
         let step = Diary.startPeriod(on: today, in: context)
+        let lengths = CycleMath.cycleLengths(Diary.periodSpans(Diary.all(context)))
+        // Der schönste Moment: Ein Zyklus ist fertig und macht die Schätzung genauer.
+        closedCycle = lengths.count > before ? lengths.last : nil
+        chosenDay = nil
         Haptics.success()
         offerUndo(.start(step))
         core.notePositiveMoment()
@@ -383,11 +328,12 @@ struct TodayView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                     Chevron()
                 }
-                .frame(minHeight: 28)
+                .padding(.vertical, 8)
+                .frame(minHeight: 52)
+                .overlay(alignment: .bottom) { Hairline() }
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .cardStyle(padding: 16)
             .accessibilityHint(T("entry.edit.hint"))
         }
     }
@@ -407,23 +353,12 @@ struct TodayView: View {
 
     // MARK: Phase und Erinnerung
 
-    private func notesBlock(_ f: Forecast) -> some View {
-        let phase = settings.paused || store.hidesFertileForPill(logs) ? nil : f.phase
-        return VStack(alignment: .leading, spacing: 0) {
-            if let phase, f.lateDays == 0 {
-                RuledRow(T("tile.phase")) {
-                    Text(phaseText(phase)).font(Typo.body).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
-                }
-            }
-            Button { store.tab = "me" } label: {
-                RuledRow(T("tile.reminder"), showsLine: false) {
-                    Text(reminderText(f)).font(Typo.body).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
-                }
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
+    /// Nur wenn eine Erinnerung eingeschaltet ist: wann die nächste kommt oder warum keine kommen kann.
+    @ViewBuilder private func reminderRow(_ f: Forecast) -> some View {
+        if store.plan.isAnyOn, !settings.paused {
+            Button { store.tab = "me" } label: { quietRowLabel(reminderText(f)) }
+                .buttonStyle(.plain)
         }
-        .padding(.horizontal, 4)
     }
 
     private func phaseText(_ phase: CyclePhase) -> String {
@@ -472,12 +407,19 @@ struct TodayView: View {
 
     private var undoRow: some View {
         let isEnd: Bool = { if case .end? = undo { return true } else { return false } }()
-        return HStack(spacing: 12) {
-            Text(isEnd ? T("today.end.done") : T("today.start.done"))
-                .font(Typo.body)
-                .foregroundStyle(Palette.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
+        return HStack(alignment: .center, spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(isEnd ? T("today.end.done") : T("today.start.done"))
+                    .font(Typo.bodyStrong)
+                    .foregroundStyle(Palette.ink)
+                if !isEnd, let closedCycle {
+                    Text(NoBreak.numbers(T("today.newCycle", closedCycle)))
+                        .font(Typo.body)
+                        .foregroundStyle(Palette.ink)
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
             Button { takeBack() } label: {
                 Text(T("today.undo"))
                     .font(Typo.bodyStrong)
@@ -487,45 +429,42 @@ struct TodayView: View {
             }
             .buttonStyle(.plain)
         }
-        .cardStyle(padding: 16)
+        .padding(.vertical, 10)
+        .overlay(alignment: .bottom) { Hairline() }
         .transition(.opacity)
     }
 
     // MARK: Erste Periode, Pause
 
+    /// Vor dem ersten Eintrag: dieselbe Linie als Beispiel, darunter der eine Schritt, der daraus die eigene macht.
     private var firstPeriodBlock: some View {
-        Card(spacing: PremiumMetrics.row) {
-            Text(T("today.first.title"))
-                .font(Typo.sheetTitle)
-                .foregroundStyle(Palette.ink)
-                .fixedSize(horizontal: false, vertical: true)
-            Text(T("today.first.body"))
-                .font(Typo.body)
-                .foregroundStyle(Palette.mute)
-                .fixedSize(horizontal: false, vertical: true)
-            CycleFlower(model: .empty(days: settings.usualCycle))
-                .allowsHitTesting(false)
-                .accessibilityHidden(true)
+        VStack(alignment: .leading, spacing: 0) {
+            headline(T("q.welcome.title"), T("today.first.body"))
+            VStack(alignment: .leading, spacing: 8) {
+                BranchPicture(model: .example(today: today))
+                    .accessibilityHidden(true)
+                Text(T("pay.example"))
+                    .font(Typo.label)
+                    .foregroundStyle(Palette.mute)
+            }
+            .padding(.top, 16)
+            .padding(.bottom, 14)
             Button { pickFirst = true } label: { Text(T("today.first.button")) }
                 .buttonStyle(PillButtonStyle())
-            Button { startPeriodTapped() } label: { dropLabel(T("today.start")) }
-                .buttonStyle(PillButtonStyle(kind: .quiet))
+                .padding(.bottom, 8)
+            Button { startPeriodTapped() } label: { quietRowLabel(T("today.start")) }
+                .buttonStyle(.plain)
+                .padding(.bottom, 8)
         }
     }
 
     private var pausedBlock: some View {
-        Card(spacing: PremiumMetrics.row) {
-            Text(T("paused.title"))
-                .font(Typo.sheetTitle)
-                .foregroundStyle(Palette.ink)
-                .fixedSize(horizontal: false, vertical: true)
-            Text(T("paused.body"))
-                .font(Typo.body)
-                .foregroundStyle(Palette.mute)
-                .fixedSize(horizontal: false, vertical: true)
+        VStack(alignment: .leading, spacing: 16) {
+            headline(T("paused.title"), T("paused.body"))
             Button { store.settings.paused = false } label: { Text(T("paused.resume")) }
                 .buttonStyle(PillButtonStyle(kind: .quiet))
         }
+        .padding(.bottom, 8)
     }
 }
 

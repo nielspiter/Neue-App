@@ -2,7 +2,7 @@ import SwiftUI
 import PhotoCore
 
 // Bausteine des Stils „Calendula hell“ (entwuerfe/v3, Projektstandard Design 14.12.2026): weiße Karten mit Radius 20
-// und sehr leichtem Schatten, feine Trennlinien, runde Auswahlfelder, Pillenknöpfe, das Zyklus-Band. Farben und
+// und sehr leichtem Schatten, feine Trennlinien, runde Auswahlfelder, Pillenknöpfe, dicke und dünne Linien. Farben und
 // Schriften nur aus `Palette` und `Typo` (Recipe.swift).
 
 enum Leicht {
@@ -145,25 +145,6 @@ struct Chevron: View {
     }
 }
 
-/// Feines Linien-Symbol: eine Strichstärke, eine Größe (26 × 26 pt), immer Umriss und einfarbig (Blindtest v9: Umriss,
-/// Umriss in Schwarz und gefülltes Männchen in Rot standen nebeneinander). Blindtest v22 (ein Symbolstil): Standardfarbe
-/// Nebentext-Grau wie unter „Ich“, auch an den Überschriften beim Eintragen (vorher dort Tinte – las sich als zweiter
-/// Stil). Gleiche Strichstärke `.light` überall, wo die App Zeilen-Symbole setzt.
-struct LineIcon: View {
-    let systemImage: String
-    var color: Color = Palette.mute
-
-    var body: some View {
-        Image(systemName: systemImage)
-            .symbolVariant(.none)
-            .symbolRenderingMode(.monochrome)
-            .font(.system(size: 19, weight: .light))
-            .foregroundStyle(color)
-            .frame(width: 26, height: 26)
-            .accessibilityHidden(true)
-    }
-}
-
 // MARK: Zeilen
 
 /// Etikett links, Inhalt rechts. Passt das Etikett nicht in die Spalte (lange Wörter, große Schrift), steht es über
@@ -249,19 +230,16 @@ struct RuledRow<Content: View>: View {
     }
 }
 
-/// Zeile „Symbol · Titel (· Zusatz) ………… Wert ›“ (mindestens 48 pt hoch, ganze Zeile antippbar).
+/// Zeile „Titel (· Zusatz) ………… Wert ›“ (mindestens 48 pt hoch, ganze Zeile antippbar).
 struct MeRowLabel: View {
     let title: String
     let value: String?
     var detail: String? = nil
-    var systemImage: String? = nil
     var color: Color = Palette.ink
-    var iconColor: Color = Palette.mute
     var chevron: Bool = true
 
     var body: some View {
         HStack(spacing: 14) {
-            if let systemImage { LineIcon(systemImage: systemImage, color: iconColor) }
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .font(Typo.body)
@@ -310,11 +288,8 @@ struct LineButtonLabel: View {
 
 // MARK: Bedienelemente
 
-/// Farbton einer Gruppe im Eintragen-Blatt. Gewählte Auswahlfelder sind getönt (deutliche helle Fläche, farbiger Rand
-/// 2 pt, dunkle farbige Schrift halbfett), nicht voll gefüllt: Blindtest v10 – voll gefüllte Farbe sah aus wie ein
-/// Aktionsknopf („Mein Ziel“). Blindtest v11: die blasse Tönung #FDF0E4 (1,1:1 zu Weiß) war kaum von ungewählt zu
-/// unterscheiden, jetzt #FCE1BE (v12 gelblicher, vorher #FADCC2) bzw. #D6E7FB. Die Gruppen-Symbole sind alle gleich (Tinte, `LineIcon`, Blindtest v9).
-/// Nur zwei Töne: Koralle, Himmelblau für Fruchtbares.
+/// Farbton einer Gruppe im Eintragen-Blatt. Gewählte Felder sind getönt, halbfett und tragen einen Haken; voll gefüllt
+/// sähen sie aus wie ein Aktionsknopf. Zwei Töne: Apricot, Himmelblau für Fruchtbares.
 enum GroupTone {
     case coral, teal, neutral
 
@@ -326,7 +301,7 @@ enum GroupTone {
         }
     }
 
-    /// Schrift auf `tint` (Koralle hell 5,1:1, dunkel 6,7:1; Himmelblau hell 5,0:1, dunkel 6,3:1, siehe `Palette`).
+    /// Schrift auf `tint` (Kontraste siehe `Palette`).
     var text: Color {
         switch self {
         case .coral, .neutral: return Palette.coralSelectText
@@ -334,30 +309,14 @@ enum GroupTone {
         }
     }
 
-    /// Rand eines gewählten Felds.
-    var border: Color {
-        switch self {
-        case .coral, .neutral: return Palette.coral
-        case .teal: return Palette.fertile
-        }
-    }
 }
 
-/// Rundes Auswahlfeld (Kapsel, mindestens 44 pt hoch), ohne Rand (Blindtest v22, Maßnahme 2): ungewählt ruhige helle
-/// Fläche `fill` (Standard `Palette.chipFill`, auf heller Fläche wie der Kinderwunsch-Karte Weiß), gewählt getönt im Ton
-/// der Gruppe (Koralle #FBD9D5 mit Schrift #A8322A 5,1:1), halbfett und mit Haken – Auswahl ist also auch ohne Farbe
-/// erkennbar. Vorher grauer Rand ungewählt und Koralle-Rand 2 pt gewählt (Blindtest v22: „nur Fläche oder nur Rand“). Keine Symbole vor dem Wort (Blindtest v13: Stimmungen mit
-/// Wetter-Bildchen, Beschwerden ohne – uneinheitlich; Bildzeichen trägt nur die Blutungsstärke als Tropfen-Stufe).
-/// `fills`: so breit wie möglich (zwei gleich breite Felder nebeneinander als Umschalter).
-/// `singleLine`: Umschalter mit genau einer Zeile und ohne Haken (beide Felder gleich hoch, Blindtest v7 „Mein Ziel“);
-/// gewählt mit 1,5 pt Koralle-Rand statt Haken (Blindtest v24: nicht nur an der Farbe erkennbar).
-/// Passen beide nicht nebeneinander, stellt „Ich“ sie untereinander (`ViewThatFits`), ohne die Schrift zu verkleinern.
+/// Rundes Auswahlfeld (Kapsel, mindestens 44 pt hoch): ungewählt ruhige helle Fläche, gewählt getönt, halbfett und mit
+/// Haken. Die Auswahl ist also auch ohne Farbe erkennbar. Ohne `minimumScaleFactor`: damit blieb „Ich“ einmal leer.
 struct ChoiceChip: View {
     let title: String
     let isOn: Bool
     var tone: GroupTone = .neutral
-    var fills: Bool = false
-    var singleLine: Bool = false
     /// Fläche im ungewählten Zustand.
     var fill: Color = Palette.chipFill
     let action: () -> Void
@@ -365,36 +324,64 @@ struct ChoiceChip: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 6) {
-                if isOn, !singleLine {
+                if isOn {
                     Image(systemName: "checkmark")
                         .font(.system(size: 13, weight: .semibold))
                         .accessibilityHidden(true)
                 }
-                if singleLine {
-                    Text(title)
-                        .font(isOn ? Typo.bodyStrong : Typo.body)
-                        .lineLimit(1)
-                        // Ohne minimumScaleFactor: damit blieb „Ich“ im Fotolauf 14 leer (Verdacht Layout-Schleife).
-                        .fixedSize(horizontal: false, vertical: true)
-                } else {
-                    Text(title)
-                        .font(isOn ? Typo.bodyStrong : Typo.body)
-                        .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+                Text(title)
+                    .font(isOn ? Typo.bodyStrong : Typo.body)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .foregroundStyle(isOn ? tone.text : Palette.ink)
-            .padding(.horizontal, singleLine ? 12 : 18)
+            .padding(.horizontal, 18)
             .padding(.vertical, 8)
-            .frame(maxWidth: fills ? .infinity : nil)
             .frame(minWidth: 44, minHeight: 46)
             .background(isOn ? tone.tint : fill, in: Capsule())
-            // Blindtest v24 (F5, „Ich“): Der Umschalter ohne Haken war nur an der Farbe erkennbar. Gewählt jetzt zusätzlich
-            // mit 1,5 pt Rand im Ton der Gruppe (Koralle #F2655A; Rand an Weiß 3,1:1, also als Kontur ≥ 3:1 sichtbar).
-            // Der Rand liegt innen (`strokeBorder`), ändert also weder Breite noch Höhe. Schrift #A8322A auf #FBD9D5
-            // 5,1:1, dunkel #FF9A90 auf #4A2220 6,7:1.
-            .overlay(Capsule().strokeBorder(isOn && singleLine ? tone.border : Color.clear, lineWidth: 1.5))
             .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isOn ? [.isSelected] : [])
+    }
+}
+
+/// Umschalter mit zwei Feldern: das gewählte liegt weiß auf der grauen Schiene. Passen die Wörter nicht nebeneinander,
+/// stehen die Felder untereinander.
+struct SegmentPair<Value: Hashable>: View {
+    let options: [(value: Value, title: String)]
+    @Binding var selection: Value
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 0) { segments }
+            VStack(spacing: 0) { segments }
+        }
+        .padding(4)
+        .background(Palette.track, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+    }
+
+    private var segments: some View {
+        ForEach(options.indices, id: \.self) { index in
+            segment(options[index].value, options[index].title)
+        }
+    }
+
+    private func segment(_ value: Value, _ title: String) -> some View {
+        let isOn = selection == value
+        return Button {
+            guard !isOn else { return }
+            selection = value
+            Haptics.tick()
+        } label: {
+            Text(title)
+                .font(isOn ? Typo.bodyStrong : Typo.body)
+                .foregroundStyle(Palette.ink)
+                .lineLimit(1)
+                .padding(.horizontal, 12)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .background(isOn ? Palette.segment : Color.clear, in: Capsule())
+                .contentShape(Capsule())
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isOn ? [.isSelected] : [])
@@ -519,35 +506,41 @@ struct DotMeter: View {
     }
 }
 
-// MARK: Streifen und Raute
+// MARK: Dünne Linien und Raute
 
-/// Schräge Streifen (= erwartet, geschätzt). Nur im Zyklus-Band, im Kalender und in der Legende.
-struct Stripes: View {
-    var color: Color
-    var spacing: CGFloat = 4
-    var lineWidth: CGFloat = 1.3
+/// Geschätzte Tage: dünne waagrechte Linien. Eingetragenes ist überall eine einzige dicke Linie, die Schätzung ist auch
+/// ohne Farbe daran zu erkennen, dass sie nur aus feinen Linien besteht.
+struct ThinLines: View {
+    let count: Int
+    let color: Color
+    /// Läuft in den Nachbartag weiter (dann ohne rundes Ende und ohne Rand).
+    var joinsBefore = false
+    var joinsAfter = false
+    var inset: CGFloat = 0
+    private static let line: CGFloat = 2.2
 
     var body: some View {
-        Canvas { context, size in
-            Stripes.draw(in: context, clip: Path(CGRect(origin: .zero, size: size)), rect: CGRect(origin: .zero, size: size),
-                         color: color, spacing: spacing, lineWidth: lineWidth)
+        VStack(spacing: 2) {
+            ForEach(0..<count, id: \.self) { _ in
+                BandShape(joinsBefore: joinsBefore, joinsAfter: joinsAfter).fill(color).frame(height: Self.line)
+            }
         }
+        .padding(.leading, joinsBefore ? 0 : inset)
+        .padding(.trailing, joinsAfter ? 0 : inset)
         .accessibilityHidden(true)
     }
+}
 
-    static func draw(in context: GraphicsContext, clip: Path, rect: CGRect, color: Color, spacing: CGFloat = 4, lineWidth: CGFloat = 1.3) {
-        guard rect.width > 0, rect.height > 0 else { return }
-        context.drawLayer { layer in
-            layer.clip(to: clip)
-            var path = Path()
-            var x = rect.minX - rect.height
-            while x < rect.maxX {
-                path.move(to: CGPoint(x: x, y: rect.maxY))
-                path.addLine(to: CGPoint(x: x + rect.height, y: rect.minY))
-                x += spacing
-            }
-            layer.stroke(path, with: .color(color), lineWidth: lineWidth)
-        }
+/// Waagrechtes Band: rund, wo es endet, gerade, wo es in den Nachbartag weiterläuft.
+struct BandShape: Shape {
+    var joinsBefore = false
+    var joinsAfter = false
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.height / 2
+        return UnevenRoundedRectangle(topLeadingRadius: joinsBefore ? 0 : r, bottomLeadingRadius: joinsBefore ? 0 : r,
+                                      bottomTrailingRadius: joinsAfter ? 0 : r, topTrailingRadius: joinsAfter ? 0 : r)
+            .path(in: rect)
     }
 }
 
@@ -564,72 +557,10 @@ struct Diamond: Shape {
     }
 }
 
-/// Punktlinie (= möglicher Beginn der Periode, Blindtest v10: deutlich anders als die zwei Streifen-Arten vorher).
-struct DotLine: Shape {
-    func path(in rect: CGRect) -> Path {
-        var p = Path()
-        p.move(to: CGPoint(x: rect.minX + 2, y: rect.midY))
-        p.addLine(to: CGPoint(x: max(rect.minX + 2, rect.maxX - 2), y: rect.midY))
-        return p
-    }
+// MARK: Legende
 
-    /// Strich der Punktlinie: runde Punkte im Abstand von 5 pt.
-    static let style = StrokeStyle(lineWidth: 3, lineCap: .round, dash: [0.1, 5])
-}
-
-// MARK: Markenzeichen Ringelblume
-
-/// Blütenblätter der Ringelblume (Calendula): `count` schmale, ovale Blätter strahlenförmig um die Mitte, flach, ohne
-/// Verlauf. Blatt (Ellipse) von `inner` bis `outer` des Radius, größte Breite `width` des Radius; `turn` dreht den Kranz
-/// um einen Bruchteil des Blattabstands (0,5 = genau zwischen die Blätter des anderen Kranzes). Gleiche Maße wie im
-/// App-Symbol (icon_motif.py).
-struct CalendulaPetals: Shape {
-    var count: Int = 14
-    var inner: CGFloat = 0.34
-    var outer: CGFloat = 1
-    var width: CGFloat = 0.16
-    var turn: CGFloat = 0
-
-    func path(in rect: CGRect) -> Path {
-        let radius = min(rect.width, rect.height) / 2
-        let w = radius * width
-        let r0 = radius * inner, r1 = radius * outer
-        // Ein Blatt senkrecht nach oben (Mitte = Nullpunkt), dann je Blatt gedreht und in die Mitte verschoben.
-        let petal = Path(ellipseIn: CGRect(x: -w / 2, y: -r1, width: w, height: r1 - r0))
-        var path = Path()
-        let n = max(count, 1)
-        for i in 0..<n {
-            let angle = (CGFloat(i) + turn) * 2 * CGFloat.pi / CGFloat(n)
-            let t = CGAffineTransform(translationX: rect.midX, y: rect.midY).rotated(by: angle)
-            path.addPath(petal, transform: t)
-        }
-        return path
-    }
-}
-
-/// Markenzeichen: flache Ringelblume in Koralle, zweifarbig und fein (Prüfung Zugang 2, 19.12.: die alte Blume mit
-/// breiten orangen Blättern und dicker brauner Mitte wirkte wie Sonnenblumen-Clipart). Außen 14 schmale Blätter in
-/// `coral`, dazwischen 14 kürzere in heller Koralle (`bloomInner`), in der Mitte nur ein kleiner Punkt in dunkler
-/// Koralle (`bloomCore`, 15 % des Durchmessers statt 36 %). Nur Schmuck, für VoiceOver verborgen.
-struct CalendulaMark: View {
-    var size: CGFloat = 28
-
-    var body: some View {
-        ZStack {
-            CalendulaPetals().fill(Palette.coral)
-            CalendulaPetals(inner: 0.20, outer: 0.58, width: 0.13, turn: 0.5).fill(Palette.bloomInner)
-            Circle()
-                .fill(Palette.bloomCore)
-                .frame(width: size * 0.15, height: size * 0.15)
-        }
-        .frame(width: size, height: size)
-        .accessibilityHidden(true)
-    }
-}
-
-/// Legende unter Band und Kalender. Jede Art hat eine eigene Form (gefüllt, Punktlinie, gestreift mit Rand, schmales
-/// Band, Raute, Punkt),
-/// damit sie auch ohne Farbe unterscheidbar ist.
+/// Legende im Kalender. Jede Art hat eine eigene Form (eine dicke Linie, drei, zwei oder eine dünne, Raute, Punkt), damit
+/// sie auch ohne Farbe unterscheidbar ist.
 struct LegendItem: View {
     /// `forecastEarly`: Vorausberechnung mit „früher möglich“ davor, `fertileOvulation`: fruchtbar mit Eisprung – je ein
     /// Eintrag mit beiden Zeichen (Blindtest v15: Legende kürzer).
@@ -645,193 +576,30 @@ struct LegendItem: View {
     }
 }
 
-/// Nur das Zeichen der Legende (18 × 10 pt, zusammengesetzte Zeichen 30 × 10 pt).
+/// Nur das Zeichen der Legende (18 × 11 pt).
 struct LegendSwatch: View {
     let kind: LegendItem.Kind
 
     var body: some View {
         swatch
-            .frame(width: kind == .forecastEarly || kind == .fertileOvulation ? 30 : 18, height: 10)
+            .frame(width: 18, height: 11)
             .accessibilityHidden(true)
     }
 
     @ViewBuilder private var swatch: some View {
         switch kind {
-        case .forecastEarly:
-            // Punkte, dann Streifen – wie im Kalender: früher möglich, mündet in die vorausberechnete Periode.
-            HStack(spacing: 2) {
-                DotLine().stroke(Palette.coral, style: DotLine.style).frame(width: 10, height: 4)
-                Stripes(color: Palette.coral, spacing: 3, lineWidth: 1)
-                    .clipShape(Capsule())
-                    .overlay(Capsule().strokeBorder(Palette.coral, lineWidth: 1.2))
-                    .frame(width: 18, height: 9)
-            }
-        case .fertileOvulation:
-            // Band mit Raute, wie im Kalender am Eisprung-Tag.
-            ZStack {
-                Capsule().fill(Palette.fertile).frame(height: 5)
-                Diamond().fill(Palette.ovulation)
-                    .overlay(Diamond().stroke(Palette.bg, lineWidth: 1))
-                    .frame(width: 10, height: 10)
-            }
         case .period:
-            Capsule().fill(Palette.coral).frame(height: 8)
+            Capsule().fill(Palette.coral).frame(height: 9)
         case .possible:
-            // Möglicher Beginn (Spanne vor dem erwarteten Tag): Punktlinie statt blasser Streifen (Blindtest v10: zwei
-            // Streifen-Arten waren auf dem Handy kaum zu unterscheiden).
-            DotLine().stroke(Palette.coral, style: DotLine.style)
-        case .forecast:
-            Stripes(color: Palette.coral, spacing: 3, lineWidth: 1)
-                .clipShape(Capsule())
-                .overlay(Capsule().strokeBorder(Palette.coral, lineWidth: 1.2))
-                .frame(height: 9)
-        case .fertile:
-            // Schmales himmelblaues Band wie im Kalender und auf der Zeitleiste (alle Zeiträume als Band, Blindtest v7).
-            Capsule().fill(Palette.fertile).frame(height: 5)
+            ThinLines(count: 1, color: Palette.coral)
+        case .forecast, .forecastEarly:
+            ThinLines(count: 3, color: Palette.coral)
+        case .fertile, .fertileOvulation:
+            ThinLines(count: 2, color: Palette.fertile)
         case .ovulation:
             Diamond().fill(Palette.ovulation).frame(width: 10, height: 10)
         case .entry:
             Circle().fill(Palette.mute).frame(width: 7, height: 7)
-        }
-    }
-}
-
-// MARK: Die Blüte
-
-/// Der laufende Zyklus als Ringelblume, das Zeichen der App: ein Blatt je Zyklustag, Tag 1 oben, dann im Uhrzeigersinn.
-/// Vergangene Tage sind gefüllt, kommende nur umrandet, der heutige Tag ist doppelt so lang. Antippen oder waagrecht
-/// über den Kranz streichen zeigt einen anderen Tag in der Mitte.
-struct CycleFlower: View {
-    let model: FlowerModel
-    /// Zahl in der Mitte für den gezeigten Tag.
-    var number: Int?
-    /// Gewählter Tag (nil = heute).
-    var selected: Binding<Int?> = .constant(nil)
-    /// Solange der Finger den Kranz dreht, steht die Seite still.
-    var isTurning: Binding<Bool> = .constant(false)
-    /// Beginn eines senkrechten Strichs: Der gehört der Seite, nicht der Blüte.
-    @State private var scrollStart: CGPoint?
-    /// Geht von selbst zurück, auch wenn das System die Geste abbricht.
-    @GestureState private var isDragging = false
-
-    /// Maße bei voller Größe (296 pt): Kranz 260 pt, Blätter 8 × 44 pt, heutiges Blatt 88 pt.
-    static let size: CGFloat = 296
-    private static let outer: CGFloat = 126
-    private static let inner: CGFloat = 82
-    private static let longOuter: CGFloat = 146
-    private static let longInner: CGFloat = 58
-
-    var body: some View {
-        GeometryReader { proxy in
-            let side = min(proxy.size.width, Self.size)
-            let center = CGPoint(x: proxy.size.width / 2, y: Self.size / 2)
-            Canvas { context, _ in
-                draw(context, center: center, scale: side / Self.size)
-            }
-            .contentShape(Rectangle())
-            .gesture(tap(center))
-            .simultaneousGesture(turn(center))
-        }
-        .frame(height: Self.size)
-        .overlay { middle }
-        .onChange(of: isDragging) { _, dragging in
-            if !dragging { isTurning.wrappedValue = false }
-        }
-    }
-
-    @ViewBuilder private var middle: some View {
-        if let number {
-            VStack(spacing: -2) {
-                Text(verbatim: "\(number)")
-                    .font(.system(size: 56, weight: .light))
-                    .monospacedDigit()
-                    .foregroundStyle(Palette.ink)
-                Text(T("flower.day"))
-                    .font(Typo.label)
-                    .foregroundStyle(Palette.mute)
-            }
-            .dynamicTypeSize(...DynamicTypeSize.large)
-            .lineLimit(1)
-            .frame(width: 108)
-            .allowsHitTesting(false)
-        }
-    }
-
-    private func tap(_ center: CGPoint) -> some Gesture {
-        SpatialTapGesture().onEnded { value in
-            // Tipp in die Mitte: zurück zu heute.
-            choose(FlowerModel.day(at: value.location, center: center, hole: Self.longInner, count: model.petals.count))
-        }
-    }
-
-    private func turn(_ center: CGPoint) -> some Gesture {
-        DragGesture(minimumDistance: 12)
-            .updating($isDragging) { _, state, _ in state = true }
-            .onChanged { value in
-                if !isTurning.wrappedValue {
-                    guard scrollStart != value.startLocation else { return }
-                    // Senkrecht heißt: Die Seite wird gerollt, nicht die Blüte gedreht.
-                    guard abs(value.translation.width) > abs(value.translation.height) else {
-                        scrollStart = value.startLocation
-                        return
-                    }
-                    isTurning.wrappedValue = true
-                }
-                if let day = FlowerModel.day(at: value.location, center: center, hole: 24, count: model.petals.count) {
-                    choose(day)
-                }
-            }
-            .onEnded { _ in isTurning.wrappedValue = false }
-    }
-
-    private func choose(_ day: Int?) {
-        let today = model.petals.first(where: \.isToday)?.day
-        let next = day == today ? nil : day
-        guard next != selected.wrappedValue else { return }
-        selected.wrappedValue = next
-        Haptics.tick()
-    }
-
-    private func draw(_ context: GraphicsContext, center: CGPoint, scale: CGFloat) {
-        let count = max(model.petals.count, 1)
-        // Schmaler, wenn der Zyklus sehr lang ist: Die Blätter sollen einzeln bleiben.
-        let room = 2 * CGFloat.pi * Self.inner / CGFloat(count)
-        let width = min(8, room * 0.66) * scale
-        for petal in model.petals {
-            let angle = 2 * CGFloat.pi * CGFloat(petal.day - 1) / CGFloat(count)
-            let isLong = petal.isToday
-            let isChosen = petal.day == selected.wrappedValue
-            let outer = (isLong || isChosen ? Self.longOuter : Self.outer) * scale
-            let inner = (isLong ? Self.longInner : Self.inner) * scale
-            let w = isLong ? width * 1.2 : width
-            let turnTo = CGAffineTransform(translationX: center.x, y: center.y).rotated(by: angle)
-            let rect = CGRect(x: -w / 2, y: -outer, width: w, height: outer - inner)
-            if petal.isComing {
-                let line: CGFloat = isChosen ? 2 : 1.3
-                let inset = rect.insetBy(dx: line / 2, dy: line / 2)
-                let shape = Path(roundedRect: inset, cornerRadius: inset.width / 2).applying(turnTo)
-                context.stroke(shape, with: .color(isChosen && petal.tone == .plain ? Palette.mute : outline(petal.tone)), lineWidth: line)
-            } else {
-                let shape = Path(roundedRect: rect, cornerRadius: w / 2).applying(turnTo)
-                context.fill(shape, with: .color(fill(petal, isChosen: isChosen)))
-            }
-        }
-    }
-
-    private func fill(_ petal: FlowerModel.Petal, isChosen: Bool) -> Color {
-        if petal.isToday { return Palette.ink }
-        switch petal.tone {
-        case .period: return Palette.coral
-        case .fertile: return Palette.fertile
-        case .plain: return isChosen ? Palette.mute : Palette.petal
-        }
-    }
-
-    private func outline(_ tone: FlowerModel.Tone) -> Color {
-        switch tone {
-        case .period: return Palette.coral
-        case .fertile: return Palette.fertile
-        case .plain: return Palette.petalLine
         }
     }
 }

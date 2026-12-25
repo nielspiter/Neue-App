@@ -24,11 +24,11 @@ NOTER EN QUELQUES SECONDES
 • Symptômes par thème : humeur, corps et douleurs, pertes, sommeil et énergie, digestion et appétit, sexe et désir, pilule. Plus une note.
 • Ajoute ou corrige tes règles passées dans le calendrier.
 
-TON CYCLE EN FLEUR
-L'accueil montre ton cycle comme une fleur : un pétale par jour, le long pétale est aujourd'hui. Touche un pétale pour voir le jour. L'historique montre chaque cycle en barre sur la même échelle.
+TON CYCLE EN UNE LIGNE
+Jusqu'à aujourd'hui, ton cycle est une ligne ; ensuite, elle se divise : un bras pour chaque durée de tes derniers cycles. Tu vois une période, pas un jour fixe. L'historique montre chaque cycle sur la même échelle.
 
 UNE PRÉVISION HONNÊTE
-• Le jour attendu de tes prochaines règles et le début le plus tôt possible, p. ex. « vers le 25 déc. » et « Possible dès le 24 déc. », toujours indiqués comme estimation.
+• Les prochaines règles sous forme de période, p. ex. « dans 5–7 jours » et « 24–26 déc., estimation », jamais un jour fixe.
 • Calculée sur la moyenne de tes six derniers cycles au plus. Si tes cycles varient beaucoup, le début possible avance et l'app te le dit.
 • Jours fertiles et ovulation, toujours indiqués comme « estimés ». Masqués avec la pilule.
 • Un calendrier avec tes règles, la prévision, les jours fertiles et tes saisies.
@@ -71,7 +71,7 @@ cycle,menstruel,calendrier,ovulation,fertilité,journal,température,basale,pilu
 
 ## Neu in dieser Version
 
-Première version de Calendula : noter ses règles en un geste, ton cycle en fleur, une prévision honnêtement estimée, un rapport PDF pour ta gynécologue et huit langues. Tout reste sur ton iPhone.
+Première version de Calendula : noter ses règles en un geste, ton cycle en une ligne, une prévision honnêtement estimée, un rapport PDF pour ta gynécologue et huit langues. Tout reste sur ton iPhone.
 
 ## Datenschutz-Etiketten
 

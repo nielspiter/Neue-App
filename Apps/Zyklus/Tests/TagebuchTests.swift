@@ -252,32 +252,111 @@ final class RechnenTests: XCTestCase {
         XCTAssertFalse(FertileWindow.isShown(paused, plan: ReminderPlan(), lastPill: nil, today: d(12, 1)))
     }
 
-    // MARK: Blüte
+    // MARK: Die Linie, die sich teilt
 
-    func testFlowerHasOnePetalPerDay() {
-        let arc = ArcDays(days: 29, periodDays: 5, today: 24, fertile: 11...17, ovulation: 16, endCap: true)
-        let flower = FlowerModel.make(arc)
-        XCTAssertEqual(flower.petals.count, 29)
-        XCTAssertEqual(flower.petals.filter { $0.tone == .period }.map(\.day), [1, 2, 3, 4, 5])
-        XCTAssertEqual(flower.petals.filter { $0.tone == .fertile }.map(\.day), Array(11...17))
-        XCTAssertEqual(flower.petals.filter(\.isToday).map(\.day), [24])
-        XCTAssertEqual(flower.petals.filter(\.isComing).count, 5)
-        XCTAssertEqual(FlowerModel.empty(days: 28).petals.filter(\.isComing).count, 28)
-        let long = ArcDays(days: 95, periodDays: 5, today: 95, fertile: nil, ovulation: nil, endCap: false)
-        XCTAssertEqual(FlowerModel.make(long).petals.count, FlowerModel.maxPetals)
-        XCTAssertEqual(FlowerModel.make(long).petals.last?.isToday, true)
+    /// Zyklen mit den angegebenen Längen, die letzte Periode beginnt am 26. Nov. 2026.
+    private func spans(_ lengths: [Int]) -> [PeriodSpan] {
+        var start = d(11, 26)
+        var result = [PeriodSpan(start: start, length: 5)]
+        for length in lengths.reversed() {
+            start = CycleMath.add(-length, to: start)
+            result.insert(PeriodSpan(start: start, length: 5), at: 0)
+        }
+        return result
     }
 
-    func testFlowerDayUnderFinger() {
-        let center = CGPoint(x: 100, y: 100)
-        func day(_ x: CGFloat, _ y: CGFloat) -> Int? {
-            FlowerModel.day(at: CGPoint(x: x, y: y), center: center, hole: 20, count: 28)
+    func testStartSpanIsNeverASingleDay() {
+        let real = StartSpan.make(CycleMath.forecast(periods: spans([28, 29, 30, 29, 28]), today: d(12, 19)))
+        XCTAssertEqual(real, StartSpan(first: 29, expected: 30, last: 31, firstIsMeasured: true, lastIsMeasured: true))
+        let equal = StartSpan.make(CycleMath.forecast(periods: spans([29, 29, 29]), today: d(12, 19)))
+        XCTAssertEqual(equal, StartSpan(first: 29, expected: 30, last: 31), "gleich lange Zyklen: je ein Tag Vorsicht")
+        let one = StartSpan.make(CycleMath.forecast(periods: spans([29]), today: d(12, 19)))
+        XCTAssertEqual(one, StartSpan(first: 27, expected: 30, last: 33), "ein Zyklus belegt noch keine Spanne")
+        let none = StartSpan.make(CycleMath.forecast(periods: spans([]), today: d(12, 19)))
+        XCTAssertEqual(none, StartSpan(first: 26, expected: 29, last: 32), "nur die Angabe aus dem Fragebogen (28 Tage)")
+    }
+
+    func testStartSpanDatesAndEarlyDays() {
+        let f = CycleMath.forecast(periods: spans([28, 29, 30, 29, 28]), today: d(12, 19))
+        XCTAssertEqual(f.cycleStart, d(11, 26))
+        XCTAssertEqual(StartSpan.dates(f), d(12, 24)...d(12, 26))
+        XCTAssertEqual(StartSpan.earlyDays(f, today: d(12, 19)), [d(12, 24)])
+        XCTAssertEqual(StartSpan.earlyDays(f, today: d(12, 25)), [], "vergangene Tage sind nicht mehr möglich")
+        XCTAssertNil(StartSpan.dates(CycleMath.forecast(periods: [], today: d(12, 19))))
+    }
+
+    /// Vor der Spanne „in 5–7 Tagen“, in der Spanne „jeden Tag möglich“, erst nach ihrem letzten Tag „später als geschätzt“.
+    func testHeadlineFollowsTheSpan() {
+        let p = spans([28, 29, 30, 29, 28])
+        func head(_ day: Date) -> TodayHeadline? { TodayHeadline.make(CycleMath.forecast(periods: p, today: day)) }
+        XCTAssertEqual(head(d(12, 19))?.title, NoBreak.numbers(T("today.head.in", 5, 7)))
+        XCTAssertEqual(head(d(12, 24))?.title, T("today.head.any"))
+        XCTAssertEqual(head(d(12, 26))?.title, T("today.head.any"))
+        XCTAssertEqual(head(d(12, 26))?.isLate, false)
+        XCTAssertEqual(head(d(12, 27))?.title, T("today.late.one"))
+        XCTAssertEqual(head(d(12, 28))?.title, T("today.late", 2))
+        XCTAssertEqual(head(d(12, 28))?.isLate, true)
+        XCTAssertEqual(head(d(11, 28))?.title, NoBreak.lastWord(T("today.head.period", 3)))
+        XCTAssertNil(TodayHeadline.make(CycleMath.forecast(periods: [], today: d(12, 19))))
+    }
+
+    func testBranchHasOneArmPerCycleLength() throws {
+        let p = spans([28, 29, 30, 29, 28])
+        let f = CycleMath.forecast(periods: p, today: d(12, 19))
+        let model = try XCTUnwrap(BranchModel.make(spans: p, forecast: f, showFertile: true))
+        XCTAssertEqual(model.arms.map(\.day), [29, 30, 31])
+        XCTAssertEqual(model.arms.map(\.weight), [2, 2, 1])
+        XCTAssertEqual(model.today, 24)
+        XCTAssertEqual(model.periodDays, 5)
+        XCTAssertEqual(model.fertile, 11...17)
+        XCTAssertEqual(model.tone(3), .period)
+        XCTAssertEqual(model.tone(14), .fertile)
+        XCTAssertEqual(model.tone(30), .possible)
+        XCTAssertEqual(model.tone(20), .plain)
+        let hidden = BranchModel.make(spans: p, forecast: f, showFertile: false)
+        XCTAssertNil(hidden?.fertile, "ausgeblendet heißt auch in der Linie ausgeblendet")
+        XCTAssertNil(BranchModel.make(spans: [], forecast: CycleMath.forecast(periods: [], today: d(12, 19)), showFertile: true))
+    }
+
+    /// Von oben nach unten, an jedem Tag des Zyklus und weit darüber hinaus: Die Lage wächst mit jedem Tag.
+    func testBranchLayoutRunsDownwards() throws {
+        let p = spans([28, 29, 30, 29, 28])
+        for offset in [0, 1, 7, 23, 27, 28, 29, 30, 31, 45, 120] {
+            let day = CycleMath.add(offset, to: d(11, 26))
+            let f = CycleMath.forecast(periods: p, today: day)
+            let layout = BranchLayout(try XCTUnwrap(BranchModel.make(spans: p, forecast: f, showFertile: true)))
+            let ys = (1...layout.model.lastDay).map(layout.y)
+            for (a, b) in zip(ys, ys.dropFirst()) { XCTAssertLessThan(a, b, "Tag \(offset + 1)") }
+            XCTAssertLessThan(layout.height, 420, "passt mit Überschrift und Knopf auf eine Seite")
+            XCTAssertEqual(layout.day(atY: layout.y(layout.model.today)), layout.model.today, "Tipp auf den Punkt")
+            let arms = layout.armLines(trunkX: 100)
+            XCTAssertEqual(arms.count, layout.model.arms.filter { $0.day > layout.model.today }.count)
+            XCTAssertEqual(arms.first.map { $0.fromX == $0.toX } ?? true, true, "der längste Zyklus läuft gerade weiter")
+            for arm in arms { XCTAssertGreaterThan(arm.to, arm.from) }
         }
-        XCTAssertEqual(day(100, 0), 1, "oben")
-        XCTAssertEqual(day(200, 100), 8, "rechts = ein Viertel weiter")
-        XCTAssertEqual(day(100, 200), 15, "unten")
-        XCTAssertEqual(day(0, 100), 22, "links")
-        XCTAssertNil(day(105, 105), "in der Mitte liegt kein Blatt")
+    }
+
+    func testBranchLabelsNeverOverlap() throws {
+        let layout = BranchLayout(.example(today: d(12, 19)))
+        let shown = layout.fitting([24, 30, 29, 31, 1, 25, 26, 27, 28], minDistance: 20)
+        XCTAssertEqual(Array(shown.prefix(4)), [24, 30, 29, 31])
+        for a in shown { for b in shown where a != b { XCTAssertGreaterThanOrEqual(abs(layout.y(a) - layout.y(b)), 20) } }
+        XCTAssertEqual(layout.fitting([24, 24, 99], minDistance: 20), [24], "nichts doppelt, nichts außerhalb")
+    }
+
+    func testHistoryHeadlineNamesTheRange() throws {
+        let several = try XCTUnwrap(CycleSummary.make(completed: [28, 29, 30]))
+        XCTAssertEqual(HistorySummaryLine.headline(several), NoBreak.numbers(T("hist.head.range", 28, 30)))
+        XCTAssertTrue(HistorySummaryLine.detail(several, avgPeriod: 5).hasPrefix(NoBreak.numbers(T("hist.head.average", 29))))
+        let one = try XCTUnwrap(CycleSummary.make(completed: [29]))
+        XCTAssertEqual(HistorySummaryLine.headline(one), NoBreak.all(T("hist.days", 29)))
+        XCTAssertEqual(HistorySummaryLine.detail(one, avgPeriod: nil), "", "der Schnitt steht schon groß darüber")
+    }
+
+    func testPaywallExampleMatchesItsSentence() {
+        XCTAssertEqual(PatternPicture.hits, 4)
+        XCTAssertEqual(PatternPicture.days.count, 5)
+        XCTAssertTrue(PatternPicture.days.compactMap { $0 }.allSatisfy { (1...HistoryView.daysBefore).contains($0) })
     }
 
     func testLegendIsShort() {

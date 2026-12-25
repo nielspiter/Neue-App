@@ -68,10 +68,10 @@ struct EntryDraft: Equatable {
     }
 }
 
-/// Eintragen: oben „Abbrechen“ und „Speichern“, dann der Tag (antippen = anderen Tag wählen), Blutung als Tropfen-Stufen
-/// und je Frage runde Auswahlfelder. Nichts gewählt heißt „nicht erfasst“, „keine Blutung“ und „nichts davon“ heißen
-/// bewusst nein. Speichern geht, sobald sich etwas geändert hat, auch wenn dabei alles abgewählt wurde. Mit Änderungen
-/// lässt sich das Blatt nicht wegwischen, und vor einem Tageswechsel fragt die App.
+/// Eintragen: oben „Abbrechen“ und „Speichern“, dann groß der Tag (antippen = anderen Tag wählen), die Blutung als Linie in
+/// vier Stärken und je Frage runde Auswahlfelder. Nichts gewählt heißt „nicht erfasst“, „keine Blutung“ und „nichts davon“
+/// heißen bewusst nein. Speichern geht, sobald sich etwas geändert hat, auch wenn dabei alles abgewählt wurde. Mit
+/// Änderungen lässt sich das Blatt nicht wegwischen, und vor einem Tageswechsel fragt die App.
 struct EntryView: View {
     @Environment(\.modelContext) private var context
     @Environment(CoreServices.self) private var core
@@ -195,12 +195,8 @@ struct EntryView: View {
                     .font(Typo.body)
                     .foregroundStyle(Palette.ink)
                     .lineLimit(1)
-                    .padding(.horizontal, 16)
-                    .frame(minHeight: 40)
-                    .background(Palette.surface, in: Capsule())
-                    .overlay(Capsule().strokeBorder(Palette.line, lineWidth: 1))
                     .frame(minHeight: 44)
-                    .contentShape(Capsule())
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             Spacer(minLength: 8)
@@ -217,23 +213,23 @@ struct EntryView: View {
             pickedDay = nil
             pickDay = true
         } label: {
-            VStack(spacing: 2) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(selectedDay.longDay)
+                    .font(.system(.title2, design: .default, weight: .semibold))
+                    .foregroundStyle(Palette.ink)
                 HStack(spacing: 6) {
-                    Text(selectedDay.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLanguageChoice.locale)))
-                        .font(Typo.sheetTitle)
-                        .foregroundStyle(Palette.ink)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
+                    Text((cycleDay.map { T("today.cycleDay", $0) + NoBreak.dot } ?? "") + T("entry.changeDay"))
+                        .font(Typo.body)
+                        .foregroundStyle(Palette.mute)
                     Image(systemName: "chevron.down")
                         .font(.system(size: 12, weight: .regular))
                         .foregroundStyle(Palette.mute)
                         .accessibilityHidden(true)
                 }
-                Text(cycleDay.map { T("today.cycleDay", $0) } ?? T("entry.changeDay"))
-                    .font(Typo.label)
-                    .foregroundStyle(Palette.mute)
             }
-            .frame(maxWidth: .infinity, minHeight: 44)
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -243,18 +239,13 @@ struct EntryView: View {
 
     // MARK: Fragen
 
-    /// Frage als Überschrift mit Gruppen-Symbol, darunter die Auswahlfelder. Alle Symbole in einem Stil (Blindtest v9):
-    /// Umriss, gleiche Strichstärke und Größe (`LineIcon`), alle in Nebentext-Grau wie unter „Ich“ (Blindtest v22);
-    /// Farbe tragen nur die gewählten Felder.
-    /// `count` > 0: kleine Zahl der gewählten Angaben hinter der Überschrift, getönt wie die gewählten Felder (Blindtest
-    /// v14: gleichförmige Liste ohne Gewichtung; so sieht man beim Scrollen, wo schon etwas gewählt ist). Für VoiceOver
-    /// verborgen, die Gruppe nennt ihre Antwort schon als Wert.
-    private func section<Content: View>(_ title: String, systemImage: String? = nil, count: Int = 0,
+    /// Frage als Überschrift, darunter die Auswahlfelder. `count` > 0: kleine Zahl der gewählten Angaben dahinter, damit man
+    /// beim Rollen sieht, wo schon etwas gewählt ist (für VoiceOver verborgen, die Gruppe nennt ihre Antwort als Wert).
+    private func section<Content: View>(_ title: String, count: Int = 0,
                                         tone: GroupTone = .coral,
                                         @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 10) {
-                if let systemImage { LineIcon(systemImage: systemImage) }
                 Text(title)
                     .font(Typo.sheetTitle)
                     .foregroundStyle(Palette.ink)
@@ -276,22 +267,6 @@ struct EntryView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// Symbol je Gruppe (SF Symbols, nur Umriss-Symbole, gleiche Strichstärke).
-    private func symbol(_ g: SymptomGroup) -> String {
-        switch g {
-        case .mood: return "face.smiling"
-        // Pflaster als Umriss (Blindtest v9: `figure.stand` ist ein gefülltes Männchen und brach den Linien-Stil; v7: das
-        // Herz mit Blitz las sich wie Stimmung).
-        case .body: return "bandage"
-        case .discharge: return "humidity"
-        case .sleep: return "moon.zzz"
-        case .digestion: return "fork.knife"
-        case .sex: return "heart"
-        case .fertility: return "leaf"
-        case .pill: return "pills"
-        }
-    }
-
     /// Ton der gewählten Felder je Gruppe: Himmelblau für Ausfluss und Kinderwunsch, sonst Koralle (Blutung,
     /// Körper, Sex, Stimmung, Schlaf, Verdauung, Pille).
     private func tone(_ g: SymptomGroup) -> GroupTone {
@@ -302,18 +277,13 @@ struct EntryView: View {
         }
     }
 
-    /// Blutungsstärke als Stufen: Schmierblutung 1 Tropfen bis stark 4 Tropfen, in einer Reihe, Wort darunter
-    /// (Blindtest v10: vorher fünf gleiche Text-Felder). Passt die Reihe nicht (lange Wörter, große Schrift), stehen die
-    /// Stufen als Felder mit Tropfen nebeneinander und brechen um. „keine Blutung“ als zurückhaltende Kapsel darunter am
-    /// Gruppenende (Blindtest v12, `NoneChip`).
+    /// Blutungsstärke als Linie in vier Stärken, dasselbe Zeichen wie die eingetragene Periode im Kalender. Passt die Reihe
+    /// nicht (lange Wörter, große Schrift), stehen die Stufen als Felder nebeneinander und brechen um.
     private var flowRow: some View {
-        section(T("group.flow"), systemImage: "drop") {
+        section(T("group.flow")) {
             ViewThatFits(in: .horizontal) {
-                HStack(alignment: .top, spacing: 0) {
-                    ForEach(Array(Flow.allCases.enumerated()), id: \.element) { index, f in
-                        if index > 0 { Spacer(minLength: 6) }
-                        flowLevel(f, stacked: true)
-                    }
+                HStack(alignment: .top, spacing: 8) {
+                    ForEach(Flow.allCases) { f in flowLevel(f, stacked: true) }
                 }
                 FlowRows(spacing: 10) {
                     ForEach(Flow.allCases) { f in flowLevel(f, stacked: false) }
@@ -331,17 +301,18 @@ struct EntryView: View {
         .accessibilityHint(T("entry.tristate.hint"))
     }
 
-    /// Eine Stufe: Tropfen (Anzahl = Stärke) und Wort, gewählt in Koralle-Tönung (ohne Rand, Blindtest v22).
+    /// Dicke der Linie je Stufe.
+    private static let flowLines: [CGFloat] = [3, 7, 13, 20]
+
+    /// Eine Stufe: Linie (Dicke = Stärke) und Wort, gewählt getönt.
     private func flowLevel(_ f: Flow, stacked: Bool) -> some View {
         let isOn = draft.flow == f
-        let drops = HStack(spacing: 1) {
-            ForEach(0..<f.level, id: \.self) { _ in
-                Image(systemName: "drop.fill")
-                    .font(.system(size: 13, weight: .regular))
-            }
-        }
-        .foregroundStyle(Palette.coral)
-        .accessibilityHidden(true)
+        let thickness = Self.flowLines[min(max(f.level, 1), Self.flowLines.count) - 1]
+        let line = Capsule()
+            .fill(Palette.coral)
+            .frame(width: 42, height: thickness)
+            .frame(height: 22)
+            .accessibilityHidden(true)
         // In der Reihe etwas kleinere Schrift (Beschriftung statt Fließtext), damit „Schmierblutung“ und drei kurze Wörter
         // auf 353 pt passen (ca. 330 pt); sonst greift die umbrechende Darstellung.
         let font: Font = stacked
@@ -360,19 +331,20 @@ struct EntryView: View {
             Group {
                 if stacked {
                     VStack(spacing: 6) {
-                        drops.frame(height: 18)
+                        line
                         title
                     }
-                    .padding(.vertical, 10)
+                    .padding(.vertical, 12)
+                    .frame(maxWidth: .infinity)
                 } else {
                     HStack(spacing: 8) {
-                        drops
+                        line
                         title
                     }
                     .padding(.vertical, 8)
                 }
             }
-            .padding(.horizontal, stacked ? 10 : 14)
+            .padding(.horizontal, stacked ? 6 : 14)
             .frame(minWidth: 44, minHeight: 46)
             // Ohne Rand wie die Auswahlfelder (Blindtest v22, Maßnahme 2): ruhige Fläche, gewählt Koralle-Tönung.
             .background(isOn ? selTone.tint : Palette.chipFill,
@@ -386,7 +358,7 @@ struct EntryView: View {
 
     private func groupRow(_ g: SymptomGroup) -> some View {
         let chosen = draft.symptoms.filter { $0.group == g && $0 != g.noneSymptom }.count
-        return section(g.title, systemImage: symbol(g), count: chosen, tone: tone(g)) {
+        return section(g.title, count: chosen, tone: tone(g)) {
             if g == .fertility {
                 Text(T("entry.lh.note"))
                     .font(Typo.note)
@@ -454,7 +426,6 @@ struct EntryView: View {
     private var temperatureRow: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .center, spacing: 10) {
-                LineIcon(systemImage: "thermometer.medium")
                 Text(T("report.col.temp"))
                     .font(Typo.body)
                     .foregroundStyle(Palette.ink)

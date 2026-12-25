@@ -102,3 +102,4 @@ Knappste: Menüwahl, Rasenrat, Hausakte (je 7). Geprüft mit Skript (Abstand je 
 - 14.12.2026: Leitbild und Soll angelegt (Konto 1).
 - 24.12.2026: Überarbeitung (gültig vor Abschnitt 6): Startseite mit der Blüte statt Ring/Bogen, eine Frage nach dem Fragebogen, Erinnerungen
   anfangs aus und neutral, keine fruchtbaren Tage mit Pille oder bei Verspätung, sichern und einlesen, Quellen unter „Ich“.
+- 25.12.2026: Neues Bild der App: die Linie, die sich ab heute teilt, statt der Blüte (Begrüßung, Heute, Bezahlseite, Symbol). Vorhersage immer als Spanne, mindestens ±1 Tag, ohne zwei abgeschlossene Zyklen ±3. Dick = eingetragen, dünn = geschätzt. Eigene Bezahlseite `CyclePaywall`.

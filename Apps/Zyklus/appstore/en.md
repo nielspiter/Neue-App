@@ -25,11 +25,11 @@ QUICK TO LOG
 • Almost 40 symptoms in groups: mood, body and pain, discharge, sleep and energy, digestion and appetite, sex and desire, pill. Plus a note.
 • Add or correct past periods in the calendar.
 
-YOUR CYCLE AS A FLOWER
-The home screen shows your cycle as a flower: one petal per day, and the long petal is today. Tap a petal to see that day. In your history, every cycle sits as a bar on the same scale.
+YOUR CYCLE AS A LINE
+Up to today your cycle is one line, from today it divides: one branch for each length your recent cycles had. You see a range instead of a fixed day. In your history, every cycle sits on the same scale.
 
 HONEST FORECAST
-• The expected day of your next period and the earliest possible start, for example "about 25 Dec" and "Earliest 24 Dec", always marked as an estimate.
+• Your next period as a range, e.g. “in 5–7 days” and “24–26 Dec, estimated”, never as a fixed day.
 • Based on the average of your last six cycles or fewer. If your cycles vary a lot, the earliest possible start moves earlier and the app tells you so.
 • Fertile days and ovulation, always marked as "estimated". Hidden while you take the pill.
 • A calendar with your period, the forecast, fertile days and your entries.
@@ -72,7 +72,7 @@ cycle,tracker,menstrual,calendar,ovulation,fertile,fertility,bbt,temperature,lh,
 
 ## Neu in dieser Version
 
-The first version of Calendula: log your period in one tap, your cycle as a flower, an honestly estimated forecast, a PDF report for your gynaecologist and eight languages. Everything stays on your iPhone.
+The first version of Calendula: log your period in one tap, your cycle as a line, an honestly estimated forecast, a PDF report for your gynaecologist and eight languages. Everything stays on your iPhone.
 
 ## Datenschutz-Etiketten
 

@@ -24,11 +24,11 @@ SCHNELL EINGETRAGEN
 • Fast 40 Merkmale in Gruppen: Stimmung, Körper und Schmerzen, Ausfluss, Schlaf und Energie, Verdauung und Appetit, Sex und Lust, Pille. Dazu eine Notiz.
 • Frühere Perioden im Kalender nachtragen oder korrigieren.
 
-DIE BLÜTE DEINES ZYKLUS
-Die Startseite zeigt deinen Zyklus als Blüte: ein Blatt je Tag, das lange Blatt ist heute. Tippe auf ein Blatt, um den Tag zu sehen. Im Verlauf liegt jeder Zyklus als Balken auf derselben Skala.
+DEIN ZYKLUS ALS LINIE
+Bis heute ist dein Zyklus eine Linie, ab heute teilt sie sich: ein Arm für jede Länge, die deine letzten Zyklen hatten. Du siehst eine Spanne statt eines festen Tages. Im Verlauf liegt jeder Zyklus auf derselben Skala.
 
 EHRLICHE VORAUSSCHAU
-• Der erwartete Tag der nächsten Periode und der früheste mögliche Beginn, zum Beispiel „ca. 25. Dez.“ und „Frühestens 24. Dez.“, immer als Schätzung gekennzeichnet.
+• Die nächste Periode als Spanne, z. B. „in 5–7 Tagen“ und „24.–26. Dez., geschätzt“, nie als fester Tag.
 • Gerechnet aus dem Mittel deiner letzten bis zu sechs Zyklen. Schwanken deine Zyklen stark, rückt der früheste Beginn weiter nach vorn, und die App sagt dir das.
 • Fruchtbare Tage und Eisprung, überall als „geschätzt“ gekennzeichnet. Mit Pille blendet die App sie aus.
 • Kalender mit Periode, Vorausschau, fruchtbaren Tagen und deinen Einträgen.
@@ -71,7 +71,7 @@ zyklus,periodenkalender,menstruation,eisprung,fruchtbare,tage,tagebuch,basaltemp
 
 ## Neu in dieser Version
 
-Die erste Fassung von Calendula: Periode mit einem Tipp eintragen, Zyklus als Blüte, ehrlich geschätzte Vorausschau, Bericht als PDF für die Frauenärztin, acht Sprachen. Alles bleibt auf deinem iPhone.
+Die erste Fassung von Calendula: Periode mit einem Tipp eintragen, Zyklus als Linie, ehrlich geschätzte Vorausschau, Bericht als PDF für die Frauenärztin, acht Sprachen. Alles bleibt auf deinem iPhone.
 
 ## Datenschutz-Etiketten
 

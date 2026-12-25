@@ -24,11 +24,11 @@ ZAPIS W KILKA SEKUND
 • Prawie 40 objawów w grupach: nastrój, ciało i ból, wydzielina, sen i energia, trawienie i apetyt, seks i ochota, tabletka. Do tego notatka.
 • Wcześniejsze okresy dodasz lub poprawisz w kalendarzu.
 
-TWÓJ CYKL JAKO KWIAT
-Ekran główny pokazuje cykl jako kwiat: jeden płatek na dzień, a długi płatek to dziś. Stuknij płatek, aby zobaczyć dany dzień. W historii każdy cykl jest paskiem na tej samej skali.
+TWÓJ CYKL JAKO LINIA
+Do dziś cykl jest jedną linią, od dziś linia się rozdziela: jedna odnoga na każdą długość ostatnich cykli. Widzisz zakres zamiast jednego dnia. W historii każdy cykl jest na tej samej skali.
 
 UCZCIWA PROGNOZA
-• Oczekiwany dzień kolejnego okresu i najwcześniejszy możliwy początek, np. „ok. 25 gru” i „Możliwe od 24 gru”, zawsze oznaczone jako szacunek.
+• Następny okres jako zakres, np. „za 5–7 dni” i „24–26 gru, szacunek”, nigdy jako jeden dzień.
 • Liczona ze średniej z maksymalnie sześciu ostatnich cykli. Jeśli Twoje cykle mocno się wahają, możliwy początek przesuwa się wcześniej, a aplikacja Ci o tym mówi.
 • Dni płodne i owulacja, zawsze oznaczone jako „szacowane”. Przy tabletkach są ukryte.
 • Kalendarz z okresem, prognozą, dniami płodnymi i Twoimi wpisami.
@@ -71,7 +71,7 @@ miesiączka,cykl,kalendarz,owulacja,płodne,dni,dziennik,temperatura,tabletka,gi
 
 ## Neu in dieser Version
 
-Pierwsza wersja Calendula: zapis okresu jednym dotknięciem, cykl jako kwiat, uczciwie szacowana prognoza, raport PDF dla ginekolożki i osiem języków. Wszystko zostaje na Twoim iPhonie.
+Pierwsza wersja Calendula: zapis okresu jednym dotknięciem, cykl jako linia, uczciwie szacowana prognoza, raport PDF dla ginekolożki i osiem języków. Wszystko zostaje na Twoim iPhonie.
 
 ## Datenschutz-Etiketten
 

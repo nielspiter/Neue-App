@@ -24,11 +24,11 @@ REGISTRARE IN POCHI SECONDI
 • Quasi 40 sintomi divisi per gruppi: umore, corpo e dolori, perdite, sonno ed energia, digestione e appetito, sesso e desiderio, pillola. In più, una nota.
 • Aggiungi o correggi le mestruazioni passate nel calendario.
 
-IL TUO CICLO COME FIORE
-La schermata principale mostra il ciclo come un fiore: un petalo al giorno, quello lungo è oggi. Tocca un petalo per vedere il giorno. Nello storico ogni ciclo è una barra sulla stessa scala.
+IL TUO CICLO COME LINEA
+Fino a oggi il ciclo è una linea, da oggi si divide: un ramo per ogni durata dei tuoi ultimi cicli. Vedi un intervallo invece di un giorno fisso. Nello storico ogni ciclo è sulla stessa scala.
 
 PREVISIONE ONESTA
-• Il giorno atteso delle prossime mestruazioni e l'inizio più precoce possibile, per esempio «circa 25 dic.» e «Possibile dal 24 dic.», sempre indicati come stima.
+• Le prossime mestruazioni come intervallo, ad es. “tra 5–7 giorni” e “24–26 dic, stima”, mai come giorno fisso.
 • Calcolata sulla media dei tuoi ultimi sei cicli al massimo. Se i tuoi cicli variano molto, l'inizio possibile si anticipa e l'app te lo dice.
 • Giorni fertili e ovulazione, sempre indicati come «stimati». Con la pillola non vengono mostrati.
 • Calendario con mestruazioni, previsione, giorni fertili e le tue registrazioni.
@@ -71,7 +71,7 @@ mestruazioni,mestruale,calendario,ovulazione,fertili,diario,temperatura,basale,p
 
 ## Neu in dieser Version
 
-Prima versione di Calendula: registra le mestruazioni con un tocco, il ciclo come fiore, una previsione stimata con onestà, un report PDF per la tua ginecologa e otto lingue. Tutto resta sul tuo iPhone.
+Prima versione di Calendula: registra le mestruazioni con un tocco, il ciclo come linea, una previsione stimata con onestà, un report PDF per la tua ginecologa e otto lingue. Tutto resta sul tuo iPhone.
 
 ## Datenschutz-Etiketten
 

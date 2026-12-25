@@ -25,11 +25,11 @@ REGISTAR EM SEGUNDOS
 • Quase 40 sintomas organizados por grupos: humor, corpo e dores, corrimento, sono e energia, digestão e apetite, sexo e desejo, pílula. E ainda uma nota.
 • Acrescenta ou corrige menstruações anteriores no calendário.
 
-O TEU CICLO COMO FLOR
-O ecrã inicial mostra o ciclo como uma flor: uma pétala por dia, e a pétala longa é hoje. Toca numa pétala para veres o dia. No histórico, cada ciclo é uma barra na mesma escala.
+O TEU CICLO COMO LINHA
+Até hoje, o ciclo é uma linha; a partir de hoje, divide-se: um braço por cada duração dos teus últimos ciclos. Vês um intervalo em vez de um dia certo. No histórico, cada ciclo está na mesma escala.
 
 PREVISÃO HONESTA
-• O dia esperado da próxima menstruação e o início mais cedo possível, por exemplo «aprox. 25 de dez.» e «Possível a partir de 24 de dez.», sempre assinalados como estimativa.
+• A próxima menstruação como intervalo, p. ex. “em 5–7 dias” e “24–26 dez., estimativa”, nunca como dia certo.
 • Calculada com a média dos teus últimos seis ciclos, no máximo. Se os teus ciclos variam muito, o início possível antecipa-se e a app avisa-te.
 • Dias férteis e ovulação, sempre assinalados como «estimados». Com a pílula não são mostrados.
 • Calendário com a menstruação, a previsão, os dias férteis e os teus registos.
@@ -72,7 +72,7 @@ menstruação,ciclo,calendário,ovulação,férteis,temperatura,pílula,ginecolo
 
 ## Neu in dieser Version
 
-Primeira versão da Calendula: regista a menstruação com um toque, o ciclo como flor, uma previsão estimada com honestidade, um relatório em PDF para a tua ginecologista e oito idiomas. Tudo fica no teu iPhone.
+Primeira versão da Calendula: regista a menstruação com um toque, o ciclo como linha, uma previsão estimada com honestidade, um relatório em PDF para a tua ginecologista e oito idiomas. Tudo fica no teu iPhone.
 
 ## Datenschutz-Etiketten
 

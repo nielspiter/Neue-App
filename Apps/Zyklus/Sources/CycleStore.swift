@@ -10,6 +10,8 @@ final class CycleStore {
     var settings: CycleSettings { didSet { if settings != oldValue { settings.save() } } }
     var plan: ReminderPlan { didSet { if plan != oldValue { plan.save() } } }
     var tab = "today"
+    /// Eigene Bezahlseite (`CyclePaywall`) statt der des Kerns.
+    var showsPaywall = false
     /// Mitternacht des heutigen Tages. Neu beim Öffnen, um Mitternacht und nach einem Wechsel der Zeitzone.
     private(set) var today: Date
     /// Sind Mitteilungen in den iPhone-Einstellungen erlaubt?

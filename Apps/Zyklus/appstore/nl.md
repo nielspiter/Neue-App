@@ -24,11 +24,11 @@ SNEL INGEVOERD
 • Bijna 40 kenmerken in groepen: stemming, lichaam en pijn, afscheiding, slaap en energie, spijsvertering en eetlust, seks en zin, pil. Plus een notitie.
 • Eerdere menstruaties in de kalender toevoegen of corrigeren.
 
-JE CYCLUS ALS BLOEM
-Het startscherm toont je cyclus als bloem: één blaadje per dag, het lange blaadje is vandaag. Tik op een blaadje om die dag te zien. In het overzicht staat elke cyclus als balk op dezelfde schaal.
+JE CYCLUS ALS LIJN
+Tot vandaag is je cyclus één lijn, vanaf vandaag splitst die zich: een tak voor elke lengte van je laatste cycli. Je ziet een periode in plaats van één vaste dag. In het overzicht staat elke cyclus op dezelfde schaal.
 
 EERLIJKE VOORSPELLING
-• De verwachte dag van je volgende menstruatie en het vroegst mogelijke begin, bijvoorbeeld 'ca. 25 dec.' en 'Vanaf 24 dec. mogelijk', altijd aangeduid als schatting.
+• Je volgende menstruatie als periode, bijv. ‘over 5–7 dagen’ en ‘24–26 dec, geschat’, nooit als vaste dag.
 • Berekend uit het gemiddelde van je laatste zes cycli of minder. Schommelen je cycli sterk, dan schuift het vroegst mogelijke begin naar voren en zegt de app dat ook.
 • Vruchtbare dagen en eisprong, altijd aangeduid als 'geschat'. Met de pil zijn ze verborgen.
 • Kalender met menstruatie, voorspelling, vruchtbare dagen en je invoer.
@@ -71,7 +71,7 @@ menstruatie,ongesteld,kalender,ovulatie,vruchtbaar,dagboek,temperatuur,basaal,lh
 
 ## Neu in dieser Version
 
-De eerste versie van Calendula: menstruatie invoeren met één tik, je cyclus als bloem, een eerlijk geschatte voorspelling, een pdf-rapport voor je gynaecoloog en acht talen. Alles blijft op je iPhone.
+De eerste versie van Calendula: menstruatie invoeren met één tik, je cyclus als lijn, een eerlijk geschatte voorspelling, een pdf-rapport voor je gynaecoloog en acht talen. Alles blijft op je iPhone.
 
 ## Datenschutz-Etiketten
 

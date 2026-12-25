@@ -6,7 +6,7 @@ import PhotoCore
 struct ZyklusApp: App {
     @State private var core: CoreServices
     @State private var badges = BadgeStore(badges: AppRecipe.badges)
-    @State private var store = CycleStore()
+    @State private var store: CycleStore
     @AppStorage(AppLanguageChoice.storageKey) private var language = AppLanguageChoice.system.rawValue
 
     init() {
@@ -15,7 +15,15 @@ struct ZyklusApp: App {
         if let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first {
             try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         }
-        _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall))
+        let core = CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall)
+        let store = CycleStore()
+        // Bildschirmfotos (`-showPaywall YES`): die eigene Bezahlseite zeigen, nicht die des Kerns.
+        if core.isPaywallPresented {
+            core.isPaywallPresented = false
+            store.showsPaywall = true
+        }
+        _core = State(initialValue: core)
+        _store = State(initialValue: store)
         // Kern-Texte, die Calendula nicht selbst setzt, ebenfalls in der Sprache der App.
         CoreText.apply(language: AppLanguageChoice.resolvedCode)
     }
@@ -37,6 +45,7 @@ struct ZyklusApp: App {
             .environment(store)
             .environment(\.theme, AppRecipe.theme)
             .environment(\.locale, AppLanguageChoice.locale)
+            .environment(\.onboardingHero, AnyView(WelcomePicture()))
             // Sprache sofort umschalten: alle Ansichten neu zeichnen (SOLL-Nachtrag 04:40).
             .id(language)
             // Kern-Texte, Bezahlseite und Abzeichen in der neuen Sprache. Käufe und Erinnerungen bleiben, wie sie sind.

@@ -8,12 +8,8 @@ import PhotoCore
 /// Eintragen geht über den Knopf „Eintragen“ auf Heute und im Kalender (ein Tipp). Vorher: schwebende Pille mit rundem
 /// Knopf (glich Leichtraum), dann `quiet` mit eckigem farbigem „+“ in der Mitte (glich GainPlate).
 /// `scanLabel`, `scanTitle` und `labelsAllTabs` wirken hier nicht und bleiben für einen Wechsel zurück stehen.
-/// Symbole (Blindtest v13: `sun.max`, `chart.bar` und `person.crop.circle` sind genau die Leistensymbole von Ketoblick,
-/// nebeneinander wirkten beide Apps wie Geschwister): Heute = Ring mit Punkt (`smallcircle.filled.circle`, gewählt
-/// gefüllt): der Punkt ist der Heute-Kreis von Kalender, Bogen und Zeitleiste, der Ring macht ein Umriss-Zeichen daraus wie
-/// die drei anderen (Blindtest v15: `circle.fill` wirkte als einziges gefülltes Zeichen wie ein Platzhalter); Kalender = `calendar` (Ketoblick hat keinen Kalender-Reiter); Verlauf = Uhr mit
-/// Pfeil (`clock.arrow.circlepath`, „Verlauf“) statt senkrechter Balken; Ich = `person` ohne Kreis. Vorher: Sonne
-/// (v11, davor gepunkteter Kreis = Lade-Kreisel). Nicht die Ringelblume: Sie steht schon klein vor dem Datum auf Heute.
+/// Symbole: Heute = Ring mit Punkt, derselbe Punkt, der in der Linie auf „Heute“ für den heutigen Tag steht; Kalender,
+/// Verlauf (Uhr mit Pfeil) und Ich als Umriss.
 struct RootView: View {
     @Environment(CoreServices.self) private var core
     @Environment(BadgeStore.self) private var badges
@@ -67,6 +63,9 @@ struct RootView: View {
         .sheet(item: $entryDay) { entry in
             EntryView(day: entry.day) { entryDay = nil }
         }
+        .fullScreenCover(isPresented: $store.showsPaywall) {
+            CyclePaywall { store.showsPaywall = false }
+        }
         .onAppear {
             if let start = UserDefaults.standard.string(forKey: "startTab") { store.tab = start }
             DemoData.seedIfRequested(context: context)
@@ -81,7 +80,7 @@ struct RootView: View {
         .onReceive(Self.dayChanges) { _ in store.refreshDay(in: context) }
         .task { await store.refreshPermission() }
         .task(id: reminders) { await ReminderPlan.schedule(reminders) }
-        .reviewPrompt(core: core, isBusy: entryDay != nil)
+        .reviewPrompt(core: core, isBusy: entryDay != nil || store.showsPaywall)
         .limitsLargestType()
     }
 
