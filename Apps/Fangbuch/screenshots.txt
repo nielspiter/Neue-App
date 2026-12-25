@@ -9,7 +9,7 @@ light
 05-rekorde -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -startTab records
 06-bezahlseite -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -showPaywall YES
 08-fangkarte-geschaetzt -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-forelle.jpg
-09-fangkarte-untermassig -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-hecht.jpg -shotOpen short
+09-fangkarte-untermassig -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-forelle.jpg -shotOpen short
 # Seiten ohne eigenes Entwurfsbild
 11-nachmessen -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-forelle.jpg -shotOpen measure
 12-ohne-foto -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotOpen manual

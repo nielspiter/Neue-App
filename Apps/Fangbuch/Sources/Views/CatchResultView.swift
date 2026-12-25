@@ -140,11 +140,15 @@ struct CatchResultView: View {
 
     private var large: Bool { typeSize.isAccessibilitySize }
 
-    /// Das Foto reicht bis unter die Uhr, das Kreuz liegt darauf.
+    /// Das Foto beginnt unter der Uhr: Ein heller Schleier für die Uhr sähe auf einem dunklen Foto wie grauer Nebel aus.
     private var card: some View {
-        FangActionPage(bleeds: true, holds: true) {
+        GeometryReader { geo in page(inset: geo.safeAreaInsets.top) }
+    }
+
+    private func page(inset: CGFloat) -> some View {
+        FangActionPage(holds: true) {
             VStack(alignment: .leading, spacing: 0) {
-                photo
+                photo(height: photoHeight - inset)
                 if large { largeTop } else { top }
                 facts.padding(.horizontal, FangStyle.gutter)
             }
@@ -157,6 +161,7 @@ struct CatchResultView: View {
         .overlay(alignment: .topTrailing) {
             FangCircleButton(symbol: "xmark", label: T("common.close"), onPhoto: true) { onDone(false) }
                 .padding(.trailing, 14)
+                .padding(.top, 8)
         }
     }
 
@@ -175,29 +180,27 @@ struct CatchResultView: View {
     private var isBelow: Bool { TapeMath.isBelow(lengthInfo, minSize: minSize) }
     private var tapeHeight: CGFloat { isBelow || UIScreen.main.bounds.height < 700 ? 200 : 240 }
 
+    /// Höhe des Fotos samt dem Streifen hinter der Uhr.
     private var photoHeight: CGFloat {
         if large { return 150 }
         // Ohne Länge gibt es nichts zu messen, dann ist das Foto das Bild.
         if lengthInfo.best == nil { return 300 }
         // Bei einer Schätzung steht „Nachmessen“ dabei, dort bleibt es bei der kleineren Höhe.
-        let usual: CGFloat = isBelow ? 208 : (lengthInfo.span == nil ? 232 : 164)
+        var usual: CGFloat = isBelow ? 208 : (lengthInfo.span == nil ? 232 : 164)
+        // Gewässer und Köder sind eingeklappt, die Höhe ihrer Zeile bekommt das Foto.
+        if foldsEntry { usual += 36 }
         let screen = UIScreen.main.bounds.height
         if screen >= 900 { return usual + 44 }
         // Auf kleinen iPhones gibt das Foto nach, damit „Ins Fangbuch“ seinen festen Platz behält.
         return max(usual - max(852 - screen, 0), 110)
     }
 
-    private var photo: some View {
+    private func photo(height: CGFloat) -> some View {
         Color.clear
-            .frame(height: photoHeight)
+            .frame(height: max(height, 80))
             .frame(maxWidth: .infinity)
             .overlay { Image(uiImage: image).resizable().scaledToFill() }
             .clipped()
-            .overlay(alignment: .top) {
-                // Uhr und Netzanzeige bleiben über dem Foto lesbar, hell wie dunkel.
-                LinearGradient(colors: [FangStyle.paper.opacity(0.85), FangStyle.paper.opacity(0)], startPoint: .top, endPoint: .bottom)
-                    .frame(height: 90)
-            }
             .accessibilityHidden(true)
             .overlay(alignment: .bottomTrailing) {
                 if isDemo, !large { demoNote.padding(.trailing, 12).padding(.bottom, 8) }
@@ -222,8 +225,7 @@ struct CatchResultView: View {
             .padding(.bottom, 8)
         } else {
             HangingCard(picture: figure, info: lengthInfo, minSize: minSize, height: tapeHeight, note: lengthNote,
-                        action: offersMeasure && !warnsOfGuess ? { openMeasure() } : nil, tapsNumber: true,
-                        showsNote: LengthLabel(lengthInfo).origin != .measured) { speciesHead }
+                        action: offersMeasure && !warnsOfGuess ? { openMeasure() } : nil, tapsNumber: true) { speciesHead }
         }
     }
 
@@ -243,7 +245,7 @@ struct CatchResultView: View {
         if lengthInfo.best != nil {
             HangingHero(picture: figure, info: lengthInfo, minSize: minSize, height: 250, numberSize: lengthInfo.span == nil ? 60 : 44)
         }
-        answer.padding(.top, 4).padding(.bottom, 10)
+        answer.padding(.top, 10).padding(.bottom, 10)
         VStack(alignment: .leading, spacing: 0) {
             if lengthInfo.best == nil { noLength } else {
                 quiet(LengthLabel(lengthInfo).word, 15)
@@ -312,10 +314,14 @@ struct CatchResultView: View {
     /// Schonzeit mit Datum und die Quelle, darunter Gewässer, Köder und der Verbleib.
     private var facts: some View {
         VStack(alignment: .leading, spacing: 0) {
-            VerdictBlock(text: verdictText, hidesSize: showsMinimum, part: .facts) { showsRule = true }
+            VerdictBlock(text: verdictText, hidesSize: showsMinimum, part: .facts, extra: foldsEntry ? AnyView(entryRow) : nil) { showsRule = true }
                 .padding(.top, large ? 0 : 6)
-            Rectangle().fill(FangStyle.hairline).frame(height: 1).padding(.top, 4)
-            entryRow
+            if foldsEntry {
+                Color.clear.frame(height: 8)
+            } else {
+                Rectangle().fill(FangStyle.hairline).frame(height: 1).padding(.top, 4)
+                entryRow
+            }
             FateSwitch(released: Binding(get: { released }, set: { released = $0; releaseTouched = true }))
                 .padding(.top, large ? 14 : 0)
             if !released, !clear {
@@ -331,6 +337,12 @@ struct CatchResultView: View {
         }
     }
 
+    /// Spricht nichts gegen den Fang, steht alles Weitere hinter einer Zeile: Schonzeit, Gewässer und Köder. Bei einem Verbot, einer Warnung
+    /// und bei großer Schrift bleibt es offen.
+    private var foldsEntry: Bool { !large && verdictText.folds }
+
+    private var place: String { CatchTable.list(water, bait == .other ? "" : bait.title) }
+
     /// Die Art, darunter „Art ändern“: öffnet alles zur Art. Woher sie kommt, steht nur da, solange die Bestimmung nicht sicher ist; sonst auf dem Blatt.
     private var speciesHead: some View {
         Button { checksSpecies = true } label: {
@@ -341,6 +353,8 @@ struct CatchResultView: View {
                     // Neben dem Fisch ist nur eine Zeile Platz, dort wird ein langer Name kleiner.
                     .wholeWords(speciesName, lines: lengthInfo.best == nil ? 2 : 1)
                 if chosenSpecies == nil, analysis.species.confidence != "high" { quiet(speciesOrigin, 13) }
+                // Eingeklappt geändert wird es unten, zu sehen bleibt es hier: Sonst käme ein Fang unbemerkt an ein falsches Gewässer.
+                if foldsEntry, !place.isEmpty { quiet(place, 13).lineLimit(1) }
                 Text(T("result.species.change"))
                     .font(FangStyle.font(15, .semibold))
                     .foregroundStyle(FangStyle.chartreuse)
@@ -352,7 +366,7 @@ struct CatchResultView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(CatchTable.list(T("result.species.change"), speciesName, speciesOrigin))
+        .accessibilityLabel(CatchTable.list(T("result.species.change"), speciesName, speciesOrigin, foldsEntry ? place : ""))
     }
 
     private func quiet(_ text: String, _ size: CGFloat) -> some View {
@@ -366,8 +380,7 @@ struct CatchResultView: View {
     private var offersMeasure: Bool { !Self.asksForMeasure(outcome, length: lengthInfo) }
 
     private var entryRow: some View {
-        let place = CatchTable.list(water, bait == .other ? "" : bait.title)
-        return Button { editingEntry = true } label: {
+        Button { editingEntry = true } label: {
             FangRow(title: place.isEmpty ? T("entry.empty") : place, minHeight: 44, ruled: false) {
                 // Ein leiser Pfeil wie in der Zeile darüber; bei großer Schrift, wo es keinen Pfeil gibt, das Wort.
                 if large { FangChange(word: T("water.at.change")) } else { FangChevron() }
@@ -435,7 +448,7 @@ struct CatchResultView: View {
             measure = MeasureDraft(isOn: true, typed: analysis.lengthCm)
             released = !clear
         case "short":
-            measure = MeasureDraft(isOn: true, typed: analysis.fishSpecies == .pike ? analysis.lengthCm : 23)
+            measure = MeasureDraft(isOn: true, typed: 23)
             chosenSpecies = analysis.fishSpecies
             released = !clear
         case "measure":

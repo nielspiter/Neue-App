@@ -564,8 +564,8 @@
 "verdict.season.day.none" = "%@, no closed season on the day of the catch";
 "verdict.season.today" = "Closed season today, until %@";
 "verdict.season.day" = "Closed season on the day of the catch, until %@";
-"verdict.season.line.today" = "No closed season today. It runs from %@.";
-"verdict.season.line.day" = "No closed season on the day of the catch. It runs from %@.";
+"verdict.season.line.today" = "No closed season today (%@)";
+"verdict.season.line.day" = "No closed season on the day of the catch (%@)";
 "verdict.noRules" = "No minimum size, no closed season";
 "verdict.noSize.short" = "No minimum size";
 "verdict.above.guess" = "Estimated above the minimum size";
@@ -581,5 +581,6 @@
 "verdict.by.table" = "Per the table";
 "verdict.by.guess" = "Estimated";
 "verdict.fold" = "Closed season and source";
+"verdict.fold.all" = "Closed season, water and bait";
 "verdict.fold.open" = "Shows the closed season and official source";
 "verdict.fold.close" = "Hides the details";

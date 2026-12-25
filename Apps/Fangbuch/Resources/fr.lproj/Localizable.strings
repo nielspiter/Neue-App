@@ -564,8 +564,8 @@
 "verdict.season.day.none" = "%@, pas de fermeture le jour de la prise";
 "verdict.season.today" = "Fermeture aujourd'hui, jusqu'au %@";
 "verdict.season.day" = "Fermeture le jour de la prise, jusqu'au %@";
-"verdict.season.line.today" = "Pas de fermeture aujourd'hui. Elle va du %@.";
-"verdict.season.line.day" = "Pas de fermeture le jour de la prise. Elle va du %@.";
+"verdict.season.line.today" = "Pas de fermeture aujourd'hui (%@)";
+"verdict.season.line.day" = "Pas de fermeture le jour de la prise (%@)";
 "verdict.noRules" = "Ni taille minimale ni fermeture";
 "verdict.noSize.short" = "Pas de taille minimale";
 "verdict.above.guess" = "Selon l'estimation, au-dessus de la taille minimale";
@@ -581,5 +581,6 @@
 "verdict.by.table" = "Selon le tableau";
 "verdict.by.guess" = "Estimation";
 "verdict.fold" = "Fermeture et source";
+"verdict.fold.all" = "Fermeture, lieu et appât";
 "verdict.fold.open" = "Affiche la fermeture et la source officielle";
 "verdict.fold.close" = "Masque les détails";

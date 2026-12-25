@@ -201,13 +201,15 @@ struct BiteClock: View {
         var name: CGFloat { isLarge ? 22 : 13 }
         /// Stundenzahlen, und die Höhe der Skala mit ihren Strichen.
         var hours: CGFloat { isLarge ? 20 : 13 }
-        var scale: CGFloat { BiteClock.scale + (isLarge ? 8 : 0) }
+        var scale: CGFloat { BiteClock.scale + (isLarge ? 32 : 0) }
+        /// Mitte der Stundenzahlen. Bei großer Schrift steht „Jetzt“ in einer eigenen Zeile darüber.
+        var number: CGFloat { isLarge ? 36 : 8 }
         /// Mitte der Punkte in ihrer Zeile.
         var middle: CGFloat { isLarge ? 46 : 23 }
         /// Halbe Höhe der Tönung um die Punkte; `nil` = eine Fläche über alle Zeilen. Bei großer Schrift steht der Name über seinem Streifen
         /// auf Weiß, sonst liefe er über die Farbkante.
         var strip: CGFloat? { isLarge ? 13 : nil }
-        /// Zeilen unter der Fläche.
+        /// Zeilen unter der Fläche; bei großer Schrift keine.
         let captions: Int
 
         func x(_ hour: Double, _ width: CGFloat) -> CGFloat {
@@ -217,7 +219,7 @@ struct BiteClock: View {
 
     var body: some View {
         let large = typeSize.isAccessibilitySize
-        let frame = Frame(isLarge: large, captions: large || sun == nil ? 1 : 2)
+        let frame = Frame(isLarge: large, captions: large ? 0 : (sun == nil ? 1 : 2))
         let copy = self
         ZStack(alignment: .topLeading) {
             Canvas { context, size in copy.draw(&context, size, frame) }
@@ -280,7 +282,11 @@ struct BiteClock: View {
             context.fill(Path(CGRect(x: x - 0.5, y: top - tick, width: 1, height: tick)), with: .color(FangStyle.tick))
             if major {
                 let number = Text(String(hour)).font(.system(size: frame.hours).monospacedDigit()).foregroundColor(FangStyle.sub)
-                context.draw(number, at: CGPoint(x: x, y: frame.isLarge ? 12 : 8))
+                // Bei großer Schrift bleiben „0“ und „24“ im Seitenrand, sonst stehen sie mittig unter ihrem Strich.
+                let word = context.resolve(number)
+                let half = frame.isLarge ? word.measure(in: CGSize(width: width, height: 40)).width / 2 : 0
+                let middle = min(max(x, FangStyle.gutter + half), width - FangStyle.gutter - half)
+                context.draw(word, at: CGPoint(x: middle, y: frame.number))
             }
         }
         for span in spans {
@@ -332,10 +338,11 @@ struct BiteClock: View {
         }
     }
 
-    /// Jetzt: eine Linie vom Lineal bis unter die Fläche, dort steht das Wort.
+    /// Jetzt: eine Linie vom Lineal bis unter die Fläche, dort steht das Wort. Bei großer Schrift ist die Tabelle länger als das Bild, dann
+    /// steht das Wort oben über den Stunden und ein kurzer Strich führt zum Lineal.
     private func drawNow(_ context: inout GraphicsContext, at x: CGFloat, width: CGFloat, top: CGFloat, ground: CGFloat, _ frame: Frame) {
         var line = Path()
-        let word = ground + 13 + Self.caption * CGFloat(frame.captions - 1)
+        let word = frame.isLarge ? 12 : ground + 13 + Self.caption * CGFloat(frame.captions - 1)
         if let strip = frame.strip {
             // Nur in den Streifen, nicht durch die Namen.
             for index in lanes.indices {
@@ -348,7 +355,8 @@ struct BiteClock: View {
             line.addLine(to: CGPoint(x: x, y: word - 10))
         }
         context.stroke(line, with: .color(FangStyle.ink), style: StrokeStyle(lineWidth: 1.5, dash: [4, 4]))
-        let label = context.resolve(Text(T("bite.now")).font(.system(size: 13)).foregroundColor(FangStyle.ink))
+        if frame.isLarge { context.fill(Path(CGRect(x: x - 1, y: top - 14, width: 2, height: 14)), with: .color(FangStyle.ink)) }
+        let label = context.resolve(Text(T("bite.now")).font(.system(size: frame.name, weight: frame.isLarge ? .semibold : .regular)).foregroundColor(FangStyle.ink))
         // Kurz vor und nach Mitternacht bleibt das Wort ganz im Bild.
         let half = label.measure(in: CGSize(width: width, height: 40)).width / 2 + 4
         context.draw(label, at: CGPoint(x: min(max(x, half), max(width - half, half)), y: word))

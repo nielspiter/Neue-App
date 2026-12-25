@@ -564,8 +564,8 @@
 "verdict.season.day.none" = "%@, op de vangstdag geen gesloten tijd";
 "verdict.season.today" = "Vandaag gesloten tijd, tot en met %@";
 "verdict.season.day" = "Gesloten tijd op de vangstdag, tot en met %@";
-"verdict.season.line.today" = "Vandaag geen gesloten tijd. Die geldt van %@.";
-"verdict.season.line.day" = "Op de vangstdag geen gesloten tijd. Die geldt van %@.";
+"verdict.season.line.today" = "Vandaag geen gesloten tijd (%@)";
+"verdict.season.line.day" = "Op de vangstdag geen gesloten tijd (%@)";
 "verdict.noRules" = "Geen minimummaat, geen gesloten tijd";
 "verdict.noSize.short" = "Geen minimummaat";
 "verdict.above.guess" = "Naar schatting boven de minimummaat";
@@ -581,5 +581,6 @@
 "verdict.by.table" = "Volgens de tabel";
 "verdict.by.guess" = "Geschat";
 "verdict.fold" = "Gesloten tijd en bron";
+"verdict.fold.all" = "Gesloten tijd, water en aas";
 "verdict.fold.open" = "Toont de gesloten tijd en de officiële bron";
 "verdict.fold.close" = "Verbergt de details";

@@ -235,6 +235,8 @@ struct VerdictBlock: View {
     /// Das Schonmaß steht schon am Lineal darüber.
     var hidesSize = false
     var part = Part.all
+    /// Was auf der Fangkarte mit eingeklappt ist: Gewässer und Köder.
+    var extra: AnyView? = nil
     let onOpen: () -> Void
     /// Schonzeit und der Weg zum Amt sind aufgeklappt.
     @State private var isOpen = false
@@ -275,17 +277,7 @@ struct VerdictBlock: View {
     /// Die Antwort der Fangkarte: erlaubt wie verboten am selben Platz, gleich groß und mit eigenem Zeichen.
     @ViewBuilder private var signal: some View {
         if typeSize.isAccessibilitySize {
-            // Bei großer Schrift steht das Zeichen im Text, sonst nähme es jeder Zeile Platz weg.
-            let symbol = Text(Image(systemName: text.mark.rawValue))
-            let words = Text(verbatim: " " + text.headline)
-            let both: Text = symbol + words
-            both
-                .font(FangStyle.font(26, .semibold))
-                .foregroundStyle(text.color)
-                .minimumScaleFactor(0.45)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityLabel(text.headline)
-            signalLines
+            largeSignal
         } else {
             HStack(alignment: .top, spacing: 9) {
                 Image(systemName: text.mark.rawValue)
@@ -308,6 +300,31 @@ struct VerdictBlock: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
+    }
+
+    /// Bei großer Schrift steht das Zeichen im Text, sonst nähme es jeder Zeile Platz weg. „Über dem Schonmaß“ bleibt in einer Zeile: Dafür
+    /// steht das Zeichen vor der zweiten, und die ist kleiner als die Antwort.
+    @ViewBuilder private var largeSignal: some View {
+        let symbol = Text(Image(systemName: text.mark.rawValue))
+        let answer: Text = text.under == nil ? symbol + Text(verbatim: " " + text.headline) : Text(text.headline)
+        ViewThatFits(in: .horizontal) {
+            answer.font(FangStyle.font(26, .semibold)).lineLimit(1)
+            answer.font(.system(size: 40, weight: .semibold)).lineLimit(1)
+            answer.font(.system(size: 36, weight: .semibold)).lineLimit(1)
+            answer.font(FangStyle.font(26, .semibold)).minimumScaleFactor(0.45).fixedSize(horizontal: false, vertical: true)
+        }
+        .foregroundStyle(text.color)
+        .accessibilityLabel(text.headline)
+        if let under = text.under {
+            let both: Text = symbol.foregroundColor(text.color) + Text(verbatim: " " + under)
+            both
+                .font(FangStyle.font(13))
+                .foregroundStyle(FangStyle.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityLabel(under)
+        }
+        if let caveat = text.caveat { line(caveat, 15, weight: .semibold) }
+        if text.explains, !text.detail.isEmpty { line(text.detail, 15) }
     }
 
     private func headline(_ size: CGFloat) -> some View {
@@ -333,12 +350,13 @@ struct VerdictBlock: View {
             Button(action: toggle) { foldRow }
                 .buttonStyle(.plain)
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(CatchTable.list(T("verdict.fold"), text.source))
+                .accessibilityLabel(CatchTable.list(foldTitle, text.source))
                 .accessibilityHint(foldHint)
                 .accessibilityAddTraits(.isButton)
-            if isOpen, let season = text.season {
-                line(season, 15)
+            if isOpen {
+                if let season = text.season { line(season, 15) }
                 FangLink(title: T("verdict.rule"), action: onOpen)
+                if let extra { extra }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -362,7 +380,12 @@ struct VerdictBlock: View {
     @ViewBuilder private var foldWords: some View {
         if typeSize.isAccessibilitySize {
             VStack(alignment: .leading, spacing: 0) {
-                line(T("verdict.fold"), 17)
+                line(foldTitle, 17)
+                source
+            }
+        } else if extra != nil {
+            VStack(alignment: .leading, spacing: 0) {
+                line(foldTitle, 17)
                 source
             }
         } else {
@@ -378,19 +401,24 @@ struct VerdictBlock: View {
         }
     }
 
+    private var foldTitle: String { T(extra == nil ? "verdict.fold" : "verdict.fold.all") }
+
+    /// Gibt es etwas aufzuklappen?
+    private var opens: Bool { text.season != nil || extra != nil }
+
     /// Ohne Schonzeit gibt es nichts aufzuklappen, die Zeile öffnet dann gleich die ganze Regel.
     private var foldSymbol: String {
-        guard text.season != nil else { return "chevron.right" }
+        guard opens else { return "chevron.right" }
         return isOpen ? "chevron.up" : "chevron.down"
     }
 
     private var foldHint: String {
-        guard text.season != nil else { return T("verdict.rule") }
+        guard opens else { return T("verdict.rule") }
         return T(isOpen ? "verdict.fold.close" : "verdict.fold.open")
     }
 
     private func toggle() {
-        guard text.season != nil else {
+        guard opens else {
             onOpen()
             return
         }

@@ -193,10 +193,9 @@ struct CatchDetailView: View {
         let isRecord = CatchInsights.isRecord(item, among: catches)
         return VStack(alignment: .leading, spacing: 0) {
             if standsBeside {
-                // Das eigene Foto trägt die Erinnerung, die Zeichnung am Lineal ist nur das Maß dazu.
-                CatchPhotoStrip(item: item, height: 270)
+                CatchPhotoStrip(item: item)
                 HangingCard(picture: .of(item), info: item.shownLength, minSize: item.released ? 0 : item.minSizeCm,
-                            height: item.photo == nil ? CardLayout.standard : 220, note: item.lengthLabel.word, action: remeasures ? nil : { withAnimation { remeasures = true } }) {
+                            note: item.lengthLabel.word, action: remeasures ? nil : { withAnimation { remeasures = true } }) {
                     CatchHeadline(item: item, now: FangClock.now, isRecord: isRecord, showsOrigin: false, size: 22)
                 }
             } else {

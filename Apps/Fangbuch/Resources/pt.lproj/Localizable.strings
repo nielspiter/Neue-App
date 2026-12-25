@@ -564,8 +564,8 @@
 "verdict.season.day.none" = "%@, sem defeso no dia da captura";
 "verdict.season.today" = "Hoje em defeso, até %@";
 "verdict.season.day" = "Em defeso no dia da captura, até %@";
-"verdict.season.line.today" = "Hoje não há defeso. O defeso vai de %@.";
-"verdict.season.line.day" = "Sem defeso no dia da captura. O defeso vai de %@.";
+"verdict.season.line.today" = "Hoje sem defeso (%@)";
+"verdict.season.line.day" = "Sem defeso no dia da captura (%@)";
 "verdict.noRules" = "Sem tamanho mínimo nem defeso";
 "verdict.noSize.short" = "Sem tamanho mínimo";
 "verdict.above.guess" = "Segundo a estimativa, acima do tamanho mínimo";
@@ -581,5 +581,6 @@
 "verdict.by.table" = "Segundo a tabela";
 "verdict.by.guess" = "Estimativa";
 "verdict.fold" = "Defeso e fonte";
+"verdict.fold.all" = "Defeso, local e isco";
 "verdict.fold.open" = "Mostra o defeso e a fonte oficial";
 "verdict.fold.close" = "Oculta os detalhes";

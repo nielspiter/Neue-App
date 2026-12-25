@@ -564,8 +564,8 @@
 "verdict.season.day.none" = "%@, am Fangtag keine Schonzeit";
 "verdict.season.today" = "Heute Schonzeit, bis %@";
 "verdict.season.day" = "Schonzeit am Fangtag, bis %@";
-"verdict.season.line.today" = "Heute keine Schonzeit. Sie gilt vom %@.";
-"verdict.season.line.day" = "Am Fangtag keine Schonzeit. Sie gilt vom %@.";
+"verdict.season.line.today" = "Heute keine Schonzeit (%@)";
+"verdict.season.line.day" = "Am Fangtag keine Schonzeit (%@)";
 "verdict.noRules" = "Kein Schonmaß, keine Schonzeit";
 "verdict.noSize.short" = "Kein Schonmaß";
 "verdict.above.guess" = "Geschätzt über dem Schonmaß";
@@ -581,5 +581,6 @@
 "verdict.by.table" = "Laut Tabelle";
 "verdict.by.guess" = "Geschätzt";
 "verdict.fold" = "Schonzeit und Quelle";
+"verdict.fold.all" = "Schonzeit, Gewässer und Köder";
 "verdict.fold.open" = "Klappt Schonzeit und amtliche Stelle auf";
 "verdict.fold.close" = "Klappt die Angaben zu";

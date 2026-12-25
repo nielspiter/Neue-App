@@ -49,6 +49,8 @@ struct FangPaywall: View {
             } else {
                 // Beide Preise, Knopf und Bedingungen stehen immer ganz da: Wird es eng, wird zuerst das Bild kleiner und fällt dann weg, dann rollt alles.
                 ViewThatFits(in: .vertical) {
+                    page(plans, selected, picture: 330)
+                    page(plans, selected, picture: 300)
                     page(plans, selected, picture: 272)
                     page(plans, selected, picture: 230)
                     page(plans, selected, picture: 180)
@@ -70,11 +72,12 @@ struct FangPaywall: View {
             head
             if let picture { hero(picture).padding(.top, 12) }
             VStack(alignment: .leading, spacing: 0) {
-                promise.padding(.top, 12)
-                planList(plans, selected).padding(.top, 10)
-                Spacer(minLength: 8)
+                // Nur ein Satz über den Preisen; was die App tut, sagen schon Überschrift und Bild. Übriger Platz bleibt über ihm, damit
+                // Preise, Bedingung und Knopf zusammenstehen.
+                Spacer(minLength: 10)
                 limits
-                charge(selected).padding(.top, 2)
+                planList(plans, selected).padding(.top, 10)
+                charge(selected).padding(.top, 10)
                 buyButton(selected).padding(.top, 10)
                 links
             }
@@ -149,7 +152,7 @@ struct FangPaywall: View {
 
     // MARK: Worte und Preise
 
-    /// Wozu: ein Satz über den Preisen.
+    /// Wozu: ein Satz, nur bei großer Schrift, wo das Bild fehlt.
     private var promise: some View {
         Text(T("paywall.benefit"))
             .font(FangStyle.font(15))
@@ -160,8 +163,8 @@ struct FangPaywall: View {
     /// Ehrlich (faire Obergrenze, `FairCap`): die Grenze steht da, und was ohne Abo gratis bleibt.
     private var limits: some View {
         Text(T("paywall.sub", FairCap.subscriptionDaily, FairCap.subscriptionMonthly))
-            .font(FangStyle.font(large ? 17 : 13))
-            .foregroundStyle(FangStyle.sub)
+            .font(FangStyle.font(large ? 17 : 15))
+            .foregroundStyle(large ? FangStyle.sub : FangStyle.ink)
             .fixedSize(horizontal: false, vertical: true)
     }
 
