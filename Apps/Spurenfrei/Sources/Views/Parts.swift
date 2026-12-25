@@ -376,6 +376,20 @@ struct AllergenLetter: View {
     }
 }
 
+/// Die eigenen Wörter untereinander auf der Fläche, nur im Schutzplan. Viele Einträge werden kleiner, keiner fällt weg.
+struct PlaneWords: View {
+    let words: [String]
+
+    private var size: CGFloat { words.count <= 5 ? 46 : (words.count <= 9 ? 34 : 26) }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(Array(words.enumerated()), id: \.offset) { _, word in Big(word, size) }
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
 /// Die eigenen Wörter, leicht und in einem Satz: So sieht „danach wird gesucht“ aus, auch bei „Nichts davon gefunden“.
 /// Ein Treffer steht dagegen immer fett auf der Fläche. Viele Einträge werden kleiner, keiner fällt weg.
 struct AvoidWords: View {

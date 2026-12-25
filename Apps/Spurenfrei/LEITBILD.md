@@ -7,8 +7,8 @@ Stand 25.12.2026 (Meisterentwurf)
 geht. Nach unten zerbricht sie zu Krümeln, dort stehen die Spuren. Wer einmal hinsieht, versteht den Unterschied ohne Symbol und ohne Ampel.
 **Schraffur = nicht gelesen.** Fehlt ein Teil der Liste, steht das Lesbare da und darunter schraffierte Zeilen. „Nichts gefunden“ beginnt dagegen
 mit „Das ist keine Garantie.“ und den gesuchten Wörtern. Die beiden Seiten dürfen sich nie ähneln.
-Dieselbe Fläche trägt auf der Karte, was das Personal wissen muss.
-**Leicht auf Weiß = danach wird gesucht.** Das eigene Profil (Prüfen, Ich, Schutzplan) steht kompakt in leichter Schrift, nie auf der Fläche:
+Dieselbe Fläche trägt auf der Karte, was das Personal wissen muss, im Schutzplan einmal das eigene Profil und auf „Prüfen“ den leeren Stand.
+**Leicht auf Weiß = danach wird gesucht.** Das eigene Profil (Prüfen, Ich) steht kompakt in leichter Schrift, nie auf der Fläche:
 Es darf auf den ersten Blick nicht wie eine Warnung aussehen.
 **Drei Zeichen auf den weißen Seiten:** Lupe = gesucht (nichts gefunden), Sprechblase = beim Personal fragen (Gericht), abgerissenes Blatt mit
 Schraffur = nicht gelesen. Klein stehen dieselben Zeichen vor „Zuletzt geprüft“ (`Sources/Views/Signs.swift`).
@@ -16,7 +16,7 @@ Schraffur = nicht gelesen. Klein stehen dieselben Zeichen vor „Zuletzt geprüf
 graue „nur Hinweis“.
 
 ## Farbe
-- Beere `#99168D`, dunkel `#A8249B`; als Schrift im Dunkeln `#F08BE4`. Sie steht nur für Treffer und die Allergiekarte.
+- Beere `#99168D`, dunkel `#A8249B`; als Schrift im Dunkeln `#F08BE4`. Sie steht nur für Treffer, die Allergiekarte, den Schutzplan und den leeren Start.
 - Schwarz `#14121A` (dunkel `#F5F4F8`) für Schrift und den einen Hauptknopf, Grau `#676472` für Nebentexte, Grund Weiß (dunkel `#0B0B0F`).
 - Alle Werte in `Sources/Palette.swift`, die Krümel in `Sources/Views/CrumblePlane.swift`.
 

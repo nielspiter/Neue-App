@@ -14,45 +14,46 @@ struct ShieldPlanView: View {
     }
 
     var body: some View {
-        Page {
-            VStack(alignment: .leading, spacing: 0) {
-                Text(T("home.avoid")).font(.title2.weight(.semibold)).accessibilityAddTraits(.isHeader)
-                if profile.isEmpty {
-                    Big(T("home.profile.empty"), 34)
-                } else {
-                    AvoidWords(words: profile.words)
+        NavigationStack {
+            Page {
+                VStack(alignment: .leading, spacing: 6) {
+                    Lead(T("home.avoid"))
+                    if profile.isEmpty {
+                        Big(T("home.profile.empty"), 34)
+                    } else {
+                        PlaneWords(words: profile.words)
+                    }
+                    Text(profile.isEmpty ? T("plan.watch.empty") : (profile.severity.tracesMatter ? T("plan.traces.severe") : T("plan.traces")))
+                        .font(.subheadline)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 8)
                 }
-                traceRule.padding(.vertical, 18)
-                step(T("plan.step1"), T("plan.step1.d"))
-                step(T("plan.step2"), T("plan.step2.d"))
-                step(T("plan.step3"), T("plan.step3.d"))
-                Text(T("plan.footer")).font(.footnote).foregroundStyle(Palette.soft)
+                .padding(.horizontal, sideMargin)
+                .padding(.top, 8)
+                .padding(.bottom, 20)
+                .berryPlane()
+                CrumbleEdge(recipe: .short(seed: 5))
+                VStack(alignment: .leading, spacing: 18) {
+                    step(T("plan.step1"), T("plan.step1.d"))
+                    step(T("plan.step2"), T("plan.step2.d"))
+                    step(T("plan.step3"), T("plan.step3.d"))
+                    Text(T("plan.footer")).font(.footnote).foregroundStyle(Palette.soft)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, sideMargin)
+                .padding(.top, 8)
+            } actions: {
+                Button(T("home.first"), action: onContinue).buttonStyle(.ink)
             }
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.horizontal, sideMargin)
-            .padding(.top, 8)
-        } actions: {
-            Button(T("home.first"), action: onContinue).buttonStyle(.ink)
+            .pageBar(onBerry: true)
+            .toolbar { ToolbarItem(placement: .principal) { Text(verbatim: "") } }
         }
-        // Gerollter Text läuft nicht hinter der Uhr weiter.
-        .safeAreaInset(edge: .top, spacing: 0) { Color.clear.frame(height: 0).background(Palette.page, ignoresSafeAreaEdges: .top) }
-    }
-
-    /// Wie Spuren bei mir zählen: Krümel in Beere werden gemieden, graue sind nur ein Hinweis.
-    private var traceRule: some View {
-        HStack(spacing: 14) {
-            if !profile.isEmpty { SeveritySign(tracesCount: profile.severity.tracesMatter, width: 44) }
-            Text(profile.isEmpty ? T("plan.watch.empty") : (profile.severity.tracesMatter ? T("plan.traces.severe") : T("plan.traces")))
-                .font(.subheadline.weight(.semibold))
-        }
-        .accessibilityElement(children: .combine)
     }
 
     private func step(_ title: String, _ text: String) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HairLine().padding(.bottom, 12)
+        VStack(alignment: .leading, spacing: 3) {
             Text(title).font(.body.weight(.semibold))
-            Text(text).font(.subheadline).foregroundStyle(Palette.soft).padding(.top, 2).padding(.bottom, 12)
+            Text(text).font(.subheadline).foregroundStyle(Palette.soft)
         }
         .accessibilityElement(children: .combine)
     }

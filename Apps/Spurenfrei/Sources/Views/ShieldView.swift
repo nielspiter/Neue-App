@@ -25,7 +25,7 @@ struct ShieldView: View {
             Group {
                 if isLarge {
                     Page {
-                        own(profile)
+                        top(profile)
                         // Größte Schrift: beide Wege gleich darunter, danach die Liste.
                         VStack(spacing: 10) {
                             if profile.isEmpty { chooseButton }
@@ -38,7 +38,7 @@ struct ShieldView: View {
                     }
                 } else {
                     Page {
-                        own(profile)
+                        top(profile)
                         recent(profile)
                     } actions: {
                         freeLine
@@ -47,9 +47,9 @@ struct ShieldView: View {
                     }
                 }
             }
-            .pageBar(onBerry: false)
+            .pageBar(onBerry: profile.isEmpty)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) { PersonMenu(household: household, onBerry: false) }.withoutCapsule()
+                ToolbarItem(placement: .topBarLeading) { PersonMenu(household: household, onBerry: profile.isEmpty) }.withoutCapsule()
                 if !isLarge && !profile.isEmpty {
                     ToolbarItem(placement: .topBarTrailing) {
                         Text(profile.severity.title).font(.subheadline).foregroundStyle(Palette.soft).lineLimit(1).fixedSize()
@@ -71,30 +71,45 @@ struct ShieldView: View {
 
     // MARK: Eigenes Profil
 
+    /// Solange nichts ausgewählt ist, trägt die Fläche den leeren Stand. Sobald eigene Wörter da sind, stehen sie auf Weiß.
+    @ViewBuilder
+    private func top(_ profile: AllergyProfile) -> some View {
+        if profile.isEmpty {
+            VStack(alignment: .leading, spacing: 4) {
+                avoidTitle
+                Big(T("home.profile.empty"), 34)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, sideMargin)
+            .padding(.top, 8)
+            .padding(.bottom, 20)
+            .berryPlane()
+            CrumbleEdge(recipe: .short(seed: 5))
+        } else {
+            own(profile)
+        }
+    }
+
     /// Leicht und in einem Satz auf Weiß: Das ist mein Suchauftrag, keine Warnung. Beere gibt es hier nur bei Treffern.
     private func own(_ profile: AllergyProfile) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             if isLarge {
-                if !profile.isEmpty { Text(profile.severity.title).font(.body) }
+                Text(profile.severity.title).font(.body)
                 Text(T("home.avoid")).font(.body.weight(.semibold)).accessibilityAddTraits(.isHeader)
             } else {
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 12) {
                         avoidTitle.fixedSize()
                         Spacer(minLength: 0)
-                        if !profile.isEmpty { cardPill }
+                        cardPill
                     }
                     VStack(alignment: .leading, spacing: 8) {
-                        if !profile.isEmpty { cardPill }
+                        cardPill
                         avoidTitle
                     }
                 }
             }
-            if profile.isEmpty {
-                Big(T("home.profile.empty"), 34)
-            } else {
-                AvoidWords(words: profile.words)
-            }
+            AvoidWords(words: profile.words)
         }
         .fixedSize(horizontal: false, vertical: true)
         .padding(.horizontal, sideMargin)

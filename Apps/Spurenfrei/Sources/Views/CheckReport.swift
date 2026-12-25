@@ -234,6 +234,8 @@ struct ReportScreen: View {
             Text(facts.verdict.tracesMatter
                  ? (facts.contained.isEmpty ? T("verdict.traces.severe") : T("result.severe")) : T("verdict.traces.sub"))
                 .font(.subheadline)
+                // Wie die Überschriften begrenzt: So steht der Satz in größter Schrift ganz über dem festen Hinweis.
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 .fixedSize(horizontal: false, vertical: true)
                 .keepsCrumbsAway()
         }
@@ -256,12 +258,14 @@ struct ReportScreen: View {
             // Die beiden leeren Seiten beginnen verschieden: hier die Lücke im Text, dort „keine Garantie“.
             if isPartlyRead || facts.page == .nothingFound { explanation(facts) }
             if asksStaff(facts) {
+                // Erst der eine Satz, was zu tun ist, dann wonach man fragt. Alles Übrige folgt ruhig unter einer Linie.
+                explanation(facts)
                 askBubble(facts)
             } else {
                 if !isPartlyRead { possible(facts) }
                 searched(facts)
             }
-            if !isPartlyRead && facts.page != .nothingFound { explanation(facts) }
+            if !isPartlyRead && facts.page != .nothingFound && !asksStaff(facts) { explanation(facts) }
             if analysis.kind == .menu { otherDishes(facts) }
             if facts.page == .noProfile { allFound }
         }
@@ -274,6 +278,7 @@ struct ReportScreen: View {
                 .padding(.top, 20)
         }
         listRow(facts).padding(.top, facts.onBerry ? 20 : 12)
+        if asksStaff(facts) && analysis.ingredients.isEmpty { HairLine().padding(.horizontal, sideMargin).padding(.top, 20) }
         VStack(alignment: .leading, spacing: 14) {
             if profile.severity == .severe && facts.page != .nothingFound && facts.page != .noProfile {
                 Text(T("report.severe")).font(.footnote.weight(.semibold))
