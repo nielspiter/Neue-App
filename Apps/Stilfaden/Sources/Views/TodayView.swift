@@ -205,11 +205,11 @@ struct TodayView: View {
         if list.indices.contains(page) {
             OutfitRow(pieces: pieces(list[page]), owned: owned) { sheet = .swap($0.uid) }
             if list.count > 1 {
-                Button(T("today.next"), action: next).buttonStyle(.quietInk).padding(.horizontal, 20).padding(.top, 12)
+                Button(T("today.next"), action: next).buttonStyle(.quietInk).padding(.horizontal, 24).padding(.top, 12)
             }
             if note == nil {
                 Text(captionText(list[page])).font(.subheadline).foregroundStyle(Tone.muted)
-                    .fixedSize(horizontal: false, vertical: true).padding(.horizontal, 20).padding(.top, 20)
+                    .fixedSize(horizontal: false, vertical: true).padding(.horizontal, 24).padding(.top, 20)
             }
         }
     }
@@ -228,7 +228,7 @@ struct TodayView: View {
         }
         // Eine Stufe unter der größten Schrift: Der Knopf bleibt einzeilig, darüber passt „Tauschen“ ganz ins Bild.
         .dynamicTypeSize(...DynamicTypeSize.accessibility3)
-        .padding(.horizontal, big ? 16 : 24).padding(.top, 8).padding(.bottom, big ? 8 : 16)
+        .padding(.horizontal, 24).padding(.top, 8).padding(.bottom, 16)
         .background(Tone.page)
         .softEdge()
     }
@@ -633,7 +633,7 @@ struct OutfitRow: View {
                         .accessibilityLabel(T("today.swap") + ", " + garment.name)
                     }
                 }
-                .padding(.horizontal, 20)
+                .padding(.horizontal, 24)
             }
         }
         .padding(.top, 12)
