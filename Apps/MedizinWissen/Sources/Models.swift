@@ -40,6 +40,8 @@ struct StudyAnalysis: Codable, Equatable {
         var sourceQuote: String
         var fromMaterial: Bool
         var certainty: String
+        /// Stelle auf dem Foto, auf dem iPhone gesucht (siehe `Place`); kommt nicht vom Vermittler.
+        var place: Place? = nil
 
         enum CodingKeys: String, CodingKey {
             case front, back, sourcePhoto = "source_photo", sourceHint = "source_hint", sourceQuote = "source_quote"
@@ -60,6 +62,7 @@ struct StudyAnalysis: Codable, Equatable {
         var sourceQuote: String?
         var fromMaterial: Bool
         var certainty: String
+        var place: Place? = nil
 
         enum CodingKeys: String, CodingKey {
             case vignette, question, options, correctIndex = "correct_index", explanation
@@ -74,7 +77,7 @@ struct StudyAnalysis: Codable, Equatable {
     }
 }
 
-/// Ein Stapel = ein Skript (eine Fotoreihe). Fotos bleiben nur auf dem Gerät (als JPEG-Daten).
+/// Ein Skript (eine Fotoreihe). Fotos bleiben nur auf dem Gerät (als JPEG-Daten).
 @Model
 final class Deck {
     var id: UUID = UUID()
@@ -96,7 +99,7 @@ final class Deck {
         self.note = note
     }
 
-    /// Karte anhängen, nie doppelt: Bei schon gespeicherten Stapeln trägt SwiftData die Gegenseite selbst ein.
+    /// Karte anhängen, nie doppelt: Bei schon gespeicherten Skripten trägt SwiftData die Gegenseite selbst ein.
     func add(_ card: StudyCard) {
         card.deck = self
         if !cards.contains(where: { $0.id == card.id }) { cards.append(card) }
@@ -122,6 +125,10 @@ final class StudyCard {
     var needsCheck: Bool = false
     /// Von Hand angelegt: keine Quelle im Foto, keine Prüf-Markierung.
     var isOwn: Bool = false
+    /// Stelle auf dem Foto als Zahlen (siehe `Place.numbers`); leer = keine gefunden.
+    var placeNumbers: [Double] = []
+    /// Wurde die Stelle schon gesucht? Ältere Karten holen das beim ersten Öffnen nach.
+    var placeSearched: Bool = false
     // Wiederholung (siehe `Repetition`)
     var box: Int = 0
     var due: Date = Date.now
@@ -133,13 +140,21 @@ final class StudyCard {
 
     var isQuestion: Bool { options.count == 5 }
 
+    var place: Place? {
+        get { Place(numbers: placeNumbers) }
+        set {
+            placeNumbers = newValue?.numbers ?? []
+            placeSearched = true
+        }
+    }
+
     init(front: String, back: String) {
         self.front = front
         self.back = back
     }
 }
 
-/// Eine gegebene Antwort. Das Protokoll trägt Lernpuls und Fehlerspur; an der Karte allein stünde nur die letzte Antwort.
+/// Eine gegebene Antwort. Das Protokoll trägt die Fehlerspur; an der Karte allein stünde nur die letzte Antwort.
 @Model
 final class Review {
     var id: UUID = UUID()
@@ -176,14 +191,14 @@ final class ExamRecord {
 }
 
 extension StudyAnalysis {
-    /// Neuen Stapel mit allen Karten und Fragen anlegen (noch nicht gespeichert).
+    /// Neues Skript mit allen Karten und Fragen anlegen (noch nicht gespeichert).
     func makeDeck(photos: [Data], now: Date = .now) -> Deck {
         let deck = Deck(title: sourceTitle.isEmpty ? topic : sourceTitle, subject: subject, note: note)
         append(to: deck, photos: photos, now: now)
         return deck
     }
 
-    /// Karten, Fragen, Fachbegriffe und Fotos an einen Stapel anhängen. Die Fotonummern zählen dort weiter.
+    /// Karten, Fragen, Fachbegriffe und Fotos an ein Skript anhängen. Die Fotonummern zählen dort weiter.
     func append(to deck: Deck, photos: [Data], now: Date = .now) {
         let offset = deck.photos.count
         deck.photos.append(contentsOf: photos)
@@ -198,6 +213,7 @@ extension StudyAnalysis {
             card.sourceQuote = draft.sourceQuote
             card.fromMaterial = draft.fromMaterial
             card.needsCheck = draft.certainty != "sure" || !draft.fromMaterial
+            if let place = draft.place { card.place = place }
             card.due = now
             deck.add(card)
         }
@@ -212,6 +228,7 @@ extension StudyAnalysis {
             card.sourceQuote = draft.sourceQuote ?? ""
             card.fromMaterial = draft.fromMaterial
             card.needsCheck = draft.certainty != "sure" || !draft.fromMaterial
+            if let place = draft.place { card.place = place }
             card.due = now
             deck.add(card)
         }
@@ -244,7 +261,7 @@ extension StudyAnalysis.QuestionDraft {
 
 /// Alles, was die App selbst gespeichert hat, wieder entfernen.
 enum StudyStore {
-    /// Einzeln löschen statt gesammelt: Das gesammelte Löschen von SwiftData scheitert an der Verbindung Stapel–Karte
+    /// Einzeln löschen statt gesammelt: Das gesammelte Löschen von SwiftData scheitert an der Verbindung Skript–Karte
     /// und hätte die Karten stillschweigend stehen lassen.
     static func wipe(_ context: ModelContext) throws {
         for deck in try context.fetch(FetchDescriptor<Deck>()) { context.delete(deck) }

@@ -2,133 +2,120 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Quelle einer Karte: Symbol, Zitat mit Textmarker; antippen zeigt das Foto mit der markierten Stelle.
-struct SourceEdge: View {
+/// Woher die Antwort stammt, ruhig unter dem Text; antippen zeigt die ganze Seite.
+struct SourceNote: View {
     let card: StudyCard
-    @State private var showSource = false
+    /// Zitat nur zeigen, wenn die Stelle nicht ohnehin im Bild steht.
+    var showsQuote = true
+    let onOpen: () -> Void
+
+    private var hasPhoto: Bool { card.page != nil }
 
     var body: some View {
         if !card.isOwn {
-            Button { showSource = true } label: { label }
-                .buttonStyle(.plain)
-                .accessibilityHint(T("learn.source.hint"))
-                .sheet(isPresented: $showSource) { SourceSheet(card: card) }
-        }
-    }
-
-    private var label: some View {
-        HStack(alignment: .top, spacing: 12) {
-            Image(systemName: card.fromMaterial ? "doc.text.image" : "books.vertical")
-                .font(.title3)
-                .foregroundStyle(Palette.muted)
-                .frame(width: 40, height: 52)
-                .background(Palette.paper, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(card.fromMaterial ? T("learn.source", card.sourcePhoto, card.sourceHint) : T("learn.source.general"))
-                    .font(.caption)
-                    .foregroundStyle(Palette.muted)
-                if !card.sourceQuote.isEmpty {
+            VStack(alignment: .leading, spacing: 6) {
+                if showsQuote, !card.sourceQuote.isEmpty {
                     Text(T("quote", card.sourceQuote))
-                        .font(.footnote)
+                        .font(.subheadline)
                         .foregroundStyle(Palette.ink)
-                        .padding(.horizontal, 3)
-                        .background(Palette.blueSoft, in: RoundedRectangle(cornerRadius: 4))
+                        .padding(.horizontal, 4)
+                        .padding(.vertical, 1)
+                        .background(Palette.marker, in: RoundedRectangle(cornerRadius: 3, style: .continuous))
                 }
                 if card.needsCheck {
-                    Label(T("learn.check"), systemImage: "exclamationmark.circle.fill")
-                        .font(.footnote.weight(.medium))
+                    Label(T("learn.check"), systemImage: "exclamationmark.circle")
+                        .font(.subheadline)
                         .foregroundStyle(Palette.redText)
                 }
+                if hasPhoto {
+                    Button(action: onOpen) {
+                        Text(T("learn.source", card.sourcePhoto, card.sourceHint))
+                            .font(.subheadline)
+                            .foregroundStyle(Palette.muted)
+                            .underline()
+                            .multilineTextAlignment(.leading)
+                            .frame(minHeight: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint(T("learn.source.hint"))
+                } else {
+                    Text(T("learn.source.general")).font(.subheadline).foregroundStyle(Palette.muted)
+                }
             }
-            Spacer(minLength: 0)
+            .fixedSize(horizontal: false, vertical: true)
         }
-        .bogenFeld(padding: 14)
-        .contentShape(Rectangle())
     }
 }
 
-/// Foto der Quelle. Die zitierte Stelle wird auf dem iPhone gesucht und markiert.
+/// Die ganze Seite mit der markierten Stelle. Ältere Karten ohne gespeicherte Stelle suchen sie hier auf dem iPhone.
 struct SourceSheet: View {
     let card: StudyCard
     @Environment(\.dismiss) private var dismiss
-    @State private var marks: [CGRect] = []
+    @Environment(\.modelContext) private var context
     @State private var searched = false
-
-    private var photo: Data? {
-        guard let photos = card.deck?.photos, card.sourcePhoto >= 1, card.sourcePhoto <= photos.count else { return nil }
-        return photos[card.sourcePhoto - 1]
-    }
+    @State private var zoomed = false
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
+                VStack(alignment: .leading, spacing: 16) {
                     if !card.sourceQuote.isEmpty {
-                        Fundklammer(quote: card.sourceQuote, caption: T("learn.source", card.sourcePhoto, card.sourceHint))
+                        Text(T("quote", card.sourceQuote)).font(.title3.weight(.semibold)).foregroundStyle(Palette.ink)
                     }
-                    if let photo, let image = UIImage(data: photo) {
-                        if searched, marks.isEmpty, card.fromMaterial {
+                    if let page = card.page {
+                        if searched, card.place == nil {
                             Text(T("source.notfound")).font(.subheadline).foregroundStyle(Palette.muted)
                         }
-                        Image(uiImage: image).resizable().scaledToFit()
-                            .overlay { markLayer }
-                            .clipShape(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
-                            .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.line, lineWidth: 1))
-                            .accessibilityLabel(T("source.photo.a11y", card.sourcePhoto))
+                        photo(page)
                     } else {
                         Text(T("source.nophoto")).foregroundStyle(Palette.muted)
                     }
                 }
-                .padding(20)
+                .padding(Palette.margin)
             }
             .bogenHintergrund()
             .navigationTitle(T("source.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button(T("common.done")) { dismiss() } } }
             .task {
-                guard card.fromMaterial, let photo else { return }
-                let found = await SourceFinder.find(card.sourceQuote, in: photo)
-                withAnimation(.easeOut(duration: 0.25)) { marks = found }
+                if let deck = card.deck { await PlaceSearch.run(deck, in: context) }
                 searched = true
             }
         }
     }
 
-    private var markLayer: some View {
-        GeometryReader { geo in
-            ForEach(Array(marks.enumerated()), id: \.offset) { _, box in
-                RoundedRectangle(cornerRadius: 4, style: .continuous)
-                    .fill(Color(hex: 0x34D27A, opacity: 0.35))
-                    .overlay(RoundedRectangle(cornerRadius: 4, style: .continuous).stroke(Color(hex: 0x0B7F3E), lineWidth: 2))
-                    .frame(width: box.width * geo.size.width + 8, height: box.height * geo.size.height + 6)
-                    .offset(x: box.minX * geo.size.width - 4, y: box.minY * geo.size.height - 3)
+    /// Antippen vergrößert auf das Doppelte, dann lässt sich die Seite seitlich schieben.
+    private func photo(_ page: PageRef) -> some View {
+        let marks = card.place.map { [PageMark(id: "answer", rects: $0.answer, look: .known)] } ?? []
+        return PageLoader(page: page) { image in
+            GeometryReader { geo in
+                ScrollView(.horizontal, showsIndicators: false) {
+                    ScriptPage(image: image, marks: marks, width: geo.size.width * (zoomed ? 2 : 1))
+                }
             }
+            .aspectRatio(image.size.width / max(image.size.height, 1) / (zoomed ? 2 : 1), contentMode: .fit)
         }
-        .allowsHitTesting(false)
+        .contentShape(Rectangle())
+        .onTapGesture { zoomed.toggle() }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("source.photo.a11y", card.sourcePhoto))
+        .accessibilityAddTraits(.isImage)
     }
 }
 
-/// Buchstaben-Kreis vor jeder Antwort: hell (offen), Tinte (ausgewählt), Grün (richtig) oder Rot (falsch).
+/// Auswahlring mit dem Buchstaben einer Antwort (beim Schreiben einer Fallfrage und in der Prüfung).
 struct LetterDot: View {
     let letter: String
-    var state: Kaestchen.Mark = .empty
     var isSelected = false
-
-    private var fill: Color {
-        switch state {
-        case .crossed: return Palette.accentText
-        case .wrong: return Palette.redText
-        case .empty: return isSelected ? Palette.ink : Palette.paper
-        }
-    }
 
     var body: some View {
         Text(letter)
             .font(.system(size: 14, weight: .semibold))
-            .foregroundStyle(state == .empty && !isSelected ? Palette.muted : Palette.onInk)
+            .foregroundStyle(isSelected ? Palette.onInk : Palette.ink)
             .frame(width: 28, height: 28)
-            .background(fill, in: Circle())
+            .background(isSelected ? Palette.ink : Palette.card, in: Circle())
+            .overlay(Circle().stroke(isSelected ? Palette.ink : Palette.line, lineWidth: 1))
             .accessibilityHidden(true)
     }
 
@@ -163,7 +150,7 @@ struct CardEditor: View {
                         ForEach(fields.options.indices, id: \.self) { i in
                             HStack(alignment: .top, spacing: 12) {
                                 Button { fields.correct = i } label: {
-                                    LetterDot(letter: LetterDot.name(i), state: fields.correct == i ? .crossed : .empty)
+                                    LetterDot(letter: LetterDot.name(i), isSelected: fields.correct == i)
                                         .frame(minWidth: 44, minHeight: 44)
                                 }
                                 .buttonStyle(.plain)
@@ -216,14 +203,23 @@ struct CardDetailSheet: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @State private var editing = false
+    @State private var showSource = false
     @State private var confirmDelete = false
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    content.bogenFeld(padding: 18)
-                    SourceEdge(card: card)
+                    content
+                    if let page = card.page, let place = card.place {
+                        PageWindow(page: page, marks: [PageMark(id: "answer", rects: place.answer, look: .known)], focus: place.line, lineY: 80)
+                            .frame(height: 160)
+                            .padding(.horizontal, -Palette.margin)
+                            .contentShape(Rectangle())
+                            .onTapGesture { showSource = true }
+                            .accessibilityHidden(true)
+                    }
+                    SourceNote(card: card, showsQuote: card.place == nil) { showSource = true }
                     if card.needsCheck {
                         Button(T("card.checked")) {
                             card.needsCheck = false
@@ -250,6 +246,7 @@ struct CardDetailSheet: View {
                 ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { dismiss() } }
                 ToolbarItem(placement: .primaryAction) { Button(T("result.edit")) { editing = true } }
             }
+            .sheet(isPresented: $showSource) { SourceSheet(card: card) }
             .sheet(isPresented: $editing) {
                 CardEditor(title: T("result.edit"), fields: CardFields(card)) { fields in
                     fields.write(to: card)
@@ -264,21 +261,37 @@ struct CardDetailSheet: View {
 
     private var content: some View {
         VStack(alignment: .leading, spacing: 14) {
-            if !card.vignette.isEmpty { Text(card.vignette).font(.subheadline).foregroundStyle(Palette.muted) }
-            Text(card.front).font(.title3.weight(.semibold)).foregroundStyle(Palette.ink)
+            if !card.vignette.isEmpty { Text(card.vignette).foregroundStyle(Palette.ink) }
+            Text(card.front).font(.title2.weight(.semibold)).foregroundStyle(Palette.ink)
             if card.isQuestion {
                 ForEach(card.options.indices, id: \.self) { i in
-                    HStack(alignment: .top, spacing: 10) {
-                        LetterDot(letter: LetterDot.name(i), state: i == card.correctIndex ? .crossed : .empty)
-                        Text(card.options[i]).foregroundStyle(i == card.correctIndex ? Palette.ink : Palette.muted)
-                    }
-                    .accessibilityElement(children: .combine)
-                    .accessibilityAddTraits(i == card.correctIndex ? .isSelected : [])
+                    AnswerLine(letter: LetterDot.name(i), text: card.options[i], mark: i == card.correctIndex ? .known : nil)
+                        .accessibilityElement(children: .combine)
+                        .accessibilityAddTraits(i == card.correctIndex ? .isSelected : [])
                 }
             }
-            Rectangle().fill(Palette.line).frame(height: 1)
             Text(card.back).foregroundStyle(Palette.ink)
         }
+    }
+}
+
+/// Eine Antwort als Zeile: Buchstabe, Text, richtig mit Marker, falsch in Rot.
+struct AnswerLine: View {
+    let letter: String
+    let text: String
+    let mark: MiniStrip.Mark?
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Text(letter).font(.body.weight(.semibold)).frame(minWidth: 20, alignment: .leading)
+            Text(text)
+                .fontWeight(mark == .known ? .semibold : .regular)
+                .padding(.horizontal, mark == .known ? 5 : 0)
+                .padding(.vertical, mark == .known ? 2 : 0)
+                .background(mark == .known ? Palette.marker : Color.clear, in: RoundedRectangle(cornerRadius: 3, style: .continuous))
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .foregroundStyle(mark == .known ? Palette.ink : (mark == .wrong ? Palette.redText : Palette.muted))
     }
 }
 

@@ -7,6 +7,10 @@ struct MedizinWissenApp: App {
     @State private var core: CoreServices
     /// Gewählte Sprache (Ich → Sprache); ein Wechsel zeichnet alles neu.
     @AppStorage(AppSprache.key) private var language = ""
+    /// Eigene Begrüßung vor dem Fragebogen des Kerns.
+    @AppStorage(WelcomePage.seenKey) private var welcomeSeen = false
+    /// Stand des Einstiegs im Kern (0 = Fragebogen). „Einführung noch einmal zeigen“ setzt ihn zurück.
+    @AppStorage("core.stage") private var stage = 0
 
     init() {
         ScreenshotSupport.prepare()
@@ -20,43 +24,29 @@ struct MedizinWissenApp: App {
         WindowGroup {
             // Vor dem Zeichnen: Auch die Seiten des Kerns folgen der Sprachwahl der App.
             let _ = AppRecipe.applyCoreLanguage()
-            CoreRoot(
-                questions: AppRecipe.questions,
-                finishTitle: T("q.finish"),
-                onAnswers: { AppRecipe.apply($0) },
-                plan: { _, next in PlanView(onContinue: next) },
-                main: { RootView().tint(Palette.accentText) }
-            )
+            Group {
+                if stage == 0, !welcomeSeen {
+                    WelcomePage { withAnimation(.easeInOut) { welcomeSeen = true } }
+                } else {
+                    CoreRoot(
+                        questions: AppRecipe.questions,
+                        finishTitle: T("q.finish"),
+                        onAnswers: { AppRecipe.apply($0) },
+                        plan: { _, next in PlanView(onContinue: next) },
+                        main: { RootView().tint(Palette.ink) }
+                    )
+                }
+            }
+            .onChange(of: stage) { _, new in if new == 0 { welcomeSeen = false } }
             .environment(core)
             .environment(\.theme, AppRecipe.theme)
             .environment(\.locale, AppSprache.locale)
-            .environment(\.onboardingHero, AnyView(WelcomeHero()))
+            // Auch der Foto-Ablauf des Kerns zeigt diese Bezahlseite.
+            .environment(\.paywallPage, { close in AnyView(TintaPaywall(onClose: close)) })
             .id(language)
             .onChange(of: language) { _, _ in core.paywall = AppRecipe.paywall() }
         }
         .modelContainer(for: [Deck.self, StudyCard.self, Review.self, ExamRecord.self])
-    }
-}
-
-/// Bild der Begrüßung: eine Skriptzeile mit Fundklammer, daraus die angekreuzte Antwort.
-struct WelcomeHero: View {
-    var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Capsule().fill(Palette.line).frame(width: 190, height: 9)
-            Capsule().fill(Palette.blueSoft).frame(width: 150, height: 20)
-                .overlay(alignment: .leading) { Capsule().fill(Palette.accentText.opacity(0.55)).frame(width: 118, height: 8).padding(.leading, 12) }
-                .padding(10)
-                .overlay(ClampCorners().stroke(Palette.blue, style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round)))
-            Capsule().fill(Palette.line).frame(width: 160, height: 9)
-            HStack(spacing: 10) {
-                ForEach(0..<5, id: \.self) { i in Kaestchen(state: i == 1 ? .crossed : .empty, size: 26) }
-            }
-            .padding(.top, 6)
-        }
-        .padding(22)
-        .background(Palette.card, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.line, lineWidth: 1))
-        .accessibilityHidden(true)
     }
 }
 

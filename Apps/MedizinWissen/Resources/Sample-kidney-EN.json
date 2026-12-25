@@ -1,0 +1,101 @@
+{
+ "is_study_material": true,
+ "refusal": "none",
+ "subject": "physiology",
+ "topic": "Kidney",
+ "source_title": "Kidney",
+ "cards": [
+  {
+   "front": "Where does filtration happen in the kidney?",
+   "back": "In the glomerulus.",
+   "source_photo": 1,
+   "source_hint": "Filtration",
+   "source_quote": "Filtration happens in the glomerulus",
+   "from_material": true,
+   "certainty": "sure"
+  },
+  {
+   "front": "What is a typical GFR in healthy adults?",
+   "back": "About 120 mL/min.",
+   "source_photo": 1,
+   "source_hint": "Filtration",
+   "source_quote": "GFR in healthy adults: about 120 mL/min",
+   "from_material": true,
+   "certainty": "sure"
+  },
+  {
+   "front": "Where is glucose reabsorbed?",
+   "back": "In the proximal tubule.",
+   "source_photo": 1,
+   "source_hint": "Tubule",
+   "source_quote": "Glucose reabsorbed: proximal tubule",
+   "from_material": true,
+   "certainty": "sure"
+  },
+  {
+   "front": "What does the loop of Henle build?",
+   "back": "The concentration gradient in the medulla.",
+   "source_photo": 1,
+   "source_hint": "Tubule",
+   "source_quote": "Loop of Henle builds the concentration gradient",
+   "from_material": true,
+   "certainty": "sure"
+  },
+  {
+   "front": "What does aldosterone retain in the body?",
+   "back": "Sodium.",
+   "source_photo": 1,
+   "source_hint": "Tubule",
+   "source_quote": "Aldosterone retains sodium",
+   "from_material": true,
+   "certainty": "sure"
+  }
+ ],
+ "questions": [
+  {
+   "vignette": "A man makes no ADH. He drinks a lot and passes large amounts of pale urine.",
+   "question": "In which segment is too little water reabsorbed as a result?",
+   "options": [
+    "In the collecting duct",
+    "In the glomerulus",
+    "In the proximal tubule",
+    "In the ureter",
+    "In the bladder"
+   ],
+   "correct_index": 0,
+   "explanation": "ADH makes the collecting duct permeable to water.",
+   "wrong_explanations": [
+    "",
+    "This is where filtration happens, not concentration.",
+    "Here water follows the solutes, independent of ADH.",
+    "The ureter only passes urine on.",
+    "The bladder only stores urine."
+   ],
+   "source_photo": 1,
+   "source_hint": "Tubule",
+   "source_quote": "ADH: urine is concentrated in the collecting duct",
+   "from_material": true,
+   "certainty": "sure"
+  }
+ ],
+ "key_terms": [],
+ "note": "Made-up sample notes. Facts checked against: OpenStax, Anatomy and Physiology 25.6; StatPearls, Physiology, Glomerular Filtration Rate.",
+ "sample_title": "Kidney",
+ "header": "Physiology",
+ "number": "57",
+ "handwriting": "see p. 61",
+ "note_line": 8,
+ "page": [
+  "# Kidney: filtration",
+  "Filtration happens in the glomerulus",
+  "GFR in healthy adults: about 120 mL/min",
+  "That makes 180 liters a day",
+  "# Tubule",
+  "Glucose reabsorbed: proximal tubule",
+  "Loop of Henle builds the concentration gradient",
+  "ADH: urine is concentrated in the collecting duct",
+  "Aldosterone retains sodium",
+  "# Hormone of the kidney",
+  "Renin rises when pressure falls"
+ ]
+}

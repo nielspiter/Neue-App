@@ -28,13 +28,13 @@
    "back": "It drives glycogen breakdown and gluconeogenesis, so blood glucose rises.",
    "source_photo": 1,
    "source_hint": "Section 1",
-   "source_quote": "Liver: glycogen breakdown, gluconeogenesis",
+   "source_quote": "Glucagon, liver: glycogen breakdown, gluconeogenesis",
    "from_material": true,
    "certainty": "sure"
   },
   {
-   "front": "From which fasting glucose value do we speak of diabetes?",
-   "back": "From 126 mg/dL (7.0 mmol/L) fasting. Without clear symptoms, two abnormal results are needed.",
+   "front": "From which fasting plasma glucose do we speak of diabetes?",
+   "back": "From 126 mg/dL (7.0 mmol/L). Without clear symptoms, two abnormal results are needed.",
    "source_photo": 1,
    "source_hint": "Section 2",
    "source_quote": "Fasting from 126 mg/dL (7.0 mmol/L)",
@@ -42,17 +42,17 @@
    "certainty": "sure"
   },
   {
-   "front": "Which value shows average blood glucose over the past months?",
-   "back": "HbA1c. It reflects the lifespan of red blood cells, about 120 days.",
+   "front": "From which HbA1c value do we speak of diabetes?",
+   "back": "From 6.5 % (48 mmol/mol). It reflects blood glucose over the past 8 to 12 weeks.",
    "source_photo": 1,
    "source_hint": "Section 2",
-   "source_quote": "HbA1c from 6.5 %: average of past months",
+   "source_quote": "HbA1c from 6.5 %: average of 8 to 12 weeks",
    "from_material": true,
    "certainty": "sure"
   },
   {
    "front": "What causes type 1 diabetes?",
-   "back": "Autoimmune destruction of the beta cells, leading to absolute insulin deficiency.",
+   "back": "Autoimmune destruction of the beta cells. The result is absolute insulin deficiency.",
    "source_photo": 1,
    "source_hint": "Section 3",
    "source_quote": "Type 1: autoimmune, beta cells destroyed",
@@ -62,7 +62,7 @@
  ],
  "questions": [
   {
-   "vignette": "A 19-year-old woman reports thirst, frequent urination and a weight loss of 5 kg in 3 weeks. Her blood glucose is 412 mg/dL.",
+   "vignette": "A 19-year-old woman is thirsty, passes urine often and has lost 5 kg in 3 weeks. Blood glucose: 412 mg/dL (22.9 mmol/L).",
    "question": "Which mechanism best explains her symptoms?",
    "options": [
     "Absolute insulin deficiency from destroyed beta cells",
@@ -72,10 +72,10 @@
     "Reduced glucose production in the liver"
    ],
    "correct_index": 0,
-   "explanation": "Young age, rapid weight loss and a very high blood glucose fit type 1 diabetes with absolute insulin deficiency.",
+   "explanation": "Young age, rapid weight loss and very high blood glucose fit type 1.",
    "wrong_explanations": [
     "",
-    "This is typical of type 2, which usually starts gradually.",
+    "Typical of type 2, which usually starts gradually.",
     "Insulin lowers blood glucose; too much would not raise it.",
     "Glucagon raises blood glucose. Without it, the level does not rise.",
     "Less production would tend to lower blood glucose."
@@ -87,23 +87,23 @@
    "certainty": "sure"
   },
   {
-   "vignette": "A 58-year-old man has a fasting glucose of 134 mg/dL and 131 mg/dL when repeated.",
+   "vignette": "A 58-year-old man has no symptoms. His fasting plasma glucose is 134 mg/dL, and 131 mg/dL when repeated.",
    "question": "Which statement is correct?",
    "options": [
     "The criterion for diabetes is met",
     "The values are normal",
     "Only HbA1c can confirm diabetes",
-    "A value above 200 mg/dL is required",
+    "A value from 200 mg/dL is required",
     "The value only counts after a meal"
    ],
    "correct_index": 0,
-   "explanation": "Two fasting values of at least 126 mg/dL meet the criterion.",
+   "explanation": "Two values from 126 mg/dL meet the criterion.",
    "wrong_explanations": [
     "",
     "A normal fasting value is below 100 mg/dL.",
-    "Fasting glucose is also a criterion.",
-    "200 mg/dL applies to a random value with typical symptoms.",
-    "Fasting glucose is measured without a meal."
+    "Fasting plasma glucose is also a criterion.",
+    "200 mg/dL applies to the 2-hour OGTT value and to random values with typical symptoms.",
+    "It is measured without a meal."
    ],
    "source_photo": 1,
    "source_hint": "Section 2",
@@ -122,20 +122,29 @@
    "short": "New production of glucose, mainly in the liver"
   }
  ],
- "note": "Made-up sample notes. Facts checked against: American Diabetes Association, Standards of Care 2026; StatPearls, Physiology, Pancreas.",
+ "note": "Made-up sample notes. Facts checked against: American Diabetes Association, Standards of Care 2026; WHO, HbA1c 2011; StatPearls, Physiology, Pancreas.",
  "sample_title": "Sample: diabetes",
+ "header": "Internal medicine",
+ "number": "12",
+ "handwriting": "important!",
+ "note_line": 9,
  "page": [
   "# 1 Hormones of the pancreas",
+  "Pancreatic islets release hormones into the blood.",
   "Insulin (beta cells) lowers blood glucose",
   "Glucagon (alpha cells) raises blood glucose",
-  "Liver: glycogen breakdown, gluconeogenesis",
+  "Glucagon, liver: glycogen breakdown, gluconeogenesis",
   "# 2 Diagnosis in the lab",
+  "Glucose in venous plasma:",
   "Fasting from 126 mg/dL (7.0 mmol/L)",
-  "HbA1c from 6.5 %: average of past months",
-  "Two abnormal results needed",
+  "HbA1c from 6.5 %: average of 8 to 12 weeks",
+  "OGTT after 2 hours: from 200 mg/dL",
+  "Without clear symptoms: two abnormal results",
   "# 3 Types",
   "Type 1: autoimmune, beta cells destroyed",
   "Result: absolute insulin deficiency",
-  "Type 2: insulin resistance, starts gradually"
+  "Type 2: insulin resistance, starts gradually",
+  "Type 3: other causes, e.g. pancreatitis",
+  "Type 4: gestational diabetes"
  ]
 }

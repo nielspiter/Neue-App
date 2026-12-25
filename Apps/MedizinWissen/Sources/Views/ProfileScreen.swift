@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// „Ich“: Prüfung und Tagesziel, Erinnerung, Fehlerspur je Fach, Sprache, dann Abo, Datenschutz, Hilfe aus dem Kern.
+/// „Ich“: Tage bis zur Prüfung, was an den nächsten Tagen verdeckt wird, darunter die Einstellungen als eigene Seiten.
 struct ProfileScreen: View {
     @Environment(\.modelContext) private var context
     @Query private var cards: [StudyCard]
@@ -15,6 +15,8 @@ struct ProfileScreen: View {
     @State private var exam = StudyPlan.exam() ?? Calendar.current.date(byAdding: .month, value: 3, to: .now) ?? .now
     @State private var reminderDenied = false
     @State private var showPlan = false
+    @State private var path: [Page] = []
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var deleteFailed = false
     @Environment(\.openURL) private var openURL
 
@@ -25,30 +27,155 @@ struct ProfileScreen: View {
     /// Ab heute; liegt die eingetragene Prüfung schon zurück, bleibt ihr Tag trotzdem wählbar.
     private var examRange: PartialRangeFrom<Date> { min(Calendar.current.startOfDay(for: .now), exam)... }
 
+    private enum Page: String, Hashable { case plan, reminder, trail, settings }
+
+    private var examLeft: Int? { hasExam ? Repetition.daysLeft(until: exam) : nil }
+
     var body: some View {
-        NavigationStack {
-            CoreSettingsView(appSectionFirst: true, onDeleteAllData: deleteAll) {
-                planSection
-                reminderSection
-                trailSection
-                languageSection
+        NavigationStack(path: $path) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    headline.padding(.top, 12)
+                    if !cards.isEmpty { days.padding(.top, 26) }
+                    VStack(spacing: 0) {
+                        link(.plan, T("profile.plan"), T("minutes.value", minutes))
+                        link(.reminder, T("reminder.title"), reminderOn ? reminderTime.wrappedValue.local(date: .omitted, time: .shortened) : T("common.off"))
+                        link(.trail, T("profile.trail"), hardest.map { Subjects.title($0) } ?? "")
+                        ValueRow(title: T("profile.language")) {
+                            Picker(T("profile.language"), selection: $language) {
+                                Text(T("profile.language.system")).tag("")
+                                ForEach(AppSprache.supported, id: \.self) { code in
+                                    Text(AppSprache.nativeName(code)).tag(code)
+                                }
+                            }
+                            .tint(Palette.muted)
+                        }
+                        link(.settings, T("profile.settings"), "")
+                    }
+                    .padding(.top, 26)
+                    Text(T("profile.language.footer")).font(.footnote).foregroundStyle(Palette.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 14)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, Palette.margin)
+                .padding(.bottom, 28)
             }
-            .scrollContentBackground(.hidden)
+            .topCover()
             .bogenHintergrund()
-            .navigationTitle(T("tab.me"))
+            .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(for: Page.self) { page in destination(page) }
             .onChange(of: hasExam) { _, _ in saveExam() }
             .onChange(of: exam) { _, _ in saveExam() }
             .sheet(isPresented: $showPlan) { PlanView(isReview: true, onContinue: { showPlan = false }) }
             .alert(T("delete.failed"), isPresented: $deleteFailed) { Button(T("common.done"), role: .cancel) {} }
             .task {
                 if UserDefaults.standard.bool(forKey: "shotPlan") { showPlan = true }
+                if let name = UserDefaults.standard.string(forKey: "shotPage"), let page = Page(rawValue: name) { path = [page] }
             }
         }
     }
 
+    // MARK: Übersicht
+
+    @ViewBuilder private var headline: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            if let examLeft {
+                PageTitle(examLeft > 0 ? TN("profile.left", examLeft) : (examLeft == 0 ? T("profile.left.today") : T("profile.left.past")))
+                Text(exam.local(.dateTime.weekday(.wide).day().month(.wide))).foregroundStyle(Palette.muted)
+            } else {
+                PageTitle(T("tab.me"))
+                Text(T("profile.noexam")).foregroundStyle(Palette.muted)
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// Je Tag so viele Streifen, wie Stellen verdeckt werden; ab acht nur noch sieben Streifen und die Zahl.
+    private var days: some View {
+        let counts = Spot.forecast(cards)
+        return VStack(alignment: .leading, spacing: 0) {
+            Text(T("plan.forecast")).font(.title3.weight(.semibold)).foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.bottom, 8)
+            ForEach(counts.indices, id: \.self) { i in dayRow(i, counts[i]) }
+        }
+    }
+
+    private func dayRow(_ i: Int, _ count: Int) -> some View {
+        let date = Calendar.current.date(byAdding: .day, value: i, to: .now) ?? .now
+        let name = i == 0 ? T("day.today") : date.local(.dateTime.weekday(typeSize.isAccessibilitySize ? .wide : .abbreviated))
+        return HStack(spacing: 0) {
+            Text(name).fontWeight(i == 0 ? .semibold : .regular)
+                .foregroundStyle(i == 0 ? Palette.ink : Palette.muted)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .frame(minWidth: 62, alignment: .leading)
+            if typeSize.isAccessibilitySize {
+                Spacer(minLength: 8)
+            } else if count == 0 {
+                Text(i == 0 ? T("profile.day.done") : T("profile.day.none")).font(.subheadline).foregroundStyle(Palette.muted)
+                Spacer(minLength: 0)
+            } else {
+                HStack(spacing: 5) {
+                    ForEach(0..<min(count, 7), id: \.self) { _ in
+                        StripShape(size: CGSize(width: 31, height: 19), peeled: 0).frame(width: 31, height: 19)
+                    }
+                }
+                Spacer(minLength: 8)
+            }
+            if count > 0 || typeSize.isAccessibilitySize {
+                Text("\(count)").monospacedDigit().foregroundStyle(i == 0 ? Palette.ink : Palette.muted)
+            }
+        }
+        .frame(minHeight: 35)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(date.local(.dateTime.weekday(.wide)) + ": " + (count == 0 ? T("profile.day.none") : TN("decks.due", count)))
+    }
+
+    private func link(_ page: Page, _ title: String, _ value: String) -> some View {
+        NavigationLink(value: page) {
+            ValueRow(title: title) {
+                HStack(spacing: 8) {
+                    Text(value).foregroundStyle(Palette.muted)
+                    Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Palette.muted)
+                }
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    /// Fach mit den meisten zuletzt falschen Antworten.
+    private var hardest: String? {
+        let wrong = subjects.map { subject in
+            (subject: subject, count: Repetition.errorTrail(reviews, subject: subject).filter { $0 == .again }.count)
+        }
+        guard let top = wrong.max(by: { $0.count < $1.count }), top.count > 0 else { return nil }
+        return top.subject
+    }
+
+    @ViewBuilder
+    private func destination(_ page: Page) -> some View {
+        Group {
+            switch page {
+            case .plan: List { planSection }.navigationTitle(T("profile.plan"))
+            case .reminder: List { reminderSection }.navigationTitle(T("reminder.title"))
+            case .trail: List { trailSection }.navigationTitle(T("profile.trail"))
+            case .settings:
+                CoreSettingsView(appSectionFirst: false, onDeleteAllData: deleteAll) { EmptyView() }
+                    .navigationTitle(T("profile.settings"))
+            }
+        }
+        .scrollContentBackground(.hidden)
+        .bogenHintergrund()
+        .navigationBarTitleDisplayMode(.inline)
+        .tint(Palette.ink)
+    }
+
     private var planSection: some View {
         Section {
-            Toggle(T("profile.exam.toggle"), isOn: $hasExam)
+            Toggle(T("profile.exam.toggle"), isOn: $hasExam).tint(Palette.strip)
             if hasExam {
                 DatePicker(T("profile.exam"), selection: $exam, in: examRange, displayedComponents: .date)
             }
@@ -56,8 +183,6 @@ struct ProfileScreen: View {
                 ForEach([10, 20, 30, 40, 60], id: \.self) { Text(T("minutes.value", $0)).tag($0) }
             }
             Button(T("profile.plan.open")) { showPlan = true }
-        } header: {
-            Text(T("profile.plan"))
         } footer: {
             Text(T("profile.plan.footer"))
         }
@@ -65,7 +190,7 @@ struct ProfileScreen: View {
 
     private var reminderSection: some View {
         Section {
-            Toggle(T("reminder.toggle"), isOn: $reminderOn)
+            Toggle(T("reminder.toggle"), isOn: $reminderOn).tint(Palette.strip)
                 .onChange(of: reminderOn) { _, isOn in reminderChanged(isOn) }
             if reminderOn {
                 DatePicker(T("reminder.time"), selection: reminderTime, displayedComponents: .hourAndMinute)
@@ -75,8 +200,6 @@ struct ProfileScreen: View {
                     if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
                 }
             }
-        } header: {
-            Text(T("reminder.title"))
         } footer: {
             Text(reminderDenied ? T("reminder.denied") : T("reminder.footer"))
         }
@@ -92,28 +215,17 @@ struct ProfileScreen: View {
                 PairRow {
                     Text(Subjects.title(subject)).foregroundStyle(Palette.ink)
                 } trailing: {
-                    ErrorTrail(answers: trail, size: 16)
+                    HStack(spacing: 5) {
+                        ForEach(Array(trail.enumerated()), id: \.offset) { _, answer in
+                            MiniStrip(mark: answer == .again ? .wrong : .known, width: 22)
+                        }
+                    }
                 }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(T("profile.trail.a11y", Subjects.title(subject), trail.filter { $0 != .again }.count, trail.count))
             }
-        } header: {
-            Text(T("profile.trail"))
         } footer: {
             Text(T("profile.trail.footer"))
-        }
-    }
-
-    private var languageSection: some View {
-        Section {
-            Picker(T("profile.language"), selection: $language) {
-                Text(T("profile.language.system")).tag("")
-                ForEach(AppSprache.supported, id: \.self) { code in
-                    Text(AppSprache.nativeName(code)).tag(code)
-                }
-            }
-        } footer: {
-            Text(T("profile.language.footer"))
         }
     }
 
@@ -170,6 +282,7 @@ struct ProfileScreen: View {
         Reminders.cancel(LearnReminder.ids)
         AnkiExport.removeFiles()
         hasExam = false
+        path = []
         reminderDenied = false
         for key in [StudyPlan.examKey, StudyPlan.minutesKey, LearnReminder.onKey, LearnReminder.minuteKey, ExamMode.freeUsedKey, AppSprache.key] {
             UserDefaults.standard.removeObject(forKey: key)

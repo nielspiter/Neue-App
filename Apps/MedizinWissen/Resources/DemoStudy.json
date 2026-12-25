@@ -25,16 +25,16 @@
   },
   {
    "front": "Was bewirkt Glukagon in der Leber?",
-   "back": "Glykogenabbau und Glukoneogenese: Der Blutzucker steigt.",
+   "back": "Es fördert Glykogenabbau und Glukoneogenese: Der Blutzucker steigt.",
    "source_photo": 1,
    "source_hint": "Abschnitt 1",
-   "source_quote": "Leber: Glykogenabbau und Glukoneogenese",
+   "source_quote": "Glukagon, Leber: Glykogenabbau, Glukoneogenese",
    "from_material": true,
    "certainty": "sure"
   },
   {
-   "front": "Ab welchem Nüchtern-Blutzucker spricht man von Diabetes?",
-   "back": "Ab 126 mg/dl (7,0 mmol/l) nüchtern. Ohne eindeutige Beschwerden braucht es zwei auffällige Ergebnisse.",
+   "front": "Ab welcher Nüchtern-Plasmaglukose spricht man von Diabetes?",
+   "back": "Ab 126 mg/dl (7,0 mmol/l). Ohne eindeutige Beschwerden braucht es zwei auffällige Ergebnisse.",
    "source_photo": 1,
    "source_hint": "Abschnitt 2",
    "source_quote": "Nüchtern ab 126 mg/dl (7,0 mmol/l)",
@@ -42,17 +42,17 @@
    "certainty": "sure"
   },
   {
-   "front": "Welcher Wert zeigt, wie hoch der Blutzucker in den letzten Monaten im Mittel war?",
-   "back": "Der HbA1c-Wert. Er spiegelt die Lebensdauer der roten Blutkörperchen, etwa 120 Tage.",
+   "front": "Ab welchem HbA1c-Wert spricht man von Diabetes?",
+   "back": "Ab 6,5 % (48 mmol/mol). Er spiegelt den Blutzucker der letzten 8 bis 12 Wochen.",
    "source_photo": 1,
    "source_hint": "Abschnitt 2",
-   "source_quote": "HbA1c ab 6,5 %: Mittel der letzten Monate",
+   "source_quote": "HbA1c ab 6,5 %: Mittel aus 8 bis 12 Wochen",
    "from_material": true,
    "certainty": "sure"
   },
   {
    "front": "Was ist die Ursache des Typ-1-Diabetes?",
-   "back": "Autoimmune Zerstörung der B-Zellen → absoluter Insulinmangel.",
+   "back": "Autoimmune Zerstörung der B-Zellen. Die Folge ist ein absoluter Insulinmangel.",
    "source_photo": 1,
    "source_hint": "Abschnitt 3",
    "source_quote": "Typ 1: autoimmun, B-Zellen zerstört",
@@ -62,7 +62,7 @@
  ],
  "questions": [
   {
-   "vignette": "Eine 19-jährige Frau stellt sich mit Durst, häufigem Wasserlassen und 5 kg Gewichtsverlust in 3 Wochen vor. Der Blutzucker beträgt 412 mg/dl.",
+   "vignette": "Eine 19-jährige Frau hat Durst, muss oft Wasser lassen und hat in 3 Wochen 5 kg abgenommen. Blutzucker: 412 mg/dl (22,9 mmol/l).",
    "question": "Welcher Mechanismus erklärt die Beschwerden am ehesten?",
    "options": [
     "Absoluter Insulinmangel durch Zerstörung der B-Zellen",
@@ -72,44 +72,44 @@
     "Verminderte Zuckerneubildung in der Leber"
    ],
    "correct_index": 0,
-   "explanation": "Junges Alter, rascher Gewichtsverlust und sehr hoher Blutzucker passen zum Typ-1-Diabetes mit absolutem Insulinmangel.",
+   "explanation": "Junges Alter, schneller Gewichtsverlust und sehr hoher Blutzucker passen zu Typ 1.",
    "wrong_explanations": [
     "",
-    "Das ist typisch für Typ 2, der meist schleichend beginnt.",
+    "Typisch für Typ 2, der meist schleichend beginnt.",
     "Insulin senkt den Blutzucker, zu viel davon würde ihn nicht erhöhen.",
     "Glukagon hebt den Blutzucker. Fehlt es, steigt er nicht.",
     "Weniger Neubildung würde den Blutzucker eher senken."
    ],
    "source_photo": 1,
    "source_hint": "Abschnitt 3",
+   "source_quote": "Typ 1: autoimmun, B-Zellen zerstört",
    "from_material": true,
-   "certainty": "sure",
-   "source_quote": "Typ 1: autoimmun, B-Zellen zerstört"
+   "certainty": "sure"
   },
   {
-   "vignette": "Ein 58-jähriger Mann hat einen Nüchtern-Blutzucker von 134 mg/dl und bei der Wiederholung 131 mg/dl.",
+   "vignette": "Ein 58-jähriger Mann hat keine Beschwerden. Die Nüchtern-Plasmaglukose liegt bei 134 mg/dl, bei der Wiederholung bei 131 mg/dl.",
    "question": "Welche Aussage trifft zu?",
    "options": [
-    "Die Diagnose Diabetes ist gesichert",
+    "Das Kriterium für Diabetes ist erfüllt",
     "Es liegt ein normaler Wert vor",
     "Nur der HbA1c kann Diabetes sichern",
-    "Ein Wert über 200 mg/dl ist nötig",
-    "Der Wert ist nur nach dem Essen aussagekräftig"
+    "Ein Wert ab 200 mg/dl ist nötig",
+    "Der Wert zählt nur nach dem Essen"
    ],
    "correct_index": 0,
-   "explanation": "Zweimal mindestens 126 mg/dl nüchtern erfüllt das Kriterium.",
+   "explanation": "Zwei Werte ab 126 mg/dl erfüllen das Kriterium.",
    "wrong_explanations": [
     "",
     "Normal ist nüchtern unter 100 mg/dl.",
-    "Auch der Nüchternwert ist ein Kriterium.",
-    "200 mg/dl gilt für einen Zufallswert mit typischen Beschwerden.",
-    "Der Nüchternwert ist gerade ohne Mahlzeit aussagekräftig."
+    "Auch die Nüchtern-Plasmaglukose ist ein Kriterium.",
+    "200 mg/dl gilt für den 2-Stunden-Wert im oGTT und für Zufallswerte mit typischen Beschwerden.",
+    "Gemessen wird gerade ohne Mahlzeit."
    ],
    "source_photo": 1,
    "source_hint": "Abschnitt 2",
+   "source_quote": "Nüchtern ab 126 mg/dl (7,0 mmol/l)",
    "from_material": true,
-   "certainty": "sure",
-   "source_quote": "Nüchtern ab 126 mg/dl (7,0 mmol/l)"
+   "certainty": "sure"
   }
  ],
  "key_terms": [
@@ -122,20 +122,29 @@
    "short": "Neubildung von Zucker, vor allem in der Leber"
   }
  ],
- "note": "Erfundenes Beispielskript. Angaben geprüft an: American Diabetes Association, Standards of Care 2026; StatPearls, Physiology, Pancreas.",
+ "note": "Erfundenes Beispielskript. Angaben geprüft an: American Diabetes Association, Standards of Care 2026; WHO, HbA1c 2011; StatPearls, Physiology, Pancreas.",
  "sample_title": "Beispiel: Diabetes",
+ "header": "Innere Medizin",
+ "number": "12",
+ "handwriting": "wichtig!",
+ "note_line": 9,
  "page": [
   "# 1 Hormone der Bauchspeicheldrüse",
+  "Langerhans-Inseln geben Hormone direkt ins Blut ab.",
   "Insulin (B-Zellen) senkt den Blutzucker",
   "Glukagon (A-Zellen) hebt den Blutzucker",
-  "Leber: Glykogenabbau und Glukoneogenese",
+  "Glukagon, Leber: Glykogenabbau, Glukoneogenese",
   "# 2 Diagnose im Labor",
+  "Glukose im venösen Plasma:",
   "Nüchtern ab 126 mg/dl (7,0 mmol/l)",
-  "HbA1c ab 6,5 %: Mittel der letzten Monate",
-  "Zwei auffällige Ergebnisse nötig",
+  "HbA1c ab 6,5 %: Mittel aus 8 bis 12 Wochen",
+  "oGTT nach 2 Stunden: ab 200 mg/dl",
+  "Ohne klare Beschwerden: zwei auffällige Werte",
   "# 3 Formen",
   "Typ 1: autoimmun, B-Zellen zerstört",
   "Folge: absoluter Insulinmangel",
-  "Typ 2: Insulinresistenz, beginnt schleichend"
+  "Typ 2: Insulinresistenz, beginnt meist schleichend",
+  "Typ 3: andere Ursachen, z. B. Pankreatitis",
+  "Typ 4: Schwangerschaftsdiabetes"
  ]
 }

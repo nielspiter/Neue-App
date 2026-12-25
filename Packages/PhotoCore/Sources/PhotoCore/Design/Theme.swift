@@ -451,7 +451,20 @@ private struct PaywallHeroKey: EnvironmentKey {
     nonisolated(unsafe) static let defaultValue: AnyView? = nil
 }
 
+/// Baut eine eigene Bezahlseite; `onClose` schließt sie (die Aktion darf aufgehoben werden).
+public typealias PaywallPageBuilder = (_ onClose: @escaping () -> Void) -> AnyView
+
+private struct PaywallPageKey: EnvironmentKey {
+    nonisolated(unsafe) static let defaultValue: PaywallPageBuilder? = nil
+}
+
 public extension EnvironmentValues {
+    /// Eigene Bezahlseite der App statt `PaywallView`. Ohne Angabe bleibt alles wie bisher.
+    var paywallPage: PaywallPageBuilder? {
+        get { self[PaywallPageKey.self] }
+        set { self[PaywallPageKey.self] = newValue }
+    }
+
     /// Eigenes Bild der App oben auf der ruhigen Bezahlseite statt des kleinen Symbols.
     var paywallHero: AnyView? {
         get { self[PaywallHeroKey.self] }

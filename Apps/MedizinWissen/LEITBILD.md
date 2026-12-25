@@ -59,3 +59,7 @@ iKuNg7go68M (Anki-Zusatz), 9HjV263t5Ks (AMBOSS Review). Auswertung steht aus.
 | F8 | Karteikarten (bei AMBOSS nur über Anki) | ja, eingebaut mit Wiederholung im Abstand |
 | F9 | Begriffs-Kurzerklärung | ja, nur aus dem eigenen Material, sonst klar markiert |
 | F10 | Offline | ja, alles auf dem Gerät außer der Erzeugung |
+
+## 6. Gestaltung (25.12.2026)
+Eigene Bildsprache statt Kartenstapel: das fotografierte Skript mit grünen Klebestreifen über den Antworten. AMBOSS bleibt Leitbild für Fallfragen, Erklärung je Antwort und
+Lern-/Prüfungsmodus, nicht für das Aussehen. Einzelheiten: APP.md.

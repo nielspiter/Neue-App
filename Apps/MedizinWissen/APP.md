@@ -4,18 +4,37 @@ Foto rein: eigenes Lernmaterial (Skript, Folie, Lehrbuchseite). KI-Auswertung ra
 Lernen mit Wiederholung im Abstand und Prüfungs-Fahrplan. Keine Diagnose. Zielgruppe: Medizin- und Pflege-Studierende, Azubis in Gesundheitsberufen.
 Leitbild AMBOSS (LEITBILD.md), Soll SOLL.md. Zweig claude/medizinwissen-leitbild. Projekt-id medizinwissen.
 
-## Aufbau (Bau-Fassung 1, 14.12.2026)
-Name in der App „TintaTempo“ (Abstimmung Claude + Astra Runde 1, marke/ABSTIMMUNG.md). Grundstil „Leicht · Klee“ (Palette.swift).
-Menü: Lernen · Üben · Foto · Skripte · Ich (Leiste `.dock`, Foto-Knopf in der Mitte). Einstieg `.planThenMain` (Fragebogen: Fach, Prüfung, Minuten → PlanView).
-Start: große Zahl fälliger Karten + Minuten-Plan, Stapel-Kante, Prüfungs-Lineal. Lernen: Karte mit Quellen-Kante (Foto antippbar), Fallfrage mit 5 Kästchen ohne Kastenrahmen,
-Knöpfe Nochmal/Unsicher/Sicher (Repetition.swift, Kästchen 0/1/3/7/14/30/60 Tage, vor der Prüfung verkürzt). Skripte: Fächer-Regal (Buchrücken, Anteil sicher gewusst).
-Ergebnis: „Vom Foto zum Stapel“ mit Zählern, Vorschau, rot markierte Karten zum Prüfen. Ich: Prüfungstermin, Tagesziel, Sprache (Wie das iPhone + 8), Kern-Einstellungen.
-Daten: Foto geht zur Auswertung an den Proxy (Rezept medizinwissen.ts, Patientenfelder werden vorher geschwärzt); Stapel, Fotos und Lernstand nur auf dem Gerät (SwiftData).
-App-Symbol: Astra B (Aufnahme-Ecken + angekreuzte Antwort), Abstimmung Runde 1.
+## Gestaltung und Aufbau (Meisterbau, 25.12.2026)
+Idee: Das eigene Skript fragt ab. Auf dem Foto der Seite liegt über jeder Antwort ein grüner Klebestreifen; abziehen deckt auf, darunter bleibt der Textmarker.
+Palette.swift: kühles Papier, Tinte für alle Handlungen, Grün nur für Streifen und Marker, Rot nur für „falsch“ und „bitte prüfen“.
+- ScriptPage.swift: Seite, Streifen, Ausschnitt mit klarer Zeile (`PageWindow`), Dunkelmodus (helle Seiten werden umgekehrt).
+- Places.swift: sucht auf dem iPhone die Wörter der Antwort in der zitierten Zeile (`SourceFinder.place`). Kein gemeinsames Wort = ganze Zeile, Zeile nicht gefunden = keine
+  Stelle, die Frage steht dann allein. Geraten wird nie. Karten und Fallfragen unter denselben Wörtern teilen einen Streifen; gezählt werden Stellen (`Spot.count`).
+  Ältere Skripte holen die Suche beim ersten Öffnen nach.
+- Menü: Lernen · Üben · Foto · Skripte · Ich (Leiste `.quiet`). Eigene Begrüßung (WelcomePage), danach Fragebogen des Kerns und Lernplan.
+- Lernen (StartView): Seite mit der ältesten offenen Stelle. LearnView: Streifen ziehen oder „Aufdecken“, drei gleiche Knöpfe mit dem echten nächsten Termin;
+  Fallfrage mit zweitem Versuch, ausgeschlossene Antworten wegwischen.
+- Neue Seite (ResultView): Streifen antippen prüft, Zeile antippen macht eine neue Karte; darunter alle Fragen als Liste.
+- Üben: „Ohne Uhr“ (Fach, Skript, Lernstand, Art) und „Auf Zeit“ (90 s je Fallfrage, ab 5 Fragen). Skripte: Vorschau der Seiten, Suche, Skript ohne Foto, Anki-Ausgabe.
+- Ich: Tage bis zur Prüfung, Streifen je Tag, Unterseiten für Tagesziel, Erinnerung, „Was dir schwerfällt“, Abo/Datenschutz/Hilfe.
+- Eigene Bezahlseite (TintaPaywall) über `\.paywallPage` im Kern. Gratis: 3 Auswertungen insgesamt und 1 Prüfung auf Zeit; Lernen und Üben immer gratis.
+Wiederholung: Repetition.swift, Abstände 0/1/3/7/14/30/60 Tage, vor der Prüfung verkürzt.
+Daten: Foto geht zur Auswertung an den Proxy (Rezept medizinwissen.ts, Patientenfelder werden vorher geschwärzt); Skripte, Fotos und Lernstand liegen auf dem Gerät (SwiftData).
 
-## Stand 24.12.2026
-- Üben (Practice.swift, PracticeView, ExamView): Prüfung auf Zeit (90 s je Fallfrage, ab 5 Fragen), eigene Runden nach Fach, Stapel, Lernstand, Art.
-- Skripte: Suche, Stapel ohne Foto, eigene Karten, Karten nachträglich ändern oder löschen, Anhängen an einen Stapel.
-- Fundstelle: SourceFinder sucht das Zitat auf dem iPhone im Foto und markiert es. Protokoll `Review` trägt Lernpuls und Fehlerspur.
-- Gratis: 3 Auswertungen insgesamt (nicht je Monat) und 1 Prüfung auf Zeit; Lernen, Üben und Lernplan sind immer gratis. Premium: beliebig viele Auswertungen und Prüfungen.
-- Hauptknöpfe in Tinte, Grün nur für richtig und Fortschritt. Beispielstapel in DE und EN, Fachangaben geprüft (Quellen in SampleDeck.swift).
+## Beispielskripte (selbst geschrieben und gesetzt, immer als „Beispiel“ beschriftet)
+DemoStudy(.EN).json und Sample-*.json; SampleDeck.swift setzt die Seiten, es liegen keine Bilder bei. Fachangaben geprüft am 25.12.2026:
+- Diabetes-Kriterien (Nüchtern-Plasmaglukose ab 126 mg/dl = 7,0 mmol/l, HbA1c ab 6,5 % = 48 mmol/mol, oGTT ab 200 mg/dl, zwei auffällige Ergebnisse ohne eindeutige
+  Beschwerden, Typen): American Diabetes Association, Standards of Care 2026, Abschnitt 2 (PMC12690183).
+- HbA1c spiegelt 8 bis 12 Wochen: WHO, Use of Glycated Haemoglobin, 2011 (NBK304271). Hormone der Inseln: StatPearls, Physiology, Pancreas (NBK459261).
+- Antidiabetika: StatPearls, Oral Hypoglycemic Medications (NBK482386). Pankreas, Lage, Gang, Arterien: StatPearls, Pancreas (NBK532912).
+- Niere: OpenStax, Anatomy and Physiology, 25.6; GFR etwa 120 ml/min und 180 Liter am Tag: StatPearls (NBK500032); Renin: StatPearls, Renal Blood Flow and Filtration.
+Geänderte Aussagen (alt → neu):
+- „Blutzucker nüchtern“ → „Nüchtern-Plasmaglukose“ (ADA). HbA1c „Mittel der letzten Monate, etwa 120 Tage“ → „8 bis 12 Wochen“ (WHO); gefragt wird jetzt der Wert 6,5 % (ADA).
+- „Die Diagnose Diabetes ist gesichert“ → „Das Kriterium für Diabetes ist erfüllt“; 200 mg/dl gilt für oGTT und Zufallswerte mit Beschwerden (ADA).
+- „Leber: Glykogenabbau“ nennt jetzt Glukagon als Auslöser (NBK459261).
+- Nur im Entwurf, nie in der App: „Henle-Schleife konzentriert den Harn“ → „baut den Konzentrationsgradienten auf“, konzentriert wird im Sammelrohr (OpenStax 25.6).
+
+## Offen
+- Fotos vor dem Store: je ein echtes iPhone-Foto einer gedruckten A4-Skriptseite (DE und EN, eigenes Material) statt der gesetzten Beispielseite.
+- Auf dem Gerät prüfen: Trefferquote der Wortsuche bei echten, schiefen und handschriftlichen Seiten; Abziehen mit dem Finger; Wegwischen von Antworten.
+- App-Symbol zeigt noch das alte Zeichen (Aufnahme-Ecken mit Haken); der Streifen wäre passender.

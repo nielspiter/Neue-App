@@ -1,3 +1,4 @@
+import CoreImage
 import XCTest
 import SwiftData
 import SwiftUI
@@ -202,6 +203,129 @@ final class MedizinWissenTests: XCTestCase {
         XCTAssertNotNil(SampleDeck.pageJPEG())
     }
 
+    // MARK: Stellen auf der Seite
+
+    /// Jede Karte der Beispielskripte findet ihre Wörter auf der gesetzten Seite, und zwar nie gleich die ganze Zeile.
+    func testSampleCardsHaveTheirPlace() throws {
+        for name in SampleDeck.names {
+            for language in ["de", "en"] {
+                let analysis = try XCTUnwrap(SampleDeck.analysis(name, language: language), "\(name) \(language)")
+                let places = analysis.cards.map { ($0.front, $0.place) } + analysis.questions.map { ($0.question, $0.place) }
+                for (title, place) in places {
+                    let found = try XCTUnwrap(place, "\(name) \(language): \(title)")
+                    XCTAssertEqual(found.answer.count, 1, title)
+                    XCTAssertLessThan(found.answer[0].width, found.line.width, "\(name) \(language): \(title)")
+                    XCTAssertTrue(found.line.maxX <= 1 && found.line.maxY <= 1, title)
+                }
+                let page = try XCTUnwrap(SampleDeck.page(name, language: language))
+                XCTAssertTrue(page.page.indices.contains(page.noteLine))
+            }
+        }
+    }
+
+    private func words(_ text: String, y: CGFloat = 0.2) -> SourceFinder.Line {
+        let parts = text.split(separator: " ").map(String.init)
+        let step = 0.8 / CGFloat(parts.count)
+        let words = parts.enumerated().map { SourceFinder.Word(text: $1, box: CGRect(x: 0.1 + CGFloat($0) * step, y: y, width: step * 0.9, height: 0.03)) }
+        return SourceFinder.Line(text: text, box: CGRect(x: 0.1, y: y, width: 0.8, height: 0.03), words: words)
+    }
+
+    func testPlaceCoversOnlyTheAnswer() throws {
+        let line = words("Nüchtern ab 126 mg/dl (7,0 mmol/l)")
+        let place = try XCTUnwrap(SourceFinder.place(quote: line.text, asked: "Ab welcher Nüchtern-Plasmaglukose spricht man von Diabetes?",
+                                                     answers: ["Ab 126 mg/dl (7,0 mmol/l). Ohne Beschwerden braucht es zwei Ergebnisse."], in: [line]))
+        XCTAssertEqual(place.answer.count, 1)
+        XCTAssertEqual(place.answer[0].minX, line.words[2].box.minX, accuracy: 0.001)
+        XCTAssertEqual(place.answer[0].maxX, line.words[5].box.maxX, accuracy: 0.001)
+        XCTAssertEqual(place.line, line.box)
+    }
+
+    /// Kein gemeinsames Wort: die ganze Zeile. Zeile nicht gefunden: keine Stelle, nie eine geratene.
+    func testPlaceNeverGuesses() {
+        let line = words("Glukagon hebt den Blutzucker")
+        let whole = SourceFinder.place(quote: line.text, asked: "Wirkung?", answers: ["Er steigt."], in: [line])
+        XCTAssertEqual(whole?.answer, [line.box])
+        XCTAssertNil(SourceFinder.place(quote: "Niereninsuffizienz im Stadium 3", asked: "", answers: ["Stadium 3"], in: [line]))
+        XCTAssertNil(SourceFinder.place(quote: "", asked: "", answers: ["Blutzucker"], in: [line]))
+    }
+
+    func testPlaceNumbersAndGroups() throws {
+        let a = Place(line: CGRect(x: 0.1, y: 0.1, width: 0.5, height: 0.03), answer: [CGRect(x: 0.2, y: 0.1, width: 0.3, height: 0.03)])
+        XCTAssertEqual(Place(numbers: a.numbers), a)
+        XCTAssertNil(Place(numbers: []))
+        XCTAssertNil(Place(numbers: [1, 2, 3]))
+        var b = a
+        b.answer = [CGRect(x: 0.35, y: 0.1, width: 0.2, height: 0.03)]
+        var c = a
+        c.answer = [CGRect(x: 0.2, y: 0.5, width: 0.3, height: 0.03)]
+        let groups = Place.groups([a, nil, c, b])
+        XCTAssertEqual(groups.map { $0.members }, [[0, 3], [2]])
+        XCTAssertEqual(groups[0].place.answer.count, 1)
+    }
+
+    /// Acht Karten, sechs Stellen: Die beiden Fallfragen liegen unter denselben Streifen wie zwei Karten.
+    func testSpotsAreCountedOnce() throws {
+        let analysis = try XCTUnwrap(SampleDeck.analysis(language: "de"))
+        let now = day("2026-12-14 08:00")
+        let deck = analysis.makeDeck(photos: [Data([1])], now: now)
+        XCTAssertEqual(deck.cards.count, 8)
+        XCTAssertEqual(Spot.count(deck.cards), 6)
+        XCTAssertEqual(deck.marks(page: 1, now: day("2026-12-14 09:00")).filter { $0.look == .covered(lifted: false) }.count, 6)
+        for card in deck.cards { card.due = day("2026-12-16 00:00") }
+        XCTAssertTrue(deck.marks(page: 1, now: day("2026-12-14 09:00")).allSatisfy { $0.look == .known })
+        XCTAssertEqual(Spot.forecast(deck.cards, now: now, calendar: calendar), [0, 0, 6, 0, 0, 0, 0])
+        // Eigene Karten ohne Foto zählen einzeln.
+        let own = StudyCard(front: "F", back: "A")
+        own.isOwn = true
+        deck.add(own)
+        XCTAssertEqual(Spot.count(deck.cards), 7)
+        XCTAssertEqual(deck.pageNumbers, [1])
+    }
+
+    /// Der Termin auf dem Knopf ist derselbe, den die Antwort wirklich setzt.
+    func testRatingButtonsTellTheRealDate() {
+        let now = day("2026-12-14 18:00")
+        for (box, due) in [(0, "2026-12-14 08:00"), (2, "2026-12-14 00:00"), (3, "2026-12-20 00:00")] {
+            for answer in Repetition.Answer.allCases {
+                let card = StudyCard(front: "F", back: "A")
+                card.box = box
+                card.due = day(due)
+                let promised = Repetition.dueAfter(answer, card: card, now: now, exam: day("2026-12-24 09:00"), calendar: calendar)
+                Repetition.apply(answer, to: card, now: now, exam: day("2026-12-24 09:00"), calendar: calendar)
+                XCTAssertEqual(card.due, promised, "\(box) \(answer)")
+            }
+        }
+    }
+
+    func testFirstSentence() {
+        XCTAssertEqual(SourceFinder.firstSentence("Ab 126 mg/dl (7,0 mmol/l). Ohne Beschwerden zwei."), "Ab 126 mg/dl (7,0 mmol/l)")
+        XCTAssertEqual(SourceFinder.firstSentence("Z. B. Pankreatitis"), "Z. B. Pankreatitis")
+        XCTAssertEqual(SourceFinder.firstSentence("Durchfall."), "Durchfall.")
+    }
+
+    /// Die gesuchte Zeile bleibt im Bild und füllt die Breite, ohne die Seite grob zu vergrößern.
+    func testPageWindowKeepsTheLineVisible() {
+        let page = CGSize(width: 1000, height: 1414)
+        for line in [CGRect(x: 0.09, y: 0.4, width: 0.5, height: 0.03), CGRect(x: 0.09, y: 0.9, width: 0.83, height: 0.03), CGRect(x: 0.6, y: 0.1, width: 0.2, height: 0.03)] {
+            let place = PageWindow.place(line, page: page, view: 393, lineY: 180)
+            XCTAssertLessThanOrEqual(place.width, 393 * 1.5 + 0.1)
+            XCTAssertLessThanOrEqual(place.minX, 0)
+            XCTAssertGreaterThanOrEqual(place.maxX, 392.9)
+            XCTAssertGreaterThanOrEqual(place.minX + line.minX * place.width, 0)
+            XCTAssertLessThanOrEqual(place.minX + line.maxX * place.width, 393)
+            XCTAssertEqual(place.minY + line.midY * place.height, 180, accuracy: 0.01)
+        }
+    }
+
+    /// Helle Seiten werden im Dunkelmodus dunkel, damit sie nicht blenden.
+    func testDarkPageIsDark() throws {
+        let data = try XCTUnwrap(SampleDeck.pageJPEG())
+        let light = try XCTUnwrap(PagePhoto.prepare(data, dark: false).flatMap { CIImage(image: $0) })
+        let dark = try XCTUnwrap(PagePhoto.prepare(data, dark: true).flatMap { CIImage(image: $0) })
+        XCTAssertGreaterThan(PagePhoto.brightness(light), 0.7)
+        XCTAssertLessThan(PagePhoto.brightness(dark), 0.35)
+    }
+
     @MainActor
     func testWipeRemovesEverything() throws {
         let context = try XCTUnwrap(container).mainContext
@@ -353,7 +477,8 @@ final class MedizinWissenTests: XCTestCase {
         for language in AppSprache.supported {
             let path = try XCTUnwrap(Bundle.main.path(forResource: language, ofType: "lproj"))
             let bundle = try XCTUnwrap(Bundle(path: path))
-            for key in ["decks.count", "practice.start", "result.save.n", "result.check", "reminder.body", "start.today", "start.exam.in"] {
+            for key in ["decks.count", "decks.due", "practice.start", "result.save.cards", "result.save.questions", "result.questions.n", "result.check",
+                        "reminder.body", "start.today", "start.exam.in", "start.pulse.sum", "today.title", "today.minutes", "profile.left", "learn.done.left"] {
                 let one = bundle.localizedString(forKey: key + ".one", value: nil, table: nil)
                 XCTAssertTrue(one.contains("%d"), "\(language) \(key)")
             }
@@ -376,8 +501,8 @@ final class MedizinWissenTests: XCTestCase {
         let pairs: [(String, Color, Color)] = [
             ("muted/paper", Palette.muted, Palette.paper), ("muted/card", Palette.muted, Palette.card),
             ("muted/line", Palette.muted, Palette.line), ("red/card", Palette.redText, Palette.card),
-            ("accent/paper", Palette.accentText, Palette.paper), ("onInk/ink", Palette.onInk, Palette.ink),
-            ("ink/blueSoft", Palette.ink, Palette.blueSoft), ("onInk/accent", Palette.onInk, Palette.accentText)
+            ("red/paper", Palette.redText, Palette.paper), ("onInk/ink", Palette.onInk, Palette.ink),
+            ("ink/marker", Palette.ink, Palette.marker)
         ]
         for style in [UIUserInterfaceStyle.light, .dark] {
             for (name, text, ground) in pairs {

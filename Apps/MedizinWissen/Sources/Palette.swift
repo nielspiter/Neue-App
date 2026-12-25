@@ -2,9 +2,8 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// Grundstil „Leicht · Klee“ (15.12.: Himmelblau war für Murento reserviert) nach koordination/DESIGN_STANDARD.md (14.12.2026): weiß/kühles Hellgrau, feine Karten (Radius 20),
-/// eine Akzentfarbe Klee-Grün, Rot nur als kleiner Akzent für „falsch“, große Zahlen leicht (SF Pro Rounded).
-/// Alle Stil-Werte stehen hier, damit ein späterer Wechsel des Grundstils eine Datei betrifft. (Variablennamen aus „Antwortbogen“ beibehalten.)
+/// Papier, Tinte und ein grüner Klebestreifen: Der Streifen verdeckt die Antwort auf der eigenen Skriptseite, darunter bleibt der
+/// Textmarker. Grün steht nur für die Streifen und den Marker, Rot nur für „falsch“ und „bitte prüfen“.
 enum Palette {
     static func dynamic(_ light: UInt32, _ dark: UInt32) -> Color {
         Color(uiColor: UIColor { traits in
@@ -14,32 +13,27 @@ enum Palette {
         })
     }
 
-    /// Akzent Klee-Grün: Hauptknopf, Lernpuls, „richtig“ (Name „blue“ aus älterem Stil beibehalten).
-    static let blue = dynamic(0x12A150, 0x34D27A)
-    /// Dunkleres Grün für kleine Schrift (Kontrast ≥ 4,5:1 auf Weiß).
-    static let accentText = dynamic(0x0B7F3E, 0x5BE095)
+    /// Grün des Klebestreifens.
+    static let strip = dynamic(0x12A150, 0x2BC673)
     /// Korrekturrot: nur für „falsch“ und „bitte prüfen“.
-    static let red = dynamic(0xE5484D, 0xFF6B6F)
+    static let red = dynamic(0xC5303A, 0xFF6B6F)
     /// Rot für Schrift (Kontrast ≥ 4,5:1 auf Karte und Seite, hell wie dunkel).
-    static let redText = dynamic(0xC0262C, 0xFF8A8D)
-    static let paper = dynamic(0xF6F7F9, 0x0B0B0F)
-    static let card = dynamic(0xFFFFFF, 0x16171C)
-    static let ink = dynamic(0x111318, 0xF2F3F5)
-    static let onInk = dynamic(0xFFFFFF, 0x111318)
-    static let muted = dynamic(0x5B626E, 0xA6ACB8)
-    static let line = dynamic(0xECEDF0, 0x26272E)
-    static let blueSoft = dynamic(0xE8F7EE, 0x0E2A1A)
+    static let redText = dynamic(0xC5303A, 0xFF8A8D)
+    static let paper = dynamic(0xF6F7F9, 0x0B0C10)
+    static let card = dynamic(0xFFFFFF, 0x191B21)
+    static let ink = dynamic(0x14161B, 0xF3F4F8)
+    static let onInk = dynamic(0xFFFFFF, 0x14161B)
+    static let muted = dynamic(0x5C616C, 0xA0A5B1)
+    static let line = dynamic(0xE3E6EB, 0x262932)
+    /// Textmarker unter aufgelösten Antworten.
+    static let marker = dynamic(0xBDEACF, 0x1C4A30)
 
-    /// Zahlen leicht und rund (wachsen mit der eingestellten Schriftgröße).
-    static func number(_ style: Font.TextStyle = .title) -> Font {
-        .system(style, design: .rounded, weight: .regular).monospacedDigit()
-    }
-
+    static let margin: CGFloat = 20
     static let radius: CGFloat = 20
 }
 
 extension View {
-    /// Karte: weiße Fläche, Radius 20, feine Linie, ohne Schatten (Blindtest 18.12.: ruhiger auf hellgrauem Grund).
+    /// Karte: weiße Fläche, Radius 20, feine Linie, ohne Schatten.
     func bogenFeld(padding: CGFloat = 16) -> some View {
         self.padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -52,57 +46,8 @@ extension View {
     }
 }
 
-/// Antwort-Kästchen (Markenzeichen, abgerundet): leer, richtig (Haken, Akzent) oder falsch (Kreuz, Rot).
-struct Kaestchen: View {
-    enum Mark { case empty, crossed, wrong }
-    var state: Mark = .empty
-    var size: CGFloat = 22
-
-    var body: some View {
-        Canvas { context, canvas in
-            let s = min(canvas.width, canvas.height)
-            let rect = CGRect(x: 1, y: 1, width: s - 2, height: s - 2)
-            let box = Path(roundedRect: rect, cornerRadius: s * 0.28)
-            let color = state == .wrong ? Palette.red : Palette.blue
-            guard state != .empty else {
-                context.stroke(box, with: .color(Palette.muted.opacity(0.6)), lineWidth: max(1.2, s / 16))
-                return
-            }
-            context.fill(box, with: .color(color))
-            var mark = Path()
-            if state == .crossed {
-                mark.move(to: CGPoint(x: s * 0.28, y: s * 0.52)); mark.addLine(to: CGPoint(x: s * 0.44, y: s * 0.68))
-                mark.addLine(to: CGPoint(x: s * 0.73, y: s * 0.34))
-            } else {
-                let i = s * 0.32
-                mark.move(to: CGPoint(x: i, y: i)); mark.addLine(to: CGPoint(x: s - i, y: s - i))
-                mark.move(to: CGPoint(x: s - i, y: i)); mark.addLine(to: CGPoint(x: i, y: s - i))
-            }
-            context.stroke(mark, with: .color(.white), style: StrokeStyle(lineWidth: max(1.6, s / 9), lineCap: .round, lineJoin: .round))
-        }
-        .frame(width: size, height: size)
-        .accessibilityHidden(true)
-    }
-}
-
-/// Fehlerspur (Astra-Runde 1): letzte Antworten als kleine Kästchen, älteste links: gewusst = Haken (Akzent, unsicher heller), nochmal = Kreuz (Rot).
-struct ErrorTrail: View {
-    let answers: [Repetition.Answer]
-    var size: CGFloat = 16
-
-    var body: some View {
-        HStack(spacing: 4) {
-            ForEach(Array(answers.enumerated()), id: \.offset) { _, answer in
-                Kaestchen(state: answer == .again ? .wrong : .crossed, size: size)
-                    .opacity(answer == .unsure ? 0.5 : 1)
-            }
-        }
-        .accessibilityHidden(true)
-    }
-}
-
 /// Hauptknopf der App in Tinte (Schwarz, im Dunkelmodus Weiß): eine einzige Hauptfarbe für Handlungen;
-/// Klee-Grün bleibt für Richtig, Fortschritt und Lernpuls (Blindtest 18.12., entwuerfe/v2/BLINDTEST.md Runde 3).
+/// Grün bleibt den Streifen und dem Marker vorbehalten.
 struct InkButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         InkButton(configuration: configuration)
@@ -119,13 +64,34 @@ struct InkButtonStyle: ButtonStyle {
                 // Gesperrt: helle Fläche mit dunkler Schrift, damit das Wort lesbar bleibt.
                 .foregroundStyle(isEnabled ? Palette.onInk : Palette.muted)
                 .padding(.vertical, 8)
-                .frame(maxWidth: .infinity, minHeight: 52)
+                .frame(maxWidth: .infinity, minHeight: 54)
                 .padding(.horizontal, 20)
                 .background(isEnabled ? Palette.ink : Palette.line, in: Capsule())
                 .opacity(configuration.isPressed ? 0.75 : 1)
                 .contentShape(Capsule())
         }
     }
+}
+
+/// Zweiter Knopf: helle Fläche mit feiner Linie.
+struct PillButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.body.weight(.semibold))
+            .multilineTextAlignment(.center)
+            .foregroundStyle(Palette.ink)
+            .padding(.vertical, 8)
+            .padding(.horizontal, 12)
+            .frame(maxWidth: .infinity, minHeight: 54)
+            .background(Palette.card, in: RoundedRectangle(cornerRadius: 31, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 31, style: .continuous).stroke(Palette.line, lineWidth: 1))
+            .opacity(configuration.isPressed ? 0.7 : 1)
+            .contentShape(Rectangle())
+    }
+}
+
+extension ButtonStyle where Self == PillButtonStyle {
+    static var pill: PillButtonStyle { PillButtonStyle() }
 }
 
 extension ButtonStyle where Self == InkButtonStyle {
@@ -144,6 +110,89 @@ struct PairRow<Leading: View, Trailing: View>: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
         } else {
             HStack(spacing: 12) { leading(); Spacer(minLength: 8); trailing() }
+        }
+    }
+}
+
+/// Runder Knopf im Kopf einer Seite.
+struct RoundButton: View {
+    let symbol: String
+    let label: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(Palette.ink)
+                .frame(width: 44, height: 44)
+                .background(Palette.card, in: Circle())
+                .overlay(Circle().stroke(Palette.line, lineWidth: 1))
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
+    }
+}
+
+/// Seitentitel: groß, halbfett, eng gesetzt.
+struct PageTitle: View {
+    let text: String
+    var size: CGFloat = 34
+    @ScaledMetric(relativeTo: .largeTitle) private var scale: CGFloat = 1
+
+    init(_ text: String, size: CGFloat = 34) {
+        self.text = text
+        self.size = size
+    }
+
+    var body: some View {
+        Text(text)
+            .font(.system(size: size * min(scale, 1.45), weight: .semibold))
+            .tracking(-0.4)
+            .foregroundStyle(Palette.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// Zeile mit Wert rechts und feiner Linie darunter; bei großer Schrift untereinander.
+struct ValueRow<Value: View>: View {
+    let title: String
+    @ViewBuilder let value: () -> Value
+
+    var body: some View {
+        PairRow {
+            Text(title).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
+        } trailing: {
+            value()
+        }
+        .padding(.vertical, 4)
+        .frame(minHeight: 50)
+        .overlay(alignment: .bottom) { Rectangle().fill(Palette.line).frame(height: 1) }
+    }
+}
+
+extension View {
+    /// Beim Rollen läuft nichts unter die Uhr.
+    func topCover() -> some View {
+        overlay(alignment: .top) { Color.clear.frame(height: 1).background(Palette.paper, ignoresSafeAreaEdges: .top) }
+    }
+
+    /// Knopfbereich unten: Der Inhalt blendet weich aus, statt an einer Kante zu enden.
+    func bottomArea<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        let inner = content()
+        return safeAreaInset(edge: .bottom, spacing: 0) {
+            inner
+                .padding(.horizontal, Palette.margin)
+                .padding(.top, 26)
+                .padding(.bottom, 14)
+                .frame(maxWidth: .infinity)
+                .background {
+                    LinearGradient(stops: [.init(color: Palette.paper.opacity(0), location: 0), .init(color: Palette.paper, location: 0.34)],
+                                   startPoint: .top, endPoint: .bottom)
+                        .ignoresSafeArea(edges: .bottom)
+                }
         }
     }
 }

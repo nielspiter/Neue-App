@@ -1,40 +1,53 @@
-# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
-1-fragebogen -shotStage 0
-2-plan -shotStage 1 -seedDemo YES
-3-start -shotStage 2 -seedDemo YES
-3b-start-leer -shotStage 2
-3c-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
-4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
-5-lernen-karte -shotStage 2 -seedDemo YES -shotLearn YES
-5b-lernen-fallfrage -shotStage 2 -seedDemo YES -shotLearn YES -shotQuestion YES
-6-ueben -shotStage 2 -seedDemo YES -startTab practice
-6b-pruefung -shotStage 2 -seedDemo YES -startTab practice -shotExam run
-6c-pruefung-ergebnis -shotStage 2 -seedDemo YES -startTab practice -shotExam result
-7-skripte -shotStage 2 -seedDemo YES -startTab decks
-7b-stapel -shotStage 2 -seedDemo YES -startTab decks -shotDeck YES
-7c-karte -shotStage 2 -seedDemo YES -startTab decks -shotCard YES
-8-ich -shotStage 2 -seedDemo YES -startTab me
-8b-lernplan -shotStage 2 -seedDemo YES -startTab me -shotPlan YES
-9-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
-10-en-start -shotStage 2 -seedDemo YES -app.language en
-10b-en-fallfrage -shotStage 2 -seedDemo YES -shotLearn YES -shotQuestion YES -app.language en
-10c-pl-ueben -shotStage 2 -seedDemo YES -startTab practice -app.language pl
-10d-pl-ich -shotStage 2 -seedDemo YES -startTab me -app.language pl
-10e-pl-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -app.language pl
-11-gross-start -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-11b-gross-fallfrage -shotStage 2 -seedDemo YES -shotLearn YES -shotQuestion YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-11c-gross-ueben -shotStage 2 -seedDemo YES -startTab practice -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-11d-gross-pruefung -shotStage 2 -seedDemo YES -startTab practice -shotExam run -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-11e-gross-skripte -shotStage 2 -seedDemo YES -startTab decks -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-11f-gross-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-11g-gross-lernplan -shotStage 2 -seedDemo YES -startTab me -shotPlan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-11h-gross-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). 01 bis 13 heißen wie die Bilder des Entwurfs.
+# Leere Seiten zuerst, solange noch keine Beispieldaten da sind.
+light
+14-heute-leer -shotStage 2
+14b-skripte-leer -shotStage 2 -startTab decks
+01-einstieg -shotStage 0
+02-heute -shotStage 2 -seedDemo YES
+03-karte-verdeckt -shotStage 2 -seedDemo YES -shotLearn YES -shotAt 2
+04-karte-offen -shotStage 2 -seedDemo YES -shotLearn YES -shotAt 2 -shotReveal YES
+05-neue-seite -shotStage 2 -seedDemo YES -shotScan YES
+06-skripte -shotStage 2 -seedDemo YES -startTab decks
+07-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+10a-fallfrage-offen -shotStage 2 -seedDemo YES -shotLearn YES -shotQuestion YES
+10b-fallfrage-falsch -shotStage 2 -seedDemo YES -shotLearn YES -shotQuestion YES -shotChoice wrong
+10-fallfrage -shotStage 2 -seedDemo YES -shotLearn YES -shotQuestion YES -shotChoice right
+11-geschafft -shotStage 2 -seedDemo YES -shotLearn YES -shotDone YES
+12-ich -shotStage 2 -seedDemo YES -startTab me
+13-ueben -shotStage 2 -seedDemo YES -startTab practice
+15-fragebogen -shotStage 0 -welcome.seen YES
+15b-lernplan -shotStage 1 -seedDemo YES
+16-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
+17-pruefung -shotStage 2 -seedDemo YES -startTab practice -shotExam run
+17b-pruefung-ergebnis -shotStage 2 -seedDemo YES -startTab practice -shotExam result
+18-skript -shotStage 2 -seedDemo YES -startTab decks -shotDeck YES
+18b-karte -shotStage 2 -seedDemo YES -startTab decks -shotCard YES
+19-pruefung-tagesziel -shotStage 2 -seedDemo YES -startTab me -shotPage plan
+19b-erinnerung -shotStage 2 -seedDemo YES -startTab me -shotPage reminder
+19c-schwerfaellt -shotStage 2 -seedDemo YES -startTab me -shotPage trail
+19d-abo-hilfe -shotStage 2 -seedDemo YES -startTab me -shotPage settings
+08-heute-gross -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+20-gross-einstieg -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+20b-gross-karte -shotStage 2 -seedDemo YES -shotLearn YES -shotAt 2 -shotReveal YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+20c-gross-fallfrage -shotStage 2 -seedDemo YES -shotLearn YES -shotQuestion YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+20d-gross-neue-seite -shotStage 2 -seedDemo YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+20e-gross-ueben -shotStage 2 -seedDemo YES -startTab practice -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+20f-gross-pruefung -shotStage 2 -seedDemo YES -startTab practice -shotExam run -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+20g-gross-ich -shotStage 2 -seedDemo YES -startTab me -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+20h-gross-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+21-fr-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -app.language fr
+21b-fr-karte -shotStage 2 -seedDemo YES -shotLearn YES -shotAt 2 -shotReveal YES -app.language fr
+21c-pl-heute -shotStage 2 -seedDemo YES -app.language pl
+21d-pl-neue-seite -shotStage 2 -seedDemo YES -shotScan YES -app.language pl
+21e-pl-ich -shotStage 2 -seedDemo YES -startTab me -app.language pl
+21f-en-heute -shotStage 2 -seedDemo YES -app.language en
 dark
-12-dunkel-start -shotStage 2 -seedDemo YES
-12b-dunkel-fallfrage -shotStage 2 -seedDemo YES -shotLearn YES -shotQuestion YES
-12c-dunkel-ueben -shotStage 2 -seedDemo YES -startTab practice
-12d-dunkel-pruefung-ergebnis -shotStage 2 -seedDemo YES -startTab practice -shotExam result
-12e-dunkel-skripte -shotStage 2 -seedDemo YES -startTab decks
-12f-dunkel-ich -shotStage 2 -seedDemo YES -startTab me
-12g-dunkel-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
-12h-dunkel-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+09-heute-dunkel -shotStage 2 -seedDemo YES
+22-dunkel-karte -shotStage 2 -seedDemo YES -shotLearn YES -shotAt 2 -shotReveal YES
+22b-dunkel-fallfrage -shotStage 2 -seedDemo YES -shotLearn YES -shotQuestion YES -shotChoice right
+22c-dunkel-neue-seite -shotStage 2 -seedDemo YES -shotScan YES
+22d-dunkel-skripte -shotStage 2 -seedDemo YES -startTab decks
+22e-dunkel-ueben -shotStage 2 -seedDemo YES -startTab practice
+22f-dunkel-ich -shotStage 2 -seedDemo YES -startTab me
+22g-dunkel-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES

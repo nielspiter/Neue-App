@@ -23,20 +23,10 @@ struct ExamView: View {
     private var openCount: Int { cards.count - answers.count }
 
     var body: some View {
-        NavigationStack {
-            Group {
-                if isFinished { ExamResultView(cards: cards, answers: answers, seconds: usedSeconds, onClose: onClose) } else { running }
-            }
-            .bogenHintergrund()
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(isFinished ? T("common.close") : T("exam.quit")) {
-                        if isFinished { onClose() } else { confirmQuit = true }
-                    }
-                }
-            }
+        Group {
+            if isFinished { ExamResultView(cards: cards, answers: answers, seconds: usedSeconds, onClose: onClose) } else { running }
         }
+        .bogenHintergrund()
         .task {
             if UserDefaults.standard.string(forKey: "shotExam") == "result" { answerForShot() }
             while !Task.isCancelled, !isFinished {
@@ -52,34 +42,44 @@ struct ExamView: View {
     }
 
     private var running: some View {
-        VStack(spacing: 0) {
-            PairRow {
-                Text(T("exam.position", index + 1, cards.count)).font(.subheadline).foregroundStyle(Palette.muted)
-            } trailing: {
-                TimelineView(.periodic(from: startedAt, by: 1)) { timeline in
-                    let left = Int(endsAt.timeIntervalSince(timeline.date).rounded(.up))
-                    Label(ExamMode.clock(left), systemImage: "timer")
-                        .font(.body.weight(.semibold).monospacedDigit())
-                        .foregroundStyle(left <= 60 ? Palette.redText : Palette.ink)
-                }
-            }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 10)
+        ScrollView {
             if cards.indices.contains(index) {
-                ScrollView {
-                    question(cards[index]).padding(20)
-                }
-                .id(index)
+                question(cards[index])
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, Palette.margin)
+                    .padding(.vertical, 14)
             }
-            controls
         }
+        .id(index)
+        .topCover()
+        .safeAreaInset(edge: .top, spacing: 0) { header }
+        .bottomArea { controls }
+    }
+
+    private var header: some View {
+        HStack(spacing: 12) {
+            RoundButton(symbol: "xmark", label: T("exam.quit")) { confirmQuit = true }
+            Text(T("exam.position", index + 1, cards.count)).font(.subheadline).foregroundStyle(Palette.muted)
+            Spacer(minLength: 8)
+            TimelineView(.periodic(from: startedAt, by: 1)) { timeline in
+                let left = Int(endsAt.timeIntervalSince(timeline.date).rounded(.up))
+                Text(ExamMode.clock(left))
+                    .font(.title3.weight(.semibold).monospacedDigit())
+                    .foregroundStyle(left <= 60 ? Palette.redText : Palette.ink)
+                    .accessibilityLabel(T("exam.time") + ": " + ExamMode.clock(left))
+            }
+        }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        .padding(.horizontal, Palette.margin)
+        .padding(.vertical, 6)
+        .background(Palette.paper)
     }
 
     private func question(_ card: StudyCard) -> some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 12) {
             if !card.vignette.isEmpty { Text(card.vignette).foregroundStyle(Palette.ink) }
             Text(card.front).font(.title3.weight(.semibold)).foregroundStyle(Palette.ink)
-            VStack(spacing: 10) {
+            VStack(spacing: 2) {
                 ForEach(card.options.indices, id: \.self) { i in
                     let isChosen = answers[index] == i
                     Button {
@@ -88,13 +88,15 @@ struct ExamView: View {
                     } label: {
                         HStack(alignment: .top, spacing: 12) {
                             LetterDot(letter: LetterDot.name(i), isSelected: isChosen)
-                            Text(card.options[i]).foregroundStyle(Palette.ink).multilineTextAlignment(.leading)
+                            Text(card.options[i])
+                                .fontWeight(isChosen ? .semibold : .regular)
+                                .foregroundStyle(Palette.ink)
+                                .multilineTextAlignment(.leading)
+                                .padding(.top, 3)
                             Spacer(minLength: 0)
                         }
-                        .padding(12)
-                        .background(Palette.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .stroke(isChosen ? Palette.ink : Palette.line, lineWidth: isChosen ? 2 : 1))
+                        .padding(.vertical, 9)
+                        .frame(minHeight: 46)
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
@@ -103,29 +105,20 @@ struct ExamView: View {
                 }
             }
         }
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     private var controls: some View {
         let isLast = index == cards.count - 1
         return HStack(spacing: 10) {
-            Button { index = max(0, index - 1) } label: {
-                Image(systemName: "chevron.left")
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(index == 0 ? Palette.muted.opacity(0.5) : Palette.ink)
-                    .frame(width: 52, height: 52)
-                    .background(Palette.card, in: Circle())
-                    .overlay(Circle().stroke(Palette.line, lineWidth: 1))
+            if index > 0 {
+                RoundButton(symbol: "chevron.left", label: T("exam.previous")) { index = max(0, index - 1) }
             }
-            .buttonStyle(.plain)
-            .disabled(index == 0)
-            .accessibilityLabel(T("exam.previous"))
             Button(isLast ? T("exam.submit") : T("learn.next")) {
                 if !isLast { index += 1 } else if openCount > 0 { confirmSubmit = true } else { submit() }
             }
             .buttonStyle(.ink)
         }
-        .padding(20)
-        .background(Palette.paper)
     }
 
     /// Auswerten: Ergebnis merken und beantwortete Fragen in die Wiederholung übernehmen. Offene Fragen zählen als
@@ -150,81 +143,84 @@ struct ExamView: View {
     }
 }
 
-/// Auswertung einer Prüfung: Zahl, Stand je Fach, danach jede nicht richtige Frage mit Begründung und Quelle.
+/// Auswertung einer Prüfung: Zahl, Stand je Fach, danach jede nicht richtige Frage mit Begründung und der Zeile im Skript.
 struct ExamResultView: View {
     let cards: [StudyCard]
     let answers: [Int: Int]
     let seconds: Int
     let onClose: () -> Void
+    @State private var source: StudyCard?
 
     private var missed: [Int] { cards.indices.filter { answers[$0] != cards[$0].correctIndex } }
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
+            VStack(alignment: .leading, spacing: 30) {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(T("exam.result")).font(.subheadline.weight(.medium)).foregroundStyle(Palette.muted)
-                    Text(T("exam.score", ExamMode.correct(cards, answers: answers), cards.count))
-                        .font(Palette.number(.largeTitle))
-                        .foregroundStyle(Palette.ink)
+                    PageTitle(T("exam.score.title", ExamMode.correct(cards, answers: answers), cards.count))
                     Text(T("exam.used", ExamMode.clock(seconds), ExamMode.clock(ExamMode.seconds(for: cards.count))))
-                        .font(.subheadline).foregroundStyle(Palette.muted)
+                        .foregroundStyle(Palette.muted)
                 }
+                .padding(.top, 20)
                 let rows = ExamMode.bySubject(cards, answers: answers)
                 if rows.count > 1 {
-                    VStack(alignment: .leading, spacing: 12) {
+                    VStack(spacing: 0) {
                         ForEach(rows, id: \.subject) { row in
-                            PairRow {
-                                Text(Subjects.title(row.subject)).foregroundStyle(Palette.ink)
-                            } trailing: {
+                            ValueRow(title: Subjects.title(row.subject)) {
                                 Text(T("exam.score", row.correct, row.total)).monospacedDigit().foregroundStyle(Palette.muted)
                             }
+                            .accessibilityElement(children: .combine)
                         }
                     }
-                    .bogenFeld()
                 }
                 if missed.isEmpty {
                     Text(T("exam.allright")).foregroundStyle(Palette.ink)
                 } else {
-                    Text(T("exam.missed")).font(.headline).foregroundStyle(Palette.ink)
+                    Text(T("exam.missed")).font(.title2.weight(.semibold)).foregroundStyle(Palette.ink)
                     ForEach(missed, id: \.self) { i in review(cards[i], choice: answers[i]) }
                 }
                 Text(T("exam.note")).font(.footnote).foregroundStyle(Palette.muted)
-                Button(T("common.done"), action: onClose).buttonStyle(.ink)
             }
-            .padding(20)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, Palette.margin)
         }
+        .topCover()
+        .bottomArea { Button(T("common.done"), action: onClose).buttonStyle(.ink) }
+        .sheet(item: $source) { SourceSheet(card: $0) }
     }
 
     private func review(_ card: StudyCard, choice: Int?) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            VStack(alignment: .leading, spacing: 12) {
-                if !card.vignette.isEmpty { Text(card.vignette).font(.subheadline).foregroundStyle(Palette.muted) }
-                Text(card.front).font(.body.weight(.semibold)).foregroundStyle(Palette.ink)
-                if let choice, card.options.indices.contains(choice) {
-                    line(card.options[choice], LetterDot.name(choice), .wrong)
-                    if choice < card.wrongExplanations.count, !card.wrongExplanations[choice].isEmpty {
-                        Text(card.wrongExplanations[choice]).font(.footnote).foregroundStyle(Palette.redText)
-                    }
-                } else {
-                    Text(T("exam.unanswered")).font(.footnote).foregroundStyle(Palette.redText)
+        VStack(alignment: .leading, spacing: 10) {
+            if !card.vignette.isEmpty { Text(card.vignette).foregroundStyle(Palette.ink) }
+            Text(card.front).font(.title3.weight(.semibold)).foregroundStyle(Palette.ink)
+            if let choice, card.options.indices.contains(choice) {
+                line(card.options[choice], LetterDot.name(choice), .wrong)
+                if choice < card.wrongExplanations.count, !card.wrongExplanations[choice].isEmpty {
+                    Text(card.wrongExplanations[choice]).font(.subheadline).foregroundStyle(Palette.redText).padding(.leading, 28)
                 }
-                if card.options.indices.contains(card.correctIndex) {
-                    line(card.options[card.correctIndex], LetterDot.name(card.correctIndex), .crossed)
-                }
-                Text(card.back).font(.subheadline).foregroundStyle(Palette.ink)
+            } else {
+                Text(T("exam.unanswered")).foregroundStyle(Palette.redText)
             }
-            .bogenFeld()
-            SourceEdge(card: card)
+            if card.options.indices.contains(card.correctIndex) {
+                line(card.options[card.correctIndex], LetterDot.name(card.correctIndex), .known)
+            }
+            Text(card.back).foregroundStyle(Palette.ink)
+            if let page = card.page, let place = card.place {
+                PageWindow(page: page, marks: [PageMark(id: "answer", rects: place.answer, look: .known)], focus: place.line, lineY: 74)
+                    .frame(height: 148)
+                    .padding(.horizontal, -Palette.margin)
+                    .contentShape(Rectangle())
+                    .onTapGesture { source = card }
+                    .accessibilityHidden(true)
+            }
+            SourceNote(card: card, showsQuote: card.place == nil) { source = card }
         }
     }
 
-    private func line(_ text: String, _ letter: String, _ state: Kaestchen.Mark) -> some View {
-        HStack(alignment: .top, spacing: 10) {
-            LetterDot(letter: letter, state: state)
-            Text(text).foregroundStyle(Palette.ink)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel((state == .wrong ? T("exam.yours") : T("exam.right")) + ": " + text)
+    private func line(_ text: String, _ letter: String, _ mark: MiniStrip.Mark) -> some View {
+        AnswerLine(letter: letter, text: text, mark: mark)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel((mark == .wrong ? T("exam.yours") : T("exam.right")) + ": " + text)
     }
 }

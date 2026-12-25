@@ -1,0 +1,104 @@
+{
+ "is_study_material": true,
+ "refusal": "none",
+ "subject": "anatomy",
+ "topic": "Pancreas",
+ "source_title": "Pancreas",
+ "cards": [
+  {
+   "front": "How does the pancreas lie relative to the peritoneum?",
+   "back": "Retroperitoneal.",
+   "source_photo": 1,
+   "source_hint": "Position",
+   "source_quote": "Lies retroperitoneal, level L1 to L2",
+   "from_material": true,
+   "certainty": "sure"
+  },
+  {
+   "front": "How far does the tail of the pancreas reach?",
+   "back": "To the splenic hilum.",
+   "source_photo": 1,
+   "source_hint": "Position",
+   "source_quote": "Tail reaches the splenic hilum",
+   "from_material": true,
+   "certainty": "sure"
+  },
+  {
+   "front": "What is the main duct called?",
+   "back": "Duct of Wirsung.",
+   "source_photo": 1,
+   "source_hint": "Duct",
+   "source_quote": "Main duct: duct of Wirsung",
+   "from_material": true,
+   "certainty": "sure"
+  },
+  {
+   "front": "Where does the main duct open?",
+   "back": "At the major duodenal papilla.",
+   "source_photo": 1,
+   "source_hint": "Duct",
+   "source_quote": "Opening: major duodenal papilla",
+   "from_material": true,
+   "certainty": "sure"
+  },
+  {
+   "front": "What does the exocrine part make?",
+   "back": "Digestive enzymes.",
+   "source_photo": 1,
+   "source_hint": "Function",
+   "source_quote": "Exocrine: digestive enzymes",
+   "from_material": true,
+   "certainty": "sure"
+  }
+ ],
+ "questions": [
+  {
+   "vignette": "During surgery the splenic artery is clamped close to its origin.",
+   "question": "Which parts of the pancreas lose an important supply?",
+   "options": [
+    "Body and tail",
+    "Only the head",
+    "Only the papilla",
+    "The duct of Wirsung alone",
+    "It does not supply the pancreas"
+   ],
+   "correct_index": 0,
+   "explanation": "The splenic artery supplies the body and tail.",
+   "wrong_explanations": [
+    "",
+    "The head is mainly supplied by the gastroduodenal artery.",
+    "The papilla is at the duodenum next to the head.",
+    "The duct is not a supply area of its own.",
+    "It gives branches to the body and tail."
+   ],
+   "source_photo": 1,
+   "source_hint": "Arteries",
+   "source_quote": "Splenic artery: body and tail",
+   "from_material": true,
+   "certainty": "sure"
+  }
+ ],
+ "key_terms": [],
+ "note": "Made-up sample notes. Facts checked against: StatPearls, Anatomy, Abdomen and Pelvis: Pancreas.",
+ "sample_title": "Pancreas",
+ "header": "Anatomy",
+ "number": "84",
+ "handwriting": "practise drawing",
+ "note_line": 1,
+ "page": [
+  "# Pancreas: position",
+  "Lies retroperitoneal, level L1 to L2",
+  "Head in the C-loop of the duodenum",
+  "Tail reaches the splenic hilum",
+  "# Duct",
+  "Main duct: duct of Wirsung",
+  "Opening: major duodenal papilla",
+  "Often together with the bile duct",
+  "# Arteries",
+  "Splenic artery: body and tail",
+  "Head mainly from the gastroduodenal artery",
+  "# Function",
+  "Exocrine: digestive enzymes",
+  "Endocrine: hormones of the islets"
+ ]
+}

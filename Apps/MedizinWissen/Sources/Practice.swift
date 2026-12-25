@@ -1,7 +1,7 @@
 import Foundation
 import PhotoCore
 
-/// Auswahl für eine eigene Lernrunde (Reiter „Üben“).
+/// Auswahl für eine eigene Lernrunde (Reiter „Üben“, ohne Uhr).
 struct PracticeFilter: Equatable {
     enum State: String, CaseIterable, Identifiable {
         case all, due, fresh, wrong, check
@@ -99,6 +99,9 @@ struct CardFields: Equatable {
     }
 
     init() {}
+
+    /// Neue Karte aus einer Zeile des Skripts: Die Zeile ist die Antwort, die Frage fehlt noch.
+    init(answer: String) { back = answer }
 
     init(_ card: StudyCard) {
         front = card.front

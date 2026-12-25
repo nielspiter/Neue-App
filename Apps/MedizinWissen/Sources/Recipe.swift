@@ -3,28 +3,28 @@ import PhotoCore
 
 /// Das „Rezept“ dieser App: aus Fotos des eigenen Skripts werden Karteikarten und Prüfungsfragen mit Quelle.
 /// Lernhilfe, keine Diagnose.
-/// Grundstil „Leicht · Klee“ v2.1 (koordination/DESIGN_STANDARD.md, Blindtest entwuerfe/v2/BLINDTEST.md); Werte zentral in `Palette`.
+/// Gestaltung: Skriptseite, grüner Klebestreifen, Tinte (LEITBILD.md); Werte zentral in `Palette`.
 enum AppRecipe {
     /// Muss zur Rezept-id im Proxy passen (proxy/src/recipes/medizinwissen.ts).
     static let appID = "medizinwissen"
 
     static let theme: Theme = {
         var theme = Theme(
-        // Handlungen in Tinte wie auf den eigenen Seiten; Klee-Grün bleibt für Richtig und Fortschritt.
+        // Handlungen in Tinte; Grün gehört den Streifen und dem Marker.
         accent: Palette.ink,
         accentSecondary: Palette.ink,
         onAccent: Palette.onInk,
         fontDesign: .default,
         // Leicht (DESIGN_STANDARD 14.12.): runde Karten, Pillen-Knöpfe.
         cornerRadius: 20,
-        scanSymbol: "doc.viewfinder",
+        scanSymbol: "camera",
         surface: .outlined,
         buttonShape: .capsule,
         buttonFill: .solid,
         backdrop: .plain,
         headingWeight: .semibold,
         layout: LayoutVariants(
-            shell: .dock,
+            shell: .quiet,
             onboardingProgress: .counter,
             onboardingOptions: .rows,
             onboardingCentered: false,
@@ -38,7 +38,7 @@ enum AppRecipe {
         )
         )
         theme.page = Palette.paper
-        theme.accentInk = Palette.accentText
+        theme.accentInk = Palette.ink
         return theme
     }()
 
@@ -121,10 +121,6 @@ enum AppRecipe {
 
     static var questions: [OnboardingQuestion] {
         [
-            OnboardingQuestion(
-                id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .info(systemImage: "checkmark.square", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")])
-            ),
             OnboardingQuestion(
                 id: "level", title: T("q.level.title"),
                 kind: .choice([

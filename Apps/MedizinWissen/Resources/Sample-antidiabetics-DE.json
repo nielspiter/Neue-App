@@ -1,0 +1,90 @@
+{
+ "is_study_material": true,
+ "refusal": "none",
+ "subject": "pharmacology",
+ "topic": "Antidiabetika",
+ "source_title": "Antidiabetika",
+ "cards": [
+  {
+   "front": "Welchen Stoffwechselweg der Leber hemmt Metformin?",
+   "back": "Die Glukoneogenese.",
+   "source_photo": 1,
+   "source_hint": "Antidiabetika",
+   "source_quote": "Metformin: hemmt die Glukoneogenese",
+   "from_material": true,
+   "certainty": "sure"
+  },
+  {
+   "front": "Welche Nebenwirkung von Metformin ist häufig?",
+   "back": "Durchfall.",
+   "source_photo": 1,
+   "source_hint": "Antidiabetika",
+   "source_quote": "Häufige Nebenwirkung: Durchfall",
+   "from_material": true,
+   "certainty": "sure"
+  },
+  {
+   "front": "Wohin gelangt Glukose unter SGLT2-Hemmern?",
+   "back": "In den Urin.",
+   "source_photo": 1,
+   "source_hint": "Neuere Wirkstoffe",
+   "source_quote": "SGLT2-Hemmer: Glukose geht in den Urin",
+   "from_material": true,
+   "certainty": "sure"
+  },
+  {
+   "front": "Auf welche Infekte ist bei SGLT2-Hemmern zu achten?",
+   "back": "Auf Pilzinfekte und Harnwegsinfekte.",
+   "source_photo": 1,
+   "source_hint": "Neuere Wirkstoffe",
+   "source_quote": "Darauf achten: Pilzinfekte, Harnwegsinfekte",
+   "from_material": true,
+   "certainty": "sure"
+  }
+ ],
+ "questions": [
+  {
+   "vignette": "Eine 67-jährige Frau nimmt einen Sulfonylharnstoff. Nach einem ausgelassenen Mittagessen zittert sie und schwitzt.",
+   "question": "Was liegt am ehesten vor?",
+   "options": [
+    "Unterzuckerung",
+    "Harnwegsinfekt",
+    "Zu hoher Blutzucker",
+    "Pilzinfekt",
+    "Durchfall durch das Medikament"
+   ],
+   "correct_index": 0,
+   "explanation": "Sulfonylharnstoffe setzen Insulin frei, auch wenn eine Mahlzeit ausfällt.",
+   "wrong_explanations": [
+    "",
+    "Zittern und Schwitzen nach ausgelassener Mahlzeit passen nicht dazu.",
+    "Ohne Mahlzeit und mit freigesetztem Insulin fällt der Blutzucker eher.",
+    "Pilzinfekte sind bei SGLT2-Hemmern zu beachten.",
+    "Durchfall ist typisch für Metformin."
+   ],
+   "source_photo": 1,
+   "source_hint": "Antidiabetika",
+   "source_quote": "Risiko dabei: Unterzuckerung",
+   "from_material": true,
+   "certainty": "sure"
+  }
+ ],
+ "key_terms": [],
+ "note": "Erfundenes Beispielskript. Angaben geprüft an: StatPearls, Oral Hypoglycemic Medications.",
+ "sample_title": "Antidiabetika",
+ "header": "Pharmakologie",
+ "number": "31",
+ "handwriting": "Prüfung!",
+ "note_line": 1,
+ "page": [
+  "# Antidiabetika",
+  "Metformin: hemmt die Glukoneogenese",
+  "Häufige Nebenwirkung: Durchfall",
+  "Sulfonylharnstoffe setzen Insulin frei",
+  "Risiko dabei: Unterzuckerung",
+  "# Neuere Wirkstoffe",
+  "SGLT2-Hemmer: Glukose geht in den Urin",
+  "Darauf achten: Pilzinfekte, Harnwegsinfekte",
+  "DPP-4-Hemmer: körpereigenes GLP-1 wirkt länger"
+ ]
+}

@@ -13,22 +13,21 @@ struct RootView: View {
     var body: some View {
         TabShell(
             tabs: [
-                ShellTab(id: "learn", title: T("tab.learn"), systemImage: "checkmark.square") {
+                ShellTab(id: "learn", title: T("tab.learn"), systemImage: "rectangle.and.pencil.and.ellipsis") {
                     StartView(onScan: { showScan = true })
                 },
-                ShellTab(id: "practice", title: T("tab.practice"), systemImage: "timer") {
+                ShellTab(id: "practice", title: T("tab.practice"), systemImage: "checklist") {
                     PracticeView(onScan: { showScan = true })
                 },
-                ShellTab(id: "decks", title: T("tab.decks"), systemImage: "books.vertical") {
+                ShellTab(id: "decks", title: T("tab.decks"), systemImage: "doc.text") {
                     DecksView(onScan: { showScan = true })
                 },
-                ShellTab(id: "me", title: T("tab.me"), systemImage: "person.text.rectangle") {
+                ShellTab(id: "me", title: T("tab.me"), systemImage: "person") {
                     ProfileScreen()
                 }
             ],
             selection: $tab,
             scanLabel: T("scan.button"),
-            scanTitle: T("scan.short"),
             onScan: { showScan = true }
         )
         .onAppear {
@@ -80,47 +79,53 @@ struct RootView: View {
 enum ScreenshotSupport {
     static var startTab: String? { UserDefaults.standard.string(forKey: "startTab") }
 
-    /// Vor dem ersten Bild: Prüfungstag, damit Lernplan und Lernpuls gefüllt sind.
+    /// Vor dem ersten Bild: Prüfungstag, damit Start und Lernplan gefüllt sind.
     static func prepare() {
-        guard UserDefaults.standard.bool(forKey: "seedDemo"), StudyPlan.exam() == nil,
-              let exam = Calendar.current.date(byAdding: .day, value: 40, to: .now) else { return }
+        guard UserDefaults.standard.bool(forKey: "seedDemo"),
+              let exam = Calendar.current.date(byAdding: .day, value: 34, to: .now) else { return }
         UserDefaults.standard.set(exam.timeIntervalSince1970, forKey: StudyPlan.examKey)
     }
 
+    private static var didSeed = false
+
+    /// Ersetzt vorhandene Daten immer: Auch nach einem anderen Startargument ohne Neuinstallation stimmt das Bild.
     static func seedIfRequested(context: ModelContext) {
-        guard UserDefaults.standard.bool(forKey: "seedDemo"),
-              ((try? context.fetchCount(FetchDescriptor<Deck>())) ?? 0) == 0,
-              let demo = SampleDeck.analysis() else { return }
+        guard UserDefaults.standard.bool(forKey: "seedDemo"), !didSeed, SampleDeck.analysis() != nil else { return }
+        didSeed = true
+        try? StudyStore.wipe(context)
         let now = Date.now
-        let photos = [SampleDeck.pageJPEG()].compactMap { $0 }
-        let main = demo.shufflingOptions().makeDeck(photos: photos, now: now)
-        context.insert(main)
-        // Zwei weitere Stapel mit verteiltem Lernstand, damit Regal und Zahlen gefüllt sind.
-        let extras: [(String, String, Int)] = [(T("demo.deck2"), "pharmacology", 3), (T("demo.deck3"), "anatomy", 5)]
-        for (title, subject, box) in extras {
-            var copy = demo
-            copy.sourceTitle = title
-            copy.subject = subject
-            let deck = copy.shufflingOptions().makeDeck(photos: photos, now: now)
-            for (index, card) in deck.cards.enumerated() {
-                card.box = index % 2 == 0 ? box : max(0, box - 2)
-                card.due = Calendar.current.date(byAdding: .day, value: [0, 1, 3, 2][index % 4], to: now) ?? now
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: now)
+        func day(_ offset: Int) -> Date { calendar.date(byAdding: .day, value: offset, to: today) ?? now }
+
+        /// Karten in der Reihenfolge des Beispiels, Fallfragen am Ende; `days` = Termin in Tagen ab heute.
+        func deck(_ name: String, age: Int, days: [Int], boxes: [Int], wrong: Set<Int> = []) {
+            guard let analysis = SampleDeck.analysis(name) else { return }
+            let deck = analysis.shufflingOptions().makeDeck(photos: [SampleDeck.pageJPEG(name)].compactMap { $0 }, now: now)
+            if name != "diabetes" { deck.title = analysis.topic }
+            deck.created = day(-age)
+            for (i, card) in deck.cards.enumerated() {
+                card.box = i < boxes.count ? boxes[i] : 4
+                card.due = i < days.count ? day(days[i]) : day(12)
+                card.lastAnswer = wrong.contains(i) ? 0 : 2
             }
-            deck.created = Calendar.current.date(byAdding: .day, value: -box, to: now) ?? now
             context.insert(deck)
         }
-        let answers = [4, 9, 0, 6, 12, 5, 7]
+        deck("diabetes", age: 0, days: [0, 9, 0, 0, 0, 0, 10, 10], boxes: [1, 4, 1, 2, 1, 1, 4, 4])
+        deck("antidiabetics", age: 4, days: [2, 2, 8, 8, 9], boxes: [1, 1, 3, 3, 3], wrong: [0, 1, 3])
+        deck("kidney", age: 9, days: [3, 8, 9, 10, 11, 12], boxes: [2, 3, 4, 4, 4, 4])
+        deck("pancreas", age: 15, days: [5, 5, 5, 11, 12, 13], boxes: [3, 3, 3, 4, 4, 4])
+
+        let answers = [0, 9, 0, 6, 12, 5, 7]
         for (back, count) in answers.enumerated() {
-            guard let day = Calendar.current.date(byAdding: .day, value: -back, to: now) else { continue }
             for i in 0..<count {
                 let subject = ["internal_medicine", "pharmacology", "anatomy"][i % 3]
-                let date = day.addingTimeInterval(TimeInterval(-i * 40))
-                context.insert(Review(date: date, subject: subject, answer: i % 4 == 1 ? .again : (i % 5 == 2 ? .unsure : .sure)))
+                let date = day(-back).addingTimeInterval(TimeInterval(9 * 3600 + i * 40))
+                context.insert(Review(date: date, subject: subject, answer: i % 3 == 1 ? .again : (i % 5 == 2 ? .unsure : .sure)))
             }
         }
         for (days, correct) in [(3, 15), (10, 12)] {
-            let date = Calendar.current.date(byAdding: .day, value: -days, to: now) ?? now
-            context.insert(ExamRecord(date: date, subject: "", correct: correct, total: 20, seconds: 1500))
+            context.insert(ExamRecord(date: day(-days), subject: "", correct: correct, total: 20, seconds: 1500))
         }
         try? context.save()
     }

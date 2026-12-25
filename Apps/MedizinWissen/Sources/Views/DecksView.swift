@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// „Skripte“: Fächer-Regal (je Fach ein Regalbrett mit Stapeln, Höhe des grünen Teils = sicher gewusst) und Suche in allen Karten.
+/// „Skripte“: die eigenen Seiten als Vorschau, zuerst die mit offenen Stellen; ab acht Skripten nach Fächern. Dazu die Suche in allen Karten.
 struct DecksView: View {
     let onScan: () -> Void
     @Environment(\.modelContext) private var context
@@ -10,50 +10,65 @@ struct DecksView: View {
     @Query(sort: \Deck.created, order: .reverse) private var decks: [Deck]
     @Query private var cards: [StudyCard]
     @State private var search = ""
+    @State private var isSearching = false
+    @FocusState private var searchFocused: Bool
     @State private var selected: StudyCard?
     @State private var creating = false
     @State private var path: [UUID] = []
 
+    /// Ab so vielen Skripten stehen sie nach Fächern.
+    private static let groupedFrom = 8
+
+    private var sorted: [Deck] {
+        decks.map { deck in (deck: deck, due: deck.cards.filter { $0.due <= .now }.map(\.due).min() ?? .distantFuture) }
+            .sorted { $0.due < $1.due }
+            .map { $0.deck }
+    }
+
     private var subjects: [String] {
         var seen: [String] = []
-        for deck in decks where !seen.contains(deck.subject) { seen.append(deck.subject) }
+        for deck in sorted where !seen.contains(deck.subject) { seen.append(deck.subject) }
         return seen
     }
 
     private var query: String { search.trimmingCharacters(in: .whitespacesAndNewlines) }
     private var hits: [StudyCard] { cards.filter { $0.matches(query) } }
+    private var columns: [GridItem] {
+        Array(repeating: GridItem(.flexible(), spacing: 18, alignment: .top), count: typeSize.isAccessibilitySize ? 1 : 2)
+    }
 
     var body: some View {
         NavigationStack(path: $path) {
             ScrollView {
-                VStack(alignment: .leading, spacing: 22) {
+                VStack(alignment: .leading, spacing: 24) {
+                    header
                     if decks.isEmpty {
-                        VStack(alignment: .leading, spacing: 12) {
+                        VStack(alignment: .leading, spacing: 14) {
                             Text(T("decks.empty")).foregroundStyle(Palette.muted)
                             Button(T("start.empty.button"), action: onScan).buttonStyle(.ink)
                             SampleButton()
                         }
-                        .bogenFeld()
                     } else if !query.isEmpty {
                         results
-                    } else {
+                    } else if decks.count >= Self.groupedFrom {
                         ForEach(subjects, id: \.self) { subject in
-                            shelf(subject, decks.filter { $0.subject == subject })
+                            VStack(alignment: .leading, spacing: 12) {
+                                Text(Subjects.title(subject)).font(.title3.weight(.semibold)).foregroundStyle(Palette.ink)
+                                grid(sorted.filter { $0.subject == subject })
+                            }
                         }
+                    } else {
+                        grid(sorted)
                     }
                 }
-                .padding(20)
-                .padding(.bottom, 40)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, Palette.margin)
+                .padding(.top, 8)
+                .padding(.bottom, 28)
             }
+            .topCover()
             .bogenHintergrund()
-            .navigationTitle(T("decks.title"))
-            .searchable(text: $search, prompt: Text(T("decks.search")))
-            .toolbar {
-                ToolbarItem(placement: .primaryAction) {
-                    Button { creating = true } label: { Image(systemName: "plus") }
-                        .accessibilityLabel(T("deck.new"))
-                }
-            }
+            .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: UUID.self) { id in
                 if let deck = decks.first(where: { $0.id == id }) { DeckDetailView(deck: deck) }
             }
@@ -72,7 +87,34 @@ struct DecksView: View {
                 // Nur für Bildschirmfotos (`-shotDeck YES`, `-shotCard YES`).
                 try? await Task.sleep(for: .milliseconds(800))
                 if UserDefaults.standard.bool(forKey: "shotDeck"), let deck = decks.first { path = [deck.id] }
-                if UserDefaults.standard.bool(forKey: "shotCard") { selected = cards.first { $0.isQuestion } }
+                if UserDefaults.standard.bool(forKey: "shotCard") { selected = decks.first?.cards.first { $0.isQuestion } }
+            }
+        }
+    }
+
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 8) {
+                PageTitle(T("decks.title"))
+                Spacer(minLength: 8)
+                if !decks.isEmpty {
+                    RoundButton(symbol: isSearching ? "xmark" : "magnifyingglass", label: isSearching ? T("common.cancel") : T("decks.search")) {
+                        isSearching.toggle()
+                        search = ""
+                        searchFocused = isSearching
+                    }
+                }
+                RoundButton(symbol: "plus", label: T("deck.new")) { creating = true }
+            }
+            if isSearching {
+                TextField(T("decks.search"), text: $search)
+                    .focused($searchFocused)
+                    .submitLabel(.search)
+                    .autocorrectionDisabled()
+                    .padding(.horizontal, 16)
+                    .frame(minHeight: 48)
+                    .background(Palette.card, in: Capsule())
+                    .overlay(Capsule().stroke(Palette.line, lineWidth: 1))
             }
         }
     }
@@ -89,15 +131,17 @@ struct DecksView: View {
         if hits.isEmpty {
             Text(T("decks.search.none", query)).foregroundStyle(Palette.muted)
         }
-        LazyVStack(alignment: .leading, spacing: 10) {
+        LazyVStack(alignment: .leading, spacing: 0) {
             ForEach(hits) { card in
                 Button { selected = card } label: {
-                    VStack(alignment: .leading, spacing: 4) {
+                    VStack(alignment: .leading, spacing: 3) {
                         Text(card.front).foregroundStyle(Palette.ink)
-                        Text(card.deck?.title ?? "").font(.caption).foregroundStyle(Palette.muted)
+                        Text(card.deck?.title ?? "").font(.subheadline).foregroundStyle(Palette.muted)
                     }
                     .multilineTextAlignment(.leading)
-                    .bogenFeld(padding: 14)
+                    .padding(.vertical, 12)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .overlay(alignment: .bottom) { Rectangle().fill(Palette.line).frame(height: 1) }
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -105,65 +149,87 @@ struct DecksView: View {
         }
     }
 
-    private func shelf(_ subject: String, _ items: [Deck]) -> some View {
-        let all = items.flatMap(\.cards)
-        return VStack(alignment: .leading, spacing: 10) {
-            PairRow {
-                Text(Subjects.title(subject)).font(.headline).foregroundStyle(Palette.ink)
-            } trailing: {
-                Text(T("decks.secure", Repetition.securePercent(all)))
-                    .font(.footnote.monospacedDigit().weight(.semibold))
-                    .foregroundStyle(Palette.accentText)
-            }
-            if typeSize.isAccessibilitySize {
-                // Buchrücken sind zu schmal für sehr große Schrift: dann Zeilen.
-                ForEach(items) { deck in
-                    NavigationLink(value: deck.id) {
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text(deck.title).foregroundStyle(Palette.ink)
-                            Text(TN("decks.count", deck.cards.count)).font(.footnote).foregroundStyle(Palette.muted)
-                        }
-                        .multilineTextAlignment(.leading)
-                        .bogenFeld(padding: 14)
-                    }
+    private func grid(_ items: [Deck]) -> some View {
+        LazyVGrid(columns: columns, alignment: .leading, spacing: 30) {
+            ForEach(items) { deck in
+                NavigationLink(value: deck.id) { tile(deck) }
                     .buttonStyle(.plain)
-                }
-            } else {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(alignment: .bottom, spacing: 12) {
-                        ForEach(items) { deck in
-                            NavigationLink(value: deck.id) { spine(deck) }
-                                .buttonStyle(.plain)
-                        }
-                    }
-                    .padding(.horizontal, 2)
-                }
-                Capsule().fill(Palette.line).frame(height: 2)
             }
         }
     }
 
-    /// Ein Stapel als Buchrücken: Höhe nach Kartenzahl, grüner Anteil = sicher gewusst.
-    private func spine(_ deck: Deck) -> some View {
-        let height = CGFloat(min(200, 120 + deck.cards.count * 4))
-        let secure = CGFloat(Repetition.securePercent(deck.cards)) / 100
-        return ZStack(alignment: .bottom) {
-            Rectangle().fill(Palette.card)
-            Rectangle().fill(Palette.blueSoft).frame(height: height * secure)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(deck.title).font(.footnote.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(4)
-                    .multilineTextAlignment(.leading)
-                Spacer(minLength: 0)
-                Text(TN("decks.count", deck.cards.count)).font(.caption2.monospacedDigit()).foregroundStyle(Palette.muted)
-            }
-            .padding(10)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    private func tile(_ deck: Deck) -> some View {
+        let due = Repetition.dueCards(deck.cards)
+        return VStack(alignment: .leading, spacing: 2) {
+            DeckPreview(deck: deck).frame(height: 206).padding(.bottom, 10)
+            Text(deck.title).font(.body.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(2)
+            Text(DeckStatus.text(deck, due: due))
+                .font(.subheadline.weight(due.isEmpty ? .regular : .semibold))
+                .foregroundStyle(due.isEmpty ? Palette.muted : Palette.ink)
         }
-        .frame(width: 128, height: height)
-        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Palette.line, lineWidth: 1))
+        .multilineTextAlignment(.leading)
+        .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel([deck.title, TN("decks.count", deck.cards.count), T("decks.secure", Repetition.securePercent(deck.cards))].joined(separator: ", "))
+        .accessibilityLabel([deck.title, Subjects.title(deck.subject), DeckStatus.text(deck, due: due), T("decks.secure", Repetition.securePercent(deck.cards))].joined(separator: ", "))
+        .accessibilityAddTraits(.isButton)
+    }
+}
+
+/// Wann in einem Skript wieder etwas verdeckt wird.
+enum DeckStatus {
+    static func text(_ deck: Deck, due: [StudyCard], now: Date = .now) -> String {
+        if !due.isEmpty { return TN("decks.due", Spot.count(due)) }
+        guard let next = Repetition.nextUp(deck.cards, now: now) else { return T("decks.count.none") }
+        let same = deck.cards.filter { Calendar.current.isDate($0.due, inSameDayAs: next.date) }
+        let days = Repetition.daysLeft(until: next.date, now: now) ?? 0
+        let day: String
+        if days <= 1 {
+            day = NextDay.name(next.date, now: now)
+        } else {
+            day = days < 7 ? T("day.weekday", next.date.local(.dateTime.weekday(.wide))) : T("day.on", next.date.local(.dateTime.day().month(.abbreviated)))
+        }
+        return T("decks.next", Spot.count(same), day)
+    }
+}
+
+/// Oberer Teil der Seite, so groß, dass man sie wiedererkennt. Ohne Foto steht ein Blatt mit den eigenen Fragen da.
+struct DeckPreview: View {
+    let deck: Deck
+
+    var body: some View {
+        GeometryReader { geo in
+            ZStack(alignment: .topLeading) {
+                if let number = deck.pageNumbers.first {
+                    let marks = deck.marks(page: number)
+                    PageLoader(page: deck.page(number)) { image in
+                        let width = max(geo.size.width * 1.75, 300)
+                        ScriptPage(image: image, marks: marks, width: width)
+                            .offset(shift(marks, width, image.size))
+                    }
+                } else {
+                    VStack(alignment: .leading, spacing: 10) {
+                        ForEach(deck.cards.prefix(5)) { card in
+                            Text(card.front).font(.system(size: 14, design: .serif)).foregroundStyle(Palette.ink).lineLimit(2)
+                        }
+                    }
+                    .padding(16)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                }
+            }
+            .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
+            .background(Palette.card)
+            .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+        }
+        .shadow(color: Color(hex: 0x141822, opacity: 0.10), radius: 9, y: 4)
+        .accessibilityHidden(true)
+    }
+
+    /// Links so weit rücken, dass die Zeilen vorn beginnen; oben kurz über der ersten Stelle.
+    private func shift(_ marks: [PageMark], _ width: CGFloat, _ page: CGSize) -> CGSize {
+        let height = width * page.height / max(page.width, 1)
+        let first = marks.flatMap(\.rects).map(\.minY).min() ?? 0.12
+        let left = marks.flatMap(\.rects).map(\.minX).min() ?? 0.1
+        return CGSize(width: -max(0, min(left, 0.12) * width - 14), height: -max(0, (first - 0.10) * height))
     }
 }
 
@@ -174,7 +240,7 @@ extension StudyCard {
     }
 }
 
-/// Name und Fach eines Stapels.
+/// Name und Fach eines Skripts.
 struct DeckEditor: View {
     let title: String
     @State var name: String
@@ -212,7 +278,7 @@ struct DeckEditor: View {
     }
 }
 
-/// Ein Stapel: lernen, Karten ansehen, schreiben, ändern, löschen, für Anki ausgeben.
+/// Ein Skript: lernen, Karten ansehen, schreiben, ändern, löschen, für Anki ausgeben.
 struct DeckDetailView: View {
     let deck: Deck
     @Environment(\.modelContext) private var context
@@ -226,17 +292,33 @@ struct DeckDetailView: View {
 
     private var sorted: [StudyCard] { deck.cards.sorted { ($0.due, $0.front) < ($1.due, $1.front) } }
 
-    private func mark(_ card: StudyCard) -> Kaestchen.Mark {
-        if card.box >= 3 { return .crossed }
-        return card.timesWrong > 0 && card.box == 0 ? .wrong : .empty
+    private func mark(_ card: StudyCard) -> MiniStrip.Mark {
+        if card.due <= .now { return .covered }
+        return card.lastAnswer == 0 ? .wrong : .known
     }
 
     var body: some View {
         List {
+            if !deck.pageNumbers.isEmpty {
+                Section {
+                    ForEach(deck.pageNumbers, id: \.self) { number in
+                        SheetView(page: deck.page(number), marks: deck.marks(page: number), label: T("source.photo.a11y", number), angle: -1)
+                            .padding(.vertical, 10)
+                    }
+                }
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets(top: 0, leading: Palette.margin, bottom: 0, trailing: Palette.margin))
+                .listRowSeparator(.hidden)
+            }
             Section {
                 Button(T("deck.learnAll")) { session = LearnSession(cards: deck.cards.shuffled()) }
-                    .fontWeight(.semibold)
+                    .buttonStyle(.ink)
                     .disabled(deck.cards.isEmpty)
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets())
+            }
+            Section {
+                LabeledContent(T("practice.subject"), value: Subjects.title(deck.subject))
                 LabeledContent(T("deck.secure"), value: "\(Repetition.securePercent(deck.cards)) %")
                 LabeledContent(T("deck.created"), value: deck.created.local(date: .abbreviated, time: .omitted))
                 if !deck.note.isEmpty { Text(deck.note).font(.footnote).foregroundStyle(Palette.muted) }
@@ -252,7 +334,7 @@ struct DeckDetailView: View {
                     try? context.save()
                     refreshExport()
                 }
-                Button { adding = true } label: { Label(T("card.new"), systemImage: "plus") }
+                Button { adding = true } label: { Label(T("card.new"), systemImage: "plus").foregroundStyle(Palette.ink) }
             } header: {
                 Text(T("deck.cards"))
             }
@@ -268,14 +350,14 @@ struct DeckDetailView: View {
             if let exportURL, !deck.cards.isEmpty {
                 Section {
                     ShareLink(item: exportURL) {
-                        Label(T("deck.export"), systemImage: "square.and.arrow.up")
+                        Label(T("deck.export"), systemImage: "square.and.arrow.up").foregroundStyle(Palette.ink)
                     }
                 } footer: {
                     Text(T("deck.export.footer"))
                 }
             }
             Section {
-                Button(T("deck.delete"), role: .destructive) { confirmDelete = true }
+                Button(T("deck.delete"), role: .destructive) { confirmDelete = true }.foregroundStyle(Palette.redText)
             }
         }
         .scrollContentBackground(.hidden)
@@ -284,6 +366,7 @@ struct DeckDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { ToolbarItem(placement: .primaryAction) { Button(T("result.edit")) { editingDeck = true } } }
         .onAppear(perform: refreshExport)
+        .task { await PlaceSearch.run(deck, in: context) }
         .confirmationDialog(T("deck.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(T("deck.delete"), role: .destructive) {
                 let deck = self.deck
@@ -329,7 +412,7 @@ struct DeckDetailView: View {
 
     private func cardRow(_ card: StudyCard) -> some View {
         HStack(alignment: .top, spacing: 10) {
-            Kaestchen(state: mark(card), size: 18)
+            MiniStrip(mark: mark(card)).padding(.top, 4)
             VStack(alignment: .leading, spacing: 2) {
                 Text(card.front).foregroundStyle(Palette.ink).multilineTextAlignment(.leading)
                 Text(card.isQuestion ? T("learn.question") : T("learn.card"))
@@ -337,7 +420,7 @@ struct DeckDetailView: View {
             }
             Spacer(minLength: 0)
             if card.needsCheck {
-                Image(systemName: "exclamationmark.circle.fill")
+                Image(systemName: "exclamationmark.circle")
                     .foregroundStyle(Palette.redText)
                     .accessibilityLabel(T("learn.check"))
             }
@@ -345,11 +428,11 @@ struct DeckDetailView: View {
         .contentShape(Rectangle())
     }
 
-    /// Die Datei muss immer dem Stand des Stapels entsprechen.
+    /// Die Datei muss immer dem Stand des Skripts entsprechen.
     private func refreshExport() { exportURL = AnkiExport.file(for: deck) }
 }
 
-/// Stapel als Textdatei für Anki (Tab-getrennt: Vorderseite, Rückseite). Wird nur auf dem Gerät erzeugt.
+/// Skript als Textdatei für Anki (Tab-getrennt: Vorderseite, Rückseite). Wird nur auf dem Gerät erzeugt.
 enum AnkiExport {
     static func text(for deck: Deck) -> String {
         var lines = ["#separator:tab", "#html:false"]
@@ -371,7 +454,7 @@ enum AnkiExport {
         let name = deck.title.components(separatedBy: CharacterSet.alphanumerics.inverted).filter { !$0.isEmpty }.joined(separator: "-")
         let url = folder.appendingPathComponent("TintaTempo-\(name.isEmpty ? "Anki" : String(name.prefix(60))).txt")
         do {
-            // Nur die Datei des gerade offenen Stapels aufheben.
+            // Nur die Datei des gerade offenen Skripts aufheben.
             removeFiles()
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             try text(for: deck).write(to: url, atomically: true, encoding: .utf8)

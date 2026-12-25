@@ -56,6 +56,12 @@ enum Repetition {
         card.lastAnswer = answer.code
     }
 
+    /// Termin, den die Karte nach dieser Antwort hätte (dieselbe Regel wie `apply`).
+    static func dueAfter(_ answer: Answer, card: StudyCard, now: Date = .now, exam: Date? = nil, calendar: Calendar = .current) -> Date {
+        if card.box > 0, card.due > now, answer != .again { return card.due }
+        return nextDue(box: nextBox(from: card.box, answer: answer), now: now, exam: exam, calendar: calendar)
+    }
+
     /// Termine neu rechnen, wenn sich der Prüfungstag ändert. Gerechnet wird immer ab der letzten Wiederholung,
     /// deshalb ist es egal, wie oft das läuft.
     static func replan(_ cards: [StudyCard], exam: Date?, calendar: Calendar = .current) {

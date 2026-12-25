@@ -1,0 +1,101 @@
+{
+ "is_study_material": true,
+ "refusal": "none",
+ "subject": "physiology",
+ "topic": "Niere",
+ "source_title": "Niere",
+ "cards": [
+  {
+   "front": "Wo wird in der Niere filtriert?",
+   "back": "Im Glomerulus.",
+   "source_photo": 1,
+   "source_hint": "Filtration",
+   "source_quote": "Filtriert wird im Glomerulus",
+   "from_material": true,
+   "certainty": "sure"
+  },
+  {
+   "front": "Wie hoch ist die GFR beim Gesunden etwa?",
+   "back": "Etwa 120 ml/min.",
+   "source_photo": 1,
+   "source_hint": "Filtration",
+   "source_quote": "GFR beim Gesunden: etwa 120 ml/min",
+   "from_material": true,
+   "certainty": "sure"
+  },
+  {
+   "front": "Wo wird Glukose zurückgeholt?",
+   "back": "Im proximalen Tubulus.",
+   "source_photo": 1,
+   "source_hint": "Tubulus",
+   "source_quote": "Glukose zurück: proximaler Tubulus",
+   "from_material": true,
+   "certainty": "sure"
+  },
+  {
+   "front": "Was baut die Henle-Schleife auf?",
+   "back": "Den Konzentrationsgradienten im Nierenmark.",
+   "source_photo": 1,
+   "source_hint": "Tubulus",
+   "source_quote": "Henle-Schleife baut den Konzentrationsgradienten auf",
+   "from_material": true,
+   "certainty": "sure"
+  },
+  {
+   "front": "Was hält Aldosteron im Körper zurück?",
+   "back": "Natrium.",
+   "source_photo": 1,
+   "source_hint": "Tubulus",
+   "source_quote": "Aldosteron hält Natrium zurück",
+   "from_material": true,
+   "certainty": "sure"
+  }
+ ],
+ "questions": [
+  {
+   "vignette": "Ein Mann bildet kein ADH. Er trinkt viel und scheidet große Mengen hellen Urin aus.",
+   "question": "In welchem Abschnitt wird deshalb zu wenig Wasser zurückgeholt?",
+   "options": [
+    "Im Sammelrohr",
+    "Im Glomerulus",
+    "Im proximalen Tubulus",
+    "Im Harnleiter",
+    "In der Harnblase"
+   ],
+   "correct_index": 0,
+   "explanation": "ADH macht das Sammelrohr für Wasser durchlässig.",
+   "wrong_explanations": [
+    "",
+    "Hier wird filtriert, nicht konzentriert.",
+    "Hier folgt das Wasser den gelösten Stoffen, unabhängig von ADH.",
+    "Der Harnleiter leitet den Urin nur weiter.",
+    "Die Harnblase speichert den Urin nur."
+   ],
+   "source_photo": 1,
+   "source_hint": "Tubulus",
+   "source_quote": "ADH: konzentriert wird erst im Sammelrohr",
+   "from_material": true,
+   "certainty": "sure"
+  }
+ ],
+ "key_terms": [],
+ "note": "Erfundenes Beispielskript. Angaben geprüft an: OpenStax, Anatomy and Physiology 25.6; StatPearls, Physiology, Glomerular Filtration Rate.",
+ "sample_title": "Niere",
+ "header": "Physiologie",
+ "number": "57",
+ "handwriting": "vgl. S. 61",
+ "note_line": 8,
+ "page": [
+  "# Niere: Filtration",
+  "Filtriert wird im Glomerulus",
+  "GFR beim Gesunden: etwa 120 ml/min",
+  "Das sind 180 Liter am Tag",
+  "# Tubulus",
+  "Glukose zurück: proximaler Tubulus",
+  "Henle-Schleife baut den Konzentrationsgradienten auf",
+  "ADH: konzentriert wird erst im Sammelrohr",
+  "Aldosteron hält Natrium zurück",
+  "# Hormon der Niere",
+  "Renin steigt bei Druckabfall"
+ ]
+}

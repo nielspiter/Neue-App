@@ -1,0 +1,90 @@
+{
+ "is_study_material": true,
+ "refusal": "none",
+ "subject": "pharmacology",
+ "topic": "Antidiabetic drugs",
+ "source_title": "Antidiabetic drugs",
+ "cards": [
+  {
+   "front": "Which liver pathway does metformin inhibit?",
+   "back": "Gluconeogenesis.",
+   "source_photo": 1,
+   "source_hint": "Antidiabetic drugs",
+   "source_quote": "Metformin: inhibits gluconeogenesis",
+   "from_material": true,
+   "certainty": "sure"
+  },
+  {
+   "front": "Which side effect of metformin is common?",
+   "back": "Diarrhea.",
+   "source_photo": 1,
+   "source_hint": "Antidiabetic drugs",
+   "source_quote": "Common side effect: diarrhea",
+   "from_material": true,
+   "certainty": "sure"
+  },
+  {
+   "front": "Where does glucose go under SGLT2 inhibitors?",
+   "back": "Into the urine.",
+   "source_photo": 1,
+   "source_hint": "Newer drugs",
+   "source_quote": "SGLT2 inhibitors: glucose leaves in the urine",
+   "from_material": true,
+   "certainty": "sure"
+  },
+  {
+   "front": "Which infections need attention with SGLT2 inhibitors?",
+   "back": "Fungal infections and urinary tract infections.",
+   "source_photo": 1,
+   "source_hint": "Newer drugs",
+   "source_quote": "Watch for: fungal and urinary tract infections",
+   "from_material": true,
+   "certainty": "sure"
+  }
+ ],
+ "questions": [
+  {
+   "vignette": "A 67-year-old woman takes a sulfonylurea. After skipping lunch she is shaky and sweating.",
+   "question": "What is most likely?",
+   "options": [
+    "Hypoglycemia",
+    "Urinary tract infection",
+    "High blood glucose",
+    "Fungal infection",
+    "Diarrhea from the drug"
+   ],
+   "correct_index": 0,
+   "explanation": "Sulfonylureas release insulin even when a meal is skipped.",
+   "wrong_explanations": [
+    "",
+    "Shaking and sweating after a skipped meal do not fit.",
+    "Without a meal and with insulin released, blood glucose tends to fall.",
+    "Fungal infections matter with SGLT2 inhibitors.",
+    "Diarrhea is typical of metformin."
+   ],
+   "source_photo": 1,
+   "source_hint": "Antidiabetic drugs",
+   "source_quote": "Risk here: hypoglycemia",
+   "from_material": true,
+   "certainty": "sure"
+  }
+ ],
+ "key_terms": [],
+ "note": "Made-up sample notes. Facts checked against: StatPearls, Oral Hypoglycemic Medications.",
+ "sample_title": "Antidiabetic drugs",
+ "header": "Pharmacology",
+ "number": "31",
+ "handwriting": "exam!",
+ "note_line": 1,
+ "page": [
+  "# Antidiabetic drugs",
+  "Metformin: inhibits gluconeogenesis",
+  "Common side effect: diarrhea",
+  "Sulfonylureas release insulin",
+  "Risk here: hypoglycemia",
+  "# Newer drugs",
+  "SGLT2 inhibitors: glucose leaves in the urine",
+  "Watch for: fungal and urinary tract infections",
+  "DPP-4 inhibitors: the body's own GLP-1 lasts longer"
+ ]
+}

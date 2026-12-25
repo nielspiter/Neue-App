@@ -2,10 +2,11 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// „Üben“: Prüfung auf Zeit und selbst zusammengestellte Runden.
+/// „Üben“: ohne Uhr mit selbst gewählter Auswahl (Lösung sofort) oder auf Zeit (Lösungen erst am Ende).
 struct PracticeView: View {
     let onScan: () -> Void
     @Environment(CoreServices.self) private var core
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Query private var cards: [StudyCard]
     @Query(sort: \Deck.created, order: .reverse) private var decks: [Deck]
     @Query(sort: \ExamRecord.date, order: .reverse) private var exams: [ExamRecord]
@@ -25,28 +26,29 @@ struct PracticeView: View {
     private var picked: [StudyCard] { filter.pick(from: cards) }
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 28) {
-                    examPanel
-                    if cards.isEmpty {
-                        VStack(alignment: .leading, spacing: 12) {
-                            Text(T("practice.empty")).foregroundStyle(Palette.muted)
-                            Button(T("start.empty.button"), action: onScan).buttonStyle(.ink)
-                            SampleButton()
-                        }
-                        .bogenFeld()
-                    } else {
-                        builder
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                PageTitle(T("tab.practice")).padding(.top, 12)
+                if cards.isEmpty {
+                    VStack(alignment: .leading, spacing: 14) {
+                        Text(T("practice.empty")).foregroundStyle(Palette.muted)
+                        Button(T("start.empty.button"), action: onScan).buttonStyle(.ink)
+                        SampleButton()
                     }
-                    if !exams.isEmpty { history }
+                    .padding(.top, 10)
+                } else {
+                    preview
+                    builder
+                    timed.padding(.top, 36)
                 }
-                .padding(20)
-                .padding(.bottom, 40)
+                if !exams.isEmpty { history.padding(.top, 36) }
             }
-            .bogenHintergrund()
-            .navigationTitle(T("tab.practice"))
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, Palette.margin)
+            .padding(.bottom, 28)
         }
+        .topCover()
+        .bogenHintergrund()
         .fullScreenCover(item: $session) { session in
             LearnView(cards: session.cards, onClose: { self.session = nil })
         }
@@ -57,9 +59,9 @@ struct PracticeView: View {
             // Nur für Bildschirmfotos (`-shotExam run|result`).
             guard UserDefaults.standard.string(forKey: "shotExam") != nil else { return }
             try? await Task.sleep(for: .seconds(1))
-            if exam == nil { exam = LearnSession(cards: Array(examPool.prefix(5))) }
+            if exam == nil, examPool.count >= ExamMode.minimumQuestions { exam = LearnSession(cards: Array(examPool.prefix(5))) }
         }
-        // Ein gelöschter Stapel oder ein leeres Fach darf nicht ausgewählt bleiben.
+        // Ein gelöschtes Skript oder ein leeres Fach darf nicht ausgewählt bleiben.
         .onChange(of: decks.map(\.id)) { _, ids in
             if let id = filter.deckID, !ids.contains(id) { filter.deckID = nil }
             if !subjects.contains(filter.subject) { filter.subject = "" }
@@ -67,58 +69,55 @@ struct PracticeView: View {
         }
     }
 
-    // MARK: Prüfung auf Zeit
-
-    private var examPanel: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Text(T("exam.title")).font(.title2.weight(.semibold))
-            Text(T("exam.body")).font(.subheadline).opacity(0.85)
-            if let size {
-                VStack(alignment: .leading, spacing: 4) {
-                    if subjects.count > 1 {
-                        panelRow(T("practice.subject")) {
-                            Picker(T("practice.subject"), selection: $examSubject) { subjectOptions }
-                        }
-                    }
-                    panelRow(T("exam.count")) {
-                        Picker(T("exam.count"), selection: Binding(get: { size }, set: { examSize = $0 })) {
-                            ForEach(sizes, id: \.self) { Text("\($0)").tag($0) }
-                        }
-                    }
-                    panelRow(T("exam.time")) {
-                        Text(T("minutes.value", (ExamMode.seconds(for: size) + 59) / 60)).font(.body.weight(.semibold))
-                    }
-                }
-                Button { start(size) } label: {
-                    Text(T("exam.start"))
-                        .font(.body.weight(.semibold))
-                        .foregroundStyle(Palette.ink)
-                        .multilineTextAlignment(.center)
-                        .padding(.vertical, 8)
-                        .padding(.horizontal, 20)
-                        .frame(maxWidth: .infinity, minHeight: 52)
-                        .background(Palette.onInk, in: Capsule())
-                        .contentShape(Capsule())
-                }
-                .buttonStyle(.plain)
-                if !core.purchases.hasAccess {
-                    Text(freeUsed ? T("exam.premium") : T("exam.free")).font(.footnote).opacity(0.85)
-                }
-            } else {
-                Text(T("exam.tooFew", ExamMode.minimumQuestions, examPool.count)).font(.subheadline.weight(.medium))
-            }
+    /// Die Seite, mit der die Runde beginnt.
+    @ViewBuilder private var preview: some View {
+        if !typeSize.isAccessibilitySize, let card = sessionCards.first(where: { $0.page != nil && $0.place != nil }),
+           let page = card.page, let place = card.place, let deck = card.deck {
+            PageWindow(page: page, marks: practiceMarks(deck, card.sourcePhoto), focus: place.line, lineY: 104)
+                .frame(height: 208)
+                .padding(.horizontal, -Palette.margin)
+                .accessibilityHidden(true)
         }
-        .foregroundStyle(Palette.onInk)
-        .tint(Palette.onInk)
-        .padding(20)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.ink, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
     }
 
-    private func panelRow<Value: View>(_ title: String, @ViewBuilder value: () -> Value) -> some View {
-        let content = value()
-        return PairRow { Text(title) } trailing: { content }
-            .frame(minHeight: 44)
+    /// Verdeckt ist, was in dieser Runde drankommt.
+    private func practiceMarks(_ deck: Deck, _ page: Int) -> [PageMark] {
+        let ids = Set(sessionCards.map(\.id))
+        return Spot.group(deck.cards.filter { $0.sourcePhoto == page && $0.fromMaterial && !$0.isOwn }).map { spot in
+            let isIn = spot.cards.contains { ids.contains($0.id) }
+            return PageMark(id: spot.id, rects: spot.place.answer, look: isIn ? .covered(lifted: false) : .known)
+        }
+    }
+
+    // MARK: Auf Zeit
+
+    private var timed: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(T("exam.title")).font(.title2.weight(.semibold)).foregroundStyle(Palette.ink)
+            Text(T("exam.body")).font(.subheadline).foregroundStyle(Palette.muted)
+            if let size {
+                if subjects.count > 1 {
+                    ValueRow(title: T("practice.subject")) {
+                        Picker(T("practice.subject"), selection: $examSubject) { subjectOptions }.tint(Palette.muted)
+                    }
+                }
+                ValueRow(title: T("exam.count")) {
+                    Picker(T("exam.count"), selection: Binding(get: { size }, set: { examSize = $0 })) {
+                        ForEach(sizes, id: \.self) { Text(T("exam.count.value", $0, (ExamMode.seconds(for: $0) + 59) / 60)).tag($0) }
+                    }
+                    .tint(Palette.muted)
+                }
+                Button(T("exam.start")) { start(size) }
+                    .buttonStyle(.pill)
+                    .padding(.top, 14)
+                if !core.purchases.hasAccess {
+                    Text(freeUsed ? T("exam.premium") : T("exam.free")).font(.footnote).foregroundStyle(Palette.muted).padding(.top, 6)
+                }
+            } else {
+                Text(T("exam.tooFew", ExamMode.minimumQuestions, examPool.count)).foregroundStyle(Palette.ink).padding(.top, 6)
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     @ViewBuilder private var subjectOptions: some View {
@@ -137,64 +136,53 @@ struct PracticeView: View {
     // MARK: Eigene Runde
 
     private var builder: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text(T("practice.title")).font(.headline).foregroundStyle(Palette.ink)
-            VStack(spacing: 0) {
-                row(T("practice.subject")) {
-                    Picker(T("practice.subject"), selection: Binding(
-                        get: { filter.subject },
-                        set: { filter.subject = $0; filter.deckID = nil }
-                    )) { subjectOptions }
-                }
-                line
-                row(T("practice.deck")) {
-                    Picker(T("practice.deck"), selection: $filter.deckID) {
-                        Text(T("practice.deck.all")).tag(UUID?.none)
-                        ForEach(decks.filter { filter.subject.isEmpty || $0.subject == filter.subject }) { deck in
-                            Text(deck.title).tag(UUID?.some(deck.id))
-                        }
-                    }
-                }
-                line
-                row(T("practice.state")) {
-                    Picker(T("practice.state"), selection: $filter.state) {
-                        ForEach(PracticeFilter.State.allCases) { Text(name($0)).tag($0) }
-                    }
-                }
-                line
-                row(T("practice.kind")) {
-                    Picker(T("practice.kind"), selection: $filter.kind) {
-                        ForEach(PracticeFilter.Kind.allCases) { Text(name($0)).tag($0) }
-                    }
-                }
+        VStack(alignment: .leading, spacing: 4) {
+            Text(T("practice.title")).font(.title2.weight(.semibold)).foregroundStyle(Palette.ink)
+            Text(T("practice.footer")).font(.subheadline).foregroundStyle(Palette.muted)
+            ValueRow(title: T("practice.subject")) {
+                Picker(T("practice.subject"), selection: Binding(
+                    get: { filter.subject },
+                    set: { filter.subject = $0; filter.deckID = nil }
+                )) { subjectOptions }
+                .tint(Palette.muted)
             }
-            .bogenFeld(padding: 0)
+            ValueRow(title: T("practice.deck")) {
+                Picker(T("practice.deck"), selection: $filter.deckID) {
+                    Text(T("practice.deck.all")).tag(UUID?.none)
+                    ForEach(decks.filter { filter.subject.isEmpty || $0.subject == filter.subject }) { deck in
+                        Text(deck.title).tag(UUID?.some(deck.id))
+                    }
+                }
+                .tint(Palette.muted)
+            }
+            ValueRow(title: T("practice.state")) {
+                Picker(T("practice.state"), selection: $filter.state) {
+                    ForEach(PracticeFilter.State.allCases) { Text(name($0)).tag($0) }
+                }
+                .tint(Palette.muted)
+            }
+            ValueRow(title: T("practice.kind")) {
+                Picker(T("practice.kind"), selection: $filter.kind) {
+                    ForEach(PracticeFilter.Kind.allCases) { Text(name($0)).tag($0) }
+                }
+                .tint(Palette.muted)
+            }
             Button(picked.isEmpty ? T("practice.none") : TN("practice.start", sessionCards.count)) {
                 session = LearnSession(cards: sessionCards.shuffled())
             }
             .buttonStyle(.ink)
             .disabled(picked.isEmpty)
+            .padding(.top, 14)
             if picked.count > sessionCards.count {
-                Text(T("practice.capped", picked.count, goal)).font(.footnote).foregroundStyle(Palette.muted)
+                Text(T("practice.capped", picked.count, goal)).font(.footnote).foregroundStyle(Palette.muted).padding(.top, 6)
             }
-            Text(T("practice.footer")).font(.footnote).foregroundStyle(Palette.muted)
         }
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     /// Zuerst Fälliges, dann der Rest; nicht mehr, als ins Tagesziel passt.
     private var sessionCards: [StudyCard] {
         Repetition.session(picked.sorted { $0.due < $1.due }, minutes: goal)
-    }
-
-    private var line: some View { Rectangle().fill(Palette.line).frame(height: 1).padding(.leading, 16) }
-
-    private func row<Value: View>(_ title: String, @ViewBuilder value: () -> Value) -> some View {
-        let content = value()
-        return PairRow { Text(title).foregroundStyle(Palette.ink) } trailing: { content }
-            .padding(.leading, 16)
-            .padding(.trailing, 6)
-            .padding(.vertical, 4)
-            .frame(minHeight: 48)
     }
 
     private func name(_ state: PracticeFilter.State) -> String {
@@ -218,26 +206,24 @@ struct PracticeView: View {
     // MARK: Verlauf
 
     private var history: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(T("exam.history")).font(.headline).foregroundStyle(Palette.ink)
-            VStack(spacing: 0) {
-                ForEach(exams.prefix(10)) { record in
-                    PairRow {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(record.date.local(date: .abbreviated, time: .omitted)).foregroundStyle(Palette.ink)
-                            Text(record.subject.isEmpty ? T("practice.subject.all") : Subjects.title(record.subject))
-                                .font(.footnote).foregroundStyle(Palette.muted)
-                        }
-                    } trailing: {
-                        Text(T("exam.score", record.correct, record.total))
-                            .font(.body.weight(.semibold).monospacedDigit())
-                            .foregroundStyle(Palette.ink)
+        VStack(alignment: .leading, spacing: 4) {
+            Text(T("exam.history")).font(.title3.weight(.semibold)).foregroundStyle(Palette.ink)
+            ForEach(exams.prefix(10)) { record in
+                PairRow {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(record.date.local(date: .abbreviated, time: .omitted)).foregroundStyle(Palette.ink)
+                        Text(record.subject.isEmpty ? T("practice.subject.all") : Subjects.title(record.subject))
+                            .font(.subheadline).foregroundStyle(Palette.muted)
                     }
-                    .padding(14)
-                    if record.id != exams.prefix(10).last?.id { line }
+                } trailing: {
+                    Text(T("exam.score", record.correct, record.total))
+                        .font(.body.weight(.semibold).monospacedDigit())
+                        .foregroundStyle(Palette.ink)
                 }
+                .padding(.vertical, 10)
+                .overlay(alignment: .bottom) { Rectangle().fill(Palette.line).frame(height: 1) }
+                .accessibilityElement(children: .combine)
             }
-            .bogenFeld(padding: 0)
         }
     }
 }

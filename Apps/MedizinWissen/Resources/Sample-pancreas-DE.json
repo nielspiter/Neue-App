@@ -1,0 +1,104 @@
+{
+ "is_study_material": true,
+ "refusal": "none",
+ "subject": "anatomy",
+ "topic": "Pankreas",
+ "source_title": "Pankreas",
+ "cards": [
+  {
+   "front": "Wie liegt das Pankreas zum Bauchfell?",
+   "back": "Retroperitoneal.",
+   "source_photo": 1,
+   "source_hint": "Lage",
+   "source_quote": "Liegt retroperitoneal, Höhe L1 bis L2",
+   "from_material": true,
+   "certainty": "sure"
+  },
+  {
+   "front": "Wohin reicht der Schwanz des Pankreas?",
+   "back": "Zum Milzhilum.",
+   "source_photo": 1,
+   "source_hint": "Lage",
+   "source_quote": "Schwanz reicht zum Milzhilum",
+   "from_material": true,
+   "certainty": "sure"
+  },
+  {
+   "front": "Wie heißt der große Ausführungsgang?",
+   "back": "Ductus Wirsungianus.",
+   "source_photo": 1,
+   "source_hint": "Ausführungsgang",
+   "source_quote": "Großer Gang: Ductus Wirsungianus",
+   "from_material": true,
+   "certainty": "sure"
+  },
+  {
+   "front": "Wo mündet der große Gang?",
+   "back": "An der Papilla duodeni major.",
+   "source_photo": 1,
+   "source_hint": "Ausführungsgang",
+   "source_quote": "Mündung: Papilla duodeni major",
+   "from_material": true,
+   "certainty": "sure"
+  },
+  {
+   "front": "Was bildet der exokrine Teil?",
+   "back": "Verdauungsenzyme.",
+   "source_photo": 1,
+   "source_hint": "Funktion",
+   "source_quote": "Exokrin: Verdauungsenzyme",
+   "from_material": true,
+   "certainty": "sure"
+  }
+ ],
+ "questions": [
+  {
+   "vignette": "Bei einer Operation wird die A. splenica nahe ihrem Ursprung abgeklemmt.",
+   "question": "Welche Teile des Pankreas verlieren damit einen wichtigen Zufluss?",
+   "options": [
+    "Körper und Schwanz",
+    "Nur der Kopf",
+    "Nur die Papille",
+    "Der Ductus Wirsungianus allein",
+    "Das Pankreas wird von ihr nicht versorgt"
+   ],
+   "correct_index": 0,
+   "explanation": "Die A. splenica versorgt Körper und Schwanz.",
+   "wrong_explanations": [
+    "",
+    "Der Kopf wird vor allem aus der A. gastroduodenalis versorgt.",
+    "Die Papille liegt am Duodenum beim Kopf.",
+    "Der Gang ist kein eigenes Versorgungsgebiet.",
+    "Sie gibt Äste zu Körper und Schwanz ab."
+   ],
+   "source_photo": 1,
+   "source_hint": "Arterien",
+   "source_quote": "A. splenica: Körper und Schwanz",
+   "from_material": true,
+   "certainty": "sure"
+  }
+ ],
+ "key_terms": [],
+ "note": "Erfundenes Beispielskript. Angaben geprüft an: StatPearls, Anatomy, Abdomen and Pelvis: Pancreas.",
+ "sample_title": "Pankreas",
+ "header": "Anatomie",
+ "number": "84",
+ "handwriting": "zeichnen üben",
+ "note_line": 1,
+ "page": [
+  "# Pankreas: Lage",
+  "Liegt retroperitoneal, Höhe L1 bis L2",
+  "Kopf in der C-Schlinge des Duodenums",
+  "Schwanz reicht zum Milzhilum",
+  "# Ausführungsgang",
+  "Großer Gang: Ductus Wirsungianus",
+  "Mündung: Papilla duodeni major",
+  "Oft gemeinsam mit dem Gallengang",
+  "# Arterien",
+  "A. splenica: Körper und Schwanz",
+  "Kopf vor allem aus der A. gastroduodenalis",
+  "# Funktion",
+  "Exokrin: Verdauungsenzyme",
+  "Endokrin: Hormone der Langerhans-Inseln"
+ ]
+}

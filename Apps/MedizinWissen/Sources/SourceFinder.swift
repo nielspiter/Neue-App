@@ -7,6 +7,13 @@ enum SourceFinder {
     struct Line: Equatable, Sendable {
         let text: String
         let box: CGRect
+        /// Einzelne Wörter samt angehängter Zeichen; leer, wenn ihre Lage nicht bekannt ist.
+        var words: [Word] = []
+    }
+
+    struct Word: Equatable, Sendable {
+        let text: String
+        let box: CGRect
     }
 
     static func find(_ quote: String, in jpeg: Data) async -> [CGRect] {
@@ -27,15 +34,33 @@ enum SourceFinder {
             return []
         }
         return (request.results ?? []).compactMap { observation in
-            guard let text = observation.topCandidates(1).first?.string else { return nil }
-            let box = observation.boundingBox
-            return Line(text: text, box: CGRect(x: box.minX, y: 1 - box.maxY, width: box.width, height: box.height))
+            guard let candidate = observation.topCandidates(1).first else { return nil }
+            return Line(text: candidate.string, box: flipped(observation.boundingBox), words: words(of: candidate))
         }
+    }
+
+    /// Vision zählt von unten, die App von oben.
+    private static func flipped(_ box: CGRect) -> CGRect {
+        CGRect(x: box.minX, y: 1 - box.maxY, width: box.width, height: box.height)
+    }
+
+    private static func words(of candidate: VNRecognizedText) -> [Word] {
+        let text = candidate.string
+        var words: [Word] = []
+        for part in text.split(whereSeparator: \.isWhitespace) {
+            guard let box = try? candidate.boundingBox(for: part.startIndex..<part.endIndex) else { return [] }
+            words.append(Word(text: String(part), box: flipped(box.boundingBox)))
+        }
+        return words
     }
 
     /// Eine bis drei Zeilen in Folge, die zusammen die meisten Wörter des Zitats enthalten. Weniger als 60 %: lieber
     /// nichts markieren als die falsche Stelle.
     static func match(_ quote: String, in lines: [Line]) -> [CGRect] {
+        matchingLines(quote, in: lines).map(\.box)
+    }
+
+    static func matchingLines(_ quote: String, in lines: [Line]) -> [Line] {
         let wanted = words(quote)
         guard !wanted.isEmpty else { return [] }
         let found = lines.map { words($0.text).intersection(wanted) }
@@ -51,7 +76,7 @@ enum SourceFinder {
             }
         }
         guard let best else { return [] }
-        return best.range.filter { !found[$0].isEmpty }.map { lines[$0].box }
+        return best.range.filter { !found[$0].isEmpty }.map { lines[$0] }
     }
 
     /// Wörter in Kleinschreibung ohne Akzente; einzelne Buchstaben zählen nicht, einzelne Ziffern schon.

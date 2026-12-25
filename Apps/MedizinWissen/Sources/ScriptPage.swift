@@ -1,0 +1,419 @@
+import CoreImage
+import CoreImage.CIFilterBuiltins
+import SwiftUI
+import UIKit
+
+/// Verweis auf eine Skriptseite. Das Foto wird erst beim Anzeigen geladen.
+struct PageRef {
+    let key: String
+    let load: () -> Data?
+}
+
+extension Deck {
+    /// Seite `number` zählt ab 1. Ob das Foto da ist, zeigt sich erst beim Laden: Alle Fotos nur zum Zählen zu lesen wäre langsam.
+    func page(_ number: Int) -> PageRef {
+        PageRef(key: "\(id.uuidString)-\(number)", load: { [weak self] in
+            guard let self, number >= 1, number <= self.photos.count else { return nil }
+            return self.photos[number - 1]
+        })
+    }
+
+    /// Fotografierte Seiten, aus denen Karten stammen.
+    var pageNumbers: [Int] { Set(cards.filter { $0.fromMaterial && !$0.isOwn }.map(\.sourcePhoto)).sorted() }
+}
+
+extension StudyCard {
+    /// Seite, auf der die Antwort steht (`nil` bei eigenen Karten und Allgemeinwissen).
+    var page: PageRef? { fromMaterial && !isOwn ? deck?.page(sourcePhoto) : nil }
+}
+
+/// Geladene Seiten, hell oder für den Dunkelmodus umgerechnet.
+enum PageStore {
+    private static let cache: NSCache<NSString, UIImage> = {
+        let cache = NSCache<NSString, UIImage>()
+        cache.countLimit = 14
+        return cache
+    }()
+
+    static func cached(_ key: String, dark: Bool) -> UIImage? { cache.object(forKey: name(key, dark)) }
+
+    /// Auf dem Hauptstrang, weil das Foto aus der Datenbank kommt; umgerechnet wird im Hintergrund.
+    @MainActor
+    static func image(_ ref: PageRef, dark: Bool) async -> UIImage? {
+        if let image = cached(ref.key, dark: dark) { return image }
+        guard let data = ref.load() else { return nil }
+        let image = await Task.detached(priority: .userInitiated) { PagePhoto.prepare(data, dark: dark) }.value
+        if let image { cache.setObject(image, forKey: name(ref.key, dark)) }
+        return image
+    }
+
+    private static func name(_ key: String, _ dark: Bool) -> NSString { "\(key)\(dark ? "-dark" : "")" as NSString }
+}
+
+/// Foto der Seite für die Anzeige aufbereiten.
+enum PagePhoto {
+    /// Ohne lineare Umrechnung, sonst würde umgekehrtes Papier grau statt dunkel.
+    private static let context = CIContext(options: [.workingColorSpace: NSNull()])
+
+    static func prepare(_ data: Data, dark: Bool) -> UIImage? {
+        guard let image = UIImage(data: data) else { return nil }
+        guard dark else { return image.preparingForDisplay() ?? image }
+        return darkened(image) ?? image
+    }
+
+    /// Helle Seiten werden im Dunkelmodus umgekehrt (dunkles Papier, helle Schrift, Farben bleiben), dunkle Fotos nur gedämpft.
+    static func darkened(_ image: UIImage) -> UIImage? {
+        guard let source = CIImage(image: image) else { return nil }
+        let result: CIImage
+        if brightness(source) > 0.6 {
+            let inverted = source.applyingFilter("CIColorInvert").applyingFilter("CIHueAdjust", parameters: [kCIInputAngleKey: Double.pi])
+            result = scaled(inverted, by: 0.80, bias: (0.105, 0.112, 0.138))
+        } else {
+            result = scaled(source, by: 0.80, bias: (0, 0, 0))
+        }
+        guard let output = context.createCGImage(result, from: source.extent) else { return nil }
+        return UIImage(cgImage: output)
+    }
+
+    private static func scaled(_ image: CIImage, by factor: CGFloat, bias: (CGFloat, CGFloat, CGFloat)) -> CIImage {
+        image.applyingFilter("CIColorMatrix", parameters: [
+            "inputRVector": CIVector(x: factor, y: 0, z: 0, w: 0),
+            "inputGVector": CIVector(x: 0, y: factor, z: 0, w: 0),
+            "inputBVector": CIVector(x: 0, y: 0, z: factor, w: 0),
+            "inputBiasVector": CIVector(x: bias.0, y: bias.1, z: bias.2, w: 0)
+        ])
+    }
+
+    /// Mittlere Helligkeit 0…1.
+    static func brightness(_ image: CIImage) -> Double {
+        let filter = CIFilter.areaAverage()
+        filter.inputImage = image
+        filter.extent = image.extent
+        guard let output = filter.outputImage else { return 1 }
+        var pixel = [UInt8](repeating: 0, count: 4)
+        context.render(output, toBitmap: &pixel, rowBytes: 4, bounds: CGRect(x: 0, y: 0, width: 1, height: 1),
+                       format: .RGBA8, colorSpace: CGColorSpace(name: CGColorSpace.sRGB))
+        return (Double(pixel[0]) + Double(pixel[1]) + Double(pixel[2])) / 765
+    }
+}
+
+/// Eine Stelle auf der Seite. `rects` in Anteilen des Fotos, Ursprung oben links.
+struct PageMark: Identifiable, Equatable {
+    enum Look: Equatable {
+        /// Ganz verdeckt; `lifted` = das Ende steht hoch (als Nächstes dran).
+        case covered(lifted: Bool)
+        /// Von rechts abgezogen, 0…1. Bei 1 bleibt nur der Marker.
+        case peeled(CGFloat)
+        /// Aufgedeckt, heller Textmarker.
+        case known
+    }
+
+    let id: String
+    var rects: [CGRect]
+    var look: Look
+    var label = ""
+}
+
+/// Klebestreifen über einer Antwort. Beim Abziehen rollt das rechte Ende nach links und zeigt seine helle Unterseite.
+struct StripShape: View, Animatable {
+    var size: CGSize
+    var peeled: CGFloat
+    var lifted = false
+    @Environment(\.colorScheme) private var scheme
+
+    var animatableData: CGFloat {
+        get { peeled }
+        set { peeled = newValue }
+    }
+
+    private var w: CGFloat { size.width }
+    private var h: CGFloat { size.height }
+
+    var body: some View {
+        let dark = scheme == .dark
+        Canvas { context, _ in
+            guard peeled < 0.995 else { return }
+            context.translateBy(x: h, y: h)
+            draw(in: &context, dark: dark)
+        }
+        // Platz für das umgeschlagene Ende, das über den Streifen hinausragt.
+        .frame(width: w + 2 * h, height: 3 * h)
+        .allowsHitTesting(false)
+    }
+
+    private func draw(in context: inout GraphicsContext, dark: Bool) {
+        let edge = w * (1 - peeled)
+        let slant = h * 0.07
+        let isLifted = lifted && peeled <= 0.001
+        let curls = lifted || peeled > 0.001
+        let flat = quad(CGPoint(x: slant, y: 0), CGPoint(x: edge, y: 0), CGPoint(x: edge, y: h), CGPoint(x: 0, y: h))
+        var under = context
+        under.translateBy(x: 0, y: max(0.6, h * 0.035))
+        under.fill(flat, with: .color(Color(hex: 0x0A3B20).opacity(0.22)))
+        let top = Color(hex: dark ? 0x2BC673 : 0x1BB25F)
+        let bottom = Color(hex: dark ? 0x1BA85A : 0x0F9A4A)
+        context.fill(flat, with: .linearGradient(Gradient(colors: [top, bottom]), startPoint: .zero, endPoint: CGPoint(x: 0, y: h)))
+        var shine = Path()
+        shine.move(to: CGPoint(x: slant, y: 0.5))
+        shine.addLine(to: CGPoint(x: edge, y: 0.5))
+        context.stroke(shine, with: .color(.white.opacity(0.28)), lineWidth: max(0.6, h * 0.025))
+        guard curls else { return }
+
+        let flap = isLifted ? min(h * 0.62, w * 0.3) : min(w * peeled * 0.86, edge + h * 1.1)
+        let rise = isLifted ? -h * 0.10 : -h * 0.28
+        guard flap > 0.5 else { return }
+        var shadow = Path()
+        shadow.move(to: CGPoint(x: edge - h * 0.02, y: h * 0.04))
+        shadow.addCurve(to: CGPoint(x: edge - h * 0.02, y: h), control1: CGPoint(x: edge + h * 0.10, y: h * 0.2),
+                        control2: CGPoint(x: edge + h * 0.10, y: h * 0.8))
+        shadow.addLine(to: CGPoint(x: edge - flap, y: h + rise * 0.55))
+        shadow.addLine(to: CGPoint(x: edge - flap + slant * 1.5, y: rise))
+        shadow.closeSubpath()
+        context.drawLayer { layer in
+            layer.addFilter(.blur(radius: h * 0.09))
+            layer.translateBy(x: -h * 0.05, y: h * 0.13)
+            layer.fill(shadow, with: .color(Color(hex: 0x06331A).opacity(0.34)))
+        }
+        var fold = Path()
+        fold.move(to: CGPoint(x: edge, y: 0))
+        fold.addCurve(to: CGPoint(x: edge, y: h), control1: CGPoint(x: edge + h * 0.13, y: h * 0.22),
+                      control2: CGPoint(x: edge + h * 0.13, y: h * 0.78))
+        fold.addLine(to: CGPoint(x: edge - flap, y: h + rise))
+        fold.addLine(to: CGPoint(x: edge - flap + slant * 1.5, y: rise))
+        fold.closeSubpath()
+        let stops: [Gradient.Stop] = [
+            Gradient.Stop(color: Color(hex: dark ? 0x11713B : 0x0A7A39), location: 0),
+            Gradient.Stop(color: Color(hex: dark ? 0x7FE0AC : 0x8ADBB0), location: min(0.3, h * 0.16 / flap)),
+            Gradient.Stop(color: Color(hex: dark ? 0xA9EDC8 : 0xC4F0D7), location: min(0.55, h * 0.42 / flap)),
+            Gradient.Stop(color: Color(hex: dark ? 0x8FE3B6 : 0xA9E6C4), location: 1)
+        ]
+        context.fill(fold, with: .linearGradient(Gradient(stops: stops), startPoint: CGPoint(x: edge + h * 0.1, y: 0),
+                                                 endPoint: CGPoint(x: edge - flap, y: 0)))
+    }
+
+    private func quad(_ a: CGPoint, _ b: CGPoint, _ c: CGPoint, _ d: CGPoint) -> Path {
+        var path = Path()
+        path.addLines([a, b, c, d])
+        path.closeSubpath()
+        return path
+    }
+}
+
+/// Eine Skriptseite mit ihren Klebestreifen und Markern.
+struct ScriptPage: View {
+    let image: UIImage
+    let marks: [PageMark]
+    let width: CGFloat
+    /// Tipp auf einen Streifen.
+    var onMark: ((String) -> Void)?
+    /// Tipp daneben, Ort in Anteilen des Fotos.
+    var onPaper: ((CGPoint) -> Void)?
+    /// Streifen, der sich mit dem Finger abziehen lässt.
+    var pullID: String?
+    var onPull: (CGFloat) -> Void = { _ in }
+    var onPullEnd: (CGFloat) -> Void = { _ in }
+
+    @Environment(\.colorScheme) private var scheme
+
+    private var height: CGFloat { width * image.size.height / max(image.size.width, 1) }
+
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            Image(uiImage: image)
+                .resizable()
+                .frame(width: width, height: height)
+                .contentShape(Rectangle())
+                .onTapGesture(coordinateSpace: .local) { point in
+                    onPaper?(CGPoint(x: point.x / width, y: point.y / height))
+                }
+                .allowsHitTesting(onPaper != nil)
+                .accessibilityHidden(true)
+            ForEach(marks) { mark in
+                ForEach(Array(mark.rects.enumerated()), id: \.offset) { index, rect in
+                    strip(mark, box(for: rect), isFirst: index == 0)
+                }
+            }
+        }
+        .frame(width: width, height: height, alignment: .topLeading)
+        .shadow(color: Color(hex: 0x141822, opacity: scheme == .dark ? 0 : 0.10), radius: 10, y: 4)
+    }
+
+    /// Etwas größer als die erkannten Wörter, damit nichts hervorschaut.
+    private func box(for rect: CGRect) -> CGRect {
+        let box = CGRect(x: rect.minX * width, y: rect.minY * height, width: rect.width * width, height: rect.height * height)
+        return box.insetBy(dx: -max(1, box.height * 0.05), dy: -box.height * 0.07)
+    }
+
+    @ViewBuilder
+    private func strip(_ mark: PageMark, _ box: CGRect, isFirst: Bool) -> some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 3, style: .continuous)
+                .fill(scheme == .dark ? Color(hex: 0x34D27A, opacity: 0.30) : Color(hex: 0x26C468, opacity: 0.30))
+                .opacity(showsMarker(mark.look) ? 1 : 0)
+            // Immer dieselbe Ansicht, damit der Streifen vom Verdecken bis zum Abziehen durchgehend läuft.
+            StripShape(size: box.size, peeled: share(mark.look), lifted: mark.look == .covered(lifted: true))
+        }
+        .frame(width: box.width, height: box.height)
+        .overlay { if let onMark { touch(mark, isFirst: isFirst, action: onMark) } }
+        .overlay { if mark.id == pullID { pull(box) } }
+        .offset(x: box.minX, y: box.minY)
+    }
+
+    private func share(_ look: PageMark.Look) -> CGFloat {
+        switch look {
+        case .covered: return 0
+        case .peeled(let share): return share
+        case .known: return 1
+        }
+    }
+
+    private func showsMarker(_ look: PageMark.Look) -> Bool {
+        if case .covered = look { return false }
+        return true
+    }
+
+    private func touch(_ mark: PageMark, isFirst: Bool, action: @escaping (String) -> Void) -> some View {
+        Button { action(mark.id) } label: { Color.clear.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle()) }
+            .buttonStyle(.plain)
+            .accessibilityLabel(mark.label)
+            .accessibilityHidden(!isFirst)
+    }
+
+    /// Nach links ziehen deckt auf; losgelassen wird in `onPullEnd` entschieden.
+    private func pull(_ box: CGRect) -> some View {
+        Color.clear
+            .frame(minHeight: 56)
+            .contentShape(Rectangle())
+            .gesture(
+                DragGesture(minimumDistance: 12)
+                    .onChanged { onPull(min(1, max(0, -$0.translation.width / max(box.width, 44)))) }
+                    .onEnded { onPullEnd(min(1, max(0, -$0.translation.width / max(box.width, 44)))) }
+            )
+            .accessibilityHidden(true)
+    }
+}
+
+/// Lädt eine Seite und zeigt bis dahin ein leeres Blatt.
+struct PageLoader<Content: View>: View {
+    let page: PageRef
+    @ViewBuilder let content: (UIImage) -> Content
+    @Environment(\.colorScheme) private var scheme
+    @State private var loaded: UIImage?
+    @State private var loadedKey = ""
+
+    private var isDark: Bool { scheme == .dark }
+    private var key: String { page.key + (isDark ? "-dark" : "") }
+    private var image: UIImage? { PageStore.cached(page.key, dark: isDark) ?? (loadedKey == key ? loaded : nil) }
+
+    var body: some View {
+        Group {
+            if let image {
+                content(image)
+            } else {
+                Rectangle().fill(Palette.card).aspectRatio(1 / 1.414, contentMode: .fit)
+            }
+        }
+        .task(id: key) {
+            let wanted = key
+            let image = await PageStore.image(page, dark: isDark)
+            guard !Task.isCancelled else { return }
+            loaded = image
+            loadedKey = wanted
+        }
+    }
+}
+
+/// Die ganze Seite, leicht schräg wie ein Blatt auf dem Tisch; ragt etwas über den Rand.
+struct SheetView: View {
+    let page: PageRef
+    let marks: [PageMark]
+    var label = ""
+    var angle: Double = -1.6
+    var onMark: ((String) -> Void)?
+    var onPaper: ((CGPoint) -> Void)?
+
+    var body: some View {
+        PageLoader(page: page) { image in
+            GeometryReader { geo in
+                ScriptPage(image: image, marks: marks, width: geo.size.width, onMark: onMark, onPaper: onPaper)
+            }
+            .aspectRatio(image.size.width / max(image.size.height, 1), contentMode: .fit)
+        }
+        .rotationEffect(.degrees(angle))
+        .padding(.horizontal, -(Palette.margin + 10))
+        .accessibilityElement(children: onMark == nil ? .ignore : .contain)
+        .accessibilityLabel(label)
+    }
+}
+
+/// Ausschnitt der Seite: Die gesuchte Zeile ist klar und groß, der Rest tritt zurück.
+struct PageWindow: View {
+    let page: PageRef
+    let marks: [PageMark]
+    /// Zeile(n) der Stelle in Anteilen des Fotos.
+    let focus: CGRect
+    /// Höhe, auf der die Zeile steht.
+    let lineY: CGFloat
+    var angle: Double = -1.2
+    var pullID: String?
+    var onPull: (CGFloat) -> Void = { _ in }
+    var onPullEnd: (CGFloat) -> Void = { _ in }
+
+    var body: some View {
+        GeometryReader { geo in
+            PageLoader(page: page) { image in
+                let place = Self.place(focus, page: image.size, view: geo.size.width, lineY: lineY)
+                ZStack(alignment: .topLeading) {
+                    ScriptPage(image: image, marks: marks, width: place.width, pullID: pullID, onPull: onPull, onPullEnd: onPullEnd)
+                        .rotationEffect(.degrees(angle), anchor: UnitPoint(x: (geo.size.width / 2 - place.origin.x) / place.width, y: focus.midY))
+                        .offset(x: place.origin.x, y: place.origin.y)
+                    veil(half: place.height * focus.height / 2, height: geo.size.height)
+                }
+                .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
+            }
+            .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
+            .clipped()
+        }
+    }
+
+    /// Lage der Seite (in Punkten): so groß, dass die Zeile die Breite füllt, höchstens anderthalbfach.
+    static func place(_ focus: CGRect, page: CGSize, view: CGFloat, lineY: CGFloat) -> CGRect {
+        let width = min(max((view - 44) / max(focus.width, 0.05), view * 1.06), view * 1.5)
+        let height = width * page.height / max(page.width, 1)
+        let x = min(0, max(view - width, 22 - focus.minX * width))
+        return CGRect(x: x, y: lineY - focus.midY * height, width: width, height: height)
+    }
+
+    private func veil(half: CGFloat, height: CGFloat) -> some View {
+        let total = max(height, 1)
+        func at(_ y: CGFloat) -> CGFloat { min(1, max(0, y / total)) }
+        let stops: [Gradient.Stop] = [
+            Gradient.Stop(color: Palette.paper, location: at(lineY - half - 118)),
+            Gradient.Stop(color: Palette.paper.opacity(0.78), location: at(lineY - half - 20)),
+            Gradient.Stop(color: Palette.paper.opacity(0), location: at(lineY - half - 5)),
+            Gradient.Stop(color: Palette.paper.opacity(0), location: at(lineY + half + 5)),
+            Gradient.Stop(color: Palette.paper.opacity(0.78), location: at(lineY + half + 20)),
+            Gradient.Stop(color: Palette.paper, location: at(lineY + half + 118))
+        ]
+        return LinearGradient(stops: stops, startPoint: .top, endPoint: .bottom).allowsHitTesting(false)
+    }
+}
+
+/// Kleiner Streifen für Listen: verdeckt, gewusst (heller Marker) oder falsch.
+struct MiniStrip: View {
+    enum Mark { case covered, known, wrong }
+    let mark: Mark
+    var width: CGFloat = 26
+
+    var body: some View {
+        Group {
+            switch mark {
+            case .covered: StripShape(size: CGSize(width: width, height: 13), peeled: 0).frame(width: width, height: 13)
+            case .known: RoundedRectangle(cornerRadius: 2).fill(Palette.marker).frame(width: width, height: 13)
+            case .wrong:
+                Image(systemName: "xmark").font(.system(size: 12, weight: .bold)).foregroundStyle(Palette.redText).frame(width: width, height: 13)
+            }
+        }
+        .accessibilityHidden(true)
+    }
+}
