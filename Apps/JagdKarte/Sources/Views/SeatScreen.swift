@@ -60,7 +60,7 @@ struct SeatScreen: View {
                     ScrollView {
                         VStack(spacing: 0) {
                             // Bei sehr großer Schrift ein niedrigeres Bild: Urteil und Hauptknopf stehen im ersten Blick.
-                            picture(big ? SeatFrame(width: g.size.width, height: 500, mid: 325, ring: 84) : SeatFrame(width: g.size.width, rolling: top + 88),
+                            picture(big ? SeatFrame(width: g.size.width, height: 520, mid: 312, ring: 84) : SeatFrame(width: g.size.width, rolling: top + 88),
                                     fade: top + (big ? 150 : 112))
                                 .overlay(alignment: .top) { head.padding(.top, top) }
                                 .overlay(alignment: .bottom) { credits.padding(.horizontal, 20).padding(.bottom, SeatFrame.overlap + 10) }
@@ -196,6 +196,8 @@ struct SeatScreen: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
+        // Eine Zeile auch bei sehr großer Schrift, sonst läge sie über der Windrose.
+        .dynamicTypeSize(...DynamicTypeSize.large)
         .modifier(Halo())
     }
 

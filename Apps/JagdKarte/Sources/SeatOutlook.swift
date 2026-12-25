@@ -312,11 +312,16 @@ struct LightScale: Equatable {
         for label in wanted where result[label.id] == nil && label.width <= width {
             let half = label.width / 2
             let ideal = min(max(label.x, half), width - half)
-            let beside = taken.flatMap { [$0.upperBound + gap + half, $0.lowerBound - gap - half] }
-                .filter { abs($0 - ideal) <= slack && $0 >= half && $0 <= width - half }
-                .sorted { abs($0 - ideal) < abs($1 - ideal) }
-            let free = ([ideal] + beside).first { mid in
-                !taken.contains { mid - half < $0.upperBound + gap - 0.01 && mid + half > $0.lowerBound - gap + 0.01 }
+            var beside: [CGFloat] = []
+            for range in taken {
+                let spots: [CGFloat] = [range.upperBound + gap + half, range.lowerBound - gap - half]
+                beside += spots.filter { (spot: CGFloat) -> Bool in abs(spot - ideal) <= slack && spot >= half && spot <= width - half }
+            }
+            beside.sort { (a: CGFloat, b: CGFloat) -> Bool in abs(a - ideal) < abs(b - ideal) }
+            let free = ([ideal] + beside).first { (mid: CGFloat) -> Bool in
+                !taken.contains { (range: ClosedRange<CGFloat>) -> Bool in
+                    mid - half < range.upperBound + gap - 0.01 && mid + half > range.lowerBound - gap + 0.01
+                }
             }
             guard let mid = free else { continue }
             taken.append((mid - half)...(mid + half))

@@ -49,5 +49,4 @@ dark
 32-strecke-dunkel -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -startTab log -jk.dusk system
 33-ansitz-dunkel -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -startTab sit -jk.dusk system
 34-bezahlseite-dunkel -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -showPaywall YES -jk.dusk system
-light
 38-ansitz-laeuft-dunkel -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -shotOpen seatRunning -jk.dusk system
