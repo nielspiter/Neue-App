@@ -53,8 +53,38 @@ final class BefundTests: XCTestCase {
         XCTAssertEqual(extrem.zuHell, 2, "nie mehr als 2 Stufen dunkler")
     }
 
+    /// Viel reines Weiß: Die App sagt, dass nur noch etwas zu retten ist, statt „abgedunkelt“ zu melden.
+    func testAusgebranntWirdGenannt() throws {
+        let b = try XCTUnwrap(BefundRegeln.befunde(aus: m(licht: hell)).first)
+        XCTAssertTrue(b.ausgebrannt, "20 % reines Weiß")
+        XCTAssertEqual(BefundText.erledigt(b), T("fertig.ausgebrannt"))
+        XCTAssertEqual(BefundText.grenze(b), T("befund.ausgebrannt"))
+        var farbig = hell
+        farbig.farbverlust = 0.45
+        let nurFarbe = try XCTUnwrap(BefundRegeln.befunde(aus: m(licht: farbig)).first)
+        XCTAssertFalse(nurFarbe.ausgebrannt, "5 % reines Weiß")
+        XCTAssertNil(BefundText.grenze(nurFarbe))
+        XCTAssertNotEqual(BefundText.erledigt(nurFarbe), T("fertig.ausgebrannt"))
+    }
+
+    func testSchattenStreifenBleibtBegrenzt() {
+        let streifen = Korrektur.probestreifen(Korrektur(schatten: 1.5), art: .gesichtImSchatten)
+        XCTAssertEqual(streifen.map(\.schatten), [0.5, 1, 1.5, 2, 2.5])
+        XCTAssertEqual(Korrektur(schatten: 2.5).verschoben(.gesichtImSchatten, um: 1).schatten, 2.5)
+    }
+
+    /// Jeder Streifen trägt die Einheit seiner Sache.
+    func testStreifenHabenEineEinheit() {
+        XCTAssertEqual(BefundText.streifen(3), "+½")
+        XCTAssertEqual(BefundText.streifen(0, art: .horizont), "−1°")
+        XCTAssertEqual(BefundText.streifen(4, art: .zuBlau), "+12\u{00A0}%")
+        XCTAssertEqual(BefundText.gewaehlt(3), T("wert.stufe", "+½"))
+        XCTAssertEqual(BefundText.gewaehlt(1, art: .horizont), "−½°")
+        XCTAssertEqual(BefundText.gewaehlt(2, mitte: "Original"), "Original")
+    }
+
     func testGesichtImSchattenNurBeiGegenlicht() {
-        XCTAssertEqual(BefundRegeln.befunde(aus: m(gesicht: (hell: 0.0375, umgebung: 0.4))).first, Befund(art: .gesichtImSchatten, wert: 2.5))
+        XCTAssertEqual(BefundRegeln.befunde(aus: m(gesicht: (hell: 0.0375, umgebung: 0.4))).first, Befund(art: .gesichtImSchatten, wert: 1.5), "mehr als 1½ Stufen gibt Flecken")
         XCTAssertTrue(BefundRegeln.befunde(aus: m(gesicht: (hell: 0.05, umgebung: 0.08))).isEmpty, "dunkle Haut vor dunklem Grund ist kein Fehler")
         XCTAssertTrue(BefundRegeln.befunde(aus: m(gesicht: (hell: 0.1, umgebung: 0.4))).isEmpty, "dunkle Haut im Hellen ist kein Fehler")
     }

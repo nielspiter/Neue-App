@@ -59,6 +59,29 @@ extension View {
         background(Farbe.grund.ignoresSafeArea())
     }
 
+    /// Beim Rollen läuft kein Text hinter die Uhr.
+    func deckendeUhr() -> some View {
+        overlay(alignment: .top) { Color.clear.frame(height: 1).background(Farbe.grund, ignoresSafeAreaEdges: .top) }
+    }
+
+    /// Fester Hauptknopf unter der Seite. Der Inhalt läuft darüber weich aus.
+    func fuss<Inhalt: View>(zeigen: Bool = true, @ViewBuilder _ inhalt: () -> Inhalt) -> some View {
+        let fest = inhalt()
+        return safeAreaInset(edge: .bottom, spacing: 0) {
+            if zeigen {
+                fest
+                    .padding(.horizontal, 18)
+                    .padding(.vertical, 10)
+                    .frame(maxWidth: .infinity)
+                    .background(Farbe.grund)
+                    .overlay(alignment: .top) {
+                        LinearGradient(colors: [Farbe.grund.opacity(0), Farbe.grund], startPoint: .top, endPoint: .bottom)
+                            .frame(height: 24).offset(y: -24).allowsHitTesting(false)
+                    }
+            }
+        }
+    }
+
     /// Kleine Beschriftung in Grau, normale Schreibweise (v1: Versalien, nach Projektstandard verboten).
     func etikett(_ farbe: Color = Farbe.leise) -> some View {
         font(Schrift.etikett).foregroundStyle(farbe)
@@ -75,6 +98,10 @@ struct HauptKnopf: View {
         Button(action: aktion) {
             Text(titel)
                 .font(.headline)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 6)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1) // fest über der Leiste: höchstens ein Viertel der Seite
                 .frame(maxWidth: .infinity, minHeight: 54)
                 .foregroundStyle(Farbe.aufKnopf)
                 .background(aktiv ? Farbe.knopf : Farbe.leise, in: Capsule())
@@ -93,7 +120,8 @@ struct NebenKnopf: View {
         Button(action: aktion) {
             Text(titel)
                 .font(.headline)
-                .frame(maxWidth: .infinity, minHeight: 56)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                .frame(maxWidth: .infinity, minHeight: 54)
                 .foregroundStyle(Farbe.tinte)
                 .overlay(Capsule().stroke(Farbe.linie, lineWidth: 1.5))
         }

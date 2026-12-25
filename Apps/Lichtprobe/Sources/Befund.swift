@@ -24,10 +24,10 @@ struct Messung: Equatable, Sendable {
         var umgebung: Double
 
         /// Gegenlicht: Gesicht dunkel UND Umgebung deutlich hell. Dunkle Haut allein ist kein Fehler.
-        /// Ergebnis: So viele Stufen heller, bis das Gesicht mittelhell ist.
+        /// Ergebnis: So viele Stufen heller, höchstens 1½. Mehr holt aus dem Schatten nur Flecken und falsche Farben.
         var imSchatten: Double? {
             guard helligkeit <= 0.07, umgebung >= 0.35 else { return nil }
-            return min(3.5, max(1, LichtMass.halbe(log2(0.18 / max(helligkeit, 0.001)))))
+            return min(1.5, max(1, LichtMass.halbe(log2(0.18 / max(helligkeit, 0.001)))))
         }
     }
 }
@@ -44,6 +44,8 @@ struct Befund: Identifiable, Equatable, Sendable {
     var art: BefundArt
     /// Stärke in der Einheit der Art: Grad (horizont), Blendenstufen (dunkel/hell/gesichtImSchatten), Prozent Blau/Rot (Farbe), Kantenbreite (unscharf).
     var wert: Double
+    /// Nur bei „zu hell“: Ein großer Teil ist reines Weiß. Dort ist nichts mehr zu holen, und das sagt die App.
+    var ausgebrannt = false
     var reparierbar: Bool { art != .unscharf }
     var id: BefundArt { art }
 }
@@ -61,7 +63,7 @@ enum BefundRegeln {
             liste.append(Befund(art: .horizont, wert: (g * 10).rounded() / 10))
         }
         if let stufen = m.licht.zuDunkel { liste.append(Befund(art: .dunkel, wert: stufen)) }
-        if let stufen = m.licht.zuHell { liste.append(Befund(art: .hell, wert: stufen)) }
+        if let stufen = m.licht.zuHell { liste.append(Befund(art: .hell, wert: stufen, ausgebrannt: m.licht.weiss >= LichtMass.ausgebranntAb)) }
         // Ist das ganze Foto zu dunkel, hilft zuerst das; das Gesicht wird dabei mit heller.
         if m.licht.zuDunkel == nil, let stufen = m.gesicht?.imSchatten { liste.append(Befund(art: .gesichtImSchatten, wert: stufen)) }
         if let stich = m.farbe.stich {
@@ -101,7 +103,7 @@ struct Korrektur: Equatable, Codable, Sendable {
     var drehungGrad: Double = 0
     /// Blendenstufen. Heller: Lichter laufen weich aus. Dunkler: Weiß bleibt Weiß.
     var belichtung: Double = 0
-    /// Aufhellen der Schatten in Blendenstufen (0…3,5).
+    /// Aufhellen der Schatten in Blendenstufen (0…2,5).
     var schatten: Double = 0
     /// Ausgleich des Verhältnisses Blau/Rot in Prozent, positiv = wärmer.
     var waerme: Double = 0
@@ -135,7 +137,7 @@ struct Korrektur: Equatable, Codable, Sendable {
         switch art {
         case .horizont: k.drehungGrad += s
         case .dunkel, .hell: k.belichtung += s
-        case .gesichtImSchatten: k.schatten = min(3.5, max(0, schatten + s))
+        case .gesichtImSchatten: k.schatten = min(2.5, max(0, schatten + s))
         case .zuBlau, .zuWarm: k.waerme = min(60, max(-40, waerme + s * 12))
         case .unscharf: break
         }
@@ -238,34 +240,52 @@ struct Labor: @unchecked Sendable {
     }
 
     /// Ausgangswert je Helligkeit für `stufen` Blenden. Heller: verdoppelt je Stufe, oberhalb von 0,8 weich auslaufend.
-    /// Dunkler: Tiefen und Mitten sinken, Weiß bleibt Weiß (sonst würde ausgebranntes Weiß nur grau).
+    /// Dunkler: Mitten sinken, Weiß bleibt Weiß (sonst würde ausgebranntes Weiß nur grau), Tiefen sinken nur gut halb so stark
+    /// (sonst werden Fugen und Schatten zu harten schwarzen Strichen).
     static func belichtungsFaktor(_ hell: Double, _ stufen: Double) -> Double {
+        guard stufen > 0 else {
+            let t = min(1, max(0, (log2(max(hell, 0.0001)) - log2(0.02)) / (log2(0.25) - log2(0.02))))
+            let mitte = t * t * (3 - 2 * t)
+            let g = pow(2, stufen * 0.55) * (1 - mitte) + pow(2, stufen) * mitte
+            return g / (1 - (1 - g) * hell)
+        }
         let g = pow(2, stufen)
-        guard stufen > 0 else { return g / (1 - (1 - g) * hell) }
         let y = g * hell
         guard y > 0.8 else { return g }
         return g * (0.8 + 0.2 * (1 - exp(-(y - 0.8) / 0.2))) / y
     }
 
     private func belichtet(_ bild: CIImage, _ stufen: Double) -> CIImage {
-        verstaerkt(bild, nach: helligkeitsBild(bild), hoechstens: max(0, stufen)) { Self.belichtungsFaktor($0, stufen) }
+        // Beim Abdunkeln zählen Rot und Blau mehr als fürs Auge: Ausgelaufenes Gelb gilt sonst als fast weiß und bliebe grell stehen.
+        let anteile = stufen < 0 ? CIVector(x: 0.2, y: 0.62, z: 0.18, w: 0) : CIVector(x: 0.2126, y: 0.7152, z: 0.0722, w: 0)
+        return verstaerkt(bild, nach: helligkeitsBild(bild, anteile), hoechstens: max(0, stufen)) { Self.belichtungsFaktor($0, stufen) }
     }
 
-    /// Hellt nur dunkle Bereiche auf, höchstens um `stufen` Blenden; ab hellem Mittelgrau bleibt alles, wie es war.
-    /// Gerechnet wird mit der weichgezeichneten Helligkeit: Kanten im Gesicht bleiben erhalten.
+    /// Hellt nur dunkle Bereiche auf und hält Haut warm (`Schattenkarte`).
     private func schattenAufgehellt(_ bild: CIImage, _ stufen: Double) -> CIImage {
-        let weich = helligkeitsBild(bild).clampedToExtent()
-            .applyingGaussianBlur(sigma: max(bild.extent.width, bild.extent.height) * 0.008).cropped(to: bild.extent)
-        return verstaerkt(bild, nach: weich, hoechstens: stufen) { hell in
-            hell >= 0.4 ? 1 : min(pow(2, stufen), pow(max(hell, 0.0001) / 0.4, -0.75))
+        let r = raster(bild, kante: CGFloat(Schattenkarte.kante)), e = bild.extent
+        let f = Schattenkarte.faktoren(r, stufen: stufen)
+        // Die Karte bleibt unter 1; der größte Faktor steckt in einer eigenen Belichtung.
+        let teiler = max(1, f.max() ?? 1)
+        var px = [Float](repeating: 1, count: r.anzahl * 4)
+        for i in 0..<r.anzahl {
+            px[i * 4] = f[i * 3] / teiler
+            px[i * 4 + 1] = f[i * 3 + 1] / teiler
+            px[i * 4 + 2] = f[i * 3 + 2] / teiler
         }
+        let daten = px.withUnsafeBufferPointer { Data(buffer: $0) }
+        let klein = CIImage(bitmapData: daten, bytesPerRow: r.breite * 16, size: CGSize(width: r.breite, height: r.hoehe),
+                            format: .RGBAf, colorSpace: CGColorSpace(name: CGColorSpace.linearSRGB))
+        let gross = CGAffineTransform(scaleX: e.width / CGFloat(r.breite), y: e.height / CGFloat(r.hoehe))
+            .concatenating(CGAffineTransform(translationX: e.minX, y: e.minY))
+        let karte = klein.clampedToExtent().transformed(by: gross).cropped(to: e)
+        return multipliziert(bild, karte, stufen: log2(Double(teiler)))
     }
 
     /// Graubild der linearen Helligkeit.
-    private func helligkeitsBild(_ bild: CIImage) -> CIImage {
+    private func helligkeitsBild(_ bild: CIImage, _ v: CIVector) -> CIImage {
         let f = CIFilter.colorMatrix()
         f.inputImage = bild
-        let v = CIVector(x: 0.2126, y: 0.7152, z: 0.0722, w: 0)
         f.rVector = v
         f.gVector = v
         f.bVector = v
@@ -291,14 +311,19 @@ struct Labor: @unchecked Sendable {
         f.curvesDomain = CIVector(x: 0, y: 1)
         f.colorSpace = CGColorSpace(name: CGColorSpace.sRGB)!
         guard let karte = f.outputImage else { return bild }
+        return multipliziert(bild, karte, stufen: hoechstens)
+    }
+
+    /// Foto mal Karte, danach `stufen` Blenden heller.
+    private func multipliziert(_ bild: CIImage, _ karte: CIImage, stufen: Double) -> CIImage {
         let mal = CIFilter.multiplyCompositing()
         mal.inputImage = bild
         mal.backgroundImage = karte
         guard let out = mal.outputImage?.cropped(to: bild.extent) else { return bild }
-        guard hoechstens > 0 else { return out }
+        guard stufen > 0 else { return out }
         let heller = CIFilter.exposureAdjust()
         heller.inputImage = out
-        heller.ev = Float(hoechstens)
+        heller.ev = Float(stufen)
         return heller.outputImage ?? out
     }
 

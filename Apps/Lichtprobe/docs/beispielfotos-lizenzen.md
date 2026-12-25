@@ -11,7 +11,7 @@ Quelle „GB82“: https://github.com/gianni-rosato/gb82-image-set, CC0 1.0.
 | Datei | Vorlage | Lizenz | verändert |
 | --- | --- | --- | --- |
 | beispiel-kueste.jpg | imazen-26 Nr. 11411 | Public Domain | 2 Blenden dunkler gemacht; die Schieflage (2,5°) ist echt |
-| begruessung.jpg | dieselbe | Public Domain | links wie oben, rechts mit den Formeln der App gerichtet (+2 Stufen, 2,5°) |
+| begruessung.jpg (seit 25.12. nicht mehr gezeigt) | dieselbe | Public Domain | links wie oben, rechts mit den Formeln der App gerichtet (+2 Stufen, 2,5°) |
 | beispiel-brandung.jpg | imazen-26 Nr. 11402 | Public Domain | nein; die Schieflage (4,3°) ist echt |
 | beispiel-hell.jpg | imazen-26 Nr. 11498 | Public Domain | 2 Blenden heller gemacht |
 | beispiel-kuehl.jpg | imazen-26 Nr. 11488 | Public Domain | nein |

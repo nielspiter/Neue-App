@@ -27,10 +27,19 @@ struct SerienBild: Identifiable {
     /// Was die gesicherte Kopie nicht mehr kann (Live, HDR, …).
     var verluste: [Bildwerk.Verlust] = []
 
-    /// Unscharf oder deutlich gekippt (ab 3°): Darüber entscheidet der Mensch.
-    var brauchtBlick: Bool {
-        befunde.contains { !$0.reparierbar || ($0.art == .horizont && abs($0.wert) >= BefundRegeln.horizontAnsehenAb) }
+    /// Ist ein Gesicht im Bild? Nur dann steht im Probestreifen der Hinweis zur Haut.
+    var gesicht = false
+
+    /// Warum ein Mensch hinsehen soll.
+    enum Grund: String { case unscharf, schief, ausgebrannt }
+
+    /// Unscharf, deutlich gekippt (ab 3°) oder teils ausgebrannt: Darüber entscheidet der Mensch.
+    var grund: Grund? {
+        if befunde.contains(where: { !$0.reparierbar }) { return .unscharf }
+        if befunde.contains(where: { $0.art == .horizont && abs($0.wert) >= BefundRegeln.horizontAnsehenAb }) { return .schief }
+        return befunde.contains(where: \.ausgebrannt) ? .ausgebrannt : nil
     }
+    var brauchtBlick: Bool { grund != nil }
 
     var lage: Lage {
         if gesichert { return .gesichert }
@@ -46,12 +55,13 @@ struct SerienBild: Identifiable {
     /// Prüft ein Foto und richtet die Vorschau. Farbe nur, wenn der Nutzer „Farbe mitrichten“ eingeschaltet hat.
     static func pruefen(_ original: CIImage, item: PhotosPickerItem? = nil, mitFarbe: Bool, quelle: Data? = nil) -> SerienBild? {
         let klein = Bildwerk.verkleinert(original, kante: 600)
-        let befunde = BefundRegeln.befunde(aus: Bildwerk.labor.messen(original))
+        let messung = Bildwerk.labor.messen(original)
+        let befunde = BefundRegeln.befunde(aus: messung)
         let k = Korrektur.vorschlag(fuer: befunde, mitFarbe: mitFarbe)
         guard let vor = Bildwerk.ui(klein), let nach = Bildwerk.ui(Bildwerk.labor.anwenden(k, auf: klein)) else { return nil }
         let live = item?.supportedContentTypes.contains { $0.conforms(to: .livePhoto) } ?? false
         return SerienBild(item: item, vorschau: klein, vorher: vor, nachher: nach, befunde: befunde, korrektur: k,
-                          verluste: Bildwerk.verluste(quelle, istLive: live))
+                          verluste: Bildwerk.verluste(quelle, istLive: live), gesicht: messung.gesicht != nil)
     }
 
     mutating func neueKorrektur(_ k: Korrektur) {
@@ -205,6 +215,7 @@ struct SerieView: View {
     @State private var auswahl: [PhotosPickerItem] = []
     @State private var ansicht: SerienZiel?
     @State private var zeigeAuswahl = false
+    @Environment(\.dynamicTypeSize) private var schrift
 
     struct SerienZiel: Identifiable { let id: UUID }
 
@@ -213,24 +224,31 @@ struct SerieView: View {
     private var ansehen: [SerienBild] { bilder.filter { $0.lage == .ansehen } }
     private var sortiert: [SerienBild] { bilder.filter(\.brauchtBlick) + bilder.filter { !$0.brauchtBlick } }
 
+    private var zeigtEinstieg: Bool { !core.purchases.hasAccess || (bilder.isEmpty && !serie.arbeitet) }
+
     var body: some View {
-        VStack(spacing: 0) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
+        Group {
+            if zeigtEinstieg && !schrift.isAccessibilitySize {
+                // Die fünf Fotos nehmen allen Platz, den Text und Knopf übrig lassen.
+                VStack(alignment: .leading, spacing: 16) {
                     kopf
-                    if !core.purchases.hasAccess || (bilder.isEmpty && !serie.arbeitet) {
-                        einstieg
-                    } else {
-                        raster
-                    }
+                    einstieg
                 }
                 .padding(.horizontal, 18)
-                .padding(.bottom, 24)
+                .padding(.bottom, 8)
+            } else {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 14) {
+                        kopf
+                        if zeigtEinstieg { einstieg } else { raster }
+                    }
+                    .padding(.horizontal, 18)
+                    .padding(.bottom, 32)
+                }
+                .deckendeUhr()
             }
-            hauptknopf
-                .padding(.horizontal, 18)
-                .padding(.vertical, 10)
         }
+        .fuss { hauptknopf }
         .laborGrund()
         .photosPicker(isPresented: $zeigeAuswahl, selection: $auswahl, maxSelectionCount: AppRecipe.serieMax,
                       matching: .images, preferredItemEncoding: .current)
@@ -286,17 +304,14 @@ struct SerieView: View {
         .accessibilityLabel(T("serie.mehr"))
     }
 
-    /// Vor der Auswahl (und ohne Voll): was die Serie tut, mit Beispielfotos statt grauer Kästen.
+    /// Vor der Auswahl (und ohne Voll): fünf verschiedene Fotos nebeneinander, so wie die Serie sie nimmt.
     private var einstieg: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Text(T("serie.leer")).font(Schrift.text).foregroundStyle(Farbe.leise)
+        VStack(alignment: .leading, spacing: 14) {
+            FuenfFelder(bilder: Self.beispiele, einMotiv: false, ecken: 6)
+                .frame(height: schrift.isAccessibilitySize ? 180 : nil)
+                .frame(minHeight: 160)
+            Text(T("serie.leer")).font(Schrift.kopf).foregroundStyle(Farbe.tinte)
                 .fixedSize(horizontal: false, vertical: true)
-            LazyVGrid(columns: Self.spalten, spacing: 4) {
-                ForEach(Array(["stadt", "wiese", "hund", "berge", "fruehstueck", "katze"].enumerated()), id: \.element) { i, name in
-                    SerienKachel(bild: UIImage(named: "beispiel-\(name).jpg"), punkt: i == 0)
-                }
-            }
-            .accessibilityHidden(true)
             if core.purchases.hasAccess {
                 Toggle(isOn: $serie.mitFarbe) {
                     VStack(alignment: .leading, spacing: 2) {
@@ -306,24 +321,46 @@ struct SerieView: View {
                 }
                 .tint(Farbe.cyan)
             } else {
-                Text(T("serie.voll")).font(Schrift.text).foregroundStyle(Farbe.tinte)
+                Text(vollZeile).font(Schrift.klein).foregroundStyle(Farbe.leise)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             if let meldung = serie.meldung { Text(meldung).font(Schrift.klein).foregroundStyle(Farbe.cyan) }
         }
     }
 
+    private static let beispiele: [UIImage] = ["stadt", "wiese", "hund", "fruehstueck", "katze"].compactMap { UIImage(named: "beispiel-\($0).jpg") }
+
+    /// Preis erst, wenn Apple ihn genannt hat.
+    private var vollZeile: String {
+        guard let jahr = Tarif.alle(core.purchases).first(where: { $0.art == .jahr }) else { return T("serie.voll") }
+        return T("serie.voll.preis", jahr.zeile)
+    }
+
     private static let spalten = Array(repeating: GridItem(.flexible(), spacing: 4), count: 3)
+
+    /// Grund in einem Wort, solange über das Foto noch nicht entschieden ist.
+    private func kapsel(_ bild: SerienBild) -> String? {
+        guard bild.lage == .ansehen, let grund = bild.grund else { return nil }
+        return T("serie.kurz.\(grund.rawValue)")
+    }
+
+    /// „Foto 3: Stark gedreht, Rand prüfen“.
+    private func vorlesen(_ bild: SerienBild) -> String {
+        let nr = (bilder.firstIndex { $0.id == bild.id } ?? 0) + 1
+        if bild.lage == .ansehen, let grund = bild.grund { return T("serie.bild", nr, T("serie.grund.\(grund.rawValue)")) }
+        return T("serie.bild", nr, T("serie.lage.\(String(describing: bild.lage))"))
+    }
 
     private var raster: some View {
         VStack(alignment: .leading, spacing: 14) {
+            if bilder.isEmpty { BalkenLauf().frame(maxWidth: .infinity, minHeight: 380) }
             LazyVGrid(columns: Self.spalten, spacing: 4) {
                 ForEach(sortiert) { bild in
                     Button { ansicht = SerienZiel(id: bild.id) } label: {
-                        SerienKachel(bild: bild.nachher, punkt: bild.lage == .ansehen, blass: bild.lage == .weggelassen)
+                        SerienKachel(bild: bild.nachher, kapsel: kapsel(bild), blass: bild.lage == .weggelassen)
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel(T("serie.bild", (bilder.firstIndex { $0.id == bild.id } ?? 0) + 1,
-                                          T("serie.lage.\(String(describing: bild.lage))")))
+                    .accessibilityLabel(vorlesen(bild))
                 }
             }
             if let meldung = serie.meldung {
@@ -351,23 +388,28 @@ struct SerieView: View {
     }
 }
 
-/// Ein Feld des Rasters: Foto quadratisch, Ecken 8, gelber Punkt nur, wenn ein Blick nötig ist.
+/// Ein Feld des Rasters: Foto quadratisch, Ecken 6 wie die Streifen. Wo ein Blick nötig ist, steht der Grund im Foto.
 struct SerienKachel: View {
     let bild: UIImage?
-    var punkt = false
+    var kapsel: String?
     var blass = false
 
     var body: some View {
         Farbe.flaeche
             .aspectRatio(1, contentMode: .fit)
             .overlay { if let bild { Image(uiImage: bild).resizable().scaledToFill() } }
-            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-            .overlay(alignment: .topTrailing) {
-                if punkt {
-                    Circle().fill(Farbe.hinweis)
-                        .frame(width: 8, height: 8)
-                        .padding(1.5)
-                        .background(Color.white, in: Circle())
+            .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+            .overlay(alignment: .bottomLeading) {
+                if let kapsel {
+                    Text(kapsel)
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(Color.black)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 3)
+                        .background(Farbe.gelb, in: Capsule())
                         .padding(6)
                 }
             }
@@ -407,7 +449,7 @@ struct SerienBildAnsicht: View {
         .laborGrund()
         .sheet(item: $streifen) { ziel in
             if let stelle {
-                ProbestreifenView(vorschau: bilder[stelle].vorschau, befunde: bilder[stelle].befunde,
+                ProbestreifenView(vorschau: bilder[stelle].vorschau, befunde: bilder[stelle].befunde, mitGesicht: bilder[stelle].gesicht,
                                   korrektur: bilder[stelle].korrektur, ziel: ziel) { k in
                     bilder[stelle].neueKorrektur(k)
                     bilder[stelle].selbstGewaehlt = true
@@ -421,14 +463,21 @@ struct SerienBildAnsicht: View {
     private func inhalt(_ bild: SerienBild, _ stelle: Int) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                FotoFlaeche(bild: vorher ? bild.vorher : bild.nachher)
-                    .overlay(alignment: .bottom) { HaltenPille(vorher: vorher) }
+                let unveraendert = bild.korrektur == Korrektur()
+                FotoFlaeche(bild: vorher ? bild.vorher : bild.nachher, mindestens: 0.8,
+                            marke: T(vorher || unveraendert ? "streifen.original" : "ergebnis.gerichtet"),
+                            hinweis: vorher || unveraendert ? nil : T("ergebnis.halten"))
                     .onLongPressGesture(minimumDuration: 0.05, maximumDistance: 40, perform: {}, onPressingChanged: { vorher = $0 })
                     .accessibilityLabel(T("ergebnis.bild"))
+                if let grund = bild.grund {
+                    Text(T("serie.grund.\(grund.rawValue)")).font(Schrift.kopf).foregroundStyle(Farbe.tinte)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 if bild.befunde.isEmpty {
                     Text(T("befund.keiner")).font(Schrift.text).foregroundStyle(Farbe.tinte)
                 }
-                ForEach(bild.befunde) { b in
+                // Was schon als Grund oben steht, kommt nicht noch einmal.
+                ForEach(bild.befunde.filter { $0.reparierbar && !$0.ausgebrannt }) { b in
                     PunktZeile(farbe: Farbe.marke(b.art), text: BefundText.ergebnis(b, korrektur: bild.korrektur))
                 }
                 Button(T("streifen.mini")) {

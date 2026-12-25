@@ -15,6 +15,8 @@ struct ProbestreifenView: View {
     @Environment(\.dynamicTypeSize) private var schrift
     let vorschau: CIImage
     let befunde: [Befund]
+    /// Ist ein Gesicht im Bild? Nur dann steht der Hinweis zur Haut da.
+    let mitGesicht: Bool
     /// Bekommt die gewählte Korrektur, wenn alle Punkte durch sind.
     let fertig: (Korrektur) -> Void
 
@@ -27,9 +29,10 @@ struct ProbestreifenView: View {
     @State private var fein = false
     @State private var feinWert = 0.0
 
-    init(vorschau: CIImage, befunde: [Befund], korrektur: Korrektur, ziel: StreifenZiel, fertig: @escaping (Korrektur) -> Void) {
+    init(vorschau: CIImage, befunde: [Befund], mitGesicht: Bool, korrektur: Korrektur, ziel: StreifenZiel, fertig: @escaping (Korrektur) -> Void) {
         self.vorschau = vorschau
         self.befunde = befunde
+        self.mitGesicht = mitGesicht
         self.fertig = fertig
         _korrektur = State(initialValue: korrektur)
         _art = State(initialValue: ziel.art)
@@ -45,6 +48,10 @@ struct ProbestreifenView: View {
         let name = T("streifen.art.\(art.rawValue)")
         guard let i = punkte.firstIndex(of: art) else { return name }
         return T("streifen.kopf", i + 1, name)
+    }
+    private var erklaerung: String {
+        let text = T("streifen.erklaerung.\(art.rawValue)")
+        return mitGesicht && art != .horizont ? text + " " + T("streifen.haut") : text
     }
     private struct Auftrag: Equatable { var art: BefundArt; var fein: Double }
 
@@ -63,12 +70,12 @@ struct ProbestreifenView: View {
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
-                    LebenderStreifen(bilder: bilder, gewaehlt: $gewaehlt, gefuellt: $gefuellt, hoehe: hoehe)
+                    LebenderStreifen(bilder: bilder, gewaehlt: $gewaehlt, gefuellt: $gefuellt, hoehe: hoehe, art: art)
                     VStack(alignment: .leading, spacing: 8) {
-                        Text(gewaehlt == 2 ? T("streifen.vorschlag") : T("streifen.stufe", BefundText.streifen(gewaehlt)))
+                        Text(gewaehlt == 2 ? T("streifen.vorschlag") : T("streifen.gewaehlt", BefundText.gewaehlt(gewaehlt, art: art)))
                             .font(Schrift.kopf)
                             .foregroundStyle(Farbe.tinte)
-                        Text(T("streifen.erklaerung.\(art.rawValue)"))
+                        Text(erklaerung)
                             .font(Schrift.klein)
                             .foregroundStyle(Farbe.leise)
                             .fixedSize(horizontal: false, vertical: true)
@@ -113,6 +120,7 @@ struct ProbestreifenView: View {
         guard !Task.isCancelled else { return }
         stufen = neu
         bilder = gerechnet
+        Bildwerk.fotoBereit()
     }
 
     private func weiter() {

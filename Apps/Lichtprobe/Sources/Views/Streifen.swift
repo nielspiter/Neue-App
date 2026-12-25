@@ -9,7 +9,10 @@ struct LebenderStreifen: View {
     @Binding var gewaehlt: Int
     /// Die gewählte Stufe füllt das ganze Bild.
     @Binding var gefuellt: Bool
-    var hoehe: CGFloat = 300
+    /// nil = so hoch, wie Platz ist.
+    var hoehe: CGFloat? = 300
+    var art: BefundArt = .dunkel
+    var mitte = T("streifen.mitte")
 
     private static let abstand: CGFloat = 2
 
@@ -17,13 +20,14 @@ struct LebenderStreifen: View {
         VStack(spacing: 8) {
             GeometryReader { geo in flaeche(geo.size) }
                 .frame(height: hoehe)
+                .frame(minHeight: 160)
                 .accessibilityElement()
                 .accessibilityLabel(T("streifen.name"))
-                .accessibilityValue(T("streifen.stufe", BefundText.streifen(gewaehlt)))
+                .accessibilityValue(BefundText.gewaehlt(gewaehlt, art: art, mitte: mitte))
                 .accessibilityAdjustableAction { richtung in
                     waehle(gewaehlt + (richtung == .increment ? 1 : -1))
                 }
-            StufenWerte(gewaehlt: gewaehlt) { waehle($0) }
+            StufenWerte(gewaehlt: gewaehlt, art: art, mitte: mitte) { waehle($0) }
         }
     }
 
@@ -89,7 +93,9 @@ struct LebenderStreifen: View {
 
 /// Die fünf Werte unter einem Streifen. Kein Text liegt auf dem Foto.
 struct StufenWerte: View {
-    let gewaehlt: Int
+    /// nil = noch keiner gewählt.
+    let gewaehlt: Int?
+    var art: BefundArt = .dunkel
     var mitte = T("streifen.mitte")
     let aktion: (Int) -> Void
 
@@ -97,7 +103,7 @@ struct StufenWerte: View {
         HStack(spacing: 2) {
             ForEach(0..<5, id: \.self) { i in
                 Button { aktion(i) } label: {
-                    Text(BefundText.streifen(i, mitte: mitte))
+                    Text(BefundText.streifen(i, art: art, mitte: mitte))
                         .font(.system(.footnote, design: .rounded, weight: i == gewaehlt ? .semibold : .regular))
                         .foregroundStyle(i == gewaehlt ? Farbe.cyan : Farbe.leise)
                         .lineLimit(1)
@@ -107,18 +113,20 @@ struct StufenWerte: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(T("streifen.stufe", BefundText.streifen(i, mitte: mitte)))
+                .accessibilityLabel(BefundText.gewaehlt(i, art: art, mitte: mitte))
                 .accessibilityAddTraits(i == gewaehlt ? .isSelected : [])
             }
         }
     }
 }
 
-/// Fünf kleine Belichtungsstufen in eigener Reihe unter dem Foto; ein Tipp auf ein Feld öffnet den großen Streifen mit dieser Stufe.
+/// Fünf kleine Streifen in eigener Reihe unter dem Foto. Ein Tipp zeigt diese Fassung sofort groß darüber.
 struct StreifenReihe: View {
     let bilder: [UIImage]
-    let gewaehlt: Int
+    /// Umrandet ist nur, was darüber gerade groß zu sehen ist; nil = keiner davon.
+    let gewaehlt: Int?
     let mitte: String
+    var hoehe: CGFloat = 64
     let aktion: (Int) -> Void
 
     var body: some View {
@@ -127,7 +135,7 @@ struct StreifenReihe: View {
                 ForEach(0..<5, id: \.self) { i in
                     Button { aktion(i) } label: {
                         Farbe.flaeche
-                            .frame(maxWidth: .infinity, minHeight: 56, maxHeight: 56)
+                            .frame(maxWidth: .infinity, minHeight: hoehe, maxHeight: hoehe)
                             .overlay {
                                 if i < bilder.count { Image(uiImage: bilder[i]).resizable().scaledToFill() }
                             }

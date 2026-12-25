@@ -68,6 +68,12 @@ enum BefundText {
         }
     }
 
+    /// Kleine Zeile unter dem Befund, wenn die Reparatur Grenzen hat.
+    static func grenze(_ b: Befund) -> String? {
+        if !b.reparierbar { return T("befund.nichtReparierbar") }
+        return b.ausgebrannt ? T("befund.ausgebrannt") : nil
+    }
+
     /// „½ Stufe“, „1 Stufe“, „1½ Stufen“.
     static func blenden(_ wert: Double) -> String { T(wert <= 1 ? "wert.stufe" : "wert.stufen", wert.stufe) }
 
@@ -98,7 +104,7 @@ enum BefundText {
         switch b.art {
         case .horizont: return T("fertig.horizont", abs(b.wert).oneDecimal)
         case .dunkel: return T("fertig.dunkel", blenden(b.wert))
-        case .hell: return T("fertig.hell", blenden(b.wert))
+        case .hell: return b.ausgebrannt ? T("fertig.ausgebrannt") : T("fertig.hell", blenden(b.wert))
         case .gesichtImSchatten: return T("fertig.gesicht", blenden(b.wert))
         case .zuBlau: return T("fertig.zuBlau")
         case .zuWarm: return T("fertig.zuWarm")
@@ -106,8 +112,19 @@ enum BefundText {
         }
     }
 
-    /// Beschriftung der fünf Streifen. Die Mitte trägt ein Wort: Eine „0“ sähe nach „unverändert“ aus, dort steht aber der Vorschlag.
-    static func streifen(_ i: Int, mitte: String = T("streifen.mitte")) -> String { i == 2 ? mitte : ["−1", "−½", "", "+½", "+1"][i] }
+    /// Beschriftung der fünf Streifen in der Einheit der Sache: Stufen beim Licht, Grad beim Horizont, Prozent bei der Farbe.
+    /// Die Mitte trägt ein Wort: Eine „0“ sähe nach „unverändert“ aus, dort steht aber der Vorschlag.
+    static func streifen(_ i: Int, art: BefundArt = .dunkel, mitte: String = T("streifen.mitte")) -> String {
+        if i == 2 { return mitte }
+        if art.istFarbe { return ["−12\u{00A0}%", "−6\u{00A0}%", "", "+6\u{00A0}%", "+12\u{00A0}%"][i] }
+        return ["−1", "−½", "", "+½", "+1"][i] + (art == .horizont ? "°" : "")
+    }
+
+    /// Der gewählte Streifen als Satzteil, beim Licht mit dem Wort „Stufe“.
+    static func gewaehlt(_ i: Int, art: BefundArt = .dunkel, mitte: String = T("streifen.mitte")) -> String {
+        let text = streifen(i, art: art, mitte: mitte)
+        return i == 2 || art.istFarbe || art == .horizont ? text : T("wert.stufe", text)
+    }
 
     /// Satz unter „Nichts zu richten“: nennt nur, was wirklich gemessen wurde, und sagt offen, was nicht.
     static func unauffaellig(_ m: Messung) -> String {

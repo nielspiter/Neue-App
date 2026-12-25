@@ -78,6 +78,11 @@ struct LichtMass: Equatable, Sendable {
     /// Mittlere Helligkeit der Punkte, die noch Zeichnung haben (ohne reines Weiß), linear.
     var zeichnung: Double
 
+    /// Anteil reinen Weißes.
+    var weiss: Double { max(0, ausgefressen - farbverlust) }
+    /// Ab so viel reinem Weiß sagt die App, dass nur noch etwas zu retten ist.
+    static let ausgebranntAb = 0.10
+
     /// Ein ausgewogenes Foto (für Tests und Beispiele).
     static let ausgewogen = LichtMass(lichter: 0.95, median: 0.18, ausgefressen: 0, farbverlust: 0, zeichnung: 0.18)
 

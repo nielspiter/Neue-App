@@ -2,8 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Start „Licht“ (Platz 1: Befund-Zettel): letztes Foto mit Markierungen, Probestreifen in eigener Reihe darunter,
-/// nummerierte Befund-Liste, unten „Alles richten“ und „Anderes Foto“.
+/// Start „Licht“: das Foto mit Markierungen und seinem Namen („Original“), darunter fünf Fassungen, die auf Tipp groß erscheinen,
+/// dann die nummerierte Befund-Liste. Fest unten der eine Hauptknopf.
 struct LichtView: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.modelContext) private var context
@@ -16,43 +16,64 @@ struct LichtView: View {
     @State private var zeigeOriginal = false
     @State private var rechnet = false
     @State private var letzterAbzug: Abzug?
+    /// Die fünf Fassungen unter dem Foto. Gewählt = groß zu sehen; vor dem Richten ist zuerst keine gewählt.
+    @State private var fassungen: [UIImage] = []
+    @State private var stufen: [Korrektur] = []
+    @State private var gewaehlt: Int?
+    /// Mitte des Streifens, wenn sie im großen Probestreifen verändert wurde; sonst der Vorschlag.
+    @State private var eigeneMitte: Korrektur?
     /// Probestreifen auf dem leeren Start (Beispielfoto).
     @State private var startBilder: [UIImage] = []
     @State private var startStufe = 2
     @State private var startGefuellt = false
     @Environment(\.dynamicTypeSize) private var schriftgroesse
+    /// Der Kreis wächst mit seiner Nummer, höchstens auf doppelte Größe.
+    @ScaledMetric(relativeTo: .footnote) private var nummerRoh: CGFloat = 26
+    private var nummer: CGFloat { min(52, nummerRoh) }
+
+    private var grosseSchrift: Bool { schriftgroesse.isAccessibilitySize }
+    private var istLeer: Bool { !pruefung.hatFoto && !pruefung.arbeitet }
 
     var body: some View {
-        VStack(spacing: 0) {
-            ScrollView {
+        Group {
+            if istLeer && !grosseSchrift {
+                // Der Streifen nimmt allen Platz, den Text und Knopf übrig lassen.
                 VStack(alignment: .leading, spacing: 16) {
                     kopf
-                    if pruefung.arbeitet {
-                        laedt
-                    } else if pruefung.gerichtet != nil {
-                        ergebnis
-                    } else if pruefung.hatFoto {
-                        befundZettel
-                    } else {
-                        leer
-                    }
+                    leer
                 }
                 .padding(.horizontal, 18)
-                .padding(.bottom, 24)
-            }
-            // Der eine Hauptknopf steht fest über dem Menü, wie bei „Serien“.
-            if pruefung.hatFoto && !pruefung.arbeitet {
-                hauptknopf
+                .padding(.bottom, 8)
+            } else {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 16) {
+                        kopf
+                        if pruefung.arbeitet {
+                            laedt
+                        } else if pruefung.gerichtet != nil {
+                            ergebnis
+                        } else if pruefung.hatFoto {
+                            befundZettel
+                        } else {
+                            leer
+                        }
+                    }
                     .padding(.horizontal, 18)
-                    .padding(.vertical, 10)
+                    .padding(.bottom, 32)
+                }
+                .scrollBounceBehavior(.basedOnSize)
+                .deckendeUhr()
             }
         }
+        // Der eine Hauptknopf steht fest über dem Menü, wie bei „Serien“.
+        .fuss(zeigen: pruefung.hatFoto && !pruefung.arbeitet) { hauptknopf }
         .laborGrund()
         .sheet(item: $streifen) { ziel in
             if let vorschau = pruefung.vorschau {
-                ProbestreifenView(vorschau: vorschau, befunde: pruefung.befunde, korrektur: pruefung.korrektur, ziel: ziel) { k in
-                    pruefung.korrektur = k
-                    richten()
+                ProbestreifenView(vorschau: vorschau, befunde: pruefung.befunde, mitGesicht: pruefung.messung?.gesicht != nil,
+                                  korrektur: pruefung.korrektur, ziel: ziel) { k in
+                    eigeneMitte = k
+                    richten(k)
                 }
             }
         }
@@ -60,8 +81,62 @@ struct LichtView: View {
         .onChange(of: pruefung.zeit) { _, _ in
             meldung = nil
             letzterAbzug = nil
+            gewaehlt = nil
+            eigeneMitte = nil
         }
         .task(id: pruefung.zeit) { bildschirmfotoSchalter() }
+        .task(id: StreifenAuftrag(zeit: pruefung.zeit, mitte: mitte)) { await fassungenRechnen() }
+    }
+
+    // MARK: Die fünf Fassungen
+
+    private struct StreifenAuftrag: Equatable { var zeit: Date?; var mitte: Korrektur }
+
+    /// Mitte des Streifens: der Vorschlag ohne Farbe (die ist Geschmack), oder was im großen Probestreifen gewählt wurde.
+    private var mitte: Korrektur { eigeneMitte ?? Korrektur.vorschlag(fuer: pruefung.befunde, mitFarbe: false) }
+
+    /// „Original“ heißt die Mitte nur, wenn dort wirklich nichts verändert ist.
+    private var mitteName: String {
+        if mitte == Korrektur() { return T("streifen.original") }
+        return eigeneMitte == nil ? T("streifen.mitte") : T("streifen.deine")
+    }
+
+    private func fassungenRechnen() async {
+        guard let vorschau = pruefung.vorschau else { return }
+        fassungen = []
+        let neu = Korrektur.probestreifen(mitte, art: pruefung.lichtArt)
+        let gerechnet = await Task.detached(priority: .userInitiated) { Bildwerk.fassungen(neu, von: vorschau, kante: 1000) }.value
+        guard !Task.isCancelled else { return }
+        stufen = neu
+        fassungen = gerechnet
+        // Nur für Bildschirmfotos (`-shotStufe 3`): eine Fassung antippen.
+        if let nr = UserDefaults.standard.string(forKey: "shotStufe").flatMap(Int.init), pruefung.gerichtet == nil { waehle(nr) }
+        fotoMelden()
+    }
+
+    /// Bildschirmfoto erst, wenn Foto und Streifen stehen. Den offenen Probestreifen meldet dieser selbst.
+    private func fotoMelden() {
+        let d = UserDefaults.standard
+        if d.bool(forKey: "openStreifen") || d.string(forKey: "openStreifenArt") != nil { return }
+        if d.bool(forKey: "shotRichten"), pruefung.gerichtet == nil { return }
+        if fassungen.count == 5 { Bildwerk.fotoBereit() }
+    }
+
+    /// Tipp auf einen Streifen: Diese Fassung steht sofort groß da. Vor dem Richten hebt ein zweiter Tipp die Wahl wieder auf.
+    private func waehle(_ i: Int) {
+        guard i >= 0, i < fassungen.count, i < stufen.count, !rechnet else { return }
+        Haptics.tick()
+        if pruefung.gerichtet == nil {
+            gewaehlt = gewaehlt == i ? nil : i
+        } else if stufen[i] != pruefung.korrektur {
+            pruefung.gerichtet = fassungen[i]
+            richten(stufen[i])
+        }
+    }
+
+    private func reihe(_ aktiv: Int?) -> some View {
+        let quer = pruefung.vorschauBild.map { $0.size.width > $0.size.height } ?? true
+        return StreifenReihe(bilder: fassungen, gewaehlt: aktiv, mitte: mitteName, hoehe: quer && !grosseSchrift ? 92 : 64) { waehle($0) }
     }
 
     private var kopf: some View {
@@ -72,6 +147,7 @@ struct LichtView: View {
                     .font(.footnote)
                     .foregroundStyle(Farbe.leise)
                     .multilineTextAlignment(.trailing)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                     .padding(.top, 16)
             }
         }
@@ -115,8 +191,10 @@ struct LichtView: View {
     private var hauptknopf: some View {
         if pruefung.gerichtet != nil {
             HauptKnopf(titel: T("ergebnis.sichern"), aktiv: !rechnet) { sichern() }
-        } else if pruefung.befunde.contains(where: { $0.reparierbar && !$0.art.istFarbe }) {
-            HauptKnopf(titel: T("befund.alles"), aktiv: !rechnet) { allesRichten() }
+        } else if let gewaehlt, gewaehlt < stufen.count, stufen[gewaehlt] != Korrektur() {
+            HauptKnopf(titel: T("streifen.nehmen"), aktiv: !rechnet) { richten(stufen[gewaehlt]) }
+        } else if richtbar > 0 {
+            HauptKnopf(titel: T(richtbar > 1 ? "befund.alles" : "befund.richten"), aktiv: !rechnet) { allesRichten() }
         } else if let farbe = pruefung.befunde.first(where: \.reparierbar) {
             // Nur ein Farbton: Geschmackssache, also nicht „richten“, sondern im Probestreifen wählen.
             HauptKnopf(titel: T("streifen.mini")) { streifen = StreifenZiel(art: farbe.art) }
@@ -125,73 +203,59 @@ struct LichtView: View {
         }
     }
 
+    /// So viele Punkte richtet ein Tipp auf den Hauptknopf (Farbe zählt nicht, sie ist Geschmack).
+    private var richtbar: Int { pruefung.befunde.filter { $0.reparierbar && !$0.art.istFarbe }.count }
+
     // MARK: Wird geprüft
 
     private var laedt: some View {
-        VStack(spacing: 14) {
-            ProgressView().controlSize(.large)
+        VStack(spacing: 22) {
+            BalkenLauf()
             Text(T("lade.text")).font(Schrift.text).foregroundStyle(Farbe.leise)
         }
-        .frame(maxWidth: .infinity, minHeight: 300)
-        .background(Farbe.flaeche, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .frame(maxWidth: .infinity, minHeight: 380)
         .accessibilityElement(children: .combine)
     }
 
     // MARK: Noch kein Foto
 
     private var leer: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            LebenderStreifen(bilder: startBilder, gewaehlt: $startStufe, gefuellt: $startGefuellt)
+        VStack(alignment: .leading, spacing: 14) {
+            LebenderStreifen(bilder: startBilder, gewaehlt: $startStufe, gefuellt: $startGefuellt,
+                             hoehe: grosseSchrift ? 200 : nil, mitte: T("streifen.original"))
             Text(T("start.leer.titel"))
-                .font(.system(.title, design: .default, weight: .semibold))
+                .font(Schrift.kopf)
                 .foregroundStyle(Farbe.tinte)
                 .fixedSize(horizontal: false, vertical: true)
-            VStack(alignment: .leading, spacing: 10) {
-                punkt("water.waves", "start.leer.p1")
-                punkt("sun.max", "start.leer.p2")
-                punkt("drop", "start.leer.p3")
-            }
             HauptKnopf(titel: T("scan.button"), aktion: onWaehlen)
             // Ein Beispielfoto zeigt sofort, was Gradino findet. Zählt nicht als Befund.
             Button { Task { await pruefung.beispielLaden() } } label: {
                 Text(T("start.beispiel"))
                     .font(.callout)
                     .foregroundStyle(Farbe.cyan)
+                    .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, minHeight: 44)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .padding(.top, -10)
+            .padding(.top, -8)
         }
-        .task {
-            guard startBilder.isEmpty else { return }
-            startBilder = await Task.detached(priority: .userInitiated) {
-                // Mitte = Vorschlag wie im echten Probestreifen; der Horizont bleibt hier schief, das zeigt erst der Befund.
-                Bildwerk.fassungen(Korrektur.probestreifen(Korrektur(belichtung: 2), art: .dunkel), von: Bildwerk.beispiel(), kante: 1000)
-            }.value
-        }
-    }
-
-    private func punkt(_ symbol: String, _ key: String) -> some View {
-        HStack(spacing: 12) {
-            Image(systemName: symbol)
-                .font(.system(size: 17, weight: .regular))
-                .foregroundStyle(Farbe.cyan)
-                .frame(width: 24)
-            Text(T(key)).font(Schrift.text).foregroundStyle(Farbe.tinte)
-        }
-        .accessibilityElement(children: .combine)
+        .task { if startBilder.isEmpty { startBilder = await FuenfFelder.belichtungen("garten") } }
     }
 
     // MARK: Befund
 
     private var befundZettel: some View {
         VStack(alignment: .leading, spacing: 16) {
-            if let bild = pruefung.vorschauBild {
-                VStack(spacing: 8) {
+            VStack(spacing: 8) {
+                if let gewaehlt, gewaehlt < fassungen.count {
+                    FotoFlaeche(bild: fassungen[gewaehlt], marke: BefundText.gewaehlt(gewaehlt, mitte: mitteName))
+                        .accessibilityElement()
+                        .accessibilityLabel(BefundText.gewaehlt(gewaehlt, mitte: mitteName))
+                } else if let bild = pruefung.vorschauBild {
                     BefundBild(bild: bild, befunde: pruefung.befunde, messung: pruefung.messung)
-                    LichtStreifen(pruefung: pruefung) { streifen = StreifenZiel(art: pruefung.lichtArt, stufe: $0) }
                 }
+                if !grosseSchrift { reihe(gewaehlt) }
             }
             if pruefung.befunde.isEmpty {
                 Text(T("befund.keiner"))
@@ -204,11 +268,13 @@ struct LichtView: View {
             } else {
                 VStack(spacing: 0) {
                     ForEach(Array(pruefung.befunde.enumerated()), id: \.element.id) { index, b in
+                        if index > 0 { Haarlinie() }
                         befundZeile(index + 1, b)
-                        Haarlinie()
                     }
                 }
             }
+            // Sehr große Schrift: erst der Befund, dann der Streifen.
+            if grosseSchrift { reihe(gewaehlt) }
         }
     }
 
@@ -218,37 +284,30 @@ struct LichtView: View {
         } label: {
             HStack(alignment: .firstTextBaseline, spacing: 14) {
                 Text("\(nr)")
-                    .font(.system(size: 13, weight: .semibold, design: .rounded)) // fest, sonst sprengt die Zahl den Kreis
+                    .font(.system(.footnote, design: .rounded, weight: .semibold))
                     .foregroundStyle(Farbe.grund)
-                    .frame(width: 26, height: 26)
+                    .frame(width: nummer, height: nummer)
                     .background(Farbe.marke(b.art), in: Circle())
-                    .alignmentGuide(.firstTextBaseline) { d in d[VerticalAlignment.center] + 5 }
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility3)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(BefundText.titel(b.art))
                         .font(Schrift.text)
                         .foregroundStyle(Farbe.tinte)
                         .fixedSize(horizontal: false, vertical: true)
+                        .dynamicTypeSize(...DynamicTypeSize.accessibility4)
                     // Sehr große Schrift: Der Wert steht unter dem Befund, sonst bleibt von beiden nur das erste Wort.
-                    if b.reparierbar && schriftgroesse.isAccessibilitySize {
-                        Text(BefundText.wert(b))
-                            .font(Schrift.wert)
-                            .foregroundStyle(Farbe.tinte)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    if !b.reparierbar {
-                        Text(T("befund.nichtReparierbar"))
+                    if b.reparierbar && grosseSchrift { wert(b) }
+                    if let grenze = BefundText.grenze(b) {
+                        Text(grenze)
                             .font(Schrift.klein)
                             .foregroundStyle(Farbe.leise)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 Spacer(minLength: 8)
                 if b.reparierbar {
-                    if !schriftgroesse.isAccessibilitySize {
-                        Text(BefundText.wert(b))
-                            .font(Schrift.wert)
-                            .foregroundStyle(Farbe.tinte)
-                    }
-                    Image(systemName: "chevron.right").font(.system(size: 13, weight: .medium)).foregroundStyle(Farbe.leise)
+                    if !grosseSchrift { wert(b) }
+                    Pfeil()
                 }
             }
             .padding(.vertical, 12)
@@ -257,6 +316,15 @@ struct LichtView: View {
         }
         .buttonStyle(.plain)
         .accessibilityHint(b.reparierbar ? T("befund.hinweis") : "")
+    }
+
+    private func wert(_ b: Befund) -> some View {
+        Text(BefundText.wert(b))
+            .font(Schrift.wert)
+            .foregroundStyle(Farbe.tinte)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility4)
     }
 
     /// Nur für automatische Bildschirmfotos (`-seedDemo YES` plus `-openStreifen YES` bzw. `-shotRichten YES`).
@@ -278,14 +346,15 @@ struct LichtView: View {
     private func allesRichten() {
         var k = Korrektur.vorschlag(fuer: pruefung.befunde, mitFarbe: false)
         k.waerme = pruefung.korrektur.waerme
-        pruefung.korrektur = k
-        richten()
+        richten(k)
     }
 
-    /// Richtet mit der aktuellen Korrektur und legt einen Archiv-Eintrag an.
-    private func richten() {
+    /// Richtet das Foto und legt einen Archiv-Eintrag an.
+    private func richten(_ k: Korrektur) {
+        pruefung.korrektur = k
         rechnet = true
         meldung = nil
+        gewaehlt = nil
         Task { @MainActor in
             let foto = pruefung.zeit
             await pruefung.richten()
@@ -296,19 +365,25 @@ struct LichtView: View {
                 context.insert(abzug)
                 letzterAbzug = abzug
             }
-            Bildwerk.fotoBereit()
+            fotoMelden()
         }
     }
 
     // MARK: Ergebnis
 
     private var ergebnis: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            if let bild = zeigeOriginal ? pruefung.vorschauBild : pruefung.gerichtet {
-                FotoFlaeche(bild: bild)
-                    .overlay(alignment: .bottom) { HaltenPille(vorher: zeigeOriginal) }
-                    .onLongPressGesture(minimumDuration: 0.05, maximumDistance: 40, perform: {}, onPressingChanged: { zeigeOriginal = $0 })
-                    .accessibilityLabel(T("ergebnis.bild"))
+        let unveraendert = pruefung.korrektur == Korrektur()
+        return VStack(alignment: .leading, spacing: 16) {
+            VStack(spacing: 8) {
+                if let bild = zeigeOriginal ? pruefung.vorschauBild : pruefung.gerichtet {
+                    FotoFlaeche(bild: bild, marke: T(zeigeOriginal || unveraendert ? "streifen.original" : "ergebnis.gerichtet"),
+                                hinweis: zeigeOriginal || unveraendert ? nil : T("ergebnis.halten"))
+                        .onLongPressGesture(minimumDuration: 0.05, maximumDistance: 40, perform: {}, onPressingChanged: { zeigeOriginal = $0 })
+                        .accessibilityElement()
+                        .accessibilityLabel(T("ergebnis.bild"))
+                }
+                // Umrandet ist die Fassung, die oben steht. Ein Tipp daneben wechselt sofort.
+                reihe(stufen.firstIndex(of: pruefung.korrektur))
             }
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(pruefung.befunde) { b in
@@ -334,7 +409,7 @@ struct LichtView: View {
             PunktZeile(farbe: Farbe.marke(b.art), text: BefundText.ergebnis(b, korrektur: pruefung.korrektur))
             Spacer(minLength: 4)
             if b.reparierbar {
-                Image(systemName: "chevron.right").font(.system(size: 13, weight: .medium)).foregroundStyle(Farbe.leise)
+                Pfeil()
             }
         }
         .padding(.vertical, 8)
@@ -360,24 +435,8 @@ struct LichtView: View {
 }
 
 extension Pruefung {
-    /// Punkt, den die kleine Belichtungsreihe öffnet: der Licht-Befund, sonst „Aufhellen“ ohne Befund.
-    var lichtArt: BefundArt { befunde.first { $0.art == .dunkel || $0.art == .hell }?.art ?? .dunkel }
-}
-
-/// Kleine Pille im Bild: gedrückt halten zeigt das Original.
-struct HaltenPille: View {
-    let vorher: Bool
-
-    var body: some View {
-        Text(T(vorher ? "ergebnis.vorher" : "ergebnis.halten"))
-            .font(.footnote)
-            .foregroundStyle(.white)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 5)
-            .background(Color.black.opacity(0.55), in: Capsule())
-            .padding(10)
-            .accessibilityHidden(true)
-    }
+    /// Was die fünf Fassungen unter dem Foto abstufen: der Licht-Befund (auch „Person im Schatten“), sonst die Helligkeit.
+    var lichtArt: BefundArt { befunde.first { [.dunkel, .hell, .gesichtImSchatten].contains($0.art) }?.art ?? .dunkel }
 }
 
 /// Foto mit Markierungen: Horizont dort gestrichelt, wo er wirklich zu sehen ist, Kreis um das Gesicht (beide weiß).
@@ -387,7 +446,7 @@ struct BefundBild: View {
     let messung: Messung?
 
     var body: some View {
-        FotoFlaeche(bild: bild)
+        FotoFlaeche(bild: bild, marke: T("streifen.original"))
             .overlay {
                 GeometryReader { geo in
                     let rahmen = Self.eingepasst(bild.size, in: geo.size)
@@ -445,26 +504,5 @@ struct BefundBild: View {
     private struct FotoForm: Shape {
         let rahmen: CGRect
         func path(in _: CGRect) -> Path { Path(roundedRect: rahmen, cornerRadius: 20, style: .continuous) }
-    }
-}
-
-/// Belichtungsreihe des geprüften Fotos: Mitte = Vorschlag, wie im großen Probestreifen.
-struct LichtStreifen: View {
-    let pruefung: Pruefung
-    let aktion: (Int) -> Void
-    @State private var bilder: [UIImage] = []
-
-    var body: some View {
-        // Ohne Licht-Befund ist die Mitte das unveränderte Foto, dann heißt sie auch so.
-        StreifenReihe(bilder: bilder, gewaehlt: 2, mitte: pruefung.korrektur.belichtung == 0 ? T("streifen.original") : T("streifen.mitte"), aktion: aktion)
-            .task(id: pruefung.zeit) {
-                guard let vorschau = pruefung.vorschau else { return }
-                let stufen = Korrektur.probestreifen(pruefung.korrektur, art: pruefung.lichtArt)
-                let neu = await Task.detached(priority: .userInitiated) { Bildwerk.fassungen(stufen, von: vorschau, kante: 300) }.value
-                if !Task.isCancelled {
-                    bilder = neu
-                    if !UserDefaults.standard.bool(forKey: "shotRichten") { Bildwerk.fotoBereit() }
-                }
-            }
     }
 }

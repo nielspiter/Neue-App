@@ -31,8 +31,9 @@ struct ProfileScreen: View {
                         .id("ende")
                 }
                 .padding(.horizontal, 18)
-                .padding(.bottom, 24)
+                .padding(.bottom, 40)
             }
+            .deckendeUhr()
             .task {
                 // Nur für Bildschirmfotos: Seitenende bzw. Löschfrage zeigen.
                 let d = UserDefaults.standard
@@ -64,13 +65,12 @@ struct ProfileScreen: View {
             } else {
                 text(T("profil.gratis", WochenKontingent(defaults: .standard).uebrig(), AppRecipe.gratisProWoche))
                 Haarlinie()
-                zeile("profil.voll.ansehen") { core.isPaywallPresented = true }
+                zeile("profil.voll.ansehen", Farbe.cyan) { core.isPaywallPresented = true }
             }
             Haarlinie()
             zeile("profil.wiederherstellen") {
                 Task {
-                    let ok = await core.purchases.restore()
-                    restoreMessage = ok ? T("profil.wiederhergestellt") : T("profil.nichtsGefunden")
+                    restoreMessage = AppRecipe.wiederhergestellt(await core.purchases.restorePurchases())
                 }
             }
             if let restoreMessage { text(restoreMessage, Farbe.leise) }
@@ -89,7 +89,7 @@ struct ProfileScreen: View {
                     }
                 }
                 .labelsHidden()
-                .tint(Farbe.cyan)
+                .tint(Farbe.leise)
             }
             .frame(minHeight: 50)
         }
@@ -104,9 +104,11 @@ struct ProfileScreen: View {
                 .padding(.vertical, 10)
             Haarlinie()
             zeile("profil.datenschutz") { openURL(core.config.legal.privacy) }
-            Haarlinie()
-            zeile("profil.archivLoeschen", abzuege.isEmpty ? Farbe.leise : .red) { confirmDelete = true }
-                .disabled(abzuege.isEmpty && !UserDefaults.standard.bool(forKey: "shotLoeschfrage"))
+            // Ohne Einträge gibt es nichts zu löschen, dann fehlt die Zeile.
+            if !abzuege.isEmpty || UserDefaults.standard.bool(forKey: "shotLoeschfrage") {
+                Haarlinie()
+                zeile("profil.archivLoeschen", .red, pfeil: false) { confirmDelete = true }
+            }
         }
     }
 
@@ -144,14 +146,19 @@ struct ProfileScreen: View {
             .frame(maxWidth: .infinity, minHeight: 50, alignment: .leading)
     }
 
-    private func zeile(_ key: String, _ farbe: Color = Farbe.cyan, aktion: @escaping () -> Void) -> some View {
+    private func zeile(_ key: String, _ farbe: Color = Farbe.tinte, pfeil: Bool = true, aktion: @escaping () -> Void) -> some View {
         Button(action: aktion) {
-            Text(T(key))
-                .font(Schrift.text)
-                .foregroundStyle(farbe)
-                .multilineTextAlignment(.leading)
-                .frame(maxWidth: .infinity, minHeight: 50, alignment: .leading)
-                .contentShape(Rectangle())
+            HStack(spacing: 8) {
+                Text(T(key))
+                    .font(Schrift.text)
+                    .foregroundStyle(farbe)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 8)
+                if pfeil { Pfeil() }
+            }
+            .frame(maxWidth: .infinity, minHeight: 50, alignment: .leading)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }

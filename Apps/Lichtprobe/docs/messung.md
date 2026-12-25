@@ -11,6 +11,9 @@ Stand 22.12.2026. Gerechnet am Rechner in Python mit denselben Formeln wie `Sour
 ## Licht
 Zu dunkel: Auch die hellste Stelle (99,5 % der Punkte liegen darunter) erreicht nur 30 % (linear). Zu hell: Mindestens 30 % der Punkte stehen in einem Farbkanal am Anschlag, mindestens 8 %
 sind dabei farbig, und die Mitten sind hell. Korrektur: heller nur, bis die Lichter fast weiß sind; dunkler höchstens 2 Stufen, Weiß bleibt Weiß.
+Seit 25.12. sinken Tiefen beim Abdunkeln nur gut halb so stark wie Mitten, und ab 10 % reinem Weiß sagt die App „teils ausgebrannt, nur etwas zu retten“.
+Die neue Abdunkel-Regel ist bisher nur in Python nachgerechnet (29 Projektfotos und die 27 Fotos im Prüfsatz-Ordner, um 2 Stufen überbelichtet): Näher am Original
+liegen je 15 von 18 erkannten Fotos, so viele wie vorher; der mittlere Abstand sinkt von 0,233 auf 0,224 und von 0,226 auf 0,219. Die Spalte „zu hell“ der Tabelle stammt noch von der alten Regel.
 
 | | Fehlalarme an guten Fotos | 2 Stufen zu dunkel: erkannt / danach näher am Original | 2 Stufen zu hell: erkannt / danach näher am Original |
 |---|---|---|---|
@@ -39,6 +42,8 @@ Künstliche Stiche von 20 bis 35 % werden je nach Motiv nur bei etwa 10 bis 22 %
 
 ## Gesicht
 Erst wenn das Gesicht dunkel (bis 7 % linear) und das hellste Viertel der Umgebung hell ist (ab 35 %). An 38 Fotos mit Gesicht aus dem breiten Satz: ein Befund (dunkle Person vor weißem Himmel).
+Aufgehellt wird höchstens um 1½ Stufen, im Hautbereich kommt ein Drittel Stufe Glanz dazu (`Schattenkarte.swift`). Am Beispielfoto steigt das Gesicht von 0,045 auf etwa 0,16 (linear, in Python gerechnet);
+der Himmel bleibt unverändert, der helle Saum ist weg. Eingestellt an nur einem Foto mit Gesicht, einer Montage; weitere echte Gegenlichtfotos fehlen noch.
 
 ## Schärfe
 Siehe `Sources/Schaerfe.swift`. Geeicht und geprüft an denselben 29 Fotos; Verwackeln wird nur teilweise erkannt (48 von 58).

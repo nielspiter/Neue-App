@@ -15,12 +15,14 @@ struct SeitenKopf<Rechts: View>: View {
                     .foregroundStyle(Farbe.tinte)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                     .accessibilityAddTraits(.isHeader)
                 if let zeile {
                     Text(zeile)
                         .font(Schrift.klein)
                         .foregroundStyle(Farbe.leise)
                         .fixedSize(horizontal: false, vertical: true)
+                        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                 }
             }
             Spacer(minLength: 8)
@@ -41,11 +43,19 @@ extension SeitenKopf where Rechts == EmptyView {
 struct FotoFlaeche: View {
     let bild: UIImage
     /// Kleinstes Verhältnis Breite zu Höhe der Fläche.
-    var mindestens: CGFloat = 1.1
+    var mindestens: CGFloat = 0.95
+    /// Was zu sehen ist: „Original“, „Gerichtet“ oder die gewählte Stufe.
+    var marke: String?
+    /// Kleiner Hinweis unten im Foto.
+    var hinweis: String?
+    @Environment(\.dynamicTypeSize) private var schrift
 
     var body: some View {
         Color.clear
             .aspectRatio(max(mindestens, bild.size.width / max(1, bild.size.height)), contentMode: .fit)
+            // Sehr große Schrift: Das Foto macht Platz, damit der Befund ohne Rollen zu lesen ist.
+            .frame(maxHeight: schrift.isAccessibilitySize ? 180 : nil)
+            .frame(maxWidth: .infinity)
             .overlay {
                 Image(uiImage: bild)
                     .resizable()
@@ -53,8 +63,39 @@ struct FotoFlaeche: View {
                     .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
                     // Feine Kante, damit helle Fotos auf Weiß nicht ausfransen.
                     .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Color.primary.opacity(0.1), lineWidth: 0.5))
+                    .overlay(alignment: .topLeading) { if let marke { FotoMarke(text: marke) } }
+                    .overlay(alignment: .bottom) { if let hinweis, !schrift.isAccessibilitySize { FotoMarke(text: hinweis) } }
             }
             .contentShape(Rectangle())
+    }
+}
+
+/// Kleine Beschriftung im Foto, weiß auf dunkel.
+struct FotoMarke: View {
+    let text: String
+
+    var body: some View {
+        Text(text)
+            .font(.footnote.weight(.medium))
+            .foregroundStyle(.white)
+            .lineLimit(1)
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 5)
+            .background(Color.black.opacity(0.6), in: Capsule())
+            .padding(10)
+            .accessibilityHidden(true)
+    }
+}
+
+/// Pfeil am Ende einer antippbaren Zeile. Wächst mit der Schrift.
+struct Pfeil: View {
+    var body: some View {
+        Image(systemName: "chevron.right")
+            .font(.footnote.weight(.semibold))
+            .foregroundStyle(Farbe.leise)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+            .accessibilityHidden(true)
     }
 }
 

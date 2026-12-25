@@ -25,16 +25,7 @@ struct LichtprobeApp: App {
 
     var body: some Scene {
         WindowGroup {
-            CoreRoot(
-                questions: AppRecipe.questions,
-                finishTitle: T("q.finish"),
-                onAnswers: { _ in },
-                plan: { _, next in
-                    // Einstieg `.straightToScan`: Diese Seite wird nicht gezeigt.
-                    Color.clear.onAppear(perform: next)
-                },
-                main: { RootView(pruefung: pruefung, serie: serie, tab: $reiter) }
-            )
+            Wurzel(pruefung: pruefung, serie: serie, tab: $reiter)
             .environment(core)
             .environment(\.theme, AppRecipe.theme)
             .environment(\.locale, AppSprache.locale)

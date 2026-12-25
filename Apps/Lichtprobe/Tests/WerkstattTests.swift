@@ -80,7 +80,7 @@ final class WerkstattTests: XCTestCase {
                 XCTAssertFalse((texte[key] ?? "").isEmpty, "\(sprache) \(key)")
             }
             gesehen.insert(texte["paywall.fine.plain"] ?? "")
-            XCTAssertEqual(AppRecipe.paywall.subheadline, T("paywall.sub"))
+            XCTAssertEqual(AppRecipe.paywall.headline, T("paywall.headline"))
         }
         XCTAssertEqual(gesehen.count, AppSprache.supported.count, "jede Sprache hat ihren eigenen Text")
     }
@@ -93,12 +93,50 @@ final class WerkstattTests: XCTestCase {
 
     func testBeispielpreiseSindStimmig() {
         let abo = AppRecipe.config.subscriptions
-        XCTAssertLessThan(abo.sampleYearlyPrice, 19.99, "Der Kern zeigt „Für immer“ im Beispiel mit 19,99 €; ein Jahr muss darunter liegen")
+        XCTAssertLessThan(abo.sampleYearlyPrice, AppRecipe.beispielFuerImmer, "ein Jahr kostet weniger als für immer")
         XCTAssertLessThan(abo.sampleMonthlyPrice, abo.sampleYearlyPrice)
         XCTAssertLessThan(abo.sampleYearlyPrice / 12, abo.sampleMonthlyPrice)
     }
 
+    func testErsparnisIstNachgerechnet() {
+        XCTAssertEqual(Tarif.ersparnis(jahr: 24.99, monat: 3.99), 47, "24,99 statt 47,88: 47,8 %, abgerundet")
+        XCTAssertEqual(Tarif.ersparnis(jahr: 30, monat: 5), 50)
+        XCTAssertNil(Tarif.ersparnis(jahr: 48, monat: 4), "gleich teuer")
+        XCTAssertNil(Tarif.ersparnis(jahr: 60, monat: 4))
+        XCTAssertNil(Tarif.ersparnis(jahr: 10, monat: 0))
+        XCTAssertEqual(Tarif.beispiele(AppRecipe.config.subscriptions).map(\.art), [.jahr, .immer, .monat])
+    }
+
+    func testKleingedrucktesNenntBetragUndTag() {
+        let jahr = Tarif(art: .jahr, preis: "24,99 €"), immer = Tarif(art: .immer, preis: "49,99 €")
+        XCTAssertEqual(jahr.kleingedrucktes(), T("voll.fein.abo", jahr.zeile))
+        XCTAssertTrue(immer.kleingedrucktes().contains("49,99 €"))
+        let mitTest = Tarif(art: .jahr, preis: "24,99 €", testTage: 7).kleingedrucktes(heute: datum(1))
+        XCTAssertTrue(mitTest.contains(datum(8).local(date: .long, time: .omitted)), mitTest)
+    }
+
+    func testWiederherstellenOhneVerbindungBehauptetNichts() {
+        XCTAssertEqual(AppRecipe.wiederhergestellt(.unreachable), T("profil.offline"))
+        XCTAssertEqual(AppRecipe.wiederhergestellt(.notFound), T("profil.nichtsGefunden"))
+        XCTAssertNil(AppRecipe.wiederhergestellt(.cancelled))
+    }
+
     // MARK: Serie
+
+    /// Jedes Foto, das einen Blick braucht, nennt seinen Grund.
+    func testSerieNenntDenGrund() {
+        func grund(_ b: [Befund]) -> SerienBild.Grund? {
+            SerienBild(item: nil, vorschau: CIImage(color: .gray), vorher: UIImage(), nachher: UIImage(), befunde: b, korrektur: Korrektur()).grund
+        }
+        XCTAssertEqual(grund([Befund(art: .unscharf, wert: 2)]), .unscharf)
+        XCTAssertEqual(grund([Befund(art: .horizont, wert: -4.3)]), .schief)
+        XCTAssertEqual(grund([Befund(art: .hell, wert: 2, ausgebrannt: true)]), .ausgebrannt)
+        XCTAssertNil(grund([Befund(art: .hell, wert: 2)]))
+        for g in ["unscharf", "schief", "ausgebrannt"] {
+            XCTAssertNotEqual(T("serie.kurz.\(g)"), "serie.kurz.\(g)")
+            XCTAssertNotEqual(T("serie.grund.\(g)"), "serie.grund.\(g)")
+        }
+    }
 
     @MainActor
     func testSerienZahlenErgebenAlleFotos() {

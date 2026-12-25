@@ -4,7 +4,7 @@ import PhotosUI
 import PhotoCore
 import UniformTypeIdentifiers
 
-/// Menü: Licht · Serien · [Foto prüfen] · Archiv · Profil (kein Posteingang, keine fremden Vorlagen).
+/// Vier Reiter: Licht · Serien · Archiv · Profil. „Foto prüfen“ steht nur auf dem Start, nicht noch einmal in der Leiste.
 struct RootView: View {
     @Environment(CoreServices.self) private var core
     @Bindable var pruefung: Pruefung
@@ -19,26 +19,23 @@ struct RootView: View {
     private var kontingent: WochenKontingent { WochenKontingent(defaults: .standard) }
 
     var body: some View {
-        TabShell(
-            tabs: [
-                ShellTab(id: "licht", title: T("tab.licht"), systemImage: "viewfinder") {
-                    LichtView(pruefung: pruefung, onWaehlen: fotoWaehlen)
-                },
-                ShellTab(id: "serien", title: T("tab.serien"), systemImage: "film") {
-                    SerieView(serie: serie)
-                },
-                ShellTab(id: "archiv", title: T("tab.archiv"), systemImage: "archivebox") {
-                    ArchivView()
-                },
-                ShellTab(id: "profil", title: T("tab.profil"), systemImage: "person") {
-                    ProfileScreen()
+        TabView(selection: $tab) {
+            LichtView(pruefung: pruefung, onWaehlen: fotoWaehlen)
+                .tabItem {
+                    Image(uiImage: FuenfBalken.reiter)
+                    Text(T("tab.licht"))
                 }
-            ],
-            selection: $tab,
-            scanLabel: T("scan.button"),
-            scanTitle: T("scan.button"),
-            onScan: fotoWaehlen
-        )
+                .tag("licht")
+            SerieView(serie: serie)
+                .tabItem { Label(T("tab.serien"), systemImage: "square.stack") }
+                .tag("serien")
+            ArchivView()
+                .tabItem { Label(T("tab.archiv"), systemImage: "archivebox") }
+                .tag("archiv")
+            ProfileScreen()
+                .tabItem { Label(T("tab.profil"), systemImage: "person") }
+                .tag("profil")
+        }
         .environment(pruefung)
         .photosPicker(isPresented: $zeigeAuswahl, selection: $auswahl, matching: .images, preferredItemEncoding: .current)
         .onChange(of: auswahl) { _, neu in
@@ -93,7 +90,8 @@ struct RootView: View {
         }
         if core.wantsImmediateScan {
             core.wantsImmediateScan = false
-            fotoWaehlen()
+            // Bildschirmfotos (`-shotStage`) öffnen nie von selbst die Fotoauswahl von iOS, auch nicht nach einem Sprachwechsel.
+            if defaults.object(forKey: "shotStage") == nil, !pruefung.hatFoto { fotoWaehlen() }
         }
     }
 }

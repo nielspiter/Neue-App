@@ -143,13 +143,60 @@ final class WirkungTests: XCTestCase {
         let danach = labor.anwenden(Korrektur(schatten: stufen), auf: bild)
         let nachher = try XCTUnwrap(Labor.gesicht(in: relativ, labor.raster(danach)))
         XCTAssertNil(nachher.imSchatten, "\(nachher)")
-        XCTAssertGreaterThan(nachher.helligkeit, 0.14, "mittelhell")
+        XCTAssertEqual(stufen, 1.5)
+        XCTAssertGreaterThan(nachher.helligkeit, vorher.helligkeit * 2, "deutlich heller")
+        XCTAssertLessThan(nachher.helligkeit, vorher.helligkeit * 3.2, "aber nicht mehr als rund 1½ Stufen")
         XCTAssertEqual(nachher.umgebung, vorher.umgebung, accuracy: 0.02, "der Himmel bleibt")
 
         let person = Bildwerk.beispiel("gegenlicht")
         print("GESICHT \(String(describing: labor.messen(person).gesicht))")
         XCTAssertNotNil(labor.gesichtRahmen(person), "Gesicht erkannt")
         pruefeWeg(person, .gesichtImSchatten)
+    }
+
+    /// Vorschlag am Beispielfoto (Prüfer 25.12.): graugrüne Stirn, heller Saum um Telefon und Arm.
+    func testPersonImSchattenBekommtWarmeHautOhneSaum() {
+        let foto = Bildwerk.beispiel("gegenlicht")
+        let danach = labor.anwenden(Korrektur(schatten: 1.5), auf: foto)
+        let a = labor.raster(foto, kante: 576), n = labor.raster(danach, kante: 576)
+        /// Mittlere lineare Farbe eines Quadrats (Bildpunkte von oben links bei 576 × 576).
+        func farbe(_ r: Raster, _ x: Int, _ y: Int, _ halb: Int = 4) -> (r: Double, g: Double, b: Double) {
+            var s = (r: 0.0, g: 0.0, b: 0.0), zahl = 0.0
+            for yy in (y - halb)...(y + halb) {
+                for xx in (x - halb)...(x + halb) {
+                    let i = (yy * r.breite + xx) * 3
+                    s.r += Double(Raster.linear(r.werte[i])); s.g += Double(Raster.linear(r.werte[i + 1])); s.b += Double(Raster.linear(r.werte[i + 2]))
+                    zahl += 1
+                }
+            }
+            return (r: s.r / zahl, g: s.g / zahl, b: s.b / zahl)
+        }
+        let stirnVorher = farbe(a, 410, 130), stirn = farbe(n, 410, 130), wange = farbe(n, 370, 210)
+        XCTAssertGreaterThan(stirn.r / stirn.g, stirnVorher.r / stirnVorher.g + 0.08, "Stirn wärmer")
+        XCTAssertEqual(stirn.r / stirn.g, wange.r / wange.g, accuracy: 0.2, "Stirn und Wange haben denselben Ton")
+        XCTAssertGreaterThan(stirn.g, stirnVorher.g * 2)
+        XCTAssertLessThan(stirn.g, stirnVorher.g * 3.7)
+        // Telefon ist grau und bleibt grau.
+        let telefon = farbe(n, 130, 300)
+        XCTAssertEqual(telefon.r / telefon.g, 1, accuracy: 0.05)
+        // Kein Saum: Der helle Himmel ändert sich kaum.
+        let himmelVorher = farbe(a, 40, 200, 6), himmel = farbe(n, 40, 200, 6)
+        XCTAssertEqual(himmel.g / himmelVorher.g, 1, accuracy: 0.1)
+    }
+
+    /// Die Karte liegt richtig herum auf dem Foto: Dunkel oben wird heller, hell unten bleibt.
+    func testSchattenkarteLiegtRichtigHerum() {
+        let oben = CGRect(x: 0, y: 240, width: 640, height: 240)
+        let bild = flaeche(0.12, 0.12, 0.12).cropped(to: oben).composited(over: flaeche(0.8, 0.8, 0.8))
+        let danach = labor.anwenden(Korrektur(schatten: 1.5), auf: bild)
+        let hoch = CGRect(x: 100, y: 330, width: 200, height: 100), tief = CGRect(x: 100, y: 50, width: 200, height: 100)
+        XCTAssertGreaterThan(hell(danach, in: hoch), hell(bild, in: hoch) * 1.8)
+        XCTAssertEqual(hell(danach, in: tief), hell(bild, in: tief), accuracy: 0.02)
+    }
+
+    func testAusgebranntesBeispielSagtEsEhrlich() throws {
+        let b = try XCTUnwrap(BefundRegeln.befunde(aus: labor.messen(Bildwerk.beispiel("hell"))).first { $0.art == .hell })
+        XCTAssertTrue(b.ausgebrannt)
     }
 
     func testUnscharfBleibtEhrlichStehen() {
@@ -212,6 +259,22 @@ final class WirkungTests: XCTestCase {
         XCTAssertGreaterThan(weiss.min() ?? 0, 0.98)
         let grau = labor.raster(labor.anwenden(Korrektur(belichtung: -1), auf: flaeche(0.3, 0.3, 0.3))).werte
         XCTAssertLessThan(grau.max() ?? 1, 0.25)
+    }
+
+    /// Dunkler: Reihenfolge der Helligkeiten bleibt, Tiefen sinken weniger als Mitten, Gelb wird nicht wie Weiß behandelt.
+    func testDunklerOhneHarteTiefen() {
+        for stufen in [-0.5, -1, -2, -3] {
+            var letzter = 0.0
+            for i in 1...200 {
+                let h = Double(i) / 200, y = h * Labor.belichtungsFaktor(h, stufen)
+                XCTAssertGreaterThan(y, letzter, "\(stufen) bei \(h)")
+                letzter = y
+            }
+            XCTAssertEqual(letzter, 1, accuracy: 0.001)
+        }
+        XCTAssertGreaterThan(Labor.belichtungsFaktor(0.01, -2), 0.4, "Fugen werden nicht schwarz")
+        let gelb = labor.raster(labor.anwenden(Korrektur(belichtung: -2), auf: flaeche(1, 1, 0))).werte
+        XCTAssertLessThan(gelb.max() ?? 1, 0.9, "ausgelaufenes Gelb bleibt nicht grell")
     }
 
     func testHellerLaesstLichterNichtAuslaufen() {

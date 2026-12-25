@@ -6,27 +6,15 @@ import CoreImage.CIFilterBuiltins
 struct ArchivView: View {
     @Environment(\.modelContext) private var context
     @State private var offen: Abzug?
+    @Environment(\.dynamicTypeSize) private var schrift
     @Query(sort: \Abzug.datum, order: .reverse) private var abzuege: [Abzug]
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            SeitenKopf(titel: T("archiv.titel"), zeile: abzuege.isEmpty ? T("archiv.leer") : nil)
+            SeitenKopf(titel: T("archiv.titel"), zeile: nil)
                 .padding(.horizontal, 18)
                 .padding(.bottom, 6)
-            List {
-                ForEach(abzuege) { abzug in
-                    Button { offen = abzug } label: { zeile(abzug) }
-                        .buttonStyle(.plain)
-                        .listRowBackground(Farbe.grund)
-                        .listRowInsets(EdgeInsets(top: 6, leading: 18, bottom: 6, trailing: 18))
-                        .listRowSeparatorTint(Farbe.linie)
-                }
-                .onDelete { indizes in
-                    for i in indizes { context.delete(abzuege[i]) }
-                }
-            }
-            .listStyle(.plain)
-            .scrollContentBackground(.hidden)
+            if abzuege.isEmpty { leer } else { liste }
         }
         .laborGrund()
         .task { await beispielArchiv() }
@@ -42,11 +30,51 @@ struct ArchivView: View {
         }
     }
 
+    /// Noch nichts gerichtet: fünf leere Felder, die auf ihr erstes Foto warten.
+    private var leer: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                HStack(spacing: 2) {
+                    ForEach(0..<5, id: \.self) { i in
+                        RoundedRectangle(cornerRadius: 6, style: .continuous)
+                            .fill(Farbe.cyan.opacity(FuenfBalken.deckkraft[i] * 0.35))
+                    }
+                }
+                .frame(height: schrift.isAccessibilitySize ? 160 : 260)
+                .accessibilityHidden(true)
+                Text(T("archiv.leer")).font(Schrift.kopf).foregroundStyle(Farbe.tinte)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(.horizontal, 18)
+            .padding(.top, 10)
+            .padding(.bottom, 32)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+    }
+
+    private var liste: some View {
+        List {
+            ForEach(abzuege) { abzug in
+                Button { offen = abzug } label: { zeile(abzug) }
+                    .buttonStyle(.plain)
+                    .listRowBackground(Farbe.grund)
+                    .listRowInsets(EdgeInsets(top: 6, leading: 18, bottom: 6, trailing: 18))
+                    .listRowSeparatorTint(Farbe.linie)
+            }
+            .onDelete { indizes in
+                for i in indizes { context.delete(abzuege[i]) }
+            }
+        }
+        .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+        .contentMargins(.bottom, 24, for: .scrollContent)
+    }
+
     /// Nur für Bildschirmfotos (`-seedDemo YES -startTab archiv`): drei Einträge aus gemeinfreien Beispielfotos.
     private func beispielArchiv() async {
         guard UserDefaults.standard.bool(forKey: "seedDemo"), abzuege.isEmpty else { return }
         let paare = await Task.detached(priority: .userInitiated) {
-            let liste: [(name: String, licht: Double)] = [("kueste", 0), ("berge", -2), ("wiese", -2)]
+            let liste: [(name: String, licht: Double)] = [("brandung", 0), ("berge", -2), ("wiese", -2)]
             return liste.compactMap { b -> (vor: Data, nach: Data, punkte: [String])? in
                 var bild = Bildwerk.verkleinert(Bildwerk.beispiel(b.name), kante: 800)
                 if b.licht != 0 {
@@ -74,7 +102,8 @@ struct ArchivView: View {
     }
 
     private func zeile(_ abzug: Abzug) -> some View {
-        HStack(spacing: 14) {
+        let anordnung = schrift.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(spacing: 14))
+        return anordnung {
             VorherNachher(vorher: UIImage(data: abzug.vorher), nachher: UIImage(data: abzug.nachher))
                 .frame(width: 112, height: 80)
             VStack(alignment: .leading, spacing: 4) {
@@ -84,8 +113,9 @@ struct ArchivView: View {
                 Text(punkteText(abzug))
                     .font(Schrift.klein)
                     .foregroundStyle(Farbe.leise)
-                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.vertical, 6)
         .contentShape(Rectangle())

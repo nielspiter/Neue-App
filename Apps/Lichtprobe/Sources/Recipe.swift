@@ -55,10 +55,8 @@ enum AppRecipe {
             trialDays: 0,
             oneTime: OneTimeOffers(lifetimeID: "lichtprobe.voll.lifetime", listedFirst: false),
             // NUR Platzhalter für Bildschirmfotos, keine Preis-Entscheidung (echte Preise liefert Apple, Entwurf in docs/store-texte.md).
-            // Der Kern zeigt „Für immer“ im Beispiel fest mit 19,99 €; Jahr und Monat stehen hier im selben Verhältnis wie im Entwurf,
-            // damit der Einmalkauf auf dem Bild nicht billiger aussieht als ein Jahr.
-            sampleYearlyPrice: 9.99,
-            sampleMonthlyPrice: 1.59
+            sampleYearlyPrice: 24.99,
+            sampleMonthlyPrice: 3.99
         ),
         legal: LegalLinks(
             privacy: URL(string: "https://nielspiter.github.io/Neue-App/lichtprobe/privacy.html")!,
@@ -95,35 +93,26 @@ enum AppRecipe {
         return texte
     }
 
-    static var paywall: PaywallContent { PaywallContent(
-        headline: T("paywall.headline"),
-        subheadline: T("paywall.sub"),
-        benefits: [
-            PaywallBenefit(systemImage: "viewfinder", text: T("paywall.b.befund"), freeValue: T("paywall.b.befund.free"), premiumValue: "∞"),
-            PaywallBenefit(systemImage: "square.and.arrow.down", text: T("paywall.b.export"), freeValue: "✓", premiumValue: "✓"),
-            PaywallBenefit(systemImage: "film", text: T("paywall.b.serie")),
-            PaywallBenefit(systemImage: "archivebox", text: T("paywall.b.archiv"), freeValue: "✓", premiumValue: "✓")
-        ],
-        symbol: "viewfinder",
-        freeNote: T("paywall.free")
-    ) }
+    /// Der Kern verlangt den Inhalt seiner eigenen Bezahlseite. Gezeigt wird sie nicht, sondern `VollSeite`.
+    static var paywall: PaywallContent {
+        PaywallContent(headline: T("paywall.headline"), subheadline: T("paywall.b.befund"), benefits: [], freeNote: T("paywall.free"))
+    }
+
+    /// Nur für Bildschirmfotos, wie die beiden Abo-Preise oben.
+    static let beispielFuerImmer = 49.99
+
+    /// Was nach „Käufe wiederherstellen“ zu sagen ist. Wer selbst abbricht, bekommt keine Meldung; ohne Verbindung steht nie „nichts gefunden“.
+    static func wiederhergestellt(_ ausgang: Purchases.RestoreOutcome) -> String? {
+        switch ausgang {
+        case .restored: return T("profil.wiederhergestellt")
+        case .notFound: return T("profil.nichtsGefunden")
+        case .unreachable: return T("profil.offline")
+        case .cancelled: return nil
+        }
+    }
 
     /// Befunde pro Woche ohne Voll (SOLL.md Abschnitt 3).
     static let gratisProWoche = 5
     /// Höchstzahl Fotos einer Serie.
     static let serieMax = 50
-
-    static var questions: [OnboardingQuestion] {
-        [
-            // Eine Seite mit einem echten Ergebnis der App (links Original, rechts gerichtet). Keine Frage: Die Antwort hätte nichts geändert.
-            OnboardingQuestion(
-                id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .showcase(imageName: "begruessung.jpg", lines: [
-                    ShowcaseLine(T("befund.horizont"), detail: T("q.welcome.horizont", 2.5.oneDecimal), systemImage: "water.waves"),
-                    ShowcaseLine(T("befund.dunkel"), detail: T("q.welcome.dunkel"), systemImage: "sun.max"),
-                    ShowcaseLine(T("q.welcome.stufen"), detail: T("q.welcome.stufen.text"), systemImage: "rectangle.split.3x1")
-                ], footnote: T("q.welcome.b3"))
-            )
-        ]
-    }
 }
