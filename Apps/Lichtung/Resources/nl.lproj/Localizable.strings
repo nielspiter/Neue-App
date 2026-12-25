@@ -282,12 +282,8 @@
 "pay.sub" = "Met FotoSaldo Volledig. Geen weekabonnement.";
 "pay.now" = "Nu gratis verwijderen";
 "pay.now.count" = "%1$d van %2$d foto’s";
-"pay.line.trial.year" = "Vandaag %1$@. Vanaf %2$@ %3$@ per jaar.";
-"pay.line.trial.month" = "Vandaag %1$@. Vanaf %2$@ %3$@ per maand.";
 "pay.line.year" = "Vandaag %1$@, daarna elk jaar.";
 "pay.line.month" = "Vandaag %1$@, daarna elke maand.";
-"pay.remind" = "Op %@ krijg je een herinnering.";
-"pay.remind.ask" = "Op %@ herinneren we je, als je meldingen toestaat.";
 "series.deleteAll" = "Alle %@ verwijderen";
 "series.intro" = "In %1$d series kunnen %2$d foto’s weg. De beste blijft.";
 "series.intro.one" = "Eén serie. Kunnen weg: %d. De beste blijft.";
@@ -298,7 +294,6 @@
 "series.undo" = "Ongedaan maken";
 "series.why" = "Waarom deze foto?";
 "start.pull" = "Trek omlaag om opnieuw te zoeken.";
-"start.review" = "%@ doorkijken";
 "start.seen" = "Bekeken";
 "videos.hold" = "Houd vast om de video groot te bekijken.";
 "videos.sum" = "%1$d video’s, samen %2$@";
@@ -311,3 +306,13 @@
 "keeps.yourChoice" = "omdat jij die koos";
 "keeps.kept" = "zoals jij besliste";
 "keeps.similar" = "als voorstel";
+"area.other" = "Overig";
+"start.review.series" = "Series doorkijken";
+"start.review.duplicates" = "Duplicaten doorkijken";
+"start.review.oldScreenshots" = "Oude screenshots doorkijken";
+"start.review.expired" = "Verlopen screenshots doorkijken";
+"start.review.videos" = "Grote video’s doorkijken";
+"pay.step.today" = "Vandaag";
+"pay.step.remind" = "Herinnering via melding";
+"pay.step.remind.ask" = "Herinnering, als dat mag";
+"pay.step.from" = "Vanaf %@";

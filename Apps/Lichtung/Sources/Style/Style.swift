@@ -2,8 +2,8 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// Grundstil „Fläche ist Speicherplatz“ (25.12.2026): weißer Grund, die eigenen Bilder als Feld, eine Farbe. Azur heißt nur: geht weg,
-/// gewonnener Platz, Handlung. Alle Werte stehen nur hier.
+/// Grundstil „Fläche ist Speicherplatz“ (25.12.2026): weißer Grund, die eigenen Bilder als Feld, eine Farbe. Azur heißt nur:
+/// vorgemerkt, gewonnener Platz, Handlung. Rot heißt nur: löscht jetzt. Alle Werte stehen nur hier.
 enum LStyle {
     // MARK: Farben (hell / dunkel)
 
@@ -31,8 +31,9 @@ enum LStyle {
     static let onFill = dynamic(0xFFFFFF, 0x07182E)
     /// Gewonnener Platz, gewähltes Abo
     static let tint = dynamic(0xE3EFFD, 0x17304F)
-    /// Nur für Endgültiges wie „Alle Daten löschen“
+    /// Nur für Löschen. Vormerken und Auswählen sind Azur.
     static let danger = dynamic(0xC62828, 0xFF7A70)
+    static let onDanger = dynamic(0xFFFFFF, 0x2A0806)
     /// Zeichen „bleibt“ auf Bildern: in Hell und Dunkel gleich
     static let stay = dynamic(0x12151B, 0x12151B)
     static let openRing = dynamic(0x7A8291, 0x7A8291)
@@ -44,6 +45,12 @@ enum LStyle {
     static let tileRadius: CGFloat = 5
     static let thumbRadius: CGFloat = 9
     static let photoRadius: CGFloat = 18
+
+    /// Höhe des Feldes auf Start und „Gelöscht“, ohne die Beschriftungen darunter
+    @MainActor static var fieldHeight: CGFloat { fitted(226, least: 168) }
+
+    /// Höhe der Kopfzeile: Um die runden Knöpfe bleibt immer Luft, sonst schneidet die Kante sie oben flach ab.
+    static func headHeight(large: Bool) -> CGFloat { large ? 64 : 52 }
 
     /// Höhe des Bildschirms gegenüber dem Entwurf (852): Auf kleinen iPhones geben die Bilder nach, nicht der Text.
     @MainActor static func fitted(_ height: CGFloat, least: CGFloat) -> CGFloat {
@@ -115,12 +122,14 @@ extension View {
 /// Knopf in Pillenform.
 struct LButtonStyle: ButtonStyle {
     enum Kind {
-        /// Azur: die Haupthandlung, und alles, was wegkommt
+        /// Azur: die Haupthandlung und das Vormerken
         case filled
         /// Schwarz: bleibt
         case stay
         /// Hellgrau: ruhige zweite Wahl
         case soft
+        /// Rot: löscht jetzt, immer mit Papierkorb
+        case delete
         /// Hellgrau mit roter Schrift: löscht endgültig etwas Eigenes
         case danger
     }
@@ -142,6 +151,7 @@ private struct LButtonBody: View {
         switch kind {
         case .filled: return LStyle.acFill
         case .stay: return LStyle.fg
+        case .delete: return LStyle.danger
         case .soft, .danger: return LStyle.card
         }
     }
@@ -151,6 +161,7 @@ private struct LButtonBody: View {
         switch kind {
         case .filled: return LStyle.onFill
         case .stay: return LStyle.bg
+        case .delete: return LStyle.onDanger
         case .soft: return LStyle.fg
         case .danger: return LStyle.danger
         }
@@ -175,6 +186,7 @@ private struct LButtonBody: View {
 struct TextLink: View {
     let title: String
     var symbol: String? = nil
+    var tint = LStyle.link
     let action: () -> Void
 
     var body: some View {
@@ -184,7 +196,7 @@ struct TextLink: View {
                 Text(title).multilineTextAlignment(.leading)
             }
             .lFont(.strong)
-            .foregroundStyle(LStyle.link)
+            .foregroundStyle(tint)
             .frame(minHeight: 44)
             .contentShape(Rectangle())
         }
@@ -220,7 +232,8 @@ struct RoundButton: View {
 
 // MARK: Drei Zeichen
 
-/// Auf jedem Bild dasselbe: Haken auf Schwarz = bleibt, Papierkorb auf Azur = geht, leerer Kreis = nicht gewählt.
+/// Auf jedem Bild dasselbe: Haken auf Schwarz = bleibt, Minus auf Azur = geht (vorgemerkt oder gewählt), leerer Kreis = nicht gewählt.
+/// Der Papierkorb steht nur an Knöpfen, die wirklich löschen.
 struct Sign: View {
     enum Kind { case stays, goes, open }
     let kind: Kind
@@ -237,7 +250,7 @@ struct Sign: View {
                 Image(systemName: "checkmark").font(.system(size: side * 0.42, weight: .bold)).foregroundStyle(Color.white)
             case .goes:
                 Circle().fill(LStyle.acFill)
-                Image(systemName: "trash").font(.system(size: side * 0.46, weight: .semibold)).foregroundStyle(LStyle.onFill)
+                Image(systemName: "minus").font(.system(size: side * 0.46, weight: .bold)).foregroundStyle(LStyle.onFill)
             case .open:
                 Circle().fill(Color.white.opacity(0.94))
                 Circle().strokeBorder(LStyle.openRing, lineWidth: 1.5)
@@ -268,6 +281,30 @@ struct ShareBar: View {
             }
         }
         .frame(height: 8)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Markenzeichen: ein Strich je Bild, schwarz bleibt, blau geht, kurz und grau ist offen. Sind es sehr viele, steht einer für mehrere.
+struct StrokeBar: View {
+    let marks: [PassMark]
+    var height: CGFloat = 26
+
+    var body: some View {
+        Canvas { context, size in
+            let strokes = PassMark.strokes(marks, limit: Int(size.width / 3))
+            guard !strokes.isEmpty else { return }
+            let step = size.width / CGFloat(strokes.count)
+            let width = min(8, max(2, step - 1))
+            for (i, mark) in strokes.enumerated() {
+                let high = mark == .open ? size.height * 0.36 : size.height
+                let color = mark == .open ? LStyle.line : (mark == .goes ? LStyle.ac : LStyle.fg)
+                let rect = CGRect(x: CGFloat(i) * step, y: (size.height - high) / 2, width: width, height: high)
+                context.fill(Path(roundedRect: rect, cornerRadius: 1), with: .color(color))
+            }
+        }
+        .frame(height: height)
+        // Die Zahlen daneben sagen dasselbe.
         .accessibilityHidden(true)
     }
 }

@@ -95,7 +95,7 @@ struct StartView: View {
         } else {
             return nil
         }
-        return (T("start.review", first.title), first)
+        return (T("start.review.\(first.rawValue)"), first)
     }
 
     // MARK: Seite
@@ -105,7 +105,7 @@ struct StartView: View {
         let foot = Button {
             if let primary { open(primary.area) } else { onPass() }
         } label: {
-            Text(primary?.title ?? T("start.passRow", Fmt.month(report.passMonth))).frame(maxWidth: .infinity)
+            primaryLabel(primary?.title ?? T("start.passRow", Fmt.month(report.passMonth)), size: primary.map { size($0.area, report) })
         }
         .buttonStyle(LButtonStyle())
         .accessibilityIdentifier("start.primary")
@@ -117,6 +117,21 @@ struct StartView: View {
         }
         .refreshable { await store.scan() }
         .saldoDialog($showsInfo, title: T("start.info"), message: explanation(report))
+    }
+
+    /// Der Knopf sagt, was er bringt: „Serien durchsehen 1,05 GB“, derselbe Betrag wie am Block.
+    private func primaryLabel(_ title: String, size: String?) -> some View {
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 2)) : AnyLayout(HStackLayout(spacing: 9))
+        return layout {
+            Text(title)
+            if let size { Text(size).lFont(.body) }
+        }
+        .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
+        .frame(maxWidth: .infinity)
+    }
+
+    private func size(_ area: AreaKind, _ report: LibraryReport) -> String {
+        Fmt.size(Self.amounts(report)[area] ?? report.sum(area))
     }
 
     /// Serien haben einen eigenen Menüpunkt; dort geht es auch vom Start aus weiter.
@@ -142,7 +157,7 @@ struct StartView: View {
         infoButton(onlyVideos ? T("start.onlyVideos") : T("start.canGo"))
         if onlyVideos {
             SpaceField(areas: [FieldArea(id: AreaKind.videos.rawValue, bytes: main.bytes, items: FieldArea.pictures(.videos, report))],
-                       height: LStyle.fitted(266, least: 168)) { _ in open(.videos) }
+                       height: LStyle.fieldHeight, onTap: { _ in open(.videos) })
                 .padding(.top, 8)
         } else {
             field(report)
@@ -169,11 +184,9 @@ struct StartView: View {
     @ViewBuilder private func field(_ report: LibraryReport) -> some View {
         let areas = FieldArea.all(report), amounts = Self.amounts(report)
         let kinds = areas.compactMap { AreaKind(rawValue: $0.id) }
-        let map = SpaceField(areas: areas, height: typeSize.isAccessibilitySize ? 168 : LStyle.fitted(266, least: 168)) { id in
-            if let area = AreaKind(rawValue: id) { open(area) }
-        }
+        let go: (String) -> Void = { id in if let area = AreaKind(rawValue: id) { open(area) } }
         if typeSize.isAccessibilitySize {
-            map.padding(.vertical, 8)
+            SpaceField(areas: areas, height: 168, onTap: go).padding(.vertical, 8)
             ForEach(kinds, id: \.self) { area in
                 Button { open(area) } label: {
                     LineRow(title: area.title, value: amounts[area].map { Fmt.size($0) }, opens: true)
@@ -183,53 +196,16 @@ struct StartView: View {
                 ThinRule()
             }
         } else {
-            topLabels(areas, kinds, amounts, report).padding(.vertical, 8)
-            map
-            if kinds.count > 2 {
-                HStack(alignment: .top, spacing: 12) {
-                    areaLabel(kinds[2], amounts, report)
-                    Spacer(minLength: 0)
-                    if kinds.count > 3 { areaLabel(kinds[3], amounts, report, trailing: true) }
-                }
-                .padding(.top, 8)
-            }
+            SpaceField(areas: areas, height: LStyle.fieldHeight, captions: captions(kinds, amounts, report), onTap: go).padding(.top, 4)
         }
     }
 
-    /// Beschriftung der zwei großen Flächen, jede am linken Rand ihrer Fläche.
-    private func topLabels(_ areas: [FieldArea], _ kinds: [AreaKind], _ amounts: [AreaKind: ByteSum], _ report: LibraryReport) -> some View {
-        GeometryReader { geo in
-            let rects = SpaceLayout.areas(areas.map(\.bytes), in: CGSize(width: geo.size.width, height: 200))
-            ForEach(Array(kinds.prefix(2).enumerated()), id: \.element) { i, area in
-                if rects.indices.contains(i) {
-                    areaLabel(area, amounts, report)
-                        .frame(width: rects[i].width, alignment: .leading)
-                        .offset(x: rects[i].minX)
-                }
-            }
+    private func captions(_ kinds: [AreaKind], _ amounts: [AreaKind: ByteSum], _ report: LibraryReport) -> [String: FieldCaption] {
+        var result: [String: FieldCaption] = [:]
+        for area in kinds {
+            result[area.rawValue] = FieldCaption(title: area.title, value: amounts[area].map { Fmt.size($0) } ?? "", hint: AreaText.detail(area, report))
         }
-        .frame(height: labelHeight)
-    }
-
-    @ScaledMetric(relativeTo: .subheadline) private var labelHeight: CGFloat = 44
-
-    private func areaLabel(_ area: AreaKind, _ amounts: [AreaKind: ByteSum], _ report: LibraryReport, trailing: Bool = false) -> some View {
-        Button { open(area) } label: {
-            VStack(alignment: trailing ? .trailing : .leading, spacing: 1) {
-                HStack(spacing: 4) {
-                    Text(area.title).lFont(.smallStrong).foregroundStyle(LStyle.fg)
-                    Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold)).foregroundStyle(LStyle.ring)
-                }
-                Text(amounts[area].map { Fmt.size($0) } ?? "").lFont(.small).foregroundStyle(LStyle.mute)
-            }
-            .lineLimit(1).minimumScaleFactor(0.7)
-            .frame(minHeight: labelHeight)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .combine)
-        .accessibilityHint(AreaText.detail(area, report))
-        .accessibilityIdentifier("start.area.\(area.rawValue)")
+        return result
     }
 
     /// Ein Bereich ohne Betrag: Dann steht da, was zu tun ist, und nicht „0 MB“.

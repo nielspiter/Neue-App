@@ -55,7 +55,7 @@ struct PassView: View {
 
     private func open(_ item: LibItem, left: Int, marks: [PassMark], stack: [LibItem]) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            titleRow.frame(minHeight: 52)
+            titleRow.frame(minHeight: LStyle.headHeight(large: typeSize.isAccessibilitySize))
             StrokeBar(marks: marks).padding(.top, 4)
             Text(T("pass.progress", left, all.count)).lFont(.small).foregroundStyle(LStyle.mute).padding(.top, 6)
             photo(item).padding(.top, 10)
@@ -119,11 +119,11 @@ struct PassView: View {
         .accessibilityAction(named: Text(T("pass.keep"))) { decide(item, keep: true) }
     }
 
-    /// Dieselben Farben und Zeichen wie auf den Bildern: Azur mit Papierkorb geht, Schwarz mit Haken bleibt.
+    /// Dieselben Farben und Zeichen wie auf den Bildern: Azur mit Minus geht, Schwarz mit Haken bleibt.
     private func buttons(_ item: LibItem) -> some View {
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 10))
         return layout {
-            Button { decide(item, keep: false) } label: { label("trash", T("pass.away")) }
+            Button { decide(item, keep: false) } label: { label("minus", T("pass.away")) }
                 .buttonStyle(LButtonStyle())
                 .accessibilityIdentifier("pass.away")
             Button { decide(item, keep: true) } label: { label("checkmark", T("pass.keep")) }
@@ -239,28 +239,5 @@ struct PassView: View {
             }
             closeButton
         }
-    }
-}
-
-/// Ein Strich je Bild des Monats. Sind es sehr viele, steht einer für mehrere.
-private struct StrokeBar: View {
-    let marks: [PassMark]
-
-    var body: some View {
-        Canvas { context, size in
-            let strokes = PassMark.strokes(marks, limit: Int(size.width / 3))
-            guard !strokes.isEmpty else { return }
-            let step = size.width / CGFloat(strokes.count)
-            let width = min(8, max(2, step - 1))
-            for (i, mark) in strokes.enumerated() {
-                let high = mark == .open ? size.height * 0.36 : size.height
-                let color = mark == .open ? LStyle.line : (mark == .goes ? LStyle.ac : LStyle.fg)
-                let rect = CGRect(x: CGFloat(i) * step, y: (size.height - high) / 2, width: width, height: high)
-                context.fill(Path(roundedRect: rect, cornerRadius: 1), with: .color(color))
-            }
-        }
-        .frame(height: 26)
-        // Die Zahlen darunter sagen dasselbe.
-        .accessibilityHidden(true)
     }
 }

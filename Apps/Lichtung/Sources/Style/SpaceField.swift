@@ -44,11 +44,21 @@ struct FieldArea: Identifiable {
     }
 }
 
+/// Name und Betrag direkt unter einer Fläche.
+struct FieldCaption {
+    let title: String
+    let value: String
+    var hint = ""
+}
+
 /// Das Feld: Fläche ist Speicherplatz. Jeder Bereich ist so groß wie sein Anteil in Megabyte, darin stehen seine eigenen Bilder. Was
-/// gelöscht ist, lässt helles Blau zurück.
+/// gelöscht ist, lässt helles Blau zurück. Mit Beschriftung ist jeder Bereich ein eigener Block mit Namen und Betrag darunter.
 struct SpaceField: View {
     let areas: [FieldArea]
+    /// Höhe der Flächen; Beschriftungen kommen dazu.
     let height: CGFloat
+    /// Nach Bereich. Leer = zusammenhängendes Feld ohne Text.
+    var captions: [String: FieldCaption] = [:]
     /// Ohne Bilder (geteiltes Ergebnis): nur blaue und graue Flächen.
     var showsPhotos = true
     /// Bilder, die geblieben sind; stehen in der blauen Fläche der Serien.
@@ -57,44 +67,82 @@ struct SpaceField: View {
     var isRevealed = true
     var onTap: ((String) -> Void)? = nil
 
+    @ScaledMetric(relativeTo: .subheadline) private var captionHeight: CGFloat = 44
+
+    /// Platz unter jeder Reihe.
+    private var below: CGFloat { captions.isEmpty ? 0 : captionHeight + 2 }
+
     var body: some View {
         GeometryReader { geo in
-            let rects = SpaceLayout.areas(areas.map(\.bytes), in: geo.size)
+            let size = CGSize(width: geo.size.width, height: height)
+            let rects = SpaceLayout.areas(areas.map(\.bytes), in: size, gap: captions.isEmpty ? SpaceLayout.gap : 12)
             ZStack(alignment: .topLeading) {
-                ForEach(Array(zip(areas, rects).enumerated()), id: \.element.0.id) { _, pair in
-                    block(pair.0, pair.1, in: geo.size)
+                ForEach(Array(zip(areas, rects).enumerated()), id: \.element.0.id) { index, pair in
+                    // Ab der dritten Fläche beginnt die zweite Reihe; sie rückt unter die Beschriftung der ersten.
+                    let rect = pair.1.offsetBy(dx: 0, dy: index > 1 ? below : 0)
+                    // Was hier zu sehen ist, sagen die Beschriftungen; sie führen auch zum selben Ziel.
+                    block(pair.0, rect, in: captions.isEmpty ? CGRect(origin: .zero, size: size) : rect).accessibilityHidden(true)
+                    if let caption = captions[pair.0.id] {
+                        label(caption, pair.0.id, width: rect.width).offset(x: rect.minX, y: rect.maxY + 2)
+                    }
                 }
             }
             .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
         }
-        .frame(height: height)
-        // Was hier zu sehen ist, sagen die Beschriftungen daneben; sie führen auch zum selben Ziel.
-        .accessibilityHidden(true)
+        .frame(height: height + below * (areas.count > 2 ? 2 : 1))
     }
 
-    /// Außen im Feld 16 Punkt Rundung, innen 5.
-    private func corners(_ rect: CGRect, in size: CGSize) -> RectangleCornerRadii {
-        let left = rect.minX < 1, right = rect.maxX > size.width - 1, top = rect.minY < 1, bottom = rect.maxY > size.height - 1
-        func radius(_ outer: Bool) -> CGFloat { min(outer ? LStyle.fieldRadius : LStyle.tileRadius, min(rect.width, rect.height) / 2) }
+    @ViewBuilder private func label(_ caption: FieldCaption, _ id: String, width: CGFloat) -> some View {
+        let text = VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 4) {
+                Text(caption.title).lFont(.smallStrong).foregroundStyle(LStyle.fg)
+                if onTap != nil {
+                    Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold)).foregroundStyle(LStyle.ring)
+                }
+            }
+            Text(caption.value).lFont(.small).foregroundStyle(LStyle.mute)
+        }
+        .lineLimit(1).minimumScaleFactor(0.7)
+        .frame(width: width, height: captionHeight, alignment: .leading)
+        .contentShape(Rectangle())
+        if let onTap {
+            Button { onTap(id) } label: { text }
+                .buttonStyle(.plain)
+                .accessibilityElement(children: .combine)
+                .accessibilityHint(caption.hint)
+                .accessibilityIdentifier("start.area.\(id)")
+        } else {
+            text.accessibilityElement(children: .combine)
+        }
+    }
+
+    /// Außen 16 Punkt Rundung, innen 5. `outer` = das ganze Feld oder der eigene Block.
+    private func corners(_ rect: CGRect, in outer: CGRect) -> RectangleCornerRadii {
+        let left = rect.minX < outer.minX + 1, right = rect.maxX > outer.maxX - 1
+        let top = rect.minY < outer.minY + 1, bottom = rect.maxY > outer.maxY - 1
+        func radius(_ isOuter: Bool) -> CGFloat { min(isOuter ? LStyle.fieldRadius : LStyle.tileRadius, min(rect.width, rect.height) / 2) }
         return RectangleCornerRadii(topLeading: radius(left && top), bottomLeading: radius(left && bottom),
                                     bottomTrailing: radius(right && bottom), topTrailing: radius(right && top))
     }
 
-    private func block(_ area: FieldArea, _ rect: CGRect, in size: CGSize) -> some View {
+    private func block(_ area: FieldArea, _ rect: CGRect, in outer: CGRect) -> some View {
         let parts = split(area, rect)
         return ZStack(alignment: .topLeading) {
-            if let free = parts.free { freeArea(area, free, in: size) }
+            if let free = parts.free { freeArea(area, free, in: outer) }
             if let left = parts.left {
                 if showsPhotos, !area.items.isEmpty {
-                    photos(area, left, in: size)
+                    photos(area, left, in: outer)
                 } else {
-                    plain(left, LStyle.line, in: size)
+                    plain(left, LStyle.line, in: outer)
                 }
             }
+            if let onTap {
+                Color.clear.contentShape(Rectangle())
+                    .frame(width: rect.width, height: rect.height)
+                    .onTapGesture { onTap(area.id) }
+                    .offset(x: rect.minX, y: rect.minY)
+            }
         }
-        .contentShape(Path(rect))
-        .onTapGesture { onTap?(area.id) }
-        .allowsHitTesting(onTap != nil)
     }
 
     /// Teilt eine Fläche in den gelöschten (links) und den übrigen Teil.
@@ -107,27 +155,27 @@ struct SpaceField: View {
         return (free, CGRect(x: x, y: rect.minY, width: max(1, rect.maxX - x), height: rect.height))
     }
 
-    private func plain(_ rect: CGRect, _ color: Color, in size: CGSize) -> some View {
-        UnevenRoundedRectangle(cornerRadii: corners(rect, in: size), style: .continuous).fill(color)
+    private func plain(_ rect: CGRect, _ color: Color, in outer: CGRect) -> some View {
+        UnevenRoundedRectangle(cornerRadii: corners(rect, in: outer), style: .continuous).fill(color)
             .frame(width: rect.width, height: rect.height)
             .offset(x: rect.minX, y: rect.minY)
     }
 
-    private func photos(_ area: FieldArea, _ rect: CGRect, in size: CGSize) -> some View {
+    private func photos(_ area: FieldArea, _ rect: CGRect, in outer: CGRect) -> some View {
         let count = min(area.items.count, SpaceLayout.tileCount(in: rect))
         let tiles = Array(zip(area.items, SpaceLayout.tiles(count, in: rect)))
         return ForEach(tiles, id: \.0.id) { item, tile in
-            Tile(item: item, corners: corners(tile, in: size))
+            Tile(item: item, corners: corners(tile, in: outer))
                 .frame(width: tile.width, height: tile.height)
                 .offset(x: tile.minX, y: tile.minY)
         }
     }
 
-    @ViewBuilder private func freeArea(_ area: FieldArea, _ rect: CGRect, in size: CGSize) -> some View {
-        plain(rect, LStyle.tint, in: size)
+    @ViewBuilder private func freeArea(_ area: FieldArea, _ rect: CGRect, in outer: CGRect) -> some View {
+        plain(rect, LStyle.tint, in: outer)
         let covers = SpaceLayout.tiles(4, in: rect)
         ForEach(covers.indices, id: \.self) { i in
-            plain(covers[i], LStyle.line, in: size)
+            plain(covers[i], LStyle.line, in: outer)
                 .opacity(isRevealed ? 0 : 1)
                 .animation(.easeOut(duration: 0.3).delay(0.06 * Double(i)), value: isRevealed)
         }
@@ -140,12 +188,12 @@ struct SpaceField: View {
     private func keptPhotos(_ rect: CGRect) -> some View {
         let inner = rect.width - 28
         let side = min(56, (inner - 6) / 2)
-        let rows = max(0, min(2, Int((rect.height - 118) / (side + 6))))
+        let rows = max(0, min(2, Int((rect.height - 88) / (side + 6))))
         let columns = max(1, Int((inner + 6) / (side + 6)))
         let shown = Array(kept.prefix(rows * columns))
         return VStack(alignment: .leading, spacing: 0) {
-            Text("\(kept.count)").font(.custom(LType.light, fixedSize: 44)).tracking(-1.5).lineLimit(1).minimumScaleFactor(0.6)
-            Text(KeptText.label(kept.count)).font(.custom(LType.regular, fixedSize: 15)).lineLimit(2).minimumScaleFactor(0.7)
+            Text("\(kept.count)").font(.custom(LType.light, fixedSize: 34)).tracking(-1).lineLimit(1).minimumScaleFactor(0.6)
+            Text(KeptText.label(kept.count)).font(.custom(LType.regular, fixedSize: 15)).lineLimit(1).minimumScaleFactor(0.6)
             Spacer(minLength: 6)
             VStack(alignment: .leading, spacing: 6) {
                 ForEach(0..<rows, id: \.self) { row in
@@ -158,7 +206,7 @@ struct SpaceField: View {
             }
         }
         .foregroundStyle(LStyle.fg)
-        .padding(14)
+        .padding(.horizontal, 14).padding(.vertical, 12)
         .frame(width: rect.width, height: rect.height, alignment: .topLeading)
         .offset(x: rect.minX, y: rect.minY)
     }

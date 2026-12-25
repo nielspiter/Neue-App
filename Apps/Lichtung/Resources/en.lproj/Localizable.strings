@@ -282,12 +282,8 @@
 "pay.sub" = "With FotoSaldo Full. No weekly plan.";
 "pay.now" = "Free to delete now";
 "pay.now.count" = "%1$d of %2$d photos";
-"pay.line.trial.year" = "Today %1$@. From %2$@, %3$@ a year.";
-"pay.line.trial.month" = "Today %1$@. From %2$@, %3$@ a month.";
 "pay.line.year" = "%1$@ today, then every year.";
 "pay.line.month" = "%1$@ today, then every month.";
-"pay.remind" = "We’ll remind you with a notification on %@.";
-"pay.remind.ask" = "We’ll remind you on %@ if you allow notifications.";
 "series.deleteAll" = "Delete all %@";
 "series.intro" = "In %1$d series, %2$d photos can go. The best one stays.";
 "series.intro.one" = "One series. Can go: %d. The best one stays.";
@@ -298,7 +294,6 @@
 "series.undo" = "Undo";
 "series.why" = "Why this photo?";
 "start.pull" = "Pull down to look again.";
-"start.review" = "Go through: %@";
 "start.seen" = "Checked";
 "videos.hold" = "Hold to play the video large.";
 "videos.sum" = "%1$d videos, %2$@ together";
@@ -311,3 +306,13 @@
 "keeps.yourChoice" = "because you chose it";
 "keeps.kept" = "as you decided";
 "keeps.similar" = "as our suggestion";
+"area.other" = "Other";
+"start.review.series" = "Review series";
+"start.review.duplicates" = "Review duplicates";
+"start.review.oldScreenshots" = "Review old screenshots";
+"start.review.expired" = "Review expired items";
+"start.review.videos" = "Review large videos";
+"pay.step.today" = "Today";
+"pay.step.remind" = "Reminder notification";
+"pay.step.remind.ask" = "Reminder, if allowed";
+"pay.step.from" = "From %@";

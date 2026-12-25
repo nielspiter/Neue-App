@@ -61,7 +61,7 @@ struct SeriesListView: View {
             .buttonStyle(LButtonStyle())
             .accessibilityIdentifier("series.review")
             if !proposal.isEmpty {
-                TextLink(title: proposal.count == 1 ? T("delete.n", Fmt.number(1)) : T("series.deleteAll", Fmt.number(proposal.count)), symbol: "trash") {
+                TextLink(title: proposal.count == 1 ? T("delete.n", Fmt.number(1)) : T("series.deleteAll", Fmt.number(proposal.count)), symbol: "trash", tint: LStyle.danger) {
                     guard !busy else { return }
                     busy = true
                     Task {
@@ -221,7 +221,7 @@ struct SeriesDetailView: View {
         let count = s.deletable().count
         let mark = Button { step(decided: count > 0) { store.markSeries(s) } } label: {
             HStack(spacing: 8) {
-                if count > 0 { Image(systemName: "trash").accessibilityHidden(true) }
+                if count > 0 { Image(systemName: "minus").accessibilityHidden(true) }
                 Text(count == 0 ? T("access.continue") : T("series.mark", count)).lineLimit(large ? nil : 1)
             }
             .frame(maxWidth: .infinity)

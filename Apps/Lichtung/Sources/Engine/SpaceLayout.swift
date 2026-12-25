@@ -4,11 +4,11 @@ import Foundation
 /// Rechnung zum Feld: Fläche ist Speicherplatz. Nur Rechtecke aus Bytes, ohne Ansicht, damit sie sich prüfen lässt.
 enum SpaceLayout {
     static let gap: CGFloat = 3
-    /// Kleinste Breite einer Fläche in der oberen Reihe (Platz für ihre Beschriftung), im Streifen und kleinste Höhe des Streifens.
+    /// Kleinste Breite einer Fläche in der oberen Reihe und im Streifen (Platz für ihre Beschriftung), kleinste Höhe des Streifens.
     /// Sehr kleine Bereiche sind darum größer gezeichnet, als sie sind; ihr Betrag steht immer daneben.
     static let minTop: CGFloat = 132
-    static let minStrip: CGFloat = 44
-    static let minStripHeight: CGFloat = 40
+    static let minStrip: CGFloat = 112
+    static let minStripHeight: CGFloat = 64
 
     /// Teilt eine Länge nach Werten auf. Was zu klein würde, bekommt `minimum`; dafür geben die anderen anteilig ab.
     static func split(_ values: [Double], length: CGFloat, minimum: CGFloat) -> [CGFloat] {
@@ -30,7 +30,7 @@ enum SpaceLayout {
     }
 
     /// Flächen der Bereiche, größter zuerst: die zwei größten nebeneinander, die übrigen als Streifen darunter.
-    static func areas(_ bytes: [Int64], in size: CGSize) -> [CGRect] {
+    static func areas(_ bytes: [Int64], in size: CGSize, gap: CGFloat = SpaceLayout.gap) -> [CGRect] {
         guard !bytes.isEmpty, size.width > 0, size.height > 0 else { return [] }
         let values = bytes.map { Double(max(0, $0)) }
         // Mit einer Lücke mehr rechnen und sie von jeder Fläche abziehen: So sind alle Lücken gleich, und rechts und unten bleibt keine.
@@ -74,11 +74,10 @@ enum SpaceLayout {
         }
     }
 
-    /// Wie viele Bilder in eine Fläche passen.
+    /// Wie viele Bilder in eine Fläche passen: lieber wenige, auf denen man etwas erkennt.
     static func tileCount(in area: CGRect) -> Int {
-        if area.height < 87 { return max(1, min(6, Int((area.width / 48).rounded(.down)))) }
-        if area.width < 100 { return 2 }
-        return area.width > 160 ? 4 : 3
+        if area.height < 87 { return max(1, min(4, Int((area.width / 72).rounded(.down)))) }
+        return area.width > 220 ? 3 : 2
     }
 
     // MARK: Große Videos
@@ -177,9 +176,41 @@ enum SpaceLayout {
     }
 }
 
+/// Ausschnitt eines Bildes: Es füllt den Rahmen, und das Motiv bleibt darin.
+enum PhotoCrop {
+    static let center = CGPoint(x: 0.5, y: 0.5)
+    /// Screenshots: Das Wichtige steht oben, aber unter der Statusleiste.
+    static let screenshot = CGPoint(x: 0.5, y: 0.25)
+
+    /// Lage des ganzen Bildes im Rahmen. `focus` = Mitte des Motivs, von oben links, 0 bis 1.
+    static func place(_ image: CGSize, in frame: CGSize, focus: CGPoint) -> CGRect {
+        guard image.width > 0, image.height > 0, frame.width > 0, frame.height > 0 else { return CGRect(origin: .zero, size: frame) }
+        let scale = max(frame.width / image.width, frame.height / image.height)
+        let size = CGSize(width: image.width * scale, height: image.height * scale)
+        func start(_ frame: CGFloat, _ length: CGFloat, _ focus: CGFloat) -> CGFloat { min(0, max(frame - length, frame / 2 - focus * length)) }
+        return CGRect(x: start(frame.width, size.width, focus.x), y: start(frame.height, size.height, focus.y), width: size.width, height: size.height)
+    }
+
+    /// Fällt so viel weg, dass sich die Suche nach dem Motiv lohnt?
+    static func cutsMuch(_ image: CGSize, in frame: CGSize) -> Bool {
+        let placed = place(image, in: frame, focus: center)
+        return placed.width > frame.width * 1.15 || placed.height > frame.height * 1.15
+    }
+}
+
 /// Ein Strich je Bild des Monats, in der Reihenfolge des Durchgangs.
 enum PassMark: Equatable {
     case stays, goes, open
+
+    /// Anteil als Striche, höchstens hundert: `part` in Blau, der Rest offen. Ganz leer oder voll nur, wenn es so ist.
+    static func share(_ part: Int, of whole: Int) -> [PassMark] {
+        guard whole > 0 else { return [] }
+        let count = min(whole, 100), value = min(max(0, part), whole)
+        var on = Int((Double(value) * Double(count) / Double(whole)).rounded())
+        if value > 0 { on = max(1, on) }
+        if value < whole { on = min(count - 1, on) }
+        return (0..<count).map { $0 < on ? .goes : .open }
+    }
 
     /// Bei vielen Bildern steht ein Strich für mehrere: offen, solange eines davon offen ist, sonst blau, wenn eines geht.
     static func strokes(_ marks: [PassMark], limit: Int) -> [PassMark] {

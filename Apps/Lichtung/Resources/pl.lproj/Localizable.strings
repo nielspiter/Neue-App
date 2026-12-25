@@ -280,14 +280,10 @@
 "pass.stay" = "Zostaje: %d";
 "pass.stay.one" = "Zostaje: 1";
 "pay.sub" = "Z FotoSaldo Pełny. Bez planu tygodniowego.";
-"pay.now" = "Teraz gratis do usunięcia";
+"pay.now" = "Usuniesz teraz gratis";
 "pay.now.count" = "%1$d z %2$d zdjęć";
-"pay.line.trial.year" = "Dziś %1$@. Od %2$@ %3$@ rocznie.";
-"pay.line.trial.month" = "Dziś %1$@. Od %2$@ %3$@ miesięcznie.";
 "pay.line.year" = "Dziś %1$@, potem co rok.";
 "pay.line.month" = "Dziś %1$@, potem co miesiąc.";
-"pay.remind" = "Przypomnimy ci powiadomieniem: %@.";
-"pay.remind.ask" = "Przypomnimy ci %@, jeśli zezwolisz na powiadomienia.";
 "series.deleteAll" = "Usuń wszystkie (%@)";
 "series.intro" = "Serie: %1$d, zdjęcia do usunięcia: %2$d. Najlepsze zostaje.";
 "series.intro.one" = "Jedna seria. Do usunięcia: %d. Najlepsze zostaje.";
@@ -298,7 +294,6 @@
 "series.undo" = "Cofnij";
 "series.why" = "Dlaczego to zdjęcie?";
 "start.pull" = "Przeciągnij w dół, aby szukać ponownie.";
-"start.review" = "Przejrzyj: %@";
 "start.seen" = "Przejrzane";
 "videos.hold" = "Przytrzymaj, aby zobaczyć film w dużym formacie.";
 "videos.sum" = "Filmy: %1$d, razem %2$@";
@@ -311,3 +306,13 @@
 "keeps.yourChoice" = "bo tak wybierasz";
 "keeps.kept" = "zgodnie z twoją decyzją";
 "keeps.similar" = "jako propozycja";
+"area.other" = "Pozostałe";
+"start.review.series" = "Przejrzyj serie";
+"start.review.duplicates" = "Przejrzyj duplikaty";
+"start.review.oldScreenshots" = "Przejrzyj stare zrzuty";
+"start.review.expired" = "Przejrzyj wygasłe zrzuty";
+"start.review.videos" = "Przejrzyj duże filmy";
+"pay.step.today" = "Dziś";
+"pay.step.remind" = "Przypomnienie";
+"pay.step.remind.ask" = "Przypomnienie, za zgodą";
+"pay.step.from" = "Od %@";

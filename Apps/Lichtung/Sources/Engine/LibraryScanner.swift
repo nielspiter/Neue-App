@@ -152,6 +152,23 @@ final class LibraryScanner {
 
     /// Text im Bild erkennen (8 Sprachen, soweit das iPhone sie kann).
     /// nil = Erkennung ging nicht (der Screenshot gilt dann als nicht gelesen), leer = kein Text im Bild.
+    /// Mitte des Motivs für den Ausschnitt eines Vorschaubilds, von oben links, 0 bis 1: zuerst Gesichter, sonst was ins Auge fällt.
+    static func focus(_ cg: CGImage) -> CGPoint? {
+        let handler = VNImageRequestHandler(cgImage: cg, options: [:])
+        let faces = VNDetectFaceRectanglesRequest()
+        try? handler.perform([faces])
+        var boxes = (faces.results ?? []).map(\.boundingBox)
+        if boxes.isEmpty {
+            let attention = VNGenerateAttentionBasedSaliencyImageRequest()
+            try? handler.perform([attention])
+            boxes = (attention.results?.first?.salientObjects ?? []).map(\.boundingBox)
+        }
+        guard let first = boxes.first else { return nil }
+        let whole = boxes.dropFirst().reduce(first) { $0.union($1) }
+        // Vision zählt von unten.
+        return CGPoint(x: whole.midX, y: 1 - whole.midY)
+    }
+
     static func recognizeText(_ image: CGImage) -> String? {
         let request = VNRecognizeTextRequest()
         request.recognitionLevel = .accurate

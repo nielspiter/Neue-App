@@ -282,12 +282,8 @@
 "pay.sub" = "Con FotoSaldo Completo. Nessun piano settimanale.";
 "pay.now" = "Eliminabili gratis ora";
 "pay.now.count" = "%1$d foto su %2$d";
-"pay.line.trial.year" = "Oggi %1$@. Dal %2$@ %3$@ all’anno.";
-"pay.line.trial.month" = "Oggi %1$@. Dal %2$@ %3$@ al mese.";
 "pay.line.year" = "Oggi %1$@, poi ogni anno.";
 "pay.line.month" = "Oggi %1$@, poi ogni mese.";
-"pay.remind" = "Ti avvisiamo con una notifica il %@.";
-"pay.remind.ask" = "Ti avvisiamo il %@ se consenti le notifiche.";
 "series.deleteAll" = "Elimina tutte e %@";
 "series.intro" = "In %1$d serie possono andare %2$d foto. La migliore resta.";
 "series.intro.one" = "Una serie. Possono andare: %d. La migliore resta.";
@@ -298,7 +294,6 @@
 "series.undo" = "Annulla";
 "series.why" = "Perché questa foto?";
 "start.pull" = "Trascina giù per cercare di nuovo.";
-"start.review" = "Rivedi: %@";
 "start.seen" = "Esaminati";
 "videos.hold" = "Tieni premuto per vedere il video in grande.";
 "videos.sum" = "%1$d video, %2$@ in totale";
@@ -311,3 +306,13 @@
 "keeps.yourChoice" = "perché l’hai scelta tu";
 "keeps.kept" = "come hai deciso";
 "keeps.similar" = "come proposta";
+"area.other" = "Altri";
+"start.review.series" = "Rivedi le serie";
+"start.review.duplicates" = "Rivedi i duplicati";
+"start.review.oldScreenshots" = "Rivedi gli screenshot vecchi";
+"start.review.expired" = "Rivedi gli scaduti";
+"start.review.videos" = "Rivedi i video grandi";
+"pay.step.today" = "Oggi";
+"pay.step.remind" = "Promemoria con notifica";
+"pay.step.remind.ask" = "Promemoria, se consentito";
+"pay.step.from" = "Dal %@";

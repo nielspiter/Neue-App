@@ -1,11 +1,11 @@
 import SwiftUI
 import UIKit
 
-/// Vorschaubild eines Bildes oder Videos: echtes Bild aus der Mediathek oder (Demo) ein Beispiel.
+/// Vorschaubild eines Bildes oder Videos: echtes Bild aus der Mediathek oder (Demo) ein Beispiel. Der Ausschnitt richtet sich nach dem
+/// Motiv, damit niemandem der Kopf fehlt.
 struct AssetThumb: View {
     let item: LibItem
-    var contentMode: ContentMode = .fill
-    @State private var image: UIImage?
+    @State private var thumb: ThumbLoader.Thumb?
     @Environment(\.displayScale) private var displayScale
 
     var body: some View {
@@ -13,12 +13,8 @@ struct AssetThumb: View {
             ZStack {
                 if let demo = item.demo {
                     DemoThumb(look: demo, variant: DemoThumb.variant(item.id))
-                } else if let image {
-                    Image(uiImage: image)
-                        .resizable()
-                        .aspectRatio(contentMode: contentMode)
-                        .frame(width: geo.size.width, height: geo.size.height)
-                        .clipped()
+                } else if let thumb {
+                    CroppedPhoto(image: thumb.image, focus: thumb.focus, frame: geo.size).clipped()
                 } else {
                     LStyle.card
                 }
@@ -27,11 +23,26 @@ struct AssetThumb: View {
             .clipped()
             .task(id: item.id) {
                 guard item.demo == nil else { return }
-                let side = max(geo.size.width, geo.size.height) * displayScale
-                image = await ThumbLoader.image(id: item.id, side: max(120, side))
+                thumb = await ThumbLoader.thumb(item, frame: geo.size, scale: displayScale)
             }
         }
         .accessibilityHidden(true)
+    }
+}
+
+/// Bild, das seinen Rahmen füllt und dabei das Motiv zeigt.
+private struct CroppedPhoto: View {
+    let image: UIImage
+    let focus: CGPoint
+    let frame: CGSize
+
+    var body: some View {
+        let place = PhotoCrop.place(image.size, in: frame, focus: focus)
+        Image(uiImage: image)
+            .resizable()
+            .frame(width: place.width, height: place.height)
+            .offset(x: place.minX, y: place.minY)
+            .frame(width: frame.width, height: frame.height, alignment: .topLeading)
     }
 }
 
@@ -42,10 +53,15 @@ struct DemoThumb: View {
     var variant = 0
 
     static let photos = ["demo-pasta", "demo-kaefer", "demo-fruehstueck", "demo-hund", "demo-salat", "demo-katze", "demo-pusteblume"]
+    /// Mitte des Motivs je Foto, in derselben Reihenfolge.
+    private static let focuses = [CGPoint(x: 0.4, y: 0.4), CGPoint(x: 0.47, y: 0.55), CGPoint(x: 0.52, y: 0.5), CGPoint(x: 0.5, y: 0.15),
+                                  CGPoint(x: 0.5, y: 0.5), CGPoint(x: 0.52, y: 0.44), CGPoint(x: 0.45, y: 0.55)]
+
+    private static func index(_ palette: Int) -> Int { ((palette % photos.count) + photos.count) % photos.count }
     private static var cache: [String: UIImage] = [:]
 
     @MainActor static func photo(_ palette: Int) -> UIImage? {
-        let name = photos[((palette % photos.count) + photos.count) % photos.count]
+        let name = photos[index(palette)]
         if let hit = cache[name] { return hit }
         guard let path = Bundle.main.path(forResource: name, ofType: "jpg"), let image = UIImage(contentsOfFile: path) else { return nil }
         cache[name] = image
@@ -64,12 +80,9 @@ struct DemoThumb: View {
         if look.head.isEmpty {
             GeometryReader { geo in
                 if let photo = Self.photo(look.palette) {
-                    Image(uiImage: photo)
-                        .resizable()
-                        .scaledToFill()
+                    CroppedPhoto(image: photo, focus: Self.focuses[Self.index(look.palette)], frame: geo.size)
                         // Aus der Hand geschossen: Ausschnitt und Neigung wandern ein wenig. Der Ausschnitt ist immer größer als der Rahmen,
                         // sonst käme beim Neigen und Weichzeichnen an der Kante der Grund durch.
-                        .frame(width: geo.size.width, height: geo.size.height)
                         .scaleEffect(1 + (step > 0 ? 0.1 : 0) + CGFloat(step) * 0.05)
                         .rotationEffect(.degrees(Double(step) * (step % 2 == 0 ? 1.4 : -1.1)))
                         .clipped()

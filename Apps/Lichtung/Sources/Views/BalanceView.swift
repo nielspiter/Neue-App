@@ -27,9 +27,20 @@ struct BalanceView: View {
             Text(T("balance.helpLine")).lFont(.body).foregroundStyle(LStyle.fg).fixedSize(horizontal: false, vertical: true).padding(.top, 12)
             TextLink(title: T("balance.helpLink")) { showsHelp = true }
             SpaceField(areas: Self.field(result, report: store.report),
-                       height: typeSize.isAccessibilitySize ? 220 : LStyle.fitted(312, least: 190),
+                       height: typeSize.isAccessibilitySize ? 220 : LStyle.fieldHeight,
+                       captions: typeSize.isAccessibilitySize ? [:] : Self.captions(result, report: store.report),
                        kept: result.kept, isRevealed: isRevealed || reduceMotion)
                 .padding(.top, 6)
+            // Bei Bedienhilfen-Schrift stehen Namen und Beträge als Zeilen darunter statt an den Flächen.
+            if typeSize.isAccessibilitySize {
+                let captions = Self.captions(result, report: store.report)
+                ForEach(result.areas.map { $0.kind?.rawValue ?? "other" }, id: \.self) { id in
+                    if let caption = captions[id] {
+                        LineRow(title: caption.title, value: caption.value)
+                        ThinRule()
+                    }
+                }
+            }
             if result.remaining.bytes > 0 {
                 LineRow(title: T("balance.remaining"), value: Fmt.size(result.remaining), strongValue: true).padding(.top, 6)
             }
@@ -55,6 +66,19 @@ struct BalanceView: View {
                       items: area.kind.flatMap { kind in report.map { FieldArea.pictures(kind, $0) } } ?? [],
                       freed: Double(area.freed) / Double(max(1, area.total)))
         }
+    }
+
+    /// Unter jeder Fläche: was davon noch weg kann, oder „Gelöscht“. Die Beträge ergeben zusammen „Kann noch weg“.
+    static func captions(_ result: DeletionResult, report: LibraryReport?) -> [String: FieldCaption] {
+        let left = ByteFormat.aligned(result.areas.map(\.remaining))
+        var captions: [String: FieldCaption] = [:]
+        for (area, bytes) in zip(result.areas, left) {
+            let isEstimate = area.kind.flatMap { report?.sum($0).isEstimate } ?? false
+            captions[area.kind?.rawValue ?? "other"] = FieldCaption(
+                title: area.kind?.title ?? T("area.other"),
+                value: area.remaining > 0 ? Fmt.size(ByteSum(bytes: bytes, isEstimate: isEstimate)) : T("balance.title"))
+        }
+        return captions
     }
 
     private var done: some View {

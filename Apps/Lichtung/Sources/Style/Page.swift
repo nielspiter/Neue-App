@@ -82,6 +82,7 @@ private struct PageHead: View {
     let trailing: AnyView?
     let onBack: (() -> Void)?
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -101,7 +102,7 @@ private struct PageHead: View {
                     if let trailing { trailing }
                 }
             }
-            .frame(minHeight: 52)
+            .frame(minHeight: LStyle.headHeight(large: typeSize.isAccessibilitySize))
             if head == .sub { heading }
         }
     }

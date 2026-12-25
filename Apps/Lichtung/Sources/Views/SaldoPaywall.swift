@@ -59,7 +59,8 @@ struct PaywallOffer: Identifiable {
     #endif
 }
 
-/// Bezahlseite: das eigene Feld, wie viel davon jetzt gratis geht, die zwei Abos und ein Satz mit heutigem Betrag, Abbuchungstag und Preis.
+/// Bezahlseite: wie viel jetzt gratis geht (ein Strich je Bild) und was ohne Abo gratis bleibt, die zwei Abos und der Ablauf in Zeilen:
+/// heutiger Betrag, Erinnerung, Abbuchungstag mit Preis.
 /// Ersetzt die Seite des Kerns, der Kauf selbst läuft über dessen `Purchases`.
 struct SaldoPaywall: View {
     @Environment(CoreServices.self) private var core
@@ -82,15 +83,13 @@ struct SaldoPaywall: View {
         let offer = offers.first { $0.id == chosenID } ?? offers.first
         let close = RoundButton(symbol: "xmark", label: T("action.close"), action: onClose).accessibilityIdentifier("paywall.close")
         // Bei Bedienhilfen-Schrift stehen die Preise zuerst; Knopf, Kleintext und Verweise folgen und rollen mit.
-        LPage(title: large ? T("paywall.headline") : "", head: large ? .main : .bare, trailing: AnyView(close),
+        LPage(title: T(large ? "paywall.headline" : "me.plus"), trailing: AnyView(close),
               foot: large ? nil : AnyView(foot(offer))) {
             if large {
                 Text(T("paywall.sub")).lFont(.body).foregroundStyle(LStyle.fg).fixedSize(horizontal: false, vertical: true).padding(.vertical, 10)
             } else {
-                own
-                Text(T("me.plus")).lFont(.title).foregroundStyle(LStyle.fg).fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
-                Text(T("pay.sub")).lFont(.body).foregroundStyle(LStyle.mute).fixedSize(horizontal: false, vertical: true).padding(.bottom, 16)
+                Text(T("pay.sub")).lFont(.body).foregroundStyle(LStyle.mute).fixedSize(horizontal: false, vertical: true)
+                own.padding(.top, 12).padding(.bottom, 18)
             }
             if let offer {
                 VStack(spacing: 8) { ForEach(offers) { plan($0, on: $0.id == offer.id) } }
@@ -103,7 +102,7 @@ struct SaldoPaywall: View {
             }
             if large {
                 buyButton(offer).padding(.vertical, 20)
-                if let offer { small(offer) }
+                if offer != nil { small }
                 VStack(alignment: .leading, spacing: 0) { links }.padding(.top, 12)
             }
         }
@@ -119,15 +118,18 @@ struct SaldoPaywall: View {
 
     // MARK: Teile
 
-    /// Bilder, die weg können. Ohne Durchsicht oder ohne Fund steht das Feld nicht da.
+    /// Bilder, die weg können. Ohne Durchsicht oder ohne Fund stehen die Striche nicht da.
     private var proposed: Int { store.report?.proposedCount ?? 0 }
 
-    @ViewBuilder private var own: some View {
-        if let report = store.report, proposed > 0 {
-            let free = min(proposed, store.freeLeft)
-            SpaceField(areas: FieldArea.all(report), height: LStyle.fitted(120, least: 84)).padding(.top, 2)
-            LineRow(title: T("pay.now"), value: T("pay.now.count", free, proposed), strongValue: true, minHeight: 40).padding(.top, 4)
-            ShareBar(fraction: Double(free) / Double(proposed)).padding(.bottom, 20)
+    /// Was ohne Abo gratis bleibt, gehört auf jede Bezahlseite.
+    private var own: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if proposed > 0 {
+                let free = min(proposed, store.freeLeft)
+                LineRow(title: T("pay.now"), value: T("pay.now.count", free, proposed), strongValue: true, minHeight: 34)
+                StrokeBar(marks: PassMark.share(free, of: proposed), height: 32).padding(.top, 8).padding(.bottom, 10)
+            }
+            Hint(T("kern.paywall.free"))
         }
     }
 
@@ -163,28 +165,31 @@ struct SaldoPaywall: View {
         Circle().strokeBorder(on ? LStyle.acFill : LStyle.ring, lineWidth: on ? 8 : 1.5).frame(width: 24, height: 24).accessibilityHidden(true)
     }
 
-    /// „Heute 0,00 €. Ab 21. Dezember 19,99 € im Jahr.“ Darunter Erinnerung, Verlängerung und Kündigung.
+    /// Drei Zeilen: heute 0,00 €, Tag der Erinnerung, Tag der Abbuchung mit Preis. Ohne Gratis-Test ein Satz.
     private func terms(_ offer: PaywallOffer) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(priceLine(offer)).lFont(large ? .body : .small).foregroundStyle(LStyle.fg).fixedSize(horizontal: false, vertical: true)
-            if !large { small(offer) }
+        VStack(alignment: .leading, spacing: 6) {
+            if offer.trialDays > 0 {
+                VStack(spacing: 0) {
+                    LineRow(title: T("pay.step.today"), value: offer.zero, strongValue: true, minHeight: 30)
+                    if offer.trialDays > 1, promise != .none {
+                        LineRow(title: Fmt.dayMonthLong(offer.reminderDay(from: LichtClock.now)),
+                                value: T(promise == .sure ? "pay.step.remind" : "pay.step.remind.ask"), minHeight: 30)
+                    }
+                    LineRow(title: T("pay.step.from", Fmt.dayMonthLong(offer.chargeDay(from: LichtClock.now))),
+                            value: T(offer.isYearly ? "offer.year" : "pay.perMonth", offer.price), strongValue: true, minHeight: 30)
+                }
+            } else {
+                Text(T(offer.isYearly ? "pay.line.year" : "pay.line.month", offer.price)).lFont(.body).foregroundStyle(LStyle.fg)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if !large { small }
         }
     }
 
-    private func priceLine(_ offer: PaywallOffer) -> String {
-        guard offer.trialDays > 0 else { return T(offer.isYearly ? "pay.line.year" : "pay.line.month", offer.price) }
-        let day = Fmt.dayMonthLong(offer.chargeDay(from: LichtClock.now))
-        return T(offer.isYearly ? "pay.line.trial.year" : "pay.line.trial.month", offer.zero, day, offer.price)
-    }
-
-    @ViewBuilder private func small(_ offer: PaywallOffer) -> some View {
+    private var small: some View {
         VStack(alignment: .leading, spacing: 4) {
-            if offer.trialDays > 1, promise != .none {
-                Hint(T(promise == .sure ? "pay.remind" : "pay.remind.ask", Fmt.dayMonthLong(offer.reminderDay(from: LichtClock.now))))
-            }
             Hint(T("pay.fine"))
-            // Steht das Feld nicht da, sagt es dieser Satz: Was ohne Abo gratis bleibt, gehört auf jede Bezahlseite.
-            if large || proposed == 0 { Hint(T("kern.paywall.free")) }
+            if large { Hint(T("kern.paywall.free")) }
             #if DEBUG
             if PaywallOffer.usesSamples(core) { Hint(CoreText.current("paywall.fine.sample")) }
             #endif

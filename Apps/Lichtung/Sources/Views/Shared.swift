@@ -150,7 +150,7 @@ struct DeleteButton: View {
             }
             .frame(maxWidth: .infinity)
         }
-        .buttonStyle(LButtonStyle())
+        .buttonStyle(LButtonStyle(kind: .delete))
         .disabled(count == 0 || busy)
         .accessibilityIdentifier(id)
     }

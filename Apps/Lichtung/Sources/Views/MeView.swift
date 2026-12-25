@@ -54,7 +54,7 @@ struct MeView: View {
         } else {
             let left = store.freeLeft
             LineRow(title: T("me.left", Fmt.month(LichtClock.now)), value: T("count.of", left, FreeAllowance.limit), strongValue: true, minHeight: 36)
-            ShareBar(fraction: Double(left) / Double(FreeAllowance.limit)).padding(.top, 2).padding(.bottom, 14)
+            StrokeBar(marks: PassMark.share(left, of: FreeAllowance.limit)).padding(.top, 4).padding(.bottom, 14)
             ThinRule()
             row(T("me.plus"), value: Offer(core).year, strong: true, tint: LStyle.link) { core.isPaywallPresented = true }
         }
@@ -411,9 +411,13 @@ struct LimitSheet: View {
                         if await store.deletePendingWithinLimit() { core.notePositiveMoment() }
                     }
                 } label: {
-                    Text(T("limit.partial", store.freeLeft)).frame(maxWidth: .infinity)
+                    HStack(spacing: 9) {
+                        Image(systemName: "trash").accessibilityHidden(true)
+                        Text(T("limit.partial", store.freeLeft))
+                    }
+                    .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(LButtonStyle())
+                .buttonStyle(LButtonStyle(kind: .delete))
                 .accessibilityIdentifier("limit.partial")
             }
             Button { showPaywall = true } label: {

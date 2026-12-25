@@ -55,6 +55,62 @@ final class FeldTests: XCTestCase {
         XCTAssertTrue(SpaceLayout.tiles(0, in: rect).isEmpty)
     }
 
+    /// Mit Beschriftung sind die Blöcke weiter auseinander, füllen aber dieselbe Breite.
+    func testBlocksWithWiderGap() {
+        let rects = SpaceLayout.areas([1054, 1008, 361, 11], in: size, gap: 12)
+        XCTAssertEqual(rects[1].minX - rects[0].maxX, 12, accuracy: 0.01)
+        XCTAssertEqual(rects[2].minY - rects[0].maxY, 12, accuracy: 0.01)
+        XCTAssertEqual(rects[1].maxX, size.width, accuracy: 0.01)
+        XCTAssertEqual(rects[3].maxX, size.width, accuracy: 0.01)
+        XCTAssertEqual(rects[3].maxY, size.height, accuracy: 0.01)
+        // Der Name „Abgelaufen“ passt unter den kleinsten Block.
+        XCTAssertGreaterThanOrEqual(rects[3].width, 96)
+        // Wenige große Bilder statt vieler kleiner.
+        XCTAssertLessThanOrEqual(rects.map { SpaceLayout.tileCount(in: $0) }.reduce(0, +), 8)
+    }
+
+    /// Das Motiv bleibt im Ausschnitt, und am Rand entsteht nie eine Lücke.
+    func testCropKeepsTheSubject() {
+        let frame = CGSize(width: 170, height: 68), dog = CGSize(width: 685, height: 900)
+        for focus in [CGPoint(x: 0.5, y: 0), CGPoint(x: 0.5, y: 0.15), PhotoCrop.center, CGPoint(x: 1, y: 1)] {
+            let place = PhotoCrop.place(dog, in: frame, focus: focus)
+            XCTAssertTrue(place.insetBy(dx: -0.01, dy: -0.01).contains(CGRect(origin: .zero, size: frame)))
+            XCTAssertEqual(place.width / place.height, 685.0 / 900.0, accuracy: 0.001)
+        }
+        let head = PhotoCrop.place(dog, in: frame, focus: CGPoint(x: 0.5, y: 0.15))
+        let y = head.minY + head.height * 0.15
+        XCTAssertTrue((0...frame.height).contains(y), "Der Kopf ist zu sehen")
+        XCTAssertTrue(PhotoCrop.cutsMuch(dog, in: frame))
+        XCTAssertFalse(PhotoCrop.cutsMuch(CGSize(width: 340, height: 136), in: frame))
+        XCTAssertEqual(PhotoCrop.place(.zero, in: frame, focus: PhotoCrop.center), CGRect(origin: .zero, size: frame))
+    }
+
+    /// Anteil als Striche: gerundet, aber nie leer oder voll, wenn er es nicht ist.
+    func testShareAsStrokes() {
+        func blue(_ part: Int, _ whole: Int) -> Int { PassMark.share(part, of: whole).filter { $0 == .goes }.count }
+        XCTAssertEqual(PassMark.share(112, of: 386).count, 100)
+        XCTAssertEqual(blue(112, 386), 29)
+        XCTAssertEqual(blue(1, 5000), 1)
+        XCTAssertEqual(blue(4999, 5000), 99)
+        XCTAssertEqual(blue(0, 150), 0)
+        XCTAssertEqual(blue(150, 150), 100)
+        XCTAssertEqual(PassMark.share(1, of: 1), [.goes])
+        XCTAssertTrue(PassMark.share(0, of: 0).isEmpty)
+    }
+
+    /// „Gelöscht“: Die Beträge an den Flächen ergeben zusammen „Kann noch weg“.
+    @MainActor
+    func testBalanceCaptions() {
+        let result = DeletionResult(bytes: 1_054_000_000, count: 106, area: .series, date: .now, areas: [
+            DeletionResult.Area(kind: .series, freed: 1_054_000_000, remaining: 0),
+            DeletionResult.Area(kind: .duplicates, freed: 0, remaining: 1_008_000_000)
+        ])
+        let captions = BalanceView.captions(result, report: nil)
+        XCTAssertEqual(captions["series"]?.value, T("balance.title"))
+        XCTAssertEqual(captions["duplicates"]?.value, Fmt.bytes(1_008_000_000))
+        XCTAssertEqual(captions["duplicates"]?.title, AreaKind.duplicates.title)
+    }
+
     func testVideoField() {
         let bytes: [Int64] = [1840, 1210, 890, 760, 720, 640, 410, 330, 310]
         let field = SpaceLayout.videos(bytes, width: 353)

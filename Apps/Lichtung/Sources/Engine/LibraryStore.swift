@@ -739,8 +739,28 @@ struct PendingDeletion: Equatable {
 
 /// Lädt kleine Vorschaubilder aus der Mediathek.
 enum ThumbLoader {
-    static func image(id: String, side: CGFloat) async -> UIImage? {
-        guard let asset = PHAsset.fetchAssets(withLocalIdentifiers: [id], options: nil).firstObject else { return nil }
-        return await SystemPhotoSource.load(asset, side: side).image.map { UIImage(cgImage: $0) }
+    struct Thumb {
+        let image: UIImage
+        /// Mitte des Motivs, von oben links, 0 bis 1.
+        let focus: CGPoint
+    }
+
+    /// Einmal gefundene Motive, damit beim Rollen nichts doppelt gerechnet wird.
+    private static let found = NSCache<NSString, NSValue>()
+
+    static func thumb(_ item: LibItem, frame: CGSize, scale: CGFloat) async -> Thumb? {
+        guard let asset = PHAsset.fetchAssets(withLocalIdentifiers: [item.id], options: nil).firstObject else { return nil }
+        let side = max(120, max(frame.width, frame.height) * scale)
+        guard let cg = await SystemPhotoSource.load(asset, side: side).image else { return nil }
+        return Thumb(image: UIImage(cgImage: cg), focus: focus(of: item, cg, frame: frame))
+    }
+
+    private static func focus(of item: LibItem, _ cg: CGImage, frame: CGSize) -> CGPoint {
+        if item.isScreenshot { return PhotoCrop.screenshot }
+        guard PhotoCrop.cutsMuch(CGSize(width: cg.width, height: cg.height), in: frame) else { return PhotoCrop.center }
+        if let known = found.object(forKey: item.id as NSString) { return known.cgPointValue }
+        let point = LibraryScanner.focus(cg) ?? PhotoCrop.center
+        found.setObject(NSValue(cgPoint: point), forKey: item.id as NSString)
+        return point
     }
 }

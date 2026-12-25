@@ -280,14 +280,10 @@
 "pass.stay" = "%d restent";
 "pass.stay.one" = "1 reste";
 "pay.sub" = "Avec FotoSaldo Complet. Pas d’abonnement à la semaine.";
-"pay.now" = "À supprimer gratuitement";
+"pay.now" = "Gratuit maintenant";
 "pay.now.count" = "%1$d photos sur %2$d";
-"pay.line.trial.year" = "Aujourd’hui %1$@. À partir du %2$@, %3$@ par an.";
-"pay.line.trial.month" = "Aujourd’hui %1$@. À partir du %2$@, %3$@ par mois.";
 "pay.line.year" = "%1$@ aujourd’hui, puis chaque année.";
 "pay.line.month" = "%1$@ aujourd’hui, puis chaque mois.";
-"pay.remind" = "Rappel par notification le %@.";
-"pay.remind.ask" = "Rappel le %@, si tu autorises les notifications.";
 "series.deleteAll" = "Supprimer les %@";
 "series.intro" = "Dans %1$d séries, %2$d photos peuvent partir. La meilleure reste.";
 "series.intro.one" = "Une série. Peuvent partir : %d. La meilleure reste.";
@@ -298,7 +294,6 @@
 "series.undo" = "Annuler";
 "series.why" = "Pourquoi cette photo ?";
 "start.pull" = "Tire vers le bas pour relancer.";
-"start.review" = "Passer en revue : %@";
 "start.seen" = "Vues";
 "videos.hold" = "Maintiens pour voir la vidéo en grand.";
 "videos.sum" = "%1$d vidéos, %2$@ au total";
@@ -311,3 +306,13 @@
 "keeps.yourChoice" = ", c’est ton choix";
 "keeps.kept" = ", tu l’avais gardée";
 "keeps.similar" = ", c’est notre suggestion";
+"area.other" = "Autres";
+"start.review.series" = "Trier les séries";
+"start.review.duplicates" = "Trier les doublons";
+"start.review.oldScreenshots" = "Trier les vieilles captures";
+"start.review.expired" = "Trier les captures expirées";
+"start.review.videos" = "Trier les grandes vidéos";
+"pay.step.today" = "Aujourd’hui";
+"pay.step.remind" = "Rappel par notification";
+"pay.step.remind.ask" = "Rappel, si autorisé";
+"pay.step.from" = "À partir du %@";
