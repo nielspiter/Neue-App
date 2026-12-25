@@ -6,6 +6,11 @@ enum AskMode: String, Codable, Sendable {
     case scam
 }
 
+/// Woher eine geprüfte Nachricht kam. Fehlt bei älteren Antworten.
+enum MessageSource: String, Codable, Sendable {
+    case text, photo, call
+}
+
 /// Wann die KI auf Fachleute verweist (`careful_topic`).
 enum CarefulTopic: String, Sendable {
     case none, health, money, law, emergency, crisis
@@ -25,8 +30,19 @@ enum ScamVerdict: String, Sendable {
     }
 }
 
-/// Die Wörter zum Urteil: „Vorsicht“ und der Satz darunter.
+/// Worte zur geprüften Nachricht und zum Urteil: „Vorsicht“ und der Satz darunter.
 enum ScamWords {
+    /// „Nachricht“ oder „Anruf“.
+    static func kind(_ source: MessageSource?) -> String {
+        source == .call ? T("source.call") : T("source.message")
+    }
+
+    /// Zeile auf der Karte mit der geprüften Nachricht. „… hat einen Haken“ nur bei „Vorsicht“.
+    static func caption(_ verdict: ScamVerdict, source: MessageSource?) -> String {
+        guard verdict == .caution else { return kind(source) }
+        return source == .call ? T("hook.call") : T("hook.message")
+    }
+
     static func title(_ verdict: ScamVerdict) -> String {
         switch verdict {
         case .caution: return T("stamp.caution")
@@ -149,8 +165,8 @@ struct HelperNote: Codable, Equatable, Sendable {
         return sentences.isEmpty && !shortAnswer.isEmpty ? [shortAnswer] : sentences
     }
 
-    /// Was vorgelesen wird: genau das, was auf dem Zettel steht, in derselben Reihenfolge.
-    /// Beim Betrugs-Check zuerst das Urteil und am Ende, was jetzt zu tun ist.
+    /// Was vorgelesen wird: genau das, was auf der Seite steht, in derselben Reihenfolge.
+    /// Beim Betrugs-Check zuerst das Urteil und der wichtigste Rat, dann die Gründe, am Ende die weiteren Ratschläge.
     func spokenParts(mode: AskMode) -> [SpokenPart] {
         var parts: [SpokenPart] = []
         if mode == .scam {
@@ -159,11 +175,12 @@ struct HelperNote: Codable, Equatable, Sendable {
         if isEmergency { parts.append(SpokenPart(id: "emergency", text: T("emergency.title"))) }
         if topic == .crisis { parts.append(SpokenPart(id: "crisis", text: T("crisis.title"))) }
         parts.append(SpokenPart(id: "title", text: title))
+        if mode == .scam, let first = shownToDo.first { parts.append(SpokenPart(id: "todo.0", text: first)) }
         for (index, sentence) in answerSentences.enumerated() { parts.append(SpokenPart(id: "answer.\(index)", text: sentence)) }
         for (index, step) in cleanSteps.enumerated() { parts.append(SpokenPart(id: "step.\(index)", text: "\(index + 1). \(step)")) }
         if mode == .scam {
             for (index, reason) in shownReasons.enumerated() { parts.append(SpokenPart(id: "reason.\(index)", text: reason)) }
-            for (index, item) in shownToDo.enumerated() { parts.append(SpokenPart(id: "todo.\(index)", text: "\(index + 1). \(item)")) }
+            for (index, item) in shownToDo.enumerated().dropFirst() { parts.append(SpokenPart(id: "todo.\(index)", text: "\(index + 1). \(item)")) }
         }
         return parts.filter { !$0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
     }
@@ -223,21 +240,24 @@ struct Zettel: Codable, Identifiable, Equatable, Sendable {
     var question: String
     var photoCount: Int
     var note: HelperNote
+    /// Woher die geprüfte Nachricht kam (nur Betrugs-Check).
+    var source: MessageSource?
     /// Fassung vor „Nochmal einfacher“ oder „Ausführlicher“, damit nichts verloren geht. Fehlt bei älteren Zetteln.
     var previous: HelperNote?
 
-    init(id: UUID = UUID(), date: Date = .now, mode: AskMode, question: String, photoCount: Int, note: HelperNote) {
+    init(id: UUID = UUID(), date: Date = .now, mode: AskMode, question: String, photoCount: Int, note: HelperNote, source: MessageSource? = nil) {
         self.id = id
         self.date = date
         self.mode = mode
         self.question = question
         self.photoCount = photoCount
         self.note = note
+        self.source = source
         self.previous = nil
     }
 }
 
-/// Zettel eines Tages (für „Meine Zettel“, nach Tagen gruppiert).
+/// Zettel eines Tages (für „Antworten“, nach Tagen gruppiert).
 struct ZettelDay: Identifiable, Equatable {
     /// Beginn des Tages (Mitternacht im Kalender des iPhones).
     let day: Date

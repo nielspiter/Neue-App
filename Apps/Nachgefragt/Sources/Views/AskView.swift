@@ -2,11 +2,12 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// „Fragen“: große Frage, runder Sprech-Knopf (Markenzeichen), darunter „Foto“ und „Schreiben“ und eine Zeile zum Betrugs-Check.
+/// „Fragen“: Die Schnur bildet ein großes Fragezeichen, sein Punkt ist der Sprech-Knopf. Darunter „Foto“ und „Schreiben“.
 struct AskView: View {
     @Environment(CoreServices.self) private var core
     @Environment(NoteStore.self) private var store
     @Environment(Asker.self) private var asker
+    @Environment(\.dynamicTypeSize) private var typeSize
     @AppStorage(Prefs.askDraft) private var draft = ""
     @State private var speech = SpeechInput()
     @State private var picking = PhotoPicking()
@@ -14,91 +15,100 @@ struct AskView: View {
     @State private var showsMicIntro = false
     @FocusState private var typing: Bool
 
-    /// Welcher Bereich unter den zwei Knöpfen offen ist.
+    /// Welcher Weg außer Sprechen offen ist.
     enum Panel { case write, photo }
-
-    let onShowScam: () -> Void
-
-    init(onShowScam: @escaping () -> Void) {
-        self.onShowScam = onShowScam
-    }
 
     var body: some View {
         @Bindable var asker = asker
-        ScrollView {
-            VStack(alignment: .leading, spacing: Look.gap) {
-                Text(T("ask.title"))
-                    .font(Look.screenTitle)
-                    .foregroundStyle(Look.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
-                if asker.showsCrisisHelp || ScreenshotSupport.showsCrisis { CrisisBox() }
-                speakField
-                SpeechStatusView(speech: speech, hint: T("ask.listening.hint"))
-                choiceButtons
-                panels($asker.askPhotos)
-                Group {
-                    if asker.isWorking { WorkingLine() }
-                    if let message = asker.errorMessage { NoticeLine(text: message) }
-                }
-                scamRow
-                allowanceLine
+        // Kein `Group`: Dort liefe `onDisappear` bei jedem Wechsel und bräche die Aufnahme ab.
+        ZStack {
+            if speech.isListening || speech.status == .finishing || ScreenshotSupport.showsListening {
+                ListeningPage(speech: ScreenshotSupport.showsListening ? ScreenshotSupport.listeningSample : speech, hint: T("ask.listening.hint"))
+            } else {
+                PageScroll { height in page($asker.askPhotos, height: height) }
             }
-            .padding(.horizontal, Look.gutter)
-            .padding(.top, 2)
-            .padding(.bottom, Look.gap * 2)
         }
-        .scrollDismissesKeyboard(.interactively)
         .photoSources($picking, images: $asker.askPhotos)
         .speechSupport(speech, asksFirst: $showsMicIntro, start: startListening)
+        .hidesMenu(typing || speech.isListening || speech.status == .finishing || ScreenshotSupport.showsListening)
     }
 
+    private var isLarge: Bool { typeSize.isAccessibilitySize }
     private var showsWrite: Bool { panel == .write || !draft.isEmpty }
     private var showsPhoto: Bool { panel == .photo || !asker.askPhotos.isEmpty }
+    private var isPanelOpen: Bool { showsWrite || showsPhoto }
+    private var showsCrisis: Bool { asker.showsCrisisHelp || ScreenshotSupport.showsCrisis }
 
-    // MARK: Sprechfeld
+    // MARK: Seite
 
-    private var speakField: some View {
-        let isOn = speech.isListening
-        return Button {
-            if isOn {
-                speech.stop()
-            } else if SpeechBridge.needsIntro(for: AppLanguageChoice.resolvedCode) {
-                typing = false
-                showsMicIntro = true
+    private func page(_ photos: Binding<[UIImage]>, height: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            PageHead(title: T("ask.title")) { asker.path = [.profile] }
+            notices
+            if asker.isWorking {
+                WorkingBlock(question: draft).padding(.top, 28)
+            } else if isPanelOpen {
+                panels(photos).padding(.top, Look.gap)
+                choiceButtons.padding(.top, 28)
+                speakAgainButton.padding(.top, 10)
             } else {
-                startListening()
+                Spacer(minLength: 14)
+                speakMark(height: height)
+                Spacer(minLength: 14)
+                choiceButtons
             }
-        } label: {
-            VStack(spacing: 12) {
-                VStack(spacing: 6) {
-                    Image(systemName: isOn ? "stop.fill" : "mic")
-                        .font(.system(size: 38, weight: .medium))
-                        .accessibilityHidden(true)
-                    Text(isOn ? T("ask.speak.stop") : T("ask.speak"))
-                        .font(Look.button)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                        .padding(.horizontal, 12)
-                }
-                .foregroundStyle(isOn ? Look.onEmergency : Look.onAccent)
-                .frame(width: Look.speakHeight, height: Look.speakHeight)
-                .background(isOn ? Look.emergencyFill : Look.accent, in: Circle())
-                Text(isOn ? T("ask.speak.stop.sub") : T("ask.speak.sub"))
-                    .font(Look.body)
-                    .foregroundStyle(Look.mute)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .padding(.vertical, 12)
-            .frame(maxWidth: .infinity)
-            .contentShape(Rectangle())
+            if !asker.isWorking { allowanceLine.padding(.top, 12) }
         }
-        .buttonStyle(.plain)
-        .disabled(asker.isWorking || speech.status == .starting || speech.status == .finishing)
-        .accessibilityLabel(isOn ? T("ask.speak.stop") : T("ask.speak"))
-        .accessibilityHint(isOn ? T("ask.speak.stop.sub") : T("ask.speak.sub"))
+        .padding(.horizontal, Look.gutter)
+        .padding(.top, 8)
+        .padding(.bottom, 14)
+        .frame(minHeight: height, alignment: .top)
+    }
+
+    @ViewBuilder
+    private var notices: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            if showsCrisis { CrisisBox() }
+            if let message = asker.errorMessage { NoticeLine(text: message) }
+            SpeechStatusView(speech: speech)
+        }
+        .padding(.top, showsCrisis || asker.errorMessage != nil || speech.needsNotice ? Look.gap : 0)
+    }
+
+    // MARK: Fragezeichen mit Sprech-Knopf
+
+    /// Das Fragezeichen nimmt, was neben Überschrift und Knöpfen frei ist; auf kleinen iPhones wird es kleiner.
+    private func markScale(height: CGFloat) -> CGFloat {
+        if showsCrisis || asker.errorMessage != nil || speech.needsNotice { return 0.42 }
+        let others: CGFloat = isLarge ? 510 : 416
+        return min(max((height - others) / 292, 0.42), 1.08)
+    }
+
+    private func speakMark(height: CGFloat) -> some View {
+        VStack(spacing: -7) {
+            QuestionCord(scale: markScale(height: height))
+            BeadButton(symbol: "mic", title: T("ask.speak"), action: speakTapped)
+                .disabled(speech.status == .starting)
+                .accessibilityHint(T("ask.speak.sub"))
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    /// Kleiner Weg zurück zum Sprechen, solange Feld oder Fotos offen sind.
+    private var speakAgainButton: some View {
+        Button(action: speakTapped) { choiceLabel("mic", T("ask.speak")) }
+            .buttonStyle(.wordOutlined)
+            .disabled(speech.status == .starting)
+            .accessibilityHint(T("ask.speak.sub"))
+    }
+
+    private func speakTapped() {
+        if SpeechBridge.needsIntro(for: AppLanguageChoice.resolvedCode) {
+            typing = false
+            showsMicIntro = true
+        } else {
+            startListening()
+        }
     }
 
     private func startListening() {
@@ -129,7 +139,7 @@ struct AskView: View {
                 panel = opens ? .write : nil
                 typing = opens
             } label: {
-                choiceLabel("square.and.pencil", T("ask.write"))
+                choiceLabel("pencil", T("ask.write"))
             }
             .buttonStyle(.wordOutlined)
             .accessibilityAddTraits(showsWrite ? .isSelected : [])
@@ -137,17 +147,16 @@ struct AskView: View {
     }
 
     private func choiceLabel(_ symbol: String, _ title: String) -> some View {
-        HStack(spacing: 8) {
-            Image(systemName: symbol).accessibilityHidden(true)
-            Text(title)
+        HStack(spacing: 9) {
+            if !isLarge { Image(systemName: symbol).accessibilityHidden(true) }
+            Text(title).lineLimit(1).minimumScaleFactor(0.7)
         }
     }
 
-    @ViewBuilder
     private func panels(_ photos: Binding<[UIImage]>) -> some View {
-        if showsWrite { writeSection }
-        if showsPhoto { photoSection(photos) }
-        if showsWrite || showsPhoto {
+        VStack(alignment: .leading, spacing: 14) {
+            if showsWrite { writeSection }
+            if showsPhoto { photoSection(photos) }
             Button(T("ask.send")) { send() }
                 .buttonStyle(.word)
                 .disabled(!canSend)
@@ -165,43 +174,46 @@ struct AskView: View {
             .foregroundStyle(Look.ink)
             .lineLimit(2...8)
             .focused($typing)
-            .padding(14)
-            .background(Look.card)
-            .cardFrame()
+            .padding(16)
+            .background(Look.card, in: RoundedRectangle(cornerRadius: Look.radius, style: .continuous))
     }
 
     private func photoSection(_ photos: Binding<[UIImage]>) -> some View {
         let isFull = asker.askPhotos.count >= PhotoPicking.maxPhotos
-        return VStack(alignment: .leading, spacing: Look.tight) {
+        return VStack(alignment: .leading, spacing: 10) {
             Text(T("ask.photo.sub"))
-                .font(Look.small)
+                .smallText()
                 .foregroundStyle(Look.mute)
                 .fixedSize(horizontal: false, vertical: true)
+            PhotoStrip(images: photos, picking: picking)
             ButtonPair {
                 Button(T("photo.camera")) { picking.openCamera() }.buttonStyle(.wordOutlined)
             } second: {
                 Button(T("photo.library")) { picking.openLibrary() }.buttonStyle(.wordOutlined)
             }
             .disabled(isFull)
-            PhotoStrip(images: photos, picking: picking)
         }
     }
 
-    // MARK: Betrugs-Check, Gratis-Fragen
-
-    private var scamRow: some View {
-        ActionRow(symbol: "checkmark.shield", title: T("ask.scamRow"), action: onShowScam)
-            .overlay(alignment: .top) { Rectangle().fill(Look.rule).frame(height: Look.hairline) }
-            .padding(.top, Look.tight)
-    }
+    // MARK: Gratis-Fragen
 
     @ViewBuilder
     private var allowanceLine: some View {
         if let left = asker.freeLeftToday(core: core) {
-            Text(T("ask.freeLeft", left, DailyAllowance.freePerDay))
-                .font(Look.small)
+            Text(Self.freeLeftText(left))
+                .smallText()
                 .foregroundStyle(Look.mute)
+                .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity)
+        }
+    }
+
+    nonisolated static func freeLeftText(_ left: Int) -> String {
+        switch left {
+        case 0: return T("ask.freeLeft.none")
+        case 1: return T("ask.freeLeft.one")
+        default: return T("ask.freeLeft", left)
         }
     }
 
@@ -218,19 +230,42 @@ struct AskView: View {
     }
 }
 
-/// Zeile „Der Zettel wird geschrieben …“ (ohne Wortstrom-Animation, ohne Funkeln).
-struct WorkingLine: View {
+/// „Die Antwort wird geschrieben …“: Eine Schlinge läuft die Schnur entlang, darüber die eigene Frage.
+struct WorkingBlock: View {
+    var question: String = ""
+
     var body: some View {
-        HStack(spacing: 12) {
-            ProgressView()
-                .controlSize(.large)
-                .tint(Look.ink)
+        VStack(alignment: .leading, spacing: 18) {
+            if !question.isEmpty {
+                Text(verbatim: question)
+                    .font(Look.noteTitle)
+                    .foregroundStyle(Look.ink)
+                    .lineLimit(5)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            WaitingCord().padding(.horizontal, -Look.gutter)
             Text(T("ask.working"))
                 .font(Look.bodyStrong)
                 .foregroundStyle(Look.ink)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .boxed()
+        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
+    }
+}
+
+extension View {
+    /// Blendet das Menü unten aus, solange zugehört oder getippt wird.
+    func hidesMenu(_ hides: Bool) -> some View { modifier(HidesMenu(hides: hides)) }
+}
+
+private struct HidesMenu: ViewModifier {
+    let hides: Bool
+    @Environment(Asker.self) private var asker
+
+    func body(content: Content) -> some View {
+        content
+            .onChange(of: hides, initial: true) { _, now in asker.hidesMenu = now }
+            .onDisappear { asker.hidesMenu = false }
     }
 }

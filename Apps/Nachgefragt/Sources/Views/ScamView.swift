@@ -2,13 +2,15 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// „Betrugs-Check“, Einstieg: ein Hauptknopf (Bildschirmfoto), darunter drei Wege als Zeilen, die eine Regel, die immer gilt,
-/// und Hilfe, wenn schon etwas passiert ist. Das Ergebnis zeigt `NoteScreen`.
+/// „Betrug?“: Der Haken fragt, ob an einer Nachricht etwas faul ist. Ein Hauptknopf (Bildschirmfoto), darunter drei Wege als Zeilen
+/// und die eine Regel, die immer gilt. Hilfe nach einem Klick steht fest unten. Das Ergebnis zeigt `NoteScreen`.
 struct ScamView: View {
     @Environment(CoreServices.self) private var core
     @Environment(NoteStore.self) private var store
     @Environment(Asker.self) private var asker
+    @Environment(\.dynamicTypeSize) private var typeSize
     @AppStorage(Prefs.scamDraft) private var draft = ""
+    @AppStorage(Prefs.scamDraftIsCall) private var isCall = false
     @State private var picking = PhotoPicking()
     @State private var speech = SpeechInput()
     @State private var showsText = false
@@ -19,70 +21,125 @@ struct ScamView: View {
 
     var body: some View {
         @Bindable var asker = asker
-        ScrollView {
-            VStack(alignment: .leading, spacing: Look.gap) {
-                Text(T("scam.question"))
-                    .font(Look.screenTitle)
-                    .foregroundStyle(Look.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
-                ways
-                SpeechStatusView(speech: speech, hint: T("scam.call.hint"))
-                if showsTextArea { textArea }
-                if !asker.scamPhotos.isEmpty || picking.isLoading || picking.problem != nil {
-                    PhotoStrip(images: $asker.scamPhotos, picking: picking)
-                }
-                checkButton
-                Group {
-                    if asker.isWorking { WorkingLine() }
-                    if let message = asker.errorMessage { NoticeLine(text: message) }
-                }
-                advice
-                recentChecks
+        // Kein `Group`: Dort liefe `onDisappear` bei jedem Wechsel und bräche die Aufnahme ab.
+        ZStack {
+            if isHearing {
+                ListeningPage(speech: speech, hint: T("scam.call.hint"))
+            } else {
+                PageScroll { _ in page($asker.scamPhotos) }
+                    .fixedFoot {
+                        if !typing { AlarmRow { showsAftermath = true }.padding(.top, 4).padding(.bottom, 12) }
+                    }
             }
-            .padding(.horizontal, Look.gutter)
-            .padding(.top, 2)
-            .padding(.bottom, Look.gap * 2)
         }
-        .scrollDismissesKeyboard(.interactively)
         .photoSources($picking, images: $asker.scamPhotos)
         .speechSupport(speech, asksFirst: $showsMicIntro, start: startListening)
+        .hidesMenu(typing || isHearing)
         .sheet(isPresented: $showsAftermath) { AftermathSheet() }
         .onAppear { if ScreenshotSupport.showsAftermath { showsAftermath = true } }
     }
 
+    private var isHearing: Bool { speech.isListening || speech.status == .finishing }
+    private var isLarge: Bool { typeSize.isAccessibilitySize }
+    private var hasText: Bool { !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
     private var showsTextArea: Bool { showsText || !draft.isEmpty }
+    private var hasSomething: Bool { !asker.scamPhotos.isEmpty || hasText }
     private var isFull: Bool { asker.scamPhotos.count >= PhotoPicking.maxPhotos }
 
+    private func page(_ photos: Binding<[UIImage]>) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            head
+            VStack(alignment: .leading, spacing: 14) {
+                if let message = asker.errorMessage { NoticeLine(text: message) }
+                SpeechStatusView(speech: speech)
+                if asker.isWorking {
+                    WorkingBlock().padding(.top, 12)
+                } else {
+                    input(photos)
+                    ways
+                }
+            }
+            .padding(.top, 18)
+            advice.padding(.top, 8)
+            recentChecks
+        }
+        .padding(.horizontal, Look.gutter)
+        .padding(.top, 8)
+        .padding(.bottom, 24)
+    }
+
+    // MARK: Kopf mit Haken
+
+    /// Rechts kommt der Haken an seiner Schnur von oben ins Bild; der Text hält Abstand. Bei sehr großer Schrift hängt er klein daneben.
     @ViewBuilder
-    private var advice: some View {
-        howTo
-        Text(T("scam.never"))
-            .font(Look.lead)
+    private var head: some View {
+        if isLarge {
+            VStack(alignment: .trailing, spacing: 4) {
+                ProfileButton { asker.path = [.profile] }
+                HStack(alignment: .top, spacing: 6) {
+                    headline
+                    HookPicture(scale: 0.5).padding(.top, 12)
+                }
+            }
+        } else {
+            VStack(alignment: .leading, spacing: 8) {
+                headline
+                Text(T("scam.sub"))
+                    .font(Look.body)
+                    .foregroundStyle(Look.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(.trailing, 118)
+            .frame(minHeight: 184, alignment: .topLeading)
+            .overlay(alignment: .topTrailing) {
+                HookPicture(scale: 0.85, line: 560)
+                    .padding(.trailing, 37)
+                    .offset(y: -494)
+            }
+            .overlay(alignment: .topTrailing) { ProfileButton { asker.path = [.profile] } }
+        }
+    }
+
+    private var headline: some View {
+        Text(T("scam.question"))
+            .font(isLarge ? Look.screenTitle : Look.noteTitle)
+            .tracking(-0.7)
             .foregroundStyle(Look.ink)
+            .minimumScaleFactor(0.75)
             .fixedSize(horizontal: false, vertical: true)
-        ActionRow(symbol: "exclamationmark.triangle", title: T("after.row")) { showsAftermath = true }
-            .overlay(alignment: .top) { Rectangle().fill(Look.rule).frame(height: Look.hairline) }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityAddTraits(.isHeader)
     }
 
     // MARK: Wege
 
-    private var ways: some View {
-        VStack(spacing: 4) {
-            Button(T("scam.screenshot")) { picking.openLibrary() }
+    /// Was schon da ist, steht oben: Text, Fotos und „Nachricht prüfen“.
+    @ViewBuilder
+    private func input(_ photos: Binding<[UIImage]>) -> some View {
+        if showsTextArea { textArea }
+        if !asker.scamPhotos.isEmpty || picking.isLoading || picking.problem != nil {
+            PhotoStrip(images: photos, picking: picking)
+        }
+        if hasSomething {
+            Button(T("scam.check")) { check() }
                 .buttonStyle(.word)
-                .disabled(isFull || asker.isWorking)
+                .disabled(picking.isLoading || speech.isBusy)
+        }
+    }
+
+    private var ways: some View {
+        VStack(spacing: 0) {
+            // Nur eine kräftige Fläche je Seite: Sobald etwas zu prüfen da ist, wird dieser Knopf ruhig.
+            Button(T("scam.screenshot")) { picking.openLibrary() }
+                .buttonStyle(WordButtonStyle(kind: hasSomething ? .outlined : .filled))
+                .disabled(isFull)
+            howTo
             ActionRow(symbol: "camera", title: T("scam.camera")) { picking.openCamera() }
-                .disabled(isFull || asker.isWorking)
-            if speech.isListening {
-                Button(T("ask.speak.stop")) { speech.stop() }
-                    .buttonStyle(.wordDanger)
-                    .padding(.vertical, 6)
-            } else {
-                ActionRow(symbol: "phone", title: T("scam.call"), action: tellAboutCall)
-                    .disabled(asker.isWorking || speech.isBusy)
-            }
-            ActionRow(symbol: "doc.on.clipboard", title: T("scam.text"), showsLine: false) {
+                .disabled(isFull)
+            ActionRow(symbol: "phone", title: T("scam.call"), action: tellAboutCall)
+                .disabled(speech.isBusy)
+            ActionRow(symbol: "text.alignleft", title: T("scam.text"), showsLine: false) {
+                isCall = false
                 showsText = true
                 typing = true
             }
@@ -102,29 +159,34 @@ struct ScamView: View {
         asker.clearNotices()
         speech.start(languageCode: AppLanguageChoice.resolvedCode) { text, byUser in
             draft = text
+            isCall = true
             if byUser { check() }
         }
     }
 
-    @ViewBuilder
-    private var checkButton: some View {
-        if !asker.scamPhotos.isEmpty || !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            Button(T("scam.check")) { check() }
-                .buttonStyle(.word)
-                .disabled(asker.isWorking || picking.isLoading || speech.isBusy)
-        }
+    private var advice: some View {
+        Text(T("scam.never"))
+            .font(Look.body)
+            .foregroundStyle(Look.ink)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     private var howTo: some View {
         VStack(alignment: .leading, spacing: 4) {
             Button { showsHowTo.toggle() } label: {
-                Text(T("scam.howto.title"))
-                    .font(Look.bodyStrong)
-                    .foregroundStyle(Look.accent)
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(minHeight: 44, alignment: .leading)
-                    .contentShape(Rectangle())
+                HStack(spacing: 12) {
+                    if !isLarge {
+                        Image(systemName: "questionmark.circle").font(Look.body).frame(minWidth: 28).accessibilityHidden(true)
+                    }
+                    Text(T("scam.howto.title"))
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                }
+                .font(Look.linkFont)
+                .foregroundStyle(Look.accentText)
+                .frame(minHeight: 52)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityAddTraits(showsHowTo ? .isSelected : [])
@@ -133,6 +195,7 @@ struct ScamView: View {
                     .font(Look.body)
                     .foregroundStyle(Look.ink)
                     .fixedSize(horizontal: false, vertical: true)
+                    .padding(.bottom, 8)
             }
         }
     }
@@ -146,13 +209,15 @@ struct ScamView: View {
                 .foregroundStyle(Look.ink)
                 .lineLimit(3...10)
                 .focused($typing)
-                .padding(14)
-                .background(Look.card)
-                .cardFrame()
+                .padding(16)
+                .background(Look.card, in: RoundedRectangle(cornerRadius: Look.radius, style: .continuous))
             // Einfügen ohne Rückfrage des Systems: Apples Einfügen-Knopf.
             PasteButton(payloadType: String.self) { strings in
                 guard let text = strings.first else { return }
-                Task { @MainActor in draft = text }
+                Task { @MainActor in
+                    isCall = false
+                    draft = text
+                }
             }
             .labelStyle(.titleOnly)
             .tint(Look.accent)
@@ -172,21 +237,28 @@ struct ScamView: View {
                     .foregroundStyle(Look.ink)
                     .padding(.bottom, 4)
                     .accessibilityAddTraits(.isHeader)
-                ForEach(recent) { zettel in
-                    NoteRow(zettel: zettel, showsDay: true) { asker.path = [.note(zettel.id)] }
+                VStack(spacing: 0) {
+                    ForEach(recent) { zettel in
+                        NoteRow(
+                            zettel: zettel, showsDay: true, isFirst: zettel.id == recent.first?.id, isLast: zettel.id == recent.last?.id
+                        ) { asker.path = [.note(zettel.id)] }
+                    }
                 }
+                .coordinateSpace(.named(CordColumn.space))
             }
-            .padding(.top, Look.tight)
+            .padding(.top, 28)
         }
     }
 
     private func check() {
         typing = false
-        let request = AskRequest(mode: .scam, text: draft, images: PhotoPicking.jpegs(asker.scamPhotos))
+        let source: MessageSource = hasText ? (isCall ? .call : .text) : .photo
+        let request = AskRequest(mode: .scam, text: draft, images: PhotoPicking.jpegs(asker.scamPhotos), source: source)
         asker.ask(request, core: core, store: store) {
             draft = ""
             asker.scamPhotos = []
             showsText = false
+            isCall = false
         }
     }
 }
@@ -215,14 +287,14 @@ struct AftermathSheet: View {
                     if Locale.current.region?.identifier == "DE" {
                         CallButton(title: T("after.block"), url: URL(string: "tel:116116"))
                         Text(T("after.block.note"))
-                            .font(Look.small)
+                            .smallText()
                             .foregroundStyle(Look.mute)
                     }
                     if let call = person.callURL {
                         CallButton(title: T("scam.callTrusted", person.displayName), url: call, kind: .outlined)
                     }
                     Text(T("after.offline"))
-                        .font(Look.small)
+                        .smallText()
                         .foregroundStyle(Look.mute)
                 }
                 .fixedSize(horizontal: false, vertical: true)
@@ -230,7 +302,8 @@ struct AftermathSheet: View {
             }
             Button(T("common.close")) { dismiss() }
                 .buttonStyle(.wordOutlined)
-                .padding(Look.gutter)
+                .padding(.horizontal, Look.gutter)
+                .padding(.vertical, 12)
         }
         .background(Look.paper.ignoresSafeArea())
     }

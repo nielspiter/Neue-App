@@ -34,6 +34,19 @@ final class SpeechInput {
     /// Zählt die Aufnahmen. Rückrufe einer abgebrochenen Aufnahme werden daran erkannt und ignoriert.
     @ObservationIgnored private var run = 0
 
+    init() {}
+
+    #if DEBUG
+    /// Nur für Bildschirmfotos: zeigt diesen Text, als würde gerade zugehört. Das Mikrofon bleibt aus.
+    init(sample: String) {
+        collector.add(sample)
+        status = .listening
+    }
+    #endif
+
+    /// Ein Hinweis steht an (nicht erlaubt, nicht möglich, nichts verstanden).
+    var needsNotice: Bool { status == .denied || status == .unavailable || status == .nothingHeard }
+
     var transcript: String { collector.text }
     /// Das Mikrofon läuft.
     var isListening: Bool { status == .listening }

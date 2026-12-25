@@ -118,7 +118,7 @@ struct PhotoStrip: View {
                     }
                 }
                 Text(T("photo.privacy"))
-                    .font(Look.small)
+                    .smallText()
                     .foregroundStyle(Look.mute)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -137,8 +137,8 @@ struct PhotoStrip: View {
             Button(T("photo.remove")) {
                 if images.indices.contains(index) { images.remove(at: index) }
             }
-            .font(Look.small)
-            .foregroundStyle(Look.caution)
+            .smallText()
+            .foregroundStyle(Look.ink)
             .frame(minHeight: 44)
         }
     }
@@ -146,10 +146,10 @@ struct PhotoStrip: View {
     @ViewBuilder
     private var problem: some View {
         switch picking.problem {
-        case .noCamera: NoticeLine(text: T("photo.noCamera"), color: Look.ink)
-        case .loadFailed: NoticeLine(text: T("photo.loadFailed"), color: Look.ink)
+        case .noCamera: NoticeLine(text: T("photo.noCamera"))
+        case .loadFailed: NoticeLine(text: T("photo.loadFailed"))
         case .cameraDenied:
-            NoticeLine(text: T("photo.cameraDenied"), color: Look.ink)
+            NoticeLine(text: T("photo.cameraDenied"))
             SettingsButton()
         case nil: EmptyView()
         }

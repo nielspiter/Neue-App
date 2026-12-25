@@ -2,8 +2,9 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// Eine Antwort: Frage und Schritte auf dem Zettel mit umgeknickter Ecke, darüber der runde Vorlese-Knopf.
-/// Der gerade vorgelesene Satz ist hinterlegt. Beim Betrugs-Check steht ganz oben das Urteil.
+/// Eine Antwort. Frage: Überschrift, Kurzantwort und die Schritte an der geraden Schnur, unten fest „Vorlesen“.
+/// Betrugs-Check: die Nachricht am Haken, das Urteil groß, der wichtigste Rat zuerst, unten fest „Schon geklickt oder bezahlt?“.
+/// Der gerade vorgelesene Satz ist hinterlegt.
 struct NoteScreen: View {
     @Environment(CoreServices.self) private var core
     @Environment(NoteStore.self) private var store
@@ -11,12 +12,15 @@ struct NoteScreen: View {
     @Environment(Reader.self) private var reader
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.dynamicTypeSize) private var typeSize
     @AppStorage(Prefs.readAloud) private var readAloud = true
     @AppStorage(Prefs.rate) private var rate = ReadingRate.slow.rawValue
     @AppStorage(Prefs.trustedName) private var trustedName = ""
     @AppStorage(Prefs.trustedPhone) private var trustedPhone = ""
+    /// Das Urteil ist das größte Wort der App (62 pt bei Werkseinstellung).
+    @ScaledMetric(relativeTo: .largeTitle) private var verdictSize: CGFloat = 52.7
+    @ScaledMetric(relativeTo: .body) private var playSide: CGFloat = 44
     @State private var showsMore = false
-    @State private var showsWholeMessage = false
     @State private var confirmsDelete = false
     @State private var showsReport = false
     @State private var showsAftermath = false
@@ -28,22 +32,23 @@ struct NoteScreen: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            BackBar()
+        ZStack {
             if let zettel = store.note(id: noteID) {
-                ScrollView {
+                PageScroll(pinned: { BackButton() }) { _ in
                     content(zettel)
                         .padding(.horizontal, Look.gutter)
                         .padding(.bottom, Look.gap * 2)
                 }
+                .fixedFoot { foot(zettel) }
                 .sheet(isPresented: $showsReport) { ReportSheet(zettel: zettel) }
             } else {
-                Text(T("note.gone"))
-                    .font(Look.lead)
-                    .foregroundStyle(Look.ink)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(Look.gutter)
-                Spacer()
+                PageScroll(pinned: { BackButton() }) { _ in
+                    Text(T("note.gone"))
+                        .font(Look.lead)
+                        .foregroundStyle(Look.ink)
+                        .padding(.horizontal, Look.gutter)
+                        .padding(.top, Self.belowBack)
+                }
             }
         }
         .background(Look.paper.ignoresSafeArea())
@@ -51,10 +56,10 @@ struct NoteScreen: View {
         .navigationBarBackButtonHidden(true)
         .sheet(isPresented: $showsAftermath) { AftermathSheet() }
         .onAppear {
-            autoRead()
+            openNew()
             if ScreenshotSupport.showsReport { showsReport = true }
         }
-        .onChange(of: asker.unreadNote) { _, _ in autoRead() }
+        .onChange(of: asker.unreadNote) { _, _ in openNew() }
         .onChange(of: scenePhase) { _, phase in
             if phase == .background { reader.pause() }
         }
@@ -64,6 +69,11 @@ struct NoteScreen: View {
             Button(T("common.cancel"), role: .cancel) {}
         }
     }
+
+    /// Platz für „Zurück“, das beim Rollen stehen bleibt.
+    private static let belowBack: CGFloat = 72
+
+    private var isLarge: Bool { typeSize.isAccessibilitySize }
 
     private func deleteNote() {
         reader.stop()
@@ -79,67 +89,202 @@ struct NoteScreen: View {
     private var current: String? { reader.currentPart ?? ScreenshotSupport.readPart }
 
     private func content(_ zettel: Zettel) -> some View {
-        let note = zettel.note
-        return VStack(alignment: .leading, spacing: Look.gap) {
+        VStack(alignment: .leading, spacing: Look.gap) {
             if zettel.mode == .scam {
-                VerdictHeader(verdict: note.verdict).spokenMark(current == "verdict")
-                checkedMessage(zettel)
+                verdictPart(zettel)
+            } else {
+                answerPart(zettel)
             }
-            if note.isEmergency { emergencyBox.spokenMark(current == "emergency") }
-            if note.topic == .crisis { CrisisBox() }
-            if core.analysis.isDemo, !ScreenshotSupport.isShot { NoticeLine(text: T("note.demo"), color: Look.ink) }
-            player(zettel)
-            PaperNote {
-                noteBody(zettel).padding(16)
-            }
-            Group {
-                carefulBox(note)
-                if !note.unsure.isEmpty { NoticeLine(text: note.unsure, color: Look.unclear) }
-                if zettel.mode == .scam, note.verdict != .likelyHarmless {
-                    ActionRow(symbol: "exclamationmark.triangle", title: T("after.row")) {
-                        reader.pause()
-                        showsAftermath = true
-                    }
-                }
-                moreSection(note)
-            }
-            Group {
-                if asker.isWorking { WorkingLine() }
-                if let message = asker.errorMessage { NoticeLine(text: message) }
-                if store.saveFailed { NoticeLine(text: T("notes.saveFailed")) }
-            }
+            statusLines
             actions(zettel)
         }
-        .padding(.top, 2)
     }
 
-    private func stampLine(_ zettel: Zettel) -> some View {
-        var parts = [zettel.date.noteStamp]
-        if zettel.photoCount == 1 { parts.append(T("note.photo.one")) }
-        if zettel.photoCount > 1 { parts.append(T("note.photos", zettel.photoCount)) }
-        return Text(parts.joined(separator: " · "))
-            .font(Look.small)
-            .foregroundStyle(Look.mute)
-            .fixedSize(horizontal: false, vertical: true)
+    @ViewBuilder
+    private var statusLines: some View {
+        if asker.isWorking { WorkingBlock() }
+        if let message = asker.errorMessage { NoticeLine(text: message) }
+        if store.saveFailed { NoticeLine(text: T("notes.saveFailed")) }
+        if core.analysis.isDemo, !ScreenshotSupport.isShot { NoticeLine(text: T("note.demo")) }
     }
 
-    /// Betrugs-Check: wann geprüft und was. Lange Nachrichten sind gekürzt und lassen sich ganz zeigen.
-    private func checkedMessage(_ zettel: Zettel) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            stampLine(zettel)
-            if !zettel.question.isEmpty {
-                Text(verbatim: zettel.question)
-                    .font(Look.small)
-                    .foregroundStyle(Look.mute)
-                    .lineLimit(showsWholeMessage ? nil : 3)
-                if zettel.question.count > 100 {
-                    Button(showsWholeMessage ? T("note.message.less") : T("note.message.all")) { showsWholeMessage.toggle() }
-                        .font(Look.small)
-                        .foregroundStyle(Look.accent)
-                        .frame(minHeight: 44)
-                }
+    @ViewBuilder
+    private func alerts(_ note: HelperNote) -> some View {
+        if note.isEmergency { emergencyBox.spokenMark(current == "emergency") }
+        if note.topic == .crisis { CrisisBox() }
+    }
+
+    // MARK: Antwort auf eine Frage
+
+    @ViewBuilder
+    private func answerPart(_ zettel: Zettel) -> some View {
+        let note = zettel.note
+        VStack(alignment: .leading, spacing: 8) {
+            Text(note.title.isEmpty ? zettel.question : note.title)
+                .font(Look.noteTitle)
+                .tracking(-0.6)
+                .foregroundStyle(Look.ink)
+                .spokenMark(current == "title")
+                .accessibilityAddTraits(.isHeader)
+            if !note.shortAnswer.isEmpty {
+                Text(answerText(note))
+                    .font(note.cleanSteps.isEmpty ? Look.lead : Look.body)
+                    .foregroundStyle(note.cleanSteps.isEmpty ? Look.ink : Look.mute)
             }
         }
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.top, Self.belowBack)
+        alerts(note)
+        carefulBox(note)
+        if !note.cleanSteps.isEmpty { CordSteps(note.cleanSteps, prefix: "step", current: current) }
+        if !note.unsure.isEmpty { NoticeLine(text: note.unsure) }
+        shortWarning
+        if isLarge { rateButton }
+        moreSection(note)
+        VStack(alignment: .leading, spacing: 4) {
+            if !zettel.question.isEmpty {
+                Text(T("note.youAsked", zettel.question)).font(Look.body).foregroundStyle(Look.ink)
+            }
+            stampLine(zettel)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    // MARK: Ergebnis des Betrugs-Checks
+
+    @ViewBuilder
+    private func verdictPart(_ zettel: Zettel) -> some View {
+        let note = zettel.note
+        HookedCard(verdict: note.verdict, caption: ScamWords.caption(note.verdict, source: zettel.source), message: cardText(zettel))
+        VStack(alignment: .leading, spacing: 6) {
+            Text(ScamWords.title(note.verdict))
+                .font(.system(size: verdictSize, weight: .semibold))
+                .tracking(-2)
+                .foregroundStyle(note.verdict.color)
+                .lineLimit(ScamWords.title(note.verdict).count > 14 ? 2 : 1)
+                .minimumScaleFactor(0.5)
+                .fixedSize(horizontal: false, vertical: true)
+            Group {
+                Text(ScamWords.subtitle(note.verdict))
+                Text(note.title).spokenMark(current == "title")
+            }
+            .font(isLarge ? Look.noteTitle : Look.sectionTitle)
+            .foregroundStyle(Look.ink)
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .spokenMark(current == "verdict")
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+        alerts(note)
+        advicePart(zettel)
+        reasons(note)
+        furtherAdvice(note)
+        carefulBox(note)
+        if !note.unsure.isEmpty { NoticeLine(text: note.unsure) }
+        if isLarge || note.verdict == .likelyHarmless { shortWarning }
+        moreSection(note)
+        stampLine(zettel)
+    }
+
+    /// Der wichtigste Rat, wen man fragt und „Vorlesen“.
+    @ViewBuilder
+    private func advicePart(_ zettel: Zettel) -> some View {
+        // Bei sehr großer Schrift zuerst „Vorlesen“: Wer so groß liest, hört lieber zu.
+        if isLarge { player(zettel) }
+        firstAdvice(zettel.note)
+        if zettel.note.verdict != .likelyHarmless { askSomeone(zettel) }
+        if isLarge { rateButton } else { player(zettel) }
+    }
+
+    /// Text der Nachricht; war sie nur auf Fotos zu sehen, deren Anzahl.
+    private func cardText(_ zettel: Zettel) -> String {
+        if !zettel.question.isEmpty { return zettel.question }
+        return photoLine(zettel) ?? ""
+    }
+
+    @ViewBuilder
+    private func firstAdvice(_ note: HelperNote) -> some View {
+        if let first = note.shownToDo.first {
+            Text(first)
+                .font(Look.lead)
+                .foregroundStyle(Look.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .spokenMark(current == "todo.0")
+        }
+    }
+
+    /// Anrufen, wenn eine Nummer eingetragen ist, sonst die Antwort jemandem schicken.
+    @ViewBuilder
+    private func askSomeone(_ zettel: Zettel) -> some View {
+        let person = TrustedPerson(name: trustedName, phone: trustedPhone)
+        if let call = person.callURL {
+            CallButton(title: T("scam.callTrusted", person.displayName), url: call, kind: .outlined, showsPhone: true)
+        } else {
+            ShareLink(item: shareText(zettel)) { Text(T("scam.askSomeone")) }
+                .buttonStyle(.wordOutlined)
+        }
+    }
+
+    @ViewBuilder
+    private func reasons(_ note: HelperNote) -> some View {
+        if !note.shortAnswer.isEmpty || !note.shownReasons.isEmpty {
+            VStack(alignment: .leading, spacing: 10) {
+                heading(T("scam.reasons"))
+                if !note.shortAnswer.isEmpty {
+                    Text(answerText(note)).font(Look.lead).foregroundStyle(Look.ink)
+                }
+                ForEach(Array(note.shownReasons.enumerated()), id: \.offset) { index, reason in
+                    Text(reason)
+                        .font(Look.lead)
+                        .foregroundStyle(Look.ink)
+                        .spokenMark(current == "reason.\(index)")
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    @ViewBuilder
+    private func furtherAdvice(_ note: HelperNote) -> some View {
+        let rest = Array(note.shownToDo.dropFirst())
+        if !rest.isEmpty {
+            VStack(alignment: .leading, spacing: 12) {
+                heading(T("scam.todo.more"))
+                NumberedList(rest, start: 2, prefix: "todo", current: current)
+            }
+        }
+    }
+
+    // MARK: Fuß
+
+    @ViewBuilder
+    private func foot(_ zettel: Zettel) -> some View {
+        if zettel.mode == .question {
+            VStack(spacing: 0) {
+                Rectangle().fill(Look.rule).frame(height: Look.border)
+                player(zettel)
+                    .padding(.horizontal, Look.gutter)
+                    .padding(.vertical, 12)
+            }
+        } else if zettel.note.verdict != .likelyHarmless {
+            VStack(spacing: 8) {
+                AlarmRow {
+                    reader.pause()
+                    showsAftermath = true
+                }
+                if !isLarge { shortWarning.multilineTextAlignment(.center).padding(.horizontal, Look.gutter) }
+            }
+            .padding(.top, 4)
+            .padding(.bottom, 8)
+        }
+    }
+
+    private var shortWarning: some View {
+        Text(T("note.mayErr.short"))
+            .smallText()
+            .foregroundStyle(Look.mute)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     // MARK: Vorlesen
@@ -154,18 +299,12 @@ struct NoteScreen: View {
         }
     }
 
-    /// Runder Knopf mit Wort, rechts das Tempo. Bei sehr großer Schrift steht das Tempo darunter.
+    /// Runder Knopf mit Wort, rechts das Tempo. Bei sehr großer Schrift steht das Tempo weiter unten auf der Seite.
     private func player(_ zettel: Zettel) -> some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 12) {
-                playButton(zettel)
-                Spacer(minLength: 0)
-                rateButton
-            }
-            VStack(alignment: .leading, spacing: 4) {
-                playButton(zettel)
-                rateButton
-            }
+        HStack(spacing: 12) {
+            playButton(zettel)
+            Spacer(minLength: 0)
+            if !isLarge { rateButton }
         }
     }
 
@@ -177,18 +316,18 @@ struct NoteScreen: View {
             case .paused: reader.resume()
             }
         } label: {
-            HStack(spacing: 14) {
+            HStack(spacing: 12) {
                 Image(systemName: reader.state == .speaking ? "pause.fill" : "play.fill")
                     .font(.system(size: 26))
                     .foregroundStyle(Look.onAccent)
-                    .frame(width: 64, height: 64)
-                    .background(Look.accent, in: Circle())
+                    .frame(width: min(max(playSide, 60), 80), height: min(max(playSide, 60), 80))
+                    .background { BeadBackground() }
                     .accessibilityHidden(true)
                 Text(playTitle)
-                    .font(Look.sectionTitle)
+                    .font(Look.button)
                     .foregroundStyle(Look.ink)
                     .lineLimit(1)
-                    .fixedSize()
+                    .minimumScaleFactor(0.6)
             }
             .contentShape(Rectangle())
         }
@@ -201,23 +340,18 @@ struct NoteScreen: View {
             rate = next.rawValue
             reader.restart(languageCode: AppLanguageChoice.resolvedCode, rate: next)
         } label: {
-            Text(readingRate.title)
-                .font(Look.body)
-                .foregroundStyle(Look.accent)
-                .lineLimit(1)
-                .fixedSize()
-                .frame(minWidth: 48, minHeight: 48)
-                .contentShape(Rectangle())
+            PillLabel(title: T("note.rate", readingRate.title.lowercased(with: AppLanguageChoice.locale)))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(T("note.rate.label", readingRate.title))
     }
 
-    /// Von selbst vorgelesen wird nur eine neue Antwort, nicht jeder alte Zettel. VoiceOver liest schon selbst.
-    private func autoRead() {
+    /// Eine neue Antwort: bei „Vorsicht“ kurz spürbar, dann von selbst vorlesen (wenn eingeschaltet). VoiceOver liest schon selbst.
+    private func openNew() {
         guard asker.unreadNote == noteID, let zettel = store.note(id: noteID) else { return }
         asker.unreadNote = nil
         reader.stop()
+        if zettel.mode == .scam, zettel.note.verdict == .caution { Haptics.warning() }
         guard readAloud, !UIAccessibility.isVoiceOverRunning else { return }
         speak(zettel)
     }
@@ -226,45 +360,7 @@ struct NoteScreen: View {
         reader.read(zettel.note.spokenParts(mode: zettel.mode), languageCode: AppLanguageChoice.resolvedCode, rate: readingRate)
     }
 
-    // MARK: Zettel
-
-    private func noteBody(_ zettel: Zettel) -> some View {
-        let note = zettel.note
-        return VStack(alignment: .leading, spacing: Look.gap) {
-            VStack(alignment: .leading, spacing: 4) {
-                if zettel.mode == .question {
-                    stampLine(zettel)
-                    if !zettel.question.isEmpty {
-                        Text(T("note.youAsked", zettel.question))
-                            .font(Look.lead)
-                            .foregroundStyle(Look.mute)
-                    }
-                }
-                Text(note.title)
-                    .font(Look.noteTitle)
-                    .foregroundStyle(Look.ink)
-                    .spokenMark(current == "title")
-                    .accessibilityAddTraits(.isHeader)
-            }
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.trailing, Look.fold - 8)
-            if !note.shortAnswer.isEmpty {
-                Text(answerText(note))
-                    .font(Look.lead)
-                    .foregroundStyle(Look.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            if !note.cleanSteps.isEmpty { NumberedList(note.cleanSteps, prefix: "step", current: current) }
-            if zettel.mode == .scam {
-                list(T("scam.reasons"), note.shownReasons, prefix: "reason")
-                list(T("scam.todo"), note.shownToDo, prefix: "todo")
-            }
-            Text(T("note.mayErr"))
-                .font(Look.small)
-                .foregroundStyle(Look.mute)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-    }
+    // MARK: Textteile
 
     /// Kurzantwort als Fließtext; der gerade vorgelesene Satz ist hinterlegt.
     private func answerText(_ note: HelperNote) -> AttributedString {
@@ -272,24 +368,36 @@ struct NoteScreen: View {
         for (index, sentence) in note.answerSentences.enumerated() {
             if index > 0 { whole.append(AttributedString(" ")) }
             var piece = AttributedString(sentence)
-            if current == "answer.\(index)" { piece.swiftUI.backgroundColor = Look.highlight }
+            if current == "answer.\(index)" {
+                piece.swiftUI.backgroundColor = Look.highlight
+                piece.swiftUI.foregroundColor = Look.ink
+            }
             whole.append(piece)
         }
         return whole
     }
 
-    @ViewBuilder
-    private func list(_ title: String, _ items: [String], prefix: String) -> some View {
-        if !items.isEmpty {
-            VStack(alignment: .leading, spacing: 12) {
-                Text(title)
-                    .font(Look.sectionTitle)
-                    .foregroundStyle(Look.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
-                NumberedList(items, prefix: prefix, current: current)
-            }
+    private func heading(_ title: String) -> some View {
+        Text(title)
+            .font(Look.sectionTitle)
+            .foregroundStyle(Look.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    private func photoLine(_ zettel: Zettel) -> String? {
+        switch zettel.photoCount {
+        case ..<1: return nil
+        case 1: return T("note.photo.one")
+        default: return T("note.photos", zettel.photoCount)
         }
+    }
+
+    private func stampLine(_ zettel: Zettel) -> some View {
+        Text([zettel.date.noteStamp, photoLine(zettel)].compactMap { $0 }.joined(separator: ", "))
+            .smallText()
+            .foregroundStyle(Look.mute)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     // MARK: Hinweise
@@ -316,11 +424,11 @@ struct NoteScreen: View {
             HintBox {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(T("careful.\(note.topic.rawValue)"))
-                        .font(Look.sectionTitle)
+                        .font(Look.bodyStrong)
                         .foregroundStyle(Look.ink)
                     if !note.askWhom.isEmpty {
                         Text(T("careful.askWhom", note.askWhom))
-                            .font(Look.lead)
+                            .font(Look.body)
                             .foregroundStyle(Look.ink)
                     }
                 }
@@ -355,7 +463,7 @@ struct NoteScreen: View {
         shareButtons(zettel)
         VStack(spacing: 0) {
             if zettel.mode == .scam {
-                ActionRow(symbol: "checkmark.shield", title: T("scam.new")) {
+                ActionRow(symbol: "envelope", title: T("scam.new")) {
                     asker.path = []
                     asker.openTab = .scam
                 }
@@ -364,10 +472,13 @@ struct NoteScreen: View {
                 reader.pause()
                 showsReport = true
             }
+            ActionRow(symbol: "trash", title: T("notes.delete"), showsLine: false) { confirmsDelete = true }
+                .disabled(asker.isWorking)
         }
-        Button(T("notes.delete")) { confirmsDelete = true }
-            .buttonStyle(.wordDestructive)
-            .disabled(asker.isWorking)
+        Text(T("note.mayErr"))
+            .smallText()
+            .foregroundStyle(Look.mute)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     private func rewriteButtons(_ zettel: Zettel) -> some View {
@@ -395,7 +506,7 @@ struct NoteScreen: View {
             }
             if let left = asker.freeLeftToday(core: core) {
                 Text(T("note.rewrite.costs", left))
-                    .font(Look.small)
+                    .smallText()
                     .foregroundStyle(Look.mute)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -403,18 +514,17 @@ struct NoteScreen: View {
         .disabled(asker.isWorking)
     }
 
+    private func shareText(_ zettel: Zettel) -> String {
+        zettel.note.shareText(question: zettel.question, mode: zettel.mode, intro: T("share.intro"), footer: T("share.footer"))
+    }
+
     private func shareButtons(_ zettel: Zettel) -> some View {
         let person = TrustedPerson(name: trustedName, phone: trustedPhone)
-        let text = zettel.note.shareText(
-            question: zettel.question, mode: zettel.mode, intro: T("share.intro"), footer: T("share.footer")
-        )
+        let text = shareText(zettel)
         return VStack(alignment: .leading, spacing: Look.tight) {
             if let url = person.messageURL(body: text) {
                 Button(T("share.toTrusted", person.displayName)) { openURL(url) }
-                    .buttonStyle(.word)
-            }
-            if zettel.mode == .scam, let call = person.callURL {
-                CallButton(title: T("scam.callTrusted", person.displayName), url: call, kind: .outlined)
+                    .buttonStyle(.wordOutlined)
             }
             ShareLink(item: text) {
                 Text(person.isSet ? T("share.other") : T("share.send"))
@@ -422,7 +532,7 @@ struct NoteScreen: View {
             .buttonStyle(.wordOutlined)
             if !person.isSet {
                 Text(T("share.setTrusted"))
-                    .font(Look.small)
+                    .smallText()
                     .foregroundStyle(Look.mute)
                     .fixedSize(horizontal: false, vertical: true)
             }

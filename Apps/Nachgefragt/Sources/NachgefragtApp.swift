@@ -21,35 +21,21 @@ struct NachgefragtApp: App {
 
     var body: some Scene {
         WindowGroup {
-            CoreRoot(
-                questions: AppRecipe.questions,
-                finishTitle: T("q.finish"),
-                onAnswers: {
-                    AppRecipe.apply($0)
-                    // Nach „Begrüßung neu starten“ geht es auf der Startseite weiter, nicht im Profil.
-                    asker.path = []
-                },
-                // Keine Plan-Seite: nach dem Einstieg sofort der Fragen-Bildschirm.
-                plan: { _, next in Color.clear.onAppear(perform: next) },
-                main: { RootView() }
-            )
-            .environment(core)
-            .environment(store)
-            .environment(asker)
-            .environment(reader)
-            .environment(\.theme, AppRecipe.theme)
-            .environment(\.locale, AppLanguageChoice.locale(for: AppLanguageChoice(rawValue: language) ?? .system))
-            .environment(\.onboardingHero, AnyView(ExampleNote()))
-            .environment(\.paywallHero, AnyView(FoldedNoteMark(side: 56)))
-            .modifier(TextSizeModifier(size: TextSize(rawValue: textSize) ?? .large))
-            .onChange(of: scenePhase) { _, phase in
-                guard phase == .active else { return }
-                store.reloadIfNeeded()
-                asker.dayChanged()
-            }
-            .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
-                asker.dayChanged()
-            }
+            KlariloRoot()
+                .environment(core)
+                .environment(store)
+                .environment(asker)
+                .environment(reader)
+                .environment(\.locale, AppLanguageChoice.locale(for: AppLanguageChoice(rawValue: language) ?? .system))
+                .modifier(TextSizeModifier(size: TextSize(rawValue: textSize) ?? .large))
+                .onChange(of: scenePhase) { _, phase in
+                    guard phase == .active else { return }
+                    store.reloadIfNeeded()
+                    asker.dayChanged()
+                }
+                .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
+                    asker.dayChanged()
+                }
         }
     }
 }
@@ -83,9 +69,9 @@ struct TextSizeModifier: ViewModifier {
 enum ScreenshotSupport {
     /// `-startTab ask|scam|notes`
     static var startTab: MainTab? { UserDefaults.standard.string(forKey: "startTab").flatMap(MainTab.init(rawValue:)) }
-    /// `-seedDemo YES`: Beispiel-Zettel anlegen.
+    /// `-seedDemo YES`: Beispiel-Antworten anlegen (ersetzt vorhandene).
     static var seedsDemo: Bool { UserDefaults.standard.bool(forKey: "seedDemo") }
-    /// `-shotNote question|scam`: den Beispiel-Zettel dieser Art öffnen.
+    /// `-shotNote question|scam`: die neueste Beispiel-Antwort dieser Art öffnen.
     static var openNote: AskMode? { UserDefaults.standard.string(forKey: "shotNote").flatMap(AskMode.init(rawValue:)) }
     /// `-shotProfile YES`: Profil öffnen.
     static var opensProfile: Bool { UserDefaults.standard.bool(forKey: "shotProfile") }
@@ -96,8 +82,28 @@ enum ScreenshotSupport {
     static var showsReport: Bool { UserDefaults.standard.bool(forKey: "shotReport") }
     static var showsAftermath: Bool { UserDefaults.standard.bool(forKey: "shotAftermath") }
     static var showsCrisis: Bool { UserDefaults.standard.bool(forKey: "shotCrisis") }
-    /// `-shotPart step.1`: dieses Stück des Zettels als „wird gerade vorgelesen“ markieren.
+    /// `-shotPart step.1`: dieses Stück der Antwort als „wird gerade vorgelesen“ markieren.
     static var readPart: String? { UserDefaults.standard.string(forKey: "shotPart") }
+
+    /// `-shotListening YES`: „Fragen“ beim Zuhören mit einem Beispielsatz (Testfassung).
+    static var showsListening: Bool {
+        #if DEBUG
+        return UserDefaults.standard.bool(forKey: "shotListening")
+        #else
+        return false
+        #endif
+    }
+    static let listeningSample: SpeechInput = {
+        #if DEBUG
+        return SpeechInput(sample: T("demo.q.question"))
+        #else
+        return SpeechInput()
+        #endif
+    }()
+    /// `-shotQuestion 1|2`: Seite des Einstiegs (Schriftgröße, Vorlesen).
+    static var introPage: Int { UserDefaults.standard.integer(forKey: "shotQuestion") }
+    /// `-shotSearch YES`: Suche in „Antworten“ geöffnet, mit Filter.
+    static var showsSearch: Bool { UserDefaults.standard.bool(forKey: "shotSearch") }
 
     static var isShot: Bool { UserDefaults.standard.object(forKey: "shotStage") != nil }
 
@@ -107,18 +113,34 @@ enum ScreenshotSupport {
     }
 
     static func seedIfRequested(store: NoteStore) {
-        guard seedsDemo, store.notes.isEmpty else { return }
-        let question = DemoNotes.note(for: .question)
-        let scam = DemoNotes.note(for: .scam)
-        let now = Date()
-        store.add(Zettel(date: now.addingTimeInterval(-3_600 * 26), mode: .question, question: T("demo.q.question"), photoCount: 1, note: question))
-        store.add(Zettel(date: now.addingTimeInterval(-3_600 * 3), mode: .scam, question: T("demo.scam.question"), photoCount: 1, note: scam))
-        var second = question
-        second.title = T("demo.q2.title")
-        second.shortAnswer = T("demo.q2.answer")
-        second.steps = [T("demo.q2.step1"), T("demo.q2.step2")]
-        second.more = ""
-        second.unsure = ""
-        store.add(Zettel(date: now.addingTimeInterval(-3_600 * 50), mode: .question, question: T("demo.q2.question"), photoCount: 0, note: second))
+        guard seedsDemo else { return }
+        store.deleteAll()
+        for zettel in samples(now: .now) { store.add(zettel) }
+        // Damit „… anrufen“ zu sehen ist: ausgedachter Name, Nummer aus dem Bereich, den die Bundesnetzagentur für Filme freihält.
+        UserDefaults.standard.set(T("demo.person"), forKey: Prefs.trustedName)
+        UserDefaults.standard.set("+49 171 39200 01", forKey: Prefs.trustedPhone)
+    }
+
+    /// Fünf Beispiele: zwei von heute, drei von gestern.
+    static func samples(now: Date, calendar: Calendar = .current) -> [Zettel] {
+        func at(_ daysAgo: Int, _ hour: Int, _ minute: Int) -> Date {
+            let day = calendar.date(byAdding: .day, value: -daysAgo, to: calendar.startOfDay(for: now)) ?? now
+            return calendar.date(bySettingHour: hour, minute: minute, second: 0, of: day) ?? day
+        }
+        let size = HelperNote(
+            title: T("demo.q2.title"), shortAnswer: T("demo.q2.answer"), steps: [T("demo.q2.step1"), T("demo.q2.step2")]
+        )
+        let call = HelperNote(
+            mode: "scam", title: T("demo.call.title"), shortAnswer: T("demo.call.answer"),
+            scam: HelperNote.ScamPart(verdict: "likely_harmless", reasons: [T("demo.call.reason")], whatToDo: [T("demo.call.todo")])
+        )
+        let order = HelperNote(title: T("demo.q3.title"), shortAnswer: T("demo.q3.answer"))
+        return [
+            Zettel(date: at(0, 9, 44), mode: .scam, question: T("demo.scam.question"), photoCount: 0, note: DemoNotes.note(for: .scam), source: .text),
+            Zettel(date: at(0, 9, 41), mode: .question, question: T("demo.q.question"), photoCount: 0, note: DemoNotes.note(for: .question)),
+            Zettel(date: at(1, 16, 5), mode: .question, question: T("demo.q2.question"), photoCount: 0, note: size),
+            Zettel(date: at(1, 11, 30), mode: .scam, question: T("demo.call.question"), photoCount: 0, note: call, source: .call),
+            Zettel(date: at(1, 10, 12), mode: .question, question: T("demo.q3.question"), photoCount: 0, note: order)
+        ]
     }
 }

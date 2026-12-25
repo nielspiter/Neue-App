@@ -25,11 +25,11 @@ struct ConsentSheet: View {
                     point(T("consent.stays.title"), T("consent.stays.text"))
                     Button(T("consent.privacy.app")) { openURL(core.config.legal.privacy) }
                         .font(Look.bodyStrong)
-                        .foregroundStyle(Look.accent)
+                        .foregroundStyle(Look.accentText)
                         .frame(minHeight: 44)
                     Button(T("consent.privacy.service", service.name)) { openURL(service.privacy) }
                         .font(Look.bodyStrong)
-                        .foregroundStyle(Look.accent)
+                        .foregroundStyle(Look.accentText)
                         .frame(minHeight: 44)
                 }
                 .padding(Look.gutter)
@@ -40,8 +40,8 @@ struct ConsentSheet: View {
                 Button(T("consent.decline"), action: onDecline)
                     .buttonStyle(.wordOutlined)
             }
-            .padding(Look.gutter)
-            .overlay(alignment: .top) { Rectangle().fill(Look.rule).frame(height: Look.border) }
+            .padding(.horizontal, Look.gutter)
+            .padding(.vertical, 12)
         }
         .background(Look.paper.ignoresSafeArea())
     }

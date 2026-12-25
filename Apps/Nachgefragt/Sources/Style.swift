@@ -2,53 +2,43 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// Alle Farben, Schriften, Linien und Maße von Nachgefragt an einer Stelle.
-/// Grundstil v2 „Smaragd leicht“ (Blindtest-Platz 1 von 3, entwuerfe/v2/bewertung.md) nach koordination/DESIGN_STANDARD.md (14.12.2026 23:25, Vorrang; Entwürfe in entwuerfe/v2/):
-/// weißer Grund, hellgraue Flächen mit Radius 20 und feiner Linie, Systemschrift (SF Pro), EINE Akzentfarbe (Smaragd, nur als Akzent)
-/// für Sprech-Knopf, Hauptknöpfe und Auswahl. Markenzeichen: der Zettel mit umgeknickter Ecke. Keine Stempel, keine Serifen, keine dicken Rahmen, keine Emojis.
-/// Große Schrift für Menschen ab 60 bleibt (Text auf Grund mindestens 7:1).
+/// Alle Farben, Schriften, Linien und Maße von Klarilo an einer Stelle.
+/// Gestaltung „Die Schnur“ (Meisterentwurf 25.12.2026): weißer Grund, hellgraue Flächen, Systemschrift, Smaragd als einzige
+/// Akzentfarbe. Markenzeichen ist die Schnur (`Views/Cord.swift`): verschlungen = Frage, gerade = Antwort, Haken = Betrug.
+/// Rot heißt nur Gefahr. Große Schrift für Menschen ab 60 bleibt (Text auf Grund mindestens 7:1).
 enum Look {
     // MARK: Farben (jeweils hell / dunkel)
 
-    /// Seitengrund (kühles Hellgrau; dunkel: echtes Dunkel).
+    /// Seitengrund (dunkel: echtes Dunkel).
     static let paper = dynamic(light: 0xFFFFFF, dark: 0x0B0B0F)
-    /// Karten, Eingabefelder, abgesetzte Bereiche.
-    static let card = dynamic(light: 0xF6F7F9, dark: 0x17181D)
+    /// Karten, Eingabefelder, ruhige Knöpfe.
+    static let card = dynamic(light: 0xF3F5F7, dark: 0x1B1C22)
     /// Haupttext.
     static let ink = dynamic(light: 0x111317, dark: 0xF4F4F6)
     /// Nebentext, gut lesbar.
     static let mute = dynamic(light: 0x4E5462, dark: 0xB9BDC7)
     /// Feine Linien und Rahmen.
-    static let rule = dynamic(light: 0xE6E8EC, dark: 0x2A2C33)
-    /// Rand des Zettels und seine umgeknickte Ecke.
-    static let noteEdge = dynamic(light: 0xD5DCE3, dark: 0x3A3D46)
-    static let foldFill = dynamic(light: 0xE3F3EB, dark: 0x1E4A37)
-    /// Akzent-Variante (Platz 1 „smaragd“; vorbereitete Alternativen aus entwuerfe/v2: „orchidee“ = Stil A, „pflaume“ = Stil C).
-    /// Umschalten ohne Neubau per Startargument `-accentVariant orchidee` (z. B. für Bildschirmfotos zum Vergleich).
-    static let accentVariant: String = UserDefaults.standard.string(forKey: "accentVariant") ?? "smaragd"
-    /// Je Variante: Akzent hell/dunkel, Schrift auf Akzent hell/dunkel, Tönung hell/dunkel, Schrift auf Tönung hell/dunkel.
-    private static let palette: [UInt32] = {
-        switch accentVariant {
-        case "orchidee": return [0xA4268F, 0xE07BCF, 0xFFFFFF, 0x1E0519, 0xF8E6F4, 0x3A1033, 0x7A1A6A, 0xF5D3EE]
-        case "pflaume": return [0x6E2A8C, 0xC39BE0, 0xFFFFFF, 0x160822, 0xF1E9F6, 0x2A1636, 0x531F6A, 0xE6D6F2]
-        default: return [0x0E7C53, 0x5CCB98, 0xFFFFFF, 0x04170F, 0xE6F3EE, 0x123326, 0x0A5C3D, 0xC5EEDB]
-        }
-    }()
-    /// Akzent (Smaragd): Sprech-Knopf, Hauptknöpfe, Auswahl.
-    static let accent = dynamic(light: palette[0], dark: palette[1])
+    static let rule = dynamic(light: 0xE3E6EB, dark: 0x2A2C33)
+    /// Akzent (Smaragd): Sprech-Knopf, Hauptknöpfe, Auswahl. Hell und tief für den Verlauf der Perlen.
+    static let accent = dynamic(light: 0x0E7C53, dark: 0x5CCB98)
+    static let accentLight = dynamic(light: 0x1C8C62, dark: 0x74D6A9)
+    static let accentDeep = dynamic(light: 0x0B6A47, dark: 0x46B684)
+    /// Akzent als Schriftfarbe auf dem Grund.
+    static let accentText = dynamic(light: 0x0A6343, dark: 0x7ADBAE)
     /// Schrift auf dem Akzent.
-    static let onAccent = dynamic(light: palette[2], dark: palette[3])
-    /// Helle Tönung: Hinweis-Flächen, Schritt-Nummern, Filter-Auswahl.
-    static let highlight = dynamic(light: palette[4], dark: palette[5])
-    /// Schrift auf der Tönung.
-    static let onHighlight = dynamic(light: palette[6], dark: palette[7])
-    /// Urteil „Vorsicht“, Warnungen, Löschen.
+    static let onAccent = dynamic(light: 0xFFFFFF, dark: 0x04170F)
+    /// Helle Tönung: was gerade vorgelesen wird, Hinweis-Flächen.
+    static let highlight = dynamic(light: 0xDDF1E7, dark: 0x123326)
+    /// Urteil „Vorsicht“, Notfall. Sonst nirgends.
     static let caution = dynamic(light: 0xC5233B, dark: 0xFF7A8A)
+    /// Zeile „Schon geklickt oder bezahlt?“ (Fläche und Schrift).
+    static let alarmFill = dynamic(light: 0xFCEBEE, dark: 0x3A1219)
+    static let alarmInk = dynamic(light: 0xA8182F, dark: 0xFFA3AE)
     /// Urteil „Unklar“.
-    static let unclear = dynamic(light: 0x9A5B00, dark: 0xF5B94A)
+    static let unclear = dynamic(light: 0x8A5000, dark: 0xF5B94A)
     /// Urteil „Wohl harmlos“.
-    static let harmless = dynamic(light: 0x17784A, dark: 0x6FD49E)
-    /// Roter Notfall-Kasten (Fläche) und seine Schrift.
+    static let harmless = dynamic(light: 0x0A6343, dark: 0x7ADBAE)
+    /// Roter Notfall-Knopf (Fläche) und seine Schrift.
     static let emergencyFill = dynamic(light: 0xC5233B, dark: 0xC5233B)
     static let onEmergency = Color.white
 
@@ -62,8 +52,6 @@ enum Look {
     static let radius: CGFloat = 20
     /// Ecken kleiner Elemente (Nummern, Vorschaubilder).
     static let smallRadius: CGFloat = 12
-    /// Umgeknickte Ecke des Zettels (Markenzeichen).
-    static let fold: CGFloat = 28
     /// Seitenrand links und rechts.
     static let gutter: CGFloat = 20
     /// Abstand zwischen Blöcken.
@@ -71,41 +59,36 @@ enum Look {
     /// Kleiner Abstand innerhalb eines Blocks.
     static let tight: CGFloat = 8
     /// Mindesthöhe jedes Knopfs.
-    static let buttonHeight: CGFloat = 58
-    /// Durchmesser des runden Sprech-Knopfs (Markenzeichen 1).
-    static let speakHeight: CGFloat = 168
+    static let buttonHeight: CGFloat = 60
+    /// Höhe des Hauptknopfs einer Seite.
+    static let mainButtonHeight: CGFloat = 64
+    /// Durchmesser des runden Sprech-Knopfs (die größte Perle).
+    static let speakSide: CGFloat = 164
 
-    // MARK: Schriften (iOS-Systemschrift SF Pro, Zahlen SF Pro Rounded)
+    // MARK: Schriften (iOS-Systemschrift SF Pro)
 
-    enum Face { case text, textBold, head }
+    // Textstufen des Systems: wachsen mit der Schriftgröße des iPhones und mit der Einstellung im Profil. Ab Werk stellt die App
+    // „Groß“ ein (xxxLarge), dann gelten die Größen in Klammern.
 
-    /// Systemschrift in der Textstufe `style`: wächst mit der Schriftgröße des iPhones und mit der Einstellung im Profil
-    /// (SwiftUI-Umgebung `dynamicTypeSize`). `size` ist die Größe bei normaler Schrift und nur zur Orientierung.
-    static func font(_ face: Face, _ size: CGFloat, relativeTo style: Font.TextStyle) -> Font {
-        switch face {
-        case .text: return .system(style, design: .default, weight: .regular)
-        case .textBold, .head: return .system(style, design: .default, weight: .semibold)
-        }
-    }
-
-    // Schriftstufen (Grundgröße bei normaler Schrift; die App stellt ab Werk „Groß“ ein, dann ist alles rund ein Drittel größer).
-    static var display: Font { font(.head, 30, relativeTo: .largeTitle) }
-    static var screenTitle: Font { font(.head, 28, relativeTo: .largeTitle) }
-    static var noteTitle: Font { font(.head, 26, relativeTo: .title) }
-    static var headerTitle: Font { font(.head, 20, relativeTo: .title3) }
-    static var sectionTitle: Font { font(.head, 20, relativeTo: .title3) }
-    static var lead: Font { font(.text, 19, relativeTo: .title3) }
-    static var body: Font { font(.text, 17, relativeTo: .body) }
-    static var bodyStrong: Font { font(.textBold, 17, relativeTo: .body) }
-    static var rowTitle: Font { font(.textBold, 19, relativeTo: .title3) }
-    static var button: Font { font(.textBold, 18, relativeTo: .body) }
-    static var small: Font { font(.text, 15, relativeTo: .callout) }
-    /// Kleine Überschrift (normale Schreibweise, keine Großbuchstaben-Etiketten).
-    static var capsLabel: Font { font(.textBold, 15, relativeTo: .subheadline) }
-    static var stepNumber: Font { Font.system(.callout, design: .rounded, weight: .semibold).monospacedDigit() }
-    /// Urteil groß (Betrugs-Check).
-    static var verdict: Font { Font.system(.largeTitle, design: .default, weight: .bold) }
-    static var tab: Font { font(.textBold, 14, relativeTo: .footnote) }
+    /// Überschrift einer Seite (40).
+    static var screenTitle: Font { .system(.largeTitle, design: .default, weight: .semibold) }
+    /// Überschrift einer Antwort, lange Überschriften (34).
+    static var noteTitle: Font { .system(.title, design: .default, weight: .semibold) }
+    /// Zwischenüberschrift (26).
+    static var sectionTitle: Font { .system(.title3, design: .default, weight: .semibold) }
+    /// Antworttext und Fließtext (23).
+    static var lead: Font { .system(.body) }
+    static var body: Font { .system(.body) }
+    static var bodyStrong: Font { .system(.body, design: .default, weight: .semibold) }
+    static var rowTitle: Font { .system(.body, design: .default, weight: .semibold) }
+    static var button: Font { .system(.body, design: .default, weight: .semibold) }
+    /// Ruhige Knöpfe, Notfallzeile (22).
+    static var quietButton: Font { .system(.callout, design: .default, weight: .semibold) }
+    /// Kurzer Verweis im Text (21).
+    static var linkFont: Font { .system(.subheadline, design: .default, weight: .semibold) }
+    static var capsLabel: Font { .system(.subheadline, design: .default, weight: .semibold) }
+    /// Kopfknöpfe „Profil“ und „Zurück“ (19).
+    static var pill: Font { .system(.footnote, design: .default, weight: .semibold) }
 
     // MARK: Aussehen der Kern-Bausteine (Profil, Bezahlseite, Fragebogen)
 
@@ -138,7 +121,7 @@ enum Look {
 
     // MARK: Hilfen
 
-    private static func dynamic(light: UInt32, dark: UInt32) -> Color {
+    static func dynamic(light: UInt32, dark: UInt32) -> Color {
         Color(UIColor { traits in
             uiColor(traits.userInterfaceStyle == .dark ? dark : light)
         })
@@ -154,10 +137,18 @@ enum Look {
     }
 }
 
-/// Großer Knopf mit Wort in Pillenform: Smaragd gefüllt (Hauptsache), hell mit feiner Linie (Nebensache), rot beschriftet (Löschen),
-/// rot gefüllt (Notfall) oder schwarz gefüllt. Keine Schatten, kein Verlauf.
+/// Kleingedrucktes: wächst mit, ist aber nie kleiner als 18 pt, auch wenn das iPhone klein eingestellt ist.
+private struct SmallText: ViewModifier {
+    @ScaledMetric(relativeTo: .caption) private var size: CGFloat = 12
+
+    func body(content: Content) -> some View {
+        content.font(.system(size: max(18, size)))
+    }
+}
+
+/// Großer Knopf mit Wort in Pillenform: Smaragd (Hauptsache), hellgrau (Nebensache) oder rot (Notruf). Ohne Rahmen, ohne Schatten.
 struct WordButtonStyle: ButtonStyle {
-    enum Kind { case filled, outlined, destructive, danger, dark }
+    enum Kind { case filled, outlined, danger }
     var kind: Kind = .filled
 
     init(kind: Kind = .filled) {
@@ -173,23 +164,26 @@ struct WordButtonBody: View {
     let kind: WordButtonStyle.Kind
     let configuration: ButtonStyleConfiguration
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     init(kind: WordButtonStyle.Kind, configuration: ButtonStyleConfiguration) {
         self.kind = kind
         self.configuration = configuration
     }
 
+    private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: 32, style: .continuous) }
+
     var body: some View {
         configuration.label
-            .font(Look.button)
+            .font(kind == .outlined ? Look.quietButton : Look.button)
             .multilineTextAlignment(.center)
             .foregroundStyle(foreground)
-            .frame(maxWidth: .infinity, minHeight: Look.buttonHeight)
-            .padding(.horizontal, 16)
-            .background(background, in: Capsule())
-            .overlay(Capsule().strokeBorder(border, lineWidth: Look.border))
+            .padding(.vertical, typeSize.isAccessibilitySize ? 10 : 4)
+            .frame(maxWidth: .infinity, minHeight: kind == .outlined ? Look.buttonHeight : Look.mainButtonHeight)
+            .padding(.horizontal, 14)
+            .background(background, in: shape)
             .opacity(configuration.isPressed ? 0.7 : 1)
-            .contentShape(Capsule())
+            .contentShape(shape)
     }
 
     // Gesperrt: ruhige Fläche und Nebentext-Farbe, damit das Wort lesbar bleibt (nicht nur durchscheinend).
@@ -198,9 +192,7 @@ struct WordButtonBody: View {
         switch kind {
         case .filled: return Look.onAccent
         case .outlined: return Look.ink
-        case .destructive: return Look.caution
         case .danger: return Look.onEmergency
-        case .dark: return Look.paper
         }
     }
 
@@ -208,19 +200,8 @@ struct WordButtonBody: View {
         guard isEnabled else { return Look.card }
         switch kind {
         case .filled: return Look.accent
-        case .outlined, .destructive: return Look.card
+        case .outlined: return Look.card
         case .danger: return Look.emergencyFill
-        case .dark: return Look.ink
-        }
-    }
-
-    private var border: Color {
-        guard isEnabled else { return Look.rule }
-        switch kind {
-        case .filled: return Look.accent
-        case .outlined, .destructive: return Look.rule
-        case .danger: return Look.emergencyFill
-        case .dark: return Look.ink
         }
     }
 }
@@ -228,8 +209,6 @@ struct WordButtonBody: View {
 extension ButtonStyle where Self == WordButtonStyle {
     static var word: WordButtonStyle { WordButtonStyle(kind: .filled) }
     static var wordOutlined: WordButtonStyle { WordButtonStyle(kind: .outlined) }
-    static var wordDestructive: WordButtonStyle { WordButtonStyle(kind: .destructive) }
-    static var wordDanger: WordButtonStyle { WordButtonStyle(kind: .danger) }
 }
 
 /// Abgesetzte Fläche: Radius 20, feine Linie, kein Schatten.
@@ -259,6 +238,9 @@ struct CardFrameModifier: ViewModifier {
 }
 
 extension View {
+    /// Kleingedrucktes, nie unter 18 pt.
+    func smallText() -> some View { modifier(SmallText()) }
+
     func boxed(color: Color = Look.rule, fill: Color = Look.card) -> some View {
         modifier(BoxedModifier(color: color, fill: fill))
     }

@@ -50,53 +50,21 @@ enum AppRecipe {
         Dictionary(uniqueKeysWithValues: coreKeys.map { ($0, T("core.\($0)")) })
     }
 
-    /// Inhalt der Bezahlseite (bei Sprachwechsel neu erzeugt). Verkauft wird nur, was es ohne Abo nicht gibt: mehr Fragen am Tag.
+    /// Inhalt der Bezahlseite für den Kern (bei Sprachwechsel neu erzeugt). Gezeigt wird die eigene Seite `KlariloPaywall` mit denselben
+    /// Sätzen. Verkauft wird nur, was es ohne Abo nicht gibt: mehr Fragen am Tag.
     static func makePaywall() -> PaywallContent {
-        var content = PaywallContent(
+        PaywallContent(
             headline: T("paywall.headline", DailyAllowance.premiumPerDay),
-            subheadline: T("paywall.sub"),
+            subheadline: T("paywall.free", DailyAllowance.freePerDay),
             benefits: [
                 PaywallBenefit(systemImage: "text.bubble", text: T("paywall.b.questions"))
             ],
             symbol: "text.bubble",
             freeNote: T("paywall.free", DailyAllowance.freePerDay)
         )
-        content.bars = [
-            PaywallBar(
-                label: T("paywall.bar.free"), value: T("paywall.bar.perDay", DailyAllowance.freePerDay),
-                fraction: Double(DailyAllowance.freePerDay) / Double(DailyAllowance.premiumPerDay)
-            ),
-            PaywallBar(
-                label: "Premium", value: T("paywall.bar.perDay", DailyAllowance.premiumPerDay), fraction: 1, highlighted: true
-            )
-        ]
-        return content
     }
 
     static let paywall = makePaywall()
-
-    /// Kurzer Einstieg: was die App macht, Schriftgröße, Vorlesen. Danach direkt der Fragen-Bildschirm.
-    static var questions: [OnboardingQuestion] {
-        [
-            OnboardingQuestion(
-                id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .info(systemImage: "text.bubble", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")])
-            ),
-            OnboardingQuestion(
-                id: "textSize", title: T("q.size.title"), subtitle: T("q.size.sub"),
-                kind: .choice(TextSize.allCases.filter { $0 != .system }.map { size in
-                    OnboardingOption(size.rawValue, title: size.title)
-                } + [OnboardingOption(TextSize.system.rawValue, title: TextSize.system.title)])
-            ),
-            OnboardingQuestion(
-                id: "readAloud", title: T("q.read.title"), subtitle: T("q.read.sub"),
-                kind: .choice([
-                    OnboardingOption("yes", title: T("q.read.yes")),
-                    OnboardingOption("no", title: T("q.read.no"))
-                ])
-            )
-        ]
-    }
 
     /// Antworten des Einstiegs übernehmen.
     static func apply(_ answers: OnboardingAnswers, defaults: UserDefaults = .standard) {

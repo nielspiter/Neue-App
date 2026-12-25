@@ -1,10 +1,8 @@
 import SwiftUI
 import PhotoCore
 
-/// Profil (Knopf oben rechts): oben eine Live-Vorschau der Antwortschrift auf einem Zettel,
-/// darunter je Einstellung zwei große Wort-Knöpfe mit dem aktuellen Wert in der Überschrift, Sprache und
-/// Vertrauensperson als Zeilen mit „Ändern“, kein Konto. Danach die Blöcke des Kerns (Abo, Datenschutz mit
-/// Zustimmung zurücknehmen, Hilfe, Rechtliches, alle Daten löschen).
+/// Profil: oben die Schriftgröße an einer Schnur, die dicker wird, darunter eine Zeile je Einstellung mit dem jetzigen Wert.
+/// Danach die Blöcke des Kerns (Abo, Datenschutz mit Zustimmung zurücknehmen, Hilfe, Rechtliches, alle Daten löschen).
 struct ProfileView: View {
     @Environment(CoreServices.self) private var core
     @Environment(NoteStore.self) private var store
@@ -21,17 +19,21 @@ struct ProfileView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            BackBar(title: T("profile.title"))
+            HStack {
+                BackButton()
+                Spacer(minLength: 0)
+            }
             CoreSettingsView(appSectionFirst: true, onDeleteAllData: deleteEverything) {
                 Section {
-                    row { preview }
-                    row { sizeControl }
-                    row { rateControl }
-                    row { autoReadControl }
-                    row { languageRow }
-                    row { trustedRow }
-                    row { noAccountNote }
-                    row { notesControl }
+                    row { title }
+                    row { sizePart }
+                    row(vertical: 0) { rateRow }
+                    row(vertical: 0) { autoReadRow }
+                    row(vertical: 0) { trustedRow }
+                    row(vertical: 0) { languageRow }
+                    row(vertical: 0) { premiumRow }
+                    row { accountNote }
+                    row { notesPart }
                     row { subscriptionNote }
                 }
             }
@@ -54,205 +56,206 @@ struct ProfileView: View {
         }
     }
 
-    /// Eine Zeile der Liste ohne Kachel-Hintergrund und ohne Trennstrich (eigene Linien).
-    private func row<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+    /// Eine Zeile der Liste ohne Kachel und ohne Trennstrich des Systems (eigene Linien). Die Liste bringt schon einen Seitenrand mit.
+    private func row<Content: View>(vertical: CGFloat = 6, @ViewBuilder _ content: () -> Content) -> some View {
         content()
             .listRowBackground(Look.paper)
             .listRowSeparator(.hidden)
-            .listRowInsets(EdgeInsets(top: 6, leading: Look.gutter, bottom: 6, trailing: Look.gutter))
+            .listRowInsets(EdgeInsets(top: vertical, leading: 2, bottom: vertical, trailing: 2))
     }
 
-    // MARK: Vorschau
-
-    /// Live-Vorschau: wächst sofort mit, wenn „Kleiner“ oder „Größer“ getippt wird.
-    private var preview: some View {
-        PaperNote {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(T("profile.preview"))
-                    .font(Look.small)
-                    .foregroundStyle(Look.mute)
-                Text(T("profile.preview.sample"))
-                    .font(Look.lead)
-                    .foregroundStyle(Look.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .padding(16)
-            .padding(.trailing, Look.tight)
-        }
-        .accessibilityElement(children: .combine)
+    private var title: some View {
+        Text(T("profile.title"))
+            .font(Look.screenTitle)
+            .tracking(-0.8)
+            .foregroundStyle(Look.ink)
+            .accessibilityAddTraits(.isHeader)
     }
 
-    // MARK: Schalter
+    // MARK: Schriftgröße
 
     private var currentSize: TextSize { TextSize(rawValue: textSize) ?? .large }
     private var currentRate: ReadingRate { ReadingRate(rawValue: rate) ?? .slow }
+    private var sizeIndex: Int { TextSize.ladder.firstIndex(of: currentSize) ?? 1 }
 
-    private var sizeControl: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            label(T("profile.size"), value: currentSize.title)
-            SegmentPair(
-                left: T("profile.smaller"),
-                right: T("profile.larger"),
-                selected: nil,
-                leftEnabled: currentSize.smaller != nil,
-                rightEnabled: currentSize.larger != nil,
-                onLeft: { if let next = currentSize.smaller { textSize = next.rawValue } },
-                onRight: { if let next = currentSize.larger { textSize = next.rawValue } }
-            )
-        }
-    }
-
-    private var rateControl: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            label(T("profile.read"), value: currentRate.title)
-            SegmentPair(
-                left: T("profile.slower"),
-                right: T("profile.faster"),
-                selected: nil,
-                leftEnabled: currentRate.slower != nil,
-                rightEnabled: currentRate.faster != nil,
-                onLeft: { changeRate(currentRate.slower) },
-                onRight: { changeRate(currentRate.faster) }
-            )
-        }
-    }
-
-    private var autoReadControl: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            label(T("profile.read.auto"), value: nil)
-            SegmentPair(
-                left: T("profile.on"),
-                right: T("profile.off"),
-                selected: readAloud ? 0 : 1,
-                onLeft: { readAloud = true },
-                onRight: { readAloud = false }
-            )
-        }
-    }
-
-    /// Kleine Überschrift, aktueller Wert in Schwarz („Schrift: Sehr groß“).
-    private func label(_ title: String, value: String?) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 6) {
-            Text(value == nil ? title : title + ":")
-                .foregroundStyle(Look.mute)
-            if let value {
-                Text(value)
-                    .foregroundStyle(Look.ink)
+    /// Der Satz zeigt die Größe selbst und wächst sofort mit.
+    private var sizePart: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(T("profile.size.sample"))
+                .font(.system(.title))
+                .tracking(-0.5)
+                .foregroundStyle(Look.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            SizeCord(index: sizeIndex, count: TextSize.ladder.count).padding(.horizontal, -20)
+            HStack(spacing: 0) {
+                ForEach(Array(TextSize.ladder.enumerated()), id: \.element) { index, size in
+                    Button { choose(size) } label: {
+                        Text(verbatim: "Aa")
+                            .font(.system(size: 22 + 4 * CGFloat(index), weight: .semibold))
+                            .foregroundStyle(size == currentSize ? Look.accentText : Look.mute)
+                            .frame(maxWidth: .infinity, minHeight: 48)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(T("profile.size.label", size.title))
+                    .accessibilityAddTraits(size == currentSize ? .isSelected : [])
+                }
+            }
+            .padding(.horizontal, -20)
+            ButtonPair {
+                Button(T("profile.smaller")) { if let next = currentSize.smaller { choose(next) } }
+                    .buttonStyle(.wordOutlined)
+                    .disabled(currentSize.smaller == nil)
+            } second: {
+                Button(T("profile.larger")) { if let next = currentSize.larger { choose(next) } }
+                    .buttonStyle(.wordOutlined)
+                    .disabled(currentSize.larger == nil)
             }
         }
-        .font(Look.capsLabel)
+    }
+
+    private func choose(_ size: TextSize) {
+        Haptics.tick()
+        textSize = size.rawValue
+    }
+
+    // MARK: Einstellungen
+
+    private var rateRow: some View {
+        Menu {
+            ForEach(ReadingRate.allCases) { choice in
+                Button(choice.title) { changeRate(choice) }
+            }
+        } label: {
+            settingLabel(T("profile.rate"), value: currentRate.title)
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var autoReadRow: some View {
+        Toggle(isOn: $readAloud) {
+            Text(T("profile.read.auto"))
+                .font(Look.body)
+                .foregroundStyle(Look.ink)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .tint(Look.accent)
+        .padding(.vertical, 8)
+        .frame(minHeight: 60)
+        .overlay(alignment: .bottom) { line }
+    }
+
+    private var trustedRow: some View {
+        Button { editsTrusted = true } label: { settingLabel(T("profile.trusted"), value: trustedValue) }
+            .buttonStyle(.plain)
+            .accessibilityHint(T("profile.trusted.change"))
+    }
+
+    private var languageRow: some View {
+        Menu {
+            ForEach(AppLanguageChoice.allCases) { choice in
+                Button(choice.nativeName) {
+                    AppLanguageChoice.apply(choice)
+                    language = choice.rawValue
+                }
+            }
+        } label: {
+            settingLabel(T("profile.language"), value: (AppLanguageChoice(rawValue: language) ?? .system).nativeName)
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint(T("profile.language.footer"))
+    }
+
+    @ViewBuilder
+    private var premiumRow: some View {
+        if core.purchases.hasAccess {
+            settingLabel("Premium", value: T("profile.premium.active"), showsArrow: false, showsLine: false)
+        } else {
+            Button { core.isPaywallPresented = true } label: {
+                settingLabel("Premium", value: T("profile.premium.none"), showsLine: false)
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    private var trustedValue: String {
+        let name = trustedName.trimmingCharacters(in: .whitespaces)
+        if !name.isEmpty { return name }
+        return TrustedPerson(name: trustedName, phone: trustedPhone).isSet ? trustedPhone : T("profile.trusted.none")
+    }
+
+    private var line: some View { Rectangle().fill(Look.rule).frame(height: Look.hairline) }
+
+    /// Links das Wort, rechts der jetzige Wert mit Pfeil. Bei sehr großer Schrift oder langen Wörtern steht der Wert darunter.
+    private func settingLabel(_ title: String, value: String, showsArrow: Bool = true, showsLine: Bool = true) -> some View {
+        HStack(spacing: 10) {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 12) {
+                    Text(title).foregroundStyle(Look.ink)
+                    Spacer(minLength: 0)
+                    Text(value).foregroundStyle(Look.mute)
+                }
+                .lineLimit(1)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(title).foregroundStyle(Look.ink)
+                    Text(value).foregroundStyle(Look.mute)
+                }
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .font(Look.body)
+            if showsArrow {
+                Image(systemName: "chevron.right").font(Look.pill).foregroundStyle(Look.mute).accessibilityHidden(true)
+            }
+        }
+        .padding(.vertical, 8)
+        .frame(maxWidth: .infinity, minHeight: 60)
+        .overlay(alignment: .bottom) { if showsLine { line } }
+        .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isHeader)
     }
 
     /// Tempo ändern und sofort eine kurze Probe vorlesen.
-    private func changeRate(_ next: ReadingRate?) {
-        guard let next else { return }
+    private func changeRate(_ next: ReadingRate) {
         rate = next.rawValue
         reader.read([SpokenPart(id: "sample", text: T("profile.read.sample"))], languageCode: AppLanguageChoice.resolvedCode, rate: next)
     }
 
-    // MARK: Zeilen mit „Ändern“
-
-    private var languageRow: some View {
-        HStack(alignment: .center, spacing: 10) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(T("profile.language.current", (AppLanguageChoice(rawValue: language) ?? .system).nativeName))
-                    .font(Look.rowTitle)
-                    .foregroundStyle(Look.ink)
-                Text(T("profile.language.footer"))
-                    .font(Look.small)
-                    .foregroundStyle(Look.mute)
-            }
+    private var accountNote: some View {
+        Text(T("profile.noAccount"))
+            .smallText()
+            .foregroundStyle(Look.mute)
             .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            Menu {
-                ForEach(AppLanguageChoice.allCases) { choice in
-                    Button(choice.nativeName) {
-                        AppLanguageChoice.apply(choice)
-                        language = choice.rawValue
-                    }
-                }
-            } label: {
-                changeLabel
-            }
-            .accessibilityLabel(T("profile.language.change"))
-        }
-        .padding(.vertical, 6)
-        .overlay(alignment: .top) { Rectangle().fill(Look.rule).frame(height: Look.border) }
-        .overlay(alignment: .bottom) { Rectangle().fill(Look.rule).frame(height: Look.border) }
-    }
-
-    private var trustedRow: some View {
-        let person = TrustedPerson(name: trustedName, phone: trustedPhone)
-        return HStack(alignment: .center, spacing: 10) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(T("profile.trusted"))
-                    .font(Look.rowTitle)
-                    .foregroundStyle(Look.ink)
-                Text(person.isSet || !trustedName.isEmpty ? person.displayName : T("profile.trusted.none"))
-                    .font(Look.small)
-                    .foregroundStyle(Look.mute)
-            }
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            Button { editsTrusted = true } label: { changeLabel }
-                .buttonStyle(.plain)
-                .accessibilityLabel(T("profile.trusted.change"))
-        }
-        .padding(.vertical, 6)
-        .overlay(alignment: .bottom) { Rectangle().fill(Look.rule).frame(height: Look.border) }
-    }
-
-    private var changeLabel: some View {
-        Text(T("profile.change"))
-            .font(Look.bodyStrong)
-            .foregroundStyle(Look.ink)
-            .lineLimit(1)
-            .padding(.horizontal, 12)
-            .frame(minHeight: 48)
-            .cardFrame()
-            .fixedSize()
-    }
-
-    private var noAccountNote: some View {
-        HintBox {
-            Text(T("profile.noAccount"))
-                .font(Look.body)
-                .foregroundStyle(Look.ink)
-                .fixedSize(horizontal: false, vertical: true)
-        }
     }
 
     /// Video-Abgleich, Empfehlung 9: Viele glauben, Löschen der App beende das Abo.
     private var subscriptionNote: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 4) {
             Text(T("profile.sub.title"))
                 .font(Look.bodyStrong)
                 .foregroundStyle(Look.ink)
-                .fixedSize(horizontal: false, vertical: true)
             Text(T("profile.sub.text"))
-                .font(Look.body)
-                .foregroundStyle(Look.ink)
-                .fixedSize(horizontal: false, vertical: true)
+                .smallText()
+                .foregroundStyle(Look.mute)
         }
+        .fixedSize(horizontal: false, vertical: true)
         .accessibilityElement(children: .combine)
     }
 
-    private var notesControl: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            label(T("profile.notes"), value: String(store.notes.count))
+    private var notesPart: some View {
+        VStack(alignment: .leading, spacing: 8) {
             Button(T("profile.notes.delete")) { confirmNotes = true }
-                .buttonStyle(.wordDestructive)
+                .buttonStyle(.wordOutlined)
                 .disabled(store.notes.isEmpty)
             Text(T("profile.notes.footer"))
-                .font(Look.small)
+                .smallText()
                 .foregroundStyle(Look.mute)
                 .fixedSize(horizontal: false, vertical: true)
         }
+        .padding(.top, 10)
     }
 
-    /// „Alle Daten löschen“ des Kerns: Zettel, Kopien der Antworten, Einstellungen, Sprache, Vertrauensperson, Entwürfe.
+    /// „Alle Daten löschen“ des Kerns: Antworten und ihre Kopien, Einstellungen, Sprache, Vertrauensperson, Entwürfe.
     /// Der Tageszähler der Gratis-Fragen bleibt (sonst wäre Löschen ein Weg zu unbegrenzten Gratis-Fragen).
     private func deleteEverything() {
         reader.stop()
@@ -289,7 +292,7 @@ struct TrustedPersonSheet: View {
                     .keyboardType(.phonePad)
                     .textContentType(.telephoneNumber)
                 Text(T("profile.trusted.footer"))
-                    .font(Look.small)
+                    .smallText()
                     .foregroundStyle(Look.mute)
                     .fixedSize(horizontal: false, vertical: true)
                 Button(T("common.done")) { dismiss() }
@@ -304,8 +307,7 @@ struct TrustedPersonSheet: View {
         TextField(title, text: text)
             .font(Look.lead)
             .foregroundStyle(Look.ink)
-            .padding(12)
-            .background(Look.card)
-            .cardFrame()
+            .padding(16)
+            .background(Look.card, in: RoundedRectangle(cornerRadius: Look.radius, style: .continuous))
     }
 }

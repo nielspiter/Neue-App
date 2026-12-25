@@ -55,3 +55,8 @@ Bis zum Ergebnis gilt die Beschreibung oben (Annahme, App-Store-Seite und Hilfe-
 - https://www.fastcompany.com/91592012/the-case-for-chatgpt-for-seniors
 - https://arxiv.org/abs/2603.11303
 - Nischen-Apps: apps.apple.com id6752804594, id6771228442, id6762581831, id6767335499, id6753666581; play.google.com com.fx.aiparty
+
+## Umsetzung 25.12.2026: „Die Schnur“
+
+Statt Chatblasen oder Zettel ein eigenes Bild: Die Schnur ist verschlungen, solange eine Frage offen ist, und liegt gerade, wenn die Antwort da ist.
+Betrug ist ein Haken an der Schnur. Sprechen bleibt der größte Knopf, das Urteil das größte Wort, Hilfe nach einem Klick steht immer unten.

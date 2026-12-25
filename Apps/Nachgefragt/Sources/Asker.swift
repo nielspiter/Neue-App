@@ -13,6 +13,8 @@ struct AskRequest: Equatable {
     var images: [Data]
     /// Bisherige Antwort, wenn das Foto zur Frage nicht mehr da ist (Zettel aus einer früheren Sitzung).
     var previousAnswer: String? = nil
+    /// Betrugs-Check: geschriebene Nachricht, Foto oder erzählter Anruf.
+    var source: MessageSource? = nil
 
     var trimmedText: String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
     var isEmpty: Bool { trimmedText.isEmpty && images.isEmpty }
@@ -55,6 +57,8 @@ final class Asker {
     private(set) var showsCrisisHelp = false
     /// Wunsch, im Menü unten einen Bereich zu öffnen (z. B. „Neue Nachricht“ auf dem Betrugs-Ergebnis). RootView setzt ihn zurück.
     var openTab: MainTab? = nil
+    /// Menü unten ausblenden, solange zugehört oder getippt wird.
+    var hidesMenu = false
     /// Gerade geschriebener Zettel, der noch nicht vorgelesen wurde.
     var unreadNote: UUID? = nil
     /// Fotos zur noch nicht gestellten Frage; bleiben beim Wechsel zwischen den Bereichen erhalten, nie auf der Platte.
@@ -197,7 +201,9 @@ final class Asker {
             store.replaceNote(id: id, with: checked)
             unreadNote = id
         } else {
-            let zettel = Zettel(mode: job.request.mode, question: job.request.trimmedText, photoCount: job.request.images.count, note: note)
+            let zettel = Zettel(
+                mode: job.request.mode, question: job.request.trimmedText, photoCount: job.request.images.count, note: note, source: job.request.source
+            )
             originals.append((zettel.id, job.request))
             if originals.count > Self.keptOriginals { originals.removeFirst() }
             store.add(zettel)

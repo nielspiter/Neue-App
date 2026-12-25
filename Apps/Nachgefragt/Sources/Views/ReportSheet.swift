@@ -45,10 +45,10 @@ struct ReportSheet: View {
                     .frame(minHeight: 48)
                     preview
                     Text(T("report.privacy"))
-                        .font(Look.small)
+                        .smallText()
                         .foregroundStyle(Look.mute)
-                    if mailFailed { NoticeLine(text: T("report.mailFailed"), color: Look.ink) }
-                    if isCopied { NoticeLine(text: T("report.copied"), color: Look.ink) }
+                    if mailFailed { NoticeLine(text: T("report.mailFailed")) }
+                    if isCopied { NoticeLine(text: T("report.copied")) }
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(Look.gutter)
@@ -57,8 +57,8 @@ struct ReportSheet: View {
                 sendButtons
                 Button(T("common.close")) { dismiss() }.buttonStyle(.wordOutlined)
             }
-            .padding(Look.gutter)
-            .overlay(alignment: .top) { Rectangle().fill(Look.rule).frame(height: Look.border) }
+            .padding(.horizontal, Look.gutter)
+            .padding(.vertical, 12)
         }
         .background(Look.paper.ignoresSafeArea())
         .onChange(of: message) { _, _ in isCopied = false }
@@ -90,7 +90,7 @@ struct ReportSheet: View {
     private var preview: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(T("report.preview")).font(Look.capsLabel).foregroundStyle(Look.mute)
-            Text(verbatim: message).font(Look.small).foregroundStyle(Look.ink)
+            Text(verbatim: message).smallText().foregroundStyle(Look.ink)
         }
         .boxed()
     }

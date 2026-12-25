@@ -33,8 +33,8 @@ struct MicIntroSheet: View {
                 Button(T("mic.intro.later"), action: onCancel)
                     .buttonStyle(.wordOutlined)
             }
-            .padding(Look.gutter)
-            .overlay(alignment: .top) { Rectangle().fill(Look.rule).frame(height: Look.border) }
+            .padding(.horizontal, Look.gutter)
+            .padding(.vertical, 12)
         }
         .background(Look.paper.ignoresSafeArea())
     }

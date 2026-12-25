@@ -103,6 +103,13 @@ func T(_ key: String, _ args: CVarArg...) -> String {
     String(format: T(key), locale: AppLanguageChoice.locale, arguments: args)
 }
 
+/// Text des Kerns in der gewählten Sprache (mit den eigenen Wortlauten aus `AppRecipe.coreTexts`).
+func coreText(_ key: String) -> String { CoreText.current(key) }
+
+func coreText(_ key: String, _ args: CVarArg...) -> String {
+    String(format: CoreText.current(key), locale: AppLanguageChoice.locale, arguments: args)
+}
+
 extension Date {
     /// „Mo., 14. Dez., 18:30“ in der gewählten Sprache.
     var noteStamp: String {

@@ -18,13 +18,13 @@
 | Proxy-ID | `askhelper` (Text ohne Foto erlaubt, bis zu 4 Fotos) |
 | Abos | `nachgefragt.premium.monthly` (4,99 €), `nachgefragt.premium.yearly` (39,99 €), kein Wochenabo |
 | Gratis | 3 Fragen am Tag (eigener Zähler `DailyAllowance`), mit Abo faire Grenze 40 am Tag (Annahme, noch ohne Kostenmessung) |
-| Aufbau | eigenes Menü unten mit drei Wörtern (Fragen · Betrugs-Check · Meine Zettel), Profil oben rechts, riesiger Sprechknopf |
+| Aufbau | eigenes Menü unten (Fragen · Betrug? · Antworten), Profil oben rechts, das Fragezeichen aus Schnur mit dem runden Sprechknopf als Punkt |
 | Aussehen | alle Farben, Schriften, Maße in `Sources/Style.swift` (`Look`); Grundstil wird nach der Abstimmung nur dort eingesetzt |
 | Texte | 8 Sprachen, erzeugt mit `texte/texte.py` (dort ändern, dann ausführen) |
 
 Daten: Frage als Text und gezeigte Fotos gehen über den Proxy an den KI-Dienst. Gesprochene Fragen werden auf dem iPhone
 in Text umgewandelt (`requiresOnDeviceRecognition`); kann das iPhone die Sprache nicht ohne Internet, bittet die App ums Schreiben.
-Zettel liegen als JSON in Application Support, Einstellungen und Vertrauensperson in den Einstellungen des iPhones.
+Antworten liegen als JSON in Application Support, Einstellungen und Vertrauensperson in den Einstellungen des iPhones.
 
 Offene Punkte:
 - Tagesgrenze im Abo (40) nach der ersten Kostenmessung des Rezepts prüfen (Bauhandbuch Schritt 4).
@@ -33,9 +33,17 @@ Offene Punkte:
 - `SUPPORT_EMAIL` ist leer: Bis der Inhaber eine Adresse einträgt, bietet „Antwort melden“ Kopieren und die Hilfe-Seite an.
 - `askhelper` ist jetzt Fassung 2 (Texte bis 3.000 Zeichen, Krise, Notrufnummer des Landes): Der Vermittlungs-Dienst muss neu veröffentlicht werden.
 
+## Gestaltung „Die Schnur“ (Meisterentwurf 25.12.2026)
+
+- Verschlungen = Frage, gerade = Antwort, Haken = Betrug. Alles gezeichnet in `Sources/Views/Cord.swift`, keine Fotos, darum keine Bildnachweise.
+- Eigener Einstieg (`KlariloRoot`) und eigene Bezahlseite (`KlariloPaywall`, 40 Perlen, die hellen sind gratis); der Kern bleibt unverändert.
+- Rot nur bei „Vorsicht“, „Schon geklickt oder bezahlt?“ und Notruf. Das Wort „Zettel“ gibt es für Nutzer nicht mehr, es heißt „Antwort“.
+- Beispieldaten (`-seedDemo YES`) ersetzen vorhandene Antworten und tragen eine erfundene Vertrauensperson mit Filmnummer ein.
+- Wunsch für den Store, nicht nötig: ein eigenes Foto eines Fernsehers mit „Kein Signal“ für die Store-Bilder.
+
 ## Sicherheit und eigener Nutzen (24.12.2026)
 
-- **Kein allgemeiner Chat** (Apple 4.3): Zettel mit Schritten statt Gesprächsverlauf, Vorlesen mit wanderndem Satz, Betrugs-Check mit
+- **Kein allgemeiner Chat** (Apple 4.3): Antworten mit Schritten statt Gesprächsverlauf, Vorlesen mit wanderndem Satz, Betrugs-Check mit
   festem Urteil, Seite „Schon geklickt oder bezahlt?“ ohne KI und ohne Internet, Schicken an die Vertrauensperson ohne Betrüger-Link.
 - **Krise** (`Safety.swift`): Erkennung auf dem iPhone in 8 Sprachen, Krisentelefon des Landes vor Zustimmung, Bezahlseite und Tagesgrenze.
 - **Nummern** (Stand Dezember 2026, vor jeder Veröffentlichung prüfen): DE 116 123, AT 142, CH 143, GB/IE 116 123, US/CA 988, FR 3114, ES 024,

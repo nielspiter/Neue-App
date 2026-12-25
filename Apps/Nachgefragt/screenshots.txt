@@ -1,34 +1,42 @@
-# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
-1-begruessung -shotStage 0
-1b-schrift -shotStage 0 -shotQuestion 1
-2-fragen -shotStage 2 -seedDemo YES -startTab ask
-2b-krise -shotStage 2 -seedDemo YES -startTab ask -shotCrisis YES
-2c-zustimmung -shotStage 2 -seedDemo YES -shotConsentAsk YES
-3-zettel -shotStage 2 -seedDemo YES -shotNote question -shotPart step.1
-3b-antwort-melden -shotStage 2 -seedDemo YES -shotNote question -shotReport YES
-4-betrugs-check -shotStage 2 -seedDemo YES -startTab scam
-4b-urteil -shotStage 2 -seedDemo YES -shotNote scam
-4c-schon-passiert -shotStage 2 -seedDemo YES -startTab scam -shotAftermath YES
-5-meine-zettel -shotStage 2 -seedDemo YES -startTab notes
-5b-keine-zettel -shotStage 2 -startTab notes
-6-profil -shotStage 2 -seedDemo YES -shotProfile YES
-7-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
-10-gross-fragen -shotStage 2 -seedDemo YES -startTab ask -prefs.textSize largest
-10b-gross-zettel -shotStage 2 -seedDemo YES -shotNote question -prefs.textSize largest
-10c-gross-betrugs-check -shotStage 2 -seedDemo YES -startTab scam -prefs.textSize largest
-10d-gross-urteil -shotStage 2 -seedDemo YES -shotNote scam -prefs.textSize largest
-10e-gross-meine-zettel -shotStage 2 -seedDemo YES -startTab notes -prefs.textSize largest
-10f-gross-profil -shotStage 2 -seedDemo YES -shotProfile YES -prefs.textSize largest
-10g-gross-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -prefs.textSize largest
-11-en-fragen -shotStage 2 -seedDemo YES -startTab ask -AppleLanguages (en) -AppleLocale en_US
-11b-en-urteil -shotStage 2 -seedDemo YES -shotNote scam -AppleLanguages (en) -AppleLocale en_US
-11c-en-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -AppleLanguages (en) -AppleLocale en_US
-12-fr-betrugs-check -shotStage 2 -seedDemo YES -startTab scam -AppleLanguages (fr) -AppleLocale fr_FR
-12b-fr-meine-zettel -shotStage 2 -seedDemo YES -startTab notes -AppleLanguages (fr) -AppleLocale fr_FR
-12c-fr-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -AppleLanguages (fr) -AppleLocale fr_FR
+# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). 01 bis 13 heißen wie die Bilder des Entwurfs.
+light
+00-keine-antworten -shotStage 2 -startTab notes
+01-einstieg -shotStage 0
+01b-schrift -shotStage 0 -shotQuestion 1
+01c-vorlesen -shotStage 0 -shotQuestion 2
+02-fragen -shotStage 2 -seedDemo YES -startTab ask
+02b-krise -shotStage 2 -seedDemo YES -startTab ask -shotCrisis YES
+02c-zustimmung -shotStage 2 -seedDemo YES -shotConsentAsk YES
+03-sprechen -shotStage 2 -seedDemo YES -startTab ask -shotListening YES
+04-vorsicht -shotStage 2 -seedDemo YES -shotNote scam
+04b-schon-passiert -shotStage 2 -seedDemo YES -startTab scam -shotAftermath YES
+05-meine-zettel -shotStage 2 -seedDemo YES -startTab notes
+05b-suche -shotStage 2 -seedDemo YES -startTab notes -shotSearch YES
+06-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+07-fragen-groesste-schrift -shotStage 2 -seedDemo YES -startTab ask -prefs.textSize largest
+09-betrug -shotStage 2 -seedDemo YES -startTab scam
+10-antwort -shotStage 2 -seedDemo YES -shotNote question -shotPart step.1
+10b-antwort-melden -shotStage 2 -seedDemo YES -shotNote question -shotReport YES
+11-profil -shotStage 2 -seedDemo YES -shotProfile YES
+12-vorsicht-groesste-schrift -shotStage 2 -seedDemo YES -shotNote scam -prefs.textSize largest
+13-betrug-groesste-schrift -shotStage 2 -seedDemo YES -startTab scam -prefs.textSize largest
+14-gross-einstieg -shotStage 0 -prefs.textSize largest
+14b-gross-sprechen -shotStage 2 -seedDemo YES -startTab ask -shotListening YES -prefs.textSize largest
+14c-gross-antwort -shotStage 2 -seedDemo YES -shotNote question -shotPart step.1 -prefs.textSize largest
+14d-gross-antworten -shotStage 2 -seedDemo YES -startTab notes -prefs.textSize largest
+14e-gross-profil -shotStage 2 -seedDemo YES -shotProfile YES -prefs.textSize largest
+14f-gross-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -prefs.textSize largest
+15-fr-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -AppleLanguages (fr) -AppleLocale fr_FR
+15b-fr-betrug -shotStage 2 -seedDemo YES -startTab scam -AppleLanguages (fr) -AppleLocale fr_FR
+16-pl-fragen -shotStage 2 -seedDemo YES -startTab ask -AppleLanguages (pl) -AppleLocale pl_PL
+16b-pl-vorsicht -shotStage 2 -seedDemo YES -shotNote scam -AppleLanguages (pl) -AppleLocale pl_PL
+17-en-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -AppleLanguages (en) -AppleLocale en_US
 dark
-8-dunkel-fragen -shotStage 2 -seedDemo YES -startTab ask
-8b-dunkel-zettel -shotStage 2 -seedDemo YES -shotNote question -shotPart step.1
-8c-dunkel-urteil -shotStage 2 -seedDemo YES -shotNote scam
-8d-dunkel-meine-zettel -shotStage 2 -seedDemo YES -startTab notes
-8e-dunkel-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+08-fragen-dunkel -shotStage 2 -seedDemo YES -startTab ask
+08b-dunkel-einstieg -shotStage 0
+08c-dunkel-vorsicht -shotStage 2 -seedDemo YES -shotNote scam
+08d-dunkel-antworten -shotStage 2 -seedDemo YES -startTab notes
+08e-dunkel-antwort -shotStage 2 -seedDemo YES -shotNote question -shotPart step.1
+08f-dunkel-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+08g-dunkel-profil -shotStage 2 -seedDemo YES -shotProfile YES
+light

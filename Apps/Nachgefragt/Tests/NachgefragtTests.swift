@@ -469,7 +469,24 @@ final class NachgefragtTests: XCTestCase {
         let content = AppRecipe.makePaywall()
         XCTAssertEqual(content.benefits.count, 1)
         XCTAssertTrue(content.headline.contains(String(DailyAllowance.premiumPerDay)))
-        XCTAssertEqual(content.bars.count, 2)
+        // Der Vergleich steht als Perlenschnur auf der eigenen Seite (`KlariloPaywall`), nicht als Balken des Kerns.
+        XCTAssertTrue(content.bars.isEmpty)
+        XCTAssertTrue(content.freeNote?.contains(String(DailyAllowance.freePerDay)) ?? false)
+    }
+
+    @MainActor
+    func testPaywallTermsNameAmountAndDay() {
+        let now = date(2026, 12, 25, 12)
+        let year = KlariloPaywall.Offer(id: "y", isYearly: true, price: "39,99 €", trialDays: 7)
+        XCTAssertTrue(year.terms(now: now).contains("39,99 €"))
+        XCTAssertTrue(year.terms(now: now).contains("2027"), "Tag der ersten Abbuchung")
+        XCTAssertTrue(year.button.contains("7"))
+        let month = KlariloPaywall.Offer(id: "m", isYearly: false, price: "4,99 €", trialDays: 0)
+        XCTAssertTrue(month.terms(now: now).contains("4,99 €"))
+        XCTAssertFalse(month.terms(now: now).contains("2027"))
+        XCTAssertEqual(month.trial, T("pw.trial.none"))
+        XCTAssertFalse(KlariloPaywall.freeDays(1).contains("%"))
+        XCTAssertNotEqual(KlariloPaywall.freeDays(1), KlariloPaywall.freeDays(7))
     }
 
     func testLanguageResetGoesBackToThePhone() {
@@ -493,5 +510,74 @@ final class NachgefragtTests: XCTestCase {
         XCTAssertNil(asker.unreadNote)
         XCTAssertTrue(asker.path.isEmpty)
         XCTAssertFalse(asker.isWorking)
+    }
+
+    // MARK: Die Schnur
+
+    func testCordCrossesItselfAndAlternates() {
+        // Eine Schlinge: Die Schnur kreuzt sich genau einmal, oben liegt der erste Strang.
+        let loop = CordTrack(
+            through: [(0, 100), (60, 100), (110, 70), (70, 20), (30, 70), (90, 130), (160, 140)].map { CGPoint(x: CGFloat($0.0), y: CGFloat($0.1)) },
+            width: 8
+        )
+        XCTAssertEqual(loop.crossings.count, 1)
+        XCTAssertGreaterThan(loop.crossings.first?.reach ?? 0, 0)
+        XCTAssertTrue(CordTrack(through: [CGPoint(x: 0, y: 0), CGPoint(x: 0, y: 100), CGPoint(x: 0, y: 200)], width: 8).crossings.isEmpty)
+    }
+
+    func testEveryHeardWordMakesALoop() {
+        XCTAssertTrue(ListeningCord.heights([]).isEmpty)
+        let heights = ListeningCord.heights(["Was", "bedeutet"])
+        XCTAssertEqual(heights.count, 2)
+        XCTAssertLessThan(heights[0], heights[1])
+        // Bei langen Fragen bleiben die letzten Wörter.
+        XCTAssertEqual(ListeningCord.heights(Array(repeating: "wort", count: 30)).count, ListeningCord.maxLoops)
+        let points = ListeningCord.points(heights: heights, in: CGSize(width: 390, height: 156))
+        XCTAssertTrue(points.allSatisfy { $0.y >= 0 && $0.y <= 156 })
+    }
+
+    // MARK: Gratis-Zeile, Herkunft, Reihenfolge, Beispiele
+
+    func testFreeLineHasSingularAndZero() {
+        XCTAssertTrue(AskView.freeLeftText(3).contains("3"))
+        XCTAssertEqual(AskView.freeLeftText(1), T("ask.freeLeft.one"))
+        XCTAssertEqual(AskView.freeLeftText(0), T("ask.freeLeft.none"))
+    }
+
+    func testMessageSourceIsKeptAndOptional() throws {
+        let note = HelperNote(mode: "scam", title: "t", shortAnswer: "a", scam: HelperNote.ScamPart(verdict: "caution"))
+        let call = Zettel(mode: .scam, question: "q", photoCount: 0, note: note, source: .call)
+        let data = try JSONEncoder().encode(call)
+        XCTAssertEqual(try JSONDecoder().decode(Zettel.self, from: data).source, .call)
+        XCTAssertEqual(ScamWords.caption(.caution, source: .call), T("hook.call"))
+        XCTAssertEqual(ScamWords.caption(.caution, source: .photo), T("hook.message"))
+        // Nur bei „Vorsicht“ hat die Nachricht einen Haken.
+        XCTAssertEqual(ScamWords.caption(.likelyHarmless, source: nil), T("source.message"))
+        // Ältere Antworten haben das Feld nicht.
+        var old = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        old["source"] = nil
+        XCTAssertNil(try JSONDecoder().decode(Zettel.self, from: JSONSerialization.data(withJSONObject: old)).source)
+    }
+
+    func testScamReadsTheMostImportantAdviceFirst() {
+        let note = HelperNote(mode: "scam", title: "Titel", shortAnswer: "Betrug.",
+                              scam: HelperNote.ScamPart(verdict: "caution", reasons: ["Grund"], whatToDo: ["Löschen", "Anrufen"]))
+        XCTAssertEqual(note.spokenParts(mode: .scam).map(\.id), ["verdict", "title", "todo.0", "answer.0", "reason.0", "todo.1"])
+    }
+
+    @MainActor
+    func testSamplesCoverTodayAndYesterday() {
+        let samples = ScreenshotSupport.samples(now: date(2026, 12, 25, 12), calendar: calendar)
+        XCTAssertEqual(samples.count, 5)
+        XCTAssertEqual(samples.groupedByDay(calendar: calendar).map(\.notes.count), [2, 3])
+        XCTAssertFalse(samples.contains { $0.note.title.hasPrefix("demo.") || $0.question.hasPrefix("demo.") })
+        XCTAssertEqual(samples.first?.note.verdict, .caution)
+    }
+
+    func testSpeechNoticeOnlyWhenNeeded() async {
+        await MainActor.run {
+            XCTAssertFalse(SpeechInput().needsNotice)
+            XCTAssertFalse(SpeechInput().isBusy)
+        }
     }
 }

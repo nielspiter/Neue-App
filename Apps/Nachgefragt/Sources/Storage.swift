@@ -1,7 +1,7 @@
 import Foundation
 import Observation
 
-/// „Meine Zettel“: alle Zettel als eine JSON-Datei in Application Support, nur auf diesem iPhone.
+/// „Antworten“: alle Antworten als eine JSON-Datei in Application Support, nur auf diesem iPhone.
 /// Kein Konto, kein Server, keine Fotos.
 @Observable
 final class NoteStore {
@@ -187,8 +187,9 @@ enum Prefs {
     static let trustedPhone = "prefs.trustedPhone"
     static let askDraft = "draft.ask"
     static let scamDraft = "draft.scam"
+    static let scamDraftIsCall = "draft.scam.isCall"
 
-    static var all: [String] { [readAloud, rate, textSize, trustedName, trustedPhone, askDraft, scamDraft] }
+    static var all: [String] { [readAloud, rate, textSize, trustedName, trustedPhone, askDraft, scamDraft, scamDraftIsCall] }
 
     static func removeAll(defaults: UserDefaults = .standard) {
         all.forEach { defaults.removeObject(forKey: $0) }

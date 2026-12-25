@@ -40,27 +40,30 @@ private struct SpeechSupportModifier: ViewModifier {
     }
 }
 
-/// Mitschrift während des Sprechens und verständliche Hinweise, wenn es nicht geht.
+/// Verständliche Hinweise, wenn Sprechen nicht geht. Mit `hint` steht hier auch die Mitschrift (Suche); „Fragen“ und „Betrug?“
+/// zeigen das Zuhören als eigene Seite (`ListeningPage`).
 struct SpeechStatusView: View {
     let speech: SpeechInput
     /// Aufforderung, solange noch nichts erkannt ist.
-    let hint: String
+    var hint: String? = nil
 
     var body: some View {
         switch speech.status {
         case .listening, .finishing:
-            Text(speech.transcript.isEmpty ? hint : speech.transcript)
-                .font(Look.lead)
-                .foregroundStyle(Look.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .boxed()
+            if let hint {
+                Text(speech.transcript.isEmpty ? hint : speech.transcript)
+                    .font(Look.lead)
+                    .foregroundStyle(Look.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .boxed()
+            }
         case .denied:
-            NoticeLine(text: T("ask.speak.denied"), color: Look.ink)
+            NoticeLine(text: T("ask.speak.denied"))
             SettingsButton()
         case .unavailable:
-            NoticeLine(text: T("ask.speak.unavailable"), color: Look.ink)
+            NoticeLine(text: T("ask.speak.unavailable"))
         case .nothingHeard:
-            NoticeLine(text: T("ask.speak.nothing"), color: Look.ink)
+            NoticeLine(text: T("ask.speak.nothing"))
         case .idle, .starting:
             EmptyView()
         }
