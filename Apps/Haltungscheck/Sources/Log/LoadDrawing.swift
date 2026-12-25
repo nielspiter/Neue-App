@@ -236,8 +236,8 @@ struct LoadPlace: Equatable {
     static let alone = LoadPlace(size: CGSize(width: 180, height: 140), diameter: 130, gap: 0.9, sleeve: 50)
     /// Scheibenrechner: auseinandergezogen, damit jede Scheibe zu zählen ist.
     static let spread = LoadPlace(size: CGSize(width: 180, height: 140), diameter: 130, gap: 14, sleeve: 50)
-    /// Bestwerte.
-    static let step = LoadPlace(size: CGSize(width: 104, height: 74), diameter: 70, gap: 1.6, sleeve: 50)
+    /// Bestwerte auf „Ich“, drei nebeneinander.
+    static let best = LoadPlace(size: CGSize(width: 108, height: 108), diameter: 98, gap: 1.6, sleeve: 46, showsShaft: false)
     /// Zeile im Verlauf: Der Bund steht fest, damit alle großen Scheiben auf einer Achse liegen.
     static let row = LoadPlace(size: CGSize(width: 96, height: 96), diameter: 88, collar: 77, gap: 1.6, sleeve: 46, showsShaft: false)
     /// „Wie schwer war es?“: nur die Scheiben, eng aneinander.

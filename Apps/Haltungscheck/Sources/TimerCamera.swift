@@ -36,7 +36,7 @@ enum OutlineArt {
                     cg.addPath(part.path.cgPath)
                     cg.setLineWidth(0.022 * frame.scale)
                     cg.strokePath()
-                case .back, .plateFace, .plateWell, .plateHub:
+                case .back, .gap, .plateFace, .plateWell, .plateHub:
                     break
                 }
             }

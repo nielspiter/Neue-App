@@ -75,7 +75,7 @@ Strom stört, fehlende Erklärung, wann man steigern soll, Pausen-Uhr unzuverlä
 
 Kernfunktionen und Menüführung wie Hevy, im ersten Schritt unverändert; eigenes Aussehen (Motiv „Die Stange“,
 Meisterfassung 25.12.2026 mit eigenem Bild je Gerät, Einzelheiten in `APP.md`: weißer Grund ohne Karten, große dünne Zahlen in Outfit, Orange nur für „mehr
-als letztes Mal“, Rot nur im Technik-Check für „daneben“, je Seite immer als „Je Seite 2,5 kg mehr“), eigener Name **Setfolio** und eigene Texte.
+als letztes Mal“, Rot nur im Technik-Check für „daneben“, je Seite als „Je Seite 2,5 kg mehr“, nicht auf der Startseite), eigener Name **Setfolio** und eigene Texte.
 Die bisherige Technik-Prüfung (Gelenkwinkel, Fehlerliste) wird Baustein auf der Übungs-Seite; Version 1.0 enthält nur
 die Video-Prüfung auf dem iPhone, die KI-Foto-Prüfung kommt mit 1.1 (`Sources/Features.swift`).
 

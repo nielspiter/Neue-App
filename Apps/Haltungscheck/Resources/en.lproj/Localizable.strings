@@ -820,6 +820,7 @@
 "me.count" = "%d workouts";
 "me.count.one" = "One workout";
 "me.lifts.used" = "%d trained";
+"me.lifts.all" = "All exercises";
 "me.premium" = "Setfolio Premium";
 "me.tech.open.one" = "1 note";
 "me.total.kg" = "%1$@ moved in %2$d workouts";
@@ -897,7 +898,7 @@
 "paywall.per.year" = "a year";
 "paywall.per.month" = "a month";
 "paywall.bar.free" = "%d routines free";
-"paywall.bar.more" = "As many as you want with the subscription";
+"paywall.bar.more" = "Unlimited with the subscription, custom exercises too";
 "stats.week.more" = "%@ more this week than last";
 "stats.week" = "This week %@";
 "stats.slab" = "One plate is %@";

@@ -3,7 +3,8 @@ import PhotoCore
 
 /// Gezeichneter Körper von der Seite für alle sechs Übungen: Aufbau-Hilfe, Beispielbild und „Nur Figur“.
 /// Maße als Anteil der Körpergröße (Unterschenkel 0,246, Oberschenkel 0,245, Rumpf 0,288), x nach vorn, y nach oben,
-/// der Boden liegt bei 0. Alle Haltungen sind am gerenderten Bild geprüft; die Hände liegen an der Stange.
+/// der Boden liegt bei 0. Alle Haltungen sind am gerenderten Bild geprüft; die Hände liegen an der Stange. Der Körper ist eine Silhouette,
+/// und jedes Gelenk liegt in der Mitte seines Glieds, damit das Skelett darüber genau passt.
 struct BodyFigure: Equatable {
     struct Point: Equatable {
         var x: CGFloat
@@ -26,7 +27,7 @@ struct BodyFigure: Equatable {
 
     enum Load: Equatable { case none, barbell, dumbbell }
 
-    /// Hinteres Bein mit eigener Haltung (Ausfallschritt); sonst steht es knapp neben dem vorderen.
+    /// Hinteres Bein mit eigener Haltung (Ausfallschritt); sonst verdeckt das vordere es ganz.
     struct BackLeg: Equatable {
         var knee: Point
         var ankle: Point
@@ -71,7 +72,7 @@ struct BodyFigure: Equatable {
         let c = chain(ankle: ankle, shank: lean, thigh: lean + 180 - kneeAngle, trunk: back)
         let bar = c.shoulder.moved(-0.05, 0.014)
         return BodyFigure(ankle: ankle, knee: c.knee, hip: c.hip, shoulder: c.shoulder,
-                          elbow: c.shoulder.moved(-0.118, -0.125), wrist: bar.moved(0.004, -0.012), hand: nil,
+                          elbow: c.shoulder.moved(-0.148, -0.108), wrist: bar.moved(0.004, -0.012), hand: nil,
                           head: c.shoulder.moved(0.098, 0.125), tilt: -8, load: .barbell, grip: bar)
     }
 
@@ -169,8 +170,8 @@ struct BodyFigure: Equatable {
 // MARK: Zeichnung
 
 extension BodyFigure {
-    /// Woraus eine Fläche ist. `plateHub` ist das Ende der Stange in der Mitte der Scheibe.
-    enum Tone { case back, body, ink, plateFace, plateEdge, plateWell, plateHub }
+    /// Woraus eine Fläche ist. `plateHub` ist das Ende der Stange, `gap` der schmale Spalt im Ton des Grundes, der den Arm vom Körper trennt.
+    enum Tone { case back, body, gap, ink, plateFace, plateEdge, plateWell, plateHub }
 
     /// Eine Fläche der Zeichnung; mit `line` nur der Rand.
     struct Part {
@@ -193,6 +194,7 @@ extension BodyFigure {
             case .body:
                 if quiet { return flat(Brand.oldArc) }
                 return (gradient: Gradient(colors: [Brand.figureTop, Brand.figureBottom]), top: area.minY, bottom: area.maxY)
+            case .gap: return flat(quiet ? Brand.page : Brand.calm)
             case .ink: return flat(quiet ? Brand.steel : Brand.ink)
             case .plateFace: return round(plate.faces)
             case .plateEdge: return round(plate.edges)
@@ -205,24 +207,18 @@ extension BodyFigure {
     /// Alle Flächen von hinten nach vorn. Dieselbe Liste zeichnet die Ansicht und das Beispielbild.
     func parts(_ frame: Frame) -> [Part] {
         var pen = FigurePen(frame: frame)
+        // Gezeichnet ist die hintere Scheibe. Die vordere läge genau davor und verdeckte Schulter und Arm; von ihr bleibt nur das Ende der Stange.
+        if load == .barbell { pen.plate(grip) }
         if let back = backLeg {
             pen.leg(hip: hip.moved(0.01, 0.002), knee: back.knee, ankle: back.ankle, toe: back.toe, tone: .back)
-        } else {
-            pen.leg(hip: hip.moved(0.022, 0.004), knee: knee.moved(0.022, 0.004), ankle: ankle.moved(0.022, 0),
-                    toe: toe?.moved(0.022, 0), tone: .back)
-        }
-        // In der Kniebeuge liegt der hintere Arm hinter Körper und Scheibe.
-        if hand != nil {
-            pen.arm(shoulder: shoulder.moved(0.016, 0.004), elbow: elbow.moved(0.018, 0.004), wrist: wrist.moved(0.018, 0),
-                    hand: hand?.moved(0.018, 0), tone: .back)
         }
         pen.head(self)
         pen.torso(self)
         pen.leg(hip: hip, knee: knee, ankle: ankle, toe: toe, tone: .body)
         if load == .dumbbell { pen.dumbbell(grip) }
+        pen.arm(shoulder: shoulder, elbow: elbow, wrist: wrist, hand: hand, tone: .gap, grow: 0.007)
         pen.arm(shoulder: shoulder, elbow: elbow, wrist: wrist, hand: hand, tone: .body)
-        // Die Scheibe steckt außen auf der Stange, also vor Körper und Hand.
-        if load == .barbell { pen.plate(grip) }
+        if load == .barbell { pen.dot(grip, radius: 0.018, tone: .plateHub) }
         return pen.parts
     }
 }
@@ -269,26 +265,24 @@ private struct FigurePen {
         return Point(x: -(b.y - a.y) / length, y: (b.x - a.x) / length)
     }
 
-    /// Bein mit Oberschenkel, Wade und Fuß.
+    /// Bein als Kette: an Hüfte, Knie und Knöchel gleich viel zu beiden Seiten der Linie, nur die Wade steht etwas nach hinten.
     mutating func leg(hip: Point, knee: Point, ankle: Point, toe: Point?, tone: Tone) {
         let shin = normal(ankle, knee)
-        let calf = knee.toward(ankle, 0.30).moved(shin.x * 0.016, shin.y * 0.016)
-        let low = knee.toward(ankle, 0.72)
-        let front = normal(knee, hip)
-        let quad = hip.toward(knee, 0.45).moved(-front.x * 0.008, -front.y * 0.008)
-        capsule(knee, 0.036, calf, 0.037, tone)
-        capsule(calf, 0.037, low, 0.024, tone)
-        capsule(low, 0.024, ankle, 0.019, tone)
-        capsule(quad, 0.052, knee, 0.036, tone)
+        let thigh = hip.toward(knee, 0.4)
+        let calf = knee.toward(ankle, 0.32).moved(shin.x * 0.008, shin.y * 0.008)
+        let low = knee.toward(ankle, 0.68)
+        capsule(hip, 0.064, thigh, 0.055, tone)
+        capsule(thigh, 0.055, knee, 0.040, tone)
+        capsule(knee, 0.040, calf, 0.041, tone)
+        capsule(calf, 0.041, low, 0.027, tone)
+        capsule(low, 0.027, ankle, 0.023, tone)
         if let toe {
             // Fuß auf dem Ballen, die Ferse oben.
             capsule(ankle.moved(-0.02, -0.012), 0.022, toe, 0.013, tone)
-            capsule(ankle, 0.020, ankle.toward(toe, 0.7), 0.017, tone)
+            capsule(ankle, 0.022, ankle.toward(toe, 0.7), 0.017, tone)
         } else {
             foot(ankle, tone: tone)
         }
-        capsule(hip, 0.064, quad, 0.056, tone)
-        capsule(quad, 0.056, hip.toward(knee, 0.62), 0.050, tone)
     }
 
     /// Fuß flach auf dem Boden.
@@ -297,36 +291,35 @@ private struct FigurePen {
         let center = frame.point(ankle)
         let floor = center.y + 0.04 * s
         var path = Path()
-        var pen = CGPoint(x: center.x - 0.042 * s, y: floor)
+        var pen = CGPoint(x: center.x - 0.044 * s, y: floor)
         path.move(to: pen)
         func curve(_ cx: CGFloat, _ cy: CGFloat, _ x: CGFloat, _ y: CGFloat) {
             let end = CGPoint(x: pen.x + x * s, y: pen.y + y * s)
             path.addQuadCurve(to: end, control: CGPoint(x: pen.x + cx * s, y: pen.y + cy * s))
             pen = end
         }
-        curve(-0.012, -0.035, 0.012, -0.050)
-        pen = CGPoint(x: pen.x + 0.052 * s, y: pen.y)
+        curve(-0.012, -0.035, 0.014, -0.056)
+        pen = CGPoint(x: pen.x + 0.056 * s, y: pen.y)
         path.addLine(to: pen)
-        curve(0.03, 0.024, 0.085, 0.027)
-        curve(0.018, 0.004, 0.016, 0.023)
+        curve(0.03, 0.030, 0.088, 0.034)
+        curve(0.020, 0.004, 0.018, 0.022)
         path.closeSubpath()
         parts.append(.init(path: path, tone: tone))
     }
 
-    /// Arm mit runder Schulter.
-    mutating func arm(shoulder: Point, elbow: Point, wrist: Point, hand: Point?, tone: Tone) {
-        let upper = shoulder.toward(elbow, 0.55)
-        let fore = elbow.toward(wrist, 0.3)
-        capsule(shoulder, 0.030, upper, 0.030, tone)
-        capsule(upper, 0.030, elbow, 0.023, tone)
-        capsule(elbow, 0.023, fore, 0.025, tone)
-        capsule(fore, 0.025, wrist, 0.015, tone)
+    /// Arm mit runder Schulter; mit `grow` ringsum etwas breiter, für den Spalt darunter.
+    mutating func arm(shoulder: Point, elbow: Point, wrist: Point, hand: Point?, tone: Tone, grow: CGFloat = 0) {
+        let upper = shoulder.toward(elbow, 0.5)
+        let fore = elbow.toward(wrist, 0.35)
+        capsule(shoulder, 0.038 + grow, upper, 0.031 + grow, tone)
+        capsule(upper, 0.031 + grow, elbow, 0.025 + grow, tone)
+        capsule(elbow, 0.025 + grow, fore, 0.026 + grow, tone)
+        capsule(fore, 0.026 + grow, wrist, 0.018 + grow, tone)
         if let hand {
-            capsule(wrist, 0.016, hand, 0.019, tone)
+            capsule(wrist, 0.018 + grow, hand, 0.021 + grow, tone)
         } else {
-            dot(wrist, radius: 0.022, tone: tone)
+            dot(wrist, radius: 0.024 + grow, tone: tone)
         }
-        capsule(shoulder, 0.040, shoulder.toward(elbow, 0.42), 0.034, tone)
     }
 
     /// Weiche geschlossene Linie durch alle Punkte (Catmull-Rom).
@@ -376,8 +369,8 @@ private struct FigurePen {
 
     /// Rumpf als eine Linie: Anteil von der Hüfte zur Schulter und Abstand nach vorn (minus: nach hinten).
     private static let trunkLine: [(share: CGFloat, forward: CGFloat)] = [
-        (-0.02, 0.050), (0.25, 0.052), (0.50, 0.054), (0.74, 0.068), (0.94, 0.052), (1.12, 0.022), (1.13, -0.018),
-        (1.0, -0.050), (0.78, -0.062), (0.50, -0.046), (0.24, -0.050), (-0.02, -0.062), (-0.10, 0)
+        (-0.02, 0.052), (0.25, 0.054), (0.50, 0.056), (0.74, 0.068), (0.94, 0.054), (1.12, 0.024), (1.13, -0.018),
+        (1.0, -0.050), (0.78, -0.062), (0.50, -0.052), (0.24, -0.054), (-0.02, -0.062), (-0.12, 0)
     ]
 
     /// Rumpf in einem Stück: Brust nach vorn, Taille schmaler, der Rücken leicht geschwungen.
@@ -399,7 +392,6 @@ private struct FigurePen {
         parts.append(.init(path: circle(1), tone: .plateFace))
         parts.append(.init(path: circle(0.99), tone: .plateEdge, line: 0.007 * frame.scale))
         parts.append(.init(path: circle(0.86), tone: .plateWell))
-        parts.append(.init(path: circle(0.16), tone: .plateHub))
     }
 
     mutating func dumbbell(_ center: Point) {

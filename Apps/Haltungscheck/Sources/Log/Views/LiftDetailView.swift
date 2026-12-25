@@ -53,7 +53,7 @@ struct WordTabs<Item: Hashable & Identifiable>: View {
 }
 
 /// Übungs-Seite mit den Bereichen Übersicht, Verlauf, Technik und Rekorde. Die Übersicht zeigt das Gewicht vom letzten Mal
-/// mit seinem Bild und darunter die Linie über alle Trainings.
+/// mit seinem Bild und darunter die Linie über alle Trainings. Alles zur Ausführung (Prüfung und „So geht’s“) steht nur unter „Technik“.
 struct LiftDetailView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(TechniqueLauncher.self) private var launcher
@@ -97,13 +97,9 @@ struct LiftDetailView: View {
         .onAppear { if let startPage { page = startPage } }
     }
 
-    private func checkButton(_ exercise: Exercise) -> some View {
-        Button(T("liftpage.tech.cta")) { checkAgain(exercise) }.buttonStyle(MainButtonStyle())
-    }
-
     // MARK: Übersicht
 
-    /// Das Gewicht vom letzten Mal groß mit seinem Bild, darunter die Linie über alle Trainings, dann „So geht’s“.
+    /// Das Gewicht vom letzten Mal groß mit seinem Bild, darunter die Linie über alle Trainings.
     @ViewBuilder
     private var overview: some View {
         let points = LogMath.bestPerWorkout(liftID: liftID, in: workouts)
@@ -136,11 +132,6 @@ struct LiftDetailView: View {
                 .font(Brand.font(.subheadline))
                 .foregroundStyle(Brand.muted)
                 .fixedSize(horizontal: false, vertical: true)
-        }
-        // Der Knopf rollt mit: Die Seite ist zum Lesen, ein fester Fuß schnitte die Anleitung an.
-        if let exercise = lift.technique { checkButton(exercise) }
-        if !lift.isCustom, let howTo = ExerciseHowTo.forLift(liftID) {
-            howToCard(howTo)
         }
         Text(lift.muscle.title + ", " + lift.equipment.title)
             .font(Brand.font(.subheadline))
@@ -341,14 +332,24 @@ struct LiftDetailView: View {
                     }
                 }
             }
+            guide
             MedicalDisclaimer(text: T("disclaimer"))
         } else {
+            guide
             VStack(alignment: .leading, spacing: 8) {
                 Text(T("liftpage.tech.unavailable")).font(Brand.heading(.title3)).foregroundStyle(Brand.ink)
                 Text(T("liftpage.tech.available", Exercise.allCases.map(\.title).joined(separator: ", ")))
                     .font(Brand.font(.body)).foregroundStyle(Brand.muted)
             }
             .padding(.top, 8)
+        }
+    }
+
+    /// „So geht’s“ zu dieser Übung; eigene Übungen haben keine Anleitung.
+    @ViewBuilder
+    private var guide: some View {
+        if !lift.isCustom, let howTo = ExerciseHowTo.forLift(liftID) {
+            howToCard(howTo)
         }
     }
 

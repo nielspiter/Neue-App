@@ -368,41 +368,25 @@ struct ActiveWorkoutView: View {
         let lift = LiftLibrary.lift(entry.liftID, custom: custom)
         let isLarge = typeSize.isAccessibilitySize
         return VStack(alignment: .leading, spacing: 0) {
-            heading(entry, lift: lift, caption: isLarge ? nil : step?.caption)
+            // Größte Schrift: Name, Gewicht und Wiederholungen füllen die erste Seite; das letzte Mal beginnt ganz darunter, nie halb am Fuß.
+            VStack(alignment: .leading, spacing: 0) {
+                input(entry, lift: lift, step: step, room: room)
+            }
+            .frame(minHeight: isLarge && step != nil ? room : nil, alignment: .top)
+            if isLarge, let step {
+                VStack(alignment: .leading, spacing: 10) {
+                    Hairline()
+                    Text(step.caption)
+                        .font(Brand.font(.body))
+                        .foregroundStyle(Brand.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 .padding(.horizontal, 20)
-                .padding(.top, 8)
-            if let step {
-                // Größte Schrift: erst Gewicht und Wiederholungen, dann das letzte Mal und das Bild dazu.
-                if !isLarge {
-                    SetLoad(ready: step.ready, lift: step.lift, previousKg: step.before?.kg, onPlates: { platesFor = entry })
-                        .id(step.set.id)
-                        .frame(height: imageHeight(room: room, title: lift.name, caption: step.caption))
-                        .padding(.top, 4)
-                }
-                SetHero(set: step.set, ready: step.ready, lift: step.lift, showsWeight: showsWeight(entry, step: step),
-                        onChange: { session.update($0, in: entry.id) })
+                SetLoad(ready: step.ready, lift: step.lift, previousKg: step.before?.kg, onPlates: { platesFor = entry })
                     .id(step.set.id)
-                    .padding(.top, isLarge ? 8 : 0)
-                adviceButton(entry, step: step)
-                    .padding(.top, 6)
-                if isLarge {
-                    repsNumber(entry, step: step)
-                        .padding(.horizontal, 20)
-                        .padding(.top, 16)
-                    VStack(alignment: .leading, spacing: 10) {
-                        Hairline()
-                        Text(step.caption)
-                            .font(Brand.font(.body))
-                            .foregroundStyle(Brand.muted)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .padding(.horizontal, 20)
-                    SetLoad(ready: step.ready, lift: step.lift, previousKg: step.before?.kg, onPlates: { platesFor = entry })
-                        .id(step.set.id)
-                        .frame(height: 210)
-                        .padding(.top, 20)
-                }
-            } else {
+                    .frame(height: 210)
+                    .padding(.top, 20)
+            } else if step == nil {
                 Text(T("focus.alldone.d"))
                     .font(Brand.font(.body))
                     .foregroundStyle(Brand.muted)
@@ -414,6 +398,34 @@ struct ActiveWorkoutView: View {
                         .padding(.horizontal, 20)
                         .padding(.top, 20)
                 }
+            }
+        }
+    }
+
+    /// Name, Bild und die Zahlen, die man ändert.
+    @ViewBuilder
+    private func input(_ entry: LoggedExercise, lift: Lift, step: CurrentStep?, room: CGFloat) -> some View {
+        let isLarge = typeSize.isAccessibilitySize
+        heading(entry, lift: lift, caption: isLarge ? nil : step?.caption)
+            .padding(.horizontal, 20)
+            .padding(.top, 8)
+        if let step {
+            if !isLarge {
+                SetLoad(ready: step.ready, lift: step.lift, previousKg: step.before?.kg, onPlates: { platesFor = entry })
+                    .id(step.set.id)
+                    .frame(height: imageHeight(room: room, title: lift.name, caption: step.caption))
+                    .padding(.top, 4)
+            }
+            SetHero(set: step.set, ready: step.ready, lift: step.lift, showsWeight: showsWeight(entry, step: step),
+                    onChange: { session.update($0, in: entry.id) })
+                .id(step.set.id)
+                .padding(.top, isLarge ? 8 : 0)
+            adviceButton(entry, step: step)
+                .padding(.top, 6)
+            if isLarge {
+                repsNumber(entry, step: step)
+                    .padding(.horizontal, 20)
+                    .padding(.top, 16)
             }
         }
     }
@@ -618,9 +630,8 @@ struct ActiveWorkoutView: View {
         let same = entry.id == session.lastEntryID
         let load = SetText.load(ready, measure: lift.measure)
         // Der Name der Übung steht genau einmal: bei einer neuen oben, sonst unten beim Gewicht.
-        guard same else { return RestNext(title: T("rest.next.lift", lift.name), detail: load, lift: lift, kg: ready.kg, previousKg: before?.kg) }
-        return RestNext(title: T("rest.next.set", spot.set + 1, entry.sets.count), detail: lift.name + ", " + load,
-                        lift: lift, kg: ready.kg, previousKg: before?.kg)
+        guard same else { return RestNext(title: T("rest.next.lift", lift.name), detail: load) }
+        return RestNext(title: T("rest.next.set", spot.set + 1, entry.sets.count), detail: lift.name + ", " + load)
     }
 
     /// Ehrlicher Hinweis, wenn Mitteilungen aus sind; wegtippbar, führt in die iPhone-Einstellungen.

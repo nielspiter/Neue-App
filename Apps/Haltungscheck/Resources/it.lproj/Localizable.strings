@@ -820,6 +820,7 @@
 "me.count" = "%d allenamenti";
 "me.count.one" = "Un allenamento";
 "me.lifts.used" = "%d allenati";
+"me.lifts.all" = "Tutti gli esercizi";
 "me.premium" = "Setfolio Premium";
 "me.tech.open.one" = "1 nota";
 "me.total.kg" = "%1$@ sollevati in %2$d allenamenti";
@@ -897,7 +898,7 @@
 "paywall.per.year" = "all’anno";
 "paywall.per.month" = "al mese";
 "paywall.bar.free" = "%d schede gratis";
-"paywall.bar.more" = "Con l’abbonamento tutte quelle che vuoi";
+"paywall.bar.more" = "Con l’abbonamento tutte quelle che vuoi, anche esercizi personali";
 "stats.week.more" = "Questa settimana %@ in più della scorsa";
 "stats.week" = "Questa settimana %@";
 "stats.slab" = "Un disco vale %@";

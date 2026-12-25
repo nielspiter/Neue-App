@@ -820,6 +820,7 @@
 "me.count" = "%d trainingen";
 "me.count.one" = "Eén training";
 "me.lifts.used" = "%d getraind";
+"me.lifts.all" = "Alle oefeningen";
 "me.premium" = "Setfolio Premium";
 "me.tech.open.one" = "1 aandachtspunt";
 "me.total.kg" = "%1$@ verplaatst in %2$d trainingen";
@@ -897,7 +898,7 @@
 "paywall.per.year" = "per jaar";
 "paywall.per.month" = "per maand";
 "paywall.bar.free" = "%d routines gratis";
-"paywall.bar.more" = "Met abonnement zoveel als je wilt";
+"paywall.bar.more" = "Met abonnement zoveel als je wilt, ook eigen oefeningen";
 "stats.week.more" = "Deze week %@ meer dan vorige";
 "stats.week" = "Deze week %@";
 "stats.slab" = "Eén schijf is %@";

@@ -9,7 +9,7 @@ enum FreeLimits {
 }
 
 /// Reiter „Training“: die nächste fällige Routine mit dem Gewicht von heute auf der Hantel (orange, was dazukommt) und dem
-/// einen Knopf „Training starten“. Darunter leise „Andere Routine“ und „Leeres Training“.
+/// einen Knopf „Training starten“. Darunter als helle Kapseln „Andere Routine“ und „Leeres Training“.
 struct TrainingScreen: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(WorkoutSession.self) private var session
@@ -76,15 +76,15 @@ struct TrainingScreen: View {
         }
     }
 
-    /// Der eine dunkle Knopf, darunter leise die beiden anderen Wege.
+    /// Der eine dunkle Knopf, darunter als helle Kapseln die beiden anderen Wege.
     private func footer(_ next: NextUp) -> some View {
-        VStack(spacing: 4) {
+        VStack(spacing: 10) {
             startButton(next)
             otherWays
         }
         .padding(.horizontal, 20)
         .padding(.top, 10)
-        .padding(.bottom, 4)
+        .padding(.bottom, 8)
     }
 
     private func duePage(_ next: NextUp, planned: [PlannedLift], image: CGFloat, number: CGFloat, row: CGFloat) -> some View {
@@ -140,18 +140,14 @@ struct TrainingScreen: View {
                             .font(Brand.font(.body))
                             .foregroundStyle(Brand.muted)
                     }
-                    if let side = item.side {
-                        Text(side)
-                            .font(Brand.font(.body))
-                            .foregroundStyle(Brand.muted)
-                            .padding(.top, 10)
-                    }
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 // Die Zahl bleibt links von den Scheiben, auch „62,5 kg“ auf schmalen iPhones.
                 .containerRelativeFrame(.horizontal, alignment: .leading) { width, _ in width * 0.455 }
                 .padding(.leading, 20)
                 .accessibilityElement(children: .combine)
+                // Was je Seite dazukommt, zeigt die orange Scheibe; vorgelesen wird es hier, in Zahlen steht es beim Satz.
+                .accessibilityHint(item.side ?? "")
                 Spacer(minLength: 0)
             }
         }
@@ -168,27 +164,30 @@ struct TrainingScreen: View {
         .accessibilityLabel(T("next.start.a11y", next.routine.name))
     }
 
-    /// Beide Wege in einer Zeile, bündig mit den Kanten des Knopfs; passt es nicht, untereinander.
+    /// Beide Wege gleich breit in einer Zeile, bündig mit den Kanten des Knopfs; bei größter Schrift untereinander.
+    @ViewBuilder
     private var otherWays: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 0) {
-                otherRoutine.fixedSize()
-                Spacer(minLength: 20)
-                emptyWorkout.fixedSize()
-            }
-            VStack(spacing: 0) {
+        if typeSize.isAccessibilitySize {
+            VStack(spacing: 10) {
                 otherRoutine
                 emptyWorkout
             }
+        } else {
+            HStack(spacing: 10) {
+                otherRoutine
+                emptyWorkout
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.75)
         }
     }
 
     private var otherRoutine: some View {
-        Button(T("train.other")) { showsRoutines = true }.buttonStyle(WordButtonStyle())
+        Button(T("train.other")) { showsRoutines = true }.buttonStyle(SoftButtonStyle(isWide: true))
     }
 
     private var emptyWorkout: some View {
-        Button(T("train.tile.empty"), action: startEmpty).buttonStyle(WordButtonStyle())
+        Button(T("train.tile.empty"), action: startEmpty).buttonStyle(SoftButtonStyle(isWide: true))
     }
 
     private func startEmpty() {
@@ -196,7 +195,7 @@ struct TrainingScreen: View {
         session.startEmpty()
     }
 
-    /// Größte Schrift: alles untereinander, der Knopf direkt nach der ersten Übung, er rollt mit. Was das je Seite heißt, steht beim Gewicht.
+    /// Größte Schrift: alles untereinander, der Knopf direkt nach der ersten Übung, er rollt mit.
     private func dueLarge(_ next: NextUp, planned: [PlannedLift]) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
@@ -229,15 +228,10 @@ struct TrainingScreen: View {
                                 .font(Brand.font(.body))
                                 .foregroundStyle(Brand.muted)
                         }
-                        if let side = main.side {
-                            Text(side)
-                                .font(Brand.font(.body))
-                                .foregroundStyle(Brand.muted)
-                                .padding(.top, 6)
-                        }
                     }
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityElement(children: .combine)
+                    .accessibilityHint(main.side ?? "")
                     .padding(.top, 14)
                 }
                 startButton(next)

@@ -820,6 +820,7 @@
 "me.count" = "%d treinos";
 "me.count.one" = "Um treino";
 "me.lifts.used" = "%d treinados";
+"me.lifts.all" = "Todos os exercícios";
 "me.premium" = "Setfolio Premium";
 "me.tech.open.one" = "1 nota";
 "me.total.kg" = "%1$@ levantados em %2$d treinos";
@@ -897,7 +898,7 @@
 "paywall.per.year" = "por ano";
 "paywall.per.month" = "por mês";
 "paywall.bar.free" = "%d rotinas grátis";
-"paywall.bar.more" = "Com a subscrição, todas as que quiseres";
+"paywall.bar.more" = "Com a subscrição, todas as que quiseres, também exercícios próprios";
 "stats.week.more" = "Esta semana, mais %@ do que na passada";
 "stats.week" = "Esta semana %@";
 "stats.slab" = "Um disco são %@";

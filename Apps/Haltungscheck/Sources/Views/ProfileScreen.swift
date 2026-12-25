@@ -125,6 +125,7 @@ struct ProfileScreen: View {
 
     private var exportSection: some View {
         Section {
+            NavigationLink { BackupScreen() } label: { Text(T("backup.title")) }
             if let exportURL {
                 ShareLink(item: exportURL) {
                     Text(T("profile.export"))

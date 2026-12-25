@@ -3,8 +3,8 @@ import SwiftData
 import Charts
 import PhotoCore
 
-/// Reiter „Ich“: in einem Satz, was insgesamt bewegt wurde, die drei besten Gewichte und darunter ruhige Zeilen zu allem,
-/// was die Person betrifft, in zwei benannten Gruppen. Premium steht als letzte Zeile.
+/// Reiter „Ich“: in einem Satz, was insgesamt bewegt wurde, die drei besten Gewichte auf ihrer Stange und der Weg zu allen Übungen,
+/// darunter ruhige Zeilen in zwei benannten Gruppen. Premium steht als letzte Zeile.
 struct MeScreen: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(CoreServices.self) private var core
@@ -39,7 +39,8 @@ struct MeScreen: View {
                             .fixedSize(horizontal: false, vertical: true)
                             .padding(.top, 2)
                     }
-                    bests.padding(.top, 26)
+                    bests.padding(.top, 20)
+                    lifts.padding(.top, 10)
                     results.padding(.top, 28)
                     options.padding(.top, 28)
                     Text(Features.aiPhotoCheck ? T("me.footer") : T("me.footer.video"))
@@ -116,15 +117,23 @@ struct MeScreen: View {
             }
         } else {
             HStack(alignment: .top, spacing: 12) {
-                ForEach(shown) { LiftTile(item: $0, custom: custom, size: 32) }
+                ForEach(shown) { LiftTile(item: $0, custom: custom, size: 34) }
             }
         }
     }
 
     // MARK: Zeilen
 
-    private var results: some View {
+    /// Gehört zu den Bestwerten darüber: dieselben Übungen, nur alle.
+    private var lifts: some View {
         let used = Set(workouts.flatMap { $0.entries.map(\.liftID) }).count
+        return NavigationLink { LiftsListScreen() } label: {
+            RegisterRow(title: T("me.lifts.all"), value: used > 0 ? T("me.lifts.used", used) : "")
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var results: some View {
         let weight = measures.first(where: { $0.measureKind == .weight })
         let open = ProgressMath.openFaults(checks).count
         return VStack(alignment: .leading, spacing: 0) {
@@ -135,10 +144,6 @@ struct MeScreen: View {
                 } else {
                     StatsPreview(workouts: workouts, custom: custom, unit: WeightUnit(rawValue: unitRaw) ?? .current)
                 }
-            }
-            Hairline()
-            NavigationLink { LiftsListScreen() } label: {
-                RegisterRow(title: T("me.lifts"), value: used > 0 ? T("me.lifts.used", used) : "")
             }
             Hairline()
             NavigationLink { MeasuresScreen() } label: {
@@ -170,10 +175,8 @@ struct MeScreen: View {
                     }
                 }
             } label: {
-                RegisterRow(title: T("me.goal"), value: T("me.goal.option", goal))
+                goalRow
             }
-            Hairline()
-            NavigationLink { BackupScreen() } label: { RegisterRow(title: T("backup.title")) }
             Hairline()
             Button { sheet = .settings } label: { RegisterRow(title: T("me.settings")) }
             if !core.purchases.hasAccess {
@@ -182,6 +185,39 @@ struct MeScreen: View {
             }
         }
         .buttonStyle(.plain)
+    }
+
+    /// Das Wochenziel als Kreise wie im Verlauf: so viele, wie geplant sind, ein Haken je Training dieser Woche.
+    private var goalRow: some View {
+        let done = WeeklyGoal.doneThisWeek(workouts)
+        return HStack(spacing: 12) {
+            AdaptiveStack(spacing: 6) {
+                Text(T("me.goal"))
+                    .font(Brand.font(.body))
+                    .foregroundStyle(Brand.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                HStack(spacing: 5) {
+                    ForEach(0..<goal, id: \.self) { index in
+                        ZStack {
+                            Circle().fill(index < done ? Brand.ink : Brand.surface2)
+                            if index < done {
+                                Image(systemName: "checkmark").font(.system(size: 10, weight: .bold)).foregroundStyle(Brand.onInk)
+                            }
+                        }
+                        .frame(width: 22, height: 22)
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            RowArrow()
+        }
+        .padding(.vertical, 6)
+        .frame(minHeight: 48)
+        .contentShape(Rectangle())
+        .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("me.goal.a11y", done, goal))
     }
 
     private var premium: some View {
@@ -242,7 +278,7 @@ struct StatsPreview: View {
     }
 }
 
-/// Ein Gewicht über dem Bild seiner Übung, darunter der Name („Ich“).
+/// Ein Bestgewicht („Ich“): das Bild seiner Übung, darunter Gewicht und Name.
 struct LiftTile: View {
     let item: LiftLoad.Lifted
     let custom: [CustomLift]
@@ -253,21 +289,21 @@ struct LiftTile: View {
         let lift = LiftLibrary.lift(item.liftID, custom: custom)
         let unit = WeightUnit.current
         let number = NumberUnit(value: unit.number(item.kg ?? 0), unit: unit.symbol, size: size, cap: 72)
-        let image = LiftImage(lift: lift, kg: item.kg, previous: item.before, place: .step).frame(width: 104, height: 74)
+        let image = LiftImage(lift: lift, kg: item.kg, previous: item.before, place: .best)
         VStack(alignment: alignment, spacing: 0) {
             if alignment == .leading {
                 // Größte Schrift: Zahl und Bild nebeneinander, sonst füllt eine Übung die halbe Seite.
-                HStack(spacing: 8) { number; Spacer(minLength: 0); image }
+                HStack(spacing: 8) { number; Spacer(minLength: 0); image.frame(width: 104, height: 84) }
             } else {
-                number
-                image.padding(.top, 6)
+                image.frame(height: 108)
+                number.padding(.top, 2)
             }
             Text(lift.name.softHyphens)
-                .font(size > 34 ? Brand.font(.body, weight: .medium) : Brand.font(.subheadline))
+                .font(alignment == .leading ? Brand.font(.body, weight: .medium) : Brand.font(.subheadline))
                 .foregroundStyle(Brand.ink)
                 .multilineTextAlignment(alignment == .center ? .center : .leading)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, alignment == .center ? 8 : 0)
+                .padding(.top, alignment == .center ? 1 : 0)
         }
         .frame(maxWidth: .infinity, alignment: Alignment(horizontal: alignment, vertical: .top))
         .contentShape(Rectangle())

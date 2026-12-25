@@ -89,11 +89,16 @@ struct SetPaywall: View {
                 // Alles auf einer Seite. Passt es nicht, wird erst die Hantel kleiner; reicht auch das nicht, rollt der obere Teil, und
                 // Preise und Knopf bleiben unten stehen.
                 ViewThatFits(in: .vertical) {
-                    column(image: 196)
-                    column(image: 150)
+                    column(image: 220)
+                    column(image: 180)
+                    column(image: 145)
                     column(image: 110)
                     ScrollView {
-                        intro(image: 110).padding(.bottom, 16)
+                        VStack(alignment: .leading, spacing: 12) {
+                            title
+                            intro(image: 110)
+                        }
+                        .padding(.bottom, 16)
                     }
                     .safeAreaInset(edge: .bottom, spacing: 0) { offer.thumbPanel() }
                 }
@@ -118,6 +123,8 @@ struct SetPaywall: View {
 
     private func column(image: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 0) {
+            title
+            Spacer(minLength: 12)
             intro(image: image)
             Spacer(minLength: 12)
             offer.padding(.horizontal, 20)
@@ -126,26 +133,40 @@ struct SetPaywall: View {
 
     private func intro(image: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            title
-            RoutineBar(height: image).padding(.top, image > 130 ? 22 : 12)
+            RoutineBar(height: image)
             explanation
                 .padding(.horizontal, 20)
-                .padding(.top, image > 130 ? 20 : 14)
+                .padding(.top, 14)
         }
     }
 
     private var offer: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 12) {
             plans
             footer
         }
     }
 
-    /// Größte Schrift: Titel, Preis und Knopf, danach die Hantel und was gratis bleibt.
+    /// Größte Schrift: ein Satz, der gewählte Preis und der Knopf im ersten Bild; danach die Wahl, die Verweise und die Hantel.
     private var largeColumn: some View {
         VStack(alignment: .leading, spacing: 20) {
-            title
-            offer.padding(.horizontal, 20)
+            title.dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            VStack(alignment: .leading, spacing: 20) {
+                if let selected {
+                    VStack(alignment: .leading, spacing: 0) {
+                        NumberUnit(value: Self.keepTogether(selected.price), size: 64, cap: 72)
+                        Text(selected.isYearly ? T("paywall.per.year") : T("paywall.per.month"))
+                            .font(Brand.font(.body))
+                            .foregroundStyle(Brand.muted)
+                    }
+                    .accessibilityElement(children: .combine)
+                    purchase(selected)
+                }
+                plans
+                links
+            }
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+            .padding(.horizontal, 20)
             RoutineBar(height: 120)
             explanation.padding(.horizontal, 20)
         }
@@ -160,9 +181,9 @@ struct SetPaywall: View {
             .padding(.top, 6)
     }
 
-    /// Was das Abo sonst noch bringt und was ohne bleibt.
+    /// Was ohne Abo bleibt; was es bringt, steht schon unter der Hantel.
     private var explanation: some View {
-        Text([core.paywall.subheadline, core.paywall.freeNote].compactMap { $0 }.joined(separator: " ").softHyphens)
+        Text((core.paywall.freeNote ?? core.paywall.subheadline ?? "").softHyphens)
             .fixedSize(horizontal: false, vertical: true)
             .font(Brand.font(.body))
             .foregroundStyle(Brand.muted)
@@ -196,8 +217,11 @@ struct SetPaywall: View {
                 ProgressView().frame(maxWidth: .infinity, minHeight: 120)
             }
         } else {
-            VStack(alignment: .leading, spacing: 8) {
-                ForEach(offers) { planRow($0) }
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(offers) { offer in
+                    if offer.id != offers.first?.id { Hairline() }
+                    planRow(offer)
+                }
                 if isSample {
                     Text(coreText("paywall.fine.sample")).font(Brand.font(.caption)).foregroundStyle(Brand.muted)
                 }
@@ -205,10 +229,9 @@ struct SetPaywall: View {
         }
     }
 
-    /// Ein Preis als Zeile, der gewählte mit kräftigem Rand. Der Zeitraum steht direkt unter dem Betrag.
+    /// Ein Preis als Zeile wie auf der Startseite, der gewählte mit dunklem Haken. Der Zeitraum steht direkt unter dem Betrag.
     private func planRow(_ offer: Offer) -> some View {
         let isOn = offer.id == selected?.id
-        let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
         return Button {
             Haptics.tick()
             selectedID = offer.id
@@ -218,7 +241,7 @@ struct SetPaywall: View {
                 AdaptiveStack(spacing: 4) {
                     VStack(alignment: .leading, spacing: 1) {
                         Text(offer.isYearly ? T("paywall.row.year") : T("paywall.row.month"))
-                            .font(Brand.font(.body, weight: .medium))
+                            .font(Brand.font(.body, weight: isOn ? .medium : .regular))
                             .foregroundStyle(Brand.ink)
                         if let detail = self.detail(offer) {
                             Text(detail)
@@ -229,7 +252,7 @@ struct SetPaywall: View {
                     Spacer(minLength: 8)
                     VStack(alignment: typeSize.isAccessibilitySize ? .leading : .trailing, spacing: -2) {
                         Text(Self.keepTogether(offer.price))
-                            .font(Brand.big(26))
+                            .font(Brand.big(28))
                             .foregroundStyle(Brand.ink)
                         Text(offer.isYearly ? T("paywall.per.year") : T("paywall.per.month"))
                             .font(Brand.font(.footnote))
@@ -241,10 +264,8 @@ struct SetPaywall: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(.vertical, 7)
-            .padding(.horizontal, 18)
-            .frame(minHeight: 62)
-            .overlay { shape.strokeBorder(isOn ? Brand.ink : Brand.steel, lineWidth: isOn ? 2.5 : 1) }
-            .contentShape(shape)
+            .frame(minHeight: 66)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
@@ -278,27 +299,33 @@ struct SetPaywall: View {
 
     private var footer: some View {
         VStack(spacing: 8) {
-            if let offer = selected {
-                Button { buy(offer) } label: {
-                    if isBuying {
-                        ProgressView().tint(Brand.onInk)
-                    } else {
-                        Text(offer.trialDays > 0 ? coreText("paywall.cta.trial", offer.trialDays) : coreText("paywall.cta.start"))
-                    }
-                }
-                .buttonStyle(MainButtonStyle())
-                .disabled(isBuying)
-                Text(terms(offer))
-                    .font(Brand.font(.subheadline))
-                    .foregroundStyle(Brand.muted)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            if let offer = selected { purchase(offer) }
             links
         }
         .frame(maxWidth: .infinity)
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         .padding(.bottom, 4)
+    }
+
+    /// Der Knopf und direkt darunter, was er kostet.
+    private func purchase(_ offer: Offer) -> some View {
+        VStack(spacing: 8) {
+            Button { buy(offer) } label: {
+                if isBuying {
+                    ProgressView().tint(Brand.onInk)
+                } else {
+                    Text(offer.trialDays > 0 ? coreText("paywall.cta.trial", offer.trialDays) : coreText("paywall.cta.start"))
+                }
+            }
+            .buttonStyle(MainButtonStyle())
+            .disabled(isBuying)
+            Text(terms(offer))
+                .font(Brand.font(.subheadline))
+                .foregroundStyle(Brand.muted)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity)
     }
 
     /// Ein Satz: erster Abbuchungstag, Preis, Verlängerung und Kündigung.
@@ -436,7 +463,7 @@ struct RoutineBar: View {
 
     /// Derselbe Baukasten wie überall, nur gespiegelt: So liest man von links erst, was gratis ist.
     private static func draw(in context: GraphicsContext, size: CGSize, colors: LoadColors) {
-        let radius = min(size.height * 0.455, size.width * 0.23)
+        let radius = min(size.height * 0.455, size.width * 0.255)
         guard radius > 6 else { return }
         var flipped = context
         flipped.translateBy(x: size.width, y: 0)

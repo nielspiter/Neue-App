@@ -2,7 +2,7 @@ import SwiftUI
 import StoreKit
 import PhotoCore
 
-/// Fragebogen: eine Frage je Seite, darunter die Antworten als große Felder. Nach jeder Frage wird gespeichert, ohne Geburtsjahr und unter 16 geht es nie weiter.
+/// Fragebogen: eine Frage je Seite, darunter die Antworten als große Felder; ist die Antwort eine Zahl, steht die Zahl groß im Kreis. Nach jeder Frage wird gespeichert, ohne Geburtsjahr und unter 16 geht es nie weiter.
 struct QuestionsView: View {
     static let indexKey = "setfolio.question"
 
@@ -105,6 +105,8 @@ struct QuestionsView: View {
     @ViewBuilder
     private var content: some View {
         switch question.kind {
+        case .choice(let options) where question.id == "sessions" && !typeSize.isAccessibilitySize:
+            numbers(options)
         case .choice(let options):
             VStack(spacing: 10) {
                 ForEach(options) { option($0) }
@@ -155,20 +157,77 @@ struct QuestionsView: View {
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: "checkmark")
-                    .font(.system(size: 17, weight: .medium))
-                    .foregroundStyle(Brand.ink)
-                    .opacity(isOn ? 1 : 0)
-                    .accessibilityHidden(true)
+                let gear = typeSize.isAccessibilitySize ? [] : Self.gear(question: question.id, option: option.id)
+                if gear.isEmpty {
+                    Image(systemName: "checkmark")
+                        .font(.system(size: 17, weight: .medium))
+                        .foregroundStyle(Brand.ink)
+                        .opacity(isOn ? 1 : 0)
+                        .accessibilityHidden(true)
+                } else {
+                    HStack(spacing: 6) {
+                        ForEach(gear) { lift in
+                            LiftImage(lift: lift, kg: nil, place: .row)
+                                .frame(width: gear.count > 1 ? 54 : 84, height: gear.count > 1 ? 50 : 76)
+                        }
+                    }
+                }
             }
-            .padding(.horizontal, 24)
+            .padding(.leading, 24)
+            .padding(.trailing, 20)
             .padding(.vertical, 9)
-            .frame(minHeight: 58)
+            .frame(minHeight: Self.gear(question: question.id, option: option.id).isEmpty ? 58 : 100)
             .choiceSurface(isOn, radius: 29)
             .contentShape(RoundedRectangle(cornerRadius: 29))
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+
+    /// Womit man dort trainiert: Kurzhantel im Studio, Matte zu Hause. Dieselben Bilder stehen später bei den Übungen.
+    static func gear(question: String, option: String) -> [Lift] {
+        guard question == "equipment" else { return [] }
+        let dumbbell = LiftLibrary.lift("lunge")
+        let mat = LiftLibrary.lift("plank")
+        switch option {
+        case "gym": return [dumbbell]
+        case "home": return [mat]
+        default: return [dumbbell, mat]
+        }
+    }
+
+    /// „Wie oft pro Woche?“: vier große Zahlen, darunter die gewählte Antwort in Worten.
+    private func numbers(_ options: [OnboardingOption]) -> some View {
+        let chosen = options.first { $0.id == answers[question.id] }
+        return VStack(spacing: 22) {
+            HStack(spacing: 0) {
+                ForEach(options) { option in
+                    let isOn = option.id == chosen?.id
+                    if option.id != options.first?.id { Spacer(minLength: 6) }
+                    Button {
+                        Haptics.tick()
+                        answers[question.id] = option.id
+                    } label: {
+                        Text(option.id == options.last?.id ? option.id + "+" : option.id)
+                            .font(Brand.bigFixed(40))
+                            .foregroundStyle(isOn ? Brand.onInk : Brand.ink)
+                            .frame(width: 78, height: 78)
+                            .background(isOn ? Brand.ink : Brand.surface2, in: Circle())
+                            .contentShape(Circle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(option.title)
+                    .accessibilityAddTraits(isOn ? .isSelected : [])
+                }
+            }
+            // Ohne Antwort bleibt die Zeile leer stehen, damit beim Tippen nichts springt.
+            Text(chosen?.title ?? " ")
+                .font(Brand.action)
+                .foregroundStyle(Brand.ink)
+                .accessibilityHidden(true)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.top, 72)
     }
 
     private var footer: some View {

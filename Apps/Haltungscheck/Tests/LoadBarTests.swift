@@ -190,7 +190,7 @@ final class LoadBarTests: XCTestCase {
             XCTAssertEqual(fronts.map(\.isFree), [true, true, true, false, false, false])
             XCTAssertEqual(fronts.map(\.x), fronts.map(\.x).sorted())
             // Die vorderste Scheibe ist so schräg gesehen höchstens halb so breit wie ihr Radius und bleibt im Bild.
-            let radius = CGFloat(width) * 0.23
+            let radius = CGFloat(width) * 0.255
             XCTAssertLessThan(try XCTUnwrap(fronts.last).x + radius * LoadEnd.lean, CGFloat(width))
         }
         XCTAssertEqual(RoutineBar.fronts(width: 393, free: 5).filter(\.isFree).count, 5)
@@ -220,12 +220,19 @@ final class LoadBarTests: XCTestCase {
         }
     }
 
-    /// Pause: Die Hantel füllt sich über die ganze Breite, ein schmales Gerät nur über sein eigenes Stück in der Mitte.
-    func testRestImageFillsFromTheLeft() {
-        let size = CGSize(width: 393, height: 200)
-        XCTAssertEqual(RestImage.filled(0.5, in: size, isWide: true).width, 196.5, accuracy: 0.01)
-        XCTAssertEqual(RestImage.filled(0, in: size, isWide: false).width, 66.5, accuracy: 0.01)
-        XCTAssertEqual(RestImage.filled(1, in: size, isWide: false).width, 326.5, accuracy: 0.01)
+    /// Pause: Der Ring wird vom Start an kürzer, und die Zeit passt in die Vertiefung der Scheibe, auch „10:00“.
+    func testRestPlateShowsWhatIsLeft() {
+        let start = Date(timeIntervalSinceReferenceDate: 1_000)
+        let end = start.addingTimeInterval(90)
+        XCTAssertEqual(MotionArc.progress(end: end, total: 90, now: start), 0, accuracy: 0.001)
+        XCTAssertEqual(MotionArc.progress(end: end, total: 90, now: start.addingTimeInterval(18)), 0.2, accuracy: 0.001)
+        XCTAssertEqual(MotionArc.progress(end: end, total: 90, now: end), 1, accuracy: 0.001)
+        for diameter in [220.0, 250, 300, 345] {
+            let well = 2 * 126.5 / 313 * diameter
+            // Breite von vier und fünf Zeichen in Outfit Light: gut zwei und zweieinhalb Schriftgrößen.
+            XCTAssertLessThan(2.05 * Double(RestPlate.timeSize(diameter: CGFloat(diameter), total: 90)), well)
+            XCTAssertLessThan(2.6 * Double(RestPlate.timeSize(diameter: CGFloat(diameter), total: 600)), well)
+        }
         XCTAssertEqual(NumberUnit.shift("1:12"), -0.06)
         XCTAssertEqual(NumberUnit.shift("0:42"), 0)
     }

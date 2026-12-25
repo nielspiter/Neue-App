@@ -820,6 +820,7 @@
 "me.count" = "%d Trainings";
 "me.count.one" = "Ein Training";
 "me.lifts.used" = "%d trainiert";
+"me.lifts.all" = "Alle Übungen";
 "me.premium" = "Setfolio Premium";
 "me.tech.open.one" = "1 Hinweis";
 "me.total.kg" = "%1$@ in %2$d Trainings bewegt";
@@ -897,7 +898,7 @@
 "paywall.per.year" = "im Jahr";
 "paywall.per.month" = "im Monat";
 "paywall.bar.free" = "%d Routinen gratis";
-"paywall.bar.more" = "Mit Abo beliebig viele";
+"paywall.bar.more" = "Mit Abo beliebig viele, auch eigene Übungen";
 "stats.week.more" = "Diese Woche %@ mehr als letzte";
 "stats.week" = "Diese Woche %@";
 "stats.slab" = "Eine Scheibe sind %@";

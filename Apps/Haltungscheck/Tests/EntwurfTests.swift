@@ -271,19 +271,27 @@ final class EntwurfTests: XCTestCase {
         XCTAssertEqual(WorkoutSummaryView.neverTitle(LiftLibrary.lift("squat"), language: "fr"), T("summary.never", LiftLibrary.lift("squat").name))
     }
 
-    /// Im Verlauf stehen immer die ersten zwei Übungen des Tages, der Rest mit Namen.
-    func testHistoryAlwaysShowsTheFirstTwoLifts() {
+    /// Im Verlauf steht immer die erste Übung des Tages mit Gewicht und Bild, der Rest mit Namen.
+    func testHistoryAlwaysShowsTheFirstLift() {
         let all = DemoLog.workouts(withToday: true)
         let lifted = LiftLoad.byWorkout(all)
         for item in all {
             let list = lifted[item.id] ?? []
-            XCTAssertEqual(TimelineRow.picked(list).map(\.liftID), Array(item.entries.map(\.liftID).prefix(2)))
+            XCTAssertEqual(TimelineRow.picked(list).map(\.liftID), Array(item.entries.map(\.liftID).prefix(1)))
         }
-        XCTAssertEqual(TimelineRow.others(all[5].entries, lifted: lifted[all[5].id] ?? []), ["lat_pulldown", "lunge"])
+        XCTAssertEqual(TimelineRow.others(all[5].entries, lifted: lifted[all[5].id] ?? []), ["overhead_press", "lat_pulldown", "lunge"])
         XCTAssertEqual(TimelineRow.rest(["A", "B", "C"]), T("history.also.more", "A", 2))
         XCTAssertEqual(TimelineRow.rest(["A", "B"]), T("history.also.two", "A", "B"))
         XCTAssertEqual(TimelineRow.rest(["A"]), T("history.also.one", "A"))
         XCTAssertNil(TimelineRow.rest([]))
+    }
+
+    /// Die Bilder im Fragebogen zeigen Geräte, nie eine Beladung, und nur bei der Frage nach dem Ort.
+    func testQuestionPicturesShowGearOnly() {
+        XCTAssertEqual(QuestionsView.gear(question: "equipment", option: "gym").map { Gear.of($0, kg: nil) }, [.dumbbell])
+        XCTAssertEqual(QuestionsView.gear(question: "equipment", option: "home").map { Gear.of($0, kg: nil) }, [.mat])
+        XCTAssertEqual(QuestionsView.gear(question: "equipment", option: "both").count, 2)
+        XCTAssertTrue(QuestionsView.gear(question: "pain", option: "no").isEmpty)
     }
 
     /// „Als Routine speichern“ nur nach einem freien Training, zu dem es noch keine gleiche Routine gibt.
