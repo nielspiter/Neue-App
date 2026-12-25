@@ -45,6 +45,7 @@ struct ProfileScreen: View {
                 .padding(.bottom, 28)
             }
             .background(Gruen.page.ignoresSafeArea())
+            .coversStatusBar()
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: Page.self) { page in
                 switch page {

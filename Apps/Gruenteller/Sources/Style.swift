@@ -221,15 +221,21 @@ struct BottomBar<Content: View>: View {
             .frame(maxWidth: .infinity)
             .background(ground)
             .overlay(alignment: .top) {
-                if typeSize.isAccessibilitySize {
-                    Rule()
-                } else {
-                    // Was darunter weiterrollt, läuft weich aus statt mitten in der Zeile zu enden.
-                    LinearGradient(colors: [ground.opacity(0), ground], startPoint: .top, endPoint: .bottom)
-                        .frame(height: 16)
-                        .offset(y: -16)
-                        .allowsHitTesting(false)
-                }
+                // Was darunter weiterrollt, läuft weich aus statt mitten in der Zeile zu enden.
+                let fade: CGFloat = typeSize.isAccessibilitySize ? 28 : 16
+                LinearGradient(colors: [ground.opacity(0), ground], startPoint: .top, endPoint: .bottom)
+                    .frame(height: fade)
+                    .offset(y: -fade)
+                    .allowsHitTesting(false)
             }
+    }
+}
+
+extension View {
+    /// Seiten ohne Titelleiste: Was nach oben weiterrollt, verschwindet unter der Uhrzeit, statt dahinter lesbar zu bleiben.
+    func coversStatusBar() -> some View {
+        safeAreaInset(edge: .top, spacing: 0) {
+            Color.clear.frame(height: 0).background(Gruen.page, ignoresSafeAreaEdges: .top).accessibilityHidden(true)
+        }
     }
 }

@@ -46,6 +46,7 @@ struct WeekView: View {
             }
             .background(Gruen.page.ignoresSafeArea())
             .safeAreaInset(edge: .bottom, spacing: 0) { actions }
+            .coversStatusBar()
             .toolbar(.hidden, for: .navigationBar)
             .sheet(item: $selected) { nutrient in
                 NutrientDetailSheet(nutrient: nutrient, coverage: plate.week.coverage(for: nutrient), onScan: onScan)

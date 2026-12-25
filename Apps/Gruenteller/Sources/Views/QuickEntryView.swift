@@ -130,7 +130,8 @@ struct QuickEntryView: View {
                 PartTitle(PlateStory.result(insights, covered: covered))
                 mealPlate
             }
-            .listRowInsets(EdgeInsets())
+            // Luft nach oben: Die runde Ecke des Listenfelds schnitt sonst den ersten Buchstaben an („Viel“).
+            .listRowInsets(EdgeInsets(top: 16, leading: 2, bottom: 0, trailing: 2))
             .listRowBackground(Color.clear)
             .listRowSeparator(.hidden)
         }

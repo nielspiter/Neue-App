@@ -79,6 +79,7 @@ struct JourneyView: View {
                 }
             }
             .background(Gruen.page.ignoresSafeArea())
+            .coversStatusBar()
             .toolbar(.hidden, for: .navigationBar)
         }
     }
