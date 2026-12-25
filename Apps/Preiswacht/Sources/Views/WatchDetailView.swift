@@ -58,8 +58,8 @@ struct WatchDetailView: View {
             Button(T("action.delete"), role: .destructive) { verlasse { context.delete($0) } }
             Button(T("action.cancel"), role: .cancel) {}
         }
-        .sheet(isPresented: $showManual) { ManualPriceSheet(watch: watch) }
-        .sheet(isPresented: $showBought) { BoughtSheet(watch: watch) }
+        .sheet(isPresented: $showManual) { ManualPriceSheet(watch: watch).onAppear { wartetAufsFoto = false } }
+        .sheet(isPresented: $showBought) { BoughtSheet(watch: watch).onAppear { wartetAufsFoto = false } }
         .sheet(item: $variantChoice) { choice in
             VariantSheet(variants: choice.variants) { picked in choose(picked, for: choice.link) }
         }
@@ -427,11 +427,13 @@ struct WatchDetailView: View {
         guard let blatt = ShotDemo.sheet else { return }
         // Ein Blatt, das schon während des Seitenwechsels aufgehen soll, verschluckt iOS.
         try? await Task.sleep(for: .milliseconds(2500))
-        wartetAufsFoto = false
         switch blatt {
         case "preis": showManual = true
         case "kauf": showBought = true
-        case "wunsch": tippeWunsch()
+        case "wunsch":
+            tippeWunsch()
+            try? await Task.sleep(for: .milliseconds(1500))
+            wartetAufsFoto = false
         default: break
         }
     }
