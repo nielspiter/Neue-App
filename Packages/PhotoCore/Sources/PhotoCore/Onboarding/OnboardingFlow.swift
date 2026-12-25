@@ -76,11 +76,12 @@ public struct OnboardingFlow: View {
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(L("onboarding.progress"))
                 .accessibilityValue("\(Int(progress * 100)) %")
+                // Bei nur einer Seite gibt es keinen Fortschritt zu zeigen.
+                .opacity(visible.count > 1 ? 1 : 0)
+                .accessibilityHidden(visible.count <= 1)
 
-            if theme.layout.onboardingProgress == .counter {
-                // Gleicht den Zurück-Knopf aus, damit der Zähler mittig steht.
-                Color.clear.frame(width: 40, height: 40)
-            }
+            // Gleicht den Zurück-Knopf aus, damit Balken, Abschnitte und Zähler mittig stehen.
+            Color.clear.frame(width: 40, height: 40)
         }
         .padding(.horizontal, 20)
         .padding(.top, 12)
@@ -155,7 +156,7 @@ public struct OnboardingFlow: View {
             // Der Preis wird schon hier genannt, nicht erst nach dem Fragebogen (Messlatte A2).
             if index == visible.count - 1, let core, !core.purchases.hasAccess {
                 Text(priceHint(core))
-                    .font(.caption)
+                    .font(theme.text(.caption))
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
@@ -353,13 +354,18 @@ struct InfoContent: View {
     @Environment(\.theme) private var theme
     let systemImage: String
     let bullets: [String]
+    @Environment(\.onboardingHero) private var hero
     @State private var appeared = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 22) {
-            Image(systemName: systemImage)
-                .font(.system(size: 64, weight: .semibold))
-                .foregroundStyle(theme.gradient)
+            Group {
+                if let hero { hero } else {
+                    Image(systemName: systemImage)
+                        .font(.system(size: 64, weight: .semibold))
+                        .foregroundStyle(theme.gradient)
+                }
+            }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 16)
                 .scaleEffect(appeared ? 1 : 0.6)
