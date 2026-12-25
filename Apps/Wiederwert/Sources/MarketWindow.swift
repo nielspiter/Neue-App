@@ -1316,7 +1316,7 @@ struct MarketProblemView: View {
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 20)
-            .padding(.top, 16)
+            .padding(.top, 20)
             .padding(.bottom, 16)
         } rest: {
             EmptyView()

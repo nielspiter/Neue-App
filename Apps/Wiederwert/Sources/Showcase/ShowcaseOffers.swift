@@ -139,7 +139,7 @@ struct OfferRows: View {
         // Die Zahl der fehlenden Angaben steht einmal je Teil darüber; VoiceOver sagt hier gleich, welche es sind.
         let details = mark == .incomplete ? ": " + missing.map { BoerseAssistant.fieldName($0) }.joined(separator: ", ") : ""
         return HStack(spacing: 8) {
-            VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 3) {
                 // Der Name ist ein Wort: Er wächst nur so weit, dass er nicht getrennt wird.
                 Text(verbatim: name).font(.body.weight(.semibold)).foregroundStyle(style.primaryText.color)
                     .fixedSize(horizontal: false, vertical: true)
@@ -443,7 +443,7 @@ private struct MissingPage: View {
     }
 
     private func group<Content: View>(_ title: String, @ViewBuilder content: @escaping () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 12) {
             Text(title).font(.body.weight(.semibold)).foregroundStyle(SurfaceStyle.current.primaryText.color)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)

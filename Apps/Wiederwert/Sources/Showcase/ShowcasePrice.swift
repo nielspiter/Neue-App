@@ -199,7 +199,7 @@ struct PricePage: View {
                 if let keep = input.keep(value) {
                     Text(keep).font(.subheadline).foregroundStyle(style.secondaryText.color)
                         .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, 12)
+                        .padding(.top, 16)
                 }
             }
             .frame(maxWidth: .infinity)

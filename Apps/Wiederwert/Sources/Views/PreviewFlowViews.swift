@@ -377,9 +377,10 @@ struct AdFieldList: View {
         Button(action: action) {
             if value.count > 40 {
                 HStack(spacing: 8) {
-                    VStack(alignment: .leading, spacing: 0) {
+                    VStack(alignment: .leading, spacing: 2) {
                         Text(title).font(.body).foregroundStyle(style.primaryText.color)
-                        Text(value).font(.subheadline).foregroundStyle(style.secondaryText.color).lineLimit(4)
+                        // Leere Zeilen der Beschreibung kosten hier nur Platz.
+                        Text(value.split(whereSeparator: \.isNewline).joined(separator: "\n")).font(.subheadline).foregroundStyle(style.secondaryText.color).lineLimit(4)
                     }
                     .multilineTextAlignment(.leading)
                     Spacer(minLength: 0)

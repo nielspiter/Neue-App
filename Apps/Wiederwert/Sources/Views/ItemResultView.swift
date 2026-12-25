@@ -930,15 +930,18 @@ struct ItemResultView: View {
         case .photos: EmptyView()
         case .notes:
             DraftSubpage(title: T("show.row.notes")) {
-                if !shownTips.isEmpty {
-                    Balanced { Text(T("result.tips")).font(.title.weight(.semibold)).fixedSize(horizontal: false, vertical: true) }
-                        .accessibilityAddTraits(.isHeader)
-                        .padding(.top, 6)
-                    NumberedLines(lines: shownTips, digits: 34, spacing: 20)
+                VStack(alignment: .leading, spacing: 0) {
+                    if !shownTips.isEmpty {
+                        Balanced { Text(T("result.tips")).font(.title.weight(.semibold)).fixedSize(horizontal: false, vertical: true) }
+                            .accessibilityAddTraits(.isHeader)
+                            .padding(.top, 8)
+                        NumberedLines(lines: shownTips, digits: 34, spacing: 16).padding(.top, 14)
+                    }
+                    if !analysis.note.isEmpty { Text(analysis.note).font(.body).fixedSize(horizontal: false, vertical: true).padding(.top, 20) }
+                    RowLine().padding(.top, 32)
+                    Text(T("result.disclaimer")).font(.footnote).foregroundStyle(Color.quietText).fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 16)
                 }
-                if !analysis.note.isEmpty { Text(analysis.note).font(.body).fixedSize(horizontal: false, vertical: true) }
-                RowLine()
-                Text(T("result.disclaimer")).font(.footnote).foregroundStyle(Color.quietText).fixedSize(horizontal: false, vertical: true)
             }
         }
     }

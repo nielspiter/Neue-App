@@ -32,7 +32,8 @@ struct ManualItemView: View {
                     }
                     field(T("boerse.field.description")) {
                         TextField(T("boerse.field.description"), text: $draft.text, prompt: Text(verbatim: ""), axis: .vertical)
-                            .lineLimit(3...10)
+                            .lineLimit(2...10)
+                            .frame(minHeight: 48, alignment: .topLeading)
                             .focused($focused)
                             .accessibilityIdentifier("manualText")
                     }

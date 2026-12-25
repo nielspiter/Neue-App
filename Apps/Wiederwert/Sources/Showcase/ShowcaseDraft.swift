@@ -313,7 +313,7 @@ struct MarketChips: View {
     let onToggle: (Boerse.ID) -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 12) {
             if let title {
                 Text(title).font(.body.weight(.semibold)).foregroundStyle(SurfaceStyle.current.primaryText.color)
                     .fixedSize(horizontal: false, vertical: true)

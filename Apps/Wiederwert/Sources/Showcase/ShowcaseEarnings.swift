@@ -269,7 +269,7 @@ struct ShowcaseBargains: View {
                 Text(T("bargain.history")).font(.title2.weight(.semibold)).foregroundStyle(style.primaryText.color)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
-                    .padding(.top, 26).padding(.bottom, 8)
+                    .padding(.top, 29).padding(.bottom, 6)
                 ForEach(history) { check in
                     NavigationLink { BargainCheckDetail(check: check) } label: { BargainRow(check: check) }
                         .buttonStyle(.plain)
@@ -278,7 +278,7 @@ struct ShowcaseBargains: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 20)
-            .padding(.top, 4)
+            .padding(.top, 8)
             .padding(.bottom, 24)
         }
     }
@@ -294,21 +294,21 @@ private struct BargainRow: View {
         let large = typeSize.isAccessibilitySize
         let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
         layout {
-            VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 3) {
                 Text(check.title).font(.body).foregroundStyle(style.primaryText.color)
                 Text(BargainHistory.line(check)).font(.subheadline).foregroundStyle(style.secondaryText.color)
             }
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
             if !large { Spacer(minLength: 8) }
-            VStack(alignment: large ? .leading : .trailing, spacing: 0) {
+            VStack(alignment: large ? .leading : .trailing, spacing: 3) {
                 Text(Money.exact(check.asking, currency: check.estimate.currency)).font(.title3).foregroundStyle(style.primaryText.color)
                 Text(check.date.formatted(.dateTime.day().month(.abbreviated).locale(AppLanguage.locale)))
                     .font(.subheadline).foregroundStyle(style.secondaryText.color)
             }
         }
         .padding(.vertical, 14)
-        .frame(maxWidth: .infinity, minHeight: 72, alignment: .leading)
+        .frame(maxWidth: .infinity, minHeight: 75, alignment: .leading)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }

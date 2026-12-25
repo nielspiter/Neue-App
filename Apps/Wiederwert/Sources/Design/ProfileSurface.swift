@@ -54,14 +54,20 @@ extension View {
 /// Überschrift eines Abschnitts im Profil: 17 halbfett in Tinte statt der grauen Listen-Überschrift; Fußzeile 13.
 struct ProfileHeader: View {
     let title: String
-    /// Direkt unter „Profil“: ohne eigene Luft darüber.
-    var first = false
+    /// Als gewöhnliche Zeile der Liste (erste Überschrift unter „Profil“).
+    var row = false
 
     var body: some View {
-        if NewSurface.isOn {
+        if NewSurface.isOn, row {
+            Text(title).font(.body.weight(.semibold)).foregroundStyle(SurfaceStyle.current.primaryText.color)
+                .accessibilityAddTraits(.isHeader)
+                .listRowInsets(EdgeInsets(top: 13, leading: 20, bottom: 6, trailing: 20))
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
+        } else if NewSurface.isOn {
             // Die Überschrift bleibt beim Rollen oben stehen; mit eigenem Grund scheinen die Zeilen darunter nicht durch.
             Text(title).font(.body.weight(.semibold)).foregroundStyle(SurfaceStyle.current.primaryText.color).textCase(nil)
-                .padding(EdgeInsets(top: first ? 0 : 12, leading: 20, bottom: 6, trailing: 20))
+                .padding(EdgeInsets(top: 12, leading: 20, bottom: 6, trailing: 20))
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(Color(uiColor: .systemBackground))
                 .listRowInsets(EdgeInsets())

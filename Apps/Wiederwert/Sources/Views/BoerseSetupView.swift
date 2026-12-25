@@ -70,7 +70,7 @@ struct BoerseSetupView: View {
         let style = SurfaceStyle.current
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                head
+                head.padding(.bottom, 4)
                 markets
                 if showsZip { zipField }
                 section(T("boerse.setup.shipping")) {
@@ -116,12 +116,12 @@ struct BoerseSetupView: View {
 
     private var head: some View {
         let style = SurfaceStyle.current
-        return VStack(alignment: .leading, spacing: 6) {
+        return VStack(alignment: .leading, spacing: 3) {
             HStack(alignment: .top, spacing: 12) {
                 Text(T("boerse.setup.title")).font(.title.weight(.semibold)).foregroundStyle(style.primaryText.color)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
-                    .padding(.top, 5)
+                    .padding(.top, 7)
                 Spacer(minLength: 0)
                 if let onCancel {
                     Button(action: onCancel) { RoundIcon(systemImage: "xmark", onPage: true) }.buttonStyle(.plain)
@@ -166,7 +166,7 @@ struct BoerseSetupView: View {
     }
 
     private func section<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 9) {
+        VStack(alignment: .leading, spacing: 12) {
             Text(title).font(.body.weight(.semibold)).foregroundStyle(SurfaceStyle.current.primaryText.color)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)

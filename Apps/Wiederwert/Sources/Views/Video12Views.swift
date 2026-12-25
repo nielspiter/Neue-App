@@ -19,6 +19,8 @@ struct MarketStateSection: View {
         let rows = MarketStates.rows(offered: Boerse.offered(for: .current).map(\.id), chosen: BoerseSetup.load().chosen, ebay: ebay)
         let chosenCount = rows.filter(\.chosen).count
         Section {
+            // Die erste Überschrift ist eine Zeile: So steht sie so nah unter „Profil“ wie im Entwurf und rollt mit.
+            ProfileHeader(title: T("profile.boersen.section"), row: true)
             ForEach(rows) { row in
                 marketRow(row, last: row.chosen && chosenCount == 1)
                     .profileRow()
@@ -33,8 +35,6 @@ struct MarketStateSection: View {
                 Text(T("profile.market.shared")).fixedSize(horizontal: false, vertical: true)
             }
             .profileRow()
-        } header: {
-            ProfileHeader(title: T("profile.boersen.section"), first: true)
         } footer: {
             ProfileFooter(text: T("ww277.market.note"))
         }

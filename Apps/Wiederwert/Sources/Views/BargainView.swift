@@ -302,7 +302,7 @@ struct BargainResultView: View {
     private func verdict(_ asking: Double, _ comparison: Double) -> some View {
         let style = SurfaceStyle.current
         let grade = analysis.condition.title
-        VStack(alignment: .leading, spacing: 3) {
+        VStack(alignment: .leading, spacing: 6) {
             Balanced {
                 Text(Selling.bargainDelta(asking: asking, comparison: comparison, currency: estimate.currency))
                     .font(.title2.weight(.semibold)).foregroundStyle(style.primaryText.color)

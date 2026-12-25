@@ -352,7 +352,7 @@ struct OfferListSheet: View {
         let row = StackRowContent(item: item, showPrice: showPrice)
         let currency = item.analysis?.price.normalized.currency ?? "EUR"
         let large = typeSize.isAccessibilitySize
-        return FoldPage(range: 104...400, ownHeight: large) {
+        return FoldPage(range: 104...400, ownHeight: large, top: 7) {
             PhotoCorner(data: item.showcasePhoto, label: row.priceOpen ? DraftPrice.open(currency: currency).amount : row.price, kind: .hero,
                         height: large ? LargePhoto.limit : nil, shape: ItemShape.of(item.analysis), quiet: row.priceOpen,
                         spokenLabel: row.price.map { T("boerse.field.price") + " " + $0 })
@@ -366,7 +366,7 @@ struct OfferListSheet: View {
                 rows(item).padding(.top, 6)
             }
             .padding(.horizontal, 20)
-            .padding(.top, 14)
+            .padding(.top, 16)
             .padding(.bottom, 8)
         } rest: {
             anyway([item], chosen: chosen).padding(.horizontal, 20).padding(.bottom, 16)

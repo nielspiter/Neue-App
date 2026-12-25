@@ -217,7 +217,7 @@ struct WareTile: View {
         // Sehr große Schrift: alle Teile in der Bauart des großen, untereinander.
         let large = typeSize.isAccessibilitySize
         let height = large ? LargePhoto.limit : hero ? heroHeight : sold ? StartLayout.soldHeight(PhoneSize.size) : StartLayout.tileHeight
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 10) {
             // Die Ecke trägt den Preis, nach dem Verkauf den Erlös in Orchidee.
             PhotoCorner(data: hero || large ? (item.showcasePhoto ?? content.photo) : content.photo, label: price, kind: hero || large ? .hero : .tile,
                         height: height, shape: ItemShape.of(item.analysis), sold: sold, onWeakness: { weakness = $0 })
@@ -240,7 +240,7 @@ struct WareCaption: View {
 
     var body: some View {
         let style = SurfaceStyle.current
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: 2) {
             Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(style.primaryText.color)
                 .lineLimit(typeSize.isAccessibilitySize ? nil : 2)
             if !line.text.isEmpty {
@@ -275,7 +275,7 @@ struct WareRow: View {
         let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 14))
         layout {
             WareThumb(data: content.photo, side: large ? 120 : 64, shape: ItemShape.of(item.analysis))
-            VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 3) {
                 Text(content.title).font(.body).foregroundStyle(style.primaryText.color)
                     .lineLimit(large ? nil : 2)
                 Text(line.shown(item, large: large)).font(.subheadline.weight(line.open ? .medium : .regular))
@@ -355,7 +355,7 @@ struct EmptyShowcase: View {
             }
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, 20)
-            .padding(.top, 17)
+            .padding(.top, PhoneSize.isShort ? 17 : 20)
         }
     }
 }
