@@ -16,7 +16,8 @@
 09-zulassen -shotStage 2 -seedDemo YES -shotState allow
 10-code -shotStage 2 -seedDemo YES -shotState code
 11-typenschild-ergebnis -shotStage 2 -seedDemo YES -startPage label -shotScan YES
-11a-typenschild-ganzer-ablauf -shotStage 2 -seedDemo YES -startPage label -shotCameraPreview YES -shotState flow
+# Echter Ablauf mit Foto: „-shotScan NO“ schaltet nichts ein, das Foto-Skript wartet dadurch aber 11 s bis zum Ergebnis.
+11a-typenschild-ganzer-ablauf -shotStage 2 -seedDemo YES -startPage label -shotCameraPreview YES -shotState flow -shotScan NO
 12-pruefung-fehler -shotStage 2 -seedDemo YES -startPage check -shotState bad
 13-tastatur -shotStage 2 -seedDemo YES -startPage keyboard
 13a-tastatur-ausgeschaltet -shotStage 2 -seedDemo YES -startPage keyboard -shotState dark

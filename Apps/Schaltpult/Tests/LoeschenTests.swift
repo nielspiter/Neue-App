@@ -1,5 +1,6 @@
 import PhotoCore
 import Security
+import SwiftUI
 import XCTest
 @testable import Schaltpult
 
@@ -78,5 +79,46 @@ final class LoeschenTests: XCTestCase {
             XCTAssertEqual(CoreText.current("capture.denied"), T("core.capture.denied"))
         }
         for i in keys.indices { XCTAssertEqual(Set(stand.values.map { $0[i] }).count, 3, keys[i]) }
+    }
+}
+
+/// Runde 10, 1: Zapuno hat eine eigene Kamera, ausgewertet und gezählt wird weiter im Kern. Der ganze Weg vom Foto bis zum Ergebnis.
+@MainActor
+final class SchildAblaufTests: XCTestCase {
+    /// Zeigt die Seite mit einem schon aufgenommenen Foto. Kein Vermittler: Ausgewertet wird das Beispiel, nichts geht hinaus.
+    private func seite(beispiel: Data?) throws -> (UIWindow, CoreServices) {
+        var config = AppRecipe.config
+        config.proxy = ProxyConfig(baseURL: nil, sharedSecret: "")
+        let core = CoreServices(config: config, paywall: AppRecipe.paywall, demoResult: beispiel)
+        core.giveAIConsent()
+        let store = TVStore(defaults: UserDefaults(suiteName: "test-\(UUID().uuidString)")!), nav = AppNav()
+        let connector = Connector(store: store, nav: nav) { false }
+        nav.path = [.label]
+        let view = LabelScanView(photo: ShotLabelPage.photo).environment(core).environment(store).environment(nav).environment(connector)
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        window.rootViewController = UIHostingController(rootView: view)
+        window.isHidden = false
+        return (window, core)
+    }
+
+    func testFotoWirdAusgewertetUndGezaehlt() async throws {
+        let pfad = try XCTUnwrap(Bundle.main.url(forResource: "DemoLabel", withExtension: "json"))
+        let (window, core) = try seite(beispiel: Data(contentsOf: pfad))
+        defer { window.isHidden = true; core.withdrawAIConsent() }
+        let vorher = core.gate.freeScansLeft
+        try XCTSkipIf(vorher == 0, "In diesem Simulator sind die Gratis-Prüfungen schon verbraucht")
+        for _ in 0..<200 where core.gate.freeScansLeft == vorher { try await Task.sleep(nanoseconds: 100_000_000) }
+        XCTAssertEqual(core.gate.freeScansLeft, vorher - 1, "genau eine Gratis-Prüfung")
+        try await Task.sleep(nanoseconds: 1_000_000_000)
+        XCTAssertEqual(core.gate.freeScansLeft, vorher - 1, "und nicht noch einmal")
+    }
+
+    func testGescheitertKostetNichts() async throws {
+        let (window, core) = try seite(beispiel: nil)
+        defer { window.isHidden = true; core.withdrawAIConsent() }
+        let vorher = core.gate.freeScansLeft
+        try await Task.sleep(nanoseconds: 3_000_000_000)
+        XCTAssertEqual(core.gate.freeScansLeft, vorher)
     }
 }
