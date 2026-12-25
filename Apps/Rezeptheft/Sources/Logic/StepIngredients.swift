@@ -225,9 +225,9 @@ enum StepIngredients {
 
     /// Grundwörter, mit denen ein Schritt eine zusammengesetzte Zutat meint (Deutsch, Niederländisch; ohne Akzente).
     private static let baseNouns = list("""
-        azijn bloem bohnen bonen boter bouillon brood brot bruhe butter essig fleisch honig joghurt kaas kartoffeln kase linsen mehl
-        melk milch nudeln ol olie pfeffer pilze reis rijst saft sahne salz sauce saus schinken schokolade senf sosse suiker tomaten
-        wein wijn zucker zwiebeln
+        azijn beeren bloem bohnen bonen boter bouillon brood brot bruhe butter essig fleisch fond hackfleisch honig joghurt kaas
+        kartoffeln kase linsen mehl melk milch nudeln nusse ol olie pfeffer pilze reis rijst saft sahne salz sauce saus schinken
+        schokolade senf sosse suiker tomaten wein wijn wurst zucker zwiebeln
         """)
 
     /// Tätigkeiten, die eine Zutat nennen („saler et poivrer“, „salpimienta“).

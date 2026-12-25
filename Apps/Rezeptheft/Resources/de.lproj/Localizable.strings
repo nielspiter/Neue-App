@@ -72,8 +72,8 @@
 "paywall.free" = "Ohne Abo bleiben Wochenplan, Einkaufsliste, Kochmodus und selbst geschriebene Rezepte unbegrenzt.";
 
 /* Fragebogen */
-"q.welcome.title" = "Ihre Rezepte auf einen Blick";
-"q.welcome.sub" = "Aus einem Link wird ein Rezept, daraus Ihr Wochenplan und die Einkaufsliste.";
+"q.welcome.title" = "Aus einem Link wird Ihr Rezept";
+"q.welcome.sub" = "Planen Sie damit die Woche. CookTab rechnet die Einkaufsliste zusammen.";
 "q.household.title" = "Für wie viele Personen kochen Sie meistens?";
 "q.household.1" = "Für mich";
 "q.household.2" = "Zu zweit";
@@ -280,8 +280,7 @@
 "tab.add" = "Rezept";
 "home.day.today" = "heute";
 "home.day.free" = "frei";
-"home.today.stamp" = "Heute · %@";
-"home.recipe" = "Rezept ansehen";
+"home.today.stamp" = "Heute %@";
 "stamp.web" = "Webseite";
 "stamp.photo" = "Kochbuch";
 "stamp.screenshot" = "Bildschirmfoto";
@@ -337,7 +336,7 @@
 "shop.store" = "Im Laden";
 "shop.store.hint" = "Zeigt eine Zutat nach der anderen, groß zum Abhaken.";
 "shop.store.list" = "Liste";
-"shop.store.left" = "noch %d";
+"shop.store.left" = "noch %d Zutaten";
 "shop.store.inCart" = "Im Wagen";
 "shop.noAmount" = "Ohne feste Menge";
 "shop.undo" = "Rückgängig";
@@ -438,7 +437,7 @@
 "home.shop.nothing" = "nichts offen";
 "plan.entry.cooked" = "Gekocht";
 "cook.finished.title" = "Guten Appetit!";
-"cook.finished.text" = "„%@“ ist gekocht.";
+"cook.finished.text" = "%1$@ für %2$@, fertig gekocht.";
 "cook.finished.note" = "Notiz fürs nächste Mal";
 "shop.progress" = "%1$d offen, %2$d besorgt";
 "review.person" = "Von wem?";
@@ -461,7 +460,7 @@
 "plus.perMonth" = "%@ im Monat";
 "plus.example" = "Beispiele";
 
-/* Bildwelt Aufgeschnitten: fehlende Zutaten, Kochfortschritt, Timer, Fotos, Rückfragen */
+/* fehlende Zutaten, Kochfortschritt, Timer, Fotos, Rückfragen */
 "home.example" = "Beispiel: %@";
 "home.missing" = "Es fehlen noch %d Zutaten";
 "home.missing.one" = "Es fehlt noch %d Zutat";
@@ -490,12 +489,17 @@
 "plus.trialDays" = "%d Tage gratis";
 "plus.trialDays.one" = "%d Tag gratis";
 "plus.noTrial" = "ohne Gratis-Tage";
-"plus.free" = "Gratis: %d Importe pro Woche, Plan und Einkauf unbegrenzt";
-"flow.plan" = "Woche planen";
-"flow.shop" = "Einkaufsliste fertig";
+"plus.free" = "Gratis bleiben %d Importe pro Woche, der Wochenplan und die Einkaufsliste.";
 "ready.week" = "Ihre Woche, noch frei";
 "demo.bolognese.title" = "Tagliatelle Bolognese";
 "demo.bolognese.ing" = "400 g Tagliatelle|400 g Rinderhackfleisch|1 Zwiebel|2 Knoblauchzehen|400 g Tomaten aus der Dose|2 EL Olivenöl|40 g Parmesan, gerieben|Salz|frisches Basilikum";
 "demo.bolognese.steps" = "Zwiebel und Knoblauch fein würfeln und im Olivenöl glasig dünsten.|Hackfleisch zugeben und kräftig anbraten.|Tomaten zugeben, salzen und 30 Minuten leise köcheln lassen.|Tagliatelle bissfest kochen.|Mit der Soße mischen, Parmesan und Basilikum darüberstreuen.";
 "settings.people.less" = "Eine Person weniger";
 "settings.people.more" = "Eine Person mehr";
+"shop.store.left.one" = "noch %d Zutat";
+"shop.store.aisle" = "%1$d von %2$d Zutaten erledigt";
+"shop.store.aisle.one" = "%1$d von %2$d Zutat erledigt";
+"books.all.count" = "Alle %d Rezepte";
+"books.all.count.one" = "%d Rezept";
+"plus.more" = "und jedes weitere";
+"plus.month" = "im Monat";

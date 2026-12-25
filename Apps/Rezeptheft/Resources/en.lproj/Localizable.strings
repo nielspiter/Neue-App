@@ -72,8 +72,8 @@
 "paywall.free" = "Without a subscription, the weekly plan, shopping list, cook mode and recipes you write yourself stay unlimited.";
 
 /* Onboarding */
-"q.welcome.title" = "Your recipes at a glance";
-"q.welcome.sub" = "A link becomes a recipe, then your weekly plan and your shopping list.";
+"q.welcome.title" = "One link becomes your recipe";
+"q.welcome.sub" = "Use it to plan your week. CookTab adds up the shopping list.";
 "q.household.title" = "How many people do you usually cook for?";
 "q.household.1" = "Just me";
 "q.household.2" = "Two of us";
@@ -281,7 +281,6 @@
 "home.day.today" = "today";
 "home.day.free" = "free";
 "home.today.stamp" = "Today · %@";
-"home.recipe" = "View recipe";
 "stamp.web" = "Website";
 "stamp.photo" = "Cookbook";
 "stamp.screenshot" = "Screenshot";
@@ -337,7 +336,7 @@
 "shop.store" = "In the shop";
 "shop.store.hint" = "Shows one item at a time, large, to tick off.";
 "shop.store.list" = "List";
-"shop.store.left" = "%d left";
+"shop.store.left" = "%d ingredients left";
 "shop.store.inCart" = "In the cart";
 "shop.noAmount" = "No fixed amount";
 "shop.undo" = "Undo";
@@ -438,7 +437,7 @@
 "home.shop.nothing" = "nothing to buy";
 "plan.entry.cooked" = "Cooked";
 "cook.finished.title" = "Enjoy your meal!";
-"cook.finished.text" = "“%@” is cooked.";
+"cook.finished.text" = "%1$@ for %2$@, cooked and ready.";
 "cook.finished.note" = "Note for next time";
 "shop.progress" = "%1$d to buy, %2$d bought";
 "review.person" = "Whose recipe?";
@@ -461,7 +460,7 @@
 "plus.perMonth" = "%@ a month";
 "plus.example" = "Examples";
 
-/* Bildwelt Aufgeschnitten: fehlende Zutaten, Kochfortschritt, Timer, Fotos, Rückfragen */
+/* fehlende Zutaten, Kochfortschritt, Timer, Fotos, Rückfragen */
 "home.example" = "Example: %@";
 "home.missing" = "%d ingredients still missing";
 "home.missing.one" = "%d ingredient still missing";
@@ -490,12 +489,17 @@
 "plus.trialDays" = "%d days free";
 "plus.trialDays.one" = "%d day free";
 "plus.noTrial" = "no free days";
-"plus.free" = "Free: %d imports a week, unlimited plan and shopping list";
-"flow.plan" = "Plan your week";
-"flow.shop" = "Shopping list ready";
+"plus.free" = "%d imports a week, the weekly plan and the shopping list stay free.";
 "ready.week" = "Your week, still free";
 "demo.bolognese.title" = "Tagliatelle bolognese";
 "demo.bolognese.ing" = "400 g tagliatelle|400 g ground beef|1 onion|2 garlic cloves|400 g canned tomatoes|2 tbsp olive oil|40 g parmesan, grated|salt|fresh basil";
 "demo.bolognese.steps" = "Finely dice the onion and garlic and soften them in the olive oil.|Add the ground beef and brown it well.|Add the tomatoes, season with salt and simmer gently for 30 minutes.|Cook the tagliatelle until al dente.|Toss with the sauce and scatter parmesan and basil on top.";
 "settings.people.less" = "One person less";
 "settings.people.more" = "One person more";
+"shop.store.left.one" = "%d ingredient left";
+"shop.store.aisle" = "%1$d of %2$d ingredients done";
+"shop.store.aisle.one" = "%1$d of %2$d ingredient done";
+"books.all.count" = "All %d recipes";
+"books.all.count.one" = "%d recipe";
+"plus.more" = "and every other one";
+"plus.month" = "per month";

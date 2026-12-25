@@ -3,7 +3,7 @@ import SwiftData
 import UIKit
 import PhotoCore
 
-/// Rezeptseite: Titel, Zeit und Herkunft, darunter flach die aufgeschnittenen Zutaten (oder das eigene Foto). Ein Umschalter
+/// Rezeptseite: oben von Rand zu Rand die Zutaten in ihrer Menge (oder das eigene Foto), darunter Titel, Zeit und Herkunft. Ein Umschalter
 /// zeigt Zutaten (mit Mengen für die gewählte Portionenzahl) oder die Schritte; unten fest Planen · Jetzt kochen.
 struct RecipeDetailView: View {
     @Bindable var recipe: SavedRecipe
@@ -57,37 +57,34 @@ struct RecipeDetailView: View {
     }
 
     var body: some View {
-        let photo = recipe.photo
-        return ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                if let photo {
-                    RezeptFotoKopf(image: photo, zutaten: recipe.zutaten, shape: large ? 2 : 1.35)
-                }
+        GeometryReader { proxy in
+            let top = proxy.safeAreaInsets.top
+            ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    header
-                    // Sehr große Schrift: Die Knöpfe stehen oben und rollen mit, unten bleibt der ganze Platz für den Text.
-                    if large { actionButtons.padding(.top, 16) }
-                    // Ohne Foto nur eine ruhige Reihe: Die Zutaten stehen gleich darunter als Liste, groß liegen sie auf der Startseite.
-                    if photo == nil, !large {
-                        Auslage(recipe.zutaten, factor: factor, ratio: 0.26, minColumns: 8, even: true)
+                    BildKopf(zutaten: recipe.zutaten, foto: recipe.photo, factor: factor, top: top, knoepfe: 0,
+                             height: top + (proxy.size.width * (large ? 0.3 : (recipe.photo == nil ? 0.43 : 0.62))).rounded())
+                    VStack(alignment: .leading, spacing: 0) {
+                        header
+                        // Sehr große Schrift: Die Knöpfe stehen oben und rollen mit, unten bleibt der ganze Platz für den Text.
+                        if large { actionButtons.padding(.top, 16) }
+                        switcher
                             .padding(.top, 14)
+                        if showSteps {
+                            steps.padding(.top, 14)
+                        } else {
+                            ingredients.padding(.top, 10)
+                            toListButton
+                        }
+                        note
+                            .padding(.top, 28)
                     }
-                    switcher
-                        .padding(.top, 18)
-                    if showSteps {
-                        steps.padding(.top, 14)
-                    } else {
-                        ingredients.padding(.top, 6)
-                        toListButton
-                    }
-                    note
-                        .padding(.top, 28)
+                    .padding(.horizontal, 20)
+                    .padding(.top, 16)
                 }
-                .padding(.horizontal, 20)
-                .padding(.top, photo == nil ? 4 : 18)
+                .rollEnde()
+                .padding(.bottom, 32)
             }
-            .rollEnde()
-            .padding(.bottom, 32)
+            .scrollClipDisabled()
         }
         .scrollDismissesKeyboard(.interactively)
         .screenBg()
@@ -139,13 +136,22 @@ struct RecipeDetailView: View {
         }
     }
 
-    /// Symbol in der Navigationsleiste: ohne eigenen Kreis, den setzt iOS 26 selbst.
+    /// Symbol in der Navigationsleiste auf dem Bild: Den Kreis dahinter setzt iOS 26 selbst.
+    @ViewBuilder
     private func toolbarIcon(_ symbol: String) -> some View {
-        Image(systemName: symbol)
+        let icon = Image(systemName: symbol)
             .font(.system(size: 17, weight: .semibold))
             .foregroundStyle(Palette.ink)
-            .frame(minWidth: 40, minHeight: 44)
-            .contentShape(Rectangle())
+        if #available(iOS 26, *) {
+            icon
+                .frame(minWidth: 40, minHeight: 44)
+                .contentShape(Rectangle())
+        } else {
+            icon
+                .frame(width: 40, height: 40)
+                .background(Circle().fill(Palette.bg))
+                .contentShape(Circle())
+        }
     }
 
     /// Kopf: Titel, „von Oma“, Zeit und Kochbuch, Quelle.
@@ -270,8 +276,7 @@ struct RecipeDetailView: View {
     }
 
     private var ingredients: some View {
-        let sources = recipe.parsedIngredients
-        return VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: 0) {
             Adaptive(spacing: 8) {
                 Text(T("detail.amountFor"))
                     .font(Typo.body())
@@ -293,21 +298,21 @@ struct RecipeDetailView: View {
             }
             ForEach(Array(lines.enumerated()), id: \.offset) { index, line in
                 Hairline()
-                ingredientRow(index, line: line, source: index < sources.count ? sources[index] : nil)
+                ingredientRow(index, line: line)
             }
         }
     }
 
-    /// Zutat antippen = abhaken (durchgestrichen); nur für diesen Besuch der Seite. links die Form, dann Menge und Name.
-    private func ingredientRow(_ index: Int, line: IngredientLine, source: IngredientLine?) -> some View {
+    /// Zutat antippen = abhaken (durchgestrichen); nur für diesen Besuch der Seite.
+    private func ingredientRow(_ index: Int, line: IngredientLine) -> some View {
         let done = ticked.contains(index)
         return Button {
             Haptics.tick()
             if done { ticked.remove(index) } else { ticked.insert(index) }
         } label: {
-            ZutatZeile(line: line, source: source, faded: done)
-                .padding(.vertical, 7)
-                .frame(minHeight: 47)
+            ZutatZeile(line: line, faded: done)
+                .padding(.vertical, 8)
+                .frame(minHeight: 48)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

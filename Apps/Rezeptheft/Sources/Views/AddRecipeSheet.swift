@@ -331,7 +331,6 @@ struct AddRecipeSheet: View {
         ZStack {
             Palette.bg.opacity(0.92).ignoresSafeArea()
             VStack(spacing: 14) {
-                Zeichen(width: 96)
                 ProgressView().tint(Palette.ink)
                 Text(T("add.reading"))
                     .font(Typo.section())

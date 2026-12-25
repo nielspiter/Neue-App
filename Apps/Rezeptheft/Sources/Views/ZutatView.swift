@@ -2,43 +2,15 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-// Bildwelt „Aufgeschnitten“: Zutaten als flache Formen. Eine Regel überall: Punkt = noch frei oder noch nicht dabei, Form = da.
-// Rechnung: Logic/Auslage.swift, Zeichnungen: Logic/ZutatFormen.swift. Alle Bilder hier sind für VoiceOver ausgeblendet,
-// der Text daneben trägt die ganze Aussage.
+// Bildsprache „Die Menge ist das Bild“ in der Oberfläche: große Bilder, Kacheln, einzelne Zutaten, Schilder.
+// Rechnung: Logic/MengenBild.swift, Zeichnung: Logic/MengenMaler.swift. Gezeichnet wird im Hintergrund und einmal je Größe; bis
+// dahin steht die Farbe des Grundes da. Alle Bilder sind für VoiceOver ausgeblendet, der Text daneben trägt die ganze Aussage.
 
-/// Gelesene Pfade und Zutaten merken: Listen zeichnen oft, beides ändert sich selten.
+/// Zutaten eines Rezepts merken: Listen zeichnen oft, das Rezept ändert sich selten.
 @MainActor
 enum ZutatCache {
-    struct Layer: Sendable {
-        let path: Path
-        let color: Color
-        /// 0 = gefüllte Fläche.
-        let line: CGFloat
-    }
-
-    private static var drawings: [ZutatForm: [Layer]] = [:]
-    private static var outlines: [ZutatForm: CGRect] = [:]
     private static var forms: [String: ZutatForm] = [:]
     private static var recipes: [Int: [RezeptZutat]] = [:]
-
-    static func drawing(_ form: ZutatForm) -> [Layer] {
-        if let known = drawings[form] { return known }
-        let made = form.parts.map { part in
-            Layer(path: ZutatPfad.path(part.path), color: color(part.hex), line: CGFloat(part.line))
-        }
-        drawings[form] = made
-        return made
-    }
-
-    /// Sichtbarer Umriss einer Zeichnung in ihrem Feld 100 × 100.
-    static func outline(_ form: ZutatForm) -> CGRect {
-        if let known = outlines[form] { return known }
-        let made = drawing(form).reduce(CGRect.null) { box, layer in
-            box.union(layer.path.boundingRect.insetBy(dx: -layer.line / 2, dy: -layer.line / 2))
-        }
-        outlines[form] = made
-        return made
-    }
 
     static func form(_ name: String, unit: MeasureUnit? = nil) -> ZutatForm {
         let key = name + "|" + (unit?.rawValue ?? "")
@@ -61,10 +33,6 @@ enum ZutatCache {
         recipes[key] = made
         return made
     }
-
-    private static func color(_ hex: UInt32) -> Color {
-        Color(.sRGB, red: Double((hex >> 16) & 0xFF) / 255, green: Double((hex >> 8) & 0xFF) / 255, blue: Double(hex & 0xFF) / 255, opacity: 1)
-    }
 }
 
 extension SavedRecipe {
@@ -75,101 +43,342 @@ extension SavedRecipe {
     var photo: UIImage? { imageData.flatMap { UIImage(data: $0) } }
 }
 
-/// Liest die Pfade aus ZutatFormen.swift (nur M, L, C und Z, alles in absoluten Zahlen).
-enum ZutatPfad {
-    static func path(_ text: String) -> Path {
-        var path = Path()
-        var command: Character = "M"
-        var numbers: [CGFloat] = []
-        var digits = ""
+// MARK: - Zeichnen und merken
 
-        func endNumber() {
-            if let value = Double(digits) { numbers.append(CGFloat(value)) }
-            digits = ""
-        }
-        func endCommand() {
-            endNumber()
-            var index = 0
-            func point() -> CGPoint {
-                defer { index += 2 }
-                return CGPoint(x: numbers[index], y: numbers[index + 1])
-            }
-            switch command {
-            case "M" where numbers.count == 2: path.move(to: point())
-            case "L" where numbers.count == 2: path.addLine(to: point())
-            case "C" where numbers.count == 6:
-                let first = point(), second = point(), end = point()
-                path.addCurve(to: end, control1: first, control2: second)
-            case "Z": path.closeSubpath()
-            default: break
-            }
-            numbers = []
-        }
+/// Wunsch nach einem Schild an einer Zutat; die Lage rechnet der Zeichner.
+struct SchildWunsch: Hashable, Sendable {
+    /// Stelle in der Zutatenliste.
+    var zutat: Int
+    var width: Double
+    var height: Double
+}
 
-        var started = false
-        for character in text {
-            switch character {
-            case "M", "L", "C", "Z":
-                if started { endCommand() }
-                started = true
-                command = character
-            case " ": endNumber()
-            default: digits.append(character)
+/// Alles, was ein fertiges Bild bestimmt. Gleicher Auftrag, gleiches Bild.
+struct BildAuftrag: Hashable, Sendable {
+    enum Art: Hashable, Sendable {
+        /// Ganze Breite: Komposition ab der Höhe `oben`, darüber nur die Farbe des Grundes. `step`: Stand beim Kochen.
+        case feld(step: Int?)
+        /// Komposition füllt die Fläche und wird mittig beschnitten.
+        case kachel
+        /// Das fertige Gericht auf dem Teller.
+        case gericht
+        /// Eine Zutat ohne Grund.
+        case einzeln(ZutatForm)
+    }
+
+    var art: Art
+    var zutaten: [RezeptZutat] = []
+    var factor: Double = 1
+    var oben: Double = 0
+    var schilder: [SchildWunsch] = []
+    var width: Double
+    var height: Double
+    var scale: Double
+}
+
+/// Fertiges Bild mit den Mitten der Schilder.
+struct FertigesBild: @unchecked Sendable {
+    let image: CGImage
+    let schilder: [CGPoint]
+}
+
+enum MengenBildner {
+    private final class Schluessel: NSObject {
+        let auftrag: BildAuftrag
+
+        init(_ auftrag: BildAuftrag) { self.auftrag = auftrag }
+
+        override var hash: Int { auftrag.hashValue }
+        override func isEqual(_ object: Any?) -> Bool { (object as? Schluessel)?.auftrag == auftrag }
+    }
+
+    private final class Ablage {
+        let bild: FertigesBild
+
+        init(_ bild: FertigesBild) { self.bild = bild }
+    }
+
+    private static let bilder: NSCache<Schluessel, Ablage> = {
+        let cache = NSCache<Schluessel, Ablage>()
+        cache.totalCostLimit = 90 * 1024 * 1024
+        return cache
+    }()
+
+    /// Anordnungen merken: Dasselbe Rezept steht oft in mehreren Größen und beim Kochen in jedem Schritt.
+    private static let plaene = PlanAblage()
+
+    static func gemerkt(_ auftrag: BildAuftrag) -> FertigesBild? {
+        bilder.object(forKey: Schluessel(auftrag))?.bild
+    }
+
+    /// Im Hintergrund zeichnen. Nil, wenn die Ansicht inzwischen etwas anderes zeigt.
+    static func bild(_ auftrag: BildAuftrag) async -> FertigesBild? {
+        if let known = gemerkt(auftrag) { return known }
+        return await Task.detached(priority: .userInitiated) { MengenBildner.zeichne(auftrag) }.value
+    }
+
+    /// Sofort zeichnen, nur für einzelne kleine Zutaten.
+    static func sofort(_ auftrag: BildAuftrag) -> FertigesBild? { gemerkt(auftrag) ?? zeichne(auftrag) }
+
+    /// So nah liegen Schilder an den Kanten.
+    static let rand: Double = 20
+
+    static func zeichne(_ auftrag: BildAuftrag) -> FertigesBild? {
+        let w = Int((auftrag.width * auftrag.scale).rounded(.up)), h = Int((auftrag.height * auftrag.scale).rounded(.up))
+        guard w > 0, h > 0, w < 6000, h < 6000, let space = CGColorSpace(name: CGColorSpace.sRGB),
+              let c = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: 0, space: space,
+                                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+        // y nach unten, eine Einheit = ein Punkt.
+        c.translateBy(x: 0, y: CGFloat(h))
+        c.scaleBy(x: CGFloat(auftrag.scale), y: -CGFloat(auftrag.scale))
+        let maler = MengenMaler(c: c)
+        var orte: [CGPoint] = []
+        if case .einzeln = auftrag.art {} else {
+            c.setFillColor(MengenMaler.farbe(MengenBild.grund(auftrag.zutaten)))
+            c.fill(CGRect(x: 0, y: 0, width: auftrag.width + 1, height: auftrag.height + 1))
+        }
+        switch auftrag.art {
+        case .feld(let step):
+            let plan = plaene.plan(auftrag.zutaten, factor: auftrag.factor)
+            let b = auftrag.width / MengenBild.breite
+            orte = schildOrte(auftrag, plan: plan)
+            let zonen = zip(auftrag.schilder, orte).map { wunsch, ort in
+                FreieZone(x: (Double(ort.x) - wunsch.width / 2) / b, y: (Double(ort.y) - wunsch.height / 2 - auftrag.oben) / b,
+                          width: wunsch.width / b, height: wunsch.height / b)
+            }
+            c.translateBy(x: 0, y: CGFloat(auftrag.oben))
+            c.scaleBy(x: CGFloat(b), y: CGFloat(b))
+            maler.feld(plan, zutaten: auftrag.zutaten, step: step, zonen: zonen)
+        case .kachel:
+            let plan = plaene.plan(auftrag.zutaten, factor: auftrag.factor)
+            let b = max(auftrag.width / MengenBild.breite, auftrag.height / MengenBild.hoehe)
+            c.translateBy(x: CGFloat((auftrag.width - MengenBild.breite * b) / 2), y: CGFloat((auftrag.height - MengenBild.hoehe * b) / 2))
+            c.scaleBy(x: CGFloat(b), y: CGFloat(b))
+            maler.feld(plan, zutaten: auftrag.zutaten)
+        case .gericht:
+            let radius = max(20, min(auftrag.width * 0.4377, (auftrag.height - auftrag.oben - 36) / 2))
+            c.translateBy(x: CGFloat(auftrag.width / 2), y: CGFloat(auftrag.oben + 4 + radius))
+            maler.gericht(auftrag.zutaten, radius: radius)
+        case .einzeln(let form):
+            let b = min(auftrag.width, auftrag.height) / 100
+            c.translateBy(x: CGFloat(auftrag.width / 2), y: CGFloat(auftrag.height / 2))
+            c.scaleBy(x: CGFloat(b), y: CGFloat(b))
+            maler.einzeln(form)
+        }
+        guard let image = c.makeImage() else { return nil }
+        let made = FertigesBild(image: image, schilder: orte)
+        bilder.setObject(Ablage(made), forKey: Schluessel(auftrag), cost: w * h * 4)
+        return made
+    }
+
+    /// Jedes Schild sitzt auf seiner Zutat, ganz im Bild und nie über einem anderen.
+    static func schildOrte(_ auftrag: BildAuftrag, plan: MengenPlan) -> [CGPoint] {
+        let b = auftrag.width / MengenBild.breite
+        var belegt: [CGRect] = []
+        return auftrag.schilder.map { wunsch -> CGPoint in
+            var x = MengenBild.breite / 2, y = MengenBild.hoehe / 2
+            let stuecke = plan.stuecke.filter { $0.zutat == wunsch.zutat }
+            if stuecke.count == 2 {
+                x = (stuecke[0].x + stuecke[1].x) / 2
+                y = (stuecke[0].y + stuecke[1].y) / 2
+            } else if let erstes = stuecke.first {
+                x = erstes.x
+                y = erstes.y
+            } else if let haufen = plan.streu.first(where: { $0.zutat == wunsch.zutat }) {
+                x = haufen.x
+                y = haufen.y
+            }
+            let halfW = wunsch.width / 2, halfH = wunsch.height / 2
+            let left = rand + halfW, right = max(rand + halfW, auftrag.width - rand - halfW)
+            let top = auftrag.oben + 10 + halfH, bottom = max(auftrag.oben + 10 + halfH, auftrag.height - 12 - halfH)
+            let cx = min(right, max(left, x * b))
+            let wish = min(bottom, max(top, y * b + auftrag.oben))
+            // Nächster freier Platz über oder unter der Zutat, möglichst ohne ein anderes Stück zu verdecken.
+            let andere = plan.stuecke.filter { $0.zutat != wunsch.zutat && !Stoff.von($0.form).istFluss }.map { stueck -> CGRect in
+                let r = stueck.r * b * 0.7
+                return CGRect(x: stueck.x * b - r, y: stueck.y * b + auftrag.oben - r, width: r * 2, height: r * 2)
+            }
+            let cy = freieHoehe(wish, in: top...bottom, cx: cx, wunsch, ohne: belegt.map { $0.insetBy(dx: -8, dy: -6) } + andere)
+                ?? freieHoehe(wish, in: top...bottom, cx: cx, wunsch, ohne: belegt.map { $0.insetBy(dx: -8, dy: -6) }) ?? wish
+            belegt.append(CGRect(x: cx - halfW, y: cy - halfH, width: wunsch.width, height: wunsch.height))
+            return CGPoint(x: cx, y: cy)
+        }
+    }
+
+    private static func freieHoehe(_ wish: Double, in range: ClosedRange<Double>, cx: Double, _ wunsch: SchildWunsch, ohne belegt: [CGRect]) -> Double? {
+        for shift in stride(from: 0.0, through: 400, by: 3) {
+            for y in [wish - shift, wish + shift] where range.contains(y) {
+                let rect = CGRect(x: cx - wunsch.width / 2, y: y - wunsch.height / 2, width: wunsch.width, height: wunsch.height)
+                if !belegt.contains(where: { $0.intersects(rect) }) { return y }
             }
         }
-        if started { endCommand() }
-        return path
+        return nil
     }
 }
 
-enum ZutatMaler {
-    /// Zeichnet eine Form (Feld 100 × 100) in `rect`.
-    static func draw(_ layers: [ZutatCache.Layer], in rect: CGRect, context: GraphicsContext) {
-        var inner = context
-        inner.translateBy(x: rect.minX, y: rect.minY)
-        inner.scaleBy(x: rect.width / 100, y: rect.height / 100)
-        for layer in layers {
-            if layer.line > 0 {
-                inner.stroke(layer.path, with: .color(layer.color), style: StrokeStyle(lineWidth: layer.line, lineCap: .round, lineJoin: .round))
-            } else {
-                inner.fill(layer.path, with: .color(layer.color))
-            }
-        }
+/// Gerechnete Anordnungen, von mehreren Hintergrundaufgaben zugleich genutzt.
+private final class PlanAblage: @unchecked Sendable {
+    private struct Key: Hashable {
+        let zutaten: [RezeptZutat]
+        let factor: Double
     }
 
-    /// Schmaler Rand in der Farbe des Grundes, damit sich Zutaten voreinander klar trennen.
-    static func cut(_ layers: [ZutatCache.Layer], in rect: CGRect, width: CGFloat, color: Color, context: GraphicsContext) {
-        var inner = context
-        inner.translateBy(x: rect.minX, y: rect.minY)
-        inner.scaleBy(x: rect.width / 100, y: rect.height / 100)
-        let edge = width * 2 / rect.width * 100
-        for layer in layers {
-            inner.stroke(layer.path, with: .color(color), style: StrokeStyle(lineWidth: layer.line + edge, lineCap: .round, lineJoin: .round))
-            if layer.line == 0 { inner.fill(layer.path, with: .color(color)) }
-        }
+    private let lock = NSLock()
+    private var plans: [Key: MengenPlan] = [:]
+
+    func plan(_ zutaten: [RezeptZutat], factor: Double) -> MengenPlan {
+        let key = Key(zutaten: zutaten, factor: factor)
+        lock.lock()
+        let known = plans[key]
+        lock.unlock()
+        if let known { return known }
+        let made = MengenBild.plan(zutaten, factor: factor)
+        lock.lock()
+        if plans.count > 300 { plans.removeAll() }
+        plans[key] = made
+        lock.unlock()
+        return made
     }
 }
 
-/// Eine Zutat. Füllt das Feld, das ihr die Umgebung gibt.
-struct ZutatBild: View {
-    let form: ZutatForm
+// MARK: - Bilder
+
+/// Ein Bild aus Zutaten in der Größe, die ihm die Umgebung gibt.
+struct MengenAnsicht: View {
+    let zutaten: [RezeptZutat]
+    var art: BildAuftrag.Art = .kachel
+    var factor: Double = 1
+    var oben: CGFloat = 0
+    var schilder: [Schild] = []
+    @Environment(\.displayScale) private var scale
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var letztes: Gezeigt?
+
+    private struct Gezeigt {
+        let auftrag: BildAuftrag
+        let bild: FertigesBild
+    }
 
     var body: some View {
-        let layers = ZutatCache.drawing(form)
-        Canvas { context, size in
-            let side = min(size.width, size.height)
-            let area = CGRect(x: (size.width - side) / 2, y: (size.height - side) / 2, width: side, height: side)
-            ZutatMaler.draw(layers, in: area.insetBy(dx: side * 0.01, dy: side * 0.01), context: context)
+        GeometryReader { proxy in
+            let auftrag = self.auftrag(proxy.size)
+            let shown = aktuelles(auftrag)
+            ZStack(alignment: .topLeading) {
+                Color(cgColor: MengenMaler.farbe(MengenBild.grund(zutaten)))
+                if let shown {
+                    Image(decorative: shown.bild.image, scale: scale)
+                        .resizable()
+                        .frame(width: proxy.size.width, height: proxy.size.height)
+                        .id(shown.auftrag)
+                        .transition(.opacity)
+                    if shown.auftrag.schilder == auftrag.schilder {
+                        ForEach(Array(zip(schilder, shown.bild.schilder).enumerated()), id: \.offset) { _, pair in
+                            pair.0.position(pair.1)
+                        }
+                    }
+                }
+            }
+            .task(id: auftrag) { await lade(auftrag) }
         }
+        .clipped()
         .accessibilityHidden(true)
+    }
+
+    private func auftrag(_ size: CGSize) -> BildAuftrag {
+        BildAuftrag(art: art, zutaten: zutaten, factor: factor, oben: Double(oben), schilder: schilder.map { $0.wunsch },
+                    width: Double(size.width), height: Double(size.height), scale: Double(scale))
+    }
+
+    /// Schon gezeichnet, sonst beim Weiterblättern so lange das vorige Bild desselben Rezepts.
+    private func aktuelles(_ auftrag: BildAuftrag) -> Gezeigt? {
+        if let known = MengenBildner.gemerkt(auftrag) { return Gezeigt(auftrag: auftrag, bild: known) }
+        guard let letztes, letztes.auftrag.zutaten == auftrag.zutaten, letztes.auftrag.width == auftrag.width,
+              letztes.auftrag.height == auftrag.height else { return nil }
+        return letztes
+    }
+
+    private func lade(_ auftrag: BildAuftrag) async {
+        guard auftrag.width > 0, auftrag.height > 0 else { return }
+        guard let bild = await MengenBildner.bild(auftrag), !Task.isCancelled else { return }
+        withAnimation(reduceMotion || letztes == nil ? nil : .easeInOut(duration: 0.25)) {
+            letztes = Gezeigt(auftrag: auftrag, bild: bild)
+        }
     }
 }
 
-/// Zutat in fester Größe, auf Wunsch blass (abgehakt).
+/// Weißes Schild auf dem Bild: „**320 g** Reis“, beim Kochen mit nur einer Zutat groß und zweizeilig.
+struct Schild: View {
+    /// Stelle in der Zutatenliste.
+    var zutat: Int
+    let menge: String
+    let name: String
+    var gross = false
+    /// Wächst mit der Systemschrift, höchstens um ein Viertel; ab den ganz großen Stufen stehen die Mengen unter dem Bild.
+    var faktor: CGFloat = 1
+
+    private var mengeSize: CGFloat { (gross ? 34 : 17) * faktor }
+    private var nameSize: CGFloat { (gross ? 16 : 17) * faktor }
+
+    private func breite(_ text: String, _ size: CGFloat, _ weight: UIFont.Weight) -> CGFloat {
+        (text as NSString).size(withAttributes: [.font: UIFont.systemFont(ofSize: size, weight: weight)]).width
+    }
+
+    /// Größe mit derselben Schrift gemessen, damit unter dem Schild kein Reiskorn hervorschaut.
+    var wunsch: SchildWunsch {
+        let left = breite(menge, mengeSize, .semibold), right = breite(name, nameSize, .regular)
+        let gap: CGFloat = menge.isEmpty || name.isEmpty ? 0 : 5
+        let content = gross ? max(left, right) : left + gap + right
+        let width = min(content + (gross ? 40 : 28), 300)
+        let zeilen = (menge.isEmpty ? 0 : mengeSize * 1.2) + (name.isEmpty ? 0 : nameSize * 1.3)
+        let height = gross ? zeilen + 18 : 17 * faktor + 17
+        return SchildWunsch(zutat: zutat, width: Double(width.rounded(.up)), height: Double(height.rounded(.up)))
+    }
+
+    var body: some View {
+        let size = wunsch
+        Group {
+            if gross {
+                VStack(alignment: .leading, spacing: 0) {
+                    if !menge.isEmpty { mengeText }
+                    if !name.isEmpty { nameText.foregroundStyle(menge.isEmpty ? Palette.tinte : Palette.tinteLeise) }
+                }
+            } else {
+                HStack(alignment: .firstTextBaseline, spacing: 5) {
+                    if !menge.isEmpty { mengeText }
+                    if !name.isEmpty { nameText.foregroundStyle(Palette.tinte) }
+                }
+            }
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.6)
+        .padding(.horizontal, gross ? 18 : 12)
+        .frame(width: CGFloat(size.width), height: CGFloat(size.height))
+        .background(RoundedRectangle(cornerRadius: gross ? 22 : CGFloat(size.height) / 2, style: .continuous).fill(Palette.schild))
+    }
+
+    private var mengeText: some View {
+        Text(menge)
+            .font(.system(size: mengeSize, weight: .semibold))
+            .foregroundStyle(Palette.tinte)
+    }
+
+    private var nameText: some View { Text(name).font(.system(size: nameSize)) }
+}
+
+extension IngredientLine {
+    /// „Zwiebel“ aus „Zwiebel, fein gewürfelt“: Auf ein Schild passt nur der Name.
+    var kurz: String {
+        let name = IngredientFormat.name(self)
+        return name.split(separator: ",").first.map { $0.trimmingCharacters(in: .whitespaces) } ?? name
+    }
+}
+
+/// Eine Zutat in fester Größe (Listen), auf Wunsch blass (abgehakt).
 struct ZutatIcon: View {
     let form: ZutatForm
     var size: CGFloat
     var faded = false
+    @Environment(\.displayScale) private var scale
 
     @MainActor
     init(_ name: String, unit: MeasureUnit? = nil, size: CGFloat = 32, faded: Bool = false) {
@@ -183,251 +392,67 @@ struct ZutatIcon: View {
     }
 
     var body: some View {
-        ZutatBild(form: form)
-            .frame(width: size, height: size)
-            .opacity(faded ? 0.4 : 1)
-    }
-}
-
-/// Punkt: noch frei oder noch nicht dabei.
-struct FreiPunkt: View {
-    var size: CGFloat
-    var dot: CGFloat = 7
-
-    var body: some View {
-        Circle()
-            .fill(Palette.dot)
-            .frame(width: dot, height: dot)
-            .frame(width: size, height: size)
-            .accessibilityHidden(true)
-    }
-}
-
-// MARK: - Auslage
-
-/// Ordnet die Teile an (Rechnung in `Zutaten.place`). Höhe höchstens `ratio` × Breite.
-struct AuslageLayout: Layout {
-    var big: [Bool]
-    var ratio: CGFloat
-    var minColumns: Int
-
-    private func placed(_ width: CGFloat) -> (rects: [CGRect], height: CGFloat) {
-        Zutaten.place(big, width: width, maxHeight: width * ratio, minColumns: minColumns)
-    }
-
-    private func width(_ proposal: ProposedViewSize) -> CGFloat {
-        guard let width = proposal.width, width.isFinite else { return 353 }
-        return max(1, width)
-    }
-
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let width = self.width(proposal)
-        return CGSize(width: width, height: placed(width).height)
-    }
-
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let rects = placed(bounds.width).rects
-        for (index, view) in subviews.enumerated() where index < rects.count {
-            let rect = rects[index]
-            view.place(at: CGPoint(x: bounds.minX + rect.minX, y: bounds.minY + rect.minY), anchor: .topLeading,
-                       proposal: ProposedViewSize(rect.size))
-        }
-    }
-}
-
-/// Alle Zutaten eines Rezepts, aufgeschnitten und in echter Stückzahl.
-struct Auslage: View {
-    let teile: [Teil]
-    /// Größte Höhe im Verhältnis zur Breite.
-    var ratio: CGFloat = 0.66
-    var minColumns = 5
-    /// Teile erscheinen nacheinander in der Reihenfolge der Schritte (Seite „Guten Appetit!“).
-    var entrance = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var shown = false
-
-    init(_ zutaten: [RezeptZutat], factor: Double = 1, ratio: CGFloat = 0.66, minColumns: Int = 5, entrance: Bool = false, even: Bool = false) {
-        teile = Zutaten.teile(zutaten, factor: factor, even: even)
-        self.ratio = ratio
-        self.minColumns = minColumns
-        self.entrance = entrance
-    }
-
-    var body: some View {
-        let hidden = entrance && !shown
-        let order = Self.order(teile)
-        AuslageLayout(big: teile.map(\.big), ratio: ratio, minColumns: minColumns) {
-            ForEach(teile) { teil in
-                TeilView(teil: teil)
-                    .scaleEffect(hidden && !reduceMotion ? 0.4 : 1)
-                    .opacity(hidden ? 0 : 1)
-                    .animation(reduceMotion ? .easeInOut(duration: 0.2)
-                               : .spring(duration: 0.35).delay(Double(order[teil.id] ?? 0) * 0.04), value: shown)
-                    .transition(reduceMotion ? AnyTransition.opacity : AnyTransition.scale(scale: 0.2).combined(with: .opacity))
+        let auftrag = BildAuftrag(art: .einzeln(form), width: Double(size), height: Double(size), scale: Double(scale))
+        // Helle Zutaten (Mehl, Feta, Eier) stehen auf der Farbe ihres Grundes, sonst wären sie auf Weiß unsichtbar.
+        ZStack {
+            RoundedRectangle(cornerRadius: size * 0.28, style: .continuous)
+                .fill(Color(cgColor: MengenMaler.farbe(Stoff.von(form).grund)))
+            if let bild = MengenBildner.sofort(auftrag) {
+                Image(decorative: bild.image, scale: scale)
+                    .resizable()
+                    .padding(size * 0.08)
             }
         }
-        .frame(maxWidth: .infinity)
-        .animation(reduceMotion ? .easeInOut(duration: 0.2) : .spring(duration: 0.35), value: teile)
-        .onAppear { shown = true }
-        .accessibilityHidden(true)
-    }
-
-    static func order(_ teile: [Teil]) -> [String: Int] {
-        let sorted = teile.enumerated().sorted { ($0.element.firstStep, $0.offset) < ($1.element.firstStep, $1.offset) }
-        return Dictionary(sorted.enumerated().map { ($0.element.element.id, $0.offset) }, uniquingKeysWith: { a, _ in a })
-    }
-}
-
-/// Schlussbild „Guten Appetit!“: Alles, was in den Schritten dazukam, liegt angerichtet auf einem Teller.
-struct FertigTeller: View {
-    let teile: [Teil]
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var shown = false
-
-    init(_ zutaten: [RezeptZutat], factor: Double = 1) {
-        teile = Zutaten.angerichtet(zutaten, factor: factor)
-    }
-
-    var body: some View {
-        let places = Zutaten.tellerPlaetze(teile.count)
-        let order = Auslage.order(teile)
-        GeometryReader { proxy in
-            let side = min(proxy.size.width, proxy.size.height)
-            ZStack(alignment: .topLeading) {
-                Circle().fill(Palette.plate)
-                Circle().fill(Palette.plateInner).padding(side * 0.06)
-                Circle().strokeBorder(Palette.plate, lineWidth: 1.5).padding(side * 0.085)
-                ForEach(Array(teile.enumerated()), id: \.element.id) { index, teil in
-                    let place = index < places.count ? places[index] : .zero
-                    TeilView(teil: teil)
-                        .scaleEffect(shown || reduceMotion ? 1 : 0.4)
-                        .opacity(shown ? 1 : 0)
-                        .animation(reduceMotion ? .easeInOut(duration: 0.2)
-                                   : .spring(duration: 0.35).delay(Double(order[teil.id] ?? 0) * 0.06), value: shown)
-                        .frame(width: place.width * side, height: place.height * side)
-                        .offset(x: place.minX * side, y: place.minY * side)
-                }
-            }
-            .frame(width: side, height: side)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-        }
-        .aspectRatio(1, contentMode: .fit)
-        .onAppear { shown = true }
+        .frame(width: size, height: size)
+        .opacity(faded ? 0.4 : 1)
         .accessibilityHidden(true)
     }
 }
 
-/// Ein Teil: Das zweite Stück liegt nie genau wie das erste (ganze Frucht, gespiegelt oder leicht gedreht).
-private struct TeilView: View {
-    let teil: Teil
-
-    private var form: ZutatForm {
-        switch (teil.form, teil.copy % 2) {
-        case (.zitrone, 1): return .zitroneGanz
-        case (.tomate, 1): return .tomateGanz
-        case (.reis, _): return teil.big ? .reisGross : .reis
-        default: return teil.form
-        }
-    }
-
-    private var turn: Double {
-        guard teil.copy > 0 else { return 0 }
-        return [0, -8, 7, -4][teil.copy % 4]
-    }
-
-    var body: some View {
-        ZutatBild(form: form)
-            .scaleEffect(x: teil.copy % 2 == 1 && form == teil.form ? -1 : 1, y: 1)
-            .rotationEffect(.degrees(turn))
-            .scaleEffect(teil.small ? 0.8 : (teil.copy > 0 ? 0.96 : 1))
-    }
-}
-
-/// Eine Zutat in echter Stückzahl, groß (Einkauf im Laden): ein bis zwei nebeneinander, drei bis sechs im Raster,
-/// darüber und bei Mengen („500 g“) ein einziges Bild.
-struct StueckBild: View {
-    let form: ZutatForm
-    /// Nil oder mehr als sechs: ein Bild, die Zahl steht darunter.
-    let pieces: Int?
-    var height: CGFloat = 176
-
-    var body: some View {
-        let count = pieces.map { (1...6).contains($0) ? $0 : 1 } ?? 1
-        let columns = count <= 2 ? count : (count == 4 ? 2 : 3)
-        let rows = (count + columns - 1) / columns
-        let gap: CGFloat = 14
-        let side = rows == 1 ? (columns == 3 ? height * 0.6 : height) : (height - gap) / 2
-        VStack(alignment: .leading, spacing: gap) {
-            ForEach(0..<rows, id: \.self) { row in
-                HStack(spacing: gap) {
-                    ForEach(0..<columns, id: \.self) { column in
-                        let index = row * columns + column
-                        if index < count {
-                            TeilView(teil: Teil(id: "\(index)", form: form, big: false, small: false, copy: index, firstStep: 0))
-                                .aspectRatio(1, contentMode: .fit)
-                                .frame(maxWidth: side)
-                        }
-                    }
-                }
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityHidden(true)
-    }
-}
-
-// MARK: - Zeichen
-
-/// Kleines Bild eines Rezepts: eine große Hauptzutat, daneben zwei kleine. Ohne Zutaten ein leerer Kreis (freier Platz).
-/// Breite `width`, Höhe 70 % davon.
-struct Zeichen: View {
-    let forms: [ZutatForm]
-    var width: CGFloat
-
-    static let ratio: CGFloat = 0.7
-
-    init(forms: [ZutatForm] = [], width: CGFloat) {
-        self.forms = forms
-        self.width = width
-    }
-
-    init(_ zutaten: [RezeptZutat], width: CGFloat) {
-        self.init(forms: Zutaten.zeichen(zutaten), width: width)
-    }
-
-    var body: some View {
-        let drawings = forms.map { ZutatCache.drawing($0) }
-        Canvas { context, size in
-            let w = size.width
-            if drawings.isEmpty {
-                let side = min(w * 0.5, size.height) - 2
-                let ring = CGRect(x: (w - side) / 2, y: (size.height - side) / 2, width: side, height: side)
-                context.stroke(Path(ellipseIn: ring), with: .color(Palette.dot), lineWidth: 1.6)
-                return
-            }
-            let slots = [CGRect(x: 0, y: 0, width: w * 0.7, height: w * 0.7),
-                         CGRect(x: w * 0.735, y: w * 0.055, width: w * 0.265, height: w * 0.265),
-                         CGRect(x: w * 0.735, y: w * 0.38, width: w * 0.265, height: w * 0.265)]
-            for (index, slot) in slots.enumerated() where index < drawings.count {
-                ZutatMaler.draw(drawings[index], in: slot, context: context)
-            }
-        }
-        .frame(width: width, height: width * Self.ratio)
-        .accessibilityHidden(true)
-    }
-}
-
-/// Bild eines Rezepts in Listen: eigenes Foto, sonst das Zeichen aus seinen Zutaten.
+/// Quadratische Kachel eines Rezepts in Listen: eigenes Foto, sonst das Bild aus seinen Zutaten.
 struct RezeptBild: View {
     let recipe: SavedRecipe
     var width: CGFloat
 
     var body: some View {
         if let photo = recipe.photo {
-            FotoBild(image: photo, radius: min(14, width * 0.16))
-                .frame(width: width, height: width * Zeichen.ratio)
+            FotoBild(image: photo, radius: width * 0.25)
+                .frame(width: width, height: width)
         } else {
-            Zeichen(recipe.zutaten, width: width)
+            ZutatenKachel(zutaten: recipe.zutaten, width: width)
+        }
+    }
+}
+
+/// Quadratische Kachel aus Zutaten; ohne Zutaten eine ruhige graue Fläche.
+struct ZutatenKachel: View {
+    let zutaten: [RezeptZutat]
+    var width: CGFloat
+
+    var body: some View {
+        Group {
+            if zutaten.isEmpty { Palette.soft } else { MengenAnsicht(zutaten: zutaten) }
+        }
+        .frame(width: width, height: width)
+        .clipShape(RoundedRectangle(cornerRadius: width * 0.25, style: .continuous))
+        .accessibilityHidden(true)
+    }
+}
+
+/// Fläche eines Rezepts, die ihr Feld füllt (Fries der Kochbücher, Bezahlseite).
+struct RezeptFlaeche: View {
+    let recipe: SavedRecipe
+
+    var body: some View {
+        if let photo = recipe.photo {
+            Color.clear
+                .overlay { Image(uiImage: photo).resizable().scaledToFill() }
+                .clipped()
+                .accessibilityHidden(true)
+        } else if recipe.zutaten.isEmpty {
+            Palette.soft
+        } else {
+            MengenAnsicht(zutaten: recipe.zutaten)
         }
     }
 }
@@ -447,154 +472,97 @@ struct FotoBild: View {
     }
 }
 
-/// Zutatenzeichen auf einem Foto: ruhige Fläche in der Ecke, damit das Gericht und seine Zutaten zusammen zu sehen sind.
-private struct FotoZeichen: View {
+/// Großes Bild oben auf einer Seite, von Rand zu Rand bis unter die Uhr: das Foto oder die Zutaten.
+/// `top`: Abstand des Inhalts von der Oberkante des Bildschirms (Uhr, auf der Rezeptseite auch die Leiste).
+struct BildKopf: View {
     let zutaten: [RezeptZutat]
-    var width: CGFloat
+    var foto: UIImage?
+    var art: BildAuftrag.Art = .feld(step: nil)
+    var factor: Double = 1
+    let top: CGFloat
+    /// Wie weit unter `top` die Zutaten beginnen, damit nichts unter Knöpfen liegt.
+    var knoepfe: CGFloat = 41
+    let height: CGFloat
+    var schilder: [Schild] = []
 
     var body: some View {
-        if !zutaten.isEmpty {
-            Zeichen(zutaten, width: width)
-                .padding(width * 0.14)
-                .background(RoundedRectangle(cornerRadius: width * 0.26, style: .continuous).fill(Palette.bg))
-        }
-    }
-}
-
-/// Kopf der Rezeptseite mit Foto: das Gericht von Rand zu Rand, die Zutaten klein dazu.
-struct RezeptFotoKopf: View {
-    let image: UIImage
-    let zutaten: [RezeptZutat]
-    /// Breite zu Höhe.
-    var shape: CGFloat = 1.35
-
-    var body: some View {
-        Color.clear
-            .frame(maxWidth: .infinity)
-            .aspectRatio(shape, contentMode: .fit)
-            .overlay { Image(uiImage: image).resizable().scaledToFill() }
-            .clipped()
-            .overlay(alignment: .bottomLeading) {
-                FotoZeichen(zutaten: zutaten, width: 58)
-                    .padding(.leading, 20)
-                    .padding(.bottom, 16)
-            }
-            .accessibilityHidden(true)
-    }
-}
-
-/// Kachel mit Foto (Kochbücher).
-struct FotoKachel: View {
-    let image: UIImage
-    let zutaten: [RezeptZutat]
-
-    var body: some View {
-        FotoBild(image: image)
-            .overlay(alignment: .bottomLeading) {
-                FotoZeichen(zutaten: zutaten, width: 34).padding(8)
-            }
-    }
-}
-
-/// Großes Bild eines Rezepts: eigenes Foto, sonst die Komposition aus seinen Zutaten bis an den Bildschirmrand.
-struct RezeptBuehne: View {
-    let recipe: SavedRecipe
-    /// Höhe zu Breite; bei sehr großer Schrift flacher.
-    var ratio: CGFloat = Stillleben.ratio
-
-    var body: some View {
-        if let photo = recipe.photo {
-            FotoBild(image: photo)
-                .frame(maxWidth: .infinity)
-                .aspectRatio(1 / ratio, contentMode: .fit)
-        } else if !recipe.zutaten.isEmpty {
-            StilllebenBild(recipe.zutaten, ratio: ratio)
-                .padding(.horizontal, -20)
-        }
-    }
-}
-
-/// Zeichnet `Stillleben`: Hauptzutat groß und angeschnitten, die übrigen davor.
-struct StilllebenBild: View {
-    let forms: [ZutatForm]
-    var ratio: CGFloat
-    /// Farbe des Grundes, für den schmalen Rand zwischen den Zutaten.
-    var ground: Color
-    var companions: Int
-
-    init(_ zutaten: [RezeptZutat], ratio: CGFloat = Stillleben.ratio, ground: Color = Palette.bg, companions: Int = Stillleben.companions) {
-        forms = Stillleben.forms(zutaten)
-        self.companions = companions
-        self.ratio = ratio
-        self.ground = ground
-    }
-
-    var body: some View {
-        let picture = Stillleben.place(forms, companions: companions, outline: { ZutatCache.outline($0) })
-        let drawings = picture.pieces.map { ZutatCache.drawing($0.form) }
-        Canvas { context, size in
-            // Ist das Bild flacher als die Komposition, bleibt sie ganz und hält sich an den Rand mit der Hauptzutat.
-            let width = min(size.width, size.height / Stillleben.ratio)
-            let left = picture.isLeft ? 0 : size.width - width
-            for (index, piece) in picture.pieces.enumerated() {
-                let area = CGRect(x: left + piece.field.minX * width, y: piece.field.minY * width,
-                                  width: piece.field.width * width, height: piece.field.height * width)
-                if index > 0 { ZutatMaler.cut(drawings[index], in: area, width: width * 0.008, color: ground, context: context) }
-                ZutatMaler.draw(drawings[index], in: area, context: context)
+        Group {
+            if let foto {
+                Color.clear
+                    .overlay { Image(uiImage: foto).resizable().scaledToFill() }
+                    .clipped()
+                    .overlay(alignment: .bottomLeading) {
+                        if !zutaten.isEmpty {
+                            ZutatenKachel(zutaten: zutaten, width: 56)
+                                .padding(3)
+                                .background(RoundedRectangle(cornerRadius: 17, style: .continuous).fill(Palette.schild))
+                                .padding(.leading, 20)
+                                .padding(.bottom, 16)
+                        }
+                    }
+                    .accessibilityHidden(true)
+            } else {
+                MengenAnsicht(zutaten: zutaten, art: art, factor: factor, oben: top + knoepfe, schilder: schilder)
             }
         }
         .frame(maxWidth: .infinity)
-        .aspectRatio(1 / ratio, contentMode: .fit)
-        .accessibilityHidden(true)
+        .frame(height: height)
+        .kopfEnde()
+        .padding(.top, -top)
+    }
+
+    /// Höhe, in der die ganze Komposition Platz hat, höchstens `share` der sichtbaren Höhe.
+    static func hoehe(_ proxy: GeometryProxy, share: CGFloat, knoepfe: CGFloat = 41) -> CGFloat {
+        let top = proxy.safeAreaInsets.top
+        let whole = top + knoepfe + proxy.size.width * CGFloat(MengenBild.hoehe / MengenBild.breite)
+        return min(whole.rounded(), ((proxy.size.height + top) * share).rounded())
     }
 }
 
-/// Freier Eintrag („Reste“, „Essen gehen“): Teller mit Gabel und Messer. Steht nie ohne Text.
-struct Teller: View {
-    var width: CGFloat
+/// Runder weißer Knopf auf einem Bild, in Hell und Dunkel gleich.
+struct BildKnopf: View {
+    let symbol: String
+    var size: CGFloat = Look.icon
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        Canvas { context, size in
-            var c = context
-            c.scaleBy(x: size.width / 100, y: size.width / 100)
-            c.fill(Path(ellipseIn: CGRect(x: 21, y: 6, width: 58, height: 58)), with: .color(Palette.plate))
-            c.fill(Path(ellipseIn: CGRect(x: 31, y: 16, width: 38, height: 38)), with: .color(Palette.plateInner))
-            var tools = Path()
-            // Gabel links: Stiel und drei Zinken.
-            tools.move(to: CGPoint(x: 9, y: 28))
-            tools.addLine(to: CGPoint(x: 9, y: 62))
-            for x in [3.5, 9.0, 14.5] {
-                tools.move(to: CGPoint(x: x, y: 8))
-                tools.addLine(to: CGPoint(x: x, y: 21))
-            }
-            tools.move(to: CGPoint(x: 3.5, y: 21))
-            tools.addQuadCurve(to: CGPoint(x: 14.5, y: 21), control: CGPoint(x: 9, y: 32))
-            tools.move(to: CGPoint(x: 90, y: 40))
-            tools.addLine(to: CGPoint(x: 90, y: 62))
-            c.stroke(tools, with: .color(Palette.cutlery), style: StrokeStyle(lineWidth: 3.4, lineCap: .round))
-            // Messer rechts.
-            var blade = Path()
-            blade.move(to: CGPoint(x: 88, y: 7))
-            blade.addQuadCurve(to: CGPoint(x: 97, y: 42), control: CGPoint(x: 99, y: 18))
-            blade.addLine(to: CGPoint(x: 88, y: 42))
-            blade.closeSubpath()
-            c.fill(blade, with: .color(Palette.cutlery))
-        }
-        .frame(width: width, height: width * Zeichen.ratio)
-        .accessibilityHidden(true)
+        let side = typeSize.isAccessibilitySize ? max(size, 52) : size
+        Image(systemName: symbol)
+            .font(.system(size: side * 0.42, weight: .medium))
+            .foregroundStyle(Palette.tinte)
+            .frame(width: side, height: side)
+            .background(Circle().fill(Palette.schild))
+            .contentShape(Circle())
+    }
+}
+
+/// Weiße Kapsel mit Text auf einem Bild („Schritt 3 von 5“).
+struct BildKapsel<Content: View>: View {
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        content()
+            .font(Typo.bodyBold().monospacedDigit())
+            .foregroundStyle(Palette.tinte)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .padding(.horizontal, 16)
+            .frame(minHeight: Look.icon)
+            .background(Capsule().fill(Palette.schild))
+            .contentShape(Capsule())
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 }
 
 // MARK: - Die Woche
 
-/// Sieben Zeichen: das Rezept des Tages, der Teller für freie Einträge, ein leerer Kreis für freie Tage. Heute mit Safranstrich.
+/// Sieben Kacheln: das Rezept des Tages, das Wort eines freien Eintrags („Reste“), ein Plus für freie Tage. Heute mit Safranstrich.
 struct WochenZeile: View {
     struct Entry: Identifiable {
         let id: UUID
         /// `nil` = freier Eintrag („Reste“).
         var recipe: SavedRecipe?
-        /// Beispiel ohne gespeichertes Rezept (Begrüßung).
-        var example: [RezeptZutat] = []
+        var text = ""
     }
 
     struct Day: Identifiable {
@@ -606,6 +574,7 @@ struct WochenZeile: View {
 
     let days: [Day]
     var action: ((Date) -> Void)?
+    private let side: CGFloat = 42
 
     var body: some View {
         HStack(alignment: .top, spacing: 0) {
@@ -619,14 +588,14 @@ struct WochenZeile: View {
                 }
             }
         }
-        .padding(.horizontal, -2)
+        .padding(.horizontal, -4)
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 
     private func column(_ day: Day) -> some View {
-        VStack(spacing: 8) {
+        VStack(spacing: 5) {
             picture(day)
-                .frame(height: 32)
+                .frame(width: side, height: side)
             Text(Self.short(day.id))
                 .font(Typo.small().weight(day.isToday ? .semibold : .regular))
                 .foregroundStyle(day.isToday ? Palette.ink : Palette.sub)
@@ -635,7 +604,6 @@ struct WochenZeile: View {
             Capsule()
                 .fill(day.isToday ? Palette.accent : Color.clear)
                 .frame(width: 20, height: 3)
-                .padding(.top, -4)
         }
         .frame(maxWidth: .infinity, minHeight: 60)
         .contentShape(Rectangle())
@@ -645,19 +613,54 @@ struct WochenZeile: View {
     private func picture(_ day: Day) -> some View {
         if let first = day.entries.first {
             if let recipe = first.recipe {
-                RezeptBild(recipe: recipe, width: 45)
-            } else if !first.example.isEmpty {
-                Zeichen(first.example, width: 45)
+                RezeptBild(recipe: recipe, width: side)
             } else {
-                Teller(width: 40)
+                graue {
+                    Text(first.text)
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(Palette.ink)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.6)
+                        .multilineTextAlignment(.center)
+                        .padding(2)
+                }
             }
         } else {
-            Zeichen(width: 42)
+            graue {
+                if action != nil {
+                    Image(systemName: "plus")
+                        .font(.system(size: 15, weight: .medium))
+                        .foregroundStyle(Palette.subOnSoft)
+                }
+            }
         }
+    }
+
+    private func graue<Inhalt: View>(@ViewBuilder _ inhalt: () -> Inhalt) -> some View {
+        RoundedRectangle(cornerRadius: side * 0.25, style: .continuous)
+            .fill(Palette.soft)
+            .overlay { inhalt() }
     }
 
     static func short(_ day: Date) -> String {
         day.formatted(.dateTime.weekday(.abbreviated).locale(AppLanguage.locale)).replacingOccurrences(of: ".", with: "")
+    }
+}
+
+/// Freier Eintrag („Reste“, „Essen gehen“) als Kachel in Listen. Steht nie ohne Text.
+struct FreierEintrag: View {
+    var width: CGFloat
+
+    var body: some View {
+        RoundedRectangle(cornerRadius: width * 0.25, style: .continuous)
+            .fill(Palette.soft)
+            .overlay {
+                Image(systemName: "fork.knife")
+                    .font(.system(size: width * 0.36, weight: .medium))
+                    .foregroundStyle(Palette.subOnSoft)
+            }
+            .frame(width: width, height: width)
+            .accessibilityHidden(true)
     }
 }
 
@@ -694,7 +697,7 @@ struct FortschrittBalken: View {
 
 // MARK: - Leere Seiten
 
-/// Leere Seite: eine Form, daneben freie Plätze, eine Aussage und höchstens ein Knopf.
+/// Leere Seite: drei gleiche Stücke auf ihrer Farbe, eine Aussage und höchstens ein Knopf.
 struct LeereSeite<Actions: View>: View {
     let form: ZutatForm
     let title: String
@@ -703,14 +706,11 @@ struct LeereSeite<Actions: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 0) {
-                ZutatIcon(form: form, size: 64)
-                ForEach(0..<4, id: \.self) { _ in
-                    FreiPunkt(size: 12, dot: 10).frame(maxWidth: .infinity)
-                }
-            }
+            MengenAnsicht(zutaten: Beispiele.stuecke(form, 3))
+                .frame(height: 168)
+                .clipShape(RoundedRectangle(cornerRadius: Look.radius, style: .continuous))
             LeerText(title: title, text: text)
-                .padding(.top, 30)
+                .padding(.top, 24)
             actions()
                 .padding(.top, 22)
         }
@@ -746,80 +746,9 @@ enum Beispiele {
         }
         return ZutatCache.zutaten(title: T("demo.\(key).title"), ingredients: list("demo.\(key).ing"), steps: list("demo.\(key).steps"))
     }
-}
 
-/// Bild des Beispielrezepts mit Namen (leerer Start).
-struct BeispielBild: View {
-    var ratio: CGFloat = Stillleben.ratio
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            StilllebenBild(Beispiele.zutaten("risotto"), ratio: ratio)
-                .padding(.horizontal, -20)
-            Text(T("home.example", T("demo.risotto.title")))
-                .font(Typo.note())
-                .foregroundStyle(Palette.sub)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-}
-
-/// Begrüßung: aus einem Link wird ein Rezept, daraus der Wochenplan, daraus die Einkaufsliste. Alles aus den Beispielrezepten.
-struct AblaufBild: View {
-    var body: some View {
-        VStack(alignment: .leading, spacing: 26) {
-            step(1, T("add.link")) {
-                HStack(spacing: 12) {
-                    HStack(spacing: 8) {
-                        Image(systemName: "link").font(.system(size: 16, weight: .semibold))
-                        Capsule().fill(Palette.line2).frame(width: 74, height: 6)
-                    }
-                    .foregroundStyle(Palette.ink)
-                    .padding(.horizontal, 14)
-                    .frame(height: 44)
-                    .overlay(Capsule().strokeBorder(Palette.line2, lineWidth: Look.line))
-                    Image(systemName: "arrow.right")
-                        .font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(Palette.sub)
-                    Zeichen(Beispiele.zutaten("risotto"), width: 72)
-                    Spacer(minLength: 0)
-                }
-            }
-            step(2, T("flow.plan")) { WochenZeile(days: week) }
-            step(3, T("flow.shop")) {
-                HStack(spacing: 0) {
-                    ForEach(Array(Beispiele.zutaten("risotto").prefix(7).enumerated()), id: \.offset) { index, zutat in
-                        if index > 0 { Spacer(minLength: 4) }
-                        ZutatIcon(form: zutat.form, size: 38)
-                    }
-                }
-            }
-            Text(T("home.example", T("demo.risotto.title")))
-                .font(Typo.small())
-                .foregroundStyle(Palette.sub)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
-    }
-
-    private func step<Picture: View>(_ number: Int, _ title: String, @ViewBuilder picture: () -> Picture) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            (Text(verbatim: "\(number)  ").foregroundColor(Palette.sub) + Text(title).foregroundColor(Palette.ink))
-                .font(Typo.rowTitle())
-                .fixedSize(horizontal: false, vertical: true)
-            picture()
-                .accessibilityHidden(true)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    /// Montag, Mittwoch und Freitag sind belegt.
-    private var week: [WochenZeile.Day] {
-        let plan = [0: "apple", 2: "risotto", 4: "shakshuka"]
-        return Week.days(from: Week.start(of: CoreClock.now)).enumerated().map { index, day in
-            let entries = plan[index].map { [WochenZeile.Entry(id: UUID(), example: Beispiele.zutaten($0))] } ?? []
-            return WochenZeile.Day(id: day, entries: entries)
-        }
+    /// Eine Zutat allein: „3 Eier“, „Noch 2 Paprika“, „500 g Mehl“.
+    static func stuecke(_ form: ZutatForm, _ pieces: Int?, grams: Double = 100) -> [RezeptZutat] {
+        [RezeptZutat(id: 0, form: form, grams: pieces.map { Double($0) * 100 } ?? grams, pieces: pieces.map(Double.init), inTitle: true, steps: [0])]
     }
 }

@@ -262,7 +262,7 @@ struct ProfileView: View {
             .padding(.bottom, 6)
     }
 
-    /// Bis zu fünf eigene Rezepte (die neuesten) als Zeichen.
+    /// Bis zu fünf eigene Rezepte (die neuesten) als Kacheln.
     private var signs: some View {
         let own = Array(recipes.sorted { $0.createdAt > $1.createdAt }.prefix(5))
         return HStack(spacing: 0) {

@@ -41,7 +41,8 @@ struct WordForms: Sendable {
     }
 
     private static let polishWords: Set<String> = [
-        "cebula", "cytryna", "cytryny", "dodac", "dodaj", "gotuj", "jajka", "lyzeczka", "lyzeczki", "lyzka", "lyzki",
+        "bulion", "bulionu", "ryz", "ryzu", "cebula", "cytryna", "cytryny", "dodac", "dodaj", "gotuj",
+        "jajka", "lyzeczka", "lyzeczki", "lyzka", "lyzki",
         "masla", "maslo", "oraz", "piecz", "pokroj", "posiekaj", "smaz", "szklanka", "szklanki", "ugotuj", "wlej",
         "wsyp", "wymieszaj"
     ]

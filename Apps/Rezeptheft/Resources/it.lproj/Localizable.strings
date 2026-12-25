@@ -72,8 +72,8 @@
 "paywall.free" = "Senza abbonamento, piano settimanale, lista della spesa, modalità cucina e ricette scritte da te restano illimitati.";
 
 /* Questionario */
-"q.welcome.title" = "Le tue ricette a colpo d’occhio";
-"q.welcome.sub" = "Un link diventa una ricetta, poi il tuo piano settimanale e la lista della spesa.";
+"q.welcome.title" = "Da un link nasce la tua ricetta";
+"q.welcome.sub" = "Usala per pianificare la settimana. CookTab calcola la lista della spesa.";
 "q.household.title" = "Per quante persone cucini di solito?";
 "q.household.1" = "Per me";
 "q.household.2" = "In due";
@@ -281,7 +281,6 @@
 "home.day.today" = "oggi";
 "home.day.free" = "libero";
 "home.today.stamp" = "Oggi · %@";
-"home.recipe" = "Vedi ricetta";
 "stamp.web" = "Sito web";
 "stamp.photo" = "Ricettario";
 "stamp.screenshot" = "Screenshot";
@@ -337,7 +336,7 @@
 "shop.store" = "Al negozio";
 "shop.store.hint" = "Mostra un articolo alla volta, grande, da spuntare.";
 "shop.store.list" = "Lista";
-"shop.store.left" = "ancora %d";
+"shop.store.left" = "ancora %d ingredienti";
 "shop.store.inCart" = "Nel carrello";
 "shop.noAmount" = "Senza quantità fissa";
 "shop.undo" = "Annulla";
@@ -438,7 +437,7 @@
 "home.shop.nothing" = "niente da comprare";
 "plan.entry.cooked" = "Cucinato";
 "cook.finished.title" = "Buon appetito!";
-"cook.finished.text" = "«%@»: è pronto in tavola.";
+"cook.finished.text" = "%1$@ per %2$@, pronto.";
 "cook.finished.note" = "Nota per la prossima volta";
 "shop.progress" = "%1$d da comprare, %2$d presi";
 "review.person" = "Di chi è?";
@@ -461,7 +460,7 @@
 "plus.perMonth" = "%@ al mese";
 "plus.example" = "Esempi";
 
-/* Bildwelt Aufgeschnitten: fehlende Zutaten, Kochfortschritt, Timer, Fotos, Rückfragen */
+/* fehlende Zutaten, Kochfortschritt, Timer, Fotos, Rückfragen */
 "home.example" = "Esempio: %@";
 "home.missing" = "Mancano ancora %d ingredienti";
 "home.missing.one" = "Manca ancora %d ingrediente";
@@ -490,12 +489,17 @@
 "plus.trialDays" = "%d giorni gratis";
 "plus.trialDays.one" = "%d giorno gratis";
 "plus.noTrial" = "senza giorni gratis";
-"plus.free" = "Gratis: %d importazioni a settimana, piano e spesa senza limiti";
-"flow.plan" = "Pianifica la settimana";
-"flow.shop" = "Lista della spesa pronta";
+"plus.free" = "%d importazioni a settimana, il piano settimanale e la lista della spesa restano gratis.";
 "ready.week" = "La tua settimana, ancora libera";
 "demo.bolognese.title" = "Tagliatelle alla bolognese";
 "demo.bolognese.ing" = "400 g di tagliatelle|400 g di carne macinata|1 cipolla|2 spicchi d’aglio|400 g di pomodori pelati|2 cucchiai di olio d’oliva|40 g di parmigiano, grattugiato|sale|basilico fresco";
 "demo.bolognese.steps" = "Trita finemente la cipolla e l’aglio e falli appassire nell’olio d’oliva.|Aggiungi la carne macinata e rosolala bene.|Aggiungi i pomodori e il sale e lascia sobbollire per 30 minuti.|Cuoci le tagliatelle al dente.|Condisci con il sugo e completa con parmigiano e basilico.";
 "settings.people.less" = "Una persona in meno";
 "settings.people.more" = "Una persona in più";
+"shop.store.left.one" = "ancora %d ingrediente";
+"shop.store.aisle" = "%1$d ingredienti su %2$d presi";
+"shop.store.aisle.one" = "%1$d ingrediente su %2$d preso";
+"books.all.count" = "Tutte le %d ricette";
+"books.all.count.one" = "%d ricetta";
+"plus.more" = "e tutte le altre";
+"plus.month" = "al mese";

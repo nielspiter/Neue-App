@@ -242,7 +242,7 @@ struct PlanView: View {
         return calendar.isDate(cooked, inSameDayAs: day)
     }
 
-    /// Mahlzeit: Zeichen oder Foto (freier Eintrag wie „Reste“: Teller), Name und „Abend · 35 Min · 2 Port.“.
+    /// Mahlzeit: Bild oder Foto (freier Eintrag wie „Reste“: graue Kachel), Name und „Abend · 35 Min · 2 Port.“.
     /// „…“ öffnet Verschieben, Portionen, Entfernen.
     @ViewBuilder
     private func entryRow(_ entry: PlanEntry, day: Date) -> some View {
@@ -250,9 +250,9 @@ struct PlanView: View {
         let row = HStack(alignment: .center, spacing: 12) {
             Group {
                 if let recipe {
-                    RezeptBild(recipe: recipe, width: 56)
+                    RezeptBild(recipe: recipe, width: 54)
                 } else {
-                    Teller(width: 56)
+                    FreierEintrag(width: 54)
                 }
             }
             VStack(alignment: .leading, spacing: 2) {

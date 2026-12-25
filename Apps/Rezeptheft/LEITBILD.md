@@ -126,5 +126,5 @@ beim Speichern, Aufbau der Rezeptseite, Plan-Ansicht (Liste oder Raster), Bezahl
 
 ## 7. Eigenes Aussehen (Stand 25.12.2026)
 Vom Leitbild bleiben nur die Abläufe. Statt Food-Fotos aus dem Netz zeigt CookTab jedes Rezept als seine eigenen Zutaten,
-aufgeschnitten und in echter Stückzahl (Bildwelt „Aufgeschnitten“, Einzelheiten in `APP.md`). Dieselben Formen zeigen, was
-schon im Topf und was schon besorgt ist. Wer will, legt ein eigenes Foto ins Rezept.
+aufgeschnitten und in echter Menge (Bildsprache „Die Menge ist das Bild“, Einzelheiten in `APP.md`). Dasselbe Bild zeigt beim
+Kochen, was dran ist, was schon im Topf ist und was noch kommt, und im Laden die Zutat, die als nächste in den Wagen soll. Wer will, legt ein eigenes Foto ins Rezept.

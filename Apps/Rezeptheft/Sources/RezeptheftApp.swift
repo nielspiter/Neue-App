@@ -12,9 +12,14 @@ struct RezeptheftApp: App {
     /// Zählt „Alle Daten löschen“: danach beginnt die Oberfläche frisch.
     @AppStorage(AppReset.generationKey) private var generation = 0
 
+    /// Eigene erste Seite vor den Fragen des Kerns; `core.stage` 0 = Einstieg noch nicht durchlaufen.
+    @AppStorage(WillkommenView.seenKey) private var welcomed = false
+    @AppStorage("core.stage") private var stage = 0
+
     init() {
         #if DEBUG
         Self.useShotDay()
+        Self.useShotWelcome()
         #endif
         AppLanguage.syncCore()
         UNUserNotificationCenter.current().delegate = NotificationPresenter.shared
@@ -37,20 +42,33 @@ struct RezeptheftApp: App {
         guard let days = Calendar.current.dateComponents([.day], from: today, to: day).day else { return }
         defaults.register(defaults: ["qaDateOffset": days])
     }
+
+    /// Bildschirmfotos: `-shotWelcome YES` zeigt die erste Seite wieder, `-shotWelcome NO` springt zu den Fragen.
+    private static func useShotWelcome() {
+        let defaults = UserDefaults.standard
+        guard defaults.string(forKey: "shotWelcome") != nil else { return }
+        defaults.set(!defaults.bool(forKey: "shotWelcome"), forKey: WillkommenView.seenKey)
+    }
     #endif
 
     var body: some Scene {
         WindowGroup {
-            CoreRoot(
-                questions: AppRecipe.questions,
-                finishTitle: T("q.finish"),
-                onAnswers: { answers in AppRecipe.apply(answers) },
-                plan: { _, next in ReadyView(onContinue: next) },
-                main: { RootView() }
-            )
+            Group {
+                if stage == 0 && !welcomed {
+                    WillkommenView { withAnimation(.easeInOut) { welcomed = true } }
+                        .transition(.opacity)
+                } else {
+                    CoreRoot(
+                        questions: AppRecipe.questions,
+                        finishTitle: T("q.finish"),
+                        onAnswers: { answers in AppRecipe.apply(answers) },
+                        plan: { _, next in ReadyView(onContinue: next) },
+                        main: { RootView() }
+                    )
+                }
+            }
             .environment(core)
             .environment(\.theme, AppRecipe.theme)
-            .environment(\.onboardingHero, AnyView(AblaufBild()))
             .environment(\.locale, AppLanguage.locale)
             .id("\(language)-\(generation)")
             .onChange(of: language, initial: true) { _, _ in

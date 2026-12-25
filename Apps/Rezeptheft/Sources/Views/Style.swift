@@ -3,7 +3,7 @@ import UIKit
 import PhotoCore
 
 // Schriften, Formen und wiederkehrende Bausteine. Alles in SF Pro (normale Breite), Mengen groß und leicht.
-// Bildwelt „Aufgeschnitten“: Views/ZutatView.swift. Farben: `Palette` in Recipe.swift.
+// Bilder aus Zutaten: Views/ZutatView.swift. Farben: `Palette` in Recipe.swift.
 
 /// Schrift-Rangordnung über die Text-Stile von iOS: alles wächst mit der eingestellten Schriftgröße (Dynamic Type).
 enum Typo {
@@ -123,6 +123,18 @@ extension View {
         }
     }
 
+    /// Kennzeichnet das große Bild oben auf einer Seite.
+    func kopfEnde() -> some View {
+        background {
+            GeometryReader { proxy in
+                Color.clear.preference(key: KopfEnde.self, value: proxy.frame(in: .global).maxY)
+            }
+        }
+    }
+
+    /// Unter der Uhr liegt das Bild; ist es weggerollt (oder gibt es keins), läuft dort nichts mehr durch.
+    func uhrUeberBild(_ top: CGFloat) -> some View { modifier(UhrUeberBild(top: top)) }
+
     /// Überschrift eines Abschnitts oder einer leeren Seite.
     func titleStyle(_ font: Font = Typo.section()) -> some View {
         self
@@ -138,6 +150,31 @@ private struct RollEnde: PreferenceKey {
     static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
 }
 
+/// Unterkante des Bildes oben auf der Seite; 0, wenn es keins gibt.
+private struct KopfEnde: PreferenceKey {
+    static let defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
+}
+
+private struct UhrUeberBild: ViewModifier {
+    let top: CGFloat
+    @State private var end: CGFloat = .infinity
+
+    func body(content: Content) -> some View {
+        content
+            .scrollClipDisabled()
+            .onPreferenceChange(KopfEnde.self) { end = $0 }
+            .overlay(alignment: .top) {
+                Color.clear
+                    .frame(height: 1)
+                    .background(Palette.bg, ignoresSafeAreaEdges: .top)
+                    .opacity(end < top + 4 ? 1 : 0)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
+    }
+}
+
 private struct FesterFuss<Foot: View>: ViewModifier {
     let foot: Foot
     @State private var end: CGFloat = 0
@@ -149,7 +186,7 @@ private struct FesterFuss<Foot: View>: ViewModifier {
     }
 }
 
-/// Mengen-Spalte (76 pt) mit Text daneben. Bei sehr großer Schrift steht die Menge darüber, damit nichts gequetscht wird.
+/// Mengen-Spalte (80 pt) mit Text daneben. Bei sehr großer Schrift steht die Menge darüber, damit nichts gequetscht wird.
 struct AmountColumn<Content: View>: View {
     let amount: String
     var font: Font = Typo.amount()
@@ -171,7 +208,7 @@ struct AmountColumn<Content: View>: View {
                     .font(font)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
-                    .frame(width: 76, alignment: .leading)
+                    .frame(width: 80, alignment: .leading)
                 content()
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -179,30 +216,17 @@ struct AmountColumn<Content: View>: View {
     }
 }
 
-/// Zutat in einer Liste: Form, Menge, Name (Rezeptseite, Prüfen, Zutatenliste beim Kochen).
+/// Zutat in einer Liste: Menge und Name (Rezeptseite, Prüfen, Zutatenliste beim Kochen).
 struct ZutatZeile: View {
     let line: IngredientLine
-    /// Zeile, aus der die Form bestimmt wird (vor dem Umrechnen der Maße).
-    var source: IngredientLine?
     var faded = false
-    var iconSize: CGFloat = 32
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let origin = source ?? line
-        let large = typeSize.isAccessibilitySize
-        HStack(alignment: large ? .top : .center, spacing: 12) {
-            ZStack {
-                // Sehr große Schrift: Der Name steht unter der Menge. Die Form bleibt auf Höhe der ersten Zeile.
-                if large { Text(verbatim: "0").font(Typo.amount()).hidden().accessibilityHidden(true) }
-                ZutatIcon(origin.name.isEmpty ? origin.raw : origin.name, unit: origin.unit, size: iconSize, faded: faded)
-            }
-            AmountColumn(amount: IngredientFormat.amount(line)) {
-                Text(IngredientFormat.name(line))
-                    .font(Typo.body())
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+        AmountColumn(amount: IngredientFormat.amount(line)) {
+            Text(IngredientFormat.name(line))
+                .font(Typo.body())
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .foregroundStyle(faded ? Palette.sub : Palette.ink)
         .strikethrough(faded, color: Palette.sub)
@@ -537,7 +561,7 @@ struct MengenWahl: View {
     }
 }
 
-/// Zeile einer Rezeptliste: Zeichen (oder Foto), Titel, Herkunft, Minuten.
+/// Zeile einer Rezeptliste: Bild, Titel, Herkunft, Minuten.
 struct RecipeRow: View {
     let recipe: SavedRecipe
 

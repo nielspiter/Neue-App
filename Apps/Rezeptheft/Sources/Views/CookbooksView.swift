@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Kochbücher: je Buch die drei neuesten Rezepte als Kacheln mit Bild oder Foto, der Name öffnet das ganze Buch.
+/// Kochbücher: je Buch ein Fries aus den drei neuesten Rezepten (gezeichnet oder Foto), der Name öffnet das ganze Buch.
 /// Suche über Titel und Zutaten; „…“ neben dem Namen zum Umbenennen und Löschen.
 struct CookbooksView: View {
     @Environment(\.modelContext) private var context
@@ -71,11 +71,29 @@ struct CookbooksView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 8) {
-                Text(TN("books.count", recipes.count))
-                    .font(Typo.note())
-                    .foregroundStyle(Palette.sub)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                if recipes.isEmpty {
+                    Text(TN("books.count", 0))
+                        .font(Typo.note())
+                        .foregroundStyle(Palette.sub)
+                } else {
+                    // „Alle 5 Rezepte ›“
+                    NavigationLink {
+                        RecipeListView(bookID: nil, title: T("books.all"))
+                    } label: {
+                        HStack(spacing: 4) {
+                            Text(TN("books.all.count", recipes.count))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.7)
+                            Image(systemName: "chevron.right")
+                                .font(.system(.footnote, design: .default, weight: .semibold))
+                        }
+                        .font(Typo.note())
+                        .foregroundStyle(Palette.sub)
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
                 Spacer(minLength: 6)
                 Button {
                     nameText = ""
@@ -126,28 +144,9 @@ struct CookbooksView: View {
         .padding(.horizontal, 20)
     }
 
-    /// „Alle Rezepte  42 ›“, je Kochbuch eine Reihe Kacheln, zuletzt Rezepte ohne Buch.
+    /// Je Kochbuch ein Fries, zuletzt Rezepte ohne Buch.
     private var overview: some View {
-        VStack(alignment: .leading, spacing: 30) {
-            NavigationLink {
-                RecipeListView(bookID: nil, title: T("books.all"))
-            } label: {
-                HStack(spacing: 8) {
-                    Text(T("books.all"))
-                        .font(Typo.rowTitle())
-                    Spacer(minLength: 0)
-                    Text(verbatim: "\(recipes.count)")
-                        .font(Typo.body().monospacedDigit())
-                        .foregroundStyle(Palette.sub)
-                    Image(systemName: "chevron.right")
-                        .font(.system(.footnote, design: .default, weight: .semibold))
-                        .foregroundStyle(Palette.sub)
-                }
-                .foregroundStyle(Palette.ink)
-                .frame(minHeight: 48)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
+        VStack(alignment: .leading, spacing: 18) {
             ForEach(cookbooks) { book in
                 bookSection(book)
             }
@@ -224,7 +223,7 @@ struct CookbooksView: View {
     private func row(_ list: [SavedRecipe]) -> some View {
         if list.isEmpty {
             HStack(spacing: 12) {
-                Zeichen(width: 56)
+                ZutatenKachel(zutaten: [], width: 56)
                 Text(T("books.empty"))
                     .font(Typo.note())
                     .foregroundStyle(Palette.sub)
@@ -243,43 +242,43 @@ struct CookbooksView: View {
                 }
             }
         } else {
-            HStack(alignment: .top, spacing: 12) {
-                ForEach(0..<3, id: \.self) { index in
-                    if index < list.count {
-                        NavigationLink { RecipeDetailView(recipe: list[index]) } label: { tile(list[index]) }
-                            .buttonStyle(.plain)
-                    } else {
-                        Color.clear.frame(maxWidth: .infinity, maxHeight: 1)
+            fries(list)
+        }
+    }
+
+    /// Ein Streifen ohne Lücken, darunter Titel und Minuten; jede Spalte öffnet ihr Rezept. Ein Rezept belegt ein Drittel.
+    private func fries(_ list: [SavedRecipe]) -> some View {
+        HStack(alignment: .top, spacing: 0) {
+            ForEach(0..<3, id: \.self) { index in
+                if index < list.count {
+                    NavigationLink { RecipeDetailView(recipe: list[index]) } label: {
+                        spalte(list[index], first: index == 0, last: index == list.count - 1)
                     }
+                    .buttonStyle(.plain)
+                } else {
+                    Color.clear.frame(maxWidth: .infinity, maxHeight: 1)
                 }
             }
         }
     }
 
-    /// Kachel: dieselbe Komposition wie auf der Startseite (oder das Foto randvoll), darunter Minuten und Titel.
-    private func tile(_ recipe: SavedRecipe) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Group {
-                if let photo = recipe.photo {
-                    FotoKachel(image: photo, zutaten: recipe.zutaten)
-                } else {
-                    RoundedRectangle(cornerRadius: Look.radius, style: .continuous)
-                        .fill(Palette.tile)
-                        .overlay(alignment: .bottom) {
-                            StilllebenBild(recipe.zutaten, ground: Palette.tile, companions: 4).padding(.bottom, 4)
-                        }
-                        .clipShape(RoundedRectangle(cornerRadius: Look.radius, style: .continuous))
-                }
-            }
-            .frame(height: 92)
+    private func spalte(_ recipe: SavedRecipe, first: Bool, last: Bool) -> some View {
+        let left = first ? Look.radius : 0, right = last ? Look.radius : 0
+        let shape = UnevenRoundedRectangle(topLeadingRadius: left, bottomLeadingRadius: left, bottomTrailingRadius: right,
+                                           topTrailingRadius: right, style: .continuous)
+        return VStack(alignment: .leading, spacing: 0) {
+            RezeptFlaeche(recipe: recipe)
+                .frame(maxWidth: .infinity)
+                .frame(height: 124)
+                .clipShape(shape)
+            FittedTitle(recipe.title, size: 16, lines: 2)
+                .multilineTextAlignment(.leading)
+                .padding(.top, 8)
+                .padding(.trailing, 8)
             Text(recipe.minutes.map { T("common.minutes", $0) } ?? " ")
                 .font(Typo.small().monospacedDigit())
                 .foregroundStyle(Palette.sub)
                 .lineLimit(1)
-                .padding(.top, 8)
-            FittedTitle(recipe.title, size: 16, lines: 2)
-                .multilineTextAlignment(.leading)
-                .padding(.top, 1)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())

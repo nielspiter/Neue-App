@@ -1,46 +1,31 @@
-import CoreGraphics
 import Foundation
 
-/// Bildwelt „Aufgeschnitten“: Jede Zutat eines Rezepts ist eine flache Form, die Stückzahl stimmt mit dem Rezept.
-/// Hier nur die Rechnung (welche Form, wie viele, wohin). Formen: ZutatFormen.swift, Zeichnen: Views/ZutatView.swift.
-struct RezeptZutat: Identifiable, Equatable, Sendable {
+/// Eine Zutat des Rezepts, wie das Bild sie braucht: Form, Gewicht, Stückzahl und die Schritte, in denen sie vorkommt.
+/// Das Bild daraus rechnet Logic/MengenBild.swift.
+struct RezeptZutat: Identifiable, Hashable, Sendable {
     /// Stelle in der Zutatenliste.
     var id: Int
     var form: ZutatForm
-    /// Ungefähres Gewicht der ganzen Menge in Gramm, nur für die Größe im Bild.
+    /// Ungefähres Gewicht der ganzen Menge in Gramm, nur für das Bild.
     var grams: Double
     /// Stückzahl („2 Zitronen“); nil bei Mengen („200 g Mehl“).
     var pieces: Double?
     /// Gibt die Zutat dem Gericht den Namen („Zitronen-Risotto“)?
     var inTitle: Bool
-    /// Schritt (ab 0), in dem die Zutat zum ersten Mal vorkommt.
-    var firstStep: Int
-}
+    /// Alle Schritte (ab 0), in denen die Zutat vorkommt, nie leer.
+    var steps: [Int]
 
-/// Ein Teil in der Auslage.
-struct Teil: Identifiable, Equatable, Sendable {
-    /// „3-1“ = zweites Stück der vierten Zutat. Bleibt beim Ändern der Portionen gleich.
-    var id: String
-    var form: ZutatForm
-    var big: Bool
-    /// Sehr kleine Zutaten (Zimt, Knoblauchzehe) etwas kleiner.
-    var small: Bool
-    /// Das wievielte Stück derselben Zutat (ab 0): Keine zwei liegen ganz gleich da.
-    var copy: Int
-    var firstStep: Int
+    /// Schritt, in dem sie zum ersten Mal dran ist.
+    var firstStep: Int { steps.first ?? 0 }
 }
 
 enum Zutaten {
     static func make(title: String, ingredients: [IngredientLine], steps: [String]) -> [RezeptZutat] {
         let last = max(0, steps.count - 1)
-        var first = [Int](repeating: last, count: ingredients.count)
-        var seen = Set<Int>()
+        var used = [[Int]](repeating: [], count: ingredients.count)
         for (index, step) in steps.enumerated() {
-            let used = Set(StepIngredients.find(ingredients, in: step).map(\.raw))
-            for (position, line) in ingredients.enumerated() where !seen.contains(position) && used.contains(line.raw) {
-                seen.insert(position)
-                first[position] = index
-            }
+            let found = Set(StepIngredients.find(ingredients, in: step).map(\.raw))
+            for (position, line) in ingredients.enumerated() where found.contains(line.raw) { used[position].append(index) }
         }
         let titleWords = StepIngredients.words(title).filter { !dishes.contains($0) }
         let titleForms = Set(titleWords.compactMap(known))
@@ -48,7 +33,8 @@ enum Zutaten {
             let line = pair.element
             let form = Zutaten.form(for: line.name.isEmpty ? line.raw : line.name, unit: line.unit)
             return RezeptZutat(id: pair.offset, form: form, grams: grams(line, form: form), pieces: pieces(line),
-                               inTitle: titleForms.contains(form) || names(line.name, in: titleWords), firstStep: first[pair.offset])
+                               inTitle: titleForms.contains(form) || names(line.name, in: titleWords),
+                               steps: used[pair.offset].isEmpty ? [last] : used[pair.offset])
         }
     }
 
@@ -83,7 +69,7 @@ enum Zutaten {
     }
 
     private static func grams(_ line: IngredientLine, form: ZutatForm) -> Double {
-        guard let quantity = line.quantity, quantity > 0 else { return 16 }
+        guard let quantity = line.quantity, quantity > 0 else { return form == .salz || form == .pfeffer ? 3 : 16 }
         if let base = line.unit?.toBase { return quantity * base }
         switch line.unit {
         case .pinch: return quantity
@@ -97,138 +83,12 @@ enum Zutaten {
         }
         switch form {
         case .knoblauch, .zimt, .olive, .kapern, .chili: return quantity * 6
+        case .ei: return quantity * 60
+        case .tomate: return quantity * 100
+        case .apfel, .paprika: return quantity * 150
+        case .zucchini: return quantity * 200
         default: return quantity * 90
         }
-    }
-
-    // MARK: Auslage
-
-    /// Alle Teile eines Rezepts: Stücke einzeln (höchstens 12), Mengen als ein Teil. Groß ist nur, was im Titel steht.
-    /// `even`: alle gleich groß (Rezeptseite).
-    static func teile(_ list: [RezeptZutat], factor: Double = 1, even: Bool = false) -> [Teil] {
-        var out: [Teil] = []
-        for zutat in list {
-            let count = zutat.pieces.map { min(12, max(1, Int(($0 * factor).rounded()))) } ?? 1
-            let grams = zutat.grams * factor
-            let big = !even && zutat.inTitle && count <= 2 && grams > 30
-            let small = zutat.pieces == nil ? grams <= 30.3 : grams / Double(count) < 20
-            for copy in 0..<count {
-                out.append(Teil(id: "\(zutat.id)-\(copy)", form: zutat.form, big: big, small: small, copy: copy, firstStep: zutat.firstStep))
-            }
-        }
-        return out
-    }
-
-    /// Zutaten nach Bedeutung für das Bild, jede Form einmal. Zuerst zählt der Titel, dann das Gewicht;
-    /// Brühe, Wein, Öl, Salz und Pfeffer wiegen nur ein Zehntel, sonst sähe jede Suppe gleich aus.
-    static func rangfolge(_ list: [RezeptZutat]) -> [RezeptZutat] {
-        func rank(_ zutat: RezeptZutat) -> Double {
-            let quiet: Set<ZutatForm> = [.bruehe, .weissweinGlas, .rotweinGlas, .oel, .milch, .wasser, .essig, .sojasosse, .salz, .pfeffer]
-            return (zutat.inTitle ? 1_000_000 : 0) + zutat.grams * (quiet.contains(zutat.form) ? 0.1 : 1)
-        }
-        let sorted = list.enumerated().sorted { a, b in
-            let left = rank(a.element), right = rank(b.element)
-            return left == right ? a.offset < b.offset : left > right
-        }
-        var seen = Set<ZutatForm>()
-        return sorted.map(\.element).filter { seen.insert($0.form).inserted }
-    }
-
-    /// Kleines Zeichen: eine große Hauptzutat und bis zu zwei kleine.
-    static func zeichen(_ list: [RezeptZutat]) -> [ZutatForm] { rangfolge(list).prefix(3).map(\.form) }
-
-    /// Was am Ende auf dem Teller liegt: jedes Stück, bei mehr als zwölf nur noch je Zutat eines.
-    static func angerichtet(_ list: [RezeptZutat], factor: Double = 1) -> [Teil] {
-        let all = teile(list, factor: factor, even: true)
-        let shown = all.count <= 12 ? all : Array(all.filter { $0.copy == 0 }.prefix(12))
-        // Was dem Gericht den Namen gibt, liegt in der Mitte.
-        let titled = Set(list.filter(\.inTitle).map(\.form))
-        return shown.filter { titled.contains($0.form) } + shown.filter { !titled.contains($0.form) }
-    }
-
-    /// Plätze auf einem runden Teller (Feld 1 × 1): wenige in der Mitte, der Rest im Kranz darum. Nichts überdeckt sich oder ragt auf den Rand.
-    static func tellerPlaetze(_ count: Int) -> [CGRect] {
-        guard count > 0 else { return [] }
-        let middle = count <= 4 ? 0 : (count <= 8 ? 1 : 3)
-        let size: CGFloat = count == 1 ? 0.4 : (count <= 4 ? 0.24 : (count <= 8 ? 0.2 : 0.17))
-        func ring(_ amount: Int, radius: CGFloat, turn: CGFloat) -> [CGRect] {
-            (0..<amount).map { index in
-                let angle = CGFloat(index) / CGFloat(amount) * 2 * .pi + turn
-                return CGRect(x: 0.5 + cos(angle) * radius - size / 2, y: 0.5 + sin(angle) * radius - size / 2, width: size, height: size)
-            }
-        }
-        let outer = count - middle
-        let radius: CGFloat = count == 1 ? 0 : (count <= 4 ? 0.19 : 0.29)
-        return ring(middle, radius: middle == 1 ? 0 : 0.11, turn: .pi / 6) + ring(outer, radius: radius, turn: -.pi / 2)
-    }
-
-    /// Fläche je Teil: Große Teile belegen 2 × 2 Felder links oben, der Rest füllt die Zeilen gleichmäßig bis zum rechten Rand.
-    /// Es gilt die kleinste Spaltenzahl, deren Höhe unter `maxHeight` bleibt und die keine einsame letzte Zeile lässt.
-    static func place(_ big: [Bool], width: CGFloat, maxHeight: CGFloat, minColumns: Int) -> (rects: [CGRect], height: CGFloat) {
-        guard !big.isEmpty, width > 0 else { return ([], 0) }
-        var fallback: (rects: [CGRect], height: CGFloat)?
-        var last: (rects: [CGRect], height: CGFloat) = ([], 0)
-        let bigCount = min(2, big.filter { $0 }.count)
-        for columns in max(minColumns, bigCount * 2)...12 {
-            let tried = attempt(big, columns: columns, width: width)
-            last = (tried.rects, tried.height)
-            guard tried.height <= maxHeight else { continue }
-            if !tried.lonely { return last }
-            if fallback == nil { fallback = last }
-        }
-        return fallback ?? last
-    }
-
-    private static let gapShare: CGFloat = 0.16
-
-    private static func attempt(_ big: [Bool], columns: Int, width: CGFloat) -> (rects: [CGRect], height: CGFloat, lonely: Bool) {
-        let count = CGFloat(columns)
-        let cell = width / (count + (count - 1) * gapShare)
-        let gap = cell * gapShare
-        var rects = [CGRect](repeating: .zero, count: big.count)
-        let bigs = Array(big.indices.filter { big[$0] }.prefix(2))
-        var rest = big.indices.filter { !bigs.contains($0) }
-        var y: CGFloat = 0
-
-        func fill(_ items: [Int], x: CGFloat, y: CGFloat, width: CGFloat, size: CGFloat) {
-            let free = items.count > 1 ? (width - size) / CGFloat(items.count - 1) : 0
-            let step = min(free, size * 1.9)
-            for (offset, item) in items.enumerated() {
-                rects[item] = CGRect(x: x + CGFloat(offset) * step, y: y, width: size, height: size)
-            }
-        }
-
-        if !bigs.isEmpty {
-            let side = cell * 2 + gap
-            for (offset, item) in bigs.enumerated() {
-                rects[item] = CGRect(x: CGFloat(offset) * (side + gap), y: 0, width: side, height: side)
-            }
-            let taken = bigs.count * 2
-            let beside = Array(rest.prefix(2 * (columns - taken)))
-            if !beside.isEmpty {
-                let left = CGFloat(taken) * (cell + gap)
-                let top = (beside.count + 1) / 2
-                fill(Array(beside.prefix(top)), x: left, y: 0, width: width - left, size: cell)
-                fill(Array(beside.dropFirst(top)), x: left, y: cell + gap, width: width - left, size: cell)
-                rest.removeFirst(beside.count)
-            }
-            y = side
-        }
-        let remaining = rest.count
-        if remaining > 0 {
-            let rows = (remaining + columns - 1) / columns
-            let widest = CGFloat((remaining + rows - 1) / rows)
-            let size = min(cell * 1.2, (width - gap * (widest - 1)) / widest)
-            var start = 0
-            for row in 0..<rows {
-                let amount = remaining / rows + (row < remaining % rows ? 1 : 0)
-                if y > 0 { y += gap }
-                fill(Array(rest[start..<(start + amount)]), x: 0, y: y, width: width, size: size)
-                start += amount
-                y += size
-            }
-        }
-        return (rects, y, (1...2).contains(remaining) && big.count > 2)
     }
 
     // MARK: Zutat → Form
@@ -236,6 +96,7 @@ enum Zutaten {
     /// Mit Einheit: „1 tsp paprika“ ist das Pulver, „1 red pepper“ die Frucht.
     static func form(for name: String, unit: MeasureUnit?) -> ZutatForm {
         let found = form(for: name)
+        if found == .tomate && unit == .can { return .dose }
         guard found == .paprika || found == .chili else { return found }
         switch unit {
         case .tsp, .tbsp, .pinch: return .paprikapulver
@@ -256,8 +117,13 @@ enum Zutaten {
                 if DishArt.matches(keyword, text: text, words: words) { best = (entry.form, keyword.count) }
             }
         }
+        // „Tomaten aus der Dose“ kauft man als Dose, nicht als frische Tomate.
+        if best?.form == .tomate && words.contains(where: { canned.contains($0) }) { return .dose }
         return best?.form
     }
+
+    private static let canned: Set<String> = ["dose", "dosen", "can", "cans", "canned", "tin", "tins", "tinned", "conserve", "boite", "lata", "latas",
+                                              "pelati", "blik", "puszka", "puszki", "puszce"]
 
     private static func fallback(_ aisle: Aisle) -> ZutatForm {
         switch aisle {
@@ -265,7 +131,7 @@ enum Zutaten {
         case .dairy: return .milch
         case .meat: return .fleisch
         case .bakery: return .brot
-        case .pantry: return .dose
+        case .pantry: return .vorrat
         case .spices: return .gewuerz
         case .drinks: return .wasser
         case .frozen, .other: return .wuerfelGrau

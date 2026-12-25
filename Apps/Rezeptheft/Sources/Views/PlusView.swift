@@ -22,7 +22,7 @@ struct PlusPlan: Identifiable {
     }
 }
 
-/// Bezahlseite von CookTab: die eigenen Rezepte als Zeichen, dahinter freie Plätze. Eigene Seite statt der des Kerns; Käufe laufen weiter
+/// Bezahlseite von CookTab: die neuesten eigenen Rezepte als Fries, das letzte Feld heißt „und jedes weitere“. Eigene Seite statt der des Kerns; Käufe laufen weiter
 /// über `core.purchases`. Groß steht nur der Betrag, den Apple abbucht. Erste Abbuchung, Verlängerung und Kündigung stehen
 /// unter dem Knopf. Ohne Antwort von Apple gibt es keinen Preis und keinen Kauf.
 struct PlusView: View {
@@ -58,7 +58,7 @@ struct PlusView: View {
             VStack(alignment: .leading, spacing: 0) {
                 if scrollsAll {
                     // Preise zuerst, dann Knopf und Bedingungen: Alles steht in einer Reihe und rollt, nichts wird angeschnitten.
-                    headline
+                    headline.padding(.trailing, 56)
                     offers(plans, selected: selected)
                         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                         .padding(.top, 18)
@@ -68,14 +68,15 @@ struct PlusView: View {
                     reminder(selected)
                     links.padding(.top, 12)
                 } else {
-                    signs
-                    headline.padding(.top, 22)
-                    benefits.padding(.top, 12)
+                    // Rechts oben liegt der Knopf zum Schließen.
+                    headline.padding(.trailing, 56)
+                    fries.padding(.top, 16)
+                    benefits.padding(.top, 14)
                     reminder(selected)
                 }
             }
             .padding(.horizontal, 20)
-            .padding(.top, 52)
+            .padding(.top, 6)
             .rollEnde()
             .padding(.bottom, 32)
         }
@@ -83,8 +84,8 @@ struct PlusView: View {
         .clearStatusBar()
         .overlay(alignment: .topTrailing) {
             RoundIconButton(symbol: "xmark", label: T("common.close")) { onClose() }
-                .background(Circle().fill(Palette.bg))
-                .padding(.trailing, 10)
+                .background(Circle().fill(Palette.soft))
+                .padding(.trailing, 20)
                 .padding(.top, 2)
         }
         .festerFuss {
@@ -110,25 +111,32 @@ struct PlusView: View {
             .accessibilityAddTraits(.isHeader)
     }
 
-    // MARK: Plätze
+    // MARK: Fries
 
-    /// Eine Reihe: drei eigene Rezepte und ein freier Platz. Ohne eigene Rezepte drei beschriftete Beispiele.
-    private var signs: some View {
-        let own = Array(recipes.prefix(3))
-        let examples = own.isEmpty ? ["risotto", "shakshuka", "apple"] : []
-        return VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 0) {
-                ForEach(0..<4, id: \.self) { index in
-                    if index > 0 { Spacer(minLength: 6) }
-                    if index < own.count {
-                        RezeptBild(recipe: own[index], width: 72)
-                    } else if index < examples.count {
-                        Zeichen(Beispiele.zutaten(examples[index]), width: 72)
-                    } else {
-                        Zeichen(width: 72)
+    /// Die neuesten eigenen Rezepte in Dreierreihen; ohne eigene Rezepte beschriftete Beispiele.
+    private var fries: some View {
+        let own = Array(recipes.prefix(5))
+        let examples = own.isEmpty ? ["risotto", "shakshuka", "veg", "apple", "bolognese"] : []
+        let filled = max(own.count, examples.count)
+        let cells = filled > 2 ? 5 : 2
+        return VStack(alignment: .leading, spacing: 8) {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 0), count: 3), spacing: 0) {
+                ForEach(0..<(cells + 1), id: \.self) { index in
+                    Group {
+                        if index == cells {
+                            weitere
+                        } else if index < own.count {
+                            RezeptFlaeche(recipe: own[index])
+                        } else if index < examples.count {
+                            MengenAnsicht(zutaten: Beispiele.zutaten(examples[index]))
+                        } else {
+                            Palette.soft
+                        }
                     }
+                    .frame(height: 104)
                 }
             }
+            .clipShape(RoundedRectangle(cornerRadius: Look.radius, style: .continuous))
             if own.isEmpty {
                 Text(T("plus.example"))
                     .font(Typo.small())
@@ -139,13 +147,34 @@ struct PlusView: View {
         .accessibilityHidden(true)
     }
 
+    /// Letztes Feld: Platz für mehr.
+    private var weitere: some View {
+        VStack(spacing: 5) {
+            Image(systemName: "plus").font(.system(size: 19, weight: .semibold))
+            Text(T("plus.more"))
+                .font(.system(size: 15, weight: .semibold))
+                .multilineTextAlignment(.center)
+                .lineLimit(3)
+                .minimumScaleFactor(0.7)
+        }
+        .foregroundStyle(Palette.ink)
+        .padding(.horizontal, 8)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Palette.soft)
+    }
+
     private var benefits: some View {
         VStack(alignment: .leading, spacing: 8) {
             ForEach([T("plus.b.imports"), T("plus.b.photo"), T("plus.b.aisles")], id: \.self) { line in
-                Text(line.ohneWaise)
-                    .font(Typo.body())
-                    .foregroundStyle(Palette.ink)
-                    .fixedSize(horizontal: false, vertical: true)
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    Image(systemName: "checkmark")
+                        .font(.system(.callout, design: .default, weight: .semibold))
+                        .accessibilityHidden(true)
+                    Text(line.ohneWaise)
+                        .font(Typo.body())
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .foregroundStyle(Palette.ink)
             }
             Text(T("plus.free", ImportAllowance.freePerWeek).ohneWaise)
                 .font(Typo.note())
@@ -188,11 +217,11 @@ struct PlusView: View {
         }
     }
 
-    /// „7 Tage gratis“, „ohne Gratis-Tage“ oder der Jahrespreis auf den Monat gerechnet.
+    /// „7 Tage gratis“ oder „ohne Gratis-Tage“; ohne Probezeit nichts.
     private func detail(_ plan: PlusPlan, among plans: [PlusPlan]) -> String? {
         if plan.trialDays > 0 { return TN("plus.trialDays", plan.trialDays) }
         if plans.contains(where: { $0.trialDays > 0 }) { return T("plus.noTrial") }
-        return plan.perMonth.map { T("plus.perMonth", $0) }
+        return nil
     }
 
     private func offerRow(_ plan: PlusPlan, on: Bool, detail: String?) -> some View {
@@ -217,10 +246,18 @@ struct PlusView: View {
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    Text(plan.price)
-                        .font(.system(.title2, design: .default, weight: .regular).monospacedDigit())
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
+                    VStack(alignment: typeSize.isAccessibilitySize ? .leading : .trailing, spacing: 1) {
+                        Text(plan.price)
+                            .font(.system(.title2, design: .default, weight: .regular).monospacedDigit())
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                        // Zum Vergleichen: der Jahrespreis auf den Monat gerechnet, klein unter dem Betrag, den Apple abbucht.
+                        Text(plan.isYearly ? (plan.perMonth.map { T("plus.perMonth", $0) } ?? "") : T("plus.month"))
+                            .font(Typo.small().monospacedDigit())
+                            .foregroundStyle(Palette.sub)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                    }
                 }
             }
             .foregroundStyle(Palette.ink)

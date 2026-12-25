@@ -170,7 +170,7 @@ struct ReviewRecipeView: View {
         draft.dishMotif = DishArt.style(key: dishKey, title: draft.title, ingredients: draft.ingredients).motif.rawValue
     }
 
-    /// Kopf: Titel links, rechts das Zeichen (oder Foto); darunter „Von wem?“, Portionen und Dauer.
+    /// Kopf: Titel links, rechts das Bild (oder Foto); darunter „Von wem?“, Portionen und Dauer.
     private var head: some View {
         VStack(alignment: .leading, spacing: 14) {
             Adaptive(spacing: 14) {
@@ -187,9 +187,9 @@ struct ReviewRecipeView: View {
     @ViewBuilder
     private var picture: some View {
         if let image = draft.imageData.flatMap({ UIImage(data: $0) }) {
-            FotoBild(image: image, radius: 12).frame(width: 84, height: 60)
+            FotoBild(image: image, radius: 18).frame(width: 72, height: 72)
         } else {
-            Zeichen(ZutatCache.zutaten(title: draft.title, ingredients: draft.ingredients, steps: draft.steps), width: 84)
+            ZutatenKachel(zutaten: ZutatCache.zutaten(title: draft.title, ingredients: draft.ingredients, steps: draft.steps), width: 72)
         }
     }
 
@@ -261,7 +261,8 @@ struct ReviewRecipeView: View {
                     editIngredients = true
                 }
             }
-            textAction(question.options.isEmpty ? T("review.answer.noAmount") : T("review.answer.unknown")) {
+            // Gleichwertige Antwort, deshalb ein Knopf wie die anderen.
+            answerChip(question.options.isEmpty ? T("review.answer.noAmount") : T("review.answer.unknown")) {
                 Haptics.tick()
                 kept.insert(line.raw)
             }
@@ -305,9 +306,10 @@ struct ReviewRecipeView: View {
             Text(title)
                 .font(Typo.bodyBold().monospacedDigit())
                 .foregroundStyle(Palette.ink)
-                .lineLimit(1)
+                .lineLimit(2)
                 .minimumScaleFactor(0.7)
                 .padding(.horizontal, 16)
+                .padding(.vertical, 4)
                 .frame(minHeight: 44)
                 .background(Capsule().fill(Palette.bg))
                 .overlay(Capsule().strokeBorder(Palette.line2, lineWidth: Look.line))
@@ -370,7 +372,7 @@ struct ReviewRecipeView: View {
         draft.servingsKnown = true
     }
 
-    /// Zutaten mit Form, Menge und Name; die unsichere Zeile klappt an ihrer Stelle als Rückfrage auf.
+    /// Zutaten mit Menge und Name; die unsichere Zeile klappt an ihrer Stelle als Rückfrage auf.
     private var ingredientsTable: some View {
         VStack(alignment: .leading, spacing: 0) {
             Adaptive(spacing: 8) {
@@ -426,7 +428,7 @@ struct ReviewRecipeView: View {
                     .font(Typo.small())
                     .foregroundStyle(Palette.sub)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.leading, 44)
+                    .padding(.leading, typeSize.isAccessibilitySize ? 0 : 92)
             }
         }
         .padding(.vertical, 7)

@@ -72,8 +72,8 @@
 "paywall.free" = "Sans abonnement, le planning, la liste de courses, le mode cuisine et vos propres recettes restent illimités.";
 
 /* Questionnaire */
-"q.welcome.title" = "Vos recettes en un coup d’œil";
-"q.welcome.sub" = "Un lien devient une recette, puis votre semaine et votre liste de courses.";
+"q.welcome.title" = "Un lien devient votre recette";
+"q.welcome.sub" = "Planifiez votre semaine avec. CookTab calcule la liste de courses.";
 "q.household.title" = "Pour combien de personnes cuisinez-vous le plus souvent ?";
 "q.household.1" = "Pour moi";
 "q.household.2" = "À deux";
@@ -281,7 +281,6 @@
 "home.day.today" = "aujourd’hui";
 "home.day.free" = "libre";
 "home.today.stamp" = "Aujourd’hui · %@";
-"home.recipe" = "Voir la recette";
 "stamp.web" = "Site web";
 "stamp.photo" = "Livre";
 "stamp.screenshot" = "Capture";
@@ -337,7 +336,7 @@
 "shop.store" = "En magasin";
 "shop.store.hint" = "Affiche un article à la fois, en grand, à cocher.";
 "shop.store.list" = "Liste";
-"shop.store.left" = "encore %d";
+"shop.store.left" = "encore %d ingrédients";
 "shop.store.inCart" = "Dans le chariot";
 "shop.noAmount" = "Sans quantité précise";
 "shop.undo" = "Annuler";
@@ -438,7 +437,7 @@
 "home.shop.nothing" = "rien à acheter";
 "plan.entry.cooked" = "Cuisiné";
 "cook.finished.title" = "Bon appétit !";
-"cook.finished.text" = "« %@ » : c’est cuisiné.";
+"cook.finished.text" = "%1$@ pour %2$@, c’est prêt.";
 "cook.finished.note" = "Note pour la prochaine fois";
 "shop.progress" = "%1$d à acheter, %2$d achetés";
 "review.person" = "De qui ?";
@@ -461,7 +460,7 @@
 "plus.perMonth" = "%@ par mois";
 "plus.example" = "Exemples";
 
-/* Bildwelt Aufgeschnitten: fehlende Zutaten, Kochfortschritt, Timer, Fotos, Rückfragen */
+/* fehlende Zutaten, Kochfortschritt, Timer, Fotos, Rückfragen */
 "home.example" = "Exemple : %@";
 "home.missing" = "Il manque encore %d ingrédients";
 "home.missing.one" = "Il manque encore %d ingrédient";
@@ -490,12 +489,17 @@
 "plus.trialDays" = "%d jours gratuits";
 "plus.trialDays.one" = "%d jour gratuit";
 "plus.noTrial" = "sans jours gratuits";
-"plus.free" = "Gratuit : %d importations par semaine, planning et courses illimités";
-"flow.plan" = "Planifier la semaine";
-"flow.shop" = "Liste de courses prête";
+"plus.free" = "%d imports par semaine, le menu de la semaine et la liste de courses restent gratuits.";
 "ready.week" = "Votre semaine, encore libre";
 "demo.bolognese.title" = "Tagliatelles à la bolognaise";
 "demo.bolognese.ing" = "400 g de tagliatelles|400 g de viande hachée|1 oignon|2 gousses d’ail|400 g de tomates en conserve|2 cs huile d’olive|40 g de parmesan, râpé|sel|basilic frais";
 "demo.bolognese.steps" = "Hacher finement l’oignon et l’ail et les faire suer dans l’huile d’olive.|Ajouter la viande hachée et bien la faire dorer.|Ajouter les tomates et le sel et laisser mijoter 30 minutes.|Cuire les tagliatelles al dente.|Mélanger à la sauce, puis parsemer de parmesan et de basilic.";
 "settings.people.less" = "Une personne de moins";
 "settings.people.more" = "Une personne de plus";
+"shop.store.left.one" = "encore %d ingrédient";
+"shop.store.aisle" = "%1$d ingrédients sur %2$d trouvés";
+"shop.store.aisle.one" = "%1$d ingrédient sur %2$d trouvé";
+"books.all.count" = "Les %d recettes";
+"books.all.count.one" = "%d recette";
+"plus.more" = "et toutes les autres";
+"plus.month" = "par mois";

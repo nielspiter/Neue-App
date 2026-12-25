@@ -3,8 +3,8 @@ import SwiftData
 import UIKit
 import PhotoCore
 
-/// Start: oben die Woche in sieben Zeichen, darunter das Rezept von heute als große Komposition (oder sein Foto),
-/// „Jetzt kochen“ und eine Zeile zum Einkauf der Woche.
+/// Start: oben das Rezept von heute als großes Bild aus seinen Zutaten (oder sein Foto) mit Suche und Einstellungen, darunter Titel,
+/// „Jetzt kochen“, die Woche in sieben Kacheln und eine Zeile zum Einkauf.
 struct HomeView: View {
     @Environment(AppNav.self) private var nav
     @Query(sort: \SavedRecipe.createdAt, order: .reverse) private var recipes: [SavedRecipe]
@@ -63,28 +63,32 @@ struct HomeView: View {
     var body: some View {
         let rows = shoppingRows
         return NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    header
-                    if clipboardHasLink { clipboardLine }
-                    if recipes.isEmpty {
-                        empty
-                    } else {
-                        WochenZeile(days: weekDays) { _ in openPlan() }
-                        todaySection(rows)
-                            .padding(.top, -4)
-                        shoppingLine(rows.filter { $0.state == .open }.count + extras.filter { !$0.checked }.count)
-                            // Der Textlink darüber bringt schon Luft mit: So passt die Zeile ganz auf den ersten Blick.
-                            .padding(.top, -10)
+            GeometryReader { proxy in
+                let top = proxy.safeAreaInsets.top
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        stage(proxy)
+                        VStack(alignment: .leading, spacing: 0) {
+                            if clipboardHasLink { clipboardLine.padding(.bottom, 16) }
+                            if recipes.isEmpty {
+                                empty
+                            } else {
+                                todaySection(rows)
+                                WochenZeile(days: weekDays) { _ in openPlan() }
+                                    .padding(.top, 28)
+                                shoppingLine(rows.filter { $0.state == .open }.count + extras.filter { !$0.checked }.count)
+                                    .padding(.top, 14)
+                            }
+                        }
+                        .padding(.horizontal, 20)
+                        .padding(.top, 14)
                     }
+                    .rollEnde()
+                    .padding(.bottom, 20)
                 }
-                .padding(.horizontal, 20)
-                .padding(.top, 4)
-                .rollEnde()
-                .padding(.bottom, 20)
+                .uhrUeberBild(top)
+                .festerFuss { cookBar }
             }
-            .clearStatusBar()
-            .festerFuss { cookBar }
             .screenBg()
             .navigationTitle(T("tab.home"))
             .toolbar(.hidden, for: .navigationBar)
@@ -157,30 +161,57 @@ struct HomeView: View {
         .overlay(RoundedRectangle(cornerRadius: Look.smallRadius, style: .continuous).strokeBorder(Palette.line2, lineWidth: Look.line))
     }
 
-    // MARK: Kopf
+    // MARK: Bild
 
-    /// Wortmarke „CookTab“, rechts Suche und Einstellungen.
-    private var header: some View {
-        HStack(alignment: .center, spacing: 0) {
-            Wordmark()
+    /// Was oben groß zu sehen ist: das Rezept von heute oder das neueste, ohne Rezepte ein beschriftetes Beispiel.
+    @ViewBuilder
+    private func stage(_ proxy: GeometryProxy) -> some View {
+        let top = proxy.safeAreaInsets.top
+        let height = BildKopf.hoehe(proxy, share: typeSize.isAccessibilitySize ? 0.375 : 0.53)
+        if recipes.isEmpty {
+            BildKopf(zutaten: Beispiele.zutaten("risotto"), top: top, height: height)
+                .overlay(alignment: .bottomLeading) {
+                    BildKapsel { Text(T("home.example", T("demo.risotto.title"))) }
+                        .padding(.leading, 20)
+                        .padding(.bottom, 16)
+                }
+                .overlay(alignment: .top) { header(onPicture: true) }
+        } else if let target = shownRecipe {
+            BildKopf(zutaten: target.recipe.zutaten, foto: target.recipe.photo,
+                     factor: Double(target.servings) / Double(max(1, target.recipe.servings)), top: top, height: height)
+                .overlay(alignment: .top) { header(onPicture: true) }
+        } else {
+            header(onPicture: false)
+        }
+    }
+
+    /// Rechts Suche und Einstellungen; ohne Bild links die Wortmarke.
+    private func header(onPicture: Bool) -> some View {
+        HStack(alignment: .center, spacing: 8) {
+            if !onPicture { Wordmark() }
             Spacer(minLength: 8)
             // Suche über alle Rezepte (Titel und Zutaten).
             NavigationLink {
                 RecipeListView(bookID: nil, title: T("books.all"))
             } label: {
-                RoundIcon(symbol: "magnifyingglass")
+                knopf("magnifyingglass", onPicture: onPicture)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(T("home.search"))
             NavigationLink {
                 ProfileView()
             } label: {
-                RoundIcon(symbol: "gearshape")
+                knopf("slider.horizontal.3", onPicture: onPicture)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(T("home.settings"))
-            .padding(.trailing, -10)
         }
+        .padding(.horizontal, 20)
+    }
+
+    @ViewBuilder
+    private func knopf(_ symbol: String, onPicture: Bool) -> some View {
+        if onPicture { BildKnopf(symbol: symbol) } else { RoundIcon(symbol: symbol) }
     }
 
     // MARK: Woche
@@ -200,7 +231,10 @@ struct HomeView: View {
                 isToday ? T("home.day.today") : "",
                 titles.isEmpty ? T("home.day.free") : titles.joined(separator: ", ")
             ].filter { !$0.isEmpty }.joined(separator: ", ")
-            let list = planned.map { WochenZeile.Entry(id: $0.id, recipe: $0.recipeID.flatMap { ids[$0] }) }
+            let list = planned.map { entry -> WochenZeile.Entry in
+                let recipe = entry.recipeID.flatMap { ids[$0] }
+                return WochenZeile.Entry(id: entry.id, recipe: recipe, text: entry.text.isEmpty ? T("plan.entry.missing") : entry.text)
+            }
             return WochenZeile.Day(id: day, isToday: isToday, entries: list, spoken: spoken)
         }
     }
@@ -209,13 +243,11 @@ struct HomeView: View {
 
     // MARK: Leer
 
-    /// Ein beschriftetes Beispiel zeigt, was aus einem Rezept wird; darunter der erste Schritt.
+    /// Oben ein beschriftetes Beispiel, darunter der erste Schritt.
     private var empty: some View {
         VStack(alignment: .leading, spacing: 0) {
-            BeispielBild(ratio: stageRatio)
             FittedTitle(T("home.empty.title"))
                 .accessibilityAddTraits(.isHeader)
-                .padding(.top, 26)
             Text(T("home.empty.text"))
                 .font(Typo.body())
                 .foregroundStyle(Palette.sub)
@@ -225,11 +257,8 @@ struct HomeView: View {
                 .buttonStyle(FilledButtonStyle())
                 .padding(.top, 22)
         }
-        .padding(.top, 12)
+        .padding(.top, 10)
     }
-
-    /// Höhe des Bildes im Verhältnis zur Breite; bei sehr großer Schrift flacher, damit Titel und Knopf im Bild bleiben.
-    private var stageRatio: CGFloat { typeSize.isAccessibilitySize ? 0.36 : Stillleben.ratio }
 
     // MARK: Heute
 
@@ -253,13 +282,11 @@ struct HomeView: View {
         return Set(weekEntries.filter { $0.key <= last }.compactMap { $0.recipeID.flatMap { ids[$0]?.title } })
     }
 
-    /// Heute nur ein freier Eintrag („Reste“): Teller und Text groß.
+    /// Heute nur ein freier Eintrag („Reste“): der Text groß.
     private func freeToday(_ entry: PlanEntry) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Teller(width: 210)
-                .padding(.vertical, 12)
             Kicker(T("home.today.stamp", entry.mealKind.title))
-            FittedTitle(entry.text)
+            FittedTitle(entry.text, size: 44)
                 .accessibilityAddTraits(.isHeader)
                 .padding(.top, 2)
             Button(T("shop.empty.button")) { openPlan() }
@@ -267,16 +294,32 @@ struct HomeView: View {
                 .padding(.top, 18)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.top, 16)
     }
 
     private func todayHero(recipe: SavedRecipe, servings: Int, kicker: String, planLink: Bool, missing: Int) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            RezeptBuehne(recipe: recipe, ratio: stageRatio)
-            Kicker(kicker)
-                .padding(.top, 14)
-            FittedTitle(recipe.title)
-                .accessibilityAddTraits(.isHeader)
-                .padding(.top, 2)
+            // Der ganze Titel führt zum Rezept.
+            NavigationLink {
+                RecipeDetailView(recipe: recipe, servings: servings)
+            } label: {
+                VStack(alignment: .leading, spacing: 1) {
+                    Kicker(kicker)
+                    HStack(alignment: .center, spacing: 10) {
+                        FittedTitle(recipe.title)
+                        if !typeSize.isAccessibilitySize {
+                            Image(systemName: "chevron.right")
+                                .font(.system(.body, design: .default, weight: .semibold))
+                                .foregroundStyle(Palette.ink)
+                        }
+                    }
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(kicker + ", " + recipe.title)
+            .accessibilityAddTraits([.isHeader, .isButton])
             if missing > 0 {
                 missingLine(missing)
             } else {
@@ -288,21 +331,13 @@ struct HomeView: View {
             // Bei sehr großer Schrift steht der Knopf fest unten (`cookBar`), sonst schnitte ihn die Menüleiste an.
             if !typeSize.isAccessibilitySize {
                 cookButton(CookTarget(recipe: recipe, servings: servings), height: Look.buttonHeight)
-                    .padding(.top, 14)
+                    .padding(.top, missing > 0 ? 6 : 13)
             }
-            Adaptive(spacing: 0) {
-                NavigationLink {
-                    RecipeDetailView(recipe: recipe, servings: servings)
-                } label: {
-                    textLink(T("home.recipe"))
-                }
-                .buttonStyle(.plain)
-                if planLink {
-                    Button { openPlan() } label: { textLink(T("home.today.none")) }
-                        .buttonStyle(.plain)
-                }
+            if planLink {
+                Button { openPlan() } label: { textLink(T("home.today.none")) }
+                    .buttonStyle(.plain)
+                    .padding(.top, 4)
             }
-            .padding(.top, 4)
         }
     }
 

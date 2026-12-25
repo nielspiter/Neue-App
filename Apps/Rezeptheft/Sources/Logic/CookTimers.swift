@@ -205,7 +205,7 @@ enum AppReset {
     /// sonst wäre Löschen ein Weg um die Grenze; der Löschen-Hinweis im Profil sagt das.
     static let keys = [
         Prefs.householdKey, Prefs.unitsKey, Prefs.sourceKey, Prefs.mealsKey, AppLanguage.key, CookProgress.key, CookTimers.storageKey,
-        RecipeSort.storageKey, Aisle.overridesKey, "aisle.order", "shop.grouping", "home.clipboard.handled", "rezeptheft.firstOfferShown"
+        RecipeSort.storageKey, Aisle.overridesKey, "aisle.order", "shop.grouping", "home.clipboard.handled", "rezeptheft.firstOfferShown", "welcome.seen"
     ]
 
     /// Zählt die Löschungen; ein neuer Wert baut die Oberfläche frisch auf (keine alten Antworten im Fragebogen).

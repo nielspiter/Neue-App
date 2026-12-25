@@ -1,58 +1,76 @@
 # Name und Startargumente je Bildschirmfoto, Namen wie in den Entwurfsbildern ("dark"/"light" schaltet das Aussehen um).
 # -seedDemo YES = Beispielrezepte und Plan rund um heute (ersetzt vorhandene), -seedEmpty YES = leere App,
-# -shotDay = fester Tag. -startTab home|cookbooks|plan|shopping|add,
+# -shotDay = fester Tag, -shotWelcome YES|NO = erste Seite zeigen oder gleich zu den Fragen (mit -shotStage 0). -startTab home|cookbooks|plan|shopping|add,
 # -shotOpen recipe|steps|plain|cook|timer|finished|review|link|profile|toList|planSheet|store|emptyBook|meals|photo = einzelne Seite.
 light
 
-# Leer
-09-leer -shotStage 2 -seedEmpty YES
-09-leer-kochbuecher -shotStage 2 -seedEmpty YES -startTab cookbooks
-09-leer-einkauf -shotStage 2 -seedEmpty YES -startTab shopping
-09-leer-plan -shotStage 2 -seedEmpty YES -startTab plan -shotDay 2027-01-15
-00-fragebogen -shotStage 0 -seedEmpty YES
+# Leer (zuerst: Danach füllt -seedDemo die App)
+01-einstieg -shotStage 0 -seedEmpty YES -shotWelcome YES
+00-fragebogen -shotStage 0 -seedEmpty YES -shotWelcome NO
 00-bereit -shotStage 1 -seedEmpty YES
+00-leer -shotStage 2 -seedEmpty YES
+00-leer-kochbuecher -shotStage 2 -seedEmpty YES -startTab cookbooks
+00-leer-einkauf -shotStage 2 -seedEmpty YES -startTab shopping
+00-leer-plan -shotStage 2 -seedEmpty YES -startTab plan -shotDay 2027-01-15
 
-# Hell
-01-start -shotStage 2 -seedDemo YES -shotDay 2027-01-15
-02-plan -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -startTab plan
-03-rezept -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -shotOpen recipe
-03-rezept-foto -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -shotOpen photo
-03-rezept-schritte -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -shotOpen steps
-04-kochen -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -shotOpen timer
-05-einkauf -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -startTab shopping
-06-im-laden -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -startTab shopping -shotOpen store
-07-fertig -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -shotOpen finished
-08-kochbuecher -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -startTab cookbooks
-10-einstellungen -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -shotOpen profile
-11-bezahlseite -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -showPaywall YES
-12-pruefen -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -shotOpen review
-18-rezept-holen -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -startTab add
-19-zur-einkaufsliste -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -shotOpen toList
+# Hell, wie die Entwurfsbilder
+02-start -shotStage 2 -seedDemo YES -shotDay 2027-01-15
+03-kochen -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -shotOpen timer
+04-fertig -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -shotOpen finished
+05-kochbuecher -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -startTab cookbooks
+06-plus -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -showPaywall YES
+07-start-groesste-schrift -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+08-im-laden -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -startTab shopping -shotOpen store
+09-rezept -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -shotOpen recipe
+
+# Übrige Seiten
+10-plan -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -startTab plan
+11-einkauf -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -startTab shopping
+12-kochen-erster-schritt -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -shotOpen cook
+13-rezept-foto -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -shotOpen photo
+14-rezept-schritte -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -shotOpen steps
+15-einstellungen -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -shotOpen profile
+16-pruefen -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -shotOpen review
+17-rezept-holen -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -startTab add
+18-zur-einkaufsliste -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -shotOpen toList
 
 # Größte Schrift
-14-start-grosse-schrift -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-15-kochen-grosse-schrift -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -shotOpen timer -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-16-bezahlseite-grosse-schrift -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-gross-plan -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -startTab plan -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-einstieg -shotStage 0 -shotWelcome YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-kochen -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -shotOpen timer -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-fertig -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -shotOpen finished -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-plus -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-im-laden -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -startTab shopping -shotOpen store -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-rezept -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -shotOpen recipe -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-plan -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -startTab plan -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-einkauf -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -startTab shopping -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-gross-im-laden -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -shotOpen store -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-kochbuecher -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -startTab cookbooks -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-pruefen -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -shotOpen review -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-einstellungen -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -shotOpen profile -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 
-# Fremdsprachen
+# Fremdsprachen, die engsten Seiten
+fr-einstieg -shotStage 0 -shotWelcome YES -app.language fr
+fr-start -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -app.language fr
+fr-kochen -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -shotOpen timer -app.language fr
+fr-plus -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -showPaywall YES -app.language fr
+fr-im-laden -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -startTab shopping -shotOpen store -app.language fr
 fr-einkauf -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -startTab shopping -app.language fr
-fr-bezahlseite -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -showPaywall YES -app.language fr
-pl-kochen -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -shotOpen timer -app.language pl
+pl-einstieg -shotStage 0 -shotWelcome YES -app.language pl
 pl-start -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -app.language pl
+pl-kochen -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -shotOpen timer -app.language pl
+pl-plus -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -showPaywall YES -app.language pl
+pl-im-laden -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -startTab shopping -shotOpen store -app.language pl
+pl-einkauf -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -startTab shopping -app.language pl
 
 # Dunkel
 dark
-13-start-dunkel -shotStage 2 -seedDemo YES -shotDay 2027-01-15
-dunkel-plan -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -startTab plan
+dunkel-einstieg -shotStage 0 -shotWelcome YES
+dunkel-start -shotStage 2 -seedDemo YES -shotDay 2027-01-15
 dunkel-kochen -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -shotOpen timer
-dunkel-einkauf -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -startTab shopping
+dunkel-fertig -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -shotOpen finished
 dunkel-kochbuecher -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -startTab cookbooks
-dunkel-bezahlseite -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -showPaywall YES
+dunkel-plus -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -showPaywall YES
+dunkel-im-laden -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -startTab shopping -shotOpen store
+dunkel-rezept -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -shotOpen recipe
+dunkel-plan -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -startTab plan
+dunkel-einkauf -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -startTab shopping
 light

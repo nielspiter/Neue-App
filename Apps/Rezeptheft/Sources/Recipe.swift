@@ -4,7 +4,7 @@ import PhotoCore
 
 /// Rezept der App: Aussehen, Abos, Bezahlseite, Fragebogen.
 /// Aufbau-Variante laut `SOLL.md` §10 (dock · segments · tiles · mittig · planThenMain · calm · rings · rounded · stepper ·
-/// outlined · capsule/solid · grouped). Farben und Schriften: `Palette`, `Typo`, `Look`; Bildwelt „Aufgeschnitten“ in Views/ZutatView.swift.
+/// outlined · capsule/solid · grouped). Farben und Schriften: `Palette`, `Typo`, `Look`; Bilder aus Zutaten in Views/ZutatView.swift.
 enum AppRecipe {
     /// Keine KI, kein Proxy-Rezept: die Kennung dient nur dem Kern (Speicher-Schlüssel, Bezahlseite).
     static let appID = "rezeptheft"
@@ -78,12 +78,9 @@ enum AppRecipe {
         )
     }
 
+    /// Vor den Fragen steht die eigene Seite `WillkommenView`.
     static var questions: [OnboardingQuestion] {
         [
-            OnboardingQuestion(
-                id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .info(systemImage: "", bullets: [])
-            ),
             OnboardingQuestion(
                 id: "household", title: T("q.household.title"),
                 kind: .choice([
@@ -169,8 +166,10 @@ enum Palette {
     static let checkLine = dynamic(0x8D939F, 0x6B7080)
     /// Zweitknopf-Fläche, Suche, Portionen-Leiste.
     static let soft = dynamic(0xEEF0F3, 0x1F2027)
-    /// Punkt: noch frei oder noch nicht dabei.
-    static let dot = dynamic(0xC3C9D2, 0x4A4E59)
+    /// Knöpfe und Schilder auf einem Bild: in Hell und Dunkel gleich, denn auch die Bilder bleiben gleich.
+    static let schild = dynamic(0xFFFFFF, 0xFFFFFF)
+    static let tinte = dynamic(0x111318, 0x111318)
+    static let tinteLeise = dynamic(0x5F6672, 0x5F6672)
     /// Safran, nur für den Strich unter dem heutigen Tag und den Timer-Ring. Nie Schrift, nie Fläche.
     static let accent = dynamic(0xF59614, 0xFFAD3D)
     /// Hauptknopf (schwarze Kapsel, im Dunkelmodus hell).
@@ -178,10 +177,6 @@ enum Palette {
     static let onPrimary = dynamic(0xFFFFFF, 0x0B0B0F)
     /// Schrift auf gesperrten Knöpfen: ruhig, aber lesbar (über 4,5:1 auf `soft`).
     static let disabledInk = dynamic(0x5B626E, 0xA6ADB8)
-    /// Teller mit Besteck (freier Eintrag, Views/ZutatView.swift).
-    static let plate = dynamic(0xD5DAE2, 0x5A6070)
-    static let plateInner = dynamic(0xF1F3F6, 0x2E3039)
-    static let cutlery = dynamic(0xAEB6C2, 0x8B919D)
     /// Selten: echte Fehler (Einlesen fehlgeschlagen).
     static let error = dynamic(0xD92D45, 0xFF6B7D)
     /// Selten: gespeichert.
