@@ -307,6 +307,8 @@
 "today.goal" = "Uma rodada dura no máximo %d min.";
 "today.minutes" = "Seleção de hoje das suas apostilas: cerca de %d minutos.";
 "today.minutes.one" = "Seleção de hoje das suas apostilas: cerca de %d minuto.";
+"today.minutes.short" = "Cerca de %d minutos.";
+"today.minutes.short.one" = "Cerca de %d minuto.";
 "today.more" = "Continuar praticando";
 "today.next" = "Próximo trecho coberto: %@.";
 "today.none" = "Hoje não há nada coberto.";

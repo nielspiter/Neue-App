@@ -10,6 +10,7 @@ struct StartView: View {
     @Query(sort: \Review.date, order: .reverse) private var reviews: [Review]
     @Environment(\.modelContext) private var context
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.dynamicTypeSize) private var typeSize
     @AppStorage(StudyPlan.examKey) private var examTime = 0.0
     @AppStorage(StudyPlan.minutesKey) private var storedMinutes = 20
     @State private var session: LearnSession?
@@ -87,7 +88,7 @@ struct StartView: View {
         }
     }
 
-    /// Minuten und Prüfung; steht dieselbe Stelle für mehrere Fragen, auch ihre Zahl.
+    /// In größter Schrift kurz, sonst verdrängt die Zeile die Skriptseite. Minuten und Prüfung; steht dieselbe Stelle für mehrere Fragen, auch ihre Zahl.
     private var subtitle: String {
         var parts: [String] = []
         if due.isEmpty {
@@ -96,7 +97,7 @@ struct StartView: View {
             }
         } else {
             let minutes = Repetition.minutes(for: due)
-            parts.append(due.count == Spot.count(due) ? TN("today.minutes", minutes) : T("today.questions", due.count, minutes))
+            parts.append(due.count == Spot.count(due) ? TN(typeSize.isAccessibilitySize ? "today.minutes.short" : "today.minutes", minutes) : T("today.questions", due.count, minutes))
             if minutes > goal { parts.append(T("today.goal", goal)) }
         }
         if let examLeft, examLeft >= 0 { parts.append(examLeft == 0 ? T("start.exam.today") : TN("start.exam.in", examLeft)) }

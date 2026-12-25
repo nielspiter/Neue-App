@@ -307,6 +307,8 @@
 "today.goal" = "One round takes up to %d min.";
 "today.minutes" = "Picked for today from your notes, about %d minutes.";
 "today.minutes.one" = "Picked for today from your notes, about %d minute.";
+"today.minutes.short" = "About %d minutes.";
+"today.minutes.short.one" = "About %d minute.";
 "today.more" = "Keep practising";
 "today.next" = "The next spot gets covered %@.";
 "today.none" = "Nothing is covered today.";

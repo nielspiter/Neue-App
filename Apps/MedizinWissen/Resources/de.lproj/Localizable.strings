@@ -307,6 +307,8 @@
 "today.goal" = "Eine Runde dauert höchstens %d Min.";
 "today.minutes" = "Aus deinen Skripten für heute ausgesucht, etwa %d Minuten.";
 "today.minutes.one" = "Aus deinen Skripten für heute ausgesucht, etwa %d Minute.";
+"today.minutes.short" = "Etwa %d Minuten.";
+"today.minutes.short.one" = "Etwa %d Minute.";
 "today.more" = "Weiter üben";
 "today.next" = "Die nächste Stelle wird %@ verdeckt.";
 "today.none" = "Heute ist nichts verdeckt.";

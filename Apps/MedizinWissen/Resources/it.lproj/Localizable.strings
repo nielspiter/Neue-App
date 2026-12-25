@@ -307,6 +307,8 @@
 "today.goal" = "Un giro dura al massimo %d min.";
 "today.minutes" = "Scelta di oggi dai tuoi appunti, circa %d minuti.";
 "today.minutes.one" = "Scelta di oggi dai tuoi appunti, circa %d minuto.";
+"today.minutes.short" = "Circa %d minuti.";
+"today.minutes.short.one" = "Circa %d minuto.";
 "today.more" = "Continua a esercitarti";
 "today.next" = "Prossimo punto coperto: %@.";
 "today.none" = "Oggi non è coperto nulla.";

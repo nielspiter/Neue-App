@@ -307,6 +307,8 @@
 "today.goal" = "Une série dure au plus %d min.";
 "today.minutes" = "Sélection du jour dans vos cours, environ %d minutes.";
 "today.minutes.one" = "Sélection du jour dans vos cours, environ %d minute.";
+"today.minutes.short" = "Environ %d minutes.";
+"today.minutes.short.one" = "Environ %d minute.";
 "today.more" = "Continuer à s'entraîner";
 "today.next" = "Le prochain passage sera masqué %@.";
 "today.none" = "Rien n'est masqué aujourd'hui.";

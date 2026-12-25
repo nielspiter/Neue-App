@@ -307,6 +307,8 @@
 "today.goal" = "Una ronda dura como mucho %d min.";
 "today.minutes" = "Selección de hoy de tus apuntes: unos %d minutos.";
 "today.minutes.one" = "Selección de hoy de tus apuntes: alrededor de %d minuto.";
+"today.minutes.short" = "Unos %d minutos.";
+"today.minutes.short.one" = "Aproximadamente %d minuto.";
 "today.more" = "Seguir practicando";
 "today.next" = "La próxima parte se tapa %@.";
 "today.none" = "Hoy no hay nada tapado.";

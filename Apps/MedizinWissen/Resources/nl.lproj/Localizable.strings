@@ -307,6 +307,8 @@
 "today.goal" = "Een ronde duurt hooguit %d min.";
 "today.minutes" = "Voor vandaag gekozen uit je dictaten, ongeveer %d minuten.";
 "today.minutes.one" = "Voor vandaag gekozen uit je dictaten, ongeveer %d minuut.";
+"today.minutes.short" = "Ongeveer %d minuten.";
+"today.minutes.short.one" = "Ongeveer %d minuut.";
 "today.more" = "Verder oefenen";
 "today.next" = "De volgende plek wordt %@ afgeplakt.";
 "today.none" = "Vandaag is niets afgeplakt.";

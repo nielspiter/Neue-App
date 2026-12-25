@@ -307,6 +307,8 @@
 "today.goal" = "Jedna runda trwa najwyżej %d min.";
 "today.minutes" = "Wybrane na dziś z Twoich skryptów, około %d min.";
 "today.minutes.one" = "Wybrane na dziś z Twoich skryptów, około %d min.";
+"today.minutes.short" = "Około %d min.";
+"today.minutes.short.one" = "Około %d min.";
 "today.more" = "Ćwicz dalej";
 "today.next" = "Następne zakrycie: %@.";
 "today.none" = "Dziś nic nie jest zakryte.";
