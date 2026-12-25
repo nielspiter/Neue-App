@@ -143,12 +143,12 @@ struct LetterView: View {
             Text(isCopied ? letter.afterCopy : T("letter.notSent")).schrift(.t13).foregroundStyle(Palette.ink)
                 .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true).padding(.bottom, 10)
             if ready {
-                Button(T("rights.markClaimed"), action: claim).buttonStyle(BlockButtonStyle()).accessibilityIdentifier("claimLetter")
+                Button(T("rights.markClaimed"), action: markClaimed).buttonStyle(BlockButtonStyle()).accessibilityIdentifier("claimLetter")
                 Button(T("letter.again"), action: copy).buttonStyle(BlockButtonStyle(outlined: true)).accessibilityIdentifier("copyAgain")
             } else {
                 Button(T("steps.copy"), action: copy).buttonStyle(BlockButtonStyle()).accessibilityIdentifier("copyLetter")
                 if isCopied, claim.claimedAt == nil {
-                    Button(T("rights.markClaimed"), action: claim).buttonStyle(BlockButtonStyle(outlined: true)).accessibilityIdentifier("claimLetter")
+                    Button(T("rights.markClaimed"), action: markClaimed).buttonStyle(BlockButtonStyle(outlined: true)).accessibilityIdentifier("claimLetter")
                 }
             }
         }
@@ -170,7 +170,7 @@ struct LetterView: View {
 
     static func pasteOptions(now: Date) -> [UIPasteboard.OptionsKey: Any] { [.localOnly: true, .expirationDate: now.addingTimeInterval(600)] }
 
-    private func claim() {
+    private func markClaimed() {
         claim.last.markClaimed(letterCopied: true, now: now)
         Haptics.success()
         dismiss()
