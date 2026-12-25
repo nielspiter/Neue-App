@@ -13,7 +13,7 @@ enum Praxis {
     static let onAction = dyn(0xFFFFFF, 0xFFFFFF)
     static let accent = dyn(0x4A2FD0, 0xB1A6FF)       // Eingabemarke, aktiver Feldname
     static let onAccent = dyn(0xFFFFFF, 0x0B1420)     // Schrift auf `accent` (Kern-Seiten)
-    static let over = dyn(0xC2255C, 0xFF7FA5)         // Zahl und Strichende: „nicht im Ziel“
+    static let over = dyn(0xC2255C, 0xFF7FA5)         // Zahl und Abstand zum Ziel: „nicht im Ziel“
     static let goal = dyn(0x7E8898, 0x8A93A3)         // gepunktete Ziel-Linie
     static let data = dyn(0x374151, 0xD5D9E0)         // morgens
     static let dusk = dyn(0x7489A8, 0x6F8098)         // abends
@@ -27,6 +27,7 @@ enum Praxis {
     static let screenBottom = dyn(0xE7ECF2, 0x1B1E24)
     static let keyTop = dyn(0x4A5568, 0xD5D9E0)
     static let keyBottom = dyn(0x2F3947, 0xA6ADB9)
+    static let tick = dyn(0xC3CAD5, 0x4A505E)         // Teilstriche der Skala
     static let line = dyn(0xE3E6EB, 0x282A31)         // feine Linien
     static let soft = dyn(0xE9ECF1, 0x24262D)         // gesperrter Knopf, Auswahlreihe
     static let paper = dyn(0xF6F7F9, 0x0B0B0F)        // Grund
@@ -317,23 +318,19 @@ struct UnderlineTabs<Item: Hashable>: View {
     let items: [Item]
     let title: (Item) -> String
     @Binding var selection: Item
-    /// Gehört zu Premium und ist noch nicht freigeschaltet: kleines Schloss hinter dem Wort.
-    var isLocked: (Item) -> Bool = { _ in false }
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         if dynamicTypeSize.isAccessibilitySize { menu } else { row }
     }
 
-    private func spoken(_ item: Item) -> String { isLocked(item) ? "\(title(item)), \(T("premium.name"))" : title(item) }
-
     private var menu: some View {
         Menu {
             Picker(title(selection), selection: $selection) {
-                ForEach(items, id: \.self) { Text(spoken($0)).tag($0) }
+                ForEach(items, id: \.self) { Text(title($0)).tag($0) }
             }
         } label: { PillLabel(text: title(selection), trailing: "chevron.down") }
-            .accessibilityLabel(spoken(selection))
+            .accessibilityLabel(title(selection))
             .padding(.vertical, 4)
     }
 
@@ -342,10 +339,7 @@ struct UnderlineTabs<Item: Hashable>: View {
             ForEach(items, id: \.self) { item in
                 let on = item == selection
                 Button { selection = item } label: {
-                    HStack(spacing: 4) {
-                        Text(title(item)).font(Praxis.text(17, on ? .semibold : .regular, max: 30))
-                        if isLocked(item) { Image(systemName: "lock.fill").font(Praxis.text(11, max: 18)) }
-                    }
+                    Text(title(item)).font(Praxis.text(17, on ? .semibold : .regular, max: 30))
                         .foregroundStyle(on ? Praxis.ink : Praxis.mute)
                         .frame(minHeight: 42)
                         .overlay(alignment: .bottom) {
@@ -355,7 +349,6 @@ struct UnderlineTabs<Item: Hashable>: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(spoken(item))
                 .accessibilityAddTraits(on ? .isSelected : [])
             }
         }

@@ -39,8 +39,12 @@ enum LanguageChoice {
     }
 
     private static var cache: (code: String, bundle: Bundle)?
+    /// `T()` ist an keinen Strang gebunden. Ohne Schloss könnten zwei gleichzeitig in `cache` schreiben, und die App bräche ab.
+    private static let lock = NSLock()
     static var bundle: Bundle {
         let code = effective
+        lock.lock()
+        defer { lock.unlock() }
         if let c = cache, c.code == code { return c.bundle }
         let b = Bundle.main.path(forResource: code, ofType: "lproj").flatMap(Bundle.init(path:)) ?? .main
         cache = (code, b)

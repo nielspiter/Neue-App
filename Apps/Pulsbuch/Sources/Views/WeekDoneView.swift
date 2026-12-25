@@ -1,7 +1,8 @@
 import SwiftUI
 import PhotoCore
 
-/// Einmal, wenn sieben Tage morgens und abends gemessen sind: das Mittel der Woche, darunter jeder Tag in derselben Zeichnung wie auf „Heute“.
+/// Einmal, wenn sieben Tage morgens und abends gemessen sind: die Woche als geschlossener Kreis, in der Mitte ihr Mittel. Ein eigenes
+/// Bild, damit „geschafft“ nicht aussieht wie „Heute“.
 struct WeekDoneView: View {
     let readings: [ReadingValue]
     /// Letzter Tag der vollen Woche.
@@ -28,8 +29,8 @@ struct WeekDoneView: View {
             .padding(.horizontal, Praxis.gutter)
             .padding(.top, 6)
             .padding(.bottom, 8)
-            FittingPage(sizes: [226, 180, 130]) { height in
-                page(columns, height: height)
+            FittingPage(sizes: [353, 316, 272]) { side in
+                page(columns, side: side)
             } foot: {
                 Button(T("week.report"), action: onReport)
                     .buttonStyle(ActionButtonStyle())
@@ -43,14 +44,14 @@ struct WeekDoneView: View {
         .task { await grow() }
     }
 
-    /// Die Striche wachsen von links nach rechts, dann erscheint das Ergebnis.
+    /// Die Striche wachsen im Uhrzeigersinn, dann erscheint das Ergebnis.
     @MainActor
     private func grow() async {
         if reduceMotion {
             progress = 1
         } else {
-            withAnimation(.linear(duration: WeekStrokes.duration).delay(0.25)) { progress = 1 }
-            try? await Task.sleep(nanoseconds: UInt64((WeekStrokes.duration + 0.25) * 1_000_000_000))
+            withAnimation(.linear(duration: WeekRing.duration).delay(0.25)) { progress = 1 }
+            try? await Task.sleep(nanoseconds: UInt64((WeekRing.duration + 0.25) * 1_000_000_000))
             guard !Task.isCancelled else { return }
         }
         withAnimation(.easeOut(duration: 0.35)) { isComplete = true }
@@ -63,41 +64,58 @@ struct WeekDoneView: View {
             .accessibilityAddTraits(.isHeader)
     }
 
-    private func page(_ columns: [WeekColumn], height: CGFloat) -> some View {
-        // Gerechnet wird mit denselben Messungen, die in der Zeichnung stehen: morgens und abends.
+    private func page(_ columns: [WeekColumn], side: CGFloat) -> some View {
+        // Gerechnet wird mit denselben Messungen, die im Kreis stehen: morgens und abends.
         let shown = columns.map { day in WeekColumn(day: day.day, readings: day.readings.filter { $0.daypart == .morning || $0.daypart == .evening }) }
         let mean = Insights.average(shown.flatMap(\.readings))
         return VStack(alignment: .leading, spacing: 0) {
             if isLarge { title.padding(.bottom, 12) }
+            Spacer(minLength: 8)
+            WeekRing(days: shown, target: target, lastDay: lastDay, side: side, showsDays: !isLarge, progress: progress)
+                .overlay { if !isLarge, let mean { center(mean, scale: side / WeekRing.base) } }
+                .frame(maxWidth: .infinity)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(mean.map { Spoken.mean($0, target: target) } ?? "–")
+            Spacer(minLength: 12)
+            if let mean { result(mean) }
             Text(Self.sentence(columns).withoutWidow).font(Praxis.text(17)).foregroundStyle(Praxis.mute)
                 .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 20)
-            if let mean { result(mean) }
-            Spacer(minLength: 20)
-            WeekStrokes(days: shown, height: isLarge ? 180 : height, target: target, now: lastDay, showsPairs: !isLarge, progress: progress)
-                .accessibilityHidden(true)
+                .padding(.top, 8)
             StrokeLegend(shown, target: target).padding(.top, 12)
+            Spacer(minLength: 0)
         }
         .padding(.horizontal, Praxis.gutter)
         .padding(.bottom, 8)
     }
 
+    /// Das Ergebnis in der Mitte des Kreises.
+    private func center(_ mean: Average, scale: CGFloat) -> some View {
+        let shown = mean.shown(target)
+        return VStack(spacing: 10) {
+            InkNumber(shown, size: InkMetrics.fitting([shown.text], size: 46 * scale, width: 124 * scale), check: target?.check(mean) ?? TargetCheck())
+            Text(verbatim: "mmHg").font(.system(size: 15)).foregroundStyle(Praxis.mute)
+        }
+        .offset(y: 6)
+        .opacity(isComplete ? 1 : 0)
+        .accessibilityHidden(true)
+    }
+
+    /// Größte Schrift: Das Mittel steht hier groß, im Kreis wäre es zu klein.
     private func result(_ mean: Average) -> some View {
         let check = target?.check(mean) ?? TargetCheck()
-        return VStack(alignment: .leading, spacing: 0) {
-            GeometryReader { geo in
-                let text = mean.shown(target).text
-                InkNumber(mean.shown(target), size: InkMetrics.fitting([text], size: isLarge ? 128 : 76, width: geo.size.width), check: check)
+        let text = mean.shown(target).text
+        return VStack(alignment: .leading, spacing: 4) {
+            if isLarge {
+                GeometryReader { geo in
+                    InkNumber(mean.shown(target), size: InkMetrics.fitting([text], size: 128, width: geo.size.width), check: check)
+                }
+                .frame(height: InkMetrics("0", size: 128).height)
+                .padding(.bottom, 12)
+                .accessibilityHidden(true)
             }
-            .frame(height: InkMetrics("0", size: isLarge ? 128 : 76).height)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Spoken.mean(mean, target: target))
-            VStack(alignment: .leading, spacing: 3) {
-                if target != nil { GoalSentence(isUnder: check.isUnder, base: 22) }
-                Text(TN("week.mean", mean.count)).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .padding(.top, 16)
+            if target != nil { GoalSentence(isUnder: check.isUnder, base: isLarge ? 22 : 28) }
+            Text(TN("week.mean", mean.count)).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.ink)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .opacity(isComplete ? 1 : 0)
     }
@@ -109,6 +127,144 @@ struct WeekDoneView: View {
         guard gaps.count == 1 else { return T("week.done.text") }
         let part = gap.part.title.lowercased(with: LanguageChoice.locale)
         return T("week.done.one", gap.day.weekdayLong, part) + " " + T("week.done.text")
+    }
+}
+
+/// Sieben Tage im Kreis, im Uhrzeigersinn, je Tag erst der Morgen, dann der Abend. Außen liegt der obere, innen der untere Wert, die zwei
+/// gepunkteten Kreise sind das Ziel. Fehlt eine Messung, hat der Kreis dort eine Lücke.
+struct WeekRing: View, Animatable {
+    let days: [WeekColumn]
+    let target: TargetRange?
+    let lastDay: Date
+    let side: CGFloat
+    var showsDays = true
+    /// 0 bis 1: Die Striche wachsen einer nach dem anderen von innen nach außen.
+    var progress: CGFloat = 1
+
+    var animatableData: CGFloat {
+        get { progress }
+        set { progress = newValue }
+    }
+
+    /// Seitenlänge, für die alle Maße gelten.
+    static let base: CGFloat = 368
+    private static let inner: CGFloat = 78
+    private static let outer: CGFloat = 152
+    private static let names: CGFloat = 172
+    private static let bar: CGFloat = 19
+    static let places = 14
+    private static let stagger = 0.09
+    private static let single = 0.5
+    /// Dauer des ganzen Wachsens.
+    static let duration = single + stagger * Double(places - 1)
+
+    static func growth(_ progress: CGFloat, place: Int) -> CGFloat {
+        guard progress < 1 else { return 1 }
+        let time = Double(progress) * duration - stagger * Double(place)
+        let share = min(max(time / single, 0), 1)
+        return CGFloat(1 - (1 - share) * (1 - share))
+    }
+
+    private struct Slot {
+        let index: Int
+        let part: Daypart
+        let day: Date
+        let mean: Average?
+        /// Drehung aus der Senkrechten in Grad.
+        let angle: Double
+    }
+
+    private var slots: [Slot] {
+        let count = Double(max(days.count, 1))
+        return days.enumerated().flatMap { index, day -> [Slot] in
+            let middle = (Double(index) + 0.5) * 360 / count
+            return [Slot(index: 2 * index, part: .morning, day: day.day, mean: Insights.average(day.readings, .morning), angle: middle - 11),
+                    Slot(index: 2 * index + 1, part: .evening, day: day.day, mean: Insights.average(day.readings, .evening), angle: middle + 11)]
+        }
+    }
+
+    /// Welcher Wert innen und welcher außen liegt.
+    private func range(_ slots: [Slot]) -> (low: Double, high: Double) {
+        let means = slots.compactMap(\.mean)
+        var highs = means.map(\.exactSystolic)
+        var lows = means.map(\.exactDiastolic)
+        if let target {
+            highs.append(Double(target.systolicBelow))
+            lows.append(Double(target.diastolicBelow))
+        }
+        let high = highs.max() ?? 135
+        return (min(lows.min() ?? 85, high - 1), high)
+    }
+
+    var body: some View {
+        let slots = self.slots
+        let range = self.range(slots)
+        Canvas { context, _ in
+            var field = context
+            field.scaleBy(x: side / Self.base, y: side / Self.base)
+            field.translateBy(x: Self.base / 2, y: Self.base / 2)
+            func radius(_ value: Double) -> CGFloat {
+                Self.inner + CGFloat((value - range.low) / (range.high - range.low)) * (Self.outer - Self.inner)
+            }
+            for goal in target.map({ [$0.systolicBelow, $0.diastolicBelow] }) ?? [] {
+                drawGoal(radius(Double(goal)), in: field)
+            }
+            for slot in slots { drawSlot(slot, radius: radius, in: field) }
+            if showsDays { drawDays(in: field) }
+        }
+        .frame(width: side, height: side)
+    }
+
+    private func drawGoal(_ radius: CGFloat, in context: GraphicsContext) {
+        let circle = Path(ellipseIn: CGRect(x: -radius, y: -radius, width: 2 * radius, height: 2 * radius))
+        // Abstand so, dass die Punkte im Kreis aufgehen.
+        let length = 2 * CGFloat.pi * radius
+        let gap = length / max((length / 6).rounded(), 1)
+        context.stroke(circle, with: .color(Praxis.goal), style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: [0.1, gap - 0.1]))
+    }
+
+    private func drawSlot(_ slot: Slot, radius: (Double) -> CGFloat, in context: GraphicsContext) {
+        var turned = context
+        turned.rotate(by: .degrees(slot.angle))
+        guard let mean = slot.mean else {
+            return drawGap(isOpen: Insights.isOpen(slot.part, on: slot.day, now: lastDay), in: turned)
+        }
+        let grown = Self.growth(progress, place: slot.index)
+        guard grown > 0 else { return }
+        let span = BarSpan(mean, width: Self.bar, target: target) { -radius($0) }
+        guard grown < 1 else { return turned.fillStroke(span, x: -Self.bar / 2, part: slot.part) }
+        let length = max(span.height * grown, Self.bar)
+        let rect = CGRect(x: -Self.bar / 2, y: span.top + span.height - length, width: Self.bar, height: length)
+        turned.fill(Path(roundedRect: rect, cornerRadius: Self.bar / 2), with: .color(slot.part.color))
+    }
+
+    private func drawGap(isOpen: Bool, in context: GraphicsContext) {
+        let middle = (Self.inner + Self.outer) / 2
+        if isOpen {
+            let width: CGFloat = 11
+            let rect = CGRect(x: -width / 2, y: -middle - GhostBar.open / 2, width: width, height: GhostBar.open)
+            context.stroke(Path(roundedRect: rect, cornerRadius: width / 2), with: .color(Praxis.dusk), style: Praxis.ghost)
+        } else {
+            var path = Path()
+            path.move(to: CGPoint(x: -5, y: -middle))
+            path.addLine(to: CGPoint(x: 5, y: -middle))
+            context.stroke(path, with: .color(Praxis.rest), style: StrokeStyle(lineWidth: 2.4, lineCap: .round))
+        }
+    }
+
+    private func drawDays(in context: GraphicsContext) {
+        // Wird der Kreis kleiner, bleiben die Namen lesbar.
+        let size = 15 * Self.base / max(side, 1)
+        for (index, day) in days.enumerated() {
+            let angle = (Double(index) + 0.5) * 2 * Double.pi / Double(max(days.count, 1))
+            let x = CGFloat(sin(angle)) * Self.names
+            let y = -CGFloat(cos(angle)) * Self.names
+            let word = context.resolve(Text(day.day.weekdayShort).font(.system(size: size)).foregroundColor(Praxis.mute))
+            // Der Rand des Bilds ist nah: Die Namen bleiben ganz darin.
+            let own = word.measure(in: CGSize(width: 200, height: 100))
+            let edge = CGPoint(x: Self.base / 2 - own.width / 2, y: Self.base / 2 - own.height / 2)
+            context.draw(word, at: CGPoint(x: min(max(x, -edge.x), edge.x), y: min(max(y, -edge.y), edge.y)), anchor: .center)
+        }
     }
 }
 

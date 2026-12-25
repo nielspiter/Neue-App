@@ -136,16 +136,25 @@ private enum Ink {
         path.stroke()
     }
 
-    /// Derselbe Strich wie auf dem Bildschirm, in Grautönen, das Ende außerhalb des Ziels in Himbeere und mit Fuge.
+    /// Derselbe Strich wie auf dem Bildschirm, in Grautönen, der Abstand zum Ziel in Himbeere, mit Fuge und Punkt.
     static func stroke(_ span: BarSpan, x: CGFloat, white: CGFloat) {
         guard let context = UIGraphicsGetCurrentContext() else { return }
         let shape = UIBezierPath(roundedRect: CGRect(x: x, y: span.top, width: span.width, height: span.height), cornerRadius: span.width / 2)
+        let over = UIColor(red: 0xC2 / 255, green: 0x25 / 255, blue: 0x5C / 255, alpha: 1)
         for piece in span.pieces {
-            context.saveGState()
-            context.clip(to: CGRect(x: x - 1, y: span.top + piece.top, width: span.width + 2, height: piece.height))
-            (piece.isOver ? UIColor(red: 0xC2 / 255, green: 0x25 / 255, blue: 0x5C / 255, alpha: 1) : UIColor(white: white, alpha: 1)).setFill()
-            shape.fill()
-            context.restoreGState()
+            let place = CGRect(x: x, y: span.top + piece.top, width: span.width, height: piece.height)
+            (piece.isOver ? over : UIColor(white: white, alpha: 1)).setFill()
+            if piece.isDot {
+                if span.reach > 0 {
+                    context.fill(CGRect(x: place.midX - span.reachWidth / 2, y: place.midY, width: span.reachWidth, height: place.height / 2 + span.reach))
+                }
+                context.fillEllipse(in: place)
+            } else {
+                context.saveGState()
+                context.clip(to: place.insetBy(dx: -1, dy: 0))
+                shape.fill()
+                context.restoreGState()
+            }
         }
     }
 }
@@ -204,7 +213,7 @@ enum ReportHead {
 }
 
 /// Das Bild im PDF, dasselbe wie im Bericht auf dem Bildschirm: je Tageszeit ein Band, je Tag ein Strich, das Mittel dieser Tageszeit.
-/// Das Ziel ist gepunktet; ein Ende in Himbeere ist nicht im Ziel. Jede einzelne Messung nennt die Tabelle darunter.
+/// Das Ziel ist gepunktet; Himbeere ist der Abstand zum Ziel. Jede einzelne Messung nennt die Tabelle darunter.
 struct ReportChart {
     let readings: [ReadingValue]
     let first: Date
@@ -262,11 +271,9 @@ struct ReportChart {
         }
     }
 
-    /// Kleiner Strich mit beiden Enden und die Grenze in Worten.
+    /// Kleines Muster für „nicht im Ziel“ und die Grenze in Worten.
     static func legend(_ target: TargetRange, in rect: CGRect) {
-        var span = BarSpan(top: rect.minY, bottom: rect.minY + 20, width: 4.6)
-        span.check = TargetCheck(isUpperOver: true, isLowerOver: true)
-        Ink.stroke(span, x: rect.minX, white: 0.73)
+        Ink.stroke(BarSpan.sample(top: rect.minY - 2, bottom: rect.minY + 20, width: 4.6), x: rect.minX, white: 0.73)
         Ink.text(T("legend.over", target.systolicBelow, target.diastolicBelow), x: rect.minX + 11, baseline: rect.minY + 13, size: 9, room: rect.width - 11)
     }
 }

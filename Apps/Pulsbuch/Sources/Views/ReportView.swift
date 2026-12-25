@@ -10,6 +10,7 @@ struct ReportView: View {
     @Environment(CoreServices.self) private var core
     @Environment(People.self) private var people
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    /// Frei wählbar, auch ohne Premium: Er gilt für Mittel und PDF. Nur das Diagramm ab 90 Tagen fehlt dann, und genau dort steht es.
     @State private var period: Period = .week
     @State private var showsPreview = false
     @State private var showsComparison = false
@@ -28,8 +29,7 @@ struct ReportView: View {
             PageHead(title: T("tab.report")) { EmptyView() }
             FittingPage(sizes: isLarge ? [110] : [74, 60, 46]) { height in
                 VStack(alignment: .leading, spacing: 16) {
-                    UnderlineTabs(items: Period.allCases, title: \.title, selection: $period,
-                                  isLocked: { $0.needsPremiumForChart && !core.purchases.hasAccess })
+                    UnderlineTabs(items: Period.allCases, title: \.title, selection: $period)
                     if values.isEmpty {
                         empty(isFirst: everything.isEmpty)
                     } else {

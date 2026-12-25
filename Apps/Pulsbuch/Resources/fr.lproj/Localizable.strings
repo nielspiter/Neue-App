@@ -21,10 +21,9 @@
 "core.paywall.calm.cancel" = "Résiliable auprès d’Apple jusqu’à 24 heures avant le prochain prélèvement, même pendant l’essai.";
 "core.paywall.calm.charge" = "%d jours gratuits, premier prélèvement le %@.";
 "core.paywall.fine.plain" = "%1$@ par %2$@. Renouvellement automatique. Résiliable jusqu’à 24 heures avant la fin.";
-"core.paywall.fine.trialDate" = "%1$d jours gratuits, puis %3$@ par %4$@ à partir du %2$@. Renouvellement automatique. Résiliable jusqu’à 24 heures avant la fin.";
+"core.paywall.fine.trialDate" = "%1$d jours gratuits, puis %3$@ par %4$@ à partir du %2$@. Se renouvelle, résiliable jusqu’à 24 heures avant.";
 "core.paywall.pending.message" = "Dès que l’achat est approuvé, Premium s’active automatiquement.";
 "core.paywall.trialNote" = "Rappel par notification le jour %d.";
-"core.paywall.trialNote.ask" = "Rappel le jour %d si vous autorisez les notifications.";
 "core.paywall.unavailable" = "Les abonnements n’ont pas pu être chargés. Vérifiez votre connexion Internet.";
 "core.trial.notification" = "Votre essai gratuit se termine dans deux jours. Si vous ne souhaitez pas continuer, résiliez d’ici demain dans TensiNote sous « Réglages », « Gérer ou résilier l’abonnement ».";
 "count.readings.few" = "%d mesures";
@@ -64,6 +63,7 @@
 "entry.optional" = "facultatif";
 "entry.posture" = "Position";
 "entry.save" = "Enregistrer";
+"entry.save.next" = "Enregistrer, puis 2e mesure";
 "entry.sitting" = "%1$@, %2$d sur %3$d";
 "entry.time" = "Heure";
 "entry.title.edit" = "Modifier la mesure";
@@ -146,7 +146,7 @@
 "paywall.b.long" = "Graphique sur 90 jours et toute la durée";
 "paywall.b.people" = "Plusieurs personnes, chacune avec son objectif";
 "paywall.example" = "Exemple, moyenne du matin, mmHg";
-"paywall.free" = "La saisie, l’historique et le PDF restent gratuits, pour toutes les périodes.";
+"paywall.free" = "La saisie, l’historique et le PDF restent gratuits.";
 "paywall.headline" = "Qu’est-ce qui a changé en %d jours ?";
 "paywall.own.evening" = "Votre moyenne du soir, mmHg";
 "paywall.own.morning" = "Votre moyenne du matin, mmHg";
@@ -282,6 +282,7 @@
 "week.report" = "Ouvrir le rapport pour le cabinet";
 "week.spoken" = "7 derniers jours : mesures le matin %1$d jours sur 7, le soir %2$d sur 7.";
 "week.title" = "Vos 7 derniers jours";
+"goal.limit" = "sous %d";
 "goal.short" = "Objectif < %d";
 "next.today" = "Prochaine mesure aujourd’hui, %@";
 "next.today.evening" = "Prochaine mesure ce soir";
@@ -297,7 +298,7 @@
 "report.inTarget.value" = "%1$d sur %2$d (%3$@)";
 "report.mark" = "%@ dans le tableau";
 "report.mark.text" = "Cette mesure est hors objectif.";
-"report.pdf.free" = "Le PDF est gratuit, pour toutes les périodes.";
+"report.pdf.free" = "Le PDF est gratuit.";
 "report.person" = "Nom, date de naissance";
 "report.person.note" = "Ces deux informations sont facultatives. Elles figurent en haut du PDF et sont enregistrées uniquement sur cet iPhone. Sans elles, TensiNote imprime une ligne à remplir à la main.";
 "report.today" = "aujourd’hui";

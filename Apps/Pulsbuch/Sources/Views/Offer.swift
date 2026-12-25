@@ -309,18 +309,14 @@ struct OfferView: View {
         }
     }
 
-    /// Probezeit, erster Abbuchungstag, Preis und Kündigung in einem Absatz. Die Erinnerung steht nur da, wenn sie kommen kann.
+    /// Probezeit, erster Abbuchungstag, Preis, Verlängerung und Kündigung in zwei Zeilen. Die Erinnerung steht nur da, wenn sie sicher kommt.
     static func terms(_ offer: Offer, promise: Reminders.Promise, today: Date = AppClock.now) -> String {
         guard offer.trialDays > 0 else { return coreText("paywall.fine.plain", offer.price, offer.period) }
         let charge = Calendar.current.date(byAdding: .day, value: offer.trialDays, to: today) ?? today
         let text = coreText("paywall.fine.trialDate", offer.trialDays, charge.dayMonthLong, offer.price, offer.period)
         guard offer.trialDays > 1 else { return text }
-        let day = Reminders.trialReminderDay(trialDays: offer.trialDays)
-        switch promise {
-        case .sure: return text + " " + coreText("paywall.trialNote", day)
-        case .ifAllowed: return text + " " + coreText("paywall.trialNote.ask", day)
-        case .none: return text
-        }
+        guard case .sure = promise else { return text }
+        return text + " " + coreText("paywall.trialNote", Reminders.trialReminderDay(trialDays: offer.trialDays))
     }
 
     private struct LinkItem: Identifiable {

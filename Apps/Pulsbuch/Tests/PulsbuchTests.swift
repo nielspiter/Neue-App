@@ -476,6 +476,22 @@ final class PulsbuchTests: XCTestCase {
         XCTAssertEqual(BandLayout([Average(systolic: 141, diastolic: 79)], target: nil, count: 7, width: 300, height: 74).grid, [80, 100, 120, 140])
     }
 
+    /// Die Skala beim Eintragen: Strich und beide Ziele liegen immer im Feld, auch bevor etwas eingetippt ist.
+    func testScaleLayout() {
+        let target = TargetRange(systolicBelow: 135, diastolicBelow: 85)
+        for mean in [nil, Average(systolic: 129, diastolic: 82), Average(systolic: 200, diastolic: 120), Average(systolic: 100, diastolic: 60)] {
+            for goal in [target, nil] {
+                let plan = ScaleLayout(mean: mean, target: goal, height: 180)
+                let values = [mean?.exactSystolic, mean?.exactDiastolic, goal.map { Double($0.systolicBelow) }, goal.map { Double($0.diastolicBelow) }]
+                for value in values.compactMap({ $0 }) {
+                    XCTAssertGreaterThanOrEqual(plan.y(value), -0.01)
+                    XCTAssertLessThanOrEqual(plan.y(value), 180.01)
+                }
+                XCTAssertTrue(plan.ticks(target: goal, label: 15).allSatisfy { (0...180).contains(plan.y(Double($0.value))) })
+            }
+        }
+    }
+
     /// Im Vergleich steht jede Zahl auf ihrer Seite der Grenze, und Zahlen berühren sich nie.
     func testCompareLayout() {
         let target = TargetRange(systolicBelow: 135, diastolicBelow: 85)
@@ -496,7 +512,7 @@ final class PulsbuchTests: XCTestCase {
         }
     }
 
-    /// Die Länge ist immer der echte Wert. Himbeere ist nur das Ende, dessen Wert nicht unter seiner Grenze liegt.
+    /// Die Länge ist immer der echte Wert. Himbeere beginnt oben erst an der Ziel-Linie; unten führt sie vom Wert bis zur Linie.
     func testBarSpan() {
         let target = TargetRange(systolicBelow: 135, diastolicBelow: 85)
         func span(_ systolic: Int, _ diastolic: Int, _ target: TargetRange?) -> BarSpan {
@@ -515,11 +531,21 @@ final class PulsbuchTests: XCTestCase {
         // Stücke und Fugen zusammen sind so lang wie der ganze Strich.
         XCTAssertEqual(over.pieces.map(\.height).reduce(0, +) + 2 * BarSpan.gap(6), 104, accuracy: 0.01)
         XCTAssertEqual(over.pieces.last.map { $0.top + $0.height } ?? 0, 104, accuracy: 0.01)
-        // Nur einer der zwei Werte zu hoch: nur dieses Ende.
+        XCTAssertEqual(over.pieces.first?.height, 8, "139 liegt 4 über 135: genau bis zur Ziel-Linie, nicht darunter")
+        XCTAssertEqual(over.pieces.last?.isDot, true)
+        XCTAssertEqual(over.reach, 4, "87 liegt 2 über 85: Diese Strecke fehlt bis zur Linie")
+        XCTAssertEqual(over.top + over.height + over.reach, CGFloat(140 - 85) * 2)
+        XCTAssertEqual(under.reach, 0)
+        XCTAssertEqual(span(139, 84, target).reach, 0)
+        let bare = BarSpan(Average(systolic: 139, diastolic: 87), width: 6, target: target, hasLines: false) { CGFloat(140 - $0) * 2 }
+        XCTAssertEqual(bare.reach, 0, "Ohne Linie im Bild keine Strecke")
+        XCTAssertEqual(bare.pieces, over.pieces)
+        // Nur einer der zwei Werte zu hoch: nur dieses Zeichen.
         let lower = span(133, 85, target)
         XCTAssertEqual(lower.height, 96)
         XCTAssertEqual(lower.pieces.map(\.isOver), [false, true], "Genau 85 ist nicht unter 85 und bleibt zu sehen")
         XCTAssertEqual(span(135, 80, target).pieces.map(\.isOver), [true, false])
+        XCTAssertEqual(span(135, 80, target).pieces.first?.height, BarSpan.least, "Genau auf der Grenze bleibt ein schmales Stück zu sehen")
         // Auch der kürzeste Strich behält beide Enden und eine Mitte.
         XCTAssertTrue(span(139, 137, target).pieces.allSatisfy { $0.height > 0 })
         XCTAssertFalse(span(200, 120, nil).isOver)
@@ -642,9 +668,9 @@ final class PulsbuchTests: XCTestCase {
     /// Die Woche wächst Strich für Strich und ist am Ende ganz da.
     @MainActor
     func testWeekGrowsStrokeByStroke() {
-        XCTAssertEqual(WeekStrokes.growth(0, place: 0), 0)
-        XCTAssertEqual(WeekStrokes.growth(1, place: WeekStrokes.places - 1), 1, accuracy: 0.001)
-        XCTAssertGreaterThan(WeekStrokes.growth(0.3, place: 0), WeekStrokes.growth(0.3, place: 4))
+        XCTAssertEqual(WeekRing.growth(0, place: 0), 0)
+        XCTAssertEqual(WeekRing.growth(1, place: WeekRing.places - 1), 1, accuracy: 0.001)
+        XCTAssertGreaterThan(WeekRing.growth(0.3, place: 0), WeekRing.growth(0.3, place: 4))
     }
 
     // MARK: Verlauf
@@ -761,7 +787,10 @@ final class PulsbuchTests: XCTestCase {
         XCTAssertTrue(text.contains("39,99 €"))
         XCTAssertTrue(text.contains(date(21, 9).dayMonthLong))
         for key in ["paywall.fine.sample", "paywall.pending.title", "paywall.error.title"] { XCTAssertFalse(coreText(key).contains("'"), key) }
+        XCTAssertTrue(text.contains("7"), "Die Probetage stehen da")
+        XCTAssertTrue(text.contains("24"), "Bis wann man kündigen kann, steht da")
         XCTAssertGreaterThan(OfferView.terms(trial, promise: .sure, today: date(14, 9)).count, text.count)
+        XCTAssertEqual(OfferView.terms(trial, promise: .ifAllowed, today: date(14, 9)), text, "Nur zusagen, was sicher kommt")
         XCTAssertEqual(OfferView.terms(plain, promise: .sure, today: date(14, 9)), OfferView.terms(plain, promise: .none))
     }
 
@@ -849,7 +878,7 @@ final class PulsbuchTests: XCTestCase {
         XCTAssertEqual(Insights.daysText(morning), T("report.days.other", 20, 28))
     }
 
-    /// Bericht und Bezahlseite sagen: Das PDF ist gratis, für jeden Zeitraum. Es enthält darum immer jede Messung, nur das Diagramm in der
+    /// Bericht und Bezahlseite sagen: Das PDF ist gratis. Das gilt für jeden Zeitraum. Es enthält darum immer jede Messung, nur das Diagramm in der
     /// App gehört ab 90 Tagen zu Premium.
     func testReportPDFIsCompleteForEveryPeriod() throws {
         let now = date(14, 22)

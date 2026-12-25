@@ -21,10 +21,9 @@
 "core.paywall.calm.cancel" = "Cancel with Apple up to 24 hours before the next charge, also during the free days.";
 "core.paywall.calm.charge" = "%d days free, first charge on %@.";
 "core.paywall.fine.plain" = "%1$@ per %2$@. Renews automatically. Cancel up to 24 hours before it ends.";
-"core.paywall.fine.trialDate" = "%1$d days free, then %3$@ per %4$@ from %2$@. Renews automatically. Cancel up to 24 hours before it ends.";
+"core.paywall.fine.trialDate" = "%1$d days free, then %3$@ per %4$@ from %2$@. Renews; cancel up to 24 hours before.";
 "core.paywall.pending.message" = "As soon as the purchase is approved, Premium becomes active automatically.";
 "core.paywall.trialNote" = "Reminder by notification on day %d.";
-"core.paywall.trialNote.ask" = "Reminder on day %d if you allow notifications.";
 "core.paywall.unavailable" = "Subscriptions couldn’t be loaded right now. Check your internet connection.";
 "core.trial.notification" = "Your free trial ends in two days. If you don’t want to continue, cancel by tomorrow in TensiNote under “Settings”, “Manage or cancel subscription”.";
 "count.readings.few" = "%d readings";
@@ -64,6 +63,7 @@
 "entry.optional" = "optional";
 "entry.posture" = "Position";
 "entry.save" = "Save";
+"entry.save.next" = "Save, then 2nd reading";
 "entry.sitting" = "%1$@, %2$d of %3$d";
 "entry.time" = "Time";
 "entry.title.edit" = "Edit reading";
@@ -146,7 +146,7 @@
 "paywall.b.long" = "Charts over 90 days and all time";
 "paywall.b.people" = "Several people, each with their own target";
 "paywall.example" = "Example, morning average, mmHg";
-"paywall.free" = "Adding readings, history and PDF stay free, for any period.";
+"paywall.free" = "Adding readings, history and PDF stay free.";
 "paywall.headline" = "What has changed in %d days?";
 "paywall.own.evening" = "Your evening average, mmHg";
 "paywall.own.morning" = "Your morning average, mmHg";
@@ -282,6 +282,7 @@
 "week.report" = "Open the report for your doctor";
 "week.spoken" = "Last 7 days: measured in the morning on %1$d of 7 days, in the evening on %2$d of 7.";
 "week.title" = "Your last 7 days";
+"goal.limit" = "below %d";
 "goal.short" = "Target below %d";
 "next.today" = "Next reading today, %@";
 "next.today.evening" = "Next reading this evening";
@@ -297,7 +298,7 @@
 "report.inTarget.value" = "%1$d of %2$d (%3$@)";
 "report.mark" = "%@ in the table";
 "report.mark.text" = "This reading is not in target.";
-"report.pdf.free" = "The PDF is free, for any period.";
+"report.pdf.free" = "The PDF is free.";
 "report.person" = "Name, date of birth";
 "report.person.note" = "Both are optional. They appear at the top of the PDF and are saved only on this iPhone. If you leave them out, TensiNote prints a line there to fill in by hand.";
 "report.today" = "today";

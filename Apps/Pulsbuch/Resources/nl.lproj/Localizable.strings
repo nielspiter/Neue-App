@@ -21,10 +21,9 @@
 "core.paywall.calm.cancel" = "Opzegbaar bij Apple tot 24 uur voor de volgende afschrijving, ook tijdens de proefperiode.";
 "core.paywall.calm.charge" = "%d dagen gratis, eerste afschrijving op %@.";
 "core.paywall.fine.plain" = "%1$@ per %2$@. Wordt automatisch verlengd. Opzegbaar tot 24 uur voor het einde.";
-"core.paywall.fine.trialDate" = "%1$d dagen gratis, vanaf %2$@ %3$@ per %4$@. Wordt automatisch verlengd. Opzegbaar tot 24 uur voor het einde.";
+"core.paywall.fine.trialDate" = "%1$d dagen gratis, vanaf %2$@ %3$@ per %4$@. Wordt verlengd, opzegbaar tot 24 uur ervoor.";
 "core.paywall.pending.message" = "Zodra de aankoop is goedgekeurd, wordt Premium automatisch actief.";
 "core.paywall.trialNote" = "Herinnering met een melding op dag %d.";
-"core.paywall.trialNote.ask" = "Herinnering op dag %d als u meldingen toestaat.";
 "core.paywall.unavailable" = "De abonnementen konden niet worden geladen. Controleer uw internetverbinding.";
 "core.trial.notification" = "Uw gratis proefperiode loopt over twee dagen af. Wilt u niet doorgaan, zeg dan uiterlijk morgen op in TensiNote onder ‘Instellingen’.";
 "count.readings.few" = "%d metingen";
@@ -64,6 +63,7 @@
 "entry.optional" = "optioneel";
 "entry.posture" = "Houding";
 "entry.save" = "Opslaan";
+"entry.save.next" = "Opslaan en 2e meting";
 "entry.sitting" = "%1$@, %2$d van %3$d";
 "entry.time" = "Tijd";
 "entry.title.edit" = "Meting bewerken";
@@ -146,7 +146,7 @@
 "paywall.b.long" = "Grafiek over 90 dagen en de hele periode";
 "paywall.b.people" = "Meerdere personen, ieder met eigen doel";
 "paywall.example" = "Voorbeeld, gemiddeld ’s ochtends, mmHg";
-"paywall.free" = "Invoeren, verloop en pdf blijven gratis, voor elke periode.";
+"paywall.free" = "Invoeren, verloop en pdf blijven gratis.";
 "paywall.headline" = "Wat is er in %d dagen veranderd?";
 "paywall.own.evening" = "Uw gemiddelde ’s avonds, mmHg";
 "paywall.own.morning" = "Uw gemiddelde ’s ochtends, mmHg";
@@ -282,6 +282,7 @@
 "week.report" = "Rapport voor de praktijk openen";
 "week.spoken" = "Laatste 7 dagen: ’s ochtends gemeten op %1$d van 7 dagen, ’s avonds op %2$d van 7.";
 "week.title" = "Uw laatste 7 dagen";
+"goal.limit" = "onder %d";
 "goal.short" = "Doel onder %d";
 "next.today" = "Volgende meting vandaag, %@";
 "next.today.evening" = "Volgende meting vanavond";
@@ -297,7 +298,7 @@
 "report.inTarget.value" = "%1$d van %2$d (%3$@)";
 "report.mark" = "%@ in de tabel";
 "report.mark.text" = "Deze meting valt buiten het doel.";
-"report.pdf.free" = "De pdf is gratis, voor elke periode.";
+"report.pdf.free" = "De pdf is gratis.";
 "report.person" = "Naam, geboortedatum";
 "report.person.note" = "Beide zijn optioneel, staan boven aan de pdf en worden alleen op deze iPhone bewaard. Vult u niets in, dan drukt TensiNote daar een lijn af om met de hand in te vullen.";
 "report.today" = "vandaag";

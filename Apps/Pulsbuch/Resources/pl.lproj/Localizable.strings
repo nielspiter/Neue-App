@@ -21,10 +21,9 @@
 "core.paywall.calm.cancel" = "Rezygnacja w Apple do 24 godzin przed następną opłatą, także w okresie próbnym.";
 "core.paywall.calm.charge" = "Za darmo: %d dni, pierwsza opłata %@.";
 "core.paywall.fine.plain" = "%1$@ za %2$@. Odnawia się automatycznie. Rezygnacja do 24 godzin przed końcem.";
-"core.paywall.fine.trialDate" = "%1$d dni za darmo, potem %3$@ za %4$@ od %2$@. Odnawia się automatycznie. Rezygnacja do 24 godzin przed końcem.";
+"core.paywall.fine.trialDate" = "%1$d dni za darmo, potem %3$@ za %4$@ od %2$@. Odnawia się, rezygnacja do 24 godzin wcześniej.";
 "core.paywall.pending.message" = "Gdy zakup zostanie zatwierdzony, Premium włączy się automatycznie.";
 "core.paywall.trialNote" = "Przypomnienie w powiadomieniu w dniu %d.";
-"core.paywall.trialNote.ask" = "Przypomnienie w dniu %d, jeśli powiadomienia są włączone.";
 "core.paywall.unavailable" = "Nie udało się wczytać subskrypcji. Proszę sprawdzić połączenie z internetem.";
 "core.trial.notification" = "Bezpłatny okres próbny kończy się za dwa dni. Aby nie kontynuować, należy zrezygnować do jutra w TensiNote: „Ustawienia”.";
 "count.readings.few" = "%d pomiary";
@@ -64,6 +63,7 @@
 "entry.optional" = "opcjonalnie";
 "entry.posture" = "Pozycja";
 "entry.save" = "Zapisz";
+"entry.save.next" = "Zapisz i 2. pomiar";
 "entry.sitting" = "%1$@, %2$d. z %3$d";
 "entry.time" = "Czas";
 "entry.title.edit" = "Edytuj pomiar";
@@ -146,7 +146,7 @@
 "paywall.b.long" = "Wykres z 90 dni i całego okresu";
 "paywall.b.people" = "Kilka osób, każda z własnym celem";
 "paywall.example" = "Przykład, średnia poranna, mmHg";
-"paywall.free" = "Wpisy, historia i PDF pozostają bezpłatne, dla każdego okresu.";
+"paywall.free" = "Wpisy, historia i PDF pozostają bezpłatne.";
 "paywall.headline" = "Co się zmieniło przez %d dni?";
 "paywall.own.evening" = "Średnia wieczorna z wpisów, mmHg";
 "paywall.own.morning" = "Średnia poranna z wpisów, mmHg";
@@ -282,6 +282,7 @@
 "week.report" = "Otwórz raport dla lekarza";
 "week.spoken" = "Ostatnie 7 dni: pomiar rano w %1$d z 7 dni, wieczorem w %2$d z 7.";
 "week.title" = "Ostatnie 7 dni";
+"goal.limit" = "poniżej %d";
 "goal.short" = "Cel poniżej %d";
 "next.today" = "Następny pomiar dziś, %@";
 "next.today.evening" = "Następny pomiar dziś wieczorem";
@@ -297,7 +298,7 @@
 "report.inTarget.value" = "%1$d z %2$d (%3$@)";
 "report.mark" = "%@ w tabeli";
 "report.mark.text" = "Ten pomiar jest poza celem.";
-"report.pdf.free" = "PDF jest bezpłatny, dla każdego okresu.";
+"report.pdf.free" = "PDF jest bezpłatny.";
 "report.person" = "Imię, data urodzenia";
 "report.person.note" = "Obie dane są dobrowolne, widnieją u góry pliku PDF i są zapisywane tylko na tym iPhonie. Bez nich TensiNote drukuje tam linię do wypełnienia odręcznie.";
 "report.today" = "dzisiaj";

@@ -47,7 +47,7 @@ enum AppRecipe {
 
     /// Texte des Kerns in der gewählten Sprache und im Wortlaut dieser App (Sie-Form, keine Rede von „Auswertungen“).
     static let coreKeys = ["paywall.calm.cancel", "paywall.calm.charge", "paywall.fine.plain", "paywall.fine.trialDate",
-                           "paywall.pending.message", "paywall.trialNote", "paywall.trialNote.ask", "paywall.unavailable",
+                           "paywall.pending.message", "paywall.trialNote", "paywall.unavailable",
                            "trial.notification", "onboarding.price.nofree", "onboarding.price.nofree.trial",
                            "onboarding.price.nofree.unknown"]
 
