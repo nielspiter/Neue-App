@@ -38,29 +38,29 @@
   "kind": "houseplant",
   "tip": "Luftwurzeln nicht abschneiden, lieber an einen Moosstab leiten.",
   "plant_name": "Fensterblatt",
-  "problem": "Ein Blatt ist hellgrün",
-  "quick_fix": "Nichts tun, nur beobachten",
+  "problem": "Ein Blatt wird gelb und braun",
+  "quick_fix": "Erst antrocknen lassen, dann gießen",
   "causes": [
     {
-      "title": "Junges Blatt, dunkelt noch nach",
+      "title": "Wahrscheinlich zu viel Wasser",
       "likelihood": "high",
-      "check": "Das hellste Blatt ist das jüngste, weich und glänzend."
+      "check": "Die Erde ist 3 cm tief noch nass, oder im Übertopf steht Wasser."
     },
     {
-      "title": "Zu wenig Licht",
+      "title": "Altes Blatt, vergeht von selbst",
       "likelihood": "medium",
-      "check": "Auch ältere Blätter werden blass."
+      "check": "Nur das älteste Blatt wird gelb, alle anderen bleiben grün."
     },
     {
-      "title": "Eisenmangel",
+      "title": "Pilzflecken",
       "likelihood": "low",
-      "check": "Die Blattadern bleiben grün, die Fläche dazwischen wird gelb."
+      "check": "Die braunen Flecken haben einen gelben Hof und kommen auch auf andere Blätter."
     }
   ],
   "steps": [
-    "Das helle Blatt dranlassen.",
-    "Hell stellen, ohne pralle Mittagssonne.",
-    "Weiter gießen, wenn die oberen 3 cm Erde trocken sind.",
+    "Fingerprobe: erst gießen, wenn die oberen 3 cm Erde trocken sind.",
+    "Wasser im Übertopf ausgießen.",
+    "Das Blatt abschneiden, wenn es ganz gelb ist. Es wird nicht wieder grün.",
     "Nach 14 Tagen ein Kontrollfoto machen."
   ],
   "recheck_days": 14,

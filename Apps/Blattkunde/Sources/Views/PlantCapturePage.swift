@@ -30,7 +30,7 @@ struct PlantCapturePage: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @StateObject private var camera = PlantCamera()
     /// `-shotCameraPreview YES` zeigt den Stand nach dem ersten Foto.
-    @State private var shots: [UIImage] = UserDefaults.standard.bool(forKey: "shotCameraPreview") ? [PhotoCache.demo("demo-scan")].compactMap { $0 } : []
+    @State private var shots: [UIImage] = UserDefaults.standard.bool(forKey: "shotCameraPreview") ? [PhotoCache.demo(PlantCamera.exampleName)].compactMap { $0 } : []
     @State private var pickerItem: PhotosPickerItem?
     @State private var isCapturing = false
     @State private var loadFailed = false
@@ -82,7 +82,7 @@ struct PlantCapturePage: View {
     @ViewBuilder private var picture: some View {
         switch camera.status {
         case .ready where PlantCamera.isPreview:
-            if let photo = PhotoCache.demo("doctor-0") { Image(uiImage: photo).resizable().scaledToFill().accessibilityHidden(true) }
+            if let photo = PhotoCache.demo("kamera-0") { Image(uiImage: photo).resizable().scaledToFill().accessibilityHidden(true) }
         case .ready:
             PlantPreview(camera: camera)
                 .gesture(MagnificationGesture()

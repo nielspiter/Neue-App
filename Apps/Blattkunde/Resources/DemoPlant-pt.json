@@ -38,29 +38,29 @@
   "kind": "houseplant",
   "tip": "Não cortar as raízes aéreas; é melhor guiá-las para um tutor de musgo.",
   "plant_name": "Costela-de-adão",
-  "problem": "Uma folha está verde-clara",
-  "quick_fix": "Não fazer nada, só observar",
+  "problem": "Uma folha está a ficar amarela e castanha",
+  "quick_fix": "Deixar secar um pouco, depois regar",
   "causes": [
     {
-      "title": "Folha jovem, ainda vai escurecer",
+      "title": "Provavelmente água a mais",
       "likelihood": "high",
-      "check": "A folha mais clara é a mais nova, macia e brilhante."
+      "check": "A terra ainda está molhada a 3 cm de profundidade ou há água no vaso exterior."
     },
     {
-      "title": "Pouca luz",
+      "title": "Folha velha, morre naturalmente",
       "likelihood": "medium",
-      "check": "As folhas mais velhas também ficam pálidas."
+      "check": "Só a folha mais velha amarelece, todas as outras ficam verdes."
     },
     {
-      "title": "Falta de ferro",
+      "title": "Manchas de fungos",
       "likelihood": "low",
-      "check": "As nervuras ficam verdes, o resto da folha amarelece."
+      "check": "As manchas castanhas têm um halo amarelo e surgem também noutras folhas."
     }
   ],
   "steps": [
-    "Deixar a folha clara na planta.",
-    "Colocar num sítio com luz, sem sol forte do meio-dia.",
-    "Continuar a regar quando os 3 cm superiores de terra estiverem secos.",
+    "Teste do dedo: regar só quando os 3 cm superiores de terra estiverem secos.",
+    "Esvaziar a água do vaso exterior.",
+    "Cortar a folha quando estiver toda amarela. Não volta a ficar verde.",
     "Tirar uma foto de controlo após 14 dias."
   ],
   "recheck_days": 14,

@@ -38,29 +38,29 @@
   "kind": "houseplant",
   "tip": "Ne pas couper les racines aériennes ; mieux vaut les guider vers un tuteur en mousse.",
   "plant_name": "Monstera",
-  "problem": "Une feuille est vert clair",
-  "quick_fix": "Ne rien faire, seulement observer",
+  "problem": "Une feuille jaunit et brunit",
+  "quick_fix": "Laisser sécher un peu, puis arroser",
   "causes": [
     {
-      "title": "Jeune feuille, elle va encore foncer",
+      "title": "Probablement trop d’eau",
       "likelihood": "high",
-      "check": "La feuille la plus claire est la plus récente, souple et brillante."
+      "check": "Le terreau est encore mouillé à 3 cm, ou de l’eau stagne dans le cache-pot."
     },
     {
-      "title": "Trop peu de lumière",
+      "title": "Vieille feuille, fin naturelle",
       "likelihood": "medium",
-      "check": "Les feuilles plus âgées pâlissent aussi."
+      "check": "Seule la feuille la plus âgée jaunit, toutes les autres restent vertes."
     },
     {
-      "title": "Carence en fer",
+      "title": "Taches de champignon",
       "likelihood": "low",
-      "check": "Les nervures restent vertes, le reste de la feuille jaunit."
+      "check": "Les taches brunes ont un halo jaune et gagnent d’autres feuilles."
     }
   ],
   "steps": [
-    "Laisser la feuille claire en place.",
-    "Placer à la lumière, sans soleil fort de midi.",
-    "Continuer d'arroser quand les 3 cm supérieurs du terreau sont secs.",
+    "Test du doigt : n’arroser que lorsque les 3 cm supérieurs du terreau sont secs.",
+    "Vider l’eau du cache-pot.",
+    "Couper la feuille quand elle est toute jaune. Elle ne reverdira pas.",
     "Prendre une photo de contrôle après 14 jours."
   ],
   "recheck_days": 14,

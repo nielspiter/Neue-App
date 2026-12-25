@@ -44,5 +44,5 @@ Begründung je Bildschirm (`BEGRUENDUNG.md`), Vorstellung (`VORSTELLUNG.md`).
 - `ScanFlowConfig.capturePage` (zusätzlich, Standard `nil` = Kamera des Kerns wie bisher; Test `OwnCapturePageTests`).
 
 ## Fotos vor dem Store
-- Erledigt am 25.12.2026: Fensterblatt (`demo-scan`, `garden-0`), Zitronenbaum (`garden-2`), Lupine (`herbar-1`), Nachweise in `BILDNACHWEISE.md`.
-- Doktor (`doctor-0`): zeigt ehrlich ein junges, hellgrünes Blatt mit harmlosem Befund. Besser wäre ein echtes Schadensfoto samt passendem Befund.
+- Erledigt am 25.12.2026: Fensterblatt (`demo-scan`), Zitronenbaum (`garden-2`), Lupine (`herbar-1`), Nachweise in `BILDNACHWEISE.md`.
+- Doktor (`doctor-0` bis `-2`) und Fensterblatt im Garten (`garden-0`): seit 25.12.2026 KI-Beispielbilder mit sichtbarem Schaden und passendem, vorsichtigem Befund. Echte Schadensfotos wären noch besser. Kein Bild behauptet eine Heilung: `garden-0` ist der gesunde Stand vor dem Fall.

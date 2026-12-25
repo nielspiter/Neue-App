@@ -38,29 +38,29 @@
   "kind": "houseplant",
   "tip": "Non tagliare le radici aeree; meglio guidarle verso un tutore di muschio.",
   "plant_name": "Monstera",
-  "problem": "Una foglia è verde chiaro",
-  "quick_fix": "Non fare nulla, solo osservare",
+  "problem": "Una foglia diventa gialla e marrone",
+  "quick_fix": "Lasciare asciugare un po’, poi annaffiare",
   "causes": [
     {
-      "title": "Foglia giovane, si scurirà ancora",
+      "title": "Probabilmente troppa acqua",
       "likelihood": "high",
-      "check": "La foglia più chiara è la più recente, morbida e lucida."
+      "check": "Il terriccio è ancora bagnato a 3 cm di profondità o c’è acqua nel coprivaso."
     },
     {
-      "title": "Troppa poca luce",
+      "title": "Foglia vecchia, muore da sola",
       "likelihood": "medium",
-      "check": "Anche le foglie più vecchie impallidiscono."
+      "check": "Ingiallisce solo la foglia più vecchia, tutte le altre restano verdi."
     },
     {
-      "title": "Carenza di ferro",
+      "title": "Macchie da funghi",
       "likelihood": "low",
-      "check": "Le nervature restano verdi, il resto della foglia ingiallisce."
+      "check": "Le macchie marroni hanno un alone giallo e compaiono anche su altre foglie."
     }
   ],
   "steps": [
-    "Lasciare la foglia chiara sulla pianta.",
-    "Tenere in un posto luminoso, senza sole forte di mezzogiorno.",
-    "Continuare ad annaffiare quando i primi 3 cm di terriccio sono asciutti.",
+    "Prova del dito: annaffiare solo quando i primi 3 cm di terriccio sono asciutti.",
+    "Svuotare l’acqua dal coprivaso.",
+    "Tagliare la foglia quando è tutta gialla. Non tornerà verde.",
     "Fare una foto di controllo dopo 14 giorni."
   ],
   "recheck_days": 14,

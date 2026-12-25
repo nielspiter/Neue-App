@@ -26,6 +26,9 @@ final class PlantCamera: NSObject, ObservableObject, AVCapturePhotoCaptureDelega
         return defaults.bool(forKey: "shotCameraPreview")
     }
 
+    /// Beispielfoto statt Aufnahme: beim Doktor (`-doctorShot YES`) die kranke Pflanze, passend zur Beispiel-Diagnose.
+    static var exampleName: String { UserDefaults.standard.bool(forKey: "doctorShot") ? "doctor-0" : "demo-scan" }
+
     func start() {
         if UserDefaults.standard.string(forKey: "shotCamera") == "denied" { status = .denied; return }
         if Self.isPreview { status = .ready; return }
@@ -73,7 +76,7 @@ final class PlantCamera: NSObject, ObservableObject, AVCapturePhotoCaptureDelega
 
     func capture(_ completion: @escaping (UIImage?) -> Void) {
         if Self.isPreview {
-            completion(PhotoCache.demo("demo-scan"))
+            completion(PhotoCache.demo(Self.exampleName))
             return
         }
         let flash = flashOn

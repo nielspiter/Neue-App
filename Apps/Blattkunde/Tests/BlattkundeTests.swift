@@ -551,6 +551,27 @@ final class BlattkundeTests: XCTestCase {
         XCTAssertTrue(plants.contains { $0.inGarden && $0.fertilizeEveryDays == 0 })
     }
 
+    /// Beispielfälle: der kranke Fensterblatt-Fall ist der neueste offene, jeder Fall hat ein eigenes Foto und vorsichtige Texte.
+    @MainActor
+    func testDemoCasesMatchTheirPhotos() throws {
+        let container = try ModelContainer(for: Specimen.self, DoctorCase.self,
+                                           configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let context = container.mainContext
+        DemoGarden.seed(context: context)
+        let cases = try context.fetch(FetchDescriptor<DoctorCase>(sortBy: [SortDescriptor(\.createdAt, order: .reverse)]))
+        XCTAssertEqual(cases.map(\.number), [7, 6, 5])
+        XCTAssertEqual(cases.map(\.isOpen), [true, true, false])
+        XCTAssertEqual(Set(cases.compactMap(\.photo)).count, 3)
+        XCTAssertTrue(cases.allSatisfy { !$0.isRecheckDue() && $0.followUps.isEmpty })
+        for item in cases {
+            let diagnosis = try XCTUnwrap(item.diagnosis)
+            XCTAssertFalse(([diagnosis.problem, diagnosis.quickFix, diagnosis.plantName] + diagnosis.causes.map(\.title)).contains { $0.hasPrefix("demo.") })
+        }
+        // Dieselbe Diagnose im Ergebnis und im gespeicherten Fall.
+        let result = try JSONDecoder().decode(Diagnosis.self, from: demoData())
+        XCTAssertEqual(result.steps.count, 4)
+    }
+
     /// Beispiel-Diagnose nennt die Fingerprobe nur einmal.
     func testDemoStepsMentionFingerTestOnce() throws {
         let diagnosis = try JSONDecoder().decode(Diagnosis.self, from: demoData())

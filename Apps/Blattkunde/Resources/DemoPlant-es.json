@@ -38,29 +38,29 @@
   "kind": "houseplant",
   "tip": "No cortar las raíces aéreas; mejor guiarlas hacia un tutor de musgo.",
   "plant_name": "Costilla de Adán",
-  "problem": "Una hoja es verde claro",
-  "quick_fix": "No hacer nada, solo observar",
+  "problem": "Una hoja se pone amarilla y marrón",
+  "quick_fix": "Dejar secar un poco, luego regar",
   "causes": [
     {
-      "title": "Hoja joven, aún se oscurecerá",
+      "title": "Probablemente demasiada agua",
       "likelihood": "high",
-      "check": "La hoja más clara es la más nueva, blanda y brillante."
+      "check": "La tierra sigue mojada a 3 cm de profundidad o hay agua en el macetero."
     },
     {
-      "title": "Poca luz",
+      "title": "Hoja vieja, se seca de forma natural",
       "likelihood": "medium",
-      "check": "Las hojas más viejas también palidecen."
+      "check": "Solo amarillea la hoja más vieja, todas las demás siguen verdes."
     },
     {
-      "title": "Falta de hierro",
+      "title": "Manchas por hongos",
       "likelihood": "low",
-      "check": "Los nervios siguen verdes y el resto de la hoja amarillea."
+      "check": "Las manchas marrones tienen un borde amarillo y salen también en otras hojas."
     }
   ],
   "steps": [
-    "Dejar la hoja clara en la planta.",
-    "Colocar con mucha luz, sin sol fuerte de mediodía.",
-    "Seguir regando cuando los 3 cm superiores de tierra estén secos.",
+    "Prueba del dedo: regar solo cuando los 3 cm superiores de tierra estén secos.",
+    "Vaciar el agua del macetero.",
+    "Cortar la hoja cuando esté toda amarilla. No volverá a ser verde.",
     "Hacer una foto de control a los 14 días."
   ],
   "recheck_days": 14,

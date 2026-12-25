@@ -278,7 +278,7 @@ struct RootView: View {
 /// Beispiel-Garten für Bildschirmfotos und den ersten Eindruck im Demo-Modus.
 @MainActor
 enum DemoGarden {
-    /// Beispielfoto aus Resources/DemoPhotos (Wikimedia Commons oder Pexels; Quellen und Lizenzen in DemoPhotos/QUELLEN.md).
+    /// Beispielfoto aus Resources/DemoPhotos (Wikimedia Commons, Pexels oder mit KI erzeugt; Quellen und Lizenzen in DemoPhotos/QUELLEN.md).
     static func photo(_ name: String) -> Data? {
         guard let url = Bundle.main.url(forResource: name, withExtension: "jpg") else { return nil }
         return try? Data(contentsOf: url)
@@ -341,12 +341,20 @@ enum DemoGarden {
                                    toxicity: Toxicity(humans: tox, dogs: tox, cats: tox, note: "", source: ""), kind: "wild")
             context.insert(Specimen(number: number, analysis: analysis, photo: photo("herbar-\(offset)"), inGarden: false, createdAt: day(-2 - offset)))
         }
-        let diagnosis = Diagnosis(
-            isPlant: true, plantName: entries.first?.first ?? "", problem: T("demo.case.problem"), quickFix: T("demo.case.fix"),
-            causes: [Cause(title: T("demo.case.c1"), likelihood: "high", check: T("demo.case.c1.check"))],
-            steps: [], recheckDays: 14, severity: "mild"
-        )
-        context.insert(DoctorCase(number: 7, diagnosis: diagnosis, photo: photo("doctor-0"), createdAt: day(-3)))
+        // Drei Fälle, der neueste offen. Das Fensterblatt ist die Pflanze aus dem Garten (Foto oben: vor einem Monat noch gesund).
+        func addCase(_ number: Int, plant: String, key: String, photo name: String, createdAt: Date, recheckDays: Int) -> DoctorCase {
+            let diagnosis = Diagnosis(
+                isPlant: true, plantName: plant, problem: T("\(key).problem"), quickFix: T("\(key).fix"),
+                causes: [Cause(title: T("\(key).c1"), likelihood: "high", check: T("\(key).c1.check"))],
+                steps: [], recheckDays: recheckDays, severity: "mild"
+            )
+            let item = DoctorCase(number: number, diagnosis: diagnosis, photo: photo(name), createdAt: createdAt)
+            context.insert(item)
+            return item
+        }
+        _ = addCase(7, plant: entries.first?.first ?? "", key: "demo.case", photo: "doctor-0", createdAt: day(-3), recheckDays: 14)
+        _ = addCase(6, plant: T("demo.case2.plant"), key: "demo.case2", photo: "doctor-1", createdAt: day(-9), recheckDays: 28)
+        addCase(5, plant: T("demo.case3.plant"), key: "demo.case3", photo: "doctor-2", createdAt: day(-34), recheckDays: 14).closedAt = day(-2)
         try? context.save()
     }
 }

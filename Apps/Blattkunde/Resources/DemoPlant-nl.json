@@ -38,29 +38,29 @@
   "kind": "houseplant",
   "tip": "Luchtwortels niet afknippen, maar langs een mosstok leiden.",
   "plant_name": "Gatenplant",
-  "problem": "Eén blad is lichtgroen",
-  "quick_fix": "Niets doen, alleen in de gaten houden",
+  "problem": "Eén blad wordt geel en bruin",
+  "quick_fix": "Eerst laten opdrogen, dan water geven",
   "causes": [
     {
-      "title": "Jong blad, wordt nog donkerder",
+      "title": "Waarschijnlijk te veel water",
       "likelihood": "high",
-      "check": "Het lichtste blad is het nieuwste, zacht en glanzend."
+      "check": "De grond is op 3 cm diepte nog nat, of er staat water in de sierpot."
     },
     {
-      "title": "Te weinig licht",
+      "title": "Oud blad, sterft vanzelf af",
       "likelihood": "medium",
-      "check": "Ook oudere bladeren worden bleek."
+      "check": "Alleen het oudste blad wordt geel, alle andere blijven groen."
     },
     {
-      "title": "IJzertekort",
+      "title": "Schimmelvlekken",
       "likelihood": "low",
-      "check": "De nerven blijven groen, de rest van het blad wordt geel."
+      "check": "De bruine vlekken hebben een gele rand en komen ook op andere bladeren."
     }
   ],
   "steps": [
-    "Het lichte blad laten zitten.",
-    "Licht zetten, zonder felle middagzon.",
-    "Water blijven geven als de bovenste 3 cm grond droog is.",
+    "Vingertest: pas water geven als de bovenste 3 cm grond droog is.",
+    "Water uit de sierpot gieten.",
+    "Het blad afknippen als het helemaal geel is. Het wordt niet meer groen.",
     "Na 14 dagen een controlefoto maken."
   ],
   "recheck_days": 14,

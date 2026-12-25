@@ -38,29 +38,29 @@
   "kind": "houseplant",
   "tip": "Don't cut off the aerial roots; guide them to a moss pole instead.",
   "plant_name": "Swiss cheese plant",
-  "problem": "One leaf is light green",
-  "quick_fix": "Do nothing, just watch it",
+  "problem": "One leaf is turning yellow and brown",
+  "quick_fix": "Let it dry a little, then water",
   "causes": [
     {
-      "title": "Young leaf, still getting darker",
+      "title": "Probably too much water",
       "likelihood": "high",
-      "check": "The lightest leaf is the newest one, soft and shiny."
+      "check": "The soil is still wet 3 cm down, or water is standing in the outer pot."
     },
     {
-      "title": "Too little light",
+      "title": "Old leaf, dying off naturally",
       "likelihood": "medium",
-      "check": "Older leaves are turning pale too."
+      "check": "Only the oldest leaf turns yellow, all others stay green."
     },
     {
-      "title": "Iron deficiency",
+      "title": "Fungal spots",
       "likelihood": "low",
-      "check": "The veins stay green while the areas between them turn yellow."
+      "check": "The brown spots have a yellow ring and appear on other leaves too."
     }
   ],
   "steps": [
-    "Leave the light leaf on the plant.",
-    "Keep it bright, without harsh midday sun.",
-    "Keep watering when the top 3 cm of soil are dry.",
+    "Finger test: only water when the top 3 cm of soil are dry.",
+    "Empty any water from the outer pot.",
+    "Cut the leaf off once it is fully yellow. It will not turn green again.",
     "Take a follow-up photo after 14 days."
   ],
   "recheck_days": 14,

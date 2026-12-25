@@ -38,29 +38,29 @@
   "kind": "houseplant",
   "tip": "Nie obcinać korzeni powietrznych, lepiej poprowadzić je po paliku z mchem.",
   "plant_name": "Monstera",
-  "problem": "Jeden liść jest jasnozielony",
-  "quick_fix": "Nic nie robić, tylko obserwować",
+  "problem": "Jeden liść żółknie i brązowieje",
+  "quick_fix": "Najpierw przesuszyć, potem podlać",
   "causes": [
     {
-      "title": "Młody liść, jeszcze ściemnieje",
+      "title": "Prawdopodobnie za dużo wody",
       "likelihood": "high",
-      "check": "Najjaśniejszy liść jest najmłodszy, miękki i błyszczący."
+      "check": "Ziemia na głębokości 3 cm jest nadal mokra albo w osłonce stoi woda."
     },
     {
-      "title": "Za mało światła",
+      "title": "Stary liść, obumiera naturalnie",
       "likelihood": "medium",
-      "check": "Starsze liście też bledną."
+      "check": "Żółknie tylko najstarszy liść, wszystkie inne pozostają zielone."
     },
     {
-      "title": "Niedobór żelaza",
+      "title": "Plamy grzybowe",
       "likelihood": "low",
-      "check": "Nerwy pozostają zielone, a reszta liścia żółknie."
+      "check": "Brązowe plamy mają żółtą obwódkę i pojawiają się też na innych liściach."
     }
   ],
   "steps": [
-    "Zostawić jasny liść na roślinie.",
-    "Postawić w jasnym miejscu, bez ostrego słońca w południe.",
-    "Podlewać dalej, gdy górne 3 cm ziemi są suche.",
+    "Test palca: podlewać dopiero, gdy górne 3 cm ziemi są suche.",
+    "Wylać wodę z osłonki.",
+    "Odciąć liść, gdy będzie całkiem żółty. Już się nie zazieleni.",
     "Po 14 dniach zrobić zdjęcie kontrolne."
   ],
   "recheck_days": 14,
