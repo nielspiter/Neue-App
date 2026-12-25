@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Bezahlseite: der eigene Fehler, daran Frage, Tipp und Weg, dann ein Satz, zwei Preise, die erste Abbuchung und der Kaufknopf.
+/// Bezahlseite: der eigene Fehler mit seiner Denkfrage, dann ein Titel mit einem Satz, zwei Preise, die erste Abbuchung und der Kaufknopf.
 /// Ohne Antwort von Apple gibt es keinen Preis und keinen Kauf. Bei großer Schrift stehen die Preise gleich unter der Überschrift,
 /// Abbuchung und Kaufknopf bleiben unten fest stehen, das Heft entfällt.
 struct PremiumPage: View {
@@ -80,29 +80,20 @@ struct PremiumPage: View {
 
     // MARK: Aufbau
 
-    /// Passt alles auf den Bildschirm, steht es fest; sonst rollt die ganze Seite. Preise und Bedingungen werden nie angeschnitten.
+    /// Passt alles auf den Bildschirm, steht es fest; sonst rollt die Seite und Abbuchung und Kaufknopf bleiben unten stehen.
     private func normalLayout(_ plans: [PremiumPlan], _ selected: PremiumPlan?) -> some View {
         let example = PayExample.shown(own?.analysis)
         return ViewThatFits(in: .vertical) {
             page(plans, selected, example: example)
-            GeometryReader { geo in
-                ScrollView { page(plans, selected, example: example).frame(minHeight: geo.size.height, alignment: .top) }
-                    .scrollBounceBehavior(.basedOnSize)
-            }
+            scrollingPage(plans, selected, example: example)
         }
     }
 
     private func page(_ plans: [PremiumPlan], _ selected: PremiumPlan?, example: PayExample?) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: 0) {
-                sheet(only: example?.task).padding(.top, 8)
-                if let example { ladder(example).padding(.top, 10) }
-                title.padding(.top, 24)
-                offer.padding(.top, 6)
-            }
-            .frame(maxHeight: .infinity, alignment: .top)
+            pitch(example).frame(maxHeight: .infinity, alignment: .top)
             VStack(spacing: 0) {
-                planList(plans, selected).padding(.top, 14)
+                planList(plans, selected).padding(.top, 20)
                 charge(selected).padding(.top, 14)
                 buyButton(selected).padding(.top, 12)
                 small(selected).padding(.top, 12)
@@ -112,13 +103,47 @@ struct PremiumPage: View {
         }
     }
 
+    private func scrollingPage(_ plans: [PremiumPlan], _ selected: PremiumPlan?, example: PayExample?) -> some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                pitch(example)
+                VStack(spacing: 0) {
+                    planList(plans, selected).padding(.top, 20)
+                    small(selected).padding(.top, 14)
+                    links
+                }
+                .padding(.horizontal, Raster.side)
+            }
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            VStack(spacing: 10) {
+                charge(selected)
+                buyButton(selected)
+            }
+            .padding(.horizontal, Raster.side)
+            .padding(.vertical, 12)
+            .background(Color.ground)
+            .overlay(alignment: .top) { HairLine() }
+        }
+    }
+
+    /// Der eigene Fehler mit seiner Frage, darunter ein Titel und ein Satz.
+    private func pitch(_ example: PayExample?) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            sheet(only: example?.task).padding(.top, 8)
+            if let example { question(example).padding(.top, 12) }
+            title.padding(.top, 30)
+            offer.padding(.top, 6)
+        }
+    }
+
     private func largeLayout(_ plans: [PremiumPlan], _ selected: PremiumPlan?) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 title
                 planList(plans, selected).padding(.horizontal, Raster.side)
                 offer
-                if let example = PayExample.shown(own?.analysis) { ladder(example) }
+                if let example = PayExample.shown(own?.analysis) { question(example) }
                 VStack(alignment: .leading, spacing: 18) {
                     small(selected)
                     links
@@ -167,37 +192,14 @@ struct PremiumPage: View {
             .padding(.horizontal, Raster.side)
     }
 
-    /// Frage, Tipp und Weg zum gezeigten Fehler; so arbeitet Margino mit jedem.
-    @ViewBuilder private func ladder(_ example: PayExample) -> some View {
-        let rows = [(T("pay.step.1"), example.think), (T("pay.step.2"), example.hint), (T("pay.step.3"), example.way)]
-        Group {
-            if typeSize.isLarge {
-                VStack(alignment: .leading, spacing: 14) {
-                    ForEach(rows, id: \.0) { row in
-                        VStack(alignment: .leading, spacing: 2) { rowLabel(row.0); rowText(row.1) }
-                            .accessibilityElement(children: .combine)
-                    }
-                }
-            } else {
-                Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 14, verticalSpacing: 10) {
-                    ForEach(rows, id: \.0) { row in
-                        GridRow {
-                            rowLabel(row.0)
-                            rowText(row.1).frame(maxWidth: .infinity, alignment: .leading)
-                        }
-                    }
-                }
-            }
+    /// Die Denkfrage zum gezeigten Fehler und in einem Satz, was danach kommt; so arbeitet Margino mit jedem.
+    private func question(_ example: PayExample) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(example.think.keepingSums).sized(20, .semibold).foregroundStyle(Color.ink).wraps()
+            Text(T("paywall.b.ladder")).sized(15).foregroundStyle(Color.subtleText).wraps()
         }
         .padding(.horizontal, Raster.side)
-    }
-
-    private func rowLabel(_ text: String) -> some View {
-        Text(text).sized(15, .semibold).foregroundStyle(Color.ink).fixedSize(horizontal: !typeSize.isLarge, vertical: true)
-    }
-
-    private func rowText(_ text: String) -> some View {
-        Text(text.keepingSums).sized(15).foregroundStyle(Color.ink).wraps()
+        .accessibilityElement(children: .combine)
     }
 
     @ViewBuilder private func planList(_ plans: [PremiumPlan], _ selected: PremiumPlan?) -> some View {

@@ -432,9 +432,6 @@
 "pay.trial.one" = "Wypróbuj 1 dzień za darmo";
 "pay.start.year" = "Rozpocznij plan roczny";
 "pay.start.month" = "Rozpocznij plan miesięczny";
-"pay.step.1" = "Pytanie";
-"pay.step.2" = "Wskazówka";
-"pay.step.3" = "Droga";
 "pay.restore" = "Przywróć";
 "premium.title" = "Premium";
 "premium.manage" = "Zarządzaj lub zrezygnuj";
@@ -480,6 +477,7 @@
 "follow.practice.count.one" = "1 ćwiczenie";
 "home.work.a11y" = "Otwiera tę pracę";
 "home.clarify" = "Wyjaśnij zadanie %@";
+"home.clarify.together" = "Wyjaśnijcie razem zadanie %@";
 "progress.legend" = "Żółte: warto spojrzeć jeszcze raz.";
 "progress.texts" = "Wypowiedzi pisemne, których tu nie liczymy: %d.";
 "progress.texts.one" = "1 wypowiedź pisemna nie jest tu liczona.";

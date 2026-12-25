@@ -432,9 +432,6 @@
 "pay.trial.one" = "Essayer 1 jour gratuitement";
 "pay.start.year" = "Démarrer l’abonnement annuel";
 "pay.start.month" = "Démarrer l’abonnement mensuel";
-"pay.step.1" = "Question";
-"pay.step.2" = "Indice";
-"pay.step.3" = "Chemin";
 "pay.restore" = "Restaurer";
 "premium.title" = "Premium";
 "premium.manage" = "Gérer ou résilier";
@@ -480,6 +477,7 @@
 "follow.practice.count.one" = "1 exercice";
 "home.work.a11y" = "Ouvre ce devoir";
 "home.clarify" = "Revoir l’exercice %@";
+"home.clarify.together" = "Revoir l’exercice %@ ensemble";
 "progress.legend" = "Jaune : à regarder une deuxième fois.";
 "progress.texts" = "%d textes libres ne sont pas comptés ici.";
 "progress.texts.one" = "1 texte libre n’est pas compté ici.";

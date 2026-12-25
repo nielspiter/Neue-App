@@ -98,7 +98,7 @@ struct ThinkPage: View {
 
     var body: some View {
         ScrollViewReader { reader in
-            MarginPage {
+            MarginPage(pinsLarge: true) {
                 EmptyView()
             } lined: {
                 sheet.padding(.top, Raster.sheetTop)
@@ -167,6 +167,10 @@ struct ThinkPage: View {
                 Text(thinkText.keepingSums).lineSpacing(2).sized(26, .semibold).wraps().id("question")
                     .accessibilityAddTraits(.isHeader)
                 if state.hasField { field.padding(.top, 20).id("field") }
+                if typeSize.isLarge, let side = state.side {
+                    // Der Hauptknopf steht fest unten; der zweite Weg rollt mit.
+                    sideButton(side).dynamicTypeSize(...DynamicTypeSize.accessibility1).padding(.top, 16)
+                }
                 if state.attempts > 0 {
                     Text(state.hintShown ? T("think.notyet") : T("think.notyet.plain"))
                         .sized(17, .semibold).wraps().padding(.top, 14)
@@ -255,18 +259,16 @@ struct ThinkPage: View {
 
     /// Hauptknopf und leiser zweiter Weg nebeneinander über der Tastatur; wird es zu breit, untereinander.
     @ViewBuilder private var buttons: some View {
-        if let side = state.side {
-            if typeSize.isLarge {
-                // Beide Knöpfe passen ganz unter das Feld.
-                stacked(side).dynamicTypeSize(...DynamicTypeSize.accessibility1)
-            } else {
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 10) {
-                        mainButton
-                        sideButton(side).fixedSize(horizontal: true, vertical: false)
-                    }
-                    stacked(side)
+        if typeSize.isLarge {
+            // Bleibt ganz zu sehen, auch über der Tastatur.
+            mainButton.dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        } else if let side = state.side {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 10) {
+                    mainButton
+                    sideButton(side).fixedSize(horizontal: true, vertical: false)
                 }
+                stacked(side)
             }
         } else {
             mainButton

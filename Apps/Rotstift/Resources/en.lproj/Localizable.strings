@@ -432,9 +432,6 @@
 "pay.trial.one" = "Try 1 day free";
 "pay.start.year" = "Start yearly plan";
 "pay.start.month" = "Start monthly plan";
-"pay.step.1" = "Question";
-"pay.step.2" = "Tip";
-"pay.step.3" = "Way";
 "pay.restore" = "Restore";
 "premium.title" = "Premium";
 "premium.manage" = "Manage or cancel";
@@ -480,6 +477,7 @@
 "follow.practice.count.one" = "1 exercise";
 "home.work.a11y" = "Opens this work";
 "home.clarify" = "Work out task %@";
+"home.clarify.together" = "Work out task %@ together";
 "progress.legend" = "Yellow: worth a second look.";
 "progress.texts" = "%d free texts are not counted here.";
 "progress.texts.one" = "1 free text is not counted here.";

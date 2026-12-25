@@ -432,9 +432,6 @@
 "pay.trial.one" = "1 dag gratis proberen";
 "pay.start.year" = "Jaarabonnement starten";
 "pay.start.month" = "Maandabonnement starten";
-"pay.step.1" = "Vraag";
-"pay.step.2" = "Tip";
-"pay.step.3" = "Weg";
 "pay.restore" = "Herstellen";
 "premium.title" = "Premium";
 "premium.manage" = "Beheren of opzeggen";
@@ -480,6 +477,7 @@
 "follow.practice.count.one" = "1 oefening";
 "home.work.a11y" = "Opent dit werk";
 "home.clarify" = "Opdracht %@ bekijken";
+"home.clarify.together" = "Opdracht %@ samen bekijken";
 "progress.legend" = "Geel: hier loont een tweede blik.";
 "progress.texts" = "%d vrije teksten tellen hier niet mee.";
 "progress.texts.one" = "1 vrije tekst telt hier niet mee.";

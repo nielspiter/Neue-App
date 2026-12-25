@@ -432,9 +432,6 @@
 "pay.trial.one" = "Probar 1 día gratis";
 "pay.start.year" = "Empezar plan anual";
 "pay.start.month" = "Empezar plan mensual";
-"pay.step.1" = "Pregunta";
-"pay.step.2" = "Pista";
-"pay.step.3" = "Camino";
 "pay.restore" = "Restaurar";
 "premium.title" = "Premium";
 "premium.manage" = "Gestionar o cancelar";
@@ -480,6 +477,7 @@
 "follow.practice.count.one" = "1 ejercicio";
 "home.work.a11y" = "Abre este trabajo";
 "home.clarify" = "Aclarar ejercicio %@";
+"home.clarify.together" = "Aclarar juntos el ejercicio %@";
 "progress.legend" = "Amarillo: merece una segunda mirada.";
 "progress.texts" = "%d textos libres no se cuentan aquí.";
 "progress.texts.one" = "1 texto libre no se cuenta aquí.";

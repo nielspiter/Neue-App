@@ -432,9 +432,6 @@
 "pay.trial.one" = "1 Tag kostenlos testen";
 "pay.start.year" = "Jahresabo starten";
 "pay.start.month" = "Monatsabo starten";
-"pay.step.1" = "Frage";
-"pay.step.2" = "Tipp";
-"pay.step.3" = "Weg";
 "pay.restore" = "Wiederherstellen";
 "premium.title" = "Premium";
 "premium.manage" = "Verwalten oder kündigen";
@@ -480,6 +477,7 @@
 "follow.practice.count.one" = "1 Übungsaufgabe";
 "home.work.a11y" = "Öffnet die Arbeit";
 "home.clarify" = "Aufgabe %@ klären";
+"home.clarify.together" = "Aufgabe %@ gemeinsam klären";
 "progress.legend" = "Gelb: hier lohnt sich ein zweiter Blick.";
 "progress.texts" = "%d freie Texte sind hier nicht mitgezählt.";
 "progress.texts.one" = "1 freier Text ist hier nicht mitgezählt.";
@@ -492,7 +490,7 @@
 "redact.example" = "Beispiel: Name und Klasse sind geschwärzt.";
 "hold.points.row" = "Punkte geschätzt, prüfen";
 "collection.sheet.row" = "Selbst zusammenstellen und ausdrucken";
-"home.decide" = "Aufgabe %@ prüfen";
+"home.decide" = "Aufgabe %@ klären";
 "example.sign" = "Beispiel. Gelb heißt: Hier wartet eine Frage.";
 "pay.charge.today" = "Abbuchung heute: %@";
 "pay.then.year" = "Dann jährlich, jederzeit bei Apple kündbar.";

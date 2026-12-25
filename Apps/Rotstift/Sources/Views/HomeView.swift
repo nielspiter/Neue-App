@@ -3,7 +3,7 @@ import SwiftData
 import PhotoCore
 
 /// Heute: das letzte eigene Blatt mit seinen Zeichen, der Stand, EINE wartende Frage und ein Hauptknopf dorthin. Das nächste Foto
-/// steht grau daneben. Ist nichts offen, ist das Foto der Hauptknopf.
+/// steht still darunter. Ist nichts offen, ist das Foto der Hauptknopf.
 struct HomeView: View {
     @Environment(CoreServices.self) private var core
     @Environment(BadgeStore.self) private var badges
@@ -116,20 +116,14 @@ struct HomeView: View {
 
     @ViewBuilder private func latestWork(_ work: Correction) -> some View {
         if let analysis = work.analysis {
-            let understood = work.understoodAt != nil
-            SheetPhotoStrip(source: HomeView.source(of: work, analysis), solved: Solved.shown(analysis, understood: understood),
+            SheetPhotoStrip(source: HomeView.source(of: work, analysis),
+                            solved: Solved.shown(analysis, understood: work.understoodAt != nil),
                             review: analysis.shownTextReview, onMarkTap: { tapped($0, work: work, analysis: analysis) }) {
                 path = [work]
             }
             NavigationLink(value: work) {
                 MarginRow(vertical: 14) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        StateHeadline(HomeView.headline(analysis))
-                        if let legend = HomeView.legend(analysis, understood: understood) {
-                            Text(legend).sized(17).foregroundStyle(Color.subtleText).wraps()
-                        }
-                    }
-                    .multilineTextAlignment(.leading)
+                    StateHeadline(HomeView.headline(analysis)).multilineTextAlignment(.leading)
                 }
                 .contentShape(Rectangle())
             }
@@ -157,7 +151,7 @@ struct HomeView: View {
         return T("home.right", analysis.correctCount, analysis.gradedCount)
     }
 
-    /// Was das Zeichen auf dem Blatt heißt, das zum Hauptknopf gehört.
+    /// Was das Zeichen auf dem Blatt heißt, das zum Hauptknopf gehört. Zu sehen ist es an der Frage daneben; VoiceOver sagt es dazu.
     static func legend(_ analysis: CorrectionAnalysis, understood: Bool) -> String? {
         switch job(analysis, understood: understood) {
         case .clarify?: return T("sign.legend.yellow")
@@ -166,27 +160,30 @@ struct HomeView: View {
         }
     }
 
-    /// Die eine Frage, zu der der Hauptknopf führt.
+    /// Die eine Frage, zu der der Hauptknopf führt: nach dem Stand das Zweitgrößte auf der Seite.
     @ViewBuilder private func nextQuestion(_ work: Correction, _ analysis: CorrectionAnalysis) -> some View {
+        let legend = HomeView.legend(analysis, understood: work.understoodAt != nil) ?? ""
         switch job {
         case .clarify(let index)?:
             Button { Haptics.tick(); thinking = work } label: {
                 MarginRow(.again, vertical: 14) {
-                    Text(HomeView.question(analysis.tasks[index]).keepingSums).sized(17, .semibold).foregroundStyle(Color.ink)
+                    Text(HomeView.question(analysis.tasks[index]).keepingSums).sized(20, .semibold).foregroundStyle(Color.ink)
                         .multilineTextAlignment(.leading).wraps()
                 }
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .accessibilityHint(legend)
         case .decide(let index)?:
             Button { Haptics.tick(); reading = work } label: {
                 MarginRow(.open, vertical: 14) {
-                    Text(HomeView.openTitle(analysis, index)).sized(17, .semibold).foregroundStyle(Color.ink)
+                    Text(HomeView.openTitle(analysis, index)).sized(20, .semibold).foregroundStyle(Color.ink)
                         .multilineTextAlignment(.leading).wraps()
                 }
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .accessibilityHint(legend)
         case nil:
             EmptyView()
         }
@@ -237,11 +234,8 @@ struct HomeView: View {
             if typeSize.isLarge {
                 VStack(spacing: 12) { jobButton(job, latest, analysis); ScanSideButton(action: onScan) }
             } else {
-                // Beide in einer Zeile; in Sprachen mit langen Wörtern untereinander.
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 10) { jobButton(job, latest, analysis); ScanSideButton(action: onScan).fixedSize() }
-                    VStack(spacing: 8) { jobButton(job, latest, analysis); ScanSideButton(wide: true, action: onScan) }
-                }
+                // Genau ein nächster Schritt: Er allein ist ein schwarzer Knopf über die ganze Breite.
+                VStack(spacing: 2) { jobButton(job, latest, analysis); ScanSideButton(plain: true, action: onScan) }
             }
         } else {
             ScanButton(action: onScan)
@@ -254,7 +248,8 @@ struct HomeView: View {
             if case .decide = job { reading = work } else { thinking = work }
         } label: {
             switch job {
-            case .clarify(let index): Text(HomeView.clarifyTitle(analysis, index))
+            case .clarify(let index):
+                Text(typeSize.isLarge ? HomeView.clarifyTitle(analysis, index) : HomeView.togetherTitle(analysis, index))
             case .decide(let index): Text(HomeView.decideTitle(analysis, index))
             }
         }
@@ -266,7 +261,12 @@ struct HomeView: View {
         T("home.clarify", number(analysis, index))
     }
 
-    /// „Aufgabe e prüfen“
+    /// „Aufgabe a gemeinsam klären“; bei großer Schrift die kurze Fassung.
+    static func togetherTitle(_ analysis: CorrectionAnalysis, _ index: Int) -> String {
+        T("home.clarify.together", number(analysis, index))
+    }
+
+    /// „Aufgabe e klären“, die Frage „124 oder 144?“ steht darüber.
     static func decideTitle(_ analysis: CorrectionAnalysis, _ index: Int) -> String {
         T("home.decide", number(analysis, index))
     }

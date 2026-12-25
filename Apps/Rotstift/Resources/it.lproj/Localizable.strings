@@ -432,9 +432,6 @@
 "pay.trial.one" = "Prova gratis per 1 giorno";
 "pay.start.year" = "Inizia il piano annuale";
 "pay.start.month" = "Inizia il piano mensile";
-"pay.step.1" = "Domanda";
-"pay.step.2" = "Aiuto";
-"pay.step.3" = "Strada";
 "pay.restore" = "Ripristina";
 "premium.title" = "Premium";
 "premium.manage" = "Gestisci o disdici";
@@ -480,6 +477,7 @@
 "follow.practice.count.one" = "1 esercizio";
 "home.work.a11y" = "Apre questo compito";
 "home.clarify" = "Chiarire esercizio %@";
+"home.clarify.together" = "Chiarire insieme l’esercizio %@";
 "progress.legend" = "Giallo: merita un secondo sguardo.";
 "progress.texts" = "%d testi liberi non sono contati qui.";
 "progress.texts.one" = "1 testo libero non è contato qui.";

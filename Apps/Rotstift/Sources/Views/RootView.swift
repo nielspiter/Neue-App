@@ -6,6 +6,7 @@ struct RootView: View {
     @Environment(CoreServices.self) private var core
     @Environment(BadgeStore.self) private var badges
     @Environment(\.modelContext) private var context
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Binding var tab: String
     @State private var showScan = false
     /// Arbeitskopie und gespeicherte Arbeit über eine Rückfrage hinweg (Rotstift-P2).
@@ -15,22 +16,25 @@ struct RootView: View {
         TabShell(
             tabs: [
                 ShellTab(id: "home", title: T("tab.home"), systemImage: "doc.text") {
-                    ShellBarAware { HomeView(onScan: { showScan = true }) }
+                    page { HomeView(onScan: { showScan = true }) }
                 },
                 ShellTab(id: "folder", title: T("tab.folder"), systemImage: "folder") {
-                    ShellBarAware { FolderView(onScan: { showScan = true }) }
+                    page { FolderView(onScan: { showScan = true }) }
                 },
                 ShellTab(id: "progress", title: T("tab.progress"), systemImage: "chart.line.uptrend.xyaxis") {
-                    ShellBarAware { ProgressScreen(onScan: { showScan = true }) }
+                    page { ProgressScreen(onScan: { showScan = true }) }
                 },
                 ShellTab(id: "profile", title: T("tab.profile"), systemImage: "person.crop.circle") {
-                    ShellBarAware { ProfileScreen() }
+                    page { ProfileScreen() }
                 }
             ],
             selection: $tab,
             scanLabel: T("home.scan"),
             onScan: { showScan = true }
         )
+        // Ab den Bedienungshilfe-Größen zeigt die Leiste nur noch Zeichen. Ihre Wörter bleiben hier stehen, in der größten
+        // normalen Schrift; die Seiten selbst bekommen in `page` wieder die eingestellte Größe.
+        .environment(\.dynamicTypeSize, min(typeSize, .xxxLarge))
         .badgeCelebration(store: badges)
         .onAppear {
             if let start = ScreenshotSupport.startTab { tab = start }
@@ -81,6 +85,10 @@ struct RootView: View {
             core.wantsImmediateScan = false
             showScan = true
         }
+    }
+
+    private func page<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        ShellBarAware(content: content).environment(\.dynamicTypeSize, typeSize)
     }
 }
 

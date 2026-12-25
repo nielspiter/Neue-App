@@ -170,9 +170,9 @@ enum SheetCrop {
     }
 
     /// Streifen mit genau einer Antwortzeile. Die Breite richtet sich nach `fitting`, damit mehrere Streifen einer Seite
-    /// gleich groß geschrieben sind.
+    /// gleich groß geschrieben sind. `air`: rechts so viel Platz wie am Seitenrand, auch neben Marker und Strich.
     static func line(of mark: PhotoMark, among marks: [PhotoMark], left: Double = 0, fitting: [PhotoMark]? = nil,
-                     air: Double = 0.03) -> CGRect {
+                     air: Double = 0.045) -> CGRect {
         let page = marks.filter { $0.page == mark.page }
         let near = page.filter { $0.task != mark.task }.map { abs($0.y - mark.y) }.filter { $0 > 0.012 }.min()
         let height = min(max(near ?? rowGap(page), 0.035), 0.1)
