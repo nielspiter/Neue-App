@@ -657,17 +657,12 @@ struct PaymentsView: View {
 /// Eine Position in der Liste: Titel, Menge × Preis, Netto; KI-Vorschläge deutlich markiert.
 struct LineItemRow: View {
     let item: LineItem
-    /// In der Artikelliste ist der Betrag immer der Preis je Einheit, darum steht die Einheit dabei.
-    var isArticle = false
     let isSmallBusiness: Bool
     /// Steht schon auf der Seite, dass alles Vorschläge sind, braucht nicht jede Zeile den Hinweis.
     var showsBadge = true
     @Environment(\.dynamicTypeSize) private var typeSize
 
     private var detailLine: String {
-        // Ein Stück oder eine Pauschale: Der Preis ist der Betrag daneben, hier steht nur ein abweichender Steuersatz. Vorschläge
-        // zeigen immer, womit gerechnet wurde.
-        if item.quantityMilli == 1000, item.unit == .lumpSum || item.unit == .piece, !isArticle, !item.isSuggestion { return String(taxText.dropFirst(3)) }
         if item.unit == .lumpSum, item.quantityMilli == 1000 { return DocumentPDF.unitText(item.unit) + taxText }
         return T("item.qtyAt", item.quantityText, item.unitPriceCents.euro.unbroken) + taxText
     }
@@ -691,11 +686,9 @@ struct LineItemRow: View {
                     .font(.app(.body, .medium))
                     .foregroundStyle(Palette.ink)
                     .multilineTextAlignment(.leading)
-                if !detailLine.isEmpty {
-                    Text(detailLine)
-                        .font(.app(.subheadline))
-                        .foregroundStyle(Palette.muted)
-                }
+                Text(detailLine)
+                    .font(.app(.subheadline))
+                    .foregroundStyle(Palette.muted)
                 // Der Rechenweg steht schon in der kleinen Skizze (und im PDF).
                 if !item.detail.isEmpty, item.detail != item.sketch?.text {
                     Text(item.detail).font(.app(.footnote)).foregroundStyle(Palette.muted).lineLimit(4)
@@ -917,7 +910,7 @@ struct ArticlePicker: View {
                             onPick(article.item)
                             dismiss()
                         } label: {
-                            LineItemRow(item: article.item, isArticle: true, isSmallBusiness: store.company.isSmallBusiness)
+                            LineItemRow(item: article.item, isSmallBusiness: store.company.isSmallBusiness)
                         }
                     }
                 }

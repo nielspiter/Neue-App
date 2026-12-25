@@ -99,7 +99,7 @@ struct DocumentForm: View {
     private func itemRow(_ item: LineItem) -> some View {
         let row = LineItemRow(item: item, isSmallBusiness: company.isSmallBusiness)
             .padding(.vertical, 11)
-            .frame(minHeight: 52, alignment: .leading)
+            .frame(minHeight: 63, alignment: .leading)
             .contentShape(Rectangle())
         VStack(alignment: .leading, spacing: 0) {
             if let actions {

@@ -2,9 +2,10 @@ import SwiftUI
 import PDFKit
 import PhotoCore
 
-/// Senden (Prüfbericht D5): oben Betrag und Empfänger, darunter die erste Seite des echten PDFs (ein Tipp zeigt es ganz) und
-/// lesbar das Zahlungsziel als Maßband und die Positionen in einer Zeile, die sich aufklappen lässt. Dann die Pflichtangaben (oder rot die Lücke mit dem Weg dorthin) und der Schalter
-/// für die XRechnung. Unten die E-Mail und direkt darunter EIN Hauptknopf: fehlende Angabe ergänzen, senden oder erinnern. „Nur PDF teilen“ liegt im „…“-Menü.
+/// Senden (Prüfbericht D5): oben Betrag und Empfänger, darunter über die ganze Breite der Anfang des echten PDFs mit Nummer und
+/// Positionen (ein Tipp zeigt es ganz) und das Zahlungsziel als Maßband. Pflichtangaben stehen nur da, wenn etwas fehlt (rot, mit dem
+/// Weg dorthin); sonst liegt die Liste im „…“-Menü. Dann der Schalter für die XRechnung. Unten die E-Mail und direkt darunter EIN
+/// Hauptknopf: fehlende Angabe ergänzen, senden oder erinnern. „Nur PDF teilen“ liegt im „…“-Menü.
 struct SendView: View {
     @Environment(BillingStore.self) private var store
     @Environment(Navigator.self) private var navigator
@@ -57,7 +58,10 @@ struct SendView: View {
             VStack(alignment: .leading, spacing: 0) {
                 excerpt(doc, now)
                 Hairline()
-                if now.isInvoice { checkLines(doc, now) }
+                if now.isInvoice {
+                    if showAllChecks || now.checks.contains(where: { !$0.ok }) { checkLines(doc, now) }
+                    attachRow(doc, now)
+                }
             }
             .padding(.horizontal, 20)
         } footer: {
@@ -114,6 +118,11 @@ struct SendView: View {
     private func menu(_ doc: BillingDocument, _ now: SendSituation) -> some View {
         Menu {
             Button(T("editor.preview"), systemImage: "eye") { showPreview = true }
+            if now.isInvoice, !showAllChecks, now.checks.allSatisfy(\.ok) {
+                Button(T("send.checks.line", now.checks.count, now.checks.count), systemImage: "checklist") {
+                    withAnimation(.snappy) { showAllChecks = true }
+                }
+            }
             if now.shareXML || now.isBlocked, now.allowsPDFOnly, !pdfOnly.isEmpty {
                 Button(T("send.share.pdfOnly"), systemImage: "doc") { startShare(pdfOnly, doc) }
             }
@@ -127,7 +136,7 @@ struct SendView: View {
 
     // MARK: Auszug und Empfänger
 
-    /// Betrag und Empfänger groß, dann das Blatt, die Frist und die Positionen. Alle Zahlen kommen aus dem Dokument, das verschickt wird.
+    /// Betrag und Empfänger groß, dann das Blatt mit den Positionen und die Frist. Alle Zahlen kommen aus dem Dokument, das verschickt wird.
     private func excerpt(_ doc: BillingDocument, _ now: SendSituation) -> some View {
         let issued = doc.asIssued
         let content = SendExcerpt(issued)
@@ -143,34 +152,44 @@ struct SendView: View {
             if received > 0 {
                 Text(T("row.partlyPaid", received.euro.unbroken)).font(.app(.subheadline)).monospacedDigit().foregroundStyle(Palette.muted)
             }
-            sheetRow(doc, isReminder: isReminder).padding(.top, 10)
-            if !isReminder, let due = termEnd(doc) { term(doc, due: due).padding(.top, 8) }
-            Hairline().padding(.top, 14)
-            positions(content, received: received)
+            if typeSize.isAccessibilitySize {
+                largeSheetRow(doc, isReminder: isReminder).padding(.top, 10)
+            } else {
+                dueLine(doc, isReminder: isReminder)
+                sheet(doc, content).padding(.top, 10)
+            }
+            if !isReminder, let due = termEnd(doc) { term(doc, due: due).padding(.top, 10) }
+            positions(content, received: received).padding(.top, 14)
         }
         .padding(.top, 4)
     }
 
-    /// Eine Zeile für alle Positionen; ein Tipp zeigt sie mit Netto und Steuer. Ist die große Zahl nicht einfach Netto plus Steuer
-    /// (Abschläge, Storno, Zahlungen), stehen die Summen immer da.
+    /// Die Positionen stehen im Blatt; nur bei sehr großer Schrift, wo es fehlt, in einer Zeile zum Aufklappen. Ist die große Zahl nicht
+    /// einfach Netto plus Steuer (Abschläge, Storno, Zahlungen), stehen die Summen immer da.
     @ViewBuilder
     private func positions(_ content: SendExcerpt, received: Int) -> some View {
         let showsTotal = content.showsTotal || received > 0
-        let summary = content.summary
-        if !summary.isEmpty { positionsButton(summary) }
-        if showItems {
-            ForEach(Array(content.lines.enumerated()), id: \.offset) { _, line in excerptLine(line) }
-            if content.hidden > 0 {
-                Text(T("send.more", content.hidden)).font(.app(.subheadline)).foregroundStyle(Palette.muted).padding(.vertical, 5)
+        let summary = typeSize.isAccessibilitySize ? content.summary : ""
+        let isOpen = showItems && !summary.isEmpty
+        VStack(alignment: .leading, spacing: 0) {
+            if !summary.isEmpty {
+                Hairline()
+                positionsButton(summary)
             }
-        }
-        if showItems || showsTotal || summary.isEmpty {
-            VStack(alignment: .leading, spacing: 0) {
-                ForEach(Array(content.sums.enumerated()), id: \.offset) { _, row in sumRow(row, isTotal: false) }
-                if showsTotal { sumRow(content.total, isTotal: true).padding(.top, 4) }
+            if isOpen {
+                ForEach(Array(content.lines.enumerated()), id: \.offset) { _, line in excerptLine(line) }
+                if content.hidden > 0 {
+                    Text(T("send.more", content.hidden)).font(.app(.subheadline)).foregroundStyle(Palette.muted).padding(.vertical, 5)
+                }
             }
-            .padding(.top, 2)
-            .padding(.bottom, 14)
+            if isOpen || showsTotal {
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(Array(content.sums.enumerated()), id: \.offset) { _, row in sumRow(row, isTotal: false) }
+                    if showsTotal { sumRow(content.total, isTotal: true).padding(.top, 4) }
+                }
+                .padding(.top, 2)
+                .padding(.bottom, 14)
+            }
         }
     }
 
@@ -195,77 +214,81 @@ struct SendView: View {
         .accessibilityHint(showItems ? T("offers.collapse") : T("offers.expand"))
     }
 
-    /// Das echte Blatt, groß genug, um es wiederzuerkennen, daneben Nummer, Frist und „Ansehen“. Bei sehr großer Schrift untereinander.
-    @ViewBuilder
-    private func sheetRow(_ doc: BillingDocument, isReminder: Bool) -> some View {
-        if typeSize.isAccessibilitySize {
-            VStack(alignment: .leading, spacing: 16) {
-                naming(doc, isReminder: isReminder)
-                viewButton
-            }
-        } else {
-            HStack(alignment: .top, spacing: 18) {
-                sheet
-                VStack(alignment: .leading, spacing: 14) {
-                    naming(doc, isReminder: isReminder)
-                    viewButton
-                }
-                Spacer(minLength: 0)
+    /// Sehr große Schrift: Nummer und Frist in Worten, das Blatt öffnet sich mit „Ansehen“.
+    private func largeSheetRow(_ doc: BillingDocument, isReminder: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: 1) {
+                Text(DocumentPDF.title(doc) + " " + doc.number).font(.app(.body, .medium)).monospacedDigit().foregroundStyle(Palette.ink)
+                dueLine(doc, isReminder: isReminder)
             }
             .fixedSize(horizontal: false, vertical: true)
+            .accessibilityElement(children: .combine)
+            Button(T("send.view")) { showPreview = true }
+                .buttonStyle(OutlinePillStyle())
+                .accessibilityHint(T("send.preview.hint"))
         }
     }
 
-    /// So hoch, dass in jeder Sprache der Schalter für die XRechnung ganz über dem festen Knopf steht.
-    private static let sheetSize = CGSize(width: 124, height: 175)
+    /// So hoch, dass Positionen und Summe einer kurzen Rechnung im Bild sind und in jeder Sprache der Schalter für die XRechnung ganz
+    /// über dem festen Knopf steht.
+    private static let sheetHeight: CGFloat = 264
+    /// So viel vom leeren oberen Rand des Papiers bleibt weg.
+    private static let sheetLift: CGFloat = 13
 
     private static func firstPage(_ url: URL) -> UIImage? {
-        PDFDocument(url: url)?.page(at: 0)?.thumbnail(of: CGSize(width: sheetSize.width * 3, height: sheetSize.height * 3), for: .mediaBox)
+        PDFDocument(url: url)?.page(at: 0)?.thumbnail(of: CGSize(width: 1_190, height: 1_684), for: .mediaBox)
     }
 
-    /// Das echte Blatt, verkleinert; immer weiß, auch dunkel.
-    private var sheet: some View {
-        Button { showPreview = true } label: {
-            ZStack {
-                Color.white
-                if let sheetImage { Image(uiImage: sheetImage).resizable().scaledToFit() }
-            }
-            .frame(width: Self.sheetSize.width, height: Self.sheetSize.height)
-            .clipShape(RoundedRectangle(cornerRadius: 4))
-            .overlay { RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.tick, lineWidth: 1) }
-        }
-        .buttonStyle(.plain)
-        .accessibilityHidden(true)  // „Ansehen“ daneben tut dasselbe
-    }
-
-    private var viewButton: some View {
-        Button(T("send.view")) { showPreview = true }
-            .buttonStyle(OutlinePillStyle())
-            .accessibilityHint(T("send.preview.hint"))
-    }
-
-    private func naming(_ doc: BillingDocument, isReminder: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 1) {
-            // Neben dem großen Blatt ist es schmal: Art und Nummer stehen in je einer Zeile.
-            Text(DocumentPDF.title(doc) + (typeSize.isAccessibilitySize ? " " : "\n") + doc.number).font(.app(.body, .medium)).foregroundStyle(Palette.ink)
-            if isReminder || termEnd(doc) == nil, let due = doc.dueDate, doc.cancelsNumber == nil {
-                let date = ScalePen.shortDate(due)
-                Group {
-                    if isReminder {
-                        Text(TapeModel.dueText(store.today.days(to: due))).foregroundStyle(Palette.alert)
-                    } else {
-                        Text(doc.kind == .offer ? T("row.validUntil", date) : T("send.payBy", date)).foregroundStyle(Palette.muted)
+    /// Der Anfang des echten Blatts über die ganze Breite; immer weiß, auch dunkel. Unten läuft es aus: Es geht weiter.
+    private func sheet(_ doc: BillingDocument, _ content: SendExcerpt) -> some View {
+        let paper = UnevenRoundedRectangle(topLeadingRadius: 6, topTrailingRadius: 6)
+        return Button { showPreview = true } label: {
+            Color.white
+                .frame(maxWidth: .infinity)
+                .frame(height: Self.sheetHeight)
+                .overlay(alignment: .top) {
+                    if let sheetImage {
+                        Image(uiImage: sheetImage)
+                            .resizable()
+                            .aspectRatio(contentMode: .fill)
+                            .offset(y: -Self.sheetLift)
+                            .allowsHitTesting(false)
                     }
                 }
-                .font(.app(.subheadline))
-            }
+                .clipShape(paper)
+                .overlay { paper.strokeBorder(Palette.tick, lineWidth: 1) }
+                .overlay(alignment: .bottom) {
+                    LinearGradient(colors: [Palette.canvas.opacity(0), Palette.canvas], startPoint: .top, endPoint: .bottom).frame(height: 10)
+                }
+                .contentShape(Rectangle())
         }
-        .monospacedDigit()
-        .fixedSize(horizontal: false, vertical: true)
-        .accessibilityElement(children: .combine)
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityLabel(DocumentPDF.title(doc) + " " + doc.number)
+        .accessibilityValue(content.summary)
+        .accessibilityHint(T("send.preview.hint"))
+        .accessibilityAction { showPreview = true }
     }
 
-    /// Das Zahlungsziel (beim Angebot die Gültigkeit), wenn es eine Strecke gibt; sonst steht es nur als Text neben dem Blatt.
+    /// Bei der Erinnerung der Verzug; sonst die Frist in Worten, wenn es keine Strecke gibt.
+    @ViewBuilder
+    private func dueLine(_ doc: BillingDocument, isReminder: Bool) -> some View {
+        if isReminder || termEnd(doc) == nil, let due = doc.dueDate, doc.cancelsNumber == nil {
+            let date = ScalePen.shortDate(due)
+            Group {
+                if isReminder {
+                    Text(TapeModel.dueText(store.today.days(to: due))).foregroundStyle(Palette.alert)
+                } else {
+                    Text(doc.kind == .offer ? T("row.validUntil", date) : T("send.payBy", date)).foregroundStyle(Palette.muted)
+                }
+            }
+            .font(.app(.subheadline))
+            .monospacedDigit()
+        }
+    }
+
+    /// Das Zahlungsziel (beim Angebot die Gültigkeit), wenn es eine Strecke gibt; sonst steht es nur als Text (`dueLine`).
     private func termEnd(_ doc: BillingDocument) -> Date? {
         guard !typeSize.isAccessibilitySize, doc.cancelsNumber == nil, let due = doc.dueDate, doc.issueDate.days(to: due) > 0 else { return nil }
         return due
@@ -296,19 +319,13 @@ struct SendView: View {
     private func excerptLine(_ line: SendExcerpt.Line) -> some View {
         SideBySide(alignment: .firstTextBaseline) {
             VStack(alignment: .leading, spacing: 0) {
-                Text(line.title).font(.app(.body, .medium)).foregroundStyle(Palette.ink).lineLimit(typeSize.isAccessibilitySize ? nil : 2)
+                Text(line.title).font(.app(.body, .medium)).foregroundStyle(Palette.ink)
                 if !line.detail.isEmpty {
                     Text(line.detail).font(.app(.subheadline)).monospacedDigit().foregroundStyle(Palette.muted)
                 }
             }
         } trailing: {
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
-                // Gemessenes in Limette: dieselbe Wand wie beim Schreiben, bündig mit der Oberkante der Schrift.
-                if let sketch = line.sketch, !typeSize.isAccessibilitySize {
-                    WallMini(measurement: sketch).alignmentGuide(.firstTextBaseline) { _ in 13 }
-                }
-                Text(line.cents.euro).font(.app(.body)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6).foregroundStyle(Palette.ink)
-            }
+            Text(line.cents.euro).font(.app(.body)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6).foregroundStyle(Palette.ink)
         }
         .padding(.vertical, 5)
         .accessibilityElement(children: .combine)
@@ -426,7 +443,6 @@ struct SendView: View {
                 gapLine(first, more: missing.count - 1, doc)
             }
             Hairline()
-            attachRow(doc, now)
         }
     }
 

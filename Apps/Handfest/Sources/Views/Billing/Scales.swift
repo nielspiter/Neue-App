@@ -2,7 +2,8 @@ import SwiftUI
 import PhotoCore
 
 /// Leitidee der App: eine feine Skala, die immer etwas Echtes misst. Ein Teilstrich ist genau eine Einheit: ein Tag
-/// (Rechnungen, Auftrag, Angebote), ein Meter (kleine Skizze) oder 10 cm (Aufmaß, erste Seite). Geld hat keine Striche. Limette heißt nur:
+/// (Rechnungen, Auftrag, Angebote), ein Meter (kleine Skizze), 10 cm (Aufmaß, erste Seite) oder 5 % des
+/// Auftrags (Kunde). Limette heißt nur:
 /// gemessen oder bezahlt; eine laufende Frist ist grau.
 enum ScalePen {
     static func tick(_ context: GraphicsContext, x: CGFloat, y: CGFloat, length: CGFloat, color: Color) {
@@ -19,21 +20,26 @@ enum ScalePen {
     }
 }
 
-/// Wie viel vom Auftrag bezahlt ist, als schlichter Balken ohne Striche: Geld ist keine Strecke. Limette ist bezahlt, grau (oder rot,
+/// Ein Auftrag als Maßstab: die ganze Länge ist die Auftragssumme, ein Strich sind 5 %. Limette ist bezahlt, grau (oder rot,
 /// wenn überfällig) in Rechnung gestellt, der Rest noch nicht abgerechnet.
-struct JobShareBar: View {
+struct JobShareScale: View {
     let share: JobShare
 
     var body: some View {
         Canvas { context, size in
-            let paid = CGRect(x: 0, y: 0, width: size.width * share.paid, height: size.height)
-            let open = CGRect(x: paid.maxX, y: 0, width: size.width * share.open, height: size.height)
+            let width = size.width - 1
+            let paid = CGRect(x: 0, y: 0, width: width * share.paid, height: size.height)
+            let open = CGRect(x: paid.maxX, y: 0, width: width * share.open, height: size.height)
             context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Palette.band))
             context.fill(Path(paid), with: .color(Palette.lime))
             context.fill(Path(open), with: .color(share.isOverdue ? Palette.alert : Palette.term))
+            for index in 0...20 {
+                let x = 0.5 + width * CGFloat(index) / 20
+                let color = x <= paid.maxX && paid.width > 0 ? Palette.tickOnLime : (x <= open.maxX && open.width > 0 ? Palette.tickOnTerm : Palette.bandTick)
+                ScalePen.tick(context, x: x, y: 0, length: index % 10 == 0 ? size.height : (index % 5 == 0 ? 14 : 8), color: color)
+            }
         }
-        .frame(height: 10)
-        .clipShape(Capsule())
+        .frame(height: 24)
         .accessibilityHidden(true)
     }
 }
@@ -71,41 +77,6 @@ struct TermRuler: View {
         .frame(height: Self.height)
         .environment(\.layoutDirection, .leftToRight)
         .accessibilityHidden(true)
-    }
-}
-
-/// Tage an der gemeinsamen Linie „Heute“ der Kundenliste, im selben Maß für jeden Kunden: ein Teil je Tag. Verzug reicht rot nach links
-/// und endet rechts an der Linie, die Zeit bis zur Fälligkeit reicht grau nach rechts. Mehr als `longest` Tage sind sichtbar durchtrennt.
-struct DayStrip: View {
-    /// Tage bis zur Fälligkeit, negativ danach.
-    let days: Int
-    static let longest = 20
-    static let pace: CGFloat = 4
-
-    static func width(_ days: Int) -> CGFloat { CGFloat(min(abs(days), longest)) * pace }
-
-    var body: some View {
-        let isLate = days < 0
-        Canvas { context, size in
-            context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(isLate ? Palette.alert : Palette.term))
-            let tick = isLate ? Palette.canvas.opacity(0.85) : Palette.tickOnTerm
-            for x in stride(from: Self.pace, to: size.width - 1, by: Self.pace) {
-                ScalePen.tick(context, x: x, y: 0, length: 6, color: tick)
-            }
-            if abs(days) > Self.longest { cut(context, size: size) }
-        }
-        .frame(width: Self.width(days), height: 12)
-        .accessibilityHidden(true)
-    }
-
-    /// Die Lücke mit drei Punkten sitzt im äußeren Drittel, damit an der Linie „Heute“ das Maß stimmt.
-    private func cut(_ context: GraphicsContext, size: CGSize) {
-        let middle = days < 0 ? size.width / 3 : size.width * 2 / 3
-        context.fill(Path(CGRect(x: middle - 9, y: 0, width: 18, height: size.height)), with: .color(Palette.canvas))
-        for offset in [CGFloat(-5), 0, 5] {
-            let dot = CGRect(x: middle + offset - 1.5, y: size.height / 2 - 1.5, width: 3, height: 3)
-            context.fill(Path(ellipseIn: dot), with: .color(Palette.muted))
-        }
     }
 }
 

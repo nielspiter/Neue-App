@@ -282,7 +282,7 @@ struct ArticlesView: View {
             }
             ForEach(store.articles) { article in
                 Button { editing = article.item } label: {
-                    LineItemRow(item: article.item, isArticle: true, isSmallBusiness: store.company.isSmallBusiness)
+                    LineItemRow(item: article.item, isSmallBusiness: store.company.isSmallBusiness)
                 }
             }
             .onDelete { offsets in

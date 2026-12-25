@@ -182,19 +182,8 @@ enum ScreenshotSupport {
             store.replaceAll(with: data)
         case "paywall": store.replaceAll(with: SampleData.starter())
         case "dense": store.replaceAll(with: SampleData.dense())
-        default:
-            var data = SampleData.make()
-            attachSamplePhoto(&data)
-            store.replaceAll(with: data)
+        default: store.replaceAll(with: SampleData.make())
         }
-    }
-
-    /// Ein Foto von der Arbeit an der offenen Armaturen-Rechnung, damit Kunden und Auftrag das Bild zeigen. Beschnitten auf den Hahn.
-    private static func attachSamplePhoto(_ data: inout BillingData) {
-        guard let index = data.documents.firstIndex(where: { $0.kind.isInvoice && $0.customer.name == "Kita Sonnenhang" }),
-              let cut = sampleTap?.cgImage?.cropping(to: CGRect(x: 290, y: 90, width: 380, height: 380)),
-              let name = ImageStore.save(UIImage(cgImage: cut), prefix: "foto") else { return }
-        data.documents[index].photoFileNames = [name]
     }
 
     /// `-shotOpen`: editor (Entwurf), measure (Aufmaß über dem Entwurf), paid („… hat bezahlt.“), send (E-Rechnung vollständig),

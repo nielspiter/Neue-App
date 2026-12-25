@@ -5,7 +5,6 @@ import PhotoCore
 struct CustomersView: View {
     @Environment(BillingStore.self) private var store
     @Environment(Navigator.self) private var navigator
-    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var search = ""
     @State private var isSearching = false
     @State private var newCustomer: Customer?
@@ -66,17 +65,12 @@ struct CustomersView: View {
         } else {
             if !groups.owing.isEmpty {
                 title(T("start.outstanding"), trailing: groups.owing.reduce(0) { $0 + $1.sums.open }.euro)
-                if isMeasured { todayRow }
-                ForEach(groups.owing) { entry in
-                    row(entry.customer, picture: store.workPicture(for: entry.sums.documentID), crossesToday: isMeasured) {
-                        OwingRow(entry: entry, isMeasured: isMeasured)
-                    }
-                }
+                owingTape(groups)
             }
             if !groups.unbilled.isEmpty {
                 title(T("job.toBill"), trailing: groups.unbilled.reduce(0) { $0 + $1.work.cents }.euro)
                 ForEach(groups.unbilled) { entry in
-                    row(entry.customer, picture: store.workPicture(for: entry.work.documentID)) {
+                    row(entry.customer) {
                         LedgerRow(title: entry.customer.party.name, subtitle: entry.work.title, amount: entry.work.cents.euro, showsDivider: false)
                     }
                 }
@@ -88,26 +82,39 @@ struct CustomersView: View {
         }
     }
 
-    /// Neben der Linie „Heute“ braucht der Satz seinen Platz; bei großer Schrift steht er ohne Zeichnung in eigener Zeile.
-    private var isMeasured: Bool { typeSize < .xxLarge }
+    /// Dasselbe Maßband wie bei den Rechnungen, hier je Kunde: am Tag, an dem seine erste offene Rechnung fällig ist oder war. Daneben
+    /// linksbündig Name, Frist und Arbeit. Tippen öffnet den Kunden, langes Drücken löscht ihn (Wischen gäbe es nur für das ganze Band).
+    private func owingTape(_ groups: CustomerGroups) -> some View {
+        TapeList(model: TapeModel(groups.tape(today: store.today), today: store.today), today: store.today) { entry in
+            if let owing = groups.owing.first(where: { $0.id == entry.id }) { owingRow(owing) }
+        }
+        .padding(.top, 4)
+        .listRowInsets(EdgeInsets())
+        .listRowBackground(Color.clear)
+        .listRowSeparator(.hidden)
+    }
 
-    /// Platz der Kachel vor der Schrift; die Linie „Heute“ steht in der Mitte des Rests.
-    private static let textInset = WorkTile.small + WorkTile.gap
+    private func owingRow(_ entry: CustomerGroups.Owing) -> some View {
+        Button { navigator.customerPath.append(.customer(entry.id)) } label: {
+            TapeText(title: entry.customer.party.name, amount: entry.sums.open.euro, details: details(entry.sums))
+                .contentShape(Rectangle())
+                .accessibilityElement(children: .combine)
+        }
+        .buttonStyle(.plain)
+        .contextMenu {
+            Button(T("editor.delete"), systemImage: "trash", role: .destructive) { deleting = entry.customer }
+        }
+    }
 
-    /// „Heute“ über allen, die noch zahlen müssen. Die Linie darunter läuft durch jede Zeile bis zur letzten.
-    private var todayRow: some View {
-        TapeCapsule(text: T("scale.today"))
-            .frame(maxWidth: .infinity)
-            .padding(.leading, Self.textInset)
-            .accessibilityHidden(true)  // steht in jeder Zeile als Satz
-            .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20))
-            .listRowBackground(
-                VStack(spacing: 0) {
-                    Color.clear
-                    TodayLine().padding(.leading, Self.textInset)
-                }
-            )
-            .listRowSeparator(.hidden)
+    private func details(_ sums: CustomerSums) -> [TapeText.Detail] {
+        var details: [TapeText.Detail] = []
+        if let days = sums.nextDue {
+            details.append(TapeText.Detail(text: TapeModel.dueText(days), tone: days < 0 ? .alert : .quiet))
+        } else {
+            details.append(TapeText.Detail(text: T("customers.open")))
+        }
+        if !sums.work.isEmpty { details.append(TapeText.Detail(text: sums.work)) }
+        return details
     }
 
     private func title(_ text: String, trailing: String = "") -> some View {
@@ -120,38 +127,26 @@ struct CustomersView: View {
 
     private func settledRows(_ customers: [Customer]) -> some View {
         ForEach(customers) { customer in
-            let docs = store.documents(for: customer)
-            row(customer, picture: store.workPicture(for: (docs.lastWorkDocument ?? docs.first)?.id)) { CustomerRow(customer: customer, docs: docs) }
+            row(customer) { CustomerRow(customer: customer, docs: store.documents(for: customer)) }
         }
     }
 
-    /// Ein Knopf statt eines Links: Die Liste setzte sonst einen Pfeil an den Rand, und die Linie „Heute“ stünde nicht in der Mitte.
-    /// Vorn die Kachel mit der Arbeit; bei sehr großer Schrift braucht der Text die ganze Breite.
-    private func row<Content: View>(_ customer: Customer, picture: WorkPicture, crossesToday: Bool = false,
-                                    @ViewBuilder content: () -> Content) -> some View {
-        let showsTile = !typeSize.isAccessibilitySize
-        return Button { navigator.customerPath.append(.customer(customer.id)) } label: {
-            HStack(spacing: WorkTile.gap) {
-                if showsTile { WorkTile(picture: picture) }
-                content()
+    /// Ein Knopf statt eines Links: Die Liste setzte sonst einen Pfeil an den Rand.
+    private func row<Content: View>(_ customer: Customer, @ViewBuilder content: () -> Content) -> some View {
+        Button { navigator.customerPath.append(.customer(customer.id)) } label: { content() }
+            .buttonStyle(.plain)
+            .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20))
+            // Eigene Linie: Die der Liste ragt rechts über den Seitenrand.
+            .listRowBackground(
+                ZStack(alignment: .bottom) {
+                    Color.clear
+                    Hairline().padding(.horizontal, 20)
+                }
+            )
+            .listRowSeparator(.hidden)
+            .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                Button(T("editor.delete")) { deleting = customer }.tint(Palette.alert)
             }
-            .frame(minHeight: showsTile ? 76 : nil)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20))
-        // Eigene Linien: Die der Liste ragt rechts über den Seitenrand, und „Heute“ läuft ohne Lücke von Zeile zu Zeile.
-        .listRowBackground(
-            ZStack(alignment: .bottom) {
-                Color.clear
-                Hairline().padding(.leading, showsTile ? 20 + Self.textInset : 20).padding(.trailing, 20)
-                if crossesToday { TodayLine().padding(.leading, Self.textInset) }
-            }
-        )
-        .listRowSeparator(.hidden)
-        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-            Button(T("editor.delete")) { deleting = customer }.tint(Palette.alert)
-        }
     }
 
     private var header: some View {
@@ -202,98 +197,6 @@ struct CustomerRow: View {
     }
 }
 
-/// Die Linie „Heute“, die durch alle offenen Kunden läuft.
-private struct TodayLine: View {
-    var body: some View {
-        Rectangle().fill(Palette.ink).frame(width: 1.5).frame(maxHeight: .infinity).accessibilityHidden(true)
-    }
-}
-
-/// Wer noch zahlen muss: Name und Betrag, darunter die Tage an der gemeinsamen Linie „Heute“. Links ist Verzug, rechts die Zeit bis
-/// zur Fälligkeit; der Satz steht jeweils auf der freien Seite. Die Arbeit zeigt die Kachel davor; nur ohne Zeichnung (große Schrift)
-/// steht sie in Worten da.
-private struct OwingRow: View {
-    let entry: CustomerGroups.Owing
-    let isMeasured: Bool
-    @Environment(\.dynamicTypeSize) private var typeSize
-
-    private var isLarge: Bool { typeSize.isAccessibilitySize }
-    private var isLate: Bool { entry.sums.overdue > 0 || (entry.sums.nextDue ?? 0) < 0 }
-    private var words: String { entry.sums.nextDue.map(TapeModel.dueText) ?? T("customers.open") }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 1) {
-            SideBySide(alignment: .firstTextBaseline) {
-                name
-            } trailing: {
-                amount
-            }
-            if !isMeasured { due }
-            if !isMeasured, !entry.sums.work.isEmpty { work }
-            if isMeasured { axis.padding(.top, 5) }
-        }
-        .padding(.top, isLarge ? 16 : 11)
-        .padding(.bottom, isLarge ? 16 : 13)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
-        .accessibilityValue(isMeasured ? entry.sums.work : "")
-    }
-
-    /// Lange Namen unterbrechen die Linie „Heute“, statt von ihr durchgestrichen zu werden.
-    private var name: some View {
-        Text(entry.customer.party.name)
-            .font(.app(.body, .medium))
-            .foregroundStyle(Palette.ink)
-            .lineLimit(isLarge ? nil : 2)
-            .multilineTextAlignment(.leading)
-            .padding(.trailing, 6)
-            .background(Palette.canvas)
-    }
-
-    private var amount: some View {
-        Text(entry.sums.open.euro)
-            .font(.app(.body))
-            .monospacedDigit()
-            .foregroundStyle(isLate ? Palette.alert : Palette.ink)
-            .lineLimit(1)
-            .minimumScaleFactor(0.6)
-            .layoutPriority(1)
-    }
-
-    private var work: some View {
-        Text(entry.sums.work)
-            .font(.app(.subheadline))
-            .foregroundStyle(Palette.muted)
-            .lineLimit(2)
-            .multilineTextAlignment(.leading)
-    }
-
-    private var due: some View {
-        Text(words)
-            .font(.app(.subheadline))
-            .monospacedDigit()
-            .foregroundStyle(isLate ? Palette.alert : Palette.muted)
-            .multilineTextAlignment(.leading)
-    }
-
-    /// Zwei gleich breite Hälften; dazwischen läuft die Linie im Hintergrund der Zeile.
-    private var axis: some View {
-        let days = entry.sums.nextDue ?? 0
-        let label = due.lineLimit(1).minimumScaleFactor(0.7)
-        return HStack(spacing: 0) {
-            ZStack(alignment: .trailing) {
-                if days < 0 { DayStrip(days: days) } else { label.padding(.trailing, 10) }
-            }
-            .frame(maxWidth: .infinity, alignment: .trailing)
-            ZStack(alignment: .leading) {
-                if days < 0 { label.padding(.leading, 10) } else { DayStrip(days: days) }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-    }
-}
-
 /// Was ein Kunde noch schuldet und wie viel davon überfällig ist.
 @MainActor
 struct CustomerSums {
@@ -303,8 +206,6 @@ struct CustomerSums {
     let nextDue: Int?
     /// Die Arbeit der Rechnung, die zuerst fällig ist oder war.
     let work: String
-    /// Diese Rechnung.
-    let documentID: UUID?
 
     init(_ docs: [BillingDocument], store: BillingStore) {
         let owing = docs.filter { [.sent, .overdue, .partlyPaid].contains(store.status(of: $0)) && $0.kind != .offer }
@@ -313,7 +214,6 @@ struct CustomerSums {
         let first = owing.filter { $0.dueDate != nil }.min { ($0.dueDate ?? .distantFuture) < ($1.dueDate ?? .distantFuture) } ?? owing.first
         nextDue = first?.dueDate.map { store.today.days(to: $0) }
         work = first?.workTitle ?? ""
-        documentID = first?.id
         overdue = docs.filter { store.status(of: $0) == .overdue }.reduce(0) { $0 + $1.totals.dueCents }
     }
 }

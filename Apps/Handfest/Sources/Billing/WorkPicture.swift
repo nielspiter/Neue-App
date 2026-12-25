@@ -1,6 +1,6 @@
 import Foundation
 
-/// Woran man einen Auftrag in einer Liste wiedererkennt: das eigene Foto von der Baustelle; ohne Foto die gemessene Wand in ihrem
+/// Woran man einen Auftrag wiedererkennt: das eigene Foto von der Baustelle; ohne Foto die gemessene Wand in ihrem
 /// Maß; ohne Aufmaß die Menge der Arbeit („3 Stk.“). `none`, wenn nur Pauschalen dastehen.
 enum WorkPicture: Equatable, Sendable {
     case photo(String)

@@ -263,8 +263,17 @@ final class BlattTests: XCTestCase {
         XCTAssertEqual(TermRuler.ticks(today, days: 1, width: 353), [])
         XCTAssertEqual(Array(TermRuler.ticks(today, days: 200, width: 353).prefix(2)), [4, 11], "der 10.12.2026 ist ein Donnerstag")
         XCTAssertEqual(TermRuler.text(1), "")
-        XCTAssertEqual(DayStrip.width(-9), 36)
-        XCTAssertEqual(DayStrip.width(-62), DayStrip.width(20), "länger wird der Streifen nicht")
+    }
+
+    /// Die Kunden, die noch zahlen müssen, hängen am selben Maßband: je Kunde ein Eintrag, zusammen genau die Summe darüber.
+    func testOwingCustomersHangOnTheTape() {
+        let store = BillingStore(fileURL: nil)
+        store.replaceAll(with: SampleData.make())
+        let groups = CustomerGroups(store.customers, store: store)
+        let model = TapeModel(groups.tape(today: store.today), today: store.today)
+        XCTAssertEqual(model.stops.map(\.day), [-9, 0, 4, 8])
+        XCTAssertEqual(model.stops.flatMap(\.entries).count, groups.owing.count)
+        XCTAssertEqual(model.totalCents, groups.owing.reduce(0) { $0 + $1.sums.open })
     }
 
     func testCustomerListKnowsTheEarliestDueDay() throws {

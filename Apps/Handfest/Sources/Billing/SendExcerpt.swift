@@ -8,8 +8,6 @@ struct SendExcerpt: Equatable {
         /// Menge × Preis; leer bei genau einem Stück, dann steht der Preis schon rechts.
         var detail: String
         var cents: Int
-        /// Das Aufmaß, aus dem die Menge stammt.
-        var sketch: SiteMeasurement?
     }
 
     /// So viele Positionen stehen da, bevor der Rest zusammengefasst wird.
@@ -28,7 +26,7 @@ struct SendExcerpt: Equatable {
     init(_ doc: BillingDocument) {
         let all = doc.items.filter { !$0.isSuggestion }.map { item in
             Line(title: item.title.isEmpty ? T("item.untitled") : item.title,
-                        detail: item.quantityMilli == 1000 ? "" : item.quantityText + " × " + item.unitPriceCents.euro.unbroken, cents: item.netCents, sketch: item.sketch)
+                        detail: item.quantityMilli == 1000 ? "" : item.quantityText + " × " + item.unitPriceCents.euro.unbroken, cents: item.netCents)
         }
         lines = all.count > Self.limit ? Array(all.prefix(Self.limit - 1)) : all
         hidden = all.count - lines.count
