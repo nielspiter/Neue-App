@@ -13,6 +13,7 @@ struct PlanView: View {
     @Query private var checks: [ShoppingCheck]
     @Query private var listedRecipes: [ShoppingRecipe]
     @Query private var extras: [ShoppingExtra]
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var addingDay: AddTarget?
     /// Eintrag, der gerade verschoben oder angepasst wird.
     @State private var editing: PlanEntry?
@@ -247,7 +248,10 @@ struct PlanView: View {
     @ViewBuilder
     private func entryRow(_ entry: PlanEntry, day: Date) -> some View {
         let recipe = entry.recipeID.flatMap { byID[$0] }
-        let row = HStack(alignment: .center, spacing: 12) {
+        // Sehr große Schrift: Bild oben, Name und Angaben darunter über die ganze Breite, „…“ rechts neben dem Bild.
+        let large = typeSize.isAccessibilitySize
+        let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(alignment: .center, spacing: 12))
+        let row = layout {
             Group {
                 if let recipe {
                     RezeptBild(recipe: recipe, width: 54)
@@ -256,23 +260,28 @@ struct PlanView: View {
                 }
             }
             VStack(alignment: .leading, spacing: 2) {
-                Text(title(entry))
-                    .font(Typo.rowTitle())
-                    .foregroundStyle(Palette.ink)
-                    .lineLimit(3)
-                    .multilineTextAlignment(.leading)
+                if large {
+                    GrosseZeile(title(entry), weight: .semibold)
+                } else {
+                    Text(title(entry))
+                        .font(Typo.rowTitle())
+                        .foregroundStyle(Palette.ink)
+                        .lineLimit(3)
+                        .multilineTextAlignment(.leading)
+                }
                 MetaZeile(meta(entry, recipe: recipe, cooked: isCooked(recipe, on: day)))
                     .font(Typo.small())
                     .foregroundStyle(Palette.sub)
                     .multilineTextAlignment(.leading)
             }
-            Spacer(minLength: 0)
+            if !large { Spacer(minLength: 0) }
         }
         .frame(maxWidth: .infinity, minHeight: 54, alignment: .leading)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
 
-        HStack(spacing: 4) {
+        let outer = large ? AnyLayout(ZStackLayout(alignment: .topTrailing)) : AnyLayout(HStackLayout(spacing: 4))
+        outer {
             if let recipe {
                 NavigationLink { RecipeDetailView(recipe: recipe, servings: entry.servings) } label: { row }
                     .buttonStyle(.plain)

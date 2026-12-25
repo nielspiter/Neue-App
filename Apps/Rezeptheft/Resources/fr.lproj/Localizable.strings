@@ -108,7 +108,7 @@
 "common.save" = "Enregistrer";
 "common.servings" = "%d portions";
 "ready.title" = "Tout est prêt";
-"ready.sub" = "Chaque recette planifiée remplit un jour. Aucun compte n’est nécessaire.";
+"ready.sub" = "CookTab adapte chaque recette planifiée à votre foyer. Aucun compte n’est nécessaire.";
 "ready.fast.title" = "Le plus rapide";
 "ready.fast.text" = "Dans Safari, touchez Partager → Copier. Puis ici, touchez plus → Coller un lien.";
 "ready.continue" = "Continuer";
@@ -490,10 +490,9 @@
 "plus.trialDays.one" = "%d jour gratuit";
 "plus.noTrial" = "sans jours gratuits";
 "plus.free" = "%d imports par semaine, le menu de la semaine et la liste de courses restent gratuits.";
-"ready.week" = "Votre semaine, encore libre";
-"demo.bolognese.title" = "Tagliatelles à la bolognaise";
-"demo.bolognese.ing" = "400 g de tagliatelles|400 g de viande hachée|1 oignon|2 gousses d’ail|400 g de tomates en conserve|2 cs huile d’olive|40 g de parmesan, râpé|sel|basilic frais";
-"demo.bolognese.steps" = "Hacher finement l’oignon et l’ail et les faire suer dans l’huile d’olive.|Ajouter la viande hachée et bien la faire dorer.|Ajouter les tomates et le sel et laisser mijoter 30 minutes.|Cuire les tagliatelles al dente.|Mélanger à la sauce, puis parsemer de parmesan et de basilic.";
+"demo.bolognese.title" = "Spaghettis à la bolognaise";
+"demo.bolognese.ing" = "400 g de spaghettis|400 g de viande hachée|1 oignon|2 gousses d’ail|400 g de tomates en conserve|2 cs huile d’olive|40 g de parmesan, râpé|sel|persil frais";
+"demo.bolognese.steps" = "Hacher finement l’oignon et l’ail et les faire suer dans l’huile d’olive.|Ajouter la viande hachée et bien la faire dorer.|Ajouter les tomates et le sel et laisser mijoter 30 minutes.|Cuire les spaghettis al dente.|Mélanger à la sauce, puis parsemer de parmesan et de persil.";
 "settings.people.less" = "Une personne de moins";
 "settings.people.more" = "Une personne de plus";
 "shop.store.left.one" = "encore %d ingrédient";

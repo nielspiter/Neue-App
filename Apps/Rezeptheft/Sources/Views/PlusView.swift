@@ -63,10 +63,17 @@ struct PlusView: View {
                         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                         .padding(.top, 18)
                     buyButton(selected).padding(.top, 16)
-                    fine(selected).padding(.top, 12)
-                    benefits.padding(.top, 24)
-                    reminder(selected)
-                    links.padding(.top, 12)
+                    // Bedingungen lesbar, aber nie größer als Tarifname und Preis (`offers` endet bei accessibility2).
+                    fine(selected)
+                        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                        .padding(.top, 12)
+                    benefits
+                        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                        .padding(.top, 24)
+                    reminder(selected).dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                    links
+                        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                        .padding(.top, 12)
                 } else {
                     // Rechts oben liegt der Knopf zum Schließen.
                     headline.padding(.trailing, 56)

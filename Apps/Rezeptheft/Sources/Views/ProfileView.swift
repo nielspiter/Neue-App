@@ -340,10 +340,14 @@ struct ProfileView: View {
     /// Titel links, Wert rechts; bei sehr großer Schrift untereinander.
     private func row(_ title: String, value: String?) -> some View {
         Adaptive(spacing: 4) {
-            Text(title)
-                .foregroundStyle(Palette.ink)
-                .multilineTextAlignment(.leading)
-            if !typeSize.isAccessibilitySize { Spacer(minLength: 12) }
+            if typeSize.isAccessibilitySize {
+                GrosseZeile(title)
+            } else {
+                Text(title)
+                    .foregroundStyle(Palette.ink)
+                    .multilineTextAlignment(.leading)
+                Spacer(minLength: 12)
+            }
             if let value {
                 Text(value)
                     .foregroundStyle(Palette.sub)

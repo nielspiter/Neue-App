@@ -253,7 +253,7 @@ struct ReviewRecipeView: View {
                     answerChip(option.label) {
                         Haptics.tick()
                         if index >= 0 && index < draft.ingredients.count {
-                            draft.ingredients[index] = option.replacement
+                            draft.ingredients[index] = Self.answered(option, line: line)
                         }
                     }
                 }
@@ -284,6 +284,12 @@ struct ReviewRecipeView: View {
         }
         .padding(.vertical, 6)
         .id(Self.askID(index))
+    }
+
+    /// „400 g Tomaten (Dose)“: Sonst stünden nach der Antwort frische Tomaten im Bild und auf der Einkaufsliste.
+    static func answered(_ option: ReviewQuestion.Option, line: IngredientLine) -> String {
+        guard line.unit == .can, let unit = line.unit, Zutaten.form(for: line.name, unit: unit) == .dose else { return option.replacement }
+        return option.replacement + " (" + unit.label(for: line.quantity) + ")"
     }
 
     /// „Wie viel enthält die Dose?“ / „Welche Menge?“

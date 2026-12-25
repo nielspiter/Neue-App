@@ -108,7 +108,7 @@
 "common.save" = "Guardar";
 "common.servings" = "%d raciones";
 "ready.title" = "Todo listo";
-"ready.sub" = "Cada receta que planificas llena un día. No necesitas una cuenta.";
+"ready.sub" = "CookTab adapta a tu hogar cada receta que planificas. No necesitas una cuenta.";
 "ready.fast.title" = "La forma más rápida";
 "ready.fast.text" = "En Safari, toca Compartir → Copiar. Luego, aquí, toca más → Pegar enlace.";
 "ready.continue" = "Continuar";
@@ -490,10 +490,9 @@
 "plus.trialDays.one" = "%d día gratis";
 "plus.noTrial" = "sin días gratis";
 "plus.free" = "%d importaciones por semana, el plan semanal y la lista de la compra siguen siendo gratis.";
-"ready.week" = "Tu semana, todavía libre";
-"demo.bolognese.title" = "Tagliatelle a la boloñesa";
-"demo.bolognese.ing" = "400 g de tagliatelle|400 g de carne picada|1 cebolla|2 dientes de ajo|400 g de tomate en lata|2 cda de aceite de oliva|40 g de parmesano, rallado|sal|albahaca fresca";
-"demo.bolognese.steps" = "Pica fina la cebolla y el ajo y póchalos en el aceite de oliva.|Añade la carne picada y dórala bien.|Añade el tomate y la sal y cuece a fuego suave 30 minutos.|Cuece los tagliatelle al dente.|Mezcla con la salsa y reparte por encima el parmesano y la albahaca.";
+"demo.bolognese.title" = "Espaguetis a la boloñesa";
+"demo.bolognese.ing" = "400 g de espaguetis|400 g de carne picada|1 cebolla|2 dientes de ajo|400 g de tomate en lata|2 cda de aceite de oliva|40 g de parmesano, rallado|sal|perejil fresco";
+"demo.bolognese.steps" = "Pica fina la cebolla y el ajo y póchalos en el aceite de oliva.|Añade la carne picada y dórala bien.|Añade el tomate y la sal y cuece a fuego suave 30 minutos.|Cuece los espaguetis al dente.|Mezcla con la salsa y reparte por encima el parmesano y el perejil.";
 "settings.people.less" = "Una persona menos";
 "settings.people.more" = "Una persona más";
 "shop.store.left.one" = "falta %d ingrediente";

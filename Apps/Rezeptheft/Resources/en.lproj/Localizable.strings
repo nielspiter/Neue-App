@@ -108,7 +108,7 @@
 "common.save" = "Save";
 "common.servings" = "%d servings";
 "ready.title" = "All set";
-"ready.sub" = "Each recipe you plan fills a day. You don’t need an account.";
+"ready.sub" = "CookTab scales every recipe you plan to your household. You don’t need an account.";
 "ready.fast.title" = "The fastest way";
 "ready.fast.text" = "In Safari tap Share → Copy. Then here tap plus → Paste link.";
 "ready.continue" = "Continue";
@@ -490,10 +490,9 @@
 "plus.trialDays.one" = "%d day free";
 "plus.noTrial" = "no free days";
 "plus.free" = "%d imports a week, the weekly plan and the shopping list stay free.";
-"ready.week" = "Your week, still free";
-"demo.bolognese.title" = "Tagliatelle bolognese";
-"demo.bolognese.ing" = "400 g tagliatelle|400 g ground beef|1 onion|2 garlic cloves|400 g canned tomatoes|2 tbsp olive oil|40 g parmesan, grated|salt|fresh basil";
-"demo.bolognese.steps" = "Finely dice the onion and garlic and soften them in the olive oil.|Add the ground beef and brown it well.|Add the tomatoes, season with salt and simmer gently for 30 minutes.|Cook the tagliatelle until al dente.|Toss with the sauce and scatter parmesan and basil on top.";
+"demo.bolognese.title" = "Spaghetti bolognese";
+"demo.bolognese.ing" = "400 g spaghetti|400 g ground beef|1 onion|2 garlic cloves|400 g canned tomatoes|2 tbsp olive oil|40 g parmesan, grated|salt|fresh parsley";
+"demo.bolognese.steps" = "Finely dice the onion and garlic and soften them in the olive oil.|Add the ground beef and brown it well.|Add the tomatoes, season with salt and simmer gently for 30 minutes.|Cook the spaghetti until al dente.|Toss with the sauce and scatter parmesan and parsley on top.";
 "settings.people.less" = "One person less";
 "settings.people.more" = "One person more";
 "shop.store.left.one" = "%d ingredient left";

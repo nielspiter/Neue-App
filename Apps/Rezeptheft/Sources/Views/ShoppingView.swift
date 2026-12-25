@@ -374,9 +374,7 @@ struct ShoppingView: View {
         HStack(alignment: .center, spacing: 12) {
             ZutatIcon(form: item.form, faded: item.checked)
             VStack(alignment: .leading, spacing: 1) {
-                rowTitle(item)
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
+                listTitle(item)
                     .strikethrough(item.checked, color: Palette.sub)
                     .foregroundStyle(item.checked ? Palette.sub : Palette.ink)
                 if !item.checked {
@@ -423,6 +421,24 @@ struct ShoppingView: View {
                     Label(T("common.delete"), systemImage: "trash")
                 }
             }
+        }
+    }
+
+    /// Menge und Name in einer Zeile; bei sehr großer Schrift untereinander, damit kein Wort zerbricht.
+    @ViewBuilder
+    private func listTitle(_ item: Item) -> some View {
+        if typeSize.isAccessibilitySize {
+            if !item.need.isEmpty {
+                Text(item.need)
+                    .font(Typo.amount())
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+            }
+            GrosseZeile(item.name, faded: item.checked)
+        } else {
+            rowTitle(item)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 

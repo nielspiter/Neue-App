@@ -124,8 +124,8 @@ enum Zutaten {
         return best?.form
     }
 
-    private static let canned: Set<String> = ["dose", "dosen", "can", "cans", "canned", "tin", "tins", "tinned", "conserve", "boite", "lata", "latas",
-                                              "pelati", "blik", "puszka", "puszki", "puszce"]
+    private static let canned: Set<String> = ["dose", "dosen", "can", "cans", "canned", "tin", "tins", "tinned", "conserve", "boite", "boites", "lattina", "lattine", "lata", "latas",
+                                              "pelati", "blik", "blikken", "puszka", "puszki", "puszce"]
 
     private static func fallback(_ aisle: Aisle) -> ZutatForm {
         switch aisle {
@@ -208,7 +208,7 @@ enum Zutaten {
     private static let pantry: [Entry] = [
         Entry(.reis, "reis,rice,riz,arroz,riso,rijst,ryz,ryzu,risotto,couscous,bulgur,quinoa,haferflocken,oats,avoine,avena,aveia,havermout,platki owsiane,sesam,kasza"),
         Entry(.nudeln, "nudel,nudeln,pasta,penne,noodle,pates,macarrao,massa,makaron,gnocchi,lasagne,farfalle,fusilli"),
-        Entry(.spaghetti, "spaghetti,linguine,tagliatelle,fideos,esparguete,bandnudel"),
+        Entry(.spaghetti, "spaghetti,espagueti,linguine,tagliatelle,fideos,esparguete,bandnudel"),
         Entry(.mehl, "mehl,flour,farine,harina,farina,farinha,bloem,maka,maki,starke,starch"),
         Entry(.backpulver, "backpulver,baking powder,levure,levadura,lievito,fermento,bakpoeder,proszek do pieczenia,proszku do pieczenia,hefe,yeast,vanillezucker,vanillinzucker"),
         Entry(.zucker, "zucker,sugar,sucre,azucar,zucchero,acucar,suiker,cukier,cukru"),

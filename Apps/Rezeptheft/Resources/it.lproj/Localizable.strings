@@ -108,7 +108,7 @@
 "common.save" = "Salva";
 "common.servings" = "%d porzioni";
 "ready.title" = "Tutto pronto";
-"ready.sub" = "Ogni ricetta pianificata riempie un giorno. Non serve un account.";
+"ready.sub" = "CookTab adatta alla tua famiglia ogni ricetta pianificata. Non serve un account.";
 "ready.fast.title" = "Il modo più veloce";
 "ready.fast.text" = "In Safari tocca Condividi → Copia. Poi qui tocca più → Incolla link.";
 "ready.continue" = "Continua";
@@ -490,10 +490,9 @@
 "plus.trialDays.one" = "%d giorno gratis";
 "plus.noTrial" = "senza giorni gratis";
 "plus.free" = "%d importazioni a settimana, il piano settimanale e la lista della spesa restano gratis.";
-"ready.week" = "La tua settimana, ancora libera";
-"demo.bolognese.title" = "Tagliatelle alla bolognese";
-"demo.bolognese.ing" = "400 g di tagliatelle|400 g di carne macinata|1 cipolla|2 spicchi d’aglio|400 g di pomodori pelati|2 cucchiai di olio d’oliva|40 g di parmigiano, grattugiato|sale|basilico fresco";
-"demo.bolognese.steps" = "Trita finemente la cipolla e l’aglio e falli appassire nell’olio d’oliva.|Aggiungi la carne macinata e rosolala bene.|Aggiungi i pomodori e il sale e lascia sobbollire per 30 minuti.|Cuoci le tagliatelle al dente.|Condisci con il sugo e completa con parmigiano e basilico.";
+"demo.bolognese.title" = "Spaghetti alla bolognese";
+"demo.bolognese.ing" = "400 g di spaghetti|400 g di carne macinata|1 cipolla|2 spicchi d’aglio|400 g di pomodori pelati|2 cucchiai di olio d’oliva|40 g di parmigiano, grattugiato|sale|prezzemolo fresco";
+"demo.bolognese.steps" = "Trita finemente la cipolla e l’aglio e falli appassire nell’olio d’oliva.|Aggiungi la carne macinata e rosolala bene.|Aggiungi i pomodori e il sale e lascia sobbollire per 30 minuti.|Cuoci gli spaghetti al dente.|Condisci con il sugo e completa con parmigiano e prezzemolo.";
 "settings.people.less" = "Una persona in meno";
 "settings.people.more" = "Una persona in più";
 "shop.store.left.one" = "ancora %d ingrediente";

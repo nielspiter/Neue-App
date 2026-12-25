@@ -220,13 +220,18 @@ struct AmountColumn<Content: View>: View {
 struct ZutatZeile: View {
     let line: IngredientLine
     var faded = false
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         AmountColumn(amount: IngredientFormat.amount(line)) {
-            Text(IngredientFormat.name(line))
-                .font(Typo.body())
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
+            if typeSize.isAccessibilitySize {
+                GrosseZeile(IngredientFormat.name(line), faded: faded)
+            } else {
+                Text(IngredientFormat.name(line))
+                    .font(Typo.body())
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .foregroundStyle(faded ? Palette.sub : Palette.ink)
         .strikethrough(faded, color: Palette.sub)
@@ -399,6 +404,25 @@ struct FittedTitle: View {
     }
 }
 
+/// Name in einer Liste bei sehr großer Schrift: Lange Wörter („Knoblauchzehen“) werden etwas kleiner, statt mitten zu brechen.
+struct GrosseZeile: View {
+    let text: String
+    var weight: Font.Weight
+    var faded: Bool
+
+    init(_ text: String, weight: Font.Weight = .regular, faded: Bool = false) {
+        self.text = text
+        self.weight = weight
+        self.faded = faded
+    }
+
+    var body: some View {
+        FittedTitle(text, size: 26, lines: 6, weight: weight)
+            .multilineTextAlignment(.leading)
+            .opacity(faded ? 0.6 : 1)
+    }
+}
+
 /// Wortmarke „CookTab“.
 struct Wordmark: View {
     var body: some View {
@@ -564,25 +588,23 @@ struct MengenWahl: View {
 /// Zeile einer Rezeptliste: Bild, Titel, Herkunft, Minuten.
 struct RecipeRow: View {
     let recipe: SavedRecipe
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(alignment: typeSize.isAccessibilitySize ? .top : .center, spacing: 12) {
             RezeptBild(recipe: recipe, width: 56)
             VStack(alignment: .leading, spacing: 2) {
-                Text(recipe.title)
-                    .font(Typo.rowTitle())
-                    .foregroundStyle(Palette.ink)
-                    .lineLimit(2)
-                HStack(spacing: 4) {
-                    Text(recipe.originShort)
-                    if let m = recipe.minutes {
-                        Text(verbatim: "·")
-                        Text(T("common.minutes", m))
-                    }
+                if typeSize.isAccessibilitySize {
+                    GrosseZeile(recipe.title, weight: .semibold)
+                } else {
+                    Text(recipe.title)
+                        .font(Typo.rowTitle())
+                        .foregroundStyle(Palette.ink)
+                        .lineLimit(2)
                 }
-                .font(Typo.small())
-                .foregroundStyle(Palette.sub)
-                .lineLimit(1)
+                MetaZeile([recipe.originShort] + (recipe.minutes.map { [T("common.minutes", $0)] } ?? []))
+                    .font(Typo.small())
+                    .foregroundStyle(Palette.sub)
             }
             Spacer(minLength: 0)
         }

@@ -108,7 +108,7 @@
 "common.save" = "Bewaar";
 "common.servings" = "%d porties";
 "ready.title" = "Alles staat klaar";
-"ready.sub" = "Elk recept dat je plant, vult een dag. Je hebt geen account nodig.";
+"ready.sub" = "CookTab rekent elk recept dat je plant om naar je huishouden. Je hebt geen account nodig.";
 "ready.fast.title" = "De snelste manier";
 "ready.fast.text" = "Tik in Safari op Deel → Kopieer. Tik dan hier op plus → Plak link.";
 "ready.continue" = "Ga door";
@@ -490,10 +490,9 @@
 "plus.trialDays.one" = "%d dag gratis";
 "plus.noTrial" = "zonder gratis dagen";
 "plus.free" = "%d imports per week, het weekplan en de boodschappenlijst blijven gratis.";
-"ready.week" = "Je week, nog vrij";
-"demo.bolognese.title" = "Tagliatelle bolognese";
-"demo.bolognese.ing" = "400 g tagliatelle|400 g rundergehakt|1 ui|2 teentjes knoflook|400 g tomatenblokjes uit blik|2 el olijfolie|40 g Parmezaanse kaas, geraspt|zout|verse basilicum";
-"demo.bolognese.steps" = "Snipper de ui en de knoflook fijn en fruit ze glazig in de olijfolie.|Voeg het gehakt toe en bak het goed bruin.|Voeg de tomaten en het zout toe en laat 30 minuten zachtjes pruttelen.|Kook de tagliatelle beetgaar.|Meng met de saus en strooi er Parmezaanse kaas en basilicum over.";
+"demo.bolognese.title" = "Spaghetti bolognese";
+"demo.bolognese.ing" = "400 g spaghetti|400 g rundergehakt|1 ui|2 teentjes knoflook|400 g tomatenblokjes uit blik|2 el olijfolie|40 g Parmezaanse kaas, geraspt|zout|verse peterselie";
+"demo.bolognese.steps" = "Snipper de ui en de knoflook fijn en fruit ze glazig in de olijfolie.|Voeg het gehakt toe en bak het goed bruin.|Voeg de tomaten en het zout toe en laat 30 minuten zachtjes pruttelen.|Kook de spaghetti beetgaar.|Meng met de saus en strooi er Parmezaanse kaas en peterselie over.";
 "settings.people.less" = "Eén persoon minder";
 "settings.people.more" = "Eén persoon meer";
 "shop.store.left.one" = "nog %d ingrediënt";
