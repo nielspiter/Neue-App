@@ -563,7 +563,7 @@ struct BuyReport: View {
         let picture = cutout ?? photo
         return Image(uiImage: picture).resizable().scaledToFit()
             .clipShape(RoundedRectangle(cornerRadius: PhotoCache.isCutout(picture) ? 0 : 16, style: .continuous))
-            .frame(maxWidth: .infinity).frame(height: picture.size.width > picture.size.height ? 148 : 200)
+            .frame(maxWidth: .infinity).frame(height: picture.size.width > picture.size.height ? 136 : 174)
             .accessibilityLabel(item.name)
     }
 
