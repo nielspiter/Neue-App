@@ -276,6 +276,7 @@
 "sample.labour" = "Arbeitsstunde Monteur";
 "sample.travel" = "Anfahrt";
 "sample.tap" = "Einhebelmischer Küche, Montage";
+"sample.tap.basin" = "Waschtischarmatur, Montage";
 "sample.tiles" = "Wandfliesen verlegen";
 "q.finish" = "Betrieb einrichten";
 
@@ -352,6 +353,7 @@
 "job.declined" = "Angebot abgelehnt";
 "job.sendReminder" = "Erinnerung senden";
 "job.list" = "Aufträge";
+"job.others" = "Weitere Aufträge";
 "mail.reminder" = "Erinnerung per E-Mail";
 "mail.body" = "Guten Tag,\n\nim Anhang: %1$@ %2$@.\n\nMit freundlichen Grüßen\n%3$@";
 "send.share.other" = "Anders teilen";
@@ -566,7 +568,7 @@
 "paywall.cta.short" = "Gratis testen";
 "paywall.short.trial" = "%1$d Tage gratis, dann %2$@ pro %3$@";
 "paywall.short.plain" = "%1$@ pro %2$@";
-"sample.work.backsplash" = "Fliesenspiegel Küche";
+"sample.work.bathroom" = "Bad fliesen";
 "sample.work.showers" = "Duscharmaturen tauschen";
 "sample.work.waitingRoom" = "Wandfliesen im Wartezimmer";
 "sample.work.tap" = "Küchenarmatur tauschen";
@@ -612,7 +614,6 @@
 "invoices.remind.short" = "Erinnern";
 "send.more" = "und %d weitere Positionen";
 "send.payBy" = "Zahlbar bis %@";
-"customers.settled" = "Keine offene Rechnung";
 "tape.bundle" = "%d Rechnungen";
 "send.items.one" = "1 Position, %@ netto";
 "send.items" = "%d Positionen, %@ netto";

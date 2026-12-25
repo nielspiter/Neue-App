@@ -276,6 +276,7 @@
 "sample.labour" = "Godzina pracy technika";
 "sample.travel" = "Dojazd";
 "sample.tap" = "Bateria kuchenna, zamontowana";
+"sample.tap.basin" = "Bateria umywalkowa, zamontowana";
 "sample.tiles" = "Układanie płytek ściennych";
 "q.finish" = "Skonfiguruj moją firmę";
 
@@ -352,6 +353,7 @@
 "job.declined" = "Oferta odrzucona";
 "job.sendReminder" = "Wyślij przypomnienie";
 "job.list" = "Zlecenia";
+"job.others" = "Inne zlecenia";
 "mail.reminder" = "Przypomnienie e-mailem";
 "mail.body" = "Dzień dobry,\n\nw załączniku: %1$@ %2$@.\n\nZ poważaniem\n%3$@";
 "send.share.other" = "Udostępnij inaczej";
@@ -566,7 +568,7 @@
 "paywall.cta.short" = "Wypróbuj";
 "paywall.short.trial" = "%1$d dni gratis, potem %2$@ za %3$@";
 "paywall.short.plain" = "%1$@ za %2$@";
-"sample.work.backsplash" = "Płytki nad blatem w kuchni";
+"sample.work.bathroom" = "Płytki w łazience";
 "sample.work.showers" = "Wymiana baterii prysznicowych";
 "sample.work.waitingRoom" = "Płytki ścienne w poczekalni";
 "sample.work.tap" = "Wymiana baterii kuchennej";
@@ -612,7 +614,6 @@
 "invoices.remind.short" = "Przypomnij";
 "send.more" = "kolejne pozycje: %d";
 "send.payBy" = "Płatne do %@";
-"customers.settled" = "Brak otwartych faktur";
 "tape.bundle" = "Faktury: %d";
 "send.items.one" = "1 pozycja, %@ netto";
 "send.items" = "Liczba pozycji: %d, netto %@";

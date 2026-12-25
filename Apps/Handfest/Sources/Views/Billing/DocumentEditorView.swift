@@ -660,7 +660,24 @@ struct LineItemRow: View {
     let isSmallBusiness: Bool
     /// Steht schon auf der Seite, dass alles Vorschläge sind, braucht nicht jede Zeile den Hinweis.
     var showsBadge = true
+    /// Beim Schreiben: Eine gemessene Wand steht groß da und trägt ihre Menge; was sich aus dem Betrag von selbst versteht
+    /// („1 Stk. × 189,00 €“, „pauschal“), fehlt. Artikel und Vorschläge zeigen immer alles.
+    var isCalm = false
     @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var quiet: Bool { isCalm && !item.isSuggestion }
+
+    private var repeatsSketch: Bool {
+        guard let text = item.sketch?.text else { return false }
+        return item.detail == text || item.detail == T("measure.detail", text)
+    }
+
+    /// Die Zeile unter dem Namen; leer, wenn sie nichts Neues sagt.
+    private var subline: String {
+        guard quiet else { return detailLine }
+        if item.sketch != nil { return "" }
+        return item.quantityMilli == 1000 && taxText.isEmpty ? "" : detailLine
+    }
 
     private var detailLine: String {
         if item.unit == .lumpSum, item.quantityMilli == 1000 { return DocumentPDF.unitText(item.unit) + taxText }
@@ -675,6 +692,27 @@ struct LineItemRow: View {
     }
 
     var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            words
+            if quiet, let sketch = item.sketch { figure(sketch) }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Die Wand im Maß ist die Menge: „10,11 m²“, daneben mal Preis.
+    private func figure(_ sketch: SiteMeasurement) -> some View {
+        SideBySide {
+            WallMini(measurement: sketch, size: CGSize(width: 176, height: 98))
+        } trailing: {
+            VStack(alignment: typeSize.isAccessibilitySize ? .leading : .trailing, spacing: 0) {
+                Text(item.quantityText).font(.appSize(26, .light, relativeTo: .title2)).foregroundStyle(Palette.ink)
+                Text("× " + item.unitPriceCents.euro.unbroken + taxText).font(.app(.body)).foregroundStyle(Palette.ink)
+            }
+            .monospacedDigit()
+        }
+    }
+
+    private var words: some View {
         SideBySide(alignment: .firstTextBaseline) {
             VStack(alignment: .leading, spacing: 3) {
                 if item.isSuggestion, showsBadge {
@@ -686,11 +724,13 @@ struct LineItemRow: View {
                     .font(.app(.body, .medium))
                     .foregroundStyle(Palette.ink)
                     .multilineTextAlignment(.leading)
-                Text(detailLine)
-                    .font(.app(.subheadline))
-                    .foregroundStyle(Palette.muted)
+                if !subline.isEmpty {
+                    Text(subline)
+                        .font(.app(.subheadline))
+                        .foregroundStyle(Palette.muted)
+                }
                 // Der Rechenweg steht schon in der kleinen Skizze (und im PDF).
-                if !item.detail.isEmpty, item.detail != item.sketch?.text {
+                if !item.detail.isEmpty, !repeatsSketch {
                     Text(item.detail).font(.app(.footnote)).foregroundStyle(Palette.muted).lineLimit(4)
                 }
             }
@@ -701,12 +741,11 @@ struct LineItemRow: View {
                     .font(.app(.body))
                     .monospacedDigit()
                     .foregroundStyle(item.isSuggestion ? Palette.muted : Palette.ink)
-                if let sketch = item.sketch {
+                if !quiet, let sketch = item.sketch {
                     WallMini(measurement: sketch, background: item.isSuggestion ? Palette.soft : Palette.canvas, size: CGSize(width: 104, height: 63))
                 }
             }
         }
-        .accessibilityElement(children: .combine)
     }
 }
 

@@ -397,10 +397,9 @@ private struct PaidStrip: View, Animatable {
                 TapePen.day(context, y: top + CGFloat(day) * length / CGFloat(span.late), width: size.width,
                             isMonday: TapePen.isMonday(due, plus: day), color: Palette.onLime.opacity(0.6))
             }
-            // Der erste Tag nach dem Zahltag liegt noch im Block.
-            if length > 0, span.dayPace < PaidSpan.below {
-                TapePen.day(context, y: top + length + span.dayPace, width: size.width, isMonday: TapePen.isMonday(due, plus: span.late + 1),
-                            color: Palette.onLime.opacity(0.6))
+            // Der erste Tag nach dem Zahltag liegt noch im Block; kommende Tage trägt das Band nur je Woche.
+            if length > 0, span.dayPace < PaidSpan.below, TapePen.isMonday(due, plus: span.late + 1) {
+                TapePen.day(context, y: top + length + span.dayPace, width: size.width, isMonday: true, color: Palette.onLime.opacity(0.6))
             }
             let date = Text(ScalePen.shortDate(due)).font(.appFixed(15, .semibold)).foregroundColor(turned > 0.1 ? Palette.onLime : Palette.alert)
             context.draw(date, at: CGPoint(x: Tape.margin, y: top), anchor: .leading)

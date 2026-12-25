@@ -4,10 +4,9 @@ import Foundation
 ///
 /// Die Regeln für echte Daten:
 /// - Gleicher Tag: ein Datum, mehrere Rechnungen stehen darunter gebündelt in einer Zeile, die sich aufklappen lässt (`lines`).
-/// - Ein Tag ist auf der ganzen Leiste gleich hoch, und jeder Tag hat seinen Strich.
+/// - Ein Tag ist auf der ganzen Leiste gleich hoch. Gezeichnet werden überfällige Tage einzeln, kommende nur je Woche.
 /// - Dicht beieinander: Braucht ein Eintrag mehr Platz als seine Tage, wächst das Maß der ganzen Leiste mit (`scale`).
-/// - Durchtrennt wird nur eine lange Strecke ohne Einträge, frühestens ab `leastCut` Tagen (z. B. 60 Tage Verzug); sie nennt ihre
-///   Tage (`gapText`). Braucht ein kürzeres Stück mehr Platz (aufgeklapptes Bündel), dehnt sich nur dieses Stück, ohne Lücke.
+/// - Durchtrennt wird nur eine lange Strecke ohne Einträge, frühestens ab `leastCut` Tagen (z. B. 60 Tage Verzug). Braucht ein kürzeres Stück mehr Platz (aufgeklapptes Bündel), dehnt sich nur dieses Stück, ohne Lücke.
 struct TapeModel: Equatable {
     struct Entry: Identifiable, Equatable {
         var id: UUID
@@ -192,9 +191,6 @@ struct TapeModel: Equatable {
 
     /// Die am längsten überfällige Rechnung: Nur ihr Knopf ist schwarz.
     var oldestLate: UUID? { stops.first(where: \.isLate)?.entries.first?.id }
-
-    /// Steht in der Lücke des durchtrennten Bands: „59 Tage“.
-    static func gapText(_ days: Int) -> String { T("more.grid.days", days) }
 
     /// „heute fällig“, „in 4 Tagen fällig“ oder „9 Tage über Ziel“.
     static func dueText(_ days: Int) -> String {

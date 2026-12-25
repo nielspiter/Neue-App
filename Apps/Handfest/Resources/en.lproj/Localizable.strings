@@ -276,6 +276,7 @@
 "sample.labour" = "Technician hour";
 "sample.travel" = "Call-out";
 "sample.tap" = "Kitchen mixer tap, fitted";
+"sample.tap.basin" = "Basin mixer tap, fitted";
 "sample.tiles" = "Lay wall tiles";
 "q.finish" = "Set up my business";
 
@@ -352,6 +353,7 @@
 "job.declined" = "Quote declined";
 "job.sendReminder" = "Send reminder";
 "job.list" = "Jobs";
+"job.others" = "Other jobs";
 "mail.reminder" = "Send reminder by email";
 "mail.body" = "Hello,\n\nattached: %1$@ %2$@.\n\nKind regards\n%3$@";
 "send.share.other" = "Share another way";
@@ -566,7 +568,7 @@
 "paywall.cta.short" = "Try it free";
 "paywall.short.trial" = "%1$d days free, then %2$@ per %3$@";
 "paywall.short.plain" = "%1$@ per %2$@";
-"sample.work.backsplash" = "Kitchen backsplash";
+"sample.work.bathroom" = "Bathroom tiling";
 "sample.work.showers" = "Replace shower mixers";
 "sample.work.waitingRoom" = "Wall tiles in the waiting room";
 "sample.work.tap" = "Replace kitchen tap";
@@ -612,7 +614,6 @@
 "invoices.remind.short" = "Remind";
 "send.more" = "and %d more items";
 "send.payBy" = "Pay by %@";
-"customers.settled" = "No open invoice";
 "tape.bundle" = "%d invoices";
 "send.items.one" = "1 item, %@ net";
 "send.items" = "%d items, %@ net";

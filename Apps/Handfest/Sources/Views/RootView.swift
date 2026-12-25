@@ -136,6 +136,17 @@ enum ScreenshotSupport {
         Bundle.main.url(forResource: "demo-wasserhahn", withExtension: "jpg").flatMap { UIImage(contentsOfFile: $0.path) }
     }
 
+    /// Legt das freie Beispielfoto (Resources/Samples/LIZENZEN.md) wie ein eigenes Baustellenfoto zum Auftrag „Bad fliesen“.
+    private static func withBathroomPhoto(_ sample: BillingData) -> BillingData {
+        var data = sample
+        guard let index = data.documents.firstIndex(where: { $0.kind == .offer && $0.customer.name == SampleData.finalCustomer }),
+              let url = Bundle.main.url(forResource: "demo-bad", withExtension: "jpg"),
+              let photo = UIImage(contentsOfFile: url.path) else { return data }
+        ImageStore.deleteAll()  // Bilder des vorigen Laufs
+        if let name = ImageStore.save(photo, prefix: "foto") { data.documents[index].photoFileNames = [name] }
+        return data
+    }
+
     /// Bei automatischen Bildschirmfotos das Beispielfoto statt des einfarbigen Platzhalters.
     static var shotImage: UIImage? {
         UserDefaults.standard.bool(forKey: "shotScan") ? sampleTap : nil
@@ -182,7 +193,7 @@ enum ScreenshotSupport {
             store.replaceAll(with: data)
         case "paywall": store.replaceAll(with: SampleData.starter())
         case "dense": store.replaceAll(with: SampleData.dense())
-        default: store.replaceAll(with: SampleData.make())
+        default: store.replaceAll(with: withBathroomPhoto(SampleData.make()))
         }
     }
 
@@ -263,6 +274,10 @@ enum SampleData {
         LineItem(title: T("sample.tap"), quantityMilli: count * 1000, unit: .piece, unitPriceCents: 18_900)
     }
 
+    private static var basinTap: LineItem {
+        LineItem(title: T("sample.tap.basin"), quantityMilli: 1000, unit: .piece, unitPriceCents: 18_900)
+    }
+
     /// Fliesen mit ihrem Aufmaß: Menge, Rechenweg und Skizze stammen aus denselben Maßen.
     private static func tiles(_ measurement: SiteMeasurement) -> LineItem {
         LineItem(title: T("sample.tiles"), detail: T("measure.detail", measurement.text), quantityMilli: measurement.quantityMilli ?? 0,
@@ -339,8 +354,8 @@ enum SampleData {
         let smallWall: [LineItem] = visit + [tiles(wall(4_200, 2_000))]
 
         // Auftrag Öztürk: Abschlag bezahlt, die Schlussrechnung fehlt noch.
-        let kitchen = make.offer(17, ozturk, [tiles(wall(4_200, 2_750)), labour(2500), tap(), travel], issued: -28,
-                                 note: T("sample.work.backsplash"), decision: .accepted)
+        let kitchen = make.offer(17, ozturk, [tiles(wall(4_200, 2_750)), labour(2500), basinTap, travel], issued: -28,
+                                 note: T("sample.work.bathroom"), decision: .accepted)
         // Auftrag Brenner: ganz abgerechnet und bezahlt.
         let washroom = make.offer(9, brenner, [labour(8000), tap(2), travel], issued: -70, note: T("sample.work.tap"), decision: .accepted)
         let washroomPartial = make.partial(31, of: washroom, issued: -64, paid: -57)

@@ -276,6 +276,7 @@
 "sample.labour" = "Monteursuur";
 "sample.travel" = "Voorrijkosten";
 "sample.tap" = "Keukenmengkraan, gemonteerd";
+"sample.tap.basin" = "Wastafelmengkraan, gemonteerd";
 "sample.tiles" = "Wandtegels leggen";
 "q.finish" = "Mijn bedrijf instellen";
 
@@ -352,6 +353,7 @@
 "job.declined" = "Offerte afgewezen";
 "job.sendReminder" = "Herinnering versturen";
 "job.list" = "Opdrachten";
+"job.others" = "Andere opdrachten";
 "mail.reminder" = "Herinnering per e-mail";
 "mail.body" = "Goedendag,\n\nin de bijlage: %1$@ %2$@.\n\nMet vriendelijke groet\n%3$@";
 "send.share.other" = "Op een andere manier delen";
@@ -566,7 +568,7 @@
 "paywall.cta.short" = "Gratis proberen";
 "paywall.short.trial" = "%1$d dagen gratis, daarna %2$@ per %3$@";
 "paywall.short.plain" = "%1$@ per %2$@";
-"sample.work.backsplash" = "Spatwand keuken";
+"sample.work.bathroom" = "Badkamer betegelen";
 "sample.work.showers" = "Douchekranen vervangen";
 "sample.work.waitingRoom" = "Wandtegels in de wachtkamer";
 "sample.work.tap" = "Keukenkraan vervangen";
@@ -612,7 +614,6 @@
 "invoices.remind.short" = "Herinneren";
 "send.more" = "en nog %d posten";
 "send.payBy" = "Uiterlijk te betalen %@";
-"customers.settled" = "Geen open factuur";
 "tape.bundle" = "%d facturen";
 "send.items.one" = "1 post, %@ netto";
 "send.items" = "%d posten, %@ netto";

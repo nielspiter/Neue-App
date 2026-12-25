@@ -24,6 +24,7 @@ enum ScalePen {
 /// wenn überfällig) in Rechnung gestellt, der Rest noch nicht abgerechnet.
 struct JobShareScale: View {
     let share: JobShare
+    var height: CGFloat = 24
 
     var body: some View {
         Canvas { context, size in
@@ -36,10 +37,10 @@ struct JobShareScale: View {
             for index in 0...20 {
                 let x = 0.5 + width * CGFloat(index) / 20
                 let color = x <= paid.maxX && paid.width > 0 ? Palette.tickOnLime : (x <= open.maxX && open.width > 0 ? Palette.tickOnTerm : Palette.bandTick)
-                ScalePen.tick(context, x: x, y: 0, length: index % 10 == 0 ? size.height : (index % 5 == 0 ? 14 : 8), color: color)
+                ScalePen.tick(context, x: x, y: 0, length: index % 10 == 0 ? size.height : size.height * (index % 5 == 0 ? 0.58 : 0.33), color: color)
             }
         }
-        .frame(height: 24)
+        .frame(height: height)
         .accessibilityHidden(true)
     }
 }

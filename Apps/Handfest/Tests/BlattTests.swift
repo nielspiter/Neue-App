@@ -177,7 +177,6 @@ final class BlattTests: XCTestCase {
         XCTAssertEqual(TapeModel.pace(height: 190, days: 1, pace: scale.pace, isCut: false), 190, "die Striche teilen das gedehnte Stück gleichmäßig")
         XCTAssertEqual(TapeModel.pace(height: 40, days: 1, pace: scale.pace, isCut: false), scale.pace, "alle übrigen stehen im Maß der Leiste")
         XCTAssertEqual(TapeModel.pace(height: 96, days: 8, pace: scale.pace, isCut: true), scale.pace)
-        XCTAssertEqual(TapeModel.gapText(59), T("more.grid.days", 59))
         for tick in TapeModel.ticks(height: 122, days: 59, pace: 41, isCut: true) {
             XCTAssertGreaterThan(abs(tick.y - 61), TapeModel.hole, "in der Lücke steht kein Strich")
         }
@@ -265,15 +264,54 @@ final class BlattTests: XCTestCase {
         XCTAssertEqual(TermRuler.text(1), "")
     }
 
-    /// Die Kunden, die noch zahlen müssen, hängen am selben Maßband: je Kunde ein Eintrag, zusammen genau die Summe darüber.
-    func testOwingCustomersHangOnTheTape() {
+    /// Das Verzeichnis zeigt jeden Kunden genau einmal: erst wer zahlen muss, dann noch Abzurechnendes, dann alle übrigen; die Beträge
+    /// sind die der Gruppen, und zu jeder Arbeit gehört das Dokument, aus dem die Zeichnung kommt.
+    func testCustomerRowsNameWorkAmountAndDocument() throws {
         let store = BillingStore(fileURL: nil)
         store.replaceAll(with: SampleData.make())
         let groups = CustomerGroups(store.customers, store: store)
-        let model = TapeModel(groups.tape(today: store.today), today: store.today)
-        XCTAssertEqual(model.stops.map(\.day), [-9, 0, 4, 8])
-        XCTAssertEqual(model.stops.flatMap(\.entries).count, groups.owing.count)
-        XCTAssertEqual(model.totalCents, groups.owing.reduce(0) { $0 + $1.sums.open })
+        let rows = groups.rows(store: store)
+        XCTAssertEqual(rows.count, store.customers.count)
+        XCTAssertEqual(Set(rows.map(\.id)).count, rows.count)
+        XCTAssertEqual(rows.prefix(5).map(\.state), [.owing(days: -9), .owing(days: 8), .owing(days: 4), .unbilled, .unbilled])
+        XCTAssertTrue(rows.dropFirst(5).allSatisfy { $0.state == .settled && $0.cents == 0 })
+        XCTAssertEqual(rows.prefix(3).reduce(0) { $0 + $1.cents }, store.openSummary().open)
+        for row in rows {
+            let doc = try XCTUnwrap(row.documentID.flatMap { store.document($0) })
+            XCTAssertEqual(doc.customer.name, row.customer.party.name)
+        }
+        let late = try XCTUnwrap(rows.first)
+        guard case .sketch = store.workPicture(for: late.documentID, prefersSketch: true) else { return XCTFail("die Wand aus dem Aufmaß fehlt") }
+    }
+
+    /// In der Kundenliste geht das Aufmaß dem Foto vor, auf der Seite des Kunden das Foto.
+    func testCustomerListPrefersTheMeasuredWall() throws {
+        let store = BillingStore(fileURL: nil)
+        var data = SampleData.make()
+        let index = try XCTUnwrap(data.documents.firstIndex { $0.kind == .offer && $0.customer.name == SampleData.finalCustomer })
+        data.documents[index].photoFileNames = ["foto-1.jpg"]
+        store.replaceAll(with: data)
+        let offer = data.documents[index]
+        let sketch = try XCTUnwrap(offer.items.compactMap(\.sketch).first)
+        XCTAssertEqual(store.workPicture(for: offer.id, prefersSketch: true), .sketch(sketch))
+        XCTAssertEqual(store.workPicture(for: offer.id), .photo("foto-1.jpg"))
+    }
+
+    /// Mehrere Aufträge: Die Liste nennt die Summe, die Seite des Kunden jeden mit seinem Betrag.
+    func testUnbilledJobsAddUpToTheWork() throws {
+        let store = BillingStore(fileURL: nil)
+        store.replaceAll(with: SampleData.make())
+        let customer = try XCTUnwrap(store.customers.first { $0.party.name == SampleData.finalCustomer })
+        var draft = store.draft(.invoice)
+        draft.customer = customer.party
+        draft.items = [LineItem(title: "Test", quantityMilli: 1000, unit: .piece, unitPriceCents: 1_000)]
+        store.save(draft)
+        let jobs = store.unbilledJobs(for: customer)
+        XCTAssertEqual(jobs.count, 2)
+        XCTAssertGreaterThan(jobs[0].cents, jobs[1].cents)
+        let work = try XCTUnwrap(store.unbilledWork(for: customer))
+        XCTAssertEqual(work.cents, jobs.reduce(0) { $0 + $1.cents })
+        XCTAssertEqual(work.documentID, jobs[0].documentID)
     }
 
     func testCustomerListKnowsTheEarliestDueDay() throws {
@@ -296,7 +334,7 @@ final class BlattTests: XCTestCase {
         let offer = try XCTUnwrap(store.offers.first { $0.customer.name == SampleData.finalCustomer })
         let job = try XCTUnwrap(groups.unbilled.last)
         XCTAssertEqual(job.work.cents, store.timeline(forOffer: offer.id)?.unbilledCents)
-        XCTAssertEqual(job.work.title, T("sample.work.backsplash"))
+        XCTAssertEqual(job.work.title, T("sample.work.bathroom"))
         let draft = try XCTUnwrap(store.convertToInvoice(offer.id))
         XCTAssertNil(draft.sentAt)
         XCTAssertEqual(store.unbilledWork(for: job.customer), job.work, "der Entwurf zum Auftrag zählt nicht doppelt")
@@ -691,7 +729,7 @@ final class BlattTests: XCTestCase {
         XCTAssertEqual(store.offers.filter { store.status(of: $0) == .sent }.reduce(0) { $0 + $1.totals.grossCents }, 507_416)
         let offer = try XCTUnwrap(store.offers.first { $0.customer.name == SampleData.finalCustomer })
         XCTAssertEqual(store.timeline(forOffer: offer.id)?.headline, .unbilled(107_241, paid: 45_960, of: 153_201))
-        XCTAssertEqual(offer.workTitle, T("sample.work.backsplash"))
+        XCTAssertEqual(offer.workTitle, T("sample.work.bathroom"))
         XCTAssertEqual(SampleData.starter().documents.count, NewDocument.freeDocuments)
     }
 }

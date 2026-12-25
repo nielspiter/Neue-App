@@ -276,6 +276,7 @@
 "sample.labour" = "Heure de technicien";
 "sample.travel" = "Déplacement";
 "sample.tap" = "Mitigeur de cuisine, posé";
+"sample.tap.basin" = "Mitigeur de lavabo, posé";
 "sample.tiles" = "Pose de carrelage mural";
 "q.finish" = "Configurer mon entreprise";
 
@@ -352,6 +353,7 @@
 "job.declined" = "Devis refusé";
 "job.sendReminder" = "Envoyer une relance";
 "job.list" = "Commandes";
+"job.others" = "Autres commandes";
 "mail.reminder" = "Relancer par e-mail";
 "mail.body" = "Bonjour,\n\nen pièce jointe : %1$@ %2$@.\n\nCordialement\n%3$@";
 "send.share.other" = "Partager autrement";
@@ -566,7 +568,7 @@
 "paywall.cta.short" = "Essai gratuit";
 "paywall.short.trial" = "%1$d jours gratuits, puis %2$@ par %3$@";
 "paywall.short.plain" = "%1$@ par %2$@";
-"sample.work.backsplash" = "Crédence de cuisine";
+"sample.work.bathroom" = "Carrelage de salle de bains";
 "sample.work.showers" = "Remplacer les robinets de douche";
 "sample.work.waitingRoom" = "Carrelage mural de la salle d’attente";
 "sample.work.tap" = "Remplacer le mitigeur de cuisine";
@@ -612,7 +614,6 @@
 "invoices.remind.short" = "Relancer";
 "send.more" = "et %d autres lignes";
 "send.payBy" = "À payer d’ici au %@";
-"customers.settled" = "Aucune facture en attente";
 "tape.bundle" = "%d factures";
 "send.items.one" = "1 ligne, %@ HT";
 "send.items" = "%d lignes, %@ HT";

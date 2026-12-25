@@ -276,6 +276,7 @@
 "sample.labour" = "Hora de técnico";
 "sample.travel" = "Desplazamiento";
 "sample.tap" = "Grifo monomando de cocina, instalado";
+"sample.tap.basin" = "Grifo monomando de lavabo, instalado";
 "sample.tiles" = "Colocar azulejos en pared";
 "q.finish" = "Configurar mi negocio";
 
@@ -352,6 +353,7 @@
 "job.declined" = "Presupuesto rechazado";
 "job.sendReminder" = "Enviar recordatorio";
 "job.list" = "Encargos";
+"job.others" = "Otros encargos";
 "mail.reminder" = "Recordatorio por correo";
 "mail.body" = "Buenos días:\n\nadjunto: %1$@ %2$@.\n\nAtentamente\n%3$@";
 "send.share.other" = "Compartir de otra forma";
@@ -566,7 +568,7 @@
 "paywall.cta.short" = "Probar gratis";
 "paywall.short.trial" = "%1$d días gratis, luego %2$@ por %3$@";
 "paywall.short.plain" = "%1$@ por %2$@";
-"sample.work.backsplash" = "Frente de azulejos de cocina";
+"sample.work.bathroom" = "Alicatado del baño";
 "sample.work.showers" = "Cambiar grifos de ducha";
 "sample.work.waitingRoom" = "Azulejos en la sala de espera";
 "sample.work.tap" = "Cambiar grifo de cocina";
@@ -612,7 +614,6 @@
 "invoices.remind.short" = "Recordar";
 "send.more" = "y %d partidas más";
 "send.payBy" = "Pagar hasta el %@";
-"customers.settled" = "Sin facturas pendientes";
 "tape.bundle" = "%d facturas";
 "send.items.one" = "1 partida, %@ neto";
 "send.items" = "%d partidas, %@ neto";

@@ -346,9 +346,9 @@ struct MetrivaPaywall: View {
                 Button { buy(offer) } label: {
                     if isBuying { ProgressView().tint(Palette.onButton) } else { Text(buttonTitle(offer)) }
                 }
-                .buttonStyle(InkPillStyle())
+                .buttonStyle(InkPillStyle(minHeight: isLarge ? 76 : 56))
                 .disabled(isBuying)
-                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             }
             if pinsTerms { smallPrint }
         }
@@ -489,8 +489,16 @@ private struct BilledSample: View {
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
             .background {
-                // Dunkel sind Uhr und Akku weiß: Dort beginnt die Fläche mit klarer Kante darunter.
-                Palette.lime.padding(.top, scheme == .dark ? 0 : -statusBar)
+                Palette.lime
+                    .overlay(alignment: .top) {
+                        // Dunkel sind Uhr und Akku weiß: Dort bleibt der Grund dunkel und läuft bis knapp über den Namen weich ins Grün aus.
+                        if scheme == .dark, statusBar > 0 {
+                            LinearGradient(stops: [.init(color: Palette.canvas, location: 0), .init(color: Palette.canvas, location: 0.52),
+                                                   .init(color: Palette.canvas.opacity(0), location: 1)], startPoint: .top, endPoint: .bottom)
+                                .frame(height: statusBar + 20)
+                        }
+                    }
+                    .padding(.top, -statusBar)
             }
             .accessibilityHidden(true)
     }

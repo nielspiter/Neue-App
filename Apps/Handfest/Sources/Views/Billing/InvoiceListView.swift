@@ -106,8 +106,8 @@ struct InvoiceListView: View {
         .padding(.top, 10)
     }
 
-    /// Tippen öffnet die Rechnung. Überfällige haben „Kunden erinnern“ und „Zahlung erfassen“ direkt darunter: bei der ältesten
-    /// schwarz und mit Rand, bei den übrigen leiser (Rand und nur Text).
+    /// Tippen öffnet die Rechnung. Überfällige haben genau einen Knopf, „Kunden erinnern“, bei der ältesten schwarz. „Zahlung
+    /// erfassen“ steht im Menü bei langem Druck, als VoiceOver-Aktion und in der geöffneten Rechnung.
     private func tapeRow(_ doc: BillingDocument, isOldest: Bool) -> some View {
         let group = store.invoiceGroup(of: doc)
         return VStack(alignment: .leading, spacing: 10) {
@@ -119,45 +119,22 @@ struct InvoiceListView: View {
             }
             .buttonStyle(.plain)
             .contextMenu { paidAction(doc) }
+            .accessibilityActions { paidAction(doc) }
             if group == .overdue {
-                overdueButtons(doc, isOldest: isOldest).accessibilityHint(name(doc))
-            } else if group == .drafts {
-                pill(T("send.title"), look: .outline, inset: 18) { sendID = doc.id }.accessibilityHint(name(doc))
-            }
-        }
-    }
-
-    @ViewBuilder
-    private func overdueButtons(_ doc: BillingDocument, isOldest: Bool) -> some View {
-        let canPay = store.rights(for: doc).pay
-        if typeSize.isAccessibilitySize {
-            // Untereinander und in Worten; die Schrift der Knöpfe ist begrenzt, damit beide auf die erste Seite passen.
-            VStack(spacing: 10) {
                 pill(T("invoices.remind"), look: isOldest ? .solid : .outline) { sendID = doc.id }
-                if canPay {
-                    pill(T("pay.add"), look: .outline) { askPaid = PaidQuestion(doc: doc, name: name(doc)) }
-                }
-            }
-            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
-        } else {
-            let remind = pill(T("invoices.remind"), look: isOldest ? .solid : .outline) { sendID = doc.id }
-            if canPay {
-                let pay = pill(T("pay.add"), look: .outline) { askPaid = PaidQuestion(doc: doc, name: name(doc)) }
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 8) { remind; pay }
-                    VStack(alignment: .leading, spacing: 8) { remind; pay }
-                }
-            } else {
-                remind
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+                    .accessibilityHint(name(doc))
+            } else if group == .drafts {
+                pill(T("send.title"), look: .outline) { sendID = doc.id }.accessibilityHint(name(doc))
             }
         }
     }
 
-    private enum PillLook { case solid, outline, quiet }
+    private enum PillLook { case solid, outline }
 
     /// Kapsel in einer Zeile; bei sehr großer Schrift über die ganze Breite.
     @ViewBuilder
-    private func pill(_ title: String, look: PillLook, inset: CGFloat = 12, action: @escaping () -> Void) -> some View {
+    private func pill(_ title: String, look: PillLook, inset: CGFloat = 18, action: @escaping () -> Void) -> some View {
         let isLarge = typeSize.isAccessibilitySize
         let button = Button(action: action) {
             Text(title)
@@ -168,7 +145,6 @@ struct InvoiceListView: View {
         switch look {
         case .solid: button.buttonStyle(SolidPillStyle(inset: inset))
         case .outline: button.buttonStyle(OutlinePillStyle(inset: inset))
-        case .quiet: button.buttonStyle(OutlinePillStyle(inset: inset, showsBorder: false))
         }
     }
 
@@ -252,7 +228,8 @@ struct InvoiceListView: View {
         .contextMenu { paidAction(doc) }
     }
 
-    /// Langer Druck auf eine offene Rechnung: als bezahlt markieren (Abgleich mit 46 Videos, 2 Tipps wie beim Leitbild).
+    /// Langer Druck auf eine offene Rechnung: als bezahlt markieren (Abgleich mit 46 Videos, 2 Tipps wie beim Leitbild) oder nach
+    /// Tag und Betrag gefragt werden.
     @ViewBuilder
     private func paidAction(_ doc: BillingDocument) -> some View {
         if store.invoiceGroup(of: doc).countsAsOpen, store.rights(for: doc).pay {
@@ -260,6 +237,7 @@ struct InvoiceListView: View {
                 store.markPaid(doc.id)
                 navigator.celebrate(doc.id, in: store)
             }
+            Button(T("pay.add"), systemImage: "eurosign.circle") { askPaid = PaidQuestion(doc: doc, name: name(doc)) }
         }
     }
 
@@ -341,7 +319,7 @@ struct PaidQuestion: Identifiable, Equatable {
     }
 }
 
-/// Fragt kurz nach, weil der Knopf dicht neben „Kunden erinnern“ liegt; danach gibt es noch „Rückgängig“.
+/// „Zahlung erfassen“: heute ganz bezahlt oder ein anderer Betrag oder Tag; danach gibt es noch „Rückgängig“.
 private struct PaidQuestionDialog: ViewModifier {
     @Binding var question: PaidQuestion?
     let today: (PaidQuestion) -> Void

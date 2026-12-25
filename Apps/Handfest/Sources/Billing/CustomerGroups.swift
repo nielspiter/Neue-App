@@ -1,6 +1,6 @@
 import Foundation
 
-/// Die Abschnitte der Kundenliste. Jeder Kunde steht in genau einem: Wer noch zahlen muss, zuerst; dann, wo noch eine Rechnung
+/// Die Reihenfolge der Kundenliste. Jeder Kunde steht in genau einer Gruppe: Wer noch zahlen muss, zuerst; dann, wo noch eine Rechnung
 /// fehlt; dann alle übrigen. Nur Darstellung, die Beträge kommen aus `CustomerSums` und `JobTimeline`.
 @MainActor
 struct CustomerGroups {
@@ -13,6 +13,24 @@ struct CustomerGroups {
     struct Unbilled: Identifiable {
         let customer: Customer
         let work: UnbilledWork
+        var id: UUID { customer.id }
+    }
+
+    /// Eine Zeile der Liste: die Arbeit, um die es gerade geht, und was sie noch kostet.
+    struct Row: Identifiable {
+        enum State: Equatable {
+            /// Rechnung offen; Tage bis zur frühesten Fälligkeit (negativ: überfällig), `nil` ohne Datum.
+            case owing(days: Int?)
+            case unbilled
+            case settled
+        }
+
+        let customer: Customer
+        let work: String
+        /// Das Dokument zu dieser Arbeit; aus ihm kommt die kleine Zeichnung.
+        let documentID: UUID?
+        let cents: Int
+        let state: State
         var id: UUID { customer.id }
     }
 
@@ -37,12 +55,20 @@ struct CustomerGroups {
         self.settled = settled
     }
 
-    /// Je Kunde, der noch zahlen muss, ein Eintrag am Maßband: seine ganze offene Summe am Tag der frühesten Fälligkeit.
-    func tape(today: Date) -> [TapeModel.Entry] {
-        owing.map { entry in
-            let due = entry.sums.nextDue.flatMap { Calendar.current.date(byAdding: .day, value: $0, to: today) }
-            return TapeModel.Entry(id: entry.id, due: due, cents: entry.sums.open)
+    /// Alle Kunden in einer Liste, in der Reihenfolge der Gruppen. Bei den übrigen steht ihr letzter Auftrag.
+    func rows(store: BillingStore) -> [Row] {
+        let open = owing.map { entry in
+            Row(customer: entry.customer, work: entry.sums.work, documentID: entry.sums.documentID, cents: entry.sums.open,
+                state: .owing(days: entry.sums.nextDue))
         }
+        let toBill = unbilled.map { entry in
+            Row(customer: entry.customer, work: entry.work.title, documentID: entry.work.documentID, cents: entry.work.cents, state: .unbilled)
+        }
+        let rest = settled.map { customer -> Row in
+            let last = store.documents(for: customer).lastJob
+            return Row(customer: customer, work: last?.namedWork ?? "", documentID: last?.id, cents: 0, state: .settled)
+        }
+        return open + toBill + rest
     }
 }
 
@@ -51,35 +77,46 @@ struct UnbilledWork: Equatable, Sendable {
     let cents: Int
     /// Die Arbeit mit dem höchsten Betrag.
     let title: String
+    /// Das Angebot oder der Entwurf dazu.
+    let documentID: UUID
 }
 
 extension BillingStore {
-    /// Je Auftrag der Betrag, den auch seine eigene Seite „noch abzurechnen“ nennt, dazu Entwürfe ohne zugesagtes Angebot.
-    /// `nil`, wenn nichts abzurechnen ist.
+    /// Alles zusammen, benannt nach der Arbeit mit dem höchsten Betrag; `nil`, wenn nichts abzurechnen ist.
     func unbilledWork(for customer: Customer) -> UnbilledWork? {
+        let found = unbilledJobs(for: customer)
+        guard let largest = found.first else { return nil }
+        return UnbilledWork(cents: found.reduce(0) { $0 + $1.cents }, title: largest.title, documentID: largest.documentID)
+    }
+
+    /// Je Auftrag der Betrag, den auch seine eigene Seite „noch abzurechnen“ nennt, dazu Entwürfe ohne zugesagtes Angebot; der
+    /// höchste Betrag zuerst.
+    func unbilledJobs(for customer: Customer) -> [UnbilledWork] {
         let docs = documents(for: customer)
         var found: [UnbilledWork] = []
         var counted: Set<UUID> = []
         for offer in docs where offer.kind == .offer {
             guard let line = timeline(forOffer: offer.id), case .unbilled(let cents, _, _) = line.headline else { continue }
             counted.insert(offer.id)
-            found.append(UnbilledWork(cents: cents, title: offer.workTitle))
+            found.append(UnbilledWork(cents: cents, title: offer.workTitle, documentID: offer.id))
         }
         for draft in docs where draft.kind.isInvoice && status(of: draft) == .draft {
             // Der Entwurf zu einem zugesagten Angebot steckt schon in dessen Betrag.
             if let offerID = draft.convertedFrom, counted.contains(offerID) { continue }
             let cents = draft.totals.dueCents
-            if cents > 0 { found.append(UnbilledWork(cents: cents, title: draft.workTitle)) }
+            if cents > 0 { found.append(UnbilledWork(cents: cents, title: draft.workTitle, documentID: draft.id)) }
         }
-        guard let largest = found.max(by: { $0.cents < $1.cents }) else { return nil }
-        return UnbilledWork(cents: found.reduce(0) { $0 + $1.cents }, title: largest.title)
+        return found.sorted { $0.cents > $1.cents }
     }
 }
 
 extension [BillingDocument] {
-    /// Die jüngste Arbeit mit einem Namen; Abgesagtes und Storniertes zählt nicht. Leer, wenn es keine gibt.
-    var lastWork: String {
+    /// Der Name der jüngsten Arbeit; leer, wenn es keine gibt.
+    var lastWork: String { lastJob?.namedWork ?? "" }
+
+    /// Das jüngste Dokument mit einer benannten Arbeit; Abgesagtes und Storniertes zählt nicht.
+    var lastJob: BillingDocument? {
         let done = filter { $0.decision != .declined && $0.cancelsNumber == nil && $0.cancelledByNumber == nil && !$0.namedWork.isEmpty }
-        return done.max { $0.issueDate < $1.issueDate }?.namedWork ?? ""
+        return done.max { $0.issueDate < $1.issueDate }
     }
 }

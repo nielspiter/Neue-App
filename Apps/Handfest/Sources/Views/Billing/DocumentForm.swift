@@ -97,7 +97,7 @@ struct DocumentForm: View {
 
     @ViewBuilder
     private func itemRow(_ item: LineItem) -> some View {
-        let row = LineItemRow(item: item, isSmallBusiness: company.isSmallBusiness)
+        let row = LineItemRow(item: item, isSmallBusiness: company.isSmallBusiness, isCalm: true)
             .padding(.vertical, 11)
             .frame(minHeight: 63, alignment: .leading)
             .contentShape(Rectangle())
@@ -224,10 +224,12 @@ struct DetailLine: View {
     }
 }
 
-/// Datum, Leistung und Ziel nebeneinander; darunter Bestellnummer, USt-IdNr. des Kunden und Bezug einer Stornorechnung.
+/// Datum bis Zahlungsziel als liegendes Maßband mit einem Strich je Tag, darunter der Leistungstag. Ohne Frist und bei sehr großer
+/// Schrift stehen die Tage als Worte da. Dann Bestellnummer, USt-IdNr. des Kunden und Bezug einer Stornorechnung.
 private struct DocumentFacts: View {
     let doc: BillingDocument
     let onEdit: (() -> Void)?
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private struct Fact: Identifiable {
         var id: String { title }
@@ -238,12 +240,16 @@ private struct DocumentFacts: View {
     var body: some View {
         FormRow(action: onEdit, hint: T("editor.details")) {
             VStack(alignment: .leading, spacing: 10) {
-                ViewThatFits(in: .horizontal) {
-                    HStack(alignment: .top, spacing: 18) {
-                        ForEach(dates) { column($0).fixedSize() }
-                    }
-                    VStack(alignment: .leading, spacing: 8) {
-                        ForEach(dates) { column($0) }
+                if let due = termEnd, !typeSize.isAccessibilitySize {
+                    ruler(to: due)
+                } else {
+                    ViewThatFits(in: .horizontal) {
+                        HStack(alignment: .top, spacing: 18) {
+                            ForEach(dates) { column($0).fixedSize() }
+                        }
+                        VStack(alignment: .leading, spacing: 8) {
+                            ForEach(dates) { column($0) }
+                        }
                     }
                 }
                 ForEach(references) { fact in
@@ -252,6 +258,51 @@ private struct DocumentFacts: View {
                 }
             }
         }
+    }
+
+    /// Das Ende der Frist, wenn es eine gibt.
+    private var termEnd: Date? {
+        guard doc.cancelsNumber == nil, let due = doc.dueDate, doc.issueDate.days(to: due) > 0 else { return nil }
+        return due
+    }
+
+    private func ruler(to due: Date) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            ViewThatFits(in: .horizontal) {
+                ends(to: due, showsDays: true)
+                ends(to: due, showsDays: false)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(Self.text(doc.issueDate)).font(.app(.subheadline, .medium))
+                    Text(endText(due)).font(.app(.subheadline, .semibold))
+                }
+            }
+            TermRuler(start: doc.issueDate, end: due)
+            if doc.kind.isInvoice, let service = doc.serviceDate {
+                Text(T("editor.serviceOn") + " " + Self.text(service)).font(.app(.subheadline)).padding(.top, 4)
+            }
+        }
+        .monospacedDigit()
+        .foregroundStyle(Palette.ink)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(dates.map { $0.title + " " + $0.value }.joined(separator: ", "))
+    }
+
+    private func ends(to due: Date, showsDays: Bool) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Text(Self.text(doc.issueDate)).font(.app(.subheadline, .medium)).fixedSize()
+            Spacer(minLength: 0)
+            if showsDays {
+                Text(TermRuler.text(doc.issueDate.days(to: due))).font(.app(.subheadline)).foregroundStyle(Palette.muted).fixedSize()
+                Spacer(minLength: 0)
+            }
+            Text(endText(due)).font(.app(.subheadline, .semibold)).fixedSize()
+        }
+    }
+
+    private func endText(_ due: Date) -> String { (doc.kind.isInvoice ? T("pdf.due") : T("pdf.validUntil")) + " " + Self.text(due) }
+
+    private static func text(_ date: Date) -> String {
+        date.formatted(.dateTime.day().month(.defaultDigits).year().locale(LanguageSettings.shared.locale)).unbroken
     }
 
     private func column(_ fact: Fact) -> some View {
@@ -263,13 +314,10 @@ private struct DocumentFacts: View {
     }
 
     private var dates: [Fact] {
-        func text(_ date: Date) -> String {
-            date.formatted(.dateTime.day().month(.defaultDigits).year().locale(LanguageSettings.shared.locale)).unbroken
-        }
-        var facts = [Fact(title: T("pdf.date"), value: text(doc.issueDate))]
-        if doc.kind.isInvoice, let service = doc.serviceDate { facts.append(Fact(title: T("editor.serviceOn"), value: text(service))) }
+        var facts = [Fact(title: T("pdf.date"), value: Self.text(doc.issueDate))]
+        if doc.kind.isInvoice, let service = doc.serviceDate { facts.append(Fact(title: T("editor.serviceOn"), value: Self.text(service))) }
         if let due = doc.dueDate, doc.cancelsNumber == nil {
-            facts.append(Fact(title: doc.kind.isInvoice ? T("pdf.due") : T("pdf.validUntil"), value: text(due)))
+            facts.append(Fact(title: doc.kind.isInvoice ? T("pdf.due") : T("pdf.validUntil"), value: Self.text(due)))
         }
         return facts
     }
@@ -308,7 +356,7 @@ private struct DocumentTotals: View {
         SideBySide(alignment: .firstTextBaseline) {
             Text(row.title)
         } trailing: {
-            Text(row.cents.euro).monospacedDigit()
+            Text(row.cents.euro).monospacedDigit().foregroundStyle(Palette.ink)
         }
         .font(.app(.subheadline, row.strong ? .semibold : .regular))
         .foregroundStyle(row.strong ? Palette.ink : Palette.muted)

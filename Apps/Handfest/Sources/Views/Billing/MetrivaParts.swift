@@ -173,8 +173,6 @@ extension LedgerRow where Trailing == EmptyView {
 struct OutlinePillStyle: ButtonStyle {
     /// Weniger Rand, wenn zwei Kapseln nebeneinander passen sollen.
     var inset: CGFloat = 18
-    /// Ohne Rand: die leisere von zwei Aktionen.
-    var showsBorder = true
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
@@ -184,7 +182,7 @@ struct OutlinePillStyle: ButtonStyle {
             .padding(.horizontal, inset)
             .padding(.vertical, 6)
             .frame(minHeight: 44)
-            .overlay(Capsule().strokeBorder(showsBorder ? Palette.tick : Color.clear, lineWidth: 1.2))
+            .overlay(Capsule().strokeBorder(Palette.tick, lineWidth: 1.2))
             .contentShape(Capsule())
             .opacity(configuration.isPressed ? 0.6 : 1)
     }
@@ -210,6 +208,7 @@ struct SolidPillStyle: ButtonStyle {
 
 /// Der Hauptknopf: schwarze Kapsel, 56 pt hoch, über die ganze Breite; Maße und Schrift wie „Weiter“ im Fragebogen.
 struct InkPillStyle: ButtonStyle {
+    var minHeight: CGFloat = 56
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
@@ -222,7 +221,7 @@ struct InkPillStyle: ButtonStyle {
             .foregroundStyle(isEnabled ? Palette.onButton : Palette.muted)
             .padding(.horizontal, 18)
             .padding(.vertical, 6)
-            .frame(maxWidth: .infinity, minHeight: 56)
+            .frame(maxWidth: .infinity, minHeight: minHeight)
             .background(isEnabled ? Palette.button : Palette.line, in: Capsule())
             .opacity(configuration.isPressed ? 0.8 : 1)
     }

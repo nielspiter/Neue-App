@@ -169,6 +169,8 @@ struct SearchToggle: View {
 struct SearchBox: View {
     let prompt: String
     @Binding var text: String
+    /// Eben aufgeklappt: gleich tippen. Steht das Feld immer da, wartet es auf einen Tipp.
+    var isFocusedAtOnce = true
     @FocusState private var focused: Bool
 
     var body: some View {
@@ -192,7 +194,7 @@ struct SearchBox: View {
                 .accessibilityLabel(T("common.cancel"))
             }
         }
-        .onAppear { focused = true }
+        .onAppear { if isFocusedAtOnce { focused = true } }
         .padding(.horizontal, 12)
         .frame(minHeight: 44)
         .background(Palette.soft, in: RoundedRectangle(cornerRadius: 12, style: .continuous))

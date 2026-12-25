@@ -276,6 +276,7 @@
 "sample.labour" = "Hora de técnico";
 "sample.travel" = "Deslocação";
 "sample.tap" = "Torneira de cozinha, instalada";
+"sample.tap.basin" = "Torneira de lavatório, instalada";
 "sample.tiles" = "Assentar azulejos de parede";
 "q.finish" = "Configurar a minha empresa";
 
@@ -352,6 +353,7 @@
 "job.declined" = "Orçamento recusado";
 "job.sendReminder" = "Enviar lembrete";
 "job.list" = "Encomendas";
+"job.others" = "Outras encomendas";
 "mail.reminder" = "Lembrete por e-mail";
 "mail.body" = "Bom dia,\n\nem anexo: %1$@ %2$@.\n\nCom os melhores cumprimentos\n%3$@";
 "send.share.other" = "Partilhar de outra forma";
@@ -566,7 +568,7 @@
 "paywall.cta.short" = "Testar grátis";
 "paywall.short.trial" = "%1$d dias grátis, depois %2$@ por %3$@";
 "paywall.short.plain" = "%1$@ por %2$@";
-"sample.work.backsplash" = "Painel de azulejos da cozinha";
+"sample.work.bathroom" = "Azulejos da casa de banho";
 "sample.work.showers" = "Trocar torneiras de duche";
 "sample.work.waitingRoom" = "Azulejos na sala de espera";
 "sample.work.tap" = "Trocar torneira da cozinha";
@@ -612,7 +614,6 @@
 "invoices.remind.short" = "Lembrar";
 "send.more" = "e mais %d itens";
 "send.payBy" = "Pagar até %@";
-"customers.settled" = "Sem faturas em aberto";
 "tape.bundle" = "%d faturas";
 "send.items.one" = "1 item, %@ líquido";
 "send.items" = "%d itens, %@ líquido";

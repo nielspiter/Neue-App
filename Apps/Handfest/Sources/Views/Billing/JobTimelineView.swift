@@ -254,11 +254,13 @@ private struct JobScaleSegment: View {
 struct CustomerJobsSection: View {
     @Environment(BillingStore.self) private var store
     let customer: Customer
+    /// Dieser Auftrag steht schon groß darüber.
+    var shownAbove: UUID?
 
     var body: some View {
-        let offers = store.documents(for: customer).filter { $0.kind == .offer }.sorted { $0.issueDate > $1.issueDate }
+        let offers = store.documents(for: customer).filter { $0.kind == .offer && $0.id != shownAbove }.sorted { $0.issueDate > $1.issueDate }
         if !offers.isEmpty {
-            GroupTitle(title: T("job.list"))
+            GroupTitle(title: T(shownAbove == nil ? "job.list" : "job.others"))
             ForEach(offers) { offer in
                 NavigationLink(value: CustomerRoute.job(offer.id)) {
                     row(offer, isLast: offer.id == offers.last?.id)

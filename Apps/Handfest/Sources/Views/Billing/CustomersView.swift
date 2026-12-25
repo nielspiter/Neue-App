@@ -1,12 +1,13 @@
 import SwiftUI
 import PhotoCore
 
-/// Bereich „Kunden“: zuerst, wer noch zahlen muss (mit Summe), dann noch nicht abgerechnete Arbeit, dann alle übrigen; mit Suche; je Kunde Anschrift, Dokumente und „Neue Rechnung“.
+/// Bereich „Kunden“: ein Verzeichnis zum Nachschlagen. Je Kunde die Arbeit, um die es gerade geht, als kleine Zeichnung nach ihrem
+/// Aufmaß, dazu Name, Betrag und Stand. Oben steht, wer noch zahlen muss, dann noch nicht Abgerechnetes, dann alle übrigen.
 struct CustomersView: View {
     @Environment(BillingStore.self) private var store
     @Environment(Navigator.self) private var navigator
     @State private var search = ""
-    @State private var isSearching = false
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var newCustomer: Customer?
     @State private var deleting: Customer?
 
@@ -56,78 +57,12 @@ struct CustomersView: View {
         }
     }
 
-    /// Wer noch etwas schuldet, steht oben, mit der größten überfälligen Summe zuerst; dann, wo noch eine Rechnung zu schreiben ist.
-    @ViewBuilder
     private var rows: some View {
-        let groups = CustomerGroups(list, store: store)
-        if groups.owing.isEmpty, groups.unbilled.isEmpty {
-            settledRows(groups.settled)
-        } else {
-            if !groups.owing.isEmpty {
-                title(T("start.outstanding"), trailing: groups.owing.reduce(0) { $0 + $1.sums.open }.euro)
-                owingTape(groups)
+        ForEach(CustomerGroups(list, store: store).rows(store: store)) { entry in
+            row(entry.customer) {
+                CustomerRow(entry: entry, picture: store.workPicture(for: entry.documentID, prefersSketch: true),
+                            docs: store.documents(for: entry.customer))
             }
-            if !groups.unbilled.isEmpty {
-                title(T("job.toBill"), trailing: groups.unbilled.reduce(0) { $0 + $1.work.cents }.euro)
-                ForEach(groups.unbilled) { entry in
-                    row(entry.customer) {
-                        LedgerRow(title: entry.customer.party.name, subtitle: entry.work.title, amount: entry.work.cents.euro, showsDivider: false)
-                    }
-                }
-            }
-            if !groups.settled.isEmpty {
-                title(T("customers.settled"))
-                settledRows(groups.settled)
-            }
-        }
-    }
-
-    /// Dasselbe Maßband wie bei den Rechnungen, hier je Kunde: am Tag, an dem seine erste offene Rechnung fällig ist oder war. Daneben
-    /// linksbündig Name, Frist und Arbeit. Tippen öffnet den Kunden, langes Drücken löscht ihn (Wischen gäbe es nur für das ganze Band).
-    private func owingTape(_ groups: CustomerGroups) -> some View {
-        TapeList(model: TapeModel(groups.tape(today: store.today), today: store.today), today: store.today) { entry in
-            if let owing = groups.owing.first(where: { $0.id == entry.id }) { owingRow(owing) }
-        }
-        .padding(.top, 4)
-        .listRowInsets(EdgeInsets())
-        .listRowBackground(Color.clear)
-        .listRowSeparator(.hidden)
-    }
-
-    private func owingRow(_ entry: CustomerGroups.Owing) -> some View {
-        Button { navigator.customerPath.append(.customer(entry.id)) } label: {
-            TapeText(title: entry.customer.party.name, amount: entry.sums.open.euro, details: details(entry.sums))
-                .contentShape(Rectangle())
-                .accessibilityElement(children: .combine)
-        }
-        .buttonStyle(.plain)
-        .contextMenu {
-            Button(T("editor.delete"), systemImage: "trash", role: .destructive) { deleting = entry.customer }
-        }
-    }
-
-    private func details(_ sums: CustomerSums) -> [TapeText.Detail] {
-        var details: [TapeText.Detail] = []
-        if let days = sums.nextDue {
-            details.append(TapeText.Detail(text: TapeModel.dueText(days), tone: days < 0 ? .alert : .quiet))
-        } else {
-            details.append(TapeText.Detail(text: T("customers.open")))
-        }
-        if !sums.work.isEmpty { details.append(TapeText.Detail(text: sums.work)) }
-        return details
-    }
-
-    private func title(_ text: String, trailing: String = "") -> some View {
-        GroupTitle(title: text.prefix(1).uppercased() + String(text.dropFirst()), trailing: trailing)
-            .padding(.bottom, 4)
-            .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20))
-            .listRowBackground(Color.clear)
-            .listRowSeparator(.hidden)
-    }
-
-    private func settledRows(_ customers: [Customer]) -> some View {
-        ForEach(customers) { customer in
-            row(customer) { CustomerRow(customer: customer, docs: store.documents(for: customer)) }
         }
     }
 
@@ -140,7 +75,7 @@ struct CustomersView: View {
             .listRowBackground(
                 ZStack(alignment: .bottom) {
                     Color.clear
-                    Hairline().padding(.horizontal, 20)
+                    Hairline().padding(.leading, typeSize.isAccessibilitySize ? 20 : CustomerRow.textX).padding(.trailing, 20)
                 }
             )
             .listRowSeparator(.hidden)
@@ -152,14 +87,14 @@ struct CustomersView: View {
     private var header: some View {
         VStack(spacing: 8) {
             PageHeader(title: T("tab.customers")) {
-                HStack(spacing: 10) {
-                    Button { newCustomer = Customer() } label: { RoundIcon(symbol: "person.badge.plus") }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(T("customer.new"))
-                    if !store.customers.isEmpty { SearchToggle(isSearching: $isSearching, text: $search) }
-                }
+                Button { newCustomer = Customer() } label: { RoundIcon(symbol: "person.badge.plus") }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(T("customer.new"))
             }
-            if isSearching { SearchBox(prompt: T("customer.search"), text: $search) }
+            if !store.customers.isEmpty {
+                SearchBox(prompt: T("customer.search"), text: $search, isFocusedAtOnce: false)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            }
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 8)
@@ -183,17 +118,83 @@ struct CustomersView: View {
     }
 }
 
-/// Kunde ohne offene Rechnung: die letzte Arbeit, sonst Ort und Dokumente.
+/// Ein Kunde im Verzeichnis: links die Arbeit als Zeichnung, daneben Name und Betrag, darunter die Arbeit und ihr Stand.
 struct CustomerRow: View {
-    let customer: Customer
+    let entry: CustomerGroups.Row
+    let picture: WorkPicture
     let docs: [BillingDocument]
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    /// Linke Kante der Schrift: Rand, Zeichnung, Abstand.
+    static let textX: CGFloat = 108
 
     var body: some View {
+        Group {
+            if typeSize.isAccessibilitySize { stacked } else { sideBySide }
+        }
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+
+    private var sideBySide: some View {
+        HStack(spacing: 16) {
+            WorkFigure(picture: picture)
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    name.lineLimit(2)
+                    Spacer(minLength: 0)
+                    if entry.cents > 0 { amount.fixedSize() }
+                }
+                Text(work).font(.app(.subheadline)).foregroundStyle(Palette.muted).lineLimit(2)
+                stateLine
+            }
+        }
+        .multilineTextAlignment(.leading)
+        .padding(.vertical, 11)
+        .frame(minHeight: 84)
+    }
+
+    /// Sehr große Schrift: untereinander über die ganze Breite. Nur eine gemessene Wand oder ein Foto bleibt als Bild darüber.
+    private var stacked: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            switch picture {
+            case .sketch, .photo: WorkFigure(picture: picture, size: CGSize(width: 144, height: 96)).padding(.bottom, 8)
+            case .amount, .none: EmptyView()
+            }
+            name
+            if entry.cents > 0 { amount.minimumScaleFactor(0.6) }
+            stateLine
+            Text(work.stackedParts).font(.app(.subheadline)).foregroundStyle(Palette.muted)
+        }
+        .multilineTextAlignment(.leading)
+        .padding(.vertical, 16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var name: some View { Text(entry.customer.party.name).font(.app(.body, .medium)).foregroundStyle(Palette.ink) }
+
+    private var amount: some View {
+        Text(entry.cents.euro).font(.app(.body)).monospacedDigit().lineLimit(1).foregroundStyle(Palette.ink)
+    }
+
+    @ViewBuilder
+    private var stateLine: some View {
+        switch entry.state {
+        case .owing(let days):
+            let isLate = (days ?? 0) < 0
+            Text(days.map { TapeModel.dueText($0) } ?? T("customers.open"))
+                .font(.app(.subheadline, isLate ? .medium : .regular))
+                .foregroundStyle(isLate ? Palette.alert : Palette.muted)
+        case .unbilled: Text(T("job.toBill")).font(.app(.subheadline)).foregroundStyle(Palette.muted)
+        case .settled: EmptyView()
+        }
+    }
+
+    /// Ohne benannte Arbeit: Ort und Zahl der Dokumente.
+    private var work: String {
+        guard entry.work.isEmpty else { return entry.work }
         let count = docs.count == 1 ? T("customers.doc.one") : T("customers.docs", docs.count)
-        let place = [customer.party.city, count].filter { !$0.isEmpty }.joined(separator: " · ")
-        let work = docs.lastWork
-        LedgerRow(title: customer.party.name, subtitle: work.isEmpty ? place : work, showsDivider: false)
-            .accessibilityElement(children: .combine)
+        return [entry.customer.party.city, count].filter { !$0.isEmpty }.joined(separator: " · ")
     }
 }
 
@@ -206,6 +207,8 @@ struct CustomerSums {
     let nextDue: Int?
     /// Die Arbeit der Rechnung, die zuerst fällig ist oder war.
     let work: String
+    /// Diese Rechnung.
+    let documentID: UUID?
 
     init(_ docs: [BillingDocument], store: BillingStore) {
         let owing = docs.filter { [.sent, .overdue, .partlyPaid].contains(store.status(of: $0)) && $0.kind != .offer }
@@ -214,11 +217,13 @@ struct CustomerSums {
         let first = owing.filter { $0.dueDate != nil }.min { ($0.dueDate ?? .distantFuture) < ($1.dueDate ?? .distantFuture) } ?? owing.first
         nextDue = first?.dueDate.map { store.today.days(to: $0) }
         work = first?.workTitle ?? ""
+        documentID = first?.id
         overdue = docs.filter { store.status(of: $0) == .overdue }.reduce(0) { $0 + $1.totals.dueCents }
     }
 }
 
-/// Kunde ansehen: Anschrift, was offen ist, neue Rechnung oder neues Angebot, Aufträge und alle Dokumente.
+/// Kunde ansehen: groß der Auftrag, um den es geht, mit Bild, offenem Betrag und Lineal; darunter Anschrift, weitere Aufträge und alle
+/// Dokumente. Ist nichts offen, steht die Anschrift zuerst.
 struct CustomerDetailView: View {
     @Environment(BillingStore.self) private var store
     @Environment(Navigator.self) private var navigator
@@ -238,8 +243,9 @@ struct CustomerDetailView: View {
 
     var body: some View {
         if let customer = store.data.customers.first(where: { $0.id == customerID }) {
-            page(customer)
-                .subpage("") { menu(customer) }
+            let current = lead(customer)
+            page(customer, current)
+                .subpage(current == nil ? "" : customer.party.name) { menu(customer) }
                 .sendSheet($remindID)
                 .sheet(isPresented: $editing) {
                     NavigationStack { CustomerForm(customer: customer, isNew: false) }
@@ -249,20 +255,61 @@ struct CustomerDetailView: View {
         }
     }
 
-    private func page(_ customer: Customer) -> some View {
+    /// Worum es bei diesem Kunden gerade geht: seine offenen Rechnungen, sonst der größte noch nicht abgerechnete Auftrag.
+    private enum Lead: Equatable {
+        /// `documentID`: die eine offene Rechnung; bei mehreren `nil`, dann nennt jede ihre Arbeit am Band.
+        case owing(documentID: UUID?, work: String)
+        case unbilled(UnbilledWork)
+
+        var documentID: UUID? {
+            switch self {
+            case .owing(let id, _): id
+            case .unbilled(let work): work.documentID
+            }
+        }
+        var title: String {
+            switch self {
+            case .owing(_, let work): work
+            case .unbilled(let work): work.title
+            }
+        }
+    }
+
+    private func lead(_ customer: Customer) -> Lead? {
+        let docs = store.documents(for: customer)
+        if CustomerSums(docs, store: store).open > 0 {
+            let open = outstanding(docs)
+            return open.count == 1 ? .owing(documentID: open[0].id, work: open[0].workTitle) : .owing(documentID: nil, work: "")
+        }
+        return store.unbilledJobs(for: customer).first.map { .unbilled($0) }
+    }
+
+    private func outstanding(_ docs: [BillingDocument]) -> [BillingDocument] {
+        docs.filter { $0.kind != .offer && store.invoiceGroup(of: $0).countsAsOpen }
+    }
+
+    private func page(_ customer: Customer, _ lead: Lead?) -> some View {
         let docs = store.documents(for: customer)
         return FooterPage {
             VStack(alignment: .leading, spacing: 0) {
+                if let lead {
+                    leadHeader(lead)
+                    switch lead {
+                    case .owing: owed(docs)
+                    case .unbilled(let work): toBill(work)
+                    }
+                    Hairline().padding(.horizontal, 20).padding(.top, 20)
+                }
                 SideBySide(alignment: .top) {
-                    contact(customer.party)
+                    contact(customer.party, showsName: lead == nil)
                 } trailing: {
                     reach(customer.party)
                 }
                 .padding(.horizontal, 20)
-                owed(docs)
+                .padding(.top, lead == nil ? 0 : 18)
                 VStack(alignment: .leading, spacing: 0) {
                     // s7: Aufträge (Angebot mit seinen Rechnungen) mit Verlauf.
-                    CustomerJobsSection(customer: customer)
+                    CustomerJobsSection(customer: customer, shownAbove: shownJob(lead))
                     if !docs.isEmpty {
                         GroupTitle(title: T("customer.documents"))
                         ForEach(docs) { doc in
@@ -276,8 +323,10 @@ struct CustomerDetailView: View {
                 .padding(.horizontal, 20)
             }
         } footer: {
-            // Genau ein Hauptknopf: was bei diesem Kunden dran ist, sonst eine neue Rechnung.
-            if let step = store.nextStep(for: customer) {
+            // Genau ein Hauptknopf: was bei dem Auftrag oben dran ist, sonst eine neue Rechnung.
+            if let draft = leadDraft(lead) {
+                Button(T("offer.openInvoice")) { navigator.open(draft) }.buttonStyle(InkPillStyle())
+            } else if let step = shownJob(lead).flatMap({ store.nextStep(forOffer: $0) }) ?? store.nextStep(for: customer) {
                 Button(step.title) { take(step) }.buttonStyle(InkPillStyle())
             } else {
                 Button(T("customer.newInvoice")) { start(.invoice, for: customer) }.buttonStyle(InkPillStyle())
@@ -314,53 +363,116 @@ struct CustomerDetailView: View {
         }
     }
 
-    private func contact(_ party: Party) -> some View {
+    /// Der Auftrag steht schon groß oben und fehlt darum in der Liste darunter.
+    private func shownJob(_ lead: Lead?) -> UUID? {
+        guard case .unbilled(let work)? = lead else { return nil }
+        return work.documentID
+    }
+
+    /// Oben steht ein angefangener Entwurf ohne Angebot: dann führt der Hauptknopf zu ihm.
+    private func leadDraft(_ lead: Lead?) -> BillingDocument? {
+        guard let id = shownJob(lead), let doc = store.document(id), doc.kind != .offer else { return nil }
+        return doc
+    }
+
+    /// Name und Bild der Arbeit; ein Tipp öffnet den Auftrag oder die Rechnung.
+    @ViewBuilder
+    private func leadHeader(_ lead: Lead) -> some View {
+        if !lead.title.isEmpty {
+            Button { open(lead) } label: {
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack(spacing: 10) {
+                        Text(lead.title)
+                            .font(.appSize(30, .semibold, relativeTo: .title))
+                            .foregroundStyle(Palette.ink)
+                            .multilineTextAlignment(.leading)
+                        Spacer(minLength: 0)
+                        RowArrow()
+                    }
+                    .padding(.horizontal, 20)
+                    WorkBanner(picture: store.workPicture(for: lead.documentID))
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .combine)
+        }
+    }
+
+    private func open(_ lead: Lead) {
+        guard let id = lead.documentID, let doc = store.document(id) else { return }
+        if doc.kind == .offer { navigator.customerPath.append(.job(id)) } else { navigator.open(doc) }
+    }
+
+    /// Was von diesem Auftrag noch keine Rechnung hat; am Lineal, wie viel schon bezahlt ist.
+    private func toBill(_ work: UnbilledWork) -> some View {
+        let line = store.timeline(forOffer: work.documentID)
+        return VStack(alignment: .leading, spacing: 0) {
+            BigAmount(text: work.cents.euro)
+            Text(T("job.toBill")).font(.app(.body)).foregroundStyle(Palette.muted)
+            if let line, let share = JobShare(line) {
+                JobShareScale(share: share, height: 52).padding(.top, 14)
+                if line.paidCents > 0 {
+                    Text(T("job.paidOf", line.paidCents.euro.unbroken, max(line.offerCents, line.paidCents + line.openCents).euro.unbroken))
+                        .font(.app(.subheadline))
+                        .monospacedDigit()
+                        .foregroundStyle(Palette.ink)
+                        .padding(.top, 8)
+                }
+            }
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 10)
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Anschrift, Telefon und E-Mail; der Name nur, wenn er nicht schon im Kopf der Seite steht.
+    private func contact(_ party: Party, showsName: Bool) -> some View {
         let address = DocumentPDF.lines(party).components(separatedBy: "\n").dropFirst().filter { !$0.isEmpty }
         let lines = Array(address) + [party.phone, party.email].filter { !$0.isEmpty }
         return VStack(alignment: .leading, spacing: 4) {
-            Text(party.name)
-                .font(.appSize(30, .semibold, relativeTo: .title))
-                .foregroundStyle(Palette.ink)
-                .accessibilityAddTraits(.isHeader)
+            if showsName {
+                Text(party.name)
+                    .font(.appSize(30, .semibold, relativeTo: .title))
+                    .foregroundStyle(Palette.ink)
+                    .accessibilityAddTraits(.isHeader)
+            }
             Text(lines.joined(separator: "\n"))
-                .font(.app(.subheadline))
-                .foregroundStyle(Palette.muted)
+                .font(.app(showsName ? .subheadline : .body))
+                .foregroundStyle(showsName ? Palette.muted : Palette.ink)
                 .textSelection(.enabled)
         }
     }
 
     /// Was dieser Kunde schuldet, als Zahl und am selben Maßband wie auf der Startseite.
-    @ViewBuilder
     private func owed(_ docs: [BillingDocument]) -> some View {
-        let outstanding = docs.filter { $0.kind != .offer && store.invoiceGroup(of: $0).countsAsOpen }
+        let open = outstanding(docs)
         let sums = CustomerSums(docs, store: store)
-        if sums.open > 0 {
+        let model = TapeModel(open.map(TapeModel.Entry.init(due:)), today: store.today)
+        return VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 0) {
-                VStack(alignment: .leading, spacing: 0) {
-                    BigAmount(text: sums.open.euro)
-                    Text(sums.overdue == 0 ? T("start.outstanding")
-                         : (sums.overdue == sums.open ? T("start.overdue") : T("start.overdueSum", sums.overdue.euro.unbroken)))
-                        .font(.app(.subheadline))
-                        .foregroundStyle(sums.overdue > 0 ? Palette.alert : Palette.muted)
-                }
-                .padding(.horizontal, 20)
-                .accessibilityElement(children: .combine)
-                let model = TapeModel(outstanding.map(TapeModel.Entry.init(due:)), today: store.today)
-                TapeList(model: model, today: store.today) { entry in
-                    if let doc = store.document(entry.id) { owedRow(doc) }
-                }
-                .padding(.top, 20)
+                BigAmount(text: sums.open.euro)
+                Text(sums.overdue == 0 ? T("start.outstanding")
+                     : (sums.overdue == sums.open ? T("start.overdue") : T("start.overdueSum", sums.overdue.euro.unbroken)))
+                    .font(.app(.body))
+                    .foregroundStyle(sums.overdue > 0 ? Palette.alert : Palette.muted)
             }
-            .padding(.top, 14)
+            .padding(.horizontal, 20)
+            .accessibilityElement(children: .combine)
+            TapeList(model: model, today: store.today) { entry in
+                if let doc = store.document(entry.id) { owedRow(doc, isOnly: open.count == 1) }
+            }
+            .padding(.top, 20)
         }
+        .padding(.top, 10)
     }
 
-    private func owedRow(_ doc: BillingDocument) -> some View {
+    /// `isOnly`: Die Arbeit steht schon groß oben, hier genügt die Nummer.
+    private func owedRow(_ doc: BillingDocument, isOnly: Bool) -> some View {
         let days = doc.dueDate.map { store.today.days(to: $0) }
         let isLate = store.invoiceGroup(of: doc) == .overdue
         return Button { navigator.open(doc) } label: {
-            // Was für eine Arbeit es war; die Nummer steht unten bei den Dokumenten.
-            TapeText(title: doc.workTitle.isEmpty ? (doc.kind.title + " " + doc.number).unbroken : doc.workTitle, amount: doc.totals.dueCents.euro,
+            TapeText(title: isOnly || doc.workTitle.isEmpty ? (doc.kind.title + " " + doc.number).unbroken : doc.workTitle, amount: doc.totals.dueCents.euro,
                      details: days.map { [TapeText.Detail(text: TapeModel.dueText($0), tone: isLate ? .alert : .quiet)] } ?? [])
                 .contentShape(Rectangle())
                 .accessibilityElement(children: .combine)

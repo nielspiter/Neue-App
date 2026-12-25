@@ -8,11 +8,15 @@ enum WorkPicture: Equatable, Sendable {
     case amount(number: String, unit: String)
     case none
 
-    /// `documents`: alles, was zum selben Auftrag gehört, das gezeigte Dokument zuerst.
-    init(_ documents: [BillingDocument]) {
-        if let name = documents.lazy.compactMap(\.photoFileNames.first).first {
+    /// `documents`: alles, was zum selben Auftrag gehört, das gezeigte Dokument zuerst. `prefersSketch`: Das Aufmaß geht dem Foto vor
+    /// (Kundenliste, dort sind die Arbeiten als Wände vergleichbar).
+    init(_ documents: [BillingDocument], prefersSketch: Bool = false) {
+        let sketch = documents.lazy.compactMap(\.mainSketch).first
+        if prefersSketch, let sketch {
+            self = .sketch(sketch)
+        } else if let name = documents.lazy.compactMap(\.photoFileNames.first).first {
             self = .photo(name)
-        } else if let sketch = documents.lazy.compactMap(\.mainSketch).first {
+        } else if let sketch {
             self = .sketch(sketch)
         } else if let item = documents.lazy.compactMap(\.mainItem).first {
             let number = item.unit == .squareMetre ? SiteMeasurement.metres(item.quantityMilli) : Input.text(milli: item.quantityMilli)
@@ -41,10 +45,10 @@ extension BillingDocument {
 
 extension BillingStore {
     /// Das Bild zu einem Dokument, auch aus dem Angebot und den übrigen Rechnungen desselben Auftrags.
-    func workPicture(for id: UUID?) -> WorkPicture {
+    func workPicture(for id: UUID?, prefersSketch: Bool = false) -> WorkPicture {
         guard let id, let doc = document(id) else { return .none }
         let offerID = doc.kind == .offer ? doc.id : doc.convertedFrom
         let related = offerID.map { offer in [document(offer)].compactMap { $0 } + invoices(fromOffer: offer) } ?? []
-        return WorkPicture([doc] + related.filter { $0.id != id })
+        return WorkPicture([doc] + related.filter { $0.id != id }, prefersSketch: prefersSketch)
     }
 }

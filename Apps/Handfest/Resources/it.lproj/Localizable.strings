@@ -276,6 +276,7 @@
 "sample.labour" = "Ora di tecnico";
 "sample.travel" = "Diritto di chiamata";
 "sample.tap" = "Miscelatore da cucina, installato";
+"sample.tap.basin" = "Miscelatore da lavabo, installato";
 "sample.tiles" = "Posa di piastrelle a parete";
 "q.finish" = "Configura la mia attività";
 
@@ -352,6 +353,7 @@
 "job.declined" = "Preventivo rifiutato";
 "job.sendReminder" = "Invia sollecito";
 "job.list" = "Commesse";
+"job.others" = "Altre commesse";
 "mail.reminder" = "Sollecito via e-mail";
 "mail.body" = "Buongiorno,\n\nin allegato: %1$@ %2$@.\n\nCordiali saluti\n%3$@";
 "send.share.other" = "Condividi in altro modo";
@@ -566,7 +568,7 @@
 "paywall.cta.short" = "Prova gratis";
 "paywall.short.trial" = "%1$d giorni gratis, poi %2$@ per %3$@";
 "paywall.short.plain" = "%1$@ per %2$@";
-"sample.work.backsplash" = "Paraschizzi cucina";
+"sample.work.bathroom" = "Piastrelle del bagno";
 "sample.work.showers" = "Sostituire i miscelatori doccia";
 "sample.work.waitingRoom" = "Piastrelle in sala d’attesa";
 "sample.work.tap" = "Sostituire il miscelatore da cucina";
@@ -612,7 +614,6 @@
 "invoices.remind.short" = "Sollecita";
 "send.more" = "e altre %d voci";
 "send.payBy" = "Da pagare entro il %@";
-"customers.settled" = "Nessuna fattura aperta";
 "tape.bundle" = "%d fatture";
 "send.items.one" = "1 voce, %@ netto";
 "send.items" = "%d voci, %@ netto";
