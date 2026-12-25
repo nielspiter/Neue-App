@@ -739,6 +739,11 @@ struct NewTodayView: View {
                     applyCalendar(Z2TodayCalendar.picked(picked, in: calendarState, today: .now,
                                                          calendar: Z2CalendarZoom.calendar()))
                 }
+                // GP-0381: unter dem Monat der angetippte Tag; der Kalender bleibt bis „OK“ offen.
+                if Z2TodayHead.isOn(), isStage2, calendarZoom == .month {
+                    Z2CalendarDay(title: isToday ? T("gp355.today") : day.formatted(.dateTime.weekday(.wide).day().month(.wide)),
+                                  energy: calendarDayEnergy, meals: eatenMeals, showsNumbers: rowsShowNumbers) { editMeal = $0 }
+                }
                 if Z2TodayHead.isOn() { calendarActions }
             }
             .frame(minHeight: Z2TodayHead.isOn() ? pageHeight : 0, alignment: .top)
@@ -751,6 +756,11 @@ struct NewTodayView: View {
         } else {
             weekStrip
         }
+    }
+
+    private var calendarDayEnergy: String? {
+        guard rowsShowNumbers, !todayMeals.isEmpty else { return nil }
+        return T("nt3.row.kcal", ApproxDisplay.kcalNumber(todayMeals.totals.kcal, estimate: todayMeals.hasEstimates))
     }
 
     /// Monat oder Jahr sind an Ort und Stelle aufgeklappt.

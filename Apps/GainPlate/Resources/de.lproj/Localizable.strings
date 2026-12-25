@@ -6014,3 +6014,8 @@
 "gp377.items.check" = "%d Zutaten prüfen";
 "gp377.items.check.one" = "1 Zutat prüfen";
 "gp379.profile.display.d" = "Hell oder dunkel, dazu Gewicht, Größe und Energie in deiner Einheit.";
+
+/* GP-0381 */
+"gp381.calendar.plain" = "Blaue Fläche: ohne Foto eingetragen";
+"gp381.meals.rim" = "Der Rand zeigt deinen Tag: grau ist gegessen, blau käme dazu.";
+"gp381.profile.weight" = "Zielgewicht %@";

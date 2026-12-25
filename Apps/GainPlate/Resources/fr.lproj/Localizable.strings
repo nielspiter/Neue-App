@@ -6014,3 +6014,8 @@
 "gp377.items.check" = "Vérifier %d ingrédients";
 "gp377.items.check.one" = "Vérifier 1 ingrédient";
 "gp379.profile.display.d" = "Clair ou sombre, et tes unités pour le poids, la taille et l’énergie.";
+
+/* GP-0381 */
+"gp381.calendar.plain" = "Zone bleue : ajouté sans photo";
+"gp381.meals.rim" = "Le bord montre ta journée : en gris, ce qui est mangé, en bleu, ce qui s’ajouterait.";
+"gp381.profile.weight" = "Poids visé : %@";

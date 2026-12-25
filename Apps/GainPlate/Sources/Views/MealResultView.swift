@@ -66,6 +66,7 @@ struct MealResultView: View {
     static let photoHeight: CGFloat = 192
     /// Weicher Auslauf über dem festen Knopf.
     static let footFade: CGFloat = 24
+    private var fadeHeight: CGFloat { typeSize.isAccessibilitySize ? 72 : Self.footFade }
     /// Der Tagesteller ragt rechts so weit über die Oberkante des Blatts.
     static let plateSide: CGFloat = 164
     static let plateLift: CGFloat = 70
@@ -78,6 +79,8 @@ struct MealResultView: View {
     /// Die eine Rückfrage je Teller (Portion oder Fett): offen, beantwortet oder übersprungen.
     @State private var questionState: QuestionState = ScreenshotSupport.fatShot != nil ? .answered
         : (ScreenshotSupport.fatUnknownShot ? .skipped : .open)
+    /// GP-0381: Die Öl-Frage ist aufgeklappt (Menge gewählt oder Zeile angetippt).
+    @State private var fatAsked = false
     @State private var portionAnswer: PortionAnswer?
     /// Antwort auf die Frage nach der Teller- oder Schüsselgröße (Rezept-Fassung 6).
     @State private var plateAnswer: PlateSizeAnswer?
@@ -193,6 +196,7 @@ struct MealResultView: View {
             excluded = []
             gramEdits = [:]
             questionState = .open
+            fatAsked = false
             fat = nil
             if portionAnswer != nil || plateAnswer != nil { portion = 1 }
             portionAnswer = nil
@@ -314,7 +318,7 @@ struct MealResultView: View {
                 .padding(.horizontal, 20)
                 .padding(.top, 24)
                 // Die letzte Zeile bleibt über dem Auslauf lesbar.
-                .padding(.bottom, GPSpace.section + Self.footFade)
+                .padding(.bottom, GPSpace.section + fadeHeight)
                 .gpReadableWidth()
                 .frame(maxWidth: .infinity)
                 .background(SurfaceStyle.current.background.color,
@@ -381,14 +385,10 @@ struct MealResultView: View {
                 }
             }
             // Die eine Frage bleibt nach der Antwort an ihrer Stelle, damit unter dem Finger nichts springt.
-            if question != .none { questionCard }
-            // GP-0380: Die Folge für den Tag rollt mit; der Fuß bleibt niedrig, damit die Frage darüber ganz zu sehen ist.
-            if let after = afterLine {
-                Text(after)
-                    // Klein genug für eine Zeile, auch auf dem kleinen iPhone.
-                    .font(typeSize.isAccessibilitySize ? .body : .footnote)
-                    .foregroundColor(SurfaceStyle.current.secondaryText.color)
-                    .fixedSize(horizontal: false, vertical: true)
+            if question == .fat, !showsFatQuestion {
+                fatRow
+            } else if question != .none {
+                questionCard
             }
             VStack(alignment: .leading, spacing: 14) {
                 VStack(alignment: .leading, spacing: 8) {
@@ -421,6 +421,13 @@ struct MealResultView: View {
             VStack(alignment: .leading, spacing: 4) {
                 figureText.lineLimit(1).minimumScaleFactor(0.45)
                     .contentTransition(.numericText())
+                // GP-0381: Was die Zahl für den Tag heißt, steht direkt unter ihr und vor allem Kleinen.
+                if let after = afterLine {
+                    Text(after)
+                        .font(typeSize.isAccessibilitySize ? Font.body : Font.subheadline.weight(.medium))
+                        .foregroundColor(SurfaceStyle.current.primaryText.color)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 if let rangeLine = Z2PhotoRange.line(low: range.low, high: range.high, enabled: Z2PhotoRange.isOn()),
                    let shortLine = Z2PhotoRange.line(low: range.low, high: range.high, enabled: true, showsOrigin: false) {
                     // Die Herkunft steht dabei, wenn sie in die Zeile passt; das Foto darüber sagt sie ohnehin.
@@ -440,7 +447,7 @@ struct MealResultView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(ResultWording.mainLine(eaten: eaten, portion: portion, kcal: scaled.kcal))
-            .accessibilityValue(showsVeryRough ? T("one.rough") : "")
+            .accessibilityValue([afterLine, showsVeryRough ? T("one.rough") : nil].compactMap { $0 }.joined(separator: " "))
             .accessibilityHint(resultHint)
             if smallShown && eaten != .custom { amountYourselfButton }
         }
@@ -1089,6 +1096,34 @@ struct MealResultView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
+    /// GP-0381: Erst die Menge, dann die Öl-Frage. Offen steht sie nach der Wahl der Menge, nach dem Tipp auf die Zeile
+    /// oder wenn sie schon beantwortet ist.
+    private var showsFatQuestion: Bool { fatAsked || eaten != .all || questionState != .open }
+
+    /// Bis dahin eine ruhige Zeile mit derselben Frage; ein Tipp klappt die Antworten auf.
+    private var fatRow: some View {
+        Button {
+            Haptics.tick()
+            withAnimation(.snappy) { fatAsked = true }
+        } label: {
+            HStack(spacing: 12) {
+                Text(T("fat.question"))
+                    .font(.callout)
+                    .foregroundColor(SurfaceStyle.current.primaryText.color)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: "chevron.down")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundColor(SurfaceStyle.current.secondaryText.color)
+                    .accessibilityHidden(true)
+            }
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
     @ViewBuilder
     private var macroChips: some View {
         // GP-0319 (D27): in Stufe 2 die Nährwerte wie im Kopf der Mahlzeit-Ansicht (neue Oberfläche).
@@ -1426,7 +1461,8 @@ struct MealResultView: View {
                 .ignoresSafeArea(edges: .bottom)
                 .overlay(alignment: .top) {
                     if usesSheet {
-                        Z2FootFade(height: Self.footFade).offset(y: -Self.footFade)
+                        // GP-0381: In größter Schrift höher, sonst ragt eine halbe Zeile über dem Knopf hervor.
+                        Z2FootFade(height: fadeHeight).offset(y: -fadeHeight)
                     } else {
                         Rectangle().fill(SurfaceStyle.current.cardBorder.color).frame(height: 1)
                     }
@@ -1537,7 +1573,11 @@ struct MealResultView: View {
     }
 
     private func chooseEaten(_ share: EatenShare) {
-        withAnimation(.snappy) { eaten = share }
+        withAnimation(.snappy) {
+            eaten = share
+            // GP-0381: Die Menge steht, jetzt ist die Öl-Frage dran.
+            fatAsked = true
+        }
         if share == .custom { portionFocus += 1 }
     }
 

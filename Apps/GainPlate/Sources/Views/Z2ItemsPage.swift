@@ -136,7 +136,8 @@ struct Z2ItemsPage: View {
                 .frame(maxWidth: .infinity)
             }
             .overlay(alignment: .bottom) {
-                Z2FootFade()
+                // Kurz, damit die letzte Zutat des ersten Bildes ganz lesbar bleibt (GP-0381).
+                Z2FootFade(height: 24)
             }
             footer
         }

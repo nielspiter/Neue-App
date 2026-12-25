@@ -237,7 +237,27 @@ struct Z2CalendarPanel: View {
                 }
             }
             .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-            if sum != Z2LevelLegend.Counts() { Z2LevelLegend(counts: sum) }
+            VStack(alignment: .leading, spacing: style.spacing.s) {
+                if sum != Z2LevelLegend.Counts() { Z2LevelLegend(counts: sum) }
+                if Self.hasPlainPiece(info.values) { plainPieceLegend }
+            }
+        }
+    }
+
+    /// GP-0381: Liegt auf einem der Teller ein Stück ohne Foto? Nur dann wird die blaue Fläche erklärt.
+    static func hasPlainPiece<Marks: Sequence>(_ marks: Marks) -> Bool where Marks.Element == Z2DayMark {
+        marks.contains { mark in
+            mark.plate?.segments.contains { mark.photos[$0.id] == nil } ?? false
+        }
+    }
+
+    private var plainPieceLegend: some View {
+        HStack(spacing: style.spacing.s) {
+            Circle().fill(Z2PlateTone.pieceSmall.color).frame(width: 14, height: 14).accessibilityHidden(true)
+            Text(T("gp381.calendar.plain"))
+                .font(.subheadline)
+                .foregroundColor(style.primaryText.color)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 

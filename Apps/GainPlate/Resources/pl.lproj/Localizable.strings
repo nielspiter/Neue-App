@@ -6014,3 +6014,8 @@
 "gp377.items.check" = "Sprawdź składniki: %d";
 "gp377.items.check.one" = "Sprawdź 1 składnik";
 "gp379.profile.display.d" = "Jasny lub ciemny wygląd oraz waga, wzrost i energia w wybranych przez ciebie jednostkach.";
+
+/* GP-0381 */
+"gp381.calendar.plain" = "Niebieskie pole: wpis bez zdjęcia";
+"gp381.meals.rim" = "Brzeg pokazuje twój dzień: szary to zjedzone, niebieski to, co by doszło.";
+"gp381.profile.weight" = "Waga docelowa: %@";

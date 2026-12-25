@@ -120,7 +120,9 @@ enum Recipe {
 
     /// Immer dieselbe sachliche Überschrift: kein Körperziel als Verkaufsargument (Urteil Astra 2, Punkt 10).
     /// Bezahlmodell 30.11.2026: zwei Versprechen („Bequemer erfassen“, „Besser planen“), nur Gebautes, ehrlich benannt.
-    static func paywall() -> PaywallContent {
+    /// `largeType`: Bei Bedienungshilfen-Größen stellt der Kern das Schild über den Jahrespreis. Dort steht dann nur
+    /// „Günstiger pro Monat“ in Worten, damit kein Monatspreis über dem echten Preis steht (GP-0381).
+    static func paywall(largeType: Bool = false) -> PaywallContent {
         var content = PaywallContent(
             headline: T("pay5.headline"),
             // GP-0376: was das Bild darüber zeigt; die Tagesgrenzen stehen klein unter dem Knopf (`freeNote`).
@@ -143,7 +145,7 @@ enum Recipe {
             freeNote: T("gp376.pay.free", PremiumGate.trialDailyCap, PremiumGate.dailyCap)
         )
         // GP-0372 (D10): der umgerechnete Monatspreis in Zahlen, aus StoreKit gerechnet.
-        content.monthlyPriceFormat = T("gp372.pay.perMonth")
+        content.monthlyPriceFormat = largeType ? nil : T("gp372.pay.perMonth")
         // GP-0373: drei Vorteile als ruhige Zeilen vor dem Preis; Test, Abbuchung und Kündigen stehen genau einmal unten.
         content.calmBrief = true
         // GP-0375: zwei Kacheln nebeneinander, darunter der Test des gewählten Abos als Weg mit Datum und Betrag.

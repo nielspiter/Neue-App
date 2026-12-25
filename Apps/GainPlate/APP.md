@@ -538,3 +538,17 @@ Wo dieser Abschnitt älteren widerspricht, gilt dieser.
 - **Kleine Teller:** jede Mahlzeit ist ein Stück; erst ab der siebten stehen die kleinsten zusammen (`miniLimit`).
 - **Heute:** Unter „Zielbereich“ stehen die Grenzen klein in Zahlen, wenn der Satz sie nicht nennt und der Teller Platz lässt.
 - **Mahlzeiten:** „98-mal eingetragen“ entfällt; die Zeile zeigt Foto (falls vorhanden), Name und kcal.
+
+## GP-0381 (25.12.2026): Der Teller auf jeder Seite, weniger auf einmal (gültiger Stand)
+
+Wo dieser Abschnitt älteren widerspricht, gilt dieser.
+
+- **Ergebnis:** „Danach fehlen noch …“ steht direkt unter der Kalorienzahl. Die Öl-Frage ist erst eine ruhige Zeile unter der
+  Menge und klappt nach der Wahl der Menge oder auf Tipp auf (`fatRow`); an der Rechnung ändert sich nichts.
+- **Mahlzeiten:** Der Rand um jedes Gericht ist der heutige Teller: grau gegessen, blau dieses Gericht, orange dahinter
+  (`Z2DishRim`). Ohne Zahlen oder ohne Plan nur das Foto.
+- **Kalender:** Unter dem Monat steht der angetippte Tag mit Summe und Mahlzeiten (`Z2CalendarDay`); der Monat bleibt bis „OK“ offen.
+  „Blaue Fläche: ohne Foto eingetragen“ steht nur da, wenn ein Teller eine solche Fläche hat.
+- **Profil:** Die Gruppen des Inhabers bleiben. „Mein Ziel“ in „Oft gebraucht“ trägt den Zielteller groß, mit Grenzen und Zielgewicht.
+- **Größte Schrift:** Bezahlseite ohne Monatspreis über dem Jahrespreis (`Recipe.paywall(largeType:)`), Auslauf im Ergebnis höher,
+  „Zielbereich“ auf „Heute“ in den größten Stufen ganz unter dem ersten Bild.

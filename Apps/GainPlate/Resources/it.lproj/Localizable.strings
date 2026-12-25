@@ -6014,3 +6014,8 @@
 "gp377.items.check" = "Controlla %d ingredienti";
 "gp377.items.check.one" = "Controlla 1 ingrediente";
 "gp379.profile.display.d" = "Chiaro o scuro, più peso, altezza ed energia nelle unità che scegli.";
+
+/* GP-0381 */
+"gp381.calendar.plain" = "Area blu: aggiunto senza foto";
+"gp381.meals.rim" = "Il bordo mostra la tua giornata: grigio è già mangiato, blu si aggiungerebbe.";
+"gp381.profile.weight" = "Peso obiettivo: %@";

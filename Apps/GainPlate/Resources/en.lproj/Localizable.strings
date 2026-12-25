@@ -6013,3 +6013,8 @@
 "gp377.items.check" = "Check %d ingredients";
 "gp377.items.check.one" = "Check 1 ingredient";
 "gp379.profile.display.d" = "Light or dark, plus weight, height and energy in your unit.";
+
+/* GP-0381 */
+"gp381.calendar.plain" = "Blue area: logged without a photo";
+"gp381.meals.rim" = "The rim shows your day: grey is eaten, blue is what this adds.";
+"gp381.profile.weight" = "Goal weight %@";

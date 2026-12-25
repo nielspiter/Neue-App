@@ -6014,3 +6014,8 @@
 "gp377.items.check" = "%d ingrediënten controleren";
 "gp377.items.check.one" = "1 ingrediënt controleren";
 "gp379.profile.display.d" = "Licht of donker, plus gewicht, lengte en energie in de eenheden die jij kiest.";
+
+/* GP-0381 */
+"gp381.calendar.plain" = "Blauw vlak: ingevoerd zonder foto";
+"gp381.meals.rim" = "De rand toont je dag: grijs is gegeten, blauw komt erbij.";
+"gp381.profile.weight" = "Streefgewicht %@";

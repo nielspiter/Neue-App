@@ -225,7 +225,7 @@ struct Z2WeekAverageRows: View {
                 row(T(rest.key), rest.value)
             }
             if let bmi {
-                bmiRow(bmi).padding(.top, (eaten ?? 0) > 0 || balance != nil ? style.spacing.xl : 0)
+                bmiRow(bmi)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

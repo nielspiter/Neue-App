@@ -44,7 +44,11 @@ struct Z2IntakeCard: View {
             }
             // Größte Schrift: Zahl und Teller stehen im ersten Bild, Zielbereich und Satz darunter.
             if typeSize.isAccessibilitySize {
-                if plate != nil { largeRange }
+                if plate != nil {
+                    // GP-0381: In den größten Stufen beginnt das Wort sonst genau am Auslauf der Leiste und steht dort halb.
+                    // Etwas tiefer liegt es ganz unter dem ersten Bild.
+                    largeRange.padding(.top, typeSize >= .accessibility4 ? style.spacing.xl * 2 : 0)
+                }
                 sentence
             }
         }

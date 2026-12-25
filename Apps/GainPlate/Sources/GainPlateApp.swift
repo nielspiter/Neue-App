@@ -2,6 +2,18 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
+/// Bildet die Bezahlseite neu, wenn die Schrift in die Bedienungshilfen-Größen wechselt oder daraus zurück.
+private struct PaywallTypeSize: ViewModifier {
+    let core: CoreServices
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    func body(content: Content) -> some View {
+        content.onChange(of: typeSize.isAccessibilitySize, initial: true) { _, isLarge in
+            core.paywall = Recipe.paywall(largeType: isLarge)
+        }
+    }
+}
+
 @main
 struct GainPlateApp: App {
     @State private var core: CoreServices
@@ -67,7 +79,11 @@ struct GainPlateApp: App {
             // GP-0357: Sprache in der App wählen; Wechsel wirkt sofort (zeichnet alles neu).
             // GP-0372: Bezahlseite und Kamera wechseln mit (vorher erst beim nächsten Öffnen).
             .environment(\.paywallHero, AnyView(Z2PaywallHero(showsNumbers: !GateState.current(plan: planStore.plan).numberFree)))
-            .appLanguageRoot { core.paywall = Recipe.paywall() }
+            .appLanguageRoot {
+                core.paywall = Recipe.paywall(largeType: UIApplication.shared.preferredContentSizeCategory.isAccessibilityCategory)
+            }
+            // GP-0381: in größter Schrift ohne Monatspreis über dem Jahrespreis.
+            .modifier(PaywallTypeSize(core: core))
             // GP-0120: „Sprache ändern“ im Fragebogen öffnet die iPhone-Einstellungen der App.
             .z2LanguageStepOpener()
             // GP-0063 (D233): eigene Hell/Dunkel-Wahl, nur Stufe 2; sonst System.
