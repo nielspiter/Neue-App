@@ -75,7 +75,7 @@
 "home.day.tomorrow" = "Demain, %@";
 "home.free" = "Nuit sans réveil";
 "home.last.add" = "Noter la nuit dernière";
-"home.sun.night" = "À toucher au coucher";
+"home.sun.night" = "Pour le journal. Le réveil sonne quand même.";
 "home.sun.sub" = "Régler le réveil";
 "home.unset" = "Pas encore réglé";
 "home.without" = "Sans réveil cette nuit";
@@ -274,6 +274,7 @@
 "trend.30" = "30 jours";
 "trend.7" = "7 jours";
 "trend.all" = "Tout";
+"trend.average" = "en moyenne %@";
 "trend.bedtime" = "Coucher";
 "trend.compare" = "Vos soirées comparées";
 "trend.compare.empty" = "Pour comparer, il faut au moins deux nuits avec et deux sans une note.";
@@ -291,7 +292,6 @@
 "trend.group.late" = "Après minuit";
 "trend.inbed" = "Au lit, en moyenne";
 "trend.locked.button" = "Découvrir Tintono Plus";
-"trend.locked.count" = "De votre journal, nuits : %d";
 "trend.locked.title" = "30 jours avec Tintono Plus";
 "trend.locked.title.all" = "Tous les mois avec Tintono Plus";
 "trend.locked.yours" = "Soleils gris : entrées plus anciennes de votre journal (%d).";

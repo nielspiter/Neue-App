@@ -56,6 +56,12 @@ enum Feeling {
         let words = (title(Int(a.rounded())), title(Int(b.rounded())))
         return words.0 == words.1 ? (a.oneDecimal + "/5", b.oneDecimal + "/5") : words
     }
+
+    /// Gefühle, nach denen die beiden Sonnen gezeichnet werden: Steht ein Wort daran, hat es überall dieselbe Höhe; stehen Zahlen daran,
+    /// zeigen die Sonnen deren kleinen Unterschied.
+    static func heights(_ a: Double, _ b: Double) -> (Double, Double) {
+        a.rounded() == b.rounded() ? (a, b) : (a.rounded(), b.rounded())
+    }
 }
 
 /// Eine Nacht im Tagebuch. Bleibt auf dem iPhone (SwiftData, keine Übertragung).

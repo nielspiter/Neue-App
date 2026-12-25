@@ -41,10 +41,10 @@ struct AlarmPage: View {
                         day
                     }
                     .padding(.top, 4)
-                    PageTitle(T("q.wake.title"), size: 26).padding(.top, 18)
-                    Spacer(minLength: 20)
+                    title.padding(.top, isBig ? 10 : 18)
+                    Spacer(minLength: isBig ? 4 : 20)
                     TimeWheel(hour: $draft.hour, minute: $draft.minute)
-                    Spacer(minLength: 20)
+                    Spacer(minLength: isBig ? 4 : 20)
                     LouderEditor(alarmMinutes: draft.minutesOfDay, window: $draft.window)
                     Spacer(minLength: 10)
                     NavigationLink(value: Page.sound) {
@@ -77,6 +77,13 @@ struct AlarmPage: View {
             Button(T("alarm.keep"), role: .cancel) {}
         }
         .task { await leaveWhenRinging() }
+    }
+
+    /// Bei sehr großer Schrift gedeckelt: Rad, Anstieg und beide Uhrzeiten gehören ganz ins Bild über dem Knopf.
+    private var title: some View {
+        Text(T("q.wake.title")).font(Typo.scaled(26, weight: .semibold, limit: isBig ? 28 : nil)).foregroundStyle(Palette.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityAddTraits(.isHeader)
     }
 
     /// „Morgen, Samstag“: für welchen Tag die Zeit gilt.
@@ -185,7 +192,7 @@ struct SoundPage: View {
     }
 }
 
-/// „So klingelt der Wecker“: der Ton Schritt für Schritt als steigende Sonne, darunter, wann sie aufgeht und wann nicht. Was die Sicherung kann, hängt an der Erlaubnis;
+/// „So klingelt der Wecker“: der Ton Schritt für Schritt als wachsende Ringe, darunter, wann er klingelt und wann nicht. Was die Sicherung kann, hängt an der Erlaubnis;
 /// versprochen wird nur, was sie hergibt.
 struct AlarmFactsSheet: View {
     @Environment(\.dismiss) private var dismiss

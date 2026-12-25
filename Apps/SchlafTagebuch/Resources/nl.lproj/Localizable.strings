@@ -75,7 +75,7 @@
 "home.day.tomorrow" = "Morgen, %@";
 "home.free" = "Nacht zonder wekker";
 "home.last.add" = "Vorige nacht invullen";
-"home.sun.night" = "Tik bij het slapengaan";
+"home.sun.night" = "Voor je dagboek. De wekker gaat sowieso af.";
 "home.sun.sub" = "Wekker zetten";
 "home.unset" = "Nog niet gezet";
 "home.without" = "Vannacht geen wekker";
@@ -274,6 +274,7 @@
 "trend.30" = "30 dagen";
 "trend.7" = "7 dagen";
 "trend.all" = "Alles";
+"trend.average" = "gemiddeld %@";
 "trend.bedtime" = "Bedtijd";
 "trend.compare" = "Je avonden vergeleken";
 "trend.compare.empty" = "Voor een vergelijking zijn minstens twee nachten met en twee zonder notitie nodig.";
@@ -291,7 +292,6 @@
 "trend.group.late" = "Na middernacht";
 "trend.inbed" = "In bed, gemiddeld";
 "trend.locked.button" = "Bekijk Tintono Plus";
-"trend.locked.count" = "Uit je dagboek, nachten: %d";
 "trend.locked.title" = "30 dagen met Tintono Plus";
 "trend.locked.title.all" = "Alle maanden met Tintono Plus";
 "trend.locked.yours" = "Grijze zonnen: oudere nachten uit je dagboek (%d).";

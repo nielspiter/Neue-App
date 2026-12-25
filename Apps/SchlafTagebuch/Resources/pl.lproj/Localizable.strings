@@ -75,7 +75,7 @@
 "home.day.tomorrow" = "Jutro, %@";
 "home.free" = "Noc bez budzika";
 "home.last.add" = "Wpisz ostatnią noc";
-"home.sun.night" = "Stuknij, gdy się kładziesz";
+"home.sun.night" = "Do dziennika. Budzik i tak zadzwoni.";
 "home.sun.sub" = "Ustaw budzik";
 "home.unset" = "Jeszcze nieustawiony";
 "home.without" = "Tej nocy bez budzika";
@@ -274,6 +274,7 @@
 "trend.30" = "30 dni";
 "trend.7" = "7 dni";
 "trend.all" = "Wszystko";
+"trend.average" = "średnio %@";
 "trend.bedtime" = "Pójście spać";
 "trend.compare" = "Porównanie twoich wieczorów";
 "trend.compare.empty" = "Do porównania potrzeba co najmniej dwóch nocy z notatką i dwóch bez.";
@@ -291,7 +292,6 @@
 "trend.group.late" = "Po północy";
 "trend.inbed" = "W łóżku, średnio";
 "trend.locked.button" = "Zobacz Tintono Plus";
-"trend.locked.count" = "Z twojego dziennika, noce: %d";
 "trend.locked.title" = "30 dni z Tintono Plus";
 "trend.locked.title.all" = "Wszystkie miesiące z Tintono Plus";
 "trend.locked.yours" = "Szare słońca: starsze wpisy z twojego dziennika (%d).";

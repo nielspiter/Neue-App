@@ -352,6 +352,17 @@ final class StellenTests: XCTestCase {
 
     // MARK: Verlauf
 
+    func testThirtyDaysStandInRowsOfTenWithDates() {
+        let items = (0..<28).map { index in
+            let day = calendar.date(from: DateComponents(year: 2026, month: 11, day: 27 + index, hour: 7))!
+            return SunItem(id: day, feeling: 3, label: "", detail: "", spoken: "", day: day)
+        }
+        let rows = SunRows.rows(items, columns: SunRows.denseColumns)
+        XCTAssertEqual(rows.map(\.count), [10, 10, 8])
+        XCTAssertEqual(SunRows.namesMonth(items), [items[0].id, items[4].id], "Nur der erste Tag und der 1. Dezember nennen den Monat")
+        XCTAssertTrue(SunRows.namesMonth([]).isEmpty)
+    }
+
     func testThirtyDaysShowOneSunPerGroup() {
         func night(_ day: Int, _ hour: Int, _ feeling: Int) -> NightFacts {
             let bed = at(day, hour, 0)

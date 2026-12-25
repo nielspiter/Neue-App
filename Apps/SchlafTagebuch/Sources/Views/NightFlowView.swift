@@ -176,7 +176,7 @@ struct AlarmWarnings: View {
 }
 
 /// Nachtbildschirm, aufgebaut wie die Startseite mit gestelltem Wecker: gleiche Plätze für Tag, Weckzeit, Haken und Horizont. Nur die Sonne sinkt.
-/// Nach 20 Sekunden bleibt nur das Nötigste, matt. Klingelt es, steigt die Sonne mit dem Ton.
+/// Nach 20 Sekunden bleibt nur das Nötigste, matt. Klingelt es, steht sie wieder da und mit dem Ton kommen die Ringe dazu.
 struct NightScreen: View {
     /// Die gestellte Weckzeit, ohne Schlummern.
     let alarmTime: Date?
@@ -472,7 +472,7 @@ struct NightScreen: View {
             .fixedSize(horizontal: false, vertical: true)
         } scene: { size in
             let radius = min(84, max(48, (size.height - 230) / 3.4))
-            SunScene(visible: SunScene.risen(share: share), radius: radius, rings: SunScene.rings(share: share), glow: 0.3,
+            SunScene(visible: NightHomeView.sunVisible, radius: radius, rings: SunScene.rings(share: share), glow: 0.3,
                      top: Color(hex: 0xFFC04F), line: Palette.nightHorizon, height: radius * 3.4)
                 .animation(reduceMotion ? nil : .easeOut(duration: 0.6), value: share)
         } actions: {

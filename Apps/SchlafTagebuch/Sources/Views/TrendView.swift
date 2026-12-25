@@ -166,17 +166,21 @@ struct TrendView: View {
 
     /// Der Beleg zum Satz, die bessere Gruppe zuerst: bei 7 Tagen jede Nacht, bei 30 Tagen je Gruppe ihr Schnitt. Jede einzelne Nacht steht
     /// im Tagebuch.
-    @ViewBuilder private func suns(_ facts: [NightFacts], paleBefore: Date? = nil) -> some View {
+    @ViewBuilder private func suns(_ facts: [NightFacts]) -> some View {
         switch range {
-        case .all: SunRows(items: Self.monthItems(facts, paleBefore: paleBefore))
+        case .all: SunRows(items: Self.monthItems(facts, paleBefore: nil))
         case .month: PaywallSuns(sides: Self.averages(facts), radius: Self.bigSun)
-        case .week:
-            VStack(alignment: .leading, spacing: 32) {
-                ForEach(SunGroup.make(facts, paleBefore: paleBefore)) { group in
-                    VStack(alignment: .leading, spacing: 10) {
-                        if let title = group.title { groupTitle(title) }
-                        SunRows(items: group.items)
-                    }
+        case .week: groups(facts, paleBefore: nil, isDense: false)
+        }
+    }
+
+    /// Jede Nacht als Sonne, getrennt nach vor und nach Mitternacht. `isDense`: klein, zehn je Reihe, mit Datum.
+    private func groups(_ facts: [NightFacts], paleBefore: Date?, isDense: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 32) {
+            ForEach(SunGroup.make(facts, paleBefore: paleBefore)) { group in
+                VStack(alignment: .leading, spacing: isDense ? 14 : 10) {
+                    if let title = group.title { groupTitle(title, average: isDense ? group.average : nil) }
+                    SunRows(items: group.items, isDense: isDense)
                 }
             }
         }
@@ -193,10 +197,15 @@ struct TrendView: View {
         return SleepMath.averageFeeling(facts).map { [PaywallSuns.Side(average: $0, caption: T("trend.feeling"))] } ?? []
     }
 
-    private func groupTitle(_ title: String) -> some View {
-        Text(title).font(Typo.text(17, bold: true)).foregroundStyle(Palette.ink)
-            .fixedSize(horizontal: false, vertical: true)
-            .accessibilityAddTraits(.isHeader)
+    /// Unter kleinen Sonnen steht nur das Datum; dafür nennt die Überschrift den Schnitt.
+    private func groupTitle(_ title: String, average: String?) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Text(title).font(Typo.text(17, bold: true)).foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            Spacer(minLength: 0)
+            if let average { Text(T("trend.average", average)).font(Typo.text(16)).foregroundStyle(Palette.muted).fixedSize() }
+        }
     }
 
     static func monthItems(_ facts: [NightFacts], paleBefore: Date?) -> [SunItem] {
@@ -237,7 +246,7 @@ struct TrendView: View {
         } else {
             if let length { valueRow(T("trend.inbed"), length) }
             if let bed { valueRow(T("trend.bedtime"), bed, detail: spread) }
-            if let feeling { valueRow(T("trend.feeling"), Feeling.title(Int(feeling.rounded())), sun: feeling) }
+            if let feeling { valueRow(T("trend.feeling"), Feeling.title(Int(feeling.rounded())), sun: feeling.rounded()) }
         }
     }
 
@@ -321,21 +330,23 @@ struct TrendView: View {
 
     // MARK: Gesperrter Zeitraum
 
-    /// Dieselbe Zeichnung wie später. Alle Monate: der freie in Sonnenfarbe, ältere grau. 30 Tage: der eigene Schnitt grau und ohne Wort.
-    /// Ohne genug eigene Nächte ein Beispiel.
+    /// Was schon da ist: die eigenen Nächte (30 Tage) oder Monate (alle), freie in Sonnenfarbe, ältere grau. Ohne genug eigene Nächte ein
+    /// Beispiel.
     private var lockedPreview: some View {
         let preview = PlusPreview.make(usable, days: range.days, now: today)
         let edge = preview.freeFrom.addingTimeInterval(-12 * 3600)
         let older = preview.facts.filter { $0.bedtime < edge }.count
         return VStack(alignment: .leading, spacing: 0) {
             PageTitle(range == .month ? T("trend.locked.title") : T("trend.locked.title.all"), size: 28)
-            footnote(preview.isExample ? T("preview.example")
-                     : (range == .month ? T("trend.locked.count", preview.facts.count) : T("trend.locked.yours", older))).padding(.top, 6)
-            if range == .month {
-                PaywallSuns(sides: Self.averages(preview.facts), radius: Self.bigSun, isPale: !preview.isExample).padding(.top, 22)
-            } else {
-                suns(preview.facts, paleBefore: edge).padding(.top, 22)
+            footnote(preview.isExample ? T("preview.example") : T("trend.locked.yours", older)).padding(.top, 6)
+            Group {
+                if range == .month {
+                    groups(preview.facts, paleBefore: edge, isDense: true)
+                } else {
+                    SunRows(items: Self.monthItems(preview.facts, paleBefore: edge))
+                }
             }
+            .padding(.top, 22)
             InlineAction { plusButton.padding(.top, 24) }
         }
     }

@@ -3,7 +3,7 @@ import SwiftData
 import StoreKit
 import PhotoCore
 
-/// „Ich“: oben der Schlafplan als Nachtlinie, dann der Ton des Weckers und das Protokoll als Sonnen, darunter drei Zeilen.
+/// „Ich“: oben der Schlafplan als Nachtlinie, darunter eine einzige Liste.
 /// Eigene Seite statt `CoreSettingsView`, weil dessen Datenschutz-Teil eine Foto- und KI-Übertragung beschreibt, die es hier nicht gibt.
 struct ProfileScreen: View {
     /// Wecker von hier aus stellen oder umstellen.
@@ -100,19 +100,20 @@ struct ProfileScreen: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 TabHeader(title: T("tab.me")) {}
-                PlanOverview(bedtime: bedtime, wake: hour * 60 + minute, need: need, arcs: 0,
+                PlanOverview(bedtime: bedtime, wake: hour * 60 + minute, need: need,
                              onBed: { path = [.need] }, onWake: { showAlarm = true })
                     .padding(.top, 18)
-                alarmBlock.padding(.top, 26)
-                protocolBlock.padding(.top, 26)
                 VStack(spacing: 0) {
+                    // Öffnet, wie laut er zu welcher Minute ist, wann er klingelt und wann nicht.
+                    Button { showFacts = true } label: { ListRow(T("facts.title"), level?.isWarning == true ? T("safety.short.missing") : nil) }
+                    protocolRow
                     link(.reminder) { ListRow(T("plan.short.reminder"), reminderText) }
                     // Neue Weckzeit oder neuer Schlafbedarf: Die Erinnerung passt nicht mehr dazu.
                     ReminderOffer().padding(.bottom, 12)
                     link(.plus) { ListRow(T("paywall.headline"), core.purchases.hasAccess ? T("profile.plus.on") : nil) }
                     link(.settings) { ListRow(T("profile.settings")) }
                 }
-                .padding(.top, 20)
+                .padding(.top, 28)
             }
             .buttonStyle(.plain)
             .padding(.horizontal, Metrics.side)
@@ -122,26 +123,6 @@ struct ProfileScreen: View {
         .softBottom()
         .shotScroll()
         .nachtBackground()
-    }
-
-    /// Wie laut der Wecker zu welcher Minute ist; öffnet, wann er klingelt und wann nicht.
-    private var alarmBlock: some View {
-        Button { showFacts = true } label: {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack(spacing: 12) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        PageTitle(T("facts.title"), size: 21)
-                        if level?.isWarning == true { Text(T("safety.short.missing")).font(Typo.text(15)).foregroundStyle(Palette.muted) }
-                    }
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: 0)
-                    RowArrow()
-                }
-                LoudSteps(alarm: hour * 60 + minute, window: window)
-            }
-            .contentShape(Rectangle())
-        }
     }
 
     private var darkToggle: some View {
@@ -167,7 +148,7 @@ struct ProfileScreen: View {
     }
 
     /// Protokoll für den Arzttermin: mit Plus teilen, sonst zur Bezahlseite; ohne Nächte nur die Erklärung.
-    @ViewBuilder private var protocolBlock: some View {
+    @ViewBuilder private var protocolRow: some View {
         if finished.isEmpty {
             protocolLabel(T("profile.pdf.empty"), locked: false, arrow: false)
         } else if core.purchases.hasAccess, let protocolURL {
@@ -178,24 +159,23 @@ struct ProfileScreen: View {
     }
 
     private func protocolLabel(_ detail: String, locked: Bool, arrow: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 2) {
-                    PageTitle(T("profile.pdf.title"), size: 21)
-                    HStack(alignment: .firstTextBaseline, spacing: 7) {
-                        if locked { Image(systemName: "lock.fill").font(Typo.scaled(12, weight: .regular, limit: 20)).accessibilityHidden(true) }
-                        Text(detail)
-                    }
-                    .font(Typo.text(15)).foregroundStyle(Palette.muted)
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(T("profile.pdf.title")).font(Typo.text(17)).foregroundStyle(Palette.ink)
+                HStack(alignment: .firstTextBaseline, spacing: 7) {
+                    if locked { Image(systemName: "lock.fill").font(Typo.scaled(12, weight: .regular, limit: 20)).accessibilityHidden(true) }
+                    Text(detail)
                 }
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 0)
-                if arrow { RowArrow() }
+                .font(Typo.text(15)).foregroundStyle(Palette.muted)
             }
-            if !finished.isEmpty { ProtocolSuns(nights: SleepProtocol.recent(finished.map(\.facts))) }
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            if arrow { RowArrow() }
         }
+        .padding(.vertical, 12)
         .contentShape(Rectangle())
+        .overlay(alignment: .top) { Hairline() }
     }
 
     // MARK: Unterseiten

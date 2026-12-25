@@ -61,7 +61,10 @@ struct LouderEditor: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            PageTitle(window > 0 ? T("window.louder", window) : T("window.none"), size: 21)
+            Text(window > 0 ? T("window.louder", window) : T("window.none"))
+                .font(Typo.scaled(21, weight: .semibold, limit: isBig ? 28 : nil)).foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
             GeometryReader { proxy in
                 let geometry = LouderGeometry(width: proxy.size.width)
                 drawing(geometry)
@@ -121,13 +124,20 @@ struct LouderEditor: View {
         .contentShape(Rectangle())
     }
 
-    /// „6:40 leise“ unter dem Griff, „7:00 laut“ unter der Sonne; bei sehr großer Schrift untereinander.
+    /// „6:40 leise“ unter dem Griff, „7:00 laut“ unter der Sonne; bei sehr großer Schrift links und rechts außen, wenn das nicht passt, untereinander.
     private var labels: some View {
         Group {
             if isBig {
-                VStack(alignment: .leading, spacing: 2) {
-                    if window > 0 { Text(quiet) }
-                    Text(loud)
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 16) {
+                        if window > 0 { Text(quiet).fixedSize() }
+                        Spacer(minLength: 0)
+                        Text(loud).fixedSize()
+                    }
+                    VStack(alignment: .leading, spacing: 2) {
+                        if window > 0 { Text(quiet) }
+                        Text(loud)
+                    }
                 }
             } else {
                 UnderHandle(window: window) {
@@ -136,7 +146,7 @@ struct LouderEditor: View {
                 }
             }
         }
-        .font(isBig ? Typo.text(17) : Typo.scaled(16, weight: .regular, limit: 22)).monospacedDigit()
+        .font(Typo.scaled(16, weight: .regular, limit: isBig ? 26 : 22)).monospacedDigit()
         .foregroundStyle(Palette.ink)
         .lineLimit(1).minimumScaleFactor(0.6)
         .accessibilityHidden(true)

@@ -264,13 +264,22 @@ final class WeckerTests: XCTestCase {
 
     // MARK: Sonnen
 
-    func testSunAndRingsGrowWithTheSound() {
+    func testOnlyTheRingsGrowWithTheSound() {
         XCTAssertEqual(SunScene.rings(share: 0), 1, "Der erste leise Ton ist schon zu sehen")
         XCTAssertEqual(SunScene.rings(share: 0.75), 4)
         XCTAssertEqual(SunScene.rings(share: 1), 5)
-        XCTAssertEqual(SunScene.risen(share: 0), 0.12)
-        XCTAssertEqual(SunScene.risen(share: 0.75), 0.75)
-        XCTAssertEqual(SunScene.risen(share: 1), 1)
+        let shares = stride(from: 0.0, through: 1, by: 0.05).map { SunScene.rings(share: $0) }
+        XCTAssertEqual(shares, shares.sorted(), "Lauter heißt nie weniger Ringe")
+        XCTAssertEqual(Set(shares), Set(1...5))
+    }
+
+    func testTheSameWordHasTheSameSun() {
+        let first = Feeling.heights(4.3, 3.1), second = Feeling.heights(3.7, 2.2)
+        XCTAssertEqual(first.0, second.0, "Zweimal „Gut“, zweimal gleich hoch")
+        XCTAssertEqual(first.1, 3)
+        XCTAssertEqual(second.1, 2)
+        let close = Feeling.heights(3.4, 2.8)
+        XCTAssertEqual([close.0, close.1], [3.4, 2.8], "Mit Zahlen statt Wörtern bleibt der Unterschied sichtbar")
     }
 
     func testTrendGroupsPutTheBetterEveningsFirst() {

@@ -75,7 +75,7 @@
 "home.day.tomorrow" = "Amanhã, %@";
 "home.free" = "Noite sem alarme";
 "home.last.add" = "Registar última noite";
-"home.sun.night" = "Tocar ao deitar";
+"home.sun.night" = "Para o diário. O alarme toca na mesma.";
 "home.sun.sub" = "Definir o alarme";
 "home.unset" = "Ainda não definido";
 "home.without" = "Esta noite sem alarme";
@@ -274,6 +274,7 @@
 "trend.30" = "30 dias";
 "trend.7" = "7 dias";
 "trend.all" = "Tudo";
+"trend.average" = "em média %@";
 "trend.bedtime" = "Hora de deitar";
 "trend.compare" = "As suas noites comparadas";
 "trend.compare.empty" = "Para comparar, são precisas pelo menos duas noites com nota e duas sem.";
@@ -291,7 +292,6 @@
 "trend.group.late" = "Depois da meia-noite";
 "trend.inbed" = "Na cama, em média";
 "trend.locked.button" = "Ver o Tintono Plus";
-"trend.locked.count" = "Do seu diário, noites: %d";
 "trend.locked.title" = "30 dias com o Tintono Plus";
 "trend.locked.title.all" = "Todos os meses com o Tintono Plus";
 "trend.locked.yours" = "Sóis cinzentos: registos mais antigos do seu diário (%d).";

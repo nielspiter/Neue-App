@@ -137,16 +137,16 @@ struct PlusScreen: View {
         .padding(.bottom, 4)
     }
 
-    /// Rollend. Normal: erst der Nutzen mit Bild, dann die Preise. Sehr große Schrift: ein Satz Nutzen, dann die Preise; der Knopf
-    /// steht unten fest. Darunter gerollt der Monatsbetrag, die Bedingungen des Abos, das Bild und die Verweise.
+    /// Rollend. Normal: erst der Nutzen mit Bild, dann die Preise. Sehr große Schrift: ein Satz Nutzen, Preise und Knopf im ersten Bild,
+    /// gleich darunter die Bedingungen des Abos, dann das Bild und die Verweise.
     private var scrolling: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 offerHead
                 if isBig {
                     plans.padding(.top, 8)
-                    perMonthText.padding(.top, 12)
-                    fineText.padding(.top, 14)
+                    buyButton(showsPrice: true).padding(.top, 12)
+                    fineText.padding(.top, 20)
                     picture(radius: 78).padding(.top, 32)
                     fineLinks.padding(.top, 24)
                 } else {
@@ -156,12 +156,11 @@ struct PlusScreen: View {
                 }
             }
             .padding(.horizontal, Metrics.side)
-            .padding(.bottom, isBig ? Metrics.softEdge(isBig: true) : 20)
+            .padding(.bottom, 20)
         }
-        .softBottom(onlyBig: true)
         .shotScroll()
         .scrollBounceBehavior(.basedOnSize)
-        .bottomAction(staysFixed: true) { buyButton(showsPrice: true) }
+        .bottomAction { buyButton(showsPrice: true) }
     }
 
     private var offerHead: some View {
@@ -238,20 +237,11 @@ struct PlusScreen: View {
     /// Zweite Zeile eines Abos: Betrag je Monat, Gratis-Tage oder ihr Fehlen. Ohne Anspruch steht nichts von „gratis“ da.
     private func detail(_ offer: PlusOffer) -> String? {
         if let perMonth = offer.perMonth {
-            // Sehr große Schrift: Der Monatsbetrag steht unter den Preisen (`perMonthText`), sonst passte nicht alles ins erste Bild.
-            guard isBig else { return T("plus.permonth", perMonth) }
-            return offer.trialDays > 0 ? T("plus.trial.days", offer.trialDays) : nil
+            let equal = T("plus.permonth", perMonth)
+            return isBig && offer.trialDays > 0 ? T("plus.trial.days", offer.trialDays) + ", " + equal : equal
         }
         if offer.trialDays > 0 { return T("plus.trial.days", offer.trialDays) }
         return offers.contains { $0.trialDays > 0 } ? T("plus.trial.none") : nil
-    }
-
-    /// „Jährlich: entspricht 3,00 € im Monat“, nur bei sehr großer Schrift.
-    @ViewBuilder private var perMonthText: some View {
-        if let yearly = offers.first(where: { $0.isYearly }), let perMonth = yearly.perMonth {
-            Text(kern(yearly.titleKey) + ": " + T("plus.permonth", perMonth)).font(Typo.text(13)).foregroundStyle(Palette.muted)
-                .fixedSize(horizontal: false, vertical: true)
-        }
     }
 
     private func planRow(_ offer: PlusOffer) -> some View {
@@ -445,13 +435,10 @@ struct PaywallSuns: View {
     /// Eine oder zwei.
     let sides: [Side]
     let radius: CGFloat
-    /// Gesperrt: grau und ohne Wort.
-    var isPale = false
 
-    init(sides: [Side], radius: CGFloat, isPale: Bool = false) {
+    init(sides: [Side], radius: CGFloat) {
         self.sides = sides
         self.radius = radius
-        self.isPale = isPale
     }
 
     /// Unterschriften ohne Angabe: die des Beispiels der Bezahlseite.
@@ -465,11 +452,18 @@ struct PaywallSuns: View {
         return [pair.0, pair.1]
     }
 
+    /// Dasselbe Wort steht überall gleich hoch.
+    private var heights: [Double] {
+        guard sides.count == 2 else { return sides.map { $0.average.rounded() } }
+        let pair = Feeling.heights(sides[0].average, sides[1].average)
+        return [pair.0, pair.1]
+    }
+
     var body: some View {
-        let words = self.words
+        let words = self.words, heights = self.heights
         VStack(spacing: 10) {
             HStack(alignment: .bottom, spacing: 0) {
-                ForEach(sides.indices, id: \.self) { index in sun(sides[index].average, words[index]) }
+                ForEach(sides.indices, id: \.self) { index in sun(heights[index], words[index]) }
             }
             .overlay(alignment: .bottom) { Rectangle().fill(Palette.skyline).frame(height: 2).padding(.horizontal, -Metrics.side) }
             HStack(alignment: .top, spacing: 0) {
@@ -481,17 +475,15 @@ struct PaywallSuns: View {
     }
 
     private func spoken(_ words: [String]) -> String {
-        sides.indices.map { isPale ? sides[$0].caption : sides[$0].caption + ": " + words[$0] }.joined(separator: ". ")
+        sides.indices.map { sides[$0].caption + ": " + words[$0] }.joined(separator: ". ")
     }
 
-    private func sun(_ average: Double, _ word: String) -> some View {
-        let visible = SunShape.visible(average)
-        return SunDisc(visible: visible, radius: radius, tint: isPale ? Palette.quiet : nil)
+    private func sun(_ height: Double, _ word: String) -> some View {
+        let visible = SunShape.visible(height)
+        return SunDisc(visible: visible, radius: radius)
             .overlay(alignment: .bottom) {
-                if !isPale {
-                    SunWord(text: word, visible: visible, radius: radius, size: radius > 54 ? 30 : 22)
-                        .offset(y: visible > 0.995 ? -radius * 0.16 : 0)
-                }
+                SunWord(text: word, visible: visible, radius: radius, size: radius > 54 ? 30 : 22)
+                    .offset(y: visible > 0.995 ? -radius * 0.16 : 0)
             }
             .frame(height: radius * 2 * CGFloat(visible), alignment: .bottom)
             .frame(maxWidth: .infinity)

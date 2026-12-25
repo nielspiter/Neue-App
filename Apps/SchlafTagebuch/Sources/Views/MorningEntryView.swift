@@ -144,6 +144,8 @@ struct MorningEntryView: View {
         }
         .softBottom(onlyBig: true)
         .shotScroll()
+        // Sehr große Schrift: Der Auslauf unten zeigt schon, dass es weitergeht; ein Rollbalken bliebe als Strich am Rand stehen.
+        .scrollIndicators(typeSize.isAccessibilitySize ? .hidden : .automatic)
         .bottomAction(staysFixed: true) { saveButton }
         .nachtBackground()
         .nachtSheet()
@@ -407,7 +409,7 @@ struct BedtimeQuestion: View {
                 Spacer(minLength: 24)
                 TimeWheel(hour: $hour, minute: $minute)
                 Spacer(minLength: 20)
-                PlanLine(arcs: 0) { EmptyView() }
+                PlanLine { EmptyView() }
                 times.padding(.top, 10)
                 Spacer(minLength: 0)
                 InlineAction { next.padding(.top, 24) }

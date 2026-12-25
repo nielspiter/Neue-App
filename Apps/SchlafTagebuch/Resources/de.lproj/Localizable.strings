@@ -75,7 +75,7 @@
 "home.day.tomorrow" = "Morgen, %@";
 "home.free" = "Nacht ohne Wecker";
 "home.last.add" = "Letzte Nacht eintragen";
-"home.sun.night" = "Beim Hinlegen tippen";
+"home.sun.night" = "Fürs Tagebuch, der Wecker klingelt auch so.";
 "home.sun.sub" = "Wecker stellen";
 "home.unset" = "Noch nicht gestellt";
 "home.without" = "Heute ohne Wecker";
@@ -274,6 +274,7 @@
 "trend.30" = "30 Tage";
 "trend.7" = "7 Tage";
 "trend.all" = "Alle";
+"trend.average" = "im Schnitt %@";
 "trend.bedtime" = "Zubettgehzeit";
 "trend.compare" = "Ihre Abende im Vergleich";
 "trend.compare.empty" = "Für einen Vergleich braucht es je mindestens zwei Nächte mit und ohne Notiz.";
@@ -291,7 +292,6 @@
 "trend.group.late" = "Nach Mitternacht";
 "trend.inbed" = "Im Bett, im Schnitt";
 "trend.locked.button" = "Tintono Plus ansehen";
-"trend.locked.count" = "Aus Ihrem Tagebuch, Nächte: %d";
 "trend.locked.title" = "30 Tage mit Tintono Plus";
 "trend.locked.title.all" = "Alle Monate mit Tintono Plus";
 "trend.locked.yours" = "Graue Sonnen: ältere Einträge aus Ihrem Tagebuch (%d).";

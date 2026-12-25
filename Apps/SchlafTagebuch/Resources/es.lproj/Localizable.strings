@@ -75,7 +75,7 @@
 "home.day.tomorrow" = "Mañana, %@";
 "home.free" = "Noche sin alarma";
 "home.last.add" = "Anotar anoche";
-"home.sun.night" = "Toca al acostarte";
+"home.sun.night" = "Para tu diario. La alarma suena igualmente.";
 "home.sun.sub" = "Poner la alarma";
 "home.unset" = "Aún sin poner";
 "home.without" = "Esta noche sin alarma";
@@ -274,6 +274,7 @@
 "trend.30" = "30 días";
 "trend.7" = "7 días";
 "trend.all" = "Todo";
+"trend.average" = "de media %@";
 "trend.bedtime" = "Acostarse";
 "trend.compare" = "Tus noches comparadas";
 "trend.compare.empty" = "Para comparar hacen falta al menos dos noches con nota y dos sin ella.";
@@ -291,7 +292,6 @@
 "trend.group.late" = "Después de medianoche";
 "trend.inbed" = "En la cama, de media";
 "trend.locked.button" = "Ver Tintono Plus";
-"trend.locked.count" = "De tu diario, noches: %d";
 "trend.locked.title" = "30 días con Tintono Plus";
 "trend.locked.title.all" = "Todos los meses con Tintono Plus";
 "trend.locked.yours" = "Soles grises: entradas anteriores de tu diario (%d).";

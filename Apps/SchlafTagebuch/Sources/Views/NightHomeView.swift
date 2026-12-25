@@ -26,7 +26,7 @@ struct NightHomeView: View {
     @State private var showFacts = false
     @State private var confirmOff = false
 
-    /// So viel der Sonne steht über dem Horizont.
+    /// So viel der Sonne des Weckers steht über dem Horizont, auch beim Klingeln.
     static let sunVisible = 0.88
 
     private var isBig: Bool { typeSize.isAccessibilitySize }
@@ -107,10 +107,14 @@ struct NightHomeView: View {
             .padding(.horizontal, Metrics.side)
             Spacer(minLength: 14)
             sun(radius: radius)
-            ways
-                .padding(.horizontal, Metrics.side)
-                .padding(.top, 14)
-                .frame(minHeight: below, alignment: .top)
+            VStack(alignment: .leading, spacing: 0) {
+                // Oben ist alles erledigt, die Sonne ist nur fürs Tagebuch. Danach die eine Bedingung, damit er auch klingelt.
+                if isSet { keepText }
+                ways
+            }
+            .padding(.horizontal, Metrics.side)
+            .padding(.top, isSet ? 12 : 14)
+            .frame(minHeight: below, alignment: .top)
         }
         .padding(.top, 4)
         .frame(minHeight: size.height, alignment: .top)
@@ -127,7 +131,14 @@ struct NightHomeView: View {
                 }
                 .padding(.horizontal, Metrics.side)
                 sun(radius: min(isSet ? 140 : 150, (size.width - 28) / 2)).padding(.top, isSet ? 16 : 24)
-                if isSet { times.padding(.horizontal, Metrics.side).padding(.top, 16) }
+                if isSet {
+                    VStack(alignment: .leading, spacing: 10) {
+                        diaryText.accessibilityHidden(true)
+                        times
+                    }
+                    .padding(.horizontal, Metrics.side)
+                    .padding(.top, 12)
+                }
             }
             .frame(minHeight: isSet ? max(0, size.height - 8) : nil, alignment: .top)
             bigWays.padding(.top, isSet ? 0 : 16)
@@ -201,10 +212,8 @@ struct NightHomeView: View {
                     stateText(T("night.set"), limit: 36).lineLimit(isBig ? 1 : nil)
                 }
                 if !isBig { times.padding(.top, 6) }
-                // Davon hängt das Wecken ab: ein Satz, kräftig, aber eine Stufe unter „Wecker gestellt“.
-                Text(T("night.keep")).font(Typo.scaled(18, weight: .semibold, limit: 28)).foregroundStyle(Palette.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 6)
+                // Sehr große Schrift: hier oben, damit der Satz sicher im ersten Bild steht.
+                if isBig { keepText.padding(.top, 6) }
                 if !AlarmWarnings.texts(engine).isEmpty {
                     AlarmWarnings(ink: Palette.ink, mark: Palette.accent).padding(.top, 12)
                 }
@@ -218,15 +227,35 @@ struct NightHomeView: View {
         }
     }
 
+    /// Davon hängt das Wecken ab: ein Satz, kräftig, aber eine Stufe unter „Wecker gestellt“.
+    private var keepText: some View {
+        Text(T("night.keep")).font(Typo.scaled(18, weight: .semibold, limit: 28)).foregroundStyle(Palette.ink)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
     /// „Leise ab 6:40, laut um 7:00“.
     @ViewBuilder private var times: some View {
         if let alarm = engine.currentAlarm {
-            // Sehr große Schrift: leise und laut je in einer Zeile, sonst steht die Uhrzeit allein.
             let line = NightScreen.times(alarm: alarm, window: engine.currentWindow)
-            Text(isBig ? line.replacingOccurrences(of: ", ", with: ",\n") : line)
-                .font(Typo.scaled(17, weight: .regular, limit: 34)).monospacedDigit().foregroundStyle(Palette.muted)
-                .fixedSize(horizontal: false, vertical: true)
+            Group {
+                if isBig {
+                    // Eine Zeile; passt sie nicht, leise und laut je in einer, sonst stünde die Uhrzeit allein.
+                    ViewThatFits(in: .horizontal) {
+                        Text(line).lineLimit(1).fixedSize()
+                        Text(line.replacingOccurrences(of: ", ", with: ",\n")).fixedSize(horizontal: false, vertical: true)
+                    }
+                } else {
+                    Text(line).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .font(Typo.scaled(17, weight: .regular, limit: 25)).monospacedDigit().foregroundStyle(Palette.muted)
         }
+    }
+
+    /// Sehr große Schrift: Auf der Sonne ist kein Platz, darum steht der Satz zu „Gute Nacht“ gleich darunter.
+    private var diaryText: some View {
+        Text(T("home.sun.night")).font(Typo.scaled(17, weight: .regular, limit: 26)).foregroundStyle(Palette.ink)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     private func stateText(_ text: String, limit: CGFloat) -> some View {
@@ -278,12 +307,15 @@ struct NightHomeView: View {
     private func sunText(radius: CGFloat) -> some View {
         VStack(spacing: 4) {
             Text(sunTitle).font(Typo.scaled(32, weight: .semibold, limit: isBig ? 53 : 38)).lineLimit(Self.sunLines(sunTitle))
-            if isSet, !isBig { Text(T("home.sun.night")).font(Typo.scaled(17, weight: .regular, limit: 22)).lineLimit(2) }
+            if isSet, !isBig {
+                // Auf kleinen iPhones ist die Sonne schmaler: dort drei Zeilen statt winziger Schrift.
+                Text(T("home.sun.night")).font(Typo.scaled(16, weight: .regular, limit: 20)).lineLimit(radius < 100 ? 3 : 2)
+            }
         }
         .minimumScaleFactor(0.5)
         .multilineTextAlignment(.center)
         .foregroundStyle(Palette.onAccent)
-        .frame(maxWidth: radius * 1.6)
+        .frame(maxWidth: radius * 1.74)
     }
 
     private var eveningLabel: String {
