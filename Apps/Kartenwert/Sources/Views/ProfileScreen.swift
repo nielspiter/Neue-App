@@ -3,7 +3,8 @@ import SwiftData
 import StoreKit
 import PhotoCore
 
-/// Profil: die eigenen Karten als Reihe, verdeckt dahinter die Auswertungen, die noch gratis sind; was da ist, Stand des Abos, darunter drei kurze Gruppen ohne Kästen.
+/// Profil: was da ist und der Stand des Abos, darunter woraus die Sammlung besteht (je Set ein Stapel, so hoch wie die Zahl der Karten,
+/// die Münzen und verdeckt die Auswertungen, die noch gratis sind), dann drei kurze Gruppen ohne Kästen.
 struct ProfileScreen: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.modelContext) private var context
@@ -22,13 +23,14 @@ struct ProfileScreen: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    let photos = Array(cards.suffix(9)).compactMap(\.photo)
                     let hidden = core.purchases.hasAccess ? 0 : core.gate.freeScansLeft
-                    if !photos.isEmpty || hidden > 0 { PieceArc(photos: photos, hidden: hidden).padding(.bottom, 16) }
+                    let isEmpty = cards.isEmpty && coins.isEmpty
+                    if isEmpty, hidden > 0 { PieceArc(photos: [], hidden: hidden).padding(.bottom, 16) }
                     Text(headline).font(KWStyle.head(30)).tracking(-0.6).minimumScaleFactor(0.6)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityAddTraits(.isHeader)
                     SubscriptionReceipt().padding(.top, 3)
+                    if !isEmpty { PileRow(piles: CollectionPile.all(cards: cards, coins: coins, free: hidden)).padding(.top, 22) }
                     rows.padding(.top, 26)
                     version.padding(.top, 20)
                 }

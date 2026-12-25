@@ -403,7 +403,7 @@ struct ValueRank {
     }
 }
 
-/// „Platz 2 nach Wert“, rechts die Nachbarn als kleine Bilder; das neue Stück ist voll zu sehen, die anderen blass.
+/// „Platz 2 nach Wert“, rechts die Nachbarn als kleine Bilder; das neue Stück ist voll zu sehen, die anderen blass. Nach dem Preis die zweite Hauptsache der Seite.
 struct RankRow: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.colorScheme) private var colorScheme
@@ -413,7 +413,7 @@ struct RankRow: View {
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(spacing: 12))
         layout {
             Text(T("result.rank", rank.rank))
-                .font(KWStyle.body(17, weight: .semibold, relativeTo: .headline, fitting: T("result.rank", rank.rank)))
+                .font(.system(size: KWStyle.fitted(T("result.rank", rank.rank), size: KWStyle.scaled(22, .title2), width: KWStyle.narrowest), weight: .semibold))
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
             HStack(alignment: .bottom, spacing: 8) {
@@ -430,7 +430,7 @@ struct RankRow: View {
     @ViewBuilder
     private func picture(_ piece: ValuePiece) -> some View {
         let highest = rank.shown.first?.value ?? 0
-        let width = max(44 * CGFloat((piece.value / max(highest, 0.01)).squareRoot()), 9)
+        let width = max(56 * CGFloat((piece.value / max(highest, 0.01)).squareRoot()), 9)
         if piece.isCoin {
             CoinPicture(data: piece.photo, size: width * ValueSize.coinFactor)
         } else {

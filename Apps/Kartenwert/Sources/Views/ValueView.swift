@@ -9,6 +9,8 @@ struct ValueView: View {
     @Query(sort: \CollectedCard.createdAt) private var cards: [CollectedCard]
     @Query(sort: \CollectedCoin.createdAt) private var coins: [CollectedCoin]
     let onScan: () -> Void
+    /// Sichtbare Höhe über dem Verlauf am unteren Rand.
+    @State private var pageHeight: CGFloat = 0
 
     var body: some View {
         NavigationStack {
@@ -22,6 +24,11 @@ struct ValueView: View {
                 .padding(.bottom, 24)
             }
             .kwFade()
+            .background {
+                GeometryReader { proxy in
+                    Color.clear.onChange(of: proxy.size.height, initial: true) { _, new in pageHeight = max(new - 20, 0) }
+                }
+            }
             .kwScreen()
             .toolbar(.hidden, for: .navigationBar)
         }
@@ -34,7 +41,7 @@ struct ValueView: View {
         let steady = Valuation.steadyCards(cards.filter { CardDetailView.isMarket($0.priceBasis) })
         let points = Valuation.history(steady)
         if points.count >= 2 {
-            ValueHistoryChart(summary: summary, steady: steady, points: points)
+            ValueHistoryChart(summary: summary, steady: steady, points: points, pageHeight: pageHeight)
         } else {
             ValueHeadline(summary: summary)
             if cards.contains(where: { $0.liveQuote != nil }) {
@@ -231,8 +238,6 @@ struct ValueHeadline: View {
     let summary: Valuation.Summary
     /// „+17 € seit Juli“; leer ohne Verlauf.
     var rise = ""
-    /// „für 6 von 8 Stück“
-    var scope = ""
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -245,24 +250,15 @@ struct ValueHeadline: View {
             if rise.isEmpty {
                 quiet(TN("start.priced", summary.pieceCount, summary.pricedCount, summary.pieceCount))
             } else {
-                ViewThatFits(in: .horizontal) {
-                    HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        change.fixedSize()
-                        if !scope.isEmpty { quiet(scope).fixedSize() }
-                    }
-                    VStack(alignment: .leading, spacing: 0) {
-                        change
-                        if !scope.isEmpty { quiet(scope) }
-                    }
+                Text(rise).font(KWStyle.body(17, weight: .semibold, relativeTo: .headline, fitting: rise))
+                // Stücke ohne Preis stehen weder in der Linie noch in der Summe.
+                if summary.pricedCount < summary.pieceCount {
+                    quiet(TN("start.priced", summary.pieceCount, summary.pricedCount, summary.pieceCount))
                 }
             }
         }
         .fixedSize(horizontal: false, vertical: true)
         .accessibilityElement(children: .combine)
-    }
-
-    private var change: some View {
-        Text(rise).font(KWStyle.body(17, weight: .semibold, relativeTo: .headline, fitting: rise))
     }
 
     private func quiet(_ text: String) -> some View {

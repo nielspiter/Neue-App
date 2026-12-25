@@ -163,7 +163,7 @@ struct CardResultView: View {
 
     private var result: some View {
         // Die Karte beginnt zwischen den beiden Knöpfen der Kopfleiste.
-        KWPage(top: 0, pinsAlways: true, lift: 27) {
+        KWPage(top: 0, pinsAlways: true, lift: 27, fades: false) {
             KWFirstScreen(sizes: [204, 196, 188, 176, 164, 150, 140, 128, 116, 104, 92, 80], next: "more") { width in first(width) }
             more.id("more")
         } dock: {
@@ -182,11 +182,12 @@ struct CardResultView: View {
                          showsFront: showsFront, onPicture: { inspected = .surface })
         }
         PriceBlock(basis: basis, currency: currency, isLoading: isLoading, isWorn: !analysis.condition.isLikeNew,
-                   unknownText: UnknownPrice.text(analysis))
+                   unknownText: UnknownPrice.text(analysis), isQuiet: true)
             .padding(.top, basis.isProven ? 0 : 12)
         if analysis.authenticity.concerns { AuthenticityNote(authenticity: analysis.authenticity).padding(.top, 12) }
-        KWHairline().padding(.top, 8).padding(.bottom, 10)
-        ConditionRow(condition: analysis.condition, hasMarketPrice: basis.isProven,
+        // Mit Marktpreis gehören Quelle und Zustand zusammen: zwei leise Zeilen ohne Trennlinie.
+        if !basis.isProven { KWHairline().padding(.top, 8).padding(.bottom, 10) }
+        ConditionRow(condition: analysis.condition, hasMarketPrice: basis.isProven, isQuiet: basis.isProven,
                      onInspect: { inspected = InspectionPart.weakest(analysis.condition) }, onEdit: { showEdit = true })
         if let rank {
             KWHairline().padding(.vertical, 10)

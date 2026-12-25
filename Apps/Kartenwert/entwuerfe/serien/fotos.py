@@ -1,4 +1,4 @@
-# Setzt die gezeichneten Karten auf die Tischfotos: Einstieg, Kamera, vier Ecken. Nachbildung von CornerPick am Ende.
+# Setzt die gebrauchten Karten und die Muenze (Ausgabe von gebraucht.py, dort starten) auf die Tischfotos: Einstieg, Kamera, vier Ecken. Nachbildung von CornerPick am Ende.
 import numpy as np, sys
 from PIL import Image,ImageDraw,ImageFilter
 ALT,ZIEL=sys.argv[1:3]
@@ -35,7 +35,8 @@ V,P=hoch(7),hoch(1)
 w0=np.asarray(Image.open(ALT+'/welcome.jpg').convert('RGB')).astype('f4');q=[(205,342),(894,282),(978,1243),(289,1304)]
 n=legen(w0,V,q,.42,schatten=False,k=.73);h,w=n.shape[:2];yy,xx=np.mgrid[0:h,0:w];d=np.hypot(xx-954,yy-1379)
 sh=np.clip(1-(np.hypot(xx-958,yy-1386)-160)/26,0,1)*.45;a=np.clip(167.5-d,0,1)[...,None];m=(np.abs(n-w0).sum(2)>0)[...,None]
-n=np.where(m,n*(1-sh[...,None]),n);sichern(n*(1-a)+w0*a,'welcome')
+muenze=np.zeros((h,w,4),'f4');mu=Image.open('demo-coin.png').resize((339,339),Image.LANCZOS);muenze[1379-169:1379+170,954-169:954+170]=np.asarray(mu)
+n=np.where(m,n*(1-sh[...,None]),n);ma=muenze[...,3:]/255;sichern(n*(1-a)*(1-ma)+w0*a*(1-ma)+muenze[...,:3]*1.04*ma,'welcome')
 # Kamera: Bild 393 breit gezeigt; Rahmenmitte liegt 17 ueber der Bildmitte, Karte 330 hoch
 w,h=1179,1896;k=990/1320;an=np.radians(1.3);c,s=np.cos(an)*k,np.sin(an)*k;M=lambda x,y:(589.5+c*(x-472.5)-s*(y-660),897+s*(x-472.5)+c*(y-660))
 sichern(legen(tisch(w,h,k,.5),V,[M(0,0),M(945,0),M(945,1320),M(0,1320)],.32,k=k),'demo-scan')
@@ -53,10 +54,6 @@ wear=Image.new('L',P.size,0);wear.paste(Image.fromarray((feld*255).astype('u1'))
 for i in range(4):
     w,h=(1059,900) if i==2 else (741,630);k=w/275.6;ox=-37.8 if i%2==0 else 945+37.8-275.6;oy=-32.8 if i<2 else 1320+32.8-234.2
     f=lambda x,y:((x-ox)*k,(y-oy)*k);sichern(legen(tisch(w,h,k,.1),P,[f(0,0),f(945,0),f(945,1320),f(0,1320)],.12,wear if i==2 else None,k=k),f'corner-{i}',92)
-# Karten ohne die Stelle: klein und auf Weiss saehe sie wie ein Fehler beim Ausschneiden aus
-for n in (1,2,7):
-    im=hoch(n)
-    im.resize((945,1320),Image.LANCZOS).save(f'{ZIEL}/sample-{n}.jpg',quality=93)
 def look(i):
     im=Image.open(f'{ZIEL}/corner-{i}.jpg').convert('L');w,h=im.size;ww,hh=w*.3,h*.3;x=0 if i%2==0 else w-ww;y=0 if i<2 else h-hh
     for f in (Image.BOX,Image.BILINEAR,Image.NEAREST):

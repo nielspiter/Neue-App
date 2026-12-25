@@ -66,6 +66,35 @@ enum CardCutout {
         }
     }
 
+    /// Wo die gelesene Nummer auf der Karte steht (0 bis 1, oben links beginnend); `nil`, wenn sie dort nicht zu finden ist.
+    /// Gelesen wird nur auf dem iPhone.
+    static func numberSpot(_ number: String, in image: UIImage) async -> CGRect? {
+        await Task.detached(priority: .userInitiated) { numberSpotNow(number, in: image) }.value
+    }
+
+    private static func numberSpotNow(_ number: String, in image: UIImage) -> CGRect? {
+        guard !number.isEmpty, let source = straightened(image)?.cgImage else { return nil }
+        let request = VNRecognizeTextRequest()
+        request.recognitionLevel = .accurate
+        // Nummern sind keine Wörter; die Wortkorrektur machte aus „12“ sonst Buchstaben.
+        request.usesLanguageCorrection = false
+        try? VNImageRequestHandler(cgImage: source, options: [:]).perform([request])
+        let boxes: [CGRect] = (request.results ?? []).compactMap { line -> CGRect? in
+            guard let text = line.topCandidates(1).first, let range = numberRange(number, in: text.string) else { return nil }
+            return (try? text.boundingBox(for: range))?.boundingBox ?? line.boundingBox
+        }
+        // Steht sie mehrmals auf der Karte, zählt die unterste. Vision misst von unten.
+        guard let box = boxes.min(by: { $0.minY < $1.minY }) else { return nil }
+        return CGRect(x: box.minX, y: 1 - box.maxY, width: box.width, height: box.height)
+    }
+
+    /// Fundstelle der ganzen Nummer: „12“ steckt nicht in „112“.
+    static func numberRange(_ number: String, in text: String) -> Range<String.Index>? {
+        guard let found = text.range(of: number, options: .caseInsensitive) else { return nil }
+        let before = text[..<found.lowerBound].last, after = text[found.upperBound...].first
+        return before?.isNumber == true || after?.isNumber == true ? nil : found
+    }
+
     private static func area(_ box: CGRect) -> CGFloat { box.width * box.height }
 
     /// Drehung des Fotos einrechnen und auf höchstens 2.400 Pixel verkleinern.

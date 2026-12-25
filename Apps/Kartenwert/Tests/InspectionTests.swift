@@ -406,4 +406,55 @@ final class InspectionTests: XCTestCase {
             }
         }
     }
+
+    /// Linie und Rest ergeben zusammen die Summe: 165 € und 64 € sind 229 €.
+    func testValuePageAddsUp() throws {
+        var summary = Valuation.Summary()
+        summary.value = 229
+        summary.pieceCount = 8
+        summary.pricedCount = 8
+        let rest = try XCTUnwrap(ValueHistoryChart.rest(summary: summary, included: 6, last: 165))
+        XCTAssertEqual(rest.count, 2)
+        XCTAssertEqual(rest.value, 64, accuracy: 0.001)
+        XCTAssertNil(ValueHistoryChart.rest(summary: summary, included: 8, last: 229), "Alles hat einen Verlauf")
+    }
+
+    func testNumberIsFoundAsAWhole() {
+        XCTAssertNotNil(CardCutout.numberRange("12", in: "N° 12"))
+        XCTAssertNotNil(CardCutout.numberRange("110/180", in: "Solara 110/180"))
+        XCTAssertNil(CardCutout.numberRange("12", in: "112/180"))
+        XCTAssertNil(CardCutout.numberRange("12", in: "Liga"))
+    }
+
+    /// Die Nummer liegt im Rahmen, und das Foto füllt ihn überall.
+    func testNumberCloseUpFillsTheFrame() {
+        let frame = CGSize(width: 353, height: 132), photo = CGSize(width: 945, height: 1_320)
+        for spot in [ScreenshotSupport.openNumberSpot, CGRect(x: 0.75, y: 0.9, width: 0.2, height: 0.03), CGRect(x: 0.4, y: 0, width: 0.05, height: 0.03)] {
+            let place = NumberCloseUp.place(spot, photo: photo, frame: frame)
+            XCTAssertLessThanOrEqual(place.minX, 0)
+            XCTAssertLessThanOrEqual(place.minY, 0)
+            XCTAssertGreaterThanOrEqual(place.maxX, frame.width - 0.01)
+            XCTAssertGreaterThanOrEqual(place.maxY, frame.height - 0.01)
+            let x = place.minX + spot.midX * place.width, y = place.minY + spot.midY * place.height
+            XCTAssertTrue(CGRect(origin: .zero, size: frame).contains(CGPoint(x: x, y: y)))
+        }
+    }
+
+    /// Ein Stapel je Set, das größte zuerst; Münzen und Gratis-Auswertungen behalten ihren Platz, nie mehr als drei Stapel.
+    func testPilesShowWhatTheCollectionIsMadeOf() throws {
+        let analysis = try XCTUnwrap(ScreenshotSupport.demoAnalysis)
+        func card(_ set: String, _ count: Int) -> CollectedCard {
+            let card = CollectedCard(analysis: analysis, photo: nil)
+            card.setName = set
+            card.quantity = count
+            return card
+        }
+        let cards = [card("Liga", 3), card("Solara", 2), card("Solara", 2), card("Nova", 1)]
+        let all = CollectionPile.all(cards: cards, coins: [], free: 0)
+        XCTAssertEqual(all.map(\.title), ["Solara", "Liga", "Nova"])
+        XCTAssertEqual(all.map(\.count), [4, 3, 1])
+        let tight = CollectionPile.all(cards: cards, coins: [], free: 2)
+        XCTAssertEqual(tight.map(\.count), [4, 4, 2])
+        XCTAssertEqual(tight.last?.kind, .free)
+    }
 }

@@ -95,8 +95,14 @@ struct CardPaywall: View {
         NavigationStack {
             KWPage(top: 0, pinsAlways: true) {
                 if isLarge {
-                    offer(fan: 0)
-                    small(promiseLine).padding(.top, 18)
+                    VStack(alignment: .leading, spacing: 0) {
+                        offer(fan: 0)
+                        // Höchstens 26: So steht der ganze Satz über dem Knopf.
+                        Text(promiseLine).font(.system(size: min(KWStyle.scaled(15, .subheadline), 26))).foregroundStyle(KWStyle.mute)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.top, 16)
+                    }
+                    .modifier(KWFillPage())
                     finePrint.padding(.top, 14)
                 } else {
                     // Der Fächer wird kleiner oder entfällt, bevor Preise oder Bedingungen abgeschnitten würden.

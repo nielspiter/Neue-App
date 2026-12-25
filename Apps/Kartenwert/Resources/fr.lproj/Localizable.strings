@@ -179,7 +179,7 @@
 "demo.coin.wear" = "Légèrement usée sur les points les plus hauts.";
 "demo.flaw" = "Petite marque claire en bas à gauche";
 "demo.source" = "Base de données d’exemple";
-"demo.variant" = "Holo";
+"demo.variant" = "Carte brillante";
 
 /* detail */
 "detail.added" = "Dans ta collection depuis le %@";
@@ -574,9 +574,9 @@
 "result.rank" = "N° %d en valeur";
 "price.range.title" = "30 derniers jours";
 "cond.byPhoto" = "Estimé d’après la photo";
-"cond.byPhoto.scores" = "Noté d’après la photo, sur 10";
+"cond.byPhoto.scores" = "Estimé d’après la photo, sur 10";
 "cond.byYou" = "Choisi par toi";
-"cond.byYou.scores" = "Choisi par toi, notes de la photo sur 10";
+"cond.byYou.scores" = "Choisi par toi, estimations de la photo sur 10";
 "kind.cards" = "Cartes";
 "shell.photo" = "Photo";
 "scan.freeLeft" = "Encore %d";
@@ -588,10 +588,19 @@
 "paywall.renews" = "Renouvellement automatique, résiliable à tout moment.";
 "price.market.noCondition" = "Prix du marché, sans tenir compte de l’état";
 "cond.look" = "Voir les coins et les bords";
-"history.pieces" = "pour %1$d pièces sur %2$d";
 "value.paid.more" = "Valent plus que le prix payé";
 "value.paid.less" = "Valent moins que le prix payé";
 "history.since" = "%1$@ depuis %2$@";
 "history.up" = "En hausse";
 "history.down" = "En baisse";
 "history.moved" = "Prix en mouvement";
+"finish.holo" = "Carte brillante";
+"price.market.from" = "Prix du marché selon %1$@, %2$@";
+"cond.notInPrice" = "hors prix";
+"choose.read" = "Nous lisons %@. C’est bien ça ?";
+"history.with.one" = "%d pièce avec historique de prix";
+"history.without.one" = "%d pièce sans historique";
+"history.with.few" = "%d pièces avec historique de prix";
+"history.without.few" = "%d pièces sans historique";
+"history.with.other" = "%d pièces avec historique de prix";
+"history.without.other" = "%d pièces sans historique";

@@ -3,6 +3,7 @@
 Alle Bilder in diesem Ordner sind selbst erstellt (25.12.2026): Die Karten sind als Vektorgrafik gezeichnet, Tisch und
 Nahaufnahmen daraus zusammengesetzt (`entwuerfe/karten`: draw.py, shot.js, hi.js, scene.py); die Münze ist ein eigenes, selbst gerechnetes Relief.
 Alle Vorderseiten (Serien „Solara“ und „Liga“) sind im Code gezeichnete Flächen (`entwuerfe/serien/serien.js`); Figuren, Spieler und Vereine sind erfunden.
+`entwuerfe/serien/gebraucht.py` macht daraus gebrauchte Stücke (Druckraster, Randspuren, Kratzer, Fensterglanz, Folienglanz bei „Pharos Ignis“ und „Vulcanus“, Patina der Münze), ganz gerechnet, ohne fremde Fotos.
 `entwuerfe/serien/fotos.py` legt sie auf den selbst gerechneten Tisch (welcome, demo-scan, corner-0 bis 3).
 Es sind erfundene Karten: keine echten Kartenbilder, keine Marken, keine Figuren aus bestehenden Spielen, keine fremden Fotos.
 

@@ -144,7 +144,7 @@ struct PieceFan: View {
     }
 }
 
-/// Die eigenen Karten als leicht gebogene Reihe (Profil), dahinter verdeckt je eine Rückseite für jede Auswertung, die noch gratis ist.
+/// Karten als leicht gebogene Reihe (Profil ohne Sammlung), dahinter verdeckt je eine Rückseite für jede Auswertung, die noch gratis ist.
 struct PieceArc: View {
     let photos: [Data]
     var hidden = 0
@@ -177,5 +177,125 @@ struct PieceArc: View {
         }
         .frame(height: 118)
         .accessibilityHidden(true)
+    }
+}
+
+/// Ein Stapel im Profil: ein Set, die Münzen oder die Auswertungen, die noch gratis sind.
+struct CollectionPile: Identifiable {
+    enum Kind: Equatable { case cards, coins, free }
+
+    let id: String
+    let kind: Kind
+    let title: String
+    /// Alle Stücke, doppelte mitgezählt. Sie bestimmen die Höhe des Stapels.
+    let count: Int
+    /// Bilder von oben nach unten, doppelte mehrfach.
+    var photos: [Data?] = []
+
+    /// Höchstens so viele Stapel stehen nebeneinander.
+    static let most = 3
+    /// Mehr Karten zeigt ein Stapel nicht, sonst würde er höher als sein Bild.
+    static let layers = 7
+
+    /// Die größten Sets zuerst; was nicht mehr passt, liegt zusammen auf dem letzten Kartenstapel.
+    static func all(cards: [CollectedCard], coins: [CollectedCoin], free: Int) -> [CollectionPile] {
+        var others: [CollectionPile] = []
+        if !coins.isEmpty {
+            others.append(CollectionPile(id: "coins", kind: .coins, title: T("kind.coins"), count: CoinValuation.count(of: coins),
+                                         photos: [coins.last?.photo]))
+        }
+        if free > 0 { others.append(CollectionPile(id: "free", kind: .free, title: T("scan.freeLeft", free), count: free)) }
+        let sets = Dictionary(grouping: cards) { $0.setName.trimmingCharacters(in: .whitespaces) }
+            .map { pile(title: $0.key.isEmpty ? T("binder.noSet") : $0.key, id: "set-" + $0.key, cards: $0.value) }
+            .sorted { $0.count == $1.count ? $0.title < $1.title : $0.count > $1.count }
+        let room = max(most - others.count, 1)
+        guard sets.count > room else { return sets + others }
+        let single = Array(sets.prefix(room - 1)), rest = Array(sets.dropFirst(room - 1))
+        // Passt nur ein Stapel, sind es einfach alle Karten.
+        let joined = CollectionPile(id: "rest", kind: .cards, title: T(single.isEmpty ? "kind.cards" : "start.moreTitle"),
+                                    count: rest.reduce(0) { $0 + $1.count }, photos: rest.flatMap(\.photos))
+        return single + [joined] + others
+    }
+
+    private static func pile(title: String, id: String, cards: [CollectedCard]) -> CollectionPile {
+        let newest = cards.sorted { $0.createdAt > $1.createdAt }
+        return CollectionPile(id: id, kind: .cards, title: title, count: cards.reduce(0) { $0 + $1.pieces },
+                              photos: newest.flatMap { card in Array(repeating: card.photo, count: min(card.pieces, CollectionPile.layers)) })
+    }
+}
+
+/// Bis zu drei Stapel nebeneinander, darunter Name und Zahl; in sehr großer Schrift untereinander.
+struct PileRow: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let piles: [CollectionPile]
+
+    private static let width: CGFloat = 88, step: CGFloat = 8
+
+    var body: some View {
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 24) {
+                ForEach(piles) { pile in
+                    HStack(alignment: .center, spacing: 18) {
+                        picture(pile).frame(width: Self.width + 4, alignment: .bottomLeading)
+                        texts(pile)
+                    }
+                }
+            }
+        } else {
+            HStack(alignment: .bottom, spacing: 16) {
+                ForEach(piles) { pile in
+                    VStack(alignment: .leading, spacing: 12) {
+                        picture(pile)
+                        texts(pile)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                // Immer drei Spalten, damit ein einzelner Stapel nicht in die Mitte rutscht.
+                ForEach(min(piles.count, CollectionPile.most)..<CollectionPile.most, id: \.self) { _ in
+                    Color.clear.frame(maxWidth: .infinity, maxHeight: 1)
+                }
+            }
+        }
+    }
+
+    private func texts(_ pile: CollectionPile) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(pile.title)
+                .font(KWStyle.body(17, weight: .semibold, relativeTo: .headline, fitting: pile.title, width: 220))
+                .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
+                .minimumScaleFactor(0.7)
+            Text(pile.kind == .free ? T("scan.freeWord") : TN("count.pieces", pile.count))
+                .font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute).monospacedDigit()
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder
+    private func picture(_ pile: CollectionPile) -> some View {
+        if pile.kind == .coins {
+            CoinPicture(data: pile.photos.first ?? nil, size: 68)
+                .shadow(color: KWStyle.shade.opacity(0.32), radius: 5, y: 5)
+        } else {
+            let shown = min(max(pile.count, 1), CollectionPile.layers)
+            ZStack(alignment: .bottomLeading) {
+                // Die unterste Karte zuerst; jede weitere liegt etwas höher.
+                ForEach((0..<shown).reversed(), id: \.self) { layer in
+                    face(pile, layer)
+                        .shadow(color: KWStyle.shade.opacity(0.35), radius: 1.5, y: 1)
+                        .offset(x: layer % 2 == 0 ? 0 : 3, y: -Self.step * CGFloat(shown - 1 - layer))
+                }
+            }
+            .padding(.top, Self.step * CGFloat(shown - 1))
+            .accessibilityHidden(true)
+        }
+    }
+
+    @ViewBuilder
+    private func face(_ pile: CollectionPile, _ layer: Int) -> some View {
+        if pile.kind == .free {
+            CardBack(width: Self.width)
+        } else {
+            CardThumb(data: layer < pile.photos.count ? pile.photos[layer] : pile.photos.last ?? nil, name: pile.title, width: Self.width)
+        }
     }
 }

@@ -179,7 +179,7 @@
 "demo.coin.wear" = "Lekko wytarta w najwyższych miejscach.";
 "demo.flaw" = "Mały jasny ślad w lewym dolnym rogu";
 "demo.source" = "Przykładowa baza danych";
-"demo.variant" = "Holo";
+"demo.variant" = "Karta holograficzna";
 
 /* detail */
 "detail.added" = "W kolekcji od %@";
@@ -574,9 +574,9 @@
 "result.rank" = "Miejsce %d według wartości";
 "price.range.title" = "Ostatnie 30 dni";
 "cond.byPhoto" = "Oszacowany ze zdjęcia";
-"cond.byPhoto.scores" = "Oceny ze zdjęcia, do 10";
+"cond.byPhoto.scores" = "Oszacowany ze zdjęcia, do 10";
 "cond.byYou" = "Ustawiony przez ciebie";
-"cond.byYou.scores" = "Ustawiony przez ciebie, oceny ze zdjęcia do 10";
+"cond.byYou.scores" = "Ustawiony przez ciebie, szacunki ze zdjęcia do 10";
 "kind.cards" = "Karty";
 "shell.photo" = "Zdjęcie";
 "scan.freeLeft" = "Jeszcze %d";
@@ -588,10 +588,19 @@
 "paywall.renews" = "Odnawia się automatycznie, możesz anulować w każdej chwili.";
 "price.market.noCondition" = "Cena rynkowa, bez uwzględnienia stanu";
 "cond.look" = "Zobacz rogi i krawędzie";
-"history.pieces" = "sztuki: %1$d z %2$d";
 "value.paid.more" = "Warte więcej niż zapłacono";
 "value.paid.less" = "Warte mniej niż zapłacono";
 "history.since" = "%1$@ od: %2$@";
 "history.up" = "Cena wzrosła";
 "history.down" = "Cena spadła";
 "history.moved" = "Cena się zmieniła";
+"finish.holo" = "Karta holograficzna";
+"price.market.from" = "Cena rynkowa według %1$@, %2$@";
+"cond.notInPrice" = "nieuwzględniony w cenie";
+"choose.read" = "Odczytujemy %@. Zgadza się?";
+"history.with.one" = "%d sztuka z historią cen";
+"history.without.one" = "%d sztuka bez historii";
+"history.with.few" = "%d sztuki z historią cen";
+"history.without.few" = "%d sztuki bez historii";
+"history.with.other" = "%d sztuk z historią cen";
+"history.without.other" = "%d sztuk bez historii";

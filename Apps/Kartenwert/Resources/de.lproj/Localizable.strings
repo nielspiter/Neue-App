@@ -179,7 +179,7 @@
 "demo.coin.wear" = "Leicht abgegriffen an den höchsten Stellen.";
 "demo.flaw" = "Kleine helle Stelle unten links";
 "demo.source" = "Beispiel-Datenbank";
-"demo.variant" = "Holo";
+"demo.variant" = "Glanzkarte";
 
 /* detail */
 "detail.added" = "In der Sammlung seit %@";
@@ -573,10 +573,10 @@
 "welcome.sub" = "Fotografiere Karten und Münzen. Zu vielen Karten siehst du den Marktpreis mit Quelle.";
 "result.rank" = "Platz %d nach Wert";
 "price.range.title" = "Letzte 30 Tage";
-"cond.byPhoto" = "Nach dem Foto eingeschätzt";
-"cond.byPhoto.scores" = "Nach dem Foto benotet, bis 10";
+"cond.byPhoto" = "Nach Foto eingeschätzt";
+"cond.byPhoto.scores" = "Nach Foto eingeschätzt, bis 10";
 "cond.byYou" = "Von dir eingestellt";
-"cond.byYou.scores" = "Von dir eingestellt, Foto-Noten bis 10";
+"cond.byYou.scores" = "Von dir eingestellt, nach Foto bis 10";
 "kind.cards" = "Karten";
 "shell.photo" = "Foto";
 "scan.freeLeft" = "Noch %d";
@@ -588,10 +588,19 @@
 "paywall.renews" = "Verlängert sich automatisch, jederzeit kündbar.";
 "price.market.noCondition" = "Marktpreis, Zustand nicht eingerechnet";
 "cond.look" = "Ecken und Kanten ansehen";
-"history.pieces" = "für %1$d von %2$d Stück";
 "value.paid.more" = "Mehr wert als bezahlt";
 "value.paid.less" = "Weniger wert als bezahlt";
 "history.since" = "%1$@ seit %2$@";
 "history.up" = "Im Preis gestiegen";
 "history.down" = "Im Preis gefallen";
 "history.moved" = "Im Preis verändert";
+"finish.holo" = "Glanzkarte";
+"price.market.from" = "Marktpreis laut %1$@, %2$@";
+"cond.notInPrice" = "nicht im Preis";
+"choose.read" = "Wir lesen %@. Stimmt das?";
+"history.with.one" = "%d Stück mit Preisverlauf";
+"history.without.one" = "%d Stück ohne Verlauf";
+"history.with.few" = "%d Stück mit Preisverlauf";
+"history.without.few" = "%d Stück ohne Verlauf";
+"history.with.other" = "%d Stück mit Preisverlauf";
+"history.without.other" = "%d Stück ohne Verlauf";

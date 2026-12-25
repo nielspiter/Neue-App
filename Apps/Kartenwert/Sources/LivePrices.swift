@@ -42,7 +42,12 @@ enum CardFinish: Equatable {
         if text.contains("etched") { return .etched }
         let plain = ["non-holo", "non holo", "nonholo", "nonfoil", "non-foil", "non foil", "nicht holo", "kein holo", "ohne holo", "no holo", "sans holo", "senza holo"]
         if plain.contains(where: { text.contains($0) }) { return .normal }
-        return ["holo", "foil", "glitzer"].contains { text.contains($0) } ? .foil : .normal
+        return ["holo", "foil", "glitzer", "glanzkarte"].contains { text.contains($0) } ? .foil : .normal
+    }
+
+    /// Ein bloßes „Holo“ in Alltagssprache („Glanzkarte“); genauere Angaben bleiben, wie sie auf der Karte stehen. Nur zum Anzeigen.
+    static func shown(_ variant: String) -> String {
+        variant.trimmingCharacters(in: .whitespaces).lowercased() == "holo" ? T("finish.holo") : variant
     }
 }
 

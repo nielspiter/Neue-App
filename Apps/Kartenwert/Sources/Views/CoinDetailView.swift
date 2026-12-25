@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Eine Münze der Sammlung: groß und frei, eigener Preis, Zustand, Metall. Einen Marktpreis gibt es für Münzen nicht, dafür
+/// Eine Münze der Sammlung: groß und frei, eigener Preis, der Zustand als Leiter aus sechs Münzen, Seltenheit und Metall. Einen Marktpreis gibt es für Münzen nicht, dafür
 /// den Weg zu verkauften Stücken.
 struct CoinDetailView: View {
     @Environment(\.modelContext) private var context
@@ -72,12 +72,14 @@ struct CoinDetailView: View {
         KWPage(top: 0) {
             KWFirstScreen(sizes: CoinHeader.sizes, next: "more") { size in
                 CoinHeader(image: picture, analysis: analysis, size: size)
-                PriceBlock(basis: coin.priceBasis, currency: coin.currencyCode, unknownText: UnknownPrice.text(analysis)).padding(.top, 12)
+                PriceBlock(basis: coin.priceBasis, currency: coin.currencyCode, unknownText: UnknownPrice.text(analysis), size: 64).padding(.top, 12)
                 PriceNotes(basis: coin.priceBasis, currency: coin.currencyCode, quantity: coin.quantity).padding(.top, coin.quantity > 1 ? 6 : 0)
-                if let url = CoinValuation.soldItemsURL(analysis) { SoldItemsLink(title: T("sold.coins"), url: url) }
-                CoinFactsSection(analysis: analysis).padding(.top, 6)
+                // Ohne Preis ist der Weg zu verkauften Stücken der nächste Schritt; mit Preis steht er weiter unten.
+                if !coin.priceBasis.isProven { soldLink(analysis) }
+                CoinFactsSection(analysis: analysis, image: picture).padding(.top, coin.priceBasis.isProven ? 16 : 6)
             }
             VStack(alignment: .leading, spacing: 18) {
+                if coin.priceBasis.isProven { soldLink(analysis).padding(.vertical, -10) }
                 CoinPhotoNotes(analysis: analysis)
                 Stepper(value: Binding(get: { coin.quantity }, set: { coin.quantity = $0; save() }), in: 1...999) {
                     Text(T("result.quantity", coin.quantity)).font(KWStyle.body(17)).monospacedDigit()
@@ -90,6 +92,11 @@ struct CoinDetailView: View {
         } dock: {
             Button(T(coin.priceBasis.isProven ? "coin.price.change" : "coin.price.add")) { showPrice = true }.buttonStyle(.kwFilled)
         }
+    }
+
+    @ViewBuilder
+    private func soldLink(_ analysis: CoinAnalysis) -> some View {
+        if let url = CoinValuation.soldItemsURL(analysis) { SoldItemsLink(title: T("sold.coins"), url: url) }
     }
 
     private func confirm(_ candidate: CoinCandidate?) {
@@ -191,25 +198,93 @@ struct CoinHeader: View {
     }
 }
 
-/// Zustand, Seltenheit, Metall als Zeilen, ohne Beträge.
+/// Zustand als Leiter, darunter Seltenheit und Metall nebeneinander, ohne Beträge. In sehr großer Schrift als Zeilen.
 struct CoinFactsSection: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     let analysis: CoinAnalysis
+    var image: UIImage?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             if analysis.authenticity.concerns { AuthenticityNote(authenticity: analysis.authenticity).padding(.bottom, 16) }
             KWHairline()
-            if !analysis.condition.title.isEmpty {
-                FactRow(title: T("coin.condition"), value: analysis.condition.title)
-                KWHairline()
-            }
-            FactRow(title: T("rarity.title"), value: CoinValuation.rarityWord(analysis.rarity))
-            if !analysis.coin.metalLine.isEmpty {
-                KWHairline()
-                FactRow(title: T("coin.metal"), value: analysis.coin.metalLine)
+            if typeSize.isAccessibilitySize {
+                rows
+            } else {
+                if !analysis.condition.title.isEmpty { CoinGradeLadder(grade: analysis.condition.grade, image: image).padding(.top, 14) }
+                HStack(alignment: .top, spacing: 16) {
+                    fact(T("rarity.title"), CoinValuation.rarityWord(analysis.rarity))
+                    if !analysis.coin.metalLine.isEmpty { fact(T("coin.metal"), analysis.coin.metalLine) }
+                }
+                .padding(.top, 14)
             }
         }
         .foregroundStyle(KWStyle.fg)
+    }
+
+    @ViewBuilder
+    private var rows: some View {
+        if !analysis.condition.title.isEmpty {
+            FactRow(title: T("coin.condition"), value: analysis.condition.title)
+            KWHairline()
+        }
+        FactRow(title: T("rarity.title"), value: CoinValuation.rarityWord(analysis.rarity))
+        if !analysis.coin.metalLine.isEmpty {
+            KWHairline()
+            FactRow(title: T("coin.metal"), value: analysis.coin.metalLine)
+        }
+    }
+
+    private func fact(_ title: String, _ value: String) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(title).font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute)
+            Text(value).font(KWStyle.body(15, weight: .medium, relativeTo: .subheadline))
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Die sechs Stufen der Erhaltung als dieselbe Münze, von abgegriffen bis prägefrisch; die eingeschätzte Stufe ist eingekreist.
+struct CoinGradeLadder: View {
+    let grade: String
+    let image: UIImage?
+
+    var body: some View {
+        let grades = CoinCondition.grades, current = grades.firstIndex(of: grade)
+        VStack(alignment: .leading, spacing: 0) {
+            Text(T("coin.grade.\(grade)")).font(KWStyle.head(22, relativeTo: .title2))
+            Text(T("cond.byPhoto")).font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
+            HStack(spacing: 0) {
+                ForEach(grades.indices, id: \.self) { index in
+                    step(index, of: grades.count, isOn: index == current)
+                    if index < grades.count - 1 { Spacer(minLength: 2) }
+                }
+            }
+            .frame(height: 62)
+            .padding(.top, 8)
+            HStack(spacing: 12) {
+                Text(T("coin.grade.\(grades.first ?? "")"))
+                Spacer(minLength: 0)
+                Text(T("coin.grade.\(grades.last ?? "")"))
+            }
+            .font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute)
+            .lineLimit(1).minimumScaleFactor(0.7)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("coin.condition") + ": " + T("coin.grade.\(grade)"))
+    }
+
+    /// Je schlechter die Stufe, desto flacher das Relief. Es ist immer das eigene Foto, kein Vergleichsstück.
+    private func step(_ index: Int, of count: Int, isOn: Bool) -> some View {
+        let wear = Double(count - 1 - index) / Double(max(count - 1, 1))
+        return CoinFace(image: image, size: isOn ? 50 : 42)
+            .blur(radius: isOn ? 0 : wear * 1.6)
+            .contrast(isOn ? 1 : 1 - wear * 0.5)
+            .opacity(isOn ? 1 : 0.6)
+            .padding(5)
+            .overlay { if isOn { Circle().strokeBorder(KWStyle.fg, lineWidth: 2) } }
     }
 }
 

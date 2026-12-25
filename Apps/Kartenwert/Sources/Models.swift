@@ -152,7 +152,7 @@ struct CardFacts: Codable, Equatable {
 
     /// Set, Nummer, Variante, Sprache, soweit bekannt.
     var parts: [String] {
-        [setName, number, variant, language].map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        [setName, number, CardFinish.shown(variant), language].map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
     }
 }
 

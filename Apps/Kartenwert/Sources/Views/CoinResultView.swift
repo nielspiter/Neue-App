@@ -90,7 +90,7 @@ struct CoinResultView: View {
                 CoinHeader(image: image, analysis: analysis, size: size) { showEdit = true }
                 PriceBlock(basis: .unknown, currency: currency, unknownText: UnknownPrice.text(analysis)).padding(.top, 12)
                 if let url = CoinValuation.soldItemsURL(analysis) { SoldItemsLink(title: T("sold.coins"), url: url) }
-                CoinFactsSection(analysis: analysis).padding(.top, 6)
+                CoinFactsSection(analysis: analysis, image: image).padding(.top, 6)
             }
             VStack(alignment: .leading, spacing: 18) {
                 CoinPhotoNotes(analysis: analysis)

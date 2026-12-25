@@ -179,7 +179,7 @@
 "demo.coin.wear" = "Leggermente consumata nei punti più alti.";
 "demo.flaw" = "Piccolo segno chiaro in basso a sinistra";
 "demo.source" = "Database di esempio";
-"demo.variant" = "Holo";
+"demo.variant" = "Carta olografica";
 
 /* detail */
 "detail.added" = "Nella collezione dal %@";
@@ -574,9 +574,9 @@
 "result.rank" = "N. %d per valore";
 "price.range.title" = "Ultimi 30 giorni";
 "cond.byPhoto" = "Stimato dalla foto";
-"cond.byPhoto.scores" = "Voti dalla foto, fino a 10";
+"cond.byPhoto.scores" = "Stimato dalla foto, fino a 10";
 "cond.byYou" = "Scelto da te";
-"cond.byYou.scores" = "Scelto da te, voti dalla foto fino a 10";
+"cond.byYou.scores" = "Scelto da te, stime dalla foto fino a 10";
 "kind.cards" = "Carte";
 "shell.photo" = "Foto";
 "scan.freeLeft" = "Ancora %d";
@@ -588,10 +588,19 @@
 "paywall.renews" = "Si rinnova in automatico, disdici quando vuoi.";
 "price.market.noCondition" = "Prezzo di mercato, stato non incluso";
 "cond.look" = "Guarda angoli e bordi";
-"history.pieces" = "per %1$d pezzi su %2$d";
 "value.paid.more" = "Valgono più di quanto pagato";
 "value.paid.less" = "Valgono meno di quanto pagato";
 "history.since" = "%1$@ da %2$@";
 "history.up" = "Prezzo in aumento";
 "history.down" = "Prezzo in calo";
 "history.moved" = "Prezzo cambiato";
+"finish.holo" = "Carta olografica";
+"price.market.from" = "Prezzo di mercato secondo %1$@, %2$@";
+"cond.notInPrice" = "non inclusa nel prezzo";
+"choose.read" = "Leggiamo %@. È giusto?";
+"history.with.one" = "%d pezzo con storico dei prezzi";
+"history.without.one" = "%d pezzo senza storico";
+"history.with.few" = "%d pezzi con storico dei prezzi";
+"history.without.few" = "%d pezzi senza storico";
+"history.with.other" = "%d pezzi con storico dei prezzi";
+"history.without.other" = "%d pezzi senza storico";

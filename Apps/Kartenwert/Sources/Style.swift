@@ -285,6 +285,8 @@ struct KWPage<Content: View, Dock: View>: View {
     var pinsAlways = false
     /// So weit beginnt der Inhalt schon in der Höhe der Kopfleiste (Karte zwischen den runden Knöpfen). Nicht in großer Schrift.
     var lift: CGFloat = 0
+    /// Weicher Auslauf über der festen Leiste in sehr großer Schrift.
+    var fades = true
     @ViewBuilder var content: Content
     @ViewBuilder var dock: Dock
 
@@ -320,7 +322,7 @@ struct KWPage<Content: View, Dock: View>: View {
             if !rolls {
                 dock.kwBottomBar().overlay(alignment: .top) {
                     // Sehr große Schrift: Der Text läuft über der festen Leiste weich aus, statt mitten in der Zeile abzubrechen.
-                    if typeSize.isAccessibilitySize {
+                    if typeSize.isAccessibilitySize, fades {
                         LinearGradient(colors: [KWStyle.bg.opacity(0), KWStyle.bg], startPoint: .top, endPoint: .bottom)
                             .frame(height: 28).offset(y: -28).allowsHitTesting(false).accessibilityHidden(true)
                     }
@@ -328,6 +330,16 @@ struct KWPage<Content: View, Dock: View>: View {
             }
         }
         .kwScreen(isRolled: isRolled, isOpen: lift > 0)
+    }
+}
+
+/// In einer `KWPage`: Der Block füllt mindestens die sichtbare Höhe. So beginnt der nächste Text erst beim Rollen, statt angeschnitten
+/// über der festen Leiste zu stehen.
+struct KWFillPage: ViewModifier {
+    @Environment(\.kwPage) private var page
+
+    func body(content: Content) -> some View {
+        content.frame(maxWidth: .infinity, minHeight: page.height, alignment: .topLeading)
     }
 }
 

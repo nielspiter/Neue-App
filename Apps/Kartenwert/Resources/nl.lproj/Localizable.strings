@@ -179,7 +179,7 @@
 "demo.coin.wear" = "Licht gesleten op de hoogste punten.";
 "demo.flaw" = "Klein licht plekje linksonder";
 "demo.source" = "Voorbeelddatabase";
-"demo.variant" = "Holo";
+"demo.variant" = "Glanskaart";
 
 /* detail */
 "detail.added" = "In je verzameling sinds %@";
@@ -574,9 +574,9 @@
 "result.rank" = "Plaats %d naar waarde";
 "price.range.title" = "Laatste 30 dagen";
 "cond.byPhoto" = "Ingeschat volgens de foto";
-"cond.byPhoto.scores" = "Cijfers volgens de foto, tot 10";
+"cond.byPhoto.scores" = "Ingeschat volgens de foto, tot 10";
 "cond.byYou" = "Door jou ingesteld";
-"cond.byYou.scores" = "Door jou ingesteld, cijfers van de foto tot 10";
+"cond.byYou.scores" = "Door jou ingesteld, inschatting van de foto tot 10";
 "kind.cards" = "Kaarten";
 "shell.photo" = "Foto";
 "scan.freeLeft" = "Nog %d";
@@ -588,10 +588,19 @@
 "paywall.renews" = "Wordt automatisch verlengd, altijd opzegbaar.";
 "price.market.noCondition" = "Marktprijs, staat niet meegerekend";
 "cond.look" = "Hoeken en randen bekijken";
-"history.pieces" = "voor %1$d van %2$d stuks";
 "value.paid.more" = "Meer waard dan betaald";
 "value.paid.less" = "Minder waard dan betaald";
 "history.since" = "%1$@ sinds %2$@";
 "history.up" = "In prijs gestegen";
 "history.down" = "In prijs gedaald";
 "history.moved" = "In prijs veranderd";
+"finish.holo" = "Glanskaart";
+"price.market.from" = "Marktprijs volgens %1$@, %2$@";
+"cond.notInPrice" = "niet in de prijs";
+"choose.read" = "We lezen %@. Klopt dat?";
+"history.with.one" = "%d stuk met prijsverloop";
+"history.without.one" = "%d stuk zonder verloop";
+"history.with.few" = "%d stuks met prijsverloop";
+"history.without.few" = "%d stuks zonder verloop";
+"history.with.other" = "%d stuks met prijsverloop";
+"history.without.other" = "%d stuks zonder verloop";

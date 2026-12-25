@@ -109,6 +109,9 @@ enum ScreenshotSupport {
     /// Karte mit offener Ausgabe, nur für das Bildschirmfoto dieser Seite.
     static let openSample = Sample(image: 9, name: "N° 1", set: "Liga 98/99", number: "12", game: "sports", grade: "good", storage: "binder", isOpen: true)
 
+    /// Wo auf sample-9.jpg die 12 steht.
+    static let openNumberSpot = CGRect(x: 0.05, y: 0.91, width: 0.085, height: 0.052)
+
     /// Marktwert der drei Karten mit Verlauf (heute 165 €) vor fünf bis null Monaten.
     static let monthlyShares: [Double] = [148, 151, 150, 158, 157, 165].map { $0 / 165 }
 
