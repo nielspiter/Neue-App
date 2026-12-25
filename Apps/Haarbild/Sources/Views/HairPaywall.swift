@@ -227,7 +227,7 @@ struct HairPaywall: View {
             selectedID = offer.id
         } label: {
             HStack(alignment: isLarge ? .top : .center, spacing: 14) {
-                ring(isOn).padding(.top, isLarge ? 12 : 0)
+                ring(isOn).padding(.top, isLarge ? 15 : 0)
                 if isLarge {
                     VStack(alignment: .leading, spacing: 2) {
                         name(offer)
@@ -273,7 +273,8 @@ struct HairPaywall: View {
     private func ring(_ isOn: Bool) -> some View {
         Circle()
             .strokeBorder(isOn ? Ink.button : Ink.quiet, lineWidth: isOn ? 7.5 : 1.8)
-            .frame(width: 24, height: 24)
+            // Größte Schrift: Der Kreis wächst mit und steht auf Höhe des Namens.
+            .frame(width: isLarge ? 32 : 24, height: isLarge ? 32 : 24)
             .accessibilityHidden(true)
     }
 

@@ -21,6 +21,8 @@ struct CarePage: View {
                     ForEach(plan.routine) { item in
                         PairRow(title: item.shownTitle, value: item.isDaily ? T("care.daily") : T("care.perWeek", item.timesPerWeek), line: false)
                             .listRowInsets(Self.rowInsets)
+                            // Die Trennlinie endet mit dem Wert statt daneben.
+                            .alignmentGuide(.listRowSeparatorTrailing) { $0[.trailing] }
                     }
                     .onDelete { offsets in planStore.plan?.routine.remove(atOffsets: offsets) }
                     Button(T("profile.routine.reset")) {
