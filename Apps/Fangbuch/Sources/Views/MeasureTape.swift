@@ -1,60 +1,70 @@
 import SwiftUI
 import PhotoCore
 
-/// Rechnung für das Maßband (Markenzeichen): ein Maßstab für alle Fische, reine Logik, getestet.
+/// Rechnung für das Lineal: Endwert, Beschriftung und Lage. Reine Logik, getestet.
 enum TapeMath {
-    /// Bandlänge für alle üblichen Fische: 100 cm = volle Breite. So ist ein Hecht immer deutlich länger als ein Barsch.
+    /// Gemeinsamer Maßstab für Rekorde und Fangbuch: 100 cm = volle Breite.
     static let standard: Double = 100
-    /// So lange fährt das Band aus.
+    /// So lange fährt der Fisch am Lineal aus.
     static let duration: Double = 0.9
+    /// Mögliche Endwerte in cm.
+    static let ends: [Double] = [30, 40, 60, 80, 100, 150, 200, 250]
 
-    /// Ende des Bands: 100 cm, nur bei größeren Fischen in 50er-Schritten mehr.
-    static func scaleMax(length: Double, range: ClosedRange<Double>? = nil, minSize: Double = 0) -> Double {
-        let top = max(length, range?.upperBound ?? 0, minSize)
-        guard top > standard else { return standard }
-        return (top * 1.05 / 50).rounded(.up) * 50
+    /// Ende des Lineals: der kleinste Endwert mit mindestens 5 % Luft über Länge, Spanne und Schonmaß. Ohne Werte 40 cm.
+    static func top(length: Double, range: ClosedRange<Double>? = nil, minSize: Double = 0) -> Double {
+        let value = max(length, range?.upperBound ?? 0, minSize)
+        guard value > 0 else { return 40 }
+        let needed = value * 1.05
+        return ends.first { $0 >= needed } ?? (needed / 50).rounded(.up) * 50
     }
 
-    /// Band im Kopf eines Fangs: Kleine Fische (Länge und Schonmaß bis 40 cm) liegen auf einem Band bis 50 cm, sonst wären sie
-    /// kaum zu erkennen. Alle anderen auf dem gemeinsamen Maßstab.
-    static func heroMax(length: Double, range: ClosedRange<Double>? = nil, minSize: Double = 0) -> Double {
-        let top = max(length, range?.upperBound ?? 0, minSize)
-        if top > 0, top <= 40 { return 50 }
-        return scaleMax(length: length, range: range, minSize: minSize)
+    /// Gemeinsames Lineal für mehrere Fische: 100 cm, nur bei größeren mehr.
+    static func shared(longest: Double) -> Double { max(standard, top(length: longest)) }
+
+    /// Abstand der Zahlen: bis 40 cm alle 5, ab 60 alle 10, ab 100 alle 20, ab 200 alle 50.
+    static func labelStep(_ top: Double) -> Double {
+        if top <= 40 { return 5 }
+        if top < 100 { return 10 }
+        return top < 200 ? 20 : 50
     }
 
-    /// Lage eines Werts auf dem Band (0 bis 1).
+    /// Abstand der Teilstriche: 1 cm, wenn dafür Platz ist, sonst 5 cm.
+    static func tickStep(top: Double, width: CGFloat) -> Double {
+        guard top > 0 else { return 1 }
+        return Double(width) / top >= 3.4 ? 1 : 5
+    }
+
+    /// Lage eines Werts auf dem Lineal (0 bis 1).
     static func position(_ cm: Double, max top: Double) -> Double {
         guard top > 0 else { return 0 }
         return Swift.min(Swift.max(cm / top, 0), 1)
     }
 
-    /// Wann das ausfahrende Band die Schonmaß-Kerbe überschreitet (Sekunden), `nil` = gar nicht.
-    static func crossing(length: Double, minSize: Double, duration: Double = TapeMath.duration) -> Double? {
-        guard minSize > 0, length >= minSize else { return nil }
-        return duration * minSize / length
+    /// Wert an einer Stelle des Lineals, auf halbe Zentimeter (Ziehen beim Nachmessen).
+    static func value(at position: Double, top: Double) -> Double {
+        let raw = Swift.min(Swift.max(position, 0), 1) * top
+        return Swift.max((raw * 2).rounded() / 2, 0.5)
     }
 
-    /// Geht die Länge beim Nachmessen über die Kerbe (in eine der beiden Richtungen)?
+    /// Geht die Länge beim Nachmessen über das Schonmaß (in eine der beiden Richtungen)?
     static func crosses(from old: Double, to new: Double, minSize: Double) -> Bool {
         minSize > 0 && (old >= minSize) != (new >= minSize)
     }
 }
 
-/// Das Maßband als Wasserlinie: heller Streifen über die volle Breite, Zahlen oben, Teilstriche auf der Unterkante, dort ein
-/// Petrol-Streifen bis zur Länge und das Schonmaß als rote Kerbe. Eine geschätzte Spanne ist ab dem unteren Wert heller.
-/// Die 0 steht am Seitenrand, damit sie immer ganz zu sehen ist.
+/// Das Lineal: Zahlen oben, Teilstriche auf der Kante, dort ein Petrol-Strich bis zur Länge und das Schonmaß als roter Strich mit
+/// Zahl. Eine geschätzte Spanne ist ab dem unteren Wert heller. 0 steht am Seitenrand, die Kante läuft über die volle Breite.
 struct MeasureTape: View, Animatable {
-    /// Ende des Bands in cm (`TapeMath.heroMax`).
+    /// Ende des Lineals in cm (`TapeMath.top`).
     let top: Double
-    let length: Double?
-    let range: ClosedRange<Double>?
+    var length: Double? = nil
+    var range: ClosedRange<Double>? = nil
     /// 0 = kein Schonmaß bekannt.
-    let minSize: Double
-    /// Wie weit das Band ausgefahren ist (0 bis 1).
+    var minSize: Double = 0
+    /// Wie weit der Strich ausgefahren ist (0 bis 1).
     var progress: Double = 1
 
-    static let height: CGFloat = 48
+    static let height: CGFloat = 44
 
     var animatableData: Double {
         get { progress }
@@ -62,59 +72,69 @@ struct MeasureTape: View, Animatable {
     }
 
     var body: some View {
+        let copy = self
+        return Canvas { context, size in copy.draw(&context, size) }
+            .frame(height: Self.height)
+            .frame(maxWidth: .infinity)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(accessibilityText)
+            // Ohne Länge ist das Lineal nur Bild (leere Seiten, Listen).
+            .accessibilityHidden(length == nil && minSize == 0)
+    }
+
+    private func draw(_ context: inout GraphicsContext, _ size: CGSize) {
+        let inner = size.width - FangStyle.gutter * 2
+        func x(_ cm: Double) -> CGFloat { FangStyle.gutter + CGFloat(TapeMath.position(cm, max: top)) * inner }
+        let bottom = size.height
         let value = length ?? 0
-        let low = range?.lowerBound ?? value
-        let high = Swift.max(range?.upperBound ?? value, value)
-        let end = top
-        let moved = progress
-        let minimum = minSize
-        return Canvas { context, size in
-            let inner = size.width - FangStyle.gutter * 2
-            let x: (Double) -> CGFloat = { FangStyle.gutter + CGFloat(TapeMath.position($0, max: end)) * inner }
-            let bottom = size.height
-            context.fill(Path(CGRect(x: 0, y: 0, width: size.width, height: 1)), with: .color(FangStyle.barLine))
-            // Teilstriche und Zahlen
-            let step = MeasureBoard.tickStep(span: end, width: inner)
-            let labelStep: Double = end <= 100 ? 10 : 50
-            var cm = 0.0
-            while cm <= end + 0.001 {
-                let isTen = abs(cm.truncatingRemainder(dividingBy: 10)) < 0.001
-                let isFive = abs(cm.truncatingRemainder(dividingBy: 5)) < 0.001
-                let tick: CGFloat = isTen ? 18 : (isFive ? 12 : 7)
-                context.fill(Path(CGRect(x: x(cm) - 0.5, y: bottom - tick, width: 1, height: tick)), with: .color(FangStyle.ink))
-                if isTen, abs(cm.truncatingRemainder(dividingBy: labelStep)) < 0.001 {
-                    let label = Text(cm.whole).font(.system(size: 13, weight: .semibold).monospacedDigit()).foregroundColor(FangStyle.ink)
-                    context.draw(label, at: CGPoint(x: x(cm), y: bottom - 29))
-                }
-                cm += step
-            }
-            // Streifen bis zur Länge
-            if value > 0 {
-                let solid = x(Swift.min(low, value * moved))
-                context.fill(Path(CGRect(x: x(0), y: bottom - 5, width: solid - x(0), height: 5)), with: .color(FangStyle.petrol))
-                let far = x(high * moved)
-                if far > solid {
-                    context.fill(Path(CGRect(x: solid, y: bottom - 5, width: far - solid, height: 5)), with: .color(FangStyle.petrol.opacity(0.45)))
-                }
-            }
-            // Schonmaß als rote Kerbe, sie zeigt ins Wasser
-            if minimum > 0, minimum <= end {
-                let mx = x(minimum)
-                var notch = Path()
-                notch.move(to: CGPoint(x: mx - 7, y: bottom - 14))
-                notch.addLine(to: CGPoint(x: mx + 7, y: bottom - 14))
-                notch.addLine(to: CGPoint(x: mx, y: bottom))
-                notch.closeSubpath()
-                context.fill(notch, with: .color(FangStyle.notch))
+        let marked = value > 0 || range != nil
+        let lift: CGFloat = marked ? 5 : 0
+        // Teilstriche
+        let step = TapeMath.tickStep(top: top, width: inner)
+        var cm = 0.0
+        while cm <= top + 0.001 {
+            let tick: CGFloat = isMultiple(cm, 10) ? 14 : (isMultiple(cm, 5) ? 10 : 6)
+            context.fill(Path(CGRect(x: x(cm) - 0.5, y: bottom - tick - lift, width: 1, height: tick)), with: .color(FangStyle.tick))
+            cm += step
+        }
+        drawNumbers(&context, x: x, y: bottom - 29)
+        // Strich bis zur Länge, die Spanne darüber heller
+        if marked {
+            let low = range?.lowerBound ?? value
+            let high = range?.upperBound ?? value
+            context.fill(Path(CGRect(x: x(0), y: bottom - 4, width: x(low * progress) - x(0), height: 4)), with: .color(FangStyle.petrol))
+            if high > low {
+                let rest = CGRect(x: x(low * progress), y: bottom - 4, width: x(high * progress) - x(low * progress), height: 4)
+                context.fill(Path(rest), with: .color(FangStyle.petrol.opacity(0.35)))
             }
         }
-        .frame(height: Self.height)
-        .frame(maxWidth: .infinity)
-        .background(FangStyle.paper)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(accessibilityText)
-        // Ohne Länge ist das Band nur Bild (leere Seiten).
-        .accessibilityHidden(length == nil && minSize == 0)
+        context.fill(Path(CGRect(x: 0, y: bottom - 1, width: size.width, height: 1)), with: .color(FangStyle.hairline))
+        if minSize > 0, minSize <= top {
+            context.fill(Path(CGRect(x: x(minSize) - 1, y: bottom - 20, width: 2, height: 20)), with: .color(FangStyle.bad))
+        }
+    }
+
+    private func drawNumbers(_ context: inout GraphicsContext, x: (Double) -> CGFloat, y: CGFloat) {
+        let step = TapeMath.labelStep(top)
+        var cm = 0.0
+        while cm <= top + 0.001 {
+            let near = minSize > 0 && abs(x(cm) - x(minSize)) < 18
+            if !near {
+                let label = Text(cm.whole).font(.system(size: 13).monospacedDigit()).foregroundColor(FangStyle.sub)
+                let anchor: UnitPoint = cm < 0.001 ? .leading : (cm >= top - 0.001 ? .trailing : .center)
+                context.draw(label, at: CGPoint(x: x(cm), y: y), anchor: anchor)
+            }
+            cm += step
+        }
+        if minSize > 0, minSize <= top {
+            let number = CatchTable.cmText(lengthCm: minSize, measured: true)
+            let label = Text(number).font(.system(size: 13, weight: .semibold).monospacedDigit()).foregroundColor(FangStyle.bad)
+            context.draw(label, at: CGPoint(x: x(minSize), y: y))
+        }
+    }
+
+    private func isMultiple(_ value: Double, _ step: Double) -> Bool {
+        abs(value.truncatingRemainder(dividingBy: step)) < 0.001
     }
 
     private var accessibilityText: String {
@@ -124,9 +144,65 @@ struct MeasureTape: View, Animatable {
     }
 }
 
-/// Länge eintragen: Zahl tippen oder mit Plus und Minus um halbe Zentimeter ändern.
+/// Lineal mit dem Fisch darunter. Beim Nachmessen läuft das Schonmaß oder die Länge als Strich durch den Fisch.
+struct FishAtTape: View {
+    let picture: FishPicture
+    /// `nil` oder 0 = Länge unbekannt, dann nur das Lineal.
+    let length: Double?
+    var range: ClosedRange<Double>? = nil
+    var minSize: Double = 0
+    /// Fester Endwert, sonst der passende.
+    var top: Double? = nil
+    var progress: Double = 1
+
+    var body: some View {
+        let known = length ?? 0
+        let end = top ?? TapeMath.top(length: known, range: range, minSize: minSize)
+        VStack(spacing: 12) {
+            MeasureTape(top: end, length: known > 0 ? known : nil, range: range, minSize: minSize, progress: progress)
+            if known > 0 {
+                FishOnTape(picture: picture, length: known, top: end, progress: progress)
+            }
+        }
+    }
+}
+
+// MARK: - Große Zahl
+
+/// Große leichte Zahl mit Einheit. Optisch 4 pt nach links gerückt, damit sie auf dem Rand steht.
+struct BigNumber: View {
+    let number: String
+    let unit: String
+    var size: CGFloat = 76
+    var tint: Color = FangStyle.ink
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Text(number)
+                .font(FangStyle.font(size, .light))
+                .tracking(-2.6)
+                .monospacedDigit()
+                .contentTransition(.numericText())
+            if !unit.isEmpty {
+                Text(unit)
+                    .font(FangStyle.font(22))
+                    .foregroundStyle(tint == FangStyle.ink ? FangStyle.sub : tint)
+            }
+        }
+        .foregroundStyle(tint)
+        .lineLimit(1)
+        .minimumScaleFactor(0.4)
+        .padding(.leading, -4)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+// MARK: - Länge einstellen
+
+/// Länge eintragen: Minus, große Zahl, Plus. Die Zahl lässt sich antippen und tippen.
 struct LengthEntry: View {
     @Binding var value: Double
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var text = ""
     @FocusState private var focused: Bool
 
@@ -149,27 +225,30 @@ struct LengthEntry: View {
     }
 
     var body: some View {
-        // Groß genug für nasse Hände: Zahl 44 pt, Tasten 64 pt.
-        HStack(spacing: 12) {
+        HStack(spacing: 8) {
+            stepButton("minus", up: false)
+            Spacer(minLength: 0)
             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                TextField("0", text: $text)
+                TextField("–", text: $text)
                     .keyboardType(.decimalPad)
                     .focused($focused)
-                    .font(FangStyle.display(44, relativeTo: .largeTitle))
+                    .font(FangStyle.font(typeSize.isAccessibilitySize ? 76 : 88, .light))
                     .monospacedDigit()
-                    .frame(minWidth: 88, maxWidth: 150, minHeight: 64)
-                    .accessibilityLabel(T("result.length.measured"))
-                Text(T("table.cm")).font(FangStyle.text(.body, bold: true)).lineLimit(1).fixedSize()
+                    .multilineTextAlignment(.center)
+                    .fixedSize()
+                    .accessibilityLabel(T("measure.title"))
+                Text(T("table.cm"))
+                    .font(FangStyle.font(typeSize.isAccessibilitySize ? 17 : 22))
+                    .foregroundStyle(FangStyle.sub)
+                    .fixedSize()
             }
             .foregroundStyle(FangStyle.ink)
-            .overlay(alignment: .bottom) { Rectangle().fill(focused ? FangStyle.petrol : FangStyle.sub).frame(height: focused ? 2 : 1) }
+            .contentShape(Rectangle())
+            .onTapGesture { focused = true }
             Spacer(minLength: 0)
-            // Plus und Minus erst, wenn eine Zahl dasteht: Aus dem leeren Feld wird nie durch Tippen auf Plus ein Messwert.
-            if value > 0 {
-                stepButton("minus", up: false)
-                stepButton("plus", up: true)
-            }
+            stepButton("plus", up: true)
         }
+        .frame(minHeight: 88)
         .onAppear { text = Self.format(value) }
         .onChange(of: text) { _, new in
             guard focused else { return }
@@ -192,20 +271,23 @@ struct LengthEntry: View {
         }
     }
 
+    /// Plus und Minus wirken erst, wenn eine Zahl dasteht: Aus dem leeren Feld wird nie durch Tippen auf Plus ein Messwert.
     private func stepButton(_ symbol: String, up: Bool) -> some View {
         Button {
             Haptics.tick()
             value = Self.stepped(value, up: up)
         } label: {
             Image(systemName: symbol)
-                .font(.system(size: 22, weight: .semibold))
-                .foregroundStyle(FangStyle.ink)
-                .frame(width: 64, height: 64)
-                .background(Circle().fill(FangStyle.shade))
+                .font(.system(size: 22, weight: .medium))
+                .foregroundStyle(FangStyle.chartreuse)
+                .frame(width: 56, height: 56)
+                .background(Circle().fill(FangStyle.petrolSoft))
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
         .buttonRepeatBehavior(.enabled)
+        .disabled(value <= 0)
+        .opacity(value > 0 ? 1 : 0.4)
         .accessibilityLabel(T(up ? "measure.more" : "measure.less"))
     }
 }

@@ -510,20 +510,6 @@ final class FangbuchTests: XCTestCase {
         XCTAssertFalse(all.contains(.carp))
         // Aal ist nur in bestimmten Gewässern geschont: nicht als „geschont“ melden.
         XCTAssertFalse(SeasonToday.closed(targets: [.eel], region: .by, now: day(30, 11), calendar: calendar).contains(.eel))
-        XCTAssertEqual(SeasonToday.sentence([]), T("season.today.none"))
-        XCTAssertEqual(SeasonToday.sentence([.pike]), T("season.today.one", FishSpecies.pike.title))
-    }
-
-    /// „Ich“ (Entwurf Profil-A1): Kopfzeile mit Fängen, Arten und erstem Fang.
-    func testMeSummary() throws {
-        XCTAssertEqual(ProfileScreen.summary([]), T("me.summary.empty"))
-        let first = Catch(analysis: try demo().cleaned, region: .by, lengthCm: 40, measured: true, bait: .worm,
-                          water: "See", released: true, photo: nil, date: day(3, 5))
-        let second = Catch(analysis: try demo().cleaned, region: .by, lengthCm: 45, measured: true, bait: .worm,
-                           water: "See", released: true, photo: nil, date: day(9, 6))
-        let text = ProfileScreen.summary([second, first])
-        XCTAssertTrue(text.hasPrefix("2"), text)
-        XCTAssertTrue(text.contains(day(3, 5).formatted(.dateTime.month(.wide).year())), text)
     }
 
     /// Fangbuch-Suche (Entwurf Fangbuch-A1).
@@ -543,12 +529,6 @@ final class FangbuchTests: XCTestCase {
         XCTAssertTrue(CatchInsights.cm(64).hasPrefix("64"))
         XCTAssertNil(CatchInsights.weight(0))
         XCTAssertNotNil(CatchInsights.weight(1900))
-    }
-
-    @MainActor
-    func testBoardScale() {
-        XCTAssertEqual(MeasureBoard.scaleMax(length: 64, range: 60...68, minSize: 50), 90)
-        XCTAssertEqual(MeasureBoard.scaleMax(length: 10, range: nil, minSize: 0), 30)
     }
 
     // MARK: Grundstil v3 (Chartreuse und Tusche): reine Logik der Markenzeichen
@@ -588,18 +568,6 @@ final class FangbuchTests: XCTestCase {
         XCTAssertEqual(SeasonBandMath.monthInitials.count, 12)
     }
 
-    /// Schonzeit-Band auf „Heute“: gemeinsame Schonzeit der Zielfische, ohne ganzjährig geschützte Arten.
-    func testSeasonTodaySegments() {
-        // Hecht 15.2.–30.4. und Schleie 1.5.–30.6. stoßen aneinander: ein Abschnitt.
-        let both = SeasonToday.segments(for: [.pike, .tench], region: .by, now: day(1, 3))
-        XCTAssertEqual(both.count, 1)
-        XCTAssertEqual(both[0].lowerBound, 1.5, accuracy: 0.0001)
-        XCTAssertEqual(both[0].upperBound, 6, accuracy: 0.0001)
-        let apart = SeasonToday.segments(for: [.pike, .brown_trout], region: .by, now: day(1, 3))
-        XCTAssertEqual(apart.count, 2)
-        XCTAssertTrue(SeasonToday.segments(for: [.pike], region: .other, now: day(1, 3)).isEmpty)
-    }
-
     /// Schonzeit-Tabelle in der Beißzeit: Zielfische zuerst, sonst Arten mit Schonzeit.
     @MainActor
     func testSeasonBandTableSpecies() {
@@ -625,32 +593,17 @@ final class FangbuchTests: XCTestCase {
     func testCatchTableTexts() {
         XCTAssertEqual(CatchTable.cmText(lengthCm: 0, measured: true), "–")
         XCTAssertEqual(CatchTable.cmText(lengthCm: 64, measured: true), 64.0.whole)
-        XCTAssertEqual(CatchTable.cmText(lengthCm: 64, measured: false), "≈" + 64.0.whole)
+        XCTAssertEqual(CatchTable.cmText(lengthCm: 64, measured: false), "≈\u{00A0}" + 64.0.whole)
         XCTAssertEqual(CatchTable.cmText(lengthCm: 31.4, measured: true), 31.5.oneDecimal)
-        XCTAssertNil(CatchTable.note(.legal))
-        XCTAssertNil(CatchTable.note(.notVerified))
-        XCTAssertEqual(CatchTable.note(.closedSeason), T("stamp.closedSeason"))
-        for verdict in Verdict.allCases {
-            XCTAssertNotEqual(T("stamp.\(verdict.rawValue)"), "stamp.\(verdict.rawValue)", "Stempel-Text fehlt")
+        XCTAssertEqual(CatchTable.lengthText(lengthCm: 0, measured: false), T("length.none"))
+        // Ein Urteil steht nur bei Fischen, die nach der Tabelle zurück mussten und trotzdem entnommen wurden.
+        XCTAssertNil(CatchTable.note(.legal, released: false))
+        XCTAssertNil(CatchTable.note(.notVerified, released: false))
+        XCTAssertNil(CatchTable.note(.closedSeason, released: true))
+        for verdict in Verdict.allCases where verdict.suggestsRelease {
+            XCTAssertEqual(CatchTable.note(verdict, released: false), T("stamp.\(verdict.rawValue)"))
+            XCTAssertNotEqual(T("stamp.\(verdict.rawValue)"), "stamp.\(verdict.rawValue)", "Text fehlt")
         }
-    }
-
-    /// Messbrett: Anfang unter dem kleinsten Wert, z. B. 30 bis 70 cm bei Spanne 47–53 und Schonmaß 50.
-    @MainActor
-    func testBoardScaleStart() {
-        XCTAssertEqual(MeasureBoard.scaleMin(length: 50, range: 47...53, minSize: 50), 30)
-        XCTAssertEqual(MeasureBoard.scaleMax(length: 50, range: 47...53, minSize: 50), 70)
-        XCTAssertEqual(MeasureBoard.scaleMin(length: 64, range: 60...68, minSize: 50), 30)
-        XCTAssertEqual(MeasureBoard.scaleMin(length: 10, range: nil, minSize: 0), 0)
-        for (length, minSize) in [(5.0, 0.0), (24.0, 26.0), (120.0, 50.0), (200.0, 0.0)] {
-            let low = MeasureBoard.scaleMin(length: length, range: nil, minSize: minSize)
-            let high = MeasureBoard.scaleMax(length: length, range: nil, minSize: minSize)
-            XCTAssertLessThan(low, length)
-            XCTAssertGreaterThan(high, length)
-            XCTAssertGreaterThanOrEqual(high - low, 20)
-        }
-        XCTAssertEqual(MeasureBoard.tickStep(span: 40, width: 350), 1)
-        XCTAssertEqual(MeasureBoard.tickStep(span: 200, width: 350), 5)
     }
 
     /// Beißzeit je Stunde und die zwei besten Zeitfenster, die sich nicht überschneiden (auch über Mitternacht).
@@ -695,39 +648,12 @@ final class FangbuchTests: XCTestCase {
         XCTAssertTrue(LogPage.days([], calendar: calendar).isEmpty)
     }
 
-    /// Heutige Seite: Blattnummer (Angeltage, heute mitgezählt) und Zusammenfassung.
-    func testTodayPage() throws {
-        let now = day(17, 4)
-        let old = Catch(analysis: try demo().cleaned, region: .by, lengthCm: 40, measured: true, bait: .worm,
-                        water: "See", released: true, photo: nil, date: day(3, 4))
-        XCTAssertEqual(TodayPage.sheetNumber([old], now: now, calendar: calendar), 2)
-        let kept = Catch(analysis: try demo().cleaned, species: .perch, region: .by, lengthCm: 31, measured: true, bait: .spinner,
-                         water: "See", released: false, photo: nil, date: now)
-        let back = Catch(analysis: try demo().cleaned, species: .pike, region: .by, lengthCm: 64, measured: true, bait: .spinner,
-                         water: "See", released: true, photo: nil, date: now)
-        XCTAssertEqual(TodayPage.sheetNumber([old, kept, back], now: now, calendar: calendar), 2)
-        let summary = TodayPage.summary([kept, back])
-        XCTAssertTrue(summary.hasPrefix(T("today.sum", 2, 1, 1)), summary)
-        XCTAssertTrue(summary.contains(back.displayLength), summary)
-    }
-
-    /// Gewässer-Zeile: „5 Arten · meist Gummifisch“, ohne besten Köder nur die Arten.
+    /// Gewässer-Zeile: „5 Arten, meist Gummifisch“, ohne besten Köder nur die Arten.
     func testWaterDetail() {
         let with = WaterStat(id: "a", name: "A", count: 3, speciesCount: 2, bestBait: .softbait, lastDate: .now)
         let without = WaterStat(id: "b", name: "B", count: 1, speciesCount: 1, bestBait: nil, lastDate: .now)
         XCTAssertEqual(WaterStat.detail(with), T("waters.row.sub", 2, Bait.softbait.title))
         XCTAssertEqual(WaterStat.detail(without), T("waters.row.species", 1))
-    }
-
-    /// Kopf „Ich“: große Zahl und Zeile mit Arten und erstem Fang.
-    @MainActor
-    func testMeHeadline() throws {
-        XCTAssertNil(ProfileScreen.headline([]))
-        let first = Catch(analysis: try demo().cleaned, region: .by, lengthCm: 40, measured: true, bait: .worm,
-                          water: "See", released: true, photo: nil, date: day(3, 5))
-        let head = try XCTUnwrap(ProfileScreen.headline([first]))
-        XCTAssertEqual(head.count, T("me.head.count", 1))
-        XCTAssertTrue(head.detail.contains(day(3, 5).formatted(.dateTime.year())), head.detail)
     }
 
     /// Befund 2c: Einzahl/Mehrzahl (stringsdict) und Artnamen in der gewählten Sprache.
@@ -737,37 +663,28 @@ final class FangbuchTests: XCTestCase {
         let before = defaults.string(forKey: FangLanguage.key)
         defer { defaults.set(before, forKey: FangLanguage.key) }
         defaults.set("de", forKey: FangLanguage.key)
-        XCTAssertEqual(T("me.head.count", 1), "1 Fang")
-        XCTAssertEqual(T("me.head.count", 3), "3 Fänge")
+        XCTAssertEqual(T("records.bait.count", 1), "1 Fang")
+        XCTAssertEqual(T("records.bait.count", 3), "3 Fänge")
+        XCTAssertEqual(T("me.count.unit", 1), "Fang")
+        XCTAssertEqual(T("me.count.unit", 12), "Fänge")
+        XCTAssertEqual(T("free.left", 1), "Noch 1 Foto gratis")
+        XCTAssertEqual(T("free.left", 2), "Noch 2 Fotos gratis")
+        XCTAssertEqual(T("pay.trial", 7), "7 Tage gratis testen")
         defaults.set("fr", forKey: FangLanguage.key)
-        XCTAssertEqual(T("today.sum", 1, 0, 1), "1 prise · 0 gardée · 1 relâchée")
-        XCTAssertEqual(T("today.sum", 2, 2, 0), "2 prises · 2 gardées · 0 relâchée")
+        XCTAssertEqual(T("free.left", 1), "Encore 1 photo gratuite")
+        XCTAssertEqual(T("free.left", 2), "Encore 2 photos gratuites")
         defaults.set("pl", forKey: FangLanguage.key)
-        XCTAssertEqual(T("me.head.count", 1), "1 połów")
-        XCTAssertEqual(T("me.head.count", 3), "3 połowy")
-        XCTAssertEqual(T("me.head.count", 5), "5 połowów")
+        XCTAssertEqual(T("me.count.unit", 1), "połów")
+        XCTAssertEqual(T("me.count.unit", 3), "połowy")
+        XCTAssertEqual(T("me.count.unit", 5), "połowów")
         defaults.set("en", forKey: FangLanguage.key)
-        XCTAssertEqual(T("waters.row.detail", 1, 2), "1 catch · 2 species")
+        XCTAssertEqual(T("today.all", 12), "All 12 catches")
         // Gespeicherter deutscher Name, angezeigt in der gewählten Sprache.
         let item = Catch(analysis: try demo(), species: .pike, name: "Hecht", region: .by, lengthCm: 60, measured: true,
                          bait: .worm, water: "", released: true, photo: nil)
         XCTAssertEqual(item.speciesName, FishSpecies.pike.title)
         XCTAssertEqual(item.displaySpecies, FishSpecies.pike.title)
         XCTAssertNotEqual(FishSpecies.pike.title, "Hecht")
-    }
-
-    /// Längenbalken (Design D2): ein Maßstab für alle, 100 cm = Spaltenbreite. Der Hecht ist deutlich länger als der Barsch.
-    @MainActor
-    func testLengthBarFractions() {
-        let pike = LengthBar.fractions(lengthCm: 78, minCm: 50)
-        XCTAssertEqual(pike.length, 0.78, accuracy: 0.001)
-        XCTAssertEqual(pike.min ?? 0, 0.5, accuracy: 0.001)
-        let perch = LengthBar.fractions(lengthCm: 31, minCm: 0)
-        XCTAssertNil(perch.min)
-        XCTAssertEqual(perch.length, 0.31, accuracy: 0.001)
-        XCTAssertGreaterThan(pike.length, perch.length * 2)
-        XCTAssertEqual(LengthBar.fractions(lengthCm: 0, minCm: 0).length, 0)
-        XCTAssertEqual(LengthBar.fractions(lengthCm: 180, minCm: 0).length, 1)
     }
 
     /// Tageslinie: 6:00 liegt bei einem Viertel, 18:30 kurz hinter drei Vierteln.

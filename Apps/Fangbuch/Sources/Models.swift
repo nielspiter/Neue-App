@@ -241,6 +241,10 @@ final class Catch {
     var verdictRaw: String = Verdict.notVerified.rawValue
     var analysisData: Data?
     @Attribute(.externalStorage) var photo: Data?
+    /// Der freigestellte Fisch aus dem Foto (PNG), auf dem iPhone gerechnet (`CatchCutout`). `nil` = nicht gelungen oder kein Foto.
+    @Attribute(.externalStorage) var cutout: Data?
+    /// Freistellen schon versucht: Es wird je Fang nur einmal gerechnet.
+    var cutoutTried: Bool = false
 
     init(analysis: CatchAnalysis, species: FishSpecies? = nil, name: String? = nil, region: FishingRegion,
          lengthCm: Double, measured: Bool, bait: Bait, water: String, released: Bool, photo: Data?, date: Date = .now) {
@@ -274,11 +278,11 @@ final class Catch {
         let place = water.trimmingCharacters(in: .whitespacesAndNewlines)
         if withWater, !place.isEmpty { parts.append(place) }
         parts.append(date.formatted(.dateTime.day().month(.abbreviated).year().locale(FangLanguage.locale)))
-        return parts.joined(separator: " · ") + "\n" + T("share.footer")
+        return parts.joined(separator: ", ") + "\n" + T("share.footer")
     }
 
     /// Länge im Detail ändern. Ist sie geschätzt, braucht es erst eine Bestätigung (Rückgabe `false`):
-    /// Aus einer Schätzung wird nie still ein Messwert, der dann für Ampel und Rekorde zählt.
+    /// Aus einer Schätzung wird nie still ein Messwert, der dann für Urteil und Rekorde zählt.
     @discardableResult
     func changeLength(to value: Double) -> Bool {
         guard measured else { return false }
@@ -378,7 +382,6 @@ final class Catch {
         if minSizeCm != minimum { minSizeCm = minimum }
     }
 
-    var displayWater: String { water.isEmpty ? T("water.unknown") : water }
 
     // MARK: Ein Zustand für alle Folgeansichten (Messlatte Nr. 37)
 
@@ -418,8 +421,11 @@ struct SpeciesRecord: Identifiable, Equatable {
     let averageCm: Double
     /// Längster geschätzter Fang (nur „etwa“, kein Rekord), 0 = keiner.
     var estimatedCm: Double = 0
-    /// Foto des Rekordfangs.
-    var photo: Data? = nil
+    /// Freigestelltes Bild des gezeigten Fangs (Rekord, sonst längste Schätzung).
+    var cutout: Data? = nil
+    /// Gewässer und Art des gezeigten Fangs.
+    var water: String = ""
+    var species: FishSpecies = .other
 }
 
 struct BaitStat: Identifiable, Equatable {
@@ -461,10 +467,12 @@ enum CatchInsights {
             let best = counted.max { $0.lengthCm == $1.lengthCm ? $0.date > $1.date : $0.lengthCm < $1.lengthCm }
             let lengths = counted.map(\.lengthCm)
             let average = lengths.isEmpty ? 0 : lengths.reduce(0, +) / Double(lengths.count)
-            let estimated = group.filter { !$0.countsAsRecord && $0.lengthCm > 0 }.map(\.lengthCm).max() ?? 0
+            let guess = group.filter { !$0.countsAsRecord && $0.lengthCm > 0 }.max { $0.lengthCm < $1.lengthCm }
+            let shown = best ?? guess ?? group[0]
             return SpeciesRecord(key: key, name: groupName(group[0]), count: group.count, longestCm: best?.lengthCm ?? 0,
                                  longestDate: best?.date ?? group[0].date, longestMeasured: best != nil, averageCm: average,
-                                 estimatedCm: estimated, photo: best?.photo)
+                                 estimatedCm: guess?.lengthCm ?? 0, cutout: shown.cutout, water: shown.water,
+                                 species: shown.fishSpecies)
         }
         .sorted { $0.count == $1.count ? $0.longestCm > $1.longestCm : $0.count > $1.count }
     }
@@ -476,6 +484,13 @@ enum CatchInsights {
         let previous = catches.filter { $0.countsAsRecord && speciesKey($0.speciesName) == key }.map(\.lengthCm)
         guard let best = previous.max() else { return false }
         return lengthCm > best
+    }
+
+    /// Rekordfang: zählt als Rekord und ist der längste gemessene dieser Art, mit mindestens einem früheren (kürzeren).
+    static func isRecord(_ item: Catch, among catches: [Catch]) -> Bool {
+        guard item.countsAsRecord else { return false }
+        let earlier = catches.filter { $0.date < item.date }
+        return isNewRecord(species: item.speciesName, lengthCm: item.lengthCm, among: earlier)
     }
 
     /// Köder-Statistik: Fänge je Köder, erfolgreichster zuerst.
@@ -620,12 +635,7 @@ enum CatchInsights {
         return Double(catches.filter(\.released).count) / Double(catches.count)
     }
 
-    static func thisYear(_ catches: [Catch], now: Date = .now, calendar: Calendar = .current) -> [Catch] {
-        let year = calendar.component(.year, from: now)
-        return catches.filter { calendar.component(.year, from: $0.date) == year }
-    }
-
-    static func today(_ catches: [Catch], now: Date = .now, calendar: Calendar = .current) -> [Catch] {
+    static func today(_ catches: [Catch], now: Date = FangClock.now, calendar: Calendar = .current) -> [Catch] {
         catches.filter { calendar.isDate($0.date, inSameDayAs: now) }
     }
 

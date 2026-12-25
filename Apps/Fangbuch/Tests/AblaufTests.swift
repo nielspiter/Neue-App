@@ -335,7 +335,7 @@ final class AblaufTests: XCTestCase {
         }
     }
 
-    /// Gewässer nachträglich eingetragen: Die gespeicherte Ampel folgt.
+    /// Gewässer nachträglich eingetragen: Das gespeicherte Urteil folgt.
     func testStoredVerdictFollowsTheWater() {
         useProvenTables()
         let item = manual(.pike, 70, date: day(15, 11))
@@ -473,14 +473,15 @@ final class AblaufTests: XCTestCase {
         XCTAssertEqual(SeasonToday.proofLines([.other], table: by), [])
     }
 
-    /// „Keiner hat Schonzeit“ steht nur da, wenn alle gefragten Arten belegt sind.
+    /// „Heute“ sagt nie, dass keine Schonzeit gilt: Es nennt die laufende oder die nächste laut Tabelle.
     func testTodayNeverClearsUnprovenTargets() {
         useProvenTables()
         let now = day(1, 8, 2027)
-        XCTAssertEqual(SeasonToday.headline([], targets: [.pike], region: .by, now: now), SeasonToday.sentence([], targets: [.pike]))
-        XCTAssertEqual(SeasonToday.headline([], targets: [.pike, .perch], region: .by, now: now), T("bite.seasons", FishingRegion.by.title))
-        XCTAssertEqual(SeasonToday.headline([], targets: [.pike], region: .ni, now: now), T("bite.seasons", FishingRegion.ni.title))
-        XCTAssertEqual(SeasonToday.headline([.pike], targets: [.pike], region: .ni, now: now), SeasonToday.sentence([.pike]))
+        let next = SeasonToday.line(targets: [.pike], region: .by, now: now)
+        XCTAssertTrue(next.contains(FishSpecies.pike.title), next)
+        let running = SeasonToday.line(targets: [.pike], region: .by, now: day(1, 3, 2027))
+        XCTAssertEqual(running.components(separatedBy: "\n").first, T("season.row.closed", FishSpecies.pike.title))
+        XCTAssertEqual(SeasonToday.line(targets: [.pike], region: .other, now: now), T("region.notVerified"))
     }
 
     // MARK: P6 Vorlesen

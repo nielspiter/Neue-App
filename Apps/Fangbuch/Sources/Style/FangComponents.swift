@@ -84,10 +84,11 @@ struct FangFact: View {
 /// Breiter Petrol-Knopf als Pille mit weißer Schrift (Fang eintragen, Ins Fangbuch). Ein Hauptknopf je Bildschirm.
 struct FangPrimaryButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(FangStyle.text(.headline, bold: true))
+            .font(FangStyle.font(17, .semibold))
             .lineLimit(2)
             .minimumScaleFactor(0.7)
             .multilineTextAlignment(.center)
@@ -95,11 +96,10 @@ struct FangPrimaryButtonStyle: ButtonStyle {
             .foregroundStyle(isEnabled ? FangStyle.onChartreuse : FangStyle.sub)
             .padding(.horizontal, 20)
             .padding(.vertical, 8)
-            .frame(maxWidth: .infinity, minHeight: 56)
+            .frame(maxWidth: .infinity, minHeight: typeSize.isAccessibilitySize ? 76 : 54)
             .background(Capsule().fill(isEnabled ? FangStyle.chartreuse : FangStyle.shade))
             .opacity(configuration.isPressed ? 0.85 : 1)
             .contentShape(Capsule())
-            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 }
 
@@ -124,6 +124,21 @@ struct FangOutlineButtonStyle: ButtonStyle {
     }
 }
 
+/// Zweiter Weg unter dem Hauptknopf: nur Text in Petrol.
+struct FangTextButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(FangStyle.font(17, .semibold))
+            .lineLimit(2)
+            .minimumScaleFactor(0.7)
+            .multilineTextAlignment(.center)
+            .foregroundStyle(FangStyle.chartreuse)
+            .frame(maxWidth: .infinity, minHeight: 46)
+            .opacity(configuration.isPressed ? 0.6 : 1)
+            .contentShape(Rectangle())
+    }
+}
+
 /// Textlink in Petrol (z. B. „ohne Foto eintragen“, „ändern“).
 struct FangLink: View {
     let title: String
@@ -136,7 +151,8 @@ struct FangLink: View {
                 if let systemImage { Image(systemName: systemImage).font(.footnote.weight(.semibold)) }
                 Text(title)
             }
-            .font(FangStyle.text(.subheadline, bold: true))
+            .font(FangStyle.font(15, .semibold))
+            .multilineTextAlignment(.leading)
             .foregroundStyle(FangStyle.chartreuse)
             .frame(minHeight: 44)
             .contentShape(Rectangle())
@@ -239,7 +255,7 @@ struct SeasonBand: View {
     var emptyText: String? = nil
 
     /// Höhe des Balkens.
-    static let bar: CGFloat = 8
+    static let bar: CGFloat = 6
 
     var body: some View {
         if segments.isEmpty, areaSegments.isEmpty, let emptyText {
@@ -338,73 +354,54 @@ struct TallyMarks: View {
 enum CatchTable {
     /// Unterzeile unter der Art: Köder und, wenn der Fisch zurückgesetzt wurde, das Wort „zurück“ (reine Logik, getestet).
     static func subline(bait: Bait, released: Bool) -> String {
-        [bait == .other ? "" : bait.title, released ? T("table.released") : ""].filter { !$0.isEmpty }.joined(separator: " · ")
+        [bait == .other ? "" : bait.title, released ? T("table.released") : ""].filter { !$0.isEmpty }.joined(separator: ", ")
     }
 
-    /// Länge in der Tabelle: gemessen nur die Zahl, geschätzt mit „≈“, unbekannt „–“ (reine Logik, getestet).
+    /// Länge als Zahl: gemessen nur die Zahl, geschätzt mit „≈“, unbekannt „–“ (reine Logik, getestet).
     static func cmText(lengthCm: Double, measured: Bool) -> String {
         guard lengthCm > 0 else { return "–" }
         let rounded = (lengthCm * 2).rounded() / 2
         let number = rounded.truncatingRemainder(dividingBy: 1) == 0 ? rounded.whole : rounded.oneDecimal
-        return measured ? number : "≈" + number
+        return measured ? number : "≈\u{00A0}" + number
     }
 
-    /// Kurzes Urteil unter der Art, nur wenn es nicht grün ist (Wort in Ampelfarbe).
-    static func note(_ verdict: Verdict) -> String? {
-        switch verdict {
-        case .legal, .notVerified: return nil
-        default: return T("stamp.\(verdict.rawValue)")
-        }
+    /// Länge rechts in der Zeile: „36 cm“, „≈ 36 cm“ oder „ohne Maß“ (reine Logik, getestet).
+    static func lengthText(lengthCm: Double, measured: Bool) -> String {
+        guard lengthCm > 0 else { return T("length.none") }
+        return T("unit.cm", cmText(lengthCm: lengthCm, measured: measured)).glued
     }
 
-    /// „22. Dez. · Ammersee · zurück“ (reine Logik, getestet).
-    static func detail(date: Date, water: String, released: Bool) -> String {
-        [dayText(date), water.trimmingCharacters(in: .whitespacesAndNewlines), released ? T("table.released") : ""]
-            .filter { !$0.isEmpty }
-            .joined(separator: " · ")
+    /// Kurzes Urteil unter der Art, nur wenn der Fisch nach der Tabelle hätte zurück müssen und trotzdem entnommen wurde.
+    static func note(_ verdict: Verdict, released: Bool) -> String? {
+        guard !released, verdict.suggestsRelease else { return nil }
+        return T("stamp.\(verdict.rawValue)")
+    }
+
+    /// „Heute, 09:12“, an anderen Tagen „So., 7. Juni, 20:34“ (reine Logik, getestet).
+    static func whenText(_ date: Date, now: Date = FangClock.now, calendar: Calendar = .current) -> String {
+        let time = timeText(date)
+        if calendar.isDate(date, inSameDayAs: now) { return T("calendar.today", time).glued }
+        var style = Date.FormatStyle.dateTime.weekday(.abbreviated).day().month(.wide)
+        if !calendar.isDate(date, equalTo: now, toGranularity: .year) { style = style.year() }
+        return date.formatted(style.locale(FangLanguage.locale)) + ", " + time
     }
 
     /// Tag und Monat, bleiben beim Umbruch zusammen.
     static func dayText(_ date: Date) -> String {
-        date.formatted(.dateTime.day().month(.abbreviated).locale(FangLanguage.locale)).glued
+        date.formatted(.dateTime.day().month(.wide).locale(FangLanguage.locale)).glued
     }
 
     static func timeText(_ date: Date) -> String {
         date.formatted(.dateTime.hour().minute().locale(FangLanguage.locale))
     }
+
+    /// Angaben mit Komma, leere Teile fallen weg: „09:12, Loisach“ (reine Logik, getestet).
+    static func list(_ parts: String...) -> String {
+        parts.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }.joined(separator: ", ")
+    }
 }
 
-/// Längenbalken einer Fangzeile im Maßstab des Maßbands: Die Spaltenbreite sind bei jedem Fang 100 cm, damit ein Hecht deutlich
-/// länger ist als ein Barsch. Kurzer roter Strich beim Mindestmaß (falls es eins gibt). Unter dem Mindestmaß wird der Balken in der Warnfarbe gezeichnet; geschätzte Längen sind heller.
-struct LengthBar: View {
-    let lengthCm: Double
-    let minCm: Double
-    var measured = true
-
-    /// Anteil der Länge und des Mindestmaßes an der Balkenbreite (reine Logik, getestet).
-    static func fractions(lengthCm: Double, minCm: Double) -> (length: Double, min: Double?) {
-        (TapeMath.position(lengthCm, max: TapeMath.standard), minCm > 0 ? TapeMath.position(minCm, max: TapeMath.standard) : nil)
-    }
-
-    var body: some View {
-        let parts = Self.fractions(lengthCm: lengthCm, minCm: minCm)
-        let below = minCm > 0 && lengthCm < minCm
-        GeometryReader { geo in
-            ZStack(alignment: .leading) {
-                Capsule().fill(FangStyle.hairline).frame(height: 4)
-                Capsule()
-                    .fill(below ? FangStyle.warn : FangStyle.petrol)
-                    .opacity(measured ? 1 : 0.55)
-                    .frame(width: max(geo.size.width * parts.length, 4), height: 4)
-                if let mark = parts.min {
-                    Rectangle().fill(FangStyle.notch)
-                        .frame(width: 2, height: 10)
-                        .offset(x: geo.size.width * mark - 1)
-                }
-            }
-            .frame(maxHeight: .infinity)
-        }
-        .frame(height: 10)
-        .accessibilityHidden(true)
-    }
+extension String {
+    /// Leerzeichen, an denen nicht umgebrochen wird („22. Dez.“, „78 cm“).
+    var glued: String { replacingOccurrences(of: " ", with: "\u{00A0}") }
 }

@@ -105,6 +105,11 @@ Fangbuch, Statistik und Rekorde, Profil, Gesamtbild) zwei Entwürfe aus Satz A (
 (unabhängig, zweites Modell), dazu Auswahlseite mit Platz 1 bis 4 und je einem Satz Begründung. Link in der
 Fertigmeldung an den Koordinator. **Gebaut wird erst nach der Wahl des Inhabers.**
 
+## Neue Fassung (Dezember 2026)
+
+Eine helle Papierfläche, ein Lineal, der eigene freigestellte Fisch. Menü und Plätze bleiben wie oben; statt der farbigen Ampel steht
+das Urteil in Worten, und die Saisontabelle liegt im Schonzeiten-Kalender statt in der Beißzeit.
+
 ## Offen
 - Menüleiste und deutsche Preise des Leitbilds am echten iPhone bestätigen (Netz-Freigabe für apps.apple.com,
   support.fishbrain.com, alleangeln.de oder Bildschirmfotos).

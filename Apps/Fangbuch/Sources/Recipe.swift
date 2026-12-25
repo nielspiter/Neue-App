@@ -84,8 +84,15 @@ enum AppRecipe {
     static func demoResult() -> Data? {
         guard let url = Bundle.main.url(forResource: "DemoCatch", withExtension: "json"), let data = try? Data(contentsOf: url),
               var demo = try? JSONDecoder().decode(CatchAnalysis.self, from: data) else { return nil }
-        demo.species.commonName = FishSpecies.pike.title
-        demo.features = [T("demo.feature.1"), T("demo.feature.2"), T("demo.feature.3")]
+        // Mit dem Barschfoto (`-qaPhoto demo-barsch.jpg`) passt das Beispiel zum Bild, sonst ist es die Forelle.
+        let perch = UserDefaults.standard.string(forKey: "qaPhoto") == "demo-barsch.jpg"
+        let species: FishSpecies = perch ? .perch : .brown_trout
+        demo.species = SpeciesInfo(speciesID: species.rawValue, commonName: species.title,
+                                   latinName: perch ? "Perca fluviatilis" : "Salmo trutta fario", confidence: "high")
+        demo.lengthCm = perch ? 36 : 52
+        demo.lengthLowCm = perch ? 34 : 49
+        demo.lengthHighCm = perch ? 38 : 55
+        demo.features = perch ? [] : [T("demo.feature.1"), T("demo.feature.2"), T("demo.feature.3")]
         demo.sizeBasis = T("demo.basis")
         demo.handling = T("demo.handling")
         demo.funFact = ""
@@ -93,27 +100,11 @@ enum AppRecipe {
         return (try? JSONEncoder().encode(demo)) ?? data
     }
 
-    /// Schlichte Bezahlseite: oben der eigene längste Fang (`PaywallHero`), dann ein Satz, zwei Tarife, ein Knopf.
+    /// Der Kern verlangt einen Inhalt; gezeigt wird überall die eigene Bezahlseite (`FangPaywall`).
     static var paywall: PaywallContent {
-        var content = PaywallContent(
-            headline: T("paywall.headline"),
-            // Ehrlich (faire Obergrenze, `FairCap`): mit Abo bis zu 25 Fänge am Tag per Foto bestimmen, nicht „unbegrenzt“.
-            subheadline: T("paywall.sub", FairCap.subscriptionDaily, FairCap.subscriptionMonthly),
-            benefits: [
-                PaywallBenefit(systemImage: "fish.fill", text: T("paywall.b.scans"), freeValue: "3×",
-                               premiumValue: T("paywall.b.scans.cap", FairCap.subscriptionDaily)),
-                // Die Ampel rechnet mit der Tabelle auf dem iPhone, ohne KI; über „Ohne Foto eintragen“ geht sie auch an der
-                // Grenze weiter. Darum hier keine Grenze, aber ein Wort statt „∞“.
-                PaywallBenefit(systemImage: "ruler.fill", text: T("paywall.b.rules"), freeValue: "✓",
-                               premiumValue: T("paywall.unlimited.local")),
-                PaywallBenefit(systemImage: "book.closed.fill", text: T("paywall.b.log"), freeValue: "✓")
-            ],
-            symbol: "fish.fill",
-            freeNote: T("paywall.freeNote")
-        )
-        content.monthlyPriceFormat = T("paywall.perMonth")
-        content.plain = true
-        return content
+        PaywallContent(headline: T("paywall.headline"),
+                       subheadline: T("paywall.sub", FairCap.subscriptionDaily, FairCap.subscriptionMonthly),
+                       benefits: [], symbol: "fish.fill")
     }
 
     static func scanConfig(profile: AnglerProfile) -> ScanFlowConfig {
@@ -145,8 +136,7 @@ enum AppRecipe {
         [
             OnboardingQuestion(
                 id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                // Das Bild ist `WelcomeHero` (gesetzt in `FangbuchApp`): gemeinfreies Hechtfoto an der Wasserlinie mit dem Schonmaß,
-                // wie es die App für Bayern zeigt (50 cm), dazu der Satz zum Datenschutz.
+                // Das Bild ist `WelcomeHero` (gesetzt in `FangbuchApp`): ein Beispielfang am Lineal, dazu der Satz zum Datenschutz.
                 kind: .info(systemImage: "fish", bullets: [])
             ),
             OnboardingQuestion(

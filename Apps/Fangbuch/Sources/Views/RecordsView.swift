@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Rekorde: oben das Maßband von 0 bis 100 cm, darunter liegt je Art der längste eigene Fang im selben Wasser und im wahren Maßstab.
+/// Rekorde: oben das Lineal von 0 bis 100 cm, darunter liegt je Art der längste eigene Fang im selben Maßstab.
 /// Geschätzte Längen sind Umrisse mit „≈“, sie zählen nicht als Rekord. Danach Köder, Monate und Mond, zuletzt die Ziele als Zeilen.
 struct RecordsView: View {
     @Environment(BadgeStore.self) private var badges
@@ -29,19 +29,24 @@ struct RecordsView: View {
     private var content: some View {
         ScrollViewReader { proxy in
             ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    FangTitle(text: T("me.records.short"), subtitle: catches.isEmpty ? nil : summary)
+                // Das Lineal bleibt beim Rollen oben stehen, damit jeder Fisch abzulesen ist.
+                LazyVStack(alignment: .leading, spacing: 0, pinnedViews: .sectionHeaders) {
+                    FangTitle(text: T("me.records.short"), subtitle: catches.isEmpty ? nil : T("records.only"), size: 22)
                         .padding(.horizontal, FangStyle.gutter)
                         .padding(.top, 8)
                         .padding(.bottom, 16)
                     if catches.isEmpty {
-                        EmptyWater(title: T("records.empty.title"), message: T("records.empty.body"),
+                        EmptyTape(title: T("records.empty.title"), message: T("records.empty.body"),
                                    actionTitle: T("scan.button"), action: onScan)
                     } else {
                         RecordPanorama(records: records.filter { max($0.longestCm, $0.estimatedCm) > 0 })
                     }
                     VStack(alignment: .leading, spacing: 32) {
                         if !catches.isEmpty {
+                            Text(summary)
+                                .font(FangStyle.font(15))
+                                .foregroundStyle(FangStyle.sub)
+                                .fixedSize(horizontal: false, vertical: true)
                             baitSection
                             BiteSection(catches: catches).id("bite")
                         }
@@ -64,11 +69,11 @@ struct RecordsView: View {
         .toolbar { ToolbarItem(placement: .principal) { Text(verbatim: "") } }
     }
 
-    /// „9 Fänge · 7 Arten · 78 % zurück“
+    /// „9 Fänge, 7 Arten, 78 % zurück“
     private var summary: String {
         let share = Int((CatchInsights.releaseShare(catches) * 100).rounded())
         return [T("records.bait.count", catches.count), T("records.species.count", CatchInsights.speciesCount(catches)),
-                (T("stats.percent", share) + " " + T("table.released")).glued].joined(separator: " · ")
+                (T("stats.percent", share) + " " + T("table.released")).glued].joined(separator: ", ")
     }
 
     // MARK: Ziele und Abzeichen als eine Liste
@@ -128,9 +133,11 @@ struct RecordsView: View {
     }
 }
 
-/// Alle Rekorde in einem Wasser: oben das Maßband, darunter je Art der längste Fang in seiner wahren Länge.
+/// Alle Rekorde an einem Lineal: je Art der längste Fang in seiner wahren Länge, Zahl und Name daneben.
 struct RecordPanorama: View {
     let records: [SpeciesRecord]
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var width: CGFloat = 353
 
     private var sorted: [SpeciesRecord] {
         records.sorted { Self.shown($0).cm > Self.shown($1).cm }
@@ -142,46 +149,61 @@ struct RecordPanorama: View {
     }
 
     var body: some View {
-        let longest = records.map { Self.shown($0).cm }.max() ?? 0
-        let top = TapeMath.scaleMax(length: longest)
-        VStack(spacing: 0) {
-            MeasureTape(top: top, length: nil, range: nil, minSize: 0)
-            VStack(alignment: .leading, spacing: 20) {
-                ForEach(sorted) { record in
-                    row(record, top: top)
-                }
+        let top = TapeMath.shared(longest: records.map { Self.shown($0).cm }.max() ?? 0)
+        Section {
+            VStack(alignment: .leading, spacing: 15) {
+                ForEach(sorted) { row($0, top: top) }
                 if records.contains(where: { !$0.longestMeasured }) {
                     Text(T("records.outline"))
-                        .font(FangStyle.text(.subheadline))
+                        .font(FangStyle.font(15))
+                        .foregroundStyle(FangStyle.sub)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            .foregroundStyle(FangStyle.onWater)
-            .padding(.horizontal, FangStyle.gutter)
-            .padding(.vertical, 20)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(WaterFill())
+            .background {
+                GeometryReader { geo in
+                    Color.clear
+                        .onAppear { width = geo.size.width }
+                        .onChange(of: geo.size.width) { _, new in width = new }
+                }
+            }
+            .padding(.horizontal, FangStyle.gutter)
+            .padding(.top, 14)
+        } header: {
+            MeasureTape(top: top).background(FangStyle.paper)
         }
     }
 
     private func row(_ record: SpeciesRecord, top: Double) -> some View {
         let value = Self.shown(record)
-        let species = FishSpecies.allCases.first { CatchInsights.speciesKey($0.title) == record.key } ?? .other
-        return VStack(alignment: .leading, spacing: 6) {
-            FishOnTape(species: species, length: value.cm, top: top, look: value.measured ? .solid : .outline)
-            FangStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(record.name)
-                    .font(FangStyle.text(.body, bold: true))
-                    .wholeWords(record.name)
-                Spacer(minLength: 0)
-                HStack(alignment: .firstTextBaseline, spacing: 4) {
-                    Text(CatchTable.cmText(lengthCm: value.cm, measured: value.measured))
-                        .font(FangStyle.display(24, relativeTo: .title3))
-                        .monospacedDigit()
-                    Text(T("table.cm")).font(FangStyle.text(.subheadline))
+        let own = value.measured ? FangPhoto.image(record.cutout) : nil
+        let drawn: FishPicture = value.measured ? .drawing(.of(record.species)) : .outline(.of(record.species))
+        let fish = FishView(picture: own.map { .cutout($0) } ?? drawn, width: width * CGFloat(TapeMath.position(value.cm, max: top)))
+        let words = VStack(alignment: .leading, spacing: 0) {
+            Text(CatchTable.lengthText(lengthCm: value.cm, measured: value.measured))
+                .font(FangStyle.font(20))
+                .monospacedDigit()
+                .foregroundStyle(FangStyle.ink)
+            Text(record.name).font(FangStyle.font(15)).foregroundStyle(FangStyle.sub)
+        }
+        let beside = HStack(alignment: .center, spacing: 14) {
+            fish
+            words.lineLimit(1).fixedSize()
+        }
+        let below = VStack(alignment: .leading, spacing: 6) {
+            fish
+            words
+        }
+        return Group {
+            if typeSize.isAccessibilitySize {
+                below
+            } else {
+                // Passt der Name nicht mehr neben den Fisch, steht er darunter.
+                ViewThatFits(in: .horizontal) {
+                    beside
+                    below
                 }
-                .lineLimit(1)
-                .fixedSize()
             }
         }
         .accessibilityElement(children: .ignore)

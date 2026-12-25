@@ -2,27 +2,26 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Start „Heute“: Der letzte eigene Fang liegt groß an der Wasserlinie (Foto, Maßband, Fisch in seiner Länge). Darunter Gewässer und
-/// Köder für heute, die weiteren Fänge des Tages, die Schonzeit der Zielfische und die leisen Wege. Der einzige volle Knopf ist
-/// der runde in der Menüleiste.
+/// Start „Heute“: Der letzte eigene Fang hängt groß am Lineal, darunter seine Länge. Danach die weiteren Fänge des Tages, Gewässer und
+/// Köder, eine Zeile Schonzeiten und der Weg ins Fangbuch. Der einzige volle Knopf ist die Kamera in der Menüleiste.
 struct WaterView: View {
     static let waterKey = "fangbuch.water"
 
     @Environment(CoreServices.self) private var core
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Query(sort: \Catch.date, order: .reverse) private var catches: [Catch]
     @AppStorage(WaterView.waterKey) private var water = ""
     @AppStorage(Bait.storageKey) private var baitRaw = Bait.other.rawValue
     @State private var showManual = false
-    @State private var editingSession = false
+    @State private var editing = false
     @State private var opened: Catch?
     /// Heute: stellt sich um Mitternacht und beim Zurückkehren neu.
-    @State private var now = Date.now
-    let onShowLog: () -> Void
+    @State private var now = FangClock.now
+    let onScan: () -> Void
 
     private var profile: AnglerProfile { AnglerProfile(answers: OnboardingStore.load()) }
     private var today: [Catch] { CatchInsights.today(catches, now: now) }
     private var bait: Bait { Bait(rawValue: baitRaw) ?? .other }
-    private var baitText: String { T("today.bait", bait == .other ? T("water.at.bait.none") : bait.title) }
 
     /// Der Fang oben: der neueste von heute, sonst der letzte überhaupt.
     private var hero: Catch? { today.max { $0.date < $1.date } ?? catches.first }
@@ -33,24 +32,18 @@ struct WaterView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    header
-                        .padding(.horizontal, FangStyle.gutter)
-                        .padding(.top, 10)
-                        .padding(.bottom, 14)
-                    heroBlock
-                    VStack(alignment: .leading, spacing: 28) {
-                        sessionRow
-                        if !others.isEmpty { othersBlock }
-                        seasonToday
-                        links
+            GeometryReader { geo in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        title
+                        if let hero { heroBlock(hero) } else { empty }
+                        rows
+                        Spacer(minLength: 12)
+                        footer
                     }
-                    .padding(.horizontal, FangStyle.gutter)
-                    .padding(.top, 14)
+                    .frame(minHeight: geo.size.height, alignment: .top)
                 }
-                // Der runde Fang-Knopf ragt über die Leiste: Die letzte Zeile lässt sich ganz darüber schieben.
-                .padding(.bottom, FangStyle.dockOverhang + 24)
+                .scrollBounceBehavior(.basedOnSize)
             }
             .fangBackground()
             .fangTopBar(line: false)
@@ -58,145 +51,88 @@ struct WaterView: View {
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(item: $opened) { item in CatchDetailView(item: item) }
             .sheet(isPresented: $showManual) { ManualEntryView() }
+            .sheet(isPresented: $editing) {
+                EntrySheet(water: $water, bait: Binding(get: { bait }, set: { baitRaw = $0.rawValue }))
+            }
             .keepsFresh($now)
         }
     }
 
-    // MARK: Kopf: Wochentag und Datum in einer Zeile
-
-    private var header: some View {
+    private var title: some View {
         Text(now.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(FangLanguage.locale)))
-            .font(FangStyle.display(20, relativeTo: .title3))
+            .font(FangStyle.font(22, .semibold))
             .foregroundStyle(FangStyle.ink)
             .lineLimit(2)
             .minimumScaleFactor(0.7)
             .accessibilityAddTraits(.isHeader)
+            .padding(.horizontal, FangStyle.gutter)
+            .padding(.top, 10)
+            .padding(.bottom, typeSize.isAccessibilitySize ? 8 : 18)
     }
 
     // MARK: Der eigene Fang
 
-    @ViewBuilder private var heroBlock: some View {
-        if let hero {
-            Button { opened = hero } label: {
-                CatchHero(image: FangPhoto.image(hero.photo), photoHeight: 230, species: hero.fishSpecies, name: hero.displaySpecies,
-                          length: hero.lengthCm, measured: hero.measured,
-                          number: CatchTable.cmText(lengthCm: hero.lengthCm, measured: hero.measured),
-                          unit: hero.lengthCm > 0 ? T("table.cm") : "",
-                          details: [hero.whenAndWhere(now: now)])
+    private func heroBlock(_ item: Catch) -> some View {
+        Button { opened = item } label: {
+            VStack(alignment: .leading, spacing: 0) {
+                CatchPicture(item: item)
+                CatchHeadline(item: item, now: now, isRecord: CatchInsights.isRecord(item, among: catches))
+                    .padding(.horizontal, FangStyle.gutter)
+                    .padding(.top, typeSize.isAccessibilitySize ? 4 : 18)
             }
-            .buttonStyle(.plain)
-        } else {
-            EmptyWater(title: T("log.empty.title"), message: T("today.empty.body"))
-        }
-    }
-
-    private var othersBlock: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            FangLabel(T("today.others"))
-            ForEach(others) { item in
-                Button { opened = item } label: {
-                    CatchRow(item: item, detail: item.whenAndWhere(now: now))
-                }
-                .buttonStyle(.plain)
-            }
-            Text(TodayPage.summary(today))
-                .font(FangStyle.text(.subheadline))
-                .foregroundStyle(FangStyle.sub)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 10)
-        }
-    }
-
-    // MARK: Am Wasser: Gewässer und Köder für heute
-
-    private var sessionRow: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            FangStack(alignment: .center, spacing: 8) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(water.isEmpty ? T("water.at.none") : water)
-                        .font(FangStyle.text(.body, bold: true))
-                        .foregroundStyle(FangStyle.ink)
-                    Text(baitText)
-                        .font(FangStyle.text(.subheadline))
-                        .foregroundStyle(FangStyle.sub)
-                }
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityElement(children: .combine)
-                Spacer(minLength: 4)
-                FangLink(title: editingSession ? T("water.at.done") : T("water.at.change")) {
-                    withAnimation(.easeInOut(duration: 0.2)) { editingSession.toggle() }
-                }
-            }
-            .frame(minHeight: 60)
-            if editingSession || water.isEmpty {
-                TextField(T("result.log.water.placeholder"), text: $water)
-                    .font(FangStyle.text(.body))
-                    .textInputAutocapitalization(.words)
-                    .submitLabel(.done)
-                    .padding(.vertical, 10)
-                    .overlay(alignment: .bottom) { Rectangle().fill(FangStyle.hairline).frame(height: FangStyle.hair) }
-            }
-            if editingSession {
-                VStack(alignment: .leading, spacing: 6) {
-                    FangLabel(T("water.session.bait"))
-                    BaitPicker(
-                        selection: Binding(get: { bait }, set: { baitRaw = $0.rawValue }),
-                        baits: profile.orderedBaits
-                    )
-                }
-            }
-        }
-    }
-
-    // MARK: Schonzeit heute als Band (führt zum Kalender)
-
-    private var seasonToday: some View {
-        let region = profile.region
-        // Am Bodensee und an der Küste sagt die Landestabelle nichts: dann kein Band, sondern der Hinweis.
-        let excluded = WaterScope.exclusion(water: water, region: region)
-        let table = excluded == nil ? RulesTables.table(for: region) : nil
-        let closed = SeasonToday.closed(targets: profile.targets, region: region, now: now)
-        let extra = SeasonToday.hints(targets: profile.targets, region: region, now: now)
-        let shown = closed.isEmpty ? profile.targets : closed
-        let segments = SeasonToday.segments(for: shown, region: region)
-        return NavigationLink {
-            SeasonCalendarView(region: region)
-        } label: {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(table == nil ? T("calendar.title") : SeasonToday.headline(closed, targets: profile.targets, region: region, now: now))
-                        .font(FangStyle.text(.body, bold: true))
-                        .fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: 4)
-                    Image(systemName: "chevron.right").font(.footnote.weight(.semibold))
-                }
-                if let table {
-                    // Ohne Zielfische und ohne laufende Schonzeit gibt es nichts einzuzeichnen: Ein leeres Band sähe nach „frei“ aus.
-                    if !shown.isEmpty {
-                        MonthInitialsRow()
-                        SeasonBand(segments: segments, areaSegments: SeasonToday.areaSegments(for: shown, region: region),
-                                   today: SeasonBandMath.middle(MonthDay(date: now)))
-                            .accessibilityHidden(true)
-                    }
-                    ForEach(extra, id: \.self) { line in
-                        Text(line)
-                            .font(FangStyle.text(.footnote, bold: true))
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    Text(SeasonToday.footer(shown, table: table))
-                        .font(FangStyle.text(.footnote))
-                        .foregroundStyle(FangStyle.sub)
-                        .fixedSize(horizontal: false, vertical: true)
-                } else {
-                    Text(excluded.map { T($0) } ?? T("rules.notVerified", region.phrase))
-                        .font(FangStyle.text(.footnote))
-                        .foregroundStyle(FangStyle.sub)
-                }
-            }
-            .foregroundStyle(FangStyle.ink)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+    }
+
+    private var empty: some View {
+        EmptyTape(species: SeasonToday.exampleSpecies(region: profile.region, now: now), title: T("today.empty.title"),
+                  message: T("today.empty.body"), actionTitle: T("manual.button")) { showManual = true }
+    }
+
+    // MARK: Zeilen
+
+    private var rows: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Rectangle().fill(FangStyle.hairline).frame(height: 1)
+            ForEach(others) { item in
+                Button { opened = item } label: {
+                    CatchRow(item: item, detail: CatchTable.list(CatchTable.timeText(item.date), item.water), minHeight: 68)
+                }
+                .buttonStyle(.plain)
+            }
+            sessionRow
+            seasonRow
+            if !catches.isEmpty {
+                NavigationLink {
+                    LogView(onScan: onScan, embedded: true)
+                } label: {
+                    FangRow(title: T("today.all", catches.count), ruled: false) { FangChevron() }
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(.horizontal, FangStyle.gutter)
+        .padding(.top, 14)
+    }
+
+    /// Gewässer und Köder für heute, sie stehen beim nächsten Fang schon da.
+    private var sessionRow: some View {
+        let known = !water.trimmingCharacters(in: .whitespaces).isEmpty
+        return Button { editing = true } label: {
+            if known {
+                FangRow(title: T("today.water", water), detail: T("today.bait", bait == .other ? T("water.at.bait.none") : bait.title)) {
+                    Text(T("water.at.change")).font(FangStyle.font(15, .semibold)).foregroundStyle(FangStyle.chartreuse)
+                }
+            } else {
+                FangRow(title: T("water.at.none"), detail: T("today.water.empty")) { FangChevron() }
+            }
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var seasonRow: some View {
+        SeasonRow(profile: profile, water: water, now: now)
     }
 
     /// „Heute noch 5 Bestimmungen“: nur mit Abo oder Testwoche und nur kurz vor der Grenze (`FairCap.showsHint`).
@@ -208,23 +144,138 @@ struct WaterView: View {
         return FairCap.hintText(left: FairCap.left(inTrial: inTrial, usage: usage))
     }
 
-    // MARK: Leise Wege unter der Fangliste
+    // MARK: Leise Wege unten
 
-    /// „Ohne Foto eintragen“, ganzes Fangbuch und der Stand der Bestimmungen: als Text, damit der runde Fang-Knopf der einzige bleibt.
-    private var links: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            FangLink(title: T("manual.button")) { showManual = true }
-            if !catches.isEmpty {
-                FangLink(title: T("water.recent.all"), action: onShowLog)
-            }
-            if let line = core.purchases.hasAccess ? capHint : T("water.free", core.gate.freeScansLeft) {
+    @ViewBuilder private var footer: some View {
+        let line = core.purchases.hasAccess ? capHint : FreePhotos.text(core)
+        if catches.isEmpty {
+            if let line {
                 Text(line)
-                    .font(FangStyle.text(.footnote))
+                    .font(FangStyle.font(15))
                     .foregroundStyle(FangStyle.sub)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 8)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
+                    .padding(.horizontal, FangStyle.gutter)
+                    .padding(.bottom, FangStyle.dockOverhang + 10)
             }
+        } else {
+            FangStack(spacing: 8) {
+                FangLink(title: T("today.manual")) { showManual = true }
+                Spacer(minLength: 70)
+                if let line {
+                    Text(line)
+                        .font(FangStyle.font(15))
+                        .foregroundStyle(FangStyle.sub)
+                        .multilineTextAlignment(.trailing)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .padding(.horizontal, FangStyle.gutter)
+            .padding(.bottom, typeSize.isAccessibilitySize ? FangStyle.dockOverhang + 10 : 4)
         }
+    }
+}
+
+/// Zahl der freien Fotos in Worten.
+@MainActor
+enum FreePhotos {
+    static func text(_ core: CoreServices) -> String {
+        let left = ScreenshotSupport.shownFreePhotos ?? core.gate.freeScansLeft
+        return left >= core.gate.freeScans ? T("free.start", left) : T("free.left", left)
+    }
+}
+
+/// Bild eines Fangs: freigestellt oder gezeichnet am Lineal. Gibt es nur ein Foto, das sich nicht freistellen ließ, steht das Foto groß da,
+/// ohne Lineal: Ein angeschnittener Fisch passte sonst nicht zum Maß.
+struct CatchPicture: View {
+    let item: Catch
+    var showsMinimum = false
+    var photoHeight: CGFloat = 230
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        if item.cutout == nil, let photo = FangPhoto.image(item.photo) {
+            Color.clear
+                .frame(height: typeSize.isAccessibilitySize ? 156 : photoHeight)
+                .frame(maxWidth: .infinity)
+                .overlay { Image(uiImage: photo).resizable().scaledToFill() }
+                .clipped()
+                .accessibilityHidden(true)
+        } else {
+            FishAtTape(picture: .of(item), length: item.lengthCm, range: range, minSize: showsMinimum ? item.minSizeCm : 0)
+        }
+    }
+
+    private var range: ClosedRange<Double>? {
+        if case .estimated(let low, _, let high) = item.lengthInfo, low < high { return low...high }
+        return nil
+    }
+}
+
+/// Große Länge links, rechts Art, wann und wo. Bei großer Schrift untereinander.
+struct CatchHeadline: View {
+    let item: Catch
+    let now: Date
+    var isRecord = false
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let large = typeSize.isAccessibilitySize
+        let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+            : AnyLayout(HStackLayout(alignment: .bottom, spacing: 12))
+        layout {
+            if item.lengthCm > 0 {
+                BigNumber(number: CatchTable.cmText(lengthCm: item.lengthCm, measured: item.measured), unit: T("table.cm"),
+                          size: large ? 68 : 76)
+                    .layoutPriority(1)
+            } else {
+                Text(T("length.none")).font(FangStyle.font(28, .semibold)).foregroundStyle(FangStyle.sub)
+            }
+            if !large { Spacer(minLength: 0) }
+            VStack(alignment: large ? .leading : .trailing, spacing: 0) {
+                Text(item.displaySpecies)
+                    .font(FangStyle.font(large ? 20 : 17, .semibold))
+                    .foregroundStyle(FangStyle.ink)
+                    .wholeWords(item.displaySpecies)
+                Text(whenText)
+                    .font(FangStyle.font(15))
+                    .foregroundStyle(FangStyle.sub)
+                if isRecord {
+                    Text(T("record.new")).font(FangStyle.font(15, .semibold)).foregroundStyle(FangStyle.chartreuse)
+                }
+            }
+            .multilineTextAlignment(large ? .leading : .trailing)
+            .padding(.bottom, large ? 0 : 5)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Heute nur die Uhrzeit, sonst der Tag.
+    private var whenText: String {
+        let isToday = Calendar.current.isDate(item.date, inSameDayAs: now)
+        return CatchTable.list(isToday ? CatchTable.timeText(item.date) : CatchTable.whenText(item.date, now: now), item.water)
+    }
+}
+
+/// Eine Zeile Schonzeiten, führt zum Kalender.
+struct SeasonRow: View {
+    let profile: AnglerProfile
+    var water = ""
+    let now: Date
+    var ruled = true
+
+    var body: some View {
+        // Am Bodensee und an der Küste sagt die Landestabelle nichts: dann steht hier der Hinweis.
+        let excluded = WaterScope.exclusion(water: water, region: profile.region)
+        NavigationLink {
+            SeasonCalendarView(region: profile.region, targets: profile.targets)
+        } label: {
+            FangRow(title: profile.region == .other ? T("calendar.title") : T("season.row.title", profile.region.title),
+                    detail: excluded.map { T($0) } ?? SeasonToday.line(targets: profile.targets, region: profile.region, now: now),
+                    ruled: ruled) { FangChevron() }
+        }
+        .buttonStyle(.plain)
     }
 }
 
@@ -237,31 +288,9 @@ enum DayLine {
 }
 
 extension Catch {
-    /// „Heute, 06:00 · Ammersee · zurück“, an anderen Tagen mit Datum. Tag und Uhrzeit bleiben in einer Zeile.
-    func whenAndWhere(now: Date = .now, calendar: Calendar = .current) -> String {
-        let time = CatchTable.timeText(date)
-        let when = calendar.isDate(date, inSameDayAs: now) ? T("calendar.today", time) : CatchTable.dayText(date) + ", " + time
-        let place = water.trimmingCharacters(in: .whitespacesAndNewlines)
-        return [when.glued, place, released ? T("table.released") : ""].filter { !$0.isEmpty }.joined(separator: " · ")
-    }
-}
-
-/// Heutige Seite der Fangliste (reine Logik, getestet).
-enum TodayPage {
-    /// „Blatt“ der heutigen Seite: Zahl der Angeltage, heute mitgezählt.
-    static func sheetNumber(_ catches: [Catch], now: Date = .now, calendar: Calendar = .current) -> Int {
-        let days = CatchInsights.fishingDays(catches, calendar: calendar)
-        return CatchInsights.today(catches, now: now, calendar: calendar).isEmpty ? days + 1 : days
-    }
-
-    /// „3 Fänge · 1 entnommen · 2 zurück · längster: Hecht 64 cm“.
-    static func summary(_ today: [Catch]) -> String {
-        let kept = today.filter { !$0.released }.count
-        var text = T("today.sum", today.count, kept, today.count - kept)
-        if let longest = today.filter({ $0.lengthCm > 0 }).max(by: { $0.lengthCm < $1.lengthCm }) {
-            text += " · " + T("today.sum.longest", longest.displaySpecies, longest.displayLength)
-        }
-        return text
+    /// „Heute, 09:12, Loisach“, an anderen Tagen mit Datum (reine Logik, getestet).
+    func whenAndWhere(now: Date = FangClock.now, calendar: Calendar = .current) -> String {
+        CatchTable.list(CatchTable.whenText(date, now: now, calendar: calendar), water)
     }
 }
 
@@ -269,7 +298,7 @@ enum TodayPage {
 enum SeasonToday {
     /// Was die Aussage „keiner ist geschont“ einschränkt: Zielfische, deren Schonzeit heute nur in bestimmten Gewässern gilt,
     /// und Zielfische, die gar nicht in der Regel-Tabelle stehen. Nie weglassen, sonst wirkt der Satz zu günstig.
-    static func hints(targets: [FishSpecies], region: FishingRegion, now: Date = .now, calendar: Calendar = RuleCheck.calendar) -> [String] {
+    static func hints(targets: [FishSpecies], region: FishingRegion, now: Date = FangClock.now, calendar: Calendar = RuleCheck.calendar) -> [String] {
         guard let table = RulesTables.table(for: region, now: now) else { return [] }
         let area = targets.filter { SeasonCalendarView.status(species: $0, region: region, now: now, calendar: calendar) == .checkArea }
         let unknown = targets.filter { $0 != .other && table.rule(for: $0) == nil }
@@ -277,6 +306,40 @@ enum SeasonToday {
         if !area.isEmpty { lines.append(T("season.today.area", names(area))) }
         if !unknown.isEmpty { lines.append(T("season.today.unknown", names(unknown))) }
         return lines
+    }
+
+    /// Die nächste Schonzeit unter den Zielfischen (ohne Zielfische: aller Arten der Tabelle), die heute noch nicht läuft.
+    static func next(targets: [FishSpecies], region: FishingRegion, now: Date = FangClock.now,
+                     calendar: Calendar = RuleCheck.calendar) -> (species: FishSpecies, from: MonthDay)? {
+        guard let table = RulesTables.table(for: region, now: now) else { return nil }
+        let pool = targets.isEmpty ? Array(table.rules.keys) : targets
+        let today = MonthDay(date: now, calendar: calendar)
+        var best: (species: FishSpecies, from: MonthDay, date: Date)?
+        for species in pool.sorted(by: FishSpecies.byTitle) {
+            for season in table.rule(for: species)?.seasons ?? [] where season.area == nil && !season.contains(today) {
+                guard let from = season.from, let date = from.next(after: now, calendar: calendar) else { continue }
+                if best == nil || date < best!.date { best = (species, from, date) }
+            }
+        }
+        return best.map { ($0.species, $0.from) }
+    }
+
+    /// Eine Zeile zur Schonzeit: was laut Tabelle heute geschont ist, sonst die nächste Schonzeit. Nie „keiner ist geschont“.
+    static func line(targets: [FishSpecies], region: FishingRegion, now: Date = FangClock.now,
+                     calendar: Calendar = RuleCheck.calendar) -> String {
+        guard RulesTables.table(for: region, now: now) != nil else { return T("region.notVerified") }
+        var lines: [String] = []
+        let resting = closed(targets: targets, region: region, now: now, calendar: calendar)
+        if !resting.isEmpty {
+            lines.append(T("season.row.closed", names(resting)))
+        } else if let coming = next(targets: targets, region: region, now: now, calendar: calendar) {
+            lines.append(T("season.row.next", coming.species.title, coming.from.text.glued))
+        } else {
+            lines.append(T("season.row.table"))
+        }
+        // Zielfische mit Gewässer-Schonzeit oder ohne Eintrag nie unterschlagen.
+        lines += hints(targets: targets, region: region, now: now, calendar: calendar)
+        return lines.joined(separator: "\n")
     }
 
     /// Woher die gezeigten Regeln kommen: der Vergleichstag nur für belegte Arten, die übrigen mit Namen als „nicht bestätigt“.
@@ -302,28 +365,13 @@ enum SeasonToday {
         return lines.joined(separator: "\n")
     }
 
-    /// Satz über dem Band. „Keiner hat Schonzeit“ nur, wenn jede gefragte Art belegt ist; sonst steht dort nur, was das Band zeigt
-    /// („Schonzeiten Bayern“), keine zu günstige Aussage.
-    static func headline(_ closed: [FishSpecies], targets: [FishSpecies], region: FishingRegion, now: Date = .now) -> String {
-        guard closed.isEmpty else { return sentence(closed, targets: targets) }
-        guard let table = RulesTables.table(for: region, now: now) else { return T("calendar.title") }
-        let asked = targets.isEmpty ? Array(table.rules.keys) : targets
-        let sure = asked.allSatisfy { table.proof(for: $0) != nil }
-        return sure ? sentence([], targets: targets) : T("bite.seasons", region.title)
-    }
-
     static func names(_ species: [FishSpecies]) -> String {
         species.sorted(by: FishSpecies.byTitle).map(\.title).joined(separator: ", ")
     }
 
-    static func areaSegments(for species: [FishSpecies], region: FishingRegion, now: Date = .now) -> [ClosedRange<Double>] {
-        guard let table = RulesTables.table(for: region, now: now) else { return [] }
-        return SeasonBandMath.merged(species.compactMap { table.rule(for: $0) }.flatMap { SeasonBandMath.areaSegments($0.seasons) })
-    }
-
     /// Arten, die heute laut Tabelle in Schonzeit sind. Mit Zielfischen nur diese (dann auch ganzjährig geschonte),
     /// sonst alle Arten der Tabelle mit laufender Schonzeit. Ohne Tabelle leer.
-    static func closed(targets: [FishSpecies], region: FishingRegion, now: Date = .now,
+    static func closed(targets: [FishSpecies], region: FishingRegion, now: Date = FangClock.now,
                        calendar: Calendar = RuleCheck.calendar) -> [FishSpecies] {
         guard let table = RulesTables.table(for: region, now: now) else { return [] }
         let pool = targets.isEmpty ? Array(table.rules.keys) : targets
@@ -334,25 +382,11 @@ enum SeasonToday {
         .sorted(by: FishSpecies.byTitle)
     }
 
-    static func sentence(_ species: [FishSpecies], targets: [FishSpecies]? = nil) -> String {
-        switch species.count {
-        case 0: return targets?.isEmpty == true ? T("season.today.none.all") : T("season.today.none")
-        case 1: return T("season.today.one", species[0].title)
-        default:
-            let list = ListFormatter()
-            list.locale = FangLanguage.locale
-            let titles = species.map(\.title)
-            return T("season.today.many", list.string(from: titles) ?? titles.joined(separator: ", "))
-        }
-    }
-
-    /// Gemeinsame Schonzeit der Arten auf dem Jahresband (ohne ganzjährig geschützte Arten und ohne Gewässer-Sonderregeln).
-    static func segments(for species: [FishSpecies], region: FishingRegion, now: Date = .now) -> [ClosedRange<Double>] {
-        guard let table = RulesTables.table(for: region, now: now) else { return [] }
-        let parts = species.compactMap { table.rule(for: $0) }
-            .filter { !$0.isProtected }
-            .flatMap { SeasonBandMath.segments($0.seasons) }
-        return SeasonBandMath.merged(parts)
+    /// Art für den Umriss der leeren Seite: nie eine, die laut Tabelle gerade geschont ist.
+    static func exampleSpecies(region: FishingRegion, now: Date = FangClock.now) -> FishSpecies {
+        let choices: [FishSpecies] = [.perch, .roach, .bream, .carp]
+        let resting = closed(targets: choices, region: region, now: now)
+        return choices.first { !resting.contains($0) } ?? .roach
     }
 }
 

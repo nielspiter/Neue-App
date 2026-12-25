@@ -45,8 +45,6 @@ struct FishRule: Equatable {
     var floorCm: Double? = nil
 
     static let free = FishRule(minSizeCm: nil, minSizeArea: nil, seasons: [])
-
-    var isProtected: Bool { seasons.contains { $0.isAllYear && $0.area == nil } }
 }
 
 /// Beleg eines Eintrags: Wann Schonzeit und Schonmaß mit dem Wortlaut auf der amtlichen Seite verglichen wurden und wo es dort steht.
@@ -377,7 +375,14 @@ enum Verdict: String, CaseIterable {
     case protected, closedSeason, undersized, oversized, borderline, measure, confirmSpecies, checkArea, notVerified, legal
 
     var title: String { T("verdict.\(rawValue)") }
-    var detail: String { T("verdict.\(rawValue).d") }
+    /// Was zu tun ist; nur wo die Tabelle allein keine Antwort hat, sonst leer.
+    var detail: String {
+        switch self {
+        case .confirmSpecies: return T("verdict.confirmSpecies.d")
+        case .checkArea: return T("verdict.checkArea.d")
+        default: return ""
+        }
+    }
     var symbol: String {
         switch self {
         case .protected: return "nosign"
@@ -394,12 +399,6 @@ enum Verdict: String, CaseIterable {
     var suggestsRelease: Bool { self == .protected || self == .closedSeason || self == .undersized || self == .oversized }
     /// Grün nur, wenn wirklich alles laut Tabelle passt.
     var isGreen: Bool { self == .legal }
-    /// Ampel in einem Wort: „Laut Tabelle maßig“ (nie eine Erlaubnis), „Zurücksetzen“ oder „Noch offen“.
-    var decision: String {
-        if isGreen { return T("decision.keep") }
-        if suggestsRelease { return T("decision.release") }
-        return T("decision.open")
-    }
     /// Je kleiner, desto strenger.
     var strictness: Int { Verdict.allCases.firstIndex(of: self) ?? 0 }
 }
@@ -607,7 +606,7 @@ struct ClubRule: Codable, Equatable {
         var parts: [String] = []
         if let min = minSize { parts.append(CatchInsights.cm(min)) }
         if let season { parts.append(season.text) }
-        return parts.joined(separator: " · ")
+        return parts.joined(separator: ", ")
     }
 }
 

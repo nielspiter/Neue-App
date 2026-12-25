@@ -3,8 +3,8 @@ import SwiftData
 import MapKit
 import PhotoCore
 
-/// Reiter „Gewässer“: je Gewässer der Name, Arten und bester Köder und darunter das Wasser selbst mit allen Fischen, die du dort
-/// gefangen hast, im wahren Verhältnis zueinander. Ohne Karte und ohne Standort. Antippen zeigt die Fänge dort.
+/// Reiter „Gewässer“: je Gewässer eine Zeile mit dem Fisch, den du dort am häufigsten fängst, Arten und bestem Köder, rechts die Zahl der
+/// Fänge. Ohne Karte und ohne Standort. Antippen zeigt die Fänge dort.
 struct WatersView: View {
     @Query(sort: \Catch.date, order: .reverse) private var catches: [Catch]
     let onScan: () -> Void
@@ -15,30 +15,28 @@ struct WatersView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    FangTitle(text: T("tab.waters"))
+                    FangTitle(text: T("tab.waters"), size: 22)
                         .padding(.horizontal, FangStyle.gutter)
-                        .padding(.bottom, 18)
+                        .padding(.bottom, stats.isEmpty ? 18 : 10)
                     if stats.isEmpty {
-                        EmptyWater(title: T("waters.empty.title"), message: T("waters.empty.body"),
-                                   actionTitle: catches.isEmpty ? T("scan.button") : nil, action: onScan)
+                        EmptyTape(title: T("waters.empty.title"), message: T("waters.empty.body"),
+                                  actionTitle: catches.isEmpty ? T("scan.button") : nil, action: onScan)
                     } else {
-                        ForEach(stats) { stat in
-                            NavigationLink {
-                                WaterCatchesView(stat: stat)
-                            } label: {
-                                block(stat)
+                        VStack(alignment: .leading, spacing: 0) {
+                            ForEach(stats) { stat in
+                                NavigationLink { WaterCatchesView(stat: stat) } label: { row(stat) }
+                                    .buttonStyle(.plain)
                             }
-                            .buttonStyle(.plain)
+                            Text(T("waters.footer"))
+                                .font(FangStyle.font(13))
+                                .foregroundStyle(FangStyle.sub)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .padding(.top, 16)
                         }
-                        Text(T("waters.footer"))
-                            .font(FangStyle.text(.footnote))
-                            .foregroundStyle(FangStyle.sub)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .padding(.horizontal, FangStyle.gutter)
-                            .padding(.top, 4)
+                        .padding(.horizontal, FangStyle.gutter)
                     }
                 }
-                .padding(.top, 8)
+                .padding(.top, 10)
                 .padding(.bottom, FangStyle.dockOverhang + 24)
             }
             .fangBackground()
@@ -48,39 +46,25 @@ struct WatersView: View {
         }
     }
 
-    private func block(_ stat: WaterStat) -> some View {
-        let items = catches.filter { CatchInsights.speciesKey($0.water) == stat.id }
-        let shoal = Shoal.fish(items)
-        let longest = catches.map(\.lengthCm).max() ?? 0
-        return VStack(alignment: .leading, spacing: 12) {
-            FangStack(alignment: .top, spacing: 12) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(stat.name)
-                        .font(FangStyle.display(24, relativeTo: .title2))
-                        .wholeWords(stat.name)
-                    Text(WaterStat.detail(stat))
-                        .font(FangStyle.text(.subheadline))
-                        .foregroundStyle(FangStyle.sub)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Spacer(minLength: 8)
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(T("records.bait.count", stat.count))
-                        .font(FangStyle.text(.body, bold: true))
-                        .monospacedDigit()
-                    Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(FangStyle.sub)
-                }
-                .lineLimit(1)
-                .fixedSize()
-                .padding(.top, 4)
-            }
-            .padding(.horizontal, FangStyle.gutter)
-            if !shoal.shown.isEmpty {
-                ShoalWater(fish: shoal.shown, pointsPerCm: Shoal.pointsPerCm(longest: longest))
+    private func row(_ stat: WaterStat) -> some View {
+        WaterRow(stat: stat, species: WaterStat.commonSpecies(catches.filter { CatchInsights.speciesKey($0.water) == stat.id }))
+    }
+}
+
+/// Ein Gewässer als Zeile.
+private struct WaterRow: View {
+    let stat: WaterStat
+    let species: FishSpecies
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        HStack(spacing: 12) {
+            if !typeSize.isAccessibilitySize { FishThumb(picture: .drawing(.of(species))) }
+            FangRow(title: stat.name, detail: WaterStat.detail(stat), ruled: false) {
+                FangValue(text: T("records.bait.count", stat.count))
             }
         }
-        .foregroundStyle(FangStyle.ink)
-        .padding(.bottom, 28)
+        .overlay(alignment: .bottom) { Rectangle().fill(FangStyle.hairline).frame(height: 1) }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
@@ -96,27 +80,22 @@ struct WaterCatchesView: View {
         catches.filter { CatchInsights.speciesKey($0.water) == stat.id }
     }
 
-    /// „22. Dez. · Gummifisch · zurück“: Das Gewässer steht schon oben.
+    /// „7. Juni, Gummifisch, zurück“: Das Gewässer steht schon oben.
     private func rowDetail(_ item: Catch) -> String {
-        [CatchTable.dayText(item.date), CatchTable.subline(bait: item.bait, released: item.released)]
-            .filter { !$0.isEmpty }
-            .joined(separator: " · ")
+        CatchTable.list(CatchTable.dayText(item.date), CatchTable.subline(bait: item.bait, released: item.released))
     }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                FangTitle(text: stat.name, subtitle: WaterStat.detail(stat))
+                FangTitle(text: stat.name, subtitle: WaterStat.detail(stat), size: 22)
                     .padding(.horizontal, FangStyle.gutter)
                     .padding(.top, 8)
                     .padding(.bottom, 16)
-                let shoal = Shoal.fish(items)
-                if !shoal.shown.isEmpty {
-                    ShoalWater(fish: shoal.shown, pointsPerCm: Shoal.pointsPerCm(longest: shoal.shown.first?.lengthCm ?? 0))
-                }
+                MeasureTape(top: TapeMath.standard)
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(items) { item in
-                        Button { opened = item } label: { CatchRow(item: item, detail: rowDetail(item)) }
+                        Button { opened = item } label: { CatchRow(item: item, detail: rowDetail(item), showsLine: true) }
                             .buttonStyle(.plain)
                     }
                     guide.padding(.top, 28)
@@ -223,10 +202,20 @@ struct WaterStat: Identifiable, Equatable {
     let bestBait: Bait?
     let lastDate: Date
 
-    /// „5 Arten · meist Gummifisch“ (ohne besten Köder nur die Arten).
+    /// „5 Arten, meist Gummifisch“ (ohne besten Köder nur die Arten).
     static func detail(_ stat: WaterStat) -> String {
         guard let bait = stat.bestBait else { return T("waters.row.species", stat.speciesCount) }
         return T("waters.row.sub", stat.speciesCount, bait.title)
+    }
+
+    /// Häufigste Art dort, bei Gleichstand die zuletzt gefangene.
+    static func commonSpecies(_ catches: [Catch]) -> FishSpecies {
+        let groups = Dictionary(grouping: catches) { $0.fishSpecies }
+        let best = groups.max { a, b in
+            if a.value.count != b.value.count { return a.value.count < b.value.count }
+            return (a.value.map(\.date).max() ?? .distantPast) < (b.value.map(\.date).max() ?? .distantPast)
+        }
+        return best?.key ?? .other
     }
 }
 

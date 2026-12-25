@@ -89,7 +89,7 @@ struct CatchRecord: Codable, Equatable {
         item.latitude = latitude
         item.longitude = longitude
         item.analysisData = analysisData
-        // Nicht die alte Ampel übernehmen, sondern mit der heutigen Tabelle neu rechnen.
+        // Nicht das alte Urteil übernehmen, sondern mit der heutigen Tabelle neu rechnen.
         item.refreshVerdict()
         return item
     }

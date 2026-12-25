@@ -13,13 +13,13 @@ Fischereischein bis zum Vereinsangler, der Fänge melden muss.
 | Proxy-ID | `fishing` (`proxy/src/recipes/fishing.ts`) |
 | Abos | `fangbuch.premium.yearly` (Vorschlag 24,99 €, 7 Tage gratis laut `Recipe.swift`), `fangbuch.premium.monthly` (4,99 €); bewusst **kein Wochenabo** |
 | Gratis | 3 Fänge bestimmen; Fangbuch, Rekorde, Köder-Statistik und Fangliste bleiben ohne Abo nutzbar |
-| Aufbau | Menü nach Leitbild (`LEITBILD.md`, 14.12.2026): Leiste mit Mittelknopf, Heute · Gewässer · [Fang] · Beißzeit · Ich (Fangbuch und Rekorde unter Ich); vorher Menü klassisch, Fragebogen mit Zähler, Zeilen, Titel mittig, Fragen → Plan → App (Bezahlseite erst nach den Gratis-Fängen, Messlatte A1), Bezahlseite „Vergleich“, Analyse mit kreisendem Ring, Rahmen mit Ecken, Fahrplan als Zeitleiste, Karten mit Rand, Knöpfe eckig mit Verlauf, Hintergrund gruppiert, Schrift normal/halbfett |
+| Aufbau | Menü nach Leitbild (`LEITBILD.md`, 14.12.2026): Leiste mit Mittelknopf, Heute · Gewässer · [Fang] · Beißzeit · Ich (Fangbuch und Rekorde unter Ich); vorher Menü klassisch, Fragebogen mit Zähler, Zeilen, Titel mittig, Fragen → Plan → App (Bezahlseite erst nach den Gratis-Fängen, Messlatte A1), eigene Bezahlseite (`Views/FangPaywall.swift`), Analyse mit kreisendem Ring, Rahmen mit Ecken, Fahrplan als Zeitleiste, Karten mit Rand, Knöpfe eckig mit Verlauf, Hintergrund gruppiert, Schrift normal/halbfett |
 | Farben | Petrol `#0E9AA7` (Flächen `#0A7F8A`, dunkel `#2CC2CF`), weißer Grund, rote Schonmaß-Kerbe `#D5302F`; alle Werte in `Sources/Style/FangStyle.swift` |
 
 ## Eigener Nutzen
-- **Fangkarte mit Messbrett:** Länge als Balken auf einem Maßband, Schätzspanne dahinter, Schonmaß als rote Linie.
-  Ampel in Farbe, gerechnet auf dem iPhone aus der Tabelle, Grün nur aus belegten Einträgen (**derzeit keiner, also nie Grün**, nur Warnungen und der Tabellenwert): maßig, knapp (nachmessen), bitte nachmessen, untermaßig, Schonzeit, ganzjährig geschont, Art bestätigen, Gewässer prüfen, nicht geprüft.
-- **Art berichtigen:** Verwechslungsarten mit Unterscheidungsmerkmal als Knöpfe oder Auswahl aus der Artenliste; die Ampel rechnet sofort neu.
+- **Fangkarte mit Lineal:** Fisch am Lineal, Schätzspanne darunter, Schonmaß als rote Kerbe.
+  Urteil in Worten mit Zeichen, gerechnet auf dem iPhone aus der Tabelle, Grün nur aus belegten Einträgen (**derzeit keiner, also nie Grün**, nur Warnungen und der Tabellenwert): maßig, knapp (nachmessen), bitte nachmessen, untermaßig, Schonzeit, ganzjährig geschont, Art bestätigen, Gewässer prüfen, nicht geprüft.
+- **Art berichtigen:** Verwechslungsarten mit Unterscheidungsmerkmal als Knöpfe oder Auswahl aus der Artenliste; das Urteil rechnet sofort neu.
 - **Regel-Tabellen, Beleg je Eintrag möglich, derzeit keiner belegt** (`Sources/Rules.swift`): Bayern (AVBayFiG, Anlage), Baden-Württemberg (LFischVO § 1), Hessen (HFischV §§ 1–2, mit Entnahmefenstern), Niedersachsen (Binnenfischereiordnung) und Nordrhein-Westfalen (LFischVO), mit Quelle und Fassung; Prüftag nur bei belegten Einträgen (siehe unten). Die KI liefert keine Regeln. Andere Regionen zeigen „nicht geprüft“. Tabelle bei jeder Verordnungsänderung neu prüfen.
 - **Schonzeit-Erinnerungen** für die Zielfische: nur für belegte Schonzeiten, **derzeit also keine**. Der Schalter erscheint erst, wenn das Bundesland belegte Einträge hat; alte Termine werden beim Start zurückgenommen.
 - **Selbst nachgemessen:** Länge per Regler eintragen, die Einordnung rechnet auf dem iPhone sofort neu.
@@ -30,10 +30,10 @@ Fischereischein bis zum Vereinsangler, der Fänge melden muss.
 - **Rekorde je Art**, beim neuen Rekord liegt der alte als Umriss darunter, **Köder-Statistik** (welcher Köder fängt welche Art).
 - „Am Wasser“: Gewässer und Köder für heute einmal einstellen, jeder Fang übernimmt sie; Saisonziele als Zeitleiste.
 
-- **Motiv „Die Wasserlinie ist das Maßband“ (`Style/WaterMotif.swift`, `Style/FishFigure.swift`, `MeasureTape.swift`):** unter dem Foto
-  liegt das Band als Wasseroberfläche, darunter der gezeichnete Fisch in seiner Länge. Gemessen = voller Fisch, geschätzt = Umriss, leer =
-  gestrichelt, Schonmaß = rote Kerbe. Band bis 100 cm (kleine Fische im Kopf bis 50 cm). Dasselbe Bild auf Heute, Fangkarte, nach dem
-  Speichern (alter Rekord als Umriss), Gewässer (Schwarm), Beißzeit (Tag als Band), Rekorde, leere Seiten, Begrüßung und Bezahlseite.
+- **Motiv „Der eigene Fisch liegt am Lineal“ (`Style/FishPicture.swift`, `FishFigure.swift`, `FishOutlines.swift`, `MeasureTape.swift`):**
+  Der Fisch wird auf dem iPhone aus dem Foto freigestellt (`CatchCutout.swift`) und maßstäblich ans Lineal gelegt. Gelingt das nicht, bleibt
+  das Foto; ohne Foto steht die gezeichnete Art. Geschätzt und gemessen sind immer beschriftet, Schonmaß = rote Kerbe. Dasselbe Bild auf
+  Heute, Fangkarte, nach dem Speichern, Gewässer, Rekorde und Ich; Beißzeit zeigt die Fänge über dem Tag (`SunTimes.swift` für Auf- und Untergang).
 - **Sichern und ausgeben (`CatchBackup.swift`):** Fangliste je Jahr, Tabelle (CSV) aller Fänge, Sicherungsdatei anlegen und einlesen.
 
 ## Regel-Tabellen: Stand der Prüfung (22.12.2026)
@@ -74,7 +74,7 @@ nicht schafft. `onDeleteAllData` sollte einen Fehler zurückgeben und den Kern d
 - Schonmaß und Schonzeit immer als Hinweis „ohne Gewähr, bitte selbst prüfen“; Gewässerordnung geht vor.
 - Für Schonzeiten zählt der deutsche Kalendertag (`RuleCheck.calendar`), auch wenn das iPhone in einer anderen Zeitzone ist.
 - Art, Länge, Tag und Region eines Fangs lassen sich im Detail berichtigen; die Einordnung folgt sofort.
-- Der gezeichnete Fisch liegt im Wasser unter dem Maßband und verdeckt das Foto nie.
+- Das Originalfoto bleibt zum Fang gespeichert; das freigestellte Bild kommt nur dazu.
 - Umgang mit dem Fisch: schonend zurücksetzen oder nach Tierschutz versorgen (sachlich, kurz).
 - Länge, Gewicht und Art als Schätzung gekennzeichnet. Kein Mindestalter, kein Gesundheitsthema.
 - Standort nur „beim Benutzen“ und nur für das Wetter zum Fang (WeatherKit, ungefährer Ort an Apple, gespeichert nur im Fang auf dem iPhone); ohne Erlaubnis Wetter von Hand. Das Gewässer wird als Name eingetragen, die Fotoauswertung bekommt keinen Standort.

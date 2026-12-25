@@ -5,17 +5,17 @@ import PhotoCore
 // Die Wege „messen“, „speichern“ und „löschen“ an einer Stelle: Die Ansichten rufen genau das hier auf, die Tests auch
 // (bis zur Datei auf der Platte).
 
-/// Eigene Messung zu einem Fang mit Foto. Die Schätzung der Foto-Auswertung wird nie zur Messung: Als gemessen gilt nur eine Zahl,
-/// die der Nutzer selbst eingibt. Das Feld beginnt leer.
+/// Eigene Messung zu einem Fang mit Foto. Die Schätzung der Foto-Auswertung wird nie von allein zur Messung: Als gemessen gilt nur
+/// eine Zahl, die der Nutzer auf der Seite „Nachmessen“ ausdrücklich mit „Selbst gemessen“ bestätigt.
 struct MeasureDraft: Equatable {
-    /// Eingabefeld offen.
+    /// Eigene Messung bestätigt.
     var isOn = false
     /// Eingegebene Zahl, 0 = nichts eingegeben.
     var typed: Double = 0
 
     var isMeasured: Bool { isOn && typed > 0 }
 
-    /// Länge für die Ampel: eigene Messung, sonst die Schätzung (oder unbekannt).
+    /// Länge für das Urteil: eigene Messung, sonst die Schätzung (oder unbekannt).
     func info(for analysis: CatchAnalysis) -> LengthInfo {
         isMeasured ? .measured(typed) : analysis.lengthInfo
     }
@@ -26,12 +26,12 @@ struct MeasureDraft: Equatable {
         return (analysis.hasReference ? analysis.lengthCm : 0, false)
     }
 
-    /// Schätzung als Hinweis neben dem leeren Feld, z. B. „47–53 cm“; ohne Schätzung `nil`.
+    /// Schätzung in Worten, z. B. „47 bis 53 cm“; ohne Schätzung `nil`.
     @MainActor
     static func estimateText(_ info: LengthInfo) -> String? {
         guard case .estimated(let low, _, let high) = info else { return nil }
         if low == high { return CatchInsights.cm(low) }
-        return T("result.range.short", LengthEntry.format(low), CatchInsights.cm(high))
+        return T("measure.span", LengthEntry.format(low), CatchInsights.cm(high)).glued
     }
 }
 
@@ -45,7 +45,7 @@ struct DeletionRequest {
 
     mutating func ask(_ item: Catch) {
         name = item.displaySpecies
-        info = item.displayLength.glued + " · " + item.whenAndWhere()
+        info = CatchTable.list(item.lengthCm > 0 ? item.displayLength.glued : "", item.whenAndWhere())
         self.item = item
     }
     mutating func cancel() { item = nil }

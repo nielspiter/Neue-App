@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// Nach dem Fragebogen: Das Band liegt bereit und wartet auf den ersten Fisch. Darunter die Schonzeiten der Zielfische, der Schalter für
+/// Nach dem Fragebogen: Das Lineal liegt bereit und wartet auf den ersten Fisch. Darunter die Schonzeiten der Zielfische, der Schalter für
 /// Erinnerungen und der Ablauf in drei Sätzen. Danach geht es direkt in die App (Bezahlseite erst nach den Gratis-Fängen).
 struct SeasonPlanView: View {
     let profile: AnglerProfile
@@ -10,8 +10,8 @@ struct SeasonPlanView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 32) {
-                EmptyWater(title: T("plan.title"),
-                           message: profile.region == .other ? T("plan.subtitle.other") : T("plan.subtitle", profile.region.title))
+                EmptyTape(title: T("plan.title"),
+                          message: profile.region == .other ? T("plan.subtitle.other") : T("plan.subtitle", profile.region.title))
                     .padding(.horizontal, -FangStyle.gutter)
                 VStack(alignment: .leading, spacing: 20) {
                     SeasonBandTable(region: profile.region, targets: profile.targets)

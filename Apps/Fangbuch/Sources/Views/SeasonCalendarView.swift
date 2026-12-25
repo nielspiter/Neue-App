@@ -1,10 +1,11 @@
 import SwiftUI
 import PhotoCore
 
-/// Schonzeiten-Kalender: alle Arten der Regel-Tabelle des eigenen Bundeslands, mit Stand heute.
+/// Schonzeiten-Kalender: zuerst die eigenen Zielfische, dann alle übrigen Arten der Regel-Tabelle des Bundeslands, mit Stand heute.
 struct SeasonCalendarView: View {
     let region: FishingRegion
-    @State private var now = Date.now
+    var targets: [FishSpecies] = []
+    @State private var now = FangClock.now
 
     private var table: RegionTable? { RulesTables.table(for: region) }
 
@@ -42,7 +43,7 @@ struct SeasonCalendarView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                FangTitle(text: T("calendar.title"), subtitle: T("calendar.today", todayText.glued))
+                FangTitle(text: T("calendar.title"), subtitle: T("calendar.today", todayText.glued), size: 22)
                 if let table {
                     Link(destination: table.sourceURL) {
                         Text(table.coverageText)
@@ -50,12 +51,15 @@ struct SeasonCalendarView: View {
                             .multilineTextAlignment(.leading)
                     }
                     .tint(FangStyle.chartreuse)
-                    VStack(spacing: 0) {
-                        MonthInitialsRow()
-                        LazyVStack(spacing: 0) {
-                            ForEach(rows) { line($0) }
-                        }
+                    let own = rows.filter { targets.contains($0.species) }
+                    let others = rows.filter { !targets.contains($0.species) }
+                    if !targets.isEmpty {
+                        Text(SeasonToday.line(targets: targets, region: region, now: now))
+                            .font(FangStyle.font(17))
+                            .fixedSize(horizontal: false, vertical: true)
                     }
+                    if !own.isEmpty { group(T("profile.section.targets"), own) }
+                    if !others.isEmpty { group(own.isEmpty ? nil : T("calendar.others"), others) }
                     footer(table)
                 } else {
                     Text(T("rules.notVerified", region.phrase)).font(FangStyle.text(.body))
@@ -74,6 +78,16 @@ struct SeasonCalendarView: View {
         // Der Name steht groß auf der Seite, in der Leiste stünde er doppelt.
         .toolbar { ToolbarItem(placement: .principal) { Text(verbatim: "") } }
         .keepsFresh($now)
+    }
+
+    private func group(_ title: String?, _ rows: [Row]) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if let title { FangLabel(title).padding(.bottom, 8) }
+            MonthInitialsRow()
+            LazyVStack(spacing: 0) {
+                ForEach(rows) { line($0) }
+            }
+        }
     }
 
     private var todayText: String {
@@ -140,7 +154,7 @@ struct SeasonCalendarView: View {
         guard !rule.seasons.isEmpty else { return proven ? T("calendar.noSeason") : T("calendar.noSeason.table") }
         return rule.seasons.map { season in
             season.area == nil ? season.text : T("calendar.areaOnly", season.text)
-        }.joined(separator: " · ")
+        }.joined(separator: ", ")
     }
 
     private func statusText(_ verdict: Verdict, proven: Bool) -> String {

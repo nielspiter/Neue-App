@@ -104,7 +104,7 @@ final class LeitbildTests: XCTestCase {
 
     // MARK: P2 Fang ohne Foto
 
-    /// Ohne eingetragene Länge ist sie unbekannt: kein Messwert, kein Rekord, keine Ampel in Grün.
+    /// Ohne eingetragene Länge ist sie unbekannt: kein Messwert, kein Rekord, kein Urteil „maßig“.
     func testManualEntryNeverInventsALength() {
         useProvenTables()
         let item = entry(.pike, 0, date: day(15, 11))
@@ -336,22 +336,29 @@ final class LeitbildTests: XCTestCase {
 
     // MARK: D2, D3, D5
 
-    /// Maßband: 100 cm für alle üblichen Fische, die Kerbe wird im richtigen Moment überfahren.
-    func testMeasureTape() throws {
-        XCTAssertEqual(TapeMath.scaleMax(length: 31, minSize: 0), 100)
-        XCTAssertEqual(TapeMath.scaleMax(length: 78, range: 70...90, minSize: 50), 100)
-        XCTAssertEqual(TapeMath.scaleMax(length: 120), 150)
-        XCTAssertEqual(TapeMath.scaleMax(length: 200), 250)
+    /// Lineal: immer Luft hinter Fisch, Spanne und Schonmaß; das Schonmaß wird im richtigen Moment überfahren.
+    func testMeasureTape() {
+        XCTAssertEqual(TapeMath.top(length: 36), 40)
+        XCTAssertEqual(TapeMath.top(length: 52, range: 49...55, minSize: 26), 60)
+        XCTAssertEqual(TapeMath.top(length: 31, minSize: 45), 60)
+        XCTAssertEqual(TapeMath.top(length: 0), 40)
+        XCTAssertEqual(TapeMath.top(length: 300), 350)
+        XCTAssertEqual(TapeMath.shared(longest: 31), 100)
+        XCTAssertEqual(TapeMath.shared(longest: 120), 150)
         XCTAssertEqual(TapeMath.position(78, max: 100), 0.78, accuracy: 0.0001)
-        XCTAssertEqual(try XCTUnwrap(TapeMath.crossing(length: 100, minSize: 50, duration: 1)), 0.5, accuracy: 0.0001)
-        XCTAssertNil(TapeMath.crossing(length: 40, minSize: 50))
-        XCTAssertNil(TapeMath.crossing(length: 40, minSize: 0))
+        XCTAssertEqual(TapeMath.position(180, max: 100), 1)
+        XCTAssertEqual(TapeMath.position(20, max: 0), 0)
+        XCTAssertEqual(TapeMath.value(at: 0.5, top: 60), 30)
+        XCTAssertEqual(TapeMath.value(at: 0, top: 60), 0.5, "nie null, das hieße „nicht gemessen“")
+        XCTAssertEqual(TapeMath.tickStep(top: 40, width: 353), 1)
+        XCTAssertEqual(TapeMath.tickStep(top: 200, width: 353), 5)
         XCTAssertTrue(TapeMath.crosses(from: 49.5, to: 50, minSize: 50))
         XCTAssertFalse(TapeMath.crosses(from: 51, to: 52, minSize: 50))
+        XCTAssertFalse(TapeMath.crosses(from: 10, to: 90, minSize: 0))
     }
 
     func testCatchRowSubline() {
-        XCTAssertEqual(CatchTable.subline(bait: .softbait, released: true), Bait.softbait.title + " · " + T("table.released"))
+        XCTAssertEqual(CatchTable.subline(bait: .softbait, released: true), Bait.softbait.title + ", " + T("table.released"))
         XCTAssertEqual(CatchTable.subline(bait: .other, released: false), "")
     }
 

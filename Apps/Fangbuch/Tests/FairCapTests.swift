@@ -119,9 +119,5 @@ final class FairCapTests: XCTestCase {
         XCTAssertTrue(text.contains("25"))
         let sub = T("paywall.sub", FairCap.subscriptionDaily, FairCap.subscriptionMonthly)
         XCTAssertTrue(sub.contains("25") && sub.contains("150"))
-        // Kein „∞“ mehr auf der Bezahlseite; die Zeile zur Fischart nennt die Tagesgrenze.
-        let benefits = AppRecipe.paywall.benefits
-        XCTAssertFalse(benefits.contains { $0.premiumValue == "∞" })
-        XCTAssertEqual(benefits.first?.premiumValue, T("paywall.b.scans.cap", FairCap.subscriptionDaily))
     }
 }

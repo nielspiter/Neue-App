@@ -4,7 +4,7 @@ import PhotosUI
 import PhotoCore
 
 /// Fang ohne Foto-Bestimmung und ohne Netz eintragen (am Wasser ohne Empfang oder nachträglich).
-/// Die Regel-Tabelle liegt auf dem iPhone, deshalb gibt es die Ampel auch hier. Gratis, ohne Abo.
+/// Die Regel-Tabelle liegt auf dem iPhone, deshalb steht das Urteil auch hier. Gratis, ohne Abo.
 /// Nichts wird erfunden: Die Art muss gewählt sein, die Länge zählt nur, wenn sie eingetragen ist.
 struct ManualEntryView: View {
     @Environment(\.modelContext) private var context
@@ -21,195 +21,171 @@ struct ManualEntryView: View {
     @State private var bait: Bait = .other
     @State private var water = ""
     @State private var released = true
-    @State private var date = Date.now
+    @State private var releaseTouched = false
+    @State private var date = FangClock.now
     @State private var pickingSpecies = false
+    @State private var editingEntry = false
+    @State private var showsRule = false
     @State private var prepared = false
     @State private var rig = ""
     @State private var note = ""
     @State private var pickedPhoto: PhotosPickerItem?
     @State private var photo: Data?
+    /// Aus dem gewählten Bild freigestellt, wenn das iPhone einen Fisch findet.
+    @State private var cutout: Data?
     @State private var photoFailed = false
     @State private var saveFailed = false
     @AppStorage(ClubRules.storageKey) private var clubRaw = ""
 
     private var profile: AnglerProfile { AnglerProfile(answers: OnboardingStore.load()) }
+    private var lengthInfo: LengthInfo { length > 0 ? .measured(length) : .unknown }
     private func outcome(for species: FishSpecies) -> RuleOutcome {
-        RuleCheck.evaluate(species: species, region: region, date: date,
-                           length: length > 0 ? .measured(length) : .unknown,
+        RuleCheck.evaluate(species: species, region: region, date: date, length: lengthInfo,
                            water: water, club: clubRaw.isEmpty ? nil : ClubRules.rule(for: species))
     }
 
     var body: some View {
         let current = species.map { outcome(for: $0) }
-        return NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    head(current)
-                    VStack(alignment: .leading, spacing: 32) {
-                        if let current {
-                            VerdictBanner(verdict: current.verdict, areaNote: current.areaNote, unproven: current.unproven)
-                        }
-                        speciesSection
-                        lengthSection
-                        entrySection
-                        rulesSection
-                    }
-                    .foregroundStyle(FangStyle.ink)
-                    .padding(.horizontal, FangStyle.gutter)
-                    .padding(.top, 22)
-                    .padding(.bottom, 24)
-                }
-            }
-            .scrollDismissesKeyboard(.interactively)
-            .fangBackground()
-            .fangTopBar()
-            .safeAreaInset(edge: .bottom, spacing: 0) {
+        let clear = current.map { VerdictText.isClear($0, length: lengthInfo) } ?? false
+        return VStack(spacing: 0) {
+            FangHeader(title: T("manual.title"), symbol: "xmark", label: T("common.close")) { dismiss() }
+            FangActionPage {
+                page(current, clear: clear)
+            } actions: {
                 Button(T("result.save.short"), action: save)
                     .buttonStyle(FangPrimaryButtonStyle())
                     .disabled(species == nil)
+            } more: {
+                extras.padding(.horizontal, FangStyle.gutter).padding(.top, 28)
+            }
+        }
+        .background(FangStyle.paper.ignoresSafeArea())
+        .sheet(isPresented: $pickingSpecies) {
+            SpeciesPicker(selection: Binding(get: { species ?? .other }, set: { species = $0 }), targets: profile.targets)
+        }
+        .sheet(isPresented: $editingEntry) { EntrySheet(water: $water, bait: $bait, rig: $rig, note: $note) }
+        .sheet(isPresented: $showsRule) {
+            if let species { RuleSheet(species: species, region: $region, water: water) }
+        }
+        .alert(T("save.failed.title"), isPresented: $saveFailed) {
+            Button(T("common.close"), role: .cancel) {}
+        } message: {
+            Text(T("save.failed.body"))
+        }
+        .alert(T("save.failed.title"), isPresented: $photoFailed) {
+            Button(T("common.close"), role: .cancel) {}
+        } message: {
+            Text(T("manual.photo.failed"))
+        }
+        .onAppear(perform: prepare)
+        .onChange(of: clear) { _, new in
+            if !releaseTouched { released = !new }
+        }
+        .onChange(of: pickedPhoto) { _, item in load(item) }
+    }
+
+    // MARK: Seite
+
+    private var picture: FishPicture {
+        if let image = FangPhoto.image(cutout) { return .cutout(image) }
+        return .drawing(.of(species ?? .other))
+    }
+
+    private func page(_ current: RuleOutcome?, clear: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if species != nil {
+                MeasureStage(picture: picture, value: $length, minSize: current?.rule?.minSizeCm ?? 0, showsLength: false, minHeight: 170)
+            } else {
+                MeasureTape(top: 40)
+                Text(T("manual.empty.title"))
+                    .font(FangStyle.font(28, .semibold))
+                    .foregroundStyle(FangStyle.ink)
+                    .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, FangStyle.gutter)
-                    .padding(.vertical, 10)
-                    .background {
-                        FangStyle.paper
-                            .overlay(alignment: .top) { Rectangle().fill(FangStyle.hairline).frame(height: FangStyle.hair) }
-                            .ignoresSafeArea(edges: .bottom)
+                    .padding(.vertical, 24)
+            }
+            LengthEntry(value: $length)
+                .padding(.horizontal, 12)
+                .padding(.top, 12)
+            if length <= 0 {
+                Text(T("manual.length.none"))
+                    .font(FangStyle.font(15))
+                    .foregroundStyle(FangStyle.sub)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity)
+                    .padding(.horizontal, FangStyle.gutter)
+            }
+            VStack(alignment: .leading, spacing: 0) {
+                if let current, let species {
+                    VerdictBlock(text: VerdictText(outcome: current, species: species, region: region, length: lengthInfo, date: date)) {
+                        showsRule = true
                     }
-            }
-            .navigationTitle(T("manual.title"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
-            }
-            .sheet(isPresented: $pickingSpecies) {
-                SpeciesPicker(selection: Binding(get: { species ?? .other }, set: { species = $0 }))
-            }
-            .alert(T("save.failed.title"), isPresented: $saveFailed) {
-                Button(T("common.close"), role: .cancel) {}
-            } message: {
-                Text(T("save.failed.body"))
-            }
-            .alert(T("save.failed.title"), isPresented: $photoFailed) {
-                Button(T("common.close"), role: .cancel) {}
-            } message: {
-                Text(T("manual.photo.failed"))
-            }
-            .onAppear(perform: prepare)
-            .onChange(of: current?.verdict) { _, new in
-                if let new { released = !new.isGreen }
-            }
-            .onChange(of: pickedPhoto) { _, item in load(item) }
-        }
-    }
-
-    /// Der Fang an der Wasserlinie wächst mit jeder Angabe: Art, Länge, Bild.
-    @ViewBuilder private func head(_ current: RuleOutcome?) -> some View {
-        if let species {
-            CatchHero(image: FangPhoto.image(photo), photoHeight: 200, species: species, name: species.title, length: length,
-                      minSize: current?.rule?.minSizeCm ?? 0, number: CatchTable.cmText(lengthCm: length, measured: true),
-                      unit: length > 0 ? T("table.cm") : "",
-                      details: (current?.rule?.minSizeCm).map { [T("board.min", CatchInsights.cm($0).glued)] } ?? [])
-        } else {
-            EmptyWater(title: T("manual.empty.title"), message: T("manual.pickSpecies"))
-        }
-    }
-
-    private var speciesSection: some View {
-        FangBlock(title: T("detail.species")) {
-            if !profile.targets.isEmpty {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 8) {
-                        ForEach(profile.targets) { target in
-                            targetButton(target)
-                        }
-                    }
+                    .padding(.vertical, 14)
+                }
+                Rectangle().fill(FangStyle.hairline).frame(height: 1)
+                rows
+                FateSwitch(released: Binding(get: { released }, set: { released = $0; releaseTouched = true }))
+                    .padding(.top, 14)
+                if !released, species != nil, !clear {
+                    Text(T("result.log.keepWarning"))
+                        .font(FangStyle.font(15, .semibold))
+                        .foregroundStyle(FangStyle.bad)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 8)
                 }
             }
-            FangLink(title: T("result.species.edit")) { pickingSpecies = true }
+            .padding(.horizontal, FangStyle.gutter)
+            .padding(.top, 8)
         }
     }
 
-    private func targetButton(_ target: FishSpecies) -> some View {
-        let chosen = target == species
-        return Button {
-            Haptics.tick()
-            species = target
-        } label: {
-            Text(target.title)
-                .font(FangStyle.text(.body, bold: chosen))
-                .foregroundStyle(chosen ? FangStyle.onChartreuse : FangStyle.ink)
-                .padding(.horizontal, 16)
-                .frame(minHeight: 48)
-                .background(Capsule().fill(chosen ? FangStyle.chartreuse : FangStyle.shade))
-                .contentShape(Capsule())
+    @ViewBuilder private var rows: some View {
+        Button { pickingSpecies = true } label: {
+            FangRow(title: species?.title ?? T("detail.species")) {
+                action(species == nil ? T("manual.pick") : T("result.species.other"))
+            }
         }
         .buttonStyle(.plain)
-        .accessibilityAddTraits(chosen ? .isSelected : [])
-    }
-
-    private var lengthSection: some View {
-        FangBlock(title: T("result.length.measured")) {
-            LengthEntry(value: $length)
-            Text(length > 0 ? T("result.measure.hint") : T("manual.length.none"))
-                .font(FangStyle.text(.footnote))
-                .foregroundStyle(FangStyle.sub)
-                .fixedSize(horizontal: false, vertical: true)
+        Button { editingEntry = true } label: {
+            let place = CatchTable.list(water, bait == .other ? "" : bait.title)
+            FangRow(title: place.isEmpty ? T("entry.empty") : place, ruled: false) { action(T("water.at.change")) }
         }
+        .buttonStyle(.plain)
     }
 
-    private var entrySection: some View {
-        FangBlock(title: T("log.entry")) {
-            line(T("result.log.water.placeholder"), text: $water)
-                .textInputAutocapitalization(.words)
-            BaitPicker(selection: $bait, baits: profile.orderedBaits)
-            line(T("log.rig.placeholder"), text: $rig)
-            line(T("catch.note"), text: $note)
-            Picker(T("result.log.fate"), selection: $released) {
-                Text(T("result.log.released")).tag(true)
-                Text(T("result.log.kept")).tag(false)
-            }
-            .pickerStyle(.segmented)
-            DatePicker(T("detail.date"), selection: $date, in: ...Date.now)
-                .font(FangStyle.text(.body))
+    private func action(_ text: String) -> some View {
+        Text(text).font(FangStyle.font(15, .semibold)).foregroundStyle(FangStyle.chartreuse)
+    }
+
+    private var extras: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            DatePicker(T("detail.date"), selection: $date, in: ...max(FangClock.now, date))
+                .font(FangStyle.font(17))
                 .tint(FangStyle.chartreuse)
-            PhotosPicker(selection: $pickedPhoto, matching: .images) {
-                Text(T("manual.photo"))
-                    .font(FangStyle.text(.body, bold: true))
-                    .foregroundStyle(FangStyle.chartreuse)
-                    .frame(minHeight: 48)
-                    .contentShape(Rectangle())
-            }
-            Text(T("manual.photo.hint"))
-                .font(FangStyle.text(.footnote))
-                .foregroundStyle(FangStyle.sub)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-
-    private var rulesSection: some View {
-        FangBlock(title: T("result.rules")) {
-            FangStack(spacing: 8) {
-                Text(T("profile.region")).font(FangStyle.text(.body)).foregroundStyle(FangStyle.sub)
-                Spacer(minLength: 0)
-                Picker(T("profile.region"), selection: $region) {
-                    ForEach(FishingRegion.allCases) { Text($0.title).tag($0) }
+            HStack(spacing: 12) {
+                if let image = FangPhoto.image(photo) {
+                    Color.clear
+                        .overlay { Image(uiImage: image).resizable().scaledToFill() }
+                        .frame(width: 64, height: 48)
+                        .clipShape(RoundedRectangle(cornerRadius: FangStyle.cornerSmall, style: .continuous))
+                        .accessibilityHidden(true)
                 }
-                .labelsHidden()
-                .tint(FangStyle.chartreuse)
+                PhotosPicker(selection: $pickedPhoto, matching: .images) {
+                    Text(T("manual.photo"))
+                        .font(FangStyle.font(15, .semibold))
+                        .foregroundStyle(FangStyle.chartreuse)
+                        .frame(minHeight: 48)
+                        .contentShape(Rectangle())
+                }
             }
-            if let species { RulesSummary(species: species, region: region, water: water) }
-            Text(T("manual.footer"))
-                .font(FangStyle.text(.footnote))
+            Text(T("manual.photo.hint") + "\n" + T("manual.footer"))
+                .font(FangStyle.font(15))
                 .foregroundStyle(FangStyle.sub)
                 .fixedSize(horizontal: false, vertical: true)
         }
-    }
-
-    /// Eingabezeile mit Haarlinie, wie im Fang-Detail.
-    private func line(_ title: String, text: Binding<String>) -> some View {
-        TextField(title, text: text, axis: .vertical)
-            .font(FangStyle.text(.body))
-            .padding(.vertical, 8)
-            .overlay(alignment: .bottom) { Rectangle().fill(FangStyle.hairline).frame(height: FangStyle.hair) }
+        .foregroundStyle(FangStyle.ink)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func prepare() {
@@ -220,7 +196,7 @@ struct ManualEntryView: View {
         bait = Bait(rawValue: defaultBait) ?? profile.orderedBaits.first ?? .other
         if ScreenshotSupport.shotOpen == "manual" {
             species = .pike
-            length = 63.5
+            length = 46
         }
     }
 
@@ -233,6 +209,8 @@ struct ManualEntryView: View {
                 return
             }
             photo = stored
+            cutout = nil
+            if let image = UIImage(data: data) { cutout = await CatchCutout.make(from: image) }
         }
     }
 
@@ -246,6 +224,8 @@ struct ManualEntryView: View {
         let record = length > 0 && CatchInsights.isNewRecord(species: species.title, lengthCm: length, among: catches)
         let item = Self.makeCatch(species: species, region: region, lengthCm: length, bait: bait, rig: rig, water: water, note: note,
                                   released: released, photo: photo, date: date)
+        item.cutout = cutout
+        item.cutoutTried = photo != nil
         do {
             try CatchStore.add(item, to: context)
         } catch {

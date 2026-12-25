@@ -68,8 +68,8 @@ final class AlltagTests: XCTestCase {
             let data = try XCTUnwrap(AppRecipe.demoResult())
             let demo = try JSONDecoder().decode(CatchAnalysis.self, from: data)
             XCTAssertTrue(demo.isUsable)
-            XCTAssertEqual(demo.fishSpecies, .pike)
-            XCTAssertEqual(demo.species.commonName, FishSpecies.pike.title)
+            XCTAssertEqual(demo.fishSpecies, .brown_trout)
+            XCTAssertEqual(demo.species.commonName, FishSpecies.brown_trout.title)
             XCTAssertEqual(demo.features.count, 3)
             for text in demo.features + [demo.sizeBasis, demo.handling, demo.tip] {
                 XCTAssertFalse(text.isEmpty || text.hasPrefix("demo."), "\(language): \(text)")

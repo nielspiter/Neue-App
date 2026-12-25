@@ -33,9 +33,9 @@ struct FangbuchApp: App {
             .environment(core)
             .environment(badges)
             .environment(\.theme, AppRecipe.theme)
-            // Eigene Bilder der App auf den Kern-Seiten: das Beispiel zum Einstieg, der längste eigene Fang auf der Bezahlseite.
+            // Eigenes Bild auf der ersten Seite des Kerns und die eigene Bezahlseite.
             .environment(\.onboardingHero, AnyView(WelcomeHero()))
-            .environment(\.paywallHero, AnyView(PaywallHero()))
+            .environment(\.paywallPage, { close in AnyView(FangPaywall(onClose: close)) })
             .environment(\.locale, FangLanguage.locale)
             // Über dieser Größe passen lange Fischnamen in keine Zeile mehr und brächen mitten im Wort um.
             .dynamicTypeSize(...DynamicTypeSize.accessibility3)
@@ -68,7 +68,7 @@ enum Achievements {
         if newRecord { badges.evaluate("record", when: true) }
     }
 
-    /// Beim Start: gespeicherte Ampeln mit der heutigen Tabelle abgleichen (z. B. nach einer Korrektur der Regeln).
+    /// Beim Start: gespeicherte Urteile mit der heutigen Tabelle abgleichen (z. B. nach einer Korrektur der Regeln).
     static func refreshVerdicts(context: ModelContext) {
         let all = (try? context.fetch(FetchDescriptor<Catch>())) ?? []
         for item in all { item.refreshVerdict() }

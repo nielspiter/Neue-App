@@ -1,31 +1,33 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). Höchstens 26 Fotos.
-# 3-heute-leer steht vor allen Fotos mit Beispieldaten, damit es wirklich leer ist.
-1-begruessung -shotStage 0
-3-heute-leer -shotStage 2
-2-plan -shotStage 1 -seedDemo YES
-3-heute -shotStage 2 -seedDemo YES
-3-gewaesser -shotStage 2 -seedDemo YES -startTab waters
-3-beisszeit -shotStage 2 -seedDemo YES -startTab bite
-4-fangkarte -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto demo-hecht.jpg
-4-nachmessen -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto demo-hecht.jpg -shotOpen measure
-4-gespeichert-rekord -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto demo-hecht.jpg -shotOpen saved
-5-fangbuch -shotStage 2 -seedDemo YES -startTab log
-5-fang-detail -shotStage 2 -seedDemo YES -startTab log -shotOpen detail
-6-rekorde -shotStage 2 -seedDemo YES -startTab records
-7-ich -shotStage 2 -seedDemo YES -startTab profile
-8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
-9-ohne-foto -shotStage 2 -seedDemo YES -shotOpen manual
-# Sprachen
-11-en-gespeichert -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto demo-hecht.jpg -shotOpen saved -app.language en -AppleLanguages (en)
-11-fr-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -app.language fr -AppleLanguages (fr)
-11-pl-fangkarte -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto demo-hecht.jpg -app.language pl -AppleLanguages (pl)
+# Die Namen 01 bis 15 sind die der Entwurfsbilder. Heute ist immer der 13. Juni 2026 (-shotDate), leer der 25. April.
+light
+09-heute-leer -shotStage 2 -seedEmpty YES -shotDate 2026-04-25
+01-heute -shotStage 2 -seedDemo YES -shotDate 2026-06-13
+02-fangkarte -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-forelle.jpg -shotOpen measured
+03-nachmessen -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-forelle.jpg -shotOpen measure
+04-rekord -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-barsch.jpg -shotOpen saved
+05-ohne-foto -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotOpen manual
+06-beisszeit -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -startTab bite
+07-fangbuch -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -startTab log
+08-rekorde -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -startTab records
+10-ich -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -startTab profile
+11-bezahlseite -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -showPaywall YES
+# Seiten ohne eigenes Entwurfsbild
+16-begruessung -shotStage 0
+17-plan -shotStage 1 -seedDemo YES -shotDate 2026-06-13
+18-gewaesser -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -startTab waters
+19-fang-detail -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotOpen detail
+20-schonzeiten -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotOpen calendar
+# Sprachen: die engsten Seiten
+21-fr-bezahlseite -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -showPaywall YES -app.language fr -AppleLanguages (fr)
+22-pl-fangkarte -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-forelle.jpg -shotOpen measured -app.language pl -AppleLanguages (pl)
 # Größte Schrift der Bedienungshilfen
-13-gross-heute -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-13-gross-fangkarte -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto demo-hecht.jpg -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-13-gross-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-13-gross-rekorde -shotStage 2 -seedDemo YES -startTab records -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+13-heute-groesste-schrift -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+14-fangkarte-groesste-schrift -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-forelle.jpg -shotOpen measured -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+15-bezahlseite-groesste-schrift -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+23-nachmessen-groesste-schrift -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-forelle.jpg -shotOpen measure -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
-10-heute-dunkel -shotStage 2 -seedDemo YES
-10-fangkarte-dunkel -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto demo-hecht.jpg
-10-rekorde-dunkel -shotStage 2 -seedDemo YES -startTab records
-10-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
+12-heute-dunkel -shotStage 2 -seedDemo YES -shotDate 2026-06-13
+24-fangkarte-dunkel -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-forelle.jpg -shotOpen measured
+25-rekorde-dunkel -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -startTab records
+26-bezahlseite-dunkel -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -showPaywall YES

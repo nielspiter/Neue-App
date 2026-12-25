@@ -8,7 +8,7 @@ import PhotoCore
 // - Gezählt wird jede gelungene KI-Bestimmung (neues Foto, auch eine Neubewertung oder Rückfrage des Kerns), nur auf
 //   diesem iPhone (UserDefaults), nach Kalendertag und Kalendermonat. Fehlschläge, Fotos ohne Fisch und
 //   Beispiel-Ergebnisse zählen nie. Der Vermittler kennt keine Nutzer und speichert nichts.
-// - „Ohne Foto eintragen“ (`ManualEntryView`) und die Regel-Tabelle (Ampel, Schonzeit) laufen auf dem iPhone ohne KI
+// - „Ohne Foto eintragen“ (`ManualEntryView`) und die Regel-Tabelle (Urteil, Schonzeit) laufen auf dem iPhone ohne KI
 //   und zählen nie: Sie bleiben ohne Grenze, auch offline.
 // - Hinweis erst kurz vor der Grenze, ruhig, ohne Kaufhinweis. Ist die Grenze erreicht, öffnet sich keine Kamera, sondern
 //   ein Satz mit Ergebnis und nächstem Schritt (Fang ohne Foto eintragen); Fangbuch, Rekorde und Fangliste bleiben nutzbar.

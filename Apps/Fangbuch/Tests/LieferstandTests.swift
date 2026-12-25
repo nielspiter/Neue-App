@@ -61,9 +61,9 @@ final class LieferstandTests: XCTestCase {
             XCTAssertFalse(hasDate(footer), footer)
             XCTAssertEqual(footer.components(separatedBy: table.source).count, 2, "einmal, nicht je Art")
             XCTAssertFalse(SeasonToday.proofLines(all, table: table).contains { hasDate($0) })
-            let headline = SeasonToday.headline([], targets: [.pike], region: table.region, now: day(1, 7))
-            XCTAssertEqual(headline, T("bite.seasons", table.region.title))
-            XCTAssertNotEqual(headline, T("season.today.none"))
+            // Auch die Zeile auf „Heute“ sagt nie, dass keine Schonzeit gilt.
+            let line = SeasonToday.line(targets: [.pike], region: table.region, now: day(1, 7))
+            XCTAssertTrue(line.contains(FishSpecies.pike.title), line)
         }
     }
 
@@ -124,15 +124,16 @@ final class LieferstandTests: XCTestCase {
             "it": ["verde", "ricordar", "promemoria"], "pt": ["verde", "lembrete", "avisar-te"], "nl": ["groen", "herinner"],
             "pl": ["zielon", "przypom"]
         ]
-        let keys = ["q.state.sub", "q.targets.sub", "q.welcome.sub", "q.welcome.l1.detail", "q.welcome.l2", "q.welcome.l2.detail",
+        let keys = ["q.state.sub", "q.targets.sub", "q.welcome.sub", "q.welcome.privacy",
                     "plan.subtitle", "plan.subtitle.other", "plan.how.1", "plan.how.2", "plan.how.3", "paywall.headline", "paywall.sub",
-                    "paywall.b.scans", "paywall.b.rules", "paywall.b.log", "paywall.b.records", "paywall.b.export",
-                    "profile.section.targets", "rules.unproven", "rules.table.unproven", "verdict.tableOnly", "verdict.tableOnly.d"]
+                    "pay.trial.short", "pay.charge.trial.year", "pay.perMonth",
+                    "profile.section.targets", "rules.unproven", "rules.table.unproven", "verdict.above",
+                    "verdict.noGuarantee", "verdict.noSize", "verdict.confirmSpecies.d"]
         for (language, words) in forbidden {
             defaults.set(language, forKey: FangLanguage.key)
             for key in keys {
                 // Nur der Rohtext zählt; die Platzhalter bekommen harmlose Werte.
-                let text = key == "paywall.sub" ? T(key, 1, 1) : T(key, "x")
+                let text = key == "paywall.sub" ? T(key, 1, 1) : (key == "pay.trial.short" ? T(key, 7) : T(key, "x"))
                 XCTAssertNotEqual(text, key, "\(language): Text fehlt")
                 for word in words { XCTAssertFalse(text.lowercased().contains(word), "\(language) \(key): \(text)") }
             }

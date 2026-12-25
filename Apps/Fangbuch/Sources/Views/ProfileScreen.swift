@@ -2,13 +2,15 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Reiter „Ich“: Kopf mit der eigenen Bilanz, dann drei ruhige Gruppen: Fangbuch, Regeln und Vorlieben, Sprache. Zielfische und
-/// Lieblingsköder haben eigene Seiten. Danach Abo, Datenschutz und Löschen aus dem Kern. Keine Zeichen, Werte rechts in einer Farbe.
+/// Reiter „Ich“: die Zahl der eigenen Fänge, darunter der Schwarm der letzten zwölf, dann ruhige Zeilen. Zielfische und Lieblingsköder
+/// haben eigene Seiten. Danach Abo, Datenschutz und Löschen aus dem Kern. Keine Zeichen, Werte rechts in einer Farbe.
 struct ProfileScreen: View {
     enum MeLink: Hashable { case log, records, backup, targets, baits }
 
     @Environment(\.modelContext) private var context
-    @Query private var catches: [Catch]
+    @Environment(CoreServices.self) private var core
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Query(sort: \Catch.date, order: .reverse) private var catches: [Catch]
     @State private var path: [MeLink] = []
     @Environment(BadgeStore.self) private var badges
     @AppStorage(FangLanguage.key) private var language = ""
@@ -19,50 +21,58 @@ struct ProfileScreen: View {
         FishSpecies.selectable.compactMap { species in ClubRules.rule(for: species).map { (species, $0) } }
     }
 
-    /// Kopf: „41 Fänge“, darunter „9 Arten · seit Mai 2026“. Ohne Fänge ein Satz zum Anfangen.
+    /// Kopf: „12 Fänge“, rechts „7 Arten“ und „seit April 2026“, darunter der eigene Schwarm. Ohne Fänge ein Satz zum Anfangen.
     private var summaryHeader: some View {
-        let head = Self.headline(catches)
-        return FangTitle(text: head?.count ?? T("tab.me"), subtitle: head?.detail ?? T("me.summary.empty"))
-            .padding(.vertical, 6)
-            .accessibilityElement(children: .combine)
+        let large = typeSize.isAccessibilitySize
+        let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(alignment: .bottom))
+        return VStack(alignment: .leading, spacing: 0) {
+            FangTitle(text: T("tab.me"), subtitle: catches.isEmpty ? T("me.summary.empty") : nil, size: 22)
+            if let since = Self.since(catches) {
+                layout {
+                    BigNumber(number: String(catches.count), unit: T("me.count.unit", catches.count), size: large ? 68 : 76)
+                    if !large { Spacer(minLength: 8) }
+                    VStack(alignment: large ? .leading : .trailing, spacing: 0) {
+                        Text(T("records.species.count", CatchInsights.speciesCount(catches)))
+                        Text(T("me.since", since))
+                    }
+                    .font(FangStyle.font(15))
+                    .foregroundStyle(FangStyle.sub)
+                    .padding(.bottom, large ? 0 : 6)
+                }
+                .padding(.top, 10)
+                .accessibilityElement(children: .combine)
+                if !large { OwnShoal(catches: catches).padding(.top, 18) }
+            }
+        }
     }
 
-    /// Zahl und Zeile für den Kopf: („41 Fänge“, „9 Arten · seit Mai 2026“), ohne Fänge `nil`.
-    static func headline(_ catches: [Catch]) -> (count: String, detail: String)? {
-        guard let first = catches.map(\.date).min() else { return nil }
-        let since = first.formatted(.dateTime.month(.wide).year().locale(FangLanguage.locale))
-        return (T("me.head.count", catches.count), T("me.head.detail", CatchInsights.speciesCount(catches), since))
+    /// Monat des ersten Fangs („April 2026“), ohne Fänge `nil`.
+    static func since(_ catches: [Catch]) -> String? {
+        catches.map(\.date).min()?.formatted(.dateTime.month(.wide).year().locale(FangLanguage.locale))
     }
 
-    /// „41 Fänge · 9 Arten · seit Mai 2026“; ohne Fänge ein Satz zum Anfangen.
-    static func summary(_ catches: [Catch]) -> String {
-        guard let first = catches.map(\.date).min() else { return T("me.summary.empty") }
-        let since = first.formatted(.dateTime.month(.wide).year().locale(FangLanguage.locale))
-        return T("me.summary", catches.count, CatchInsights.speciesCount(catches), since)
+    /// „Hecht, 78 cm“: der längste gemessene Fang mit bestätigter Art, sonst leer.
+    static func longest(_ catches: [Catch]) -> String {
+        guard let best = catches.filter(\.countsAsRecord).max(by: { $0.lengthCm < $1.lengthCm }) else { return "" }
+        return CatchTable.list(best.displaySpecies, CatchInsights.cm(best.lengthCm).glued)
     }
 
     var body: some View {
         NavigationStack(path: $path) {
-            // Entwurf Profil-A1: Kopf mit Fänge · Arten, dann Gruppen Regeln, Fangbuch, Konto (Abo-Block des Kerns danach).
             CoreSettingsView(appSectionFirst: true, onDeleteAllData: deleteAll) {
                 Section {
                     summaryHeader
-                        .listRowBackground(Color.clear)
+                        .listRowInsets(EdgeInsets(top: 10, leading: FangStyle.gutter, bottom: 6, trailing: FangStyle.gutter))
                         .listRowSeparator(.hidden)
+                    mainRows
                 }
-                bookSection
-                rulesSection
-                Section {
-                    Picker(T("settings.language"), selection: $language) {
-                        Text(T("settings.language.system")).tag("")
-                        ForEach(FangLanguage.codes, id: \.self) { Text(FangLanguage.nativeName($0)).tag($0) }
-                    }
-                    .tint(FangStyle.sub)
-                }
+                .listRowBackground(FangStyle.paper)
+                rulesSection.listRowBackground(FangStyle.paper)
             }
+            .listStyle(.plain)
+            .environment(\.defaultMinListRowHeight, 49)
             // Alle Zeilen ohne Zeichen, auch die des Kerns: eine Liste, ein Rand.
             .labelStyle(.titleOnly)
-            .contentMargins(.horizontal, 4, for: .scrollContent)
             .scrollContentBackground(.hidden)
             .fangBackground()
             .fangTopBar(line: false)
@@ -98,44 +108,56 @@ struct ProfileScreen: View {
         }
     }
 
-    private var bookSection: some View {
-        Section {
-            NavigationLink(value: MeLink.log) { valueRow(T("me.log"), String(catches.count)) }
-            NavigationLink(value: MeLink.records) { valueRow(T("me.records.short"), "") }
-            NavigationLink(value: MeLink.backup) { valueRow(T("backup.title"), "") }
-        } footer: {
-            Text(T("me.book.footer"))
+    @ViewBuilder private var mainRows: some View {
+        NavigationLink(value: MeLink.log) { valueRow(T("me.log"), String(catches.count)) }
+        NavigationLink(value: MeLink.records) { valueRow(T("me.records.short"), Self.longest(catches)) }
+        NavigationLink(value: MeLink.backup) { valueRow(T("backup.title"), "") }
+        Picker(T("profile.region"), selection: $profile.region) {
+            ForEach(FishingRegion.allCases) { Text($0.title).tag($0) }
         }
+        .tint(FangStyle.sub)
+        NavigationLink(value: MeLink.targets) { valueRow(T("profile.section.targets"), String(profile.targets.count)) }
+        // Der Stand der Gratis-Fotos steht dabei; wer das Abo hat, braucht die Zeile nicht.
+        if !core.purchases.hasAccess {
+            Button { core.isPaywallPresented = true } label: {
+                HStack(spacing: 10) {
+                    valueRow(T("me.plus"), FreePhotos.text(core))
+                    FangChevron()
+                }
+            }
+        }
+        Picker(T("settings.language"), selection: $language) {
+            Text(T("settings.language.system")).tag("")
+            ForEach(FangLanguage.codes, id: \.self) { Text(FangLanguage.nativeName($0)).tag($0) }
+        }
+        .tint(FangStyle.sub)
     }
 
     private var rulesSection: some View {
         Section {
-            Picker(T("profile.region"), selection: $profile.region) {
-                ForEach(FishingRegion.allCases) { Text($0.title).tag($0) }
-            }
-            .tint(FangStyle.sub)
+            NavigationLink(value: MeLink.baits) { valueRow(T("profile.section.baits"), String(profile.baits.count)) }
             NavigationLink {
-                SeasonCalendarView(region: profile.region)
+                SeasonCalendarView(region: profile.region, targets: profile.targets)
             } label: {
                 valueRow(T("calendar.title"), "")
             }
             // Ohne belegte Schonzeit gibt es keine Erinnerung, also auch keinen Schalter.
             if profile.region.hasProvenRules { SeasonReminderToggle(profile: profile) }
-            NavigationLink(value: MeLink.targets) { valueRow(T("profile.section.targets"), String(profile.targets.count)) }
-            NavigationLink(value: MeLink.baits) { valueRow(T("profile.section.baits"), String(profile.baits.count)) }
             ForEach(clubRules, id: \.0) { entry in
                 valueRow(T("me.club", entry.0.title), entry.1.summary)
             }
         } header: {
             Text(T("me.section.rules"))
         } footer: {
-            if let table = RulesTables.table(for: profile.region) {
-                Link(table.coverageText, destination: table.sourceURL)
-                    .font(.footnote)
-                    .multilineTextAlignment(.leading)
-            } else {
-                Text(T("rules.notVerified", profile.region.phrase))
+            VStack(alignment: .leading, spacing: 8) {
+                if let table = RulesTables.table(for: profile.region) {
+                    Link(table.coverageText, destination: table.sourceURL).multilineTextAlignment(.leading)
+                } else {
+                    Text(T("rules.notVerified", profile.region.phrase))
+                }
+                Text(T("me.book.footer"))
             }
+            .font(.footnote)
         }
     }
 
@@ -160,6 +182,41 @@ struct ProfileScreen: View {
     }
 }
 
+/// Die letzten zwölf Fänge als Schwarm, im wahren Verhältnis zueinander, der neueste ganz rechts vorn.
+struct OwnShoal: View {
+    let catches: [Catch]
+
+    /// Platz je Fang (links, oben) auf 353×170 Punkten, der neueste zuerst.
+    nonisolated static let spots: [CGPoint] = [
+        CGPoint(x: 290, y: 98), CGPoint(x: 160, y: 68), CGPoint(x: 250, y: 52), CGPoint(x: 0, y: 10),
+        CGPoint(x: 16, y: 116), CGPoint(x: 254, y: 142), CGPoint(x: 304, y: 12), CGPoint(x: 44, y: 62),
+        CGPoint(x: 150, y: 0), CGPoint(x: 192, y: 120), CGPoint(x: 88, y: 108), CGPoint(x: 0, y: 52)
+    ]
+
+    /// Breite in Punkten: 1,6 je Zentimeter, höchstens 125 Punkte für den größten; ohne Maß wie ein kleiner Fisch (getestet).
+    nonisolated static func width(_ cm: Double, longest: Double) -> CGFloat {
+        let scale = min(1.6, 125 / max(longest, 1))
+        return max(CGFloat((cm > 0 ? cm : 24) * scale), 14)
+    }
+
+    var body: some View {
+        let shown = Array(catches.prefix(Self.spots.count))
+        let longest = shown.map(\.lengthCm).max() ?? 0
+        GeometryReader { geo in
+            ZStack(alignment: .topLeading) {
+                ForEach(Array(shown.enumerated()), id: \.offset) { index, item in
+                    let width = Self.width(item.lengthCm, longest: longest)
+                    let left = Self.spots[index].x * geo.size.width / 353
+                    FishView(picture: .of(item), width: width)
+                        .offset(x: min(left, max(geo.size.width - width, 0)), y: Self.spots[index].y)
+                }
+            }
+        }
+        .frame(height: 170)
+        .accessibilityHidden(true)
+    }
+}
+
 /// Auswahl mehrerer Dinge auf eigener Seite (Zielfische, Lieblingsköder): große Zeilen, Haken rechts, Fische mit Zeichnung.
 struct ChoicePage<Item: Hashable>: View {
     let title: String
@@ -173,7 +230,7 @@ struct ChoicePage<Item: Hashable>: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                FangTitle(text: title, subtitle: footer).padding(.bottom, 12)
+                FangTitle(text: title, subtitle: footer, size: 22).padding(.bottom, 12)
                 ForEach(items, id: \.self) { item in
                     row(item)
                 }
@@ -197,7 +254,7 @@ struct ChoicePage<Item: Hashable>: View {
             if chosen { selection.removeAll { $0 == item } } else { selection.append(item) }
         } label: {
             HStack(spacing: 14) {
-                if let fish = species(item) { FishThumb(species: fish) }
+                if let fish = species(item) { FishThumb(picture: .drawing(.of(fish))) }
                 Text(name(item)).font(FangStyle.text(.body, bold: chosen)).wholeWords(name(item))
                 Spacer(minLength: 0)
                 Image(systemName: "checkmark")
