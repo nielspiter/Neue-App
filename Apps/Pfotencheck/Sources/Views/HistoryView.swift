@@ -220,7 +220,7 @@ private struct SpotMap: View {
         Button { onOpen(group.relevant) } label: {
             VStack(alignment: .leading, spacing: 1) {
                 SpotPhoto(image: PictureCache.photo(group.latest), color: group.ringColor, diameter: Self.photo, width: 3.5).padding(.bottom, 4)
-                Text(Spots.name(group.latest, species: pet.species)).font(AppFont.text(.subheadline, .semibold)).foregroundStyle(Palette.ink)
+                Text(Spots.shortName(group.latest, species: pet.species)).font(AppFont.text(.subheadline, .semibold)).foregroundStyle(Palette.ink)
                     .lineLimit(1)
                 Text(group.state).font(AppFont.text(.footnote, group.isOpen ? .semibold : .regular)).foregroundStyle(Palette.ink)
                     .lineLimit(2)

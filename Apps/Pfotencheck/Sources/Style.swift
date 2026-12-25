@@ -278,6 +278,25 @@ extension View {
             }
     }
 
+    /// Über einer festen Fläche läuft der Inhalt weich aus, statt mitten in einer Zeile zu enden.
+    func softEdge(_ height: CGFloat = 18) -> some View {
+        overlay(alignment: .top) {
+            LinearGradient(colors: [Palette.page.opacity(0), Palette.page], startPoint: .top, endPoint: .bottom)
+                .frame(height: height)
+                .offset(y: -height)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
+    }
+
+    /// Hinter der schwebenden Tab-Leiste liegt die Seitenfarbe, damit kein Text durch sie hindurchscheint.
+    func quietTabBar() -> some View {
+        overlay(alignment: .bottom) {
+            Color.clear.frame(height: 1).background(Palette.page, ignoresSafeAreaEdges: .bottom).softEdge(9)
+                .allowsHitTesting(false).accessibilityHidden(true)
+        }
+    }
+
     /// Fester Knopf am unteren Rand auf der Seitenfarbe.
     func bottomAction<Actions: View>(when shown: Bool = true, @ViewBuilder _ actions: () -> Actions) -> some View {
         let bar = VStack(spacing: 6) { actions() }
@@ -285,7 +304,9 @@ extension View {
             .padding(.top, 12)
             .padding(.bottom, 10)
             .frame(maxWidth: .infinity)
+            .multilineTextAlignment(.center)
             .background(Palette.page, ignoresSafeAreaEdges: .bottom)
+            .softEdge()
         return safeAreaInset(edge: .bottom, spacing: 0) { if shown { bar } }
     }
 }

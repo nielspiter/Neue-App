@@ -43,6 +43,8 @@
 "area.figure" = "Forma fisica";
 "area.paw" = "Zampa e unghie";
 "area.paw.bird" = "Zampa e unghie";
+"area.paw.short" = "Zampa";
+"area.paw.bird.short" = "Zampa";
 "area.other" = "Altro";
 "area.skin.hint" = "Arrossamento, bozzo, ferita, sfogo. Tocca il punto.";
 "area.eye.hint" = "Lacrime, arrossamento, opacità";

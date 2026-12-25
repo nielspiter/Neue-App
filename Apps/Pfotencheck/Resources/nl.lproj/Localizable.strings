@@ -43,6 +43,8 @@
 "area.figure" = "Lichaamsvorm";
 "area.paw" = "Poot en nagels";
 "area.paw.bird" = "Poot en nagels";
+"area.paw.short" = "Poot";
+"area.paw.bird.short" = "Poot";
 "area.other" = "Iets anders";
 "area.skin.hint" = "Roodheid, bult, wond, uitslag. Tik op de plek.";
 "area.eye.hint" = "Tranen, roodheid, troebel oog";

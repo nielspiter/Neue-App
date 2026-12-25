@@ -310,7 +310,7 @@ struct PaywallPage: View {
     private func link(_ title: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title)
-                .font(isLarge ? AppFont.body : AppFont.text(.footnote))
+                .font(isLarge ? AppFont.body : AppFont.text(.caption))
                 .foregroundStyle(Palette.muted)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)

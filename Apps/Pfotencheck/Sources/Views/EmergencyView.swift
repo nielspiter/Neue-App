@@ -45,7 +45,8 @@ struct EmergencyView: View {
                                 quickLinks(proxy)
                             }
                         } else {
-                            quickLinks(proxy)
+                            // Ohne Bild beginnt die Liste gleich darunter: Der Sprung dorthin wäre doppelt.
+                            quickLinks(proxy, listsSigns: false)
                         }
                         signs.id("signs")
                         TextSection(title: T("emergency.onTheWay")) {
@@ -73,14 +74,16 @@ struct EmergencyView: View {
     }
 
     /// Zur vollständigen Liste weiter unten und zur Gift-Liste.
-    private func quickLinks(_ proxy: ScrollViewProxy) -> some View {
+    private func quickLinks(_ proxy: ScrollViewProxy, listsSigns: Bool = true) -> some View {
         let layout = typeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: 16))
         return layout {
-            Button { withAnimation(reduceMotion ? nil : .easeOut(duration: 0.3)) { proxy.scrollTo("signs", anchor: .top) } } label: {
-                quickLabel(T("emergency.allSigns", Triage.redFlags(for: shown).count), "chevron.down")
+            if listsSigns {
+                Button { withAnimation(reduceMotion ? nil : .easeOut(duration: 0.3)) { proxy.scrollTo("signs", anchor: .top) } } label: {
+                    quickLabel(T("emergency.allSigns", Triage.redFlags(for: shown).count), "chevron.down")
+                }
             }
-            if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
+            if listsSigns, !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
             Button { showFood = true } label: { quickLabel(T("emergency.food"), "chevron.right") }
         }
         .buttonStyle(.plain)

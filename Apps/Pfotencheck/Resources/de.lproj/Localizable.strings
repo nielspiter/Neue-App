@@ -43,6 +43,8 @@
 "area.figure" = "Figur";
 "area.paw" = "Pfote und Krallen";
 "area.paw.bird" = "Fuß und Krallen";
+"area.paw.short" = "Pfote";
+"area.paw.bird.short" = "Fuß";
 "area.other" = "Etwas anderes";
 "area.skin.hint" = "Rötung, Beule, Wunde, Ausschlag. Tippe auf die Stelle.";
 "area.eye.hint" = "Tränen, Rötung, Trübung";
@@ -94,7 +96,7 @@
 "since.week" = "Über eine Woche";
 "setup.toPhoto" = "Weiter zum Foto";
 "setup.emergency.button" = "Hilfe anzeigen";
-"setup.emergency.title" = "Jetzt sofort zum Tierarzt";
+"setup.emergency.title" = "Jetzt sofort\nzum Tierarzt";
 "setup.emergency.sub" = "Ruf die Praxis oder den Notdienst an und fahr los. Warte nicht auf eine Auswertung.";
 "setup.emergency.youSaid" = "Das hast du angekreuzt";
 "setup.emergency.photo" = "Trotzdem ein Foto für die Praxis machen";
@@ -439,7 +441,7 @@
 "emergency.allSigns" = "Alle %d Warnzeichen";
 "emergency.food" = "Gift-Liste";
 "sign.breathing" = "Atemnot";
-"sign.belly" = "Dicker, harter Bauch";
+"sign.belly" = "Dicker,\nharter\nBauch";
 "sign.fracture" = "Bein trägt nicht";
 "profile.reminders" = "Erinnerungen";
 "profile.reminder" = "Jeden Sonntag kurz ansehen";

@@ -153,6 +153,9 @@ struct CheckSetupView: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                     .accessibilityAddTraits(.isHeader)
+                    // Auf einer Kante mit den Wörtern, mit Abstand zum Schließen-Knopf.
+                    .padding(.leading, 12)
+                    .padding(.top, 8)
                     .padding(.bottom, 12)
                 ForEach(BodyArea.choices) { area in word(area) }
             }

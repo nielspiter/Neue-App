@@ -23,15 +23,19 @@ struct RootView: View {
     var body: some View {
         TabView(selection: $tab) {
             HomeView(onCheck: { setup = $0 })
+                .quietTabBar()
                 .tabItem { Label(T("tab.home"), systemImage: "pawprint") }
                 .tag("home")
             HistoryView(onCheck: { setup = $0 })
+                .quietTabBar()
                 .tabItem { Label(T("tab.history"), systemImage: "folder") }
                 .tag("history")
             EmergencyView()
+                .quietTabBar()
                 .tabItem { Label { Text(T("tab.emergency")) } icon: { Image(uiImage: Self.emergencyIcon) } }
                 .tag("emergency")
             ProfileScreen()
+                .quietTabBar()
                 .tabItem { Label(T("tab.profile"), systemImage: "person") }
                 .tag("profile")
         }

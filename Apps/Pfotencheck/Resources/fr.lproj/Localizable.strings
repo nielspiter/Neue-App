@@ -43,6 +43,8 @@
 "area.figure" = "Silhouette";
 "area.paw" = "Patte et griffes";
 "area.paw.bird" = "Patte et griffes";
+"area.paw.short" = "Patte";
+"area.paw.bird.short" = "Patte";
 "area.other" = "Autre chose";
 "area.skin.hint" = "Rougeur, bosse, plaie, boutons. Touchez l’endroit.";
 "area.eye.hint" = "Larmes, rougeur, opacité";
