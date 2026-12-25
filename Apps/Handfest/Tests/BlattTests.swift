@@ -180,6 +180,8 @@ final class BlattTests: XCTestCase {
         for tick in TapeModel.ticks(height: 122, days: 59, pace: 41, isCut: true) {
             XCTAssertGreaterThan(abs(tick.y - 61), TapeModel.hole, "in der Lücke steht kein Strich")
         }
+        let end = Cases.date(2026, 12, 7)
+        XCTAssertEqual(TapeModel.gapLines(59, until: end), [T("more.grid.days", 59), T("tape.gap.until", ScalePen.shortDate(end))])
     }
 
     /// Sechs Tage stehen auch dicht gedrängt ganz im Maß; ab sieben darf die leere Strecke durchtrennt sein.
@@ -219,8 +221,8 @@ final class BlattTests: XCTestCase {
         XCTAssertEqual(mixed.lines(of: mixed.stops[2]).map(\.entries.count), [1, 1], "ein Entwurf zählt nicht mit")
     }
 
-    /// Das eigene Foto geht vor, dann die gemessene Wand, dann die Menge; auch aus dem Angebot desselben Auftrags.
-    func testWorkPictureShowsPhotoThenWallThenAmount() throws {
+    /// Das eigene Foto geht vor, dann die gemessene Wand, dann ein Zeichen der Leistung; auch aus dem Angebot desselben Auftrags.
+    func testWorkPictureShowsPhotoThenWallThenDrawing() throws {
         let store = BillingStore(fileURL: nil)
         var data = SampleData.make()
         store.replaceAll(with: data)
@@ -229,7 +231,7 @@ final class BlattTests: XCTestCase {
         let sketch = try XCTUnwrap(offer.items.compactMap(\.sketch).first)
         XCTAssertEqual(store.workPicture(for: partial.id), .sketch(sketch), "der Abschlag selbst hat kein Aufmaß")
         let showers = try XCTUnwrap(store.offers.first { $0.customer.name == "Hotel Drusel" })
-        XCTAssertEqual(store.workPicture(for: showers.id), .amount(number: "3", unit: DocumentPDF.unitText(.piece)))
+        XCTAssertEqual(store.workPicture(for: showers.id), .drawing(.wood))
         XCTAssertEqual(store.workPicture(for: nil), WorkPicture.none)
         XCTAssertEqual(WorkPicture([]), WorkPicture.none)
         let index = try XCTUnwrap(data.documents.firstIndex { $0.id == offer.id })
@@ -273,7 +275,7 @@ final class BlattTests: XCTestCase {
         let rows = groups.rows(store: store)
         XCTAssertEqual(rows.count, store.customers.count)
         XCTAssertEqual(Set(rows.map(\.id)).count, rows.count)
-        XCTAssertEqual(rows.prefix(5).map(\.state), [.owing(days: -9), .owing(days: 8), .owing(days: 4), .unbilled, .unbilled])
+        XCTAssertEqual(rows.prefix(5).map(\.state), [.owing(days: -9), .owing(days: 8), .owing(days: 4), .draft, .unbilled])
         XCTAssertTrue(rows.dropFirst(5).allSatisfy { $0.state == .settled && $0.cents == 0 })
         XCTAssertEqual(rows.prefix(3).reduce(0) { $0 + $1.cents }, store.openSummary().open)
         for row in rows {
@@ -281,19 +283,18 @@ final class BlattTests: XCTestCase {
             XCTAssertEqual(doc.customer.name, row.customer.party.name)
         }
         let late = try XCTUnwrap(rows.first)
-        guard case .sketch = store.workPicture(for: late.documentID, prefersSketch: true) else { return XCTFail("die Wand aus dem Aufmaß fehlt") }
+        guard case .sketch = store.workPicture(for: late.documentID) else { return XCTFail("die Wand aus dem Aufmaß fehlt") }
     }
 
-    /// In der Kundenliste geht das Aufmaß dem Foto vor, auf der Seite des Kunden das Foto.
-    func testCustomerListPrefersTheMeasuredWall() throws {
+    /// Hat der Auftrag ein Foto, geht es dem Aufmaß vor.
+    func testCustomerListPrefersThePhoto() throws {
         let store = BillingStore(fileURL: nil)
         var data = SampleData.make()
         let index = try XCTUnwrap(data.documents.firstIndex { $0.kind == .offer && $0.customer.name == SampleData.finalCustomer })
         data.documents[index].photoFileNames = ["foto-1.jpg"]
         store.replaceAll(with: data)
         let offer = data.documents[index]
-        let sketch = try XCTUnwrap(offer.items.compactMap(\.sketch).first)
-        XCTAssertEqual(store.workPicture(for: offer.id, prefersSketch: true), .sketch(sketch))
+        XCTAssertNotNil(offer.items.compactMap(\.sketch).first)
         XCTAssertEqual(store.workPicture(for: offer.id), .photo("foto-1.jpg"))
     }
 
@@ -351,11 +352,28 @@ final class BlattTests: XCTestCase {
         XCTAssertEqual([BillingDocument]().lastWork, "")
     }
 
-    /// Die Beispielrechnung der Bezahlseite: zwei Posten, die mit der Steuer genau die Summe ergeben.
+    /// Der Beispielvorschlag der Bezahlseite: zwei Preise in vollen Euro wie jeder Vorschlag aus einem Foto.
     func testPaywallSampleAddsUp() {
-        let totals = Totals(items: MetrivaPaywall.sampleLines, discountBasisPoints: 0, prepaidCents: 0)
-        XCTAssertEqual(MetrivaPaywall.sampleLines.map(\.netCents), [78_858, 18_900])
-        XCTAssertEqual(totals.grossCents, 116_332)
+        XCTAssertEqual(MetrivaPaywall.sampleLines.map(\.netCents), [78_500, 18_900])
+        XCTAssertTrue(MetrivaPaywall.sampleLines.allSatisfy { $0.netCents % 100 == 0 })
+    }
+
+    /// Ohne Foto und Aufmaß zeigt ein Zeichen die Leistung, erkannt am Namen; Unbekanntes bekommt das Werkzeug.
+    func testDrawingFollowsTheNameOfTheWork() {
+        let cases: [(String, WorkDrawing)] = [
+            ("Küchenarmatur tauschen", .water), ("Replace kitchen tap", .water), ("Tapete entfernen", .paint), ("Gruppenraum streichen", .paint),
+            ("Terrasse erneuern", .wood), ("Płytki w łazience", .tiles), ("Steckdosen setzen", .electric), ("Entrümpelung", .tool), ("", .tool)
+        ]
+        for (title, drawing) in cases { XCTAssertEqual(WorkDrawing(title: title), drawing, title) }
+        for drawing in WorkDrawing.allCases { XCTAssertNotNil(UIImage(systemName: drawing.symbol), drawing.symbol) }
+    }
+
+    /// Jedes Beispielfoto gehört zu genau einem Auftrag, den es in den Beispieldaten gibt.
+    func testSamplePhotosBelongToSampleJobs() {
+        let documents = SampleData.make().documents
+        for entry in SampleData.photos {
+            XCTAssertTrue(documents.contains { $0.kind == entry.kind && $0.customer.name == entry.customer }, entry.file)
+        }
     }
 
     /// Das Band zeichnet aus den fertigen Höhen dasselbe Maß, das die Anordnung gewählt hat.

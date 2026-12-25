@@ -10,7 +10,7 @@ enum Tape {
     static let margin: CGFloat = 20
 }
 
-/// Das Maßband ist die Liste: links die Zeit (überfällig ein Strich je Tag, sonst je Woche), an jedem Fälligkeitstag eine Linie mit den Einträgen darunter,
+/// Das Maßband ist die Liste: links ein Strich je Tag (montags länger), an jedem Fälligkeitstag eine Linie mit den Einträgen darunter,
 /// dazwischen „Heute“. Überfälliges hängt am roten Rückstand. Wie dichte, gleichzeitige und lange
 /// überfällige Einträge stehen, regelt `TapeModel`.
 struct TapeList<Row: View, Now: View>: View {
@@ -301,9 +301,8 @@ private struct TapeStopBounds: PreferenceKey {
     }
 }
 
-/// Das Band unter allen Haltestellen: Überfällige Tage zählt es einzeln, kommende nur je Woche (Montag), damit die Liste ruhig bleibt.
-/// Wo ein Stück nicht ins Maß passt, ist es durchtrennt. Die Lücke nennt keine Tage: Sie zählt bis zum nächsten Eintrag, die Zeile
-/// daneben bis heute, und zwei Zahlen nebeneinander widersprächen sich scheinbar.
+/// Das Band unter allen Haltestellen: ein Strich je Tag, montags länger. Wo ein Stück nicht ins Maß passt, ist es durchtrennt und
+/// nennt seine Tage samt Ende („59 Tage bis 22.12.“), damit niemand sie für den Verzug in der Zeile daneben hält.
 private struct TapeBand: View {
     let model: TapeModel
     let today: Date
@@ -341,20 +340,26 @@ private struct TapeBand: View {
             let own = TapeModel.pace(height: size.height, days: stop.daysToNext, pace: pace, isCut: isCut, above: above)
             for tick in TapeModel.ticks(height: size.height, days: stop.daysToNext, pace: own, isCut: isCut, above: above) {
                 let isMonday = TapePen.isMonday(start, plus: tick.day)
-                guard isLate || isMonday else { continue }
                 TapePen.day(context, y: tick.y, width: size.width, isMonday: isMonday,
                             color: isLate ? Color.white.opacity(0.85) : Palette.bandTick, longest: isLate ? Tape.late : 15)
             }
         }
-        if isCut { cut(context, size: size) }
+        if isCut { cut(context, days: stop.daysToNext ?? 0, from: stop.day, size: size) }
     }
 
-    /// Durchtrennt das Band.
-    private func cut(_ context: GraphicsContext, size: CGSize) {
+    /// Durchtrennt das Band und sagt, wie viele Tage bis zu welchem Datum fehlen.
+    private func cut(_ context: GraphicsContext, days: Int, from day: Int, size: CGSize) {
         let middle = size.height / 2
         let hole = CGRect(x: 0, y: middle - TapeModel.hole, width: size.width, height: 2 * TapeModel.hole)
         context.fill(Path(hole), with: .color(Palette.canvas))
-        if !isLarge { TapePen.gap(context, x: size.width / 2, y: middle) }
+        guard !isLarge else { return }
+        let end = Calendar.current.date(byAdding: .day, value: day + days, to: today) ?? today
+        for (index, line) in TapeModel.gapLines(days, until: end).enumerated() {
+            let room = size.width - 8
+            let fit = min(1, room / max(1, ScalePen.width(line, size: 13, weight: .medium)))
+            let text = Text(verbatim: line).font(.appFixed(13 * fit, .medium)).foregroundColor(Palette.muted)
+            context.draw(text, at: CGPoint(x: size.width / 2, y: middle + (index == 0 ? -8 : 8)), anchor: .center)
+        }
     }
 }
 
@@ -363,12 +368,6 @@ enum TapePen {
     static func day(_ context: GraphicsContext, y: CGFloat, width: CGFloat, isMonday: Bool, color: Color, longest: CGFloat = 15) {
         let length = isMonday ? longest : longest * 0.6
         context.fill(Path(CGRect(x: width - length, y: y - 0.5, width: length, height: 1)), with: .color(color))
-    }
-
-    static func gap(_ context: GraphicsContext, x: CGFloat, y: CGFloat, color: Color = Palette.muted) {
-        for offset in [CGFloat(-6), 0, 6] {
-            context.fill(Path(ellipseIn: CGRect(x: x - 1.5, y: y + offset - 1.5, width: 3, height: 3)), with: .color(color))
-        }
     }
 
     static func isMonday(_ start: Date, plus days: Int) -> Bool {

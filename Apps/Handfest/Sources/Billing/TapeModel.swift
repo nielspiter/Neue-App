@@ -4,9 +4,10 @@ import Foundation
 ///
 /// Die Regeln für echte Daten:
 /// - Gleicher Tag: ein Datum, mehrere Rechnungen stehen darunter gebündelt in einer Zeile, die sich aufklappen lässt (`lines`).
-/// - Ein Tag ist auf der ganzen Leiste gleich hoch. Gezeichnet werden überfällige Tage einzeln, kommende nur je Woche.
+/// - Ein Tag ist auf der ganzen Leiste gleich hoch. Jeder Tag hat seinen Strich.
 /// - Dicht beieinander: Braucht ein Eintrag mehr Platz als seine Tage, wächst das Maß der ganzen Leiste mit (`scale`).
-/// - Durchtrennt wird nur eine lange Strecke ohne Einträge, frühestens ab `leastCut` Tagen (z. B. 60 Tage Verzug). Braucht ein kürzeres Stück mehr Platz (aufgeklapptes Bündel), dehnt sich nur dieses Stück, ohne Lücke.
+/// - Durchtrennt wird nur eine lange Strecke ohne Einträge, frühestens ab `leastCut` Tagen (z. B. 60 Tage Verzug); sie nennt ihre Tage und ihr Ende (`gapLines`).
+///   Braucht ein kürzeres Stück mehr Platz (aufgeklapptes Bündel), dehnt sich nur dieses Stück, ohne Lücke.
 struct TapeModel: Equatable {
     struct Entry: Identifiable, Equatable {
         var id: UUID
@@ -146,7 +147,7 @@ struct TapeModel: Equatable {
     }
 
     /// Halbe Höhe der Lücke, wo das Band durchtrennt ist.
-    static let hole: CGFloat = 14
+    static let hole: CGFloat = 18
 
     /// Die Striche eines Stücks: jeder Tag einer. Durchtrennt zählen sie von beiden Enden bis an die Lücke.
     /// `above`: So viele Punkte des Stücks stehen schon in der Zeichnung darüber.
@@ -191,6 +192,11 @@ struct TapeModel: Equatable {
 
     /// Die am längsten überfällige Rechnung: Nur ihr Knopf ist schwarz.
     var oldestLate: UUID? { stops.first(where: \.isLate)?.entries.first?.id }
+
+    /// Steht in der Lücke des durchtrennten Bands: „59 Tage“ und darunter „bis 22.12.“, das Datum der nächsten Haltestelle.
+    static func gapLines(_ days: Int, until end: Date) -> [String] {
+        [T("more.grid.days", days), T("tape.gap.until", ScalePen.shortDate(end))]
+    }
 
     /// „heute fällig“, „in 4 Tagen fällig“ oder „9 Tage über Ziel“.
     static func dueText(_ days: Int) -> String {

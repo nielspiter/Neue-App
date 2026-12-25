@@ -136,14 +136,18 @@ enum ScreenshotSupport {
         Bundle.main.url(forResource: "demo-wasserhahn", withExtension: "jpg").flatMap { UIImage(contentsOfFile: $0.path) }
     }
 
-    /// Legt das freie Beispielfoto (Resources/Samples/LIZENZEN.md) wie ein eigenes Baustellenfoto zum Auftrag „Bad fliesen“.
-    private static func withBathroomPhoto(_ sample: BillingData) -> BillingData {
+    /// Legt die freien Beispielfotos (Resources/Samples/LIZENZEN.md) wie eigene Baustellenfotos zu ihren Aufträgen. Fehlt eine Datei,
+    /// bleibt der Auftrag ohne Foto und zeigt seine Wandskizze oder das Zeichen der Leistung.
+    private static func withPhotos(_ sample: BillingData) -> BillingData {
         var data = sample
-        guard let index = data.documents.firstIndex(where: { $0.kind == .offer && $0.customer.name == SampleData.finalCustomer }),
-              let url = Bundle.main.url(forResource: "demo-bad", withExtension: "jpg"),
-              let photo = UIImage(contentsOfFile: url.path) else { return data }
         ImageStore.deleteAll()  // Bilder des vorigen Laufs
-        if let name = ImageStore.save(photo, prefix: "foto") { data.documents[index].photoFileNames = [name] }
+        for entry in SampleData.photos {  // der jüngste Auftrag des Kunden: Frau Wagner hat auch eine stornierte Rechnung
+            guard let index = data.documents.lastIndex(where: { $0.kind == entry.kind && $0.customer.name == entry.customer }),
+                  let url = Bundle.main.url(forResource: entry.file, withExtension: "jpg"),
+                  let photo = UIImage(contentsOfFile: url.path),
+                  let name = ImageStore.save(photo, prefix: "foto") else { continue }
+            data.documents[index].photoFileNames = [name]
+        }
         return data
     }
 
@@ -177,7 +181,7 @@ enum ScreenshotSupport {
     /// Beispiel-Antworten des Fragebogens, damit Plan- und Profil-Fotos echte Werte zeigen.
     nonisolated static func seedAnswersIfRequested() {
         guard UserDefaults.standard.bool(forKey: "seedDemo"), OnboardingStore.load().values.isEmpty else { return }
-        OnboardingStore.save(OnboardingAnswers(values: ["trade": "plumbing", "smallBusiness": "no", "clients": "mixed"]))
+        OnboardingStore.save(OnboardingAnswers(values: ["trade": "construction", "smallBusiness": "no", "clients": "mixed"]))
     }
 
     static func seedIfRequested(store: BillingStore) {
@@ -193,7 +197,7 @@ enum ScreenshotSupport {
             store.replaceAll(with: data)
         case "paywall": store.replaceAll(with: SampleData.starter())
         case "dense": store.replaceAll(with: SampleData.dense())
-        default: store.replaceAll(with: withBathroomPhoto(SampleData.make()))
+        default: store.replaceAll(with: withPhotos(SampleData.make()))
         }
     }
 
@@ -248,11 +252,24 @@ enum ScreenshotSupport {
 enum SampleData {
     static let draftCustomer = "Bäckerei Krüger GmbH"
     static let finalCustomer = "Familie Öztürk"
+    private static let tileCustomer = "Lenz Immobilien"
+    private static let paintCustomer = "Kita Sonnenhang"
+    private static let drywallCustomer = "Petra Wagner"
+    private static let terraceCustomer = "Hotel Drusel"
+
+    /// Welches Beispielfoto (`Resources/Samples/<file>.jpg`) zu welchem Auftrag aus `make` gehört.
+    static let photos: [(customer: String, kind: DocumentKind, file: String)] = [
+        (finalCustomer, .offer, "demo-bad"),
+        (tileCustomer, .invoice, "demo-fliesen"),
+        (paintCustomer, .invoice, "demo-maler"),
+        (drywallCustomer, .invoice, "demo-trockenbau"),
+        (terraceCustomer, .offer, "demo-terrasse")
+    ]
 
     static var company: Company {
         var company = Company()
-        company.party = Party(name: "Sanitär Becker", contactPerson: "Jonas Becker", street: "Werkstraße 12", postcode: "34117",
-                              city: "Kassel", email: "info@sanitaer-becker.example", phone: "0561 123456", vatID: "DE123456789",
+        company.party = Party(name: "Becker Ausbau", contactPerson: "Jonas Becker", street: "Werkstraße 12", postcode: "34117",
+                              city: "Kassel", email: "info@becker-ausbau.example", phone: "0561 123456", vatID: "DE123456789",
                               taxNumber: "026 123 45678")
         company.iban = "DE02120300000000202051"
         company.bic = "BYLADEM1001"
@@ -278,9 +295,19 @@ enum SampleData {
         LineItem(title: T("sample.tap.basin"), quantityMilli: 1000, unit: .piece, unitPriceCents: 18_900)
     }
 
-    /// Fliesen mit ihrem Aufmaß: Menge, Rechenweg und Skizze stammen aus denselben Maßen.
-    private static func tiles(_ measurement: SiteMeasurement) -> LineItem {
-        LineItem(title: T("sample.tiles"), detail: T("measure.detail", measurement.text), quantityMilli: measurement.quantityMilli ?? 0,
+    private static var paint: LineItem {
+        LineItem(title: T("sample.paint"), quantityMilli: 1000, unit: .lumpSum, unitPriceCents: 18_900)
+    }
+
+    private static func decking(_ packs: Int) -> LineItem {
+        LineItem(title: T("sample.decking"), quantityMilli: packs * 1000, unit: .piece, unitPriceCents: 18_900)
+    }
+
+    private static func tiles(_ measurement: SiteMeasurement) -> LineItem { wallWork("sample.tiles", measurement) }
+
+    /// Arbeit an einer Wand mit ihrem Aufmaß: Menge, Rechenweg und Skizze stammen aus denselben Maßen.
+    private static func wallWork(_ title: String, _ measurement: SiteMeasurement) -> LineItem {
+        LineItem(title: T(title), detail: T("measure.detail", measurement.text), quantityMilli: measurement.quantityMilli ?? 0,
                  unit: .squareMetre, unitPriceCents: 7_800, isLabour: true, measurement: measurement)
     }
 
@@ -312,10 +339,12 @@ enum SampleData {
             return doc
         }
 
-        func invoice(_ number: Int, _ customer: Party, _ items: [LineItem], issued: Int, sent: Bool = true, paid: Int? = nil) -> BillingDocument {
+        func invoice(_ number: Int, _ customer: Party, _ items: [LineItem], issued: Int, note: String = "", sent: Bool = true,
+                     paid: Int? = nil) -> BillingDocument {
             var doc = BillingDocument(kind: .invoice, number: self.number("RE", number), issueDate: day(issued))
             doc.customer = customer
             doc.items = items
+            doc.note = note
             doc.serviceDate = day(issued - 1)
             doc.dueDate = day(issued + 14)
             doc.sentAt = sent ? day(issued) : nil
@@ -338,20 +367,20 @@ enum SampleData {
     /// Offen sind 2.823,52 € (überfällig 1.348,87 €), auf Antwort warten 5.074,16 €.
     static func make(today: Date = .now) -> BillingData {
         let make = Maker(today: today)
-        let lenz = party("Lenz Immobilien", "Lindenallee 40", "34119", email: "post@lenz-immobilien.example")
-        let kita = party("Kita Sonnenhang", "Am Hang 8", "34121", email: "leitung@kita-sonnenhang.example")
-        let wagner = party("Petra Wagner", "Bergstraße 22", "34128")
+        let lenz = party(tileCustomer, "Lindenallee 40", "34119", email: "post@lenz-immobilien.example")
+        let kita = party(paintCustomer, "Am Hang 8", "34121", email: "leitung@kita-sonnenhang.example")
+        let wagner = party(drywallCustomer, "Bergstraße 22", "34128")
         let kruger = party(draftCustomer, "Marktplatz 3", "34117", email: "info@baeckerei-krueger.example")
         var ozturk = party(finalCustomer, "Gartenweg 7", "34131")
         ozturk.phone = "0171 3920012"  // für erfundene Personen freigehaltene Nummer
-        let drusel = party("Hotel Drusel", "Druseltalstraße 90", "34131", email: "technik@hotel-drusel.example")
+        let drusel = party(terraceCustomer, "Druseltalstraße 90", "34131", email: "technik@hotel-drusel.example")
         let seidel = party("Zahnarztpraxis Seidel", "Königstor 15", "34117", email: "praxis@seidel.example")
         let brenner = party("Autohaus Brenner", "Leipziger Straße 210", "34123", email: "buero@autohaus-brenner.example")
         // Einzeln benannt, damit die lange Liste unten schnell übersetzt.
         let visit: [LineItem] = [labour(2500), travel]
-        let withTap: [LineItem] = visit + [tap()]
+        let painting: [LineItem] = visit + [paint]
         let largeWall: [LineItem] = visit + [tiles(wall(4_800, 2_500))]
-        let smallWall: [LineItem] = visit + [tiles(wall(4_200, 2_000))]
+        let drywall: [LineItem] = visit + [wallWork("sample.drywall", wall(4_200, 2_000))]
 
         // Auftrag Öztürk: Abschlag bezahlt, die Schlussrechnung fehlt noch.
         let kitchen = make.offer(17, ozturk, [tiles(wall(4_200, 2_750)), labour(2500), basinTap, travel], issued: -28,
@@ -381,12 +410,12 @@ enum SampleData {
         data.documents += [
             make.offer(12, kita, visit, issued: -45, decision: .declined),
             kitchen, make.partial(42, of: kitchen, issued: -22, paid: -15),
-            make.offer(18, drusel, [labour(18_000), tap(3), travel], issued: -25, note: T("sample.work.showers")),
+            make.offer(18, drusel, [labour(18_000), decking(3), travel], issued: -25, note: T("sample.work.terrace")),
             make.offer(19, lenz, [labour(4000), travel, tap()], issued: -9, note: T("sample.work.tap"), decision: .accepted),
             make.offer(20, seidel, [tiles(wall(12_600, 2_500)), travel], issued: -7, note: T("sample.work.waitingRoom")),
             make.invoice(41, lenz, largeWall, issued: -23),
-            make.invoice(43, kita, withTap, issued: -10),
-            make.invoice(44, wagner, smallWall, issued: -6),
+            make.invoice(43, kita, painting, issued: -10, note: T("sample.work.painting")),
+            make.invoice(44, wagner, drywall, issued: -6),
             make.invoice(45, brenner, [labour(4000), travel], issued: -5, paid: -2),
             draft
         ]

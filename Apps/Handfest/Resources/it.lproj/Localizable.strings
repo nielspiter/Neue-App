@@ -273,7 +273,7 @@
 "q.clients.business" = "Aziende ed enti pubblici";
 "q.clients.mixed" = "Entrambi";
 "q.clients.mixed.sub" = "Privati, aziende, amministratori di immobili";
-"sample.labour" = "Ora di tecnico";
+"sample.labour" = "Ora di manodopera";
 "sample.travel" = "Diritto di chiamata";
 "sample.tap" = "Miscelatore da cucina, installato";
 "sample.tap.basin" = "Miscelatore da lavabo, installato";
@@ -569,7 +569,6 @@
 "paywall.short.trial" = "%1$d giorni gratis, poi %2$@ per %3$@";
 "paywall.short.plain" = "%1$@ per %2$@";
 "sample.work.bathroom" = "Piastrelle del bagno";
-"sample.work.showers" = "Sostituire i miscelatori doccia";
 "sample.work.waitingRoom" = "Piastrelle in sala d’attesa";
 "sample.work.tap" = "Sostituire il miscelatore da cucina";
 "paywall.saves" = "fa risparmiare %@ l’anno";
@@ -595,8 +594,6 @@
 "send.toEmail" = "A %@";
 "paywall.line.free" = "Senza abbonamento: 3 documenti e 3 suggerimenti da foto in totale.";
 "paywall.perMonth.saves" = "%1$@ al mese, risparmia %2$@";
-"paywall.sample.tap" = "Miscelatore";
-"paywall.sample.vat" = "IVA %@ %% inclusa";
 "pay.confirm" = "%1$@: %2$@ pagati?";
 "pay.confirm.today" = "Pagato tutto oggi";
 "pay.confirm.other" = "Altro importo o altro giorno";
@@ -617,3 +614,10 @@
 "tape.bundle" = "%d fatture";
 "send.items.one" = "1 voce, %@ netto";
 "send.items" = "%d voci, %@ netto";
+"sample.paint" = "Pittura murale e materiali";
+"sample.drywall" = "Parete in cartongesso";
+"sample.decking" = "Doghe per terrazza, pacco";
+"sample.work.painting" = "Tinteggiare la sala giochi";
+"sample.work.terrace" = "Rifare la terrazza";
+"customers.draft" = "non ancora inviata";
+"tape.gap.until" = "al %@";

@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// Neben dem Titel eines Auftrags: das eigene Foto oder die gemessene Wand mit ihrer Fläche. Eine bloße Menge sagt dort nichts Neues.
+/// Neben dem Titel eines Auftrags: das eigene Foto oder die gemessene Wand mit ihrer Fläche; ein bloßes Zeichen sagt dort nichts Neues.
 /// Alles steht auch in den Dokumenten des Auftrags, darum liest VoiceOver es nicht vor.
 struct WorkTile: View {
     let picture: WorkPicture
@@ -15,25 +15,22 @@ struct WorkTile: View {
         case .sketch(let measurement):
             VStack(alignment: .trailing, spacing: 0) {
                 WallMini(measurement: measurement, size: CGSize(width: 84, height: 55))
-                if let milli = measurement.quantityMilli {
-                    Text((SiteMeasurement.metres(milli) + " " + DocumentPDF.unitText(measurement.mode.unit)).unbroken)
-                        .font(.app(.subheadline))
-                        .monospacedDigit()
-                        .foregroundStyle(Palette.muted)
+                if let area = measurement.areaText {
+                    Text(area).font(.app(.subheadline)).monospacedDigit().foregroundStyle(Palette.muted)
                 }
             }
             .fixedSize()
             .accessibilityHidden(true)
-        case .amount, .none: EmptyView()
+        case .drawing, .none: EmptyView()
         }
     }
 }
 
-/// Vor jedem Kunden: die Arbeit, um die es gerade geht, gezeichnet nach ihrem Aufmaß. Ohne Aufmaß das Foto, sonst ihre Menge auf
-/// ruhigem Grau. Alles steht auch in den Dokumenten, darum liest VoiceOver es nicht vor.
+/// Vor jedem Kunden die Arbeit, um die es gerade geht: das Foto vom Auftrag, ohne Foto die gemessene Wand mit ihrer Fläche, sonst
+/// ein Zeichen der Leistung. Alles steht auch in den Dokumenten, darum liest VoiceOver es nicht vor.
 struct WorkFigure: View {
     let picture: WorkPicture
-    var size = CGSize(width: 72, height: 48)
+    var size = CGSize(width: 72, height: 56)
 
     var body: some View {
         content.frame(width: size.width, height: size.height).accessibilityHidden(true)
@@ -42,23 +39,30 @@ struct WorkFigure: View {
     @ViewBuilder
     private var content: some View {
         switch picture {
-        case .sketch(let measurement): WallMini(measurement: measurement, size: size)
-        case .photo(let name): WorkPhoto(name: name, width: size.width, height: size.height).clipShape(RoundedRectangle(cornerRadius: 6))
-        case .amount(let number, let unit):
-            field {
-                Text((number + " " + unit).unbroken)
-                    .font(.appFixed(17))
-                    .monospacedDigit()
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                    .padding(.horizontal, 6)
+        case .sketch(let measurement):
+            VStack(spacing: 1) {
+                WallMini(measurement: measurement, size: CGSize(width: size.width, height: size.height - 17))
+                if let area = measurement.areaText {
+                    Text(area).font(.appFixed(13)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7).foregroundStyle(Palette.muted)
+                }
             }
-        case .none: field { Image(systemName: "doc.text").font(.system(size: 17)) }
+        case .photo(let name): WorkPhoto(name: name, width: size.width, height: size.height).clipShape(RoundedRectangle(cornerRadius: 6))
+        case .drawing(let drawing): field(drawing.symbol)
+        case .none: field("doc.text")
         }
     }
 
-    private func field<Label: View>(@ViewBuilder _ label: () -> Label) -> some View {
-        RoundedRectangle(cornerRadius: 6).fill(Palette.band).overlay { label().foregroundStyle(Palette.muted) }
+    private func field(_ symbol: String) -> some View {
+        RoundedRectangle(cornerRadius: 6)
+            .fill(Palette.band)
+            .overlay { Image(systemName: symbol).font(.system(size: 24)).foregroundStyle(Palette.ink) }
+    }
+}
+
+private extension SiteMeasurement {
+    /// „12,00 m²“
+    var areaText: String? {
+        quantityMilli.map { (Self.metres($0) + " " + DocumentPDF.unitText(mode.unit)).unbroken }
     }
 }
 
@@ -75,7 +79,7 @@ struct WorkBanner: View {
                 .accessibilityHidden(true)
         case .sketch(let measurement):
             WallSketch(measurement).frame(height: 200)
-        case .amount, .none: EmptyView()
+        case .drawing, .none: EmptyView()
         }
     }
 }

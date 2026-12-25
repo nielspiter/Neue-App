@@ -273,7 +273,7 @@
 "q.clients.business" = "Empresas y organismos públicos";
 "q.clients.mixed" = "Ambos";
 "q.clients.mixed.sub" = "Particulares, empresas, administradores de fincas";
-"sample.labour" = "Hora de técnico";
+"sample.labour" = "Hora de trabajo";
 "sample.travel" = "Desplazamiento";
 "sample.tap" = "Grifo monomando de cocina, instalado";
 "sample.tap.basin" = "Grifo monomando de lavabo, instalado";
@@ -569,7 +569,6 @@
 "paywall.short.trial" = "%1$d días gratis, luego %2$@ por %3$@";
 "paywall.short.plain" = "%1$@ por %2$@";
 "sample.work.bathroom" = "Alicatado del baño";
-"sample.work.showers" = "Cambiar grifos de ducha";
 "sample.work.waitingRoom" = "Azulejos en la sala de espera";
 "sample.work.tap" = "Cambiar grifo de cocina";
 "paywall.saves" = "ahorra %@ al año";
@@ -595,8 +594,6 @@
 "send.toEmail" = "Para %@";
 "paywall.line.free" = "Sin suscripción: 3 documentos y 3 sugerencias por foto en total.";
 "paywall.perMonth.saves" = "%1$@ al mes, ahorra %2$@";
-"paywall.sample.tap" = "Grifo monomando";
-"paywall.sample.vat" = "IVA %@ %% incluido";
 "pay.confirm" = "%1$@: ¿%2$@ pagados?";
 "pay.confirm.today" = "Pagado por completo hoy";
 "pay.confirm.other" = "Otro importe u otro día";
@@ -617,3 +614,10 @@
 "tape.bundle" = "%d facturas";
 "send.items.one" = "1 partida, %@ neto";
 "send.items" = "%d partidas, %@ neto";
+"sample.paint" = "Pintura de pared y material";
+"sample.drywall" = "Montar tabique de yeso laminado";
+"sample.decking" = "Tablas de terraza, paquete";
+"sample.work.painting" = "Pintar la sala de juegos";
+"sample.work.terrace" = "Renovar la terraza";
+"customers.draft" = "sin enviar";
+"tape.gap.until" = "hasta %@";

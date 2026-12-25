@@ -2,7 +2,7 @@ import SwiftUI
 import StoreKit
 import PhotoCore
 
-/// Bezahlseite: oben randlos eine ruhige Fläche in Limette mit einer Beispielrechnung, darunter das Maßband, dann was mit und was ohne Abo gilt, zwei Preiszeilen, ein Knopf.
+/// Bezahlseite: oben randlos eine ruhige Fläche in Limette mit dem Weg vom Foto zum Vorschlag, dann was mit und was ohne Abo gilt, zwei Preiszeilen, ein Knopf.
 /// Preise und Testzeit kommen immer von Apple; ohne Antwort steht keiner da.
 /// Bei sehr großer Schrift stehen die Preise zuerst, und über dem festen Knopf steht, was er kostet.
 struct MetrivaPaywall: View {
@@ -12,10 +12,10 @@ struct MetrivaPaywall: View {
     @ScaledMetric(relativeTo: .body) private var bodySize: CGFloat = 17
     let onClose: () -> Void
 
-    /// Die zwei Posten der Beispielrechnung.
+    /// Die zwei Vorschläge zum Beispielfoto, wie die App sie zeigt: je Posten ein Preis in vollen Euro.
     static let sampleLines: [LineItem] = [
-        LineItem(title: "", quantityMilli: 10_110, unit: .squareMetre, unitPriceCents: 7_800),
-        LineItem(title: "", quantityMilli: 1000, unit: .piece, unitPriceCents: 18_900)
+        LineItem(title: "", quantityMilli: 1000, unit: .lumpSum, unitPriceCents: 78_500),
+        LineItem(title: "", quantityMilli: 1000, unit: .lumpSum, unitPriceCents: 18_900)
     ]
 
     struct Offer: Identifiable, Equatable {
@@ -471,9 +471,8 @@ struct MetrivaPaywall: View {
     }
 }
 
-/// Das Bild der Bezahlseite: eine Rechnung, wie sie die App schreibt, auf Limette. Dasselbe Beispiel wie auf der ersten Seite:
-/// 10,11 m² mal 78 € und eine Armatur, dazu 19 % MwSt.; gerechnet wie jede Rechnung der App. Fläche und Karte sind hell und
-/// dunkel gleich.
+/// Das Bild der Bezahlseite: links das Foto der Arbeit, rechts die Positionen, die daraus werden, mit ihrer Summe, auf Limette.
+/// Foto und Preise sind ein Beispiel und so gekennzeichnet. Fläche und Karte sind hell und dunkel gleich.
 private struct BilledSample: View {
     /// So weit reicht die Fläche unter die Statusleiste.
     var statusBar: CGFloat = 0
@@ -482,9 +481,12 @@ private struct BilledSample: View {
     @Environment(\.colorScheme) private var scheme
 
     private static let lines = MetrivaPaywall.sampleLines
+    private static let photo = Bundle.main.url(forResource: "demo-bad", withExtension: "jpg").flatMap { UIImage(contentsOfFile: $0.path) }
+    private static let height: CGFloat = 148
+    private static let photoWidth: CGFloat = 116
 
     var body: some View {
-        invoice
+        card
             .padding(.top, above)
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
@@ -495,33 +497,58 @@ private struct BilledSample: View {
             .accessibilityHidden(true)
     }
 
-    private var invoice: some View {
-        let totals = Totals(items: Self.lines, discountBasisPoints: 0, prepaidCents: 0)
-        return VStack(alignment: .leading, spacing: 5) {
+    private var card: some View {
+        HStack(spacing: 0) {
+            picture
+            suggestion
+        }
+        .frame(height: Self.height)
+        .background(Color.white)
+        .clipShape(RoundedRectangle(cornerRadius: 20))
+        .overlay(alignment: .leading) { arrow.offset(x: Self.photoWidth - 14) }
+    }
+
+    /// Der Ausschnitt mit Waschtisch und Fliesen.
+    private var picture: some View {
+        Color(white: 0.93)
+            .frame(width: Self.photoWidth, height: Self.height)
+            .overlay {
+                if let photo = Self.photo { Image(uiImage: photo).resizable().scaledToFill() }
+            }
+            .clipped()
+    }
+
+    /// Vom Foto zum Vorschlag.
+    private var arrow: some View {
+        Image(systemName: "arrow.right")
+            .font(.system(size: 13, weight: .bold))
+            .foregroundStyle(Color.white)
+            .frame(width: 28, height: 28)
+            .background(Palette.onLime, in: Circle())
+    }
+
+    private var suggestion: some View {
+        VStack(alignment: .leading, spacing: 5) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(DocumentKind.invoice.title).font(.appFixed(17, .semibold))
+                Text(T("photo.estimate")).font(.appFixed(17, .semibold))
                 Spacer(minLength: 0)
                 Text(T("paper.example")).font(.appFixed(13)).foregroundStyle(Self.quiet)
             }
-            .padding(.bottom, 3)
-            row(T("sample.tiles") + ", " + Self.lines[0].quantityText, Self.lines[0].netCents)
-            row(T("paywall.sample.tap"), Self.lines[1].netCents)
-            HStack(alignment: .center, spacing: 12) {
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(T("sum.gross")).font(.appFixed(15))
-                    Text(T("paywall.sample.vat", "19")).font(.appFixed(13)).foregroundStyle(Self.quiet)
-                }
-                Spacer(minLength: 0)
-                Text(totals.grossCents.euro).font(.appFixed(40, .light)).tracking(-1.2).monospacedDigit().layoutPriority(1)
-            }
+            .padding(.bottom, 2)
+            row(T("sample.tiles"), Self.lines[0].netCents)
+            row(T("sample.tap.basin"), Self.lines[1].netCents)
+            Spacer(minLength: 0)
+            Text(T("photo.sum")).font(.appFixed(13)).foregroundStyle(Self.quiet)
+            Text(Self.lines.reduce(0) { $0 + $1.netCents }.wholeEuro).font(.appFixed(32, .light)).tracking(-0.8).monospacedDigit()
+                .padding(.top, -7)
         }
         .lineLimit(1)
-        .minimumScaleFactor(0.7)
+        .minimumScaleFactor(0.65)
         .foregroundStyle(Palette.onLime)
-        .padding(.horizontal, 18)
-        .padding(.top, 12)
-        .padding(.bottom, 8)
-        .background(Color.white, in: RoundedRectangle(cornerRadius: 20))
+        .padding(.leading, 24)
+        .padding(.trailing, 14)
+        .padding(.vertical, 11)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private static let quiet = Palette.onLime.opacity(0.62)
@@ -530,13 +557,8 @@ private struct BilledSample: View {
         HStack(spacing: 8) {
             Text(title)
             Spacer(minLength: 0)
-            Text(Self.plain(cents)).monospacedDigit().layoutPriority(1)
+            Text(cents.wholeEuro).monospacedDigit().layoutPriority(1)
         }
         .font(.appFixed(15))
-    }
-
-    /// Ohne Währungszeichen, in der Schreibweise der gewählten Sprache wie die Summe darunter.
-    private static func plain(_ cents: Int) -> String {
-        (Decimal(cents) / 100).formatted(.number.precision(.fractionLength(2)).locale(LanguageSettings.shared.locale)).plainSpaces
     }
 }

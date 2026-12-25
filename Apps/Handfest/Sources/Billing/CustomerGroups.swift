@@ -22,6 +22,8 @@ struct CustomerGroups {
             /// Rechnung offen; Tage bis zur frühesten Fälligkeit (negativ: überfällig), `nil` ohne Datum.
             case owing(days: Int?)
             case unbilled
+            /// Die Rechnung ist geschrieben, aber noch nicht gesendet.
+            case draft
             case settled
         }
 
@@ -62,7 +64,8 @@ struct CustomerGroups {
                 state: .owing(days: entry.sums.nextDue))
         }
         let toBill = unbilled.map { entry in
-            Row(customer: entry.customer, work: entry.work.title, documentID: entry.work.documentID, cents: entry.work.cents, state: .unbilled)
+            Row(customer: entry.customer, work: entry.work.title, documentID: entry.work.documentID, cents: entry.work.cents,
+                state: entry.work.isDraft ? .draft : .unbilled)
         }
         let rest = settled.map { customer -> Row in
             let last = store.documents(for: customer).lastJob
@@ -79,6 +82,8 @@ struct UnbilledWork: Equatable, Sendable {
     let title: String
     /// Das Angebot oder der Entwurf dazu.
     let documentID: UUID
+    /// `documentID` ist eine geschriebene, noch nicht gesendete Rechnung; sie heißt überall „noch nicht gesendet“.
+    var isDraft = false
 }
 
 extension BillingStore {
@@ -86,7 +91,8 @@ extension BillingStore {
     func unbilledWork(for customer: Customer) -> UnbilledWork? {
         let found = unbilledJobs(for: customer)
         guard let largest = found.first else { return nil }
-        return UnbilledWork(cents: found.reduce(0) { $0 + $1.cents }, title: largest.title, documentID: largest.documentID)
+        return UnbilledWork(cents: found.reduce(0) { $0 + $1.cents }, title: largest.title, documentID: largest.documentID,
+                            isDraft: largest.isDraft)
     }
 
     /// Je Auftrag der Betrag, den auch seine eigene Seite „noch abzurechnen“ nennt, dazu Entwürfe ohne zugesagtes Angebot; der
@@ -104,7 +110,7 @@ extension BillingStore {
             // Der Entwurf zu einem zugesagten Angebot steckt schon in dessen Betrag.
             if let offerID = draft.convertedFrom, counted.contains(offerID) { continue }
             let cents = draft.totals.dueCents
-            if cents > 0 { found.append(UnbilledWork(cents: cents, title: draft.workTitle, documentID: draft.id)) }
+            if cents > 0 { found.append(UnbilledWork(cents: cents, title: draft.workTitle, documentID: draft.id, isDraft: true)) }
         }
         return found.sorted { $0.cents > $1.cents }
     }

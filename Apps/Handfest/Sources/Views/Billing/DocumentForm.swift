@@ -56,7 +56,7 @@ struct DocumentForm: View {
 
     private var customerRow: some View {
         let lines = DocumentPDF.lines(doc.customer).components(separatedBy: "\n").filter { !$0.isEmpty }
-        return FormRow(action: actions?.customer, hint: T("editor.customer.edit")) {
+        return FormRow(action: actions?.customer, hint: T("editor.customer.edit"), minHeight: 52, showsDivider: false) {
             if let name = lines.first {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(name).font(.app(.body, .medium)).foregroundStyle(Palette.ink)
@@ -81,6 +81,8 @@ struct DocumentForm: View {
             if let actions {
                 if doc.items.contains(where: \.isSuggestion) { suggestionFooter(actions) }
                 addRow(actions)
+            } else {
+                Hairline().padding(.top, 6)
             }
         }
     }
@@ -98,8 +100,8 @@ struct DocumentForm: View {
     @ViewBuilder
     private func itemRow(_ item: LineItem) -> some View {
         let row = LineItemRow(item: item, isSmallBusiness: company.isSmallBusiness, isCalm: true)
-            .padding(.vertical, 11)
-            .frame(minHeight: 63, alignment: .leading)
+            .padding(.vertical, 7)
+            .frame(minHeight: 52, alignment: .leading)
             .contentShape(Rectangle())
         VStack(alignment: .leading, spacing: 0) {
             if let actions {
@@ -121,7 +123,6 @@ struct DocumentForm: View {
             } else {
                 row
             }
-            Hairline()
         }
         .background { if item.isSuggestion { Palette.soft.padding(.horizontal, -20) } }
     }
@@ -140,8 +141,8 @@ struct DocumentForm: View {
                     Text(T("item.addLong")).font(.app(.body, .medium)).foregroundStyle(Palette.ink).multilineTextAlignment(.leading)
                     Spacer(minLength: 0)
                 }
-                .padding(.vertical, 11)
-                .frame(minHeight: 63)
+                .padding(.vertical, 8)
+                .frame(minHeight: 48)
                 Hairline()
             }
             .contentShape(Rectangle())
@@ -178,11 +179,12 @@ struct DocumentForm: View {
     }
 }
 
-/// Zeile eines Formulars mit Linie darunter; mit Aktion antippbar und mit Pfeil.
+/// Zeile eines Formulars, meist mit Linie darunter; mit Aktion antippbar und mit Pfeil.
 struct FormRow<Content: View>: View {
     var action: (() -> Void)?
     var hint = ""
     var minHeight: CGFloat = 63
+    var showsDivider = true
     @ViewBuilder let content: () -> Content
 
     var body: some View {
@@ -202,9 +204,9 @@ struct FormRow<Content: View>: View {
                 if hasArrow { RowArrow() }
             }
             .multilineTextAlignment(.leading)
-            .padding(.vertical, 11)
+            .padding(.vertical, showsDivider ? 11 : 6)
             .frame(minHeight: minHeight)
-            Hairline()
+            if showsDivider { Hairline() }
         }
         .contentShape(Rectangle())
     }
@@ -224,8 +226,8 @@ struct DetailLine: View {
     }
 }
 
-/// Datum bis Zahlungsziel als liegendes Maßband mit einem Strich je Tag, darunter der Leistungstag. Ohne Frist und bei sehr großer
-/// Schrift stehen die Tage als Worte da. Dann Bestellnummer, USt-IdNr. des Kunden und Bezug einer Stornorechnung.
+/// Datum, Leistung und Ziel beschriftet nebeneinander, darunter die Frist als liegendes Maßband mit einem Strich je Tag (nicht bei
+/// sehr großer Schrift). Dann Bestellnummer, USt-IdNr. des Kunden und Bezug einer Stornorechnung.
 private struct DocumentFacts: View {
     let doc: BillingDocument
     let onEdit: (() -> Void)?
@@ -239,19 +241,16 @@ private struct DocumentFacts: View {
 
     var body: some View {
         FormRow(action: onEdit, hint: T("editor.details")) {
-            VStack(alignment: .leading, spacing: 10) {
-                if let due = termEnd, !typeSize.isAccessibilitySize {
-                    ruler(to: due)
-                } else {
-                    ViewThatFits(in: .horizontal) {
-                        HStack(alignment: .top, spacing: 18) {
-                            ForEach(dates) { column($0).fixedSize() }
-                        }
-                        VStack(alignment: .leading, spacing: 8) {
-                            ForEach(dates) { column($0) }
-                        }
+            VStack(alignment: .leading, spacing: 8) {
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .top, spacing: 18) {
+                        ForEach(dates) { column($0).fixedSize() }
+                    }
+                    VStack(alignment: .leading, spacing: 8) {
+                        ForEach(dates) { column($0) }
                     }
                 }
+                if let due = termEnd, !typeSize.isAccessibilitySize { ruler(to: due) }
                 ForEach(references) { fact in
                     (Text(fact.title + " ").foregroundColor(Palette.muted) + Text(fact.value).foregroundColor(Palette.ink))
                         .font(.app(.subheadline))
@@ -267,39 +266,16 @@ private struct DocumentFacts: View {
     }
 
     private func ruler(to due: Date) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            ViewThatFits(in: .horizontal) {
-                ends(to: due, showsDays: true)
-                ends(to: due, showsDays: false)
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(Self.text(doc.issueDate)).font(.app(.subheadline, .medium))
-                    Text(endText(due)).font(.app(.subheadline, .semibold))
-                }
-            }
+        HStack(spacing: 10) {
             TermRuler(start: doc.issueDate, end: due)
-            if doc.kind.isInvoice, let service = doc.serviceDate {
-                Text(T("editor.serviceOn") + " " + Self.text(service)).font(.app(.subheadline)).padding(.top, 4)
-            }
+            Text(TermRuler.text(doc.issueDate.days(to: due)))
+                .font(.app(.subheadline))
+                .monospacedDigit()
+                .foregroundStyle(Palette.muted)
+                .fixedSize()
         }
-        .monospacedDigit()
-        .foregroundStyle(Palette.ink)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(dates.map { $0.title + " " + $0.value }.joined(separator: ", "))
+        .accessibilityElement(children: .combine)
     }
-
-    private func ends(to due: Date, showsDays: Bool) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 10) {
-            Text(Self.text(doc.issueDate)).font(.app(.subheadline, .medium)).fixedSize()
-            Spacer(minLength: 0)
-            if showsDays {
-                Text(TermRuler.text(doc.issueDate.days(to: due))).font(.app(.subheadline)).foregroundStyle(Palette.muted).fixedSize()
-                Spacer(minLength: 0)
-            }
-            Text(endText(due)).font(.app(.subheadline, .semibold)).fixedSize()
-        }
-    }
-
-    private func endText(_ due: Date) -> String { (doc.kind.isInvoice ? T("pdf.due") : T("pdf.validUntil")) + " " + Self.text(due) }
 
     private static func text(_ date: Date) -> String {
         date.formatted(.dateTime.day().month(.defaultDigits).year().locale(LanguageSettings.shared.locale)).unbroken

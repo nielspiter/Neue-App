@@ -273,7 +273,7 @@
 "q.clients.business" = "Bedrijven en overheden";
 "q.clients.mixed" = "Beide";
 "q.clients.mixed.sub" = "Particulieren, bedrijven, vastgoedbeheerders";
-"sample.labour" = "Monteursuur";
+"sample.labour" = "Arbeidsuur";
 "sample.travel" = "Voorrijkosten";
 "sample.tap" = "Keukenmengkraan, gemonteerd";
 "sample.tap.basin" = "Wastafelmengkraan, gemonteerd";
@@ -569,7 +569,6 @@
 "paywall.short.trial" = "%1$d dagen gratis, daarna %2$@ per %3$@";
 "paywall.short.plain" = "%1$@ per %2$@";
 "sample.work.bathroom" = "Badkamer betegelen";
-"sample.work.showers" = "Douchekranen vervangen";
 "sample.work.waitingRoom" = "Wandtegels in de wachtkamer";
 "sample.work.tap" = "Keukenkraan vervangen";
 "paywall.saves" = "bespaart %@ per jaar";
@@ -595,8 +594,6 @@
 "send.toEmail" = "Aan %@";
 "paywall.line.free" = "Zonder abonnement: in totaal 3 documenten en 3 fotovoorstellen.";
 "paywall.perMonth.saves" = "%1$@ per maand, bespaart %2$@";
-"paywall.sample.tap" = "Mengkraan";
-"paywall.sample.vat" = "incl. %@ %% btw";
 "pay.confirm" = "%1$@: %2$@ betaald?";
 "pay.confirm.today" = "Vandaag volledig betaald";
 "pay.confirm.other" = "Ander bedrag of andere dag";
@@ -617,3 +614,10 @@
 "tape.bundle" = "%d facturen";
 "send.items.one" = "1 post, %@ netto";
 "send.items" = "%d posten, %@ netto";
+"sample.paint" = "Muurverf en materiaal";
+"sample.drywall" = "Gipswand plaatsen";
+"sample.decking" = "Terrasplanken, pak";
+"sample.work.painting" = "Speelzaal schilderen";
+"sample.work.terrace" = "Terras vernieuwen";
+"customers.draft" = "nog niet verzonden";
+"tape.gap.until" = "tot %@";

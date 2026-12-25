@@ -273,7 +273,7 @@
 "q.clients.business" = "Entreprises et organismes publics";
 "q.clients.mixed" = "Les deux";
 "q.clients.mixed.sub" = "Particuliers, entreprises, gestionnaires immobiliers";
-"sample.labour" = "Heure de technicien";
+"sample.labour" = "Heure de main-d’œuvre";
 "sample.travel" = "Déplacement";
 "sample.tap" = "Mitigeur de cuisine, posé";
 "sample.tap.basin" = "Mitigeur de lavabo, posé";
@@ -569,7 +569,6 @@
 "paywall.short.trial" = "%1$d jours gratuits, puis %2$@ par %3$@";
 "paywall.short.plain" = "%1$@ par %2$@";
 "sample.work.bathroom" = "Carrelage de salle de bains";
-"sample.work.showers" = "Remplacer les robinets de douche";
 "sample.work.waitingRoom" = "Carrelage mural de la salle d’attente";
 "sample.work.tap" = "Remplacer le mitigeur de cuisine";
 "paywall.saves" = "économise %@ par an";
@@ -595,8 +594,6 @@
 "send.toEmail" = "À %@";
 "paywall.line.free" = "Sans abonnement : 3 documents et 3 suggestions photo au total.";
 "paywall.perMonth.saves" = "%1$@ par mois, économie %2$@";
-"paywall.sample.tap" = "Mitigeur";
-"paywall.sample.vat" = "TVA %@ %% comprise";
 "pay.confirm" = "%1$@ : %2$@ payés ?";
 "pay.confirm.today" = "Tout payé aujourd’hui";
 "pay.confirm.other" = "Autre montant ou autre jour";
@@ -617,3 +614,10 @@
 "tape.bundle" = "%d factures";
 "send.items.one" = "1 ligne, %@ HT";
 "send.items" = "%d lignes, %@ HT";
+"sample.paint" = "Peinture murale et fournitures";
+"sample.drywall" = "Pose d’une cloison en plaques de plâtre";
+"sample.decking" = "Lames de terrasse, paquet";
+"sample.work.painting" = "Peindre la salle de jeux";
+"sample.work.terrace" = "Refaire la terrasse";
+"customers.draft" = "pas encore envoyée";
+"tape.gap.until" = "au %@";

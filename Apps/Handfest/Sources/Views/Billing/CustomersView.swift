@@ -1,8 +1,8 @@
 import SwiftUI
 import PhotoCore
 
-/// Bereich „Kunden“: ein Verzeichnis zum Nachschlagen. Je Kunde die Arbeit, um die es gerade geht, als kleine Zeichnung nach ihrem
-/// Aufmaß, dazu Name, Betrag und Stand. Oben steht, wer noch zahlen muss, dann noch nicht Abgerechnetes, dann alle übrigen.
+/// Bereich „Kunden“: ein Verzeichnis zum Nachschlagen. Je Kunde die Arbeit, um die es gerade geht, als Foto, gemessene
+/// Wand oder Zeichen, dazu Name, Betrag und Stand. Oben steht, wer noch zahlen muss, dann noch nicht Abgerechnetes, dann alle übrigen.
 struct CustomersView: View {
     @Environment(BillingStore.self) private var store
     @Environment(Navigator.self) private var navigator
@@ -60,7 +60,7 @@ struct CustomersView: View {
     private var rows: some View {
         ForEach(CustomerGroups(list, store: store).rows(store: store)) { entry in
             row(entry.customer) {
-                CustomerRow(entry: entry, picture: store.workPicture(for: entry.documentID, prefersSketch: true),
+                CustomerRow(entry: entry, picture: store.workPicture(for: entry.documentID),
                             docs: store.documents(for: entry.customer))
             }
         }
@@ -118,7 +118,7 @@ struct CustomersView: View {
     }
 }
 
-/// Ein Kunde im Verzeichnis: links die Arbeit als Zeichnung, daneben Name und Betrag, darunter die Arbeit und ihr Stand.
+/// Ein Kunde im Verzeichnis: links die Arbeit als Bild, daneben Name und Betrag, darunter die Arbeit und ihr Stand.
 struct CustomerRow: View {
     let entry: CustomerGroups.Row
     let picture: WorkPicture
@@ -159,7 +159,7 @@ struct CustomerRow: View {
         VStack(alignment: .leading, spacing: 2) {
             switch picture {
             case .sketch, .photo: WorkFigure(picture: picture, size: CGSize(width: 144, height: 96)).padding(.bottom, 8)
-            case .amount, .none: EmptyView()
+            case .drawing, .none: EmptyView()
             }
             name
             if entry.cents > 0 { amount.minimumScaleFactor(0.6) }
@@ -186,6 +186,7 @@ struct CustomerRow: View {
                 .font(.app(.subheadline, isLate ? .medium : .regular))
                 .foregroundStyle(isLate ? Palette.alert : Palette.muted)
         case .unbilled: Text(T("job.toBill")).font(.app(.subheadline)).foregroundStyle(Palette.muted)
+        case .draft: Text(T("customers.draft")).font(.app(.subheadline)).foregroundStyle(Palette.muted)
         case .settled: EmptyView()
         }
     }
@@ -409,7 +410,7 @@ struct CustomerDetailView: View {
         let line = store.timeline(forOffer: work.documentID)
         return VStack(alignment: .leading, spacing: 0) {
             BigAmount(text: work.cents.euro)
-            Text(T("job.toBill")).font(.app(.body)).foregroundStyle(Palette.muted)
+            Text(T(work.isDraft ? "customers.draft" : "job.toBill")).font(.app(.body)).foregroundStyle(Palette.muted)
             if let line, let share = JobShare(line) {
                 JobShareScale(share: share, height: 52).padding(.top, 14)
                 if line.paidCents > 0 {

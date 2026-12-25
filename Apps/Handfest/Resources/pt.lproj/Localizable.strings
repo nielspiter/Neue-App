@@ -273,7 +273,7 @@
 "q.clients.business" = "Empresas e entidades públicas";
 "q.clients.mixed" = "Ambos";
 "q.clients.mixed.sub" = "Particulares, empresas, administradores de condomínio";
-"sample.labour" = "Hora de técnico";
+"sample.labour" = "Hora de mão de obra";
 "sample.travel" = "Deslocação";
 "sample.tap" = "Torneira de cozinha, instalada";
 "sample.tap.basin" = "Torneira de lavatório, instalada";
@@ -569,7 +569,6 @@
 "paywall.short.trial" = "%1$d dias grátis, depois %2$@ por %3$@";
 "paywall.short.plain" = "%1$@ por %2$@";
 "sample.work.bathroom" = "Azulejos da casa de banho";
-"sample.work.showers" = "Trocar torneiras de duche";
 "sample.work.waitingRoom" = "Azulejos na sala de espera";
 "sample.work.tap" = "Trocar torneira da cozinha";
 "paywall.saves" = "poupa %@ por ano";
@@ -595,8 +594,6 @@
 "send.toEmail" = "Para %@";
 "paywall.line.free" = "Sem subscrição: 3 documentos e 3 sugestões por foto no total.";
 "paywall.perMonth.saves" = "%1$@ por mês, poupa %2$@";
-"paywall.sample.tap" = "Torneira";
-"paywall.sample.vat" = "IVA %@ %% incluído";
 "pay.confirm" = "%1$@: %2$@ pagos?";
 "pay.confirm.today" = "Tudo pago hoje";
 "pay.confirm.other" = "Outro valor ou outro dia";
@@ -617,3 +614,10 @@
 "tape.bundle" = "%d faturas";
 "send.items.one" = "1 item, %@ líquido";
 "send.items" = "%d itens, %@ líquido";
+"sample.paint" = "Tinta de parede e material";
+"sample.drywall" = "Montar parede em gesso cartonado";
+"sample.decking" = "Tábuas de terraço, pacote";
+"sample.work.painting" = "Pintar a sala de jogos";
+"sample.work.terrace" = "Renovar o terraço";
+"customers.draft" = "ainda não enviada";
+"tape.gap.until" = "até %@";

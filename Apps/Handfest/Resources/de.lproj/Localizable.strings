@@ -273,7 +273,7 @@
 "q.clients.business" = "Firmen und Behörden";
 "q.clients.mixed" = "Beides";
 "q.clients.mixed.sub" = "Privat, Firmen, Hausverwaltungen";
-"sample.labour" = "Arbeitsstunde Monteur";
+"sample.labour" = "Arbeitsstunde";
 "sample.travel" = "Anfahrt";
 "sample.tap" = "Einhebelmischer Küche, Montage";
 "sample.tap.basin" = "Waschtischarmatur, Montage";
@@ -569,7 +569,6 @@
 "paywall.short.trial" = "%1$d Tage gratis, dann %2$@ pro %3$@";
 "paywall.short.plain" = "%1$@ pro %2$@";
 "sample.work.bathroom" = "Bad fliesen";
-"sample.work.showers" = "Duscharmaturen tauschen";
 "sample.work.waitingRoom" = "Wandfliesen im Wartezimmer";
 "sample.work.tap" = "Küchenarmatur tauschen";
 "paywall.saves" = "spart %@ im Jahr";
@@ -595,8 +594,6 @@
 "send.toEmail" = "An %@";
 "paywall.line.free" = "Ohne Abo insgesamt 3 Dokumente, 3 Fotovorschläge.";
 "paywall.perMonth.saves" = "%1$@ im Monat, spart %2$@";
-"paywall.sample.tap" = "Einhebelmischer";
-"paywall.sample.vat" = "inkl. %@ %% MwSt.";
 "pay.confirm" = "%1$@: %2$@ bezahlt?";
 "pay.confirm.today" = "Heute ganz bezahlt";
 "pay.confirm.other" = "Anderer Betrag oder Tag";
@@ -617,3 +614,10 @@
 "tape.bundle" = "%d Rechnungen";
 "send.items.one" = "1 Position, %@ netto";
 "send.items" = "%d Positionen, %@ netto";
+"sample.paint" = "Wandfarbe und Material";
+"sample.drywall" = "Trockenbauwand stellen";
+"sample.decking" = "Terrassendielen, Paket";
+"sample.work.painting" = "Gruppenraum streichen";
+"sample.work.terrace" = "Terrasse erneuern";
+"customers.draft" = "noch nicht gesendet";
+"tape.gap.until" = "bis %@";

@@ -273,7 +273,7 @@
 "q.clients.business" = "Firmy i urzędy";
 "q.clients.mixed" = "Obie grupy";
 "q.clients.mixed.sub" = "Prywatni, firmy, zarządcy nieruchomości";
-"sample.labour" = "Godzina pracy technika";
+"sample.labour" = "Godzina pracy";
 "sample.travel" = "Dojazd";
 "sample.tap" = "Bateria kuchenna, zamontowana";
 "sample.tap.basin" = "Bateria umywalkowa, zamontowana";
@@ -569,7 +569,6 @@
 "paywall.short.trial" = "%1$d dni gratis, potem %2$@ za %3$@";
 "paywall.short.plain" = "%1$@ za %2$@";
 "sample.work.bathroom" = "Płytki w łazience";
-"sample.work.showers" = "Wymiana baterii prysznicowych";
 "sample.work.waitingRoom" = "Płytki ścienne w poczekalni";
 "sample.work.tap" = "Wymiana baterii kuchennej";
 "paywall.saves" = "oszczędza %@ rocznie";
@@ -595,8 +594,6 @@
 "send.toEmail" = "Do %@";
 "paywall.line.free" = "Bez subskrypcji: łącznie 3 dokumenty i 3 propozycje ze zdjęć.";
 "paywall.perMonth.saves" = "%1$@ mies., taniej o %2$@";
-"paywall.sample.tap" = "Bateria";
-"paywall.sample.vat" = "z VAT %@ %%";
 "pay.confirm" = "%1$@: zapłacono %2$@?";
 "pay.confirm.today" = "Dziś zapłacono całość";
 "pay.confirm.other" = "Inna kwota lub inny dzień";
@@ -617,3 +614,10 @@
 "tape.bundle" = "Faktury: %d";
 "send.items.one" = "1 pozycja, %@ netto";
 "send.items" = "Liczba pozycji: %d, netto %@";
+"sample.paint" = "Farba do ścian i materiały";
+"sample.drywall" = "Budowa ścianki z płyt g-k";
+"sample.decking" = "Deski tarasowe, paczka";
+"sample.work.painting" = "Malowanie sali zabaw";
+"sample.work.terrace" = "Odnowienie tarasu";
+"customers.draft" = "jeszcze niewysłana";
+"tape.gap.until" = "do %@";

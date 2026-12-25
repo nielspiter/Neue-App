@@ -273,7 +273,7 @@
 "q.clients.business" = "Businesses and public bodies";
 "q.clients.mixed" = "Both";
 "q.clients.mixed.sub" = "Private, businesses, property managers";
-"sample.labour" = "Technician hour";
+"sample.labour" = "Labour hour";
 "sample.travel" = "Call-out";
 "sample.tap" = "Kitchen mixer tap, fitted";
 "sample.tap.basin" = "Basin mixer tap, fitted";
@@ -569,7 +569,6 @@
 "paywall.short.trial" = "%1$d days free, then %2$@ per %3$@";
 "paywall.short.plain" = "%1$@ per %2$@";
 "sample.work.bathroom" = "Bathroom tiling";
-"sample.work.showers" = "Replace shower mixers";
 "sample.work.waitingRoom" = "Wall tiles in the waiting room";
 "sample.work.tap" = "Replace kitchen tap";
 "paywall.saves" = "saves %@ a year";
@@ -595,8 +594,6 @@
 "send.toEmail" = "To %@";
 "paywall.line.free" = "Without a plan: 3 documents and 3 photo suggestions in total.";
 "paywall.perMonth.saves" = "%1$@ a month, saves %2$@";
-"paywall.sample.tap" = "Mixer tap";
-"paywall.sample.vat" = "incl. %@%% VAT";
 "pay.confirm" = "%1$@: %2$@ paid?";
 "pay.confirm.today" = "Paid in full today";
 "pay.confirm.other" = "Different amount or day";
@@ -617,3 +614,10 @@
 "tape.bundle" = "%d invoices";
 "send.items.one" = "1 item, %@ net";
 "send.items" = "%d items, %@ net";
+"sample.paint" = "Wall paint and materials";
+"sample.drywall" = "Build a stud wall";
+"sample.decking" = "Decking boards, pack";
+"sample.work.painting" = "Paint the playroom";
+"sample.work.terrace" = "Renew the terrace";
+"customers.draft" = "not sent yet";
+"tape.gap.until" = "to %@";
