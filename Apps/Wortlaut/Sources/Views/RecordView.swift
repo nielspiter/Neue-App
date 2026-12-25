@@ -366,14 +366,14 @@ struct RecordView: View {
 
     private var controls: some View {
         HStack(alignment: .top, spacing: 0) {
-            RoundKey(title: T("rec.mark"), symbol: "flag", size: 64, action: mark)
+            RoundKey(title: T("rec.mark"), symbol: "flag", size: 64, peers: keyTitles, action: mark)
                 .disabled(!recorder.isActive)
                 .accessibilityValue(marksText)
             Spacer(minLength: 0)
             stopKey
             Spacer(minLength: 0)
             RoundKey(title: recorder.phase == .paused ? T("rec.resume") : T("rec.pause"),
-                     symbol: recorder.phase == .paused ? "play.fill" : "pause.fill", size: 64) {
+                     symbol: recorder.phase == .paused ? "play.fill" : "pause.fill", size: 64, peers: keyTitles) {
                 if recorder.phase == .paused { recorder.resume() } else { recorder.pause() }
             }
             .disabled(!recorder.isActive)
@@ -381,9 +381,12 @@ struct RecordView: View {
         .padding(.horizontal, typeSize.isAccessibilitySize ? 0 : 14)
     }
 
+    /// Die drei Wörter stehen gleich groß unter ihren Knöpfen.
+    private var keyTitles: [String] { [T("rec.mark"), T("rec.stop"), T("rec.pause")] }
+
     /// Beendet und sichert.
     private var stopKey: some View {
-        RoundKey(title: recorder.phase == .finishing ? T("rec.state.finishing") : T("rec.stop"), symbol: "stop.fill", size: 84,
+        RoundKey(title: recorder.phase == .finishing ? T("rec.state.finishing") : T("rec.stop"), symbol: "stop.fill", size: 84, peers: keyTitles,
                  isMain: true, isBusy: recorder.phase == .finishing, action: finish)
             .disabled(isEnding)
             .accessibilityLabel(T("rec.stop"))
@@ -455,11 +458,13 @@ struct RoundKey: View {
     let title: String
     let symbol: String
     let size: CGFloat
+    var peers: [String] = []
     var isMain = false
     var isBusy = false
     let action: () -> Void
     @Environment(\.isEnabled) private var isEnabled
     private typealias P = AppRecipe.Palette
+    private static let width: CGFloat = 96
 
     var body: some View {
         Button {
@@ -485,16 +490,31 @@ struct RoundKey: View {
                 .frame(width: size, height: size)
                 .frame(height: 84)
                 Text(title)
-                    .typo(16, .semibold, relativeTo: .callout)
+                    .modifier(KeyTitle(peers: peers.isEmpty ? [title] : peers))
                     .foregroundStyle(P.ink)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
             }
-            .frame(width: 96)
+            .frame(width: Self.width)
             .contentShape(Rectangle())
             .opacity(isEnabled || isBusy ? 1 : 0.45)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(title)
+    }
+
+    /// In sehr großer Schrift so groß, dass das längste der drei Wörter gerade passt.
+    private struct KeyTitle: ViewModifier {
+        let peers: [String]
+        @Environment(\.dynamicTypeSize) private var typeSize
+
+        func body(content: Content) -> some View {
+            if typeSize.isAccessibilitySize {
+                content.font(.system(size: WordFit.size(of: peers.joined(separator: " "), size: 16, weight: .semibold, style: .callout,
+                                                        isStyleSize: false, typeSize: typeSize, width: RoundKey.width), weight: .semibold))
+            } else {
+                content.typo(16, .semibold, relativeTo: .callout)
+            }
+        }
     }
 }

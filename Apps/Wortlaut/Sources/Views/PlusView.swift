@@ -274,27 +274,35 @@ struct PlusView: View {
 
     /// Was sich gegenüber gratis ändert, je eine Zeile. Kann das iPhone nicht zusammenfassen, steht das als letzte Zeile da.
     private func benefits(spacing: CGFloat) -> some View {
-        VStack(alignment: .leading, spacing: spacing) {
-            if canSummarize { benefit(T("plus.f.ai")) }
-            benefit(T("plus.f.talks", Allowance.freePerWeek))
-            benefit(T("plus.f.more", FoldersView.freeFolders))
+        let texts = (canSummarize ? [T("plus.f.ai")] : [])
+            + [T("plus.f.talks", Allowance.freePerWeek), T("plus.f.more", FoldersView.freeFolders)]
+        return VStack(alignment: .leading, spacing: spacing) {
+            if scrollsAll {
+                ForEach(texts, id: \.self) { text in
+                    FitText(text: text, isStyleSize: true, peers: texts).foregroundStyle(P.ink).multilineTextAlignment(.leading)
+                }
+            } else {
+                // Alle Zeilen gleich groß: Passt eine nicht, werden alle etwas kleiner.
+                ViewThatFits(in: .horizontal) {
+                    ForEach([Font.body, .callout, .subheadline], id: \.self) { checks(texts, font: $0, spacing: spacing) }
+                }
+            }
             if !canSummarize {
                 FitText(text: T("plus.f.noSummary"), style: .subheadline, isStyleSize: true).foregroundStyle(P.ink)
             }
         }
     }
 
-    @ViewBuilder
-    private func benefit(_ text: String) -> some View {
-        if scrollsAll {
-            FitText(text: text, isStyleSize: true).foregroundStyle(P.ink).multilineTextAlignment(.leading)
-        } else {
-            HStack(spacing: 10) {
-                Image(systemName: "checkmark").font(.system(size: 14, weight: .semibold)).frame(width: 18).accessibilityHidden(true)
-                Text(text).font(.body).lineLimit(1).minimumScaleFactor(0.8)
+    private func checks(_ texts: [String], font: Font, spacing: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: spacing) {
+            ForEach(texts, id: \.self) { text in
+                HStack(spacing: 10) {
+                    Image(systemName: "checkmark").font(.system(size: 14, weight: .semibold)).frame(width: 18).accessibilityHidden(true)
+                    Text(text).font(font).lineLimit(1).minimumScaleFactor(0.8)
+                }
             }
-            .foregroundStyle(P.ink)
         }
+        .foregroundStyle(P.ink)
     }
 
     // MARK: Wann wie viel

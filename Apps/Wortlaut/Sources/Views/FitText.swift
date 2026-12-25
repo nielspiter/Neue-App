@@ -14,6 +14,8 @@ struct FitText: View {
     var isStyleSize = false
     /// So viel schmaler als die Seite ist der Platz (Einzug, Karte, Kästchen).
     var inset: CGFloat = 0
+    /// Gleichrangige Texte daneben: Alle bekommen die Größe, in der auch das längste Wort der anderen passt.
+    var peers: [String] = []
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
@@ -31,7 +33,7 @@ struct FitText: View {
     }
 
     private var fitted: CGFloat {
-        WordFit.size(of: text, size: size, weight: weight, style: style, isStyleSize: isStyleSize, typeSize: typeSize,
+        WordFit.size(of: ([text] + peers).joined(separator: " "), size: size, weight: weight, style: style, isStyleSize: isStyleSize, typeSize: typeSize,
                      width: UIScreen.main.bounds.width - AppRecipe.margin * 2 - inset)
     }
 }

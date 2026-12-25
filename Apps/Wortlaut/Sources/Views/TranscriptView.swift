@@ -288,13 +288,14 @@ struct TranscriptView: View {
         scroll.pausedUntil = .now.addingTimeInterval(0.8)
         scroll.moved = 0
         scroll.jumps += 1
+        scroll.isJumping = true
         let number = scroll.jumps
         // Erst nach dem Neuzeichnen: Beim Wechsel aus „Zusammenfassung“ gibt es den Absatz sonst noch nicht, und der Kopf hat seine
         // volle Höhe erst, wenn der Streifen wieder darin steht.
         DispatchQueue.main.async {
             withAnimation(motion) { focusID = target.id }
             DispatchQueue.main.async {
-                guard number == scroll.jumps, tab == .text else { return }
+                guard number == scroll.jumps, tab == .text else { return stopJump(number) }
                 // Anteil der freien Höhe; die Höhe des Absatzes ist noch geschätzt und wird danach berichtigt.
                 let guess = 40 + CGFloat(target.text.count / 27 + 1) * 32
                 let share = scroll.tabHeight / max(200, scroll.viewHeight - guess)
@@ -310,22 +311,36 @@ struct TranscriptView: View {
 
     /// Misst nach, bis der Absatz wirklich direkt unter dem Kopf steht. Weit entfernte Absätze sind anfangs noch nicht gezeichnet
     /// und haben keine Lage; dann wird dasselbe Ziel noch einmal angefahren.
-    private func settle(_ target: Segment, number: Int, share: CGFloat, tries: Int, _ proxy: ScrollViewProxy) {
+    /// Ist der Absatz bei großer Schrift höher als der freie Platz, zielt es stattdessen auf seine Oberkante (`isPinned`): Ein
+    /// Anteil der ganzen Höhe führte dort am Anfang des Absatzes vorbei.
+    private func settle(_ target: Segment, number: Int, share: CGFloat, tries: Int, isPinned: Bool = false, _ proxy: ScrollViewProxy) {
         DispatchQueue.main.asyncAfter(deadline: .now() + (tries == 0 ? 0.32 : 0.14)) {
-            guard number == scroll.jumps, tab == .text else { return }
+            guard number == scroll.jumps, tab == .text else { return stopJump(number) }
             scroll.pausedUntil = .now.addingTimeInterval(0.5)
             let frame = scroll.frames.first { $0.start == target.start && $0.top.isFinite }
             let off = frame.map { scroll.tabHeight - $0.top }
             if tries >= 7 || off.map({ abs($0) <= 1.5 }) == true { return finish(number, after: 0.05) }
-            let next = share + (off ?? 0) / max(200, scroll.viewHeight - (frame?.height ?? 0))
-            proxy.scrollTo(target.id, anchor: UnitPoint(x: 0.5, y: next))
-            settle(target, number: number, share: next, tries: tries + 1, proxy)
+            let pins = isPinned || frame.map { scroll.viewHeight - $0.height < 200 } == true
+            let room = pins ? max(200, scroll.viewHeight - 1) : max(200, scroll.viewHeight - (frame?.height ?? 0))
+            let next = pins && !isPinned ? scroll.tabHeight / room : share + (off ?? 0) / room
+            let anchor = UnitPoint(x: 0.5, y: next)
+            if pins { proxy.scrollTo(Self.topID(target), anchor: anchor) } else { proxy.scrollTo(target.id, anchor: anchor) }
+            settle(target, number: number, share: next, tries: tries + 1, isPinned: pins, proxy)
         }
+    }
+
+    private static func topID(_ segment: Segment) -> String { "top-\(segment.id)" }
+
+    private func stopJump(_ number: Int) {
+        if number == scroll.jumps { scroll.isJumping = false }
     }
 
     private func finish(_ number: Int, after delay: Double) {
         DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
-            if number == scroll.jumps { checkThread(mayDetach: true) }
+            guard number == scroll.jumps else { return }
+            scroll.pausedUntil = .now.addingTimeInterval(0.3)
+            scroll.isJumping = false
+            checkThread(mayDetach: true)
         }
     }
 
@@ -361,7 +376,8 @@ struct TranscriptView: View {
         if isUnder != isScrolled { isScrolled = isUnder }
         let isAway = !pinsTitle && value.offset < -40
         if isAway != isTitleAway { withAnimation(.easeOut(duration: 0.15)) { isTitleAway = isAway } }
-        let isSettled = Date.now > scroll.pausedUntil
+        // Ist das iPhone beschäftigt, dauert ein Sprung länger als gedacht; er zählt trotzdem nicht als eigenes Blättern.
+        let isSettled = !scroll.isJumping && Date.now > scroll.pausedUntil
         defer { checkThread(mayDetach: isSettled) }
         guard tab == .text, isSettled, let last = scroll.offset, abs(value.offset - last) > 0.5 else { return }
         scroll.moved += abs(value.offset - last)
@@ -543,6 +559,7 @@ struct TranscriptView: View {
                     ParagraphFrames.Item(start: segment.start, end: segment.end, top: frame.minY, height: frame.height)
                 ]))
             })
+            .overlay(alignment: .top) { Color.clear.frame(height: 1).id(Self.topID(segment)).accessibilityHidden(true) }
             .id(segment.id)
             .contextMenu {
                 Button(segment.marked ? T("transcript.unmark") : T("transcript.mark"), systemImage: "flag") {
@@ -1471,6 +1488,8 @@ final class ScrollMemory {
     var offset: CGFloat?
     /// Nach einem Sprung kurz nicht dem Blättern folgen.
     var pausedUntil = Date.distantPast
+    /// Zwischen Anfahren und letztem Nachmessen.
+    var isJumping = false
     /// Lage der sichtbaren Absätze und die Maße, aus denen ein Sprung sein Ziel berechnet.
     var frames: [ParagraphFrames.Item] = []
     var viewHeight: CGFloat = 560
