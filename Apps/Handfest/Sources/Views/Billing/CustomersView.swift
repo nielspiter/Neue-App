@@ -90,8 +90,9 @@ struct CustomersView: View {
                 CustomerRow(customer: customer, docs: store.documents(for: customer))
             }
             .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20))
-            .listRowBackground(Color.clear)
-            .listRowSeparatorTint(Palette.line)
+            // Eigene Linie: Die der Liste ragt rechts über den Seitenrand.
+            .listRowBackground(Hairline().padding(.horizontal, 20).frame(maxHeight: .infinity, alignment: .bottom))
+            .listRowSeparator(.hidden)
             .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                 Button(T("editor.delete")) { deleting = customer }.tint(Palette.alert)
             }

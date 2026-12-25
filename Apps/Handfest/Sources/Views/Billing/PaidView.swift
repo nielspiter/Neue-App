@@ -10,7 +10,6 @@ struct PaidView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let moment: PaidMoment
     /// Sehr große Schrift: Text ist unter die Uhr gerollt.
-    @State private var isRolled = false
 
     /// So viele der nächsten Rechnungen stehen darunter; alle stehen auf der Startseite.
     private static let shown = 3
@@ -48,11 +47,6 @@ struct PaidView: View {
     private func largePage(_ doc: BillingDocument?) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                Color.clear.frame(height: 0).background {
-                    GeometryReader { proxy in
-                        Color.clear.onChange(of: proxy.frame(in: .named("paid")).minY < 0, initial: true) { _, new in isRolled = new }
-                    }
-                }
                 headline(doc, font: .appFixed(50, .light))
                 block(doc).padding(.top, 20)
                 VStack(alignment: .leading, spacing: 0) {
@@ -66,8 +60,6 @@ struct PaidView: View {
             .padding(.top, 8)
             .padding(.bottom, 56)
         }
-        .coordinateSpace(name: "paid")
-        .overlay(alignment: .top) { fade(from: .top).opacity(isRolled ? 1 : 0) }
         .background(Palette.canvas.ignoresSafeArea())
         .safeAreaInset(edge: .bottom, spacing: 0) {
             Button(T("common.done")) { close() }

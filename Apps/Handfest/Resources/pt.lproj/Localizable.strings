@@ -612,4 +612,4 @@
 "invoices.remind.short" = "Lembrar";
 "send.more" = "e mais %d itens";
 "send.payBy" = "Pagar até %@";
-"customers.settled" = "Nada em aberto";
+"customers.settled" = "Sem faturas em aberto";

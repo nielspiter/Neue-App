@@ -142,9 +142,9 @@ struct SendView: View {
             if received > 0 {
                 Text(T("row.partlyPaid", received.euro.unbroken)).font(.app(.subheadline)).monospacedDigit().foregroundStyle(Palette.muted)
             }
-            sheetRow(doc, isReminder: isReminder).padding(.top, 14)
-            if !isReminder, let due = termEnd(doc) { term(doc, due: due).padding(.top, 14) }
-            Hairline().padding(.top, 14).padding(.bottom, 6)
+            sheetRow(doc, isReminder: isReminder).padding(.top, 10)
+            if !isReminder, let due = termEnd(doc) { term(doc, due: due).padding(.top, 8) }
+            Hairline().padding(.top, 10).padding(.bottom, 4)
             ForEach(Array(content.lines.enumerated()), id: \.offset) { _, line in excerptLine(line) }
             if content.hidden > 0 {
                 Text(T("send.more", content.hidden)).font(.app(.subheadline)).foregroundStyle(Palette.muted).padding(.vertical, 5)
@@ -153,7 +153,7 @@ struct SendView: View {
                 ForEach(Array(content.sums.enumerated()), id: \.offset) { _, row in sumRow(row, isTotal: false) }
                 if content.showsTotal || received > 0 { sumRow(content.total, isTotal: true).padding(.top, 4) }
             }
-            .padding(.top, 6)
+            .padding(.top, 2)
         }
         .padding(.top, 4)
     }
@@ -240,11 +240,11 @@ struct SendView: View {
         let end = ScalePen.shortDate(due)
         return VStack(alignment: .leading, spacing: 5) {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
-                Text(isToday ? T("scale.today") : ScalePen.shortDate(doc.issueDate))
-                Spacer(minLength: 0)
-                Text(TermRuler.text(doc.issueDate.days(to: due))).foregroundStyle(Palette.muted)
-                Spacer(minLength: 0)
+                // Links und rechts gleich breit, damit die Tage über der Mitte des Bands stehen.
+                Text(isToday ? T("scale.today") : ScalePen.shortDate(doc.issueDate)).frame(maxWidth: .infinity, alignment: .leading)
+                Text(TermRuler.text(doc.issueDate.days(to: due))).foregroundStyle(Palette.muted).layoutPriority(1)
                 Text(doc.kind == .offer ? T("row.validUntil", end) : T("send.payBy", end)).font(.app(.subheadline, .semibold))
+                    .frame(maxWidth: .infinity, alignment: .trailing)
             }
             .font(.app(.subheadline))
             .monospacedDigit()

@@ -232,7 +232,8 @@ private struct TapeStopBounds: PreferenceKey {
     }
 }
 
-/// Das Band unter allen Haltestellen: je Tag ein Strich, Montage länger. Wo ein Stück nicht ins Maß passt, ist es durchtrennt.
+/// Das Band unter allen Haltestellen: je Tag ein Strich, Montage länger. Wo ein Stück nicht ins Maß passt, ist es durchtrennt
+/// und nennt seine Tage.
 private struct TapeBand: View {
     let model: TapeModel
     let today: Date
@@ -274,15 +275,21 @@ private struct TapeBand: View {
                             color: isLate ? Color.white.opacity(0.85) : Palette.bandTick, longest: isLate ? Tape.late : 15)
             }
         }
-        if isCut { cut(context, size: size) }
+        if isCut { cut(context, days: stop.daysToNext ?? 0, size: size) }
     }
 
-    /// Durchtrennt das Band, ohne Zahl: Der Verzug steht beim Eintrag, eine zweite Zahl daneben („59 Tage“) wäre ein Rätsel.
-    private func cut(_ context: GraphicsContext, size: CGSize) {
+    /// Durchtrennt das Band; neben sehr großer Schrift ist es zu schmal für Worte, der Verzug steht dort beim Eintrag.
+    private func cut(_ context: GraphicsContext, days: Int, size: CGSize) {
         let middle = size.height / 2
         let hole = CGRect(x: 0, y: middle - TapeModel.hole, width: size.width, height: 2 * TapeModel.hole)
         context.fill(Path(hole), with: .color(Palette.canvas))
-        TapePen.gap(context, x: size.width / 2, y: middle)
+        if isLarge {
+            TapePen.gap(context, x: size.width / 2, y: middle)
+        } else {
+            let text = context.resolve(Text(T("more.grid.days", days)).font(.appFixed(13, .medium)).foregroundColor(Palette.muted))
+            let width = text.measure(in: CGSize(width: 200, height: 40)).width
+            context.draw(text, at: CGPoint(x: max(3, min(Tape.margin, size.width - 3 - width)), y: middle), anchor: .leading)
+        }
     }
 }
 

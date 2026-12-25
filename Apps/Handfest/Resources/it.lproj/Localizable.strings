@@ -612,4 +612,4 @@
 "invoices.remind.short" = "Sollecita";
 "send.more" = "e altre %d voci";
 "send.payBy" = "Da pagare entro il %@";
-"customers.settled" = "Nulla da incassare";
+"customers.settled" = "Nessuna fattura aperta";

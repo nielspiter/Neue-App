@@ -221,11 +221,10 @@ struct DetailLine: View {
     }
 }
 
-/// Vom Datum bis zum Ziel als Maßband mit einem Strich je Tag; darunter Leistungstag, Bestellnummer, USt-IdNr. des Kunden und Bezug einer Stornorechnung.
+/// Datum, Leistung und Ziel nebeneinander; darunter Bestellnummer, USt-IdNr. des Kunden und Bezug einer Stornorechnung.
 private struct DocumentFacts: View {
     let doc: BillingDocument
     let onEdit: (() -> Void)?
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     private struct Fact: Identifiable {
         var id: String { title }
@@ -235,20 +234,16 @@ private struct DocumentFacts: View {
 
     var body: some View {
         FormRow(action: onEdit, hint: T("editor.details")) {
-            VStack(alignment: .leading, spacing: 8) {
-                if let end = termEnd, let from = dates.first, let to = dates.last {
-                    term(end, from: from, to: to)
-                } else {
-                    ViewThatFits(in: .horizontal) {
-                        HStack(alignment: .top, spacing: 18) {
-                            ForEach(dates) { column($0).fixedSize() }
-                        }
-                        VStack(alignment: .leading, spacing: 8) {
-                            ForEach(dates) { column($0) }
-                        }
+            VStack(alignment: .leading, spacing: 10) {
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .top, spacing: 18) {
+                        ForEach(dates) { column($0).fixedSize() }
+                    }
+                    VStack(alignment: .leading, spacing: 8) {
+                        ForEach(dates) { column($0) }
                     }
                 }
-                ForEach(asides) { fact in
+                ForEach(references) { fact in
                     (Text(fact.title + " ").foregroundColor(Palette.muted) + Text(fact.value).foregroundColor(Palette.ink))
                         .font(.app(.subheadline))
                 }
@@ -256,27 +251,8 @@ private struct DocumentFacts: View {
         }
     }
 
-    /// Das Ziel, wenn es eine Strecke gibt; bei sehr großer Schrift und am selben Tag stehen die Tage nur als Text da.
-    private var termEnd: Date? {
-        guard !typeSize.isAccessibilitySize, doc.cancelsNumber == nil, let due = doc.dueDate, doc.issueDate.days(to: due) > 0 else { return nil }
-        return due
-    }
-
-    private func term(_ end: Date, from: Fact, to: Fact) -> some View {
-        VStack(alignment: .leading, spacing: 7) {
-            HStack(alignment: .bottom, spacing: 10) {
-                column(from)
-                Spacer(minLength: 0)
-                Text(TermRuler.text(doc.issueDate.days(to: end))).font(.app(.subheadline)).monospacedDigit().foregroundStyle(Palette.muted)
-                Spacer(minLength: 0)
-                column(to, alignment: .trailing)
-            }
-            TermRuler(start: doc.issueDate, end: end)
-        }
-    }
-
-    private func column(_ fact: Fact, alignment: HorizontalAlignment = .leading) -> some View {
-        VStack(alignment: alignment, spacing: 1) {
+    private func column(_ fact: Fact) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
             Text(fact.title).font(.app(.subheadline)).foregroundStyle(Palette.muted)
             Text(fact.value).font(.app(.subheadline, .medium)).monospacedDigit().foregroundStyle(Palette.ink)
         }
@@ -293,12 +269,6 @@ private struct DocumentFacts: View {
             facts.append(Fact(title: doc.kind.isInvoice ? T("pdf.due") : T("pdf.validUntil"), value: text(due)))
         }
         return facts
-    }
-
-    /// Steht oben das Band, rückt der Leistungstag darunter.
-    private var asides: [Fact] {
-        guard termEnd != nil else { return references }
-        return Array(dates.dropFirst().dropLast()) + references
     }
 
     private var references: [Fact] {

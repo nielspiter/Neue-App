@@ -494,15 +494,8 @@ private struct BilledSample: View {
                     .environment(\.layoutDirection, .leftToRight)
             }
             .background {
+                // Dunkel sind Uhr und Akku weiß: Dort beginnt die Fläche mit klarer Kante darunter.
                 Palette.lime.padding(.bottom, Self.tape).padding(.top, scheme == .dark ? 0 : -statusBar)
-                    .overlay(alignment: .top) {
-                        // Dunkel sind Uhr und Akku weiß: Dort läuft die Fläche nach oben weich ins Dunkel aus.
-                        if scheme == .dark, statusBar > 0 {
-                            LinearGradient(colors: [Palette.lime.opacity(0), Palette.lime], startPoint: .top, endPoint: .bottom)
-                                .frame(height: 28)
-                                .offset(y: -28)
-                        }
-                    }
             }
             .accessibilityHidden(true)
     }

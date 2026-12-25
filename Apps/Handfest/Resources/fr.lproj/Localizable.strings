@@ -612,4 +612,4 @@
 "invoices.remind.short" = "Relancer";
 "send.more" = "et %d autres lignes";
 "send.payBy" = "À payer avant le %@";
-"customers.settled" = "Rien en attente";
+"customers.settled" = "Aucune facture en attente";

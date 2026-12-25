@@ -612,4 +612,4 @@
 "invoices.remind.short" = "Remind";
 "send.more" = "and %d more items";
 "send.payBy" = "Pay by %@";
-"customers.settled" = "Nothing open";
+"customers.settled" = "No open invoice";

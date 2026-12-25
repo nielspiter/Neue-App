@@ -612,4 +612,4 @@
 "invoices.remind.short" = "Herinneren";
 "send.more" = "en nog %d posten";
 "send.payBy" = "Te betalen tot %@";
-"customers.settled" = "Niets open";
+"customers.settled" = "Geen open factuur";
