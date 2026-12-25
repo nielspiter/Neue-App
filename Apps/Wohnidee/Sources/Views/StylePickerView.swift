@@ -135,7 +135,8 @@ struct StylePickerView: View {
             .clipped()
             .accessibilityHidden(true)
             .overlay(alignment: .top) { UhrSchleier() }
-            .overlay(alignment: .bottomLeading) {
+            // In größter Schrift ist das Bild so niedrig, dass das Schild links an den Schließen-Knopf stieße.
+            .overlay(alignment: isLarge ? .bottomTrailing : .bottomLeading) {
                 if choice != .photo { FotoSchild(text: T("style.sample")).padding(.horizontal, Grundriss.gutter).padding(.bottom, 14) }
             }
             .overlay(alignment: .topLeading) {
