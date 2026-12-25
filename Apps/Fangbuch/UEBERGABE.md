@@ -88,7 +88,7 @@ abgezweigt vom Sammelzweig `claude/project-thread-hebc7k`. Commits nur mit `[ski
 - NEU (auftraege 19:50 „Vollgas“ + SOLL 23:40): Videos Variante C (45+15+15) in docs/leitbild/videos/Fangbuch/ (cznay1) lesen, Bildschirm-Katalog,
   danach Nachbesserung Funktionen/Bedienwege/Design/Name/Logo mit Astra; Freigabe-Sperre bis Variante C + Katalog + Astra-Abstimmung.
 - Teil 3 (14.12. ~21:45 Wien): Befund 2c gebaut (7492cbbe): `Catch.speciesName` (bekannte Art immer über die Kennung in der App-Sprache,
-  sonst gespeicherter Text), Gruppen/Rekorde/Köder/Gewässer/Detail nutzen ihn; Einzahl/Mehrzahl über `Resources/<sprache>.lproj/Localizable.stringsdict`
+  sonst gespeicherter Text), Gruppen/Rekorde/Köder/Gewässer/Detail nutzen ihn; Einzahl/Mehrzahl über `schlüssel.one`/`.few` in `Localizable.strings` (`Plural`, keine `.stringsdict`)
   (8 Sprachen, Polnisch mit few/many; Grundtexte bleiben in .strings), Test `testPluralsAndSpeciesLanguage`. Prüflauf 49385033035 (Ergebnis siehe VERLAUF).
   Offen dazu: KI-Antwort (Merkmale, Messhinweis) kommt in der iPhone-Sprache des Kerns, `DemoCatch.json` nur deutsch – Kern nicht änderbar, bleibt Hinweis.
 - Videos: 21 ausgewertet; Nr. 2/3 (Fishangler/FishVerify) und Aufstockung auf 45 sucht der Video-Chat selbst (docs/leitbild/videos/UEBERGABE.md Z. 33/85).

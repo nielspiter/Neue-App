@@ -17,8 +17,14 @@ struct SeasonPlanView: View {
                             .font(FangStyle.font(28, .semibold))
                             .fixedSize(horizontal: false, vertical: true)
                             .accessibilityAddTraits(.isHeader)
+                        if !today.isEmpty {
+                            Text(T("calendar.today", CatchTable.dayText(now)))
+                                .font(FangStyle.font(15))
+                                .foregroundStyle(FangStyle.sub)
+                                .padding(.top, 4)
+                        }
                         Text(today.isEmpty ? T("plan.subtitle", profile.region.title) : today)
-                            .font(FangStyle.font(17))
+                            .font(FangStyle.font(17, today.isEmpty ? .regular : .semibold))
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     .padding(.top, 20)
@@ -64,7 +70,7 @@ struct SeasonPlanView: View {
                 HStack(alignment: .firstTextBaseline, spacing: 14) {
                     Text(verbatim: String(index + 1))
                         .font(FangStyle.font(20, .semibold))
-                        .foregroundStyle(FangStyle.petrol)
+                        .foregroundStyle(FangStyle.sub)
                         .monospacedDigit()
                     Text(step)
                         .font(FangStyle.font(17))

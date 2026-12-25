@@ -17,10 +17,12 @@ struct RulesSummary: View {
         VStack(alignment: .leading, spacing: 8) {
             tableRules
             if species != .other {
-                if let club {
-                    FangFact(title: T("club.title"), value: club.summary)
+                Button { editingClub = true } label: {
+                    FangRow(title: club == nil ? T("club.add") : T("club.title"), detail: club?.summary, ruled: false) {
+                        if club == nil { FangChevron() } else { FangChange(word: T("water.at.change")) }
+                    }
                 }
-                FangLink(title: club == nil ? T("club.add") : T("club.edit")) { editingClub = true }
+                .buttonStyle(.plain)
                 .sheet(isPresented: $editingClub) { ClubRuleEditor(species: species) }
             }
         }

@@ -65,8 +65,34 @@ func T(_ key: String) -> String {
     FangLanguage.bundle.localizedString(forKey: key, value: nil, table: nil)
 }
 
+/// Mit Angaben. Die erste ganze Zahl wählt Einzahl oder Mehrzahl, falls es zum Schlüssel eigene Formen gibt (`Plural`).
 func T(_ key: String, _ args: CVarArg...) -> String {
-    String(format: T(key), locale: FangLanguage.locale, arguments: args)
+    String(format: Plural.template(key, count: args.compactMap { $0 as? Int }.first), locale: FangLanguage.locale, arguments: args)
+}
+
+/// Einzahl und Mehrzahl stehen in `Localizable.strings` als `key.one`, `key.few` (Polnisch 2 bis 4) und `key` für alle übrigen Zahlen.
+/// Bewusst keine `.stringsdict`: Sie überstimmte gleichnamige Schlüssel unbemerkt mit altem Text.
+enum Plural {
+    static func suffix(_ number: Int, language: String) -> String {
+        let count = abs(number)
+        switch language {
+        case "fr":
+            return count < 2 ? ".one" : ""
+        case "pl":
+            if count == 1 { return ".one" }
+            let isTeen = (12...14).contains(count % 100)
+            return (2...4).contains(count % 10) && !isTeen ? ".few" : ""
+        default:
+            return count == 1 ? ".one" : ""
+        }
+    }
+
+    static func template(_ key: String, count: Int?) -> String {
+        guard let count else { return T(key) }
+        let form = key + suffix(count, language: FangLanguage.current)
+        let found = T(form)
+        return found == form ? T(key) : found
+    }
 }
 
 extension Double {

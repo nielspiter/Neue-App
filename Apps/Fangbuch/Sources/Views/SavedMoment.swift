@@ -19,7 +19,6 @@ struct SavedMoment: View {
     let isFirst: Bool
     let previous: SpeciesRecord?
     let shareCard: Image?
-    let onNext: () -> Void
     let onDone: () -> Void
 
     @State private var progress = 1.0
@@ -38,12 +37,7 @@ struct SavedMoment: View {
     var body: some View {
         FangActionPage {
             VStack(alignment: .leading, spacing: 0) {
-                HStack {
-                    Spacer()
-                    FangLink(title: T("result.next"), action: onNext)
-                }
-                .padding(.horizontal, FangStyle.gutter)
-                stage
+                stage.padding(.top, 24)
                 words
                     .padding(.horizontal, FangStyle.gutter)
                     .padding(.top, 28)

@@ -657,7 +657,7 @@ enum CatchInsights {
                 let group = (bySpecies[species] ?? []).sorted { $0.date < $1.date }
                 let kept = group.filter { !$0.released }.count
                 let lengths = group.map { $0.displayLength }.joined(separator: ", ")
-                lines.append(T("export.line", species, group.count, kept, lengths))
+                lines.append(T("export.line", species, T("export.caught", group.count), T("export.kept", kept), lengths))
             }
         }
         lines.append("")

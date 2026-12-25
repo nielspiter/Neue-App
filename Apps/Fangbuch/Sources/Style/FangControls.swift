@@ -178,6 +178,20 @@ struct FangChevron: View {
     }
 }
 
+/// Rechts in einer Zeile, die etwas ändert: der Pfeil. Bei sehr großer Schrift, wo Pfeile entfallen, steht stattdessen das Wort da.
+struct FangChange: View {
+    let word: String
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        if typeSize.isAccessibilitySize {
+            Text(word).font(FangStyle.font(15, .semibold)).foregroundStyle(FangStyle.chartreuse)
+        } else {
+            FangChevron()
+        }
+    }
+}
+
 /// Wert rechts in einer Zeile, dahinter der Pfeil.
 struct FangValue: View {
     let text: String

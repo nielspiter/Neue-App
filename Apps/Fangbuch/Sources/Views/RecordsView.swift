@@ -80,7 +80,7 @@ struct RecordsView: View {
                     Spacer(minLength: 0)
                     Text(line.value)
                         .font(FangStyle.text(.body, bold: true))
-                        .foregroundStyle(line.done ? FangStyle.chartreuse : FangStyle.sub)
+                        .foregroundStyle(line.done ? FangStyle.ink : FangStyle.sub)
                         .monospacedDigit()
                 }
                 .padding(.vertical, 12)

@@ -126,7 +126,7 @@ struct BiteSection: View {
                     .accessibilityElement(children: .combine)
                 }
             }
-            Text(T("bite.basis", catches.count, catches.filter { $0.pressureHPa != nil }.count))
+            Text(T("bite.basis", catches.count, T("bite.basis.weather", catches.filter { $0.pressureHPa != nil }.count)))
                 .font(FangStyle.text(.footnote)).foregroundStyle(FangStyle.sub)
             if let top = pressure.max(by: { $0.count < $1.count }), pressure.map(\.count).reduce(0, +) >= CatchInsights.minimumForBest {
                 Text(T("bite.pressure", top.band.title))
@@ -384,14 +384,13 @@ struct SeasonBandTable: View {
         let marked = !proven && tableHasProofs
         return VStack(alignment: .leading, spacing: 2) {
             FangStack(alignment: .center, spacing: 8) {
-                SpeciesName(species: species)
+                SpeciesName(species: species).layoutPriority(1)
                 Spacer(minLength: 0)
                 if let size = sizeText(rule, marked: marked) {
                     Text(size)
                         .font(FangStyle.text(.subheadline))
                         .foregroundStyle(FangStyle.sub)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
+                        .layoutPriority(2)
                 }
             }
             SeasonBand(segments: segments, areaSegments: area, today: today, emptyText: empty)
@@ -434,7 +433,8 @@ struct SpeciesName: View {
                 // Hohe Fische (Brachse, Karpfen) etwas schmaler, damit alle Zeilen gleich hoch bleiben.
                 FishView(picture: .drawing(figure), width: min(48, 24 / figure.ratio)).frame(width: 48, height: 24)
             }
-            Text(species.title).font(FangStyle.text(.body, bold: true)).wholeWords(species.title)
+            // Alle Namen einer Liste gleich groß: Ein langer bricht um, statt allein zu schrumpfen.
+            Text(species.title).font(FangStyle.text(.body, bold: true)).fixedSize(horizontal: false, vertical: true)
         }
     }
 }

@@ -656,7 +656,7 @@ final class FangbuchTests: XCTestCase {
         XCTAssertEqual(WaterStat.detail(without), T("waters.row.species", 1))
     }
 
-    /// Befund 2c: Einzahl/Mehrzahl (stringsdict) und Artnamen in der gewählten Sprache.
+    /// Befund 2c: Einzahl/Mehrzahl (`Plural`) und Artnamen in der gewählten Sprache.
     @MainActor
     func testPluralsAndSpeciesLanguage() throws {
         let defaults = UserDefaults.standard
@@ -685,6 +685,49 @@ final class FangbuchTests: XCTestCase {
         XCTAssertEqual(item.speciesName, FishSpecies.pike.title)
         XCTAssertEqual(item.displaySpecies, FishSpecies.pike.title)
         XCTAssertNotEqual(FishSpecies.pike.title, "Hecht")
+    }
+
+    /// Eine `.stringsdict` überstimmt gleichnamige Schlüssel in `.strings` unbemerkt. Keiner darf in beiden stehen, und zu jeder
+    /// Einzahl gehören die übrigen Formen mit denselben Platzhaltern.
+    func testNoKeyLivesInBothTables() throws {
+        for code in FangLanguage.codes {
+            let folder = try XCTUnwrap(Bundle.main.path(forResource: code, ofType: "lproj"), code)
+            let strings = try XCTUnwrap(NSDictionary(contentsOfFile: folder + "/Localizable.strings") as? [String: String], code)
+            let plurals = NSDictionary(contentsOfFile: folder + "/Localizable.stringsdict") ?? [:]
+            let both = Set(strings.keys).intersection(plurals.allKeys.compactMap { $0 as? String })
+            XCTAssertEqual(both, [], code)
+            let single = strings.keys.filter { $0.hasSuffix(".one") && $0 != "cap.hint.one" }.map { String($0.dropLast(4)) }
+            XCTAssertGreaterThanOrEqual(single.count, 12, code)
+            for key in single {
+                let count = strings[key]?.components(separatedBy: "%").count
+                XCTAssertNotNil(count, code + " " + key)
+                XCTAssertEqual(strings[key + ".one"]?.components(separatedBy: "%").count, count, code + " " + key)
+                XCTAssertEqual(strings[key + ".few"]?.components(separatedBy: "%").count, count, code + " " + key)
+            }
+        }
+    }
+
+    func testPluralForms() {
+        XCTAssertEqual([1, 2, 5, 12, 22, 25].map { Plural.suffix($0, language: "pl") }, [".one", ".few", "", "", ".few", ""])
+        XCTAssertEqual([0, 1, 2].map { Plural.suffix($0, language: "fr") }, [".one", ".one", ""])
+        XCTAssertEqual([0, 1, 2].map { Plural.suffix($0, language: "de") }, ["", ".one", ""])
+    }
+
+    /// Die Zahl darf an jeder Stelle stehen, und zwei Zahlen in einem Satz beugen sich getrennt.
+    func testPluralsInsideSentences() {
+        let defaults = UserDefaults.standard
+        let before = defaults.string(forKey: FangLanguage.key)
+        defer { defaults.set(before, forKey: FangLanguage.key) }
+        defaults.set("de", forKey: FangLanguage.key)
+        XCTAssertTrue(T("bite.clock.a11y", "5", "8", 1).hasSuffix("1 Fang."))
+        let basis = T("bite.basis", 5, T("bite.basis.weather", 1))
+        XCTAssertTrue(basis.contains("deinen 5 eigenen Fängen"), basis)
+        XCTAssertTrue(basis.contains("1 Fang mit Wetter"), basis)
+        XCTAssertEqual(T("export.line", "Hecht", T("export.caught", 2), T("export.kept", 1), "64 cm"),
+                       "Hecht: 2 Stück, davon 1 entnommen (64 cm)")
+        defaults.set("es", forKey: FangLanguage.key)
+        XCTAssertEqual(T("export.line", "Lucio", T("export.caught", 2), T("export.kept", 1), "64 cm"),
+                       "Lucio: 2 capturados, 1 conservado (64 cm)")
     }
 
     /// Tageslinie: 6:00 liegt bei einem Viertel, 18:30 kurz hinter drei Vierteln.

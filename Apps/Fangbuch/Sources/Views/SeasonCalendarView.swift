@@ -112,10 +112,10 @@ struct SeasonCalendarView: View {
         let area = SeasonBandMath.areaSegments(row.rule.seasons)
         return VStack(alignment: .leading, spacing: 4) {
             FangStack(alignment: .center, spacing: 12) {
-                SpeciesName(species: row.species)
+                SpeciesName(species: row.species).layoutPriority(1)
                 Spacer(minLength: 0)
                 if !status.isEmpty {
-                    Text(status).font(FangStyle.text(.subheadline, bold: true)).foregroundStyle(tint(row))
+                    Text(status).font(FangStyle.text(.subheadline, bold: true)).foregroundStyle(tint(row)).layoutPriority(2)
                 }
             }
             if !segments.isEmpty || !area.isEmpty {

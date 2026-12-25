@@ -144,11 +144,7 @@ struct VerdictSign: View {
 struct VerdictBlock: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let text: VerdictText
-    /// Bei großer Schrift steht nur der Titel oben, der Rest folgt nach der Auswahl (`VerdictBlock.details`).
-    var parts: Parts = .all
     let onOpen: () -> Void
-
-    enum Parts { case all, title, details }
 
     var body: some View {
         Button(action: onOpen) {
@@ -157,10 +153,11 @@ struct VerdictBlock: View {
                     VerdictSign(sign: sign, color: text.color)
                 }
                 VStack(alignment: .leading, spacing: 2) {
-                    if parts != .details { title }
-                    if parts != .title { details }
+                    title
+                    details
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
+                FangChevron().padding(.top, 8)
             }
             .multilineTextAlignment(.leading)
             .contentShape(Rectangle())
@@ -194,7 +191,7 @@ struct VerdictBlock: View {
         }
         (Text(text.checked.map { T("verdict.checked", $0) } ?? T("verdict.noGuarantee")).foregroundColor(FangStyle.sub)
             + Text(verbatim: " ")
-            + Text(T("verdict.rule").glued).fontWeight(.semibold).foregroundColor(FangStyle.chartreuse))
+            + Text(T("verdict.rule").glued).fontWeight(.semibold).foregroundColor(FangStyle.ink))
             .font(FangStyle.font(13))
             .fixedSize(horizontal: false, vertical: true)
             .padding(.top, 2)

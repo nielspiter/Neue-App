@@ -142,7 +142,7 @@ struct CatchResultView: View {
     private var savedMoment: some View {
         SavedMoment(picture: fish, photo: image, species: species, name: speciesName, length: lengthInfo.best ?? 0,
                     measured: measure.isMeasured, isRecord: newRecord, isFirst: measure.isMeasured && chosenSpecies != nil && previous == nil,
-                    previous: previous, shareCard: shareCard, onNext: onRetake, onDone: { onDone(true) })
+                    previous: previous, shareCard: shareCard, onDone: { onDone(true) })
     }
 
     // MARK: Karte
@@ -158,10 +158,6 @@ struct CatchResultView: View {
         } more: {
             extras
                 .padding(.horizontal, FangStyle.gutter)
-        }
-        .overlay(alignment: .topTrailing) {
-            // Neben dem Kreuz statt unter den Angaben: Beispiel bleibt sofort als Beispiel zu erkennen.
-            if isDemo { DemoPill().padding(.trailing, FangStyle.gutter).frame(minHeight: 44) }
         }
         .overlay(alignment: .topLeading) {
             FangCircleButton(symbol: "xmark", label: T("common.close"), onPhoto: fish == nil) { onDone(false) }
@@ -199,15 +195,21 @@ struct CatchResultView: View {
         let large = typeSize.isAccessibilitySize
         let text = VerdictText(outcome: outcome, species: species, region: region, length: lengthInfo, date: now)
         return VStack(alignment: .leading, spacing: 0) {
-            speciesHead.padding(.top, large ? 10 : 14)
+            if isDemo {
+                // Eigene Zeile direkt unter dem Bild: über einem Foto war der Hinweis kaum zu lesen.
+                Text(CoreText.current("demo.pill"))
+                    .font(FangStyle.font(15, .semibold))
+                    .foregroundStyle(FangStyle.warn)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 10)
+            }
+            speciesHead.padding(.top, isDemo ? 4 : (large ? 10 : 14))
             lengthRow(large: large).padding(.top, large ? 4 : 8)
-            VerdictBlock(text: text, parts: large ? .title : .all) { showsRule = true }
+            VerdictBlock(text: text) { showsRule = true }
                 .padding(.top, 14)
                 .animation(reduceMotion ? nil : .easeInOut, value: outcome.verdict)
-            if !large {
-                Rectangle().fill(FangStyle.hairline).frame(height: 1).padding(.top, 14)
-                entryRow
-            }
+            Rectangle().fill(FangStyle.hairline).frame(height: 1).padding(.top, 14)
+            entryRow
             FateSwitch(released: Binding(get: { released }, set: { released = $0; releaseTouched = true }))
                 .padding(.top, large ? 14 : 6)
             if !released, !clear {
@@ -216,10 +218,6 @@ struct CatchResultView: View {
                     .foregroundStyle(FangStyle.bad)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 8)
-            }
-            if large {
-                VerdictBlock(text: text, parts: .details) { showsRule = true }.padding(.top, 16)
-                entryRow
             }
         }
         .onChange(of: clear) { _, new in
@@ -260,18 +258,14 @@ struct CatchResultView: View {
     private var speciesHead: some View {
         Button { pickingSpecies = true } label: {
             VStack(alignment: .leading, spacing: 0) {
-                FangStack(alignment: .firstTextBaseline, spacing: 10) {
+                FangStack(alignment: .center, spacing: 10) {
                     Text(speciesName)
                         .font(FangStyle.font(28, .semibold))
                         .foregroundStyle(FangStyle.ink)
                         .wholeWords(speciesName)
                         .layoutPriority(1)
                     Spacer(minLength: 0)
-                    Text(T("result.species.other"))
-                        .font(FangStyle.font(15, .semibold))
-                        .foregroundStyle(FangStyle.chartreuse)
-                        .lineLimit(1)
-                        .fixedSize()
+                    FangChange(word: T("result.species.other"))
                 }
                 Text(chosenSpecies == nil ? T("confidence.\(analysis.species.confidence)") : T("confidence.confirmed"))
                     .font(FangStyle.font(15))
@@ -284,13 +278,14 @@ struct CatchResultView: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
+        .accessibilityHint(T("result.species.change"))
     }
 
     private var entryRow: some View {
         let place = CatchTable.list(water, bait == .other ? "" : bait.title)
         return Button { editingEntry = true } label: {
             FangRow(title: place.isEmpty ? T("entry.empty") : place, ruled: false) {
-                Text(T("water.at.change")).font(FangStyle.font(15, .semibold)).foregroundStyle(FangStyle.chartreuse)
+                FangChange(word: T("water.at.change"))
             }
         }
         .buttonStyle(.plain)

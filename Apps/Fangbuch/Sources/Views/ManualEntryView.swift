@@ -144,19 +144,19 @@ struct ManualEntryView: View {
     @ViewBuilder private var rows: some View {
         Button { pickingSpecies = true } label: {
             FangRow(title: species?.title ?? T("detail.species")) {
-                action(species == nil ? T("manual.pick") : T("result.species.other"))
+                if species == nil {
+                    Text(T("manual.pick")).font(FangStyle.font(15, .semibold)).foregroundStyle(FangStyle.chartreuse)
+                } else {
+                    FangChange(word: T("result.species.other"))
+                }
             }
         }
         .buttonStyle(.plain)
         Button { editingEntry = true } label: {
             let place = CatchTable.list(water, bait == .other ? "" : bait.title)
-            FangRow(title: place.isEmpty ? T("entry.empty") : place, ruled: false) { action(T("water.at.change")) }
+            FangRow(title: place.isEmpty ? T("entry.empty") : place, ruled: false) { FangChange(word: T("water.at.change")) }
         }
         .buttonStyle(.plain)
-    }
-
-    private func action(_ text: String) -> some View {
-        Text(text).font(FangStyle.font(15, .semibold)).foregroundStyle(FangStyle.chartreuse)
     }
 
     private var extras: some View {

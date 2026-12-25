@@ -2,8 +2,9 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Ein Fang im Fangbuch: oben derselbe Kopf wie auf „Heute“ (Fisch am Lineal, Länge), darunter Urteil, Messwert, Eintrag, Wetter und
-/// Regel. Schwimmt der Fisch wieder, steht oben kein Urteil mehr; die Regel bleibt unten nachzulesen.
+/// Ein Fang im Fangbuch: oben das Bild am Lineal und die Länge, direkt daran, ob sie selbst gemessen ist, und „Neu messen“. Darunter
+/// Urteil, Eintrag und Wetter. Antippen des Urteils öffnet die ganze Regel; schwimmt der Fisch wieder, steht kein Urteil mehr da und die
+/// Regel öffnet sich über eine Zeile unten.
 /// Alles lässt sich nachträglich ändern; Löschen steht allein am Ende.
 /// Jede Änderung (Art, Länge, Tag, Region) rechnet die Einordnung sofort neu, ohne neue KI-Anfrage.
 struct CatchDetailView: View {
@@ -15,7 +16,7 @@ struct CatchDetailView: View {
     @State private var deleteFailed = false
     /// Neue eigene Messung für einen Fang ohne Messwert: beginnt leer, die Schätzung steht nur daneben.
     @State private var typedLength: Double = 0
-    /// Minus und Plus stehen erst nach „Neu messen“ da: Die Zahl steht schon groß oben.
+    /// Minus und Plus stehen erst nach „Nachmessen“ oder „Neu messen“ da: Die Zahl steht schon groß oben.
     @State private var remeasures = false
     @State private var pickingSpecies = false
     /// Neue Länge, die erst nach Bestätigung als „selbst gemessen“ gilt.
@@ -43,6 +44,7 @@ struct CatchDetailView: View {
         ScrollView {
             VStack(spacing: 0) {
                 head
+                measureBlock
                 VStack(alignment: .leading, spacing: 32) {
                     if !item.released || !item.speciesConfirmed {
                         VStack(alignment: .leading, spacing: 6) {
@@ -55,10 +57,10 @@ struct CatchDetailView: View {
                             }
                         }
                     }
-                    lengthBlock
                     entryBlock
                     weatherBlock
-                    rulesBlock
+                    // Das Urteil oben öffnet dieselbe Seite; ohne Urteil führt diese Zeile hin.
+                    if item.released { ruleRow }
                     if let tip = item.analysis?.tip, !tip.isEmpty {
                         Text(tip).font(FangStyle.text(.footnote)).foregroundStyle(FangStyle.sub)
                     }
@@ -112,6 +114,8 @@ struct CatchDetailView: View {
                             titleVisibility: .visible, presenting: pendingLength) { value in
             Button(T("detail.measure.confirm.yes", CatchInsights.cm(value))) {
                 item.confirmMeasured(value)
+                typedLength = 0
+                withAnimation { remeasures = false }
                 pendingLength = nil
             }
             Button(T("common.cancel"), role: .cancel) { pendingLength = nil }
@@ -183,17 +187,14 @@ struct CatchDetailView: View {
     /// Der Fisch am Lineal, die große Zahl, wann und wo. Gibt es ein Foto, öffnet Antippen es ganz.
     private var head: some View {
         VStack(alignment: .leading, spacing: 0) {
-            CatchPicture(item: item, showsMinimum: !item.released, photoHeight: 280)
+            CatchPicture(item: item, showsMinimum: !item.released, tapeUnderPhoto: true, photoHeight: 280)
             CatchHeadline(item: item, now: FangClock.now, isRecord: CatchInsights.isRecord(item, among: catches))
                 .padding(.horizontal, FangStyle.gutter)
                 .padding(.top, 18)
-            if item.photo != nil {
-                FangLink(title: T("detail.photo")) { showsPhoto = true }
-                    .padding(.horizontal, FangStyle.gutter)
-            }
         }
         .contentShape(Rectangle())
         .onTapGesture { if item.photo != nil { showsPhoto = true } }
+        .accessibilityElement(children: .contain)
     }
 
     private var photoSheet: some View {
@@ -209,44 +210,58 @@ struct CatchDetailView: View {
         .fangBackground()
     }
 
-    private var lengthBlock: some View {
-        FangBlock(title: item.measured ? T("result.length.measured") : T("result.measure.action")) {
-            if let estimate = MeasureDraft.estimateText(item.lengthInfo) {
-                Text(T("measure.fromPhoto") + ": ≈\u{00A0}" + estimate)
+    /// Woher die Länge kommt und der Weg, sie zu ändern, direkt unter der Zahl. Erst danach stehen Minus und Plus da.
+    private var measureBlock: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            FangStack(alignment: .center, spacing: 14) {
+                Text(lengthNote)
                     .font(FangStyle.font(15))
                     .foregroundStyle(FangStyle.sub)
                     .fixedSize(horizontal: false, vertical: true)
-            } else if item.lengthCm <= 0 {
-                Text(T("result.length.noReference"))
-                    .font(FangStyle.text(.subheadline))
-                    .foregroundStyle(FangStyle.ink)
-                    .fixedSize(horizontal: false, vertical: true)
+                if !remeasures {
+                    FangLink(title: item.lengthMeasured ? T("measure.again") : T("result.measure.action")) {
+                        withAnimation { remeasures = true }
+                    }
+                    .fixedSize()
+                }
+                Spacer(minLength: 0)
             }
-            if item.lengthMeasured {
-                if remeasures {
+            .frame(minHeight: 44)
+            if remeasures {
+                if item.lengthMeasured {
                     LengthEntry(value: Binding(get: { item.lengthCm }, set: { _ = item.changeLength(to: $0) }))
                 } else {
-                    FangLink(title: T("measure.again")) { withAnimation { remeasures = true } }
-                }
-            } else {
-                LengthEntry(value: $typedLength)
-                Button(typedLength > 0 ? T("measure.apply", CatchInsights.cm(typedLength).glued) : T("measure.apply.empty")) {
-                    pendingLength = typedLength
-                }
+                    LengthEntry(value: $typedLength)
+                    Button(typedLength > 0 ? T("measure.apply", CatchInsights.cm(typedLength).glued) : T("measure.apply.empty")) {
+                        pendingLength = typedLength
+                    }
                     .buttonStyle(FangOutlineButtonStyle())
                     .disabled(typedLength <= 0)
-            }
-            if remeasures || !item.lengthMeasured {
+                }
                 Text(item.lengthMeasured ? T("result.measure.hint") : T("detail.measure.hint"))
                     .font(FangStyle.text(.footnote))
                     .foregroundStyle(FangStyle.sub)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
+        .foregroundStyle(FangStyle.ink)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, FangStyle.gutter)
+    }
+
+    /// „selbst gemessen“, „aus dem Foto: ≈ 49 bis 55 cm“ oder warum es keine Länge gibt.
+    private var lengthNote: String {
+        if item.lengthMeasured { return T("length.measured.word") }
+        if let span = MeasureDraft.estimateText(item.lengthInfo) { return T("length.fromPhoto", span) }
+        return item.photo == nil ? T("manual.length.none") : T("result.length.noReference")
     }
 
     private var entryBlock: some View {
         FangBlock(title: T("log.entry")) {
+            if item.photo != nil {
+                Button { showsPhoto = true } label: { FangRow(title: T("detail.photo"), minHeight: 44) { FangChevron() } }
+                    .buttonStyle(.plain)
+            }
             Button { pickingSpecies = true } label: {
                 FangStack(spacing: 10) {
                     VStack(alignment: .leading, spacing: 2) {
@@ -256,7 +271,7 @@ struct CatchDetailView: View {
                         }
                     }
                     Spacer(minLength: 0)
-                    Text(T("water.at.change")).font(FangStyle.text(.subheadline, bold: true)).foregroundStyle(FangStyle.chartreuse)
+                    FangChange(word: T("water.at.change"))
                 }
                 .frame(minHeight: 48)
                 .contentShape(Rectangle())
@@ -332,19 +347,11 @@ struct CatchDetailView: View {
         }
     }
 
-    private var rulesBlock: some View {
-        FangBlock(title: T("result.rules")) {
-            FangStack(spacing: 8) {
-                Text(T("profile.region")).font(FangStyle.text(.body))
-                Spacer(minLength: 0)
-                Picker(T("profile.region"), selection: Binding(get: { item.region }, set: { item.correct(region: $0) })) {
-                    ForEach(FishingRegion.allCases) { Text($0.title).tag($0) }
-                }
-                .labelsHidden()
-                .tint(FangStyle.chartreuse)
-            }
-            RulesSummary(species: item.fishSpecies, region: item.region, water: item.water)
-            Text(T("rules.stricter")).font(FangStyle.text(.footnote)).foregroundStyle(FangStyle.sub)
+    /// Bundesland, Schonmaß, Schonzeit, amtliche Stelle und eigene Regel stehen zusammen auf einem Blatt.
+    private var ruleRow: some View {
+        Button { showsRule = true } label: {
+            FangRow(title: T("result.rules"), detail: item.region.title, ruled: false) { FangChevron() }
         }
+        .buttonStyle(.plain)
     }
 }

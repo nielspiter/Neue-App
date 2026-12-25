@@ -353,6 +353,22 @@ final class LinealTests: XCTestCase {
         }
     }
 
+    /// Die Zeile sagt, was gilt („Schonzeit ab …“). „laut Tabelle“ steht einmal im Titel und nur, wenn es eine Tabelle gibt.
+    @MainActor
+    func testSeasonRowSaysWhatAppliesAndNamesTheTableOnce() throws {
+        let defaults = UserDefaults.standard
+        let before = defaults.string(forKey: FangLanguage.key)
+        defer { defaults.set(before, forKey: FangLanguage.key) }
+        defaults.set("de", forKey: FangLanguage.key)
+        let now = date(hour: 9)
+        XCTAssertEqual(SeasonToday.statements(targets: [.brown_trout], region: .by, now: now, calendar: calendar).first,
+                       "Bachforelle: Schonzeit ab 1.\u{00A0}Oktober")
+        XCTAssertEqual(SeasonRow.title(region: .by, excluded: false, now: now), "Schonzeiten in Bayern laut Tabelle")
+        XCTAssertEqual(SeasonRow.title(region: .by, excluded: true, now: now), T("calendar.title"))
+        XCTAssertEqual(SeasonRow.title(region: .other, excluded: false, now: now), T("calendar.title"))
+        XCTAssertFalse(T("season.row.closed", "Hecht").contains("Tabelle"))
+    }
+
     // MARK: Bezahlseite
 
     func testPaywallShowsOwnNewestCutout() {

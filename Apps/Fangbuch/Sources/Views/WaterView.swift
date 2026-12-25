@@ -126,7 +126,7 @@ struct WaterView: View {
         return Button { editing = true } label: {
             if known {
                 FangRow(title: T("today.water", water), detail: T("today.bait", bait == .other ? T("water.at.bait.none") : bait.title)) {
-                    Text(T("water.at.change")).font(FangStyle.font(15, .semibold)).foregroundStyle(FangStyle.chartreuse)
+                    FangChange(word: T("water.at.change"))
                 }
             } else {
                 FangRow(title: T("water.at.none"), detail: T("today.water.empty")) { FangChevron() }
@@ -190,10 +190,12 @@ enum FreePhotos {
 }
 
 /// Bild eines Fangs: freigestellt oder gezeichnet am Lineal. Gibt es nur ein Foto, das sich nicht freistellen ließ, steht das Foto groß da,
-/// ohne Lineal: Ein angeschnittener Fisch passte sonst nicht zum Maß.
+/// auf „Heute“ ohne Lineal: Ein angeschnittener Fisch passte sonst nicht zum Maß. In der Fangansicht steht das Lineal darunter wie auf der Fangkarte.
 struct CatchPicture: View {
     let item: Catch
     var showsMinimum = false
+    /// Lineal mit Länge und Schonmaß auch unter einem Foto.
+    var tapeUnderPhoto = false
     var photoHeight: CGFloat = 230
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -205,10 +207,17 @@ struct CatchPicture: View {
                 .overlay { Image(uiImage: photo).resizable().scaledToFill() }
                 .clipped()
                 .accessibilityHidden(true)
+            if tapeUnderPhoto, item.lengthCm > 0 {
+                MeasureTape(top: TapeMath.top(length: item.lengthCm, range: range, minSize: minSize), length: item.lengthCm, range: range,
+                            minSize: minSize)
+                    .padding(.top, 8)
+            }
         } else {
-            FishAtTape(picture: .of(item), length: item.lengthCm, range: range, minSize: showsMinimum ? item.minSizeCm : 0)
+            FishAtTape(picture: .of(item), length: item.lengthCm, range: range, minSize: minSize)
         }
     }
+
+    private var minSize: Double { showsMinimum ? item.minSizeCm : 0 }
 
     private var range: ClosedRange<Double>? {
         if case .estimated(let low, _, let high) = item.lengthInfo, low < high { return low...high }
@@ -245,7 +254,12 @@ struct CatchHeadline: View {
                     .font(FangStyle.font(15))
                     .foregroundStyle(FangStyle.sub)
                 if isRecord {
-                    Text(T("record.new")).font(FangStyle.font(15, .semibold)).foregroundStyle(FangStyle.chartreuse)
+                    // Eine Auszeichnung, kein Verweis: darum in Schriftfarbe mit dem Zeichen der Rekorde.
+                    HStack(spacing: 5) {
+                        Image(systemName: "trophy.fill").font(.system(size: 12)).accessibilityHidden(true)
+                        Text(T("record.new")).font(FangStyle.font(15, .semibold))
+                    }
+                    .foregroundStyle(FangStyle.ink)
                 }
             }
             .multilineTextAlignment(large ? .leading : .trailing)
@@ -264,6 +278,12 @@ struct CatchHeadline: View {
 
 /// Eine Zeile Schonzeiten, führt zum Kalender.
 struct SeasonRow: View {
+    /// „laut Tabelle“ steht einmal im Titel und nur dort, wo die Zeile darunter wirklich aus einer Tabelle kommt (reine Logik, getestet).
+    static func title(region: FishingRegion, excluded: Bool, now: Date = FangClock.now) -> String {
+        guard !excluded, RulesTables.table(for: region, now: now) != nil else { return T("calendar.title") }
+        return T("season.row.title", region.title)
+    }
+
     let profile: AnglerProfile
     var water = ""
     let now: Date
@@ -275,7 +295,7 @@ struct SeasonRow: View {
         NavigationLink {
             SeasonCalendarView(region: profile.region, targets: profile.targets)
         } label: {
-            FangRow(title: profile.region == .other ? T("calendar.title") : T("season.row.title", profile.region.title),
+            FangRow(title: Self.title(region: profile.region, excluded: excluded != nil, now: now),
                     detail: excluded.map { T($0) } ?? SeasonToday.line(targets: profile.targets, region: profile.region, now: now),
                     ruled: ruled) { FangChevron() }
         }
@@ -328,7 +348,8 @@ enum SeasonToday {
         return best.map { ($0.species, $0.from) }
     }
 
-    /// Eine Zeile zur Schonzeit: was laut Tabelle heute geschont ist, sonst die nächste Schonzeit. Nie „keiner ist geschont“.
+    /// Eine Zeile zur Schonzeit: was heute geschont ist, sonst die nächste Schonzeit. Nie „keiner ist geschont“.
+    /// Woher das stammt, sagt jede Seite einmal selbst (Titel der Zeile, Fußzeile, amtliche Stelle).
     static func line(targets: [FishSpecies], region: FishingRegion, now: Date = FangClock.now,
                      calendar: Calendar = RuleCheck.calendar) -> String {
         guard RulesTables.table(for: region, now: now) != nil else { return T("region.notVerified") }

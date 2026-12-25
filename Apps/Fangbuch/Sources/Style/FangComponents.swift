@@ -126,6 +126,8 @@ struct FangOutlineButtonStyle: ButtonStyle {
 
 /// Zweiter Weg unter dem Hauptknopf: nur Text in Petrol.
 struct FangTextButtonStyle: ButtonStyle {
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(FangStyle.font(17, .semibold))
@@ -133,6 +135,8 @@ struct FangTextButtonStyle: ButtonStyle {
             .minimumScaleFactor(0.7)
             .multilineTextAlignment(.center)
             .foregroundStyle(FangStyle.chartreuse)
+            // Bei großer Schrift füllt der Text die Mindesthöhe aus und klebte sonst am Knopf darüber.
+            .padding(.vertical, typeSize.isAccessibilitySize ? 14 : 0)
             .frame(maxWidth: .infinity, minHeight: 46)
             .opacity(configuration.isPressed ? 0.6 : 1)
             .contentShape(Rectangle())

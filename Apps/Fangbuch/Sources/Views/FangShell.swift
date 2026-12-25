@@ -56,7 +56,8 @@ struct FangShell: View {
                     .background(FangStyle.chartreuse, in: Capsule())
                 word(scanTitle)
             }
-            .foregroundStyle(FangStyle.chartreuse)
+            // Das Wort bleibt neutral: Petrol beschriftet ist nur der gewählte Reiter.
+            .foregroundStyle(FangStyle.sub)
             .frame(maxWidth: .infinity, minHeight: 48, alignment: .top)
             .contentShape(Rectangle())
         }

@@ -152,25 +152,40 @@ struct ProfileScreen: View {
 
     private var rulesSection: some View {
         Section {
+            // Überschrift und Hinweis sind eigene Zeilen: So beginnen sie genau dort, wo die Zeilen beginnen.
+            FangLabel(T("me.section.rules"))
+                .padding(.top, 24)
+                .padding(.bottom, 4)
+                .meRow()
             link(T("profile.section.baits"), String(profile.baits.count), .baits)
             link(T("calendar.title"), "", .calendar)
             // Ohne belegte Schonzeit gibt es keine Erinnerung, also auch keinen Schalter.
-            if profile.region.hasProvenRules { SeasonReminderToggle(profile: profile) }
+            if profile.region.hasProvenRules {
+                SeasonReminderToggle(profile: profile)
+                    .padding(.vertical, 8)
+                    .frame(maxWidth: .infinity, minHeight: 49, alignment: .leading)
+                    .overlay(alignment: .bottom) { Rectangle().fill(FangStyle.hairline).frame(height: FangStyle.hair) }
+                    .meRow()
+            }
             ForEach(clubRules, id: \.0) { entry in
                 valueRow(T("me.club", entry.0.title), entry.1.summary, symbol: nil).meRow()
             }
-        } header: {
-            Text(T("me.section.rules"))
-        } footer: {
             VStack(alignment: .leading, spacing: 8) {
                 if let table = RulesTables.table(for: profile.region) {
-                    Link(table.coverageText, destination: table.sourceURL).multilineTextAlignment(.leading)
+                    Link(table.coverageText, destination: table.sourceURL)
+                        .foregroundStyle(FangStyle.chartreuse)
+                        .multilineTextAlignment(.leading)
                 } else {
                     Text(T("rules.notVerified", profile.region.phrase))
                 }
                 Text(T("me.book.footer"))
             }
-            .font(.footnote)
+            .font(FangStyle.font(13))
+            .foregroundStyle(FangStyle.sub)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, 12)
+            .padding(.bottom, 8)
+            .meRow()
         }
     }
 
