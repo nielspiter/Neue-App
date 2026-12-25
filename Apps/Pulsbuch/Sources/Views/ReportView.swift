@@ -86,11 +86,13 @@ struct ReportView: View {
 
     /// Was gratis ist, steht direkt am Knopf und wörtlich so auf der Premium-Seite.
     private var notes: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        let isLarge = dynamicTypeSize.isAccessibilitySize
+        return VStack(alignment: isLarge ? .leading : .center, spacing: 0) {
             Text(T("report.pdf.free")).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
                 .fixedSize(horizontal: false, vertical: true)
-            NotADoctorLine()
+            NotADoctorLine(alignment: isLarge ? .leading : .center)
         }
+        .multilineTextAlignment(isLarge ? .leading : .center)
     }
 
     // MARK: Ein Band je Tageszeit

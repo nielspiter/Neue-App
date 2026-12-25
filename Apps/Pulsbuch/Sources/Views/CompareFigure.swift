@@ -101,9 +101,17 @@ struct CompareFigure: View {
 
     private func side(_ mean: Average, title: String, index: Int, plan: CompareLayout, size: CGFloat, showsGoal: Bool) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(title).font(Praxis.text(17, .semibold)).foregroundStyle(Praxis.ink)
-                .lineLimit(isLarge ? nil : 1).minimumScaleFactor(0.7)
-                .padding(.trailing, 6)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(Praxis.text(17, .semibold)).foregroundStyle(Praxis.ink)
+                    .lineLimit(isLarge ? nil : 1).minimumScaleFactor(0.7)
+                // Das Urteil steht als Wort da, nicht nur als Farbe.
+                if let target = comparison.target {
+                    Text(verdict(mean)).font(Praxis.text(15, .semibold, relativeTo: .footnote))
+                        .foregroundStyle(target.check(mean).isUnder ? Praxis.ink : Praxis.over)
+                        .lineLimit(isLarge ? nil : 1).minimumScaleFactor(0.7)
+                }
+            }
+            .padding(.trailing, 6)
             GeometryReader { geo in
                 drawing(mean, index: index, plan: plan, size: size, width: geo.size.width, showsGoal: showsGoal)
             }

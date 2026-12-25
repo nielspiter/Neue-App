@@ -100,17 +100,17 @@ struct OfferView: View {
             ScrollViewReader { proxy in
                 // Preise, Bedingungen und Knopf stehen immer ganz da: Wird es eng, wird das Bild flacher, danach rollt alles mit.
                 FittingPage(sizes: [1.9, 1.5, 1.1], isPinned: isLarge) { unit in
-                    VStack(alignment: .leading, spacing: isLarge ? 28 : 16) {
+                    VStack(alignment: .leading, spacing: isLarge ? 28 : Self.gap(unit)) {
                         if isLarge {
-                            // Größte Schrift: erst Preis und Bedingungen, dann Bild und Umfang. Unten bleibt nur der Knopf fest.
-                            title; plans; terms; picture(1.9); benefits
+                            // Größte Schrift: erst was Premium ist, dann Preis und Bedingungen, dann das Bild. Unten bleibt nur der Knopf fest.
+                            title; benefits; plans; terms; picture(1.9)
                             linkRows.id("end")
                         } else {
                             picture(unit); benefits; plans; terms
                         }
                     }
                     .padding(.horizontal, Praxis.gutter)
-                    .padding(.top, isLarge ? 16 : 14)
+                    .padding(.top, isLarge ? 16 : Self.gap(unit) - 4)
                     .padding(.bottom, isLarge ? 24 : 10)
                 } foot: { footer }
                 .onAppear {
@@ -154,6 +154,9 @@ struct OfferView: View {
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityAddTraits(.isHeader)
     }
+
+    /// Wird es eng, rücken zuerst die Abstände zusammen: Das Bild hat eine Mindesthöhe, und die Verweise unten sollen nicht rollen.
+    private static func gap(_ unit: CGFloat) -> CGFloat { unit > 1.8 ? 16 : unit > 1.4 ? 11 : 8 }
 
     private var headline: String { T("paywall.headline", period.days ?? 90) }
 

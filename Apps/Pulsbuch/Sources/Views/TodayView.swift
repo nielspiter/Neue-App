@@ -77,11 +77,13 @@ struct TodayView: View {
     }
 
     /// Alles auf der Seite außer den Strichen der Woche: Zeile zur Messung, Zahlen, Urteil, Legende und Abstände.
-    private static let aroundWeek: CGFloat = 340
+    private static let aroundWeek: CGFloat = 314
     private static let smallest: CGFloat = 96
+    /// Der Block „Zweite Messung in“ mit seinem Abstand.
+    private static let pause: CGFloat = 150
 
     /// Höhe der Striche: so viel, dass die Seite ohne Rollen passt.
-    private func field(_ page: CGFloat) -> CGFloat { min(max(page - Self.aroundWeek, Self.smallest), 200) }
+    private func field(_ page: CGFloat) -> CGFloat { min(max(page - Self.aroundWeek, Self.smallest), 208) }
 
     /// Geprüft wird jede einzelne Messung, nie das Mittel, das groß auf der Seite steht.
     private func urgent(now: Date) -> ReadingValue? {
@@ -99,7 +101,12 @@ struct TodayView: View {
             if let urgent {
                 VeryHighNotice(value: urgent.pressure).padding(.top, 28)
             } else if let due {
-                SecondReadingBlock(due: due).padding(.top, 36)
+                SecondReadingBlock(due: due).padding(.top, isLarge ? 36 : 28)
+                // Die Woche bleibt darunter stehen, wenn sie ohne Rollen passt.
+                if !isLarge, size.height - Self.aroundWeek - Self.pause >= Self.smallest {
+                    Spacer(minLength: 20)
+                    week(sitting, now: now, height: field(size.height - Self.pause))
+                }
             } else {
                 Spacer(minLength: isLarge ? 28 : 20)
                 if let next { nextLine(next).padding(.bottom, 28) }

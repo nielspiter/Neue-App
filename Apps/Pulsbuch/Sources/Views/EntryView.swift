@@ -125,18 +125,19 @@ struct EntryView: View {
         VStack(spacing: 0) {
             ScrollViewReader { proxy in
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 16) {
-                        numbers(sizes)
+                    VStack(alignment: .leading, spacing: isVeryHigh ? 12 : 16) {
+                        if isVeryHigh, !isLarge { numberRow } else { numbers(sizes) }
                         message
                         if isVeryHigh { VeryHighNotice().id("veryhigh") }
                     }
                     .padding(.horizontal, Praxis.gutter)
-                    .padding(.top, isLarge ? 12 : 20)
+                    .padding(.top, isLarge ? 12 : isVeryHigh ? 4 : 20)
                     .padding(.bottom, 16)
                 }
                 .scrollBounceBehavior(.basedOnSize)
                 .onChange(of: isVeryHigh) { _, high in
-                    guard high else { return }
+                    // Bei normaler Schrift stehen Zahlen und Hinweis zusammen da, nur größte Schrift rollt.
+                    guard high, isLarge else { return }
                     withAnimation { proxy.scrollTo("veryhigh", anchor: .bottom) }
                 }
             }
@@ -215,6 +216,28 @@ struct EntryView: View {
         .frame(height: sizes.full)
     }
 
+    /// Sehr hoher Wert: Die drei Zahlen rücken in eine Zeile, damit sie über dem Hinweis ganz zu sehen bleiben.
+    private var numberRow: some View {
+        HStack(alignment: .top, spacing: 12) {
+            ForEach([Field.systolic, .diastolic, .pulse], id: \.self) { field in
+                let value = text(of: field)
+                let isActive = active == field
+                Button { select(field) } label: {
+                    VStack(alignment: .leading, spacing: 7) {
+                        Text(name(field)).font(Praxis.text(15, isActive ? .semibold : .regular, relativeTo: .footnote, max: 18))
+                            .foregroundStyle(isActive ? Praxis.accent : Praxis.mute)
+                        InkNumber(value.isEmpty ? "–" : value, size: 52, color: value.isEmpty ? Praxis.mute : color(field))
+                            .frame(height: InkMetrics("0", size: 52).height, alignment: .bottom)
+                        Capsule().fill(isActive ? Praxis.accent : .clear).frame(width: InkMetrics("000", size: 52).width, height: 2.5)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
+                }
+                .modifier(FieldButton(name: "\(name(field)), \(unit(field))", value: value, isActive: isActive, id: "entry.\(field)") { select(field) })
+            }
+        }
+    }
+
     private static let bar: CGFloat = 24
 
     /// Die Zahlen werden zum Strich: von jeder läuft eine feine Linie zu seinem Ende.
@@ -268,6 +291,15 @@ struct EntryView: View {
 
     private func color(_ field: Field) -> Color { active == field && replaces ? Praxis.mute : Praxis.ink }
 
+    /// „Oben“ und „Unten“ beginnen auf derselben Höhe, hinter der breiteren der beiden Zahlen.
+    private func nameColumn(_ size: CGFloat, width: CGFloat) -> CGFloat {
+        let widths = [Field.systolic, .diastolic].map { field -> CGFloat in
+            let sample = field == .systolic ? "000" : "00", value = text(of: field)
+            return InkMetrics(value.isEmpty ? sample : value, size: fittedSize(field, sample: sample, size: size, width: width)).width
+        }
+        return (widths.max() ?? 0) + 18
+    }
+
     /// Eine Zahl, dahinter Name und Einheit. Aktiv: Marke hinter der Zahl, Linie darunter und Name in Violett. Noch leer: eine Linie, auf
     /// der die Zahl stehen wird.
     private func numberField(_ field: Field, sample: String, size full: CGFloat, width: CGFloat) -> some View {
@@ -277,11 +309,12 @@ struct EntryView: View {
         let small = Praxis.size(15, relativeTo: .footnote, max: 22)
         let size = fittedSize(field, sample: sample, size: full, width: width)
         // Die Linie zum Strich läuft auf der Unterkante des unteren Werts: Seine Worte stehen etwas darüber.
-        let lift: CGFloat = field == .diastolic ? 8 : 0
+        let lift: CGFloat = field == .diastolic ? 12 : 0
         let height = InkMetrics("0", size: full).height
         let ink = InkMetrics(value, size: size)
         let line = value.isEmpty ? InkMetrics(sample, size: size).width : ink.width
         let tint = isActive ? Praxis.accent : Praxis.mute
+        let names = field == .pulse ? line + 18 : max(nameColumn(full, width: width), line + 18)
         return Button { select(field) } label: {
             ZStack(alignment: .topLeading) {
                 InkNumber(value, size: size, color: color(field)).offset(y: height - ink.height)
@@ -289,9 +322,9 @@ struct EntryView: View {
                     Capsule().fill(isActive ? Praxis.accent : Praxis.dusk).frame(width: line + 4, height: isActive ? 2.5 : 1.5).offset(y: height + 7)
                 }
                 if isActive { Caret(height: ink.height).offset(x: value.isEmpty ? 0 : ink.width + 6, y: height - ink.height) }
-                BaseText(text: name(field), size: label, weight: isActive ? .semibold : .regular, color: tint, x: line + 18,
+                BaseText(text: name(field), size: label, weight: isActive ? .semibold : .regular, color: tint, x: names,
                          baseline: height - lift - small * 1.35)
-                BaseText(text: unit(field), size: small, color: tint, x: line + 18, baseline: height - lift)
+                BaseText(text: unit(field), size: small, color: tint, x: names, baseline: height - lift)
             }
             .frame(width: width, height: height + 12, alignment: .topLeading)
             .contentShape(Rectangle())

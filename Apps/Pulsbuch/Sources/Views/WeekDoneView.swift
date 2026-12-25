@@ -28,7 +28,7 @@ struct WeekDoneView: View {
             .padding(.horizontal, Praxis.gutter)
             .padding(.top, 6)
             .padding(.bottom, 8)
-            FittingPage(sizes: [190, 150, 110]) { height in
+            FittingPage(sizes: [226, 180, 130]) { height in
                 page(columns, height: height)
             } foot: {
                 Button(T("week.report"), action: onReport)

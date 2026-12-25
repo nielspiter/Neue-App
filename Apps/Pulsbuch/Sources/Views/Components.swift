@@ -26,12 +26,14 @@ struct VeryHighNotice: View {
 
 /// Hinweis „misst nicht, ersetzt keinen Arzt“.
 struct NotADoctorLine: View {
+    var alignment: Alignment = .leading
+
     var body: some View {
         Text(T("disclaimer.short"))
             .font(Praxis.text(15, relativeTo: .footnote))
             .foregroundStyle(Praxis.mute)
             .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: .infinity, alignment: alignment)
     }
 }
 
