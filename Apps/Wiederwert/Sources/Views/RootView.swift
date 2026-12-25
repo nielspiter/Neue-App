@@ -182,8 +182,8 @@ struct RootView: View {
                     // Liste (Ablauf schließen), nicht zur leeren Kamera. Neues Foto derselben Sache bleibt die Kamera.
                     onPutAway: sequenceEntry != nil ? { scan.close() } : nil
                 )
-                .shotFrame()
             }
+            .shotFrame()
         }
         .fullScreenCover(isPresented: $showBargain) {
             ScanFlowView<ResaleAnalysis, BargainResultView>(
@@ -197,8 +197,8 @@ struct RootView: View {
                     onRetake: { retake(scan.retake, close: scan.close) },
                     onDone: { scan.close() }
                 )
-                .shotFrame()
             }
+            .shotFrame()
         }
     }
 

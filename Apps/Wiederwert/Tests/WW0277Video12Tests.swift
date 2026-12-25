@@ -304,7 +304,7 @@ final class WW0277Video12Tests: XCTestCase {
         XCTAssertFalse(views.contains("URLSession"), "nichts wird von selbst eingestellt")
         XCTAssertTrue(views.contains("PlatformOpening.openOnDevice(boerse: boerse)"), "Übergabe an App oder Webseite")
         XCTAssertTrue(views.contains("EbayConnectCard(item: item)"), "eBay nur über den vorhandenen Weg")
-        XCTAssertTrue(views.contains("if route == .ebayDirect {"))
+        XCTAssertTrue(views.contains("if way.direct {"))
         let root = try source("Sources/Views/RootView.swift")
         XCTAssertTrue(root.contains("onAnalyzeAll: NewFlow.isOn || Video12Offer.isOn ? { startSequence() } : nil"))
         XCTAssertTrue(root.contains("presetImages: scanPreset"), "Auswertung weiter über den Ablauf des Kerns")
