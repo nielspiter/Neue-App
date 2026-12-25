@@ -174,7 +174,7 @@ def hotel():
     b.linie([(0.36, 0.16), (0.60, 0.16)], '#7C838D', 0.009); b.box(0.50, 0.16, 0.59, 0.44, 0.004, fill='#F2C9A0'); b.linie([(0.50, 0.39), (0.59, 0.39)], WEISS, 0.012)
     b.rund(0.40, 0.18, 0.008, fill=INK); b.d.ellipse([0.375 * W, 0.19 * H, 0.425 * W, 0.255 * H], outline='#C9953A', width=int(0.010 * W)); b.linie([(0.40, 0.255), (0.40, 0.40)], '#C9953A', 0.011); b.linie([(0.40, 0.35), (0.43, 0.35)], '#C9953A', 0.010); b.linie([(0.40, 0.39), (0.43, 0.39)], '#C9953A', 0.010)
     b.schatten(0.66, 0.91, 0.98, 0.97); b.box(0.66, 0.89, 0.97, 0.93, 0.012, fill='#9A6B3E'); b.box(0.70, 0.79, 0.77, 0.89, 0.012, fill=WEISS); b.oval(0.70, 0.775, 0.77, 0.805, fill='#6B4A2E'); b.oval(0.80, 0.84, 0.92, 0.90, fill='#F7F8FA'); b.oval(0.83, 0.80, 0.90, 0.88, fill='#DBA25A')
-    ort(hotel__zimmer=(0.145, 0.25), hotel__schluessel=(0.40, 0.32), hotel__bett=(0.45, 0.68), hotel__fruehstueck=(0.80, 0.90), hotel__handtuch=(0.545, 0.27), hotel__aufzug=(0.82, 0.45))
+    ort(hotel__schluessel=(0.40, 0.32), hotel__bett=(0.45, 0.68), hotel__fruehstueck=(0.80, 0.90), hotel__handtuch=(0.545, 0.27), hotel__aufzug=(0.82, 0.45))
     return b
 
 
@@ -255,7 +255,7 @@ def kueche():
     b.linie([(0.56, 0.12), (0.76, 0.12)], STAHL, 0.010)
     b.linie([(0.62, 0.12), (0.62, 0.27)], '#8E96A1', 0.010); b.oval(0.592, 0.25, 0.648, 0.36, fill='#A9B0B9'); b.oval(0.602, 0.265, 0.638, 0.335, fill='#C9CED5')
     b.linie([(0.70, 0.12), (0.70, 0.27)], '#9A6B3E', 0.010); b.box(0.678, 0.26, 0.722, 0.37, 0.010, fill='#B9824C')
-    ort(kueche__kuehlschrank=(0.14, 0.62), kueche__herd=(0.435, 0.78), kueche__topf=(0.43, 0.43), kueche__loeffel=(0.62, 0.31), kueche__spuele=(0.80, 0.55))
+    ort(kueche__kuehlschrank=(0.14, 0.62), kueche__herd=(0.36, 0.512), kueche__topf=(0.43, 0.43), kueche__loeffel=(0.62, 0.31), kueche__spuele=(0.80, 0.55))
     return b
 
 

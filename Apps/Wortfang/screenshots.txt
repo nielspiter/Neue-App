@@ -1,44 +1,65 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
-1-begruessung -shotStage 0
-1-fragebogen-sprache -shotStage 0 -shotQuestion 1
-2-plan -shotStage 1 -learn.language it
+# 01 bis 11 heißen wie die Bilder im Meisterentwurf. Leerzustände stehen vorn: Beispieldaten bleiben danach auf dem Gerät.
+light
 # Erster Start des Hauptbereichs blieb im Simulator leer (Lauf 50305607794): einmal vorweg, das zweite Foto ersetzt das erste.
-3-heute -shotStage 2 -seedDemo YES -learn.language it
-3-heute -shotStage 2 -seedDemo YES -learn.language it
-# Ohne Beispieldaten in Spanisch: erster Tag mit Startpaket (die Beispiel-Szene gibt es nur für Italienisch).
-3-heute-erster-tag -shotStage 2 -learn.language es
-4-tagesrunde -shotStage 2 -seedDemo YES -learn.language it -shotOpen round
-4-runde-hoeren -shotStage 2 -seedDemo YES -learn.language it -shotOpen round -shotTask hoeren
-4-runde-satz -shotStage 2 -seedDemo YES -learn.language it -shotOpen round -shotTask satz
-4-runde-tippen -shotStage 2 -seedDemo YES -learn.language it -shotOpen round -shotTask tippen
-4-runde-paare -shotStage 2 -seedDemo YES -learn.language it -shotOpen round -shotTask paare
-4-runde-geschafft -shotStage 2 -seedDemo YES -learn.language it -shotOpen round -shotTask fertig
-5-szenen -shotStage 2 -seedDemo YES -learn.language it -startTab scenes
-6-szene -shotStage 2 -seedDemo YES -learn.language it -shotOpen scene
-6-szene-startpaket -shotStage 2 -seedDemo YES -learn.language it -shotOpen starter
-7-woerter -shotStage 2 -seedDemo YES -learn.language it -startTab words
-8-ich -shotStage 2 -seedDemo YES -learn.language it -startTab me
-9-fangen-ergebnis -shotStage 2 -seedDemo YES -learn.language it -shotScan YES
-9-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
-9-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+00-erster-tag -shotStage 2 -learn.language es
+00-erster-tag -shotStage 2 -learn.language es
+00-erster-tag-fotos -shotStage 2 -learn.language es -startTab scenes
+00-erster-tag-woerter -shotStage 2 -learn.language es -startTab words
+00-erster-tag-ich -shotStage 2 -learn.language es -startTab me
+# Der Reihe nach wie im Entwurf.
+01-einstieg -shotStage 0
+01b-frage -shotStage 0 -shotIntro YES
+01c-frage-2 -shotStage 0 -shotIntro YES -shotQuestion 1
+01d-plan -shotStage 1 -learn.language it
+02-heute -shotStage 2 -seedDemo YES -learn.language it
+03-runde -shotStage 2 -seedDemo YES -learn.language it -shotOpen round -shotIndex 2
+03b-runde-richtig -shotStage 2 -seedDemo YES -learn.language it -shotOpen round -shotIndex 2 -shotAntwort richtig
+03c-runde-falsch -shotStage 2 -seedDemo YES -learn.language it -shotOpen round -shotIndex 2 -shotAntwort falsch
+03d-hoeren -shotStage 2 -seedDemo YES -learn.language it -shotOpen round -shotTask hoeren
+03d-tippen -shotStage 2 -seedDemo YES -learn.language it -shotOpen round -shotTask tippen
+03d-satz -shotStage 2 -seedDemo YES -learn.language it -shotOpen round -shotTask satz
+03d-sprechen -shotStage 2 -seedDemo YES -learn.language it -shotOpen round -shotTask sprechen
+04-ergebnis -shotStage 2 -seedDemo YES -learn.language it -shotScan YES
+04b-zustimmung -shotStage 2 -seedDemo YES -learn.language it -shotScan YES -shotConsent YES
+05-fotos -shotStage 2 -seedDemo YES -learn.language it -startTab scenes
+05b-foto -shotStage 2 -seedDemo YES -learn.language it -shotOpen scene
+05c-startpaket -shotStage 2 -seedDemo YES -learn.language it -shotOpen starter
+06-bezahlseite -shotStage 2 -seedDemo YES -learn.language it -showPaywall YES
+09-woerter -shotStage 2 -seedDemo YES -learn.language it -startTab words -shotWort bicchiere
+10-ich -shotStage 2 -seedDemo YES -learn.language it -startTab me -reminder.enabled YES
+11-geschafft -shotStage 2 -seedDemo YES -learn.language it -shotOpen round -shotTask fertig
+# Paare gibt es erst ab 10 Wörtern je Runde, die Beispielrunde hat 8.
 # Größte Schrift.
+g-einstieg -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 g-plan -shotStage 1 -learn.language it -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-g-heute -shotStage 2 -seedDemo YES -learn.language it -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-g-tagesrunde -shotStage 2 -seedDemo YES -learn.language it -shotOpen round -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-g-runde-geschafft -shotStage 2 -seedDemo YES -learn.language it -shotOpen round -shotTask fertig -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-g-szenen -shotStage 2 -seedDemo YES -learn.language it -startTab scenes -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+07-heute-groesste-schrift -shotStage 2 -seedDemo YES -learn.language it -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g-runde -shotStage 2 -seedDemo YES -learn.language it -shotOpen round -shotIndex 2 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g-runde-falsch -shotStage 2 -seedDemo YES -learn.language it -shotOpen round -shotIndex 2 -shotAntwort falsch -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g-tippen -shotStage 2 -seedDemo YES -learn.language it -shotOpen round -shotTask tippen -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g-satz -shotStage 2 -seedDemo YES -learn.language it -shotOpen round -shotTask satz -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g-geschafft -shotStage 2 -seedDemo YES -learn.language it -shotOpen round -shotTask fertig -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g-ergebnis -shotStage 2 -seedDemo YES -learn.language it -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g-fotos -shotStage 2 -seedDemo YES -learn.language it -startTab scenes -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g-woerter -shotStage 2 -seedDemo YES -learn.language it -startTab words -shotWort bicchiere -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 g-ich -shotStage 2 -seedDemo YES -learn.language it -startTab me -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-g-fangen-ergebnis -shotStage 2 -seedDemo YES -learn.language it -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-g-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-# Fremdsprachen: Polnisch (Mehrzahlformen, lange Wörter) und Französisch.
-f-pl-ich -shotStage 2 -seedDemo YES -learn.language it -app.language pl -AppleLanguages (pl) -startTab me
-f-pl-runde -shotStage 2 -seedDemo YES -learn.language it -app.language pl -AppleLanguages (pl) -shotOpen round
-f-pl-bezahlseite -shotStage 2 -seedDemo YES -app.language pl -AppleLanguages (pl) -showPaywall YES
-f-fr-szenen -shotStage 2 -seedDemo YES -learn.language it -app.language fr -AppleLanguages (fr) -startTab scenes
-f-fr-runde -shotStage 2 -seedDemo YES -learn.language it -app.language fr -AppleLanguages (fr) -shotOpen round
+g-bezahlseite -shotStage 2 -seedDemo YES -learn.language it -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+# Engste Seiten auf Französisch und Polnisch (lange Wörter, Mehrzahlformen).
+f-fr-heute -shotStage 2 -seedDemo YES -learn.language it -app.language fr -AppleLanguages (fr)
+f-fr-runde-falsch -shotStage 2 -seedDemo YES -learn.language it -shotOpen round -shotIndex 2 -shotAntwort falsch -app.language fr -AppleLanguages (fr)
+f-fr-ergebnis -shotStage 2 -seedDemo YES -learn.language it -shotScan YES -app.language fr -AppleLanguages (fr)
+f-fr-ich -shotStage 2 -seedDemo YES -learn.language it -startTab me -app.language fr -AppleLanguages (fr)
+f-fr-bezahlseite -shotStage 2 -seedDemo YES -learn.language it -showPaywall YES -app.language fr -AppleLanguages (fr)
+f-fr-einstieg -shotStage 0 -app.language fr -AppleLanguages (fr)
+f-pl-heute -shotStage 2 -seedDemo YES -learn.language it -app.language pl -AppleLanguages (pl)
+f-pl-runde-falsch -shotStage 2 -seedDemo YES -learn.language it -shotOpen round -shotIndex 2 -shotAntwort falsch -app.language pl -AppleLanguages (pl)
+f-pl-ergebnis -shotStage 2 -seedDemo YES -learn.language it -shotScan YES -app.language pl -AppleLanguages (pl)
+f-pl-ich -shotStage 2 -seedDemo YES -learn.language it -startTab me -app.language pl -AppleLanguages (pl)
+f-pl-bezahlseite -shotStage 2 -seedDemo YES -learn.language it -showPaywall YES -app.language pl -AppleLanguages (pl)
+f-pl-einstieg -shotStage 0 -app.language pl -AppleLanguages (pl)
 # App-Store-Bilder je Sprache (Lernsprache passend zur Oberfläche gewählt).
 s-en-heute -shotStage 2 -seedDemo YES -learn.language it -app.language en -AppleLanguages (en)
-s-en-fangen -shotStage 2 -seedDemo YES -learn.language it -app.language en -AppleLanguages (en) -shotScan YES
+s-en-fangen -shotStage 2 -seedDemo YES -learn.language it -shotScan YES -app.language en -AppleLanguages (en)
 s-fr-heute -shotStage 2 -seedDemo YES -learn.language it -app.language fr -AppleLanguages (fr)
 s-es-heute -shotStage 2 -seedDemo YES -learn.language it -app.language es -AppleLanguages (es)
 s-it-heute -shotStage 2 -seedDemo YES -learn.language es -app.language it -AppleLanguages (it)
@@ -46,11 +67,16 @@ s-pt-heute -shotStage 2 -seedDemo YES -learn.language it -app.language pt -Apple
 s-nl-heute -shotStage 2 -seedDemo YES -learn.language it -app.language nl -AppleLanguages (nl)
 s-pl-heute -shotStage 2 -seedDemo YES -learn.language it -app.language pl -AppleLanguages (pl)
 dark
-3-heute-dunkel -shotStage 2 -seedDemo YES -learn.language it
-4-tagesrunde-dunkel -shotStage 2 -seedDemo YES -learn.language it -shotOpen round
-5-szenen-dunkel -shotStage 2 -seedDemo YES -learn.language it -startTab scenes
-6-szene-dunkel -shotStage 2 -seedDemo YES -learn.language it -shotOpen scene
-7-woerter-dunkel -shotStage 2 -seedDemo YES -learn.language it -startTab words
-8-ich-dunkel -shotStage 2 -seedDemo YES -learn.language it -startTab me
-9-fangen-ergebnis-dunkel -shotStage 2 -seedDemo YES -learn.language it -shotScan YES
-9-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
+d-einstieg -shotStage 0
+08-heute-dunkel -shotStage 2 -seedDemo YES -learn.language it
+d-runde -shotStage 2 -seedDemo YES -learn.language it -shotOpen round -shotIndex 2
+d-runde-richtig -shotStage 2 -seedDemo YES -learn.language it -shotOpen round -shotIndex 2 -shotAntwort richtig
+d-runde-falsch -shotStage 2 -seedDemo YES -learn.language it -shotOpen round -shotIndex 2 -shotAntwort falsch
+d-ergebnis -shotStage 2 -seedDemo YES -learn.language it -shotScan YES
+d-fotos -shotStage 2 -seedDemo YES -learn.language it -startTab scenes
+d-foto -shotStage 2 -seedDemo YES -learn.language it -shotOpen scene
+d-woerter -shotStage 2 -seedDemo YES -learn.language it -startTab words -shotWort bicchiere
+d-ich -shotStage 2 -seedDemo YES -learn.language it -startTab me
+d-geschafft -shotStage 2 -seedDemo YES -learn.language it -shotOpen round -shotTask fertig
+d-bezahlseite -shotStage 2 -seedDemo YES -learn.language it -showPaywall YES
+light

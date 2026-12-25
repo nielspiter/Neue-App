@@ -11,10 +11,10 @@ enum AppRecipe {
     /// Titel links · Bezahlseite calm · Analyse rings. Die eigene Fünfer-Leiste steht in `RootView`.
     static let theme: Theme = {
         var theme = Theme(
-            // Haupttasten im Kern so schwarz wie in der App; Mohnrot bleibt Schrift- und Zeichenfarbe (`accentInk`).
-            accent: Stil.knopf,
-            accentSecondary: Stil.knopf,
-            onAccent: Stil.aufKnopf,
+            // Bedienung ist schwarz; Rot heißt in der ganzen App nur „fehlt heute“ und kommt im Kern nicht vor.
+            accent: Stil.tinte,
+            accentSecondary: Stil.tinte,
+            onAccent: Stil.aufTinte,
             fontDesign: .default,
             cornerRadius: Stil.radius,
             scanSymbol: "camera.viewfinder",
@@ -39,7 +39,7 @@ enum AppRecipe {
         )
         theme.system = .premium
         theme.page = Stil.papier
-        theme.accentInk = Stil.akzentText
+        theme.accentInk = Stil.tinte
         return theme
     }()
 
@@ -69,23 +69,13 @@ enum AppRecipe {
         showsMedicalDisclaimer: false
     )
 
-    /// Bezahlseite nach Astra 7-a „Der klare Vertrag“ (Runde 2, Platz 1) im ruhigen Aufbau des Kerns (`calm`):
-    /// zuerst der konkrete Nutzen (Kopf und Unterzeile), dann beide Tarife mit ehrlichem Preis (Jahr vorausgewählt),
-    /// Tag der ersten Abbuchung, Erinnerung und Kündigen setzt der Kern aus den Angaben bei Apple; was gratis bleibt, steht dabei.
-    /// Was der Kern nicht zeigen kann (Nutzen mit fetten Stichworten, „Heute: 0 €“, „Gratis weitermachen“), zeigt die
-    /// eigene Seite `VertragView` davor (Ich → Abo und Käufe).
+    /// Texte für die Bezahlseite des Kerns. Gezeigt wird überall `PictolexPaywall` (`\.paywallPage`); der Kern braucht sie trotzdem.
     static var paywall: PaywallContent {
         PaywallContent(
             headline: T("paywall.headline"),
             subheadline: T("paywall.sub"),
-            benefits: [
-                PaywallBenefit(systemImage: "text.viewfinder", text: T("paywall.b.text")),
-                PaywallBenefit(systemImage: "camera.viewfinder", text: T("paywall.b.photos"), freeValue: "3", premiumValue: "∞"),
-                PaywallBenefit(systemImage: "arrow.triangle.2.circlepath", text: T("paywall.b.round"), freeValue: "✓", premiumValue: "✓"),
-                PaywallBenefit(systemImage: "books.vertical", text: T("paywall.b.starter"), freeValue: "✓", premiumValue: "✓"),
-                PaywallBenefit(systemImage: "nosign", text: T("paywall.b.noads"), freeValue: "✓", premiumValue: "✓")
-            ],
-            symbol: "text.viewfinder",
+            benefits: [],
+            symbol: "camera",
             freeNote: T("paywall.free")
         )
     }
@@ -99,10 +89,6 @@ enum AppRecipe {
 
     static var questions: [OnboardingQuestion] {
         [
-            OnboardingQuestion(
-                id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .info(systemImage: "text.viewfinder", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")])
-            ),
             OnboardingQuestion(
                 id: "target", title: T("q.target.title"), subtitle: T("q.target.sub"),
                 kind: .choice(AppSprache.supported.map { OnboardingOption($0, title: Lernsprache.name($0), subtitle: AppSprache.nativeName($0)) })

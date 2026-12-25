@@ -1,11 +1,13 @@
 import SwiftUI
 import PhotoCore
 
-/// Ergebnis nach dem Foto: oben das eigene Foto mit Wortschildern an den Dingen, darunter je Wort eine Zeile mit Artikel,
-/// Wort, Übersetzung und Beispielsatz. Dass alles Vorschläge sind, steht einmal oben; nur unsichere Wörter tragen
-/// „bitte prüfen“, vom Nutzer geprüfte „geprüft“ (Astra P0 Nr. 1: nie „sicher“, solange niemand geprüft hat). Unten Szenen-Name und „Als Szene sichern“ – Foto bis Szene in 3 Tipps.
+/// Ergebnis nach dem Foto: das eigene Foto mit einem Schild an jedem Ding. Ist die KI unsicher, trägt das Schild ein Fragezeichen,
+/// und darunter steht genau dieses Wort zur Klärung, wenn möglich als Wahl zwischen zwei Wörtern. Jedes andere Schild lässt sich
+/// antippen, anhören und ändern. Weiter unten: alle Wörter, gelesener Text, Name der Szene.
 struct CatchResultView: View {
     @Environment(WortSpeicher.self) private var store
+    @Environment(\.dynamicTypeSize) private var schriftgroesse
+    @Environment(\.accessibilityReduceMotion) private var ruhig
     @AppStorage(Lernsprache.key) private var target = Lernsprache.standard
 
     let image: UIImage
@@ -16,16 +18,24 @@ struct CatchResultView: View {
     let onDone: (SceneEntry?) -> Void
 
     @State private var words: [CaughtWord]
+    /// Wie die KI jedes Wort vorgeschlagen hat, damit die Wahl zwischen zwei Wörtern umkehrbar bleibt.
+    private let vorschlaege: [CaughtWord]
     @State private var title: String
+    @State private var fokus: UUID?
     @State private var editing: CaughtWord?
     /// Rückfrage, bevor das Ergebnis verworfen wird: Es hat ein Gratis-Foto gekostet.
-    @State private var verwerfen: Verwerfen?
-    @FocusState private var titelFokus: Bool
+    @State private var fragtNach = false
 
-    private enum Verwerfen { case schliessen, neuesFoto }
+    private static let listenAnker = "liste"
 
     /// Das Beispiel-Ergebnis ohne Netzdienst ist italienisch; echte Ergebnisse kommen in der Lernsprache.
     private var sprache: String { isDemo ? DemoDaten.sprache : target }
+    private var gross: Bool { schriftgroesse.isAccessibilitySize }
+    private var unsicher: Int { words.filter { $0.brauchtPruefung(sprache: sprache) }.count }
+    /// Das Wort unter dem Foto: angetippt, sonst das erste unsichere, sonst das erste.
+    private var gezeigt: CaughtWord? {
+        words.first { $0.id == fokus } ?? words.first { $0.brauchtPruefung(sprache: sprache) } ?? words.first
+    }
 
     init(image: UIImage, result: CaptureResult, isDemo: Bool, onRetake: @escaping () -> Void, onDone: @escaping (SceneEntry?) -> Void) {
         self.image = image
@@ -33,159 +43,265 @@ struct CatchResultView: View {
         self.isDemo = isDemo
         self.onRetake = onRetake
         self.onDone = onDone
-        _words = State(initialValue: result.items.filter { !$0.lemma.isEmpty })
+        let erkannt = result.items.filter { !$0.lemma.isEmpty }
+        vorschlaege = erkannt
+        _words = State(initialValue: erkannt)
         _title = State(initialValue: result.sceneTitle)
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
-                    SzenenFoto(bild: image, schilder: Schild.aus(words), hoehe: 420, ganz: true) { id in
-                        guard let word = words.first(where: { $0.id == id }) else { return }
-                        Aussprache.shared.sprich(word.display, sprache: sprache)
+        GeometryReader { geo in
+            ScrollViewReader { leser in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        kopf.padding(.horizontal, Stil.rand).padding(.top, 1).padding(.bottom, 12)
+                        foto.frame(height: gross ? 300 : max(geo.size.height - 256, 240))
+                        klaerung(leser).padding(.horizontal, Stil.rand).padding(.top, 16)
+                        if gross { sichern.padding(.horizontal, Stil.rand).padding(.top, 16) }
+                        rest.padding(.horizontal, Stil.rand).padding(.top, 28).id(Self.listenAnker)
                     }
-                    .frame(maxWidth: .infinity)
-                    .background(Stil.fotoGrund)
-                    VStack(alignment: .leading, spacing: 14) {
-                        kopf
-                        liste
-                        if result.isText && !result.lines.isEmpty { textZeilen }
-                        SpickzettelBox(article: "", plural: "", language: sprache)
-                        if !result.tip.isEmpty {
-                            Text(result.tip).schrift(.notiz).foregroundStyle(Stil.leise)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                        SourceNote(.estimated, source: T("catch.source"))
-                        szenenName
-                    }
-                    .padding(.horizontal, Stil.rand)
+                    .padding(.bottom, 24)
                 }
-                .padding(.bottom, 12)
+                .scrollDismissesKeyboard(.interactively)
             }
-            VStack(spacing: 4) {
-                Button(TN("catch.save.count", words.count)) { save() }
-                    .buttonStyle(WortTaste(aktiv: !words.isEmpty))
-                    .disabled(words.isEmpty)
-                Button(T("catch.retake")) { verwerfe(.neuesFoto) }
-                    .buttonStyle(WortLinkTaste())
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if !gross {
+                sichern
+                    .padding(.horizontal, Stil.rand)
+                    .padding(.top, 10)
+                    .padding(.bottom, 22)
+                    .background(Stil.papier.ignoresSafeArea(edges: .bottom))
             }
-            .padding(.horizontal, Stil.rand)
-            .padding(.top, 10)
-            .background(Stil.papier.ignoresSafeArea(edges: .bottom))
-            .overlay(alignment: .top) { Rectangle().fill(Stil.regel).frame(height: Stil.haar) }
         }
         .wortGrund()
-        .overlay(alignment: .topTrailing) {
-            Button { verwerfe(.schliessen) } label: {
-                Image(systemName: "xmark")
-                    .font(.body.weight(.bold))
-                    .foregroundStyle(Stil.tinte)
-                    .frame(width: 44, height: 44)
-                    .background(Circle().fill(Stil.karte).shadow(color: .black.opacity(0.12), radius: 6, y: 2))
-            }
-            .padding(12)
-            // Fester Kreis: Das Kreuz soll in großer Schrift nicht darüber hinauswachsen.
-            .dynamicTypeSize(...DynamicTypeSize.xLarge)
-            .accessibilityLabel(T("common.close"))
-        }
         .unterUhr()
-        .confirmationDialog(T("catch.discard.title"), isPresented: Binding(
-            get: { verwerfen != nil }, set: { if !$0 { verwerfen = nil } }
-        ), titleVisibility: .visible, presenting: verwerfen) { art in
-            Button(T("catch.discard.confirm"), role: .destructive) { ausfuehren(art) }
+        .confirmationDialog(T("catch.discard.title"), isPresented: $fragtNach, titleVisibility: .visible) {
+            Button(T("catch.retake")) { onRetake() }
+            Button(T("catch.discard.confirm"), role: .destructive) { onDone(nil) }
             Button(T("catch.discard.keep"), role: .cancel) {}
-        } message: { _ in
+        } message: {
             Text(T("catch.discard.body"))
         }
         .sheet(item: $editing) { word in
-            CaughtEditSheet(word: word, language: sprache, onSave: { changed in
-                if let index = words.firstIndex(where: { $0.id == changed.id }) { words[index] = changed }
-            }, onDelete: {
+            CaughtEditSheet(word: word, language: sprache, onSave: { ersetze($0) }, onDelete: {
                 words.removeAll { $0.id == word.id }
             })
         }
     }
 
-    private func verwerfe(_ art: Verwerfen) {
-        if words.isEmpty { ausfuehren(art) } else { verwerfen = art }
-    }
-
-    private func ausfuehren(_ art: Verwerfen) {
-        switch art {
-        case .schliessen: onDone(nil)
-        case .neuesFoto: onRetake()
-        }
-    }
+    // MARK: Kopf und Foto
 
     private var kopf: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .lastTextBaseline) {
-                Text(TN("catch.caught", words.count))
-                    .schrift(.titel)
-                    .foregroundStyle(Stil.tinte)
-                    .accessibilityAddTraits(.isHeader)
-                Spacer(minLength: 8)
-                Etikett(Lernsprache.name(sprache))
+        VStack(alignment: .leading, spacing: 0) {
+            SeitenKopf(titel: TN("catch.caught", words.count), symbol: "xmark", ansage: T("common.close")) {
+                if words.isEmpty { onDone(nil) } else { fragtNach = true }
             }
-            Text(T("catch.suggestions.note"))
+            Text(unsicher > 0 ? TN("catch.unsure", unsicher) : T("catch.suggestions.note"))
                 .schrift(.notiz)
                 .foregroundStyle(Stil.leise)
                 .fixedSize(horizontal: false, vertical: true)
-            if isDemo { DemoPill() }
         }
     }
 
-    private var liste: some View {
-        VStack(spacing: 0) {
-            ForEach(words) { word in
-                CaughtRow(word: word, language: sprache, onEdit: { editing = word })
-                if word.id != words.last?.id {
-                    Rectangle().fill(Stil.regel).frame(height: Stil.haar)
+    private var foto: some View {
+        let teile = words.compactMap { word -> Schild? in
+            guard let lage = word.lage else { return nil }
+            let offen = word.brauchtPruefung(sprache: sprache)
+            // Größte Schrift: nur das gezeigte und die unsicheren Wörter tragen ein Schild.
+            let zustand: SchildZustand = offen ? .unsicher : (gross && word.id != gezeigt?.id ? .punkt : .wort)
+            return Schild(id: word.id, text: word.display.gesetzt, lage: lage, umfang: Dingmass.groesse(word.w, word.h), zustand: zustand)
+        }
+        return SzenenFoto(bild: image, schilder: teile, schrift: Schildschrift.groesse(schriftgroesse), ansage: title) { id in
+            fokus = id
+            if let word = words.first(where: { $0.id == id }) { Aussprache.shared.sprich(word.display, sprache: sprache) }
+        }
+    }
+
+    // MARK: Ein Wort klären
+
+    @ViewBuilder
+    private func klaerung(_ leser: ScrollViewProxy) -> some View {
+        if let word = gezeigt {
+            let vorschlag = vorschlaege.first { $0.id == word.id } ?? word
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(alignment: .center, spacing: 12) {
+                    if vorschlag.hatAlternative {
+                        Text(T("catch.question")).schrift(.titel).foregroundStyle(Stil.tinte)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .accessibilityAddTraits(.isHeader)
+                    } else {
+                        WortZeile(display: word.display, kurz: kurz(word), translation: word.translation, gross: true)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    TonKnopf(text: word.display, sprache: sprache)
+                }
+                if vorschlag.hatAlternative {
+                    zweiWoerter(vorschlag, jetzt: word)
+                } else if word.brauchtPruefung(sprache: sprache) {
+                    Text(word.note.isEmpty ? T("catch.unsure.note") : word.note).schrift(.notiz).foregroundStyle(Stil.leise)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Button(T("words.confirm")) {
+                        Haptics.tick()
+                        ersetze(word.alsGeprueft)
+                        fokus = word.id
+                    }
+                    .buttonStyle(WortRandTaste())
+                } else if !word.example.isEmpty {
+                    Text(word.example.gesetzt).schrift(.notiz).foregroundStyle(Stil.leise)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 12) {
+                        andere(word, hatWahl: vorschlag.hatAlternative)
+                        Spacer(minLength: 0)
+                        alle(leser)
+                    }
+                    VStack(alignment: .leading, spacing: 0) {
+                        andere(word, hatWahl: vorschlag.hatAlternative)
+                        alle(leser)
+                    }
                 }
             }
-            if words.isEmpty {
-                Text(T("words.empty")).schrift(.text).foregroundStyle(Stil.leise).padding(Stil.abstand)
-            }
+        } else {
+            Text(T("words.empty")).schrift(.text).foregroundStyle(Stil.leise)
         }
-        .padding(.top, 5)
-        .wortBlock()
     }
 
-    private var textZeilen: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Etikett(TN("catch.lines", result.lines.count))
-            ForEach(Array(result.lines.enumerated()), id: \.offset) { _, line in
+    private func andere(_ word: CaughtWord, hatWahl: Bool) -> some View {
+        Button(hatWahl ? T("catch.other") : T("words.edit")) { editing = word }.buttonStyle(WortLinkTaste())
+    }
+
+    private func alle(_ leser: ScrollViewProxy) -> some View {
+        Button {
+            withAnimation(ruhig ? nil : .easeInOut(duration: 0.3)) { leser.scrollTo(Self.listenAnker, anchor: .top) }
+        } label: {
+            HStack(spacing: 6) {
+                Text(T("catch.all"))
+                Image(systemName: "chevron.down").font(.footnote.weight(.semibold)).accessibilityHidden(true)
+            }
+        }
+        .buttonStyle(WortLinkTaste())
+    }
+
+    @ViewBuilder
+    private func zweiWoerter(_ vorschlag: CaughtWord, jetzt: CaughtWord) -> some View {
+        let felder = Group {
+            wahlFeld(vorschlag.alsGeprueft, aktiv: jetzt.geprueft && jetzt.lemma == vorschlag.lemma)
+            wahlFeld(vorschlag.alsAlternative, aktiv: jetzt.geprueft && jetzt.lemma == vorschlag.altLemma)
+        }
+        if gross { VStack(spacing: 10) { felder } } else { HStack(spacing: 10) { felder } }
+    }
+
+    private func wahlFeld(_ word: CaughtWord, aktiv: Bool) -> some View {
+        let form = RoundedRectangle(cornerRadius: Stil.radius, style: .continuous)
+        return Button {
+            Haptics.tick()
+            ersetze(word)
+            fokus = word.id
+            Aussprache.shared.sprich(word.display, sprache: sprache)
+        } label: {
+            VStack(alignment: .leading, spacing: 1) {
+                Text(word.display.gesetzt).schrift(.textStark).foregroundStyle(Stil.tinte)
+                Text(word.translation.gesetzt).schrift(.klein).foregroundStyle(Stil.leise)
+            }
+            .multilineTextAlignment(.leading)
+            .minimumScaleFactor(0.8)
+            .padding(.horizontal, 13)
+            .padding(.vertical, 8)
+            .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
+            .background(form.fill(Stil.antwort))
+            .overlay(form.strokeBorder(aktiv ? Stil.tinte : Stil.rahmen, lineWidth: aktiv ? 2 : 1))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(aktiv ? .isSelected : [])
+    }
+
+    private func ersetze(_ word: CaughtWord) {
+        if let index = words.firstIndex(where: { $0.id == word.id }) { words[index] = word }
+    }
+
+    private func kurz(_ word: CaughtWord) -> String? {
+        Spickzettel.kurz(artikel: word.article, lemma: word.lemma, mehrzahl: word.plural, sprache: sprache, angabe: word.gender)
+    }
+
+    // MARK: Alle Wörter, Text, Name
+
+    private var rest: some View {
+        VStack(alignment: .leading, spacing: 24) {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text(TN("scene.words", words.count)).schrift(.zwischen).foregroundStyle(Stil.tinte)
+                        .accessibilityAddTraits(.isHeader)
+                    Text(Lernsprache.name(sprache)).schrift(.notiz).foregroundStyle(Stil.leise)
+                    Spacer(minLength: 0)
+                    if isDemo { DemoPill() }
+                }
+                .padding(.bottom, 8)
+                ForEach(words) { word in
+                    Haarlinie()
+                    zeile(word)
+                }
+                Haarlinie()
+                Text(T("catch.review.note")).schrift(.klein).foregroundStyle(Stil.leise)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 10)
+            }
+            VStack(alignment: .leading, spacing: 6) {
+                Text(T("catch.scene")).schrift(.notizStark).foregroundStyle(Stil.tinte)
+                TextField(T("catch.title.placeholder"), text: $title)
+                    .schrift(.text)
+                    .foregroundStyle(Stil.tinte)
+                    .submitLabel(.done)
+                    .padding(.horizontal, 14)
+                    .frame(minHeight: 50)
+                    .overlay(RoundedRectangle(cornerRadius: Stil.radius, style: .continuous).strokeBorder(Stil.rahmen, lineWidth: 1))
+            }
+            if result.isText && !result.lines.isEmpty { TextZeilen(zeilen: result.lines) }
+            SpickzettelBox(article: "", plural: "", language: sprache)
+            VStack(alignment: .leading, spacing: 8) {
+                if !result.tip.isEmpty {
+                    Text(result.tip).schrift(.notiz).foregroundStyle(Stil.leise)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                SourceNote(.estimated, source: T("catch.source"))
+            }
+        }
+    }
+
+    private func zeile(_ word: CaughtWord) -> some View {
+        HStack(alignment: .center, spacing: 12) {
+            Button { editing = word } label: {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(line.original).schrift(.textStark).foregroundStyle(Stil.tinte)
-                    Text(line.translation).schrift(.notiz).foregroundStyle(Stil.leise)
+                    WortZeile(display: word.display, kurz: kurz(word), translation: word.translation)
+                    if !word.example.isEmpty {
+                        Text(word.example.gesetzt).schrift(.klein).foregroundStyle(Stil.leise)
+                    }
+                    if word.brauchtPruefung(sprache: sprache) {
+                        Text(T("word.review")).schrift(.kleinStark).foregroundStyle(Stil.tinte)
+                    } else if word.geprueft {
+                        Text(T("word.status.checked")).schrift(.klein).foregroundStyle(Stil.leise)
+                    }
                 }
                 .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-        .padding(Stil.abstand)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .wortFlaeche()
-    }
-
-    private var szenenName: some View {
-        HStack(spacing: 10) {
-            Etikett(T("catch.scene"))
-            TextField(T("catch.title.placeholder"), text: $title)
-                .schrift(.textStark)
-                .foregroundStyle(Stil.tinte)
-                .focused($titelFokus)
-            Button { titelFokus = true } label: {
-                Image(systemName: "pencil")
-                    .foregroundStyle(Stil.tinte)
-                    .frame(width: 36, height: 36)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(T("scene.rename"))
+            .accessibilityHint(T("catch.edit.hint"))
+            TonKnopf(text: word.display, sprache: sprache)
         }
-        .padding(.horizontal, 12)
-        .frame(minHeight: 48)
-        .wortFlaeche()
+        .padding(.vertical, 10)
+    }
+
+    // MARK: Sichern
+
+    private var sichern: some View {
+        Button(TN("catch.save.count", words.count)) { save() }
+            .buttonStyle(WortTaste(aktiv: !words.isEmpty))
+            .disabled(words.isEmpty)
     }
 
     private func save() {
@@ -195,55 +311,6 @@ struct CatchResultView: View {
                                    zeilen: result.isText ? result.lines : [], now: now)
         Haptics.success()
         onDone(scene)
-    }
-}
-
-/// Zeile eines gefangenen Worts: Artikel und Wort groß, Übersetzung, Beispielsatz, Hinweis bei unsicheren Wörtern.
-struct CaughtRow: View {
-    let word: CaughtWord
-    let language: String
-    let onEdit: () -> Void
-
-    var body: some View {
-        HStack(alignment: .top, spacing: 10) {
-            Button(action: onEdit) {
-                HStack(alignment: .top, spacing: 10) {
-                    VStack(alignment: .leading, spacing: 3) {
-                        (Text(word.display).font(SchriftRolle.wort.font).foregroundColor(Stil.tinte)
-                            + Text("  " + word.translation).font(SchriftRolle.text.font).foregroundColor(Stil.leise))
-                            .fixedSize(horizontal: false, vertical: true)
-                        if !word.example.isEmpty {
-                            Text(word.example).schrift(.notiz).italic().foregroundStyle(Stil.tinte)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                        if word.brauchtPruefung(sprache: language) {
-                            PruefStempel()
-                            Text(word.note.isEmpty ? T("catch.tapToFix") : word.note)
-                                .schrift(.notiz)
-                                .foregroundStyle(Stil.leise)
-                                .fixedSize(horizontal: false, vertical: true)
-                        } else if word.geprueft {
-                            Etikett(T("word.status.checked"))
-                        }
-                    }
-                    Spacer(minLength: 0)
-                }
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityHint(T("catch.edit.hint"))
-            Button {
-                Aussprache.shared.sprich(word.display, sprache: language)
-            } label: {
-                Image(systemName: "speaker.wave.2")
-                    .foregroundStyle(Stil.tinte)
-                    .frame(width: 44, height: 44)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(T("word.speak.a11y", word.display))
-        }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 10)
     }
 }
 
@@ -268,7 +335,7 @@ struct CaughtEditSheet: View {
                 WordFields(lemma: $draft.lemma, article: $draft.article, plural: $draft.plural, example: $draft.example,
                            exampleTranslation: $draft.exampleTranslation, translation: $draft.translation)
                 Section {
-                    SpickzettelBox(article: draft.article, plural: draft.plural, language: language)
+                    SpickzettelBox(article: draft.article, lemma: draft.lemma, plural: draft.plural, language: language, gender: draft.gender)
                         .listRowBackground(Color.clear)
                         .listRowInsets(EdgeInsets())
                 }

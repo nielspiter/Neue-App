@@ -3,6 +3,9 @@
 Stand: 14.12.2026 · Chat „1 App-Programmierung › Sprachen lernen“ (Konto 2) · eigene Worte, keine Bilder/Texte/Namen übernommen.
 Offene Punkte (per Video bestätigen): genaue Reiter-Namen der Menüleiste nach dem Reiter-Umbau 2026, Bezahlseite DE in Euro.
 
+Stand der App (25.12.2026): Statt Pfad und Punkten zeigt Pictolex das eigene Foto mit leeren Schildern für die Wörter, die heute fehlen.
+Übernommen sind kurze tägliche Runden, Rückmeldung nach jeder Antwort und Tage in Folge; bewusst nicht: Energie, Strafen, Ranglisten. Aufbau siehe `APP.md`.
+
 ## 1. Branchenführer
 | | Duolingo | Babbel (Abgleich, DACH stark) |
 |---|---|---|

@@ -1,85 +1,144 @@
 import SwiftUI
 import PhotoCore
 
-/// „Wörter“ (Astra 5-b „Persönliches Lexikon“, im Prägeband-Stil gebaut): Suche in beiden Sprachen, Reiter
-/// „A bis Z · fällig · Nach Szene · prüfen“, darunter ein Register mit großen Buchstaben. Ein Wort antippen klappt den
-/// Eintrag auf: Artikel, Mehrzahl, Beispielsatz mit Übersetzung, Herkunfts-Szene, Prüfstand, Stufe und nächster Termin;
-/// dort anhören, üben, bearbeiten und Vorschläge bestätigen. Die Merktreppe bleibt groß auf „Heute“.
+/// „Wörter“: jedes Wort mit dem Ausschnitt seines Dings, alphabetisch, nach dem, was heute fehlt, oder nach Foto.
+/// Ein Wort antippen klappt es auf: Foto mit Schild, Übersetzung, Satz, Ton, Üben und Bearbeiten.
+/// Gezählt werden eigene Wörter und alles schon Geübte; ungeübte Wörter des Startpakets stehen im Reiter daneben.
 struct WordsView: View {
     @Environment(WortSpeicher.self) private var store
     @AppStorage(Lernsprache.key) private var target = Lernsprache.standard
-    @State private var search = ""
+    @AppStorage(AppRecipe.minutesKey) private var minuten = 10
     @State private var ansicht = "az"
+    @State private var sucht = false
+    @State private var suche = ""
+    @FocusState private var fokus: Bool
+
+    private struct Abschnitt: Identifiable {
+        let id: String
+        var titel: String?
+        let woerter: [WordCard]
+    }
+
+    var body: some View {
+        let szenen = store.sceneList(language: target)
+        let alle = szenen.flatMap(\.words)
+        let meine = Register.meine(alle)
+        let stand = store.stand(language: target, minuten: minuten)
+        let pruefen = alle.filter(\.needsReview)
+        let teile = abschnitte(szenen: szenen, alle: alle, meine: meine, stand: stand, pruefen: pruefen)
+        return NavigationStack {
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 0) {
+                    SeitenKopf(titel: meine.isEmpty ? T("words.title") : TN("words.count", meine.count),
+                               symbol: sucht ? "xmark" : "magnifyingglass", ansage: sucht ? T("common.close") : suchHinweis) {
+                        sucht.toggle()
+                        suche = ""
+                        fokus = sucht
+                    }
+                    if sucht {
+                        SuchFeld(hinweis: suchHinweis, text: $suche, fokus: $fokus).padding(.vertical, 6)
+                    } else {
+                        TextReiter(reiter: reiter(pruefen: pruefen.count), wahl: $ansicht).padding(.top, -6)
+                    }
+                    if teile.isEmpty {
+                        Text(leerText).schrift(.text).foregroundStyle(Stil.leise)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.top, 12)
+                    }
+                    ForEach(teile) { teil in
+                        if let titel = teil.titel {
+                            Text(titel).schrift(.zwischen).foregroundStyle(Stil.tinte)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .padding(.top, 14)
+                                .padding(.bottom, 4)
+                                .accessibilityAddTraits(.isHeader)
+                        }
+                        WortListe(woerter: teil.woerter, fehlt: stand.fehlt)
+                    }
+                    if ansicht == "review" && !teile.isEmpty && !sucht {
+                        Text(T("words.review.note")).schrift(.klein).foregroundStyle(Stil.leise)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.top, 12)
+                    }
+                }
+                .padding(.horizontal, Stil.rand)
+                .padding(.top, 1)
+                .padding(.bottom, 20)
+            }
+            .scrollDismissesKeyboard(.interactively)
+            .wortGrund()
+            .unterUhr()
+            .navigationDestination(for: UUID.self) { id in SceneDetailView(sceneID: id) }
+            .toolbar(.hidden, for: .navigationBar)
+        }
+        // Der letzte Vorschlag ist geprüft: Der Reiter verschwindet, also zurück zur Liste.
+        .onChange(of: pruefen.isEmpty) { _, leer in if leer && ansicht == "review" { ansicht = "az" } }
+    }
+
+    private var suchHinweis: String { T("words.search.both", Lernsprache.name(Erklaersprache.code), Lernsprache.name(target)) }
+
+    private var leerText: String {
+        if sucht { return T("scenes.search.none") }
+        switch ansicht {
+        case "heute": return T("today.none")
+        case "starter": return T("scenes.starter.missing", Lernsprache.name(target))
+        default: return T("words.mine.empty")
+        }
+    }
+
+    private func reiter(pruefen: Int) -> [(id: String, titel: String)] {
+        var liste = [(id: "az", titel: T("words.tab.az")), (id: "heute", titel: T("tab.today")), (id: "foto", titel: T("words.tab.scene"))]
+        if pruefen > 0 { liste.append((id: "review", titel: T("words.tab.review", pruefen))) }
+        liste.append((id: "starter", titel: T("scenes.filter.starter")))
+        return liste
+    }
+
+    /// Was der Reiter oder die Suche zeigt.
+    private func abschnitte(szenen: [SceneEntry], alle: [WordCard], meine: [WordCard], stand: Tagesstand, pruefen: [WordCard]) -> [Abschnitt] {
+        func einer(_ woerter: [WordCard]) -> [Abschnitt] { woerter.isEmpty ? [] : [Abschnitt(id: "liste", woerter: woerter)] }
+        if sucht {
+            let frage = Eingabe.normal(suche)
+            let treffer = frage.isEmpty ? meine : RundenPlan.einmalig(alle).filter {
+                Eingabe.normal($0.display).contains(frage) || Eingabe.normal($0.translation).contains(frage)
+            }
+            return einer(Register.sortiert(treffer))
+        }
+        switch ansicht {
+        case "heute": return einer(stand.runde)
+        case "review": return einer(Register.sortiert(pruefen))
+        case "foto":
+            let ids = Set(meine.map(\.id))
+            return szenen.compactMap { szene -> Abschnitt? in
+                let woerter = szene.words.filter { ids.contains($0.id) }
+                return woerter.isEmpty ? nil : Abschnitt(id: szene.id.uuidString, titel: szene.displayTitle, woerter: woerter)
+            }
+        case "starter":
+            return szenen.filter(\.isStarter).map { Abschnitt(id: $0.id.uuidString, titel: $0.displayTitle, woerter: $0.words) }
+        default: return einer(Register.sortiert(meine))
+        }
+    }
+}
+
+/// Liste von Wörtern, von denen eines aufgeklappt sein kann. Auch für die Stapel unter „Ich“.
+struct WortListe: View {
+    @Environment(WortSpeicher.self) private var store
+    let woerter: [WordCard]
+    let fehlt: Set<UUID>
     @State private var offen: UUID?
     @State private var editing: WordCard?
     @State private var ueben: WordCard?
 
-    private var alle: [WordCard] { store.words(language: target) }
-
-    private func treffer(now: Date) -> [WordCard] {
-        let gefiltert: [WordCard]
-        switch ansicht {
-        case "due": gefiltert = alle.filter { $0.faellig(now) }
-        case "review": gefiltert = alle.filter(\.needsReview)
-        default: gefiltert = alle
-        }
-        let frage = Eingabe.normal(search)
-        guard !frage.isEmpty else { return gefiltert }
-        return gefiltert.filter {
-            Eingabe.normal($0.display).contains(frage) || Eingabe.normal($0.translation).contains(frage)
-        }
-    }
-
-    /// Gruppen: alphabetisch oder nach Herkunfts-Szene.
-    private func gruppen(_ liste: [WordCard]) -> [RegisterGruppe] {
-        guard ansicht == "scene" else { return Register.gruppen(liste) }
-        var gruppen: [RegisterGruppe] = []
-        for scene in store.sceneList(language: target) {
-            let ids = Set(scene.words.map(\.id))
-            let woerter = liste.filter { ids.contains($0.id) }
-            if !woerter.isEmpty {
-                gruppen.append(RegisterGruppe(id: scene.id.uuidString, titel: scene.displayTitle, woerter: woerter))
-            }
-        }
-        return gruppen
-    }
-
     var body: some View {
-        let now = store.jetzt
-        let liste = treffer(now: now)
-        let faellig = alle.filter { $0.faellig(now) }.count
-        let pruefen = alle.filter(\.needsReview).count
-        return NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
-                    SeitenKopf(titel: T("words.title"), zusatz: TN("words.entries", alle.count))
-                    suchfeld
-                    reiterLeiste(faellig: faellig, pruefen: pruefen)
-                    Rectangle().fill(Stil.linie).frame(height: Stil.strich)
-                    if liste.isEmpty {
-                        Text(T("words.empty")).schrift(.text).foregroundStyle(Stil.leise)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    } else {
-                        VStack(alignment: .leading, spacing: 0) {
-                            ForEach(gruppen(liste)) { gruppe in
-                                gruppenBlock(gruppe, now: now)
-                            }
-                        }
-                    }
-                    Text(T("words.footer2"))
-                        .schrift(.notiz)
-                        .foregroundStyle(Stil.leise)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .padding(.horizontal, Stil.rand)
-                .padding(.vertical, 12)
+        LazyVStack(spacing: 0) {
+            ForEach(woerter) { word in
+                WortEintrag(
+                    word: word, szene: store.scene(containing: word.id), fehltHeute: fehlt.contains(word.id), offen: offen == word.id,
+                    onToggle: { withAnimation(.easeInOut(duration: Motion.select)) { offen = offen == word.id ? nil : word.id } },
+                    onUeben: { ueben = word },
+                    onBearbeiten: { editing = word },
+                    onBestaetigen: { store.bestaetige(word.id) }
+                )
             }
-            .wortGrund()
-            .unterUhr()
-            .navigationDestination(for: UUID.self) { id in
-                SceneDetailView(sceneID: id)
-            }
-            .toolbar(.hidden, for: .navigationBar)
         }
         .sheet(item: $editing) { word in
             WordEditSheet(word: word, onSave: { store.update($0) }, onDelete: { store.deleteWord(word.id) })
@@ -87,118 +146,23 @@ struct WordsView: View {
         .fullScreenCover(item: $ueben) { word in
             RoundView(einzelWort: word, onClose: { ueben = nil })
         }
-    }
-
-    private var suchfeld: some View {
-        HStack(spacing: 8) {
-            Image(systemName: "magnifyingglass").foregroundStyle(Stil.leise).accessibilityHidden(true)
-            TextField(T("words.search.both", Lernsprache.name(Erklaersprache.code), Lernsprache.name(target)), text: $search)
-                .schrift(.text)
-                .textInputAutocapitalization(.never)
-                .autocorrectionDisabled(true)
+        #if DEBUG
+        // Nur Bildschirmfotos: `-shotWort bicchiere` klappt dieses Wort auf.
+        .onAppear {
+            guard offen == nil, let lemma = UserDefaults.standard.string(forKey: "shotWort") else { return }
+            offen = woerter.first { $0.lemma == lemma }?.id
         }
-        .padding(.horizontal, 10)
-        .frame(minHeight: 44)
-        .wortFlaeche()
-    }
-
-    private func reiterLeiste(faellig: Int, pruefen: Int) -> some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 14) {
-                reiter("az", T("words.tab.az"))
-                reiter("due", T("words.tab.due", faellig))
-                reiter("scene", T("words.tab.scene"))
-                reiter("review", T("words.tab.review", pruefen))
-                Spacer(minLength: 0)
-            }
-            VStack(alignment: .leading, spacing: 8) {
-                HStack(spacing: 14) {
-                    reiter("az", T("words.tab.az"))
-                    reiter("due", T("words.tab.due", faellig))
-                }
-                HStack(spacing: 14) {
-                    reiter("scene", T("words.tab.scene"))
-                    reiter("review", T("words.tab.review", pruefen))
-                }
-            }
-        }
-    }
-
-    /// Reiter als Text mit blauem Unterstrich, wenn gewählt.
-    private func reiter(_ id: String, _ titel: String) -> some View {
-        let aktiv = ansicht == id
-        return Button {
-            if !aktiv { Haptics.tick() }
-            ansicht = id
-            offen = nil
-        } label: {
-            Text(titel)
-                .schrift(aktiv ? .textStark : .text)
-                .foregroundStyle(aktiv ? Stil.akzentText : Stil.tinte)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.vertical, 6)
-                .overlay(alignment: .bottom) {
-                    Capsule().fill(aktiv ? Stil.tinte : Color.clear).frame(height: 2)
-                }
-                .frame(minHeight: 40)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(aktiv ? .isSelected : [])
-    }
-
-    /// Buchstabe groß links oder Szenen-Titel oben; rechts die Einträge.
-    private func gruppenBlock(_ gruppe: RegisterGruppe, now: Date) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            if ansicht == "scene" {
-                Text(gruppe.titel)
-                    .schrift(.titel)
-                    .foregroundStyle(Stil.tinte)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 12)
-                    .accessibilityAddTraits(.isHeader)
-                eintraege(gruppe.woerter, now: now)
-            } else {
-                HStack(alignment: .top, spacing: Stil.abstand) {
-                    Text(gruppe.titel)
-                        .schrift(.kopf)
-                        .foregroundStyle(Stil.leise)
-                        .frame(minWidth: 30, alignment: .leading)
-                        .padding(.top, 6)
-                        .accessibilityHidden(true)
-                    eintraege(gruppe.woerter, now: now)
-                }
-            }
-        }
-        .overlay(alignment: .bottom) { Rectangle().fill(Stil.regel).frame(height: Stil.haar) }
-    }
-
-    private func eintraege(_ woerter: [WordCard], now: Date) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            ForEach(woerter) { word in
-                LexikonEintrag(
-                    word: word,
-                    szene: store.scene(containing: word.id),
-                    now: now,
-                    offen: offen == word.id,
-                    onToggle: {
-                        withAnimation(.easeInOut(duration: Motion.select)) { offen = offen == word.id ? nil : word.id }
-                    },
-                    onUeben: { ueben = word },
-                    onBearbeiten: { editing = word },
-                    onBestaetigen: { store.bestaetige(word.id) }
-                )
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        #endif
     }
 }
 
-/// Ein Lexikon-Eintrag: zu Wort und Übersetzung; aufgeklappt wie ein Wörterbuch-Artikel.
-struct LexikonEintrag: View {
+/// Ein Wort: zu mit Ausschnitt, Übersetzung und nächstem Termin; offen mit seinem Foto.
+struct WortEintrag: View {
+    @Environment(WortSpeicher.self) private var store
+    @Environment(\.dynamicTypeSize) private var schriftgroesse
     let word: WordCard
     let szene: SceneEntry?
-    let now: Date
+    let fehltHeute: Bool
     let offen: Bool
     let onToggle: () -> Void
     let onUeben: () -> Void
@@ -206,113 +170,151 @@ struct LexikonEintrag: View {
     let onBestaetigen: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Button(action: onToggle) {
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(word.display)
-                            .schrift(.wort)
-                            .foregroundStyle(offen ? Stil.akzentText : Stil.tinte)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Text(word.translation + (offen && !word.plural.isEmpty ? " · " + word.plural : ""))
-                            .schrift(.text)
-                            .foregroundStyle(offen ? Stil.tinte : Stil.leise)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    Spacer(minLength: 4)
-                    if word.needsReview && !offen { PruefStempel() }
-                    Image(systemName: offen ? "chevron.down" : "chevron.right")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(Stil.leise)
-                        .accessibilityHidden(true)
-                }
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityHint(T("words.entry.hint"))
-            if offen { artikel }
+        VStack(spacing: 0) {
+            if offen { artikel } else { zeile }
+            Haarlinie()
         }
-        .padding(.vertical, 10)
-        .overlay(alignment: .top) { Rectangle().fill(Stil.regel).frame(height: Stil.haar) }
     }
 
-    @ViewBuilder
-    private var artikel: some View {
-        Button {
-            Aussprache.shared.sprich(word.display, sprache: word.language)
-        } label: {
-            Label(T("words.listen"), systemImage: "speaker.wave.2")
+    // MARK: Zu
+
+    private var zeile: some View {
+        Button(action: onToggle) {
+            HStack(spacing: 12) {
+                WortBild(word: word, seite: 50).accessibilityHidden(true)
+                if schriftgroesse.isAccessibilitySize {
+                    VStack(alignment: .leading, spacing: 2) {
+                        wort
+                        termin
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                } else {
+                    wort.frame(maxWidth: .infinity, alignment: .leading)
+                    termin.multilineTextAlignment(.trailing).frame(maxWidth: 130, alignment: .trailing)
+                }
+                pfeil("chevron.down")
+            }
+            .padding(.vertical, 8)
+            .frame(minHeight: 65)
+            .contentShape(Rectangle())
         }
-        .buttonStyle(WortLinkTaste())
-        .accessibilityLabel(T("word.speak.a11y", word.display))
-        if !word.example.isEmpty {
-            VStack(alignment: .leading, spacing: 3) {
-                Text(word.example).schrift(.textStark).foregroundStyle(Stil.tinte)
-                    .fixedSize(horizontal: false, vertical: true)
-                if !word.exampleTranslation.isEmpty {
-                    Text(word.exampleTranslation).schrift(.notiz).foregroundStyle(Stil.leise)
-                        .fixedSize(horizontal: false, vertical: true)
+        .buttonStyle(.plain)
+        .accessibilityHint(T("words.entry.hint"))
+    }
+
+    private var wort: some View { WortZeile(display: word.display, kurz: word.geschlechtKurz, translation: word.translation) }
+
+    private var termin: some View {
+        Text(word.planText(now: store.jetzt, fehltHeute: fehltHeute))
+            .schrift(.klein)
+            .foregroundStyle(fehltHeute ? Stil.fehltText : Stil.leise)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func pfeil(_ symbol: String) -> some View {
+        Image(systemName: symbol).font(.system(size: 13, weight: .semibold)).foregroundStyle(Stil.leise).accessibilityHidden(true)
+    }
+
+    // MARK: Offen
+
+    private var artikel: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if let lage = word.lage, let bild = store.bild(word: word) {
+                SzenenFoto(bild: bild, schilder: Schild.aus([word]) { _ in .wort }, ausschnitt: .ding(lage, word.umfang),
+                           schrift: schriftgroesse.isAccessibilitySize ? 24 : 18, ansage: word.display.gesetzt)
+                    .frame(height: 176)
+                    .clipShape(RoundedRectangle(cornerRadius: Stil.radiusFoto, style: .continuous))
+                    .onTapGesture(perform: onToggle)
+                    .padding(.bottom, 14)
+            }
+            HStack(alignment: .top, spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    if word.lage == nil {
+                        Text(word.display.gesetzt).schrift(.textStark).foregroundStyle(Stil.tinte)
+                    }
+                    Text(word.translation.gesetzt).schrift(word.lage == nil ? .text : .textStark).foregroundStyle(Stil.tinte)
+                    if !word.example.isEmpty { Text(word.example.gesetzt).schrift(.notiz).foregroundStyle(Stil.tinte) }
+                    if !word.exampleTranslation.isEmpty { Text(word.exampleTranslation.gesetzt).schrift(.notiz).foregroundStyle(Stil.leise) }
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                TonKnopf(text: word.display, sprache: word.language)
+            }
+            herkunft.padding(.top, 8)
+            if word.needsReview {
+                Button(T("words.confirm"), action: onBestaetigen).buttonStyle(WortRandTaste()).padding(.top, 8)
+            }
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 24) {
+                    aktionen
+                    Spacer(minLength: 0)
+                    schliessen
+                }
+                VStack(alignment: .leading, spacing: 0) {
+                    aktionen
+                    schliessen
                 }
             }
-            .padding(10)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Stil.hauch)
-            .overlay(alignment: .leading) { Capsule().fill(Stil.akzent).frame(width: 3).padding(.vertical, 4) }
+            .padding(.top, 4)
         }
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
+        .padding(.vertical, 14)
+    }
+
+    /// Mehrzahl, Foto und Prüfstand.
+    private var herkunft: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if !word.plural.isEmpty {
+                Text(T("words.plural", word.plural.gesetzt)).schrift(.klein).foregroundStyle(Stil.leise)
+            }
             if let szene {
                 NavigationLink(value: szene.id) {
-                    Text(szene.displayTitle + " ›")
-                        .schrift(.notizStark)
-                        .foregroundStyle(Stil.tinte)
-                        .fixedSize(horizontal: false, vertical: true)
+                    HStack(spacing: 6) {
+                        Text(szene.displayTitle + " · " + pruefstand).schrift(.klein).foregroundStyle(Stil.leise)
+                        Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold)).foregroundStyle(Stil.leise)
+                            .accessibilityHidden(true)
+                    }
+                    .frame(minHeight: 32)
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
             }
-            Spacer(minLength: 4)
-            status
         }
-        Text(planZeile)
-            .schrift(.notiz)
-            .foregroundStyle(Stil.leise)
-            .fixedSize(horizontal: false, vertical: true)
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 18) { aktionen }
-            VStack(alignment: .leading, spacing: 0) { aktionen }
-        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var pruefstand: String {
+        if word.needsReview { return T("word.review") }
+        return word.istGeprueft ? T("word.status.checked") : T("word.status.suggestion")
     }
 
     @ViewBuilder
     private var aktionen: some View {
-        if word.needsReview {
-            Button(T("words.confirm"), action: onBestaetigen).buttonStyle(WortLinkTaste())
-        }
         Button(T("words.practice"), action: onUeben).buttonStyle(WortLinkTaste())
         Button(T("words.edit"), action: onBearbeiten).buttonStyle(WortLinkTaste())
     }
 
-    /// Prüfstand: geprüft (Startpaket oder von dir bestätigt), Vorschlag der KI oder „bitte prüfen“.
-    @ViewBuilder
-    private var status: some View {
-        if word.needsReview {
-            PruefStempel()
-        } else if word.istGeprueft {
-            Etikett(T("word.status.checked"))
-        } else {
-            Etikett(T("word.status.suggestion"), farbe: Stil.leise)
+    private var schliessen: some View {
+        Button(action: onToggle) {
+            HStack(spacing: 8) {
+                termin
+                pfeil("chevron.up")
+            }
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
+        .accessibilityHint(T("words.entry.hint"))
     }
-
-    private var planZeile: String { word.planText(now: now) }
 }
 
 extension WordCard {
-    /// „neu“, „Stufe 3 von 5 · heute fällig“ oder „Stufe 3 von 5 · wieder am 21.12.“.
-    func planText(now: Date) -> String {
+    /// „fehlt heute“, „wieder morgen“, „wieder in 4 Tagen“ oder „neu“.
+    func planText(now: Date, fehltHeute: Bool = false) -> String {
         if needsReview { return T("word.plan.waiting") }
+        if fehltHeute { return T("word.plan.today") }
         if isNew { return T("word.plan.new") }
-        let termin = due <= now ? T("word.plan.dueNow") : T("word.plan.dueOn", due.local(.dateTime.day().month(.twoDigits)))
-        return stufe == 0 ? termin : T("word.plan.stage", stufe, Merktreppe.stufenZahl) + " · " + termin
+        let tage = tageBisDran(now: now)
+        return tage == 0 ? T("word.plan.dueNow") : TN("word.plan.in", tage)
     }
 }
 
@@ -335,18 +337,16 @@ struct WordEditSheet: View {
                 WordFields(lemma: $draft.lemma, article: $draft.article, plural: $draft.plural, example: $draft.example,
                            exampleTranslation: $draft.exampleTranslation, translation: $draft.translation)
                 Section {
-                    SpickzettelBox(article: draft.article, plural: draft.plural, language: draft.language)
+                    SpickzettelBox(article: draft.article, lemma: draft.lemma, plural: draft.plural, language: draft.language, gender: draft.gender)
                         .listRowBackground(Color.clear)
                         .listRowInsets(EdgeInsets())
                 }
                 Section {
                     Text(draft.planText(now: CoreClock.now)).schrift(.text).foregroundStyle(Stil.leise)
-                } header: {
-                    Etikett(T("stair.title"))
                 }
                 if draft.needsReview {
                     Section {
-                        Text(T("edit.review.hint")).foregroundStyle(Stil.signal)
+                        Text(T("edit.review.hint")).foregroundStyle(Stil.tinte)
                     }
                 }
                 if let onDelete {

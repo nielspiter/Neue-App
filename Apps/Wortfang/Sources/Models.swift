@@ -37,6 +37,11 @@ struct WordCard: Codable, Identifiable, Hashable {
     var confirmed: Bool?
     /// Kalendertag des nächsten Termins („2026-12-14“), damit er in jeder Zeitzone derselbe Tag bleibt. Fehlt in älteren Daten.
     var dueDay: String?
+    /// Größe des Dings im Foto (Anteil an Breite und Höhe): So weit hält das gesuchte Schild Abstand. Fehlt in älteren Daten.
+    var pw: Double?
+    var ph: Double?
+    /// Geschlecht „m“, „f“ oder „n“, wo der Artikel es nicht verrät (l'uovo, el agua). Fehlt in älteren Daten.
+    var gender: String?
 
     /// Geprüft: vom Nutzer bestätigt oder aus dem mitgelieferten Startpaket. Alles andere ist ein Vorschlag der KI.
     var istGeprueft: Bool { confirmed == true || starterID != nil }
@@ -50,6 +55,21 @@ struct WordCard: Codable, Identifiable, Hashable {
         return CGPoint(x: px, y: py)
     }
 
+    /// Größe des Dings im Foto; ohne Angabe ein mittlerer Wert.
+    var umfang: CGSize { Dingmass.groesse(pw, ph) }
+
+    /// Kurzes „m.“ oder „f.“, nur wo der Artikel das Geschlecht nicht zeigt; sonst `nil`.
+    var geschlechtKurz: String? {
+        Spickzettel.kurz(artikel: article, lemma: lemma, mehrzahl: plural, sprache: language, angabe: gender)
+    }
+
+    /// Tage, bis das Wort wieder dran ist (0 = heute oder überfällig).
+    func tageBisDran(now: Date, calendar: Calendar = .current) -> Int {
+        let kalender = Kalendertag.kalender(calendar)
+        let tage = kalender.dateComponents([.day], from: kalender.startOfDay(for: now), to: kalender.startOfDay(for: due)).day ?? 0
+        return max(tage, 0)
+    }
+
     /// Erreichte Stufe der Merktreppe (0 = noch unten, 1 bis 5).
     var stufe: Int { min(max(box, 0), Wiederholung.hoechsteStufe) }
 
@@ -60,9 +80,6 @@ struct WordCard: Codable, Identifiable, Hashable {
     var display: String { WordCard.join(article, lemma) }
 
     var trust: Confidence { Confidence(confidence) }
-
-    /// Schon geübt und jetzt wieder dran (neue Wörter sind „neu“, nicht „fällig“).
-    func faellig(_ now: Date) -> Bool { wiederholbar && !isNew && due <= now }
 
     /// Neu, wenn es noch nie in einer Runde vorkam.
     var isNew: Bool { lastSeen == nil }
@@ -90,7 +107,7 @@ struct SceneEntry: Codable, Identifiable, Hashable {
     var words: [WordCard]
     /// Gehört zur Reise (Schalter „Für die Reise“); fehlt in älteren Daten.
     var trip: Bool?
-    /// Anlass (Gliederung in „Szenen“, z. B. "essen"), vom Nutzer gewählt; sonst ermittelt (`Anlass.fuer`).
+    /// Anlass (Gliederung in „Fotos“, z. B. "essen"), vom Nutzer gewählt; sonst ermittelt (`Anlass.fuer`).
     var anlass: String?
     /// Gelesene Zeilen eines Text-Fotos mit Übersetzung (Speisekarte, Schild). Fehlt in älteren Daten.
     var zeilen: [TextLine]?
@@ -102,9 +119,16 @@ struct SceneEntry: Codable, Identifiable, Hashable {
         if let starterID { return T("starter.\(starterID)") }
         return title.isEmpty ? T("scene.untitled") : title
     }
+}
 
-    /// Zum Termin fällige Wörter der Szene (schon einmal geübt und in der Wiederholung).
-    func dueCount(now: Date) -> Int { words.filter { $0.faellig(now) }.count }
+/// Größe eines Dings im Foto (Anteile 0…1), großzügig gelesen.
+enum Dingmass {
+    static let ohneAngabe = CGSize(width: 0.18, height: 0.14)
+
+    static func groesse(_ breite: Double?, _ hoehe: Double?) -> CGSize {
+        guard let breite, let hoehe, breite > 0, hoehe > 0, breite <= 1, hoehe <= 1 else { return ohneAngabe }
+        return CGSize(width: breite, height: hoehe)
+    }
 }
 
 /// Antwort des Proxy-Rezepts `wortfang` (proxy/src/recipes/wortfang.ts). Großzügig gelesen: Fehlt ein Feld, gilt ein leerer Wert.
@@ -159,11 +183,19 @@ struct CaughtWord: Codable, Identifiable, Hashable {
     /// Mitte des Dings im Foto (0…1 von links / von oben); fehlt bei älteren Antworten.
     var x: Double?
     var y: Double?
+    /// Größe des Dings im Foto (0…1), Geschlecht und das zweite mögliche Wort; fehlen bei älteren Antworten.
+    var w: Double?
+    var h: Double?
+    var gender = ""
+    var altArticle = ""
+    var altLemma = ""
+    var altTranslation = ""
     /// Vom Nutzer im Ergebnis geprüft (geändert oder bestätigt); wird nicht übertragen.
     var geprueft = false
 
     enum CodingKeys: String, CodingKey {
-        case lemma, article, plural, example, exampleTranslation = "example_translation", translation, confidence, note, x, y
+        case lemma, article, plural, example, exampleTranslation = "example_translation", translation, confidence, note, x, y, w, h, gender
+        case altArticle = "alt_article", altLemma = "alt_lemma", altTranslation = "alt_translation"
     }
 
     init(lemma: String, article: String, plural: String, example: String, exampleTranslation: String,
@@ -195,6 +227,12 @@ struct CaughtWord: Codable, Identifiable, Hashable {
         note = text(.note)
         x = try? c.decode(Double.self, forKey: .x)
         y = try? c.decode(Double.self, forKey: .y)
+        w = try? c.decode(Double.self, forKey: .w)
+        h = try? c.decode(Double.self, forKey: .h)
+        gender = text(.gender)
+        altArticle = text(.altArticle)
+        altLemma = text(.altLemma)
+        altTranslation = text(.altTranslation)
     }
 
     /// Lage im Foto, falls brauchbar.
@@ -209,6 +247,32 @@ struct CaughtWord: Codable, Identifiable, Hashable {
     /// Unsicher erkannt und noch nicht geprüft: kommt erst nach dem OK des Nutzers in die Wiederholung.
     var unsicher: Bool { !geprueft && trust != .high }
 
+    /// Nennt die KI ein zweites mögliches Wort? Dann stehen beide direkt zur Wahl.
+    var hatAlternative: Bool { !altLemma.isEmpty && !altTranslation.isEmpty && altLemma != lemma }
+
+    /// Das zweite Wort, vom Nutzer gewählt. Satz und Mehrzahl gehörten zum ersten und fallen weg.
+    var alsAlternative: CaughtWord {
+        var wort = self
+        wort.lemma = altLemma
+        wort.article = altArticle
+        wort.translation = altTranslation
+        wort.plural = ""
+        wort.example = ""
+        wort.exampleTranslation = ""
+        wort.gender = ""
+        wort.note = ""
+        wort.geprueft = true
+        return wort
+    }
+
+    /// Das erste Wort, vom Nutzer bestätigt.
+    var alsGeprueft: CaughtWord {
+        var wort = self
+        wort.note = ""
+        wort.geprueft = true
+        return wort
+    }
+
     /// Wie `unsicher`, dazu Wörter mit verdächtigem Artikel. Ergebnis-Seite und Speicher fragen dieselbe Regel.
     func brauchtPruefung(sprache: String) -> Bool {
         unsicher || (!geprueft && !Artikelpruefung.passt(artikel: article, lemma: lemma, sprache: sprache))
@@ -220,7 +284,7 @@ struct CaughtWord: Codable, Identifiable, Hashable {
                  exampleTranslation: exampleTranslation, translation: translation, confidence: confidence,
                  needsReview: brauchtPruefung(sprache: language),
                  due: now, px: lage.map { Double($0.x) }, py: lage.map { Double($0.y) },
-                 confirmed: geprueft ? true : nil)
+                 confirmed: geprueft ? true : nil, pw: w, ph: h, gender: gender.isEmpty ? nil : gender)
     }
 }
 

@@ -1,5 +1,5 @@
 {
- "_hinweis": "Startpaket Wortfang, selbst erstellt (keine Lizenz nötig). Sprachen: de, en, es, fr, it, pt (Portugal), nl, pl. Je Sprache: [Artikel, Grundform, Mehrzahl mit Artikel, Beispielsatz]. Vor Freigabe Prüfliste je Sprache (SOLL Abschnitt 4).",
+ "_hinweis": "Startpaket Wortfang, selbst erstellt (keine Lizenz nötig). Sprachen: de, en, es, fr, it, pt (Portugal), nl, pl. Je Sprache: [Artikel, Grundform, Mehrzahl mit Artikel, Beispielsatz, Geschlecht m/f nur, wo der Artikel es nicht verrät]. Vor Freigabe Prüfliste je Sprache (SOLL Abschnitt 4).",
  "languages": [
   "de",
   "en",
@@ -199,7 +199,8 @@
        "l'",
        "addition",
        "les additions",
-       "L'addition, s'il vous plaît."
+       "L'addition, s'il vous plaît.",
+       "f"
       ],
       "es": [
        "la",
@@ -517,13 +518,15 @@
        "l'",
        "orario",
        "gli orari",
-       "Dov'è l'orario?"
+       "Dov'è l'orario?",
+       "m"
       ],
       "fr": [
        "l'",
        "horaire",
        "les horaires",
-       "Où est l'horaire ?"
+       "Où est l'horaire ?",
+       "m"
       ],
       "es": [
        "el",
@@ -623,7 +626,8 @@
        "l'",
        "uscita",
        "le uscite",
-       "L'uscita è a sinistra."
+       "L'uscita è a sinistra.",
+       "f"
       ],
       "fr": [
        "la",
@@ -1165,7 +1169,8 @@
        "l'",
        "appuntamento",
        "gli appuntamenti",
-       "Ho un appuntamento alle nove."
+       "Ho un appuntamento alle nove.",
+       "m"
       ],
       "fr": [
        "le",
@@ -1277,7 +1282,8 @@
        "l'",
        "ordonnance",
        "les ordonnances",
-       "Voici votre ordonnance."
+       "Voici votre ordonnance.",
+       "f"
       ],
       "es": [
        "la",
@@ -1542,7 +1548,8 @@
        "l'",
        "asciugamano",
        "gli asciugamani",
-       "Ho bisogno di un asciugamano."
+       "Ho bisogno di un asciugamano.",
+       "m"
       ],
       "fr": [
        "la",
@@ -1595,13 +1602,15 @@
        "l'",
        "ascensore",
        "gli ascensori",
-       "L'ascensore è lì."
+       "L'ascensore è lì.",
+       "m"
       ],
       "fr": [
        "l'",
        "ascenseur",
        "les ascenseurs",
-       "L'ascenseur est là-bas."
+       "L'ascenseur est là-bas.",
+       "m"
       ],
       "es": [
        "el",
@@ -1707,19 +1716,22 @@
        "l'",
        "acqua",
        "",
-       "Un bicchiere d'acqua, per favore."
+       "Un bicchiere d'acqua, per favore.",
+       "f"
       ],
       "fr": [
        "l'",
        "eau",
        "les eaux",
-       "Un verre d'eau, s'il vous plaît."
+       "Un verre d'eau, s'il vous plaît.",
+       "f"
       ],
       "es": [
        "el",
        "agua",
        "las aguas",
-       "Un vaso de agua, por favor."
+       "Un vaso de agua, por favor.",
+       "f"
       ],
       "pt": [
        "a",
@@ -1819,7 +1831,8 @@
        "l'",
        "assiette",
        "les assiettes",
-       "L'assiette est vide."
+       "L'assiette est vide.",
+       "f"
       ],
       "es": [
        "el",
@@ -2573,7 +2586,8 @@
        "l'",
        "arrêt",
        "les arrêts",
-       "Où est l'arrêt de bus ?"
+       "Où est l'arrêt de bus ?",
+       "m"
       ],
       "es": [
        "la",
@@ -2844,7 +2858,8 @@
        "l'",
        "évier",
        "les éviers",
-       "La vaisselle est dans l'évier."
+       "La vaisselle est dans l'évier.",
+       "m"
       ],
       "es": [
        "el",
@@ -3274,13 +3289,15 @@
        "l'",
        "ora",
        "le ore",
-       "Il treno arriva tra un'ora."
+       "Il treno arriva tra un'ora.",
+       "f"
       ],
       "fr": [
        "l'",
        "heure",
        "les heures",
-       "Le train arrive dans une heure."
+       "Le train arrive dans une heure.",
+       "f"
       ],
       "es": [
        "la",

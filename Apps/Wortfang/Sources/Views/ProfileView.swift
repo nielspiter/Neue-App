@@ -1,5 +1,4 @@
 import SwiftUI
-import StoreKit
 import PhotoCore
 
 /// Namen für Niveau und Anlass (Fragebogen-Antworten), gemeinsam für „Ich“ und „Plan ändern“.
@@ -26,187 +25,192 @@ enum LernZiel {
     }
 }
 
-/// „Ich“ (Astra 6-a „Persönlicher Reiseplan“, im Prägeband-Stil gebaut): oben groß das Lernziel („Ich lerne Italienisch für
-/// Bologna“ mit Datums-Band und „Plan ändern“), darunter die Serie als Wochenstreifen mit dem Satz zum freien Tag,
-/// dann die Einstellungen als Liste. Sprachen je auf eigener Unterseite; App-Sprache und Erklärsprache getrennt (Astra P0 Nr. 3).
+/// Unterseiten von „Ich“.
+enum IchZiel: Hashable {
+    /// Wörter eines Stapels (Stufe ab 0).
+    case stapel(Int)
+    case sprache(SprachArt)
+    case mehr
+    case datenblatt
+    case einstellungen
+}
+
+/// „Ich“: wie viele Wörter sitzen, wie lange jedes pausiert (fünf Stapel aus den eigenen Fotos), die Serie als Woche,
+/// darunter die Einstellungen. Sprachen der App, Abo und Daten liegen hinter „Mehr“.
 struct ProfileView: View {
-    @Environment(CoreServices.self) private var core
     @Environment(WortSpeicher.self) private var store
     @AppStorage(Lernsprache.key) private var target = Lernsprache.standard
-    @AppStorage(AppSprache.key) private var language = ""
-    @AppStorage(Erklaersprache.key) private var native = ""
     @AppStorage(AppRecipe.minutesKey) private var minutes = 10
-    @AppStorage(AppRecipe.levelKey) private var level = "beginner"
-    @AppStorage(AppRecipe.reasonKey) private var reason = ""
     @AppStorage(Erinnerung.enabledKey) private var reminder = false
     @AppStorage(Erinnerung.hourKey) private var reminderHour = 19
     @AppStorage(Erinnerung.minuteKey) private var reminderMinute = 0
     @AppStorage(Reise.ortKey) private var reiseOrt = ""
     @AppStorage(Reise.datumKey) private var reiseDatum: Double = 0
-    @State private var zeigePlan = false
-    @State private var zeigeErinnerung = false
+    @State private var pfad = NavigationPath()
+    @State private var blatt: Blatt?
+
+    private enum Blatt: String, Identifiable {
+        case plan, reise, erinnerung
+        var id: String { rawValue }
+    }
 
     var body: some View {
-        NavigationStack {
+        let words = store.words(language: target)
+        let jetzt = store.jetzt
+        return NavigationStack(path: $pfad) {
             ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    kopf
-                    ziel
-                    Rectangle().fill(Stil.linie).frame(height: Stil.strich)
-                    serie
-                    Rectangle().fill(Stil.linie).frame(height: Stil.strich)
-                    einstellungen
+                VStack(alignment: .leading, spacing: 0) {
+                    kopf(sitzen: Merktreppe.sitzen(words))
+                    Text(T("stair.title")).schrift(.notizStark).foregroundStyle(Stil.tinte)
+                        .padding(.top, 18)
+                        .padding(.bottom, 12)
+                        .accessibilityAddTraits(.isHeader)
+                    MerkStapel(stapel: Merktreppe.stapel(words)) { pfad.append(IchZiel.stapel($0)) }
+                    serie(jetzt: jetzt).padding(.top, 14)
+                    zeilen(jetzt: jetzt).padding(.top, 22)
                 }
                 .padding(.horizontal, Stil.rand)
-                .padding(.vertical, 12)
+                .padding(.top, 5)
+                .padding(.bottom, 20)
             }
             .wortGrund()
             .unterUhr()
             .toolbar(.hidden, for: .navigationBar)
-            .sheet(isPresented: $zeigePlan) { PlanAendernSheet() }
-            .sheet(isPresented: $zeigeErinnerung) { ErinnerungSheet() }
+            .navigationDestination(for: IchZiel.self) { ziel in seite(ziel) }
+            .navigationDestination(for: UUID.self) { id in SceneDetailView(sceneID: id) }
         }
-    }
-
-    // MARK: Lernziel
-
-    private var kopf: some View {
-        HStack(alignment: .lastTextBaseline) {
-            Text(T("tab.me"))
-                .schrift(.kopf)
-                .foregroundStyle(Stil.tinte)
-                .accessibilityAddTraits(.isHeader)
-            Spacer(minLength: 8)
-            Button(T("me.plan.change")) { zeigePlan = true }
-                .buttonStyle(WortLinkTaste())
-        }
-    }
-
-    /// Reise eingetragen und noch nicht vorbei.
-    private var reiseSteht: Bool {
-        reiseDatum > 0 && Reise.stehtAn(Date(timeIntervalSince1970: reiseDatum), now: store.jetzt)
-    }
-
-    private var ort: String { !reiseSteht ? "" : reiseOrt.trimmingCharacters(in: .whitespacesAndNewlines) }
-
-    private var ziel: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Etikett(ort.isEmpty ? T("me.goal.learn") : T("me.goal.for", Lernsprache.name(target)))
-            ViewThatFits(in: .horizontal) {
-                HStack(alignment: .center, spacing: 10) {
-                    zielName
-                    Spacer(minLength: 4)
-                    datumsBand
-                }
-                VStack(alignment: .leading, spacing: 6) {
-                    zielName
-                    datumsBand
-                }
-            }
-            Text(zielZeile)
-                .schrift(.text)
-                .foregroundStyle(Stil.tinte)
-                .fixedSize(horizontal: false, vertical: true)
-            if reiseSteht {
-                Text(Reise.restText(Date(timeIntervalSince1970: reiseDatum), now: store.jetzt))
-                    .schrift(.notiz)
-                    .foregroundStyle(Stil.leise)
+        .sheet(item: $blatt) { blatt in
+            switch blatt {
+            case .plan: PlanAendernSheet()
+            case .reise: ReiseSheet()
+            case .erinnerung: ErinnerungSheet()
             }
         }
-        .accessibilityElement(children: .combine)
-    }
-
-    private var zielName: some View {
-        Text(ort.isEmpty ? Lernsprache.name(target) : ort)
-            .schrift(.kopf)
-            .foregroundStyle(Stil.tinte)
-            .fixedSize(horizontal: false, vertical: true)
     }
 
     @ViewBuilder
-    private var datumsBand: some View {
-        if reiseSteht {
-            Etikett(Date(timeIntervalSince1970: reiseDatum).local(date: .abbreviated, time: .omitted))
+    private func seite(_ ziel: IchZiel) -> some View {
+        switch ziel {
+        case .stapel(let stufe): StapelView(stufe: stufe)
+        case .sprache(let art): SprachWahlView(art: art)
+        case .mehr: MehrView()
+        case .datenblatt: DatenblattView()
+        case .einstellungen:
+            CoreSettingsView(onDeleteAllData: { AppDaten.allesLoeschen(store: store) }) { EmptyView() }
+                .navigationTitle(T("profile.settings"))
         }
     }
 
-    /// „Reise · Grundlagen · 4 Minuten täglich“
-    private var zielZeile: String {
-        var teile: [String] = []
-        if LernZiel.anlaesse.contains(reason) { teile.append(LernZiel.anlassName(reason)) }
-        teile.append(LernZiel.niveauName(level))
-        teile.append(T("me.minutes.daily", minutes))
-        return teile.joined(separator: " · ")
+    private func kopf(sitzen: Int) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(sitzen == 0 ? T("me.known.none") : TN("me.known", sitzen))
+                .schrift(.kopf)
+                .foregroundStyle(Stil.tinte)
+                .accessibilityAddTraits(.isHeader)
+            Text(T("me.known.explain")).schrift(.notiz).foregroundStyle(Stil.leise)
+        }
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     // MARK: Serie
 
-    private var serie: some View {
-        let jetzt = store.jetzt
-        let zahl = store.streak(now: jetzt)
-        let freiGenutzt = Serie.freierTagGenutzt(runden: store.rounds, heute: jetzt)
-        return VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .lastTextBaseline) {
-                Text(TN("me.streak.title", zahl))
-                    .schrift(.titel)
-                    .foregroundStyle(Stil.tinte)
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 8)
-                Etikett(T("me.week"))
-            }
-            WochenKaestchen(woche: Serie.woche(runden: store.rounds, heute: jetzt))
-            Text(freiGenutzt ? T("me.free.used") : T("me.free.open"))
-                .schrift(.text)
-                .foregroundStyle(Stil.tinte)
-                .fixedSize(horizontal: false, vertical: true)
-            Text(T("me.free.explain"))
-                .schrift(.notiz)
+    private func serie(jetzt: Date) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(TN("today.streak", store.streak(now: jetzt))).schrift(.zwischen).foregroundStyle(Stil.tinte)
+                .accessibilityAddTraits(.isHeader)
+            WochenFelder(woche: Serie.woche(runden: store.rounds, heute: jetzt))
+            Text(Serie.freierTagGenutzt(runden: store.rounds, heute: jetzt) ? T("me.free.used") : T("me.free.open"))
+                .schrift(.klein)
                 .foregroundStyle(Stil.leise)
-                .fixedSize(horizontal: false, vertical: true)
         }
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     // MARK: Einstellungen
 
-    private var einstellungen: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Etikett(T("me.settings"))
+    /// Reise eingetragen und noch nicht vorbei.
+    private func reiseText(jetzt: Date) -> String {
+        let datum = Date(timeIntervalSince1970: reiseDatum)
+        guard reiseDatum > 0, Reise.stehtAn(datum, now: jetzt) else { return T("card.trip.none") }
+        let tag = datum.local(.dateTime.day().month(.wide))
+        let ort = reiseOrt.trimmingCharacters(in: .whitespacesAndNewlines)
+        return ort.isEmpty ? tag : ort + ", " + tag
+    }
+
+    private func zeilen(jetzt: Date) -> some View {
+        VStack(spacing: 0) {
+            NavigationLink(value: IchZiel.sprache(.lern)) { EinstellZeile(titel: T("profile.target"), wert: Lernsprache.name(target)) }
+            Button { blatt = .plan } label: { EinstellZeile(titel: T("profile.minutes"), wert: T("q.minutes.value", minutes)) }
+            Button { blatt = .reise } label: { EinstellZeile(titel: T("card.trip"), wert: reiseText(jetzt: jetzt)) }
+            Button { blatt = .erinnerung } label: {
+                EinstellZeile(titel: T("card.reminder"),
+                              wert: reminder ? String(format: "%02d:%02d", reminderHour, reminderMinute) : T("card.reminder.off"))
+            }
+            NavigationLink(value: IchZiel.mehr) { EinstellZeile(titel: T("me.more"), wert: T("me.more.value")) }
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+/// Wörter, die gerade gleich lange pausieren.
+struct StapelView: View {
+    @Environment(WortSpeicher.self) private var store
+    @AppStorage(Lernsprache.key) private var target = Lernsprache.standard
+    @AppStorage(AppRecipe.minutesKey) private var minuten = 10
+    let stufe: Int
+
+    var body: some View {
+        let stapel = Merktreppe.stapel(store.words(language: target))
+        let woerter = stapel.indices.contains(stufe) ? Register.sortiert(stapel[stufe]) : []
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(TN("scene.words", woerter.count)).schrift(.kopf).foregroundStyle(Stil.tinte)
+                    .accessibilityAddTraits(.isHeader)
+                    .padding(.bottom, 8)
+                WortListe(woerter: woerter, fehlt: store.stand(language: target, minuten: minuten).fehlt)
+            }
+            .padding(.horizontal, Stil.rand)
+            .padding(.bottom, 20)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .wortGrund()
+        .navigationTitle(T("stair.pause", TN("stair.days", Merktreppe.tage(stufe: stufe))))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// „Mehr“: Sprachen der App, Abo, Daten und Hilfe.
+struct MehrView: View {
+    @Environment(CoreServices.self) private var core
+    @AppStorage(AppSprache.key) private var language = ""
+    @AppStorage(Erklaersprache.key) private var native = ""
+
+    var body: some View {
+        ScrollView {
             VStack(spacing: 0) {
-                NavigationLink { SprachWahlView(art: .app) } label: {
+                NavigationLink(value: IchZiel.sprache(.app)) {
                     EinstellZeile(titel: T("me.row.appLanguage"), wert: language.isEmpty ? T("language.system") : AppSprache.nativeName(language))
                 }
-                .buttonStyle(.plain)
-                NavigationLink { SprachWahlView(art: .erklaer) } label: {
+                NavigationLink(value: IchZiel.sprache(.erklaer)) {
                     EinstellZeile(titel: T("me.row.nativeLanguage"), wert: native.isEmpty ? T("language.system") : AppSprache.nativeName(native))
                 }
-                .buttonStyle(.plain)
-                NavigationLink { SprachWahlView(art: .lern) } label: {
-                    EinstellZeile(titel: T("profile.target"), wert: Lernsprache.name(target))
+                if core.purchases.hasAccess {
+                    NavigationLink(value: IchZiel.einstellungen) { EinstellZeile(titel: T("contract.label"), wert: T("me.sub.active")) }
+                } else {
+                    Button { core.isPaywallPresented = true } label: {
+                        EinstellZeile(titel: T("contract.label"), wert: TN("me.sub.free", core.gate.freeScansLeft))
+                    }
                 }
-                .buttonStyle(.plain)
-                Button { zeigeErinnerung = true } label: {
-                    EinstellZeile(titel: T("card.reminder"),
-                                  wert: reminder ? String(format: "%02d:%02d", reminderHour, reminderMinute) : T("card.reminder.off"))
-                }
-                .buttonStyle(.plain)
-                NavigationLink { DatenblattView() } label: {
-                    EinstellZeile(titel: T("me.row.data"), wert: nil)
-                }
-                .buttonStyle(.plain)
-                NavigationLink { VertragView() } label: {
-                    EinstellZeile(titel: T("me.row.sub"),
-                                  wert: core.purchases.hasAccess ? T("me.sub.active") : TN("me.sub.free", core.gate.freeScansLeft))
-                }
-                .buttonStyle(.plain)
-                NavigationLink {
-                    CoreSettingsView(onDeleteAllData: { AppDaten.allesLoeschen(store: store) }) { EmptyView() }
-                        .navigationTitle(T("profile.settings"))
-                } label: {
-                    EinstellZeile(titel: T("profile.settings"), wert: nil)
-                }
-                .buttonStyle(.plain)
+                NavigationLink(value: IchZiel.datenblatt) { EinstellZeile(titel: T("me.row.data"), wert: nil) }
+                NavigationLink(value: IchZiel.einstellungen) { EinstellZeile(titel: T("profile.settings"), wert: nil) }
             }
+            .buttonStyle(.plain)
+            .padding(.horizontal, Stil.rand)
+            .padding(.vertical, 8)
         }
+        .wortGrund()
+        .navigationTitle(T("me.more"))
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 
@@ -217,17 +221,18 @@ struct EinstellZeile: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Text(titel)
-                .schrift(.text)
-                .foregroundStyle(Stil.tinte)
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    name.fixedSize()
+                    Spacer(minLength: 0)
+                    if let wert { angabe(wert).fixedSize() }
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    name
+                    if let wert { angabe(wert) }
+                }
                 .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 8)
-            if let wert {
-                Text(wert)
-                    .schrift(.text)
-                    .foregroundStyle(Stil.leise)
-                    .multilineTextAlignment(.trailing)
-                    .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
             Image(systemName: "chevron.right")
                 .font(.footnote.weight(.semibold))
@@ -236,10 +241,13 @@ struct EinstellZeile: View {
         }
         .padding(.vertical, 13)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .overlay(alignment: .bottom) { Rectangle().fill(Stil.regel).frame(height: Stil.haar) }
+        .overlay(alignment: .top) { Haarlinie() }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
+
+    private var name: some View { Text(titel).schrift(.text).foregroundStyle(Stil.tinte) }
+    private func angabe(_ text: String) -> some View { Text(text).schrift(.text).foregroundStyle(Stil.leise) }
 }
 
 /// Welche Sprache eine Unterseite wählt.
@@ -348,7 +356,7 @@ struct SprachWahlView: View {
                 Spacer(minLength: 0)
             }
             .padding(.vertical, 10)
-            .overlay(alignment: .bottom) { Rectangle().fill(Stil.regel).frame(height: Stil.haar) }
+            .overlay(alignment: .bottom) { Haarlinie() }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -389,9 +397,7 @@ struct DatenblattView: View {
                     Text(T("datasheet.device.body")).schrift(.notiz).foregroundStyle(Stil.leise)
                 }
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(Stil.abstand)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .wortFlaeche()
                 Text(T("datasheet.withdraw")).schrift(.notiz).foregroundStyle(Stil.leise)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -471,7 +477,7 @@ struct PlanAendernSheet: View {
     }
 }
 
-/// Reise einstellen: Ziel und Abreisedatum (nur auf dem iPhone). Zeigt den Reise-Streifen auf „Heute“.
+/// Reise einstellen: Ziel und Abreisedatum (nur auf dem iPhone). Steht unter „Ich“.
 struct ReiseSheet: View {
     @Environment(\.dismiss) private var dismiss
     @AppStorage(Reise.ortKey) private var reiseOrt = ""
@@ -486,6 +492,8 @@ struct ReiseSheet: View {
                     TextField(T("trip.place"), text: $ort)
                     DatePicker(T("trip.date"), selection: $datum, in: CoreClock.now..., displayedComponents: .date)
                         .environment(\.locale, AppSprache.locale)
+                } header: {
+                    Text(Reise.restText(datum, now: CoreClock.now)).textCase(nil)
                 } footer: {
                     Text(T("trip.footer"))
                 }
@@ -556,7 +564,7 @@ struct ErinnerungSheet: View {
             Form {
                 Section {
                     Toggle(T("profile.reminder"), isOn: $reminder)
-                        .tint(Stil.akzent)
+                        .tint(Stil.richtig)
                         .onChange(of: reminder) { _, on in
                             if on { erlauben() } else { planen() }
                         }

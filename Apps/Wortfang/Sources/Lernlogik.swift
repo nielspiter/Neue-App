@@ -86,18 +86,26 @@ enum Wiederholung {
 }
 
 /// Merktreppe (Fortschrittsbild statt Ring oder Balken): fünf Stufen 1 – 3 – 7 – 14 – 30 Tage.
-/// Auf jeder Stufe steht, wie viele Wörter gerade diesen Abstand abwarten. Neue Wörter stehen noch davor.
+/// Auf jeder Stufe steht, wie viele Wörter gerade diesen Abstand abwarten. Neue Wörter stehen noch davor; ein Wort, das gleich
+/// beim ersten Mal daneben ging, kommt nach einem Tag wieder und zählt deshalb zur ersten Stufe.
 enum Merktreppe {
     static var stufenZahl: Int { Wiederholung.abstaende.count }
     /// Ab hier klappt das Wortschild im Foto um: dreimal in Folge zum Termin gewusst.
     static let sitztAb = 3
 
-    /// Wörter je Stufe (Stufe 1 = kommt nach 1 Tag wieder, Stufe 5 = nach 30 Tagen).
-    static func stufen(_ words: [WordCard]) -> [Int] {
-        var zahlen = Array(repeating: 0, count: stufenZahl)
-        for word in words where word.box > 0 { zahlen[min(word.box, stufenZahl) - 1] += 1 }
-        return zahlen
+    /// Wörter je Stufe (Stufe 1 = kommt nach 1 Tag wieder, Stufe 5 = nach 30 Tagen). Dasselbe Wort in zwei Fotos zählt einmal.
+    static func stufen(_ words: [WordCard]) -> [Int] { stapel(words).map(\.count) }
+
+    static func stapel(_ words: [WordCard]) -> [[WordCard]] {
+        var liste = Array(repeating: [WordCard](), count: stufenZahl)
+        for word in RundenPlan.einmalig(words) where word.box > 0 || !word.isNew {
+            liste[min(max(word.box, 1), stufenZahl) - 1].append(word)
+        }
+        return liste
     }
+
+    /// Wörter, die sitzen: die Stapel ab sieben Tagen Pause.
+    static func sitzen(_ words: [WordCard]) -> Int { stufen(words).dropFirst(sitztAb - 1).reduce(0, +) }
 
     /// Abstand in Tagen, den eine Stufe bedeutet (Index ab 0).
     static func tage(stufe index: Int) -> Int {
@@ -111,28 +119,54 @@ enum Tagesziel {
 
     static func runden(minuten: Int) -> Int { min(max(minuten / minutenJeRunde, 1), 4) }
 
-    /// Fertig für heute: Ziel erreicht oder nach mindestens einer Runde nichts mehr zu tun.
+    /// Fertig für heute: Ziel erreicht oder nichts mehr zu tun.
     static func erreicht(gemacht: Int, ziel: Int, offen: Int) -> Bool {
-        gemacht >= ziel || (gemacht > 0 && offen == 0)
+        gemacht >= ziel || offen == 0
     }
 }
 
-/// Vorschau auf den Plan (nach getaner Runde auf „Heute“): heute fällig · morgen · die nächsten 7 Tage ab heute.
-struct Planvorschau: Equatable {
-    let heute: Int
+/// Der heutige Tag aus einer einzigen Rechnung: was heute fehlt, je Foto und zusammen, was die Runde übt und was morgen kommt.
+/// „Heute“, „Fotos“, „Wörter“, die Runde und ihr Abschluss lesen alle Zahlen hier, damit sie immer zusammenpassen.
+struct Tagesstand {
+    /// Wörter der nächsten Runde, in der Reihenfolge der Aufgaben. Leer, wenn heute nichts mehr fehlt.
+    let runde: [WordCard]
+    /// Dieselben Wörter als Kennungen: Ihr Schild im Foto ist leer.
+    let fehlt: Set<UUID>
+    /// Genug Wörter für eine Runde mit sinnvollen Antworten.
+    let genug: Bool
+    /// Für heute geschafft: Ziel erreicht, oder es ist nichts mehr zu tun.
+    let fertig: Bool
+    /// Runden, die heute schon gemacht sind, und wie viele es heute sein sollen.
+    let gemacht: Int
+    let ziel: Int
+    /// Wörter, die trotz geschafftem Ziel schon wieder dran wären.
+    let warten: Int
+    /// So viele Wörter fehlen morgen (dieselbe Auswahl, einen Tag später).
     let morgen: Int
-    let woche: Int
 
-    static func zaehle(_ words: [WordCard], now: Date, calendar: Calendar = .current) -> Planvorschau {
-        let start = calendar.startOfDay(for: now)
-        let morgenStart = calendar.date(byAdding: .day, value: 1, to: start) ?? start.addingTimeInterval(86_400)
-        let uebermorgen = calendar.date(byAdding: .day, value: 2, to: start) ?? start.addingTimeInterval(2 * 86_400)
-        let wochenEnde = calendar.date(byAdding: .day, value: 7, to: start) ?? start.addingTimeInterval(7 * 86_400)
-        let zaehlbar = RundenPlan.einmalig(words.filter(\.wiederholbar))
-        let heute = zaehlbar.filter { $0.due < morgenStart }.count
-        let morgen = zaehlbar.filter { $0.due >= morgenStart && $0.due < uebermorgen }.count
-        let woche = zaehlbar.filter { $0.due < wochenEnde }.count
-        return Planvorschau(heute: heute, morgen: morgen, woche: woche)
+    var zahl: Int { runde.count }
+
+    static func berechne(szenen: [SceneEntry], now: Date, gemacht: Int, ziel: Int, reise: Date? = nil,
+                         calendar: Calendar = .current) -> Tagesstand {
+        let words = szenen.flatMap(\.words)
+        let genug = words.filter(\.wiederholbar).count >= RundenPlan.mindestWoerter
+        let vorrang = Reise.vorrang(scenes: szenen, datum: reise, now: now, calendar: calendar)
+        let auswahl = genug ? RundenPlan.auswahl(words, now: now, vorrang: vorrang) : []
+        let fertig = genug && Tagesziel.erreicht(gemacht: gemacht, ziel: ziel, offen: auswahl.count)
+        let morgenFrueh = Wiederholung.tage(1, ab: now, calendar: calendar).addingTimeInterval(60)
+        let morgen = genug ? RundenPlan.auswahl(words, now: morgenFrueh, vorrang: vorrang).count : 0
+        let runde = fertig ? [] : auswahl
+        return Tagesstand(runde: runde, fehlt: Set(runde.map(\.id)), genug: genug, fertig: fertig, gemacht: gemacht, ziel: ziel,
+                          warten: fertig ? RundenPlan.faellige(words, now: now).count : 0, morgen: morgen)
+    }
+
+    /// So viele Wörter fehlen heute in dieser Szene. Die Summe über alle Szenen ist `zahl`.
+    func fehlen(in szene: SceneEntry) -> Int { szene.words.filter { fehlt.contains($0.id) }.count }
+
+    /// Wie das Schild eines Worts heute aussieht: leer, mit Wort oder nur noch als Ring.
+    func zustand(_ word: WordCard) -> SchildZustand {
+        if fehlt.contains(word.id) { return .leer }
+        return word.sitzt ? .sitzt : .wort
     }
 }
 
@@ -174,7 +208,7 @@ enum Serie {
     }
 }
 
-/// Ein Tag der Serien-Woche (Montag bis Sonntag) im Lernausweis und auf „Heute“.
+/// Ein Tag der Serien-Woche (Montag bis Sonntag) im Bereich „Ich“.
 enum TagStatus: Equatable {
     /// Runde gemacht.
     case geuebt
@@ -207,7 +241,7 @@ extension Serie {
     }
 }
 
-/// Reise (Fragebogen-Anlass „Reise“, im Lernausweis einstellbar): Ziel und Abreisedatum, nur auf dem iPhone.
+/// Reise (Fragebogen-Anlass „Reise“, im Bereich „Ich“ einstellbar): Ziel und Abreisedatum, nur auf dem iPhone.
 enum Reise {
     static let ortKey = "trip.place"
     static let datumKey = "trip.date"
@@ -290,6 +324,36 @@ enum Spickzettel {
         }
     }
 
+    /// Wie `geschlecht(artikel:sprache:)`, nutzt dazu die Angabe am Wort und bei „l'“ im Italienischen die Mehrzahl.
+    static func geschlecht(artikel: String, lemma: String, mehrzahl: String, sprache: String, angabe: String?) -> String? {
+        if let angabe, ["m", "f", "n"].contains(angabe) { return "gender." + angabe }
+        let mehr = mehrzahl.trimmingCharacters(in: .whitespaces).lowercased()
+        if verschweigt(artikel) {
+            guard sprache == "it" else { return nil }
+            if mehr.hasPrefix("gli ") || mehr.hasPrefix("i ") { return "gender.m" }
+            // „le uova“, „le orecchie“: Die Einzahl auf -o ist trotzdem männlich, also hier nichts behaupten.
+            return mehr.hasPrefix("le ") && !lemma.lowercased().hasSuffix("o") ? "gender.f" : nil
+        }
+        if sprache == "es" && artikel.lowercased() == "el" && mehr.hasPrefix("las ") { return "gender.f" }
+        return geschlecht(artikel: artikel, sprache: sprache)
+    }
+
+    /// „m.“ oder „f.“ hinter dem Wort, nur wo der Artikel das Geschlecht verschweigt (l'uovo) oder täuscht (el agua).
+    static func kurz(artikel: String, lemma: String, mehrzahl: String, sprache: String, angabe: String?) -> String? {
+        let voll = geschlecht(artikel: artikel, lemma: lemma, mehrzahl: mehrzahl, sprache: sprache, angabe: angabe)
+        guard let voll, verschweigt(artikel) || (sprache == "es" && artikel.lowercased() == "el" && voll == "gender.f") else { return nil }
+        switch voll {
+        case "gender.m": return T("gender.short.m")
+        case "gender.f": return T("gender.short.f")
+        default: return nil
+        }
+    }
+
+    private static func verschweigt(_ artikel: String) -> Bool {
+        let a = artikel.trimmingCharacters(in: .whitespaces)
+        return a.hasSuffix("'") || a.hasSuffix("’")
+    }
+
     /// Schlüssel der Mehrzahl- und Artikelregel einer Lernsprache.
     static func regel(_ sprache: String) -> String {
         AppSprache.supported.contains(sprache) ? "hint.rule.\(sprache)" : "hint.rule.en"
@@ -369,44 +433,51 @@ struct Uebung: Identifiable {
     let istWiederholung: Bool
 }
 
-/// Stellt die Tagesrunde zusammen: fällige Wörter zuerst, dann neue, 10 bis 15 Aufgaben.
+/// Stellt die Tagesrunde zusammen: fällige Wörter zuerst, dann neue. Jedes Wort kommt genau einmal vor.
 enum RundenPlan {
     static let maxWoerter = 12
-    static let minAufgaben = 10
+    /// Bis zu dieser Zahl füllen neue Wörter eine Runde auf.
+    static let auffuellenBis = 8
+    /// Ab so vielen Wörtern stehen vier davon zusammen in einer Paar-Aufgabe.
+    static let paareAb = 10
     /// Mit weniger Wörtern gäbe es keine sinnvollen Antworten zur Wahl.
     static let mindestWoerter = 4
 
-    /// Wörter für die Runde, jedes Wort nur einmal: zuerst die zum Termin fälligen (älteste vorn), dann neue – eigene Fotos
-    /// vor dem Startpaket und in der Reihenfolge ihrer Szenen –, zum Auffüllen bald fällige.
+    /// Wörter für die Runde, jedes Wort nur einmal: zuerst die zum Termin fälligen (älteste vorn), dann neue, eigene Fotos
+    /// vor dem Startpaket und in der Reihenfolge ihrer Szenen. Neue Wörter sind Vorrat, keine Schuld: Sie füllen nur bis acht auf.
     /// Unsichere Vorschläge („bitte prüfen“) kommen erst nach dem OK des Nutzers in die Runde (Astra P0 Nr. 1).
     /// Reise-Modus: Wörter in `vorrang` kommen jeweils zuerst.
-    static func auswahl(_ alleWoerter: [WordCard], now: Date, limit: Int = maxWoerter, vorrang: Set<UUID> = []) -> [WordCard] {
+    /// `freiwillig`: „Noch eine Runde“; fehlt Fälliges und Neues, kommen die Wörter mit dem nächsten Termin dazu.
+    static func auswahl(_ alleWoerter: [WordCard], now: Date, limit: Int = maxWoerter, vorrang: Set<UUID> = [],
+                        freiwillig: Bool = false) -> [WordCard] {
         var stelle: [UUID: Int] = [:]
         for (index, word) in alleWoerter.enumerated() { stelle[word.id] = index }
         func frueher(_ a: WordCard, _ b: WordCard) -> Bool {
             let va = vorrang.contains(a.id), vb = vorrang.contains(b.id)
             if va != vb { return va }
-            if a.isNew != b.isNew { return !a.isNew }
-            if !a.isNew, a.due != b.due { return a.due < b.due }
+            if !a.isNew, !b.isNew, a.due != b.due { return a.due < b.due }
             let eigenA = a.starterID == nil, eigenB = b.starterID == nil
             if eigenA != eigenB { return eigenA }
             return (stelle[a.id] ?? 0) < (stelle[b.id] ?? 0)
         }
         let words = alleWoerter.filter(\.wiederholbar)
-        let faellig = einmalig(words.filter { $0.due <= now }.sorted(by: frueher))
-        var gewaehlt = Array(faellig.prefix(limit))
-        let mindestens = min(limit, minAufgaben - 2)
-        if gewaehlt.count < mindestens {
+        var gewaehlt = Array(einmalig(faellige(words, now: now).sorted(by: frueher)).prefix(limit))
+        func auffuellen(_ vorrat: [WordCard]) {
+            let platz = min(limit, auffuellenBis) - gewaehlt.count
+            guard platz > 0 else { return }
             let schon = Set(gewaehlt.map { Eingabe.schluessel($0) })
-            let rest = words.filter { !schon.contains(Eingabe.schluessel($0)) }.sorted { a, b in
-                let va = vorrang.contains(a.id), vb = vorrang.contains(b.id)
-                if va != vb { return va }
-                if a.isNew != b.isNew { return a.isNew }
-                return (a.due, a.lemma) < (b.due, b.lemma)
-            }
-            gewaehlt += einmalig(rest).prefix(mindestens - gewaehlt.count)
+            gewaehlt += einmalig(vorrat.sorted(by: frueher).filter { !schon.contains(Eingabe.schluessel($0)) }).prefix(platz)
         }
+        // Steht dasselbe Wort schon geübt in einem anderen Foto, ist es nicht neu.
+        let geuebt = Set(words.filter { !$0.isNew }.map { Eingabe.schluessel($0) })
+        auffuellen(words.filter { $0.isNew && !geuebt.contains(Eingabe.schluessel($0)) })
+        if freiwillig { auffuellen(words.filter { !$0.isNew }) }
         return gewaehlt
+    }
+
+    /// Schon einmal geübte Wörter, die jetzt wieder dran sind (jedes Wort einmal).
+    static func faellige(_ words: [WordCard], now: Date) -> [WordCard] {
+        einmalig(words.filter { $0.wiederholbar && !$0.isNew && $0.due <= now })
     }
 
     /// Dasselbe Wort aus zwei Szenen nur einmal (das erste bleibt).
@@ -415,37 +486,15 @@ enum RundenPlan {
         return words.filter { gesehen.insert(Eingabe.schluessel($0)).inserted }
     }
 
-    /// Wie viele Wörter heute dran sind (fällige und neue).
-    static func faelligeZahl(_ words: [WordCard], now: Date) -> Int {
-        einmalig(words.filter { $0.wiederholbar && $0.due <= now }).count
+    /// Was eine Antwort im Plan bewegt: je Wort, ob es richtig war. Bei Paaren zählt jedes Wort für sich.
+    static func gewertet(_ aufgabe: Uebung, korrekt: Bool, falsch: Set<UUID> = []) -> [(word: WordCard, korrekt: Bool)] {
+        guard aufgabe.art == .paare else { return [(word: aufgabe.ziel, korrekt: korrekt)] }
+        return aufgabe.optionen.map { (word: $0, korrekt: !falsch.contains($0.id)) }
     }
 
-    /// Umfang der heutigen Runde: Wörter, Aufgaben und was danach noch offen ist.
-    static func umfang(_ words: [WordCard], now: Date, sprechen: Bool = true, vorrang: Set<UUID> = []) -> RundenUmfang {
-        var rng = SystemRandomNumberGenerator()
-        let runde = baue(words: words, alle: words, now: now, sprechen: sprechen, vorrang: vorrang, rng: &rng)
-        var geuebt = Set<String>()
-        for aufgabe in runde {
-            let dabei = aufgabe.art == .paare ? aufgabe.optionen : [aufgabe.ziel]
-            for word in dabei { geuebt.insert(Eingabe.schluessel(word)) }
-        }
-        let faellige = einmalig(words.filter { $0.wiederholbar && $0.due <= now })
-        let danach = faellige.filter { !geuebt.contains(Eingabe.schluessel($0)) }.count
-        let pruefen = words.filter { $0.needsReview }.count
-        return RundenUmfang(woerter: geuebt.count, aufgaben: runde.count, faellig: faellige.count, faelligDanach: danach,
-                            wartenAufPruefung: pruefen)
-    }
-
-    /// Welche Wörter eine Antwort im Plan bewegt. Ein Paar-Fehler sagt nicht, welches Wort falsch war: dann keines.
-    static func gewertet(_ aufgabe: Uebung, korrekt: Bool) -> [WordCard] {
-        guard aufgabe.art == .paare else { return [aufgabe.ziel] }
-        return korrekt ? aufgabe.optionen : []
-    }
-
-    /// Fehler merken: jedes Wort höchstens einmal, Paar-Aufgaben nie (dort ist kein einzelnes Wort falsch).
-    static func merkeFehler(_ liste: [WordCard], _ word: WordCard, art: UebungsArt) -> [WordCard] {
-        guard art != .paare, !liste.contains(where: { $0.id == word.id }) else { return liste }
-        return liste + [word]
+    /// Fehler merken: jedes Wort höchstens einmal.
+    static func merkeFehler(_ liste: [WordCard], _ word: WordCard) -> [WordCard] {
+        liste.contains(where: { $0.id == word.id }) ? liste : liste + [word]
     }
 
     /// Freiwilliger Extra-Block nach der Runde: je Fehler eine Wahl-Aufgabe (zählt nicht noch einmal für den Plan).
@@ -470,50 +519,47 @@ enum RundenPlan {
         return aufgaben
     }
 
-    static func baue(words: [WordCard], alle: [WordCard], now: Date, sprechen: Bool = true, vorrang: Set<UUID> = []) -> [Uebung] {
-        var rng = SystemRandomNumberGenerator()
-        return baue(words: words, alle: alle, now: now, sprechen: sprechen, vorrang: vorrang, rng: &rng)
-    }
+    /// Reihenfolge der Aufgaben-Arten: Das Ding im Foto kommt am häufigsten.
+    static let folge: [UebungsArt] = [.bedeutung, .hoeren, .bedeutung, .tippen, .satz, .bedeutung, .sprechen, .tippen]
 
-    /// Ungefähre Dauer einer Runde in Minuten (etwa 20 Sekunden je Aufgabe).
-    static func minuten(aufgaben: Int) -> Int {
-        max(1, (aufgaben * 20 + 59) / 60)
-    }
-
-    /// Art der Aufgabe an einer Stelle der Runde: Bild/Bedeutung, Hören, Satz, Tippen, Sprechen im Wechsel.
+    /// Art der Aufgabe an einer Stelle der Runde. Ein ganz neues Wort wird nur gewählt, nie getippt oder gesprochen.
     static func art(index: Int, word: WordCard, sprechen: Bool) -> UebungsArt {
-        switch index % 5 {
-        case 0: return .bedeutung
-        case 1: return .hoeren
-        case 2: return Satzkacheln.passt(word.example) ? .satz : .bedeutung
-        case 3: return .tippen
-        default: return sprechen ? .sprechen : .hoeren
+        if word.isNew { return index % 2 == 0 ? .bedeutung : .hoeren }
+        let art = folge[index % folge.count]
+        switch art {
+        case .satz: return Satzkacheln.passt(word.example) ? .satz : .bedeutung
+        case .sprechen: return sprechen ? .sprechen : .hoeren
+        case .bedeutung, .hoeren, .tippen, .paare: return art
         }
     }
 
-    /// `words`: alle Wörter der Lernsprache; `alle`: Vorrat für falsche Antworten (meist dieselben Wörter).
+    /// Aufgaben für genau diese Wörter (`Tagesstand.runde`). `vorrat`: Wörter für falsche Antworten; `orte`: Szene je Wort,
+    /// damit die falschen Antworten möglichst aus demselben Foto kommen.
     /// `sprechen`: false, wenn die Spracherkennung auf diesem iPhone fehlt oder nicht erlaubt ist.
-    static func baue<G: RandomNumberGenerator>(words: [WordCard], alle: [WordCard], now: Date, sprechen: Bool = true,
-                                               vorrang: Set<UUID> = [], rng: inout G) -> [Uebung] {
-        let gewaehlt = Self.auswahl(words, now: now, vorrang: vorrang)
+    static func baue<G: RandomNumberGenerator>(runde: [WordCard], vorrat: [WordCard], orte: [UUID: UUID] = [:],
+                                               sprechen: Bool = true, rng: inout G) -> [Uebung] {
         var aufgaben: [Uebung] = []
-        for (index, word) in gewaehlt.enumerated() {
-            let art = Self.art(index: index, word: word, sprechen: sprechen)
-            aufgaben.append(aufgabe(art, word, vorrat: alle, rng: &rng))
-            // Nach je vier Wörtern eine Paar-Aufgabe mit genau diesen vier.
-            if index % 4 == 3 {
-                let vier = Array(gewaehlt[(index - 3)...index])
+        var index = 0
+        while index < runde.count {
+            // Eine Paar-Aufgabe ersetzt vier einzelne: So zählt die Runde Wörter und jedes nur einmal.
+            if index == 4 && runde.count >= paareAb {
+                let vier = Array(runde[index..<(index + 4)])
                 if Set(vier.map(\.display)).count == 4 && Set(vier.map(\.translation)).count == 4 {
                     aufgaben.append(Uebung(art: .paare, ziel: vier[0], optionen: vier.shuffled(using: &rng),
                                            loesung: [], kacheln: [], istWiederholung: false))
+                    index += 4
+                    continue
                 }
             }
+            let word = runde[index]
+            aufgaben.append(aufgabe(art(index: index, word: word, sprechen: sprechen), word, vorrat: vorrat, orte: orte, rng: &rng))
+            index += 1
         }
-        return Array(aufgaben.prefix(15))
+        return aufgaben
     }
 
     /// Eine Aufgabe für ein Wort bauen (auch für die Wiederholung nach einem Fehler).
-    static func aufgabe<G: RandomNumberGenerator>(_ art: UebungsArt, _ word: WordCard, vorrat: [WordCard],
+    static func aufgabe<G: RandomNumberGenerator>(_ art: UebungsArt, _ word: WordCard, vorrat: [WordCard], orte: [UUID: UUID] = [:],
                                                   wiederholung: Bool = false, rng: inout G) -> Uebung {
         switch art {
         case .satz:
@@ -524,16 +570,21 @@ enum RundenPlan {
             return Uebung(art: art, ziel: word, optionen: [word], loesung: [], kacheln: [], istWiederholung: wiederholung)
         case .bedeutung, .hoeren, .paare:
             let wahlArt: UebungsArt = art == .paare ? .bedeutung : art
-            return Uebung(art: wahlArt, ziel: word, optionen: optionen(fuer: word, vorrat: vorrat, rng: &rng),
+            return Uebung(art: wahlArt, ziel: word, optionen: optionen(fuer: word, vorrat: vorrat, orte: orte, rng: &rng),
                           loesung: [], kacheln: [], istWiederholung: wiederholung)
         }
     }
 
-    /// Das Ziel plus bis zu drei andere Wörter derselben Sprache mit anderem Text, gemischt.
-    static func optionen<G: RandomNumberGenerator>(fuer word: WordCard, vorrat: [WordCard], rng: inout G) -> [WordCard] {
+    /// Das Ziel plus bis zu drei andere Wörter derselben Sprache mit anderem Text, gemischt; zuerst aus demselben Foto.
+    static func optionen<G: RandomNumberGenerator>(fuer word: WordCard, vorrat: [WordCard], orte: [UUID: UUID] = [:],
+                                                   rng: inout G) -> [WordCard] {
         var gesehen: Set<String> = [word.display.lowercased()]
         var andere: [WordCard] = []
-        for kandidat in vorrat.shuffled(using: &rng) where kandidat.language == word.language {
+        let ort = orte[word.id]
+        let gemischt = vorrat.shuffled(using: &rng)
+        let nahe = gemischt.filter { ort != nil && orte[$0.id] == ort }
+        let fern = gemischt.filter { ort == nil || orte[$0.id] != ort }
+        for kandidat in nahe + fern where kandidat.language == word.language {
             let key = kandidat.display.lowercased()
             if gesehen.contains(key) || kandidat.translation.lowercased() == word.translation.lowercased() { continue }
             gesehen.insert(key)
@@ -544,17 +595,25 @@ enum RundenPlan {
     }
 }
 
-/// Umfang der Tagesrunde (für „Heute“): Wörter und Aufgaben der Runde, alle fälligen Wörter, was danach noch fällig bleibt,
-/// und wie viele Vorschläge noch auf das OK des Nutzers warten.
-struct RundenUmfang: Equatable {
-    let woerter: Int
-    let aufgaben: Int
-    let faellig: Int
-    let faelligDanach: Int
-    let wartenAufPruefung: Int
+/// Zähler einer Runde in Wörtern: „3 von 8“, bei einer Paar-Aufgabe „5–8 von 12“.
+struct Rundenzaehler: Equatable {
+    /// Wörter vor der jetzigen Aufgabe, in ihr und in der ganzen Runde.
+    let davor: Int
+    let jetzt: Int
+    let gesamt: Int
+
+    init(aufgaben: [Uebung], index: Int) {
+        func woerter(_ aufgabe: Uebung) -> Int { aufgabe.art == .paare ? aufgabe.optionen.count : 1 }
+        davor = aufgaben.prefix(index).reduce(0) { $0 + woerter($1) }
+        jetzt = aufgaben.indices.contains(index) ? woerter(aufgaben[index]) : 0
+        gesamt = aufgaben.reduce(0) { $0 + woerter($1) }
+    }
+
+    /// „3“ oder „5–8“.
+    var stelle: String { jetzt > 1 ? "\(davor + 1)–\(davor + jetzt)" : "\(min(davor + 1, max(gesamt, 1)))" }
 }
 
-/// Anlass einer Szene (Gliederung „Szenen“ nach Astra 4-b „Anlassindex“): 01 Essen & Trinken, 02 Unterwegs, 03 Zu Hause …
+/// Anlass einer Szene (Gliederung im Startpaket): 01 Essen & Trinken, 02 Unterwegs, 03 Zu Hause …
 enum Anlass {
     static let reihenfolge = ["essen", "unterwegs", "zuhause", "gesundheit", "gespraech", "andere"]
 
@@ -629,35 +688,19 @@ struct AnlassGruppe: Identifiable {
     var id: String { code }
 }
 
-/// Persönliches Lexikon (Astra 5-b): Wörter alphabetisch nach dem ersten Buchstaben der Grundform (ohne Akzente).
+/// Wörterliste: alphabetisch nach der Grundform, ohne Artikel und Akzente.
 enum Register {
-    static func buchstabe(_ lemma: String) -> String {
-        guard let erstes = Eingabe.normal(lemma).first(where: { $0.isLetter }) else { return "#" }
-        return String(erstes).uppercased()
-    }
-
-    /// Gruppen A, B, C … in alphabetischer Reihenfolge; jeder Buchstabe genau einmal.
-    static func gruppen(_ words: [WordCard]) -> [RegisterGruppe] {
-        let sortiert = words.sorted {
+    static func sortiert(_ words: [WordCard]) -> [WordCard] {
+        words.sorted {
             let a = Eingabe.normal($0.lemma), b = Eingabe.normal($1.lemma)
             return a == b ? $0.display < $1.display : a < b
         }
-        var reihenfolge: [String] = []
-        var nachBuchstabe: [String: [WordCard]] = [:]
-        for word in sortiert {
-            let b = buchstabe(word.lemma)
-            if nachBuchstabe[b] == nil { reihenfolge.append(b) }
-            nachBuchstabe[b, default: []].append(word)
-        }
-        return reihenfolge.map { RegisterGruppe(id: $0, titel: $0, woerter: nachBuchstabe[$0] ?? []) }
     }
-}
 
-/// Eine Gruppe im Lexikon: Buchstabe (oder Szene) und ihre Wörter.
-struct RegisterGruppe: Identifiable {
-    let id: String
-    let titel: String
-    var woerter: [WordCard]
+    /// Eigene Wörter und alles, was schon geübt wurde (jedes Wort einmal). Ungeübtes aus dem Startpaket ist Vorrat.
+    static func meine(_ words: [WordCard]) -> [WordCard] {
+        RundenPlan.einmalig(words.filter { $0.starterID == nil || !$0.isNew })
+    }
 }
 
 /// Beispielsatz in Kacheln zerlegen und mischen.
@@ -720,7 +763,7 @@ enum Artikelpruefung {
         if sprache == "pl" { return false }
         guard liste.contains(artikel) else { return false }
         let klein = lemma.lowercased().folding(options: .diacriticInsensitive, locale: nil)
-        let vokal = klein.first.map { "aeiou".contains($0) } ?? false
+        let vokal = klein.first.map { "aeiouœæ".contains($0) } ?? false
         switch sprache {
         case "de":
             return lemma.first?.isUppercase ?? false

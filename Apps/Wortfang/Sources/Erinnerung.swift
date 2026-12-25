@@ -56,7 +56,7 @@ enum Erinnerung {
 /// Das Abo und die zugesagte Erinnerung vor Testende (Kern) bleiben.
 enum AppDaten {
     static let anfaenge = ["learn.", "trip.", "reminder."]
-    static let schluessel = [AppSprache.key, Erklaersprache.key]
+    static let schluessel = [AppSprache.key, Erklaersprache.key, EinstiegView.storageKey]
 
     static func allesLoeschen(store: WortSpeicher, defaults: UserDefaults = .standard) {
         Erinnerung.abbrechen()

@@ -1,228 +1,221 @@
 import SwiftUI
 import PhotoCore
 
-/// „Heute“: oben Lernsprache und Serie, darunter groß die eigene Szene mit Wortschildern, die Tagesrunde in einem Tipp
-/// (eine Zahl, eine Zeile, ein Knopf), die Merktreppe und, solange sie bevorsteht, die Reise.
+/// „Heute“: ein Satz („8 Wörter fehlen heute.“), das Foto mit den leeren roten Schildern, die Fotos dieser Runde und ein Knopf.
+/// Serie, Merkstufen und Reise stehen unter „Ich“.
 struct TodayView: View {
     @Environment(WortSpeicher.self) private var store
     @AppStorage(Lernsprache.key) private var target = Lernsprache.standard
     @AppStorage(AppRecipe.minutesKey) private var minuten = 10
-    @AppStorage(Reise.ortKey) private var reiseOrt = ""
-    @AppStorage(Reise.datumKey) private var reiseDatum: Double = 0
-    @ScaledMetric(relativeTo: .largeTitle) private var zahlGroesse: CGFloat = 40
-    let onRound: () -> Void
+    @Environment(\.dynamicTypeSize) private var schriftgroesse
+    /// Gewähltes Foto; ohne Wahl das erste, in dem heute etwas fehlt.
+    @State private var gewaehlt: UUID?
+    /// Angetippte Ringe zeigen ihr Wort.
+    @State private var gezeigt: Set<UUID> = []
+    /// `true`: freiwillige Runde, wenn heute schon alles geschafft ist.
+    let onRound: (Bool) -> Void
     let onCatch: () -> Void
     let onOpenScene: (SceneEntry) -> Void
 
+    private var gross: Bool { schriftgroesse.isAccessibilitySize }
+
     var body: some View {
-        let now = store.jetzt
         let szenen = store.sceneList(language: target)
-        let words = szenen.flatMap(\.words)
-        return ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                kopf(now)
-                if let szene = szenen.first { szenenKarte(szene) }
-                runde(words, szenen: szenen, now: now)
-                VStack(alignment: .leading, spacing: 10) {
-                    Etikett(T("stair.title"))
-                    MerktreppeBild(stufen: Merktreppe.stufen(words))
+        let stand = store.stand(language: target, minuten: minuten)
+        let runde = szenen.filter { stand.fehlen(in: $0) > 0 }
+        let vorn = szenen.first { $0.id == gewaehlt } ?? runde.first ?? szenen.first
+        return GeometryReader { geo in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    kopf(stand)
+                    if let vorn {
+                        foto(vorn, stand: stand)
+                            .frame(minHeight: gross ? min(max(geo.size.height * 0.47, 260), 340) : 260, maxHeight: gross ? 340 : .infinity)
+                    }
+                    if gross {
+                        knopf(stand).padding(.horizontal, Stil.rand).padding(.top, 14)
+                        zeilen(runde, vorn: vorn, stand: stand).padding(.horizontal, Stil.rand).padding(.top, 10)
+                        ruhe(stand).padding(.horizontal, Stil.rand)
+                    } else {
+                        if stand.fertig || !stand.genug {
+                            ruhe(stand).padding(.horizontal, Stil.rand).padding(.top, 16)
+                        } else {
+                            streifen(runde, vorn: vorn, stand: stand).padding(.top, 12)
+                        }
+                        if vorn == nil { Spacer(minLength: 0) }
+                        // Das Foto nimmt, was Titel, Streifen und Knopf übrig lassen.
+                        knopf(stand).padding(.horizontal, Stil.rand).padding(.top, 24).padding(.bottom, 20)
+                    }
                 }
-                reise(now)
+                .padding(.bottom, gross ? 20 : 0)
+                .frame(minHeight: geo.size.height, alignment: .top)
             }
-            .padding(.horizontal, Stil.rand)
-            .padding(.vertical, 12)
+            .scrollBounceBehavior(.basedOnSize)
         }
         .wortGrund()
         .unterUhr()
     }
 
-    // MARK: Kopf
+    // MARK: Satz
 
-    private func kopf(_ now: Date) -> some View {
-        let serie = store.streak(now: now)
-        return ViewThatFits(in: .horizontal) {
-            HStack(alignment: .center) {
-                sprachName.fixedSize()
-                Spacer(minLength: 12)
-                serienAnzeige(serie, now: now).fixedSize()
-            }
-            VStack(alignment: .leading, spacing: 6) {
-                sprachName
-                serienAnzeige(serie, now: now)
+    private func kopf(_ stand: Tagesstand) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(satz(stand))
+                .schrift(.kopf)
+                .foregroundStyle(Stil.tinte)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            if stand.genug, !stand.fertig, stand.ziel > 1 {
+                Text(T("today.round.of", stand.gemacht + 1, stand.ziel)).schrift(.notiz).foregroundStyle(Stil.leise)
             }
         }
+        .padding(.horizontal, Stil.rand)
+        .padding(.top, 5)
+        .padding(.bottom, 14)
     }
 
-    private var sprachName: some View {
-        Text(Lernsprache.name(target))
-            .schrift(.kopf)
-            .foregroundStyle(Stil.tinte)
-            .lineLimit(1)
-            .minimumScaleFactor(0.6)
-            .accessibilityAddTraits(.isHeader)
+    private func satz(_ stand: Tagesstand) -> String {
+        if !stand.genug { return T("today.few") }
+        if !stand.fertig { return TN("today.missing", stand.zahl) }
+        return stand.warten > 0 ? T("today.enough") : T("today.none")
     }
 
-    private func serienAnzeige(_ serie: Int, now: Date) -> some View {
-        HStack(spacing: 10) {
-            if serie > 0 {
-                Text(TN("today.streak", serie))
-                    .schrift(.notizStark)
-                    .foregroundStyle(Stil.leise)
-                    .lineLimit(1)
-            }
-            WochenKaestchen(woche: Serie.woche(runden: store.rounds, heute: now), gross: false)
+    // MARK: Foto
+
+    private func foto(_ szene: SceneEntry, stand: Tagesstand) -> some View {
+        let fehlen = stand.fehlen(in: szene)
+        var teile = Schild.aus(szene.words) { word in
+            let zustand = stand.zustand(word)
+            return zustand == .sitzt && gezeigt.contains(word.id) ? .wort : zustand
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(TN("today.streak", serie))
+        if gross {
+            // Größte Schrift: nur die Lücken tragen ein Schild, sonst bliebe vom Foto nichts übrig.
+            for index in teile.indices where teile[index].zustand == .wort { teile[index].zustand = .punkt }
+        }
+        return SzenenFoto(bild: store.bild(for: szene), schilder: teile, ausschnitt: .mitte(CGPoint(x: 0.5, y: 0.52), zoom: 1),
+                          schrift: Schildschrift.groesse(schriftgroesse),
+                          ansage: szene.displayTitle + ", " + (fehlen > 0 ? TN("scene.missing", fehlen) : TN("scene.words", szene.words.count))) { id in
+            tippe(id, szene: szene, stand: stand)
+        }
+        .onTapGesture { onOpenScene(szene) }
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction { onOpenScene(szene) }
     }
 
-    // MARK: Szene
+    /// Leeres Schild: Runde. Wort: anhören. Ring: Wort kurz zeigen und anhören.
+    private func tippe(_ id: UUID, szene: SceneEntry, stand: Tagesstand) {
+        if stand.fehlt.contains(id) {
+            onRound(false)
+            return
+        }
+        guard let word = szene.words.first(where: { $0.id == id }) else { return }
+        if word.sitzt { gezeigt.insert(id) }
+        Aussprache.shared.sprich(word.display, sprache: word.language)
+    }
 
-    private func szenenKarte(_ scene: SceneEntry) -> some View {
-        Button { onOpenScene(scene) } label: {
-            VStack(spacing: 0) {
-                SzenenFoto(bild: store.bild(for: scene), schilder: Schild.aus(scene.words), hoehe: 280)
-                ViewThatFits(in: .horizontal) {
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        szenenTitel(scene).fixedSize()
-                        Spacer(minLength: 8)
-                        szenenZahl(scene).fixedSize()
-                    }
-                    VStack(alignment: .leading, spacing: 2) {
-                        szenenTitel(scene)
-                        szenenZahl(scene)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
+    // MARK: Fotos der Runde
+
+    /// Ein Foto je Teil der Runde: zusammen ergeben sie die Zahl im Satz.
+    @ViewBuilder
+    private func streifen(_ runde: [SceneEntry], vorn: SceneEntry?, stand: Tagesstand) -> some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 0) {
+                ForEach(runde) { szene in
+                    if szene.id != runde.first?.id { Spacer(minLength: 12) }
+                    reiter(szene, aktiv: szene.id == vorn?.id, stand: stand).fixedSize()
                 }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 13)
+                if runde.count < 3 { Spacer(minLength: 0) }
             }
-            .clipShape(RoundedRectangle(cornerRadius: Stil.radius, style: .continuous))
-            .wortFlaeche()
+            .padding(.horizontal, Stil.rand)
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 18) {
+                    ForEach(runde) { szene in reiter(szene, aktiv: szene.id == vorn?.id, stand: stand).fixedSize() }
+                }
+                .padding(.horizontal, Stil.rand)
+            }
+        }
+    }
+
+    private func reiter(_ szene: SceneEntry, aktiv: Bool, stand: Tagesstand) -> some View {
+        Button { waehle(szene) } label: {
+            HStack(spacing: 10) {
+                SzenenMiniatur(bild: store.bild(for: szene), seite: 42)
+                    .padding(4)
+                    .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous).strokeBorder(aktiv ? Stil.tinte : Color.clear, lineWidth: 2))
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(szene.displayTitle).schrift(aktiv ? .kleinStark : .klein).foregroundStyle(Stil.tinte)
+                    Text(TN("scene.missing", stand.fehlen(in: szene))).schrift(.klein).foregroundStyle(Stil.fehltText)
+                }
+                .lineLimit(1)
+            }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(scene.displayTitle + ", " + TN("scene.words", scene.words.count))
-        .accessibilityAddTraits(.isButton)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(aktiv ? .isSelected : [])
     }
 
-    private func szenenTitel(_ scene: SceneEntry) -> some View {
-        Text(scene.displayTitle).schrift(.textStark).foregroundStyle(Stil.tinte)
-    }
-
-    private func szenenZahl(_ scene: SceneEntry) -> some View {
-        Text(TN("scene.words", scene.words.count)).schrift(.notiz).foregroundStyle(Stil.leise)
-    }
-
-    // MARK: Tagesrunde
-
-    private func runde(_ words: [WordCard], szenen: [SceneEntry], now: Date) -> some View {
-        let umfang = RundenPlan.umfang(words, now: now, vorrang: Reise.vorrang(scenes: szenen, datum: Reise.datum(), now: now))
-        let ziel = Tagesziel.runden(minuten: minuten)
-        let gemacht = store.roundsToday(now: now)
-        let fertig = Tagesziel.erreicht(gemacht: gemacht, ziel: ziel, offen: umfang.faellig)
-        let genug = words.filter(\.wiederholbar).count >= RundenPlan.mindestWoerter
-        return VStack(alignment: .leading, spacing: 4) {
-            Text(fertig ? T("today.done.title") : TN("scene.words", umfang.woerter))
-                .font(.system(size: min(zahlGroesse, 60), weight: .semibold))
-                .foregroundStyle(Stil.tinte)
-                .lineLimit(2)
-                .minimumScaleFactor(0.5)
-                .accessibilityAddTraits(.isHeader)
-            Text(zeile(fertig: fertig, gemacht: gemacht, ziel: ziel, umfang: umfang, words: words, genug: genug, now: now))
-                .font(.subheadline)
-                .foregroundStyle(Stil.leise)
-                .fixedSize(horizontal: false, vertical: true)
-            Group {
-                if !genug {
-                    Button(T("today.catch.title"), action: onCatch).buttonStyle(WortTaste(hoehe: 56))
-                } else if fertig {
-                    Button(T("today.round.again"), action: onRound).buttonStyle(WortRandTaste())
-                } else {
-                    Button(T("today.round.start"), action: onRound).buttonStyle(WortTaste(hoehe: 56))
+    /// Größte Schrift: die Fotos der Runde als Zeilen.
+    private func zeilen(_ runde: [SceneEntry], vorn: SceneEntry?, stand: Tagesstand) -> some View {
+        VStack(spacing: 0) {
+            ForEach(runde) { szene in
+                Button { waehle(szene) } label: {
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 12) {
+                            name(szene, aktiv: szene.id == vorn?.id).fixedSize()
+                            Spacer(minLength: 0)
+                            Text(TN("scene.missing", stand.fehlen(in: szene))).schrift(.text).foregroundStyle(Stil.fehltText).fixedSize()
+                        }
+                        VStack(alignment: .leading, spacing: 2) {
+                            name(szene, aktiv: szene.id == vorn?.id)
+                            Text(TN("scene.missing", stand.fehlen(in: szene))).schrift(.text).foregroundStyle(Stil.fehltText)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .padding(.vertical, 12)
+                    .overlay(alignment: .top) { Haarlinie() }
+                    .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
             }
-            .padding(.top, 12)
         }
-        .padding(18)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .wortFlaeche()
     }
 
-    private func zeile(fertig: Bool, gemacht: Int, ziel: Int, umfang: RundenUmfang, words: [WordCard], genug: Bool, now: Date) -> String {
-        if !genug { return T("round.empty") }
-        if fertig {
-            let morgen = Planvorschau.zaehle(words, now: now).morgen
-            return morgen > 0 ? TN("today.tomorrow", morgen) : T("today.tomorrow.none")
-        }
-        let dauer = TN("today.minutes", RundenPlan.minuten(aufgaben: umfang.aufgaben))
-        return ziel > 1 ? T("today.round.of", gemacht + 1, ziel) + " · " + dauer : dauer
+    private func name(_ szene: SceneEntry, aktiv: Bool) -> some View {
+        Text(szene.displayTitle).schrift(aktiv ? .textStark : .text).foregroundStyle(Stil.tinte)
     }
 
-    // MARK: Reise
+    private func waehle(_ szene: SceneEntry) {
+        Haptics.tick()
+        gezeigt = []
+        gewaehlt = szene.id
+    }
+
+    // MARK: Nichts zu tun, Knopf
+
+    /// Text unter dem Foto, wenn heute nichts mehr fehlt oder noch Wörter fehlen, um zu beginnen.
+    @ViewBuilder
+    private func ruhe(_ stand: Tagesstand) -> some View {
+        if !stand.genug {
+            Text(T("round.empty")).schrift(.text).foregroundStyle(Stil.leise).fixedSize(horizontal: false, vertical: true)
+        } else if stand.fertig {
+            VStack(alignment: .leading, spacing: 4) {
+                if stand.warten > 0 { Text(TN("today.waiting", stand.warten)).schrift(.text).foregroundStyle(Stil.tinte) }
+                if stand.morgen > 0 { Text(TN("today.tomorrow", stand.morgen)).schrift(.text).foregroundStyle(Stil.leise) }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
 
     @ViewBuilder
-    private func reise(_ now: Date) -> some View {
-        let datum = Date(timeIntervalSince1970: reiseDatum)
-        if reiseDatum > 0 && Reise.stehtAn(datum, now: now) {
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
-                Image(systemName: "airplane").foregroundStyle(Stil.akzentText).accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(reiseOrt.isEmpty ? T("trip.default") : reiseOrt).schrift(.textStark).foregroundStyle(Stil.tinte)
-                    Text(datum.local(date: .abbreviated, time: .omitted) + " · " + Reise.restText(datum, now: now))
-                        .schrift(.notiz)
-                        .foregroundStyle(Stil.leise)
-                }
-                .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 0)
-            }
-            .padding(16)
-            .wortFlaeche()
-            .accessibilityElement(children: .combine)
+    private func knopf(_ stand: Tagesstand) -> some View {
+        if !stand.genug {
+            Button(T("today.catch.title"), action: onCatch).buttonStyle(WortTaste())
+        } else if stand.fertig {
+            Button(T("today.round.again")) { onRound(true) }.buttonStyle(WortRandTaste())
+        } else {
+            Button(T("today.round.start")) { onRound(false) }.buttonStyle(WortTaste())
         }
-    }
-}
-
-/// Zeile einer Szene: Bild, Name, Zahl der Wörter; rechts, was fällig ist.
-struct SceneRow: View {
-    @Environment(WortSpeicher.self) private var store
-    let scene: SceneEntry
-    let now: Date
-    @ScaledMetric(relativeTo: .body) private var bildSeite: CGFloat = 64
-
-    var body: some View {
-        HStack(spacing: 14) {
-            SzenenFoto(bild: store.bild(for: scene), schilder: [], hoehe: min(bildSeite, 88))
-                .frame(width: min(bildSeite, 88))
-                .clipShape(RoundedRectangle(cornerRadius: Stil.radiusKlein, style: .continuous))
-            VStack(alignment: .leading, spacing: 2) {
-                Text(scene.displayTitle)
-                    .schrift(.textStark)
-                    .foregroundStyle(Stil.tinte)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(TN("scene.words", scene.words.count))
-                    .schrift(.notiz)
-                    .foregroundStyle(Stil.leise)
-            }
-            Spacer(minLength: 4)
-            if let stand {
-                Text(stand)
-                    .schrift(.notiz)
-                    .foregroundStyle(Stil.leise)
-                    .multilineTextAlignment(.trailing)
-            }
-        }
-        .padding(.vertical, 8)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
-    }
-
-    /// „2 fällig“, „neu“ (noch kein Wort geübt) oder nichts.
-    private var stand: String? {
-        let faellig = scene.dueCount(now: now)
-        if faellig > 0 { return T("scene.dueShort", faellig) }
-        return !scene.words.isEmpty && scene.words.allSatisfy(\.isNew) ? T("scene.new") : nil
     }
 }

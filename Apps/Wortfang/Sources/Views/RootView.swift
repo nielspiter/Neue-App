@@ -2,7 +2,7 @@ import SwiftUI
 import Combine
 import PhotoCore
 
-/// Hauptbereich mit eigener Fünfer-Leiste (SOLL P1): Heute · Szenen · [Fangen] · Wörter · Ich.
+/// Hauptbereich mit eigener Fünfer-Leiste (SOLL P1): Heute · Fotos · [Kamera] · Wörter · Ich.
 /// Eigene Leiste statt `TabShell`, weil die Kamera als fünfter Platz in der Mitte steht (TabShell nimmt höchstens vier Reiter
 /// und setzt die Kamera bei `.floating` rechts daneben).
 struct RootView: View {
@@ -12,7 +12,7 @@ struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Binding var tab: String
     @State private var showScan = false
-    @State private var showRound = false
+    @State private var runde: RundenStart?
     @State private var openScene: SceneEntry?
     @MainActor private static var didPrepare = false
 
@@ -22,13 +22,19 @@ struct RootView: View {
         let symbol: String
     }
 
+    /// Offene Runde: die des Tages oder eine freiwillige.
+    private struct RundenStart: Identifiable {
+        let id = UUID()
+        let freiwillig: Bool
+    }
+
     private var plaetze: [Platz] {
         [
-            Platz(id: "today", titleKey: "tab.today", symbol: "list.bullet.rectangle"),
+            Platz(id: "today", titleKey: "tab.today", symbol: "calendar"),
             Platz(id: "scenes", titleKey: "tab.scenes", symbol: "photo"),
-            Platz(id: "catch", titleKey: "tab.catch", symbol: "viewfinder"),
-            Platz(id: "words", titleKey: "tab.words", symbol: "archivebox"),
-            Platz(id: "me", titleKey: "tab.me", symbol: "person.text.rectangle")
+            Platz(id: "catch", titleKey: "tab.catch.a11y", symbol: "camera"),
+            Platz(id: "words", titleKey: "tab.words", symbol: "text.alignleft"),
+            Platz(id: "me", titleKey: "tab.me", symbol: "person")
         ]
     }
 
@@ -39,7 +45,7 @@ struct RootView: View {
                 case "scenes": ScenesView(onCatch: { showScan = true })
                 case "words": WordsView()
                 case "me": ProfileView()
-                default: TodayView(onRound: { showRound = true }, onCatch: { showScan = true },
+                default: TodayView(onRound: { runde = RundenStart(freiwillig: $0) }, onCatch: { showScan = true },
                                    onOpenScene: { openScene = $0 })
                 }
             }
@@ -62,13 +68,13 @@ struct RootView: View {
                 }
             }
         }
-        .fullScreenCover(isPresented: $showRound) {
-            RoundView(onClose: { showRound = false })
+        .fullScreenCover(item: $runde) { start in
+            RoundView(freiwillig: start.freiwillig, onClose: { runde = nil })
         }
         .sheet(item: $openScene) { scene in
             NavigationStack { SceneDetailView(sceneID: scene.id, onFertig: { openScene = nil }) }
         }
-        .reviewPrompt(core: core, isBusy: showScan || showRound)
+        .reviewPrompt(core: core, isBusy: showScan || runde != nil)
         // Pflicht: öffnet die Kamera, wenn der Kern es verlangt (Bildschirmfotos `-shotScan YES`).
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
             guard wants else { return }
@@ -108,66 +114,59 @@ struct RootView: View {
         store.uebersetzeStartpaket(native: { Erklaersprache.code(fuer: $0) })
     }
 
-    /// Fünf Plätze; der mittlere öffnet die Kamera und ist als einziger gefüllt (Mohnrot-Kapsel).
-    /// Oben eine feine Linie, Grund weiß.
+    /// Fünf Plätze; der mittlere öffnet die Kamera. Er ist grau hinterlegt, denn Rot heißt nur „fehlt heute“.
     private var leiste: some View {
         HStack(alignment: .top, spacing: 0) {
             ForEach(plaetze) { platz in
-                if platz.id == "catch" {
-                    Button { showScan = true } label: {
-                        VStack(spacing: 5) {
-                            Image(systemName: platz.symbol)
-                                .font(.system(size: 22, weight: .semibold))
-                                .foregroundStyle(Stil.aufAkzent)
-                                .frame(width: 58, height: 42)
-                                .background(Capsule(style: .continuous).fill(Stil.akzent))
-                            Text(T(platz.titleKey))
-                                .font(.caption2.weight(.medium))
-                                .foregroundStyle(Stil.tinte)
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.7)
-                        }
-                        .frame(minWidth: 72, maxWidth: .infinity)
-                        .padding(.top, -2)
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(T("tab.catch.a11y"))
-                } else {
-                    let aktiv = tab == platz.id
-                    Button {
-                        if !aktiv { Haptics.tick() }
-                        tab = platz.id
-                    } label: {
-                        VStack(spacing: 5) {
-                            Image(systemName: platz.symbol)
-                                .font(.system(size: 20, weight: aktiv ? .bold : .regular))
-                                .frame(height: 26)
-                                .overlay(alignment: .topTrailing) {
-                                    if platz.id == "words" && zuPruefen > 0 { zahlAmReiter(zuPruefen) }
-                                }
-                            Text(T(platz.titleKey))
-                                .font(.caption2.weight(.medium))
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.7)
-                        }
-                        .foregroundStyle(aktiv ? Stil.tinte : Stil.leise)
-                        .frame(maxWidth: .infinity, minHeight: 56)
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(platz.id == "words" && zuPruefen > 0
-                        ? T(platz.titleKey) + ", " + T("words.tab.review", zuPruefen) : T(platz.titleKey))
-                    .accessibilityAddTraits(aktiv ? .isSelected : [])
-                }
+                if platz.id == "catch" { kamera(platz) } else { reiter(platz) }
             }
         }
-        .padding(.top, 8)
-        .padding(.horizontal, 4)
-        .background(Stil.karte.ignoresSafeArea(edges: .bottom))
-        .overlay(alignment: .top) { Rectangle().fill(Stil.linie).frame(height: Stil.haar) }
+        .padding(.top, 7)
+        .padding(.horizontal, 6)
+        .background(Stil.papier.ignoresSafeArea(edges: .bottom))
+        .overlay(alignment: .top) { Haarlinie() }
         // Wie die Leiste von iOS: Die Beschriftung wächst nur begrenzt mit, sonst brechen die Namen mitten im Wort.
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+    }
+
+    private func kamera(_ platz: Platz) -> some View {
+        Button { showScan = true } label: {
+            Image(systemName: platz.symbol)
+                .font(.system(size: 21, weight: .medium))
+                .foregroundStyle(Stil.tinte)
+                .frame(width: 60, height: 44)
+                .background(Capsule(style: .continuous).fill(Stil.flaeche))
+                .frame(maxWidth: .infinity)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(T("tab.catch.a11y"))
+    }
+
+    private func reiter(_ platz: Platz) -> some View {
+        let aktiv = tab == platz.id
+        let offen = platz.id == "words" ? zuPruefen : 0
+        return Button {
+            if !aktiv { Haptics.tick() }
+            tab = platz.id
+        } label: {
+            VStack(spacing: 3) {
+                Image(systemName: platz.symbol)
+                    .font(.system(size: 20, weight: aktiv ? .semibold : .regular))
+                    .frame(height: 26)
+                    .overlay(alignment: .topTrailing) { if offen > 0 { zahlAmReiter(offen) } }
+                Text(T(platz.titleKey))
+                    .font(.caption2.weight(aktiv ? .semibold : .medium))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            }
+            .foregroundStyle(aktiv ? Stil.tinte : Stil.leise)
+            .frame(maxWidth: .infinity, minHeight: 48)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(offen > 0 ? T(platz.titleKey) + ", " + T("words.tab.review", offen) : T(platz.titleKey))
+        .accessibilityAddTraits(aktiv ? .isSelected : [])
     }
 
     /// Vorschläge, die auf das OK warten.
@@ -176,15 +175,15 @@ struct RootView: View {
     private func zahlAmReiter(_ zahl: Int) -> some View {
         Text("\(min(zahl, 99))")
             .font(.system(size: 11, weight: .semibold))
-            .foregroundStyle(Stil.aufAkzent)
+            .foregroundStyle(Stil.aufTinte)
             .padding(.horizontal, 5)
             .frame(minWidth: 17, minHeight: 17)
-            .background(Capsule().fill(Stil.akzent))
+            .background(Capsule().fill(Stil.tinte))
             .offset(x: 11, y: -4)
             .accessibilityHidden(true)
     }
 
-    /// Startpaket anlegen; für Bildschirmfotos (`-seedDemo YES`, `-startTab words`, `-shotOpen round|scene|starter`) Beispieldaten.
+    /// Startpaket anlegen; für Bildschirmfotos (`-seedDemo YES`, `-startTab words`, `-shotOpen round|scene|starter|sub`) Beispieldaten.
     private func prepare() {
         store.hauptbereichOffen()
         startpaket(Lernsprache.code)
@@ -194,9 +193,10 @@ struct RootView: View {
         if let start = defaults.string(forKey: "startTab") { tab = start }
         if defaults.bool(forKey: "seedDemo") { DemoDaten.seed(store) }
         switch defaults.string(forKey: "shotOpen") {
-        case "round": showRound = true
+        case "round": runde = RundenStart(freiwillig: false)
         case "scene": openScene = store.sceneList(language: Lernsprache.code).first
         case "starter": openScene = store.sceneList(language: Lernsprache.code).first { $0.isStarter }
+        case "sub": core.isPaywallPresented = true
         default: break
         }
     }

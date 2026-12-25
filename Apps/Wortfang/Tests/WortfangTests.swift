@@ -14,10 +14,10 @@ final class WortfangTests: XCTestCase {
         calendar.date(from: DateComponents(year: 2026, month: 12, day: day, hour: hour))!
     }
 
-    private func card(_ lemma: String, translation: String? = nil, box: Int = 0, due: Date? = nil) -> WordCard {
+    private func card(_ lemma: String, translation: String? = nil, box: Int = 0, due: Date? = nil, gesehen: Date? = nil) -> WordCard {
         WordCard(language: "it", lemma: lemma, article: "il", plural: "", example: "Il \(lemma) è qui.",
                  exampleTranslation: "", translation: translation ?? "de-\(lemma)", confidence: "high",
-                 needsReview: false, box: box, due: due ?? date(1))
+                 needsReview: false, box: box, due: due ?? date(1), lastSeen: gesehen)
     }
 
     // MARK: Proxy-Antwort und Beispieldaten
@@ -28,7 +28,7 @@ final class WortfangTests: XCTestCase {
         XCTAssertTrue(result.hasWords)
         XCTAssertEqual(result.items.count, 6)
         XCTAssertEqual(result.items.first?.display, "la tazza")
-        XCTAssertTrue(result.items.contains { $0.trust == .low })
+        XCTAssertEqual(result.items.filter(\.unsicher).map(\.lemma), ["tovagliolo"], "Genau ein Wort ist unsicher")
         // Je Erklärsprache dasselbe Ergebnis, nur Übersetzungen und Szenenname übersetzt.
         for code in ["en", "fr", "es", "pt", "nl", "pl"] {
             let other = try XCTUnwrap(Bundle.main.url(forResource: "DemoFang-\(code)", withExtension: "json"), code)
@@ -112,10 +112,15 @@ final class WortfangTests: XCTestCase {
 
     func testMerktreppeCountsWordsPerStep() {
         let boxes = [0, 0, 1, 4, 4, 4, 7, -1]
-        let words = boxes.map { card("w\($0)", box: $0) }
+        let words = boxes.enumerated().map { card("w\($0.offset)", box: $0.element) }
         XCTAssertEqual(Merktreppe.stufen(words), [1, 0, 0, 3, 1], "Neue Wörter stehen noch vor der Treppe")
+        XCTAssertEqual(Merktreppe.sitzen(words), 4, "Ab sieben Tagen Pause sitzt ein Wort")
         XCTAssertEqual(Merktreppe.stufen([]), [0, 0, 0, 0, 0])
         XCTAssertEqual((0..<5).map { Merktreppe.tage(stufe: $0) }, [1, 3, 7, 14, 30])
+        // Beim ersten Mal daneben: kommt morgen wieder und zählt zur ersten Stufe.
+        XCTAssertEqual(Merktreppe.stufen([card("x", box: 0, gesehen: date(9))]), [1, 0, 0, 0, 0])
+        // Dasselbe Wort in zwei Fotos zählt einmal.
+        XCTAssertEqual(Merktreppe.stufen([card("y", box: 3), card("y", box: 3)]), [0, 0, 1, 0, 0])
         XCTAssertEqual(card("a", box: 7).stufe, 5)
         XCTAssertEqual(card("a", box: 0).stufe, 0)
         // Ein richtiges Wort steigt eine Stufe, ein falsches fällt eine zurück.
@@ -123,21 +128,44 @@ final class WortfangTests: XCTestCase {
         XCTAssertEqual(Merktreppe.stufen([up]), [0, 1, 0, 0, 0])
         // Die Stufe sagt, wie lange das Wort wirklich wartet.
         XCTAssertEqual(up.due, calendar.startOfDay(for: date(13)))
+        XCTAssertEqual(up.tageBisDran(now: date(10, 22), calendar: calendar), 3)
         XCTAssertFalse(up.sitzt)
         XCTAssertTrue(card("c", box: 3).sitzt)
     }
 
-    func testPlanPreviewTodayTomorrowWeek() {
+    func testOneCalculationForTodayPhotosAndRound() {
         let now = date(14, 10)
-        let words = [
-            card("a", due: date(13)), card("b", due: date(14, 0)), card("c", due: date(14, 23)),
-            card("d", due: date(15, 0)), card("e", due: date(15, 18)),
-            card("f", due: date(20, 0)), card("g", due: date(21, 0)), card("h", due: date(30))
+        func szene(_ titel: String, _ words: [WordCard]) -> SceneEntry {
+            SceneEntry(title: titel, language: "it", date: date(1), symbol: "photo", words: words)
+        }
+        let szenen = [
+            szene("A", [card("a1", box: 1, due: date(14, 0), gesehen: date(13)), card("a2", box: 1, due: date(13), gesehen: date(12)),
+                        card("a3", box: 3, due: date(20), gesehen: date(13))]),
+            szene("B", [card("b1", box: 2, due: date(15, 0), gesehen: date(12)), card("b2"), card("b3")])
         ]
-        let plan = Planvorschau.zaehle(words, now: now, calendar: calendar)
-        XCTAssertEqual(plan.heute, 3)
-        XCTAssertEqual(plan.morgen, 2)
-        XCTAssertEqual(plan.woche, 6, "Heute bis einschließlich 20.12.")
+        let stand = Tagesstand.berechne(szenen: szenen, now: now, gemacht: 0, ziel: 1, calendar: calendar)
+        XCTAssertEqual(stand.zahl, 4, "Zwei fällige und zwei neue")
+        XCTAssertEqual(szenen.map { stand.fehlen(in: $0) }, [2, 2])
+        XCTAssertEqual(szenen.reduce(0) { $0 + stand.fehlen(in: $1) }, stand.zahl, "Die Fotos ergeben zusammen die Zahl im Satz")
+        XCTAssertEqual(stand.zustand(szenen[0].words[0]), .leer)
+        XCTAssertEqual(stand.zustand(szenen[0].words[2]), .sitzt)
+        XCTAssertEqual(stand.zustand(szenen[1].words[0]), .wort)
+        // Die Runde übt genau diese Wörter, jedes einmal.
+        var rng = FesterZufall(seed: 1)
+        let aufgaben = RundenPlan.baue(runde: stand.runde, vorrat: szenen.flatMap(\.words), rng: &rng)
+        XCTAssertEqual(Rundenzaehler(aufgaben: aufgaben, index: 0).gesamt, stand.zahl)
+        XCTAssertEqual(Set(aufgaben.flatMap { aufgabe in aufgabe.art == .paare ? aufgabe.optionen.map(\.id) : [aufgabe.ziel.id] }), stand.fehlt)
+        // Ziel erreicht: Heute fehlt keins mehr, kein Schild ist leer; morgen kommt die nächste Auswahl.
+        let danach = Tagesstand.berechne(szenen: szenen, now: now, gemacht: 1, ziel: 1, calendar: calendar)
+        XCTAssertTrue(danach.fertig)
+        XCTAssertEqual(danach.zahl, 0)
+        XCTAssertEqual(danach.warten, 2, "Zwei wären noch fällig, neue zählen nicht als Schuld")
+        XCTAssertEqual(danach.morgen, 5)
+        // Unter vier Wörtern gibt es keine Runde.
+        let wenig = Tagesstand.berechne(szenen: [szene("C", [card("c1"), card("c2")])], now: now, gemacht: 0, ziel: 1, calendar: calendar)
+        XCTAssertFalse(wenig.genug)
+        XCTAssertFalse(wenig.fertig)
+        XCTAssertEqual(wenig.zahl, 0)
     }
 
     func testWeekShowsFreeDayAndToday() {
@@ -237,45 +265,81 @@ final class WortfangTests: XCTestCase {
 
     // MARK: Tagesrunde
 
-    func testRoundHas10To15TasksAndDueWordsFirst() {
+    func testRoundTakesDueWordsFirstAndEveryWordOnce() {
         let now = date(10)
-        let due = (0..<14).map { card("d\($0)", due: date(9)) }
-        let later = (0..<10).map { card("l\($0)", due: date(20)) }
+        let due = (0..<14).map { card("d\($0)", box: 1, due: date(9), gesehen: date(8)) }
+        let later = (0..<10).map { card("l\($0)", box: 1, due: date(20), gesehen: date(8)) }
+        let runde = RundenPlan.auswahl(due + later, now: now)
+        XCTAssertEqual(runde.count, RundenPlan.maxWoerter)
+        XCTAssertTrue(runde.allSatisfy { $0.lemma.hasPrefix("d") }, "Nur Fälliges")
         var rng = FesterZufall(seed: 7)
-        let tasks = RundenPlan.baue(words: due + later, alle: due + later, now: now, rng: &rng)
-        XCTAssertTrue((10...15).contains(tasks.count), "\(tasks.count) Aufgaben")
-        let practiced = Set(tasks.filter { $0.art != .paare }.map(\.ziel.lemma))
-        XCTAssertTrue(practiced.allSatisfy { $0.hasPrefix("d") }, "Fällige Wörter zuerst")
-        XCTAssertTrue(tasks.contains { $0.art == .paare })
+        let tasks = RundenPlan.baue(runde: runde, vorrat: due + later, rng: &rng)
+        XCTAssertEqual(tasks.count, 9, "Eine Paar-Aufgabe ersetzt vier einzelne")
+        XCTAssertEqual(tasks.filter { $0.art == .paare }.count, 1)
         XCTAssertTrue(tasks.contains { $0.art == .hoeren })
         XCTAssertTrue(tasks.contains { $0.art == .tippen })
-        XCTAssertTrue(tasks.contains { $0.art == .sprechen })
         var rng2 = FesterZufall(seed: 7)
-        let silent = RundenPlan.baue(words: due + later, alle: due + later, now: now, sprechen: false, rng: &rng2)
+        let silent = RundenPlan.baue(runde: runde, vorrat: due + later, sprechen: false, rng: &rng2)
         XCTAssertFalse(silent.contains { $0.art == .sprechen }, "Ohne Spracherkennung keine Sprech-Aufgabe")
+        XCTAssertEqual(RundenPlan.art(index: 6, word: due[0], sprechen: true), .sprechen)
         for task in tasks where task.art == .bedeutung || task.art == .hoeren {
             XCTAssertEqual(task.optionen.filter { $0.id == task.ziel.id }.count, 1)
+            XCTAssertEqual(task.optionen.count, 4)
             XCTAssertEqual(Set(task.optionen.map(\.display)).count, task.optionen.count, "Keine doppelten Antworten")
         }
+        // Ganz neue Wörter werden nur gewählt.
+        XCTAssertTrue((0..<8).allSatisfy { [.bedeutung, .hoeren].contains(RundenPlan.art(index: $0, word: card("neu"), sprechen: true)) })
+    }
+
+    func testCounterCountsWordsNotTasks() {
+        let runde = (0..<12).map { card("d\($0)", box: 1, due: date(9), gesehen: date(8)) }
+        var rng = FesterZufall(seed: 2)
+        let aufgaben = RundenPlan.baue(runde: runde, vorrat: runde, rng: &rng)
+        XCTAssertEqual(Rundenzaehler(aufgaben: aufgaben, index: 0).stelle, "1")
+        let paare = Rundenzaehler(aufgaben: aufgaben, index: 4)
+        XCTAssertEqual(paare.stelle, "5–8")
+        XCTAssertEqual(paare.davor, 4)
+        let letzte = Rundenzaehler(aufgaben: aufgaben, index: aufgaben.count - 1)
+        XCTAssertEqual(letzte.stelle, "12")
+        XCTAssertEqual(letzte.gesamt, 12)
+    }
+
+    func testWrongAnswersComeFromTheSamePhoto() {
+        let foto = UUID(), anderes = UUID()
+        let hier = ["a", "b", "c", "d", "e"].map { card($0) }
+        let dort = ["v", "w", "x", "y", "z"].map { card($0) }
+        var orte: [UUID: UUID] = [:]
+        for word in hier { orte[word.id] = foto }
+        for word in dort { orte[word.id] = anderes }
+        var rng = FesterZufall(seed: 4)
+        let optionen = RundenPlan.optionen(fuer: hier[0], vorrat: dort + hier, orte: orte, rng: &rng)
+        XCTAssertEqual(optionen.count, 4)
+        XCTAssertTrue(optionen.allSatisfy { orte[$0.id] == foto })
     }
 
     func testRoundFillsWithNewWordsWhenLittleIsDue() {
         let now = date(10)
-        let words = [card("a", due: date(9))] + (0..<20).map { card("n\($0)", due: date(30)) }
+        let words = [card("a", box: 1, due: date(9), gesehen: date(8))] + (0..<20).map { card("n\($0)") }
         let picked = RundenPlan.auswahl(words, now: now)
         XCTAssertEqual(picked.first?.lemma, "a")
-        XCTAssertEqual(picked.count, RundenPlan.minAufgaben - 2)
+        XCTAssertEqual(picked.count, RundenPlan.auffuellenBis)
+        // Nichts fällig, nichts neu: Nur eine freiwillige Runde nimmt Wörter vor ihrem Termin.
+        let spaeter = (0..<6).map { card("s\($0)", box: 1, due: date(20 + $0), gesehen: date(8)) }
+        XCTAssertTrue(RundenPlan.auswahl(spaeter, now: now).isEmpty)
+        XCTAssertEqual(RundenPlan.auswahl(spaeter, now: now, freiwillig: true).map(\.lemma), ["s0", "s1", "s2", "s3", "s4", "s5"])
     }
 
     func testMarkersFollowCroppedPhoto() {
         // Hochformat 3:4 füllend in einem breiten Feld 300×100: Mitte bleibt Mitte, oben/unten wird beschnitten.
-        let mitte = SzenenFoto.punkt(CGPoint(x: 0.5, y: 0.5), rahmen: CGSize(width: 300, height: 100), bild: CGSize(width: 300, height: 400))
+        let rahmen = CGSize(width: 300, height: 100), bild = CGSize(width: 300, height: 400)
+        let feld = Bildfeld.feld(bild: bild, rahmen: rahmen)
+        let mitte = Bildfeld.punkt(CGPoint(x: 0.5, y: 0.5), in: feld)
         XCTAssertEqual(mitte.x, 150, accuracy: 0.01)
         XCTAssertEqual(mitte.y, 50, accuracy: 0.01)
-        let oben = SzenenFoto.punkt(CGPoint(x: 0.2, y: 0.4), rahmen: CGSize(width: 300, height: 100), bild: CGSize(width: 300, height: 400))
+        let oben = Bildfeld.punkt(CGPoint(x: 0.2, y: 0.4), in: feld)
         XCTAssertEqual(oben.x, 60, accuracy: 0.01)
         XCTAssertEqual(oben.y, -150 + 160, accuracy: 0.01)
-        let ohne = SzenenFoto.punkt(CGPoint(x: 0.2, y: 0.4), rahmen: CGSize(width: 300, height: 100), bild: nil)
+        let ohne = Bildfeld.punkt(CGPoint(x: 0.2, y: 0.4), in: Bildfeld.feld(bild: .zero, rahmen: rahmen))
         XCTAssertEqual(ohne.y, 40, accuracy: 0.01)
     }
 
@@ -360,26 +424,23 @@ final class WortfangTests: XCTestCase {
                  translation: "de-\(lemma)", confidence: "medium", needsReview: true, due: due)
     }
 
-    func testRoundSizeAndDueWordsAreCountedSeparately() {
+    func testRoundIsLimitedAndTheRestWaits() {
         let now = date(10)
-        let due = (0..<30).map { card("d\($0)", due: date(9)) }
-        let umfang = RundenPlan.umfang(due, now: now)
-        // 12 Wörter + 3 Paar-Aufgaben = 15 Aufgaben; 30 fällig, 18 bleiben danach fällig.
-        XCTAssertEqual(umfang.aufgaben, 15)
-        XCTAssertEqual(umfang.faellig, 30)
-        XCTAssertEqual(umfang.faelligDanach, 18)
-        XCTAssertEqual(umfang.wartenAufPruefung, 0)
-        let wenig = RundenPlan.umfang((0..<5).map { card("w\($0)", due: date(9)) }, now: now)
-        XCTAssertEqual(wenig.faellig, 5)
-        XCTAssertEqual(wenig.faelligDanach, 0, "Alle fälligen Wörter passen in die Runde")
+        let szene = SceneEntry(title: "A", language: "it", date: date(1), symbol: "photo",
+                               words: (0..<30).map { card("d\($0)", box: 1, due: date(9), gesehen: date(8)) })
+        let stand = Tagesstand.berechne(szenen: [szene], now: now, gemacht: 0, ziel: 2, calendar: calendar)
+        XCTAssertEqual(stand.zahl, 12, "Höchstens zwölf Wörter je Runde")
+        XCTAssertFalse(Tagesstand.berechne(szenen: [szene], now: now, gemacht: 1, ziel: 2, calendar: calendar).fertig)
+        let danach = Tagesstand.berechne(szenen: [szene], now: now, gemacht: 2, ziel: 2, calendar: calendar)
+        XCTAssertTrue(danach.fertig)
+        XCTAssertEqual(danach.warten, 30)
     }
 
     func testUnsureSuggestionsWaitForConfirmation() throws {
         let now = date(10)
-        let words = [card("a", due: date(9)), pruefWort("b", due: date(9))]
-        XCTAssertEqual(RundenPlan.faelligeZahl(words, now: now), 1)
+        let words = [card("a", box: 1, due: date(9), gesehen: date(8)), pruefWort("b", due: date(9))]
+        XCTAssertEqual(RundenPlan.faellige(words, now: now).map(\.lemma), ["a"])
         XCTAssertFalse(RundenPlan.auswahl(words, now: now).contains { $0.lemma == "b" }, "Ungeprüft nicht in die Runde")
-        XCTAssertEqual(RundenPlan.umfang(words, now: now).wartenAufPruefung, 1)
         // Gefangen mit mittlerer Sicherheit: bitte prüfen; nach dem Prüfen im Ergebnis: geprüft.
         let json = #"{"is_usable": true, "items": [{"lemma": "tazza", "article": "la", "confidence": "medium"}]}"#
         var caught = try XCTUnwrap(try JSONDecoder().decode(CaptureResult.self, from: Data(json.utf8)).items.first)
@@ -400,11 +461,10 @@ final class WortfangTests: XCTestCase {
         let a = card("a")
         let b = card("b")
         var fehler: [WordCard] = []
-        fehler = RundenPlan.merkeFehler(fehler, a, art: .tippen)
-        fehler = RundenPlan.merkeFehler(fehler, a, art: .bedeutung)
-        fehler = RundenPlan.merkeFehler(fehler, b, art: .paare)
-        XCTAssertEqual(fehler.map(\.lemma), ["a"], "Jedes Wort einmal, Paare nie")
-        fehler = RundenPlan.merkeFehler(fehler, b, art: .hoeren)
+        fehler = RundenPlan.merkeFehler(fehler, a)
+        fehler = RundenPlan.merkeFehler(fehler, a)
+        XCTAssertEqual(fehler.map(\.lemma), ["a"], "Jedes Wort einmal")
+        fehler = RundenPlan.merkeFehler(fehler, b)
         var rng = FesterZufall(seed: 5)
         let vorrat = ["a", "b", "c", "d", "e"].map { card($0) }
         let block = RundenPlan.extraBlock(fehler: fehler, vorrat: vorrat, rng: &rng)
@@ -455,13 +515,14 @@ final class WortfangTests: XCTestCase {
         XCTAssertEqual(Anlass.gruppen([fremd], startszenen: starter).first?.nummer, 1, "Leere Anlässe fallen weg")
     }
 
-    func testRegisterGroupsAlphabeticallyIgnoringAccents() {
+    func testWordListIsAlphabeticalIgnoringAccentsAndLeavesOutUnusedStarterWords() {
         let words = ["finestra", "cucchiaio", "bicchiere", "écharpe", "cornetto"].map { card($0) }
-        let gruppen = Register.gruppen(words)
-        XCTAssertEqual(gruppen.map(\.id), ["B", "C", "E", "F"])
-        XCTAssertEqual(gruppen[1].woerter.map(\.lemma), ["cornetto", "cucchiaio"])
-        XCTAssertEqual(Register.buchstabe("Ühr"), "U")
-        XCTAssertEqual(Register.buchstabe("3 euro"), "E")
+        XCTAssertEqual(Register.sortiert(words).map(\.lemma), ["bicchiere", "cornetto", "cucchiaio", "écharpe", "finestra"])
+        var start = card("treno")
+        start.starterID = "bahnhof.zug"
+        var geuebt = card("hotel", box: 1, gesehen: date(8))
+        geuebt.starterID = "hotel.hotel"
+        XCTAssertEqual(Register.meine(words + [start, geuebt, card("cornetto")]).count, 6, "Eigene und Geübte, jedes Wort einmal")
     }
 
     func testStoreConfirmsOccasionAndRetranslatesStarterPack() throws {
@@ -569,7 +630,7 @@ final class WortfangTests: XCTestCase {
 
     func testDailyGoalFollowsMinutes() {
         XCTAssertEqual([5, 10, 15, 20].map { Tagesziel.runden(minuten: $0) }, [1, 2, 3, 4])
-        XCTAssertFalse(Tagesziel.erreicht(gemacht: 0, ziel: 1, offen: 0))
+        XCTAssertTrue(Tagesziel.erreicht(gemacht: 0, ziel: 1, offen: 0), "Nichts zu tun: Heute fehlt keins")
         XCTAssertFalse(Tagesziel.erreicht(gemacht: 1, ziel: 2, offen: 5))
         XCTAssertTrue(Tagesziel.erreicht(gemacht: 1, ziel: 2, offen: 0), "Nichts mehr fällig: fertig")
         XCTAssertTrue(Tagesziel.erreicht(gemacht: 2, ziel: 2, offen: 40))
@@ -587,13 +648,15 @@ final class WortfangTests: XCTestCase {
         XCTAssertEqual(wahl.filter { $0.lemma == "zucca" }.count, 1)
     }
 
-    func testPairMistakeRatesNoWord() {
+    func testPairMistakeRatesOnlyTheMissedWord() {
         let vier = ["a", "b", "c", "d"].map { card($0) }
         let paare = Uebung(art: .paare, ziel: vier[0], optionen: vier, loesung: [], kacheln: [], istWiederholung: false)
-        XCTAssertTrue(RundenPlan.gewertet(paare, korrekt: false).isEmpty)
-        XCTAssertEqual(RundenPlan.gewertet(paare, korrekt: true).count, 4)
+        let teile = RundenPlan.gewertet(paare, korrekt: false, falsch: [vier[2].id])
+        XCTAssertEqual(teile.map(\.korrekt), [true, true, false, true])
+        XCTAssertEqual(teile.map(\.word.id), vier.map(\.id))
         let tippen = Uebung(art: .tippen, ziel: vier[1], optionen: [], loesung: [], kacheln: [], istWiederholung: false)
-        XCTAssertEqual(RundenPlan.gewertet(tippen, korrekt: false).map(\.id), [vier[1].id])
+        XCTAssertEqual(RundenPlan.gewertet(tippen, korrekt: false).map(\.word.id), [vier[1].id])
+        XCTAssertEqual(RundenPlan.gewertet(tippen, korrekt: false).map(\.korrekt), [false])
     }
 
     func testSameWordInTwoScenesSharesProgress() throws {
@@ -692,7 +755,8 @@ final class WortfangTests: XCTestCase {
         XCTAssertEqual(Mehrzahl.anhang(0, sprache: "fr"), ".one")
         XCTAssertEqual([1, 2, 4, 5, 12, 14, 22, 25].map { Mehrzahl.anhang($0, sprache: "pl") },
                        [".one", ".few", ".few", "", "", "", ".few", ""])
-        for key in ["scene.words", "trip.left", "today.streak", "catch.caught", "today.tomorrow", "me.sub.free"] {
+        for key in ["scene.words", "trip.left", "today.streak", "catch.caught", "today.tomorrow", "me.sub.free", "today.missing", "scene.missing",
+                    "me.known", "round.done.known", "round.back", "word.plan.in", "words.count", "catch.unsure", "round.extra.link"] {
             XCTAssertNotEqual(TN(key, 1), key + ".one")
             XCTAssertNotEqual(TN(key, 5), key)
         }
@@ -708,7 +772,7 @@ final class WortfangTests: XCTestCase {
         XCTAssertTrue(Eingabe.stimmt("oeuf", wort("œuf", "fr")))
         XCTAssertTrue(Eingabe.gesagt("10", wort("dieci", "it")), "Die Erkennung schreibt Zahlen als Ziffern")
         XCTAssertFalse(Eingabe.gesagt("11", wort("dieci", "it")))
-        XCTAssertEqual(Register.buchstabe("łyżka"), "L")
+        XCTAssertEqual(Register.sortiert([wort("mleko", "pl"), wort("łyżka", "pl")]).map(\.lemma), ["łyżka", "mleko"])
     }
 
     // MARK: Bilder und Schilder
@@ -730,25 +794,187 @@ final class WortfangTests: XCTestCase {
         let rahmen = CGSize(width: 350, height: 280)
         let punkte = [CGPoint(x: 100, y: 120), CGPoint(x: 120, y: 125), CGPoint(x: 110, y: 140), CGPoint(x: 340, y: 10),
                       CGPoint(x: 10, y: 270), CGPoint(x: 200, y: 140)]
-        let groessen = punkte.map { _ in CGSize(width: 96, height: 28) }
-        let plaetze = Schilder.anordnen(punkte: punkte, groessen: groessen, rahmen: rahmen).compactMap { $0 }
+        let dinge = punkte.map {
+            Schilder.Ding(punkt: $0, groesse: CGSize(width: 40, height: 40), schild: CGSize(width: 96, height: 32), gefragt: false)
+        }
+        let plaetze = Schilder.anordnen(dinge, rahmen: rahmen).compactMap { $0 }
         XCTAssertGreaterThanOrEqual(plaetze.count, 5)
         for (i, a) in plaetze.enumerated() {
             XCTAssertTrue(CGRect(origin: .zero, size: rahmen).contains(a), "Im Bild")
-            for b in plaetze.dropFirst(i + 1) { XCTAssertFalse(a.intersects(b), "Schilder verdecken sich nicht") }
+            for b in plaetze.dropFirst(i + 1) { XCTAssertFalse(Schilder.stoesst(a, b), "Schilder verdecken sich nicht") }
             for p in punkte { XCTAssertFalse(a.contains(p), "Punkte bleiben frei") }
         }
+    }
+
+    /// Das Schild am gefragten Ding verdeckt es nie: jedes Beispielwort, wie „Heute“ und wie die Runde es zeigt.
+    func testLabelNeverCoversTheThingAskedFor() {
+        XCTAssertEqual(BeispielSzenen.alle.count, 6)
+        for szene in BeispielSzenen.alle {
+            let bild = BeispielSzenen.foto(szene)?.size ?? CGSize(width: 1000, height: 1333)
+            for wort in szene.woerter {
+                let lage = CGPoint(x: wort.x, y: wort.y), umfang = CGSize(width: wort.w, height: wort.h)
+                for fall in [(rahmen: CGSize(width: 393, height: 466), nah: false, schild: CGSize(width: 118, height: 32)),
+                             (rahmen: CGSize(width: 393, height: 384), nah: true, schild: CGSize(width: 180, height: 44))] {
+                    let ausschnitt: Ausschnitt = fall.nah ? .ding(lage, umfang) : .mitte(CGPoint(x: 0.5, y: 0.52), zoom: 1)
+                    let feld = ausschnitt.feld(bild: bild, rahmen: fall.rahmen)
+                    let punkt = Bildfeld.punkt(lage, in: feld)
+                    guard CGRect(origin: .zero, size: fall.rahmen).insetBy(dx: 6, dy: 6).contains(punkt) else {
+                        XCTAssertFalse(fall.nah, "In der Runde ist das Ding immer im Bild: \(wort.id)")
+                        continue
+                    }
+                    let ding = Schilder.Ding(punkt: punkt, groesse: CGSize(width: umfang.width * feld.width, height: umfang.height * feld.height),
+                                             schild: fall.schild, gefragt: true)
+                    let platz = Schilder.anordnen([ding], rahmen: fall.rahmen)[0]
+                    XCTAssertNotNil(platz, "\(szene.id) \(wort.id)")
+                    if let platz { XCTAssertFalse(Schilder.stoesst(platz, Schilder.schutz(ding, rahmen: fall.rahmen)), "\(szene.id) \(wort.id)") }
+                }
+            }
+        }
+    }
+
+    /// Füllt ein Ding einen flachen Rahmen, gibt es trotzdem ein Schild, und seine Mitte bleibt frei.
+    func testHugeThingStillGetsALabel() throws {
+        let rahmen = CGSize(width: 393, height: 190)
+        let ding = Schilder.Ding(punkt: CGPoint(x: 196, y: 95), groesse: CGSize(width: 300, height: 400), schild: CGSize(width: 120, height: 34), gefragt: true)
+        let platz = try XCTUnwrap(Schilder.anordnen([ding], rahmen: rahmen)[0])
+        XCTAssertFalse(platz.contains(ding.punkt))
+    }
+
+    func testLabelsKeepBlockedAreasFree() throws {
+        let rahmen = CGSize(width: 393, height: 398)
+        let knopf = CGRect(x: 329, y: 58, width: 44, height: 44)
+        let ding = Schilder.Ding(punkt: CGPoint(x: 350, y: 130), groesse: CGSize(width: 40, height: 60), schild: CGSize(width: 110, height: 32), gefragt: false)
+        let platz = try XCTUnwrap(Schilder.anordnen([ding], rahmen: rahmen, sperre: [knopf])[0])
+        XCTAssertFalse(Schilder.stoesst(platz, knopf))
+    }
+
+    /// „il fornello“ zeigt auf die Kochplatte, nicht auf den Backofen darunter.
+    func testStovePointsAtTheHob() throws {
+        let herd = try XCTUnwrap(StartBild.lage("kueche.herd"))
+        XCTAssertEqual(herd.y, 0.512, accuracy: 0.02)
     }
 
     func testCropShowsTheThingWithoutEmptyEdges() {
         let rahmen = CGSize(width: 350, height: 170)
         for lage in [CGPoint(x: 0.5, y: 0.5), CGPoint(x: 0.02, y: 0.98), CGPoint(x: 1, y: 0)] {
-            let feld = BildAusschnitt.feld(lage: lage, rahmen: rahmen, bild: CGSize(width: 960, height: 720))
-            XCTAssertLessThanOrEqual(feld.minX, 0.01)
-            XCTAssertLessThanOrEqual(feld.minY, 0.01)
-            XCTAssertGreaterThanOrEqual(feld.maxX, rahmen.width - 0.01)
-            XCTAssertGreaterThanOrEqual(feld.maxY, rahmen.height - 0.01)
+            for umfang in [CGSize(width: 0.1, height: 0.1), CGSize(width: 0.9, height: 0.9), .zero] {
+                let feld = Bildfeld.feld(bild: CGSize(width: 960, height: 720), rahmen: rahmen, auf: lage, umfang: umfang)
+                XCTAssertLessThanOrEqual(feld.minX, 0.01)
+                XCTAssertLessThanOrEqual(feld.minY, 0.01)
+                XCTAssertGreaterThanOrEqual(feld.maxX, rahmen.width - 0.01)
+                XCTAssertGreaterThanOrEqual(feld.maxY, rahmen.height - 0.01)
+            }
         }
+    }
+
+    // MARK: Meisterentwurf (25.12.2026)
+
+    func testGenderIsShownWhereTheArticleHidesIt() {
+        XCTAssertEqual(Spickzettel.geschlecht(artikel: "l'", lemma: "albero", mehrzahl: "gli alberi", sprache: "it", angabe: nil), "gender.m")
+        XCTAssertEqual(Spickzettel.geschlecht(artikel: "l'", lemma: "arancia", mehrzahl: "le arance", sprache: "it", angabe: nil), "gender.f")
+        XCTAssertNil(Spickzettel.geschlecht(artikel: "l'", lemma: "uovo", mehrzahl: "le uova", sprache: "it", angabe: nil), "Nichts Falsches behaupten")
+        XCTAssertEqual(Spickzettel.geschlecht(artikel: "l'", lemma: "uovo", mehrzahl: "le uova", sprache: "it", angabe: "m"), "gender.m")
+        XCTAssertNil(Spickzettel.geschlecht(artikel: "l'", lemma: "eau", mehrzahl: "les eaux", sprache: "fr", angabe: nil))
+        XCTAssertEqual(Spickzettel.geschlecht(artikel: "l'", lemma: "eau", mehrzahl: "les eaux", sprache: "fr", angabe: "f"), "gender.f")
+        XCTAssertEqual(Spickzettel.kurz(artikel: "l'", lemma: "albero", mehrzahl: "gli alberi", sprache: "it", angabe: nil), T("gender.short.m"))
+        XCTAssertNil(Spickzettel.kurz(artikel: "la", lemma: "tazza", mehrzahl: "le tazze", sprache: "it", angabe: nil), "„la“ sagt es schon")
+        XCTAssertEqual(Spickzettel.kurz(artikel: "el", lemma: "agua", mehrzahl: "las aguas", sprache: "es", angabe: nil), T("gender.short.f"))
+    }
+
+    func testStarterAndExampleWordsWithElisionHaveAGender() throws {
+        let pack = try XCTUnwrap(Startpaket.laden())
+        for language in ["it", "fr"] {
+            let start = pack.szenen(lernsprache: language, muttersprache: "de", now: date(1)).flatMap(\.words)
+            let beispiele = BeispielSzenen.alle.flatMap(\.woerter).compactMap { $0.karte(lernsprache: language, muttersprache: "de", now: date(1)) }
+            for word in start + beispiele where word.article == "l'" {
+                XCTAssertNotNil(word.geschlechtKurz, "\(language) \(word.display)")
+            }
+        }
+    }
+
+    func testChoosingTheSecondWordOfAnUnsureSuggestion() throws {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "DemoFang", withExtension: "json"))
+        let result = try JSONDecoder().decode(CaptureResult.self, from: Data(contentsOf: url))
+        let wort = try XCTUnwrap(result.items.first { $0.unsicher })
+        XCTAssertTrue(wort.hatAlternative)
+        let anders = wort.alsAlternative
+        XCTAssertEqual(anders.id, wort.id)
+        XCTAssertEqual(anders.display, "la tovaglia")
+        XCTAssertTrue(anders.example.isEmpty, "Der Satz gehörte zum ersten Wort")
+        XCTAssertFalse(anders.card(language: "it", now: date(1)).needsReview)
+        XCTAssertEqual(anders.lage, wort.lage)
+        let erstes = wort.alsGeprueft
+        XCTAssertEqual(erstes.display, "il tovagliolo")
+        XCTAssertFalse(erstes.brauchtPruefung(sprache: "it"))
+        XCTAssertTrue(wort.brauchtPruefung(sprache: "it"))
+    }
+
+    func testExampleScenesAreCompleteInAllLanguages() {
+        for szene in BeispielSzenen.alle {
+            XCTAssertNotNil(BeispielSzenen.foto(szene), szene.id)
+            XCTAssertEqual(Set(szene.titel.keys), Set(AppSprache.supported), szene.id)
+            for wort in szene.woerter {
+                for language in AppSprache.supported {
+                    guard let karte = wort.karte(lernsprache: language, muttersprache: "de", now: date(1)) else {
+                        XCTFail("\(wort.id) \(language)")
+                        continue
+                    }
+                    XCTAssertFalse(karte.lemma.isEmpty || karte.example.isEmpty, "\(wort.id) \(language)")
+                    XCTAssertTrue(Artikelpruefung.passt(artikel: karte.article, lemma: karte.lemma, sprache: language), "\(language) \(karte.display)")
+                }
+            }
+        }
+    }
+
+    /// Die Zahlen der Bildschirmfotos: 31 Wörter, 8 fehlen (3 + 3 + 2), 16 sitzen; nach der Runde 19, morgen 8.
+    func testExampleDayAddsUp() throws {
+        let standard = UserDefaults.standard
+        let alt = standard.string(forKey: Lernsprache.key)
+        standard.set("it", forKey: Lernsprache.key)
+        defer { standard.set(alt, forKey: Lernsprache.key) }
+        let name = "wortfang.test.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        let folder = ordner()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = WortSpeicher(folder: folder)
+        let jetzt = CoreClock.now
+        store.ensureStarterPack(language: "it", native: "de", now: jetzt)
+        DemoDaten.seed(store, now: jetzt, defaults: defaults)
+        DemoDaten.seed(store, now: jetzt, defaults: defaults)
+        XCTAssertEqual(store.sceneList(language: "it").filter { !$0.isStarter }.count, 6, "Zweimal füllen ersetzt, statt zu verdoppeln")
+
+        let words = store.words(language: "it")
+        XCTAssertEqual(Register.meine(words).count, 31)
+        XCTAssertEqual(Merktreppe.sitzen(words), 16)
+        XCTAssertEqual(Merktreppe.stufen(words).reduce(0, +), 31)
+        XCTAssertEqual(store.streak(now: jetzt), 6)
+        let stand = store.stand(language: "it", minuten: DemoDaten.minuten, now: jetzt)
+        XCTAssertEqual(stand.zahl, 8)
+        XCTAssertEqual(store.sceneList(language: "it").map { stand.fehlen(in: $0) }.filter { $0 > 0 }, [3, 3, 2])
+        XCTAssertEqual(stand.runde.count > 2 ? stand.runde[2].lemma : "", "forchetta", "Die Bilder zeigen das dritte Wort")
+
+        for (index, word) in stand.runde.enumerated() { store.answer(word.id, correct: index != 2, now: jetzt) }
+        store.finishRound(now: jetzt)
+        let danach = store.stand(language: "it", minuten: DemoDaten.minuten, now: jetzt)
+        XCTAssertTrue(danach.fertig)
+        XCTAssertEqual(danach.warten, 0)
+        XCTAssertEqual(danach.morgen, 8)
+        XCTAssertEqual(Merktreppe.sitzen(store.words(language: "it")), 19)
+    }
+
+    func testIntroOnlyBeforeTheFirstQuestion() {
+        XCTAssertTrue(EinstiegView.faellig(stage: 0, gesehen: false))
+        XCTAssertFalse(EinstiegView.faellig(stage: 0, gesehen: true))
+        XCTAssertFalse(EinstiegView.faellig(stage: 2, gesehen: false), "Wer die App schon nutzt, sieht keinen Einstieg")
+    }
+
+    func testPaywallTermsNameDayAndPrice() {
+        let mitTest = PictolexPaywall.Angebot(id: "j", jaehrlich: true, preis: "49,99 €", jeMonat: "4,17 €", testTage: 7)
+        XCTAssertTrue(mitTest.bedingungen(now: date(25)).contains("49,99 €"))
+        let ohneTest = PictolexPaywall.Angebot(id: "j", jaehrlich: true, preis: "49,99 €", jeMonat: nil, testTage: 0)
+        XCTAssertEqual(ohneTest.bedingungen(now: date(25)), T("paywall.plain.year", "49,99 €"), "Ohne Gratis-Tage wird heute abgebucht")
+        XCTAssertNotEqual(mitTest.bedingungen(now: date(25)), ohneTest.bedingungen(now: date(25)))
     }
 
     func testReadLinesAreSavedWithTheScene() {

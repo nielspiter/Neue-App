@@ -107,6 +107,9 @@ final class WortSpeicher {
         photo(for: scene) ?? scene.starterID.flatMap { StartBild.bild($0) }
     }
 
+    /// Bild der Szene, aus der ein Wort stammt.
+    func bild(word: WordCard) -> UIImage? { scene(containing: word.id).flatMap { bild(for: $0) } }
+
     // MARK: Ändern
 
     /// Startpaket für die Lernsprache einmal anlegen (ohne vorhandene Szenen anzufassen).
@@ -163,7 +166,7 @@ final class WortSpeicher {
         save()
     }
 
-    /// Anlass einer Szene festlegen (Gliederung in „Szenen“); `nil` = wieder automatisch ermitteln.
+    /// Anlass einer Szene festlegen (Gliederung im Startpaket); `nil` = wieder automatisch ermitteln.
     func setAnlass(_ id: UUID, _ anlass: String?) {
         guard let index = scenes.firstIndex(where: { $0.id == id }) else { return }
         scenes[index].anlass = anlass
@@ -194,8 +197,10 @@ final class WortSpeicher {
                 for w in scenes[s].words.indices {
                     let alt = scenes[s].words[w]
                     guard alt.confirmed != true, let id = alt.starterID, let frisch = neu[id] else { continue }
-                    guard alt.translation != frisch.translation || alt.exampleTranslation != frisch.exampleTranslation else { continue }
+                    guard alt.translation != frisch.translation || alt.exampleTranslation != frisch.exampleTranslation
+                        || alt.gender != frisch.gender else { continue }
                     scenes[s].words[w].translation = frisch.translation
+                    scenes[s].words[w].gender = frisch.gender
                     scenes[s].words[w].exampleTranslation = frisch.exampleTranslation
                     geaendert = true
                 }
@@ -254,6 +259,13 @@ final class WortSpeicher {
         return rundenTage.filter { $0 == heute }.count
     }
 
+    /// Heute in Zahlen: dieselbe Rechnung für „Heute“, „Fotos“, „Wörter“, die Runde und ihren Abschluss.
+    func stand(language: String, minuten: Int, now: Date? = nil) -> Tagesstand {
+        let zeit = now ?? jetzt
+        return Tagesstand.berechne(szenen: sceneList(language: language), now: zeit, gemacht: roundsToday(now: zeit),
+                                   ziel: Tagesziel.runden(minuten: minuten), reise: Reise.datum())
+    }
+
     func streak(now: Date = CoreClock.now) -> Int {
         Serie.laenge(runden: rounds, heute: now)
     }
@@ -276,6 +288,21 @@ final class WortSpeicher {
     /// Nur für Bildschirmfotos: Tage mit Runde nachtragen.
     func seedRounds(_ dates: [Date]) {
         rundenTage = dates.map { Kalendertag.text($0) }
+        save()
+    }
+
+    /// Nur für Bildschirmfotos: Das Startpaket gilt wieder als ungeübt.
+    func vergissStartpaketStand() {
+        for s in scenes.indices where scenes[s].isStarter {
+            for w in scenes[s].words.indices {
+                scenes[s].words[w].box = 0
+                scenes[s].words[w].due = Date(timeIntervalSince1970: 0)
+                scenes[s].words[w].dueDay = nil
+                scenes[s].words[w].lastSeen = nil
+                scenes[s].words[w].correct = 0
+                scenes[s].words[w].wrong = 0
+            }
+        }
         save()
     }
 

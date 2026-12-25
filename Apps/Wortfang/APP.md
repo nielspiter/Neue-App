@@ -4,21 +4,34 @@ Leitbild: Duolingo. Soll: SOLL.md. Stand und Übergabe: UEBERGABE.md.
 
 Bundle-ID: `com.nielspiter.wortfang` · Proxy-ID: `wortfang` · Abos: `wortfang.premium.yearly` (Vorschlag 49,99 €/Jahr), `wortfang.premium.monthly`
 (Vorschlag 8,99 €/Monat), 7 Tage Gratis-Test, kein Wochenabo · Gratis: Startpaket, Tagesrunde, 3 Fotos.
-Aufbau-Variante: Menü floating (eigene Fünfer-Leiste) · Fortschritt counter · Antworten tiles · Titel links · Bezahlseite calm · Analyse rings.
+Aufbau-Variante: Menü floating (eigene Fünfer-Leiste) · Fortschritt counter · Antworten tiles · Titel links · Bezahlseite eigene (`PictolexPaywall`) · Analyse rings.
+
+## Aussehen (Meisterentwurf 25.12.2026)
+Das Wort hängt am Ding. Rotes leeres Schild = fehlt heute; weißes Schild = wird gelernt; Ring = sitzt; Fragezeichen am Schild = KI unsicher.
+Rot heißt nur „fehlt heute“ oder „daneben“, Schwarz ist Bedienung. Ein Schild verdeckt nie das gefragte Ding (`Schilder.anordnen`, mit Tests).
+Seiten: Heute · Fotos · Kamera · Wörter · Ich. Alle Zahlen (fehlt heute, Runde, Stufen, morgen) kommen aus `Tagesstand` in `Lernlogik.swift`.
 
 ## Abstand zu Schwester-Apps (Apple 4.3, Stand 24.12.2026)
 - **Zeilenweise** liest alte Handschrift (Kurrent, Sütterlin) und übersetzt sie: Familienforschung, ein Dokument, eine Mappe. Kein Lernen, kein Plan.
   Pictolex liest zwar auch Schilder und Speisekarten, aber nur gedruckten Text von heute und immer mit dem Ziel, daraus Lernwörter zu machen.
 - **MedizinWissen** macht aus Skriptfotos Prüfungskarten bis zu einem Prüfungstermin. Gemeinsam ist nur das Prinzip der wachsenden Abstände.
   Pictolex hat keine Karten und keinen Prüfungstermin: Wörter hängen als Schild am Gegenstand im eigenen Foto, geübt wird mit Hören, Nachsprechen,
-  Sätze legen und Paaren; dazu 12 gezeichnete Startszenen, Artikel-Prüfung, Reise-Modus und acht Lernsprachen.
+  Sätze legen und Paaren; dazu 12 Startszenen, Artikel-Prüfung, Reise-Modus und acht Lernsprachen.
 - Was Pictolex deshalb nicht bekommt: Karteikarten zum Umdrehen, Prüfungsdatum, Dokumentenmappe, Abschrift ganzer Seiten.
 
 ## Regeln des Plans
 Stufe 0 = noch unten, Stufe 1 bis 5 = wartet gerade 1, 3, 7, 14 oder 30 Tage. Aufsteigen nur zum Termin; früher geübt lässt den Plan stehen; ein Fehler
 kostet eine Stufe und holt das Wort morgen. Termine und Runden sind Kalendertage (`dueDay`, `rundenTage`), keine Zeitpunkte: gleich in jeder Zeitzone.
 Eine Runde zählt für den Tag, an dem sie begann. Zeit am Tag = Zahl der Runden (je 5 Minuten).
+Eine Runde hat höchstens 12 Wörter und wird auf 8 aufgefüllt, soweit Wörter da sind; Paare gibt es ab 10. Gezählt werden Wörter, nicht Aufgaben.
+„Weiß ich nicht“ zählt wie eine falsche Antwort. Ab Stufe 3 (7 Tage Pause) sitzt ein Wort.
+
+## Fotos vor dem Store
+- Startpaket: Alle zwölf Bilder sind noch Zeichnungen (Café, Bahnhof, Supermarkt, Arzt, Hotel, Restaurant, Apotheke, Straße, Küche, Kleidung, Zeit, Begrüßen).
+  Gebraucht: echte Fotos, hochkant 3:4, mindestens 1.500 × 2.000, je 5 bis 7 klar getrennte Dinge, keine Marken und Gesichter. Danach die Lagen in `Startlagen.json` neu setzen.
+- Beispielfotos: echt und frei, siehe `BILDNACHWEISE.md`.
 
 ## Wünsche an den Kern
 - Gratis-Auswertungen je Tag (z. B. `freeScansPerDay: 3`) statt nur einer Gesamtzahl (SOLL V2).
 - `TabShell` mit fünf Plätzen und Kamera als mittlerem Platz (jetzt eigene Leiste in `RootView`).
+- Der Haken `\.paywallPage` (eigene Bezahlseite je App) ist im Kern ergänzt; ohne ihn bleibt die gemeinsame Seite unverändert.
