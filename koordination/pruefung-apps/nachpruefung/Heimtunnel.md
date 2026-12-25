@@ -360,3 +360,163 @@ Noten: leicht/modern 9 · menschlich 9 · eigenständig 9 · Klarheit 8 · Handw
 - Stört: Schritt 3 („Daten bereitlegen“) ist fast ganz ausgeblendet, der Knopf „Daten eintragen“ lädt zum Überspringen ein. Genau diese Daten braucht man danach.
 - Lösung: Auf kleinen Geräten Pfad in Schritt 2 als eine Zeile „System › FRITZ!Box-Benutzer › VPN“ (15, letztes Wort halbfett) statt Baum im Kasten; der Satz „VPN-Einstellungen anzeigen“ darunter in 15. Zeilenabstände zwischen den Schritten 12, Einleitung nur „Etwa 3 Minuten, am besten am Computer.“
 - Abnahme: Auf k4b und k9b sind die Überschriften 1, 2, 3 und mindestens die erste Zeile von Schritt 3 klar lesbar über dem Knopf.
+
+
+# Heimtunnel (Homevia) – Funktionsprüfung Runde 7, 25.12.
+**Urteil: nicht bestanden.** H7 (mittel) ist behoben, H8, H9 und H10 auch. Offen sind zwei mittlere Punkte: Nach „Anmeldeseite öffnen“ kann der Auto-Schutz unbemerkt ausbleiben (I1, neu). Im Mobilfunk behauptet die App mit Notbremse „Internet angehalten“, obwohl es frei läuft (I2, H11 wirkt nur im Test).
+
+**Stand:** 27dce64e5 gegen 7625751a3, darüber nur Fotos. Pfade ab `Apps/Heimtunnel/`. Geprüft am Quelltext und an sieben Bildern, kein Gerät.
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| H7 Schutz endet still | behoben für WireGuard, Rest I4 | `PacketTunnelProvider.swift:199-214`, `Ausfallmeldung.swift:48-60` |
+| H8 Start über iOS-Einstellungen | behoben | `PacketTunnelProvider.swift:61,71`, `TunnelController.swift:327-338` |
+| H9 Notbremse im Hotel | behoben, Rest I6 | `Schutzlage.swift:80-82`, Bild k1j |
+| H10 Netz-Kennung | behoben, höchstens 2 Minuten | `Versuchspause.swift:10` |
+| H11 Notbremse ohne Regel | **nicht behoben**, siehe I2 | `WLANPruefung.swift:119` |
+
+## Mittel
+**I1 „Anmeldeseite öffnen“ schaltet den Auto-Schutz ab, ohne es zu sagen** · `TunnelController.swift:393-400`, Text `start.portal.back`
+- **Ablauf:** Zuhause über das iOS-eigene VPN (FRITZ!Box-Standardweg) oder mit Notbremse, Plus, Auto-Schutz an. Hotel, Tipp auf „Anmeldeseite öffnen“, in Safari anmelden, dort weitersurfen. Die Regeln bleiben bei iOS aus, nicht nur hier, sondern in jedem fremden WLAN, bis jemand Homevia öffnet. Das kann Tage dauern.
+- **Was die App sagt:** nur „Komm danach hierher zurück.“ Dass der Auto-Schutz bis dahin aus ist, steht vor dem Tipp nirgends. Die Erinnerung nach 15 Minuten kommt nur bei schon erteilter Erlaubnis. Beim iOS-eigenen VPN fragt die App danach nur in der Pause mit Zeitwahl, die meisten bekommen also nichts. In Runde 6 blieben die Regeln an.
+- **Rückkehr nicht sicher:** Wieder eingeschaltet wird nur beim Aktivwerden und nur, wenn genau dann „keine Anmeldeseite“ vorliegt (`:404-407`, `RootView.swift:125-131`). Läuft schon eine Prüfung (Netzwechsel, Neustart der App), kehrt `wlanPruefen` sofort zurück (`AppDaten.swift:153-156`), und es zählt der alte oder kein Befund. „Erneut prüfen“ und ein Netzwechsel bei offener App schalten nie ein. Nach 15 Minuten hilft erst das nächste Öffnen.
+- **Lösung:** 1. Nicht alle Regeln abschalten: für dieses eine WLAN eine Ignorieren-Regel (`ssidMatch`) voranstellen, der Rest bleibt an. Nur ohne WLAN-Namen wie heute pausieren. 2. Satz: „Auto-Schutz ruht, bis du zurück bist.“ und vor dem Öffnen einmal nach der Erinnerung fragen. 3. `anmeldungVorbei` nach jeder fertigen Prüfung aufrufen, nicht nur beim Aktivwerden. 4. Tests für Rückkehr mit laufender Prüfung und für „Erneut prüfen“; `anmeldungVorbei` hat heute keinen.
+
+**I2 „Internet angehalten“ im Mobilfunk, obwohl es frei läuft** · `WLANPruefung.swift:119`, `Bedienung.swift:122-123`, `Schutzlage.swift:69-75`
+- **Ursache:** Den Befund „kein WLAN“ (`.keinWLAN`) erzeugt keine Stelle der App. Im Mobilfunk liefert die Prüfung `.unbekannt`. Damit wird `.nurWLAN` nie erreicht. Der Test zu H11 setzt `.keinWLAN` künstlich ein und ist deshalb grün.
+- **Ablauf:** Plus, Notbremse an, „Mobilfunk“ aus (Vorgabe). Im Mobilfunk von Hand verbinden, das Zuhause antwortet nicht. Die App zeigt dauerhaft „Internet angehalten, bis der Tunnel steht“ und „Im Hotel? …“. iOS verbindet hier aber nicht neu, alles läuft ohne Tunnel. Dasselbe gilt nach einem Abriss beim Wechsel vom WLAN ins Mobilnetz.
+- Ohne Notbremse steht dort „Der Auto-Schutz versucht es weiter“, auch das stimmt nicht. Der Fehler ist älter als diese Runde; in Runde 6 war er als klein eingestuft, der Dauerzustand nach dem Fehlversuch fehlte dort.
+- **Lösung:** In `WLANPruefung.pruefen` über `NWPath` lesen, ob ein WLAN da ist; ohne WLAN `.keinWLAN` setzen. Test ab dieser Stelle bis zur Schutz-Zeile: Mobilfunk, Notbremse, Fehlversuch ergibt „Kein Tunnel, direkt über Mobilfunk“.
+
+## Klein
+- **I3 Falscher Fehler nach der Anmeldung** · `TunnelController.swift:539-543`. Mit WireGuard gilt die Pause für die Anmeldung beim Zurückkommen (bis 150 s) als Fehlversuch: „Zuhause antwortet nicht“, obwohl es keiner versuchte, bis der Tunnel steht. Wer nur kurz zurückblickt, verliert die Pause, und die Seite kann wieder hängen. · Lösung: Merker „Anmeldung“ in `Versuchspause`; dann keinen Fehler zeigen und erst löschen, wenn das WLAN frei ist.
+- **I4 Grenzen der Mitteilung fehlen** · Beim iOS-eigenen VPN fehlt die Zeile unter „Ich“ einfach; dass Homevia dort nicht Bescheid geben kann, steht nirgends. Sperrt ein neues WLAN den Tunnel von Anfang an, kommt auch mit WireGuard nichts (`:178-187` der Erweiterung). Führt der Tunnel nur ins Heimnetz, ist „Du surfst gerade ohne Schutz“ schief, denn geschützt war das Surfen nie. · Lösung: Satz bei `profile.auto.whennot`: „Bescheid geben kann Homevia nur mit WireGuard.“, bei `nurHeimnetz` eigener Text.
+- **I5 Tagestunnel über Mitternacht** · `TagebuchAnsicht.swift:380-390`. Ein Stück, das am Vortag begann, gehört zu keinem Eintrag dieses Tages: Der Tipp tut nichts oder trifft den Nachbarn. Bild 5: Am 23. steht links ein rotes Stück ohne Eintrag und ohne „ohne Tunnel“. Bei Zeitumstellung rechnet der Tipp mit 24 Stunden, die Zeichnung mit 23 oder 25; die Uhrzeiten darunter liegen dann bis 1 Stunde daneben. · Lösung: `abschnitte` gibt die Eintrag-Kennung mit, der Tipp nutzt dieselben Stücke; Einträge ohne Dauer nur am eigenen Tag zeichnen.
+- **I6 Texte** · „Zur Notbremse“ führt zum Ausschalten, ans Wiedereinschalten erinnert nichts. `check.portal.step2.text` nennt „Erneut prüfen“, dieses Wort steht dort nur noch als Pfeil-Zeichen. Mit WireGuard heißt es „Danach startet der Tunnel“; es kann bis zu 2 Minuten dauern.
+
+## Neues, das in Ordnung ist
+- **Technik der Mitteilung:** Eine Tunnel-Erweiterung darf Mitteilungen zeigen, es gilt die Erlaubnis der App. Eine App-Gruppe ist nicht nötig: Text und Merker liegen im gemeinsamen Schlüsselbund, beide Berechtigungsdateien nennen dieselbe Gruppe, lesbar nach dem ersten Entsperren.
+- **Ablauf:** einmal je Ausfall, zurückgezogen beim nächsten Handschlag durch Erweiterung und App. Keine bei Trennen von Hand oder mit Notbremse. Gefragt wird erst nach dem ersten Verbinden, „Nein“ gilt und fragt iOS nicht; ändern unter „Ich“.
+- **Tagebuch leeren:** räumt Merker, Mitteilung, Fehler und Pause weg, der Wunsch bleibt, eine laufende Verbindung auch.
+- **Bisheriges:** kein Knopf verloren. Grün gibt es weiter nur bei stehendem Tunnel. Kaufseite und „Greift nicht …“ nennen das fehlende Zuhause.
+
+## Tests
+- Lauf 51660402600 selbst gelesen: grün, 153 Tests, 0 Fehler. Prüfstand a53c79c5c: App-Ordner gleich bis auf `screenshots.txt`, Packages gleich. Kern-Tests übersprungen, der Kern ist unverändert.
+- 138 → 153: 15 neu, keiner verschwunden. Pausen 300 → 120 s und Röhre 84 sind berechtigt: Beides folgt aus H10 und D3 und bleibt genau geprüft.
+- `check_strings.py`: Übersetzungen OK. Zu dieser App nur Hinweise auf angeblich unbenutzte Texte; viele davon werden über Schlüssel im Code benutzt.
+- Lücken: I2 (Messung selbst), Rückkehr nach der Anmeldung, Mitternacht und Zeitumstellung beim Tipp, die Erweiterung selbst.
+
+**Nur am Gerät:** Mitteilung bei geschlossener App und ihr Zurückziehen, echtes Hotel-WLAN auf allen drei Wegen, Notbremse im Mobilfunk.
+
+## Design Runde 7 (Mittel 9/9/9/8/8)
+
+### Prüfer 1
+| leicht/modern | menschlich statt KI | eigenständig | Klarheit | Handwerk |
+|---|---|---|---|---|
+| 9 | 9 | 9 | 8 | 8 |
+
+- **Leicht 9, menschlich 9, eigenständig 9:** weißer Grund, feine Linien, ein Hauptknopf; der Tunnel erklärt jeden Zustand (Leck, Riss, Tür, Licht im Haus), keine andere App auf start-1/start-2 hat Vergleichbares.
+- **Klarheit 8:** 1f-unterbrochen meldet „Schutz gerade unterbrochen“, einziger Knopf ist „Abbrechen“ (was?). 4b lässt den Gruppennamen bereitlegen, in 4d fehlt das Feld.
+- **Handwerk 8:** 5-tagebuch: Balken und Summe widersprechen sich; 8c-tagebuch-dunkel: 10 Minuten so breit wie 2:30 Std.; k10f: Zeile vom Knopf halb verdeckt.
+
+#### Aufgaben nach Wirkung
+**Heimtunnel-D1 · 1f-unterbrochen, 1g-notbremse (auch k1f, k1g).** Stört: „Abbrechen“ ist mehrdeutig und bei Gefahr der einzige Weg; Titel und rote Zeile sagen dasselbe; 1f (ungeschützt) und 1g (Internet angehalten) zeigen dasselbe Bild.
+Lösung: Hauptknopf #16191D, 60 pt: „Jetzt neu verbinden“. Darunter Textknopf 15 pt, Tippfläche 44 pt: 1f „Tunnel beenden“, 1g „Zur Notbremse“. Rote Zeile in 1f: „Gerade ungeschützt im offenen WLAN“. Bild 1f: Bruchkanten #D32F2F, ein roter Punkt 10 pt tritt aus der Lücke aus. Bild 1g: Rohrenden mit senkrechter 3-pt-Linie #16191D verschlossen, kein Punkt draußen.
+Abnahme: Kein „Abbrechen“ mehr; 1f und 1g sind ohne Text am Bild unterscheidbar.
+
+**Heimtunnel-D2 · 5-tagebuch, 8c-tagebuch-dunkel.** Stört: „Heute 2:15 Std.“, der Balken zeigt aber zusätzlich 0:00 bis etwa 2:26 (Fahrt 23:56–02:26 zählt nur für gestern). „Hotel Sacher 00:05–00:15“ wirkt in 8c wie rund 2,5 Stunden.
+Lösung: Fahrten über Mitternacht je Tag aufteilen, in Summe, Balken und Liste gleich; am Folgetag Zeile „0:00–2:26 · seit gestern“. Breite streng nach Dauer; unter 45 Minuten kein Rohr, sondern senkrechter Strich 3 × 18 pt, #5BA313 oder #D32F2F. Leck-Rohr erst ab 28 pt Breite.
+Abnahme: Bild 5 zeigt „4:41 Std.“ mit drei Zeilen für heute; Hotel Sacher ist nur ein schmaler roter Strich.
+
+**Heimtunnel-D3 · 4b-einrichten, 4d-zugang (auch 9b, k4d).** Stört: Schritt 3 verlangt den Gruppennamen, das Formular zeigt nur „Mehr“. In k4d läuft der Hinweis direkt am Knopf aus.
+Lösung: „Mehr“ wird „Gruppenname (meist wie Konto)“, rechts der übernommene Wert „anna“, 15 pt, #5F6870; Tippen öffnet das Feld. 4b Schritt 3 statt Fließtext fünf kurze Zeilen, 15 pt: Konto · Kennwort · Shared Secret · Gruppenname · MyFRITZ!-Adresse; dafür entfällt der graue Kasten in Schritt 2 zugunsten der einen Zeile aus k4b („System › FRITZ!Box-Benutzer › VPN“). Hinweis in 4d: „Bleibt im Schlüsselbund dieses iPhones.“
+Abnahme: Jeder Begriff aus 4b steht wortgleich in 4c/4d; in k4d ist der Hinweis vollständig lesbar.
+
+**Heimtunnel-D4 · 6-profil.** Stört: Sieben graue Zeilen unter „Auto-Schutz“; die wichtige Ausnahme (Zuhause antwortet nicht = Internet ohne Tunnel) geht unter.
+Lösung: Nur zwei Sätze, 15 pt: „Startet in jedem fremden WLAN von selbst.“ (#5F6870) und „Antwortet dein Zuhause nicht, surfst du ohne Tunnel – außer mit Notbremse.“ (#16191D). Rest hinter „Wann greift er nicht? ›“. Notbremse rückt direkt unter Auto-Schutz.
+Abnahme: Höchstens drei Textzeilen unter dem Schalter (ohne den Link); Notbremse ist die nächste Zeile.
+
+**Heimtunnel-D5 · k10f-gescheitert-, 10c-bezahlseite-groesste-schrift.** Stört: „WLAN-Prüfung“ ist in beiden waagrecht durchgeschnitten; in 10c fehlt „Gratis bleiben“ im ersten Blick.
+Lösung: k10f: Tunnelbild 56 pt hoch, fest unten nur der Hauptknopf; „Zugang prüfen“, danach „WLAN-Prüfung“ in den Rollbereich, Abstand so, dass keine Zeile angeschnitten endet. 10c: „Gratis bleiben“ (17 pt, 44 pt Tippfläche) fest unter den Kaufknopf, „Bleibt gratis“ beginnt erst nach dem Rollen.
+Abnahme: Keine halbe Textzeile über dem Knopf; „Gratis bleiben“ ist in 10c ohne Rollen sichtbar.
+
+**Heimtunnel-D6 · Markenzeichen „Licht im Fenster“ · 1c, 1b, 3b, Sperrbildschirm.** Stört: Das schönste Detail, das gelbe Fenster im Haus, misst in 1b nur rund 12 pt und wird leicht übersehen.
+Lösung: Haus in 1b von rund 36 auf 48 pt, Fenster 20 pt, #FFC23D; die Rohröffnung rechts entsprechend 72 pt breit. Beim Verbinden wächst das Rohr von links; berührt es das Haus, geht das Licht in 0,4 s an, mit leichtem Tippgefühl; beim Trennen geht es aus. Dasselbe Haus als Live-Anzeige auf Sperrbildschirm und Dynamic Island: Licht an = Tunnel steht, immer mit Wort daneben. Gelb kommt sonst nirgends vor.
+Abnahme: Auf 1b fällt das leuchtende Fenster in Blattgröße sofort auf; ein neues Bild vom Sperrbildschirm zeigt Haus, Licht und „42 Min.“.
+
+### Prüfer 2
+Grundlage: Blatt, 35 Einzelbilder in voller Größe (hell, dunkel, kleines Gerät, größte Schrift, Polnisch), Vergleichsblätter start-1 und start-2.
+
+| Leicht/modern | Menschlich | Eigenständig | Klarheit | Handwerk |
+|---|---|---|---|---|
+| 8 | 9 | 9 | 8 | 8 |
+
+- **Leicht 8:** Der Hauptbildschirm ist vorbildlich ruhig. `6-profil` beginnt aber mit sieben Zeilen grauem Fließtext, `4b-einrichten` ist bis an den Knopf gefüllt.
+- **Menschlich 9:** Der Tunnel zeigt den echten Zustand (dicht, leck, gerissen, Tür), das Fenster leuchtet erst bei Verbindung. Keine Kartenstapel.
+- **Eigenständig 9:** Keine andere App des Hauses hat ein solches Bild. Es trägt auch Tagebuch und Bezahlseite.
+- **Klarheit 8:** Start und Verbunden sind sofort klar. In `1j-notbremse-hotel` ist der einzige Ausweg im Hotel nur ein kleiner Textlink, der schwarze Knopf hilft dort nicht.
+- **Handwerk 8:** Im Tagebuch widersprechen sich Balken, Summe und Liste (`5-tagebuch`, `8c-tagebuch-dunkel`). Sonst sauber, auch dunkel und auf Polnisch.
+
+#### Aufgaben nach Wirkung
+**Heimtunnel-D1 · 5-tagebuch, 8c-tagebuch-dunkel – Balken, Summe und Liste stimmen nicht überein**
+- Stört: „Heute 2:15 Std.“, der Balken zeigt aber drei grüne Stücke. Das Stück ab 0:00 fehlt in Summe und Liste. Gestern hat ein rotes Leck, aber keinen Eintrag dazu. In 8c wirken 10 Minuten (00:05–00:15) so lang wie gut 2 Stunden.
+- Lösung: Verbindungen über Mitternacht am Tageswechsel teilen; jeder Teil zählt in Summe und Liste seines Tages (heute „0:00 – 2:26 · ÖBB Railjet · seit gestern“). Stücke maßstäblich zeichnen, Mindestbreite 6 pt. Unter 16 pt Breite nur ein gefüllter Strich mit 3 pt Radius, #5AA10F oder #D32F2F, ohne Ellipse, Leck und Punkte. Jedes rote Stück bekommt eine Zeile „ohne Tunnel“.
+- Abnahme: Je Tag gleich viele Balkenstücke wie Zeilen; Summe = Addition der grünen Zeilen; 10 Minuten sind ein schmaler Strich.
+
+**Heimtunnel-D2 · 4c-adresse, 4d-zugang, 4e-name – Markenzeichen: Du baust deinen Tunnel (macht die App außergewöhnlich)**
+- Stört: Ausgerechnet beim Einrichten steht eine übliche Nummernleiste mit Kreisen; der Tunnel fehlt.
+- Lösung: Nummernkreise, senkrechte Linie, „x von 4 erledigt“ und die Vorschau kommender Schritte entfallen. Unter dem Titel liegt der Tunnel über die volle Breite, 56 pt hoch, links iPhone, rechts Haus. Vier gleich lange Abschnitte: fertig = Linie #16181C 2 pt, Füllung #EFF3F7; offen = gestrichelt #9AA3AB. Bei jedem „Weiter“ wächst er in 0,4 s um einen Abschnitt. Nach „Fertig“ wird er grün (#5AA10F, Füllung #EDF6E3), das Fenster leuchtet #F5B82E. Darunter „Schritt 3 von 4“ in 13 pt #5B636B, dann Frage in 22 pt halbfett und Felder linksbündig am Rand. Bei „Bewegung reduzieren“ ohne Animation.
+- Abnahme: 4c zeigt 1, 4d 2, 4e 3 fertige Abschnitte; keine Nummernkreise mehr; auf `k4d` sind drei Felder und der ganze Hinweis über dem Knopf sichtbar.
+
+**Heimtunnel-D3 · 1j-notbremse-hotel – der rettende Schritt ist der schwächste**
+- Stört: Das Internet ist angehalten, aber der schwarze Knopf „Nochmal versuchen“ kann vor der Hotel-Anmeldung nicht helfen. „Zur Notbremse“ sagt nicht, was passiert. Zwei Ursachen stehen an zwei Stellen.
+- Lösung: Titel „Internet angehalten“ (34 pt leicht), darunter nur „Im Hotel-WLAN musst du dich zuerst anmelden.“ in 17 pt #16181C. Schwarzer Knopf „Notbremse 5 Min. aussetzen“, darunter Textlink „Nochmal versuchen“. Antippen zeigt vorher die Rückfrage „In dieser Zeit bist du ungeschützt“. Punktzeile und Router-Satz unter der WLAN-Prüfung entfallen.
+- Abnahme: Ein Titel, ein Satz; der schwarze Knopf nennt die Pause samt Dauer; keine Router-Frage.
+
+**Heimtunnel-D4 · 6-profil – graue Textwüste am Anfang**
+- Stört: Sieben Zeilen Grau (rund 145 pt) unter „Auto-Schutz“; das Wichtigste (ohne Antwort von zu Hause kein Schutz) steht am Schluss.
+- Lösung: Nur „Startet den Tunnel in fremden WLANs von selbst.“ in 15 pt #5B636B. Darunter Zeile „Wann er nicht greift ›“, 44 pt hoch, 15 pt #16181C; sie öffnet ein Blatt mit vier kurzen Zeilen: vertraute WLANs, Pause, Mobilfunk, Zuhause antwortet nicht. Notbremse-Text kürzen auf „Hält das Internet an, bis der Tunnel steht.“
+- Abnahme: Höchstens zwei graue Zeilen unter Auto-Schutz; „Datenschutz & Hilfe“ steht mit mindestens 60 pt Luft über der Menüleiste.
+
+**Heimtunnel-D5 · 4b-einrichten, k4b-einrichten – Nebenwege drängen sich um den Knopf**
+- Stört: „Mit WireGuard einrichten“ klebt über dem Knopf und wirkt am kleinen Gerät angeschnitten; „Keine FRITZ!Box? …“ steht darunter. Zwei Auswege an zwei Orten, beide mit Fachwort.
+- Lösung: Beide durch einen Textlink unter dem Knopf ersetzen: „Anderer Router oder WireGuard“, 15 pt #5B636B, öffnet eine Auswahl mit zwei Zeilen. Den grauen Kasten auch am großen Gerät durch die Pfadzeile aus k4b ersetzen („System › FRITZ!Box-Benutzer › VPN“).
+- Abnahme: Zwischen Schritt 3 und Knopf mindestens 24 pt leer; genau ein Textlink darunter; kein grauer Kasten.
+
+**Heimtunnel-D6 · 2-wlan-pruefung – Text erklärt den Knopf**
+- Stört: Drei Zeilen „Nächster Schritt: Tippe auf …“ beschreiben den Knopf, der ohnehin unten steht.
+- Lösung: Ersetzen durch „Bank und E-Mail erst öffnen, wenn der Tunnel steht.“ in 17 pt #16181C. Die Zeile „Offenes WLAN, kein Kennwort“ halbfett setzen, die übrigen normal.
+- Abnahme: Höchstens zwei Zeilen Text; das Wort „Tippe“ kommt nicht vor; der rote Befund fällt zuerst auf.
+
+### Prüfer 3
+Geöffnet in voller Größe: 36 Bilder (hell, dunkel, größte Schrift, Polnisch, kleines iPhone). Maße in pt, Einzelbilder etwa 1:1.
+
+| Leicht/modern | Menschlich statt KI | Eigenständig | Klarheit | Handwerk |
+|---|---|---|---|---|
+| 9 | 9 | 9 | 8 | 8 |
+
+- Leicht 9: weißer Grund, eine Zeichnung, ein Hauptknopf, dünne große Zeilen. Kein Kasten zu viel.
+- Menschlich 9: Bruchkante, Tür und leuchtendes Fenster sind eine eigene Bildsprache, kein Baukasten.
+- Eigenständig 9: Die Tunnelröhre trägt Start, Bezahlseite und Tagebuch; keine andere App des Hauses sieht so aus.
+- Klarheit 8: Der Start sitzt in 2 Sekunden. `4b-einrichten` nimmt jedoch ungefragt eine FRITZ!Box an und zeigt drei Textblöcke auf einmal; `6-profil` erklärt den Auto-Schutz in 7 grauen Zeilen.
+- Handwerk 8: In `5-tagebuch` widersprechen sich Summe, Balken und Einträge; in `4b`/`k4b` klebt eine Textzeile am Hauptknopf; die untere Hälfte von `1-start` ist lose verteilt.
+
+#### Aufgaben nach Wirkung
+
+**Heimtunnel-D1 · `5-tagebuch`: Balken und Zahlen passen nicht zusammen** · **Stört:** „Heute 2:15 Std.“, der Balken zeigt aber drei grüne Stücke, auch 0:00–2:26, das in der Liste erst unter „Gestern“ steht. „Gestern“ hat ein rotes Stück ohne Eintrag darunter, „Dienstag“ heißt „ohne Tunnel“ und zeigt Grün. **Lösung:** Jede Sitzung an Mitternacht teilen und je Tag Summe, Balken und Liste aus denselben Teilen bilden. Fortsetzung als eigene Zeile „0:00 – 02:26 · ÖBB Railjet · seit gestern“. Bei gemischten Tagen rechts die Tunnelzeit in #5B6470, darunter „10 Min. ohne Tunnel“ in #D32F2F, 13 pt; nur „ohne Tunnel“, wenn es kein grünes Stück gibt.
+Abnahme: Je Tag gleich viele Stücke wie Einträge; Summe der grünen Zeilen = große Zahl (hier 4:41 Std.).
+
+**Heimtunnel-D2 · `4b-einrichten`, `k4b-einrichten`: Weiche fehlt, Zeile klebt am Knopf** · **Stört:** Wer keine FRITZ!Box hat, findet seinen Weg erst ganz unten; „Mit WireGuard einrichten“ steht rund 20 pt über dem Knopf und wirkt halb verdeckt. **Lösung:** Davor ein Bildschirm „Was steht bei dir zu Hause?“ (34 pt, dünn) mit drei Zeilen je 64 pt, Trennlinie #E6E9ED, Pfeil rechts: „FRITZ!Box“, „WireGuard“, „Eigener Server (IKEv2)“. In 4b beide Verweise streichen; Schritt 3 als Liste mit vier kurzen Zeilen: Konto, Gruppenname, Shared Secret, MyFRITZ!-Adresse.
+Abnahme: 4b zeigt nur drei Schritte und „Daten eintragen“; über dem Knopf mindestens 24 pt frei, auch auf dem kleinen iPhone.
+
+**Heimtunnel-D3 · `6-profil`: Textwüste unter dem ersten Schalter** · **Stört:** 7 graue Zeilen mit fünf Ausnahmen; niemand liest das, dabei steckt darin die wichtigste Warnung. **Lösung:** Eine Zeile „Startet den Tunnel in fremden WLANs von selbst.“ (15 pt, #5B6470), darunter „Antwortet dein Zuhause nicht, bist du ungeschützt.“ (15 pt, #16191D). Der Rest hinter „Wann greift er nicht? ›“ (44 pt hoch). Notbremse direkt unter Auto-Schutz, mit einer Zeile: „Hält das Internet an, bis der Tunnel steht.“
+Abnahme: Höchstens 4 Textzeilen vor der ersten Trennlinie; die Notbremse ist die zweite Zeile der Seite.
+
+**Heimtunnel-D4 · `1-start`, `1c`, `1f`, `1g`: „WLAN-Prüfung“ schwimmt im Leeren** · **Stört:** Rund 85 pt Leere darüber, 90 pt darunter, die Zeile gehört zu nichts. Der Knopf ragt 4 pt über die Textkante (16 statt 21), auf `7-bezahlseite` auch der Preis. **Lösung:** Zeile fest 16 pt über den Hauptknopf setzen, 52 pt hoch, mit Ergebnis: „WLAN-Prüfung“ links, „offen, kein Kennwort ›“ rechts in #5B6470. Röhre von 155 auf 180 pt Höhe. Alle Knöpfe, Preis und Fußzeilen auf 21 pt Seitenrand.
+Abnahme: Nur noch eine freie Fläche unter der Röhre; Titel, Röhre, Zeile und Knopf beginnen auf derselben Linie.
+
+**Heimtunnel-D5 · Markenzeichen: das Licht zu Hause (`1c-verbindet`, `1b-verbunden`)** · **Stört:** Der schönste Einfall, das gelbe Fenster, ist nur rund 12 pt groß und geht unter; der Moment des Ankommens bleibt unbemerkt. **Lösung:** Haus von 34 auf 48 pt, Fenster 18 pt in #FFC233. Beim Verbinden wächst die Röhre von links; trifft sie das Haus, geht das Fenster in 0,4 s an, ein kurzer Tastimpuls, dann werden die Linien grün. Verbunden: Hausöffnung flach in #FFF4D1 statt Weiß (dunkel #3A2F10), ohne Verlauf. Dasselbe Fenster als Punkt am Reiter „Zuhause“ und auf dem Sperrbildschirm. Bei „Bewegung reduzieren“ nur Farbwechsel.
+Abnahme: Auf dem verkleinerten Blatt erkennt man „verbunden“ allein am leuchtenden Haus.
+
+**Heimtunnel-D6 · `2-wlan-pruefung`: doppelte Anweisung** · **Stört:** Drei Zeilen erklären den Knopf, der auf derselben Seite steht; er heißt hier auch anders als auf dem Start. **Lösung:** Ersetzen durch „Bank und E-Mail erst öffnen, wenn der Tunnel steht.“ (17 pt, #16191D). Knopf auf beiden Seiten gleich: „Nach Hause tunneln“.
+Abnahme: Höchstens zwei Textzeilen vor der Liste, kein Knopfname im Fließtext.
