@@ -824,7 +824,7 @@ struct UndoZeile: View {
     }
 
     private func was(_ u: AppNav.Undo) -> some View {
-        Text(UndoSatz.text(u, stufe: stufe))
+        Text(UndoSatz.text(u, breite: Mass.textBreite, stufe: stufe))
             .schrift(.text)
             .foregroundStyle(Palette.text)
             .fixedSize(horizontal: false, vertical: true)
@@ -836,7 +836,7 @@ struct UndoZeile: View {
 /// „Kaffeebohnen abgeholt“. Passt das nicht neben „Rückgängig“ in eine Zeile (bei sehr großer Schrift zwei), nur „Abgeholt“.
 @MainActor
 enum UndoSatz {
-    static func text(_ u: AppNav.Undo, breite: CGFloat = Mass.textBreite, stufe: DynamicTypeSize) -> String {
+    static func text(_ u: AppNav.Undo, breite: CGFloat, stufe: DynamicTypeSize) -> String {
         let gilt = min(stufe, .accessibility1)
         let platz = breite - 16 - Stil.stark.breite(T("action.undo"), gilt) - (u.band ? 38 : 0)
         return Stil.text.zeilen(u.ganz, in: platz, gilt) <= (gilt.isAccessibilitySize ? 2 : 1) ? u.ganz : u.kurz
