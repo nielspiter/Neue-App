@@ -21,12 +21,16 @@ zeigt die App, welcher Sitz zum Wind passt, dazu Büchsenlicht und Mond. Kein Ko
 
 ## Eigener Nutzen (Apple 4.3)
 - **„Beste Wahl heute“:** Karte mit der Geruchsfahne an jedem Sitz, darunter genau eine Empfehlung und das maßstäbliche Band des
-  Büchsenlichts. Der empfohlene Sitz trägt den schwarzen Ring, „knapp“ und „passt nicht“ nennen den Grund („braucht N/NO“).
+  Büchsenlichts. Der empfohlene Sitz trägt den schwarzen Ring, unter den übrigen steht, was sich heute ändert („Passt ab 16 Uhr“) oder fehlt („Braucht N/NO“).
+  „Am längsten“ nur, wenn es genau einen solchen Sitz gibt. Außerhalb des Reviers liegt ein heller Schleier.
   Regel (`SeatOutlook.swift`, getestet): Der Sitz muss jetzt passen („knapp“ zählt nicht), dann gewinnt der, der am längsten passt, dann der nähere
   (nur bis 20 km), dann der Name. Aussagen über später nur mit lückenloser Apple-Vorhersage bis zum Lichtende; bei Handwind, ohne Netz oder mit
   Lücke heißt es „Beste Wahl jetzt“ ohne „bis“. Passt keiner, nennt die App den nächsten passenden Sitz mit Uhrzeit oder sagt, dass keiner passt.
 - **Büchsenlicht, Nachtzeit (§ 19 BJagdG), Mondphase, Mondauf- und -untergang auf dem Gerät gerechnet**, ohne Netz.
-- **Sitz-Karte:** Windrose mit Zeiger für jetzt und nach dem Drehen, Entfernungsringe 100/200/300 m (Menü, Vorgabe aus), letzte Erlegung und Sichtung am Sitz, „Abschuss hier“.
+- **Sitz-Karte:** Windrose mit Zeiger für jetzt und nach dem Drehen, Entfernungsringe 100/200/300 m (Menü, Vorgabe aus), jüngster Eintrag von hier; Hauptknopf „Ansitz beginnen“.
+- **Ansitz** (`SittingLog.swift`, getestet): merkt sich nur auf dem iPhone Sitz und Beginn, zeigt „Ansitz seit 15:40“ auf Karte, Sitz und Ansitz. Das Plus
+  übernimmt solange den Sitz, Beenden trägt den Ansitz unter Strecke › Ansitze ein (änderbar, löschbar, in der Sicherung). Höchstens einer läuft; ein Wechsel
+  beendet den ersten. Nach 16 Stunden fragt die App nach dem Ende, statt es zu erfinden. Keine Ortung, keine Mitteilung.
 - **Strecke nach Jagdjahr** mit weidmännischen Namen (Rehbock, Ricke, Überläufer …), Trittsiegel am Ort im Revierbild (nur Reh, Schwarzwild,
   Fuchs, Dachs, Feldhase; alle anderen ein neutraler Punkt, bis eine Jägerin oder ein Jäger die Form bestätigt), Streckenliste als Vorlage.
 - **Strecke je Sitz** (Premium) aus eigenen Einträgen.

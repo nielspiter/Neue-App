@@ -145,15 +145,42 @@ enum SeatText {
 
     /// Dasselbe als Überschrift: großer Anfangsbuchstabe.
     static func headline(_ outlook: SeatOutlook) -> String {
-        let text = state(outlook)
-        return text.prefix(1).uppercased(with: LanguageChoice.locale) + text.dropFirst()
+        capital(state(outlook))
     }
 
-    /// Der Grund für „knapp“ und „passt nicht“ auf der Karte: „braucht N/NO“. Höchstens drei Winde, die nächsten zum jetzigen zuerst.
+    /// Der Grund für „knapp“ und „passt nicht“ auf der Karte: „braucht N/NO“. Höchstens zwei Winde, die nächsten zum jetzigen zuerst.
     static func needs(good: [WindDir], wind: WindDir?) -> String? {
         guard let wind, [.borderline, .bad].contains(WindFit.rate(wind: wind, good: good)) else { return nil }
         let near = good.enumerated().sorted { ($0.element.steps(to: wind), $0.offset) < ($1.element.steps(to: wind), $1.offset) }.map(\.element.title)
-        return T("fit.needs", near.prefix(3).joined(separator: "/") + (near.count > 3 ? " …" : ""))
+        return T("fit.needs", near.prefix(2).joined(separator: "/") + (near.count > 2 ? " …" : ""))
+    }
+
+    /// Die zweite Zeile eines Sitzes auf der Karte: was sich heute noch ändert, sonst was ihm fehlt. Passt er und bleibt es so, steht nichts da.
+    static func mapNote(_ outlook: SeatOutlook, good: [WindDir], wind: WindDir?) -> String? {
+        if let next = outlook.nextGood { return T("seat.fitsFrom", hour(next.date)) }
+        if outlook.fit == .good {
+            return outlook.change.map { T($0.fit == .borderline ? "seat.tightFrom" : "seat.badFrom", hour($0.date)) }
+        }
+        return needs(good: good, wind: wind).map { capital($0) }
+    }
+
+    /// Großer Anfangsbuchstabe.
+    static func capital(_ text: String) -> String { text.prefix(1).uppercased(with: LanguageChoice.locale) + text.dropFirst() }
+
+    /// Zeile über der besten Wahl und die grüne darunter. „Beste Wahl“ und „am längsten“ nur, wenn es wirklich nur einen solchen Sitz gibt.
+    static func lead(_ seats: [Facility], timeline: WindTimeline, best: Facility) -> (title: String, state: String) {
+        let own = timeline.outlook(good: best.goodWinds)
+        let others = seats.filter { $0.id != best.id }.map { timeline.outlook(good: $0.goodWinds) }.filter { $0.fit == .good }
+        let title: String
+        if let slot = timeline.now, !slot.isNow {
+            title = T("sit.best.at", hour(slot.date))
+        } else {
+            title = T(timeline.hasForecast ? "sit.best.today" : "sit.best.now")
+        }
+        guard let end = own.goodUntil, let time = until(own), !others.isEmpty else { return (title, state(own)) }
+        if others.allSatisfy({ ($0.goodUntil ?? .distantPast) < end }) { return (title, T("fit.longest", time)) }
+        // Mehrere passen gleich lang: Dann ist keiner der beste.
+        return (timeline.now?.isNow == true ? T("sit.fits.today") : title, state(own))
     }
 
     /// Eine graue Zeile je Sitz: was sich heute noch ändert, sonst bei welchem Wind er gut ist.
@@ -172,7 +199,7 @@ enum SeatText {
         guard let wind, outlook.fit != .unknown else { return T("seat.goodWinds", orList(good.map(\.title))) }
         if outlook.fit == .good {
             if outlook.change != nil { return note(outlook, good: good) + "." }
-            if let turn { return T("seat.turn.ok", hour(turn.date), turn.direction.title) }
+            if let turn { return T("seat.turn.also", hour(turn.date), turn.direction.longTitle) }
             return T("wind.scentTo", WindDir.nearest(wind.scentDegrees).longTitle) + "."
         }
         // Erst warum, dann ab wann.

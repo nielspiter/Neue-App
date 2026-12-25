@@ -3,6 +3,9 @@ import SwiftData
 import MapKit
 import PhotoCore
 
+/// Teile der Strecke.
+enum LogPart: CaseIterable { case harvests, sightings, sittings }
+
 /// Was alle Reiter voneinander wissen müssen. Mitte der Hauptkarte: das [+] trägt neue Einträge dort ein, wo man gerade auf die Karte schaut.
 @MainActor
 @Observable
@@ -11,8 +14,8 @@ final class MapFocus {
     var center: Coord?
     /// Offenes Sitzblatt auf der Karte.
     var seatID: UUID?
-    /// Die Strecke zeigt Sichtungen statt Abschüsse.
-    var showsSightings = false
+    /// Was die Strecke zeigt.
+    var logPart = LogPart.harvests
     /// Zeichnen oder Verschieben auf der Karte.
     var isEditingMap = false
     /// Öffnet die eigene Bezahlseite `PremiumView` (nicht die des Kerns). `-showPaywall YES` öffnet sie für Bildschirmfotos sofort.

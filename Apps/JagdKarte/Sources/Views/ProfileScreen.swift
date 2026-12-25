@@ -301,6 +301,7 @@ private struct DataView: View {
     @Query private var facilities: [Facility]
     @Query private var harvests: [Harvest]
     @Query private var sightings: [Sighting]
+    @Environment(SittingLog.self) private var sittings
     @State private var importing = false
     @State private var importNote: String?
     @State private var confirmDelete = false
@@ -309,7 +310,7 @@ private struct DataView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                ShareLink(item: BackupFile(text: Backup.json(reviere: reviere, facilities: facilities, harvests: harvests, sightings: sightings), name: backupName),
+                ShareLink(item: BackupFile(text: Backup.json(reviere: reviere, facilities: facilities, harvests: harvests, sightings: sightings, sittings: sittings.finished), name: backupName),
                           preview: SharePreview(T("me.backup.name"))) {
                     JKRow(title: T("me.backup"), symbol: "square.and.arrow.up")
                 }
@@ -353,7 +354,7 @@ private struct DataView: View {
         guard case .success(let url) = result else { return }
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-        guard let data = try? Data(contentsOf: url), let added = try? Backup.restore(data, into: context) else {
+        guard let data = try? Data(contentsOf: url), let added = try? Backup.restore(data, into: context, log: sittings) else {
             context.rollback()
             importNote = T("me.import.fail")
             return
@@ -376,6 +377,7 @@ private struct DataView: View {
         deleteFailed = false
         importNote = nil
         wind.reset()
+        sittings.reset()
         Wipe.settings()
         core.resetOnboarding()  // wie frisch geladen: wieder mit der Begrüßung
     }

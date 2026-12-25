@@ -9,17 +9,17 @@ enum MapKind: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var title: String { T("map.kind.\(rawValue)") }
     /// Dieselbe Kartenart für stehende Bilder.
-    var imageType: MKMapType {
+    func imageType(dark: Bool) -> MKMapType {
         switch self {
-        case .standard: return .mutedStandard
+        case .standard: return dark ? .standard : .mutedStandard
         case .hybrid: return .hybrid
         case .imagery: return .satellite
         }
     }
-    var style: MapStyle {
+    func style(dark: Bool) -> MapStyle {
         switch self {
-        // Gedämpft und flach: Fahnen, Sitze und Grenze stehen vorne.
-        case .standard: return .standard(elevation: .flat, emphasis: .muted, pointsOfInterest: .excludingAll)
+        // Gedämpft und flach: Fahnen, Sitze und Grenze stehen vorne. Im Dunkeln ungedämpft, sonst sind Wald, Feld und Wege kaum zu unterscheiden.
+        case .standard: return .standard(elevation: .flat, emphasis: dark ? .automatic : .muted, pointsOfInterest: .excludingAll)
         case .hybrid: return .hybrid(elevation: .flat, pointsOfInterest: .excludingAll)
         case .imagery: return .imagery(elevation: .flat)
         }
@@ -38,6 +38,8 @@ struct MapScreen: View {
     @Environment(LocationProvider.self) private var location
     @Environment(MapFocus.self) private var focus
     @Environment(NetState.self) private var net
+    @Environment(SittingLog.self) private var sittings
+    @Environment(\.colorScheme) private var scheme
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Query(sort: \Revier.created) private var reviere: [Revier]
@@ -170,6 +172,10 @@ struct MapScreen: View {
             if ScreenshotSupport.lastHour, hour == nil { hour = timeline.picks.last?.date }
             if ScreenshotSupport.open == "seat", focus.seatID == nil { focus.seatID = facilities.first { $0.name == DemoData.photoSeat }?.id }
             if ScreenshotSupport.open == "seatBest", focus.seatID == nil { focus.seatID = facilities.first { $0.name == DemoData.bestSeat }?.id }
+            if ScreenshotSupport.open == "seatRunning", focus.seatID == nil, let f = facilities.first(where: { $0.name == DemoData.bestSeat }) {
+                sittings.begin(seatID: f.id, name: f.name, revierID: f.revierID, at: ScreenshotSupport.now.addingTimeInterval(-95 * 60))
+                focus.seatID = f.id
+            }
             if ScreenshotSupport.open == "wind" { showWind = true }
         }
     }
@@ -221,11 +227,12 @@ struct MapScreen: View {
 
     private var map: some View {
         MapReader { proxy in
-            let chosen = best?.id
-            let names = nameSpots(proxy, chosen: chosen)
+            let chosen = best?.id, day = timeline.starting(at: hour)
+            let names = nameSpots(proxy, chosen: chosen, day: day)
             let reach = plumeReach(proxy)
             Map(position: $position, scope: scope) {
                 UserAnnotation()
+                if let veil { MapPolygon(veil).foregroundStyle(AppRecipe.page.opacity(scheme == .dark ? 0.42 : 0.58)) }
                 ForEach(reviere) { r in
                     if r.boundary.count >= 3 {
                         // Nur die Linie: Jede Fläche mit derselben Kante zeigte auf dem Gerät einen grauen zweiten Rand daneben.
@@ -254,7 +261,8 @@ struct MapScreen: View {
                     ForEach(facilities) { f in
                         Annotation(f.name, coordinate: f.coord.clCoordinate) {
                             Button { focus.seatID = f.id } label: {
-                                FacilityPin(facility: f, wind: slot?.direction, isChosen: f.id == chosen, name: names[f.id], plume: reach[f.id].map { plumeView(f, $0) })
+                                FacilityPin(facility: f, wind: slot?.direction, outlook: day.outlook(good: f.goodWinds), isChosen: f.id == chosen, name: names[f.id],
+                                            plume: reach[f.id].map { plumeView(f, $0, isQuiet: chosen != nil && f.id != chosen) })
                             }
                             .buttonStyle(.plain)
                             .allowsHitTesting(!drawing && moving == nil)
@@ -263,7 +271,7 @@ struct MapScreen: View {
                     }
                 }
             }
-            .mapStyle(kind.style)
+            .mapStyle(kind.style(dark: scheme == .dark))
             // Der Maßstab erscheint nur beim Zoomen, der Kompass nur beim Drehen; er steht unter den Knöpfen oben rechts.
             .mapControls { MapScaleView() }
             // Karten-Zeichen und „Rechtliche Informationen“ von Apple stehen dadurch frei über der unteren Karte.
@@ -322,14 +330,27 @@ struct MapScreen: View {
         }
     }
 
+    /// Schleier über allem außerhalb der eigenen Reviere: Er hebt sie hervor, ohne die Karte zu verdecken. Nicht auf Luftbildern und nicht beim Zielen.
+    private var veil: MKPolygon? {
+        let grounds = reviere.map(\.boundary).filter { $0.count >= 3 }
+        guard kind == .standard, !isAiming, let first = grounds.first?.first else { return nil }
+        let holes = grounds.map { points -> MKPolygon in
+            let corners = points.map(\.clCoordinate)
+            return MKPolygon(coordinates: corners, count: corners.count)
+        }
+        // Gut 200 km in jede Richtung: Weiter hinaus zoomt niemand, der ein Revier ansieht.
+        let outer = [(2.0, -3.0), (2.0, 3.0), (-2.0, 3.0), (-2.0, -3.0)].map { CLLocationCoordinate2D(latitude: first.lat + $0.0, longitude: first.lon + $0.1) }
+        return MKPolygon(coordinates: outer, count: outer.count, interiorPolygons: holes)
+    }
+
     private func scentColor(_ f: Facility, _ w: WindDir?) -> Color {
         let fit = f.fit(w)
         return fit == .unknown ? lineColor : AppRecipe.flagColor(fit)
     }
 
-    private func plumeView(_ f: Facility, _ reach: CGVector) -> ScentPlumeView {
+    private func plumeView(_ f: Facility, _ reach: CGVector, isQuiet: Bool) -> ScentPlumeView {
         let color = scentColor(f, slot?.direction)
-        return ScentPlumeView(reach: reach, color: color, threadColor: kind == .standard ? color.opacity(0.85) : .white.opacity(0.9))
+        return ScentPlumeView(reach: reach, color: color, threadColor: kind == .standard ? color.opacity(0.85) : .white.opacity(0.9), strength: isQuiet ? 0.62 : 1)
     }
 
     /// Wie weit und wohin die Fahne jedes Sitzes auf dem Bildschirm reicht. Gemessen wird nur der Abstand zweier Punkte, ein Versatz der Karte hebt sich auf.
@@ -346,26 +367,23 @@ struct MapScreen: View {
         return result
     }
 
-    /// Beschriftungen dort, wo sie nichts verdecken und nicht auf der Grenze stehen. Bei sehr großer Schrift stehen die Sitze immer da,
-    /// nur der gewählte nicht: Sein Name steht groß im Kopf.
-    private func nameSpots(_ proxy: MapProxy, chosen: UUID?) -> [UUID: NameLayout.Spot] {
+    /// Beschriftungen dort, wo sie nichts verdecken und nicht auf der Grenze stehen. Hat ein Name keinen Platz, bleibt das Zeichen antippbar.
+    private func nameSpots(_ proxy: MapProxy, chosen: UUID?, day: WindTimeline) -> [UUID: NameLayout.Spot] {
         guard showFacilities, !drawing, mapSize.width > 0, span < 0.2 else { return [:] }
         var short: [UUID: CGSize] = [:]
         let items = facilities.compactMap { f -> NameLayout.Item? in
             guard let p = proxy.convert(f.coord.clCoordinate, to: .named(Self.space)) else { return nil }
             let isSeat = f.kind.isSeat, isChosen = f.id == chosen
-            let lines = FacilityPin.lines(f, wind: slot?.direction, isChosen: isChosen, large: big)
+            let outlook = day.outlook(good: f.goodWinds)
+            let lines = FacilityPin.lines(f, outlook: outlook, wind: day.now?.direction, isChosen: isChosen, large: big)
             short[f.id] = FacilityPin.size(Array(lines.prefix(1)))
-            return NameLayout.Item(id: f.id, isSeat: isSeat, point: p, radius: FacilityPin.radius(isSeat: isSeat, isChosen: isChosen, large: big),
-                                   size: big && isChosen ? .zero : FacilityPin.size(lines))
+            return NameLayout.Item(id: f.id, isSeat: isSeat, point: p, radius: FacilityPin.radius(isSeat: isSeat, isChosen: isChosen, hasFit: outlook.fit != .unknown, large: big),
+                                   size: FacilityPin.size(lines))
         }
         let borders = reviere.map(\.boundary).filter { $0.count >= 3 }.map { points in
             points.compactMap { proxy.convert($0.clCoordinate, to: .named(Self.space)) }
         }
-        var spots = NameLayout.spots(items, short: short, in: CGRect(origin: .zero, size: mapSize).insetBy(dx: 8, dy: 0), avoiding: borders,
-                                     keepsSeats: big && span < 0.06)
-        if big, let chosen { spots[chosen] = nil }
-        return spots
+        return NameLayout.spots(items, short: short, in: CGRect(origin: .zero, size: mapSize).insetBy(dx: 8, dy: 0), avoiding: borders)
     }
 
     // MARK: Kopf
@@ -378,6 +396,9 @@ struct MapScreen: View {
                 } else {
                     revierMenu
                     if big { bigAnswer } else { conditions }
+                }
+                if let running = sittings.running {
+                    RunningSittingRow(sitting: running) { openRunning(running) }.jkFloat(Capsule()).padding(.top, 8)
                 }
                 if let offline = NetText.line(isOnline: net.isOnline, fromForecast: wind.fromForecast, updatedAt: wind.updatedAt) {
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
@@ -410,6 +431,11 @@ struct MapScreen: View {
         }
     }
 
+    /// Zum Sitz des laufenden Ansitzes. Ist er gelöscht, gibt es kein Blatt mehr: Dann führt der Weg zur Seite „Ansitz“, wo man ihn beendet.
+    private func openRunning(_ sitting: Sitting) {
+        if facilities.contains(where: { $0.id == sitting.seatID }) { focus.seatID = sitting.seatID } else { focus.tab = "sit" }
+    }
+
     /// Kartenebenen und eigener Standort in einer Kapsel.
     private var tools: some View {
         VStack(spacing: 0) {
@@ -435,17 +461,19 @@ struct MapScreen: View {
         return VStack(alignment: .leading, spacing: 0) {
             if let best {
                 let outlook = day.outlook(good: best.goodWinds)
+                let title = SeatText.lead(revierSeats, timeline: day, best: best).title
                 Button { focus.seatID = best.id } label: {
                     VStack(alignment: .leading, spacing: 0) {
-                        Text(best.name).jk(30, .semibold).foregroundStyle(AppRecipe.ink)
-                        FitLabel(fit: .good, text: SeatText.until(outlook).map { T("fit.until", $0) } ?? outlook.fit.title, size: 26)
+                        Text(title).jk(16).foregroundStyle(AppRecipe.muted).lineLimit(1).minimumScaleFactor(0.7)
+                        Text(best.name).jk(40, .semibold).foregroundStyle(AppRecipe.ink).lineLimit(1).minimumScaleFactor(0.6)
+                        FitLabel(fit: .good, text: SeatText.until(outlook).map { T("fit.until", $0) } ?? outlook.fit.title, size: 34)
                     }
                     .multilineTextAlignment(.leading)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(best.name + ", " + SeatText.state(outlook))
+                .accessibilityLabel(title + ", " + best.name + ", " + SeatText.state(outlook))
                 .accessibilityAddTraits(.isButton)
             } else if day.now != nil, !revierSeats.isEmpty {
                 let message = NoSeat(seats: revierSeats, timeline: day)
@@ -486,7 +514,7 @@ struct MapScreen: View {
             Button { onEntry(.revier, nil, nil) } label: { Label(T("entry.revier"), systemImage: "pencil.and.outline") }
         } label: {
             HStack(spacing: 10) {
-                Text(currentRevier?.name ?? "").jk(30, .semibold).lineLimit(1).minimumScaleFactor(0.6)
+                Text(currentRevier?.name ?? "").jk(big ? 18 : 30, big ? .regular : .semibold).lineLimit(1).minimumScaleFactor(0.6)
                 Image(systemName: "chevron.down").jk(14, .semibold)
             }
             .foregroundStyle(AppRecipe.ink)
@@ -614,8 +642,6 @@ struct MapScreen: View {
             if !isAiming { credits.padding(.horizontal, 16).padding(.bottom, mapBottom + 8) }
         }
         .ignoresSafeArea(edges: .bottom)
-        // Auf der Karte wächst die Schrift nur begrenzt, sonst verdecken die Felder das Revier. Dieselben Angaben stehen größer im Reiter „Ansitz“.
-        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 
     /// So breit ist Apples eigene Angabe zur Karte in der längsten Sprache (Niederländisch), gemessen auf Gerätefotos. Dort steht nie etwas von uns.
@@ -684,8 +710,10 @@ struct MapScreen: View {
             HStack(spacing: 14) {
                 VStack(alignment: .leading, spacing: 1) {
                     if let best {
+                        let lead = SeatText.lead(revierSeats, timeline: timeline, best: best)
+                        Text(lead.title).jk(15).foregroundStyle(AppRecipe.muted)
                         Text(best.name).jk(26, .semibold).foregroundStyle(AppRecipe.ink)
-                        FitLabel(fit: .good, text: SeatText.state(timeline.outlook(good: best.goodWinds)), size: 17)
+                        FitLabel(fit: .good, text: lead.state, size: 17)
                     } else if let message {
                         Text(message.title).jk(22, .semibold).foregroundStyle(AppRecipe.ink)
                         if let detail = message.detail { Text(detail).jk(16).foregroundStyle(AppRecipe.muted) }

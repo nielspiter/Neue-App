@@ -34,6 +34,10 @@ enum AppRecipe {
     static let card = tone(0xFFFFFF, 0x17181D)
     /// Ruhige Fläche: Auswahlpillen, zweiter Knopf, Kartenbild ohne Netz.
     static let soft = tone(0xF3F5F7, 0x1B1D23)
+    /// Gewähltes Feld in einem grauen Streifen.
+    static let segment = tone(0xFFFFFF, 0x363A43)
+    /// Zweite Zeile eines Sitzes auf der Karte.
+    static let caption = tone(0x3F4650, 0xC3C8D0)
     /// Kranz der Windrose, Rest des Lichtbands.
     static let ring = tone(0xDDE1E5, 0x33363E)
     /// Blasser Umriss und nicht gewählter Kreis.

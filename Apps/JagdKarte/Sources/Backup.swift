@@ -7,12 +7,13 @@ import UniformTypeIdentifiers
 enum Backup {
     struct Payload: Codable {
         /// 2 (22.12.): letzte Kontrolle, Wind beim Abschuss, Revier je Eintrag. 3 (24.12.): eigene Kennung je Abschuss und Sichtung.
-        /// Ältere Fassungen laden weiter.
-        var version = 3
+        /// 4 (25.12.): beendete Ansitze. Ältere Fassungen laden weiter.
+        var version = 4
         var reviere: [R]
         var facilities: [F]
         var harvests: [H]
         var sightings: [S]
+        var sittings: [Sitting]?
     }
     struct R: Codable { var id: UUID; var name: String; var boundary: [Coord]; var created: Date? }
     struct F: Codable {
@@ -29,7 +30,7 @@ enum Backup {
         var species: String; var count: Int; var date: Date; var lat: Double; var lon: Double; var facilityID: UUID?; var note: String; var revierID: UUID?
     }
 
-    static func json(reviere: [Revier], facilities: [Facility], harvests: [Harvest], sightings: [Sighting]) -> String {
+    static func json(reviere: [Revier], facilities: [Facility], harvests: [Harvest], sightings: [Sighting], sittings: [Sitting] = []) -> String {
         let r: [R] = reviere.map { R(id: $0.id, name: $0.name, boundary: $0.boundary, created: $0.created) }
         let f: [F] = facilities.map {
             F(id: $0.id, name: $0.name, kind: $0.kindRaw, lat: $0.lat, lon: $0.lon, goodWinds: $0.goodWindsRaw, note: $0.note,
@@ -46,7 +47,7 @@ enum Backup {
         let enc = JSONEncoder()
         enc.outputFormatting = [.prettyPrinted, .sortedKeys]
         enc.dateEncodingStrategy = .iso8601
-        return (try? enc.encode(Payload(reviere: r, facilities: f, harvests: h, sightings: s))).flatMap { String(data: $0, encoding: .utf8) } ?? "{}"
+        return (try? enc.encode(Payload(reviere: r, facilities: f, harvests: h, sightings: s, sittings: sittings))).flatMap { String(data: $0, encoding: .utf8) } ?? "{}"
     }
 
     /// Welche Einträge einer Sicherung sind neu? Gleiche Kennung = schon da. Fehlt die Kennung (ältere Fassung, oder der Bestand wurde aus einer
@@ -68,7 +69,7 @@ enum Backup {
 
     /// Liest eine Sicherung ein; schon Vorhandenes wird übersprungen. Gibt die Zahl neu angelegter Einträge zurück.
     @MainActor
-    static func restore(_ data: Data, into context: ModelContext) throws -> Int {
+    static func restore(_ data: Data, into context: ModelContext, log: SittingLog? = nil) throws -> Int {
         let dec = JSONDecoder()
         dec.dateDecodingStrategy = .iso8601
         let p = try dec.decode(Payload.self, from: data)
@@ -115,6 +116,7 @@ enum Backup {
             context.insert(n); added += 1
         }
         try context.save()
+        added += log?.merge(p.sittings ?? []) ?? 0
         return added
     }
 

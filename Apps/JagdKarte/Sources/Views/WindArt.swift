@@ -219,7 +219,7 @@ final class MapImages {
         options.mapRect = MKMapRect(x: min(p.x, q.x), y: min(p.y, q.y), width: abs(p.x - q.x),
                                     height: abs(p.y - q.y) * Double((size.height + Self.markStrip) / size.height))
         options.size = CGSize(width: size.width, height: size.height + Self.markStrip)
-        options.mapType = kind.imageType
+        options.mapType = kind.imageType(dark: dark)
         options.pointOfInterestFilter = .excludingAll
         options.traitCollection = UITraitCollection(traitsFrom: [
             UITraitCollection(userInterfaceStyle: dark ? .dark : .light), UITraitCollection(displayScale: 3)
@@ -330,7 +330,7 @@ struct RevierCutout: View {
     }
 
     private func drawSpots(_ ctx: GraphicsContext, _ fit: RevierFit) {
-        let points = SpotLayout.spread(spots.map { fit.point($0.coord) }, gap: 22)
+        let points = SpotLayout.spread(spots.map { fit.point($0.coord) }, radii: spots.map { $0.isLatest ? 15 : 11 }, fixed: spots.firstIndex { $0.isLatest })
         let all = Array(zip(spots, points))
         // Das jüngste Stück zuletzt, damit es obenauf liegt.
         for (spot, p) in all where !spot.isLatest { TrackArt.disc(ctx, spot.species, at: p, radius: 11, isLatest: false) }
@@ -355,13 +355,22 @@ struct GroundOutline: View {
 
 /// Einträge an fast derselben Stelle auseinanderrücken, damit jeder Punkt zu sehen ist.
 enum SpotLayout {
-    static func spread(_ points: [CGPoint], gap: CGFloat = 14) -> [CGPoint] {
+    static func spread(_ points: [CGPoint], gap: CGFloat = 14) -> [CGPoint] { separate(points, fixed: nil) { _, _ in gap } }
+
+    /// Marken verschiedener Größe mit `air` Punkten Luft dazwischen. `fixed` bleibt an seiner Stelle, die anderen weichen.
+    static func spread(_ points: [CGPoint], radii: [CGFloat], fixed: Int?, air: CGFloat = 4) -> [CGPoint] {
+        guard radii.count == points.count else { return points }
+        return separate(points, fixed: fixed) { radii[$0] + radii[$1] + air }
+    }
+
+    private static func separate(_ points: [CGPoint], fixed: Int?, _ need: (Int, Int) -> CGFloat) -> [CGPoint] {
         var result = points
         guard points.count > 1, points.count <= 60 else { return points }
         for _ in 0..<40 {
             var moved = false
             for i in result.indices {
                 for j in result.indices where j > i {
+                    let gap = need(i, j)
                     var dx = result[j].x - result[i].x, dy = result[j].y - result[i].y
                     var distance = hypot(dx, dy)
                     guard distance < gap - 0.05 else { continue }
@@ -374,10 +383,11 @@ enum SpotLayout {
                     }
                     let push = (gap - min(distance, gap)) / 2 + 0.05
                     let ux = dx / distance, uy = dy / distance
-                    result[i].x -= ux * push
-                    result[i].y -= uy * push
-                    result[j].x += ux * push
-                    result[j].y += uy * push
+                    let first: CGFloat = i == fixed ? 0 : j == fixed ? 2 : 1, second = 2 - first
+                    result[i].x -= ux * push * first
+                    result[i].y -= uy * push * first
+                    result[j].x += ux * push * second
+                    result[j].y += uy * push * second
                     moved = true
                 }
             }
@@ -708,8 +718,9 @@ struct LightBand: View {
             light.clip(to: whole)
             light.fill(Path(CGRect(x: 0, y: mid - 7, width: scale.dusk, height: 14)), with: .color(AppRecipe.yellow))
             func dot(_ x: CGFloat, _ r: CGFloat) -> Path { Path(ellipseIn: CGRect(x: x - r, y: mid - r, width: 2 * r, height: 2 * r)) }
-            for s in timeline.slots { ctx.fill(dot(scale.x(s.date), 3), with: .color(AppRecipe.onYellow)) }
             let x = scale.x(chosen?.date ?? scale.start)
+            // Neben dem Griff kein halber Punkt.
+            for s in timeline.slots where abs(scale.x(s.date) - x) >= 19 { ctx.fill(dot(scale.x(s.date), 3), with: .color(AppRecipe.onYellow)) }
             ctx.fill(dot(x, 14.5), with: .color(AppRecipe.page))
             ctx.fill(dot(x, 11.5), with: .color(AppRecipe.ink))
         }

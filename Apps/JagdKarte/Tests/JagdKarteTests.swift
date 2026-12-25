@@ -940,7 +940,7 @@ final class JagdKarteTests: XCTestCase {
 
     // MARK: Karte
 
-    /// Namen überdecken weder Zeichen noch einander; ohne Platz fehlt der Name, bei sehr großer Schrift bleiben die der Sitze.
+    /// Namen überdecken weder Zeichen noch einander; ohne Platz fehlt der Name, das Zeichen bleibt antippbar.
     func testNameLayout() {
         let bounds = CGRect(x: 0, y: 0, width: 390, height: 800)
         func item(_ x: CGFloat, _ y: CGFloat, isSeat: Bool = true) -> NameLayout.Item {
@@ -958,7 +958,6 @@ final class JagdKarteTests: XCTestCase {
         }
         let crowd = (0..<6).map { _ in item(200, 200) }
         XCTAssertLessThan(NameLayout.place(crowd, in: bounds).count, 6)
-        XCTAssertEqual(NameLayout.place(crowd, in: bounds, keepsSeats: true).count, 6)
     }
 
     /// Läuft die Grenze unter dem Zeichen durch, rückt der Name zur Seite; ein Linienzug außerhalb stört nicht.
@@ -985,6 +984,14 @@ final class JagdKarteTests: XCTestCase {
             for j in (i + 1)..<3 { XCTAssertGreaterThan(hypot(result[i].x - result[j].x, result[i].y - result[j].y), 10) }
         }
         XCTAssertEqual(SpotLayout.spread([same]), [same])
+        // Mit Größen: Die jüngste Marke bleibt stehen, dazwischen ist Luft.
+        let radii: [CGFloat] = [15, 11, 11], marks = SpotLayout.spread([same, same, CGPoint(x: 60, y: 50)], radii: radii, fixed: 0)
+        XCTAssertEqual(marks[0], same)
+        for i in 0..<3 {
+            for j in (i + 1)..<3 {
+                XCTAssertGreaterThan(hypot(marks[i].x - marks[j].x, marks[i].y - marks[j].y), radii[i] + radii[j] + 3)
+            }
+        }
     }
 
     /// Der Sitz steht auf jedem iPhone genau in der Mitte von Rose und Kreisen, im selben Maßstab, und die Rose passt zwischen Kopf und Blatt.
@@ -1083,6 +1090,83 @@ final class JagdKarteTests: XCTestCase {
         XCTAssertTrue(tight.contains(WindDir.w.title + "/" + WindDir.nw.title), tight)
         let many = try XCTUnwrap(SeatText.needs(good: [.n, .ne, .e, .nw], wind: .s))
         XCTAssertTrue(many.hasSuffix("…"))
+        XCTAssertEqual(many.filter { $0 == "/" }.count, 1, "höchstens zwei Winde")
+    }
+
+    /// Zweite Zeile auf der Karte: erst was sich heute ändert, sonst was fehlt; passt es bis zuletzt, nichts.
+    func testMapNote() throws {
+        let four = at(2026, 12, 20, 16, 0)
+        let timeline = WindTimeline(slots: [WindSlot(date: at(2026, 12, 20, 14, 5), isNow: true, direction: .sw, strength: 3),
+                                            WindSlot(date: four, isNow: false, direction: .w, strength: 4)], lightEnd: at(2026, 12, 20, 16, 59))
+        func note(_ good: [WindDir]) -> String? { SeatText.mapNote(timeline.outlook(good: good), good: good, wind: .sw) }
+        XCTAssertNil(note([.sw, .w]))
+        XCTAssertEqual(note([.nw, .w]), T("seat.fitsFrom", SeatText.hour(four)))
+        XCTAssertEqual(note([.s, .sw]), T("seat.tightFrom", SeatText.hour(four)))
+        let missing = try XCTUnwrap(note([.n, .ne]))
+        XCTAssertTrue(missing.contains(WindDir.n.title + "/" + WindDir.ne.title), missing)
+        XCTAssertTrue(missing.first?.isUppercase == true)
+        XCTAssertNil(note([]))
+    }
+
+    /// „Am längsten“ steht nur da, wenn es wirklich nur einen solchen Sitz gibt.
+    @MainActor
+    func testLeadIsHonest() {
+        let four = at(2026, 12, 20, 16, 0), dusk = at(2026, 12, 20, 16, 59)
+        let timeline = WindTimeline(slots: [WindSlot(date: at(2026, 12, 20, 14, 5), isNow: true, direction: .sw, strength: 3),
+                                            WindSlot(date: four, isNow: false, direction: .w, strength: 4)], lightEnd: dusk)
+        func seat(_ name: String, _ winds: [WindDir]) -> Facility { Facility(name: name, kind: .pulpit, at: DemoData.center, goodWinds: winds) }
+        let long = seat("A", [.sw, .w]), same = seat("B", [.w, .sw]), short = seat("C", [.s, .sw]), never = seat("D", [.ne])
+        let first = SeatText.lead([long, short, never], timeline: timeline, best: long)
+        XCTAssertEqual(first.title, T("sit.best.today"))
+        XCTAssertEqual(first.state, T("fit.longest", dusk.clock))
+        let equal = SeatText.lead([long, same], timeline: timeline, best: long)
+        XCTAssertEqual(equal.title, T("sit.fits.today"))
+        XCTAssertEqual(equal.state, T("fit.toLastLight"))
+        XCTAssertEqual(SeatText.lead([long, never], timeline: timeline, best: long).state, T("fit.toLastLight"), "der einzige passende")
+        XCTAssertEqual(SeatText.lead([long], timeline: timeline.starting(at: four), best: long).title, T("sit.best.at", SeatText.hour(four)))
+        let byHand = WindTimeline(slots: [timeline.slots[0]], lightEnd: nil)
+        XCTAssertEqual(SeatText.lead([long], timeline: byHand, best: long).title, T("sit.best.now"))
+    }
+
+    /// „guter Wind“ steht am grünen Bogen, nie auf einem Zeiger oder auf der Fahne.
+    func testLabelInArc() throws {
+        XCTAssertEqual(try XCTUnwrap(SeatFrame.labelInArc(good: [.s, .sw, .w], wind: .sw, later: .w)), 240, accuracy: 0.01)
+        XCTAssertNil(SeatFrame.labelInArc(good: [.sw], wind: .sw, later: nil), "eine Richtung ist zu schmal")
+        XCTAssertNil(SeatFrame.labelInArc(good: [], wind: .sw, later: nil))
+        // Die Fahne weht bei Südwestwind nach Nordosten, genau durch den grünen Bogen.
+        for wind in WindDir.allCases {
+            guard let bearing = SeatFrame.labelInArc(good: [.n, .ne, .e], wind: wind, later: nil) else { continue }
+            func distance(_ a: Double, _ b: Double) -> Double { abs((a - b + 540).truncatingRemainder(dividingBy: 360) - 180) }
+            XCTAssertGreaterThanOrEqual(distance(bearing, wind.scentDegrees), 50)
+            XCTAssertGreaterThanOrEqual(distance(bearing, wind.degrees), 15)
+            XCTAssertLessThanOrEqual(distance(bearing, 45), 67.5)
+        }
+        // Über Norden hinweg zählt der Bogen als einer.
+        XCTAssertEqual(try XCTUnwrap(SeatFrame.labelInArc(good: [.nw, .n, .ne], wind: nil, later: nil)), 0, accuracy: 0.01)
+    }
+
+    /// Auf kleinen iPhones rollt die Sitzseite, statt die Rose zu verdecken.
+    func testTightSeatPageScrolls() {
+        XCTAssertFalse(SeatFrame.isTight(screen: 852, headBottom: 147, sheet: 356))
+        XCTAssertTrue(SeatFrame.isTight(screen: 667, headBottom: 108, sheet: 356))
+        let frame = SeatFrame(width: 375, rolling: 108)
+        XCTAssertGreaterThanOrEqual(frame.mid.y - frame.ring, 108)
+        XCTAssertLessThanOrEqual(frame.mid.y + frame.ring, frame.size.height - SeatFrame.overlap)
+    }
+
+    /// Sitz und Stück bleiben beide im sichtbaren Teil des Kartenstücks.
+    func testPlaceSpotKeepsBothInView() {
+        for bearing in stride(from: 0.0, to: 360, by: 45) {
+            let r = CGFloat(PlaceSpot.reach) * PlaceSpot.perMeter, a = bearing * .pi / 180
+            let piece = CGVector(dx: r * CGFloat(sin(a)), dy: -r * CGFloat(cos(a)))
+            for toWest in [true, false] {
+                let mid = PlaceSpot.mid(width: 375, piece: piece, toWest: toWest)
+                for x in [mid.x, mid.x + piece.dx] { XCTAssertTrue((43...332).contains(x), "\(bearing)") }
+                for y in [mid.y, mid.y + piece.dy] { XCTAssertTrue((90...182).contains(y), "\(bearing)") }
+            }
+        }
+        let alone = PlaceSpot.mid(width: 375, piece: .zero, toWest: false)
+        XCTAssertLessThan(alone.x, 375 / 2)
     }
 
     /// Dreht der Wind und der Sitz passt trotzdem, sagt das Blatt beides; das Urteil heißt „bis zum letzten Licht“.
@@ -1096,7 +1180,7 @@ final class JagdKarteTests: XCTestCase {
         XCTAssertTrue(outlook.fitsToTheEnd)
         XCTAssertEqual(SeatText.state(outlook), T("fit.toLastLight"))
         XCTAssertTrue(SeatText.headline(outlook).first?.isUppercase == true)
-        XCTAssertTrue(SeatText.advice(outlook, good: good, wind: .sw, turn: turn).contains(WindDir.w.title))
+        XCTAssertTrue(SeatText.advice(outlook, good: good, wind: .sw, turn: turn).contains(WindDir.w.longTitle))
     }
 
     /// Ohne Netz sagt die Karte, von wann der Wind ist; mit Netz nichts.
@@ -1118,6 +1202,107 @@ final class JagdKarteTests: XCTestCase {
         XCTAssertEqual(yearly.steps(.none, today: date(2026, 12, 20), calendar: berlin).count, 2)
         let monthly = PremiumPlan(id: "m", isYearly: false, price: "2,99 €", perMonth: nil, trialDays: 0, product: nil)
         XCTAssertTrue(monthly.steps(.sure).isEmpty)
+    }
+
+    /// Der Strich nennt dieselben Tage; die Erinnerung steht maßstäblich und nur, wenn sie kommen kann.
+    func testPremiumLine() {
+        let yearly = PremiumPlan(id: "y", isYearly: true, price: "22,99 €", perMonth: nil, trialDays: 7, product: nil)
+        let today = date(2026, 12, 20), line = yearly.line(.ifAllowed, today: today, calendar: berlin)
+        XCTAssertEqual(line.map(\.share), [0, Double(Reminders.trialReminderDay(trialDays: 7)) / 7, 1])
+        XCTAssertEqual(line[1].text, T("pay.line.remind.ask"))
+        XCTAssertEqual(yearly.line(.sure, today: today, calendar: berlin)[1].text, T("pay.line.remind"))
+        XCTAssertTrue(line[2].day.contains("27"))
+        XCTAssertEqual(line[2].text, "22,99 €")
+        XCTAssertEqual(yearly.line(.none, today: today, calendar: berlin).count, 2)
+        let monthly = PremiumPlan(id: "m", isYearly: false, price: "2,99 €", perMonth: nil, trialDays: 0, product: nil)
+        XCTAssertTrue(monthly.line(.sure).isEmpty)
+    }
+
+    // MARK: Ansitz
+
+    /// Eigener Speicher je Test, damit nichts vom Gerät hineinspielt.
+    @MainActor
+    private func emptyLog(_ name: String = #function) throws -> (SittingLog, UserDefaults) {
+        let store = try XCTUnwrap(UserDefaults(suiteName: name))
+        store.removePersistentDomain(forName: name)
+        addTeardownBlock { UserDefaults(suiteName: name)?.removePersistentDomain(forName: name) }
+        return (SittingLog(defaults: store, keeps: true), store)
+    }
+
+    @MainActor
+    func testSittingBeginsAndEnds() throws {
+        let (log, store) = try emptyLog()
+        let seat = UUID(), start = at(2026, 12, 20, 15, 40), end = at(2026, 12, 20, 17, 10)
+        log.begin(seatID: seat, name: "Eichenkanzel", revierID: nil, at: start)
+        log.begin(seatID: seat, name: "Eichenkanzel", revierID: nil, at: end)
+        XCTAssertEqual(log.running?.start, start, "zweites Tippen ändert den Beginn nicht")
+        XCTAssertEqual(SittingLog(defaults: store, keeps: true).running, log.running, "überlebt einen Neustart")
+        log.finish(at: end)
+        XCTAssertNil(log.running)
+        XCTAssertEqual(log.finished.count, 1)
+        XCTAssertEqual(log.finished[0].seatID, seat)
+        XCTAssertEqual(log.finished[0].duration(now: end), 90 * 60)
+        XCTAssertEqual(SittingLog(defaults: store, keeps: true).finished, log.finished)
+        log.finish(at: end)
+        XCTAssertEqual(log.finished.count, 1, "ohne laufenden Ansitz kein Eintrag")
+        log.reset()
+        XCTAssertTrue(SittingLog(defaults: store, keeps: true).finished.isEmpty)
+    }
+
+    /// Wechsel trägt den ersten Ansitz ein, Verwerfen nichts.
+    @MainActor
+    func testSittingSwitchAndDiscard() throws {
+        let (log, _) = try emptyLog()
+        let a = UUID(), b = UUID(), start = at(2026, 12, 20, 15, 0)
+        log.begin(seatID: a, name: "A", revierID: nil, at: start)
+        log.begin(seatID: b, name: "B", revierID: nil, at: start.addingTimeInterval(1800))
+        XCTAssertEqual(log.finished.map(\.seatID), [a])
+        XCTAssertEqual(log.running?.seatID, b)
+        log.discard()
+        XCTAssertNil(log.running)
+        XCTAssertEqual(log.finished.count, 1)
+    }
+
+    /// Nach mehr als 16 Stunden wird kein Ende erfunden; man trägt es von Hand ein.
+    @MainActor
+    func testForgottenSitting() throws {
+        let (log, _) = try emptyLog()
+        let start = at(2026, 12, 20, 15, 40)
+        XCTAssertFalse(log.isForgotten(now: start))
+        log.begin(seatID: UUID(), name: "A", revierID: nil, at: start)
+        XCTAssertFalse(log.isForgotten(now: start.addingTimeInterval(5 * 3600)))
+        XCTAssertTrue(log.isForgotten(now: start.addingTimeInterval(17 * 3600)))
+        let id = try XCTUnwrap(log.running?.id)
+        log.correct(id, start: start, end: start.addingTimeInterval(7200))
+        XCTAssertNil(log.running)
+        XCTAssertEqual(log.finished.first?.duration(now: .distantFuture), 7200)
+        log.remove(id)
+        XCTAssertTrue(log.finished.isEmpty)
+    }
+
+    /// Beendete Ansitze stehen in der Sicherung und kommen genau einmal zurück.
+    @MainActor
+    func testBackupKeepsSittings() throws {
+        let (log, _) = try emptyLog()
+        let start = at(2026, 12, 20, 15, 40)
+        log.begin(seatID: UUID(), name: "Eichenkanzel", revierID: UUID(), at: start)
+        log.finish(at: start.addingTimeInterval(5400))
+        let json = Backup.json(reviere: [], facilities: [], harvests: [], sightings: [], sittings: log.finished)
+        let (other, _) = try emptyLog(#function + ".2")
+        let schema = Schema([Revier.self, Facility.self, Harvest.self, Sighting.self])
+        let box = try ModelContainer(for: schema, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        XCTAssertEqual(try Backup.restore(Data(json.utf8), into: box.mainContext, log: other), 1)
+        XCTAssertEqual(try Backup.restore(Data(json.utf8), into: box.mainContext, log: other), 0)
+        XCTAssertEqual(other.finished, log.finished)
+    }
+
+    /// In der Liste steht das Geschlecht nur dabei, wenn der Name es verschweigt.
+    func testEntryTitleNamesTheSex() {
+        let here = DemoData.center, day = date(2026, 12, 20)
+        XCTAssertEqual(Harvest(species: .schwarzwild, sex: .female, age: .yearling, date: day, at: here).entryTitle,
+                       T("name.ueberlaeufer") + ", " + Sex.female.title)
+        XCTAssertEqual(Harvest(species: .reh, sex: .male, age: .adult, date: day, at: here).entryTitle, T("name.rehbock"))
+        XCTAssertEqual(Harvest(species: .schwarzwild, sex: .unknown, age: .yearling, date: day, at: here).entryTitle, T("name.ueberlaeufer"))
     }
 
     /// Wo Urteil und Grund keinen Platz haben, bleibt der Name.

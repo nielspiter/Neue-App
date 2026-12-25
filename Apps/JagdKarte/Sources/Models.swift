@@ -116,6 +116,8 @@ final class Harvest {
     var wind: WindDir? { get { windRaw.flatMap(WindDir.init(rawValue:)) } set { windRaw = newValue?.rawValue } }
     var coord: Coord { get { Coord(lat: lat, lon: lon) } set { lat = newValue.lat; lon = newValue.lon } }
     var displayName: String { GameName.name(species, sex, age) }
+    /// Für Listen: Sagt der Name das Geschlecht nicht, steht es dabei („Überläufer, weiblich“).
+    var entryTitle: String { species.isHoofed && sex != .unknown && GameName.hidesSex(species, age) ? displayName + ", " + sex.title : displayName }
 }
 
 /// Wild gesehen.

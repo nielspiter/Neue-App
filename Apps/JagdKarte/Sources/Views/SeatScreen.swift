@@ -16,6 +16,7 @@ struct SeatScreen: View {
 
     @Environment(MapFocus.self) private var focus
     @Environment(WindStore.self) private var wind
+    @Environment(SittingLog.self) private var sittings
     @Environment(\.dynamicTypeSize) private var typeSize
     @Query(sort: \Revier.created) private var reviere: [Revier]
     @Query(sort: \Facility.name) private var facilities: [Facility]
@@ -25,7 +26,9 @@ struct SeatScreen: View {
     @AppStorage("map.revier") private var revierRaw = ""
     @AppStorage("map.rings") private var showRings = false
     /// Gemessene Höhe des Blatts: Die Rose steht mittig zwischen Kopf und Blatt.
-    @State private var sheetHeight: CGFloat = 326
+    @State private var sheetHeight: CGFloat = 356
+    /// Vergessener Ansitz: erst nach dem Ende fragen.
+    @State private var correcting: Sitting?
 
     private var kind: MapKind { MapKind(rawValue: kindRaw) ?? .standard }
     private var lineColor: Color { kind == .standard ? AppRecipe.ink : .white }
@@ -47,15 +50,20 @@ struct SeatScreen: View {
         GeometryReader { g in
             let top = g.safeAreaInsets.top
             let height = g.size.height + top + g.safeAreaInsets.bottom
+            // Bliebe über dem Blatt kein Platz für die Rose, rollt die Seite, statt sie zu verdecken.
+            let isTight = SeatFrame.isTight(screen: height, headBottom: top + 88, sheet: sheetHeight)
             Group {
-                if big {
+                if big || isTight {
                     // Sehr große Schrift: Karte und Blatt rollen zusammen, der Hauptknopf rollt mit.
                     ScrollView {
                         VStack(spacing: 0) {
-                            picture(SeatFrame(width: g.size.width, height: 632, mid: 374, ring: SeatFrame.maxRing), fade: top + 150)
+                            picture(big ? SeatFrame(width: g.size.width, height: 632, mid: 374, ring: SeatFrame.maxRing) : SeatFrame(width: g.size.width, rolling: top + 88),
+                                    fade: top + (big ? 150 : 112))
                                 .overlay(alignment: .top) { head.padding(.top, top) }
                                 .overlay(alignment: .bottom) { credits.padding(.horizontal, 20).padding(.bottom, SeatFrame.overlap + 10) }
-                            sheet.padding(.bottom, 40).jkSheet().padding(.top, -SeatFrame.overlap)
+                            sheet.padding(.bottom, big ? 40 : max(g.safeAreaInsets.bottom, 16)).jkSheet()
+                                .onGeometryChange(for: CGFloat.self) { $0.size.height.rounded() } action: { sheetHeight = $0 }
+                                .padding(.top, -SeatFrame.overlap)
                         }
                     }
                     .background(AppRecipe.page)
@@ -77,9 +85,17 @@ struct SeatScreen: View {
             }
             .frame(height: height)
             .ignoresSafeArea()
-            .overlay(alignment: .top) { if !big { head } }
+            .overlay(alignment: .top) { if !big && !isTight { head } }
         }
         .accessibilityAction(.escape) { close() }
+        .sheet(item: $correcting) { item in
+            SittingSheet(sitting: item) { start, end in
+                sittings.correct(item.id, start: start, end: end)
+                showLog()
+            } onDelete: {
+                sittings.remove(item.id)
+            }
+        }
     }
 
     private func close() { focus.seatID = nil }
@@ -157,13 +173,28 @@ struct SeatScreen: View {
                 }
                 WindRing(good: seat.goodWinds, wind: slot?.direction, radius: frame.ring, labelSize: big ? 20 : 15, later: turn?.direction, notes: notes)
                     .modifier(Halo())
-                SeatPin(fit: outlook.fit, radius: 19, markLeads: SeatPin.markLeads(slot?.direction))
+                if !big, let bearing = goodWindBearing(frame.ring) {
+                    let p = WindArt.place(CGPoint(x: 1, y: 0), from: .zero, length: frame.ring * 0.63, bearing: bearing)
+                    Text(T("seat.goodWind")).font(.system(size: 15, weight: .semibold)).foregroundStyle(AppRecipe.good)
+                        .multilineTextAlignment(.center).lineLimit(2).frame(width: 62).modifier(Halo())
+                        .offset(x: p.x, y: p.y)
+                }
+                // Das Urteil steht groß im Blatt; am Zeichen genügt die Farbe. Ohne Urteil in Worten bliebe der Haken dran.
+                SeatPin(fit: outlook.fit, radius: 22, showsMark: false)
             } else {
                 Circle().fill(AppRecipe.page).overlay(Circle().strokeBorder(AppRecipe.ink, lineWidth: 3)).frame(width: 22, height: 22)
             }
         }
         .fixedSize()
         .allowsHitTesting(false)
+    }
+
+    /// Wo „guter Wind“ in der Rose steht; `nil` = kein Platz, dann erklärt eine Zeile im Blatt den grünen Bogen.
+    private func goodWindBearing(_ ring: CGFloat) -> Double? {
+        let font = UIFont.systemFont(ofSize: 15, weight: .semibold)
+        let widest = T("seat.goodWind").split(separator: " ").map { (String($0) as NSString).size(withAttributes: [.font: font]).width }.max() ?? 0
+        guard ring >= 96, widest <= 60 else { return nil }
+        return SeatFrame.labelInArc(good: seat.goodWinds, wind: slot?.direction, later: turn?.direction)
     }
 
     /// „jetzt“ und „16 Uhr“ an den beiden Zeigern. Dreht der Wind nicht, gibt es nur einen und nichts zu erklären.
@@ -210,16 +241,37 @@ struct SeatScreen: View {
             }
             Group {
                 if let lightLine { lightLine.jk(17).padding(.top, 5) }
-                if let line { Text(line).jk(17).foregroundStyle(AppRecipe.ink).padding(.top, 8) }
-                if isSeat, !seat.goodWinds.isEmpty { legend.padding(.top, 10) }
-                if let last { Text(last).jk(15).foregroundStyle(AppRecipe.muted).padding(.top, 8) }
+                if let line { Text(line).jk(17).foregroundStyle(AppRecipe.ink).padding(.top, 2) }
+                if isSeat, !seat.goodWinds.isEmpty, big || goodWindBearing(SeatFrame.maxRing) == nil { legend.padding(.top, 10) }
             }
             .fixedSize(horizontal: false, vertical: true)
-            buttons.padding(.top, 18)
+            middle
+            buttons.padding(.top, 14)
         }
         .padding(.horizontal, 20)
         .padding(.top, 20)
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Eine Zeile zwischen Urteil und Knöpfen: der laufende Ansitz, sonst der bessere Sitz, sonst der jüngste Eintrag von hier.
+    @ViewBuilder private var middle: some View {
+        if isRunningHere, let running = sittings.running {
+            JKLine().padding(.top, 14)
+            let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
+            layout {
+                Text(T("sitting.since", running.startText())).jk(20, .semibold).foregroundStyle(AppRecipe.ink)
+                if !big { Spacer(minLength: 0) }
+                Text(running.duration(now: ScreenshotSupport.now).hoursMinutes).jk(17).monospacedDigit().foregroundStyle(AppRecipe.muted)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
+            .accessibilityElement(children: .combine)
+        } else if let better {
+            betterRow(better).padding(.top, 14)
+        } else if let last {
+            JKLine().padding(.top, 14)
+            lastRow(last)
+        }
     }
 
     /// „16:59, noch 2 Std. 53 Min.“, nur wenn der Sitz bis dahin passt.
@@ -244,38 +296,91 @@ struct SeatScreen: View {
     }
 
     /// Der jüngste Eintrag von hier.
-    private var last: String? {
+    private struct LastEntry {
+        let species: Species
+        let title: String
+        let date: Date
+        var weight: Double?
+    }
+
+    private var last: LastEntry? {
         let harvest = harvests.first { $0.facilityID == seat.id }, sighting = sightings.first { $0.facilityID == seat.id }
         if let sighting, harvest.map({ $0.date < sighting.date }) ?? true {
-            return T("seat.lastSighting", sighting.count, sighting.species.title, sighting.date.shortDay)
+            return LastEntry(species: sighting.species, title: T("log.sighting.title", sighting.count, sighting.species.title), date: sighting.date)
         }
-        return harvest.map { T("seat.lastHarvest", $0.displayName, $0.date.shortDay) }
+        return harvest.map { LastEntry(species: $0.species, title: $0.entryTitle, date: $0.date, weight: $0.weightKg) }
+    }
+
+    /// Trittsiegel, Name, Tag und Gewicht. Kein Pfeil: Die Zeile öffnet nichts.
+    private func lastRow(_ entry: LastEntry) -> some View {
+        HStack(spacing: 12) {
+            if !big {
+                TrackIcon(species: entry.species, size: 27).frame(width: 44, height: 44).background(AppRecipe.soft, in: Circle())
+            }
+            VStack(alignment: .leading, spacing: 0) {
+                Text(entry.title).jk(17, .semibold).foregroundStyle(AppRecipe.ink)
+                Text(T("seat.last.here", entry.date.longDay)).jk(15).foregroundStyle(AppRecipe.muted)
+                if big, let weight = entry.weight { Text(T("form.kg", WeightInput.text(weight))).jk(17).foregroundStyle(AppRecipe.ink) }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            if !big, let weight = entry.weight { Text(T("form.kg", WeightInput.text(weight))).jk(17).monospacedDigit().foregroundStyle(AppRecipe.ink) }
+        }
+        .frame(minHeight: 68)
+        .accessibilityElement(children: .combine)
+    }
+
+    // MARK: Ansitz und Einträge
+
+    private var isRunningHere: Bool { sittings.running?.seatID == seat.id }
+
+    private func showLog() {
+        focus.logPart = .sittings
+        focus.seatID = nil
+        focus.tab = "log"
+    }
+
+    private func toggleSitting() {
+        let now = ScreenshotSupport.now
+        // Ein vergessener Ansitz bekommt sein Ende von Hand, auch wenn man hier einen neuen beginnen will.
+        if let running = sittings.running, sittings.isForgotten(now: now) { correcting = running; return }
+        Haptics.success()
+        if isRunningHere {
+            sittings.finish(at: now)
+            showLog()
+        } else {
+            sittings.begin(seatID: seat.id, name: seat.name, revierID: seat.revierID, at: now)
+        }
     }
 
     @ViewBuilder private var buttons: some View {
-        let pair = big ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
         if !isSeat {
             Button(T("seat.sighting")) { onEntry(.sighting, seat.coord, nil) }.buttonStyle(.jkPrimary)
         } else {
+            let pair = big ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
             VStack(alignment: .leading, spacing: 10) {
-                if let better { betterRow(better) }
-                Text(T("map.press.title")).jk(15).foregroundStyle(AppRecipe.muted).accessibilityAddTraits(.isHeader)
-                pair {
-                    entryButton(.harvest, "scope")
-                    entryButton(.sighting, "eye")
+                if !isRunningHere, let running = sittings.running {
+                    Text(T("sitting.elsewhere", running.seatName, running.startText())).jk(15).foregroundStyle(AppRecipe.muted)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
+                pair {
+                    entryButton(.harvest)
+                    entryButton(.sighting)
+                }
+                Button(T(isRunningHere ? "sitting.finish" : sittings.running == nil ? "sitting.begin" : "sitting.switch"), action: toggleSitting)
+                    .buttonStyle(.jkPrimary)
             }
         }
     }
 
-    private func entryButton(_ kind: EntryKind, _ symbol: String) -> some View {
+    private func entryButton(_ kind: EntryKind) -> some View {
         Button { onEntry(kind, seat.coord, seat.id) } label: {
-            HStack(spacing: 9) {
-                Image(systemName: symbol).accessibilityHidden(true)
-                Text(kind.title)
+            HStack(spacing: 8) {
+                Image(systemName: "plus").accessibilityHidden(true)
+                Text(kind.title).lineLimit(1).minimumScaleFactor(0.8)
             }
         }
-        .buttonStyle(.jkQuiet)
+        .buttonStyle(JKQuietStyle(minHeight: big ? 60 : 44))
     }
 
     /// Der bessere Sitz mit Rose, Name und Urteil statt eines schwarzen Knopfs: Man sieht vor dem Tippen, wohin es geht.
@@ -312,6 +417,7 @@ struct SeatScreen: View {
 
     private var moreMenu: some View {
         Menu {
+            if isRunningHere { Button(role: .destructive) { sittings.discard() } label: { Label(T("sitting.discard"), systemImage: "trash") } }
             if isSeat { Toggle(isOn: $showRings) { Label(T("seat.rings"), systemImage: "circle.circle") } }
             Button(action: onMove) { Label(T("move.button"), systemImage: "arrow.up.and.down.and.arrow.left.and.right") }
             Button(action: onEdit) { Label(T("facility.edit"), systemImage: "pencil") }
@@ -348,6 +454,37 @@ struct SeatFrame: Equatable {
         // 30 für die Buchstaben außen am Kranz.
         let ring = min(max(free / 2 - 30, 72), Self.maxRing)
         self.init(width: width, height: max(screen - sheet + Self.overlap, headBottom + 2 * ring), mid: headBottom + max(free / 2, ring + 30), ring: ring)
+    }
+
+    /// Maße der rollenden Seite auf kleinen iPhones: Die Rose behält ihren Platz, das Blatt folgt darunter.
+    init(width: CGFloat, rolling headBottom: CGFloat) {
+        let ring: CGFloat = 84
+        self.init(width: width, height: headBottom + 2 * (ring + 30) + 30 + Self.overlap, mid: headBottom + 30 + ring, ring: ring)
+    }
+
+    /// Zwischen Kopf und Blatt ist weniger Platz, als die kleinste Rose braucht.
+    static func isTight(screen: CGFloat, headBottom: CGFloat, sheet: CGFloat) -> Bool { screen - headBottom - sheet - 30 < 180 }
+
+    /// Richtung, in der „guter Wind“ innen am grünen Bogen steht: möglichst in der Mitte des längsten zusammenhängenden Bogens, aber weder auf einem
+    /// Zeiger noch auf der Fahne. `nil` bei nur einer Richtung oder wenn nichts frei ist.
+    static func labelInArc(good: [WindDir], wind: WindDir?, later: WindDir?) -> Double? {
+        let all = WindDir.allCases
+        // Längster Bogen: von jeder Richtung aus zählen, wie viele im Uhrzeigersinn folgen.
+        let runs = all.indices.filter { good.contains(all[$0]) }.map { start in
+            (start: start, count: all.indices.prefix { good.contains(all[(start + $0) % all.count]) }.count)
+        }
+        guard let run = runs.max(by: { $0.count < $1.count }), run.count >= 2 else { return nil }
+        let middle = all[run.start].degrees + Double(run.count - 1) * 22.5
+        let reach = Double(run.count) * 22.5 - 15
+        func distance(_ a: Double, _ b: Double) -> Double { abs((a - b + 540).truncatingRemainder(dividingBy: 360) - 180) }
+        let pointers = [wind, later].compactMap { $0?.degrees }
+        for step in stride(from: 0.0, through: reach, by: 7.5) {
+            for bearing in [middle + step, middle - step] {
+                let isFree = pointers.allSatisfy { distance(bearing, $0) >= 15 } && (wind.map { distance(bearing, $0.scentDegrees) >= 50 } ?? true)
+                if isFree { return (bearing + 360).truncatingRemainder(dividingBy: 360) }
+            }
+        }
+        return nil
     }
 
     /// Eine Abbildung für Kartenbild, Grenze, Kreise und Fahne; der Sitz liegt immer genau auf `mid`. 300 m reichen bis kurz vor die Rose.

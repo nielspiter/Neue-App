@@ -68,6 +68,32 @@ struct PremiumPlan: Identifiable {
         return result
     }
 
+    /// Ein Punkt auf dem Strich der Probezeit; `share`: Stelle von heute (0) bis zur Abbuchung (1).
+    struct TrialPoint: Equatable {
+        let share: Double
+        let day: String
+        let text: String
+    }
+
+    /// Dieselben Tage wie `steps`, kurz genug für einen maßstäblichen Strich. Leer ohne Gratis-Test.
+    func line(_ reminder: Reminders.Promise, today: Date = ScreenshotSupport.isShot ? ScreenshotSupport.now : CoreClock.now, calendar: Calendar = .current) -> [TrialPoint] {
+        guard trialDays > 0 else { return [] }
+        func day(_ offset: Int) -> String { (calendar.date(byAdding: .day, value: offset, to: today) ?? today).shortDay }
+        var result = [TrialPoint(share: 0, day: T("sit.day.today"), text: T("pay.line.today"))]
+        let note: String?
+        switch reminder {
+        case .sure: note = T("pay.line.remind")
+        case .ifAllowed: note = T("pay.line.remind.ask")
+        case .none: note = nil
+        }
+        if trialDays > 1, let note {
+            let offset = Reminders.trialReminderDay(trialDays: trialDays)
+            result.append(TrialPoint(share: Double(offset) / Double(trialDays), day: day(offset), text: note))
+        }
+        result.append(TrialPoint(share: 1, day: day(trialDays), text: price))
+        return result
+    }
+
     /// Nur für automatische Bildschirmfotos: Der Simulator bekommt von Apple keine Preise. Nie in der App aus dem App Store.
     static var showsSamples: Bool {
         #if DEBUG
@@ -215,6 +241,8 @@ struct PremiumView: View {
             .fixedSize(horizontal: false, vertical: true).padding(.top, 12).accessibilityAddTraits(.isHeader)
         Text(T("paywall.sub")).jk(17).lineSpacing(3).foregroundStyle(AppRecipe.ink)
             .fixedSize(horizontal: false, vertical: true).padding(.top, 4)
+        Text(T("pay.free")).jk(15).foregroundStyle(AppRecipe.muted)
+            .fixedSize(horizontal: false, vertical: true).padding(.top, 6)
         planList.padding(.top, 10)
     }
 
@@ -230,6 +258,7 @@ struct PremiumView: View {
         VStack(spacing: 0) {
             terms.padding(.bottom, 16)
             buyButton
+            renewal
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 0) { linkButtons(spread: true) }
                 VStack(spacing: 0) { linkButtons(spread: false) }
@@ -242,14 +271,15 @@ struct PremiumView: View {
         .jkFooter(edge)
     }
 
-    /// Was heute, zur Erinnerung und bei der ersten Abbuchung geschieht, darunter Verlängerung und Kündigung.
+    /// Was heute, zur Erinnerung und bei der ersten Abbuchung geschieht: als maßstäblicher Strich, in langen Sprachen als Tabelle.
     @ViewBuilder private var terms: some View {
         if let selected {
             let steps = selected.steps(reminder)
             if steps.isEmpty {
                 finePrint(center: false)
             } else {
-                VStack(alignment: .leading, spacing: 6) {
+                ViewThatFits(in: .horizontal) {
+                    TrialLine(points: selected.line(reminder))
                     Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 14, verticalSpacing: 4) {
                         ForEach(Array(steps.enumerated()), id: \.offset) { item in
                             GridRow {
@@ -260,14 +290,23 @@ struct PremiumView: View {
                         }
                     }
                     .jk(15).foregroundStyle(AppRecipe.ink)
-                    Group {
-                        Text(T(selected.isYearly ? "pay.renews.year" : "pay.renews.month"))
-                        if PremiumPlan.showsSamples { Text(coreText("paywall.fine.sample")) }
-                    }
-                    .jk(13).foregroundStyle(AppRecipe.muted).fixedSize(horizontal: false, vertical: true)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
+        }
+    }
+
+    /// Verlängerung und Kündigung unter dem Knopf. Ohne Gratis-Test steht beides schon darüber.
+    @ViewBuilder private var renewal: some View {
+        if let selected, selected.trialDays > 0 {
+            VStack(spacing: 2) {
+                Text(T(selected.isYearly ? "pay.renews.year" : "pay.renews.month"))
+                if PremiumPlan.showsSamples { Text(coreText("paywall.fine.sample")) }
+            }
+            .jk(13).foregroundStyle(AppRecipe.muted).multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity)
+            .padding(.top, 10)
         }
     }
 
@@ -370,8 +409,11 @@ struct PremiumView: View {
                 Text(plan.perMonth.map { T("pay.perMonth", $0) } ?? T("pay.cancel")).jk(13).foregroundStyle(AppRecipe.muted)
             }
             Spacer(minLength: 0)
-            Text(plan.price).jk(22)
-                .accessibilityLabel(plan.price + " " + plan.perPeriod)
+            VStack(alignment: .trailing, spacing: 1) {
+                Text(plan.price).jk(22)
+                Text(plan.perPeriod).jk(13).foregroundStyle(AppRecipe.muted)
+            }
+            .fixedSize()
         }
     }
 
@@ -474,6 +516,45 @@ struct PremiumView: View {
         isRestoring = true
         defer { isRestoring = false }
         message = await purchases.restorePurchases().text
+    }
+}
+
+/// Die Probezeit als Strich: heute, Erinnerung und erste Abbuchung an ihrer wahren Stelle, darunter Tag und Folge.
+private struct TrialLine: View {
+    let points: [PremiumPlan.TrialPoint]
+
+    var body: some View {
+        VStack(spacing: 7) {
+            Canvas { ctx, size in
+                let y = size.height / 2, from: CGFloat = 5, whole = size.width - 10
+                ctx.stroke(Path { $0.move(to: CGPoint(x: from, y: y)); $0.addLine(to: CGPoint(x: from + whole, y: y)) }, with: .color(AppRecipe.ink), lineWidth: 2)
+                for p in points {
+                    let isLast = p.share == 1, r: CGFloat = isLast ? 5 : 4
+                    let dot = Path(ellipseIn: CGRect(x: from + whole * p.share - r, y: y - r, width: 2 * r, height: 2 * r))
+                    ctx.fill(dot, with: .color(isLast ? AppRecipe.ink : AppRecipe.page))
+                    ctx.stroke(dot, with: .color(AppRecipe.ink), lineWidth: 2)
+                }
+            }
+            .frame(height: 12)
+            .accessibilityHidden(true)
+            HStack(alignment: .top, spacing: 12) {
+                if let first = points.first { label(first, .leading) }
+                Spacer(minLength: 0)
+                ForEach(points.dropFirst(), id: \.share) { p in
+                    // Der letzte Text ist mindestens so breit, dass der mittlere unter seinem Punkt endet.
+                    label(p, .trailing).frame(minWidth: p.share == 1 ? 59 : nil, alignment: .trailing)
+                }
+            }
+        }
+    }
+
+    private func label(_ p: PremiumPlan.TrialPoint, _ side: HorizontalAlignment) -> some View {
+        VStack(alignment: side, spacing: 2) {
+            Text(p.day).jk(15, .semibold).foregroundStyle(AppRecipe.ink)
+            Text(p.text).jk(13).foregroundStyle(AppRecipe.muted)
+        }
+        .fixedSize()
+        .accessibilityElement(children: .combine)
     }
 }
 

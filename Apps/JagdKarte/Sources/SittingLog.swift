@@ -1,0 +1,139 @@
+import Foundation
+import Observation
+
+/// Ein Ansitz: wo, von wann bis wann. Der Name steht mit dabei, damit der Eintrag lesbar bleibt, wenn der Sitz gelöscht wird.
+struct Sitting: Codable, Equatable, Identifiable, Sendable {
+    var id = UUID()
+    var seatID: UUID
+    var seatName: String
+    var revierID: UUID?
+    var start: Date
+    /// `nil`, solange er läuft.
+    var end: Date?
+
+    /// Dauer bis zum Ende, beim laufenden bis jetzt; nie negativ.
+    func duration(now: Date) -> TimeInterval { max((end ?? now).timeIntervalSince(start), 0) }
+
+    /// „15:40“, an einem anderen Tag „20. Dez., 15:40“.
+    func startText(now: Date = ScreenshotSupport.now, calendar: Calendar = .current) -> String {
+        calendar.isDate(start, inSameDayAs: now) ? start.clock : start.shortDay + ", " + start.clock
+    }
+
+    /// „15:40 bis 17:10“
+    var span: String { end.map { T("sitting.span", start.clock, $0.clock) } ?? T("sitting.since", start.clock) }
+}
+
+/// Merkt sich den laufenden Ansitz und die beendeten. Nur auf dem iPhone, ohne Ortung und ohne Mitteilungen.
+/// Liegt neben der Datenbank (wie der Wind), damit bestehende Datenbanken unverändert bleiben.
+@MainActor
+@Observable
+final class SittingLog {
+    private static let runningKey = "sitting.running"
+    private static let finishedKey = "sitting.finished"
+    /// So lange sitzt niemand am Stück: Dann wurde das Beenden vergessen, und die App fragt nach der Zeit, statt sie zu erfinden.
+    nonisolated static let forgottenAfter: TimeInterval = 16 * 3600
+
+    private let defaults: UserDefaults
+    /// Bildschirmfotos schreiben nichts.
+    private let keeps: Bool
+
+    private(set) var running: Sitting?
+    /// Neueste zuerst.
+    private(set) var finished: [Sitting] = []
+
+    init(defaults: UserDefaults = .standard, keeps: Bool = !ScreenshotSupport.isShot) {
+        self.defaults = defaults
+        self.keeps = keeps
+        guard keeps else { return }
+        running = Self.read(Sitting.self, Self.runningKey, defaults)
+        finished = Self.read([Sitting].self, Self.finishedKey, defaults) ?? []
+    }
+
+    /// Beginnt einen Ansitz. Läuft schon einer an einem anderen Sitz, wird er zu diesem Zeitpunkt beendet und eingetragen.
+    func begin(seatID: UUID, name: String, revierID: UUID?, at now: Date) {
+        guard running?.seatID != seatID else { return }
+        finish(at: now)
+        running = Sitting(seatID: seatID, seatName: name, revierID: revierID, start: now)
+        save()
+    }
+
+    /// Beendet den laufenden Ansitz und trägt ihn ein.
+    func finish(at now: Date) {
+        guard var done = running else { return }
+        done.end = max(now, done.start)
+        running = nil
+        insert(done)
+        save()
+    }
+
+    /// Verwirft den laufenden Ansitz ohne Eintrag (aus Versehen begonnen).
+    func discard() {
+        running = nil
+        save()
+    }
+
+    /// Seit dem Beginn ist zu viel Zeit vergangen, um „jetzt“ als Ende einzutragen.
+    func isForgotten(now: Date) -> Bool { running.map { $0.duration(now: now) > Self.forgottenAfter } ?? false }
+
+    /// Beginn und Ende von Hand; gilt für beendete und für den laufenden (der damit beendet ist).
+    func correct(_ id: UUID, start: Date, end: Date) {
+        let known = running?.id == id ? running : finished.first { $0.id == id }
+        guard var item = known else { return }
+        if running?.id == id { running = nil }
+        finished.removeAll { $0.id == id }
+        item.start = min(start, end)
+        item.end = max(start, end)
+        insert(item)
+        save()
+    }
+
+    func remove(_ id: UUID) {
+        if running?.id == id { running = nil }
+        finished.removeAll { $0.id == id }
+        save()
+    }
+
+    /// Aus einer Sicherung: nur beendete, die noch nicht da sind. Gibt die Zahl der neuen zurück.
+    func merge(_ items: [Sitting]) -> Int {
+        var known = Set(finished.map(\.id))
+        if let running { known.insert(running.id) }
+        var added = 0
+        for item in items {
+            guard let end = item.end, end >= item.start, known.insert(item.id).inserted else { continue }
+            insert(item)
+            added += 1
+        }
+        if added > 0 { save() }
+        return added
+    }
+
+    /// „Alle Daten löschen“.
+    func reset() {
+        running = nil
+        finished = []
+        save()
+    }
+
+    private func insert(_ item: Sitting) {
+        finished.append(item)
+        finished.sort { $0.start > $1.start }
+    }
+
+    private func save() {
+        guard keeps else { return }
+        if let running, let data = try? JSONEncoder().encode(running) {
+            defaults.set(data, forKey: Self.runningKey)
+        } else {
+            defaults.removeObject(forKey: Self.runningKey)
+        }
+        if finished.isEmpty {
+            defaults.removeObject(forKey: Self.finishedKey)
+        } else if let data = try? JSONEncoder().encode(finished) {
+            defaults.set(data, forKey: Self.finishedKey)
+        }
+    }
+
+    private static func read<Value: Decodable>(_ type: Value.Type, _ key: String, _ defaults: UserDefaults) -> Value? {
+        defaults.data(forKey: key).flatMap { try? JSONDecoder().decode(type, from: $0) }
+    }
+}

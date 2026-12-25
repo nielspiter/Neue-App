@@ -30,10 +30,14 @@ light
 27-ansitz-groesste-schrift -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -startTab sit -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -jk.dusk system
 28-bezahlseite-groesste-schrift -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -jk.dusk system
 29-bezahlseite-gross-gerollt -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -showPaywall YES -shotScroll YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -jk.dusk system
+35-ansitz-laeuft -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -shotOpen seatRunning -jk.dusk system
+36-ansitze -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -startTab log -shotOpen logSittings -jk.dusk system
+37-ansitz-laeuft-groesste-schrift -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -shotOpen seatRunning -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -jk.dusk system
 30-einstieg-groesste-schrift -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -jk.dusk system
 # Fremdsprachen: die engsten Seiten (Auswahl „L-“)
 L-fr-02-karte -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -jk.language fr -AppleLanguages (fr) -AppleLocale fr_FR -jk.dusk system
 L-fr-06-bezahlseite -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -showPaywall YES -jk.language fr -AppleLanguages (fr) -AppleLocale fr_FR -jk.dusk system
+L-fr-03-sitz -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -shotOpen seatBest -jk.language fr -AppleLanguages (fr) -AppleLocale fr_FR -jk.dusk system
 L-pl-02-karte -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -jk.language pl -AppleLanguages (pl) -AppleLocale pl_PL -jk.dusk system
 L-pl-04-abschuss -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -shotOpen harvestFilled -jk.language pl -AppleLanguages (pl) -AppleLocale pl_PL -jk.dusk system
 dark

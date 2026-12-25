@@ -8,6 +8,7 @@ struct JagdKarteApp: App {
     @State private var wind = WindStore()
     @State private var location = LocationProvider()
     @State private var net = NetState()
+    @State private var sittings = SittingLog()
     @AppStorage(LanguageChoice.storageKey) private var language = ""
     @Environment(\.scenePhase) private var scenePhase
 
@@ -30,9 +31,9 @@ struct JagdKarteApp: App {
                 .environment(wind)
                 .environment(location)
                 .environment(net)
+                .environment(sittings)
                 .environment(\.theme, AppRecipe.theme)
-                // Schrift wächst bis gut zur doppelten Größe mit; darüber zerfallen auch kurze Wörter in Bruchstücke.
-                .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+                // Schrift wächst bis zur größten Stufe mit; die Obergrenzen in `JKType` halten Wörter ganz.
                 .environment(\.locale, LanguageChoice.locale)
                 .id(language)
                 .onChange(of: language) { _, _ in core = Self.services() }

@@ -9,6 +9,7 @@ struct SitView: View {
     @Environment(LocationProvider.self) private var location
     @Environment(CoreServices.self) private var core
     @Environment(MapFocus.self) private var focus
+    @Environment(SittingLog.self) private var sittings
     @Environment(\.dynamicTypeSize) private var typeSize
     @Query(sort: \Revier.created) private var reviere: [Revier]
     @Query(sort: \Facility.name) private var facilities: [Facility]
@@ -20,6 +21,7 @@ struct SitView: View {
     @State private var showWind = false
     @State private var pickDay = false
     @State private var showAbout = false
+    @State private var editingSitting: Sitting?
     @Environment(\.scenePhase) private var scenePhase
 
     private var big: Bool { typeSize.isAccessibilitySize }
@@ -52,6 +54,11 @@ struct SitView: View {
                         if reviere.count > 1 { revierMenu }
                         dayButton
                     }
+                    if let running = sittings.running {
+                        RunningSittingRow(sitting: running) { open(running) }
+                            .background(AppRecipe.soft, in: RoundedRectangle(cornerRadius: 23, style: .continuous))
+                            .padding(.top, 8)
+                    }
                     if seats.isEmpty { noSeats } else { choice(best, seats, timeline) }
                     lightPart
                     seatRows(seats.filter { $0.id != best?.id }, timeline)
@@ -69,6 +76,9 @@ struct SitView: View {
         }
         .sheet(isPresented: $showWind) { WindPicker().presentationDetents([.large]) }
         .sheet(isPresented: $pickDay) { dayPicker }
+        .sheet(item: $editingSitting) { item in
+            SittingSheet(sitting: item) { sittings.correct(item.id, start: $0, end: $1) } onDelete: { sittings.remove(item.id) }
+        }
         .sheet(isPresented: $showAbout) {
             NavigationStack {
                 AboutView().toolbar { ToolbarItem(placement: .confirmationAction) { Button(T("common.done")) { showAbout = false } } }
@@ -87,6 +97,13 @@ struct SitView: View {
         }
         .onChange(of: date) { _, d in followNow = Calendar.current.isDate(d, inSameDayAs: ScreenshotSupport.now) }
         .onChange(of: scenePhase) { _, phase in if phase == .active, followNow { date = ScreenshotSupport.now } }
+    }
+
+    /// Zum Sitz auf der Karte. Wurde er inzwischen gelöscht, lässt sich der Ansitz hier beenden.
+    private func open(_ running: Sitting) {
+        guard facilities.contains(where: { $0.id == running.seatID }) else { editingSitting = running; return }
+        focus.seatID = running.seatID
+        focus.tab = "map"
     }
 
     // MARK: Kopf

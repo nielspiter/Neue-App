@@ -10,6 +10,7 @@ struct LogView: View {
     @Environment(\.modelContext) private var context
     @Environment(CoreServices.self) private var core
     @Environment(MapFocus.self) private var focus
+    @Environment(SittingLog.self) private var sittings
     @Query(sort: \Harvest.date, order: .reverse) private var harvests: [Harvest]
     @Query(sort: \Sighting.date, order: .reverse) private var sightings: [Sighting]
     @Query(sort: \Facility.name) private var facilities: [Facility]
@@ -20,12 +21,14 @@ struct LogView: View {
     @State private var revierFilter: UUID?
     @State private var editingHarvest: Harvest?
     @State private var editingSighting: Sighting?
+    @State private var editingSitting: Sitting?
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    private var showSightings: Bool { focus.showsSightings }
+    private var showSightings: Bool { focus.logPart == .sightings }
+    private var showSittings: Bool { focus.logPart == .sittings }
     private var currentYear: Int { HuntingYear.startYear(of: ScreenshotSupport.now) }
     private var year: Int { pickedYear ?? currentYear }
-    private var logFilter: LogFilter { LogFilter(year: year, species: filter, revierID: activeRevier?.id) }
+    private var logFilter: LogFilter { LogFilter(year: year, species: activeSpecies, revierID: activeRevier?.id) }
     private var yearHarvests: [Harvest] {
         let rule = logFilter
         return harvests.filter { rule.matches(date: $0.date, species: $0.species, revierID: $0.revierID) }
@@ -34,15 +37,28 @@ struct LogView: View {
         let rule = logFilter
         return sightings.filter { rule.matches(date: $0.date, species: $0.species, revierID: $0.revierID) }
     }
+    /// Ansitze haben keine Wildart; gezählt wird der Tag des Beginns.
+    private var yearSittings: [Sitting] {
+        let range = HuntingYear.range(startYear: year), revier = activeRevier?.id
+        return sittings.finished.filter { range.contains($0.start) && (revier == nil || $0.revierID == revier) }
+    }
+    private var activeSpecies: Species? { showSittings ? nil : filter }
     /// Der Revier-Filter fällt weg, wenn das Revier gelöscht wurde.
     private var activeRevier: Revier? { reviere.first { $0.id == revierFilter } }
-    private var isFiltered: Bool { filter != nil || activeRevier != nil }
+    private var isFiltered: Bool { activeSpecies != nil || activeRevier != nil }
     private var years: [Int] {
         let used = harvests.map { HuntingYear.startYear(of: $0.date) } + sightings.map { HuntingYear.startYear(of: $0.date) }
+            + sittings.finished.map { HuntingYear.startYear(of: $0.start) }
         return Set(used + [currentYear]).sorted(by: >)
     }
     private var tally: [Tally.Line] { Tally.lines(yearHarvests.map { ($0.species, $0.sex, $0.age) }) }
-    private var isEmpty: Bool { showSightings ? yearSightings.isEmpty : yearHarvests.isEmpty }
+    private var isEmpty: Bool {
+        switch focus.logPart {
+        case .harvests: return yearHarvests.isEmpty
+        case .sightings: return yearSightings.isEmpty
+        case .sittings: return yearSittings.isEmpty
+        }
+    }
 
     private var big: Bool { typeSize.isAccessibilitySize }
 
@@ -51,15 +67,17 @@ struct LogView: View {
             List {
                 Group {
                     PageHead(title: T("tab.log")) {
-                        if !showSightings, !yearHarvests.isEmpty { shareMenu }
+                        if focus.logPart == .harvests, !yearHarvests.isEmpty { shareMenu }
                         filterMenu
                     }
                     switcher
-                    if !isEmpty { groundPicture }
+                    if !isEmpty { if showSittings { sittingSum } else { groundPicture } }
                 }
                 .logRow()
                 if isEmpty {
                     emptySection
+                } else if showSittings {
+                    sittingRows
                 } else if showSightings {
                     sightingRows
                 } else {
@@ -76,29 +94,34 @@ struct LogView: View {
             .toolbar(.hidden, for: .navigationBar)
             .fullScreenCover(item: $editingHarvest) { h in HarvestForm(start: nil, facilityID: nil, editing: h) }
             .fullScreenCover(item: $editingSighting) { s in SightingForm(start: nil, facilityID: nil, editing: s) }
+            .sheet(item: $editingSitting) { item in
+                SittingSheet(sitting: item) { sittings.correct(item.id, start: $0, end: $1) } onDelete: { sittings.remove(item.id) }
+            }
             // Beispieldaten kommen erst nach dem ersten Zeichnen an.
             .onChange(of: harvests.count, initial: true) { _, _ in
                 if ScreenshotSupport.open == "editHarvest", editingHarvest == nil { editingHarvest = yearHarvests.first }
-                if ScreenshotSupport.open == "logSightings" { focus.showsSightings = true }
+                if ScreenshotSupport.open == "logSightings" { focus.logPart = .sightings }
+                if ScreenshotSupport.open == "logSittings" { showSampleSittings() }
             }
         }
     }
 
-    /// Zwei Wörter: Das gewählte ist schwarz und fett. Bei sehr großer Schrift untereinander.
+    /// Drei Wörter: Das gewählte ist schwarz und fett. Bei sehr großer Schrift untereinander.
     private var switcher: some View {
-        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: 26))
+        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: 22))
         return layout {
-            switchField(T("map.layer.harvests"), false)
-            switchField(T("map.layer.sightings"), true)
+            switchField(T("map.layer.harvests"), .harvests)
+            switchField(T("map.layer.sightings"), .sightings)
+            switchField(T("log.sittings"), .sittings)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func switchField(_ title: String, _ sightings: Bool) -> some View {
-        let isOn = showSightings == sightings
-        return Button { Haptics.tick(); focus.showsSightings = sightings } label: {
+    private func switchField(_ title: String, _ part: LogPart) -> some View {
+        let isOn = focus.logPart == part
+        return Button { Haptics.tick(); focus.logPart = part } label: {
             Text(title).jk(17, isOn ? .semibold : .regular).foregroundStyle(isOn ? AppRecipe.ink : AppRecipe.muted)
-                .lineLimit(1)
+                .lineLimit(1).minimumScaleFactor(0.7)
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
         }
@@ -113,9 +136,11 @@ struct LogView: View {
             Picker(T("log.year"), selection: Binding(get: { year }, set: { pickedYear = $0 == currentYear ? nil : $0 })) {
                 ForEach(years, id: \.self) { Text(HuntingYear.title(startYear: $0)).tag($0) }
             }
-            Picker(T("form.species"), selection: $filter) {
-                Text(T("log.allSpecies")).tag(Species?.none)
-                ForEach(usedSpecies) { Text($0.title).tag(Optional($0)) }
+            if !showSittings {
+                Picker(T("form.species"), selection: $filter) {
+                    Text(T("log.allSpecies")).tag(Species?.none)
+                    ForEach(usedSpecies) { Text($0.title).tag(Optional($0)) }
+                }
             }
             if reviere.count > 1 {
                 Picker(T("me.reviere"), selection: Binding(get: { activeRevier?.id }, set: { revierFilter = $0 })) {
@@ -184,7 +209,7 @@ struct LogView: View {
         layout {
             if let pictured {
                 let inside = places.filter { Geo.contains(pictured.boundary, $0.coord) }
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: 14) {
                     // Die Liste beginnt mit dem Neuesten: Das jüngste Stück ist der schwarze Punkt.
                     RevierCutout(boundary: pictured.boundary, spots: inside.enumerated().map {
                         SpotMark(coord: $0.element.coord, species: $0.element.species, isLatest: $0.offset == 0)
@@ -207,7 +232,7 @@ struct LogView: View {
             }
         }
         .padding(.top, 14)
-        .padding(.bottom, 8)
+        .padding(.bottom, 18)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
@@ -250,8 +275,8 @@ struct LogView: View {
                 .overlay { if pictured == nil { Text(T("map.example")).jk(15).foregroundStyle(AppRecipe.muted) } }
                 .frame(maxWidth: .infinity)
                 .padding(.bottom, 14)
-            Text(T(filtered ? "log.none.title" : "log.empty.title")).jk(26, .semibold).foregroundStyle(AppRecipe.ink)
-            Text(filtered ? periodLine : T("log.empty.message")).jk(16).foregroundStyle(AppRecipe.muted)
+            Text(T(filtered ? "log.none.title" : showSittings ? "log.sittings" : "log.empty.title")).jk(26, .semibold).foregroundStyle(AppRecipe.ink)
+            Text(filtered ? periodLine : T(showSittings ? "log.sittings.empty" : "log.empty.message")).jk(16).foregroundStyle(AppRecipe.muted)
             if filtered {
                 Button(T("log.filter.reset")) {
                     filter = nil
@@ -260,6 +285,8 @@ struct LogView: View {
                 }
                 .buttonStyle(.jkQuiet)
                 .padding(.top, 10)
+            } else if showSittings {
+                Button(T("log.sittings.open")) { focus.tab = "map" }.buttonStyle(.jkPrimary).padding(.top, 10)
             } else {
                 Button(T(showSightings ? "log.first.sighting" : "log.first.harvest")) { onEntry(showSightings ? .sighting : .harvest) }
                     .buttonStyle(.jkPrimary)
@@ -278,7 +305,7 @@ struct LogView: View {
         ([T("log.period", HuntingYear.title(startYear: year))] + filterNames).joined(separator: " · ")
     }
 
-    private var filterNames: [String] { [filter?.title, activeRevier?.name].compactMap { $0 } }
+    private var filterNames: [String] { [activeSpecies?.title, activeRevier?.name].compactMap { $0 } }
 
     /// Aufschlüsselung nach Geschlecht und Alter, wie sie in der Meldung steht: Name links, Zahl rechts.
     private var summary: some View {
@@ -321,7 +348,7 @@ struct LogView: View {
     private var harvestRows: some View {
         ForEach(yearHarvests) { h in
             Button { editingHarvest = h } label: {
-                LogRow(date: h.date, title: h.displayName, detail: detail(h.facilityID, h.date), weight: h.weightKg.map { T("form.kg", WeightInput.text($0)) },
+                LogRow(date: h.date, title: h.entryTitle, detail: detail(h.facilityID, h.date), weight: h.weightKg.map { T("form.kg", WeightInput.text($0)) },
                        wind: h.wind, hasPhoto: h.photo != nil)
             }
             .buttonStyle(.plain)
@@ -340,6 +367,45 @@ struct LogView: View {
             .ruled()
             .logRow()
             .swipeActions(allowsFullSwipe: false) { deleteButton(s) }
+        }
+    }
+
+    /// Zeit draußen im Jagdjahr. Ein Bild gibt es dazu nicht.
+    private var sittingSum: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(yearSittings.reduce(0) { $0 + $1.duration(now: $1.start) }.hoursMinutes).jk(44, .light).foregroundStyle(AppRecipe.ink)
+                .lineLimit(1).minimumScaleFactor(0.6)
+            Text(([T("log.year") + " " + HuntingYear.title(startYear: year)] + filterNames).joined(separator: ", ")).jk(15).foregroundStyle(AppRecipe.muted)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.top, 14)
+        .padding(.bottom, 18)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+
+    private var sittingRows: some View {
+        ForEach(yearSittings) { s in
+            Button { editingSitting = s } label: {
+                LogRow(date: s.start, title: s.seatName, detail: s.span, weight: s.duration(now: s.start).hoursMinutes)
+            }
+            .buttonStyle(.plain)
+            .ruled()
+            .logRow()
+            .swipeActions(allowsFullSwipe: false) {
+                Button(role: .destructive) { sittings.remove(s.id) } label: { Label(T("common.delete"), systemImage: "trash") }
+            }
+        }
+    }
+
+    /// Nur für Bildschirmfotos: drei beendete Ansitze an den Beispiel-Sitzen. Gespeichert wird dabei nichts.
+    private func showSampleSittings() {
+        focus.logPart = .sittings
+        guard ScreenshotSupport.isShot, sittings.finished.isEmpty else { return }
+        for (i, f) in facilities.filter(\.kind.isSeat).prefix(3).enumerated().reversed() {
+            let start = ScreenshotSupport.now.addingTimeInterval(-Double(i * 3 + 1) * 86_400 - 9_000)
+            sittings.begin(seatID: f.id, name: f.name, revierID: f.revierID, at: start)
+            sittings.finish(at: start.addingTimeInterval(Double(95 + i * 25) * 60))
         }
     }
 

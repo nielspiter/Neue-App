@@ -459,14 +459,6 @@
   "de": "Gute Windrichtungen: %@",
   "en": "Good wind directions: %@"
  },
- "seat.lastHarvest": {
-  "de": "Zuletzt: %1$@ am %2$@",
-  "en": "Last: %1$@ on %2$@"
- },
- "seat.lastSighting": {
-  "de": "%1$d × %2$@ gesehen am %3$@",
-  "en": "%1$d × %2$@ seen on %3$@"
- },
  "draw.title": {
   "de": "Revier zeichnen",
   "en": "Draw hunting ground"
@@ -788,8 +780,8 @@
   "en": "More than one ground"
  },
  "paywall.sub": {
-  "de": "Gratis bleiben ein Revier, acht Einrichtungen und alle Einträge. Premium öffnet beliebig viele, dazu Strecke je Sitz und als Tabelle.",
-  "en": "One ground, eight facilities and all entries stay free. Premium opens as many as you like, plus harvest per stand and as a table."
+  "de": "Beliebig viele Reviere und Einrichtungen, dazu die Strecke je Sitz und als Tabelle.",
+  "en": "As many grounds and facilities as you like, plus harvest per stand and as a table."
  },
  "paywall.b.wind": {
   "de": "Strecke je Sitz",
@@ -1675,10 +1667,6 @@
   "de": "braucht %@",
   "en": "needs %@"
  },
- "seat.turn.ok": {
-  "de": "Um %1$@ dreht der Wind auf %2$@. Das passt hier auch.",
-  "en": "At %1$@ the wind turns to %2$@. That works here too."
- },
  "seat.legend": {
   "de": "Grün im Ring: Wind aus %@ passt",
   "en": "Green on the ring: wind from %@ is good"
@@ -1738,6 +1726,110 @@
  "pay.renews.month": {
   "de": "Verlängert sich monatlich, kündbar bis 24 Stunden vorher.",
   "en": "Renews monthly, cancel up to 24 hours before."
+ },
+ "fit.longest": {
+  "de": "passt am längsten, bis %@",
+  "en": "good the longest, until %@"
+ },
+ "sit.fits.today": {
+  "de": "Passt heute",
+  "en": "Good today"
+ },
+ "sit.best.at": {
+  "de": "Beste Wahl, %@",
+  "en": "Best choice, %@"
+ },
+ "seat.goodWind": {
+  "de": "guter Wind",
+  "en": "good wind"
+ },
+ "seat.turn.also": {
+  "de": "Auch bei Wind aus %2$@ ab %1$@.",
+  "en": "Also with wind from the %2$@ from %1$@."
+ },
+ "seat.last.here": {
+  "de": "zuletzt hier, %@",
+  "en": "last here, %@"
+ },
+ "welcome.seat": {
+  "de": "Dein Sitz",
+  "en": "Your stand"
+ },
+ "welcome.wind": {
+  "de": "Wind aus Südwest",
+  "en": "Wind from the southwest"
+ },
+ "pay.line.today": {
+  "de": "gratis starten",
+  "en": "start free"
+ },
+ "pay.line.remind": {
+  "de": "Erinnerung",
+  "en": "Reminder"
+ },
+ "pay.line.remind.ask": {
+  "de": "Erinnerung auf Wunsch",
+  "en": "Reminder if you like"
+ },
+ "form.place.move": {
+  "de": "Ort verschieben",
+  "en": "Move place"
+ },
+ "sitting.begin": {
+  "de": "Ansitz beginnen",
+  "en": "Start sitting"
+ },
+ "sitting.finish": {
+  "de": "Ansitz beenden",
+  "en": "End sitting"
+ },
+ "sitting.switch": {
+  "de": "Hierher wechseln",
+  "en": "Switch to this stand"
+ },
+ "sitting.elsewhere": {
+  "de": "Ansitz läuft: %1$@, seit %2$@",
+  "en": "Sitting now: %1$@, since %2$@"
+ },
+ "sitting.since": {
+  "de": "Ansitz seit %@",
+  "en": "Sitting since %@"
+ },
+ "sitting.span": {
+  "de": "%1$@ bis %2$@",
+  "en": "%1$@ to %2$@"
+ },
+ "sitting.discard": {
+  "de": "Ansitz verwerfen",
+  "en": "Discard sitting"
+ },
+ "sitting.start": {
+  "de": "Beginn",
+  "en": "Start"
+ },
+ "sitting.end": {
+  "de": "Ende",
+  "en": "End"
+ },
+ "sitting.forgotten": {
+  "de": "Dieser Ansitz läuft schon sehr lange. Wann hast du ihn beendet?",
+  "en": "This sitting has been running for a very long time. When did you end it?"
+ },
+ "sitting.delete": {
+  "de": "Ansitz löschen",
+  "en": "Delete sitting"
+ },
+ "log.sittings": {
+  "de": "Ansitze",
+  "en": "Sittings"
+ },
+ "log.sittings.empty": {
+  "de": "Öffne auf der Karte einen Sitz und tippe auf „Ansitz beginnen“. Nach dem Beenden steht er hier.",
+  "en": "Open a stand on the map and tap “Start sitting”. Once you end it, it appears here."
+ },
+ "log.sittings.open": {
+  "de": "Zur Karte",
+  "en": "To the map"
  },
  "plist.NSLocationWhenInUseUsageDescription": {
   "de": "VentoMap zeigt deinen Standort auf der Karte und übernimmt ihn für neue Einträge. Er wird nur auf deinem iPhone gespeichert.",

@@ -29,7 +29,7 @@ func entryDates(calendar: Calendar = .current, now: Date = ScreenshotSupport.now
     return start...end.addingTimeInterval(-1)
 }
 
-/// Wildart wählen: Kacheln mit Trittsiegel für die drei zuletzt genutzten Arten, „Mehr“ öffnet die ganze Liste.
+/// Wildart wählen: Kreise mit Trittsiegel für die drei zuletzt genutzten Arten, „Mehr“ öffnet die ganze Liste.
 struct SpeciesTiles: View {
     let quick: [Species]
     let picked: Species?
@@ -50,13 +50,12 @@ struct SpeciesTiles: View {
     private func tile(_ species: Species?, title: String, isOn: Bool, action: @escaping () -> Void) -> some View {
         Button { Haptics.tick(); action() } label: {
             VStack(spacing: 8) {
-                TrackIcon(species: species, size: 42)
-                Text(title).jk(13.5, isOn ? .semibold : .medium).lineLimit(1).minimumScaleFactor(0.7)
+                TrackIcon(species: species, size: 40, color: isOn ? AppRecipe.onInk : AppRecipe.ink)
+                    .frame(width: 64, height: 64)
+                    .background(isOn ? AppRecipe.ink : AppRecipe.soft, in: Circle())
+                Text(title).jk(14, isOn ? .semibold : .medium).lineLimit(1).minimumScaleFactor(0.7).foregroundStyle(AppRecipe.ink)
             }
-            .foregroundStyle(AppRecipe.ink)
-            .padding(.horizontal, 7)
-            .frame(maxWidth: .infinity, minHeight: 96)
-            .jkChoice(isOn, radius: 18)
+            .frame(maxWidth: .infinity, minHeight: 92)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -74,6 +73,8 @@ private struct FormPage<Title: View, Content: View>: View {
     let missing: String?
     /// Gesetzt, solange die Zifferntastatur offen ist: „Fertig“ über den Tasten statt des Hauptknopfs.
     var endTyping: (() -> Void)?
+    /// Kartenstück oben: Titel und Kreuz liegen darüber, der Inhalt liegt als Blatt darunter. Bei sehr großer Schrift folgt es auf den Titel.
+    var hero: AnyView?
     let onSave: () -> Void
     @ViewBuilder var title: Title
     @ViewBuilder var content: Content
@@ -86,20 +87,26 @@ private struct FormPage<Title: View, Content: View>: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    HStack(alignment: .top, spacing: 10) {
-                        VStack(alignment: .leading, spacing: 0) { title }.frame(minHeight: 44)
-                        Spacer(minLength: 0)
-                        Button { dismiss() } label: { RoundIcon(symbol: "xmark") }
-                            .buttonStyle(.plain)
-                            .accessibilityLabel(T("common.cancel"))
+                    if let hero, !big {
+                        hero.overlay(alignment: .top) { head.padding(.horizontal, 20) }
+                        VStack(alignment: .leading, spacing: 0) { content }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.horizontal, 20)
+                            .padding(.top, 10)
+                            .jkSheet()
+                            .padding(.top, -PlaceCard.overlap)
+                    } else {
+                        head.padding(.horizontal, 20)
+                        if let hero { hero.padding(.top, 10) }
+                        VStack(alignment: .leading, spacing: 0) {
+                            content
+                            if big { saveButton.padding(.top, 24) }
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 20)
                     }
-                    .padding(.top, 2)
-                    content
-                    if big { saveButton.padding(.top, 24) }
                 }
                 .jkEnds(edge)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 20)
                 .padding(.bottom, 24)
             }
             .scrollDismissesKeyboard(.interactively)
@@ -117,6 +124,17 @@ private struct FormPage<Title: View, Content: View>: View {
             }
         }
         .tint(AppRecipe.ink)
+    }
+
+    private var head: some View {
+        HStack(alignment: .top, spacing: 10) {
+            VStack(alignment: .leading, spacing: 0) { title }.frame(minHeight: 44)
+            Spacer(minLength: 0)
+            Button { dismiss() } label: { RoundIcon(symbol: "xmark") }
+                .buttonStyle(.plain)
+                .accessibilityLabel(T("common.cancel"))
+        }
+        .padding(.top, 2)
     }
 
     private var saveButton: some View {
@@ -290,48 +308,150 @@ private struct NoteSheet: View {
     }
 }
 
-/// Kartenstück am Ort des Eintrags: das Trittsiegel der gewählten Art und die Fahne, mit der man dort saß.
+/// Wo auf dem Kartenstück der Sitz steht, damit Stück und Fahne daneben Platz haben.
+enum PlaceSpot {
+    /// Bildpunkte je Meter.
+    static let perMeter: CGFloat = 0.26
+    /// Weiter weg gehört der Sitz nicht mehr ins Bild.
+    static let reach = 300.0
+
+    /// `piece`: vom Sitz zum Stück in Bildpunkten. `toWest`: Die Fahne weht nach Westen, dann steht der Sitz rechts.
+    static func mid(width: CGFloat, piece: CGVector, toWest: Bool) -> CGPoint {
+        func fit(_ wanted: CGFloat, _ low: CGFloat, _ high: CGFloat, _ shift: CGFloat) -> CGFloat {
+            let from = low + max(-shift, 0), to = high - max(shift, 0)
+            return from <= to ? min(max(wanted, from), to) : (from + to) / 2
+        }
+        return CGPoint(x: fit(width * (toWest ? 0.67 : 0.33), 44, width - 44, piece.dx), y: fit(142, 104, 168, piece.dy))
+    }
+}
+
+/// Kartenstück am Ort des Eintrags: das Trittsiegel der gewählten Art und daneben der Sitz mit der Fahne, mit der man dort saß.
 private struct PlaceCard: View {
     let coord: Coord?
+    /// Gewählter Sitz.
+    let seat: Facility?
     let species: Species?
-    let isSeat: Bool
-    let fit: WindFit
     let wind: WindDir?
     let strength: Int?
+    let onMove: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    /// So weit liegt das Blatt über dem Bild.
+    static let overlap: CGFloat = 30
+    private var big: Bool { typeSize.isAccessibilitySize }
 
     var body: some View {
+        let near = coord.flatMap { c in seat.flatMap { $0.coord.distance(to: c) <= PlaceSpot.reach ? $0 : nil } }
+        // Weht die Fahne nach Westen, steht der Sitz rechts, damit sie ins Bild passt.
+        let toWest = wind.map { [WindDir.ne, .e, .se].contains($0) } ?? false
         GeometryReader { g in
-            if let coord {
-                // Weht die Fahne nach Westen, steht der Punkt rechts, damit sie ins Bild passt.
-                let west = wind.map { [WindDir.ne, .e, .se].contains($0) } ?? false
-                // Zieht sie nach oben, steht er tiefer, sonst höher: So ist die ganze Fahne zu sehen.
-                let up = cos((wind?.scentDegrees ?? 90) * .pi / 180)
-                let mid = CGPoint(x: g.size.width * (west ? 0.75 : 0.25), y: g.size.height * (0.44 + 0.2 * up))
-                let map = RevierFit(around: coord, meters: 500, radius: 100, mid: mid)
-                MapImage(fit: map, size: g.size)
-                Canvas { ctx, _ in
-                    if isSeat, let wind {
-                        WindArt.plume(ctx, at: mid, length: map.length(meters: ScentFlag.length(strength)), bearing: wind.scentDegrees,
-                                      color: fit == .unknown ? AppRecipe.ink : AppRecipe.flagColor(fit))
-                    }
-                    if let species { TrackArt.disc(ctx, species, at: mid, radius: 24, isLatest: true) }
-                }
-                if species == nil {
-                    Group {
-                        if isSeat { SeatPin(fit: fit, radius: 20) } else { Circle().fill(AppRecipe.ink).overlay(Circle().strokeBorder(AppRecipe.page, lineWidth: 3)).frame(width: 24, height: 24) }
-                    }
-                    .position(mid)
-                }
-                // Auf der Seite, auf der die Marke nicht steht.
-                MapCredit().modifier(Halo()).padding(.horizontal, 14).padding(.bottom, 8)
-                    .frame(width: g.size.width, height: g.size.height, alignment: west ? .bottomLeading : .bottomTrailing)
-            } else {
-                AppRecipe.soft
+            ZStack {
+                if let coord { ground(coord, near, toWest, g.size) } else { AppRecipe.soft }
+            }
+            .frame(width: g.size.width, height: g.size.height)
+        }
+        .frame(height: 246)
+        .clipped()
+        .accessibilityHidden(true)
+        .overlay(alignment: .top) {
+            if !big {
+                LinearGradient(stops: [.init(color: AppRecipe.page, location: 0), .init(color: AppRecipe.page.opacity(0.9), location: 0.5),
+                                       .init(color: AppRecipe.page.opacity(0), location: 1)], startPoint: .top, endPoint: .bottom)
+                    .frame(height: 92)
+                    .allowsHitTesting(false)
             }
         }
-        .frame(height: 110)
-        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-        .accessibilityHidden(true)
+        .overlay(alignment: .bottom) {
+            // Der Knopf auf der Seite, auf der die Marke nicht steht.
+            HStack(alignment: .bottom, spacing: 12) {
+                if toWest { moveButton } else { credit }
+                Spacer(minLength: 0)
+                if toWest { credit } else { moveButton }
+            }
+            .padding(.horizontal, 16)
+            .padding(.bottom, big ? 10 : Self.overlap + 10)
+        }
+    }
+
+    @ViewBuilder private var credit: some View {
+        if coord != nil { MapCredit().modifier(Halo()) }
+    }
+
+    private var moveButton: some View {
+        Button { Haptics.tap(); onMove() } label: {
+            Text(T(coord == nil ? "place.pick" : "form.place.move")).jk(15, .semibold).foregroundStyle(AppRecipe.ink)
+                .lineLimit(1).minimumScaleFactor(0.7)
+                .padding(.horizontal, 16)
+                .frame(minHeight: 44)
+                .jkFloat(Capsule())
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+    }
+
+    @ViewBuilder private func ground(_ coord: Coord, _ near: Facility?, _ toWest: Bool, _ size: CGSize) -> some View {
+        let anchor = near?.coord ?? coord
+        let flat = RevierFit(around: anchor, meters: 100, radius: 100 * PlaceSpot.perMeter, mid: .zero).point(coord)
+        let mid = PlaceSpot.mid(width: size.width, piece: CGVector(dx: flat.x, dy: flat.y), toWest: toWest)
+        let map = RevierFit(around: anchor, meters: 100, radius: 100 * PlaceSpot.perMeter, mid: mid)
+        let piece = CGPoint(x: mid.x + flat.x, y: mid.y + flat.y)
+        let fit = near?.fit(wind) ?? .unknown
+        // Liegt das Stück fast am Sitz, deckte es ihn zu: Dann steht nur das Stück da, und die Fahne kommt weiter vom Sitz.
+        let isApart = near != nil && hypot(flat.x, flat.y) >= 40
+        MapImage(fit: map, size: size)
+        Canvas { ctx, _ in
+            if near != nil, let wind {
+                WindArt.plume(ctx, at: mid, length: map.length(meters: ScentFlag.length(strength)), bearing: wind.scentDegrees,
+                              color: fit == .unknown ? AppRecipe.ink : AppRecipe.flagColor(fit))
+            }
+            if isApart || (near != nil && species == nil) { WindArt.seat(ctx, at: mid, radius: 15, fit: fit) }
+            if let species {
+                TrackArt.disc(ctx, species, at: piece, radius: isApart ? 23 : 27, isLatest: true)
+            } else if near == nil || isApart {
+                let dot = Path(ellipseIn: CGRect(x: piece.x - 11, y: piece.y - 11, width: 22, height: 22))
+                ctx.fill(dot, with: .color(AppRecipe.ink))
+                ctx.stroke(dot, with: .color(AppRecipe.page), lineWidth: 3)
+            }
+        }
+    }
+}
+
+/// Eine Wahl als grauer Streifen, das Gewählte als weißes Feld darin. Zweiter Tipp nimmt die Wahl zurück; ohne Wahl gibt es kein Feld.
+/// Bei sehr großer Schrift untereinander.
+private struct SegmentStrip<Value: Hashable>: View {
+    let items: [(value: Value, title: String)]
+    let picked: Value?
+    let onPick: (Value?) -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        if typeSize.isAccessibilitySize {
+            VStack(spacing: 6) {
+                ForEach(items, id: \.value) { item in
+                    SelectChip(title: item.title, selected: item.value == picked, fills: true) { onPick(item.value == picked ? nil : item.value) }
+                }
+            }
+        } else {
+            HStack(spacing: 0) { ForEach(items, id: \.value) { field($0.value, $0.title) } }
+                .padding(.horizontal, 3)
+                .background(AppRecipe.soft, in: Capsule())
+        }
+    }
+
+    private func field(_ value: Value, _ title: String) -> some View {
+        let isOn = value == picked
+        return Button { Haptics.tick(); onPick(isOn ? nil : value) } label: {
+            Text(title).jk(15, isOn ? .semibold : .medium).foregroundStyle(AppRecipe.ink)
+                .lineLimit(1).minimumScaleFactor(0.7)
+                .padding(.horizontal, 6)
+                .frame(maxWidth: .infinity, minHeight: 38)
+                .background { if isOn { Capsule().fill(AppRecipe.segment).shadow(color: .black.opacity(0.14), radius: 2, y: 1) } }
+                // Tippfläche 44, das Feld lässt oben und unten 3 frei.
+                .padding(.vertical, 3)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 }
 
@@ -371,6 +491,7 @@ struct HarvestForm: View {
     @State private var showPhoto = false
     @State private var pickPhoto = false
     @State private var picked: Coord?
+    @State private var pickPlace = false
     @State private var confirmDelete = false
     /// Vom Formular selbst vorgeschlagener Sitz (Umkreis 150 m); ein anders gewählter Sitz bestimmt den Ort.
     @State private var autoSeat: UUID?
@@ -388,10 +509,10 @@ struct HarvestForm: View {
 
     var body: some View {
         FormPage(save: editing == nil ? T("form.save.harvest") : T("form.update"), enabled: canSave, missing: missing,
-                 endTyping: weightFocused ? { weightFocused = false } : nil, onSave: save) {
+                 endTyping: weightFocused ? { weightFocused = false } : nil, hero: AnyView(placeCard), onSave: save) {
             FormTitle(text: editing == nil ? T("entry.harvest") : T("form.edit.harvest"))
         } content: {
-            placeSection.padding(.top, 8)
+            WhereWhenRow(title: seatFacility?.name ?? placeText ?? T("place.pick"), detail: summary, isMissing: coord == nil) { showDetails = true }
             speciesSection
             weightSection
             extras
@@ -405,6 +526,7 @@ struct HarvestForm: View {
                 // Ein anders gewählter Sitz bestimmt den Ort neu.
                 .onChange(of: seat) { _, _ in picked = nil }
         }
+        .sheet(isPresented: $pickPlace) { PlacePicker(start: coord) { picked = $0 } }
         .sheet(isPresented: $showAll) { SpeciesPicker(selection: species) { pick($0) } }
         .sheet(isPresented: $showNote) { NoteSheet(note: $note) }
         .sheet(isPresented: $showPhoto) { photoSheet }
@@ -434,13 +556,10 @@ struct HarvestForm: View {
     /// Der Wind von jetzt gehört nur zu einem Abschuss von eben, nicht zu einem nachgetragenen.
     private var isFresh: Bool { abs(date.timeIntervalSince(ScreenshotSupport.now)) <= 3 * 3600 }
 
-    private var placeSection: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            let f = facilities.first { $0.id == seat }
-            PlaceCard(coord: coord, species: species, isSeat: seatName != nil, fit: seatName == nil ? .unknown : f?.fit(entryWind) ?? .unknown,
-                      wind: entryWind, strength: entryStrength)
-            WhereWhenRow(title: f?.name ?? placeText ?? T("place.pick"), detail: summary, isMissing: coord == nil) { showDetails = true }
-        }
+    private var seatFacility: Facility? { facilities.first { $0.id == seat } }
+
+    private var placeCard: some View {
+        PlaceCard(coord: coord, seat: seatFacility, species: species, wind: entryWind, strength: entryStrength) { pickPlace = true }
     }
 
     /// „heute 9:41, Ansitz, Wind SW 3 Bft“
@@ -449,32 +568,21 @@ struct HarvestForm: View {
         return [date.entryTime, hunt.title, wind].compactMap { $0 }.joined(separator: ", ")
     }
 
-    /// Wildart als Kacheln, dann das Alter, dann das Geschlecht. Beides steht bei jedem Schalenwild, auch bei Frischling, Überläufer und Kitz.
+    /// Wildart als Kreise, dann das Alter, dann das Geschlecht. Beides steht bei jedem Schalenwild, auch bei Frischling, Überläufer und Kitz.
     private var speciesSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 8) {
             SpeciesTiles(quick: Species.quick(recent: harvests.map(\.species)), picked: species, onPick: pick) { showAll = true }
+                .padding(.bottom, species == nil ? 0 : 14)
             if let species {
                 // Zweiter Tipp nimmt die Wahl zurück.
                 if species.isHoofed {
-                    chipRow {
-                        ForEach(GameName.ages(for: species)) { a in
-                            SelectChip(title: GameName.ageTitle(species, a), selected: age == a, fills: true) { age = age == a ? .unknown : a }
-                        }
-                    }
+                    SegmentStrip(items: GameName.ages(for: species).map { (value: $0, title: GameName.ageTitle(species, $0)) },
+                                 picked: age == .unknown ? nil : age) { age = $0 ?? .unknown }
                 }
-                chipRow {
-                    ForEach([Sex.male, .female]) { s in
-                        SelectChip(title: s.title, selected: sex == s, fills: true) { sex = sex == s ? .unknown : s }
-                    }
-                }
+                SegmentStrip(items: [Sex.male, .female].map { (value: $0, title: $0.title) }, picked: sex == .unknown ? nil : sex) { sex = $0 ?? .unknown }
             }
         }
-        .padding(.top, 4)
-    }
-
-    private func chipRow(@ViewBuilder _ chips: () -> some View) -> some View {
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 6)) : AnyLayout(HStackLayout(spacing: 6))
-        return layout { chips() }
+        .padding(.top, 10)
     }
 
     /// Gewicht als große Zahl. Tipp auf die Zahl öffnet die Tasten.
@@ -509,7 +617,7 @@ struct HarvestForm: View {
             }
             if weightInvalid { Text(T("form.weight.invalid")).jk(13).foregroundStyle(AppRecipe.bad) }
         }
-        .padding(.top, 34)
+        .padding(.top, 32)
         .padding(.bottom, 22)
     }
 
@@ -599,6 +707,9 @@ struct HarvestForm: View {
                 sex = .female
                 age = .yearling
                 weight = "42"
+                // Stück und Sitz liegen getrennt, eine knappe Stunde nach dem Schuss.
+                picked = start?.offset(meters: 180, bearing: 110)
+                date = ScreenshotSupport.now.addingTimeInterval(-50 * 60)
             }
             return
         }
@@ -668,7 +779,7 @@ struct HarvestForm: View {
             context.insert(h)
             // Gleich zur Strecke: Dort steht das neue Stück obenan und als schwarzer Punkt im Revier.
             focus.seatID = nil
-            focus.showsSightings = false
+            focus.logPart = .harvests
             focus.tab = "log"
         }
         try? context.save()
@@ -721,6 +832,7 @@ struct SightingForm: View {
     @State private var note = ""
     @State private var showAll = false
     @State private var picked: Coord?
+    @State private var pickPlace = false
     @State private var showDetails = false
     @State private var showNote = false
     @State private var loaded = false
@@ -728,13 +840,14 @@ struct SightingForm: View {
 
     var body: some View {
         FormPage(save: editing == nil ? T("form.save.sighting") : T("form.update"), enabled: coord != nil && species != nil,
-                 missing: species == nil ? T("form.missing.species") : T("place.pick"), onSave: save) {
+                 missing: species == nil ? T("form.missing.species") : T("place.pick"), hero: AnyView(placeCard), onSave: save) {
             FormTitle(text: editing == nil ? T("entry.sighting") : T("form.edit.sighting"))
         } content: {
-            WhereWhenRow(title: facilities.first { $0.id == seat }?.name ?? placeText ?? T("place.pick"), detail: date.entryTime, isMissing: coord == nil) {
+            WhereWhenRow(title: seatFacility?.name ?? placeText ?? T("place.pick"), detail: date.entryTime, isMissing: coord == nil) {
                 showDetails = true
             }
             SpeciesTiles(quick: Species.quick(recent: sightings.map(\.species)), picked: species, onPick: { species = $0 }) { showAll = true }
+                .padding(.top, 10)
             StepRow(canLess: count > 1, canMore: count < 99, less: T("form.number"), more: T("form.number")) { count += $0 } middle: {
                 VStack(spacing: 2) {
                     Text("\(count)").jk(76, .light).monospacedDigit().foregroundStyle(AppRecipe.ink).lineLimit(1).minimumScaleFactor(0.6)
@@ -764,6 +877,7 @@ struct SightingForm: View {
             WhereWhenSheet(date: $date, seat: $seat, hunt: nil, facilities: facilities, place: placeText, coord: coord) { picked = $0 }
                 .onChange(of: seat) { _, _ in picked = nil }
         }
+        .sheet(isPresented: $pickPlace) { PlacePicker(start: coord) { picked = $0 } }
         .sheet(isPresented: $showAll) { SpeciesPicker(selection: species) { species = $0 } }
         .sheet(isPresented: $showNote) { NoteSheet(note: $note) }
         .confirmationDialog(T("form.delete.named", T("log.sighting.title", count, species?.title ?? T("entry.sighting"))), isPresented: $confirmDelete, titleVisibility: .visible) {
@@ -771,6 +885,13 @@ struct SightingForm: View {
             Button(T("common.cancel"), role: .cancel) {}
         }
         .onAppear(perform: load)
+    }
+
+    private var seatFacility: Facility? { facilities.first { $0.id == seat } }
+
+    /// Ohne Wind: Eine Sichtung merkt sich keinen.
+    private var placeCard: some View {
+        PlaceCard(coord: coord, seat: seatFacility, species: species, wind: nil, strength: nil) { pickPlace = true }
     }
 
     private func load() {

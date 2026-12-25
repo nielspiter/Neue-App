@@ -77,8 +77,11 @@ private struct WelcomePicture: View {
                 }
                 WindArt.plume(ctx, at: seat, length: large ? 232 : 270, bearing: WindDir.sw.scentDegrees, color: AppRecipe.flagGood, lineWidth: 2)
                 trail(ctx, from: seat)
+                arrow(ctx, to: seat)
             }
             SeatPin(fit: .good, radius: large ? 32 : 27).position(seat)
+            label("welcome.seat", x: seat.x + (large ? 44 : 40), y: seat.y + (large ? 10 : 8))
+            label("welcome.wind", x: 20, y: seat.y + (large ? 68 : 62))
             Text(T("welcome.track")).font(.system(size: large ? 24 : 17, weight: .semibold)).foregroundStyle(AppRecipe.ink)
                 .lineLimit(1).fixedSize().modifier(Halo())
                 .offset(x: 20, y: seat.y + (large ? -98 : -117))
@@ -88,7 +91,7 @@ private struct WelcomePicture: View {
                 .offset(y: seat.y + (large ? -262 : -274))
         }
         .overlay(alignment: .top) { fade(.top, 60) }
-        .overlay(alignment: .bottom) { fade(.bottom, 90) }
+        .overlay(alignment: .bottom) { fade(.bottom, 40) }
         .clipped()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(T("q.hero"))
@@ -103,6 +106,26 @@ private struct WelcomePicture: View {
             let side: CGFloat = i % 2 == 0 ? 6 : -6
             let p = CGPoint(x: seat.x + (-50 + 158 * t + side * 0.7) * k, y: seat.y + (-140 - 160 * t - 12 * sin(t * .pi) + side * 0.7) * k)
             TrackArt.mark(ctx, .reh, at: p, size: 22, color: AppRecipe.ink, turn: 45)
+        }
+    }
+
+    /// Beschriftung, oben links angesetzt.
+    private func label(_ key: String, x: CGFloat, y: CGFloat) -> some View {
+        Text(T(key)).font(.system(size: large ? 24 : 17, weight: .semibold)).foregroundStyle(AppRecipe.ink)
+            .lineLimit(1).fixedSize().modifier(Halo())
+            .offset(x: x, y: y)
+    }
+
+    /// Der Wind kommt aus Südwest auf den Sitz zu: Er ist die Ursache des Bildes.
+    private func arrow(_ ctx: GraphicsContext, to seat: CGPoint) {
+        let e = CGFloat(0.5).squareRoot(), near: CGFloat = large ? 42 : 36, far = near + 42
+        let tip = CGPoint(x: seat.x - near * e, y: seat.y + near * e)
+        var path = Path()
+        path.move(to: CGPoint(x: seat.x - far * e, y: seat.y + far * e))
+        path.addLine(to: tip)
+        path.addLines([CGPoint(x: tip.x - 12, y: tip.y), tip, CGPoint(x: tip.x, y: tip.y + 12)])
+        for (color, width) in [(AppRecipe.page, CGFloat(7)), (AppRecipe.ink, CGFloat(3))] {
+            ctx.stroke(path, with: .color(color), style: StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round))
         }
     }
 

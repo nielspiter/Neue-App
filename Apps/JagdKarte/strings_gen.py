@@ -60,7 +60,6 @@ S = {
  "seat.rings": ("Ringe 100–300 m", "Rings 100–300 m"),
  "seat.noWinds": ("Noch keine guten Windrichtungen eingetragen.", "No good wind directions yet."),
  "seat.goodWinds": ("Gute Windrichtungen: %@", "Good wind directions: %@"),
- "seat.lastHarvest": ("Zuletzt: %1$@ am %2$@", "Last: %1$@ on %2$@"), "seat.lastSighting": ("%1$d × %2$@ gesehen am %3$@", "%1$d × %2$@ seen on %3$@"),
  # Revier zeichnen
  "draw.title": ("Revier zeichnen", "Draw hunting ground"),
  "draw.hint": ("Schiebe die Karte, bis eine Ecke der Grenze im Fadenkreuz liegt. Punkte: %d", "Move the map until a corner of the boundary is in the crosshair. Points: %d"),
@@ -111,7 +110,7 @@ S = {
  "me.deleteAll": ("Alle Daten löschen", "Delete all data"), "me.deleteAll.q": ("Alle Reviere, Einrichtungen und Einträge löschen?", "Delete all grounds, facilities and entries?"),
  # Bezahlseite
  "paywall.headline": ("Mehr als ein Revier", "More than one ground"),
- "paywall.sub": ("Gratis bleiben ein Revier, acht Einrichtungen und alle Einträge. Premium öffnet beliebig viele, dazu Strecke je Sitz und als Tabelle.", "One ground, eight facilities and all entries stay free. Premium opens as many as you like, plus harvest per stand and as a table."),
+ "paywall.sub": ("Beliebig viele Reviere und Einrichtungen, dazu die Strecke je Sitz und als Tabelle.", "As many grounds and facilities as you like, plus harvest per stand and as a table."),
  "paywall.b.wind": ("Strecke je Sitz", "Harvest per stand"), "paywall.b.export": ("Streckenliste als Tabelle", "Harvest list as table"),
  "paywall.free": ("Gratis bleiben ein Revier, acht Einrichtungen, Strecke, Sichtungen und „Welcher Sitz passt heute?“. Das Kartenbild kommt von Apple-Karten und braucht Netz; deine Einträge gehen immer auch ohne Netz.", "Free forever: one ground, eight facilities, harvests, sightings and “Which stand fits today?”. Map imagery comes from Apple Maps and needs a connection; your entries always work offline."),
  # Fragebogen
@@ -342,7 +341,6 @@ S = {
  # Meisterentwurf 25.12.2026: Lichtband, Gründe, Rose, ohne Netz, Bezahlseite
  "fit.toLastLight": ("passt bis zum letzten Licht", "good until last light"),
  "fit.needs": ("braucht %@", "needs %@"),
- "seat.turn.ok": ("Um %1$@ dreht der Wind auf %2$@. Das passt hier auch.", "At %1$@ the wind turns to %2$@. That works here too."),
  "seat.legend": ("Grün im Ring: Wind aus %@ passt", "Green on the ring: wind from %@ is good"),
  "light.dark": ("dunkel", "dark"),
  "net.off": ("Kein Netz, Sitze und Einträge sind da", "No connection, stands and entries still work"),
@@ -358,6 +356,33 @@ S = {
  "pay.step.month": ("%@ für den ersten Monat", "%@ for the first month"),
  "pay.renews.year": ("Verlängert sich jährlich, kündbar bis 24 Stunden vorher.", "Renews yearly, cancel up to 24 hours before."),
  "pay.renews.month": ("Verlängert sich monatlich, kündbar bis 24 Stunden vorher.", "Renews monthly, cancel up to 24 hours before."),
+ # Entwurf „neun“ 25.12.2026: Beste Wahl mit Grund, Sitzseite, laufender Ansitz, Probezeit als Strich
+ "fit.longest": ("passt am längsten, bis %@", "good the longest, until %@"),
+ "sit.fits.today": ("Passt heute", "Good today"),
+ "sit.best.at": ("Beste Wahl, %@", "Best choice, %@"),
+ "seat.goodWind": ("guter Wind", "good wind"),
+ "seat.turn.also": ("Auch bei Wind aus %2$@ ab %1$@.", "Also with wind from the %2$@ from %1$@."),
+ "seat.last.here": ("zuletzt hier, %@", "last here, %@"),
+ "welcome.seat": ("Dein Sitz", "Your stand"),
+ "welcome.wind": ("Wind aus Südwest", "Wind from the southwest"),
+ "pay.line.today": ("gratis starten", "start free"),
+ "pay.line.remind": ("Erinnerung", "Reminder"),
+ "pay.line.remind.ask": ("Erinnerung auf Wunsch", "Reminder if you like"),
+ "form.place.move": ("Ort verschieben", "Move place"),
+ "sitting.begin": ("Ansitz beginnen", "Start sitting"),
+ "sitting.finish": ("Ansitz beenden", "End sitting"),
+ "sitting.switch": ("Hierher wechseln", "Switch to this stand"),
+ "sitting.elsewhere": ("Ansitz läuft: %1$@, seit %2$@", "Sitting now: %1$@, since %2$@"),
+ "sitting.since": ("Ansitz seit %@", "Sitting since %@"),
+ "sitting.span": ("%1$@ bis %2$@", "%1$@ to %2$@"),
+ "sitting.discard": ("Ansitz verwerfen", "Discard sitting"),
+ "sitting.start": ("Beginn", "Start"),
+ "sitting.end": ("Ende", "End"),
+ "sitting.forgotten": ("Dieser Ansitz läuft schon sehr lange. Wann hast du ihn beendet?", "This sitting has been running for a very long time. When did you end it?"),
+ "sitting.delete": ("Ansitz löschen", "Delete sitting"),
+ "log.sittings": ("Ansitze", "Sittings"),
+ "log.sittings.empty": ("Öffne auf der Karte einen Sitz und tippe auf „Ansitz beginnen“. Nach dem Beenden steht er hier.", "Open a stand on the map and tap “Start sitting”. Once you end it, it appears here."),
+ "log.sittings.open": ("Zur Karte", "To the map"),
 }
 
 PLIST = {

@@ -22,6 +22,7 @@ struct EntryRequest: Identifiable {
 struct RootView: View {
     @Environment(CoreServices.self) private var core
     @Environment(LocationProvider.self) private var location
+    @Environment(SittingLog.self) private var sittings
     @Environment(\.modelContext) private var context
     @Environment(\.dynamicTypeSize) private var typeSize
     @Query private var reviere: [Revier]
@@ -89,6 +90,12 @@ struct RootView: View {
     private var revierLocked: Bool { !core.purchases.hasAccess && reviere.count >= AppRecipe.freeReviere }
     private var facilityLocked: Bool { !core.purchases.hasAccess && facilities.count >= AppRecipe.freeFacilities }
 
+    /// Sitz des laufenden Ansitzes; nicht nach einem vergessenen und nicht, wenn der Sitz gelöscht ist.
+    private var runningSeat: UUID? {
+        guard let id = sittings.running?.seatID, !sittings.isForgotten(now: ScreenshotSupport.now) else { return nil }
+        return facilities.contains { $0.id == id } ? id : nil
+    }
+
     /// Ort für [+]: auf der Karte die Kartenmitte (dort schaut man hin), sonst der eigene Standort.
     private var here: Coord? { (focus.tab == "map" ? focus.center : nil) ?? location.last }
 
@@ -103,7 +110,9 @@ struct RootView: View {
             if facilityLocked { focus.showsPremium = true; return }
             request = EntryRequest(kind: kind, coord: coord ?? here, facilityID: nil)
         case .harvest, .sighting:
-            request = EntryRequest(kind: kind, coord: coord ?? (facilityID == nil ? here : nil), facilityID: facilityID)
+            // Läuft ein Ansitz, übernimmt das Plus seinen Sitz. Ein langer Druck auf die Karte nennt dagegen selbst den Ort.
+            let seat = facilityID ?? (coord == nil ? runningSeat : nil)
+            request = EntryRequest(kind: kind, coord: coord ?? (seat == nil ? here : nil), facilityID: seat)
         }
     }
 }
