@@ -15,12 +15,18 @@ Ton und Text werden von der App nie übertragen.
 - Aufbau (Meisterbau 25.12.2026, Welt „Hellzeile“): eigene Menüleiste `AppShell` (über die volle Breite „Aufnehmen“, darunter vier
   Bereiche mit Wort) · Einstieg in drei Schritten (`WelcomeView`: Beispiel, wofür, die zwei Fragen des iPhones) · eigene Bezahlseite
   `PlusView` · alle Seiten auf einem Seitenstapel (`RootView`) · Grund weiß, Überschriften in Gantari, Fließtext in der Systemschrift.
-- Farbregel: Kopiertinte gehört nur dem gesprochenen Wort (Streifen, Ring, Faden, laufende Aufnahme). Alles zum Tippen ist Tinte.
+- Farbregel: Kopiertinte gehört nur dem, was andere gesagt haben (Streifen, Ring, Faden). Rot steht nur für die laufende Aufnahme
+  (Punkt am Wort und Schreibpunkt), deren Spur und Faden sind grau. Alles zum Tippen ist Tinte.
 - Der Faden (`SoundThread`): Vom Ring im Streifen läuft eine Linie zu genau dem Satz, der dort gesagt wurde. Auf der Startseite zur
-  markierten Stelle, in der Abschrift zum laufenden Absatz (groß), in der Zusammenfassung zur nächsten Aufgabe. Ohne eindeutige
+  markierten Stelle, in der Abschrift zum laufenden Absatz
+  (alle Absätze gleich groß, beim Abspielen treten die anderen zurück), in der Zusammenfassung bis ins Kästchen der nächsten Aufgabe. Ohne eindeutige
   Stelle kein Ring und kein Faden.
 - Bezahlseite in zwei Fassungen: Kann das iPhone zusammenfassen, zeigt sie eine Aufgabe und nennt die Voraussetzung (Apple
   Intelligence, ab iOS 26); sonst wirbt sie nicht damit und sagt es vor dem Kauf.
+- Betrag und Tag der Abbuchung stehen immer direkt am Kaufknopf (`PlusPlan.due`), der Zeitstrahl (`ChargeLine`) wiederholt sie nur.
+- Größte Schrift: Startseite, Abschrift, Zusammenfassung und Bezahlseite wachsen bis zur letzten Stufe mit; `FitText` macht einen
+  Text nur so viel kleiner, dass sein längstes Wort in eine Zeile passt. Die übrigen Seiten sind weiter begrenzt.
+- „Wer spricht?“: „Weiß ich nicht“ lässt einen Absatz offen und geht weiter, „Später weiter“ schließt das Blatt; Vergebenes ist gesichert.
 - Technik: `AVAudioEngine` → m4a (mono, 44,1 kHz, 64 kbit/s, bleibt bei Kopfhörer-Wechsel gleich); Abschrift nur auf dem Gerät:
   ab iOS 26 `SpeechAnalyzer`, wenn das Sprachpaket geladen ist, sonst `SFSpeechRecognizer` mit
   `requiresOnDeviceRecognition = true`. Zusammenfassung über `FoundationModels` (iOS 26), Abschnitt für Abschnitt.
@@ -28,19 +34,19 @@ Ton und Text werden von der App nie übertragen.
 - Verlässlichkeit (22.12.): Anruf/Siri/Kopfhörer halten an und setzen von selbst fort (`Recorder`), sonst Mitteilung.
   Absturzschutz: Zwischenstand und 10-s-Teilstücke in `Application Support/Rescue`, Rettung beim nächsten Start (`Rescue`).
   „Abschrift neu erstellen“ aus der Tondatei (`FileTranscriber`).
-- Markenzeichen: **Gesprächsstreifen** (`Band`, `BandLayout`, `ConversationBand`): oben die anderen, unten „Ich“, ohne Namen grau
-  in der Mitte. Je Absatz ein Stück, so lang wie gesprochen; ab 80 Stücken zusammengefasst. Der zweite Ton für weitere Personen steht
-  nur dort, wo daneben die Namen stehen (Abschrift, „Wer spricht?“). Fähnchen = markiert, gestrichelte Lücke = kein Ton. In der
+- Markenzeichen: **Gesprächsstreifen** (`Band`, `BandLayout`, `ConversationBand`): eine Reihe je Stimme (`BandRows`), unten „Ich“, ohne
+  Namen grau in der Mitte. Je Absatz ein Stück, so lang wie gesprochen; ab 80 Stücken zusammengefasst. Ab vier Personen teilen sich
+  alle weiteren die mittlere Reihe. Fähnchen = markiert, gestrichelte Lücke = kein Ton. In der
   Abschrift zugleich Abspielleiste, in der Suche mit voll gefärbten Fundstellen. Bei der Aufnahme graue Spur unter einem festen
   Schreibpunkt (`RecordingTrack`, die letzten 5 Minuten).
 - Schutz: Blatt „Sind alle einverstanden?“ mit Satz zum Vorlesen vor jeder Aufnahme (ab Werk an, unter Profil abschaltbar, vor der
   allerersten immer), dazu während der ganzen Aufnahme die Zeile „Alle sind einverstanden“ (ist die Frage abgeschaltet: als Frage).
 - Datenblatt (in der App unter Profil): gespeichert Ton, Text, Ordner, Einstellungen; übertragen: nichts.
 - Datenschutz/Hilfe: `docs/wortlaut/privacy.html`, `docs/wortlaut/support.html` (Name/Anschrift/E-Mail fehlen noch).
-- Bildschirmfotos: `screenshots.txt`, 01 bis 10 heißen wie die Bilder des Entwurfs. Beispiele: `-seedDemo YES` (ersetzt immer alles
+- Bildschirmfotos: `screenshots.txt`, 01 bis 14 heißen wie die Bilder des Entwurfs „neun“. Beispiele: `-seedDemo YES` (ersetzt immer alles
   Frühere), leer: `-seedEmpty YES`, fester Tag: `-shotDay 2026-12-17`; dazu `-startTab`, `-openFirst`, `-openNumber`, `-shotTime`,
   `-shotTab`, `-shotSheet`, `-shotRecord`, `-shotConsent`, `-shotEnd`,
-  `-shotScrolled`, `-shotAI` (Bezahlseite mit Zusammenfassung), `-demoBreak` (Unterbrechung ohne Ton).
+  `-shotMiddle`, `-shotPlan monthly` (Bezahlseite), `-shotScrolled`, `-shotAI` (Bezahlseite mit Zusammenfassung), `-demoBreak` (Unterbrechung ohne Ton).
 
 ## Offen
 - Live-Aktivität (Pause/Stopp auf dem Sperrbildschirm), Widget, Kurzbefehl für den Action-Button (eigenes Ziel).

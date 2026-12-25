@@ -13,6 +13,7 @@ struct ConversationsView: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.modelContext) private var context
     @Environment(\.openPlus) private var openPlus
+    @Environment(\.dynamicTypeSize) private var typeSize
     /// Vor dem Löschen wird gefragt: Der Ton lässt sich nicht zurückholen.
     @State private var toDelete: Conversation?
     @State private var deleteFailed = false
@@ -40,14 +41,14 @@ struct ConversationsView: View {
 
     private var list: some View {
         List {
-            Text(T("home.title")).paperTitle().plainRow(top: 12, bottom: 6)
+            homeTitle.plainRow(top: 12, bottom: 6)
             if rescued != Rescue.Report() { rescuedNote.plainRow(top: 6, bottom: 8) }
             if showsPack { packNote.plainRow(top: 6, bottom: 8) }
             if conversations.isEmpty {
                 emptyState.plainRow(top: 40, bottom: 12)
             }
             if let newest = conversations.first {
-                openButton(newest) { newestEntry(newest) }.plainRow(top: 16, bottom: 26).id("newest")
+                openButton(newest) { newestEntry(newest) }.plainRow(top: 16, bottom: 22).id("newest")
                 ForEach(conversations.dropFirst()) { conversation in
                     openButton(conversation) { ConversationRow(conversation: conversation, now: now) }.plainRow()
                 }
@@ -69,6 +70,12 @@ struct ConversationsView: View {
         .alert(T("me.delete.failed"), isPresented: $deleteFailed) { Button(T("common.ok")) {} }
     }
 
+    /// Wächst als einzige Hauptüberschrift bis zur größten Stufe mit: Darunter wächst auch der Satz so weit.
+    private var homeTitle: some View {
+        FitText(text: T("home.title"), size: 34, weight: .semibold, style: .largeTitle).foregroundStyle(P.ink)
+            .accessibilityAddTraits(.isHeader)
+    }
+
     private func openButton<Row: View>(_ conversation: Conversation, @ViewBuilder label: () -> Row) -> some View {
         Button { path.append(conversation) } label: { label() }
             .buttonStyle(.plain)
@@ -84,24 +91,26 @@ struct ConversationsView: View {
         let band = BandCache.band(for: conversation)
         let highlight = BandCache.highlight(for: conversation)
         return VStack(alignment: .leading, spacing: 0) {
-            ConversationHeading(conversation: conversation, now: now, size: 23, number: 23)
-            if conversations.count == 1 {
-                // Nur beim allerersten Gespräch: was der Streifen zeigt.
-                Text(BandWho.firstTime(BandCache.people(for: conversation))).font(.subheadline).foregroundStyle(P.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 14)
+            ConversationHeading(conversation: conversation, now: now, isLarge: true)
+            if !typeSize.isAccessibilitySize {
+                HStack(alignment: .top, spacing: 12) {
+                    BandLegend(people: BandCache.people(for: conversation))
+                    Text(DurationText.full(conversation.duration)).font(.subheadline).monospacedDigit().foregroundStyle(P.muted)
+                        .lineLimit(1).fixedSize()
+                }
+                .padding(.top, 4)
             }
             if let highlight {
                 SoundThread(band: band, ring: highlight.time) {
-                    VStack(alignment: .leading, spacing: 5) {
+                    VStack(alignment: .leading, spacing: 4) {
                         ThreadCaption(name: highlight.speaker.map { Speaker.display($0) } ?? T("home.unnamed"),
                                       detail: highlight.isMarked ? T("home.marked") : nil, isUnnamed: highlight.speaker == nil)
-                        Text(highlight.text).threadSentence(27)
+                        ThreadSentence(text: highlight.text, size: 27)
                     }
                 }
-                .padding(.top, 16)
+                .padding(.top, 15)
             } else {
-                ConversationBand(band: band).padding(.top, 16)
+                ConversationBand(band: band).padding(.top, 15)
             }
         }
         .contentShape(Rectangle())

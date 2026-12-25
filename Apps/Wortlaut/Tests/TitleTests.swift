@@ -90,17 +90,17 @@ final class TitleTests: XCTestCase {
         XCTAssertEqual(own.title, "Anruf bei Oma")
     }
 
-    // MARK: Hinweis unter dem Kaufknopf
+    // MARK: Zeile am Kaufknopf
 
-    /// Der Tag der ersten Abbuchung, das Jahr und der Betrag stehen in jeder Sprache da.
-    func testFinePrintNamesTheDayOfTheCharge() {
+    /// Der Tag der ersten Abbuchung und der Betrag stehen in jeder Sprache da.
+    func testDueLineNamesTheDayOfTheCharge() {
         let saved = UserDefaults.standard.string(forKey: AppLanguageChoice.storageKey)
         defer { UserDefaults.standard.set(saved, forKey: AppLanguageChoice.storageKey) }
         let today = Date(timeIntervalSince1970: 1_797_940_800) // 22.12.2026
         for code in AppLanguageChoice.codes {
             UserDefaults.standard.set(code, forKey: AppLanguageChoice.storageKey)
-            let text = PlusPlan.finePrint(isYearly: true, price: "29,99 €", trialDays: 7, today: today)
-            XCTAssertTrue(text.contains("29") && text.contains("2026") && text.contains("29,99 €"), "\(code): \(text)")
+            let text = PlusPlan.due(isYearly: true, price: "4,99 €", trialDays: 7, today: today)
+            XCTAssertTrue(text.contains("29") && text.contains("4,99 €"), "\(code): \(text)")
             XCTAssertTrue(T("plus.f.needs").contains("Apple Intelligence") && T("plus.f.noSummary").contains("Apple Intelligence"), code)
         }
     }

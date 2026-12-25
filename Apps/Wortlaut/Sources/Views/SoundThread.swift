@@ -9,7 +9,6 @@ struct SoundThread<Content: View>: View {
     let ring: Double?
     var lane: CGFloat = 14
     var showsFlags = true
-    var separatesOthers = false
     /// So weit unter dem Streifen läuft der Faden nach links.
     var depth: CGFloat = 16
     /// Tipp auf den Streifen, als Zeit im Gespräch.
@@ -18,18 +17,27 @@ struct SoundThread<Content: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            ThreadStrip(band: band, ring: ring, lane: lane, showsFlags: showsFlags, separatesOthers: separatesOthers, onTap: onTap)
+            ThreadStrip(band: band, ring: ring, lane: lane, showsFlags: showsFlags, onTap: onTap)
             content
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.leading, ring == nil ? 0 : ThreadPath.indent)
                 .padding(.top, depth + 14)
         }
-        .overlay {
+        .overlayPreferenceValue(ThreadEnd.self) { box in
             if let ring {
-                ThreadCanvas(band: band, ring: ring, lane: lane, showsFlags: showsFlags, separatesOthers: separatesOthers, depth: depth)
+                GeometryReader { geo in
+                    ThreadCanvas(band: band, ring: ring, lane: lane, showsFlags: showsFlags, depth: depth, box: box.map { geo[$0] })
+                }
+                .allowsHitTesting(false)
             }
         }
     }
+}
+
+/// Ein Kästchen meldet hier die Mitte seiner linken Kante: Dort endet der Faden.
+struct ThreadEnd: PreferenceKey {
+    static var defaultValue: Anchor<CGPoint>? { nil }
+    static func reduce(value: inout Anchor<CGPoint>?, nextValue: () -> Anchor<CGPoint>?) { value = value ?? nextValue() }
 }
 
 /// Der Streifen allein; ein Tipp meldet die Stelle.
@@ -38,11 +46,10 @@ struct ThreadStrip: View {
     let ring: Double?
     var lane: CGFloat = 14
     var showsFlags = true
-    var separatesOthers = false
     var onTap: ((Double) -> Void)?
 
     var body: some View {
-        let strip = ConversationBand(band: band, ring: ring, lane: lane, showsFlags: showsFlags, separatesOthers: separatesOthers)
+        let strip = ConversationBand(band: band, ring: ring, lane: lane, showsFlags: showsFlags)
         if let onTap {
             GeometryReader { geo in
                 strip
@@ -52,7 +59,7 @@ struct ThreadStrip: View {
                         onTap(BandLayout(band).time(at: Double(place.x / geo.size.width)))
                     }
             }
-            .frame(height: ConversationBand.height(lane: lane, showsFlags: showsFlags, hasRing: ring != nil))
+            .frame(height: ConversationBand.height(of: band, lane: lane, showsFlags: showsFlags, hasRing: ring != nil))
         } else {
             strip
         }
@@ -65,17 +72,19 @@ struct ThreadCanvas: View {
     let ring: Double
     var lane: CGFloat = 14
     var showsFlags = true
-    var separatesOthers = false
     var depth: CGFloat = 16
     /// Der Inhalt darunter führt den Faden selbst weiter (Abschrift): Dann läuft er bis zur Unterkante.
     var runsOut = false
+    /// Der Faden endet in diesem Kästchen (Mitte seiner linken Kante) statt an der letzten Zeile.
+    var box: CGPoint?
 
     var body: some View {
         Canvas { context, size in
-            let top = ConversationBand.top(lane: lane, showsFlags: showsFlags, hasRing: true)
-            let place = ConversationBand.place(of: ring, in: band, layout: BandLayout(band), width: size.width, lane: lane, middle: top + lane + 1)
-            let color = ConversationBand.ringColor(band.voice(at: ring), separatesOthers: separatesOthers)
-            let path = ThreadPath.path(from: place, turn: top + lane * 2 + 2 + depth, to: runsOut ? size.height + 2 : size.height - 4)
+            let rows = BandRows(band, lane: lane)
+            let top = ConversationBand.top(rows, showsFlags: showsFlags, hasRing: true)
+            let place = ConversationBand.place(of: ring, in: band, layout: BandLayout(band), width: size.width, rows: rows, top: top)
+            let color = ConversationBand.ringColor(band.voice(at: ring))
+            let path = ThreadPath.path(from: place, turn: top + rows.height + depth, to: runsOut ? size.height + 2 : size.height - 4, box: box)
             context.stroke(path, with: .color(color), style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
             ConversationBand.drawRing(at: place, color: color, in: context)
         }
@@ -90,7 +99,8 @@ enum ThreadPath {
     static let indent: CGFloat = 22
 
     /// Vom Punkt senkrecht nach unten, bei `turn` im Bogen nach links bis zum Rand, dann senkrecht am Text entlang.
-    static func path(from dot: CGPoint, turn: CGFloat, to bottom: CGFloat) -> Path {
+    /// Mit `box` biegt er am Ende nach rechts in die Mitte des Kästchens.
+    static func path(from dot: CGPoint, turn: CGFloat, to bottom: CGFloat, box: CGPoint? = nil) -> Path {
         let left: CGFloat = 1.5
         var path = Path()
         path.move(to: dot)
@@ -100,7 +110,14 @@ enum ThreadPath {
         path.addQuadCurve(to: CGPoint(x: dot.x - arc, y: turn), control: CGPoint(x: dot.x, y: turn))
         path.addLine(to: CGPoint(x: left + arc, y: turn))
         path.addQuadCurve(to: CGPoint(x: left, y: turn + arc), control: CGPoint(x: left, y: turn))
-        path.addLine(to: CGPoint(x: left, y: max(turn + arc, bottom)))
+        guard let box else {
+            path.addLine(to: CGPoint(x: left, y: max(turn + arc, bottom)))
+            return path
+        }
+        let bend = min(12, max(0, box.y - turn - arc), max(0, box.x - left))
+        path.addLine(to: CGPoint(x: left, y: box.y - bend))
+        path.addQuadCurve(to: CGPoint(x: left + bend, y: box.y), control: CGPoint(x: left, y: box.y))
+        path.addLine(to: CGPoint(x: box.x, y: box.y))
         return path
     }
 }
@@ -128,15 +145,76 @@ struct ThreadCaption: View {
     }
 }
 
-extension Text {
-    /// Der große Satz am Faden (Gantari). Er wächst mit, bis noch zwei, drei Wörter in eine Zeile passen, und wird nie gekürzt.
-    func threadSentence(_ size: CGFloat, spacing: CGFloat = 3) -> some View {
-        font(AppRecipe.Typo.gantari(size, .regular, relativeTo: .title))
+/// Der große Satz am Faden (Gantari). Er wächst bis zur größten Stufe mit und wird nie gekürzt.
+struct ThreadSentence: View {
+    let text: String
+    let size: CGFloat
+    var spacing: CGFloat = 3
+    var style: Font.TextStyle = .title
+    /// Einzug zusätzlich zu dem des Fadens.
+    var inset: CGFloat = 0
+
+    var body: some View {
+        FitText(text: text, size: size, style: style, inset: ThreadPath.indent + inset)
             .foregroundStyle(AppRecipe.Palette.ink)
             .lineSpacing(spacing)
             .multilineTextAlignment(.leading)
-            .fixedSize(horizontal: false, vertical: true)
-            // Größer passten lange Wörter („Eisentabletten“) nicht mehr in eine Zeile.
-            .quietText()
+    }
+}
+
+/// Aufgabe mit Kästchen, in dem der Faden endet. Das Kästchen sitzt auf der Mitte der ersten Zeile; bei sehr großer Schrift steht
+/// es darüber, damit der Satz die ganze Breite hat.
+struct TaskAtThread<Box: View, Detail: View>: View {
+    let text: String
+    let size: CGFloat
+    @ViewBuilder let box: Box
+    @ViewBuilder let detail: Detail
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @ScaledMetric(relativeTo: .title) private var hundred: CGFloat = 100
+
+    var body: some View {
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 10) {
+                box.anchorPreference(key: ThreadEnd.self, value: .leading) { $0 }
+                words
+            }
+        } else {
+            HStack(alignment: .top, spacing: 14) {
+                box.anchorPreference(key: ThreadEnd.self, value: .leading) { $0 }
+                    // Zeilenhöhe rund 1,25 der Schriftgröße.
+                    .padding(.top, max(0, (size * 0.0125 * hundred - TaskBox.side) / 2))
+                words
+            }
+        }
+    }
+
+    private var words: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            ThreadSentence(text: text, size: size, inset: typeSize.isAccessibilitySize ? 0 : TaskBox.side + 14)
+            detail
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// Das Kästchen einer Aufgabe.
+struct TaskBox: View {
+    var isDone = false
+    static let side: CGFloat = 28
+    @Environment(\.dynamicTypeSize) private var typeSize
+    private typealias P = AppRecipe.Palette
+
+    var body: some View {
+        let side: CGFloat = typeSize.isAccessibilitySize ? 44 : Self.side
+        let shape = RoundedRectangle(cornerRadius: side * 0.28, style: .continuous)
+        ZStack {
+            shape.fill(isDone ? P.ink : P.card)
+            if isDone {
+                Image(systemName: "checkmark").font(.system(size: side * 0.54, weight: .bold)).foregroundStyle(P.paper)
+            } else {
+                shape.strokeBorder(P.ink, lineWidth: 1.8)
+            }
+        }
+        .frame(width: side, height: side)
     }
 }

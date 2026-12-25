@@ -53,7 +53,7 @@
 "speaker.new" = "Nieuwe naam";
 "speaker.everywhere" = "Voor alle alinea’s van deze spreker";
 "speaker.remove" = "Naam verwijderen";
-"summary.onDevice" = "Samengevat op deze iPhone";
+"summary.onDevice" = "Samengevat op deze iPhone. Vergelijk het met het transcript.";
 "summary.available" = "Uw iPhone kan dit gesprek zelf samenvatten, zonder iets te versturen.";
 "summary.make" = "Samenvatting maken";
 "summary.working" = "Bezig met samenvatten …";
@@ -261,8 +261,6 @@
 "plus.trialDays" = "%d dagen gratis";
 "plus.cta" = "Verder met Fonotinta Plus";
 "plus.cta.trial" = "%d dagen gratis proberen";
-"plus.fine" = "%@. Wordt automatisch verlengd tot u opzegt. Opzeggen kan altijd bij Apple.";
-"plus.fine.trial" = "Eerste afschrijving op %1$@: %2$@. Wordt jaarlijks verlengd. Opzegbaar bij Apple tot 24 uur ervoor.";
 "plus.reminder" = "Herinnering op %@.";
 "plus.line.free" = "gratis";
 "plus.line.reminder" = "Herinnering";
@@ -317,17 +315,16 @@
 "speaker.done" = "Benoemde alinea’s: %d";
 "speaker.undo" = "Ongedaan maken";
 "speaker.alternate" = "Vanaf hier om de beurt";
-"speaker.next" = "Daarna";
 "speaker.rest.one" = "Ook voor de alinea erna";
 "speaker.rest" = "Ook voor de %d alinea’s erna";
-"speaker.skip" = "Overslaan";
+"speaker.skip" = "Weet ik niet";
 "time.minutes" = "%d minuten";
 "gap.clock" = "Van %@ tot %@ uur.";
 "gap.times" = "De tijden tellen alleen wat is opgenomen. Daarom gaat het verder bij %@.";
 "summary.todo" = "Te doen";
 "summary.talked" = "Besproken";
 "summary.jump" = "Naar %@";
-"folders.hint" = "Boven spreken de anderen, onder u.";
+"folders.hint" = "Uw eigen stem staat altijd onderaan.";
 "home.sample" = "Voorbeeld: boven de anderen, onder u";
 "me.total.one" = "uit 1 gesprek, alleen op deze iPhone";
 "me.total" = "uit %d gesprekken, alleen op deze iPhone";
@@ -336,22 +333,31 @@
 "me.backup" = "Alleen uw eigen iPhone-reservekopie, zoals iCloud, bevat ook geluid en tekst.";
 "me.datasheet.open" = "Gegevensblad bekijken";
 "plus.noTrial" = "zonder gratis dagen";
-"plus.fine.trial.monthly" = "Eerste afschrijving op %1$@: %2$@. Wordt maandelijks verlengd. Opzegbaar bij Apple tot 24 uur ervoor.";
 
 /* Meisterentwurf (25.12.2026): ein Streifen, ein Faden */
-"q.welcome.names" = "Wie er sprak, vult u daarna zelf in: boven de anderen, onder u.";
+"q.welcome.names" = "Wie er sprak, vult u daarna zelf in.";
 "q.welcome.local" = "Geluid en tekst blijven op deze iPhone.";
 "home.marked" = "gemarkeerd";
 "home.unnamed" = "Nog zonder namen";
-"home.strip.names" = "De strook toont het hele gesprek: boven %@, onder u.";
-"home.strip.unnamed" = "De strook toont het hele gesprek. Vul in wie er spreekt, dan staan de anderen boven en u onder.";
-"band.who" = "Boven %@, onder u";
-"band.who.others" = "Boven %@";
 "plus.title.todo" = "Daarna weten wat u moet doen";
-"plus.sample" = "Voorbeeld: artsbezoek";
-"plus.f.week" = "onbeperkt in plaats van %d per week";
-"plus.f.count" = "onbeperkt in plaats van %d";
-"plus.f.files" = "ook als pdf en ondertitels";
-"plus.f.summary" = "kan op deze iPhone";
-"plus.f.needs" = "Vereist Apple Intelligence, vanaf iOS 26";
+"plus.sample" = "Voorbeeld uit een artsbezoek";
+"plus.f.needs" = "met Apple Intelligence, vanaf iOS 26";
 "plus.f.noSummary" = "Samenvatting: nu niet op deze iPhone. Vereist Apple Intelligence, vanaf iOS 26.";
+
+/* Entwurf „neun“ (25.12.2026): Betrag und Tag am Knopf, je Stimme eine Reihe */
+"plus.f.tasks" = "Taken en kernpunten";
+"plus.f.unlimited" = "Onbeperkt gesprekken en mappen";
+"plus.f.instead" = "in plaats van %1$d gesprekken per week en %2$d mappen. Delen ook als pdf en ondertitels.";
+"plus.choose" = "Kies een prijs";
+"plus.line.charge" = "Afschrijving";
+"plus.line.firstCharge" = "eerste afschrijving %@";
+"plus.due.trial" = "Vandaag gratis, vanaf %1$@ %2$@";
+"plus.due.trial.short" = "vanaf %1$@\n%2$@";
+"plus.due.yearly" = "Vandaag %@, daarna elk jaar";
+"plus.due.monthly" = "Vandaag %@, daarna elke maand";
+"plus.renews.yearly.trial" = "Wordt jaarlijks verlengd. Opzegbaar bij Apple tot 24 uur voor de afschrijving.";
+"plus.renews.monthly.trial" = "Wordt maandelijks verlengd. Opzegbaar bij Apple tot 24 uur voor de afschrijving.";
+"plus.renews.yearly" = "Wordt jaarlijks verlengd. Opzegbaar bij Apple tot 24 uur voor de volgende afschrijving.";
+"plus.renews.monthly" = "Wordt maandelijks verlengd. Opzegbaar bij Apple tot 24 uur voor de volgende afschrijving.";
+"speaker.listen" = "Beluisteren";
+"speaker.later" = "Later verder";

@@ -219,9 +219,8 @@ struct HitGroup {
 
     func voice(of hit: TranscriptSearch.Hit) -> Band.Voice {
         guard segments.indices.contains(hit.segmentIndex) else { return .unknown }
-        let voice = Band.voice(of: segments[hit.segmentIndex], in: Band.voices(in: segments))
         // Dieselbe Farbe wie im Streifen darüber.
-        return voice == .third ? .first : voice
+        return Band.voice(of: segments[hit.segmentIndex], in: Band.voices(in: segments))
     }
 }
 

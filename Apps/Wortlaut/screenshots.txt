@@ -1,5 +1,5 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
-# 01 bis 10: dieselben Namen wie die Bilder des Entwurfs (Meisterbau); leere Seiten zuerst.
+# 01 bis 14: dieselben Namen wie die Bilder des Entwurfs „neun“; leere Seiten zuerst.
 light
 leer -shotStage 2 -seedEmpty YES -shotDay 2026-12-17
 01-einstieg -shotStage 0
@@ -7,18 +7,19 @@ einstieg-nutzung -shotStage 0 -shotQuestion 1
 einstieg-fragen -shotStage 0 -shotQuestion 2
 einverstanden -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -shotConsent YES
 07-bezahlseite -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -showPaywall YES -shotAI YES
+14-bezahlseite-monatlich -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -showPaywall YES -shotAI YES -shotPlan monthly
 07b-bezahlseite-ohne-ki -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -showPaywall YES
-10-erstes-gespraech -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -demoCount 1
+erstes-gespraech -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -demoCount 1
 02-gespraeche -shotStage 2 -seedDemo YES -shotDay 2026-12-17
 03-aufnahme -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -shotRecord YES
 04-abschrift -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -shotTime 222 -shotPlaying YES
 05-zusammenfassung -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -shotTab summary
-06-ordner -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -startTab folders
-08-gespraeche-gross -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-09-gespraeche-gross-gerollt -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -shotScrolled YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+ordner -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -startTab folders
+09-gespraeche-gross -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10-gespraeche-gross-gerollt -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -shotScrolled YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 unterbrochen -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -shotRecord YES -shotState call
 abschrift-anfang -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES
-wer-spricht -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -demoNaming YES -shotSheet speaker
+06-wer-spricht -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -demoNaming YES -shotSheet speaker
 luecke -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -demoBreak YES -shotTime 298
 suche -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -startTab search -shotSearch Tabletten
 profil -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -startTab me
@@ -55,8 +56,9 @@ profil-franzoesisch -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -startTab me 
 07b-bezahlseite-ohne-ki-polnisch -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -showPaywall YES -wortlaut.appLanguage pl -wortlaut.language pl-PL
 # Größte Schrift
 gross-abschrift -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -shotTime 222 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-gross-bezahlseite -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -showPaywall YES -shotAI YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-gross-bezahlseite-unten -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -showPaywall YES -shotAI YES -shotEnd YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+11-bezahlseite-gross -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -showPaywall YES -shotAI YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+12-bezahlseite-gross-preise -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -showPaywall YES -shotAI YES -shotMiddle YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+13-bezahlseite-gross-tage -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -showPaywall YES -shotAI YES -shotEnd YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-bezahlseite-ohne-ki -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-leer -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-einstieg -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
@@ -71,7 +73,7 @@ gross-suche -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -startTab search -sho
 gross-ich -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -startTab me -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-gespraeche-polnisch -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -wortlaut.appLanguage pl -wortlaut.language pl-PL -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
 dark
-dunkel-gespraeche -shotStage 2 -seedDemo YES -shotDay 2026-12-17
+08-gespraeche-dunkel -shotStage 2 -seedDemo YES -shotDay 2026-12-17
 dunkel-ordner -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -startTab folders
 dunkel-zusammenfassung -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -shotTab summary
 dunkel-einstieg -shotStage 0

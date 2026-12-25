@@ -53,7 +53,7 @@
 "speaker.new" = "New name";
 "speaker.everywhere" = "For all paragraphs by this speaker";
 "speaker.remove" = "Remove name";
-"summary.onDevice" = "Summarised on this iPhone";
+"summary.onDevice" = "Summarised on this iPhone. Please check it against the transcript.";
 "summary.available" = "Your iPhone can summarise this conversation by itself, without uploading anything.";
 "summary.make" = "Create summary";
 "summary.working" = "Summarising …";
@@ -261,8 +261,6 @@
 "plus.trialDays" = "Free for %d days";
 "plus.cta" = "Continue with Fonotinta Plus";
 "plus.cta.trial" = "Try free for %d days";
-"plus.fine" = "%@. Renews automatically until you cancel. Cancel anytime with Apple.";
-"plus.fine.trial" = "First charge on %1$@: %2$@. Renews yearly. Cancel with Apple up to 24 hours before.";
 "plus.reminder" = "Reminder on %@.";
 "plus.line.free" = "free";
 "plus.line.reminder" = "Reminder";
@@ -317,17 +315,16 @@
 "speaker.done" = "Paragraphs named: %d";
 "speaker.undo" = "Undo";
 "speaker.alternate" = "Take turns from here";
-"speaker.next" = "Up next";
 "speaker.rest.one" = "Also for the paragraph after it";
 "speaker.rest" = "Also for the %d paragraphs after it";
-"speaker.skip" = "Skip";
+"speaker.skip" = "Not sure";
 "time.minutes" = "%d minutes";
 "gap.clock" = "%@ to %@.";
 "gap.times" = "The times only count what was recorded. That’s why it continues at %@.";
 "summary.todo" = "To do";
 "summary.talked" = "Discussed";
 "summary.jump" = "Go to %@";
-"folders.hint" = "Others speak on top, you below.";
+"folders.hint" = "Your own voice is always at the bottom.";
 "home.sample" = "Example: others on top, you below";
 "me.total.one" = "from 1 conversation, only on this iPhone";
 "me.total" = "from %d conversations, only on this iPhone";
@@ -336,22 +333,31 @@
 "me.backup" = "Only your own iPhone backup, such as iCloud, includes audio and text.";
 "me.datasheet.open" = "View data sheet";
 "plus.noTrial" = "no free days";
-"plus.fine.trial.monthly" = "First charge on %1$@: %2$@. Renews monthly. Cancel with Apple up to 24 hours before.";
 
 /* Meisterentwurf (25.12.2026): ein Streifen, ein Faden */
-"q.welcome.names" = "You add who was speaking afterwards: others on top, you below.";
+"q.welcome.names" = "You add who spoke afterwards.";
 "q.welcome.local" = "Audio and text stay on this iPhone.";
 "home.marked" = "marked";
 "home.unnamed" = "No names yet";
-"home.strip.names" = "The strip shows the whole conversation: %@ on top, you below.";
-"home.strip.unnamed" = "The strip shows the whole conversation. Once you add who is speaking, the others are on top and you are below.";
-"band.who" = "%@ on top, you below";
-"band.who.others" = "%@ on top";
 "plus.title.todo" = "Know what to do next";
-"plus.sample" = "Example: doctor’s visit";
-"plus.f.week" = "unlimited, not %d a week";
-"plus.f.count" = "unlimited, not %d";
-"plus.f.files" = "also as PDF and subtitles";
-"plus.f.summary" = "works on this iPhone";
-"plus.f.needs" = "Needs Apple Intelligence, iOS 26 or later";
+"plus.sample" = "Example from a doctor’s visit";
+"plus.f.needs" = "with Apple Intelligence, iOS 26 or later";
 "plus.f.noSummary" = "Summary: not on this iPhone at the moment. It needs Apple Intelligence, iOS 26 or later.";
+
+/* Entwurf „neun“ (25.12.2026): Betrag und Tag am Knopf, je Stimme eine Reihe */
+"plus.f.tasks" = "Tasks and key points";
+"plus.f.unlimited" = "Unlimited conversations and folders";
+"plus.f.instead" = "instead of %1$d conversations a week and %2$d folders. Share as PDF and subtitles too.";
+"plus.choose" = "Choose a price";
+"plus.line.charge" = "Charge";
+"plus.line.firstCharge" = "first charge %@";
+"plus.due.trial" = "Free today, then %2$@ from %1$@";
+"plus.due.trial.short" = "from %1$@\n%2$@";
+"plus.due.yearly" = "%@ today, then every year";
+"plus.due.monthly" = "%@ today, then every month";
+"plus.renews.yearly.trial" = "Renews yearly. Cancel with Apple up to 24 hours before the charge.";
+"plus.renews.monthly.trial" = "Renews monthly. Cancel with Apple up to 24 hours before the charge.";
+"plus.renews.yearly" = "Renews yearly. Cancel with Apple up to 24 hours before the next charge.";
+"plus.renews.monthly" = "Renews monthly. Cancel with Apple up to 24 hours before the next charge.";
+"speaker.listen" = "Listen";
+"speaker.later" = "Finish later";

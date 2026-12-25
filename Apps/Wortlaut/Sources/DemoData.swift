@@ -10,7 +10,7 @@ enum DemoData {
     }
 
     /// Legt Ordner und Gespräche an und gibt sie zurück, das neueste zuerst. `-demoFresh YES`: das neueste ist frisch
-    /// aufgenommen (ohne Namen, ohne Ordner), `-demoNaming YES`: die ersten 18 Absätze haben schon Namen, `-demoGap YES`: mit
+    /// aufgenommen (ohne Namen, ohne Ordner), `-demoNaming YES`: die ersten 5 Absätze haben schon Namen, `-demoGap YES`: mit
     /// einer Stelle ohne Text, `-demoBreak YES`: mit einer Unterbrechung ohne Ton, `-demoCount 2`: nur die ersten zwei.
     @MainActor
     @discardableResult
@@ -66,7 +66,7 @@ enum DemoData {
         if defaults.bool(forKey: "demoNaming") {
             first.segments = first.segments.enumerated().map { index, segment in
                 var plain = segment
-                if index >= 18 { plain.speaker = nil }
+                if index >= 5 { plain.speaker = nil }
                 return plain
             }
         }

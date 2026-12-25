@@ -53,7 +53,7 @@
 "speaker.new" = "Nouveau nom";
 "speaker.everywhere" = "Pour tous les paragraphes de cet intervenant";
 "speaker.remove" = "Retirer le nom";
-"summary.onDevice" = "Résumé sur cet iPhone";
+"summary.onDevice" = "Résumé sur cet iPhone. Veuillez comparer avec la transcription.";
 "summary.available" = "Votre iPhone peut résumer lui-même cette conversation, sans rien transmettre.";
 "summary.make" = "Créer un résumé";
 "summary.working" = "Résumé en cours …";
@@ -261,8 +261,6 @@
 "plus.trialDays" = "%d jours d’essai gratuit";
 "plus.cta" = "Continuer avec Fonotinta Plus";
 "plus.cta.trial" = "Essayer %d jours gratuitement";
-"plus.fine" = "%@. Renouvellement automatique jusqu’à résiliation, possible à tout moment auprès d’Apple.";
-"plus.fine.trial" = "Premier prélèvement le %1$@ : %2$@. Renouvellement annuel. Résiliable auprès d’Apple jusqu’à 24 heures avant.";
 "plus.reminder" = "Rappel le %@.";
 "plus.line.free" = "gratuit";
 "plus.line.reminder" = "Rappel";
@@ -317,17 +315,16 @@
 "speaker.done" = "Paragraphes nommés : %d";
 "speaker.undo" = "Annuler";
 "speaker.alternate" = "En alternance à partir d’ici";
-"speaker.next" = "Ensuite";
 "speaker.rest.one" = "Aussi pour le paragraphe suivant";
 "speaker.rest" = "Aussi pour les %d paragraphes suivants";
-"speaker.skip" = "Passer";
+"speaker.skip" = "Je ne sais pas";
 "time.minutes" = "%d minutes";
 "gap.clock" = "De %@ à %@.";
 "gap.times" = "Les temps ne comptent que ce qui est enregistré. C’est pourquoi la suite reprend à %@.";
 "summary.todo" = "À faire";
 "summary.talked" = "Points abordés";
 "summary.jump" = "Aller à %@";
-"folders.hint" = "En haut, les autres parlent ; en bas, vous.";
+"folders.hint" = "Votre propre voix est toujours en bas.";
 "home.sample" = "Exemple : les autres en haut, vous en bas";
 "me.total.one" = "dans 1 conversation, uniquement sur cet iPhone";
 "me.total" = "dans %d conversations, uniquement sur cet iPhone";
@@ -336,22 +333,31 @@
 "me.backup" = "Seule la sauvegarde de votre iPhone, iCloud par exemple, contient aussi le son et le texte.";
 "me.datasheet.open" = "Voir la fiche des données";
 "plus.noTrial" = "sans jours gratuits";
-"plus.fine.trial.monthly" = "Premier prélèvement le %1$@ : %2$@. Renouvellement mensuel. Résiliable auprès d’Apple jusqu’à 24 heures avant.";
 
 /* Meisterentwurf (25.12.2026): ein Streifen, ein Faden */
-"q.welcome.names" = "Vous indiquez ensuite qui parlait : les autres en haut, vous en bas.";
+"q.welcome.names" = "Vous indiquez ensuite qui a parlé.";
 "q.welcome.local" = "Le son et le texte restent sur cet iPhone.";
 "home.marked" = "marqué";
 "home.unnamed" = "Encore sans noms";
-"home.strip.names" = "La bande montre toute la conversation : %@ en haut, vous en bas.";
-"home.strip.unnamed" = "La bande montre toute la conversation. Indiquez qui parle : les autres passent en haut, vous en bas.";
-"band.who" = "%@ en haut, vous en bas";
-"band.who.others" = "%@ en haut";
 "plus.title.todo" = "Savoir ensuite quoi faire";
-"plus.sample" = "Exemple : chez le médecin";
-"plus.f.week" = "illimitées au lieu de %d par semaine";
-"plus.f.count" = "illimités au lieu de %d";
-"plus.f.files" = "aussi en PDF et sous-titres";
-"plus.f.summary" = "possible sur cet iPhone";
-"plus.f.needs" = "Nécessite Apple Intelligence, dès iOS 26";
+"plus.sample" = "Exemple d’un rendez-vous médical";
+"plus.f.needs" = "avec Apple Intelligence, dès iOS 26";
 "plus.f.noSummary" = "Résumé : pas sur cet iPhone pour le moment. Il nécessite Apple Intelligence, dès iOS 26.";
+
+/* Entwurf „neun“ (25.12.2026): Betrag und Tag am Knopf, je Stimme eine Reihe */
+"plus.f.tasks" = "Tâches et points clés";
+"plus.f.unlimited" = "Conversations et dossiers illimités";
+"plus.f.instead" = "au lieu de %1$d conversations par semaine et %2$d dossiers. Partage aussi en PDF et sous-titres.";
+"plus.choose" = "Choisir un tarif";
+"plus.line.charge" = "Prélèvement";
+"plus.line.firstCharge" = "premier prélèvement %@";
+"plus.due.trial" = "Gratuit aujourd’hui, puis %2$@ dès le %1$@";
+"plus.due.trial.short" = "dès le %1$@\n%2$@";
+"plus.due.yearly" = "%@ aujourd’hui, puis chaque année";
+"plus.due.monthly" = "%@ aujourd’hui, puis chaque mois";
+"plus.renews.yearly.trial" = "Renouvellement annuel. Résiliable auprès d’Apple jusqu’à 24 heures avant le prélèvement.";
+"plus.renews.monthly.trial" = "Renouvellement mensuel. Résiliable auprès d’Apple jusqu’à 24 heures avant le prélèvement.";
+"plus.renews.yearly" = "Renouvellement annuel. Résiliable auprès d’Apple jusqu’à 24 heures avant le prochain prélèvement.";
+"plus.renews.monthly" = "Renouvellement mensuel. Résiliable auprès d’Apple jusqu’à 24 heures avant le prochain prélèvement.";
+"speaker.listen" = "Écouter";
+"speaker.later" = "Plus tard";

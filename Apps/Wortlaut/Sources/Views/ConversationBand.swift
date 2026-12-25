@@ -1,8 +1,31 @@
 import SwiftUI
 import PhotoCore
 
-/// Der Gesprächsstreifen, Markenzeichen von Fonotinta: ein Gespräch als Hin und Her. Die anderen stehen über der Mittellinie,
-/// „Ich“ darunter, grau in der Mitte, wer noch keinen Namen hat. Er füllt immer die volle Breite: je Absatz ein Stück, genau so
+/// Die Reihen eines Streifens: Jede Stimme hat ihre eigene, „Ich“ liegt immer unten. Zwei Reihen sind es mindestens, damit sich die
+/// Höhe beim Vergeben der Namen nicht ändert. Ab vier Personen teilen sich alle weiteren die Reihe der dritten Stimme.
+struct BandRows: Equatable {
+    static let gap: CGFloat = 2
+    let voices: [Band.Voice]
+    /// Höhe einer Reihe. Drei Reihen sind flacher, der Streifen bleibt fast gleich hoch.
+    let lane: CGFloat
+
+    init(_ band: Band, lane: CGFloat) {
+        let hasThird = band.spans.contains { $0.voice == .third }
+        voices = !hasThird ? [.first, .me] : band.spans.contains { $0.voice == .me } ? [.first, .third, .me] : [.first, .third]
+        self.lane = voices.count > 2 && lane >= 8 ? (lane * 0.66).rounded(.down) : lane
+    }
+
+    var height: CGFloat { CGFloat(voices.count) * (lane + Self.gap) - Self.gap }
+
+    /// Oberkante der Reihe einer Stimme; ohne Namen liegt sie auf der Mittellinie.
+    func top(of voice: Band.Voice) -> CGFloat {
+        guard let row = voices.firstIndex(of: voice) else { return (height - lane) / 2 }
+        return CGFloat(row) * (lane + Self.gap)
+    }
+}
+
+/// Der Gesprächsstreifen, Markenzeichen von Fonotinta: ein Gespräch als Hin und Her. Jede Stimme hat ihre Reihe, „Ich“ die unterste;
+/// grau in der Mitte liegt, wer noch keinen Namen hat. Er füllt immer die volle Breite: je Absatz ein Stück, genau so
 /// lang, wie gesprochen wurde. Fähnchen schweben über markierten Stellen, der Ring zeigt die Stelle, um die es geht. Fundstellen
 /// stehen in voller Farbe, der Rest tritt zurück. Der Faden zum Satz kommt von `SoundThread`.
 struct ConversationBand: View {
@@ -11,54 +34,58 @@ struct ConversationBand: View {
     var ring: Double?
     /// Fundstellen in Sekunden: Ihre Stücke bleiben voll gefärbt, alle anderen verblassen.
     var hits: [Double] = []
-    /// Höhe einer Spur; über und unter der Mittellinie liegt je eine.
+    /// Höhe einer Reihe bei zwei Stimmen.
     var lane: CGFloat = 14
     var showsFlags = true
-    /// Weitere Personen im zweiten Ton. Nur dort, wo daneben steht, wem er gehört; sonst sind alle anderen Kopiertinte.
-    var separatesOthers = false
 
     /// Platz für die Fähnchen: 15 hoch, 5 über dem Streifen.
     static let flagRoom: CGFloat = 20
     static let ringRadius: CGFloat = 11
+    /// Reihe der Miniatur in den Listen.
+    static let smallLane: CGFloat = 5
     private typealias P = AppRecipe.Palette
 
     /// Freier Raum über dem Streifen, damit Fähnchen und Ring ganz zu sehen sind.
-    static func top(lane: CGFloat, showsFlags: Bool, hasRing: Bool) -> CGFloat {
-        max(showsFlags ? flagRoom : 0, hasRing ? max(0, ringRadius - lane / 2) : 0)
+    static func top(_ rows: BandRows, showsFlags: Bool, hasRing: Bool) -> CGFloat {
+        max(showsFlags ? flagRoom : 0, hasRing ? max(0, ringRadius - rows.lane / 2) : 0)
     }
 
-    static func height(lane: CGFloat, showsFlags: Bool, hasRing: Bool) -> CGFloat {
-        top(lane: lane, showsFlags: showsFlags, hasRing: hasRing) + lane * 2 + 2 + (hasRing ? max(0, ringRadius - lane / 2) : 0)
+    static func height(of band: Band, lane: CGFloat, showsFlags: Bool, hasRing: Bool) -> CGFloat {
+        let rows = BandRows(band, lane: lane)
+        return top(rows, showsFlags: showsFlags, hasRing: hasRing) + rows.height + (hasRing ? max(0, ringRadius - rows.lane / 2) : 0)
     }
 
     var body: some View {
         Canvas { context, size in draw(in: context, size: size) }
-            .frame(height: Self.height(lane: lane, showsFlags: showsFlags, hasRing: ring != nil))
+            .frame(height: Self.height(of: band, lane: lane, showsFlags: showsFlags, hasRing: ring != nil))
             .frame(maxWidth: .infinity)
             .accessibilityHidden(true)
     }
 
     private func draw(in context: GraphicsContext, size: CGSize) {
         let layout = BandLayout(band)
-        let pieces = Self.calm(layout.pieces(of: band), width: size.width, separatesOthers: separatesOthers)
-        let top = Self.top(lane: lane, showsFlags: showsFlags, hasRing: ring != nil)
-        let middle = top + lane + 1
+        let rows = BandRows(band, lane: lane)
+        let isSmall = lane <= Self.smallLane
+        let least: CGFloat = isSmall ? 4 : 2
+        let pieces = Self.calm(layout.pieces(of: band), width: size.width, isSmall: isSmall)
+        let top = Self.top(rows, showsFlags: showsFlags, hasRing: ring != nil)
+        let middle = top + rows.height / 2
         context.fill(Path(CGRect(x: 0, y: middle - 0.75, width: size.width, height: 1.5)), with: .color(P.line))
         let lit = hits.isEmpty ? nil : Set(hits.compactMap { layout.piece(at: $0, voice: band.voice(at: $0), in: pieces) })
-        let ringPlace = ring.map { Self.place(of: $0, in: band, layout: layout, width: size.width, lane: lane, middle: middle) }
-        let ringTop = ring.map { Self.laneTop(band.voice(at: $0) ?? .unknown, lane: lane, middle: middle) }
-        // Wo die Spur vorher endete: Zwischen zwei Stücken bleibt immer eine sichtbare Lücke.
+        let ringPlace = ring.map { Self.place(of: $0, in: band, layout: layout, width: size.width, rows: rows, top: top) }
+        let ringTop = ring.map { top + rows.top(of: band.voice(at: $0) ?? .unknown) }
+        // Wo die Reihe vorher endete: Zwischen zwei Stücken bleibt immer eine sichtbare Lücke.
         var ends: [CGFloat: CGFloat] = [:]
         for (index, piece) in pieces.enumerated() {
-            let laneY = Self.laneTop(piece.voice, lane: lane, middle: middle)
-            var rect = rect(of: piece, laneY: laneY, width: size.width)
+            let laneY = top + rows.top(of: piece.voice)
+            var rect = rect(of: piece, laneY: laneY, lane: rows.lane, width: size.width, least: least)
             if let end = ends[laneY], rect.minX < end + 1.8 {
-                let from = min(end + 1.8, size.width - 2)
-                rect = CGRect(x: from, y: laneY, width: max(2, rect.maxX - from), height: lane)
+                let from = min(end + 1.8, size.width - least)
+                rect = CGRect(x: from, y: laneY, width: max(least, rect.maxX - from), height: rows.lane)
             }
             ends[laneY] = rect.maxX
-            // Der Ring steht frei: In seiner Spur bleiben neben ihm nur Stücke, die noch als Stück zu lesen sind; in der
-            // anderen Spur weicht das Stück, durch das sein Faden läuft.
+            // Der Ring steht frei: In seiner Reihe bleiben neben ihm nur Stücke, die noch als Stück zu lesen sind; in den Reihen
+            // darunter weicht das Stück, durch das sein Faden läuft.
             let hidden: ClosedRange<CGFloat>? = ringPlace.map { place in
                 let half: CGFloat = laneY == ringTop ? Self.ringRadius + 1 : laneY > (ringTop ?? 0) ? 3.5 : 0
                 return (place.x - half)...(place.x + half)
@@ -67,11 +94,11 @@ struct ConversationBand: View {
                 draw(piece.voice, in: part, isLit: lit.map { $0.contains(index) }, context: context)
             }
         }
-        drawEmptyPlaces(layout, in: context, width: size.width, top: top)
+        drawEmptyPlaces(layout, in: context, width: size.width, top: top, height: rows.height)
         drawCuts(layout, in: context, width: size.width, middle: middle)
         if showsFlags { drawFlags(layout, in: context, width: size.width, top: top) }
         if let ring, let ringPlace {
-            Self.drawRing(at: ringPlace, color: Self.ringColor(band.voice(at: ring), separatesOthers: separatesOthers), in: context)
+            Self.drawRing(at: ringPlace, color: Self.ringColor(band.voice(at: ring)), in: context)
         }
     }
 
@@ -83,13 +110,12 @@ struct ConversationBand: View {
         return [left, right].filter { $0.width >= 4 }
     }
 
-    /// Splitter verschmelzen mit dem Nachbarn, der in derselben Farbe daneben liegt.
-    nonisolated static func calm(_ pieces: [BandLayout.Piece], width: CGFloat, separatesOthers: Bool) -> [BandLayout.Piece] {
-        func tone(_ voice: Band.Voice) -> Band.Voice { voice == .third && !separatesOthers ? .first : voice }
+    /// Splitter verschmelzen mit dem Nachbarn derselben Stimme. In der Miniatur gilt das für alles unter 9 Punkt, sonst wäre sie Rauschen.
+    nonisolated static func calm(_ pieces: [BandLayout.Piece], width: CGFloat, isSmall: Bool = false) -> [BandLayout.Piece] {
         var result: [BandLayout.Piece] = []
         for piece in pieces {
-            if let last = result.last, last.voice != .unknown, tone(last.voice) == tone(piece.voice), CGFloat(piece.from - last.to) * width < 3,
-               min(last.to - last.from, piece.to - piece.from) * Double(width) < 7 {
+            if let last = result.last, last.voice != .unknown, last.voice == piece.voice, isSmall || CGFloat(piece.from - last.to) * width < 3,
+               min(last.to - last.from, piece.to - piece.from) * Double(width) < (isSmall ? 9 : 7) {
                 result[result.count - 1].to = piece.to
             } else {
                 result.append(piece)
@@ -100,17 +126,17 @@ struct ConversationBand: View {
 
     /// `isLit`: `nil` = es gibt keine Fundstellen.
     private func draw(_ voice: Band.Voice, in rect: CGRect, isLit: Bool?, context: GraphicsContext) {
-        let radius: CGFloat = lane >= 24 ? 6 : lane >= 13 ? 3.5 : 2.5
-        var tone = Self.color(voice == .third && !separatesOthers ? .first : voice)
+        let radius: CGFloat = rect.height >= 24 ? 6 : rect.height >= 13 ? 3.5 : 2.5
+        var tone = Self.color(voice)
         // Das Grau ohne Namen ist selbst schon blass; eine Fundstelle braucht mehr Kraft.
         if isLit == true, voice == .unknown { tone = P.muted }
         context.fill(Path(roundedRect: rect, cornerRadius: min(radius, rect.width / 2)), with: .color(tone.opacity(isLit == false ? 0.3 : 1)))
     }
 
-    private func rect(of piece: BandLayout.Piece, laneY: CGFloat, width: CGFloat) -> CGRect {
-        let from = width * CGFloat(piece.from), to = width * CGFloat(piece.to)
+    private func rect(of piece: BandLayout.Piece, laneY: CGFloat, lane: CGFloat, width: CGFloat, least: CGFloat) -> CGRect {
+        let from = min(width * CGFloat(piece.from), width - least), to = width * CGFloat(piece.to)
         // Das letzte Stück endet genau am Rand.
-        return CGRect(x: from, y: laneY, width: max(2, to - from - (to > width - 0.5 ? 0 : 1.8)), height: lane)
+        return CGRect(x: from, y: laneY, width: max(least, to - from - (to > width - 0.5 ? 0 : 1.8)), height: lane)
     }
 
     /// Hier fehlt der Ton: eine gestrichelte Lücke.
@@ -124,11 +150,10 @@ struct ConversationBand: View {
     }
 
     /// Ton ohne Text: ein leerer Rahmen.
-    private func drawEmptyPlaces(_ layout: BandLayout, in context: GraphicsContext, width: CGFloat, top: CGFloat) {
-        let lanes = lane * 2 + 2
+    private func drawEmptyPlaces(_ layout: BandLayout, in context: GraphicsContext, width: CGFloat, top: CGFloat, height: CGFloat) {
         for hole in band.holes where hole.end - hole.start >= 0.01 {
             let from = width * CGFloat(layout.position(of: hole.start)), to = width * CGFloat(layout.position(of: min(hole.end, band.duration)))
-            let frame = CGRect(x: from + 0.75, y: top + 0.75, width: max(6, to - from - 3), height: lanes - 1.5)
+            let frame = CGRect(x: from + 0.75, y: top + 0.75, width: max(6, to - from - 3), height: height - 1.5)
             context.fill(Path(roundedRect: frame.insetBy(dx: -1.5, dy: -0.75), cornerRadius: 3), with: .color(P.paper))
             context.stroke(Path(roundedRect: frame, cornerRadius: 3), with: .color(P.muted), lineWidth: 1.5)
         }
@@ -141,8 +166,8 @@ struct ConversationBand: View {
         }
     }
 
-    /// Wo der Ring sitzt: in der Spur dessen, der dort spricht, und nie am Rand abgeschnitten.
-    static func place(of time: Double, in band: Band, layout: BandLayout, width: CGFloat, lane: CGFloat, middle: CGFloat) -> CGPoint {
+    /// Wo der Ring sitzt: in der Reihe dessen, der dort spricht, und nie am Rand abgeschnitten.
+    static func place(of time: Double, in band: Band, layout: BandLayout, width: CGFloat, rows: BandRows, top: CGFloat) -> CGPoint {
         var x = width * CGFloat(layout.position(of: time))
         // Neben einem Schnitt rückt der Ring zur Seite, damit die gestrichelte Lücke zu sehen bleibt.
         for cut in layout.cuts {
@@ -151,13 +176,13 @@ struct ConversationBand: View {
             if x < to { break }
         }
         x = min(width - ringRadius, max(ringRadius, x))
-        return CGPoint(x: x, y: laneTop(band.voice(at: time) ?? .unknown, lane: lane, middle: middle) + lane / 2)
+        return CGPoint(x: x, y: top + rows.top(of: band.voice(at: time) ?? .unknown) + rows.lane / 2)
     }
 
     /// Farbe von Ring und Faden.
-    static func ringColor(_ voice: Band.Voice?, separatesOthers: Bool) -> Color {
+    static func ringColor(_ voice: Band.Voice?) -> Color {
         guard let voice, voice != .unknown else { return P.muted }
-        return color(voice == .third && !separatesOthers ? .first : voice)
+        return color(voice)
     }
 
     static func drawRing(at place: CGPoint, color: Color, in context: GraphicsContext) {
@@ -167,15 +192,6 @@ struct ConversationBand: View {
         context.fill(disc(ringRadius), with: .color(P.paper))
         context.fill(disc(9), with: .color(color))
         context.fill(disc(4.7), with: .color(P.paper))
-    }
-
-    /// Über der Linie die anderen, darunter „Ich“, auf der Linie Stimmen ohne Namen.
-    nonisolated static func laneTop(_ voice: Band.Voice, lane: CGFloat, middle: CGFloat) -> CGFloat {
-        switch voice {
-        case .first, .third: return middle - 1 - lane
-        case .me: return middle + 1
-        case .unknown: return middle - lane / 2
-        }
     }
 
     nonisolated static func dash(from: CGFloat, to: CGFloat, y: CGFloat) -> Path {
@@ -212,24 +228,6 @@ struct ConversationBand: View {
     }
 }
 
-/// Wer im Streifen oben und unten liegt, in Worten: „Oben Dr. Brandt, unten Sie“.
-enum BandWho {
-    /// `nil`, wenn noch niemand außer „Ich“ benannt ist.
-    static func text(_ people: [Band.Person]) -> String? {
-        let others = people.filter { $0.voice != .me }.map(\.name)
-        guard !others.isEmpty else { return nil }
-        let names = others.joined(separator: ", ")
-        return people.contains { $0.voice == .me } ? T("band.who", names) : T("band.who.others", names)
-    }
-
-    /// Einmalige Erklärung am allerersten Gespräch.
-    static func firstTime(_ people: [Band.Person]) -> String {
-        let others = people.filter { $0.voice != .me }.map(\.name)
-        guard !others.isEmpty else { return T("home.strip.unnamed") }
-        return T("home.strip.names", others.joined(separator: ", "))
-    }
-}
-
 /// Dasselbe Fähnchen als Zeichen neben Text.
 struct FlagMark: Shape {
     func path(in rect: CGRect) -> Path {
@@ -259,42 +257,41 @@ struct FlagKey: View {
     }
 }
 
-/// Wer welche Farbe hat: ein Stück des Streifens in seiner Spur (die anderen oben, Ich unten), daneben der Name.
+/// Wer welche Farbe hat: ein Stück des Streifens und daneben der Name.
 struct BandLegend: View {
     let people: [Band.Person]
     private typealias P = AppRecipe.Palette
 
     var body: some View {
-        ChipLayout(spacing: 14, rowSpacing: 2) {
-            ForEach(groups, id: \.voice) { group in
-                HStack(spacing: 6) {
-                    RoundedRectangle(cornerRadius: 2.5).fill(ConversationBand.color(group.voice))
-                        .frame(width: 14, height: 7)
-                        .offset(y: group.voice == .me ? 3 : -3)
-                    Text(group.names).font(.footnote).foregroundStyle(P.ink)
+        ChipLayout(spacing: 18, rowSpacing: 2) {
+            ForEach(Self.groups(people), id: \.voice) { group in
+                HStack(spacing: 7) {
+                    RoundedRectangle(cornerRadius: 3).fill(ConversationBand.color(group.voice)).frame(width: 16, height: 9)
+                    Text(group.names).font(.subheadline).foregroundStyle(P.muted)
                         .multilineTextAlignment(.leading)
                 }
             }
         }
-        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .quietText()
         // Die Namen stehen auch an jedem Absatz.
         .accessibilityHidden(true)
     }
 
-    private struct Group {
+    struct Group: Equatable {
         let voice: Band.Voice
         let names: String
     }
 
-    /// Weitere Personen teilen sich den zweiten Ton, also stehen ihre Namen zusammen.
-    private var groups: [Group] {
-        var result: [Group] = []
-        for voice in [Band.Voice.first, .third, .me] {
+    /// In der Folge der Reihen. Weitere Personen teilen sich den zweiten Ton, also stehen ihre Namen zusammen.
+    static func groups(_ people: [Band.Person]) -> [Group] {
+        [Band.Voice.first, .third, .me].compactMap { voice in
             let names = people.filter { $0.voice == voice }.map { Speaker.display($0.name) }
-            if !names.isEmpty { result.append(Group(voice: voice, names: names.joined(separator: ", "))) }
+            return names.isEmpty ? nil : Group(voice: voice, names: names.joined(separator: ", "))
         }
-        return result
     }
+
+    /// Dieselben Namen zum Vorlesen, wo nur der Streifen zu sehen ist.
+    static func spoken(_ people: [Band.Person]) -> String { groups(people).map(\.names).joined(separator: ", ") }
 }
 
 /// Dauer als leichte große Zahl, die Einheit kleiner und ruhiger: „19 Min.“, „4 Std. 28 Min.“.
@@ -392,7 +389,7 @@ enum BandCache {
     }
 }
 
-/// Zeile eines Gesprächs: Titel und Dauer auf einer Grundlinie, darunter „Gestern, 14:15“. Oben eine Haarlinie.
+/// Zeile eines Gesprächs: Name und Zeitpunkt, darunter sein Streifen als Miniatur und die Dauer. Oben eine Haarlinie.
 struct ConversationRow: View {
     let conversation: Conversation
     let now: Date
@@ -400,49 +397,66 @@ struct ConversationRow: View {
     private typealias P = AppRecipe.Palette
 
     var body: some View {
-        VStack(spacing: 0) {
+        VStack(alignment: .leading, spacing: 0) {
             Rectangle().fill(P.line).frame(height: 1)
-            ConversationHeading(conversation: conversation, now: now, size: 18, number: 21)
-                .padding(.vertical, typeSize.isAccessibilitySize ? 16 : 9)
+            if typeSize.isAccessibilitySize {
+                ConversationHeading(conversation: conversation, now: now).padding(.top, 20).padding(.bottom, 26)
+            } else {
+                ConversationHeading(conversation: conversation, now: now).padding(.top, 11)
+                HStack(spacing: 14) {
+                    ConversationBand(band: BandCache.band(for: conversation), lane: ConversationBand.smallLane, showsFlags: false)
+                    Text(DurationText.full(conversation.duration)).font(.subheadline).monospacedDigit().foregroundStyle(P.muted)
+                        .lineLimit(1).fixedSize()
+                }
+                // So hoch wie drei Reihen: Alle Zeilen sind gleich hoch.
+                .frame(minHeight: 19)
+                .padding(.top, 6).padding(.bottom, 11)
+            }
         }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+        .accessibilityValue(BandLegend.spoken(BandCache.people(for: conversation)))
         .accessibilityAddTraits(.isButton)
     }
 }
 
-/// Titel, Dauer und Zeitpunkt. Bei sehr großer Schrift steht die Dauer in der Zeile darunter.
+/// Name des Gesprächs und wann es war. Bei sehr großer Schrift stehen Tag und Dauer darunter, sonst der Tag rechts daneben.
 struct ConversationHeading: View {
     let conversation: Conversation
     let now: Date
-    /// Schriftgröße des Titels und der Dauer.
-    let size: CGFloat
-    let number: CGFloat
+    /// Das neueste Gespräch der Startseite.
+    var isLarge = false
     @Environment(\.dynamicTypeSize) private var typeSize
     private typealias P = AppRecipe.Palette
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 1) {
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
-                Text(conversation.title)
-                    .font(AppRecipe.Typo.gantari(size, .semibold, relativeTo: size > 20 ? .title2 : .headline))
-                    .foregroundStyle(P.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .keepsWordsWhole()
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                if !typeSize.isAccessibilitySize {
-                    DurationLabel(seconds: conversation.duration, size: number).lineLimit(1).fixedSize()
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 4) {
+                name
+                VStack(alignment: .leading, spacing: 0) {
+                    FitText(text: when, style: .subheadline, isSystem: true)
+                    FitText(text: DurationText.full(conversation.duration), style: .subheadline, isSystem: true)
                 }
+                .monospacedDigit().foregroundStyle(P.muted)
             }
-            Text(meta).font(.subheadline).monospacedDigit().foregroundStyle(P.muted)
-                .fixedSize(horizontal: false, vertical: true)
+            .multilineTextAlignment(.leading)
+        } else {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                name.frame(maxWidth: .infinity, alignment: .leading)
+                Text(when).font(.subheadline).monospacedDigit().foregroundStyle(P.muted).lineLimit(1).fixedSize()
+            }
+            .multilineTextAlignment(.leading)
         }
-        .multilineTextAlignment(.leading)
     }
 
-    private var meta: String {
-        let when = DayText.row(conversation.createdAt, now: now) + ", " + DayText.time(conversation.createdAt)
-        return typeSize.isAccessibilitySize ? when + ", " + DurationText.full(conversation.duration) : when
+    private var name: some View {
+        FitText(text: conversation.title, size: isLarge ? 23 : 18, weight: .semibold, style: isLarge ? .title2 : .headline).foregroundStyle(P.ink)
+    }
+
+    /// Tag und Uhrzeit brechen nur nach dem Komma um.
+    private var when: String {
+        DayText.row(conversation.createdAt, now: now).replacingOccurrences(of: " ", with: "\u{00A0}") + ", "
+            + DayText.time(conversation.createdAt).replacingOccurrences(of: " ", with: "\u{00A0}")
     }
 }
 

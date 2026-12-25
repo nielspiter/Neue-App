@@ -53,7 +53,7 @@
 "speaker.new" = "Neuer Name";
 "speaker.everywhere" = "Für alle Absätze dieses Sprechers";
 "speaker.remove" = "Name entfernen";
-"summary.onDevice" = "Auf diesem iPhone zusammengefasst";
+"summary.onDevice" = "Auf diesem iPhone zusammengefasst. Bitte mit der Abschrift vergleichen.";
 "summary.available" = "Ihr iPhone kann dieses Gespräch selbst zusammenfassen, ohne etwas zu übertragen.";
 "summary.make" = "Zusammenfassung erstellen";
 "summary.working" = "Wird zusammengefasst …";
@@ -261,8 +261,6 @@
 "plus.trialDays" = "%d Tage gratis testen";
 "plus.cta" = "Weiter mit Fonotinta Plus";
 "plus.cta.trial" = "%d Tage gratis testen";
-"plus.fine" = "%@. Verlängert sich automatisch, bis Sie kündigen. Kündigen geht jederzeit bei Apple.";
-"plus.fine.trial" = "Erste Abbuchung am %1$@: %2$@. Verlängert sich jährlich. Kündbar bei Apple bis 24 Stunden vorher.";
 "plus.reminder" = "Erinnerung am %@.";
 "plus.line.free" = "gratis";
 "plus.line.reminder" = "Erinnerung";
@@ -317,17 +315,16 @@
 "speaker.done" = "Benannte Absätze: %d";
 "speaker.undo" = "Rückgängig";
 "speaker.alternate" = "Ab hier abwechselnd";
-"speaker.next" = "Danach";
 "speaker.rest.one" = "Auch für den Absatz danach";
 "speaker.rest" = "Auch für die %d Absätze danach";
-"speaker.skip" = "Überspringen";
+"speaker.skip" = "Weiß ich nicht";
 "time.minutes" = "%d Minuten";
 "gap.clock" = "%@ bis %@ Uhr.";
 "gap.times" = "Die Zeiten zählen nur, was aufgenommen ist. Deshalb geht es mit %@ weiter.";
 "summary.todo" = "Zu erledigen";
 "summary.talked" = "Besprochen";
 "summary.jump" = "Zur Stelle bei %@";
-"folders.hint" = "Oben sprechen die anderen, unten Sie.";
+"folders.hint" = "Ihre eigene Stimme steht immer unten.";
 "home.sample" = "Beispiel: oben die anderen, unten Sie";
 "me.total.one" = "aus 1 Gespräch, nur auf diesem iPhone";
 "me.total" = "aus %d Gesprächen, nur auf diesem iPhone";
@@ -336,22 +333,31 @@
 "me.backup" = "Nur Ihre eigene iPhone-Sicherung, etwa iCloud, enthält Ton und Text mit.";
 "me.datasheet.open" = "Datenblatt ansehen";
 "plus.noTrial" = "ohne Gratis-Tage";
-"plus.fine.trial.monthly" = "Erste Abbuchung am %1$@: %2$@. Verlängert sich monatlich. Kündbar bei Apple bis 24 Stunden vorher.";
 
 /* Meisterentwurf (25.12.2026): ein Streifen, ein Faden */
-"q.welcome.names" = "Wer gesprochen hat, tragen Sie danach ein: oben die anderen, unten Sie.";
+"q.welcome.names" = "Wer gesprochen hat, tragen Sie danach ein.";
 "q.welcome.local" = "Ton und Text bleiben auf diesem iPhone.";
 "home.marked" = "markiert";
 "home.unnamed" = "Noch ohne Namen";
-"home.strip.names" = "Der Streifen zeigt das ganze Gespräch: oben %@, unten Sie.";
-"home.strip.unnamed" = "Der Streifen zeigt das ganze Gespräch. Tragen Sie ein, wer spricht, dann stehen oben die anderen und unten Sie.";
-"band.who" = "Oben %@, unten Sie";
-"band.who.others" = "Oben %@";
 "plus.title.todo" = "Danach wissen,\nwas zu tun ist";
-"plus.sample" = "Beispiel: Arzttermin";
-"plus.f.week" = "unbegrenzt statt %d je Woche";
-"plus.f.count" = "unbegrenzt statt %d";
-"plus.f.files" = "auch als PDF und Untertitel";
-"plus.f.summary" = "auf diesem iPhone möglich";
-"plus.f.needs" = "Braucht Apple Intelligence, ab iOS 26";
+"plus.sample" = "Beispiel aus einem Arzttermin";
+"plus.f.needs" = "mit Apple Intelligence, ab iOS 26";
 "plus.f.noSummary" = "Zusammenfassung: zurzeit nicht auf diesem iPhone. Sie braucht Apple Intelligence, ab iOS 26.";
+
+/* Entwurf „neun“ (25.12.2026): Betrag und Tag am Knopf, je Stimme eine Reihe */
+"plus.f.tasks" = "Aufgaben und Kernpunkte";
+"plus.f.unlimited" = "Unbegrenzt Gespräche und Ordner";
+"plus.f.instead" = "statt %1$d Gespräche je Woche und %2$d Ordner. Teilen auch als PDF und Untertitel.";
+"plus.choose" = "Preis wählen";
+"plus.line.charge" = "Abbuchung";
+"plus.line.firstCharge" = "erste Abbuchung %@";
+"plus.due.trial" = "Heute gratis, ab %1$@ %2$@";
+"plus.due.trial.short" = "ab %1$@\n%2$@";
+"plus.due.yearly" = "Heute %@, danach jedes Jahr";
+"plus.due.monthly" = "Heute %@, danach jeden Monat";
+"plus.renews.yearly.trial" = "Verlängert sich jährlich. Kündbar bei Apple bis 24 Stunden vor der Abbuchung.";
+"plus.renews.monthly.trial" = "Verlängert sich monatlich. Kündbar bei Apple bis 24 Stunden vor der Abbuchung.";
+"plus.renews.yearly" = "Verlängert sich jährlich. Kündbar bei Apple bis 24 Stunden vor der nächsten Abbuchung.";
+"plus.renews.monthly" = "Verlängert sich monatlich. Kündbar bei Apple bis 24 Stunden vor der nächsten Abbuchung.";
+"speaker.listen" = "Anhören";
+"speaker.later" = "Später weiter";

@@ -53,7 +53,7 @@
 "speaker.new" = "Nuevo nombre";
 "speaker.everywhere" = "Para todos los párrafos de este hablante";
 "speaker.remove" = "Quitar nombre";
-"summary.onDevice" = "Resumido en este iPhone";
+"summary.onDevice" = "Resumido en este iPhone. Compárelo con la transcripción.";
 "summary.available" = "Su iPhone puede resumir esta conversación por sí mismo, sin enviar nada.";
 "summary.make" = "Crear resumen";
 "summary.working" = "Resumiendo …";
@@ -261,8 +261,6 @@
 "plus.trialDays" = "%d días gratis";
 "plus.cta" = "Continuar con Fonotinta Plus";
 "plus.cta.trial" = "Probar %d días gratis";
-"plus.fine" = "%@. Se renueva automáticamente hasta que cancele, en cualquier momento con Apple.";
-"plus.fine.trial" = "Primer cargo el %1$@: %2$@. Se renueva cada año. Puede cancelar con Apple hasta 24 horas antes.";
 "plus.reminder" = "Aviso el %@.";
 "plus.line.free" = "gratis";
 "plus.line.reminder" = "Aviso";
@@ -317,17 +315,16 @@
 "speaker.done" = "Párrafos con nombre nuevo: %d";
 "speaker.undo" = "Deshacer";
 "speaker.alternate" = "Por turnos desde aquí";
-"speaker.next" = "Después";
 "speaker.rest.one" = "También para el párrafo siguiente";
 "speaker.rest" = "También para los %d párrafos siguientes";
-"speaker.skip" = "Saltar";
+"speaker.skip" = "No lo sé";
 "time.minutes" = "%d minutos";
 "gap.clock" = "De %@ a %@.";
 "gap.times" = "Los tiempos solo cuentan lo grabado. Por eso sigue en %@.";
 "summary.todo" = "Por hacer";
 "summary.talked" = "Lo hablado";
 "summary.jump" = "Ir a %@";
-"folders.hint" = "Arriba hablan los demás, abajo usted.";
+"folders.hint" = "Su propia voz está siempre abajo.";
 "home.sample" = "Ejemplo: arriba los demás, abajo usted";
 "me.total.one" = "de 1 conversación, solo en este iPhone";
 "me.total" = "de %d conversaciones, solo en este iPhone";
@@ -336,22 +333,31 @@
 "me.backup" = "Solo la copia de su propio iPhone, por ejemplo iCloud, incluye audio y texto.";
 "me.datasheet.open" = "Ver la ficha de datos";
 "plus.noTrial" = "sin días gratis";
-"plus.fine.trial.monthly" = "Primer cargo el %1$@: %2$@. Se renueva cada mes. Puede cancelar con Apple hasta 24 horas antes.";
 
 /* Meisterentwurf (25.12.2026): ein Streifen, ein Faden */
-"q.welcome.names" = "Después usted indica quién hablaba: arriba los demás, abajo usted.";
+"q.welcome.names" = "Después usted indica quién hablaba.";
 "q.welcome.local" = "El audio y el texto se quedan en este iPhone.";
 "home.marked" = "marcado";
 "home.unnamed" = "Aún sin nombres";
-"home.strip.names" = "La tira muestra toda la conversación: arriba %@, abajo usted.";
-"home.strip.unnamed" = "La tira muestra toda la conversación. Indique quién habla: los demás pasan arriba y usted abajo.";
-"band.who" = "Arriba %@, abajo usted";
-"band.who.others" = "Arriba %@";
 "plus.title.todo" = "Saber después\nqué hay que hacer";
-"plus.sample" = "Ejemplo: cita médica";
-"plus.f.week" = "ilimitadas en vez de %d por semana";
-"plus.f.count" = "ilimitadas en vez de %d";
-"plus.f.files" = "también en PDF y subtítulos";
-"plus.f.summary" = "posible en este iPhone";
-"plus.f.needs" = "Requiere Apple Intelligence, desde iOS 26";
+"plus.sample" = "Ejemplo de una cita médica";
+"plus.f.needs" = "con Apple Intelligence, desde iOS 26";
 "plus.f.noSummary" = "Resumen: por ahora no en este iPhone. Requiere Apple Intelligence, desde iOS 26.";
+
+/* Entwurf „neun“ (25.12.2026): Betrag und Tag am Knopf, je Stimme eine Reihe */
+"plus.f.tasks" = "Tareas y puntos clave";
+"plus.f.unlimited" = "Conversaciones y carpetas sin límite";
+"plus.f.instead" = "en vez de %1$d conversaciones por semana y %2$d carpetas. Compartir también en PDF y subtítulos.";
+"plus.choose" = "Elegir precio";
+"plus.line.charge" = "Cargo";
+"plus.line.firstCharge" = "primer cargo %@";
+"plus.due.trial" = "Hoy gratis, desde el %1$@ %2$@";
+"plus.due.trial.short" = "desde el %1$@\n%2$@";
+"plus.due.yearly" = "Hoy %@, después cada año";
+"plus.due.monthly" = "Hoy %@, después cada mes";
+"plus.renews.yearly.trial" = "Se renueva cada año. Puede cancelar con Apple hasta 24 horas antes del cargo.";
+"plus.renews.monthly.trial" = "Se renueva cada mes. Puede cancelar con Apple hasta 24 horas antes del cargo.";
+"plus.renews.yearly" = "Se renueva cada año. Puede cancelar con Apple hasta 24 horas antes del próximo cargo.";
+"plus.renews.monthly" = "Se renueva cada mes. Puede cancelar con Apple hasta 24 horas antes del próximo cargo.";
+"speaker.listen" = "Escuchar";
+"speaker.later" = "Seguir luego";

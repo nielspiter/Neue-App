@@ -438,27 +438,64 @@ final class LanguageAndPlusTests: XCTestCase {
         UserDefaults.standard.set("fr", forKey: AppLanguageChoice.storageKey)
         XCTAssertEqual(T("plus.title"), "Transcrire sans limite")
         let today = Date(timeIntervalSince1970: 1_797_940_800) // 22.12.2026
-        let fine = PlusPlan.finePrint(isYearly: true, price: "29,99 €", trialDays: 7, today: today)
-        XCTAssertTrue(fine.replacingOccurrences(of: "\u{00A0}", with: " ").contains("décembre 2026"), fine)
+        let fine = PlusPlan.due(isYearly: true, price: "29,99 €", trialDays: 7, today: today)
+        XCTAssertTrue(fine.replacingOccurrences(of: "\u{00A0}", with: " ").contains("29 décembre"), fine)
         XCTAssertTrue(fine.contains("29,99 €"), fine)
-        let monthly = PlusPlan.finePrint(isYearly: false, price: "4,99 €", trialDays: 0, today: today)
-        XCTAssertTrue(monthly.contains(T("plus.perMonth", "4,99 €")), monthly)
-        XCTAssertFalse(monthly.contains("7") || monthly.contains("2026"), "Ohne Anspruch keine Gratis-Tage")
+        let monthly = PlusPlan.due(isYearly: false, price: "4,99 €", trialDays: 0, today: today)
+        XCTAssertTrue(monthly.contains("4,99 €"), monthly)
+        XCTAssertFalse(monthly.contains("7") || monthly.contains("décembre"), "Ohne Anspruch keine Gratis-Tage")
     }
 
-    /// Betrag, Tag und Zeitraum stehen in jeder Sprache im Kaufhinweis; Jahr und Monat sind unterschiedliche Sätze.
-    func testFinePrintNamesDayAndPriceInEveryLanguage() {
+    /// Betrag, Tag und Zeitraum stehen in jeder Sprache in der Zeile am Kaufknopf; Jahr und Monat sind unterschiedliche Sätze.
+    func testDueLineNamesDayAndPriceInEveryLanguage() {
         let today = Date(timeIntervalSince1970: 1_797_940_800)
         for code in AppLanguageChoice.codes {
             UserDefaults.standard.set(code, forKey: AppLanguageChoice.storageKey)
-            let yearly = PlusPlan.finePrint(isYearly: true, price: "29,99", trialDays: 7, today: today)
-            let monthly = PlusPlan.finePrint(isYearly: false, price: "29,99", trialDays: 7, today: today)
+            // 5 Tage: Der Tag der Abbuchung (27.) kommt im Betrag nicht vor.
+            let yearly = PlusPlan.due(isYearly: true, price: "4,99", trialDays: 5, today: today)
+            let monthly = PlusPlan.due(isYearly: false, price: "4,99", trialDays: 5, today: today)
+            let short = PlusPlan.dueShort(isYearly: true, price: "4,99", trialDays: 5, today: today)
             XCTAssertNotEqual(yearly, monthly, code)
-            for text in [yearly, monthly] {
-                XCTAssertTrue(text.contains("29,99") && text.contains("2026"), "\(code): \(text)")
+            for text in [yearly, monthly, short] {
+                XCTAssertTrue(text.contains("4,99") && text.contains("27"), "\(code): \(text)")
                 XCTAssertFalse(text.contains("%") || text.contains("plus."), "\(code): \(text)")
             }
         }
+    }
+
+    /// Ohne Gratis-Tage steht der Betrag von heute da; das Kleingedruckte sagt in jeder Sprache Zeitraum und Kündigung.
+    func testDueLineWithoutTrialAndRenewal() {
+        for code in AppLanguageChoice.codes {
+            UserDefaults.standard.set(code, forKey: AppLanguageChoice.storageKey)
+            let yearly = PlusPlan.due(isYearly: true, price: "29,99", trialDays: 0), monthly = PlusPlan.due(isYearly: false, price: "29,99", trialDays: 0)
+            XCTAssertNotEqual(yearly, monthly, code)
+            XCTAssertTrue(yearly.contains("29,99") && monthly.contains("29,99"), code)
+            let renewals = [(true, 7), (false, 7), (true, 0), (false, 0)].map { PlusPlan.renewal(isYearly: $0.0, trialDays: $0.1) }
+            XCTAssertEqual(Set(renewals).count, 4, code)
+            for text in renewals { XCTAssertTrue(text.contains("24") && text.contains("Apple") && !text.contains("plus."), "\(code): \(text)") }
+        }
+    }
+
+    /// Die nächste Abbuchung ist ein Monat oder ein Jahr nach heute.
+    func testNextChargeDay() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try XCTUnwrap(TimeZone(identifier: "Europe/Berlin"))
+        let today = Date(timeIntervalSince1970: 1_797_940_800) // 22.12.2026
+        let month = calendar.dateComponents([.year, .month, .day], from: PlusPlan.renewalDay(isYearly: false, from: today, calendar: calendar))
+        XCTAssertEqual([month.year, month.month, month.day], [2027, 1, 22])
+        let year = calendar.dateComponents([.year, .month, .day], from: PlusPlan.renewalDay(isYearly: true, from: today, calendar: calendar))
+        XCTAssertEqual([year.year, year.month, year.day], [2027, 12, 22])
+        XCTAssertTrue(PlusPlan.nextDay(isYearly: true, from: today).contains("2027"), "Sonst sähe der Tag aus wie heute")
+    }
+
+    /// Die Erinnerung steht nur im Zeitstrahl, wenn sie neben der Abbuchung Platz hat.
+    @MainActor
+    func testReminderLeavesTheLineWhenItIsTooWide() {
+        let charge = ChargeLine.Moment(day: "24", text: "x", start: ChargeLine.free)
+        let short = ChargeLine.Moment(day: "22", text: "x", start: ChargeLine.free * 5 / 7)
+        let long = ChargeLine.Moment(day: "22", text: String(repeating: "Erinnerung ", count: 4), start: ChargeLine.free * 5 / 7)
+        XCTAssertTrue(ChargeLine.hasRoom(for: short, before: charge, width: 353))
+        XCTAssertFalse(ChargeLine.hasRoom(for: long, before: charge, width: 353))
     }
 
     func testDatesUseTheHabitsOfTheLanguage() {

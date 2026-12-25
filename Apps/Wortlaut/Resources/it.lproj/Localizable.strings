@@ -53,7 +53,7 @@
 "speaker.new" = "Nuovo nome";
 "speaker.everywhere" = "Per tutti i paragrafi di questo interlocutore";
 "speaker.remove" = "Rimuovi nome";
-"summary.onDevice" = "Riepilogo creato su questo iPhone";
+"summary.onDevice" = "Riepilogo creato su questo iPhone. Lo confronti con la trascrizione.";
 "summary.available" = "Il Suo iPhone può riassumere questa conversazione da solo, senza trasmettere nulla.";
 "summary.make" = "Crea riepilogo";
 "summary.working" = "Riepilogo in corso…";
@@ -261,8 +261,6 @@
 "plus.trialDays" = "%d giorni gratis";
 "plus.cta" = "Continua con Fonotinta Plus";
 "plus.cta.trial" = "Prova gratis per %d giorni";
-"plus.fine" = "%@. Si rinnova automaticamente fino alla disdetta, possibile in qualsiasi momento con Apple.";
-"plus.fine.trial" = "Primo addebito il %1$@: %2$@. Si rinnova ogni anno. Può disdire con Apple fino a 24 ore prima.";
 "plus.reminder" = "Promemoria il %@.";
 "plus.line.free" = "gratis";
 "plus.line.reminder" = "Promemoria";
@@ -317,17 +315,16 @@
 "speaker.done" = "Paragrafi con nome nuovo: %d";
 "speaker.undo" = "Annulla";
 "speaker.alternate" = "Alternati da qui in poi";
-"speaker.next" = "Dopo";
 "speaker.rest.one" = "Anche per il paragrafo seguente";
 "speaker.rest" = "Anche per i %d paragrafi seguenti";
-"speaker.skip" = "Salta";
+"speaker.skip" = "Non lo so";
 "time.minutes" = "%d minuti";
 "gap.clock" = "Dalle %@ alle %@.";
 "gap.times" = "I tempi contano solo ciò che è registrato. Per questo si riprende da %@.";
 "summary.todo" = "Da fare";
 "summary.talked" = "Di cosa si è parlato";
 "summary.jump" = "Vai a %@";
-"folders.hint" = "Sopra parlano gli altri, sotto Lei.";
+"folders.hint" = "La Sua voce è sempre in basso.";
 "home.sample" = "Esempio: sopra gli altri, sotto Lei";
 "me.total.one" = "da 1 conversazione, solo su questo iPhone";
 "me.total" = "da %d conversazioni, solo su questo iPhone";
@@ -336,22 +333,31 @@
 "me.backup" = "Solo il backup del Suo iPhone, ad esempio iCloud, contiene anche audio e testo.";
 "me.datasheet.open" = "Vedi la scheda dei dati";
 "plus.noTrial" = "senza giorni gratis";
-"plus.fine.trial.monthly" = "Primo addebito il %1$@: %2$@. Si rinnova ogni mese. Può disdire con Apple fino a 24 ore prima.";
 
 /* Meisterentwurf (25.12.2026): ein Streifen, ein Faden */
-"q.welcome.names" = "Chi parlava lo indica Lei dopo: sopra gli altri, sotto Lei.";
+"q.welcome.names" = "Chi ha parlato lo indica Lei dopo.";
 "q.welcome.local" = "Audio e testo restano su questo iPhone.";
 "home.marked" = "evidenziato";
 "home.unnamed" = "Ancora senza nomi";
-"home.strip.names" = "La striscia mostra tutta la conversazione: sopra %@, sotto Lei.";
-"home.strip.unnamed" = "La striscia mostra tutta la conversazione. Indichi chi parla: gli altri vanno sopra, Lei sotto.";
-"band.who" = "Sopra %@, sotto Lei";
-"band.who.others" = "Sopra %@";
 "plus.title.todo" = "Sapere poi che cosa fare";
-"plus.sample" = "Esempio: visita medica";
-"plus.f.week" = "illimitate invece di %d a settimana";
-"plus.f.count" = "illimitate invece di %d";
-"plus.f.files" = "anche in PDF e sottotitoli";
-"plus.f.summary" = "possibile su questo iPhone";
-"plus.f.needs" = "Richiede Apple Intelligence, da iOS 26";
+"plus.sample" = "Esempio da una visita medica";
+"plus.f.needs" = "con Apple Intelligence, da iOS 26";
 "plus.f.noSummary" = "Riepilogo: per ora non su questo iPhone. Richiede Apple Intelligence, da iOS 26.";
+
+/* Entwurf „neun“ (25.12.2026): Betrag und Tag am Knopf, je Stimme eine Reihe */
+"plus.f.tasks" = "Attività e punti chiave";
+"plus.f.unlimited" = "Conversazioni e cartelle illimitate";
+"plus.f.instead" = "invece di %1$d conversazioni a settimana e %2$d cartelle. Condivisione anche in PDF e sottotitoli.";
+"plus.choose" = "Scegli il prezzo";
+"plus.line.charge" = "Addebito";
+"plus.line.firstCharge" = "primo addebito %@";
+"plus.due.trial" = "Oggi gratis, dal %1$@ %2$@";
+"plus.due.trial.short" = "dal %1$@\n%2$@";
+"plus.due.yearly" = "Oggi %@, poi ogni anno";
+"plus.due.monthly" = "Oggi %@, poi ogni mese";
+"plus.renews.yearly.trial" = "Si rinnova ogni anno. Può disdire con Apple fino a 24 ore prima dell’addebito.";
+"plus.renews.monthly.trial" = "Si rinnova ogni mese. Può disdire con Apple fino a 24 ore prima dell’addebito.";
+"plus.renews.yearly" = "Si rinnova ogni anno. Può disdire con Apple fino a 24 ore prima del prossimo addebito.";
+"plus.renews.monthly" = "Si rinnova ogni mese. Può disdire con Apple fino a 24 ore prima del prossimo addebito.";
+"speaker.listen" = "Ascolta";
+"speaker.later" = "Continua dopo";

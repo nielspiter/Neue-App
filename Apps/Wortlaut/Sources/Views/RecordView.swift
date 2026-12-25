@@ -8,7 +8,7 @@ struct RecordingResult {
     var duration: Double
 }
 
-/// Aufnahme: oben die Zeit, darunter deutlich „Nimmt auf“ und das Einverständnis. Die Spur wandert unter dem festen Schreibpunkt
+/// Aufnahme: oben „Nimmt auf“ mit rotem Punkt, darunter die Zeit und das Einverständnis. Die Spur wandert unter dem festen Schreibpunkt
 /// nach links; vom Punkt läuft der Faden zum Satz, der gerade entsteht. Unten Markieren, Stopp, Pause.
 struct RecordView: View {
     /// Vor dieser Aufnahme wurde „Ja, aufnehmen“ getippt.
@@ -30,10 +30,10 @@ struct RecordView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             header
-            statusLine
             if isFailed {
                 failure
             } else {
+                bigTime
                 consentLine
                 if recorder.phase == .interrupted { interruption } else { running }
             }
@@ -73,10 +73,10 @@ struct RecordView: View {
 
     // MARK: Kopf
 
-    /// Links die Zeit, rechts Sprache und Verwerfen im Menü.
+    /// Links der Zustand, rechts Sprache und Verwerfen im Menü.
     private var header: some View {
         HStack(alignment: .center, spacing: 8) {
-            if !isFailed { bigTime }
+            statusLine
             Spacer(minLength: 8)
             Menu {
                 Section(isFailed ? "" : languageLine) {
@@ -93,16 +93,16 @@ struct RecordView: View {
         .frame(minHeight: 44)
     }
 
-    /// Punkt und „Nimmt auf“. Der Punkt ist nur dann Kopiertinte, wenn wirklich aufgenommen wird.
+    /// Punkt und „Nimmt auf“. Der Punkt ist nur dann rot, wenn wirklich aufgenommen wird.
     private var statusLine: some View {
-        HStack(spacing: 9) {
+        HStack(spacing: 10) {
             if recorder.phase == .interrupted || recorder.phase == .paused {
                 Image(systemName: "pause.fill").font(.footnote).foregroundStyle(P.ink).iconSize()
             } else {
-                Circle().fill(isRunning ? P.brick : P.voice3).frame(width: 11, height: 11)
+                Circle().fill(isRunning ? P.recording : P.voice3).frame(width: 13, height: 13)
             }
             Text(statusText)
-                .font(AppRecipe.Typo.gantari(19, .semibold, relativeTo: .headline))
+                .font(AppRecipe.Typo.gantari(23, .semibold, relativeTo: .title2))
                 .foregroundStyle(P.ink)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -113,11 +113,14 @@ struct RecordView: View {
 
     /// Bestätigt steht es fest da. Ist die Frage im Profil abgeschaltet, bleibt sie als Frage stehen und behauptet nichts.
     private var consentLine: some View {
-        Text(isConsentConfirmed ? T("rec.consentDone") : T("consent.title"))
-            .font(.subheadline)
-            .foregroundStyle(P.muted)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.top, 2)
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            if isConsentConfirmed { Image(systemName: "checkmark").fontWeight(.semibold).accessibilityHidden(true) }
+            Text(isConsentConfirmed ? T("rec.consentDone") : T("consent.title"))
+        }
+        .font(.subheadline)
+        .foregroundStyle(P.muted)
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.top, 4)
     }
 
     private var statusText: String {
@@ -200,12 +203,12 @@ struct RecordView: View {
     }
 
     private func olderBlock(_ texts: ArraySlice<String>) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 14) {
             ForEach(Array(texts.enumerated()), id: \.offset) { _, text in
                 Text(text)
-                    .font(AppRecipe.Typo.gantari(19, .regular, relativeTo: .body))
+                    .font(AppRecipe.Typo.gantari(18, .regular, relativeTo: .body))
                     .foregroundStyle(P.faded)
-                    .lineSpacing(3)
+                    .lineSpacing(2)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }

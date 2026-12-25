@@ -2,8 +2,8 @@ import Foundation
 
 /// Das Gesprächsband: wer wann sprach, maßstäblich zur Zeit, dazu die markierten Stellen (reine Rechnung).
 struct Band: Equatable {
-    /// Farbe und Reihe eines Stücks. „Ich“ liegt immer unten, die anderen oben: die erste Person in Kopiertinte, weitere im
-    /// zweiten Ton. Ohne Namen grau auf der Mittellinie.
+    /// Farbe und Reihe eines Stücks (`BandRows`). „Ich“ liegt immer unten, die erste andere Person oben in Kopiertinte,
+    /// weitere dazwischen im zweiten Ton. Ohne Namen grau auf der Mittellinie.
     enum Voice: Int, CaseIterable { case first, me, third, unknown }
 
     struct Span: Equatable {

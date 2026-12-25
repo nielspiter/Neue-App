@@ -142,15 +142,67 @@ final class BandTests: XCTestCase {
         }
     }
 
-    /// „Oben …, unten Sie“ nennt nur, wer wirklich benannt ist.
-    func testBandWhoNamesTopAndBottom() {
+    /// Die Legende nennt jede Farbe einmal, in der Folge der Reihen; weitere Personen stehen zusammen.
+    func testLegendFollowsTheRows() {
         let doctor = Band.Person(name: "Dr. Brandt", voice: .first), me = Band.Person(name: Speaker.me, voice: .me)
-        XCTAssertEqual(BandWho.text([doctor, me]), T("band.who", "Dr. Brandt"))
-        XCTAssertEqual(BandWho.text([doctor]), T("band.who.others", "Dr. Brandt"))
-        XCTAssertNil(BandWho.text([me]))
-        XCTAssertNil(BandWho.text([]))
-        XCTAssertEqual(BandWho.firstTime([]), T("home.strip.unnamed"))
-        XCTAssertEqual(BandWho.firstTime([doctor, me]), T("home.strip.names", "Dr. Brandt"))
+        let third = Band.Person(name: "Frau Köhler", voice: .third), fourth = Band.Person(name: "Herr Lind", voice: .third)
+        XCTAssertEqual(BandLegend.groups([me, doctor, third, fourth]).map(\.voice), [.first, .third, .me])
+        XCTAssertEqual(BandLegend.groups([me, doctor, third, fourth])[1].names, "Frau Köhler, Herr Lind")
+        XCTAssertEqual(BandLegend.spoken([doctor, me]), "Dr. Brandt, " + T("speaker.me"))
+        XCTAssertTrue(BandLegend.groups([]).isEmpty)
+    }
+
+    /// Jede Stimme hat ihre eigene Reihe, „Ich“ immer die unterste.
+    func testEveryVoiceHasItsOwnRow() {
+        let two = BandRows(band([(0, 5, .first), (5, 9, .me)], duration: 9), lane: 14)
+        XCTAssertEqual(two.voices, [.first, .me])
+        XCTAssertEqual(two.height, 30)
+        XCTAssertEqual(two.top(of: .me), 16)
+        XCTAssertEqual(two.top(of: .unknown), 8, "Ohne Namen auf der Mittellinie")
+        let three = BandRows(band([(0, 5, .first), (5, 9, .me), (9, 12, .third)], duration: 12), lane: 14)
+        XCTAssertEqual(three.voices, [.first, .third, .me])
+        XCTAssertEqual(three.height, 31, "Drei Reihen sind kaum höher als zwei")
+        XCTAssertLessThan(three.top(of: .first), three.top(of: .third))
+        XCTAssertLessThan(three.top(of: .third), three.top(of: .me))
+        let lecture = BandRows(band([(0, 5, .first), (5, 9, .third)], duration: 9), lane: 14)
+        XCTAssertEqual(lecture.voices, [.first, .third], "Ohne „Ich“ bleibt keine leere Reihe")
+        XCTAssertEqual(BandRows(band([(0, 5, .unknown)], duration: 5), lane: 14).height, 30, "Beim Benennen springt nichts")
+        XCTAssertEqual(BandRows(band([(0, 5, .first), (5, 9, .me), (9, 12, .third)], duration: 12), lane: 5).height, 19)
+    }
+
+    /// In der Miniatur verschmelzen kleine Nachbarn derselben Stimme, nie zwei verschiedene.
+    func testMiniatureStaysCalm() {
+        let small = [BandLayout.Piece(from: 0, to: 0.02, voice: .first), BandLayout.Piece(from: 0.04, to: 0.06, voice: .first),
+                     BandLayout.Piece(from: 0.06, to: 0.08, voice: .third), BandLayout.Piece(from: 0.1, to: 0.3, voice: .third)]
+        XCTAssertEqual(ConversationBand.calm(small, width: 282, isSmall: true).map(\.voice), [.first, .third])
+        XCTAssertEqual(ConversationBand.calm(small, width: 282).count, 4)
+    }
+
+    /// Der Faden endet an der letzten Zeile oder in der Mitte des Kästchens.
+    func testThreadEndsInTheBox() throws {
+        let dot = CGPoint(x: 260, y: 7)
+        let plain = try XCTUnwrap(ThreadPath.path(from: dot, turn: 46, to: 150).currentPoint)
+        XCTAssertEqual(plain.x, 1.5, accuracy: 0.01)
+        XCTAssertEqual(plain.y, 150, accuracy: 0.01)
+        let boxed = ThreadPath.path(from: dot, turn: 46, to: 150, box: CGPoint(x: 22, y: 90))
+        let end = try XCTUnwrap(boxed.currentPoint)
+        XCTAssertEqual(end.x, 22, accuracy: 0.01)
+        XCTAssertEqual(end.y, 90, accuracy: 0.01)
+        XCTAssertEqual(boxed.boundingRect.maxY, 90, accuracy: 0.01, "Nichts läuft am Kästchen vorbei")
+    }
+
+    /// Bei größter Schrift wird ein Text nur so weit kleiner, dass sein längstes Wort in eine Zeile passt.
+    func testLongWordsShrinkInsteadOfBreaking() {
+        XCTAssertEqual(WordFit.size(wanted: 53, measured: 300, width: 331), 53, "Kurze Wörter bleiben groß")
+        let fitted = WordFit.size(wanted: 53, measured: 800, width: 331)
+        XCTAssertLessThan(fitted, 53)
+        XCTAssertLessThanOrEqual(fitted * 8, 331)
+        XCTAssertEqual(WordFit.words("Dr.\u{00A0}Brandt kommt am Eltern-Abend\num acht"), ["Dr.\u{00A0}Brandt", "kommt", "am", "Eltern", "Abend", "um", "acht"])
+        let word = "Eisentabletten"
+        let size = WordFit.size(of: word, size: 27, weight: .regular, style: .title, isSystem: false, typeSize: .accessibility5, width: 331)
+        let font = UIFont(name: "Gantari-Regular", size: size) ?? .systemFont(ofSize: size)
+        XCTAssertLessThanOrEqual((word as NSString).size(withAttributes: [.font: font]).width, 331)
+        XCTAssertGreaterThan(size, 40, "Die größte Stufe bleibt groß")
     }
 
     func testLegendNamesEveryoneOnce() {

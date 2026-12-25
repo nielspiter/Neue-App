@@ -53,7 +53,7 @@
 "speaker.new" = "Nowe imię";
 "speaker.everywhere" = "Dla wszystkich akapitów tego mówcy";
 "speaker.remove" = "Usuń imię";
-"summary.onDevice" = "Podsumowano na tym iPhonie";
+"summary.onDevice" = "Podsumowano na tym iPhonie. Porównaj z transkrypcją.";
 "summary.available" = "Ten iPhone może sam podsumować tę rozmowę, niczego nie przesyłając.";
 "summary.make" = "Utwórz podsumowanie";
 "summary.working" = "Trwa podsumowywanie …";
@@ -261,8 +261,6 @@
 "plus.trialDays" = "%d dni za darmo";
 "plus.cta" = "Dalej z Fonotinta Plus";
 "plus.cta.trial" = "Wypróbuj %d dni za darmo";
-"plus.fine" = "%@. Odnawia się automatycznie, dopóki nie zrezygnujesz. Zrezygnować można w każdej chwili w Apple.";
-"plus.fine.trial" = "Pierwsze obciążenie %1$@: %2$@. Odnawia się co rok. Zrezygnować można w Apple do 24 godzin wcześniej.";
 "plus.reminder" = "Przypomnienie %@.";
 "plus.line.free" = "za darmo";
 "plus.line.reminder" = "Przypomnienie";
@@ -317,17 +315,16 @@
 "speaker.done" = "Nazwane akapity: %d";
 "speaker.undo" = "Cofnij";
 "speaker.alternate" = "Odtąd na zmianę";
-"speaker.next" = "Następnie";
 "speaker.rest.one" = "Także dla następnego akapitu";
 "speaker.rest" = "Także dla kolejnych akapitów (%d)";
-"speaker.skip" = "Pomiń";
+"speaker.skip" = "Nie wiem";
 "time.minutes" = "%d min";
 "gap.clock" = "Od %@ do %@.";
 "gap.times" = "Czas liczy tylko to, co nagrano. Dlatego dalej jest %@.";
 "summary.todo" = "Do zrobienia";
 "summary.talked" = "Omówione";
 "summary.jump" = "Przejdź do %@";
-"folders.hint" = "Na górze mówią inni, na dole Ty.";
+"folders.hint" = "Twój własny głos jest zawsze na dole.";
 "home.sample" = "Przykład: na górze inni, na dole Ty";
 "me.total.one" = "z 1 rozmowy, tylko na tym iPhonie";
 "me.total" = "rozmowy: %d, tylko na tym iPhonie";
@@ -336,22 +333,31 @@
 "me.backup" = "Tylko kopia zapasowa iPhone’a, na przykład iCloud, zawiera też dźwięk i tekst.";
 "me.datasheet.open" = "Zobacz kartę danych";
 "plus.noTrial" = "bez darmowych dni";
-"plus.fine.trial.monthly" = "Pierwsze obciążenie %1$@: %2$@. Odnawia się co miesiąc. Zrezygnować można w Apple do 24 godzin wcześniej.";
 
 /* Meisterentwurf (25.12.2026): ein Streifen, ein Faden */
-"q.welcome.names" = "Kto mówił, wpisujesz potem samodzielnie: na górze inni, na dole Ty.";
+"q.welcome.names" = "Kto mówił, wpisujesz potem samodzielnie.";
 "q.welcome.local" = "Dźwięk i tekst zostają na tym iPhonie.";
 "home.marked" = "oznaczone";
 "home.unnamed" = "Jeszcze bez imion";
-"home.strip.names" = "Pasek pokazuje całą rozmowę: na górze %@, na dole Ty.";
-"home.strip.unnamed" = "Pasek pokazuje całą rozmowę. Wpisz, kto mówi, a inni znajdą się na górze, Ty na dole.";
-"band.who" = "Na górze %@, na dole Ty";
-"band.who.others" = "Na górze %@";
 "plus.title.todo" = "Wiedzieć potem,\nco zrobić";
-"plus.sample" = "Przykład: wizyta u lekarza";
-"plus.f.week" = "bez limitu zamiast %d tygodniowo";
-"plus.f.count" = "bez limitu zamiast %d";
-"plus.f.files" = "także jako PDF i napisy";
-"plus.f.summary" = "działa na tym iPhonie";
-"plus.f.needs" = "Wymaga Apple Intelligence, od iOS 26";
+"plus.sample" = "Przykład z wizyty u lekarza";
+"plus.f.needs" = "z Apple Intelligence, od iOS 26";
 "plus.f.noSummary" = "Podsumowanie: obecnie nie na tym iPhonie. Wymaga Apple Intelligence, od iOS 26.";
+
+/* Entwurf „neun“ (25.12.2026): Betrag und Tag am Knopf, je Stimme eine Reihe */
+"plus.f.tasks" = "Zadania i najważniejsze punkty";
+"plus.f.unlimited" = "Rozmowy i foldery bez limitu";
+"plus.f.instead" = "zamiast %1$d rozmów tygodniowo i %2$d folderów. Udostępnianie także jako PDF i napisy.";
+"plus.choose" = "Wybierz cenę";
+"plus.line.charge" = "Opłata";
+"plus.line.firstCharge" = "pierwsza opłata %@";
+"plus.due.trial" = "Dziś za darmo, od %1$@ %2$@";
+"plus.due.trial.short" = "od %1$@\n%2$@";
+"plus.due.yearly" = "Dziś %@, potem co rok";
+"plus.due.monthly" = "Dziś %@, potem co miesiąc";
+"plus.renews.yearly.trial" = "Odnawia się co rok. Zrezygnować można w Apple do 24 godzin przed pobraniem opłaty.";
+"plus.renews.monthly.trial" = "Odnawia się co miesiąc. Zrezygnować można w Apple do 24 godzin przed pobraniem opłaty.";
+"plus.renews.yearly" = "Odnawia się co rok. Zrezygnować można w Apple do 24 godzin przed następną opłatą.";
+"plus.renews.monthly" = "Odnawia się co miesiąc. Zrezygnować można w Apple do 24 godzin przed następną opłatą.";
+"speaker.listen" = "Posłuchaj";
+"speaker.later" = "Dokończ później";

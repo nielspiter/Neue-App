@@ -16,7 +16,7 @@ enum AppRecipe {
     }
 
     /// Farben der Welt „Hellzeile“ (Fassung v10, entwuerfe/abstimmung.md): fast weiß, Haarlinien statt Schatten,
-    /// fast schwarze Schrift. „Kopiertinte“ (Purpur) gehört nur dem gesprochenen Wort: Streifen, Ring, Faden, laufende Aufnahme.
+    /// fast schwarze Schrift. „Kopiertinte“ (Purpur) gehört nur dem, was andere gesagt haben: Streifen, Ring, Faden. Rot steht nur für die laufende Aufnahme.
     /// Alles zum Tippen ist Tinte (`ink`), gefüllte Knöpfe tragen Schrift in `paper`.
     /// Im Dunkeln echtes Dunkel. (Namen der Farben aus der ersten Fassung beibehalten, damit sich wenig ändert.)
     enum Palette {
@@ -30,7 +30,7 @@ enum AppRecipe {
         static let muted = AppRecipe.dynamic(0x5B6270, 0xA1A6B0)
         /// Feine Linien und Ränder (Haarlinie statt Schatten).
         static let line = AppRecipe.dynamic(0xE6E7EB, 0x2A2D35)
-        /// Kopiertinte: was andere sagen, dazu Ring, Faden und Schreibpunkt. Nie ein Knopf.
+        /// Kopiertinte: was andere sagen, dazu Ring und Faden. Nie ein Knopf.
         static let brick = AppRecipe.dynamic(0x8C1C9A, 0xD37BE0)
         /// Eingeschalteter Schalter: Im Dunkeln muss der weiße Knopf darauf zu sehen bleiben.
         static let toggle = AppRecipe.dynamic(0x111827, 0x7A808C)
@@ -51,19 +51,23 @@ enum AppRecipe {
         static let faded = AppRecipe.dynamic(0x6A7280, 0x8A909C)
         /// Löschen: Rot, nie Kopiertinte.
         static let danger = AppRecipe.dynamic(0xD92D20, 0xFF6B5E)
+        /// Nimmt gerade auf: der Punkt am Wort und der Schreibpunkt, sonst nichts.
+        static let recording = AppRecipe.dynamic(0xD92D20, 0xFF6B5E)
     }
 
     /// Eigene Schrift Gantari (OFL, Resources/Fonts, `UIAppFonts` in project.yml). Wächst mit der Textgröße mit.
     enum Typo {
         static func gantari(_ size: CGFloat, _ weight: Font.Weight = .regular, relativeTo style: Font.TextStyle = .body) -> Font {
-            let name: String
+            Font.custom(name(weight), size: size, relativeTo: style)
+        }
+
+        static func name(_ weight: Font.Weight) -> String {
             switch weight {
-            case .light, .thin, .ultraLight: name = "Gantari-Light"
-            case .medium: name = "Gantari-Medium"
-            case .semibold, .bold, .heavy, .black: name = "Gantari-SemiBold"
-            default: name = "Gantari-Regular"
+            case .light, .thin, .ultraLight: return "Gantari-Light"
+            case .medium: return "Gantari-Medium"
+            case .semibold, .bold, .heavy, .black: return "Gantari-SemiBold"
+            default: return "Gantari-Regular"
             }
-            return Font.custom(name, size: size, relativeTo: style)
         }
     }
 
