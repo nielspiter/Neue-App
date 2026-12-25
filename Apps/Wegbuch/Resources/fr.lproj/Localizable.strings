@@ -199,6 +199,7 @@
 "inbox.auto.driving" = "trajet en cours";
 "classify.gps.line" = "Selon la position %@ km, compteur fin env. %@";
 "classify.gps.take" = "Utiliser";
+"setup.more" = "Autres informations";
 "setup.places.title" = "Domicile et travail";
 "setup.places.hint" = "Les trajets entre les deux sont proposés comme domicile-travail. Modifiable plus tard dans Plus › Lieux.";
 "setup.home" = "Domicile";

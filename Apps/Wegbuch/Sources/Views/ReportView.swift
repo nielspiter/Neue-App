@@ -90,6 +90,10 @@ struct ReportView: View {
                         summary(period: period, list: list, gaps: gaps).padding(.top, 12)
                         checkList(check, gaps: gaps).padding(.top, 22)
                         shareButtons.padding(.top, 18)
+                        // Größte Schrift: Summe, was fehlt und „PDF teilen“ zuerst, das Bild danach.
+                        if typeSize.isAccessibilitySize {
+                            band(period: period, list: list, gaps: gaps).padding(.top, 14)
+                        }
                         if !readingDone {
                             // Guter Rat, keine fehlende Pflichtangabe: deshalb nicht in der Liste.
                             WegRow(T("report.needs.reading")) { sheet = .odometer }.padding(.top, 10)
@@ -179,10 +183,17 @@ struct ReportView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
             Text(sumLine(sum, active: active)).wegNote()
-            RoadRows(rows: Rules.roadRows(active, gaps: gaps, in: period.interval))
+            if !typeSize.isAccessibilitySize { band(period: period, list: list, gaps: gaps) }
+        }
+    }
+
+    /// Woche für Woche als Band und die Kilometer je Fahrtart.
+    private func band(period: ReportBuilder.Period, list: [Trip], gaps: [OdometerGap]) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            RoadRows(rows: Rules.roadRows(list.filter { !$0.deleted }, gaps: gaps, in: period.interval))
                 .padding(.top, 14)
                 .padding(.bottom, 14)
-            figures(sum)
+            figures(RoadSum(list, gaps: gaps))
         }
     }
 

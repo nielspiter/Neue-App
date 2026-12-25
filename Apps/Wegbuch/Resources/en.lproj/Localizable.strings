@@ -199,6 +199,7 @@
 "inbox.auto.driving" = "recording a trip";
 "classify.gps.line" = "Location says %@ km, odometer end about %@";
 "classify.gps.take" = "Use";
+"setup.more" = "More details";
 "setup.places.title" = "Home and work";
 "setup.places.hint" = "Trips between the two are suggested as commute. You can change this later under More › Places.";
 "setup.home" = "Home";

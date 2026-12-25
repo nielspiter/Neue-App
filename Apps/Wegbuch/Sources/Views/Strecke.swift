@@ -200,11 +200,11 @@ extension RoadStrip {
     /// Das Band für eine Fahrt, mit ihren wirklichen Nachbarn. `kind`: nur für die laufende Fahrt; `booked`: gerade
     /// eingetragene Fahrt direkt davor.
     init(_ trip: Trip, in trips: [Trip], kind: RoadKind? = nil, target: Purpose? = nil, filled: Bool = false, booked: Trip? = nil,
-         height: CGFloat = 104) {
+         height: CGFloat = 104, showsStands: Bool = true) {
         let around = Rules.roadAround(trip, in: trips)
         self.init(before: around.before, main: kind ?? RoadKind(trip), after: around.after, label: TripText.km(trip),
-                  km: trip.distance > 0 ? trip.distance : nil, start: trip.odoStart, end: trip.odoEnd, target: target, filled: filled,
-                  bookedLabel: booked.map { TripText.km($0) }, height: height)
+                  km: trip.distance > 0 ? trip.distance : nil, start: trip.odoStart, end: trip.odoEnd, showsStands: showsStands,
+                  target: target, filled: filled, bookedLabel: booked.map { TripText.km($0) }, height: height)
     }
 }
 

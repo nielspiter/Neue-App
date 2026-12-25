@@ -15,7 +15,7 @@ struct AutoExplainView: View {
             VStack(alignment: .leading, spacing: 0) {
                 Text(T("auto.explain.lead")).weg(.body).foregroundStyle(W.fg)
                     .padding(.top, 6)
-                    .padding(.bottom, 14)
+                example.padding(.top, 14).padding(.bottom, 14)
                 block(T("auto.explain.how.title"), T("auto.explain.how"))
                 block(T("auto.explain.saved.title"), T("auto.explain.saved"))
                 block(T("auto.explain.apple.title"), T("auto.explain.apple"))
@@ -41,6 +41,17 @@ struct AutoExplainView: View {
                 WegTextButton(title: T("auto.explain.later"), ink: W.fg, centered: true) { dismiss() }
             }
         }
+    }
+
+    /// So liegt eine erkannte Fahrt im Eingang: gelb, bis die Fahrtart feststeht.
+    private var example: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            RoadStrip(before: .booked(.commute), main: .open, after: .ahead, label: TripText.km(13), km: 13, showsStands: false,
+                      height: 76)
+                .padding(.horizontal, -W.margin)
+            Text(T("legend.open")).wegNote()
+        }
+        .accessibilityElement(children: .combine)
     }
 
     private func block(_ title: String, _ text: String) -> some View {

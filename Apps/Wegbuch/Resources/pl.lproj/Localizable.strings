@@ -199,6 +199,7 @@
 "inbox.auto.driving" = "trwa przejazd";
 "classify.gps.line" = "Wg lokalizacji %@ km, licznik koniec ok. %@";
 "classify.gps.take" = "Użyj";
+"setup.more" = "Więcej danych";
 "setup.places.title" = "Dom i praca";
 "setup.places.hint" = "Przejazdy między nimi będą proponowane jako dojazd do pracy. Zmienisz to później w Więcej › Miejsca.";
 "setup.home" = "Dom";

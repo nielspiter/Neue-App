@@ -656,24 +656,25 @@ struct PlaceForm: View {
     }
 }
 
+/// Arbeitszeiten als Woche: je Tag ein Band von 0 bis 24 Uhr, blau die Stunden, in denen Kilovia „geschäftlich“ vorschlägt.
+/// Tippen auf einen Tag schaltet ihn an oder aus.
 struct WorkHoursView: View {
     @Environment(LogbookStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     @State private var hours = WorkHours()
+    @ScaledMetric(relativeTo: .body) private var dayWidth: CGFloat = 36
 
     var body: some View {
         WegPage(T("more.hours"), note: T("hours.hint"), lead: .back, onLeave: { dismiss() }) {
             VStack(alignment: .leading, spacing: 0) {
                 WegToggleRow(title: T("hours.enabled"), isOn: $hours.enabled)
                 if hours.enabled {
+                    VStack(spacing: 0) {
+                        ForEach(weekdayOrder, id: \.self) { day in dayRow(day) }
+                    }
+                    .padding(.vertical, 16)
                     stepper(T("hours.from", hours.startHour), $hours.startHour, 0...max(0, hours.endHour - 1))
                     stepper(T("hours.to", hours.endHour), $hours.endHour, min(24, hours.startHour + 1)...24)
-                    ForEach(weekdayOrder, id: \.self) { day in
-                        WegToggleRow(title: Self.dayNames[day - 1].capitalizedFirst, isOn: Binding(
-                            get: { hours.weekdays.contains(day) },
-                            set: { on in if on { hours.weekdays.insert(day) } else { hours.weekdays.remove(day) } }
-                        ))
-                    }
                 }
             }
             .wegMargin()
@@ -682,6 +683,48 @@ struct WorkHoursView: View {
         .onAppear { hours = store.workHours }
         .onChange(of: hours) { _, new in
             if new != store.workHours { store.saveWorkHours(new) }
+        }
+    }
+
+    private func dayRow(_ day: Int) -> some View {
+        let isOn: Bool = hours.weekdays.contains(day)
+        return Button {
+            if isOn { hours.weekdays.remove(day) } else { hours.weekdays.insert(day) }
+            Haptics.tick()
+        } label: {
+            HStack(spacing: 10) {
+                Text(Self.shortDayNames[day - 1].capitalizedFirst).weg(.body).foregroundStyle(isOn ? W.fg : W.mute)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .frame(width: dayWidth, alignment: .leading)
+                dayBand(isOn).frame(height: 28)
+                Image(systemName: isOn ? "checkmark.circle.fill" : "circle")
+                    .font(.system(size: 24))
+                    .foregroundStyle(isOn ? W.ac : W.hole)
+            }
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Self.dayNames[day - 1].capitalizedFirst)
+        .accessibilityValue(isOn ? T("more.hours.value", hours.startHour, hours.endHour) : T("toggle.off"))
+        .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
+    }
+
+    /// 24 Stunden im Maßstab; Beginn und Ende sind durch die Regler immer mindestens eine Stunde auseinander.
+    private func dayBand(_ isOn: Bool) -> some View {
+        let spans: [(kind: RoadKind, hours: Int)] = isOn
+            ? [(.ahead, hours.startHour), (.booked(.business), hours.endHour - hours.startHour), (.ahead, 24 - hours.endHour)]
+            : [(.ahead, 24)]
+        let shown = spans.filter { $0.hours > 0 }
+        return GeometryReader { geo in
+            let room: CGFloat = max(geo.size.width - 3 * CGFloat(shown.count - 1), 1)
+            HStack(spacing: 3) {
+                ForEach(Array(shown.enumerated()), id: \.offset) { _, span in
+                    RoadBlock(kind: span.kind).frame(width: room * CGFloat(span.hours) / 24)
+                }
+            }
         }
     }
 
@@ -699,9 +742,17 @@ struct WorkHoursView: View {
         calendar.locale = WegLanguage.locale
         return calendar.standaloneWeekdaySymbols
     }
+
+    /// „Mo“, „Di“ …, Sonntag zuerst.
+    private static var shortDayNames: [String] {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.locale = WegLanguage.locale
+        return calendar.shortStandaloneWeekdaySymbols
+    }
 }
 
-/// Erste Einrichtung nach der Begrüßung: „Wo steht der Tacho?“, Kennzeichen und auf Wunsch Name, Arbeitszeiten und Orte, dann
+/// Erste Einrichtung nach der Begrüßung: „Wo steht der Tacho?“ und Kennzeichen; Name, Arbeitszeiten und Orte erst nach „Weitere
+/// Angaben“ (die voreingestellten Arbeitszeiten stehen dort schon in der Zeile). Dann
 /// direkt ins Buch (A7). Der Knopf nennt den Anfangsstand („Mit 35.186 km beginnen“). Wer die Begrüßung später noch einmal
 /// ansieht, bekommt keinen zweiten, gleichen Tachostand eingetragen.
 struct FirstSetupView: View {
@@ -719,6 +770,7 @@ struct FirstSetupView: View {
     @State private var work = ""
     @State private var pickingDay = false
     @State private var pickingPlaces = false
+    @State private var showsMore = false
 
     init(onContinue: @escaping () -> Void) { self.onContinue = onContinue }
 
@@ -736,9 +788,7 @@ struct FirstSetupView: View {
                         .textInputAutocapitalization(.characters)
                         .autocorrectionDisabled()
                 }
-                WegField(T("setup.name")) { WegTextInput(title: T("setup.name"), text: $name) }
-                if store.chain.entries.isEmpty { hoursRow }
-                WegRow(T("setup.places.title"), value: placesText) { pickingPlaces = true }
+                if showsMore { moreFields } else { moreRow }
                 Text(T("setup.noAccount")).wegNote().padding(.top, 16)
             }
             .wegMargin()
@@ -754,6 +804,19 @@ struct FirstSetupView: View {
         .onAppear(perform: prefill)
     }
 
+    /// „Weitere Angaben“ mit den Arbeitszeiten, die ohne Antippen gelten.
+    private var moreRow: some View {
+        let sub: String? = store.chain.entries.isEmpty ? T("more.hours") + " " + hoursText : nil
+        return WegRow(T("setup.more"), sub: sub, value: T("common.optional")) { withAnimation { showsMore = true } }
+    }
+
+    @ViewBuilder
+    private var moreFields: some View {
+        WegField(T("setup.name")) { WegTextInput(title: T("setup.name"), text: $name) }
+        if store.chain.entries.isEmpty { hoursRow }
+        WegRow(T("setup.places.title"), value: placesText) { pickingPlaces = true }
+    }
+
     /// „Heute, 30. November“.
     private var dayText: String {
         WegClock.isToday(readAt) ? T("day.today") + ", " + readAt.dayMonthName : readAt.dayMid
@@ -764,9 +827,15 @@ struct FirstSetupView: View {
         return filled.isEmpty ? T("common.optional") : filled.joined(separator: ", ")
     }
 
+    private var hourNames: [(String, String)] {
+        [("office", T("q.hours.office")), ("long", T("q.hours.long")), ("none", T("q.hours.none"))]
+    }
+
+    private var hoursText: String { hourNames.first { $0.0 == hours }?.1 ?? "" }
+
     private var hoursRow: some View {
-        let names: [(String, String)] = [("office", T("q.hours.office")), ("long", T("q.hours.long")), ("none", T("q.hours.none"))]
-        let shown: String = names.first { $0.0 == hours }?.1 ?? ""
+        let names: [(String, String)] = hourNames
+        let shown: String = hoursText
         return Menu {
             Picker(T("more.hours"), selection: $hours) {
                 ForEach(names, id: \.0) { item in Text(item.1).tag(item.0) }

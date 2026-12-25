@@ -41,6 +41,7 @@ struct WelcomeView: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let onDone: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var closed = false
 
     /// Eigener init, weil gespeicherte Werte privat sind.
@@ -58,7 +59,8 @@ struct WelcomeView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             .wegMargin()
-            band.padding(.top, 150)
+            // Größte Schrift: Das Band ist gleich geschlossen, damit der Knopf ohne den Weg des Stücks höher rückt.
+            band.padding(.top, large ? 24 : 150)
         } foot: {
             VStack(spacing: 12) {
                 Button(T("setup.create"), action: onDone)
@@ -80,12 +82,14 @@ struct WelcomeView: View {
         }
     }
 
+    private var large: Bool { typeSize.isAccessibilitySize }
+
     private var band: some View {
         let width: CGFloat = 244
         return HStack(spacing: 3) {
             RoadBlock(kind: .booked(.business)).padding(.leading, -14)
             RoadBlock(kind: .hole)
-                .overlay { piece.offset(y: closed ? 0 : -146) }
+                .overlay { piece.offset(y: closed || large ? 0 : -146) }
                 .frame(width: width)
             RoadBlock(kind: .booked(.business)).padding(.trailing, -14)
         }

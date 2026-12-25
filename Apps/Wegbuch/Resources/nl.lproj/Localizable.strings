@@ -199,6 +199,7 @@
 "inbox.auto.driving" = "rit wordt vastgelegd";
 "classify.gps.line" = "Volgens locatie %@ km, eindstand ca. %@";
 "classify.gps.take" = "Overnemen";
+"setup.more" = "Meer gegevens";
 "setup.places.title" = "Thuis en werk";
 "setup.places.hint" = "Ritten tussen beide worden voorgesteld als woon-werk. Later te wijzigen onder Meer › Plaatsen.";
 "setup.home" = "Thuis";

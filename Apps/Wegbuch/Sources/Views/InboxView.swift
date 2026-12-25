@@ -33,7 +33,7 @@ struct InboxView: View {
         let state = InboxState(store: store, open: open)
         NavigationStack {
             VStack(spacing: 0) {
-                head(state)
+                if showsHead(state) { head(state) }
                 list(open, state: state)
                     .listStyle(.plain)
                     .listSectionSpacing(0)
@@ -54,6 +54,11 @@ struct InboxView: View {
     }
 
     // MARK: Kopf
+
+    /// Größte Schrift: Bei offenen Fahrten gehört der Platz der dringendsten Fahrt samt Knopf; der Stand steht unter „Neu“.
+    private func showsHead(_ state: InboxState) -> Bool {
+        !(typeSize.isAccessibilitySize && state.kind == .open && state.stand != nil)
+    }
 
     /// Fahrzeug und Stand (führt zum Ablesen). Eine Fahrt startet über „Neu“ oder, wenn nichts offen ist, mit dem Hauptknopf.
     private func head(_ state: InboxState) -> some View {
@@ -189,7 +194,7 @@ struct InboxView: View {
         return Button { sheet = .edit(trip) } label: {
             VStack(alignment: .leading, spacing: 12) {
                 RoadStrip(trip, in: road, target: selected(trip), filled: filled && booking == trip.id, booked: booked,
-                          height: 92)
+                          height: 92, showsStands: !typeSize.isAccessibilitySize)
                     .animation(.easeInOut(duration: reduceMotion ? 0 : 0.35), value: booked?.id)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(TripText.route(trip)).weg(.tripName).foregroundStyle(W.fg)
@@ -209,34 +214,49 @@ struct InboxView: View {
         .transition(reduceMotion ? .opacity : .asymmetric(insertion: .move(edge: .trailing), removal: .move(edge: .leading)))
     }
 
-    /// Fahrtart wählen, Angaben prüfen, eintragen.
+    /// Fahrtart wählen, Angaben prüfen, eintragen. Bei größter Schrift stehen Angaben und Knopf (er nennt die Fahrtart) zuerst,
+    /// damit beides ohne Rollen zu sehen ist; die anderen Fahrtarten folgen darunter.
     private func urgentChoice(_ trip: Trip) -> some View {
         let purpose: Purpose = selected(trip)
         let next = Rules.applying(purpose, suggestion: proposal(trip), to: trip)
         let missing: [MissingField] = Rules.missing(next)
+        let large: Bool = typeSize.isAccessibilitySize
         return VStack(alignment: .leading, spacing: 0) {
-            PurposePicker(selected: purpose) { picked in
-                choice = (trip.id, picked)
-                Haptics.tick()
-            }
+            if !large { urgentPicker(trip, purpose) }
             detailRow(trip, next: next, missing: missing)
-                .padding(.top, 12)
+                .padding(.top, large ? 0 : 12)
             Button(missing.isEmpty ? TripText.book(purpose) : T("editor.title.complete")) { book(trip, purpose, complete: missing.isEmpty) }
                 .buttonStyle(WegButtonStyle())
                 .disabled(booking != nil)
                 .padding(.top, 10)
+            if large {
+                Text(T("field.purpose")).weg(.small).foregroundStyle(W.mute)
+                    .padding(.top, 22)
+                    .padding(.bottom, 8)
+                    .accessibilityHidden(true)
+                urgentPicker(trip, purpose)
+            }
         }
         .wegMargin()
         .padding(.top, 14)
         .padding(.bottom, 16)
     }
 
-    /// „Kundentermin, Meier GmbH“ und woher der Vorschlag stammt, oder was noch fehlt.
+    private func urgentPicker(_ trip: Trip, _ purpose: Purpose) -> some View {
+        PurposePicker(selected: purpose) { picked in
+            choice = (trip.id, picked)
+            Haptics.tick()
+        }
+    }
+
+    /// „Kundentermin, Meier GmbH“ oder was noch fehlt; ohne solche Angaben der Grund des Vorschlags. Ausführlich steht der
+    /// Grund immer beim Einordnen.
     private func detailRow(_ trip: Trip, next: Trip, missing: [MissingField]) -> some View {
         let business: Bool = next.purpose == .business
         let words: String = [next.reason.trimmed, next.partner.trimmed].filter { !$0.isEmpty }.joined(separator: ", ")
         let gap: String = missing.map { T($0.titleKey) }.joined(separator: ", ")
-        let origin: String = selected(trip) == proposal(trip).purpose ? originText(trip) : ""
+        let hasWords: Bool = business && !words.isEmpty
+        let origin: String = !hasWords && selected(trip) == proposal(trip).purpose ? originText(trip) : ""
         return Button {
             if missing.isEmpty { sheet = .edit(trip) } else { sheet = .classify(trip, selected(trip)) }
         } label: {
@@ -244,11 +264,11 @@ struct InboxView: View {
                 VStack(alignment: .leading, spacing: 1) {
                     if !missing.isEmpty {
                         Text(gap).weg(.body).foregroundStyle(W.fg)
-                    } else if business && !words.isEmpty {
+                    } else if hasWords {
                         Text(words).weg(.body).foregroundStyle(W.fg)
                     }
                     if missing.isEmpty && !origin.isEmpty { Text(origin).weg(.note).foregroundStyle(W.mute) }
-                    if missing.isEmpty && origin.isEmpty && !(business && !words.isEmpty) {
+                    if missing.isEmpty && origin.isEmpty && !hasWords {
                         Text(T("classify.allDetails")).weg(.body).foregroundStyle(W.fg)
                     }
                 }

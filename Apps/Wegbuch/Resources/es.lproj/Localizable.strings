@@ -199,6 +199,7 @@
 "inbox.auto.driving" = "registrando viaje";
 "classify.gps.line" = "Según la ubicación %@ km, km final aprox. %@";
 "classify.gps.take" = "Usar";
+"setup.more" = "Más datos";
 "setup.places.title" = "Casa y trabajo";
 "setup.places.hint" = "Los viajes entre ambos se proponen como ida al trabajo. Puede cambiarlo luego en Más › Lugares.";
 "setup.home" = "Casa";

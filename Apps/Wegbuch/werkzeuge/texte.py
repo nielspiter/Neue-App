@@ -3,8 +3,8 @@ Aufruf: python3 Apps/Wegbuch/werkzeuge/texte.py   (Reihenfolge je Zeile: de, en,
 import pathlib
 L = ["de", "en", "fr", "es", "it", "pt", "nl", "pl"]
 X = {
-"tab.inbox": ["Eingang", "Inbox", "À trier", "Bandeja", "In arrivo", "Entrada", "Inbox", "Do sprawdzenia"],
-"tab.inbox.count": ["Eingang %ld", "Inbox %ld", "À trier %ld", "Bandeja %ld", "In arrivo %ld", "Entrada %ld", "Inbox %ld", "Do sprawdzenia %ld"],
+"tab.inbox": ["Eingang", "Inbox", "À trier", "Bandeja", "In arrivo", "Entrada", "Inbox", "Do wpisania"],
+"tab.inbox.count": ["Eingang %ld", "Inbox %ld", "À trier %ld", "Bandeja %ld", "In arrivo %ld", "Entrada %ld", "Inbox %ld", "Do wpisania %ld"],
 "tab.trips": ["Fahrten", "Trips", "Trajets", "Viajes", "Viaggi", "Viagens", "Ritten", "Przejazdy"],
 "tab.report": ["Bericht", "Report", "Rapport", "Informe", "Report", "Relatório", "Rapport", "Raport"],
 "tab.more": ["Mehr", "More", "Plus", "Más", "Altro", "Mais", "Meer", "Więcej"],
@@ -148,6 +148,8 @@ X = {
 "classify.swipeHint": ["Oder wischen: nach rechts geschäftlich, nach links privat.", "Or swipe: right for business, left for personal.", "Ou glissez : à droite professionnel, à gauche personnel.", "O desliza: a la derecha trabajo, a la izquierda personal.", "Oppure scorri: a destra lavoro, a sinistra privato.", "Ou deslize: para a direita profissional, para a esquerda pessoal.", "Of veeg: naar rechts zakelijk, naar links privé.", "Lub przesuń: w prawo służbowy, w lewo prywatny."],
 "classify.field.odo": ["Tachostände", "Odometer", "Compteur", "Kilometraje", "Contachilometri", "Conta-quilómetros", "Kilometerstanden", "Stany licznika"],
 "more.group.remind": ["Erinnerungen", "Reminders", "Rappels", "Recordatorios", "Promemoria", "Lembretes", "Herinneringen", "Przypomnienia"],
+"more.group.trips": ["Fahrzeug und Orte", "Vehicle and places", "Véhicule et lieux", "Vehículo y lugares", "Veicolo e luoghi", "Veículo e locais", "Voertuig en plaatsen", "Pojazd i miejsca"],
+"more.group.book": ["Buch und App", "Logbook and app", "Carnet et app", "Libro y app", "Registro e app", "Livro e app", "Logboek en app", "Książka i aplikacja"],
 "more.hours.value": ["%ld bis %ld\u00a0Uhr", "%ld:00 to %ld:00", "de %ld\u00a0h à %ld\u00a0h", "de %ld a %ld\u00a0h", "dalle %ld alle %ld", "das %ld às %ld\u00a0h", "%ld tot %ld\u00a0uur", "od %ld do %ld"],
 "more.language": ["Sprache", "Language", "Langue", "Idioma", "Lingua", "Idioma", "Taal", "Język"],
 "gap.hint": ["Öffnet eine Fahrt von Hand mit diesen Tachoständen.", "Opens a manual trip with these odometer readings.", "Ouvre un trajet manuel avec ces relevés.", "Abre un viaje manual con estas lecturas.", "Apre un viaggio manuale con queste letture.", "Abre uma viagem manual com estas leituras.", "Opent een handmatige rit met deze standen.", "Otwiera ręczny przejazd z tymi stanami licznika."],
@@ -201,6 +203,7 @@ X = {
 "inbox.auto.driving": ["Fahrt wird erkannt", "recording a trip", "trajet en cours", "registrando viaje", "viaggio in corso", "a registar viagem", "rit wordt vastgelegd", "trwa przejazd"],
 "classify.gps.line": ["Laut Standort %@ km, Tacho Ende etwa %@", "Location says %@ km, odometer end about %@", "Selon la position %@ km, compteur fin env. %@", "Según la ubicación %@ km, km final aprox. %@", "Secondo la posizione %@ km, km finali circa %@", "Segundo a localização %@ km, km final cerca de %@", "Volgens locatie %@ km, eindstand ca. %@", "Wg lokalizacji %@ km, licznik koniec ok. %@"],
 "classify.gps.take": ["Übernehmen", "Use", "Utiliser", "Usar", "Usa", "Usar", "Overnemen", "Użyj"],
+"setup.more": ["Weitere Angaben", "More details", "Autres informations", "Más datos", "Altri dati", "Mais dados", "Meer gegevens", "Więcej danych"],
 "setup.places.title": ["Zuhause und Büro", "Home and work", "Domicile et travail", "Casa y trabajo", "Casa e lavoro", "Casa e trabalho", "Thuis en werk", "Dom i praca"],
 "setup.places.hint": ["Fahrten zwischen beiden schlägt Kilovia als Arbeitsweg vor. Später unter Mehr › Orte änderbar.", "Trips between the two are suggested as commute. You can change this later under More › Places.", "Les trajets entre les deux sont proposés comme domicile-travail. Modifiable plus tard dans Plus › Lieux.", "Los viajes entre ambos se proponen como ida al trabajo. Puede cambiarlo luego en Más › Lugares.", "I viaggi tra i due vengono proposti come casa-lavoro. Modificabile in seguito in Altro › Luoghi.", "As viagens entre os dois são sugeridas como casa-trabalho. Pode alterar depois em Mais › Locais.", "Ritten tussen beide worden voorgesteld als woon-werk. Later te wijzigen onder Meer › Plaatsen.", "Przejazdy między nimi będą proponowane jako dojazd do pracy. Zmienisz to później w Więcej › Miejsca."],
 "setup.home": ["Zuhause", "Home", "Domicile", "Casa", "Casa", "Casa", "Thuis", "Dom"],

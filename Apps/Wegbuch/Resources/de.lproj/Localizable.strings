@@ -199,6 +199,7 @@
 "inbox.auto.driving" = "Fahrt wird erkannt";
 "classify.gps.line" = "Laut Standort %@ km, Tacho Ende etwa %@";
 "classify.gps.take" = "Übernehmen";
+"setup.more" = "Weitere Angaben";
 "setup.places.title" = "Zuhause und Büro";
 "setup.places.hint" = "Fahrten zwischen beiden schlägt Kilovia als Arbeitsweg vor. Später unter Mehr › Orte änderbar.";
 "setup.home" = "Zuhause";
