@@ -24,4 +24,14 @@ final class OnboardingProgressTests: XCTestCase {
         XCTAssertFalse(OnboardingFlow.reservesBack(index: 0, isAligned: true))
         XCTAssertTrue(OnboardingFlow.reservesBack(index: 1, isAligned: true))
     }
+
+    /// Ohne eigene Angabe bleibt die Knopfhöhe, wie sie war.
+    func testPrimaryButtonHeight() {
+        var theme = Theme(accent: .blue, accentSecondary: .blue)
+        XCTAssertEqual(theme.premiumButtonHeight, PremiumMetrics.buttonHeight)
+        theme.buttonArrow = true
+        XCTAssertEqual(theme.premiumButtonHeight, 66)
+        theme.primaryButtonHeight = 56
+        XCTAssertEqual(theme.premiumButtonHeight, 56)
+    }
 }

@@ -25,8 +25,13 @@ struct PulsbuchApp: App {
                 finishTitle: T("q.finish"),
                 onAnswers: { AppRecipe.apply($0) },
                 plan: { _, next in StartView(onContinue: next) },
-                main: { RootView() }
+                main: {
+                    // Ab hier wieder die Farben von iOS: Jeder eigene Bildschirm setzt seine selbst.
+                    RootView().foregroundStyle(Color.primary, Color.secondary)
+                }
             )
+            // Fragebogen des Kerns: Titel und Nebentext in denselben Farben wie auf den eigenen Seiten.
+            .foregroundStyle(Praxis.ink, Praxis.mute)
             .environment(core)
             .environment(badges)
             .environment(people)

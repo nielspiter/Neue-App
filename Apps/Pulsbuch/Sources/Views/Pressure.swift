@@ -46,10 +46,22 @@ struct InkNumber: View {
     let size: CGFloat
     var color: Color = Praxis.ink
     var light = false
+    /// Dieselben Zeichen mit eigenen Farben, wenn nur ein Teil hervorsteht.
+    private var colored: Text?
 
-    init(_ value: Int, size: CGFloat) {
+    init(_ value: Int, size: CGFloat, isOver: Bool = false) {
         text = "\(value)"
         self.size = size
+        color = isOver ? Praxis.over : Praxis.ink
+    }
+
+    /// „141/88“: nur die Zahl, die nicht unter dem Ziel liegt, steht in `over`.
+    init(_ mean: Average, check: TargetCheck, size: CGFloat) {
+        text = mean.text
+        self.size = size
+        colored = Text(verbatim: "\(mean.systolic)").foregroundColor(check.isUpperOver ? Praxis.over : Praxis.ink)
+            + Text(verbatim: "/").foregroundColor(Praxis.ink)
+            + Text(verbatim: "\(mean.diastolic)").foregroundColor(check.isLowerOver ? Praxis.over : Praxis.ink)
     }
 
     init(_ text: String, size: CGFloat, color: Color = Praxis.ink, light: Bool = false) {
@@ -61,10 +73,9 @@ struct InkNumber: View {
 
     var body: some View {
         let ink = InkMetrics(text, size: size, light: light)
-        Text(verbatim: text)
+        (colored ?? Text(verbatim: text).foregroundColor(color))
             .font(.system(size: size, weight: light || size > 90 ? .light : .regular))
             .kerning(InkMetrics.kern(size))
-            .foregroundStyle(color)
             .lineLimit(1)
             .fixedSize()
             .offset(x: -ink.left, y: ink.height - ink.ascender)
@@ -91,14 +102,15 @@ struct BaseText: View {
     }
 }
 
-/// Wo ein Strich beginnt, wie lang er ist und welche Enden das eigene Ziel verfehlen: oben der Teil über der oberen Ziel-Linie,
-/// unten das Ende, das die untere Ziel-Linie nicht erreicht.
+/// Wo ein Strich beginnt, wie lang er ist und was das eigene Ziel verfehlt: oben der Teil über der oberen Ziel-Linie, unten die Lücke
+/// zwischen dem Ende des Strichs und der unteren Ziel-Linie. Der Strich selbst bleibt unten in seiner Farbe: Ein gefärbtes Ende
+/// sähe dort aus wie „zu wenig“.
 struct BarSpan: Equatable {
     var top: CGFloat
     var height: CGFloat
     /// Länge des oberen Endes in `over`, 0 = unter dem Ziel.
     var over: CGFloat
-    /// Länge des unteren Endes in `over`, 0 = unter dem Ziel.
+    /// Länge der schmalen Marke unter dem Strich, bis zur unteren Ziel-Linie, 0 = unter dem Ziel. Zählt nicht zu `height`.
     var low: CGFloat = 0
 
     /// So weit bleibt ein Ende mindestens neben der Ziel-Linie. Sonst sähe 84 bei „unter 85“ aus wie 85.
@@ -113,20 +125,21 @@ struct BarSpan: Equatable {
         var start = top
         var end = bottom
         var upperTip: CGFloat = 0
-        var lowerTip: CGFloat = 0
         if let goal {
             start = isOver ? min(top, goal - Self.tip) : max(top, goal + Self.clearance)
             if isOver { upperTip = goal - start }
         }
         if let lowerGoal {
-            end = isLowerOver ? min(bottom, lowerGoal - Self.clearance) : max(bottom, lowerGoal + Self.clearance)
-            if isLowerOver { lowerTip = max(lowerGoal - end, Self.tip, width / 2) }
+            end = isLowerOver ? min(bottom, lowerGoal - Self.tip) : max(bottom, lowerGoal + Self.clearance)
         }
         self.top = start
         height = max(end - start, width)
         over = min(upperTip, height)
-        low = min(lowerTip, (height - over) / 2)
+        if let lowerGoal, isLowerOver { low = max(lowerGoal - start - height, 2) }
     }
+
+    /// Breite der Marke unter dem Strich: schmaler als er, damit sie als Marke zu lesen ist.
+    static func markWidth(_ width: CGFloat) -> CGFloat { max(width * 0.3, min(width, 2)) }
 
     /// Ein Strich für diese Werte: Lage aus `y`, Enden nach der Regel des Ziels.
     init(systolic: Int, diastolic: Int, width: CGFloat, target: TargetRange?, y: (Int) -> CGFloat) {
@@ -159,9 +172,11 @@ struct StrokeBar: View {
     var body: some View {
         Rectangle().fill(color)
             .overlay(alignment: .top) { if over > 0 { Rectangle().fill(Praxis.over).frame(height: over) } }
-            .overlay(alignment: .bottom) { if low > 0 { Rectangle().fill(Praxis.over).frame(height: low) } }
             .frame(width: width, height: max(height, width))
             .clipShape(Capsule())
+            .overlay(alignment: .bottom) {
+                if low > 0 { Rectangle().fill(Praxis.over).frame(width: BarSpan.markWidth(width), height: low).offset(y: low) }
+            }
     }
 }
 
@@ -182,15 +197,24 @@ struct SpanNumbers: View {
         HStack(alignment: .center, spacing: gap) {
             StrokeBar(span, width: width, color: color)
             VStack(alignment: .leading, spacing: 0) {
-                InkNumber(systolic, size: size)
+                number(systolic, isOver: check.isUpperOver)
                 Spacer(minLength: 0)
-                InkNumber(diastolic, size: size)
+                number(diastolic, isOver: check.isLowerOver)
             }
         }
         .frame(height: height)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(target == nil ? "\(systolic)/\(diastolic)"
                             : MeasureColumn.spoken(.init(systolic: systolic, diastolic: diastolic), target: target, meta: ""))
+    }
+
+    private var check: TargetCheck { target?.check(systolic: systolic, diastolic: diastolic) ?? TargetCheck() }
+
+    private func number(_ value: Int, isOver: Bool) -> some View {
+        HStack(alignment: .top, spacing: 7) {
+            InkNumber(value, size: size, isOver: isOver)
+            if isOver { OverArrow(size: size * 0.24) }
+        }
     }
 }
 
@@ -385,8 +409,8 @@ struct MeasureColumn: View {
                 upperGoal(layout, digits: upper, width: geo.size.width)
                 lowerGoal(layout, digits: lower, plan: foot, width: geo.size.width)
                 bar(layout)
-                InkNumber(value.systolic, size: size).offset(x: numbersX)
-                InkNumber(value.diastolic, size: size).offset(x: numbersX, y: height - lower.height)
+                InkNumber(value.systolic, size: size, isOver: check.isUpperOver).offset(x: numbersX)
+                InkNumber(value.diastolic, size: size, isOver: check.isLowerOver).offset(x: numbersX, y: height - lower.height)
                 side(T("value.top"), x: numbersX + upper.width + 12, baseline: upper.height, digit: upper.height, isOver: check.isUpperOver,
                      limit: geo.size.width)
                 side(T("value.bottom"), x: numbersX + lower.width + 12, baseline: height, digit: lower.height, isOver: check.isLowerOver,
@@ -690,11 +714,11 @@ struct WeekStrokes: View, Animatable {
                 tip.clip(to: Path(CGRect(x: x, y: span.top, width: bar, height: span.over)))
                 tip.fill(shape, with: .color(Praxis.over))
             }
-            if span.low > 0 {
-                // Erst wenn der Strich unten angekommen ist, zeigt sich sein Ende.
-                var tip = context
-                tip.clip(to: Path(CGRect(x: x, y: span.top + span.height - span.low, width: bar, height: span.low)))
-                tip.fill(shape, with: .color(Praxis.over))
+            // Erst wenn der Strich unten angekommen ist, zeigt sich die Marke bis zur Ziel-Linie.
+            if span.low > 0, grown > 0.98 {
+                let mark = BarSpan.markWidth(bar)
+                context.fill(Path(CGRect(x: x + (bar - mark) / 2, y: span.top + span.height, width: mark, height: span.low)),
+                             with: .color(Praxis.over))
             }
         }
     }
@@ -722,31 +746,37 @@ struct WeekStrokes: View, Animatable {
     }
 }
 
-/// Legende unter der Woche und zugleich der Stand des Tages: „Morgens, 7:38 und 7:40“, „Abends, Erinnerung 19:30“.
+/// Stand einer Tageszeit: kurz zum Lesen, ausführlich für VoiceOver.
+struct DayStatus: Equatable {
+    let text: String
+    let spoken: String
+}
+
+/// Legende unter der Woche und zugleich der Stand des Tages, in einer Zeile: „Morgens erledigt“, „Abends 19:30“.
 struct WeekLegend: View {
-    let morning: String
-    let evening: String
+    let morning: DayStatus
+    let evening: DayStatus
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         if dynamicTypeSize.isAccessibilitySize {
             VStack(alignment: .leading, spacing: 14) { item(.morning, morning); item(.evening, evening) }
         } else {
-            HStack(alignment: .top, spacing: 16) { item(.morning, morning); item(.evening, evening) }
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 22) { item(.morning, morning).lineLimit(1); item(.evening, evening).lineLimit(1) }
+                VStack(alignment: .leading, spacing: 6) { item(.morning, morning); item(.evening, evening) }
+            }
         }
     }
 
-    private func item(_ part: Daypart, _ state: String) -> some View {
-        HStack(alignment: .top, spacing: 10) {
-            StrokeGlyph(kind: .pair, color: part.color).padding(.top, 2)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(part.title).font(Praxis.text(17)).foregroundStyle(Praxis.ink)
-                Text(state).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
-            }
-            .fixedSize(horizontal: false, vertical: true)
+    private func item(_ part: Daypart, _ state: DayStatus) -> some View {
+        HStack(spacing: 8) {
+            StrokeGlyph(kind: .pair, color: part.color)
+            (Text(verbatim: part.title + " ").foregroundColor(Praxis.ink) + Text(verbatim: state.text).foregroundColor(Praxis.mute))
+                .font(Praxis.text(15, relativeTo: .footnote))
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(part.title), \(state.spoken)")
     }
 }
 
@@ -791,30 +821,73 @@ struct StrokeGlyph: View {
 
 // MARK: Premium
 
-/// Neunzig Tage, jeder Tag ein Strich: die letzten dreißig hell (gratis), die davor dunkel (neu mit Premium).
+/// Neunzig Tage, jeder Tag ein Strich: die letzten dreißig hell (gratis), die davor dunkel (neu mit Premium). Gepunktet das eigene
+/// obere Ziel, was darüber liegt in `over`, darunter die Monate.
 struct LongView: View {
     /// Mittel je Tag, ältester zuerst; `nil` = nicht gemessen.
     let days: [Average?]
+    /// Tag des ersten Strichs.
+    var start: Date = Insights.start(days: LongView.total)
+    var target: TargetRange?
     static let free = 30
     static let total = 90
+
+    private var labelSize: CGFloat { Praxis.size(15, relativeTo: .footnote, max: 24) }
 
     var body: some View {
         Canvas { context, size in
             let known = days.compactMap { $0 }
-            let top = Double((known.map(\.systolic).max() ?? 160) + 1)
+            let highest = max(known.map(\.systolic).max() ?? 160, target?.systolicBelow ?? 0)
+            let top = Double(highest + 3)
             let bottom = Double((known.map(\.diastolic).min() ?? 70) - 1)
+            let plot = max(size.height - ceil(labelSize * 1.25) - 6, 1)
             let step = size.width / CGFloat(max(days.count, 1))
             let width = step * 0.64
+            func y(_ value: Int) -> CGFloat { plot * CGFloat((top - Double(value)) / (top - bottom)) }
             for (index, item) in days.enumerated() {
                 guard let item else { continue }
-                let from = size.height * CGFloat((top - Double(item.systolic)) / (top - bottom))
-                let to = size.height * CGFloat((top - Double(item.diastolic)) / (top - bottom))
-                let rect = CGRect(x: CGFloat(index) * step, y: from, width: width, height: max(to - from, width))
-                let color = index < days.count - Self.free ? Praxis.data : Praxis.rest
-                context.fill(Path(roundedRect: rect, cornerRadius: width / 2), with: .color(color))
+                let isOver = target?.check(systolic: item.systolic, diastolic: item.diastolic).isUpperOver ?? false
+                let span = BarSpan(top: y(item.systolic), bottom: y(item.diastolic), width: width,
+                                   goal: target.map { y($0.systolicBelow) }, isOver: isOver)
+                let x = CGFloat(index) * step
+                let shape = Path(roundedRect: CGRect(x: x, y: span.top, width: width, height: span.height), cornerRadius: width / 2)
+                context.fill(shape, with: .color(index < days.count - Self.free ? Praxis.data : Praxis.rest))
+                if span.over > 0 {
+                    var tip = context
+                    tip.clip(to: Path(CGRect(x: x, y: span.top, width: width, height: span.over)))
+                    tip.fill(shape, with: .color(Praxis.over))
+                }
+            }
+            if let target {
+                var line = Path()
+                line.move(to: CGPoint(x: 0, y: y(target.systolicBelow)))
+                line.addLine(to: CGPoint(x: size.width, y: y(target.systolicBelow)))
+                context.stroke(line, with: .color(Praxis.ink), style: Praxis.dots)
+            }
+            var free: CGFloat = 0
+            for month in Self.months(from: start, count: days.count) {
+                let name = context.resolve(Text(verbatim: month.name).font(.system(size: labelSize)).foregroundColor(Praxis.mute))
+                let wide = name.measure(in: size).width
+                let x = min(CGFloat(month.index) * step, size.width - wide)
+                guard x >= free else { continue }
+                context.draw(name, at: CGPoint(x: x, y: plot + 6), anchor: .topLeading)
+                free = x + wide + 6
             }
         }
         .accessibilityHidden(true)
+    }
+
+    struct Month: Equatable {
+        let index: Int
+        let name: String
+    }
+
+    /// Jeder Monat, der in diesem Zeitraum beginnt, mit dem Platz seines ersten Tages.
+    static func months(from start: Date, count: Int, calendar: Calendar = .current) -> [Month] {
+        (0..<count).compactMap { index in
+            guard let day = calendar.date(byAdding: .day, value: index, to: start), calendar.component(.day, from: day) == 1 else { return nil }
+            return Month(index: index, name: day.monthShort)
+        }
     }
 
     /// Eigene Werte, sobald sie weiter zurückreichen als die Gratis-Ansicht. Sonst `nil`, dann zeigt die Seite ein Beispiel.

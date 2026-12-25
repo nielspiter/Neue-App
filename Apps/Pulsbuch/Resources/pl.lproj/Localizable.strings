@@ -26,6 +26,7 @@
 "core.paywall.trialNote.ask" = "Przypomnienie w dniu %d, jeśli powiadomienia są włączone.";
 "core.paywall.unavailable" = "Nie udało się wczytać subskrypcji. Proszę sprawdzić połączenie z internetem.";
 "core.trial.notification" = "Bezpłatny okres próbny kończy się za dwa dni. Aby nie kontynuować, należy zrezygnować do jutra w TensiNote: „Ustawienia”.";
+"count.of" = "%1$d z %2$d";
 "count.readings.few" = "%d pomiary";
 "count.readings.one" = "%d pomiar";
 "count.readings.other" = "%d pomiarów";
@@ -100,6 +101,7 @@
 "history.none" = "Od pierwszego pomiaru widać tu każdy dzień z wynikami.";
 "history.nothing" = "brak pomiaru";
 "history.open" = "Pokazuje wszystkie pomiary z tego dnia";
+"history.single.spoken" = "Nie poniżej celu: %1$d z %2$d pomiarów";
 "me.backup" = "Przy zmianie iPhone’a pomiary przechodzą z kopią zapasową iPhone’a. Eksport pozwala zachować osobną kopię.";
 "me.data" = "Dane i prywatność";
 "me.delete" = "Usuń wszystkie dane";
@@ -136,12 +138,12 @@
 "me.support" = "Pomoc i kontakt";
 "me.target.person" = "Cel dla: %@";
 "me.terms" = "Warunki korzystania";
-"paywall.also" = "Ponadto: porównanie z poprzednim okresem i kilka osób.";
+"paywall.also" = "Ponadto: porównanie okresów, kilka osób.";
 "paywall.b.compare" = "Porównanie z poprzednim okresem";
 "paywall.b.long" = "Wykres z 90 dni i całego okresu";
 "paywall.b.people" = "Kilka osób, każda z własnym celem i raportem";
 "paywall.example" = "Przykład";
-"paywall.free" = "Wpisywanie, historia i raport dla lekarza pozostają bezpłatne.";
+"paywall.free" = "Wpisy, historia i raport dla lekarza są bezpłatne.";
 "paywall.headline" = "90 dni w jednym spojrzeniu";
 "paywall.own" = "Średnie dzienne";
 "paywall.per" = "za %@";
@@ -259,6 +261,7 @@
 "target.footer" = "Proszę wpisać tu tylko to, co podał lekarz. TensiNote porównuje wyłącznie z tą wartością i niczego nie interpretuje.";
 "target.sys" = "Wartość górna poniżej %d";
 "target.use" = "Użyj zakresu docelowego";
+"today.done" = "zrobione";
 "today.empty.message" = "Proszę zmierzyć w spokoju, a potem wpisać obie liczby.";
 "today.empty.title" = "Jeszcze brak wyniku";
 "today.goal" = "Cel: %@ mmHg";

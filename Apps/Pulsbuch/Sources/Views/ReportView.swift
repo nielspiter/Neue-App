@@ -177,9 +177,9 @@ struct ReportView: View {
             ForEach(ChartPiece.pieces(values, target: target)) { item in
                 BarMark(x: .value(T("report.col.date"), item.date),
                         yStart: .value("mmHg", item.from), yEnd: .value("mmHg", item.to),
-                        width: .fixed(barWidth))
+                        width: .fixed(item.isMark ? BarSpan.markWidth(barWidth) : barWidth))
                     .foregroundStyle(item.isOver ? Praxis.over : item.color)
-                    .cornerRadius(barWidth / 2)
+                    .cornerRadius(item.isMark ? 0 : barWidth / 2)
             }
             ForEach(goals, id: \.self) { goal in
                 RuleMark(y: .value("mmHg", goal))
@@ -261,7 +261,8 @@ struct ReportView: View {
     }
 }
 
-/// Ein Stück eines Strichs im Diagramm über 30 Tage und länger: der ganze Strich und darüber die Enden, die das Ziel verfehlen.
+/// Ein Stück eines Strichs im Diagramm über 30 Tage und länger: der ganze Strich, sein Teil über dem oberen Ziel und die
+/// schmale Marke zwischen seinem unteren Ende und dem unteren Ziel.
 struct ChartPiece: Identifiable {
     let id: Int
     let date: Date
@@ -269,25 +270,28 @@ struct ChartPiece: Identifiable {
     let to: Int
     let color: Color
     let isOver: Bool
+    /// Schmale Marke unter dem Strich.
+    var isMark = false
 
-    /// Mindestlänge eines gefärbten Endes in mmHg, damit es zu sehen ist.
+    /// Mindestlänge eines gefärbten Teils in mmHg, damit er zu sehen ist.
     private static let tip = 3
 
     static func pieces(_ values: [ReadingValue], target: TargetRange?) -> [ChartPiece] {
         var result: [ChartPiece] = []
-        func add(_ item: ReadingValue, _ from: Int, _ to: Int, isOver: Bool) {
-            result.append(ChartPiece(id: result.count, date: item.date, from: from, to: to, color: item.daypart.color, isOver: isOver))
+        func add(_ item: ReadingValue, _ from: Int, _ to: Int, isOver: Bool, isMark: Bool = false) {
+            result.append(ChartPiece(id: result.count, date: item.date, from: from, to: to, color: item.daypart.color, isOver: isOver,
+                                     isMark: isMark))
         }
         for item in values {
-            add(item, item.diastolic, item.systolic, isOver: false)
-            guard let target else { continue }
+            guard let target else { add(item, item.diastolic, item.systolic, isOver: false); continue }
             let check = target.check(systolic: item.systolic, diastolic: item.diastolic)
+            // Nicht unter dem unteren Ziel: Der Strich endet erkennbar darüber.
+            let end = check.isLowerOver ? max(item.diastolic, target.diastolicBelow + tip) : item.diastolic
+            add(item, min(end, item.systolic), max(end, item.systolic), isOver: false)
             if check.isUpperOver {
                 add(item, max(min(target.systolicBelow, item.systolic - tip), item.diastolic), item.systolic, isOver: true)
             }
-            if check.isLowerOver {
-                add(item, item.diastolic, min(item.diastolic + max(item.diastolic - target.diastolicBelow, tip), item.systolic), isOver: true)
-            }
+            if check.isLowerOver { add(item, target.diastolicBelow, end, isOver: true, isMark: true) }
         }
         return result
     }

@@ -64,6 +64,8 @@ public struct Theme: Sendable {
     public var accentInk: Color?
     /// Hauptknopf im Fragebogen: Text links, Pfeil rechts (statt mittig).
     public var buttonArrow = false
+    /// Mindesthöhe des Hauptknopfs bei `system == .premium`, wenn eigene Seiten der App höhere Knöpfe haben; `nil` = wie bisher.
+    public var primaryButtonHeight: CGFloat?
     /// Seiten, die eine App nach dem Fragebogen selbst zeigt und die in dessen Fortschritt mitzählen (`plan` in `CoreRoot`).
     public var onboardingExtraSteps = 0
     /// Farbe der Fortschritts-Segmente im Fragebogen; `nil` = `accent`.
@@ -157,6 +159,9 @@ public struct Theme: Sendable {
         case .solid: return AnyShapeStyle(accent)
         }
     }
+
+    /// Höhe des Hauptknopfs in der strengen Gestaltung.
+    var premiumButtonHeight: CGFloat { primaryButtonHeight ?? (buttonArrow ? 66 : PremiumMetrics.buttonHeight) }
 
     /// Form der großen Knöpfe.
     public var actionShape: AnyShape {

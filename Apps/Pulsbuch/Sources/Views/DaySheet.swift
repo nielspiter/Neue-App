@@ -186,8 +186,8 @@ struct DaySheet: View {
     }
 
     private func number(_ value: Int, isOver: Bool) -> some View {
-        HStack(alignment: .top, spacing: 4) {
-            InkNumber(value, size: numberSize)
+        HStack(alignment: .top, spacing: 6) {
+            InkNumber(value, size: numberSize, isOver: isOver)
             if isOver { OverArrow(size: isLarge ? 16 : 9) }
         }
         // Die Ziel-Linie macht vor der Zahl Pause, statt sie durchzustreichen.
@@ -195,7 +195,7 @@ struct DaySheet: View {
         .background(Praxis.paper.padding(.vertical, -2))
     }
 
-    private var numberSize: CGFloat { isLarge ? 40 : 25 }
+    private var numberSize: CGFloat { isLarge ? 40 : 24 }
 
     /// Der obere Wert steht am oberen Ende des Strichs, der untere am unteren. Bei kurzen Strichen rücken sie auseinander.
     static func places(_ span: BarSpan, digit: CGFloat, height: CGFloat) -> (upper: CGFloat, lower: CGFloat) {

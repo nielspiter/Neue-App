@@ -246,6 +246,12 @@ enum Insights {
     /// Messungen unter dem eigenen Ziel, als Anzahl.
     static func countInTarget(_ readings: [ReadingValue], target: TargetRange) -> Int { readings.filter(target.contains).count }
 
+    /// Liegt das Mittel unter dem Ziel, aber nicht jede Messung darin: wie viele nicht. Sonst 0, dann sagt es das Mittel selbst.
+    static func hiddenByMean(_ readings: [ReadingValue], mean: Average, target: TargetRange) -> Int {
+        guard target.check(systolic: mean.systolic, diastolic: mean.diastolic).isUnder else { return 0 }
+        return readings.count - countInTarget(readings, target: target)
+    }
+
     /// Alle Messungen eines Tages, früheste zuerst, nach Tageszeit zusammengefasst.
     static func dayparts(_ readings: [ReadingValue]) -> [(part: Daypart, readings: [ReadingValue])] {
         [Daypart.night, .morning, .daytime, .evening].compactMap { part in

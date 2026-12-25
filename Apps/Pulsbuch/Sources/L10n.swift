@@ -81,11 +81,12 @@ func TN(_ key: String, _ n: Int) -> String {
     T("\(key).\(Plural(n).rawValue)", n)
 }
 
-/// „7:38 und 7:40“ in der gewählten Sprache.
-func joined(_ items: [String]) -> String {
-    let formatter = ListFormatter()
-    formatter.locale = LanguageChoice.locale
-    return formatter.string(from: items) ?? items.joined(separator: ", ")
+extension String {
+    /// Hält die letzten beiden Wörter zusammen, damit kein Wort allein in der letzten Zeile steht.
+    var withoutWidow: String {
+        guard let space = lastIndex(of: " ") else { return self }
+        return replacingCharacters(in: space...space, with: "\u{00A0}")
+    }
 }
 
 extension Double {
@@ -109,6 +110,11 @@ extension Date {
     /// Kurzer Wochentag ohne Punkt: „Mo“, „lun“.
     var weekdayShort: String {
         formatted(.dateTime.weekday(.short).locale(LanguageChoice.locale)).replacingOccurrences(of: ".", with: "")
+    }
+
+    /// „Okt“
+    var monthShort: String {
+        formatted(.dateTime.month(.abbreviated).locale(LanguageChoice.locale)).replacingOccurrences(of: ".", with: "")
     }
 
     /// „Mi.“

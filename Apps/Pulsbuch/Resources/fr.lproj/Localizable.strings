@@ -26,6 +26,7 @@
 "core.paywall.trialNote.ask" = "Rappel le jour %d si vous autorisez les notifications.";
 "core.paywall.unavailable" = "Les abonnements n’ont pas pu être chargés. Vérifiez votre connexion Internet.";
 "core.trial.notification" = "Votre essai gratuit se termine dans deux jours. Si vous ne souhaitez pas continuer, résiliez d’ici demain dans TensiNote sous « Réglages », « Gérer ou résilier l’abonnement ».";
+"count.of" = "%1$d sur %2$d";
 "count.readings.few" = "%d mesures";
 "count.readings.one" = "%d mesure";
 "count.readings.other" = "%d mesures";
@@ -100,6 +101,7 @@
 "history.none" = "Dès la première mesure, chaque jour s’affiche ici avec ses valeurs.";
 "history.nothing" = "aucune mesure";
 "history.open" = "Affiche toutes les mesures de ce jour";
+"history.single.spoken" = "%1$d mesures sur %2$d pas sous votre objectif";
 "me.backup" = "Si vous changez d’iPhone, vos mesures suivent avec la sauvegarde de l’iPhone. L’export vous permet d’en garder une copie à part.";
 "me.data" = "Données et confidentialité";
 "me.delete" = "Supprimer toutes les données";
@@ -136,12 +138,12 @@
 "me.support" = "Aide et contact";
 "me.target.person" = "Objectif pour : %@";
 "me.terms" = "Conditions d’utilisation";
-"paywall.also" = "Avec aussi la comparaison avec la période précédente et plusieurs personnes.";
+"paywall.also" = "En plus : comparer des périodes, plusieurs personnes.";
 "paywall.b.compare" = "Comparaison avec la période précédente";
 "paywall.b.long" = "Graphique sur 90 jours et toute la durée";
 "paywall.b.people" = "Plusieurs personnes, chacune avec son objectif et son rapport";
 "paywall.example" = "Exemple";
-"paywall.free" = "La saisie, l’historique et le rapport médical restent gratuits.";
+"paywall.free" = "Saisie, historique et rapport médical restent gratuits.";
 "paywall.headline" = "90 jours d’un seul coup d’œil";
 "paywall.own" = "Vos moyennes par jour";
 "paywall.per" = "par %@";
@@ -259,6 +261,7 @@
 "target.footer" = "N’indiquez ici que ce que votre médecin vous a donné. TensiNote compare seulement avec cette valeur et n’interprète rien.";
 "target.sys" = "Valeur haute inférieure à %d";
 "target.use" = "Utiliser une plage cible";
+"today.done" = "fait";
 "today.empty.message" = "Mesurez au calme, puis saisissez les deux chiffres.";
 "today.empty.title" = "Pas encore de valeur";
 "today.goal" = "Votre objectif : %@ mmHg";

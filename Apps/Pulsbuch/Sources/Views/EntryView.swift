@@ -640,7 +640,7 @@ struct EntryDetails: View {
         Toggle(isOn: Binding(get: { tags.contains(tag) }, set: { _ in tags = ReadingTag.toggle(tag, in: tags) })) {
             Text(tag.title).font(Praxis.text(17)).foregroundStyle(Praxis.ink)
         }
-        .tint(Praxis.dusk)
+        .tint(Praxis.action)
         .frame(minHeight: 50)
         .overlay(alignment: .bottom) { Rectangle().fill(Praxis.line).frame(height: 1) }
     }

@@ -72,7 +72,7 @@ public struct PrimaryButtonStyle: ButtonStyle {
             }
                 .font(theme.text(.body, weight: .semibold))
                 .foregroundStyle(theme.onAccent)
-                .frame(minHeight: theme.buttonArrow ? 66 : PremiumMetrics.buttonHeight)
+                .frame(minHeight: theme.premiumButtonHeight)
                 .padding(.horizontal, PremiumMetrics.outer)
                 .background(theme.accent.opacity(isEnabled ? 1 : 0.4), in: theme.actionShape)
                 .opacity(configuration.isPressed ? 0.82 : 1)

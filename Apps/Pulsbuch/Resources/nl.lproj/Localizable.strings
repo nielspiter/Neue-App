@@ -26,6 +26,7 @@
 "core.paywall.trialNote.ask" = "Herinnering op dag %d als u meldingen toestaat.";
 "core.paywall.unavailable" = "De abonnementen konden niet worden geladen. Controleer uw internetverbinding.";
 "core.trial.notification" = "Uw gratis proefperiode loopt over twee dagen af. Wilt u niet doorgaan, zeg dan uiterlijk morgen op in TensiNote onder ‘Instellingen’.";
+"count.of" = "%1$d van %2$d";
 "count.readings.few" = "%d metingen";
 "count.readings.one" = "%d meting";
 "count.readings.other" = "%d metingen";
@@ -100,6 +101,7 @@
 "history.none" = "Vanaf de eerste meting staat hier elke dag met de waarden.";
 "history.nothing" = "geen meting";
 "history.open" = "Toont alle metingen van deze dag";
+"history.single.spoken" = "%1$d van %2$d metingen niet onder uw doel";
 "me.backup" = "Bij een nieuwe iPhone gaan uw metingen mee met de reservekopie van de iPhone. Met de export bewaart u een aparte kopie.";
 "me.data" = "Gegevens en privacy";
 "me.delete" = "Alle gegevens verwijderen";
@@ -136,12 +138,12 @@
 "me.support" = "Hulp en contact";
 "me.target.person" = "Doel voor: %@";
 "me.terms" = "Gebruiksvoorwaarden";
-"paywall.also" = "Ook: vergelijking met de periode ervoor en meerdere personen.";
+"paywall.also" = "Ook: perioden vergelijken, meerdere personen.";
 "paywall.b.compare" = "Vergelijking met de periode ervoor";
 "paywall.b.long" = "Grafiek over 90 dagen en de hele periode";
 "paywall.b.people" = "Meerdere personen, ieder met eigen doel en rapport";
 "paywall.example" = "Voorbeeld";
-"paywall.free" = "Invoeren, verloop en het rapport voor de arts blijven gratis.";
+"paywall.free" = "Invoeren, verloop en artsrapport blijven gratis.";
 "paywall.headline" = "90 dagen in één oogopslag";
 "paywall.own" = "Uw daggemiddelden";
 "paywall.per" = "per %@";
@@ -259,6 +261,7 @@
 "target.footer" = "Vul hier alleen in wat uw arts u heeft genoemd. TensiNote vergelijkt alleen met deze waarde en interpreteert niets.";
 "target.sys" = "Bovenwaarde onder %d";
 "target.use" = "Streefbereik gebruiken";
+"today.done" = "klaar";
 "today.empty.message" = "Meet in alle rust en voer dan de twee getallen in.";
 "today.empty.title" = "Nog geen waarde";
 "today.goal" = "Uw doel: %@ mmHg";

@@ -26,6 +26,7 @@
 "core.paywall.trialNote.ask" = "Promemoria il giorno %d se consente le notifiche.";
 "core.paywall.unavailable" = "Non è stato possibile caricare gli abbonamenti. Controlli la connessione a internet.";
 "core.trial.notification" = "La Sua prova gratuita termina tra due giorni. Se non vuole continuare, disdica entro domani in TensiNote sotto «Impostazioni».";
+"count.of" = "%1$d su %2$d";
 "count.readings.few" = "%d misurazioni";
 "count.readings.one" = "%d misurazione";
 "count.readings.other" = "%d misurazioni";
@@ -100,6 +101,7 @@
 "history.none" = "Dalla prima misurazione troverà qui ogni giorno con i suoi valori.";
 "history.nothing" = "nessuna misurazione";
 "history.open" = "Mostra tutte le misurazioni di questo giorno";
+"history.single.spoken" = "%1$d misurazioni su %2$d non sotto il Suo obiettivo";
 "me.backup" = "Quando cambia iPhone, le misurazioni passano con il backup dell’iPhone. Con l’esportazione ne conserva una copia a parte.";
 "me.data" = "Dati e privacy";
 "me.delete" = "Elimina tutti i dati";
@@ -136,12 +138,12 @@
 "me.support" = "Aiuto e contatti";
 "me.target.person" = "Obiettivo di: %@";
 "me.terms" = "Condizioni d’uso";
-"paywall.also" = "In più: confronto con il periodo precedente e più persone.";
+"paywall.also" = "In più: confronto tra periodi, più persone.";
 "paywall.b.compare" = "Confronto con il periodo precedente";
 "paywall.b.long" = "Grafico su 90 giorni e sull’intero periodo";
 "paywall.b.people" = "Più persone, ognuna con obiettivo e resoconto propri";
 "paywall.example" = "Esempio";
-"paywall.free" = "Inserimento, cronologia e resoconto per il medico restano gratis.";
+"paywall.free" = "Inserimento, cronologia e resoconto restano gratis.";
 "paywall.headline" = "90 giorni in un colpo d’occhio";
 "paywall.own" = "Le Sue medie giornaliere";
 "paywall.per" = "per %@";
@@ -259,6 +261,7 @@
 "target.footer" = "Inserisca qui solo ciò che Le ha indicato il Suo medico. TensiNote confronta solo con questo valore e non interpreta nulla.";
 "target.sys" = "Massima sotto %d";
 "target.use" = "Usa intervallo obiettivo";
+"today.done" = "fatto";
 "today.empty.message" = "Misuri a riposo e poi inserisca i due numeri.";
 "today.empty.title" = "Ancora nessun valore";
 "today.goal" = "Il Suo obiettivo: %@ mmHg";

@@ -90,11 +90,11 @@ struct OfferView: View {
             head
             ScrollViewReader { proxy in
                 // Preise, Bedingungen und Knopf stehen immer ganz da: Wird es eng, wird das Bild flacher, danach rollt alles mit.
-                FittingPage(sizes: [148, 112, 80], isPinned: isLarge) { height in
+                FittingPage(sizes: [226, 204, 130], isPinned: isLarge) { height in
                     VStack(alignment: .leading, spacing: isLarge ? 28 : 14) {
                         if isLarge {
                             // Größte Schrift: erst Preis und Bedingungen, dann Bild und Umfang. Unten bleibt nur der Knopf fest.
-                            title; plans; terms; picture(86); benefits
+                            title; plans; terms; picture(150); benefits
                             linkRows.id("end")
                         } else {
                             picture(height); benefits; plans; terms
@@ -135,6 +135,8 @@ struct OfferView: View {
         .padding(.top, 6)
         .padding(.bottom, 8)
         .padding(.horizontal, Praxis.gutter)
+        // Größte Schrift: Der Text rollt unter dem Kopf durch, eine klare Kante trennt beide.
+        .overlay(alignment: .bottom) { if isLarge { Rectangle().fill(Praxis.line).frame(height: 1) } }
     }
 
     private var title: some View {
@@ -150,11 +152,14 @@ struct OfferView: View {
         let share = CGFloat(LongView.total - LongView.free) / CGFloat(LongView.total)
         let name = own == nil ? T("paywall.example") : T("paywall.own")
         return VStack(alignment: .leading, spacing: 8) {
-            // Beispielpreise (nur Bildschirmfotos) sind hier so benannt.
-            Text(isSample && !isLarge ? "\(name) · \(coreText("paywall.fine.sample"))" : name)
-                .font(Praxis.text(15, relativeTo: .footnote, max: 28)).foregroundStyle(Praxis.mute)
-                .lineLimit(1).minimumScaleFactor(0.7)
-            LongView(days: own ?? LongView.example)
+            HStack(spacing: 12) {
+                Text(name).foregroundStyle(Praxis.mute)
+                Spacer(minLength: 0)
+                if let target = people.active.target { Text(T("goal.below", target.systolicBelow)).foregroundStyle(Praxis.ink) }
+            }
+            .font(Praxis.text(15, relativeTo: .footnote, max: 28))
+            .lineLimit(1).minimumScaleFactor(0.7)
+            LongView(days: own ?? LongView.example, target: people.active.target)
                 .frame(height: height)
             VStack(alignment: .leading, spacing: 6) {
                 GeometryReader { geo in
@@ -201,16 +206,19 @@ struct OfferView: View {
                 ProgressView().frame(maxWidth: .infinity, minHeight: 120)
             }
         } else {
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: 0) {
                 ForEach(offers) { plan($0) }
-                if isSample, isLarge {
+                Rectangle().fill(Praxis.line).frame(height: 1)
+                if isSample {
+                    // Beispielpreise (nur Bildschirmfotos) sind hier so benannt.
                     Text(coreText("paywall.fine.sample")).font(Praxis.text(15, relativeTo: .footnote, max: 24)).foregroundStyle(Praxis.mute)
+                        .padding(.top, 8)
                 }
             }
         }
     }
 
-    /// Eine Preiskarte. Die gewählte hat einen dunklen Rand und einen gefüllten Auswahlkreis, wie bei der Frage nach dem Ziel.
+    /// Eine Preiszeile. Die gewählte hat einen gefüllten Auswahlkreis und steht kräftig, wie bei der Frage nach dem Ziel.
     private func plan(_ offer: Offer) -> some View {
         let isOn = offer.id == selected?.id
         return Button {
@@ -230,13 +238,9 @@ struct OfferView: View {
                 }
             }
             .fixedSize(horizontal: false, vertical: true)
-            .padding(.horizontal, 16)
-            .padding(.vertical, 12)
-            .frame(minHeight: 64)
-            .background(isOn ? Praxis.card : Color.clear, in: RoundedRectangle(cornerRadius: Praxis.radius))
-            .overlay {
-                RoundedRectangle(cornerRadius: Praxis.radius).strokeBorder(isOn ? Praxis.ink : Praxis.line, lineWidth: isOn ? 2 : 1)
-            }
+            .padding(.vertical, 9)
+            .frame(minHeight: 60)
+            .overlay(alignment: .top) { Rectangle().fill(Praxis.line).frame(height: 1) }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

@@ -35,13 +35,14 @@ struct TodayView: View {
             }
             GeometryReader { geo in
                 ScrollView {
-                    page(now: now, due: due, isUrgent: isUrgent, field: Self.field(geo.size.height, isLarge: isLarge))
+                    page(now: now, due: due, isUrgent: isUrgent, field: Self.field(geo.size.height, isLarge: isLarge),
+                         viewport: geo.size.height)
                         .frame(minHeight: geo.size.height, alignment: .top)
                 }
                 .scrollBounceBehavior(.basedOnSize)
                 // Nur wo die Seite rollt, trennt eine Linie sie vom festen Knopf.
                 .overlay(alignment: .bottom) {
-                    if isLarge || geo.size.height < 538 { Rectangle().fill(Praxis.line).frame(height: 1) }
+                    if isLarge || geo.size.height < 230 + Self.aroundField { Rectangle().fill(Praxis.line).frame(height: 1) }
                 }
             }
             addButton(due)
@@ -51,9 +52,12 @@ struct TodayView: View {
         }
     }
 
+    /// Alles auf der Seite außer dem großen Strich: Abstände, Woche und Legende.
+    private static let aroundField: CGFloat = 292
+
     /// Höhe des großen Strichs: So viel, dass die Seite ohne Rollen passt, auf kleinen iPhones mindestens 230.
     static func field(_ available: CGFloat, isLarge: Bool) -> CGFloat {
-        isLarge ? 314 : min(max(available - 308, 230), 278)
+        isLarge ? 314 : min(max(available - aroundField, 230), 278)
     }
 
     private func isUrgent(now: Date) -> Bool {
@@ -61,25 +65,41 @@ struct TodayView: View {
         return Insights.isVeryHigh(systolic: last.systolic, diastolic: last.diastolic)
     }
 
-    private func page(now: Date, due: Date?, isUrgent: Bool, field: CGFloat) -> some View {
+    private func page(now: Date, due: Date?, isUrgent: Bool, field: CGFloat, viewport: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Group {
-                if let last = readings.first?.value { latest(last, now: now, field: field) } else { empty(field) }
-            }
-            .padding(.top, 40)
-            Spacer(minLength: 22)
-            if isUrgent {
-                VeryHighNotice()
-            } else if let due {
-                SecondReadingBlock(due: due)
+            if isLarge, !isUrgent, due == nil {
+                // Größte Schrift: Die Messung und die Überschrift der Woche füllen den ersten Blick. Das Wochenbild beginnt darunter,
+                // sonst schnitte der feste Knopf es mitten durch.
+                VStack(alignment: .leading, spacing: 0) {
+                    newest(now: now, field: field)
+                    Spacer(minLength: 36)
+                    weekTitle
+                }
+                .frame(minHeight: max(viewport - 16, 0), alignment: .top)
+                week(now: now).padding(.top, 32)
             } else {
-                week(now: now)
+                newest(now: now, field: field)
+                // Die untere Ziel-Linie darf bis 14 unter das Feld reichen und soll nicht an der Überschrift kleben.
+                Spacer(minLength: 40)
+                if isUrgent {
+                    VeryHighNotice()
+                } else if let due {
+                    SecondReadingBlock(due: due)
+                } else {
+                    weekTitle
+                    week(now: now).padding(.top, 16)
+                }
             }
-            Spacer(minLength: 14)
-            NotADoctorLine()
         }
         .padding(.horizontal, Praxis.gutter)
         .padding(.bottom, 10)
+    }
+
+    private func newest(now: Date, field: CGFloat) -> some View {
+        Group {
+            if let last = readings.first?.value { latest(last, now: now, field: field) } else { empty(field) }
+        }
+        .padding(.top, 40)
     }
 
     /// Solange die Pause läuft, ist der Knopf weiß: tippbar, falls schon gemessen wurde. Danach ist er der Hauptknopf.
@@ -144,6 +164,12 @@ struct TodayView: View {
 
     // MARK: Die Woche
 
+    private var weekTitle: some View {
+        Text(readings.isEmpty ? T("week.first") : T("week.title")).font(Praxis.text(17, .semibold, max: 32)).foregroundStyle(Praxis.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityAddTraits(.isHeader)
+    }
+
     private func week(now: Date) -> some View {
         let values = readings.map(\.value)
         let days = Insights.week(values, now: now)
@@ -152,11 +178,7 @@ struct TodayView: View {
         let today = values.filter { Calendar.current.isDate($0.date, inSameDayAs: now) }
         let plan = ReminderPlan.load()
         return VStack(alignment: .leading, spacing: 0) {
-            Text(isEmpty ? T("week.first") : T("week.title")).font(Praxis.text(17, .semibold, max: 32)).foregroundStyle(Praxis.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
-            WeekStrokes(days: columns, height: isEmpty ? 8 : (isLarge ? 120 : 78), target: isEmpty ? nil : target, today: now)
-                .padding(.top, 16)
+            WeekStrokes(days: columns, height: isEmpty ? 8 : (isLarge ? 120 : 104), target: isEmpty ? nil : target, today: now)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(T("week.spoken", days.filter { $0.morning > 0 }.count, days.filter { $0.evening > 0 }.count))
             WeekLegend(morning: Self.status(.morning, today: today, plan: plan), evening: Self.status(.evening, today: today, plan: plan))
@@ -164,12 +186,14 @@ struct TodayView: View {
         }
     }
 
-    /// „7:38 und 7:40“, „Erinnerung 19:30“ oder „noch offen“.
-    static func status(_ part: Daypart, today: [ReadingValue], plan: ReminderPlan) -> String {
-        let times = today.filter { $0.daypart == part }.map(\.date).sorted().map { $0.shown(date: .omitted, time: .shortened) }
-        if !times.isEmpty { return joined(times) }
-        if let time = plan.timeText(part) { return T("today.reminderAt", time) }
-        return T("today.open")
+    /// „erledigt“, „1 von 2“, die Uhrzeit der Erinnerung oder „noch offen“. Die Uhrzeiten der Messungen stehen im Verlauf.
+    static func status(_ part: Daypart, today: [ReadingValue], plan: ReminderPlan) -> DayStatus {
+        func same(_ text: String) -> DayStatus { DayStatus(text: text, spoken: text) }
+        let count = today.filter { $0.daypart == part }.count
+        if count >= Insights.readingsPerSitting { return same(T("today.done")) }
+        if count > 0 { return same(T("count.of", count, Insights.readingsPerSitting)) }
+        if let time = plan.timeText(part) { return DayStatus(text: time, spoken: T("today.reminderAt", time)) }
+        return same(T("today.open"))
     }
 }
 

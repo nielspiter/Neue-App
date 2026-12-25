@@ -3,17 +3,17 @@ import UIKit
 import PhotoCore
 
 /// Zentrale Stil-Werte nach Projektstandard Design: kühl-heller Grund, SF Pro, Pillen-Knopf, EIN Akzent „Himbeere“.
-/// Himbeere heißt nur eins: „nicht unter dem Ziel“. Hauptknopf und Eingabemarke sind Schieferblau, Verweise, Auswahl und Leiste `ink`.
+/// Himbeere heißt nur eins: „nicht unter dem Ziel“. Hauptknopf und Eingabemarke sind Tintenviolett, Verweise, Auswahl und Leiste `ink`.
 /// Alle Bildschirme holen Farben, Schriften und Linien nur von hier.
 enum Praxis {
     // MARK: Farben (hell / dunkel)
     static let ink = dyn(0x111827, 0xF3F4F6)          // Schrift, Verweise, Auswahl
     static let mute = dyn(0x5B6472, 0xA6ADB9)         // Nebenschrift
-    static let action = dyn(0x3F5878, 0x54739B)       // Hauptknopf
+    static let action = dyn(0x4A2FD0, 0x6A55F0)       // Hauptknopf, Schalter
     static let onAction = dyn(0xFFFFFF, 0xFFFFFF)
-    static let accent = dyn(0x3F5878, 0x9DB4D3)       // Eingabemarke, aktiver Feldname
+    static let accent = dyn(0x4A2FD0, 0xB1A6FF)       // Eingabemarke, aktiver Feldname
     static let onAccent = dyn(0xFFFFFF, 0x0B1420)     // Schrift auf `accent` (Kern-Seiten)
-    static let over = dyn(0xC2255C, 0xF0668F)         // Ende am Strich und Pfeil: „nicht unter dem Ziel“
+    static let over = dyn(0xC2255C, 0xF0668F)         // Zahl, Pfeil und Marke am Strich: „nicht unter dem Ziel“
     static let data = dyn(0x374151, 0xD5D9E0)         // morgens
     static let dusk = dyn(0x7489A8, 0x6F8098)         // abends
     static let faint = dyn(0xC3CAD5, 0x565D6B)        // andere Zeiten, nicht gewählt, Pfeile rechts
@@ -246,7 +246,7 @@ struct BackButton: View {
     var body: some View { RoundButton(symbol: "chevron.left", label: T("common.back"), action: action) }
 }
 
-/// Der eine Handlungsknopf je Bildschirm (Pille in Schieferblau). Gesperrt: graue Fläche, das Wort bleibt gut lesbar.
+/// Der eine Handlungsknopf je Bildschirm (Pille in Tintenviolett). Gesperrt: graue Fläche, das Wort bleibt gut lesbar.
 /// `isPrimary: false`: weiße Pille, solange etwas anderes dran ist (Pause vor der zweiten Messung).
 struct ActionButtonStyle: ButtonStyle {
     var isPrimary = true

@@ -300,7 +300,7 @@ private struct HistoryRow: View {
             }
             if let mean = Insights.average(readings) {
                 figure(part, mean, readings).accessibilityElement(children: .ignore)
-                    .accessibilityLabel(spoken(part, mean))
+                    .accessibilityLabel(spoken(part, mean, readings))
             } else if !isFiltered {
                 HStack(spacing: 12) {
                     Circle().stroke(Praxis.dusk, lineWidth: 1.2).frame(width: 5, height: 5)
@@ -318,25 +318,39 @@ private struct HistoryRow: View {
 
     private func figure(_ part: Daypart, _ mean: Average, _ readings: [ReadingValue]) -> some View {
         let span = BarSpan(systolic: mean.systolic, diastolic: mean.diastolic, width: 6, target: target, y: scale.y)
-        let isAbove = target.map { !$0.check(systolic: mean.systolic, diastolic: mean.diastolic).isUnder } ?? false
+        let check = target?.check(systolic: mean.systolic, diastolic: mean.diastolic) ?? TargetCheck()
+        let single = singlesOver(mean, readings)
         return HStack(alignment: .top, spacing: 12) {
             StrokeBar(span, width: 6, color: part.color).padding(.top, span.top)
             VStack(alignment: .leading, spacing: isLarge ? 10 : 7) {
                 HStack(alignment: .top, spacing: 6) {
-                    InkNumber(mean.text, size: isLarge ? 40 : 25)
-                    if isAbove { OverArrow(size: isLarge ? 18 : 11) }
+                    InkNumber(mean, check: check, size: isLarge ? 40 : 25)
+                    if !check.isUnder { OverArrow(size: isLarge ? 18 : 11) }
                 }
                 Text(readings.map { $0.date.shown(date: .omitted, time: .shortened) }.joined(separator: " · "))
                     .font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
                     .lineLimit(isLarge ? 4 : 2).minimumScaleFactor(0.85)
                     .fixedSize(horizontal: false, vertical: true)
+                if single > 0 {
+                    // Das Mittel liegt unter dem Ziel, eine Messung nicht: derselbe Pfeil, mit der Anzahl.
+                    HStack(spacing: 5) {
+                        OverArrow(size: isLarge ? 18 : 11)
+                        Text(T("count.of", single, readings.count)).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
+                    }
+                }
             }
             .padding(.top, 9)
         }
         .frame(minHeight: scale.height, alignment: .top)
     }
 
-    private func spoken(_ part: Daypart, _ mean: Average) -> String {
-        "\(part.title), \(MeasureColumn.spoken(.init(systolic: mean.systolic, diastolic: mean.diastolic), target: target, meta: ""))"
+    private func singlesOver(_ mean: Average, _ readings: [ReadingValue]) -> Int {
+        target.map { Insights.hiddenByMean(readings, mean: mean, target: $0) } ?? 0
+    }
+
+    private func spoken(_ part: Daypart, _ mean: Average, _ readings: [ReadingValue]) -> String {
+        let single = singlesOver(mean, readings)
+        let meta = single > 0 ? T("history.single.spoken", single, readings.count) : ""
+        return "\(part.title), \(MeasureColumn.spoken(.init(systolic: mean.systolic, diastolic: mean.diastolic), target: target, meta: meta))"
     }
 }

@@ -100,6 +100,7 @@ struct MeView: View {
                         SettingLine()
                         link(.privacy, T("me.data")) { EmptyView() }
                     }
+                    NotADoctorLine()
                 }
                 .buttonStyle(.plain)
                 .padding(.horizontal, Praxis.gutter)
@@ -280,9 +281,9 @@ struct MeView: View {
 
     private var reminderSection: some View {
         Section {
-            Toggle(T("me.morning"), isOn: $plan.morningOn).tint(Praxis.dusk)
+            Toggle(T("me.morning"), isOn: $plan.morningOn).tint(Praxis.action)
             if plan.morningOn { timePicker(T("me.morning.time"), hour: $plan.morningHour, minute: $plan.morningMinute) }
-            Toggle(T("me.evening"), isOn: $plan.eveningOn).tint(Praxis.dusk)
+            Toggle(T("me.evening"), isOn: $plan.eveningOn).tint(Praxis.action)
             if plan.eveningOn { timePicker(T("me.evening.time"), hour: $plan.eveningHour, minute: $plan.eveningMinute) }
             if remindersDenied, plan.isOn {
                 VStack(alignment: .leading, spacing: 0) {
@@ -401,7 +402,7 @@ struct MeView: View {
                     healthNote = count > 0 ? T("health.imported", TN("count.readings", count)) : T("health.nothing")
                 }
             }))
-            .tint(Praxis.dusk)
+            .tint(Praxis.action)
             Toggle(T("health.write"), isOn: Binding(get: { healthWrite }, set: { on in
                 healthWrite = on
                 healthNote = nil
@@ -414,7 +415,7 @@ struct MeView: View {
                     }
                 }
             }))
-            .tint(Praxis.dusk)
+            .tint(Praxis.action)
             if let healthNote { Text(healthNote).foregroundStyle(Praxis.mute) }
         } footer: { Text(T("health.footer")).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute) }
     }
@@ -700,7 +701,7 @@ struct TargetEditor: View {
         NavigationStack {
             Form {
                 Section {
-                    if onDone == nil { Toggle(T("target.use"), isOn: $on).tint(Praxis.dusk) }
+                    if onDone == nil { Toggle(T("target.use"), isOn: $on).tint(Praxis.action) }
                     if on {
                         Stepper(value: $upper, in: 100...180, step: 5) { Text(T("target.sys", upper)) }
                         Stepper(value: $lower, in: 60...min(110, upper - 10), step: 5) { Text(T("target.dia", lower)) }

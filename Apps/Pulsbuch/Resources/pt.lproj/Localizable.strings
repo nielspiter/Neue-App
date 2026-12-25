@@ -26,6 +26,7 @@
 "core.paywall.trialNote.ask" = "Lembrete no dia %d se permitir notificações.";
 "core.paywall.unavailable" = "Não foi possível carregar as subscrições. Verifique a ligação à internet.";
 "core.trial.notification" = "O seu teste grátis termina dentro de dois dias. Se não quiser continuar, cancele até amanhã no TensiNote em «Definições».";
+"count.of" = "%1$d de %2$d";
 "count.readings.few" = "%d medições";
 "count.readings.one" = "%d medição";
 "count.readings.other" = "%d medições";
@@ -100,6 +101,7 @@
 "history.none" = "A partir da primeira medição, verá aqui cada dia com os seus valores.";
 "history.nothing" = "sem medição";
 "history.open" = "Mostra todas as medições deste dia";
+"history.single.spoken" = "%1$d de %2$d medições não estão abaixo do seu objetivo";
 "me.backup" = "Ao mudar de iPhone, as medições seguem com a cópia de segurança do iPhone. Com a exportação guarda uma cópia à parte.";
 "me.data" = "Dados e privacidade";
 "me.delete" = "Eliminar todos os dados";
@@ -136,12 +138,12 @@
 "me.support" = "Ajuda e contacto";
 "me.target.person" = "Objetivo de: %@";
 "me.terms" = "Termos de utilização";
-"paywall.also" = "E ainda: comparação com o período anterior e várias pessoas.";
+"paywall.also" = "E ainda: comparar períodos, várias pessoas.";
 "paywall.b.compare" = "Comparação com o período anterior";
 "paywall.b.long" = "Gráfico de 90 dias e de todo o período";
 "paywall.b.people" = "Várias pessoas, cada uma com o seu objetivo e relatório";
 "paywall.example" = "Exemplo";
-"paywall.free" = "Registo, histórico e relatório para o médico continuam grátis.";
+"paywall.free" = "Registo, histórico e relatório continuam grátis.";
 "paywall.headline" = "90 dias num relance";
 "paywall.own" = "As suas médias diárias";
 "paywall.per" = "por %@";
@@ -259,6 +261,7 @@
 "target.footer" = "Registe aqui apenas o que o seu médico lhe indicou. O TensiNote apenas compara com este valor e não interpreta nada.";
 "target.sys" = "Valor superior abaixo de %d";
 "target.use" = "Usar intervalo-alvo";
+"today.done" = "feito";
 "today.empty.message" = "Meça em repouso e registe depois os dois números.";
 "today.empty.title" = "Ainda sem valores";
 "today.goal" = "O seu objetivo: %@ mmHg";

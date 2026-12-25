@@ -46,7 +46,7 @@ struct WeekDoneView: View {
             Text(T("week.done.title")).font(Praxis.title(38)).kerning(-0.6).foregroundStyle(Praxis.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
-            Text(Self.sentence(columns)).font(Praxis.text(17)).foregroundStyle(Praxis.mute)
+            Text(Self.sentence(columns).withoutWidow).font(Praxis.text(17)).foregroundStyle(Praxis.mute)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 10)
             Spacer(minLength: 28)

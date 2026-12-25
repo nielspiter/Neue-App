@@ -26,6 +26,7 @@
 "core.paywall.trialNote.ask" = "Reminder on day %d if you allow notifications.";
 "core.paywall.unavailable" = "Subscriptions couldn’t be loaded right now. Check your internet connection.";
 "core.trial.notification" = "Your free trial ends in two days. If you don’t want to continue, cancel by tomorrow in TensiNote under “Settings”, “Manage or cancel subscription”.";
+"count.of" = "%1$d of %2$d";
 "count.readings.few" = "%d readings";
 "count.readings.one" = "%d reading";
 "count.readings.other" = "%d readings";
@@ -100,6 +101,7 @@
 "history.none" = "From your first reading on, every day appears here with its values.";
 "history.nothing" = "no reading";
 "history.open" = "Shows every reading of this day";
+"history.single.spoken" = "%1$d of %2$d readings not below your target";
 "me.backup" = "When you move to a new iPhone, your readings come along with the iPhone backup. Use the export to keep a separate copy.";
 "me.data" = "Data and privacy";
 "me.delete" = "Delete all data";
@@ -136,7 +138,7 @@
 "me.support" = "Help and contact";
 "me.target.person" = "Target for: %@";
 "me.terms" = "Terms of use";
-"paywall.also" = "Plus: comparison with the period before, and several people.";
+"paywall.also" = "Plus: compare periods, several people.";
 "paywall.b.compare" = "Comparison with the period before";
 "paywall.b.long" = "Charts over 90 days and all time";
 "paywall.b.people" = "Several people, each with their own target and report";
@@ -259,6 +261,7 @@
 "target.footer" = "Enter only what your doctor told you. TensiNote only compares against this value and interprets nothing.";
 "target.sys" = "Upper value below %d";
 "target.use" = "Use target range";
+"today.done" = "done";
 "today.empty.message" = "Measure at rest, then enter the two numbers.";
 "today.empty.title" = "No reading yet";
 "today.goal" = "Your target: %@ mmHg";

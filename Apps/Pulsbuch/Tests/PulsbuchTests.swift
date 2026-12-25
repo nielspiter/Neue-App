@@ -288,9 +288,14 @@ final class PulsbuchTests: XCTestCase {
 
     @MainActor
     func testTodayStatus() {
-        let morning = TodayView.status(.morning, today: [r(14, 7, 130, 80)], plan: .off)
-        XCTAssertTrue(morning.contains(date(14, 7).shown(date: .omitted, time: .shortened)))
-        XCTAssertEqual(TodayView.status(.evening, today: [r(14, 7, 130, 80)], plan: .off), T("today.open"))
+        XCTAssertEqual(TodayView.status(.morning, today: [r(14, 7, 130, 80)], plan: .off).text, T("count.of", 1, 2))
+        XCTAssertEqual(TodayView.status(.morning, today: [r(14, 7, 130, 80), r(14, 8, 130, 80)], plan: .off).text, T("today.done"))
+        XCTAssertEqual(TodayView.status(.evening, today: [r(14, 7, 130, 80)], plan: .off).text, T("today.open"))
+        // Sichtbar steht nur die Uhrzeit der Erinnerung, VoiceOver sagt dazu, was sie bedeutet.
+        let plan = AppRecipe.reminders(for: "evening")
+        let evening = TodayView.status(.evening, today: [r(14, 7, 130, 80)], plan: plan)
+        XCTAssertEqual(evening.text, plan.timeText(.evening))
+        XCTAssertEqual(evening.spoken, T("today.reminderAt", evening.text))
         // Heute heißt „Heute“, eine alte Messung nennt den Tag.
         let time = date(13, 7).shown(date: .omitted, time: .shortened)
         XCTAssertEqual(TodayView.when(date(13, 7), now: date(13, 9), calendar: calendar), "\(T("tab.today"))\u{00A0}\(time)")
@@ -412,7 +417,37 @@ final class PulsbuchTests: XCTestCase {
         }
         let low = BarSpan(systolic: 133, diastolic: 85, width: 6, target: target) { CGFloat(180 - $0) }
         XCTAssertEqual(low.over, 0)
-        XCTAssertGreaterThan(low.low, 0)
+        // Die Marke füllt genau die Lücke zwischen dem Ende des Strichs und der Ziel-Linie und ist schmaler als der Strich.
+        XCTAssertEqual(low.top + low.height + low.low, 95, accuracy: 0.01)
+        XCTAssertGreaterThanOrEqual(low.low, BarSpan.clearance)
+        for width in [2.5, 4.5, 6, 12, 22] as [CGFloat] { XCTAssertLessThan(BarSpan.markWidth(width), width) }
+    }
+
+    /// Ein Mittel unter dem Ziel verschweigt nicht, dass eine der Messungen es nicht war.
+    func testMeanTellsAboutSingleReadings() throws {
+        let target = TargetRange(systolicBelow: 135, diastolicBelow: 85)
+        func hidden(_ readings: [ReadingValue]) throws -> Int {
+            Insights.hiddenByMean(readings, mean: try XCTUnwrap(Insights.average(readings)), target: target)
+        }
+        XCTAssertEqual(try hidden([r(5, 8, 136, 85), r(5, 8, 131, 82)]), 1)
+        XCTAssertEqual(try hidden([r(5, 8, 132, 84), r(5, 8, 131, 82)]), 0)
+        XCTAssertEqual(try hidden([r(5, 8, 139, 87), r(5, 8, 131, 84)]), 0, "Das Mittel trägt schon den Pfeil")
+    }
+
+    /// Im Bild über 90 Tage steht jeder Monat am Platz seines ersten Tages.
+    @MainActor
+    func testLongViewMonths() throws {
+        let start = Insights.start(days: 90, now: date(10, 9), calendar: calendar)
+        let months = LongView.months(from: start, count: 90, calendar: calendar)
+        XCTAssertEqual(months.count, 3)
+        let last = try XCTUnwrap(months.last)
+        XCTAssertEqual(last, LongView.Month(index: 80, name: date(1, 0).monthShort))
+        XCTAssertTrue(LongView.months(from: date(2, 0), count: 5, calendar: calendar).isEmpty)
+    }
+
+    func testLastTwoWordsStayTogether() {
+        XCTAssertEqual("zum Termin mit.".withoutWidow, "zum Termin\u{00A0}mit.")
+        XCTAssertEqual("Fertig.".withoutWidow, "Fertig.")
     }
 
     /// Beide Ziel-Linien liegen im Maßstab des großen Strichs und bleiben in Reichweite des Felds.
