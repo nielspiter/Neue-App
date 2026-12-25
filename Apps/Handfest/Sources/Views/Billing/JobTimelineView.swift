@@ -8,6 +8,7 @@ struct JobTimelineView: View {
     @Environment(Navigator.self) private var navigator
     let offerID: UUID
     @State private var remindID: UUID?
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         if let offer = store.document(offerID), let line = store.timeline(forOffer: offerID) {
@@ -21,7 +22,16 @@ struct JobTimelineView: View {
         let step = store.nextStep(forOffer: offer.id)
         return FooterPage(showsFooter: step != nil) {
             VStack(alignment: .leading, spacing: 0) {
-                header(offer)
+                HStack(alignment: .top, spacing: WorkTile.gap) {
+                    header(offer)
+                    Spacer(minLength: 0)
+                    // Foto oder gemessene Wand; eine bloße Menge sagt neben dem Titel nichts Neues.
+                    switch store.workPicture(for: offer.id) {
+                    case .photo, .sketch:
+                        if !typeSize.isAccessibilitySize { WorkTile(picture: store.workPicture(for: offer.id), size: 72) }
+                    case .amount, .none: EmptyView()
+                    }
+                }
                 JobHeadline(line: line).padding(.top, 16)
                 JobScale(steps: steps(offer, line)) { id in
                     if let doc = store.document(id) { navigator.open(doc) }
@@ -248,6 +258,7 @@ private struct JobScaleSegment: View {
 /// Aufträge eines Kunden (Angebote mit ihren Rechnungen) als Liste ohne Karten; Tippen öffnet den Verlauf.
 struct CustomerJobsSection: View {
     @Environment(BillingStore.self) private var store
+    @Environment(\.dynamicTypeSize) private var typeSize
     let customer: Customer
 
     var body: some View {
@@ -280,14 +291,18 @@ struct CustomerJobsSection: View {
         case .order, nil: break
         }
         return VStack(alignment: .leading, spacing: 0) {
-            LedgerRow(title: offer.workTitle.isEmpty ? offer.number : offer.workTitle, subtitle: offer.workTitle.isEmpty ? "" : offer.number,
-                      amount: cents.euro, amountColor: isOverdue ? Palette.alert : Palette.ink, showsDivider: false) {
-                if !word.isEmpty {
-                    Text(word).font(.app(.subheadline)).foregroundStyle(isOverdue ? Palette.alert : Palette.muted)
+            HStack(spacing: WorkTile.gap) {
+                if !typeSize.isAccessibilitySize { WorkTile(picture: store.workPicture(for: offer.id), size: 64).padding(.vertical, 12) }
+                // Die Nummer steht unten bei den Dokumenten.
+                LedgerRow(title: offer.workTitle.isEmpty ? offer.number : offer.workTitle,
+                          amount: cents.euro, amountColor: isOverdue ? Palette.alert : Palette.ink, showsDivider: false) {
+                    if !word.isEmpty {
+                        Text(word).font(.app(.subheadline)).foregroundStyle(isOverdue ? Palette.alert : Palette.muted)
+                    }
                 }
             }
             if let line, let share = JobShare(line) {
-                JobShareScale(share: share)
+                JobShareBar(share: share)
                 if line.paidCents > 0, line.unbilledCents > 0 || line.openCents > 0 {
                     Text(T("job.paidOf", line.paidCents.euro.unbroken, max(line.offerCents, line.paidCents + line.openCents).euro.unbroken))
                         .font(.app(.subheadline))

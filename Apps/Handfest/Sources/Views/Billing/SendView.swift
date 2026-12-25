@@ -2,7 +2,7 @@ import SwiftUI
 import PDFKit
 import PhotoCore
 
-/// Senden (Prüfbericht D5): oben Betrag und Empfänger, darunter klein die erste Seite des echten PDFs (ein Tipp zeigt es ganz) und
+/// Senden (Prüfbericht D5): oben Betrag und Empfänger, darunter die erste Seite des echten PDFs (ein Tipp zeigt es ganz) und
 /// lesbar das Zahlungsziel als Maßband und die Positionen in einer Zeile, die sich aufklappen lässt. Dann die Pflichtangaben (oder rot die Lücke mit dem Weg dorthin) und der Schalter
 /// für die XRechnung. Unten die E-Mail und direkt darunter EIN Hauptknopf: fehlende Angabe ergänzen, senden oder erinnern. „Nur PDF teilen“ liegt im „…“-Menü.
 struct SendView: View {
@@ -195,7 +195,7 @@ struct SendView: View {
         .accessibilityHint(showItems ? T("offers.collapse") : T("offers.expand"))
     }
 
-    /// Klein das echte Blatt, daneben Nummer, Frist und „Ansehen“. Bei sehr großer Schrift untereinander.
+    /// Das echte Blatt, groß genug, um es wiederzuerkennen, daneben Nummer, Frist und „Ansehen“. Bei sehr großer Schrift untereinander.
     @ViewBuilder
     private func sheetRow(_ doc: BillingDocument, isReminder: Bool) -> some View {
         if typeSize.isAccessibilitySize {
@@ -206,22 +206,20 @@ struct SendView: View {
         } else {
             HStack(alignment: .top, spacing: 18) {
                 sheet
-                VStack(alignment: .leading, spacing: 0) {
+                VStack(alignment: .leading, spacing: 14) {
                     naming(doc, isReminder: isReminder)
-                    Spacer(minLength: 8)
                     viewButton
                 }
-                .frame(minHeight: Self.sheetSize.height)
                 Spacer(minLength: 0)
             }
             .fixedSize(horizontal: false, vertical: true)
         }
     }
 
-    private static let sheetSize = CGSize(width: 60, height: 85)
+    private static let sheetSize = CGSize(width: 150, height: 212)
 
     private static func firstPage(_ url: URL) -> UIImage? {
-        PDFDocument(url: url)?.page(at: 0)?.thumbnail(of: CGSize(width: sheetSize.width * 4, height: sheetSize.height * 4), for: .mediaBox)
+        PDFDocument(url: url)?.page(at: 0)?.thumbnail(of: CGSize(width: sheetSize.width * 3, height: sheetSize.height * 3), for: .mediaBox)
     }
 
     /// Das echte Blatt, verkleinert; immer weiß, auch dunkel.
@@ -247,7 +245,8 @@ struct SendView: View {
 
     private func naming(_ doc: BillingDocument, isReminder: Bool) -> some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text(DocumentPDF.title(doc) + " " + doc.number).font(.app(.body, .medium)).foregroundStyle(Palette.ink)
+            // Neben dem großen Blatt ist es schmal: Art und Nummer stehen in je einer Zeile.
+            Text(DocumentPDF.title(doc) + (typeSize.isAccessibilitySize ? " " : "\n") + doc.number).font(.app(.body, .medium)).foregroundStyle(Palette.ink)
             if isReminder || termEnd(doc) == nil, let due = doc.dueDate, doc.cancelsNumber == nil {
                 let date = ScalePen.shortDate(due)
                 Group {

@@ -99,7 +99,7 @@ struct DocumentForm: View {
     private func itemRow(_ item: LineItem) -> some View {
         let row = LineItemRow(item: item, isSmallBusiness: company.isSmallBusiness)
             .padding(.vertical, 11)
-            .frame(minHeight: 63, alignment: .leading)
+            .frame(minHeight: 52, alignment: .leading)
             .contentShape(Rectangle())
         VStack(alignment: .leading, spacing: 0) {
             if let actions {
@@ -168,7 +168,10 @@ struct DocumentForm: View {
             FormRow(action: actions?.note, hint: T("editor.note")) {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(texts.isEmpty ? T("paper.note.add") : T("editor.note")).font(.app(.body)).foregroundStyle(Palette.ink)
-                    if !texts.isEmpty { Text(texts).font(.app(.subheadline)).foregroundStyle(Palette.muted) }
+                    if !texts.isEmpty {
+                        // Beim Schreiben reicht der Anfang; ganz steht die Notiz einen Tipp tiefer und im PDF.
+                        Text(texts).font(.app(.subheadline)).foregroundStyle(Palette.muted).lineLimit(actions == nil ? nil : 2)
+                    }
                 }
             }
         }

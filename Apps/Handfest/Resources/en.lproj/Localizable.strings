@@ -613,6 +613,6 @@
 "send.more" = "and %d more items";
 "send.payBy" = "Pay by %@";
 "customers.settled" = "No open invoice";
-"tape.day.one" = "1 day";
+"tape.bundle" = "%d invoices";
 "send.items.one" = "1 item, %@ net";
 "send.items" = "%d items, %@ net";

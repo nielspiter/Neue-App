@@ -613,6 +613,6 @@
 "send.more" = "en nog %d posten";
 "send.payBy" = "Te betalen tot %@";
 "customers.settled" = "Geen open factuur";
-"tape.day.one" = "1 dag";
+"tape.bundle" = "%d facturen";
 "send.items.one" = "1 post, %@ netto";
 "send.items" = "%d posten, %@ netto";

@@ -3,11 +3,11 @@ import Foundation
 /// Das Maßband als Liste: je Fälligkeitstag eine Haltestelle, dazwischen ein Strich je Tag. Reine Rechnung ohne Oberfläche.
 ///
 /// Die Regeln für echte Daten:
-/// - Gleicher Tag: ein Datum, die Einträge stehen untereinander.
+/// - Gleicher Tag: ein Datum, mehrere Rechnungen stehen darunter gebündelt in einer Zeile, die sich aufklappen lässt (`lines`).
 /// - Ein Tag ist auf der ganzen Leiste gleich hoch, und jeder Tag hat seinen Strich.
 /// - Dicht beieinander: Braucht ein Eintrag mehr Platz als seine Tage, wächst das Maß der ganzen Leiste mit (`scale`).
-/// - Was trotzdem nicht ins Maß passt (viele Tage, z. B. 60 Tage Verzug, oder zu viel Inhalt für einen Tag), ist sichtbar
-///   durchtrennt und nennt seine Tage (`gapText`).
+/// - Durchtrennt wird nur eine lange Strecke ohne Einträge, frühestens ab `leastCut` Tagen (z. B. 60 Tage Verzug); sie nennt ihre
+///   Tage (`gapText`). Braucht ein kürzeres Stück mehr Platz (aufgeklapptes Bündel), dehnt sich nur dieses Stück, ohne Lücke.
 struct TapeModel: Equatable {
     struct Entry: Identifiable, Equatable {
         var id: UUID
@@ -30,6 +30,27 @@ struct TapeModel: Equatable {
         var isToday: Bool { day == 0 }
         var isLate: Bool { day < 0 }
     }
+
+    /// Was an einem Tag untereinander steht: ein Eintrag oder mehrere Rechnungen in einer Zeile.
+    enum Line: Identifiable, Equatable {
+        case single(Entry), bundle([Entry])
+
+        var entries: [Entry] {
+            switch self {
+            case .single(let entry): [entry]
+            case .bundle(let entries): entries
+            }
+        }
+        var id: String {
+            switch self {
+            case .single(let entry): entry.id.uuidString
+            case .bundle: "bundle"
+            }
+        }
+    }
+
+    /// Kürzere Strecken stehen immer ganz im Maß.
+    static let leastCut = 7
 
     /// Unter „Heute“ bleibt mindestens so viel Platz, dass die Kapsel kein Datum berührt.
     static let clearance: CGFloat = 40
@@ -66,7 +87,7 @@ struct TapeModel: Equatable {
 
     /// Das Maß der Leiste und die Höhe jedes Stücks.
     struct Scale: Equatable {
-        /// Punkte je Tag auf allen Stücken, die nicht durchtrennt sind.
+        /// Punkte je Tag auf allen Stücken, die weder durchtrennt noch gedehnt sind.
         let pace: CGFloat
         let heights: [CGFloat]
         let isCut: [Bool]
@@ -76,7 +97,7 @@ struct TapeModel: Equatable {
     /// so zeichnet das Band genau, was `TapeColumn` angeordnet hat.
     /// - `isEven`: ein Maß für alle. Bei sehr großer Schrift hat jedes Stück sein eigenes, sonst wäre die Leiste endlos lang.
     /// - `above`: So viele Punkte des ersten Stücks stehen schon in der Zeichnung darüber (Seite „… hat bezahlt.“). Dann gilt fest
-    ///   deren Maß `pace`; was nicht hineinpasst, ist durchtrennt.
+    ///   deren Maß `pace`; was nicht hineinpasst, dehnt nur sein eigenes Stück.
     func scale(contents: [CGFloat], isEven: Bool, above: CGFloat? = nil) -> Scale {
         func isContinued(_ index: Int) -> Bool { above != nil && index == 0 }
         func full(_ days: Int, _ index: Int, _ pace: CGFloat) -> CGFloat { CGFloat(days) * pace - (isContinued(index) ? above ?? 0 : 0) }
@@ -111,10 +132,10 @@ struct TapeModel: Equatable {
                 continue
             }
             let height = full(days, index, day)
-            let isLong = days > longest || height > max(limit, need) + 1
-            let cuts = isLong || !fits(index)
-            heights.append(cuts ? (isLong ? max(need, short) : need) : max(height, need))
-            isCut.append(cuts)
+            let isLong = days >= Self.leastCut && (days > longest || height > max(limit, need) + 1)
+            // Passt der Inhalt nicht in seine Tage, dehnt sich das Stück; durchtrennt sind nur lange leere Strecken.
+            heights.append(isLong ? max(need, short) : (fits(index) ? max(height, need) : need))
+            isCut.append(isLong)
         }
         return Scale(pace: day, heights: heights, isCut: isCut)
     }
@@ -146,6 +167,23 @@ struct TapeModel: Equatable {
         return Array(first) + last.filter { $0.day > (first.last?.day ?? 0) }
     }
 
+    /// Punkte je Tag in einem fertigen Stück: das Maß der Leiste, nur in einem gedehnten Stück mehr.
+    static func pace(height: CGFloat, days: Int?, pace: CGFloat, isCut: Bool, above: CGFloat = 0) -> CGFloat {
+        guard !isCut, let days, days > 0 else { return pace }
+        return (height + above) / CGFloat(days)
+    }
+
+    /// Die Zeilen eines Tages. Ab zwei gesendeten Rechnungen bilden sie ein Bündel; die am längsten überfällige bleibt einzeln, denn
+    /// an ihr hängt der Hauptknopf. Entwürfe zählen nicht mit und stehen einzeln.
+    func lines(of stop: Stop) -> [Line] {
+        let oldest = oldestLate
+        let sent = stop.entries.filter { !$0.isPlanned && $0.id != oldest }
+        guard sent.count > 1 else { return stop.entries.map { Line.single($0) } }
+        let first = stop.entries.filter { $0.id == oldest }.map { Line.single($0) }
+        let planned = stop.entries.filter(\.isPlanned).map { Line.single($0) }
+        return first + [Line.bundle(sent)] + planned
+    }
+
     /// Was mitzählt; immer die große Zahl darüber.
     var totalCents: Int {
         let counted = stops.flatMap(\.entries).filter { !$0.isPlanned }
@@ -155,9 +193,8 @@ struct TapeModel: Equatable {
     /// Die am längsten überfällige Rechnung: Nur ihr Knopf ist schwarz.
     var oldestLate: UUID? { stops.first(where: \.isLate)?.entries.first?.id }
 
-    /// Steht in der Lücke des durchtrennten Bands: „59 Tage“. Auch ein einziger Tag wird genannt, wenn mehrere Rechnungen
-    /// desselben Tages sein Stück länger machen, als er im Maß wäre.
-    static func gapText(_ days: Int) -> String { days == 1 ? T("tape.day.one") : T("more.grid.days", days) }
+    /// Steht in der Lücke des durchtrennten Bands: „59 Tage“.
+    static func gapText(_ days: Int) -> String { T("more.grid.days", days) }
 
     /// „heute fällig“, „in 4 Tagen fällig“ oder „9 Tage über Ziel“.
     static func dueText(_ days: Int) -> String {

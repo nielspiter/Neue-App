@@ -41,8 +41,9 @@ struct CustomerGroups {
 /// Zugesagte oder schon in einem Entwurf stehende Arbeit, für die noch keine Rechnung unterwegs ist.
 struct UnbilledWork: Equatable, Sendable {
     let cents: Int
-    /// Die Arbeit mit dem höchsten Betrag.
+    /// Die Arbeit mit dem höchsten Betrag und ihr Dokument.
     let title: String
+    let documentID: UUID
 }
 
 extension BillingStore {
@@ -55,23 +56,26 @@ extension BillingStore {
         for offer in docs where offer.kind == .offer {
             guard let line = timeline(forOffer: offer.id), case .unbilled(let cents, _, _) = line.headline else { continue }
             counted.insert(offer.id)
-            found.append(UnbilledWork(cents: cents, title: offer.workTitle))
+            found.append(UnbilledWork(cents: cents, title: offer.workTitle, documentID: offer.id))
         }
         for draft in docs where draft.kind.isInvoice && status(of: draft) == .draft {
             // Der Entwurf zu einem zugesagten Angebot steckt schon in dessen Betrag.
             if let offerID = draft.convertedFrom, counted.contains(offerID) { continue }
             let cents = draft.totals.dueCents
-            if cents > 0 { found.append(UnbilledWork(cents: cents, title: draft.workTitle)) }
+            if cents > 0 { found.append(UnbilledWork(cents: cents, title: draft.workTitle, documentID: draft.id)) }
         }
         guard let largest = found.max(by: { $0.cents < $1.cents }) else { return nil }
-        return UnbilledWork(cents: found.reduce(0) { $0 + $1.cents }, title: largest.title)
+        return UnbilledWork(cents: found.reduce(0) { $0 + $1.cents }, title: largest.title, documentID: largest.documentID)
     }
 }
 
 extension [BillingDocument] {
     /// Die jüngste Arbeit mit einem Namen; Abgesagtes und Storniertes zählt nicht. Leer, wenn es keine gibt.
-    var lastWork: String {
+    var lastWork: String { lastWorkDocument?.namedWork ?? "" }
+
+    /// Das Dokument dazu.
+    var lastWorkDocument: BillingDocument? {
         let done = filter { $0.decision != .declined && $0.cancelsNumber == nil && $0.cancelledByNumber == nil && !$0.namedWork.isEmpty }
-        return done.max { $0.issueDate < $1.issueDate }?.namedWork ?? ""
+        return done.max { $0.issueDate < $1.issueDate }
     }
 }

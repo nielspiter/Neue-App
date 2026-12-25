@@ -165,19 +165,78 @@ final class BlattTests: XCTestCase {
         XCTAssertEqual(TapeModel.ticks(height: 144, days: 18, pace: 8).count, 17)
     }
 
-    /// Was nicht ins Maß passt, ist durchtrennt: Es zieht die übrigen Tage nicht mit und trägt keinen falschen Strich.
+    /// Durchtrennt ist nur eine lange leere Strecke. Zu viel Inhalt für einen Tag dehnt allein dieses Stück, zieht die übrigen Tage nicht
+    /// mit und trägt keinen falschen Strich.
     func testPiecesOutOfScaleAreCut() {
         let model = TapeModel([entry(1, 100), entry(2, 100), entry(10, 100)], today: today)
         let scale = model.scale(contents: [0, 190, 60, 60], isEven: true)
         XCTAssertEqual(scale.pace, 40, "so viel braucht „Heute“ bis morgen, die 190 zählen nicht")
-        XCTAssertEqual(scale.isCut, [false, true, true, false], "drei Rechnungen an einem Tag und eine zu lange Strecke")
+        XCTAssertEqual(scale.isCut, [false, false, true, false], "keine Unterbrechung für einen Tag, nur für die zu lange Strecke")
         XCTAssertEqual(scale.heights, [40, 190, 96, 60])
-        XCTAssertEqual(model.stops[1].daysToNext, 1, "auch ein einziger Tag ist durchtrennt und genannt")
-        XCTAssertEqual(TapeModel.gapText(1), T("tape.day.one"))
+        XCTAssertEqual(model.stops[1].daysToNext, 1, "das gedehnte Stück ist weiter genau ein Tag")
+        XCTAssertEqual(TapeModel.pace(height: 190, days: 1, pace: scale.pace, isCut: false), 190, "die Striche teilen das gedehnte Stück gleichmäßig")
+        XCTAssertEqual(TapeModel.pace(height: 40, days: 1, pace: scale.pace, isCut: false), scale.pace, "alle übrigen stehen im Maß der Leiste")
+        XCTAssertEqual(TapeModel.pace(height: 96, days: 8, pace: scale.pace, isCut: true), scale.pace)
         XCTAssertEqual(TapeModel.gapText(59), T("more.grid.days", 59))
         for tick in TapeModel.ticks(height: 122, days: 59, pace: 41, isCut: true) {
             XCTAssertGreaterThan(abs(tick.y - 61), TapeModel.hole, "in der Lücke steht kein Strich")
         }
+    }
+
+    /// Sechs Tage stehen auch dicht gedrängt ganz im Maß; ab sieben darf die leere Strecke durchtrennt sein.
+    func testShortStretchesAreNeverCut() {
+        for days in 1...6 {
+            let model = TapeModel([entry(1, 100), entry(1 + days, 100)], today: today)
+            let scale = model.scale(contents: [0, 60, 60], isEven: true)
+            XCTAssertEqual(scale.isCut, [false, false, false], "\(days) Tage")
+            XCTAssertEqual(scale.heights[1], CGFloat(days) * scale.pace, accuracy: 0.01, "\(days) Tage im Maß")
+        }
+        let long = TapeModel([entry(1, 100), entry(8, 100)], today: today).scale(contents: [0, 60, 60], isEven: true)
+        XCTAssertEqual(long.isCut, [false, true, false])
+    }
+
+    /// Drei Rechnungen eines Tages sind eine Zeile mit ihrer Summe; die ganze Leiste bleibt im Maß, nichts zwischen den Terminen ist
+    /// durchtrennt. Die älteste überfällige und Entwürfe stehen immer einzeln.
+    func testInvoicesOfOneDayAreBundled() throws {
+        let store = BillingStore(fileURL: nil)
+        store.replaceAll(with: SampleData.dense())
+        let model = TapeModel(store.outstandingEntries, today: store.today)
+        XCTAssertEqual(model.stops.map(\.day), [-62, -3, 0, 1, 2])
+        let lines = model.stops.map(model.lines)
+        XCTAssertEqual(lines.map(\.count), [1, 1, 0, 1, 1])
+        let bundle = try XCTUnwrap(lines[3].first)
+        XCTAssertEqual(bundle, .bundle(model.stops[3].entries))
+        XCTAssertEqual(bundle.entries.count, 3)
+        XCTAssertEqual(lines.flatMap { $0 }.flatMap(\.entries).reduce(0) { $0 + $1.cents }, model.totalCents, "kein Betrag geht verloren")
+        let scale = model.scale(contents: [122, 122, 0, 62, 62], isEven: true)
+        XCTAssertEqual(scale.isCut, [true, false, false, false, false])
+        XCTAssertEqual(scale.pace, 62)
+        XCTAssertEqual(scale.heights, [122, 186, 62, 62, 62])
+
+        let oldest = entry(-9, 100), planned = entry(2, 5, isPlanned: true)
+        let mixed = TapeModel([oldest, entry(-9, 200), entry(-9, 300), entry(2, 1), planned], today: today)
+        XCTAssertEqual(mixed.lines(of: mixed.stops[0]).map(\.entries.count), [1, 2])
+        XCTAssertEqual(mixed.lines(of: mixed.stops[0]).first, .single(oldest))
+        XCTAssertEqual(mixed.lines(of: mixed.stops[2]).map(\.entries.count), [1, 1], "ein Entwurf zählt nicht mit")
+    }
+
+    /// Das eigene Foto geht vor, dann die gemessene Wand, dann die Menge; auch aus dem Angebot desselben Auftrags.
+    func testWorkPictureShowsPhotoThenWallThenAmount() throws {
+        let store = BillingStore(fileURL: nil)
+        var data = SampleData.make()
+        store.replaceAll(with: data)
+        let offer = try XCTUnwrap(store.offers.first { $0.customer.name == SampleData.finalCustomer })
+        let partial = try XCTUnwrap(store.invoices(fromOffer: offer.id).first)
+        let sketch = try XCTUnwrap(offer.items.compactMap(\.sketch).first)
+        XCTAssertEqual(store.workPicture(for: partial.id), .sketch(sketch), "der Abschlag selbst hat kein Aufmaß")
+        let showers = try XCTUnwrap(store.offers.first { $0.customer.name == "Hotel Drusel" })
+        XCTAssertEqual(store.workPicture(for: showers.id), .amount(number: "3", unit: DocumentPDF.unitText(.piece)))
+        XCTAssertEqual(store.workPicture(for: nil), WorkPicture.none)
+        XCTAssertEqual(WorkPicture([]), WorkPicture.none)
+        let index = try XCTUnwrap(data.documents.firstIndex { $0.id == offer.id })
+        data.documents[index].photoFileNames = ["foto-1.jpg", "foto-2.jpg"]
+        store.replaceAll(with: data)
+        XCTAssertEqual(store.workPicture(for: partial.id), .photo("foto-1.jpg"))
     }
 
     /// Unter „… hat bezahlt.“ läuft das Maß des Blocks weiter: 24 Punkte seit „Heute“ stehen schon im Block, bis zum 14.12. sind es

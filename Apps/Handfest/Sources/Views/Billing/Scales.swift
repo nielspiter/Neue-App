@@ -2,7 +2,7 @@ import SwiftUI
 import PhotoCore
 
 /// Leitidee der App: eine feine Skala, die immer etwas Echtes misst. Ein Teilstrich ist genau eine Einheit: ein Tag
-/// (Rechnungen, Auftrag, Angebote), ein Meter (kleine Skizze) oder 10 cm (Aufmaß, Bezahlseite). Limette heißt nur:
+/// (Rechnungen, Auftrag, Angebote), ein Meter (kleine Skizze) oder 10 cm (Aufmaß, erste Seite). Geld hat keine Striche. Limette heißt nur:
 /// gemessen oder bezahlt; eine laufende Frist ist grau.
 enum ScalePen {
     static func tick(_ context: GraphicsContext, x: CGFloat, y: CGFloat, length: CGFloat, color: Color) {
@@ -19,26 +19,21 @@ enum ScalePen {
     }
 }
 
-/// Ein Auftrag als Maßstab: die ganze Länge ist die Auftragssumme, ein Strich sind 5 %. Limette ist bezahlt, grau (oder rot,
+/// Wie viel vom Auftrag bezahlt ist, als schlichter Balken ohne Striche: Geld ist keine Strecke. Limette ist bezahlt, grau (oder rot,
 /// wenn überfällig) in Rechnung gestellt, der Rest noch nicht abgerechnet.
-struct JobShareScale: View {
+struct JobShareBar: View {
     let share: JobShare
 
     var body: some View {
         Canvas { context, size in
-            let width = size.width - 1
-            let paid = CGRect(x: 0, y: 0, width: width * share.paid, height: size.height)
-            let open = CGRect(x: paid.maxX, y: 0, width: width * share.open, height: size.height)
+            let paid = CGRect(x: 0, y: 0, width: size.width * share.paid, height: size.height)
+            let open = CGRect(x: paid.maxX, y: 0, width: size.width * share.open, height: size.height)
             context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Palette.band))
             context.fill(Path(paid), with: .color(Palette.lime))
             context.fill(Path(open), with: .color(share.isOverdue ? Palette.alert : Palette.term))
-            for index in 0...20 {
-                let x = 0.5 + width * CGFloat(index) / 20
-                let color = x <= paid.maxX && paid.width > 0 ? Palette.tickOnLime : (x <= open.maxX && open.width > 0 ? Palette.tickOnTerm : Palette.bandTick)
-                ScalePen.tick(context, x: x, y: 0, length: index % 10 == 0 ? size.height : (index % 5 == 0 ? 14 : 8), color: color)
-            }
         }
-        .frame(height: 24)
+        .frame(height: 10)
+        .clipShape(Capsule())
         .accessibilityHidden(true)
     }
 }

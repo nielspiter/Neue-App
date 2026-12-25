@@ -613,6 +613,6 @@
 "send.more" = "e mais %d itens";
 "send.payBy" = "Pagar até %@";
 "customers.settled" = "Sem faturas em aberto";
-"tape.day.one" = "1 dia";
+"tape.bundle" = "%d faturas";
 "send.items.one" = "1 item, %@ líquido";
 "send.items" = "%d itens, %@ líquido";

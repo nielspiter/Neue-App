@@ -21,12 +21,16 @@ struct TapeList<Row: View, Now: View>: View {
     /// Setzt das Band eine andere Zeichnung fort (Seite „… hat bezahlt.“), fehlen das Stück davor und die Linie „Heute“. So viele
     /// Punkte seit „Heute“ stehen schon dort; das Maß läuft von da an weiter.
     var above: CGFloat?
+    /// Mit Namen stehen mehrere Rechnungen eines Tages in einer Zeile, die sich aufklappen lässt; ohne steht jede für sich.
+    var names: ((TapeModel.Entry) -> String)?
     @ViewBuilder let row: (TapeModel.Entry) -> Row
     /// Steht direkt unter der Linie „Heute“.
     @ViewBuilder let now: () -> Now
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isGrown = false
+    /// Tage, deren Bündel aufgeklappt ist.
+    @State private var openDays: Set<Int> = []
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
     private var continuesBlock: Bool { above != nil }
@@ -65,7 +69,19 @@ struct TapeList<Row: View, Now: View>: View {
     private func stop(_ stop: TapeModel.Stop) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             if stop.isToday { underToday(stop) }
-            ForEach(stop.entries) { entry($0, at: stop, isFirst: $0.id == stop.entries.first?.id) }
+            let lines = names == nil ? stop.entries.map { TapeModel.Line.single($0) } : model.lines(of: stop)
+            ForEach(lines) { line in
+                let isFirst = line.id == lines.first?.id
+                switch line {
+                case .single(let single):
+                    entry(at: stop, line: isFirst ? single : nil) { row(single) }
+                case .bundle(let entries):
+                    entry(at: stop, line: isFirst ? entries.first : nil) { bundle(entries, at: stop) }
+                    if openDays.contains(stop.day) {
+                        ForEach(entries) { single in entry(at: stop, line: nil) { row(single) } }
+                    }
+                }
+            }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .overlay(alignment: .topLeading) { mark(stop) }
@@ -121,7 +137,8 @@ struct TapeList<Row: View, Now: View>: View {
 
     // MARK: Eintrag
 
-    private func entry(_ entry: TapeModel.Entry, at stop: TapeModel.Stop, isFirst: Bool) -> some View {
+    /// `line`: der erste Eintrag des Tages, an dem die Linie des Datums hängt; `nil` bei weiteren.
+    private func entry<Content: View>(at stop: TapeModel.Stop, line first: TapeModel.Entry?, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             if isLarge, !stop.isToday {
                 Text(ScalePen.shortDate(date(stop.day)))
@@ -130,7 +147,7 @@ struct TapeList<Row: View, Now: View>: View {
                     .foregroundStyle(dateColor(stop))
                     .accessibilityHidden(true)
             }
-            row(entry)
+            content()
         }
         .padding(.top, isLarge ? 8 : 11)
         .padding(.leading, Tape.text(isLarge) - Tape.band(isLarge))
@@ -139,9 +156,56 @@ struct TapeList<Row: View, Now: View>: View {
         .padding(.bottom, isLarge ? 34 : 11)
         .frame(maxWidth: .infinity, alignment: .leading)
         .overlay(alignment: .topLeading) {
-            if isFirst { line(entry, at: stop) } else { divider }
+            if let first { line(first, at: stop) } else { divider }
         }
         .padding(.leading, Tape.band(isLarge))
+    }
+
+    /// Mehrere Rechnungen eines Tages: Anzahl, Summe und Namen; ein Tipp zeigt sie einzeln.
+    private func bundle(_ entries: [TapeModel.Entry], at stop: TapeModel.Stop) -> some View {
+        let isOpen = openDays.contains(stop.day)
+        let isAlert = stop.isLate && showsLate
+        let due = TapeModel.dueText(stop.day)
+        return Button {
+            withAnimation(reduceMotion ? nil : .snappy) {
+                if isOpen { openDays.remove(stop.day) } else { openDays.insert(stop.day) }
+            }
+        } label: {
+            VStack(alignment: .leading, spacing: 0) {
+                TapeText(title: T("tape.bundle", entries.count), amount: entries.reduce(0) { $0 + $1.cents }.euro,
+                         details: isAlert ? [TapeText.Detail(text: due, tone: .alert)] : [])
+                HStack(spacing: 8) {
+                    nameLine(entries.map { names?($0) ?? "" })
+                    Spacer(minLength: 0)
+                    RowArrow(symbol: isOpen ? "chevron.up" : "chevron.down")
+                }
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityValue(due)
+        .accessibilityHint(isOpen ? T("offers.collapse") : T("offers.expand"))
+    }
+
+    /// So viele Namen, wie in eine Zeile passen; der Rest als Zahl. Bei sehr großer Schrift alle untereinander.
+    @ViewBuilder
+    private func nameLine(_ all: [String]) -> some View {
+        Group {
+            if isLarge {
+                Text(all.joined(separator: "\n"))
+            } else {
+                ViewThatFits(in: .horizontal) {
+                    Text(all.joined(separator: ", "))
+                    if all.count > 2 { Text(verbatim: all.prefix(2).joined(separator: ", ") + " +\(all.count - 2)") }
+                    Text(verbatim: (all.first ?? "") + " +\(all.count - 1)")
+                }
+                .lineLimit(1)
+            }
+        }
+        .font(.app(.subheadline))
+        .foregroundStyle(Palette.muted)
+        .multilineTextAlignment(.leading)
     }
 
     /// Vom Band bis kurz vor den Rand: der Fälligkeitstag. Rot ist überfällig, gestrichelt noch nicht gesendet.
@@ -166,8 +230,9 @@ struct TapeList<Row: View, Now: View>: View {
 }
 
 extension TapeList where Now == EmptyView {
-    init(model: TapeModel, today: Date, showsLate: Bool = true, @ViewBuilder row: @escaping (TapeModel.Entry) -> Row) {
-        self.init(model: model, today: today, showsLate: showsLate, above: nil, row: row, now: { EmptyView() })
+    init(model: TapeModel, today: Date, showsLate: Bool = true, names: ((TapeModel.Entry) -> String)? = nil,
+         @ViewBuilder row: @escaping (TapeModel.Entry) -> Row) {
+        self.init(model: model, today: today, showsLate: showsLate, above: nil, names: names, row: row, now: { EmptyView() })
     }
 }
 
@@ -268,7 +333,8 @@ private struct TapeBand: View {
         // Große Schrift: Die Stücke sind so hoch wie ihr Text, darum trägt das Band dort keine Tagesstriche.
         if !isLarge {
             let start = Calendar.current.date(byAdding: .day, value: stop.day, to: today) ?? today
-            for tick in TapeModel.ticks(height: size.height, days: stop.daysToNext, pace: pace, isCut: isCut, above: above) {
+            let own = TapeModel.pace(height: size.height, days: stop.daysToNext, pace: pace, isCut: isCut, above: above)
+            for tick in TapeModel.ticks(height: size.height, days: stop.daysToNext, pace: own, isCut: isCut, above: above) {
                 TapePen.day(context, y: tick.y, width: size.width, isMonday: TapePen.isMonday(start, plus: tick.day),
                             color: isLate ? Color.white.opacity(0.85) : Palette.bandTick, longest: isLate ? Tape.late : 15)
             }

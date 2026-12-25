@@ -613,6 +613,6 @@
 "send.more" = "und %d weitere Positionen";
 "send.payBy" = "Zahlbar bis %@";
 "customers.settled" = "Keine offene Rechnung";
-"tape.day.one" = "1 Tag";
+"tape.bundle" = "%d Rechnungen";
 "send.items.one" = "1 Position, %@ netto";
 "send.items" = "%d Positionen, %@ netto";

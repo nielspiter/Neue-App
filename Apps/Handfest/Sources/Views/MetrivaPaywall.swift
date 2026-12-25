@@ -172,7 +172,7 @@ struct MetrivaPaywall: View {
             if !pinsTerms { smallPrint.padding(.top, 16) }
         }
         .padding(.horizontal, 20)
-        .padding(.top, 18)
+        .padding(.top, 34)
         .background {
             GeometryReader { proxy in
                 Color.clear.onChange(of: proxy.frame(in: .global).minY < top + 52, initial: true) { _, new in coversTop = new }
@@ -487,21 +487,13 @@ private struct BilledSample: View {
         invoice
             .padding(.top, above)
             .padding(.horizontal, 20)
-            .padding(.bottom, 20 + Self.tape)
-            .background(alignment: .bottom) {
-                Canvas { context, size in WallPen.tape(context, size: size) }
-                    .frame(height: Self.tape)
-                    .environment(\.layoutDirection, .leftToRight)
-            }
+            .padding(.bottom, 24)
             .background {
                 // Dunkel sind Uhr und Akku weiß: Dort beginnt die Fläche mit klarer Kante darunter.
-                Palette.lime.padding(.bottom, Self.tape).padding(.top, scheme == .dark ? 0 : -statusBar)
+                Palette.lime.padding(.top, scheme == .dark ? 0 : -statusBar)
             }
             .accessibilityHidden(true)
     }
-
-    /// Höhe des Maßbands unter der Fläche.
-    private static let tape: CGFloat = 28
 
     private var invoice: some View {
         let totals = Totals(items: Self.lines, discountBasisPoints: 0, prepaidCents: 0)

@@ -97,7 +97,7 @@ struct InvoiceListView: View {
             .padding(.horizontal, 20)
             .accessibilityElement(children: .combine)
             if !entries.isEmpty {
-                TapeList(model: model, today: store.today) { entry in
+                TapeList(model: model, today: store.today, names: { entry in store.document(entry.id).map(name) ?? "" }) { entry in
                     if let doc = store.document(entry.id) { tapeRow(doc, isOldest: doc.id == model.oldestLate) }
                 }
                 .padding(.top, 20)
