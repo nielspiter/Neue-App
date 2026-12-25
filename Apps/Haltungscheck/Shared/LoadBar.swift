@@ -73,6 +73,12 @@ enum LoadBarMath {
         }
     }
 
+    /// Größe der Scheiben auf kleinen Bildern nach dem Gesamtgewicht (`bend` von 0,10 leer bis 1): So sind 30, 55 und 90 kg
+    /// auch daumennagelgroß auf einen Blick verschieden.
+    static func mass(bend: Double) -> CGFloat {
+        0.45 + 0.55 * CGFloat(min(max(bend, 0), 1))
+    }
+
     /// Dicke einer Scheibe bei Grundgröße.
     static func width(_ kg: Double) -> CGFloat {
         switch kg {
@@ -134,13 +140,15 @@ struct LoadBarStyle: Equatable {
     var margin: CGFloat
     /// Anschlag vor den Scheiben.
     var collars = true
+    /// Kleine Bilder: Die Scheiben wachsen mit dem Gesamtgewicht und sind etwas dicker (`LoadBarMath.mass`).
+    var grows = false
 
     /// Über die ganze Breite des Bildschirms.
     static let large = LoadBarStyle(plateShare: 0.82, units: 150, sag: 0.42, tail: 16, bar: 5, margin: -4)
     /// Kachel und halbe Breite.
-    static let tile = LoadBarStyle(plateShare: 0.84, units: 124, sag: 0.42, tail: 16, bar: 5, margin: 3)
+    static let tile = LoadBarStyle(plateShare: 0.76, units: 124, sag: 0.5, tail: 16, bar: 5, margin: 3, grows: true)
     /// Zeile in einer Liste.
-    static let row = LoadBarStyle(plateShare: 0.84, units: 112, sag: 0.31, tail: 7, bar: 6, margin: 3)
+    static let row = LoadBarStyle(plateShare: 0.76, units: 112, sag: 0.42, tail: 7, bar: 6, margin: 3, grows: true)
     /// Winziges Zeichen (Menüleiste, Sperrbildschirm).
     static let tiny = LoadBarStyle(plateShare: 0.86, units: 92, sag: 0.4, tail: 9, bar: 10, margin: 5, collars: false)
 }
@@ -227,7 +235,9 @@ struct LoadBarDrawing {
         }
 
         // Sehr viele Scheiben werden schmaler, damit die Mitte der Stange frei bleibt.
-        let natural = plates.reduce(CGFloat(0)) { $0 + (LoadBarMath.width($1.kg) + Self.gap) * unit }
+        let mass = style.grows ? LoadBarMath.mass(bend: bend) : 1
+        let broad: CGFloat = style.grows ? 1.25 : 1
+        let natural = plates.reduce(CGFloat(0)) { $0 + (LoadBarMath.width($1.kg) * broad + Self.gap) * unit }
         let room = size.width * 0.32
         let squeeze = natural > room ? room / natural : 1
         let total = natural * squeeze
@@ -251,8 +261,8 @@ struct LoadBarDrawing {
             }
             var x = collar + side * 7 * unit
             for plate in plates {
-                let width = LoadBarMath.width(plate.kg) * unit * squeeze
-                let height = LoadBarMath.height(plate.kg) * tallest
+                let width = LoadBarMath.width(plate.kg) * broad * unit * squeeze
+                let height = LoadBarMath.height(plate.kg) * tallest * mass
                 let color: Color
                 switch plate.tone {
                 case .base: color = ink

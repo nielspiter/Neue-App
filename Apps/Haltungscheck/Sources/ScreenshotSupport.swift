@@ -182,22 +182,27 @@ enum DemoArt {
     static let size = CGSize(width: 600, height: 800)
     static var aspect: Double { Double(size.width / size.height) }
     /// Platz der Figur im Bild; darunter bleibt Boden.
-    private static let area = CGRect(x: 24, y: 30, width: 552, height: 700)
+    private static let area = CGRect(x: 24, y: 20, width: 552, height: 750)
+    /// Höhe des Bodens als Anteil der Bildhöhe.
+    static var floor: CGFloat { area.maxY / size.height }
 
     static func pose(_ figure: BodyFigure) -> BodyPose { figure.pose(in: area, of: size) }
 
     static func pose(for exercise: Exercise) -> BodyPose { pose(.standard(exercise)) }
 
     /// Figur auf dem Ruhegrund, in den Farben der gerade gewählten Ansicht (hell oder dunkel).
-    static func image(figure: BodyFigure) -> UIImage {
+    /// Ohne eigenen Boden, wenn die Ansicht ihn über die ganze Breite zeichnet.
+    static func image(figure: BodyFigure, showsFloor: Bool = true) -> UIImage {
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
         return UIGraphicsImageRenderer(size: size, format: format).image { context in
             let cg = context.cgContext
             UIColor(Brand.calm).setFill()
             cg.fill(CGRect(origin: .zero, size: size))
-            UIColor(Brand.oldArc).setFill()
-            cg.fill(CGRect(x: 0, y: area.maxY, width: size.width, height: 5))
+            if showsFloor {
+                UIColor(Brand.oldArc).setFill()
+                cg.fill(CGRect(x: 0, y: area.maxY, width: size.width, height: 5))
+            }
             for part in figure.parts(figure.frame(in: area)) {
                 let color = UIColor(BodyFigureView.color(part.tone)).withAlphaComponent(CGFloat(part.opacity))
                 cg.addPath(part.path.cgPath)
@@ -267,7 +272,7 @@ enum DemoVideo {
         }
         let key = samples[4]
         return .done(VideoAnalyzer.Output(samples: samples, keySample: key,
-                                          keyImage: DemoArt.image(figure: figure(depth: 1, lowest: lowest)),
+                                          keyImage: DemoArt.image(figure: figure(depth: 1, lowest: lowest), showsFloor: false),
                                           aspect: DemoArt.aspect, startSample: samples[0],
                                           startImage: DemoArt.image(figure: figure(depth: 0, lowest: lowest))))
     }
@@ -280,6 +285,18 @@ enum DemoVideo {
 
 /// Bildschirme für Belegfotos (`-shotScreen`), über die Hauptansicht gelegt. Im normalen Betrieb nie gezeigt.
 struct ScreenshotScreen: View {
+    /// Unterseiten so öffnen wie in der App, mit Pfeil zurück; als erste Seite fehlte die Leiste, und der Titel stünde zu hoch.
+    private struct Pushed<Page: View>: View {
+        @ViewBuilder let page: () -> Page
+        @State private var path = ["page"]
+
+        var body: some View {
+            NavigationStack(path: $path) {
+                Color.clear.navigationDestination(for: String.self) { _ in page() }
+            }
+        }
+    }
+
     let kind: String
     @Query(sort: \Workout.start, order: .reverse) private var workouts: [Workout]
 
@@ -296,21 +313,21 @@ struct ScreenshotScreen: View {
     private var content: some View {
         switch parts.first ?? "" {
         case "stats":
-            NavigationStack { StatsScreen() }
+            Pushed { StatsScreen() }
         case "measures":
-            NavigationStack { MeasuresScreen() }
+            Pushed { MeasuresScreen() }
         case "lifts":
             LiftPickerSheet(initialMuscle: ScreenshotSupport.shotFilter.muscle,
                             initialEquipment: ScreenshotSupport.shotFilter.equipment) { _ in }
         case "liftlist":
-            NavigationStack { LiftsListScreen() }
+            Pushed { LiftsListScreen() }
         case "liftpage":
-            NavigationStack {
+            Pushed {
                 LiftDetailView(liftID: parts.count > 1 ? parts[1] : "squat",
                                startPage: parts.count > 2 ? LiftDetailView.Page(rawValue: parts[2]) : nil)
             }
         case "finish":
-            FinishWorkoutSheet(onSave: { _, _, _ in }, startFeeling: 4)
+            FinishWorkoutSheet(onSave: { _, _, _ in }, startFeeling: 2)
         case "summary":
             if let latest = workouts.first {
                 WorkoutSummaryView(workoutID: latest.id, onClose: {})
@@ -318,15 +335,15 @@ struct ScreenshotScreen: View {
         case "settings":
             ProfileScreen()
         case "history":
-            NavigationStack { if let latest = workouts.first { WorkoutDetailView(workout: latest) } }
+            Pushed { if let latest = workouts.first { WorkoutDetailView(workout: latest) } }
         case "edit":
             if let latest = workouts.first { WorkoutEditor(workout: latest) }
         case "calendar":
-            NavigationStack { CalendarScreen() }
+            Pushed { CalendarScreen() }
         case "language":
-            NavigationStack { LanguageScreen() }
+            Pushed { LanguageScreen() }
         case "backup":
-            NavigationStack { BackupScreen() }
+            Pushed { BackupScreen() }
         case "faults":
             FaultsView(onCheck: { _ in })
         default:

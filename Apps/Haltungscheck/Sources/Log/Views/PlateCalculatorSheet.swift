@@ -30,7 +30,6 @@ struct PlateCalculatorSheet: View {
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
                         Text(Self.format(target))
                             .font(Brand.number(.largeTitle))
-                            .monospacedDigit()
                         Text(unit.symbol).font(Brand.font(.headline)).foregroundStyle(Brand.muted)
                         Spacer()
                         Stepper("", value: $target, in: 0...unit.plateMax, step: unit.plateStep)
@@ -56,7 +55,7 @@ struct PlateCalculatorSheet: View {
                         } else {
                             ForEach(Self.grouped(result.plates), id: \.plate) { row in
                                 HStack {
-                                    Text("\(row.count) ×").font(Brand.number(.title3)).monospacedDigit()
+                                    Text("\(row.count) ×").font(Brand.number(.title3))
                                     Text(T("plates.plate.kg", unit.label(Self.format(row.plate)))).font(Brand.font(.body, weight: .semibold))
                                     Spacer()
                                 }

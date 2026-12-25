@@ -156,7 +156,6 @@ struct PlannedRow: View {
                     .fixedSize(horizontal: false, vertical: true)
                 Text(item.sets)
                     .font(Brand.font(.subheadline))
-                    .monospacedDigit()
                     .foregroundStyle(Brand.muted)
             }
             Spacer(minLength: 0)
@@ -184,7 +183,6 @@ struct LoadValue: View {
                 .font(Brand.number(.title3))
                 .foregroundStyle(Brand.ink)
         }
-        .monospacedDigit()
         .lineLimit(1)
         .fixedSize()
     }

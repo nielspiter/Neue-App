@@ -91,7 +91,6 @@ struct QuestionsView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(T("q.count", index + 1, questions.count))
                         .font(Brand.font(.subheadline))
-                        .monospacedDigit()
                         .foregroundStyle(Brand.muted)
                         .padding(.bottom, 4)
                     PageTitle(question.title.softHyphens)

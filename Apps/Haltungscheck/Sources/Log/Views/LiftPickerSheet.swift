@@ -97,7 +97,6 @@ struct LiftPickerSheet: View {
                     if let place {
                         Text("\(place + 1)")
                             .font(Brand.font(.body, weight: .medium))
-                            .monospacedDigit()
                             .foregroundStyle(Brand.onInk)
                             .frame(minWidth: 30, minHeight: 30)
                             .background(Brand.ink, in: Capsule())

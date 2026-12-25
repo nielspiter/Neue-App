@@ -28,7 +28,6 @@ struct StatTile: View {
         VStack(alignment: .leading, spacing: 2) {
             Text(value)
                 .font(Brand.number(.title2))
-                .monospacedDigit()
                 .foregroundStyle(Brand.ink)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)

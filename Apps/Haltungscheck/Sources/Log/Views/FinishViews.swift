@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Speichern-Seite: Gefühl als fünf wachsende Scheiben, Titel, Notiz und die Zahlen des Trainings.
+/// Speichern-Seite: wie schwer es war als fünf wachsende Scheiben, Titel, Notiz und die Zahlen des Trainings.
 /// Keine Sichtbarkeit: Das Tagebuch ist privat.
 struct FinishWorkoutSheet: View {
     @Environment(\.dismiss) private var dismiss
@@ -147,8 +147,8 @@ struct FinishWorkoutSheet: View {
     }
 }
 
-/// „Wie war es?“ als fünf wachsende Scheiben auf einer Stange: Umriss heißt wählbar, die gewählte sitzt voll und angehoben.
-/// Nicht orange, denn das heißt überall „mehr als letztes Mal“. Tippfläche ist die ganze Spalte samt Wort.
+/// „Wie schwer war es?“ als fünf wachsende Scheiben auf einer Stange, links sehr leicht, rechts sehr schwer: Umriss heißt wählbar, die gewählte sitzt voll und angehoben.
+/// Nicht orange, denn das heißt überall „mehr als letztes Mal“. Darunter stehen die Enden der Skala und in der Mitte die Wahl.
 struct FeelingPicker: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Binding var feeling: Int
@@ -159,7 +159,7 @@ struct FeelingPicker: View {
     var body: some View {
         if typeSize.isAccessibilitySize {
             VStack(spacing: 10) {
-                ForEach(1...5, id: \.self) { value in
+                ForEach(Feeling.scale, id: \.self) { value in
                     button(value) {
                         Text(Feeling.label(value))
                             .font(Brand.font(.body, weight: feeling == value ? .medium : .regular))
@@ -173,40 +173,56 @@ struct FeelingPicker: View {
             }
             .padding(.horizontal, 20)
         } else {
-            HStack(spacing: 0) {
-                ForEach(1...5, id: \.self) { value in
-                    button(value) { column(value) }
+            VStack(spacing: 14) {
+                HStack(spacing: 0) {
+                    ForEach(Array(Feeling.scale.enumerated()), id: \.element) { index, value in
+                        button(value) { disc(value, height: Self.heights[index]) }
+                    }
                 }
-            }
-            .frame(maxWidth: 400)
-            .padding(.horizontal, 11)
-            .frame(maxWidth: .infinity)
-            .background(alignment: .top) {
-                Rectangle()
-                    .fill(Brand.oldArc)
-                    .frame(height: 9)
-                    .padding(.top, (Self.tallest - 9) / 2)
+                .frame(maxWidth: 400)
+                .padding(.horizontal, 11)
+                .frame(maxWidth: .infinity)
+                .background { Rectangle().fill(Brand.oldArc).frame(height: 9) }
+                words
             }
         }
     }
 
-    private func column(_ value: Int) -> some View {
-        let isOn = feeling == value
-        return VStack(spacing: 14) {
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .fill(isOn ? Brand.ink : Brand.page)
-                .strokeBorder(isOn ? Brand.ink : Brand.steel, lineWidth: 2)
-                .frame(width: 44, height: Self.heights[value - 1])
-                .offset(y: isOn ? -10 : 0)
-                .frame(height: Self.tallest)
-            Text(Feeling.label(value))
-                .font(Brand.font(.body, weight: isOn ? .medium : .regular))
-                .foregroundStyle(isOn ? Brand.ink : Brand.muted)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
+    /// Das Wort in der Mitte: nur eine Wahl zwischen den Enden; die Enden selbst werden an ihrem Platz dunkel.
+    static func middleWord(_ feeling: Int) -> String? {
+        (2...4).contains(feeling) ? Feeling.label(feeling) : nil
+    }
+
+    private var words: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            word(Feeling.label(5), isOn: feeling == 5)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            if let middle = Self.middleWord(feeling) { word(middle, isOn: true) }
+            word(Feeling.label(1), isOn: feeling == 1)
+                .frame(maxWidth: .infinity, alignment: .trailing)
         }
-        .frame(maxWidth: .infinity)
-        .contentShape(Rectangle())
+        .padding(.horizontal, 20)
+        .accessibilityHidden(true)
+    }
+
+    private func word(_ text: String, isOn: Bool) -> some View {
+        Text(text)
+            .font(Brand.font(.body, weight: isOn ? .medium : .regular))
+            .foregroundStyle(isOn ? Brand.ink : Brand.muted)
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+    }
+
+    private func disc(_ value: Int, height: CGFloat) -> some View {
+        let isOn = feeling == value
+        return RoundedRectangle(cornerRadius: 10, style: .continuous)
+            .fill(isOn ? Brand.ink : Brand.page)
+            .strokeBorder(isOn ? Brand.ink : Brand.steel, lineWidth: 2)
+            .frame(width: 44, height: height)
+            .offset(y: isOn ? -10 : 0)
+            .frame(height: Self.tallest)
+            .frame(maxWidth: .infinity)
+            .contentShape(Rectangle())
     }
 
     private func button<Content: View>(_ value: Int, @ViewBuilder label: () -> Content) -> some View {
@@ -350,7 +366,6 @@ extension WorkoutSummaryView {
     private func moreText(_ item: LiftLoad.Lifted) -> some View {
         Text(T("summary.today", LoadText.difference(from: item.before ?? 0, to: item.kg ?? 0)))
             .font(Brand.font(.body, weight: .medium))
-            .monospacedDigit()
             .foregroundStyle(Brand.accent)
     }
 
@@ -360,7 +375,6 @@ extension WorkoutSummaryView {
             Text(WeightUnit.current.format(kg)).foregroundStyle(Brand.ink)
         }
         .font(Brand.font(.body))
-        .monospacedDigit()
         .accessibilityElement(children: .combine)
     }
 

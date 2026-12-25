@@ -59,7 +59,6 @@ struct ProgressScreen: View {
                 AdaptiveStack(spacing: 16) {
                     Text("\(fixed.count)")
                         .font(Brand.big(56))
-                        .monospacedDigit()
                         .foregroundStyle(Brand.ink)
                     VStack(alignment: .leading, spacing: 4) {
                         Text(estimated ? T("faults.fixed.video") : T("progress.fixed.big")).font(Brand.heading(.title3))
@@ -110,7 +109,7 @@ struct FaultBars: View {
                 .foregroundStyle(check.faultCount == 0 ? Brand.oldArc : Brand.ink)
                 .cornerRadius(6)
                 .annotation(position: .top, spacing: 2) {
-                    Text("\(check.faultCount)").font(Brand.font(.caption, weight: .medium)).monospacedDigit().foregroundStyle(Brand.muted)
+                    Text("\(check.faultCount)").font(Brand.font(.caption, weight: .medium)).foregroundStyle(Brand.muted)
                 }
         }
         .chartYScale(domain: 0...4)

@@ -21,6 +21,11 @@ enum TargetLimb {
         return (pivot, rotated(moving, around: pivot, reference: reference, to: goal, aspect: aspect), moving)
     }
 
+    /// Die Ziellinie läuft ein Stück über das Glied hinaus. So ragt sie aus dem Körper und deckt sich nicht mit der Haltung.
+    static func beyond(_ end: PosePoint, from pivot: PosePoint, by factor: Double = 1.45) -> PosePoint {
+        PosePoint(x: min(max(pivot.x + (end.x - pivot.x) * factor, 0), 1), y: min(max(pivot.y + (end.y - pivot.y) * factor, 0), 1))
+    }
+
     /// Bogen am Gelenk vom jetzigen Winkel zum Ziel, immer auf dem kurzen Weg. Punkte im Bild.
     static func arc(center: CGPoint, from: CGPoint, to: CGPoint, radius: CGFloat, parts: Int = 12) -> [CGPoint] {
         let start = atan2(from.y - center.y, from.x - center.x)
@@ -77,8 +82,8 @@ enum StageFrame {
     }
 }
 
-/// Das Bild im Technik-Check: Standbild auf dem Ruhegrund, das Skelett darüber und orange gepunktet, wo das Glied hin soll.
-/// Beschriftet ist nur der eine Winkel, um den es geht, samt Ziel direkt am Gelenk; alle Werte stehen darunter noch einmal als Text.
+/// Das Bild im Technik-Check: Standbild auf dem Ruhegrund, darüber die Haltung in Strichen so kräftig wie die Hantel und als
+/// zweite, orange Linie, wo das eine Glied hin soll. Im Bild steht nur „Ziel“; alle Zahlen stehen einmal darunter.
 struct TechniqueStage: View {
     let image: UIImage
     let pose: BodyPose
@@ -87,28 +92,34 @@ struct TechniqueStage: View {
     /// Gezeichnete Figur (Beispiel): läuft ohne Bildkante in den Grund über.
     var drawn = false
 
-    private static let height: CGFloat = 220
+    private static let height: CGFloat = 228
 
     var body: some View {
         GeometryReader { geo in
             let frame = imageFrame(in: geo.size)
             ZStack(alignment: .topLeading) {
                 Brand.calm
-                if drawn {
-                    Rectangle().fill(Brand.oldArc).frame(height: 2).offset(y: frame.minY + frame.height * 730 / 800)
-                }
                 Image(uiImage: image)
                     .resizable()
                     .frame(width: frame.width, height: frame.height)
                     .offset(x: frame.minX, y: frame.minY)
+                if drawn {
+                    // Eine Bodenlinie über die ganze Breite; das Bild selbst bringt keine mit, sonst entstünde ein Absatz.
+                    Rectangle().fill(Brand.oldArc).frame(height: 2).offset(y: frame.minY + frame.height * DemoArt.floor)
+                }
                 lines(frame)
-                labels(frame, width: geo.size.width)
+                label(frame, width: geo.size.width)
             }
         }
         .frame(height: Self.height)
         .clipped()
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(T("result.photo.a11y"))
+        .accessibilityLabel(spoken)
+    }
+
+    private var spoken: String {
+        let goal = main.flatMap { AngleVerdict.goalLabel(exercise: exercise, result: $0) }
+        return [T("result.photo.a11y"), goal].compactMap { $0 }.joined(separator: ". ")
     }
 
     private var aspect: Double { image.size.height > 0 ? Double(image.size.width / image.size.height) : 1 }
@@ -120,6 +131,10 @@ struct TechniqueStage: View {
 
     private var main: AngleResult? { AngleVerdict.mostImportant(results) }
 
+    private var goal: (pivot: PosePoint, end: PosePoint, now: PosePoint)? {
+        main.flatMap { TargetLimb.points(for: $0, pose: pose, aspect: aspect) }
+    }
+
     /// Nur die Glieder, deren Winkel geprüft werden: immer Bein und Rumpf, der Arm nur, wenn er zählt.
     private var bones: [[PosePoint]] {
         var result = [[pose.ankle, pose.knee, pose.hip, pose.shoulder].compactMap { $0 }]
@@ -129,56 +144,46 @@ struct TechniqueStage: View {
         return result
     }
 
+    /// Das Ziel liegt unter der eigenen Haltung und endet ohne Punkt, damit es kein zweites Gelenk vortäuscht.
     private func lines(_ frame: CGRect) -> some View {
-        let joints = bones.flatMap { $0 }
-        return ZStack {
-            Skeleton(lines: bones, joints: joints, halo: !drawn)
-            if let main, let goal = TargetLimb.points(for: main, pose: pose, aspect: aspect) {
-                Canvas { context, size in
-                    let a = CGPoint(x: goal.pivot.x * size.width, y: goal.pivot.y * size.height)
-                    let b = CGPoint(x: goal.end.x * size.width, y: goal.end.y * size.height)
-                    let now = CGPoint(x: goal.now.x * size.width, y: goal.now.y * size.height)
-                    // Das Stück Winkel, das noch fehlt, als Fächer am Gelenk.
-                    let radius = min(hypot(b.x - a.x, b.y - a.y) * 0.62, 44)
-                    var wedge = Path()
-                    wedge.move(to: a)
-                    wedge.addLines([a] + TargetLimb.arc(center: a, from: now, to: b, radius: radius))
-                    wedge.closeSubpath()
-                    context.fill(wedge, with: .color(Brand.accent.opacity(0.45)))
-                    var path = Path()
-                    path.move(to: a)
-                    path.addLine(to: b)
-                    context.stroke(path, with: .color(Brand.accent), style: StrokeStyle(lineWidth: 4, lineCap: .round, dash: [0.1, 8]))
-                    let dot = Path(ellipseIn: CGRect(x: b.x - 6, y: b.y - 6, width: 12, height: 12))
-                    context.fill(dot, with: .color(Brand.page))
-                    context.stroke(dot, with: .color(Brand.accent), lineWidth: 3)
-                }
-            }
+        ZStack {
+            if let goal { goalLine(goal) }
+            Skeleton(lines: bones, joints: bones.flatMap { $0 }, halo: !drawn, weight: 4)
         }
         .frame(width: frame.width, height: frame.height)
         .offset(x: frame.minX, y: frame.minY)
     }
 
-    @ViewBuilder
-    private func labels(_ frame: CGRect, width: CGFloat) -> some View {
-        if let main, let anchor = pose.anchor(for: main.joint) {
-            let goal = TargetLimb.points(for: main, pose: pose, aspect: aspect)
-            let spot = point(anchor, frame)
-            // Winkel und Ziel stehen zusammen am Gelenk, auf der Seite gegenüber dem Glied. An der Hüfte läse sich
-            // „Ziel“ als Ziel für die Hüfte.
-            let end = goal.map { point($0.end, frame) }
-            let goalLeft = end.map { $0.x <= spot.x } ?? true
-            VStack(alignment: goalLeft ? .leading : .trailing, spacing: 0) {
-                Text(main.joint.title).foregroundStyle(Brand.ink)
-                Text(T("angle.short", AngleText.shown(main))).foregroundStyle(Brand.muted)
-                if let text = AngleVerdict.goalLabel(exercise: exercise, result: main) {
-                    Text(text)
-                        .foregroundStyle(Brand.accent)
-                        .multilineTextAlignment(goalLeft ? .leading : .trailing)
-                }
+    private func goalLine(_ goal: (pivot: PosePoint, end: PosePoint, now: PosePoint)) -> some View {
+        Canvas { context, size in
+            func spot(_ p: PosePoint) -> CGPoint { CGPoint(x: p.x * size.width, y: p.y * size.height) }
+            let pivot = spot(goal.pivot)
+            let end = spot(goal.end)
+            // Das Stück Winkel, das noch fehlt, blass zwischen beiden Linien.
+            let radius = hypot(end.x - pivot.x, end.y - pivot.y)
+            var wedge = Path()
+            wedge.addLines([pivot] + TargetLimb.arc(center: pivot, from: spot(goal.now), to: end, radius: radius))
+            wedge.closeSubpath()
+            context.fill(wedge, with: .color(Brand.accent.opacity(0.22)))
+            var line = Path()
+            line.move(to: pivot)
+            line.addLine(to: spot(TargetLimb.beyond(goal.end, from: goal.pivot)))
+            if !drawn {
+                context.stroke(line, with: .color(Brand.page.opacity(0.85)), style: StrokeStyle(lineWidth: 8, lineCap: .round))
             }
-            .modifier(StageLabel(plain: drawn))
-            .modifier(Placed(x: spot.x, y: spot.y, onLeft: !goalLeft, width: width, lowest: Self.height - 72))
+            context.stroke(line, with: .color(Brand.accent), style: StrokeStyle(lineWidth: 4, lineCap: .round))
+        }
+    }
+
+    /// „Ziel“ neben dem Ende der orangen Linie, auf der Seite, zu der sie zeigt.
+    @ViewBuilder
+    private func label(_ frame: CGRect, width: CGFloat) -> some View {
+        if let goal {
+            let end = point(TargetLimb.beyond(goal.end, from: goal.pivot), frame)
+            Text(T("angle.goal"))
+                .foregroundStyle(Brand.accent)
+                .modifier(StageLabel(plain: drawn))
+                .modifier(Placed(x: end.x, y: end.y, onLeft: goal.end.x <= goal.now.x, width: width, lowest: Self.height - 36))
         }
     }
 
@@ -193,8 +198,7 @@ private struct StageLabel: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .font(Brand.fixed(15, medium: true))
-            .monospacedDigit()
+            .font(Brand.fixed(17, medium: true))
             .padding(.horizontal, plain ? 0 : 10)
             .padding(.vertical, plain ? 0 : 5)
             .background(plain ? Color.clear : Brand.page.opacity(0.88), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
@@ -210,10 +214,10 @@ private struct Placed: ViewModifier {
     let lowest: CGFloat
 
     func body(content: Content) -> some View {
-        let gap: CGFloat = 26
+        let gap: CGFloat = 10
         let room = max(onLeft ? x - gap - 12 : width - x - gap - 12, 70)
         content
             .frame(width: room, alignment: onLeft ? .trailing : .leading)
-            .offset(x: onLeft ? max(x - gap - room, 4) : min(x + gap, width - room - 4), y: min(max(y - 18, 8), lowest))
+            .offset(x: onLeft ? max(x - gap - room, 4) : min(x + gap, width - room - 4), y: min(max(y - 11, 8), lowest))
     }
 }

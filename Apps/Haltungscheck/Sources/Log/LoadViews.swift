@@ -203,7 +203,7 @@ extension LoadBarStyle {
     /// Wochenziel und Fragebogen: breite Stange, immer gleich gebogen.
     static let goal = LoadBarStyle(plateShare: 0.84, units: 132, sag: 0.2, tail: 16, bar: 5, margin: 3)
     /// Stufen der Leiter: etwas kräftiger als eine Zeile, ohne viel Stange außen.
-    static let step = LoadBarStyle(plateShare: 0.84, units: 100, sag: 0.34, tail: 7, bar: 5, margin: 3)
+    static let step = LoadBarStyle(plateShare: 0.76, units: 100, sag: 0.42, tail: 7, bar: 5, margin: 3, grows: true)
 }
 
 /// Fortschritt als Treppe: jede Stange liegt so hoch wie ihr Gewicht, die letzte in voller Farbe.

@@ -104,7 +104,6 @@ struct SetLoad: View {
         VStack(spacing: 0) {
             Text(caption)
                 .font(Brand.font(.body))
-                .monospacedDigit()
                 .foregroundStyle(Brand.muted)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
@@ -138,7 +137,6 @@ struct SetLoad: View {
         let added = Text(start + side.added.joined(separator: " + ")).foregroundStyle(Brand.accent)
         return (side.added.isEmpty ? base : base + added)
             .font(Brand.font(.body))
-            .monospacedDigit()
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, 20)
@@ -238,7 +236,6 @@ struct RepsPicker: View {
         } label: {
             Text("\(number)")
                 .font(isOn ? Brand.font(.title2, weight: .medium) : Brand.big(24))
-                .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
                 .foregroundStyle(Brand.ink)
@@ -332,7 +329,6 @@ struct BigNumber: View {
                 .multilineTextAlignment(.center)
                 .font(Brand.bigFixed(size))
                 .foregroundStyle(Brand.ink)
-                .monospacedDigit()
                 .minimumScaleFactor(0.45)
                 .frame(maxWidth: .infinity)
                 .focused($fieldFocused)

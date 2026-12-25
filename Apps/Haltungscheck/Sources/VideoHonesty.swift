@@ -42,7 +42,7 @@ enum VideoHonesty {
     /// damit Vorbehalt und Grenze ohne Scrollen über dem festen Knopf „Im Verlauf speichern“ stehen
     /// (Freigabe-Befund A12, vierte Runde, Foto `4h`). Ohne Abweichung zuerst der Satz „… keine Bestätigung sauberer Technik“.
     static func reportHeadNoteKeys(hasFindings: Bool) -> [String] {
-        hasFindings ? ["video.head.d", "video.limits"] : ["video.noDeviation", "video.limits", "video.head.d"]
+        hasFindings ? ["video.limits", "video.head.d"] : ["video.noDeviation", "video.limits", "video.head.d"]
     }
 
     /// Wie sicher ein Fehlerbild angezeigt wird.

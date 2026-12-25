@@ -20,12 +20,12 @@
 "ex.deadlift.cp" = "Scatta la foto nella posizione di partenza, subito prima che il peso si stacchi da terra.";
 "ex.pushup.cp" = "Scatta la foto nel punto più basso, con il petto appena sopra il pavimento.";
 "ex.plank.cp" = "Scatta la foto mentre tieni il plank.";
-"ex.lunge.cp" = "Scatta la foto nel punto più basso dell'affondo.";
+"ex.lunge.cp" = "Scatta la foto nel punto più basso dell’affondo.";
 "ex.press.cp" = "Scatta la foto in alto, con le braccia distese sopra la testa.";
 
 /* Joints */
 "joint.knee" = "Angolo del ginocchio";
-"joint.hip" = "Angolo dell'anca";
+"joint.hip" = "Angolo dell’anca";
 "joint.elbow" = "Angolo del gomito";
 "joint.shoulder" = "Angolo della spalla";
 "joint.trunk" = "Inclinazione del busto";
@@ -44,8 +44,8 @@
 "severity.low" = "Lieve";
 
 /* Camera */
-"scan.tip.side" = "Metti il telefono di lato, all'altezza dell'anca, a due o tre metri. Tutto il corpo nell'inquadratura.";
-"scan.tip.timer" = "Aiuta l'autoscatto o una seconda persona. Con abiti aderenti le articolazioni si vedono meglio.";
+"scan.tip.side" = "Metti il telefono di lato, all’altezza dell’anca, a due o tre metri. Tutto il corpo nell’inquadratura.";
+"scan.tip.timer" = "Aiuta l’autoscatto o una seconda persona. Con abiti aderenti le articolazioni si vedono meglio.";
 "scan.step.1" = "Cerco i punti articolari …";
 "scan.step.2" = "Stimo gli angoli …";
 "scan.step.3" = "Confronto con la tua ultima foto …";
@@ -56,27 +56,27 @@
 
 /* Pick exercise */
 "picker.title" = "Quale esercizio?";
-"picker.sub" = "Scegli l'esercizio. Poi ti mostriamo quale posizione fotografare.";
+"picker.sub" = "Scegli l’esercizio. Poi ti mostriamo quale posizione fotografare.";
 "picker.setup" = "Come posizionare il telefono";
 "picker.start" = "Scatta foto";
 "picker.last" = "Ultima volta: %@";
 "picker.new" = "Non ancora controllato";
 "setup.distance" = "2–3 m";
-"setup.1" = "Di lato, all'altezza dell'anca (es. appoggiato a una bottiglia).";
-"setup.2" = "Tutto il corpo nell'inquadratura, dalla testa ai piedi, buona luce davanti.";
-"setup.3" = "Fotografa la posizione chiave dell'esercizio.";
+"setup.1" = "Di lato, all’altezza dell’anca (es. appoggiato a una bottiglia).";
+"setup.2" = "Tutto il corpo nell’inquadratura, dalla testa ai piedi, buona luce davanti.";
+"setup.3" = "Fotografa la posizione chiave dell’esercizio.";
 
 /* Result */
 "result.photo.a11y" = "La tua foto con i punti articolari e gli angoli rilevati";
 "result.angles" = "Angoli articolari";
-"result.noPose" = "L'iPhone non è riuscito a rilevare in modo affidabile i punti articolari. Quindi qui non ci sono gradi, solo la valutazione a parole.";
+"result.noPose" = "L’iPhone non è riuscito a rilevare in modo affidabile i punti articolari. Quindi qui non ci sono gradi, solo la valutazione a parole.";
 "result.faults" = "Cosa puoi migliorare";
 "result.noFaults" = "Niente di rilevante in questo momento. Vale solo per la posizione mostrata, non per tutto il movimento.";
 "result.strengths" = "Cosa fai già bene";
-"result.change" = "Rispetto all'ultima volta";
+"result.change" = "Rispetto all’ultima volta";
 "result.cue" = "Per la tua prossima serie";
 "result.otherExercise" = "Rilevato: %@";
-"result.estimate" = "L'iPhone stima gli angoli dai punti articolari rilevati in un'immagine piatta, arrotondati a 5 gradi; gli angoli reali possono differire. Gli errori sono una valutazione dell'IA del momento mostrato. Una foto non mostra tutto il movimento.";
+"result.estimate" = "L’iPhone stima gli angoli dai punti articolari rilevati in un’immagine piatta, arrotondati a 5 gradi; gli angoli reali possono differire. Gli errori sono una valutazione dell’IA del momento mostrato. Una foto non mostra tutto il movimento.";
 "result.notCounted" = "Questa foto non conta come analisi.";
 "result.retake" = "Nuova foto";
 "result.save" = "Salva nella cronologia";
@@ -87,12 +87,12 @@
 "issue.underage" = "Setfolio è per chi ha almeno 16 anni";
 "issue.underage.d" = "Non possiamo analizzare questa foto.";
 "issue.dark" = "Troppo scura o sfocata";
-"issue.cut" = "Il corpo non è tutto nell'inquadratura";
+"issue.cut" = "Il corpo non è tutto nell’inquadratura";
 "issue.view" = "Posizione difficile da vedere";
 "issue.no_exercise" = "Nessun esercizio visibile";
-"issue.generic.d" = "Metti il telefono di lato all'altezza dell'anca, a due o tre metri, con buona luce. Così funziona.";
+"issue.generic.d" = "Metti il telefono di lato all’altezza dell’anca, a due o tre metri, con buona luce. Così funziona.";
 "pain.title" = "Se fa male: fermati";
-"pain.result" = "Hai indicato dolore. Interrompi l'esercizio e fatti controllare da un medico o da un fisioterapista. Setfolio non dà consigli in merito.";
+"pain.result" = "Hai indicato dolore. Interrompi l’esercizio e fatti controllare da un medico o da un fisioterapista. Setfolio non dà consigli in merito.";
 "pain.onboarding" = "Hai detto di sentire dolore quando ti muovi. Fatti prima controllare da un medico o da un fisioterapista. Setfolio aiuta con la tecnica, non con i disturbi.";
 "disclaimer" = "Setfolio dà indicazioni sulla tecnica, non consigli medici. Fermati subito se qualcosa fa male.";
 
@@ -100,7 +100,7 @@
 "train.first.cta" = "Controlla il primo esercizio";
 
 /* Fixes */
-"faults.intro" = "Questi sono gli errori delle tue ultime foto. Esercita la correzione, poi controlla di nuovo l'esercizio.";
+"faults.intro" = "Questi sono gli errori delle tue ultime foto. Esercita la correzione, poi controlla di nuovo l’esercizio.";
 "faults.open" = "In corso";
 "faults.fixed" = "Corretti";
 "faults.none" = "Nessun errore aperto. Controlla un altro esercizio!";
@@ -110,7 +110,7 @@
 "faults.drill" = "Esercitato oggi";
 "faults.drilled" = "Fatto oggi";
 "faults.empty.title" = "Ancora nessuna correzione";
-"faults.empty.body" = "Dopo la tua prima foto, qui compaiono i tuoi errori con un'indicazione e un esercizio per correggerli.";
+"faults.empty.body" = "Dopo la tua prima foto, qui compaiono i tuoi errori con un’indicazione e un esercizio per correggerli.";
 
 /* History */
 "progress.checks" = "Foto";
@@ -122,8 +122,8 @@
 "progress.notYet" = "Ancora nessuna foto.";
 "progress.oneMore" = "Ancora una foto e vedrai i tuoi progressi.";
 "chart.date" = "Data";
-"detail.last" = "Errori l'ultima volta";
-"detail.delta" = "In meno dall'inizio";
+"detail.last" = "Errori l’ultima volta";
+"detail.delta" = "In meno dall’inizio";
 "detail.frequent" = "Errori più frequenti";
 "detail.times" = "%d×";
 "detail.history" = "Tutte le foto";
@@ -137,7 +137,7 @@
 "road.2" = "Esercita le correzioni";
 "road.2.d" = "Esercita %d volte la tua correzione più importante, meglio durante il riscaldamento.";
 "road.3" = "Foto di controllo";
-"road.3.d" = "Controlla di nuovo un esercizio e confrontalo con l'inizio.";
+"road.3.d" = "Controlla di nuovo un esercizio e confrontalo con l’inizio.";
 "road.3.cta" = "Controlla di nuovo";
 "road.4" = "Primo errore corretto";
 "road.4.d" = "Un errore non compare più nella nuova foto.";
@@ -149,11 +149,11 @@
 
 /* Paywall */
 "paywall.headline" = "Più schede, esercizi personalizzati e controlli della tecnica";
-"paywall.sub" = "La registrazione e tutta la cronologia sono sempre gratis. L'abbonamento sblocca più schede, esercizi personalizzati e controlli della tecnica con l'IA.";
-"paywall.b.angles" = "Controllo della tecnica con l'IA, con indicazioni e angoli articolari";
+"paywall.sub" = "La registrazione e tutta la cronologia sono sempre gratis. L’abbonamento sblocca più schede, esercizi personalizzati e controlli della tecnica con l’IA.";
+"paywall.b.angles" = "Controllo della tecnica con l’IA, con indicazioni e angoli articolari";
 "paywall.b.faults" = "Schede e cartelle illimitate";
 "paywall.b.progress" = "Esercizi personalizzati illimitati";
-"paywall.b.private" = "La foto viene inviata solo per l'analisi e non viene conservata da noi; video e cronologia restano sul tuo iPhone";
+"paywall.b.private" = "La foto viene inviata solo per l’analisi e non viene conservata da noi; video e cronologia restano sul tuo iPhone";
 
 /* Badges */
 "badge.first_check" = "Prima foto";
@@ -212,21 +212,21 @@
 "profile.rem.drill" = "Ogni giorno: esercita una correzione (18:00)";
 "profile.rem.recheck" = "Il sabato: controlla di nuovo un esercizio";
 "profile.safety" = "Sicurezza";
-"profile.safety.1" = "Interrompi subito l'esercizio se fa male.";
+"profile.safety.1" = "Interrompi subito l’esercizio se fa male.";
 "profile.safety.2" = "Setfolio non sostituisce il parere di un medico o di un fisioterapista.";
-"profile.safety.3" = "Una foto viene inviata per l'analisi, non viene conservata da noi e non viene usata per l'addestramento; il servizio di IA può conservare brevemente le richieste. Video, foto e cronologia restano sul tuo iPhone.";
+"profile.safety.3" = "Una foto viene inviata per l’analisi, non viene conservata da noi e non viene usata per l’addestramento; il servizio di IA può conservare brevemente le richieste. Video, foto e cronologia restano sul tuo iPhone.";
 "rem.drill" = "Prima di iniziare, esercita brevemente la tua correzione più importante.";
-"rem.recheck" = "È ora di una nuova foto: l'errore è sparito?";
+"rem.recheck" = "È ora di una nuova foto: l’errore è sparito?";
 
 /* Examples for screenshots */
 "demo.summary" = "Esempio: posizione solida con una cosa chiara da correggere.";
 "demo.strength" = "Posizione calma e controllata";
-"demo.f.knees_cave_in.title" = "Le ginocchia cedono verso l'interno";
+"demo.f.knees_cave_in.title" = "Le ginocchia cedono verso l’interno";
 "demo.f.knees_cave_in.why" = "Carica la parte interna delle ginocchia e toglie forza alle anche.";
-"demo.f.knees_cave_in.cue" = "Spingi le ginocchia verso l'esterno.";
+"demo.f.knees_cave_in.cue" = "Spingi le ginocchia verso l’esterno.";
 "demo.f.knees_cave_in.drill" = "Squat con un mini band sopra le ginocchia, 3 × 10.";
 "demo.f.heels_lift.title" = "I talloni si sollevano";
-"demo.f.heels_lift.why" = "Il peso si sposta in avanti e l'equilibrio diventa instabile.";
+"demo.f.heels_lift.why" = "Il peso si sposta in avanti e l’equilibrio diventa instabile.";
 "demo.f.heels_lift.cue" = "Tutto il piede resta a terra.";
 "demo.f.heels_lift.drill" = "Box squat con pausa in basso, 3 × 8.";
 "demo.f.not_deep_enough.title" = "Non ancora abbastanza profondo";
@@ -248,9 +248,9 @@
 
 /* Video, Vergleich, Datenschutz */
 "scan.extra.start" = "Ora la posizione di partenza";
-"scan.extra.start.hint" = "Facoltativo: di lato, in alto prima del movimento. Così l'IA vede di più del movimento.";
+"scan.extra.start.hint" = "Facoltativo: di lato, in alto prima del movimento. Così l’IA vede di più del movimento.";
 "paywall.b.video" = "Analisi video sul tuo iPhone, sempre gratis";
-"privacy.photo" = "Per il controllo della tecnica vengono inviate le foto di questa analisi (al massimo tre), non vengono conservate da noi e non vengono usate per addestrare l'IA; il servizio di IA può conservare brevemente le richieste. L'app salva diario, cronologia, video e foto della tecnica solo sul tuo iPhone.";
+"privacy.photo" = "Per il controllo della tecnica vengono inviate le foto di questa analisi (al massimo tre), non vengono conservate da noi e non vengono usate per addestrare l’IA; il servizio di IA può conservare brevemente le richieste. L’app salva diario, cronologia, video e foto della tecnica solo sul tuo iPhone.";
 "picker.video" = "Video";
 "picker.video.loading" = "Caricamento video …";
 "picker.video.d" = "Il video resta sul tuo iPhone e viene analizzato solo lì.";
@@ -258,8 +258,8 @@
 "video.working.d" = "Il tuo iPhone trova i punti articolari in ogni fotogramma. Il video non lascia mai il tuo iPhone.";
 "video.fail.pose" = "Non è stato possibile rilevare abbastanza bene la persona nel video";
 "video.fail.read" = "Non è stato possibile aprire il video";
-"video.fail.tip" = "Riprendi di lato, all'altezza dell'anca, a due o tre metri, con tutto il corpo nell'inquadratura e buona luce.";
-"video.photoInstead" = "Scatta una foto per l'elenco errori dell'IA";
+"video.fail.tip" = "Riprendi di lato, all’altezza dell’anca, a due o tre metri, con tutto il corpo nell’inquadratura e buona luce.";
+"video.photoInstead" = "Scatta una foto per l’elenco errori dell’IA";
 "video.keyframe" = "Fotogramma a %@ s";
 "video.frames" = "%d fotogrammi analizzati";
 "video.reps" = "%d ripetizioni";
@@ -270,7 +270,7 @@
 "video.finding.low" = "%@ sotto il range ideale";
 "video.finding.d" = "Stimato circa %d–%d°, ideale circa %d–%d°.";
 "video.ai.title" = "Errori con indicazione ed esercizio";
-"video.ai.body" = "L'analisi video mostra angoli stimati ma non le cause, come una schiena curva o le ginocchia che cedono verso l'interno. Per l'elenco errori con indicazioni, l'IA può guardare il fotogramma del momento chiave. %@";
+"video.ai.body" = "L’analisi video mostra angoli stimati ma non le cause, come una schiena curva o le ginocchia che cedono verso l’interno. Per l’elenco errori con indicazioni, l’IA può guardare il fotogramma del momento chiave. %@";
 "video.privacy" = "Il video è stato analizzato solo sul tuo iPhone e non è stato inviato da nessuna parte. Gli angoli di un video sono stime da immagini 2D, non valori medici.";
 "video.summary" = "Analisi video sul tuo iPhone.";
 "detail.compare" = "Prima e dopo";
@@ -282,15 +282,15 @@
 "badge.no_fault" = "Niente di rilevante";
 "badge.no_fault.d" = "Una registrazione in cui in quel momento non si è visto niente di rilevante.";
 "badge.two_fewer" = "Due in meno";
-"badge.two_fewer.d" = "Due errori in meno rispetto all'inizio in un esercizio.";
+"badge.two_fewer.d" = "Due errori in meno rispetto all’inizio in un esercizio.";
 "result.first" = "Cambia prima questo";
 "fault.conf.high" = "Visto chiaramente";
 "faultcount.a11y" = "Errori: %d";
 "result.clean" = "Niente di rilevante in questo momento";
 "result.toImprove" = "Da migliorare: %d";
 "result.judged" = "Valutato: %@";
-"result.fewer" = "%d in meno dell'ultima volta";
-"result.more" = "%d in più dell'ultima volta";
+"result.fewer" = "%d in meno dell’ultima volta";
+"result.more" = "%d in più dell’ultima volta";
 "phase.start" = "posizione di partenza";
 "phase.bottom" = "punto più basso";
 "phase.middle" = "metà del movimento";
@@ -299,14 +299,14 @@
 "phase.unclear" = "momento non chiaro";
 "result.remind" = "Controlla di nuovo tra una settimana";
 "result.remind.set" = "Promemoria impostato tra 7 giorni";
-"rem.recheckOne" = "È passata una settimana: controlla di nuovo l'esercizio %@ e vedi se l'indicazione funziona.";
+"rem.recheckOne" = "È passata una settimana: controlla di nuovo l’esercizio %@ e vedi se l’indicazione funziona.";
 "chart.faults" = "Errori";
 "detail.fewest" = "Minimo";
 "video.start" = "Posizione di partenza";
 "video.start.d" = "A %@ secondi, da confrontare con il momento chiave.";
 "video.head.noDeviation" = "Nessuna deviazione negli angoli stimati";
 "video.head.count" = "%d angoli fuori dall’obiettivo";
-"video.head.d" = "Stimati sul tuo iPhone dal video, arrotondati a 5 gradi.";
+"video.head.d" = "Angoli arrotondati a 5 gradi.";
 "result.notSide" = "Di fronte o in diagonale, gli angoli in una foto sono distorti. Quindi qui non ci sono gradi, solo la valutazione a parole.";
 "result.faults.kind" = "Valutazione";
 "profile.experience" = "Esperienza";
@@ -323,7 +323,7 @@
 "export.photo" = "Foto";
 "share.cue" = "Per la tua prossima serie: %@";
 "share.footer" = "Creato con Setfolio. Valutazione di un momento, non un consiglio medico.";
-"result.speak" = "Leggi l'indicazione ad alta voce";
+"result.speak" = "Leggi l’indicazione ad alta voce";
 "result.share" = "Condividi il risultato";
 "result.otherExercise.change" = "Altro esercizio";
 "profile.export" = "Condividi la cronologia come tabella";
@@ -334,9 +334,9 @@
 "diary.load" = "Carico o ripetizioni";
 "diary.load.placeholder" = "es. 60 kg × 5";
 "diary.note" = "Nota";
-"diary.note.placeholder" = "Com'è andata?";
-"diary.footer" = "Resta sul tuo iPhone e non viene mai inviata all'IA.";
-"video.analyzeStill" = "Elenco errori dell'IA per questo fotogramma";
+"diary.note.placeholder" = "Com’è andata?";
+"diary.footer" = "Resta sul tuo iPhone e non viene mai inviata all’IA.";
+"video.analyzeStill" = "Elenco errori dell’IA per questo fotogramma";
 "result.ask.placeholder" = "Fai una domanda sul risultato, es. “Perché è importante?”";
 "result.ask.send" = "Invia domanda";
 "fault.uncertain" = "%@ (ricontrolla)";
@@ -345,25 +345,25 @@
 "picker.video.library" = "Scegli un video da Foto";
 "timer.left" = "Secondi rimanenti: %d";
 "timer.recording" = "Registrazione, ancora %d s";
-"timer.hint" = "Metti l'iPhone di lato all'altezza dell'anca, con l'audio attivo. Dopo l'avvio hai %d secondi per metterti come la sagoma.";
+"timer.hint" = "Metti l’iPhone di lato all’altezza dell’anca, con l’audio attivo. Dopo l’avvio hai %d secondi per metterti come la sagoma.";
 "timer.start" = "Avvia: scatto tra %d s";
 "timer.stop" = "Stop";
 "notjudge.title" = "Non valutabile";
 "notjudge.how" = "Come rifarla";
-"notjudge.wrong_angle" = "L'iPhone era in diagonale, non di lato.";
-"notjudge.wrong_angle.tip" = "Metti l'iPhone esattamente di lato rispetto a te, all'altezza dell'anca.";
-"notjudge.body_cut_off" = "Non tutto il tuo corpo è nell'immagine.";
-"notjudge.body_cut_off.tip" = "Allontanati di più (circa 2–3 metri) finché testa e piedi sono nell'immagine.";
+"notjudge.wrong_angle" = "L’iPhone era in diagonale, non di lato.";
+"notjudge.wrong_angle.tip" = "Metti l’iPhone esattamente di lato rispetto a te, all’altezza dell’anca.";
+"notjudge.body_cut_off" = "Non tutto il tuo corpo è nell’immagine.";
+"notjudge.body_cut_off.tip" = "Allontanati di più (circa 2–3 metri) finché testa e piedi sono nell’immagine.";
 "notjudge.loose_clothing" = "Gli abiti larghi coprono ginocchia, anche o schiena.";
 "notjudge.loose_clothing.tip" = "Indossa abiti aderenti, così le articolazioni si vedono.";
 "notjudge.view_unclear" = "La tua posizione non si vede chiaramente in questa foto.";
-"notjudge.view_unclear.tip" = "Sfondo tranquillo, solo tu nell'immagine, tieni la posizione per un attimo.";
+"notjudge.view_unclear.tip" = "Sfondo tranquillo, solo tu nell’immagine, tieni la posizione per un attimo.";
 "notjudge.too_dark" = "La foto è troppo scura o sfocata.";
 "notjudge.too_dark.tip" = "Più luce davanti o di lato, non controluce davanti a una finestra luminosa.";
-"notjudge.tip.side" = "Riprendi di lato, iPhone all'altezza dell'anca.";
-"notjudge.tip.whole" = "Tutto il corpo nell'immagine, dalla testa ai piedi.";
-"notjudge.tip.timer" = "Da solo? Usa l'autoscatto: 10 secondi con suono.";
-"angle.origin" = "L'iPhone ha calcolato i gradi dai punti articolari rilevati e li ha arrotondati. L'IA non dà gradi, solo note a parole.";
+"notjudge.tip.side" = "Riprendi di lato, iPhone all’altezza dell’anca.";
+"notjudge.tip.whole" = "Tutto il corpo nell’immagine, dalla testa ai piedi.";
+"notjudge.tip.timer" = "Da solo? Usa l’autoscatto: 10 secondi con suono.";
+"angle.origin" = "L’iPhone ha calcolato i gradi dai punti articolari rilevati e li ha arrotondati. L’IA non dà gradi, solo note a parole.";
 "result.figureOnly" = "Solo sagoma";
 "result.withPhoto" = "Con foto";
 "result.closeWithoutSave" = "Chiudi senza salvare";
@@ -372,10 +372,10 @@
 "pain.line" = "Dolore? Fermati subito e fatti controllare da un medico.";
 "confidence.check" = "Ricontrolla";
 "fault.conf.check" = "Ricontrolla";
-"share.angles" = "Angoli nel range: %d di %d (calcolati dall'iPhone dai punti articolari)";
+"share.angles" = "Angoli nel range: %d di %d (calcolati dall’iPhone dai punti articolari)";
 "history.hits" = "%d di %d angoli nel range (stima iPhone)";
 "progress.fixed.big" = "Errori corretti";
-"progress.fixed.none" = "Ancora nessuno. Esercita la correzione, poi registra di nuovo l'esercizio.";
+"progress.fixed.none" = "Ancora nessuno. Esercita la correzione, poi registra di nuovo l’esercizio.";
 "chart.title" = "Errori per registrazione";
 "chart.caption" = "Barre più corte sono meglio: meno errori.";
 "chart.a11y" = "Errori per registrazione, dalla più vecchia: %@";
@@ -395,9 +395,9 @@
 "detail.delete" = "Elimina allenamento";
 "detail.delete.q" = "Eliminare “%1$@” del %2$@?";
 "detail.duration" = "Durata";
-"detail.feeling" = "Sensazione";
+"detail.feeling" = "Sforzo";
 "detail.notdone" = "non fatta";
-"finish.feeling" = "Com'è andata?";
+"finish.feeling" = "Quanto è stato duro?";
 "finish.note" = "Nota (facoltativa)";
 "finish.open" = "%d serie senza spunta non verranno salvate.";
 "finish.save" = "Salva allenamento";
@@ -409,7 +409,7 @@
 "lift.custom.equipment" = "Attrezzatura";
 "lift.custom.measure" = "Registra come";
 "lift.custom.muscle" = "Gruppo muscolare";
-"lift.custom.name" = "Nome dell'esercizio";
+"lift.custom.name" = "Nome dell’esercizio";
 "lift.custom.new" = "Crea esercizio personalizzato";
 "lift.measure.reps" = "Ripetizioni";
 "lift.measure.time" = "Secondi di tenuta";
@@ -429,14 +429,14 @@
 "liftpage.tech.available" = "Il controllo della tecnica è disponibile per: %@.";
 "liftpage.tech.count" = "Controlli in totale: %d. Cronologia in Io › Tecnica.";
 "liftpage.tech.cta" = "Controlla la tecnica";
-"liftpage.tech.d" = "Foto di lato (%@) o un breve video. Il tuo iPhone stima gli angoli articolari; l'IA indica al massimo tre correzioni.";
-"liftpage.tech.faults" = "Indicazioni l'ultima volta: %d";
+"liftpage.tech.d" = "Foto di lato (%@) o un breve video. Il tuo iPhone stima gli angoli articolari; l’IA indica al massimo tre correzioni.";
+"liftpage.tech.faults" = "Indicazioni l’ultima volta: %d";
 "liftpage.tech.first" = "Correggi prima: %@";
 "liftpage.tech.last" = "Ultimo controllo";
-"liftpage.tech.none" = "Nessuna indicazione l'ultima volta";
+"liftpage.tech.none" = "Nessuna indicazione l’ultima volta";
 "liftpage.tech.recheck" = "Consiglio: ricontrolla tra circa una settimana.";
 "liftpage.tech.title" = "Controlla la tua tecnica";
-"liftpage.tech.unavailable" = "Per questo esercizio non c'è ancora un controllo della tecnica";
+"liftpage.tech.unavailable" = "Per questo esercizio non c’è ancora un controllo della tecnica";
 "liftpage.tech.video" = "I video vengono analizzati solo sul tuo iPhone e sono sempre gratis.";
 "liftpage.technique.hint" = "Controlla la tecnica di questo esercizio";
 "liftpage.howto.title" = "Come si fa";
@@ -444,13 +444,13 @@
 "liftpage.howto.safety" = "Attenzione";
 "liftpage.title" = "Sezione";
 "lifts.used" = "già allenato";
-"limit.lifts.msg" = "Puoi creare gratis %d esercizi personalizzati. Altri sono inclusi nell'abbonamento (in Io). Tutti gli esercizi della libreria restano gratis.";
+"limit.lifts.msg" = "Puoi creare gratis %d esercizi personalizzati. Altri sono inclusi nell’abbonamento (in Io). Tutti gli esercizi della libreria restano gratis.";
 "limit.routines.msg" = "Puoi creare gratis %d schede. Allenamenti liberi, piani iniziali e tutta la cronologia restano gratis.";
-"limit.routines.title" = "Più schede con l'abbonamento";
+"limit.routines.title" = "Più schede con l’abbonamento";
 "limit.show" = "Vedi abbonamento";
 "me.calendar" = "Calendario";
 "me.faults" = "Correzioni della tecnica";
-"me.footer" = "Allenamenti, schede e cronologia restano sul tuo iPhone, senza account. Solo un controllo della tecnica con l'IA invia una foto.";
+"me.footer" = "Allenamenti, schede e cronologia restano sul tuo iPhone, senza account. Solo un controllo della tecnica con l’IA invia una foto.";
 "me.lifts" = "Esercizi";
 "me.measures" = "Misure corporee";
 "me.plus" = "Vedi abbonamento";
@@ -546,11 +546,11 @@
 "workout.title.midday" = "Allenamento pomeridiano";
 "workout.title.morning" = "Allenamento mattutino";
 "workout.up" = "Sposta su";
-"feeling.1" = "Pesante";
-"feeling.2" = "Così così";
-"feeling.3" = "Ok";
-"feeling.4" = "Bene";
-"feeling.5" = "Benissimo";
+"feeling.1" = "Molto duro";
+"feeling.2" = "Duro";
+"feeling.3" = "Medio";
+"feeling.4" = "Facile";
+"feeling.5" = "Molto facile";
 "starter.full_a" = "Total body A";
 "starter.full_a.d" = "Tre fondamentali con il bilanciere più un plank. Due volte a settimana, alternando con B.";
 "starter.full_b" = "Total body B";
@@ -567,7 +567,7 @@
 "rest.default" = "Recupero predefinito";
 "rest.off" = "Off";
 "rest.notify" = "Consenti una notifica alla fine del recupero";
-"rest.footer" = "Il timer parte quando spunti una serie. Con l'iPhone bloccato appare sulla schermata di blocco e alla fine arriva una notifica, se la consenti.";
+"rest.footer" = "Il timer parte quando spunti una serie. Con l’iPhone bloccato appare sulla schermata di blocco e alla fine arriva una notifica, se la consenti.";
 "me.export" = "Condividi gli allenamenti come tabella (CSV)";
 "export.kind" = "Tipo";
 "export.log.file" = "Diario-allenamento";
@@ -578,8 +578,8 @@
 
 /* Sprache */
 "me.language" = "Lingua";
-"lang.system" = "Come l'iPhone";
-"lang.footer" = "Vale subito in tutta l'app. Le finestre di iOS cambiano al prossimo avvio.";
+"lang.system" = "Come l’iPhone";
+"lang.footer" = "Vale subito in tutta l’app. Le finestre di iOS cambiano al prossimo avvio.";
 
 /* Gestaltung Nachtstudio (entwuerfe/empfehlung.json, 14.12.2026) */
 "next.minutes" = "%d minuti";
@@ -590,7 +590,7 @@
 "focus.set" = "Serie %d di %d";
 "focus.alldone.d" = "Tutte le serie fatte";
 "focus.table.show" = "Modifica tutte le serie";
-"focus.last" = "L'ultima volta";
+"focus.last" = "L’ultima volta";
 "focus.minus" = "Diminuisci %@";
 "focus.plus" = "Aumenta %@";
 "liftpage.tech.source.video" = "Video · vista laterale";
@@ -666,8 +666,8 @@
 "kern.price.nofree.unknown" = "Segnare gli allenamenti e la cronologia restano gratis. Più routine ed esercizi personali con Premium; vedi il prezzo prima di qualsiasi addebito.";
 /* Video-Prüfung ehrlich: keine Entwarnung, immer geschätzt, Grenze immer sichtbar (Freigabe-Befund A12) */
 "video.limits" = "Stimato dal video. L’iPhone non riconosce la schiena curva né le ginocchia che cedono verso l’interno.";
-"faults.fixed.video" = "Nel range ideale nell'ultimo video";
-"faults.fixed.video.d" = "Solo angoli stimati da un'unica angolazione. Non conferma che l'errore sia corretto.";
+"faults.fixed.video" = "Nel range ideale nell’ultimo video";
+"faults.fixed.video.d" = "Solo angoli stimati da un’unica angolazione. Non conferma che l’errore sia corretto.";
 "fault.conf.estimate" = "Stimato dal video";
 "liftpage.tech.conf.video" = "Stimato dal video";
 "fault.estimate.label" = "%@ (stimato dal video)";
@@ -705,19 +705,19 @@
 "measures.chart.a11y" = "Andamento: %@";
 "measures.footer.units" = "Circonferenze in cm; in pollici con unità lb.";
 /* Umbau 12/2026: Pause, Bearbeiten, Sicherung, Datenschutz, Technik-Satz */
-"rest.denied" = "Le notifiche sono disattivate. Con l'iPhone bloccato, la fine della pausa non verrà segnalata da un suono.";
+"rest.denied" = "Le notifiche sono disattivate. Con l’iPhone bloccato, la fine della pausa non verrà segnalata da un suono.";
 "rest.denied.open" = "Apri Impostazioni iPhone";
 "rest.notify.on" = "La notifica a fine pausa è attiva";
 "focus.addweight" = "+ Peso";
 "advice.try" = "Prova %@";
-"advice.why.kg" = "L'ultima volta hai completato tutte le %d serie con almeno %d ripetizioni a %@.";
-"advice.why.reps" = "L'ultima volta hai fatto almeno %d ripetizioni in ogni serie.";
-"advice.why.time" = "L'ultima volta hai tenuto almeno %d secondi in ogni serie.";
-"advice.hold.reps" = "Resta a questo livello: la serie %d aveva %d ripetizioni su %d l'ultima volta.";
-"advice.hold.time" = "Resta a questo livello: la serie %d aveva %d secondi su %d l'ultima volta.";
+"advice.why.kg" = "L’ultima volta hai completato tutte le %d serie con almeno %d ripetizioni a %@.";
+"advice.why.reps" = "L’ultima volta hai fatto almeno %d ripetizioni in ogni serie.";
+"advice.why.time" = "L’ultima volta hai tenuto almeno %d secondi in ogni serie.";
+"advice.hold.reps" = "Resta a questo livello: la serie %d aveva %d ripetizioni su %d l’ultima volta.";
+"advice.hold.time" = "Resta a questo livello: la serie %d aveva %d secondi su %d l’ultima volta.";
 "save.failed.title" = "Non salvato";
-"save.failed.msg" = "Il tuo allenamento è ancora qui. Libera spazio sull'iPhone e termina di nuovo.";
-"edit.failed.msg" = "Non è stato modificato nulla. Libera spazio sull'iPhone e riprova.";
+"save.failed.msg" = "Il tuo allenamento è ancora qui. Libera spazio sull’iPhone e termina di nuovo.";
+"edit.failed.msg" = "Non è stato modificato nulla. Libera spazio sull’iPhone e riprova.";
 "history.records.one" = "Un record";
 "edit.open" = "Modifica";
 "edit.title" = "Modifica allenamento";
@@ -728,7 +728,7 @@
 "edit.close.stay" = "Continua a modificare";
 "routine.delete.q" = "Eliminare «%@»?";
 "routine.delete.msg" = "Gli allenamenti salvati restano.";
-"lift.delete.msg" = "Le serie e il nome restano nella cronologia. L'esercizio sparisce solo dalla selezione.";
+"lift.delete.msg" = "Le serie e il nome restano nella cronologia. L’esercizio sparisce solo dalla selezione.";
 "backup.title" = "Backup dei dati";
 "backup.save" = "Salva o condividi il backup";
 "backup.load" = "Carica un backup";
@@ -743,16 +743,16 @@
 "backup.failed.newer" = "Il backup viene da una versione più recente. Aggiorna Setfolio e poi caricalo.";
 "profile.rem.blocked" = "Le notifiche di Setfolio sono disattivate. I promemoria arrivano solo se le consenti.";
 "kern.privacy.title" = "Il tuo diario è solo su questo iPhone";
-"kern.privacy.body" = "Nessun account. Setfolio analizza i video sull'iPhone e non invia né video né allenamenti. Un backup o una tabella lascia il dispositivo solo se lo condividi tu.";
-"kern.consent.none" = "Nessun consenso necessario: nulla viene inviato per l'analisi.";
+"kern.privacy.body" = "Nessun account. Setfolio analizza i video sull’iPhone e non invia né video né allenamenti. Un backup o una tabella lascia il dispositivo solo se lo condividi tu.";
+"kern.consent.none" = "Nessun consenso necessario: nulla viene inviato per l’analisi.";
 "kern.consent.privacy" = "Privacy di Setfolio";
-"kern.delete.message" = "Verranno eliminati allenamenti, routine, esercizi personali, misure, registrazioni della tecnica, allenamento in corso, piano, promemoria e impostazioni. Non si può annullare. L'abbonamento resta attivo.";
+"kern.delete.message" = "Verranno eliminati allenamenti, routine, esercizi personali, misure, registrazioni della tecnica, allenamento in corso, piano, promemoria e impostazioni. Non si può annullare. L’abbonamento resta attivo.";
 "kern.nofree" = "Più routine ed esercizi personali";
 "kern.link.restore" = "Ripristina acquisti";
 "kern.link.terms" = "Condizioni";
 "kern.link.privacy" = "Privacy";
 "paywall.free.diary" = "Registrazione, cronologia, controllo video e backup restano gratis.";
-"q.equipment.both.sub" = "Un po' qui, un po' lì";
+"q.equipment.both.sub" = "Un po’ qui, un po’ lì";
 "verdict.depth.yes" = "La profondità va bene";
 "verdict.depth.almost" = "Quasi abbastanza in basso";
 "verdict.depth.no" = "Non ancora abbastanza in basso";
@@ -765,7 +765,7 @@
 "verdict.shoulder.high" = "Avvicina le braccia al corpo";
 "verdict.shoulder.low" = "Allontana le braccia dal corpo";
 "verdict.trunk_lean.high" = "Tieni il busto più eretto";
-"verdict.trunk_lean.low" = "Inclina un po' di più il busto";
+"verdict.trunk_lean.low" = "Inclina un po’ di più il busto";
 "verdict.body_line.high" = "Tieni il corpo più dritto";
 "verdict.body_line.low" = "Tieni il corpo più dritto";
 "set.col.min" = "Min";
@@ -773,13 +773,13 @@
 "workout.remove.q" = "Rimuovere %@?";
 "workout.remove.msg" = "Serie completate che andranno perse: %d.";
 "workout.nosets" = "Ancora nessuna serie";
-"finish.forgotten" = "La tua ultima serie è delle %@. L'allenamento finisce con quella serie, così la durata è giusta. Puoi cambiarla dopo nella cronologia.";
+"finish.forgotten" = "La tua ultima serie è delle %@. L’allenamento finisce con quella serie, così la durata è giusta. Puoi cambiarla dopo nella cronologia.";
 "liftpage.chart.time" = "Tempo più lungo per allenamento";
 "badge.fault_fixed.video" = "Nel range ideale";
 "badge.fault_fixed.video.d" = "Una deviazione non si vede più nel nuovo video";
-"progress.fixed.none.video" = "Ancora niente. Esercitati, registra di nuovo l'esercizio e confronta.";
-"progress.fewer" = "%d in meno rispetto all'inizio";
-"progress.more" = "%d in più rispetto all'inizio";
+"progress.fixed.none.video" = "Ancora niente. Esercitati, registra di nuovo l’esercizio e confronta.";
+"progress.fewer" = "%d in meno rispetto all’inizio";
+"progress.more" = "%d in più rispetto all’inizio";
 "focus.type.hint" = "Tocca per scrivere un altro numero";
 "focus.first" = "Prima volta. Parti leggero.";
 "workout.empty.msg" = "Scegli un esercizio e segna la prima serie.";
@@ -799,9 +799,11 @@
 "angle.short" = "circa %d°";
 "angle.upto" = "obiettivo fino a %d°";
 "angle.from" = "obiettivo da %d°";
+"angle.goal" = "Obiettivo";
+"angle.range" = "Obiettivo %d–%d°";
 "calendar.count.one" = "Un allenamento questo mese";
 "common.back" = "Indietro";
-"detail.felt" = "Sensazione: %@";
+"detail.felt" = "Sforzo: %@";
 "detail.line" = "%1$@, %2$d serie";
 "empty.title" = "Ancora niente sul bilanciere";
 "finish.minutes" = "minuti";

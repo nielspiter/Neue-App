@@ -31,11 +31,10 @@ struct MeScreen: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    PageTitle(T("tab.me")).padding(.top, 16)
+                    TabHead(T("tab.me"))
                     if let total = Self.total(workouts, unit: WeightUnit(rawValue: unitRaw) ?? .current) {
                         Text(total)
                             .font(Brand.font(.body))
-                            .monospacedDigit()
                             .foregroundStyle(Brand.muted)
                             .fixedSize(horizontal: false, vertical: true)
                             .padding(.top, 2)
@@ -297,7 +296,6 @@ struct RegisterRow: View {
                 if !value.isEmpty {
                     Text(value)
                         .font(Brand.font(.body))
-                        .monospacedDigit()
                         .foregroundStyle(Brand.muted)
                         .multilineTextAlignment(.leading)
                 }

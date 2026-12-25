@@ -95,4 +95,14 @@ final class LoadBarTests: XCTestCase {
         XCTAssertEqual(Set(own.map(\.name)).count, own.count)
         XCTAssertEqual(SetPaywall.plates(own: (1...9).map { "R\($0)" }).count, 6)
     }
+
+    /// Kleine Hanteln: Mehr Gewicht heißt sichtbar größere Scheiben, auch bei gleicher größter Scheibe (70 und 90 kg).
+    func testSmallBarsGrowWithTheWeight() {
+        let masses = [30.0, 55, 70, 90].map { LoadBarMath.mass(bend: LoadBarMath.bend(kg: $0)) }
+        XCTAssertEqual(masses, masses.sorted())
+        XCTAssertEqual(Set(masses).count, masses.count)
+        XCTAssertEqual(LoadBarMath.mass(bend: 1.1), 1, accuracy: 0.0001)
+        XCTAssertTrue(LoadBarStyle.tile.grows && LoadBarStyle.row.grows && LoadBarStyle.step.grows)
+        XCTAssertFalse(LoadBarStyle.large.grows || LoadBarStyle.goal.grows)
+    }
 }

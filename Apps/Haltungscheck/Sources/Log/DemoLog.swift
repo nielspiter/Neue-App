@@ -32,7 +32,7 @@ enum DemoLog {
                 return LoggedExercise(liftID: line.lift, sets: sets, targetReps: plan.items.first { $0.liftID == line.lift }?.reps)
             }
             let start = startTime(daysAgo: item.days, now: now, calendar: calendar)
-            return Workout(start: start, end: start.addingTimeInterval(52 * 60), title: plan.title, feeling: 4, entries: entries)
+            return Workout(start: start, end: start.addingTimeInterval(52 * 60), title: plan.title, feeling: 2, entries: entries)
         }
     }
 

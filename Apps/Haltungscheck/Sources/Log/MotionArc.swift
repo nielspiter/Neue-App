@@ -45,7 +45,6 @@ struct RestPage<Extra: View>: View {
                 VStack(spacing: 0) {
                     Text(done)
                         .font(Brand.font(.body))
-                        .monospacedDigit()
                         .foregroundStyle(Brand.muted)
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
@@ -97,7 +96,6 @@ struct RestPage<Extra: View>: View {
                         .foregroundStyle(Brand.ink)
                     Text(next.detail)
                         .font(Brand.font(.body))
-                        .monospacedDigit()
                         .foregroundStyle(Brand.muted)
                 }
                 .multilineTextAlignment(.center)
@@ -125,7 +123,6 @@ struct RestPage<Extra: View>: View {
         } label: {
             Text(title)
                 .font(Brand.font(.body))
-                .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
                 .foregroundStyle(Brand.ink)
@@ -157,7 +154,7 @@ struct RestTime: View {
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 0.25)) { context in
-            NumberUnit(value: LogMath.clock(TimeInterval(session.restRemaining(at: context.date) ?? 0)), size: size, cap: cap)
+            NumberUnit(value: LogMath.clock(TimeInterval(session.restRemaining(at: context.date) ?? 0)), size: size, cap: cap, isClock: true)
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(T("rest.title"))

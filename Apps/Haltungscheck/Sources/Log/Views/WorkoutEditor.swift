@@ -81,7 +81,7 @@ struct WorkoutEditor: View {
             }
             Picker(T("detail.feeling"), selection: $draft.feeling) {
                 Text(T("rpe.none")).tag(0)
-                ForEach(1...5, id: \.self) { value in Text(Feeling.label(value)).tag(value) }
+                ForEach(Feeling.scale, id: \.self) { value in Text(Feeling.label(value)).tag(value) }
             }
             TextField(T("finish.note"), text: $draft.note, axis: .vertical).lineLimit(1...5).focused($focused)
         }

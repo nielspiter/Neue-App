@@ -306,7 +306,7 @@
 "video.start.d" = "W %@ s, do porównania z kluczowym momentem.";
 "video.head.noDeviation" = "Brak odchylenia w oszacowanych kątach";
 "video.head.count" = "Kąty poza zakresem: %d";
-"video.head.d" = "Oszacowane na twoim iPhonie z filmu, zaokrąglone do 5 stopni.";
+"video.head.d" = "Kąty zaokrąglone do 5 stopni.";
 "result.notSide" = "Od przodu lub pod kątem kąty na zdjęciu są zniekształcone. Dlatego nie ma tu stopni, tylko ocena słowami.";
 "result.faults.kind" = "Ocena";
 "profile.experience" = "Doświadczenie";
@@ -395,9 +395,9 @@
 "detail.delete" = "Usuń trening";
 "detail.delete.q" = "Usunąć „%1$@” z %2$@?";
 "detail.duration" = "Czas trwania";
-"detail.feeling" = "Samopoczucie";
+"detail.feeling" = "Wysiłek";
 "detail.notdone" = "niewykonane";
-"finish.feeling" = "Jak było?";
+"finish.feeling" = "Jak ciężko było?";
 "finish.note" = "Notatka (opcjonalnie)";
 "finish.open" = "Serie bez zaznaczenia, które nie zostaną zapisane: %d.";
 "finish.save" = "Zapisz trening";
@@ -546,11 +546,11 @@
 "workout.title.midday" = "Trening popołudniowy";
 "workout.title.morning" = "Trening poranny";
 "workout.up" = "Przesuń w górę";
-"feeling.1" = "Ciężko";
-"feeling.2" = "Tak sobie";
-"feeling.3" = "W porządku";
-"feeling.4" = "Dobrze";
-"feeling.5" = "Świetnie";
+"feeling.1" = "Bardzo ciężko";
+"feeling.2" = "Ciężko";
+"feeling.3" = "Średnio";
+"feeling.4" = "Lekko";
+"feeling.5" = "Bardzo lekko";
 "starter.full_a" = "Całe ciało A";
 "starter.full_a.d" = "Trzy podstawowe ćwiczenia ze sztangą plus deska. Dwa razy w tygodniu, na zmianę z B.";
 "starter.full_b" = "Całe ciało B";
@@ -706,7 +706,7 @@
 "measures.footer.units" = "Obwody w cm; w calach przy jednostce lb.";
 /* Umbau 12/2026: Pause, Bearbeiten, Sicherung, Datenschutz, Technik-Satz */
 "rest.denied" = "Powiadomienia są wyłączone. Przy zablokowanym iPhonie koniec przerwy nie da sygnału dźwiękowego.";
-"rest.denied.open" = "Otwórz ustawienia iPhone'a";
+"rest.denied.open" = "Otwórz ustawienia iPhone’a";
 "rest.notify.on" = "Powiadomienie na koniec przerwy jest włączone";
 "focus.addweight" = "+ Ciężar";
 "advice.try" = "Spróbuj %@";
@@ -799,9 +799,11 @@
 "angle.short" = "około %d°";
 "angle.upto" = "cel do %d°";
 "angle.from" = "cel od %d°";
+"angle.goal" = "Cel";
+"angle.range" = "Cel %d–%d°";
 "calendar.count.one" = "Jeden trening w tym miesiącu";
 "common.back" = "Wstecz";
-"detail.felt" = "Odczucie: %@";
+"detail.felt" = "Wysiłek: %@";
 "detail.line" = "%1$@, serie: %2$d";
 "empty.title" = "Na sztandze jeszcze nic nie ma";
 "finish.minutes" = "min";

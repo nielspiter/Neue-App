@@ -425,7 +425,6 @@ struct ActiveWorkoutView: View {
                         .foregroundStyle(Brand.muted)
                 }
             }
-            .monospacedDigit()
             Spacer(minLength: 0)
             // Bei größter Schrift stehen die übrigen Übungen ohnehin als Zeilen darunter.
             if !typeSize.isAccessibilitySize, let after = following(entry, in: current) {
@@ -477,10 +476,12 @@ struct ActiveWorkoutView: View {
                             session.applyAdvice(kg: offer.kg, reps: offer.reps, to: entry.id)
                         }
                     }
-                    .buttonStyle(QuietButtonStyle())
+                    .buttonStyle(SoftButtonStyle())
+                    .padding(.top, 10)
                 } else if step.lift.measure == .reps, !showsWeight(entry, step: step) {
                     Button(T("focus.addweight")) { weighted.insert(entry.id) }
-                        .buttonStyle(QuietButtonStyle())
+                        .buttonStyle(SoftButtonStyle())
+                        .padding(.top, 10)
                 }
             }
         } else if let entry = focus {
@@ -558,7 +559,7 @@ struct ActiveWorkoutView: View {
                     if finished {
                         Image(systemName: "checkmark").font(Brand.font(.subheadline, weight: .medium)).foregroundStyle(Brand.ink)
                     } else {
-                        Text("\(number)").font(Brand.number(.title3)).monospacedDigit().foregroundStyle(Brand.muted)
+                        Text("\(number)").font(Brand.number(.title3)).foregroundStyle(Brand.muted)
                     }
                 }
                 .frame(minWidth: 24, alignment: .leading)
@@ -570,7 +571,6 @@ struct ActiveWorkoutView: View {
                     Text(collapsedDetail(entry))
                         .font(Brand.font(.subheadline))
                         .foregroundStyle(Brand.muted)
-                        .monospacedDigit()
                 }
                 Spacer(minLength: 0)
                 RowArrow()
@@ -1133,7 +1133,6 @@ struct RPEChips: View {
                         } label: {
                             Text(RPE.number(value))
                                 .font(Brand.number(.headline))
-                                .monospacedDigit()
                                 .foregroundStyle(Brand.ink)
                                 .frame(minWidth: 52, minHeight: 54)
                                 .choiceSurface(value == selected)

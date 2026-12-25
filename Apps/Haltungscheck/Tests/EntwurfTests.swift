@@ -187,4 +187,38 @@ final class EntwurfTests: XCTestCase {
             XCTAssertEqual(figure.knee.distance(figure.hip), BodyFigure.thigh, accuracy: 0.001)
         }
     }
+
+    // MARK: Runde 2
+
+    /// Unter der Skala steht der Zielbereich, an den Enden der Skala nur die eine Grenze.
+    func testGoalUnderTheScale() {
+        XCTAssertEqual(AngleText.goal(50...100), T("angle.range", 50, 100))
+        XCTAssertEqual(AngleText.goal(160...180), T("angle.from", 160).firstUppercased)
+        XCTAssertEqual(AngleText.goal(0...45), T("angle.upto", 45).firstUppercased)
+        XCTAssertNil(AngleText.goal(0...180))
+    }
+
+    func testScaleLabelStaysInside() {
+        XCTAssertEqual(CenteredAt.start(share: 0.5, length: 60, room: 300), 120, accuracy: 0.01)
+        XCTAssertEqual(CenteredAt.start(share: 0.02, length: 60, room: 300), 0, accuracy: 0.01)
+        XCTAssertEqual(CenteredAt.start(share: 0.98, length: 60, room: 300), 240, accuracy: 0.01)
+    }
+
+    /// Die Ziellinie behält ihre Richtung und bleibt im Bild.
+    func testGoalLineReachesBeyondTheLimb() {
+        let far = TargetLimb.beyond(PosePoint(x: 0.4, y: 0.6), from: PosePoint(x: 0.6, y: 0.7), by: 1.5)
+        XCTAssertEqual(far.x, 0.3, accuracy: 0.001)
+        XCTAssertEqual(far.y, 0.55, accuracy: 0.001)
+        XCTAssertEqual(TargetLimb.beyond(PosePoint(x: 0.1, y: 0.5), from: PosePoint(x: 0.9, y: 0.5), by: 2).x, 0, accuracy: 0.001)
+    }
+
+    /// Links sehr leicht, rechts sehr schwer; in der Mitte steht nur, was nicht schon an den Enden steht.
+    func testEffortScaleRunsFromEasyToHard() {
+        XCTAssertEqual(Feeling.scale, [5, 4, 3, 2, 1])
+        XCTAssertEqual(Set(Feeling.scale.map(Feeling.label)).count, 5)
+        XCTAssertNil(FeelingPicker.middleWord(0))
+        XCTAssertNil(FeelingPicker.middleWord(1))
+        XCTAssertNil(FeelingPicker.middleWord(5))
+        XCTAssertEqual(FeelingPicker.middleWord(2), Feeling.label(2))
+    }
 }

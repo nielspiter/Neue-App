@@ -40,16 +40,13 @@ struct HistoryScreen: View {
         let lifted = LiftLoad.byWorkout(workouts)
         return ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
-                HStack(alignment: .center) {
-                    PageTitle(T("tab.history"))
-                    Spacer(minLength: 8)
+                TabHead(title: T("tab.history")) {
                     Button { adding = true } label: {
                         HeadIcon("plus")
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(T("edit.add.title"))
                 }
-                .padding(.top, 16)
                 if session.current != nil {
                     ResumeCard().padding(.top, 20)
                 }
@@ -161,7 +158,7 @@ struct TimelineRow: View {
             } else {
                 HStack(spacing: 10) {
                     VStack(alignment: .leading, spacing: 0) {
-                        Text(day).font(Brand.big(30)).monospacedDigit().foregroundStyle(Brand.ink)
+                        Text(day).font(Brand.big(30)).foregroundStyle(Brand.ink)
                         Text(weekday).font(Brand.font(.subheadline)).foregroundStyle(Brand.muted)
                     }
                     .lineLimit(1)
@@ -202,7 +199,6 @@ struct TimelineRow: View {
                 .lineLimit(typeSize.isAccessibilitySize ? nil : 2)
             Text(detail)
                 .font(Brand.font(.subheadline))
-                .monospacedDigit()
                 .foregroundStyle(Brand.muted)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -226,7 +222,6 @@ struct TimelineRow: View {
         }
         return line
             .font(typeSize.isAccessibilitySize ? Brand.font(.body) : Brand.font(.footnote, weight: .medium))
-            .monospacedDigit()
             .multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .trailing)
             .lineLimit(typeSize.isAccessibilitySize ? nil : 2)
             .frame(maxWidth: typeSize.isAccessibilitySize ? nil : 168, alignment: typeSize.isAccessibilitySize ? .leading : .trailing)
@@ -247,7 +242,8 @@ struct ResumeCard: View {
                         .foregroundStyle(Brand.muted)
                     TimelineView(.periodic(from: .now, by: 1)) { context in
                         let left = session.restRemaining(at: context.date)
-                        NumberUnit(value: LogMath.clock(left.map { TimeInterval($0) } ?? context.date.timeIntervalSince(current.start)), size: 84, cap: 110)
+                        NumberUnit(value: LogMath.clock(left.map { TimeInterval($0) } ?? context.date.timeIntervalSince(current.start)), size: 84, cap: 110,
+                                   isClock: true)
                     }
                     if !session.nextText.isEmpty {
                         Text(session.nextText)
@@ -394,7 +390,6 @@ struct WorkoutDetailView: View {
         let records = LogMath.recordCounts(workouts, custom: custom)[workout.id] ?? 0
         return VStack(alignment: .leading, spacing: 2) {
             Text(T("detail.line", LogMath.duration(workout.duration), workout.doneSetCount))
-                .monospacedDigit()
                 .foregroundStyle(Brand.ink)
             if records > 0 {
                 Text(records == 1 ? T("history.records.one") : T("history.records", records)).foregroundStyle(Brand.accent)
@@ -448,7 +443,6 @@ struct WorkoutDetailView: View {
             if !set.done { Text(T("detail.notdone")).font(Brand.font(.subheadline)).foregroundStyle(Brand.muted) }
         }
         .font(Brand.font(.body))
-        .monospacedDigit()
         .frame(minHeight: 44)
         .accessibilityElement(children: .combine)
     }
@@ -465,7 +459,10 @@ struct LiftRoute: Hashable {
     let id: String
 }
 
-/// Gefühl nach dem Training (1–5).
+/// Wie schwer das Training war. Gespeichert von 1 (sehr schwer) bis 5 (sehr leicht), wie schon frühere Einträge zählen.
 enum Feeling {
+    /// Reihenfolge der Anzeige: links leicht, rechts schwer.
+    static let scale = [5, 4, 3, 2, 1]
+
     static func label(_ value: Int) -> String { T("feeling.\(min(max(value, 1), 5))") }
 }

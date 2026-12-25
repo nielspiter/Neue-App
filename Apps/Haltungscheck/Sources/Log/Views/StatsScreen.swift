@@ -123,7 +123,6 @@ struct StatsScreen: View {
                     .foregroundStyle(Brand.muted)
             }
         }
-        .monospacedDigit()
         .fixedSize(horizontal: false, vertical: true)
         .accessibilityElement(children: .combine)
     }
@@ -253,7 +252,6 @@ struct WeekDiscs: View {
                     let fits = tall * CGFloat(1 - gain) >= 40
                     Text(value.whole)
                         .font(Brand.fixed(17, medium: true))
-                        .monospacedDigit()
                         .foregroundStyle(fits ? Brand.onInk : Brand.ink)
                         .lineLimit(1)
                         .minimumScaleFactor(0.55)
@@ -333,7 +331,6 @@ struct MuscleScreen: View {
                 Text(muscle.title).foregroundStyle(Brand.ink)
                 Spacer(minLength: 8)
                 Text(T("stats.sets.share", sets, Int((share * 100).rounded())))
-                    .monospacedDigit()
                     .foregroundStyle(Brand.muted)
             }
             .font(Brand.font(.body))
@@ -396,7 +393,6 @@ struct RecordsScreen: View {
             LiftBar(kg: kg, equipment: lift.equipment).frame(width: 88, height: 36)
             Text(WeightUnit.current.format(kg))
                 .font(Brand.number(.title3))
-                .monospacedDigit()
                 .foregroundStyle(Brand.ink)
                 .lineLimit(1)
                 .fixedSize()

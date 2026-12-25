@@ -241,7 +241,6 @@ struct SetPaywall: View {
                     Spacer(minLength: 8)
                     Text(Self.keepTogether(offer.price))
                         .font(Brand.big(28))
-                        .monospacedDigit()
                         .foregroundStyle(Brand.ink)
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)

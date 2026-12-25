@@ -171,17 +171,13 @@ struct VideoReportView: View {
                 saveButton(output, findings: findings, results: results).padding(.top, 20)
                 Button(T("video.retake"), action: retake).buttonStyle(QuietButtonStyle())
             }
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 12) {
                 ForEach(results) { AngleSpanScale(result: $0) }
             }
             .padding(.top, 14)
             // Die Grenze der Video-Prüfung steht auf der ersten Seite, über den Einzelheiten (Freigabe-Befund A12).
             // Kein grünes Gesamturteil, keine Entwarnung.
-            VStack(alignment: .leading, spacing: 6) {
-                ForEach(VideoHonesty.reportHeadNoteKeys(hasFindings: !findings.isEmpty), id: \.self) { key in
-                    Text(T(key))
-                }
-            }
+            Text(VideoHonesty.reportHeadNoteKeys(hasFindings: !findings.isEmpty).map { T($0) }.joined(separator: " "))
             .font(Brand.font(.footnote))
             .foregroundStyle(Brand.muted)
             .fixedSize(horizontal: false, vertical: true)
@@ -219,7 +215,6 @@ struct VideoReportView: View {
             SectionTitle(T("video.more"))
             Text(facts(output))
                 .font(Brand.font(.body))
-                .monospacedDigit()
                 .foregroundStyle(Brand.muted)
                 .fixedSize(horizontal: false, vertical: true)
             if let startImage = output.startImage, let start = output.startSample {
@@ -271,7 +266,6 @@ struct VideoReportView: View {
             Text(T("video.range.value", AngleText.rounded(low), AngleText.rounded(high))).foregroundStyle(Brand.muted)
         }
         .font(Brand.font(.body))
-        .monospacedDigit()
         .frame(minHeight: 48)
         .accessibilityElement(children: .combine)
     }

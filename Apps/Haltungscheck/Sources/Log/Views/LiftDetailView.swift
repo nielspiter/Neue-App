@@ -134,7 +134,6 @@ struct LiftDetailView: View {
         if let last = mine.first, let best = LogMath.bestSet(LogMath.doneSets(of: liftID, in: last)) {
             Text(T("liftpage.last", last.start.dayMonth, SetText.short(best, measure: lift.measure)))
                 .font(Brand.font(.subheadline))
-                .monospacedDigit()
                 .foregroundStyle(Brand.muted)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -179,10 +178,9 @@ struct LiftDetailView: View {
                             Text(unit.format(step.kg))
                                 .font(Brand.font(.body, weight: .medium))
                                 .foregroundStyle(Brand.ink)
-                                .frame(minWidth: 62, alignment: .leading)
+                                .frame(minWidth: 76, alignment: .leading)
                             Text(step.date.dayMonthShort).font(Brand.font(.body)).foregroundStyle(Brand.muted)
                         }
-                        .monospacedDigit()
                     }
                     .frame(minHeight: 64)
                     .accessibilityElement(children: .combine)
@@ -297,7 +295,7 @@ struct LiftDetailView: View {
     private func setRow(_ set: LoggedSet, number: Int) -> some View {
         HStack(alignment: .firstTextBaseline) {
             Text(set.kind.short ?? "\(number)").foregroundStyle(Brand.muted).frame(minWidth: 24, alignment: .leading)
-            Text(SetText.short(set, measure: lift.measure)).monospacedDigit().foregroundStyle(Brand.ink)
+            Text(SetText.short(set, measure: lift.measure)).foregroundStyle(Brand.ink)
             Spacer(minLength: 4)
             if set.kind.isWorking, (set.kg ?? 0) > 0, (set.reps ?? 0) > 1 {
                 Text(T("liftpage.orm", WeightUnit.current.formatWhole(LogMath.oneRepMax(kg: set.kg ?? 0, reps: set.reps ?? 0))))
@@ -503,7 +501,7 @@ struct LiftDetailView: View {
                 }
             }
             Spacer()
-            Text(value).font(Brand.number(.title2)).monospacedDigit().foregroundStyle(Brand.ink)
+            Text(value).font(Brand.number(.title2)).foregroundStyle(Brand.ink)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
         }
@@ -512,8 +510,8 @@ struct LiftDetailView: View {
     }
 }
 
-/// Winkel auf einer Skala von 0 bis 180°: grau der Zielbereich, ein Punkt für den geschätzten Wert. Außerhalb des
-/// Zielbereichs stehen Punkt und Wert orange da („110°, Ziel bis 100°“).
+/// Winkel auf einer Skala von 0 bis 180°: grau und beschriftet der Zielbereich („Ziel 50–100°“), ein Punkt für den
+/// geschätzten Wert. Außerhalb des Zielbereichs stehen Punkt und Wert orange da.
 struct AngleSpanScale: View {
     let result: AngleResult
 
@@ -521,15 +519,14 @@ struct AngleSpanScale: View {
     private var isOutside: Bool { result.status.map { $0 != .ok } ?? false }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 5) {
             AdaptiveStack(spacing: 4, vertical: .firstTextBaseline) {
                 Text(result.joint.title)
                     .font(Brand.font(.body, weight: .medium))
                     .foregroundStyle(Brand.ink)
                 Spacer(minLength: 4)
-                Text(isOutside ? AngleText.outside(result) : AngleText.about(result.degrees))
+                Text(T("angle.short", AngleText.shown(result)))
                     .font(Brand.font(.body))
-                    .monospacedDigit()
                     .foregroundStyle(isOutside ? Brand.accent : Brand.ink)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -554,6 +551,13 @@ struct AngleSpanScale: View {
             }
             .frame(height: 12)
             .accessibilityHidden(true)
+            if let check = result.check, let goal = AngleText.goal(check.target) {
+                CenteredAt(share: (position(check.target.lowerBound) + position(check.target.upperBound)) / 2) {
+                    Text(goal)
+                        .font(Brand.font(.footnote))
+                        .foregroundStyle(Brand.muted)
+                }
+            }
             if !result.comment.isEmpty {
                 Text(result.comment)
                     .font(Brand.font(.footnote))
@@ -569,11 +573,30 @@ struct AngleSpanScale: View {
     }
 }
 
+/// Setzt eine Beschriftung mittig unter eine Stelle der Breite (0 bis 1), ohne über den Rand zu laufen.
+struct CenteredAt: Layout {
+    let share: Double
+
+    static func start(share: Double, length: CGFloat, room: CGFloat) -> CGFloat {
+        max(min(room * CGFloat(share) - length / 2, room - length), 0)
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let size = subviews.first?.sizeThatFits(ProposedViewSize(width: proposal.width, height: nil)) ?? .zero
+        return CGSize(width: proposal.width ?? size.width, height: size.height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard let label = subviews.first else { return }
+        let size = label.sizeThatFits(ProposedViewSize(width: bounds.width, height: nil))
+        label.place(at: CGPoint(x: bounds.minX + Self.start(share: share, length: size.width, room: bounds.width), y: bounds.minY),
+                    proposal: ProposedViewSize(size))
+    }
+}
+
 /// Winkel in Worten. Alle Werte sind geschätzt und auf 5 Grad gerundet.
 enum AngleText {
     static func rounded(_ degrees: Double) -> Int { Int((degrees / 5).rounded()) * 5 }
-
-    static func about(_ degrees: Double) -> String { T("angle.short", rounded(degrees)) }
 
     /// Wert für die Anzeige: auf 5 Grad gerundet, aber nie in den Zielbereich hinein, wenn er in Wahrheit daneben liegt.
     static func shown(_ result: AngleResult) -> Int {
@@ -584,13 +607,14 @@ enum AngleText {
         return value
     }
 
-    /// „etwa 110°, Ziel bis 100°“ oder „etwa 40°, Ziel ab 50°“.
-    static func outside(_ result: AngleResult) -> String {
-        let value = T("angle.short", shown(result))
-        guard let target = result.check?.target else { return value }
-        let above = result.degrees > target.upperBound
-        let bound = Int(min(above ? target.upperBound : target.lowerBound, 180))
-        return value + ", " + (above ? T("angle.upto", bound) : T("angle.from", bound))
+    /// Der Zielbereich unter der Skala: „Ziel 50–100°“, am Ende der Skala „Ziel ab 160°“ oder „Ziel bis 45°“.
+    static func goal(_ target: ClosedRange<Double>) -> String? {
+        let low = Int(target.lowerBound)
+        let high = Int(target.upperBound)
+        if low <= 0, high >= 180 { return nil }
+        if high >= 180 { return T("angle.from", low).firstUppercased }
+        if low <= 0 { return T("angle.upto", high).firstUppercased }
+        return T("angle.range", low, high)
     }
 
     /// Wie viele Grad bis zum Zielbereich fehlen, passend zum angezeigten Wert; 0 im Zielbereich.

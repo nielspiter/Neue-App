@@ -51,14 +51,13 @@ struct TrainingScreen: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     VStack(alignment: .leading, spacing: 2) {
-                        PageTitle(next.routine.name.softHyphens)
+                        TabHead(next.routine.name.softHyphens)
                         Text(next.dueText)
                             .font(Brand.font(.body))
                             .foregroundStyle(Brand.muted)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     .accessibilityElement(children: .combine)
-                    .padding(.top, 16)
                     .padding(.horizontal, 20)
                     if let main = planned.first { hero(main) }
                     VStack(spacing: 0) {
@@ -103,7 +102,6 @@ struct TrainingScreen: View {
                         .foregroundStyle(Brand.ink)
                     Text(item.sets)
                         .font(Brand.font(.subheadline))
-                        .monospacedDigit()
                         .foregroundStyle(Brand.muted)
                     if let more = item.more {
                         Text(more)
@@ -119,7 +117,7 @@ struct TrainingScreen: View {
             ArrivingBar(kg: item.todayKg, previous: item.lastKg, equipment: item.equipment)
                 .frame(height: 178)
         }
-        .padding(.top, 20)
+        .padding(.top, 8)
     }
 
     private func startButton(_ next: NextUp) -> some View {
@@ -231,10 +229,9 @@ struct EmptyBarPage: View {
         GeometryReader { geo in
             ScrollView {
                 VStack(spacing: 0) {
-                    PageTitle(title)
+                    TabHead(title)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal, 20)
-                        .padding(.top, 16)
                     Spacer(minLength: 24)
                     LoadBar(plates: [], bend: 0.10, style: .large, colors: .app)
                         .frame(height: typeSize.isAccessibilitySize ? 60 : 120)
@@ -482,7 +479,6 @@ struct StarterPlanSheet: View {
                             Spacer()
                             Text(lift.measure == .time ? "\(item.sets) × " + SetText.time(item.reps) : T("routine.sets.reps", item.sets, item.reps))
                                 .foregroundStyle(Brand.muted)
-                                .monospacedDigit()
                         }
                     }
                 }

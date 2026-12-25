@@ -49,7 +49,6 @@ struct PoseOverlayImage: View {
     private func label(_ result: AngleResult) -> some View {
         Text(T("angle.short", AngleText.shown(result)))
             .font(Brand.fixed(14, medium: true))
-            .monospacedDigit()
             .foregroundStyle((result.status ?? .ok) == .ok ? Brand.ink : Brand.accent)
             .padding(.horizontal, 8)
             .padding(.vertical, 3)
@@ -70,6 +69,7 @@ struct Skeleton: View {
     let joints: [PosePoint]
     /// Heller Saum unter den Linien; auf der gezeichneten Figur unnötig.
     var halo = true
+    var weight: CGFloat = 3
 
     var body: some View {
         Canvas { context, size in
@@ -77,9 +77,9 @@ struct Skeleton: View {
             var path = Path()
             for line in lines where line.count > 1 { path.addLines(line.map(point)) }
             if halo {
-                context.stroke(path, with: .color(Brand.page.opacity(0.85)), style: StrokeStyle(lineWidth: 7, lineCap: .round, lineJoin: .round))
+                context.stroke(path, with: .color(Brand.page.opacity(0.85)), style: StrokeStyle(lineWidth: weight + 4, lineCap: .round, lineJoin: .round))
             }
-            context.stroke(path, with: .color(Brand.ink), style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
+            context.stroke(path, with: .color(Brand.ink), style: StrokeStyle(lineWidth: weight, lineCap: .round, lineJoin: .round))
             for joint in joints {
                 let c = point(joint)
                 let dot = Path(ellipseIn: CGRect(x: c.x - 5, y: c.y - 5, width: 10, height: 10))
@@ -214,7 +214,6 @@ struct FaultCountBadge: View {
     var body: some View {
         Text("\(count)")
             .font(size >= 44 ? Brand.number(.title) : Brand.number(.title2))
-            .monospacedDigit()
             // Null Fehlerbilder ist kein grünes „alles gut“: nur eine ruhige Null.
             .foregroundStyle(count == 0 ? Brand.muted : Brand.ink)
             .accessibilityElement(children: .ignore)

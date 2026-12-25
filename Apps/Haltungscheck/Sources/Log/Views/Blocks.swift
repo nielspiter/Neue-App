@@ -39,6 +39,22 @@ struct QuietButtonStyle: ButtonStyle {
     }
 }
 
+/// Zweitknopf mit heller Fläche, 48 hoch: eine echte Alternative zum Hauptknopf („Bei 65 kg bleiben“).
+struct SoftButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(Brand.font(.body, weight: .medium))
+            .foregroundStyle(Brand.ink)
+            .multilineTextAlignment(.center)
+            .padding(.vertical, 6)
+            .padding(.horizontal, 20)
+            .frame(maxWidth: .infinity, minHeight: 48)
+            .background(Brand.surface2, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
+            .contentShape(Rectangle())
+            .opacity(configuration.isPressed ? 0.7 : 1)
+    }
+}
+
 /// Große dünne Zahl mit kleiner Einheit daneben („70 kg“). Wächst mit der Schriftgröße bis `cap`, danach nicht weiter,
 /// damit sie in eine Zeile passt.
 struct NumberUnit: View {
@@ -47,6 +63,8 @@ struct NumberUnit: View {
     let size: CGFloat
     var cap: CGFloat = 128
     var color: Color = Brand.ink
+    /// Uhr: gleich breite Ziffern, damit nichts springt. Sonst risse die schmale 1 Lücken („110“).
+    var isClock = false
 
     @ScaledMetric(relativeTo: .largeTitle) private var grown: CGFloat = 100
 
@@ -55,9 +73,8 @@ struct NumberUnit: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: points * 0.07) {
             Text(value)
-                .font(Brand.bigFixed(points))
+                .font(isClock ? Brand.bigFixed(points).monospacedDigit() : Brand.bigFixed(points))
                 .kerning(-0.03 * points)
-                .monospacedDigit()
                 .foregroundStyle(color)
                 .contentTransition(.numericText())
             if !unit.isEmpty {
@@ -86,6 +103,37 @@ struct PageTitle: View {
             .fixedSize(horizontal: false, vertical: true)
             .dynamicTypeSize(...DynamicTypeSize.accessibility3)
             .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// Kopf eines Reiters: oben die Höhe der Leiste mit einem runden Knopf rechts, darunter der Titel. So steht der Titel auf
+/// derselben Höhe wie auf den Unterseiten mit ihrem Pfeil zurück.
+struct TabHead<Trailing: View>: View {
+    let title: String
+    @ViewBuilder let trailing: () -> Trailing
+
+    /// Höhe der Leiste, die iOS auf den Unterseiten zeichnet.
+    private var barHeight: CGFloat {
+        if #available(iOS 26.0, *) { return 54 }
+        return 44
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 0) {
+                Spacer(minLength: 0)
+                trailing()
+            }
+            .frame(height: barHeight)
+            .padding(.trailing, -4)
+            PageTitle(title)
+        }
+    }
+}
+
+extension TabHead where Trailing == EmptyView {
+    init(_ title: String) {
+        self.init(title: title) { EmptyView() }
     }
 }
 
