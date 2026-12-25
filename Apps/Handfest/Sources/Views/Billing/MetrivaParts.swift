@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import PhotoCore
 
 /// Bausteine der Fassung „Tagesskala“: viel Weiß, Listen ohne Karten mit feinen Linien, eine große leichte Zahl je Seite.
@@ -157,8 +158,6 @@ extension LedgerRow where Trailing == EmptyView {
 
 /// Knopf in einer Zeile: 44 pt hohe Kapsel mit feinem Rand (z. B. „Erinnern“).
 struct OutlinePillStyle: ButtonStyle {
-    var fillsWidth = false
-
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.app(.subheadline, .semibold))
@@ -166,20 +165,20 @@ struct OutlinePillStyle: ButtonStyle {
             .multilineTextAlignment(.center)
             .padding(.horizontal, 18)
             .padding(.vertical, 6)
-            .frame(maxWidth: fillsWidth ? .infinity : nil, minHeight: fillsWidth ? 50 : 44)
+            .frame(minHeight: 44)
             .overlay(Capsule().strokeBorder(Palette.tick, lineWidth: 1.2))
             .contentShape(Capsule())
             .opacity(configuration.isPressed ? 0.6 : 1)
     }
 }
 
-/// Der Hauptknopf: schwarze Kapsel, 54 pt hoch, über die ganze Breite.
+/// Der Hauptknopf: schwarze Kapsel, 56 pt hoch, über die ganze Breite; Maße und Schrift wie „Weiter“ im Fragebogen.
 struct InkPillStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.appSize(18, .semibold, relativeTo: .headline))
+            .font(.app(.headline, .semibold))
             .lineLimit(2)
             .minimumScaleFactor(0.75)
             .multilineTextAlignment(.center)
@@ -187,7 +186,7 @@ struct InkPillStyle: ButtonStyle {
             .foregroundStyle(isEnabled ? Palette.onButton : Palette.muted)
             .padding(.horizontal, 18)
             .padding(.vertical, 6)
-            .frame(maxWidth: .infinity, minHeight: 54)
+            .frame(maxWidth: .infinity, minHeight: 56)
             .background(isEnabled ? Palette.button : Palette.line, in: Capsule())
             .opacity(configuration.isPressed ? 0.8 : 1)
     }
@@ -256,12 +255,12 @@ struct RoundIcon: View {
     }
 }
 
-/// Kopf einer Seite, die sich über alles legt (Aufmaß, Vorschläge aus dem Foto, Bezahlseite): Titel in der Mitte, rechts
-/// immer das Kreuz, links höchstens ein weiterer Knopf. Deckend, damit gerollter Text nicht durchscheint.
-struct SheetHeader<Leading: View>: View {
+/// Die Leiste oben auf jeder Seite ohne Menü: Titel in der Mitte, links und rechts höchstens je ein runder Knopf, auf
+/// derselben Höhe wie auf den Hauptseiten. Deckend, damit gerollter Text nicht durchscheint.
+struct HeaderBar<Leading: View, Trailing: View>: View {
     let title: String
-    let onClose: () -> Void
     @ViewBuilder let leading: () -> Leading
+    @ViewBuilder let trailing: () -> Trailing
 
     var body: some View {
         ZStack {
@@ -273,20 +272,46 @@ struct SheetHeader<Leading: View>: View {
                 .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                 .padding(.horizontal, 52)
                 .accessibilityAddTraits(.isHeader)
+                .accessibilityHidden(title.isEmpty)
             HStack {
                 leading()
                 Spacer()
-                Button {
-                    Haptics.tap()
-                    onClose()
-                } label: { RoundIcon(symbol: "xmark") }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(T("common.close"))
+                trailing()
             }
         }
-        .frame(height: 56)
+        .frame(height: 60)
         .padding(.horizontal, 20)
         .background(Palette.canvas, ignoresSafeAreaEdges: .top)
+    }
+}
+
+/// Runder Knopf im Kopf mit seiner Aufgabe.
+struct HeaderButton: View {
+    let symbol: String
+    let label: String
+    let action: () -> Void
+
+    var body: some View {
+        Button {
+            Haptics.tap()
+            action()
+        } label: { RoundIcon(symbol: symbol) }
+            .buttonStyle(.plain)
+            .accessibilityLabel(label)
+    }
+}
+
+/// Kopf einer Seite, die sich über alles legt (Aufmaß, Vorschläge aus dem Foto, Bezahlseite, Erinnerung): rechts immer das
+/// Kreuz, links höchstens ein weiterer Knopf.
+struct SheetHeader<Leading: View>: View {
+    let title: String
+    let onClose: () -> Void
+    @ViewBuilder let leading: () -> Leading
+
+    var body: some View {
+        HeaderBar(title: title, leading: leading) {
+            HeaderButton(symbol: "xmark", label: T("common.close"), action: onClose)
+        }
     }
 }
 
@@ -294,25 +319,57 @@ extension SheetHeader where Leading == EmptyView {
     init(title: String, onClose: @escaping () -> Void) { self.init(title: title, onClose: onClose) { EmptyView() } }
 }
 
-/// Zwei gleichrangige Wege nebeneinander; reicht der Platz nicht, untereinander.
-struct PillPair<First: View, Second: View>: View {
-    @ViewBuilder let first: () -> First
-    @ViewBuilder let second: () -> Second
+/// Unterseite mit demselben Kopf wie die übrigen Seiten statt der Systemleiste; Zurückwischen bleibt.
+private struct Subpage<Trailing: View>: ViewModifier {
+    @Environment(\.dismiss) private var dismiss
+    let title: String
+    let trailing: Trailing
 
-    var body: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 10) { first(); second() }
-            VStack(spacing: 8) { first(); second() }
-        }
-        .buttonStyle(OutlinePillStyle(fillsWidth: true))
+    func body(content: Content) -> some View {
+        content
+            .safeAreaInset(edge: .top, spacing: 0) {
+                HeaderBar(title: title) {
+                    HeaderButton(symbol: "chevron.left", label: coreText("common.back")) { dismiss() }
+                } trailing: { trailing }
+            }
+            .background { SwipeBack().accessibilityHidden(true) }
+            .navigationTitle(title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar(.hidden, for: .navigationBar)
     }
 }
 
 extension View {
-    /// Deckende Kopfleiste des Systems in der Seitenfarbe: Gerollter Text scheint nicht durch.
-    func opaqueBar() -> some View {
-        toolbarBackground(Palette.canvas, for: .navigationBar)
-            .toolbarBackground(.visible, for: .navigationBar)
+    func subpage(_ title: String) -> some View { modifier(Subpage(title: title, trailing: EmptyView())) }
+
+    func subpage<Trailing: View>(_ title: String, @ViewBuilder trailing: () -> Trailing) -> some View {
+        modifier(Subpage(title: title, trailing: trailing()))
+    }
+}
+
+/// Ohne Systemleiste schaltet iOS das Zurückwischen vom Rand ab; hier wird es wieder eingeschaltet.
+private struct SwipeBack: UIViewControllerRepresentable {
+    func makeUIViewController(context: Context) -> Host { Host() }
+    func updateUIViewController(_ controller: Host, context: Context) {}
+
+    final class Host: UIViewController {
+        override func viewDidAppear(_ animated: Bool) {
+            super.viewDidAppear(animated)
+            guard let gesture = navigationController?.interactivePopGestureRecognizer else { return }
+            gesture.delegate = SwipeBackGate.shared
+            gesture.isEnabled = true
+        }
+    }
+}
+
+/// Lässt das Wischen nur zu, wenn es eine Seite zurück gibt: Auf der untersten Seite bliebe die App sonst hängen.
+@MainActor
+private final class SwipeBackGate: NSObject, UIGestureRecognizerDelegate {
+    static let shared = SwipeBackGate()
+
+    func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+        guard let navigation = gestureRecognizer.view?.next as? UINavigationController else { return false }
+        return navigation.viewControllers.count > 1 && navigation.transitionCoordinator == nil
     }
 }
 
@@ -339,7 +396,6 @@ struct FooterPage<Content: View, Footer: View>: View {
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if !rollsFooter, showsFooter { fixedFooter.dynamicTypeSize(...(keepsFooter ? DynamicTypeSize.xxxLarge : DynamicTypeSize.accessibility5)) }
         }
-        .opaqueBar()
     }
 
     private var fixedFooter: some View {
@@ -416,6 +472,12 @@ struct StatusWord: View {
 extension String {
     /// Datum, Zahl und Einheit bleiben in einer Zeile.
     var unbroken: String { replacingOccurrences(of: " ", with: "\u{00A0}") }
+
+    /// „E-Rechnung“ und „E-Mail“ trennen sich nicht nach dem Bindestrich. Barlow hat keinen geschützten Bindestrich, darum
+    /// steht dahinter ein unsichtbares Zeichen, das den Umbruch verbietet.
+    var keepsHyphen: String {
+        replacingOccurrences(of: #"\b([Ee])-(?=\p{L})"#, with: "$1-\u{2060}", options: .regularExpression)
+    }
 
     /// Barlow kennt die schmalen Leerzeichen nicht (Französisch trennt damit Tausender); eine Ersatzschrift risse dort eine
     /// breite Lücke. Darum das gewöhnliche geschützte Leerzeichen.

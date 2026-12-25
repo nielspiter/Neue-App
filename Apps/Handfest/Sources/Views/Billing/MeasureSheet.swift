@@ -140,7 +140,7 @@ struct MeasureSheet: View {
                 .minimumScaleFactor(0.8)
                 .frame(maxWidth: .infinity, minHeight: 38)
                 .background {
-                    if isOn { Capsule().fill(Palette.canvas).shadow(color: .black.opacity(0.10), radius: 3, y: 1) }
+                    if isOn { Capsule().fill(Palette.raised).shadow(color: .black.opacity(0.10), radius: 3, y: 1) }
                 }
                 .contentShape(Rectangle())
         }
@@ -368,10 +368,7 @@ private struct MeasureWorkPage: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .background(Palette.canvas.ignoresSafeArea())
-        .navigationTitle(T("measure.choose"))
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar(.visible, for: .navigationBar)
-        .opaqueBar()
+        .subpage(T("measure.choose"))
     }
 
     private func choice(_ title: String, detail: String, isOn: Bool, action: @escaping () -> Void) -> some View {

@@ -10,6 +10,8 @@ enum AppRecipe {
         static let canvas = dyn(0xFFFFFF, 0x0B0B0F)
         /// Grund der Skizze, hinter dem A4-Blatt, des Briefkopfs und des Umschalters.
         static let soft = dyn(0xF6F7F9, 0x17181D)
+        /// Gewählter Teil des Umschalters: liegt hell und dunkel über `soft`.
+        static let raised = dyn(0xFFFFFF, 0x3A3D46)
         static let ink = dyn(0x0B0B0F, 0xF3F4F6)
         static let muted = dyn(0x5F6672, 0x9CA3AF)
         static let faint = dyn(0xA1A7B0, 0x6B7280)

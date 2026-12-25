@@ -83,7 +83,7 @@ struct WallSketch: View {
             holes = place(openings, in: rects, scale: scale)
             for (hole, opening) in zip(holes, openings) {
                 context.fill(Path(hole), with: .color(background))
-                drawDeduction(context, in: hole, opening: opening)
+                drawDeduction(context, in: hole, opening: opening, wall: rects.first { $0.intersects(hole) } ?? hole)
             }
             drawResult(context, walls: rects, holes: holes)
         }
@@ -106,13 +106,20 @@ struct WallSketch: View {
         }
     }
 
-    private func drawDeduction(_ context: GraphicsContext, in hole: CGRect, opening: CGSize) {
-        guard hole.width >= 50, hole.height >= 40 else { return }
+    /// „− 1,89 m²“ in einer Zeile: in der Öffnung, ist sie zu schmal, in der Wand darüber; sonst gar nicht.
+    private func drawDeduction(_ context: GraphicsContext, in hole: CGRect, opening: CGSize, wall: CGRect) {
         let milli = Money.roundDiv(Int((opening.width * 1000).rounded()) * Int((opening.height * 1000).rounded()), 10_000) * 10
-        let size: CGFloat = isLarge ? 17 : 15
-        let amount = Text(verbatim: "−\u{00A0}" + Self.quantity(milli)).font(.appFixed(size)).foregroundColor(Palette.muted)
-        context.draw(amount, at: CGPoint(x: hole.midX, y: hole.midY - size * 0.6), anchor: .center)
-        context.draw(Text(verbatim: unit).font(.appFixed(size)).foregroundColor(Palette.muted), at: CGPoint(x: hole.midX, y: hole.midY + size * 0.6), anchor: .center)
+        let text = "−\u{00A0}" + Self.quantity(milli) + "\u{00A0}" + unit
+        let sizes: [CGFloat] = isLarge ? [20, 17] : [15, 14, 13]
+        if let size = sizes.first(where: { ScalePen.width(text, size: $0) + 4 <= hole.width && $0 * 1.4 <= hole.height }) {
+            context.draw(Text(verbatim: text).font(.appFixed(size)).foregroundColor(Palette.muted), at: CGPoint(x: hole.midX, y: hole.midY), anchor: .center)
+            return
+        }
+        let size: CGFloat = isLarge ? 17 : 13
+        let half = ScalePen.width(text, size: size) / 2
+        guard hole.minY - wall.minY >= size + 4, half * 2 + 8 <= wall.width else { return }
+        let x = min(max(hole.midX, wall.minX + half + 4), wall.maxX - half - 4)
+        context.draw(Text(verbatim: text).font(.appFixed(size)).foregroundColor(Palette.onLime), at: CGPoint(x: x, y: hole.minY - size * 0.7), anchor: .center)
     }
 
     /// Das Ergebnis steht im freien Teil links der Öffnungen, so groß, wie es dort passt.
@@ -261,10 +268,22 @@ struct WallMini: View {
                 let hole = CGRect(x: max(wall.minX, wall.maxX - 0.45 * scale - width - shift), y: floor - height, width: width, height: height)
                 context.fill(Path(hole), with: .color(background))
             }
-            let width = x - 3
-            for index in 0..<6 { ScalePen.tick(context, x: 1 + CGFloat(index) * width / 5, y: floor + 3, length: 4, color: Palette.muted) }
+            // Ein Strich je Meter, je Wand ab ihrer linken Kante; sehr lange Wände je 5 oder 10 m.
+            let every = Self.metreStep(scale)
+            for (rect, wall) in zip(rects, walls) {
+                for metre in stride(from: 0, through: Int(wall.width + 0.001), by: every) {
+                    ScalePen.tick(context, x: rect.minX + CGFloat(metre) * scale, y: floor + 3, length: 4, color: Palette.muted)
+                }
+            }
         }
         .frame(width: size.width, height: size.height)
         .accessibilityHidden(true)
+    }
+
+    /// Meter je Strich, sodass die Striche mindestens 3 pt auseinander liegen. `scale`: Punkte je Meter.
+    nonisolated static func metreStep(_ scale: CGFloat) -> Int {
+        var step = 1
+        while scale * CGFloat(step) < 3, step < 1_000_000 { step *= String(step).hasPrefix("1") ? 5 : 2 }
+        return step
     }
 }

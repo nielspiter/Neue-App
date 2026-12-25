@@ -505,10 +505,8 @@
 "more.defaults" = "Ajustes de las facturas";
 "more.fact.missing" = "falta";
 "overview.andTax" = "Resumen y gestor";
-"paywall.title" = "Escriba todos los que necesite.";
-"paywall.line" = "Sin suscripción: 3 documentos y 3 sugerencias a partir de fotos. Lo escrito sigue disponible.";
-"paywall.without" = "sin suscripción";
-"paywall.with" = "sin límite con Plus";
+"paywall.title" = "3 documentos sin suscripción.\nCon Plus, sin límite.";
+"paywall.line" = "Y 3 sugerencias a partir de fotos. La medición, la factura electrónica y sus documentos siguen siempre disponibles.";
 "paywall.perMonth" = "%@ al mes";
 "paywall.terms" = "Primer cargo el %1$@: %2$@ por %3$@. Se renueva automáticamente; puede cancelar en Apple hasta 24 horas antes.";
 "paywall.link.restore" = "Restaurar";
@@ -581,13 +579,11 @@
 "sample.work.showers" = "Cambiar grifos de ducha";
 "sample.work.waitingRoom" = "Azulejos en la sala de espera";
 "sample.work.tap" = "Cambiar grifo de cocina";
-"paywall.f.measure" = "Medición con croquis";
-"paywall.f.xml" = "E-factura en XRechnung";
-"paywall.always" = "siempre incluido";
 "paywall.saves" = "ahorra %@ al año";
 "photo.estimate" = "Estimación de la IA";
 "photo.span" = "de %1$@ a %2$@";
 "photo.safety.watch" = "Atención durante el trabajo: %@.";
+"photo.safety.do" = "%1$@: %2$@";
 "offer.until.one" = "queda 1 día, hasta el %@";
 "offer.until.days" = "quedan %1$d días, hasta el %2$@";
 "customer.call" = "Llamar";

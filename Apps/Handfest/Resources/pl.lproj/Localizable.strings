@@ -505,10 +505,8 @@
 "more.defaults" = "Ustawienia faktur";
 "more.fact.missing" = "brak";
 "overview.andTax" = "Przegląd i księgowy";
-"paywall.title" = "Pisz tyle, ile potrzeba.";
-"paywall.line" = "Bez subskrypcji: 3 dokumenty i 3 propozycje ze zdjęć. Gotowe dokumenty zostają do użytku.";
-"paywall.without" = "bez subskrypcji";
-"paywall.with" = "bez limitu z Plus";
+"paywall.title" = "3 dokumenty bez subskrypcji.\nZ Plus bez limitu.";
+"paywall.line" = "Do tego 3 propozycje ze zdjęć. Obmiar, e-faktura i gotowe dokumenty zostają zawsze do użytku.";
 "paywall.perMonth" = "%@ miesięcznie";
 "paywall.terms" = "Pierwsza opłata %1$@: %2$@ za %3$@. Odnawia się automatycznie, rezygnacja w Apple do 24 godzin przed końcem.";
 "paywall.link.restore" = "Przywróć";
@@ -581,13 +579,11 @@
 "sample.work.showers" = "Wymiana baterii prysznicowych";
 "sample.work.waitingRoom" = "Płytki ścienne w poczekalni";
 "sample.work.tap" = "Wymiana baterii kuchennej";
-"paywall.f.measure" = "Obmiar ze szkicem";
-"paywall.f.xml" = "E-faktura XRechnung";
-"paywall.always" = "zawsze w cenie";
 "paywall.saves" = "oszczędza %@ rocznie";
 "photo.estimate" = "Szacunek AI";
 "photo.span" = "od %1$@ do %2$@";
 "photo.safety.watch" = "Podczas pracy uważaj: %@.";
+"photo.safety.do" = "%1$@: %2$@";
 "offer.until.one" = "jeszcze 1 dzień, do %@";
 "offer.until.days" = "jeszcze %1$d dni, do %2$@";
 "customer.call" = "Zadzwoń";

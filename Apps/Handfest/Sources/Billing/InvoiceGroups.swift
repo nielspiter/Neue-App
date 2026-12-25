@@ -41,7 +41,17 @@ extension BillingStore {
 
     /// Dieselben Rechnungen für die Tagesskala; ihre Summe ist die große Zahl.
     var outstandingEntries: [DayScaleModel.Entry] {
-        outstandingInvoices.map { DayScaleModel.Entry(id: $0.id, due: $0.dueDate, cents: $0.totals.dueCents) }
+        outstandingInvoices.map {
+            DayScaleModel.Entry(id: $0.id, due: $0.dueDate, cents: $0.totals.dueCents,
+                                name: $0.customer.name.isEmpty ? T("doc.noCustomer") : $0.customer.name)
+        }
+    }
+
+    /// Eingegangenes Geld für dieselbe Skala: jede Zahlung an ihrem Tag.
+    static func receivedEntries(_ docs: [BillingDocument]) -> [DayScaleModel.Entry] {
+        docs.filter(\.kind.isInvoice).flatMap { doc in
+            doc.payments.map { DayScaleModel.Entry(id: doc.id, due: $0.date, cents: $0.amountCents, name: doc.customer.name) }
+        }
     }
 }
 

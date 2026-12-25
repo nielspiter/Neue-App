@@ -113,7 +113,8 @@ struct PhotoSuggestionView: View {
         if !analysis.trade.isEmpty {
             Text(analysis.trade).font(.app(.body)).foregroundStyle(Palette.muted).padding(.top, 2)
         }
-        if isDemo { small(T("photo.demo")).padding(.top, 8) }
+        // Ohne eingerichteten Dienst zeigt der Kern ein Beispiel; auf Bildschirmfotos genügt das Wort dafür.
+        if isDemo { small(T(ScreenshotSupport.shotImage == nil ? "photo.demo" : "paper.example")).padding(.top, 8) }
         safety
         if items.isEmpty {
             Text(T("photo.none")).font(.app(.body)).foregroundStyle(Palette.ink).padding(.top, 20)
@@ -135,7 +136,7 @@ struct PhotoSuggestionView: View {
     private var safety: some View {
         if let hazard = analysis.safety.hazardTitle {
             let needsPro = analysis.safety.proOnly || Safety.proOnlyHazards.contains(analysis.safety.hazard)
-            // Ohne eigene Warnung sagt der erste Handgriff, was zu tun ist.
+            // Ohne eigene Warnung sagt der erste Handgriff, was zu tun ist; nur ohne beides steht der allgemeine Satz da.
             let advice = analysis.safety.warning.isEmpty ? analysis.safety.immediateActions.joined(separator: " ") : analysis.safety.warning
             VStack(alignment: .leading, spacing: 0) {
                 Hairline()
@@ -145,8 +146,9 @@ struct PhotoSuggestionView: View {
                         .foregroundStyle(needsPro ? Palette.alert : Palette.ink)
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(T("photo.safety.watch", hazard)).font(.app(.body, .medium)).foregroundStyle(needsPro ? Palette.alert : Palette.ink)
-                        if !advice.isEmpty { Text(advice).font(.app(.subheadline)).foregroundStyle(Palette.ink) }
+                        Text(advice.isEmpty ? T("photo.safety.watch", hazard) : Self.warning(hazard, advice: advice))
+                            .font(.app(.body, .medium))
+                            .foregroundStyle(needsPro ? Palette.alert : Palette.ink)
                         if needsPro { small(T("photo.safety.pro")) }
                     }
                 }
@@ -156,6 +158,12 @@ struct PhotoSuggestionView: View {
             .padding(.top, 16)
             .accessibilityElement(children: .combine)
         }
+    }
+
+    /// „Wasser: Eckventile unter der Spüle zudrehen …“, die Gefahr mit dem Handgriff in einem Satz.
+    static func warning(_ hazard: String, advice: String) -> String {
+        let title: String = hazard.prefix(1).uppercased() + String(hazard.dropFirst())
+        return T("photo.safety.do", title, advice)
     }
 
     private var suggestions: some View {

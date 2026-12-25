@@ -505,10 +505,8 @@
 "more.defaults" = "Definições das faturas";
 "more.fact.missing" = "em falta";
 "overview.andTax" = "Resumo e contabilista";
-"paywall.title" = "Escreva tantos quantos precisar.";
-"paywall.line" = "Sem subscrição: 3 documentos e 3 sugestões a partir de fotos. O que escreveu continua disponível.";
-"paywall.without" = "sem subscrição";
-"paywall.with" = "sem limite com Plus";
+"paywall.title" = "3 documentos sem subscrição.\nIlimitados com Plus.";
+"paywall.line" = "E 3 sugestões a partir de fotos. A medição, a fatura eletrónica e os seus documentos continuam sempre disponíveis.";
 "paywall.perMonth" = "%@ por mês";
 "paywall.terms" = "Primeira cobrança a %1$@: %2$@ por %3$@. Renova-se automaticamente; pode cancelar na Apple até 24 horas antes do fim.";
 "paywall.link.restore" = "Restaurar";
@@ -581,13 +579,11 @@
 "sample.work.showers" = "Trocar torneiras de duche";
 "sample.work.waitingRoom" = "Azulejos na sala de espera";
 "sample.work.tap" = "Trocar torneira da cozinha";
-"paywall.f.measure" = "Medição com esboço";
-"paywall.f.xml" = "E-fatura em XRechnung";
-"paywall.always" = "sempre incluído";
 "paywall.saves" = "poupa %@ por ano";
 "photo.estimate" = "Estimativa da IA";
 "photo.span" = "de %1$@ a %2$@";
 "photo.safety.watch" = "Atenção durante o trabalho: %@.";
+"photo.safety.do" = "%1$@: %2$@";
 "offer.until.one" = "mais 1 dia, até %@";
 "offer.until.days" = "mais %1$d dias, até %2$@";
 "customer.call" = "Ligar";

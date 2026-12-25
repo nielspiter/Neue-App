@@ -95,7 +95,7 @@ private struct PaidHop: View {
         PaidHopDrawing(model: model, cents: moment.cents, paidDay: moment.date, dueDay: due, open: open,
                        isToday: today.days(to: moment.date) == 0, isLarge: typeSize.isAccessibilitySize,
                        hop: reduceMotion ? 1 : hop, check: reduceMotion ? 1 : check)
-            .frame(height: 252)
+            .frame(height: typeSize.isAccessibilitySize ? 288 : 272)
             .opacity(reduceMotion ? Double(check) : 1)
             .accessibilityElement()
             .accessibilityLabel(model.text)
@@ -136,7 +136,7 @@ private struct PaidHopDrawing: View, Animatable {
         }
     }
 
-    private static let base: CGFloat = 196
+    private static let base: CGFloat = 208
     private static let tick: CGFloat = 10
     private static let paidX: CGFloat = 174
     private static let bottom: CGFloat = base - 6
@@ -188,29 +188,38 @@ private struct PaidHopDrawing: View, Animatable {
         }
     }
 
+    /// Unter den Daten, damit kein Montag neben „Heute“ fehlt.
     private var capsule: CGRect {
         let text = isToday ? T("scale.today") : ScalePen.shortDate(paidDay)
         let width = max(54, ScalePen.width(text, size: labelSize, weight: .semibold) + 18)
-        let height: CGFloat = isLarge ? 32 : 24
-        return CGRect(x: Self.paidX - width / 2, y: Self.base + 14, width: width, height: height)
+        return CGRect(x: Self.paidX - width / 2, y: dateY + dateSize / 2 + 7, width: width, height: isLarge ? 32 : 24)
+    }
+
+    private var dateY: CGFloat { Self.base + Self.tick + 9 + dateSize / 2 }
+
+    /// Platz eines Datums unter der Achse, neben dem Strich des Zahltags.
+    private func dateRect(_ text: String, day: Int) -> CGRect {
+        let width = ScalePen.width(text, size: dateSize)
+        let middle = ScalePen.beside(x(day), half: width / 2, line: Self.paidX)
+        return CGRect(x: max(6, middle - width / 2), y: dateY - dateSize / 2, width: width, height: dateSize)
     }
 
     private var originLabel: CGRect {
         guard model.late != 0, let dueDay else { return .null }
-        let width = ScalePen.width(ScalePen.shortDate(dueDay), size: dateSize)
-        return CGRect(x: max(6, x(model.originDay) - width / 2), y: capsule.minY, width: width, height: capsule.height)
+        return dateRect(ScalePen.shortDate(dueDay), day: model.originDay)
     }
 
     private func drawDate(_ context: GraphicsContext, _ text: String, day: Int, size: CGSize) {
-        let width = ScalePen.width(text, size: dateSize)
-        let rect = CGRect(x: x(day) - width / 2, y: capsule.minY, width: width, height: capsule.height)
-        guard rect.minX > 4, rect.maxX < size.width - 4 else { return }
-        guard !rect.insetBy(dx: -6, dy: 0).intersects(capsule), !rect.insetBy(dx: -6, dy: 0).intersects(originLabel) else { return }
+        let rect = dateRect(text, day: day)
+        // Heute steht schon in der Kapsel, der Fälligkeitstag schon an seiner Säule.
+        guard day != 0, rect.maxX < size.width - 4, !rect.insetBy(dx: -6, dy: 0).intersects(originLabel) else { return }
+        guard x(day) - rect.width / 2 > 4 else { return }
         context.draw(Text(text).font(.appFixed(dateSize)).foregroundColor(Palette.muted), at: CGPoint(x: rect.midX, y: rect.midY), anchor: .center)
     }
 
     private func drawCapsule(_ context: GraphicsContext) {
-        ScalePen.capsule(context, text: isToday ? T("scale.today") : ScalePen.shortDate(paidDay), in: capsule, size: labelSize)
+        ScalePen.today(context, x: Self.paidX, from: Self.base, capsule: capsule,
+                       text: isToday ? T("scale.today") : ScalePen.shortDate(paidDay), size: labelSize)
     }
 
     private func drawOthers(_ context: GraphicsContext, _ others: DayScaleModel, largest: Int, column: CGFloat) {
@@ -237,7 +246,7 @@ private struct PaidHopDrawing: View, Animatable {
     private func drawOrigin(_ context: GraphicsContext, column: CGFloat) {
         let rect = CGRect(x: x(model.originDay) - 10, y: Self.bottom - column, width: 20, height: column)
         context.stroke(Path(roundedRect: rect, cornerRadius: 6), with: .color(Palette.faint), style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
-        guard let dueDay, !originLabel.insetBy(dx: -4, dy: 0).intersects(capsule) else { return }
+        guard let dueDay else { return }
         context.draw(Text(ScalePen.shortDate(dueDay)).font(.appFixed(dateSize)).foregroundColor(Palette.muted),
                      at: CGPoint(x: originLabel.midX, y: originLabel.midY), anchor: .center)
     }
@@ -264,15 +273,16 @@ private struct PaidHopDrawing: View, Animatable {
         var y = top - 38
         if model.late != 0 {
             let from = CGPoint(x: x(model.originDay), y: top - 8)
-            let to = CGPoint(x: Self.paidX, y: top - 28)
-            let control = CGPoint(x: (from.x + to.x) / 2, y: top - 72)
+            // Die Spitze endet deutlich über dem Haken auf der Säule.
+            let to = CGPoint(x: Self.paidX, y: top - 36)
+            let control = CGPoint(x: (from.x + to.x) / 2, y: top - 78)
             var arc = Path()
             arc.move(to: from)
             arc.addQuadCurve(to: to, control: control)
             context.stroke(arc.trimmedPath(from: 0, to: hop), with: .color(Palette.ink), style: StrokeStyle(lineWidth: 1.7, lineCap: .round))
             if hop >= 1 { drawTip(context, at: to, from: control) }
             middle = control.x
-            y = top - 60
+            y = top - 67
         }
         let width = ScalePen.width(model.text, size: labelSize + 1)
         middle = min(max(middle, 20 + width / 2), max(20 + width / 2, size.width - 20 - width / 2))

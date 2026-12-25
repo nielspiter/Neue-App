@@ -39,7 +39,7 @@ struct MoreView: View {
 
     @ViewBuilder
     private var business: some View {
-        link(T("more.letterhead.edit"), isStrong: true) { CompanyForm() }
+        link(T("more.letterhead.edit"), isStrong: true) { CompanyForm().subpage(T("more.company")) }
         link(T("articles.title"), value: store.articles.isEmpty ? "" : "\(store.articles.count)") { ArticlesView() }
         NavigationLink { InvoiceDefaultsView() } label: {
             MoreRow(title: T("more.defaults"), value: T("more.grid.days", store.company.paymentDays).unbroken, termDays: store.company.paymentDays)
@@ -76,11 +76,8 @@ struct MoreView: View {
         ) { EmptyView() }
             .scrollContentBackground(.hidden)
             .background(Palette.soft.ignoresSafeArea())
-            .navigationTitle(T("more.core"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar(.visible, for: .navigationBar)
+            .subpage(T("more.core"))
     }
-
 }
 
 /// So steht der Betrieb auf jeder Rechnung: Name, Anschrift, Steuernummern und Konto, flach auf hellem Grund.
@@ -185,9 +182,7 @@ struct InvoiceDefaultsView: View {
         }
         .scrollContentBackground(.hidden)
         .background(Palette.soft.ignoresSafeArea())
-        .navigationTitle(T("more.defaults"))
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar(.visible, for: .navigationBar)
+        .subpage(T("more.defaults"))
     }
 
     private func binding<Value>(_ path: WritableKeyPath<Company, Value>) -> Binding<Value> {
@@ -227,7 +222,7 @@ struct CompanyForm: View {
             Section {
                 PartyFields(party: $company.party)
             } footer: {
-                Text(T("company.footer"))
+                Text(T("company.footer").keepsHyphen)
             }
             Section {
                 TextField(T("party.taxNumber"), text: $company.party.taxNumber)
@@ -244,13 +239,12 @@ struct CompanyForm: View {
             } header: {
                 Text(T("more.bank"))
             } footer: {
-                Text(T("bank.footer"))
+                Text(T("bank.footer").keepsHyphen)
             }
             LogoSection(company: $company)
         }
         .navigationTitle(T("more.company"))
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar(.visible, for: .navigationBar)
         .scrollContentBackground(.hidden)
         .background(Palette.soft.ignoresSafeArea())
         .onAppear {
@@ -296,18 +290,11 @@ struct ArticlesView: View {
                 ids.forEach(store.deleteArticle)
             }
         }
-        .navigationTitle(T("articles.title"))
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar(.visible, for: .navigationBar)
         .scrollContentBackground(.hidden)
         .background(Palette.soft.ignoresSafeArea())
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button {
-                    editing = LineItem(title: "", unitPriceCents: 0, tax: store.company.isSmallBusiness ? .smallBusiness : .full)
-                } label: {
-                    Image(systemName: "plus").accessibilityLabel(T("item.add"))
-                }
+        .subpage(T("articles.title")) {
+            HeaderButton(symbol: "plus", label: T("item.add")) {
+                editing = LineItem(title: "", unitPriceCents: 0, tax: store.company.isSmallBusiness ? .smallBusiness : .full)
             }
         }
         .sheet(item: $editing) { item in
@@ -348,11 +335,9 @@ struct OverviewView: View {
             }
             CSVExportSection()
         }
-        .navigationTitle(T("overview.title"))
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar(.visible, for: .navigationBar)
         .scrollContentBackground(.hidden)
         .background(Palette.soft.ignoresSafeArea())
+        .subpage(T("overview.title"))
     }
 }
 
@@ -381,11 +366,9 @@ struct LanguageView: View {
                 Text(T("language.footer"))
             }
         }
-        .navigationTitle(T("language.title"))
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar(.visible, for: .navigationBar)
         .scrollContentBackground(.hidden)
         .background(Palette.soft.ignoresSafeArea())
+        .subpage(T("language.title"))
     }
 }
 

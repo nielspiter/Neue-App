@@ -1,7 +1,8 @@
 import SwiftUI
 import PhotoCore
 
-/// Bereich „Angebote“: oben die Summe der Angebote, auf die der Betrieb wartet, darunter genau diese mit ihrer Gültigkeit.
+/// Bereich „Angebote“: oben die Summe der Angebote, auf die der Betrieb wartet, darunter genau diese mit ihrer
+/// Gültigkeit auf einer gemeinsamen Zeitachse.
 /// Dann „Zugesagt“ (daraus wird die Rechnung), Entwürfe und Erledigtes. Beim Suchen eine flache Liste mit Zustand.
 struct OfferListView: View {
     @Environment(BillingStore.self) private var store
@@ -105,10 +106,12 @@ struct OfferListView: View {
         let docs = self.docs(in: group)
         if !docs.isEmpty {
             GroupTitle(title: group.title)
+            let axis = OfferAxis(docs.map { OfferAxis.span(of: $0, today: store.today) })
+            if group == .waiting { OfferRuler(axis: axis, today: store.today).padding(.top, 14) }
             ForEach(docs) { doc in
                 let isLast = doc.id == docs.last?.id
                 switch group {
-                case .waiting: waitingRow(doc, isLast: isLast)
+                case .waiting: waitingRow(doc, axis: axis, isLast: isLast)
                 case .accepted: acceptedRow(doc, isLast: isLast)
                 case .drafts: plainRow(doc, subtitle: work(doc), color: Palette.muted, isLast: isLast)
                 case .done: plainRow(doc, subtitle: doneText(doc), color: Palette.muted, isLast: isLast)
@@ -134,12 +137,20 @@ struct OfferListView: View {
         .buttonStyle(.plain)
     }
 
-    private func waitingRow(_ doc: BillingDocument, isLast: Bool) -> some View {
+    /// Unter Name und Betrag die Gültigkeit, für alle Angebote auf derselben Achse.
+    private func waitingRow(_ doc: BillingDocument, axis: OfferAxis, isLast: Bool) -> some View {
         NavigationLink(value: DocRoute(id: doc.id)) {
             VStack(alignment: .leading, spacing: 0) {
                 LedgerRow(title: name(doc), subtitle: work(doc), amount: doc.totals.grossCents.euro, showsDivider: false)
                 if let end = doc.dueDate {
-                    ValidityScale(validity: OfferValidity(offer: doc, end: end, today: store.today), end: end).padding(.bottom, 12)
+                    let validity = OfferValidity(end: end, today: store.today)
+                    OfferStrip(axis: axis, span: OfferAxis.span(of: doc, today: store.today), isSoon: validity.isSoon)
+                    Text(validity.text(until: ScalePen.shortDate(end)))
+                        .font(.app(.subheadline, validity.isSoon ? .semibold : .regular))
+                        .monospacedDigit()
+                        .foregroundStyle(validity.isExpired ? Palette.alert : (validity.isSoon ? Palette.ink : Palette.muted))
+                        .padding(.top, 5)
+                        .padding(.bottom, 13)
                 }
                 if !isLast { Hairline() }
             }

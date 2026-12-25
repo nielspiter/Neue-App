@@ -115,29 +115,100 @@ final class BlattTests: XCTestCase {
     }
 
     func testOfferValidityCountsTheDaysLeft() {
-        var offer = BillingDocument(kind: .offer, number: "AN-1", issueDate: Cases.date(2026, 11, 15))
-        offer.dueDate = Cases.date(2026, 12, 15)
         let end = Cases.date(2026, 12, 15)
-        let five = OfferValidity(offer: offer, end: end, today: Cases.date(2026, 12, 10))
+        let five = OfferValidity(end: end, today: Cases.date(2026, 12, 10))
         XCTAssertEqual(five.daysLeft, 5)
-        XCTAssertEqual(five.ticksLeft, 5)
-        XCTAssertEqual(OfferValidity(offer: offer, end: end, today: Cases.date(2026, 12, 14)).text, T("offer.valid.one"))
-        XCTAssertEqual(OfferValidity(offer: offer, end: end, today: end).text, T("offer.valid.today"))
-        let expired = OfferValidity(offer: offer, end: end, today: Cases.date(2026, 12, 16))
+        XCTAssertTrue(five.isSoon)
+        XCTAssertEqual(OfferValidity(end: end, today: Cases.date(2026, 12, 14)).text, T("offer.valid.one"))
+        XCTAssertEqual(OfferValidity(end: end, today: end).text, T("offer.valid.today"))
+        let expired = OfferValidity(end: end, today: Cases.date(2026, 12, 16))
         XCTAssertTrue(expired.isExpired)
-        XCTAssertEqual(expired.ticksLeft, 0)
+        XCTAssertFalse(expired.isSoon)
     }
 
     func testExpiringOfferNamesItsLastDay() {
-        var offer = BillingDocument(kind: .offer, number: "AN-1", issueDate: Cases.date(2026, 11, 15))
         let end = Cases.date(2026, 12, 15)
-        offer.dueDate = end
-        func validity(_ day: Int) -> OfferValidity { OfferValidity(offer: offer, end: end, today: Cases.date(2026, 12, day)) }
+        func validity(_ day: Int) -> OfferValidity { OfferValidity(end: end, today: Cases.date(2026, 12, day)) }
         XCTAssertEqual(validity(10).text(until: "15.12."), T("offer.until.days", 5, "15.12."))
         XCTAssertEqual(validity(14).text(until: "15.12."), T("offer.until.one", "15.12."))
         XCTAssertEqual(validity(15).text(until: "15.12."), T("offer.valid.today"))
         XCTAssertEqual(validity(16).text(until: "15.12."), T("offer.state.expired"))
         XCTAssertEqual([7, 8, 15, 16].map { validity($0).isSoon }, [false, true, true, false])
+    }
+
+    func testOffersShareOneAxisWithToday() {
+        let today = Cases.date(2026, 12, 10)
+        var offer = BillingDocument(kind: .offer, number: "AN-1", issueDate: Cases.date(2026, 11, 20))
+        offer.dueDate = Cases.date(2026, 12, 30)
+        let span = OfferAxis.span(of: offer, today: today)
+        XCTAssertEqual(span, OfferAxis.Span(from: -20, to: 20))
+        let axis = OfferAxis([span, OfferAxis.Span(from: -5, to: 3)])
+        XCTAssertEqual([axis.first, axis.last], [-20, 20])
+        XCTAssertEqual(axis.x(0, width: 200), 100, accuracy: 0.01, "Heute liegt für alle Angebote an derselben Stelle")
+        XCTAssertEqual(axis.x(99, width: 200), 200, accuracy: 0.01)
+        XCTAssertEqual(axis.x(-99, width: 200), 0, accuracy: 0.01)
+        let short = OfferAxis([])
+        XCTAssertEqual([short.first, short.last], [-7, 14], "auch ohne Angebote liegt Heute auf der Achse")
+    }
+
+    func testReceivedMoneyStandsOnTheAxisButNotInTheSum() {
+        let today = Cases.date(2026, 12, 10)
+        let open = DayScaleModel.Entry(id: UUID(), due: Cases.date(2026, 12, 14), cents: 5_000, name: "Lenz")
+        let paid = DayScaleModel.Entry(id: UUID(), due: Cases.date(2026, 12, 8), cents: 9_000, name: "Wagner")
+        let long = DayScaleModel.Entry(id: UUID(), due: Cases.date(2026, 10, 1), cents: 7_000, name: "Alt")
+        let model = DayScaleModel([open], received: [paid, long], today: today)
+        XCTAssertEqual(model.totalCents, 5_000)
+        XCTAssertEqual(model.received.map(\.day), [-2], "was länger her ist, steht nicht mehr auf der Achse")
+        XCTAssertEqual(model.received.map(\.title), ["Wagner"])
+        XCTAssertFalse(model.received[0].isOverdue)
+        XCTAssertEqual(model.height(of: model.received[0], tallest: 90), 90, accuracy: 0.01)
+        XCTAssertEqual(model.height(of: model.bars[0], tallest: 90), 50, accuracy: 0.01)
+    }
+
+    func testBarsCarryTheirCustomers() {
+        let today = Cases.date(2026, 12, 10)
+        func entry(_ name: String) -> DayScaleModel.Entry { .init(id: UUID(), due: today, cents: 100, name: name) }
+        XCTAssertEqual(DayScaleModel([entry("Lenz"), entry("Lenz")], today: today).bars[0].title, "Lenz")
+        XCTAssertEqual(DayScaleModel([entry("Lenz"), entry("Wagner")], today: today).bars[0].title, "Lenz +1")
+        XCTAssertEqual(DayScaleModel.shortName("Hausverwaltung Sonnenhof Nord GmbH"), "Hausverwaltung")
+        XCTAssertEqual(DayScaleModel.shortName("Donaudampfschifffahrtsgesellschaft").count, 22)
+    }
+
+    func testCustomerNamesNeverOverlap() {
+        typealias Flag = DayScaleModel.Flag
+        let apart = [Flag(x: 0, width: 40, weight: 1), Flag(x: 100, width: 40, weight: 1)]
+        XCTAssertEqual(DayScaleModel.lanes(apart, most: 3), [0, 0])
+        let close = [Flag(x: 0, width: 80, weight: 9), Flag(x: 30, width: 80, weight: 1), Flag(x: 60, width: 80, weight: 5)]
+        XCTAssertEqual(DayScaleModel.lanes(close, most: 3), [2, 1, 0])
+        XCTAssertEqual(DayScaleModel.lanes(close, most: 2), [1, nil, 0], "der kleinste Betrag gibt seinen Namen zuerst auf")
+        XCTAssertEqual(DayScaleModel.lanes([], most: 2), [])
+    }
+
+    func testNextStepIsWhatIsMissing() throws {
+        let store = BillingStore(fileURL: nil)
+        store.replaceAll(with: SampleData.make())
+        let offer = try XCTUnwrap(store.offers.first { $0.customer.name == SampleData.finalCustomer })
+        XCTAssertEqual(store.nextStep(forOffer: offer.id), .write(offer: offer.id, isFinal: true))
+        let customer = try XCTUnwrap(store.customers.first { $0.party.name == SampleData.finalCustomer })
+        XCTAssertEqual(store.nextStep(for: customer), .write(offer: offer.id, isFinal: true))
+        let late = try XCTUnwrap(store.invoices.first { store.status(of: $0) == .overdue })
+        let debtor = try XCTUnwrap(store.customers.first { $0.party.name == late.customer.name })
+        XCTAssertEqual(store.nextStep(for: debtor), .remind(late.id), "eine überfällige Rechnung geht vor")
+    }
+
+    func testSketchTicksAreWholeMetres() {
+        XCTAssertEqual(WallMini.metreStep(12), 1)
+        XCTAssertEqual(WallMini.metreStep(1), 5)
+        XCTAssertEqual(WallMini.metreStep(0.4), 10)
+    }
+
+    func testEInvoiceStaysOnOneLine() {
+        XCTAssertEqual("Die E-Rechnung".keepsHyphen, "Die E-\u{2060}Rechnung")
+        XCTAssertEqual("AN-1 und PDF".keepsHyphen, "AN-1 und PDF")
+    }
+
+    func testSafetyNoteSaysWhatToDo() {
+        XCTAssertEqual(PhotoSuggestionView.warning("wasser", advice: "Hahn zudrehen"), T("photo.safety.do", "Wasser", "Hahn zudrehen"))
     }
 
     func testJobShareAddsUpToTheOrder() throws {

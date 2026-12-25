@@ -287,7 +287,7 @@
 "hazard.electrical" = "Strom";
 "hazard.gas" = "Gas";
 "hazard.structural" = "die Statik";
-"hazard.asbestos" = "möglichen Asbest";
+"hazard.asbestos" = "möglicher Asbest";
 "hazard.water" = "Wasser";
 "hazard.mold" = "Schimmel";
 "hazard.height" = "Arbeit in der Höhe";
@@ -505,10 +505,8 @@
 "more.defaults" = "Vorgaben für Rechnungen";
 "more.fact.missing" = "fehlt noch";
 "overview.andTax" = "Übersicht und Steuerberater";
-"paywall.title" = "Schreiben Sie so viele, wie Sie brauchen.";
-"paywall.line" = "Ohne Abo: 3 Dokumente und 3 Vorschläge aus Fotos. Ihre Dokumente bleiben immer nutzbar.";
-"paywall.without" = "ohne Abo";
-"paywall.with" = "mit Plus ohne Ende";
+"paywall.title" = "Ohne Abo 3 Dokumente.\nMit Plus unbegrenzt.";
+"paywall.line" = "Dazu 3 Vorschläge aus Fotos. Aufmaß, E-Rechnung und Ihre fertigen Dokumente bleiben immer nutzbar.";
 "paywall.perMonth" = "%@ im Monat";
 "paywall.terms" = "Erste Abbuchung am %1$@: %2$@ pro %3$@. Verlängert sich automatisch, bei Apple kündbar bis 24 Stunden vor Ablauf.";
 "paywall.link.restore" = "Wiederherstellen";
@@ -581,13 +579,11 @@
 "sample.work.showers" = "Duscharmaturen tauschen";
 "sample.work.waitingRoom" = "Wandfliesen im Wartezimmer";
 "sample.work.tap" = "Küchenarmatur tauschen";
-"paywall.f.measure" = "Aufmaß mit Skizze";
-"paywall.f.xml" = "E-Rechnung als XRechnung";
-"paywall.always" = "immer dabei";
 "paywall.saves" = "spart %@ im Jahr";
 "photo.estimate" = "KI-Schätzung";
 "photo.span" = "%1$@ bis %2$@";
-"photo.safety.watch" = "Achten Sie bei dieser Arbeit auf %@.";
+"photo.safety.watch" = "Vorsicht bei dieser Arbeit: %@.";
+"photo.safety.do" = "%1$@: %2$@";
 "offer.until.one" = "noch 1 Tag, bis %@";
 "offer.until.days" = "noch %1$d Tage, bis %2$@";
 "customer.call" = "Anrufen";

@@ -147,27 +147,19 @@ struct JobSteps: Equatable {
                     return step
                 }
                 step.title = T("offers.group.waiting")
-                if let end = offer.dueDate { step.detail = OfferValidity(offer: offer, end: end, today: today).text }
+                if let end = offer.dueDate { step.detail = OfferValidity(end: end, today: today).text }
             }
         }
         return step
     }
 }
 
-/// Wie lange ein Angebot noch gilt, auf 30 Teilstriche umgerechnet.
+/// Wie lange ein Angebot noch gilt.
 struct OfferValidity: Equatable {
-    static let ticks = 30
     /// Tage bis zum letzten gültigen Tag; negativ = abgelaufen.
     let daysLeft: Int
-    /// So viele Striche (von rechts) stehen für die übrige Zeit.
-    let ticksLeft: Int
 
-    init(offer: BillingDocument, end: Date, today: Date) {
-        daysLeft = today.days(to: end)
-        let total = max(1, offer.issueDate.days(to: end))
-        let left = daysLeft < 0 ? 0 : (total == Self.ticks ? daysLeft : Money.roundDiv(daysLeft * Self.ticks, total))
-        ticksLeft = min(Self.ticks, daysLeft > 0 ? max(1, left) : left)
-    }
+    init(end: Date, today: Date) { daysLeft = today.days(to: end) }
 
     var isExpired: Bool { daysLeft < 0 }
     /// Läuft in den nächsten sieben Tagen ab.

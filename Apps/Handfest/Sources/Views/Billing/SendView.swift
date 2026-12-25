@@ -8,6 +8,8 @@ struct SendView: View {
     @Environment(BillingStore.self) private var store
     @Environment(Navigator.self) private var navigator
     let documentID: UUID
+    /// Liegt als Blatt über der Liste (Erinnerung): Kreuz statt Pfeil.
+    var isSheet = false
 
     private struct ShareTarget: Identifiable {
         let id = UUID()
@@ -58,25 +60,7 @@ struct SendView: View {
         } footer: {
             footer(doc, company: company, now)
         }
-        .navigationTitle(T("send.title"))
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Menu {
-                    Button(T("editor.preview"), systemImage: "doc.richtext") { showPreview = true }
-                    if now.shareXML || now.isBlocked, now.allowsPDFOnly, !pdfOnly.isEmpty {
-                        Button(T("send.share.pdfOnly"), systemImage: "doc") { startShare(pdfOnly, doc) }
-                    }
-                    if !now.isBlocked, !files.isEmpty, MailComposer.canSend || now.step == .remind {
-                        Button(T("send.share.other"), systemImage: "square.and.arrow.up") { startShare(files, doc) }
-                    }
-                } label: {
-                    Image(systemName: "ellipsis")
-                        .foregroundStyle(Palette.ink)
-                        .accessibilityLabel(T("editor.more"))
-                }
-            }
-        }
+        .modifier(SendHeader(isSheet: isSheet, close: { dismiss() }, menu: menu(doc, now)))
         .task(id: FileKey(doc: doc, company: company, xml: now.shareXML)) {
             files = SendFiles.write(doc: doc, company: company, includeXML: now.shareXML)
             pdfOnly = files.filter { $0.pathExtension.lowercased() == "pdf" }
@@ -120,6 +104,20 @@ struct SendView: View {
         }
         .onAppear {
             if ScreenshotSupport.shotOpen == "sendMissing" { showAllChecks = true }
+        }
+    }
+
+    private func menu(_ doc: BillingDocument, _ now: SendSituation) -> some View {
+        Menu {
+            Button(T("editor.preview"), systemImage: "eye") { showPreview = true }
+            if now.shareXML || now.isBlocked, now.allowsPDFOnly, !pdfOnly.isEmpty {
+                Button(T("send.share.pdfOnly"), systemImage: "doc") { startShare(pdfOnly, doc) }
+            }
+            if !now.isBlocked, !files.isEmpty, MailComposer.canSend || now.step == .remind {
+                Button(T("send.share.other"), systemImage: "square.and.arrow.up") { startShare(files, doc) }
+            }
+        } label: {
+            RoundIcon(symbol: "ellipsis").accessibilityLabel(T("editor.more"))
         }
     }
 
@@ -252,7 +250,7 @@ struct SendView: View {
             })) {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(T("send.xrechnung.attach")).font(.app(.body)).foregroundStyle(Palette.ink)
-                    Text(T("send.xrechnung.sub")).font(.app(.subheadline)).foregroundStyle(Palette.muted)
+                    Text(T("send.xrechnung.sub").keepsHyphen).font(.app(.subheadline)).foregroundStyle(Palette.muted)
                 }
             }
             .toggleStyle(InkSwitchStyle())
@@ -268,7 +266,7 @@ struct SendView: View {
                 .foregroundStyle(Palette.ink)
                 .frame(minWidth: 18)
                 .accessibilityHidden(true)
-            Text(T("check.\(item.key.rawValue)")).font(.app(.subheadline)).foregroundStyle(Palette.muted)
+            Text(T("check.\(item.key.rawValue)").keepsHyphen).font(.app(.subheadline)).foregroundStyle(Palette.muted)
             Spacer(minLength: 0)
         }
         .padding(.vertical, 10)
@@ -285,7 +283,7 @@ struct SendView: View {
         return Button { fix(item.key) } label: {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(T("send.missingItem", T("check.\(item.key.rawValue)")))
+                    Text(T("send.missingItem", T("check.\(item.key.rawValue)")).keepsHyphen)
                         .foregroundStyle(Palette.alert)
                     Text(isFixed ? T(isHeldByPayment(doc) ? "lock.paid" : "lock.gap") : fixHint(item.key, doc))
                         .font(.app(.subheadline))
@@ -404,6 +402,23 @@ struct SendView: View {
         let doc: BillingDocument
         let company: Company
         let xml: Bool
+    }
+}
+
+/// Kopf von „Senden“: als Unterseite mit Pfeil, als Blatt mit Kreuz; das Menü bleibt dabei.
+private struct SendHeader<MenuButton: View>: ViewModifier {
+    let isSheet: Bool
+    let close: () -> Void
+    let menu: MenuButton
+
+    func body(content: Content) -> some View {
+        if isSheet {
+            content
+                .safeAreaInset(edge: .top, spacing: 0) { SheetHeader(title: T("send.title"), onClose: close) { menu } }
+                .toolbar(.hidden, for: .navigationBar)
+        } else {
+            content.subpage(T("send.title")) { menu }
+        }
     }
 }
 

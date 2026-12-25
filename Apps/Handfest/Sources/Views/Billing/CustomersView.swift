@@ -146,6 +146,7 @@ struct CustomerDetailView: View {
     @Environment(\.openURL) private var openURL
     let customerID: UUID
     @State private var editing = false
+    @State private var remindID: UUID?
 
     /// `tel:` oder `sms:` mit der Nummer des Kunden; `nil`, wenn darin keine Ziffer steht.
     static func contactURL(_ scheme: String, _ phone: String) -> URL? {
@@ -158,14 +159,8 @@ struct CustomerDetailView: View {
     var body: some View {
         if let customer = store.data.customers.first(where: { $0.id == customerID }) {
             page(customer)
-                .navigationTitle("")
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar(.visible, for: .navigationBar)
-                .toolbar {
-                    ToolbarItem(placement: .topBarTrailing) {
-                        Button(T("common.edit")) { editing = true }
-                    }
-                }
+                .subpage("") { menu(customer) }
+                .remindSheet($remindID)
                 .sheet(isPresented: $editing) {
                     NavigationStack { CustomerForm(customer: customer, isNew: false) }
                 }
@@ -178,8 +173,9 @@ struct CustomerDetailView: View {
         let docs = store.documents(for: customer)
         return FooterPage {
             VStack(alignment: .leading, spacing: 0) {
-                VStack(alignment: .leading, spacing: 16) {
+                SideBySide(alignment: .top) {
                     contact(customer.party)
+                } trailing: {
                     reach(customer.party)
                 }
                 .padding(.horizontal, 20)
@@ -200,22 +196,40 @@ struct CustomerDetailView: View {
                 .padding(.horizontal, 20)
             }
         } footer: {
-            PillPair {
-                Button(T("customer.newInvoice")) { start(.invoice, for: customer) }
-            } second: {
-                Button(T("customer.newOffer")) { start(.offer, for: customer) }
+            // Genau ein Hauptknopf: was bei diesem Kunden dran ist, sonst eine neue Rechnung.
+            if let step = store.nextStep(for: customer) {
+                Button(step.title) { take(step) }.buttonStyle(InkPillStyle())
+            } else {
+                Button(T("customer.newInvoice")) { start(.invoice, for: customer) }.buttonStyle(InkPillStyle())
             }
         }
     }
 
-    /// Den Kunden direkt erreichen; ohne Telefonnummer steht hier nichts.
+    private func menu(_ customer: Customer) -> some View {
+        Menu {
+            Button(T("customer.newInvoice"), systemImage: "doc.text") { start(.invoice, for: customer) }
+            Button(T("customer.newOffer"), systemImage: "text.bubble") { start(.offer, for: customer) }
+            Button(T("common.edit"), systemImage: "pencil") { editing = true }
+        } label: {
+            RoundIcon(symbol: "ellipsis").accessibilityLabel(T("editor.more"))
+        }
+    }
+
+    private func take(_ step: NextStep) {
+        switch step {
+        case .remind(let id): remindID = id
+        case .write(let id, _), .openDraft(let id):
+            if let invoice = store.convertToInvoice(id) { navigator.open(invoice) }
+        }
+    }
+
+    /// Den Kunden direkt erreichen, als zwei kleine runde Knöpfe neben dem Namen; ohne Telefonnummer steht hier nichts.
     @ViewBuilder
     private func reach(_ party: Party) -> some View {
         if let call = Self.contactURL("tel", party.phone), let message = Self.contactURL("sms", party.phone) {
-            PillPair {
-                Button { openURL(call) } label: { Label(T("customer.call"), systemImage: "phone") }
-            } second: {
-                Button { openURL(message) } label: { Label(T("customer.message"), systemImage: "message") }
+            HStack(spacing: 10) {
+                HeaderButton(symbol: "phone", label: T("customer.call")) { openURL(call) }
+                HeaderButton(symbol: "message", label: T("customer.message")) { openURL(message) }
             }
         }
     }
@@ -251,7 +265,9 @@ struct CustomerDetailView: View {
                 }
                 .padding(.horizontal, 20)
                 .accessibilityElement(children: .combine)
-                DayScale(entries: outstanding.map { DayScaleModel.Entry(id: $0.id, due: $0.dueDate, cents: $0.totals.dueCents) }, today: store.today) { ids in
+                // Alles ein Kunde: An den Säulen steht der Betrag statt des Namens.
+                DayScale(entries: outstanding.map { DayScaleModel.Entry(id: $0.id, due: $0.dueDate, cents: $0.totals.dueCents) },
+                         received: BillingStore.receivedEntries(docs), today: store.today, caption: { $0.cents.wholeEuro }) { ids in
                     if let id = ids.first, let doc = store.document(id) { navigator.open(doc) }
                 }
                 .padding(.top, 16)

@@ -166,3 +166,42 @@ extension BillingStore {
         return JobTimeline.build(offer: offer, invoices: invoices(fromOffer: offerID), today: today ?? self.today)
     }
 }
+
+/// Was bei einem Auftrag oder Kunden als Nächstes zu tun ist: der eine Hauptknopf seiner Seite.
+enum NextStep: Equatable {
+    /// Rechnung überfällig: erinnern.
+    case remind(UUID)
+    /// Angebot (Kennung) abrechnen; `isFinal`, wenn es schon Abschläge gab.
+    case write(offer: UUID, isFinal: Bool)
+    /// Die Rechnung zum Angebot ist angefangen, aber nicht gesendet.
+    case openDraft(offer: UUID)
+
+    var title: String {
+        switch self {
+        case .remind: T("job.sendReminder")
+        case .write(_, let isFinal): T(isFinal ? "job.writeFinal" : "offer.convert")
+        case .openDraft: T("offer.openInvoice")
+        }
+    }
+}
+
+extension BillingStore {
+    func nextStep(forOffer offerID: UUID) -> NextStep? {
+        guard let offer = document(offerID), let line = timeline(forOffer: offerID) else { return nil }
+        if let overdue = line.overdueInvoiceID { return .remind(overdue) }
+        guard offer.decision != .declined else { return nil }
+        if let last = finalInvoice(for: offerID) { return last.sentAt == nil ? .openDraft(offer: offerID) : nil }
+        return .write(offer: offerID, isFinal: !partialInvoices(for: offerID).isEmpty)
+    }
+
+    /// Beim Kunden zählt zuerst eine überfällige Rechnung, dann ein zugesagter Auftrag, der noch abzurechnen ist. `nil`: nichts offen.
+    func nextStep(for customer: Customer) -> NextStep? {
+        let docs = documents(for: customer)
+        let overdue = docs.filter { $0.kind.isInvoice && status(of: $0) == .overdue }
+        if let oldest = overdue.min(by: { ($0.dueDate ?? .distantPast) < ($1.dueDate ?? .distantPast) }) { return .remind(oldest.id) }
+        for offer in docs where offer.kind == .offer && (offer.decision == .accepted || !partialInvoices(for: offer.id).isEmpty) {
+            if let step = nextStep(forOffer: offer.id) { return step }
+        }
+        return nil
+    }
+}

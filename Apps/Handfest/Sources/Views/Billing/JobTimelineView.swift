@@ -18,8 +18,8 @@ struct JobTimelineView: View {
     }
 
     private func content(_ offer: BillingDocument, _ line: JobTimeline) -> some View {
-        let action = mainAction(offer, line)
-        return FooterPage(showsFooter: action != nil) {
+        let step = store.nextStep(forOffer: offer.id)
+        return FooterPage(showsFooter: step != nil) {
             VStack(alignment: .leading, spacing: 0) {
                 header(offer)
                 JobHeadline(line: line).padding(.top, 16)
@@ -30,13 +30,11 @@ struct JobTimelineView: View {
             }
             .padding(.horizontal, 20)
         } footer: {
-            if let action {
-                Button(action.title, action: action.run).buttonStyle(InkPillStyle())
+            if let step {
+                Button(step.title) { take(step) }.buttonStyle(InkPillStyle())
             }
         }
-        .navigationTitle("")
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar(.visible, for: .navigationBar)
+        .subpage("")
         .remindSheet($remindID)
     }
 
@@ -60,26 +58,11 @@ struct JobTimelineView: View {
         .accessibilityAddTraits(.isHeader)
     }
 
-    private struct Action {
-        var title: String
-        var run: () -> Void
-    }
-
-    /// Was jetzt zu tun ist: erinnern (überfällig), die angefangene Rechnung öffnen oder die (Schluss-)Rechnung schreiben.
-    private func mainAction(_ offer: BillingDocument, _ line: JobTimeline) -> Action? {
-        if let overdue = line.overdueInvoiceID {
-            return Action(title: T("job.sendReminder")) { remindID = overdue }
-        }
-        guard offer.decision != .declined else { return nil }
-        let title: String
-        if let final = store.finalInvoice(for: offer.id) {
-            guard final.sentAt == nil else { return nil }
-            title = T("offer.openInvoice")
-        } else {
-            title = store.partialInvoices(for: offer.id).isEmpty ? T("offer.convert") : T("job.writeFinal")
-        }
-        return Action(title: title) {
-            if let invoice = store.convertToInvoice(offer.id) { navigator.open(invoice) }
+    private func take(_ step: NextStep) {
+        switch step {
+        case .remind(let id): remindID = id
+        case .write(let id, _), .openDraft(let id):
+            if let invoice = store.convertToInvoice(id) { navigator.open(invoice) }
         }
     }
 }

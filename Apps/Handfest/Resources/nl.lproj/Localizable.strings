@@ -505,10 +505,8 @@
 "more.defaults" = "Standaard voor facturen";
 "more.fact.missing" = "ontbreekt";
 "overview.andTax" = "Overzicht en boekhouder";
-"paywall.title" = "Schrijf er zoveel als u nodig hebt.";
-"paywall.line" = "Zonder abonnement: 3 documenten en 3 suggesties uit foto’s. Wat u schreef, blijft bruikbaar.";
-"paywall.without" = "zonder abonnement";
-"paywall.with" = "zonder limiet met Plus";
+"paywall.title" = "3 documenten zonder abonnement.\nOnbeperkt met Plus.";
+"paywall.line" = "En 3 suggesties uit foto’s. Opmeten, e-factuur en uw documenten blijven altijd bruikbaar.";
 "paywall.perMonth" = "%@ per maand";
 "paywall.terms" = "Eerste afschrijving op %1$@: %2$@ per %3$@. Wordt automatisch verlengd; bij Apple opzegbaar tot 24 uur voor het einde.";
 "paywall.link.restore" = "Herstellen";
@@ -581,13 +579,11 @@
 "sample.work.showers" = "Douchekranen vervangen";
 "sample.work.waitingRoom" = "Wandtegels in de wachtkamer";
 "sample.work.tap" = "Keukenkraan vervangen";
-"paywall.f.measure" = "Opmeten met schets";
-"paywall.f.xml" = "E-factuur als XRechnung";
-"paywall.always" = "altijd inbegrepen";
 "paywall.saves" = "bespaart %@ per jaar";
 "photo.estimate" = "AI-schatting";
 "photo.span" = "%1$@ tot %2$@";
 "photo.safety.watch" = "Let bij dit werk op %@.";
+"photo.safety.do" = "%1$@: %2$@";
 "offer.until.one" = "nog 1 dag, tot en met %@";
 "offer.until.days" = "nog %1$d dagen, tot en met %2$@";
 "customer.call" = "Bellen";

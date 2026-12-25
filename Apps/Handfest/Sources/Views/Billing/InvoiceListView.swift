@@ -88,7 +88,7 @@ struct InvoiceListView: View {
             }
             .padding(.horizontal, 20)
             .accessibilityElement(children: .combine)
-            DayScale(entries: entries, today: store.today, onSelect: onSelect)
+            DayScale(entries: entries, received: BillingStore.receivedEntries(store.invoices), today: store.today, onSelect: onSelect)
                 .padding(.top, 16)
         }
         .padding(.top, 6)
@@ -96,6 +96,11 @@ struct InvoiceListView: View {
 
     private func show(_ ids: [UUID], _ scroller: ScrollViewProxy) {
         guard let id = ids.first else { return }
+        // Ältere Zahlungen stehen nicht mehr unter „Zuletzt bezahlt“: dann gleich die Rechnung öffnen.
+        guard InvoiceGroup.allCases.contains(where: { docs(in: $0).contains { $0.id == id } }) else {
+            navigator.invoicePath.append(DocRoute(id: id))
+            return
+        }
         withAnimation(reduceMotion ? nil : .snappy(duration: 0.3)) { scroller.scrollTo(id, anchor: .center) }
         highlighted = id
         Task { @MainActor in
@@ -215,7 +220,7 @@ struct InvoiceListView: View {
                 Text(T("invoices.empty.title"))
                     .font(.app(.title2, .semibold))
                     .foregroundStyle(Palette.ink)
-                Text(T("invoices.empty.message"))
+                Text(T("invoices.empty.message").keepsHyphen)
                     .font(.app(.body))
                     .foregroundStyle(Palette.muted)
                 Button(T("invoices.empty.action"), action: onNew)
@@ -239,14 +244,7 @@ private struct RemindSheet: ViewModifier {
     func body(content: Content) -> some View {
         content.sheet(item: Binding(get: { id.map { Target(id: $0) } }, set: { id = $0?.id })) { target in
             NavigationStack {
-                SendView(documentID: target.id)
-                    .toolbar {
-                        ToolbarItem(placement: .cancellationAction) {
-                            Button { id = nil } label: { Image(systemName: "xmark") }
-                                .foregroundStyle(Palette.ink)
-                                .accessibilityLabel(T("common.close"))
-                        }
-                    }
+                SendView(documentID: target.id, isSheet: true)
             }
         }
     }

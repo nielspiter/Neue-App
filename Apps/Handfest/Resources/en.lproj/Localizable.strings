@@ -505,10 +505,8 @@
 "more.defaults" = "Invoice defaults";
 "more.fact.missing" = "missing";
 "overview.andTax" = "Overview and accountant";
-"paywall.title" = "Write as many as you need.";
-"paywall.line" = "Without a subscription: 3 documents and 3 suggestions from photos. What you wrote stays usable.";
-"paywall.without" = "without";
-"paywall.with" = "no limit with Plus";
+"paywall.title" = "3 documents without a plan.\nUnlimited with Plus.";
+"paywall.line" = "Plus 3 suggestions from photos. Measuring, e-invoices and your finished documents always stay usable.";
 "paywall.perMonth" = "%@ a month";
 "paywall.terms" = "First charge on %1$@: %2$@ per %3$@. Renews automatically; cancel with Apple up to 24 hours before it ends.";
 "paywall.link.restore" = "Restore";
@@ -581,13 +579,11 @@
 "sample.work.showers" = "Replace shower mixers";
 "sample.work.waitingRoom" = "Wall tiles in the waiting room";
 "sample.work.tap" = "Replace kitchen tap";
-"paywall.f.measure" = "Measurements with a sketch";
-"paywall.f.xml" = "E-invoice as XRechnung";
-"paywall.always" = "always included";
 "paywall.saves" = "saves %@ a year";
 "photo.estimate" = "AI estimate";
 "photo.span" = "%1$@ to %2$@";
 "photo.safety.watch" = "Watch out for %@ during this job.";
+"photo.safety.do" = "%1$@: %2$@";
 "offer.until.one" = "1 day left, until %@";
 "offer.until.days" = "%1$d days left, until %2$@";
 "customer.call" = "Call";

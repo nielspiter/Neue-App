@@ -80,13 +80,7 @@ struct DocumentEditorView: View {
     private func editor(_ doc: Binding<BillingDocument>) -> some View {
         let value = doc.wrappedValue
         return page(doc)
-        .navigationTitle("")
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                menu(value)
-            }
-        }
+        .subpage("") { menu(value) }
         .alert(T("editor.cancelInvoice.confirm"), isPresented: $confirmCancel) {
             Button(T("editor.cancelInvoice"), role: .destructive) {
                 if let storno = store.cancel(value.id) {
@@ -317,9 +311,7 @@ struct DocumentEditorView: View {
                 Button(T("editor.delete"), systemImage: "trash", role: .destructive) { confirmDelete = true }
             }
         } label: {
-            Image(systemName: "ellipsis")
-                .foregroundStyle(Palette.ink)
-                .accessibilityLabel(T("editor.more"))
+            RoundIcon(symbol: "ellipsis").accessibilityLabel(T("editor.more"))
         }
     }
 
@@ -587,7 +579,7 @@ struct DocumentDetailsSheet: View {
                         .autocorrectionDisabled()
                         .focused($focused, equals: .buyerReference)
                 } footer: {
-                    Text(T("editor.reference.footer"))
+                    Text(T("editor.reference.footer").keepsHyphen)
                 }
                 Section(T("editor.discount")) {
                     Stepper(value: Binding(get: { doc.discountBasisPoints / 100 },
