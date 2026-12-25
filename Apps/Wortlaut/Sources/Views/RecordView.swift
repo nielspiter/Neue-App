@@ -170,7 +170,10 @@ struct RecordView: View {
             Group {
                 if notice != nil {
                     // Ein Hinweis kann bei großer Schrift länger sein als der Platz.
-                    ScrollView { noticeText }.scrollBounceBehavior(.basedOnSize)
+                    ViewThatFits(in: .vertical) {
+                        noticeText
+                        ScrollView { noticeText }
+                    }
                 } else {
                     liveText
                 }

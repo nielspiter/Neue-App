@@ -37,6 +37,8 @@ struct ConversationBand: View {
     /// Höhe einer Reihe bei zwei Stimmen.
     var lane: CGFloat = 14
     var showsFlags = true
+    /// Ganz am Anfang kein Ring: Er verdeckte sonst die ersten Stücke, und die Stelle ist ohnehin klar.
+    var hidesRingAtStart = false
 
     /// Platz für die Fähnchen: 15 hoch, 5 über dem Streifen.
     static let flagRoom: CGFloat = 20
@@ -65,6 +67,7 @@ struct ConversationBand: View {
     private func draw(in context: GraphicsContext, size: CGSize) {
         let layout = BandLayout(band)
         let rows = BandRows(band, lane: lane)
+        let shownRing = hidesRingAtStart && (ring ?? 0) < 0.5 ? nil : ring
         let isSmall = lane <= Self.smallLane
         let least: CGFloat = isSmall ? 4 : 2
         let pieces = Self.calm(layout.pieces(of: band), width: size.width, isSmall: isSmall)
@@ -72,8 +75,9 @@ struct ConversationBand: View {
         let middle = top + rows.height / 2
         context.fill(Path(CGRect(x: 0, y: middle - 0.75, width: size.width, height: 1.5)), with: .color(P.line))
         let lit = hits.isEmpty ? nil : Set(hits.compactMap { layout.piece(at: $0, voice: band.voice(at: $0), in: pieces) })
-        let ringPlace = ring.map { Self.place(of: $0, in: band, layout: layout, width: size.width, rows: rows, top: top) }
-        let ringTop = ring.map { top + rows.top(of: band.voice(at: $0) ?? .unknown) }
+        let ringPlace = shownRing.map { Self.place(of: $0, in: band, layout: layout, width: size.width, rows: rows, top: top) }
+        let ringVoice = shownRing.map { band.voice(at: $0) ?? .unknown }
+        let ringTop = shownRing.map { top + rows.top(of: band.voice(at: $0) ?? .unknown) }
         // Wo die Reihe vorher endete: Zwischen zwei Stücken bleibt immer eine sichtbare Lücke.
         var ends: [CGFloat: CGFloat] = [:]
         for (index, piece) in pieces.enumerated() {
@@ -87,7 +91,8 @@ struct ConversationBand: View {
             // Der Ring steht frei: In seiner Reihe bleiben neben ihm nur Stücke, die noch als Stück zu lesen sind; in den Reihen
             // darunter weicht das Stück, durch das sein Faden läuft.
             let hidden: ClosedRange<CGFloat>? = ringPlace.map { place in
-                let half: CGFloat = laneY == ringTop ? Self.ringRadius + 1 : laneY > (ringTop ?? 0) ? 3.5 : 0
+                // Ohne Namen liegt der Ring zwischen den Reihen und weicht in beiden aus.
+                let half: CGFloat = laneY == ringTop || ringVoice == .unknown ? Self.ringRadius + 1 : laneY > (ringTop ?? 0) ? 3.5 : 0
                 return (place.x - half)...(place.x + half)
             }
             for part in Self.parts(of: rect, without: hidden) {
@@ -97,7 +102,7 @@ struct ConversationBand: View {
         drawEmptyPlaces(layout, in: context, width: size.width, top: top, height: rows.height)
         drawCuts(layout, in: context, width: size.width, middle: middle)
         if showsFlags { drawFlags(layout, in: context, width: size.width, top: top) }
-        if let ring, let ringPlace {
+        if let ring = shownRing, let ringPlace {
             Self.drawRing(at: ringPlace, color: Self.ringColor(band.voice(at: ring)), in: context)
         }
     }
@@ -175,8 +180,13 @@ struct ConversationBand: View {
             if x >= to - 0.5 { x = max(x, to + ringRadius) } else { x = min(x, from - ringRadius) }
             if x < to { break }
         }
+        let voice = band.voice(at: time) ?? .unknown
+        // Noch ohne Namen: Der Ring rückt hinter das letzte benannte Stück, damit jedes schon benannte sichtbar bleibt.
+        if voice == .unknown, let last = layout.pieces(of: band).last(where: { $0.voice != .unknown && width * CGFloat($0.from) < x }) {
+            x = max(x, width * CGFloat(last.to) + ringRadius + 1)
+        }
         x = min(width - ringRadius, max(ringRadius, x))
-        return CGPoint(x: x, y: top + rows.top(of: band.voice(at: time) ?? .unknown) + rows.lane / 2)
+        return CGPoint(x: x, y: top + rows.top(of: voice) + rows.lane / 2)
     }
 
     /// Farbe von Ring und Faden.
@@ -433,9 +443,13 @@ struct ConversationHeading: View {
         if typeSize.isAccessibilitySize {
             VStack(alignment: .leading, spacing: 4) {
                 name
-                VStack(alignment: .leading, spacing: 0) {
-                    FitText(text: when, style: .subheadline, isSystem: true)
-                    FitText(text: DurationText.full(conversation.duration), style: .subheadline, isSystem: true)
+                ViewThatFits(in: .horizontal) {
+                    // Tag und Dauer in einer Zeile, wenn sie passen: Darunter bleibt mehr Platz für den Satz.
+                    Text(when + ", " + DurationText.full(conversation.duration)).font(.subheadline).lineLimit(1).fixedSize()
+                    VStack(alignment: .leading, spacing: 0) {
+                        FitText(text: when, style: .subheadline, isSystem: true)
+                        FitText(text: DurationText.full(conversation.duration), style: .subheadline, isSystem: true)
+                    }
                 }
                 .monospacedDigit().foregroundStyle(P.muted)
             }
@@ -455,7 +469,9 @@ struct ConversationHeading: View {
 
     /// Tag und Uhrzeit brechen nur nach dem Komma um.
     private var when: String {
-        DayText.row(conversation.createdAt, now: now).replacingOccurrences(of: " ", with: "\u{00A0}") + ", "
+        let day = DayText.row(conversation.createdAt, now: now).replacingOccurrences(of: " ", with: "\u{00A0}")
+        // Am Zeilenanfang groß, auch wo Wochentage sonst klein sind: „Poniedziałek“ neben „Dzisiaj“.
+        return day.prefix(1).uppercased(with: AppLanguageChoice.locale) + day.dropFirst() + ", "
             + DayText.time(conversation.createdAt).replacingOccurrences(of: " ", with: "\u{00A0}")
     }
 }

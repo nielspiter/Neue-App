@@ -299,7 +299,8 @@ struct HitRow: View {
                 // Dieselbe Kopfzeile wie in der Abschrift: Name, dann die Zeit im Gespräch.
                 VoiceLine(name: speaker ?? "", time: hit.time)
                 Text(highlighted)
-                    .font(.body)
+                    // Gesprochenes steht überall in der Hausschrift.
+                    .font(AppRecipe.Typo.gantari(17, .regular, relativeTo: .body))
                     .foregroundStyle(P.ink)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -321,7 +322,7 @@ struct HitRow: View {
         var text = AttributedString(hit.snippet)
         if !query.isEmpty, let range = text.range(of: query, options: [.caseInsensitive, .diacriticInsensitive]) {
             text[range].backgroundColor = P.marker
-            text[range].font = .body.weight(.semibold)
+            text[range].font = AppRecipe.Typo.gantari(17, .semibold, relativeTo: .body)
         }
         return text
     }

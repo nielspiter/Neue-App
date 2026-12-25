@@ -324,7 +324,6 @@
 "summary.todo" = "To do";
 "summary.talked" = "Discussed";
 "summary.jump" = "Go to %@";
-"folders.hint" = "Your own voice is always at the bottom.";
 "home.sample" = "Example: others on top, you below";
 "me.total.one" = "from 1 conversation, only on this iPhone";
 "me.total" = "from %d conversations, only on this iPhone";

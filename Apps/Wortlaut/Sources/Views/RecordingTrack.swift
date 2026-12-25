@@ -52,7 +52,8 @@ struct RecordingTrack: View, Animatable {
         func place(_ time: Double) -> CGFloat { Self.place(of: time, elapsed: elapsed, window: window, dot: dot) }
         // Die Linie beginnt mit der Aufnahme und endet am Punkt.
         let start = max(0, place(0))
-        context.fill(Path(CGRect(x: start, y: axis - 0.75, width: max(0, dot - start), height: 1.5)), with: .color(P.line))
+        // Noch kein Text: Dann steht nur der Punkt da, kein Strichrest daneben.
+        if !band.spans.isEmpty { context.fill(Path(CGRect(x: start, y: axis - 0.75, width: max(0, dot - start), height: 1.5)), with: .color(P.line)) }
         for span in band.spans {
             let from = max(0, place(span.start)), to = min(dot, place(span.end))
             guard to > from else { continue }

@@ -114,10 +114,6 @@ struct FoldersView: View {
                         .accessibilityLabel(T("folders.new"))
                 }
             }
-            if stored.contains(where: { !$0.conversations.isEmpty }) {
-                Text(T("folders.hint")).font(.subheadline).foregroundStyle(P.muted)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
         }
     }
 

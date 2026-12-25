@@ -144,6 +144,8 @@ enum DemoData {
             let end = min(times[index] + Double(line.text.count) / 13, next - 0.4)
             result.append(Segment(start: times[index], end: end, text: line.text, speaker: line.speaker, marked: index == marked))
             time = end + 1
+            // Auf „Ich“ antwortet der andere, nicht noch einmal „Ich“.
+            if line.speaker != host, turn % 2 == 1 { turn += 1 }
         }
         fill(until: length - 8)
         return result

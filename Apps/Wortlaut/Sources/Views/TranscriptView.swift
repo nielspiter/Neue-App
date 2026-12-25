@@ -370,7 +370,7 @@ struct TranscriptView: View {
         VStack(alignment: .leading, spacing: 0) {
             if pinsTitle { titleBlock.padding(.horizontal, AppRecipe.margin) }
             tabBar
-            if pinsTitle, tab != .summary { whoLine.padding(.horizontal, AppRecipe.margin).padding(.top, 6) }
+            if pinsTitle, tab != .summary { whoLine.padding(.horizontal, AppRecipe.margin).padding(.top, 12) }
             if tab != .summary, !segments.isEmpty {
                 HeadStrip(player: player, band: BandCache.band(for: conversation),
                           focus: isAttached && tab == .text ? segments.first { $0.id == focusID } : nil) { jump(to: $0, proxy) }
@@ -1374,7 +1374,7 @@ private struct HeadStrip: View {
         let time = dragged ?? focus.map { min(max(player.currentTime, $0.start), max($0.start, $0.end - 0.01)) } ?? player.currentTime
         GeometryReader { geo in
             ZStack(alignment: .top) {
-                ConversationBand(band: band, ring: time)
+                ConversationBand(band: band, ring: time, hidesRingAtStart: focus == nil)
                 if focus != nil, dragged == nil {
                     ThreadCanvas(band: band, ring: time, runsOut: true)
                 }
