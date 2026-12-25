@@ -34,7 +34,8 @@ enum FotoMass {
         if art != .serie, hoehe >= uhr + 150, hoehe <= (art == .gross ? grenze : ganz * 0.63) {
             return FotoPlatz(flaeche: CGSize(width: breite, height: hoehe), oben: 0)
         }
-        let darunter = eingepasst(bild, in: CGSize(width: breite, height: max(80, grenze - uhr - 60))).size
+        // In der Serie steht das Foto eingerückt am Textrand, wie die Kacheln, aus denen es kommt.
+        let darunter = eingepasst(bild, in: CGSize(width: art == .serie ? breite - 40 : breite, height: max(80, grenze - uhr - 60))).size
         let daneben = eingepasst(bild, in: CGSize(width: max(80, breite - 136), height: max(80, grenze - uhr - 2))).size
         // Daneben beginnt das Foto höher; dafür darf es ein wenig schmaler sein.
         if art != .serie, daneben.width >= darunter.width * 0.9 { return FotoPlatz(flaeche: daneben, oben: uhr + 2) }
@@ -69,21 +70,23 @@ enum FotoMass {
 
     /// Ab dieser mittleren Helligkeit (Bildwerte 0…1) ist dunkle Schrift besser zu lesen als weiße. Weiß hat darunter etwa 4 : 1 Kontrast.
     static let obenHellAb: CGFloat = 0.5
+    /// Dazwischen (etwa helle Wolken) bleibt die Uhr weiß, bekommt aber den leichten Schatten.
+    static let obenMittelAb: CGFloat = 0.36
 
     /// Überall dunkel: helle Uhr. Überall hell: dunkle Uhr, kein Schatten im Foto. Gemischt (vorher dunkel, nachher hell): helle Uhr mit leichtem Schatten.
     static func oberRand(_ bilder: [UIImage?]) -> OberRand {
         let ecken = bilder.compactMap { $0 }.flatMap { eckenHell($0) }
-        guard ecken.contains(true) else { return .dunkel }
-        return ecken.contains(false) ? .gemischt : .hell
+        guard ecken.contains(where: { $0 >= obenMittelAb }) else { return .dunkel }
+        return ecken.contains(where: { $0 < obenHellAb }) ? .gemischt : .hell
     }
 
     /// Das erste und das letzte Drittel zählen einzeln, so tief, wie die Statusleiste ins Foto reicht.
-    private static func eckenHell(_ bild: UIImage) -> [Bool] {
+    private static func eckenHell(_ bild: UIImage) -> [CGFloat] {
         guard let cg = bild.cgImage, cg.width >= 7, cg.height >= 1 else { return [] }
         let feld = cg.width / 3, tief = min(cg.height, cg.width * 15 / 100)
         return [0, cg.width - feld].map { x in
-            guard let ecke = cg.cropping(to: CGRect(x: x, y: 0, width: feld, height: tief)) else { return false }
-            return helligkeit(ecke) >= obenHellAb
+            guard let ecke = cg.cropping(to: CGRect(x: x, y: 0, width: feld, height: tief)) else { return 0 }
+            return helligkeit(ecke)
         }
     }
 
@@ -198,6 +201,7 @@ struct FotoSeite<Foto: View, Inhalt: View, Fuss: View>: View {
         VStack(spacing: 0) {
             foto(p)
                 .frame(width: p.flaeche.width, height: p.flaeche.height)
+                .clipShape(RoundedRectangle(cornerRadius: art == .serie ? 20 : 0, style: .continuous))
                 .overlay(alignment: .top) { if oberRand == .gemischt && p.randlos { UhrVerlauf() } }
                 .overlay(alignment: .topTrailing) {
                     // Randlos steht die Marke neben dem Zurück-Knopf, bei sehr großer Schrift unter dem Foto.

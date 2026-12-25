@@ -96,7 +96,9 @@ struct RundKnopf: View {
                 .font(.system(size: 18, weight: .semibold))
                 .foregroundStyle(aufFoto ? Color.white : Farbe.tinte)
                 .frame(width: 44, height: 44)
-                .background(aufFoto ? Farbe.dunkelImFoto.opacity(0.5) : Farbe.flaeche, in: Circle())
+                .background(aufFoto ? Farbe.dunkelImFoto.opacity(0.62) : Farbe.flaeche, in: Circle())
+                // Feiner heller Rand: Vor dunklen Bäumen bliebe sonst nur der Pfeil übrig.
+                .overlay { if aufFoto { Circle().strokeBorder(Color.white.opacity(0.35), lineWidth: 1) } }
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)

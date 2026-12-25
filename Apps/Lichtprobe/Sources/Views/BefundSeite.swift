@@ -128,6 +128,7 @@ struct BefundSeite: View {
     @ViewBuilder
     private var befund: some View {
         Satz(BefundText.satz(arten))
+        if let m = pruefung.messung, arten.isEmpty { PruefListe(messung: m).padding(.top, 8) }
         if let text = beitext { Beitext(text).padding(.top, 6) }
         VStack(spacing: 0) {
             ForEach(Array(zeilen.enumerated()), id: \.element.id) { i, b in
@@ -140,7 +141,6 @@ struct BefundSeite: View {
 
     /// Nur, wenn darunter Platz ist: Bei mehreren Punkten sprechen die Zeilen für sich.
     private var beitext: String? {
-        if arten.isEmpty { return pruefung.messung.map(BefundText.unauffaellig) }
         if arten == [.unscharf] { return T("serie.grund.unscharf") }
         if arten == [.horizont] { return T("befund.rand") }
         return arten.count == 1 && arten[0].istFarbe ? T("befund.geschmack") : nil
@@ -391,6 +391,49 @@ struct BefundZeile: View {
         case .horizont: HorizontZeichen()
         case .zuBlau, .zuWarm: Image(systemName: "thermometer.medium").font(.system(size: 19)).foregroundStyle(Farbe.akzent)
         case .unscharf: Image(systemName: "camera").font(.system(size: 18)).foregroundStyle(Farbe.akzent)
+        }
+    }
+}
+
+/// Unter „Alles gut“: was geprüft wurde, je Punkt eine Zeile. Was nicht zu beurteilen war, steht offen da.
+struct PruefListe: View {
+    let messung: Messung
+
+    var body: some View {
+        let offen = BefundRegeln.nichtBeurteilt(messung)
+        VStack(spacing: 0) {
+            ForEach(Array(BefundRegeln.Pruefpunkt.allCases.enumerated()), id: \.element) { i, punkt in
+                if i > 0 { Haarlinie() }
+                zeile(punkt, gut: !offen.contains(punkt))
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(BefundText.unauffaellig(messung))
+    }
+
+    private func zeile(_ punkt: BefundRegeln.Pruefpunkt, gut: Bool) -> some View {
+        let name = T("messung.\(punkt.rawValue)")
+        return ViewThatFits(in: .horizontal) {
+            HStack(spacing: 12) {
+                Text(name.prefix(1).uppercased() + name.dropFirst()).foregroundStyle(Farbe.tinte)
+                Spacer(minLength: 12)
+                wert(gut)
+            }
+            VStack(alignment: .leading, spacing: 1) {
+                Text(name.prefix(1).uppercased() + name.dropFirst()).foregroundStyle(Farbe.tinte)
+                wert(gut)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .schrift(.text)
+        .padding(.vertical, 6)
+        .frame(minHeight: 46)
+    }
+
+    private func wert(_ gut: Bool) -> some View {
+        HStack(spacing: 8) {
+            Text(T(gut ? "messung.gut" : "messung.offen")).foregroundStyle(Farbe.leise)
+            Image(systemName: gut ? "checkmark" : "minus").schrift(.feinStark).foregroundStyle(gut ? Farbe.akzent : Farbe.leise)
         }
     }
 }

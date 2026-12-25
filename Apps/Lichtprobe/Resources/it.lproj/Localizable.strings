@@ -106,8 +106,10 @@
 "marke.horizont" = "storto";
 
 "messung.farbe" = "colore";
+"messung.gut" = "a posto";
 "messung.horizont" = "orizzonte";
 "messung.licht" = "luce";
+"messung.offen" = "non valutabile";
 "messung.schaerfe" = "nitidezza";
 
 "paywall.b.befund" = "Controlla e correggi foto senza limiti";

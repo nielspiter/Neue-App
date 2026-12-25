@@ -106,8 +106,10 @@
 "marke.horizont" = "tilted";
 
 "messung.farbe" = "colour";
+"messung.gut" = "looks fine";
 "messung.horizont" = "horizon";
 "messung.licht" = "light";
+"messung.offen" = "can’t be judged";
 "messung.schaerfe" = "sharpness";
 
 "paywall.b.befund" = "Check and fix as many photos as you like";

@@ -117,11 +117,18 @@ struct VergleichFoto: View {
 
     // MARK: Linien
 
+    /// Liegt der Horizont auf Höhe des Zurück-Knopfs, beginnt die Linie erst daneben.
+    private func amKnopf(_ h: Horizont, _ r: CGRect) -> Bool {
+        guard unterUhr else { return false }
+        let y = r.minY + CGFloat(h.lage) * r.height + (r.width / 2 - 38) * CGFloat(tan(h.grad * Double.pi / 180))
+        return y > 50 && y < 122
+    }
+
     private func zeichnungen(_ r: CGRect, _ groesse: CGSize) -> some View {
         let x = kante * groesse.width
         return ZStack(alignment: .topLeading) {
             if let horizont {
-                HorizontLinie(horizont: horizont, rahmen: r, von: 0, bis: x - 4, gerade: false)
+                HorizontLinie(horizont: horizont, rahmen: r, von: amKnopf(horizont, r) ? 72 : 0, bis: x - 4, gerade: false)
                     .stroke(Color.white, style: StrokeStyle(lineWidth: 2, lineCap: .round))
                 HorizontLinie(horizont: horizont, rahmen: r, von: x + 4, bis: groesse.width, gerade: true)
                     .stroke(Color.white, style: StrokeStyle(lineWidth: 2, lineCap: .round))

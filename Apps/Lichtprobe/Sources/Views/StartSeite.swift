@@ -63,7 +63,7 @@ struct StartSeite: View {
     @ViewBuilder
     private func linie(_ g: CGSize) -> some View {
         if let horizont, let erstes = gezeigt.first {
-            HorizontLinie(horizont: horizont, rahmen: rahmen(erstes, g), von: 0, bis: g.width * 0.38, gerade: false)
+            HorizontLinie(horizont: horizont, rahmen: rahmen(erstes, g), von: 0, bis: g.width * 0.4 - 1, gerade: false)
                 .stroke(Color.white, style: StrokeStyle(lineWidth: 2, lineCap: .round))
                 .shadow(color: .black.opacity(0.5), radius: 1.5)
         }
@@ -78,11 +78,11 @@ struct StartSeite: View {
     private func marken(_ g: CGSize) -> some View {
         let feld = g.width / 5
         return ZStack(alignment: .topLeading) {
-            VStack(spacing: 6) {
+            VStack(alignment: .leading, spacing: 6) {
                 Spacer(minLength: 0)
                 ForEach(fehler.filter { $0 != .horizont || eigen }, id: \.self) { FotoMarke(text: T("marke.\($0.rawValue)"), schmal: true) }
             }
-            .frame(width: max(0, feld - 6), height: max(0, g.height - 12))
+            .frame(width: max(0, feld - 6), height: max(0, g.height - 12), alignment: .leading)
             .offset(x: 3)
             VStack {
                 Spacer(minLength: 0)
@@ -93,7 +93,7 @@ struct StartSeite: View {
             if let horizont, let erstes = gezeigt.first {
                 let r = rahmen(erstes, g)
                 FotoMarke(text: T("marke.horizont"), schmal: true)
-                    .frame(width: max(0, feld - 6))
+                    .frame(width: max(0, feld - 6), alignment: .leading)
                     .offset(x: 3, y: r.minY + CGFloat(horizont.lage) * r.height - 32)
             }
         }

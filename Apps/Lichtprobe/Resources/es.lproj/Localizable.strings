@@ -106,8 +106,10 @@
 "marke.horizont" = "torcido";
 
 "messung.farbe" = "color";
+"messung.gut" = "bien";
 "messung.horizont" = "horizonte";
 "messung.licht" = "luz";
+"messung.offen" = "no se puede valorar";
 "messung.schaerfe" = "nitidez";
 
 "paywall.b.befund" = "Revisa y corrige fotos sin límite";

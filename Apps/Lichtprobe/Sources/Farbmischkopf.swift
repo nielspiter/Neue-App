@@ -111,8 +111,12 @@ extension View {
     }
 
     /// Beim Rollen liegt kein Foto hinter der Menüleiste, ihre Wörter stehen immer auf ruhigem Grund.
+    /// Ab iOS 26 schwebt die Leiste auf eigenem Glas: Dort laufen die Fotos darunter durch, ohne harten Schnitt.
+    @ViewBuilder
     func deckendeLeiste() -> some View {
-        overlay(alignment: .bottom) { Haarlinie().background(Farbe.grund, ignoresSafeAreaEdges: .bottom) }
+        if #available(iOS 26, *) { self } else {
+            overlay(alignment: .bottom) { Haarlinie().background(Farbe.grund, ignoresSafeAreaEdges: .bottom) }
+        }
     }
 
     /// Fester Fuß mit dem Hauptknopf: deckend, kein Verlauf über dem Text. Die feine Oberkante steht nur da, solange Inhalt darunter durchrollt;

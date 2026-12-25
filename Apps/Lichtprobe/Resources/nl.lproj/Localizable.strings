@@ -106,8 +106,10 @@
 "marke.horizont" = "scheef";
 
 "messung.farbe" = "kleur";
+"messung.gut" = "in orde";
 "messung.horizont" = "horizon";
 "messung.licht" = "licht";
+"messung.offen" = "niet te beoordelen";
 "messung.schaerfe" = "scherpte";
 
 "paywall.b.befund" = "Onbeperkt foto’s controleren en corrigeren";

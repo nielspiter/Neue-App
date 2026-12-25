@@ -106,8 +106,10 @@
 "marke.horizont" = "torto";
 
 "messung.farbe" = "cor";
+"messung.gut" = "tudo bem";
 "messung.horizont" = "horizonte";
 "messung.licht" = "luz";
+"messung.offen" = "não dá para avaliar";
 "messung.schaerfe" = "nitidez";
 
 "paywall.b.befund" = "Verifica e corrige fotos sem limite";

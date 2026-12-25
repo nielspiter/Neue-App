@@ -106,8 +106,10 @@
 "marke.horizont" = "krzywo";
 
 "messung.farbe" = "kolor";
+"messung.gut" = "w porządku";
 "messung.horizont" = "horyzont";
 "messung.licht" = "światło";
+"messung.offen" = "nie da się ocenić";
 "messung.schaerfe" = "ostrość";
 
 "paywall.b.befund" = "Sprawdzanie i poprawianie bez limitu";

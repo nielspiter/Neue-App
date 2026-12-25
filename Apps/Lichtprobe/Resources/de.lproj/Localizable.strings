@@ -106,8 +106,10 @@
 "marke.horizont" = "schief";
 
 "messung.farbe" = "Farbe";
+"messung.gut" = "unauffällig";
 "messung.horizont" = "Horizont";
 "messung.licht" = "Licht";
+"messung.offen" = "nicht zu beurteilen";
 "messung.schaerfe" = "Schärfe";
 
 "paywall.b.befund" = "Unbegrenzt Fotos prüfen und richten";

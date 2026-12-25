@@ -106,8 +106,10 @@
 "marke.horizont" = "penché";
 
 "messung.farbe" = "couleur";
+"messung.gut" = "rien à signaler";
 "messung.horizont" = "horizon";
 "messung.licht" = "lumière";
+"messung.offen" = "impossible à évaluer";
 "messung.schaerfe" = "netteté";
 
 "paywall.b.befund" = "Vérifier et corriger des photos sans limite";
