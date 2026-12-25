@@ -37,7 +37,14 @@ enum FoodArt {
         "redpepper": .tomato, "ricecakes": .bread, "riceraw": .rice, "roll": .bread, "salmon": .fish, "semolina": .grains,
         "soymilk": .cream, "spinach": .greens, "strawberries": .berries, "tofufirm": .tofu, "tomato": .tomato,
         "tomatosauce": .sauce, "tunawater": .fish, "turkeybreastraw": .meat, "wwbread": .bread, "yogurtwhole": .cream,
-        "zucchini": .cucumber
+        "zucchini": .cucumber,
+        // Kurze Kennungen der Zutaten im Wochenplan (`PlanDish.ingredients`)
+        "beans": .beans, "beef": .meat, "berries": .berries, "bread": .bread, "carrots": .carrot, "cheese": .cheese,
+        "chicken": .meat, "chickpeas": .beans, "creamcheese": .cream, "eggs": .egg, "fishfingers": .fish, "lentils": .beans,
+        "milk": .cream, "milletflakes": .grains, "nuts": .nuts, "pasta": .pasta, "peas": .greens, "peppers": .tomato,
+        "potatoes": .potato, "quark": .cream, "rice": .rice, "rolls": .bread, "sausages": .meat, "skyr": .cream,
+        "soydrink": .cream, "spaetzle": .pasta, "tofu": .tofu, "tomatoes": .tomato, "tuna": .fish, "wraps": .bread,
+        "yoghurt": .cream
     ]
 
     static func kinds(ingredientIDs: [String]) -> [Kind] { tidy(ingredientIDs.compactMap { byIngredient[$0] }) }

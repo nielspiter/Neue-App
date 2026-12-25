@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import PhotoCore
 
 /// GP-0373: auf „Heute“ in einer Sekunde eintragen: was die Person um diese Zeit oft isst, steht mit einem Plus gleich unter
 /// dem Teller; darunter der Weg zu allem anderen. Dieselbe Auswahl (`Z2OftenNow`) und dieselbe Buchung mit Rückfrage wie im
