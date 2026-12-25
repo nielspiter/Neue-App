@@ -1,3 +1,10 @@
+# Dritte Runde (gilt vor allem, was darunter steht)
+- **Buchseiten:** echter Bibeltext je Sprache als eigene Ebene (`textseite3.py`, `szenen3.py`, `packen3.py`), offene Blaetter weiss.
+- **Farbe:** Gelb nur noch „gelesen“; Markierfarbe Tuerkis statt Gelb, ohne Farbe grau.
+- **03, 03c:** „Neuer Plan“ als Plus, „Alle Tage“ neben dem Stand. **12:** leerer Plan zeigt das Buch des ersten Plans.
+- **06:** „Zuletzt gelesen“ mit Pfeilen, gleiche Leisten; **06b:** Reiter an der Bibel, wo die Verse stehen. **10:** Buch, je Vers ein Blatt.
+- **13:** volle Buchnamen. **14, 15:** groesste Schrift: Hauptsache und Knopf im ersten Bild.
+
 # Nachtrag: Ursachen behoben (gilt vor allem, was darunter steht)
 - **07, 07b, 06:** Geschlossene Bibel neu gerechnet: Buch und Schatten getrennt, Schatten laeuft mit dem Abstand zum Buch aus; Dunkel eigens gerechnet (`bibel.py`, `legen.py`).
 - **03c Rueckstand:** so viele blaue Blaetter wie offene Tage, „2 Tage offen“, eine Hauptaktion „Nachholen“, dann Heute, dann „Plan ab heute fortsetzen“ mit seiner Folge.
