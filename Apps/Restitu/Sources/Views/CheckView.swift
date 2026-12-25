@@ -666,7 +666,8 @@ struct CheckEditor: View {
         let color = Self.hasRoute(draft) ? Palette.accent : Palette.bandOpen
         return GeometryReader { geo in
             if isStart {
-                Rectangle().fill(color).frame(width: geo.size.width, height: 2.6).offset(y: 10.7)
+                // Etwas länger als die Hälfte, damit an der runden Spitze keine Kerbe bleibt.
+                Rectangle().fill(color).frame(width: geo.size.width + 3, height: 2.6).offset(y: 10.7)
             } else {
                 PlainArrow(length: max(geo.size.width, 12), color: color)
             }
@@ -998,9 +999,13 @@ struct AmountField: View {
     private var field: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.muted)
-            TextField(title, text: $text, prompt: Text("–").foregroundColor(Palette.placeholder))
-                .keyboardType(fraction > 0 ? .decimalPad : .numberPad)
-                .focused($isOn)
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                TextField(title, text: $text, prompt: Text("–").foregroundColor(Palette.placeholder))
+                    .keyboardType(fraction > 0 ? .decimalPad : .numberPad)
+                    .focused($isOn)
+                // Felder mit Nachkommastellen sind immer Euro-Beträge.
+                if fraction > 0, !title.contains("€") { Text(verbatim: "€").foregroundStyle(Palette.muted).accessibilityHidden(true) }
+            }
         }
         .onAppear {
             guard value > 0, text.isEmpty else { return }
