@@ -4,28 +4,28 @@
   "area_seen": "paw",
   "photo_quality": "good",
   "urgency": "soon",
-  "urgency_reason": "Miejsce jest małe i nie jest otwarte. Jeśli nie zniknie, w najbliższych dniach powinien je obejrzeć weterynarz.",
-  "headline": "Mała jasna plamka na opuszce",
+  "urgency_reason": "Skóra jest zaczerwieniona i wygląda na wilgotną. W najbliższych dniach powinien ją obejrzeć weterynarz.",
+  "headline": "Zaczerwieniona skóra między opuszkami",
   "observations": [
-    "Mała jasna plamka na opuszce palca.",
-    "Opuszki wyglądają na suche i szorstkie.",
+    "Skóra między opuszkami jest wyraźnie zaczerwieniona.",
+    "Wygląda na wilgotną.",
     "Nie widać otwartej rany."
   ],
   "possible_causes": [
     {
-      "name": "Otarcie",
+      "name": "Podrażniona skóra",
       "likelihood": "likely",
-      "explanation": "Asfalt, żwir lub długie spacery ścierają skórę opuszek."
+      "explanation": "Wilgoć, sól drogowa lub częste lizanie mogą podrażniać skórę."
     },
     {
-      "name": "Sucha skóra",
+      "name": "Alergia",
       "likelihood": "possible",
-      "explanation": "Upał, mróz lub sól drogowa mogą wysuszać opuszki."
+      "explanation": "Pyłki, roztocza lub karma mogą powodować swędzące, czerwone łapy."
     },
     {
       "name": "Drobna rana",
       "likelihood": "less_likely",
-      "explanation": "Taki ślad może zostawić też kamyk lub drzazga."
+      "explanation": "Skórę może też zaczerwienić kłos trawy lub drzazga."
     }
   ],
   "warning_signs": [
@@ -37,9 +37,9 @@
     "Unikaj żwiru i gorącego asfaltu i niczego nie nakładaj."
   ],
   "vet_questions": [
-    "Od kiedy to jest?",
-    "Czy coś tkwi w opuszce?",
-    "Czy przyczyną może być podłoże lub sól?"
+    "Od kiedy to miejsce jest czerwone?",
+    "Czy coś tkwi między palcami?",
+    "Czy przyczyną może być lizanie lub alergia?"
   ],
   "follow_up_days": 3,
   "body_condition": {

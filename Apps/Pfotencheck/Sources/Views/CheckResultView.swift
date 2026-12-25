@@ -226,7 +226,7 @@ struct CheckResultView: View {
         .fixedSize(horizontal: false, vertical: true)
     }
 
-    /// Befund und wie sicher er ist: „Kleine helle Stelle am Ballen. Schmerz zeigt ein Foto nicht.“
+    /// Befund und wie sicher er ist: „Gerötete Haut zwischen den Ballen. Schmerz zeigt ein Foto nicht.“
     private var finding: String {
         let reason = analysis.confidenceReason ?? ""
         return analysis.headline.sentence + " " + (reason.isEmpty ? certainty : reason.sentence)

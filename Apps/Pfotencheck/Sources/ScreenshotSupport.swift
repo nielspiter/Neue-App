@@ -66,7 +66,7 @@ enum ScreenshotSupport {
         func add(_ pet: Pet, days: Int, area: BodyArea, urgency: Urgency, headline: String, photo: String, body: Int = 0, follow: Int = 0,
                  vet: Bool = false, done: Bool = false, note: String = "", side: BodySide? = nil) {
             var analysis = demo
-            // Die Beispiel-Antwort beschreibt nur die Stelle am Ballen; die anderen Checks zeigen nur ihre eigene Überschrift.
+            // Die Beispiel-Antwort beschreibt nur die Stelle an der Pfote; die anderen Checks zeigen nur ihre eigene Überschrift.
             if area != .paw || pet.species != .dog {
                 analysis.observations = []
                 analysis.possibleCauses = []

@@ -4,28 +4,28 @@
   "area_seen": "paw",
   "photo_quality": "good",
   "urgency": "soon",
-  "urgency_reason": "Die Stelle ist klein und nicht offen. Bleibt sie, sollte sie in den nächsten Tagen eine Praxis ansehen.",
-  "headline": "Kleine helle Stelle am Ballen",
+  "urgency_reason": "Die Haut ist gerötet und wirkt feucht. Eine Praxis sollte sie in den nächsten Tagen ansehen.",
+  "headline": "Gerötete Haut zwischen den Ballen",
   "observations": [
-    "Kleine helle Stelle auf einem Zehenballen.",
-    "Die Ballen wirken trocken und rau.",
+    "Die Haut zwischen den Ballen ist deutlich gerötet.",
+    "Sie wirkt feucht.",
     "Keine offene Wunde zu sehen."
   ],
   "possible_causes": [
     {
-      "name": "Abrieb",
+      "name": "Gereizte Haut",
       "likelihood": "likely",
-      "explanation": "Asphalt, Splitt oder lange Strecken reiben die Haut der Ballen ab."
+      "explanation": "Nässe, Streusalz oder häufiges Lecken können die Haut reizen."
     },
     {
-      "name": "Trockene Haut",
+      "name": "Allergie",
       "likelihood": "possible",
-      "explanation": "Hitze, Kälte oder Streusalz können die Ballen austrocknen."
+      "explanation": "Pollen, Milben oder Futter können juckende, rote Pfoten auslösen."
     },
     {
       "name": "Kleine Verletzung",
       "likelihood": "less_likely",
-      "explanation": "Auch ein Steinchen oder Splitter kann so eine Spur hinterlassen."
+      "explanation": "Auch eine Granne oder ein Splitter kann die Haut röten."
     }
   ],
   "warning_signs": [
@@ -37,9 +37,9 @@
     "Meide Splitt und heißen Asphalt und trage nichts auf."
   ],
   "vet_questions": [
-    "Seit wann ist die Stelle da?",
-    "Steckt etwas im Ballen?",
-    "Kann es vom Boden oder von Streusalz kommen?"
+    "Seit wann ist die Stelle rot?",
+    "Steckt etwas zwischen den Zehen?",
+    "Kann es vom Lecken oder von einer Allergie kommen?"
   ],
   "follow_up_days": 3,
   "body_condition": {

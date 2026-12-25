@@ -4,28 +4,28 @@
   "area_seen": "paw",
   "photo_quality": "good",
   "urgency": "soon",
-  "urgency_reason": "A zona é pequena e não está aberta. Se continuar, um veterinário deve vê-la nos próximos dias.",
-  "headline": "Pequena zona clara na almofada",
+  "urgency_reason": "A pele está vermelha e parece húmida. Um veterinário deve vê-la nos próximos dias.",
+  "headline": "Pele vermelha entre as almofadas",
   "observations": [
-    "Pequena zona clara numa almofada da pata.",
-    "As almofadas parecem secas e ásperas.",
+    "A pele entre as almofadas está claramente vermelha.",
+    "Parece húmida.",
     "Não se vê nenhuma ferida aberta."
   ],
   "possible_causes": [
     {
-      "name": "Desgaste",
+      "name": "Pele irritada",
       "likelihood": "likely",
-      "explanation": "Asfalto, gravilha ou passeios longos desgastam a pele das almofadas."
+      "explanation": "Humidade, sal das estradas ou lamber muitas vezes podem irritar a pele."
     },
     {
-      "name": "Pele seca",
+      "name": "Alergia",
       "likelihood": "possible",
-      "explanation": "Calor, frio ou sal das estradas podem secar as almofadas."
+      "explanation": "Pólen, ácaros ou a comida podem causar patas vermelhas com comichão."
     },
     {
       "name": "Pequena ferida",
       "likelihood": "less_likely",
-      "explanation": "Uma pedrinha ou uma farpa também pode deixar uma marca assim."
+      "explanation": "Uma espiga ou uma farpa também pode deixar a pele vermelha."
     }
   ],
   "warning_signs": [
@@ -37,9 +37,9 @@
     "Evite gravilha e asfalto quente e não aplique nada."
   ],
   "vet_questions": [
-    "Há quanto tempo está lá?",
-    "Há alguma coisa presa na almofada?",
-    "Pode ser do chão ou do sal?"
+    "Há quanto tempo a zona está vermelha?",
+    "Há alguma coisa presa entre os dedos?",
+    "Pode ser de lamber ou de uma alergia?"
   ],
   "follow_up_days": 3,
   "body_condition": {

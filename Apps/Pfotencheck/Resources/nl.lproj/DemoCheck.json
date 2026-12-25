@@ -4,28 +4,28 @@
   "area_seen": "paw",
   "photo_quality": "good",
   "urgency": "soon",
-  "urgency_reason": "De plek is klein en niet open. Blijft hij, laat er dan de komende dagen een dierenarts naar kijken.",
-  "headline": "Kleine lichte plek op het voetkussen",
+  "urgency_reason": "De huid is rood en lijkt vochtig. Laat er de komende dagen een dierenarts naar kijken.",
+  "headline": "Rode huid tussen de voetkussens",
   "observations": [
-    "Kleine lichte plek op een teenkussen.",
-    "De voetkussens zien er droog en ruw uit.",
+    "De huid tussen de voetkussens is duidelijk rood.",
+    "Ze lijkt vochtig.",
     "Geen open wond te zien."
   ],
   "possible_causes": [
     {
-      "name": "Slijtage",
+      "name": "Geïrriteerde huid",
       "likelihood": "likely",
-      "explanation": "Asfalt, grind of lange wandelingen slijten de huid van de voetkussens af."
+      "explanation": "Vocht, strooizout of veel likken kan de huid irriteren."
     },
     {
-      "name": "Droge huid",
+      "name": "Allergie",
       "likelihood": "possible",
-      "explanation": "Hitte, kou of strooizout kan de voetkussens uitdrogen."
+      "explanation": "Pollen, mijten of voer kunnen jeukende, rode poten veroorzaken."
     },
     {
       "name": "Klein wondje",
       "likelihood": "less_likely",
-      "explanation": "Ook een steentje of splinter kan zo’n plekje achterlaten."
+      "explanation": "Ook een grasaar of splinter kan de huid rood maken."
     }
   ],
   "warning_signs": [
@@ -37,9 +37,9 @@
     "Vermijd grind en heet asfalt en smeer er niets op."
   ],
   "vet_questions": [
-    "Sinds wanneer zit de plek er?",
-    "Zit er iets in het voetkussen?",
-    "Kan het door de ondergrond of strooizout komen?"
+    "Sinds wanneer is de plek rood?",
+    "Zit er iets tussen de tenen?",
+    "Kan het door likken of een allergie komen?"
   ],
   "follow_up_days": 3,
   "body_condition": {

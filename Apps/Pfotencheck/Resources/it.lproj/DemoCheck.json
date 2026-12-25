@@ -4,28 +4,28 @@
   "area_seen": "paw",
   "photo_quality": "good",
   "urgency": "soon",
-  "urgency_reason": "La zona è piccola e non aperta. Se resta, conviene farla vedere al veterinario nei prossimi giorni.",
-  "headline": "Piccola zona chiara sul polpastrello",
+  "urgency_reason": "La pelle è arrossata e sembra umida. Conviene farla vedere al veterinario nei prossimi giorni.",
+  "headline": "Pelle arrossata tra i polpastrelli",
   "observations": [
-    "Piccola zona chiara su un polpastrello.",
-    "I polpastrelli sembrano secchi e ruvidi.",
+    "La pelle tra i polpastrelli è chiaramente arrossata.",
+    "Sembra umida.",
     "Nessuna ferita aperta visibile."
   ],
   "possible_causes": [
     {
-      "name": "Usura",
+      "name": "Pelle irritata",
       "likelihood": "likely",
-      "explanation": "Asfalto, ghiaia o lunghe passeggiate consumano la pelle dei polpastrelli."
+      "explanation": "Umidità, sale stradale o leccamento frequente possono irritare la pelle."
     },
     {
-      "name": "Pelle secca",
+      "name": "Allergia",
       "likelihood": "possible",
-      "explanation": "Caldo, freddo o sale stradale possono seccare i polpastrelli."
+      "explanation": "Pollini, acari o cibo possono causare zampe rosse e pruriginose."
     },
     {
       "name": "Piccola ferita",
       "likelihood": "less_likely",
-      "explanation": "Anche un sassolino o una scheggia può lasciare un segno così."
+      "explanation": "Anche una spiga o una scheggia può arrossare la pelle."
     }
   ],
   "warning_signs": [
@@ -37,9 +37,9 @@
     "Evita ghiaia e asfalto caldo e non applicare nulla."
   ],
   "vet_questions": [
-    "Da quanto tempo c’è?",
-    "C’è qualcosa nel polpastrello?",
-    "Può dipendere dal terreno o dal sale?"
+    "Da quanto tempo la zona è rossa?",
+    "C’è qualcosa tra le dita?",
+    "Può dipendere dal leccamento o da un’allergia?"
   ],
   "follow_up_days": 3,
   "body_condition": {

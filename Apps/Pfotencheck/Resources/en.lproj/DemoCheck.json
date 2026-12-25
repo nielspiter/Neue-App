@@ -4,28 +4,28 @@
   "area_seen": "paw",
   "photo_quality": "good",
   "urgency": "soon",
-  "urgency_reason": "The spot is small and not open. If it stays, a vet should look at it in the next few days.",
-  "headline": "Small pale spot on the paw pad",
+  "urgency_reason": "The skin is red and looks moist. A vet should look at it in the next few days.",
+  "headline": "Red skin between the paw pads",
   "observations": [
-    "Small pale spot on one toe pad.",
-    "The pads look dry and rough.",
+    "The skin between the pads is clearly red.",
+    "It looks moist.",
     "No open wound visible."
   ],
   "possible_causes": [
     {
-      "name": "Wear",
+      "name": "Irritated skin",
       "likelihood": "likely",
-      "explanation": "Asphalt, grit or long walks wear down the skin of the pads."
+      "explanation": "Moisture, road salt or frequent licking can irritate the skin."
     },
     {
-      "name": "Dry skin",
+      "name": "Allergy",
       "likelihood": "possible",
-      "explanation": "Heat, cold or road salt can dry out the pads."
+      "explanation": "Pollen, mites or food can cause itchy, red paws."
     },
     {
       "name": "Small injury",
       "likelihood": "less_likely",
-      "explanation": "A small stone or splinter can leave a mark like this too."
+      "explanation": "A grass seed or splinter can redden the skin too."
     }
   ],
   "warning_signs": [
@@ -37,9 +37,9 @@
     "Avoid grit and hot asphalt and don’t put anything on it."
   ],
   "vet_questions": [
-    "How long has the spot been there?",
-    "Is something stuck in the pad?",
-    "Could the ground or road salt be the cause?"
+    "How long has the area been red?",
+    "Is something stuck between the toes?",
+    "Could licking or an allergy be the cause?"
   ],
   "follow_up_days": 3,
   "body_condition": {

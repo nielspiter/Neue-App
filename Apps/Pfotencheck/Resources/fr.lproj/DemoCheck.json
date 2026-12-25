@@ -4,28 +4,28 @@
   "area_seen": "paw",
   "photo_quality": "good",
   "urgency": "soon",
-  "urgency_reason": "La zone est petite et non ouverte. Si elle persiste, un vétérinaire devrait l’examiner dans les prochains jours.",
-  "headline": "Petite zone claire sur le coussinet",
+  "urgency_reason": "La peau est rouge et paraît humide. Un vétérinaire devrait l’examiner dans les prochains jours.",
+  "headline": "Peau rougie entre les coussinets",
   "observations": [
-    "Petite zone claire sur un coussinet.",
-    "Les coussinets semblent secs et rugueux.",
+    "La peau entre les coussinets est nettement rouge.",
+    "Elle paraît humide.",
     "Pas de plaie ouverte visible."
   ],
   "possible_causes": [
     {
-      "name": "Usure",
+      "name": "Peau irritée",
       "likelihood": "likely",
-      "explanation": "L’asphalte, les gravillons ou les longues marches usent la peau des coussinets."
+      "explanation": "L’humidité, le sel de déneigement ou un léchage fréquent peuvent irriter la peau."
     },
     {
-      "name": "Peau sèche",
+      "name": "Allergie",
       "likelihood": "possible",
-      "explanation": "La chaleur, le froid ou le sel de déneigement peuvent dessécher les coussinets."
+      "explanation": "Le pollen, les acariens ou la nourriture peuvent provoquer des pattes rouges qui démangent."
     },
     {
       "name": "Petite blessure",
       "likelihood": "less_likely",
-      "explanation": "Un petit caillou ou une écharde peut aussi laisser une telle trace."
+      "explanation": "Un épillet ou une écharde peut aussi faire rougir la peau."
     }
   ],
   "warning_signs": [
@@ -37,9 +37,9 @@
     "Évitez les gravillons et l’asphalte chaud et n’appliquez rien."
   ],
   "vet_questions": [
-    "Depuis quand la zone est-elle là ?",
-    "Y a-t-il quelque chose dans le coussinet ?",
-    "Le sol ou le sel peuvent-ils en être la cause ?"
+    "Depuis quand la zone est-elle rouge ?",
+    "Y a-t-il quelque chose entre les doigts ?",
+    "Le léchage ou une allergie peuvent-ils en être la cause ?"
   ],
   "follow_up_days": 3,
   "body_condition": {

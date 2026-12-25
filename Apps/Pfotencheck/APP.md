@@ -45,7 +45,7 @@ ob etwas harmlos ist oder in die Praxis gehört.
   oder Gesundheit (nicht Medizin).
 
 ## Fotos vor dem Store
-Bello ist seit 25.12.2026 ein heller Labrador (Unsplash, `Resources/Samples/LIZENZEN.md`), die Beispielstelle eine echte Ballen-Nahaufnahme; nichts ist gemalt.
+Bello ist seit 25.12.2026 ein heller Labrador (Unsplash, `Resources/Samples/LIZENZEN.md`), die Beispielstelle ein mit KI erzeugtes Bild einer geröteten Pfote, immer als Beispiel beschriftet.
 Hund und Pfote sind zwei verschiedene Fotos, in der App steht „Beispiel“ dabei. Noch besser (Punkte danach in `Sources/DemoPet.swift` neu setzen):
 - Eine Katze im Sitzen, ganzer Körper. Heute ist nur der Kopf zu sehen, deshalb ohne Ausschnitt.
 
