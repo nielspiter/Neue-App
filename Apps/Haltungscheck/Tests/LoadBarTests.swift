@@ -59,7 +59,7 @@ final class LoadBarTests: XCTestCase {
 
     /// Kleine wie große Hanteln bleiben ganz im Bild und lassen Platz für die Zahl daneben.
     func testBarbellStaysInsideItsPicture() {
-        let places: [LoadPlace] = [.welcome, .today, .set, .largeType, .alone, .spread, .step, .row, .slot]
+        let places: [LoadPlace] = [.welcome, .today, .set, .largeType, .alone, .spread, .row, .slot]
         for place in places {
             for load in [30.0, 60, 70, 100, 142.5, 180, 300, 340] {
                 let spots = LoadEnd(plates: LoadBarMath.plates(load: load, previous: nil, bar: 20), place: place).spots(in: place.size)

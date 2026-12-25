@@ -35,15 +35,17 @@ struct LoadColors {
     let fresh: LoadTone
     /// Wie hell das Licht oben links auf einer Scheibe liegt.
     let glow: Double
+    /// Zeit und Ring auf der Scheibe: weiß auf der dunklen, dunkel auf der hellen.
+    let onPlate: Color
 
     static let light = LoadColors(
         plate: LoadTone(0x66738A, 0x29333F, 0x0C1118, 0x333E4D, 0x161D27, 0xAEB9C9, 0x8693A8),
         fresh: LoadTone(0xF58A52, 0xBE450F, 0x7C2806, 0xD45A20, 0xB03D0B, 0xFFE3D3, 0xFFB088),
-        glow: 0.2)
+        glow: 0.2, onPlate: .white)
     static let dark = LoadColors(
         plate: LoadTone(0xEEF2F7, 0xAEB8C6, 0x747F8E, 0xD3DBE5, 0xA9B4C2, 0x1B222C, 0xFFFFFF),
         fresh: LoadTone(0xFFC29E, 0xFF9562, 0xC95A26, 0xFFA578, 0xF07F48, 0x5A2006, 0xFFD9C2),
-        glow: 0.34)
+        glow: 0.34, onPlate: Color(hex: 0x1B222C))
 
     static let steel = Gradient(stops: [
         .init(color: Color(hex: 0x8E98A6), location: 0), .init(color: Color(hex: 0xF7F9FB), location: 0.2),

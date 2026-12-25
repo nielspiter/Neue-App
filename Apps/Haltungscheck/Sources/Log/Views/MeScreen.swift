@@ -131,6 +131,8 @@ struct MeScreen: View {
             RegisterRow(title: T("me.lifts.all"), value: used > 0 ? T("me.lifts.used", used) : "")
         }
         .buttonStyle(.plain)
+        // Sehr große Schrift: Abstand, sonst liest sich die Zeile wie eine weitere Übung.
+        .padding(.top, typeSize.isAccessibilitySize ? 24 : 0)
     }
 
     private var results: some View {

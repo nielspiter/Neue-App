@@ -236,8 +236,9 @@ struct SetPaywall: View {
             Haptics.tick()
             selectedID = offer.id
         } label: {
-            HStack(spacing: 14) {
-                mark(isOn)
+            // Sehr große Schrift: Der Haken steht neben dem Namen, nicht zwischen den Zeilen.
+            HStack(alignment: typeSize.isAccessibilitySize ? .top : .center, spacing: 14) {
+                mark(isOn).padding(.top, typeSize.isAccessibilitySize ? 9 : 0)
                 AdaptiveStack(spacing: 4) {
                     VStack(alignment: .leading, spacing: 1) {
                         Text(offer.isYearly ? T("paywall.row.year") : T("paywall.row.month"))
