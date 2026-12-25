@@ -99,3 +99,55 @@ struct ZKRule: View {
         Rectangle().fill(ZKStyle.line).frame(height: max(weight, 0.5)).accessibilityHidden(true)
     }
 }
+
+// MARK: Platz über der Menüleiste
+
+private struct ShellBottomKey: EnvironmentKey {
+    static let defaultValue: CGFloat = 0
+}
+
+extension EnvironmentValues {
+    /// Unterer Rand des Bereichs samt Menüleiste, außerhalb des `NavigationStack` gemessen.
+    fileprivate var shellBottom: CGFloat {
+        get { self[ShellBottomKey.self] }
+        set { self[ShellBottomKey.self] = newValue }
+    }
+}
+
+extension View {
+    /// Um den `NavigationStack` eines Reiters: merkt, wie viel Platz die Menüleiste unten braucht.
+    func measuresShell() -> some View { modifier(MeasuresShell()) }
+    /// Auf jeder Seite darin: Der `NavigationStack` reicht den Platz für die Leiste nicht immer weiter; dann verschwanden der
+    /// Kamera-Knopf und das Ende der Seite hinter ihr. Ergänzt wird nur, was fehlt.
+    func clearsShell() -> some View { modifier(ClearsShell()) }
+    /// Weicher Auslauf über einer festen Knopfzeile statt mitten durch die Schrift.
+    func fadesAbove() -> some View {
+        overlay(alignment: .top) {
+            LinearGradient(colors: [ZKStyle.page.opacity(0), ZKStyle.page], startPoint: .top, endPoint: .bottom)
+                .frame(height: 24).offset(y: -24).allowsHitTesting(false)
+        }
+    }
+}
+
+private struct MeasuresShell: ViewModifier {
+    @State private var bottom: CGFloat = 0
+
+    func body(content: Content) -> some View {
+        content
+            .environment(\.shellBottom, bottom)
+            .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.bottom } action: { bottom = $0 }
+    }
+}
+
+private struct ClearsShell: ViewModifier {
+    @Environment(\.shellBottom) private var wanted
+    @State private var given: CGFloat?
+
+    func body(content: Content) -> some View {
+        content
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                Color.clear.frame(height: max(0, wanted - (given ?? wanted))).allowsHitTesting(false)
+            }
+            .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.bottom } action: { given = $0 }
+    }
+}

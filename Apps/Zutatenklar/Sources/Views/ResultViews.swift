@@ -179,7 +179,7 @@ struct CheckResultContent: View {
         .tint(ZKStyle.ink)
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if !big {
-                bar.padding(.horizontal, ZKStyle.margin).padding(.top, 10).padding(.bottom, 8).background(ZKStyle.page)
+                bar.padding(.horizontal, ZKStyle.margin).padding(.top, 10).padding(.bottom, 8).background { ZKStyle.page.padding(.bottom, -40) }.fadesAbove()
             }
         }
         .toolbar {

@@ -81,11 +81,13 @@ struct LexiconView: View {
             .environment(\.defaultMinListRowHeight, 1)
             .scrollContentBackground(.hidden)
             .scrollDismissesKeyboard(.immediately)
+            .clearsShell()
             .background(ZKStyle.page.ignoresSafeArea())
             .toolbar(.hidden, for: .navigationBar)
             .navigationTitle(T("tab.lexicon"))
-            .navigationDestination(item: $opened) { LexiconDetailView(entry: $0) }
+            .navigationDestination(item: $opened) { LexiconDetailView(entry: $0).clearsShell() }
         }
+        .measuresShell()
     }
 }
 

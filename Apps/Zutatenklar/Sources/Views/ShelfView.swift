@@ -59,11 +59,12 @@ struct ShelfView: View {
                     list
                 }
             }
+            .clearsShell()
             .background(ZKStyle.page.ignoresSafeArea())
             .toolbar(.hidden, for: .navigationBar)
             .navigationTitle(T("tab.shelf"))
             .navigationDestination(item: $opened) { check in
-                CheckDetailView(check: check, onScan: onScan, onRest: onRest)
+                CheckDetailView(check: check, onScan: onScan, onRest: onRest).clearsShell()
             }
             .sheet(isPresented: $showList) { ShoppingListView() }
             .confirmationDialog(T("shelf.delete.title", deleting?.shortName ?? ""), isPresented: confirmsDelete, titleVisibility: .visible) {
@@ -72,6 +73,7 @@ struct ShelfView: View {
                 Text(T("shelf.delete.d"))
             }
         }
+        .measuresShell()
     }
 
     private var confirmsDelete: Binding<Bool> {

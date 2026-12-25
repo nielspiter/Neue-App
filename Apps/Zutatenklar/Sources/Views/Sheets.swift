@@ -219,7 +219,7 @@ struct AskMakerSheet: View {
         .background(ZKStyle.page.ignoresSafeArea())
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if !big {
-                actions.padding(.horizontal, ZKStyle.margin).padding(.top, 10).padding(.bottom, 10).background(ZKStyle.page)
+                actions.padding(.horizontal, ZKStyle.margin).padding(.top, 10).padding(.bottom, 10).background(ZKStyle.page).fadesAbove()
             }
         }
     }

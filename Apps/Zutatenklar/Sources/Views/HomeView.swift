@@ -69,15 +69,17 @@ struct HomeView: View {
             }
             .background(ZKStyle.page.ignoresSafeArea())
             .safeAreaInset(edge: .bottom, spacing: 0) { scanButton }
+            .clearsShell()
             .overlay(alignment: .top) {
                 Color.clear.frame(height: 1).background(ZKStyle.page, ignoresSafeAreaEdges: .top)
             }
             .toolbar(.hidden, for: .navigationBar)
             .navigationTitle(T("tab.home"))
             .navigationDestination(item: $opened) { opened in
-                CheckDetailView(check: opened.check, onScan: onScan, onRest: onRest, answering: opened.answering)
+                CheckDetailView(check: opened.check, onScan: onScan, onRest: onRest, answering: opened.answering).clearsShell()
             }
         }
+        .measuresShell()
     }
 
     // MARK: Kopf
@@ -136,6 +138,8 @@ struct HomeView: View {
                 ZKStyle.page
             }
             .padding(.top, -20)
+            // Auch der schmale Streifen bis zur Leiste bleibt frei von Schrift.
+            .padding(.bottom, -40)
             .allowsHitTesting(false)
         }
     }
