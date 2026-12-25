@@ -5382,7 +5382,6 @@
 "gp294.search" = "Eerdere maaltijden zoeken";
 "gp294.saved" = "Opgeslagen";
 "gp294.recent" = "Onlangs gegeten";
-"gp294.times" = "%d keer toegevoegd";
 "gp294.logAgain" = "Opnieuw invoeren";
 "gp294.logAgain.a11y" = "%@ opnieuw invoeren voor vandaag";
 "gp294.logged" = "%@ ingevoerd voor vandaag";
@@ -5997,8 +5996,8 @@
 "gp376.bmi.line" = "%@, geen diagnose";
 "gp376.range.title" = "Streefbereik";
 "gp376.range.limits" = "%1$@ tot %2$@ kcal";
-"gp376.pay.sub" = "Zoeken, barcode en dagboek blijven gratis.";
-"gp376.pay.free" = "Schattingen per dag: %1$d in de proef, %2$d met abonnement.";
+"gp376.pay.sub" = "Elke foto wordt een stuk op je bord.";
+"gp376.pay.free" = "Zoeken, barcode en dagboek blijven gratis. Schattingen per dag: %1$d in de proef, %2$d met abonnement.";
 "gp376.scan.tip" = "Hele bord in de cirkel";
 "gp376.camera.search" = "Voedingsmiddel zoeken";
 "gp376.shot.chickpeas" = "Kikkererwtencurry";
@@ -6011,6 +6010,7 @@
 "gp374.planned.reaches.dinner.protein" = "Je geplande avondeten is genoeg, ook voor eiwit.";
 "gp374.planned.reaches.snack.protein" = "Je geplande maaltijd is genoeg, ook voor eiwit.";
 "gp377.over.sentence" = "Eén dag zegt weinig, de week telt.";
+"gp375.found.more" = "%1$@ en nog %2$d";
 "gp377.items.check" = "%d ingrediënten controleren";
 "gp377.items.check.one" = "1 ingrediënt controleren";
 "gp379.profile.display.d" = "Licht of donker, plus gewicht, lengte en energie in de eenheden die jij kiest.";

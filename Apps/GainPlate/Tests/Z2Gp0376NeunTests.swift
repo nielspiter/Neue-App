@@ -117,18 +117,35 @@ final class Z2Gp0376NeunTests: XCTestCase {
         XCTAssertTrue(profile.contains("case .units: return (T(\"gp296.row.settings\")"))
     }
 
-    /// Kleine Teller: höchstens drei Stücke, zusammen so groß wie alles Gegessene.
-    func testMiniPlateKeepsTheThreeLargestMeals() throws {
-        let portions = [300.0, 900, 100, 800, 700].map { Z2PlateDay.Portion(id: UUID(), name: "", kcal: $0, protein: 0) }
+    /// GP-0380: Vier Mahlzeiten sind auch auf dem kleinen Teller vier Stücke (im Kalender fehlte das Curry).
+    func testMiniPlateShowsEveryMealOfTheExampleDay() throws {
+        let kcal: [Double] = try ["oats", "toast", "tofu", "chickpeas"].map { try XCTUnwrap(ScreenshotSupport.plateDishes[$0]).kcal }
+        let portions = kcal.map { Z2PlateDay.Portion(id: UUID(), name: "", kcal: $0, protein: 0) }
+        let day = try XCTUnwrap(Z2PlateDay.make(portions: portions, shownEaten: 1_850, goal: 2_840, low: 2_740, high: 3_000))
+        XCTAssertEqual(day.miniSegments, day.segments)
+        XCTAssertEqual(day.miniSegments.map(\.id), portions.map(\.id))
+    }
+
+    /// Ab sieben Mahlzeiten: die fünf größten in der Reihenfolge des Tages, der Rest zusammen; die Fläche bleibt das Gegessene.
+    func testMiniPlateJoinsOnlyTheSmallestOfManyMeals() throws {
+        let portions = [300.0, 900, 100, 500, 400, 50, 350, 200].map { Z2PlateDay.Portion(id: UUID(), name: "", kcal: $0, protein: 0) }
         let day = try XCTUnwrap(Z2PlateDay.make(portions: portions, shownEaten: 2_800, goal: 3_000, low: 2_740, high: 3_000))
         let mini = day.miniSegments
-        XCTAssertEqual(mini.map(\.id), [portions[1].id, portions[3].id, portions[4].id], "in der Reihenfolge des Tages")
+        XCTAssertEqual(mini.count, Z2PlateDay.miniLimit)
+        XCTAssertEqual(mini.dropLast().map(\.id), [0, 1, 3, 4, 6].map { portions[$0].id }, "in der Reihenfolge des Tages")
         XCTAssertEqual(mini.first?.start ?? 1, 0, accuracy: 0.0001)
+        XCTAssertEqual(mini[1].length, day.segments[1].length, accuracy: 0.0001, "wahre Größe, nicht gestreckt")
+        XCTAssertEqual(mini.last?.length ?? 0, 350.0 / 3_000, accuracy: 0.0001, "100, 50 und 200 zusammen")
         XCTAssertEqual(mini.last?.end ?? 0, day.eatenEnd, accuracy: 0.0001)
-        XCTAssertEqual(mini[0].end, mini[1].start, accuracy: 0.0001)
-        XCTAssertEqual(day.segments.count, 5)
-        let small = try XCTUnwrap(Z2PlateDay.make(portions: Array(portions.prefix(2)), shownEaten: 1_200, goal: 3_000))
-        XCTAssertEqual(small.miniSegments, small.segments)
+        for (one, next) in zip(mini, mini.dropFirst()) { XCTAssertEqual(one.end, next.start, accuracy: 0.0001) }
+        XCTAssertEqual(day.segments.count, 8)
+    }
+
+    /// Links vom Teller wird es nach unten enger; auf halber Höhe berührt er den Rand.
+    func testPlateEdgeLeavesLessRoomFurtherDown() {
+        XCTAssertEqual(Z2IntakeCard.plateEdge(side: 280, y: 0), 140, accuracy: 0.001)
+        XCTAssertGreaterThan(Z2IntakeCard.plateEdge(side: 280, y: 20), Z2IntakeCard.plateEdge(side: 280, y: 40))
+        XCTAssertEqual(Z2IntakeCard.plateEdge(side: 280, y: 140), 0, accuracy: 0.001)
     }
 
     // MARK: Fortschritt

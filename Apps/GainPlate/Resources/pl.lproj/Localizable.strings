@@ -5382,7 +5382,6 @@
 "gp294.search" = "Szukaj wcześniejszych posiłków";
 "gp294.saved" = "Zapisane";
 "gp294.recent" = "Ostatnio zjedzone";
-"gp294.times" = "Dodano %d razy";
 "gp294.logAgain" = "Dodaj ponownie";
 "gp294.logAgain.a11y" = "Dodaj ponownie na dziś: %@";
 "gp294.logged" = "Dodano na dziś: %@";
@@ -5997,8 +5996,8 @@
 "gp376.bmi.line" = "%@, to nie diagnoza";
 "gp376.range.title" = "Zakres docelowy";
 "gp376.range.limits" = "%1$@ do %2$@ kcal";
-"gp376.pay.sub" = "Wyszukiwanie, kod kreskowy i dziennik pozostają darmowe.";
-"gp376.pay.free" = "Oszacowania dziennie: %1$d w okresie próbnym, %2$d z subskrypcją.";
+"gp376.pay.sub" = "Każde zdjęcie to kawałek na twoim talerzu.";
+"gp376.pay.free" = "Wyszukiwanie, kod kreskowy i dziennik pozostają darmowe. Oszacowania dziennie: %1$d w okresie próbnym, %2$d z subskrypcją.";
 "gp376.scan.tip" = "Cały talerz w okręgu";
 "gp376.camera.search" = "Szukaj produktu";
 "gp376.shot.chickpeas" = "Curry z ciecierzycą";
@@ -6011,6 +6010,7 @@
 "gp374.planned.reaches.dinner.protein" = "Zaplanowana kolacja wystarczy, także na białko.";
 "gp374.planned.reaches.snack.protein" = "Zaplanowany posiłek wystarczy, także na białko.";
 "gp377.over.sentence" = "Jeden dzień mówi niewiele, liczy się tydzień.";
+"gp375.found.more" = "%1$@ i jeszcze %2$d";
 "gp377.items.check" = "Sprawdź składniki: %d";
 "gp377.items.check.one" = "Sprawdź 1 składnik";
 "gp379.profile.display.d" = "Jasny lub ciemny wygląd oraz waga, wzrost i energia w wybranych przez ciebie jednostkach.";

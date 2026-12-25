@@ -54,8 +54,8 @@ final class Z2Gp0374EntwurfTests: XCTestCase {
         XCTAssertNil(unrated.level, "Schutzfall und unvollständige Tage werden nicht gewertet")
     }
 
-    /// GP-0377: Der Überschuss läuft als zweiter Bogen außen um den Teller, so lang wie sein Anteil am Ende des Zielbereichs.
-    func testWhatIsOverTheBandIsASecondRound() throws {
+    /// GP-0380: Der Rand bleibt bis zum Ende des Zielbereichs grün, der Überschuss schließt orange an, so lang wie sein Stück.
+    func testWhatIsOverTheBandFollowsTheGreenRim() throws {
         let day = try XCTUnwrap(Z2PlateDay.make(portions: [portion(1_500), portion(1_300), portion(600)], shownEaten: 3_400,
                                                 goal: 2_840, low: 2_740, high: 3_000))
         let bandEnd = try XCTUnwrap(day.bandEnd)
@@ -64,18 +64,29 @@ final class Z2Gp0374EntwurfTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(day.overKcal), 400, accuracy: 0.001)
         XCTAssertEqual(excess.start, bandEnd, accuracy: 0.0001)
         XCTAssertEqual(excess.end, day.eatenEnd, accuracy: 0.0001)
-        XCTAssertEqual(try XCTUnwrap(day.excessShare), 400 / 3_000, accuracy: 0.0001)
+        XCTAssertEqual(excess.length, 400 / 3_400, accuracy: 0.0001)
+        let rim = try XCTUnwrap(Z2PlateRing.overRim(plate: day, side: 280))
+        XCTAssertEqual(rim.green.lowerBound, 0, accuracy: 0.02)
+        XCTAssertLessThan(rim.green.upperBound, bandEnd)
+        XCTAssertGreaterThan(rim.over.lowerBound, bandEnd, "zwischen Grün und Orange bleibt eine Fuge")
+        XCTAssertEqual(rim.over.lowerBound - rim.green.upperBound, 0, accuracy: 0.03, "Orange schließt direkt an")
+        XCTAssertEqual(rim.over.upperBound, 1, accuracy: 0.02)
         let feast = try XCTUnwrap(Z2PlateDay.make(portions: [portion(9_000)], shownEaten: 9_000, goal: 2_840, low: 2_740, high: 3_000))
-        XCTAssertEqual(try XCTUnwrap(feast.excessShare), 1, accuracy: 0.0001, "höchstens einmal herum")
+        XCTAssertLessThanOrEqual(try XCTUnwrap(Z2PlateRing.overRim(plate: feast, side: 280)).over.upperBound, 1, "höchstens einmal herum")
+        let slight = try XCTUnwrap(Z2PlateDay.make(portions: [portion(3_010)], shownEaten: 3_010, goal: 2_840, low: 2_740, high: 3_000))
+        let dot = try XCTUnwrap(Z2PlateRing.overRim(plate: slight, side: 280))
+        XCTAssertLessThan(dot.over.lowerBound, dot.over.upperBound, "auch ein kleiner Überschuss bleibt sichtbar")
+        XCTAssertLessThan(dot.over.upperBound, 1)
+        XCTAssertLessThan(dot.green.upperBound, dot.over.lowerBound)
         XCTAssertEqual(day.segments.count, 3, "antippen und vorlesen: weiter alle Mahlzeiten")
 
         let inside = try XCTUnwrap(Z2PlateDay.make(portions: [portion(2_900)], shownEaten: 2_900, goal: 2_840, low: 2_740, high: 3_000))
         XCTAssertNil(inside.excess)
         XCTAssertNil(inside.overKcal)
-        XCTAssertNil(inside.excessShare)
+        XCTAssertNil(Z2PlateRing.overRim(plate: inside, side: 280))
         var unrated: Z2PlateDay = day
         unrated.isRated = false
-        XCTAssertNil(unrated.excessShare)
+        XCTAssertNil(Z2PlateRing.overRim(plate: unrated, side: 280))
         XCTAssertNil(unrated.excess, "nicht gewertete Tage zeigen keinen Überschuss")
     }
 

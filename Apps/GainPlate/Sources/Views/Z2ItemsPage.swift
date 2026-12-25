@@ -131,15 +131,12 @@ struct Z2ItemsPage: View {
                 .padding(.horizontal, style.pageMargin)
                 .padding(.top, style.spacing.l)
                 // Die letzte Zeile bleibt über dem Verlauf lesbar.
-                .padding(.bottom, style.spacing.xl)
+                .padding(.bottom, style.spacing.xl + style.spacing.l)
                 .gpReadableWidth()
                 .frame(maxWidth: .infinity)
             }
             .overlay(alignment: .bottom) {
-                LinearGradient(colors: [style.background.color.opacity(0), style.background.color],
-                               startPoint: .top, endPoint: .bottom)
-                    .frame(height: 36)
-                    .allowsHitTesting(false)
+                Z2FootFade()
             }
             footer
         }

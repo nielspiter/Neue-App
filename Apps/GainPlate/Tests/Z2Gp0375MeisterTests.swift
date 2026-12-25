@@ -145,4 +145,12 @@ final class Z2Gp0375MeisterTests: XCTestCase {
         XCTAssertEqual(MealResultView.itemsText(8), T("gp377.items.check", 8))
         XCTAssertTrue(MealResultView.itemsText(8).contains("8"))
     }
+
+    /// GP-0380: Die wichtigsten Zutaten stehen wieder sichtbar im Ergebnis.
+    func testLongFindingsAreCutToThree() {
+        XCTAssertEqual(MealResultView.found(["Tofu", "Reis"]), "Tofu, Reis")
+        XCTAssertEqual(MealResultView.found(["Tofu, gebraten", "Reis"]), "Tofu, Reis")
+        XCTAssertEqual(MealResultView.found(["A", "B", "C", "D"]), "A, B, C, D", "„1 mehr“ gibt es nicht")
+        XCTAssertEqual(MealResultView.found(["A", "B", "C", "D", "E"]), T("gp375.found.more", "A, B, C", 2))
+    }
 }

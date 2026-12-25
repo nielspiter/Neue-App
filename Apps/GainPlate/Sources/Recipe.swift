@@ -123,7 +123,7 @@ enum Recipe {
     static func paywall() -> PaywallContent {
         var content = PaywallContent(
             headline: T("pay5.headline"),
-            // GP-0377: was ohne Abo gratis bleibt; die Tagesgrenzen stehen klein unter dem Knopf (`freeNote`).
+            // GP-0376: was das Bild darüber zeigt; die Tagesgrenzen stehen klein unter dem Knopf (`freeNote`).
             subheadline: T("gp376.pay.sub"),
             // Speisekarte, Packungen und Rezept per Foto sind gebaut (`PhotoModes`, Entscheidung 30.11.2026) und gehen über
             // dieselbe Prüfung `PremiumGate.estimateStart`.
@@ -138,8 +138,8 @@ enum Recipe {
             ],
             // GP-0372 (D10): oben steht der Tellerring (`Z2PaywallHero`); das Besteck nur, wo der Kern ein Symbol verlangt.
             symbol: "fork.knife.circle.fill",
-            // G-20: was ohne Abo für immer gratis bleibt; keine Gratis-Schätzungen außerhalb des Tests. GP-0377: hier die
-            // wahren Grenzen für Test und Abo (`PremiumGate`), das Freie steht in `subheadline`.
+            // G-20: was ohne Abo für immer gratis bleibt; keine Gratis-Schätzungen außerhalb des Tests. GP-0376: dazu die
+            // wahren Grenzen für Test und Abo (`PremiumGate`).
             freeNote: T("gp376.pay.free", PremiumGate.trialDailyCap, PremiumGate.dailyCap)
         )
         // GP-0372 (D10): der umgerechnete Monatspreis in Zahlen, aus StoreKit gerechnet.

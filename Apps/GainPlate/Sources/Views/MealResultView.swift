@@ -55,14 +55,16 @@ struct MealResultView: View {
     private var usesSheet: Bool { Z2PhotoContrast.isStage2 && !ownHead && !saved }
     private var leadingHead: Bool { ownHead }
     @State private var showsExplanation = false
-    @ScaledMetric(relativeTo: .largeTitle) private var bigKcal: CGFloat = 56
+    @ScaledMetric(relativeTo: .largeTitle) private var bigKcal: CGFloat = 64
     /// Das Foto ist hochgerollt: die runden Knöpfe bekommen einen deckenden Grund.
     @State private var photoGone = false
     /// GP-0376: „8 Zutaten prüfen“ öffnet die Seite „Stimmen die Mengen?“ (`Z2ItemsPage`).
     @State private var showsItems = false
     /// Auf jener Seite „Zutat ergänzen“ gewählt: das Blatt öffnet sich, sobald sie zu ist.
     @State private var addsAfterItems = false
-    static let photoHeight: CGFloat = 250
+    static let photoHeight: CGFloat = 210
+    /// Weicher Auslauf über dem festen Knopf.
+    static let footFade: CGFloat = 24
     /// Der Tagesteller ragt rechts so weit über die Oberkante des Blatts.
     static let plateSide: CGFloat = 164
     static let plateLift: CGFloat = 70
@@ -310,7 +312,8 @@ struct MealResultView: View {
             sheetBody
                 .padding(.horizontal, 20)
                 .padding(.top, 24)
-                .padding(.bottom, GPSpace.section)
+                // Die letzte Zeile bleibt über dem Auslauf lesbar.
+                .padding(.bottom, GPSpace.section + Self.footFade)
                 .gpReadableWidth()
                 .frame(maxWidth: .infinity)
                 .background(SurfaceStyle.current.background.color,
@@ -355,19 +358,19 @@ struct MealResultView: View {
         let hasPlate: Bool = sheetPlateDay != nil
         return VStack(alignment: .leading, spacing: 24) {
             VStack(alignment: .leading, spacing: 8) {
-                VStack(alignment: .leading, spacing: 0) {
                 TextField(T("result.name"), text: $name, axis: .vertical)
                     .font(.title2.weight(.semibold))
                     .foregroundColor(SurfaceStyle.current.primaryText.color)
                     .lineLimit(1...3)
-                itemsLink
-                }
-                // Rechts daneben liegt der Teller; die Zahlen beginnen erst unter ihm.
-                .padding(.trailing, hasPlate ? Self.plateSide + 12 : 0)
-                .frame(minHeight: hasPlate ? Self.plateSide - Self.plateLift - 14 : 0, alignment: .topLeading)
+                    // Rechts daneben liegt der Teller; die Zahl beginnt erst unter ihm.
+                    .padding(.trailing, hasPlate ? Self.plateSide + 12 : 0)
+                    .frame(minHeight: hasPlate ? Self.plateSide - Self.plateLift - 24 : 0, alignment: .topLeading)
                 sheetFigure
+                // GP-0380: Kalorien sind die eine große Zahl, die drei Nährwerte stehen klein darunter.
+                if showsNumbers { macroChips }
                 BookingDayOffer()
             }
+            itemsLink
             // GP-0377: Die Menge ist wieder direkt wählbar; eine kleine Schätzung bekommt dazu „Kleiner Teller“.
             if analysis.isFood {
                 VStack(alignment: .leading, spacing: 12) {
@@ -378,15 +381,14 @@ struct MealResultView: View {
             }
             // Die eine Frage bleibt nach der Antwort an ihrer Stelle, damit unter dem Finger nichts springt.
             if question != .none { questionCard }
-            // Sonst steht die Folge fest über dem Knopf (`actions`); in den größten Schriften rollt sie hier mit.
-            if typeSize.isAccessibilitySize, let after = afterLine {
+            // GP-0380: Die Folge für den Tag rollt mit; der Fuß bleibt niedrig, damit die Frage darüber ganz zu sehen ist.
+            if let after = afterLine {
                 Text(after)
-                    .font(.body)
+                    .font(typeSize.isAccessibilitySize ? .body : .subheadline)
                     .foregroundColor(SurfaceStyle.current.secondaryText.color)
                     .fixedSize(horizontal: false, vertical: true)
             }
             VStack(alignment: .leading, spacing: 14) {
-                if showsNumbers { macroChips }
                 VStack(alignment: .leading, spacing: 8) {
                     explanationButton
                     if showsExplanation { explanation }
@@ -411,21 +413,12 @@ struct MealResultView: View {
         }
     }
 
-    /// Kalorien und Eiweiß gleich groß nebeneinander, darunter die Spanne. Ohne Zahlen (Schutzfall, zahlenarm) nichts.
+    /// Die Kalorien als einzige große Zahl, darunter die Spanne. Ohne Zahlen (Schutzfall, zahlenarm) nichts.
     @ViewBuilder private var sheetFigure: some View {
         if showsNumbers {
             VStack(alignment: .leading, spacing: 4) {
-                ViewThatFits(in: .horizontal) {
-                    HStack(alignment: .top, spacing: 16) {
-                        figure(resultKcalText).fixedSize().frame(maxWidth: .infinity, alignment: .leading)
-                        figure(resultProteinText).fixedSize().frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                    VStack(alignment: .leading, spacing: 12) {
-                        figure(resultKcalText)
-                        figure(resultProteinText)
-                    }
-                }
-                .contentTransition(.numericText())
+                figureText.lineLimit(1).minimumScaleFactor(0.45)
+                    .contentTransition(.numericText())
                 if let rangeLine = Z2PhotoRange.line(low: range.low, high: range.high, enabled: Z2PhotoRange.isOn()),
                    let shortLine = Z2PhotoRange.line(low: range.low, high: range.high, enabled: true, showsOrigin: false) {
                     // Die Herkunft steht dabei, wenn sie in die Zeile passt; das Foto darüber sagt sie ohnehin.
@@ -444,31 +437,39 @@ struct MealResultView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(ResultWording.mainLine(eaten: eaten, portion: portion, kcal: scaled.kcal) + ", " + resultProteinText)
+            .accessibilityLabel(ResultWording.mainLine(eaten: eaten, portion: portion, kcal: scaled.kcal))
             .accessibilityValue(showsVeryRough ? T("one.rough") : "")
             .accessibilityHint(resultHint)
             if smallShown && eaten != .custom { amountYourselfButton }
         }
     }
 
-    /// „ca. 620“ und darunter „kcal“, „ca. 38“ und darunter „g Eiweiß“: beide Werte in einer Form.
-    private func figure(_ text: String) -> some View {
-        let parts = Z2FigureParts.split(text)
+    /// „ca. 620 kcal“ in einer Zeile: die Zahl groß, das „ca.“ und die Einheit klein, nie allein umgebrochen.
+    private var figureText: Text {
+        let parts = Z2FigureParts.split(resultKcalText)
         let style: SurfaceStyle = SurfaceStyle.current
         let size: CGFloat = min(bigKcal, 96)
         let lead: Text = Text(verbatim: parts.lead).font(.system(size: size * 0.4)).foregroundColor(style.secondaryText.color)
         let number: Text = Text(verbatim: parts.number).font(.system(size: size, weight: .light)).tracking(-2)
             .foregroundColor(style.primaryText.color)
-        return VStack(alignment: .leading, spacing: 0) {
-            (lead + number).lineLimit(1).minimumScaleFactor(0.45)
-            Text(verbatim: parts.unit)
-                .font(.body.weight(.medium))
-                .foregroundColor(style.primaryText.color)
-                .fixedSize(horizontal: false, vertical: true)
-        }
+        let unit: Text = Text(verbatim: "\u{00A0}" + parts.unit).font(.body).foregroundColor(style.secondaryText.color)
+        return lead + number + unit
     }
 
-    /// „8 Zutaten prüfen“ unter dem Namen öffnet die Seite mit allen Mengen.
+    /// „Tofu, Soße und Öl, Brokkoli und 5 mehr“: die Zutaten mit den meisten Kalorien zuerst, „1 mehr“ gibt es nicht.
+    static func found(_ names: [String], first: Int = 3) -> String {
+        // „Tofu, gebraten“ heißt hier nur „Tofu“, sonst liest sich die Zubereitung wie eine eigene Zutat.
+        let short: [String] = names.map { $0.split(separator: ",").first.map(String.init) ?? $0 }
+        guard short.count > first + 1 else { return short.joined(separator: ", ") }
+        return T("gp375.found.more", short.prefix(first).joined(separator: ", "), short.count - first)
+    }
+
+    private var countedNames: [String] {
+        let order: [Int] = Z2ItemAmounts.order(analysis.items).filter { !excluded.contains($0) }
+        return order.map { analysis.items[$0].name }
+    }
+
+    /// „8 Zutaten prüfen“ unter den Namen der Zutaten öffnet die Seite mit allen Mengen.
     static func itemsText(_ count: Int) -> String {
         switch count {
         case ..<1: return T("gp376.items.none")
@@ -483,18 +484,31 @@ struct MealResultView: View {
                 Haptics.tick()
                 showsItems = true
             } label: {
-                (Text(Self.itemsText(analysis.items.count - excluded.count))
-                    + Text(verbatim: "\u{00A0}") + Text(Image(systemName: "chevron.right")).font(.footnote))
-                    .font(.callout.weight(.semibold))
-                    .foregroundColor(SurfaceStyle.current.accentTint.color)
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(minHeight: 44, alignment: .leading)
-                    .contentShape(Rectangle())
+                VStack(alignment: .leading, spacing: 4) {
+                    if !countedNames.isEmpty {
+                        Text(Self.found(countedNames))
+                            .font(.callout)
+                            .foregroundColor(SurfaceStyle.current.primaryText.color)
+                    }
+                    itemsLinkText
+                }
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(Self.itemsText(analysis.items.count - excluded.count))
+            .accessibilityValue(countedNames.joined(separator: ", "))
         }
+    }
+
+    private var itemsLinkText: some View {
+        let words: Text = Text(Self.itemsText(analysis.items.count - excluded.count))
+        let arrow: Text = Text(Image(systemName: "chevron.right")).font(.footnote)
+        return (words + Text(verbatim: "\u{00A0}") + arrow)
+            .font(.callout.weight(.semibold))
+            .foregroundColor(SurfaceStyle.current.accentTint.color)
     }
 
     /// „geschätzt, nicht gewogen“, Grund der Unsicherheit und Quelle mit Stand.
@@ -904,9 +918,8 @@ struct MealResultView: View {
         .accessibilityAddTraits(on ? .isSelected : [])
     }
 
-    /// Angezeigte Zahlen des Ergebnisses: „ca. 650 kcal“ und „ca. 40 g Eiweiß“, gerundet nach `ApproxDisplay`.
+    /// Angezeigte Zahl des Ergebnisses: „ca. 650 kcal“, gerundet nach `ApproxDisplay`.
     var resultKcalText: String { ApproxDisplay.kcalText(scaled.kcal) }
-    var resultProteinText: String { ApproxDisplay.proteinText(scaled.protein) }
 
     /// Sehr grobe Schätzung (Stufe „niedrig“): ein Wort neben der Zahl statt einer Stufe; steht die Frage noch offen,
     /// übernimmt sie diese Aufgabe. Unter 300 angezeigten kcal immer (Absicherung K), dazu ein Tipp „Menge selbst eingeben“, keine Pflichtfrage.
@@ -1389,14 +1402,6 @@ struct MealResultView: View {
                     Button(T("result.done"), action: scan.close).surfacePrimaryButton()
                 }
             } else {
-                if usesSheet, !typeSize.isAccessibilitySize, let after = afterLine {
-                    Text(after)
-                        .font(.subheadline)
-                        .foregroundColor(SurfaceStyle.current.primaryText.color)
-                        .lineLimit(2)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity)
-                }
                 // Genau eine Aktion bucht. Menge und Fettantwort ändern nur den Entwurf (Urteil Aufgaben-1, Abschnitt 6).
                 Button {
                     save()
@@ -1418,7 +1423,11 @@ struct MealResultView: View {
             SurfaceStyle.current.background.color
                 .ignoresSafeArea(edges: .bottom)
                 .overlay(alignment: .top) {
-                    Rectangle().fill(SurfaceStyle.current.cardBorder.color).frame(height: 1)
+                    if usesSheet {
+                        Z2FootFade(height: Self.footFade).offset(y: -Self.footFade)
+                    } else {
+                        Rectangle().fill(SurfaceStyle.current.cardBorder.color).frame(height: 1)
+                    }
                 }
         }
         .task(id: "\(portion)-\(eaten.rawValue)-\(fat?.rawValue ?? "")-\(excluded.count)-\(gramEdits.values.reduce(0, +))-\(String(describing: questionState))") { renderShare() }

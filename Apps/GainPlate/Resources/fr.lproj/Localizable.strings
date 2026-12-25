@@ -5382,7 +5382,6 @@
 "gp294.search" = "Rechercher dans les anciens repas";
 "gp294.saved" = "Favoris";
 "gp294.recent" = "Mangé récemment";
-"gp294.times" = "Ajouté %d fois";
 "gp294.logAgain" = "Noter à nouveau";
 "gp294.logAgain.a11y" = "Noter à nouveau %@ pour aujourd’hui";
 "gp294.logged" = "%@ ajouté au journal d’aujourd’hui";
@@ -5997,8 +5996,8 @@
 "gp376.bmi.line" = "%@, pas un diagnostic";
 "gp376.range.title" = "Plage cible";
 "gp376.range.limits" = "%1$@ à %2$@ kcal";
-"gp376.pay.sub" = "Recherche, code-barres et journal restent gratuits.";
-"gp376.pay.free" = "Estimations par jour : %1$d pendant l’essai, %2$d avec l’abonnement.";
+"gp376.pay.sub" = "Chaque photo devient une part de ton assiette.";
+"gp376.pay.free" = "Recherche, code-barres et journal restent gratuits. Estimations par jour : %1$d pendant l’essai, %2$d avec l’abonnement.";
 "gp376.scan.tip" = "Toute l’assiette dans le cercle";
 "gp376.camera.search" = "Chercher un aliment";
 "gp376.shot.chickpeas" = "Curry de pois chiches";
@@ -6011,6 +6010,7 @@
 "gp374.planned.reaches.dinner.protein" = "Le dîner prévu suffit, y compris pour les protéines.";
 "gp374.planned.reaches.snack.protein" = "Le repas prévu suffit, y compris pour les protéines.";
 "gp377.over.sentence" = "Un seul jour ne dit pas grand-chose, c’est la semaine qui compte.";
+"gp375.found.more" = "%1$@ et %2$d de plus";
 "gp377.items.check" = "Vérifier %d ingrédients";
 "gp377.items.check.one" = "Vérifier 1 ingrédient";
 "gp379.profile.display.d" = "Clair ou sombre, et tes unités pour le poids, la taille et l’énergie.";

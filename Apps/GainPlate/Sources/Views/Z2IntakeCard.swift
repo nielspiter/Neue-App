@@ -2,8 +2,8 @@ import SwiftUI
 import UIKit
 
 /// GP-0374 („Dein Tag auf einem Teller“): die eine große Zahl, darunter ein Satz und der Teller. Das Wort „Zielbereich“ steht
-/// links oben am Teller, eine feine Linie führt zum Bogen; die Grenzen nennt der Satz. Bei Bedienungshilfen-Schriftgrößen stehen
-/// Zielbereich und Satz groß unter dem Teller, der dann keine Worte trägt. Regeln in `Z2Intake`; Farben und Maße nur aus `SurfaceStyle`.
+/// links oben am Teller, eine feine Linie führt zum Bogen; die Grenzen nennt der Satz oder, wo Platz ist, klein die
+/// Zeile darunter. Bei Bedienungshilfen-Schriftgrößen stehen Zielbereich und Satz groß unter dem Teller, der dann keine Worte trägt. Regeln in `Z2Intake`; Farben und Maße nur aus `SurfaceStyle`.
 /// Antippen öffnet die Tagesübersicht, ein Stück des Tellers seine Mahlzeit. Nur dort, wo `NewTodayView` Zahlen zeigt
 /// (nie im Schutzfall).
 struct Z2IntakeCard: View {
@@ -40,7 +40,7 @@ struct Z2IntakeCard: View {
                 }
                 .frame(maxWidth: .infinity)
                 .overlay(alignment: .topLeading) { if !typeSize.isAccessibilitySize { rangeLabel(plate) } }
-                .padding(.top, plate.excessShare == nil ? style.spacing.xs : style.spacing.m)
+                .padding(.top, style.spacing.xs)
             }
             // Größte Schrift: Zahl und Teller stehen im ersten Bild, Zielbereich und Satz darunter.
             if typeSize.isAccessibilitySize {
@@ -71,9 +71,17 @@ struct Z2IntakeCard: View {
             GeometryReader { geo in
                 let left: CGFloat = (geo.size.width - side) / 2
                 ViewThatFits(in: .horizontal) {
-                    HStack(spacing: style.spacing.s) {
-                        rangeWord.fixedSize()
-                        Rectangle().fill(Z2PlateTone.range.color).frame(minWidth: 24, maxWidth: .infinity).frame(height: 1.2)
+                    VStack(alignment: .leading, spacing: 0) {
+                        HStack(spacing: style.spacing.s) {
+                            rangeWord.fixedSize()
+                            Rectangle().fill(Z2PlateTone.range.color).frame(minWidth: 24, maxWidth: .infinity).frame(height: 1.2)
+                        }
+                        if let limits = plateLimits(side: side, left: left, wordY: point.y) {
+                            Text(verbatim: limits)
+                                .font(.footnote)
+                                .foregroundColor(style.secondaryText.color)
+                                .fixedSize()
+                        }
                     }
                     // Die Linie trifft den Bogen: halbe Zeilenhöhe des Worts über dem Punkt beginnen.
                     .offset(y: point.y - 10)
@@ -88,6 +96,23 @@ struct Z2IntakeCard: View {
             .dynamicTypeSize(.large) // feste Größe neben dem Teller, der ebenfalls nicht mitwächst
             .allowsHitTesting(false)
         }
+    }
+
+    /// „2.740–3.000“ klein unter dem Wort; nur, wenn der Satz die Grenzen nicht schon nennt und der Teller Platz lässt.
+    private func plateLimits(side: CGFloat, left: CGFloat, wordY: CGFloat) -> String? {
+        guard let low = shown.rangeLow, let high = shown.rangeHigh else { return nil }
+        if !isFirstDay, case .band? = Z2Intake.sentence(shown, planned: planned, reachesProtein: reachesProtein) { return nil }
+        let text: String = Z2Units.energyNumber(low) + "–" + Z2Units.energyNumber(high)
+        // Unterkante der Zeile: halbe Höhe des Worts (10) und die Zeile selbst (18).
+        let free: CGFloat = left + Self.plateEdge(side: side, y: wordY + 28)
+        return Z2PlateRing.width(of: text) + 6 <= free ? text : nil
+    }
+
+    /// Linker Rand des Tellers in der Höhe `y` unter seiner Oberkante.
+    static func plateEdge(side: CGFloat, y: CGFloat) -> CGFloat {
+        let half: CGFloat = side / 2
+        let up: CGFloat = min(max(half - y, 0), half)
+        return half - (half * half - up * up).squareRoot()
     }
 
     private var rangeWord: some View {

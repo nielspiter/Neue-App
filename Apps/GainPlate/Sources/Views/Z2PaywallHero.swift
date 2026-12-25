@@ -1,18 +1,19 @@
 import SwiftUI
 import PhotoCore
 
-/// GP-0377: das Bild der Bezahlseite: ein großer Tagesteller, aus dem die fotografierte Mahlzeit herausgezogen ist, mit ihrer
-/// Schätzung daneben (vorher stand dasselbe Foto noch einmal als Rechteck links). Ein Beispieltag, keine Daten der Person. Im Schutzfall ohne die Zahl. Bei
+/// GP-0375: das Bild der Bezahlseite: links ein Essensfoto mit seiner Schätzung, rechts der Tagesteller, auf dem genau diese
+/// Mahlzeit als herausgezogenes Stück liegt. Ein Beispieltag, keine Daten der Person. Im Schutzfall ohne die Zahl. Bei
 /// Bedienungshilfen-Schriftgrößen entfällt das Bild: Preis, Bedingungen und Knopf gehen vor.
 struct Z2PaywallHero: View {
     /// Maße des Bildes; der Kern gibt Höhe vor, das Bild wird als Ganzes kleiner.
     static let size = CGSize(width: 353, height: 250)
-    static let plateSide: CGFloat = 212
+    static let plateSide: CGFloat = 224
     var showsNumbers: Bool = true
     @Environment(\.dynamicTypeSize) private var typeSize
     private var style: SurfaceStyle { SurfaceStyle.current }
     /// Einmal geladen und einmal gerechnet, damit ein Neuzeichnen weder Bild noch Teller neu aufbaut.
     static let example: (plate: Z2PlateDay, photos: [UUID: UIImage])? = exampleDay()
+    static let photo: UIImage? = examplePhoto()
 
     /// Das Foto, mit dem die App das Schätzen zeigt (Bezahlseite, Fotolauf).
     static func examplePhoto(main: Bundle = .main) -> UIImage? {
@@ -58,19 +59,27 @@ struct Z2PaywallHero: View {
 
     private func picture(_ example: (plate: Z2PlateDay, photos: [UUID: UIImage])) -> some View {
         ZStack(alignment: .topLeading) {
+            if let photo = Self.photo {
+                Image(uiImage: photo)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: 164, height: 182)
+                    .clipShape(RoundedRectangle(cornerRadius: style.cardRadius, style: .continuous))
+                    .shadow(color: Z2PlateTone.shade.color.opacity(0.16), radius: 12, x: 0, y: 10)
+                    .offset(y: 66)
+            }
             Z2PlateRing(plate: example.plate, side: Self.plateSide, photos: example.photos,
-                        pulled: example.plate.segments.last?.id, pullDistance: 24)
-                .offset(x: (Self.size.width - Self.plateSide) / 2 + 10, y: 28)
+                        pulled: example.plate.segments.last?.id, pullDistance: 27)
+                .offset(x: Self.size.width - Self.plateSide, y: 24)
             if showsNumbers {
                 Text(ApproxDisplay.kcalText(Self.meals.last?.kcal ?? 0))
                     .font(.callout.weight(.semibold))
                     .dynamicTypeSize(.large) // Teil des Bildes, wächst mit ihm
                     .foregroundColor(style.primaryText.color)
                     .padding(.horizontal, style.spacing.m)
-                    .frame(height: 36)
+                    .frame(height: 32)
                     .background(style.card.color, in: Capsule())
-                    .shadow(color: Z2PlateTone.shade.color.opacity(0.16), radius: 8, x: 0, y: 5)
-                    .offset(x: 18, y: 114)
+                    .offset(x: 10, y: 206)
             }
         }
         .frame(width: Self.size.width, height: Self.size.height, alignment: .topLeading)

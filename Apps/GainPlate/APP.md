@@ -523,3 +523,18 @@ Festgelegt vom Inhaber (Video 10.12., Auswahl 13.12.); nicht ohne seine neue Wah
 - **Profil:** „Oft gebraucht“, „Selten gebraucht“, „Rechtliches und Löschen“, ohne Plan-Karte. „Darstellung und Einheiten“ enthält
   wieder das Erscheinungsbild (`Z2DisplayUnitsPage`).
 - **Kalender:** Der Knopf zum Zuklappen heißt wieder „OK“.
+
+## GP-0380 (25.12.2026): Bezahlseite, Ergebnis und Teller (gültiger Stand)
+
+Wo dieser Abschnitt älteren widerspricht, gilt dieser.
+
+- **Bezahlseite:** wieder Foto, kcal-Schild und herausgezogenes Tellerstück zusammen, darunter „Jedes Foto wird ein Stück auf
+  deinem Teller.“; das Freie und die Tagesgrenzen stehen beide in `gp376.pay.free`.
+- **Ergebnis:** Kalorien sind die einzige große Zahl, Eiweiß, Kohlenhydrate und Fett klein in einer Zeile darunter. Dann die Zutaten
+  mit Namen und „8 Zutaten prüfen“, die Menge, erst danach die Öl-Frage. „Danach fehlen noch …“ rollt mit; über dem
+  festen Knopf läuft der Inhalt weich aus (`Z2FootFade`, auch auf der Zutaten-Seite).
+- **Über dem Zielbereich:** Der Rand bleibt bis zum Ende des Bereichs grün, der Überschuss schließt orange an
+  (`Z2PlateRing.overRim`). Kleine Teller (Kalender) tragen weiter den ganzen orangen Rand mit Pfeil.
+- **Kleine Teller:** jede Mahlzeit ist ein Stück; erst ab der siebten stehen die kleinsten zusammen (`miniLimit`).
+- **Heute:** Unter „Zielbereich“ stehen die Grenzen klein in Zahlen, wenn der Satz sie nicht nennt und der Teller Platz lässt.
+- **Mahlzeiten:** „98-mal eingetragen“ entfällt; die Zeile zeigt Foto (falls vorhanden), Name und kcal.

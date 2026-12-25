@@ -5381,7 +5381,6 @@
 "gp294.search" = "Search earlier meals";
 "gp294.saved" = "Saved";
 "gp294.recent" = "Recently eaten";
-"gp294.times" = "Logged %d times";
 "gp294.logAgain" = "Log again";
 "gp294.logAgain.a11y" = "Log %@ again for today";
 "gp294.logged" = "%@ logged for today";
@@ -5996,8 +5995,8 @@
 "gp376.bmi.line" = "%@, not a diagnosis";
 "gp376.range.title" = "Target range";
 "gp376.range.limits" = "%1$@ to %2$@ kcal";
-"gp376.pay.sub" = "Search, barcode and diary stay free.";
-"gp376.pay.free" = "Estimates a day: %1$d in the trial, %2$d with the subscription.";
+"gp376.pay.sub" = "Every photo becomes a slice on your plate.";
+"gp376.pay.free" = "Search, barcode and diary stay free. Estimates a day: %1$d in the trial, %2$d with the subscription.";
 "gp376.scan.tip" = "Fit the whole plate in the circle";
 "gp376.camera.search" = "Search for food";
 "gp376.shot.chickpeas" = "Chickpea curry";
@@ -6010,6 +6009,7 @@
 "gp374.planned.reaches.dinner.protein" = "Your planned dinner covers it, protein too.";
 "gp374.planned.reaches.snack.protein" = "Your planned meal covers it, protein too.";
 "gp377.over.sentence" = "One day says little; it’s the week that counts.";
+"gp375.found.more" = "%1$@ and %2$d more";
 "gp377.items.check" = "Check %d ingredients";
 "gp377.items.check.one" = "Check 1 ingredient";
 "gp379.profile.display.d" = "Light or dark, plus weight, height and energy in your unit.";

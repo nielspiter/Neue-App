@@ -5381,7 +5381,6 @@
 "gp294.search" = "Frühere Mahlzeiten suchen";
 "gp294.saved" = "Gemerkt";
 "gp294.recent" = "Zuletzt gegessen";
-"gp294.times" = "%d-mal eingetragen";
 "gp294.logAgain" = "Wieder eintragen";
 "gp294.logAgain.a11y" = "%@ für heute wieder eintragen";
 "gp294.logged" = "%@ für heute eingetragen";
@@ -5997,8 +5996,8 @@
 "gp376.bmi.line" = "%@, keine Diagnose";
 "gp376.range.title" = "Zielbereich";
 "gp376.range.limits" = "%1$@ bis %2$@ kcal";
-"gp376.pay.sub" = "Suche, Strichcode und Tagebuch bleiben gratis.";
-"gp376.pay.free" = "Schätzungen am Tag: %1$d im Test, %2$d im Abo.";
+"gp376.pay.sub" = "Jedes Foto wird ein Stück auf deinem Teller.";
+"gp376.pay.free" = "Suche, Strichcode und Tagebuch bleiben gratis. Schätzungen am Tag: %1$d im Test, %2$d im Abo.";
 "gp376.scan.tip" = "Ganzer Teller in den Kreis";
 "gp376.camera.search" = "Lebensmittel suchen";
 "gp376.shot.chickpeas" = "Kichererbsen-Curry";
@@ -6011,6 +6010,7 @@
 "gp374.planned.reaches.dinner.protein" = "Dein geplantes Abendessen reicht, auch beim Eiweiß.";
 "gp374.planned.reaches.snack.protein" = "Deine geplante Mahlzeit reicht, auch beim Eiweiß.";
 "gp377.over.sentence" = "Ein einzelner Tag sagt wenig, die Woche zählt.";
+"gp375.found.more" = "%1$@ und %2$d mehr";
 "gp377.items.check" = "%d Zutaten prüfen";
 "gp377.items.check.one" = "1 Zutat prüfen";
 "gp379.profile.display.d" = "Hell oder dunkel, dazu Gewicht, Größe und Energie in deiner Einheit.";

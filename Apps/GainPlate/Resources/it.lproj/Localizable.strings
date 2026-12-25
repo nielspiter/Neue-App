@@ -5382,7 +5382,6 @@
 "gp294.search" = "Cerca nei pasti precedenti";
 "gp294.saved" = "Preferiti";
 "gp294.recent" = "Mangiati di recente";
-"gp294.times" = "Aggiunto %d volte";
 "gp294.logAgain" = "Registra di nuovo";
 "gp294.logAgain.a11y" = "Registra di nuovo %@ per oggi";
 "gp294.logged" = "Hai registrato %@ per oggi";
@@ -5997,8 +5996,8 @@
 "gp376.bmi.line" = "%@, non è una diagnosi";
 "gp376.range.title" = "Intervallo";
 "gp376.range.limits" = "%1$@ a %2$@ kcal";
-"gp376.pay.sub" = "Ricerca, codice a barre e diario restano gratis.";
-"gp376.pay.free" = "Stime al giorno: %1$d nella prova, %2$d con l’abbonamento.";
+"gp376.pay.sub" = "Ogni foto diventa uno spicchio del tuo piatto.";
+"gp376.pay.free" = "Ricerca, codice a barre e diario restano gratis. Stime al giorno: %1$d nella prova, %2$d con l’abbonamento.";
 "gp376.scan.tip" = "Tutto il piatto nel cerchio";
 "gp376.camera.search" = "Cerca un alimento";
 "gp376.shot.chickpeas" = "Curry di ceci";
@@ -6011,6 +6010,7 @@
 "gp374.planned.reaches.dinner.protein" = "La cena prevista basta, anche per le proteine.";
 "gp374.planned.reaches.snack.protein" = "Lo spuntino previsto basta, anche per le proteine.";
 "gp377.over.sentence" = "Un solo giorno dice poco: conta la settimana.";
+"gp375.found.more" = "%1$@ e altri %2$d";
 "gp377.items.check" = "Controlla %d ingredienti";
 "gp377.items.check.one" = "Controlla 1 ingrediente";
 "gp379.profile.display.d" = "Chiaro o scuro, più peso, altezza ed energia nelle unità che scegli.";

@@ -4,8 +4,8 @@ import UIKit
 /// GP-0374 („Dein Tag auf einem Teller“): ein weißer Teller von oben, überall gleich. Jede Mahlzeit ist ein Stück bis zur Mitte,
 /// so groß wie ihr Anteil am Ende des Zielbereichs, gefüllt mit dem eigenen Foto; ohne Foto eine glatte hellblaue Fläche.
 /// GP-0375: Solange das Ziel offen ist, steht am Rand eine zartgrüne Kapsel; liegt der Tag darin,
-/// ist der ganze Rand grün; darüber läuft der Überschuss als zweiter Bogen außen um den Teller. Geplantes ist nur eine
-/// Strichlinie. Alles gezeichnet, kein Tellerbild. Unter 90 pt gibt es die kleine Fassung mit Rand und Zeichen (Haken oder
+/// ist der ganze Rand grün; darüber bleibt er bis zum Ende des Zielbereichs grün, der Überschuss schließt orange an.
+/// Geplantes ist nur eine Strichlinie. Alles gezeichnet, kein Tellerbild. Unter 90 pt gibt es die kleine Fassung mit Rand und Zeichen (Haken oder
 /// Pfeil); der laufende Tag hat dort weder Rand noch Wertung, nur einen blauen Punkt.
 struct Z2PlateRing: View {
     let plate: Z2PlateDay
@@ -38,9 +38,17 @@ struct Z2PlateRing: View {
     static func foodRadius(side: CGFloat) -> CGFloat {
         isSmall(side) ? side / 2 - rimWidth(side: side) - 1.8 : side / 2 * 0.83
     }
-    /// Abstand und Breite des Bogens außen am großen Teller; er ragt um beides zusammen über das Außenmaß hinaus.
-    static func excessGap(side: CGFloat) -> CGFloat { side * 0.036 }
-    static func excessWidth(side: CGFloat) -> CGFloat { side * 0.028 }
+    /// GP-0380: Rand eines Tages über dem Zielbereich, als Anteile des Umfangs: grün bis zum Ende des Bereichs, dahinter orange
+    /// der Überschuss, so lang wie sein Stück. Beide Bögen sind um ihre runden Enden gekürzt, dazwischen bleibt eine Fuge.
+    static func overRim(plate: Z2PlateDay, side: CGFloat) -> (green: ClosedRange<Double>, over: ClosedRange<Double>)? {
+        guard side > 0, let excess = plate.excess else { return nil }
+        let cap: Double = Double(rimWidth(side: side) * 0.75 / (side / 2 * 0.915)) / (2 * .pi)
+        // Ein kleiner Überschuss bleibt als Punkt sichtbar; dafür weicht das Grün ein wenig zurück.
+        let border: Double = min(excess.start, excess.end - cap * 2 - 0.001)
+        let green: ClosedRange<Double> = cap...max(border - cap, cap)
+        let from: Double = border + cap
+        return (green, from...max(excess.end - cap, from))
+    }
     /// Halbe Fuge zwischen zwei Stücken.
     static func inset(side: CGFloat) -> CGFloat { isSmall(side) ? 0.55 : max(1, side / 200) }
 
@@ -192,13 +200,10 @@ struct Z2PlateRing: View {
             }
         } else if plate.level == .inside {
             Z2ReachedRing(start: plate.bandStart ?? 0, inset: side / 2 * 0.085, width: width)
-        } else if plate.level == .over, let share = plate.excessShare {
-            // Alle Mahlzeiten füllen den Teller; was über dem Zielbereich liegt, läuft außen als zweite Runde von oben los.
-            Circle()
-                .inset(by: -Self.excessGap(side: side))
-                .trim(from: 0, to: share)
-                .stroke(Z2PlateTone.over.color, style: StrokeStyle(lineWidth: Self.excessWidth(side: side), lineCap: .round))
-                .rotationEffect(.degrees(-90))
+        } else if let rim = Self.overRim(plate: plate, side: side) {
+            // Das Erreichte bleibt grün; nur was über dem Zielbereich liegt, schließt orange an.
+            rimArc(rim.green, color: Z2PlateTone.range.color, width: width)
+            rimArc(rim.over, color: Z2PlateTone.over.color, width: width)
         } else if plate.level == .over {
             Circle().inset(by: side / 2 * 0.085).stroke(Z2PlateTone.over.color, lineWidth: width)
         } else if let start = plate.bandStart, let end = plate.bandEnd {
@@ -206,6 +211,15 @@ struct Z2PlateRing: View {
             form.fill(Z2PlateTone.goal.color)
                 .overlay(form.stroke(Z2PlateTone.range.color, lineWidth: side < 200 ? 1.4 : 2))
         }
+    }
+
+    private func rimArc(_ part: ClosedRange<Double>, color: Color, width: CGFloat) -> some View {
+        Circle()
+            .inset(by: side / 2 * 0.085)
+            .trim(from: CGFloat(part.lowerBound), to: CGFloat(part.upperBound))
+            .stroke(color, style: StrokeStyle(lineWidth: width, lineCap: .round))
+            // Ein Kreis beginnt rechts, der Teller oben.
+            .rotationEffect(.degrees(-90))
     }
 
     private var smallRim: Color {

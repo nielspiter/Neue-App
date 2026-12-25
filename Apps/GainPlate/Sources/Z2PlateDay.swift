@@ -45,38 +45,32 @@ struct Z2PlateDay: Equatable {
     /// kcal über dem Ende des Zielbereichs, aus derselben gezeigten Summe wie die Zahl über dem Teller; `nil` = nichts darüber.
     var overKcal: Double? = nil
 
-    /// GP-0376: Was der kleine Teller zeichnet: höchstens die drei größten Mahlzeiten in ihrer Reihenfolge, zusammen so groß
-    /// wie alles Gegessene. Mehr Stücke wären auf 46 pt nur Splitter.
+    /// Was der kleine Teller zeichnet. GP-0380: jede Mahlzeit in ihrer wahren Größe (vorher nur die drei größten, darum fehlte bei
+    /// vier Mahlzeiten eine). Erst ab der siebten stehen die kleinsten zusammen als ein letztes Stück ohne Foto.
     var miniSegments: [Segment] {
         guard segments.count > Self.miniLimit else { return segments }
-        let largest: [Segment] = Array(segments.sorted { $0.length > $1.length }.prefix(Self.miniLimit))
+        let largest: [Segment] = Array(segments.sorted { $0.length > $1.length }.prefix(Self.miniLimit - 1))
         let kept: Set<UUID> = Set(largest.map(\.id))
-        let whole: Double = largest.reduce(0) { $0 + $1.length }
-        guard whole > 0 else { return segments }
-        let stretch: Double = segments.reduce(0) { $0 + $1.length } / whole
         var at: Double = segments.first?.start ?? 0
-        return segments.filter { kept.contains($0.id) }.map { segment in
-            var out: Segment = segment
-            out.start = at
-            out.end = min(at + segment.length * stretch, 1)
-            out.proteinEnd = min(at + (segment.proteinEnd - segment.start) * stretch, out.end)
-            at = out.end
-            return out
+        var out: [Segment] = segments.filter { kept.contains($0.id) }.map { segment in
+            var moved: Segment = segment
+            moved.start = at
+            moved.end = at + segment.length
+            moved.proteinEnd = at + (segment.proteinEnd - segment.start)
+            at = moved.end
+            return moved
         }
+        out.append(Segment(id: Self.restID, name: "", start: at, end: eatenEnd, proteinEnd: at))
+        return out
     }
 
-    static let miniLimit = 3
+    static let miniLimit = 6
+    private static let restID = UUID()
 
-    /// Was hinter dem Zielbereich liegt. Gezeichnet wird es als zweiter Bogen außen (`excessShare`), nie als Stück auf dem Teller.
+    /// Was hinter dem Zielbereich liegt. Gezeichnet wird es am Rand (`Z2PlateRing.overRim`), nie als Stück auf dem Teller.
     var excess: Segment? {
         guard level == .over, overKcal != nil, let bandEnd, eatenEnd > bandEnd else { return nil }
         return Segment(id: Self.excessID, name: "", start: bandEnd, end: eatenEnd, proteinEnd: bandEnd)
-    }
-
-    /// Länge des zweiten Bogens: der Überschuss als Anteil des Zielbereichs-Endes, höchstens einmal herum.
-    var excessShare: Double? {
-        guard let excess, excess.start > 0 else { return nil }
-        return min(excess.length / excess.start, 1)
     }
 
     private static let excessID = UUID()

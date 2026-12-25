@@ -5382,7 +5382,6 @@
 "gp294.search" = "Pesquisar refeições anteriores";
 "gp294.saved" = "Guardados";
 "gp294.recent" = "O que comeste recentemente";
-"gp294.times" = "Adicionado %d vezes";
 "gp294.logAgain" = "Voltar a registar";
 "gp294.logAgain.a11y" = "Voltar a registar %@ para hoje";
 "gp294.logged" = "Registo de %@ adicionado ao dia de hoje";
@@ -5997,8 +5996,8 @@
 "gp376.bmi.line" = "%@, não é um diagnóstico";
 "gp376.range.title" = "Intervalo-alvo";
 "gp376.range.limits" = "%1$@ a %2$@ kcal";
-"gp376.pay.sub" = "A pesquisa, o código de barras e o diário continuam grátis.";
-"gp376.pay.free" = "Estimativas por dia: %1$d no teste, %2$d com a subscrição.";
+"gp376.pay.sub" = "Cada foto é uma fatia do teu prato.";
+"gp376.pay.free" = "A pesquisa, o código de barras e o diário continuam grátis. Estimativas por dia: %1$d no teste, %2$d com a subscrição.";
 "gp376.scan.tip" = "O prato todo dentro do círculo";
 "gp376.camera.search" = "Procurar alimentos";
 "gp376.shot.chickpeas" = "Caril de grão";
@@ -6011,6 +6010,7 @@
 "gp374.planned.reaches.dinner.protein" = "O jantar previsto chega, também para a proteína.";
 "gp374.planned.reaches.snack.protein" = "A refeição prevista chega, também para a proteína.";
 "gp377.over.sentence" = "Um só dia diz pouco: o que conta é a semana.";
+"gp375.found.more" = "%1$@ e mais %2$d";
 "gp377.items.check" = "Verificar %d ingredientes";
 "gp377.items.check.one" = "Verificar 1 ingrediente";
 "gp379.profile.display.d" = "Claro ou escuro, e peso, altura e energia nas unidades que escolheres.";

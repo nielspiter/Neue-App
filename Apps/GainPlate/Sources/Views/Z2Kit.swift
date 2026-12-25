@@ -487,6 +487,21 @@ extension View {
     }
 }
 
+/// Auslauf über einem festen Fuß: Eine angeschnittene Zeile verschwindet ganz, statt halb lesbar stehen zu bleiben.
+struct Z2FootFade: View {
+    var height: CGFloat = 56
+
+    var body: some View {
+        let ground: Color = SurfaceStyle.current.background.color
+        LinearGradient(stops: [.init(color: ground.opacity(0), location: 0), .init(color: ground.opacity(0.92), location: 0.6),
+                               .init(color: ground, location: 1)],
+                       startPoint: .top, endPoint: .bottom)
+            .frame(height: height)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+}
+
 /// Kleiner Teller eines Tages (Woche, Monat). Ohne Zahlen (Schutzfall) nur ein Punkt für „eingetragen“, keine Wertung.
 struct Z2DayPlate: View {
     let mark: Z2DayMark?

@@ -114,7 +114,7 @@ struct Z2MealsTabView: View {
                     if !fitting.isEmpty {
                         sectionTitle(T("gp300.meals.fits"))
                         ForEach(fitting) { meal in
-                            row(name: meal.name, detail: meal.kcalText, count: nil, kcal: meal.kcal) {
+                            row(name: meal.name, detail: meal.kcalText, kcal: meal.kcal) {
                                 let before: Double? = room
                                 EntryService(context: context).repeatMeal(meal)
                                 confirm(meal.name, kcal: meal.kcal, roomBefore: before)
@@ -127,8 +127,7 @@ struct Z2MealsTabView: View {
                 if !lastEaten.isEmpty {
                     sectionTitle(T("gp294.recent"))
                     ForEach(lastEaten) { meal in
-                        row(name: meal.name, detail: showsNumbers ? meal.kcalText : nil,
-                            count: Z2MealsTab.count(of: meal.name, in: meals), kcal: meal.kcal) {
+                        row(name: meal.name, detail: showsNumbers ? meal.kcalText : nil, kcal: meal.kcal) {
                             let before: Double? = room
                             EntryService(context: context).repeatMeal(meal)
                             confirm(meal.name, kcal: meal.kcal, roomBefore: before)
@@ -142,7 +141,7 @@ struct Z2MealsTabView: View {
                     sectionTitle(T("gp294.saved"))
                     // GP-0355 (F17): kurz, „Weitere“ klappt auf.
                     ForEach(Z2ShortList.shown(shownFavorites, expanded: savedOpen)) { favorite in
-                        row(name: favorite.name, detail: showsNumbers ? favorite.kcalText : nil, count: nil, kcal: favorite.kcal) {
+                        row(name: favorite.name, detail: showsNumbers ? favorite.kcalText : nil, kcal: favorite.kcal) {
                             let before: Double? = room
                             EntryService(context: context).logMeal(favorite.booking())
                             confirm(favorite.name, kcal: favorite.kcal, roomBefore: before)
@@ -169,8 +168,7 @@ struct Z2MealsTabView: View {
                         let open: Bool = expandedKinds.contains(group.kind)
                         let shown: [Meal] = Z2ShortList.shown(group.meals, expanded: open)
                         ForEach(shown) { meal in
-                            row(name: meal.name, detail: showsNumbers ? meal.kcalText : nil,
-                                count: Z2MealsTab.count(of: meal.name, in: meals), kcal: meal.kcal,
+                            row(name: meal.name, detail: showsNumbers ? meal.kcalText : nil, kcal: meal.kcal,
                                 edge: (meal.id == shown.first?.id, meal.id == shown.last?.id)) {
                                 let before: Double? = room
                                 EntryService(context: context).repeatMeal(meal)
@@ -188,8 +186,7 @@ struct Z2MealsTabView: View {
                     ForEach(Z2MealsTab.byTimeOfDay(byTimeSource(lastEaten))) { group in
                         sectionTitle(T(group.kind.titleKey))
                         ForEach(group.meals) { meal in
-                            row(name: meal.name, detail: showsNumbers ? meal.kcalText : nil,
-                                count: Z2MealsTab.count(of: meal.name, in: meals), kcal: meal.kcal) {
+                            row(name: meal.name, detail: showsNumbers ? meal.kcalText : nil, kcal: meal.kcal) {
                                 let before: Double? = room
                                 EntryService(context: context).repeatMeal(meal)
                                 confirm(meal.name, kcal: meal.kcal, roomBefore: before)
@@ -278,7 +275,7 @@ struct Z2MealsTabView: View {
         if !only.isEmpty {
             sectionTitle(T("gp294.saved"))
             ForEach(shown) { favorite in
-                row(name: favorite.name, detail: showsNumbers ? favorite.kcalText : nil, count: nil, kcal: favorite.kcal,
+                row(name: favorite.name, detail: showsNumbers ? favorite.kcalText : nil, kcal: favorite.kcal,
                     edge: (favorite.id == shown.first?.id, favorite.id == shown.last?.id)) {
                     let before: Double? = room
                     EntryService(context: context).logMeal(favorite.booking())
@@ -367,8 +364,7 @@ struct Z2MealsTabView: View {
         switch entry.source {
         case .recent:
             if let meal = shownRecent.first(where: { Z2MealsTab.key($0.name) == entry.id }) {
-                row(name: meal.name, detail: showsNumbers ? meal.kcalText : nil,
-                    count: Z2MealsTab.count(of: meal.name, in: meals), kcal: meal.kcal, edge: edge) {
+                row(name: meal.name, detail: showsNumbers ? meal.kcalText : nil, kcal: meal.kcal, edge: edge) {
                     let before: Double? = room
                     EntryService(context: context).repeatMeal(meal)
                     confirm(meal.name, kcal: meal.kcal, roomBefore: before)
@@ -376,7 +372,7 @@ struct Z2MealsTabView: View {
             }
         case .saved:
             if let favorite = shownFavorites.first(where: { Z2MealsTab.key($0.name) == entry.id }) {
-                row(name: favorite.name, detail: showsNumbers ? favorite.kcalText : nil, count: nil, kcal: favorite.kcal,
+                row(name: favorite.name, detail: showsNumbers ? favorite.kcalText : nil, kcal: favorite.kcal,
                     edge: edge) {
                     let before: Double? = room
                     EntryService(context: context).logMeal(favorite.booking())
@@ -498,7 +494,7 @@ struct Z2MealsTabView: View {
     }
 
     /// `edge` sagt, ob die Zeile am Anfang oder Ende ihrer Liste steht (Linie nur zwischen den Zeilen).
-    private func row(name: String, detail: String?, count: Int?, kcal: Double? = nil,
+    private func row(name: String, detail: String?, kcal: Double? = nil,
                      edge: (first: Bool, last: Bool) = (true, true), log: @escaping () -> Void) -> some View {
         HStack(alignment: .center, spacing: style.spacing.m) {
             Z2FoodImage(data: photo(of: name), name: name)
@@ -507,9 +503,8 @@ struct Z2MealsTabView: View {
                     .font(.body.weight(.medium))
                     .foregroundColor(style.primaryText.color)
                     .fixedSize(horizontal: false, vertical: true)
-                let parts: [String] = [detail, count.flatMap { $0 > 1 ? T("gp294.times", $0) : nil }].compactMap { $0 }
-                if !parts.isEmpty {
-                    Text(parts.joined(separator: " · "))
+                if let detail {
+                    Text(detail)
                         .font(.subheadline)
                         .foregroundColor(style.secondaryText.color)
                 }

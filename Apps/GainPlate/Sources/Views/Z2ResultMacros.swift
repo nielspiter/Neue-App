@@ -10,14 +10,33 @@ struct Z2ResultMacros: View {
     private var style: SurfaceStyle { SurfaceStyle.current }
 
     var body: some View {
-        Z2XxlStack(alignment: .top, spacing: style.spacing.s) {
-            part(protein, T("macro.protein"))
-            part(carbs, T("macro.carbs"))
-            part(fat, T("macro.fat"))
+        // GP-0380: klein in einer Zeile unter den Kalorien; wo das nicht passt, drei Spalten.
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: style.spacing.m) {
+                short(protein, T("macro.protein"))
+                short(carbs, T("macro.carbs"))
+                short(fat, T("macro.fat"))
+            }
+            Z2XxlStack(alignment: .top, spacing: style.spacing.s) {
+                part(protein, T("macro.protein"))
+                part(carbs, T("macro.carbs"))
+                part(fat, T("macro.fat"))
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Z2ResultMacros.spoken(protein: protein, carbs: carbs, fat: fat))
+    }
+
+    private func short(_ grams: Double, _ title: String) -> some View {
+        let value: Text = Text(verbatim: "\u{00A0}" + ApproxDisplay.tileGramsText(grams))
+            .fontWeight(.semibold)
+            .foregroundColor(style.primaryText.color)
+        return (Text(title).foregroundColor(style.secondaryText.color) + value)
+            .font(.subheadline)
+            .monospacedDigit()
+            .lineLimit(1)
+            .fixedSize()
     }
 
     private func part(_ grams: Double, _ title: String) -> some View {
