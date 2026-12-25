@@ -6,8 +6,7 @@ import PhotoCore
 struct FridgeView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dynamicTypeSize) private var typeSize
-    @Query(filter: #Predicate<PantryItem> { $0.usedAt == nil && $0.discardedAt == nil }, sort: [SortDescriptor(\PantryItem.useBy), SortDescriptor(\PantryItem.name)])
-    private var items: [PantryItem]
+    @Query(FridgeView.open) private var items: [PantryItem]
     @Query(filter: #Predicate<SavedRecipe> { $0.cookedAt == nil }, sort: \SavedRecipe.savedAt, order: .reverse)
     private var recipes: [SavedRecipe]
     let onScan: () -> Void
@@ -47,6 +46,13 @@ struct FridgeView: View {
         .fullScreenCover(item: $cooking) { recipe in RecipeDetailView(saved: recipe).schriftgrenze() }
         .sheet(isPresented: $showAdd) { AddItemSheet().presentationDetents([.medium, .large]).schriftgrenze() }
         .onAppear(perform: openForScreenshots)
+    }
+
+    /// Was noch im Kühlschrank ist, das Fälligste zuerst. Ausgeschrieben, damit der Übersetzer die Typen nicht raten muss.
+    private static var open: FetchDescriptor<PantryItem> {
+        let isOpen = #Predicate<PantryItem> { $0.usedAt == nil && $0.discardedAt == nil }
+        let order: [SortDescriptor<PantryItem>] = [SortDescriptor(\PantryItem.useBy), SortDescriptor(\PantryItem.name)]
+        return FetchDescriptor<PantryItem>(predicate: isOpen, sortBy: order)
     }
 
     // MARK: Kopf
