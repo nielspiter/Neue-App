@@ -392,7 +392,8 @@ struct SendView: View {
             Button {
                 withAnimation(.snappy) { showAllChecks.toggle() }
             } label: {
-                HStack(spacing: 12) {
+                // Haken und erste Zeile auf einer Höhe, auch wenn der Satz in großer Schrift umbricht.
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
                     Image(systemName: missing.isEmpty ? "checkmark" : "exclamationmark")
                         .font(.app(.body, .semibold))
                         .frame(minWidth: 18)

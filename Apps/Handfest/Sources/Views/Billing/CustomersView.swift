@@ -211,7 +211,17 @@ private struct OwingRow: View {
                 amount
             }
             if !isMeasured { due }
-            if !entry.sums.work.isEmpty { work }
+            if !entry.sums.work.isEmpty {
+                if isMeasured {
+                    // Lange Arbeiten brechen in ihrer Hälfte um, damit die Linie „Heute“ ohne Loch durchläuft.
+                    HStack(spacing: 0) {
+                        work.frame(maxWidth: .infinity, alignment: .leading)
+                        Color.clear.frame(maxWidth: .infinity, maxHeight: 0)
+                    }
+                } else {
+                    work
+                }
+            }
             if isMeasured { axis.padding(.top, 6) }
         }
         .padding(.top, isLarge ? 16 : 11)
@@ -246,7 +256,7 @@ private struct OwingRow: View {
         Text(entry.sums.work)
             .font(.app(.subheadline))
             .foregroundStyle(Palette.muted)
-            .lineLimit(isLarge ? 2 : 1)
+            .lineLimit(2)
             .multilineTextAlignment(.leading)
             .padding(.trailing, 6)
             .background(Palette.canvas)
