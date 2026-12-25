@@ -182,6 +182,49 @@ enum BookFan {
         return unique.prefix(3).sorted { (Bible.order[$0.book] ?? 0) < (Bible.order[$1.book] ?? 0) }
     }
 
+    static let tabSize = CGSize(width: 10, height: 6)
+
+    /// Plätze der Reiter außen am Buch, je Eintrag einer in derselben Reihenfolge. Jeder sitzt am Blatt seines Buchs; liegen
+    /// Bücher so eng, dass sich Reiter berührten, rücken sie nach oben auseinander. Mehrere Farben eines Buchs stehen mit Abstand
+    /// nebeneinander, von links nach rechts wie in der Liste auf „Ich“.
+    static func tabRects(_ tabs: [BookTab], current: Int, shape: BookShape) -> [CGRect] {
+        var result = Array(repeating: CGRect.zero, count: tabs.count)
+        let floor = base(shape)
+        let range = step(shape) * CGFloat(count - 1)
+        for isLeft in [true, false] {
+            let own = tabs.indices.filter { (tabs[$0].book < current) == isLeft }
+            guard !own.isEmpty else { continue }
+            let ends = Dictionary(uniqueKeysWithValues: Set(own.map { tabs[$0].book }).map { book in
+                (book, lying(book, current: current, shape: shape).end)
+            })
+            // Von unten nach oben.
+            let books = ends.keys.sorted { (ends[$0]?.y ?? 0) > (ends[$1]?.y ?? 0) }
+            // Sehr viele Bücher: Die Reiter werden flacher, damit sie sich auch dann nicht berühren.
+            let pitch = min(tabSize.height + 3, range / CGFloat(max(1, books.count - 1)))
+            let height = min(tabSize.height, pitch * 0.7)
+            var heights = books.map { ends[$0]?.y ?? floor }
+            for i in heights.indices.dropFirst() { heights[i] = min(heights[i], heights[i - 1] - pitch) }
+            var limit = floor - range
+            for i in heights.indices.reversed() {
+                heights[i] = max(heights[i], limit)
+                limit = heights[i] + pitch
+            }
+            for (row, book) in books.enumerated() {
+                let slots = own.filter { tabs[$0].book == book }
+                let edge = ends[book]?.x ?? 0
+                let pace = tabSize.width + 3
+                let left = isLeft
+                    ? max(0, edge - 6)
+                    : min(shape.size.width - tabSize.width, edge - 4) - CGFloat(slots.count - 1) * pace
+                for (column, slot) in slots.enumerated() {
+                    result[slot] = CGRect(x: left + CGFloat(column) * pace, y: heights[row] - height / 2,
+                                          width: tabSize.width, height: height)
+                }
+            }
+        }
+        return result
+    }
+
     /// Zusammenhängende Stücke gelesener Blätter.
     static func runs(_ filled: Set<Int>, count: Int) -> [Range<Int>] {
         var result: [Range<Int>] = []
@@ -214,6 +257,9 @@ struct OpenBook: View, Animatable {
     let leaves: [BookLeaf]
     /// Hier ist das Buch aufgeschlagen.
     let place: ChapterRef
+    /// Ganzer Bestand: goldene Linien im Stapel und bunte Reiter. Nur auf „Ich“, in „Dein Buch“ (dort erklärt) und in der
+    /// Begrüßung; sonst zeigt das Buch allein die Blätter des Tages und versteht sich ohne Legende.
+    var showsStock = true
     var tabs: [BookTab] = []
     var height: CGFloat = 282
     var bodyHeight: CGFloat = 106
@@ -415,7 +461,7 @@ struct OpenBook: View, Animatable {
 
     private func draw(_ context: inout GraphicsContext, shape: BookShape, fractions: [Double]) {
         drawStacks(&context, shape: shape, fractions: fractions)
-        drawTabs(&context, shape: shape)
+        if showsStock { drawTabs(&context, shape: shape) }
         let standing = leaves.indices.map { slot in
             BookFan.standing(slot, of: leaves.count, current: current, shape: shape, lift: BookFan.lift(rise, slot: slot, of: leaves.count))
         }
@@ -445,6 +491,7 @@ struct OpenBook: View, Animatable {
             let path = BookFan.lying(index, current: current, shape: shape).path
             context.stroke(path, with: .color(Palette.leafLine), style: thin)
         }
+        guard showsStock else { return }
         for index in 0..<BookFan.count {
             let part = share(index, fractions)
             guard part > 0 else { continue }
@@ -497,19 +544,10 @@ struct OpenBook: View, Animatable {
         }
     }
 
-    /// Reiter außen am Blatt; mehrere Farben in einem Buch liegen nebeneinander. Sie bleiben innerhalb der Breite.
     private func drawTabs(_ context: inout GraphicsContext, shape: BookShape) {
-        var used: [Int: Int] = [:]
-        for tab in tabs {
-            let end = BookFan.lying(tab.book, current: current, shape: shape).end
-            let number = used[tab.book, default: 0]
-            guard number < 2 else { continue }
-            used[tab.book] = number + 1
-            let shift = CGFloat(number) * 11
-            let isLeft = tab.book < current
-            let x = isLeft ? max(0, end.x - 6) + shift : min(shape.size.width - 10, end.x - 4) - shift
-            let rect = CGRect(x: x, y: end.y - 3, width: 10, height: 6)
-            context.fill(Path(roundedRect: rect, cornerRadius: 1.5), with: .color(MarkColor.tab(tab.color)))
+        let rects = BookFan.tabRects(tabs, current: current, shape: shape)
+        for (tab, rect) in zip(tabs, rects) {
+            context.fill(Path(roundedRect: rect, cornerRadius: min(1.5, rect.height / 3)), with: .color(MarkColor.tab(tab.color)))
         }
     }
 }

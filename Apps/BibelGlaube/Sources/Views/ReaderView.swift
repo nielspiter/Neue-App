@@ -24,7 +24,8 @@ struct ReaderView: View {
 
     @State private var selected: Set<Int> = []
     @State private var showPicker = false
-    @State private var showBook = false
+    /// Text liegt unter dem Kopf: Dann trennt ihn dort eine Haarlinie.
+    @State private var isScrolled = false
     @State private var noteTarget: VerseRef?
     @State private var finished: FinishedDay?
     @State private var copied = false
@@ -53,7 +54,6 @@ struct ReaderView: View {
         column
             .animation(.easeOut(duration: 0.2), value: selected)
             .sheet(isPresented: $showPicker) { BookPickerView(current: ref) { nav.open($0, verse: $1) } }
-            .sheet(isPresented: $showBook) { BookSheet() }
             .sheet(item: $noteTarget) { target in NoteEditor(ref: target, translation: translation) }
             .plusPage($showPlus)
             .sheet(item: $compareTarget) { target in CompareView(ref: target) }
@@ -73,7 +73,9 @@ struct ReaderView: View {
     private var column: some View {
         VStack(spacing: 0) {
             header.barSize()
+                .overlay(alignment: .bottom) { Rectangle().fill(Palette.line).frame(height: 1).opacity(isScrolled ? 1 : 0) }
             textArea
+                .onPreferenceChange(ReaderScrolledKey.self) { isScrolled = $0 }
                 .task(id: ref) {
                     let opened = ref
                     stayedIn = nil
@@ -113,7 +115,14 @@ struct ReaderView: View {
 
     private var textArea: some View {
         ScrollViewReader { proxy in
-            ScrollView { chapterText }
+            ScrollView {
+                chapterText.background {
+                    GeometryReader { geo in
+                        Color.clear.preference(key: ReaderScrolledKey.self, value: geo.frame(in: .named("reader")).minY < -4)
+                    }
+                }
+            }
+                .coordinateSpace(.named("reader"))
                 .id(ref)
                 .onChange(of: nav.openCount, initial: true) { _, _ in
                     selected = []
@@ -217,17 +226,24 @@ struct ReaderView: View {
     private var header: some View {
         ZStack {
             Button { showPicker = true } label: {
-                HStack(spacing: 5) {
-                    Text(ref.label).lineLimit(1).minimumScaleFactor(0.6)
-                    Image(systemName: "chevron.down").font(.footnote.weight(.semibold)).accessibilityHidden(true)
+                VStack(spacing: 1) {
+                    HStack(spacing: 5) {
+                        Text(ref.label)
+                        Image(systemName: "chevron.down").font(.footnote.weight(.semibold)).accessibilityHidden(true)
+                    }
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(Palette.ink)
+                    // Die Übersetzung steht hier statt über dem Text; gewechselt wird sie unter „Aa“.
+                    Text(translation.title).font(.caption).foregroundStyle(Palette.muted)
                 }
-                .font(.body.weight(.semibold))
-                .foregroundStyle(Palette.ink)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(T("reader.choose", ref.label))
+            .accessibilityValue(translation.title)
             .padding(.horizontal, 104)
             HStack(spacing: 8) {
                 RoundButton(symbol: "chevron.left", label: T("common.back")) { nav.leaveReader() }
@@ -258,67 +274,26 @@ struct ReaderView: View {
         .accessibilityLabel(T("settings.font"))
     }
 
-    /// Kapitelanfang: die Zahl groß an derselben Kante wie der Text, rechts klein das Buch mit den Blättern des Tages, darunter
-    /// der Stand im Plan und die Übersetzung.
+    /// Kapitelanfang in einer Zeile, damit der Text gleich beginnt: links die Zahl an derselben Kante wie der Text, rechts der
+    /// Stand im Plan.
     private var opening: some View {
-        let step = planStep
-        return VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .bottom, spacing: 12) {
-                Text("\(ref.chapter)")
-                    .font(.system(size: 64 * min(scale, 1.5), weight: .light))
-                    .foregroundStyle(Palette.ink)
-                    .fixedSize()
-                    .accessibilityLabel(ref.label)
-                    .accessibilityAddTraits(.isHeader)
-                Spacer(minLength: 0)
-                if let step { miniBook(step) }
-            }
-            AdaptiveStack(spacing: 12) {
-                if let step {
-                    Text(step.dayDone ? T("week.read") : step.text)
-                        .font(.footnote)
-                        .foregroundStyle(Palette.muted)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                if !stacksNumbers { Spacer(minLength: 0) }
-                translationMenu
+        AdaptiveStack(alignment: .firstTextBaseline, spacing: 12) {
+            Text("\(ref.chapter)")
+                .font(.system(size: 48 * min(scale, 1.5), weight: .light))
+                .foregroundStyle(Palette.ink)
+                .fixedSize()
+                .accessibilityLabel(ref.label)
+                .accessibilityAddTraits(.isHeader)
+            if let step = planStep {
+                Text(step.dayDone ? T("week.read") : step.text)
+                    .font(.footnote)
+                    .foregroundStyle(Palette.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: stacksNumbers ? .leading : .trailing)
             }
         }
         .padding(.leading, textIndent)
-        .padding(.top, 2)
-        .padding(.bottom, 12)
-    }
-
-    /// Die Kapitel des Tages im Kleinen; Tipp öffnet „Dein Buch“.
-    private func miniBook(_ step: PlanStep) -> some View {
-        let isDone = isRead
-        let leaves = step.chapters.map { chapter in
-            BookLeaf(ref: chapter, state: step.done.contains(chapter) || (chapter == ref && isDone) ? .read : (chapter == ref ? .now : .open))
-        }
-        return OpenBook(read: [], leaves: Array(leaves.prefix(BookLeaf.most)), place: ref, height: 62, bodyHeight: 26, spread: 0.36, top: 8,
-                        drop: 6, onTap: { showBook = true })
-            .frame(width: 132)
-            .id(isDone)
-            .transition(.opacity)
-            .animation(.easeOut(duration: 0.6), value: isDone)
-    }
-
-    /// Übersetzung, antippen zum Wechseln.
-    private var translationMenu: some View {
-        Menu {
-            Picker(T("settings.translation"), selection: $translationRaw) {
-                ForEach(Translation.allCases) { Text($0.title).tag($0.rawValue) }
-            }
-        } label: {
-            Text(translation.title)
-                .font(.footnote)
-                .foregroundStyle(Palette.muted)
-                .multilineTextAlignment(.leading)
-                .frame(minHeight: 44)
-                .contentShape(Rectangle())
-        }
-        .accessibilityLabel(T("settings.translation"))
-        .accessibilityValue(translation.title)
+        .padding(.bottom, 8)
     }
 
     // MARK: Plan-Tag
@@ -326,9 +301,6 @@ struct ReaderView: View {
     private struct PlanStep {
         let context: AppNav.PlanContext
         let text: String
-        /// Alle Kapitel des Tages und welche davon gelesen sind.
-        let chapters: [ChapterRef]
-        let done: Set<ChapterRef>
         /// Nächstes offenes Kapitel des Tages; `nil` = dieses ist das letzte.
         let next: ChapterRef?
         let dayDone: Bool
@@ -342,9 +314,8 @@ struct ReaderView: View {
         guard let enrollment = enrollments.first(where: { $0.planID == ctx.planID && $0.finishedAt == nil }) else { return nil }
         let order = Array(chapters[(index + 1)...]) + Array(chapters[..<index])
         let next = order.first { !enrollment.isPartDone(day: ctx.day, $0) }
-        let done = Set(chapters.filter { enrollment.isPartDone(day: ctx.day, $0) })
-        return PlanStep(context: ctx, text: T("reader.planStep", ctx.day + 1, index + 1, chapters.count), chapters: chapters, done: done,
-                        next: next, dayDone: enrollment.completedDays.contains(ctx.day))
+        return PlanStep(context: ctx, text: T("reader.planStep", ctx.day + 1, index + 1, chapters.count), next: next,
+                        dayDone: enrollment.completedDays.contains(ctx.day))
     }
 
     // MARK: Ende des Kapitels
@@ -593,7 +564,7 @@ struct ReaderView: View {
             chapterStep(-1)
             Button { showPicker = true } label: {
                 VStack(spacing: 2) {
-                    LeafStrip(count: Bible.book(ref.book)?.chapters ?? 1, filled: readHere, current: ref.chapter - 1, tabs: marksHere)
+                    LeafStrip(count: Bible.book(ref.book)?.chapters ?? 1, filled: readHere, current: ref.chapter - 1, tabs: marksHere, height: 10)
                     Text(T("reader.chapterOf", ref.chapter, Bible.book(ref.book)?.chapters ?? ref.chapter))
                         .font(.caption)
                         .monospacedDigit()
@@ -608,7 +579,7 @@ struct ReaderView: View {
             chapterStep(1)
         }
         .padding(.horizontal, 16)
-        .padding(.vertical, 6)
+        .padding(.vertical, 3)
         .background(Palette.paper)
         .overlay(alignment: .top) { Rectangle().fill(Palette.line).frame(height: 1) }
     }
@@ -840,6 +811,12 @@ struct ReaderView: View {
     }
 }
 
+/// Ist der Bibeltext unter den Kopf gerollt?
+private struct ReaderScrolledKey: PreferenceKey {
+    static let defaultValue = false
+    static func reduce(value: inout Bool, nextValue: () -> Bool) { value = value || nextValue() }
+}
+
 extension VerseRef: Identifiable {
     var id: String { "\(book).\(chapter).\(verse)" }
 }
@@ -892,6 +869,7 @@ struct NoteEditor: View {
                     .accessibilityLabel(T("note.field"))
                 Text(T("note.private")).font(.footnote).foregroundStyle(Palette.muted)
             }
+            .scrollEdges()
             .padding(24)
         }
         .sheetPage(ref.label) { dismiss() }

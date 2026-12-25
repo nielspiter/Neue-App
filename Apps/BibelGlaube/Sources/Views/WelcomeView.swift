@@ -48,6 +48,7 @@ struct WelcomeView: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+            .scrollEdges()
             .padding(.horizontal, 24)
             .padding(.bottom, 24)
         }

@@ -66,6 +66,7 @@ struct PrivacyPage: View {
             }
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
+            .scrollEdges()
             .padding(.horizontal, 24)
             .padding(.top, 12)
             .padding(.bottom, 28)
@@ -130,6 +131,7 @@ struct SettingsPage: View {
                     deletion
                     versionLine
                 }
+                .scrollEdges()
                 .padding(.horizontal, 24)
                 .padding(.bottom, 32)
             }

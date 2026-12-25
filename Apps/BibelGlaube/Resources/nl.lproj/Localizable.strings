@@ -26,7 +26,7 @@
 "reader.choose" = "Gedeelte kiezen, nu %@";
 "reader.font.bigger" = "Grotere tekst";
 "reader.font.smaller" = "Kleinere tekst";
-"reader.planStep" = "Dag %1$d · hoofdstuk %2$d van %3$d";
+"reader.planStep" = "Dag %1$d · hoofdstuk %2$d van %3$d";
 "reader.done" = "Gelezen";
 "reader.next" = "Volgende: %@";
 "reader.verses" = "%d verzen";
@@ -167,7 +167,7 @@
 "me.publicDomain" = "publiek domein";
 "me.local" = "Alleen op deze iPhone bewaard · zonder account";
 "today.readPart" = "%@ lezen";
-"done.headline" = "Dag %d klaar.";
+"done.headline" = "Dag %d klaar.";
 "done.planHeadline" = "Plan voltooid.";
 "done.isRead" = "%@ is gelezen.";
 "done.addThought" = "Een gedachte noteren";
@@ -269,7 +269,7 @@
 "plans.openRange" = "Dag %1$d t/m %2$d open";
 "plans.openMany" = "%1$d dagen open, vanaf dag %2$d";
 "plans.pace" = "In je eigen tempo";
-"plans.readCount" = "%d gelezen";
+"plans.readCount" = "%d gelezen";
 "plans.freeNote" = "Gratis volg je één plan tegelijk. Met Plus lees je er meerdere naast elkaar.";
 "plan.startPlus" = "Beginnen met Plus";
 "plan.open" = "open";
@@ -279,7 +279,6 @@
 "discover.today" = "Thema van de dag";
 "discover.fromBooks" = "%1$d verzen uit %2$d boeken";
 "discover.allVerses" = "Alle verzen";
-"discover.place" = "Plek in de Bijbel";
 "prayer.markAnswered" = "Als verhoord markeren";
 "prayer.privateShort" = "Alleen op deze iPhone. Houd ingedrukt om te verwijderen.";
 "prayer.more" = "Nog een gebedspunt";

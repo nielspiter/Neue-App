@@ -26,7 +26,7 @@
 "reader.choose" = "Wybierz fragment, teraz %@";
 "reader.font.bigger" = "Większy tekst";
 "reader.font.smaller" = "Mniejszy tekst";
-"reader.planStep" = "Dzień %1$d · rozdział %2$d z %3$d";
+"reader.planStep" = "Dzień %1$d · rozdział %2$d z %3$d";
 "reader.done" = "Przeczytane";
 "reader.next" = "Dalej: %@";
 "reader.verses" = "Wersety: %d";
@@ -167,7 +167,7 @@
 "me.publicDomain" = "domena publiczna";
 "me.local" = "Zapisane tylko na tym iPhonie · bez konta";
 "today.readPart" = "Czytaj: %@";
-"done.headline" = "Dzień %d zaliczony.";
+"done.headline" = "Dzień %d zaliczony.";
 "done.planHeadline" = "Plan ukończony.";
 "done.isRead" = "Przeczytano: %@.";
 "done.addThought" = "Zapisz myśl";
@@ -279,7 +279,6 @@
 "discover.today" = "Temat dnia";
 "discover.fromBooks" = "Wersety: %1$d, księgi: %2$d";
 "discover.allVerses" = "Wszystkie wersety";
-"discover.place" = "Miejsce w Biblii";
 "prayer.markAnswered" = "Oznacz jako wysłuchaną";
 "prayer.privateShort" = "Tylko na tym iPhonie. Przytrzymaj, aby usunąć.";
 "prayer.more" = "Kolejna intencja";

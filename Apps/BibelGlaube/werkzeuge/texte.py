@@ -266,7 +266,6 @@ X = [
  ("discover.today", "Thema des Tages", "Topic of the day"),
  ("discover.fromBooks", "%1$d Verse aus %2$d Büchern", "%1$d verses from %2$d books"),
  ("discover.allVerses", "Alle Verse", "All verses"),
- ("discover.place", "Ort in der Bibel", "Place in the Bible"),
  ("prayer.markAnswered", "Als erhört markieren", "Mark as answered"),
  ("prayer.privateShort", "Nur auf diesem iPhone. Zum Löschen lange drücken.", "Only on this iPhone. Touch and hold to delete."),
  ("prayer.more", "Weiteres Anliegen", "Another request"),
@@ -289,7 +288,7 @@ NAMEN = {l: "Lucevia" for l in ("de", "en", "fr", "es", "it", "pt", "nl", "pl")}
 
 # Zahl und Einheit bleiben zusammen („7 Tage“, „45 Verse“): geschütztes Leerzeichen, nur in reinen Zahl-Texten.
 FEST = {"streak.days", "streak.days1", "me.entries", "me.entries1", "plan.day", "plan.dayOf", "search.count", "search.count1", "reader.verses",
-        "reader.chapterOf"}
+        "reader.chapterOf", "reader.planStep", "plans.readCount", "done.headline"}
 def fest(k, s): return re.sub(r"(%(?:\d\$)?d) (?=\w)|(?<=\w) (?=%(?:\d\$)?d)", lambda m: (m.group(1) or "") + "\u00a0", s) if k in FEST else s
 
 def esc(s): return s.replace("\\", "\\\\").replace('"', '\\"')

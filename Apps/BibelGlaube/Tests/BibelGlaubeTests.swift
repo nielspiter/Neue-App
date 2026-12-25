@@ -618,6 +618,54 @@ final class BibelGlaubeTests: XCTestCase {
         XCTAssertEqual(tabs, [BookTab(book: Bible.order["PSA"] ?? -1, color: 2), BookTab(book: Bible.order["JHN"] ?? -1, color: -1)])
     }
 
+    /// Reiter berühren sich nie: benachbarte Bücher rücken auseinander, mehrere Farben eines Buchs stehen mit Abstand nebeneinander
+    /// und in derselben Reihenfolge wie übergeben. Alles bleibt im Bild, auch wenn jedes Buch einen Reiter hat.
+    func testBookTabsKeepApart() {
+        let shape = BookShape(size: CGSize(width: 345, height: 158), bodyHeight: 120, spread: 0.36, top: 8)
+        let john = Bible.order["JHN"] ?? 0
+        let isaiah = Bible.order["ISA"] ?? 0
+        let psalms = Bible.order["PSA"] ?? 0
+        let some = [BookTab(book: psalms, color: 1), BookTab(book: isaiah, color: 3), BookTab(book: john, color: -1), BookTab(book: john, color: 0)]
+        let all = (0..<BookFan.count).map { BookTab(book: $0, color: 0) }
+        for tabs in [some, all] {
+            for current in [0, psalms, 65] {
+                let rects = BookFan.tabRects(tabs, current: current, shape: shape)
+                XCTAssertEqual(rects.count, tabs.count)
+                for (i, a) in rects.enumerated() {
+                    XCTAssertGreaterThan(a.height, 0)
+                    XCTAssertGreaterThanOrEqual(a.minX, 0)
+                    XCTAssertLessThanOrEqual(a.maxX, shape.size.width)
+                    XCTAssertGreaterThan(a.minY, 0)
+                    XCTAssertLessThan(a.maxY, BookFan.base(shape) + 5)
+                    for b in rects.dropFirst(i + 1) { XCTAssertFalse(a.intersects(b), "\(a) \(b)") }
+                }
+            }
+        }
+        let rects = BookFan.tabRects(some, current: psalms, shape: shape)
+        XCTAssertEqual(rects[2].midY, rects[3].midY, accuracy: 0.01)
+        XCTAssertGreaterThan(rects[3].minX - rects[2].maxX, 2.9)
+        XCTAssertTrue(BookFan.tabRects([], current: 0, shape: shape).isEmpty)
+    }
+
+    /// Wochenreihe: sieben Tage um den nächsten offenen Tag, am Ende des Plans entsprechend weniger.
+    func testPlanWeek() {
+        XCTAssertEqual(PlanWeek.days(length: 365, current: 0), 0..<7)
+        XCTAssertEqual(PlanWeek.days(length: 365, current: 40), 35..<42)
+        XCTAssertEqual(PlanWeek.days(length: 30, current: 29), 28..<30)
+        XCTAssertEqual(PlanWeek.days(length: 5, current: 2), 0..<5)
+        XCTAssertEqual(PlanWeek.days(length: 21, current: nil), 14..<21)
+        XCTAssertEqual(PlanWeek.days(length: 0, current: nil), 0..<0)
+    }
+
+    /// Themenliste: höchstens zwei Bücher, ungekürzt, keines doppelt.
+    func testTopicBookNames() throws {
+        try withLanguage("de") {
+            let comfort = try XCTUnwrap(VerseTopic.all.first { $0.id == "comfort" })
+            XCTAssertEqual(comfort.bookNames(most: 2), "Psalmen, Matthäus")
+            XCTAssertEqual(comfort.bookNames(), "Psalmen, Matthäus, 2. Korinther, Offenbarung, Jesaja")
+        }
+    }
+
     func testShelfFractions() {
         let read = Set(Bible.chapters(of: "RUT")).union([ChapterRef(book: "PSA", chapter: 1), ChapterRef(book: "PSA", chapter: 2)])
         let f = Shelf.fractions(read: read)

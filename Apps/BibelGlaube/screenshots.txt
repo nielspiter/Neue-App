@@ -13,6 +13,7 @@ plaene-leer -shotStage 2 -seedDemo YES -shotDeleted YES -startTab plans
 03-vers-werkzeuge -shotStage 2 -seedDemo YES -startTab bible -showTools YES
 04-tag-geschafft -shotStage 2 -seedDemo YES -startTab today -showDayDone YES
 05-plaene -shotStage 2 -seedDemo YES -startTab plans
+05b-plaene-mehrere -shotStage 2 -seedDemo YES -startTab plans -shotMorePlans YES
 06-alle-tage -shotStage 2 -seedDemo YES -startTab plans -showPlan psalmen30
 07-entdecken -shotStage 2 -seedDemo YES -startTab discover
 08-dein-buch -shotStage 2 -seedDemo YES -startTab today -showBook YES

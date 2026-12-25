@@ -166,7 +166,8 @@ struct ProfileView: View {
         let codes = groups.keys.sorted { (Bible.order[$0] ?? 999) < (Bible.order[$1] ?? 999) }
         return ForEach(codes, id: \.self) { code in
             let items = groups[code] ?? []
-            let colors = Array(Set(items.filter(\.isHighlighted).map { min($0.colorIndex, MarkColor.all.count - 1) })).sorted()
+            // Dieselben Reiter wie am Buch darüber, auch der einer Notiz oder eines Lesezeichens ohne Farbe.
+            let colors = BookTab.make(items).map(\.color)
             NavigationLink(value: MeRoute.book(code)) {
                 HStack(spacing: 10) {
                     AdaptiveStack(spacing: 10) {
@@ -262,7 +263,7 @@ struct BadgesPage: View {
     let store: BadgeStore
 
     var body: some View {
-        ScrollView { BadgeGrid(store: store).padding(24) }
+        ScrollView { BadgeGrid(store: store).scrollEdges().padding(24) }
             .subPage(T("me.badges"))
     }
 }
@@ -276,7 +277,7 @@ struct MarkEntryRow: View {
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
             RoundedRectangle(cornerRadius: 2, style: .continuous)
-                .fill(mark.isHighlighted ? MarkColor.tab(mark.colorIndex) : Palette.leafLine)
+                .fill(MarkColor.tab(mark.colorIndex))
                 .frame(width: 4)
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 6) {
@@ -466,6 +467,7 @@ struct AboutTextsView: View {
                 }
             }
             .fixedSize(horizontal: false, vertical: true)
+            .scrollEdges()
             .padding(.horizontal, 24)
             .padding(.bottom, 28)
         }

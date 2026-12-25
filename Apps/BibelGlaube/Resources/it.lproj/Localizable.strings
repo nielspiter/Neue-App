@@ -26,7 +26,7 @@
 "reader.choose" = "Scegli un passo, ora %@";
 "reader.font.bigger" = "Testo più grande";
 "reader.font.smaller" = "Testo più piccolo";
-"reader.planStep" = "Giorno %1$d · capitolo %2$d di %3$d";
+"reader.planStep" = "Giorno %1$d · capitolo %2$d di %3$d";
 "reader.done" = "Letto";
 "reader.next" = "Avanti: %@";
 "reader.verses" = "%d versetti";
@@ -167,7 +167,7 @@
 "me.publicDomain" = "pubblico dominio";
 "me.local" = "Salvato solo su questo iPhone · senza account";
 "today.readPart" = "Leggi %@";
-"done.headline" = "Giorno %d fatto.";
+"done.headline" = "Giorno %d fatto.";
 "done.planHeadline" = "Piano completato.";
 "done.isRead" = "%@ è letto.";
 "done.addThought" = "Annota un pensiero";
@@ -279,7 +279,6 @@
 "discover.today" = "Tema del giorno";
 "discover.fromBooks" = "%1$d versetti da %2$d libri";
 "discover.allVerses" = "Tutti i versetti";
-"discover.place" = "Posto nella Bibbia";
 "prayer.markAnswered" = "Segna come esaudita";
 "prayer.privateShort" = "Solo su questo iPhone. Tieni premuto per eliminare.";
 "prayer.more" = "Altra intenzione";

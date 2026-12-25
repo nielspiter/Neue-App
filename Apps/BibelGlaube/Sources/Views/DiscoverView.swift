@@ -116,36 +116,50 @@ struct DiscoverView: View {
 
     private func topicList(without today: VerseTopic) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
+            HStack(alignment: .lastTextBaseline, spacing: 12) {
                 SectionTitle(T("discover.topics"))
                 if !isLarge {
-                    Text(T("discover.place"))
-                        .font(.footnote)
-                        .foregroundStyle(Palette.muted)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                        .frame(width: 145, alignment: .leading)
-                        .accessibilityHidden(true)
+                    scale
+                    RowArrow().hidden()
                 }
             }
             ForEach(VerseTopic.all.filter { $0.id != today.id }) { topic in
                 NavigationLink(value: DiscoverRoute.topic(topic.id)) { row(topic) }
                     .buttonStyle(.plain)
-                    .accessibilityElement(children: .combine)
+                    .accessibilityLabel("\(topic.title), \(topic.bookNames())")
                     .hairlineBelow()
             }
         }
     }
 
-    /// Name und Bücher des Themas, daneben, wo in der Bibel sie stehen.
+    /// Beschriftet die Linien darunter: links das erste, rechts das letzte Buch der Bibel.
+    private var scale: some View {
+        HStack(spacing: 4) {
+            Text(Bible.books.first?.name ?? "")
+            Spacer(minLength: 0)
+            Text(Bible.books.last?.name ?? "")
+        }
+        .font(.caption)
+        .foregroundStyle(Palette.muted)
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+        .frame(width: Self.lineWidth)
+        .accessibilityHidden(true)
+    }
+
+    private static let lineWidth: CGFloat = 136
+
+    /// Name des Themas und zwei seiner Bücher, daneben, wo in der Bibel alle seine Verse stehen.
     private func row(_ topic: VerseTopic) -> some View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(topic.title).font(.body).foregroundStyle(Palette.ink)
-                Text(topic.bookNames).font(.footnote).foregroundStyle(Palette.muted).lineLimit(isLarge ? 3 : 1)
+                Text(topic.bookNames(most: 2)).font(.footnote).foregroundStyle(Palette.muted)
             }
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
-            if !isLarge { PlaceLine(books: topic.books).frame(width: 120, height: 16).accessibilityHidden(true) }
+            if !isLarge { PlaceLine(books: topic.books).frame(width: Self.lineWidth, height: 16) }
             RowArrow()
         }
         .padding(.vertical, 8)
@@ -182,10 +196,11 @@ struct VerseTopic: Identifiable, Hashable {
     var title: String { T("vtopic.\(id)") }
     /// Plätze der Bücher dieses Themas in der Bibel, je Buch einer.
     var books: [Int] { Set(refs.compactMap { Bible.order[$0.book] }).sorted() }
-    /// Buchnamen in der Reihenfolge der Verse: „Psalmen, Matthäus, 2. Korinther …“.
-    var bookNames: String {
+    /// Buchnamen in der Reihenfolge der Verse, immer ungekürzt: „Psalmen, Matthäus“.
+    func bookNames(most: Int = .max) -> String {
         var seen: Set<String> = []
-        return refs.filter { seen.insert($0.book).inserted }.map { Bible.book($0.book)?.name ?? $0.book }.joined(separator: ", ")
+        let codes = refs.map(\.book).filter { seen.insert($0).inserted }
+        return codes.prefix(most).map { Bible.book($0)?.name ?? $0 }.joined(separator: ", ")
     }
 
     static func r(_ b: String, _ c: Int, _ v: Int) -> VerseRef { VerseRef(book: b, chapter: c, verse: v) }
@@ -230,6 +245,7 @@ struct TopicDetail: View {
                     .hairlineBelow()
                 }
             }
+            .scrollEdges()
             .padding(.horizontal, 24)
             .padding(.bottom, 28)
         }
@@ -269,6 +285,7 @@ struct PrayersPage: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 20)
             }
+            .scrollEdges()
             .padding(.horizontal, 24)
             .padding(.top, 12)
             .padding(.bottom, 28)

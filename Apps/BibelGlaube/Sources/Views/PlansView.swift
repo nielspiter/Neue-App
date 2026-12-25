@@ -3,9 +3,9 @@ import SwiftData
 import UIKit
 import PhotoCore
 
-/// Pläne: oben der gewählte laufende Plan (Wechsel über den Titel) mit einem Blatt je Tag (golden = gelesen, Bändchen = heute)
-/// und demselben Hauptknopf wie auf „Heute“. Rückstand ohne Druck, mit den offenen Tagen beim Namen; darunter neue Pläne, kurze
-/// zuerst.
+/// Pläne: oben der gewählte laufende Plan (Wechsel über den Titel) mit sieben nummerierten Blättern um den nächsten Tag (golden =
+/// gelesen, Bändchen = als Nächstes dran) und demselben Hauptknopf wie auf „Heute“. Rückstand ohne Druck, mit den offenen Tagen
+/// beim Namen; darunter alle weiteren laufenden Pläne zum direkten Weiterlesen, dann neue Pläne, kurze zuerst.
 struct PlansView: View {
     @Environment(AppNav.self) private var nav
     @Environment(CoreServices.self) private var core
@@ -22,9 +22,10 @@ struct PlansView: View {
     private var selected: PlanEnrollment? {
         active.first { $0.planID == selectedID } ?? PlanEnrollment.forToday(enrollments, now: nav.today)
     }
-    /// Andere Pläne, die heute dran sind.
-    private var otherDue: [PlanEnrollment] {
-        active.filter { $0.planID != selected?.planID && $0.progress.isDue(now: nav.today) }
+    /// Alle anderen laufenden Pläne, heute fällige zuerst.
+    private var others: [PlanEnrollment] {
+        let rest = active.filter { $0.planID != selected?.planID }
+        return rest.filter { $0.progress.isDue(now: nav.today) } + rest.filter { !$0.progress.isDue(now: nav.today) }
     }
     private var needsPlus: Bool { FreeLimits.isReached(active.count, FreeLimits.activePlans, hasAccess: core.purchases.hasAccess) }
 
@@ -39,10 +40,10 @@ struct PlansView: View {
                     } else {
                         Text(T("plans.none")).font(.body).foregroundStyle(Palette.muted).padding(.top, 8)
                     }
-                    if !otherDue.isEmpty {
+                    if !others.isEmpty {
                         SectionTitle(T("plans.more")).padding(.top, 26)
-                        ForEach(otherDue) { e in
-                            if let plan = e.plan { dueRow(e, plan: plan) }
+                        ForEach(others) { e in
+                            if let plan = e.plan { otherRow(e, plan: plan) }
                         }
                     }
                     catalog.padding(.top, 26)
@@ -110,28 +111,27 @@ struct PlansView: View {
     private func planSection(_ e: PlanEnrollment, plan: ReadingPlan) -> some View {
         let progress = e.progress
         let shown = progress.dayInBook(now: nav.today) ?? 0
+        let behind = progress.behind(now: nav.today)
         return VStack(alignment: .leading, spacing: 0) {
             planTitle(plan)
             AdaptiveStack(alignment: .firstTextBaseline, spacing: 12) {
                 Text(plan.days[safe: shown]?.label ?? "")
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                Text(progress.isDue(now: nav.today) ? T("plan.dayOf", shown + 1, plan.length) : T("plans.doneToday"))
+                // Im Rückstand sagt die Zeile unter dem Knopf, welche Tage offen sind; ein zweiter Stand hier wäre doppelt.
+                if !progress.isDue(now: nav.today) {
+                    Text(T("plans.doneToday"))
+                } else if behind == 0 {
+                    Text(T("plan.dayOf", shown + 1, plan.length))
+                }
             }
             .font(.body)
             .foregroundStyle(Palette.muted)
-            Button { nav.plansPath.append(plan.id) } label: {
-                LeafStrip(count: plan.length, filled: Set(e.completedDays), current: progress.currentDay, height: 56, spacing: 3)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(T("plan.days"))
-            .accessibilityValue(T("plans.readCount", progress.doneCount))
-            .padding(.top, 16)
+            week(e, plan: plan).padding(.top, 14)
             NextChapterButton(enrollment: e)
                 .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .padding(.top, 20)
-            if progress.behind(now: nav.today) > 0 { backlogRow(e, plan: plan).padding(.top, 8) }
+            if behind > 0 { backlogRow(e, plan: plan).padding(.top, 8) }
             Button { nav.plansPath.append(plan.id) } label: {
                 LineRow(title: T("plan.days"), value: T("plans.readCount", progress.doneCount))
             }
@@ -140,16 +140,39 @@ struct PlansView: View {
         }
     }
 
-    /// Weiterer heute fälliger Plan: Name, Tag und Abschnitt, darunter seine Blätter, rechts „Lesen“.
-    private func dueRow(_ e: PlanEnrollment, plan: ReadingPlan) -> some View {
+    /// Sieben Tage um den nächsten offenen, je Tag ein nummeriertes Blatt. Tipp öffnet die Kapitel dieses Tages.
+    private func week(_ e: PlanEnrollment, plan: ReadingPlan) -> some View {
+        let current = e.progress.currentDay
+        let days = PlanWeek.days(length: plan.length, current: current)
+        let done = Set(e.completedDays)
+        return HStack(spacing: 6) {
+            ForEach(days, id: \.self) { day in
+                Button { open(plan, day: day) } label: {
+                    LeafCell(text: "\(day + 1)", isDone: done.contains(day), isCurrent: day == current, height: 48, fill: Palette.card)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("\(T("plan.day", day + 1)), \(plan.days[safe: day]?.label ?? "")")
+                .accessibilityValue(done.contains(day) ? T("week.read") : "")
+                .accessibilityAddTraits(day == current ? .isSelected : [])
+            }
+            // Letzte Woche eines Plans: Die Blätter bleiben so breit wie sonst.
+            ForEach(days.count..<max(7, days.count), id: \.self) { _ in
+                Color.clear.frame(maxWidth: .infinity, maxHeight: 48).accessibilityHidden(true)
+            }
+        }
+    }
+
+    /// Weiterer laufender Plan: Name, Tag und Abschnitt, darunter seine Blätter, rechts „Lesen“. Tipp auf den Namen holt ihn nach oben.
+    private func otherRow(_ e: PlanEnrollment, plan: ReadingPlan) -> some View {
         let progress = e.progress
         let day = progress.currentDay ?? 0
         let passage = plan.days[safe: day]?.label ?? ""
+        let state = progress.isDue(now: nav.today) ? passage : T("plans.doneToday")
         return AdaptiveStack(spacing: 16) {
             Button { selectedID = e.planID } label: {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(plan.title).font(.body).foregroundStyle(Palette.ink)
-                    Text("\(T("plans.dayShort", day + 1, plan.length)) · \(passage)")
+                    Text("\(T("plans.dayShort", day + 1, plan.length)) · \(state)")
                         .font(.footnote).foregroundStyle(Palette.muted)
                     LeafStrip(count: plan.length, filled: Set(e.completedDays), current: day, height: 13)
                         .padding(.top, 4)
@@ -310,6 +333,7 @@ struct PlanDetailView: View {
                         .padding(.top, 20)
                 }
             }
+            .scrollEdges()
             .padding(.horizontal, 24)
             .padding(.bottom, 28)
         }
@@ -462,6 +486,7 @@ struct DayDoneView: View {
                         .padding(.top, 24)
                 }
             }
+            .scrollEdges()
             .padding(.horizontal, 24)
             .padding(.bottom, 20)
         }
@@ -476,7 +501,8 @@ struct DayDoneView: View {
     /// Die Blätter gehen nacheinander auf, werden golden, danach füllt sich der Fächer. „Bewegung reduzieren“: sofort fertig.
     private func celebrate() {
         guard rise == 0 else { return }
-        guard !reduceMotion else {
+        // Auf Bildschirmfotos (`-seedDemo YES`) ebenso: Sonst zeigt das Bild je nach Zeitpunkt halb goldene Blätter.
+        guard !reduceMotion, !UserDefaults.standard.bool(forKey: "seedDemo") else {
             rise = BookFan.fullRise(leaves.count)
             return
         }
@@ -488,7 +514,7 @@ struct DayDoneView: View {
 
     private var book: some View {
         OpenBook(read: ReadingLog.allRead(chapters: readChapters, enrollments: enrollments), leaves: leaves,
-                 place: leaves[safe: leaves.count / 2]?.ref ?? Prefs.lastChapter, tabs: BookTab.make(marks),
+                 place: leaves[safe: leaves.count / 2]?.ref ?? Prefs.lastChapter, showsStock: false,
                  height: isLarge ? 230 : 338, bodyHeight: isLarge ? 80 : 104, spread: 0.42, top: 60, labelSize: isLarge ? 22 : 19,
                  rise: rise)
     }
@@ -694,6 +720,7 @@ struct FirstPlanView: View {
                     .fixedSize(horizontal: false, vertical: true)
                 if isLarge { actions(current) }
             }
+            .scrollEdges()
             .padding(.horizontal, 24)
             .padding(.bottom, 16)
         }
@@ -708,7 +735,7 @@ struct FirstPlanView: View {
     private func book(_ shown: ReadingPlan, day: Int, current: PlanEnrollment?) -> some View {
         let chapters = shown.days[safe: day]?.chapters ?? []
         let place = chapters.first ?? Prefs.lastChapter
-        return OpenBook(read: current?.readChapters ?? [], leaves: BookLeaf.day(chapters, now: place) { _ in false }, place: place,
+        return OpenBook(read: current?.readChapters ?? [], leaves: BookLeaf.day(chapters, now: place) { _ in false }, place: place, showsStock: false,
                         height: 210, bodyHeight: 88, top: 48)
     }
 

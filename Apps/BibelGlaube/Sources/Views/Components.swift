@@ -170,20 +170,27 @@ extension View {
         background(Palette.paper.ignoresSafeArea())
     }
 
-    /// Hauptknopf fest über dem unteren Rand: deckender Grund mit klarer Oberkante, kein Verlauf über Text.
+    /// Hauptknopf fest über dem unteren Rand: deckender Grund, kein Verlauf über Text.
     /// Bei sehr großer Schrift (`isFixed` aus) steht der Knopf im Inhalt und rollt mit.
     func bottomAction<Action: View>(isFixed: Bool = true, gap: CGFloat = 12, @ViewBuilder _ action: () -> Action) -> some View {
         let button = action()
-        return safeAreaInset(edge: .bottom, spacing: 0) {
-            if isFixed {
-                button
-                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-                    .padding(.horizontal, 24)
-                    .padding(.top, 12)
-                    .padding(.bottom, gap)
-                    .frame(maxWidth: .infinity)
-                    .background(Palette.paper.ignoresSafeArea(edges: .bottom))
-                    .overlay(alignment: .top) { Rectangle().fill(Palette.line).frame(height: 1) }
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            .padding(.horizontal, 24)
+            .padding(.top, 12)
+            .padding(.bottom, gap)
+        return modifier(BottomBar(isShown: isFixed, bar: button))
+    }
+
+    /// Fester Fuß mit eigenem Aufbau (Bezahlseite).
+    func bottomBar<Bar: View>(@ViewBuilder _ bar: () -> Bar) -> some View { modifier(BottomBar(isShown: true, bar: bar())) }
+
+    /// Am Inhalt einer rollenden Seite: meldet Ober- und Unterkante. Kopf und Fuß ziehen ihre Haarlinie nur, solange Inhalt
+    /// darunter durchrollt.
+    func scrollEdges() -> some View {
+        background {
+            GeometryReader { geo in
+                let frame = geo.frame(in: .global)
+                Color.clear.preference(key: ScrollEdgesKey.self, value: ScrollEdges(top: frame.minY, bottom: frame.maxY))
             }
         }
     }
@@ -223,6 +230,55 @@ extension View {
     /// Haarlinie unter einer Zeile.
     func hairlineBelow() -> some View {
         overlay(alignment: .bottom) { Rectangle().fill(Palette.line).frame(height: 1) }
+    }
+}
+
+/// Kanten des rollenden Inhalts auf dem Bildschirm.
+struct ScrollEdges: Equatable {
+    let top: CGFloat
+    let bottom: CGFloat
+}
+
+struct ScrollEdgesKey: PreferenceKey {
+    static let defaultValue: ScrollEdges? = nil
+    static func reduce(value: inout ScrollEdges?, nextValue: () -> ScrollEdges?) { value = nextValue() ?? value }
+}
+
+/// Kante einer festen Leiste auf dem Bildschirm (Oberkante des Fußes, Unterkante des Kopfs).
+private struct BarEdgeKey: PreferenceKey {
+    static let defaultValue: CGFloat? = nil
+    static func reduce(value: inout CGFloat?, nextValue: () -> CGFloat?) { value = nextValue() ?? value }
+}
+
+/// Fester Fuß: deckender Grund, Haarlinie nur, solange Inhalt darunter liegt.
+private struct BottomBar<Bar: View>: ViewModifier {
+    let isShown: Bool
+    let bar: Bar
+    @State private var contentBottom: CGFloat?
+    @State private var barTop: CGFloat?
+
+    private var hasMore: Bool {
+        guard let contentBottom, let barTop else { return false }
+        return contentBottom > barTop + 1
+    }
+
+    func body(content: Content) -> some View {
+        content
+            .onPreferenceChange(ScrollEdgesKey.self) { contentBottom = $0?.bottom }
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if isShown {
+                    bar
+                        .frame(maxWidth: .infinity)
+                        .background(Palette.paper.ignoresSafeArea(edges: .bottom))
+                        .background {
+                            GeometryReader { geo in
+                                Color.clear.preference(key: BarEdgeKey.self, value: geo.frame(in: .global).minY)
+                            }
+                        }
+                        .onPreferenceChange(BarEdgeKey.self) { barTop = $0 }
+                        .overlay(alignment: .top) { Rectangle().fill(Palette.line).frame(height: 1).opacity(hasMore ? 1 : 0) }
+                }
+            }
     }
 }
 
@@ -291,12 +347,27 @@ struct PageHeader<Trailing: View>: View {
 private struct SubPage: ViewModifier {
     let title: String
     @Environment(\.dismiss) private var dismiss
+    @State private var contentTop: CGFloat?
+    @State private var barBottom: CGFloat?
+
+    private var isScrolled: Bool {
+        guard let contentTop, let barBottom else { return false }
+        return contentTop < barBottom - 1
+    }
 
     func body(content: Content) -> some View {
         content
+            .onPreferenceChange(ScrollEdgesKey.self) { contentTop = $0?.top }
             .safeAreaInset(edge: .top, spacing: 0) {
                 PageHeader(title: title, onBack: { dismiss() }) { EmptyView() }
                     .background(Palette.paper.ignoresSafeArea(edges: .top))
+                    .background {
+                        GeometryReader { geo in
+                            Color.clear.preference(key: BarEdgeKey.self, value: geo.frame(in: .global).maxY)
+                        }
+                    }
+                    .onPreferenceChange(BarEdgeKey.self) { barBottom = $0 }
+                    .overlay(alignment: .bottom) { Rectangle().fill(Palette.line).frame(height: 1).opacity(isScrolled ? 1 : 0) }
             }
             .background(SwipeBack())
             .paperBackground()

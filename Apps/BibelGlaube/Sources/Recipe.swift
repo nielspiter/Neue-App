@@ -70,7 +70,10 @@ enum AppRecipe {
     static func makeCore() -> CoreServices {
         let language = AppLang.current
         CoreText.apply(language: language, overrides: coreTexts(language))
-        return CoreServices(config: config, paywall: paywall)
+        let core = CoreServices(config: config, paywall: paywall)
+        // Das Startargument `-showPaywall` (nur Bildschirmfotos) öffnet sonst die Seite des Kerns; hier zeigt `RootView` die eigene.
+        core.isPaywallPresented = false
+        return core
     }
 
     /// Eigene Wortlaute für Kern-Texte, die von Fotos und Auswertungen sprechen (Schlüssel „core.<Kern-Schlüssel>“).

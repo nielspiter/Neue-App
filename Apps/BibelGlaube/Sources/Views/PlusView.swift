@@ -99,10 +99,11 @@ struct PlusPage: View {
             VStack(alignment: .leading, spacing: 0) {
                 if isLargeType { largeContent } else { content }
             }
+            .scrollEdges()
             .padding(.horizontal, 24)
             .padding(.bottom, 28)
         }
-        .safeAreaInset(edge: .bottom, spacing: 0) { bottomBar }
+        .bottomBar { buyArea }
         .statusBarCover()
         .overlay(alignment: .topTrailing) { closeButton }
         .paperBackground()
@@ -174,7 +175,7 @@ struct PlusPage: View {
         let leaves = shown.places.map { BookLeaf(ref: $0, label: Bible.book($0.book)?.name ?? $0.book, state: .plain) }
         return VStack(alignment: .leading, spacing: 0) {
             OpenBook(read: ReadingLog.allRead(chapters: readChapters, enrollments: enrollments), leaves: leaves,
-                     place: shown.places[safe: shown.places.count / 2] ?? ChapterRef(book: "PSA", chapter: 1),
+                     place: shown.places[safe: shown.places.count / 2] ?? ChapterRef(book: "PSA", chapter: 1), showsStock: false,
                      height: 176, bodyHeight: 92, spread: 0.33, top: 36, labelSize: 15)
             if shown.isExample {
                 // Neben dem Bändchen, unter dem Einband.
@@ -224,7 +225,7 @@ struct PlusPage: View {
     /// die geplanten Preise. In der App aus dem App Store nie.
     private var showsSamples: Bool {
         #if DEBUG
-        guard UserDefaults.standard.bool(forKey: "showPlus") else { return false }
+        guard UserDefaults.standard.bool(forKey: "showPlus") || UserDefaults.standard.bool(forKey: "showPaywall") else { return false }
         return purchases.products.isEmpty || purchases.products.contains { $0.priceFormatStyle.currencyCode != "EUR" }
         #else
         return false
@@ -351,7 +352,7 @@ struct PlusPage: View {
 
     // MARK: Kaufbereich
 
-    private var bottomBar: some View {
+    private var buyArea: some View {
         VStack(spacing: 0) {
             buyButton
             if !isLargeType {
@@ -362,8 +363,6 @@ struct PlusPage: View {
         .padding(.horizontal, 24)
         .padding(.top, 12)
         .padding(.bottom, isLargeType ? 12 : 0)
-        .background(Palette.paper.ignoresSafeArea(edges: .bottom))
-        .overlay(alignment: .top) { Rectangle().fill(Palette.line).frame(height: 1) }
     }
 
     private var buyButton: some View {

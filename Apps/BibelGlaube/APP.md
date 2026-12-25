@@ -15,6 +15,9 @@ Ordner `Apps/BibelGlaube`, Bundle-ID, Abo-IDs und Web-Adressen behalten den alte
   Mit Abo: mehrere Lesepläne gleichzeitig, Notizen und Gebetsanliegen ohne Grenze, Notizen als Text teilen.
 - Texte: acht vollständige, gemeinfreie Übersetzungen, je Sprache eine (`LIZENZ.md`).
 - Markenzeichen: das aufgeschlagene Buch mit 66 Blättern, eines je Buch der Bibel (`OpenBook`, Rechnung `BookFan`). Links liegt, was vor der aufgeschlagenen Stelle steht, rechts diese und was danach kommt. Oben stehen die Kapitel des Tages (`BookLeaf`): Tipp darauf liest oder hakt ab, Tipp auf das Buch öffnet „Dein Buch“ (`BookSheet`, erklärt die Zeichen). Gold (Goldschnitt) heißt überall „gelesen“, das Lesebändchen „hier bist du“, farbige Reiter sind eigene Markierungen. Dieselbe Sprache im Kleinen: `LeafStrip` (Kapitel im Leser, Tage eines Plans), `LeafCell`, `LeafMark`.
+- Voller Bestand (goldene Linien, bunte Reiter) nur auf „Ich“ und in „Dein Buch“, dazu das Beispiel der Begrüßung; sonst `showsStock: false`: allein die Blätter des Tages.
+- Haarlinie an Kopf und Fuß nur, solange Inhalt darunter durchrollt (`scrollEdges`, `bottomAction`, `bottomBar`, `subPage`).
+- Die Bezahlseite des Kerns ist nirgends erreichbar: Er öffnet sie nur aus Foto-Ablauf und Kern-Einstellungen, beides nutzt die App nicht; `-showPaywall` zeigt die eigene.
 - Lesen: Versnummern in der Randspalte, große Kapitelzahl, Markierung nur hinter den Zeilen, nächster Schritt am Ende des Kapitels.
 - Pläne: Offene Tage werden benannt („Tag 5 und 6 offen“) und unter „Alle Tage“ mit „offen“ markiert. Gratis-Grenzen (ein Plan, fünf Notizen, ein Gebet) stehen als „Plus“ da, bevor jemand tippt.
 - Entdecken: Suche, Thema des Tages, alle Themen. Gebete liegen unter „Ich“.
@@ -44,7 +47,7 @@ Ordner `Apps/BibelGlaube`, Bundle-ID, Abo-IDs und Web-Adressen behalten den alte
 
 ## Startargumente nur für Bildschirmfotos (mit `-seedDemo YES`)
 `-showPlus YES` (eigene Bezahlseite, Beispielpreise nur im Entwicklungsbau), `-shotScrollTo subscription`, `-shotReminderBlocked YES`,
-`-showDayDone`, `-showBook`, `-showTools`, `-showCompare`, `-showEnd`, `-showPicker`, `-showPrayers`, `-showSettings` (je `YES`), `-showPlan <Kennung>`,
+`-shotMorePlans YES` (zwei weitere laufende Pläne), `-showDayDone`, `-showBook`, `-showTools`, `-showCompare`, `-showEnd`, `-showPicker`, `-showPrayers`, `-showSettings` (je `YES`), `-showPlan <Kennung>`,
 `-shotDeleted YES` (alles gelöscht); ohne Beispieldaten: `-shotQuestions YES` (Begrüßung überspringen).
 Beispieldaten ersetzen vorhandene; die Uhr der App steht damit auf dem 27. Dezember 2026 (`DemoData.freezeClock`).
 

@@ -3,7 +3,7 @@ import SwiftData
 import PhotoCore
 
 /// Startseite „Heute“: Datum leise, der Tagesvers groß, darunter das aufgeschlagene Buch (Markenzeichen), dessen stehende
-/// Blätter die Kapitel des Tages sind, und ein Hauptknopf für das nächste offene Kapitel. Ein Tipp auf ein Blatt liest es
+/// Blätter die Kapitel des Tages sind (ohne Reiter und Bestand, siehe „Dein Buch“), und ein Hauptknopf für das nächste offene Kapitel. Ein Tipp auf ein Blatt liest es
 /// oder hakt es ab.
 struct TodayView: View {
     @Environment(AppNav.self) private var nav
@@ -14,7 +14,6 @@ struct TodayView: View {
     @AppStorage(Prefs.translationKey) private var translationRaw = Translation.standard.rawValue
     @Query(sort: \PlanEnrollment.startDate) private var enrollments: [PlanEnrollment]
     @Query private var readChapters: [ReadChapter]
-    @Query private var marks: [VerseMark]
     @State private var finished: ReaderView.FinishedDay?
     @State private var showBook = false
 
@@ -54,6 +53,7 @@ struct TodayView: View {
                     summary(step).padding(.top, 8)
                 }
             }
+            .scrollEdges()
             .padding(.horizontal, 24)
             .padding(.top, 12)
             .padding(.bottom, 16)
@@ -122,7 +122,7 @@ struct TodayView: View {
             dayBook(step)
         } else {
             // Ohne Plan: ein Blatt an der letzten Stelle.
-            OpenBook(read: allRead, leaves: [BookLeaf(ref: nav.reader)], place: nav.reader, tabs: BookTab.make(marks),
+            OpenBook(read: allRead, leaves: [BookLeaf(ref: nav.reader)], place: nav.reader, showsStock: false,
                      height: 200, bodyHeight: 120, top: 10, onTap: { showBook = true })
         }
     }
@@ -131,7 +131,7 @@ struct TodayView: View {
         let next = step.day.chapters.first { !step.enrollment.isPartDone(day: step.day.index, $0) }
         let place = next ?? step.day.chapters.last ?? nav.reader
         let leaves = BookLeaf.day(step.day.chapters, now: next) { step.enrollment.isPartDone(day: step.day.index, $0) }
-        return OpenBook(read: allRead, leaves: leaves, place: place, tabs: BookTab.make(marks),
+        return OpenBook(read: allRead, leaves: leaves, place: place, showsStock: false,
                         height: isLarge ? 216 : 282, bodyHeight: isLarge ? 80 : 106, top: isLarge ? 62 : 66,
                         labelSize: isLarge ? 22 : 17, onTap: { showBook = true },
                         menu: { leaf in AnyView(leafMenu(leaf, step: step)) })

@@ -152,6 +152,16 @@ extension Array {
     subscript(safe index: Int) -> Element? { indices.contains(index) ? self[index] : nil }
 }
 
+/// Wochenreihe eines Plans: sieben Tage, in denen der nächste offene Tag liegt. Reine Rechnung, getestet.
+enum PlanWeek {
+    static func days(length: Int, current: Int?) -> Range<Int> {
+        guard length > 0 else { return 0..<0 }
+        let focus = min(max(current ?? (length - 1), 0), length - 1)
+        let start = (focus / 7) * 7
+        return start..<min(length, start + 7)
+    }
+}
+
 /// Offene Tage im Klartext statt nur ihrer Anzahl: „Tag 5 und 6 offen“. Reine Rechnung, getestet.
 enum OpenDays {
     static func text(_ days: [Int]) -> String {

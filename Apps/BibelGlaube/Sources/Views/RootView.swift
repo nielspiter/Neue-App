@@ -122,6 +122,8 @@ struct RootView: View {
         nav.planContext = AppNav.PlanContext(planID: "psalmen30", day: 4)
         // `-startTab me -showPrayers YES`: die Gebete.
         if ShotArgs.once("showPrayers") { nav.openPrayers() }
+        // `-shotMorePlans YES`: zwei weitere laufende Pläne (geht nur mit Plus).
+        if ShotArgs.once("shotMorePlans") { DemoData.addPlans(into: context) }
         // `-shotReminderBlocked YES`: Zustand nach einem Nein zu Mitteilungen; sonst sauberer Anfang für jedes Bild.
         defaults.set(false, forKey: Prefs.reminderOnKey)
         defaults.set(defaults.bool(forKey: "shotReminderBlocked"), forKey: Prefs.reminderBlockedKey)
@@ -131,7 +133,8 @@ struct RootView: View {
             badges.reset()
             nav.forgetPlace()
         }
-        if ShotArgs.once("showPlus") { showPlus = true }
+        // `-showPaywall` kommt von den gemeinsamen Foto-Listen: auch dort die eigene Bezahlseite.
+        if ShotArgs.once("showPlus") || ShotArgs.once("showPaywall") { showPlus = true }
     }
 }
 
@@ -171,6 +174,19 @@ enum DemoData {
     static func freezeClock(defaults: UserDefaults = .standard, now: Date = .now) {
         guard defaults.bool(forKey: "seedDemo"), let days = offset(from: now) else { return }
         defaults.register(defaults: ["qaDateOffset": days])
+    }
+
+    /// Zwei weitere laufende Pläne, für das Foto „Weitere Pläne“.
+    @MainActor
+    static func addPlans(into context: ModelContext) {
+        let today = Calendar.current.startOfDay(for: CoreClock.now)
+        for (id, day) in [("johannes21", 4), ("trost7", 2)] {
+            let start = Calendar.current.date(byAdding: .day, value: -day, to: today) ?? today
+            let plan = PlanEnrollment(planID: id, startDate: start)
+            plan.completedDays = Array(0..<day)
+            context.insert(plan)
+        }
+        try? context.save()
     }
 
     static func offset(from now: Date, calendar: Calendar = .current) -> Int? {

@@ -26,7 +26,7 @@
 "reader.choose" = "Choose passage, now %@";
 "reader.font.bigger" = "Larger text";
 "reader.font.smaller" = "Smaller text";
-"reader.planStep" = "Day %1$d · chapter %2$d of %3$d";
+"reader.planStep" = "Day %1$d · chapter %2$d of %3$d";
 "reader.done" = "Done reading";
 "reader.next" = "Next: %@";
 "reader.verses" = "%d verses";
@@ -167,7 +167,7 @@
 "me.publicDomain" = "public domain";
 "me.local" = "Saved only on this iPhone · no account";
 "today.readPart" = "Read %@";
-"done.headline" = "Day %d done.";
+"done.headline" = "Day %d done.";
 "done.planHeadline" = "Plan finished.";
 "done.isRead" = "You have read %@.";
 "done.addThought" = "Write down a thought";
@@ -269,7 +269,7 @@
 "plans.openRange" = "Days %1$d to %2$d open";
 "plans.openMany" = "%1$d days open, from day %2$d";
 "plans.pace" = "At your own pace";
-"plans.readCount" = "%d read";
+"plans.readCount" = "%d read";
 "plans.freeNote" = "Free includes one plan at a time. With Plus you can read several side by side.";
 "plan.startPlus" = "Start with Plus";
 "plan.open" = "open";
@@ -279,7 +279,6 @@
 "discover.today" = "Topic of the day";
 "discover.fromBooks" = "%1$d verses from %2$d books";
 "discover.allVerses" = "All verses";
-"discover.place" = "Place in the Bible";
 "prayer.markAnswered" = "Mark as answered";
 "prayer.privateShort" = "Only on this iPhone. Touch and hold to delete.";
 "prayer.more" = "Another request";
