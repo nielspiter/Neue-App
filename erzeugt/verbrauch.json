@@ -1,0 +1,227 @@
+{
+ "setfolio-kniebeuge": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1711,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 175
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 3083
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "setfolio-kreuzheben": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1711,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 175
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 3083
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "setfolio-schulterdruecken": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1711,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 175
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 3083
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "tensinote-haltung": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 130,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 130
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1502
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "farbsaison-portraet-1": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 117,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 117
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1489
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "stilfaden-hose-chino": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 69,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 69
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1441
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "stilfaden-hemd": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 68,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 68
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1440
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "leichtraum-vorher": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 92,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 92
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1464
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "sepalio-kranke-pflanze": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 65,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 65
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1437
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "rondaro-kratzer": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 68,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 68
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1440
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ }
+}
