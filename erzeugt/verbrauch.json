@@ -825,8 +825,28 @@
   ]
  },
  "fig-muscle-glutes": {
-  "ok": false,
-  "fehler": "{\n  \"error\": {\n    \"message\": \"Your request was rejected by the safety system. If you believe this is an error, contact us at help.openai.com and include the request ID req_6f0c78933cfd4b9bbdbc0dcc8c81f1bd. safety_violations=[sexual].\",\n    \"type\": \"image_generation_user_error\",\n    \"param\": null,\n    \"code\": \"moderation_blocked\",\n    \"moderation_details\": {\n      \"moderation_stage\": \"output\",\n      \"categories\": [\n        \"sexual\"\n      ]\n    }\n  }\n}"
+  "ok": true,
+  "usage": {
+   "input_tokens": 1101,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 77
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 2857
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
  },
  "fig-muscle-hamstrings": {
   "ok": true,
@@ -2265,6 +2285,529 @@
     "text_tokens": 0
    },
    "total_tokens": 1428
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "farbsaison-tuch-2": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1622,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 86
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 2994
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "farbsaison-tuch-3": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1622,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 86
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 2994
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "farbsaison-tuch-4": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1622,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 86
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 2994
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "laechel-2": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1594,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 58
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 2966
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "laechel-3": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1593,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 57
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 2965
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "laechel-lampe": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1598,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 62
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 2970
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "wand-ecke-2": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1585,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 49
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 2957
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "wand-ecke-3": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1593,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 57
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 2965
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "wand-bad": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 38,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 38
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1410
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "wand-schrank": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 49,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 49
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1421
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "leichtraum-kueche-nachher": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1089,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 65
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 2845
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "leichtraum-tisch-vorher": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 56,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 56
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1428
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "rasen-2": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1607,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 71
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 2979
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "rasen-3": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1595,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 59
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 2967
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "sepalio-gesund": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1592,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 56
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 2964
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "sepalio-orchidee": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 50,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 50
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1422
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "sepalio-calathea": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 44,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 44
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1416
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "kleid-sneaker-vorn": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 88,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 88
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 1844
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "kleid-loafer-vorn": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 81,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 81
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 1837
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "kleid-tee-neu": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 69,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 69
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 1825
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "tensinote-haltung-frei2": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1600,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 64
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 2972
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "pfote-rot": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 56,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 56
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 1812
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "finmetra-barsch": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 68,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 68
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1440
   },
   "felder": [
    "model",
