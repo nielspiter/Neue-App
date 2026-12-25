@@ -147,7 +147,7 @@
 "start.asOf" = "A las %@";
 "start.empty.body" = "FotoSaldo no encontró nada que pueda irse con seguridad. Desliza hacia abajo para buscar de nuevo.";
 "start.empty.title" = "Aquí ya está despejado.";
-"start.footer" = "%@ fotos y vídeos revisados.";
+"start.footer" = "%1$@ fotos y vídeos revisados, %2$@ en total.";
 "start.limited" = "Acceso limitado: FotoSaldo solo ve las fotos que compartiste.";
 "start.limited.change" = "Cambiar selección";
 "tab.expired" = "Caducados";
@@ -253,13 +253,13 @@
 "kern.du.unreachable" = "El App Store no responde en este momento, así que aún no se sabe si hay una compra. Inténtalo más tarde.";
 "me.restore.offline.title" = "App Store no disponible";
 "kern.du.trialEnds" = "Tu prueba gratuita termina pronto. Si no quieres continuar, cancela al menos 24 horas antes del final: Ajustes del iPhone, tu nombre, Suscripciones.";
-"kern.du.remind.ask" = "Si permites las notificaciones, te avisaremos el día %d, antes de que termine la prueba gratuita.";
-"kern.du.remind" = "Te avisaremos el día %d con una notificación, antes de que termine la prueba gratuita.";
+"kern.du.remind.ask" = "Si permites las notificaciones, te avisaremos el día\U00A0%d, antes de que termine la prueba gratuita.";
+"kern.du.remind" = "Te avisaremos el día\U00A0%d con una notificación, antes de que termine la prueba gratuita.";
 "kern.du.cancel" = "Puedes cancelar en cualquier momento directamente con Apple, también durante los días gratuitos.";
 "kern.du.fine" = "%1$d días gratis. Primer cargo el %2$@: %3$@ al %4$@. Se renueva automáticamente. Puedes cancelar en cualquier momento, como mínimo 24 horas antes de que termine.";
 "kern.du.cancelHelp" = "Puedes cancelar en cualquier momento directamente con Apple. El botón abre la página correcta. Otra vía: Ajustes del iPhone, tu nombre, Suscripciones. Tras cancelar, FotoSaldo Completo sigue activo hasta el final del periodo pagado.";
 "kern.du.cancelHelpFree" = "Ahora mismo no tienes ninguna suscripción y no se te cobrará nada. Las suscripciones siempre se contratan y se cancelan directamente con Apple: Ajustes del iPhone, tu nombre, Suscripciones.";
-"start.canGoOf" = "pueden irse, de %@";
+"start.canGo" = "pueden irse";
 "start.passOpen" = "%d pendientes";
 "expired.sureHead" = "Caducado seguro";
 "expired.sureSum" = "%1$d · %2$@";

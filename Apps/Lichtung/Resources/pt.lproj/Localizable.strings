@@ -147,7 +147,7 @@
 "start.asOf" = "Às %@";
 "start.empty.body" = "O FotoSaldo não encontrou nada que possa sair com segurança. Puxa para baixo para procurar de novo.";
 "start.empty.title" = "Aqui já está arrumado.";
-"start.footer" = "%@ fotos e vídeos vistos.";
+"start.footer" = "%1$@ fotos e vídeos vistos, %2$@ no total.";
 "start.limited" = "Acesso limitado: o FotoSaldo só vê as fotos partilhadas.";
 "start.limited.change" = "Alterar seleção";
 "tab.expired" = "Expirados";
@@ -253,13 +253,13 @@
 "kern.du.unreachable" = "A App Store não responde neste momento, por isso ainda não se sabe se existe uma compra. Tenta mais tarde.";
 "me.restore.offline.title" = "App Store indisponível";
 "kern.du.trialEnds" = "O teu teste grátis termina em breve. Se não quiseres continuar, cancela pelo menos 24 horas antes do fim: Definições do iPhone, o teu nome, Subscrições.";
-"kern.du.remind.ask" = "Se permitires notificações, lembramos-te no dia %d, antes de o teste grátis terminar.";
-"kern.du.remind" = "Enviamos-te uma notificação no dia %d, antes de o teste grátis terminar.";
+"kern.du.remind.ask" = "Se permitires notificações, lembramos-te no dia\U00A0%d, antes de o teste grátis terminar.";
+"kern.du.remind" = "Enviamos-te uma notificação no dia\U00A0%d, antes de o teste grátis terminar.";
 "kern.du.cancel" = "Podes cancelar a qualquer momento diretamente na Apple, também durante os dias grátis.";
 "kern.du.fine" = "%1$d dias grátis. Primeira cobrança em %2$@: %3$@ por %4$@. Renova automaticamente. Podes cancelar a qualquer momento, o mais tardar 24 horas antes do fim.";
 "kern.du.cancelHelp" = "Podes cancelar a qualquer momento diretamente na Apple. O botão abre a página certa. Outra forma: Definições do iPhone, o teu nome, Subscrições. Depois de cancelares, o FotoSaldo Completo mantém-se até ao fim do período pago.";
 "kern.du.cancelHelpFree" = "De momento não tens nenhuma subscrição, por isso nada te é cobrado. As subscrições são sempre contratadas e canceladas diretamente na Apple: Definições do iPhone, o teu nome, Subscrições.";
-"start.canGoOf" = "podem sair, de %@";
+"start.canGo" = "podem sair";
 "start.passOpen" = "%d por ver";
 "expired.sureHead" = "Expirado de certeza";
 "expired.sureSum" = "%1$d · %2$@";

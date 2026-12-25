@@ -147,7 +147,7 @@
 "start.asOf" = "Stand %@";
 "start.empty.body" = "FotoSaldo vond niets dat veilig weg kan. Trek omlaag om opnieuw te zoeken.";
 "start.empty.title" = "Hier is het al opgeruimd.";
-"start.footer" = "%@ foto’s en video’s bekeken.";
+"start.footer" = "%1$@ foto’s en video’s bekeken, samen %2$@.";
 "start.limited" = "Beperkte toegang: FotoSaldo ziet alleen de gedeelde foto’s.";
 "start.limited.change" = "Selectie wijzigen";
 "tab.expired" = "Verlopen";
@@ -253,13 +253,13 @@
 "kern.du.unreachable" = "De App Store reageert nu niet. Of er een aankoop is, valt daarom nog niet te zeggen. Probeer het later opnieuw.";
 "me.restore.offline.title" = "App Store niet bereikbaar";
 "kern.du.trialEnds" = "Je gratis proefperiode loopt bijna af. Wil je niet doorgaan, zeg dan uiterlijk 24 uur voor het einde op: iPhone-instellingen, je naam, Abonnementen.";
-"kern.du.remind.ask" = "Als je meldingen toestaat, herinneren we je op dag %d voordat de gratis proefperiode afloopt.";
-"kern.du.remind" = "We herinneren je op dag %d met een melding voordat de gratis proefperiode afloopt.";
+"kern.du.remind.ask" = "Als je meldingen toestaat, herinneren we je op dag\U00A0%d voordat de gratis proefperiode afloopt.";
+"kern.du.remind" = "We herinneren je op dag\U00A0%d met een melding voordat de gratis proefperiode afloopt.";
 "kern.du.cancel" = "Opzeggen kan altijd rechtstreeks bij Apple, ook tijdens de gratis dagen.";
 "kern.du.fine" = "%1$d dagen gratis. Eerste afschrijving op %2$@: %3$@ per %4$@. Wordt automatisch verlengd. Op elk moment opzegbaar, uiterlijk 24 uur voor het einde.";
 "kern.du.cancelHelp" = "Opzeggen kan altijd rechtstreeks bij Apple. De knop opent de juiste pagina. Andere route: iPhone-instellingen, je naam, Abonnementen. Na het opzeggen blijft FotoSaldo Volledig actief tot het einde van de betaalde periode.";
 "kern.du.cancelHelpFree" = "Je hebt op dit moment geen abonnement, er wordt niets afgeschreven. Een abonnement neem je altijd rechtstreeks bij Apple af en zeg je daar ook op: iPhone-instellingen, je naam, Abonnementen.";
-"start.canGoOf" = "kunnen weg, van %@";
+"start.canGo" = "kunnen weg";
 "start.passOpen" = "%d open";
 "expired.sureHead" = "Zeker voorbij";
 "expired.sureSum" = "%1$d · %2$@";

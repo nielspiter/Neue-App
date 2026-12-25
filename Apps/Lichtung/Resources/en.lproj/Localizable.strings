@@ -147,7 +147,7 @@
 "start.asOf" = "As of %@";
 "start.empty.body" = "FotoSaldo found nothing that can safely go. Pull down to look again.";
 "start.empty.title" = "Already clear here.";
-"start.footer" = "%@ photos and videos checked.";
+"start.footer" = "%1$@ photos and videos checked, %2$@ in total.";
 "start.limited" = "Limited access: FotoSaldo only sees the photos you shared.";
 "start.limited.change" = "Change selection";
 "tab.expired" = "Expired";
@@ -253,13 +253,13 @@
 "kern.du.unreachable" = "The App Store isn’t responding right now, so we can’t tell yet whether there is a purchase. Please try again later.";
 "me.restore.offline.title" = "App Store unavailable";
 "kern.du.trialEnds" = "Your free trial ends soon. If you don’t want to continue, cancel at least 24 hours before it ends: iPhone Settings, your name, Subscriptions.";
-"kern.du.remind.ask" = "If you allow notifications, we will remind you on day %d before the free trial ends.";
-"kern.du.remind" = "We will remind you on day %d with a notification before the free trial ends.";
+"kern.du.remind.ask" = "If you allow notifications, we will remind you on day\U00A0%d before the free trial ends.";
+"kern.du.remind" = "We will remind you on day\U00A0%d with a notification before the free trial ends.";
 "kern.du.cancel" = "Cancel anytime directly with Apple, also during the free days.";
 "kern.du.fine" = "%1$d days free. First charge on %2$@: %3$@ per %4$@. Renews automatically. Cancel anytime, at least 24 hours before it ends.";
 "kern.du.cancelHelp" = "You can cancel anytime directly with Apple. The button opens the right page. Another way: iPhone Settings, your name, Subscriptions. After cancelling, FotoSaldo Full stays active until the end of the paid period.";
 "kern.du.cancelHelpFree" = "You have no subscription right now and nothing is charged. Subscriptions are always started and cancelled directly with Apple: iPhone Settings, your name, Subscriptions.";
-"start.canGoOf" = "can go, out of %@";
+"start.canGo" = "can go";
 "start.passOpen" = "%d left";
 "expired.sureHead" = "Definitely over";
 "expired.sureSum" = "%1$d · %2$@";

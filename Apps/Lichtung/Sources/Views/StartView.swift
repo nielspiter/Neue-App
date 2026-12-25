@@ -120,7 +120,7 @@ struct StartView: View {
                 .buttonStyle(.plain)
             }
             VStack(alignment: .leading, spacing: 4) {
-                Text(T("start.footer", Fmt.number(report.scannedCount)) + (report.scannedIsEstimate ? " " + T("start.footer.estimate") : ""))
+                Text(T("start.footer", Fmt.number(report.scannedCount), Self.whole(report)) + (report.scannedIsEstimate ? " " + T("start.footer.estimate") : ""))
                 if report.seriesUnchecked > 0 { Text(T("start.seriesUnchecked", Fmt.number(report.seriesUnchecked))) }
                 if report.copiesUnchecked > 0 { Text(T("start.copiesUnchecked", Fmt.number(report.copiesUnchecked))) }
             }
@@ -143,19 +143,23 @@ struct StartView: View {
         }
     }
 
+    /// Alles, was durchgesehen wurde. Steht unten bei der Anzahl und nicht am Balken: Der zeigt nur, woraus die große Zahl besteht.
+    private static func whole(_ report: LibraryReport) -> String {
+        Fmt.size(ByteSum(bytes: report.scannedBytes, isEstimate: report.scannedIsEstimate))
+    }
+
     /// Große Zahl = Summe der Posten darunter ohne Videos. Gibt es nur große Videos, steht deren Summe da und heißt auch so.
     @ViewBuilder private func saldo(_ report: LibraryReport) -> some View {
         let proposed = report.proposed, videos = report.sum(.videos)
         let onlyVideos = proposed.bytes == 0 && videos.bytes > 0
         let main = onlyVideos ? videos : proposed
-        let whole = Fmt.size(ByteSum(bytes: report.scannedBytes, isEstimate: report.scannedIsEstimate))
         Saldo(number: main.bytes > 0 ? Fmt.bytes(main.bytes) : ByteFormat.zero(), circa: main.isEstimate)
             .padding(.top, 14)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(T("start.saldo.a11y", Fmt.size(main)))
         Button { showsInfo = true } label: {
             HStack(spacing: 6) {
-                Text(onlyVideos ? T("start.onlyVideos") : T("start.canGoOf", whole)).textRole(.body).multilineTextAlignment(.leading)
+                Text(onlyVideos ? T("start.onlyVideos") : T("start.canGo")).textRole(.body).multilineTextAlignment(.leading)
                 Image(systemName: "info.circle").font(.system(size: 16))
             }
             .foregroundStyle(LStyle.sub)

@@ -31,7 +31,12 @@ struct StatementPage<Content: View>: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, LStyle.gutter)
                     .padding(.top, LStyle.titleTop)
-                    .padding(.bottom, 16)
+                    .padding(.bottom, 20)
+                }
+                // Die Liste läuft unten weich aus, statt mitten in einer Zeile hart zu enden.
+                .overlay(alignment: .bottom) {
+                    LinearGradient(colors: [LStyle.card.opacity(0), LStyle.card], startPoint: .top, endPoint: .bottom)
+                        .frame(height: 24).allowsHitTesting(false).accessibilityHidden(true)
                 }
                 if let pinned {
                     VStack(spacing: 12) {
@@ -211,10 +216,14 @@ struct LedgerRow: View {
                 .padding(.vertical, 8)
                 Spacer(minLength: 0)
             } else {
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    names.layoutPriority(1)
-                    Leader()
-                    amount.layoutPriority(2)
+                // Die Punktlinie beginnt immer gleich hinter dem Namen; der Zusatz steht darunter und schiebt sie nicht weg.
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        name.layoutPriority(1)
+                        Leader()
+                        amount.layoutPriority(2)
+                    }
+                    noteLine
                 }
                 .padding(.vertical, note == nil ? 0 : 6)
             }
@@ -229,9 +238,17 @@ struct LedgerRow: View {
 
     private var names: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(title).textRole(.body).foregroundStyle(tint).lineLimit(typeSize.isAccessibilitySize ? 2 : 1).minimumScaleFactor(0.8)
-            if let note { Text(note).textRole(.note).foregroundStyle(LStyle.mute).lineLimit(2) }
+            name
+            noteLine
         }
+    }
+
+    private var name: some View {
+        Text(title).textRole(.body).foregroundStyle(tint).lineLimit(typeSize.isAccessibilitySize ? 2 : 1).minimumScaleFactor(0.8)
+    }
+
+    @ViewBuilder private var noteLine: some View {
+        if let note { Text(note).textRole(.note).foregroundStyle(LStyle.mute).lineLimit(2) }
     }
 
     private var amount: some View {

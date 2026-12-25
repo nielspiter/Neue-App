@@ -147,7 +147,7 @@
 "start.asOf" = "État %@";
 "start.empty.body" = "FotoSaldo n’a rien trouvé qui puisse partir sans risque. Tire vers le bas pour relancer.";
 "start.empty.title" = "C’est déjà dégagé.";
-"start.footer" = "%@ photos et vidéos vues.";
+"start.footer" = "%1$@ photos et vidéos vues, %2$@ au total.";
 "start.limited" = "Accès limité : FotoSaldo ne voit que les photos partagées.";
 "start.limited.change" = "Modifier la sélection";
 "tab.expired" = "Expirés";
@@ -253,13 +253,13 @@
 "kern.du.unreachable" = "L’App Store ne répond pas pour le moment. Impossible de savoir s’il existe un achat. Réessaie plus tard.";
 "me.restore.offline.title" = "App Store injoignable";
 "kern.du.trialEnds" = "Ton essai gratuit se termine bientôt. Si tu ne veux pas continuer, résilie au moins 24 heures avant la fin : Réglages de l’iPhone, ton nom, Abonnements.";
-"kern.du.remind.ask" = "Si tu autorises les notifications, nous te rappelons au jour %d, avant la fin de l’essai gratuit.";
-"kern.du.remind" = "Nous te rappelons au jour %d par notification, avant la fin de l’essai gratuit.";
+"kern.du.remind.ask" = "Si tu autorises les notifications, nous te rappelons au jour\U00A0%d, avant la fin de l’essai gratuit.";
+"kern.du.remind" = "Nous te rappelons au jour\U00A0%d par notification, avant la fin de l’essai gratuit.";
 "kern.du.cancel" = "Résiliation possible à tout moment directement auprès d’Apple, y compris pendant les jours gratuits.";
 "kern.du.fine" = "%1$d jours gratuits. Premier prélèvement le %2$@ : %3$@ par %4$@. Renouvellement automatique. Résiliable à tout moment, au plus tard 24 heures avant la fin de la période.";
 "kern.du.cancelHelp" = "Tu peux résilier à tout moment directement auprès d’Apple. Le bouton ouvre la bonne page. Autre chemin : Réglages de l’iPhone, ton nom, Abonnements. Après la résiliation, FotoSaldo Complet reste actif jusqu’à la fin de la période payée.";
 "kern.du.cancelHelpFree" = "Tu n’as actuellement aucun abonnement, rien ne te sera prélevé. Les abonnements se souscrivent et se résilient toujours directement auprès d’Apple : Réglages de l’iPhone, ton nom, Abonnements.";
-"start.canGoOf" = "peuvent partir, sur %@";
+"start.canGo" = "peuvent partir";
 "start.passOpen" = "%d à voir";
 "expired.sureHead" = "Périmé, c’est sûr";
 "expired.sureSum" = "%1$d · %2$@";

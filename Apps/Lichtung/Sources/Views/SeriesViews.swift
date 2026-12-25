@@ -250,22 +250,17 @@ struct SeriesDetailView: View {
                     .frame(height: large ? 170 : 250)
                     .clipShape(RoundedRectangle(cornerRadius: LStyle.radius, style: .continuous))
                     .overlay(alignment: .bottomTrailing) { if item.isFavorite { FavoriteMark().padding(6) } }
-                    .overlay(alignment: .topLeading) {
-                        if large {
-                            // Auch bei großer Schrift steht der Grund am Bild, nicht nur „Bleibt“ (Nachprüfung, Gestaltung 4).
-                            Text(([T("series.keepBadge")] + s.keepReasons.prefix(1).map(\.label)).joined(separator: " · "))
-                                .textRole(.bodyStrong).foregroundStyle(LStyle.link).lineLimit(1).minimumScaleFactor(0.5)
-                                .padding(.horizontal, 12).padding(.vertical, 4)
-                                .background(Capsule().fill(LStyle.card)).padding(10)
-                        }
-                    }
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(T("series.keeps", k + 1))
             .accessibilityHint(T("viewer.open"))
             .accessibilityIdentifier("series.keeper")
-            if !large {
+            if large {
+                // Der Grund steht unter dem Bild und nie darauf: Er hat sonst gerade die Augen verdeckt, um die es geht.
+                Text(([T("series.keepBadge")] + s.keepReasons.prefix(1).map(\.label)).joined(separator: " · "))
+                    .textRole(.bodyStrong).foregroundStyle(LStyle.link).lineLimit(1).minimumScaleFactor(0.5)
+            } else {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text(T("series.keepBadge")).textRole(.bodyStrong).foregroundStyle(LStyle.link)
                     Text(why).textRole(.body).foregroundStyle(LStyle.sub)

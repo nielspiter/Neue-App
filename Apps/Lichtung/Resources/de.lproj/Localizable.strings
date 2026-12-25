@@ -147,7 +147,7 @@
 "start.asOf" = "Stand %@";
 "start.empty.body" = "FotoSaldo hat nichts gefunden, das sicher weg kann. Ziehe nach unten, um neu zu suchen.";
 "start.empty.title" = "Hier ist schon aufgeräumt.";
-"start.footer" = "%@ Bilder und Videos angesehen.";
+"start.footer" = "%1$@ Bilder und Videos angesehen, zusammen %2$@.";
 "start.limited" = "Begrenzter Zugriff: FotoSaldo sieht nur die Bilder, die du freigegeben hast.";
 "start.limited.change" = "Freigabe ändern";
 "tab.expired" = "Abgelaufen";
@@ -253,13 +253,13 @@
 "kern.du.unreachable" = "Der App Store antwortet gerade nicht. Ob es einen Kauf gibt, lässt sich darum noch nicht sagen. Versuch es später noch einmal.";
 "me.restore.offline.title" = "App Store nicht erreichbar";
 "kern.du.trialEnds" = "Dein Gratis-Test endet bald. Wenn du nicht weitermachen willst, kündige spätestens 24 Stunden vor dem Ende: iPhone-Einstellungen, dein Name, Abonnements.";
-"kern.du.remind.ask" = "Wenn du Mitteilungen erlaubst, erinnern wir dich an Tag %d, bevor der Gratis-Test endet.";
-"kern.du.remind" = "Wir erinnern dich an Tag %d per Mitteilung, bevor der Gratis-Test endet.";
+"kern.du.remind.ask" = "Wenn du Mitteilungen erlaubst, erinnern wir dich an Tag\U00A0%d, bevor der Gratis-Test endet.";
+"kern.du.remind" = "Wir erinnern dich an Tag\U00A0%d per Mitteilung, bevor der Gratis-Test endet.";
 "kern.du.cancel" = "Kündigen geht jederzeit direkt bei Apple, auch während der Gratis-Tage.";
 "kern.du.fine" = "%1$d Tage gratis. Erste Abbuchung am %2$@: %3$@ pro %4$@. Verlängert sich automatisch. Jederzeit kündbar, spätestens 24 Stunden vor Ablauf.";
 "kern.du.cancelHelp" = "Kündigen geht jederzeit direkt bei Apple. Der Knopf öffnet die richtige Seite. Anderer Weg: iPhone-Einstellungen, dein Name, Abonnements. Nach dem Kündigen bleibt FotoSaldo Voll bis zum Ende des bezahlten Zeitraums.";
 "kern.du.cancelHelpFree" = "Du hast gerade kein Abo, dir wird nichts abgebucht. Abos schließt und kündigst du immer direkt bei Apple: iPhone-Einstellungen, dein Name, Abonnements.";
-"start.canGoOf" = "können weg, von %@";
+"start.canGo" = "können weg";
 "start.passOpen" = "%d offen";
 "expired.sureHead" = "Sicher vorbei";
 "expired.sureSum" = "%1$d · %2$@";

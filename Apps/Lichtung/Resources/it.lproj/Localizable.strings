@@ -147,7 +147,7 @@
 "start.asOf" = "Alle %@";
 "start.empty.body" = "FotoSaldo non ha trovato nulla da eliminare con sicurezza. Trascina giù per cercare di nuovo.";
 "start.empty.title" = "Qui è già tutto in ordine.";
-"start.footer" = "%@ foto e video esaminati.";
+"start.footer" = "%1$@ foto e video esaminati, %2$@ in totale.";
 "start.limited" = "Accesso limitato: FotoSaldo vede solo le foto condivise.";
 "start.limited.change" = "Modifica selezione";
 "tab.expired" = "Scaduti";
@@ -253,13 +253,13 @@
 "kern.du.unreachable" = "L’App Store al momento non risponde, quindi non si può ancora dire se esiste un acquisto. Riprova più tardi.";
 "me.restore.offline.title" = "App Store non raggiungibile";
 "kern.du.trialEnds" = "La tua prova gratuita sta per finire. Se non vuoi continuare, disdici almeno 24 ore prima della fine: Impostazioni dell’iPhone, il tuo nome, Abbonamenti.";
-"kern.du.remind.ask" = "Se consenti le notifiche, ti avviseremo al giorno %d, prima che la prova gratuita termini.";
-"kern.du.remind" = "Ti avviseremo al giorno %d con una notifica, prima che la prova gratuita termini.";
+"kern.du.remind.ask" = "Se consenti le notifiche, ti avviseremo al giorno\U00A0%d, prima che la prova gratuita termini.";
+"kern.du.remind" = "Ti avviseremo al giorno\U00A0%d con una notifica, prima che la prova gratuita termini.";
 "kern.du.cancel" = "Puoi annullare in qualsiasi momento direttamente presso Apple, anche durante i giorni gratuiti.";
 "kern.du.fine" = "%1$d giorni gratis. Primo addebito il %2$@: %3$@ al %4$@. Si rinnova automaticamente. Annullabile in qualsiasi momento, almeno 24 ore prima della scadenza.";
 "kern.du.cancelHelp" = "Puoi annullare in qualsiasi momento direttamente presso Apple. Il pulsante apre la pagina giusta. In alternativa: Impostazioni dell'iPhone, il tuo nome, Abbonamenti. Dopo l'annullamento FotoSaldo Completo resta attivo fino alla fine del periodo pagato.";
 "kern.du.cancelHelpFree" = "Al momento non hai nessun abbonamento e non ti verrà addebitato nulla. Gli abbonamenti si sottoscrivono e si annullano sempre direttamente presso Apple: Impostazioni dell'iPhone, il tuo nome, Abbonamenti.";
-"start.canGoOf" = "possono andare, su %@";
+"start.canGo" = "possono andare";
 "start.passOpen" = "%d da vedere";
 "expired.sureHead" = "Scaduto di sicuro";
 "expired.sureSum" = "%1$d · %2$@";
