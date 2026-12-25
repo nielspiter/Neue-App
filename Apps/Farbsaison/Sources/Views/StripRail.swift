@@ -78,12 +78,13 @@ extension View {
 }
 
 /// Name eines Streifens, waagrecht auf seinem unteren Ende. Lange Wörter werden kleiner statt geteilt oder abgeschnitten.
-private struct StripName: View {
+struct StripName: View {
     let text: String
     let size: CGFloat
-    let weight: Font.Weight
+    var weight: Font.Weight = .semibold
     let color: UInt32
     let width: CGFloat
+    var lines = 2
 
     var body: some View {
         let room = max(0, width - 11)
@@ -91,7 +92,7 @@ private struct StripName: View {
             .font(Face.fixed(Face.size(size, fitting: text, in: room, weight: weight), weight))
             .foregroundStyle(Ink.on(color))
             .lineSpacing(-1)
-            .lineLimit(2)
+            .lineLimit(lines)
             .minimumScaleFactor(0.8)
             .frame(width: room, alignment: .leading)
             .padding(.leading, 7)
@@ -104,6 +105,7 @@ private struct StripName: View {
 /// Antippen zeigt die Farbe bildschirmfüllend.
 struct StripRail: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
     @ScaledMetric(relativeTo: .subheadline) private var growth: CGFloat = 1
     let colors: [NamedColor]
     var height: CGFloat = 298
@@ -120,6 +122,10 @@ struct StripRail: View {
     var rolls = false
     var onTap: ((NamedColor) -> Void)? = nil
     @State private var isDown = false
+
+    /// Bei sehr großer Schrift hängen die Namen in zwei breiten Bahnen, damit sie wirklich wachsen können.
+    private var isRoomy: Bool { typeSize.isAccessibilitySize && showsNames && wide == nil && drops.isEmpty && colors.count == 12 }
+    private var hang: CGFloat { isRoomy ? max(height, 282) : height }
 
     private var isSettled: Bool { isDown || reduceMotion }
 
@@ -141,12 +147,12 @@ struct StripRail: View {
     /// Länge nach dem Erscheinen; vorher eingerollt oder noch nicht verlängert.
     private func shown(_ length: CGFloat) -> CGFloat {
         if isSettled { return length }
-        return rolls ? 24 : min(length, height)
+        return rolls ? 24 : min(length, hang)
     }
 
     private func places(width: CGFloat) -> [Place] {
         if showsNames, wide == nil {
-            return LayerLayout(count: colors.count, width: width, height: height, drops: drops, stagger: stagger).pieces.map {
+            return LayerLayout(count: colors.count, width: width, height: hang, drops: drops, stagger: stagger, perColumn: isRoomy ? 6 : 3).pieces.map {
                 Place(x: $0.x, width: $0.width, length: shown($0.length), layer: -Double($0.depth))
             }
         }
@@ -172,7 +178,7 @@ struct StripRail: View {
             }
             .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
         }
-        .frame(height: max(height, drops.values.max() ?? 0), alignment: .top)
+        .frame(height: max(hang, drops.values.max() ?? 0), alignment: .top)
         .onAppear {
             isDown = true
         }
@@ -209,8 +215,8 @@ struct StripRail: View {
             .clothShadow(lies: isWide)
             .overlay(alignment: .bottomLeading) {
                 if showsNames, wide == nil || isWide, isSettled || !rolls {
-                    StripName(text: color.name, size: isWide ? 19 : nameSize * min(max(growth, 1), 1.15),
-                              weight: isWide ? .semibold : .medium, color: color.hex, width: size.width)
+                    StripName(text: color.name, size: isWide ? 19 : nameSize * min(max(growth, 1), isRoomy ? 1.7 : 1.25),
+                              color: color.hex, width: size.width, lines: isRoomy ? 1 : 2)
                 }
             }
             .frame(width: size.width, height: size.height)
@@ -263,7 +269,7 @@ struct ColorBand: View {
     var body: some View {
         HStack(spacing: 8) {
             Text(color.name)
-                .font(Face.font(17, .medium))
+                .font(Face.font(17, .semibold))
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
             if isFavorite { Image(systemName: "heart.fill").font(.footnote).accessibilityHidden(true) }
@@ -337,7 +343,7 @@ private struct AvoidName: View {
     var body: some View {
         GeometryReader { proxy in
             Text(color.name)
-                .font(Face.fixed(Face.size(14, fitting: color.name, in: proxy.size.width - 14, weight: .medium), .medium))
+                .font(Face.fixed(Face.size(14, fitting: color.name, in: proxy.size.width - 14), .semibold))
                 .foregroundStyle(Ink.on(color.hex))
                 .lineLimit(2)
                 .padding(.horizontal, 7)

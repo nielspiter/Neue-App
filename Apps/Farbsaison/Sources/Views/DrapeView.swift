@@ -112,7 +112,7 @@ struct DrapeView: View {
                 }
             }
             .scrollBounceBehavior(.basedOnSize)
-            // Das Foto reicht bis unter die Uhr; ohne Foto beginnt das Tuch darunter, damit die Uhr lesbar bleibt.
+            // Das Foto reicht bis unter die Uhr; die Zeichnung beginnt darunter.
             .ignoresSafeArea(edges: photo == nil ? [] : .top)
         }
         .inkGround()
@@ -120,10 +120,10 @@ struct DrapeView: View {
         .photoSource(picker: $showPicker, camera: $showCamera, front: true) { onPhoto($0) }
     }
 
-    /// Ohne Foto ist das Tuch kürzer, damit Satz und Knopf im ersten Bild stehen.
+    /// Ohne Foto ist die Zeichnung kürzer, damit Satz und Knopf im ersten Bild stehen.
     private func stageHeight(_ proxy: GeometryProxy) -> CGFloat {
         let whole = proxy.size.height + proxy.safeAreaInsets.top
-        return photo == nil ? max(180, min(330, whole - 420)) : max(320, whole * 0.62)
+        return photo == nil ? max(220, min(350, whole - 400)) : max(320, whole * 0.62)
     }
 
     private func load() async {
@@ -173,15 +173,15 @@ struct DrapeView: View {
         .padding(.leading, Ink.margin)
         .padding(.trailing, 12)
         .padding(.bottom, 14)
-        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 
     private func name(_ color: NamedColor) -> some View {
         Text(color.name)
             .font(Face.font(pinned == nil ? 30 : 20, .semibold, relativeTo: .title))
             .tracking(-0.4)
-            .lineLimit(2)
-            .minimumScaleFactor(0.7)
+            .lineLimit(photo == nil ? 1 : 2)
+            .minimumScaleFactor(0.5)
             .foregroundStyle(Ink.on(color.hex))
             .padding(.trailing, 8)
     }

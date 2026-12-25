@@ -512,6 +512,7 @@
 "history.delete.last" = "También se borran tu tipo de color y la foto guardada para las telas.";
 "reading.next.sure" = "Si un día más muestra este tipo, la seguridad es alta.";
 "reading.selfie" = "Tu selfie";
+"common.example" = "Ejemplo";
 "check.spot" = "¿Medir otro punto? Toca la foto.";
 "type.items.one" = "1 prenda guardada encaja en tu paleta.";
 "type.items" = "%d prendas guardadas encajan en tu paleta.";

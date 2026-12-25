@@ -161,6 +161,21 @@ enum SeasonType: String, CaseIterable, Identifiable, Codable {
         return railKeys.split(separator: " ").compactMap { key in colors.first { $0.key == key } }
     }
 
+    /// Vier Farben, die den Typ auf einen Blick zeigen: die kräftigste und dazu jeweils die, die sich von den schon gewählten
+    /// am stärksten unterscheidet. Fast weiße Töne bleiben außen vor. Reihenfolge wie in der Leiste (getestet).
+    var leadColors: [NamedColor] {
+        let candidates = railOrder.filter { ColorMath.lab($0.hex).l < 88 }
+        guard let first = candidates.max(by: { ColorMath.lab($0.hex).chroma < ColorMath.lab($1.hex).chroma }) else { return Array(railOrder.prefix(4)) }
+        var chosen = [first]
+        while chosen.count < 4 {
+            let rest = candidates.filter { !chosen.contains($0) }
+            func gap(_ color: NamedColor) -> Double { chosen.map { ColorMath.distance($0.hex, color.hex) }.min() ?? 0 }
+            guard let next = rest.max(by: { gap($0) < gap($1) }) else { break }
+            chosen.append(next)
+        }
+        return railOrder.filter { chosen.contains($0) }
+    }
+
     private var railKeys: String {
         switch self {
         case .lightSpring: return "ivory butter honey apricot peach coral periwinkle sky aqua mint apple pebble"

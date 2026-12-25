@@ -58,13 +58,15 @@ private struct ClothFolds: View {
     }
 }
 
-/// Das eigene Foto mit einem Tuch unter dem Kinn; `other` liegt links daneben zum Vergleichen.
+/// Das eigene Foto mit einem Tuch unter dem Kinn; `other` liegt links daneben zum Vergleichen. Ohne Foto die Zeichnung.
 struct DrapeStage: View {
     let photo: UIImage?
     let face: FaceSpot?
     let size: CGSize
     let color: UInt32
     var other: UInt32? = nil
+    /// Mehrere Farben nebeneinander auf einem Tuch; ersetzt `color` und `other`.
+    var panels: [UInt32] = []
     let label: String
 
     var body: some View {
@@ -73,15 +75,14 @@ struct DrapeStage: View {
         let clothSize = CGSize(width: size.width, height: max(1, size.height - clothTop))
         ZStack(alignment: .topLeading) {
             if let photo {
-                Color(hex: color)
+                Color(hex: cloths.last ?? color)
                 Image(uiImage: photo)
                     .resizable()
                     .frame(width: layout.imageFrame.width, height: layout.imageFrame.height)
                     .offset(x: layout.imageFrame.minX, y: layout.imageFrame.minY)
                 cloth(size: clothSize, center: layout.clothCenter).offset(y: clothTop)
             } else {
-                // Ohne Foto nur der Stoff selbst, kein gezeichneter Kopf und kein leerer Umriss.
-                SwatchFace(color: color)
+                FigureStage(colors: cloths, size: size)
             }
         }
         .frame(width: size.width, height: size.height, alignment: .topLeading)
@@ -90,20 +91,28 @@ struct DrapeStage: View {
         .accessibilityLabel(label)
     }
 
+    /// Farben auf dem Tuch, von links nach rechts.
+    private var cloths: [UInt32] {
+        if !panels.isEmpty { return panels }
+        if let other { return [other, color] }
+        return [color]
+    }
+
     private func cloth(size: CGSize, center: CGFloat) -> some View {
         // Der Ausschnitt ragt oben über die Fläche hinaus, deshalb ist die Maske höher als das Tuch.
         ZStack(alignment: .bottom) {
-            ClothView(color: color, center: center)
-            if let other {
-                ClothView(color: other, center: center)
-                    .mask(alignment: .bottomLeading) {
-                        Rectangle().frame(width: size.width / 2, height: size.height * 2)
+            ForEach(Array(cloths.enumerated()), id: \.offset) { index, hex in
+                // Jede Farbe beginnt an ihrer Kante und reicht bis rechts; die nächste liegt darüber. So bleibt keine Fuge.
+                let start = size.width * CGFloat(index) / CGFloat(cloths.count)
+                ClothView(color: hex, center: center)
+                    .mask(alignment: .bottomTrailing) {
+                        Rectangle().frame(width: size.width - start, height: size.height * 2)
                     }
             }
         }
         .frame(width: size.width, height: size.height)
         .compositingGroup()
         .shadow(color: .black.opacity(0.22), radius: 7, y: -1)
-        .animation(.easeInOut(duration: 0.2), value: color)
+        .animation(.easeInOut(duration: 0.2), value: cloths)
     }
 }

@@ -14,7 +14,7 @@ begründet ist und morgen noch derselbe ist. Soll-Konzept und Bewertung: `SOLL.m
 | Proxy-ID | `colortype` (`proxy/src/recipes/colortype.ts`) |
 | Abos | `farbsaison.premium.yearly` (10,99 €, etwa 10 % unter Dressika 12,49 $/Jahr; 7 Tage gratis), `farbsaison.premium.monthly` (2,99 €); kein Wochenabo, kein Einmalkauf (Vorgabe des Inhabers) |
 | Gratis | 3 Selfie-Auswertungen; Typ, Palette, Tücher-Probe, Verlauf und Farbpass bleiben immer frei; abgelehnte Fotos zählen nicht |
-| Aufbau | Eigene Hülle: vier Reiter mit Zeichen und Wort, Kamera nur als Knopf im Inhalt; Begrüßung → Fragebogen (Kern) → erste Richtung → App; eigene Bezahlseite, eigene Seite „Ich“ |
+| Aufbau | Eigene Hülle: vier Reiter mit Zeichen und Wort, Kamera nur als Knopf im Inhalt; Begrüßung → Fragebogen (Kern, Haarfrage eigene Seite mit Strähnen, `Views/SeasonQuestions.swift`) → erste Richtung → App; eigene Bezahlseite, eigene Seite „Ich“ |
 | Menü | Typ · Farben · Anprobe · Ich (Verlauf, gemerkte Teile, Sprache und Abo unter „Ich“) |
 | Markenzeichen | Zwölf hängende Stoffstreifen mit Zickzackrand, je drei übereinander, Name waagrecht auf dem Ende (`Views/StripRail.swift`); der passende wird länger und liegt auf dem Foto. Tuch mit Falten (`Views/ClothView.swift`), vier Streifen im App-Symbol (`icon_motif.py`). Regeln: `LEITBILD.md` |
 | Schrift | Bricolage Grotesque (OFL, `Resources/Fonts`), auch auf den Seiten des Kerns |
@@ -47,7 +47,7 @@ begründet ist und morgen noch derselbe ist. Soll-Konzept und Bewertung: `SOLL.m
 - **Gesicht nur für die Analyse:** Das Selfie wird nicht gespeichert, nur das Ergebnis; Ausnahme nur auf
   ausdrücklichen Wunsch für die Tücher-Probe, dann nur lokal. Die KI-Anweisung verbietet Identifizierung und jede
   Aussage zu Alter, Herkunft, Aussehen oder Körper, und sie nennt keine Prozentwerte.
-- Kein Porträt in der App: Ohne eigenes Foto zeigt die Anprobe nur das Tuch in der gewählten Farbe, im Ergebnis steht das eigene Selfie. Bildquellen: `QUELLEN.md`.
+- Kein Porträt in der App: Ohne eigenes Foto zeigt die Anprobe eine Zeichnung ohne Gesichtszüge mit dem Tuch darüber (`Views/FigureStage.swift`), Haar in der angegebenen Farbe. Im Ergebnis liegt ein Tuch aus vier Farben des Typs (`leadColors`) unter dem eigenen Selfie, alle zwölf folgen darunter. Bildquellen: `QUELLEN.md`.
 - Bewusst nicht gebaut: Live-Tücher im Kamerabild, Anprobe von Make-up und Haar, Kaufraster.
 
 ## Datenblatt (alles, was das Gerät verlässt)
@@ -79,7 +79,7 @@ Prüfung am gebauten Stand (kein Aufruf vor Zustimmung oder nach Ablehnung, kein
   kaum Make-up, weißes oder graues Oberteil, Hals und Schultern frei, ruhige hellgraue Wand, Gesicht etwa 45 % der Höhe,
   mindestens 2000 × 2600 px, passend zu Sanfter Sommer. Als `Resources/beispiel-portraet.jpg` ablegen
   (und in `QUELLEN.md` eintragen), dann erscheint es von selbst in den Bildschirmfotos von Ergebnis, Anprobe und Tücher-Test.
-  Bis dahin zeigen sie kein Gesicht und keinen Platzhalter.
+  Bis dahin zeigen sie die Zeichnung, im Ergebnis mit dem Wort „Beispiel“.
 - **Zwei eigene Kleiderfotos** in Salbei und Altrosa: Jeans und Bluse stammen jetzt aus demselben Bild.
 
 ## Offene Punkte

@@ -3,8 +3,8 @@ import SwiftData
 import PhotoCore
 import UserNotifications
 
-/// Ergebnis des Selfies: Die eigenen Streifen rollen herab, darunter Name und Selfie, Begründung und Stand.
-/// Ein Knopf führt zur Palette. Wer scrollt, findet Merkmale, Nachbartyp, Berichtigen und Datenschutz.
+/// Ergebnis des Selfies: das eigene Gesicht mit vier Farben des Typs als Tuch, darunter Name, Begründung und Stand.
+/// Ein Knopf führt zur Palette. Wer scrollt, findet alle zwölf Farben, Merkmale, Nachbartyp, Berichtigen und Datenschutz.
 struct ReadingResultView: View {
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
@@ -28,6 +28,9 @@ struct ReadingResultView: View {
     @State private var stored: ColorAnalysis?
     @State private var keepPhoto = false
     @State private var showCorrection = false
+    @State private var face: FaceSpot?
+    @State private var shown: NamedColor?
+    @AppStorage(FavoriteColors.key) private var favorites = ""
 
     private var result: ColorAnalysis { stored ?? analysis }
     private var type: SeasonType { reading?.type ?? result.type ?? .softSummer }
@@ -45,10 +48,15 @@ struct ReadingResultView: View {
         }
         .inkGround()
         .overlay(alignment: .topTrailing) {
-            // Beim Ergebnis führt der Knopf unten weiter; das Kreuz läge auf den Farbnamen.
-            if !result.isUsable { CloseButton(tint: Color(hex: 0x16161A), disc: .white) { onDone(nil) }.padding(.top, 8).padding(.trailing, 14) }
+            CloseButton(tint: Color(hex: 0x16161A), disc: .white) { onDone(nil) }.padding(.top, 8).padding(.trailing, 14)
         }
         .onAppear(perform: save)
+        .task {
+            guard result.isUsable, let portrait else { return }
+            let found = await FaceFinder.find(in: portrait)
+            withAnimation(.easeInOut(duration: 0.25)) { face = found }
+        }
+        .fullScreenCover(item: $shown) { ColorShowView(colors: type.railOrder, start: $0) }
         .sheet(isPresented: $showCorrection) {
             HintCorrectionSheet(onReanalyse: onReanalyse)
         }
@@ -79,6 +87,7 @@ struct ReadingResultView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Ink.gap) {
                 top(size: size)
+                allColors
                 stability
                 if needsOneMoreDay { Text(T("reading.next.sure")).bodyText() }
                 if result.lighting == "ok" {
@@ -113,56 +122,74 @@ struct ReadingResultView: View {
 
     private func top(size: CGSize) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            StripRail(colors: type.railOrder, height: min(300, max(170, size.height - 430)), rolls: true).id(type).edgeToEdge()
-            name(width: size.width - 2 * Ink.margin).padding(.top, 22)
+            stage(CGSize(width: size.width, height: stageHeight(size))).edgeToEdge()
+            Text(type.title)
+                .heroText(46)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 20)
             // Ohne eingerichtete Auswertung muss das Beispiel sofort als Beispiel erkennbar sein.
             if isDemo && !ScreenshotSupport.isShot { Text(T("reading.demo")).bodyText(weight: .medium).padding(.top, 14) }
-            Text(lead).bodyText().padding(.top, 20)
+            Text(lead).bodyText().padding(.top, 14)
             // Fehlt nur noch ein Tag, steht der ganze Satz dazu weiter unten.
             Text(needsOneMoreDay ? ColorInsights.shortStatus(readings) : ColorInsights.status(readings))
-                .bodyText(Ink.quiet).padding(.top, 10)
+                .bodyText(Ink.quiet).padding(.top, 8)
         }
     }
 
-    /// Name des Farbtyps, je Wort eine Zeile, daneben das eigene Selfie; bei sehr großer Schrift untereinander.
-    @ViewBuilder
-    private func name(width: CGFloat) -> some View {
-        if typeSize.isAccessibilitySize {
-            VStack(alignment: .leading, spacing: 16) {
-                Text(type.title).heroText()
-                if let portrait { selfie(portrait) }
-            }
-        } else {
-            let room = portrait == nil ? width : width - Self.selfieSize.width - 14
-            let size = Face.size(portrait == nil ? 66 : 54, fitting: type.title, in: room)
-            HStack(alignment: .center, spacing: 14) {
-                Text(type.title)
-                    .font(Face.fixed(size, .semibold))
-                    .tracking(size * -0.03)
-                    .foregroundStyle(Ink.text)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(width: max(0, room), alignment: .leading)
-                    .accessibilityAddTraits(.isHeader)
-                if let portrait { selfie(portrait) }
-            }
-        }
+    // MARK: Gesicht mit vier Farben
+
+    /// Bei sehr großer Schrift kürzer, damit Name und Begründung im ersten Bild stehen.
+    private func stageHeight(_ size: CGSize) -> CGFloat {
+        typeSize.isAccessibilitySize ? max(180, size.height * 0.32) : min(380, max(240, size.height - 390))
     }
 
-    private static let selfieSize = CGSize(width: 120, height: 150)
-
-    /// Das eben gemachte Selfie. Nur im Bildschirmfoto das Beispielporträt, solange keines da ist gar keines.
+    /// Das eben gemachte Selfie; gespeichert wird es dadurch nicht. Nur im Bildschirmfoto das Beispielporträt, solange keines da ist
+    /// die Zeichnung mit dem Wort „Beispiel“.
     private var portrait: UIImage? { isDemo && ScreenshotSupport.isShot ? ScreenshotSupport.portrait : image }
 
-    /// Nur zum Ansehen: Gespeichert wird das Selfie dadurch nicht.
-    private func selfie(_ picture: UIImage) -> some View {
-        let shape = RoundedRectangle(cornerRadius: 6, style: .continuous)
-        return Color.clear
-            .overlay { Image(uiImage: picture).resizable().scaledToFill() }
-            .frame(width: Self.selfieSize.width, height: Self.selfieSize.height)
-            .clipShape(shape)
-            .overlay { shape.strokeBorder(Ink.text.opacity(0.16), lineWidth: 0.5) }
-            .accessibilityElement()
-            .accessibilityLabel(T("reading.selfie"))
+    private func stage(_ size: CGSize) -> some View {
+        let colors = type.leadColors
+        let names = colors.map(\.name).joined(separator: ", ")
+        return DrapeStage(photo: portrait, face: face, size: size, color: type.signature, panels: colors.map(\.hex),
+                          label: "\(portrait == nil ? T("common.example") : T("reading.selfie")). \(names)")
+            .clipShape(SwatchShape())
+            .overlay(alignment: .bottomLeading) {
+                // Bei sehr großer Schrift stehen die Namen lesbar in der Liste darunter.
+                if !typeSize.isAccessibilitySize { panelNames(colors, width: size.width) }
+            }
+            .overlay(alignment: .topLeading) {
+                if portrait == nil {
+                    Text(T("common.example"))
+                        .font(Face.fixed(13, .medium))
+                        .foregroundStyle(Color(hex: 0x5B6070))
+                        .padding(.leading, Ink.margin)
+                        .padding(.top, 18)
+                        .accessibilityHidden(true)
+                }
+            }
+    }
+
+    private func panelNames(_ colors: [NamedColor], width: CGFloat) -> some View {
+        let panel = width / CGFloat(max(colors.count, 1))
+        return HStack(alignment: .bottom, spacing: 0) {
+            ForEach(colors) { color in
+                StripName(text: color.name, size: 15, color: color.hex, width: panel)
+                    .frame(width: panel, alignment: .leading)
+            }
+        }
+        .accessibilityHidden(true)
+    }
+
+    private var allColors: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text(T("plan.step.2")).sectionText()
+            if typeSize.isAccessibilitySize {
+                BandList(colors: type.railOrder, favorites: favorites) { shown = $0 }
+            } else {
+                StripRail(colors: type.railOrder, height: 270) { shown = $0 }.id(type).edgeToEdge()
+            }
+        }
     }
 
     // MARK: Bestätigt, abweichend oder erstes Selfie

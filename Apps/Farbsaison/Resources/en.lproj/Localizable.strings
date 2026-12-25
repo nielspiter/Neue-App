@@ -512,6 +512,7 @@
 "history.delete.last" = "This also removes your colour type and any saved drape photo.";
 "reading.next.sure" = "If one more day shows this type, certainty is high.";
 "reading.selfie" = "Your selfie";
+"common.example" = "Example";
 "check.spot" = "Measure another spot? Tap the photo.";
 "type.items.one" = "1 saved item fits your palette.";
 "type.items" = "%d saved items fit your palette.";

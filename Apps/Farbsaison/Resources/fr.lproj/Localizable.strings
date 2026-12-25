@@ -512,6 +512,7 @@
 "history.delete.last" = "Cela supprime aussi votre type et la photo enregistrée pour les tissus.";
 "reading.next.sure" = "Si un jour de plus montre ce type, la certitude est élevée.";
 "reading.selfie" = "Votre selfie";
+"common.example" = "Exemple";
 "check.spot" = "Mesurer un autre endroit ? Touchez la photo.";
 "type.items.one" = "1 article gardé va avec votre palette.";
 "type.items" = "%d articles gardés vont avec votre palette.";

@@ -512,6 +512,7 @@
 "history.delete.last" = "Isto apaga também o seu tipo e a fotografia guardada para os tecidos.";
 "reading.next.sure" = "Se mais um dia mostrar este tipo, a certeza é alta.";
 "reading.selfie" = "A sua selfie";
+"common.example" = "Exemplo";
 "check.spot" = "Medir outro ponto? Toque na fotografia.";
 "type.items.one" = "1 peça guardada combina com a sua paleta.";
 "type.items" = "%d peças guardadas combinam com a sua paleta.";

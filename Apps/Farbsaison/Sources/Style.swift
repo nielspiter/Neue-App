@@ -10,9 +10,10 @@ enum Ink {
     static let quiet = dynamic(0x5B6070, 0xA9ADB9)
     static let line = dynamic(0xE3E5E9, 0x34343A)
 
-    /// Schriftfarbe auf einem Stoff: Weiß oder Tinte, je nachdem, was gut lesbar ist.
+    /// Schriftfarbe auf einem Stoff: Weiß oder Schwarz. Eins von beiden hat immer mindestens 4,5 Kontrast (getestet);
+    /// Tinte statt Schwarz käme auf mittleren Tönen wie Graugrün nur auf gut 4.
     static func on(_ cloth: UInt32) -> Color {
-        ColorMath.carriesWhiteText(cloth) ? .white : Color(hex: 0x16161A)
+        ColorMath.carriesWhiteText(cloth) ? .white : .black
     }
 
     static let margin: CGFloat = 22

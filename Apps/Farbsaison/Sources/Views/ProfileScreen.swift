@@ -38,10 +38,13 @@ struct ProfileScreen: View {
                         version.id(Self.bottomID)
                     }
                     // Listen und Überschriften beginnen auf derselben Kante wie der Seitentitel.
-                    .listRowInsets(EdgeInsets(top: 10, leading: Ink.margin, bottom: 10, trailing: Ink.margin))
+                    .listRowInsets(EdgeInsets(top: 10, leading: 0, bottom: 10, trailing: 0))
                 }
                 .listStyle(.plain)
                 .scrollContentBackground(.hidden)
+                .scrollIndicators(.hidden)
+                // Der Rand liegt um die ganze Liste, damit auch die Trennlinien an ihm enden.
+                .padding(.horizontal, Ink.margin)
                 .font(Face.font(17))
                 .environment(\.defaultMinListRowHeight, 48)
                 .task { await scrollForShot(proxy) }
@@ -78,7 +81,7 @@ struct ProfileScreen: View {
             }
         }
         .padding(.bottom, 8)
-        .listRowInsets(EdgeInsets(top: 3, leading: Ink.margin, bottom: 0, trailing: Ink.margin))
+        .listRowInsets(EdgeInsets(top: 3, leading: 0, bottom: 0, trailing: 0))
         .listRowSeparator(.hidden)
         .listRowBackground(Color.clear)
     }
@@ -302,7 +305,7 @@ struct RestoreNotice: Identifiable, Equatable {
 @MainActor
 enum LocalData {
     static let keys = [Achievements.sharedKey, Achievements.drapeKey, Achievements.neighbourKey, FavoriteColors.key, SeasonRoot.welcomedKey,
-                       SeasonLanguage.key, DrapeTestResult.key]
+                       SeasonLanguage.key, DrapeTestResult.key, SeasonQuestions.indexKey]
 
     static func deleteAll(context: ModelContext) {
         // Einzeln löschen, damit auch die ausgelagerten Bilder verschwinden.

@@ -512,6 +512,7 @@
 "history.delete.last" = "Elimina anche il tuo tipo e l’eventuale foto salvata per i drappi.";
 "reading.next.sure" = "Se un altro giorno mostra questo tipo, la certezza è alta.";
 "reading.selfie" = "Il tuo selfie";
+"common.example" = "Esempio";
 "check.spot" = "Misurare un altro punto? Tocca la foto.";
 "type.items.one" = "1 capo salvato rientra nella tua palette.";
 "type.items" = "%d capi salvati rientrano nella tua palette.";

@@ -40,8 +40,7 @@ struct SeasonRoot: View {
                 if showsWelcome {
                     WelcomeView { withAnimation { welcomed = true } }
                 } else {
-                    OnboardingFlow(questions: AppRecipe.questions, minimumAge: core.config.minimumAge,
-                                   initial: answers, finishTitle: T("q.finish")) { result in
+                    SeasonQuestions(initial: answers) { result in
                         answers = result
                         OnboardingStore.save(result)
                         withAnimation { stage = 1 }
@@ -61,6 +60,7 @@ struct SeasonRoot: View {
             if new == 0 {
                 answers = OnboardingStore.load()
                 welcomed = false
+                UserDefaults.standard.removeObject(forKey: SeasonQuestions.indexKey)
                 tab = .type
             }
         }
@@ -339,7 +339,7 @@ enum ScreenshotSupport {
         return picture("beispiel-pruefen")
     }
 
-    /// Porträt mit Veröffentlichungsrecht für Ergebnis und Anprobe. Fehlt die Datei noch, zeigen die Bilder kein Gesicht (APP.md).
+    /// Porträt mit Veröffentlichungsrecht für Ergebnis und Anprobe. Fehlt die Datei noch, steht dort die Zeichnung (APP.md).
     static var portrait: UIImage? { picture("beispiel-portraet") }
 
     /// Gemessene Stelle auf `checkPhoto`.

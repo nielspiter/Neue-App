@@ -432,7 +432,7 @@
 "c.oldrose" = "Stary róż";
 "c.olive" = "Oliwka";
 "c.orange" = "Pomarańcz";
-"c.orangered" = "Pomarańczowa czerwień";
+"c.orangered" = "Ognista czerwień";
 "c.peach" = "Brzoskwinia";
 "c.pearl" = "Perłowa biel";
 "c.pearlrose" = "Perłowy róż";
@@ -512,6 +512,7 @@
 "history.delete.last" = "Usunie to także typ kolorystyczny i zapisane zdjęcie do chust.";
 "reading.next.sure" = "Jeśli jeszcze jeden dzień pokaże ten typ, pewność będzie wysoka.";
 "reading.selfie" = "Twoje selfie";
+"common.example" = "Przykład";
 "check.spot" = "Zmierzyć inne miejsce? Dotknij zdjęcia.";
 "type.items.one" = "1 zapisana rzecz pasuje do Twojej palety.";
 "type.items" = "Zapisane rzeczy pasujące do Twojej palety: %d.";

@@ -512,6 +512,7 @@
 "history.delete.last" = "Damit sind auch dein Farbtyp und ein gespeichertes Tücher-Foto weg.";
 "reading.next.sure" = "Zeigt noch ein Tag diesen Typ, ist die Sicherheit hoch.";
 "reading.selfie" = "Dein Selfie";
+"common.example" = "Beispiel";
 "check.spot" = "Andere Stelle messen? Tippe ins Foto.";
 "type.items.one" = "1 gemerktes Teil passt in deine Palette.";
 "type.items" = "%d gemerkte Teile passen in deine Palette.";

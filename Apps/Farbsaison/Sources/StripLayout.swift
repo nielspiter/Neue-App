@@ -23,7 +23,7 @@ struct RailLayout: Equatable {
     }
 }
 
-/// Streifen mit waagrechten Namen: je drei hängen übereinander in einer Bahn. Jede hintere Lage schaut links bis oben hervor
+/// Streifen mit waagrechten Namen: je drei (bei sehr großer Schrift sechs) hängen übereinander in einer Bahn. Jede hintere Lage schaut links bis oben hervor
 /// und reicht weiter nach unten; auf ihrem sichtbaren Ende steht der Name (getestet).
 struct LayerLayout: Equatable {
     struct Piece: Equatable {
@@ -37,7 +37,6 @@ struct LayerLayout: Equatable {
     /// Lage je Streifen, in der Reihenfolge der Farben.
     let pieces: [Piece]
 
-    static let perColumn = 3
     /// So viel schaut von der Lage dahinter links hervor.
     static let inset: CGFloat = 6
     /// Ende je Lage als Anteil der Höhe, von Bahn zu Bahn versetzt.
@@ -45,23 +44,24 @@ struct LayerLayout: Equatable {
 
     /// `drops`: verlängerte Streifen mit ganzer Länge; sie hängen in ihrer Bahn ganz hinten und verdecken so keinen Namen.
     /// `stagger`: erste Bahn, wenn mehrere Leisten nebeneinander hängen.
-    init(count: Int, width: CGFloat, height: CGFloat, drops: [Int: CGFloat] = [:], stagger: Int = 0) {
-        guard count > 0, width > 0 else {
+    init(count: Int, width: CGFloat, height: CGFloat, drops: [Int: CGFloat] = [:], stagger: Int = 0, perColumn: Int = 3) {
+        guard count > 0, width > 0, perColumn > 0 else {
             pieces = []
             return
         }
-        let columns = (count + Self.perColumn - 1) / Self.perColumn
+        let columns = (count + perColumn - 1) / perColumn
         let columnWidth = width / CGFloat(columns)
         var result = [Piece](repeating: Piece(x: 0, width: 0, length: 0, depth: 0), count: count)
         for column in 0..<columns {
-            let first = column * Self.perColumn
-            let members = Array(first..<min(first + Self.perColumn, count))
+            let first = column * perColumn
+            let members = Array(first..<min(first + perColumn, count))
             let order = members.filter { drops[$0] == nil } + members.filter { drops[$0] != nil }
-            let shares = Self.ends[(column + stagger) % Self.ends.count]
+            let shares = perColumn == 3 ? Self.ends[(column + stagger) % Self.ends.count]
+                : (1...perColumn).map { CGFloat($0) / CGFloat(perColumn) }
             for (depth, index) in order.enumerated() {
                 // Die hinterste Lage reicht immer bis zur vollen Höhe.
                 let behind = order.count - 1 - depth
-                let share = shares[Self.perColumn - 1 - behind]
+                let share = shares[perColumn - 1 - behind]
                 let shift = CGFloat(behind) * Self.inset
                 result[index] = Piece(x: CGFloat(column) * columnWidth + shift, width: columnWidth - shift,
                                       length: max(height * share, drops[index] ?? 0), depth: depth)

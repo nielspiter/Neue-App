@@ -467,6 +467,51 @@ final class FarbsaisonTests: XCTestCase {
         XCTAssertTrue(LayerLayout(count: 0, width: 393, height: 298).pieces.isEmpty)
     }
 
+    /// Sehr große Schrift: zwei Bahnen zu sechs Lagen, jede mit gleich viel Platz für ihren Namen.
+    func testRoomyLayersLeaveRoomForLargeNames() {
+        let pieces = LayerLayout(count: 12, width: 393, height: 282, perColumn: 6).pieces
+        XCTAssertEqual(pieces.count, 12)
+        for column in 0..<2 {
+            let own = pieces[(column * 6)..<(column * 6 + 6)].sorted { $0.depth < $1.depth }
+            for index in 1..<6 { XCTAssertEqual(own[index].length - own[index - 1].length, 47, accuracy: 0.01) }
+            XCTAssertEqual(own[5].length, 282, accuracy: 0.01)
+            XCTAssertGreaterThan(own[0].width, 160)
+        }
+    }
+
+    /// Vier klar verschiedene Farben je Typ, alle aus der eigenen Palette.
+    func testLeadColorsAreFourDistinctOwnColours() {
+        for type in SeasonType.allCases {
+            let lead = type.leadColors
+            XCTAssertEqual(Set(lead).count, 4, type.rawValue)
+            XCTAssertTrue(lead.allSatisfy { type.palette.contains($0) }, type.rawValue)
+            for (index, color) in lead.enumerated() {
+                for other in lead[(index + 1)...] { XCTAssertGreaterThan(ColorMath.distance(color.hex, other.hex), 10, type.rawValue) }
+            }
+        }
+    }
+
+    /// Ohne Geburtsjahr beginnt der Fragebogen immer bei der Altersfrage.
+    func testQuestionsNeverSkipBirthYear() {
+        XCTAssertEqual(SeasonQuestions.start(answers: OnboardingAnswers(), saved: 3, shot: 0, count: 5), 0)
+        let known = OnboardingAnswers(values: ["birth": "1990"])
+        XCTAssertEqual(SeasonQuestions.start(answers: known, saved: 3, shot: 0, count: 5), 3)
+        XCTAssertEqual(SeasonQuestions.start(answers: known, saved: 9, shot: 0, count: 5), 4)
+        XCTAssertEqual(AppRecipe.questions.first?.id, "birth")
+        XCTAssertEqual(AppRecipe.questions[1].id, "hair")
+    }
+
+    /// Die Zeichnung passt samt Haar ins Bild, das Tuch beginnt unter dem Kinn.
+    func testFigureFitsItsStage() {
+        for size in [CGSize(width: 393, height: 220), CGSize(width: 393, height: 350), CGSize(width: 393, height: 480)] {
+            let layout = FigureLayout(size)
+            XCTAssertGreaterThan(layout.point(0, -1.05).y, 0)
+            let cloth = ShawlShape(layout: layout).path(in: CGRect(origin: .zero, size: size))
+            XCTAssertTrue(cloth.contains(CGPoint(x: size.width / 2, y: size.height - 2)))
+            XCTAssertFalse(cloth.contains(layout.point(0, 0.05)))
+        }
+    }
+
     func testFirstSentenceIsNeverCut() {
         XCTAssertEqual(ColorInsights.firstSentence("Haut und Haar sind kühl und weich. Rauchige Farben passen."), "Haut und Haar sind kühl und weich.")
         XCTAssertEqual(ColorInsights.firstSentence("Kühl. Rauchige Farben passen gut dazu."), "Kühl. Rauchige Farben passen gut dazu.")
@@ -882,6 +927,12 @@ final class FarbsaisonTests: XCTestCase {
         XCTAssertTrue(ColorMath.carriesWhiteText(0x7E4F63))
         XCTAssertFalse(ColorMath.carriesWhiteText(0xD9C1C4))
         XCTAssertFalse(ColorMath.carriesWhiteText(0xFFF044))
+        // Wo Weiß nicht reicht, hat Schwarz genug Kontrast.
+        for color in SeasonType.allCases.flatMap({ $0.palette + $0.avoid }) where !ColorMath.carriesWhiteText(color.hex) {
+            let (red, green, blue) = ColorMath.rgb(color.hex)
+            let light = 0.2126 * ColorMath.linear(red) + 0.7152 * ColorMath.linear(green) + 0.0722 * ColorMath.linear(blue)
+            XCTAssertGreaterThanOrEqual((light + 0.05) / 0.05, 4.5, color.key)
+        }
     }
 
     func testHouseFontIsBundled() {
