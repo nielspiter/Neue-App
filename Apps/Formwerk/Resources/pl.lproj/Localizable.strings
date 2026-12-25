@@ -208,7 +208,7 @@
 "result.focus.care" = "Priorytet: siła i regeneracja";
 "result.weight.toggle" = "Zapisz też wagę";
 "result.remind" = "Przypomnij: %@";
-"result.demo" = "Przykładowy wynik: prawdziwa analiza nie jest jeszcze włączona.";
+"result.demo" = "Przykład, nie obliczony z twojego zdjęcia.";
 "result.estimate" = "Ocena AI ze zdjęć, nie porada medyczna.";
 "result.save" = "Zapisz";
 "result.saved" = "Zapisano";
@@ -413,8 +413,8 @@
 "pay.trial" = "%d dni za darmo";
 "pay.cta.trial" = "Wypróbuj %d dni za darmo";
 "pay.cta" = "Rozpocznij subskrypcję";
-"pay.terms.trial" = "Pierwsza opłata %1$@: %2$@. Odnawia się automatycznie. Zrezygnujesz w każdej chwili, najpóźniej 24 godziny przed końcem.";
-"pay.terms.today" = "%@, pierwsza opłata dzisiaj. Odnawia się automatycznie. Zrezygnujesz w każdej chwili, najpóźniej 24 godziny przed końcem.";
+"pay.terms.trial" = "Pierwsza opłata %1$@: %2$@. Odnawia się automatycznie, rezygnacja możliwa do 24 godzin przed końcem.";
+"pay.terms.today" = "%@, pierwsza opłata dzisiaj. Odnawia się automatycznie, rezygnacja możliwa do 24 godzin przed końcem.";
 "pay.remind" = "Przypomnienie w dniu %d.";
 "pay.remind.ask" = "Przypomnienie w dniu %d, jeśli zezwolisz na powiadomienia.";
 "pay.terms" = "Warunki";

@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Verlauf: die Körperlinie über die volle Breite, die Startlinie blass dahinter; antippen auf der Zeitachse wechselt das Foto. Dazu Körperfett, Muskeln, Gewicht und Maßband,
+/// Verlauf: alle Körperlinien hintereinander über die volle Breite, die gewählte kräftig; antippen auf der Zeitachse wechselt das Foto. Dazu Körperfett, Muskeln, Gewicht und Maßband,
 /// alle Fotos als Liste, der 12-Wochen-Plan und die Abzeichen.
 struct ProgressScreen: View {
     enum Metric: String, CaseIterable, Identifiable {
@@ -154,7 +154,7 @@ struct ProgressScreen: View {
             } else {
                 VStack(spacing: 0) {
                     if let part = current.part, let index = shownIndex(shown) {
-                        HistoryFigure(mark: shown[index].mark, part: part)
+                        HistoryFigure(lines: lines.lines, selected: index, part: part)
                     }
                     HistoryChart(entries: shown, axis: axis(shown), domain: current == .level ? 0.6...3.4 : nil,
                                  isAxisOnly: current.part != nil, selected: current.part == nil ? nil : shownIndex(shown)) { picked = $0 }
@@ -340,9 +340,19 @@ struct ProgressScreen: View {
         }
     }
 
+    /// Bei den Foto-Abzeichen zählt der Tag des Fotos, auch wenn es erst später eingelesen wurde.
+    private func reachedDate(_ id: String) -> Date? {
+        guard let unlocked = badges.unlocked[id] else { return nil }
+        switch id {
+        case "first_checkin": return checkIns.first?.date ?? unlocked
+        case "compare_ready": return checkIns.count > 1 ? checkIns[1].date : unlocked
+        default: return unlocked
+        }
+    }
+
     @ViewBuilder
     private func badgeRow(_ badge: Badge, sign: BadgeSign.Kind) -> some View {
-        let date = badges.unlocked[badge.id]
+        let date = reachedDate(badge.id)
         let state: String = date?.shortDay ?? sign.progress ?? ""
         Group {
             if isLarge {
@@ -484,30 +494,63 @@ struct HistoryLines {
     }
 }
 
-/// Eine Körperlinie über die volle Breite: Schultern oder Taille, dahinter blass die Linie vom ersten Foto.
+/// Alle Aufnahmen hintereinander über die volle Breite: die älteste hinten, die neueste vorn, die gewählte kräftig mit ihrem Spalt zum Start.
+/// Gestaffelt wird nur senkrecht und nur bei den Schultern: So bleibt die gemessene Breite in jeder Linie richtig.
 struct HistoryFigure: View {
-    let mark: HistoryChart.Mark
+    let lines: [HistoryLines.Line]
+    /// Nummer der gewählten Aufnahme in `lines`.
+    let selected: Int
     let part: LineGap.Part
 
+    private static let limit = 8
+    private static let baseHeight: CGFloat = 240
+
     var body: some View {
-        GeometryReader { geo in
-            if case .edge(let direction, let new, let old) = mark {
-                GapFigure(first: old, newest: new, sides: sides(direction), showsFirst: true, place: place(geo.size.width), lineWidth: 3, oldWidth: 1.8)
+        let shown = Self.shown(lines, selected: selected)
+        let step: CGFloat = part == .shoulders ? min(16, 48 / CGFloat(max(shown.count - 1, 1))) : 0
+        return GeometryReader { geo in
+            ZStack {
+                ForEach(Array(shown.enumerated()), id: \.element) { row, index in
+                    if let story = lines[index].story { layer(story, isSelected: index == selected, place: place(geo.size.width, down: CGFloat(row) * step)) }
+                }
+                if let row = shown.firstIndex(of: selected), let story = lines[selected].story {
+                    GapFigure(first: story.first, newest: story.newest, sides: sides(story), place: place(geo.size.width, down: CGFloat(row) * step),
+                              lineWidth: 3, oldWidth: 1.4, fillsBody: false)
+                }
             }
         }
-        .frame(height: 240)
-        .fadesOut(top: 26, bottom: 64)
+        .frame(height: Self.baseHeight + CGFloat(max(shown.count - 1, 0)) * step)
+        .fadesOut(top: 20, bottom: 60)
     }
 
-    private func sides(_ direction: LineGap.Direction) -> LineGap.Sides {
-        part == .shoulders ? LineGap.Sides(shoulders: direction) : LineGap.Sides(waist: direction)
+    /// Eine Aufnahme als Fläche mit blasser Kante; die Kante der gewählten zeichnet die oberste Ebene.
+    private func layer(_ story: LineStory, isSelected: Bool, place: FigurePlace) -> some View {
+        GapFigure(newest: story.newest, place: place, lineWidth: 1.6, lineColor: isSelected ? .clear : Ink.lineOld)
+    }
+
+    /// Aufnahmen, die zum Start passen, höchstens acht: Start, neueste und gewählte immer. Passt die gewählte selbst nicht, steht sie allein da.
+    static func shown(_ lines: [HistoryLines.Line], selected: Int) -> [Int] {
+        let fitting = lines.indices.filter { index in
+            guard let story = lines[index].story else { return false }
+            return lines[index].isStart || !story.first.isEmpty
+        }
+        guard fitting.contains(selected) else { return [selected] }
+        guard fitting.count > limit else { return fitting }
+        let gap = Double(fitting.count - 1) / Double(limit - 2)
+        var kept = Set((0..<(limit - 1)).map { fitting[Int((Double($0) * gap).rounded())] })
+        kept.insert(selected)
+        return kept.sorted()
+    }
+
+    private func sides(_ story: LineStory) -> LineGap.Sides {
+        part == .shoulders ? LineGap.Sides(shoulders: story.sides.shoulders) : LineGap.Sides(waist: story.sides.waist)
     }
 
     /// So groß, dass die Schultern von Rand zu Rand reichen.
-    private func place(_ width: CGFloat) -> FigurePlace {
+    private func place(_ width: CGFloat, down: CGFloat) -> FigurePlace {
         let height: CGFloat = min(width, 440) / 0.31
         let top: CGFloat = part == .shoulders ? 0.118 : 0.27
-        return FigurePlace(height: height, axisX: width / 2, crownY: -top * height)
+        return FigurePlace(height: height, axisX: width / 2, crownY: down - top * height)
     }
 }
 

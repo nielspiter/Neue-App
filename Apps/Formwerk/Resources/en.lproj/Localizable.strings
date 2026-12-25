@@ -208,7 +208,7 @@
 "result.focus.care" = "Focus on strength and recovery";
 "result.weight.toggle" = "Save weight as well";
 "result.remind" = "Remind me: %@";
-"result.demo" = "Sample result: real analysis is not set up yet.";
+"result.demo" = "Example, not calculated from your photo.";
 "result.estimate" = "AI estimate from photos, not medical advice.";
 "result.save" = "Save";
 "result.saved" = "Saved";
@@ -413,8 +413,8 @@
 "pay.trial" = "%d days free";
 "pay.cta.trial" = "Try %d days free";
 "pay.cta" = "Start subscription";
-"pay.terms.trial" = "First charge on %1$@: %2$@. Renews automatically. Cancel anytime, at least 24 hours before it ends.";
-"pay.terms.today" = "%@, first charge today. Renews automatically. Cancel anytime, at least 24 hours before it ends.";
+"pay.terms.trial" = "First charge on %1$@: %2$@. Renews automatically, cancel up to 24 hours before it ends.";
+"pay.terms.today" = "%@, first charge today. Renews automatically, cancel up to 24 hours before it ends.";
 "pay.remind" = "Reminder on day %d.";
 "pay.remind.ask" = "Reminder on day %d if you allow notifications.";
 "pay.terms" = "Terms";

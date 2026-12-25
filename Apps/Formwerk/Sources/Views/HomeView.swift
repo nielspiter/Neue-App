@@ -405,14 +405,14 @@ struct HomeView: View {
         Button(action: onCheckIn) {
             HStack(spacing: 8) {
                 Image(systemName: "camera").accessibilityHidden(true)
-                Text(isDue ? T("home.photo.take") : T("home.photo"))
+                Text(isDue ? T("home.photo.take") : T("home.photo")).lineLimit(isLarge ? nil : 1)
             }
         }
         .accessibilityLabel(T("home.photo.take"))
     }
 
     private var logButton: some View {
-        Button(T("home.log"), action: logWorkout)
+        Button(action: logWorkout) { Text(T("home.log")).lineLimit(isLarge ? nil : 1) }
     }
 
     private func logWorkout() {

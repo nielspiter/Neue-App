@@ -208,7 +208,7 @@
 "result.focus.care" = "Prioridad: fuerza y descanso";
 "result.weight.toggle" = "Guardar también el peso";
 "result.remind" = "Recordar: %@";
-"result.demo" = "Resultado de ejemplo: el análisis real aún no está activo.";
+"result.demo" = "Ejemplo, no calculado a partir de tu foto.";
 "result.estimate" = "Estimación con IA, no es consejo médico.";
 "result.save" = "Guardar";
 "result.saved" = "Guardado";
@@ -413,8 +413,8 @@
 "pay.trial" = "%d días gratis";
 "pay.cta.trial" = "Probar %d días gratis";
 "pay.cta" = "Empezar suscripción";
-"pay.terms.trial" = "Primer cobro el %1$@: %2$@. Se renueva automáticamente. Puedes cancelar en cualquier momento, como muy tarde 24 horas antes del final.";
-"pay.terms.today" = "%@, primer cobro hoy. Se renueva automáticamente. Puedes cancelar en cualquier momento, como muy tarde 24 horas antes del final.";
+"pay.terms.trial" = "Primer cobro el %1$@: %2$@. Se renueva automáticamente, cancelable hasta 24 horas antes del final.";
+"pay.terms.today" = "%@, primer cobro hoy. Se renueva automáticamente, cancelable hasta 24 horas antes del final.";
 "pay.remind" = "Aviso el día %d.";
 "pay.remind.ask" = "Aviso el día %d si permites las notificaciones.";
 "pay.terms" = "Condiciones";

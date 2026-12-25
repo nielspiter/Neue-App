@@ -228,13 +228,18 @@ struct FormPage<Content: View>: View {
 
 extension View {
     /// Über festen Knöpfen läuft der Inhalt weich aus, statt mitten in einer Zeile zu enden.
-    func softEdge() -> some View {
+    /// `isFirm` = feine Linie statt Auslauf, wo sonst eine halb verblasste Textzeile stehen bliebe.
+    func softEdge(isFirm: Bool = false) -> some View {
         overlay(alignment: .top) {
-            LinearGradient(colors: [Ink.ground.opacity(0), Ink.ground], startPoint: .top, endPoint: .bottom)
-                .frame(height: 28)
-                .offset(y: -28)
-                .allowsHitTesting(false)
-                .accessibilityHidden(true)
+            if isFirm {
+                Hairline()
+            } else {
+                LinearGradient(colors: [Ink.ground.opacity(0), Ink.ground], startPoint: .top, endPoint: .bottom)
+                    .frame(height: 28)
+                    .offset(y: -28)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
         }
     }
 

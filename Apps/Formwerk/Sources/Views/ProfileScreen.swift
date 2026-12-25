@@ -2,13 +2,11 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Ich: die eigene Linie mit dem Wert, den „Zahlen ausblenden“ wegnimmt, darunter Schutz der Fotos,
-/// die 12 Wochen mit den Foto-Terminen, Erinnerung, Rhythmus, Hilfe und Premium.
+/// Ich: eine einheitliche Liste ohne Figur und Zeitleiste. Schutz der Fotos, Rhythmus, Erinnerung, Hilfe und Premium.
 /// Ziel und Fragebogen sowie Sprache, Export, Datenschutz und Löschen liegen je eine Seite tiefer.
 struct ProfileScreen: View {
     @Environment(\.modelContext) private var context
     @Environment(\.scenePhase) private var scenePhase
-    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(CoreServices.self) private var core
     @Environment(PlanStore.self) private var planStore
     @Environment(BadgeStore.self) private var badges
@@ -50,66 +48,10 @@ struct ProfileScreen: View {
 
     // MARK: Kopf
 
-    @ViewBuilder
     private var header: some View {
-        if typeSize.isAccessibilitySize {
-            VStack(alignment: .leading, spacing: 8) {
-                PageTitle(T("me.title"))
-                Text(T("me.sub")).font(.body).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true)
-            }
-        } else {
-            let story = LineStory(checkIns.reversed())
-            ZStack(alignment: .topLeading) {
-                GeometryReader { geo in
-                    let place = FigurePlace(height: 640, axisX: geo.size.width - 94, crownY: 6)
-                    if let story {
-                        GapFigure(first: story.first, newest: story.newest, sides: story.sides, place: place, lineWidth: 2.8)
-                    } else {
-                        TemplateFigure(place: place)
-                    }
-                }
-                .frame(height: 221)
-                .fadesOut(bottom: 70)
-                .overlay(alignment: .topTrailing) {
-                    // Mitte der Figur liegt 94 Punkte vom Rand.
-                    if let story { shoulderValue(story).frame(width: 100).padding(.trailing, 44).padding(.top, 120) }
-                }
-                VStack(alignment: .leading, spacing: 8) {
-                    PageTitle(T("me.title")).frame(maxWidth: 200, alignment: .leading)
-                    Text(T("me.sub")).font(.subheadline).foregroundStyle(Ink.sub)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: 140, alignment: .leading)
-                }
-                .padding(.top, 6)
-            }
-            // Lange Sprachen und große Schrift dürfen den Kopf höher machen.
-            .frame(minHeight: 221, alignment: .top)
-        }
-    }
-
-    /// So wirkt „Zahlen ausblenden“: Der Schalter darunter nimmt diesen Wert weg, die Linie bleibt.
-    @ViewBuilder
-    private func shoulderValue(_ story: LineStory) -> some View {
-        if planStore.plan?.hideBodyFat != true, let change = story.comparison?.shoulders, !change.isSame {
-            VStack(spacing: 0) {
-                Text(change.text).font(.title2.weight(.semibold)).monospacedDigit().foregroundStyle(change.percent > 0 ? Ink.gapText : Ink.text)
-                Text(change.word(.shoulders)).font(.footnote).foregroundStyle(Ink.text)
-            }
-            .lineLimit(1)
-            .minimumScaleFactor(0.6)
-            .dynamicTypeSize(...DynamicTypeSize.xLarge)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel([T("measure.shoulders"), change.text, change.word(.shoulders)].joined(separator: " "))
-        }
-    }
-
-    /// Die 12 Wochen mit den Foto-Terminen: Ein anderer Abstand setzt die langen Marken um.
-    @ViewBuilder
-    private func tape(_ plan: BodyPlan) -> some View {
-        if !plan.isOver() {
-            WeekTape(plan: plan, done: plan.doneDates(checkIns: checkIns.map(\.date)), now: .now, showsDates: true)
-                .padding(.top, 24)
-                .padding(.bottom, 8)
+        VStack(alignment: .leading, spacing: 8) {
+            PageTitle(T("me.title"))
+            Text(T("me.sub")).font(.body).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -130,7 +72,6 @@ struct ProfileScreen: View {
             })) }
             row { Toggle(T("profile.backup"), isOn: $inBackup) }
             if let plan = planStore.plan {
-                tape(plan)
                 row { rhythmMenu(plan) }
             }
             row { Toggle(T("profile.rem.checkin"), isOn: $checkInReminder) }

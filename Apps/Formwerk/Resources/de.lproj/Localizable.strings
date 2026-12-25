@@ -208,7 +208,7 @@
 "result.focus.care" = "Kraft und Erholung im Fokus";
 "result.weight.toggle" = "Gewicht dazu speichern";
 "result.remind" = "Erinnern: %@";
-"result.demo" = "Beispiel-Ergebnis: Die echte Auswertung ist noch nicht eingerichtet.";
+"result.demo" = "Beispiel, nicht aus deinem Foto berechnet.";
 "result.estimate" = "KI-Schätzung aus Fotos, keine medizinische Beratung.";
 "result.save" = "Speichern";
 "result.saved" = "Gespeichert";
@@ -413,8 +413,8 @@
 "pay.trial" = "%d Tage gratis";
 "pay.cta.trial" = "%d Tage gratis testen";
 "pay.cta" = "Abo starten";
-"pay.terms.trial" = "Erste Abbuchung am %1$@: %2$@. Verlängert sich automatisch. Jederzeit kündbar, spätestens 24 Stunden vor Ablauf.";
-"pay.terms.today" = "%@, erste Abbuchung heute. Verlängert sich automatisch. Jederzeit kündbar, spätestens 24 Stunden vor Ablauf.";
+"pay.terms.trial" = "Erste Abbuchung am %1$@: %2$@. Verlängert sich automatisch, kündbar bis 24 Stunden vor Ablauf.";
+"pay.terms.today" = "%@, erste Abbuchung heute. Verlängert sich automatisch, kündbar bis 24 Stunden vor Ablauf.";
 "pay.remind" = "Erinnerung an Tag %d.";
 "pay.remind.ask" = "Erinnerung an Tag %d, wenn du Mitteilungen erlaubst.";
 "pay.terms" = "Bedingungen";

@@ -417,7 +417,7 @@ struct CheckInResultView: View {
             if !hideNumbers {
                 VStack(alignment: .leading, spacing: 10) {
                     BodyFatScale(range: analysis.bodyFat)
-                    Text(T("result.why")).font(.footnote).foregroundStyle(Ink.sub)
+                    Text(accuracy).font(.footnote).foregroundStyle(Ink.sub)
                     if let change { Text(change).font(.footnote.weight(.semibold)).foregroundStyle(Ink.text) }
                 }
                 .fixedSize(horizontal: false, vertical: true)
@@ -495,19 +495,19 @@ struct CheckInResultView: View {
 
     private var footnotes: some View {
         VStack(alignment: .leading, spacing: 8) {
+            // Nur ohne eingerichteten Dienst (Testfassung). Bleibt stehen, solange das Ergebnis ein Beispiel ist: Sonst hielte man es für echt.
             if isDemo { Text(T("result.demo")).font(.footnote.weight(.semibold)).foregroundStyle(Ink.text) }
-            Text(footnote).font(.footnote).foregroundStyle(Ink.sub)
+            Text(T("result.estimate")).font(.footnote).foregroundStyle(Ink.sub)
         }
         .fixedSize(horizontal: false, vertical: true)
     }
 
-    /// Was die Zahlen genau macht und was nicht.
-    private var footnote: String {
+    /// Was die Zahlen genau macht und was nicht; steht aufgeklappt unter der Skala.
+    private var accuracy: String {
         var parts: [String] = []
-        if !hideNumbers, story?.comparison?.isComparable == true { parts.append(T("result.width.note")) }
-        if !hideNumbers { parts.append(T("result.bf.note", confidenceText.lowercasedFirst)) }
-        parts.append(T("result.estimate"))
-        return parts.joined(separator: " ")
+        if story?.comparison?.isComparable == true { parts.append(T("result.width.note")) }
+        parts.append(T("result.bf.note", confidenceText.lowercasedFirst) + " " + T("result.why"))
+        return parts.joined(separator: "\n")
     }
 
     private var actions: some View {
@@ -525,7 +525,7 @@ struct CheckInResultView: View {
         .padding(.top, 10)
         .padding(.bottom, 8)
         .background(Ink.ground)
-        .softEdge()
+        .softEdge(isFirm: typeSize.isAccessibilitySize)
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 

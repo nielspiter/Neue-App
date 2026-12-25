@@ -208,7 +208,7 @@
 "result.focus.care" = "Priorité à la force et à la récupération";
 "result.weight.toggle" = "Enregistrer aussi le poids";
 "result.remind" = "Rappel : %@";
-"result.demo" = "Exemple : l'analyse réelle n'est pas encore activée.";
+"result.demo" = "Exemple, pas calculé d'après votre photo.";
 "result.estimate" = "Estimation par IA, pas un avis médical.";
 "result.save" = "Enregistrer";
 "result.saved" = "Enregistré";
@@ -413,8 +413,8 @@
 "pay.trial" = "%d jours gratuits";
 "pay.cta.trial" = "Essayer %d jours gratuits";
 "pay.cta" = "Démarrer l'abonnement";
-"pay.terms.trial" = "Premier paiement le %1$@ : %2$@. Renouvellement automatique. Résiliable à tout moment, au plus tard 24 heures avant la fin.";
-"pay.terms.today" = "%@, premier paiement aujourd'hui. Renouvellement automatique. Résiliable à tout moment, au plus tard 24 heures avant la fin.";
+"pay.terms.trial" = "Premier paiement le %1$@ : %2$@. Renouvellement automatique, résiliable jusqu'à 24 heures avant la fin.";
+"pay.terms.today" = "%@, premier paiement aujourd'hui. Renouvellement automatique, résiliable jusqu'à 24 heures avant la fin.";
 "pay.remind" = "Rappel au jour %d.";
 "pay.remind.ask" = "Rappel au jour %d si vous autorisez les notifications.";
 "pay.terms" = "Conditions";

@@ -208,7 +208,7 @@
 "result.focus.care" = "Focus op kracht en herstel";
 "result.weight.toggle" = "Gewicht ook bewaren";
 "result.remind" = "Herinner me: %@";
-"result.demo" = "Voorbeeldresultaat: de echte analyse is nog niet ingesteld.";
+"result.demo" = "Voorbeeld, niet berekend uit je foto.";
 "result.estimate" = "AI-schatting uit foto's, geen medisch advies.";
 "result.save" = "Bewaren";
 "result.saved" = "Bewaard";
@@ -413,8 +413,8 @@
 "pay.trial" = "%d dagen gratis";
 "pay.cta.trial" = "%d dagen gratis proberen";
 "pay.cta" = "Abonnement starten";
-"pay.terms.trial" = "Eerste afschrijving op %1$@: %2$@. Wordt automatisch verlengd. Altijd opzegbaar, uiterlijk 24 uur voor het einde.";
-"pay.terms.today" = "%@, eerste afschrijving vandaag. Wordt automatisch verlengd. Altijd opzegbaar, uiterlijk 24 uur voor het einde.";
+"pay.terms.trial" = "Eerste afschrijving op %1$@: %2$@. Wordt automatisch verlengd, opzegbaar tot 24 uur voor het einde.";
+"pay.terms.today" = "%@, eerste afschrijving vandaag. Wordt automatisch verlengd, opzegbaar tot 24 uur voor het einde.";
 "pay.remind" = "Herinnering op dag %d.";
 "pay.remind.ask" = "Herinnering op dag %d als je meldingen toestaat.";
 "pay.terms" = "Voorwaarden";

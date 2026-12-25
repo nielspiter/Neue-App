@@ -104,10 +104,11 @@ struct PlanRevealView: View {
                 }
             }
             .padding(.horizontal, FormLayout.margin)
+            .padding(.top, 12)
             .padding(.bottom, 8)
         }
         .background(Ink.ground)
-        .softEdge()
+        .softEdge(isFirm: true)
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
