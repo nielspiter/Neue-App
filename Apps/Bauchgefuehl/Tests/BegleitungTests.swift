@@ -311,22 +311,29 @@ final class BegleitungTests: XCTestCase {
             let share = Growing.share(week: Double(week))
             let line = BellyLine(girth: share, apexY: 300, unit: 4, unitX: nil)
             XCTAssertGreaterThan(line.apex.x, last, "Woche \(week)")
-            XCTAssertGreaterThan(GrowingShape.diameter(girth: share, unit: 4), 0)
+            XCTAssertGreaterThan(Fruit.diameter(girth: share, unit: 4), 0)
             last = line.apex.x
         }
     }
 
-    /// Dieselbe Form in jeder Woche, und sie bleibt im Bauch.
-    func testGrowingShapeStaysInsideTheBelly() {
+    /// Jede Woche hat ihre Zeichnung, und sie bleibt im Bauch.
+    func testFruitOfEveryWeekStaysInsideTheBelly() throws {
         for week in 4...40 {
             let share = Growing.share(week: Double(week))
             let line = BellyLine(girth: share, apexY: 300, unit: 4.3, unitX: nil)
-            let size = GrowingShape.diameter(girth: share, unit: 4.3)
+            let size = Fruit.diameter(girth: share, unit: 4.3)
             XCTAssertGreaterThan(line.apex.x - size - 5 * 4.3, 0, "Woche \(week)")
         }
-        let path = GrowingShape().path(in: CGRect(x: 0, y: 0, width: 100, height: 100))
-        XCTAssertFalse(path.isEmpty)
-        XCTAssertLessThan(path.boundingRect.width, 112)
+        // Kein Teil einer Zeichnung geht beim Lesen verloren.
+        let parts = FruitPaths.text.split(separator: "\n").filter { !$0.hasPrefix("#") }.count
+        XCTAssertEqual(Fruit.all.values.reduce(0) { $0 + $1.count }, parts)
+        for info in WeekInfo.all {
+            let layers = try XCTUnwrap(Fruit.all[info.sizeKey], info.sizeKey)
+            for layer in layers {
+                XCTAssertFalse(layer.path.isEmpty, info.sizeKey)
+                XCTAssertTrue(CGRect(x: 0, y: 0, width: 100, height: 100).contains(layer.path.boundingRect), info.sizeKey)
+            }
+        }
         XCTAssertFalse(BellyLine(girth: 0.5, apexY: 300, unit: 4).path(in: CGRect(x: 0, y: 0, width: 393, height: 600)).isEmpty)
     }
 

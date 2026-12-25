@@ -312,7 +312,8 @@ struct CheckDetailContent: View {
     @ViewBuilder
     private var explanation: some View {
         if let open {
-            Text(ResultHeadline.line(name: open.item.name, question: open.text)).font(Pass.body(17)).foregroundStyle(Pass.ink)
+            Text(ResultHeadline.line(name: open.item.name, question: open.text))
+                .font(Pass.capped(17, upTo: .accessibilityLarge)).foregroundStyle(Pass.ink)
                 .fixedSize(horizontal: false, vertical: true)
             if editable { mainAnswers(open) }
         } else {
@@ -402,8 +403,8 @@ struct CheckDetailContent: View {
 
     /// Die eine Frage, die das Urteil entscheidet: zwei gefüllte Knöpfe.
     private func mainAnswers(_ question: FoodQuestion) -> some View {
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 9))
-        return layout {
+        // Auch in der größten Schrift nebeneinander: So stehen Frage und Antworten zusammen im ersten Bild.
+        HStack(spacing: 9) {
             Button(T("answer.yes")) { set(question.key, true) }
             Button(T("answer.no")) { set(question.key, false) }
         }

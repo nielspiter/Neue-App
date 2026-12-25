@@ -906,6 +906,7 @@
 "week.previous" = "Vorige week";
 "week.next" = "Volgende week";
 "week.source.line" = "De buiklijn is een schema, geen maat voor jouw buik.";
+"week.source.show" = "Bronnen";
 "welcome.notice" = "Een inschatting, geen medisch advies. Foto’s gaan pas na jouw toestemming naar een AI-dienst.";
 "welcome.more" = "Wat er wordt verstuurd";
 "act.wait" = "Nog niet eten";

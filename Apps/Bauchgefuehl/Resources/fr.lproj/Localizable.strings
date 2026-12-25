@@ -906,6 +906,7 @@
 "week.previous" = "Semaine précédente";
 "week.next" = "Semaine suivante";
 "week.source.line" = "La ligne du ventre est un schéma, pas une mesure de ton ventre.";
+"week.source.show" = "Sources";
 "welcome.notice" = "Une estimation, pas un avis médical. Les photos ne partent vers un service d’IA qu’avec ton accord.";
 "welcome.more" = "Ce qui est transmis";
 "act.wait" = "Ne le mange pas encore";

@@ -169,5 +169,5 @@ eintragbar; ehrlicher Preis mit Einmalkauf-Gedanken (Nara, PregnancyPlate) – b
 - **Ideen für die nächste Runde:** Wochen-To-dos mit Vorschlägen; Geburtsplan in Kategorien; Namen nach Mädchen/Jungen; Kurzfassung „Das Wichtigste der Woche“.
 
 ## Nachtrag 25.12.2026: Umsetzung „Bauchlinie“
-Reiter Heute, Essen, Werkzeuge, Ich; die Woche liegt hinter dem Bauch auf „Heute“. F2 (Größenvergleich) steht in Worten, dazu eine schlichte wachsende Form
-statt gezeichneter Früchte. Keine Funktion der Liste ist entfallen. Einzelheiten: `APP.md`, Fassung 4.
+Reiter Heute, Essen, Werkzeuge, Ich; die Woche liegt hinter dem Bauch auf „Heute“. F2 (Größenvergleich) steht in Worten und als Zeichnung im Bauch
+(ein Satz Früchte in Malvetönen). Keine Funktion der Liste ist entfallen. Einzelheiten: `APP.md`, Fassung 4.

@@ -12,6 +12,7 @@ struct WeekView: View {
     /// Woche unter dem Finger, stufenlos.
     @State private var dragged: Double?
     @State private var editsDue = false
+    @State private var showsSources = false
 
     private var progress: (week: Int, day: Int)? {
         CalendarDay.date(dueDay).map { date in
@@ -72,8 +73,10 @@ struct WeekView: View {
         return ZStack(alignment: .topLeading) {
             ZStack(alignment: .topLeading) {
                 otherWeeks([32, 40], apexY: apexY, unit: unit, unitX: unitX, color: Pass.bellyOutline)
-                BellyPicture(girth: girth, apexY: apexY, unit: unit, unitX: unitX, showsGrowing: true)
+                BellyPicture(girth: girth, apexY: apexY, unit: unit, unitX: unitX)
                 otherWeeks([8, 16], apexY: apexY, unit: unit, unitX: unitX, color: Color.white.opacity(0.35)).clipShape(line)
+                // Mehr Abstand als auf „Heute“: An der Linie sitzt hier der Regler.
+                FruitInBelly(key: info.sizeKey, line: line, gap: 16)
             }
             .contentShape(Rectangle())
             .gesture(drag(perWeek: 44 / 36 * unitX))
@@ -122,11 +125,10 @@ struct WeekView: View {
         .accessibilityAddTraits(.isHeader)
     }
 
-    /// „2. Drittel, jetzt. 23+4 ist die 24. Schwangerschaftswoche.“
+    /// Heute: „23+4 ist die 24. Schwangerschaftswoche.“ Beim Blättern reicht das Drittel.
     private var caption: String {
-        let part: String = T("home.trimester.short", Pregnancy.trimester(week: shown)) + (isCurrent ? ", " + T("week.now") : "")
-        let days: String = isCurrent ? "\(shown)+\(progress?.day ?? 0)" : "\(shown)+0"
-        return part + "\n" + T("week.explain", days, shown + 1)
+        guard isCurrent, let progress else { return T("home.trimester.short", Pregnancy.trimester(week: shown)) }
+        return T("week.explain", "\(shown)+\(progress.day)", shown + 1)
     }
 
     private var regulator: some View {
@@ -201,7 +203,7 @@ struct WeekView: View {
     // MARK: Texte
 
     private var texts: some View {
-        VStack(alignment: .leading, spacing: 18) {
+        VStack(alignment: .leading, spacing: 14) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(info.headline).font(Pass.head(24, relativeTo: .title2)).foregroundStyle(Pass.ink)
                     .accessibilityAddTraits(.isHeader)
@@ -210,21 +212,37 @@ struct WeekView: View {
             if progress == nil {
                 Button(T("home.nodue.button")) { editsDue = true }.buttonStyle(PassLinkStyle())
             }
-            part(T("week.baby"), info.baby)
-            part(T("week.you"), info.you)
-            part(T("week.tip"), info.tip)
+            VStack(alignment: .leading, spacing: 8) {
+                sentence(T("week.baby"), info.baby)
+                sentence(T("week.you"), info.you)
+                sentence(T("week.tip"), info.tip)
+            }
+            PassRule()
             warning
-            if let step = WeekInfo.milestone(for: shown) {
-                VStack(spacing: 0) {
-                    PassRule()
+            VStack(spacing: 0) {
+                PassRule()
+                if let step = WeekInfo.milestone(for: shown) {
                     NavigationLink { CarePlanView() } label: { PassRow(title: step.title, value: step.range) }.buttonStyle(.plain)
                     PassRule()
                 }
             }
-            Text(T("week.source") + " " + T("week.source.line")).font(Pass.caption).foregroundStyle(Pass.mute)
+            sources
         }
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Der wichtigste Satz steht da, die Formeln einen Tipp tiefer.
+    private var sources: some View {
+        let parts = WarningText.split(T("week.source"))
+        return VStack(alignment: .leading, spacing: 0) {
+            Text(parts.first).font(Pass.caption).foregroundStyle(Pass.mute)
+            if showsSources {
+                Text(parts.rest + " " + T("week.source.line")).font(Pass.caption).foregroundStyle(Pass.mute).padding(.top, 4)
+            } else {
+                Button(T("week.source.show")) { showsSources = true }.buttonStyle(PassLinkStyle())
+            }
+        }
     }
 
     /// Ab der zweiten Hälfte stehen die Zeichen dabei, die man leicht mit gewöhnlichen dicken Füßen verwechselt. Wortlaut wie in der Liste.
@@ -254,11 +272,12 @@ struct WeekView: View {
         .accessibilityElement(children: .combine)
     }
 
-    private func part(_ title: String, _ text: String) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(title).font(Pass.body(16, bold: true)).foregroundStyle(Pass.ink).accessibilityAddTraits(.isHeader)
-            Text(text).font(Pass.body(16)).lineSpacing(3).foregroundStyle(Pass.ink)
-                .frame(maxWidth: .infinity, alignment: .leading)
-        }
+    /// Ein kurzer Satz, vorn kräftig, um wen es geht.
+    private func sentence(_ title: String, _ text: String) -> some View {
+        // Im Französischen steht vor dem Doppelpunkt ein Abstand.
+        let colon: String = AppLanguage.locale.identifier.hasPrefix("fr") ? "\u{00A0}: " : ": "
+        return (Text(title + colon).fontWeight(.semibold) + Text(text))
+            .font(Pass.body(16)).lineSpacing(3).foregroundStyle(Pass.ink)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

@@ -2,7 +2,9 @@
 
 > **Fassung 4 „Bauchlinie“ (25.12.2026).** Geht allem Älteren vor. Noch nicht auf einem Gerät gesehen.
 > - **Zeichen der App:** die Bauchlinie (`BellyLine.swift`), sie wächst stufenlos mit der Woche. Malve gehört allein dem Bauch, Knöpfe sind tintenfarben.
->   Statt Früchten wächst im Bauch für alle Wochen dieselbe ruhige Form (`GrowingShape`); der Größenvergleich steht in Worten daneben.
+>   Im Bauch liegt die Frucht, mit der die App vergleicht (`Fruit`, Zeichnungen in `FruitPaths`): ein Satz für alle 39 Wochen, nur Malvetöne,
+>   überall dasselbe Licht. Die frühere neutrale Form ist entfallen. „Ich“ zeigt die eigenen Angaben im Bauch; Sprache, Abzeichen, Rechtliches und
+>   Löschen stehen unter „Einstellungen“.
 > - **Vier Reiter:** Heute, Essen, Werkzeuge, Ich. Die Woche öffnet sich vom Bauch auf „Heute“ aus.
 > - **Urteil:** Solange eine Frage offen ist, die Angabe unsicher oder die Liste unvollständig ist, steht „Noch nicht essen“ da (`ResultHeadline`), das Risiko direkt darunter.
 >   Drei Urteile mit eigenem Zeichen und Wort überall (`VerdictLabel`): Passt, Kommt darauf an, Lieber nicht.

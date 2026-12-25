@@ -906,6 +906,7 @@
 "week.previous" = "Previous week";
 "week.next" = "Next week";
 "week.source.line" = "The belly line is a diagram, not a measure of your belly.";
+"week.source.show" = "Sources";
 "welcome.notice" = "An estimate, not medical advice. Photos only go to an AI service after you agree.";
 "welcome.more" = "What is sent";
 "act.wait" = "Don’t eat it yet";

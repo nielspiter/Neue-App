@@ -30,7 +30,7 @@ enum Growth {
     }
 }
 
-/// Woche für Woche: Vergleich mit einer Frucht (eigene Zeichnung, `Fruit`) und Richtwerte aus `Growth`.
+/// Woche für Woche: Vergleich mit einer Frucht (Zeichnung: `Fruit`) und Richtwerte aus `Growth`.
 /// Bis Woche 13 zählt die Länge („so groß wie“), danach das Gewicht („so schwer wie“): Ein Baby von 29 cm ist nicht
 /// so groß wie eine Grapefruit, aber so schwer. `week` sind vollendete Wochen (23 = 23+0 bis 23+6).
 /// Texte: `wk.<n>.baby`, `wk.<n>.you`, `wk.<n>.tip`, `size.<key>` in Localizable.strings.

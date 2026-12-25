@@ -906,6 +906,7 @@
 "week.previous" = "Semana anterior";
 "week.next" = "Semana siguiente";
 "week.source.line" = "La línea de la barriga es un esquema, no una medida de tu barriga.";
+"week.source.show" = "Fuentes";
 "welcome.notice" = "Una estimación, no un consejo médico. Las fotos solo van a un servicio de IA si das tu consentimiento.";
 "welcome.more" = "Qué se envía";
 "act.wait" = "No lo comas todavía";

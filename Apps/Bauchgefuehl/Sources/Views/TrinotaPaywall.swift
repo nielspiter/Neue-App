@@ -181,16 +181,17 @@ struct TrinotaPaywall: View {
         .padding(.horizontal, Pass.side).padding(.top, 18)
     }
 
-    // MARK: Größte Schriften: Preise zuerst, alles rollt mit
+    // MARK: Größte Schriften: Nutzen, Preis und Knopf im ersten Bild, alles rollt mit
 
     private var largePage: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text(T("paywall.headline")).font(Pass.head(31, relativeTo: .largeTitle)).foregroundStyle(Pass.ink).accessibilityAddTraits(.isHeader)
-            plans
             if let offer = selected {
-                terms(offer)
+                Text(offer.priceLine).font(Pass.head(24, relativeTo: .title2)).foregroundStyle(Pass.ink)
                 buyButton(offer)
+                terms(offer)
             }
+            plans
             Text(promiseLine).font(Pass.body(17)).foregroundStyle(Pass.ink)
             footnotes
             links

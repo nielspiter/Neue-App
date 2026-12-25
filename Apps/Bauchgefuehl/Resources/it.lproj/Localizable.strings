@@ -906,6 +906,7 @@
 "week.previous" = "Settimana precedente";
 "week.next" = "Settimana successiva";
 "week.source.line" = "La linea della pancia è uno schema, non una misura della tua pancia.";
+"week.source.show" = "Fonti";
 "welcome.notice" = "Una stima, non un parere medico. Le foto vanno a un servizio di IA solo dopo il tuo consenso.";
 "welcome.more" = "Che cosa viene inviato";
 "act.wait" = "Non mangiarlo ancora";

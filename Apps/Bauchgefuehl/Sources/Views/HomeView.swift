@@ -72,6 +72,11 @@ struct HomeView: View {
         return WeekInfo.info(for: progress.week).headline
     }
 
+    private var fruit: String? {
+        guard let progress, progress.week >= WeekInfo.first else { return nil }
+        return WeekInfo.info(for: progress.week).sizeKey
+    }
+
     // MARK: Übliche Schrift
 
     /// Zeilen und Knopf unter dem Bild.
@@ -105,7 +110,7 @@ struct HomeView: View {
         let isEarly: Bool = (progress?.week ?? 0) < 39
         return ZStack(alignment: .topLeading) {
             Button { path.append(HomeRoute.week) } label: {
-                BellyPicture(girth: girth, apexY: apexY, unit: unit, unitX: unitX, showsGrowing: comparison != nil, showsWeek40: due != nil && isEarly)
+                BellyPicture(girth: girth, apexY: apexY, unit: unit, unitX: unitX, fruit: fruit, showsWeek40: due != nil && isEarly)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -217,7 +222,7 @@ struct HomeView: View {
     private func largeHeader(top: CGFloat) -> some View {
         if let due, let progress {
             VStack(alignment: .leading, spacing: 2) {
-                Text(T("tab.week")).font(Pass.body(17)).foregroundStyle(Pass.mute)
+                Text(T("tab.week")).font(Pass.capped(17, upTo: .accessibilityMedium)).foregroundStyle(Pass.mute)
                 Text(verbatim: "\(progress.week)+\(progress.day)")
                     .font(Pass.number(80)).tracking(-3).foregroundStyle(Pass.ink)
                     .lineLimit(1).minimumScaleFactor(0.4)
@@ -225,14 +230,12 @@ struct HomeView: View {
                 Text(Pregnancy.countdown(due, now: day.now)).font(Pass.head(26, relativeTo: .title2)).foregroundStyle(Pass.ink)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            // Neben dem Bauch ist die Spalte schmal; größer liefe die Schrift in die Linie.
-            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.leading, 140).padding(.trailing, Pass.side)
             .padding(.top, top + 2).padding(.bottom, 116)
             .background {
                 GeometryReader { box in
-                    BellyPicture(girth: girth, apexY: box.size.height - 72, unit: 2.26, showsGrowing: comparison != nil)
+                    BellyPicture(girth: girth, apexY: box.size.height - 72, unit: 2.26, fruit: fruit)
                 }
                 .clipped()
             }

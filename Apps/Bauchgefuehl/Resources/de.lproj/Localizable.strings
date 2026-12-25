@@ -906,6 +906,7 @@
 "week.previous" = "Vorige Woche";
 "week.next" = "Nächste Woche";
 "week.source.line" = "Die Bauchlinie ist ein Schema, kein Maß für deinen Bauch.";
+"week.source.show" = "Quellen";
 "welcome.notice" = "Eine Einschätzung, keine medizinische Beratung. Fotos gehen erst nach deiner Zustimmung an einen KI-Dienst.";
 "welcome.more" = "Was übertragen wird";
 "act.wait" = "Noch nicht essen";

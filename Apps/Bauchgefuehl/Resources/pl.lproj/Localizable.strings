@@ -906,6 +906,7 @@
 "week.previous" = "Poprzedni tydzień";
 "week.next" = "Następny tydzień";
 "week.source.line" = "Linia brzucha to schemat, a nie miara twojego brzucha.";
+"week.source.show" = "Źródła";
 "welcome.notice" = "To ocena, a nie porada medyczna. Zdjęcia trafiają do usługi AI dopiero za twoją zgodą.";
 "welcome.more" = "Co jest wysyłane";
 "act.wait" = "Jeszcze nie jedz";

@@ -122,47 +122,14 @@ struct BellyLine: Shape {
     }
 }
 
-/// Was im Bauch wächst: für jede Woche dieselbe ruhige Form, rechts mit der Rundung der Bauchlinie, links flacher, leicht geneigt.
-/// Sie sagt nur „es wird größer“; womit sich die Größe vergleichen lässt, steht in Worten daneben.
-struct GrowingShape: Shape {
-    func path(in rect: CGRect) -> Path {
-        let radius: CGFloat = min(rect.width, rect.height) / 2
-        let count = 48
-        let tilt: CGFloat = 0.62
-        let points: [CGPoint] = (0..<count).map { index in
-            let angle: CGFloat = CGFloat(index) / CGFloat(count) * 2 * .pi
-            let c: CGFloat = cos(angle)
-            let side: CGFloat = c > 0 ? 1 : 0.8
-            let x: CGFloat = side * radius * c + radius * 0.08
-            let y: CGFloat = radius * 1.02 * sin(angle)
-            return CGPoint(x: rect.midX + x * cos(tilt) - y * sin(tilt), y: rect.midY + x * sin(tilt) + y * cos(tilt))
-        }
-        var path = Path()
-        path.move(to: points[0])
-        for index in 0..<count {
-            let before = points[(index + count - 1) % count]
-            let from = points[index]
-            let to = points[(index + 1) % count]
-            let after = points[(index + 2) % count]
-            let one = CGPoint(x: from.x + (to.x - before.x) / 6, y: from.y + (to.y - before.y) / 6)
-            let two = CGPoint(x: to.x - (after.x - from.x) / 6, y: to.y - (after.y - from.y) / 6)
-            path.addCurve(to: to, control1: one, control2: two)
-        }
-        path.closeSubpath()
-        return path
-    }
-
-    /// Durchmesser im Bauch: wächst gleichmäßig mit der Woche.
-    static func diameter(girth: CGFloat, unit: CGFloat) -> CGFloat { (2.8 + 51.2 * girth) * unit }
-}
-
-/// Der Bauch als Bild: Fläche, was darin wächst, und die Linie von Woche 40.
+/// Der Bauch als Bild: Fläche, die Frucht der Woche und die Linie von Woche 40.
 struct BellyPicture: View {
     var girth: CGFloat
     var apexY: CGFloat
     var unit: CGFloat
     var unitX: CGFloat?
-    var showsGrowing = false
+    /// Frucht der Woche (`WeekInfo.sizeKey`).
+    var fruit: String?
     var showsWeek40 = false
 
     var body: some View {
@@ -173,19 +140,30 @@ struct BellyPicture: View {
                     .stroke(Pass.bellyOutline, style: StrokeStyle(lineWidth: 2, lineCap: .round))
             }
             line.fill(Pass.belly)
-            if showsGrowing {
-                let size = GrowingShape.diameter(girth: girth, unit: unit)
-                GrowingShape()
-                    .fill(Pass.bellyLight)
-                    .frame(width: size, height: size)
-                    .position(x: line.apex.x - size / 2 - 5 * unit, y: apexY)
-            }
+            if let fruit { FruitInBelly(key: fruit, line: line) }
         }
         .accessibilityHidden(true)
     }
 
     /// Beide Linien haben dieselbe Brust; die Rundung sitzt später ein wenig tiefer.
     private var week40Y: CGFloat { apexY + 3 * (1 - girth) * unit }
+}
+
+/// Die Frucht mit ruhigem Abstand zur Rundung, auf Höhe des weitesten Punkts.
+struct FruitInBelly: View {
+    let key: String
+    let line: BellyLine
+    /// Abstand zur Linie, in Hundertsteln der Figur.
+    var gap: CGFloat = 5
+
+    var body: some View {
+        let size: CGFloat = Fruit.diameter(girth: line.girth, unit: line.unit)
+        let apex: CGPoint = line.apex
+        FruitView(key: key)
+            .frame(width: size, height: size)
+            .position(x: apex.x - size / 2 - gap * line.unit, y: apex.y)
+            .allowsHitTesting(false)
+    }
 }
 
 /// Foto als Teller: runder Ausschnitt mit weißem Ring, überall gleich.

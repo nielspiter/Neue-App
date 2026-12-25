@@ -9,8 +9,6 @@ enum Pass {
     static let rule = Color.dynamic(light: 0xE6E8EC, dark: 0x2A2B31)
     /// Der Bauch: hell und dunkel gleich, darauf weiße Schrift (5,6:1).
     static let belly = Color(hex: 0xB23A7A)
-    /// Was im Bauch wächst: dieselbe Farbe, heller.
-    static let bellyLight = Color(hex: 0xDE9CC2)
     /// Die Linie der Woche 40 neben dem Bauch.
     static let bellyOutline = Color.dynamic(light: 0xE3BBD1, dark: 0x6B3552)
     /// Knöpfe, Schalter und Auswahl, mit `onButton` als Schrift darauf.
@@ -37,6 +35,13 @@ enum Pass {
     }
     static func body(_ size: CGFloat = 16, bold: Bool = false, relativeTo style: Font.TextStyle = .body) -> Font {
         .system(size: scaled(size, style), weight: bold ? .semibold : .regular)
+    }
+    /// Schrift für enge Stellen: wächst nur bis zu dieser Stufe. `.dynamicTypeSize` allein begrenzt hier nichts,
+    /// weil die Größen aus `UIFontMetrics` kommen und nicht aus der Umgebung der Ansicht.
+    static func capped(_ size: CGFloat, bold: Bool = false, relativeTo style: Font.TextStyle = .body, upTo cap: UIContentSizeCategory) -> Font {
+        let traits = UITraitCollection(preferredContentSizeCategory: cap)
+        let limit: CGFloat = UIFontMetrics(forTextStyle: style.uiStyle).scaledValue(for: size, compatibleWith: traits)
+        return .system(size: min(scaled(size, style), limit), weight: bold ? .semibold : .regular)
     }
     static var caption: Font { .system(size: scaled(13, .footnote), weight: .regular) }
 
@@ -104,9 +109,8 @@ struct PassButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(Pass.head(17, relativeTo: .headline))
             // Größer bräche schon ein kurzer Knopf in drei Zeilen um.
-            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+            .font(Pass.capped(17, bold: true, relativeTo: .headline, upTo: .accessibilityMedium))
             .multilineTextAlignment(.center)
             // Gesperrt: graue Fläche mit gut lesbarer Schrift.
             .foregroundStyle(isEnabled ? Pass.onButton : Pass.mute)
@@ -123,7 +127,7 @@ struct PassOutlineStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(Pass.body(16, bold: true))
+            .font(Pass.capped(16, bold: true, upTo: .accessibilityLarge))
             .multilineTextAlignment(.center)
             .foregroundStyle(Pass.ink)
             .padding(.horizontal, 14).padding(.vertical, 8)

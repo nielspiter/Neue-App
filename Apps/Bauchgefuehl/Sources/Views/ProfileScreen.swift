@@ -47,15 +47,14 @@ enum CachedResults {
     }
 }
 
-/// Ich: der Termin an der Bauchlinie, darunter eine Zeile je Einstellung.
+/// Ich: Im Bauch liegt, was du eingetragen hast, darüber der Termin. Was selten gebraucht wird, steht unter „Einstellungen“.
 struct ProfileScreen: View {
-    enum Page: Hashable { case number, diet, toxo, language, badges, legal }
+    enum Page: Hashable { case number, diet, toxo, settings, language, badges, legal }
 
     @Environment(\.modelContext) private var context
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(CoreServices.self) private var core
     @Environment(BadgeStore.self) private var badges
-    @Environment(DayClock.self) private var day
     @AppStorage(Pregnancy.dueDayKey) private var dueDay = ""
     @AppStorage(Pregnancy.dietKey) private var diet = "mixed"
     @AppStorage(Pregnancy.toxoKey) private var toxo = "unknown"
@@ -108,28 +107,57 @@ struct ProfileScreen: View {
 
     // MARK: Kopf
 
+    /// Die volle Rundung wie auf „Essen“: Sie ist hier Fläche für die Angaben, nicht die Woche.
     private func picture(width: CGFloat, top: CGFloat) -> some View {
         let wide: CGFloat = width / 393
-        let girth: CGFloat = due.map { date in
-            let found = Pregnancy.progress(due: date, now: day.now)
-            return Growing.share(week: found.week, day: found.day)
-        } ?? 0
-        let unit: CGFloat = 2.12
         return ZStack(alignment: .topLeading) {
-            BellyPicture(girth: girth, apexY: top + 15 + (62 + 3 * girth) * unit, unit: unit, unitX: unit * wide, showsWeek40: due != nil)
-            Text(T("tab.profile")).font(Pass.head(35, relativeTo: .largeTitle)).foregroundStyle(Pass.ink)
-                .lineLimit(1).minimumScaleFactor(0.6)
-                .accessibilityAddTraits(.isHeader)
-                .padding(.leading, 120 * wide).padding(.top, top + 1)
-            dueBlock.padding(.leading, 208 * wide).padding(.trailing, 12).padding(.top, top + 74)
+            BellyLine(girth: 1, apexY: top + 272, unit: 3.6, unitX: 3.9 * wide)
+                .fill(Pass.belly)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 4) {
+                title
+                dueBlock
+            }
+            .padding(.leading, 208 * wide).padding(.trailing, 12).padding(.top, top + 1)
+            VStack(alignment: .leading, spacing: 4) {
+                entry(.number, T("profile.number"), number.isEmpty ? T("call.add") : number, width: 244 * wide)
+                entry(.diet, T("profile.diet"), T("diet.\(diet)"), width: 240 * wide)
+                entry(.toxo, T("profile.toxo"), T("toxo.\(toxo)"), width: 200 * wide)
+            }
+            .padding(.leading, Pass.side).padding(.top, top + 198)
         }
-        .frame(width: width, height: top + 231, alignment: .topLeading)
+        .frame(width: width, height: top + 418, alignment: .topLeading)
         .clipped()
+    }
+
+    private var title: some View {
+        Text(T("tab.profile")).font(Pass.head(35, relativeTo: .largeTitle)).foregroundStyle(Pass.ink)
+            .lineLimit(1).minimumScaleFactor(0.6)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    /// Eine Angabe im Bauch: klein, was es ist, groß, was eingetragen ist.
+    private func entry(_ page: Page, _ title: String, _ value: String, width: CGFloat) -> some View {
+        NavigationLink(value: page) {
+            VStack(alignment: .leading, spacing: 1) {
+                Text(title).font(Pass.body(14, relativeTo: .footnote))
+                HStack(spacing: 6) {
+                    Text(value).font(Pass.head(19, relativeTo: .headline)).monospacedDigit()
+                    Image(systemName: "chevron.right").font(.system(size: 13, weight: .bold)).accessibilityHidden(true)
+                }
+            }
+            .foregroundStyle(Color.white)
+            .lineLimit(1).minimumScaleFactor(0.7)
+            .frame(width: width, height: 58, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
     }
 
     private var largeHeader: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(T("tab.profile")).font(Pass.head(35, relativeTo: .largeTitle)).foregroundStyle(Pass.ink).accessibilityAddTraits(.isHeader)
+            title
             dueBlock
         }
         .padding(.horizontal, Pass.side)
@@ -154,33 +182,45 @@ struct ProfileScreen: View {
 
     private var rows: some View {
         VStack(alignment: .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: 0) {
+            // In den größten Schriften ist der Bauch zu schmal für die Angaben.
+            if typeSize.isAccessibilitySize {
                 link(.number, T("profile.number"), number)
                 PassRule()
                 link(.diet, T("profile.diet"), T("diet.\(diet)"))
                 PassRule()
                 link(.toxo, T("profile.toxo"), T("toxo.\(toxo)"))
                 PassRule()
-                SupplementReminderRows().padding(.vertical, 4)
-                PassRule()
-                link(.language, T("profile.language"), AppLanguage.selected.nativeName)
-                PassRule()
             }
+            SupplementReminderRows().padding(.vertical, 4)
+            PassRule()
+            premium.buttonStyle(.plain)
+            PassRule()
+            link(.settings, T("closing.settings"), "")
+            PassRule()
+            Button { asksEnd = true } label: { PassRow(title: T("profile.end"), minHeight: 51) }.buttonStyle(.plain)
+            Text(T("profile.end.footer")).font(Pass.body(14, relativeTo: .footnote)).foregroundStyle(Pass.mute)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    /// Selten gebraucht: Sprache, Abzeichen, Rechtliches, alles löschen.
+    private var settings: some View {
+        ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                premium
+                link(.language, T("profile.language"), AppLanguage.selected.nativeName)
                 PassRule()
                 link(.badges, T("profile.badges"), T("status.of", badges.all.filter { badges.isUnlocked($0.id) }.count, badges.all.count))
                 PassRule()
                 link(.legal, T("profile.legal"), "")
                 PassRule()
                 Button { asksDelete = true } label: { PassRow(title: CoreText.current("settings.delete"), minHeight: 51) }
-                PassRule()
-                Button { asksEnd = true } label: { PassRow(title: T("profile.end"), minHeight: 51) }
-                Text(T("profile.end.footer")).font(Pass.body(14, relativeTo: .footnote)).foregroundStyle(Pass.mute)
-                    .fixedSize(horizontal: false, vertical: true)
+                    .buttonStyle(.plain)
             }
-            .buttonStyle(.plain)
+            .padding(.horizontal, Pass.side).padding(.vertical, 12)
         }
+        .passBackground()
+        .navigationTitle(T("closing.settings"))
+        .navigationBarTitleDisplayMode(.inline)
     }
 
     private func link(_ page: Page, _ title: String, _ value: String) -> some View {
@@ -207,6 +247,7 @@ struct ProfileScreen: View {
         case .toxo:
             ChoiceView(title: T("profile.toxo"), footer: T("profile.toxo.footer"), prefix: "toxo",
                        options: ["unknown", "immune", "not_immune"], selection: $toxo)
+        case .settings: settings
         case .language:
             List { LanguageSection() }
                 .passBackground()
