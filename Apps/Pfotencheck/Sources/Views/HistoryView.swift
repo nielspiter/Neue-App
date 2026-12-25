@@ -63,7 +63,7 @@ struct HistoryView: View {
                 .zIndex(1)
             if let look, !mine.isEmpty {
                 SpotMap(pet: pet, look: look, groups: shown, quiet: spots.filter { !$0.isOpen && !shownIDs.contains($0.id) }) { path.append($0) }
-                    .frame(height: 470)
+                    .frame(height: mapHeight(look, count: shown.count))
                     .padding(.top, -8)
             }
             VStack(alignment: .leading, spacing: 22) {
@@ -91,6 +91,14 @@ struct HistoryView: View {
             .padding(.top, 14)
             .padding(.bottom, 24)
         }
+    }
+
+    /// Mit einer einzelnen Stelle bleibt über einem breiten Tier kein leeres Feld.
+    private func mapHeight(_ look: PetLook, count: Int) -> CGFloat {
+        guard count == 1 else { return 470 }
+        let subject: CGRect = look.isCutout ? look.anchors.subject.rect : PhotoBox.full.rect
+        let ratio: CGFloat = max(subject.width, 0.02) * CGFloat(look.anchors.aspect) / max(subject.height, 0.02)
+        return min(470, max(340, 218 / ratio + 70))
     }
 
     /// Figur mit Skalenwert, neueste zuerst.
@@ -190,7 +198,7 @@ struct HistoryView: View {
 private struct EmptyRecordPicture: View {
     let look: PetLook?
     @State private var example = DemoPet.dogLook()
-    @State private var spot = DemoPet.image("demo-lefze")
+    @State private var spot = DemoPet.image("demo-pfote")
 
     var body: some View {
         if let look {
@@ -267,10 +275,10 @@ private struct SpotMap: View {
         }
     }
 
-    /// Oberkante der Fotokreise je nach Anzahl.
-    private var tops: [CGFloat] {
+    /// Oberkante der Fotokreise je nach Anzahl. Ein einzelnes Foto steht auf der Höhe seiner Stelle, dann läuft die Linie nicht quer über das Tier.
+    private func tops(_ rings: [CGPoint], height: CGFloat) -> [CGFloat] {
         switch groups.count {
-        case 1: return [70]
+        case 1: return [min(max((rings.first?.y ?? 0) - photo, 28), height - 232)]
         case 2: return [28, 250]
         default: return [12, 162, 314]
         }
@@ -281,6 +289,7 @@ private struct SpotMap: View {
             let size = geo.size
             let box = CGRect(x: size.width * 0.42, y: 0, width: size.width * 0.58 - 10, height: size.height - 8)
             let stage = PhotoStage.whole(look.anchors, isCutout: look.isCutout, in: box)
+            let tops = self.tops(groups.compactMap { pet.photoPoint($0.relevant) }.map { stage.place($0) }, height: size.height)
             ZStack(alignment: .topLeading) {
                 PetPhoto(look: look, stage: stage)
                 ForEach(quiet) { group in

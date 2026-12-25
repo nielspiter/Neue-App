@@ -1,45 +1,45 @@
 {
   "is_animal": true,
   "species_seen": "dog",
-  "area_seen": "mouth",
+  "area_seen": "paw",
   "photo_quality": "good",
   "urgency": "soon",
   "urgency_reason": "The spot is small and not open. If it stays, a vet should look at it in the next few days.",
-  "headline": "Red spot on the lip",
+  "headline": "Small pale spot on the paw pad",
   "observations": [
-    "Small red spot on the edge of the lip.",
-    "It isn’t open and isn’t bleeding.",
-    "No clear swelling visible."
+    "Small pale spot on one toe pad.",
+    "The pads look dry and rough.",
+    "No open wound visible."
   ],
   "possible_causes": [
     {
-      "name": "Small injury",
+      "name": "Wear",
       "likelihood": "likely",
-      "explanation": "For example from a stick, a bone or a toy."
+      "explanation": "Asphalt, grit or long walks wear down the skin of the pads."
     },
     {
-      "name": "Irritated lining of the mouth",
+      "name": "Dry skin",
       "likelihood": "possible",
-      "explanation": "Food, bowls or plants can irritate the lip."
+      "explanation": "Heat, cold or road salt can dry out the pads."
     },
     {
-      "name": "Inflammation from tartar",
+      "name": "Small injury",
       "likelihood": "less_likely",
-      "explanation": "Diseased teeth can inflame the tissue next to them."
+      "explanation": "A small stone or splinter can leave a mark like this too."
     }
   ],
   "warning_signs": [
     "The spot oozes pus, bleeds or grows quickly.",
-    "Your dog stops eating."
+    "Your dog no longer puts weight on the paw."
   ],
   "until_vet": [
-    "Give soft food and leave out sticks and hard chews.",
-    "Don’t put anything on it and don’t press on it."
+    "After walks, rinse the paw with lukewarm water and pat it dry.",
+    "Avoid grit and hot asphalt and don’t put anything on it."
   ],
   "vet_questions": [
     "How long has the spot been there?",
-    "Do the teeth need checking?",
-    "Could food or a toy be the cause?"
+    "Is something stuck in the pad?",
+    "Could the ground or road salt be the cause?"
   ],
   "follow_up_days": 3,
   "body_condition": {

@@ -149,7 +149,12 @@ struct CheckSetupView: View {
     private func stage(_ look: PetLook, size: CGSize) -> PhotoStage {
         let box = CGRect(x: 24, y: 10, width: size.width - 48, height: size.height - 18)
         guard isZoomed, let head = look.anchors.head else {
-            return PhotoStage.whole(look.anchors, isCutout: look.isCutout, in: box, alignment: .center)
+            let centered = PhotoStage.whole(look.anchors, isCutout: look.isCutout, in: box, alignment: .center)
+            let isWide = centered.frame.width * look.anchors.subject.rect.width > size.width - 200
+            guard look.isCutout, isWide else { return centered }
+            // Ein breites Tier rückt nach links, damit rechts Platz für die Namen bleibt.
+            let free = CGRect(x: 14, y: box.minY, width: size.width - 114, height: box.height)
+            return PhotoStage.whole(look.anchors, isCutout: true, in: free, alignment: .leading)
         }
         return PhotoStage.cover(box, box: head, aspect: look.anchors.aspect)
     }
@@ -413,7 +418,7 @@ struct CheckSetupView: View {
                     VStack(spacing: 0) {
                         Hairline()
                         HStack(alignment: .firstTextBaseline, spacing: 14) {
-                            Text(flag.title)
+                            flag.text(strong: !isOn)
                                 .font(AppFont.text(.body, isOn ? .semibold : .regular))
                                 .foregroundStyle(isOn ? Palette.alarm : Palette.ink)
                                 .multilineTextAlignment(.leading)

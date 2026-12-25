@@ -1,45 +1,45 @@
 {
   "is_animal": true,
   "species_seen": "dog",
-  "area_seen": "mouth",
+  "area_seen": "paw",
   "photo_quality": "good",
   "urgency": "soon",
   "urgency_reason": "A zona é pequena e não está aberta. Se continuar, um veterinário deve vê-la nos próximos dias.",
-  "headline": "Zona vermelha no lábio",
+  "headline": "Pequena zona clara na almofada",
   "observations": [
-    "Pequena zona vermelha na borda do lábio.",
-    "Não está aberta nem sangra.",
-    "Não se vê um inchaço claro."
+    "Pequena zona clara numa almofada da pata.",
+    "As almofadas parecem secas e ásperas.",
+    "Não se vê nenhuma ferida aberta."
   ],
   "possible_causes": [
     {
-      "name": "Pequena ferida",
+      "name": "Desgaste",
       "likelihood": "likely",
-      "explanation": "Por exemplo, por causa de um pau, um osso ou um brinquedo."
+      "explanation": "Asfalto, gravilha ou passeios longos desgastam a pele das almofadas."
     },
     {
-      "name": "Mucosa irritada",
+      "name": "Pele seca",
       "likelihood": "possible",
-      "explanation": "A comida, as taças ou plantas podem irritar o lábio."
+      "explanation": "Calor, frio ou sal das estradas podem secar as almofadas."
     },
     {
-      "name": "Inflamação por tártaro",
+      "name": "Pequena ferida",
       "likelihood": "less_likely",
-      "explanation": "Dentes doentes podem inflamar o tecido ao lado."
+      "explanation": "Uma pedrinha ou uma farpa também pode deixar uma marca assim."
     }
   ],
   "warning_signs": [
     "A zona tem pus, sangra ou cresce depressa.",
-    "O seu cão deixa de comer."
+    "O seu cão já não apoia a pata."
   ],
   "until_vet": [
-    "Dê comida mole e evite paus e mastigáveis duros.",
-    "Não aplique nada nem carregue na zona."
+    "Depois do passeio, passe a pata por água morna e seque-a com toques leves.",
+    "Evite gravilha e asfalto quente e não aplique nada."
   ],
   "vet_questions": [
     "Há quanto tempo está lá?",
-    "É preciso ver os dentes?",
-    "Pode ser da comida ou de um brinquedo?"
+    "Há alguma coisa presa na almofada?",
+    "Pode ser do chão ou do sal?"
   ],
   "follow_up_days": 3,
   "body_condition": {

@@ -65,7 +65,7 @@ struct RootView: View {
             // Für Bildschirmfotos: Beispiel-Check direkt zeigen, sonst erst die Kurz-Abfrage.
             if UserDefaults.standard.bool(forKey: "shotScan") {
                 // Ohne Kennung: Die Beispieltiere entstehen erst jetzt, `pet(for:)` nimmt dann das erste.
-                session = CheckSession(area: .mouth)
+                session = CheckSession(area: .paw, side: .left)
                 previous = nil
                 showScan = true
             } else {
@@ -117,7 +117,7 @@ struct RootView: View {
     /// Bildschirmfotos der Kurz-Abfrage: `-shotSetup what|flags|general|emergency`.
     private func openSetupForShot() {
         guard UserDefaults.standard.string(forKey: "shotSetup") != nil, setup == nil else { return }
-        setup = SetupRequest(area: .mouth)
+        setup = SetupRequest(area: .paw, side: .left)
     }
 }
 

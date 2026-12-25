@@ -126,7 +126,7 @@ struct EmergencyView: View {
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(Triage.redFlags(for: shown)) { flag in
                     Hairline()
-                    Text(flag.title).font(AppFont.body).foregroundStyle(Palette.ink)
+                    flag.text().font(AppFont.body).foregroundStyle(Palette.ink)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.vertical, 12)
                 }

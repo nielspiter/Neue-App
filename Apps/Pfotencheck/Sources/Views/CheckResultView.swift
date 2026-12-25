@@ -73,8 +73,7 @@ struct CheckResultView: View {
             ScrollViewReader { proxy in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
-                        photo(diameter: SpotPhoto.sharp(isLarge || level == .emergency ? 200 : min(324, geo.size.height * 0.52, geo.size.width * 0.83),
-                                                        image: images[0], scale: displayScale))
+                        picture(width: geo.size.width, height: geo.size.height)
                         VStack(alignment: .leading, spacing: 16) {
                             verdict
                             if level == .emergency { EmergencyActions() }
@@ -85,6 +84,8 @@ struct CheckResultView: View {
                                         .fixedSize(horizontal: false, vertical: true)
                                 }
                             }
+                            // Erst was zu tun ist, dann Ursachen und Fragen.
+                            todo.padding(.top, 6)
                             if !analysis.possibleCauses.isEmpty || !analysis.vetQuestions.isEmpty {
                                 Button {
                                     withAnimation(reduceMotion ? nil : .easeOut(duration: 0.3)) { proxy.scrollTo("more", anchor: .top) }
@@ -105,10 +106,9 @@ struct CheckResultView: View {
         .bottomAction { actions }
     }
 
-    /// Alles Weitere: was zu tun ist, was zu sehen war, Vergleich, Ursachen, Fragen, Kontrollfoto.
+    /// Alles Weitere: was zu sehen war, Vergleich, Ursachen, Fragen, Kontrollfoto.
     private var details: some View {
         VStack(alignment: .leading, spacing: 26) {
-            todo
             if !analysis.observations.isEmpty {
                 TextSection(title: T("result.seen")) { Sentences(items: analysis.observations) }
             }
@@ -138,7 +138,7 @@ struct CheckResultView: View {
             .buttonStyle(QuietButtonStyle())
         } else if level == .soon || level == .today {
             if let url = Contact.phoneURL(vetPhone) {
-                Button { openURL(url) } label: { Label(T("result.call"), systemImage: "phone") }.buttonStyle(.primary)
+                Button { openURL(url) } label: { callLabel }.buttonStyle(.primary)
             } else {
                 Button(T("vet.find")) { openURL(Contact.practiceMapURL) }.buttonStyle(.primary)
             }
@@ -148,9 +148,50 @@ struct CheckResultView: View {
         }
     }
 
+    /// Bei sehr großer Schrift bricht der Text um, dann steht kein Hörer neben nur einer der Zeilen.
+    @ViewBuilder
+    private var callLabel: some View {
+        if isLarge { Text(T("result.call")) } else { Label(T("result.call"), systemImage: "phone") }
+    }
+
     private var recordButton: some View { Button(T("result.done")) { onDone(true) } }
 
     // MARK: Teile
+
+    /// Die Nahaufnahme über die volle Breite, außer sie ist zu klein dafür, die Schrift sehr groß oder die Notfallknöpfe brauchen den Platz.
+    private func isWide(_ width: CGFloat) -> Bool {
+        let pixels: CGFloat = images[0].size.width * images[0].scale
+        return !isLarge && level != .emergency && pixels >= width * displayScale * 0.8
+    }
+
+    @ViewBuilder
+    private func picture(width: CGFloat, height: CGFloat) -> some View {
+        if isWide(width) {
+            wide(width: width, height: min(width * 0.76, height * 0.42))
+        } else {
+            photo(diameter: SpotPhoto.sharp(isLarge || level == .emergency ? 200 : min(324, height * 0.52, width * 0.83),
+                                            image: images[0], scale: displayScale))
+        }
+    }
+
+    /// Der Ring so groß, dass nur sein unterer Bogen auf der Seite liegt: Die Stelle füllt die Breite. Antippen zeigt das ganze Foto.
+    private func wide(width: CGFloat, height: CGFloat) -> some View {
+        Button { showPhoto = true } label: {
+            Color.clear.frame(width: width, height: height)
+                .overlay { Image(uiImage: images[0]).resizable().scaledToFill() }
+                .clipShape(LensArc())
+                .overlay { LensArc().stroke(Color.white, lineWidth: 12) }
+                .overlay { LensArc().stroke(level.color, lineWidth: 7) }
+                .contentShape(LensArc())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(T("result.photo"))
+        .opacity(isGrown ? 1 : 0)
+        .onAppear { withAnimation(reduceMotion ? nil : .easeOut(duration: 0.45)) { isGrown = true } }
+        .frame(width: width, height: height)
+        .clipped()
+        .padding(.bottom, 4)
+    }
 
     /// Das Foto im Ring der Dringlichkeit; groß läuft es etwas über den rechten Rand. Antippen zeigt es ganz.
     private func photo(diameter: CGFloat) -> some View {
@@ -185,7 +226,7 @@ struct CheckResultView: View {
         .fixedSize(horizontal: false, vertical: true)
     }
 
-    /// Befund und wie sicher er ist: „Gerötete Stelle an der Lefze. Schmerz zeigt ein Foto nicht.“
+    /// Befund und wie sicher er ist: „Kleine helle Stelle am Ballen. Schmerz zeigt ein Foto nicht.“
     private var finding: String {
         let reason = analysis.confidenceReason ?? ""
         return analysis.headline.sentence + " " + (reason.isEmpty ? certainty : reason.sentence)
@@ -300,6 +341,16 @@ extension String {
         let text = trimmingCharacters(in: .whitespacesAndNewlines)
         guard let last = text.last, !".!?…".contains(last) else { return text }
         return text + "."
+    }
+}
+
+/// Unterer Teil eines Kreises, der breiter ist als die Seite. Oben und an den Seiten läuft er aus dem Bild.
+struct LensArc: Shape {
+    func path(in rect: CGRect) -> Path {
+        let radius: CGFloat = max(rect.width * 0.66, rect.height * 0.56)
+        // Etwas Luft unten, damit der Ring nicht abgeschnitten wird.
+        let bottom: CGFloat = rect.maxY - 7
+        return Path(ellipseIn: CGRect(x: rect.midX - radius, y: bottom - radius * 2, width: radius * 2, height: radius * 2))
     }
 }
 

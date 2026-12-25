@@ -1,45 +1,45 @@
 {
   "is_animal": true,
   "species_seen": "dog",
-  "area_seen": "mouth",
+  "area_seen": "paw",
   "photo_quality": "good",
   "urgency": "soon",
   "urgency_reason": "La zone est petite et non ouverte. Si elle persiste, un vétérinaire devrait l’examiner dans les prochains jours.",
-  "headline": "Zone rouge sur la babine",
+  "headline": "Petite zone claire sur le coussinet",
   "observations": [
-    "Petite zone rouge au bord de la babine.",
-    "Elle n’est pas ouverte et ne saigne pas.",
-    "Pas de gonflement net visible."
+    "Petite zone claire sur un coussinet.",
+    "Les coussinets semblent secs et rugueux.",
+    "Pas de plaie ouverte visible."
   ],
   "possible_causes": [
     {
-      "name": "Petite blessure",
+      "name": "Usure",
       "likelihood": "likely",
-      "explanation": "Par exemple à cause d’un bâton, d’un os ou d’un jouet."
+      "explanation": "L’asphalte, les gravillons ou les longues marches usent la peau des coussinets."
     },
     {
-      "name": "Muqueuse irritée",
+      "name": "Peau sèche",
       "likelihood": "possible",
-      "explanation": "La nourriture, les gamelles ou des plantes peuvent irriter la babine."
+      "explanation": "La chaleur, le froid ou le sel de déneigement peuvent dessécher les coussinets."
     },
     {
-      "name": "Inflammation due au tartre",
+      "name": "Petite blessure",
       "likelihood": "less_likely",
-      "explanation": "Des dents malades peuvent enflammer les tissus voisins."
+      "explanation": "Un petit caillou ou une écharde peut aussi laisser une telle trace."
     }
   ],
   "warning_signs": [
     "La zone suppure, saigne ou grandit vite.",
-    "Votre chien ne mange plus."
+    "Votre chien ne s’appuie plus sur la patte."
   ],
   "until_vet": [
-    "Donnez une nourriture molle, sans bâtons ni friandises dures à mâcher.",
-    "N’appliquez rien et n’appuyez pas sur la zone."
+    "Après la promenade, rincez la patte à l’eau tiède et séchez-la en tamponnant.",
+    "Évitez les gravillons et l’asphalte chaud et n’appliquez rien."
   ],
   "vet_questions": [
     "Depuis quand la zone est-elle là ?",
-    "Faut-il examiner les dents ?",
-    "La nourriture ou un jouet peuvent-ils en être la cause ?"
+    "Y a-t-il quelque chose dans le coussinet ?",
+    "Le sol ou le sel peuvent-ils en être la cause ?"
   ],
   "follow_up_days": 3,
   "body_condition": {

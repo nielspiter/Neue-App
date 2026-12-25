@@ -48,6 +48,15 @@ struct PetStateFace: View {
     }
 }
 
+extension RedFlag {
+    /// Der volle Satz; das Stichwort darin ist fett, damit man die Liste im Ernstfall überfliegen kann. Der Wortlaut bleibt gleich.
+    func text(strong: Bool = true) -> Text {
+        var line = AttributedString(title)
+        if strong, let range = line.range(of: T("flag.key.\(id)")) { line[range].inlinePresentationIntent = .stronglyEmphasized }
+        return Text(line)
+    }
+}
+
 /// Eigener Hinweis: ersetzt keinen Tierarzt.
 struct VetDisclaimer: View {
     var body: some View {

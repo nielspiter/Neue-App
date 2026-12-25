@@ -360,14 +360,14 @@ struct PaywallPage: View {
 /// Zwei Stellen, zwei Dringlichkeiten. Immer als Beispiel beschriftet.
 private struct PaywallExamples: View {
     @Environment(\.dynamicTypeSize) private var typeSize
-    @State private var lip = DemoPet.image("demo-lefze")
+    @State private var paw = DemoPet.image("demo-pfote")
     @State private var eye = DemoPet.image("demo-auge")
 
     var body: some View {
         let layout = typeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 24)) : AnyLayout(HStackLayout(alignment: .top, spacing: 17))
         layout {
-            example(lip, .soon, T("paywall.example.dog"))
+            example(paw, .soon, T("paywall.example.dog"))
             example(eye, .watch, T("paywall.example.cat"))
         }
         .frame(maxWidth: .infinity, alignment: .leading)

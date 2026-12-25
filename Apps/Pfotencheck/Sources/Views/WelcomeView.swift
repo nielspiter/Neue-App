@@ -32,7 +32,7 @@ struct WelcomeView: View {
     let onContinue: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var look = DemoPet.dogLook()
-    @State private var spot = DemoPet.image("demo-lefze")
+    @State private var spot = DemoPet.image("demo-pfote")
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
 
@@ -88,9 +88,11 @@ struct WelcomePicture: View {
             if let look {
                 let stage = PhotoStage.whole(look.anchors, isCutout: look.isCutout,
                                              in: CGRect(x: 8, y: 26, width: size.width * 0.72, height: size.height - 40), alignment: .leading)
-                let ring = stage.place(look.anchors.points["mouth"] ?? PhotoPoint(x: 0.5, y: 0.2))
-                let radius: CGFloat = min(86, size.height * 0.17)
-                let center = CGPoint(x: size.width - radius - 17, y: max(ring.y + 20, radius + 12))
+                let ring = stage.place(look.anchors.points["paw.left"] ?? PhotoPoint(x: 0.5, y: 0.8))
+                let radius: CGFloat = min(80, size.height * 0.17)
+                // Die Pfote ist unten, die Lupe steht darüber neben dem Hals; ihr Schild darüber, damit keine Linie durch die Schrift läuft.
+                let label: CGFloat = showsLabel ? 80 : 0
+                let center = CGPoint(x: size.width - radius - 17, y: radius + label + 14)
                 ZStack(alignment: .topLeading) {
                     PetPhoto(look: look, stage: stage)
                     Tangents(small: ring, smallRadius: 17, large: center, largeRadius: radius)
@@ -105,14 +107,14 @@ struct WelcomePicture: View {
                             Text(T("welcome.example")).font(AppFont.text(.footnote)).foregroundStyle(Palette.muted)
                         }
                         .multilineTextAlignment(.center)
-                        .frame(width: radius * 2 - 8)
-                        .offset(x: center.x - radius + 4, y: center.y + radius + 14)
+                        .frame(width: radius * 2 + 10, height: label, alignment: .bottom)
+                        .offset(x: center.x - radius - 5, y: 2)
                     }
                 }
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(T("welcome.example")): \(Spots.areaName(.mouth, .dog)), \(Urgency.soon.title)")
+        .accessibilityLabel("\(T("welcome.example")): \(Spots.areaName(.paw, .dog)), \(Urgency.soon.title)")
     }
 }
 

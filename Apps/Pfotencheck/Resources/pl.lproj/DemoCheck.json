@@ -1,45 +1,45 @@
 {
   "is_animal": true,
   "species_seen": "dog",
-  "area_seen": "mouth",
+  "area_seen": "paw",
   "photo_quality": "good",
   "urgency": "soon",
   "urgency_reason": "Miejsce jest małe i nie jest otwarte. Jeśli nie zniknie, w najbliższych dniach powinien je obejrzeć weterynarz.",
-  "headline": "Zaczerwienione miejsce na wardze",
+  "headline": "Mała jasna plamka na opuszce",
   "observations": [
-    "Małe czerwone miejsce na brzegu wargi.",
-    "Nie jest otwarte i nie krwawi.",
-    "Nie widać wyraźnego obrzęku."
+    "Mała jasna plamka na opuszce palca.",
+    "Opuszki wyglądają na suche i szorstkie.",
+    "Nie widać otwartej rany."
   ],
   "possible_causes": [
     {
-      "name": "Drobna rana",
+      "name": "Otarcie",
       "likelihood": "likely",
-      "explanation": "Na przykład od patyka, kości lub zabawki."
+      "explanation": "Asfalt, żwir lub długie spacery ścierają skórę opuszek."
     },
     {
-      "name": "Podrażniona śluzówka",
+      "name": "Sucha skóra",
       "likelihood": "possible",
-      "explanation": "Karma, miski lub rośliny mogą podrażniać wargę."
+      "explanation": "Upał, mróz lub sól drogowa mogą wysuszać opuszki."
     },
     {
-      "name": "Stan zapalny od kamienia nazębnego",
+      "name": "Drobna rana",
       "likelihood": "less_likely",
-      "explanation": "Chore zęby mogą wywołać stan zapalny obok."
+      "explanation": "Taki ślad może zostawić też kamyk lub drzazga."
     }
   ],
   "warning_signs": [
     "Miejsce ropieje, krwawi lub szybko rośnie.",
-    "Twój pies przestaje jeść."
+    "Twój pies przestaje stawać na łapie."
   ],
   "until_vet": [
-    "Podawaj miękką karmę i odstaw patyki oraz twarde gryzaki.",
-    "Niczego nie nakładaj i nie uciskaj tego miejsca."
+    "Po spacerze opłucz łapę letnią wodą i osusz, lekko przykładając ręcznik.",
+    "Unikaj żwiru i gorącego asfaltu i niczego nie nakładaj."
   ],
   "vet_questions": [
     "Od kiedy to jest?",
-    "Czy trzeba zbadać zęby?",
-    "Czy przyczyną może być karma lub zabawka?"
+    "Czy coś tkwi w opuszce?",
+    "Czy przyczyną może być podłoże lub sól?"
   ],
   "follow_up_days": 3,
   "body_condition": {

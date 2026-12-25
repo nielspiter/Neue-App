@@ -1,45 +1,45 @@
 {
   "is_animal": true,
   "species_seen": "dog",
-  "area_seen": "mouth",
+  "area_seen": "paw",
   "photo_quality": "good",
   "urgency": "soon",
   "urgency_reason": "De plek is klein en niet open. Blijft hij, laat er dan de komende dagen een dierenarts naar kijken.",
-  "headline": "Rode plek op de lip",
+  "headline": "Kleine lichte plek op het voetkussen",
   "observations": [
-    "Kleine rode plek aan de rand van de lip.",
-    "Hij is niet open en bloedt niet.",
-    "Geen duidelijke zwelling te zien."
+    "Kleine lichte plek op een teenkussen.",
+    "De voetkussens zien er droog en ruw uit.",
+    "Geen open wond te zien."
   ],
   "possible_causes": [
     {
-      "name": "Klein wondje",
+      "name": "Slijtage",
       "likelihood": "likely",
-      "explanation": "Bijvoorbeeld door een stok, een bot of speelgoed."
+      "explanation": "Asfalt, grind of lange wandelingen slijten de huid van de voetkussens af."
     },
     {
-      "name": "Geïrriteerd slijmvlies",
+      "name": "Droge huid",
       "likelihood": "possible",
-      "explanation": "Voer, bakjes of planten kunnen de lip irriteren."
+      "explanation": "Hitte, kou of strooizout kan de voetkussens uitdrogen."
     },
     {
-      "name": "Ontsteking door tandsteen",
+      "name": "Klein wondje",
       "likelihood": "less_likely",
-      "explanation": "Zieke tanden kunnen het weefsel ernaast laten ontsteken."
+      "explanation": "Ook een steentje of splinter kan zo’n plekje achterlaten."
     }
   ],
   "warning_signs": [
     "De plek ettert, bloedt of groeit snel.",
-    "Je hond eet niet meer."
+    "Je hond zet de poot niet meer neer."
   ],
   "until_vet": [
-    "Geef zacht voer en laat stokken en harde kauwsnacks weg.",
-    "Smeer er niets op en druk niet op de plek."
+    "Spoel de poot na de wandeling af met lauw water en dep hem droog.",
+    "Vermijd grind en heet asfalt en smeer er niets op."
   ],
   "vet_questions": [
     "Sinds wanneer zit de plek er?",
-    "Moeten de tanden worden nagekeken?",
-    "Kan het door voer of speelgoed komen?"
+    "Zit er iets in het voetkussen?",
+    "Kan het door de ondergrond of strooizout komen?"
   ],
   "follow_up_days": 3,
   "body_condition": {

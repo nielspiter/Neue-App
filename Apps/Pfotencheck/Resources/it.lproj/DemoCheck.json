@@ -1,45 +1,45 @@
 {
   "is_animal": true,
   "species_seen": "dog",
-  "area_seen": "mouth",
+  "area_seen": "paw",
   "photo_quality": "good",
   "urgency": "soon",
   "urgency_reason": "La zona è piccola e non aperta. Se resta, conviene farla vedere al veterinario nei prossimi giorni.",
-  "headline": "Zona arrossata sul labbro",
+  "headline": "Piccola zona chiara sul polpastrello",
   "observations": [
-    "Piccola zona rossa sul bordo del labbro.",
-    "Non è aperta e non sanguina.",
-    "Nessun gonfiore evidente."
+    "Piccola zona chiara su un polpastrello.",
+    "I polpastrelli sembrano secchi e ruvidi.",
+    "Nessuna ferita aperta visibile."
   ],
   "possible_causes": [
     {
-      "name": "Piccola ferita",
+      "name": "Usura",
       "likelihood": "likely",
-      "explanation": "Per esempio per un bastoncino, un osso o un giocattolo."
+      "explanation": "Asfalto, ghiaia o lunghe passeggiate consumano la pelle dei polpastrelli."
     },
     {
-      "name": "Mucosa irritata",
+      "name": "Pelle secca",
       "likelihood": "possible",
-      "explanation": "Cibo, ciotole o piante possono irritare il labbro."
+      "explanation": "Caldo, freddo o sale stradale possono seccare i polpastrelli."
     },
     {
-      "name": "Infiammazione da tartaro",
+      "name": "Piccola ferita",
       "likelihood": "less_likely",
-      "explanation": "I denti malati possono infiammare il tessuto vicino."
+      "explanation": "Anche un sassolino o una scheggia può lasciare un segno così."
     }
   ],
   "warning_signs": [
     "La zona fa pus, sanguina o cresce in fretta.",
-    "Il tuo cane non mangia più."
+    "Il tuo cane non appoggia più la zampa."
   ],
   "until_vet": [
-    "Dai cibo morbido ed evita bastoncini e masticativi duri.",
-    "Non applicare nulla e non premere sulla zona."
+    "Dopo la passeggiata sciacqua la zampa con acqua tiepida e tamponala.",
+    "Evita ghiaia e asfalto caldo e non applicare nulla."
   ],
   "vet_questions": [
     "Da quanto tempo c’è?",
-    "Bisogna controllare i denti?",
-    "Può dipendere dal cibo o da un giocattolo?"
+    "C’è qualcosa nel polpastrello?",
+    "Può dipendere dal terreno o dal sale?"
   ],
   "follow_up_days": 3,
   "body_condition": {

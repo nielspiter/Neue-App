@@ -1,45 +1,45 @@
 {
   "is_animal": true,
   "species_seen": "dog",
-  "area_seen": "mouth",
+  "area_seen": "paw",
   "photo_quality": "good",
   "urgency": "soon",
   "urgency_reason": "Die Stelle ist klein und nicht offen. Bleibt sie, sollte sie in den nächsten Tagen eine Praxis ansehen.",
-  "headline": "Gerötete Stelle an der Lefze",
+  "headline": "Kleine helle Stelle am Ballen",
   "observations": [
-    "Kleine rote Stelle am Rand der Lefze.",
-    "Sie ist nicht offen und blutet nicht.",
-    "Keine deutliche Schwellung zu sehen."
+    "Kleine helle Stelle auf einem Zehenballen.",
+    "Die Ballen wirken trocken und rau.",
+    "Keine offene Wunde zu sehen."
   ],
   "possible_causes": [
     {
-      "name": "Kleine Verletzung",
+      "name": "Abrieb",
       "likelihood": "likely",
-      "explanation": "Zum Beispiel durch ein Stöckchen, einen Knochen oder Spielzeug."
+      "explanation": "Asphalt, Splitt oder lange Strecken reiben die Haut der Ballen ab."
     },
     {
-      "name": "Gereizte Schleimhaut",
+      "name": "Trockene Haut",
       "likelihood": "possible",
-      "explanation": "Futter, Näpfe oder Pflanzen können die Lefze reizen."
+      "explanation": "Hitze, Kälte oder Streusalz können die Ballen austrocknen."
     },
     {
-      "name": "Entzündung durch Zahnstein",
+      "name": "Kleine Verletzung",
       "likelihood": "less_likely",
-      "explanation": "Kranke Zähne können das Gewebe daneben mit entzünden."
+      "explanation": "Auch ein Steinchen oder Splitter kann so eine Spur hinterlassen."
     }
   ],
   "warning_signs": [
     "Die Stelle eitert, blutet oder wächst schnell.",
-    "Dein Hund frisst nicht mehr."
+    "Dein Hund belastet die Pfote nicht mehr."
   ],
   "until_vet": [
-    "Gib weiches Futter und lass Stöckchen und harte Kauartikel weg.",
-    "Trage nichts auf und drücke nicht an der Stelle."
+    "Spüle die Pfote nach dem Spaziergang mit lauwarmem Wasser ab und tupfe sie trocken.",
+    "Meide Splitt und heißen Asphalt und trage nichts auf."
   ],
   "vet_questions": [
     "Seit wann ist die Stelle da?",
-    "Müssen die Zähne untersucht werden?",
-    "Hängt es mit Futter oder Spielzeug zusammen?"
+    "Steckt etwas im Ballen?",
+    "Kann es vom Boden oder von Streusalz kommen?"
   ],
   "follow_up_days": 3,
   "body_condition": {

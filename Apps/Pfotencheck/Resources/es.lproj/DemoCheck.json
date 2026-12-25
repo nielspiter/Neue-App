@@ -1,45 +1,45 @@
 {
   "is_animal": true,
   "species_seen": "dog",
-  "area_seen": "mouth",
+  "area_seen": "paw",
   "photo_quality": "good",
   "urgency": "soon",
   "urgency_reason": "La zona es pequeña y no está abierta. Si sigue ahí, conviene que la vea un veterinario en los próximos días.",
-  "headline": "Zona enrojecida en el labio",
+  "headline": "Pequeña zona clara en la almohadilla",
   "observations": [
-    "Pequeña zona roja en el borde del labio.",
-    "No está abierta ni sangra.",
-    "No se ve una hinchazón clara."
+    "Pequeña zona clara en una almohadilla.",
+    "Las almohadillas se ven secas y ásperas.",
+    "No se ve ninguna herida abierta."
   ],
   "possible_causes": [
     {
-      "name": "Pequeña herida",
+      "name": "Desgaste",
       "likelihood": "likely",
-      "explanation": "Por ejemplo, por un palo, un hueso o un juguete."
+      "explanation": "El asfalto, la gravilla o los paseos largos desgastan la piel de las almohadillas."
     },
     {
-      "name": "Mucosa irritada",
+      "name": "Piel seca",
       "likelihood": "possible",
-      "explanation": "La comida, los comederos o las plantas pueden irritar el labio."
+      "explanation": "El calor, el frío o la sal de las calles pueden resecar las almohadillas."
     },
     {
-      "name": "Inflamación por sarro",
+      "name": "Pequeña herida",
       "likelihood": "less_likely",
-      "explanation": "Los dientes enfermos pueden inflamar el tejido de al lado."
+      "explanation": "Una piedrecita o una astilla también puede dejar una marca así."
     }
   ],
   "warning_signs": [
     "La zona supura, sangra o crece rápido.",
-    "Tu perro deja de comer."
+    "Tu perro ya no apoya la pata."
   ],
   "until_vet": [
-    "Dale comida blanda y evita palos y mordedores duros.",
-    "No apliques nada ni aprietes la zona."
+    "Después del paseo, enjuaga la pata con agua tibia y sécala con toquecitos.",
+    "Evita la gravilla y el asfalto caliente y no apliques nada."
   ],
   "vet_questions": [
     "¿Desde cuándo está ahí?",
-    "¿Hay que revisar los dientes?",
-    "¿Puede deberse a la comida o a un juguete?"
+    "¿Hay algo clavado en la almohadilla?",
+    "¿Puede deberse al suelo o a la sal?"
   ],
   "follow_up_days": 3,
   "body_condition": {

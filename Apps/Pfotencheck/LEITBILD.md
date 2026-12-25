@@ -4,7 +4,7 @@
 Wer die App öffnet, sieht sein Tier, die Stelle und einen nächsten Schritt.
 
 **Bausteine**
-- Das Tier freigestellt auf ruhiger Fläche; auf Start der Kopf groß, sonst das ganze Tier. Ohne Ausschnitt: das Foto mit runden Ecken.
+- Das Tier freigestellt auf ruhiger Fläche; auf Start der Kopf groß (liegt die Stelle weiter unten, das ganze Tier), sonst das ganze Tier. Ohne Ausschnitt: das Foto mit runden Ecken.
 - Ring: Farbe mit weißem Rand innen und außen. Runde Fotos tragen denselben Ring. Eine Linie verbindet nur, was zusammengehört.
 - Ein Titel, ein Satz, ein gefüllter Knopf je Seite. Weitere Knöpfe auf hellgrauer Fläche oder als Text.
 - Schrift: Systemschrift, Titel halbfett. Rand 24.

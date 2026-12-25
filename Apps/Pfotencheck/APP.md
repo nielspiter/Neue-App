@@ -15,7 +15,7 @@ ob etwas harmlos ist oder in die Praxis gehört.
 | Gratis | 3 Foto-Checks. Immer frei: Kontrollfotos, Fotos bei angekreuztem Warnzeichen, Notfall-Bereich, Gift-Liste zum Eintippen, Akte, Monatsblick, Praxis-Bericht |
 | Sprachen | DE EN FR ES IT PT NL PL, Umschalter im Profil (`Sources/L10n.swift`); Texte nur über `tools/texte.py`, Beispielantworten über `tools/beispiele.py` ändern |
 | Motiv | Das eigene Tier, freigestellt vom Hintergrund. Ein Ring sitzt an der Stelle, seine Farbe ist die Dringlichkeit; das Wort steht immer dabei. Antippen wählt die Stelle. Regeln: `LEITBILD.md` |
-| Aufbau | Vier Bereiche in der Systemleiste (Start, Akte, Notfall rot, Profil). Start: das Tier groß und genau ein nächster Schritt. Ergebnis: rundes Foto, Dringlichkeit, „Sofort zum Tierarzt, wenn …“ ohne Rollen. Akte: offene Stellen mit Foto am Tier, Erledigtes als grauer Ring, zwei Zeilen („Erledigte Stellen“, „Vorsorge und Figur“). „Wo ist es?“: das Tier füllt die Seite, „Als Liste“ ist der Ausweg. Fragebogen: Tierart am Gesicht, Stellen am Beispieltier (`PetQuestions`). Keine Karten |
+| Aufbau | Vier Bereiche in der Systemleiste (Start, Akte, Notfall rot, Profil). Start: das Tier groß und genau ein nächster Schritt. Ergebnis: Nahaufnahme über die volle Breite mit Ringbogen, Dringlichkeit, „Sofort zum Tierarzt, wenn …“ ohne Rollen, dann „Das tust du jetzt“. Akte: offene Stellen mit Foto am Tier, Erledigtes als grauer Ring, zwei Zeilen („Erledigte Stellen“, „Vorsorge und Figur“). „Wo ist es?“: das Tier füllt die Seite, „Als Liste“ ist der Ausweg. Fragebogen: Tierart am Gesicht, Stellen am Beispieltier (`PetQuestions`). Keine Karten |
 | Farben | Weiß, kühles Hellgrau `#F1F5F9` hinter dem Tier, Tinte `#10233A`, Blau `#1467C8` (dunkel `#7DB8FF`) für Aktionen; Rot, Orange, Gelb, Grün nur für die Dringlichkeit, Grau = erledigt |
 | Datenschutz | `docs/pfotencheck/privacy.html`, `docs/pfotencheck/support.html` |
 
@@ -45,12 +45,9 @@ ob etwas harmlos ist oder in die Praxis gehört.
   oder Gesundheit (nicht Medizin).
 
 ## Fotos vor dem Store
-Die Beispielbilder sind bearbeitet und in der App als „Beispiel“ beschriftet. Vor dem Einreichen durch echte, frei nutzbare Fotos ersetzen
-(Punkte danach in `Sources/DemoPet.swift` neu setzen):
-- Nahaufnahme einer echten geröteten Lefze oder Hautstelle, mindestens 1600 Pixel. Heute ist die Rötung in `demo-hund.jpg` und `demo-lefze.jpg` gemalt.
-- Ein Hund im Sitzen, ganzer Körper, ohne Namensmarke, mindestens 2200 Pixel hoch. Heute (731 x 960) ist die Marke wegretuschiert und das Halsband ergänzt.
+Bello ist seit 25.12.2026 ein heller Labrador (Unsplash, `Resources/Samples/LIZENZEN.md`), die Beispielstelle eine echte Ballen-Nahaufnahme; nichts ist gemalt.
+Hund und Pfote sind zwei verschiedene Fotos, in der App steht „Beispiel“ dabei. Noch besser (Punkte danach in `Sources/DemoPet.swift` neu setzen):
 - Eine Katze im Sitzen, ganzer Körper. Heute ist nur der Kopf zu sehen, deshalb ohne Ausschnitt.
-- Ohr und Pfote in höherer Auflösung (heute Ausschnitte aus dem Hundefoto).
 
 ## Offene Punkte (Niels)
 - App-Symbol zeigt noch die alte gezeichnete Linie (`icon_motif.py`); neues Motiv passend zum Ring nötig.

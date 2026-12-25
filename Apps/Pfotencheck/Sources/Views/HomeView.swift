@@ -84,7 +84,7 @@ struct HomeView: View {
         return GeometryReader { geo in
             // Ein langer Titel (Französisch) braucht zwei Zeilen: Dann ist das Bild niedriger, und beide Knöpfe bleiben über der Leiste.
             let room: CGFloat = now.title.count > 28 ? 330 : 270
-            let height: CGFloat = isLarge ? 249 : min(441, max(250, geo.size.height - room))
+            let height: CGFloat = isLarge ? 216 : min(441, max(250, geo.size.height - room))
             let size = CGSize(width: geo.size.width, height: height)
             let tagged = tagFits(pet, now: now, size: size)
             ScrollView {
@@ -172,10 +172,20 @@ struct HomeView: View {
 
     // MARK: Bild
 
+    /// Der Kopf groß. Liegt die Stelle weiter unten (Pfote, Bauch), steht das ganze Tier da: Der Ring muss immer zu sehen sein.
+    private func stage(_ look: PetLook, spot: PhotoPoint?, size: CGSize) -> PhotoStage {
+        let head = PhotoStage.head(look.anchors, isCutout: look.isCutout, in: size)
+        guard let spot else { return head }
+        let visible = CGRect(origin: .zero, size: size).insetBy(dx: 30, dy: 36)
+        if visible.contains(head.place(spot)) { return head }
+        let box = CGRect(x: 24, y: 58, width: size.width - 48, height: size.height - 58 - 16)
+        return PhotoStage.whole(look.anchors, isCutout: look.isCutout, in: box, alignment: .center)
+    }
+
     @ViewBuilder
     private func picture(_ pet: Pet, groups: [SpotGroup], now: Moment, tagged: Bool, size: CGSize) -> some View {
         if let look = PetLook(pet) {
-            let stage = PhotoStage.head(look.anchors, isCutout: look.isCutout, in: size)
+            let stage = self.stage(look, spot: now.check.flatMap { pet.photoPoint($0) }, size: size)
             let main = now.check.flatMap { check in groups.first { $0.checks.contains { $0.id == check.id } } }
             let ring = now.check.flatMap { pet.photoPoint($0) }.map { stage.place($0) }
             ZStack(alignment: .topLeading) {
@@ -186,7 +196,7 @@ struct HomeView: View {
                     }
                 }
                 if let ring, let check = now.check {
-                    ringButton(check, check.urgency, diameter: 62, pet: pet).position(ring)
+                    ringButton(check, check.urgency, diameter: isLarge ? 40 : 62, pet: pet).position(ring)
                     if tagged {
                         tag(check.urgency)
                             .offset(x: min(max(ring.x - 26, 12), size.width - 200), y: ring.y + 46)
@@ -216,7 +226,7 @@ struct HomeView: View {
     /// Das Schild steht unter dem Ring und verdeckt ihn nie; ohne Platz steht die Dringlichkeit im Text.
     private func tagFits(_ pet: Pet, now: Moment, size: CGSize) -> Bool {
         guard !isLarge, !now.saysUrgency, let check = now.check, let look = PetLook(pet), let point = pet.photoPoint(check) else { return false }
-        let ring = PhotoStage.head(look.anchors, isCutout: look.isCutout, in: size).place(point)
+        let ring = stage(look, spot: point, size: size).place(point)
         return ring.y > 60 && ring.y + 46 + 58 <= size.height - 8
     }
 
@@ -263,8 +273,11 @@ struct HomeView: View {
             VStack(alignment: .leading, spacing: 5) {
                 Text(now.title).font(AppFont.title).foregroundStyle(Palette.ink)
                     .accessibilityAddTraits(.isHeader)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility3)
                 if let check = now.check, !now.saysUrgency, !tagged {
+                    // Bei größter Schrift muss das Urteil ganz über dem festen Knopf stehen.
                     DotLine(level: check.urgency, text: check.urgency.title)
+                        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                 }
                 if let check = now.check {
                     Button { path.append(check) } label: { lineText(now.line).contentShape(Rectangle()) }
@@ -307,18 +320,7 @@ struct HomeView: View {
                 Button(T("vet.find")) { openURL(Contact.practiceMapURL) }.buttonStyle(.primary)
             }
         case .followUp(let check):
-            HStack(spacing: 14) {
-                if !isLarge, let last = PictureCache.photo(check) {
-                    // Das letzte Foto dieser Stelle: So sieht man, womit gleich verglichen wird.
-                    Button { path.append(check) } label: {
-                        SpotPhoto(image: last, color: check.urgency.color, diameter: 56, width: 3.5).contentShape(Circle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(line(check))
-                    .accessibilityHint(T("home.open.hint"))
-                }
-                Button { onCheck(SetupRequest(followUp: check)) } label: { label(T("plan.follow.action"), "camera") }.buttonStyle(.primary)
-            }
+            Button { onCheck(SetupRequest(followUp: check)) } label: { label(T("plan.follow.action"), "camera") }.buttonStyle(.primary)
         case .look(let area):
             Button { onCheck(SetupRequest(petID: pet?.id, area: area)) } label: {
                 label(T("next.round.action", Spots.areaName(area, pet?.species ?? .other)), "camera")
