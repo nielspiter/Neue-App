@@ -338,3 +338,150 @@ Lösung: Über die Vorschläge „Womit fängst du an?“ (20 pt, #1C1B29). Den 
 Abnahme: Kein gefüllter Knopf im Inhalt, eine Liste mit sechs gleichen Zeilen, Beispiel klar von der Liste getrennt.
 
 Mehr Aufgaben wären Geschmack. Mit D1 steigt Handwerk auf 9; D2 ist der Schritt darüber hinaus.
+
+
+# Monatsrest (Quedo) – Funktionsprüfung Runde 5, 26.12.
+Programmstand `f1d4daca8` gegen `f6399e239`. Pfade ab `Apps/Monatsrest/Sources/`, V = `Views/`. Quelltext, Tests, Laufprotokolle und Fotos 06, 07, 18, 19, 25, 29, 48, 49, 51 gelesen, Rechnung in Python nachgebaut. Auf keinem Gerät bedient.
+
+**Urteil: BESTANDEN. Nichts Schweres, nichts Mittleres offen; 3 kleine Punkte.**
+
+## Offen (alle klein)
+- **N1 Vertrag nach dem Abhaken geändert: Der Kontoauszug lässt den alten Betrag still stehen** (`StatementImport.swift:533`, `:629-632`; alt, Rest von M2).
+  - Ablauf: Strom 64,00 € abgehakt, danach im Vertrag auf 72,10 € geändert. Die Bank bucht 72,10 €. Weil das zum Vertrag passt, fragt die App nicht, sondern meldet „schon gebucht: Strom“. Die Buchung bleibt bei 64,00 €, bei 2.000 € Einkommen steht der Rest auf 1.936,00 € statt 1.927,90 €.
+  - Klein, weil drei Schritte in dieser Reihenfolge nötig sind und „Fix“ den gebuchten Betrag zeigt. Aus dem Code abgeleitet, kein Test dafür.
+  - Lösung: in `fits` bei abgehakten Terminen nur `paid == (slot.paid ?? slot.cost.amount)` gelten lassen. Dann kommt die Frage, und „Ja“ übernimmt den Bankbetrag wie bei M2. Test: 64 abgehakt, Vertrag 72,10, Bank 72,10, Frage, nach „Ja“ Rest 1.927,90.
+- **N2 Letzter Tag: „bleibt übrig“ und „0,00 €“ können übereinander stehen** (V`RampView.swift:67-77`, `:188`, `:216-219`; neu).
+  - Nur, wenn der Monat zwischendurch im Minus war und am letzten Tag wieder im Plus ist, etwa durch eine Einnahme. Dann erscheinen beide Texte rechts über der Nulllinie.
+  - Nachgerechnet bei 176 pt: Start 900, Tief −100, Rest 300: „bleibt übrig“ liegt bei 120 bis 140, „0,00 €“ bei 129 bis 147. In allen 5 gerechneten Fällen überlappt es. Die Zahlen darüber stimmen.
+  - Lösung: „0,00 €“ weglassen, wenn `g.bracket != nil`; die Klammer zeigt die Nulllinie schon. Ein Foto dieses Falls ergänzen.
+- **N3 Notiz: Tastatur kommt vielleicht nicht von selbst** (V`EntryPadView.swift`, `noteLine`, `.task { noteFocused = true }`).
+  - Der Bauer meldet es selbst: In drei Läufen fehlte auf Bild 19 die Buchstaben-Tastatur, das Bild im Satz stammt aus Runde 4. Ob es am iPhone auch passiert, ist offen. Es ginge nichts verloren, vermutlich hilft ein Tipp ins Feld.
+  - Für das gleiche Muster beim Einkommen (Bild 02) hat er eine kurze Wartezeit eingebaut (`MRKeyboard.settle()`), bei der Notiz nicht. Lösung: dort ebenso `await MRKeyboard.settle()` vor `noteFocused = true`, dann am iPhone ansehen.
+
+## Punkte der letzten Prüfung
+- **M1 behoben.** `drawn` und `onAppear` sind weg. Linie, Fläche, Punkt und offene Punkte hängen an keiner Bewegung mehr. In der ganzen App gesucht: Die drei verbliebenen `onAppear` steuern keine Anzeige, die zwei `withAnimation` blenden nur die Rückgängig-Zeile aus. Der Test zeichnet das Bild ohne Bildschirm und prüft jede Spalte.
+- **M2 behoben.** „Ja“ setzt den Bankbetrag, „Rückgängig“ schreibt die ganze alte Buchung zurück, auch mit neuem Abbuchungstag. Rest 1.936,00 → 1.927,90 → 1.936,00, Topf 36,00 → 27,90 → 36,00. Die Antwort vor dem Übernehmen zurückzunehmen ändert nichts. Nochmaliges Einlesen meldet „schon übernommen“. Rest eines Nebenfalls: N1.
+- **K1 behoben:** laufender Monat „bis dahin nichts“, ganzer Monat „im Vormonat nichts“, 8 Sprachen. **K2 behoben:** „vielleicht schon da“ ohne Haken zählt als offen, im Fuß und nach dem Buchen. **K3 behoben:** Name nah am Termin schlägt den Monat, das Gehalt bleibt in seinem Monat. **K4 behoben:** „im Jahr“ nur mit nächster Fälligkeit.
+
+## Besonders geprüft
+- **Vergleich zweier Monate:** 6.000 Zufallsfälle (Monatsbeginn 1 bis 28, kurzer Vormonat, laufender und frühere Monate, leer bis 60 Buchungen): Der Abstand der Linien ist immer genau der Betrag im Satz. Beide starten gleich hoch, gleicher Maßstab. Der Betrag am Abstand lag bei 393 und 375 pt nie auf einer Linie. Foto 29: 87,35 € im Satz und am Abstand.
+- **„schon abgezogen“:** Die Liste enthält nur offene Fixkosten des laufenden Monats, und genau diese stecken im Rest. Ohne Einnahmen steht der Zusatz nicht da. „auch die offenen“ nur, wenn etwas offen ist.
+- **Fehlbetrag im Minus:** immer der Rest ohne Vorzeichen, am letzten Tag „Letzter Tag.“ statt „1 Tage“. Mit verborgenen Beträgen „•••“. Fotos 07 und 48 stimmen.
+- **Letzter Tag:** Punkt am rechten Rand, Klammer so hoch wie der Rest, bei genau null keine Klammer, im Minus wie an anderen Tagen, auch bei Monatsbeginn 25. Rest von N2 abgesehen kein Befund.
+- **Tippen:** „8 Tage je …“ ist genau der Unterschied der angezeigten Tagesbeträge (40.000 Fälle). Buchung in einem anderen Monat: kein Satz.
+- **Überzogener Topf:** Foto 25: 89,00 von 60,00, „29,00 € über dem Topf“, Grenze an der richtigen Stelle.
+- Behauptungen: kein neuer Satz sagt etwas, das die App nicht weiß.
+
+## Funktionen alt gegen neu
+Eigener Abgleich aller Knöpfe, Menüs, Schalter, Blätter und Rückfragen: nichts verloren. Einziger geänderter Knopf: „Topf anlegen“ bei leeren Töpfen heißt jetzt „Eigener Topf“ mit demselben Weg. Entfallen sind nur Anzeigen: „statt 109,29 €“ (jetzt Unterschied in Worten), der graue Vormonatsbalken je Kategorie (Unterschied steht weiter als Zahl da), „überzogen“ (jetzt mit Betrag).
+**Alte Daten lesbar:** Speicherformat, Sicherung und Schlüssel der Einstellungen unverändert.
+
+## Tests und Lauf
+112 → 129: alle 112 Namen noch da, 17 neu. Geänderte Erwartungen folgen der neuen Darstellung (letzter Tag ohne Schritt und Punkt bei 369, „1,00 € über dem Topf“, neue Angabe „laufender Monat“), nichts abgeschwächt.
+Lauf 51830270313 selbst gelesen: grün, 129 Tests, 0 Fehler, Stand `55a1dc8a2`. App-Ordner `91fa4f077` und Packages `c7631cc2e` gleich dem Programmstand. Lauf 51788322988 ebenso grün mit 129; bei 51817211866 ist der Testschritt grün, eine Zahl war auch für mich nicht zu lesen. „Kern-Tests“ übersprungen, Kern unverändert. `check_strings.py`: Übersetzungen OK.
+**Nur am iPhone:** Notiz-Tastatur (N3), Bewegung, Face ID, Mitteilungen, Kauf, VoiceOver, echte Bankdateien und Bons.
+
+## Design Runde 5 (Mittel 9/9/9/8/9)
+
+### Prüfer 1
+| leicht/modern | menschlich | eigenständig | Klarheit | Handwerk |
+|---|---|---|---|---|
+| 9 | 9 | 9 | 8 | 9 |
+
+Geprüft: Blatt + 20 Einzelbilder (hell, dunkel, klein, größte Schrift).
+Eindruck: Eine Zahl, eine Linie, die bis zum Monatsende hinabperlt. Die Perlen je Resttag sind ein eigenes Markenzeichen und ziehen sich bis in die Eingabe.
+Klarheit 8, weil: In probe-05-dunkel-toepfe bedeutet die große Zahl viermal „noch übrig“, bei „Haushalt 89,00 €“ aber „ausgegeben“. In 29-vergleich steht „ausgegeben“, die Linie fällt aber, statt zu steigen, und nichts erklärt sie.
+
+#### Aufgaben nach Wirkung
+**Monatsrest-D1 – Töpfe: eine Zahl, eine Bedeutung** (probe-05-dunkel-toepfe, 25-toepfe-ueberzogen)
+- Stört: Überzogener Topf zeigt die Ausgabe (89,00 €) an der Stelle, an der sonst der Rest steht.
+- Lösung: Rechts „−29,00 €“ (22 pt, hell #B83A52, dunkel #F2758C). Links darunter „89,00 € ausgegeben“ 14 pt, rechts wie bisher „von 60,00 €“. Balken unverändert.
+- Abnahme: Rechts steht in jeder Zeile der Rest, im überzogenen Topf mit Minus.
+
+**Monatsrest-D2 – Vergleich: Linie und Zahl zusammenbringen** (29-vergleich, probe-06-dunkel-vergleich)
+- Stört: Große Zahl „ausgegeben“, darunter eine fallende Linie; der Kern (87,35 € mehr) steckt in einer grauen dritten Zeile.
+- Lösung: „87,35 € mehr“ als große Zahl (52 pt), darunter 17 pt „ausgegeben als im November bis zum 23.“; „500,70 € ohne Fixkosten“ als graue Zeile 15 pt. Kurve als Ausgabenkurve steigend zeichnen (Start unten links bei 0). Die Zeile mit den Punkten entfällt; „Dezember“ und „November“ 13 pt direkt an die Linienenden.
+- Abnahme: Beide Linien steigen, die höhere ist der teurere Monat; keine Legende mehr.
+
+**Monatsrest-D3 – Markenzeichen in der Eingabe spürbar machen** (16-tippen-betrag, probe-33-klein-tippen-betrag)
+- Stört: Alte und neue Linie liegen bei 23 oder 60 € fast aufeinander; die Grafik belegt ein Viertel des Bildschirms und zeigt kaum etwas.
+- Lösung: Statt der Gesamtlinie die Resttage als 8 Perlen nebeneinander (je 20 pt, #6540CC), die von oben um den Anteil geleert werden, den die Ausgabe vom Tagesgeld nimmt: Anteil = Minderung je Tag geteilt durch bisheriges Tagesgeld, mindestens 2 pt sichtbar. Bei mehr als 12 Resttagen je Perle kleiner (min. 8 pt). Direkt darunter „106,36 € pro Tag“ 28 pt, „je 2,93 € weniger“ 15 pt.
+- Abnahme: Zwischen 23,40 € und 60 € ist der Unterschied in der Grafik mit bloßem Auge sichtbar; die Grafik ist höchstens 60 pt hoch.
+
+**Monatsrest-D4 – Monatsende bei größter Schrift** (probe-14-groesste-schrift-monat, probe-19)
+- Stört: „31. Dez.“ fehlt, die Linie läuft ins Unbenannte.
+- Lösung: „1. Dez.“ weglassen, dafür links „Heute“ unter dem Punkt (rechtsbündig dazu) und rechts „31.“ am Rand, beide 20 pt.
+- Abnahme: Unter dem Ende der Perlenlinie steht ein Datum, ohne Überlappung.
+
+**Monatsrest-D5 – Bezahlseite entlasten** (43-bezahlseite, probe-40-klein-bezahlseite)
+- Stört: Zwei graue Absätze plus dreizeiliger Fuß; die Vorteile oben sind nur zwei blasse Textzeilen.
+- Lösung: Vorteile 20 pt, rechts „statt 3“ und „statt 10“ in 17 pt #6540CC. Absatz „Alles andere bleibt gratis“ als dritte Zeile „Alles andere bleibt gratis“ ohne Aufzählung. Erinnerungssatz und Abbuchungstext bleiben.
+- Abnahme: Zwischen Preisfeldern und Links steht nur noch ein grauer Satz.
+
+### Prüfer 2
+Noten: leicht/modern 9 · menschlich 9 · eigenständig 9 · Klarheit 8 · Handwerk 8
+
+Begründung
+- Leicht, menschlich, eigenständig: Die Monatslinie, die ab heute in eine Perle je verbleibendem Tag übergeht (01-begruessung, 04-monat-mitte), macht den Monatsrest greifbar. Im Minus kippt sie unter null (07-monat-minus).
+- Klarheit 8: In 16-tippen-betrag fehlt ein sichtbarer Abschluss. Dass eine Kategorie sofort speichert, steht nur klein und grau daneben; weitere Kategorien liegen abgeschnitten rechts.
+- Handwerk 8: „Beispielpreise“ steht neben dem Titel der Bezahlseite (43-bezahlseite, probe-40) und wirkt unfertig. In probe-16-groesste-schrift-tippen sind die Zifferntasten kleiner als der übrige Text.
+
+Aufgaben nach Wirkung
+**Monatsrest-D1** · 16-tippen-betrag, probe-33-klein-tippen-betrag
+- Stört: Man sucht nach dem Betrag einen Speichern-Knopf; die Kategorien sehen wie Filter aus.
+- Lösung: Überschrift „Wofür? Antippen und fertig“ (17 pt, #1E1B2E, ohne grauen Zusatz). Kategorien zweizeilig, je 3 gleich breite Felder à 56 pt, letztes Feld „Mehr“. Fläche #F1EEFC, Schrift #1E1B2E. Der Platz kommt aus der Grafik: Höhe von etwa 160 auf 90 pt. Nach dem Antippen erscheint ein Haken im Feld, bevor sich die Seite schließt.
+- Abnahme: Sechs Felder sind ohne Wischen ganz sichtbar, keines ist am Rand abgeschnitten.
+
+**Monatsrest-D2** · 43-bezahlseite, probe-40-klein-bezahlseite
+- Stört: „Beispielpreise“ neben „Quedo Premium“ verunsichert genau an der Stelle, an der Vertrauen zählt.
+- Lösung: Wort in der Fassung für Kunden entfernen und echte Store-Preise zeigen; Titel allein in der Zeile.
+- Abnahme: Rechts vom Titel steht nur das Schließen-Kreuz.
+
+**Monatsrest-D3** · 04-monat-mitte (Markenzeichen)
+- Stört: Die Perlen sind das eigene Bild der App, aber nur 8 pt klein und ohne Funktion.
+- Lösung: Perlen auf 12 pt vergrößern, bei höchstens 10 Resttagen 16 pt. Jede Perle ist antippbar und zeigt Tag und Betrag („Sa. 26. Dez. · 109,29 €“). Tage mit Fixkosten sind gefüllt (#6341CC). Beim Buchen rutscht die heutige Perle auf die feste Linie.
+- Abnahme: Acht Perlen sind einzeln zählbar, die Perlen am 27. und 28. Dezember sind gefüllt.
+
+**Monatsrest-D4** · probe-16-groesste-schrift-tippen
+- Stört: Ziffern im Tastenfeld etwa 22 pt, der Text darüber über 30 pt.
+- Lösung: Ziffern bei Großschrift 34 pt, Zeilenhöhe 60 pt. „Danach pro Tag“ und Betrag in eine Zeile, die Zeile „8 Tage je …“ entfällt dort.
+- Abnahme: Die Ziffern sind mindestens so groß wie „Danach pro Tag“.
+
+**Monatsrest-D5** · 21-buchungen
+- Stört: Vor fast jeder Buchung steht eine eigene Datumszeile; nur sechs Buchungen passen auf den Schirm.
+- Lösung: Datum als linke Spalte (52 pt breit, „22. Dez.“, 13 pt, #6B6880) nur bei der ersten Buchung des Tages, Zeilenhöhe 60 pt, Tagesüberschriften entfallen.
+- Abnahme: Mindestens neun Buchungen sind ohne Rollen sichtbar.
+
+### Prüfer 3
+| leicht/modern | menschlich | eigenständig | Klarheit | Handwerk |
+|---|---|---|---|---|
+| 9 | 9 | 9 | 8 | 9 |
+
+Gesehen: Blatt und 33 Einzelbilder (hell, dunkel, klein, größte Schrift, lange Beträge).
+Stark: Eine Zahl, eine fallende Linie, für jeden Resttag ein Ring. Beim Tippen bewegt sich die Linie mit; das hat kein anderes Haushaltsbuch so.
+Klarheit 8 wegen 16-tippen-betrag (nach dem Betrag fehlt ein erkennbarer Weg zum Speichern) und 25-toepfe-ueberzogen (der rote Balken liest sich anders als alle übrigen).
+
+#### Aufgaben nach Wirkung
+**Monatsrest-D1 · 16-tippen-betrag, probe-33-klein-tippen-betrag**
+- Stört: Wer 23,40 getippt hat, sucht „Speichern“. Dass die grauen Kästchen buchen, steht nur klein und grau daneben („Tippen speichert“).
+- Lösung: Überschrift „Wofür? Tippen speichert“ ersetzen durch „23,40 € buchen auf“ (17 pt halbfett, #1D1B26). Sobald ein Betrag steht, werden die Kästchen Violett hell #F1EEFD mit Schrift #6541CC und einem Pluszeichen vor dem Namen; ohne Betrag bleiben sie weiß mit Rand.
+- Abnahme: Mit Betrag sind die Kästchen als Knöpfe in Violett erkennbar, der Betrag steht in der Zeile darüber.
+
+**Monatsrest-D2 · 25-toepfe-ueberzogen, probe-44-lang-toepfe**
+- Stört: Violett heißt „noch da“, Rot läuft von rechts und heißt „zu viel“; links bleibt Grau, obwohl dieser Teil ausgegeben ist. Rechts steht „89,00 €“ ohne Wort, wo sonst „noch“ steht.
+- Lösung: Überzogener Topf: Spur ganz leer (#EFEEF3), am linken Ende ein roter Strich 3 pt breit, 14 pt hoch (#C43D56). Rechts „29,00 € drüber“ in Rot, 22 pt, darunter „von 60,00 €“; links „89,00 € ausgegeben“ in Grau.
+- Abnahme: Kein Balken füllt sich von rechts; die große rote Zahl nennt den Überzug.
+
+**Monatsrest-D3 · probe-16-groesste-schrift-tippen**
+- Stört: Es sind nur anderthalb Kategorien zu sehen, die übrigen muss man seitlich suchen.
+- Lösung: Bei großen Schriftstufen „8 Tage je 2,93 € weniger“ streichen und „Danach pro Tag 106,36 €“ in eine Zeile setzen; im freien Platz die Kästchen zweireihig mit seitlichem Rollen.
+- Abnahme: Mindestens drei Kategorien sind ohne Rollen sichtbar.
+
+**Monatsrest-D4 · 07-monat-minus**
+- Stört: „−285,68“ und direkt darunter „Für null fehlen 285,68 €“ sagen dasselbe.
+- Lösung: Zeile ersetzen durch „Noch 8 Tage. Haushalt liegt 29,00 € drüber.“, der Topfname in #6541CC führt zum Topf; „Töpfe ansehen“ entfällt.
+- Abnahme: Der Betrag steht nur noch einmal, die Zeile nennt eine Ursache.
+
+**Monatsrest-D5 · 04-monat-mitte (Markenzeichen steigern)**
+- Lösung: Ringe in der Linie antippbar: Finger auf einen Resttag, der Ring füllt sich (#6541CC, 12 pt), darüber steht „Sa. 27. Dez., noch 546,45 €“. Fällige Fixkosten sitzen als kleiner Querstrich am Ring ihres Tages. Kein neuer Kasten.
+- Abnahme: Neues Bild mit gewähltem Ring, Betrag darüber und Strichen am 27. und 28. Dezember.

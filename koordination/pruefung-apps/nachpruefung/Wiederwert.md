@@ -192,3 +192,47 @@ G2 bis G8 sind behoben, G1 auf dem Hauptweg auch. Offen sind drei mittlere Punkt
 
 ## Design Runde 5
 Noten 9/8/9/8/8. Einzelheiten der neuen Oberfläche bleiben vertraulich.
+
+
+# Wiederwert – Funktionsprüfung Runde 6, 26.12.
+Stand 8a9f4d134, verglichen mit 09e54109b, Kern unverändert. Pfade ab `Apps/Wiederwert/Sources/`. Geprüft am Quelltext, mit Nachbau und Testlauf, nicht am Gerät.
+
+## Urteil: NICHT BESTANDEN
+H1 bis H6 sind an den gemeldeten Stellen behoben, keine Funktion ist verloren gegangen. Offen sind zwei mittlere Punkte (P1, P2): Der Preis im Inseratstext kann vom Preis im Preisfeld abweichen. Beide gab es schon vorher, sie standen in keiner früheren Prüfung. Kein schwerer Punkt.
+
+## 1 Punkte der letzten Runde
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| H1 Tafel ohne Warnung | behoben: gleiche Reihe wie „Veröffentlichen“, Zweifelhaftes nicht vorgewählt, Warnung beim Anwählen und noch einmal vor dem Formular | `BoerseBoard.swift:44-50, 78-87`, `Views/BoerseBoardSheet.swift:146-160, 214-233` |
+| H2 weitere Börse nach „online“ | behoben | `Views/StackView.swift` `mainStep`, `createMarkets` |
+| H3 „Doch nicht online“ | behoben, danach kommt die Warnung; Nebenweg siehe P3 | `Video12.swift:379-388`, `Showcase/ShowcaseDraft.swift:384-394` |
+| H4 Preisfeld treffen | behoben, je Feld ein eigener Cursor | `Views/BargainView.swift` `askingEntry`, `comparisonRow` |
+| H5 Cent | auf den genannten Seiten behoben; im Inseratstext nicht (P1) | `Showcase/ShowcaseKit.swift:9` |
+| H6 Bezahlseite klein | behoben durch eigene Seite; Kauf und Wiederherstellen weiter über den Kern | `Showcase/Bezahlseite.swift` |
+
+## 2 Offene Punkte
+**P1 MITTEL, Rest von H5: Die Beschreibung nennt einen gerundeten Preis.** `PriceKind.swift:40` schreibt „Preis: …“ ohne Cent in den Inseratstext (`Selling.swift:372`), das Preisfeld bekommt den genauen Betrag. Ablauf: 12,50 € eintippen, veröffentlichen. Im Preisfeld steht 12,50, in der Beschreibung „Preis: 12 €“. Nachbau: 7,50 → 8 €, 19,99 → 20 €, 0,50 → 0 €. Das geht so in die öffentliche Anzeige, ohne Hinweis; in der Liste der Angaben ist die Beschreibung nach vier Zeilen abgeschnitten. Nicht schwer, weil das Preisfeld stimmt und höchstens 50 Cent fehlen. · **Lösung:** dort `Money.exact`; ebenso in „Preise anpassen“ (`Views/BulkPriceSheet.swift:87-88`). Test: Teil mit 12,50 €, Preisfeld und Beschreibung nennen denselben Betrag, für jede Börse.
+
+**P2 MITTEL: Eigener Preis je Börse, aber alter Preis im Text.** Ablauf: Teil 30 €, bei Vinted unter „Angaben“ 28 € eintragen, veröffentlichen. Preisfeld 28, Beschreibung weiter „Preis: 30 €“. `BoerseDrafts.applying` (`BoerseDrafts.swift:49-66`) ersetzt nur das geänderte Feld, das Fenster nimmt beide Werte so (`MarketWindow.swift:103-107`). Dasselbe gilt für die Preisart (Feld „Festpreis“, Text „VB“). Der Käufer liest zwei Preise, der Unterschied kann beliebig groß sein. Die Tafel wirbt jetzt sichtbar mit dem eigenen Preis je Börse, der Fall wird also häufiger. · **Lösung:** Die Preiszeile im neuen Ablauf ganz aus der Beschreibung nehmen, alle Börsen haben ein Preisfeld (löst P1 mit); oder sie aus dem Preis dieser Börse bilden, solange der Nutzer den Text nicht selbst geändert hat. Test: eigener Preis 28, Text enthält nicht „30 €“.
+
+**P3 KLEIN, neu: „Als verkauft eintragen“ im „…“ macht ein Teil schon vor dem Verkauf „online“.** `Views/StackView.swift:1531-1532` ruft erst `markOnline` und öffnet dann das Blatt. Ablauf: „Doch nicht online“, dann „…“, „Verkauf eintragen“, Abbrechen. Das Teil steht danach unter „Online“ und „Seit heute im Verkauf“, obwohl der Nutzer gerade das Gegenteil gesagt hat; mit Schalter ist auch die Ladenhüter-Erinnerung geplant. Zurück geht es nur über „Einen Schritt zurück“ im Fahrplan. „Diese Teile sind online.“ (`earn3.online`) behauptet es dann auch; vorher stand dort „laut deiner Angabe“. · **Lösung:** das Blatt auch vor „online“ öffnen und den Stand erst mit „Verkauft“ setzen; „laut deiner Angabe“ zurückholen. Test: Abbrechen lässt den Stand unverändert.
+
+**P4 KLEIN, neu: Nach dem Kauf geht das Gewählte verloren.** Gratis-Teile verbraucht, in „Fotos sortieren“ auf Auswerten: Die Bezahlseite kommt, nach dem Kauf öffnet sich die leere Kamera statt dieser Fotos (`Views/RootView.swift:383-392, 443-448, 254-260`). Die Fotos bleiben in der Liste. Schließt man ohne Kauf nach „Noch einmal so ein Teil“, bleibt die Vorlage gemerkt und kann beim nächsten Teil Versand und Börse vorgeben (`RepeatStore.pending`, nur Zeile 209 und 438 leeren sie). · **Lösung:** den gewählten Eintrag merken und nach dem Kauf mit `startEntry` öffnen; beim Schließen ohne Kauf die Vorlage leeren.
+
+**P5 KLEIN, neu: Fehlermeldung unsichtbar.** Steht ein Inserat auf „Noch nicht abgeschickt“ und lässt sich die Börse nicht öffnen, bleibt dieser Satz stehen; „ließ sich nicht öffnen“ wird nur angesagt (`Views/Video12OfferViews.swift:784-789`). Bisher war die Meldung zu sehen. · **Lösung:** `opened == .failed` zuerst prüfen.
+
+## 3 Geprüft und in Ordnung
+- **Preis-Spanne und Herkunft:** Vorschlag heißt bis zum Übernehmen „Vorschlag“. Die Preisseite zeigt die Spanne als „Geschätzt“; Quelle, Stand und schwache Trefferquote stehen unter „Wie verlässlich ist das?“. Auf der Seite des Teils steht die Spanne nicht mehr, nur noch dort. Ohne Schätzung keine Zahl.
+- **Weg zu den Börsen:** kein automatisches Einstellen behauptet („Etikami füllt aus. Abschicken tust du.“). „Online“ setzt nur der Nutzer; wo die App es nicht weiß, fragt sie. „Noch nicht“ öffnet ohne Warnung, weil gerade verneint; nach App-Übergabe oder „Doch nicht online“ kommt die Warnung immer.
+- **Verkauf und Einnahmen:** Erlös, Monatssumme, Ziel, Rücknahme und Löschbitten rechnen wie vorher, jetzt mit Cent. „Weiter“ im Verkaufs-Augenblick erscheint auch ohne Bewegung und mit VoiceOver.
+- **Funktionsliste A bis O** des alten Stands im neuen Code verdrahtet gefunden. Gespeicherte Daten unverändert lesbar, keine Änderung am Datenmodell; der Einstieg nutzt denselben Schlüssel wie der Kern.
+- **Bezahlseite:** abgebuchter Betrag, erster Abbuchungstag, Verlängerung, Kündigung, Schließen, Wiederherstellen da; Beispielpreise nur im Testbau. Wer keinen Anspruch auf den Test hat, liest trotzdem die Zeile „In der Testzeit“ (war vorher auch so).
+- **`released = false`** unverändert (`NewSurface.swift:9`). Kern, Proxy und qa-Dateien ohne Änderung.
+- **Tests:** 1203 → 1224 Namen in der App; 4 ersetzt, 21 dazu. Geänderte Erwartungen folgen neuen Texten und Maßen, keine Funktionsregel abgeschwächt. Kein Test vergleicht Preisfeld und Beschreibung, darum fielen P1 und P2 nicht auf.
+- **Lauf 51786557581** selbst gelesen: grün (4. Anlauf). App 1224 Tests, 0 Fehler, 1 übersprungen; Kern 113, 0 Fehler. App-Ordner (be64d12b7) und Packages (34d4f25b5) gleich 8a9f4d134. Fotolauf 51786698072 grün.
+- **Selbst ausgeführt:** `check_strings.py` OK; Formular-Programme im Browser 9/9 und 45/45.
+
+## 4 Nur am Gerät
+Echte Börsen-Seiten, Anmeldung, Foto-Annahme, Kauf, VoiceOver, die Menüs „Weitermachen“ und „Doch nicht online“. Oberflächen-Tests liefen nicht.
+
+## Design Runde 6 (Mittel 9/9/9/8/8)

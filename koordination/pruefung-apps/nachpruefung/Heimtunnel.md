@@ -520,3 +520,163 @@ Abnahme: Auf dem verkleinerten Blatt erkennt man „verbunden“ allein am leuch
 
 **Heimtunnel-D6 · `2-wlan-pruefung`: doppelte Anweisung** · **Stört:** Drei Zeilen erklären den Knopf, der auf derselben Seite steht; er heißt hier auch anders als auf dem Start. **Lösung:** Ersetzen durch „Bank und E-Mail erst öffnen, wenn der Tunnel steht.“ (17 pt, #16191D). Knopf auf beiden Seiten gleich: „Nach Hause tunneln“.
 Abnahme: Höchstens zwei Textzeilen vor der Liste, kein Knopfname im Fließtext.
+
+
+# Heimtunnel (Homevia) – Funktionsprüfung Runde 8, 26.12.
+**Urteil: nicht bestanden.** I1 bis I6 sind behoben. Offen ist ein neuer mittlerer Punkt: Unter „Ich“ verspricht die Notbremse „Kein Internet, bis der Tunnel steht“, auch wenn nichts angehalten wird (J1). Dazu vier kleine.
+
+**Stand:** cdf93bffe gegen 27dce64e5, darüber (98ddd8c5a) nur Fotos. Pfade ab `Apps/Heimtunnel/`, Ansichten in `Sources/Ansichten/`. Geprüft am Quelltext, an fünf Bildern und mit eigenem Nachbau, kein Gerät.
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| I1 Anmeldeseite | behoben: nur dieses WLAN ruht, Rückkehr nach jeder fertigen Prüfung | `AutoSchutzRegeln.swift:37-43`, `RootView.swift:104-120`, `Bedienung.swift:178-182` |
+| I2 Netz messen | behoben, gemessen statt angenommen | `NetzArt.swift:9-36`, `WLANBewertung.swift:52-64` |
+| I3 Falscher Fehler | behoben | `Versuchspause.swift:56-59`, `TunnelController.swift:486-489` |
+| I4 Grenzen der Mitteilung | behoben, neuer Rest J3 | Bild 6b, `ProfilAnsicht.swift:238` |
+| I5 Mitternacht | behoben; Nachbau mit 20.000 Fällen samt Zeitumstellung ohne Fehler | `Tagebuch.swift:23-44` |
+| I6 Texte | behoben | – |
+
+## Kommt der Schutz nach der Hotel-Anmeldung wieder?
+- **Ja, sobald Homevia offen ist:** beim Zurückkommen, bei „Erneut prüfen“, bei Netzwechsel, spätestens nach 15 Minuten. Läuft schon eine Prüfung, misst sie noch einmal. Misslingt das Schreiben, bleibt es gemerkt. Nach dem Verlassen prüft die App noch etwa 20 Sekunden weiter.
+- **Bleibt die App zu:** In anderen WLANs startet der Auto-Schutz weiter von selbst (nur ohne WLAN-Namen ruht er in jedem fremden WLAN mit Anmeldeseite). Die Notbremse bleibt überall aus. Das steht vor dem Tipp da, eine Erinnerung wird einmal angeboten. Mehr lässt iOS nicht zu.
+
+## Mittel
+**J1 „Notbremse: Kein Internet, bis der Tunnel steht“ stimmt oft nicht** · `ProfilAnsicht.swift:104`, Text `profile.killswitch.one`, neu in dieser Runde
+- **Ursache:** Angehalten wird nur, wenn der Auto-Schutz an ist und hier greift. Der Schalter lässt sich aber auch ohne Auto-Schutz einschalten, die Zeile Mobilfunk darunter ist dann gesperrt, die Notbremse nicht. Der alte Satz („Hilft, Verbindungen am Tunnel vorbei zu verhindern, solange er aufgebaut wird oder abreißt“) war richtig.
+- **Ablauf 1:** Plus, Auto-Schutz aus, Notbremse an, ins offene WLAN. Kein Tunnel, das Internet läuft frei. Unter „Ich“ steht „Kein Internet, bis der Tunnel steht“, ohne Einschränkung.
+- **Ablauf 2:** dasselbe mit WireGuard, von Hand verbunden, das Zuhause fällt aus. Nach etwa einer Minute gibt die Erweiterung das Internet frei, und wegen der Notbremse kommt nicht einmal die Mitteilung (`Ausfallmeldung.swift:49`).
+- Auch in der Pause, im vertrauten WLAN und im Mobilfunk (Vorgabe) hält nichts an. „Antwortet dein Zuhause nicht, hält die Notbremse das Internet an“ (`:70`) steht auch in der Pause da. „Unterwegs“ sagt in all diesen Fällen das Richtige; der Kombinationen-Test prüft nur diese Seite.
+- **Lösung:** Notbremse wie Mobilfunk sperren, solange der Auto-Schutz aus ist, mit „Wirkt nur mit Auto-Schutz“. Zeile: „Hält das Internet an, wo der Auto-Schutz greift“. In der Pause den Satz aus `:70` ersetzen. Test: Zeile gegen `angehalten` für alle Auto-Stände.
+
+## Klein
+- **J2 Zu viel versprochene Rückkehr** · `profile.killswitch.rests`: „… nach 15 Minuten auf jeden Fall“. Bei geschlossener App stimmt das nicht, dann erst beim nächsten Öffnen (alle 8 Sprachen). `limit.pause.sub`: „So lange, wie du es wählst“; auch die Pause endet erst, wenn man die App öffnet, ohne Zeitwahl erst mit dem nächsten Verbinden. `limit.portal.sub` nennt nicht, dass die Notbremse überall ruht. · Lösung: „spätestens nach 15 Minuten, sobald du Homevia öffnest“; „Bis du nach Ablauf Homevia öffnest“; mit Notbremse eigener Satz.
+- **J3 „Bescheid, wenn der Schutz endet“ neben der Notbremse** · `ProfilAnsicht.swift:163`, Bild 6a. Beide Schalter sind an, mit Notbremse kommt aber nie eine Mitteilung. Der Hinweis „Nicht mit Notbremse“ stand bisher in der Zeile, jetzt nur unter „Datenschutz & Hilfe“. Gibt die Erweiterung im Mobilfunk frei, surft man ohne Schutz und ohne Bescheid. · Lösung: Hinweis zurück in die Zeile; Mitteilung nur unterdrücken, wo wirklich angehalten wird.
+- **J4 Altes WLAN bis zur neuen Prüfung** · `WLANBewertung.swift:67-71`, `AppDaten.swift:178-182`. Wechsel von WLAN zu WLAN: Name und Urteil des vorigen bleiben stehen, bis die Prüfung fertig ist (bis etwa 8 Sekunden, bei hängender Namenssuche länger). Wer die App im Café öffnet, liest so lange „Vertrautes WLAN – hier ist kein Tunnel nötig“. Älter als diese Runde; laut Baubericht behoben, das gilt nur für andere Netzarten. · Lösung: bei neuer Netz-Kennung auch hier Name und Sicherheit auf „unbekannt“ setzen.
+- **J5 „Dein Verkehr läuft über …“ nach wieder eingeschalteter Notbremse** · `StartAnsicht.swift:181-184`. Steht beim Zurückschreiben schon ein Tunnel (iOS-VPN, anderes WLAN), begann er ohne Notbremse. Die App liest nur die Einstellung und sagt sofort „geschützt“. Ob iOS sie auf den laufenden Tunnel anwendet, ist nicht belegt. Dasselbe beim Umlegen des Schalters. · Lösung: beim iOS-VPN erst nach einer neuen Verbindung „belegt“, bis dahin „Der Tunnel steht“.
+
+## Neue Oberfläche
+- Eigene Liste der Knöpfe aus 27dce64e5 gezogen und verfolgt: Start, Prüfung, Zuhause, Einrichten, Tagebuch, Ich, Bezahlseite. Nichts verloren, alles verdrahtet. „Trennen“ bei angehaltenem Internet geht über den Reiter Zuhause (`ZuhauseAnsicht.swift:244`), solange iOS gerade verbindet; dazwischen gab es ihn auch vorher nicht.
+- Keine wichtige Anzeige hängt an einer Bewegung. Nur die Beispiel-Röhre der Bezahlseite wird beim Erscheinen grün, sie ist als Beispiel beschriftet.
+- Alte Daten lesbar: Ablage unverändert, neue Felder freiwillig. Grün gibt es weiter nur bei stehendem Tunnel.
+
+## Tests
+- Lauf 51797018855 selbst gelesen: grün, 191 Tests, 0 Fehler. Prüfstand a6f21688f: Packages gleich, App-Ordner gleich bis auf Fotoliste und eine Foto-Hilfe in `HeimtunnelApp.swift`. Kern-Tests übersprungen, Kern unverändert. Lauf 51732700704 ist grün.
+- 153 → 191: 38 neu, einer umbenannt (`testAnmeldungUndPauseSindZweiDinge`), keiner weggefallen. Geänderte Erwartungen folgen aus I1 oder dem Entwurf; lockerer ist nur die Luft um Haus und Tür.
+- `check_strings.py`: Übersetzungen OK. Lücke: Sätze unter „Ich“ und im Blatt „Wann greift er nicht?“ werden nicht gegen die Wirklichkeit geprüft.
+
+**Nur am Gerät:** ob iOS die Prüfseiten-Regel so auswertet; Notbremse aus und wieder an; Hotel-WLAN bei eingeschaltetem Mobilfunk: Leitet iOS vor der Anmeldung über Mobilfunk, hält die App das WLAN für verlassen und schaltet die Notbremse womöglich nach Sekunden wieder ein (`AnmeldeAusnahme.swift:32`; Abhilfe: nicht beenden, solange `NEHotspotNetwork` noch dieses WLAN nennt).
+
+## Design Runde 8 (Mittel 9/9/9/9/8)
+
+### Prüfer 1
+| leicht/modern | menschlich | eigenständig | Klarheit | Handwerk |
+|---|---|---|---|---|
+| 9 | 9 | 9 | 8 | 8 |
+
+Begründung: Der gezeichnete Tunnel ist Name, Zustand und Fortschritt in einem; er trägt Start, Einrichtung, Tagebuch und Bezahlseite. Dunkel und größte Schrift stimmen.
+Klarheit 8: „Der Tunnel startet gleich von selbst“ steht grau über dem großen schwarzen Knopf „Jetzt nach Hause tunneln“ (1-start, 12-lange-namen). Muss ich tippen oder warten?
+Handwerk 8: Unter dem Tunnel bleiben rund 180 pt leer, die Namen darunter sind mit etwa 13 pt das Kleinste auf dem Bild (1-start, 1b-verbunden).
+
+#### Aufgaben nach Wirkung
+
+**Heimtunnel-D1 · 1-start, 8-start-dunkel, k1-start, 10-start-groesste-schrift: warten oder tippen?**
+Stört: Text und Knopf widersprechen sich, der wichtige Satz ist grau.
+Lösung: Bei Auto-Schutz an: Zeile unter dem Titel „Startet gleich von selbst“ in 17 pt halbfett #14171A, Café-Name nur noch unter dem Tunnel. Knopf wird umrandet (1,5 pt #14171A, weißer Grund) mit „Sofort starten“. Der schwarze Knopf „Jetzt nach Hause tunneln“ bleibt nur bei Auto-Schutz aus.
+Abnahme: Bei „Auto-Schutz an“ kein schwarzer Knopf; der Satz ist nach dem Titel das Auffälligste.
+
+**Heimtunnel-D2 · 1-start, 1b-verbunden, 1l-mobilfunk: tote Fläche, kleine Namen**
+Stört: Der Tunnel hängt oben, darunter klafft Leere bis zur Zeile „WLAN-Prüfung“.
+Lösung: Tunnel von 200 auf 250 pt Höhe, senkrecht mittig zwischen Untertitel und Trennlinie. Namen 15 pt halbfett, 12 pt unter dem Tunnel. Telefon und Haus im Verhältnis mitwachsen lassen (Haus 66 pt). Auf dem kleinen iPhone 180 pt.
+Abnahme: Abstand über und unter dem Tunnel unterscheidet sich höchstens um 24 pt; kein Leerraum über 90 pt.
+
+**Heimtunnel-D3 · 1c-verbindet, 1b-verbunden: Ankommen als Markenzeichen**
+Außergewöhnlich: Der Moment „zu Hause angekommen“ ist der Kern der App und bisher nur ein Farbwechsel.
+Lösung: Beim Verbinden wächst der Tunnel vom Telefon zum Haus (echter Fortschritt, nicht Zeit). Berührt er das Haus, geht das Fenster in #FBBF24 an, ein Lichtschein #FEF3C7 füllt genau die rechte Öffnung und bleibt, solange der Tunnel steht. Erst dann wird die Röhre grün. Beim Trennen geht zuerst das Licht aus. Gleiches Fenster als Bild in der Live-Aktivität. Bei „Bewegung reduzieren“ nur Endbild.
+Abnahme: Drei Standbilder (halb gebaut, Licht an, grün); auf 1b ist die rechte Öffnung hellgelb, die linke weiß.
+
+**Heimtunnel-D4 · 4b-fritzbox-vorbereiten: schwerster Schritt als Textliste**
+Stört: Fünf Angaben und drei Menüwege in zwei Textgrößen; man verliert am Computer die Stelle.
+Lösung: Schritte einzeln abhaken: links Kreis 28 pt mit Zahl, nach Antippen Haken #55A313 und Zeile auf eine Höhe von 44 pt eingeklappt. Nur der offene Schritt zeigt Einzelheiten; der Menüweg darin 17 pt #14171A statt grau.
+Abnahme: Im Bild ist genau ein Schritt aufgeklappt, erledigte sind einzeilig mit Haken.
+
+**Heimtunnel-D5 · 3-zuhause: halber Bildschirm leer, Hinweis erklärt die Bedienung**
+Stört: „Tippe auf ein Zuhause, um es als Ziel zu wählen“ ist nötig, weil die Liste nicht nach Auswahl aussieht.
+Lösung: Beide Zuhause als gleich gebaute Zeilen von 88 pt mit Haus 44 pt und Name 20 pt; das gewählte mit Haken rechts und gelbem Fenster nur bei stehendem Tunnel. Hinweis und „Weitere Zuhause“ entfallen, Verbinden-Knopf an den unteren Rand wie auf 1-start.
+Abnahme: Kein Erklärsatz, Haken beim Ziel, Knopf an derselben Stelle wie auf dem Startbild.
+
+### Prüfer 2
+Gesehen: Blatt + 19 Einzelbilder (hell, dunkel, kleines iPhone, größte Schrift, Einrichtung, Französisch).
+
+| leicht/modern | menschlich | eigenständig | Klarheit | Handwerk |
+|---|---|---|---|---|
+| 9 | 9 | 9 | 9 | 8 |
+
+- Handwerk 8: Auf 1-start, 1b-verbunden und 1e-ohne-zuhause klafft zwischen Zeichnung und „WLAN-Prüfung“ ein Loch von rund 180 pt; die Zeichnung klebt oben, der Bildschirm wirkt halb leer.
+- Stark: Die Röhre zeigt jeden Zustand ohne Worte, das Fenster leuchtet, wenn man daheim ankommt; auch Einrichtung und Tagebuch nutzen sie.
+
+#### Aufgaben nach Wirkung
+
+**Heimtunnel-D1 – 1-start, 1b, 1c, 1e, 8, 8b**
+Stört: Tote Fläche unter der Zeichnung.
+Lösung: Röhre 260 pt statt 200 pt hoch, Ellipsen im gleichen Verhältnis, Telefon und Haus 1,3-fach; Zeichnung samt Beschriftung mittig zwischen Text und WLAN-Zeile. Kleines iPhone: 190 pt hoch.
+Abnahme: Abstand über und unter der Zeichnung unterscheidet sich höchstens um 12 pt, keiner ist größer als 80 pt.
+
+**Heimtunnel-D2 (Markenzeichen) – 1c-verbindet, 1b-verbunden**
+Stört: Der schönste Moment, das Ankommen zu Hause, ist nur ein Farbwechsel.
+Lösung: Beim Verbinden wächst die Röhre vom iPhone zum Haus; berührt sie es, läuft ein Punkt hindurch, dann geht das Fenster an (#F5B93A) und wirft 0,6 s lang einen Lichtkegel von 60 pt Länge, 18 % Deckkraft, in die Röhre; ein kurzer leichter Tastschlag. Im Ruhezustand bleibt ein Lichtschein von 24 pt. Kein Lichtschein in allen anderen Zuständen; bei „Bewegung reduzieren“ sofort das Endbild.
+Abnahme: 1b zeigt am Haus warmes Licht in der Röhre; 1-start und 1d haben dunkle Fenster.
+
+**Heimtunnel-D3 – 1-start, 1b, k1-start**
+Stört: Drei gleich gewichtete 13-pt-Wörter; das mittlere rückt dicht an „FRITZ!Box Wien“ (k1: 20 pt Luft) und erklärt nicht, dass es das WLAN ist.
+Lösung: WLAN-Namen aus der Reihe nehmen und 15 pt #5B6270 mit WLAN-Zeichen mittig in die Röhre setzen, 28 pt über die Unterkante. Unten bleiben nur „iPhone“ und „FRITZ!Box Wien ›“, je 15 pt, mittig unter ihrer Ellipse, am Rand bündig.
+Abnahme: Unten stehen zwei Beschriftungen; das WLAN steht im Tunnel und berührt keinen Punkt.
+
+**Heimtunnel-D4 – 1i-bescheid**
+Stört: Drei Knöpfe übereinander, „Trennen“ ist der auffälligste, obwohl eine Frage gestellt wird.
+Lösung: „Ja, gern“ schwarz #15181C mit weißer Schrift, „Nein“ grau #EAEDF2; „Trennen“ solange als Textzeile 17 pt ohne Rahmen.
+Abnahme: Nur ein kräftiger Knopf auf dem Bild, er beantwortet die Frage.
+
+**Heimtunnel-D5 – 4b-fritzbox-vorbereiten**
+Stört: Punkt 3 ist eine Liste aus sechs Zeilen, „Shared Secret · Gruppenname“ versteht kein Laie.
+Lösung: Drei Zeilen mit leerem Kreis 22 pt zum Abhaken: „MyFRITZ!-Adresse“, „Benutzer und Kennwort“, „Geheimer Schlüssel (Shared Secret)“, darunter je der Weg in 15 pt. Gruppenname entfällt hier, er wird in 4d ohnehin vom Konto übernommen.
+Abnahme: Drei abhakbare Zeilen, das Wort Gruppenname fehlt auf diesem Bild.
+
+**Heimtunnel-D6 – 3-zuhause**
+Stört: Untere Hälfte leer, das Zuhause ist nur Text mit kleinem Zeichen.
+Lösung: Haus 120 pt hoch, mittig über „FRITZ!Box Wien“, Fenster dunkel, bei Verbindung #F5B93A; technische Adresse nur unter „Bearbeiten“.
+Abnahme: Großes Haus als Blickfang; „myfritz.net“ steht nicht mehr auf der Seite.
+
+### Prüfer 3
+Leicht/modern 9 · Menschlich 9 · Eigenständig 9 · Klarheit 9 · Handwerk 8
+
+Gesehen: Blatt plus 18 Einzelbilder (hell, dunkel, kleines iPhone "k", größte Schrift, Einrichten, Tagebuch, Ich, Bezahlseite).
+
+Begründung unter 9
+- Handwerk 8: Auf dem Startbild klafft zwischen Tunnel und "WLAN-Prüfung" ein Loch von rund 180 pt, während die Ortsnamen direkt darüber nur etwa 13 pt klein sind (1-start, 1b-verbunden, 1l-mobilfunk). Das Bild wirkt oben voll, in der Mitte vergessen.
+
+Stark, bitte nicht anfassen: Der Tunnel erzählt jeden Zustand ohne Text (undicht, gerissen, Schranke, Pause, Licht im Haus). Er trägt auch Einrichten, Tagebuch und Bezahlseite.
+
+#### Aufgaben nach Wirkung
+**Heimtunnel-D1 · 1-start, 1b bis 1m (großes iPhone)** – Totes Loch unter dem Tunnel.
+Lösung: Freie Höhe nutzen: Tunnelhöhe von rund 193 auf 240 pt, Ellipsenbreite 80 auf 96 pt, Handy- und Haussymbol um 20 % größer. Rest gleichmäßig verteilen: Abstand Text–Tunnel und Beschriftung–Trennlinie höchstens 72 pt. Kleines iPhone unverändert.
+Abnahme: Auf 1-start ist keine leere Fläche höher als 80 pt.
+
+**Heimtunnel-D2 · gleiche Bilder** – Ortsnamen unter dem Tunnel sind die wichtigste Auskunft und zugleich die kleinste Schrift.
+Lösung: Netzname und Zuhause 15 pt Semibold #15181C, "iPhone" 15 pt Regular #5B636B; 10 pt Abstand zum Tunnel. Lange Namen zweizeilig.
+Abnahme: Beschriftung ist so groß wie "Auto-Schutz an" oben; 12-lange-namen bleibt ohne Überlappung.
+
+**Heimtunnel-D3 · 1b-verbunden, 8b-verbunden-dunkel (Markenzeichen)** – Der stehende Tunnel ist ruhig, zeigt aber nicht, dass er gerade arbeitet.
+Lösung: Die vier Punkte wandern langsam vom iPhone zum Haus (eine Strecke 2,4 s); beim Ankommen leuchtet das Fenster #FFC53D kurz heller. Beim Verbinden schiebt sich das Rohr einmal zum Haus, dann geht das Licht an, dazu ein leichter Tastimpuls. Bei "Bewegung reduzieren" Standbild wie heute.
+Abnahme: Zwei Bilder im Abstand von 1 s zeigen versetzte Punkte; das Fenster ist nur bei stehendem Tunnel gelb.
+
+**Heimtunnel-D4 · 3-zuhause** – Untere Bildhälfte leer; der Hauptknopf klebt mitten im Bild, auf allen anderen Bildern sitzt er unten.
+Lösung: Knopf "Mit FRITZ!Box Wien verbinden" fest an den unteren Rand (16 pt über der Menüleiste). Haussymbol beim Ziel 50 auf 72 pt. Satz "Tippe auf ein Zuhause …" direkt unter "Weitere Zuhause" setzen.
+Abnahme: Knopf liegt auf derselben Höhe wie in 1-start.
+
+**Heimtunnel-D5 · 10-start-groesste-schrift, k10h-notbremse-hotel-groesste-schrift** – Bei großer Schrift verschwinden alle Namen am Tunnel; in k10h steht nirgends mehr, welches WLAN gemeint ist.
+Lösung: Unter dem Tunnel eine Zeile "Café Hawelka → FRITZ!Box Wien", 20 pt, bis zwei Zeilen; dafür entfällt in 10-start die Zeile "Zuhause".
+Abnahme: Netzname ist in beiden Bildern lesbar.
+
+**Heimtunnel-D6 · 5-tagebuch** – Die Fahrt 23:56–24:00 ragt als grüner Strich über das Rohrende, der rote Strich über den Rand; das sieht nach Zeichenfehler aus.
+Lösung: Alle Marken innerhalb des Rohrs halten, Mindestbreite 6 pt, letzte Marke endet an der rechten Ellipse. "Ohne Tunnel" als roter Punkt 8 pt #D22F2F in der Rohrmitte.
+Abnahme: Keine Marke überschreitet den Rohrumriss.

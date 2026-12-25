@@ -202,3 +202,163 @@ Lauf 51629567617 selbst gelesen: grün, 123 Tests, 0 Fehler; App-Ordner `a56e0a2
 - Lösung: Unter die Überschrift „Tempo, das du bis zum Ende der Woche erreichst“ (15 pt, #5B6472). Tabelle sonst unverändert.
 - Abnahme: Der Satz steht direkt über der Tabelle, die 84 ist als Wochenziel lesbar.
 Weitere Aufgaben habe ich nicht: Metronom, Stücke, Tagebuch, Einstieg, Bezahlseite und Dunkelfassung stören nicht.
+
+
+# Notenpult – Funktionsprüfung Runde 4, 26.12.
+Programmstand `4ec04a281` gegen `47afb8b78` · Pfade ab `Apps/Notenpult/Sources/`, V = `Views/`. Beide Fassungen im Quelltext gelesen, Tests, Laufprotokoll und einige Fotos angesehen, Zeilen-Erkennung in Python nachgebaut; nichts bedient, nichts gehört.
+
+**Urteil: NICHT BESTANDEN. Nichts Schweres, 1 mittlerer Punkt (L1, kleine Änderung), 4 kleine.** Auflage bleibt: Der Proxy muss vor oder mit der App veröffentlicht sein.
+
+## Mittel
+- **L1 „Ganz durchspielen“ quer: Bei Schatten auf dem Notenfoto wird das Blatt winzig statt doppelt so groß.** Die Notenzeilen werden im rohen Foto gesucht, mit einer Helligkeitsgrenze für das ganze Bild (`SheetPaper.swift:160`, `SheetStaves.swift:29`). Papier, das irgendwo mehr als etwa 40 von 255 Stufen dunkler ist, gilt dort als Druck; dann verschmelzen die Zeilen zu einer. Eine zu hohe „Zeile“ steht allein und wird auf rund 213 Punkte Höhe verkleinert (`SheetStaves.swift:119-131`, V`SheetViews.swift:58-69`).
+  Nachbau mit dem Beispielblatt (Bildschirm 734 breit; auf dem iPhone können die Grenzen leicht anders liegen):
+
+  | Papier hell bis dunkel | Zeilen erkannt (richtig: 8) | größter Block, Anteil der Breite |
+  |---|---|---|
+  | seitlicher Schatten 230 bis 184 | 8 | 100 % |
+  | 230 bis 172 | 7 | 78 % |
+  | 230 bis 161 | 1 | 18 % |
+  | dunkle Ecke 230 bis 161 / 138 | 6 / 4 | 51 % / 35 % |
+  | Beispielfoto, wenn das Richten nicht gelingt (Tisch bleibt im Bild) | 1 | 18 % |
+
+  Ablauf: Noten mit eigenem Schatten oder ein aufgeschlagenes Buch fotografieren, alles sauber spielen, „Ganz durchspielen“, iPhone drehen: Das ganze Blatt steht rund 130 Punkte breit da, ohne Hinweis und ohne Vergrößern. Hochkant und „Blatt“ gehen. Ein Abschnitt mit zwei Zeilen bleibt groß (96 %), mit vier Zeilen nur 47 %. Die Tests kennen nur das gleichmäßig helle Beispielblatt.
+  · Lösung: die Zeilen auf der schon berechneten, schattenfreien Druckseite suchen (`page.light`). Im Nachbau sind es dann in den geprüften Schatten-Fällen wieder 8 Zeilen. Zusätzlich: Ist ein Block bei voller Breite höher als der Platz, die Breite füllen und rollen oder in Bildhöhen blättern, statt zu verkleinern. Dazu ein Test mit Schatten und einer mit ungerichtetem Foto.
+
+## Klein
+- **L2 Taktlinie hochkant beim Durchspielen: Auf Foto 25b und p06b bleibt die Note auf 1, obwohl Schlag 3 und 2 gestellt sind.** Bestätigt, Ursache nicht bewiesen. Entlastend: Dieselbe Taktlinie steht auf Foto 40 (Metronom) und 25d (quer) richtig, und das Abschalten der Übergänge, seit dem es auftritt, gibt es nur in der Foto-Fassung (V`PracticeView.swift:690-695`). Trotzdem hängt die Anzeige daran, dass die Bild-Uhr läuft (V`BeatLine.swift:94-95`); steht sie, steht auch die Note. · Lösung: am iPhone „Ganz durchspielen“ hochkant starten und hinsehen; im nächsten Lauf ein Foto, bei dem der Klick erst nach dem Aufbau der Seite startet.
+- **L3 Große Schrift: Eine Aufnahme lässt sich nicht beenden, solange das Metronom klickt.** Ab der zweiten Stufe über normal verschwinden beim Klicken der Aufnahme-Knopf und jede Anzeige der Aufnahme (V`PracticeView.swift:56, 246-265`). Früher stand das Mikrofon immer oben. Ausweg: erst „Stopp“; „Fertig“ sichert die Aufnahme. · Lösung: Läuft eine Aufnahme, den roten Knopf auch neben der Taktlinie zeigen.
+- **L4 „Ganz durchspielen“ erscheint nicht, wenn man den letzten Abschnitt selbst gewählt hat.** Der gewählte Abschnitt bleibt gemerkt (V`PultView.swift:54`). Nach dem Üben steht weiter „Takte … üben“, bis man den Reiter wechselt. Die alte Zeile „Alle Abschnitte sauber“ hatte dieselbe Lücke, jetzt fehlt dadurch ein Knopf. · Lösung: die Wahl vergessen, sobald dieser Abschnitt sauber ist.
+- **L5 Zwei Texte stimmen nicht ganz.** `APPREVIEW.md` sagt Apple, nur die Übe-Seite drehe ins Querformat; „Ganzes Notenblatt“ dreht auch (V`SheetViews.swift:155`). Der englische Teil von `docs/notenpult/privacy.html` sagt „Delete all data anytime“, ohne Kennung und Gratis-Zähler zu nennen; der deutsche nennt beide. · Lösung: je einen Halbsatz ergänzen.
+
+## Offene Punkte aus Prüfung 11
+- **K1 behoben** (`Models.swift:266-287, 510-558`): gesperrt mit Grund, hin und zurück derselbe Stand, auch bei alten Stücken ohne Notenwert. **K2 behoben** in 8 Sprachen und im deutschen Datenschutz, Rest L5. **K3 behoben** (`SheetPaper.swift:57`, Grenze 8 wie vorgeschlagen). **K4 behoben.**
+
+## Funktionsliste, selbst gezogen
+Alt und neu Datei für Datei verglichen: Einstieg, Pult, Neues Stück, Kamera, Ergebnis, Üben, Aufnahmen, Notenblatt, Stücke, Ändern, Fahrplan, Metronom, Stimmgerät, Tagebuch, Bezahlseite, Profil. Alles vorhanden und verdrahtet; einzige Einschränkung ist L3. Weggefallen sind nur Texte (Übe-Regel in Worten, Erklärsatz beim Vorschlag) und das Band im Editor. Alte Daten: kein neues Feld, das alte Beispiel bleibt.
+
+## Nachgerechnet, ohne Befund
+- **Note am Schlag:** weiter an der Tonausgabe gemessen, nicht an einem Zeitgeber; Tempo- oder Taktwechsel beginnt Klick und Note auf 1; Sprung höchstens der halbe Schlag. 1 bis 16 Schläge passen; nur auf dem kleinen iPhone ragen 15 und 16 beim Durchspielen 3 bis 8 Punkte in den Rand, ohne etwas zu verdecken.
+- **Tempo:** Zahl auf „Sauber“ und „Nochmal“ kommt aus derselben Leiter; Durchspielen hat ein eigenes Tempo und ändert keinen Abschnitt. **Stimmgerät:** Wort und Zielfläche nehmen dieselbe Grenze, der Punkt steht jetzt an der echten Stelle.
+- **Foto wird gelesen:** Abbrechen bricht die Auswertung ab und zählt nicht; fehlgeschlagene und abgelehnte Fotos zählen nicht; stille Wiederholung höchstens einmal.
+- **Drehen:** Metronom, Aufnahme und Uhr liegen außerhalb der Ansicht; nach „Fertig“ und bei Blättern wieder hochkant.
+
+## Tests und Lauf
+123 → 140 Tests. Zwei umbenannt, weil es den Gegenstand nicht mehr gibt (Taktstufen, flache Treppe); keine Regel abgeschwächt, K1 ist jetzt strenger. Lauf 51754401813 selbst gelesen: grün, 140 Tests, 0 Fehler; App-Ordner `ca962dc51` und Packages `c7631cc2e` gleich dem Programmstand. „Kern-Tests“ übersprungen, Kern seit der letzten Prüfung unverändert. `check_strings.py`: „Übersetzungen OK“.
+
+**Nur am iPhone:** L2, Gleichlauf mit Bluetooth, Drehsperre, Drehen bei laufendem Klick, Anruf, echte Notenfotos mit Schatten und aus Büchern, Kauf, VoiceOver.
+
+## Design Runde 4 (Mittel 9/9/9/8/8)
+
+### Prüfer 1
+| leicht/modern | menschlich | eigenständig | Klarheit | Handwerk |
+|---|---|---|---|---|
+| 9 | 9 | 9 | 9 | 8 |
+
+Begründung: Die blaue Note auf der Tempotreppe ist ein echtes Markenzeichen, das Fortschritt und nächsten Schritt zugleich erklärt. Viel Weiß, ein Hauptknopf, keine Kästen. Dunkel und kleines iPhone sind gleichwertig.
+Handwerk 8: Beim Üben im Hochformat sind die Noten winzig, die Notenköpfe nur etwa 4 pt hoch (15-ueben-vor-dem-spielen, p35-klein-ueben): vom Notenpult aus nicht spielbar, während die Treppe darunter doppelt so viel Platz bekommt. Bei größter Schrift ist die Frage „War es sauber?“ von ihren Antworten getrennt (p22b-gross-ueben-urteil).
+
+#### Aufgaben nach Wirkung
+
+**Notenpult-D1 · 15-ueben-vor-dem-spielen, 18-ueben-urteil-nach-stopp, p35-klein-ueben: Noten zu klein**
+Stört: Vier Takte je Zeile auf 364 pt Breite; das Wichtigste beim Üben ist das Kleinste auf dem Bild.
+Lösung: Je Zeile zwei Takte, Notensystem mindestens 30 pt hoch, vier Zeilen übereinander. Höhe kommt aus der Treppe: diese auf 72 pt Höhe kürzen. Tempozahl von rund 64 auf 44 pt, „Schläge/Min.“ daneben statt darunter. Passt es nicht (kleines iPhone), zwei Zeilen zeigen und beim Spielen weiterblättern.
+Abnahme: Notenkopf mindestens 7 pt hoch, das Notenbild nimmt mehr Höhe ein als die Treppe.
+
+**Notenpult-D2 · 27-quer-klickt, 17-ueben-klickt-schlag-3: die Note läuft im Blatt mit**
+Außergewöhnlich: Das Markenzeichen soll nicht nur unter den Noten zählen, sondern zeigen, wo man ist.
+Lösung: Während des Klicks liegt unter dem laufenden Takt ein Strich #2563EB, 4 pt dick, so breit wie der Takt, mit der blauen Note (Kopf 14 pt) darauf; sie hüpft je Schlag ein Viertel weiter. Gespielte Takte behalten einen dunklen Strich #1E293B: so wächst die Treppe Takt für Takt im eigenen Notenblatt. Ohne Notenfoto bleibt die jetzige Anzeige. Nur anzeigen, wenn die Taktgrenzen sicher erkannt sind.
+Abnahme: Standbild Schlag 3 in Takt 11 zeigt den Strich unter Takt 11 und dunkle Striche unter 9 und 10.
+
+**Notenpult-D3 · p22b-gross-ueben-urteil: Frage und Antwort getrennt**
+Stört: Zwischen „War es sauber?“ und „Sauber/Nochmal“ liegen Aufnehmen, Tipps und Start.
+Lösung: Frage in den festen unteren Bereich, 8 pt über „Nochmal“. „Start“ und „Aufnehmen“ wandern nach oben in den scrollenden Teil. Fester Bereich höchstens 230 pt.
+Abnahme: Unten stehen direkt untereinander Frage, Nochmal, Sauber und sonst nichts.
+
+**Notenpult-D4 · 50-stueck: Note verdeckt die Klammer**
+Stört: Die kleine Note sitzt halb auf der blauen Klammer bei 9–16, wirkt verrutscht.
+Lösung: Note frei links der Klammer unter die Taktzahl setzen, Kopf 10 pt, 6 pt Abstand zur Klammer; dieselbe Stelle, an der bei 1–8 der Haken steht.
+Abnahme: Haken und Note stehen in einer Flucht, nichts überlappt.
+
+**Notenpult-D5 · 51-stueck-fahrplan: Tabelle statt Weg**
+Stört: 15 Zahlen gleicher Größe; man sieht nicht, dass es bergauf geht.
+Lösung: Je Woche eine Zeile von 48 pt mit Datum links und drei Stufenstrichen (28 × 4 pt), deren Lage nach rechts mit dem Tempo wächst; Zahl 15 pt darüber. Laufende Woche #2563EB mit Note, kommende #CBD5E1, „Auftritt“ am Ende 20 pt halbfett.
+Abnahme: Ohne eine Zahl zu lesen erkennt man den Anstieg bis zum 4. Februar.
+
+### Prüfer 2
+Gesehen: Blatt + 20 Einzelbilder (hell, dunkel, quer, kleines iPhone, größte Schrift).
+
+| leicht/modern | menschlich | eigenständig | Klarheit | Handwerk |
+|---|---|---|---|---|
+| 9 | 9 | 9 | 8 | 8 |
+
+- Klarheit 8: 16-ueben-klickt-schlag-1 bietet beim Spielen 13 Tippziele; „War es sauber?“ steht schon beim ersten Schlag da, der blaue Hauptknopf ist nicht Stopp.
+- Handwerk 8: Die Notenzeile in 15-ueben-vor-dem-spielen ist nur rund 20 pt hoch, vom Pult aus nicht lesbar, während die Treppe darunter 190 pt bekommt.
+- Stark: Viertelnote auf der Tempo-Treppe ist sofort die Marke; Klammern am Notenblatt; Querformat ist hervorragend ruhig.
+
+#### Aufgaben nach Wirkung
+
+**Notenpult-D1 – 16, 17-ueben-klickt, p03-dunkel, p36-klein**
+Stört: Beim Spielen zu viele Knöpfe, die Frage kommt zu früh.
+Lösung: Solange es klickt, verschwinden „Aufnehmen“, „War es sauber?“, „Nochmal/Sauber“, die Plus-Minus-Knöpfe und die untere Werkzeugleiste. Es bleiben Titel, Noten, Tempo, springende Note und ein blauer Knopf „Stopp“ (#2563EB, 64 pt hoch, volle Breite). Die Frage erscheint nach dem Stopp oder nach einem vollen Durchgang.
+Abnahme: Auf Bild 16 gibt es genau einen gefüllten Knopf und höchstens drei Tippziele.
+
+**Notenpult-D2 – 15, 16, 18, p35-klein-ueben**
+Stört: Noten zu klein zum Spielen.
+Lösung: Im Hochformat zwei Takte je Zeile statt vier, vier Zeilen, Zeilenhöhe der fünf Linien mindestens 30 pt; Treppe auf 90 pt Höhe verkleinern und Tempo samt Plus-Minus in eine Zeile daneben (Zahl 44 pt). Reicht der Platz nicht, zwei Zeilen zeigen und mit dem Takt weiterrücken.
+Abnahme: Fünf-Linien-Höhe mindestens 30 pt, die Noten nehmen mehr Höhe ein als die Treppe.
+
+**Notenpult-D3 (Markenzeichen) – 22-ueben-nach-sauber, 04-pult**
+Stört: Die Treppe ist stark, gibt aber beim Aufstieg nichts zurück.
+Lösung: Bei „Sauber“ hüpft die blaue Note in 0,45 s im Bogen auf die nächste Stufe, der Hals federt 6° nach; die verlassene Stufe wird #1E293B und klingt mit einem eigenen Ton, jede Stufe einen Tonleiterschritt höher. Tempo zählt 76 → 80 mit. Bei „Bewegung reduzieren“ nur Farbwechsel und Ton.
+Abnahme: Ein Zwischenbild zeigt die Note in der Luft zwischen zwei Stufen; das Endbild eine Stufe höher mit 80.
+
+**Notenpult-D4 – 04-pult, p01-dunkel-pult, p34-klein-pult**
+Stört: Zwei Fortschrittsanzeigen übereinander (Balken 1/9/17/25 und Treppe); unklar, welche was meint.
+Lösung: Balken direkt unter den Titel „Etüde in C“, 6 pt hoch, darunter „1 von 4 Abschnitten sauber“ 15 pt statt der Zahlen 1/9/17/25. Dann 28 pt Abstand, danach Abschnitt, 76 und Treppe als eine Einheit.
+Abnahme: Zwischen 76 und Treppe liegt kein Balken mehr; der Stücksatz ist ausgeschrieben.
+
+**Notenpult-D5 – 27-quer-klickt**
+Stört: Schlag 1 bleibt schwarz, während Schlag 3 blau klickt; sieht aus wie zwei aktive Schläge.
+Lösung: Betonter Schlag 1 in Ruhe gleiche Farbe #D3D8E2 wie die anderen, aber 6 pt statt 4 pt dick. Nur der klingende Schlag ist farbig.
+Abnahme: Auf Bild 27 ist genau ein Strich farbig, die übrigen drei sind grau.
+
+**Notenpult-D6 – 49-stuecke**
+Stört: „noch ohne Noten“ bricht um, darunter fünf leere Linien; ein Mangel ohne Ausweg.
+Lösung: Unterzeile „Christian Petzold · 1 von 4 sauber“; auf den leeren Linien mittig „Noten fotografieren“, 15 pt, #2563EB, antippbar.
+Abnahme: Einzeilige Unterzeile; die leere Notenzeile trägt den blauen Text.
+
+### Prüfer 3
+Leicht/modern 9 · Menschlich 9 · Eigenständig 9 · Klarheit 8 · Handwerk 8
+
+Gesehen: Blatt plus 19 Einzelbilder (Begrüßung, Pult, Ergebnis, Üben, Querformat, Metronom, Stimmgerät, Stücke, Tagebuch, Bezahlseite, dunkel, klein, größte Schrift).
+
+Begründung unter 9
+- Klarheit 8: Während das Metronom noch klickt, fragt die App schon "War es sauber?" und hebt "Sauber" blau hervor; "Stopp", die einzige Handlung in diesem Moment, ist grau (17-ueben-klickt-schlag-3, p23-gross-ueben-klickt).
+- Handwerk 8: Die Noten zum Üben sind im Hochformat nur rund 20 pt hoch. Vom Notenständer aus sind sie nicht lesbar, obwohl darunter die Treppe rund 170 pt belegt (15-ueben-vor-dem-spielen, p35-klein-ueben).
+
+Stark, bitte nicht anfassen: die Note, die von Stufe zu Stufe steigt und auch den Takt schlägt; die Klammern am Notenblatt; das Querformat (27).
+
+#### Aufgaben nach Wirkung
+**Notenpult-D1 · 17-ueben-klickt-schlag-3, p03, p23** – Frage kommt vor dem Ende des Spielens.
+Lösung: Solange es klickt: nur "Stopp" als blauer Hauptknopf #2563EB, volle Breite, 60 pt. "War es sauber?", "Nochmal", "Aufnehmen" und die untere Werkzeugleiste ausblenden. Nach Stopp oder letztem Takt erscheinen die zwei Antworten an derselben Stelle.
+Abnahme: Bild 17 zeigt genau einen gefüllten Knopf; Bild 18 zeigt genau die zwei Antworten.
+
+**Notenpult-D2 · 15, 16, 17, 18, p35** – Noten zu klein, Treppe zu groß.
+Lösung: Im Hochformat zwei Takte je Zeile statt vier, Notenlinien-Höhe 36 pt, Bereich etwa 250 pt hoch. Treppe auf 64 pt Höhe schrumpfen; beim Klicken nur die Schlagnote zeigen. Tempo mit Minus/Plus in eine Zeile, Zahl 40 pt.
+Abnahme: Notenköpfe sind mindestens 9 pt breit, alle acht Takte ohne Rollen sichtbar (klein: Rollen erlaubt).
+
+**Notenpult-D3 · 18-ueben-urteil-nach-stopp, 22-ueben-nach-sauber (Markenzeichen)** – Der Aufstieg ist die Idee der App, soll sich also wie einer anfühlen.
+Lösung: Bei "Sauber" hüpft die Note in 0,45 s im Bogen auf die nächste Stufe, die alte wird #1F2937, die Zahl zählt 76 → 80, dazu Tastimpuls und ein kurzer Ton, der mit jeder Stufe höher klingt (abschaltbar). "Nochmal": Note federt auf der Stelle. "Bewegung reduzieren": nur Farbwechsel.
+Abnahme: Zwischenbild zeigt die Note zwischen zwei Stufen; Zahl und Stufe stimmen danach überein.
+
+**Notenpult-D4 · 04-pult, p01-dunkel-pult** – Zwei Fortschrittsanzeigen untereinander (Balken mit 1, 9, 17, 25 und Treppe) ohne Erklärung; der Balken ist erst nach Nachdenken verständlich.
+Lösung: Balken direkt unter den Titel "Etüde in C" setzen, darunter "1 von 4 Abschnitten sauber" 15 pt #4B5563; dann erst "Läufe · Takte 9–16" mit 76 und Treppe. Zahlen 1/9/17/25 entfallen.
+Abnahme: Oben steht das ganze Stück, darunter nur der heutige Abschnitt.
+
+**Notenpult-D5 · 61-bezahlseite, p45-klein-bezahlseite** – Titel "NotaVolta Plus" verspricht nichts, darunter fünf Zeilen Kleingedrucktes und rechts oben "Beispielpreise".
+Lösung: Titel "Sicher bis zum Auftritt." 30 pt; die Note steht auf der obersten Stufe. Beide grauen Absätze zu "Metronom, Stimmgerät und Tagebuch bleiben gratis." 15 pt kürzen, Erinnerung unter den Knopf. "Beispielpreise" nur in Testfassungen.
+Abnahme: Höchstens eine graue Zeile zwischen Preisen und Knopf.
+
+**Notenpult-D6 · 49-stuecke** – Beim Stück ohne Noten stehen leere Notenlinien wie ein Ladefehler, "noch ohne Noten" bricht mit hängendem Punkt um.
+Lösung: Leere Linien durch die blaue Textzeile "Noten fotografieren" 17 pt mit Kamerasymbol ersetzen; Unterzeile nur "Christian Petzold · 1 von 4 sauber".
+Abnahme: Unterzeile einzeilig, keine leeren Notenlinien.

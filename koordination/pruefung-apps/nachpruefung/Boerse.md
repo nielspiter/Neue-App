@@ -474,3 +474,155 @@ Abnahme: Unterzeile in der Schalterzeile; unter der CSV-Zeile folgt nach 32 pt d
 Stört: Das Band läuft nur wenige Punkte neben den Zeilenpfeilen und dicht am Bildschirmrand; rechts wirkt es gedrängt.
 Lösung: Liste „So ist Ihr Bestand entstanden“ rechts 28 pt schmaler (Linien, Beträge, Pfeile). Band 14 pt breit, Außenkante auf dem 20-pt-Seitenrand, mindestens 12 pt Luft zu den Pfeilen. „85 Stück“ endet vor der Rundung.
 Abnahme: Weißer Streifen von mindestens 12 pt zwischen Pfeilen und Band; Band endet bündig mit den Linien der Abschnitte darunter.
+
+
+# Boerse (Belego) – Funktionsprüfung Runde 10, 26.12.
+Stand `d4ffd6ff8` gegen `155106432` (Leser, E1–E4) und `5fafe6ea1` (letzte Prüfung). Pfade ab `Apps/Boerse/Sources/`, V = `Views/`. Quelltext, Tests, Protokolle, Fotos gelesen, nichts bedient.
+**Neue Gegenprobe:** 316 Musterbelege, die der Bauer nicht hatte (Testdateien von „Portfolio Performance“, 33 Banken, EUR und CHF), gegen die Sollwerte aus deren Testcode. Gerechnet mit dem Python-Nachbau des Bauers, den ich vorher gegen `DokumentLeser.swift` gelesen habe. Es sind PDF-Texte; auf Fotos kann die Zeilenfolge abweichen.
+
+**Urteil: NICHT BESTANDEN.** 1 schwer (F1), 1 mittel (F2), 4 klein. E1 bis E4 sind behoben, die neue Oberfläche hat keine Funktion verloren. F1 und F2 sind älter, die 73 Belege des Bauers („0 falsch ohne Rückfrage“) zeigten sie nicht.
+
+## Offene Punkte
+**F1, schwer: Erkennt die App die Endsumme nicht, speichert sie falsche Gebühren und Steuern ohne Frage.**
+- Ursache: „zugunsten Konto-Nr. …“, „zulasten Konto-Nr. …“ (Consorsbank, ein Wort) und „Netto zugunsten IBAN“, „Zu Gunsten/Lasten IBAN“ (Consorsbank, Hello bank, Raiffeisen) fehlen in `summenMuster` (`DokumentLeser.swift:643-645`). Ohne Summe ist `abgleich` leer (`:354`), dann gibt es weder Frage noch Warnung (`:589-593`).
+- Consorsbank Verkauf 2021 (`Verkauf09`): vier Steuerzeilen, zusammen 110,08 €. Gelesen wird nur die erste je Steuerart (`:482-484`): **55,04 €**, „Speichern“ ist frei.
+- Consorsbank Verkauf 2023 (`Verkauf13`): „Handelsplatzkosten 1,95“ ist unbekannt (`:1020-1025`): **12,98 € statt 14,93 € Gebühr**, keine Frage.
+- Consorsbank Dividende in Dollar (`Dividende09`): Kurs verkehrt herum gerechnet, **Quellensteuer 2,69 € statt 1,88 €**, je Stück 0,72 € statt 0,50 €. Gefragt wird nur nach dem Bruttobetrag, vorgeschlagen sind 17,94 € statt 12,54 €. Ebenso `Dividende11`.
+- Raiffeisen `Dividende09`: 0,79 € Steuer, die KESt von 9,29 € fehlt; gefragt wird nur nach dem Betrag. `Kauf11`: 2,09 € „Transaktionsservice“ fehlen, gefragt wird nur nach der Art.
+- Auch bei Trade Republic: Ist die zweite Summe nicht mit auf dem Foto, gilt die Gebühr ungeprüft (Rest von E1).
+- Ausmaß: 10 von 28 Belegen der Consorsbank und alle 10 der Hello bank haben für die App keine Summe. Mindestens 8 Belege wurden still falsch gelesen.
+- **Lösung:** (1) `summenMuster` um `^(?:netto )?zu ?(?:gunsten|lasten) (?:konto|iban)` ergänzen. (2) Bei Kauf, Verkauf und Ausschüttung ohne erkannte Summe immer Gebühren fragen, bei Verkauf und Ausschüttung auch Steuern und Quellensteuer. (3) „handelsplatzkosten“ und „transaktionsservice“ als Gebühr aufnehmen. (4) Mehrere Zeilen derselben Steuer zusammenzählen, wenn die Summe nur so aufgeht. Mit (1), (2) und „handelsplatzkosten“ im Nachbau gegengeprüft: Alle genannten Fälle werden gefragt oder stimmen. Tests: die drei Consorsbank-Formen, eine „Zu Gunsten IBAN“, ein Beleg ohne Summe.
+
+**F2, mittel (älter): Zwei Belege in einem Durchgang, der zweite geht ohne Hinweis verloren.** Alle Seiten einer Kamera-Aufnahme oder eines PDF gelten als ein Beleg (V`ErfassenView.swift:70-73`, `DokumentLeser.swift:149-189`). Ablauf: zwei Käufe nacheinander scannen, „Fertig“. Der erste wird fehlerfrei gelesen, die App fragt nichts und meldet „Gespeichert“; der zweite fehlt im Depot. Ein Hinweis kommt erst ab drei Kennungen und nennt es dann fälschlich „Depotauszug“ (`:693-698`). Lösung: Nennt der Text zwei gültige Kennungen mit je eigenem Kurswert oder zwei Abrechnungsköpfe, je Beleg teilen; mindestens sagen „Hier sind mehrere Belege, bitte einzeln aufnehmen“ und keine Gratis-Auslesung zählen.
+
+**F3, klein: Beleg-Ausschnitt fliegt beim Öffnen winzig ein. Echter Fehler, keine reine Foto-Eigenheit.**
+- V`BelegAusschnitt.swift:215` bewegt bei jeder Änderung von `lage`. Darin steckt auch die Fenstergröße. Beim Öffnen misst iOS zuerst fast 0, dann die echte Breite; dieser Sprung wird 0,3 s lang mitbewegt. Das Foto passt dazu: 41 statt 372 Punkte breit, also rund 11 % des Wegs.
+- Der langsame Test-Mac hat ihn nur festgehalten. Dieselbe Ansicht ist auf den übrigen angesehenen Fotos richtig, danach steht der Ausschnitt also. Dass er hängen bleibt, ist nicht belegt; am iPhone einmal ansehen.
+- **Lösung, eine Zeile:** `.animation(ruhig ? nil : .easeInOut(duration: 0.3), value: feld)` statt `value: lage`. Dann bewegt nur der Wechsel des Felds; die Breite für das Band bewegt schon V`PruefBlatt.swift:133`. Ebenso V`PruefBlatt.swift:690` (`value: feld` statt `r`), das erklärt vermutlich das fehlende Band in Durchgang 3. Die Sperre „erste 0,6 s ohne Bewegung“ des Bauers hilft auf langsamen Geräten nicht sicher.
+
+**F4, klein (neu): Falscher Satz unter den Kennzahlen.** „Bisher ging nichts ab, darum ist es derselbe Betrag wie netto“ prüft nur die letzten 12 Monate (V`AusschuettungenView.swift:187,203-206`), oben steht aber das gewählte Kalenderjahr. Im Juni mit Gutschriften aus dem Vorherbst oder im Vorjahr sind die Beträge verschieden, und früher kann etwas abgegangen sein. Lösung: „In den letzten 12 Monaten wurde nichts abgezogen.“
+
+**F5, klein: Unmöglicher Tag und Storno.** „31.02.2026“ (Lesefehler) wird still zum 3. März (`DokumentLeser.swift:880-886`); Tage in der Zukunft werden nicht gefragt. „Storno der Wertpapierabrechnung“ wird als neuer Kauf gelesen; nur wenn das Original schon erfasst ist, warnt „Schon erfasst?“. Lösung: Tag auf Gültigkeit prüfen, Zukunft fragen, bei „Storno“ die Art fragen.
+
+**F6, klein (neu): Band nach dem Speichern einer Ausschüttung oder Gebühr.** Das Band führt vom neuen Beleg unter den Depotwert, obwohl sie dort nicht mitzählt (V`DepotView.swift:231-268`; früher lief die Bewegung nur, wenn die Zahl der Bestandsbelege stieg). Lösung: Band nur bei Kauf, Verkauf und Kapitalmaßnahme, sonst nur den Streifen zeigen.
+
+## E1 bis E4
+- **E1 behoben:** Kauf bei Trade Republic mit zwei „GESAMT“ ergibt 1,00 € Gebühr, Summe 485,80 €, keine Warnung. In der neuen Stichprobe fehlt die Gebühr nur bei zwei englischen Belegen; dort fragt die App nach fast allem. Rest siehe F1.
+- **E2 behoben:** 2.608 zu speichernde Zeilen aus allen Musterbelegen im Nachbau erzeugt, keine mit Name, IBAN oder langer Kontonummer. Alte Zeilen werden einmal beim Start gekürzt (`Models.swift:257`), Beträge bleiben, bei Fehler neuer Versuch.
+- **E3 behoben:** „3O.12.2026“ und „30.12.26“ neben einem Briefdatum: Frage. **E4 behoben:** „Keine Gebühren“/„Keine Steuern“ trägt 0 ein; bei Stückzinsen kein Vorschlag.
+- **Tag und Stück beim Kauf und Verkauf:** kein Beleg, der sich ohne Rückfrage mit falschem Tag oder falscher Stückzahl speichern ließe. Der Kurs ist nur über Stück × Kurs = Kurswert geprüft. Beim S Broker (`Verkauf02`, `03`) steht im PDF-Text der Abzug als Kurswert da; die App fragt nach Gebühr, Kurs und Steuern und warnt, markiert den Kurswert aber nicht. Bei Ausschüttungen nimmt die App den Zahltag, das Prüfprogramm oft die Wertstellung zwei bis fünf Tage später; das Feld heißt „Zahltag“, also richtig.
+
+## Oberfläche
+Eigene Zählung alt/neu: Tasten 65/66, Wege 5/5, Blätter und Meldungen 19/19, Eingaben 10/10, Schalter 2/2, Teilen und Wählen 3/3, Löschen 1/1. Alle Kennungen da (neu: `mitPlus`), kein Aufruf zum Speichern, Löschen oder Kaufen entfallen. Bereiche A bis T im Programmtext wiedergefunden. Datenfelder unverändert, alte Daten lesbar. Außer F3 hängt kein Inhalt an einer Bewegung, nur Schmuckbänder. Der dunkle Streifen im Lesemoment ist reine Optik.
+
+## Tests und Lauf
+- Namen 138, dann 158, jetzt 175; keiner entfallen. Vier alte Tests an neue Maße angepasst, keine Rechenerwartung geändert. Lücke: kein Beleg mit „zugunsten“, keiner ohne Summe mit falscher Gebühr, keiner mit zwei Abrechnungen.
+- **Lauf 51787187731 selbst gelesen:** grün, 175 Tests, 0 Fehler. `Apps/Boerse` (`6e8d35f19`) und `Packages` (`c7631cc2e`) gleich dem Programmstand. Lauf 51691796923 (158 Tests, 0 Fehler) passt zu `155106432`. Kern-Tests übersprungen. `check_strings.py`: Übersetzungen OK.
+- **Nur am iPhone prüfbar:** Kamera, echte Fotos, Bewegungen, VoiceOver, Kauf.
+
+## Design Runde 10 (Mittel 9/9/9/9/8)
+
+### Prüfer 1
+| leicht/modern | menschlich | eigenständig | Klarheit | Handwerk |
+|---|---|---|---|---|
+| 8 | 9 | 9 | 9 | 8 |
+
+Geprüft: Blatt + 22 Einzelbilder (hell, dunkel, klein, größte Schrift).
+Eindruck: Der Textmarker, der eine Belegzeile mit ihrer Bedeutung verbindet, ist ein starkes, eigenes Markenzeichen und erklärt den Nutzen ohne Text.
+Leicht 8, weil: 4b-pruefen zeigt dieselben Zahlen zweimal in zwei Kästen (11 Zeilen); der wichtigste Schritt wirkt wie ein Formular.
+Handwerk 8, weil: In 10-pruefen-groesste-schrift stößt die rote Zeile „Auf dem Beleg nicht erkannt“ an die Markierung und klebt an der Zeile darüber.
+
+#### Aufgaben nach Wirkung
+**Boerse-D1 – Prüfen: ein Beleg statt zwei Kästen** (4b-pruefen, 4c-pruefen-unsicher-dunkel, 12-320-pruefen-unsicher)
+- Stört: Kurs, Stück, Kurswert und Gebühr stehen doppelt; das Auge springt zwischen zwei Rahmen.
+- Lösung: Oben nur ein Ausschnitt des Belegfotos mit der gerade gewählten Zeile (Höhe 72 pt, je eine Nachbarzeile auf 40 % Deckkraft). Darunter ohne Rahmen die Werte, Zeilenhöhe 48 pt, Trennlinie 1 pt #DCE6E9, Zahl 20 pt. Marker #CFE7F1 verbindet beide wie bisher; Antippen einer Zeile schiebt den Ausschnitt mit.
+- Abnahme: Auf 4b ist nur ein gerahmtes Feld zu sehen, vom Beleg höchstens drei Zeilen; alle Werte und „Speichern“ passen ohne Rollen.
+
+**Boerse-D2 – Fehlende Angaben sauber setzen** (10-pruefen-groesste-schrift, 4c-pruefen-unsicher-dunkel)
+- Stört: Hinweis berührt die Markierung, Feld und Hinweis bilden einen Klumpen.
+- Lösung: 8 pt Abstand zwischen Feld und Hinweis, 24 pt bis zum nächsten Feld. Hinweis nur einmal über den fehlenden Feldern: „2 Angaben nicht lesbar“ (hell #A3195B, dunkel #F48FB8), Einzelhinweise entfallen. Vorschlag als eine Zeile „126,10 € übernehmen“, Rechnung „630,50 € ÷ 5“ 13 pt darunter.
+- Abnahme: Kein roter Text berührt den Marker; der Hinweis steht einmal im Bild.
+
+**Boerse-D3 – Mittlerer Menüpunkt wirkt immer ausgewählt** (3-depot, 5-ausschuettungen, 6-wissen, 7-ich)
+- Stört: „Erfassen“ ist gefüllt und farbig beschriftet, auch wenn man auf „Depot“ ist; der wirklich aktive Punkt ist nur schwarz.
+- Lösung: Beschriftung „Erfassen“ #5B676C wie die übrigen, gefülltes Feld bleibt. Aktiver Bereich: Symbol und Name #005A6B plus Markerstrich #CFE7F1, 28 × 8 pt, hinter dem Namen.
+- Abnahme: Auf jedem Bild trägt genau ein Name Farbe und Markerstrich.
+
+**Boerse-D4 – Markenzeichen im Depot nutzen** (3-depot, 3c-depotwert)
+- Stört: Auf dem Startbild ist der Marker nur Unterstreichung; dass jede Zahl zu einem Beleg führt, sieht man nicht.
+- Lösung: Antippen einer Position zieht den Marker von ihrer Zeile um den rechten Rand zur Summe (12 pt breit, 0,4 s) und blendet dort „85 × 128,40 €“ in 17 pt ein; zweites Antippen öffnet die Position. Beim ersten Start einmal mit der größten Position vorführen; bei „Bewegung reduzieren“ ohne Bewegung.
+- Abnahme: Ein Bild „Depot, Position gewählt“ zeigt den Marker von der Zeile bis zur Summe samt Rechnung.
+
+**Boerse-D5 – Bestand-Ansicht entflechten** (3e-position)
+- Stört: Marker und „85 Stück“ stehen neben zwei grauen Zeilen, der Bogen läuft dicht an den Pfeilen vorbei.
+- Lösung: „85 Stück × 128,40 €“ als eigene Zeile 20 pt unter die Summe; „39,9 % Ihres Depots · Stand 18.12.2026“ darunter 13 pt. Liste rechts 32 pt einrücken, Bogen 12 pt breit.
+- Abnahme: Zwischen Pfeilen und Bogen sind mindestens 12 pt frei; neben „85 Stück“ steht kein grauer Text.
+
+### Prüfer 2
+Noten: leicht/modern 9 · menschlich 9 · eigenständig 9 · Klarheit 9 · Handwerk 8
+
+Begründung
+- Leicht, menschlich, eigenständig: Das hellblaue Textmarker-Band, das eine Belegzeile mit ihrer Erklärung oder Summe verbindet, trägt die ganze App (1-begruessung, 4b-pruefen, 3e-position, 6-wissen). Weißer Grund, feine Linien, ein Hauptknopf.
+- Klarheit: „Stimmt das so?“ mit Beleg oben und Werten unten versteht man sofort.
+- Handwerk 8: In 10-pruefen-groesste-schrift klebt „Auf dem Beleg nicht erkannt“ am Wert darüber und berührt die Markierung. In 12-320-pruefen ist der Belegausschnitt sehr klein gesetzt. Im Lesebildschirm (4-erfassen-liest) bleibt die untere Hälfte leer.
+
+Aufgaben nach Wirkung
+**Boerse-D1** · 10-pruefen-groesste-schrift
+- Stört: Der rote Hinweis sitzt ohne Abstand unter „Datum wählen“ bzw. „Kurs eintragen“, die Markierung schneidet ihn an.
+- Lösung: 8 pt Abstand zwischen Wert und Hinweis, 20 pt zwischen zwei Feldern. Markierung endet 4 pt unter der Grundlinie des Wertes.
+- Abnahme: Zwischen Markierung und rotem Text ist ein weißer Streifen sichtbar; Handelstag und Kurs lesen sich als zwei Gruppen.
+
+**Boerse-D2** · 4-erfassen-liest (Markenzeichen)
+- Stört: Der spannendste Moment zeigt nur einen Rahmen und „Dokument wird gelesen …“, darunter leere Fläche.
+- Lösung: Das Band wandert zeilenweise über den Beleg. Jede gelesene Zeile läuft über das Band (#CFE6F0, 24 pt breit) in eine Liste darunter: Stück, Kurs, Kurswert, Gebühr, 17 pt, Zeilenhöhe 44 pt. Der Datenschutzsatz rückt mit 13 pt an den unteren Rand. Bei „Bewegung reduzieren“ erscheinen die Zeilen ohne Lauf.
+- Abnahme: Im Bild stehen unter dem Beleg mindestens zwei gelesene Werte, mit der markierten Zeile durch das Band verbunden.
+
+**Boerse-D3** · 12-320-pruefen
+- Stört: Die Belegzeilen oben sind deutlich kleiner als alles andere; genau sie soll man vergleichen.
+- Lösung: Belegausschnitt auf mindestens 13 pt Schriftwirkung vergrößern und nur drei Zeilen zeigen, Innenabstand oben und unten von etwa 20 auf 12 pt.
+- Abnahme: „EUR 630,50“ oben wirkt höchstens eine Stufe kleiner als „630,50 €“ unten.
+
+**Boerse-D4** · 2c-leer
+- Stört: Der gestrichelte Kasten mit vier grauen Wörtern ohne Werte sieht wie ein nicht geladenes Formular aus.
+- Lösung: Rechts in jede Zeile einen grauen Strich setzen (56 × 2 pt, #C9D6DB), in der Zeile „Kurswert“ das Band nach unten bis unter die Überschrift „Der erste Beleg macht den Anfang.“ führen.
+- Abnahme: Kasten und Überschrift sind durch das Band verbunden, jede Zeile hat eine sichtbare leere Wertstelle.
+
+**Boerse-D5** · 3-depot, 3-depot-dunkel
+- Stört: Die letzten drei Abschnitte des Anteilbalkens sind fast gleich blaugrün; Balken und Zeilen lassen sich dort kaum zuordnen.
+- Lösung: Stufen weiter spreizen: #00566A, #2F8596, #6FB0BC, #A3CDD5, #CFE4E9, Trennfugen 3 pt. Dunkel dieselbe Reihenfolge von hell nach dunkel.
+- Abnahme: Allianz, Siemens und Münchener Rück sind im Balken ohne Zählen unterscheidbar.
+
+### Prüfer 3
+| leicht/modern | menschlich | eigenständig | Klarheit | Handwerk |
+|---|---|---|---|---|
+| 9 | 9 | 9 | 9 | 8 |
+
+Gesehen: Blatt und 30 Einzelbilder (hell, dunkel, klein, 320 breit, größte Schrift, Französisch).
+Stark: Der Textmarker führt sichtbar von der Belegzeile zur Zahl im Depot. Dieses Markenzeichen erklärt zugleich die App. „Stimmt das so?“ mit Beleg oben und Werten unten ist vorbildlich.
+Handwerk 8 wegen 10-pruefen-groesste-schrift und 10-pruefen-sicher-groesste-schrift: Bezeichnung und Wert stehen ohne Gruppierung untereinander, der Marker berührt den roten Hinweis.
+
+#### Aufgaben nach Wirkung
+**Boerse-D1 · 10-pruefen-sicher-groesste-schrift**
+- Stört: „Handelstag / 18.11.2026 / Stück / 5 / Kurs / 126,10 €“ läuft in gleichem Abstand durch. Man sieht nicht, welche Zahl zu welchem Wort gehört, und das auf dem Prüfbildschirm.
+- Lösung: 2 pt zwischen Bezeichnung und Wert, 16 pt zwischen den Paaren, dazwischen eine Linie 1 pt #DCE6E9. Kurze Paare (Stück, Kurs, Gebühren) nebeneinander, sobald beide in eine Zeile passen.
+- Abnahme: Jedes Paar ist durch eine Linie getrennt; „Stück 5“ steht in einer Zeile.
+
+**Boerse-D2 · 10-pruefen-groesste-schrift**
+- Stört: Der hellblaue Marker unter „Datum wählen“ reicht in „Auf dem Beleg nicht erkannt“. Beide Hinweise kleben am Wert darüber.
+- Lösung: Marker nur hinter dem Wert „Datum wählen“, 4 pt Überstand oben und unten; Hinweis 8 pt darunter.
+- Abnahme: Zwischen Markerkante und rotem Text ist Weiß zu sehen.
+
+**Boerse-D3 · 4c-pruefen-unsicher, 4c-pruefen-gebuehr-offen**
+- Stört: „Weitere Angaben“ und „Verwerfen“ sind von der Fußleiste mittendurch geschnitten. Der Hinweis „Zum Speichern fehlt …“ wiederholt, was oben rot steht.
+- Lösung: Hinweiszeile über dem Knopf streichen, der Knopf selbst heißt im gesperrten Zustand „Handelstag und Kurs fehlen“ (17 pt, #3E5157 auf #DCE6E9). Tippen springt zum ersten fehlenden Feld.
+- Abnahme: Keine angeschnittene Zeile über der Fußleiste; der gesperrte Knopf nennt die Lücke.
+
+**Boerse-D4 · 4d-von-hand-voll**
+- Stört: „Speichern und weiter“ schwebt als dünner blauer Text links in der Leere und wirkt vergessen.
+- Lösung: Als Textknopf mittig direkt unter „Speichern“ in die Fußleiste, 17 pt halbfett, #00586B, Trefferfläche 44 pt.
+- Abnahme: Beide Speicher-Wege stehen zusammen unten.
+
+**Boerse-D5 · 5-ausschuettungen (Markenzeichen weiterführen)**
+- Stört: Der einzige Hauptbildschirm ohne den Marker; Säulen und Liste stehen unverbunden.
+- Lösung: Säule antippen: Der Marker (#D0E8F1, 24 pt breit) läuft von der Säule rechts am Rand zu den Gutschriften dieses Monats. Beim Öffnen ist der jüngste Monat gewählt, sein Betrag steht über der Säule.
+- Abnahme: Neues Bild zeigt Juli mit Marker auf 28.7., 24.7. und 16.7.

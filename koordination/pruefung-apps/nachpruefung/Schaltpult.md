@@ -649,3 +649,155 @@ Grundlage: Übersichtsblatt, 58 Einzelbilder in voller Größe, Vergleichsblätt
 
 **Schaltpult-D5 – Suche: Knopf sagt, was passiert** (05)
 - Stört: Die Suche läuft schon, der größte Knopf heißt trotzdem „Jetzt ist er an“. Lösung: Knopf „Neu suchen“, #FFFFFF mit Umriss 1,5 und Schrift #2F55EE, Größe und Stelle gleich. Abnahme: Der Knopf benennt eine Handlung.
+
+
+# Schaltpult (Zapuno) – Funktionsprüfung Runde 10, 26.12.
+**Urteil: BESTANDEN. Nichts Schweres und nichts Mittleres offen.** T1–T5 sind behoben. Neu: 2 kleine Punkte (U1, U2), keiner hält das Einreichen auf.
+
+**Stand:** Programmstand 3fa2ac553; der Kopf 0be5a8fd4 ändert nur Bilder. Kern und Proxy unverändert. Geprüft: ganzer Unterschied am Quelltext, Tests, Protokolle beider Anläufe, 24 Fotos. Nichts lief auf einem Gerät. Pfade ab `Apps/Schaltpult/Sources/`.
+**Lauf 51800772719 selbst gelesen:** Anlauf 1 rot (168 Tests, 1 Fehler), Anlauf 2 grün (168 Tests, 0 Fehler, 1 übersprungen), beide Prüfstand 5dc991f83. App-Ordner, `Packages` und `proxy` haben dieselben Git-Kennungen wie 3fa2ac553; anders nur `ci.yml`, `screenshots.yml`, `aktive_apps.txt`, `screenshots.sh`. Kern-Tests liefen nicht mit (Kern unverändert). `check_strings.py`: „Übersetzungen OK“.
+
+## T1–T5
+- **T1 behoben:** Ohne Meldung steht „Ton ein / aus“ auf Pult und Tafel (`TV/Store.swift:198`, `Views/StageSide.swift:31`); VoiceOver liest dort die Aufschrift, ohne „ein“ oder „aus“ (`Views/PultView.swift`, `MuteKey`).
+- **T2 behoben:** Wer als „aus“ galt und nicht antwortet, bekommt „Ob der Fernseher an ist, verrät er nicht.“ (`Store.swift`, `askPower`, `check`; `TV/Discovery.swift:262-275`). „Bereit“, „aus“ und „unklar“ schließen sich aus; ein anderer Fehler geht vor. Erst eine echte Antwort hebt es auf, auch das ist richtig.
+- **T3 behoben:** Zustimmung, Warten, Fehler und Ergebnis haben keine Schriftgrenze mehr.
+- **T4 behoben:** Das ausgeschaltete Beispiel sagt „Aus“ an, in der Prüfung ebenso.
+- **T5 behoben:** `LockHint` bricht die alte Uhr ab (`Views/TafelView.swift`).
+
+## Offen, beides klein
+- **U1 Die Suche bittet ums Einschalten, findet einen gerade eingeschalteten Fernseher aber meist nicht.** Beleg: `Views/SearchView.swift:72-73`; `Connector.swift:59-62`; `TV/Discovery.swift:139-151`. Jede Adresse wird genau einmal 0,6 s lang gefragt. Bei leerem WLAN sind das rund 7 s, danach wartet die App bis zur 8. Sekunde nur noch, obwohl „Fernseher wird gesucht“ dasteht. Ablauf: Der Nutzer liest „Bitte schalten Sie ihn ein“, tut es, seine Adresse war schon dran: „Nichts gefunden“. Bisher half „Jetzt ist er an“ sofort; das entfiel auf Bestellung. Klein, weil nach 8 s die richtige Frage („Ist der Fernseher an …?“) und „Nochmal suchen“ dastehen. · Lösung: In `Connector.search()` ohne Treffer von selbst weitersuchen, bis etwa 30 s vergangen sind, erst dann „Nichts gefunden“; das reine Warten entfällt. Ohne WLAN nicht wiederholen.
+- **U2 Foto aus der Mediathek: kein Zeichen, dass es lädt, und der Auslöser bleibt frei.** Beleg: `Views/LabelCameraView.swift:248-257` und `:216`; `Views/LabelScanView.swift:79-84`. Ablauf: Das gewählte Bild liegt in iCloud und lädt einige Sekunden, die Kamera sieht unverändert aus. Wer deshalb auslöst, startet eine Auswertung; kommt das Bild danach an, ersetzt es sie. War das erste Ergebnis schon da, verschwindet es, und eine zweite Gratis-Prüfung wird verbraucht. Die Kamera des Kerns zeigte das Laden auch nicht an; jetzt ist es eine eigene Seite und leicht zu lösen. · Lösung: beim Laden `isBusy = true` und ein Ladezeichen im Rahmen; ein spätes Bild verwerfen, wenn die Kamera nicht mehr offen ist (Ladeaufgabe in `onDisappear` abbrechen). In derselben Änderung: Kommt beim Auslösen kein Foto zustande (`:240-245`), blitzt es nur weiß; dort einen Satz zeigen.
+
+## Neues, durchgesehen ohne weiteren Befund
+- **Vor dem Senden:** Kamera und Mediathek gibt es erst nach der Zustimmung (`LabelScanView.swift:30`), der Kern prüft sie noch einmal. „Foto geht an OpenAI“ nimmt den Namen aus der Einstellung der App; das Blatt nennt Foto, Sprache, Land und Kennung wie das Datenblatt. Der Hinweis steht auch bei verbotener Kamera.
+- **Erlaubnis verweigert oder keine Kamera:** Satz, „Einstellungen öffnen“, Mediathek und Schließen sind da, der Auslöser ist gesperrt.
+- **Abbruch und App-Wechsel:** „Abbrechen“ beendet die Auswertung ohne Zählung und führt zur Kamera. Brach die Leitung im Hintergrund ab, wird einmal still wiederholt, mit derselben Regel wie im Kern. Fehler und schwache Fotos zählen nicht. Verbrauchte Gratis-Prüfungen führen vor dem nächsten Foto zur Bezahlseite, das letzte Ergebnis bleibt stehen. Doppeltipp auf den Auslöser: gesperrt.
+- **Kamera im Vergleich zum Kern Zeile für Zeile:** Blitz, Zoom, Scharfstellen, Wechsel und Foto gleich. Es fehlen nur Drehung auf dem iPad und Entfernung; beides nutzt Zapuno nicht (nur iPhone, Hochformat).
+- **Rahmen nachgerechnet:** 7 Bildschirme × 4 Satzhöhen: nichts überlappt, Rahmen mindestens 80 % der Breite.
+- **Suche:** Schließen startet sie nicht versehentlich neu (`begin()` prüft die oberste Seite). Eine stehende Suche gibt es nicht mehr.
+- **Fernseher aus:** „Stumm“ weicht dem Satz nur bei LG und Philips, wenn wirklich „aus“ gilt und die Leitung steht. Beim Beispiel und den Umschalt-Marken bleibt die Taste.
+- **Lautstärke:** Die Füllung ist genau der gemeldete Anteil, auf 0 bis 1 begrenzt; stumm, aus oder unbekannt: leer.
+- **Tastatur und Adresse:** Senden, Wischen, Pfeile und Tasten unverändert verdrahtet. Komma wird Punkt, höchstens 15 Zeichen, Löschen endet beim Loslassen und beim Verschwinden der Seite.
+- **Verlorene Funktion:** Alle Aufrufe von Seiten, Fernseher und Suche alt gegen neu gezählt: Es fehlt nur der bestellte Wegfall von „Jetzt ist er an“. Gespeicherte Daten: kein Format geändert. Keine Anzeige hängt an einer laufenden Bewegung.
+
+## Tests
+- 154 → 168: 14 neue, kein Name verschwunden, keine Erwartung gelockert. Der Test zum Einschalt-Satz prüft jetzt mehr Bildschirme als vorher.
+- **Roter erster Anlauf (`testNeuKoppelnUebergehtDenSchluessel`): kein Fehler der App gefunden, sehr wahrscheinlich ein stockender Mac; nicht bewiesen.** Gescheitert ist Zeile 860, das erste Verbinden. Dort gilt mit altem Schlüssel eine Grenze von 6 s (`TV/Clients.swift`, `LGClient.connect`), der Test dauerte aber 25,2 s. Rund 19 s lassen sich im Programm nicht erklären: Der Aufbau der Leitung wird nach 2,5 s abgebrochen. Eine Antwort, die vor dem Warten eintrifft, geht nicht verloren (`TV/TVSocket.swift`, `backlog`). Auch im grünen Anlauf stockte es: `testPfeileStehenGleichHoch`, eine reine Rechnung, brauchte 10,2 s, `testAdresseMitPunkttaste` 6,9 s.
+- **Die Vermutung im Baubericht trifft nicht:** „localhost“ war hier nicht die Ursache. „timeout“ kommt erst, wenn die Leitung schon steht; eine hängende Namensauflösung ergäbe „notReachable“. 127.0.0.1 würde diesen Fehler also nicht verhindern. · Empfehlung: beim Scheitern `tv.received` und die Dauer jedes Schritts in die Meldung schreiben, wie bei `testAbrissNachDemSenden`.
+- Lücken: U1, U2; `testGescheitertKostetNichts` prüft nur die Zählung, nicht, dass die Fehlerseite erscheint.
+
+**Nur am Gerät:** Livebild, Auslösen, Blitz, Zoom, Schärfe am echten Schild, iCloud-Foto, Festhalten auf der Adress-Tastatur, VoiceOver, LG/Philips in Bereitschaft, echte Auswertung, echter Kauf. **Inhaber:** unverändert (echte Fernseher, Anschrift für die Netzseiten, Datenschutz rechtlich, sein Ja zum Einreichen).
+
+## Design Runde 10 (Mittel 9/9/9/9/8)
+
+### Prüfer 1
+| leicht/modern | menschlich | eigenständig | Klarheit | Handwerk |
+|---|---|---|---|---|
+| 9 | 9 | 9 | 9 | 8 |
+
+Begründung: Drei Farben, drei Formen, ein gezeichneter Fernseher, der überall mitspielt: sofort wiedererkennbar und ohne Erklärung bedienbar. Kleines iPhone und größte Schrift (63, 81a, 50, 53) sind sauber gelöst.
+Handwerk 8: Das Minus der Ton-Säule klebt auf der Kante der Füllung (01-pult-ard, 50-gross-pult, 90-dunkel-pult), und im Dunkeln kippt das Gelb in ein schlammiges Oliv (90-dunkel-pult, 92-dunkel-tafel).
+
+#### Aufgaben nach Wirkung
+
+**Schaltpult-D1 · 90-dunkel-pult, 92-dunkel-tafel: Gelb wird Oliv**
+Stört: Die Ton-Fläche wirkt braun-oliv, die Füllung hebt sich kaum ab. Hell ist sie die fröhlichste Farbe der App.
+Lösung: Säule und Tasten #262A3A, Füllstand #FFD84D deckend, Zeichen auf der Säule #FFD84D, Zeichen auf der Füllung #10142C. Auf der Tafel Tasten #262A3A mit Zeichen und Wort in #FFD84D. Sender-Fläche unverändert.
+Abnahme: Auf keinem dunklen Bild ist ein Olivton zu sehen; der Füllstand leuchtet klar gelb.
+
+**Schaltpult-D2 · 01-pult-ard, 33-pult-ziffern, 50-gross-pult: Minus klebt auf der Füllkante**
+Stört: Bei Ton 18 liegt die Kante der gelben Füllung wenige pt unter dem Minus, das liest sich wie ein Fehler.
+Lösung: Füllung nicht als Fläche hinter den Tasten, sondern als eigener Pegelstreifen: 10 pt breit, 12 pt vom Außenrand der Säule, 32 pt Abstand oben und unten, Enden rund, Spur #FFE58A, Füllung #F5BE00. Plus, Zahl und Minus bleiben mittig auf ruhigem #FFF0B3. Gilt ebenso für 13-tastatur.
+Abnahme: Bei Ton 0, 18, 50 und 100 berührt keine Kante ein Zeichen oder die Zahl.
+
+**Schaltpult-D3 · 01-pult-ard, 02-tafel, 04a-geraete-ard: der Fernseher als Markenzeichen**
+Stört nichts, aber das stärkste Element zeigt bisher nur ein Wort. Es soll jede Taste sichtbar beantworten.
+Lösung: Der gezeichnete Fernseher spiegelt 0,8 s lang die gedrückte Taste: Lauter füllt den Bildschirm von unten in #FFD84D bis zum neuen Wert mit der Zahl in 34 pt; Senderwechsel schiebt das neue Senderwort in Laufrichtung hinein; Pfeil lässt einen 14-pt-Punkt #2F54EB in die Richtung laufen; OK lässt ihn einmal aufgehen. Danach zurück zum Sendernamen. Keine neuen Elemente, bei „Bewegung reduzieren“ nur Wechsel ohne Lauf.
+Abnahme: Je ein Standbild für Lauter, Sender vor, Pfeil rechts und OK zeigt vier klar verschiedene Bildschirme im selben Gehäuse.
+
+**Schaltpult-D4 · 05-suche: untere Hälfte tot, Suche und Auswege gleich laut**
+Stört: Drei gleichrangige Zeilen direkt unter dem Titel, darunter rund 270 pt leer; das wichtigste Wort „einschalten“ ist klein und grau.
+Lösung: Fernseher von 225 auf 270 pt Breite, „Bitte schalten Sie ihn ein.“ in 20 pt #10142C. Die drei Zeilen an den unteren Rand setzen (letzte Zeile 24 pt über dem sicheren Bereich), im Daumenbereich.
+Abnahme: Fernseher und Titel stehen in der oberen Hälfte, die drei Zeilen enden unten, kein leeres Feld unter der letzten Zeile.
+
+**Schaltpult-D5 · 14-ich: Kaufknopf beherrscht die Einstellungen**
+Stört: Hellblaue Fläche und voller blauer Knopf darunter erzählen dasselbe und stapeln sich.
+Lösung: Eine Fläche #E1E8FF, 88 pt hoch, ganz antippbar: links „Ein Fernseher gratis“ (20 pt halbfett) und „Noch 3 von 3 Schildern gratis“ (15 pt), rechts „Voll ansehen“ in #2F54EB mit Pfeil. Der volle Knopf entfällt.
+Abnahme: Kein vollflächiger blauer Knopf auf „Ich“; „Alle Daten löschen“ ist ohne Scrollen ganz lesbar.
+
+### Prüfer 2
+Gesehen: Blatt + 20 Einzelbilder (hell, dunkel, klein, 320, größte Schrift).
+
+| leicht/modern | menschlich | eigenständig | Klarheit | Handwerk |
+|---|---|---|---|---|
+| 9 | 9 | 9 | 9 | 8 |
+
+- Handwerk 8: In 01-pult-ard klebt das Minus genau auf der Kante der gelben Füllung und sieht wie ein Anzeigestrich aus; in 90-dunkel-pult und 92-dunkel-tafel wird das Gelb zu schlammigem Oliv.
+- Stark: Drei Farben, drei Aufgaben; der kleine Fernseher antwortet auf jede Taste; große Schrift und 320 pt sitzen vorbildlich.
+
+#### Aufgaben nach Wirkung
+
+**Schaltpult-D1 – 90-dunkel-pult, 92-dunkel-tafel, 90b-dunkel-lauter**
+Stört: Oliv #3E3500 und Weinrot #4C2333 wirken schmutzig und schwer, die helle Fassung lebt von klaren Farben.
+Lösung: Alle Tastenflächen dunkel einheitlich #1B2030. Farbe nur in Zeichen und Füllung: Ton #FFD95A, Sender #FFA195, Kreuz #7F9BFF. Tonfüllung #FFD95A mit 100 % Deckkraft, Zeichen darauf #10142A.
+Abnahme: Keine olivfarbene oder weinrote Fläche mehr; die Tonfüllung leuchtet gelb wie im Hellen.
+
+**Schaltpult-D2 – 01-pult-ard, 20-pult-ruhe, 63-klein-pult, 81-320-pult**
+Stört: Minus und Füllkante fallen bei Lautstärke 18 zusammen.
+Lösung: Plus und Minus als feste Tasten mit 56-pt-Kreis in Weiß, 70 % Deckkraft, 12 pt vom oberen und unteren Rand; die Füllung läuft dahinter durch. Obere Füllkante gerundet, Radius 12 pt.
+Abnahme: Das Minus ist bei 18, 20 und 25 vollständig in seinem Kreis lesbar, nie Teil der Kante.
+
+**Schaltpult-D3 (Markenzeichen) – 35a-pult-lauter, 35-pult-pfeil, 03a-apps-geoeffnet**
+Stört: Der kleine Fernseher antwortet erst im Nachhinein und nur mit einem Zeichen; das könnte die Seele der App sein.
+Lösung: Jeder Tastendruck fliegt sichtbar ins Bild: Aus der gedrückten Taste löst sich ein 14-pt-Punkt in ihrer Farbe und landet in 0,25 s im Fernseher; dieser wippt 3° auf seinen Beinen, erst dann erscheint die Antwort (Sendername, Tonstand als Zahl 34 pt über gelber Füllung, Pfeil). Antwortet der Fernseher nicht, prallt der Punkt ab und fällt nach unten weg. Bei „Bewegung reduzieren“ nur die Antwort.
+Abnahme: Ein Zwischenbild zeigt den Punkt auf dem Weg; 35a zeigt „18“ statt des Lautsprechers; ein Bild ohne Verbindung zeigt den Punkt außerhalb des Fernsehers.
+
+**Schaltpult-D4 – 02-tafel, 52-gross-tafel, 92-dunkel-tafel**
+Stört: Drei Senderkreise in derselben Farbe wie die Wipptaste; der laufende Sender ist nicht erkennbar. „Gesperrt“ sagt nicht, was gesperrt ist.
+Lösung: Laufender Sender kräftig #FFB3A7 mit 2-pt-Rand #10142A, die anderen weiß mit 1-pt-Rand #C9CCDA. Schloss-Text „Ansicht gesperrt“, 15 pt; bei Platznot zweizeilig.
+Abnahme: ARD hebt sich deutlich von ZDF und NDR ab und passt zum Bild im Fernseher.
+
+**Schaltpult-D5 – 04-geraete, 05-suche**
+Stört: Untere Hälfte leer, bei der Suche bleibt der Nutzer ohne Zeichen, dass noch gesucht wird.
+Lösung: Suche: Fernseher 260 pt breit, Balken und Kreis wandern langsam; darunter „Suche im WLAN …“ 15 pt #5C6080, Block senkrecht mittig, die drei Auswege unten 24 pt über dem Rand. Geräte: Zeilen 128 pt hoch, Fernseher 92 pt breit.
+Abnahme: Kein leerer Bereich über 200 pt auf 05-suche; die drei Zeilen liegen in Daumennähe.
+
+**Schaltpult-D6 – 07-bezahlseite**
+Stört: Drei leere Farbfernseher sagen nichts; dabei ist „mehrere Fernseher“ genau der Kaufgrund.
+Lösung: In die Bildschirme „Wohnen“, „Schlafen“, „Küche“ schreiben, 13 pt halbfett; Breite je 104 pt, zusammen volle Textbreite.
+Abnahme: Drei beschriftete Fernseher füllen die Zeile von Rand zu Rand, kein Wort abgeschnitten.
+
+### Prüfer 3
+Leicht/modern 9 · Menschlich 9 · Eigenständig 9 · Klarheit 9 · Handwerk 8
+
+Gesehen: Blatt plus 18 Einzelbilder (Pult, Ziffern, Tastatur, Suche, Typenschild, Ich, Bezahlseite, dunkel, klein, 320, größte Schrift). Der dünne graue Rahmen auf den "klein"- und "320"-Bildern gilt als Prüfrahmen, nicht als Mangel.
+
+Begründung unter 9
+- Handwerk 8: Das Minuszeichen der Lautstärke liegt genau auf der Oberkante der gelben Füllung. Es sieht wie ein Strich an der Kante aus, nicht wie eine Taste (01-pult-ard, 20-pult-ruhe, 63-klein-pult). Im Dunkeln wird Gelb zu schmutzigem Oliv (90-dunkel-pult).
+
+Stark, bitte nicht anfassen: der kleine Fernseher als Anzeige, die drei Farben Sender/Ton/Steuerkreis, das graue Pult bei ausgeschaltetem Gerät.
+
+#### Aufgaben nach Wirkung
+**Schaltpult-D1 · 01-pult-ard, 13-tastatur, 63-klein-pult** – Füllstand und Minus stören sich.
+Lösung: Die Füllung bekommt einen eigenen Platz: senkrechter Pegel 8 pt breit am rechten Innenrand der gelben Taste, 20 pt Abstand oben und unten, Füllung #FFD84D auf #FFF7CF. Die gelbe Taste selbst bleibt einfarbig #FFEFB0. Plus, 18 und Minus unverändert.
+Abnahme: Bei Lautstärke 0, 18 und 100 berührt der Pegel kein Zeichen.
+
+**Schaltpult-D2 · 90-dunkel-pult, 90b-dunkel-lauter** – Tontaste oliv-braun, Sendertaste weinrot; das helle Vorbild ist frisch, das dunkle schwer.
+Lösung: Tasten im Dunkeln neutral #1C1F2B, Farbe nur in Zeichen, Beschriftung und Pegel: Sender #FF9E92, Ton #FFD84D, Kreis #7F9BFF.
+Abnahme: Keine braune oder olive Fläche mehr; die drei Bereiche bleiben an der Zeichenfarbe erkennbar.
+
+**Schaltpult-D3 · 01-pult-ard, 03a-apps-geoeffnet (Markenzeichen)** – Der kleine Fernseher zeigt den Sender, antwortet aber nicht sichtbar auf die Tasten.
+Lösung: Jede Taste spielt 0,6 s auf dem Schirm: Lauter = gelber Balken steigt von unten mit Zahl, Sender = neuer Name rollt von unten ein, Pfeil = Pfeil wandert in Druckrichtung, OK = blauer Punkt pulst. Danach zurück zum Sendernamen. Mit leichtem Tastimpuls; bei "Bewegung reduzieren" nur Wechsel ohne Fahrt.
+Abnahme: Bilder direkt nach Druck zeigen vier verschiedene Schirmbilder.
+
+**Schaltpult-D4 · 07-bezahlseite, 97-dunkel-bezahlseite** – Zwei Häkchenzeilen klein, Kleingedrucktes 13 pt grau; der Satz unter dem Knopf bricht mit einem einzelnen Wort um.
+Lösung: Vorteile 17 pt Medium. Satz kürzen auf "Einmal 19,99 €, danach nichts mehr." in einer Zeile, 15 pt #5B6080. Fernseher auf 96 pt Breite, sodass die drei die Inhaltsbreite füllen.
+Abnahme: Kein Einzelwort in der letzten Zeile; Schirme schließen rechts mit den Preisfeldern ab.
+
+**Schaltpult-D5 · 25-suche-gefunden** – Nach dem Fund stehen noch vier gleich starke Zeilen da; die wichtigste Handlung ist ein kleiner Knopf rechts.
+Lösung: Name und Adresse mittig unter "Gefunden", darunter Knopf "Verbinden" in voller Breite, 60 pt hoch, #2F55EF. Die vier Zeilen unter "Anderen Weg wählen" einklappen.
+Abnahme: Ein Hauptknopf, höchstens eine Nebenzeile.
+
+**Schaltpult-D6 · 14-ich** – "Alle Daten löschen" steht halb ausgeblendet am unteren Rand und wirkt gesperrt.
+Lösung: Blauen Kasten und Knopf zu einer Zeile "Zapuno Voll · ein Fernseher gratis" mit Pfeil (64 pt) zusammenlegen; so rückt die Liste rund 100 pt hoch.
+Abnahme: Löschzeile ist ohne Rollen voll lesbar in #C0281C.

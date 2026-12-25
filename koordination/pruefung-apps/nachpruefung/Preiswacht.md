@@ -387,3 +387,147 @@ Abnahme: Beide Knöpfe ganz sichtbar, ohne zu scrollen.
 Stört: Der Textknopf heißt genau wie der Reiter und liest sich als Zustand.
 Lösung: „Ich habe es gekauft“ (EN „I bought it“, FR „Je l’ai acheté“, PL „Mam to już“), 17 pt, #007C82 wie bisher, gleiche Stelle, Tippfläche 44 pt.
 Abnahme: Knopf und Reiter tragen verschiedene Wörter.
+
+
+# Preiswacht (LimitBell) – Funktionsprüfung Runde 9, 26.12.
+`998ddd0e8` gegen `41c69b411` · Pfade ab `Apps/Preiswacht/`, V = `Sources/Views/`. Quelltext, Tests, Protokolle und Fotos gelesen, Maßstab nachgerechnet; nichts am Gerät bedient.
+
+**Urteil: NICHT BESTANDEN. Ein mittlerer Punkt (S1), nichts Schweres, sechs kleine.** O16 bis O21 sind behoben.
+
+## Neue Punkte
+| ID | Schwere | Befund, Beleg, Ablauf | Lösung |
+|---|---|---|---|
+| S1 | **mittel** | **Nach einem geholten Link gibt es im Reiter „Foto“ keine Kamera mehr.** V`AddWatchView.swift:102,212,319`: Sobald das Formular steht, verschwinden „Foto aufnehmen“ und „Foto auswählen“; „Neues Foto“ kommt nur, wenn vorher schon fotografiert wurde (`hadPhoto`). Ablauf: Link holen, „Auf dieser Seite steht kein lesbarer Preis“ (Foto 28), auf „Foto“ tippen, um das Preisschild oder ein Bildschirmfoto zu nehmen: Der Reiter wechselt, sonst passiert nichts. Vorher stand dort ein Kamera-Knopf (alt `:309`). Heute hilft nur „Abbrechen“ und neu anfangen, dabei ist alles Eingetragene weg. Der Baubericht nennt die Funktion „da“, der Entwurf verlangt „nichts fällt weg“ | In `:319` `if hadPhoto \|\| way == .photo`. Beschriftung ohne früheres Foto „Foto aufnehmen“ (`add.camera`). Der Link bleibt beim Lesen schon erhalten |
+| S2 | klein | **„Bitte wählen“ ohne Auswahl.** Schließt man das Blatt „Welche Ausführung?“ ohne Wahl, bleibt die Meldung stehen, aber nichts öffnet das Blatt wieder (V`AddWatchView.swift:183,371,456`). Früher ging es über „Preis von der Seite holen“. Umweg: ohne Preis anlegen, dann bietet die Wache „Ausführung wählen“ an | Ausführungen merken und unter der Meldung „Ausführung wählen“ zeigen |
+| S3 | klein | **„Noch nicht billiger.“ auch bei Käufen, die nie geprüft wurden** (V`BoughtView.swift:129-131`), etwa ohne Link oder vor der ersten Prüfung. Das weiß die App nicht. Bei einem Kauf ohne Link steht direkt darunter „Ohne Link nicht geprüft“ | Wenn `!kenntHeute(w)`: eigener Titel, z. B. „Kauf eingetragen.“, in 8 Sprachen |
+| S4 | klein | **Dieselbe Messung mit zwei Beträgen.** „Gekauft“ zeigt den Verlauf ohne Versand (V`BoughtView.swift:317`), die Seite des Kaufs mit (V`WatchDetailView.swift:320`). Beispiel mit 4,90 € Versand: 70,10 € in der Liste, 75 € auf der Seite, dort ohne Erklärung. Die Erstattung rechnet überall gleich und richtig ohne Versand | Nach dem Kauf überall ohne Versand, auch „Tiefster Preis“ (`:315`) und Kopfleiste (`:71`) |
+| S5 | klein | **Gratis kein Hinweis mehr, dass Mitteilungen aus sind** (V`WatchListView.swift:67`). So war es vorgegeben. Die Erinnerung zwei Tage vor Ende der Rückgabe kommt aber auch gratis (`WatchService.swift:257`) und fällt nun still aus; `STORE.md:16` verspricht sie ohne Bedingung | Hinweis unter „Gekauft“, wenn Mitteilungen aus sind und eine Frist läuft; in `STORE.md` „wenn Mitteilungen erlaubt sind“ |
+| S6, alt | klein | **`STORE.md` verspricht: „Ladenpreise aktualisieren Sie mit einem neuen Foto“** (`:11,18` und Übersetzungen). Ein Foto legt immer eine neue Wache an (einzige Stelle: V`AddWatchView.swift:404`) und kann dafür den Gratis-Platz kosten. In einer Wache geht nur „Preis eintragen“. Das Beispielfoto 10 zeigt zwei Foto-Messungen in einer Wache, die so nicht entstehen. In Runde 8 übersehen | Text: „halten Sie von Hand aktuell“; im Beispiel die zweite Messung als „von Hand“ (`ShotDemo.swift`, Laufschuhe) |
+| S7 | klein | **Langer Name nirgends ganz zu lesen.** Auch die Wache kürzt jetzt auf zwei Zeilen (V`Stil.swift:249`), vorher stand er dort ganz. Shop-Namen unterscheiden sich oft erst am Ende („… 128 GB“, „… 256 GB“). So vorgegeben; VoiceOver liest ihn ganz | Auf der Wache Titel ohne Zeilengrenze oder langes Drücken zeigt den vollen Namen |
+
+## Fotos 15 und 21: nur Foto-Eigenheit, kein Fehler der App
+- **15:** Zwischen Lauf 3 (Fenster da, Seite leer) und Lauf 4 (Seite da, Fenster fehlt) ist im Quelltext der App nur eine Zeile anders: eine Wartezeit, die es nur für Fotos gibt (V`WatchDetailView.swift:431-436`). Im normalen Gebrauch ist die Seite nie versteckt (`:22`), und Griff und Foto rufen dieselbe Funktion auf. Die kommt in Lauf 3 sichtbar zum Ziel: „Wunschpreis“, 75, Abbrechen, Sichern.
+- **21:** Text und Knopf stehen gegenüber Lauf 3 rund 100 Punkte tiefer und laufen unten aus dem Bild: Das Blatt fährt noch hoch. Lauf 3 und Foto 44 (kleines iPhone) zeigen es fertig mit beiden Knöpfen. Der Text rollt, die Knöpfe sind fest; sie können im fertigen Blatt nicht hinausrutschen.
+- Für einen vollständigen Satz bei beiden Fotos fest 2 bis 3 s warten. Für die Freigabe der Funktion nicht nötig.
+
+## Alte Punkte
+O16 `Models.swift:467-485`, auch gespeicherte http-Adressen laden jetzt verschlüsselt · O17 V`AddWatchView.swift:371-374`, gesperrt, beschriftet, Ansage · O18 `:17,437,530`, eigener Name bleibt, ersetzter Preis wird genannt · O19 Datei liegt in der gebauten Erweiterung, Test liest sie dort · O20 Leerzeichen, „Retour t/m“, Anrede in ES und IT einheitlich · O21 V`Einstieg.swift:71`.
+
+## Funktionen, eigene Liste gegen den neuen Quelltext
+- **Vorhanden und verdrahtet:** Einstieg; Wache mit Treffer, Shop-Knopf, Aktualisieren, Löschen, leerem Anfang, Zähler und Gratis-Grenze; Teilen aus Safari; Wunschpreis ziehen, tippen, VoiceOver; Zeitraum; Shops öffnen, entfernen, hinzufügen, aufklappen; Ausführung, „ab“-Preis, Währungsfrage und Neubeginn; Prüfen; Preis eintragen, löschen, Rückgängig 5 und 20 s; Versand; Kauf aus Wache und neu, Shopwahl, Frist; Erstattung kopieren und teilen; erledigt, löschen; Bezahlseite mit Kauf, Wiederherstellen, Fehler, Testzugang; „Ich“ mit allen Zeilen, Sprachen, Alles löschen.
+- **Verloren oder schlechter:** nur S1, S2, S5, S7. Kleine Umwege: Weitere Käufe haben „Erstattung anfragen“ erst auf ihrer Seite; nach einem Foto wird ein eingefügter Link erst beim Anlegen geprüft statt vorher.
+- **Alte Daten:** Speicherfelder unverändert, alte Käufe und Links lesbar. Alte Wachen ohne neue Lesezeit zeigen die frühere Prüfzeit.
+- **Bewegung:** Treppe, Saite und Klammer landen auch bei Abbruch, Seitenwechsel und „Bewegung reduzieren“ im Endbild (V`Treppen.swift`, `play`; V`BoughtStairs.swift`, `onAppear`). Keine Anzeige bleibt nach dem Quelltext leer.
+- **Nachgerechnet:** neuer Maßstab und Ziehen mit 200.000 Zufallsfällen in sieben Bildgrößen: keine Stufe außerhalb des Bilds, Reihenfolge stimmt, Abstand 11 eingehalten, gezogener Preis stimmt auf den Schritt.
+- **Ehrlichkeit sonst:** Prüfzeit nennt nur gelesene Preise, Gescheitertes heißt so, im Hintergrund nur mit Plus und wenn iOS es erlaubt. Zustimmung, Datenblatt, Bezahlseite stimmen mit dem Quelltext.
+
+## Tests und Lauf
+CI 51766146522 selbst gelesen: grün im ersten Anlauf, **103 Tests, 0 Fehler**. App-Ordner und `Packages` von `d83ec4b72`, `998ddd0e8` und `2d787459e` haben dieselbe Git-Kennung. Fotolauf 51766271865 grün. Namen 89 → 103: 14 neu, keiner weg. Geänderte Erwartungen folgen der neuen Vorgabe. Lockerer ist nur die gemeinsame Prüfzeit (bis 2 Minuten statt gleicher Text), sachlich richtig. `check_strings.py`: OK, die Hinweise „unbenutzt“ zu dieser App sind Fehlalarme. Kein Test deckt den Wechsel der Reiter nach einem Link ab, darum blieb S1 unbemerkt. Kern-Tests übersprungen, Kern unverändert.
+
+**Nur am iPhone:** Wischen, Ziehen, Zurückwischen, Zeitraum-Menü, VoiceOver, echte Shops, Mitteilungen, Kauf.
+
+## Design Runde 9 (Mittel 9/9/9/8/9)
+
+### Prüfer 1
+| leicht/modern | menschlich | eigenständig | Klarheit | Handwerk |
+|---|---|---|---|---|
+| 9 | 9 | 9 | 8 | 9 |
+
+Geprüft: Blatt + 21 Einzelbilder (hell, dunkel, klein, größte Schrift).
+Eindruck: Preistreppe, die auf ein gelbes Seil fällt; bei Erreichen gibt das Seil nach. Das ist ein echtes, sofort verständliches Markenzeichen.
+Klarheit 8, weil: 07-wache-mit-problemen meldet groß „2 Preise bewacht.“, obwohl einer blockiert ist, einer keinen Link hat und Mitteilungen aus sind. Die roten Hinweise sagen nicht, was zu tun ist.
+
+#### Aufgaben nach Wirkung
+**Preiswacht-D1 – Ehrlicher Titel und Ausweg bei Störung** (07-wache-mit-problemen)
+- Stört: Titel und rote Zeilen widersprechen sich; kein Schritt zur Lösung.
+- Lösung: Titel zählt nur wirklich geprüfte Wachen, z. B. „1 von 3 geprüft.“ 30 pt. In der Zeile statt rotem Satz die Handlung in Grün #007C82, 17 pt: „Link einfügen“ bzw. „Preis eintragen“; Grund davor in 15 pt #5A6478 („Shop blockiert“, „Ohne Link“). Nicht geprüfte Wachen: Treppe gepunktet #9AA3B5 wie im leeren Zustand 02.
+- Abnahme: In 07 trägt jede gestörte Zeile genau eine grüne Handlung und eine gepunktete Treppe; Titel nennt keine ungeprüfte Wache als bewacht.
+
+**Preiswacht-D2 – Abstand zum Seil im richtigen Verhältnis** (probe-19-langer-name-wache, 03-wache)
+- Stört: 1.184,50 € Abstand sieht in der kleinen Grafik kaum weiter aus als 5 € bei den Kopfhörern; das Bild sagt nicht, was nah ist.
+- Lösung: Seil in allen Zeilen auf gleicher Höhe (28 pt unter dem Startpunkt). Punkt-Höhe über dem Seil = verbleibender Abstand geteilt durch heutigen Preis, 0 % = auf dem Seil, ab 30 % = ganz oben (Mindestabstand 3 pt). Zeilen nach diesem Anteil sortieren.
+- Abnahme: In 03 liegt der Punkt bei Kopfhörern (2 %) fast am Seil, bei Laufschuhen (17 %) deutlich höher.
+
+**Preiswacht-D3 – Hauptknopf erst laut, wenn der Preis da ist** (08-detail-oben, probe-36-klein-detail, probe-11)
+- Stört: Der volle Knopf „Zu shop-c.example“ drängt zum Kauf, obwohl die App gerade zum Warten rät.
+- Lösung: Vor Erreichen als Umrissknopf: Fläche weiß, Rand 1,5 pt und Text #007C82, Höhe 52 pt. Gefüllt nur im Zustand 16-detail-treffer. „Ich habe es gekauft“ bleibt.
+- Abnahme: Auf 08 ist nur das gelbe Preisfeld farbig gefüllt (neben dem Plus unten).
+
+**Preiswacht-D4 – Der Treffer als großer Moment** (04-wache-treffer)
+- Stört: Außer der Delle im Seil sieht der wichtigste Bildschirm fast aus wie jeder Tag; die Ersparnis fehlt.
+- Lösung: Unter „75 €“ halbfett 20 pt „18,90 € weniger als am 18. Nov.“; Seil 6 pt statt 4 pt, Delle 40 pt tief, Punkt 20 pt. Beim Öffnen fällt der Punkt einmal ins Seil und federt (0,6 s, bei „Bewegung reduzieren“ still). Übrige Liste 24 pt tiefer.
+- Abnahme: Ersparnis steht im Bild, Delle ist doppelt so tief wie heute.
+
+**Preiswacht-D5 – Foto-Bildschirm füllen** (17-anlegen-foto)
+- Stört: Das Preisschild schwebt klein in viel Leere, der Zweck steht erst ganz unten.
+- Lösung: Schild auf 320 pt Breite, „Preisschild oder Bildschirmfoto“ 20 pt halbfett direkt unter die Reiter; „Beispiel“ bleibt unter dem Schild.
+- Abnahme: Abstand Reiter–Text 24 pt, Schild füllt die Breite bis auf die Ränder.
+
+### Prüfer 2
+Noten: leicht/modern 9 · menschlich 9 · eigenständig 9 · Klarheit 9 · Handwerk 8
+
+Begründung
+- Leicht, menschlich, eigenständig: Die Preistreppe, die auf der gelben Wunschlinie landet und sie eindrückt (01-willkommen, 04-wache-treffer), ist ein echtes Markenzeichen und erklärt die App ohne Worte.
+- Klarheit: „noch 1,90 € bis 75 €“ ist in zwei Sekunden verstanden, auch dunkel und klein.
+- Handwerk 8: In probe-11-groesste-schrift-detail klebt „Shops“ direkt unter „Seit 18. Nov.“, ohne erkennbaren Abschnitt. In 39-gekauft-leer schwebt eine unbeschriftete Zeichnung in viel Leere.
+
+Aufgaben nach Wirkung
+**Preiswacht-D1** · probe-11-groesste-schrift-detail
+- Stört: Zeitraum-Auswahl und Überschrift „Shops“ sitzen ohne Abstand aufeinander und wirken wie eine Zeile zu viel.
+- Lösung: 32 pt Abstand über „Shops“ (in allen Schriftgrößen mindestens 28 pt), 6 pt zwischen „Shops“ und „Prüft auch im Hintergrund“.
+- Abnahme: Zwischen „Seit 18. Nov.“ und „Shops“ passt sichtbar eine leere Zeile.
+
+**Preiswacht-D2** · 39-gekauft-leer
+- Stört: Punktlinie und gelbe Klammer haben keine Beschriftung; ein neuer Nutzer weiß nicht, was sie zeigen.
+- Lösung: Am gelben Punkt „Bezahlt“, am grauen Punkt „Heute“, an der Klammer „Das holen Sie zurück“ (15 pt, #14213A, links der Klammer, zweizeilig). Zeichnung 60 pt nach oben rücken.
+- Abnahme: Alle drei Wörter stehen lesbar an der Zeichnung, der Abstand zum Text darüber ist höchstens 70 pt.
+
+**Preiswacht-D3** · 04-wache-treffer, probe-02-dunkel-treffer (Markenzeichen)
+- Stört: Der große Moment unterscheidet sich kaum vom Alltag; die Delle ist klein, und der erreichte Wunschpreis wird nicht genannt.
+- Lösung: Delle doppelt so tief (28 statt etwa 14 pt), Punkt 16 pt, Zeichenfläche 40 pt höher. Unter der Zahl fett „Ihr Wunschpreis 75 € ist erreicht“ (17 pt, Betrag #7A5200, dunkel #F0BE00). Einmal beim Öffnen: Die Linie federt mit einem Haptik-Tipp nach.
+- Abnahme: Die Delle ist auf einem daumennagelgroßen Bild noch erkennbar, der Satz steht unter 75 €.
+
+**Preiswacht-D4** · 17-anlegen-foto, 22-anlegen-link
+- Stört: Das Preisschild schwebt zwischen zwei leeren Flächen, die Anweisung steht weit weg darunter.
+- Lösung: Schild auf 290 pt Breite vergrößern und 40 pt höher setzen; „Preisschild oder Bildschirmfoto“ bzw. „Link der Produktseite“ mit 20 pt Abstand direkt unter das Schild, 17 pt halbfett. „Beispiel“ rückt klein in die Ecke des Schilds.
+- Abnahme: Schild und Anweisung wirken als eine Gruppe, darüber bleiben höchstens 90 pt leer.
+
+**Preiswacht-D5** · 44-ich-mit-ersparnis
+- Stört: Der Schalter ragt rechts etwa 2 pt über die Trennlinien und alle anderen Werte hinaus.
+- Lösung: Schalter an der rechten Kante der Linien ausrichten (21 pt Seitenrand).
+- Abnahme: Schalter, Haken und Pfeile enden auf derselben Senkrechten.
+
+### Prüfer 3
+| leicht/modern | menschlich | eigenständig | Klarheit | Handwerk |
+|---|---|---|---|---|
+| 9 | 9 | 9 | 8 | 9 |
+
+Gesehen: Blatt und 32 Einzelbilder (hell, dunkel, klein, größte Schrift, Französisch, langer Name).
+Stark: Die Preistreppe fällt auf die gelbe Wunschlinie, die beim Treffer nachgibt. Die Linie ist zugleich der Regler. Das versteht man ohne Text.
+Klarheit 8 wegen 17-anlegen-foto und 19-anlegen-foto-gelesen: Der Foto-Weg endet in „Wache anlegen“, obwohl ohne Link nichts bewacht wird. Das steht nur als kleine Zeile zwischen den Angaben.
+
+#### Aufgaben nach Wirkung
+**Preiswacht-D1 · 19-anlegen-foto-gelesen, 29-anlegen-von-hand**
+- Stört: Ein Nutzer drückt „Wache anlegen“ und glaubt, der Preis werde geprüft.
+- Lösung: Solange der Link fehlt, heißt der gefüllte Knopf „Link einfügen und bewachen“ (#007C83). Darunter Textknopf „Nur merken, ohne Prüfung“. Die Zeile „Ohne Link wird nicht geprüft.“ entfällt.
+- Abnahme: Ohne Link steht das Wort „bewachen“ nur an dem Knopf, der den Link holt.
+
+**Preiswacht-D2 · 17-anlegen-foto**
+- Stört: „Foto“ steht als erster Reiter vor „Link“, obwohl nur der Link prüft; der leere Startbildschirm (02) stellt es richtig herum dar.
+- Lösung: Reihenfolge Link, Foto, Von Hand; „Link“ ist beim Öffnen gewählt. Unter dem Foto-Schild: „Liest Name und Preis. Für die Prüfung brauchen Sie danach den Link.“, 15 pt, #526079, ersetzt „Preisschild oder Bildschirmfoto“.
+- Abnahme: „Link“ ist links und aktiv; auf dem Foto-Reiter steht der Hinweis vor der Aufnahme.
+
+**Preiswacht-D3 · 42-bezahlseite, probe-45-klein-bezahlseite, probe-18-groesste-schrift-bezahlseite**
+- Stört: Unter dem Knopf steht nur die erste Abbuchung. Verlängerung und Kündigung sind auf keinem dieser Bilder zu sehen.
+- Lösung: Unter dem Knopf zweite Zeile „Verlängert sich jährlich. Kündbar bis 24 Stunden vor Ablauf.“, 13 pt, #526079. Beim Monatsabo „monatlich“.
+- Abnahme: Beide Zeilen stehen auch auf dem kleinen iPhone unter dem Knopf.
+
+**Preiswacht-D4 · 07-wache-mit-problemen**
+- Stört: „Ohne Link nicht geprüft“ und „Der Shop lässt die Prüfung gerade nicht zu.“ sind nur roter Text; kein Weg zur Lösung.
+- Lösung: Bei Laufschuhe statt des roten Satzes „Link einfügen“ in #007C83 (15 pt halbfett, Trefferfläche 44 pt). Bei Kopfhörer „Zuletzt geprüft 20. Dez.“ in #526079. Rot bleibt nur für die ausgeschalteten Mitteilungen.
+- Abnahme: Höchstens ein roter Hinweis auf dem Bild; die Zeile ohne Link bietet den Link an.
+
+**Preiswacht-D5 · 16-detail-treffer (Markenzeichen durchziehen)**
+- Stört: Auf der Startseite (04) gibt die gelbe Linie unter dem Punkt nach, in den Einzelheiten bleibt sie gerade. Der schönste Moment fehlt dort.
+- Lösung: Dieselbe Mulde wie in 04 (Tiefe 14 pt, Breite 60 pt) unter dem Punkt, der Regler „75 €“ rechts bleibt auf Linienhöhe. Beim Öffnen fällt der Punkt einmal hinein (0,5 s, leichter Impuls, bei „Bewegung reduzieren“ sofort).
+- Abnahme: Auf dem neuen Bild liegt der Punkt in der Mulde der gelben Linie.

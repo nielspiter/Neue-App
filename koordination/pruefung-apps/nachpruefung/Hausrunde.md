@@ -542,3 +542,169 @@ Abnahme: Striche der „10“ mindestens so kräftig wie die von „24:00“; Za
 Stört: „Wie das iPhone“ steht in der Systemschrift, alles andere in der Hausschrift. Texte beginnen im ersten und dritten Kasten bei 35 pt, im mittleren bei 31 pt; in großer Schrift ist die Auswahl zusätzlich eingerückt.
 Lösung: Auswahl in der Hausschrift, 17 pt, #101218; Innenabstand aller Kästen 18 pt links und rechts; Auswahl in großer Schrift linksbündig unter „Sprache“.
 Abnahme: Eine Schrift auf der ganzen Seite; „Wochenziel“, „Einheiten“ und „Plus“ stehen auf derselben Senkrechten.
+
+
+# Hausrunde – Funktionsprüfung Runde 8, 26.12.
+**Urteil: nicht bestanden, zwei mittlere Punkte (V1, V2).** U1 ist behoben, keine Funktion ist verloren, eine Einheit geht nicht mehr still verloren. V1 ist mit der neuen Kilometer-Rechnung entstanden. V2 ist seit Runde 5 bekannt und dort nicht beanstandet worden; ich werte es neu, weil es jetzt der größte Weg zu einer falschen Bestzeit ohne Hinweis ist.
+**Stand:** 93cc5c7a9 gegen 559c22536. Pfade ab `Apps/Hausrunde/Sources/`. Gerechnet mit eigenem Nachbau (`arbeit/Hausrunde/regel13g.py`, `km13.py`; je 40 Läufe, glatt wandernder GPS-Fehler). Nichts am Gerät gesehen.
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| U1 Pausen | behoben | `Track/RouteFit.swift:64-65,158-203`. 4 × 18, 6 × 18, 4 × 24 m bei 4 m Streuung: 0 % ohne Hinweis; bei 8 m 0–10 %. Ehrlich mit 5 Pausen: ganz zu 99–100 % (4 m), 87–95 % (8 m) |
+| U2 Speichern | behoben | `Library.swift:80-104`, `SummaryView.swift:662-676`; Sicherung geht erst nach frischem Nachsehen weg |
+| U3 Grund | teilweise, Rest V3 | `RouteFit.swift:35-43` |
+| U4, U5, U6, U7, U8 | behoben | `RouteMath.swift:152-175`, `HealthLink.swift:189-223,336-341,357-368`, `Recorder.swift:112-130`, `SummaryView.swift:301` |
+| R9 Wende | behoben | Hinweis ab 20 m, Zahl in `APP.md` berichtigt |
+
+## Mittel
+**V1 Wartezeit auf das GPS landet im letzten Kilometer (neu)** · `Track/RouteBook.swift:138-143,149,157-159`. Die Uhr läuft ab „Start“, der erste Ort kommt oft erst Sekunden später (`Recorder.swift:352`), bei der Apple Watch ebenso. Die Abschnitte zählen ab dem ersten Ort, die letzte Zeile wird aber auf die Gesamtzeit gezogen. So steckt die Zeit vom Anfang im Ziel.
+- **Ablauf:** 5,4-km-Runde, erster Ort nach 12 s, Bestzeit ohne Verzug, sonst gleich gelaufen. Tafel: −2, −2, −3, −2, −2, **+11 s** auf den letzten 0,4 km. Dazu roter Ring und Lupe am Ziel, je nach Lauf „Am meisten verloren: letzte 0,4 km“. Umgekehrt (Bestzeit mit Verzug): „−11 s“, angeblich im Ziel gewonnen. Ab rund 5 s Unterschied wird falsch gefärbt.
+- **Warum mittel:** falsche Aussage ohne Hinweis im normalen Gebrauch. Vorher fehlten diese Sekunden in der Tafel, standen aber nirgends falsch. Gesamtzeit und Bestzeit stimmen. Wie oft das GPS so lange braucht, zeigt nur das Gerät.
+- **Lösung (nachgerechnet):** Mit `totals` ab 0 zählen: `sum` mit `today[0].time` beginnen, `start` = 0, für Abschnitt 1 `begin` = 0. Ergebnis im Beispiel: +10 s auf Kilometer 1, −1 s im Ziel, Summe bleibt genau.
+- **Abnahme:** Test mit erstem Punkt bei 12 s, je einmal heute und Bestzeit. `testSummeDerZeilenIstDieZahlOben` beginnt immer bei 0 und sieht den Fehler nicht.
+
+**V2 Später gestartet oder früher beendet: Bestzeit ohne Hinweis** · `RouteFit.swift:63,90-97,129-135`. Start und Ziel dürfen 75 m anders liegen. Pausen und Wende bekommen seit dieser Runde einen Satz, Start und Ziel nicht.
+
+| Zählt als ganz, ohne Hinweis | 4 m, Rundweg/hin und zurück | 4 m, A nach B | 8 m, Rundweg/hin und zurück | Vorteil |
+|---|---|---|---|---|
+| 60 m vor dem Ziel beendet | 97–100 % | 85 % | 92–97 % | 18 s |
+| 60 m nach dem Start gedrückt | 100 % | 82 % | 92–95 % | 18 s |
+| 30 m später und 30 m früher | 97–100 % | 92 % | 90–92 % | 18 s |
+| 69 m vor dem Ziel | 87–97 % | 47 % | 77–82 % | 21 s |
+
+- **Ablauf:** Seerunde wie immer, aber an der Ecke vor dem Haus beendet: „Neue Bestzeit“, kein Satz. Auch `APP.md` nennt die Grenze nicht.
+- **Warum mittel:** so viel Vorteil wie bei U1 und im Alltag häufiger als zu frühes Umdrehen. Grenzfall: Die gemessene Zeit selbst stimmt, es fehlt rund 1 % Weg.
+- **Lösung (nachgerechnet):** Weiter als ganz werten, aber dritter Fall in `RouteShortfall`: fehlende Meter am Start plus am Ziel, jeweils entlang der ersten und letzten rund 40 m der Referenz mit Vorzeichen (bei Gegenrichtung Referenz umdrehen). Ab 30 m: „Laut GPS fehlen rund 60 m an Start und Ziel. Zählt trotzdem als ganze Runde.“ Treffer bei 60 m: 98–100 %. Falscher Hinweis: 0 % bei 4 m, 3–13 % bei 8 m. Wer woanders auf dem Ring startet und dort aufhört, ist nicht betroffen.
+
+## Klein
+- **V3 Falscher Grund, Rest von U3** · `RouteFit.swift:36-41`. Fehlen unter 0,1 km (in Meilen unter 153 m), steht „Andere Strecke als sonst“. Vier Ampeln zu 18 m auf der gewohnten Runde lesen das, in der Runde heißt derselbe Lauf „kürzere Runde“. Der Test hält das falsche Wort fest (`testJedeWertungNenntIhrenGrund`). Lösung: `.shorter` ohne Zahl: „Etwas kürzer als sonst, zählt nicht als Bestzeit.“, `.longer` entsprechend; „Andere Strecke“ nur bei `.other`.
+- **V4 Kilometer ergeben nicht immer die Gesamtzeit** · `SummaryView.swift:173-175`. Bei „andersherum“, eigener Angabe, kürzerer Runde und vertauschter Acht fehlt `totals`: Die Zeilen ergeben die Zeit vom ersten bis zum letzten Ort, oben steht die volle Zeit; es fehlen die Sekunden vor dem ersten und nach dem letzten Ort. Lösung: eigene Gesamtzeit immer übergeben, nur die der Bestzeit weglassen (zusammen mit V1).
+- **V5 Ringe können fehlen** · `Views/Rings.swift:75-89`. Wechselt man den Reiter, während gerechnet wird, bricht die Aufgabe ab, das Bild liegt danach nur im Speicher. Beim Zurückkommen endet Zeile 81 ohne `made` zu setzen: Es bleibt die Strecke ohne Ringe, bis sich etwas anderes ändert. Aus dem Quelltext, nicht am Gerät belegt. Lösung: liegt das Bild vor, `made = bild` setzen, dann zurück.
+- **V6 „Runden“ rechnet je Zeile die ganze Liste neu** · `Views/RoutesView.swift:13-16,66-69,87`. Jede Zeile fragt `timeSize`, das alle Runden sortiert und dafür alle Einheiten zählt. 20 Runden und 1.000 Einheiten sind grob 3 Millionen Zugriffe je Aufbau im Hauptfaden (geschätzt); bei wenigen Runden unmerklich. Neu in dieser Runde. Lösung: Liste, Läufe je Runde und Schriftgröße einmal in `body` rechnen und übergeben.
+
+## Geprüft und in Ordnung
+- **Verlust einer Einheit:** volle Ablage, App beendet, zweimal speichern, verwerfen nach Fehler, neuer Start mit offener Sicherung, Fortsetzen ohne Freigabe: Die Einheit bleibt oder es wird gefragt; keine doppelte. Grenze wie genannt: Bei vollem Speicher bleibt nur der letzte Zwischenstand.
+- **Kilometer:** Mit Punkten ab Sekunde 0 ergeben beide Spalten genau die Gesamtzeiten, auch bei verschieden langer Messung und in Meilen (Bild 6b nachgezählt: 40:19 und 39:43).
+- **Ringe:** höchstens 9 Linien und 300 Punkte, egal ob 9 oder 1.000 Läufe; im Hintergrund, bis 80 Bilder gemerkt. Test mit 60 Läufen auf 60 km unter 3 s im Testbau; der genaue Wert steht nicht im gekürzten Protokoll. Lage, genau ein grüner Ring und Farben im Quelltext und auf den Bildern richtig.
+- **Anzeigen und Bewegung:** Ring und Wörter erscheinen auch, wenn die Bewegung abgebrochen oder „Bewegung reduzieren“ an ist.
+- **Funktionen:** eigene Liste aller Knöpfe des alten Stands, jeder ist im neuen verdrahtet. Umbenennen jetzt über den Stift, „Fertig“ auch bei alten Einheiten. Entfallen ist nur das Vorlesen der Farben je km auf „Heute“; es steht in der gespeicherten Einheit.
+- **Alte Daten:** nur ein neues, freiwilliges Feld (`unknownPause`); Läufe werden neu gemessen (`currentRule` 4), nichts gelöscht.
+
+## Tests
+96 → 112 → 125. Drei Tests entfernt (`testRingeJeLauf`, `testZeitAmGruenenRing`, `testZuletztAmRing`): Die geprüften Bausteine gibt es nicht mehr, Ersatz in `Runde9Tests`. Keine Erwartung zur Rundenregel abgeschwächt. Lücken: V1, V2, V5; V3 ist falsch festgeschrieben.
+Lauf 51844469559 selbst gelesen: grün im ersten Anlauf, 125 Tests, 0 Fehler (Prüfstand 4a317239e). `Packages` gleich, App-Ordner bis auf `screenshots.txt` gleich dem Programmstand. Kern-Tests übersprungen, Kern unverändert. `check_strings.py`: Übersetzungen OK.
+**Nur am Gerät:** Zeit bis zum ersten GPS-Ort, Apple Watch mit Pausen, voller Speicher, Reiterwechsel während der Ringe-Rechnung.
+
+## Design Runde 8 (Mittel 9/9/9/9/8)
+
+### Prüfer 1
+| leicht/modern | menschlich | eigenständig | Klarheit | Handwerk |
+|---|---|---|---|---|
+| 9 | 9 | 9 | 9 | 8 |
+
+Begründung: Jahresringe um die eigene Laufstrecke sind eine echte Idee, die Vergleich, Fleiß und Bestzeit ohne Diagramm zeigt. Die Lupe unterwegs beantwortet die einzige Frage, die zählt. Dunkel, kleines und schmales iPhone sind sauber.
+Handwerk 8: Bei größter Schrift stehen „Rad“ und „Gehen“ mitten in den Angaben zur Seerunde, die Strecke „7,4 km · 6 Läufe“ rutscht darunter (15-heute-groesste-schrift). Und die Kilometerzahlen der Auswertung passen nicht erkennbar zum Satz „Kilometer 6“ (6-auswertung).
+
+#### Aufgaben nach Wirkung
+
+**Hausrunde-D1 · 6-auswertung, 17-auswertung-groesste-schrift: welcher Abschnitt ist Kilometer 6?**
+Stört: Zahlen stehen an den Grenzen, der rote Bogen reicht von 4 bis 6, der Zeiger liegt zwischen 5 und 6. Den Satz kann man am Bild nicht prüfen.
+Lösung: Zahl jeweils in die Mitte ihres Abschnitts, 12 pt außerhalb der Linie, 15 pt; an den Grenzen nur ein Querstrich (8 × 1,5 pt, #111318). Nur Kilometer 6 bleibt 8 pt dick in #C8352B, andere langsame Abschnitte 4 pt. Die 6 halbfett in Rot.
+Abnahme: Ohne Legende zeigt das Bild sofort genau einen dicken Abschnitt mit der Zahl 6.
+
+**Hausrunde-D2 · 15-heute-groesste-schrift, k15, s15: falsche Reihenfolge**
+Stört: Name, zuletzt, Sportart-Tasten, Strecke: zusammengehörige Angaben sind zerrissen.
+Lösung: Unter „Seerunde“ direkt „7,4 km · 6 Läufe“, dann „+36 s“ in #C8352B mit „zuletzt“. „Rad“ und „Gehen“ nach unten direkt über „Lauf starten“, in denselben festen Bereich. Titel „Heute“ bei größter Schrift auf 34 pt begrenzen.
+Abnahme: Keine Taste steht zwischen zwei Textzeilen der Runde.
+
+**Hausrunde-D3 · 6c-gespeichert, 6d-neue-bestzeit: der neue Ring wird gezogen**
+Außergewöhnlich: Der Ring ist das Markenzeichen, erscheint beim Speichern bisher aber einfach fertig.
+Lösung: Nach „Speichern“ läuft der schwarze Punkt in 1,6 s einmal um die Runde und zieht den neuen äußeren Ring hinter sich her, im echten Tempoverlauf des Laufs (langsame Kilometer langsamer), mit leichtem Tippen je Kilometer. Bei Bestzeit färbt sich der Ring beim Schließen #B5E300, der alte grüne wird grau #B8C2CC. Dasselbe Bild ohne Zahlen als Teilen-Bild. „Bewegung reduzieren“: nur Endbild.
+Abnahme: Drei Standbilder: Ring zur Hälfte gezogen, geschlossen, grün; der alte Bestzeitring ist danach grau.
+
+**Hausrunde-D4 · 5-aufzeichnen, k5-aufzeichnen, 12-aufzeichnen-dunkel: Nebenwerte im Lauf zu klein**
+Stört: „Zeit“, „min/km“, „von 7,4 km“ sind etwa 15 pt grau; mit wackelndem Arm nicht lesbar. Oben bleiben rund 90 pt leer.
+Lösung: Werte 34 pt halbfett, Beschriftung 17 pt in #3A414B (dunkel #C9D0D8). Runde 40 pt höher setzen, Lupe von 132 auf 150 pt. Trennstriche entfallen, dafür 3 gleiche Spalten. Auf dem kleinen iPhone Werte 30 pt.
+Abnahme: Zwischen Kopfzeile und Runde höchstens 50 pt; Beschriftungen so hoch wie „hinter deiner Bestzeit“ minus 4 pt.
+
+**Hausrunde-D5 · 2-fragebogen-ziel: Preis stört die Frage, untere Hälfte leer**
+Stört: Der Abo-Satz steht unter der Wochenziel-Frage und gehört nicht zur Antwort.
+Lösung: Preis-Satz auf 3-plan unter „mit Plus“ verschieben. Vier Zeilen zu je 104 pt, Zahl 48 pt, rechts statt Pfeil ein Ring-Bild von 56 pt mit 1, 2, 3 und 5 Ringen.
+Abnahme: Kein Preis auf diesem Bild, die Auswahl reicht bis 80 pt vor den unteren Rand.
+
+### Prüfer 2
+Gesehen: Blatt + 18 Einzelbilder (hell, dunkel, kleines iPhone, schmal, größte Schrift).
+
+| leicht/modern | menschlich | eigenständig | Klarheit | Handwerk |
+|---|---|---|---|---|
+| 9 | 9 | 9 | 9 | 8 |
+
+- Handwerk 8: In 6-auswertung ist Kilometer 5 genauso dick rot wie Kilometer 6, obwohl der Text nur Kilometer 6 beschuldigt; in 15-heute-groesste-schrift steht „7,4 km · 6 Läufe“ verirrt unter Rad/Gehen.
+- Stark: Die Runde selbst ist Marke, Zeitanzeige und Verlauf; die Lupe mit zwei Punkten versteht man sofort; dunkel gleichwertig.
+
+#### Aufgaben nach Wirkung
+
+**Hausrunde-D1 – 6-auswertung, s6-auswertung, 24-auswertung-dunkel**
+Stört: Zwei Kilometer gleich dick rot, die eigentliche Schwachstelle verschwimmt.
+Lösung: Strichstärke nach Zeitverlust: gleich 2,5 pt, kleiner Verlust 4 pt, größter Verlust 10 pt, alles Rot #C8372D. Der Punkt der Blase sitzt genau in der Mitte des dicksten Abschnitts. Kilometerstriche: 6-pt-Querstrich an jeder Grenze statt loser Zahl.
+Abnahme: Nur Kilometer 6 ist deutlich dicker, beginnt am Strich 5 und endet am Strich 6.
+
+**Hausrunde-D2 (Markenzeichen) – 6d-neue-bestzeit, 6c-gespeichert**
+Stört: Der neue Ring ist fertig da; der stärkste Gedanke der App wird nicht als Moment gezeigt.
+Lösung: Beim Speichern läuft der schwarze Punkt in 1,2 s einmal um die Runde und zieht den neuen Ring hinter sich her (4 pt, #B5E300 bei Bestzeit, sonst Schwarz #101218); die alten Ringe rücken 3 pt nach innen. Erst danach erscheinen Zeit und „Neue Bestzeit“. Bei „Bewegung reduzieren“ steht sofort das Endbild. Darunter statt „Ring 5 auf der Seerunde“: „Dein 5. Ring“ in 22 pt.
+Abnahme: Ein Zwischenbild zeigt den halb gezogenen Ring mit Punkt an der Spitze; das Endbild zeigt „Dein 5. Ring“.
+
+**Hausrunde-D3 – 5-aufzeichnen, 5b, 12-aufzeichnen-dunkel**
+Stört: „Zeit“, „min/km“, „von 7,4 km“ sind im Laufen mit 13 pt kaum lesbar, darüber liegen 90 pt leere Fläche.
+Lösung: Werte 34 pt statt 27 pt, Beschriftung 15 pt #3F4654 (dunkel #C3C8D2); Block 24 pt höher, Knöpfe 76 pt hoch.
+Abnahme: Die drei Werte füllen die Breite; kein Loch über 60 pt zwischen „hinter deiner Bestzeit“ und den Werten.
+
+**Hausrunde-D4 – 15-heute-groesste-schrift**
+Stört: Reihenfolge zerrissen: Name, zuletzt, Rad/Gehen, dann erst Länge und Läufe.
+Lösung: Reihenfolge Seerunde, „7,4 km · 6 Läufe“, „zuletzt +36 s“ (Rot #C8372D wie sonst), Lauf starten, Rad/Gehen.
+Abnahme: Beide Angaben stehen direkt unter dem Namen, der schwarze Knopf vor Rad/Gehen.
+
+**Hausrunde-D5 – 4-heute, 11-heute-dunkel**
+Stört: „Bestzeit“ schwebt verloren rechts über der Liste; die weiteren Runden haben kein Bild, obwohl die Form ihr Erkennungszeichen ist.
+Lösung: Überschrift „Weitere Runden“ 17 pt links in dieselbe Zeile wie „Bestzeit“. Vor jeden Namen die Form der Runde 32 × 32 pt, Strich 2 pt #101218, ohne Ringe.
+Abnahme: Arbeitsweg zeigt seinen Strich, Kirchberg-Schleife ihre Schleife; keine einzelne Beschriftung ohne Partner.
+
+**Hausrunde-D6 – 7c-runden-lange-namen**
+Stört: Bei 60 Läufen werden die Ringe zu grauem Brei, die Runde schrumpft; der Name bricht mit „und z…“ ab.
+Lösung: In Listenbildern höchstens 5 Ringe (Bestzeit immer dabei), Rundenform immer gleich groß. Name bis 3 Zeilen, Zeit auf 26 pt.
+Abnahme: Keine graue Fläche im kleinen Bild; der lange Name ist ganz lesbar.
+
+### Prüfer 3
+Leicht/modern 9 · Menschlich 9 · Eigenständig 9 · Klarheit 9 · Handwerk 8
+
+Gesehen: Blatt plus 18 Einzelbilder (Begrüßung, Ziel, Heute, Aufzeichnen, Auswertung, Bestzeit, Runden, Verlauf, Ich, Bezahlseite, dunkel, klein "k", schmal "s", größte Schrift).
+
+Begründung unter 9
+- Handwerk 8: Beim Laufen sind Tempo, Zeit und Strecke nur rund 28 pt groß mit 14 pt grauen Beschriftungen, obwohl darüber und darunter je rund 90 pt leer stehen; im Laufschritt kaum lesbar (5-aufzeichnen, 12-aufzeichnen-dunkel). Bei größter Schrift verdeckt die Lupe die halbe Runde (s16-aufzeichnen-groesste-schrift).
+
+Stark, bitte nicht anfassen: die Jahresringe um die eigene Runde, die Lupe "Du gegen Bestzeit", die Kilometer-Auswertung auf der Strecke.
+
+#### Aufgaben nach Wirkung
+**Hausrunde-D1 · 5-aufzeichnen, 5b, 5e, 12-aufzeichnen-dunkel** – Laufwerte zu klein für unterwegs.
+Lösung: Drei Werte auf 40 pt Medium, Beschriftung 17 pt #4A505C; Runde um 40 pt nach oben schieben. Abstand zwischen "hinter deiner Bestzeit" und den Werten höchstens 48 pt.
+Abnahme: Werte sind mindestens halb so hoch wie die "10"; keine Lücke über 60 pt.
+
+**Hausrunde-D2 · s16-aufzeichnen-groesste-schrift** – Die Lupe liegt über Start- und Zielseite der Strecke.
+Lösung: Bei großer Schrift Beschriftungen "Du" und "Bestzeit" aus der Lupe nehmen und als Zeile darunter setzen; Lupe höchstens 40 % der Rundenbreite, immer innerhalb der Runde.
+Abnahme: Umriss der Runde ist rundum sichtbar, die Lupe berührt ihn nicht.
+
+**Hausrunde-D3 · 6c-gespeichert, 6d-neue-bestzeit (Markenzeichen)** – Das Schönste der App, der neue Ring, ist beim Speichern einfach schon da.
+Lösung: Nach "Speichern" zeichnet sich der neue Ring in 1,2 s vom Startpunkt einmal um die Runde, in den Farben der Abschnitte; am Ziel ein Tastimpuls. Bei Bestzeit färbt er sich #B5E61D und der alte grüne Ring wird grau. "Bewegung reduzieren": Ring blendet ein.
+Abnahme: Zwischenbild zeigt einen halb gezeichneten Ring; Endbild wie heute.
+
+**Hausrunde-D4 · 30-heute-60-laeufe** – Aus 50 älteren Läufen wird ein dickes graues Band; es sieht nach Fehler aus.
+Lösung: Statt Vollfläche je zehn Läufe ein Ring, 1 pt #B9C2CC, 3 pt Abstand; die letzten sechs einzeln wie bisher.
+Abnahme: Nur Linien, keine gefüllte Fläche; 60 Läufe bleiben als dichter Stamm erkennbar.
+
+**Hausrunde-D5 · 4-heute, 7-runden** – Bei den weiteren Runden auf "Heute" fehlt die Form; zwei Textzeilen mit 13 pt "zuletzt" wirken wie eine Tabelle.
+Lösung: Links die kleine Ringform aus 7-runden, 44 pt breit; "zuletzt +18 s" 15 pt; Kopfwort "Bestzeit" streichen und in die Zeile nehmen ("Bestzeit 27:24").
+Abnahme: Beide Zeilen zeigen ihre Runde, kein schwebendes Kopfwort rechts.
+
+**Hausrunde-D6 · 2-fragebogen-ziel** – Untere Hälfte leer, vier gleiche Zeilen, das Kleingedruckte zum Preis steht mitten im Bild.
+Lösung: Zeilenhöhe 78 auf 104 pt, Zahl 56 pt; rechts je Ziel die Zahl der Runden ("etwa 3 Läufe") 15 pt #5B626E statt Pfeil. Preishinweis an den unteren Rand.
+Abnahme: Auswahl reicht bis ins untere Drittel; Hinweis sitzt 24 pt über dem unteren Rand.
