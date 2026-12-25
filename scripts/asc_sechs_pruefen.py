@@ -65,3 +65,6 @@ for a in sorted(apps, key=lambda x: x["attributes"]["name"]):
     ok = at.get("processingState") == "VALID" and not at.get("expired") and det.get("internalBuildState") == "IN_BETA_TESTING" and ts
     print(f"{'OK' if ok else 'PRÜFEN':6} {n} | {bid} | Build {at.get('version')} {at.get('processingState')} {det.get('internalBuildState')} | "
           f"Gruppe {g['attributes'].get('name')} | {'; '.join(tz)} | {', '.join(notiz)}")
+    s, d = call("GET", f"/v1/builds/{b['id']}/metrics/betaBuildUsages")
+    werte = [p["values"] for x in (d.get("data") or []) for p in x.get("dataPoints", [])] if s < 300 else f"{s} {err(d)[:150]}"
+    print(f"       Nutzung {werte}")
