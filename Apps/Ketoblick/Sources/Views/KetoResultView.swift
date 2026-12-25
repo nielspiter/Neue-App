@@ -90,6 +90,10 @@ struct KetoResultView: View {
         }
         .pageGround()
         .onAppear(perform: load)
+        // Das getauschte Gericht bekommt seinen eigenen Namen, solange der Nutzer keinen eingegeben hat.
+        .onChange(of: applied) { old, new in
+            if name == dishName(old) { name = dishName(new) }
+        }
         .sheet(isPresented: $showCorrection) { correction }
     }
 
@@ -99,6 +103,15 @@ struct KetoResultView: View {
         name = analysis.mealName
         eatenBefore = meals.on(.now)
         if ScreenshotSupport.showsSwap, case .swap(let index) = advice { applied.insert(index) }
+    }
+
+    private func newNames(_ swaps: Set<Int>) -> String {
+        swaps.sorted().filter { analysis.swaps.indices.contains($0) }.map { analysis.swaps[$0].newName }.joined(separator: ", ")
+    }
+
+    /// „Falafel-Bowl, mit Halloumi“
+    private func dishName(_ swaps: Set<Int>) -> String {
+        swaps.isEmpty ? analysis.mealName : T("result.swapped", analysis.mealName, newNames(swaps))
     }
 
     private var correction: some View {
@@ -120,9 +133,7 @@ struct KetoResultView: View {
             VStack(alignment: .leading, spacing: 0) {
                 header
                 box.padding(.top, isLarge ? 14 : 20)
-                underBox.padding(.top, 20)
-                if !fits { fixText.padding(.top, 20) }
-                if isLarge { actions.padding(.top, 20) }
+                if isLarge { largeAnswer } else { answer }
                 questions.padding(.top, 28)
                 details.padding(.top, 32)
             }
@@ -131,6 +142,31 @@ struct KetoResultView: View {
             .padding(.bottom, 24)
         }
         .bottomActions(isFixed: !isLarge) { actions }
+    }
+
+    @ViewBuilder
+    private var answer: some View {
+        underBox.padding(.top, 20)
+        if !fits {
+            VStack(alignment: .leading, spacing: 4) {
+                SectionTitle(fixTitle)
+                fixNote
+            }
+            .padding(.top, 20)
+        }
+    }
+
+    /// Größte Schrift: Der eine Schritt und sein Knopf stehen direkt unter der Dose, die Zeilen dazu danach.
+    @ViewBuilder
+    private var largeAnswer: some View {
+        if !fits {
+            SectionTitle(fixTitle)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                .padding(.top, 12)
+        }
+        actions.padding(.top, 16)
+        if !fits { fixNote.padding(.top, 20) }
+        underBox.padding(.top, 20)
     }
 
     private var header: some View {
@@ -165,7 +201,7 @@ struct KetoResultView: View {
     // MARK: Dose
 
     private var tiles: [BoxTile] {
-        let new = BoxTile(id: "new", name: name, net: total.netCarbs, image: isDescribed ? nil : image, isOutdated: !applied.isEmpty)
+        let new = BoxTile(id: "new", name: name, net: total.netCarbs, image: isDescribed || !applied.isEmpty ? nil : image)
         return today.tiles + [new]
     }
 
@@ -173,14 +209,18 @@ struct KetoResultView: View {
 
     private var box: some View {
         LunchBox(tiles: tiles, budget: budget, style: isLarge || isOver ? BoxStyle(rim: 10, radius: 38, tileRadius: 16) : BoxStyle()) { tile, size in
-            if tile.id == "new" { caption(size) }
+            if tile.id == "new" {
+                if applied.isEmpty { caption(size) } else { swappedCaption(size) }
+            } else if tile.image == nil {
+                TileName(name: tile.name, size: size)
+            }
         } free: { size in
             if size.width >= 60 { freeLabel }
         }
         // „Bewegung reduzieren“: überblenden statt schrumpfen.
         .id(reduceMotion ? total.netCarbs : 0)
         .transition(.opacity)
-        .frame(height: isLarge ? 220 : 306)
+        .frame(height: isLarge ? 180 : 306)
         // Beschriftung auf dem Bild bleibt klein; dieselben Werte stehen bei großer Schrift darunter.
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
         .padding(.bottom, 6)
@@ -210,7 +250,6 @@ struct KetoResultView: View {
         if size.width >= 80, size.height >= 90 {
             let isWide = size.width >= 210
             TileCaption(padding: isWide ? 16 : 12, onPhoto: !isDescribed) {
-                if let swapLine { Text(swapLine).font(.body.weight(.semibold)).lineLimit(2) }
                 HStack(alignment: .firstTextBaseline, spacing: 3) {
                     Text(rangeText)
                         .font(.system(size: isWide ? 68 : 44))
@@ -227,7 +266,39 @@ struct KetoResultView: View {
         }
     }
 
-    /// „Halloumi statt Falafel“ steht auf dem Foto, weil es noch das alte Essen zeigt.
+    /// Nach einem Tausch zeigt das Foto nicht mehr, was gegessen wird: helles Fach mit dem Namen der neuen Zutat.
+    @ViewBuilder
+    private func swappedCaption(_ size: CGSize) -> some View {
+        if size.width >= 80, size.height >= 90 {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(newNames(applied)).font(.title3.weight(.semibold)).lineLimit(size.height > 200 ? 3 : 2)
+                Text(insteadText).font(.body).lineLimit(size.height > 200 ? 2 : 1)
+                Spacer(minLength: 0)
+                HStack(alignment: .firstTextBaseline, spacing: 3) {
+                    Text(rangeText).font(.system(size: 44)).tracking(-0.8).monospacedDigit()
+                    Text("g").font(.title3.weight(.semibold))
+                }
+                .lineLimit(1)
+            }
+            .minimumScaleFactor(0.5)
+            .multilineTextAlignment(.leading)
+            .foregroundStyle(Tone.text)
+            .padding(14)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        } else {
+            TileName(name: newNames(applied), size: size)
+        }
+    }
+
+    /// „statt Falafel“
+    private var insteadText: String {
+        guard applied.count == 1, let index = applied.first, analysis.swaps.indices.contains(index) else {
+            return T("result.instead.many", applied.count)
+        }
+        return T("result.insteadOf", analysis.swaps[index].oldName)
+    }
+
+    /// „Halloumi statt Falafel“ als Zeile unter der Dose.
     private var swapLine: String? {
         guard let index = applied.min(), analysis.swaps.indices.contains(index) else { return nil }
         let swap = analysis.swaps[index]
@@ -305,12 +376,8 @@ struct KetoResultView: View {
         return less
     }
 
-    private var fixText: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            SectionTitle(fixTitle)
-            Text(fixDetail).font(.body).foregroundStyle(Tone.mute)
-        }
-        .fixedSize(horizontal: false, vertical: true)
+    private var fixNote: some View {
+        Text(fixDetail).font(.body).foregroundStyle(Tone.mute).fixedSize(horizontal: false, vertical: true)
     }
 
     private var fixButton: String {
@@ -614,6 +681,7 @@ struct KetoResultView: View {
             swapsUsed: applied.count,
             carbsSaved: analysis.carbsSaved(applying: applied, excluding: excluded, portion: portion),
             photo: isDescribed ? nil : ImagePrep.thumbnailJPEG(image),
+            photoIsOutdated: !applied.isEmpty,
             items: eatenItems
         )
         let isGood = fits

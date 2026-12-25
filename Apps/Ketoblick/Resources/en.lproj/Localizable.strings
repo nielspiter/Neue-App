@@ -40,8 +40,8 @@
 "q.goal.energy" = "More energy and focus";
 "q.goal.bloodSugar" = "Less sugar, steadier days";
 "q.goal.explore" = "Just try low carb";
-"q.style.title" = "How strict do you want to start?";
-"q.style.sub" = "This is your daily net carb budget. You can change it later.";
+"q.style.title" = "How big should your box be?";
+"q.style.sub" = "This is how many net carbs fit in a day; you can change it later. Every box holds the same tofu stir-fry with 11 g.";
 "q.style.strict" = "Strict: 20 g";
 "q.style.strict.sub" = "Classic keto, hardly any bread, fruit or sweets";
 "q.style.standard" = "Keto: 30 g";
@@ -314,6 +314,8 @@
 "result.on.estimate" = "%@, estimated";
 "result.on.label" = "%@, from label";
 "result.instead" = "%@ instead of %@";
+"result.insteadOf" = "instead of %@";
+"result.swapped" = "%@, with %@";
 "result.instead.many" = "%d swaps";
 "result.asIs" = "Log as is";
 "result.undo" = "Undo swap";
@@ -364,7 +366,6 @@
 "journey.left" = "%d days to go, they add up";
 "journey.left.one" = "1 day to go, they add up";
 "journey.count" = "%d days within budget";
-"journey.count.one" = "1 day within budget";
 "journey.streak.on" = "%d of them in a row up to yesterday.";
 "journey.streak.one" = "Yesterday fit.";
 "journey.streak.off" = "A day counts once it is over and fit in your box.";

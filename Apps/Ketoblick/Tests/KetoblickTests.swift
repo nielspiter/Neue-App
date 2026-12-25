@@ -177,6 +177,32 @@ final class KetoblickTests: XCTestCase {
         XCTAssertEqual(KetoStats.greenDays([meal(0, 7)], budget: 30, now: now), 0)
     }
 
+    func testCalendarWeeksStartOnFirstWeekday() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try XCTUnwrap(TimeZone(identifier: "Europe/Berlin"))
+        // Donnerstag, 14. Januar 2027
+        let now = try XCTUnwrap(calendar.date(from: DateComponents(year: 2027, month: 1, day: 14, hour: 18)))
+        for (first, day) in [(2, 14), (1, 13)] {
+            calendar.firstWeekday = first
+            let weeks = KetoStats.calendarWeeks(now: now, calendar: calendar)
+            XCTAssertEqual(weeks.map(\.count), [7, 7, 7, 7, 7])
+            XCTAssertEqual(weeks[0].first.map { calendar.component(.day, from: $0) }, day)
+            XCTAssertTrue(weeks.allSatisfy { calendar.component(.weekday, from: $0[0]) == first })
+            XCTAssertTrue(weeks[4].contains(calendar.startOfDay(for: now)))
+        }
+    }
+
+    /// Nach einem Tausch zeigt die Dose nie das alte Foto, auch nicht beim erneuten Eintragen.
+    @MainActor
+    func testSwappedMealHidesOldPhoto() {
+        let macros = KetoMacros(netCarbs: 16, fiber: 0, protein: 0, fat: 0, kcal: 0)
+        let swapped = KetoMeal(name: "Bowl", macros: macros, confidence: "medium", swapsUsed: 1, photo: Data([1]), photoIsOutdated: true)
+        XCTAssertTrue(swapped.showsOldFood)
+        XCTAssertTrue(swapped.repeated().showsOldFood)
+        XCTAssertEqual(swapped.repeated().swapsUsed, 0)
+        XCTAssertFalse(KetoMeal(name: "Bowl", macros: macros, confidence: "medium", photo: Data([1])).showsOldFood)
+    }
+
     // MARK: Etikett Europa / USA
 
     func testLabelCarbsByRegion() {

@@ -97,6 +97,7 @@ enum Recipe {
         Badge(id: "week_full", title: T("badge.week_full"), detail: T("badge.week_full.d"), systemImage: "calendar.badge.checkmark")
     ]
 
+    /// Die Größe der Dose (`style`) fragt die App vorher auf einer eigenen Seite (`BoxSizeView`).
     static var questions: [OnboardingQuestion] {
         [
             OnboardingQuestion(
@@ -106,15 +107,6 @@ enum Recipe {
                     OnboardingOption("energy", title: T("q.goal.energy"), systemImage: "bolt.fill"),
                     OnboardingOption("bloodSugar", title: T("q.goal.bloodSugar"), systemImage: "waveform.path.ecg"),
                     OnboardingOption("explore", title: T("q.goal.explore"), systemImage: "sparkles")
-                ])
-            ),
-            OnboardingQuestion(
-                id: "style", title: T("q.style.title"), subtitle: T("q.style.sub"),
-                kind: .choice([
-                    OnboardingOption("strict", title: T("q.style.strict"), subtitle: T("q.style.strict.sub")),
-                    OnboardingOption("standard", title: T("q.style.standard"), subtitle: T("q.style.standard.sub")),
-                    OnboardingOption("moderate", title: T("q.style.moderate"), subtitle: T("q.style.moderate.sub")),
-                    OnboardingOption("lowcarb", title: T("q.style.lowcarb"), subtitle: T("q.style.lowcarb.sub"))
                 ])
             ),
             OnboardingQuestion(

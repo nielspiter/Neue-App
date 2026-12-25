@@ -19,10 +19,12 @@ final class KetoMeal {
     /// Durch Tausche eingesparte Netto-Kohlenhydrate in Gramm.
     var carbsSaved: Double = 0
     @Attribute(.externalStorage) var photo: Data?
+    /// Das Foto zeigt noch das Essen vor dem Tausch (auch bei einem wiederholten Eintrag).
+    var photoIsOutdated: Bool = false
     var itemsData: Data?
 
     init(date: Date = .now, name: String, macros: KetoMacros, confidence: String = "manual",
-         swapsUsed: Int = 0, carbsSaved: Double = 0, photo: Data? = nil, items: [KetoItem] = []) {
+         swapsUsed: Int = 0, carbsSaved: Double = 0, photo: Data? = nil, photoIsOutdated: Bool = false, items: [KetoItem] = []) {
         self.date = date
         self.name = name
         self.netCarbs = macros.netCarbs
@@ -34,6 +36,7 @@ final class KetoMeal {
         self.swapsUsed = swapsUsed
         self.carbsSaved = carbsSaved
         self.photo = photo
+        self.photoIsOutdated = photoIsOutdated
         self.itemsData = try? JSONEncoder().encode(items)
     }
 
@@ -45,6 +48,9 @@ final class KetoMeal {
     var macros: KetoMacros {
         KetoMacros(netCarbs: netCarbs, fiber: fiber, protein: protein, fat: fat, kcal: kcal)
     }
+
+    /// Nach einem Tausch zeigt die Dose das alte Foto nicht mehr, sondern ein helles Fach mit dem Namen.
+    var showsOldFood: Bool { photoIsOutdated || swapsUsed > 0 }
 
     /// KI-Schätzung vom Foto oder aus der Beschreibung (nicht Etikett, nicht selbst eingetragen).
     var isEstimate: Bool { ["low", "medium", "high"].contains(confidence) }
@@ -58,7 +64,7 @@ final class KetoMeal {
     /// Gleiche Mahlzeit noch einmal (z. B. der tägliche Kaffee mit Sahne), jetzt eingetragen.
     func repeated(at date: Date = .now) -> KetoMeal {
         KetoMeal(date: date, name: name, macros: macros, confidence: confidence, swapsUsed: 0, carbsSaved: 0,
-                 photo: photo, items: items)
+                 photo: photo, photoIsOutdated: showsOldFood, items: items)
     }
 }
 
@@ -344,9 +350,23 @@ enum KetoStats {
 
     /// Anzahl aller abgeschlossenen Tage mit Einträgen, die ins Budget passten.
     static func greenDays(_ meals: [KetoMeal], budget: Double, now: Date = .now, calendar: Calendar = .current) -> Int {
+        fittingDays(meals, budget: budget, now: now, calendar: calendar).count
+    }
+
+    /// Diese abgeschlossenen Tage, ältester zuerst.
+    static func fittingDays(_ meals: [KetoMeal], budget: Double, now: Date = .now, calendar: Calendar = .current) -> [Date] {
         let today = calendar.startOfDay(for: now)
         let grouped = Dictionary(grouping: meals) { calendar.startOfDay(for: $0.date) }
-        return grouped.filter { $0.key < today && fits($0.value, budget: budget) }.count
+        return grouped.filter { $0.key < today && fits($0.value, budget: budget) }.keys.sorted()
+    }
+
+    /// Fünf Kalenderwochen bis zur laufenden, jede ab dem ersten Wochentag des Landes. Die letzte enthält auch die kommenden Tage.
+    static func calendarWeeks(count: Int = 5, now: Date = .now, calendar: Calendar = .current) -> [[Date]] {
+        let today = calendar.startOfDay(for: now)
+        let back = (calendar.component(.weekday, from: today) - calendar.firstWeekday + 7) % 7 + (count - 1) * 7
+        return (0..<count).map { week in
+            (0..<7).compactMap { calendar.date(byAdding: .day, value: week * 7 + $0 - back, to: today) }
+        }
     }
 
     /// Wochenbilanz: von den eingetragenen, abgeschlossenen Tagen der letzten sieben passten so viele ins Budget.

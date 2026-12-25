@@ -2,7 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Etappen: Tage im Budget, zusammengezählt (1, 3, 7, 14, 30), ein Tipp zur aktuellen Phase und die Abzeichen.
+/// Etappen: Tage im Budget, zusammengezählt (1, 3, 7, 14, 30). Die laufende steht als Dose oben,
+/// darunter die übrigen, ein Tipp zur aktuellen Phase und die Abzeichen.
 struct JourneyView: View {
     @Environment(PlanStore.self) private var planStore
     @Environment(BadgeStore.self) private var badges
@@ -22,8 +23,8 @@ struct JourneyView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 28) {
-                summary
-                RoadmapView(steps: steps)
+                current
+                stages
                 phaseTip
                 VStack(alignment: .leading, spacing: 14) {
                     SectionTitle(T("journey.badges"))
@@ -39,15 +40,35 @@ struct JourneyView: View {
         .navigationBarTitleDisplayMode(.large)
     }
 
-    private var summary: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(greenDays == 1 ? T("journey.count.one") : T("journey.count", greenDays)).font(.title3.weight(.semibold))
-            Text(streakText).foregroundStyle(Tone.mute)
-            Text(T("journey.day", daysSinceStart)).foregroundStyle(Tone.mute)
+    // MARK: Laufende Etappe
+
+    private var currentIndex: Int? { Journey.currentIndex(greenDays: greenDays) }
+    /// Ziel der laufenden Etappe; sind alle geschafft, bleibt die letzte Dose voll stehen.
+    private var goal: Int { currentIndex.map { Journey.milestones[$0] } ?? Journey.milestones[Journey.milestones.count - 1] }
+
+    private var current: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            SectionTitle(currentTitle)
+            Text(currentDetail).foregroundStyle(Tone.mute).padding(.top, 2)
+            StageBox(goal: goal, days: KetoStats.fittingDays(meals, budget: planStore.budget), meals: meals)
+                .padding(.top, 20)
+            Text(streakText).padding(.top, 26)
+            Button(T("scan.food"), action: onScan).buttonStyle(MainButtonStyle()).padding(.top, 16)
         }
         .font(.body)
         .foregroundStyle(Tone.text)
         .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var currentTitle: String {
+        guard currentIndex != nil else { return T("journey.all") }
+        return goal == 1 ? T("journey.next.one") : T("journey.next", goal)
+    }
+
+    private var currentDetail: String {
+        guard currentIndex != nil else { return T("journey.count", greenDays) }
+        let left = goal - greenDays
+        return left == 1 ? T("journey.left.one") : T("journey.left", left)
     }
 
     private var streakText: String {
@@ -58,34 +79,28 @@ struct JourneyView: View {
         }
     }
 
-    private var steps: [RoadmapStep] {
-        let current = Journey.currentIndex(greenDays: greenDays)
-        return Journey.milestones.enumerated().map { index, goal in
-            let state: RoadmapStep.Status
-            if let current {
-                state = index < current ? .done : index == current ? .current : .upcoming
-            } else {
-                state = .done
+    // MARK: Übrige Etappen
+
+    private var stages: some View {
+        VStack(spacing: 0) {
+            ForEach(others, id: \.self) { stage in
+                if stage != others.first { Hairline() }
+                row(stage)
             }
-            return RoadmapStep(
-                id: "m\(goal)",
-                title: T("journey.m\(goal)"),
-                detail: detail(goal, state),
-                state: state,
-                actionTitle: state == .current ? T("scan.food") : nil,
-                action: state == .current ? onScan : nil
-            )
         }
     }
 
-    private func detail(_ goal: Int, _ state: RoadmapStep.Status) -> String {
-        switch state {
-        case .done: return T("journey.reached")
-        case .current:
-            let left = goal - greenDays
-            return left == 1 ? T("journey.left.one") : T("journey.left", left)
-        case .upcoming: return T("journey.m\(goal).d")
+    /// Alle außer der laufenden, die oben als Dose steht.
+    private var others: [Int] { Journey.milestones.filter { currentIndex == nil || $0 != goal } }
+
+    private func row(_ stage: Int) -> some View {
+        let isDone = greenDays >= stage
+        return ValueRow(T("journey.m\(stage)"), detail: isDone ? T("journey.reached") : T("journey.m\(stage).d")) {
+            if isDone {
+                Image(systemName: "checkmark").font(.body.weight(.semibold)).foregroundStyle(Tone.ink).accessibilityHidden(true)
+            }
         }
+        .accessibilityElement(children: .combine)
     }
 
     /// Tipp zur Phase, nach Tagen seit dem Start.
@@ -99,7 +114,69 @@ struct JourneyView: View {
         }
         return VStack(alignment: .leading, spacing: 6) {
             SectionTitle(T("\(key).title"))
+            Text(T("journey.day", daysSinceStart)).font(.body).foregroundStyle(Tone.mute)
             Text(T(key)).font(.body).foregroundStyle(Tone.text).fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
+/// Die laufende Etappe als Dose: ein Fach je Tag. Jeder Tag im Budget füllt ein Fach mit dem, was an ihm gegessen wurde.
+private struct StageBox: View {
+    let goal: Int
+    /// Tage im Budget, ältester zuerst.
+    let days: [Date]
+    let meals: [KetoMeal]
+
+    private var rows: Int { goal <= 7 ? 1 : goal <= 14 ? 2 : 3 }
+    private var columns: Int { max(goal / rows, 1) }
+    private var spacing: CGFloat { goal <= 7 ? 6 : 4 }
+
+    var body: some View {
+        LunchBox(tiles: [], budget: Double(goal)) { _, _ in
+            EmptyView()
+        } free: { _ in
+            grid.padding(10)
+        }
+        .frame(height: rows == 1 ? 150 : 190)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("journey.badges.count", min(days.count, goal), goal))
+    }
+
+    private var grid: some View {
+        VStack(spacing: spacing) {
+            ForEach(0..<rows, id: \.self) { row in
+                HStack(spacing: spacing) {
+                    ForEach(0..<columns, id: \.self) { column in
+                        slot(row * columns + column)
+                    }
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func slot(_ index: Int) -> some View {
+        let shape = RoundedRectangle(cornerRadius: rows == 1 ? 12 : 7, style: .continuous)
+        if days.indices.contains(index) {
+            filled(days[index]).clipShape(shape)
+        } else {
+            shape.strokeBorder(Tone.ring, lineWidth: 1.5)
+        }
+    }
+
+    /// Fotos des Tages untereinander, in kleinen Fächern nur das der größten Mahlzeit.
+    private func filled(_ day: Date) -> some View {
+        let tiles = meals.on(day).tiles.filter { $0.image != nil }
+        let shown = rows == 1 ? Array(tiles.prefix(3)) : Array(tiles.sorted { $0.net > $1.net }.prefix(1))
+        return VStack(spacing: 2) {
+            if shown.isEmpty { Tone.plain }
+            ForEach(shown) { tile in
+                Color.clear
+                    .overlay {
+                        if let image = tile.image { Image(uiImage: image).resizable().scaledToFill() }
+                    }
+                    .clipped()
+            }
         }
     }
 }

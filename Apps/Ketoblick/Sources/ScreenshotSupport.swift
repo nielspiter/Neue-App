@@ -80,9 +80,9 @@ enum ScreenshotSupport {
     private static func insertSwappedBowl(context: ModelContext) {
         guard let url = Bundle.main.url(forResource: "DemoKeto", withExtension: "json"), let data = try? Data(contentsOf: url),
               let bowl = try? JSONDecoder().decode(KetoAnalysis.self, from: data) else { return }
-        context.insert(KetoMeal(date: date(0, 18, 5), name: bowl.mealName, macros: bowl.adjustedTotal(applying: [0], portion: 1),
+        context.insert(KetoMeal(date: date(0, 18, 5), name: T("result.swapped", bowl.mealName, bowl.swaps[0].newName), macros: bowl.adjustedTotal(applying: [0], portion: 1),
                                 confidence: bowl.confidence, swapsUsed: 1, carbsSaved: bowl.carbsSaved(applying: [0], portion: 1),
-                                photo: demoPhoto("demo-scan"), items: bowl.adjustedItems(applying: [0], portion: 1)))
+                                photo: demoPhoto("demo-scan"), photoIsOutdated: true, items: bowl.adjustedItems(applying: [0], portion: 1)))
     }
 
     private static func date(_ daysAgo: Int, _ hour: Int, _ minute: Int) -> Date {

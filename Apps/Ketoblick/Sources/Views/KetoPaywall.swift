@@ -124,18 +124,29 @@ struct KetoPaywall: View {
         .padding(.top, 8)
     }
 
-    /// Größte Schrift: Preise und Knopf zuerst, das Bild darunter.
+    /// Größte Schrift: Nutzen, Preis des gewählten Abos und Knopf im ersten Bild, dann die Wahl des Abos und das Beispiel.
     @ViewBuilder
     private var largePage: some View {
-        closeButton
-        Text(T("paywall.title")).font(.title2.weight(.semibold)).foregroundStyle(Tone.text)
-            .minimumScaleFactor(0.6)
+        HStack(alignment: .top, spacing: 12) {
+            Text(T("paywall.title")).font(.title2.weight(.semibold)).foregroundStyle(Tone.text)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityAddTraits(.isHeader)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+            closeButton
+        }
+        if let offer = selected {
+            VStack(alignment: .leading, spacing: 2) {
+                price(offer, isOn: true)
+                note(offer)
+            }
+            .foregroundStyle(Tone.text)
             .fixedSize(horizontal: false, vertical: true)
-            .accessibilityAddTraits(.isHeader)
-            .padding(.top, 8)
-        plans.padding(.top, 8)
-        buyButton.padding(.top, 14)
-        finePrint.padding(.top, 14)
+            .padding(.top, 12)
+            buyButton.padding(.top, 14)
+            finePrint.padding(.top, 14)
+        }
+        plans.padding(.top, 16)
         promises.padding(.top, 24)
         BeforeAfter().padding(.top, 24)
         VStack(alignment: .leading, spacing: 0) {
@@ -408,13 +419,21 @@ private struct BeforeAfter: View {
     }
 
     private func box(net: Double, isSwapped: Bool, inner: CGFloat) -> some View {
-        let bowl = BoxTile(id: "bowl", name: "", net: net, image: MealPhotos.sample("demo-scan"), isOutdated: isSwapped)
+        let bowl = BoxTile(id: "bowl", name: "", net: net, image: isSwapped ? nil : MealPhotos.sample("demo-scan"))
         return LunchBox(tiles: Self.morning + [bowl], budget: Self.budget,
                         style: BoxStyle(rim: 7, radius: 24, gap: 2, tileRadius: 11, inner: inner)) { tile, _ in
-            if tile.id == "bowl" {
-                TileCaption(padding: isSwapped ? 8 : 12) {
-                    Text(isSwapped ? T("paywall.example.new") : T("paywall.example.bowl"))
-                        .font(isSwapped ? .footnote.weight(.semibold) : .body.weight(.semibold))
+            if tile.id == "bowl", isSwapped {
+                Text(T("paywall.example.new"))
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Tone.text)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .padding(8)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            } else if tile.id == "bowl" {
+                TileCaption(padding: 12) {
+                    Text(T("paywall.example.bowl"))
+                        .font(.body.weight(.semibold))
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
                 }

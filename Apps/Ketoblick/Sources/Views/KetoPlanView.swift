@@ -69,12 +69,23 @@ struct KetoPlanView: View {
         let more = (plan.netCarbBudget * 1.5).whole
         return VStack(alignment: .leading, spacing: 0) {
             SectionTitle(T("plan.levels.title")).padding(.bottom, 4)
-            line(T("plan.levels.fits"), T("plan.levels.upTo", plan.netCarbBudget.whole))
+            level(T("plan.levels.fits"), T("plan.levels.upTo", plan.netCarbBudget.whole), share: 0.9)
             Hairline()
-            line(T("plan.levels.over"), T("plan.levels.upTo", more))
+            level(T("plan.levels.over"), T("plan.levels.upTo", more), share: 1.4)
             Hairline()
-            line(T("plan.levels.far"), T("plan.levels.above", more))
+            level(T("plan.levels.far"), T("plan.levels.above", more), share: 1.9)
         }
+    }
+
+    /// Eine Stufe mit kleiner Dose: So weit ragt ein Tag dieser Stufe hinaus.
+    private func level(_ title: String, _ limit: String, share: Double) -> some View {
+        ValueRow(title, detail: limit) {
+            LunchBox(tiles: [BoxTile(id: "day", name: "", net: share)], budget: 1,
+                     style: BoxStyle(rim: 3, radius: 14, gap: 1.5, tileRadius: 8, isMini: true, inner: 72))
+                .frame(width: 146, height: 40)
+                .accessibilityHidden(true)
+        }
+        .padding(.vertical, 4)
     }
 
     private func targets(_ plan: KetoPlan) -> some View {

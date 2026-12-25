@@ -40,8 +40,8 @@
 "q.goal.energy" = "Mehr Energie und Fokus";
 "q.goal.bloodSugar" = "Weniger Zucker, ruhigerer Tag";
 "q.goal.explore" = "Low-Carb einfach ausprobieren";
-"q.style.title" = "Wie streng möchtest du starten?";
-"q.style.sub" = "Das ist dein Tagesbudget an Netto-Kohlenhydraten. Du kannst es später ändern.";
+"q.style.title" = "Wie groß soll deine Dose sein?";
+"q.style.sub" = "So viele Netto-Kohlenhydrate passen in einen Tag, später änderbar. In jeder Dose liegt dieselbe Tofu-Pfanne mit 11 g.";
 "q.style.strict" = "Streng: 20 g";
 "q.style.strict.sub" = "Klassisches Keto, kaum Brot, Obst und Süßes";
 "q.style.standard" = "Keto: 30 g";
@@ -314,6 +314,8 @@
 "result.on.estimate" = "%@, geschätzt";
 "result.on.label" = "%@, vom Etikett";
 "result.instead" = "%@ statt %@";
+"result.insteadOf" = "statt %@";
+"result.swapped" = "%@, mit %@";
 "result.instead.many" = "%d Tausche";
 "result.asIs" = "So eintragen";
 "result.undo" = "Tausch zurücknehmen";
@@ -364,7 +366,6 @@
 "journey.left" = "noch %d Tage, sie zählen zusammen";
 "journey.left.one" = "noch 1 Tag, sie zählen zusammen";
 "journey.count" = "%d Tage im Budget";
-"journey.count.one" = "1 Tag im Budget";
 "journey.streak.on" = "%d davon in Folge bis gestern.";
 "journey.streak.one" = "Gestern hat gepasst.";
 "journey.streak.off" = "Ein Tag zählt, sobald er vorbei ist und in die Dose gepasst hat.";

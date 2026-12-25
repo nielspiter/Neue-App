@@ -1,0 +1,113 @@
+import SwiftUI
+import PhotoCore
+
+/// Zweite Seite: das Tagesbudget als Größe der Dose. Alle vier Dosen stehen im selben Maßstab, in jeder liegt dieselbe
+/// Mahlzeit; so sieht man, wie viel Platz danach noch bleibt. Die Antwort heißt im Fragebogen `style`.
+struct BoxSizeView: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let onContinue: () -> Void
+    @State private var style = KetoPlan.Style(rawValue: OnboardingStore.load()["style"] ?? "") ?? .standard
+
+    private static let rim: CGFloat = 3
+    private static var sample: BoxTile {
+        BoxTile(id: "tofu", name: T("welcome.tofu"), net: 11, image: MealPhotos.sample("demo-tofu"))
+    }
+
+    private var isLarge: Bool { typeSize.isAccessibilitySize }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                PageTitle(T("q.style.title"))
+                Text(T("q.style.sub"))
+                    .font(.body)
+                    .foregroundStyle(Tone.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 8)
+                VStack(spacing: 18) {
+                    ForEach(KetoPlan.Style.allCases, id: \.self) { option($0) }
+                }
+                .padding(.top, 20)
+                if isLarge { button.padding(.top, 24) }
+            }
+            .padding(.horizontal, Metric.margin)
+            .padding(.top, 12)
+            .padding(.bottom, 24)
+        }
+        .bottomActions(isFixed: !isLarge) { button }
+        .pageGround()
+    }
+
+    private var button: some View {
+        Button(T("welcome.next")) {
+            var answers = OnboardingStore.load()
+            answers["style"] = style.rawValue
+            OnboardingStore.save(answers)
+            onContinue()
+        }
+        .buttonStyle(MainButtonStyle())
+    }
+
+    private func option(_ option: KetoPlan.Style) -> some View {
+        let isOn = option == style
+        return Button {
+            guard !isOn else { return }
+            Haptics.tick()
+            style = option
+        } label: {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 12) {
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(T("q.style.\(option.rawValue)")).font(.body.weight(.semibold))
+                        Text(T("q.style.\(option.rawValue).sub")).font(.footnote).foregroundStyle(Tone.mute)
+                    }
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                    CheckMark(isOn: isOn)
+                }
+                box(option.budget)
+            }
+            .foregroundStyle(Tone.text)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
+    }
+
+    /// Die größte Dose füllt die Breite, die anderen sind im selben Maßstab kleiner.
+    private func box(_ budget: Double) -> some View {
+        GeometryReader { geo in
+            let full: CGFloat = max(geo.size.width - 2 * Self.rim, 1)
+            LunchBox(tiles: [Self.sample], budget: budget,
+                     style: BoxStyle(rim: Self.rim, radius: 16, gap: 1.5, tileRadius: 8, isMini: true,
+                                     inner: full * CGFloat(budget / KetoPlan.Style.lowcarb.budget)))
+        }
+        .frame(height: 50)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Letzte Seite des Fragebogens: So groß wird die Dose mit den gegebenen Antworten.
+struct ReadyBox: View {
+    var body: some View {
+        let budget = KetoPlan.make(from: OnboardingStore.load()).netCarbBudget
+        LunchBox(tiles: [], budget: budget) { _, _ in
+            EmptyView()
+        } free: { _ in
+            VStack(spacing: 2) {
+                Text(budget.whole).font(.system(size: 80, weight: .light)).tracking(-2).monospacedDigit()
+                Text(T("box.perDay")).font(.body)
+            }
+            .foregroundStyle(Tone.text)
+            .lineLimit(1)
+            .minimumScaleFactor(0.5)
+            .padding(.horizontal, 8)
+        }
+        .frame(height: 176)
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(budget.whole + " " + T("box.perDay"))
+    }
+}

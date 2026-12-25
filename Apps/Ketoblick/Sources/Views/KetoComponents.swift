@@ -108,11 +108,13 @@ struct MealRow: View {
     @Environment(PlanStore.self) private var planStore
     @Environment(BadgeStore.self) private var badges
     let meal: KetoMeal
+    /// Herkunft der Werte unter dem Namen. Auf „Heute“ genügt die Uhrzeit; „≈“ am Wert zeigt die Schätzung.
+    var showsSource = true
     let onEdit: () -> Void
 
     var body: some View {
         Button(action: onEdit) {
-            ValueRow(meal.name, detail: detail) {
+            ValueRow(meal.name, detail: detail(withSource: showsSource)) {
                 Text(meal.isEstimate ? T("unit.g.approx", meal.netCarbs.whole) : T("unit.g", meal.netCarbs.whole))
                     .font(.body.monospacedDigit())
                     .foregroundStyle(Tone.text)
@@ -134,8 +136,9 @@ struct MealRow: View {
     }
 
     /// „12:30, vom Foto geschätzt“, nach einem Tausch zusätzlich die Ersparnis.
-    private var detail: String {
-        var parts = [meal.date.formatted(date: .omitted, time: .shortened), source]
+    private func detail(withSource: Bool) -> String {
+        var parts = [meal.date.formatted(date: .omitted, time: .shortened)]
+        if withSource { parts.append(source) }
         if meal.carbsSaved >= 0.5 { parts.append(T("row.saved", meal.carbsSaved.whole)) }
         return parts.joined(separator: ", ")
     }
@@ -151,7 +154,7 @@ struct MealRow: View {
     private var spoken: String {
         let range = meal.netRange
         let value = meal.isEstimate ? T("row.range.a11y", range.low.whole, range.high.whole) : T("unit.net", meal.netCarbs.whole)
-        return [meal.name, detail, value].joined(separator: ", ")
+        return [meal.name, detail(withSource: true), value].joined(separator: ", ")
     }
 
     private func repeatMeal() {
@@ -174,13 +177,14 @@ struct MealRow: View {
 /// Mahlzeiten untereinander mit feinen Linien dazwischen.
 struct MealList: View {
     let meals: [KetoMeal]
+    var showsSource = true
     let onEdit: (KetoMeal) -> Void
 
     var body: some View {
         VStack(spacing: 0) {
             ForEach(meals) { meal in
                 if meal.id != meals.first?.id { Hairline() }
-                MealRow(meal: meal) { onEdit(meal) }
+                MealRow(meal: meal, showsSource: showsSource) { onEdit(meal) }
             }
         }
     }

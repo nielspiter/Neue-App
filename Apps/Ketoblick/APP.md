@@ -12,7 +12,7 @@ ausprobieren oder durchhalten wollen und keine Lust auf Nährwert-Tabellen haben
 | Proxy-ID | `keto` (`proxy/src/recipes/keto.ts`) |
 | Abos | `ketoblick.premium.yearly` (Vorschlag 39,99 €, 7 Tage gratis, dann Abo; die Beispielpreise für Bildschirmfotos im Kern sind 29,99 € und 4,99 €, die App zeigt immer den Preis von Apple), `ketoblick.premium.monthly` (7,99 €) |
 | Gratis | 3 Foto-Analysen; selbst eintragen, Dose, Verlauf und Etappen bleiben frei |
-| Aufbau | Leitidee „Die Dose“ (`LEITBILD.md`). Reiter Heute, Verlauf, Ich; Fotografieren und „Ohne Foto“ fest unter der Dose. Eigene Begrüßung → Fragebogen → Plan → App (Bezahlseite erst nach den Gratis-Analysen, eigene Seite `KetoPaywall`), ruhiger Analyse-Moment, Kamerarahmen mit Ecken |
+| Aufbau | Leitidee „Die Dose“ (`LEITBILD.md`). Reiter Heute, Verlauf, Ich; Fotografieren und „Ohne Foto“ fest unter der Dose. Eigene Begrüßung → Größe der Dose (Budget) → Fragebogen → Plan → App (Bezahlseite erst nach den Gratis-Analysen, eigene Seite `KetoPaywall`), ruhiger Analyse-Moment, Kamerarahmen mit Ecken |
 | Farben | Aubergine `#5B2350` / dunkel `#8C4A80`, Schrift-Akzent dunkel `#D9A0CF`, Flieder `#CFC4D0`; keine Ampelfarben |
 | Datenschutz | `docs/ketoblick/privacy.html`, `docs/ketoblick/support.html` |
 
@@ -24,9 +24,9 @@ ausprobieren oder durchhalten wollen und keine Lust auf Nährwert-Tabellen haben
 - **Ergebnis:** passt, passt wahrscheinlich, knapp zu viel oder passt nicht rein, dazu der eine Schritt, mit dem es passt (Tausch, Beilage weglassen,
   halbe Portion). Spanne auf dem Foto, Soße und Portion verändern das Fach sofort. Beim Rollen: weitere Tausche, Bestandteile zum Abwählen,
   versteckte Kohlenhydrate, Nährwerte, Name, Herkunft der Werte, Korrigieren.
-- **Low-Carb-Tausch zum Foto:** bis zu drei Vorschläge; gespeichert wird das getauschte Gericht, die Ersparnis wird gezählt.
+- **Low-Carb-Tausch zum Foto:** bis zu drei Vorschläge; gespeichert wird das getauschte Gericht mit eigenem Namen als helles Fach ohne das alte Foto, die Ersparnis wird gezählt.
 - **Verlauf:** sieben kleine Dosen im selben Maßstab, „5 von 6 Tagen“ (der laufende Tag zählt noch nicht), Etappen 1, 3, 7, 14, 30 Tage im Budget
-  (zusammengezählt), fünf Wochen im Raster, Durchschnitt, Serie, Ersparnis, Tagebuch der letzten zwei Wochen, Export als Tabelle.
+  (zusammengezählt), fünf Wochen als Kalender mit Wochentagen und Monaten, Durchschnitt, Serie, Ersparnis, Tagebuch der letzten zwei Wochen, Export als Tabelle.
 - **Etiketten richtig gerechnet:** In Europa sind Ballaststoffe bei „Kohlenhydrate“ schon abgezogen, in den USA und Kanada nicht. Der Vermittler
   rechnet je Etikett-Art nach (`labelNetCarbs` in `keto.ts`), „Selbst eintragen“ bietet dieselbe Rechnung (`LabelCarbs`).
 - Eintragen ohne Foto: beschreiben (zählt als Auswertung) oder selbst eintragen (immer frei).

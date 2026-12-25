@@ -71,11 +71,7 @@ struct TodayView: View {
         if !today.isEmpty {
             VStack(alignment: .leading, spacing: 0) {
                 if isLarge { SectionTitle(T("today.meals")).padding(.bottom, 6) }
-                MealList(meals: Array(today.reversed())) { editMeal = $0 }
-                Text(T("today.longpress"))
-                    .font(.footnote)
-                    .foregroundStyle(Tone.mute)
-                    .padding(.top, 6)
+                MealList(meals: Array(today.reversed()), showsSource: false) { editMeal = $0 }
                 nutrients.padding(.top, 16)
             }
             .padding(.top, 28)
@@ -88,7 +84,6 @@ struct TodayView: View {
         return VStack(spacing: 6) {
             nutrient(T("macro.protein"), amount(totals.protein, target: plan?.proteinTarget))
             nutrient(T("macro.fat"), amount(totals.fat, target: plan?.fatTarget))
-            nutrient(T("macro.fiber"), amount(totals.fiber, target: nil))
         }
     }
 
@@ -163,6 +158,10 @@ struct TodayView: View {
 
     private var notes: some View {
         VStack(alignment: .leading, spacing: 10) {
+            if !today.isEmpty {
+                nutrient(T("macro.fiber"), amount(today.totals.fiber, target: nil))
+                Text(T("today.longpress")).font(.footnote).foregroundStyle(Tone.mute)
+            }
             Text(T("today.measureHint")).font(.footnote).foregroundStyle(Tone.mute)
             MedicalDisclaimer(text: T("disclaimer"))
         }
@@ -292,6 +291,8 @@ struct TodayBox: View {
             }
             .lineLimit(1)
             .minimumScaleFactor(0.5)
+        } else if tile.image == nil {
+            TileName(name: tile.name, size: size)
         }
     }
 

@@ -305,19 +305,24 @@ struct WeekBoxes: View {
     }
 }
 
-/// Letzte fünf Wochen: ein Feld je Tag. Gefüllt = passte, dunkel = mehr als geplant, nur umrandet = nichts eingetragen.
+/// Letzte fünf Wochen als Kalender: ein Feld je Tag. Gefüllt = passte, dunkel = mehr als geplant, nur umrandet = nichts eingetragen.
 struct MonthView: View {
     @Environment(PlanStore.self) private var planStore
     @Query(sort: \KetoMeal.date) private var meals: [KetoMeal]
 
-    private var days: [DaySummary] { KetoStats.days(meals, budget: planStore.budget, count: 35) }
+    private static let monthWidth: CGFloat = 38
+    private static let spacing: CGFloat = 6
+
+    private var weeks: [[Date]] { KetoStats.calendarWeeks() }
 
     var body: some View {
-        ScrollView {
+        let days = summaries
+        return ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 7), spacing: 6) {
-                    ForEach(days) { cell($0) }
+                if let line = resultLine(days) {
+                    Text(line).font(.body).foregroundStyle(Tone.text).fixedSize(horizontal: false, vertical: true)
                 }
+                calendar(days)
                 VStack(alignment: .leading, spacing: 10) {
                     legend(T("month.fits"), fill: Tone.plain, isRing: false)
                     legend(T("month.over"), fill: Tone.accent, isRing: false)
@@ -332,13 +337,81 @@ struct MonthView: View {
         .navigationBarTitleDisplayMode(.large)
     }
 
+    /// Tage vom Beginn der ersten Woche bis heute.
+    private var summaries: [DaySummary] {
+        let today = Calendar.current.startOfDay(for: .now)
+        let count = weeks.joined().filter { $0 <= today }.count
+        return KetoStats.days(meals, budget: planStore.budget, count: count)
+    }
+
+    /// „5 von 6 Tagen passten in die Dose“; der laufende Tag zählt noch nicht.
+    private func resultLine(_ days: [DaySummary]) -> String? {
+        let finished = days.dropLast().filter { $0.hasMeals }
+        guard !finished.isEmpty else { return nil }
+        let fitting = finished.filter { $0.light == .green }.count
+        let start = finished.count == 1 ? T("week.fit.one", fitting) : T("week.fit", fitting, finished.count)
+        return start + " " + (fitting == 1 ? T("week.fit.sub.one") : T("week.fit.sub"))
+    }
+
+    // MARK: Kalender
+
+    private func calendar(_ days: [DaySummary]) -> some View {
+        let rows = weeks
+        return VStack(spacing: Self.spacing) {
+            weekdays(rows.first ?? [])
+            ForEach(rows.indices, id: \.self) { index in
+                HStack(spacing: Self.spacing) {
+                    Text(monthName(index, in: rows))
+                        .fontWeight(.semibold)
+                        .frame(width: Self.monthWidth, alignment: .leading)
+                        .accessibilityHidden(true)
+                    ForEach(rows[index], id: \.self) { day in
+                        if let summary = days.first(where: { $0.day == day }) { cell(summary) } else { upcoming(day) }
+                    }
+                }
+            }
+        }
+        .font(.footnote)
+        .foregroundStyle(Tone.text)
+        .lineLimit(1)
+        .minimumScaleFactor(0.6)
+        // Sieben Spalten: Die Schrift bleibt so groß, wie ein Feld es zulässt; vorgelesen wird jeder Tag ganz.
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+    }
+
+    private func weekdays(_ week: [Date]) -> some View {
+        HStack(spacing: Self.spacing) {
+            Color.clear.frame(width: Self.monthWidth, height: 1)
+            ForEach(week, id: \.self) { day in
+                Text(Self.plain(day.formatted(.dateTime.weekday(.abbreviated))))
+                    .foregroundStyle(Tone.mute)
+                    .frame(maxWidth: .infinity)
+            }
+        }
+        .accessibilityHidden(true)
+    }
+
+    /// Monat am Rand der ersten Woche und jeder Woche, in der ein neuer Monat beginnt.
+    private func monthName(_ index: Int, in rows: [[Date]]) -> String {
+        guard let last = rows[index].last else { return "" }
+        if index > 0, let before = rows[index - 1].last, Calendar.current.isDate(before, equalTo: last, toGranularity: .month) { return "" }
+        return Self.plain(last.formatted(.dateTime.month(.abbreviated)))
+    }
+
+    private static func plain(_ text: String) -> String { text.replacingOccurrences(of: ".", with: "") }
+
+    private func upcoming(_ day: Date) -> some View {
+        Text(day.formatted(.dateTime.day()))
+            .foregroundStyle(Tone.ring)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .accessibilityHidden(true)
+    }
+
     private func cell(_ day: DaySummary) -> some View {
         let isOver = day.light != .green
         let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
         return Text(day.day.formatted(.dateTime.day()))
-            .font(.footnote.weight(.medium))
-            .lineLimit(1)
-            .minimumScaleFactor(0.4)
+            .fontWeight(.medium)
             .foregroundStyle(!day.hasMeals ? Tone.mute : isOver ? Color.white : Tone.text)
             .frame(maxWidth: .infinity, minHeight: 44)
             .background(!day.hasMeals ? Color.clear : isOver ? Tone.accent : Tone.plain, in: shape)

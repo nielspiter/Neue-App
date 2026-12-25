@@ -7,9 +7,8 @@ struct BoxTile: Identifiable {
     let id: String
     let name: String
     let net: Double
+    /// `nil` = helles Fach mit Namen: ohne Foto eingetragen, oder das Foto zeigt nach einem Tausch nicht mehr, was gegessen wird.
     var image: UIImage?
-    /// Foto zeigt nicht mehr, was gegessen wird (nach einem Tausch): entfärbt und abgedunkelt.
-    var isOutdated = false
 }
 
 /// Maße der gezeichneten Dose.
@@ -110,16 +109,9 @@ struct LunchBox<Caption: View, Free: View>: View {
                 .resizable()
                 .scaledToFill()
                 .frame(width: size.width, height: size.height)
-                .saturation(tile.isOutdated ? 0.35 : 1)
-                .overlay { Color.black.opacity(tile.isOutdated ? 0.62 : 0) }
         } else {
             Tone.plain
-            if style.isMini, let letter = tile.name.first {
-                Text(String(letter).uppercased())
-                    .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(Tone.text)
-                    .fixedSize()
-            }
+            if style.isMini { TileName(name: tile.name, size: size, fontSize: 11, padding: 6) }
         }
     }
 
@@ -204,6 +196,32 @@ private struct BoxShell: View {
     }
 }
 
+/// Name in einem Fach ohne Foto. Ist es zu schmal dafür, steht dort der erste Buchstabe.
+struct TileName: View {
+    let name: String
+    let size: CGSize
+    var fontSize: CGFloat = 15
+    var padding: CGFloat = 12
+
+    var body: some View {
+        if size.width >= fontSize * 5 {
+            Text(name)
+                .font(.system(size: fontSize, weight: .semibold))
+                .lineLimit(size.height > 100 ? 4 : 2)
+                .minimumScaleFactor(0.8)
+                .multilineTextAlignment(.leading)
+                .foregroundStyle(Tone.text)
+                .padding(padding)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        } else if let letter = name.first {
+            Text(String(letter).uppercased())
+                .font(.system(size: fontSize, weight: .semibold))
+                .foregroundStyle(Tone.text)
+                .fixedSize()
+        }
+    }
+}
+
 /// Beschriftung unten im Fach: auf einem Foto weiß auf dunklem Verlauf, ohne Foto dunkle Schrift auf Flieder.
 struct TileCaption<Content: View>: View {
     private let padding: CGFloat
@@ -260,7 +278,9 @@ enum MealPhotos {
 }
 
 extension KetoMeal {
-    var tile: BoxTile { BoxTile(id: id.uuidString, name: name, net: netCarbs, image: MealPhotos.image(self)) }
+    var tile: BoxTile {
+        BoxTile(id: id.uuidString, name: name, net: netCarbs, image: showsOldFood ? nil : MealPhotos.image(self))
+    }
 }
 
 extension Array where Element == KetoMeal {
