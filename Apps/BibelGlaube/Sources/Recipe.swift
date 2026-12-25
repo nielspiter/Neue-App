@@ -4,7 +4,7 @@ import PhotoCore
 
 /// Rezept der App: Aussehen, Abos, Bezahlseite, Fragebogen.
 /// Aussehen nach Projektstandard Design (koordination/DESIGN_STANDARD.md): Weiß bzw. echtes Dunkel, feine Linien,
-/// Indigo als einziger Akzent, Gold nur für Serie und Markierung; Systemschrift (SF Pro) für alles, Literata nur für den Bibeltext (`AppFont`).
+/// Indigo als einziger Akzent, Gold nur für Gelesenes; Systemschrift (SF Pro) für alles, Literata nur für den Bibeltext (`AppFont`).
 enum AppRecipe {
     /// Keine KI, kein Proxy-Rezept: die Kennung dient nur dem Kern (Speicher-Schlüssel, Bezahlseite).
     static let appID = "bibelglaube"
@@ -174,7 +174,7 @@ enum AppRecipe {
 }
 
 /// Farben nach Projektstandard Design (14.12. 23:25): weißer bzw. echt dunkler Grund, feine Linien, Indigo als einziger Akzent,
-/// Gold nur klein für die Serie. Frühere Laudes-Werte: entwuerfe/frage-entwuerfe.json. Kontrast nach WCAG, gerechnet:
+/// Gold nur für Gelesenes. Frühere Laudes-Werte: entwuerfe/frage-entwuerfe.json. Kontrast nach WCAG, gerechnet:
 /// hell ink/paper 16,3:1, muted/paper 8,2:1, accent/paper 8,7:1; dunkel ink/paper 15,5:1, muted/paper 8,9:1, accent/paper 7,4:1.
 enum Palette {
     /// Grund (--bg).
@@ -201,16 +201,22 @@ enum Palette {
     static let accent = dynamic(0x2D3A9E, 0x8E9BFF)
     /// Schrift auf Indigo (--onac).
     static let onAccent = dynamic(0xFFFFFF, 0x0B0B0F)
-    /// Rand eines noch ungelesenen Buchs im Regal.
-    static let spine = dynamic(0xC9CFEA, 0x3A3F66)
-    /// Sonnengold (--ac2): nur Serie und Markierung, nie für Text.
-    static let gold = dynamic(0xE2A23B, 0xE9B45A)
+    /// Feine Linie eines noch ungelesenen Blatts im aufgeschlagenen Buch.
+    static let leafLine = dynamic(0xC9CFE0, 0x474C66)
+    /// Ungelesenes Blatt als Fläche (Kapitelleiste).
+    static let leaf = dynamic(0xE1E4EB, 0x2C2E37)
+    /// Einband des Buchs.
+    static let cover = dynamic(0x2D3A9E, 0x4C5AC4)
+    /// Goldschnitt: heißt überall „gelesen“, nie etwas anderes und nie für Text.
+    static let gold = dynamic(0xD39A2D, 0xE0AC4E)
+    /// Haken auf Gold (7,5:1).
+    static let onGold = dynamic(0x111318, 0x0B0B0F)
     /// Gewählter Vers (Indigo 16 % auf Grund).
     static let selection = dynamic(0xE4E7F6, 0x23264A)
     /// Zeile „Weiterlesen“ und Plan-Hinweis (Indigo 10 % auf Grund).
     static let tint = dynamic(0xEEF0FA, 0x1A1C33)
-    /// Hinweis auf offene Tage (Gold 22 % auf Grund).
-    static let goldTint = dynamic(0xEFE0C3, 0x2E2A24)
+    /// Gelesenes Blatt mit Zahl darauf (Plan-Woche, Kapitelwahl).
+    static let goldTint = dynamic(0xF8EBCF, 0x3A2F17)
 
     static func dynamic(_ light: UInt32, _ dark: UInt32) -> Color {
         Color(UIColor { traits in
@@ -224,11 +230,21 @@ enum Palette {
 /// Markierfarben: kühle, helle Töne auf dem hellen Grund, gedämpft im Dunkeln (Schrift darauf jeweils über 8:1).
 enum MarkColor {
     static let all: [Color] = [
-        Palette.dynamic(0xF0DDB5, 0x4D3D1A),
-        Palette.dynamic(0xD3E6D9, 0x223A2E),
-        Palette.dynamic(0xCDD3EE, 0x28305E),
-        Palette.dynamic(0xF1D5DE, 0x4B2837),
-        Palette.dynamic(0xDDD5F0, 0x3A2E58)
+        Palette.dynamic(0xFBE9A9, 0x4D421A),
+        Palette.dynamic(0xCFEAD9, 0x1F4431),
+        Palette.dynamic(0xD3DCF8, 0x2A3568),
+        Palette.dynamic(0xF9D6E0, 0x552A3D),
+        Palette.dynamic(0xE3D8F8, 0x41325F)
     ]
+    /// Dieselben Farben kräftiger, für die kleinen Reiter am Buch. Gelb ist heller und grünlicher als der Goldschnitt.
+    private static let tabs: [Color] = [
+        Palette.dynamic(0xE8C916, 0xF0DA4A),
+        Palette.dynamic(0x3E9E6C, 0x6FBF93),
+        Palette.dynamic(0x5566D6, 0x8E9BFF),
+        Palette.dynamic(0xCF5E84, 0xE58AA8),
+        Palette.dynamic(0x8A66CC, 0xB49BEB)
+    ]
+    /// -1 (Notiz oder Lesezeichen ohne Farbe) bekommt die Akzentfarbe.
+    static func tab(_ index: Int) -> Color { index < 0 ? Palette.accent : tabs[min(index, tabs.count - 1)] }
     static let nameKeys = ["color.yellow", "color.green", "color.blue", "color.pink", "color.violet"]
 }

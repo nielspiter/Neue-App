@@ -1,13 +1,16 @@
 import SwiftUI
+import SwiftData
 import PhotoCore
 
 /// Stellenwahl (Entwurf „Zwei Spalten“, Empfehlung): Bücher links, Kapitel rechts gleichzeitig sichtbar, darüber die
-/// zuletzt gelesenen Stellen; jede Stelle in 2 Tipps, ohne Auf- und Zuklappen.
+/// zuletzt gelesenen Stellen; jede Stelle in 2 Tipps, ohne Auf- und Zuklappen. Die Kapitel sind Blätter: golden = gelesen.
 struct BookPickerView: View {
     let current: ChapterRef
     let onPick: (ChapterRef, Int?) -> Void
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Query private var readChapters: [ReadChapter]
+    @Query private var enrollments: [PlanEnrollment]
     @State private var newTestament: Bool
     /// Nur bei sehr großer Schrift (eine Spalte): erst Bücher, nach dem Tipp auf ein Buch dessen Kapitel.
     @State private var showsChapters = false
@@ -194,12 +197,12 @@ struct BookPickerView: View {
         } label: {
             Text(b.name)
                 .font(AppFont.text(16).weight(on ? .bold : .regular))
-                .foregroundStyle(on ? Palette.onAccent : Palette.ink)
+                .foregroundStyle(on ? Palette.accent : Palette.ink)
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
                 .padding(.horizontal, 10)
                 .frame(maxWidth: .infinity, minHeight: 46, alignment: .leading)
-                .background(on ? Palette.accent : Color.clear, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .background(on ? Palette.tint : Color.clear, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -209,6 +212,7 @@ struct BookPickerView: View {
     @ViewBuilder
     private var chapterGrid: some View {
         if let info = Bible.book(book) {
+            let read = ReadingLog.allRead(chapters: readChapters, enrollments: enrollments)
             VStack(alignment: .leading, spacing: 8) {
                 Text("\(info.name) · \(info.chapters)")
                     .font(.footnote.weight(.bold))
@@ -217,17 +221,16 @@ struct BookPickerView: View {
                     .minimumScaleFactor(0.8)
                 LazyVGrid(columns: columns, spacing: 6) {
                     ForEach(1...info.chapters, id: \.self) { c in
-                        let on = current.book == info.code && current.chapter == c
-                        Button { pick(ChapterRef(book: info.code, chapter: c)) } label: {
-                            Text("\(c)")
-                                .font(.body.weight(.semibold))
-                                .monospacedDigit()
-                                .frame(maxWidth: .infinity, minHeight: 46)
-                                .foregroundStyle(on ? Palette.onAccent : Palette.ink)
-                                .background(on ? Palette.accent : Palette.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        let ref = ChapterRef(book: info.code, chapter: c)
+                        let done = read.contains(ref)
+                        let on = current == ref
+                        Button { pick(ref) } label: {
+                            LeafCell(text: "\(c)", isDone: done, isCurrent: on, height: 48, fill: Palette.card)
                         }
                         .buttonStyle(.plain)
-                        .accessibilityLabel(ChapterRef(book: info.code, chapter: c).label)
+                        .accessibilityLabel(ref.label)
+                        .accessibilityValue(done ? T("week.read") : "")
+                        .accessibilityAddTraits(on ? .isSelected : [])
                     }
                 }
             }

@@ -4,8 +4,7 @@ import UIKit
 import PhotoCore
 
 /// Hauptbereich: fünf Reiter wie beim Leitbild (Heute · Bibel · Pläne · Entdecken · Ich).
-/// Eigene Leiste „Lesebändchen“ (Entwurf Menüleiste, Empfehlung): über dem aktiven Platz hängt ein Band wie das
-/// Lesebändchen einer Bibel; darüber auf „Entdecken“ die Zeile „Weiterlesen“. Beim Lesen blendet sich beides aus (Entwurf „Leiste im Text“).
+/// Eigene Leiste: über dem aktiven Platz hängt ein Lesebändchen, wie im aufgeschlagenen Buch der übrigen Seiten; darüber auf „Entdecken“ die Zeile „Weiterlesen“. Beim Lesen blendet sich beides aus (Entwurf „Leiste im Text“).
 /// Eigene Leiste, weil `TabShell` des Kerns immer einen Kamera-Knopf hat (Wunsch an den Kern in APP.md).
 struct RootView: View {
     @Environment(CoreServices.self) private var core
@@ -24,10 +23,10 @@ struct RootView: View {
     }
 
     private let items = [
-        TabItem(id: "today", titleKey: "tab.today", symbol: "sun.max"),
+        TabItem(id: "today", titleKey: "tab.today", symbol: "calendar"),
         TabItem(id: "bible", titleKey: "tab.bible", symbol: "book"),
         TabItem(id: "plans", titleKey: "tab.plans", symbol: "checklist"),
-        TabItem(id: "discover", titleKey: "tab.discover", symbol: "safari"),
+        TabItem(id: "discover", titleKey: "tab.discover", symbol: "magnifyingglass"),
         TabItem(id: "me", titleKey: "tab.me", symbol: "person")
     ]
 
@@ -76,7 +75,7 @@ struct RootView: View {
     private var continueRow: some View {
         Button { nav.open(nav.reader) } label: {
             HStack(spacing: 10) {
-                Image(systemName: "book").foregroundStyle(Palette.accent).accessibilityHidden(true)
+                Ribbon().fill(Palette.accent).frame(width: 9, height: 18).accessibilityHidden(true)
                 Text(T("today.continue")).font(.subheadline.weight(.bold)).foregroundStyle(Palette.ink)
                 Text(nav.reader.label).font(.subheadline).foregroundStyle(Palette.muted).lineLimit(1)
                 Spacer(minLength: 8)
@@ -84,9 +83,9 @@ struct RootView: View {
                     .accessibilityHidden(true)
             }
             .barSize()
-            .padding(.horizontal, 16)
-            .frame(maxWidth: .infinity, minHeight: 44)
-            .background(Palette.tint)
+            .padding(.horizontal, 20)
+            .frame(maxWidth: .infinity, minHeight: 48)
+            .background(Palette.paper)
             .overlay(alignment: .top) { Rectangle().fill(Palette.line).frame(height: 1) }
             .contentShape(Rectangle())
         }
@@ -94,7 +93,7 @@ struct RootView: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// Fünf Plätze; über dem aktiven hängt das Lesebändchen in Indigo, die Beschriftung wird kräftig.
+    /// Fünf Plätze; am aktiven hängt das Lesebändchen in Indigo, Zeichen und Beschriftung werden kräftig.
     private var bar: some View {
         HStack(spacing: 0) {
             ForEach(items) { item in
@@ -104,26 +103,22 @@ struct RootView: View {
                     nav.go(item.id)
                 } label: {
                     VStack(spacing: 3) {
-                        if on {
-                            Ribbon()
-                                .fill(Palette.accent)
-                                .frame(width: 16, height: 22)
-                                .padding(.bottom, 4)
-                        } else {
-                            Image(systemName: item.symbol)
-                                .font(.system(size: 21, weight: .regular))
-                                .frame(height: 24)
-                                .padding(.top, 12)
-                                .foregroundStyle(Palette.muted)
-                        }
+                        Image(systemName: item.symbol)
+                            .font(.system(size: 21, weight: on ? .semibold : .regular))
+                            .frame(height: 24)
+                            .padding(.top, 14)
+                            .foregroundStyle(on ? Palette.ink : Palette.muted)
                         Text(T(item.titleKey))
-                            .font(.footnote.weight(on ? .heavy : .medium))
+                            .font(.caption.weight(on ? .bold : .medium))
                             .foregroundStyle(on ? Palette.ink : Palette.muted)
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
                             .padding(.horizontal, 3)
                     }
-                    .frame(maxWidth: .infinity, minHeight: 56, alignment: .top)
+                    .frame(maxWidth: .infinity, minHeight: 58, alignment: .top)
+                    .overlay(alignment: .top) {
+                        if on { Ribbon().fill(Palette.accent).frame(width: 9, height: 13) }
+                    }
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -135,8 +130,8 @@ struct RootView: View {
         }
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
         .padding(.bottom, 2)
-        .background(Palette.card.ignoresSafeArea(edges: .bottom))
-        .overlay(alignment: .top) { Rectangle().fill(Palette.line).frame(height: 1) }
+        .background(alignment: .top) { Rectangle().fill(Palette.line).frame(height: 1) }
+        .background(Palette.paper.ignoresSafeArea(edges: .bottom))
     }
 
     /// Nur für automatische Bildschirmfotos in der CI (`-seedDemo YES -startTab plans`).
@@ -223,7 +218,8 @@ enum DemoData {
         let m16 = VerseMark(ref: VerseRef(book: "JHN", chapter: 3, verse: 16)); m16.colorIndex = 1; m16.bookmarked = true
         let m17 = VerseMark(ref: VerseRef(book: "JHN", chapter: 3, verse: 17)); m17.note = T("demo.note")
         let m23 = VerseMark(ref: VerseRef(book: "PSA", chapter: 23, verse: 1)); m23.colorIndex = 2
-        [m14, m16, m17, m23].forEach { context.insert($0) }
+        let m43 = VerseMark(ref: VerseRef(book: "ISA", chapter: 43, verse: 1)); m43.colorIndex = 3; m43.bookmarked = true
+        [m14, m16, m17, m23, m43].forEach { context.insert($0) }
 
         context.insert(Prayer(text: T("demo.prayer")))
         Prefs.setLastChapter(ChapterRef(book: "JHN", chapter: 3))

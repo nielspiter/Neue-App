@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// Begrüßung vor dem Fragebogen: das Bücherregal (Markenzeichen) füllt sich einmal von links. Eigene Seite, weil die
+/// Begrüßung vor dem Fragebogen: das aufgeschlagene Buch (Markenzeichen), bis Psalm 23 gelesen, wird einmal golden. Eigene Seite, weil die
 /// Erklärseite des Kerns nur ein Symbol zeigen kann (Wunsch an den Kern in APP.md).
 struct WelcomeView: View {
     static let seenKey = "bibel.welcomed"
@@ -10,37 +10,35 @@ struct WelcomeView: View {
 
     let onContinue: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var sweep = 0.0
+
+    private var isLargeType: Bool { typeSize.isAccessibilitySize }
+
+    /// Zum Zeigen: Anfang der Bibel bis Psalm 22 gelesen, dazu ein Evangelium.
+    private static let example: Set<ChapterRef> = {
+        let start = Bible.allChapters.prefix { $0 != ChapterRef(book: "PSA", chapter: 23) }
+        return Set(start).union(Bible.chapters(of: "MRK"))
+    }()
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
+                OpenBook(read: Self.example, places: [ChapterRef(book: "PSA", chapter: 23)], height: isLargeType ? 170 : 250, sweep: sweep)
+                    .accessibilityHidden(true)
+                    .padding(.top, isLargeType ? 24 : 72)
                 Text(T("q.welcome.title"))
-                    .font(AppFont.pageTitle)
+                    .font(.largeTitle.weight(.bold))
                     .titleSize()
                     .foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
-                    .padding(.top, 48)
+                    .padding(.top, isLargeType ? 20 : 40)
                 Text(T("q.welcome.sub"))
                     .font(AppFont.text(17))
                     .foregroundStyle(Palette.muted)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 8)
-                BookShelf(read: [], current: nil, height: 140, sweep: sweep)
-                    .accessibilityHidden(true)
-                    .padding(.top, 32)
-                VStack(alignment: .leading, spacing: 16) {
-                    ForEach(["q.welcome.b1", "q.welcome.b2", "q.welcome.b3"], id: \.self) { key in
-                        HStack(alignment: .firstTextBaseline, spacing: 12) {
-                            Image(systemName: "checkmark").font(.body.weight(.semibold)).foregroundStyle(Palette.accent)
-                                .accessibilityHidden(true)
-                            Text(T(key)).font(AppFont.text(17)).foregroundStyle(Palette.ink)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                    }
-                }
-                .padding(.top, 32)
+                    .padding(.top, 10)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 24)
@@ -53,14 +51,14 @@ struct WelcomeView: View {
                 Haptics.tap()
                 onContinue()
             } label: {
-                Text(CoreText.current("common.continue")).frame(maxWidth: .infinity, minHeight: 52)
+                Text(CoreText.current("common.continue")).frame(maxWidth: .infinity, minHeight: 54)
             }
             .buttonStyle(.ink)
         }
         .paperBackground()
         .onAppear {
             guard sweep == 0 else { return }
-            if reduceMotion { sweep = 1 } else { withAnimation(.easeOut(duration: 0.8)) { sweep = 1 } }
+            if reduceMotion { sweep = 1 } else { withAnimation(.easeInOut(duration: 1.4)) { sweep = 1 } }
         }
     }
 }

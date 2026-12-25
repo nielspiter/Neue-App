@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Entdecken: Suche, Verse nach Thema und Gebetsliste (im Grundstil Laudes; keine eigene Variante auf der Entwurfsseite).
+/// Entdecken: Verse nach Thema, Suche und Gebetsliste.
 struct DiscoverView: View {
     @Environment(AppNav.self) private var nav
 
@@ -13,14 +13,14 @@ struct DiscoverView: View {
                 Text(T("tab.discover")).font(AppFont.pageTitle).foregroundStyle(Palette.ink)
                     .titleSize()
                     .accessibilityAddTraits(.isHeader)
-                    .padding(.horizontal, 20).padding(.top, 8)
+                    .padding(.horizontal, 24).padding(.top, 8)
                 Picker(T("tab.discover"), selection: $nav.discoverSection) {
                     Text(T("discover.topics")).tag(0)
                     Text(T("discover.search")).tag(1)
                     Text(T("discover.prayers")).tag(2)
                 }
                 .pickerStyle(.segmented)
-                .padding(.horizontal, 20)
+                .padding(.horizontal, 24)
                 switch nav.discoverSection {
                 case 1:
                     SearchContent { ref in nav.open(ChapterRef(book: ref.book, chapter: ref.chapter), verse: ref.verse) }
@@ -44,21 +44,20 @@ struct DiscoverView: View {
 /// Themen mit ausgewählten Versen (eigene Auswahl, nur Stellenangaben; Text aus der gemeinfreien Übersetzung).
 struct VerseTopic: Identifiable, Hashable {
     let id: String
-    let symbol: String
     let refs: [VerseRef]
     var title: String { T("vtopic.\(id)") }
 
     static func r(_ b: String, _ c: Int, _ v: Int) -> VerseRef { VerseRef(book: b, chapter: c, verse: v) }
 
     static let all: [VerseTopic] = [
-        VerseTopic(id: "comfort", symbol: "heart", refs: [r("PSA", 23, 4), r("MAT", 11, 28), r("2CO", 1, 3), r("PSA", 34, 18), r("REV", 21, 4), r("ISA", 66, 13)]),
-        VerseTopic(id: "fear", symbol: "shield", refs: [r("ISA", 41, 10), r("JOS", 1, 9), r("PSA", 27, 1), r("2TI", 1, 7), r("1JN", 4, 18), r("PSA", 56, 3)]),
-        VerseTopic(id: "hope", symbol: "sun.max", refs: [r("ROM", 15, 13), r("JER", 29, 11), r("LAM", 3, 26), r("ISA", 40, 31), r("HEB", 11, 1), r("ROM", 5, 5)]),
-        VerseTopic(id: "peace", symbol: "leaf", refs: [r("JHN", 14, 27), r("PHP", 4, 7), r("ISA", 26, 3), r("PSA", 4, 8), r("MAT", 5, 9), r("COL", 3, 15)]),
-        VerseTopic(id: "thanks", symbol: "gift", refs: [r("PSA", 103, 2), r("1TH", 5, 18), r("PSA", 118, 24), r("COL", 3, 17), r("PSA", 136, 1), r("EPH", 5, 20)]),
-        VerseTopic(id: "love", symbol: "heart.circle", refs: [r("JHN", 3, 16), r("1CO", 13, 4), r("1CO", 13, 13), r("ROM", 8, 38), r("1JN", 4, 8), r("JHN", 15, 13)]),
-        VerseTopic(id: "forgive", symbol: "drop", refs: [r("PSA", 103, 12), r("1JN", 1, 9), r("COL", 3, 13), r("ISA", 1, 18), r("EPH", 4, 32), r("MIC", 7, 18)]),
-        VerseTopic(id: "trust", symbol: "mountain.2", refs: [r("PRO", 3, 5), r("PSA", 37, 5), r("PSA", 46, 1), r("ISA", 43, 2), r("1PE", 5, 7), r("MAT", 6, 26)])
+        VerseTopic(id: "comfort", refs: [r("PSA", 23, 4), r("MAT", 11, 28), r("2CO", 1, 3), r("PSA", 34, 18), r("REV", 21, 4), r("ISA", 66, 13)]),
+        VerseTopic(id: "fear", refs: [r("ISA", 41, 10), r("JOS", 1, 9), r("PSA", 27, 1), r("2TI", 1, 7), r("1JN", 4, 18), r("PSA", 56, 3)]),
+        VerseTopic(id: "hope", refs: [r("ROM", 15, 13), r("JER", 29, 11), r("LAM", 3, 26), r("ISA", 40, 31), r("HEB", 11, 1), r("ROM", 5, 5)]),
+        VerseTopic(id: "peace", refs: [r("JHN", 14, 27), r("PHP", 4, 7), r("ISA", 26, 3), r("PSA", 4, 8), r("MAT", 5, 9), r("COL", 3, 15)]),
+        VerseTopic(id: "thanks", refs: [r("PSA", 103, 2), r("1TH", 5, 18), r("PSA", 118, 24), r("COL", 3, 17), r("PSA", 136, 1), r("EPH", 5, 20)]),
+        VerseTopic(id: "love", refs: [r("JHN", 3, 16), r("1CO", 13, 4), r("1CO", 13, 13), r("ROM", 8, 38), r("1JN", 4, 8), r("JHN", 15, 13)]),
+        VerseTopic(id: "forgive", refs: [r("PSA", 103, 12), r("1JN", 1, 9), r("COL", 3, 13), r("ISA", 1, 18), r("EPH", 4, 32), r("MIC", 7, 18)]),
+        VerseTopic(id: "trust", refs: [r("PRO", 3, 5), r("PSA", 37, 5), r("PSA", 46, 1), r("ISA", 43, 2), r("1PE", 5, 7), r("MAT", 6, 26)])
     ]
 }
 
@@ -75,26 +74,28 @@ struct TopicList: View {
                     .hairlineBelow()
                 }
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, 24)
+            .padding(.bottom, 28)
         }
     }
 
-    /// Name des Themas, darunter der Anfang seines ersten Verses in der Leseschrift.
+    /// Der erste Vers des Themas in der Leseschrift, darüber leise der Name.
     private func row(_ topic: VerseTopic) -> some View {
         let text = topic.refs.first.flatMap { Bible.text(translation)?.text($0) }.map(Bible.quote) ?? ""
-        return HStack(spacing: 12) {
-            Image(systemName: topic.symbol).font(.body).foregroundStyle(Palette.accent).frame(width: 26)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(topic.title).font(AppFont.text(17).weight(.semibold)).foregroundStyle(Palette.ink)
-                Text(text).font(AppFont.scripture(15, relativeTo: .subheadline)).foregroundStyle(Palette.hint)
-                    .lineLimit(1)
+        return HStack(spacing: 14) {
+            VStack(alignment: .leading, spacing: 5) {
+                Text(topic.title).font(.headline).foregroundStyle(Palette.ink)
+                Text(text)
+                    .font(AppFont.scripture(17))
+                    .foregroundStyle(Palette.muted)
+                    .lineLimit(2)
+                    .multilineTextAlignment(.leading)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted)
                 .accessibilityHidden(true)
         }
-        .frame(minHeight: 72)
+        .padding(.vertical, 14)
         .contentShape(Rectangle())
     }
 }
@@ -108,21 +109,27 @@ struct TopicDetail: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 0) {
                 ForEach(topic.refs, id: \.self) { ref in
                     Button { nav.open(ChapterRef(book: ref.book, chapter: ref.chapter), verse: ref.verse) } label: {
                         VStack(alignment: .leading, spacing: 6) {
                             Text(Bible.quote(Bible.text(translation)?.text(ref) ?? ""))
-                                .font(AppFont.scripture(17)).foregroundStyle(Palette.ink)
+                                .font(AppFont.scripture(20)).foregroundStyle(Palette.ink)
+                                .lineSpacing(2)
                                 .multilineTextAlignment(.leading)
-                            Text(ref.label).font(.footnote.weight(.semibold)).foregroundStyle(Palette.accent)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Text(ref.label).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.accent)
                         }
-                        .paperCard()
+                        .padding(.vertical, 20)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    .hairlineBelow()
                 }
             }
-            .padding(20)
+            .padding(.horizontal, 24)
+            .padding(.bottom, 28)
         }
         .paperBackground()
         .navigationTitle(topic.title)

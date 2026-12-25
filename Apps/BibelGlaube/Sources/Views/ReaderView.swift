@@ -3,22 +3,24 @@ import SwiftData
 import UIKit
 import PhotoCore
 
-/// Bibel lesen (Entwurf „Leiste im Text“, Empfehlung): Die Menüleiste blendet sich aus; oben Zurück, Stelle und
-/// Werkzeuge, unten nur Kapitel vor/zurück. Vers antippen → die Werkzeuge (fünf Farben, Notiz · Lesezeichen ·
-/// Kopieren · Vergleichen · Teilen) öffnen sich direkt unter dem Vers im Text und verdecken nichts. Der Lautsprecher oben
-/// liest das Kapitel vor. Wer ein Kapitel bis zum Ende liest oder hört, hat heute gelesen, auch ohne Leseplan.
+/// Bibel lesen, gesetzt wie ein gutes Buch: große Kapitelzahl, eine ruhige Textspalte, die Versnummern außen am Rand.
+/// Markierungen liegen wie mit dem Stift hinter den Zeilen, Lesezeichen hängen als Bändchen am Rand. Vers antippen → die
+/// Werkzeuge öffnen sich direkt darunter und verdecken nichts. Unten die Blätter dieses Buchs: golden = gelesen, Bändchen
+/// = hier, Reiter = Markierung. Am Ende des Kapitels steht der nächste Schritt. Wer ein Kapitel bis zum Ende liest oder
+/// hört, hat heute gelesen, auch ohne Leseplan.
 struct ReaderView: View {
     @Environment(AppNav.self) private var nav
     @Environment(CoreServices.self) private var core
     @Environment(BadgeStore.self) private var badges
     @Environment(\.modelContext) private var context
     @AppStorage(Prefs.translationKey) private var translationRaw = Translation.standard.rawValue
-    @AppStorage(Prefs.fontSizeKey) private var fontSize = 18.0
+    @AppStorage(Prefs.fontSizeKey) private var fontSize = 19.0
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.scenePhase) private var scenePhase
     @ScaledMetric(relativeTo: .body) private var scale: CGFloat = 1
     @Query private var marks: [VerseMark]
     @Query private var enrollments: [PlanEnrollment]
+    @Query private var readChapters: [ReadChapter]
 
     @State private var selected: Set<Int> = []
     @State private var showPicker = false
@@ -71,7 +73,7 @@ struct ReaderView: View {
     private var column: some View {
         VStack(spacing: 0) {
             header.barSize()
-            if let plan = planBanner { plan.dynamicTypeSize(...DynamicTypeSize.xxLarge) }
+            if let step = planStep { planLine(step).barSize() }
             textArea
                 .task(id: ref) {
                     let opened = ref
@@ -121,6 +123,11 @@ struct ReaderView: View {
                         withAnimation { proxy.scrollTo("v\(verse)", anchor: .center) }
                     }
                 }
+                .overlay(alignment: .bottom) {
+                    LinearGradient(colors: [Palette.paper.opacity(0), Palette.paper], startPoint: .top, endPoint: .bottom)
+                        .frame(height: 28)
+                        .allowsHitTesting(false)
+                }
                 .onChange(of: audio.verse) { _, verse in
                     if let verse { withAnimation { proxy.scrollTo("v\(verse)", anchor: .center) } }
                 }
@@ -128,13 +135,13 @@ struct ReaderView: View {
     }
 
     private var chapterText: some View {
-        LazyVStack(alignment: .leading, spacing: 4) {
-            translationMenu.id("top")
+        LazyVStack(alignment: .leading, spacing: 6) {
+            opening.id("top")
             if let range = localRange {
                 Text(T("reader.localRange", translation.title, range))
                     .font(.footnote)
                     .foregroundStyle(Palette.muted)
-                    .padding(.leading, 4)
+                    .padding(.leading, textIndent)
                     .padding(.bottom, 6)
             }
             if let title = Bible.text(translation)?.title(ref.book, ref.chapter) {
@@ -142,8 +149,8 @@ struct ReaderView: View {
                     .font(AppFont.scripture(CGFloat(max(15, fontSize - 3))))
                     .foregroundStyle(Palette.muted)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.leading, 4)
-                    .padding(.bottom, 8)
+                    .padding(.leading, textIndent)
+                    .padding(.bottom, 10)
             }
             let marksNow = chapterMarks
             let lines = verses
@@ -158,9 +165,11 @@ struct ReaderView: View {
             Color.clear.frame(height: 1)
                 .onAppear { endSeen = ref; noteReadIfDone() }
                 .accessibilityHidden(true)
+            chapterEnd
         }
-        .padding(.horizontal, 20)
-        .padding(.bottom, 24)
+        .padding(.leading, stacksNumbers ? 24 : 14)
+        .padding(.trailing, 24)
+        .padding(.bottom, 32)
     }
 
     /// Nur für Bildschirmfotos (`-seedDemo YES` und `-showPicker`, `-showTools`, `-showCompare`, `-showAudio YES`).
@@ -237,11 +246,27 @@ struct ReaderView: View {
         }
         .foregroundStyle(Palette.ink)
         .padding(.horizontal, 14)
-        .padding(.bottom, 4)
-        .hairlineBelow()
     }
 
-    /// Übersetzung als leise Zeile über dem Text (antippen zum Wechseln).
+    /// Kapitelanfang: die Zahl groß in der Leseschrift, an derselben Kante wie der Text; rechts leise die Übersetzung.
+    private var opening: some View {
+        AdaptiveStack(alignment: .firstTextBaseline, spacing: 12) {
+            Text("\(ref.chapter)")
+                .font(AppFont.scripture(64, relativeTo: .largeTitle))
+                .foregroundStyle(Palette.ink)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                .fixedSize()
+                .accessibilityLabel(ref.label)
+                .accessibilityAddTraits(.isHeader)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            translationMenu
+        }
+        .padding(.leading, textIndent)
+        .padding(.top, 4)
+        .padding(.bottom, 6)
+    }
+
+    /// Übersetzung, antippen zum Wechseln.
     private var translationMenu: some View {
         Menu {
             Picker(T("settings.translation"), selection: $translationRaw) {
@@ -254,7 +279,8 @@ struct ReaderView: View {
             }
             .font(.footnote)
             .foregroundStyle(Palette.muted)
-            .frame(maxWidth: .infinity, minHeight: 36)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
         }
         .accessibilityLabel(T("settings.translation"))
         .accessibilityValue(translation.title)
@@ -262,42 +288,92 @@ struct ReaderView: View {
 
     // MARK: Plan-Tag
 
-    private var planBanner: AnyView? {
+    private struct PlanStep {
+        let context: AppNav.PlanContext
+        let title: String
+        let text: String
+        /// Nächstes offenes Kapitel des Tages; `nil` = dieses ist das letzte.
+        let next: ChapterRef?
+        let dayDone: Bool
+    }
+
+    private var planStep: PlanStep? {
         guard let ctx = nav.planContext, let plan = PlanCatalog.plan(ctx.planID), ctx.day < plan.length else { return nil }
         let chapters = plan.days[ctx.day].chapters
         guard let index = chapters.firstIndex(of: ref) else { return nil }
         // Weiter geht es mit dem nächsten offenen Kapitel des Tages, auch wenn ein früheres übersprungen wurde.
         guard let enrollment = enrollments.first(where: { $0.planID == ctx.planID && $0.finishedAt == nil }) else { return nil }
         let order = Array(chapters[(index + 1)...]) + Array(chapters[..<index])
-        let nextOpen = order.first { !enrollment.isPartDone(day: ctx.day, $0) }
-        let dayDone = enrollment.completedDays.contains(ctx.day)
-        return AnyView(
-            HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(plan.title).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
-                    Text(T("reader.planStep", ctx.day + 1, index + 1, chapters.count)).font(.footnote).foregroundStyle(Palette.muted)
+        let next = order.first { !enrollment.isPartDone(day: ctx.day, $0) }
+        return PlanStep(context: ctx, title: plan.title, text: T("reader.planStep", ctx.day + 1, index + 1, chapters.count),
+                        next: next, dayDone: enrollment.completedDays.contains(ctx.day))
+    }
+
+    /// Nur eine leise Zeile über dem Text; der Knopf dazu steht am Ende des Kapitels.
+    private func planLine(_ step: PlanStep) -> some View {
+        HStack(spacing: 8) {
+            Text(step.title).fontWeight(.semibold).foregroundStyle(Palette.ink).lineLimit(1)
+            Spacer(minLength: 8)
+            Text(step.dayDone ? T("week.read") : step.text).foregroundStyle(Palette.muted).lineLimit(1).layoutPriority(1)
+        }
+        .font(.footnote)
+        .minimumScaleFactor(0.8)
+        .padding(.horizontal, 24)
+        .frame(minHeight: 28)
+        .accessibilityElement(children: .combine)
+    }
+
+    // MARK: Ende des Kapitels
+
+    private var isRead: Bool {
+        ReadingLog.allRead(chapters: readChapters, enrollments: enrollments).contains(ref)
+    }
+
+    /// Unter dem letzten Vers: sagt ruhig, dass das Blatt jetzt golden ist, und führt weiter.
+    private var chapterEnd: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            if isRead {
+                HStack(spacing: 12) {
+                    LeafMark(done: true)
+                    Text(T("done.isRead", ref.label.unbroken))
+                        .font(.body)
+                        .foregroundStyle(Palette.muted)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-                Spacer()
-                if dayDone {
-                    Label(T("week.read"), systemImage: "checkmark")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(Palette.accent)
-                } else if let nextOpen {
-                    Button(T("reader.next", nextOpen.label)) {
-                        markPart(ctx)
-                        nav.open(nextOpen, plan: ctx)
-                    }
-                    .buttonStyle(.ink)
-                    .lineLimit(1)
-                } else {
-                    Button(T("reader.done")) { markPart(ctx) }.buttonStyle(.ink)
-                }
+                .transition(.opacity)
+                .accessibilityElement(children: .combine)
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 8)
-            .background(Palette.tint)
-            .hairlineBelow()
-        )
+            nextButton
+        }
+        .animation(.easeOut(duration: 0.6), value: isRead)
+        .padding(.leading, textIndent)
+        .padding(.top, 28)
+    }
+
+    @ViewBuilder
+    private var nextButton: some View {
+        if let step = planStep, !step.dayDone {
+            Button {
+                markPart(step.context)
+                if let next = step.next { nav.open(next, plan: step.context) }
+            } label: {
+                Text(step.next.map { T("reader.next", $0.label) } ?? T("reader.done"))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .frame(maxWidth: .infinity, minHeight: 54)
+            }
+            .buttonStyle(.ink)
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        } else if let next = neighbour(1) {
+            Button { nav.open(next) } label: {
+                Text(T("reader.next", next.label))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .frame(maxWidth: .infinity, minHeight: 50)
+            }
+            .buttonStyle(.outline)
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        }
     }
 
     private func activeEnrollment(_ ctx: AppNav.PlanContext) -> PlanEnrollment? {
@@ -379,8 +455,7 @@ struct ReaderView: View {
         }
         .padding(.horizontal, 18)
         .padding(.vertical, 2)
-        .background(Palette.tint)
-        .overlay(alignment: .top) { Rectangle().fill(Palette.line).frame(height: 1) }
+        .background(Palette.card)
     }
 
     private func audioButton(_ symbol: String, _ label: String, action: @escaping () -> Void) -> some View {
@@ -404,86 +479,144 @@ struct ReaderView: View {
 
     // MARK: Verse
 
+    /// Bei sehr großer Schrift steht die Versnummer über dem Vers statt daneben: Der Text behält die volle Breite.
+    private var stacksNumbers: Bool { dynamicTypeSize.isAccessibilitySize }
+    /// Breite der Randspalte. Zählt die Ausgabe anders, stehen dort längere Nummern wie „41,1“.
+    private var marginWidth: CGFloat { (countsDifferently ? 34 : 22) * min(scale, 1.4) }
+    /// Druckt die Ausgabe Verse dieses Kapitels unter einem anderen Kapitel?
+    private var countsDifferently: Bool {
+        guard let last = verses.last?.0 else { return false }
+        return [1, last].contains { verse in
+            Numbering.local(VerseRef(book: ref.book, chapter: ref.chapter, verse: verse), in: translation).chapter != ref.chapter
+        }
+    }
+    /// Linke Kante des Textes.
+    private var textIndent: CGFloat { stacksNumbers ? 0 : marginWidth + 10 }
+
     private func verseRow(_ number: Int, _ text: String, mark: VerseMark?) -> some View {
         let isSelected = selected.contains(number)
-        let color = mark.flatMap { $0.isHighlighted ? MarkColor.all[min($0.colorIndex, MarkColor.all.count - 1)] : nil }
+        let isActive = audio.verse == number || nav.focusVerse == number
+        var ground: Color?
+        if let mark, mark.isHighlighted { ground = MarkColor.all[min(mark.colorIndex, MarkColor.all.count - 1)] }
+        if isSelected || (isActive && ground == nil) { ground = Palette.selection }
         let place = VerseRef(book: ref.book, chapter: ref.chapter, verse: number)
-        let shown = Numbering.continuesPrevious(place, in: translation) ? "" : Numbering.shortLabel(place, in: translation) + " "
-        let isSpoken = audio.verse == number
-        let numberText = Text(shown).font(.system(size: 12 * scale, weight: .bold)).baselineOffset(6 * scale).foregroundColor(Palette.accent)
-        var line = numberText + Text(text).font(AppFont.scripture(CGFloat(fontSize))).foregroundColor(Palette.ink)
-        if mark?.hasNote == true {
-            line = line + Text("  ") + Text(Image(systemName: "note.text")).foregroundColor(Palette.accent)
+        let shown = Numbering.continuesPrevious(place, in: translation) ? "" : Numbering.shortLabel(place, in: translation)
+        let marked = ReaderView.marked(text, ground: ground)
+        let layout: AnyLayout = stacksNumbers
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 10))
+        return layout {
+            margin(shown, isSelected: isSelected || isActive, mark: mark)
+            Text(marked)
+                .font(AppFont.scripture(CGFloat(fontSize)))
+                .lineSpacing(CGFloat(fontSize) * 0.13)
+                .foregroundStyle(Palette.ink)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
-        if mark?.bookmarked == true {
-            line = line + Text("  ") + Text(Image(systemName: "bookmark.fill")).foregroundColor(Palette.accent)
+        .contentShape(Rectangle())
+        .onTapGesture {
+            Haptics.tick()
+            if isSelected { selected.remove(number) } else { selected.insert(number) }
         }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .accessibilityHint(T("reader.verse.hint"))
+    }
+
+    /// Die Farbe liegt nur hinter den Zeilen selbst, wie mit einem Stift gezogen.
+    private static func marked(_ text: String, ground: Color?) -> AttributedString {
+        var line = AttributedString(text)
+        if let ground { line[AttributeScopes.SwiftUIAttributes.BackgroundColorAttribute.self] = ground }
         return line
-            .lineSpacing(fontSize * 0.4)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.vertical, 3)
-            .padding(.leading, isSelected ? 12 : 4)
-            .padding(.trailing, 4)
-            .background(isSelected ? Palette.selection : (color ?? Color.clear))
-            .overlay(alignment: .leading) {
-                if isSelected { Rectangle().fill(Palette.accent).frame(width: 4) }
+    }
+
+    /// Randspalte: Versnummer, darunter ein Zeichen für die Notiz und das Bändchen eines Lesezeichens.
+    private func margin(_ number: String, isSelected: Bool, mark: VerseMark?) -> some View {
+        let layout: AnyLayout = stacksNumbers
+            ? AnyLayout(HStackLayout(spacing: 10))
+            : AnyLayout(VStackLayout(alignment: .trailing, spacing: 5))
+        return layout {
+            Text(number.isEmpty ? " " : number)
+                .font(.system(size: 12 * scale, weight: isSelected ? .bold : .medium))
+                .monospacedDigit()
+                .foregroundStyle(isSelected ? Palette.accent : Palette.muted)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+            if mark?.hasNote == true {
+                Image(systemName: "pencil")
+                    .font(.system(size: 13 * min(scale, 1.6), weight: .semibold))
+                    .foregroundStyle(Palette.accent)
+                    .accessibilityLabel(T("action.note"))
             }
-            .background(isSpoken || nav.focusVerse == number ? Palette.selection.opacity(0.6) : Color.clear)
-            .contentShape(Rectangle())
-            .onTapGesture {
-                Haptics.tick()
-                if isSelected { selected.remove(number) } else { selected.insert(number) }
+            if mark?.bookmarked == true {
+                Ribbon()
+                    .fill(Palette.accent)
+                    .frame(width: 9 * min(scale, 1.6), height: 20 * min(scale, 1.6))
+                    .accessibilityElement()
+                    .accessibilityLabel(T("action.bookmark"))
             }
-            .accessibilityElement(children: .combine)
-            .accessibilityAddTraits(.isButton)
-            .accessibilityAddTraits(isSelected ? .isSelected : [])
-            .accessibilityHint(T("reader.verse.hint"))
+        }
+        .frame(width: stacksNumbers ? nil : marginWidth, alignment: .trailing)
     }
 
     // MARK: Kapitel vor/zurück
 
+    /// Unten die Blätter dieses Buchs. Tipp darauf öffnet die Stellenwahl, außen geht es ein Kapitel weiter.
     private var chapterBar: some View {
-        HStack {
-            if let prev = neighbour(-1) {
-                Button { nav.open(prev) } label: {
-                    HStack(spacing: 4) {
-                        Image(systemName: "chevron.left")
-                        Text(shortLabel(prev)).lineLimit(1)
-                    }
+        HStack(spacing: 10) {
+            chapterStep(-1)
+            Button { showPicker = true } label: {
+                LeafStrip(count: Bible.book(ref.book)?.chapters ?? 1, filled: readHere, current: ref.chapter - 1, tabs: marksHere)
                     .frame(minHeight: 44)
                     .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(prev.label)
             }
-            Spacer(minLength: 8)
-            Text("\(ref.chapter) / \(Bible.book(ref.book)?.chapters ?? ref.chapter)")
-                .monospacedDigit()
-            Spacer(minLength: 8)
-            if let next = neighbour(1) {
-                Button { nav.open(next) } label: {
-                    HStack(spacing: 4) {
-                        Text(shortLabel(next)).lineLimit(1)
-                        Image(systemName: "chevron.right")
-                    }
-                    .frame(minHeight: 44)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(next.label)
-            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(T("reader.choose", ref.label))
+            .accessibilityValue("\(ref.chapter) / \(Bible.book(ref.book)?.chapters ?? ref.chapter)")
+            chapterStep(1)
         }
-        .font(.subheadline.weight(.bold))
-        .foregroundStyle(Palette.muted)
-        .padding(.horizontal, 18)
-        .padding(.vertical, 4)
+        .padding(.horizontal, 14)
+        .padding(.top, 2)
         .background(Palette.paper)
-        .overlay(alignment: .top) { Rectangle().fill(Palette.line).frame(height: 1) }
     }
 
-    /// „Kapitel 4“ im selben Buch, sonst „Markus 1“.
-    private func shortLabel(_ other: ChapterRef) -> String {
-        other.book == ref.book ? T("reader.chapter", other.chapter) : other.label
+    /// Gelesene Kapitel dieses Buchs (0-basiert).
+    private var readHere: Set<Int> {
+        let all = ReadingLog.allRead(chapters: readChapters, enrollments: enrollments)
+        return Set(all.filter { $0.book == ref.book }.map { $0.chapter - 1 })
+    }
+
+    /// Kapitel dieses Buchs mit Markierung, Notiz oder Lesezeichen und ihre Farbe.
+    private var marksHere: [Int: Int] {
+        var result: [Int: Int] = [:]
+        for mark in marks where mark.book == ref.book && !mark.isEmpty {
+            result[mark.chapter - 1] = max(result[mark.chapter - 1] ?? -1, mark.isHighlighted ? mark.colorIndex : -1)
+        }
+        return result
+    }
+
+    /// „‹ 2“ und „4 ›“; ins nächste Buch nur der Pfeil. Der volle Name steht für VoiceOver da.
+    @ViewBuilder
+    private func chapterStep(_ step: Int) -> some View {
+        if let other = neighbour(step) {
+            let number = other.book == ref.book ? "\(other.chapter)" : ""
+            Button { nav.open(other) } label: {
+                HStack(spacing: 5) {
+                    if step < 0 { Image(systemName: "chevron.left") }
+                    if !number.isEmpty { Text(number).monospacedDigit().lineLimit(1).fixedSize() }
+                    if step > 0 { Image(systemName: "chevron.right") }
+                }
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Palette.muted)
+                .frame(minWidth: 48, minHeight: 44)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(other.label)
+        } else {
+            Color.clear.frame(width: 48, height: 44)
+        }
     }
 
     private func neighbour(_ step: Int) -> ChapterRef? {
@@ -506,28 +639,49 @@ struct ReaderView: View {
         return lines.joined(separator: " ") + "\n— \(Numbering.label(selectedRefs, in: translation)) (\(translation.title))"
     }
 
+    private var selectedMarks: [VerseMark] {
+        let now = chapterMarks
+        return selected.compactMap { now[$0] }
+    }
+    private var hasHighlight: Bool { selectedMarks.contains(where: \.isHighlighted) }
+    /// Farbe, die alle gewählten Verse schon tragen.
+    private var chosenColor: Int? {
+        let colors = Set(selectedMarks.filter(\.isHighlighted).map { min($0.colorIndex, MarkColor.all.count - 1) })
+        return colors.count == 1 && selectedMarks.count == selected.count ? colors.first : nil
+    }
+
     private var inlineTools: some View {
         VStack(spacing: 8) {
             HStack(spacing: 0) {
                 ForEach(MarkColor.all.indices, id: \.self) { i in
                     Button { setColor(i) } label: {
-                        Circle().fill(MarkColor.all[i]).frame(width: 30, height: 30)
-                            .overlay(Circle().stroke(Palette.line, lineWidth: 1))
-                            .frame(width: 44, height: 44)
+                        // Farbfeld wie der Strich im Text; die schon gewählte Farbe trägt einen Haken.
+                        RoundedRectangle(cornerRadius: 5, style: .continuous).fill(MarkColor.all[i])
+                            .overlay(alignment: .bottom) { Rectangle().fill(MarkColor.tab(i)).frame(height: 4) }
+                            .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
+                            .overlay {
+                                if chosenColor == i {
+                                    Image(systemName: "checkmark").font(.footnote.weight(.bold)).foregroundStyle(Palette.ink)
+                                }
+                            }
+                            .frame(width: 32, height: 28)
+                            .frame(width: 42, height: 44)
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(T(MarkColor.nameKeys[i]))
+                    .accessibilityAddTraits(chosenColor == i ? .isSelected : [])
                 }
-                Button { setColor(-1) } label: {
-                    Image(systemName: "xmark").font(.footnote.weight(.bold)).foregroundStyle(Palette.muted)
-                        .frame(width: 30, height: 30)
-                        .overlay(Circle().stroke(Palette.muted, style: StrokeStyle(lineWidth: 1, dash: [3, 3])))
-                        .frame(width: 44, height: 44)
-                        .contentShape(Rectangle())
+                // Entfernen nur, wo es etwas zu entfernen gibt.
+                if hasHighlight {
+                    Button { setColor(-1) } label: {
+                        Image(systemName: "eraser").font(.body).foregroundStyle(Palette.ink)
+                            .frame(width: 42, height: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(T("color.none"))
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel(T("color.none"))
                 Spacer(minLength: 4)
                 Text(selected.count == 1
                      ? T("audio.verse", selectedRefs.first.map { Numbering.shortLabel($0, in: translation) } ?? "")
@@ -563,9 +717,8 @@ struct ReaderView: View {
         .padding(.horizontal, 8)
         .padding(.vertical, 8)
         .background(Palette.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Palette.line, lineWidth: 1))
-        .padding(.top, 6)
-        .padding(.bottom, 10)
+        .padding(.leading, stacksNumbers ? 0 : 6)
+        .padding(.vertical, 8)
     }
 
     private func barAction(_ symbol: String, _ title: String, action: @escaping () -> Void) -> some View {

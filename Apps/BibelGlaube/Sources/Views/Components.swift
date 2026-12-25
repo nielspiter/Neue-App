@@ -145,21 +145,7 @@ struct AdaptiveStack<Content: View>: View {
     }
 }
 
-/// Fläche wie ein Kalenderblatt: Haarlinie, 2 pt Rundung, kein Schatten.
-struct PaperCard: ViewModifier {
-    var padding: CGFloat = 16
-    func body(content: Content) -> some View {
-        content
-            .padding(padding)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Palette.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Palette.line, lineWidth: 1))
-    }
-}
-
 extension View {
-    func paperCard(padding: CGFloat = 16) -> some View { modifier(PaperCard(padding: padding)) }
-
     /// Grund für ganze Bildschirme.
     func paperBackground() -> some View {
         background(Palette.paper.ignoresSafeArea())
@@ -176,7 +162,7 @@ extension View {
                     .allowsHitTesting(false)
                 button
                     .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-                    .padding(.horizontal, 20)
+                    .padding(.horizontal, 24)
                     .padding(.bottom, 12)
                     .frame(maxWidth: .infinity)
                     .background(Palette.paper)
@@ -220,43 +206,23 @@ struct SectionLabel: View {
     }
 }
 
-/// Schlanker Fortschrittsbalken (4 pt, fast eckig).
-struct ThinProgress: View {
-    let value: Double
+/// Abschnitt einer Seite („Weitere Pläne“).
+struct SectionTitle: View {
+    let text: String
+    init(_ text: String) { self.text = text }
     var body: some View {
-        GeometryReader { geo in
-            ZStack(alignment: .leading) {
-                Rectangle().fill(Palette.track)
-                Rectangle().fill(Palette.accent).frame(width: max(4, geo.size.width * min(1, max(0, value))))
-            }
-        }
-        .frame(height: 4)
-        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .accessibilityElement()
-        .accessibilityValue(Text("\(Int(value * 100)) %"))
+        Text(text)
+            .font(.title3.weight(.semibold))
+            .foregroundStyle(Palette.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .titleSize()
+            .accessibilityAddTraits(.isHeader)
     }
 }
 
-/// Runder Haken zum Abhaken: gefüllt in Indigo, sonst nur ein Ring.
-struct CheckCircle: View {
-    let done: Bool
-    var size: CGFloat = 26
-    var body: some View {
-        ZStack {
-            Circle().fill(done ? Palette.accent : Color.clear)
-            Circle().strokeBorder(done ? Palette.accent : Palette.ring, lineWidth: 1.5)
-            if done {
-                Image(systemName: "checkmark").font(.system(size: size * 0.5, weight: .bold)).foregroundStyle(Palette.onAccent)
-            }
-        }
-        .frame(width: size, height: size)
-        .accessibilityHidden(true)
-    }
-}
-
-/// Zeile mit Symbol, Titel, Zusatz und Pfeil, getrennt durch Haarlinien.
+/// Zeile mit Titel, Zusatz, Wert und Pfeil, getrennt durch Haarlinien.
 struct LineRow: View {
-    let symbol: String
     let title: String
     var detail: String? = nil
     var value: String? = nil
@@ -264,11 +230,6 @@ struct LineRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Image(systemName: symbol)
-                .font(.body)
-                .foregroundStyle(Palette.accent)
-                .frame(width: 26)
-                .accessibilityHidden(true)
             AdaptiveStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).font(AppFont.text(17)).foregroundStyle(Palette.ink)
@@ -283,12 +244,13 @@ struct LineRow: View {
                     .accessibilityHidden(true)
             }
         }
-        .frame(minHeight: 48)
+        .padding(.vertical, 6)
+        .frame(minHeight: 54)
         .contentShape(Rectangle())
     }
 }
 
-/// Haupt-Knopf: Indigo, fast eckig, Titelschrift.
+/// Haupt-Knopf: Indigo, Pillenform.
 struct InkButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View { InkButtonBody(configuration: configuration) }
 }
@@ -373,134 +335,15 @@ struct Chip: View {
     }
 }
 
+extension String {
+    /// Bricht nicht um: „4. Mose 15“, „29. Dezember“, „24,99 €“.
+    var unbroken: String { replacingOccurrences(of: " ", with: "\u{00A0}") }
+}
+
 /// Lesetage für die Serie, gerechnet mit Kalendertagen statt Zeitpunkten (Reisen über Zeitzonen).
 enum ReadingStats {
     static func streak(_ days: [ReadingDay], now: Date = CoreClock.now, zone: TimeZone = .current) -> Int {
         guard let today = DayKey.date(DayKey.string(now, zone: zone)) else { return 0 }
         return Streaks.compute(dates: days.compactMap { DayKey.date($0.dayKey) }, now: today, calendar: DayKey.calendar).current
-    }
-}
-
-/// Das Bücherregal (Markenzeichen): die echten 66 Bücher der Bibel, so dick, wie sie lang sind. Gelesene sind gefüllt,
-/// angefangene von unten her, offene nur umrandet; das aktuelle Buch ist ein Stück herausgezogen und trägt seinen Namen.
-struct BookShelf: View, Animatable {
-    let read: Set<ChapterRef>
-    /// Kürzel des Buchs, in dem gerade gelesen wird.
-    let current: String?
-    var height: CGFloat = 72
-    /// Einmaliges Füllen von links (Begrüßung): 0 = nichts, 1 = alle Bücher gefüllt.
-    var sweep: Double = 0
-    /// Tipp auf ein Buch öffnet es (nur auf „Ich“).
-    var onOpen: ((ChapterRef) -> Void)?
-    /// So weit steht das aktuelle Buch heraus.
-    private let pull: CGFloat = 10
-
-    init(read: Set<ChapterRef>, current: String?, height: CGFloat = 72, sweep: Double = 0, onOpen: ((ChapterRef) -> Void)? = nil) {
-        self.read = read
-        self.current = current
-        self.height = height
-        self.sweep = sweep
-        self.onOpen = onOpen
-    }
-
-    var animatableData: Double {
-        get { sweep }
-        set { sweep = newValue }
-    }
-
-    var body: some View {
-        let fractions = Shelf.fractions(read: read)
-        let index = current.flatMap { Bible.order[$0] }
-        VStack(alignment: .leading, spacing: 5) {
-            GeometryReader { geo in
-                spines(fractions, index: index)
-                    .contentShape(Rectangle())
-                    .gesture(SpatialTapGesture().onEnded { tap in
-                        open(Shelf.book(at: Double(tap.location.x), total: Double(geo.size.width), read: read))
-                    }, including: onOpen == nil ? .none : .all)
-            }
-            .frame(height: height + pull)
-            if let index {
-                UnderBook(index: index) {
-                    Text(Bible.books[index].name)
-                        .font(.system(.footnote).weight(.semibold))
-                        .foregroundStyle(Palette.accent)
-                        .lineLimit(1)
-                }
-            }
-        }
-        .frame(maxWidth: .infinity)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(T("shelf.label", fractions.filter { $0 >= 1 }.count, Bible.books.count))
-        .accessibilityValue(spokenValue(index, fractions: fractions))
-        .accessibilityAddTraits(onOpen == nil ? [] : .isButton)
-        .accessibilityAction { open(index) }
-    }
-
-    /// Für VoiceOver: aktuelles Buch mit gelesenen Kapiteln.
-    private func spokenValue(_ index: Int?, fractions: [Double]) -> String {
-        guard let index, Bible.books.indices.contains(index), fractions.indices.contains(index) else { return "" }
-        let book = Bible.books[index]
-        let done = Int((fractions[index] * Double(book.chapters)).rounded())
-        return T("shelf.value", book.name, done, book.chapters)
-    }
-
-    private func open(_ index: Int?) {
-        guard let onOpen, let index, Bible.books.indices.contains(index) else { return }
-        Haptics.tick()
-        onOpen(Shelf.nextChapter(in: Bible.books[index].code, read: read))
-    }
-
-    private func spines(_ fractions: [Double], index: Int?) -> some View {
-        Canvas { context, size in
-            let widths = Shelf.widths(total: Double(size.width))
-            var x = 0.0
-            for i in widths.indices {
-                let isCurrent = i == index
-                // Auf ganze Bildpunkte (1/3 pt) legen, damit die schmalen Rücken scharf bleiben.
-                let left = (x * 3).rounded() / 3
-                let right = ((x + widths[i]) * 3).rounded() / 3
-                let book = CGRect(x: left, y: isCurrent ? 0 : Double(pull), width: right - left, height: Double(height))
-                let corner = min(2, book.width / 3)
-                let shape = Path(roundedRect: book, cornerRadius: corner)
-                let share = max(fractions[i], Shelf.sweepShare(sweep, index: i))
-                if share >= 1 {
-                    context.fill(shape, with: .color(Palette.accent))
-                } else {
-                    if isCurrent { context.fill(shape, with: .color(Palette.tint)) }
-                    if share > 0 {
-                        let filled: CGFloat = max(4, book.height * CGFloat(share))
-                        context.drawLayer { layer in
-                            layer.clip(to: shape)
-                            layer.fill(Path(CGRect(x: book.minX, y: book.maxY - filled, width: book.width, height: filled)),
-                                       with: .color(Palette.accent))
-                        }
-                    }
-                    let border = Path(roundedRect: book.insetBy(dx: 0.5, dy: 0.5), cornerRadius: corner)
-                    context.stroke(border, with: .color(isCurrent ? Palette.accent : Palette.spine), lineWidth: 1)
-                }
-                x += widths[i] + Shelf.gap
-            }
-        }
-    }
-}
-
-/// Setzt den Namen genau unter das herausgezogene Buch, am Rand so weit eingerückt, dass er nicht abgeschnitten wird.
-private struct UnderBook: Layout {
-    let index: Int
-
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let label = subviews.first?.sizeThatFits(.unspecified) ?? .zero
-        return CGSize(width: proposal.width ?? label.width, height: label.height)
-    }
-
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        guard let label = subviews.first else { return }
-        let size = label.sizeThatFits(.unspecified)
-        let widths = Shelf.widths(total: Double(bounds.width))
-        let left = widths.prefix(index).reduce(0) { $0 + $1 + Shelf.gap }
-        let center = CGFloat(left + widths[index] / 2)
-        let x = min(max(0, center - size.width / 2), max(0, bounds.width - size.width))
-        label.place(at: CGPoint(x: bounds.minX + x, y: bounds.minY), proposal: .unspecified)
     }
 }

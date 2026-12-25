@@ -445,6 +445,76 @@ final class BibelGlaubeTests: XCTestCase {
         XCTAssertGreaterThan(Shelf.sweepShare(0.5, index: 10), Shelf.sweepShare(0.5, index: 60))
     }
 
+    /// Aufgeschlagenes Buch: 66 Blätter, eines je Buch; links alles davor, rechts alles danach, nichts ragt aus dem Bild.
+    func testBookFanLeaves() {
+        XCTAssertEqual(BookFan.count, Bible.books.count)
+        let size = CGSize(width: 345, height: 128)
+        for current in [0, 3, 18, 42, 65] {
+            for i in 0..<BookFan.count where i != current {
+                let leaf = BookFan.lying(i, current: current, size: size)
+                XCTAssertEqual(leaf.end.x < size.width / 2, i < current, "Buch \(i) bei \(current)")
+                XCTAssertTrue((0...size.width).contains(leaf.end.x))
+                XCTAssertGreaterThan(leaf.end.y, 0)
+            }
+            for total in 1...3 {
+                for slot in 0..<total {
+                    let tip = BookFan.standing(slot, of: total, current: current, size: size).end
+                    XCTAssertTrue((40...(size.width - 40)).contains(tip.x))
+                }
+            }
+        }
+    }
+
+    /// Tipp ins Buch: ein begonnenes Buch in Fingernähe geht vor; über den Stapeln gilt das stehende Blatt.
+    func testBookFanTap() {
+        let size = CGSize(width: 345, height: 150)
+        let current = Bible.order["JHN"] ?? 0
+        let psalms = Bible.order["PSA"] ?? 0
+        let point = BookFan.point(on: BookFan.lying(psalms, current: current, size: size), at: 0.7)
+        let near = CGPoint(x: point.x, y: point.y + 4)
+        XCTAssertEqual(BookFan.book(at: near, size: size, current: current, started: [psalms]), psalms)
+        XCTAssertEqual(BookFan.book(at: point, size: size, current: current, started: []), psalms)
+        XCTAssertEqual(BookFan.book(at: CGPoint(x: 150, y: 4), size: size, current: current, started: [psalms]), current)
+        let right = BookFan.book(at: CGPoint(x: 300, y: 135), size: size, current: current, started: [])
+        XCTAssertGreaterThan(right, current)
+        // Am Anfang und am Ende der Bibel gibt es auf einer Seite kein Blatt.
+        XCTAssertEqual(BookFan.book(at: CGPoint(x: 20, y: 140), size: size, current: 0, started: []), 0)
+        XCTAssertEqual(BookFan.book(at: CGPoint(x: 320, y: 140), size: size, current: 65, started: []), 65)
+    }
+
+    /// Je Buch steht höchstens ein Blatt, höchstens drei, in Bibel-Reihenfolge; Gelesenes wird zu Stücken zusammengefasst.
+    func testBookFanPlacesAndRuns() {
+        let places = [ChapterRef(book: "JHN", chapter: 13), ChapterRef(book: "PSA", chapter: 21), ChapterRef(book: "JHN", chapter: 2),
+                      ChapterRef(book: "GEN", chapter: 1), ChapterRef(book: "REV", chapter: 1)]
+        XCTAssertEqual(BookFan.oneForEachBook(places).map(\.book), ["GEN", "PSA", "JHN"])
+        XCTAssertEqual(BookFan.oneForEachBook(places).last?.chapter, 13)
+        XCTAssertEqual(BookFan.runs([0, 1, 2, 5, 7, 8, 99], count: 9), [0..<3, 5..<6, 7..<9])
+        XCTAssertTrue(BookFan.runs([], count: 5).isEmpty)
+    }
+
+    /// Bezahlseite: Beispiele heißen nur dann Beispiel, wenn nicht alle drei Pläne die eigenen sind.
+    func testPlusPlaces() {
+        let one = PlusText.places(own: [ChapterRef(book: "PSA", chapter: 21)])
+        XCTAssertEqual(one.places.count, 3)
+        XCTAssertTrue(one.isExample)
+        XCTAssertTrue(one.places.contains(ChapterRef(book: "PSA", chapter: 21)))
+        let three = PlusText.places(own: [ChapterRef(book: "PSA", chapter: 21), ChapterRef(book: "NUM", chapter: 14), ChapterRef(book: "JHN", chapter: 13)])
+        XCTAssertFalse(three.isExample)
+        XCTAssertEqual(three.places.map(\.book), ["NUM", "PSA", "JHN"])
+    }
+
+    /// Reiter am Buch: je Buch und Farbe einer, leere Einträge zählen nicht.
+    func testBookTabs() {
+        func mark(_ book: String, _ verse: Int, color: Int = -1, note: String = "") -> VerseMark {
+            let m = VerseMark(ref: VerseRef(book: book, chapter: 1, verse: verse))
+            m.colorIndex = color
+            m.note = note
+            return m
+        }
+        let tabs = BookTab.make([mark("PSA", 1, color: 2), mark("PSA", 2, color: 2), mark("JHN", 1, note: "Merken"), mark("GEN", 1)])
+        XCTAssertEqual(tabs, [BookTab(book: Bible.order["PSA"] ?? -1, color: 2), BookTab(book: Bible.order["JHN"] ?? -1, color: -1)])
+    }
+
     func testShelfFractions() {
         let read = Set(Bible.chapters(of: "RUT")).union([ChapterRef(book: "PSA", chapter: 1), ChapterRef(book: "PSA", chapter: 2)])
         let f = Shelf.fractions(read: read)
@@ -1131,6 +1201,8 @@ final class CoreTextTests: XCTestCase {
         }
         d.set("de", forKey: AppLang.key)
         XCTAssertEqual(PlusText.charge(trialDays: 7, now: now), "7 Tage gratis. Erste Abbuchung am 29. Dezember.")
+        XCTAssertEqual(PlusText.firstCharge(price: "24,99 €", trialDays: 7, now: now),
+                       "Erste Abbuchung am 29.\u{00A0}Dezember: 24,99\u{00A0}€.")
     }
 
     /// Jede Antwort im Fragebogen ändert etwas: Umfang und Erfahrung führen zu verschiedenen Plänen.

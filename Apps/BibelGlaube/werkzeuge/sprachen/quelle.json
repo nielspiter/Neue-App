@@ -115,11 +115,6 @@
   "en": "Verse of the day"
  },
  {
-  "key": "today.plan",
-  "de": "Heutiger Plan",
-  "en": "Today's plan"
- },
- {
   "key": "today.continue",
   "de": "Weiterlesen",
   "en": "Continue reading"
@@ -420,11 +415,6 @@
   "en": "From Genesis to Revelation, three to four chapters a day."
  },
  {
-  "key": "done.planTitle",
-  "de": "Plan geschafft",
-  "en": "Plan finished"
- },
- {
   "key": "done.noReminder",
   "de": "Keine Erinnerung eingestellt",
   "en": "No reminder set"
@@ -661,23 +651,8 @@
  },
  {
   "key": "q.welcome.sub",
-  "de": "Lesen, markieren, notieren. Still und privat.",
-  "en": "Read, highlight, take notes. Quiet and private."
- },
- {
-  "key": "q.welcome.b1",
-  "de": "Die ganze Bibel, auch ohne Internet",
-  "en": "The whole Bible, even offline"
- },
- {
-  "key": "q.welcome.b2",
-  "de": "Lesepläne mit Erinnerung und Aufholen",
-  "en": "Reading plans with reminders and catch-up"
- },
- {
-  "key": "q.welcome.b3",
-  "de": "Kein Konto: Notizen und Pläne bleiben auf diesem iPhone",
-  "en": "No account: notes and plans are kept on this iPhone"
+  "de": "Was du gelesen hast, wird golden.",
+  "en": "What you have read turns gold."
  },
  {
   "key": "q.experience.title",
@@ -835,26 +810,6 @@
   "en": "Wrote ten notes."
  },
  {
-  "key": "today.inPlan",
-  "de": "Heute im Plan · Tag %1$d von %2$d",
-  "en": "Today's plan · day %1$d of %2$d"
- },
- {
-  "key": "today.nextInPlan",
-  "de": "Als Nächstes · Tag %1$d von %2$d",
-  "en": "Up next · day %1$d of %2$d"
- },
- {
-  "key": "reader.chapter",
-  "de": "Kapitel %d",
-  "en": "Chapter %d"
- },
- {
-  "key": "plans.due",
-  "de": "Heute lesen",
-  "en": "Read today"
- },
- {
   "key": "plans.doneToday",
   "de": "Heute schon gelesen",
   "en": "Already read today"
@@ -881,8 +836,8 @@
  },
  {
   "key": "plans.new",
-  "de": "Neuer Plan · nach Länge",
-  "en": "New plan · by length"
+  "de": "Neuer Plan",
+  "en": "New plan"
  },
  {
   "key": "plans.len.week",
@@ -993,11 +948,6 @@
   "key": "today.prayerList",
   "de": "Gebetsliste · %d Anliegen",
   "en": "Prayer list · %d requests"
- },
- {
-  "key": "plans.window",
-  "de": "Tage %1$d–%2$d von %3$d",
-  "en": "Days %1$d–%2$d of %3$d"
  },
  {
   "key": "done.headline",
@@ -1433,6 +1383,31 @@
   "key": "first.keep",
   "de": "Bei diesem Plan bleiben",
   "en": "Stay with this plan"
+ },
+ {
+  "key": "plus.headline",
+  "de": "Mehrere Pläne nebeneinander",
+  "en": "Several plans side by side"
+ },
+ {
+  "key": "plus.sub",
+  "de": "Dazu Notizen und Gebetsanliegen ohne Grenze. Die ganze Bibel bleibt immer gratis.",
+  "en": "Plus notes and prayer requests without limits. The whole Bible always stays free."
+ },
+ {
+  "key": "plus.example",
+  "de": "Beispiel mit drei Plänen",
+  "en": "Example with three plans"
+ },
+ {
+  "key": "plus.first",
+  "de": "Erste Abbuchung am %1$@: %2$@.",
+  "en": "First charge on %1$@: %2$@."
+ },
+ {
+  "key": "plus.perMonth",
+  "de": "%@ im Monat",
+  "en": "%@ a month"
  },
  {
   "key": "demo.note",

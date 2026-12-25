@@ -2,9 +2,9 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Profil „Ich“ (Entwurf „Suchen und nach Buch“, Empfehlung): oben das eigene Regal, dann eine Suche über alle Notizen und Markierungen,
+/// Profil „Ich“: oben das eigene Buch mit allem Gelesenen und den Reitern der Markierungen (Tipp auf ein Blatt schlägt es auf), dann eine Suche über alle Notizen und Markierungen,
 /// darunter nach Bibelbuch geordnet (oder nach Datum, nach Farbe); jede Notiz in höchstens 2 Tipps.
-/// Darunter Lesezeichen, Gebete, Abzeichen, Einstellungen (mit Abo, Datenschutz, Hilfe aus dem Kern) und Herkunft der Texte.
+/// Darunter Lesezeichen und Gebete, dann Abzeichen und Herkunft der Texte. Die Einstellungen stehen oben rechts.
 struct ProfileView: View {
     @Environment(AppNav.self) private var nav
     @Environment(BadgeStore.self) private var badges
@@ -27,16 +27,25 @@ struct ProfileView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(T("tab.me"))
-                        .font(AppFont.pageTitle)
-                        .foregroundStyle(Palette.ink)
-                        .titleSize()
-                        .accessibilityAddTraits(.isHeader)
-                        .padding(.top, 4)
-                        .padding(.bottom, 6)
-                    shelf
-                    searchField.padding(.top, 16)
-                    Color.clear.frame(height: 20)
+                    AdaptiveStack(alignment: .firstTextBaseline, spacing: 12) {
+                        Text(T("tab.me"))
+                            .font(AppFont.pageTitle)
+                            .foregroundStyle(Palette.ink)
+                            .titleSize()
+                            .accessibilityAddTraits(.isHeader)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        Button { showSettings = true } label: {
+                            Text(T("me.settings"))
+                                .font(.body)
+                                .foregroundStyle(Palette.accent)
+                                .frame(minHeight: 44)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    book.padding(.top, 8)
+                    searchField.padding(.top, 20)
+                    Color.clear.frame(height: 12)
                     if trimmedQuery.isEmpty {
                         // Ordnen lohnt sich erst bei einer größeren Sammlung (Design-Aufgabe D3).
                         if marks.count >= 10 { groupingChips.padding(.bottom, 6) }
@@ -44,17 +53,15 @@ struct ProfileView: View {
                     } else {
                         searchResults
                     }
-                    links.padding(.top, 8)
-                    HStack(spacing: 8) {
-                        Image(systemName: "lock").accessibilityHidden(true)
-                        Text(T("me.local"))
-                    }
-                    .font(.footnote)
-                    .foregroundStyle(Palette.muted)
-                    .padding(.top, 12)
+                    links.padding(.top, 28)
+                    Text(T("me.local"))
+                        .font(.footnote)
+                        .foregroundStyle(Palette.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 16)
                 }
-                .padding(.horizontal, 20)
-                .padding(.bottom, 24)
+                .padding(.horizontal, 24)
+                .padding(.bottom, 28)
             }
             .scrollDismissesKeyboard(.interactively)
             .statusBarCover()
@@ -66,12 +73,12 @@ struct ProfileView: View {
         .onAppear { if ShotArgs.once("showSettings") { showSettings = true } }
     }
 
-    // MARK: Regal (Tipp auf ein Buch schlägt es auf)
+    // MARK: Mein Buch (Tipp auf ein Blatt schlägt es auf)
 
-    private var shelf: some View {
+    private var book: some View {
         let read = ReadingLog.allRead(chapters: readChapters, enrollments: enrollments)
-        return VStack(alignment: .leading, spacing: 6) {
-            BookShelf(read: read, current: nav.reader.book, height: 120) { nav.open($0) }
+        return VStack(alignment: .leading, spacing: 10) {
+            OpenBook(read: read, places: [nav.reader], tabs: BookTab.make(marks), height: 150) { nav.open($0) }
             Text(T("shelf.started", Shelf.started(read: read), Bible.books.count))
                 .font(.subheadline)
                 .foregroundStyle(Palette.muted)
@@ -98,7 +105,7 @@ struct ProfileView: View {
         }
         .padding(.horizontal, 12)
         .frame(minHeight: 48)
-        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Palette.line, lineWidth: 1))
+        .background(Palette.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 
     /// Treffer in Notiz, Stellenangabe oder Verstext, in Bibel-Reihenfolge.
@@ -159,12 +166,12 @@ struct ProfileView: View {
                 HStack(spacing: 10) {
                     AdaptiveStack(spacing: 10) {
                         Text(Bible.book(code)?.name ?? code)
-                            .font(AppFont.text(16).weight(.semibold))
+                            .font(AppFont.text(17))
                             .foregroundStyle(Palette.ink)
                             .multilineTextAlignment(.leading)
                             .frame(maxWidth: .infinity, alignment: .leading)
                         HStack(spacing: 3) {
-                            ForEach(colors, id: \.self) { i in ColorDot(index: i) }
+                            ForEach(colors, id: \.self) { i in ColorTab(index: i) }
                         }
                         .accessibilityHidden(true)
                         Text(T(items.count == 1 ? "me.entries1" : "me.entries", items.count))
@@ -173,7 +180,8 @@ struct ProfileView: View {
                     Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted)
                         .accessibilityHidden(true)
                 }
-                .frame(minHeight: 46)
+                .padding(.vertical, 6)
+                .frame(minHeight: 54)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -191,10 +199,10 @@ struct ProfileView: View {
             if count > 0 {
                 NavigationLink { MarkEntries(filter: .color(i)) } label: {
                     HStack(spacing: 10) {
-                        ColorDot(index: i, size: 14)
+                        ColorTab(index: i)
                         AdaptiveStack(spacing: 10) {
                             Text(T(MarkColor.nameKeys[i]))
-                                .font(AppFont.text(16).weight(.semibold))
+                                .font(AppFont.text(17))
                                 .foregroundStyle(Palette.ink)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                             Text(T(count == 1 ? "me.entries1" : "me.entries", count)).font(.subheadline).foregroundStyle(Palette.muted)
@@ -202,7 +210,8 @@ struct ProfileView: View {
                         Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted)
                             .accessibilityHidden(true)
                     }
-                    .frame(minHeight: 46)
+                    .padding(.vertical, 6)
+                .frame(minHeight: 54)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -227,31 +236,26 @@ struct ProfileView: View {
 
     // MARK: Weitere Bereiche
 
+    /// Zwei Gruppen: Eigenes (Lesezeichen, Gebete) und Übriges.
     private var links: some View {
-        VStack(spacing: 0) {
+        VStack(alignment: .leading, spacing: 0) {
             NavigationLink { MarkList(kind: .bookmarks) } label: {
-                LineRow(symbol: "bookmark", title: T("me.bookmarks"), value: "\(bookmarks.count)")
+                LineRow(title: T("me.bookmarks"), value: "\(bookmarks.count)")
             }
             .buttonStyle(.plain)
             .hairlineBelow()
             NavigationLink { PrayersPage() } label: {
-                LineRow(symbol: "heart", title: T("discover.prayers"),
+                LineRow(title: T("discover.prayers"),
                         value: T("me.prayersValue", prayers.count, prayers.filter { $0.answeredAt != nil }.count))
             }
             .buttonStyle(.plain)
             .hairlineBelow()
-            NavigationLink { BadgesPage(store: badges) } label: {
-                LineRow(symbol: "rosette", title: T("me.badges"))
-            }
-            .buttonStyle(.plain)
-            .hairlineBelow()
-            NavigationLink { SettingsPage() } label: {
-                LineRow(symbol: "gearshape", title: T("me.settings"))
-            }
-            .buttonStyle(.plain)
-            .hairlineBelow()
+            Color.clear.frame(height: 28)
+            NavigationLink { BadgesPage(store: badges) } label: { LineRow(title: T("me.badges")) }
+                .buttonStyle(.plain)
+                .hairlineBelow()
             NavigationLink { AboutTextsView() } label: {
-                LineRow(symbol: "book", title: T("me.aboutShort"), value: T("me.publicDomain"))
+                LineRow(title: T("me.aboutShort"), value: T("me.publicDomain"))
             }
             .buttonStyle(.plain)
             .hairlineBelow()
@@ -271,18 +275,6 @@ struct BadgesPage: View {
     }
 }
 
-/// Kleiner Farbpunkt einer Markierfarbe.
-struct ColorDot: View {
-    let index: Int
-    var size: CGFloat = 10
-    var body: some View {
-        Circle()
-            .fill(MarkColor.all[min(max(0, index), MarkColor.all.count - 1)])
-            .overlay(Circle().stroke(Palette.line, lineWidth: 0.5))
-            .frame(width: size, height: size)
-    }
-}
-
 /// Zeile eines Eintrags: Stelle, Vers, Notiz, Lesezeichen.
 struct MarkEntryRow: View {
     let mark: VerseMark
@@ -291,14 +283,15 @@ struct MarkEntryRow: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
-            if mark.isHighlighted {
-                Rectangle().fill(MarkColor.all[min(mark.colorIndex, MarkColor.all.count - 1)]).frame(width: 4)
-            }
+            RoundedRectangle(cornerRadius: 2, style: .continuous)
+                .fill(mark.isHighlighted ? MarkColor.tab(mark.colorIndex) : Palette.leafLine)
+                .frame(width: 4)
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 6) {
                     Text(mark.ref.label).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.accent)
                     if mark.bookmarked {
-                        Image(systemName: "bookmark.fill").font(.footnote).foregroundStyle(Palette.accent).accessibilityHidden(true)
+                        Ribbon().fill(Palette.accent).frame(width: 8, height: 15)
+                            .accessibilityElement().accessibilityLabel(T("action.bookmark"))
                     }
                     if showDate {
                         Spacer(minLength: 8)
@@ -307,7 +300,7 @@ struct MarkEntryRow: View {
                     }
                 }
                 Text(Bible.textOrNote(mark.ref, in: translation))
-                    .font(AppFont.text(15))
+                    .font(AppFont.scripture(17))
                     .foregroundStyle(Palette.ink)
                     .lineLimit(3)
                     .multilineTextAlignment(.leading)
@@ -435,22 +428,10 @@ struct MarkList: View {
                 Button {
                     nav.open(ChapterRef(book: m.book, chapter: m.chapter), verse: m.verse)
                 } label: {
-                    HStack(alignment: .top, spacing: 10) {
-                        if m.isHighlighted {
-                            Rectangle().fill(MarkColor.all[min(m.colorIndex, MarkColor.all.count - 1)])
-                                .frame(width: 6)
-                        }
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(m.ref.label).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.accent)
-                            Text(Bible.textOrNote(m.ref, in: translation)).font(AppFont.text(17))
-                                .foregroundStyle(Palette.ink).lineLimit(3)
-                            if kind == .notes || m.hasNote {
-                                Text(m.note).font(.callout).foregroundStyle(Palette.muted)
-                            }
-                        }
-                    }
+                    MarkEntryRow(mark: m, translation: translation).padding(.vertical, 6)
                 }
-                .listRowBackground(Palette.card)
+                .listRowBackground(Palette.paper)
+                .listRowSeparatorTint(Palette.line)
             }
             .onDelete { idx in
                 let list = items
@@ -466,6 +447,7 @@ struct MarkList: View {
                 try? context.save()
             }
         }
+        .listStyle(.plain)
         .searchable(text: $query, prompt: T("me.search"))
         .scrollContentBackground(.hidden)
         .paperBackground()

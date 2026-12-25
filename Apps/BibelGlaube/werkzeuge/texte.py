@@ -14,7 +14,7 @@ X = [
  ("color.pink", "Rosa", "Pink"), ("color.violet", "Violett", "Violet"), ("color.none", "Markierung entfernen", "Remove highlight"),
  ("streak.days", "%d Tage in Folge", "%d days in a row"), ("week.read", "gelesen", "read"),
  # Heute
- ("today.verse", "Tagesvers", "Verse of the day"), ("today.plan", "Heutiger Plan", "Today's plan"),
+ ("today.verse", "Tagesvers", "Verse of the day"), 
  ("today.continue", "Weiterlesen", "Continue reading"),
  ("today.noPlan", "Wähle einen Leseplan. Jeden Tag ein kleines Stück, in deinem Tempo.", "Choose a reading plan. A small part each day, at your own pace."),
  ("today.choosePlan", "Plan wählen", "Choose a plan"),
@@ -62,7 +62,7 @@ X = [
  ("plan.bibel365", "Die Bibel in einem Jahr", "The Bible in one year"),
  ("plan.bibel365.d", "Von 1. Mose bis zur Offenbarung, drei bis vier Kapitel am Tag.", "From Genesis to Revelation, three to four chapters a day."),
  # Geschafft
- ("done.planTitle", "Plan geschafft", "Plan finished"), ("done.noReminder", "Keine Erinnerung eingestellt", "No reminder set"),
+ ("done.noReminder", "Keine Erinnerung eingestellt", "No reminder set"),
  # Entdecken
  ("discover.topics", "Themen", "Topics"), ("discover.search", "Suche", "Search"), ("discover.prayers", "Gebete", "Prayers"),
  ("topic.verses", "%d Verse", "%d verses"),
@@ -96,10 +96,10 @@ X = [
  ("paywall.b.export", "Notizen als Text teilen", "Share notes as text"),
  # Fragebogen
  ("q.welcome.title", "Jeden Tag ein Stück Bibel", "A little Bible every day"),
- ("q.welcome.sub", "Lesen, markieren, notieren. Still und privat.", "Read, highlight, take notes. Quiet and private."),
- ("q.welcome.b1", "Die ganze Bibel, auch ohne Internet", "The whole Bible, even offline"),
- ("q.welcome.b2", "Lesepläne mit Erinnerung und Aufholen", "Reading plans with reminders and catch-up"),
- ("q.welcome.b3", "Kein Konto: Notizen und Pläne bleiben auf diesem iPhone", "No account: notes and plans are kept on this iPhone"),
+ ("q.welcome.sub", "Was du gelesen hast, wird golden.", "What you have read turns gold."),
+ 
+ 
+ 
  ("q.experience.title", "Wie gut kennst du die Bibel?", "How well do you know the Bible?"),
  ("q.experience.new", "Ich fange gerade an", "I'm just starting"), ("q.experience.sometimes", "Ich lese ab und zu", "I read now and then"),
  ("q.experience.daily", "Ich lese regelmäßig", "I read regularly"),
@@ -123,16 +123,16 @@ X = [
  ("badge.first_plan", "Plan geschafft", "Plan finished"), ("badge.first_plan.d", "Deinen ersten Leseplan beendet.", "Finished your first reading plan."),
  ("badge.notes_10", "Gedanken gesammelt", "Thoughts collected"), ("badge.notes_10.d", "Zehn Notizen geschrieben.", "Wrote ten notes."),
  # Grundstil Laudes (Kalenderblatt, Leiste im Text, Heute fällig, Abgehaktes Kalenderblatt, Suchen und nach Buch)
- ("today.inPlan", "Heute im Plan · Tag %1$d von %2$d", "Today's plan · day %1$d of %2$d"),
- ("today.nextInPlan", "Als Nächstes · Tag %1$d von %2$d", "Up next · day %1$d of %2$d"),
- ("reader.chapter", "Kapitel %d", "Chapter %d"),
- ("plans.due", "Heute lesen", "Read today"),
+ 
+ 
+ 
+ 
  ("plans.doneToday", "Heute schon gelesen", "Already read today"),
  ("plans.dayShort", "Tag %1$d/%2$d", "Day %1$d/%2$d"),
  ("plans.backlog", "Kein Druck: Verschieben rückt den Plan um %d Tage nach hinten, oder du liest die offenen Tage nach.", "No pressure: moving the plan pushes it back by %d days, or you can read the open days."),
  ("plans.shift", "Plan verschieben", "Move plan"),
  ("plans.readMissed", "Nachlesen", "Read missed days"),
- ("plans.new", "Neuer Plan · nach Länge", "New plan · by length"),
+ ("plans.new", "Neuer Plan", "New plan"),
  ("plans.len.week", "1 Woche", "1 week"),
  ("plans.len.weeks", "2–3 Wo.", "2–3 wks"),
  ("plans.len.month", "1 Monat", "1 month"),
@@ -156,7 +156,7 @@ X = [
  # Design v2 (16.12.2026): Offenes Tagesblatt, Kalender je Plan, Die fünfte Pfeife
  ("today.readPart", "%@ lesen", "Read %@"),
  ("today.prayerList", "Gebetsliste · %d Anliegen", "Prayer list · %d requests"),
- ("plans.window", "Tage %1$d–%2$d von %3$d", "Days %1$d–%2$d of %3$d"),
+ 
  ("done.headline", "Tag %d geschafft.", "Day %d done."),
  ("done.planHeadline", "Plan geschafft.", "Plan finished."),
  ("done.isRead", "%@ ist gelesen.", "You have read %@."),
@@ -247,6 +247,12 @@ X = [
  ("verse.missing", "In dieser Übersetzung nicht enthalten", "Not included in this translation"),
  ("first.running", "Dein laufender Plan", "Your current plan"),
  ("first.keep", "Bei diesem Plan bleiben", "Stay with this plan"),
+ # 25.12.2026: Bezahlseite mit dem aufgeschlagenen Buch
+ ("plus.headline", "Mehrere Pläne nebeneinander", "Several plans side by side"),
+ ("plus.sub", "Dazu Notizen und Gebetsanliegen ohne Grenze. Die ganze Bibel bleibt immer gratis.", "Plus notes and prayer requests without limits. The whole Bible always stays free."),
+ ("plus.example", "Beispiel mit drei Plänen", "Example with three plans"),
+ ("plus.first", "Erste Abbuchung am %1$@: %2$@.", "First charge on %1$@: %2$@."),
+ ("plus.perMonth", "%@ im Monat", "%@ a month"),
  # Beispieldaten
  ("demo.note", "Gott schickt nicht, um zu richten. Das will ich mir merken.", "God did not send to condemn. I want to remember that."),
  ("demo.prayer", "Für Mama: Genesung", "For Mum: recovery"),
@@ -259,6 +265,11 @@ for code, de, en in re.findall(r'BookInfo\(code: "(\w+)", german: "([^"]+)", eng
     X.append((f"book.{code}", de, en))
 
 NAMEN = {l: "Lucevia" for l in ("de", "en", "fr", "es", "it", "pt", "nl", "pl")}  # internationaler Name (marke/README.md)
+
+# Zahl und Einheit bleiben zusammen („7 Tage“, „45 Verse“): geschütztes Leerzeichen, nur in reinen Zahl-Texten.
+FEST = {"streak.days", "streak.days1", "plans.days", "topic.verses", "topic.verses1", "me.entries", "me.entries1", "plan.day", "plan.dayOf",
+        "done.left", "done.left1", "search.count", "search.count1", "plan.readDay", "reader.verses"}
+def fest(k, s): return re.sub(r"(%(?:\d\$)?d) (?=\w)|(?<=\w) (?=%(?:\d\$)?d)", lambda m: (m.group(1) or "") + "\u00a0", s) if k in FEST else s
 
 def esc(s): return s.replace("\\", "\\\\").replace('"', '\\"')
 keys = [k for k, _, _ in X]
@@ -277,6 +288,9 @@ for lang in ("fr", "es", "it", "pt", "nl", "pl"):
         texte[lang] = t
 for lang, t in texte.items():
     (R / f"{lang}.lproj").mkdir(parents=True, exist_ok=True)
-    (R / f"{lang}.lproj/Localizable.strings").write_text("\n".join(f'"{k}" = "{esc(t[k])}";' for k in keys) + "\n", encoding="utf-8")
-    (R / f"{lang}.lproj/InfoPlist.strings").write_text(f'"CFBundleDisplayName" = "{NAMEN[lang]}";\n', encoding="utf-8")
+    (R / f"{lang}.lproj/Localizable.strings").write_text("\n".join(f'"{k}" = "{esc(fest(k, t[k]))}";' for k in keys) + "\n", encoding="utf-8")
+    # Nur den Namen setzen; der von Apple verlangte Kamera-Satz in derselben Datei bleibt stehen.
+    info = R / f"{lang}.lproj/InfoPlist.strings"
+    rest = [z for z in (info.read_text(encoding="utf-8").splitlines() if info.exists() else []) if not z.startswith('"CFBundleDisplayName"')]
+    info.write_text("\n".join([f'"CFBundleDisplayName" = "{NAMEN[lang]}";'] + rest) + "\n", encoding="utf-8")
 print(len(X), "Texte,", len(texte), "Sprachen")

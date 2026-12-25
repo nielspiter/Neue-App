@@ -14,7 +14,8 @@ Ordner `Apps/BibelGlaube`, Bundle-ID, Abo-IDs und Web-Adressen behalten den alte
 - Gratis für immer: ganze Bibel lesen, Vorlesen, Vergleichen, Suche, Tagesvers, ein Leseplan gleichzeitig, Markieren, Lesezeichen, bis zu 5 Notizen, ein Gebetsanliegen.
   Mit Abo: mehrere Lesepläne gleichzeitig, Notizen und Gebetsanliegen ohne Grenze, Notizen als Text teilen.
 - Texte: acht vollständige, gemeinfreie Übersetzungen, je Sprache eine (`LIZENZ.md`).
-- Markenzeichen: Bücherregal mit den echten 66 Büchern, Breite nach Länge des Buchs (`BookShelf`, Rechnung `Shelf`).
+- Markenzeichen: das aufgeschlagene Buch mit 66 Blättern, eines je Buch der Bibel (`OpenBook`, Rechnung `BookFan`). Links liegt, was vor der aufgeschlagenen Stelle steht, rechts, was danach kommt. Gold (Goldschnitt) heißt überall „gelesen“, das Lesebändchen „hier bist du“, farbige Reiter sind eigene Markierungen. Dieselbe Sprache im Kleinen: `LeafStrip` (Kapitel im Leser, Tage eines Plans), `LeafCell`, `LeafMark`.
+- Lesen: Versnummern in der Randspalte, große Kapitelzahl, Markierung nur hinter den Zeilen, nächster Schritt am Ende des Kapitels.
 - Vorlesen: Stimme des iPhones, ohne Internet; geht auf Pause, wenn die App in den Hintergrund geht (kein Hintergrund-Ton angemeldet).
 - Lesetag und gelesenes Kapitel: letztes Kapitelende gesehen und mindestens 15 Sekunden geöffnet, ganz gehört, im Plan abgehakt oder Vers markiert.
 - Aufbau-Variante: eigene Menüleiste mit fünf Reitern ohne Kamera-Knopf (Leitbild-Menü); Einstieg `planThenMain`; Bezahlseite, Einstellungen und Begrüßung als eigene Seiten (Gründe unten).
@@ -32,8 +33,8 @@ Ordner `Apps/BibelGlaube`, Bundle-ID, Abo-IDs und Web-Adressen behalten den alte
 - Texte: nur `werkzeuge/texte.py` und `werkzeuge/sprachen/*.json` ändern, dann `python3 werkzeuge/texte.py`. Französisch und Portugiesisch duzen.
 
 ## Eigene Seiten statt der des Kerns
-- `WelcomeView` (Begrüßung): Das Regal füllt sich einmal; die Erklärseite des Kerns kann nur ein Symbol zeigen.
-- `PlusView` (Bezahlseite): Datum und Anrede in der Sprache der App, Regal statt Funkelsymbol, alles bis zum Knopf auf einem Blick. Gekauft wird
+- `WelcomeView` (Begrüßung): Das Buch wird einmal golden; die Erklärseite des Kerns kann nur ein Symbol zeigen.
+- `PlusView` (Bezahlseite): Datum und Anrede in der Sprache der App, das Buch mit einem stehenden Blatt je Plan statt Funkelsymbol, alles bis zum Knopf auf einem Blick. Gekauft wird
   über `Purchases` des Kerns; dieselben Regeln (abgebuchter Betrag groß, Jahr vorausgewählt, Schließen immer möglich, kein zweites Angebot).
 - `SettingsView`: Abo als letzte Gruppe mit drei gleichen Zeilen statt farbigem Band; alle Pflichtteile des Kerns sind enthalten.
 - Folge: Ändert der Kern diese drei Seiten, muss diese App von Hand nachziehen.

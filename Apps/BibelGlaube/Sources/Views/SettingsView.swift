@@ -91,7 +91,7 @@ struct SettingsPage: View {
     @Query private var marks: [VerseMark]
     @AppStorage(Prefs.reminderBlockedKey) private var reminderBlocked = false
     @AppStorage(Prefs.translationKey) private var translationRaw = Translation.standard.rawValue
-    @AppStorage(Prefs.fontSizeKey) private var fontSize = 18.0
+    @AppStorage(Prefs.fontSizeKey) private var fontSize = 19.0
     @AppStorage(Prefs.reminderOnKey) private var reminderOn = false
     @AppStorage(Prefs.reminderHourKey) private var reminderHour = 7
     @AppStorage(Prefs.reminderMinuteKey) private var reminderMinute = 0
@@ -152,6 +152,7 @@ struct SettingsPage: View {
         .manageSubscriptionsSheet(isPresented: $showManage)
         .confirmationDialog(CoreText.current("settings.delete.confirmTitle"), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(CoreText.current("settings.delete.confirm"), role: .destructive) { deleteAll() }
+            Button(T("common.cancel"), role: .cancel) {}
         } message: {
             Text(CoreText.current("settings.delete.message"))
         }
@@ -306,14 +307,14 @@ struct SettingsPage: View {
         return SettingsCard(title: CoreText.current("settings.subscription"),
                             footer: CoreText.current(isPremium ? "settings.cancel.help" : "settings.cancel.helpFree")) {
             if isPremium {
-                SettingsRow(symbol: "bookmark.fill", title: T("paywall.headline"), value: T("plus.active"), divided: false)
+                SettingsRow(symbol: "book", title: T("paywall.headline"), value: T("plus.active"), divided: false)
             } else if core.purchases.developerUnlock {
                 Button { core.purchases.setDeveloperUnlock(false) } label: {
                     SettingsRow(symbol: "bookmark.fill", title: CoreText.current("settings.devOff"), divided: false)
                 }
             } else {
                 Button { showPlus = true } label: {
-                    SettingsRow(symbol: "bookmark.fill", title: T("paywall.headline"), value: T("plus.view"), divided: false)
+                    SettingsRow(symbol: "book", title: T("paywall.headline"), value: T("plus.view"), divided: false)
                 }
             }
             Button { Task { await restore() } } label: {
