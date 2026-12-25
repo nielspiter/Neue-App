@@ -48,7 +48,9 @@ struct LiftsListScreen: View {
     @ViewBuilder
     private var trained: some View {
         let all = LiftLoad.latest(workouts)
-        let columns = Array(repeating: GridItem(.flexible(), spacing: 17, alignment: .top), count: typeSize.isAccessibilitySize ? 1 : 2)
+        let lead = LiftLoad.lead(all)
+        let others = all.filter { $0.liftID != lead?.liftID }
+        let columns = Array(repeating: GridItem(.flexible(), spacing: 12, alignment: .top), count: typeSize.isAccessibilitySize ? 1 : 3)
         if !all.isEmpty {
             AdaptiveStack(spacing: 4, vertical: .firstTextBaseline) {
                 SectionTitle(T("lifts.trained"))
@@ -62,15 +64,18 @@ struct LiftsListScreen: View {
                 }
             }
             .padding(.top, 24)
-            LazyVGrid(columns: columns, alignment: .leading, spacing: 26) {
-                ForEach(showsAll ? all : Array(all.prefix(4))) { item in
-                    NavigationLink(value: LiftRoute(id: item.liftID)) {
-                        LiftTile(item: item, custom: custom, size: 36, barHeight: 58)
-                    }
+            if let lead {
+                NavigationLink(value: LiftRoute(id: lead.liftID)) { TrainedLift(item: lead, custom: custom, showsBar: true) }
                     .buttonStyle(.plain)
+                    .padding(.top, 8)
+            }
+            LazyVGrid(columns: columns, alignment: .leading, spacing: 24) {
+                ForEach(showsAll ? others : Array(others.prefix(3))) { item in
+                    NavigationLink(value: LiftRoute(id: item.liftID)) { TrainedLift(item: item, custom: custom) }
+                        .buttonStyle(.plain)
                 }
             }
-            .padding(.top, 8)
+            .padding(.top, 20)
         }
     }
 
@@ -91,6 +96,43 @@ struct LiftsListScreen: View {
                 if muscle != muscles.last { Hairline() }
             }
         }
+    }
+}
+
+/// Trainierte Übung: Gewicht groß, der Zuwachs orange, darunter der Name. Nur die erste zeigt dazu ihre Stange; vier kleine
+/// nebeneinander wären kaum zu unterscheiden.
+struct TrainedLift: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let item: LiftLoad.Lifted
+    let custom: [CustomLift]
+    var showsBar = false
+
+    var body: some View {
+        let lift = LiftLibrary.lift(item.liftID, custom: custom)
+        let unit = WeightUnit.current
+        AdaptiveStack(spacing: 12, vertical: .center) {
+            VStack(alignment: .leading, spacing: 0) {
+                NumberUnit(value: unit.number(item.kg ?? 0), unit: unit.symbol, size: showsBar ? 64 : 36, cap: showsBar ? 88 : 72)
+                Text(lift.name.softHyphens)
+                    .font(showsBar ? Brand.font(.body, weight: .medium) : Brand.font(.subheadline))
+                    .foregroundStyle(Brand.ink)
+                if item.isMore, let kg = item.kg, let before = item.before {
+                    Text(showsBar ? T("more.by", LoadText.difference(from: before, to: kg)) : LoadText.plus(from: before, to: kg))
+                        .font(Brand.font(.body, weight: .medium))
+                        .foregroundStyle(Brand.accent)
+                }
+            }
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            if showsBar {
+                LiftBar(kg: item.kg, previous: item.before, equipment: lift.equipment, style: .tile)
+                    .frame(maxWidth: 196)
+                    .frame(height: typeSize.isAccessibilitySize ? 60 : 88)
+            }
+        }
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
     }
 }
 

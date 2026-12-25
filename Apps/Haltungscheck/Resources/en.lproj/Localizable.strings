@@ -403,7 +403,7 @@
 "finish.save" = "Save workout";
 "finish.title" = "Title";
 "history.empty.cta" = "Start your first workout";
-"history.empty.msg" = "After each workout you’ll see a barbell here with the weight you lifted.";
+"history.empty.msg" = "Each workout puts a plate on the bar and then shows up here with your weights.";
 "history.records" = "%d records";
 "history.sets" = "%d × %@";
 "lift.custom.equipment" = "Equipment";
@@ -872,7 +872,6 @@
 "streak.nth.9" = "ninth";
 "streak.nth.10" = "tenth";
 "summary.never" = "%@: heavier than ever";
-"summary.today" = "%@ more today";
 "train.choose" = "Choose a routine";
 "train.other" = "Other routine";
 "train.start" = "Start workout";

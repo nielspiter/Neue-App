@@ -146,6 +146,7 @@ struct PlannedLift: Identifiable, Equatable {
 /// Zeile der nächsten Routine: Name mit „3 × 8“ darunter, rechts orange was dazukommt und das Gewicht von heute.
 struct PlannedRow: View {
     let item: PlannedLift
+    var height: CGFloat = 64
 
     var body: some View {
         AdaptiveStack(spacing: 8, vertical: .center) {
@@ -161,7 +162,7 @@ struct PlannedRow: View {
             Spacer(minLength: 0)
             LoadValue(value: item.value, plus: item.plus)
         }
-        .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)
+        .frame(maxWidth: .infinity, minHeight: height, alignment: .leading)
         .dynamicTypeSize(...DynamicTypeSize.accessibility3)
         .accessibilityElement(children: .combine)
     }

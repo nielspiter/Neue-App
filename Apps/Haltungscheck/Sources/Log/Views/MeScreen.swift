@@ -110,7 +110,8 @@ struct MeScreen: View {
                 .frame(height: 90)
                 .padding(.horizontal, -20)
         } else if typeSize.isAccessibilitySize {
-            VStack(alignment: .leading, spacing: 16) {
+            // Der Name gehört sichtbar zu seiner Zahl darüber: innen eng, zwischen den Übungen weit.
+            VStack(alignment: .leading, spacing: 40) {
                 ForEach(shown) { LiftTile(item: $0, custom: custom, size: 36, barHeight: 58, alignment: .leading) }
             }
         } else {
@@ -248,7 +249,7 @@ struct StatsPreview: View {
     }
 }
 
-/// Ein Gewicht über seiner Stange, darunter der Name („Ich“ und Übungen).
+/// Ein Gewicht über seiner Stange, darunter der Name („Ich“).
 struct LiftTile: View {
     let item: LiftLoad.Lifted
     let custom: [CustomLift]
@@ -270,7 +271,7 @@ struct LiftTile: View {
                 .foregroundStyle(Brand.ink)
                 .multilineTextAlignment(alignment == .center ? .center : .leading)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 8)
+                .padding(.top, alignment == .center ? 8 : 0)
         }
         .frame(maxWidth: .infinity, alignment: Alignment(horizontal: alignment, vertical: .top))
         .contentShape(Rectangle())
@@ -321,6 +322,7 @@ struct CalendarScreen: View {
         let calendar = Calendar.current
         let inMonth = workouts.filter { calendar.isDate($0.start, equalTo: month, toGranularity: .month) }
         let lifted = LiftLoad.byWorkout(workouts)
+        let bests = LiftLoad.bests(workouts)
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 PageTitle(T("me.calendar"))
@@ -341,7 +343,7 @@ struct CalendarScreen: View {
                     NavigationLink {
                         WorkoutDetailView(workout: workout)
                     } label: {
-                        TimelineRow(workout: workout, main: LiftLoad.main(lifted[workout.id] ?? []), custom: custom)
+                        TimelineRow(workout: workout, main: LiftLoad.main(lifted[workout.id] ?? []), bests: bests, custom: custom)
                     }
                     .buttonStyle(.plain)
                     Hairline()

@@ -371,25 +371,13 @@ struct SetPaywall: View {
     }
 }
 
-/// Routinen als beschriftete Scheiben auf dem rechten Ende einer gebogenen Stange.
+/// Routinen als beschriftete Scheiben auf dem rechten Ende der Stange. Stange und Scheiben stehen hier gerade, damit sich die
+/// Namen gut lesen lassen.
 struct RoutineShelf: View {
     let plates: [SetPaywall.Plate]
     let height: CGFloat
 
-    /// Die Stange fällt nach rechts ab, die Scheiben stehen senkrecht darauf.
-    private var drop: CGFloat { height * 0.11 }
-    private var tall: CGFloat { height - drop - 10 }
-    private var top: CGFloat { tall / 2 + 4 }
-
-    private func line(_ x: CGFloat, width: CGFloat) -> CGFloat {
-        let u = (x - 20) / max(width - 20, 1)
-        return top + u * u * drop
-    }
-
-    private func angle(_ x: CGFloat, width: CGFloat) -> Angle {
-        let run = max(width - 20, 1)
-        return .radians(Double(atan(2 * (x - 20) / run / run * drop)))
-    }
+    private var tall: CGFloat { height - 10 }
 
     var body: some View {
         GeometryReader { geo in
@@ -400,8 +388,7 @@ struct RoutineShelf: View {
                 ForEach(Array(plates.enumerated()), id: \.offset) { index, item in
                     let x = 34 + (CGFloat(index) + 0.5) * step
                     plate(item, width: step - 6)
-                        .rotationEffect(angle(x, width: width))
-                        .position(x: x, y: line(x, width: width))
+                        .position(x: x, y: height / 2)
                 }
             }
         }
@@ -411,26 +398,21 @@ struct RoutineShelf: View {
 
     private func bar(width: CGFloat) -> some View {
         ZStack(alignment: .topLeading) {
-            Path { path in
-                path.move(to: CGPoint(x: -10, y: top))
-                path.addLine(to: CGPoint(x: 20, y: top))
-                for part in 1...20 {
-                    let x = 20 + (width - 10) * CGFloat(part) / 20
-                    path.addLine(to: CGPoint(x: x, y: line(x, width: width)))
-                }
-            }
-            .stroke(Brand.ink, style: StrokeStyle(lineWidth: 11, lineJoin: .round))
+            Rectangle()
+                .fill(Brand.ink)
+                .frame(width: width + 20, height: 11)
+                .position(x: width / 2, y: height / 2)
             RoundedRectangle(cornerRadius: 3)
                 .fill(Brand.ink)
                 .frame(width: 9, height: 44)
-                .position(x: 22, y: top)
+                .position(x: 22, y: height / 2)
         }
     }
 
     private func plate(_ item: SetPaywall.Plate, width: CGFloat) -> some View {
         let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
         return Text(item.name)
-            .font(Brand.fixed(15, medium: true))
+            .font(Brand.fixed(17, medium: true))
             .foregroundStyle(item.isFree ? Brand.onInk : Brand.ink)
             .multilineTextAlignment(.center)
             .lineLimit(2)

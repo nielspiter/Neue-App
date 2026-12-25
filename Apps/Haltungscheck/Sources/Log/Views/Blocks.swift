@@ -106,34 +106,21 @@ struct PageTitle: View {
     }
 }
 
-/// Kopf eines Reiters: oben die Höhe der Leiste mit einem runden Knopf rechts, darunter der Titel. So steht der Titel auf
-/// derselben Höhe wie auf den Unterseiten mit ihrem Pfeil zurück.
-struct TabHead<Trailing: View>: View {
+/// Kopf eines Reiters ohne Leiste: oben bleibt ihre Höhe frei, darunter der Titel. So steht er auf derselben Höhe wie auf den
+/// Seiten mit Leiste (Unterseiten und „Verlauf“ mit seinem Plus).
+struct TabHead: View {
     let title: String
-    @ViewBuilder let trailing: () -> Trailing
 
-    /// Höhe der Leiste, die iOS auf den Unterseiten zeichnet.
+    init(_ title: String) { self.title = title }
+
+    /// Höhe der Leiste, die iOS auf den Seiten mit Leiste zeichnet.
     private var barHeight: CGFloat {
         if #available(iOS 26.0, *) { return 54 }
         return 44
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 0) {
-                Spacer(minLength: 0)
-                trailing()
-            }
-            .frame(height: barHeight)
-            .padding(.trailing, -4)
-            PageTitle(title)
-        }
-    }
-}
-
-extension TabHead where Trailing == EmptyView {
-    init(_ title: String) {
-        self.init(title: title) { EmptyView() }
+        PageTitle(title).padding(.top, barHeight)
     }
 }
 

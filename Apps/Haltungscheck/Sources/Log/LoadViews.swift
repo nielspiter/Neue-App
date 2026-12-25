@@ -89,6 +89,11 @@ enum LiftLoad {
         }
     }
 
+    /// Hat dieses Training den Bestwert aufgestellt, der bis heute gilt? Nur dann steht im Verlauf eine Stange.
+    static func isStillBest(_ item: Lifted, in bests: [Lifted]) -> Bool {
+        item.isMore && bests.contains(item)
+    }
+
     /// Jede trainierte Übung mit Gewicht einmal, zuletzt trainierte zuerst, so wie sie beim letzten Mal auf der Stange lag.
     static func latest(_ workouts: [Workout]) -> [Lifted] {
         let lifted = byWorkout(workouts)
@@ -100,6 +105,11 @@ enum LiftLoad {
             }
         }
         return result
+    }
+
+    /// Die eine Übung mit Bild oben in der Übungs-Liste: die zuletzt gesteigerte, sonst die zuletzt trainierte.
+    static func lead(_ latest: [Lifted]) -> Lifted? {
+        latest.first(where: \.isMore) ?? latest.first
     }
 
     /// Stufen der Übungs-Seite: letzte Trainings mit Gewicht, jede Stufe mit dem Bestwert davor.

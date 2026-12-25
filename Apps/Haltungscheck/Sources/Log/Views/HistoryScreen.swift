@@ -3,7 +3,7 @@ import SwiftData
 import PhotoCore
 
 /// Reiter „Verlauf“: oben das Wochenziel als Stange, darunter je Monat die Trainings. Jede Zeile zeigt die Hauptübung des
-/// Tages mit Namen und Gewicht, bei einer Steigerung mit Stange. Über das Plus lässt sich ein vergessenes Training nachtragen.
+/// Tages mit Gewicht und Zuwachs, beim heutigen Bestwert mit Stange. Über das Plus lässt sich ein vergessenes Training nachtragen.
 struct HistoryScreen: View {
     @Environment(WorkoutSession.self) private var session
     @Environment(PlanStore.self) private var planStore
@@ -19,13 +19,13 @@ struct HistoryScreen: View {
         NavigationStack(path: $path) {
             Group {
                 if workouts.isEmpty, session.current == nil {
-                    EmptyBarPage(title: T("tab.history"), headline: T("empty.title"), text: T("history.empty.msg"),
-                                 action: T("history.empty.cta"), run: onStart, second: T("edit.add.title")) { adding = true }
+                    EmptyBarPage(title: T("tab.history"), headline: StreakBand.left(done: 0, goal: goal), text: T("history.empty.msg"),
+                                 action: T("history.empty.cta"), run: onStart, second: T("edit.add.title"), goal: goal) { adding = true }
+                        .tabPage()
                 } else {
                     list
                 }
             }
-            .tabPage()
             .sheet(isPresented: $adding) { WorkoutEditor(workout: nil) }
             .navigationDestination(for: UUID.self) { id in
                 if let workout = workouts.first(where: { $0.id == id }) {
@@ -36,22 +36,20 @@ struct HistoryScreen: View {
         }
     }
 
+    private var goal: Int { WeeklyGoal.value(plan: planStore.plan, stored: storedGoal) }
+
+    /// Mit echter Leiste wie „Übungen“, damit das Plus überall gleich groß ist und gleich hoch steht.
     private var list: some View {
         let lifted = LiftLoad.byWorkout(workouts)
+        let bests = LiftLoad.bests(workouts)
         return ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
-                TabHead(title: T("tab.history")) {
-                    Button { adding = true } label: {
-                        HeadIcon("plus")
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(T("edit.add.title"))
-                }
+                PageTitle(T("tab.history"))
                 if session.current != nil {
                     ResumeCard().padding(.top, 20)
                 }
                 if !workouts.isEmpty {
-                    StreakBand(workouts: workouts, goal: WeeklyGoal.value(plan: planStore.plan, stored: storedGoal))
+                    StreakBand(workouts: workouts, goal: goal)
                         .padding(.top, 12)
                     ForEach(HistoryMonth.group(workouts)) { month in
                         SectionTitle(month.title)
@@ -60,7 +58,7 @@ struct HistoryScreen: View {
                         ForEach(month.workouts) { workout in
                             Hairline()
                             NavigationLink(value: workout.id) {
-                                TimelineRow(workout: workout, main: LiftLoad.main(lifted[workout.id] ?? []), custom: custom)
+                                TimelineRow(workout: workout, main: LiftLoad.main(lifted[workout.id] ?? []), bests: bests, custom: custom)
                             }
                             .buttonStyle(.plain)
                         }
@@ -69,6 +67,14 @@ struct HistoryScreen: View {
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
+        }
+        .subpage()
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button { adding = true } label: { Image(systemName: "plus") }
+                    .tint(Brand.ink)
+                    .accessibilityLabel(T("edit.add.title"))
+            }
         }
     }
 }
@@ -138,13 +144,16 @@ struct StreakBand: View {
     }
 }
 
-/// Zeile im Verlauf: Tag, Titel, bewegtes Gewicht; rechts die Hauptübung des Tages mit Namen und Gewicht. Die Stange steht
-/// nur dabei, wenn sie etwas sagt: an Tagen, an denen mehr drauf lag als je zuvor.
+/// Zeile im Verlauf: Tag, Titel, bewegtes Gewicht; rechts groß das Gewicht der Hauptübung mit dem Zuwachs, darunter ihr Name.
+/// Die Stange steht nur bei dem Training, dessen Gewicht bis heute der Bestwert ist.
 struct TimelineRow: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let workout: Workout
     let main: LiftLoad.Lifted?
+    let bests: [LiftLoad.Lifted]
     var custom: [CustomLift] = []
+
+    private var showsBar: Bool { main.map { LiftLoad.isStillBest($0, in: bests) } ?? false }
 
     var body: some View {
         Group {
@@ -169,7 +178,7 @@ struct TimelineRow: View {
                     if let main {
                         VStack(alignment: .trailing, spacing: 4) {
                             mainText(main)
-                            if main.isMore {
+                            if showsBar {
                                 LiftBar(kg: main.kg, previous: main.before, equipment: lift(main).equipment)
                                     .frame(width: 124, height: 42)
                             }
@@ -178,7 +187,7 @@ struct TimelineRow: View {
                         .layoutPriority(1)
                     }
                 }
-                .frame(minHeight: main?.isMore == true ? 92 : 72)
+                .frame(minHeight: showsBar ? 112 : 76)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -210,21 +219,20 @@ struct TimelineRow: View {
         return T("history.moved", unit.movedText(unit.moved(workout.volume)))
     }
 
-    /// „Kniebeuge 70 kg +5“: Ohne den Namen wäre unklar, welche Übung rechts steht.
+    /// „+5  70 kg“ und darunter „Kniebeuge“: Ohne den Namen wäre unklar, welche Übung rechts steht.
     private func mainText(_ item: LiftLoad.Lifted) -> some View {
-        let name = Text(lift(item).name).foregroundStyle(Brand.muted)
-        var line = name
-        if let kg = item.kg {
-            line = line + Text(" " + WeightUnit.current.format(kg)).foregroundStyle(Brand.ink)
-            if item.isMore, let before = item.before {
-                line = line + Text("\u{00A0}" + LoadText.plus(from: before, to: kg)).foregroundStyle(Brand.accent)
-            }
+        let large = typeSize.isAccessibilitySize
+        var plus: String?
+        if item.isMore, let kg = item.kg, let before = item.before { plus = LoadText.plus(from: before, to: kg) }
+        return VStack(alignment: large ? .leading : .trailing, spacing: 0) {
+            if let kg = item.kg { LoadValue(value: WeightUnit.current.format(kg), plus: plus) }
+            Text(lift(item).name)
+                .font(large ? Brand.font(.body) : Brand.font(.footnote))
+                .foregroundStyle(Brand.muted)
+                .multilineTextAlignment(large ? .leading : .trailing)
+                .lineLimit(large ? nil : 2)
+                .frame(maxWidth: large ? nil : 150, alignment: large ? .leading : .trailing)
         }
-        return line
-            .font(typeSize.isAccessibilitySize ? Brand.font(.body) : Brand.font(.footnote, weight: .medium))
-            .multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .trailing)
-            .lineLimit(typeSize.isAccessibilitySize ? nil : 2)
-            .frame(maxWidth: typeSize.isAccessibilitySize ? nil : 168, alignment: typeSize.isAccessibilitySize ? .leading : .trailing)
     }
 }
 

@@ -403,7 +403,7 @@
 "finish.save" = "Guardar entrenamiento";
 "finish.title" = "Título";
 "history.empty.cta" = "Empezar tu primer entreno";
-"history.empty.msg" = "Después de cada entreno verás aquí una barra con el peso que has movido.";
+"history.empty.msg" = "Cada entreno pone un disco en la barra y luego aparece aquí con tus pesos.";
 "history.records" = "%d récords";
 "history.sets" = "%d × %@";
 "lift.custom.equipment" = "Material";
@@ -872,7 +872,6 @@
 "streak.nth.9" = "novena";
 "streak.nth.10" = "décima";
 "summary.never" = "%@: más peso que nunca";
-"summary.today" = "Hoy %@ más";
 "train.choose" = "Elegir una rutina";
 "train.other" = "Otra rutina";
 "train.start" = "Empezar entrenamiento";

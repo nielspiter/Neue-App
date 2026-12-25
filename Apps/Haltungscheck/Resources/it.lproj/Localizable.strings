@@ -403,7 +403,7 @@
 "finish.save" = "Salva allenamento";
 "finish.title" = "Titolo";
 "history.empty.cta" = "Inizia il primo allenamento";
-"history.empty.msg" = "Dopo ogni allenamento trovi qui un bilanciere con il peso che hai sollevato.";
+"history.empty.msg" = "Ogni allenamento aggiunge un disco al bilanciere e poi compare qui con i tuoi pesi.";
 "history.records" = "%d record";
 "history.sets" = "%d × %@";
 "lift.custom.equipment" = "Attrezzatura";
@@ -872,7 +872,6 @@
 "streak.nth.9" = "nona";
 "streak.nth.10" = "decima";
 "summary.never" = "%@: mai così pesante";
-"summary.today" = "Oggi %@ in più";
 "train.choose" = "Scegli una scheda";
 "train.other" = "Altra scheda";
 "train.start" = "Inizia allenamento";

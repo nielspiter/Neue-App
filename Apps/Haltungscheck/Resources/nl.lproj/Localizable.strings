@@ -403,7 +403,7 @@
 "finish.save" = "Workout opslaan";
 "finish.title" = "Titel";
 "history.empty.cta" = "Start je eerste training";
-"history.empty.msg" = "Na elke training ligt hier een halter met het gewicht dat je hebt getild.";
+"history.empty.msg" = "Elke training legt een schijf op de halter en staat daarna hier met je gewichten.";
 "history.records" = "%d records";
 "history.sets" = "%d × %@";
 "lift.custom.equipment" = "Materiaal";
@@ -872,7 +872,6 @@
 "streak.nth.9" = "negende";
 "streak.nth.10" = "tiende";
 "summary.never" = "%@: zwaarder dan ooit";
-"summary.today" = "Vandaag %@ meer";
 "train.choose" = "Kies een routine";
 "train.other" = "Andere routine";
 "train.start" = "Training starten";

@@ -403,7 +403,7 @@
 "finish.save" = "Enregistrer la séance";
 "finish.title" = "Titre";
 "history.empty.cta" = "Commencer ta première séance";
-"history.empty.msg" = "Après chaque séance, tu verras ici une barre avec le poids que tu as soulevé.";
+"history.empty.msg" = "Chaque séance ajoute un disque sur la barre et apparaît ensuite ici avec tes charges.";
 "history.records" = "%d records";
 "history.sets" = "%d × %@";
 "lift.custom.equipment" = "Matériel";
@@ -872,7 +872,6 @@
 "streak.nth.9" = "neuvième";
 "streak.nth.10" = "dixième";
 "summary.never" = "%@ : plus lourd que jamais";
-"summary.today" = "%@ de plus aujourd’hui";
 "train.choose" = "Choisir une routine";
 "train.other" = "Autre routine";
 "train.start" = "Commencer la séance";

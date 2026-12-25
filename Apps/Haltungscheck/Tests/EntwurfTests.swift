@@ -202,6 +202,8 @@ final class EntwurfTests: XCTestCase {
         XCTAssertEqual(CenteredAt.start(share: 0.5, length: 60, room: 300), 120, accuracy: 0.01)
         XCTAssertEqual(CenteredAt.start(share: 0.02, length: 60, room: 300), 0, accuracy: 0.01)
         XCTAssertEqual(CenteredAt.start(share: 0.98, length: 60, room: 300), 240, accuracy: 0.01)
+        XCTAssertEqual(CenteredAt.start(share: 0.1, length: 90, room: 360, overhang: 12), -9, accuracy: 0.01)
+        XCTAssertEqual(CenteredAt.start(share: 0.9, length: 130, room: 360, overhang: 12), 242, accuracy: 0.01)
     }
 
     /// Die Ziellinie behält ihre Richtung und bleibt im Bild.
@@ -212,13 +214,52 @@ final class EntwurfTests: XCTestCase {
         XCTAssertEqual(TargetLimb.beyond(PosePoint(x: 0.1, y: 0.5), from: PosePoint(x: 0.9, y: 0.5), by: 2).x, 0, accuracy: 0.001)
     }
 
-    /// Links sehr leicht, rechts sehr schwer; in der Mitte steht nur, was nicht schon an den Enden steht.
-    func testEffortScaleRunsFromEasyToHard() {
+    /// Links sehr leicht, rechts sehr schwer; das Wort der Wahl steht unter ihrer Scheibe, dasselbe Wort nie zweimal.
+    func testEffortScaleRunsFromEasyToHard() throws {
         XCTAssertEqual(Feeling.scale, [5, 4, 3, 2, 1])
         XCTAssertEqual(Set(Feeling.scale.map(Feeling.label)).count, 5)
-        XCTAssertNil(FeelingPicker.middleWord(0))
-        XCTAssertNil(FeelingPicker.middleWord(1))
-        XCTAssertNil(FeelingPicker.middleWord(5))
-        XCTAssertEqual(FeelingPicker.middleWord(2), Feeling.label(2))
+        XCTAssertNil(FeelingPicker.share(0), "ohne Wahl kein Wort")
+        XCTAssertEqual(try XCTUnwrap(FeelingPicker.share(5)), 0.1, accuracy: 0.0001)
+        XCTAssertEqual(try XCTUnwrap(FeelingPicker.share(2)), 0.7, accuracy: 0.0001, "„Schwer“ ist die vierte Scheibe")
+        XCTAssertEqual(try XCTUnwrap(FeelingPicker.share(1)), 0.9, accuracy: 0.0001)
+        XCTAssertTrue(FeelingPicker.showsEnd(5, feeling: 2))
+        XCTAssertFalse(FeelingPicker.showsEnd(5, feeling: 5))
+        XCTAssertFalse(FeelingPicker.showsEnd(1, feeling: 1))
+    }
+
+    // MARK: Runde 3
+
+    /// Der Weg zum Rekord steigt immer und endet heute; schwächere Tage dazwischen fallen weg.
+    func testClimbOnlyRises() {
+        XCTAssertEqual(WorkoutSummaryView.climb([60, 60, 65], today: 70), [60, 65, 70])
+        XCTAssertEqual(WorkoutSummaryView.climb([50, 60, 65, 62.5], today: 70), [60, 65, 70])
+        XCTAssertEqual(WorkoutSummaryView.climb([0, 65], today: 70), [65, 70])
+        XCTAssertEqual(WorkoutSummaryView.climb([], today: 70), [70])
+    }
+
+    /// Im Verlauf steht die Stange nur beim Bestwert, der noch gilt, nicht bei jedem früheren.
+    func testBarOnlyForTheStandingBest() throws {
+        let all = [workout(day(9), [("squat", 60, 8)]), workout(day(5), [("squat", 65, 8)]), workout(day(1), [("squat", 70, 8)])]
+        let lifted = LiftLoad.byWorkout(all)
+        let bests = LiftLoad.bests(all)
+        let shown = try all.map { LiftLoad.isStillBest(try XCTUnwrap(lifted[$0.id]?.first), in: bests) }
+        XCTAssertEqual(shown, [false, false, true])
+    }
+
+    func testLeadIsTheLatestGain() {
+        let all = [workout(day(9), [("squat", 60, 8), ("bench_press", 50, 8)]), workout(day(1), [("squat", 60, 8), ("bench_press", 55, 8)])]
+        XCTAssertEqual(LiftLoad.lead(LiftLoad.latest(all))?.liftID, "bench_press")
+        XCTAssertEqual(LiftLoad.lead(LiftLoad.latest([all[0]]))?.liftID, "squat")
+        XCTAssertNil(LiftLoad.lead([]))
+    }
+
+    /// „Beenden“ ist nie gesperrt; ohne einen Satz fragt es nach dem Verwerfen statt nach dem Speichern.
+    func testNothingToSave() {
+        var current = ActiveWorkout(title: "A", entries: [LoggedExercise(liftID: "squat", sets: [LoggedSet(kg: 70)])])
+        XCTAssertTrue(current.hasNothingToSave)
+        current.entries[0].sets[0].reps = 8
+        XCTAssertFalse(current.hasNothingToSave)
+        current.entries[0].sets[0].done = true
+        XCTAssertFalse(current.hasNothingToSave)
     }
 }

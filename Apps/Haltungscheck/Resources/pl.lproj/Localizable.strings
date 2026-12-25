@@ -403,7 +403,7 @@
 "finish.save" = "Zapisz trening";
 "finish.title" = "Tytuł";
 "history.empty.cta" = "Zacznij pierwszy trening";
-"history.empty.msg" = "Po każdym treningu zobaczysz tu sztangę z ciężarem, który był na niej.";
+"history.empty.msg" = "Każdy trening dokłada talerz na sztangę, a potem pojawia się tutaj z twoimi ciężarami.";
 "history.records" = "Rekordy: %d";
 "history.sets" = "%d × %@";
 "lift.custom.equipment" = "Sprzęt";
@@ -872,7 +872,6 @@
 "streak.nth.9" = "dziewiąty";
 "streak.nth.10" = "dziesiąty";
 "summary.never" = "%@: najcięższy wynik do tej pory";
-"summary.today" = "Dziś o %@ więcej";
 "train.choose" = "Wybierz rutynę";
 "train.other" = "Inna rutyna";
 "train.start" = "Zacznij trening";

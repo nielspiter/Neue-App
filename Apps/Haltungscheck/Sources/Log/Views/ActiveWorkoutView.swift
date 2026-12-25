@@ -196,14 +196,15 @@ struct ActiveWorkoutView: View {
             .accessibilityHint(resting ? "" : T("workout.rename"))
         }
         if !resting {
-            ToolbarItem(placement: .confirmationAction) {
+            // Immer tippbar: Ein grauer Knopf sagte nicht, warum. Ohne einen einzigen Satz fragt er, ob das Training weg kann.
+            ToolbarItem(placement: .topBarTrailing) {
                 Button { finishTapped() } label: {
                     Text(T("workout.finish"))
                         .font(Brand.font(.body, weight: .medium))
+                        .foregroundStyle(Brand.ink)
                         .dynamicTypeSize(...DynamicTypeSize.xLarge)
                 }
-                    .tint(Brand.ink)
-                    .disabled((session.current?.doneSetCount ?? 0) == 0 && (session.current?.openFilledCount ?? 0) == 0)
+                .tint(Brand.ink)
             }
         }
         ToolbarItemGroup(placement: .keyboard) {
@@ -743,11 +744,13 @@ struct ActiveWorkoutView: View {
 
     // MARK: Aktionen
 
-    /// Nur eine Frage: bei sehr kurzem Training die Kurz-Frage (sie zählt eingetragene Sätze mit),
+    /// Nur eine Frage: ohne jeden Satz, ob das Training verworfen wird, bei sehr kurzem Training die Kurz-Frage (sie zählt eingetragene Sätze mit),
     /// sonst die Frage nach Sätzen ohne Haken.
     private func finishTapped() {
         hideKeyboard()
-        if session.current?.isVeryShort() == true {
+        if session.current?.hasNothingToSave == true {
+            confirmDiscard = true
+        } else if session.current?.isVeryShort() == true {
             confirmShort = true
         } else if (session.current?.openFilledCount ?? 0) > 0 {
             confirmOpenSets = true

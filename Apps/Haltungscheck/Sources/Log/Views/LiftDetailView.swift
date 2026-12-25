@@ -573,12 +573,14 @@ struct AngleSpanScale: View {
     }
 }
 
-/// Setzt eine Beschriftung mittig unter eine Stelle der Breite (0 bis 1), ohne über den Rand zu laufen.
+/// Setzt eine Beschriftung mittig unter eine Stelle der Breite (0 bis 1), ohne über den Rand zu laufen; `overhang` erlaubt ihr,
+/// ein Stück in den Seitenrand zu ragen.
 struct CenteredAt: Layout {
     let share: Double
+    var overhang: CGFloat = 0
 
-    static func start(share: Double, length: CGFloat, room: CGFloat) -> CGFloat {
-        max(min(room * CGFloat(share) - length / 2, room - length), 0)
+    static func start(share: Double, length: CGFloat, room: CGFloat, overhang: CGFloat = 0) -> CGFloat {
+        max(min(room * CGFloat(share) - length / 2, room - length + overhang), -overhang)
     }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
@@ -589,7 +591,8 @@ struct CenteredAt: Layout {
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         guard let label = subviews.first else { return }
         let size = label.sizeThatFits(ProposedViewSize(width: bounds.width, height: nil))
-        label.place(at: CGPoint(x: bounds.minX + Self.start(share: share, length: size.width, room: bounds.width), y: bounds.minY),
+        label.place(at: CGPoint(x: bounds.minX + Self.start(share: share, length: size.width, room: bounds.width, overhang: overhang),
+                                  y: bounds.minY),
                     proposal: ProposedViewSize(size))
     }
 }

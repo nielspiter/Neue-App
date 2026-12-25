@@ -48,31 +48,18 @@ struct TrainingScreen: View {
         if typeSize.isAccessibilitySize {
             dueLarge(next, planned: planned)
         } else {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        TabHead(next.routine.name.softHyphens)
-                        Text(next.dueText)
-                            .font(Brand.font(.body))
-                            .foregroundStyle(Brand.muted)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .accessibilityElement(children: .combine)
-                    .padding(.horizontal, 20)
-                    if let main = planned.first { hero(main) }
-                    VStack(spacing: 0) {
-                        let rest = Array(planned.dropFirst())
-                        ForEach(rest) { item in
-                            PlannedRow(item: item)
-                            if item.id != rest.last?.id { Hairline() }
-                        }
-                    }
-                    .padding(.horizontal, 20)
-                    .padding(.top, 8)
+            // Alles über dem Fuß soll ganz zu sehen sein: Passt es nicht, wird erst das Bild kleiner und die Zeilen enger.
+            // Nur bei sehr langen Routinen oder kleinen iPhones rollt die Seite.
+            ViewThatFits(in: .vertical) {
+                duePage(next, planned: planned, bar: 178, number: 96, row: 64)
+                duePage(next, planned: planned, bar: 140, number: 84, row: 56)
+                duePage(next, planned: planned, bar: 112, number: 80, row: 52)
+                ScrollView {
+                    duePage(next, planned: planned, bar: 140, number: 84, row: 56)
+                        .padding(.bottom, 16)
                 }
-                .padding(.bottom, 24)
             }
-            .scrollBounceBehavior(.basedOnSize)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 VStack(spacing: 4) {
                     startButton(next)
@@ -90,10 +77,35 @@ struct TrainingScreen: View {
         }
     }
 
-    private func hero(_ item: PlannedLift) -> some View {
+    private func duePage(_ next: NextUp, planned: [PlannedLift], bar: CGFloat, number: CGFloat, row: CGFloat) -> some View {
+        let rest = Array(planned.dropFirst())
+        return VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 2) {
+                TabHead(next.routine.name.softHyphens)
+                Text(next.dueText)
+                    .font(Brand.font(.body))
+                    .foregroundStyle(Brand.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .accessibilityElement(children: .combine)
+            .padding(.horizontal, 20)
+            if let main = planned.first { hero(main, bar: bar, number: number) }
+            VStack(spacing: 0) {
+                ForEach(rest) { item in
+                    PlannedRow(item: item, height: row)
+                    if item.id != rest.last?.id { Hairline() }
+                }
+            }
+            .padding(.horizontal, 20)
+            .padding(.top, 8)
+        }
+        .padding(.bottom, 8)
+    }
+
+    private func hero(_ item: PlannedLift, bar: CGFloat, number: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .lastTextBaseline, spacing: 12) {
-                NumberUnit(value: item.number, unit: item.unit, size: 96)
+                NumberUnit(value: item.number, unit: item.unit, size: number)
                     .layoutPriority(1)
                 Spacer(minLength: 0)
                 VStack(alignment: .trailing, spacing: 1) {
@@ -115,7 +127,7 @@ struct TrainingScreen: View {
             .accessibilityElement(children: .combine)
             .padding(.horizontal, 20)
             ArrivingBar(kg: item.todayKg, previous: item.lastKg, equipment: item.equipment)
-                .frame(height: 178)
+                .frame(height: bar)
         }
         .padding(.top, 8)
     }
@@ -214,7 +226,7 @@ struct TrainingScreen: View {
     }
 }
 
-/// Leere Seite: die Stange ohne Scheiben, ein Satz, ein Knopf.
+/// Leere Seite: die Stange ohne Scheiben (im Verlauf mit dem offenen Wochenziel), ein Satz, ein Knopf.
 struct EmptyBarPage: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let title: String
@@ -223,6 +235,8 @@ struct EmptyBarPage: View {
     let action: String
     let run: () -> Void
     var second: String?
+    /// Wochenziel als offene Scheiben statt der leeren Stange.
+    var goal: Int?
     var runSecond: () -> Void = {}
 
     var body: some View {
@@ -233,8 +247,14 @@ struct EmptyBarPage: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal, 20)
                     Spacer(minLength: 24)
-                    LoadBar(plates: [], bend: 0.10, style: .large, colors: .app)
-                        .frame(height: typeSize.isAccessibilitySize ? 60 : 120)
+                    if let goal {
+                        BarbellGoal(done: 0, goal: goal)
+                            .frame(height: typeSize.isAccessibilitySize ? 60 : 120)
+                            .padding(.horizontal, 20)
+                    } else {
+                        LoadBar(plates: [], bend: 0.10, style: .large, colors: .app)
+                            .frame(height: typeSize.isAccessibilitySize ? 60 : 120)
+                    }
                     VStack(spacing: 6) {
                         Text(headline)
                             .font(Brand.heading(.title2))

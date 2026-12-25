@@ -403,7 +403,7 @@
 "finish.save" = "Training speichern";
 "finish.title" = "Titel";
 "history.empty.cta" = "Erstes Training starten";
-"history.empty.msg" = "Nach jedem Training liegt hier eine Hantel mit dem Gewicht, das du bewegt hast.";
+"history.empty.msg" = "Jedes Training legt eine Scheibe auf die Stange und steht danach hier mit deinen Gewichten.";
 "history.records" = "%d Rekorde";
 "history.sets" = "%d × %@";
 "lift.custom.equipment" = "Gerät";
@@ -872,7 +872,6 @@
 "streak.nth.9" = "neunte";
 "streak.nth.10" = "zehnte";
 "summary.never" = "%@: so schwer wie noch nie";
-"summary.today" = "Heute %@ mehr";
 "train.choose" = "Routine wählen";
 "train.other" = "Andere Routine";
 "train.start" = "Training starten";

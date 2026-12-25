@@ -35,6 +35,8 @@ struct ActiveWorkout: Codable, Equatable {
     /// Sätze mit eingetragenen Wiederholungen, aber ohne Haken (Nachfrage beim Beenden, wie im Video-Katalog bei Strong).
     var openFilledCount: Int { entries.reduce(0) { $0 + $1.sets.filter { !$0.done && ($0.reps ?? 0) > 0 }.count } }
     var volume: Double { entries.reduce(0) { $0 + $1.volume } }
+    /// Weder ein erledigter Satz noch einer mit eingetragenen Wiederholungen.
+    var hasNothingToSave: Bool { doneSetCount == 0 && openFilledCount == 0 }
 
     /// Sehr kurzes Training (Frage vor dem Speichern): unter 2 Minuten oder noch kein erledigter Satz.
     func isVeryShort(now: Date = .now) -> Bool {
