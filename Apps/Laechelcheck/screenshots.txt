@@ -1,14 +1,48 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
-1-fragebogen -shotStage 0
-1-fragebogen-gewohnheiten -shotStage 0 -shotQuestion 2
-2-plan -shotStage 1 -seedDemo YES
-3-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
-3-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
-4-heute -shotStage 2 -seedDemo YES
-5-verlauf -shotStage 2 -seedDemo YES -startTab history
-6-tagebuch -shotStage 2 -seedDemo YES -startTab diary
-7-profil -shotStage 2 -seedDemo YES -startTab profile
-8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+# 01 bis 12 heißen wie die Bilder des Meisterentwurfs.
+light
+# Leere Seiten zuerst: Die späteren Zeilen ersetzen den Bestand durch die Beispiele.
+00-leerer-verlauf -shotStage 2 -seedEmpty YES -startTab history
+00b-leeres-tagebuch -shotStage 2 -seedEmpty YES -startTab diary
+00c-leeres-ich -shotStage 2 -seedEmpty YES -startTab profile
+11-erster-tag -shotStage 2 -seedEmpty YES
+11b-erstes-foto -shotStage 2 -seedEmpty YES -shotCameraPreview YES
+01-einstieg -shotStage 0
+01b-ziel -shotStage 0 -shotSkipWelcome YES
+01c-gewohnheiten -shotStage 0 -shotQuestion 1
+01d-plan -shotStage 1 -seedDemo YES
+02-heute -shotStage 2 -seedDemo YES
+02b-heute-ein-foto -shotStage 2 -seedDemo YES -seedOne YES
+02c-heute-nach-foto -shotStage 2 -seedDemo YES -seedToday YES
+03-foto -shotStage 2 -seedDemo YES -shotCameraPreview YES
+04-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
+04b-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
+04c-ergebnis-erstes -shotStage 2 -seedEmpty YES -shotScan YES
+05-verlauf -shotStage 2 -seedDemo YES -seedToday YES -startTab history
+05b-vergleich -shotStage 2 -seedDemo YES -seedToday YES -startTab history -startPage compare
+05c-foto -shotStage 2 -seedDemo YES -seedToday YES -startTab history -startPage photo
+06-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+07-heute-gross -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
-9-heute-dunkel -shotStage 2 -seedDemo YES -startTab today
-9-ergebnis-dunkel -shotStage 2 -seedDemo YES -shotScan YES
+08-heute-dunkel -shotStage 2 -seedDemo YES
+light
+09-tagebuch -shotStage 2 -seedDemo YES -startTab diary
+10-ich -shotStage 2 -seedDemo YES -seedToday YES -startTab profile
+10b-aufhellung -shotStage 2 -seedDemo YES -startTab profile -startPage whitening
+10c-zahnarzt -shotStage 2 -seedDemo YES -startTab profile -startPage dentist
+10d-abzeichen -shotStage 2 -seedDemo YES -startTab profile -startPage badges
+10e-einstellungen -shotStage 2 -seedDemo YES -startTab profile -startPage settings
+12-ergebnis-lampe -shotStage 2 -seedDemo YES -shotScan YES -shotLamp YES -qaPhoto beispiel-3-lampe
+dark
+13-ergebnis-dunkel -shotStage 2 -seedDemo YES -shotScan YES
+13b-verlauf-dunkel -shotStage 2 -seedDemo YES -seedToday YES -startTab history
+13c-tagebuch-dunkel -shotStage 2 -seedDemo YES -startTab diary
+13d-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
+light
+14-einstieg-gross -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+14b-foto-gross -shotStage 2 -seedDemo YES -shotCameraPreview YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+14c-ergebnis-gross -shotStage 2 -seedDemo YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+14d-verlauf-gross -shotStage 2 -seedDemo YES -seedToday YES -startTab history -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+14e-tagebuch-gross -shotStage 2 -seedDemo YES -startTab diary -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+14f-ich-gross -shotStage 2 -seedDemo YES -startTab profile -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+14g-bezahlseite-gross -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL

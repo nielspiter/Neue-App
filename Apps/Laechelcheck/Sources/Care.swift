@@ -12,6 +12,7 @@ enum BrushLog {
     }
 
     static let storageKey = "laechelcheck.brush"
+    static let remindersKey = "laechelcheck.brush.reminders"
     static let reminderIDs = ["laechelcheck.brush.morning", "laechelcheck.brush.evening"]
 
     private static func key(_ slot: Slot, _ date: Date, calendar: Calendar = .current) -> String {
@@ -53,7 +54,9 @@ enum StainLoad {
     enum Level: Int { case low, medium, high }
 
     static func entries(_ all: [StainEntry], days: Int = 7, now: Date = .now) -> [StainEntry] {
-        let start = Calendar.current.date(byAdding: .day, value: -days, to: now) ?? now
+        // Ganze Kalendertage: heute und die Tage davor. Sonst zählte der Anfang eines achten Tages mit.
+        let today = Calendar.current.startOfDay(for: now)
+        let start = Calendar.current.date(byAdding: .day, value: 1 - days, to: today) ?? today
         return all.filter { $0.date >= start && $0.date <= now }
     }
 
@@ -76,6 +79,25 @@ enum StainLoad {
         for entry in entries(all, now: now) { load[entry.kind, default: 0] += entry.kind.weight }
         return load.sorted { $0.value == $1.value ? $0.key.rawValue < $1.key.rawValue : $0.value > $1.value }
             .prefix(limit).map(\.key)
+    }
+
+    /// Die letzten sieben Tage, heute zuletzt, je Tag die Einträge in der Reihenfolge des Eintragens.
+    static func week(_ all: [StainEntry], now: Date = .now, calendar: Calendar = .current) -> [(day: Date, kinds: [StainKind])] {
+        (0..<7).reversed().compactMap { offset in
+            guard let day = calendar.date(byAdding: .day, value: -offset, to: calendar.startOfDay(for: now)) else { return nil }
+            let kinds = all.filter { calendar.isDate($0.date, inSameDayAs: day) && $0.date <= now }.sorted { $0.date < $1.date }.map(\.kind)
+            return (day, kinds)
+        }
+    }
+
+    /// Wie oft jeder Färber in der Woche vorkam, häufigste zuerst.
+    static func weekCounts(_ all: [StainEntry], now: Date = .now) -> [(kind: StainKind, count: Int)] {
+        let kinds = entries(all, now: now).map(\.kind)
+        let counted = StainKind.allCases.map { kind in (kind: kind, count: kinds.filter { $0 == kind }.count) }
+        // Gleich oft: Reihenfolge der Liste (stabil, denn sie wird nur nach Zahl verglichen).
+        return counted.enumerated().filter { $0.element.count > 0 }
+            .sorted { $0.element.count == $1.element.count ? $0.offset < $1.offset : $0.element.count > $1.element.count }
+            .map(\.element)
     }
 
     static func count(_ kind: StainKind, in all: [StainEntry], on day: Date = .now) -> Int {
@@ -162,12 +184,31 @@ enum PhotoRhythm {
         return calendar.date(byAdding: .day, value: days, to: calendar.startOfDay(for: last))
     }
 
+    static func reset() {
+        UserDefaults.standard.removeObject(forKey: daysKey)
+        Reminders.cancel([reminderID])
+    }
+
     static func schedule(after last: Date) async {
         Reminders.cancel([reminderID])
         guard let next = nextPhoto(after: last),
               let at = Calendar.current.date(bySettingHour: 10, minute: 0, second: 0, of: next) else { return }
         await Reminders.scheduleOnce(id: reminderID, at: at, title: T("reminder.photo.title"), body: T("reminder.photo.body"))
     }
+}
+
+/// Einmalige Erinnerung nach einem Foto bei falschem Licht: morgen um 10 Uhr ans Fenster.
+enum WindowReminder {
+    static let reminderID = "laechelcheck.photo.window"
+
+    /// `false`, wenn Mitteilungen nicht erlaubt sind.
+    static func schedule() async -> Bool {
+        guard await Reminders.requestPermission() else { return false }
+        await Reminders.scheduleOnce(id: reminderID, afterDays: 1, hour: 10, title: T("reminder.window.title"), body: T("reminder.photo.body"))
+        return true
+    }
+
+    static func cancel() { Reminders.cancel([reminderID]) }
 }
 
 /// Laufende Aufhellung: Methode und Beginn (nur auf dem iPhone).

@@ -15,9 +15,9 @@ oder Verfärbungen durch Kaffee, Tee, Rotwein oder Rauchen im Blick behalten wol
 | Abos | `laechelcheck.premium.yearly` (Vorschlag 19,99 €, 7 Tage gratis), `laechelcheck.premium.monthly` (3,99 €). Bewusst **kein Wochenabo** (Bauvorgabe F6). |
 | Gratis | 3 Farb-Einschätzungen; Verlauf, Vergleich, Tagebuch, Putz-Serie, Zahnarzt-Erinnerung und Export immer gratis |
 | Alter | ab 16 (Geburtsjahr im Fragebogen) |
-| Aufbau | Zeile „Lächelcheck“ in `docs/VARIANTEN.md`: klassische Leiste mit Kamera-Knopf rechts, Fragebogen mit Segmenten und Kacheln, mittig, Fragen → Plan → App (`planThenMain`), Bezahlseite „Zeitleiste“, Scan-Strahl, Ecken-Rahmen, Fahrplan als Zeitstrahl, Karten mit Schatten, kantige einfarbige Knöpfe, getönter Hintergrund, runde sehr fette Schrift. Zustimmungs-Seite `panel`, Datenschutz-Satz unter dem Titel. Frontkamera zuerst. |
-| Farben | Himbeer-Koralle `#D9466F`, Minze `#2BB3A3` |
-| Bereiche | Heute · Verlauf · Tagebuch · Profil (Kamera-Knopf „Lächeln“) |
+| Aufbau | Leitbild: `LEITBILD.md`. Begrüßung mit zwei Beispielfotos, Fragebogen mit Balken und Zeilen, linksbündig, Fragen → Plan → App (`planThenMain`). Klassische Leiste ohne schwebenden Knopf; jede Seite hat ihren festen Foto-Knopf. Eigene Kamera-Seite (`\.capturePage`) und eigene Bezahlseite (`\.paywallPage`) über die Zusätze im Kern. Ruhiger Analyse-Moment, Zustimmung `hairline`, Frontkamera zuerst, Auswertung gleich nach dem ersten Foto. |
+| Farben | Kirschrot `#8C1232` (dunkel `#F0A3B4`) auf Weiß, Lampengelb `#8A5200` nur für „zählt nicht“ |
+| Bereiche | Heute · Verlauf · Tagebuch · Ich |
 
 ## Eigener Nutzen
 - **Eigene Farbleiste 1–16** mit Spanne und Markierung; intern nutzt die KI die klassische 16er-Zahnfarbskala, in der
@@ -28,8 +28,11 @@ oder Verfärbungen durch Kaffee, Tee, Rotwein oder Rauchen im Blick behalten wol
   Sicherheitsstufe wird auf dem iPhone gedeckelt: ohne Blatt höchstens „mittel“, mit Blitz „unsicher“.
 - **Ehrliche Veränderung:** gemeldet erst ab 2 Stufen (beide Fotos gut vergleichbar) bzw. 3 Stufen, sonst
   „unverändert“; mit kaum vergleichbaren Fotos „nicht vergleichbar“ (`ShadeTrend`).
-- **Verlauf:** Kurve mit Spanne je Foto, Vergleich nebeneinander (erstes Foto oder letztes Mal), Bilanz seit Beginn
-  der Aufhellung.
+- **Fotostreifen:** Das iPhone sucht den Mund (Vision, nur auf dem Gerät) und schneidet jedes Foto gleich aus, damit sich
+  Zähne direkt untereinander vergleichen lassen. Liegt das Blatt im gespeicherten Foto rechts, wird es gespiegelt gezeigt.
+- **Verlauf:** alle Fotos als Streifen mit Spanne; was nicht zählt, nennt den Grund. Unter „Vergleichen“: erstes Foto oder
+  letztes Mal, Schieberegler, Kurve, Bilanz der Aufhellung, Bild zum Teilen.
+- **Lampenlicht:** eigenes Ergebnis „Das Licht täuscht“ mit Erinnerung für den nächsten Tag um 10 Uhr.
 - **Färbe-Tagebuch:** ein Tipp pro Tasse; Wochen-Last und Tipps mit Anlass („Weil du Kaffee trinkst: …“).
 - **Aufhellung ehrlich:** Erwartung je Methode ohne Stufen-Versprechen, Hinweis Füllungen/Kronen, EU-Regel
   (Richtlinie 2011/84/EU: frei bis 0,1 % Wasserstoffperoxid, bis 6 % nur über Zahnarzt, nicht unter 18).
@@ -39,10 +42,21 @@ oder Verfärbungen durch Kaffee, Tee, Rotwein oder Rauchen im Blick behalten wol
 - Keine Diagnose: Das Rezept hat kein Feld für Karies, Zahnfleisch oder Fehlstellung. Nur „lieber anschauen lassen“
   mit neutraler Beschreibung, wenn etwas Auffälliges zu sehen ist.
 - Hinweis „ersetzt keine Zahnärztin und keinen Zahnarzt; bei Schmerz, Schwellung, Blutung, abgebrochenem Zahn zum
-  Zahnarzt“ an jedem Ergebnis und auf der Startseite.
+  Zahnarzt“ an jedem Ergebnis und unter „Ich“; eine fällige Kontrolle erscheint auf „Heute“.
 - Keine Note für das Lächeln oder den Menschen, keine geschönte Vorschau, keine Produktnamen, keine Werbung.
 - Fotos ohne sichtbare Zähne werden abgelehnt und kosten keine Gratis-Auswertung.
-- Beispielbilder für Bildschirmfotos sind gezeichnet, keine echten Gesichter.
+- Beispielbilder sind nachgestellt und beschriftet (`BILDNACHWEISE.md`).
+
+## Fotos vor dem Store
+Die heutigen Beispielbilder dürfen nicht in den Store (Alter der Person unbekannt, Blatt, Lampenlicht und Zahnfarbe simuliert).
+Gebraucht: eine erwachsene Person mit schriftlicher Einwilligung, Nase bis Kinn, Frontkamera auf Mundhöhe, breites Lächeln,
+normale Zähne, A4-Blatt senkrecht an der Wange auf der linken Bildseite (rund 30 % der Breite), ab 2000 Pixel breit:
+1. am Fenster, Lampen aus (`beispiel-fenster`),
+2. sofort danach unter einer warmen Lampe (`beispiel-lampe`, `beispiel-3-lampe`),
+3. am Fenster an vier Tagen im Wochenabstand (`beispiel-1`, `-2`, `-4`, `demo-scan`).
+
+Nicht nachfärben: Zeigen sie keine Aufhellung, zeigt das Beispiel eben „unverändert“. Dann auch den Satz `paywall.claim` und die
+Stufen in `DemoSeed.swift` anpassen.
 
 ## Offene Punkte für Niels
 - Preis: WhiteSmile ist mit Werbung gratis (werbefrei 4,99 $/Monat, 49,99 $/Jahr). Vorschlag hier 19,99 €/Jahr,
@@ -81,13 +95,13 @@ Ablehnung) steht aus; bis dahin A17 höchstens „teilweise“.
 | --- | --- | --- | --- | --- |
 | EU-Grenzen Aufhellung (0,1 % / bis 6 % H₂O₂ nur über Zahnarzt, nicht unter 18) | Richtlinie 2011/84/EU zur Kosmetik-Richtlinie, übernommen in VO (EG) 1223/2009 Anhang III | 2011, unverändert laut Stand 11/2026 (nicht neu geprüft) | EU/EWR; nur bei Methode „Streifen/Gel“ und „Schiene“ gezeigt | 2027-11-28; außerhalb der EU nicht anzeigen (offen) |
 | Reihenfolge der 16 Farbtöne (hell → dunkel) | übliche Helligkeits-Reihenfolge der klassischen 16er-Zahnfarbskala; nur intern | 11/2026 | KI-Antwort → Stufe | 2027-11-28 |
-| Färbe-Gewichte (Kaffee 2, Tee 2, Rotwein 3, Cola 1, Rauchen 4, Beeren 1) und Grenzen 10/25 | eigene grobe Einordnung, **keine Quelle**; in der App als „Grobe Gewichtung, keine Messung“ gekennzeichnet | 11/2026 | Tagebuch | vor Einreichen Quelle suchen oder auf Reihenfolge ohne Zahlen reduzieren |
+| Färbe-Gewichte (Kaffee 2, Tee 2, Rotwein 3, Cola 1, Rauchen 4, Beeren 1) und Grenzen 10/25 | eigene grobe Einordnung, **keine Quelle**; in der App als „Grobe Gewichtung je Getränk, keine Messung“ gekennzeichnet | 11/2026 | Tagebuch | vor Einreichen Quelle suchen oder auf Reihenfolge ohne Zahlen reduzieren |
 | Schwelle für Veränderung (2 bzw. 3 Stufen) | eigene Festlegung aus der Unsicherheit von Handyfotos (Studie: ~58 % Treffer bei Helligkeit, Marktfunde Runde 3) | 11/2026 | Verlauf | nach Freigabetest anpassen |
 | Erwartung je Aufhellungs-Methode | allgemeine Einordnung ohne Zahlen | 11/2026 | Tagebuch, Ergebnis | vor Einreichen von Fachquelle gegenlesen |
 
 ## Wünsche an den Kern
+- Erledigt mit der eigenen Kamera-Seite: letztes Foto über dem laufenden Bild (statt halb durchsichtig darüber).
 - **Mund-Schablone** als wählbare Überlagerung in der Kamera (Lippenumriss + Feld fürs Blatt). Zugesagt für Kern-Runde 2.
 - **Weißabgleich vor dem Senden:** Foto auf dem iPhone am weißen Blatt neutralisieren, bevor es an die KI geht
   (heute misst die App den Farbstich nur nach). Zugesagt für Kern-Runde 2.
-- **Halb durchsichtiges Vorher-Foto** in der Kamera (gleicher Wunsch wie Wandklar, Haarbild).
 - **Blitz fest aus** als Einstellung je App (`ScanFlowConfig`).

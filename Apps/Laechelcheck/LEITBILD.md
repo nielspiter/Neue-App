@@ -1,0 +1,33 @@
+# Leitbild Lächelcheck
+
+**Leitidee: Das Blatt.** Neben jedem Lächeln liegt ein weißes Blatt Papier. Ist es auf zwei Fotos gleich weiß, zählt der
+Unterschied der Zähne. Ist es gelb, hat das Licht getäuscht. Das sieht man, ohne etwas zu lernen. Das Papier trägt auch die
+Schrift: Das Datum steht auf dem Blatt im Foto.
+
+**Eine Seite, ein Satz.** Die großen Fotostreifen sind das Lauteste, der Titel sagt in Worten, was man daran sieht. Erst
+darunter kommen Farbleiste, Licht und Tipps.
+
+## Farben
+| Rolle | hell | dunkel |
+|---|---|---|
+| Akzent Kirschrot: Knöpfe, Auswahl, heutige Spanne | `#8C1232` | `#F0A3B4` |
+| Tönung (erledigt) | `#FAEEF1` | `#2E161C` |
+| Grund | `#FFFFFF` | `#0D0C10` |
+| Text / leiser Text | `#17151A` / `#66636E` | `#F4F2F7` / `#A6A2B0` |
+| Linie / Fläche | `#E8E7EC` / `#F4F4F7` | `#2A2830` / `#1B1A20` |
+| Lampengelb, heißt nur „zählt nicht“ | `#8A5200` | `#F0B45A` |
+
+Die Farben der Getränke im Tagebuch stehen in `Sources/Look.swift` und kommen sonst nirgends vor.
+
+## Schrift und Maße
+Systemschrift. Titel 36 halbfett, Zwischentitel 20 halbfett, Text 17, klein 15 und 13. Rand 20. Knopf 54 hoch als Pille.
+Fotostreifen randlos, ohne Ecken, ohne Abstand; die Mundbreite ist in jedem Streifen die halbe Breite. Höhen: Heute 182,
+Ergebnis 232 und 122, Verlauf 96, Bezahlseite 104.
+
+## Verbote
+- Kein farbiger oder getönter Grund: Er verfälscht den Blick auf Zahnfarben. Fotos im Dunkeln nicht abdunkeln.
+- Keine Note für das Lächeln, keine geschönte Vorschau, kein „strahlend weiß“.
+- Keine Veränderung melden, die im Bereich der üblichen Schwankung liegt. „Gelb statt weiß“ nur, wenn das iPhone es am Blatt misst.
+- Beispielbilder nie ohne das Wort „Beispiel“.
+- Keine Karten mit Schatten, keine Verläufe, keine Großbuchstaben-Titel, kein Mund-Symbol, keine Tassenränder.
+- Akzent nicht als Fläche hinter Text oder Fotos, Lampengelb nicht als Schmuck.

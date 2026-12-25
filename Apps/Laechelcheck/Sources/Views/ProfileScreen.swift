@@ -2,100 +2,186 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Profil: Zahnarzt-Termin, Foto-Takt, Putz-Erinnerung, Export, Abzeichen und die gemeinsamen Einstellungen.
-struct ProfileScreen: View {
-    @Environment(\.modelContext) private var context
-    @Environment(BadgeStore.self) private var badges
-    @Query(sort: \SmileCheck.date, order: .reverse) private var checks: [SmileCheck]
-    @Query private var diary: [StainEntry]
+/// Unterseiten von „Ich“. Die Namen gelten auch als Startargument `-startPage`.
+enum ProfileRoute: String, Hashable {
+    case rhythm, whitening, dentist, badges, settings
+}
 
-    @State private var lastVisit = DentistPlan.lastVisit ?? .now
-    @State private var knowsVisit = DentistPlan.lastVisit != nil
-    @State private var months = DentistPlan.intervalMonths
-    @State private var photoDays = PhotoRhythm.intervalDays
-    @AppStorage("laechelcheck.brush.reminders") private var brushReminders = false
+/// Ich: das neueste Foto als Kopf, darunter alles, was man einstellen kann, je eine Zeile mit dem heutigen Stand.
+struct ProfileScreen: View {
+    @Environment(CoreServices.self) private var core
+    @Environment(BadgeStore.self) private var badges
+    @Environment(\.modelContext) private var context
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Query(sort: \SmileCheck.date, order: .reverse) private var checks: [SmileCheck]
+    @Binding var path: [ProfileRoute]
+
+    @AppStorage(PhotoRhythm.daysKey) private var photoDays = 7
+    @AppStorage(WhiteningPlan.methodKey) private var methodRaw = WhiteningMethod.none.rawValue
+    @AppStorage(BrushLog.remindersKey) private var brushReminders = false
+    @State private var isBrushDenied = false
+    @State private var confirmDelete = false
 
     var body: some View {
-        NavigationStack {
-            CoreSettingsView(onDeleteAllData: deleteAll) {
-                Section {
-                    Toggle(T("profile.dentist.known"), isOn: $knowsVisit)
-                    if knowsVisit {
-                        DatePicker(T("profile.dentist.last"), selection: $lastVisit, in: ...Date.now, displayedComponents: .date)
-                        Picker(T("profile.dentist.every"), selection: $months) {
-                            Text(T("profile.months", 6)).tag(6)
-                            Text(T("profile.months", 12)).tag(12)
-                        }
-                        if let due = DentistPlan.nextDue(lastVisit: lastVisit, months: months) {
-                            KeyValueRow(T("profile.dentist.next"), value: due.formatted(.dateTime.month(.wide).year()),
-                                        systemImage: "calendar.badge.clock")
-                        }
+        NavigationStack(path: $path) {
+            page
+                .toolbar(.hidden, for: .navigationBar)
+                .navigationTitle(T("tab.profile"))
+                .navigationDestination(for: ProfileRoute.self) { route in
+                    switch route {
+                    case .rhythm: RhythmPage()
+                    case .whitening: WhiteningPage()
+                    case .dentist: DentistPage()
+                    case .badges: BadgesPage()
+                    case .settings: SettingsPage(onDeleteAll: deleteAll)
                     }
-                } header: {
-                    Text(T("profile.dentist"))
-                } footer: {
-                    Text(T("profile.dentist.footer"))
                 }
-                .onChange(of: knowsVisit) { _, _ in saveDentist() }
-                .onChange(of: lastVisit) { _, _ in saveDentist() }
-                .onChange(of: months) { _, _ in saveDentist() }
+        }
+    }
 
-                Section {
-                    Picker(T("profile.photo.rhythm"), selection: $photoDays) {
-                        Text(T("profile.photo.weekly")).tag(7)
-                        Text(T("profile.photo.biweekly")).tag(14)
-                        Text(T("profile.photo.monthly")).tag(28)
-                    }
-                    .onChange(of: photoDays) { _, value in
-                        PhotoRhythm.intervalDays = value
-                        if let last = checks.first?.date { Task { await PhotoRhythm.schedule(after: last) } }
-                    }
-                    Toggle(T("profile.brush.reminders"), isOn: $brushReminders)
-                        .onChange(of: brushReminders) { _, on in Task { await setBrushReminders(on) } }
-                } header: {
-                    Text(T("profile.reminders"))
-                } footer: {
-                    Text(T("profile.reminders.footer"))
-                }
-
-                Section {
-                    let answers = OnboardingStore.load()
-                    KeyValueRow(T("profile.goal"), value: Self.goalText(answers), systemImage: "target")
-                    KeyValueRow(T("profile.habits"), value: Self.habitsText(answers), systemImage: "cup.and.saucer.fill")
-                    ShareLink(item: HistoryExport.csv(checks), preview: SharePreview(T("export.title"))) {
-                        Label(T("export.action"), systemImage: "square.and.arrow.up")
-                    }
-                    .disabled(checks.isEmpty)
-                    Button(T("profile.redo")) { OnboardingStore.reset() }
-                } header: {
-                    Text(T("profile.you"))
-                } footer: {
-                    Text(T("export.footer"))
-                }
-
-                Section {
-                    BadgeGrid(store: badges).padding(.vertical, 6)
-                } header: {
-                    Text(T("profile.badges", badges.unlocked.count, badges.all.count))
-                }
+    private var page: some View {
+        PhotoTopPage(isPhoto: !checks.isEmpty) {
+            if let newest = checks.first {
+                CheckStrip(check: newest, height: 206, note: since, label: photoCount, anchorY: 0.6, labelY: 0.6)
+            } else {
+                TitleText(T("tab.profile")).padding(.horizontal, Smile.margin).padding(.top, 14)
             }
-            .navigationTitle(T("tab.profile"))
+        } content: {
+            VStack(alignment: .leading, spacing: 0) {
+                rows
+                Text(T("me.safety")).font(.footnote).foregroundStyle(Smile.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 14)
+            }
+            .padding(.horizontal, Smile.margin)
+            .padding(.top, 10)
+            .padding(.bottom, 24)
         }
     }
 
-    private func saveDentist() {
-        DentistPlan.lastVisit = knowsVisit ? lastVisit : nil
-        DentistPlan.intervalMonths = months
-        Achievements.evaluate(checks: checks, diary: diary, badges: badges)
-        Task {
-            if knowsVisit, await Reminders.requestPermission() { await DentistPlan.scheduleReminder() }
-            else { Reminders.cancel([DentistPlan.reminderID]) }
+    private var photoCount: String { checks.count == 1 ? T("me.photos.one") : T("me.photos.many", checks.count) }
+    private var since: String? { checks.last.map { T("me.since", Day.short($0.date)) } }
+
+    @ViewBuilder
+    private var rows: some View {
+        planRows
+        Rule()
+        dataRows
+    }
+
+    @ViewBuilder
+    private var planRows: some View {
+        row(T("profile.photo.rhythm"), value: Self.rhythmText(photoDays)) { path.append(.rhythm) }
+        Rule()
+        row(T("diary.whitening"), value: (WhiteningMethod(rawValue: methodRaw) ?? WhiteningMethod.none).title) { path.append(.whitening) }
+        Rule()
+        row(T("profile.dentist.next"), value: dentistText) { path.append(.dentist) }
+        Rule()
+        brushToggle
+    }
+
+    @ViewBuilder
+    private var dataRows: some View {
+        row(T("me.badges"), value: T("me.badges.count", badges.unlocked.count, badges.all.count)) { path.append(.badges) }
+        Rule()
+        ShareLink(item: HistoryExport.csv(checks), preview: SharePreview(T("export.title"))) {
+            label(T("export.action"), value: nil, symbol: "square.and.arrow.up")
+        }
+        .buttonStyle(.plain)
+        .disabled(checks.isEmpty)
+        .opacity(checks.isEmpty ? 0.4 : 1)
+        Rule()
+        row(T("me.premium"), value: premiumText) {
+            // Aktiv: Verwalten und Kündigen stehen in den Einstellungen.
+            if core.purchases.hasAccess { path.append(.settings) } else { core.isPaywallPresented = true }
+        }
+        Rule()
+        row(T("me.settings"), value: nil) { path.append(.settings) }
+        Rule()
+        deleteRow
+    }
+
+    private var premiumText: String {
+        if core.purchases.hasAccess { return T("me.premium.on") }
+        let left = core.gate.freeScansLeft
+        return left == 1 ? T("me.premium.free.one") : T("me.premium.free.many", left)
+    }
+
+    private var dentistText: String {
+        guard let due = DentistPlan.upcoming else { return T("me.dentist.open") }
+        return due <= .now ? T("me.dentist.due") : due.formatted(.dateTime.month(.wide).year())
+    }
+
+    private var brushToggle: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Toggle(isOn: $brushReminders) {
+                Text(T("me.brush")).font(.body).foregroundStyle(Smile.ink).fixedSize(horizontal: false, vertical: true)
+            }
+            .tint(Smile.accent)
+            .onChange(of: brushReminders) { _, isOn in Task { await setBrushReminders(isOn) } }
+            if isBrushDenied {
+                Text(T("reminder.denied")).font(.footnote).foregroundStyle(Smile.lamp).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(.vertical, 6)
+        .frame(minHeight: 52)
+    }
+
+    private var deleteRow: some View {
+        Button { confirmDelete = true } label: { label(CoreText.current("settings.delete"), value: nil, symbol: nil) }
+            .buttonStyle(.plain)
+            .confirmationDialog(CoreText.current("settings.delete.confirmTitle"), isPresented: $confirmDelete, titleVisibility: .visible) {
+                Button(CoreText.current("settings.delete.confirm"), role: .destructive) {
+                    deleteAll()
+                    core.resetOnboarding()
+                }
+            } message: {
+                Text(CoreText.current("settings.delete.message"))
+            }
+    }
+
+    private func row(_ title: String, value: String?, action: @escaping () -> Void) -> some View {
+        Button(action: action) { label(title, value: value, symbol: "chevron.right") }.buttonStyle(.plain)
+    }
+
+    private func label(_ title: String, value: String?, symbol: String?) -> some View {
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: 12))
+        return HStack(spacing: 10) {
+            layout {
+                Text(title).font(.body).foregroundStyle(Smile.ink)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                if let value { Text(value).font(.body).foregroundStyle(Smile.mute).multilineTextAlignment(.trailing) }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            if let symbol {
+                Image(systemName: symbol).font(.footnote.weight(.semibold)).foregroundStyle(Smile.quiet).accessibilityHidden(true)
+            }
+        }
+        .padding(.vertical, 8)
+        .frame(minHeight: 52)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+
+    static func rhythmText(_ days: Int) -> String {
+        switch days {
+        case 28: return T("profile.photo.monthly")
+        case 14: return T("profile.photo.biweekly")
+        default: return T("profile.photo.weekly")
         }
     }
 
-    private func setBrushReminders(_ on: Bool) async {
+    private func setBrushReminders(_ isOn: Bool) async {
         Reminders.cancel(BrushLog.reminderIDs)
-        guard on, await Reminders.requestPermission() else { return }
+        isBrushDenied = false
+        guard isOn else { return }
+        guard await Reminders.requestPermission() else {
+            brushReminders = false
+            // Erst nach dem Zurückstellen, denn das Ausschalten löscht den Hinweis.
+            try? await Task.sleep(nanoseconds: 200_000_000)
+            isBrushDenied = true
+            return
+        }
         for (slot, id) in zip(BrushLog.Slot.allCases, BrushLog.reminderIDs) {
             await Reminders.scheduleDaily(id: id, hour: slot.reminderHour, minute: 0,
                                           title: T("reminder.brush.title"), body: T("reminder.brush.\(slot.rawValue)"))
@@ -103,16 +189,8 @@ struct ProfileScreen: View {
     }
 
     private func deleteAll() {
-        try? context.delete(model: SmileCheck.self)
-        try? context.delete(model: StainEntry.self)
-        try? context.save()
-        badges.reset()
-        BrushLog.reset()
-        DentistPlan.reset()
-        WhiteningPlan.reset()
-        Reminders.cancel(BrushLog.reminderIDs + [PhotoRhythm.reminderID])
-        brushReminders = false
-        knowsVisit = false
+        path = []
+        AppReset.wipe(context: context, badges: badges)
     }
 
     static func goalText(_ answers: OnboardingAnswers) -> String {

@@ -2,10 +2,11 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Ergebnis nach dem Foto: Farbstufe groß, Spanne auf der Leiste, wie vergleichbar das Foto ist,
-/// Veränderung zum letzten Mal, Pflegetipps, ggf. Hinweis auf Zahnarzt, dann genau ein nächster Schritt.
+/// Ergebnis: das neue Foto über dem ersten vergleichbaren, darunter in Worten, was sich verändert hat und ob das am Licht
+/// liegen kann. Zählt das Foto nicht, sagt die Seite genau das und bietet ein neues am Fenster an.
 struct ShadeResultView: View {
-    @Environment(\.theme) private var theme
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
     @Environment(CoreServices.self) private var core
@@ -13,221 +14,249 @@ struct ShadeResultView: View {
     @Query(sort: \SmileCheck.date, order: .reverse) private var checks: [SmileCheck]
 
     let scan: ScanResult<SmileAnalysis>
-    let onDone: () -> Void
+    /// `true` = das Foto liegt jetzt im Verlauf.
+    let onDone: (Bool) -> Void
 
-    @State private var saved = false
+    @State private var savedID: UUID?
     @State private var showCorrection = false
     @State private var light: LightCheck.Result?
+    @State private var picture: SmilePicture?
+    @State private var reminder: ReminderState = .open
+    @State private var isShown = false
 
+    private enum ReminderState { case open, set, denied }
+
+    private var isLarge: Bool { typeSize.isAccessibilitySize }
     private var analysis: SmileAnalysis { scan.output }
     private var conditions: PhotoConditions { analysis.conditions }
     private var comparability: Comparability { conditions.adjustedComparability(light: light) }
-    private var previous: SmileCheck? { TrendSet.comparable(checks).first }
-    private var trend: ShadeTrend? {
-        guard let previous, !saved else { return nil }
-        return ShadeTrend.between(previous: previous.stage, previousQuality: previous.comparability,
-                                  current: analysis.stage, currentQuality: comparability)
-    }
+    private var isMisleading: Bool { comparability == .poor }
+    private var range: ClosedRange<Int> { analysis.stageRange }
+    /// Vergleichbare Fotos vor diesem, neueste zuerst.
+    private var earlier: [SmileCheck] { TrendSet.comparable(checks).filter { $0.id != savedID } }
+    private var first: SmileCheck? { earlier.last }
+    private var last: SmileCheck? { earlier.first }
     private var tips: [String] {
         CareTips.merged(diary: StainLoad.topKinds(diary), habits: AppRecipe.habits, ai: analysis.careTips)
     }
 
+    private func trend(against check: SmileCheck) -> ShadeTrend {
+        ShadeTrend.between(previous: check.stage, previousQuality: check.comparability,
+                           current: analysis.stage, currentQuality: comparability)
+    }
+
+    private var story: SmileStory {
+        if isMisleading { return SmileStory.misleading(conditions, light: light) }
+        if let first { return SmileStory.against(trend(against: first), date: first.date) }
+        return SmileStory(title: T("group.\(ShadeScale.group(of: analysis.stage))"),
+                          detail: T("result.range", range.lowerBound, range.upperBound))
+    }
+
+    /// Zweiter Satz: gegen das letzte Foto. Bei nur einem früheren Foto steht das Wesentliche schon im Titel.
+    private var sinceLast: SmileStory? {
+        guard !isMisleading, let last, let first else { return nil }
+        let change = trend(against: last)
+        if last.id == first.id {
+            guard case .withinNoise = change else { return nil }
+        }
+        return SmileStory.sinceLast(change, date: last.date)
+    }
+
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    hero
-                    conditionsCard
-                    if let trend { trendCard(trend) }
-                    if analysis.checkWithDentist.suggested { dentistCard }
-                    if !analysis.visibleStains.isEmpty || !analysis.shade.even { observationsCard }
-                    if !tips.isEmpty { tipsCard }
-                    if WhiteningPlan.method != .none { whiteningCard }
-                    nextStep
-                    if scan.canReanalyze {
-                        Button { showCorrection = true } label: {
-                            Label(T("result.correct"), systemImage: "pencil.line")
-                        }
-                        .buttonStyle(.secondary)
-                    }
-                    if isDemoVisible { DemoPill() }
-                    MedicalDisclaimer(text: T("result.disclaimer"))
-                }
-                .padding(.horizontal, 20)
-                .padding(.bottom, 28)
+        PhotoTopPage {
+            photos
+        } content: {
+            VStack(alignment: .leading, spacing: 20) {
+                answer
+                more
             }
-            .screenBackground()
-            .task { light = scan.isDemo ? nil : LightCheck.measure(scan.image) }
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(T("common.close"), action: onDone)
-                }
-            }
-            .sheet(isPresented: $showCorrection) {
-                CorrectionSheet(
-                    title: T("correct.title"),
-                    fields: [
-                        CorrectionField(label: T("correct.light"), placeholder: T("correct.light.ph")),
-                        CorrectionField(label: T("correct.paper"), placeholder: T("correct.paper.ph")),
-                        CorrectionField(label: T("correct.restorations"), placeholder: T("correct.restorations.ph"))
-                    ]
-                ) { changes in
-                    showCorrection = false
-                    scan.reanalyze(changes)
-                }
+            .padding(.horizontal, Smile.margin)
+            .padding(.top, 20)
+            .padding(.bottom, 28)
+        }
+        .overlay(alignment: .topLeading) {
+            RoundButton(symbol: "xmark", label: T("common.close"), onPhoto: true) { onDone(savedID != nil) }
+                .padding(.leading, Smile.margin)
+                .padding(.top, 8)
+        }
+        .bottomActions(isShown: !isLarge) { actions }
+        .task { await prepare() }
+        .sheet(isPresented: $showCorrection) { correctionSheet }
+    }
+
+    private func prepare() async {
+        if !scan.isDemo || UserDefaults.standard.bool(forKey: "shotScan") { light = LightCheck.measure(scan.image) }
+        if scan.opensCorrectionForShot { showCorrection = true }
+        let image = scan.image
+        picture = await Task.detached(priority: .userInitiated) { SmileFinder.picture(image) }.value
+        withAnimation(reduceMotion ? .easeOut(duration: 0.2) : .easeOut(duration: 0.45)) { isShown = true }
+    }
+
+    // MARK: Fotos
+
+    private var photos: some View {
+        VStack(alignment: .leading, spacing: isLarge ? 10 : 0) {
+            SmileStrip(picture: picture, height: first == nil ? 320 : 232, label: isLarge ? nil : T("result.today"),
+                       anchorY: 0.6, labelY: 0.69)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(T("result.photo.a11y"))
+            if let below = isMisleading ? last : first {
+                CheckStrip(check: below, height: 122)
             }
         }
     }
 
-    private var isDemoVisible: Bool { scan.isDemo }
+    // MARK: Aussage
 
-    // MARK: Teile
-
-    private var hero: some View {
-        Card {
-            VStack(spacing: 14) {
-                Image(uiImage: scan.image)
-                    .resizable().scaledToFill()
-                    .frame(width: 132, height: 132)
-                    .clipShape(Circle())
-                    .overlay(Circle().strokeBorder(Color.shade(analysis.stage), lineWidth: 6))
-                    .accessibilityHidden(true)
-                VStack(spacing: 2) {
-                    Text(T("result.stage.caption")).font(theme.font(.footnote, weight: .semibold)).foregroundStyle(.secondary)
-                    Text(T("group.\(ShadeScale.group(of: analysis.stage))"))
-                        .font(theme.heading(.largeTitle)).multilineTextAlignment(.center)
-                    Text(T("result.range", analysis.stageRange.lowerBound, analysis.stageRange.upperBound))
-                        .font(theme.font(.subheadline)).foregroundStyle(.secondary).multilineTextAlignment(.center)
-                }
-                ShadeLadder(stage: analysis.stage, range: analysis.stageRange)
-                HStack {
-                    ComparabilityMeter(value: comparability)
-                    Spacer()
-                    ConfidenceBadge(analysis.trustLevel, style: .dots)
-                }
-                SourceNote(.estimated, source: T("source.scale"))
+    @ViewBuilder
+    private var answer: some View {
+        TitleBlock(title: story.title, detail: story.detail)
+            .opacity(isShown ? 1 : 0)
+            .offset(y: isShown || reduceMotion ? 0 : 12)
+        if analysis.checkWithDentist.suggested { dentist }
+        if isMisleading {
+            Fact(title: T("poor.notCounted"), detail: T("poor.why"), tone: Smile.lamp)
+            if let last { Text(T("poor.lastGood", Day.long(last.date))).font(.subheadline).foregroundStyle(Smile.mute) }
+        } else {
+            ShadeLadder(range: range, label: T("ladder.today"), earlier: first.map { $0.lowStage...max($0.lowStage, $0.highStage) },
+                        earlierLabel: first.map { Day.short($0.date) })
+            if let sinceLast {
+                Fact(title: sinceLast.title, detail: sinceLast.detail)
+                Rule()
             }
-            .frame(maxWidth: .infinity)
+            Fact(title: T("result.comparability.\(comparability.rawValue)"), detail: SmileStory.conditions(conditions, light: light))
         }
-        .padding(.top, 8)
+        Text(T("result.short")).font(.footnote).foregroundStyle(Smile.mute).fixedSize(horizontal: false, vertical: true)
+        if isLarge { actions }
     }
 
-    private var conditionsCard: some View {
-        SmileCard(title: T("result.conditions"), systemImage: "camera.metering.center.weighted") {
-            ConditionRow(ok: conditions.daylight, title: T("cond.light.\(conditions.daylight ? "ok" : "no")"),
-                         detail: T("cond.lighting.\(conditions.lighting)"))
-            ConditionRow(ok: conditions.paper, title: T("cond.paper.\(conditions.paper ? "ok" : "no")"),
-                         detail: T("cond.paper.\(conditions.paper ? "ok" : "no").d"))
-            ConditionRow(ok: conditions.straight && conditions.fullView, title: T("cond.view.\(conditions.straight && conditions.fullView ? "ok" : "no")"),
-                         detail: T("cond.view.d"))
+    private var dentist: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(T("result.dentist")).font(.body.weight(.semibold)).foregroundStyle(Smile.ink)
+            Text(analysis.checkWithDentist.reason).font(.body).foregroundStyle(Smile.ink)
+            Text(T("result.dentist.body")).font(.subheadline).foregroundStyle(Smile.mute)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityElement(children: .combine)
+    }
+
+    // MARK: Mehr
+
+    @ViewBuilder
+    private var more: some View {
+        if !analysis.visibleStains.isEmpty || !analysis.shade.even { observations }
+        if !tips.isEmpty {
+            PageSection(T("result.tips")) {
+                ForEach(Array(tips.enumerated()), id: \.offset) { _, tip in paragraph(tip) }
+            }
+        }
+        if WhiteningPlan.method != .none {
+            PageSection(T("result.whitening")) {
+                Fact(title: WhiteningPlan.method.title, detail: WhiteningPlan.method.expectation)
+                small(T("whitening.restorations"))
+            }
+        }
+        PageSection(T("result.conditions")) {
+            if isMisleading { paragraph(T("poor.range", range.lowerBound, range.upperBound)) }
             if conditions.paper, let light {
-                ConditionRow(ok: light.cast == .neutral, title: T("cond.cast.\(light.cast.rawValue)"),
-                             detail: T("cond.cast.d"))
-                SourceNote(.calculated, source: T("source.light"))
+                Fact(title: T("cond.cast.\(light.cast.rawValue)"), detail: T("cond.cast.d"))
             }
-            if !analysis.photo.tip.isEmpty {
-                Label(analysis.photo.tip, systemImage: "lightbulb.fill")
-                    .font(theme.font(.footnote)).foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            if !analysis.photo.tip.isEmpty { paragraph(analysis.photo.tip) }
+            ConfidenceBadge(analysis.trustLevel, style: .dots)
+            small(T("source.trend"))
         }
+        if scan.canReanalyze {
+            Button(T("result.correct")) { showCorrection = true }.buttonStyle(PillStyle(.soft))
+        }
+        if scan.isDemo { DemoPill() }
+        MedicalDisclaimer(text: T("result.disclaimer"))
     }
 
-    private func trendCard(_ trend: ShadeTrend) -> some View {
-        SmileCard(title: T("result.trend"), systemImage: "arrow.left.arrow.right") {
-            HStack(spacing: 12) {
-                if let previous { CheckPhoto(data: previous.photo, height: 72).frame(width: 72) }
-                Image(systemName: trend.symbol).font(.title2).foregroundStyle(theme.accent).accessibilityHidden(true)
-                Image(uiImage: scan.image).resizable().scaledToFill().frame(width: 72, height: 72)
-                    .clipShape(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
-                    .accessibilityHidden(true)
-            }
-            if let previous {
-                Text(T("result.trend.values", previous.stage, analysis.stage))
-                    .font(theme.font(.footnote)).foregroundStyle(.secondary)
-            }
-            ReasonRow(trend.title, because: trend.detail, systemImage: trend.symbol)
-            SourceNote(.calculated, source: T("source.trend"))
-        }
-    }
-
-    private var dentistCard: some View {
-        SmileCard(title: T("result.dentist"), systemImage: "cross.case.fill") {
-            Text(analysis.checkWithDentist.reason).font(theme.font(.subheadline))
-                .fixedSize(horizontal: false, vertical: true)
-            Text(T("result.dentist.body")).font(theme.font(.footnote)).foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-
-    private var observationsCard: some View {
-        SmileCard(title: T("result.seen"), systemImage: "eye.fill") {
-            ForEach(analysis.visibleStains, id: \.self) { stain in
-                InfoRow(title: T("seen.\(stain.kind)"), detail: stain.location.isEmpty ? T("seen.surface") : stain.location,
-                        systemImage: "drop.fill")
+    private var observations: some View {
+        PageSection(T("result.seen")) {
+            ForEach(Array(analysis.visibleStains.enumerated()), id: \.offset) { _, stain in
+                Fact(title: T("seen.\(stain.kind)"), detail: stain.location.isEmpty ? T("seen.surface") : stain.location)
             }
             if !analysis.shade.even && !analysis.shade.evenNote.isEmpty {
-                InfoRow(title: T("seen.uneven"), detail: analysis.shade.evenNote, systemImage: "circle.lefthalf.filled")
+                Fact(title: T("seen.uneven"), detail: analysis.shade.evenNote)
             }
-            Text(T("seen.footer")).font(theme.font(.caption)).foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
+            small(T("seen.footer"))
         }
     }
 
-    private var tipsCard: some View {
-        SmileCard(title: T("result.tips"), systemImage: "sparkles") {
-            ForEach(Array(tips.enumerated()), id: \.offset) { index, tip in
-                HStack(alignment: .top, spacing: 10) {
-                    Text("\(index + 1)")
-                        .font(theme.font(.caption, weight: .heavy))
-                        .foregroundStyle(theme.onAccent)
-                        .frame(width: 22, height: 22)
-                        .background(Circle().fill(theme.accent))
-                        .accessibilityHidden(true)
-                    Text(tip).font(theme.font(.subheadline)).fixedSize(horizontal: false, vertical: true)
+    private func paragraph(_ text: String) -> some View {
+        Text(text).font(.body).foregroundStyle(Smile.ink).fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func small(_ text: String) -> some View {
+        Text(text).font(.footnote).foregroundStyle(Smile.mute).fixedSize(horizontal: false, vertical: true)
+    }
+
+    // MARK: Knöpfe
+
+    @ViewBuilder
+    private var actions: some View {
+        VStack(spacing: 10) {
+            if let status {
+                Text(status).font(.subheadline).foregroundStyle(Smile.mute)
+                    .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+            }
+            if savedID != nil || reminder == .set {
+                Button(T("common.done")) { onDone(savedID != nil) }.buttonStyle(PillStyle())
+            } else if isMisleading {
+                let layout = isLarge ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
+                layout {
+                    Button(T("poor.save"), action: save).buttonStyle(PillStyle(.soft))
+                    Button(T("poor.remind"), action: remind).buttonStyle(PillStyle())
                 }
-            }
-        }
-    }
-
-    private var whiteningCard: some View {
-        SmileCard(title: T("result.whitening"), systemImage: WhiteningPlan.method.symbol) {
-            Text(WhiteningPlan.method.title).font(theme.font(.subheadline, weight: .semibold))
-            Text(WhiteningPlan.method.expectation).font(theme.font(.footnote)).foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-            Text(T("whitening.restorations")).font(theme.font(.caption)).foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-
-    private var nextStep: some View {
-        let next = PhotoRhythm.nextPhoto(after: .now) ?? .now
-        return Group {
-            if saved {
-                NextStepCard(title: T("next.saved.title"),
-                             detail: T("next.saved.detail", next.formatted(.dateTime.weekday(.wide).day().month(.wide))),
-                             systemImage: "checkmark.circle.fill",
-                             actionTitle: T("common.done"), action: onDone)
             } else {
-                NextStepCard(title: T("next.save.title"),
-                             detail: T("next.save.detail", PhotoRhythm.intervalDays, next.formatted(.dateTime.day().month(.wide))),
-                             systemImage: "calendar.badge.plus",
-                             actionTitle: T("next.save.action"), action: save)
+                Button(T("next.save.action"), action: save).buttonStyle(PillStyle())
             }
         }
+    }
+
+    private var status: String? {
+        if reminder == .denied { return T("reminder.denied") }
+        if savedID != nil {
+            guard !isMisleading, let next = PhotoRhythm.nextPhoto(after: .now) else { return T("next.saved.title") }
+            return T("next.saved.detail", Day.full(next))
+        }
+        return reminder == .set ? T("reminder.window.set") : nil
+    }
+
+    private func remind() {
+        Task { reminder = await WindowReminder.schedule() ? .set : .denied }
     }
 
     private func save() {
+        guard savedID == nil else { return }
+        let counts = !isMisleading
         let photo = scan.image.jpegData(compressionQuality: 0.7)
         let check = SmileCheck(analysis: analysis, photo: photo, whitening: WhiteningPlan.method, comparability: comparability)
+        savedID = check.id
         context.insert(check)
         try? context.save()
-        withAnimation { saved = true }
+        Haptics.success()
         let all = (try? context.fetch(FetchDescriptor<SmileCheck>())) ?? []
         Achievements.evaluate(checks: all, diary: diary, badges: badges)
         core.notePositiveMoment()
+        if counts { WindowReminder.cancel() }
         Task {
             if await Reminders.requestPermission() { await PhotoRhythm.schedule(after: .now) }
+        }
+    }
+
+    private var correctionSheet: some View {
+        CorrectionSheet(
+            title: T("correct.title"),
+            fields: [
+                CorrectionField(label: T("correct.light"), placeholder: T("correct.light.ph")),
+                CorrectionField(label: T("correct.paper"), placeholder: T("correct.paper.ph")),
+                CorrectionField(label: T("correct.restorations"), placeholder: T("correct.restorations.ph"))
+            ]
+        ) { changes in
+            showCorrection = false
+            scan.reanalyze(changes)
         }
     }
 }

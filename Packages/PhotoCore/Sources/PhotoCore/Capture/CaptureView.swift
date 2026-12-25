@@ -7,6 +7,7 @@ struct CaptureView: View {
     @Environment(\.theme) private var theme
     @Environment(\.openURL) private var openURL
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.capturePage) private var capturePage
     @StateObject private var camera = CameraModel()
 
     let title: String
@@ -63,45 +64,49 @@ struct CaptureView: View {
 
     var body: some View {
         ZStack {
-            Color.black.ignoresSafeArea()
-            cameraLayer
-            if showsReference, let reference = currentReference {
-                Color.clear
-                    .overlay {
-                        Image(uiImage: reference)
-                            .resizable()
-                            .scaledToFill()
-                    }
-                    .clipped()
-                    .ignoresSafeArea()
-                    .opacity(0.35)
-                    .allowsHitTesting(false)
-                    .accessibilityHidden(true)
-            }
-            frameOverlay
-            if showsLevel { LevelGuide() }
-            VStack(spacing: 0) {
-                topBar
-                if currentReference != nil {
-                    HStack {
-                        Spacer()
-                        Button {
-                            Haptics.tick()
-                            withAnimation(.easeInOut(duration: 0.2)) { showsReference.toggle() }
-                        } label: {
-                            Label(L(showsReference ? "capture.reference.hide" : "capture.reference.show"),
-                                  systemImage: "square.on.square.dashed")
-                                .font(.footnote.weight(.semibold))
-                                .padding(.horizontal, 12)
-                                .padding(.vertical, 7)
-                                .background(Self.scrim, in: Capsule())
+            if let capturePage, usesOwnPage {
+                capturePage(pageContext)
+            } else {
+                Color.black.ignoresSafeArea()
+                cameraLayer
+                if showsReference, let reference = currentReference {
+                    Color.clear
+                        .overlay {
+                            Image(uiImage: reference)
+                                .resizable()
+                                .scaledToFill()
                         }
-                    }
-                    .padding(.horizontal, 16)
-                    .padding(.top, 8)
+                        .clipped()
+                        .ignoresSafeArea()
+                        .opacity(0.35)
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
                 }
-                Spacer()
-                bottomControls
+                frameOverlay
+                if showsLevel { LevelGuide() }
+                VStack(spacing: 0) {
+                    topBar
+                    if currentReference != nil {
+                        HStack {
+                            Spacer()
+                            Button {
+                                Haptics.tick()
+                                withAnimation(.easeInOut(duration: 0.2)) { showsReference.toggle() }
+                            } label: {
+                                Label(L(showsReference ? "capture.reference.hide" : "capture.reference.show"),
+                                      systemImage: "square.on.square.dashed")
+                                    .font(.footnote.weight(.semibold))
+                                    .padding(.horizontal, 12)
+                                    .padding(.vertical, 7)
+                                    .background(Self.scrim, in: Capsule())
+                            }
+                        }
+                        .padding(.horizontal, 16)
+                        .padding(.top, 8)
+                    }
+                    Spacer()
+                    bottomControls
+                }
             }
             if flashScreen {
                 Color.white.ignoresSafeArea().transition(.opacity)
@@ -137,6 +142,30 @@ struct CaptureView: View {
                 pickerItem = nil
             }
         }
+    }
+
+    /// Die eigene Kamera-Seite der App gilt für das Hauptfoto. Ohne Kamera-Erlaubnis und bei Zusatzfotos hilft die Seite des Kerns.
+    private var usesOwnPage: Bool {
+        shots.isEmpty && (isShotPreview || camera.status == .ready || camera.status == .unknown)
+    }
+
+    private var pageContext: CapturePageContext {
+        CapturePageContext(
+            preview: AnyView(ZStack {
+                cameraLayer
+                if showsLevel { LevelGuide() }
+            }),
+            title: title,
+            isReady: (camera.status == .ready || isShotPreview) && !isCapturing,
+            loadFailed: loadFailed,
+            freeScansLeft: freeScansLeft,
+            privacyText: privacyLineText,
+            libraryItem: $pickerItem,
+            wantsMoreShots: analyzesAfterFirstShot && !extraShots.isEmpty ? $wantsMoreShots : nil,
+            shoot: shoot,
+            switchCamera: { camera.switchCamera() },
+            close: onClose
+        )
     }
 
     /// Nur für Bildschirmfotos im Simulator (`-shotCameraPreview YES`): Beispielfoto statt Kamerabild, ohne Kamera-Abfrage.

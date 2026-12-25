@@ -1,0 +1,273 @@
+import SwiftUI
+import UIKit
+import PhotoCore
+
+/// Farben und Maße der App. Der Grund ist neutral, weil ein farbiger Grund den Blick auf Zahnfarben verfälscht.
+enum Smile {
+    /// Kirschrot: nur Knöpfe, Auswahl und die heutige Spanne.
+    static let accent = dynamic(0x8C1232, 0xF0A3B4)
+    static let onAccent = dynamic(0xFFFFFF, 0x2B0A12)
+    static let tint = dynamic(0xFAEEF1, 0x2E161C)
+    static let page = dynamic(0xFFFFFF, 0x0D0C10)
+    static let ink = dynamic(0x17151A, 0xF4F2F7)
+    static let mute = dynamic(0x66636E, 0xA6A2B0)
+    static let line = dynamic(0xE8E7EC, 0x2A2830)
+    static let soft = dynamic(0xF4F4F7, 0x1B1A20)
+    static let quiet = dynamic(0xA7A4AF, 0x6A6674)
+    /// Lampengelb heißt nur „zählt nicht“.
+    static let lamp = dynamic(0x8A5200, 0xF0B45A)
+    /// Schrift auf dem Blatt im Foto, hell wie dunkel gleich.
+    static let paperInk = Color(hex: 0x221F27)
+
+    static let margin: CGFloat = 20
+
+    private static func dynamic(_ light: UInt32, _ dark: UInt32) -> Color {
+        let day = UIColor(Color(hex: light)), night = UIColor(Color(hex: dark))
+        return Color(uiColor: UIColor { $0.userInterfaceStyle == .dark ? night : day })
+    }
+}
+
+extension StainKind {
+    /// Farbe der Punkte im Tagebuch.
+    var color: Color {
+        switch self {
+        case .coffee: return Color(hex: 0x7A4A2B)
+        case .tea: return Color(hex: 0xD08A2E)
+        case .redWine: return Color(hex: 0x8E1F4F)
+        case .cola: return Color(uiColor: UIColor { $0.userInterfaceStyle == .dark ? UIColor(white: 0.62, alpha: 1) : UIColor(white: 0.17, alpha: 1) })
+        case .smoking: return Color(hex: 0x8D8A96)
+        case .berries: return Color(hex: 0x5B5FC7)
+        }
+    }
+}
+
+/// Datum, wie es überall in der App steht.
+enum Day {
+    /// „14. Nov.“
+    static func short(_ date: Date) -> String { date.formatted(.dateTime.day().month(.abbreviated)) }
+    /// „14. November“
+    static func long(_ date: Date) -> String { date.formatted(.dateTime.day().month(.wide)) }
+    /// „Samstag, 12. Dezember“
+    static func full(_ date: Date) -> String { date.formatted(.dateTime.weekday(.wide).day().month(.wide)) }
+}
+
+/// Titel einer Seite: 36 pt halbfett, wächst mit der Schriftgröße, aber nur so weit, dass lange Wörter ganz bleiben.
+struct TitleText: View {
+    let text: String
+    @ScaledMetric(relativeTo: .largeTitle) private var size: CGFloat = 36
+
+    init(_ text: String) { self.text = text }
+
+    var body: some View {
+        Text(text)
+            .font(.system(size: min(size, 50), weight: .semibold))
+            .tracking(-0.8)
+            .foregroundStyle(Smile.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// Titel mit einer leisen Zeile darunter.
+struct TitleBlock: View {
+    let title: String
+    var detail: String?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            TitleText(title)
+            if let detail {
+                Text(detail).font(.body).foregroundStyle(Smile.mute).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// Zwischentitel, 20 pt halbfett.
+struct SubTitle: View {
+    let text: String
+
+    init(_ text: String) { self.text = text }
+
+    var body: some View {
+        Text(text).font(.title3.weight(.semibold)).foregroundStyle(Smile.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// Aussage mit Erklärung darunter.
+struct Fact: View {
+    let title: String
+    let detail: String
+    var tone: Color = Smile.ink
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(title).font(.body.weight(.semibold)).foregroundStyle(tone)
+            Text(detail).font(.subheadline).foregroundStyle(Smile.mute)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+struct Rule: View {
+    var body: some View { Smile.line.frame(height: 1).accessibilityHidden(true) }
+}
+
+/// Abschnitt unter einer feinen Linie.
+struct PageSection<Content: View>: View {
+    let title: String
+    let content: Content
+
+    init(_ title: String, @ViewBuilder content: () -> Content) {
+        self.title = title
+        self.content = content()
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Rule().padding(.bottom, 8)
+            SubTitle(title)
+            content
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// Großer Knopf als Pille, 54 hoch.
+struct PillStyle: ButtonStyle {
+    enum Kind { case main, soft }
+
+    var kind: Kind = .main
+    @Environment(\.isEnabled) private var isEnabled
+
+    init(_ kind: Kind = .main) { self.kind = kind }
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.body.weight(.semibold))
+            .multilineTextAlignment(.center)
+            .lineLimit(2)
+            .minimumScaleFactor(0.6)
+            .foregroundStyle(kind == .main ? Smile.onAccent : Smile.ink)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 8)
+            .frame(maxWidth: .infinity, minHeight: 54)
+            .background(kind == .main ? Smile.accent : Smile.soft, in: RoundedRectangle(cornerRadius: 27, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: 27, style: .continuous))
+            .opacity(isEnabled ? (configuration.isPressed ? 0.8 : 1) : 0.4)
+    }
+}
+
+/// Runder Knopf mit einem Zeichen, 44 groß.
+struct RoundButton: View {
+    let symbol: String
+    let label: String
+    /// Auf einem Foto: weiß mit dunklem Zeichen, hell wie dunkel gleich.
+    var onPhoto = false
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(size: 17, weight: .medium))
+                .foregroundStyle(onPhoto ? Smile.paperInk : Smile.ink)
+                .frame(width: 44, height: 44)
+                .background(onPhoto ? Color.white : Smile.soft, in: Circle())
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
+    }
+}
+
+/// Kamera-Zeichen und Text im Hauptknopf.
+struct CameraLabel: View {
+    let text: String
+
+    init(_ text: String) { self.text = text }
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "camera").accessibilityHidden(true)
+            Text(text)
+        }
+    }
+}
+
+/// Deckt die Statusleiste ab, damit gerollter Text nicht hinter der Uhr steht.
+struct StatusCover: View {
+    var body: some View {
+        GeometryReader { geo in
+            Smile.page
+                .frame(height: geo.safeAreaInsets.top)
+                .offset(y: -geo.safeAreaInsets.top)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Seite, die mit einem Foto bis unter die Statusleiste beginnt. Im Dunkeln beginnt das Foto darunter, sonst stünde die
+/// helle Uhr auf dem weißen Blatt.
+struct PhotoTopPage<Photo: View, Content: View>: View {
+    @Environment(\.colorScheme) private var scheme
+    @State private var isCovered = false
+    let isPhoto: Bool
+    let photo: Photo
+    let content: Content
+
+    /// `isPhoto`: `false` = oben steht Text statt eines Fotos, die Seite beginnt dann unter der Statusleiste.
+    init(isPhoto: Bool = true, @ViewBuilder photo: () -> Photo, @ViewBuilder content: () -> Content) {
+        self.isPhoto = isPhoto
+        self.photo = photo()
+        self.content = content()
+    }
+
+    private var bleeds: Bool { scheme == .light && isPhoto }
+
+    var body: some View {
+        ZStack(alignment: .top) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    photo.background {
+                        GeometryReader { geo in
+                            Color.clear.preference(key: PhotoBottomKey.self, value: geo.frame(in: .global).maxY)
+                        }
+                    }
+                    content
+                }
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .ignoresSafeArea(edges: bleeds ? .top : [])
+            if isCovered || !bleeds { StatusCover() }
+        }
+        .onPreferenceChange(PhotoBottomKey.self) { isCovered = $0 < 70 }
+        .background(Smile.page.ignoresSafeArea())
+    }
+}
+
+private struct PhotoBottomKey: PreferenceKey {
+    static let defaultValue: CGFloat = 1000
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = min(value, nextValue()) }
+}
+
+extension View {
+    /// Feste Knöpfe am unteren Rand. Bei Bedienungshilfe-Schriften stehen sie stattdessen in der Seite und rollen mit.
+    func bottomActions<Actions: View>(isShown: Bool = true, @ViewBuilder _ actions: () -> Actions) -> some View {
+        safeAreaInset(edge: .bottom, spacing: 0) {
+            if isShown {
+                actions()
+                    .padding(.horizontal, Smile.margin)
+                    .padding(.top, 10)
+                    .padding(.bottom, 12)
+                    .frame(maxWidth: .infinity)
+                    .background(Smile.page)
+            }
+        }
+    }
+}

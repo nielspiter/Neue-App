@@ -1,5 +1,6 @@
 import XCTest
 import SwiftData
+import SwiftUI
 import PhotoCore
 @testable import Laechelcheck
 
@@ -134,5 +135,180 @@ final class LaechelcheckTests: XCTestCase {
         // Bilanz: nur ein vergleichbares Foto, also keine Aussage statt „viel heller“.
         XCTAssertNil(WhiteningPlan.balance(checks: [first, poor], since: start))
         XCTAssertTrue(HistoryExport.csv([first, poor]).contains(T("export.inTrend.no")))
+    }
+
+    // MARK: Aussagen (SmileStory)
+
+    private func check(_ nearest: String, daysAgo: Int = 0, lighting: String = "daylight", paper: Bool = true) throws -> SmileCheck {
+        var analysis = try demo()
+        analysis.shade.nearest = nearest
+        analysis.shade.lighterBound = nearest
+        analysis.shade.darkerBound = nearest
+        analysis.photo.lighting = lighting
+        analysis.photo.whiteReference = paper ? "paper_visible" : "none"
+        return SmileCheck(analysis: analysis, photo: nil, date: Date(timeIntervalSince1970: 1_765_000_000 - Double(daysAgo) * 86_400))
+    }
+
+    /// Heute und Verlauf vergleichen das neueste mit dem ersten Foto, nicht mit dem vorigen.
+    func testStoryComparesNewestWithFirst() throws {
+        let first = try check("A3", daysAgo: 28), middle = try check("C2", daysAgo: 7), newest = try check("C1")
+        let story = try XCTUnwrap(SmileStory.overall([newest, middle, first]))
+        XCTAssertEqual(story.title, T("trend.brighter", 3))
+        XCTAssertEqual(story.detail, T("story.than", Day.long(first.date)))
+        XCTAssertNil(SmileStory.overall([]))
+        XCTAssertEqual(SmileStory.overall([first])?.title, T("today.one.title"))
+    }
+
+    /// Ein kleiner Unterschied heißt weder „heller“ noch „unverändert“.
+    func testSmallDifferenceIsNamedHonestly() throws {
+        let before = try check("C2", daysAgo: 7)
+        XCTAssertEqual(SmileStory.against(.withinNoise(0), date: before.date).title, T("trend.noise"))
+        XCTAssertEqual(SmileStory.against(.withinNoise(-1), date: before.date).title, T("trend.unclear"))
+        XCTAssertEqual(SmileStory.sinceLast(.withinNoise(-1), date: before.date)?.title, T("since.atMost.one", Day.long(before.date)))
+        XCTAssertEqual(SmileStory.sinceLast(.withinNoise(2), date: before.date)?.title, T("since.atMost.many", Day.long(before.date), 2))
+        XCTAssertNil(SmileStory.sinceLast(.notComparable, date: before.date))
+        XCTAssertEqual(ShadeTrend.withinNoise(1).detail, T("trend.noise.detail.one"))
+    }
+
+    /// „Gelb statt weiß“ steht nur da, wenn das iPhone es am Blatt gemessen hat.
+    func testLampTextNeedsMeasuredPaper() throws {
+        let lamp = try XCTUnwrap(try check("A3", lighting: "too_warm").analysis).conditions
+        let noPaper = try XCTUnwrap(try check("A3", lighting: "too_warm", paper: false).analysis).conditions
+        let warm = LightCheck.Result(warmth: 0.2, cast: .warm)
+        XCTAssertEqual(SmileStory.misleading(lamp, light: warm).detail, T("poor.paper.warm"))
+        XCTAssertEqual(SmileStory.misleading(lamp, light: nil).detail, T("cond.lighting.too_warm"))
+        XCTAssertEqual(SmileStory.misleading(noPaper, light: warm).detail, T("cond.lighting.too_warm"))
+        XCTAssertEqual(SmileStory.poorReason(lamp), T("reason.too_warm"))
+        XCTAssertEqual(SmileStory.poorReason(nil), T("reason.unclear"))
+    }
+
+    /// Jeder zusammengesetzte Textschlüssel hat einen Text (die Prüfung im Skript sieht nur feste Schlüssel).
+    func testComposedTextsExist() {
+        var keys: [String] = []
+        for kind in StainKind.allCases { keys += ["stain.\(kind.rawValue)", "stain.\(kind.rawValue).tip", "stain.count.\(kind.rawValue)"] }
+        for method in WhiteningMethod.allCases { keys += ["whitening.\(method.rawValue)", "whitening.\(method.rawValue).expect"] }
+        for value in Comparability.allCases { keys += ["comparability.\(value.rawValue)", "result.comparability.\(value.rawValue)"] }
+        for light in ["too_warm", "too_cool", "flash", "too_dark", "mixed"] { keys += ["reason.\(light)", "cond.lighting.\(light)"] }
+        for cast in ["neutral", "warm", "cool"] { keys.append("cond.cast.\(cast)") }
+        keys += (1...4).map { "group.\($0)" } + (0...2).map { "load.\($0)" }
+        for key in keys { XCTAssertNotEqual(T(key), key, key) }
+    }
+
+    // MARK: Tagebuch
+
+    /// Sieben Kalendertage: Heute und die sechs davor, nicht der Rest des achten.
+    func testDiaryWeekIsSevenCalendarDays() throws {
+        let container = try ModelContainer(for: SmileCheck.self, StainEntry.self,
+                                           configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let context = ModelContext(container)
+        let calendar = Calendar.current
+        let now = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 12, day: 12, hour: 10)))
+        func entry(_ kind: StainKind, _ days: Int, _ hour: Int) throws -> StainEntry {
+            let day = try XCTUnwrap(calendar.date(byAdding: .day, value: -days, to: now))
+            let entry = StainEntry(kind: kind, date: try XCTUnwrap(calendar.date(bySettingHour: hour, minute: 0, second: 0, of: day)))
+            context.insert(entry)
+            return entry
+        }
+        let entries = [try entry(.coffee, 0, 8), try entry(.tea, 6, 1), try entry(.coffee, 1, 20), try entry(.redWine, 7, 23)]
+        XCTAssertEqual(StainLoad.entries(entries, now: now).count, 3, "der Rotwein vor sieben Tagen zählt nicht mehr")
+        let week = StainLoad.week(entries, now: now)
+        XCTAssertEqual(week.count, 7)
+        XCTAssertEqual(week.first?.kinds, [.tea])
+        XCTAssertEqual(week.last?.kinds, [.coffee])
+        let counts = StainLoad.weekCounts(entries, now: now)
+        XCTAssertEqual(counts.map(\.kind), [.coffee, .tea])
+        XCTAssertEqual(counts.map(\.count), [2, 1])
+    }
+
+    func testDotsAlwaysFitTheColumn() {
+        XCTAssertEqual(DotWeek.dotSize(1), 36)
+        for count in 1...18 {
+            let height = CGFloat(count) * DotWeek.dotSize(count) + CGFloat(count - 1) * DotWeek.gap
+            XCTAssertLessThanOrEqual(height, DotWeek.height + 0.01, "\(count)")
+        }
+    }
+
+    // MARK: Fotostreifen
+
+    /// Mund gleich breit an gleicher Stelle, und der Streifen ist immer ganz gefüllt.
+    func testStripCropPlacesMouthAndFillsStrip() {
+        let strip = CGSize(width: 393, height: 182)
+        let image = CGSize(width: 1200, height: 1600)
+        let mouth = CGRect(x: 0.38, y: 0.55, width: 0.25, height: 0.1)
+        let frame = StripCrop.frame(image: image, mouth: mouth, strip: strip)
+        XCTAssertEqual(mouth.width * frame.width, strip.width * StripCrop.mouthShare, accuracy: 0.5)
+        XCTAssertEqual(frame.minX + mouth.midX * frame.width, strip.width * StripCrop.mouthX, accuracy: 0.5)
+        XCTAssertEqual(frame.minY + mouth.midY * frame.height, strip.height / 2, accuracy: 0.5)
+        let edges = [nil, mouth, CGRect(x: 0, y: 0, width: 0.3, height: 0.1), CGRect(x: 0.7, y: 0.9, width: 0.3, height: 0.1)]
+        for mouth in edges {
+            let frame = StripCrop.frame(image: image, mouth: mouth, strip: strip)
+            XCTAssertLessThanOrEqual(frame.minX, 0.01)
+            XCTAssertLessThanOrEqual(frame.minY, 0.01)
+            XCTAssertGreaterThanOrEqual(frame.maxX, strip.width - 0.01)
+            XCTAssertGreaterThanOrEqual(frame.maxY, strip.height - 0.01)
+        }
+    }
+
+    /// Das Datum steht nur auf einer hellen, gleichmäßigen Fläche ohne weißen Grund.
+    func testPaperNeedsBrightAndEvenArea() {
+        let side = LumaGrid.side
+        let left = CGRect(x: 0.05, y: 0.2, width: 0.2, height: 0.5)
+        let right = CGRect(x: 0.75, y: 0.2, width: 0.2, height: 0.5)
+        let paperLeft = LumaGrid(values: (0..<side * side).map { $0 % side < side / 2 ? 0.92 : 0.45 })
+        XCTAssertTrue(paperLeft.isPaper(left))
+        XCTAssertFalse(paperLeft.isPaper(right))
+        let striped = LumaGrid(values: (0..<side * side).map { $0 % 2 == 0 ? 0.95 : 0.65 })
+        XCTAssertFalse(striped.isPaper(left))
+    }
+
+    // MARK: Beispiele und Gestaltung
+
+    func testSamplesAndDemoSeriesExist() throws {
+        for sample in [Sample.first, .second, .lamplit, .fourth, .today, .window, .lamp] {
+            XCTAssertNotNil(sample.picture, sample.rawValue)
+        }
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "DemoSmileLamp", withExtension: "json"))
+        let lamp = try JSONDecoder().decode(SmileAnalysis.self, from: Data(contentsOf: url))
+        XCTAssertEqual(lamp.conditions.comparability, .poor)
+    }
+
+    /// Die Fotoreihe erzählt, was in den Entwürfen steht: 9, 9, zählt nicht, 7, 6.
+    @MainActor
+    func testDemoSeriesMatchesDesign() {
+        let checks = DemoSeries.checks { Date(timeIntervalSince1970: 1_765_000_000 - Double($0) * 86_400) }
+        XCTAssertEqual(checks.map(\.stage)[0], 9)
+        XCTAssertEqual(checks.map(\.countsInTrend), [true, true, false, true, true])
+        let comparable = Array(TrendSet.comparable(checks).reversed())
+        XCTAssertEqual(SmileStory.overall(comparable)?.title, T("trend.brighter", 3))
+        XCTAssertEqual(SmileStory.overall(Array(comparable.dropFirst()))?.title, T("trend.brighter", 2))
+    }
+
+    /// Beispielpreise der Bildschirmfotos sind die geplanten Preise.
+    func testSamplePricesMatchPlan() {
+        let config = AppRecipe.config.subscriptions
+        XCTAssertEqual(config.sampleYearlyPrice, 19.99)
+        XCTAssertEqual(config.sampleMonthlyPrice, 3.99)
+        XCTAssertEqual(config.trialDays, 7)
+    }
+
+    /// Ohne Gratis-Tage gilt der Betrag ab heute, mit Gratis-Tagen steht der Abbuchungstag da.
+    func testPaywallTermsNameTheCharge() {
+        let now = Date(timeIntervalSince1970: 1_765_000_000)
+        let yearly = PlanLine(id: "y", isYearly: true, price: "19,99 €", perMonth: "1,67 €", trialDays: 7)
+        let charge = Calendar.current.date(byAdding: .day, value: 7, to: now)!.formatted(.dateTime.day().month(.wide).year())
+        XCTAssertTrue(yearly.terms(now: now).contains(charge))
+        XCTAssertTrue(yearly.terms(now: now).contains("19,99 €"))
+        let monthly = PlanLine(id: "m", isYearly: false, price: "3,99 €", perMonth: nil, trialDays: 0)
+        XCTAssertEqual(monthly.terms(now: now), T("paywall.terms.today", T("paywall.perMonth", "3,99 €")))
+    }
+
+    func testColoursAreReadable() {
+        for style in [UIUserInterfaceStyle.light, .dark] {
+            for color in [Smile.ink, Smile.mute, Smile.lamp, Smile.accent] {
+                XCTAssertGreaterThanOrEqual(Theme.contrast(color, Smile.page, style: style), 4.5)
+            }
+            XCTAssertGreaterThanOrEqual(Theme.contrast(Smile.onAccent, Smile.accent, style: style), 4.5)
+            XCTAssertGreaterThanOrEqual(Theme.contrast(Smile.accent, Smile.tint, style: style), 4.5)
+        }
     }
 }

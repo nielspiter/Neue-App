@@ -3,7 +3,7 @@ import PhotoCore
 
 /// „Dein Lächel-Plan“ nach dem Fragebogen: vier Schritte als Zeitstrahl, passend zu den Antworten.
 struct PlanView: View {
-    @Environment(\.theme) private var theme
+    @Environment(\.dynamicTypeSize) private var typeSize
     let answers: OnboardingAnswers
     let onContinue: () -> Void
 
@@ -40,27 +40,23 @@ struct PlanView: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            ScrollView {
-                VStack(spacing: 18) {
-                    Image(systemName: "mouth.fill").font(.system(size: 46)).foregroundStyle(theme.accent)
-                        .padding(.top, 28).accessibilityHidden(true)
-                    Text(T("plan.title")).font(theme.heading(.title)).multilineTextAlignment(.center)
-                    Text(T("plan.sub")).font(theme.font(.body)).foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
-                    RoadmapView(steps: steps)
-                    Label(T("plan.honest"), systemImage: "info.circle")
-                        .font(theme.font(.footnote)).foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .padding(.horizontal, 24)
-                .padding(.bottom, 20)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 22) {
+                TitleBlock(title: T("plan.title"), detail: T("plan.sub"))
+                if typeSize.isAccessibilitySize { button }
+                RoadmapView(steps: steps)
+                Text(T("plan.honest")).font(.footnote).foregroundStyle(Smile.mute)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            Button(T("plan.go"), action: onContinue)
-                .buttonStyle(.primary)
-                .padding(.horizontal, 24)
-                .padding(.bottom, 16)
+            .padding(.horizontal, Smile.margin)
+            .padding(.top, 24)
+            .padding(.bottom, 24)
         }
-        .screenBackground()
+        .background(Smile.page.ignoresSafeArea())
+        .bottomActions(isShown: !typeSize.isAccessibilitySize) { button }
+    }
+
+    private var button: some View {
+        Button(T("plan.go"), action: onContinue).buttonStyle(PillStyle())
     }
 }

@@ -1,0 +1,368 @@
+import SwiftUI
+import UIKit
+import Vision
+import PhotoCore
+
+/// Was das iPhone über ein Foto weiß, um den Streifen richtig auszuschneiden. Alles auf dem Gerät gerechnet.
+struct SmileLook: Equatable, Sendable {
+    /// Mund im Bild (0 bis 1, Ursprung oben links, in der gezeigten Richtung). `nil` = nicht gefunden.
+    var mouth: CGRect?
+    /// Das Blatt liegt im gespeicherten Foto rechts: gespiegelt zeigen, so wie der Nutzer sich in der Vorschau gesehen hat.
+    var isMirrored = false
+    /// Links liegt eine helle, gleichmäßige Fläche: Das Datum steht direkt darauf.
+    var hasPaper = false
+}
+
+struct SmilePicture: @unchecked Sendable {
+    let image: UIImage
+    let look: SmileLook
+}
+
+/// Ausschnitt eines Fotos für einen Streifen: gleiche Mundbreite an gleicher Stelle, damit Streifen untereinander vergleichbar sind.
+enum StripCrop {
+    /// Mundbreite im Verhältnis zur Streifenbreite.
+    static let mouthShare: CGFloat = 0.5
+    /// Mundmitte im Verhältnis zur Streifenbreite.
+    static let mouthX: CGFloat = 0.57
+
+    /// Lage und Größe des ganzen Fotos relativ zum Streifen. Der Streifen ist immer ganz gefüllt.
+    static func frame(image: CGSize, mouth: CGRect?, strip: CGSize, anchorY: CGFloat = 0.5) -> CGRect {
+        guard image.width > 0, image.height > 0, strip.width > 0, strip.height > 0 else { return CGRect(origin: .zero, size: strip) }
+        let fill = max(strip.width / image.width, strip.height / image.height)
+        var scale = fill
+        var center = CGPoint(x: 0.5, y: 0.5)
+        var targetX: CGFloat = 0.5
+        if let mouth, mouth.width > 0.05 {
+            scale = min(max(strip.width * mouthShare / (mouth.width * image.width), fill), fill * 4)
+            center = CGPoint(x: mouth.midX, y: mouth.midY)
+            targetX = mouthX
+        }
+        let size = CGSize(width: image.width * scale, height: image.height * scale)
+        let x = min(max(strip.width * targetX - center.x * size.width, strip.width - size.width), 0)
+        let y = min(max(strip.height * anchorY - center.y * size.height, strip.height - size.height), 0)
+        return CGRect(x: x, y: y, width: size.width, height: size.height)
+    }
+}
+
+/// Sucht Mund und Blatt im Foto.
+enum SmileFinder {
+    static func picture(_ image: UIImage) -> SmilePicture {
+        let upright = ImagePrep.resized(image, maxSide: 1400)
+        return SmilePicture(image: upright, look: look(upright))
+    }
+
+    static func look(_ image: UIImage) -> SmileLook {
+        guard let cg = image.cgImage else { return SmileLook() }
+        let mouth = findMouth(in: cg)
+        guard let grid = LumaGrid(cg) else { return SmileLook(mouth: mouth) }
+        let size = CGSize(width: cg.width, height: cg.height)
+        let flipped = mouth.map { CGRect(x: 1 - $0.maxX, y: $0.minY, width: $0.width, height: $0.height) }
+        let left = grid.isPaper(paperArea(image: size, mouth: mouth))
+        let area = paperArea(image: size, mouth: flipped)
+        let right = grid.isPaper(CGRect(x: 1 - area.maxX, y: area.minY, width: area.width, height: area.height))
+        let isMirrored = !left && right
+        return SmileLook(mouth: isMirrored ? flipped : mouth, isMirrored: isMirrored, hasPaper: left || right)
+    }
+
+    /// Wo im Foto das Datum zu stehen kommt (0 bis 1).
+    static func paperArea(image: CGSize, mouth: CGRect?) -> CGRect {
+        let strip = CGSize(width: 393, height: 150)
+        let frame = StripCrop.frame(image: image, mouth: mouth, strip: strip)
+        guard frame.width > 0, frame.height > 0 else { return CGRect(x: 0, y: 0, width: 0.2, height: 1) }
+        return CGRect(x: (12 - frame.minX) / frame.width, y: (45 - frame.minY) / frame.height, width: 84 / frame.width, height: 60 / frame.height)
+    }
+
+    private static func findMouth(in image: CGImage) -> CGRect? {
+        let request = VNDetectFaceLandmarksRequest()
+        try? VNImageRequestHandler(cgImage: image, options: [:]).perform([request])
+        let faces: [VNFaceObservation] = request.results ?? []
+        guard let face = faces.max(by: { $0.boundingBox.width < $1.boundingBox.width }),
+              let lips = face.landmarks?.outerLips, lips.pointCount > 2 else { return nil }
+        let box = face.boundingBox
+        let xs = lips.normalizedPoints.map { box.minX + CGFloat($0.x) * box.width }
+        let ys = lips.normalizedPoints.map { 1 - (box.minY + CGFloat($0.y) * box.height) }
+        guard let x0 = xs.min(), let x1 = xs.max(), let y0 = ys.min(), let y1 = ys.max(), x1 > x0 else { return nil }
+        return CGRect(x: x0, y: y0, width: x1 - x0, height: y1 - y0)
+    }
+}
+
+/// Helligkeit eines Fotos in 64 mal 64 Feldern, um eine helle, gleichmäßige Fläche zu erkennen.
+struct LumaGrid {
+    static let side = 64
+    let values: [Double]
+
+    init(values: [Double]) { self.values = values }
+
+    init?(_ image: CGImage) {
+        let side = Self.side
+        var pixels = [UInt8](repeating: 0, count: side * side * 4)
+        let isDrawn: Bool = pixels.withUnsafeMutableBytes { buffer in
+            guard let context = CGContext(data: buffer.baseAddress, width: side, height: side, bitsPerComponent: 8, bytesPerRow: side * 4,
+                                          space: CGColorSpaceCreateDeviceRGB(),
+                                          bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
+            context.interpolationQuality = .medium
+            context.draw(image, in: CGRect(x: 0, y: 0, width: side, height: side))
+            return true
+        }
+        guard isDrawn else { return nil }
+        values = (0..<side * side).map { index in
+            let red = Double(pixels[index * 4]), green = Double(pixels[index * 4 + 1]), blue = Double(pixels[index * 4 + 2])
+            return (0.299 * red + 0.587 * green + 0.114 * blue) / 255
+        }
+    }
+
+    /// Hell genug für dunkle Schrift und fast ohne Zeichnung.
+    func isPaper(_ area: CGRect) -> Bool {
+        let side = Self.side
+        func cell(_ value: CGFloat) -> Int { min(max(Int(value * CGFloat(side)), 0), side - 1) }
+        guard area.width > 0, area.height > 0, values.count == side * side else { return false }
+        var picked: [Double] = []
+        for row in cell(area.minY)...cell(area.maxY) {
+            for column in cell(area.minX)...cell(area.maxX) { picked.append(values[row * side + column]) }
+        }
+        let mean = picked.reduce(0, +) / Double(picked.count)
+        let spread = (picked.map { ($0 - mean) * ($0 - mean) }.reduce(0, +) / Double(picked.count)).squareRoot()
+        return mean > 0.6 && spread < 0.05
+    }
+}
+
+/// Fertig untersuchte Fotos, damit Rollen und Seitenwechsel flüssig bleiben. Nur im Arbeitsspeicher.
+@MainActor
+enum SmileAlbum {
+    private final class Entry {
+        let picture: SmilePicture
+        init(_ picture: SmilePicture) { self.picture = picture }
+    }
+
+    private static let cache: NSCache<NSString, Entry> = {
+        let cache = NSCache<NSString, Entry>()
+        cache.countLimit = 30
+        return cache
+    }()
+
+    static func clear() { cache.removeAllObjects() }
+
+    static func cached(_ id: String) -> SmilePicture? { cache.object(forKey: id as NSString)?.picture }
+
+    static func picture(_ id: String, data: Data?) async -> SmilePicture? {
+        if let ready = cached(id) { return ready }
+        guard let data else { return nil }
+        let picture = await Task.detached(priority: .userInitiated) { () -> SmilePicture? in
+            ImagePrep.downsampled(data: data, maxSide: 1400).map { SmileFinder.picture($0) }
+        }.value
+        if let picture { cache.setObject(Entry(picture), forKey: id as NSString) }
+        return picture
+    }
+}
+
+/// Nachgestellte Beispielbilder der App (siehe BILDNACHWEISE.md). Überall als Beispiel beschriftet.
+enum Sample: String {
+    case first = "beispiel-1", second = "beispiel-2", lamplit = "beispiel-3-lampe", fourth = "beispiel-4", today = "demo-scan"
+    case window = "beispiel-fenster", lamp = "beispiel-lampe"
+
+    var data: Data? {
+        Bundle.main.url(forResource: rawValue, withExtension: "jpg").flatMap { try? Data(contentsOf: $0) }
+    }
+
+    /// Die Beispiele sind schon ausgeschnitten: Mund in der Mitte, Blatt links.
+    var picture: SmilePicture? {
+        data.flatMap { UIImage(data: $0) }.map { SmilePicture(image: $0, look: SmileLook(hasPaper: true)) }
+    }
+}
+
+/// Fotostreifen: randlos, ohne Ecken. Das Datum steht auf dem Blatt im Foto; ohne Blatt bekommt es einen weißen Grund.
+struct SmileStrip: View {
+    let picture: SmilePicture?
+    let height: CGFloat
+    var label: String?
+    var note: String?
+    var isSmall = false
+    /// Höhe der Mundmitte im Streifen (0 bis 1).
+    var anchorY: CGFloat = 0.5
+    /// Höhe der Beschriftung im Streifen (0 bis 1).
+    var labelY: CGFloat = 0.5
+
+    var body: some View {
+        photo
+            .frame(height: height)
+            .frame(maxWidth: .infinity)
+            .clipped()
+            .overlay(alignment: .leading) {
+                if let label {
+                    caption(label)
+                        .offset(y: (labelY - 0.5) * height)
+                        .padding(.leading, picture?.look.hasPaper == true ? Smile.margin : 12)
+                }
+            }
+            .contentShape(Rectangle())
+    }
+
+    @ViewBuilder
+    private var photo: some View {
+        if let picture {
+            GeometryReader { geo in
+                let frame = StripCrop.frame(image: picture.image.size, mouth: picture.look.mouth, strip: geo.size, anchorY: anchorY)
+                Image(uiImage: picture.image)
+                    .resizable()
+                    .frame(width: frame.width, height: frame.height)
+                    .scaleEffect(x: picture.look.isMirrored ? -1 : 1, y: 1)
+                    .offset(x: frame.minX, y: frame.minY)
+            }
+            .allowsHitTesting(false)
+        } else {
+            Smile.soft
+        }
+    }
+
+    private func caption(_ text: String) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(text).font(isSmall ? .body.weight(.semibold) : .title3.weight(.semibold))
+            if let note { Text(note).font(.footnote.weight(.medium)) }
+        }
+        .lineLimit(2)
+        .minimumScaleFactor(0.7)
+        .foregroundStyle(picture == nil ? Smile.ink : Smile.paperInk)
+        .padding(needsGround ? 8 : 0)
+        .background(needsGround ? Color.white : Color.clear, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .frame(maxWidth: 100, alignment: .leading)
+        // Das Blatt im Foto wächst nicht mit: Bei großer Schrift steht das Datum über dem Streifen (siehe `CheckStrip`).
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+    }
+
+    private var needsGround: Bool { picture.map { !$0.look.hasPaper } ?? false }
+}
+
+/// Streifen eines gespeicherten Fotos. Bei Bedienungshilfe-Schriften steht das Datum ganz über dem Foto.
+struct CheckStrip: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let check: SmileCheck
+    let height: CGFloat
+    var isSmall = false
+    var note: String?
+    var label: String?
+    var anchorY: CGFloat = 0.5
+    var labelY: CGFloat = 0.5
+    @State private var picture: SmilePicture?
+
+    private var title: String { label ?? Day.short(check.date) }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            if typeSize.isAccessibilitySize {
+                Text(title).font(.title3.weight(.semibold)).foregroundStyle(Smile.ink)
+                    .padding(.horizontal, Smile.margin)
+            }
+            SmileStrip(picture: SmileAlbum.cached(check.id.uuidString) ?? picture, height: height,
+                       label: typeSize.isAccessibilitySize ? nil : title, note: note, isSmall: isSmall, anchorY: anchorY, labelY: labelY)
+        }
+        .task(id: check.id) { picture = await SmileAlbum.picture(check.id.uuidString, data: check.photo) }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(spoken)
+    }
+
+    private var spoken: String {
+        let value = check.countsInTrend ? T("strip.a11y.range", check.lowStage, check.highStage) : T("history.notCounted")
+        return [Day.long(check.date), value, T("comparability.\(check.comparability.rawValue)")].joined(separator: ", ")
+    }
+}
+
+/// Zwei Beispielstreifen untereinander (Einstieg und Bezahlseite).
+struct SamplePair: View {
+    let top: Sample
+    let bottom: Sample
+    let topLabel: String
+    let bottomLabel: String
+    let topHeight: CGFloat
+    let bottomHeight: CGFloat
+    var isSmall = false
+    var topAnchor: CGFloat = 0.5
+    @State private var pictures: [SmilePicture?] = []
+
+    var body: some View {
+        VStack(spacing: 0) {
+            SmileStrip(picture: pictures.first ?? nil, height: topHeight, label: topLabel, isSmall: isSmall, anchorY: topAnchor, labelY: topAnchor)
+            SmileStrip(picture: pictures.last ?? nil, height: bottomHeight, label: bottomLabel, isSmall: isSmall)
+        }
+        .onAppear { if pictures.isEmpty { pictures = [top.picture, bottom.picture] } }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("sample.a11y", topLabel, bottomLabel))
+    }
+}
+
+extension Color {
+    /// Farbe einer Stufe der Leiste (nur Darstellung).
+    static func shade(_ stage: Int) -> Color {
+        let c = ShadeScale.color(of: stage)
+        return Color(red: c.red, green: c.green, blue: c.blue)
+    }
+}
+
+/// Die Farbleiste: 16 Felder von hell nach dunkel, die heutige Spanne kräftig eingerahmt, die erste Spanne fein.
+struct ShadeLadder: View {
+    let range: ClosedRange<Int>
+    var label: String?
+    var earlier: ClosedRange<Int>?
+    var earlierLabel: String?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            GeometryReader { geo in
+                let cell = geo.size.width / CGFloat(ShadeScale.count)
+                ZStack(alignment: .topLeading) {
+                    bar.frame(height: 22).offset(y: 25)
+                    if let earlier {
+                        box(earlier, cell: cell, color: Color(hex: 0x66636E), line: 1.5, extra: 0)
+                        if let earlierLabel { mark(earlierLabel, for: earlier, cell: cell, width: geo.size.width, isStrong: false) }
+                    }
+                    box(range, cell: cell, color: Color(hex: 0x8C1232), line: 2.5, extra: 3)
+                    if let label { mark(label, for: range, cell: cell, width: geo.size.width, isStrong: true) }
+                }
+            }
+            .frame(height: 50)
+            HStack {
+                Text(T("ladder.light"))
+                Spacer()
+                Text(T("ladder.dark"))
+            }
+            .font(.footnote)
+            .foregroundStyle(Smile.mute)
+        }
+        // Die Beschriftungen gehören zu festen Feldern der Leiste; die Aussage steht groß im Titel.
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("ladder.a11y", range.lowerBound, range.upperBound))
+    }
+
+    private var bar: some View {
+        HStack(spacing: 0) {
+            ForEach(1...ShadeScale.count, id: \.self) { Color.shade($0) }
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
+        .overlay { RoundedRectangle(cornerRadius: 5, style: .continuous).strokeBorder(Color.black.opacity(0.1), lineWidth: 1) }
+    }
+
+    private func box(_ span: ClosedRange<Int>, cell: CGFloat, color: Color, line: CGFloat, extra: CGFloat) -> some View {
+        RoundedRectangle(cornerRadius: 7, style: .continuous)
+            .strokeBorder(color, lineWidth: line)
+            .frame(width: CGFloat(span.count) * cell + extra * 2, height: 22 + extra * 2)
+            .offset(x: CGFloat(span.lowerBound - 1) * cell - extra, y: 25 - extra)
+    }
+
+    /// Beschriftung über der Mitte der Spanne, am Rand nach innen geschoben. Liegen beide Spannen fast übereinander,
+    /// weicht die ältere zur Seite.
+    private func mark(_ text: String, for span: ClosedRange<Int>, cell: CGFloat, width: CGFloat, isStrong: Bool) -> some View {
+        var middle = (CGFloat(span.lowerBound + span.upperBound) / 2 - 0.5) * cell
+        if !isStrong {
+            let main = (CGFloat(range.lowerBound + range.upperBound) / 2 - 0.5) * cell
+            let gap: CGFloat = 62
+            if abs(middle - main) < gap { middle = middle < main || main + gap > width - 30 ? main - gap : main + gap }
+        }
+        return Text(text)
+            .font(.footnote.weight(isStrong ? .semibold : .regular))
+            .foregroundStyle(isStrong ? Smile.accent : Smile.mute)
+            .lineLimit(1)
+            .fixedSize()
+            .frame(width: 80)
+            .offset(x: min(max(middle, 30), width - 30) - 40)
+    }
+}

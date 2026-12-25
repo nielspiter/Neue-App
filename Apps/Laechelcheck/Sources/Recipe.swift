@@ -5,33 +5,37 @@ import PhotoCore
 enum AppRecipe {
     static let appID = "smile"
 
-    /// Himbeer-Koralle und Minze auf zart getöntem Grund, runde kräftige Schrift: frisch wie ein Badezimmerspiegel.
-    static let theme = Theme(
-        accent: Color(hex: 0xD9466F),
-        accentSecondary: Color(hex: 0x2BB3A3),
-        onAccent: .white,
-        fontDesign: .rounded,
-        cornerRadius: 16,
-        scanSymbol: "mouth.fill",
-        surface: .elevated,
-        buttonShape: .block,
-        buttonFill: .solid,
-        backdrop: .tinted,
-        headingWeight: .heavy,
-        layout: LayoutVariants(
-            shell: .classic,
-            onboardingProgress: .segments,
-            onboardingOptions: .tiles,
-            onboardingCentered: true,
-            entry: .planThenMain,
-            paywall: .timeline,
-            discovery: .beam,
-            captureFrame: .corners,
-            roadmap: .timeline,
-            consent: .panel,
-            privacyLine: .belowTitle
+    /// Kirschrot auf neutralem Weiß, Systemschrift, keine Schatten (siehe LEITBILD.md).
+    static let theme: Theme = {
+        var theme = Theme(
+            accent: Smile.accent,
+            accentSecondary: Smile.accent,
+            onAccent: Smile.onAccent,
+            fontDesign: .default,
+            cornerRadius: 16,
+            scanSymbol: "camera",
+            surface: .filled,
+            buttonShape: .capsule,
+            buttonFill: .solid,
+            backdrop: .plain,
+            headingWeight: .semibold,
+            layout: LayoutVariants(
+                shell: .classic,
+                onboardingProgress: .bar,
+                onboardingOptions: .rows,
+                onboardingCentered: false,
+                entry: .planThenMain,
+                paywall: .calm,
+                discovery: .calm,
+                captureFrame: .none,
+                roadmap: .timeline,
+                consent: .hairline,
+                privacyLine: .belowShutter
+            )
         )
-    )
+        theme.page = Smile.page
+        return theme
+    }()
 
     static let config = AppConfig(
         id: appID,
@@ -41,7 +45,9 @@ enum AppRecipe {
         subscriptions: SubscriptionConfig(
             yearlyID: "laechelcheck.premium.yearly",
             monthlyID: "laechelcheck.premium.monthly",
-            trialDays: 7
+            trialDays: 7,
+            sampleYearlyPrice: 19.99,
+            sampleMonthlyPrice: 3.99
         ),
         legal: LegalLinks(
             privacy: URL(string: "https://nielspiter.github.io/Neue-App/laechelcheck/privacy.html")!,
@@ -60,7 +66,10 @@ enum AppRecipe {
             "consent.agree": T("kt.consent.agree"),
             "capture.private": T("kt.capture.private"),
             "quality.dark.tip": T("kt.quality.dark.tip"),
-            "rejection.title": T("kt.rejection.title")
+            "rejection.title": T("kt.rejection.title"),
+            "paywall.cta.trial": T("kt.paywall.cta.trial"),
+            "paywall.restore": T("kt.paywall.restore"),
+            "paywall.terms": T("kt.paywall.terms")
         ]
     )
 
@@ -68,12 +77,12 @@ enum AppRecipe {
     /// Zahnarzt-Erinnerung und Export bleiben gratis (steht im Untertitel), werden also nicht als Kaufgrund gezeigt.
     static let paywall = PaywallContent(
         headline: T("paywall.headline"),
-        subheadline: T("paywall.sub"),
+        subheadline: T("paywall.sub", 3),
         benefits: [
-            PaywallBenefit(systemImage: "mouth.fill", text: T("paywall.b.scans"), freeValue: "3×", premiumValue: "∞"),
+            PaywallBenefit(systemImage: "camera", text: T("paywall.b.scans"), freeValue: "3×", premiumValue: "∞"),
             PaywallBenefit(systemImage: "arrow.left.arrow.right", text: T("paywall.b.trend"), freeValue: "3×", premiumValue: "∞")
         ],
-        symbol: "mouth.fill"
+        symbol: "camera"
     )
 
     /// Mitgeschickt wird nur das Foto (und vom Kern Sprache und Land). Gewohnheiten, Aufhellung und frühere Stufen
@@ -87,14 +96,17 @@ enum AppRecipe {
             extraShots: [ExtraShot(title: T("scan.extra.close"), hint: T("scan.extra.close.hint"))],
             checksPhotoQuality: true,
             consentNote: T("scan.consentNote"),
-            startsWithFrontCamera: true
+            startsWithFrontCamera: true,
+            // Ein Tipp auf den Auslöser genügt; die Nahaufnahme bleibt freiwillig.
+            autoAnalyzeAfterFirstShot: true,
+            showsLevel: true
         )
     }
 
     static var habits: [String] { OnboardingStore.load().list("habits") }
 
     static let badges: [Badge] = [
-        Badge(id: "first_smile", title: T("badge.first_smile"), detail: T("badge.first_smile.d"), systemImage: "mouth.fill"),
+        Badge(id: "first_smile", title: T("badge.first_smile"), detail: T("badge.first_smile.d"), systemImage: "camera"),
         Badge(id: "paper_pro", title: T("badge.paper_pro"), detail: T("badge.paper_pro.d"), systemImage: "doc.fill"),
         Badge(id: "four_weeks", title: T("badge.four_weeks"), detail: T("badge.four_weeks.d"), systemImage: "calendar"),
         Badge(id: "brush_week", title: T("badge.brush_week"), detail: T("badge.brush_week.d"), systemImage: "sparkles"),
@@ -103,13 +115,9 @@ enum AppRecipe {
         Badge(id: "dentist_set", title: T("badge.dentist_set"), detail: T("badge.dentist_set.d"), systemImage: "calendar.badge.clock")
     ]
 
-    /// Begrüßung, Ziel, Gewohnheiten, Aufhellung, Zahnarzt, Geburtsjahr. Jede Antwort ändert Plan oder Tipps.
+    /// Ziel, Gewohnheiten, Aufhellung, Zahnarzt, Geburtsjahr. Jede Antwort ändert Plan oder Tipps.
     static var questions: [OnboardingQuestion] {
         [
-            OnboardingQuestion(
-                id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .info(systemImage: "mouth.fill", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")])
-            ),
             OnboardingQuestion(
                 id: "goal", title: T("q.goal.title"), subtitle: T("q.goal.sub"),
                 kind: .choice([
