@@ -20,13 +20,16 @@ struct Big: View {
         self.weight = weight
     }
 
+    /// Längere Wörter dürfen umbrechen: Lieber geteilt als abgeschnitten, ein Treffer muss immer ganz zu lesen sein.
+    private static let longWord = 20
+
     private var scaled: CGFloat { size * min(max(unit, 0.9), 1.25) }
 
     var body: some View {
         Text(text)
             .font(.system(size: scaled, weight: weight))
             .tracking(-scaled * 0.022)
-            .lineLimit(text.contains(" ") ? nil : 1)
+            .lineLimit(text.contains(" ") || text.count > Self.longWord ? nil : 1)
             .minimumScaleFactor(0.5)
             .fixedSize(horizontal: false, vertical: true)
     }
@@ -240,8 +243,14 @@ struct Chevron: View {
 
 /// Zeilen, die nicht gelesen wurden: schraffiert, wo Text fehlt. Steht nur bei unvollständig gelesener Liste.
 struct MissingLines: View {
+    var height: CGFloat = 18
+    var lineWidth: CGFloat = 2
+    /// Abstand der Striche.
+    var step: CGFloat = 9
+    var spacing: CGFloat = 8
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: spacing) {
             line(1)
             line(1)
             line(0.6)
@@ -250,13 +259,14 @@ struct MissingLines: View {
     }
 
     private func line(_ share: CGFloat) -> some View {
-        Hatch(share: share).stroke(Palette.ink, lineWidth: 2).frame(height: 18).clipped()
+        Hatch(share: share, step: step).stroke(Palette.ink, lineWidth: lineWidth).frame(height: height).clipped()
     }
 }
 
 /// Schräge Striche über den linken Teil der Zeile (`share` = 1: ganze Breite).
 private struct Hatch: Shape {
     let share: CGFloat
+    let step: CGFloat
 
     func path(in rect: CGRect) -> Path {
         var path = Path()
@@ -264,7 +274,7 @@ private struct Hatch: Shape {
         while x + rect.height <= rect.minX + rect.width * share {
             path.move(to: CGPoint(x: x, y: rect.maxY))
             path.addLine(to: CGPoint(x: x + rect.height, y: rect.minY))
-            x += 9
+            x += step
         }
         return path
     }
@@ -366,22 +376,12 @@ struct AllergenLetter: View {
     }
 }
 
-/// Die eigenen Wörter untereinander. Viele Einträge werden kleiner, keiner fällt weg.
+/// Die eigenen Wörter, leicht und in einem Satz: So sieht „danach wird gesucht“ aus, auch bei „Nichts davon gefunden“.
+/// Ein Treffer steht dagegen immer fett auf der Fläche. Viele Einträge werden kleiner, keiner fällt weg.
 struct AvoidWords: View {
     let words: [String]
-    private let size: CGFloat
 
-    init(words: [String], size: CGFloat? = nil) {
-        self.words = words
-        self.size = size ?? Self.size(for: words.count)
-    }
+    private var size: CGFloat { words.count <= 6 ? 34 : (words.count <= 10 ? 28 : 22) }
 
-    static func size(for count: Int) -> CGFloat { count <= 5 ? 46 : (count <= 9 ? 34 : 26) }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            ForEach(Array(words.enumerated()), id: \.offset) { _, word in Big(word, size) }
-        }
-        .accessibilityElement(children: .combine)
-    }
+    var body: some View { Big(words.joined(separator: ", "), size, .light) }
 }

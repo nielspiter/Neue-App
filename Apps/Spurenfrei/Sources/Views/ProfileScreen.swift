@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// „Ich“: die eigenen Allergene groß auf der Fläche, darunter weitere Personen, Nachschlagen, Erinnerung, Abo und Daten.
+/// „Ich“: die eigenen Allergene kompakt auf Weiß, darunter weitere Personen, Nachschlagen, Erinnerung, Abo und Daten.
 struct ProfileScreen: View {
     @Environment(BadgeStore.self) private var badges
     @AppStorage(Household.extrasKey) private var extrasData = Data()
@@ -21,8 +21,7 @@ struct ProfileScreen: View {
         let people = household.people
         NavigationStack(path: $path) {
             Page {
-                if let me = people.first { plane(me) }
-                CrumbleEdge(recipe: .short(seed: 5))
+                if let me = people.first { own(me) }
                 if household.people.first?.profile.isEmpty == true {
                     Button(T("home.choose")) { path = [.person(Person.meID)] }
                         .buttonStyle(.ink)
@@ -51,15 +50,15 @@ struct ProfileScreen: View {
                 .padding(.horizontal, sideMargin)
                 .padding(.top, 8)
             }
-            .pageBar(onBerry: true)
+            .pageBar(onBerry: false)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Text(T("person.me")).font(.body.weight(.semibold)).foregroundStyle(.white).dynamicTypeSize(...DynamicTypeSize.xxxLarge).fixedSize()
+                    Text(T("person.me")).font(.body.weight(.semibold)).foregroundStyle(Palette.ink).dynamicTypeSize(...DynamicTypeSize.xxxLarge).fixedSize()
                 }
                 .withoutCapsule()
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { path = [.person(Person.meID)] } label: {
-                        Text(T("profile.edit")).foregroundStyle(.white).dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                        Text(T("profile.edit")).foregroundStyle(Palette.ink).dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                     }
                 }
             }
@@ -76,7 +75,7 @@ struct ProfileScreen: View {
         .tint(Palette.ink)
     }
 
-    private func plane(_ me: Person) -> some View {
+    private func own(_ me: Person) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(T("home.avoid")).font(.title2.weight(.semibold)).accessibilityAddTraits(.isHeader)
             if me.profile.isEmpty {
@@ -85,14 +84,14 @@ struct ProfileScreen: View {
                 AvoidWords(words: me.profile.words)
                 Text(me.profile.severity.title + ". " + (me.profile.severity.tracesMatter ? T("profile.traces") : T("profile.traces.note")))
                     .font(.subheadline)
+                    .foregroundStyle(Palette.soft)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 8)
+                    .padding(.top, 4)
             }
         }
         .padding(.horizontal, sideMargin)
         .padding(.top, 8)
-        .padding(.bottom, 20)
-        .berryPlane()
+        .padding(.bottom, 8)
     }
 
     private func link(_ route: Route, _ title: String, _ detail: String) -> some View {
@@ -303,7 +302,7 @@ struct PersonEditor: View {
                         }
                     }
                 }
-                .tint(Palette.berry)
+                .tint(Palette.toggle)
             }
         } header: {
             Text(T("home.avoid"))

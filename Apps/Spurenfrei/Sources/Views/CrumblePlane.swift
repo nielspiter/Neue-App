@@ -178,10 +178,12 @@ private enum CrumbStore {
 struct CrumbleEdge: View {
     let recipe: Crumbs.Recipe
     var clear: [CGRect] = []
+    /// Grau nur, wo Spuren bloß ein Hinweis sind (`SeveritySign`).
+    var color: Color = Palette.berry
 
     var body: some View {
         GeometryReader { geo in
-            CrumbStore.path(width: geo.size.width, recipe: recipe, clear: clear).fill(Palette.berry)
+            CrumbStore.path(width: geo.size.width, recipe: recipe, clear: clear).fill(color)
         }
         .frame(height: recipe.fall + recipe.drop)
         .allowsHitTesting(false)

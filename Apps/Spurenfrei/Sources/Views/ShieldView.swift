@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Start „Prüfen“: was ich meide, groß auf der Fläche, darunter die letzten Prüfungen und der Knopf zur Kamera.
+/// Start „Prüfen“: was ich meide, kompakt auf Weiß, darunter die letzten Prüfungen und der Knopf zur Kamera.
 struct ShieldView: View {
     @Environment(CoreServices.self) private var core
     @Environment(BadgeStore.self) private var badges
@@ -25,9 +25,8 @@ struct ShieldView: View {
             Group {
                 if isLarge {
                     Page {
-                        plane(profile)
-                        CrumbleEdge(recipe: .short(seed: 5))
-                        // Größte Schrift: beide Wege gleich unter der Fläche, danach die Liste.
+                        own(profile)
+                        // Größte Schrift: beide Wege gleich darunter, danach die Liste.
                         VStack(spacing: 10) {
                             if profile.isEmpty { chooseButton }
                             scanButton(profile)
@@ -39,8 +38,7 @@ struct ShieldView: View {
                     }
                 } else {
                     Page {
-                        plane(profile)
-                        CrumbleEdge(recipe: .short(seed: 5))
+                        own(profile)
                         recent(profile)
                     } actions: {
                         freeLine
@@ -49,8 +47,16 @@ struct ShieldView: View {
                     }
                 }
             }
-            .pageBar(onBerry: true)
-            .toolbar { ToolbarItem(placement: .topBarLeading) { PersonMenu(household: household, onBerry: true) }.withoutCapsule() }
+            .pageBar(onBerry: false)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) { PersonMenu(household: household, onBerry: false) }.withoutCapsule()
+                if !isLarge && !profile.isEmpty {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Text(profile.severity.title).font(.subheadline).foregroundStyle(Palette.soft).lineLimit(1).fixedSize()
+                    }
+                    .withoutCapsule()
+                }
+            }
         }
         .sheet(isPresented: $choosing) { PersonEditorSheet(personID: household.person.id) }
         .fullScreenCover(isPresented: $showsCard) {
@@ -63,76 +69,48 @@ struct ShieldView: View {
         Achievements.noteCardShown(context: context, badges: badges)
     }
 
-    // MARK: Fläche
+    // MARK: Eigenes Profil
 
-    private func plane(_ profile: AllergyProfile) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+    /// Leicht und in einem Satz auf Weiß: Das ist mein Suchauftrag, keine Warnung. Beere gibt es hier nur bei Treffern.
+    private func own(_ profile: AllergyProfile) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
             if isLarge {
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(profile.severity.title).font(.body)
-                    Text(T("home.avoid")).font(.body.weight(.semibold))
-                }
-                .fixedSize(horizontal: false, vertical: true)
+                if !profile.isEmpty { Text(profile.severity.title).font(.body) }
+                Text(T("home.avoid")).font(.body.weight(.semibold)).accessibilityAddTraits(.isHeader)
             } else {
                 ViewThatFits(in: .horizontal) {
-                    HStack(alignment: .firstTextBaseline, spacing: 12) {
-                        avoidTitle
+                    HStack(spacing: 12) {
+                        avoidTitle.fixedSize()
                         Spacer(minLength: 0)
-                        severity(profile)
+                        if !profile.isEmpty { cardPill }
                     }
-                    VStack(alignment: .leading, spacing: 0) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        if !profile.isEmpty { cardPill }
                         avoidTitle
-                        severity(profile)
                     }
                 }
             }
             if profile.isEmpty {
                 Big(T("home.profile.empty"), 34)
-            } else if isLarge {
-                AvoidWords(words: profile.words)
             } else {
-                wordsWithCard(profile.words)
+                AvoidWords(words: profile.words)
             }
         }
+        .fixedSize(horizontal: false, vertical: true)
         .padding(.horizontal, sideMargin)
         .padding(.top, 8)
-        .padding(.bottom, 20)
-        .berryPlane()
+        .padding(.bottom, isLarge ? 20 : 4)
     }
 
     private var avoidTitle: some View {
-        Text(T("home.avoid")).font(.title2.weight(.semibold)).lineLimit(1).fixedSize().accessibilityAddTraits(.isHeader)
-    }
-
-    @ViewBuilder
-    private func severity(_ profile: AllergyProfile) -> some View {
-        if !profile.isEmpty { Text(profile.severity.title).font(.subheadline).lineLimit(1).fixedSize() }
-    }
-
-    /// Die Pille steht neben dem letzten Wort, wenn beide wirklich nebeneinander passen, sonst darunter.
-    private func wordsWithCard(_ words: [String]) -> some View {
-        let size = AvoidWords.size(for: words.count)
-        return VStack(alignment: .leading, spacing: 0) {
-            if words.count > 1 { AvoidWords(words: Array(words.dropLast()), size: size) }
-            ViewThatFits(in: .horizontal) {
-                HStack(alignment: .center, spacing: 12) {
-                    Big(words.last ?? "", size).fixedSize()
-                    Spacer(minLength: 0)
-                    cardPill
-                }
-                VStack(alignment: .leading, spacing: 14) {
-                    Big(words.last ?? "", size)
-                    cardPill
-                }
-            }
-        }
+        Text(T("home.avoid")).font(.title2.weight(.semibold)).accessibilityAddTraits(.isHeader)
     }
 
     private var cardPill: some View {
         Button { showCard() } label: {
             Label(T("home.card"), systemImage: "doc.text").lineLimit(1).fixedSize()
         }
-        .buttonStyle(PillButtonStyle(onBerry: true))
+        .buttonStyle(PillButtonStyle(onBerry: false))
     }
 
     // MARK: Knopf
@@ -186,7 +164,10 @@ struct ShieldView: View {
                 ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
                     if index > 0 { HairLine() }
                     Button { onOpen(item.check) } label: {
-                        RowLabel(item.check.displayName) { CheckSummaryText(item: item) }
+                        HStack(spacing: 12) {
+                            if !isLarge, let sign = ProductSign(page: item.page, verdict: item.verdict) { ProductSignView(sign: sign) }
+                            RowLabel(item.check.displayName) { CheckSummaryText(item: item) }
+                        }
                     }
                     .buttonStyle(.plain)
                 }

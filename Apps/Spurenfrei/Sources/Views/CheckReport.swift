@@ -29,12 +29,14 @@ struct ReportScreen: View {
 
     private let household = HouseholdState()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var path: [Route] = []
     @State private var broken = false
     @State private var correcting = false
     @State private var choosing = false
     @State private var confirmDelete = false
 
+    private var isLarge: Bool { typeSize.isAccessibilitySize }
     private var profile: AllergyProfile { household.profile }
     private var personName: String? { household.person.isMe ? nil : household.person.name }
 
@@ -161,23 +163,26 @@ struct ReportScreen: View {
         let soft = facts.onBerry ? Color.white : Palette.soft
         VStack(alignment: .leading, spacing: 4) {
             Big(title, 34).accessibilityAddTraits(.isHeader)
-            // Größte Schrift: Die Nebenzeilen wachsen nur bis zur ersten großen Stufe, damit alle Treffer ins erste Bild passen.
-            Group {
-            if !productLine.isEmpty { Text(productLine).font(.subheadline).foregroundStyle(soft) }
-            if case .saved(let isDue) = mode, let check {
-                Text(isDue ? T("detail.old", check.date.dayMonth) : T("detail.date", check.date.dayMonth))
-                    .font(.subheadline)
-                    .foregroundStyle(soft)
-            }
+            // Größte Schrift: Name und Datum stehen erst nach allen Treffern (`rest`).
+            if !isLarge { productLines(soft) }
             if case .fresh(isDemo: true) = mode {
-                Text(CoreText.current("demo.pill")).font(.subheadline).foregroundStyle(soft)
+                Text(CoreText.current("demo.pill")).font(.subheadline).foregroundStyle(soft).dynamicTypeSize(...DynamicTypeSize.accessibility1)
             }
-            }
-            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         }
         .fixedSize(horizontal: false, vertical: true)
         .padding(.horizontal, sideMargin)
         .padding(.top, 8)
+    }
+
+    /// Welches Produkt und wann geprüft.
+    @ViewBuilder
+    private func productLines(_ color: Color) -> some View {
+        if !productLine.isEmpty { Text(productLine).font(.subheadline).foregroundStyle(color) }
+        if case .saved(let isDue) = mode, let check {
+            Text(isDue ? T("detail.old", check.date.dayMonth) : T("detail.date", check.date.dayMonth))
+                .font(.subheadline)
+                .foregroundStyle(color)
+        }
     }
 
     // MARK: Fläche
@@ -187,7 +192,7 @@ struct ReportScreen: View {
             head(facts, title: title(facts))
             VStack(alignment: .leading, spacing: 8) {
                 if !facts.contained.isEmpty {
-                    Lead(T("report.contains"))
+                    Lead(T("report.contains")).dynamicTypeSize(...DynamicTypeSize.accessibility1)
                     ForEach(facts.contained) { word in FoundWordRow(word: word, size: 40, weight: .semibold) }
                 }
                 if !facts.dishes.isEmpty {
@@ -217,13 +222,14 @@ struct ReportScreen: View {
         if facts.traces.isEmpty {
             CrumbleEdge(recipe: .short(seed: 5)).padding(.bottom, 4)
         } else {
-            tracesSection(facts).padding(.top, 72).crumbsBehind(.long(170, seed: 11), shown: broken)
+            // Größte Schrift: kurze Kante, damit auch die Spuren ins erste Bild passen.
+            tracesSection(facts).padding(.top, isLarge ? 44 : 72).crumbsBehind(isLarge ? .short(seed: 5) : .long(170, seed: 11), shown: broken)
         }
     }
 
     private func tracesSection(_ facts: Facts) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Lead(T("verdict.traces")).keepsCrumbsAway()
+            Lead(T("verdict.traces")).dynamicTypeSize(...DynamicTypeSize.accessibility1).keepsCrumbsAway()
             ForEach(facts.traces) { word in FoundWordRow(word: word, size: 34, weight: .regular).keepsCrumbsAway() }
             Text(facts.verdict.tracesMatter
                  ? (facts.contained.isEmpty ? T("verdict.traces.severe") : T("result.severe")) : T("verdict.traces.sub"))
@@ -244,18 +250,30 @@ struct ReportScreen: View {
             tracesSection(facts).padding(.top, 28)
                 .crumbsBehind(Crumbs.Recipe(fall: 170, seed: 7, keep: 1.4, loose: 0.3), shown: broken)
         }
-        VStack(alignment: .leading, spacing: 24) {
+        VStack(alignment: .leading, spacing: facts.onBerry ? 24 : 16) {
+            // Vermutungen gehen der Lücke im Text vor.
+            if isPartlyRead { possible(facts) }
             // Die beiden leeren Seiten beginnen verschieden: hier die Lücke im Text, dort „keine Garantie“.
             if isPartlyRead || facts.page == .nothingFound { explanation(facts) }
-            possible(facts)
-            searched(facts)
+            if asksStaff(facts) {
+                askBubble(facts)
+            } else {
+                if !isPartlyRead { possible(facts) }
+                searched(facts)
+            }
             if !isPartlyRead && facts.page != .nothingFound { explanation(facts) }
             if analysis.kind == .menu { otherDishes(facts) }
             if facts.page == .noProfile { allFound }
         }
         .padding(.horizontal, sideMargin)
-        .padding(.top, facts.onBerry ? 8 : 24)
-        listRow(facts).padding(.top, 20)
+        .padding(.top, facts.onBerry ? 8 : 16)
+        if isLarge {
+            VStack(alignment: .leading, spacing: 4) { productLines(Palette.soft) }
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, sideMargin)
+                .padding(.top, 20)
+        }
+        listRow(facts).padding(.top, facts.onBerry ? 20 : 12)
         VStack(alignment: .leading, spacing: 14) {
             if profile.severity == .severe && facts.page != .nothingFound && facts.page != .noProfile {
                 Text(T("report.severe")).font(.footnote.weight(.semibold))
@@ -271,6 +289,32 @@ struct ReportScreen: View {
         .fixedSize(horizontal: false, vertical: true)
         .padding(.horizontal, sideMargin)
         .padding(.top, 14)
+    }
+
+    // MARK: Sprechblase
+
+    /// Gericht oder Speisekarte ohne sicheren Fund: Hier hilft nur nachfragen.
+    private func asksStaff(_ facts: Facts) -> Bool {
+        let suspects = !facts.verdict.possible.isEmpty && facts.dishes.isEmpty
+        return analysis.kind != .label && !facts.onBerry && facts.page != .noProfile && (suspects || !facts.rest.isEmpty)
+    }
+
+    /// In der Blase steht, wonach man das Personal fragt: erst die Vermutung mit Grund, dann alles Übrige.
+    private func askBubble(_ facts: Facts) -> some View {
+        VStack(alignment: .leading, spacing: 18) {
+            possible(facts)
+            searched(facts)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 20)
+        .padding(.top, 20)
+        .padding(.bottom, 20 + 26)
+        .background {
+            SpeechBubble(corner: 24, tail: 26)
+                .stroke(Palette.ink, style: StrokeStyle(lineWidth: 3, lineJoin: .round))
+                .padding(1.5)
+                .accessibilityHidden(true)
+        }
     }
 
     /// Vermutungen, je mit Grund. Bei Speisekarten stehen sie schon bei den Gerichten.
@@ -299,8 +343,12 @@ struct ReportScreen: View {
             VStack(alignment: .leading, spacing: 4) {
                 switch facts.page {
                 case .nothingFound:
-                    Lead(T("result.searched"))
-                    lightWords(facts.rest)
+                    if fitsLens(facts.rest) {
+                        lens(facts.rest)
+                    } else {
+                        Lead(T("result.searched"))
+                        lightWords(facts.rest)
+                    }
                 case _ where analysis.kind != .label:
                     Lead(T("result.unseen"))
                     Big(facts.rest.joined(separator: ", "), 34, .light)
@@ -314,6 +362,29 @@ struct ReportScreen: View {
                 }
             }
             .accessibilityElement(children: .combine)
+        }
+    }
+
+    /// Bis zu fünf kurze Wörter passen in die Lupe, mehr stehen als Liste da.
+    private func fitsLens(_ words: [String]) -> Bool {
+        !isLarge && words.count <= 5 && words.allSatisfy { $0.count <= 14 }
+    }
+
+    /// Die Lupe zeigt, wonach gesucht wurde. Sie sagt nichts über Sicherheit, darüber steht „Das ist keine Garantie.“
+    private func lens(_ words: [String]) -> some View {
+        let side: CGFloat = 280
+        let glass = side * Lens.glass
+        return ZStack(alignment: .topLeading) {
+            Lens(side: side, ring: 3, handle: 11)
+            VStack(spacing: 0) {
+                Lead(T("result.searched")).padding(.bottom, 2)
+                ForEach(Array(words.enumerated()), id: \.offset) { _, word in Big(word, words.count <= 4 ? 34 : 28, .light) }
+            }
+            .multilineTextAlignment(.center)
+            .frame(width: glass * 0.76)
+            .frame(width: glass, height: glass)
+            // Die Wörter sind schon groß; ab hier würden sie über das Glas ragen.
+            .dynamicTypeSize(...DynamicTypeSize.large)
         }
     }
 
@@ -347,16 +418,25 @@ struct ReportScreen: View {
     /// Packung, deren Liste nicht ganz zu lesen war.
     private var isPartlyRead: Bool { analysis.kind == .label && analysis.listReadable != .full }
 
-    /// Was lesbar war, darunter schraffiert die fehlenden Zeilen. So sieht „unvollständig“ nie aus wie „nichts gefunden“.
+    /// Abgerissenes Blatt: was lesbar war, darunter schraffiert die fehlenden Zeilen. So sieht „unvollständig“ nie aus wie „nichts gefunden“.
     private var readGap: some View {
         VStack(alignment: .leading, spacing: 10) {
-            if !analysis.ingredients.isEmpty {
-                VStack(alignment: .leading, spacing: 4) {
-                    Lead(T("report.readPart"))
-                    sentence(analysis.ingredients.map { $0.shownTranslation ?? $0.text }.joined(separator: ", ")).lineLimit(4)
+            VStack(alignment: .leading, spacing: 14) {
+                if !analysis.ingredients.isEmpty {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Lead(T("report.readPart"))
+                        sentence(analysis.ingredients.map { $0.shownTranslation ?? $0.text }.joined(separator: ", ")).lineLimit(4)
+                    }
                 }
+                MissingLines(height: 26, lineWidth: 3, step: 11, spacing: 10)
             }
-            MissingLines()
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 16)
+            .padding(.top, 16)
+            .padding(.bottom, 28)
+            .background {
+                TornSheet().stroke(Palette.ink, style: StrokeStyle(lineWidth: 2.5, lineJoin: .round)).padding(1.5).accessibilityHidden(true)
+            }
             sentence(analysis.listReadable == .none ? T("report.unreadable.none") : T("report.unreadable.partial")).padding(.top, 4)
         }
     }

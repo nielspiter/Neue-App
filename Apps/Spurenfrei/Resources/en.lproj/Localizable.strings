@@ -193,6 +193,8 @@
 "q.allergens.title" = "What do you need to avoid?";
 "q.allergens.sub" = "The 14 major EU allergens. Add your own entries like “kiwi” later under “Me”.";
 "q.allergens.none" = "Not sure yet";
+"q.allergens.hint" = "Tap a word to see examples of it here.";
+"q.allergens.example" = "%1$@: %2$@";
 "q.severity.title" = "How strongly do you react?";
 "q.severity.sub" = "This decides how strictly Spurenfrei treats “may contain traces”.";
 "q.finish" = "Check my first ingredient list";

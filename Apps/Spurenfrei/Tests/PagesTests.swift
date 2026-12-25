@@ -43,6 +43,22 @@ final class PagesTests: XCTestCase {
         XCTAssertEqual(page(analysis(["Zucker"], traces: traces, readable: .partial), severe), .notForYou)
     }
 
+    func testSignNeverHidesAHit() {
+        func sign(_ read: AllergenAnalysis, _ profile: AllergyProfile) -> ProductSign? {
+            let verdict = AllergenCheck.verdict(for: read, profile: profile)
+            return ProductSign(page: ReportPage(verdict, profile: profile), verdict: verdict)
+        }
+        let profile = AllergyProfile(allergens: [.nuts, .peanuts])
+        let traces = "Kann Spuren von Erdnüssen enthalten."
+        XCTAssertNil(sign(analysis(["Haselnüsse"]), AllergyProfile(allergens: [])))
+        XCTAssertEqual(sign(analysis(["Haselnüsse"]), profile), .contains(traces: false))
+        XCTAssertEqual(sign(analysis(["Haselnüsse"], traces: traces, readable: .partial), profile), .contains(traces: true))
+        XCTAssertEqual(sign(analysis(["Zucker"], traces: traces, readable: .partial), profile), .traces)
+        XCTAssertEqual(sign(analysis(["Zucker"]), profile), .searched)
+        XCTAssertEqual(sign(analysis(["Zucker"], readable: .partial), profile), .unread)
+        XCTAssertEqual(sign(analysis([], kind: .dish, readable: .partial), profile), .ask)
+    }
+
     // MARK: Große Wörter
 
     func testFoundWordsComeFromThePack() {

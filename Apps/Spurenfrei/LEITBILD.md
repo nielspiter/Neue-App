@@ -7,16 +7,23 @@ Stand 25.12.2026 (Meisterentwurf)
 geht. Nach unten zerbricht sie zu Krümeln, dort stehen die Spuren. Wer einmal hinsieht, versteht den Unterschied ohne Symbol und ohne Ampel.
 **Schraffur = nicht gelesen.** Fehlt ein Teil der Liste, steht das Lesbare da und darunter schraffierte Zeilen. „Nichts gefunden“ beginnt dagegen
 mit „Das ist keine Garantie.“ und den gesuchten Wörtern. Die beiden Seiten dürfen sich nie ähneln.
-Dieselbe Fläche trägt auf „Prüfen“ und „Ich“, was ich meide, und auf der Karte, was das Personal wissen muss.
+Dieselbe Fläche trägt auf der Karte, was das Personal wissen muss.
+**Leicht auf Weiß = danach wird gesucht.** Das eigene Profil (Prüfen, Ich, Schutzplan) steht kompakt in leichter Schrift, nie auf der Fläche:
+Es darf auf den ersten Blick nicht wie eine Warnung aussehen.
+**Drei Zeichen auf den weißen Seiten:** Lupe = gesucht (nichts gefunden), Sprechblase = beim Personal fragen (Gericht), abgerissenes Blatt mit
+Schraffur = nicht gelesen. Klein stehen dieselben Zeichen vor „Zuletzt geprüft“ (`Sources/Views/Signs.swift`).
+**Fragebogen:** Die 14 Allergene sind Stücke einer gebrochenen Fläche, gewählt = schwarz. Bei der Stärke zeigen Krümel in Beere „zählt mit“,
+graue „nur Hinweis“.
 
 ## Farbe
-- Beere `#99168D`, dunkel `#A8249B`; als Schrift im Dunkeln `#F08BE4`. Sie steht nur für Allergene.
+- Beere `#99168D`, dunkel `#A8249B`; als Schrift im Dunkeln `#F08BE4`. Sie steht nur für Treffer und die Allergiekarte.
 - Schwarz `#14121A` (dunkel `#F5F4F8`) für Schrift und den einen Hauptknopf, Grau `#676472` für Nebentexte, Grund Weiß (dunkel `#0B0B0F`).
 - Alle Werte in `Sources/Palette.swift`, die Krümel in `Sources/Views/CrumblePlane.swift`.
 
 ## Schrift und Aufbau
-- Systemschrift. Allergene 38 bis 46 Punkt halbfett, Spuren 34 normal, Gesuchtes ohne Fund 46 leicht. Titel 34, Text 17, Nebentext 15.
+- Systemschrift. Allergene 38 bis 46 Punkt halbfett, Spuren 34 normal, Gesuchtes und eigenes Profil 22 bis 34 leicht. Titel 34, Text 17, Nebentext 15.
 - Keine Karten, nur feine Linien. Ein schwarzer Knopf je Seite, 56 hoch. Bei größter Schrift rollt er mit.
+- Größte Schrift im Ergebnis: Urteil und alle Treffer mit Spuren zuerst, Produktname und Datum danach.
 - Bewegung: Nur im Ergebnis bricht die Kante einmal auf (halbe Sekunde), bei „Bewegung reduzieren“ steht sie sofort.
 
 ## Verbote

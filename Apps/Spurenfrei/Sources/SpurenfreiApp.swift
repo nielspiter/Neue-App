@@ -28,7 +28,7 @@ struct SpurenfreiApp: App {
     }
 }
 
-/// Beim ersten Start die Begrüßung, danach der Ablauf des Kerns: zwei Fragen, Plan, App.
+/// Beim ersten Start die Begrüßung und die zwei Fragen (`QuestionsView`), danach der Ablauf des Kerns: Plan, App.
 private struct EntryView: View {
     @AppStorage("core.stage") private var stage = 0
     @AppStorage(Keys.welcomed) private var welcomed = false
@@ -41,6 +41,9 @@ private struct EntryView: View {
         Group {
             if showsWelcome {
                 WelcomeView { withAnimation(.easeInOut) { welcomed = true } }.transition(.opacity)
+            } else if stage == 0 {
+                // Die Antworten sind schon gespeichert; der Kern liest sie beim Aufbau und macht beim Plan weiter.
+                QuestionsView { withAnimation(.easeInOut) { stage = 1 } }.transition(.opacity)
             } else {
                 CoreRoot(
                     questions: AppRecipe.questions,

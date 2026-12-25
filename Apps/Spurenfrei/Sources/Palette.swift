@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-/// Farben der App. Beere steht nur für Allergene, Knöpfe sind schwarz (dunkel: weiß). Kein Grün, nichts soll nach „sicher“ aussehen.
+/// Farben der App. Beere steht nur für Treffer und die Allergiekarte, nie für das eigene Profil. Knöpfe sind schwarz (dunkel: weiß). Kein Grün, nichts soll nach „sicher“ aussehen.
 enum Palette {
     /// Fläche hinter enthaltenen Zutaten und ihre Krümel.
     static let berry = dynamic(light: 0x99168D, dark: 0xA8249B)

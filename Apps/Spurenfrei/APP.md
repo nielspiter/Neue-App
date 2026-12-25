@@ -13,8 +13,8 @@ Einkaufen, im Restaurant und im Urlaub (fremdsprachige Etiketten).
 | Proxy-ID | `allergy` (`proxy/src/recipes/allergy.ts`) |
 | Abos | `spurenfrei.premium.yearly` (29,99 €, 7 Tage gratis; frühere Notiz 24,99 € war nie im Code), `spurenfrei.premium.monthly` (4,99 €); bewusst kein Wochenabo (Messlatte A4) |
 | Gratis | 3 Prüfungen; Allergie-Karte, Produktliste und Rezeptur-Vergleich immer gratis |
-| Aufbau | Meisterentwurf (25.12.2026, siehe `LEITBILD.md`): klassische Leiste mit vier Reitern (Prüfen, Produkte, Karte, Ich) ohne schwebenden Knopf, eigene Begrüßung und Bezahlseite, zwei Fragen, Schutzplan, dann Kamera; weißer Grund ohne Karten, schwarze Kapsel-Knöpfe, Systemschrift |
-| Farben | Beere `#99168D` (dunkel `#A8249B`) nur für Allergene, Knöpfe Schwarz (dunkel Weiß), Grund Weiß; kein Ampel-Grün: nichts soll nach „sicher“ aussehen |
+| Aufbau | Meisterentwurf (25.12.2026, siehe `LEITBILD.md`): klassische Leiste mit vier Reitern (Prüfen, Produkte, Karte, Ich) ohne schwebenden Knopf, eigene Begrüßung und Bezahlseite, zwei eigene Frageseiten (`QuestionsView`), Schutzplan, dann Kamera; weißer Grund ohne Karten, schwarze Kapsel-Knöpfe, Systemschrift |
+| Farben | Beere `#99168D` (dunkel `#A8249B`) nur für Treffer und die Allergiekarte, Knöpfe Schwarz (dunkel Weiß), Grund Weiß; kein Ampel-Grün: nichts soll nach „sicher“ aussehen |
 
 ## Eigener Nutzen
 - Eigenes Allergenprofil: die 14 EU-Hauptallergene mit Beispielen und den Buchstaben A bis R (wie auf vielen

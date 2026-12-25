@@ -5,6 +5,7 @@ light
 01b-fragebogen-allergene -shotStage 0 -shotQuestion 0
 02b-pruefen-leer -shotStage 2
 05b-produkte-leer -shotStage 2 -startTab shelf
+01d-fragebogen-staerke -shotStage 0 -shotQuestion 1
 01c-schutzplan -shotStage 1 -seedDemo YES
 02-pruefen -shotStage 2 -seedDemo YES
 03-karte -shotStage 2 -seedDemo YES -startTab card -shotCard YES -spurenfrei.cardLanguage es -spurenfrei.cardFacing YES
@@ -19,7 +20,6 @@ light
 14-ich -shotStage 2 -seedDemo YES -startTab profile
 15-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
 16-bezahlseite-englisch -shotStage 2 -seedDemo YES -showPaywall YES -AppleLanguages (en) -AppleLocale en_US
-16-ergebnis-englisch -shotStage 2 -seedDemo YES -shotScan YES -AppleLanguages (en) -AppleLocale en_US
 07-pruefen-gross -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 17-einstieg-gross -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 17-ergebnis-gross -shotStage 2 -seedDemo YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
