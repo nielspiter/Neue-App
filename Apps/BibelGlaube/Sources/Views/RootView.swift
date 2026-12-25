@@ -4,7 +4,7 @@ import UIKit
 import PhotoCore
 
 /// Hauptbereich: fünf Reiter wie beim Leitbild (Heute · Bibel · Pläne · Entdecken · Ich).
-/// Eigene Leiste: über dem aktiven Platz hängt ein Lesebändchen, wie im aufgeschlagenen Buch der übrigen Seiten; darüber auf „Entdecken“ die Zeile „Weiterlesen“. Beim Lesen blendet sich beides aus (Entwurf „Leiste im Text“).
+/// Eigene Leiste: über dem aktiven Platz hängt ein Lesebändchen, wie im aufgeschlagenen Buch der übrigen Seiten. Beim Lesen blendet sie sich aus.
 /// Eigene Leiste, weil `TabShell` des Kerns immer einen Kamera-Knopf hat (Wunsch an den Kern in APP.md).
 struct RootView: View {
     @Environment(CoreServices.self) private var core
@@ -43,8 +43,6 @@ struct RootView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             if nav.tab != "bible" {
-                // Nur wo kein eigener Hauptknopf zum Lesen steht (Design-Aufgaben D2 und D4).
-                if nav.tab == "discover" { continueRow }
                 bar
             }
         }
@@ -69,28 +67,6 @@ struct RootView: View {
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
             nav.refreshToday()
         }
-    }
-
-    /// „Weiterlesen“: mit einem Tipp an die letzte Stelle.
-    private var continueRow: some View {
-        Button { nav.open(nav.reader) } label: {
-            HStack(spacing: 10) {
-                Ribbon().fill(Palette.accent).frame(width: 9, height: 18).accessibilityHidden(true)
-                Text(T("today.continue")).font(.subheadline.weight(.bold)).foregroundStyle(Palette.ink)
-                Text(nav.reader.label).font(.subheadline).foregroundStyle(Palette.muted).lineLimit(1)
-                Spacer(minLength: 8)
-                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.ink)
-                    .accessibilityHidden(true)
-            }
-            .barSize()
-            .padding(.horizontal, 20)
-            .frame(maxWidth: .infinity, minHeight: 48)
-            .background(Palette.paper)
-            .overlay(alignment: .top) { Rectangle().fill(Palette.line).frame(height: 1) }
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .combine)
     }
 
     /// Fünf Plätze; am aktiven hängt das Lesebändchen in Indigo, Zeichen und Beschriftung werden kräftig.
@@ -140,9 +116,11 @@ struct RootView: View {
         if let start = defaults.string(forKey: "startTab") { nav.tab = start }
         guard defaults.bool(forKey: "seedDemo"), !Self.didSeed else { return }
         Self.didSeed = true
-        DemoData.seed(into: context)
-        nav.reader = ChapterRef(book: "JHN", chapter: 3)
-        // `-startTab discover -showPrayers YES`: die Gebetsliste, wie über „Heute“ geöffnet.
+        badges.reset()
+        DemoData.seed(into: context, dayDone: defaults.bool(forKey: "showDayDone"))
+        nav.reader = Prefs.lastChapter
+        nav.planContext = AppNav.PlanContext(planID: "psalmen30", day: 4)
+        // `-startTab me -showPrayers YES`: die Gebete.
         if ShotArgs.once("showPrayers") { nav.openPrayers() }
         // `-shotReminderBlocked YES`: Zustand nach einem Nein zu Mitteilungen; sonst sauberer Anfang für jedes Bild.
         defaults.set(false, forKey: Prefs.reminderOnKey)
@@ -185,43 +163,60 @@ struct Ribbon: Shape {
     }
 }
 
-/// Beispieldaten für Bildschirmfotos und den ersten Eindruck im Simulator.
+/// Beispieldaten für Bildschirmfotos, passend zum Gratis-Umfang (ein Plan, ein Gebet). Ersetzen vorhandene Daten; nur mit dem
+/// Startargument `-seedDemo YES`, das es außerhalb von Tests nicht gibt.
 enum DemoData {
+    /// Sonntag, 27. Dezember 2026: Auf jedem Foto stehen dieselben Tage und Verse, gleich wann es entsteht. Verschiebt nur die
+    /// Uhr des Kerns für diesen Start (in der App aus dem App Store wirkungslos).
+    static func freezeClock(defaults: UserDefaults = .standard, now: Date = .now) {
+        guard defaults.bool(forKey: "seedDemo"), let days = offset(from: now) else { return }
+        defaults.register(defaults: ["qaDateOffset": days])
+    }
+
+    static func offset(from now: Date, calendar: Calendar = .current) -> Int? {
+        guard let day = calendar.date(from: DateComponents(year: 2026, month: 12, day: 27)) else { return nil }
+        return calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: day).day
+    }
+
+    /// `dayDone`: Der heutige Plan-Tag ist schon fertig (Bild „Tag geschafft“).
     @MainActor
-    static func seed(into context: ModelContext) {
-        let existing = (try? context.fetch(FetchDescriptor<PlanEnrollment>())) ?? []
-        guard existing.isEmpty else { return }
+    static func seed(into context: ModelContext, dayDone: Bool = false, defaults: UserDefaults = .standard) {
+        AppReset.deleteEverything(in: context, defaults: defaults)
         let cal = Calendar.current
-        let today = cal.startOfDay(for: .now)
+        let today = cal.startOfDay(for: CoreClock.now)
         func daysAgo(_ n: Int) -> Date { cal.date(byAdding: .day, value: -n, to: today) ?? today }
 
-        let psalms = PlanEnrollment(planID: "psalmen30", startDate: daysAgo(4))
-        psalms.completedDays = [0, 1, 2, 3]
-        // Heutiger Tag halb gelesen: das erste Kapitel ist schon abgehakt (Kalenderblatt auf „Heute“).
-        if let first = psalms.plan?.days[safe: 4]?.chapters.first {
-            psalms.doneParts = [PlanParts.key(day: 4, first)]
-        }
-        let john = PlanEnrollment(planID: "johannes21", startDate: daysAgo(12))
-        john.completedDays = Array(0..<12)
-        let year = PlanEnrollment(planID: "bibel365", startDate: daysAgo(42))
-        year.completedDays = Array(0..<40)
+        // Tag 5 von 30 ist halb gelesen, die Tage 5 und 6 sind noch offen.
+        let psalms = PlanEnrollment(planID: "psalmen30", startDate: daysAgo(6))
+        psalms.completedDays = dayDone ? [0, 1, 2, 3, 4] : [0, 1, 2, 3]
+        if !dayDone { psalms.doneParts = [21, 22].map { PlanParts.key(day: 4, ChapterRef(book: "PSA", chapter: $0)) } }
         // Ein fertiger Plan, damit „Abgeschlossen“ auf den Bildern zu sehen ist.
-        let short = PlanEnrollment(planID: "anfang5", startDate: daysAgo(60))
-        short.completedDays = Array(0..<5)
-        short.finishedAt = daysAgo(55)
-        [psalms, john, year, short].forEach { context.insert($0) }
+        let mark = PlanEnrollment(planID: "markus16", startDate: daysAgo(40))
+        mark.completedDays = Array(0..<16)
+        mark.finishedAt = daysAgo(24)
+        context.insert(psalms)
+        context.insert(mark)
 
-        for c in 1...3 { context.insert(ReadChapter(ChapterRef(book: "PSA", chapter: c))) }
-        for n in 0..<6 { context.insert(ReadingDay(day: daysAgo(n))) }
+        for (book, chapters) in [("GEN", 1...9), ("RUT", 1...4), ("JON", 1...4), ("LUK", 1...3), ("JHN", 1...4), ("ROM", 7...8)] {
+            for chapter in chapters { context.insert(ReadChapter(ChapterRef(book: book, chapter: chapter), readAt: daysAgo(20))) }
+        }
+        for n in 0..<3 { context.insert(ReadingDay(day: daysAgo(n))) }
 
-        let m14 = VerseMark(ref: VerseRef(book: "JHN", chapter: 3, verse: 14)); m14.colorIndex = 0
-        let m16 = VerseMark(ref: VerseRef(book: "JHN", chapter: 3, verse: 16)); m16.colorIndex = 1; m16.bookmarked = true
-        let m17 = VerseMark(ref: VerseRef(book: "JHN", chapter: 3, verse: 17)); m17.note = T("demo.note")
-        let m23 = VerseMark(ref: VerseRef(book: "PSA", chapter: 23, verse: 1)); m23.colorIndex = 2
-        let m43 = VerseMark(ref: VerseRef(book: "ISA", chapter: 43, verse: 1)); m43.colorIndex = 3; m43.bookmarked = true
-        [m14, m16, m17, m23, m43].forEach { context.insert($0) }
+        let shepherd = VerseMark(ref: VerseRef(book: "PSA", chapter: 23, verse: 1))
+        shepherd.colorIndex = 1
+        let called = VerseMark(ref: VerseRef(book: "ISA", chapter: 43, verse: 1))
+        called.colorIndex = 3
+        called.bookmarked = true
+        let loved = VerseMark(ref: VerseRef(book: "JHN", chapter: 3, verse: 16))
+        loved.colorIndex = 0
+        let sent = VerseMark(ref: VerseRef(book: "JHN", chapter: 3, verse: 17))
+        sent.note = T("demo.note")
+        [shepherd, called, loved, sent].forEach { context.insert($0) }
 
-        context.insert(Prayer(text: T("demo.prayer")))
-        Prefs.setLastChapter(ChapterRef(book: "JHN", chapter: 3))
+        let prayer = Prayer(text: T("demo.prayer"))
+        prayer.created = daysAgo(13)
+        context.insert(prayer)
+        try? context.save()
+        Prefs.setLastChapter(ChapterRef(book: "PSA", chapter: 23), defaults: defaults)
     }
 }

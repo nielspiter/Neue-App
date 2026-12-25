@@ -15,6 +15,8 @@ struct BibelGlaubeApp: App {
     /// Steigt erst, wenn auch die Kern-Texte in der neuen Sprache geladen sind.
     @State private var textVersion = 0
 
+    init() { DemoData.freezeClock() }
+
     var body: some Scene {
         WindowGroup {
             Group {

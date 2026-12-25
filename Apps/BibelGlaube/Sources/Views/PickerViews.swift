@@ -17,6 +17,7 @@ struct BookPickerView: View {
     @State private var book: String
     @State private var typed = ""
     @State private var typedFailed = false
+    @State private var showSearch = false
 
     init(current: ChapterRef, onPick: @escaping (ChapterRef, Int?) -> Void) {
         self.current = current
@@ -30,21 +31,11 @@ struct BookPickerView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack {
-                Text(T("picker.title"))
-                    .font(AppFont.head(22, relativeTo: .title2).weight(.bold))
-                    .foregroundStyle(Palette.ink)
-                    .titleSize()
-                    .accessibilityAddTraits(.isHeader)
-                Spacer()
-                Button { dismiss() } label: {
-                    Image(systemName: "xmark").font(.body.weight(.semibold)).foregroundStyle(Palette.muted)
-                        .frame(width: 44, height: 44)
-                }
-                .accessibilityLabel(T("common.close"))
+            PageHeader(title: T("picker.title"), onBack: nil, inset: 104) {
+                RoundButton(symbol: "magnifyingglass", label: T("search.title")) { showSearch = true }
+                RoundButton(symbol: "xmark", label: T("common.close")) { dismiss() }
             }
-            .padding(.horizontal, 18)
-            .padding(.top, 12)
+            .padding(.top, 8)
 
             // Stelle eintippen (aus dem Entwurf „Stelle eintippen“, Bedingung der Design-Abstimmung).
             HStack(spacing: 8) {
@@ -57,21 +48,22 @@ struct BookPickerView: View {
                     .onSubmit(goToTyped)
                     .onChange(of: typed) { _, _ in typedFailed = false }
             }
-            .padding(.horizontal, 12)
-            .frame(minHeight: 44)
-            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(typedFailed ? Palette.accent : Palette.line, lineWidth: 1))
-            .padding(.horizontal, 18)
+            .padding(.horizontal, 16)
+            .frame(minHeight: 48)
+            .background(Palette.card, in: Capsule())
+            .overlay { if typedFailed { Capsule().strokeBorder(Palette.accent, lineWidth: 1) } }
+            .padding(.horizontal, 24)
             .padding(.top, 8)
             if typedFailed {
                 Text(T("picker.notFound")).font(.footnote).foregroundStyle(Palette.muted)
-                    .padding(.horizontal, 18).padding(.top, 4)
+                    .padding(.horizontal, 24).padding(.top, 4)
             }
 
             let recent = RecentChapters.load()
             if !recent.isEmpty {
                 Text(T("picker.recent"))
                     .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted)
-                    .padding(.horizontal, 18).padding(.top, 12)
+                    .padding(.horizontal, 24).padding(.top, 12)
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
                         ForEach(recent, id: \.self) { r in
@@ -88,7 +80,7 @@ struct BookPickerView: View {
                             .buttonStyle(.plain)
                         }
                     }
-                    .padding(.horizontal, 18)
+                    .padding(.horizontal, 24)
                 }
                 .accessibilityLabel(T("picker.recent"))
             }
@@ -98,7 +90,7 @@ struct BookPickerView: View {
                 testamentTab(T("picker.nt"), on: newTestament) { switchTestament(true) }
                 Spacer()
             }
-            .padding(.horizontal, 18)
+            .padding(.horizontal, 24)
             .hairlineBelow()
 
             if typeSize.isAccessibilitySize {
@@ -109,6 +101,7 @@ struct BookPickerView: View {
         }
         .paperBackground()
         .tint(Palette.accent)
+        .sheet(isPresented: $showSearch) { SearchSheet { dismiss() } }
     }
 
     /// Bücher links, Kapitel rechts (normale Schriftgrößen).
@@ -125,13 +118,13 @@ struct BookPickerView: View {
                 }
                 .onAppear { proxy.scrollTo(book, anchor: .center) }
             }
-            .frame(width: 168)
+            .frame(width: 160)
 
             ScrollView {
                 chapterGrid.padding(.vertical, 16)
             }
         }
-        .padding(.horizontal, 18)
+        .padding(.horizontal, 24)
     }
 
     /// Sehr große Schrift (Entwurfs-Abstimmung): eine Spalte, erst Bücher, dann Kapitel.
@@ -152,7 +145,7 @@ struct BookPickerView: View {
                 }
                 .padding(.vertical, 12)
             }
-            .padding(.horizontal, 18)
+            .padding(.horizontal, 24)
         } else {
             ScrollViewReader { proxy in
                 ScrollView {
@@ -165,7 +158,7 @@ struct BookPickerView: View {
                 }
                 .onAppear { proxy.scrollTo(book, anchor: .center) }
             }
-            .padding(.horizontal, 18)
+            .padding(.horizontal, 24)
         }
     }
 
@@ -257,23 +250,30 @@ struct BookPickerView: View {
     }
 }
 
-/// Suche im Bibeltext.
+/// Suche im Bibeltext als Blatt von unten (aus der Stellenwahl).
 struct SearchSheet: View {
+    /// Nach dem Öffnen eines Treffers schließt auch die Stellenwahl darunter.
+    let onOpened: () -> Void
     @Environment(\.dismiss) private var dismiss
     @Environment(AppNav.self) private var nav
+
     var body: some View {
-        NavigationStack {
-            SearchContent { ref in
-                nav.open(ChapterRef(book: ref.book, chapter: ref.chapter), verse: ref.verse)
-                dismiss()
-            }
-            .navigationTitle(T("search.title"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { dismiss() } }
-            }
+        SearchContent { ref in
+            nav.open(ChapterRef(book: ref.book, chapter: ref.chapter), verse: ref.verse)
+            onOpened()
         }
+        .sheetPage(T("search.title")) { dismiss() }
         .tint(Palette.accent)
+    }
+}
+
+/// Suche als Seite unter „Entdecken“.
+struct SearchPage: View {
+    @Environment(AppNav.self) private var nav
+
+    var body: some View {
+        SearchContent { ref in nav.open(ChapterRef(book: ref.book, chapter: ref.chapter), verse: ref.verse) }
+            .subPage(T("search.title"))
     }
 }
 
@@ -285,50 +285,30 @@ struct SearchContent: View {
     @State private var query = ""
     @State private var result = BibleText.SearchResult()
     @State private var searched = ""
+    @FocusState private var focused: Bool
 
     private var translation: Translation { Translation(rawValue: translationRaw) ?? .standard }
 
     var body: some View {
-        List {
-            Section {
-                HStack {
-                    Image(systemName: "magnifyingglass").foregroundStyle(Palette.muted)
-                    TextField(T("search.placeholder"), text: $query, prompt: Text(T("search.placeholder")).foregroundStyle(Palette.hint))
-                        .submitLabel(.search)
-                        .onSubmit(run)
-                        .autocorrectionDisabled()
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 0) {
+                field.padding(.top, 8)
+                // Wer eine Stelle statt eines Wortes tippt („Joh 3,16“), kommt direkt hin.
+                if let place = typedPlace {
+                    Button { onOpen(place) } label: { LineRow(title: T("search.open", place.label)) }
+                        .buttonStyle(.plain)
+                        .hairlineBelow()
+                        .padding(.top, 8)
                 }
-                .frame(minHeight: 44)
-                .listRowBackground(Palette.card)
-            }
-            // Wer eine Stelle statt eines Wortes tippt („Joh 3,16“), kommt direkt hin.
-            if let place = typedPlace {
-                Section {
-                    Button { onOpen(place) } label: {
-                        Label(T("search.open", place.label), systemImage: "book")
-                            .foregroundStyle(Palette.accent)
-                            .frame(minHeight: 44)
-                    }
+                if !searched.isEmpty && !(typedPlace != nil && result.hits.isEmpty) {
+                    SectionLabel(countText).padding(.top, 20).padding(.bottom, 4)
+                    ForEach(result.hits.indices, id: \.self) { i in hitRow(result.hits[i]) }
                 }
             }
-            if !searched.isEmpty && !(typedPlace != nil && result.hits.isEmpty) {
-                Section(countText) {
-                    ForEach(result.hits.indices, id: \.self) { i in
-                        let hit = result.hits[i]
-                        Button { onOpen(hit.0) } label: {
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(hit.0.label).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.accent)
-                                Text(hit.1).font(AppFont.scripture(17)).foregroundStyle(Palette.ink).lineLimit(3)
-                            }
-                            .padding(.vertical, 4)
-                        }
-                    }
-                }
-            }
+            .padding(.horizontal, 24)
+            .padding(.bottom, 28)
         }
-        .scrollContentBackground(.hidden)
-        .contentMargins(.top, 8, for: .scrollContent)
-        .listSectionSpacing(.compact)
+        .scrollDismissesKeyboard(.interactively)
         .paperBackground()
         .onChange(of: query) { _, new in
             nav.searchQuery = new
@@ -343,7 +323,35 @@ struct SearchContent: View {
         .onChange(of: translationRaw) { _, _ in if !searched.isEmpty { run() } }
         .onAppear {
             if ShotArgs.once("showSearchDemo") { query = T("demo.search") } else if query.isEmpty { query = nav.searchQuery }
+            // Neue Suche: gleich tippen. Mit gemerkter Suche stehen die Treffer frei.
+            if query.isEmpty { focused = true }
         }
+    }
+
+    private var field: some View {
+        SearchCapsule {
+            TextField(T("search.placeholder"), text: $query, prompt: Text(T("search.placeholder")).foregroundStyle(Palette.hint))
+                .font(.body)
+                .foregroundStyle(Palette.ink)
+                .submitLabel(.search)
+                .onSubmit(run)
+                .autocorrectionDisabled()
+                .focused($focused)
+        }
+    }
+
+    private func hitRow(_ hit: (VerseRef, String)) -> some View {
+        Button { onOpen(hit.0) } label: {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(hit.0.label).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.accent)
+                Text(hit.1).font(AppFont.scripture(17)).foregroundStyle(Palette.ink).lineLimit(3).multilineTextAlignment(.leading)
+            }
+            .padding(.vertical, 12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .hairlineBelow()
     }
 
     private var typedPlace: VerseRef? {

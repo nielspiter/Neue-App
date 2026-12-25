@@ -15,7 +15,7 @@ struct ProfileView: View {
     @AppStorage(Prefs.translationKey) private var translationRaw = Translation.standard.rawValue
     @State private var query = ""
     @State private var grouping: Grouping = .book
-    @State private var showSettings = false
+    @State private var showBook = false
 
     enum Grouping: Hashable { case book, date, color }
 
@@ -24,36 +24,25 @@ struct ProfileView: View {
     private var bookmarks: [VerseMark] { marks.filter(\.bookmarked) }
 
     var body: some View {
-        NavigationStack {
+        @Bindable var nav = nav
+        NavigationStack(path: $nav.mePath) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    AdaptiveStack(alignment: .firstTextBaseline, spacing: 12) {
-                        Text(T("tab.me"))
-                            .font(AppFont.pageTitle)
-                            .foregroundStyle(Palette.ink)
-                            .titleSize()
-                            .accessibilityAddTraits(.isHeader)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        Button { showSettings = true } label: {
-                            Text(T("me.settings"))
-                                .font(.body)
-                                .foregroundStyle(Palette.accent)
-                                .frame(minHeight: 44)
-                                .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
+                    TabTitle(title: T("tab.me")) {
+                        RoundButton(symbol: "slider.horizontal.3", label: T("me.settings")) { nav.mePath = [.settings] }
+                            .padding(.trailing, -8)
                     }
-                    book.padding(.top, 8)
-                    searchField.padding(.top, 20)
-                    Color.clear.frame(height: 12)
+                    book.padding(.top, 10)
+                    searchField.padding(.top, 18)
+                    Color.clear.frame(height: 6)
                     if trimmedQuery.isEmpty {
                         // Ordnen lohnt sich erst bei einer größeren Sammlung (Design-Aufgabe D3).
-                        if marks.count >= 10 { groupingChips.padding(.bottom, 6) }
+                        if marks.count >= 10 { groupingChips.padding(.vertical, 6) }
                         collection
                     } else {
                         searchResults
                     }
-                    links.padding(.top, 28)
+                    links.padding(.top, 18)
                     Text(T("me.local"))
                         .font(.footnote)
                         .foregroundStyle(Palette.muted)
@@ -67,45 +56,61 @@ struct ProfileView: View {
             .statusBarCover()
             .paperBackground()
             .toolbar(.hidden, for: .navigationBar)
-            .navigationDestination(isPresented: $showSettings) { SettingsPage() }
+            .navigationDestination(for: MeRoute.self) { page($0) }
         }
         .tint(Palette.accent)
-        .onAppear { if ShotArgs.once("showSettings") { showSettings = true } }
+        .sheet(isPresented: $showBook) { BookSheet() }
+        .onAppear { if ShotArgs.once("showSettings") { nav.mePath = [.settings] } }
     }
 
-    // MARK: Mein Buch (Tipp auf ein Blatt schlägt es auf)
+    @ViewBuilder
+    private func page(_ route: MeRoute) -> some View {
+        switch route {
+        case .settings: SettingsPage()
+        case .prayers: PrayersPage()
+        case .bookmarks: MarkList(kind: .bookmarks)
+        case .highlights: MarkList(kind: .highlights)
+        case .notes: MarkList(kind: .notes)
+        case .badges: BadgesPage(store: badges)
+        case .about: AboutTextsView()
+        case .privacy: PrivacyPage()
+        case .book(let code): MarkEntries(filter: .book(code))
+        case .color(let index): MarkEntries(filter: .color(index))
+        }
+    }
+
+    // MARK: Mein Buch (Tipp öffnet „Dein Buch“)
 
     private var book: some View {
         let read = ReadingLog.allRead(chapters: readChapters, enrollments: enrollments)
-        return VStack(alignment: .leading, spacing: 10) {
-            OpenBook(read: read, places: [nav.reader], tabs: BookTab.make(marks), height: 150) { nav.open($0) }
-            Text(T("shelf.started", Shelf.started(read: read), Bible.books.count))
+        return VStack(alignment: .leading, spacing: 12) {
+            OpenBook(read: read, leaves: [BookLeaf(ref: nav.reader)], place: nav.reader, tabs: BookTab.make(marks),
+                     height: 158, bodyHeight: 120, spread: 0.36, top: 8, ribbonLabel: nav.reader.label, onTap: { showBook = true })
+            Text(T("shelf.started", Shelf.started(read: read), Bible.books.count, Shelf.finished(read: read)))
                 .font(.subheadline)
                 .foregroundStyle(Palette.muted)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
     // MARK: Suche
 
     private var searchField: some View {
-        HStack(spacing: 8) {
-            Image(systemName: "magnifyingglass").font(.body).foregroundStyle(Palette.muted).accessibilityHidden(true)
+        SearchCapsule {
             TextField(T("me.searchAll"), text: $query, prompt: Text(T("me.searchAll")).foregroundStyle(Palette.hint))
-                .font(AppFont.text(15))
+                .font(.body)
                 .foregroundStyle(Palette.ink)
                 .submitLabel(.search)
                 .autocorrectionDisabled()
             if !query.isEmpty {
                 Button { query = "" } label: {
-                    Image(systemName: "xmark.circle.fill").foregroundStyle(Palette.muted).frame(width: 36, height: 44)
+                    Image(systemName: "xmark.circle.fill").foregroundStyle(Palette.muted).frame(width: 44, height: 44)
                 }
                 .buttonStyle(.plain)
+                .padding(.trailing, -12)
                 .accessibilityLabel(T("common.cancel"))
             }
         }
-        .padding(.horizontal, 12)
-        .frame(minHeight: 48)
-        .background(Palette.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 
     /// Treffer in Notiz, Stellenangabe oder Verstext, in Bibel-Reihenfolge.
@@ -162,7 +167,7 @@ struct ProfileView: View {
         return ForEach(codes, id: \.self) { code in
             let items = groups[code] ?? []
             let colors = Array(Set(items.filter(\.isHighlighted).map { min($0.colorIndex, MarkColor.all.count - 1) })).sorted()
-            NavigationLink { MarkEntries(filter: .book(code)) } label: {
+            NavigationLink(value: MeRoute.book(code)) {
                 HStack(spacing: 10) {
                     AdaptiveStack(spacing: 10) {
                         Text(Bible.book(code)?.name ?? code)
@@ -197,7 +202,7 @@ struct ProfileView: View {
         ForEach(MarkColor.all.indices, id: \.self) { i in
             let count = marks.filter { $0.isHighlighted && min($0.colorIndex, MarkColor.all.count - 1) == i }.count
             if count > 0 {
-                NavigationLink { MarkEntries(filter: .color(i)) } label: {
+                NavigationLink(value: MeRoute.color(i)) {
                     HStack(spacing: 10) {
                         ColorTab(index: i)
                         AdaptiveStack(spacing: 10) {
@@ -236,30 +241,19 @@ struct ProfileView: View {
 
     // MARK: Weitere Bereiche
 
-    /// Zwei Gruppen: Eigenes (Lesezeichen, Gebete) und Übriges.
     private var links: some View {
         VStack(alignment: .leading, spacing: 0) {
-            NavigationLink { MarkList(kind: .bookmarks) } label: {
-                LineRow(title: T("me.bookmarks"), value: "\(bookmarks.count)")
-            }
-            .buttonStyle(.plain)
-            .hairlineBelow()
-            NavigationLink { PrayersPage() } label: {
-                LineRow(title: T("discover.prayers"),
-                        value: T("me.prayersValue", prayers.count, prayers.filter { $0.answeredAt != nil }.count))
-            }
-            .buttonStyle(.plain)
-            .hairlineBelow()
-            Color.clear.frame(height: 28)
-            NavigationLink { BadgesPage(store: badges) } label: { LineRow(title: T("me.badges")) }
-                .buttonStyle(.plain)
-                .hairlineBelow()
-            NavigationLink { AboutTextsView() } label: {
-                LineRow(title: T("me.aboutShort"), value: T("me.publicDomain"))
-            }
-            .buttonStyle(.plain)
-            .hairlineBelow()
+            link(.bookmarks, T("me.bookmarks"), value: "\(bookmarks.count)")
+            link(.prayers, T("discover.prayers"), value: "\(prayers.count)")
+            link(.badges, T("me.badges"), value: "\(badges.all.filter { badges.isUnlocked($0.id) }.count)")
+            link(.about, T("me.aboutShort"), value: T("me.publicDomain"))
         }
+    }
+
+    private func link(_ route: MeRoute, _ title: String, value: String) -> some View {
+        NavigationLink(value: route) { LineRow(title: title, value: value) }
+            .buttonStyle(.plain)
+            .hairlineBelow()
     }
 }
 
@@ -268,10 +262,8 @@ struct BadgesPage: View {
     let store: BadgeStore
 
     var body: some View {
-        ScrollView { BadgeGrid(store: store).padding(20) }
-            .paperBackground()
-            .navigationTitle(T("me.badges"))
-            .navigationBarTitleDisplayMode(.inline)
+        ScrollView { BadgeGrid(store: store).padding(24) }
+            .subPage(T("me.badges"))
     }
 }
 
@@ -357,6 +349,7 @@ struct MarkEntries: View {
                 } label: {
                     MarkEntryRow(mark: m, translation: translation)
                 }
+                .listRowInsets(EdgeInsets(top: 8, leading: 24, bottom: 8, trailing: 24))
                 .listRowBackground(Palette.paper)
                 .listRowSeparatorTint(Palette.line)
             }
@@ -368,19 +361,7 @@ struct MarkEntries: View {
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
-        .paperBackground()
-        .navigationTitle(title)
-        .navigationBarTitleDisplayMode(.inline)
-    }
-}
-
-/// Gebetsliste als eigene Seite aus „Ich“.
-struct PrayersPage: View {
-    var body: some View {
-        PrayerList()
-            .paperBackground()
-            .navigationTitle(T("discover.prayers"))
-            .navigationBarTitleDisplayMode(.inline)
+        .subPage(title)
     }
 }
 
@@ -421,8 +402,20 @@ struct MarkList: View {
 
     var body: some View {
         List {
+            SearchCapsule {
+                TextField(T("me.search"), text: $query, prompt: Text(T("me.search")).foregroundStyle(Palette.hint))
+                    .font(.body)
+                    .foregroundStyle(Palette.ink)
+                    .submitLabel(.search)
+                    .autocorrectionDisabled()
+            }
+            .listRowInsets(EdgeInsets(top: 8, leading: 24, bottom: 8, trailing: 24))
+            .listRowSeparator(.hidden)
+            .listRowBackground(Palette.paper)
             if items.isEmpty {
-                Text(T("me.empty")).foregroundStyle(Palette.muted)
+                Text(T(query.isEmpty ? "me.empty" : "search.none")).foregroundStyle(Palette.muted)
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Palette.paper)
             }
             ForEach(items) { m in
                 Button {
@@ -430,6 +423,7 @@ struct MarkList: View {
                 } label: {
                     MarkEntryRow(mark: m, translation: translation).padding(.vertical, 6)
                 }
+                .listRowInsets(EdgeInsets(top: 8, leading: 24, bottom: 8, trailing: 24))
                 .listRowBackground(Palette.paper)
                 .listRowSeparatorTint(Palette.line)
             }
@@ -448,38 +442,34 @@ struct MarkList: View {
             }
         }
         .listStyle(.plain)
-        .searchable(text: $query, prompt: T("me.search"))
         .scrollContentBackground(.hidden)
-        .paperBackground()
-        .navigationTitle(title)
+        .subPage(title)
     }
 }
 
 /// Herkunft und Lizenz der Texte.
 struct AboutTextsView: View {
     var body: some View {
-        List {
-            Section {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
                 ForEach(Translation.allCases) { t in
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(t.title).font(.body.weight(.semibold))
+                        Text(t.title).font(.body.weight(.semibold)).foregroundStyle(Palette.ink)
                         Text(t.source).font(.subheadline).foregroundStyle(Palette.muted)
                     }
-                    .padding(.vertical, 4)
+                    .padding(.vertical, 12)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .hairlineBelow()
                 }
-            } footer: {
-                Text(T("about.footer"))
+                ForEach(["about.footer", "about.numbering", "about.plans"], id: \.self) { key in
+                    Text(T(key)).font(.subheadline).foregroundStyle(Palette.muted).padding(.top, 18)
+                }
             }
-            .listRowBackground(Palette.card)
-            Section {
-                Text(T("about.numbering"))
-                Text(T("about.plans"))
-            }
-            .listRowBackground(Palette.card)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, 24)
+            .padding(.bottom, 28)
         }
-        .scrollContentBackground(.hidden)
-        .paperBackground()
-        .navigationTitle(T("me.about"))
+        .subPage(T("me.aboutShort"))
     }
 }
 

@@ -24,7 +24,7 @@ struct ReaderView: View {
 
     @State private var selected: Set<Int> = []
     @State private var showPicker = false
-    @State private var showSearch = false
+    @State private var showBook = false
     @State private var noteTarget: VerseRef?
     @State private var finished: FinishedDay?
     @State private var copied = false
@@ -53,7 +53,7 @@ struct ReaderView: View {
         column
             .animation(.easeOut(duration: 0.2), value: selected)
             .sheet(isPresented: $showPicker) { BookPickerView(current: ref) { nav.open($0, verse: $1) } }
-            .sheet(isPresented: $showSearch) { SearchSheet() }
+            .sheet(isPresented: $showBook) { BookSheet() }
             .sheet(item: $noteTarget) { target in NoteEditor(ref: target, translation: translation) }
             .plusPage($showPlus)
             .sheet(item: $compareTarget) { target in CompareView(ref: target) }
@@ -73,7 +73,6 @@ struct ReaderView: View {
     private var column: some View {
         VStack(spacing: 0) {
             header.barSize()
-            if let step = planStep { planLine(step).barSize() }
             textArea
                 .task(id: ref) {
                     let opened = ref
@@ -95,12 +94,21 @@ struct ReaderView: View {
             if audio.state != .idle { audioBar.barSize() }
             chapterBar.barSize()
         }
+        // Der Leser steht nicht in einem Seitenstapel: Wischen vom linken Rand führt trotzdem zurück, wie auf jeder Unterseite.
+        .simultaneousGesture(DragGesture(minimumDistance: 24).onEnded { drag in
+            if ReaderView.isBackSwipe(from: drag.startLocation, by: drag.translation) { nav.leaveReader() }
+        })
         // Ohne Hintergrund-Ton hält iOS die Stimme mitten im Wort an: lieber ehrlich auf Pause, weiter ab dem Versanfang.
         .onChange(of: scenePhase) { _, phase in if phase == .background { audio.interrupted() } }
         .onChange(of: audio.state) { _, state in UIApplication.shared.isIdleTimerDisabled = state == .playing }
         .onChange(of: translationRaw) { _, _ in audio.stop() }
         .onChange(of: speechRate) { _, rate in audio.setRate(rate) }
         .onChange(of: finished?.id) { _, id in nav.isCelebrating = id != nil }
+    }
+
+    /// Vom linken Rand deutlich nach rechts gewischt, nicht beim Rollen.
+    static func isBackSwipe(from start: CGPoint, by move: CGSize) -> Bool {
+        start.x < 24 && move.width > 80 && abs(move.height) < move.width * 0.6
     }
 
     private var textArea: some View {
@@ -123,10 +131,13 @@ struct ReaderView: View {
                         withAnimation { proxy.scrollTo("v\(verse)", anchor: .center) }
                     }
                 }
-                .overlay(alignment: .bottom) {
-                    LinearGradient(colors: [Palette.paper.opacity(0), Palette.paper], startPoint: .top, endPoint: .bottom)
-                        .frame(height: 28)
-                        .allowsHitTesting(false)
+                .onChange(of: selected) { old, now in
+                    guard !now.isEmpty, now.max() != old.max() else { return }
+                    // Erst zeichnen lassen; dann so weit rollen, dass Versende und Werkzeuge ganz zu sehen sind.
+                    Task {
+                        try? await Task.sleep(nanoseconds: 260_000_000)
+                        withAnimation { proxy.scrollTo("tools", anchor: stacksTools ? UnitPoint.bottom : nil) }
+                    }
                 }
                 .onChange(of: audio.verse) { _, verse in
                     if let verse { withAnimation { proxy.scrollTo("v\(verse)", anchor: .center) } }
@@ -158,7 +169,7 @@ struct ReaderView: View {
             ForEach(lines.indices, id: \.self) { i in
                 verseRow(lines[i].0, lines[i].1, mark: marksNow[lines[i].0]).id("v\(lines[i].0)")
                 if lines[i].0 == toolsAfter {
-                    inlineTools.transition(.opacity)
+                    inlineTools.id("tools").transition(.opacity)
                 }
             }
             // Ende des Kapitels erreicht (zusammen mit etwas Lesezeit = gelesen).
@@ -167,8 +178,7 @@ struct ReaderView: View {
                 .accessibilityHidden(true)
             chapterEnd
         }
-        .padding(.leading, stacksNumbers ? 24 : 14)
-        .padding(.trailing, 24)
+        .padding(.horizontal, 24)
         .padding(.bottom, 32)
     }
 
@@ -178,8 +188,9 @@ struct ReaderView: View {
         let tools = ShotArgs.once("showTools")
         let compare = ShotArgs.once("showCompare")
         let listen = ShotArgs.once("showAudio")
+        let end = ShotArgs.once("showEnd")
         let place = UserDefaults.standard.string(forKey: "showPlace")
-        guard tools || compare || listen || place != nil else { return }
+        guard tools || compare || listen || end || place != nil else { return }
         Task {
             try? await Task.sleep(nanoseconds: 500_000_000)
             // `-showPlace PSA:51`: ein bestimmtes Kapitel zeigen.
@@ -187,83 +198,109 @@ struct ReaderView: View {
                 nav.open(ChapterRef(book: String(p[0]), chapter: c))
             }
             if tools {
-                nav.open(ref, verse: 16)
+                nav.open(ref, verse: 4, plan: nav.planContext)
                 try? await Task.sleep(nanoseconds: 700_000_000)
-                selected = [16]
+                selected = [4]
             }
-            if compare { compareTarget = VerseRef(book: ref.book, chapter: ref.chapter, verse: 16) }
+            if compare { compareTarget = VerseRef(book: ref.book, chapter: ref.chapter, verse: 4) }
             if listen { startAudio() }
+            // `-showEnd YES`: Ende des Kapitels, eben gelesen.
+            if end {
+                ReadingLog.read([ref], in: context)
+                nav.open(ref, verse: verses.last?.0, plan: nav.planContext)
+            }
         }
     }
 
     // MARK: Kopf
 
     private var header: some View {
-        HStack(spacing: 4) {
-            Button { nav.leaveReader() } label: {
-                HStack(spacing: 2) {
-                    Image(systemName: "chevron.left").font(.subheadline.weight(.semibold))
-                    Text(T("tab.\(nav.returnTab)")).lineLimit(1)
-                }
-                .font(.subheadline.weight(.bold))
-                .foregroundStyle(Palette.accent)
-                .frame(minHeight: 44)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            Spacer(minLength: 4)
+        ZStack {
             Button { showPicker = true } label: {
-                HStack(spacing: 4) {
-                    Text(ref.label)
-                        .font(AppFont.head(18, relativeTo: .headline).weight(.bold))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                    Image(systemName: "chevron.down").font(.footnote.weight(.semibold))
+                HStack(spacing: 5) {
+                    Text(ref.label).lineLimit(1).minimumScaleFactor(0.6)
+                    Image(systemName: "chevron.down").font(.footnote.weight(.semibold)).accessibilityHidden(true)
                 }
+                .font(.body.weight(.semibold))
                 .foregroundStyle(Palette.ink)
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(T("reader.choose", ref.label))
-            Spacer(minLength: 4)
-            Menu {
-                Button { fontSize = min(28, fontSize + 2) } label: { Label(T("reader.font.bigger"), systemImage: "plus") }
-                Button { fontSize = max(15, fontSize - 2) } label: { Label(T("reader.font.smaller"), systemImage: "minus") }
-            } label: {
-                Text("Aa").font(.body.weight(.bold)).frame(width: 38, height: 44)
+            .padding(.horizontal, 104)
+            HStack(spacing: 8) {
+                RoundButton(symbol: "chevron.left", label: T("common.back")) { nav.leaveReader() }
+                Spacer(minLength: 0)
+                RoundButton(symbol: audio.state == .idle ? "speaker.wave.2" : "speaker.slash",
+                            label: T(audio.state == .idle ? "audio.start" : "audio.stop")) {
+                    if audio.state == .idle { startAudio() } else { audio.stop() }
+                }
+                textMenu
             }
-            .accessibilityLabel(T("settings.font"))
-            Button { if audio.state == .idle { startAudio() } else { audio.stop() } } label: {
-                Image(systemName: audio.state == .idle ? "speaker.wave.2" : "speaker.slash")
-                    .font(.body.weight(.semibold)).frame(width: 38, height: 44)
-            }
-            .accessibilityLabel(T(audio.state == .idle ? "audio.start" : "audio.stop"))
-            Button { showSearch = true } label: {
-                Image(systemName: "magnifyingglass").font(.body.weight(.semibold)).frame(width: 38, height: 44)
-            }
-            .accessibilityLabel(T("search.title"))
         }
-        .foregroundStyle(Palette.ink)
-        .padding(.horizontal, 14)
+        .padding(.horizontal, 16)
+        .frame(height: 56)
     }
 
-    /// Kapitelanfang: die Zahl groß in der Leseschrift, an derselben Kante wie der Text; rechts leise die Übersetzung.
+    /// „Aa“: Schriftgröße und Übersetzung.
+    private var textMenu: some View {
+        Menu {
+            Button { fontSize = min(28, fontSize + 2) } label: { Label(T("reader.font.bigger"), systemImage: "plus") }
+            Button { fontSize = max(15, fontSize - 2) } label: { Label(T("reader.font.smaller"), systemImage: "minus") }
+            Picker(T("settings.translation"), selection: $translationRaw) {
+                ForEach(Translation.allCases) { Text($0.title).tag($0.rawValue) }
+            }
+            .pickerStyle(.menu)
+        } label: {
+            RoundGlyph(text: "Aa")
+        }
+        .accessibilityLabel(T("settings.font"))
+    }
+
+    /// Kapitelanfang: die Zahl groß an derselben Kante wie der Text, rechts klein das Buch mit den Blättern des Tages, darunter
+    /// der Stand im Plan und die Übersetzung.
     private var opening: some View {
-        AdaptiveStack(alignment: .firstTextBaseline, spacing: 12) {
-            Text("\(ref.chapter)")
-                .font(AppFont.scripture(64, relativeTo: .largeTitle))
-                .foregroundStyle(Palette.ink)
-                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                .fixedSize()
-                .accessibilityLabel(ref.label)
-                .accessibilityAddTraits(.isHeader)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            translationMenu
+        let step = planStep
+        return VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .bottom, spacing: 12) {
+                Text("\(ref.chapter)")
+                    .font(.system(size: 64 * min(scale, 1.5), weight: .light))
+                    .foregroundStyle(Palette.ink)
+                    .fixedSize()
+                    .accessibilityLabel(ref.label)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 0)
+                if let step { miniBook(step) }
+            }
+            AdaptiveStack(spacing: 12) {
+                if let step {
+                    Text(step.dayDone ? T("week.read") : step.text)
+                        .font(.footnote)
+                        .foregroundStyle(Palette.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if !stacksNumbers { Spacer(minLength: 0) }
+                translationMenu
+            }
         }
         .padding(.leading, textIndent)
-        .padding(.top, 4)
-        .padding(.bottom, 6)
+        .padding(.top, 2)
+        .padding(.bottom, 12)
+    }
+
+    /// Die Kapitel des Tages im Kleinen; Tipp öffnet „Dein Buch“.
+    private func miniBook(_ step: PlanStep) -> some View {
+        let isDone = isRead
+        let leaves = step.chapters.map { chapter in
+            BookLeaf(ref: chapter, state: step.done.contains(chapter) || (chapter == ref && isDone) ? .read : (chapter == ref ? .now : .open))
+        }
+        return OpenBook(read: [], leaves: Array(leaves.prefix(BookLeaf.most)), place: ref, height: 62, bodyHeight: 26, spread: 0.36, top: 8,
+                        drop: 6, onTap: { showBook = true })
+            .frame(width: 132)
+            .id(isDone)
+            .transition(.opacity)
+            .animation(.easeOut(duration: 0.6), value: isDone)
     }
 
     /// Übersetzung, antippen zum Wechseln.
@@ -273,14 +310,12 @@ struct ReaderView: View {
                 ForEach(Translation.allCases) { Text($0.title).tag($0.rawValue) }
             }
         } label: {
-            HStack(spacing: 4) {
-                Text(translation.title)
-                Image(systemName: "chevron.down").font(.footnote.weight(.semibold))
-            }
-            .font(.footnote)
-            .foregroundStyle(Palette.muted)
-            .frame(minHeight: 44)
-            .contentShape(Rectangle())
+            Text(translation.title)
+                .font(.footnote)
+                .foregroundStyle(Palette.muted)
+                .multilineTextAlignment(.leading)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
         }
         .accessibilityLabel(T("settings.translation"))
         .accessibilityValue(translation.title)
@@ -290,8 +325,10 @@ struct ReaderView: View {
 
     private struct PlanStep {
         let context: AppNav.PlanContext
-        let title: String
         let text: String
+        /// Alle Kapitel des Tages und welche davon gelesen sind.
+        let chapters: [ChapterRef]
+        let done: Set<ChapterRef>
         /// Nächstes offenes Kapitel des Tages; `nil` = dieses ist das letzte.
         let next: ChapterRef?
         let dayDone: Bool
@@ -305,22 +342,9 @@ struct ReaderView: View {
         guard let enrollment = enrollments.first(where: { $0.planID == ctx.planID && $0.finishedAt == nil }) else { return nil }
         let order = Array(chapters[(index + 1)...]) + Array(chapters[..<index])
         let next = order.first { !enrollment.isPartDone(day: ctx.day, $0) }
-        return PlanStep(context: ctx, title: plan.title, text: T("reader.planStep", ctx.day + 1, index + 1, chapters.count),
+        let done = Set(chapters.filter { enrollment.isPartDone(day: ctx.day, $0) })
+        return PlanStep(context: ctx, text: T("reader.planStep", ctx.day + 1, index + 1, chapters.count), chapters: chapters, done: done,
                         next: next, dayDone: enrollment.completedDays.contains(ctx.day))
-    }
-
-    /// Nur eine leise Zeile über dem Text; der Knopf dazu steht am Ende des Kapitels.
-    private func planLine(_ step: PlanStep) -> some View {
-        HStack(spacing: 8) {
-            Text(step.title).fontWeight(.semibold).foregroundStyle(Palette.ink).lineLimit(1)
-            Spacer(minLength: 8)
-            Text(step.dayDone ? T("week.read") : step.text).foregroundStyle(Palette.muted).lineLimit(1).layoutPriority(1)
-        }
-        .font(.footnote)
-        .minimumScaleFactor(0.8)
-        .padding(.horizontal, 24)
-        .frame(minHeight: 28)
-        .accessibilityElement(children: .combine)
     }
 
     // MARK: Ende des Kapitels
@@ -342,11 +366,12 @@ struct ReaderView: View {
                 }
                 .transition(.opacity)
                 .accessibilityElement(children: .combine)
+                .padding(.leading, textIndent)
             }
+            // Der Knopf geht über die ganze Breite, wie auf jeder anderen Seite.
             nextButton
         }
         .animation(.easeOut(duration: 0.6), value: isRead)
-        .padding(.leading, textIndent)
         .padding(.top, 28)
     }
 
@@ -369,7 +394,7 @@ struct ReaderView: View {
                 Text(T("reader.next", next.label))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
-                    .frame(maxWidth: .infinity, minHeight: 50)
+                    .frame(maxWidth: .infinity, minHeight: 54)
             }
             .buttonStyle(.outline)
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
@@ -567,18 +592,25 @@ struct ReaderView: View {
         HStack(spacing: 10) {
             chapterStep(-1)
             Button { showPicker = true } label: {
-                LeafStrip(count: Bible.book(ref.book)?.chapters ?? 1, filled: readHere, current: ref.chapter - 1, tabs: marksHere)
-                    .frame(minHeight: 44)
-                    .contentShape(Rectangle())
+                VStack(spacing: 2) {
+                    LeafStrip(count: Bible.book(ref.book)?.chapters ?? 1, filled: readHere, current: ref.chapter - 1, tabs: marksHere)
+                    Text(T("reader.chapterOf", ref.chapter, Bible.book(ref.book)?.chapters ?? ref.chapter))
+                        .font(.caption)
+                        .monospacedDigit()
+                        .foregroundStyle(Palette.muted)
+                }
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(T("reader.choose", ref.label))
-            .accessibilityValue("\(ref.chapter) / \(Bible.book(ref.book)?.chapters ?? ref.chapter)")
+            .accessibilityValue(T("reader.chapterOf", ref.chapter, Bible.book(ref.book)?.chapters ?? ref.chapter))
             chapterStep(1)
         }
-        .padding(.horizontal, 14)
-        .padding(.top, 2)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 6)
         .background(Palette.paper)
+        .overlay(alignment: .top) { Rectangle().fill(Palette.line).frame(height: 1) }
     }
 
     /// Gelesene Kapitel dieses Buchs (0-basiert).
@@ -643,104 +675,115 @@ struct ReaderView: View {
         let now = chapterMarks
         return selected.compactMap { now[$0] }
     }
-    private var hasHighlight: Bool { selectedMarks.contains(where: \.isHighlighted) }
     /// Farbe, die alle gewählten Verse schon tragen.
     private var chosenColor: Int? {
         let colors = Set(selectedMarks.filter(\.isHighlighted).map { min($0.colorIndex, MarkColor.all.count - 1) })
         return colors.count == 1 && selectedMarks.count == selected.count ? colors.first : nil
     }
 
+    /// Raster mit fünf Farben und fünf Befehlen, alle benannt; bei großer Schrift Farben zweispaltig, Befehle untereinander.
     private var inlineTools: some View {
-        VStack(spacing: 8) {
-            HStack(spacing: 0) {
-                ForEach(MarkColor.all.indices, id: \.self) { i in
-                    Button { setColor(i) } label: {
-                        // Farbfeld wie der Strich im Text; die schon gewählte Farbe trägt einen Haken.
-                        RoundedRectangle(cornerRadius: 5, style: .continuous).fill(MarkColor.all[i])
-                            .overlay(alignment: .bottom) { Rectangle().fill(MarkColor.tab(i)).frame(height: 4) }
-                            .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
-                            .overlay {
-                                if chosenColor == i {
-                                    Image(systemName: "checkmark").font(.footnote.weight(.bold)).foregroundStyle(Palette.ink)
-                                }
-                            }
-                            .frame(width: 32, height: 28)
-                            .frame(width: 42, height: 44)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(T(MarkColor.nameKeys[i]))
-                    .accessibilityAddTraits(chosenColor == i ? .isSelected : [])
-                }
-                // Entfernen nur, wo es etwas zu entfernen gibt.
-                if hasHighlight {
-                    Button { setColor(-1) } label: {
-                        Image(systemName: "eraser").font(.body).foregroundStyle(Palette.ink)
-                            .frame(width: 42, height: 44)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(T("color.none"))
-                }
-                Spacer(minLength: 4)
-                Text(selected.count == 1
-                     ? T("audio.verse", selectedRefs.first.map { Numbering.shortLabel($0, in: translation) } ?? "")
-                     : T("reader.verses", selected.count))
-                    .font(.footnote)
-                    .foregroundStyle(Palette.muted)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                    .barSize()
+        VStack(alignment: .leading, spacing: 0) {
+            if stacksTools { toolsTitle }
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 0), count: stacksTools ? 2 : 5), spacing: 0) {
+                ForEach(MarkColor.all.indices, id: \.self) { i in colorTool(i) }
+                if !stacksTools { actions }
             }
-            // Bei sehr großer Schrift untereinander statt nebeneinander (Bedingung der Design-Abstimmung).
-            let actions: AnyLayout = stacksTools
-                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
-                : AnyLayout(HStackLayout(spacing: 0))
-            actions {
-                barAction("note.text", T("action.note")) { openNote() }
-                barAction("bookmark", T("action.bookmark")) { toggleBookmark() }
-                barAction(copied ? "checkmark" : "doc.on.doc", T("action.copy")) {
-                    UIPasteboard.general.string = selectedText
-                    copied = true
-                    Haptics.success()
-                    Task { try? await Task.sleep(nanoseconds: 1_200_000_000); copied = false }
-                }
-                if selected.count == 1 {
-                    barAction("rectangle.split.1x2", T("action.compare")) { compareTarget = selectedRefs.first }
-                }
-                ShareLink(item: selectedText) {
-                    actionLabel("square.and.arrow.up", T("action.share"))
-                }
-                .frame(maxWidth: .infinity, alignment: stacksTools ? .leading : .center)
-            }
+            if stacksTools { actions }
         }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 8)
-        .background(Palette.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .padding(.leading, stacksNumbers ? 0 : 6)
-        .padding(.vertical, 8)
+        .padding(stacksTools ? 12 : 6)
+        .background(Palette.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .padding(.horizontal, stacksTools ? -8 : -6)
+        .padding(.top, 8)
+        // Abstand zur Leiste darunter, wenn bis hierher gerollt wird.
+        .padding(.bottom, 14)
     }
 
-    private func barAction(_ symbol: String, _ title: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) { actionLabel(symbol, title) }
+    /// Bei großer Schrift kann der Versanfang oben aus dem Bild sein: Hier steht, zu welchem Vers die Werkzeuge gehören.
+    private var toolsTitle: some View {
+        let first = selectedRefs.first
+        let label = selected.count == 1
+            ? T("audio.verse", first.map { Numbering.shortLabel($0, in: translation) } ?? "")
+            : T("reader.verses", selected.count)
+        let start = first.flatMap { Bible.text(translation)?.text($0) } ?? ""
+        return VStack(alignment: .leading, spacing: 0) {
+            Text(label).font(.headline).foregroundStyle(Palette.accent)
+            Text(start).font(AppFont.scripture(17)).foregroundStyle(Palette.muted).lineLimit(1)
+        }
+        .titleSize()
+        .padding(.bottom, 6)
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Farbfeld genau wie der Strich im Text. Die gewählte Farbe trägt einen Haken; nochmals antippen entfernt sie.
+    private func colorTool(_ i: Int) -> some View {
+        let isChosen = chosenColor == i
+        let shape = RoundedRectangle(cornerRadius: 7, style: .continuous)
+        return Button { setColor(isChosen ? -1 : i) } label: {
+            toolCell(T(MarkColor.nameKeys[i])) {
+                shape.fill(MarkColor.all[i])
+                    .overlay { shape.strokeBorder(MarkColor.tab(i), lineWidth: 1.5) }
+                    .overlay {
+                        if isChosen { Image(systemName: "checkmark").font(.system(size: 14, weight: .bold)).foregroundStyle(Palette.ink) }
+                    }
+                    .frame(width: 40, height: 26)
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(isChosen ? T("color.none") : T(MarkColor.nameKeys[i]))
+        .accessibilityAddTraits(isChosen ? .isSelected : [])
+    }
+
+    @ViewBuilder
+    private var actions: some View {
+        // Die Gratis-Grenze steht schon am Knopf, nicht erst nach dem Tippen.
+        action("pencil", needsPlusForNote ? "\(T("action.note")) · Plus" : T("action.note")) { openNote() }
+        action("bookmark", T("action.bookmark")) { toggleBookmark() }
+        action(copied ? "checkmark" : "doc.on.doc", T("action.copy")) { copySelection() }
+        action("rectangle.split.1x2", T("action.compare")) { compareTarget = selectedRefs.first }
+            .disabled(selected.count != 1)
+            .opacity(selected.count == 1 ? 1 : 0.4)
+        ShareLink(item: selectedText) { symbolCell("square.and.arrow.up", T("action.share")) }
             .buttonStyle(.plain)
-            .frame(maxWidth: .infinity, alignment: stacksTools ? .leading : .center)
+    }
+
+    private func action(_ symbol: String, _ title: String, run: @escaping () -> Void) -> some View {
+        Button(action: run) { symbolCell(symbol, title) }.buttonStyle(.plain)
     }
 
     /// Ab hier passen die fünf Wörter nicht mehr nebeneinander.
     private var stacksTools: Bool { dynamicTypeSize >= .xxLarge }
 
-    /// Symbol über dem Wort; untereinander gestellt steht das Wort neben dem Symbol.
-    private func actionLabel(_ symbol: String, _ title: String) -> some View {
-        let layout: AnyLayout = stacksTools ? AnyLayout(HStackLayout(spacing: 12)) : AnyLayout(VStackLayout(spacing: 3))
+    private func symbolCell(_ symbol: String, _ title: String) -> some View {
+        toolCell(title) {
+            Image(systemName: symbol).font(.system(size: 21)).frame(width: 40, height: 26).accessibilityHidden(true)
+        }
+    }
+
+    /// Zeichen über dem Wort (68 hoch); bei großer Schrift das Wort daneben (60 hoch), Farben und Befehle gleich groß.
+    private func toolCell<Sign: View>(_ title: String, @ViewBuilder sign: () -> Sign) -> some View {
+        let layout: AnyLayout = stacksTools ? AnyLayout(HStackLayout(spacing: 12)) : AnyLayout(VStackLayout(spacing: 6))
         return layout {
-            Image(systemName: symbol).font(.system(size: 20)).frame(width: 28).accessibilityHidden(true)
-            Text(title).font(stacksTools ? .body : .footnote).lineLimit(1).minimumScaleFactor(0.8)
+            sign()
+            Text(title)
+                .font(stacksTools ? .body : .caption)
+                .lineLimit(1)
+                .minimumScaleFactor(stacksTools ? 0.6 : 0.75)
         }
         .foregroundStyle(Palette.ink)
-        .padding(.leading, stacksTools ? 8 : 0)
-        .frame(minWidth: 52, minHeight: 48)
+        .titleSize()
+        .frame(maxWidth: .infinity, minHeight: stacksTools ? 60 : 68, alignment: stacksTools ? .leading : .center)
         .contentShape(Rectangle())
+    }
+
+    private func copySelection() {
+        UIPasteboard.general.string = selectedText
+        copied = true
+        Haptics.success()
+        Task {
+            try? await Task.sleep(nanoseconds: 1_200_000_000)
+            copied = false
+        }
     }
 
     private func mark(for ref: VerseRef) -> VerseMark {
@@ -780,11 +823,15 @@ struct ReaderView: View {
         selected = []
     }
 
+    /// Eine neue Notiz ginge über die Gratis-Grenze; vorhandene dürfen immer weiter bearbeitet werden.
+    private var needsPlusForNote: Bool {
+        guard let first = selectedRefs.first, !(marks.first { $0.ref == first }?.hasNote ?? false) else { return false }
+        return FreeLimits.isReached(marks.filter(\.hasNote).count, FreeLimits.notes, hasAccess: core.purchases.hasAccess)
+    }
+
     private func openNote() {
         guard let first = selectedRefs.first else { return }
-        let noteCount = marks.filter(\.hasNote).count
-        let hasNote = marks.first { $0.ref == first }?.hasNote ?? false
-        if !core.purchases.hasAccess && !hasNote && noteCount >= FreeLimits.notes {
+        if needsPlusForNote {
             showPlus = true
             return
         }
@@ -830,7 +877,7 @@ struct NoteEditor: View {
     private var existing: VerseMark? { marks.first { $0.ref == ref } }
 
     var body: some View {
-        NavigationStack {
+        ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 Text(Bible.textOrNote(ref, in: translation))
                     .font(AppFont.scripture(17))
@@ -841,27 +888,23 @@ struct NoteEditor: View {
                     .scrollContentBackground(.hidden)
                     .padding(8)
                     .frame(minHeight: 180)
-                    .background(Palette.card, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Palette.line))
+                    .background(Palette.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
                     .accessibilityLabel(T("note.field"))
                 Text(T("note.private")).font(.footnote).foregroundStyle(Palette.muted)
-                Spacer()
             }
-            .padding(20)
-            .paperBackground()
-            .navigationTitle(ref.label)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) { Button(T("common.save")) { save() }.fontWeight(.semibold) }
-            }
-            .onAppear {
-                draft = existing?.note ?? ""
-                focused = true
-            }
+            .padding(24)
+        }
+        .sheetPage(ref.label) { dismiss() }
+        .bottomAction {
+            Button(action: save) { Text(T("common.save")).frame(maxWidth: .infinity, minHeight: 54) }
+                .buttonStyle(.ink)
         }
         .tint(Palette.accent)
-        // Geänderte Notiz: Herunterwischen verwirft nichts, dafür gibt es „Abbrechen“ und „Sichern“.
+        .onAppear {
+            draft = existing?.note ?? ""
+            focused = true
+        }
+        // Geänderte Notiz: Herunterwischen verwirft nichts, dafür gibt es das Kreuz und „Sichern“.
         .interactiveDismissDisabled(isChanged)
     }
 
@@ -891,33 +934,28 @@ struct CompareView: View {
     @State private var rows: [(Translation, String)] = []
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: 0) {
-                    ForEach(rows, id: \.0) { translation, text in
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text(translation.title).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
-                            Text(text)
-                                .font(AppFont.scripture(18))
-                                .lineSpacing(4)
-                                .foregroundStyle(Palette.ink)
-                                .fixedSize(horizontal: false, vertical: true)
-                                .textSelection(.enabled)
-                            Text(ref.label(in: translation)).font(.footnote).foregroundStyle(Palette.muted)
-                        }
-                        .padding(.vertical, 16)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .hairlineBelow()
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 0) {
+                ForEach(rows, id: \.0) { translation, text in
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(translation.title).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
+                        Text(text)
+                            .font(AppFont.scripture(18))
+                            .lineSpacing(4)
+                            .foregroundStyle(Palette.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .textSelection(.enabled)
+                        Text(ref.label(in: translation)).font(.footnote).foregroundStyle(Palette.muted)
                     }
+                    .padding(.vertical, 16)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .hairlineBelow()
                 }
-                .padding(.horizontal, 20)
-                .padding(.bottom, 24)
             }
-            .paperBackground()
-            .navigationTitle(ref.label)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { dismiss() } } }
+            .padding(.horizontal, 24)
+            .padding(.bottom, 24)
         }
+        .sheetPage(ref.label) { dismiss() }
         .tint(Palette.accent)
         .task {
             let target = ref

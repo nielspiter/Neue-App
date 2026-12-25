@@ -79,6 +79,12 @@ final class PlanEnrollment {
             ?? own.max { ($0.finishedAt ?? .distantPast) < ($1.finishedAt ?? .distantPast) }
     }
 
+    /// Der Plan für „Heute“: zuerst einer, der heute fällig ist, sonst der erste laufende.
+    static func forToday(_ all: [PlanEnrollment], now: Date) -> PlanEnrollment? {
+        let running = all.filter { $0.finishedAt == nil && $0.plan != nil }
+        return running.first { $0.progress.isDue(now: now) } ?? running.first
+    }
+
     var progress: PlanProgress {
         PlanProgress(length: plan?.length ?? 0, startDate: start(), completed: Set(completedDays))
     }
@@ -93,6 +99,13 @@ final class PlanEnrollment {
         completedDays.removeAll { $0 == day }
         doneParts.removeAll { $0.hasPrefix("\(day):") }
         finishedAt = nil
+    }
+
+    /// Nimmt ein einzelnes Kapitel eines geschafften Tages zurück; die übrigen bleiben abgehakt.
+    private func reopenPart(day: Int, _ ref: ChapterRef) {
+        let others = (plan?.days[safe: day]?.chapters ?? []).filter { $0 != ref }
+        reopen(day: day)
+        doneParts.append(contentsOf: others.map { PlanParts.key(day: day, $0) })
     }
 
     /// Alle Kapitel, die in diesem Plan schon gelesen sind.
@@ -115,7 +128,10 @@ final class PlanEnrollment {
     /// Hakt ein Kapitel ab (oder wieder auf). `true`, wenn damit der ganze Tag geschafft ist.
     @discardableResult
     func togglePart(day: Int, _ ref: ChapterRef) -> Bool {
-        guard !completedDays.contains(day) else { return false }
+        if completedDays.contains(day) {
+            reopenPart(day: day, ref)
+            return false
+        }
         let key = PlanParts.key(day: day, ref)
         if let i = doneParts.firstIndex(of: key) {
             doneParts.remove(at: i)
@@ -340,9 +356,9 @@ enum Prefs {
         return ChapterRef(book: book, chapter: min(max(1, chapter), info.chapters))
     }
 
-    static func setLastChapter(_ ref: ChapterRef) {
-        UserDefaults.standard.set(ref.book, forKey: lastBookKey)
-        UserDefaults.standard.set(ref.chapter, forKey: lastChapterKey)
+    static func setLastChapter(_ ref: ChapterRef, defaults: UserDefaults = .standard) {
+        defaults.set(ref.book, forKey: lastBookKey)
+        defaults.set(ref.chapter, forKey: lastChapterKey)
     }
 }
 
@@ -351,4 +367,7 @@ enum FreeLimits {
     static let notes = 5
     static let activePlans = 1
     static let prayers = 1
+
+    /// Ist die Grenze erreicht? Dann steht „Plus“ schon da, bevor jemand tippt.
+    static func isReached(_ count: Int, _ limit: Int, hasAccess: Bool) -> Bool { !hasAccess && count >= limit }
 }

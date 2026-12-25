@@ -192,7 +192,6 @@ enum Palette {
     /// Platzhalter und Kleingedrucktes (4,8:1 auf Weiß, 8,1:1 auf Dunkel).
     static let hint = dynamic(0x6B7280, 0xA1A6B3)
     /// Karten der Einstellungen.
-    static let panel = dynamic(0xF5F7FA, 0x16171C)
     /// Nur „Alle Daten löschen“.
     static let danger = dynamic(0xB3261E, 0xFF8A80)
     /// Leerer Teil von Balken (Schrift 14 % auf Grund).
@@ -209,6 +208,10 @@ enum Palette {
     static let cover = dynamic(0x2D3A9E, 0x4C5AC4)
     /// Goldschnitt: heißt überall „gelesen“, nie etwas anderes und nie für Text.
     static let gold = dynamic(0xD39A2D, 0xE0AC4E)
+    /// Haken über einem gelesenen Blatt: dunkler als der Goldschnitt, damit er auf Weiß klar zu sehen ist (3,9:1).
+    static let goldTick = dynamic(0xA87412, 0xE0AC4E)
+    /// Füllung zwischen den Blättern, nur auf „Tag geschafft“.
+    static let glow = dynamic(0xFFC83D, 0xFFC83D)
     /// Haken auf Gold (7,5:1).
     static let onGold = dynamic(0x111318, 0x0B0B0F)
     /// Gewählter Vers (Indigo 16 % auf Grund).
@@ -236,9 +239,9 @@ enum MarkColor {
         Palette.dynamic(0xF9D6E0, 0x552A3D),
         Palette.dynamic(0xE3D8F8, 0x41325F)
     ]
-    /// Dieselben Farben kräftiger, für die kleinen Reiter am Buch. Gelb ist heller und grünlicher als der Goldschnitt.
+    /// Dieselben Farben kräftiger, für die kleinen Reiter am Buch. Gelb ist grünlicher als der Goldschnitt.
     private static let tabs: [Color] = [
-        Palette.dynamic(0xE8C916, 0xF0DA4A),
+        Palette.dynamic(0xD6B400, 0xF0DA4A),
         Palette.dynamic(0x3E9E6C, 0x6FBF93),
         Palette.dynamic(0x5566D6, 0x8E9BFF),
         Palette.dynamic(0xCF5E84, 0xE58AA8),

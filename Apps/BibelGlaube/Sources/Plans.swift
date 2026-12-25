@@ -6,11 +6,11 @@ struct PlanDay: Hashable, Sendable {
     let index: Int
     let chapters: [ChapterRef]
 
-    /// z. B. „Psalm 21–25“ oder „Johannes 3“ oder „Psalm 23 · Johannes 14“.
+    /// z. B. „Psalm 21 bis 25“ oder „Johannes 3“ oder „Psalm 23 · Johannes 14“.
     var label: String {
         guard let first = chapters.first else { return "" }
         if chapters.count > 1, chapters.allSatisfy({ $0.book == first.book }), let last = chapters.last {
-            return "\(Bible.book(first.book)?.name ?? first.book) \(first.chapter)–\(last.chapter)"
+            return ChapterRef.range(first.book, first.chapter, last.chapter)
         }
         return chapters.map(\.label).joined(separator: " · ")
     }
@@ -26,17 +26,6 @@ struct ReadingPlan: Identifiable, Hashable, Sendable {
 
     enum Topic: String, CaseIterable, Sendable {
         case start, comfort, hope, prayer, book, year
-        var titleKey: String { "topic.\(rawValue)" }
-        var symbol: String {
-            switch self {
-            case .start: return "leaf"
-            case .comfort: return "heart"
-            case .hope: return "sun.max"
-            case .prayer: return "hands.sparkles"
-            case .book: return "book.closed"
-            case .year: return "calendar"
-            }
-        }
     }
 
     var title: String { T(titleKey) }
@@ -93,6 +82,9 @@ enum PlanCatalog {
     ]
 
     static func plan(_ id: String) -> ReadingPlan? { all.first { $0.id == id } }
+
+    /// Für „Neuer Plan“: kurze Pläne zuerst.
+    static let byLength: [ReadingPlan] = all.sorted { ($0.length, $0.id) < ($1.length, $1.id) }
 }
 
 /// Fortschritt in einem Plan, ohne Speicher (reine Rechnung, getestet).
@@ -115,12 +107,20 @@ struct PlanProgress: Sendable {
         return min(max(0, days), max(0, length - 1))
     }
 
+    /// Tage vor heute, die noch offen sind (0-basiert). Der heutige Tag selbst zählt nicht als Rückstand.
+    func openDays(now: Date = CoreClock.now, calendar: Calendar = .current) -> [Int] {
+        guard length > 0 else { return [] }
+        return (0..<scheduledDay(now: now, calendar: calendar)).filter { !completed.contains($0) }
+    }
+
     /// Wie viele Tage bis heute noch offen sind.
-    func behind(now: Date = CoreClock.now, calendar: Calendar = .current) -> Int {
-        guard length > 0 else { return 0 }
-        let upTo = scheduledDay(now: now, calendar: calendar)
-        // Der heutige Tag selbst zählt nicht als Rückstand.
-        return (0..<upTo).filter { !completed.contains($0) }.count
+    func behind(now: Date = CoreClock.now, calendar: Calendar = .current) -> Int { openDays(now: now, calendar: calendar).count }
+
+    /// Tag, dessen Blätter im Buch stehen: der nächste offene; ist für heute alles gelesen, der zuletzt geschaffte.
+    func dayInBook(now: Date = CoreClock.now, calendar: Calendar = .current) -> Int? {
+        guard let day = currentDay else { return nil }
+        if isDue(now: now, calendar: calendar) { return day }
+        return completed.filter { $0 >= 0 && $0 < day }.max() ?? day
     }
 
     /// „Heute fällig“: Der nächste offene Tag ist nach Kalender heute oder früher dran.
@@ -148,41 +148,19 @@ enum PlanParts {
     }
 }
 
-/// Länge eines Plans für die Auswahl „Neuer Plan · nach Länge“.
-enum PlanLength: Int, CaseIterable, Sendable {
-    case week, weeks, month, long
-
-    var titleKey: String {
-        switch self {
-        case .week: return "plans.len.week"
-        case .weeks: return "plans.len.weeks"
-        case .month: return "plans.len.month"
-        case .long: return "plans.len.long"
-        }
-    }
-
-    /// Bis 7 Tage, bis 21 Tage, bis 45 Tage, länger.
-    static func of(days: Int) -> PlanLength {
-        switch days {
-        case ...7: return .week
-        case ...21: return .weeks
-        case ...45: return .month
-        default: return .long
-        }
-    }
-}
-
 extension Array {
     subscript(safe index: Int) -> Element? { indices.contains(index) ? self[index] : nil }
 }
 
-/// Wochenreihe eines Plans: sieben Tage, in denen der nächste offene Tag liegt. Reine Rechnung, getestet.
-enum PlanWeek {
-    static func days(length: Int, current: Int?) -> Range<Int> {
-        guard length > 0 else { return 0..<0 }
-        let focus = min(max(current ?? (length - 1), 0), length - 1)
-        let start = (focus / 7) * 7
-        return start..<min(length, start + 7)
+/// Offene Tage im Klartext statt nur ihrer Anzahl: „Tag 5 und 6 offen“. Reine Rechnung, getestet.
+enum OpenDays {
+    static func text(_ days: [Int]) -> String {
+        let numbers = days.sorted().map { $0 + 1 }
+        guard let first = numbers.first, let last = numbers.last else { return "" }
+        if numbers.count == 1 { return T("plans.open1", first) }
+        if numbers.count == 2 { return T("plans.open2", first, last) }
+        if last - first == numbers.count - 1 { return T("plans.openRange", first, last) }
+        return T("plans.openMany", numbers.count, first)
     }
 }
 
@@ -218,6 +196,9 @@ enum Shelf {
 
     /// Bücher, in denen mindestens ein Kapitel gelesen ist.
     static func started(read: Set<ChapterRef>) -> Int { Set(read.map(\.book)).count }
+
+    /// Bücher, von denen jedes Kapitel gelesen ist.
+    static func finished(read: Set<ChapterRef>) -> Int { fractions(read: read).filter { $0 >= 1 }.count }
 
     /// Welches Buch liegt unter dem Finger? Schmale Rücken sind nur 3 pt breit: Ein begonnenes Buch im Umkreis von 12 pt
     /// geht vor, sonst gilt das nächstliegende.

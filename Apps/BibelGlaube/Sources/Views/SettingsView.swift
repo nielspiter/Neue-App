@@ -4,82 +4,77 @@ import StoreKit
 import UIKit
 import PhotoCore
 
-/// Karte der Einstellungen: ruhige Fläche, alle Ecken gleich rund (Design-Aufgabe D7).
-struct SettingsCard<Content: View>: View {
+/// Abschnitt der Einstellungen: Überschrift und Zeilen mit Haarlinie, ohne Kasten.
+struct SettingsSection<Content: View>: View {
     var title: String?
     var footer: String?
     @ViewBuilder let content: Content
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            if let title { SectionLabel(title).padding(.leading, 16) }
-            VStack(spacing: 0) { content }
-                .background(Palette.panel, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-                .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        VStack(alignment: .leading, spacing: 0) {
+            if let title {
+                Text(title)
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(Palette.ink)
+                    .titleSize()
+                    .accessibilityAddTraits(.isHeader)
+            }
+            content
             if let footer {
                 Text(footer).font(.footnote).foregroundStyle(Palette.muted)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, 16)
+                    .padding(.top, 10)
             }
         }
-        .padding(.top, 20)
+        .padding(.top, 22)
     }
 }
 
-/// Zeile einer Karte: 52 pt, Symbol und Text aller Zeilen an derselben linken Kante. Passt der Wert nicht daneben
-/// (große Schrift, lange Namen), rutscht er unter den Titel.
-struct SettingsRow<Trailing: View>: View {
-    let symbol: String
+/// Zeile mit Bedienteil rechts (Schalter, Uhrzeit, Schriftgröße); bei großer Schrift steht es darunter.
+struct SettingsRow<Control: View>: View {
     let title: String
-    var value: String?
-    var color: Color = Palette.ink
-    /// Trennlinie über der Zeile (bei der ersten einer Karte aus).
-    var divided = true
-    @ViewBuilder let trailing: Trailing
+    @ViewBuilder let control: Control
 
     var body: some View {
-        HStack(spacing: 12) {
-            Image(systemName: symbol).font(.body).foregroundStyle(color == Palette.ink ? Palette.accent : color)
-                .frame(width: 26)
-                .accessibilityHidden(true)
-            if let value {
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 8) {
-                        Text(title).lineLimit(1)
-                        Spacer(minLength: 8)
-                        Text(value).foregroundStyle(Palette.muted).lineLimit(1)
-                    }
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(title)
-                        Text(value).font(.subheadline).foregroundStyle(Palette.muted)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                }
-            } else {
-                Text(title).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+        AdaptiveStack(spacing: 12) {
+            Text(title).font(.body).foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            control
+        }
+        .padding(.vertical, 5)
+        .frame(minHeight: 54)
+        .hairlineBelow()
+    }
+}
+
+/// Datenschutz im Klartext, hinter der Zeile in den Einstellungen.
+struct PrivacyPage: View {
+    @Environment(CoreServices.self) private var core
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                Text(T("core.settings.privacy.title")).font(.title2.weight(.semibold)).foregroundStyle(Palette.ink).titleSize()
+                    .accessibilityAddTraits(.isHeader)
+                Text(T("core.settings.privacy.body")).font(.body).foregroundStyle(Palette.ink)
+                Text(T("core.settings.consent.none")).font(.body).foregroundStyle(Palette.muted)
+                Text(T("me.private")).font(.body).foregroundStyle(Palette.muted)
+                Button { openURL(core.config.legal.privacy) } label: { LinkLabel(T("core.consent.privacyOf")) }
+                    .buttonStyle(.plain)
             }
-            trailing
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 24)
+            .padding(.top, 12)
+            .padding(.bottom, 28)
         }
-        .font(AppFont.text(17))
-        .foregroundStyle(color)
-        .padding(.horizontal, 16)
-        .padding(.vertical, 6)
-        .frame(maxWidth: .infinity, minHeight: 52)
-        .overlay(alignment: .top) {
-            if divided { Rectangle().fill(Palette.line).frame(height: 1).padding(.leading, 54) }
-        }
-        .contentShape(Rectangle())
+        .subPage(CoreText.current("settings.privacy"))
     }
 }
 
-extension SettingsRow where Trailing == EmptyView {
-    init(symbol: String, title: String, value: String? = nil, color: Color = Palette.ink, divided: Bool = true) {
-        self.init(symbol: symbol, title: title, value: value, color: color, divided: divided) { EmptyView() }
-    }
-}
-
-/// Einstellungen: zuerst Sprache und Lesen, das Abo als letzte Gruppe mit drei gleich hohen Zeilen. Eigene Seite der App,
+/// Einstellungen: Lesen, Abo, Datenschutz, Sammlung, Hilfe, Rechtliches und ganz unten „Alle Daten löschen“. Eigene Seite der App,
 /// weil der Abo-Block des Kerns ein farbiges Band mit festem Funkel-Symbol ist (Wunsch an den Kern in APP.md). Inhalt und
 /// Pflichtteile sind dieselben: Abo verwalten, Käufe wiederherstellen, Datenschutz, alles löschen, Hilfe, Rechtliches.
 struct SettingsPage: View {
@@ -127,14 +122,15 @@ struct SettingsPage: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     reading
-                    collection
+                    subscription.id(Self.subscriptionID)
                     privacy
+                    collection
                     help
                     legal
-                    subscription.id(Self.subscriptionID)
+                    deletion
                     versionLine
                 }
-                .padding(.horizontal, 16)
+                .padding(.horizontal, 24)
                 .padding(.bottom, 32)
             }
             .task {
@@ -145,9 +141,7 @@ struct SettingsPage: View {
             }
         }
         .buttonStyle(.plain)
-        .paperBackground()
-        .navigationTitle(T("me.settings"))
-        .navigationBarTitleDisplayMode(.inline)
+        .subPage(T("me.settings"))
         .plusPage($showPlus)
         .manageSubscriptionsSheet(isPresented: $showManage)
         .confirmationDialog(CoreText.current("settings.delete.confirmTitle"), isPresented: $confirmDelete, titleVisibility: .visible) {
@@ -163,166 +157,151 @@ struct SettingsPage: View {
         }
     }
 
-    // MARK: Sprache und Lesen
+    // MARK: Lesen
 
     private var reading: some View {
-        SettingsCard {
+        SettingsSection(title: T("settings.reading")) {
+            Menu {
+                Picker(T("settings.translation"), selection: $translationRaw) {
+                    ForEach(Translation.allCases) { Text($0.title).tag($0.rawValue) }
+                }
+            } label: { row(T("settings.translation"), value: translation.title) }
+            fontSizeRow
             Menu {
                 Picker(T("settings.language"), selection: $language) {
                     Text(T("settings.language.system")).tag("")
                     ForEach(AppLang.codes, id: \.self) { Text(AppLang.nativeName($0)).tag($0) }
                 }
             } label: {
-                SettingsRow(symbol: "character.bubble", title: T("settings.language"),
-                            value: language.isEmpty ? T("settings.language.system") : AppLang.nativeName(language), divided: false) { menuArrow }
-            }
-            Menu {
-                Picker(T("settings.translation"), selection: $translationRaw) {
-                    ForEach(Translation.allCases) { Text($0.title).tag($0.rawValue) }
-                }
-            } label: {
-                SettingsRow(symbol: "globe", title: T("settings.translation"), value: translation.title) { menuArrow }
-            }
-            SettingsRow(symbol: "textformat.size", title: T("settings.fontSize", Int(fontSize))) {
-                Stepper(T("settings.fontSize", Int(fontSize)), value: $fontSize, in: 15...28, step: 1).labelsHidden()
-            }
-            SettingsRow(symbol: "bell", title: T("settings.reminder")) {
-                Toggle(T("settings.reminder"), isOn: Binding(get: { reminderOn }, set: { on in
-                    ReminderPlanner.set(on)
-                    Task { await ReminderPlanner.refresh() }
-                }))
-                .labelsHidden()
-                .tint(Palette.accent)
-            }
-            if reminderBlocked && !reminderOn {
-                ReminderBlockedNote().padding(.leading, 54).padding(.trailing, 16).padding(.bottom, 4)
-            }
-            if reminderOn {
-                SettingsRow(symbol: "clock", title: T("settings.reminderTime")) {
-                    DatePicker(T("settings.reminderTime"), selection: reminderDate, displayedComponents: .hourAndMinute).labelsHidden()
-                }
+                row(T("settings.language"), value: language.isEmpty ? T("settings.language.system") : AppLang.nativeName(language))
             }
             Menu {
                 Picker(T("settings.appearance"), selection: $appearance) {
                     ForEach(Self.appearanceKeys.indices, id: \.self) { Text(T(Self.appearanceKeys[$0])).tag($0) }
                 }
-            } label: {
-                SettingsRow(symbol: "moon", title: T("settings.appearance"),
-                            value: T(Self.appearanceKeys[min(max(0, appearance), 2)])) { menuArrow }
+            } label: { row(T("settings.appearance"), value: T(Self.appearanceKeys[min(max(0, appearance), 2)])) }
+            reminderRows
+        }
+    }
+
+    private var fontSizeRow: some View {
+        SettingsRow(title: T("settings.size")) {
+            HStack(spacing: 0) {
+                sizeButton("minus", T("reader.font.smaller"), isOn: fontSize > 15) { fontSize = max(15, fontSize - 1) }
+                Text("\(Int(fontSize))").font(.body).monospacedDigit().foregroundStyle(Palette.ink).frame(minWidth: 28)
+                sizeButton("plus", T("reader.font.bigger"), isOn: fontSize < 28) { fontSize = min(28, fontSize + 1) }
+            }
+            .padding(.trailing, -12)
+        }
+    }
+
+    private func sizeButton(_ symbol: String, _ label: String, isOn: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol).font(.system(size: 18, weight: .semibold))
+                .foregroundStyle(isOn ? Palette.accent : Palette.ring)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .disabled(!isOn)
+        .accessibilityLabel(label)
+        .accessibilityValue("\(Int(fontSize))")
+    }
+
+    @ViewBuilder
+    private var reminderRows: some View {
+        SettingsRow(title: T("settings.reminder")) {
+            Toggle(T("settings.reminder"), isOn: Binding(get: { reminderOn }, set: { on in
+                ReminderPlanner.set(on)
+                Task { await ReminderPlanner.refresh() }
+            }))
+            .labelsHidden()
+            .tint(Palette.accent)
+        }
+        if reminderBlocked && !reminderOn { ReminderBlockedNote().padding(.top, 8) }
+        if reminderOn {
+            SettingsRow(title: T("settings.reminderTime")) {
+                DatePicker(T("settings.reminderTime"), selection: reminderDate, displayedComponents: .hourAndMinute).labelsHidden()
             }
         }
     }
 
-    private var menuArrow: some View {
-        Image(systemName: "chevron.up.chevron.down").font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted)
-            .accessibilityHidden(true)
+    /// Einfache Zeile; der Pfeil steht nur, wo eine Auswahl oder Seite folgt.
+    private func row(_ title: String, value: String? = nil, arrow: Bool = true) -> some View {
+        LineRow(title: title, value: value, chevron: arrow).hairlineBelow()
     }
 
-    private var arrow: some View {
-        Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted)
-            .accessibilityHidden(true)
-    }
+    // MARK: Abo
 
-    // MARK: Sammlung
-
-    private var collection: some View {
-        SettingsCard(title: T("me.collection"), footer: T("me.private")) {
-            NavigationLink { MarkList(kind: .highlights) } label: {
-                SettingsRow(symbol: "highlighter", title: T("me.highlights"), divided: false) { arrow }
+    private var subscription: some View {
+        let isPremium = core.purchases.isPremium
+        return SettingsSection(title: CoreText.current("settings.subscription"),
+                               footer: CoreText.current(isPremium ? "settings.cancel.help" : "settings.cancel.helpFree")) {
+            if isPremium {
+                row(T("paywall.headline"), value: T("plus.active"), arrow: false)
+            } else if core.purchases.developerUnlock {
+                Button { core.purchases.setDeveloperUnlock(false) } label: { row(CoreText.current("settings.devOff"), arrow: false) }
+            } else {
+                Button { showPlus = true } label: { row(T("settings.plus")) }
             }
-            NavigationLink { MarkList(kind: .notes) } label: {
-                SettingsRow(symbol: "note.text", title: T("me.notes")) { arrow }
-            }
-            if !notes.isEmpty {
-                if core.purchases.hasAccess {
-                    ShareLink(item: NotesExport.text(notes, translation: translation)) {
-                        SettingsRow(symbol: "square.and.arrow.up", title: T("me.export"))
-                    }
-                } else {
-                    Button { showPlus = true } label: { SettingsRow(symbol: "lock", title: T("me.export"), value: "Plus") }
-                }
-            }
+            Button { Task { await restore() } } label: { row(CoreText.current("paywall.restore"), arrow: false) }
+                .disabled(isRestoring)
+            Button { showManage = true } label: { row(T("plus.manage")) }
         }
     }
 
-    // MARK: Datenschutz
+    // MARK: Datenschutz und Sammlung
 
     private var privacy: some View {
-        SettingsCard(title: CoreText.current("settings.privacy")) {
-            HStack(alignment: .top, spacing: 12) {
-                Image(systemName: "lock.iphone").foregroundStyle(Palette.accent).frame(width: 26).accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(T("core.settings.privacy.title")).font(.body.weight(.semibold)).foregroundStyle(Palette.ink)
-                    Text(T("core.settings.privacy.body")).font(.footnote).foregroundStyle(Palette.muted)
-                    Text(T("core.settings.consent.none")).font(.footnote).foregroundStyle(Palette.muted)
+        SettingsSection(title: CoreText.current("settings.privacy")) {
+            NavigationLink(value: MeRoute.privacy) { row(T("core.settings.privacy.title")) }
+            Button { openURL(core.config.legal.privacy) } label: { row(T("core.consent.privacyOf")) }
+        }
+    }
+
+    private var collection: some View {
+        SettingsSection(title: T("me.collection")) {
+            NavigationLink(value: MeRoute.highlights) { row(T("me.highlights")) }
+            NavigationLink(value: MeRoute.notes) { row(T("me.notes")) }
+            if !notes.isEmpty {
+                if core.purchases.hasAccess {
+                    ShareLink(item: NotesExport.text(notes, translation: translation)) { row(T("me.export")) }
+                } else {
+                    Button { showPlus = true } label: { row(T("me.export"), value: "Plus") }
                 }
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .padding(16)
-            Button { openURL(core.config.legal.privacy) } label: {
-                SettingsRow(symbol: "arrow.up.right.square", title: T("core.consent.privacyOf"))
-            }
-            Button { confirmDelete = true } label: {
-                SettingsRow(symbol: "trash", title: CoreText.current("settings.delete"), color: Palette.danger)
             }
         }
     }
 
-    // MARK: Hilfe und Rechtliches
+    // MARK: Hilfe, Rechtliches, Löschen
 
     private var help: some View {
-        SettingsCard(title: CoreText.current("settings.help")) {
+        SettingsSection(title: CoreText.current("settings.help")) {
             if let support = core.config.legal.support {
-                Button { openURL(support) } label: {
-                    SettingsRow(symbol: "questionmark.circle", title: CoreText.current("settings.support"), divided: false)
-                }
+                Button { openURL(support) } label: { row(CoreText.current("settings.support")) }
             }
             Button {
                 if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
-            } label: {
-                SettingsRow(symbol: "gearshape", title: T("core.settings.language"))
-            }
-            Button(action: restartIntro) {
-                SettingsRow(symbol: "arrow.counterclockwise", title: CoreText.current("settings.restartIntro"))
-            }
+            } label: { row(T("core.settings.language")) }
+            Button(action: restartIntro) { row(CoreText.current("settings.restartIntro"), arrow: false) }
         }
     }
 
     private var legal: some View {
-        SettingsCard(title: CoreText.current("settings.legal")) {
-            Button { openURL(core.config.legal.privacy) } label: {
-                SettingsRow(symbol: "hand.raised", title: CoreText.current("paywall.privacy"), divided: false)
-            }
-            Button { openURL(core.config.legal.terms) } label: {
-                SettingsRow(symbol: "doc.text", title: CoreText.current("paywall.terms"))
-            }
+        SettingsSection(title: CoreText.current("settings.legal")) {
+            Button { openURL(core.config.legal.privacy) } label: { row(CoreText.current("paywall.privacy")) }
+            Button { openURL(core.config.legal.terms) } label: { row(CoreText.current("paywall.terms")) }
         }
     }
 
-    // MARK: Abo (letzte Gruppe)
-
-    private var subscription: some View {
-        let isPremium = core.purchases.isPremium
-        return SettingsCard(title: CoreText.current("settings.subscription"),
-                            footer: CoreText.current(isPremium ? "settings.cancel.help" : "settings.cancel.helpFree")) {
-            if isPremium {
-                SettingsRow(symbol: "book", title: T("paywall.headline"), value: T("plus.active"), divided: false)
-            } else if core.purchases.developerUnlock {
-                Button { core.purchases.setDeveloperUnlock(false) } label: {
-                    SettingsRow(symbol: "bookmark.fill", title: CoreText.current("settings.devOff"), divided: false)
-                }
-            } else {
-                Button { showPlus = true } label: {
-                    SettingsRow(symbol: "book", title: T("paywall.headline"), value: T("plus.view"), divided: false)
-                }
-            }
-            Button { Task { await restore() } } label: {
-                SettingsRow(symbol: "arrow.clockwise", title: CoreText.current("paywall.restore"))
-            }
-            .disabled(isRestoring)
-            Button { showManage = true } label: { SettingsRow(symbol: "creditcard", title: T("plus.manage")) }
+    private var deletion: some View {
+        Button { confirmDelete = true } label: {
+            Text(CoreText.current("settings.delete"))
+                .font(.body)
+                .foregroundStyle(Palette.danger)
+                .frame(maxWidth: .infinity, minHeight: 54, alignment: .leading)
+                .contentShape(Rectangle())
         }
+        .padding(.top, 30)
     }
 
     private var versionLine: some View {

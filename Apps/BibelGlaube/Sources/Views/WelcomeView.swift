@@ -15,6 +15,7 @@ struct WelcomeView: View {
 
     private var isLargeType: Bool { typeSize.isAccessibilitySize }
 
+    private static let place = ChapterRef(book: "PSA", chapter: 23)
     /// Zum Zeigen: Anfang der Bibel bis Psalm 22 gelesen, dazu ein Evangelium.
     private static let example: Set<ChapterRef> = {
         let start = Bible.allChapters.prefix { $0 != ChapterRef(book: "PSA", chapter: 23) }
@@ -24,7 +25,8 @@ struct WelcomeView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                OpenBook(read: Self.example, places: [ChapterRef(book: "PSA", chapter: 23)], height: isLargeType ? 170 : 250, sweep: sweep)
+                OpenBook(read: Self.example, leaves: [BookLeaf(ref: Self.place)], place: Self.place, height: isLargeType ? 170 : 250,
+                         bodyHeight: isLargeType ? 110 : 170, top: 8, ribbonLabel: Self.place.label, sweep: sweep)
                     .accessibilityHidden(true)
                     .padding(.top, isLargeType ? 24 : 72)
                 Text(T("q.welcome.title"))
@@ -39,6 +41,11 @@ struct WelcomeView: View {
                     .foregroundStyle(Palette.muted)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 10)
+                if isLargeType {
+                    continueButton
+                        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                        .padding(.top, 24)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 24)
@@ -46,19 +53,21 @@ struct WelcomeView: View {
         }
         .scrollBounceBehavior(.basedOnSize)
         .statusBarCover()
-        .bottomAction {
-            Button {
-                Haptics.tap()
-                onContinue()
-            } label: {
-                Text(CoreText.current("common.continue")).frame(maxWidth: .infinity, minHeight: 54)
-            }
-            .buttonStyle(.ink)
-        }
+        .bottomAction(isFixed: !isLargeType) { continueButton }
         .paperBackground()
         .onAppear {
             guard sweep == 0 else { return }
             if reduceMotion { sweep = 1 } else { withAnimation(.easeInOut(duration: 1.4)) { sweep = 1 } }
         }
+    }
+
+    private var continueButton: some View {
+        Button {
+            Haptics.tap()
+            onContinue()
+        } label: {
+            Text(CoreText.current("common.continue")).frame(maxWidth: .infinity, minHeight: 54)
+        }
+        .buttonStyle(.ink)
     }
 }

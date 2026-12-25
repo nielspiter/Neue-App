@@ -68,7 +68,7 @@ enum PlusText {
 
 /// Bezahlseite „Lucevia Plus“: Das aufgeschlagene Buch zeigt, was Plus bringt, nämlich mehrere stehende Blätter für mehrere
 /// Pläne (die eigenen, sonst als Beispiel benannt). Darunter ein Satz, beide Preise und ein Knopf; der Vergleich mit Gratis
-/// folgt beim Rollen. Eigene Seite der App statt der des Kerns, weil dort Datum und Anrede der iPhone-Sprache folgen (Wünsche
+/// steht als „statt 1“ gleich daneben. Eigene Seite der App statt der des Kerns, weil dort Datum und Anrede der iPhone-Sprache folgen (Wünsche
 /// an den Kern in APP.md). Gekauft wird über `Purchases` des Kerns, mit denselben Regeln: Der große Preis ist der abgebuchte
 /// Betrag, Jahr ist vorausgewählt, Schließen geht immer, kein zweites Angebot.
 struct PlusPage: View {
@@ -95,39 +95,12 @@ struct PlusPage: View {
     private var isLargeType: Bool { typeSize >= .xxLarge }
 
     var body: some View {
-        ScrollViewReader { proxy in
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    planBook
-                    Text(T("plus.headline"))
-                        .font(.title.weight(.bold))
-                        .foregroundStyle(Palette.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .titleSize()
-                        .accessibilityAddTraits(.isHeader)
-                        .padding(.top, 14)
-                    Text(T("plus.sub"))
-                        .font(AppFont.text(16))
-                        .foregroundStyle(Palette.muted)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, 8)
-                    offerRows.padding(.top, 20)
-                    if isLargeType {
-                        finePrint.padding(.top, 16)
-                        links
-                    }
-                    comparison.padding(.top, 32).id("compare")
-                }
-                .padding(.horizontal, 24)
-                .padding(.top, 62)
-                .padding(.bottom, 32)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                if isLargeType { largeContent } else { content }
             }
-            .task {
-                // Bildschirmfoto der Vergleichsliste (`-showPlus YES -shotScrollTo compare`).
-                guard UserDefaults.standard.string(forKey: "shotScrollTo") == "compare" else { return }
-                try? await Task.sleep(nanoseconds: 600_000_000)
-                proxy.scrollTo("compare", anchor: .top)
-            }
+            .padding(.horizontal, 24)
+            .padding(.bottom, 28)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) { bottomBar }
         .statusBarCover()
@@ -142,23 +115,52 @@ struct PlusPage: View {
         }
     }
 
+    /// Standardschrift: Bild, Nutzen und Preise ohne Rollen; der Rest folgt darunter.
+    @ViewBuilder
+    private var content: some View {
+        planBook.padding(.top, 14)
+        headline.padding(.top, 8)
+        benefits.padding(.top, 8)
+        offerRows.padding(.top, 12)
+        facts.padding(.top, 18)
+    }
+
+    /// Große Schrift: erst Titel und Nutzen, dann beide Preise und die Bedingungen, zuletzt das Bild. Der Preis des gewählten
+    /// Abos steht dabei immer im festen Knopf.
+    @ViewBuilder
+    private var largeContent: some View {
+        headline.padding(.top, 12)
+        benefits.padding(.top, 12)
+        offerRows.padding(.top, 20)
+        finePrint.padding(.top, 20)
+        planBook.padding(.top, 24)
+        facts.padding(.top, 20)
+        links
+    }
+
+    private var headline: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(T("plus.headline"))
+                .font(.title.weight(.bold))
+                .foregroundStyle(Palette.ink)
+                .titleSize()
+                .accessibilityAddTraits(.isHeader)
+                // Neben dem Titel steht bei großer Schrift das Kreuz.
+                .padding(.trailing, isLargeType ? 44 : 0)
+            Text(T("plus.sub"))
+                .font(.subheadline)
+                .foregroundStyle(Palette.muted)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
     private var closeButton: some View {
-        Button {
+        RoundButton(symbol: "xmark", label: T("common.close")) {
             Haptics.tap()
             onClose()
-        } label: {
-            Image(systemName: "xmark")
-                .font(.body.weight(.semibold))
-                .foregroundStyle(Palette.muted)
-                .frame(width: 44, height: 44)
-                .background(Palette.paper.opacity(0.9), in: Circle())
         }
-        // Das Kreuz bleibt auch bei größter Schrift in seinem Kreis.
-        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-        .buttonStyle(.plain)
-        .padding(.trailing, 12)
-        .padding(.top, 4)
-        .accessibilityLabel(T("common.close"))
+        .padding(.trailing, 16)
+        .padding(.top, 6)
     }
 
     // MARK: Bild
@@ -169,14 +171,51 @@ struct PlusPage: View {
             e.progress.currentDay.flatMap { e.plan?.days[safe: $0]?.chapters.first }
         }
         let shown = PlusText.places(own: own)
+        let leaves = shown.places.map { BookLeaf(ref: $0, label: Bible.book($0.book)?.name ?? $0.book, state: .plain) }
         return VStack(alignment: .leading, spacing: 0) {
-            OpenBook(read: ReadingLog.allRead(chapters: readChapters, enrollments: enrollments), places: shown.places,
-                     height: isLargeType ? 140 : 176)
-                .padding(.bottom, -14)
+            OpenBook(read: ReadingLog.allRead(chapters: readChapters, enrollments: enrollments), leaves: leaves,
+                     place: shown.places[safe: shown.places.count / 2] ?? ChapterRef(book: "PSA", chapter: 1),
+                     height: 176, bodyHeight: 92, spread: 0.33, top: 36, labelSize: 15)
             if shown.isExample {
-                Text(T("plus.example")).font(.footnote).foregroundStyle(Palette.muted)
+                // Neben dem Bändchen, unter dem Einband.
+                Text(T("plus.example"))
+                    .font(.footnote)
+                    .foregroundStyle(Palette.muted)
+                    .lineLimit(isLargeType ? nil : 1)
+                    .minimumScaleFactor(0.8)
+                    .frame(maxWidth: isLargeType ? .infinity : 150, alignment: .leading)
+                    .padding(.top, isLargeType ? 4 : -18)
             }
         }
+    }
+
+    // MARK: Nutzen
+
+    private var benefits: some View {
+        VStack(alignment: .leading, spacing: isLargeType ? 10 : 0) {
+            benefit(T("plus.b1"), instead: FreeLimits.activePlans)
+            benefit(T("plus.b2"), instead: FreeLimits.notes)
+            benefit(T("plus.b3"), instead: FreeLimits.prayers)
+            benefit(T("plus.b4"), instead: nil)
+        }
+    }
+
+    /// Was Plus bringt, und wie viel davon gratis ist („statt 1“).
+    private func benefit(_ text: String, instead: Int?) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Image(systemName: "checkmark").font(.subheadline.weight(.semibold)).foregroundStyle(Palette.accent)
+                .accessibilityHidden(true)
+            AdaptiveStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(text).font(.body).foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                if let instead {
+                    Text(T("plus.instead", instead)).font(.subheadline).foregroundStyle(Palette.muted).lineLimit(1).fixedSize()
+                }
+            }
+        }
+        .frame(minHeight: 29)
+        .accessibilityElement(children: .combine)
     }
 
     // MARK: Preise
@@ -241,12 +280,11 @@ struct PlusPage: View {
             }
             .frame(maxWidth: .infinity)
         } else {
-            VStack(spacing: 0) { ForEach(offers) { offerRow($0) } }
-                .overlay(alignment: .top) { Rectangle().fill(Palette.line).frame(height: 1) }
+            VStack(spacing: 8) { ForEach(offers) { offerRow($0) } }
         }
     }
 
-    /// Eine Zeile je Abo; am gewählten hängt das Lesebändchen.
+    /// Eine Fläche je Abo; das gewählte trägt das Lesebändchen und einen blauen Rand.
     private func offerRow(_ offer: PlusOffer) -> some View {
         let on = offer.id == selected?.id
         let layout: AnyLayout = typeSize.isAccessibilitySize
@@ -263,7 +301,7 @@ struct PlusPage: View {
                 .accessibilityHidden(true)
                 layout {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(offer.title).fontWeight(on ? .semibold : .regular)
+                        Text(offer.title).fontWeight(.semibold)
                         if let perMonth = offer.perMonth {
                             Text(T("plus.perMonth", perMonth.unbroken))
                                 .font(.footnote)
@@ -273,7 +311,7 @@ struct PlusPage: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     VStack(alignment: typeSize.isAccessibilitySize ? .leading : .trailing, spacing: 2) {
-                        Text(offer.price.unbroken).fontWeight(on ? .bold : .regular).monospacedDigit()
+                        Text(offer.price.unbroken).font(.title3.weight(on ? .semibold : .regular))
                         Text(CoreText.current("plan.per").replacingOccurrences(of: "%@", with: offer.period))
                             .font(.footnote).foregroundStyle(Palette.muted)
                     }
@@ -281,12 +319,16 @@ struct PlusPage: View {
             }
             .font(.body)
             .foregroundStyle(Palette.ink)
-            .padding(.vertical, 10)
-            .frame(maxWidth: .infinity, minHeight: 64)
+            .padding(.horizontal, 18)
+            .padding(.vertical, isLargeType ? 14 : 8)
+            .frame(maxWidth: .infinity, minHeight: 60)
+            .background(on ? Palette.tint : Color.clear, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(on ? Palette.accent : Palette.line, lineWidth: on ? 2 : 1)
+            }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .hairlineBelow()
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
     }
@@ -297,42 +339,14 @@ struct PlusPage: View {
             .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    // MARK: Vergleich mit Gratis
-
-    private var comparison: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack {
-                Text(T("plus.compare")).font(.body.weight(.semibold)).foregroundStyle(Palette.ink)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .accessibilityAddTraits(.isHeader)
-                Text(CoreText.current("paywall.col.free")).font(.footnote).foregroundStyle(Palette.muted)
-                    .lineLimit(1).minimumScaleFactor(0.6).frame(width: 60)
-                Text("Plus").font(.footnote.weight(.semibold)).foregroundStyle(Palette.accent)
-                    .lineLimit(1).minimumScaleFactor(0.6).frame(width: 60)
+    /// Was gratis bleibt, und die Zusage der Erinnerung vor der ersten Abbuchung.
+    private var facts: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            if let days = selected?.trialDays, PlusText.canRemind(trialDays: days), promise != .none {
+                factRow(T(promise == .sure ? "plus.remind" : "plus.remindAsk"))
             }
-            .frame(minHeight: 44)
-            .hairlineBelow()
-            ForEach(core.paywall.benefits) { benefit in
-                HStack {
-                    Text(benefit.text).font(AppFont.text(15)).foregroundStyle(Palette.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    Text(benefit.freeValue ?? "–").font(.subheadline).foregroundStyle(Palette.muted).frame(width: 60)
-                    Text(benefit.premiumValue ?? "✓").font(.subheadline.weight(.bold)).foregroundStyle(Palette.accent).frame(width: 60)
-                }
-                .frame(minHeight: 44)
-                .hairlineBelow()
-                .accessibilityElement(children: .combine)
-            }
-            VStack(alignment: .leading, spacing: 10) {
-                factRow(T("paywall.free"))
-                if let days = selected?.trialDays, PlusText.canRemind(trialDays: days), promise != .none {
-                    factRow(T(promise == .sure ? "plus.remind" : "plus.remindAsk"))
-                }
-            }
-            .padding(.top, 16)
+            factRow(T("paywall.free"))
         }
-        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
     // MARK: Kaufbereich
@@ -349,13 +363,7 @@ struct PlusPage: View {
         .padding(.top, 12)
         .padding(.bottom, isLargeType ? 12 : 0)
         .background(Palette.paper.ignoresSafeArea(edges: .bottom))
-        // Der Inhalt läuft weich dahinter aus.
-        .overlay(alignment: .top) {
-            LinearGradient(colors: [Palette.paper.opacity(0), Palette.paper], startPoint: .top, endPoint: .bottom)
-                .frame(height: 24)
-                .offset(y: -24)
-                .allowsHitTesting(false)
-        }
+        .overlay(alignment: .top) { Rectangle().fill(Palette.line).frame(height: 1) }
     }
 
     private var buyButton: some View {
@@ -367,7 +375,10 @@ struct PlusPage: View {
                 } else {
                     Text(trial > 0 ? CoreText.current("paywall.cta.trial").replacingOccurrences(of: "%d", with: "\(trial)")
                          : CoreText.current("paywall.cta.start"))
-                    // Mit Gratis-Tagen stehen Betrag und Tag direkt unter dem Knopf.
+                    // Mit Gratis-Tagen stehen Betrag und Tag direkt unter dem Knopf, bei großer Schrift der Betrag darin.
+                    if let selected, trial > 0, isLargeType {
+                        Text(T("plus.then", selected.price.unbroken, selected.period)).font(.footnote.weight(.medium))
+                    }
                     if let selected, trial == 0 {
                         Text(String(format: CoreText.current("paywall.cta.price"), selected.price, selected.period))
                             .font(.footnote.weight(.medium))
@@ -376,7 +387,7 @@ struct PlusPage: View {
             }
             .lineLimit(1)
             .minimumScaleFactor(0.7)
-            .frame(maxWidth: .infinity, minHeight: 56)
+            .frame(maxWidth: .infinity, minHeight: 54)
         }
         .buttonStyle(.ink)
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)

@@ -123,6 +123,7 @@ ist nie hinter der Bezahlseite (ehrlich, und weil er gemeinfrei ist). Als „Sch
 - Kein rotes/braunes Logo-Quadrat mit weißem Buch, keine Farben oder Symbole von YouVersion, nicht der Name „Bible App“.
 - Keine Lesepläne, Andachten, Bilder oder Texte von YouVersion oder seinen Partnern.
 - Keine lizenzierten Übersetzungen (Luther 2017, Hoffnung für alle, Schlachter 2000, Elberfelder 2006 usw.).
+- Eigenes Bild statt Kästen und Listen: das aufgeschlagene Buch trägt Heute, Tag geschafft, Entdecken, Ich und die Bezahlseite (Dezember 2026).
 - Eigene Begriffe: „Heute“, „Pläne“, „Entdecken“, „Ich“; eigene Farben (Abschnitt Entwürfe).
 
 ## Offen

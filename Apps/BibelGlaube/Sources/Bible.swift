@@ -27,6 +27,13 @@ struct BookInfo: Identifiable, Hashable, Sendable {
         default: return "Psalm"
         }
     }
+
+    /// Kürzel über einem stehenden Blatt, wenn ein Tag mehrere Bücher umfasst: „Mat“, „1. Kor“.
+    var shortName: String {
+        let words = placeName.split(separator: " ", maxSplits: 1)
+        guard words.count == 2, let first = words.first, first.first?.isNumber == true else { return String(placeName.prefix(3)) }
+        return "\(first) \(words[1].prefix(3))"
+    }
 }
 
 /// Eine Stelle: Buch, Kapitel, Vers. Gezählt wird in allen Übersetzungen gleich (englische Zählung), damit Markierungen,
@@ -58,6 +65,13 @@ struct ChapterRef: Hashable, Codable, Sendable {
     let chapter: Int
 
     var label: String { "\(Bible.book(book)?.placeName ?? book) \(chapter)" }
+
+    /// Zusammenhängende Kapitel eines Buchs: „Psalm 21 bis 25“, „Psalms 21 to 25“.
+    static func range(_ book: String, _ first: Int, _ last: Int) -> String {
+        let info = Bible.book(book)
+        let name = (AppLang.current == "de" ? info?.placeName : info?.name) ?? book
+        return T("range", name, first, last)
+    }
 }
 
 /// Gemeinfreie Übersetzungen, die in der App liegen (Belege: LIZENZ.md).

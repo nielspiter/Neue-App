@@ -75,3 +75,28 @@ enum DailyVerse {
         VerseRef(book: "PHP", chapter: 4, verse: 13)
     ]
 }
+
+/// Thema des Tages (reine Rechnung, getestet).
+enum DailyTopic {
+    static func index(for date: Date, calendar: Calendar = .current) -> Int {
+        let day = calendar.ordinality(of: .day, in: .year, for: date) ?? 1
+        return (day - 1 + calendar.component(.year, from: date)) % VerseTopic.all.count
+    }
+
+    /// Vers zum Zeigen: der erste mit höchstens 90 Zeichen, sonst der kürzeste.
+    static func verse(_ topic: VerseTopic, text: (VerseRef) -> String?) -> VerseRef? {
+        let known = topic.refs.compactMap { ref in text(ref).map { (ref: ref, length: $0.count) } }
+        return known.first { $0.length <= 90 }?.ref ?? known.min { $0.length < $1.length }?.ref
+    }
+}
+
+/// Vers bei „Tag geschafft“: zuerst eine eigene Markierung aus den Kapiteln des Tages, sonst einer aus der Tagesvers-Liste,
+/// sonst der erste Vers des Tages.
+enum TakeawayVerse {
+    static func pick(_ chapters: [ChapterRef], marks: [VerseRef]) -> VerseRef? {
+        func isToday(_ ref: VerseRef) -> Bool { chapters.contains(ChapterRef(book: ref.book, chapter: ref.chapter)) }
+        if let own = marks.filter(isToday).min() { return own }
+        if let known = DailyVerse.list.filter(isToday).min() { return known }
+        return chapters.first.map { VerseRef(book: $0.book, chapter: $0.chapter, verse: 1) }
+    }
+}

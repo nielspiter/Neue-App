@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import PhotoCore
 
 /// Gemeinsamer Zustand der Navigation: welcher Reiter offen ist und welche Stelle der Leser zeigen soll.
@@ -14,10 +15,9 @@ final class AppNav {
     private(set) var openCount = 0
     /// Der heutige Tag. Wechselt um Mitternacht und beim Zurückkommen in die App, damit nichts von gestern stehen bleibt.
     private(set) var today: Date = Calendar.current.startOfDay(for: CoreClock.now)
-    /// Offener Bereich in „Entdecken“: 0 Themen, 1 Suche, 2 Gebete. Bleibt nach dem Lesen einer Stelle erhalten.
-    var discoverSection = 0
-    /// Geöffnetes Thema in „Entdecken“.
-    var discoverPath: [VerseTopic] = []
+    /// Geöffnete Seiten in „Entdecken“ und „Ich“. Bleiben nach dem Lesen einer Stelle erhalten.
+    var discoverPath: [DiscoverRoute] = []
+    var mePath: [MeRoute] = []
     /// Letzte Suche in der Bibel: Wer von einem Treffer zurückkommt, findet die Liste wieder.
     var searchQuery = ""
     /// Geöffneter Plan in „Pläne“ (Kennung).
@@ -42,6 +42,7 @@ final class AppNav {
     func go(_ id: String) {
         if id == tab && id == "plans" { plansPath = [] }
         if id == tab && id == "discover" { resetDiscover() }
+        if id == tab && id == "me" { mePath = [] }
         if id == "bible" && tab != "bible" { returnTab = tab }
         tab = id
     }
@@ -54,11 +55,16 @@ final class AppNav {
         go("bible")
     }
 
-    /// „Gebetsliste“ auf „Heute“: gleich zu den Gebeten, nicht zu den Themen.
+    /// Gleich zu den Gebeten unter „Ich“.
     func openPrayers() {
-        resetDiscover()
-        tab = "discover"
-        discoverSection = 2
+        tab = "me"
+        mePath = [.prayers]
+    }
+
+    /// Alle Tage eines Plans.
+    func openPlan(_ id: String) {
+        plansPath = [id]
+        tab = "plans"
     }
 
     /// „Plan wählen“ auf „Heute“: die Liste der Pläne, nicht ein zuletzt geöffneter.
@@ -68,7 +74,6 @@ final class AppNav {
     }
 
     private func resetDiscover() {
-        discoverSection = 0
         discoverPath = []
         searchQuery = ""
     }
@@ -77,6 +82,7 @@ final class AppNav {
     func forgetPlace() {
         resetDiscover()
         plansPath = []
+        mePath = []
         reader = Prefs.lastChapter
         focusVerse = nil
         planContext = nil
@@ -86,6 +92,19 @@ final class AppNav {
     func leaveReader() {
         tab = returnTab == "bible" ? "today" : returnTab
     }
+}
+
+/// Seiten unter „Entdecken“.
+enum DiscoverRoute: Hashable {
+    case topic(String)
+    case search
+}
+
+/// Seiten unter „Ich“.
+enum MeRoute: Hashable {
+    case settings, prayers, bookmarks, highlights, notes, badges, about, privacy
+    case book(String)
+    case color(Int)
 }
 
 /// Schriften nach Projektstandard Design (koordination/DESIGN_STANDARD.md): Systemschrift (SF Pro) für alles,
@@ -151,23 +170,37 @@ extension View {
         background(Palette.paper.ignoresSafeArea())
     }
 
-    /// Hauptknopf fest 12 pt über dem unteren Rand (der Menüleiste); der Inhalt läuft mit weichem Verlauf dahinter aus.
-    /// Die Schrift im Knopf wächst mit, aber nur so weit, dass er ganz sichtbar bleibt.
-    func bottomAction<Action: View>(@ViewBuilder _ action: () -> Action) -> some View {
+    /// Hauptknopf fest über dem unteren Rand: deckender Grund mit klarer Oberkante, kein Verlauf über Text.
+    /// Bei sehr großer Schrift (`isFixed` aus) steht der Knopf im Inhalt und rollt mit.
+    func bottomAction<Action: View>(isFixed: Bool = true, gap: CGFloat = 12, @ViewBuilder _ action: () -> Action) -> some View {
         let button = action()
         return safeAreaInset(edge: .bottom, spacing: 0) {
-            VStack(spacing: 0) {
-                LinearGradient(colors: [Palette.paper.opacity(0), Palette.paper], startPoint: .top, endPoint: .bottom)
-                    .frame(height: 24)
-                    .allowsHitTesting(false)
+            if isFixed {
                 button
                     .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                     .padding(.horizontal, 24)
-                    .padding(.bottom, 12)
+                    .padding(.top, 12)
+                    .padding(.bottom, gap)
                     .frame(maxWidth: .infinity)
-                    .background(Palette.paper)
+                    .background(Palette.paper.ignoresSafeArea(edges: .bottom))
+                    .overlay(alignment: .top) { Rectangle().fill(Palette.line).frame(height: 1) }
             }
         }
+    }
+
+    /// Unterseite: eigener Kopf mit rundem Zurück-Knopf statt der Systemleiste, Wischen vom Rand geht weiter.
+    func subPage(_ title: String) -> some View { modifier(SubPage(title: title)) }
+
+    /// Blatt von unten: Titel in der Mitte, rechts das Kreuz im selben Kreis.
+    func sheetPage(_ title: String, onClose: @escaping () -> Void) -> some View {
+        safeAreaInset(edge: .top, spacing: 0) {
+            PageHeader(title: title, onBack: nil) {
+                RoundButton(symbol: "xmark", label: T("common.close"), action: onClose)
+            }
+            .padding(.top, 8)
+            .background(Palette.paper)
+        }
+        .paperBackground()
     }
 
     /// Deckt den Streifen hinter Uhr und Akkuanzeige ab: Gescrollter Text läuft dort nicht hinein.
@@ -193,7 +226,181 @@ extension View {
     }
 }
 
-/// Kleine Abschnittsüberschrift: Großbuchstaben, gesperrt, leise (wie im Stundenbuch).
+/// Zeichen im 44-pt-Kreis: Zurück, Schließen, Vorlesen, Einstellungen sehen überall gleich aus.
+struct RoundGlyph: View {
+    var symbol: String?
+    var text: String?
+
+    var body: some View {
+        Group {
+            if let symbol {
+                Image(systemName: symbol).font(.system(size: 17, weight: .semibold))
+            } else {
+                Text(text ?? "").font(.system(size: 16, weight: .semibold))
+            }
+        }
+        .foregroundStyle(Palette.ink)
+        .frame(width: 44, height: 44)
+        .background(Palette.card, in: Circle())
+        .contentShape(Circle())
+    }
+}
+
+struct RoundButton: View {
+    let symbol: String
+    let label: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) { RoundGlyph(symbol: symbol) }
+            .buttonStyle(.plain)
+            .accessibilityLabel(label)
+            .accessibilityShowsLargeContentViewer { Label(label, systemImage: symbol) }
+    }
+}
+
+/// Kopf aller Unterseiten: 56 pt, Zurück links, Titel in der Mitte.
+struct PageHeader<Trailing: View>: View {
+    let title: String
+    let onBack: (() -> Void)?
+    /// Freier Rand neben dem Titel (bei zwei Knöpfen rechts mehr).
+    var inset: CGFloat = 52
+    @ViewBuilder let trailing: Trailing
+
+    var body: some View {
+        ZStack {
+            Text(title)
+                .font(.body.weight(.semibold))
+                .foregroundStyle(Palette.ink)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .padding(.horizontal, inset)
+                .accessibilityAddTraits(.isHeader)
+            HStack(spacing: 8) {
+                if let onBack { RoundButton(symbol: "chevron.left", label: T("common.back"), action: onBack) }
+                Spacer(minLength: 0)
+                trailing
+            }
+        }
+        .padding(.horizontal, 16)
+        .frame(height: 56)
+        .barSize()
+    }
+}
+
+private struct SubPage: ViewModifier {
+    let title: String
+    @Environment(\.dismiss) private var dismiss
+
+    func body(content: Content) -> some View {
+        content
+            .safeAreaInset(edge: .top, spacing: 0) {
+                PageHeader(title: title, onBack: { dismiss() }) { EmptyView() }
+                    .background(Palette.paper.ignoresSafeArea(edges: .top))
+            }
+            .background(SwipeBack())
+            .paperBackground()
+            .toolbar(.hidden, for: .navigationBar)
+    }
+}
+
+/// Ohne Systemleiste schaltet iOS das Zurückwischen vom Rand ab. Hier wird es wieder eingeschaltet.
+private struct SwipeBack: UIViewControllerRepresentable {
+    func makeUIViewController(context: Context) -> Host { Host() }
+    func updateUIViewController(_ controller: Host, context: Context) {}
+
+    final class Host: UIViewController {
+        override func viewDidAppear(_ animated: Bool) {
+            super.viewDidAppear(animated)
+            guard let gesture = navigationController?.interactivePopGestureRecognizer else { return }
+            gesture.delegate = SwipeBackGate.shared
+            gesture.isEnabled = true
+        }
+    }
+}
+
+/// Lässt das Wischen nur zu, wenn es eine Seite zurück gibt: Auf der untersten Seite bliebe die App sonst hängen.
+@MainActor
+private final class SwipeBackGate: NSObject, UIGestureRecognizerDelegate {
+    static let shared = SwipeBackGate()
+
+    func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+        guard let navigation = gestureRecognizer.view?.next as? UINavigationController else { return false }
+        return navigation.viewControllers.count > 1 && navigation.transitionCoordinator == nil
+    }
+}
+
+/// Titelzeile der Reiter: auf Pläne, Entdecken und Ich gleich hoch.
+struct TabTitle<Trailing: View>: View {
+    let title: String
+    @ViewBuilder let trailing: Trailing
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Text(title)
+                .font(AppFont.pageTitle)
+                .foregroundStyle(Palette.ink)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .titleSize()
+                .accessibilityAddTraits(.isHeader)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            trailing
+        }
+        .frame(minHeight: 56)
+    }
+}
+
+/// Pfeil am Ende einer Zeile.
+struct RowArrow: View {
+    var body: some View {
+        Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted)
+            .accessibilityHidden(true)
+    }
+}
+
+/// Sagt vor dem Tippen, dass hier Lucevia Plus gebraucht wird.
+struct PlusTag: View {
+    var body: some View {
+        Text("Plus")
+            .font(.footnote.weight(.semibold))
+            .foregroundStyle(Palette.accent)
+            .lineLimit(1)
+            .fixedSize()
+    }
+}
+
+/// Verweis in Akzentfarbe mit 44 pt Tippfläche.
+struct LinkLabel: View {
+    let text: String
+    init(_ text: String) { self.text = text }
+    var body: some View {
+        Text(text)
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(Palette.accent)
+            .multilineTextAlignment(.leading)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+    }
+}
+
+/// Suchfeld als Kapsel; hier nur der Rahmen, der Inhalt kommt von der Seite.
+struct SearchCapsule<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "magnifyingglass").font(.body).foregroundStyle(Palette.muted).accessibilityHidden(true)
+            content
+        }
+        .padding(.horizontal, 16)
+        .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+        .background(Palette.card, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .contentShape(Rectangle())
+    }
+}
+
+/// Kleine, leise Abschnittsüberschrift.
 struct SectionLabel: View {
     let text: String
     init(_ text: String) { self.text = text }
@@ -212,7 +419,7 @@ struct SectionTitle: View {
     init(_ text: String) { self.text = text }
     var body: some View {
         Text(text)
-            .font(.title3.weight(.semibold))
+            .font(.title2.weight(.semibold))
             .foregroundStyle(Palette.ink)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -239,10 +446,7 @@ struct LineRow: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 if let value { Text(value).font(.subheadline).foregroundStyle(Palette.muted) }
             }
-            if chevron {
-                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted)
-                    .accessibilityHidden(true)
-            }
+            if chevron { RowArrow() }
         }
         .padding(.vertical, 6)
         .frame(minHeight: 54)
@@ -271,19 +475,6 @@ private struct InkButtonBody: View {
     }
 }
 
-/// Zweiter Knopf: nur Haarlinie.
-struct LineButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.subheadline.weight(.bold))
-            .foregroundStyle(Palette.ink)
-            .padding(.horizontal, 14)
-            .frame(minHeight: 44)
-            .background(configuration.isPressed ? Palette.selection : Color.clear, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Palette.line, lineWidth: 1))
-    }
-}
-
 /// Neben dem Hauptknopf: gleiche Form, aber nur Umriss in Indigo. So bleibt je Seite genau ein gefüllter Knopf.
 struct OutlineButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
@@ -305,15 +496,10 @@ extension ButtonStyle where Self == InkButtonStyle {
     static var ink: InkButtonStyle { InkButtonStyle() }
 }
 
-extension ButtonStyle where Self == LineButtonStyle {
-    static var line: LineButtonStyle { LineButtonStyle() }
-}
-
 /// Auswahl-Chip (gewählt: Umriss und Schrift in Indigo auf zartem Grund, damit er nie wie der Hauptknopf aussieht).
 struct Chip: View {
     let title: String
     let on: Bool
-    var stretch = false
     let action: () -> Void
 
     var body: some View {
@@ -324,7 +510,7 @@ struct Chip: View {
                 .minimumScaleFactor(0.8)
                 .foregroundStyle(on ? Palette.accent : Palette.ink)
                 .padding(.horizontal, 10)
-                .frame(maxWidth: stretch ? CGFloat.infinity : nil, minHeight: 36)
+                .frame(minHeight: 36)
                 .background(on ? Palette.tint : Color.clear, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(on ? Palette.accent : Palette.line, lineWidth: 1))
                 .contentShape(Rectangle())

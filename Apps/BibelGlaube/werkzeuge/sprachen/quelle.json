@@ -115,11 +115,6 @@
   "en": "Verse of the day"
  },
  {
-  "key": "today.continue",
-  "de": "Weiterlesen",
-  "en": "Continue reading"
- },
- {
   "key": "today.noPlan",
   "de": "Wähle einen Leseplan. Jeden Tag ein kleines Stück, in deinem Tempo.",
   "en": "Choose a reading plan. A small part each day, at your own pace."
@@ -230,11 +225,6 @@
   "en": "No plan yet. Pick one below."
  },
  {
-  "key": "plans.days",
-  "de": "%d Tage",
-  "en": "%d days"
- },
- {
   "key": "plan.dayOf",
   "de": "Tag %1$d von %2$d",
   "en": "Day %1$d of %2$d"
@@ -243,11 +233,6 @@
   "key": "plan.start",
   "de": "Plan beginnen",
   "en": "Start plan"
- },
- {
-  "key": "plan.readDay",
-  "de": "Tag %d lesen",
-  "en": "Read day %d"
  },
  {
   "key": "plan.day",
@@ -275,39 +260,9 @@
   "en": "Stop this plan? Your progress will be deleted."
  },
  {
-  "key": "topic.start",
-  "de": "Anfangen",
-  "en": "Getting started"
- },
- {
-  "key": "topic.comfort",
-  "de": "Trost",
-  "en": "Comfort"
- },
- {
-  "key": "topic.hope",
-  "de": "Hoffnung",
-  "en": "Hope"
- },
- {
-  "key": "topic.prayer",
-  "de": "Gebet",
-  "en": "Prayer"
- },
- {
-  "key": "topic.book",
-  "de": "Ein Buch lesen",
-  "en": "Read a book"
- },
- {
-  "key": "topic.year",
-  "de": "Große Pläne",
-  "en": "Big plans"
- },
- {
   "key": "plan.anfang5",
-  "de": "Erste Schritte",
-  "en": "First steps"
+  "de": "Erste Schritte in 5 Tagen",
+  "en": "First steps in 5 days"
  },
  {
   "key": "plan.anfang5.d",
@@ -425,19 +380,9 @@
   "en": "Topics"
  },
  {
-  "key": "discover.search",
-  "de": "Suche",
-  "en": "Search"
- },
- {
   "key": "discover.prayers",
   "de": "Gebete",
   "en": "Prayers"
- },
- {
-  "key": "topic.verses",
-  "de": "%d Verse",
-  "en": "%d verses"
  },
  {
   "key": "vtopic.comfort",
@@ -480,11 +425,6 @@
   "en": "Add"
  },
  {
-  "key": "prayer.private",
-  "de": "Gebete sind privat und bleiben auf diesem iPhone. Antippen, wenn ein Gebet erhört ist.",
-  "en": "Prayers are private and are kept on this iPhone. Tap when a prayer has been answered."
- },
- {
   "key": "prayer.open",
   "de": "Offen",
   "en": "Open"
@@ -503,11 +443,6 @@
   "key": "prayer.since",
   "de": "seit %@",
   "en": "since %@"
- },
- {
-  "key": "prayer.hint",
-  "de": "Antippen, um als erhört zu markieren",
-  "en": "Tap to mark as answered"
  },
  {
   "key": "me.collection",
@@ -540,11 +475,6 @@
   "en": "Settings"
  },
  {
-  "key": "me.about",
-  "de": "Über die Texte (gemeinfrei)",
-  "en": "About the texts (public domain)"
- },
- {
   "key": "me.export",
   "de": "Notizen als Text teilen",
   "en": "Share notes as text"
@@ -573,11 +503,6 @@
   "key": "settings.font",
   "de": "Schrift",
   "en": "Text size"
- },
- {
-  "key": "settings.fontSize",
-  "de": "Schriftgröße %d",
-  "en": "Text size %d"
  },
  {
   "key": "settings.reminder",
@@ -840,26 +765,6 @@
   "en": "New plan"
  },
  {
-  "key": "plans.len.week",
-  "de": "1 Woche",
-  "en": "1 week"
- },
- {
-  "key": "plans.len.weeks",
-  "de": "2–3 Wo.",
-  "en": "2–3 wks"
- },
- {
-  "key": "plans.len.month",
-  "de": "1 Monat",
-  "en": "1 month"
- },
- {
-  "key": "plans.len.long",
-  "de": "Länger",
-  "en": "Longer"
- },
- {
   "key": "picker.goto",
   "de": "Stelle eingeben, z. B. Joh 3,16",
   "en": "Type a passage, e.g. John 3:16"
@@ -896,8 +801,8 @@
  },
  {
   "key": "me.searchAll",
-  "de": "Notizen und Markierungen durchsuchen",
-  "en": "Search notes and highlights"
+  "de": "Markierungen und Notizen",
+  "en": "Highlights and notes"
  },
  {
   "key": "me.byBook",
@@ -920,11 +825,6 @@
   "en": "%d entries"
  },
  {
-  "key": "me.prayersValue",
-  "de": "%1$d · %2$d erhört",
-  "en": "%1$d · %2$d answered"
- },
- {
   "key": "me.aboutShort",
   "de": "Über die Texte",
   "en": "About the texts"
@@ -945,11 +845,6 @@
   "en": "Read %@"
  },
  {
-  "key": "today.prayerList",
-  "de": "Gebetsliste · %d Anliegen",
-  "en": "Prayer list · %d requests"
- },
- {
   "key": "done.headline",
   "de": "Tag %d geschafft.",
   "en": "Day %d done."
@@ -963,31 +858,6 @@
   "key": "done.isRead",
   "de": "%@ ist gelesen.",
   "en": "You have read %@."
- },
- {
-  "key": "done.ofDays",
-  "de": "%1$d von %2$d Tagen gelesen",
-  "en": "%1$d of %2$d days read"
- },
- {
-  "key": "done.left",
-  "de": "Noch %d Tage",
-  "en": "%d days to go"
- },
- {
-  "key": "done.left1",
-  "de": "Noch %d Tag",
-  "en": "%d day to go"
- },
- {
-  "key": "done.forTomorrow",
-  "de": "Für morgen",
-  "en": "For tomorrow"
- },
- {
-  "key": "done.since",
-  "de": "seit dem %@",
-  "en": "since %@"
  },
  {
   "key": "done.addThought",
@@ -1005,19 +875,9 @@
   "en": "%d day in a row"
  },
  {
-  "key": "topic.verses1",
-  "de": "%d Vers",
-  "en": "%d verse"
- },
- {
   "key": "search.count1",
   "de": "%d Treffer",
   "en": "%d result"
- },
- {
-  "key": "today.prayerList1",
-  "de": "Gebetsliste · %d Anliegen",
-  "en": "Prayer list · %d request"
  },
  {
   "key": "plans.backlog1",
@@ -1108,16 +968,6 @@
   "key": "plans.switch",
   "de": "Plan wechseln, jetzt %@",
   "en": "Switch plan, now %@"
- },
- {
-  "key": "plans.whole",
-  "de": "Ganzer Plan",
-  "en": "Whole plan"
- },
- {
-  "key": "plans.doneLeft",
-  "de": "%1$d geschafft · noch %2$d",
-  "en": "%1$d done · %2$d to go"
  },
  {
   "key": "plan.tickDay",
@@ -1231,18 +1081,18 @@
  },
  {
   "key": "plus.b1",
-  "de": "Beliebig viele Lesepläne gleichzeitig",
-  "en": "As many reading plans at once as you like"
+  "de": "Beliebig viele Lesepläne",
+  "en": "Unlimited reading plans"
  },
  {
   "key": "plus.b2",
-  "de": "Notizen und Gebetsanliegen ohne Grenze",
-  "en": "Unlimited notes and prayer requests"
+  "de": "Beliebig viele Notizen",
+  "en": "Unlimited notes"
  },
  {
   "key": "plus.b3",
-  "de": "Alle Notizen als Text teilen",
-  "en": "Share all your notes as text"
+  "de": "Beliebig viele Gebetsanliegen",
+  "en": "Unlimited prayer requests"
  },
  {
   "key": "plus.charge",
@@ -1258,11 +1108,6 @@
   "key": "plus.terms",
   "de": "Bedingungen",
   "en": "Terms"
- },
- {
-  "key": "plus.compare",
-  "de": "Gratis und Plus im Vergleich",
-  "en": "Free and Plus compared"
  },
  {
   "key": "plus.remind",
@@ -1290,11 +1135,6 @@
   "en": "active"
  },
  {
-  "key": "plus.view",
-  "de": "Ansehen",
-  "en": "View"
- },
- {
   "key": "plus.manage",
   "de": "Abo verwalten",
   "en": "Manage subscription"
@@ -1303,16 +1143,6 @@
   "key": "plans.more",
   "de": "Weitere Pläne",
   "en": "More plans"
- },
- {
-  "key": "plans.behind",
-  "de": "%d Tage im Rückstand",
-  "en": "%d days behind"
- },
- {
-  "key": "plans.behind1",
-  "de": "%d Tag im Rückstand",
-  "en": "%d day behind"
  },
  {
   "key": "plans.catchUp",
@@ -1331,8 +1161,8 @@
  },
  {
   "key": "shelf.started",
-  "de": "%1$d von %2$d Büchern begonnen",
-  "en": "%1$d of %2$d books started"
+  "de": "%1$d von %2$d Büchern begonnen, %3$d ganz gelesen",
+  "en": "%1$d of %2$d books started, %3$d fully read"
  },
  {
   "key": "vtopic.forgive",
@@ -1391,8 +1221,8 @@
  },
  {
   "key": "plus.sub",
-  "de": "Dazu Notizen und Gebetsanliegen ohne Grenze. Die ganze Bibel bleibt immer gratis.",
-  "en": "Plus notes and prayer requests without limits. The whole Bible always stays free."
+  "de": "Die ganze Bibel bleibt immer gratis.",
+  "en": "The whole Bible always stays free."
  },
  {
   "key": "plus.example",
@@ -1418,6 +1248,216 @@
   "key": "demo.prayer",
   "de": "Für Mama: Genesung",
   "en": "For Mum: recovery"
+ },
+ {
+  "key": "common.back",
+  "de": "Zurück",
+  "en": "Back"
+ },
+ {
+  "key": "common.delete",
+  "de": "Löschen",
+  "en": "Delete"
+ },
+ {
+  "key": "range",
+  "de": "%1$@ %2$d bis %3$d",
+  "en": "%1$@ %2$d to %3$d"
+ },
+ {
+  "key": "part.tick",
+  "de": "Als gelesen abhaken",
+  "en": "Mark as read"
+ },
+ {
+  "key": "part.reopen",
+  "de": "Wieder öffnen",
+  "en": "Reopen"
+ },
+ {
+  "key": "empty.title",
+  "de": "66 Bücher warten auf dich",
+  "en": "66 books are waiting for you"
+ },
+ {
+  "key": "book.title",
+  "de": "Dein Buch",
+  "en": "Your book"
+ },
+ {
+  "key": "book.intro",
+  "de": "Unten alle 66 Bücher, oben deine Kapitel für heute.",
+  "en": "Below, all 66 books; above, your chapters for today."
+ },
+ {
+  "key": "book.introNoPlan",
+  "de": "Jedes liegende Blatt ist eines der 66 Bücher der Bibel.",
+  "en": "Each page lying flat is one of the 66 books of the Bible."
+ },
+ {
+  "key": "book.tap",
+  "de": "Tippe auf ein Blatt, um es aufzuschlagen.",
+  "en": "Tap a page to open it."
+ },
+ {
+  "key": "book.gold",
+  "de": "Gold",
+  "en": "Gold"
+ },
+ {
+  "key": "book.goldText",
+  "de": "Das hast du gelesen.",
+  "en": "You have read this."
+ },
+ {
+  "key": "book.ribbon",
+  "de": "Bändchen",
+  "en": "Ribbon"
+ },
+ {
+  "key": "book.ribbonText",
+  "de": "Hier ist dein Buch aufgeschlagen.",
+  "en": "This is where your book is open."
+ },
+ {
+  "key": "book.tabs",
+  "de": "Reiter",
+  "en": "Tabs"
+ },
+ {
+  "key": "book.tabsText",
+  "de": "Hier hast du Verse markiert oder notiert.",
+  "en": "Verses you highlighted or wrote notes on."
+ },
+ {
+  "key": "plans.open1",
+  "de": "Tag %d offen",
+  "en": "Day %d open"
+ },
+ {
+  "key": "plans.open2",
+  "de": "Tag %1$d und %2$d offen",
+  "en": "Days %1$d and %2$d open"
+ },
+ {
+  "key": "plans.openRange",
+  "de": "Tag %1$d bis %2$d offen",
+  "en": "Days %1$d to %2$d open"
+ },
+ {
+  "key": "plans.openMany",
+  "de": "%1$d Tage offen, ab Tag %2$d",
+  "en": "%1$d days open, from day %2$d"
+ },
+ {
+  "key": "plans.pace",
+  "de": "In deinem Tempo",
+  "en": "At your own pace"
+ },
+ {
+  "key": "plans.readCount",
+  "de": "%d gelesen",
+  "en": "%d read"
+ },
+ {
+  "key": "plans.freeNote",
+  "de": "Gratis läuft ein Plan auf einmal. Mit Plus liest du mehrere nebeneinander.",
+  "en": "Free includes one plan at a time. With Plus you can read several side by side."
+ },
+ {
+  "key": "plan.startPlus",
+  "de": "Mit Plus beginnen",
+  "en": "Start with Plus"
+ },
+ {
+  "key": "plan.open",
+  "de": "offen",
+  "en": "open"
+ },
+ {
+  "key": "reader.chapterOf",
+  "de": "%1$d von %2$d",
+  "en": "%1$d of %2$d"
+ },
+ {
+  "key": "done.next",
+  "de": "Als Nächstes",
+  "en": "Up next"
+ },
+ {
+  "key": "done.readRange",
+  "de": "%@ gelesen",
+  "en": "%@ read"
+ },
+ {
+  "key": "discover.today",
+  "de": "Thema des Tages",
+  "en": "Topic of the day"
+ },
+ {
+  "key": "discover.fromBooks",
+  "de": "%1$d Verse aus %2$d Büchern",
+  "en": "%1$d verses from %2$d books"
+ },
+ {
+  "key": "discover.allVerses",
+  "de": "Alle Verse",
+  "en": "All verses"
+ },
+ {
+  "key": "discover.place",
+  "de": "Ort in der Bibel",
+  "en": "Place in the Bible"
+ },
+ {
+  "key": "prayer.markAnswered",
+  "de": "Als erhört markieren",
+  "en": "Mark as answered"
+ },
+ {
+  "key": "prayer.privateShort",
+  "de": "Nur auf diesem iPhone. Zum Löschen lange drücken.",
+  "en": "Only on this iPhone. Touch and hold to delete."
+ },
+ {
+  "key": "prayer.more",
+  "de": "Weiteres Anliegen",
+  "en": "Another request"
+ },
+ {
+  "key": "prayer.freeNote",
+  "de": "Gratis ist ein Gebetsanliegen. Mit Plus sind es beliebig viele.",
+  "en": "Free includes one prayer request. With Plus you can add as many as you like."
+ },
+ {
+  "key": "settings.reading",
+  "de": "Lesen",
+  "en": "Reading"
+ },
+ {
+  "key": "settings.size",
+  "de": "Schriftgröße",
+  "en": "Text size"
+ },
+ {
+  "key": "settings.plus",
+  "de": "Lucevia Plus ansehen",
+  "en": "View Lucevia Plus"
+ },
+ {
+  "key": "plus.b4",
+  "de": "Notizen als Text teilen",
+  "en": "Share notes as text"
+ },
+ {
+  "key": "plus.instead",
+  "de": "statt %d",
+  "en": "instead of %d"
+ },
+ {
+  "key": "plus.then",
+  "de": "danach %1$@ pro %2$@",
+  "en": "then %1$@ per %2$@"
  },
  {
   "key": "book.GEN",

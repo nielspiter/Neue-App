@@ -14,8 +14,11 @@ Ordner `Apps/BibelGlaube`, Bundle-ID, Abo-IDs und Web-Adressen behalten den alte
 - Gratis für immer: ganze Bibel lesen, Vorlesen, Vergleichen, Suche, Tagesvers, ein Leseplan gleichzeitig, Markieren, Lesezeichen, bis zu 5 Notizen, ein Gebetsanliegen.
   Mit Abo: mehrere Lesepläne gleichzeitig, Notizen und Gebetsanliegen ohne Grenze, Notizen als Text teilen.
 - Texte: acht vollständige, gemeinfreie Übersetzungen, je Sprache eine (`LIZENZ.md`).
-- Markenzeichen: das aufgeschlagene Buch mit 66 Blättern, eines je Buch der Bibel (`OpenBook`, Rechnung `BookFan`). Links liegt, was vor der aufgeschlagenen Stelle steht, rechts, was danach kommt. Gold (Goldschnitt) heißt überall „gelesen“, das Lesebändchen „hier bist du“, farbige Reiter sind eigene Markierungen. Dieselbe Sprache im Kleinen: `LeafStrip` (Kapitel im Leser, Tage eines Plans), `LeafCell`, `LeafMark`.
+- Markenzeichen: das aufgeschlagene Buch mit 66 Blättern, eines je Buch der Bibel (`OpenBook`, Rechnung `BookFan`). Links liegt, was vor der aufgeschlagenen Stelle steht, rechts diese und was danach kommt. Oben stehen die Kapitel des Tages (`BookLeaf`): Tipp darauf liest oder hakt ab, Tipp auf das Buch öffnet „Dein Buch“ (`BookSheet`, erklärt die Zeichen). Gold (Goldschnitt) heißt überall „gelesen“, das Lesebändchen „hier bist du“, farbige Reiter sind eigene Markierungen. Dieselbe Sprache im Kleinen: `LeafStrip` (Kapitel im Leser, Tage eines Plans), `LeafCell`, `LeafMark`.
 - Lesen: Versnummern in der Randspalte, große Kapitelzahl, Markierung nur hinter den Zeilen, nächster Schritt am Ende des Kapitels.
+- Pläne: Offene Tage werden benannt („Tag 5 und 6 offen“) und unter „Alle Tage“ mit „offen“ markiert. Gratis-Grenzen (ein Plan, fünf Notizen, ein Gebet) stehen als „Plus“ da, bevor jemand tippt.
+- Entdecken: Suche, Thema des Tages, alle Themen. Gebete liegen unter „Ich“.
+- Unterseiten: eigener Kopf (`subPage`), Wischen vom Rand bleibt über `SwipeBack` erhalten, im Leser über eine eigene Geste.
 - Vorlesen: Stimme des iPhones, ohne Internet; geht auf Pause, wenn die App in den Hintergrund geht (kein Hintergrund-Ton angemeldet).
 - Lesetag und gelesenes Kapitel: letztes Kapitelende gesehen und mindestens 15 Sekunden geöffnet, ganz gehört, im Plan abgehakt oder Vers markiert.
 - Aufbau-Variante: eigene Menüleiste mit fünf Reitern ohne Kamera-Knopf (Leitbild-Menü); Einstieg `planThenMain`; Bezahlseite, Einstellungen und Begrüßung als eigene Seiten (Gründe unten).
@@ -36,12 +39,14 @@ Ordner `Apps/BibelGlaube`, Bundle-ID, Abo-IDs und Web-Adressen behalten den alte
 - `WelcomeView` (Begrüßung): Das Buch wird einmal golden; die Erklärseite des Kerns kann nur ein Symbol zeigen.
 - `PlusView` (Bezahlseite): Datum und Anrede in der Sprache der App, das Buch mit einem stehenden Blatt je Plan statt Funkelsymbol, alles bis zum Knopf auf einem Blick. Gekauft wird
   über `Purchases` des Kerns; dieselben Regeln (abgebuchter Betrag groß, Jahr vorausgewählt, Schließen immer möglich, kein zweites Angebot).
-- `SettingsView`: Abo als letzte Gruppe mit drei gleichen Zeilen statt farbigem Band; alle Pflichtteile des Kerns sind enthalten.
+- `SettingsView`: Zeilen mit Haarlinien ohne Kästen, Abo nach „Lesen“ mit drei gleichen Zeilen statt farbigem Band, „Alle Daten löschen“ ganz unten; alle Pflichtteile des Kerns sind enthalten.
 - Folge: Ändert der Kern diese drei Seiten, muss diese App von Hand nachziehen.
 
 ## Startargumente nur für Bildschirmfotos (mit `-seedDemo YES`)
-`-showPlus YES` (eigene Bezahlseite, Beispielpreise nur im Entwicklungsbau), `-shotScrollTo compare|subscription`, `-shotReminderBlocked YES`,
+`-showPlus YES` (eigene Bezahlseite, Beispielpreise nur im Entwicklungsbau), `-shotScrollTo subscription`, `-shotReminderBlocked YES`,
+`-showDayDone`, `-showBook`, `-showTools`, `-showCompare`, `-showEnd`, `-showPicker`, `-showPrayers`, `-showSettings` (je `YES`), `-showPlan <Kennung>`,
 `-shotDeleted YES` (alles gelöscht); ohne Beispieldaten: `-shotQuestions YES` (Begrüßung überspringen).
+Beispieldaten ersetzen vorhandene; die Uhr der App steht damit auf dem 27. Dezember 2026 (`DemoData.freezeClock`).
 
 ## Wünsche an den Kern
 - `TabShell` ohne Kamera-Knopf und mit fünf Reitern (die App nutzt bis dahin eine eigene Leiste `BibleTabBar`).
