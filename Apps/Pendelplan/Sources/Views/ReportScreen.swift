@@ -59,7 +59,7 @@ struct ReportSheet: View {
                         .buttonStyle(.plain)
                         .accessibilityHint(T("report.preview.enlarge"))
                         .padding(.top, 16)
-                        FieldLabel(T("report.sections.title"))
+                        SectionTitle(T("report.sections.title"))
                             .padding(.top, 22)
                             .padding(.bottom, 4)
                         ForEach(CareReport.Section.allCases) { section in
@@ -158,10 +158,7 @@ struct ReportSheet: View {
             }
             .font(Style.number(.subheadline))
             .foregroundStyle(Style.ink)
-            .padding(.horizontal, 12)
             .frame(minHeight: Style.tap)
-            .background(Style.card, in: RoundedRectangle(cornerRadius: Style.radius))
-            .overlay(RoundedRectangle(cornerRadius: Style.radius).stroke(Style.line, lineWidth: Style.lineWidth))
         }
         .accessibilityLabel(T("report.range.a11y", Fmt.range(range)))
     }
@@ -197,7 +194,7 @@ struct ReportSheet: View {
                 VStack(alignment: .leading, spacing: 8) { quickButtons }
             }
             if let calculator = store.calculator {
-                RangeBand(calculator: calculator, range: range)
+                RangeBand(calculator: calculator, range: range, height: 44)
             }
         }
     }
@@ -208,12 +205,11 @@ struct ReportSheet: View {
             Button { select(option.range) } label: {
                 Text(option.label)
                     .font(Style.text(.subheadline, weight: .semibold))
-                    .foregroundStyle(on ? Style.onInk : Style.ink)
+                    .foregroundStyle(on ? Style.ink : Style.mute)
                     .lineLimit(1)
                     .padding(.horizontal, 12)
                     .frame(minHeight: Style.tap)
-                    .background(on ? Style.inkFill : Style.card, in: RoundedRectangle(cornerRadius: Style.radius))
-                    .overlay(RoundedRectangle(cornerRadius: Style.radius).stroke(Style.line, lineWidth: Style.lineWidth))
+                    .background(on ? Style.hairline : Color.clear, in: Capsule())
                     .fixedSize()
             }
             .buttonStyle(.plain)
@@ -263,8 +259,9 @@ struct ReportSheet: View {
             }
         }
         .padding(16)
-        .background(Style.card, in: RoundedRectangle(cornerRadius: Style.radius))
-        .overlay(RoundedRectangle(cornerRadius: Style.radius).stroke(Style.line, lineWidth: Style.lineWidth))
+        // Ein Blatt Papier: fast eckig, feine Kante.
+        .background(Style.card, in: RoundedRectangle(cornerRadius: 4))
+        .overlay(RoundedRectangle(cornerRadius: 4).stroke(Style.line, lineWidth: Style.lineWidth))
     }
 
     private func planPreview(_ calculator: PlanCalculator) -> some View {
@@ -272,10 +269,10 @@ struct ReportSheet: View {
         return VStack(alignment: .leading, spacing: 6) {
             FieldLabel(T("report.section.plan"), color: Style.ink)
                 .padding(.top, 6)
-            RangeBand(calculator: calculator, range: range, height: 16)
+            RangeBand(calculator: calculator, range: range, height: 26)
             ForEach(ParentRole.allCases, id: \.self) { role in
                 HStack {
-                    HomeSwatch(role: role)
+                    HouseMark(role)
                     Text((role == .me ? T("at.me") : T("at.other", store.name(role))) + " · " + TN("count.days", share.days(role)))
                         .font(Style.text(.footnote))
                     Spacer(minLength: 8)
@@ -329,10 +326,7 @@ struct ReportSheet: View {
             if on { sections.remove(section) } else { sections.insert(section) }
         } label: {
             HStack(spacing: 12) {
-                Image(systemName: on ? "checkmark.square.fill" : "square")
-                    .font(.system(size: 24, weight: .regular))
-                    .foregroundStyle(Style.ink)
-                    .accessibilityHidden(true)
+                CheckMark(isOn: on)
                 Text(T("report.section.\(section.rawValue)"))
                     .font(Style.text(.body))
                     .foregroundStyle(Style.ink)
@@ -341,7 +335,7 @@ struct ReportSheet: View {
                     .font(Style.number(.footnote, weight: .regular))
                     .foregroundStyle(Style.mute)
             }
-            .frame(minHeight: Style.tap)
+            .frame(minHeight: 52)
             .rowRule()
             .contentShape(Rectangle())
         }
@@ -351,16 +345,10 @@ struct ReportSheet: View {
 
     private var notes: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .top, spacing: 10) {
-                Image(systemName: "key")
-                    .font(.system(size: 18, weight: .regular))
-                    .foregroundStyle(Style.ink)
-                    .accessibilityHidden(true)
-                (Text(T("report.decide")).font(Style.text(.body, weight: .bold))
-                 + Text(" " + T("report.decide.rest")).font(Style.text(.body)))
-                    .foregroundStyle(Style.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            (Text(T("report.decide")).font(Style.text(.body, weight: .semibold))
+             + Text(" " + T("report.decide.rest")).font(Style.text(.body)))
+                .foregroundStyle(Style.ink)
+                .fixedSize(horizontal: false, vertical: true)
             Text(T("report.checksum.note"))
                 .font(Style.text(.footnote))
                 .foregroundStyle(Style.mute)
@@ -384,52 +372,6 @@ struct ReportSheet: View {
         let text = CalendarExport.ics(changeovers: handovers,
                                       names: store.names, place: calculator.plan.handoverPlace)
         if let url = CalendarExport.writeFile(text) { shareItems = ShareItems(items: [url]) }
-    }
-}
-
-/// Zeitraum als Band in den zwei Zuhause-Farben.
-struct RangeBand: View {
-    let calculator: PlanCalculator
-    let range: DayRange
-    var height: CGFloat = 22
-
-    struct Run: Hashable {
-        /// nil = Tage vor dem ersten Plan.
-        let role: ParentRole?
-        let count: Int
-    }
-
-    /// Zusammenhängende Tage beim selben Elternteil.
-    static func runs(_ calculator: PlanCalculator, _ range: DayRange) -> [Run] {
-        var result: [Run] = []
-        for day in range.days {
-            let role: ParentRole? = day < calculator.firstDay ? nil : calculator.caretaker(on: day)
-            if let last = result.last, last.role == role {
-                result[result.count - 1] = Run(role: role, count: last.count + 1)
-            } else {
-                result.append(Run(role: role, count: 1))
-            }
-        }
-        return result
-    }
-
-    var body: some View {
-        let runs = Self.runs(calculator, range)
-        let total = CGFloat(max(range.count, 1))
-        GeometryReader { proxy in
-            HStack(spacing: 0) {
-                ForEach(Array(runs.enumerated()), id: \.offset) { _, run in
-                    Group {
-                        if let role = run.role { HomeFill(role: role) } else { Rectangle().fill(Style.line) }
-                    }
-                    .frame(width: proxy.size.width * CGFloat(run.count) / total)
-                }
-            }
-        }
-        .frame(height: height)
-        .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(T("report.band.a11y", Fmt.range(range)))
     }
 }
 

@@ -22,18 +22,7 @@ struct PendelplanApp: App {
 
     var body: some Scene {
         WindowGroup {
-            CoreRoot(
-                questions: AppRecipe.questions,
-                finishTitle: T("q.finish"),
-                onAnswers: { answers in
-                    let state = answers["state"].flatMap(GermanState.init(rawValue:))
-                    store.update { $0.state = state }
-                },
-                plan: { _, next in
-                    PlanWizard(isOnboarding: true, onDone: next)
-                },
-                main: { RootView() }
-            )
+            AppRoot()
             .id(language)
             // Bis das eigene Fenster der Sperre steht, deckt derselbe Bildschirm hier schon ab.
             .overlay {

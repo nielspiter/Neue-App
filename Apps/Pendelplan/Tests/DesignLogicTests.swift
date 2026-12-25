@@ -89,4 +89,62 @@ final class DesignLogicTests: XCTestCase {
         XCTAssertLessThan(ShareScale.tilt(CareShare(me: 16, other: 15)), 0)
         XCTAssertEqual(ShareScale.tilt(CareShare(me: 0, other: 0)), 0)
     }
+
+    /// Die Häuser zeigen den Anteil, lassen beiden Seiten aber Platz für Name und Zahl.
+    @MainActor
+    func testShareHousesKeepRoomForBoth() {
+        XCTAssertEqual(ShareScale.leftShare(CareShare(me: 0, other: 0)), 0.5)
+        XCTAssertEqual(ShareScale.leftShare(CareShare(me: 15, other: 15)), 0.5)
+        XCTAssertEqual(ShareScale.leftShare(CareShare(me: 30, other: 0)), 0.7)
+        XCTAssertEqual(ShareScale.leftShare(CareShare(me: 2, other: 28)), 0.3)
+    }
+
+    /// Kalenderwochen: März 2027 beginnt an einem Montag, Mai 2027 an einem Samstag.
+    @MainActor
+    func testMonthWeeks() {
+        let march = MonthGrid.days(first: CivilDay(2027, 3, 1), leading: 0, count: 31, row: 0)
+        XCTAssertEqual(march.first, CivilDay(2027, 3, 1))
+        XCTAssertEqual(march.last, CivilDay(2027, 3, 7))
+        let may = MonthGrid.days(first: CivilDay(2027, 5, 1), leading: 5, count: 31, row: 0)
+        XCTAssertEqual(may.filter { $0 == nil }.count, 5)
+        XCTAssertEqual(may[5], CivilDay(2027, 5, 1))
+        XCTAssertEqual(MonthGrid.days(first: CivilDay(2027, 5, 1), leading: 5, count: 31, row: 5)[0], CivilDay(2027, 5, 31))
+    }
+
+    /// Unter dem Kaufknopf stehen Tag der ersten Abbuchung und Preis; ohne Gratis-Tage kein Datum.
+    @MainActor
+    func testPlusFinePrint() {
+        let today = CivilDay(2026, 12, 25)
+        XCTAssertEqual(PlusPlan.chargeDay(after: 7, from: today), CivilDay(2027, 1, 1))
+        let trial = PlusPlan.finePrint(priceLine: "29,99 € im Jahr", trialDays: 7, today: today)
+        XCTAssertTrue(trial.contains(Fmt.day(CivilDay(2027, 1, 1))))
+        XCTAssertTrue(trial.contains("29,99 € im Jahr"))
+        let plain = PlusPlan.finePrint(priceLine: "3,99 € im Monat", trialDays: 0, today: today)
+        XCTAssertTrue(plain.contains("3,99 € im Monat"))
+        XCTAssertFalse(plain.contains("2027"))
+    }
+
+    /// Eine Erinnerung wird nur zugesagt, wenn sie kommen kann.
+    @MainActor
+    func testReminderIsOnlyPromisedWhenPossible() {
+        XCTAssertNotNil(PlusPlan.reminderText(trialDays: 7, promise: .sure))
+        XCTAssertNotNil(PlusPlan.reminderText(trialDays: 7, promise: .ifAllowed))
+        XCTAssertNil(PlusPlan.reminderText(trialDays: 7, promise: .none))
+        XCTAssertNil(PlusPlan.reminderText(trialDays: 0, promise: .sure))
+    }
+
+    /// Beispiel auf Ausgaben- und Bezahlseite: 39 € und 40 € von mir, 30 € von der anderen Seite, je zur Hälfte.
+    @MainActor
+    func testSampleAddsUp() {
+        let sample = ExpenseSample.items(today: CivilDay(2026, 12, 25))
+        XCTAssertEqual(ExpenseBalance(sample).cents, 2450)
+        XCTAssertEqual(ExpenseBalance(sample).debtor, .other)
+        XCTAssertEqual(ExpenseBalance.advanced(sample, by: .me), 7900)
+        XCTAssertEqual(ExpenseBalance.advanced(sample, by: .other), 3000)
+    }
+
+    func testDatesStayInOneLine() {
+        XCTAssertEqual(Fmt.glued("Mi., 16. Dez. 2026"), "Mi., 16.\u{00A0}Dez.\u{00A0}2026")
+        XCTAssertEqual(Fmt.glued("Wed, Dec 16, 2026"), "Wed, Dec\u{00A0}16, 2026")
+    }
 }

@@ -6,39 +6,24 @@
 3-heute -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab today
 4-plan -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab plan
 4b-tag -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab plan -shotSheet day
-4c-ganzes-jahr -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab plan -shotSheet year
-4d-termin -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab plan -shotSheet event
 5-ausgaben -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab expenses
 5b-ausgaben-ohne-plus -shotStage 2 -seedDemo YES -startTab expenses -shotNoExpenses YES
-5c-ausgabe -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab expenses -shotSheet expense
+5c-ausgaben-leer -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab expenses -shotNoExpenses YES
 6-kinder -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab children
 7-ich -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab me
 7b-bericht -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab me -shotSheet report
 7c-abo -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab me -shotScrollTo subscription
-7d-sicherung -shotStage 2 -seedDemo YES -startTab me -shotSheet backup
 8-brief-erkannt -shotStage 2 -seedDemo YES -core.devUnlock YES -shotScan YES
 9-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 10-gross-heute -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab today -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-10b-gross-plan -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab plan -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-10c-gross-ausgaben -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab expenses -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-10d-gross-kinder -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab children -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-10e-gross-ich -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab me -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-10f-gross-assistent -shotStage 1 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-10g-gross-brief -shotStage 2 -seedDemo YES -core.devUnlock YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-10h-gross-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10b-gross-ausgaben -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab expenses -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10c-gross-kinder -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab children -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10d-gross-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 12-pl-heute -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab today -app.language pl -AppleLanguages (pl) -AppleLocale pl_PL
-12b-pl-plan -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab plan -app.language pl -AppleLanguages (pl) -AppleLocale pl_PL
-12c-pl-ausgaben -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab expenses -app.language pl -AppleLanguages (pl) -AppleLocale pl_PL
-12d-pl-assistent -shotStage 1 -app.language pl -AppleLanguages (pl) -AppleLocale pl_PL
-13-fr-heute -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab today -app.language fr -AppleLanguages (fr) -AppleLocale fr_FR
-13b-fr-ich -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab me -app.language fr -AppleLanguages (fr) -AppleLocale fr_FR
-13c-fr-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -app.language fr -AppleLanguages (fr) -AppleLocale fr_FR
+12b-pl-ausgaben -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab expenses -app.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+13-fr-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -app.language fr -AppleLanguages (fr) -AppleLocale fr_FR
 dark
 11-dunkel-heute -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab today
 11b-dunkel-plan -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab plan
 11c-dunkel-ausgaben -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab expenses
-11d-dunkel-kinder -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab children
-11e-dunkel-ich -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab me
-11f-dunkel-brief -shotStage 2 -seedDemo YES -core.devUnlock YES -shotScan YES
-11g-dunkel-assistent -shotStage 1
-11h-dunkel-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+11d-dunkel-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES

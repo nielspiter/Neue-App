@@ -10,10 +10,26 @@ enum Fmt {
         return formatter
     }
 
+    /// Hält Tag und Monat in einer Zeile: feste Leerzeichen neben jeder Zahl, außer nach einem Komma.
+    static func glued(_ text: String) -> String {
+        var result = ""
+        let characters = Array(text)
+        for (index, character) in characters.enumerated() {
+            guard character == " ", index > 0, index + 1 < characters.count, characters[index - 1] != "," else {
+                result.append(character)
+                continue
+            }
+            let before = characters[index - 1].isNumber
+                || (characters[index - 1] == "." && index > 1 && characters[index - 2].isNumber)
+            result.append(before || characters[index + 1].isNumber ? "\u{00A0}" : character)
+        }
+        return result
+    }
+
     /// „Mi., 16. Dez. 2026“
-    static func day(_ day: CivilDay) -> String { formatter("EEEdMMMyyyy").string(from: day.date()) }
+    static func day(_ day: CivilDay) -> String { glued(formatter("EEEdMMMyyyy").string(from: day.date())) }
     /// „Mi., 16. Dez.“
-    static func dayShort(_ day: CivilDay) -> String { formatter("EEEdMMM").string(from: day.date()) }
+    static func dayShort(_ day: CivilDay) -> String { glued(formatter("EEEdMMM").string(from: day.date())) }
     /// „16.12.“ bzw. „12/16“
     static func dayNumeric(_ day: CivilDay) -> String { formatter("dM").string(from: day.date()) }
     /// „Mi“
@@ -25,15 +41,15 @@ enum Fmt {
 
     /// „16:30“ bzw. „4:30 PM“
     static func time(_ minutes: Int) -> String {
-        formatter("jmm").string(from: CivilDay(2000, 1, 1).date(minutes: minutes))
+        glued(formatter("jmm").string(from: CivilDay(2000, 1, 1).date(minutes: minutes)))
     }
 
     /// „16. Dez.“
-    static func dayMonth(_ day: CivilDay) -> String { formatter("dMMM").string(from: day.date()) }
+    static func dayMonth(_ day: CivilDay) -> String { glued(formatter("dMMM").string(from: day.date())) }
     /// „Dez.“
     static func monthShort(_ day: CivilDay) -> String { formatter("MMM").string(from: day.date()) }
     /// „Montag, 14. Dezember“
-    static func dayLong(_ day: CivilDay) -> String { formatter("EEEEdMMMM").string(from: day.date()) }
+    static func dayLong(_ day: CivilDay) -> String { glued(formatter("EEEEdMMMM").string(from: day.date())) }
     /// „14.12.2026“
     static func dayFull(_ day: CivilDay) -> String { formatter("ddMMyyyy").string(from: day.date()) }
     /// „1.–31. Dez.“
@@ -42,7 +58,7 @@ enum Fmt {
         formatter.locale = LanguageSettings.locale
         formatter.calendar = CivilDay.calendar
         formatter.dateTemplate = range.start.year == range.end.year ? "dMMM" : "dMMMyyyy"
-        return formatter.string(from: range.start.date(), to: range.end.date())
+        return glued(formatter.string(from: range.start.date(), to: range.end.date()))
     }
     /// Ein Tag oder „19.–20. Dez.“
     static func days(_ range: DayRange) -> String { range.count == 1 ? day(range.start) : self.range(range) }
@@ -51,7 +67,7 @@ enum Fmt {
         let formatter = DateFormatter()
         formatter.locale = LanguageSettings.locale
         formatter.setLocalizedDateFormatFromTemplate("dMMM")
-        return formatter.string(from: date)
+        return glued(formatter.string(from: date))
     }
     /// „48 %“ mit schmalem festem Leerzeichen.
     static func percent(_ value: Int) -> String { "\(value)\u{202F}%" }

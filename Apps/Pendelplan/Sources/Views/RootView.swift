@@ -14,13 +14,13 @@ struct RootView: View {
     var body: some View {
         TabShell(
             tabs: [
-                ShellTab(id: "today", title: T("tab.today"), systemImage: "sun.max") {
+                ShellTab(id: "today", title: T("tab.today"), systemImage: "house") {
                     TodayView(onScan: scan, onOpenTab: { tab = $0 })
                 },
                 ShellTab(id: "plan", title: T("tab.plan"), systemImage: "calendar") {
                     PlanScreen()
                 },
-                ShellTab(id: "expenses", title: T("tab.expenses"), systemImage: "eurosign") {
+                ShellTab(id: "expenses", title: T("tab.expenses"), systemImage: "banknote") {
                     ExpensesScreen(onScan: scan)
                 },
                 ShellTab(id: "children", title: T("tab.children"), systemImage: "person.text.rectangle") {

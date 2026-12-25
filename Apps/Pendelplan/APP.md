@@ -18,9 +18,12 @@ Weitergabe nur selbst ausgelöst (PDF, Kalenderdatei, Text).
 ## Aufbau-Variante (Vorschlag für docs/VARIANTEN.md, Eintrag durch die Steuerung; endgültig nach Entwurfs-Abstimmung)
 | App | Menü | Fortschritt | Antworten | Titel | Einstieg | Bezahlseite | Analyse | Rahmen | Fahrplan | Karten | Knöpfe | Hintergrund | Schrift |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Pendelplan (getrennte Eltern) | classic | segments | rows | links | planThenMain | comparison | beam | portrait | timeline | outlined | capsule, solid | grouped | default, semibold |
+| Pendelplan (getrennte Eltern) | classic | eigene Seite | rows | links | planThenMain | eigene Seite | beam | portrait | timeline | outlined | capsule, solid | grouped | default, semibold |
 
-Begründung: Einstieg als kurzer Fragebogen (Kinder, Modell, Bundesland) = Plan-Assistent; Hochformat-Rahmen für Elternbrief/Beleg; Fahrplan als Zeitleiste passt zum Zeitband.
+Bild der App „Zwei Häuser“ (`Sources/Views/House.swift`): Satteldach = bei mir, Pultdach = beim anderen Elternteil, gleich hoch.
+Breite = Nächte, jedes Fenster eine Nacht, das helle Fenster = wo die Kinder gerade sind. Der Himmel über den Häusern trägt die Farbe
+dieses Zuhauses. Begrüßung (`WelcomeView`), Plan-Assistent und Bezahlseite (`PlusView`) sind eigene Seiten, Hochformat-Rahmen für Elternbrief und Beleg.
+Wortwahl: Richtungen statt Schulden („24,50 € von Jana an dich“), „passt nicht“ statt „abgelehnt“ beim Antworten.
 
 ## Datenblatt (geprüft in `Tests/DataSheetTests.swift`)
 - Zur Foto-Auswertung (Vermittlungs-Dienst, speichert nichts): die 1–2 Fotos des Dokuments, die Sprache und das Land

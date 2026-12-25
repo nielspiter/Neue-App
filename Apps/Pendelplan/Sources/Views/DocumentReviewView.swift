@@ -314,7 +314,7 @@ struct CheckCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(draft.missingDay ? draft.title : Fmt.dayShort(draft.day) + " · " + draft.title)
-                .font(Style.text(.body, weight: .bold))
+                .font(Style.text(.body, weight: .semibold))
                 .foregroundStyle(Style.ink)
                 .fixedSize(horizontal: false, vertical: true)
             if !draft.quote.isEmpty {
@@ -333,10 +333,9 @@ struct CheckCard: View {
                         .font(Style.text(.body))
                         .foregroundStyle(Style.ink)
                         .fixedSize(horizontal: false, vertical: true)
-                        .padding(10)
+                        .padding(14)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Style.homeATint)
-                        .overlay(alignment: .leading) { Rectangle().fill(Style.uncertain).frame(width: 3) }
+                        .background(Style.hairline, in: RoundedRectangle(cornerRadius: 4))
                 }
             }
             HStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -373,7 +372,7 @@ struct CheckCard: View {
                         Haptics.tick()
                         draft.confirm()
                     }
-                    .buttonStyle(BlockButtonStyle.ink)
+                    .buttonStyle(LineButtonStyle())
                 }
             }
             AttendancePicker(attendance: $draft.attendance)
@@ -389,7 +388,7 @@ struct CheckCard: View {
         for candidate in candidates where !candidate.isEmpty {
             if let range = quote.range(of: candidate) {
                 quote[range].underlineStyle = Text.LineStyle(pattern: .solid, color: Style.uncertain)
-                quote[range].font = Style.text(.body, weight: .bold)
+                quote[range].font = Style.text(.body, weight: .semibold)
                 break
             }
         }
@@ -408,10 +407,9 @@ struct EventDraftRow: View {
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
             Button { draft.selected.toggle() } label: {
-                Image(systemName: draft.selected ? "checkmark.square.fill" : "square")
-                    .font(.system(size: 28, weight: .regular))
-                    .foregroundStyle(Style.ink)
-                    .frame(width: Style.tap, height: Style.tap)
+                CheckMark(isOn: draft.selected)
+                    .frame(minWidth: Style.tap, minHeight: Style.tap)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(draft.selected ? T("review.selected") : T("review.notselected"))
@@ -453,7 +451,7 @@ struct EventDraftRow: View {
         var day = AttributedString(Fmt.dayShort(draft.day) + "  ")
         day.font = Style.number(.body)
         var title = AttributedString(draft.title)
-        title.font = Style.text(.body, weight: .bold)
+        title.font = Style.text(.body, weight: .semibold)
         return day + title
     }
 
@@ -470,7 +468,7 @@ struct EventDraftRow: View {
                 .fixedSize(horizontal: false, vertical: true)
             if let planRole {
                 HStack(spacing: 6) {
-                    HomeSwatch(role: planRole)
+                    HouseMark(planRole)
                     Text(T("review.plan.at", planRole == .me ? T("at.you") : T("at.other", store.name(.other))))
                         .font(Style.text(.footnote))
                         .foregroundStyle(Style.ink)
@@ -517,12 +515,12 @@ struct AttendancePicker: View {
         } label: {
             Text(title)
                 .font(Style.text(.subheadline, weight: .semibold))
-                .foregroundStyle(on ? Style.onInk : Style.ink)
+                .foregroundStyle(Style.ink)
                 .lineLimit(1)
                 .padding(.horizontal, 14)
                 .frame(minHeight: Style.tap)
-                .background(on ? Style.inkFill : Color.clear, in: RoundedRectangle(cornerRadius: Style.radius))
-                .overlay(RoundedRectangle(cornerRadius: Style.radius).stroke(Style.line, lineWidth: Style.lineWidth))
+                .background(on ? Style.hairline : Color.clear, in: Capsule())
+                .overlay(Capsule().stroke(on ? Style.ink : Style.line, lineWidth: on ? 2 : 1))
                 .fixedSize()
         }
         .buttonStyle(.plain)

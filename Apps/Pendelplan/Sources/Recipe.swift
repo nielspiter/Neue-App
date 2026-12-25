@@ -6,9 +6,9 @@ enum AppRecipe {
     /// Kennung des Rezepts im Vermittlungs-Dienst (`proxy/src/recipes/pendelplan.ts`).
     static let appID = "pendelplan"
 
-    /// Aufbau-Variante (Vorschlag in APP.md): klassische Leiste, Fragebogen in Schritten mit Zeilen, Plan-Assistent als
-    /// Plan-Seite, Bezahlseite als Gegenüberstellung Gratis/Plus, Scan-Strahl, Dokument-Rahmen, Zeitleiste.
-    /// Farben und Formen (Projektstandard „Leicht Duo“) kommen aus `Style`: Kern-Knöpfe schwarz wie in der App.
+    /// Aufbau-Variante: klassische Leiste, Scan-Strahl, Dokument-Rahmen. Begrüßung, Plan-Assistent und Bezahlseite sind
+    /// eigene Seiten (`WelcomeView`, `PlanWizard`, `PlusView`). Farben und Formen („Zwei Häuser“) kommen aus `Style`:
+    /// Kern-Knöpfe schwarz wie in der App.
     static let theme: Theme = {
         var theme = Theme(
             accent: Style.inkFill,
@@ -32,7 +32,8 @@ enum AppRecipe {
                 discovery: .beam,
                 captureFrame: .portrait,
                 roadmap: .timeline,
-                privacyLine: .belowTitle
+                privacyLine: .belowTitle,
+                profile: .card
             )
         )
         theme.system = .premium
@@ -75,16 +76,16 @@ enum AppRecipe {
         CoreText.apply(language: code, overrides: own)
     }
 
-    /// Ehrlich: Was gratis bleibt, steht in der linken Spalte; Plus bringt nur Zusätzliches.
+    /// Nur der Rückfall des Kerns im Foto-Ablauf; die Bezahlseite der App ist `PlusView`.
     static var paywall: PaywallContent {
         PaywallContent(
             headline: T("paywall.headline", Brand.plusName),
             subheadline: T("paywall.sub"),
             benefits: [
                 PaywallBenefit(systemImage: "calendar", text: T("paywall.b.plan"), freeValue: "✓", premiumValue: "✓"),
-                PaywallBenefit(systemImage: "sun.max", text: T("paywall.b.today"), freeValue: "✓", premiumValue: "✓"),
+                PaywallBenefit(systemImage: "house", text: T("paywall.b.today"), freeValue: "✓", premiumValue: "✓"),
                 PaywallBenefit(systemImage: "person.text.rectangle", text: T("paywall.b.children"), freeValue: "✓", premiumValue: "✓"),
-                PaywallBenefit(systemImage: "eurosign", text: T("paywall.b.expenses"), freeValue: "–", premiumValue: "✓"),
+                PaywallBenefit(systemImage: "banknote", text: T("paywall.b.expenses"), freeValue: "–", premiumValue: "✓"),
                 PaywallBenefit(systemImage: "doc.text.viewfinder", text: T("paywall.b.photo"), freeValue: "–", premiumValue: "✓"),
                 PaywallBenefit(systemImage: "suitcase", text: T("paywall.b.holidays"), freeValue: "–", premiumValue: "✓"),
                 PaywallBenefit(systemImage: "doc.richtext", text: T("paywall.b.report"), freeValue: "–", premiumValue: "✓")
@@ -120,19 +121,4 @@ enum AppRecipe {
 
     /// Erlaubte Felder laut Datenblatt (APP.md) – geprüft in `DataSheetTests`.
     static let dataSheetContextKeys: Set<String> = ["today"]
-
-    /// Fragebogen: kurze Begrüßung, Bundesland; danach der Plan-Assistent als Plan-Seite.
-    static var questions: [OnboardingQuestion] {
-        [
-            OnboardingQuestion(
-                id: "welcome", title: T("q.welcome.title", Brand.name), subtitle: T("q.welcome.sub"),
-                kind: .info(systemImage: "arrow.left.arrow.right", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")])
-            ),
-            OnboardingQuestion(
-                id: "state", title: T("q.state.title"), subtitle: T("q.state.sub"),
-                kind: .choice(GermanState.allCases.map { OnboardingOption($0.rawValue, title: $0.officialName) }
-                              + [OnboardingOption("none", title: T("q.state.none"))])
-            )
-        ]
-    }
 }

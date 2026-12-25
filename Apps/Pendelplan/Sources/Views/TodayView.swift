@@ -1,18 +1,20 @@
 import SwiftUI
 import PhotoCore
 
-/// Heute: ein Satz („Leo und Mia sind bei dir.“), darunter das Zeitband über die volle Breite. Schiebt man das Band,
-/// nennt der Satz den vordersten Tag. Dann die nächste Übergabe mit Mitgabe und „Noch offen“. Unten der Foto-Knopf.
+/// Heute: ein Satz („Leo und Mia sind bei dir.“) unter dem Himmel des Zuhauses, in dem die Kinder gerade sind, darunter die
+/// Häuserzeile der nächsten Wochen mit dem hellen Fenster. Antippen eines Tages ändert den Satz. Dann, was zur nächsten
+/// Übergabe mitgeht, und „Noch offen“. Unten der Foto-Knopf.
 /// Die Verteilung der Tage steht unter „Plan“, nicht hier (keine tägliche Gerechtigkeitsfrage).
 struct TodayView: View {
     @Environment(DataStore.self) private var store
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let onScan: () -> Void
     let onOpenTab: (String) -> Void
     @State private var noteFor: CivilDay?
     @State private var editEvent: FamilyEvent?
     @State private var editPack = false
-    /// Vom Band gewählter Tag; nil = heute.
+    /// In der Häuserzeile gewählter Tag; nil = heute.
     @State private var picked: CivilDay?
 
     private var today: CivilDay { store.today }
@@ -24,37 +26,53 @@ struct TodayView: View {
                     if let calculator = store.calculator {
                         hero(calculator)
                             .padding(.horizontal, Style.gutter)
-                        TodayBand(calculator: calculator, start: bandStart(calculator), today: today, nowMinutes: store.nowMinutes,
-                                  otherName: store.name(.other), selected: selection(calculator))
-                            .padding(.top, 22)
+                            .padding(.top, 14)
+                            .padding(.bottom, 24)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .sky(sky)
+                        TodayStreet(calculator: calculator,
+                                    start: LitNight.streetStart(calculator, today: today, nowMinutes: store.nowMinutes),
+                                    today: today,
+                                    lit: LitNight.day(calculator, today: today, nowMinutes: store.nowMinutes),
+                                    otherName: store.name(.other), sky: sky, selected: selection(calculator))
                         nextChangeover(calculator)
                             .padding(.horizontal, Style.gutter)
-                            .padding(.top, 20)
+                            .padding(.top, 24)
                     } else {
                         noPlan
-                            .padding(.horizontal, Style.gutter)
                     }
                     openItems
                         .padding(.horizontal, Style.gutter)
-                        .padding(.top, 22)
+                        .padding(.top, 26)
                     if typeSize.isAccessibilitySize {
                         photoButton
                             .padding(.horizontal, Style.gutter)
                             .padding(.top, 20)
                     }
                 }
-                .padding(.top, 12)
-                .padding(.bottom, 16)
+                .padding(.bottom, 26)
             }
             if !typeSize.isAccessibilitySize {
                 BottomBar { photoButton }
             }
         }
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: picked)
         .timecardBackground()
-        .statusBarCover()
+        .statusBarCover(sky)
         .sheet(item: $noteFor) { HandoverNoteSheet(day: $0) }
         .sheet(item: $editEvent) { EventEditor(event: $0, isNew: false) }
         .sheet(isPresented: $editPack) { PackListSheet() }
+    }
+
+    /// Himmelsfarbe: das Zuhause, in dem die Kinder am gezeigten Tag sind.
+    private var sky: Color {
+        guard let calculator = store.calculator else { return Style.homeTint(.me) }
+        return Style.homeTint(shownRole(calculator))
+    }
+
+    private func shownRole(_ calculator: PlanCalculator) -> ParentRole {
+        let day = shownDay(calculator)
+        return day == today ? calculator.caretaker(on: day, minutes: store.nowMinutes) : calculator.caretaker(on: day)
     }
 
     private var photoButton: some View {
@@ -62,15 +80,21 @@ struct TodayView: View {
             .buttonStyle(BlockButtonStyle.ink)
     }
 
-    // MARK: Satz und Band
+    // MARK: Satz
 
-    private func bandStart(_ calculator: PlanCalculator) -> CivilDay { max(today, calculator.firstDay) }
+    /// Heute, oder der erste Tag des Plans, wenn er noch bevorsteht.
+    private func firstShown(_ calculator: PlanCalculator) -> CivilDay { max(today, calculator.firstDay) }
 
-    /// Gewählter Tag. Liegt er nach Mitternacht hinter uns, gilt wieder der Anfang des Bandes.
-    private func shownDay(_ calculator: PlanCalculator) -> CivilDay { max(picked ?? today, bandStart(calculator)) }
+    /// Gewählter Tag; nach Mitternacht gilt ein Tag, der hinter der Häuserzeile liegt, nicht mehr.
+    private func shownDay(_ calculator: PlanCalculator) -> CivilDay {
+        guard let picked, picked >= LitNight.streetStart(calculator, today: today, nowMinutes: store.nowMinutes) else {
+            return firstShown(calculator)
+        }
+        return picked
+    }
 
     private func selection(_ calculator: PlanCalculator) -> Binding<CivilDay> {
-        Binding(get: { shownDay(calculator) }, set: { picked = $0 == bandStart(calculator) ? nil : $0 })
+        Binding(get: { shownDay(calculator) }, set: { picked = $0 == firstShown(calculator) ? nil : $0 })
     }
 
     private func place(_ role: ParentRole) -> String {
@@ -82,16 +106,16 @@ struct TodayView: View {
     private func hero(_ calculator: PlanCalculator) -> some View {
         let day = shownDay(calculator)
         let isToday = day == today
-        let role = isToday ? calculator.caretaker(on: day, minutes: store.nowMinutes) : calculator.caretaker(on: day)
+        let role = shownRole(calculator)
         let whereText = place(role)
         return VStack(alignment: .leading, spacing: 4) {
             HStack(alignment: .center, spacing: 12) {
                 Text(Self.capitalized(Fmt.dayLong(day)))
                     .font(Style.text(.subheadline, weight: .semibold))
-                    .foregroundStyle(Style.mute)
+                    .foregroundStyle(Style.ink.opacity(0.72))
                     .frame(maxWidth: .infinity, alignment: .leading)
                 if picked != nil, !isToday {
-                    Button(T("today.back")) { withAnimation { picked = nil } }
+                    Button(T("today.back")) { picked = nil }
                         .font(Style.text(.subheadline, weight: .semibold))
                         .foregroundStyle(Style.action)
                 }
@@ -105,14 +129,16 @@ struct TodayView: View {
                 .accessibilityAddTraits(.isHeader)
             Text(detail(calculator, day: day))
                 .font(Style.text(.body))
-                .foregroundStyle(Style.mute)
+                .foregroundStyle(Style.ink)
                 .fixedSize(horizontal: false, vertical: true)
             if calculator.plan(on: day).isNest {
                 Text(T("today.nest"))
                     .font(Style.text(.subheadline))
-                    .foregroundStyle(Style.mute)
+                    .foregroundStyle(Style.ink.opacity(0.72))
             }
         }
+        // Darüber hinaus wüchse der Satz über den ersten Bildschirm hinaus und die Häuser wären nicht mehr zu sehen.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility3)
     }
 
     /// „Leo und Mia sind bei dir.“; ohne Namen „Die Kinder sind bei dir.“
@@ -153,65 +179,29 @@ struct TodayView: View {
 
     // MARK: Nächste Übergabe
 
+    /// Was zur nächsten Übergabe mitgeht, wo sie ist und die Notiz zur letzten. Wann sie ist, sagt schon der Satz oben.
     @ViewBuilder
     private func nextChangeover(_ calculator: PlanCalculator) -> some View {
         if let next = calculator.nextChangeover(after: today, nowMinutes: store.nowMinutes) {
-            let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
-                : AnyLayout(HStackLayout(spacing: 0))
+            let place = calculator.plan(on: next.day).handoverPlace
+            let layout = typeSize >= .xxxLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
+                : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
             VStack(alignment: .leading, spacing: 0) {
                 layout {
-                    dayTag(next.day)
-                    changeoverText(next, plan: calculator.plan(on: next.day))
+                    SectionTitle(T("today.handover.title"))
+                    if typeSize < .xxxLarge { Spacer(minLength: 0) }
+                    if !place.isEmpty {
+                        Text(place)
+                            .font(Style.text(.subheadline))
+                            .foregroundStyle(Style.mute)
+                            .multilineTextAlignment(typeSize >= .xxxLarge ? .leading : .trailing)
+                    }
                 }
-                .fixedSize(horizontal: false, vertical: true)
+                .padding(.bottom, 4)
+                packList(for: next.day)
                 noteRow(calculator)
             }
-            .background(Style.card, in: RoundedRectangle(cornerRadius: Style.radius, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: Style.radius, style: .continuous).stroke(Style.line, lineWidth: Style.lineWidth))
         }
-    }
-
-    /// Wochentag, Tag und Monat der Übergabe.
-    @ViewBuilder
-    private func dayTag(_ day: CivilDay) -> some View {
-        if typeSize.isAccessibilitySize {
-            Text(Self.capitalized(Fmt.dayShort(day)))
-                .font(Style.head(.title3))
-                .foregroundStyle(Style.ink)
-                .padding([.horizontal, .top], 14)
-        } else {
-            VStack(spacing: 2) {
-                Text(Fmt.weekdayShort(day)).font(Style.text(.footnote))
-                Text("\(day.day)").font(Style.bigNumber(30)).foregroundStyle(Style.ink)
-                Text(Fmt.monthShort(day)).font(Style.text(.footnote))
-            }
-            .foregroundStyle(Style.mute)
-            .lineLimit(1)
-            .minimumScaleFactor(0.7)
-            .padding(.vertical, 14)
-            .frame(width: 72)
-            .frame(maxHeight: .infinity, alignment: .top)
-            .overlay(alignment: .trailing) { DashedRule(vertical: true) }
-            .accessibilityElement(children: .combine)
-        }
-    }
-
-    private func changeoverText(_ next: Changeover, plan: CarePlan) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(Fmt.time(next.minutes) + " " + (next.to == .me ? T("today.handover.toYou")
-                                                 : T("today.handover.to", store.name(next.to))))
-                .font(Style.number(size: 22, relativeTo: .title2))
-                .foregroundStyle(Style.ink)
-                .fixedSize(horizontal: false, vertical: true)
-            if !plan.handoverPlace.isEmpty {
-                Text(plan.handoverPlace)
-                    .font(Style.text(.body))
-                    .foregroundStyle(Style.mute)
-            }
-            packList(for: next.day)
-        }
-        .padding(14)
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     /// Notiz zur letzten Übergabe: eintragen oder die vorhandene ändern.
@@ -220,10 +210,9 @@ struct TodayView: View {
         let recent = calculator.changeovers(in: DayRange(today.adding(days: -14), today))
         if let last = recent.last(where: { $0.day < today || $0.minutes <= store.nowMinutes }) {
             let note = store.data.handoverNotes.last { $0.day == last.day }
-            DashedRule()
             ArrowRow(text: note.map { T("today.note.done", Fmt.dayShort(last.day), Fmt.outcome($0)) }
                      ?? T("today.note.add", Fmt.dayShort(last.day))) { noteFor = last.day }
-                .padding(.horizontal, 14)
+                .rowRule()
         }
     }
 
@@ -232,36 +221,42 @@ struct TodayView: View {
     private func packList(for day: CivilDay) -> some View {
         let items = store.packItems
         VStack(alignment: .leading, spacing: 0) {
-            if !items.isEmpty {
-                FieldLabel(T("today.pack.title"))
-                    .padding(.top, 6)
-            }
             ForEach(items) { item in
                 let checked = item.isChecked(for: day)
                 Button {
                     toggle(item, day: day)
                 } label: {
-                    HStack(spacing: 10) {
-                        Image(systemName: checked ? "checkmark.square.fill" : "square")
-                            .font(.system(size: 20, weight: .regular))
-                            .foregroundStyle(Style.ink)
-                            .accessibilityHidden(true)
+                    HStack(spacing: 12) {
+                        CheckMark(isOn: checked)
                         Text(item.title)
                             .font(Style.text(.body))
-                            .foregroundStyle(Style.ink)
-                            .strikethrough(checked, color: Style.mute)
+                            .foregroundStyle(checked ? Style.mute : Style.ink)
+                            .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
-                    .frame(minHeight: Style.tap)
+                    .padding(.vertical, 6)
+                    .frame(minHeight: 52)
+                    .rowRule()
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(checked ? .isSelected : [])
             }
-            Button(items.isEmpty ? T("today.pack.add") : T("today.pack.edit")) { editPack = true }
-                .font(Style.text(.subheadline, weight: .semibold))
-                .foregroundStyle(Style.action)
-                .frame(minHeight: Style.tap)
+            HStack(spacing: 12) {
+                if !items.isEmpty, items.allSatisfy({ $0.isChecked(for: day) }) {
+                    // Der kleine schöne Moment: Es ist an alles gedacht.
+                    Text(T("today.packed"))
+                        .font(Style.text(.body, weight: .semibold))
+                        .foregroundStyle(Style.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .transition(.opacity)
+                }
+                Spacer(minLength: 0)
+                Button(items.isEmpty ? T("today.pack.add") : T("today.pack.edit")) { editPack = true }
+                    .font(Style.text(.subheadline, weight: .semibold))
+                    .foregroundStyle(Style.action)
+                    .frame(minHeight: Style.tap)
+            }
         }
     }
 
@@ -275,15 +270,25 @@ struct TodayView: View {
         }
     }
 
+    /// Ohne Plan: dieselbe Straße, noch ohne Licht.
     private var noPlan: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(T("today.noplan.title")).font(Style.head(.title2)).foregroundStyle(Style.ink)
-            Text(T("today.noplan.text")).font(Style.text(.body)).foregroundStyle(Style.mute)
+        VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 8) {
+                ScreenTitle(T("today.noplan.title"))
+                Text(T("today.noplan.text")).font(Style.text(.body)).foregroundStyle(Style.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(.horizontal, Style.gutter)
+            .padding(.top, 14)
+            .padding(.bottom, 28)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .sky(sky)
+            SampleStreet(lit: nil, sky: sky)
             Button(T("today.noplan.button")) { onOpenTab("plan") }
-                .buttonStyle(BlockButtonStyle.ink)
-                .padding(.top, 4)
+                .buttonStyle(LineButtonStyle())
+                .padding(.horizontal, Style.gutter)
+                .padding(.top, 24)
         }
-        .ticket()
     }
 
     // MARK: Noch offen
@@ -296,27 +301,26 @@ struct TodayView: View {
         let namesMissing = store.calculator != nil && childNames.isEmpty
         if namesMissing || !swaps.isEmpty || !expenses.isEmpty || !events.isEmpty {
             VStack(alignment: .leading, spacing: 0) {
-                FieldLabel(T("today.open.title"))
-                    .padding(.bottom, 6)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .rowRule(Style.line)
+                SectionTitle(T("today.open.title"))
+                    .padding(.bottom, 4)
                 if namesMissing {
                     ArrowRow(text: T("today.children.add")) { onOpenTab("children") }
                         .rowRule()
                 }
                 ForEach(events) { event in
-                    openRow(T("today.stamp.event"),
-                            "\(Fmt.dayShort(event.day))\(event.startMinutes.map { " · " + Fmt.time($0) } ?? "") · \(event.title)") {
-                        editEvent = event
-                    }
+                    ArrowRow(text: event.title, detail: PlanScreen.eventDetail(event)) { editEvent = event }
+                        .rowRule()
                 }
                 ForEach(swaps) { swap in
-                    openRow(T("today.stamp.swap"), swap.requestedBy == .other
-                            ? T("today.open.swap.other", store.name(.other), Fmt.days(swap.range))
-                            : T("today.open.swap.mine", Fmt.days(swap.range))) { onOpenTab("plan") }
+                    ArrowRow(text: swap.requestedBy == .other
+                             ? T("today.open.swap.other", store.name(.other), Fmt.days(swap.range))
+                             : T("today.open.swap.mine", Fmt.days(swap.range)),
+                             detail: T("today.stamp.swap")) { onOpenTab("plan") }
+                        .rowRule()
                 }
                 ForEach(expenses.prefix(3)) { expense in
-                    openRow(T("today.stamp.expense"), expenseText(expense)) { onOpenTab("expenses") }
+                    ArrowRow(text: expenseText(expense), detail: T("today.stamp.expense")) { onOpenTab("expenses") }
+                        .rowRule()
                 }
             }
         }
@@ -329,32 +333,6 @@ struct TodayView: View {
         if cents > 0 { return T("today.open.expense.theirs", title, store.name(.other), Money2.format(cents)) }
         if cents < 0 { return T("today.open.expense.mine", title, Money2.format(-cents)) }
         return T("today.open.expense.none", title, Money2.format(expense.amountCents))
-    }
-
-    private func openRow(_ stamp: String, _ text: String, action: @escaping () -> Void) -> some View {
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
-            : AnyLayout(HStackLayout(spacing: 10))
-        return Button(action: action) {
-            HStack(spacing: 10) {
-                layout {
-                    Stamp(text: stamp, color: Style.ink)
-                    Text(text)
-                        .font(Style.text(.body))
-                        .foregroundStyle(Style.ink)
-                        .multilineTextAlignment(.leading)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(Style.mute)
-                    .accessibilityHidden(true)
-            }
-            .padding(.vertical, 8)
-            .frame(minHeight: 48)
-            .rowRule()
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
     }
 }
 

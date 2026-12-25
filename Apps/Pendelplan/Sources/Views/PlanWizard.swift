@@ -181,7 +181,7 @@ struct PlanWizard: View {
 
     // MARK: Schritte
 
-    /// Sechs Vorlagen als ruhige Liste, jede mit einem Band aus 14 Tagen ab Start. Die gewählte ist umrandet, zeigt die
+    /// Sechs Vorlagen als ruhige Liste, jede mit einer Häuserzeile aus 14 Nächten ab Start. Die gewählte ist umrandet, zeigt die
     /// Wochentage und erklärt sich in Alltagssprache („Mo–Mi bei dir, Do–So bei Jana …“), gerechnet aus demselben Plan
     /// wie der Kalender. Darunter das Nest als Zusatz zu jedem Rhythmus.
     private var modelStep: some View {
@@ -196,15 +196,15 @@ struct PlanWizard: View {
         }
     }
 
-    /// „14 Tage ab Mo., 14. Dez.“, darunter die Legende mit Farbfeld (Zuhause B zusätzlich gestreift).
+    /// „14 Tage ab Mo., 14. Dez.“, darunter die Legende mit den zwei Häusern.
     private var legend: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(T("wizard.preview.from", Fmt.dayShort(start)))
             let layout = typeSize >= .xxxLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
                 : AnyLayout(HStackLayout(spacing: 14))
             layout {
-                HStack(spacing: 6) { HomeSwatch(role: .me); Text(T("at.you")) }
-                HStack(spacing: 6) { HomeSwatch(role: .other); Text(T("at.other", names(.other))) }
+                HStack(spacing: 6) { HouseMark(.me); Text(T("at.you")) }
+                HStack(spacing: 6) { HouseMark(.other); Text(T("at.other", names(.other))) }
             }
         }
         .font(Style.text(.subheadline))
@@ -305,33 +305,29 @@ struct PlanWizard: View {
         return T("wizard.segment", days, segment.role == .me ? T("at.you") : T("at.other", names(.other)))
     }
 
-    /// 14 Tage des Musters als Band, ein Feld je Tag; bei der gewählten Vorlage mit Wochentagen darüber.
-    /// „Eigenes Muster“, solange es keines gibt: leerer Rahmen.
+    /// 14 Nächte des Musters als Häuserzeile; bei der gewählten Vorlage höher, mit Fenstern und Wochentagen darunter.
+    /// „Eigenes Muster“, solange es keines gibt: leere Bodenlinie.
     @ViewBuilder
     private func strip(_ option: PlanModel, selected: Bool) -> some View {
-        let height: CGFloat = selected ? 28 : Style.miniBandHeight
+        let height: CGFloat = selected ? 56 : 28
         if option == .custom && model != .custom && store.data.plan?.model != .custom {
-            RoundedRectangle(cornerRadius: 4)
-                .stroke(Style.mute, style: StrokeStyle(lineWidth: 1, dash: [3, 2]))
-                .frame(height: height)
+            Rectangle().fill(Style.line).frame(height: 2)
+                .frame(height: height + 2, alignment: .bottom)
                 .accessibilityHidden(true)
         } else {
-            let calculator = PlanCalculator(plan: plan(option))
-            HStack(spacing: 2) {
-                ForEach(0..<14, id: \.self) { index in
-                    let day = start.adding(days: index)
-                    VStack(spacing: 3) {
-                        if selected {
+            VStack(spacing: 4) {
+                RangeBand(calculator: PlanCalculator(plan: plan(option)), range: DayRange(start, start.adding(days: 13)),
+                          height: height, showsWindows: selected)
+                if selected {
+                    HStack(spacing: 0) {
+                        ForEach(0..<14, id: \.self) { index in
+                            let day = start.adding(days: index)
                             Text(String(Fmt.weekdayShort(day).prefix(1)))
                                 .font(.system(size: 13, weight: day.isWeekend ? .semibold : .regular))
                                 .foregroundStyle(day.isWeekend ? Style.ink : Style.mute)
+                                .frame(maxWidth: .infinity)
                         }
-                        HomeFill(role: calculator.caretaker(on: day))
-                            .frame(height: height)
-                            .clipShape(RoundedRectangle(cornerRadius: 3))
                     }
-                    .frame(maxWidth: .infinity)
-                    .padding(.leading, index == 7 ? 4 : 0)
                 }
             }
             .accessibilityHidden(true)
@@ -391,18 +387,16 @@ struct PlanWizard: View {
             ForEach(ParentRole.allCases, id: \.self) { role in
                 Button { selection.wrappedValue = role } label: {
                     let on = selection.wrappedValue == role
-                    HStack(spacing: 6) {
-                        if on {
-                            Image(systemName: "checkmark").font(.system(size: 15, weight: .bold)).accessibilityHidden(true)
-                        }
+                    HStack(spacing: 8) {
+                        HouseMark(role)
                         Text(names(role))
                     }
                     .font(Style.text(.body, weight: .semibold))
-                    .foregroundStyle(on ? actionText(role) : Style.ink)
+                    .foregroundStyle(Style.ink)
                     .padding(8)
                     .frame(maxWidth: .infinity, minHeight: 50)
-                    .background(on ? actionFill(role) : Style.card, in: RoundedRectangle(cornerRadius: Style.radius, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: Style.radius, style: .continuous).stroke(on ? Color.clear : Style.line, lineWidth: 1))
+                    .background(on ? Style.homeTint(role) : Style.card, in: RoundedRectangle(cornerRadius: Style.radius, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: Style.radius, style: .continuous).stroke(on ? Style.ink : Style.line, lineWidth: on ? 2 : 1))
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(selection.wrappedValue == role ? .isSelected : [])
@@ -410,14 +404,10 @@ struct PlanWizard: View {
         }
     }
 
-    /// Zuhause-Farbe als Knopffläche mit lesbarer Schrift (Koralle dunkel, Kobalt).
-    private func actionFill(_ role: ParentRole) -> Color { role == .me ? Style.homeAAction : Style.homeB }
-    private func actionText(_ role: ParentRole) -> Color { role == .me ? Style.onHomeAAction : Style.onHome }
-
     /// Eigenes Muster: Tage antippen, um sie zwischen den Zuhause zu wechseln; Länge 2 bis 28 Tage.
     private var customEditor: some View {
         VStack(alignment: .leading, spacing: 8) {
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 7), spacing: 4) {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 5), count: 7), spacing: 8) {
                 ForEach(custom.indices, id: \.self) { index in
                     let day = start.adding(days: index)
                     Button { custom[index].toggle() } label: {
@@ -425,15 +415,13 @@ struct PlanWizard: View {
                             Text(Fmt.weekdayShort(day)).font(Style.text(.footnote)).lineLimit(1).minimumScaleFactor(0.7)
                             Text("\(index + 1)").font(Style.number(.footnote))
                         }
-                        .foregroundStyle(actionText(custom[index] ? .me : .other))
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                        .background(actionFill(custom[index] ? .me : .other), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                        .overlay(alignment: .bottom) {
-                            // Ohne Farbe unterscheidbar: Tage beim anderen Elternteil mit Strich unten.
-                            if !custom[index] {
-                                Rectangle().fill(Style.onHome).frame(height: 3).padding(.horizontal, 6).padding(.bottom, 4)
-                            }
-                        }
+                        .foregroundStyle(Style.onHome(custom[index] ? .me : .other))
+                        .padding(.top, 14)
+                        .padding(.bottom, 4)
+                        .frame(maxWidth: .infinity, minHeight: 56)
+                        // Die Dachform sagt dasselbe wie die Farbe.
+                        .background { HouseBody(role: custom[index] ? .me : .other, roof: 14) }
+                        .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(T("wizard.custom.a11y", "\(index + 1)", names(custom[index] ? .me : .other)))

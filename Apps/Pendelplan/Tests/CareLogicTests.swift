@@ -278,4 +278,18 @@ final class CareLogicTests: XCTestCase {
         XCTAssertEqual(first.map(\.role), [.me])
         XCTAssertEqual(RangeBand.runs(calculator, DayRange(monday.adding(days: -2), monday)).map(\.role), [nil, .me])
     }
+
+    /// Am Übergabetag brennt das Licht bis zur Uhrzeit noch in der vorigen Nacht, danach im neuen Zuhause.
+    @MainActor
+    func testLitNightFollowsTheHandoverTime() {
+        let calculator = PlanCalculator(plan: plan())
+        let wednesday = CivilDay(2027, 3, 3)
+        XCTAssertEqual(LitNight.day(calculator, today: wednesday, nowMinutes: 600), CivilDay(2027, 3, 2))
+        XCTAssertEqual(LitNight.day(calculator, today: wednesday, nowMinutes: 16 * 60 + 30), wednesday)
+        XCTAssertNil(LitNight.day(calculator, today: monday.adding(days: -1), nowMinutes: 600), "vor dem ersten Plan kein Licht")
+        // Die Zeile beginnt im heutigen Haus, nie vor dem Plan und höchstens zwei Nächte zurück.
+        XCTAssertEqual(LitNight.streetStart(calculator, today: wednesday, nowMinutes: 600), monday)
+        XCTAssertEqual(LitNight.streetStart(calculator, today: wednesday, nowMinutes: 1000), wednesday)
+        XCTAssertEqual(LitNight.streetStart(calculator, today: monday.adding(days: -5), nowMinutes: 600), monday)
+    }
 }

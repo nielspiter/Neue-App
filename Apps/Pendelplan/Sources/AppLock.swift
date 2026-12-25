@@ -124,38 +124,44 @@ final class AppLock {
     }
 }
 
-/// Sperrbildschirm der App-Sperre; dient auch als Abdeckung im App-Umschalter.
+/// Sperrbildschirm der App-Sperre; dient auch als Abdeckung im App-Umschalter. Die Häuser stehen im Dunkeln: Wo die
+/// Kinder sind, bleibt verdeckt.
 struct LockScreen: View {
     @Environment(AppLock.self) private var lock
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 20) {
-                Image(systemName: "lock")
-                    .font(.system(size: 40, weight: .semibold))
-                    .foregroundStyle(Style.ink)
-                    .accessibilityHidden(true)
-                Text(Brand.name)
-                    .font(Style.head(.title))
-                    .foregroundStyle(Style.ink)
+            VStack(alignment: .leading, spacing: 0) {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(Brand.name)
+                        .font(Style.hero)
+                        .accessibilityAddTraits(.isHeader)
+                    if lock.isLocked {
+                        Text(T("lock.locked"))
+                            .font(Style.text(.body))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .foregroundStyle(Style.ink)
+                .padding(.horizontal, Style.gutter)
+                .padding(.top, 120)
+                .padding(.bottom, 32)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .sky(Style.hairline)
+                SampleStreet(lit: nil, sky: Style.hairline)
                 if lock.isLocked {
-                    Text(T("lock.locked"))
-                        .font(Style.text(.body))
-                        .foregroundStyle(Style.mute)
-                        .multilineTextAlignment(.center)
                     Button(T("lock.unlock", T(AppLock.biometryKey))) {
                         Task { await lock.unlock() }
                     }
                     .buttonStyle(BlockButtonStyle.ink)
-                    .padding(.horizontal, 12)
+                    .padding(.horizontal, Style.gutter)
+                    .padding(.top, 28)
                 }
             }
-            .padding(.horizontal, Style.gutter)
-            .padding(.top, 180)
             .padding(.bottom, 40)
-            .frame(maxWidth: .infinity)
         }
         .scrollBounceBehavior(.basedOnSize)
         .timecardBackground()
+        .statusBarCover(Style.hairline)
     }
 }
