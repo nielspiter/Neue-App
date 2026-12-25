@@ -32,6 +32,7 @@ Zeichen: Haken grün = im Zielbereich, Pfeil hoch orange = darüber, Pfeil runte
 
 ## Nachtrag GP-0377 (geht vor)
 
-Kalender als eigenes Blatt (Titel Monat, rechts „Fertig“). Über dem Zielbereich: zweiter Bogen außen, ruhiger Satz, Kerbe im
+Kalender an Ort und Stelle, kein Blatt (Auswahl des Inhabers 13.12., Punkt 2): Titel Monat, rechts Symbol und „Fertig“, der Tag
+rutscht darunter aus dem Bild. Über dem Zielbereich: zweiter Bogen außen, ruhiger Satz, Kerbe im
 Balken am Richtwert. Heute: großer Teller, nur Eiweiß, Fotoknopf in der Leiste. Ergebnis: Kalorien und Eiweiß gleich groß,
 Menge direkt wählbar, „8 Zutaten prüfen“. Bezahlseite: ein großer Teller. Bilder: `02b-heute-darueber`, `02c-kalender`.
